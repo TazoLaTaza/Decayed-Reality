@@ -76,17 +76,16 @@
 				}
 			},
 			"decayed:agressive_wither_mode": {
-"minecraft:behavior.ranged_attack": {
-                "priority": 3,
-  "burst_shots": 1,
-  "attack_radius": 48,
-
-  "attack_interval_min": 10,
-  "attack_interval_max": 15,
-  "set_persistent": true,
-                "charge_shoot_trigger": 1.3,
-                "charge_charged_trigger": 0
-            },
+			  "minecraft:behavior.ranged_attack": {
+				"priority": 3,
+				"burst_shots": 1,
+				"attack_radius": 48,
+				"attack_interval_min": 10,
+				"attack_interval_max": 15,
+				"set_persistent": true,
+				"charge_shoot_trigger": 1.3,
+				"charge_charged_trigger": 0
+			},
 				"minecraft:shooter": {
 					"def": "decayed:flaming_wither_skull_small"
 				},
@@ -716,6 +715,11 @@
 						"decayed:stage0.9_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": "tag @s add command_block_exposed"
 				}
@@ -724,6 +728,11 @@
 				"add": {
 					"component_groups": [
 						"decayed:stage1.0_cg"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
 					]
 				},
 				"queue_command": {
@@ -736,6 +745,11 @@
 						"decayed:stage1.0_covered1_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": "tag @s add command_block_exposed"
 				}
@@ -744,6 +758,11 @@
 				"add": {
 					"component_groups": [
 						"decayed:stage1.0_covered2_cg"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
 					]
 				},
 				"queue_command": {
@@ -756,6 +775,11 @@
 						"decayed:stage1.0_covered3_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": "tag @s add command_block_exposed"
 				}
@@ -764,6 +788,11 @@
 				"add": {
 					"component_groups": [
 						"decayed:stage1.0_covered4_cg"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
 					]
 				},
 				"queue_command": {
@@ -779,6 +808,11 @@
 						"decayed:stage1.1_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": [
 						"tag @s add command_block_covered",
@@ -790,6 +824,11 @@
 				"add": {
 					"component_groups": [
 						"decayed:stage1.2_cg"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
 					]
 				},
 				"queue_command": {
@@ -805,6 +844,11 @@
 						"decayed:stage1.3_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": [
 						"tag @s add command_block_covered",
@@ -816,6 +860,11 @@
 				"add": {
 					"component_groups": [
 						"decayed:stage1.4_cg"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
 					]
 				},
 				"queue_command": {
@@ -831,6 +880,11 @@
 						"decayed:stage1.5_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": [
 						"tag @s add command_block_covered",
@@ -842,6 +896,11 @@
 				"add": {
 					"component_groups": [
 						"decayed:stage1.6_cg"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
 					]
 				},
 				"queue_command": {
@@ -857,6 +916,11 @@
 						"decayed:stage1.7_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": [
 						"tag @s add command_block_covered",
@@ -868,6 +932,11 @@
 				"add": {
 					"component_groups": [
 						"decayed:stage1.8_cg"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
 					]
 				},
 				"queue_command": {
@@ -883,6 +952,11 @@
 						"decayed:stage1.9_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": [
 						"tag @s add command_block_covered",
@@ -896,6 +970,11 @@
 						"decayed:stage2.0_cg"
 					]
 				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
+					]
+				},
 				"queue_command": {
 					"command": [
 						"tag @s add command_block_covered",
@@ -907,6 +986,11 @@
 				"add": {
 					"component_groups": [
 						"decayed:stage2.1_cg"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode"
 					]
 				},
 				"queue_command": {

@@ -50,7 +50,9 @@
 
 				"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"shoot_end": "animation.commanded_wither.shoot_end",
-
+				"glide_left": "animation.wither_admin.glide_left",
+				"glide_right": "animation.wither_admin.glide_right",
+				"tentacles_idle": "animation.wither_admin.tentacles_idle",
 
 				
 

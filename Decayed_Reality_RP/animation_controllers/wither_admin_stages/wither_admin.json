@@ -18,7 +18,7 @@
             { "wither_idle": "query.all_animations_finished && query.mark_variant <= 9" },
             { "storm_idle": "query.all_animations_finished && query.mark_variant >= 10" }
           ],
-          "blend_transition": 3
+          "blend_transition": 1
         },
 
         "wither_idle": {
@@ -27,21 +27,21 @@
             { "storm_idle": "query.mark_variant >= 10" },
             { "charging": "q.is_charging" }
           ],
-          "blend_transition": 3
+          "blend_transition": 1
         },
 
         "storm_idle": {
-          "animations": ["wither_idle_storm"],
+          "animations": ["wither_idle_storm", "tentacles_idle"],
           "transitions": [
             { "wither_idle": "query.mark_variant <= 9" },
             { "charging": "q.is_charged" }
           ],
-          "blend_transition": 3
+          "blend_transition": 1
         },
 
         "charging": {
           "animations": ["charge_shoot"],
-          "blend_transition": 0.3,
+          "blend_transition": 0.8,
           "transitions": [
             { "shooting": "q.any_animation_finished" }
 
@@ -50,7 +50,7 @@
 
         "shooting": {
           "animations": ["shoot_end"],
-          "blend_transition": 0.2,
+          "blend_transition": 0.8,
           "transitions": [
             { "wither_idle": "q.any_animation_finished && query.mark_variant <= 9" },
             { "storm_idle": "q.any_animation_finished && query.mark_variant >= 10" }
