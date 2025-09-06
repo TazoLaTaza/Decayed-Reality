@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "decayed:stormed_blood_bucket",
+      "identifier": "decayed:stormed_flint_and_steel",
       "materials": {
         "default": "enderman",
         "enchanted": "entity_alphatest_glint"

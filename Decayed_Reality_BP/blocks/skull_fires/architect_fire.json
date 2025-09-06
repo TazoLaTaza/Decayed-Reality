@@ -13,7 +13,7 @@
             "minecraft:map_color": "#FFFFFF",
             "minecraft:geometry": "geometry.short_fire_block",
             "minecraft:light_dampening": 0,
-            "minecraft:light_emission": 0,
+            "minecraft:light_emission": 15,
             "minecraft:collision_box": false,
             "minecraft:selection_box": {
                 "origin": [
