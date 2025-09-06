@@ -1,0 +1,19 @@
+{
+	"format_version": "1.21.10",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:record_order_of_the_stone",
+			"menu_category": {
+				"category": "items",
+				"group": "itemGroup.name.record"
+			}
+		},
+		"components": {
+			"minecraft:icon": "minecraftstorymode_record_order_of_the_stone",
+			"minecraft:max_stack_size": 1,
+			"minecraft:display_name": {
+				"value": "§bMusic Disc\n§iAntimo & Welles - Order of the Stone"
+			}
+		}
+	}
+}

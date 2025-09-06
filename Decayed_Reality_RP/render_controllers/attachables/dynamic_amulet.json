@@ -1,0 +1,34 @@
+{
+	"format_version": "1.8.0",
+	"render_controllers": {
+		"controller.render.dynamic_amulet": {
+			"arrays": {
+				"textures": {
+					"array.swords": [
+						"texture.item",
+						"texture.item2",
+						"texture.item3",
+						"texture.item4",
+						"texture.item5",
+						"texture.item6",
+						"texture.item7",
+						"texture.item8",
+						"texture.item9",
+						"texture.item10",
+						"texture.item11",
+						"texture.item12"
+					]
+				}
+			},
+			"geometry": "geometry.default",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"array.swords[(query.anim_time*10)]"
+			]
+		}
+	}
+}

@@ -1,0 +1,53 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+				"controller.animation.wither_storm.has_target": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"has_target": "query.has_target"
+						}
+					],
+					"on_entry": [
+						"@s target_escape",
+						"/event entity @a remove_beam",
+						"/tag @e remove absorbed"
+					]
+				},
+				"has_target": {
+					"transitions": [
+						{
+							"default": "!query.has_target"
+						}
+					],
+					"on_entry": [
+						"@s target_acquired"
+					]
+				}
+			}
+				},
+		"controller.animation.wither_storm.biteb": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"bite": "query.is_delayed_attacking"
+						}
+					]
+				},
+				"bite": {
+					"transitions": [
+						{
+							"default": "query.is_alive"
+						}
+					],
+					"on_entry": [
+						"/damage @e[r=5,family=!wither_storm] 10 wither"
+					]
+				}
+			}
+		}
+	}
+}

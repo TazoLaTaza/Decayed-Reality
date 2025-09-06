@@ -1,0 +1,20 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:amulet",
+			"category": "equipment"
+		},
+		"components": {
+			"minecraft:icon": "minecraftstorymode_obj_medallionorder",
+			"minecraft:glint": false,
+			"minecraft:block_placer": {
+				"block": "decayed:amulet_placed"
+			},
+			"minecraft:fuel": {
+				"duration": 1
+			},
+			"minecraft:allow_off_hand": true
+		}
+	}
+}

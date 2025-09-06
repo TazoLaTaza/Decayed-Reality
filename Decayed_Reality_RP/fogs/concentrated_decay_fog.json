@@ -1,0 +1,1 @@
+{"minecraft:fog_settings":{"distance":{"air":{"fog_color":"#261236","render_distance_type":"fixed","fog_start":1,"fog_end":5},"weather":{"fog_color":"#261236","render_distance_type":"fixed","fog_start":1,"fog_end":5}},"description":{"identifier":"decayed:concentrated_decay_fog"}},"format_version":"1.16.100"}

@@ -1,0 +1,173 @@
+{
+    "format_version": "1.21.40",
+    "minecraft:block": {
+        "description": {
+            "identifier": "moremusicdiscs:jukebox",
+            "menu_category": {
+                "category": "none",
+                "is_hidden_in_commands": false
+            },
+            "traits": {
+                "minecraft:placement_direction": {
+                    "enabled_states": [
+                        "minecraft:cardinal_direction"
+                    ],
+                    "y_rotation_offset": 90
+                }
+            },
+            "states": {
+                "moremusicdiscs:vanilla_disc_1": [
+                    "none",
+                    "minecraft:music_disc_13",
+                    "minecraft:music_disc_cat",
+                    "minecraft:music_disc_blocks",
+                    "minecraft:music_disc_chirp",
+                    "minecraft:music_disc_far",
+                    "minecraft:music_disc_mall",
+                    "minecraft:music_disc_mellohi",
+                    "minecraft:music_disc_stal",
+                    "minecraft:music_disc_strad",
+                    "minecraft:music_disc_ward",
+                    "minecraft:music_disc_11",
+                    "minecraft:music_disc_wait",
+                    "minecraft:music_disc_otherside",
+                    "minecraft:music_disc_5",
+                    "minecraft:music_disc_pigstep"
+                ],
+                "moremusicdiscs:vanilla_disc_2": [
+                    "none",
+                    "minecraft:music_disc_relic",
+                    "minecraft:music_disc_creator",
+                    "minecraft:music_disc_creator_music_box",
+                    "minecraft:music_disc_precipice"
+                ],
+                "moremusicdiscs:custom_disc_1": [
+                    "none",
+                    "decayed:record_104_credits",
+                    "decayed:record_spider",
+                    "decayed:record_order_of_the_stone",
+                    "decayed:record_endercon_dj",
+                    "decayed:record_ocelot_mob",
+                    "decayed:record_command_block",
+                    "decayed:record_chicken_farm",
+                    "decayed:record_witherstorm"
+                ],
+                "moremusicdiscs:playing_disc": [
+                    false,
+                    true
+                ]
+            }
+        },
+        "components": {
+            "minecraft:custom_components": [
+                "moremusicdiscs:jukebox"
+            ],
+            "minecraft:display_name": "Jukebox",
+            "minecraft:destructible_by_mining": {
+                "seconds_to_destroy": 1
+            },
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "minecraft:loot": "loot_tables/blocks/endertown/jukebox.json"
+        },
+        "permutations": [
+            {
+                "condition": "!q.block_state('moremusicdiscs:playing_disc')",
+                "components": {
+                    "minecraft:material_instances": {
+                        "up": {
+                            "texture": "jukebox_top"
+                        },
+                        "down": {
+                            "texture": "noteblock"
+                        },
+                        "north": {
+                            "texture": "jukebox_side"
+                        },
+                        "south": {
+                            "texture": "jukebox_side"
+                        },
+                        "east": {
+                            "texture": "jukebox_side"
+                        },
+                        "west": {
+                            "texture": "jukebox_side"
+                        }
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('moremusicdiscs:playing_disc')",
+                "components": {
+                    "minecraft:material_instances": {
+                        "up": {
+                            "texture": "jukebox_top"
+                        },
+                        "down": {
+                            "texture": "noteblock"
+                        },
+                        "north": {
+                            "texture": "jukebox_side"
+                        },
+                        "south": {
+                            "texture": "jukebox_side"
+                        },
+                        "east": {
+                            "texture": "jukebox_side"
+                        },
+                        "west": {
+                            "texture": "jukebox_side"
+                        }
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            90,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            180,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            -90,
+                            0
+                        ]
+                    }
+                }
+            }
+        ]
+    }
+}

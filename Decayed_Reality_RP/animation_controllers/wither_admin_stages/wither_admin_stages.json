@@ -1,0 +1,91 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.wither_admin_stages": {
+			"states": {
+				"default": {
+					"animations": [
+						{
+							"stage0": "query.mark_variant==0"
+						},
+						{
+							"stage0.1": "query.mark_variant==1"
+						},
+						{
+							"stage0.2": "query.mark_variant==2"
+						},
+						{
+							"stage0.3": "query.mark_variant==3"
+						},
+						{
+							"stage0.4": "query.mark_variant==4"
+						},
+						{
+							"stage0.5": "query.mark_variant==5"
+						},
+						{
+							"stage0.6": "query.mark_variant==6"
+						},
+						{
+							"stage0.7": "query.mark_variant==7"
+						},
+						{
+							"stage0.8": "query.mark_variant==8"
+						},
+						{
+							"stage0.9": "query.mark_variant==9"
+						},
+						{
+							"stage1.0": "query.mark_variant==10"
+						},
+						{
+							"stage1.0_cover1": "query.mark_variant==101"
+						},
+						{
+							"stage1.0_cover2": "query.mark_variant==102"
+						},
+						{
+							"stage1.0_cover3": "query.mark_variant==103"
+						},
+						{
+							"stage1.0_cover4": "query.mark_variant==104"
+						},
+						{
+							"stage1.1": "query.mark_variant==11"
+						},
+						{
+							"stage1.2": "query.mark_variant==12"
+						},
+						{
+							"stage1.3": "query.mark_variant==13"
+						},
+						{
+							"stage1.4": "query.mark_variant==14"
+						},
+						{
+							"stage1.5": "query.mark_variant==15"
+						},
+						{
+							"stage1.6": "query.mark_variant==16"
+						},
+						{
+							"stage1.7": "query.mark_variant==17"
+						},
+						{
+							"stage1.8": "query.mark_variant==18"
+						},
+						{
+							"stage1.9": "query.mark_variant==19"
+						},
+						{
+							"stage2.0": "query.mark_variant==20"
+						},
+						{
+							"stage2.1": "query.mark_variant==21"
+						}
+					]
+				}
+			}
+		}
+	}
+}

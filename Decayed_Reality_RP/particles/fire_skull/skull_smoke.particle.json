@@ -1,0 +1,93 @@
+{
+	"format_version": "1.10.0",
+	"particle_effect": {
+		"description": {
+			"identifier": "decayed:skull_smoke",
+			"basic_render_parameters": {
+				"material": "particles_alpha",
+				"texture": "textures/particle/campfire_smoke"
+			}
+		},
+		"curves": {
+			"variable.size": {
+				"type": "catmull_rom",
+				"input": "v.particle_age",
+				"horizontal_range": "v.particle_lifetime",
+				"nodes": [-1, 1, 1, 1]
+			},
+			"variable.amount": {
+				"type": "linear",
+				"input": "v.emitter_age",
+				"horizontal_range": "v.emitter_lifetime",
+				"nodes": [15, 0]
+			}
+		},
+		"events": {
+			"fire_fog_start": {
+				"particle_effect": {
+					"effect": "decayed:fire_fog",
+					"type": "particle"
+				}
+			},
+			"distant_smoke_start": {
+				"particle_effect": {
+					"effect": "decayed:distant_smoke",
+					"type": "particle"
+				}
+			}
+		},
+		"components": {
+			"minecraft:emitter_rate_steady": {
+				"spawn_rate": 3,
+				"max_particles": 10
+			},
+			"minecraft:emitter_lifetime_looping": {
+				"active_time": 15
+			},
+			"minecraft:emitter_lifetime_events": {
+				"creation_event": ["fire_fog_start", "distant_smoke_start"]
+			},
+			"minecraft:emitter_shape_disc": {
+				"offset": [0, 1, 0],
+				"radius": 6,
+				"surface_only": true,
+				"direction": ["Math.random(-0.5, 0.5)", 1, "Math.random(-0.5, 0.5)"]
+			},
+			"minecraft:particle_lifetime_expression": {
+				"max_lifetime": "Math.random(5, 15)"
+			},
+			"minecraft:particle_initial_speed": "math.random(1,3)",
+			"minecraft:particle_motion_dynamic": {
+				"linear_acceleration": ["math.random(0.2,1)", "math.random(0.4,2)", "math.random(0.2,1)"],
+				"linear_drag_coefficient": "math.random(0.2,0.5)"
+			},
+			"minecraft:particle_appearance_billboard": {
+				"size": ["1*v.size", "1*v.size"],
+				"facing_camera_mode": "lookat_xyz",
+				"uv": {
+					"texture_width": 1,
+					"texture_height": 12,
+					"uv": [0, "Math.floor(variable.particle_random_2* 12)"],
+					"uv_size": [1, 1]
+				}
+			},
+			"minecraft:particle_motion_collision": {
+				"coefficient_of_restitution": 3,
+				"collision_radius": 0.1
+			},
+			"minecraft:particle_appearance_lighting": {},
+			"minecraft:particle_appearance_tinting": {
+				"color": {
+					"interpolant": "v.particle_age / v.particle_lifetime",
+					"gradient": {
+						"0.0": "#006C460B",
+						"0.1": "#D13B212D",
+						"0.25": "#D4625858",
+						"0.72": "#C7BDB3B3",
+						"1.0": "#C4B4B4B4"
+					}
+				}
+			}
+		}
+	}
+}

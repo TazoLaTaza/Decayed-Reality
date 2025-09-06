@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "decayed:stormed_blood_bucket",
+      "materials": {
+        "default": "enderman",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "enchanted": "textures/misc/enchanted_item_glint",
+        "default": "textures/items/stormed_flint_and_steel"
+      },
+      "geometry": {
+        "default": "geometry.item_3d_decayed"
+      },
+      "animations": {
+        "3rd": "animation.star_attachable_3rd",
+        "1st": "animation.relic_attachable_1st"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.is_holding_right = 0.0;",
+          "variable.is_holding_left = 0.0;"
+        ],
+        "animate": [
+          {
+            "3rd": "!c.is_first_person"
+          },
+          {
+            "1st": "c.is_first_person"
+          }
+        ]
+      },
+      "render_controllers": [ "controller.render.item" ]
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+    "format_version": "1.21.40",
+    "minecraft:block": {
+        "description": {
+            "identifier": "decayed:marilla",
+            "menu_category": {
+                "category": "items"
+            },
+            "states": {
+                "marilla:emotions": [
+                    "happy",
+                    "really_happy",
+                    "sassy",
+                    "inactive",
+                    "terminal",
+                    "thearchitect"
+                ]
+            },
+            "traits": {
+                "minecraft:placement_direction": {
+                    "enabled_states": [
+                        "minecraft:cardinal_direction"
+                    ]
+                }
+            }
+        },
+        "components": {
+            "minecraft:loot": "loot_tables/blocks/endertown/decayed_marilla.json",
+            "minecraft:destructible_by_mining": {
+                "seconds_to_destroy": 0.3
+            },
+            "minecraft:friction": 0.4,
+            "minecraft:map_color": "#243909",
+            "minecraft:destructible_by_explosion": {
+                "explosion_resistance": 1.0
+            },
+            "minecraft:light_dampening": 15,
+            "minecraft:light_emission": 2,
+            "minecraft:collision_box": {
+                "origin": [
+                    -8.0,
+                    0.0,
+                    -8.0
+                ],
+                "size": [
+                    16.0,
+                    16.0,
+                    16.0
+                ]
+            },
+            "minecraft:selection_box": {
+                "origin": [
+                    -8.0,
+                    0.0,
+                    -8.0
+                ],
+                "size": [
+                    16.0,
+                    16.0,
+                    16.0
+                ]
+            },
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "decayed_marilla",
+                    "render_method": "alpha_test"
+                }
+            },
+            "minecraft:geometry": "geometry.decayed_marilla",
+            "tag:metal": {},
+            "tag:iron_pick_diggable": {}
+        },
+        "permutations": [
+            {
+                "condition": "query.block_state('marilla:emotions') == 'happy'",
+                "components": {
+                    "minecraft:geometry": "geometry.decayed_marilla_happy"
+                }
+            },
+            {
+                "condition": "query.block_state('marilla:emotions') == 'really_happy'",
+                "components": {
+                    "minecraft:geometry": "geometry.decayed_marilla_trully_happy"
+                }
+            },
+            {
+                "condition": "query.block_state('marilla:emotions') == 'sassy'",
+                "components": {
+                    "minecraft:geometry": "geometry.decayed_marilla_sassy"
+                }
+            },
+            {
+                "condition": "query.block_state('marilla:emotions') == 'inactive'",
+                "components": {
+                    "minecraft:geometry": "geometry.decayed_marilla_inactive"
+                }
+            },
+            {
+                "condition": "query.block_state('marilla:emotions') == 'terminal'",
+                "components": {
+                    "minecraft:geometry": "geometry.decayed_marilla_terminal"
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            180,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            -90,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            90,
+                            0
+                        ]
+                    }
+                }
+            }
+        ]
+    }
+}

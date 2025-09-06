@@ -1,0 +1,31 @@
+{
+    "format_version": "1.21.40",
+    "minecraft:block": {
+        "description": {
+            "identifier": "decayed:command_block",
+            "menu_category": {
+                "category": "items"
+            }
+        },
+        "components": {
+            "minecraft:destructible_by_mining": false,
+            "minecraft:destructible_by_explosion": false,
+            "minecraft:friction": 0.4,
+            "minecraft:map_color": "#926F16",
+            "minecraft:light_dampening": 15,
+            "minecraft:light_emission": 3,
+            "minecraft:collision_box": true,
+            "minecraft:selection_box": true,
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "command_block",
+                    "ambient_occlusion": false,
+                    "render_method": "opaque"
+                }
+            },
+            "minecraft:geometry": "geometry.storymode_command_block",
+            "tag:metal": {}
+        },
+        "permutations": []
+    }
+}

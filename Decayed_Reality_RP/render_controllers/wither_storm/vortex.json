@@ -1,0 +1,50 @@
+{
+	"format_version": "1.8.0",
+	"render_controllers": {
+		"controller.render.wither_storm_vortex": {
+			"geometry": "geometry.debris_vortex",
+			"materials": [
+				{
+					"*": "material.debris_vortex"
+				}
+			],
+			"part_visibility": [
+				{
+					"vortex1": "query.mark_variant>=1"
+				},
+				{
+					"vortex2": "query.mark_variant>=2"
+				},
+				{
+					"vortex3": "query.mark_variant>=3"
+				},
+				{
+					"vortex4": "query.mark_variant>=4"
+				},
+				{
+					"vortex5": "query.mark_variant>=5"
+				}
+			],
+			"textures": [
+				"texture.vortex"
+			],
+			"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.sickness": {
+			"geometry": "geometry.sick",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"texture.sickness"
+			]
+		}
+	}
+}

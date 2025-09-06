@@ -1,0 +1,77 @@
+{
+    "format_version": "1.21.40",
+    "minecraft:block": {
+        "description": {
+            "identifier": "decayed:bleeding_storm_flesh",
+            "states": {
+                "decayed:bloodness": [
+                    "little",
+                    "few",
+                    "most",
+                    "filled"
+                ]
+            }
+        },
+        "components": {
+            "minecraft:destructible_by_mining": {
+                "seconds_to_destroy": 1.0
+            },
+            "minecraft:destructible_by_explosion": true,
+            
+            "minecraft:friction": 0.6,
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "minecraft:map_color": "#0E0209",
+            "minecraft:light_dampening": 15,
+            "minecraft:loot": "loot_tables/blocks_unique_loot/flesh_block.json",
+            "minecraft:collision_box": true,
+            "minecraft:selection_box": true,
+            "tag:plant": {},
+            "minecraft:flammable": {
+                "catch_chance_modifier": 10,
+                "destroy_chance_modifier": 20
+            }
+        },
+"permutations": [
+            {
+                "condition": "query.block_state('decayed:bloodness') == 'little'",
+                "components": {
+                  "minecraft:material_instances": {
+                   "*": {
+                    "texture": "bleeding_storm_flesh_block_a"
+                        }
+                  }
+                }
+            },
+                        {
+                "condition": "query.block_state('decayed:bloodness') == 'few'",
+                "components": {
+                  "minecraft:material_instances": {
+                   "*": {
+                    "texture": "bleeding_storm_flesh_block_b"
+                        }
+                  }
+                }
+            },
+                        {
+                "condition": "query.block_state('decayed:bloodness') == 'most'",
+                "components": {
+                  "minecraft:material_instances": {
+                   "*": {
+                    "texture": "bleeding_storm_flesh_block_c"
+                        }
+                  }
+                }
+            },
+                     {
+                "condition": "query.block_state('decayed:bloodness') == 'filled'",
+                "components": {
+                  "minecraft:material_instances": {
+                   "*": {
+                    "texture": "bleeding_storm_flesh_block_d"
+                        }
+                  }
+                }
+            }
+        ]
+    }
+}

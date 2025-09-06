@@ -1,0 +1,14 @@
+{
+    "format_version": "1.21.40",
+    "pools": [
+        {
+            "rolls": 1,
+            "entries": [
+                {
+                    "type": "item",
+                    "name": "decayed:order_ruined_map_b5"
+                }
+            ]
+        }
+    ]
+}

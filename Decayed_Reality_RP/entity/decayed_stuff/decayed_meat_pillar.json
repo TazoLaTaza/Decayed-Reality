@@ -1,0 +1,65 @@
+{
+	"format_version": "1.8.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "decayed:meat_pillar",
+			"min_engine_version": "1.8.0",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"undyed": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"white": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"orange": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"magenta": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"light_blue": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"yellow": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"lime": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"pink": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"gray": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"silver": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"cyan": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"purple": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"blue": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"brown": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"green": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"red": "textures/entity/decayed_stuff/decayed_meat_pillar",
+				"black": "textures/entity/decayed_stuff/decayed_meat_pillar"
+			},
+			"geometry": {
+				"default": "geometry.decayed_meat_pillar"
+			},
+			"spawn_egg": {
+				"base_color": "#322432",
+				"overlay_color": "#381E40"
+			},
+			"scripts": {
+				"pre_animation": [
+					"variable.Shulker.UpFacing = variable.Shulker.FacingDirection == 1;",
+					"variable.Shulker.NorthFacing = variable.Shulker.FacingDirection == 2;",
+					"variable.Shulker.SouthFacing = variable.Shulker.FacingDirection == 3;",
+					"variable.Shulker.WestFacing = variable.Shulker.FacingDirection == 4;",
+					"variable.Shulker.EastFacing = variable.Shulker.FacingDirection == 5;",
+					"variable.Shulker.XPreRotation = variable.Shulker.UpFacing * 180 + variable.Shulker.NorthFacing * 90 - variable.Shulker.SouthFacing * 90;",
+					"variable.Shulker.ZPreRotation = variable.Shulker.NorthFacing * 180 + variable.Shulker.WestFacing * 90 - variable.Shulker.EastFacing * 90;",
+					"variable.Shulker.XOffset = -variable.Shulker.WestFacing * 7.99 + variable.Shulker.EastFacing * 7.99;",
+					"variable.Shulker.YOffset = variable.Shulker.UpFacing * 16 + variable.Shulker.NorthFacing * 7.99 + variable.Shulker.SouthFacing * 7.99 + variable.Shulker.WestFacing * 7.99 + variable.Shulker.EastFacing * 7.99;",
+					"variable.Shulker.ZOffset = variable.Shulker.NorthFacing * 7.99 - variable.Shulker.SouthFacing * 7.99;"
+				]
+			},
+			"animations": {
+				"facing": "animation.decayed_meat_pillar.facing",
+				"look_at_target": "animation.common.look_at_target"
+			},
+			"animation_controllers": [
+				{
+					"facing": "controller.animation.decayed_meat_pillar.facing"
+				}
+			],
+			"render_controllers": [
+				"controller.render.shulker"
+			]
+		}
+	}
+}

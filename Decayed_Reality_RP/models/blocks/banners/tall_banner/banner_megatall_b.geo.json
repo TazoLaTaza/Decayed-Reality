@@ -1,0 +1,36 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.banner_megatall_b",
+				"texture_width": 96,
+				"texture_height": 96,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4.5,
+				"visible_bounds_offset": [0, 1.75, 0]
+			},
+			"bones": [
+				{
+					"name": "banner",
+					"pivot": [0, 19.9, 6.975],
+					"rotation": [0, 180, 0],
+					"cubes": [
+						{
+							"origin": [-6.5, 0, 7.3],
+							"size": [28.5, 30, 0.65],
+							"uv": {
+								"north": {"uv": [1.5, 44.30769], "uv_size": [-1.5, 51.69231]},
+								"east": {"uv": [1.5, 44.30769], "uv_size": [-1.5, 51.69231]},
+								"south": {"uv": [0, 0], "uv_size": [48, 51.69231]},
+								"west": {"uv": [48, 44.30769], "uv_size": [-1, 51.69231]},
+								"up": {"uv": [1.5, 10], "uv_size": [1.5, -1.5]},
+								"down": {"uv": [1.5, 10], "uv_size": [1.5, -1.5]}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

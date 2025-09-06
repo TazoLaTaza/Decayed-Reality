@@ -1,0 +1,117 @@
+{
+	"format_version": "1.20.80",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "decayed:cluster",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"runtime_identifier": "minecraft:armor_stand",
+			"scripts": {
+				"animate": [
+					"spawn"
+				]
+			},
+			"animations": {
+				"spawn": "animation.cluster.spawn"
+			}
+		},
+		"component_groups": {},
+		"components": {
+			"minecraft:sound_volume": {
+				"value": 0
+			},
+			"minecraft:collision_box": {
+				"height": 0.3703703704,
+				"width": 0.3703703704
+			},
+			"minecraft:is_stackable": {},
+			"minecraft:is_collidable": {},
+			"minecraft:health": {
+				"value": 20
+			},
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"deals_damage": false
+				}
+			},
+			"minecraft:physics": {
+				"has_collision": true,
+				"has_gravity": false
+			},
+			"minecraft:scale": {
+				"value": 2.7
+			},
+			"minecraft:timer": {
+				"looping": true,
+				"time": 0.05,
+				"time_down_event": {
+					"event": "decayed:tick"
+				}
+			},
+			"minecraft:on_death": {
+				"event": "decayed:death"
+			}
+		},
+		"events": {
+			"decayed:tick": {
+				"queue_command": {
+					"command": [
+						"execute as @s[tag=done] run tp @s ^^^0.3 facing @e[type=ender_dragon,c=1]",
+						"execute as @e[type=ender_dragon] at @s run kill @e[type=item,r=10]",
+						"execute if entity @e[type=ender_dragon,r=4] run kill @s",
+						"execute as @s[tag=done] run tp @s ^^^0.3 facing @e[type=decayed:commanded_wither,c=1]"
+					]
+				}
+			},
+			"decayed:death": {
+				"queue_command": {
+					"command": [
+						"function add_value"
+					]
+				}
+			},
+			"minecraft:entity_spawned": {
+				"queue_command": {
+					"command": [
+						"playsound block.cluster @a ~~~"
+					]
+				},
+				"randomize": [
+					{
+						"weight": 60,
+						"queue_command": {
+							"command": [
+								"tag @s add cluster1"
+							]
+						}
+					},
+					{
+						"weight": 20,
+						"queue_command": {
+							"command": [
+								"tag @s add cluster2"
+							]
+						}
+					},
+					{
+						"weight": 10,
+						"queue_command": {
+							"command": [
+								"tag @s add cluster2"
+							]
+						}
+					},
+					{
+						"weight": 10,
+						"queue_command": {
+							"command": [
+								"tag @s add cluster2"
+							]
+						}
+					}
+				]
+			}
+		}
+	}
+}

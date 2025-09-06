@@ -1,0 +1,41 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.elixir_attachable_1st": {
+			"loop": true,
+			"bones": {
+				"item": {
+					"rotation": [
+						116.54977,
+						2.10911,
+						366.69493
+					],
+					"position": [
+						-3.1,
+						20.7,
+						-1.1
+					],
+					"scale": 0.8
+				}
+			}
+		},
+		"animation.elixir_attachable_3rd": {
+			"loop": true,
+			"bones": {
+				"item": {
+					"rotation": [
+						100.51509,
+						-28.33291,
+						-98.58482
+					],
+					"position": [
+						0,
+						20,
+						0
+					],
+					"scale": 0.7
+				}
+			}
+		}
+	}
+}

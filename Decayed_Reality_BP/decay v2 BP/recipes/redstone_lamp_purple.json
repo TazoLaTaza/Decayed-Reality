@@ -1,0 +1,28 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:redstone_lamp_purple"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"BA"
+		],
+		"key": {
+			"A": {
+				"item": "minecraft:dye",
+				"data": 5
+			},
+			"B": {
+				"item": "minecraft:redstone_lamp",
+				"data": 0
+			}
+		},
+		"result": {
+			"item": "decayed:redstone_lamp_purple",
+			"count": 1
+		}
+	}
+}

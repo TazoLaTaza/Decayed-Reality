@@ -1,0 +1,27 @@
+{
+    "format_version": "1.21.40",
+    "minecraft:block": {
+        "description": {
+            "identifier": "decayed:super_tnt",
+            "menu_category": {
+                "category": "items"
+            }
+        },
+        "components": {
+            "minecraft:geometry": "geometry.super_tnt",
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "super_tnt",
+                    "render_method": "alpha_test"
+                }
+            },
+            "minecraft:flammable": {
+                "catch_chance_modifier": 7,
+                "destroy_chance_modifier": 20
+            },
+            "minecraft:destructible_by_mining": true,
+            "minecraft:destructible_by_explosion": true,
+            "minecraft:loot": "loot_tables/blocks/super_tnt.json"
+        }
+    }
+}

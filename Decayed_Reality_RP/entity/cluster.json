@@ -1,0 +1,31 @@
+{
+	"format_version": "1.20.80",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "decayed:cluster",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/air"
+			},
+			"geometry": {
+				"default": "geometry.cluster"
+			},
+			"animations": {
+				"spin": "animation.block.spin",
+				"spawn": "animation.block.spawn"
+			},
+			"scripts": {
+				"animate": [
+					"spin",
+					"spawn"
+				]
+			},
+			"render_controllers": [
+				"controller.render.cluster"
+			],
+			"enable_attachables": true
+		}
+	}
+}

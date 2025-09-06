@@ -1,0 +1,28 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.wither_storm_ambience_sfx": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						{
+							"ambient.close": "query.is_alive&&query.variant==1"
+						},
+						{
+							"ambient.half_closer": "query.is_alive&&query.variant==2"
+						},
+						{
+							"ambient.distant": "query.is_alive&&query.variant==3"
+						},
+						{
+							"ambient.far": "query.is_alive&&query.variant==4"
+						},
+						"fragment",
+						"block_fragment"
+					]
+				}
+			}
+		}
+	}
+}

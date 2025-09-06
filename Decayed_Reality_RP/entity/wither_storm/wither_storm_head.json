@@ -1,0 +1,134 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "decayed:storm_head",
+			"materials": {
+				"default": "entity_emissive_alpha",
+				"hurt": "entity_alphatest",
+				"beam": "tractor_beam"
+			},
+			"textures": {
+				"default": "textures/entity/wither_storm_head/wither_storm_head",
+
+				"head_night": "textures/entity/wither_storm_head/wither_storm_head_night",
+				"head_day": "textures/entity/wither_storm_head/wither_storm_head_day",
+				"hurt_day": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_day",
+				"hurt_night": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_night",
+
+				"beam": "textures/entity/wither_storm_head/beam"
+			},
+			"geometry": {
+				"default": "geometry.wither_storm_head",
+				"beam": "geometry.wither_storm_head.beam"
+			},
+			"scripts": {
+				"scale": "6.8",
+				"animate": [
+					"activate_c",
+					{
+						"glow": "!query.is_chested"
+					},
+										{
+						"glow": "!query.is_chested"
+					},
+			  	    {
+						"look_at_target": "!query.is_chested"
+					},
+								  	    {
+						"lookdown_c": "!query.is_chested"
+					},
+								  	    {
+						"hurt_c": "!query.is_chested"
+					},
+								  	    {
+						"shoot_c": "!query.is_chested"
+					},
+								  	    {
+						"roar_c": "!query.is_chested"
+					},
+								  	    {
+						"growl_c": "!query.is_chested"
+					},
+								  	    {
+						"bite_c": "!query.is_chested"
+					},
+					"spawn_c"
+				],
+				"should_update_bones_and_effects_offscreen": true,
+				"pre_animation": [
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
+				]
+			},
+			"sound_effects": {
+				"roar": "mob.wither_storm_head.roar",
+				"growl": "mob.wither_storm_head.growl",
+				"snarl": "mob.wither_storm_head.snarl",
+				"hurt": "mob.wither_storm_head.hurt",
+				"bite": "mob.wither_storm_head.bite",
+				"shoot": "wither"
+			},
+			"particle_effects": {
+				"storm_teeth_glow": "decayed:storm_teeth_glow",
+				"tractor_beam": "decayed:tractor_beam",
+				"break_eye": "decayed:eye_broken",
+				"storm_eye_glow": "decayed:storm_eye_glow"
+			},
+			"animations": {
+				"look_at_target": "animation.wither_storm.look_at_target",
+				"inactive": "animation.wither_storm.head_inactive",
+				"activate": "animation.wither_storm.head_activate",
+				"activate2": "animation.wither_storm.head_activate2",
+				"look_down": "animation.wither_storm.look_down",
+				"look_left": "animation.wither_storm.look_left",
+				"look_right": "animation.wither_storm.look_right",
+				"bite": "animation.wither_storm_head.bite",
+				"bite2": "animation.wither_storm_head.bite2",
+				"bite3": "animation.wither_storm_head.bite3",
+				"bob": "animation.wither_storm_head.bob",
+				"bob2": "animation.wither_storm_head.bob2",
+				"bob3": "animation.wither_storm_head.bob3",
+				"bob4": "animation.wither_storm_head.bob4",
+				"bob5": "animation.wither_storm_head.bob5",
+				"bob6": "animation.wither_storm_head.bob6",
+				"bob0": "animation.wither_storm_head.bob0",
+				"shake": "animation.wither_storm_head.shake",
+				"hurt": "animation.wither_storm_head.hurt",
+				"hurt2": "animation.wither_storm_head.hurt2",
+				"growl": "animation.wither_storm_head.growl",
+				"growl2": "animation.wither_storm_head.growl2",
+				"roar": "animation.wither_storm_head.roar",
+				"roar2": "animation.wither_storm_head.roar2",
+				"roar3": "animation.wither_storm_head.roar3",
+				"roar4": "animation.wither_storm_head.roar4",
+				"roar5": "animation.wither_storm_head.roar5",
+				"roar6": "animation.wither_storm_head.roar6",
+				"roar7": "animation.wither_storm_head.roar7",
+				"shoot": "animation.wither_storm_head.shoot",
+				"shoot2": "animation.wither_storm_head.shoot2",
+				"shoot3": "animation.wither_storm_head.shoot3",
+				"spawn1": "animation.wither_storm_head.spawn_variant1",
+				"spawn2": "animation.wither_storm_head.spawn_variant2",
+				"spawn3": "animation.wither_storm_head.spawn_variant3",
+				"spawn4": "animation.wither_storm_head.spawn_variant4",
+				"glow": "animation.wither_storm.teeth_glow",
+				"activate_c": "controller.animation.wither_storm.head_activate",
+				"lookdown_c": "controller.animation.wither_storm.look_down",
+				"bite_c": "controller.animation.wither_storm.bite",
+				"bob_c": "controller.animation.wither_storm.bob",
+				"hurt_c": "controller.animation.wither_storm.hurt",
+				"growl_c": "controller.animation.wither_storm.growl",
+				"roar_c": "controller.animation.wither_storm.roar",
+				"shoot_c": "controller.animation.wither_storm.shooting",
+				"spawn_c": "controller.animation.wither_storm.spawn"
+			},
+			"render_controllers": [
+				"controller.render.wither_storm.head",
+				"controller.render.wither_storm.hurt",
+								{
+					"controller.render.wither_storm.beam": "!query.is_chested"
+				}
+			]
+		}
+	}
+}
