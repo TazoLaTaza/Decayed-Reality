@@ -1,0 +1,111 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "decayed:commanded_wither",
+			"materials": {
+				"default": "entity_emissive_alpha",
+				"command_block_glow": "tractor_beam"
+			},
+			"textures": {
+				"default": "textures/entity/wither_admin/wither_admin",
+				"command_block_glow": "textures/entity/wither_admin/command_block_glow",
+				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
+			},
+			"geometry": {
+				"default": "geometry.commanded_wither",
+				"command_block_glow": "geometry.command_block_glow",
+				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate"
+			},
+			"scripts": {
+				"scale": "2.5",
+				"pre_animation": [
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
+				],
+
+				"animate": [
+					"particle",
+					"look_at_target",
+					"c_wither_misc",
+					"c_wither_stages",
+					"c_wither_anims"
+				]
+			},
+			"animations": {
+				"c_wither_misc": "controller.animation.wither_admin.misc",
+				"c_wither_stages": "controller.animation.wither_admin_stages",
+				"c_wither_anims": "controller.animation.wither_admin.anims",
+				"look_at_target": "animation.wither_admin.look_at_target",
+				"particle": "animation.wither_admin.particle",
+				"glow_pulsate": "animation.wither_admin.glow_pulsate",
+
+				
+				"wither_spawn": "animation.commanded_wither_spawn",
+				"wither_idle_normal": "animation.commanded_wither_idle_normal",
+				"wither_idle_storm": "animation.commanded_wither_idle_storm",
+				"wither_debris": "animation.commanded_wither_debris",
+				
+				"Fhoot": "animation.commanded_wither.shoot",
+
+
+				"charge_shoot": "animation.commanded_wither.charge_shoot",
+				"shoot_end": "animation.commanded_wither.shoot_end",
+
+
+				
+
+
+				"stage0": "animation.wither_stage0",
+				"stage0.1": "animation.wither_stage0.1",
+				"stage0.2": "animation.wither_stage0.2",
+				"stage0.3": "animation.wither_stage0.3",
+				"stage0.4": "animation.wither_stage0.4",
+				"stage0.5": "animation.wither_stage0.5",
+				"stage0.6": "animation.wither_stage0.6",
+				"stage0.7": "animation.wither_stage0.7",
+				"stage0.8": "animation.wither_stage0.8",
+				"stage0.9": "animation.wither_stage0.9",
+				"stage1.0": "animation.wither_stage1.0",
+				"stage1.0_cover1": "animation.wither_stage1.0_cover1",
+				"stage1.0_cover2": "animation.wither_stage1.0_cover2",
+				"stage1.0_cover3": "animation.wither_stage1.0_cover3",
+				"stage1.0_cover4": "animation.wither_stage1.0_cover4",
+				"stage1.1": "animation.wither_stage1.1",
+				"stage1.2": "animation.wither_stage1.2",
+				"stage1.3": "animation.wither_stage1.3",
+				"stage1.4": "animation.wither_stage1.4",
+				"stage1.5": "animation.wither_stage1.5",
+				"stage1.6": "animation.wither_stage1.6",
+				"stage1.7": "animation.wither_stage1.7",
+				"stage1.8": "animation.wither_stage1.8",
+				"stage1.9": "animation.wither_stage1.9",
+				"stage2.0": "animation.wither_stage2.0",
+				"stage2.1": "animation.wither_stage2.1",
+				"growth_levitate_0.3": "animation.growth_levitate_0.3",
+				"growth_levitate_0.4": "animation.growth_levitate_0.4",
+				"growth_levitate_0.5": "animation.growth_levitate_0.5",
+				"growth_levitate_0.6": "animation.growth_levitate_0.6",
+				"growth_levitate_0.7": "animation.growth_levitate_0.7",
+				"growth_levitate_0.8": "animation.growth_levitate_0.8",
+				"growth_levitate_0.9": "animation.growth_levitate_0.9",
+				"growth_levitate_1.1": "animation.growth_levitate_1.1",
+				"growth_levitate_1.5": "animation.growth_levitate_1.5"
+			},
+"particle_effects": {
+				"wither_admin_smoke": "decayed:wither_admin_smoke",
+				"storm_debris_vertex": "decayed:storm_debris_vertex",
+				"tractor_beam": "decayed:tractor_beam_far",
+				"break_eye": "decayed:eye_broken",
+				"wither_glow": "decayed:wither_glow",
+				"eye_wither_glow": "decayed:eye_wither_glow",
+				"storm_eye_glow": "decayed:storm_eye_glow",
+				"storm_teeth_glow": "decayed:storm_teeth_glow"
+			},
+			"render_controllers": [
+				"controller.render.wither_admin",
+			    "controller.render.wither_admin_glow",
+				"controller.render.wither_admin_glow_pulsate"			
+			]
+		}
+	}
+}

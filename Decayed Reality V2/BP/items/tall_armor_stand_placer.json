@@ -1,0 +1,17 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:tall_armor_stand_placer",
+			"menu_category": {
+				"category": "items"
+			}
+		},
+		"components": {
+			"minecraft:icon": "minecraftstorymode_tall_armor_stand_placer",
+			"minecraft:entity_placer": {
+				"entity": "decayed:tall_armor_stand"
+			}
+		}
+	}
+}

@@ -1,0 +1,139 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.fluid_bucket",
+				"texture_width": 16,
+				"texture_height": 16,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "rightitem",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "item",
+					"parent": "rightitem",
+					"pivot": [
+						1,
+						0,
+						0
+					],
+					"rotation": [
+						0,
+						0,
+						90
+					],
+					"cubes": [
+						{
+							"origin": [
+								0,
+								-1,
+								-1
+							],
+							"size": [
+								2,
+								0,
+								2
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										2,
+										0
+									]
+								},
+								"east": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										2,
+										0
+									]
+								},
+								"south": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										2,
+										0
+									]
+								},
+								"west": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										2,
+										0
+									]
+								},
+								"up": {
+									"uv": [
+										2,
+										2
+									],
+									"uv_size": [
+										-2,
+										-2
+									]
+								},
+								"down": {
+									"uv": [
+										2,
+										2
+									],
+									"uv_size": [
+										-2,
+										-2
+									]
+								}
+							}
+						}
+					],
+					"texture_meshes": [
+						{
+							"texture": "default",
+							"position": [
+								0,
+								0,
+								0
+							],
+							"rotation": [
+								0,
+								0,
+								180
+							],
+							"local_pivot": [
+								9,
+								1.5,
+								7
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

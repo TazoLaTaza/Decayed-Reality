@@ -1,0 +1,17 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.wither_admin_glow": {
+			"geometry": "Geometry.command_block_glow",
+			"materials": [
+				{
+					"*": "Material.command_block_glow"
+				}
+			],
+			"textures": [
+				"Texture.command_block_glow"
+			],
+			"ignore_lighting": true
+		}
+	}
+}

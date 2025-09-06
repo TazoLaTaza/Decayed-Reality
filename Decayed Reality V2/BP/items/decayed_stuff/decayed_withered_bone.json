@@ -1,0 +1,15 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:withered_bone",
+			"category": "items"
+		},
+		"components": {
+			"minecraft:icon": "decayed:withered_bone",
+			"minecraft:display_name": {
+				"value": "Withered Bone"
+			}
+		}
+	}
+}

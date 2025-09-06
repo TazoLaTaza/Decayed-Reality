@@ -1,0 +1,28 @@
+{
+  "pools": [
+    {
+      "rolls": 3,
+      "entries": [
+        {
+          "type": "item",
+          "name": "decayed:raw_storm_flesh",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 3,
+      "entries": [
+        {
+          "type": "item",
+          "name": "decayed:storm_tendril",
+          "weight": 4
+        },
+        {
+          "type": "decayed:raw_storm_flesh",
+          "weight": 30
+        }
+      ]
+    }
+  ]
+}

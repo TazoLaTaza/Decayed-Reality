@@ -1,0 +1,30 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "decayed:dark_quartz_pillar"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "AAA",
+      "ABA",
+      "AAA"
+    ],
+    "key": {
+      "A": {
+        "item": "black_dye",
+        "data": 0
+      },
+      "B": {
+        "item": "quartz_pillar",
+        "data": 0
+      }
+    },
+    "result": {
+      "item": "decayed:dark_quartz_line",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "decayed:random_hitbox",
+			"is_summonable": true,
+			"is_spawnable": false,
+			"is_experimental": false
+		},
+		"component_groups": {},
+		"components": {
+			"minecraft:type_family": {
+				"family": [
+					"hitbox"
+				]
+			},
+			"minecraft:physics": {},
+			"minecraft:health": {
+				"value": 20,
+				"max": 20
+			},
+			"minecraft:collision_box": {
+				"height": 2,
+				"width": 2
+			},
+			"minecraft:on_death": {
+				"event": "minecraft:on_death"
+			}
+		},
+		"events": {
+			"minecraft:on_death": {
+				"queue_command": {
+					"command": [
+						"kill @e[type=decayed:tentacle_grab]"
+					]
+				}
+			}
+		}
+	}
+}

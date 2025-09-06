@@ -1,0 +1,305 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.debris_vortex.new": {
+			"loop": true,
+			"bones": {
+				"vortex1": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				},
+				"vortex2": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex3": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex4": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.4", 0]
+				},
+				"vortex5": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.3", 0]
+				},
+				"vortex6": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				},
+				"vortex7": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex8": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				}
+			}
+		},
+		"animation.debris_vortex.rotate": {
+			"loop": true,
+			"bones": {
+				"vortex1": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				},
+				"vortex2": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex6": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex3": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.4", 0]
+				},
+				"vortex5": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.3", 0]
+				},
+				"vortex4": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				},
+				"vortex7": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex8": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				},
+				"vortex9": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.1", 0]
+				},
+				"vortex10": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				}
+			}
+		},
+		"animation.debris_vortex.appear1": {
+			"loop": true,
+			"bones": {
+				"vortex2": {
+					"scale": 0
+				},
+				"vortex6": {
+					"scale": 0
+				},
+				"vortex3": {
+					"scale": 0
+				},
+				"vortex5": {
+					"scale": 0
+				},
+				"vortex4": {
+					"scale": 0
+				},
+				"vortex7": {
+					"scale": 0
+				},
+				"vortex8": {
+					"scale": 0
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear2": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex6": {
+					"scale": 0
+				},
+				"vortex3": {
+					"scale": 0
+				},
+				"vortex5": {
+					"scale": 0
+				},
+				"vortex4": {
+					"scale": 0
+				},
+				"vortex7": {
+					"scale": 0
+				},
+				"vortex8": {
+					"scale": 0
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear3": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex6": {
+					"scale": 0
+				},
+				"vortex5": {
+					"scale": 0
+				},
+				"vortex4": {
+					"scale": 0
+				},
+				"vortex7": {
+					"scale": 0
+				},
+				"vortex8": {
+					"scale": 0
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear4": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex6": {
+					"scale": 0
+				},
+				"vortex5": {
+					"scale": 0
+				},
+				"vortex7": {
+					"scale": 0
+				},
+				"vortex8": {
+					"scale": 0
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear5": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex5": {
+					"scale": 0
+				},
+				"vortex7": {
+					"scale": 0
+				},
+				"vortex8": {
+					"scale": 0
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear6": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex5": {
+					"scale": 0.7
+				},
+				"vortex7": {
+					"scale": 0
+				},
+				"vortex8": {
+					"scale": 0
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear7": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex7": {
+					"rotation": [-2.5, 0, 0]
+				},
+				"vortex8": {
+					"scale": 0
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear8": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex7": {
+					"rotation": [-2.5, 0, 0]
+				},
+				"vortex8": {
+					"rotation": [-2.5, 0, 0]
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear9": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex7": {
+					"rotation": [-2.5, 0, 0]
+				},
+				"vortex8": {
+					"rotation": [-2.5, 0, 0]
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.appear10": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex7": {
+					"rotation": [-2.5, 0, 0]
+				},
+				"vortex8": {
+					"rotation": [-2.5, 0, 0]
+				}
+			}
+		}
+	}
+}

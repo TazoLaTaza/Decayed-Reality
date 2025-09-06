@@ -1,0 +1,76 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.headbreak1": {
+			"loop": true,
+			"bones": {
+				"bone3": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.headbreak2": {
+			"loop": true,
+			"bones": {
+				"bone2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.headbreak3": {
+			"loop": true,
+			"bones": {
+				"bone4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.headbreak4": {
+			"loop": true,
+			"bones": {
+				"bone2": {
+					"scale": 0
+				},
+				"bone4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.headbreak5": {
+			"loop": true,
+			"bones": {
+				"bone4": {
+					"scale": 0
+				},
+				"bone3": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.headbreak6": {
+			"loop": true,
+			"bones": {
+				"bone3": {
+					"scale": 0
+				},
+				"bone2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.headbreak7": {
+			"loop": true,
+			"bones": {
+				"bone3": {
+					"scale": 0
+				},
+				"bone2": {
+					"scale": 0
+				},
+				"bone4": {
+					"scale": 0
+				}
+			}
+		}
+	}
+}

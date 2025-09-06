@@ -1,0 +1,19 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:place_storm_beacon",
+			"menu_category": {
+				"category": "equipment"
+			}
+		},
+		"components": {
+			"minecraft:max_stack_size": 1,
+			"minecraft:glint": true,
+			"minecraft:icon": "decayed:place_storm_beacon",
+			"minecraft:display_name": {
+				"value": "Place §dStorm Beacon §6[Creative Mode]"
+			}
+		}
+	}
+}

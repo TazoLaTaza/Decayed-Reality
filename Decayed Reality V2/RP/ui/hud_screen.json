@@ -1,0 +1,169 @@
+{
+  "root_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "effect_panel_factory@hud.effect_panel_factory": {}
+          }
+        ]
+      }
+    ]
+  },
+  "hud_title_text/title_frame/title": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {
+            "binding_type": "view",
+            "source_property_name": "(not ((#text = 'sickness') or (#text = 'time') or (#text = 'tp') or (#text = 'time') or (#text = 'magnet') or (#text = 'magic') or (#text = 'step') or (#text = 'effects5') or (#text = 'effects4_1') or (#text = 'effects4_2') or (#text = 'effects4_3') or (#text = 'effects4_4') or (#text = 'effects4_5') or (#text = 'effects3_1') or (#text = 'effects3_2') or (#text = 'effects3_3') or (#text = 'effects3_4') or (#text = 'effects3_5') or (#text = 'effects3_6') or (#text = 'effects3_7') or (#text = 'effects3_8') or (#text = 'effects3_9') or (#text = 'effects3_10') or (#text = 'effects2_1') or (#text = 'effects2_2') or (#text = 'effects2_3') or (#text = 'effects2_4') or (#text = 'effects2_5') or (#text = 'effects2_6') or (#text = 'effects2_7') or (#text = 'effects2_8') or (#text = 'effects2_9') or (#text = 'effects2_10')))",
+            "target_property_name": "#visible"
+          }
+        ]
+      }
+    ]
+  },
+  "effect_panel": {
+    "type": "panel",
+    "controls": [
+      {
+        "sickness": {
+          "type": "panel",
+          "controls": [
+            {
+              "base1": {
+                "type": "image",
+                "texture": "textures/ui/effect_panel",
+                "size": [
+                  23,
+                  23
+                ],
+                "offset": [
+                  "0.5%",
+                  "-33%"
+                ],
+                "anchor_from": "bottom_left",
+                "anchor_to": "bottom_left",
+                "layer": 10,
+                "controls": [
+                  {
+                    "light": {
+                      "type": "image",
+                      "texture": "textures/ui/image",
+                      "size": [
+                        20,
+                        20
+                      ],
+                      "layer": 11,
+                      "anchor_from": "center",
+                      "anchor_to": "center"
+                    }
+                  }
+                ],
+                "bindings": [
+                  {
+                    "binding_name": "#hud_title_text_string"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(#hud_title_text_string = 'sickness') or (#hud_title_text_string = 'effects5') or (#hud_title_text_string = 'effects4_1') or (#hud_title_text_string = 'effects4_2') or (#hud_title_text_string = 'effects4_3') or (#hud_title_text_string = 'effects4_5') or (#hud_title_text_string = 'effects3_1') or (#hud_title_text_string = 'effects3_2') or (#hud_title_text_string = 'effects3_5') or (#hud_title_text_string = 'effects3_6') or (#hud_title_text_string = 'effects3_7') or (#hud_title_text_string = 'effects3_10') or (#hud_title_text_string = 'effects2_1') or (#hud_title_text_string = 'effects2_5') or (#hud_title_text_string = 'effects2_7') or (#hud_title_text_string = 'effects2_8')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "effect_panel_factory": {
+    "type": "panel",
+    "factory": {
+      "name": "hud_title_text_factory",
+      "control_ids": {
+        "hud_title_text": "effect_panel@hud.effect_panel"
+      }
+    }
+  },
+  "boss_health_panel": {
+    "type": "panel",
+    "size": [
+      182,
+      20
+    ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "$progress_bar_collection": "boss_bars",
+    "controls": [
+      {
+        "vanilla_bossbar": {
+          "type": "panel",
+          "controls": [
+            {
+              "boss_name@boss_name_panel": {}
+            },
+            {
+              "progress_bar_for_collections@common.progress_bar_for_collections": {
+                "offset": [
+                  0,
+                  10
+                ]
+              }
+            }
+          ],
+          "bindings": [
+            {
+              "binding_name": "#bossName",
+              "binding_type": "collection",
+              "binding_collection_name": "boss_bars"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#bossName - $wither_storm_boss_string) = #bossName)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "wither_storm_bossbar@boss_commons.wither_storm_bossbar": {
+          "offset": [
+            0,
+            -16
+          ],
+          "layer": 2,
+          "bindings": [
+            {
+              "binding_name": "#bossName",
+              "binding_type": "collection",
+              "binding_collection_name": "boss_bars"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "not ((#bossName - $wither_storm_string) = #bossName)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#bar_visible",
+        "binding_type": "collection",
+        "binding_collection_name": "boss_bars",
+        "binding_name_override": "#visible"
+      },
+      {
+        "binding_name": "#bossName",
+        "binding_type": "collection",
+        "binding_collection_name": "boss_bars"
+      }
+    ]
+  }
+}

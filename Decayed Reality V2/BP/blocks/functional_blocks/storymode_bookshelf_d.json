@@ -1,0 +1,148 @@
+{
+    "format_version": "1.21.40",
+    "minecraft:block": {
+        "description": {
+            "identifier": "decayed:storymode_bookshelf_d",
+            "traits": {
+                "minecraft:placement_direction": {
+                    "enabled_states": [
+                        "minecraft:cardinal_direction"
+                    ]
+                }
+            }
+        },
+        "components": {
+            "minecraft:loot": "loot_tables/blocks_unique_loot/bookshelfs.json",
+            "minecraft:destructible_by_mining": {
+                "item_specific_speeds": [
+                    {
+                        "destroy_speed": 0.5,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_axe', 'minecraft:wooden_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.75,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_axe', 'minecraft:stone_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.5,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_axe', 'minecraft:iron_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.2,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_axe', 'minecraft:diamond_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.35,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_axe', 'minecraft:netherite_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.25,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_axe', 'minecraft:golden_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.5,
+                        "item": {
+                            "tags": "q.any_tag('minecraft:is_axe')"
+                        }
+                    }
+                ],
+                "seconds_to_destroy": 1
+            },
+            "minecraft:friction": 0.4,
+            "minecraft:map_color": "#2D2B22",
+            "minecraft:destructible_by_explosion": {
+                "explosion_resistance": 1.0
+            },
+            "minecraft:light_dampening": 15,
+            "minecraft:light_emission": 0,
+            "minecraft:collision_box": true,
+            "minecraft:selection_box": {
+                "origin": [
+                    -8.0,
+                    0.0,
+                    -8.0
+                ],
+                "size": [
+                    16.0,
+                    16.0,
+                    16.0
+                ]
+            },
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "decayed_storymode_bookshelf_d",
+                    "render_method": "opaque"
+                }
+            },
+            "minecraft:geometry": "geometry.decayed_storymode_bookshelf",
+            "minecraft:flammable": {
+                "catch_chance_modifier": 5,
+                "destroy_chance_modifier": 20
+            },
+            "tag:wood": {},
+            "tag:oak": {}
+        },
+        "permutations": [
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            180,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            -90,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            90,
+                            0
+                        ]
+                    }
+                }
+            }
+        ]
+    }
+}

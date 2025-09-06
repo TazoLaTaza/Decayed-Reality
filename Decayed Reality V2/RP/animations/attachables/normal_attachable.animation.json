@@ -1,0 +1,40 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.normal_attachable_1st": {
+			"loop": true,
+			"bones": {
+				"item": {
+					"rotation": [
+						23.0761,
+						-11.59708,
+						194.75512
+					],
+					"position": [
+						-3,
+						22.5,
+						0
+					]
+				}
+			}
+		},
+		"animation.normal_attachable_3rd": {
+			"loop": true,
+			"bones": {
+				"item": {
+					"rotation": [
+						152.41133,
+						-15.96624,
+						-145.34852
+					],
+					"position": [
+						1.3,
+						23,
+						-4.7
+					],
+					"scale": 0.5
+				}
+			}
+		}
+	}
+}

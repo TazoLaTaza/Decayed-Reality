@@ -1,0 +1,15 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:magnus_relic",
+			"category": "items"
+		},
+		"components": {
+			"minecraft:fuel": {
+				"duration": 1
+			},
+			"minecraft:icon": "item:magnus_relic"
+		}
+	}
+}

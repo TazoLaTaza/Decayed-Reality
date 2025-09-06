@@ -1,0 +1,77 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.stormblock.absorb": {
+			"animation_length": 2,
+			"bones": {
+				"root": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.2": ["math.cos(query.life_time*3000)*10", "math.sin(query.life_time*3000)*10", "math.cos(query.life_time*3000)*10"],
+						"0.3": [0, 0, 0]
+					},
+					"position": {
+						"0.0": [0, -16, 0],
+						"0.3": [0, -16, 0],
+						"0.6": {
+							"pre": [0, 0, 0],
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.9": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "cluster"
+				}
+			}
+		},
+		"animation.block.spin": {
+			"loop": true,
+			"bones": {
+				"root": {
+					"rotation": ["math.round(query.anim_time*50)*0.3", "math.round(query.anim_time*50)*0.3", "math.round(query.anim_time*50)*0.3"]
+				},
+				"baseplate": {
+					"rotation": ["math.round(query.anim_time*50)*0.3", "math.round(query.anim_time*50)*0.3", "math.round(query.anim_time*50)*0.3"]
+				}
+			}
+		},
+		"animation.stormblock.move": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 30.0833,
+			"bones": {
+				"root": {
+					"rotation": [0, "90-query.body_y_rotation+0", 0]
+				}
+			}
+		},
+		"animation.cluster.spawn": {
+			"animation_length": 0.875,
+			"bones": {
+				"baseplate": {
+					"rotation": {
+						"0.0": [2.5, 0, 2.5],
+						"0.0417": [2.4905, 0.21782, -2.49527],
+						"0.0833": [4.99524, 0.00021, -0.00475],
+						"0.125": [0, 0, -2.5],
+						"0.1667": [2.5, 0, 2.5],
+						"0.2083": [2.49762, -0.10901, 4.99762],
+						"0.25": [-4.9929, -0.32683, 2.50711],
+						"0.3333": [0.02135, -0.32621, 0.00707],
+						"0.4167": [2.50473, -0.43585, 2.50472]
+					},
+					"position": {
+						"0.375": [0, -5.92593, 0],
+						"0.875": [0, 0, 0]
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,40 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:attachable": {
+        "description": {
+            "identifier": "decayed:enchantment_book",
+            "materials": {
+                "default": "entity_emissive_alpha",
+                "enchanted": "entity_alphatest_glint"
+            },
+            "textures": {
+                "default": "textures/blocks/enchantment_book",
+                "enchanted": "textures/misc/enchanted_item_glint"
+            },
+            "geometry": {
+                "default": "geometry.item_3d_decayed"
+            },
+            "animations": {
+                "3rd": "animation.attachables_3rd_4",
+                "1st": "animation.attachables_1st_2"
+            },
+            "scripts": {
+                "pre_animation": [
+                    "variable.is_holding_right = 0.0;",
+                    "variable.is_holding_left = 0.0;"
+                ],
+                "animate": [
+                    {
+                        "3rd": "!c.is_first_person"
+                    },
+                    {
+                        "1st": "c.is_first_person"
+                    }
+                ]
+            },
+            "render_controllers": [
+                "controller.render.item"
+            ]
+        }
+    }
+}

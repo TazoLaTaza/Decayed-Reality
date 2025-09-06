@@ -1,0 +1,450 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "minecraft:ender_dragon",
+			"materials": {
+				"default": "storm_body",
+				"storm_emissive": "entity_emissive_alpha",
+				"wither_storm_pulsate": "storm_heartbeat",
+				"debris_vortex": "beacon_beam_transparent",
+				"beam_material": "tractor_beam",
+				"death_material": "entity_beam_additive",
+				"dissolve_0": "entity_dissolve_layer0.skinning",
+				"dissolve_1": "entity_dissolve_layer1.skinning"
+			},
+			"textures": {
+				"default": "textures/entity/dragon/dragon",
+				"far_beams": "textures/entity/wither_storm_head/beam",
+				"wither_storm_emissive": "textures/entity/wither_storm_body/wither_storm_emissive",
+				"wither_storm_day": "textures/entity/wither_storm_body/wither_storm_day",
+				"wither_storm_night": "textures/entity/wither_storm_body/wither_storm_night",
+				"head_night": "textures/entity/wither_storm_head/wither_storm_head_night",
+				"head_day": "textures/entity/wither_storm_head/wither_storm_head_day",
+				"head_emissive": "textures/entity/wither_storm_head/wither_storm_head_emissive",
+				"dead_wither_storm_day": "textures/entity/wither_storm_body/dead_wither_storm_day",
+				"dead_wither_storm_night": "textures/entity/wither_storm_body/dead_wither_storm_night",
+				"devour_reactivate": "textures/entity/wither_storm_body/devour_wither_storm_reactivate",
+				"devour_pulsate": "textures/entity/wither_storm_body/devour_wither_storm_pulsate",
+				"devour_wither_storm_day": "textures/entity/wither_storm_body/devour_wither_storm_day",
+				"devour_wither_storm_night": "textures/entity/wither_storm_body/devour_wither_storm_night",
+				"vortex": "textures/entity/wither_storm_body/vortex"
+			},
+			"geometry": {
+				"default": "geometry.dragon",
+				"debris_vortex": "geometry.debris_vortex",
+				"wither_storm_phase_4.0": "geometry.wither_storm_phase4.0",
+				"wither_storm_phase_4.1": "geometry.wither_storm_phase4.1",
+				"wither_storm_phase_4.2": "geometry.wither_storm_phase4.2",
+				"wither_storm_phase_4.3": "geometry.wither_storm_phase4.3",
+				"wither_storm_phase_4.4": "geometry.wither_storm_phase4.4",
+				"wither_storm_phase_4.5": "geometry.wither_storm_phase4.5",
+				"wither_storm_phase_5.0": "geometry.wither_storm_phase5.0",
+				"wither_storm_phase_5.1": "geometry.wither_storm_phase5.1",
+				"wither_storm_phase_5.2": "geometry.wither_storm_phase5.2",
+				"wither_storm_phase_5.3": "geometry.wither_storm_phase5.3",
+				"wither_storm_phase_5.4": "geometry.wither_storm_phase5.4",
+				"wither_storm_phase_5.5": "geometry.wither_storm_phase5.5",
+				"wither_storm_play_dead": "geometry.wither_storm_play_dead",
+				"wither_storm_severed_left": "geometry.severed_left",
+				"wither_storm_severed_right": "geometry.severed_right",
+				"wither_storm_devour_phase_1": "geometry.wither_storm_devour_phase1",
+				"wither_storm_devour_phase_2": "geometry.wither_storm_devour_phase2",
+				"wither_storm_devour_phase_3": "geometry.wither_storm_devour_phase3",
+				"wither_storm_devour_phase_4": "geometry.wither_storm_devour_phase4",
+				"wither_storm_devour_phase_5": "geometry.wither_storm_devour_phase5",
+				"wither_storm_devour_phase_6": "geometry.wither_storm_devour_phase6",
+				"wither_storm_devour_phase_7": "geometry.wither_storm_devour_phase7",
+				"far": "geometry.wither_storm_head.far",
+				"far_beams": "geometry.wither_storm_head.far_beams"
+			},
+			"scripts": {
+				"pre_animation": [
+					"variable.flap_time = query.wing_flap_position * 360.0;",
+					"variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",
+					"variable.rotation_factor = (variable.base_rotation * variable.base_rotation + variable.base_rotation * 114.6) * 2.87;",
+					"variable.base_rotation_translate = Math.sin(variable.flap_time - 57.3) + 1.0;",
+					"variable.rotation_factor_translate = (variable.base_rotation_translate * variable.base_rotation_translate + variable.base_rotation_translate * 2.0) * 0.05;",
+					"variable.pre_rotation_raw = Math.mod(v.historical_frame_5.rot_y - v.historical_frame_10.rot_y + 180.0, 360.0);",
+					"variable.pre_rotation = variable.pre_rotation_raw < 0.0 ? variable.pre_rotation_raw + 180.0 : variable.pre_rotation_raw - 180.0;",
+					"variable.piece_rotation_raw = Math.mod(v.historical_frame_5.rot_y + (variable.pre_rotation / 2.0) + 180.0, 360.0);",
+					"variable.piece_rotation = variable.piece_rotation_raw < 0.0 ? variable.piece_rotation_raw + 180.0 : variable.piece_rotation_raw - 180.0;",
+					"variable.rotationScale = 1.5;",
+					"variable.death_effect_duration = 230.0;",
+					"variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.pitch = -(math.min_angle(v.historical_frame_5.pos_y - v.historical_frame_10.pos_y)) * 10.0;",
+					"variable.roll = math.min_angle(v.historical_frame_5.rot_y - v.historical_frame_10.rot_y) * variable.rotationScale;",
+					"variable.clamped_pitch = math.clamp(variable.pitch, -30, 30);",
+					"variable.clamped_roll = math.clamp(variable.roll, -45, 45);",
+					"variable.neck_distance = 10.0;",
+					"variable.neck_1_rotation_x = Math.cos(variable.flap_time) * 8.6 + (query.is_sitting ? 0.0 : (v.historical_frame_5.pos_y - v.historical_frame_6.pos_y)) * variable.rotationScale * 5.0;",
+					"variable.neck_1_rotation_y_raw = Math.mod((v.historical_frame_5.rot_y - v.historical_frame_6.rot_y) + 180.0, 360.0);",
+					"variable.neck_1_rotation_y = (variable.neck_1_rotation_y_raw < 0.0 ? (variable.neck_1_rotation_y_raw + 180.0) : (variable.neck_1_rotation_y_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_1_rotation_z_raw = Math.mod((v.historical_frame_5.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.neck_1_rotation_z = -(variable.neck_1_rotation_z_raw < 0.0 ? (variable.neck_1_rotation_z_raw + 180.0) : (variable.neck_1_rotation_z_raw - 180.0))  * variable.rotationScale;",
+					"variable.neck_1_position_x = 0.0;",
+					"variable.neck_1_position_y = -20.0;",
+					"variable.neck_1_position_z = -12.0;",
+					"variable.neck_2_rotation_x = Math.cos(25.79 + variable.flap_time) * 8.6 + (query.is_sitting ? 1.0 : (v.historical_frame_4.pos_y - v.historical_frame_6.pos_y)) * variable.rotationScale * 5.0;",
+					"variable.neck_2_rotation_y_raw = Math.mod((v.historical_frame_4.rot_y - v.historical_frame_6.rot_y) + 180.0, 360.0);",
+					"variable.neck_2_rotation_y = (variable.neck_2_rotation_y_raw < 0.0 ? (variable.neck_2_rotation_y_raw + 180.0) : (variable.neck_2_rotation_y_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_2_rotation_z_raw = Math.mod((v.historical_frame_4.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.neck_2_rotation_z = -(variable.neck_2_rotation_z_raw < 0.0 ? (variable.neck_2_rotation_z_raw + 180.0) : (variable.neck_2_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_2_position_x = variable.neck_1_position_x - Math.sin(variable.neck_1_rotation_y) * Math.cos(variable.neck_1_rotation_x) * variable.neck_distance;",
+					"variable.neck_2_position_y = variable.neck_1_position_y - Math.sin(variable.neck_1_rotation_x) * variable.neck_distance;",
+					"variable.neck_2_position_z = variable.neck_1_position_z - Math.cos(variable.neck_1_rotation_y) * Math.cos(variable.neck_1_rotation_x) * variable.neck_distance;",
+					"variable.neck_3_rotation_x = Math.cos(51.57 + variable.flap_time) * 8.6 + (query.is_sitting ? 2.0 : (v.historical_frame_3.pos_y - v.historical_frame_6.pos_y)) * variable.rotationScale * 5.0;",
+					"variable.neck_3_rotation_y_raw = Math.mod((v.historical_frame_3.rot_y - v.historical_frame_6.rot_y + 180.0), 360.0);",
+					"variable.neck_3_rotation_y = (variable.neck_3_rotation_y_raw < 0.0 ? (variable.neck_3_rotation_y_raw + 180.0) : (variable.neck_3_rotation_y_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_3_rotation_z_raw = Math.mod((v.historical_frame_3.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.neck_3_rotation_z = -(variable.neck_3_rotation_z_raw < 0.0 ? (variable.neck_3_rotation_z_raw + 180.0) : (variable.neck_3_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_3_position_x = variable.neck_2_position_x - Math.sin(variable.neck_2_rotation_y) * Math.cos(variable.neck_2_rotation_x) * variable.neck_distance;",
+					"variable.neck_3_position_y = variable.neck_2_position_y - Math.sin(variable.neck_2_rotation_x) * variable.neck_distance;",
+					"variable.neck_3_position_z = variable.neck_2_position_z - Math.cos(variable.neck_2_rotation_y) * Math.cos(variable.neck_2_rotation_x) * variable.neck_distance;",
+					"variable.neck_4_rotation_x = Math.cos(77.36 + variable.flap_time) * 8.6 + (query.is_sitting ? 3.0 : (v.historical_frame_2.pos_y - v.historical_frame_6.pos_y)) * variable.rotationScale * 5.0;",
+					"variable.neck_4_rotation_y_raw = Math.mod((v.historical_frame_2.rot_y - v.historical_frame_6.rot_y + 180.0), 360.0);",
+					"variable.neck_4_rotation_y = (variable.neck_4_rotation_y_raw < 0.0 ? (variable.neck_4_rotation_y_raw + 180.0) : (variable.neck_4_rotation_y_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_4_rotation_z_raw = Math.mod((v.historical_frame_2.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.neck_4_rotation_z = -(variable.neck_4_rotation_z_raw < 0.0 ? (variable.neck_4_rotation_z_raw + 180.0) : (variable.neck_4_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_4_position_x = variable.neck_3_position_x - Math.sin(variable.neck_3_rotation_y) * Math.cos(variable.neck_3_rotation_x) * variable.neck_distance;",
+					"variable.neck_4_position_y = variable.neck_3_position_y - Math.sin(variable.neck_3_rotation_x) * variable.neck_distance;",
+					"variable.neck_4_position_z = variable.neck_3_position_z - Math.cos(variable.neck_3_rotation_y) * Math.cos(variable.neck_3_rotation_x) * variable.neck_distance;",
+					"variable.neck_5_rotation_x = Math.cos(103.14 + variable.flap_time) * 8.6 + (query.is_sitting ? 4.0 : (v.historical_frame_1.pos_y - v.historical_frame_6.pos_y)) * variable.rotationScale * 5.0;",
+					"variable.neck_5_rotation_y_raw = Math.mod((v.historical_frame_1.rot_y - v.historical_frame_6.rot_y) + 180.0, 360.0);",
+					"variable.neck_5_rotation_y = (variable.neck_5_rotation_y_raw < 0.0 ? (variable.neck_5_rotation_y_raw + 180.0) : (variable.neck_5_rotation_y_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_5_rotation_z_raw = Math.mod((v.historical_frame_1.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.neck_5_rotation_z = -(variable.neck_5_rotation_z_raw < 0.0 ? (variable.neck_5_rotation_z_raw + 180.0) : (variable.neck_5_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.neck_5_position_x = variable.neck_4_position_x - Math.sin(variable.neck_4_rotation_y) * Math.cos(variable.neck_4_rotation_x) * variable.neck_distance;",
+					"variable.neck_5_position_y = variable.neck_4_position_y - Math.sin(variable.neck_4_rotation_x) * variable.neck_distance;",
+					"variable.neck_5_position_z = variable.neck_4_position_z - Math.cos(variable.neck_4_rotation_y) * Math.cos(variable.neck_4_rotation_x) * variable.neck_distance;",
+					"variable.head_rotation_x_raw = Math.mod((query.is_sitting ? 6.0 : 0.0) + 180.0, 360.0);",
+					"variable.head_rotation_x = (variable.head_rotation_x_raw < 0.0 ? (variable.head_rotation_x_raw + 180.0) : (variable.head_rotation_x_raw - 180.0)) * variable.rotationScale * 5.0;",
+					"variable.head_rotation_y_raw = Math.mod((v.historical_frame_0.rot_y - v.historical_frame_6.rot_y) + 180.0, 360.0);",
+					"variable.head_rotation_y = (variable.head_rotation_y_raw < 0.0 ? (variable.head_rotation_y_raw + 180.0) : (variable.head_rotation_y_raw - 180.0));",
+					"variable.head_rotation_z_raw = Math.mod((v.historical_frame_0.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.head_rotation_z = -(variable.head_rotation_z_raw < 0.0 ? (variable.head_rotation_z_raw + 180.0) : (variable.head_rotation_z_raw - 180.0));",
+					"variable.head_position_x = variable.neck_5_position_x - Math.sin(variable.neck_5_rotation_y) * Math.cos(variable.neck_5_rotation_x) * variable.neck_distance;",
+					"variable.head_position_y = variable.neck_5_position_y - Math.sin(variable.neck_5_rotation_x) * variable.neck_distance;",
+					"variable.head_position_z = variable.neck_5_position_z - Math.cos(variable.neck_5_rotation_y) * Math.cos(variable.neck_5_rotation_x) * variable.neck_distance;",
+					"variable.tail_distance = 10.0;",
+					"variable.tail_rotation_y = 180.0;",
+					"variable.tail_rotation_x = Math.sin(variable.flap_time) * 2.86;",
+					"variable.tail_1_rotation_x = variable.tail_rotation_x + (v.historical_frame_12.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_1_rotation_y_raw = Math.mod((v.historical_frame_12.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_1_rotation_y = (variable.tail_1_rotation_y_raw < 0.0 ? (variable.tail_1_rotation_y_raw + 180.0) : (variable.tail_1_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_1_rotation_z_raw = Math.mod((v.historical_frame_12.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_1_rotation_z = -(variable.tail_1_rotation_z_raw < 0.0 ? (variable.tail_1_rotation_z_raw + 180.0) : (variable.tail_1_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_1_position_x = 0.0;",
+					"variable.tail_1_position_y = -10.0;",
+					"variable.tail_1_position_z = 60.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(25.78 + variable.flap_time) * 2.86;",
+					"variable.tail_2_rotation_x = variable.tail_rotation_x + (v.historical_frame_13.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_2_rotation_y_raw = Math.mod((v.historical_frame_13.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_2_rotation_y = (variable.tail_2_rotation_y_raw < 0.0 ? (variable.tail_2_rotation_y_raw + 180.0) : (variable.tail_2_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_2_rotation_z_raw = Math.mod((v.historical_frame_13.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_2_rotation_z = -(variable.tail_2_rotation_z_raw < 0.0 ? (variable.tail_2_rotation_z_raw + 180.0) : (variable.tail_2_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_2_position_x = variable.tail_1_position_x - Math.sin(variable.tail_1_rotation_y) * Math.cos(variable.tail_1_rotation_x) * 10.0;",
+					"variable.tail_2_position_y = variable.tail_1_position_y - Math.sin(variable.tail_1_rotation_x) * variable.tail_distance;",
+					"variable.tail_2_position_z = variable.tail_1_position_z - Math.cos(variable.tail_1_rotation_y) * Math.cos(variable.tail_1_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(51.56 + variable.flap_time) * 2.86;",
+					"variable.tail_3_rotation_x = variable.tail_rotation_x + (v.historical_frame_14.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_3_rotation_y_raw = Math.mod((v.historical_frame_14.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_3_rotation_y = (variable.tail_3_rotation_y_raw < 0.0 ? (variable.tail_3_rotation_y_raw + 180.0) : (variable.tail_3_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_3_rotation_z_raw = Math.mod((v.historical_frame_14.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_3_rotation_z = -(variable.tail_3_rotation_z_raw < 0.0 ? (variable.tail_3_rotation_z_raw + 180.0) : (variable.tail_3_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_3_position_x = variable.tail_2_position_x - Math.sin(variable.tail_2_rotation_y) * Math.cos(variable.tail_2_rotation_x) * 10.0;",
+					"variable.tail_3_position_y = variable.tail_2_position_y - Math.sin(variable.tail_2_rotation_x) * variable.tail_distance;",
+					"variable.tail_3_position_z = variable.tail_2_position_z - Math.cos(variable.tail_2_rotation_y) * Math.cos(variable.tail_2_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(77.35 + variable.flap_time) * 2.86;",
+					"variable.tail_4_rotation_x = variable.tail_rotation_x + (v.historical_frame_15.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_4_rotation_y_raw = Math.mod((v.historical_frame_15.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_4_rotation_y = (variable.tail_4_rotation_y_raw < 0.0 ? (variable.tail_4_rotation_y_raw + 180.0) : (variable.tail_4_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_4_rotation_z_raw = Math.mod((v.historical_frame_15.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_4_rotation_z = -(variable.tail_4_rotation_z_raw < 0.0 ? (variable.tail_4_rotation_z_raw + 180.0) : (variable.tail_4_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_4_position_x = variable.tail_3_position_x - Math.sin(variable.tail_3_rotation_y) * Math.cos(variable.tail_3_rotation_x) * 10.0;",
+					"variable.tail_4_position_y = variable.tail_3_position_y - Math.sin(variable.tail_3_rotation_x) * variable.tail_distance;",
+					"variable.tail_4_position_z = variable.tail_3_position_z - Math.cos(variable.tail_3_rotation_y) * Math.cos(variable.tail_3_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(103.13 + variable.flap_time) * 2.86;",
+					"variable.tail_5_rotation_x = variable.tail_rotation_x + (v.historical_frame_16.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_5_rotation_y_raw = Math.mod((v.historical_frame_16.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_5_rotation_y = (variable.tail_5_rotation_y_raw < 0.0 ? (variable.tail_5_rotation_y_raw + 180.0) : (variable.tail_5_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_5_rotation_z_raw = Math.mod((v.historical_frame_16.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_5_rotation_z = -(variable.tail_5_rotation_z_raw < 0.0 ? (variable.tail_5_rotation_z_raw + 180.0) : (variable.tail_5_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_5_position_x = variable.tail_4_position_x - Math.sin(variable.tail_4_rotation_y) * Math.cos(variable.tail_4_rotation_x) * 10.0;",
+					"variable.tail_5_position_y = variable.tail_4_position_y - Math.sin(variable.tail_4_rotation_x) * variable.tail_distance;",
+					"variable.tail_5_position_z = variable.tail_4_position_z - Math.cos(variable.tail_4_rotation_y) * Math.cos(variable.tail_4_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(128.92 + variable.flap_time) * 2.86;",
+					"variable.tail_6_rotation_x = variable.tail_rotation_x + (v.historical_frame_17.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_6_rotation_y_raw = Math.mod((v.historical_frame_17.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_6_rotation_y = (variable.tail_6_rotation_y_raw < 0.0 ? (variable.tail_6_rotation_y_raw + 180.0) : (variable.tail_6_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_6_rotation_z_raw = Math.mod((v.historical_frame_17.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_6_rotation_z = -(variable.tail_6_rotation_z_raw < 0.0 ? (variable.tail_6_rotation_z_raw + 180.0) : (variable.tail_6_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_6_position_x = variable.tail_5_position_x - Math.sin(variable.tail_5_rotation_y) * Math.cos(variable.tail_5_rotation_x) * 10.0;",
+					"variable.tail_6_position_y = variable.tail_5_position_y - Math.sin(variable.tail_5_rotation_x) * variable.tail_distance;",
+					"variable.tail_6_position_z = variable.tail_5_position_z - Math.cos(variable.tail_5_rotation_y) * Math.cos(variable.tail_5_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(154.70 + variable.flap_time) * 2.86;",
+					"variable.tail_7_rotation_x = variable.tail_rotation_x + (v.historical_frame_18.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_7_rotation_y_raw = Math.mod((v.historical_frame_18.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_7_rotation_y = (variable.tail_7_rotation_y_raw < 0.0 ? (variable.tail_7_rotation_y_raw + 180.0) : (variable.tail_7_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_7_rotation_z_raw = Math.mod((v.historical_frame_18.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_7_rotation_z = -(variable.tail_7_rotation_z_raw < 0.0 ? (variable.tail_7_rotation_z_raw + 180.0) : (variable.tail_7_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_7_position_x = variable.tail_6_position_x - Math.sin(variable.tail_6_rotation_y) * Math.cos(variable.tail_6_rotation_x) * 10.0;",
+					"variable.tail_7_position_y = variable.tail_6_position_y - Math.sin(variable.tail_6_rotation_x) * variable.tail_distance;",
+					"variable.tail_7_position_z = variable.tail_6_position_z - Math.cos(variable.tail_6_rotation_y) * Math.cos(variable.tail_6_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(180.48 + variable.flap_time) * 2.86;",
+					"variable.tail_8_rotation_x = variable.tail_rotation_x + (v.historical_frame_19.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_8_rotation_y_raw = Math.mod((v.historical_frame_19.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_8_rotation_y = (variable.tail_8_rotation_y_raw < 0.0 ? (variable.tail_8_rotation_y_raw + 180.0) : (variable.tail_8_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_8_rotation_z_raw = Math.mod((v.historical_frame_19.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_8_rotation_z = -(variable.tail_8_rotation_z_raw < 0.0 ? (variable.tail_8_rotation_z_raw + 180.0) : (variable.tail_8_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_8_position_x = variable.tail_7_position_x - Math.sin(variable.tail_7_rotation_y) * Math.cos(variable.tail_7_rotation_x) * 10.0;",
+					"variable.tail_8_position_y = variable.tail_7_position_y - Math.sin(variable.tail_7_rotation_x) * variable.tail_distance;",
+					"variable.tail_8_position_z = variable.tail_7_position_z - Math.cos(variable.tail_7_rotation_y) * Math.cos(variable.tail_7_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(206.26 + variable.flap_time) * 2.86;",
+					"variable.tail_9_rotation_x = variable.tail_rotation_x + (v.historical_frame_20.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_9_rotation_y_raw = Math.mod((v.historical_frame_20.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_9_rotation_y = (variable.tail_9_rotation_y_raw < 0.0 ? (variable.tail_9_rotation_y_raw + 180.0) : (variable.tail_9_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_9_rotation_z_raw = Math.mod((v.historical_frame_20.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_9_rotation_z = -(variable.tail_9_rotation_z_raw < 0.0 ? (variable.tail_9_rotation_z_raw + 180.0) : (variable.tail_9_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_9_position_x = variable.tail_8_position_x - Math.sin(variable.tail_8_rotation_y) * Math.cos(variable.tail_8_rotation_x) * 10.0;",
+					"variable.tail_9_position_y = variable.tail_8_position_y - Math.sin(variable.tail_8_rotation_x) * variable.tail_distance;",
+					"variable.tail_9_position_z = variable.tail_8_position_z - Math.cos(variable.tail_8_rotation_y) * Math.cos(variable.tail_8_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(232.05 + variable.flap_time) * 2.86;",
+					"variable.tail_10_rotation_x = variable.tail_rotation_x + (v.historical_frame_21.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_10_rotation_y_raw = Math.mod((v.historical_frame_21.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_10_rotation_y = (variable.tail_10_rotation_y_raw < 0.0 ? (variable.tail_10_rotation_y_raw + 180.0) : (variable.tail_10_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_10_rotation_z_raw = Math.mod((v.historical_frame_21.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_10_rotation_z = -(variable.tail_10_rotation_z_raw < 0.0 ? (variable.tail_10_rotation_z_raw + 180.0) : (variable.tail_10_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_10_position_x = variable.tail_9_position_x - Math.sin(variable.tail_9_rotation_y) * Math.cos(variable.tail_9_rotation_x) * 10.0;",
+					"variable.tail_10_position_y = variable.tail_9_position_y - Math.sin(variable.tail_9_rotation_x) * variable.tail_distance;",
+					"variable.tail_10_position_z = variable.tail_9_position_z - Math.cos(variable.tail_9_rotation_y) * Math.cos(variable.tail_9_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(257.83 + variable.flap_time) * 2.86;",
+					"variable.tail_11_rotation_x = variable.tail_rotation_x + (v.historical_frame_22.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_11_rotation_y_raw = Math.mod((v.historical_frame_22.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_11_rotation_y = (variable.tail_11_rotation_y_raw < 0.0 ? (variable.tail_11_rotation_y_raw + 180.0) : (variable.tail_11_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_11_rotation_z_raw = Math.mod((v.historical_frame_22.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_11_rotation_z = -(variable.tail_11_rotation_z_raw < 0.0 ? (variable.tail_11_rotation_z_raw + 180.0) : (variable.tail_11_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_11_position_x = variable.tail_10_position_x - Math.sin(variable.tail_10_rotation_y) * Math.cos(variable.tail_10_rotation_x) * 10.0;",
+					"variable.tail_11_position_y = variable.tail_10_position_y - Math.sin(variable.tail_10_rotation_x) * variable.tail_distance;",
+					"variable.tail_11_position_z = variable.tail_10_position_z - Math.cos(variable.tail_10_rotation_y) * Math.cos(variable.tail_10_rotation_x) * 10.0;",
+					"variable.tail_rotation_x = variable.tail_rotation_x + Math.sin(283.61 + variable.flap_time) * 2.86;",
+					"variable.tail_12_rotation_x = variable.tail_rotation_x + (v.historical_frame_23.pos_y - v.historical_frame_11.pos_y) * variable.rotationScale * 5.0;",
+					"variable.tail_12_rotation_y_raw = Math.mod((v.historical_frame_23.rot_y - v.historical_frame_11.rot_y) + 180.0, 360.0);",
+					"variable.tail_12_rotation_y = (variable.tail_12_rotation_y_raw < 0.0 ? (variable.tail_12_rotation_y_raw + 180.0) : (variable.tail_12_rotation_y_raw - 180.0)) * variable.rotationScale + variable.tail_rotation_y;",
+					"variable.tail_12_rotation_z_raw = Math.mod((v.historical_frame_23.rot_y - variable.piece_rotation) + 180.0, 360.0);",
+					"variable.tail_12_rotation_z = -(variable.tail_12_rotation_z_raw < 0.0 ? (variable.tail_12_rotation_z_raw + 180.0) : (variable.tail_12_rotation_z_raw - 180.0)) * variable.rotationScale;",
+					"variable.tail_12_position_x = variable.tail_11_position_x - Math.sin(variable.tail_11_rotation_y) * Math.cos(variable.tail_11_rotation_x) * 10.0;",
+					"variable.tail_12_position_y = variable.tail_11_position_y - Math.sin(variable.tail_11_rotation_x) * variable.tail_distance;",
+					"variable.tail_12_position_z = variable.tail_11_position_z - Math.cos(variable.tail_11_rotation_y) * Math.cos(variable.tail_11_rotation_x) * 10.0;",
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
+				],
+				"animate": [
+					{
+						"setup": "query.skin_id==0"
+					},
+					{
+						"jaw_movement": "query.skin_id==0"
+					},
+					{
+						"neck_head_movement": "query.skin_id==0"
+					},
+					{
+						"wings_limbs_movement": "query.skin_id==0"
+					},
+					{
+						"tail_movement": "query.skin_id==0"
+					},
+					{
+						"storm_location": "query.skin_id==1 || query.variant>=16"
+					},
+					{
+						"c_wither_storm_main": "query.skin_id==1"
+					},
+					{
+						"c_wither_storm_main_devour": "query.property('decayed:storm_phases') == 'phase_devour'"
+					},
+					{
+						"c_wither_storm_debris": "query.skin_id>=1"
+					},
+					{
+						"c_wither_storm_play_dead": "query.skin_id==2 && query.variant==13"
+					},
+					{
+						"c_wither_storm_play_dead_severed_left": "query.skin_id==2 && query.variant==14"
+					},
+					{
+						"c_wither_storm_play_dead_severed_right": "query.skin_id==2 && query.variant==15"
+					},
+					{
+						"c_wither_storm_severed_left": "query.property('decayed:storm_phases') == 'severed_left'"
+					},
+					{
+						"c_wither_storm_severed_right": "query.property('decayed:storm_phases') == 'severed_right'"
+					},
+					{
+						"death": "query.death_ticks>1"
+					},
+					{
+						"storm_particles": "query.skin_id==1"
+					},
+					{
+						"p_storm_small_glow": "query.skin_id==1 && query.variant<=6"
+					},
+					{
+						"p_storm_big_glow": "query.skin_id==1 && query.variant>=7"
+					},
+					{
+						"p_storm_devour_glow": "query.skin_id==3 && query.variant>=16"
+					},
+					{
+						"p_storm_severed_glow": "query.skin_id==3 && query.variant==14 || query.variant==15"
+					},
+					{
+						"devour_thunder": "query.skin_id==1 && query.camera_distance_range_lerp(1,1500) >= 0.1 && query.has_property('decayed:storm_cycle') == 'devour'"
+					},
+					{
+						"far_p_disable": "!query.is_chested && query.is_alive && query.distance_from_camera <= 75"
+					},
+					{
+						"far_rotate": "!query.is_chested && query.skin_id == 1 || query.skin_id == 3"
+					},
+					{
+						"far_movements_c": "!query.is_chested && ( query.skin_id == 1 || query.skin_id == 3 )"
+					},
+					{
+						"far_idle": "!query.is_chested && query.skin_id == 1 || query.skin_id == 3"
+					},
+					{
+						"far_particles": "( query.skin_id == 1 || query.skin_id  == 3 ) && !query.is_chested"
+					}
+				],
+				"should_update_bones_and_effects_offscreen": true
+			},
+			"animations": {
+				"totallywronganimfornoreason": "animation.actor.billboard",
+				"setup": "animation.ender_dragon.setup",
+				"jaw_movement": "animation.ender_dragon.jaw_movement",
+				"neck_head_movement": "animation.ender_dragon.neck_head_movement",
+				"tail_movement": "animation.ender_dragon.tail_movement",
+				"wings_limbs_movement": "animation.ender_dragon.wings_limbs_movement",
+				"storm_location": "animation.wither_storm.location",
+				"storm_birth": "animation.wither_storm.storm_birth",
+				"storm_particles": "animation.wither_storm.particles",
+				"p_storm_small_glow": "animation.wither_storm_p_storm_small_glow",
+				"p_storm_big_glow": "animation.wither_storm_p_storm_big_glow",
+				"p_storm_devour_glow": "animation.wither_storm_p_storm_devour_glow",
+				"p_storm_severed_glow": "animation.wither_storm_p_storm_severed_glow",
+				"debris_ring": "animation.wither_storm.debris_ring",
+				"phase4_idle": "animation.wither_storm_phase4.idle",
+				"phase4_idle_extra": "animation.wither_storm_phase4.idle_extra",
+				"phase5_idle": "animation.wither_storm_phase5.idle",
+				"phase5_idle_far": "animation.wither_storm_phase5.idle_far",
+				"phase5_idle_close": "animation.wither_storm_phase5.idle_close",
+				"phase5.5_idle": "animation.wither_storm_phase5.5.idle",
+				"devour_phase_idle": "animation.wither_storm_devour_phase.idle",
+				"severed_left_idle": "animation.severed_left.idle",
+				"severed_right_idle": "animation.severed_right.idle",
+				"death": "animation.wither_storm_death",
+				"fall": "animation.playing_dead.fall",
+				"fall_left": "animation.playing_dead.fall_severed_left",
+				"fall_right": "animation.playing_dead.fall_severed_right",
+				"storm_play_dead_particles": "animation.wither_storm_play_dead.particles",
+				"awaken": "animation.playing_dead.awaken",
+				"awaken_left": "animation.playing_dead.awaken_severed_left",
+				"awaken_right": "animation.playing_dead.awaken_severed_right",
+				"rising": "animation.playing_dead.rising",
+				"c_wither_storm_main": "controller.animation.wither_storm.main",
+				"c_wither_storm_main_devour": "controller.animation.wither_storm.main_devour",
+				"c_wither_storm_play_dead": "controller.animation.wither_storm.play_dead",
+				"c_wither_storm_play_dead_severed_left": "controller.animation.wither_storm.play_dead_severed_left",
+				"c_wither_storm_play_dead_severed_right": "controller.animation.wither_storm.play_dead_severed_right",
+				"c_wither_storm_severed_left": "controller.animation.wither_storm.severed_left",
+				"c_wither_storm_severed_right": "controller.animation.wither_storm.severed_right",
+				"c_wither_storm_debris": "controller.animation.debris_ring",
+				"sfx_storm_ambience_c": "controller.animation.wither_storm_ambience",
+				"sfx_wind_ambience_c": "controller.animation.wind_ambience",
+				"storm_ambience_close": "animation.storm_ambience_close",
+				"storm_ambience_near": "animation.storm_ambience_near",
+				"storm_ambience_far": "animation.storm_ambience_far",
+				"wind_ambience_close": "animation.wind_ambience_close",
+				"wind_ambience_near": "animation.wind_ambience_near",
+				"wind_ambience_far": "animation.wind_ambience_far",
+				"devour_thunder": "animation.devour_thunder",
+				"wind_destroyer_ambience": "animation.wind_destroyer_ambience",
+				"wind_devour_ambience": "animation.wind_devour_ambience",
+				"far_movements_c": "controller.animation.wither_storm.far_movements",
+				"far_movements": "animation.wither_storm.far_movements",
+				"far_p_disable": "animation.wither_storm.far_p_disable",
+				"far_rotate": "animation.wither_storm.far_rotate",
+				"far_idle": "animation.wither_storm.far_idle",
+				"far_particles": "animation.wither_storm.far_particles"
+			},
+			"render_controllers": [
+				{
+					"controller.render.ender_dragon_default": "query.skin_id == 0"
+				},
+				{
+					"controller.render.wither_storm": "query.skin_id >= 1"
+				},
+				{
+					"controller.render.wither_storm.far_heads": "query.skin_id == 1 || query.skin_id == 3"
+				},
+				{
+					"controller.render.wither_storm.far_heads_beams": "query.skin_id == 1 || query.skin_id == 3"
+				},
+				{
+					"controller.render.wither_storm.far_heads_emissive": "query.skin_id == 1 || query.skin_id == 3"
+				},
+				{
+					"controller.render.wither_storm_emissive": "query.skin_id >= 1"
+				},
+				{
+					"controller.render.wither_storm_reactivate": "query.is_angry && query.skin_id==2"
+				},
+				{
+					"controller.render.wither_storm_pulsate": "query.is_angry && query.skin_id >= 1"
+				},
+				{
+					"controller.render.wither_storm_vortex": "query.mark_variant >= 1"
+				}
+			],
+			"sound_effects": {
+				"roar": "mob.wither_storm_head.roar",
+				"destroyer_birth": "mob.wither_storm.destroyer_birth",
+				"whoosh_birth": "ambience.wither_storm.destroyer_whoosh_birth",
+				"storm_birth": "mob.wither_storm.storm_birth",
+				"debris_ambience": "mob.wither_storm.debris_ambience",
+				"storm_far": "mob.wither_storm.far_ambience",
+				"storm_near": "mob.wither_storm.near_ambience",
+				"storm_closing": "mob.wither_storm.closing_ambience",
+				"storm_close": "mob.wither_storm.close_ambience",
+				"evolving_destroyer": "ambience.evolving_destroyer",
+				"storm_whispers": "ambience.storm_whispers",
+				"far_wind": "ambience.far_wind",
+				"mid_wind": "ambience.mid_wind",
+				"close_wind_destroyer": "ambience.close_wind_destroyer",
+				"close_wind_very_close_destroyer": "ambience.close_wind_very_close_destroyer",
+				"close_wind_devour": "ambience.close_wind_devour",
+				"close_wind_very_close_devour": "ambience.close_wind_very_close_devour",
+				"devour_thunder": "ambience.devour_thunder"
+			},
+			"particle_effects": {
+				"storm_debris_vertex": "decayed:storm_debris_vertex",
+				"decay_aura": "decayed:decay_aura",
+				"storm_small_glow": "decayed:small_glow",
+				"storm_big_glow": "decayed:big_glow",
+				"storm_devour_glow": "decayed:devour_glow",
+				"storm_severed_glow": "decayed:severed_glow",
+				"storm_devour_flash": "decayed:flash",
+				"falling_debris": "decayed:falling_debris",
+				"debris_break": "decayed:debris_break",
+				"dust": "decayed:dust",
+				"skull_smoke": "decayed:burned_meat",
+				"tractor_beam": "decayed:tractor_beam_far",
+				"break_eye": "decayed:eye_broken",
+				"storm_eye_glow": "decayed:storm_eye_glow",
+				"storm_teeth_glow": "decayed:storm_teeth_glow"
+			}
+		}
+	}
+}

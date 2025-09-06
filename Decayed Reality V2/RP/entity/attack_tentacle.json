@@ -1,0 +1,28 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "decayed:attack_tentacle",
+			"materials": {
+				"default": "entity_emissive_alpha"
+			},
+			"textures": {
+				"default": "textures/entity/wither_storm_body/attack_tentacle"
+			},
+			"geometry": {
+				"default": "geometry.witherstorm_attack_t"
+			},
+			"animations": {
+				"attack": "animation.attack_t.emerge"
+			},
+			"scripts": {
+				"animate": [
+					"attack"
+				]
+			},
+			"render_controllers": [
+				"controller.render.giant_magma_golem"
+			]
+		}
+	}
+}

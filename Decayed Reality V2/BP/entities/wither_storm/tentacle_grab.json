@@ -1,0 +1,68 @@
+{
+	"format_version": "1.21.60",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "decayed:tentacle_grab",
+			"is_summonable": true,
+			"is_spawnable": false,
+			"is_experimental": false
+		},
+		"component_groups": {},
+		"components": {
+			"minecraft:health": {
+				"value": 20,
+				"max": 20
+			},
+			"minecraft:type_family": {
+				"family": [
+					"wither_storm"
+				]
+			},
+			"minecraft:collision_box": {
+				"height": 2,
+				"width": 2
+			},
+			"minecraft:rideable": {
+				"seat_count": 2,
+				"family_types": [
+					"hitbox",
+					"player"
+				],
+				"pull_in_entities": true,
+				"interact_text": "action.interact.ride.tractor",
+				"crouching_skip_interact": false,
+				"rider_can_interact": false,
+				"seats": [
+					{
+						"position": [
+							0,
+							0,
+							0
+						],
+						"max_rider_count": 1,
+						"min_rider_count": 0
+					},
+					{
+						"position": [
+							0,
+							0,
+							0
+						],
+						"max_rider_count": 1,
+						"min_rider_count": 0
+					}
+				]
+			},
+			"minecraft:on_death": {
+				"event": "minecraft:on_death"
+			}
+		},
+		"events": {
+			"minecraft:on_death": {
+				"queue_command": {
+					"command": "say no arthur, dont say that!"
+				}
+			}
+		}
+	}
+}

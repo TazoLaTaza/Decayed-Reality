@@ -1,0 +1,134 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "decayed:witherstorm_flesh_black",
+					"weight": 4,
+					"functions": [
+						{
+							"function": "set_count",
+							"count": {
+								"min": 5,
+								"max": 60
+							}
+						},
+						{
+							"function": "looting_enchant",
+							"count": {
+								"min": 2,
+								"max": 65
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "decayed:wither_star",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_count",
+							"count": {
+								"min": 1,
+								"max": 1
+							}
+						},
+						{
+							"function": "looting_enchant",
+							"count": {
+								"min": 1,
+								"max": 1
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "decayed:witherstorm_flesh_dark_purple",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_count",
+							"count": {
+								"min": 5,
+								"max": 60
+							}
+						},
+						{
+							"function": "looting_enchant",
+							"count": {
+								"min": 2,
+								"max": 65
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "decayed:witherstorm_ribs_block",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_count",
+							"count": {
+								"min": 5,
+								"max": 15
+							}
+						},
+						{
+							"function": "looting_enchant",
+							"count": {
+								"min": 2,
+								"max": 15
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "decayed:witherstorm_bricks",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_count",
+							"count": {
+								"min": 5,
+								"max": 15
+							}
+						},
+						{
+							"function": "looting_enchant",
+							"count": {
+								"min": 2,
+								"max": 15
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

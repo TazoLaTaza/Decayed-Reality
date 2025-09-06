@@ -1,0 +1,154 @@
+{
+    "format_version": "1.21.40",
+    "minecraft:block": {
+        "description": {
+            "identifier": "decayed:meat_pillar_top",
+            "menu_category": {
+                "category": "nature"
+            },
+            "traits": {
+                "minecraft:placement_position": {
+                    "enabled_states": [
+                        "minecraft:block_face"
+                    ]
+                }
+            }
+        },
+        "permutations": [
+            {
+                "condition": "q.block_state('minecraft:block_face') == 'up'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:block_face') == 'down'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            0,
+                            -180
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:block_face') == 'north'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            -90,
+                            0,
+                            0
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:block_face') == 'west'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            90,
+                            90
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:block_face') == 'south'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            90,
+                            0,
+                            -180
+                        ]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('minecraft:block_face') == 'east'",
+                "components": {
+                    "minecraft:transformation": {
+                        "rotation": [
+                            0,
+                            -90,
+                            -90
+                        ]
+                    }
+                }
+            }
+        ],
+        "components": {
+            "minecraft:destructible_by_mining": {
+                "item_specific_speeds": [
+                    {
+                        "destroy_speed": 0.5,
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:wooden_tier')" }
+                    },
+                    {
+                        "destroy_speed": 0.75,
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:stone_tier')" }
+                    },
+                    {
+                        "destroy_speed": 0.5,
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:iron_tier')" }
+                    },
+                    {
+                        "destroy_speed": 0.2,
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:diamond_tier')" }
+                    },
+                    {
+                        "destroy_speed": 0.35,
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:netherite_tier')" }
+                    },
+                    {
+                        "destroy_speed": 0.25,
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:golden_tier')" }
+                    },
+                    {
+                        "destroy_speed": 0.5,
+                        "item": { "tags": "q.any_tag('minecraft:is_pickaxe')" }
+                    }
+                ],
+                "seconds_to_destroy": 6
+            },
+            "minecraft:destructible_by_explosion": true,
+            "minecraft:friction": 0.4,
+            "minecraft:map_color": "#07010E",
+            "minecraft:loot": "loot_tables/blocks_unique_loot/meat_pillar.json",
+            "minecraft:geometry": "geometry.decayed_meat_pillar_top",
+            "minecraft:light_dampening": 15,
+            "minecraft:light_emission": 0,
+            "minecraft:collision_box": true,
+            "minecraft:selection_box": {
+                "origin": [
+                    -8.0,
+                    0.0,
+                    -8.0
+                ],
+                "size": [
+                    16.0,
+                    16.0,
+                    16.0
+                ]
+            },
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "meat_pillar_middle",
+                    "render_method": "alpha_test"
+                }
+            },
+            "tag:stone": {}
+        }
+    }
+}

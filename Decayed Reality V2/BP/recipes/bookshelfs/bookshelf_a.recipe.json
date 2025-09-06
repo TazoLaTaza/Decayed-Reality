@@ -1,0 +1,26 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:bookshelf_a"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "ingredients": [
+            {
+                "item": "minecraft:red_dye"
+            },
+            {
+                "item": "minecraft:green_dye"
+            },
+            {
+                "item": "minecraft:bookshelf"
+            }
+        ],
+        "result": {
+            "item": "decayed:storymode_bookshelf_a",
+            "count": 1
+        }
+        }
+}

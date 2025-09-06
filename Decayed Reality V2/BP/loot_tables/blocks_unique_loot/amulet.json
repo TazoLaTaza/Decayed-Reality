@@ -1,0 +1,22 @@
+{
+  "format_version": "1.18",
+  "minecraft:loot_table": {
+    "pools": [
+      {
+        "rolls": 1,
+        "entries": [
+          {
+            "type": "item",
+            "name": "decayed:amulet",
+            "functions": [
+              {
+                "function": "set_count",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

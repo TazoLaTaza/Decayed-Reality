@@ -1,0 +1,79 @@
+{
+    "format_version": "1.21.40",
+    "minecraft:block": {
+        "description": {
+            "identifier": "decayed:redstone_lamp_yellow",
+            "states": {
+                "block:powered": [
+                    false,
+                    true
+                ]
+            },
+            "menu_category": {
+                "category": "construction"
+            }
+        },
+        "components": {
+            "minecraft:destructible_by_mining": {
+                "seconds_to_destroy": 0.6
+            },
+            "minecraft:map_color": "#FFDA1F",
+            "minecraft:destructible_by_explosion": {
+                "explosion_resistance": 1
+            },
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "minecraft:light_dampening": 15,
+            "minecraft:light_emission": 0,
+            "minecraft:collision_box": true,
+            "minecraft:selection_box": {
+                "origin": [
+                    -8.0,
+                    0.0,
+                    -8.0
+                ],
+                "size": [
+                    16.0,
+                    16.0,
+                    16.0
+                ],
+                "minecraft:material_instances": {
+                    "*": {
+                        "texture": "redstone_lamp_yellow",
+                        "render_method": "opaque"
+                    }
+                }
+            },
+            "minecraft:custom_components": [
+                "kai:on_interact"
+            ],
+            "minecraft:loot": "loot_tables/blocks/storymode_blocks/redstone_lamps/redstone_lamp_yellow.json"
+        },
+        "permutations": [
+            {
+                "condition": "query.block_state('block:powered') == false",
+                "components": {
+                    "minecraft:material_instances": {
+                        "*": {
+                            "texture": "redstone_lamp_yellow",
+                            "render_method": "opaque"
+                        }
+                    }
+                }
+            },
+            {
+                "condition": "query.block_state('block:powered') == true",
+                "components": {
+                    "minecraft:light_emission": 14,
+                    "minecraft:material_instances": {
+                        "*": {
+                            "texture": "redstone_lamp_yellow_on",
+                            "render_method": "opaque",
+                            "ambient_occlusion": false,
+                            "face_dimming": false
+                        }
+                    }
+                }
+            }
+        ]
+    }
+}

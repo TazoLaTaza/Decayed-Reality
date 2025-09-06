@@ -1,0 +1,161 @@
+{
+	"entity_sounds": {
+		"entities": {
+
+			"decayed:storm_head": {
+				"events": {
+					"ambient": "mob.wither.ambient",
+					"death": "mob.wither_storm_head.growl",
+					"hurt": "mob.wither_storm_head.hurt",
+					"shoot": {
+						"sound": "mob.wither.shoot",
+						"volume": 600
+					}
+				},
+				"pitch": [
+					0.4,
+					1.2
+				],
+				"volume": 1
+			},
+			"decayed:commanded_wither": {
+				"events": {
+					"ambient": "mob.wither.ambient",
+					"death": "mob.wither.death",
+					"hurt": "block.command_block_false_hit",
+					"shoot": {
+						"sound": "mob.wither.shoot",
+						"volume": 6
+					},
+					"warn": "mob.wither.ambient"
+				},
+				"pitch": [
+					0.8,
+					1.2
+				],
+				"volume": 200
+			},
+			"decayed:flaming_wither_skull": {
+				"events": {
+					"death": "mob.wither_storm_head.boom"
+				},
+				"pitch": [
+					0.8,
+					1.2
+				],
+				"volume": 0.5
+			},
+			"decayed:flaming_wither_skull_rogue": {
+				"events": {
+					"death": "mob.wither_storm_head.boom"
+				},
+				"pitch": [
+					0.8,
+					1.2
+				],
+				"volume": 0.5
+			},
+			"decayed:flaming_wither_skull_enginner": {
+				"events": {
+					"death": "mob.wither_storm_head.boom"
+				},
+				"pitch": [
+					0.8,
+					1.2
+				],
+				"volume": 0.5
+			},
+			"decayed:flaming_wither_skull_warrior": {
+				"events": {
+					"death": "mob.wither_storm_head.boom"
+				},
+				"pitch": [
+					0.8,
+					1.2
+				],
+				"volume": 0.5
+			},
+			"decayed:flaming_wither_architect": {
+				"events": {
+					"death": "mob.wither_storm_head.boom"
+				},
+				"pitch": [
+					0.8,
+					1.2
+				],
+				"volume": 0.5
+			},
+			"decayed:flaming_wither_skull_tormented": {
+				"events": {
+					"death": "mob.wither_storm_head.boom"
+				},
+				"pitch": [
+					0.5,
+					0.8
+				],
+				"volume": 0.5
+			},
+			"decayed:endertown_human": {
+				"volume": 0.8,
+				"pitch": [
+					0.7,
+					1.5
+				],
+				"events": {
+					"ambient": {
+						"sound": "mob.human.ambiance",
+						"volume": 0.6
+					},
+					"hurt": "mob.human.hurt",
+					"death": "mob.human.death",
+					"scared": {
+						"sound": "mob.human.male_fear_scream"
+					}
+				}
+			},
+			"decayed:human_guard": {
+				"volume": 0.8,
+				"pitch": [
+					0.7,
+					1.0
+				],
+				"events": {
+					"ambient": {
+						"sound": "mob.human.ambiance",
+						"volume": 0.6
+					},
+					"hurt": "mob.human.hurt",
+					"death": "mob.human.death",
+					"scared": {
+						"sound": "mob.human.male_fear_scream"
+					}
+				}
+			},
+			"iron_golem": {
+				"events": {
+					"ambient": "mob.irongolem.ambient",
+					"death": "mob.irongolem.death",
+					"hurt": "mob.irongolem.hit",
+					"irongolem.crack": "mob.irongolem.crack",
+					"irongolem.repair": "mob.irongolem.repair",
+					"step": {
+						"pitch": 1.0,
+						"sound": "mob.irongolem.walk",
+						"volume": 1.0
+					},
+					"throw": {
+						"pitch": 1.0,
+						"sound": "mob.irongolem.throw",
+						"volume": 1.0
+					},
+					"spawn": "mob.irongolem.create"
+				},
+				"pitch": [
+					1.0,
+					1.0
+				],
+				"volume": 2.0
+			}
+		}
+	}
+}

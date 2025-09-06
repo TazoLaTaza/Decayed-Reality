@@ -1,0 +1,12 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:blueprint",
+			"category": "items"
+		},
+		"components": {
+			"minecraft:icon": "minecraftstorymode_blueprint"
+		}
+	}
+}

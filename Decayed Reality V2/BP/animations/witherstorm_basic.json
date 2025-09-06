@@ -1,0 +1,746 @@
+{
+	"format_version": "1.10.0",
+	"animations": {
+		"animation.wither_storm.storm_birth": {
+			"animation_length": 30.0,
+			"loop": false,
+			"timeline": {
+				"5.0": [
+					"/summon decayed:storm_head ~ ~ ~ ~ ~ head_inactive",
+					"/summon decayed:storm_head ~ ~ ~ ~ ~ head_inactive",
+					"/summon decayed:storm_head ~ ~ ~ ~ ~ head_inactive"
+				],
+				"5.01": [
+					"/effect @e[type=decayed:storm_head,r=15] invisibility 1000 1 true"
+				],
+				"21.0": [
+					"/event entity @e[type=decayed:storm_head] head_active"
+				],
+				"21.2": [
+					"/effect @e[type=decayed:storm_head] clear"
+				]
+			}
+		},
+		"animation.vortex.evolve": {
+			"animation_length": 15,
+			"loop": false,
+			"timeline": {
+				"0.0": []
+			}
+		},
+		"animation.wither_storm.stopsound": {
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/stopsound @a mob.enderdragon.flap",
+					"/stopsound @a mob.enderdragon.growl"
+				]
+			},
+			"animation_length": 0.05
+		},
+		"animation.wither_storm.ticking": {
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/ride @e[name=head3] start_riding @e[tag=s_r]",
+					"/ride @e[name=head2] start_riding @e[tag=s_l]",
+					"/ride @e[name=head1] start_riding @e[tag=splitted]",
+					"/stopsound @a mob.enderdragon.flap",
+					"/stopsound @a mob.enderdragon.growl",
+					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=s_l2] ^-25 ^-13 ^ facing ^^^500",
+					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=s_r2] ^25 ^-13 ^ facing ^^^500",
+					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=direction] ^ ^90 ^50 facing ^^^500",
+					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run kill @e[type=decayed:cluster,rm=64]"
+				]
+			},
+			"animation_length": 0.1
+		},
+		"animation.wither_storm_small.ticking": {
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/event entity @s decayed:head_mount",
+					"/stopsound @a mob.enderdragon.flap",
+					"/stopsound @a mob.enderdragon.growl"
+				]
+			},
+			"animation_length": 0.1
+		},
+		"animation.witherstorm.grab_choice": {
+			"animation_length": 1000,
+			"loop": true,
+			"timeline": {
+				"500": [
+					"/execute at @p[r=40,tag=grabbed,m=s] event entity @s decayed:grab"
+				]
+			}
+		},
+		"animation.witherstorm.attack_slam1": {
+			"timeline": {
+				"1.2": [
+					"/execute positioned ^9 ^13 ^12 run execute at @e[r=10] run summon decayed:shock ^9 ^13 ^12"
+				],
+				"0.0": [
+					"/execute positioned ^9 ^13 ^12 run execute at @e[r=10] run playanimation @s animation.witherstorm.tentacle_slam2"
+				]
+			},
+			"animation_length": 3,
+			"loop": true
+		},
+		"animation.witherstorm.grab": {
+			"animation_length": 12.5,
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/summon decayed:tentacle_grab",
+					"/tp @e[type=decayed:tentacle_grab] ^22.875000 ^6.437500 ^-3.625000"
+				],
+				"0.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^22.875000 ^6.093750 ^-0.187500"
+				],
+				"0.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^22.875000 ^3.968750 ^5.343750"
+				],
+				"0.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^19.000000 ^4.906250 ^12.656250"
+				],
+				"0.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.406250 ^9.281250 ^13.343750"
+				],
+				"0.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^11.687500 ^11.312500 ^10.843750"
+				],
+				"0.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^10.687500 ^12.250000 ^11.781250"
+				],
+				"0.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^10.741250 ^12.308750 ^11.840000"
+				],
+				"0.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^10.953125 ^12.250000 ^11.781250"
+				],
+				"0.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^11.013125 ^12.281250 ^11.815625"
+				],
+				"0.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^11.218750 ^12.250000 ^11.781250"
+				],
+				"0.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^11.590625 ^12.101875 ^11.620625"
+				],
+				"1.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^12.029375 ^11.920625 ^11.424375"
+				],
+				"1.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^12.593750 ^11.687500 ^11.171875"
+				],
+				"1.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.028750 ^11.521875 ^10.996250"
+				],
+				"1.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.501875 ^11.343750 ^10.808750"
+				],
+				"1.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.968750 ^11.125000 ^10.562500"
+				],
+				"1.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.066875 ^11.026875 ^10.436875"
+				],
+				"1.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.138125 ^10.930000 ^10.310000"
+				],
+				"1.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.215625 ^10.820625 ^10.166875"
+				],
+				"1.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.356250 ^10.631250 ^9.918750"
+				],
+				"1.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.428750 ^10.534375 ^9.791875"
+				],
+				"1.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.503125 ^10.435000 ^9.661250"
+				],
+				"1.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.585000 ^10.324375 ^9.515625"
+				],
+				"2.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.677500 ^10.198750 ^9.349375"
+				],
+				"2.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.783125 ^10.055625 ^9.160000"
+				],
+				"2.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.937500 ^9.890625 ^8.953125"
+				],
+				"2.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.013125 ^9.838750 ^8.898125"
+				],
+				"2.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.090000 ^9.791250 ^8.850625"
+				],
+				"2.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.176250 ^9.738125 ^8.798125"
+				],
+				"2.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.274375 ^9.678125 ^8.738750"
+				],
+				"2.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.421875 ^9.586250 ^8.648125"
+				],
+				"2.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.505000 ^9.541875 ^8.605625"
+				],
+				"2.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.592500 ^9.497500 ^8.563125"
+				],
+				"2.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.691875 ^9.448750 ^8.516875"
+				],
+				"2.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.805000 ^9.393125 ^8.464375"
+				],
+				"3.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.906250 ^9.281250 ^8.343750"
+				],
+				"3.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.921875 ^9.248125 ^8.298750"
+				],
+				"3.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.936250 ^9.216250 ^8.253750"
+				],
+				"3.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.952500 ^9.182500 ^8.205000"
+				],
+				"3.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.971250 ^9.145625 ^8.151875"
+				],
+				"3.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.993125 ^9.105625 ^8.093125"
+				],
+				"3.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^16.051875 ^9.060000 ^8.008750"
+				],
+				"3.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^16.085625 ^8.992500 ^7.911250"
+				],
+				"3.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^16.121875 ^8.938750 ^7.828750"
+				],
+				"3.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^16.170625 ^8.877500 ^7.730625"
+				],
+				"3.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^16.238125 ^8.803750 ^7.608750"
+				],
+				"3.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^16.316875 ^8.719375 ^7.468750"
+				],
+				"4.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.906250 ^8.781250 ^7.750000"
+				],
+				"4.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.806250 ^8.808125 ^7.833125"
+				],
+				"4.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.710000 ^8.835000 ^7.914375"
+				],
+				"4.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.611875 ^8.862500 ^7.997500"
+				],
+				"4.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.510625 ^8.890625 ^8.082500"
+				],
+				"4.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.406875 ^8.919375 ^8.170000"
+				],
+				"4.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.300000 ^8.948750 ^8.260000"
+				],
+				"4.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.189375 ^8.978750 ^8.353125"
+				],
+				"4.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^15.075625 ^9.010000 ^8.449375"
+				],
+				"4.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.957500 ^9.042500 ^8.548750"
+				],
+				"4.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.835000 ^9.075625 ^8.651875"
+				],
+				"4.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.707500 ^9.110000 ^8.759375"
+				],
+				"5.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.574375 ^9.146250 ^8.871250"
+				],
+				"5.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.435000 ^9.183750 ^8.988750"
+				],
+				"5.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.288125 ^9.223125 ^9.111875"
+				],
+				"5.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^14.132500 ^9.264375 ^9.242500"
+				],
+				"5.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.967500 ^9.307500 ^9.381250"
+				],
+				"5.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.790625 ^9.353125 ^9.529375"
+				],
+				"5.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.599375 ^9.401875 ^9.689375"
+				],
+				"5.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.391250 ^9.453750 ^9.863125"
+				],
+				"5.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^13.161875 ^9.508750 ^10.053750"
+				],
+				"5.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^12.906250 ^9.567500 ^10.265625"
+				],
+				"5.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^12.615625 ^9.633750 ^10.506250"
+				],
+				"5.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^12.062500 ^9.875000 ^11.000000"
+				],
+				"6.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^11.776875 ^10.057500 ^11.354375"
+				],
+				"6.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^11.493750 ^10.250000 ^11.736875"
+				],
+				"6.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^11.192500 ^10.459375 ^12.170000"
+				],
+				"6.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^10.850625 ^10.696875 ^12.663750"
+				],
+				"6.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^9.711875 ^11.335000 ^13.234375"
+				],
+				"6.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^9.187500 ^11.601250 ^13.338125"
+				],
+				"6.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^8.659375 ^11.865625 ^13.425625"
+				],
+				"6.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^8.091250 ^12.148750 ^13.519375"
+				],
+				"6.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^7.472500 ^12.456250 ^13.621875"
+				],
+				"6.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^6.790625 ^12.794375 ^13.736250"
+				],
+				"6.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^6.026875 ^13.171250 ^13.866250"
+				],
+				"6.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^5.158125 ^13.597500 ^14.016250"
+				],
+				"7.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^4.167500 ^14.083125 ^14.187500"
+				],
+				"7.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^3.031250 ^14.750000 ^14.281250"
+				],
+				"7.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^2.773125 ^14.959375 ^14.249375"
+				],
+				"7.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^2.508125 ^15.188125 ^14.205000"
+				],
+				"7.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^2.240000 ^15.421250 ^14.158125"
+				],
+				"7.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^1.958125 ^15.668125 ^14.106875"
+				],
+				"7.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^1.628750 ^15.954375 ^14.050000"
+				],
+				"7.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^1.296875 ^16.255625 ^13.978750"
+				],
+				"7.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^1.000000 ^16.625000 ^13.812500"
+				],
+				"7.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.953125 ^16.738125 ^13.727500"
+				],
+				"7.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.940000 ^17.820000 ^13.648750"
+				],
+				"7.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.909375 ^17.943750 ^13.536875"
+				],
+				"8.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.883750 ^18.055625 ^13.434375"
+				],
+				"8.0834": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.860625 ^18.156250 ^13.342500"
+				],
+				"8.1666": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.835000 ^18.266250 ^13.243750"
+				],
+				"8.25": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.811250 ^18.370625 ^13.149375"
+				],
+				"8.3334": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.784375 ^18.486875 ^13.043750"
+				],
+				"8.4166": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.753750 ^18.620000 ^13.921250"
+				],
+				"8.5": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.718750 ^18.771250 ^12.781250"
+				],
+				"8.5834": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.687500 ^18.906250 ^12.718750"
+				],
+				"8.6666": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.685625 ^18.915000 ^12.790625"
+				],
+				"8.75": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.685625 ^18.913750 ^12.882500"
+				],
+				"8.8334": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.686250 ^18.911250 ^12.988750"
+				],
+				"8.9166": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.686875 ^18.908750 ^13.110625"
+				],
+				"9.0": [
+					"/tp @e[type=decayed:tentacle_grab] ^0.687500 ^18.906250 ^13.218750",
+					"/kill @e[type=decayed:tentacle_grab]",
+					"/damage @p[tag=grabbed] 50 entity_attack entity decayed:storm_head"
+				],
+				"12.4": [
+					"/event entity @s decayed:release"
+				]
+			}
+		},
+		"animation.witherstorm.music": {
+			"animation_length": 1,
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/execute as @a at @e[tag=!command_block_covered,type=decayed:wither_admin,r=64] run music queue music.wither.a 1 1 loop",
+					"/execute as @a at @e[tag=command_block_covered,type=decayed:wither_admin,r=64] run music play music.wither.b 1 1 loop",
+					"/execute as @s at @e[tag=small_devour,r=120,type=ender_dragon] run music queue music.wither.c",
+					"/execute as @a at @e[tag=devour2,r=120,type=ender_dragon] run music queue music.wither.h",
+					"/execute as @a at @e[tag=devour_redstonia,r=120,type=ender_dragon] run music queue music.wither.e",
+					"/execute as @a at @e[tag=huge_devour,r=120,type=ender_dragon] run music queue music.wither.e",
+					"/execute as @a at @e[tag=splitted,r=120,type=ender_dragon] run music queue music.wither.h_d",
+					"/execute as @a at @e[rm=130,type=ender_dragon] run music stop 7"
+				]
+			}
+		},
+		"animation.witherstorm_devour.cluster": {
+			"animation_length": 0.2,
+			"loop": true,
+			"loop_delay": "math.random(0,0.3)",
+			"timeline": {
+				"0.0": [
+					"/execute at @a[r=64] run summon decayed:cluster ~ ~-30 ~"
+				]
+			}
+		},
+		"animation.witherstorm_small.cluster": {
+			"animation_length": 4,
+			"loop": true,
+			"loop_delay": "math.random(0,7.3)",
+			"timeline": {
+				"0.0": [
+					"/summon decayed:cluster ~ ~-30 ~"
+				]
+			}
+		},
+		"animation.witherstorm.tentacle_attack": {
+			"animation_length": 10,
+			"loop": false,
+			"timeline": {
+				"1.4": [
+					"/execute positioned ~~-10~ run damage @e[r=9] 40 entity_attack entity @s",
+					"/summon decayed:shock ~~-10~"
+				],
+				"3.7": [
+					"/kill @s"
+				]
+			}
+		},
+		"animation.flesh_deposit.fall": {
+			"animation_length": 10,
+			"loop": false,
+			"timeline": {
+				"0.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"1.0": [
+					"/kill @e[type=decayed:severed_config]",
+					"/kill @e[type=decayed:barycenter]"
+				],
+				"2.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"2.6": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"4.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"6.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"7.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"8.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"4.5": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"9.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"10.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				]
+			}
+		},
+		"animation.wither_storm.flydown": {
+			"animation_length": 3.5,
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/tp @s ~~-0.03~"
+				],
+				"0.1": [
+					"/tp @s ~~-0.075~"
+				],
+				"0.2": [
+					"/tp @s ~~-0.105~"
+				],
+				"0.3": [
+					"/tp @s ~~-0.12~"
+				],
+				"0.4": [
+					"/tp @s ~~-0.135~"
+				],
+				"0.5": [
+					"/tp @s ~~-0.15~"
+				],
+				"0.6": [
+					"/tp @s ~~-0.15~"
+				],
+				"0.7": [
+					"/tp @s ~~-0.15~"
+				],
+				"0.8": [
+					"/tp @s ~~-0.195~"
+				],
+				"0.9": [
+					"/tp @s ~~-0.195~"
+				],
+				"1.0": [
+					"/tp @s ~~-0.195~"
+				],
+				"1.1": [
+					"/tp @s ~~-0.195~"
+				],
+				"1.2": [
+					"/tp @s ~~-0.15~"
+				],
+				"1.3": [
+					"/tp @s ~~-0.135~"
+				],
+				"1.4": [
+					"/tp @s ~~-0.12~"
+				],
+				"1.5": [
+					"/tp @s ~~-0.105~"
+				],
+				"1.6": [
+					"/tp @s ~~-0.075~"
+				],
+				"1.7": [
+					"/tp @s ~~-0.03~"
+				],
+				"1.8": [
+					"/tp @s ~~0.03~"
+				],
+				"1.9": [
+					"/tp @s ~~0.075~"
+				],
+				"2.0": [
+					"/tp @s ~~0.105~"
+				],
+				"2.1": [
+					"/tp @s ~~0.12~"
+				],
+				"2.2": [
+					"/tp @s ~~0.135~"
+				],
+				"2.3": [
+					"/tp @s ~~0.15~"
+				],
+				"2.4": [
+					"/tp @s ~~0.15~"
+				],
+				"2.5": [
+					"/tp @s ~~0.15~"
+				],
+				"2.6": [
+					"/tp @s ~~0.195~"
+				],
+				"2.7": [
+					"/tp @s ~~0.195~"
+				],
+				"2.8": [
+					"/tp @s ~~0.195~"
+				],
+				"2.9": [
+					"/tp @s ~~0.195~"
+				],
+				"3.0": [
+					"/tp @s ~~0.15~"
+				],
+				"3.1": [
+					"/tp @s ~~0.135~"
+				],
+				"3.2": [
+					"/tp @s ~~0.12~"
+				],
+				"3.3": [
+					"/tp @s ~~0.105~"
+				],
+				"3.4": [
+					"/tp @s ~~0.075~"
+				],
+				"3.5": [
+					"/tp @s ~~0.03~"
+				]
+			}
+		},
+		"animation.wither_storm.dynamic_flight": {
+			"animation_length": 0.1,
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/execute unless block ~ ~-15 ~ air run tp @s ~~0.5~",
+					"/execute unless block ~ ~-28 ~ air run tp @s ~~0.3~",
+					"/execute unless block ~ ~-35 ~ air run tp @s ~~0.1~",
+					"/execute if block ~ ~-55 ~ air run tp @s ~~-0.5~",
+					"/execute if block ~ ~-48 ~ air run tp @s ~~-0.3~",
+					"/execute if block ~ ~-35 ~ air run tp @s ~~-0.1~",
+					"/execute as @s[tag=big] unless block ~ ~-40 ~ air run tp @s ~~0.5~",
+					"/execute as @s[tag=big] unless block ~ ~-52 ~ air run tp @s ~~0.3~",
+					"/execute as @s[tag=big] unless block ~ ~-60 ~ air run tp @s ~~0.1~",
+					"/execute as @s[tag=big] if block ~ ~-80 ~ air run tp @s ~~-0.5~",
+					"/execute as @s[tag=big] if block ~ ~-72 ~ air run tp @s ~~-0.3~",
+					"/execute as @s[tag=big] if block ~ ~-65 ~ air run tp @s ~~-0.1~"
+				]
+			}
+		},
+		"animation.witherstorm.selectplayer": {
+			"animation_length": 600,
+			"loop": true,
+			"timeline": {
+				"399": [
+					"/event entity @p decayed:sickness_signs"
+				],
+				"0.0": [
+					"/tag @a remove selectedPlayer"
+				],
+				"0.1": [
+					"/tag @p add selectedPlayer"
+				]
+			}
+		},
+		"animation.witherstorm.wakeup": {
+			"timeline": {
+				"0.0": [
+					"/camerashake add @a[r=600]",
+					"/music stop 1",
+					"/playsound ambience.shellshock @a[r=150]",
+					"/kill @e[type=decayed:storm_head]",
+					"/tag @s remove splitted",
+					"/tag @s remove devour",
+					"/playsound ambience.devour_thunder @a[r=500]",
+					"/camera @a[r=255] fade time 0 1 5 color 255 255 255",
+					"/camerashake add @a[r=255] 1 5 positional",
+					"/execute at @s run tp @s ~ ~ ~ facing ~5 ~ ~",
+					"/kill @e[type=decayed:cluster]",
+					"/tickingarea add circle ~ ~ ~ 4"
+				],
+				"0.3": [
+					"/summon ender_dragon ^40^40^ facing ^^^20 decayed:play_dead_severed_left dead_sl",
+					"/summon ender_dragon ^-30^40^40 facing ^^^60 decayed:play_dead_severed_right dead_sr"
+				],
+				"2.0": [
+					"/playsound ambience.storm_fall @a[r=500]",
+					"/structure load mystructure:storm_play_death ~-14 ~-15 ~-33 180_degrees"
+				],
+				"5.0": [
+					"/music stop 1",
+					"/music queue record.order_of_the_stone 1 1 play_once"
+				],
+				"110.7": [
+					"/music stop 1",
+					"/playsound ambience.storm_rise @a[r=300]"
+				],
+				"122.9": [
+					"/camerashake add @a 2 1 positional",
+					"/tag @e[type=misc:command_block_effect] add ParticleAwake"
+				],
+				"123.9": [
+					"/camerashake add @a 1 1 positional"
+				],
+				"124.7": [
+					"/camerashake add @a 1 1 positional"
+				],
+				"125.7": [
+					"/camerashake add @a 0.5 1 positional"
+				],
+				"126.7": [
+					"/camerashake add @a 0.2 1 positional"
+				],
+				"147.7": [
+					"/camerashake add @a 2 1 positional",
+					"/event entity @s decayed:play_dead_revive"
+				],
+				"148.7": [
+					"/camerashake add @a 1 1 positional"
+				],
+				"149.7": [
+					"/camerashake add @a 0.5 1 positional",
+					"/event entity @e[name=dead_sl] decayed:play_dead_revive",
+					"/event entity @e[name=dead_sr] decayed:play_dead_revive",
+					"/fill ~-10 ~-3 ~-9 ~15 ~24 ~10 air replace minecraft:command_block"
+				],
+				"150.7": [
+					"/camerashake add @a 0.2 1 positional"
+				],
+				"151.8": [
+					"/camerashake add @a 1 21 positional"
+				],
+				"165": [],
+				"166": [
+					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
+					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
+					"/event entity @s decayed:devour_phase1",
+					"/tp @s ~~23~"
+				]
+			},
+			"animation_length": 170,
+			"loop": false
+		}
+	}
+}

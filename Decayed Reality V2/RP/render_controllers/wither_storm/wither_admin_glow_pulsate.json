@@ -1,0 +1,18 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.wither_admin_glow_pulsate": {
+			"geometry": "Geometry.command_block_glow_pulsate",
+			"materials": [
+				{
+					"*": "Material.command_block_glow"
+				}
+			],
+			"textures": [
+				"Texture.command_block_glow_pulsate"
+			],
+			"ignore_lighting": true,
+			"light_color_multiplier": "query.hurt_time > 0 ? 1 : (1.0 + (1.7 * variable.heart_alpha))"
+		}
+	}
+}

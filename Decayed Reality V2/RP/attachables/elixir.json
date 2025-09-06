@@ -1,0 +1,53 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:attachable": {
+        "description": {
+            "identifier": "decayed:elixir",
+            "materials": {
+                "default": "enderman",
+                "enchanted": "entity_alphatest_glint"
+            },
+            "textures": {
+                "default": "textures/dynamic/enchanted_potion/1",
+                "item": "textures/dynamic/enchanted_potion/1",
+                "item2": "textures/dynamic/enchanted_potion/2",
+                "item3": "textures/dynamic/enchanted_potion/3",
+                "item4": "textures/dynamic/enchanted_potion/4",
+                "item5": "textures/dynamic/enchanted_potion/5",
+                "item6": "textures/dynamic/enchanted_potion/6",
+                "item7": "textures/dynamic/enchanted_potion/7",
+                "item8": "textures/dynamic/enchanted_potion/8",
+                "item9": "textures/dynamic/enchanted_potion/9",
+                "item10": "textures/dynamic/enchanted_potion/10",
+                "item11": "textures/dynamic/enchanted_potion/11",
+                "item12": "textures/dynamic/enchanted_potion/12",
+                "item13": "textures/dynamic/enchanted_potion/13",
+                "enchanted": "textures/misc/enchanted_item_glint"
+            },
+            "geometry": {
+                "default": "geometry.item_3d_decayed"
+            },
+            "animations": {
+                "3rd": "animation.elixir_attachable_3rd",
+                "1st": "animation.elixir_attachable_1st"
+            },
+            "scripts": {
+                "pre_animation": [
+                    "variable.is_holding_right = 0.0;",
+                    "variable.is_holding_left = 0.0;"
+                ],
+                "animate": [
+                    {
+                        "3rd": "!c.is_first_person"
+                    },
+                    {
+                        "1st": "c.is_first_person"
+                    }
+                ]
+            },
+            "render_controllers": [
+                "controller.render.enchanted_potion"
+            ]
+        }
+    }
+}

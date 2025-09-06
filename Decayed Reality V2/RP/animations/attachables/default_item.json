@@ -1,0 +1,77 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.attachables_1st": {
+			"loop": true
+		},
+		"animation.attachables_3rd": {
+			"loop": true
+		},
+		"animation.player.first_person.breathing_bob": {
+			"loop": true
+		},
+		"animation.attachables_1st_2": {
+			"loop": true
+		},
+		"animation.attachables_3rd_2": {
+			"loop": true
+		},
+		"animation.attachables_3rd_3": {
+			"loop": true
+		},
+		"animation.attachables_3rd_4": {
+			"loop": true,
+			"bones": {
+				"right1": {
+					"rotation": [
+						62.5,
+						0,
+						0
+					],
+					"position": [
+						-2,
+						-2,
+						-4
+					],
+					"scale": 0.9
+				}
+			}
+		},
+		"animation.player.first_person.walk": {
+			"loop": true,
+			"bones": {
+				"leftarm": {
+					"position": [
+						"variable.is_holding_left?math.sin(-query.walk_distance*180)*0.75*variable.hand_bob:math.sin(-query.walk_distance*180)*9.75*variable.hand_bob",
+						"variable.is_holding_left?-math.abs(math.cos(-query.walk_distance*180))*0.11*variable.hand_bob+variable.short_arm_offset_left:-math.abs(math.cos(-query.walk_distance*180))*15*variable.hand_bob+variable.short_arm_offset_left",
+						0
+					]
+				},
+				"rightarm": {
+					"position": [
+						"variable.is_holding_right?math.sin(-query.walk_distance*180)*0.75*variable.hand_bob:math.sin(-query.walk_distance*180)*9.75*variable.hand_bob",
+						"variable.is_holding_right?-math.abs(math.cos(-query.walk_distance*180))*0.11*variable.hand_bob+variable.short_arm_offset_right:-math.abs(math.cos(-query.walk_distance*180))*15*variable.hand_bob+variable.short_arm_offset_right",
+						0
+					]
+				}
+			}
+		},
+		"animation.player.first_person.attack_rotation": {
+			"loop": true,
+			"bones": {
+				"rightarm": {
+					"rotation": [
+						"variable.is_holding_right?0:math.sin(variable.first_person_rotation_factor*280*(1-variable.attack_time)*(1-variable.attack_time))*-60",
+						"variable.is_holding_right?0:math.sin(variable.first_person_rotation_factor*280*(1-variable.attack_time)*(1-variable.attack_time))*40",
+						"variable.is_holding_right?0:math.sin(variable.first_person_rotation_factor*280*(1-variable.attack_time)*(1-variable.attack_time))*20"
+					],
+					"position": [
+						"variable.is_holding_right?0:math.clamp(-15.5*math.sin(variable.first_person_rotation_factor*112*variable.attack_time),-7,999)*math.sin(variable.first_person_rotation_factor*112*variable.attack_time)",
+						"variable.is_holding_right?0:math.sin(variable.first_person_rotation_factor*200*(1-variable.attack_time)*(1-variable.attack_time))*7.5-variable.first_person_rotation_factor*15*variable.attack_time+variable.short_arm_offset_right",
+						"variable.is_holding_right?0:math.sin(variable.first_person_rotation_factor*120*variable.attack_time)*1.75"
+					]
+				}
+			}
+		}
+	}
+}
