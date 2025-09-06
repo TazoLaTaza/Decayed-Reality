@@ -82,13 +82,16 @@
 				"growth2_1": {
 					"scale": 0
 				},
-				"storm_head": {
-					"scale": 0
-				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -184,9 +187,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -279,9 +288,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -371,9 +386,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -460,9 +481,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -546,9 +573,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -629,9 +662,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -709,9 +748,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -786,9 +831,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -860,9 +911,15 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				}
 			}
@@ -922,9 +979,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1002,9 +1061,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1079,9 +1140,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1153,9 +1216,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1227,9 +1292,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1298,9 +1365,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1366,9 +1435,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1431,9 +1502,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1497,6 +1570,14 @@
 				},
 				"wither_head": {
 					"scale": 0
+				},
+				"ws_head2": {
+					"position": [0, -90000, 0],
+					"scale": 0
+				},
+				"ws_head3": {
+					"position": [0, -90000, 0],
+					"scale": 0
 				}
 			}
 		},
@@ -1546,9 +1627,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1602,9 +1685,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1655,9 +1740,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1705,9 +1792,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1752,9 +1841,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1799,9 +1890,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {
@@ -1843,9 +1936,11 @@
 					"scale": 0
 				},
 				"ws_head2": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"ws_head3": {
+					"position": [0, -90000, 0],
 					"scale": 0
 				},
 				"storm_head2": {

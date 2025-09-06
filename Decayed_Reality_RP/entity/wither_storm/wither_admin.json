@@ -98,8 +98,8 @@
 				"break_eye": "decayed:eye_broken",
 				"wither_glow": "decayed:wither_glow",
 				"eye_wither_glow": "decayed:eye_wither_glow",
-				"storm_eye_glow": "decayed:storm_eye_glow",
-				"storm_teeth_glow": "decayed:storm_teeth_glow"
+				"storm_eye_glow": "decayed:storm_eye_glow_small",
+				"storm_teeth_glow": "decayed:storm_teeth_glow_small"
 			},
 			"render_controllers": [
 				"controller.render.wither_admin",
