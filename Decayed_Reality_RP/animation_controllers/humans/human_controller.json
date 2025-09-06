@@ -28,10 +28,10 @@
               "jump": "query.is_jumping"
             },
             {
-              "run": "query.has_target && query.modified_move_speed >= 0.13"
+              "run": "query.has_target && query.modified_move_speed >= 0.65"
             },
             {
-              "walk": "query.modified_move_speed > 0.0 && query.modified_move_speed < 0.13"
+              "walk": "query.modified_move_speed > 0.0 && query.modified_move_speed < 0.65"
             },
             {
               "idle_select": "query.modified_move_speed <= 0.0 && query.is_on_ground && !query.is_in_water && !query.is_sleeping"
@@ -54,7 +54,7 @@
           "blend_transition": 0.5,
           "transitions": [
             {
-              "run": "query.modified_move_speed >= 0.13"
+              "run": "query.modified_move_speed >= 0.65"
             },
             {
               "idle_select": "query.modified_move_speed <= 0.0 && query.is_on_ground"
@@ -84,7 +84,7 @@
           "blend_transition": 0.5,
           "transitions": [
             {
-              "walk": "(query.modified_move_speed >= 0.01 && query.modified_move_speed < 0.13)"
+              "walk": "(query.modified_move_speed >= 0.01 && query.modified_move_speed < 0.5)"
             },
             {
               "idle_select": "query.modified_move_speed < 0.01 && query.is_on_ground"
@@ -152,10 +152,10 @@
           "blend_transition": 0.6,
           "transitions": [
             {
-              "run": "query.modified_move_speed >= 0.13"
+              "run": "query.modified_move_speed >= 0.65"
             },
             {
-              "walk": "(query.modified_move_speed >= 0.01 && query.modified_move_speed < 0.13) || (!query.has_target && query.modified_move_speed >= 0.13)"
+              "walk": "(query.modified_move_speed >= 0.01 && query.modified_move_speed < 0.5) || (!query.has_target && query.modified_move_speed >= 0.5)"
             },
             {
               "idle_select": "query.modified_move_speed < 0.01 && query.is_on_ground"
@@ -245,10 +245,10 @@
               "idle11": "math.random_integer(0,11) == 11 && query.modified_move_speed < 0.01 && query.is_on_ground && !query.is_in_water"
             },
             {
-              "walk": "query.modified_move_speed >= 0.01 && query.modified_move_speed < 0.13"
+              "walk": "query.modified_move_speed >= 0.01 && query.modified_move_speed < 0.65"
             },
             {
-              "run": "query.modified_move_speed >= 0.13"
+              "run": "query.modified_move_speed >= 0.65"
             },
             {
               "jump": "query.is_jumping"
