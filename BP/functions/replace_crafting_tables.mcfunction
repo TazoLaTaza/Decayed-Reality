@@ -1,6 +1,0 @@
-fill ~-3~-3~-3 ~3~3~3 decayed:storymode_crafting_table["minecraft:block_face"="east"] replace decayed:crafting_table_items["minecraft:block_face"="east"]
-fill ~-3~-3~-3 ~3~3~3 decayed:storymode_crafting_table["minecraft:block_face"="west"] replace decayed:crafting_table_items["minecraft:block_face"="west"]
-fill ~-3~-3~-3 ~3~3~3 decayed:storymode_crafting_table["minecraft:block_face"="south"] replace decayed:crafting_table_items["minecraft:block_face"="south"]
-fill ~-3~-3~-3 ~3~3~3 decayed:storymode_crafting_table["minecraft:block_face"="north"] replace decayed:crafting_table_items["minecraft:block_face"="north"]
-fill ~-3~-3~-3 ~3~3~3 decayed:storymode_crafting_table["minecraft:block_face"="up"] replace decayed:crafting_table_items["minecraft:block_face"="up"]
-fill ~-3~-3~-3 ~3~3~3 decayed:storymode_crafting_table["minecraft:block_face"="down"] replace decayed:crafting_table_items["minecraft:block_face"="down"]
