@@ -1,1 +1,0 @@
-{"format_version":"1.16.100","minecraft:fog_settings":{"description":{"identifier":"decayed:witheringfog"},"distance":{"air":{"fog_start":2000,"fog_end":2000,"fog_color":"#69665d","render_distance_type":"fixed"},"weather":{"fog_start":2000,"fog_end":2000,"fog_color":"#82785c","render_distance_type":"fixed"}},"volumetric":{"density":{"air":{"max_density":0.1,"uniform":true}}}}}

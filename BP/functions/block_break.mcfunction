@@ -1,1 +1,0 @@
-summon lightninf_bolt
