@@ -179,17 +179,17 @@
 			},
 			"decayed:wither_stormed_movement": {
 				"minecraft:movement": {
-					"value": 0.002
+					"value": 0.001
 				},
 				"minecraft:movement.glide": {
 					"start_speed": 0.001,
 					"speed_when_turning": 0.001,
-					"max_turn": 380
+					"max_turn": 1
 				},
 				"minecraft:behavior.look_at_target": {
 					"priority": 7,
 					"angle_of_view_horizontal": 10,
-					"angle_of_view_vertical": 25
+					"angle_of_view_vertical": 5
 				}
 			},
 			"decayed:stage0_cg": {

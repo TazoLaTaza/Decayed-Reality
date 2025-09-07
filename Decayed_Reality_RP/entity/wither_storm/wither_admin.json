@@ -55,7 +55,7 @@
 				"tentacles_idle": "animation.wither_admin.tentacles_idle",
 
 				
-
+				"headA_transform": "animation.wither_admin_headA_transform",
 
 				"stage0": "animation.wither_stage0",
 				"stage0.1": "animation.wither_stage0.1",

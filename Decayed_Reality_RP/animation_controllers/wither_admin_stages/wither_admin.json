@@ -31,7 +31,7 @@
         },
 
         "storm_idle": {
-          "animations": ["wither_idle_storm", "tentacles_idle"],
+          "animations": ["wither_idle_storm", "tentacles_idle", "headA_transform" ],
           "transitions": [
             { "wither_idle": "query.mark_variant <= 9" },
             { "charging": "q.is_charged" }
