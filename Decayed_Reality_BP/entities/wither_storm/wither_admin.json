@@ -22,22 +22,9 @@
 					"has_collision": true,
 					"has_gravity": true
 				},
-				"minecraft:movement": {
-					"value": 0.005
-				},
 				"minecraft:navigation.float": {
 					"can_path_over_water": true,
 					"can_float": true
-				},
-				"minecraft:movement.glide": {
-					"start_speed": 0.01,
-					"speed_when_turning": 0.01,
-					"max_turn": 300
-				},
-				"minecraft:behavior.look_at_target": {
-					"priority": 7,
-					"angle_of_view_horizontal": 20,
-					"angle_of_view_vertical": 25
 				},
 				"minecraft:behavior.random_look_around": {
 					"priority": 5
@@ -67,7 +54,7 @@
 						4,
 						5
 					],
-					"angle_of_view_horizontal": 230,
+					"angle_of_view_horizontal": 50,
 					"angle_of_view_vertical": 25
 				},
 				"minecraft:follow_range": {
@@ -173,6 +160,36 @@
 						"event": "decayed:wither_roar_end"
 					},
 					"cooldown_time": 10
+				}
+			},
+			"decayed:wither_movement": {
+				"minecraft:movement": {
+					"value": 0.005
+				},
+				"minecraft:movement.glide": {
+					"start_speed": 0.01,
+					"speed_when_turning": 0.01,
+					"max_turn": 300
+				},
+				"minecraft:behavior.look_at_target": {
+					"priority": 7,
+					"angle_of_view_horizontal": 20,
+					"angle_of_view_vertical": 25
+				}
+			},
+			"decayed:wither_stormed_movement": {
+				"minecraft:movement": {
+					"value": 0.002
+				},
+				"minecraft:movement.glide": {
+					"start_speed": 0.001,
+					"speed_when_turning": 0.001,
+					"max_turn": 380
+				},
+				"minecraft:behavior.look_at_target": {
+					"priority": 7,
+					"angle_of_view_horizontal": 10,
+					"angle_of_view_vertical": 25
 				}
 			},
 			"decayed:stage0_cg": {
