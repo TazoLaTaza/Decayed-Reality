@@ -1852,6 +1852,10 @@
 					{
 						"effect": "eye_wither_glow",
 						"locator": "rightb"
+					},
+					{
+						"effect": "tractor_beam",
+						"locator": "beam_p"
 					}
 				],
 				"1.2917": [
