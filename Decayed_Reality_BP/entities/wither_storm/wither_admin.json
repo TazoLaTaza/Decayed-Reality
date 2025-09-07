@@ -596,7 +596,8 @@
 			"decayed:the_start_of_the_storm": {
 				"add": {
 					"component_groups": [
-						"decayed:the_start_of_the_storm"
+						"decayed:the_start_of_the_storm",
+						"decayed:wither_movement"
 					]
 				},
 				"remove": {
@@ -649,7 +650,8 @@
 			"decayed:stage0.1": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.1_cg"
+						"decayed:stage0.1_cg",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -659,7 +661,8 @@
 			"decayed:stage0.2": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.2_cg"
+						"decayed:stage0.2_cg",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -669,7 +672,8 @@
 			"decayed:stage0.3": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.3_cg"
+						"decayed:stage0.3_cg",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -679,7 +683,8 @@
 			"decayed:stage0.4": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.4_cg"
+						"decayed:stage0.4_cg",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -689,7 +694,8 @@
 			"decayed:stage0.5": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.5_cg"
+						"decayed:stage0.5_cg",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -699,7 +705,8 @@
 			"decayed:stage0.6": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.6_cg"
+						"decayed:stage0.6_cg",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -709,7 +716,14 @@
 			"decayed:stage0.7": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.7_cg"
+						"decayed:stage0.7_cg",
+						"decayed:wither_stormed_movement"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -719,7 +733,14 @@
 			"decayed:stage0.8": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.8_cg"
+						"decayed:stage0.8_cg",
+						"decayed:wither_stormed_movement"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -729,12 +750,14 @@
 			"decayed:stage0.9": {
 				"add": {
 					"component_groups": [
-						"decayed:stage0.9_cg"
+						"decayed:stage0.9_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -744,12 +767,14 @@
 			"decayed:stage1.0": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.0_cg"
+						"decayed:stage1.0_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -759,12 +784,14 @@
 			"decayed:stage1.0_covered1": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.0_covered1_cg"
+						"decayed:stage1.0_covered1_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -774,12 +801,14 @@
 			"decayed:stage1.0_covered2": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.0_covered2_cg"
+						"decayed:stage1.0_covered2_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -789,12 +818,14 @@
 			"decayed:stage1.0_covered3": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.0_covered3_cg"
+						"decayed:stage1.0_covered3_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -804,12 +835,14 @@
 			"decayed:stage1.0_covered4": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.0_covered4_cg"
+						"decayed:stage1.0_covered4_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -822,12 +855,14 @@
 			"decayed:stage1.1": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.1_cg"
+						"decayed:stage1.1_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -840,12 +875,14 @@
 			"decayed:stage1.2": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.2_cg"
+						"decayed:stage1.2_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -858,12 +895,14 @@
 			"decayed:stage1.3": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.3_cg"
+						"decayed:stage1.3_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -876,12 +915,14 @@
 			"decayed:stage1.4": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.4_cg"
+						"decayed:stage1.4_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -894,12 +935,14 @@
 			"decayed:stage1.5": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.5_cg"
+						"decayed:stage1.5_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -912,12 +955,14 @@
 			"decayed:stage1.6": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.6_cg"
+						"decayed:stage1.6_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -930,12 +975,14 @@
 			"decayed:stage1.7": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.7_cg"
+						"decayed:stage1.7_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -948,12 +995,14 @@
 			"decayed:stage1.8": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.8_cg"
+						"decayed:stage1.8_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -966,12 +1015,14 @@
 			"decayed:stage1.9": {
 				"add": {
 					"component_groups": [
-						"decayed:stage1.9_cg"
+						"decayed:stage1.9_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -984,12 +1035,14 @@
 			"decayed:stage2.0": {
 				"add": {
 					"component_groups": [
-						"decayed:stage2.0_cg"
+						"decayed:stage2.0_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
@@ -1002,12 +1055,14 @@
 			"decayed:stage2.1": {
 				"add": {
 					"component_groups": [
-						"decayed:stage2.1_cg"
+						"decayed:stage2.1_cg",
+						"decayed:wither_stormed_movement"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"decayed:agressive_wither_mode"
+						"decayed:agressive_wither_mode",
+						"decayed:wither_movement"
 					]
 				},
 				"queue_command": {
