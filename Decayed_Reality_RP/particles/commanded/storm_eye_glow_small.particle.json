@@ -13,7 +13,7 @@
 				"position": true
 			},
 			"minecraft:emitter_rate_instant": {
-				"num_particles": 2
+				"num_particles": 1
 			},
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 1
@@ -38,9 +38,9 @@
 				"color": {
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
-						"0.0": "#00FFFFFF",
-						"0.24": "#63FF67FC",
-						"0.69": "#BAEC4BF7",
+						"0.0": "#24FFFFFF",
+						"0.06": "#40FF67FC",
+						"0.85": "#61F88BFF",
 						"1.0": "#00000000"
 					}
 				}
