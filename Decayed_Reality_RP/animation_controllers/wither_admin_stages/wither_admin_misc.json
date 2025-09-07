@@ -11,6 +11,9 @@
 																		{
 							"glow_pulsate": "query.mark_variant>=0"
 						},
+																								{
+							"headA_transform": "query.mark_variant==8"
+						},
 						{
 							"growth_levitate_0.3": "query.mark_variant==3"
 						},
