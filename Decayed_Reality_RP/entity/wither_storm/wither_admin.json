@@ -5,15 +5,18 @@
 			"identifier": "decayed:commanded_wither",
 			"materials": {
 				"default": "entity_emissive_alpha",
+				"tractor_beam": "tractor_beam",
 				"command_block_glow": "tractor_beam"
 			},
 			"textures": {
 				"default": "textures/entity/wither_admin/wither_admin",
+				"tractor_beam": "textures/entity/wither_storm_head/beam",
 				"command_block_glow": "textures/entity/wither_admin/command_block_glow",
 				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
 			},
 			"geometry": {
 				"default": "geometry.commanded_wither",
+			        "tractor_beam": "geometry.commanded_wither_beam",
 				"command_block_glow": "geometry.command_block_glow",
 				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate"
 			},
@@ -96,7 +99,7 @@
 "particle_effects": {
 				"wither_admin_smoke": "decayed:wither_admin_smoke",
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
-				"tractor_beam": "decayed:tractor_beam_far",
+				"tractor_beam": "decayed:tractor_beam_admin",
 				"break_eye": "decayed:eye_broken",
 				"wither_glow": "decayed:wither_glow",
 				"eye_wither_glow": "decayed:eye_wither_glow",
@@ -105,8 +108,11 @@
 			},
 			"render_controllers": [
 				"controller.render.wither_admin",
-			    "controller.render.wither_admin_glow",
-				"controller.render.wither_admin_glow_pulsate"			
+			        "controller.render.wither_admin_glow",
+				"controller.render.wither_admin_glow_pulsate",
+				{
+					"controller.render.beam_wither_admin": "query.mark_variant >= 15"
+				}			
 			]
 		}
 	}

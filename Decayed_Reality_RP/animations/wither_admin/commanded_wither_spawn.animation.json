@@ -1670,7 +1670,7 @@
 					"position": [0, -0.3, 0]
 				},
 				"command_block_glow_locator": {
-					"position": [0, -284, 0],
+					"position": [0, -999284, 0],
 					"scale": 0
 				}
 			}
@@ -1823,7 +1823,7 @@
 				"0.0": [
 					{
 						"effect": "wither_admin_smoke",
-						"locator": "core"
+						"locator": "absorption"
 					},
 					{
 						"effect": "wither_glow",
