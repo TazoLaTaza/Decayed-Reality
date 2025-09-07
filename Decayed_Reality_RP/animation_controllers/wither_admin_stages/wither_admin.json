@@ -24,16 +24,16 @@
         "wither_idle": {
           "animations": ["wither_idle_normal"],
           "transitions": [
-            { "storm_idle": "query.mark_variant >= 10" },
+            { "storm_idle": "query.mark_variant >= 9" },
             { "charging": "q.is_charging" }
           ],
           "blend_transition": 1
         },
 
         "storm_idle": {
-          "animations": ["wither_idle_storm", "tentacles_idle"],
+          "animations": ["wither_idle_storm", "tentacles_idle", "headA_transform" ],
           "transitions": [
-            { "wither_idle": "query.mark_variant <= 9" },
+            { "wither_idle": "query.mark_variant <= 8" },
             { "charging": "q.is_charged" }
           ],
           "blend_transition": 1

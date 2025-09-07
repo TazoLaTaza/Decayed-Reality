@@ -1,0 +1,28 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.beam_wither_admin": {
+			"textures": [
+				"texture.tractor_beam"
+			],
+			"geometry": "geometry.tractor_beam",
+			"materials": [
+				{
+					"*": "material.tractor_beam"
+				}
+			],
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		}		
+	}
+}

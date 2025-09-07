@@ -1664,6 +1664,14 @@
 						"29.5833": [-0.24414, 0, 0],
 						"36.375": [0.91347, 0, 0]
 					}
+				},
+				"ws_head": {
+					"rotation": [-3.25, 0, 0],
+					"position": [0, -0.3, 0]
+				},
+				"command_block_glow_locator": {
+					"position": [0, -999284, 0],
+					"scale": 0
 				}
 			}
 		},
@@ -1815,7 +1823,7 @@
 				"0.0": [
 					{
 						"effect": "wither_admin_smoke",
-						"locator": "core"
+						"locator": "absorption"
 					},
 					{
 						"effect": "wither_glow",
@@ -1844,6 +1852,10 @@
 					{
 						"effect": "eye_wither_glow",
 						"locator": "rightb"
+					},
+					{
+						"effect": "tractor_beam",
+						"locator": "beam_p"
 					}
 				],
 				"1.2917": [
