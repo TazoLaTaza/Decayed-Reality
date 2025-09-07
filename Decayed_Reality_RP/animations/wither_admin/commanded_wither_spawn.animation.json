@@ -1778,6 +1778,33 @@
 				},
 				"debrisC": {
 					"scale": 0.7
+				},
+				"debris2": {
+					"rotation": [0, "math.round(query.life_time*75)*2", 0]
+				},
+				"debris3": {
+					"rotation": [0, "math.round(query.life_time*75)*2", 0]
+				},
+				"debris4": {
+					"rotation": [0, "math.round(query.life_time*75)*2.5", 0]
+				},
+				"debris5": {
+					"rotation": [0, "math.round(query.life_time*75)*-1.5", 0]
+				},
+				"debris6": {
+					"rotation": [0, "math.round(query.life_time*75)*-2.5", 0]
+				},
+				"debris7": {
+					"rotation": [0, 0, "math.round(query.life_time*75)*1.5"]
+				},
+				"debris8": {
+					"rotation": [0, 0, "math.round(query.life_time*75)*2"]
+				},
+				"debris10": {
+					"rotation": [0, 0, "math.round(query.life_time*75)*2"]
+				},
+				"debris12": {
+					"rotation": [0, 0, "math.round(query.life_time*75)*2"]
 				}
 			}
 		},
