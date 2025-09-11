@@ -6263,22 +6263,6 @@
 							}
 						}
 					]
-				},
-				{
-					"name": "glow_effect",
-					"parent": "commandBlock",
-					"pivot": [0.26338, 12.43352, -8.72466]
-				},
-				{
-					"name": "left",
-					"parent": "glow_effect",
-					"pivot": [-3.83662, 12.28352, -4.24966]
-				},
-				{
-					"name": "command_glow5",
-					"parent": "left",
-					"pivot": [-3.83662, 12.28352, -4.24966],
-					"rotation": [-90, 0, -89.99999]
 				}
 			]
 		}
