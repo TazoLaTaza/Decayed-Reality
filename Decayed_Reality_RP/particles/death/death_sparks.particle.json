@@ -23,30 +23,18 @@
 			"minecraft:particle_initial_speed": "math.random(5,15)",
 			"minecraft:particle_motion_dynamic": {},
 			"minecraft:particle_appearance_billboard": {
-				"size": [
-					0.2,
-					0.2
-				],
+				"size": [0.2, 0.2],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 128,
 					"texture_height": 128,
 					"flipbook": {
-						"base_UV": [
-							56,
-							73
-						],
-						"size_UV": [
-							8,
-							8
-						],
-						"step_UV": [
-							-8,
-							0
-						],
-						"frames_per_second": 0.5,
+						"base_UV": [0, 104],
+						"size_UV": [8, 8],
+						"step_UV": [8, 0],
+						"frames_per_second": 2,
 						"max_frame": 8,
-						"stretch_to_lifetime": true
+						"loop": true
 					}
 				}
 			},
@@ -55,6 +43,7 @@
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
 						"0.0": "#FFA54BFF",
+						"0.5": "#ffffffff",
 						"1.0": "#00E8C4FF"
 					}
 				}

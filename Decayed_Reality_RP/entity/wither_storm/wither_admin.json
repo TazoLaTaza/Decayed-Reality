@@ -27,6 +27,9 @@
 				],
 
 				"animate": [
+					{
+						"death": "query.death_ticks>1"
+					},
 					"particle",
 					"look_at_target",
 					"c_wither_misc",
@@ -43,6 +46,7 @@
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
 
 				
+				"death": "animation.wither_admin.death",
 				"wither_spawn": "animation.commanded_wither_spawn",
 				"wither_idle_normal": "animation.commanded_wither_idle_normal",
 				"wither_idle_storm": "animation.commanded_wither_idle_storm",
@@ -104,14 +108,17 @@
 				"wither_glow": "decayed:wither_glow",
 				"eye_wither_glow": "decayed:eye_wither_glow",
 				"storm_eye_glow": "decayed:storm_eye_glow_small",
-				"storm_teeth_glow": "decayed:storm_teeth_glow_small"
+				"storm_teeth_glow": "decayed:storm_teeth_glow_small",
+				"death_beams_admin": "decayed:death_beams_admin",
+				"implosion_admin": "decayed:implosion_admin",
+				"death_admin_sparks": "decayed:death_admin_sparks"
 			},
 			"render_controllers": [
 				"controller.render.wither_admin",
 			        "controller.render.wither_admin_glow",
 				"controller.render.wither_admin_glow_pulsate",
 				{
-					"controller.render.beam_wither_admin": "query.mark_variant >= 15"
+					"controller.render.beam_wither_admin": "query.mark_variant >= 15 && !query.death_ticks>1"
 				}			
 			]
 		}

@@ -6,7 +6,7 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
-			"runtime_identifier": "player",
+			"runtime_identifier": "minecraft:ender_dragon",
 			"animations": {
 				"witherdash": "controller.animation.witherdash"
 			},

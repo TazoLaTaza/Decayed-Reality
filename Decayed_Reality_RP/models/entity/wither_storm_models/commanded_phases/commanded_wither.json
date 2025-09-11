@@ -6,7 +6,7 @@
 				"identifier": "geometry.commanded_wither",
 				"texture_width": 128,
 				"texture_height": 128,
-				"visible_bounds_width": 429,
+				"visible_bounds_width": 8206,
 				"visible_bounds_height": 5629,
 				"visible_bounds_offset": [0, -2809.5, 0]
 			},
@@ -76,7 +76,7 @@
 				{
 					"name": "ribB2",
 					"parent": "rib2",
-					"pivot": [0, 0, 0],
+					"pivot": [3.3875, 12.5, 2.15625],
 					"cubes": [
 						{
 							"origin": [3.2, 11.5, -9.25],
@@ -131,7 +131,7 @@
 				{
 					"name": "rib2A",
 					"parent": "rib2",
-					"pivot": [0, 0, 0],
+					"pivot": [3.3875, 15.35, 3.15625],
 					"cubes": [
 						{
 							"origin": [1.2, 14.35, 0],
@@ -186,7 +186,7 @@
 				{
 					"name": "rib2C",
 					"parent": "rib2",
-					"pivot": [0, 0, 0],
+					"pivot": [3.3875, 9.7, 0.15625],
 					"cubes": [
 						{
 							"origin": [3.2, 8.7, 0],
@@ -246,7 +246,7 @@
 				{
 					"name": "ribA",
 					"parent": "rib1",
-					"pivot": [0, 0, 0],
+					"pivot": [-3.3875, 15.35, 2.15625],
 					"cubes": [
 						{
 							"origin": [-5.45, 14.35, -9.25],
@@ -301,7 +301,7 @@
 				{
 					"name": "ribB",
 					"parent": "rib1",
-					"pivot": [0, 0, 0],
+					"pivot": [-3.3875, 12.5, 2.15625],
 					"cubes": [
 						{
 							"origin": [-3.2, 11.5, -9.25],
@@ -356,7 +356,7 @@
 				{
 					"name": "ribC",
 					"parent": "rib1",
-					"pivot": [0, 0, 0],
+					"pivot": [-3.3875, 9.7, 1.15625],
 					"cubes": [
 						{
 							"origin": [-5.45, 8.7, -9.25],
