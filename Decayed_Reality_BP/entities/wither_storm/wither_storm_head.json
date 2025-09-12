@@ -120,7 +120,6 @@
 								]
 							},
 							"max_dist": 192,
-							"reevaluate_description": true,
 							"priority": 1
 						}
 					],
@@ -350,12 +349,12 @@
 		},
 		"events": {
 			"minecraft:entity_spawned": {
-				"remove": {
+				"add": {
 					"component_groups": [
 						"head_active"
 					]
 				},
-				"add": {
+				"remove": {
 					"component_groups": [
 						"head_inactive"
 					]
@@ -371,6 +370,11 @@
 					"component_groups": [
 						"head_active"
 					]
+				},
+				"queue_command": {
+					"command": [
+						"tag @s add active"
+					]
 				}
 			},
 			"head_inactive": {
@@ -382,6 +386,11 @@
 				"add": {
 					"component_groups": [
 						"head_inactive"
+					]
+				},
+				"queue_command": {
+					"command": [
+						"tag @s remove active"
 					]
 				}
 			},
