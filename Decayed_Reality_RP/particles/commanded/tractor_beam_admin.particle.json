@@ -14,15 +14,14 @@
 				"rotation": true
 			},
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 30,
-				"max_particles": 4000
+				"spawn_rate": 20,
+				"max_particles": 700
 			},
 			"minecraft:emitter_lifetime_looping": {
-				"active_time": 20,
-				"sleep_time": 5
+				"active_time": 20
 			},
 			"minecraft:emitter_shape_disc": {
-				"offset": [0, 0, -60],
+				"offset": [0, 0, -58],
 				"radius": 7,
 				"plane_normal": "z",
 				"surface_only": true,
@@ -52,7 +51,7 @@
 						"0.0": "#00DCA7FF",
 						"0.09": "#00DCA7FF",
 						"0.57": "#FFDCA7FF",
-						"0.99": "#FFDCA7FF",
+						"0.98": "#FFDCA7FF",
 						"1.0": "#00DCA7FF"
 					}
 				}

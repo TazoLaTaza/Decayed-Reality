@@ -51,9 +51,6 @@
 					"parent": "ws_head",
 					"pivot": [0.025, 25.5625, 278.431],
 					"rotation": [0, 180, 0],
-					"locators": {
-						"beam_p": [0.05, 25.7, 526.787]
-					},
 					"poly_mesh": {
 						"normalized_uvs": true,
 						"positions": [
@@ -135,6 +132,14 @@
 					}
 				},
 				{
+					"name": "particle_beam1",
+					"parent": "beam",
+					"pivot": [0.05, 25.7, 526.787],
+					"locators": {
+						"beam_p": [0.05, 25.7, 526.787]
+					}
+				},
+				{
 					"name": "head2",
 					"parent": "wither_heads",
 					"pivot": [-9, 17.82222, 1.68333]
@@ -155,9 +160,6 @@
 					"parent": "ws_head2",
 					"pivot": [-10.175, 25.5625, 317.431],
 					"rotation": [0, 180, 0],
-					"locators": {
-						"beam_p2": [-9.75, 23.2, 607.687]
-					},
 					"poly_mesh": {
 						"normalized_uvs": true,
 						"positions": [
@@ -239,6 +241,14 @@
 					}
 				},
 				{
+					"name": "particle_beam2",
+					"parent": "beam2",
+					"pivot": [-9.75, 23.2, 607.687],
+					"locators": {
+						"beam_p2": [-9.75, 23.2, 607.687]
+					}
+				},
+				{
 					"name": "head3",
 					"parent": "wither_heads",
 					"pivot": [9, 18, 2]
@@ -259,9 +269,6 @@
 					"parent": "ws_head3",
 					"pivot": [-10.175, 25.5625, 317.431],
 					"rotation": [0, 180, 0],
-					"locators": {
-						"beam_p3": [-30.5, 23.2, 610.787]
-					},
 					"poly_mesh": {
 						"normalized_uvs": true,
 						"positions": [
@@ -340,6 +347,14 @@
 								[6, 6, 0]
 							]
 						]
+					}
+				},
+				{
+					"name": "particle_beam3",
+					"parent": "beam3",
+					"pivot": [-30.5, 23.2, 610.787],
+					"locators": {
+						"beam_p3": [-30.5, 23.2, 610.787]
 					}
 				},
 				{

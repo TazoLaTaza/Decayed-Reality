@@ -14,11 +14,11 @@
 				"rotation": true
 			},
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 20,
-				"max_particles": 8000
+				"spawn_rate": 10,
+				"max_particles": 600
 			},
 			"minecraft:emitter_lifetime_looping": {
-				"active_time": 1000
+				"active_time": 10
 			},
 			"minecraft:emitter_shape_disc": {
 				"offset": [0, 0, -60],

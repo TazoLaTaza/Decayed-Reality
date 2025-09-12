@@ -46,16 +46,6 @@
 						"target": "self"
 					}
 				},
-				"minecraft:behavior.look_at_entity": {
-					"priority": 7,
-					"look_distance": 10,
-					"look_time": [
-						4,
-						5
-					],
-					"angle_of_view_horizontal": 50,
-					"angle_of_view_vertical": 25
-				},
 				"minecraft:follow_range": {
 					"value": 64,
 					"max": 64
@@ -165,6 +155,16 @@
 				"minecraft:movement": {
 					"value": 0.005
 				},
+								"minecraft:behavior.look_at_entity": {
+					"priority": 7,
+					"look_distance": 10,
+					"look_time": [
+						4,
+						5
+					],
+					"angle_of_view_horizontal": 50,
+					"angle_of_view_vertical": 25
+				},
 				"minecraft:movement.glide": {
 					"start_speed": 0.01,
 					"speed_when_turning": 0.01,
@@ -185,10 +185,20 @@
 					"speed_when_turning": 0.001,
 					"max_turn": 1
 				},
+								"minecraft:behavior.look_at_entity": {
+					"priority": 7,
+					"look_distance": 10,
+					"look_time": [
+						4,
+						5
+					],
+					"angle_of_view_horizontal": 5,
+					"angle_of_view_vertical": 5
+				},
 				"minecraft:behavior.look_at_target": {
 					"priority": 7,
-					"angle_of_view_horizontal": 10,
-					"angle_of_view_vertical": 5
+					"angle_of_view_horizontal": 3,
+					"angle_of_view_vertical": 3
 				}
 			},
 			"decayed:stage0_cg": {
@@ -487,7 +497,7 @@
 				]
 			},
 			"minecraft:health": {
-				"min": 0,
+				"min": 1,
 				"value": 150,
 				"max": 150
 			},

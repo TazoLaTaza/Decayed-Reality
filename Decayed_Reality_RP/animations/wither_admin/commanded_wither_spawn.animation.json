@@ -3751,16 +3751,6 @@
 				]
 			}
 		},
-		"animation.wither_admin.particle_beam": {
-			"loop": true,
-			"animation_length": 60.0417,
-			"particle_effects": {
-				"0.0": {
-					"effect": "tractor_beam",
-					"locator": "beam_p"
-				}
-			}
-		},
 		"animation.wither_admin.glow_pulsate": {
 			"loop": true,
 			"animation_length": 4.8963,
@@ -8104,6 +8094,37 @@
 				}
 			}
 		},
+		"animation.wither_admin.particle_beam": {
+			"loop": true,
+			"animation_length": 60.0417,
+			"particle_effects": {
+				"0.0": {
+					"effect": "tractor_beam",
+					"locator": "beam_p"
+				}
+			}
+		},
+		"animation.wither_admin.no_particle_beam": {
+			"loop": true,
+			"animation_length": 60.0417,
+			"bones": {
+				"particle_beam3": {
+					"position": [0, -99990, 0]
+				},
+				"particle_beam2": {
+					"position": [0, -99990, 0]
+				},
+				"particle_beam1": {
+					"position": [0, -99990, 0]
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "tractor_beam",
+					"locator": "beam_p"
+				}
+			}
+		},
 		"animation.wither_admin.death": {
 			"animation_length": 20.0833,
 			"bones": {
@@ -8562,6 +8583,18 @@
 						},
 						"20.0": [0, 0, 0]
 					}
+				},
+				"beam": {
+					"position": [0, -99990, 0],
+					"scale": 0
+				},
+				"beam2": {
+					"position": [0, -99990, 0],
+					"scale": 0
+				},
+				"beam3": {
+					"position": [0, -99990, 0],
+					"scale": 0
 				}
 			},
 			"particle_effects": {

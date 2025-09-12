@@ -23,6 +23,8 @@
 			"scripts": {
 				"scale": "2.5",
 				"pre_animation": [
+                    "variable.death_effect_duration = 230.0;",
+                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
 				],
 
@@ -33,12 +35,17 @@
 					{
 						"particle_beam": "query.mark_variant >= 15"
 					},
+					{
+						"no_particle_beam": "query.mark_variant <= 14"
+					},
 					"particle",
 					"look_at_target",
 					"c_wither_misc",
 					"c_wither_stages",
 					"c_wither_anims"
-				]
+				],
+
+                "should_update_bones_and_effects_offscreen": true   
 			},
 			"animations": {
 				"c_wither_misc": "controller.animation.wither_admin.misc",
@@ -47,6 +54,7 @@
 				"look_at_target": "animation.wither_admin.look_at_target",
 				"particle": "animation.wither_admin.particle",
 				"particle_beam": "animation.wither_admin.particle_beam",
+				"no_particle_beam": "animation.wither_admin.no_particle_beam",
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
 
 				
@@ -122,7 +130,7 @@
 			        "controller.render.wither_admin_glow",
 				"controller.render.wither_admin_glow_pulsate",
 				{
-					"controller.render.beam_wither_admin": "query.mark_variant >= 15 && !query.death_ticks>1"
+					"controller.render.beam_wither_admin": "query.mark_variant >= 15"
 				}			
 			]
 		}
