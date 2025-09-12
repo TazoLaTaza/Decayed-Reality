@@ -12,6 +12,7 @@ decayed:itemGroup.storymode.blocks=Storymode Blocks
 decayed:itemGroup.fake.blocks=Fake Blocks
 decayed:itemGroup.redstone.lamps=Redstone Lamps
 decayed:itemGroup.enderTown=EnderTown Blocks
+decayed:itemGroup.windows=StoryMode Windows
 tile.endertown:party_lamp_on.name=Party Lamp §3On§e
 tile.endertown:party_lamp_on=Party Lamp §3On§e
 tile.decayed:party_lamp_off.name=Party Lamp§3 Off
