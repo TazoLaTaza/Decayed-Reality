@@ -6,7 +6,7 @@
 				"texture.default"
 			],
 			"geometry": "geometry.default",
-						"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (0.8 + (0.5 * query.death_ticks))",
+						"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (0.8 + (0.1 * query.death_ticks))",
 			"materials": [
 				{
 					"*": "material.default"

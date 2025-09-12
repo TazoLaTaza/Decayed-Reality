@@ -1852,10 +1852,6 @@
 					{
 						"effect": "eye_wither_glow",
 						"locator": "rightb"
-					},
-					{
-						"effect": "tractor_beam",
-						"locator": "beam_p"
 					}
 				],
 				"1.2917": [
@@ -3753,6 +3749,16 @@
 						"pre_effect_script": "!query.is_sheared;"
 					}
 				]
+			}
+		},
+		"animation.wither_admin.particle_beam": {
+			"loop": true,
+			"animation_length": 60.0417,
+			"particle_effects": {
+				"0.0": {
+					"effect": "tractor_beam",
+					"locator": "beam_p"
+				}
 			}
 		},
 		"animation.wither_admin.glow_pulsate": {

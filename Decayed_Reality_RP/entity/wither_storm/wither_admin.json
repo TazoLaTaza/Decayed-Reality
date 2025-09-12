@@ -30,6 +30,9 @@
 					{
 						"death": "query.death_ticks>1"
 					},
+					{
+						"particle_beam": "query.mark_variant >= 15"
+					},
 					"particle",
 					"look_at_target",
 					"c_wither_misc",
@@ -43,6 +46,7 @@
 				"c_wither_anims": "controller.animation.wither_admin.anims",
 				"look_at_target": "animation.wither_admin.look_at_target",
 				"particle": "animation.wither_admin.particle",
+				"particle_beam": "animation.wither_admin.particle_beam",
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
 
 				
