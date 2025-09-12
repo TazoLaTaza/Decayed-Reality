@@ -13,6 +13,22 @@ decayed:itemGroup.fake.blocks=Fake Blocks
 decayed:itemGroup.redstone.lamps=Redstone Lamps
 decayed:itemGroup.enderTown=EnderTown Blocks
 decayed:itemGroup.windows=StoryMode Windows
+decayed:itemGroup.decoration=Decoration Blocks
+decayed:itemGroup.classic_blocks=StoryMode Classic Blocks
+decayed:itemGroup.paintings=Paintings
+
+tile.decayed:mcsm_window_1.name=MC:SM Window 1
+tile.decayed:mcsm_window_2.name=MC:SM Window 2
+tile.decayed:mcsm_window_3.name=MC:SM Window 3
+tile.decayed:mcsm_window_4.name=MC:SM Window 4
+tile.decayed:mcsm_window_5.name=MC:SM Window 5
+tile.decayed:mcsm_window_6.name=MC:SM Window 6
+tile.decayed:mcsm_window_7.name=MC:SM Window 7
+tile.decayed:mcsm_window_8.name=MC:SM Window 8
+tile.decayed:mcsm_window_9.name=MC:SM Window 9
+tile.decayed:mcsm_window_10.name=MC:SM Window 10
+tile.decayed:mcsm_window_11.name=MC:SM Window 11
+
 tile.endertown:party_lamp_on.name=Party Lamp §3On§e
 tile.endertown:party_lamp_on=Party Lamp §3On§e
 tile.decayed:party_lamp_off.name=Party Lamp§3 Off
