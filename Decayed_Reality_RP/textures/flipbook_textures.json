@@ -213,12 +213,6 @@
     "ticks_per_frame": 1
   },
   {
-    "flipbook_texture": "textures/blocks/decayed_command_block",
-    "atlas_tile": "command_block",
-    "blend_frames": false,
-    "ticks_per_frame": 7
-  },
-  {
     "flipbook_texture": "textures/blocks/endertown_party_lamp_on",
     "atlas_tile": "party_lamp_on",
     "ticks_per_frame": 42

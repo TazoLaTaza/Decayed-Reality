@@ -8108,20 +8108,26 @@
 			"loop": true,
 			"animation_length": 60.0417,
 			"bones": {
-				"particle_beam3": {
+				"beam": {
 					"position": [0, -99990, 0]
+				},
+				"beam2": {
+					"position": [0, -99990, 0]
+				},
+				"beam3": {
+					"position": [0, -99990, 0]
+				},
+				"particle_beam3": {
+					"position": [0, -99990, 0],
+					"scale": 0
 				},
 				"particle_beam2": {
-					"position": [0, -99990, 0]
+					"position": [0, -99990, 0],
+					"scale": 0
 				},
 				"particle_beam1": {
-					"position": [0, -99990, 0]
-				}
-			},
-			"particle_effects": {
-				"0.0": {
-					"effect": "tractor_beam",
-					"locator": "beam_p"
+					"position": [0, -99990, 0],
+					"scale": 0
 				}
 			}
 		},

@@ -130,7 +130,7 @@
 			        "controller.render.wither_admin_glow",
 				"controller.render.wither_admin_glow_pulsate",
 				{
-					"controller.render.beam_wither_admin": "query.mark_variant >= 15"
+					"controller.render.beam_wither_admin": "query.mark_variant >= 15 && query.mark_variant <= 50"
 				}			
 			]
 		}

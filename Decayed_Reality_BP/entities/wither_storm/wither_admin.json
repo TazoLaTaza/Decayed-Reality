@@ -497,9 +497,8 @@
 				]
 			},
 			"minecraft:health": {
-				"min": 1,
-				"value": 150,
-				"max": 150
+				"min": 0,
+				"value": 150
 			},
 			"minecraft:knockback_resistance": {
 				"value": 5,
