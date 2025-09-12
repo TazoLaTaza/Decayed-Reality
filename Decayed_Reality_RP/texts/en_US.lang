@@ -1057,3 +1057,4 @@ item.decayed:swordbreaker_leggings=Swordbreaker Leggings
 item.decayed:tall_armor_stand_placer=Tall Armor Stand Placer
 item.decayed:wither_star=§i§f§y§o§u§s§e§e§t§h§i§s§y§o§u§a§r§e§c§o§o§k§e§d§rWither Star
 tile.decayed:decayed.name=pebble
+item.spawn_egg.entity.decayed:endertown_human=Endertown Human spawn egg
