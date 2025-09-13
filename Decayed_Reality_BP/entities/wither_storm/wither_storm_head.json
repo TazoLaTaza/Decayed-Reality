@@ -1,3 +1,4 @@
+//ATTENTION: i modified this file for handling the structure distraction feature, now the heads spawn in the "head_active" state on spawning
 {
 	"format_version": "1.12.0",
 	"minecraft:entity": {
@@ -53,6 +54,13 @@
 				}
 			},
 			"head_active": {
+				"minecraft:behavior.ranged_attack": {
+					"priority": 3,
+					"attack_radius": 50,
+					"charge_shoot_trigger": 1.1,
+					"charge_charged_trigger": 1,
+					"attack_interval": 7
+				},
 				"minecraft:spell_effects": {
 					"add_effects": {
 						"effect": "regeneration",
@@ -289,7 +297,32 @@
 			},
 			"head_inactive": {
 				"minecraft:is_chested": {}
-			}
+			},
+         "distracted": {
+				"minecraft:behavior.nearest_attackable_target": {
+					"priority": 3,
+					"within_radius": 192,
+					"attack_interval": 2,
+					"must_see": false,
+					"entity_types": [
+						{
+							"filters": {
+								"all_of": [
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "==",
+										"value": "target"
+									}
+								]
+							},
+							"max_dist": 192,
+							"priority": 1
+						}
+					],
+					"reselect_targets": false
+				}
+         }
 		},
 		"components": {
 			"minecraft:tick_world": {
@@ -453,6 +486,35 @@
 						"despawn"
 					]
 				}
+			},
+			"distracted": {
+				"add": {
+					"component_groups": [
+						"distracted"
+					]
+				},
+		      "queue_command": {
+					"command": [
+                  "tag @s add distracted"
+               ]
+			   }          
+			},
+			"not_distracted": {
+				"remove": {
+					"component_groups": [
+						"distracted"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"head_active"
+					]
+				},
+		      "queue_command": {
+					"command": [
+                  "tag @s remove distracted"
+               ]
+			   }          
 			}
 		}
 	}
