@@ -1,0 +1,54 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "decayed:command_block_visuals",
+			"materials": {
+				"default": "entity_emissive_alpha",
+				"tractor_beam": "tractor_beam",
+				"command_block_glow": "tractor_beam"
+			},
+			"textures": {
+				"command_block_glow": "textures/entity/wither_admin/command_block_glow",
+				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
+			},
+			"geometry": {
+				"command_block_glow": "geometry.command_block_glow",
+				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate"
+			},
+			"scripts": {
+				"scale": "2.5",
+				"pre_animation": [
+                    "variable.death_effect_duration = 230.0;",
+                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
+				],
+
+				"animate": [
+					{
+						"death": "query.death_ticks>1"
+					},
+					{
+						"glow_pulsate": "query.is_alive"
+					}
+				],
+
+                "should_update_bones_and_effects_offscreen": true   
+			},
+			"animations": {
+				"glow_pulsate": "animation.wither_admin.glow_pulsate",				
+				"death": "animation.wither_admin.death"
+			},
+"particle_effects": {
+				"wither_glow": "decayed:wither_glow",,
+				"death_beams_admin": "decayed:death_beams_admin",
+				"implosion_admin": "decayed:implosion_admin",
+				"death_admin_sparks": "decayed:death_admin_sparks"
+			},
+			"render_controllers": [
+			        "controller.render.wither_admin_glow",
+				"controller.render.wither_admin_glow_pulsate"			
+			]
+		}
+	}
+}

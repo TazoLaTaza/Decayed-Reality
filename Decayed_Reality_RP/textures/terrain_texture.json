@@ -2535,7 +2535,7 @@
 		},
 		"command_block": {
 			"textures": [
-				"textures/blocks/decayed_command_block"
+				"textures/blocks/important_blocks/command_block"
 			]
 		},
 		"storymode_furnace": {
