@@ -721,10 +721,11 @@ world.afterEvents.entitySpawn.subscribe(event => {
     if (entity.typeId !== "decayed:cluster") return;
 
     // Run the /spreadplayers command first
-    entity.runCommand(`spreadplayers ~ ~ 10 40 @s`);
-
-    // 30% chance to check 2 blocks instead of 1
-    const detectTwoBlocks = Math.random() < 0.3; // 30% chance
+    // I added 2 spreadplayers one for the basic clusters and one for the beam ones
+    system.runTimeout(() => {
+      entity.runCommand(`execute as @s[tag=!beam] run spreadplayers ~ ~ 10 40 @s`);
+      entity.runCommand(`execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s`);
+      const detectTwoBlocks = Math.random() < 0.3; // 30% chance
 
     system.runTimeout(() => {
         const pos = entity.location;
@@ -776,4 +777,5 @@ world.afterEvents.entitySpawn.subscribe(event => {
         }
 
     }, 1); // Short delay for stability
+  }, 2);
 });
