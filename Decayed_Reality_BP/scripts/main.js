@@ -779,3 +779,19 @@ world.afterEvents.entitySpawn.subscribe(event => {
     }, 1); // Short delay for stability
   }, 2);
 });
+
+
+
+
+//Script For The command block's visuals - makeradam
+system.beforeEvents.startup.subscribe(event => {
+    
+    event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
+         onTick(event) {
+             const block = event.block;
+             const dimension = world.getDimension("overworld");
+            
+             block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals`);
+         }
+    });
+});
