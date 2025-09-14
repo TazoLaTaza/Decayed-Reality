@@ -38,7 +38,12 @@
 				"default": "geometry.primed_formidibomb"
 			},
 			"render_controllers": [
-				"controller.render.primed_formidibomb"
+				{
+					"controller.render.primed_formidibomb": "!query.is_angry"
+				},
+				{
+					"controller.render.primed_formidibomb_heartbeat": "query.is_angry"
+				}
 			]
 		}
 	}
