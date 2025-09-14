@@ -23,9 +23,8 @@
             "minecraft:material_instances": {
                 "*": {
                     "texture": "command_block",
-                    "ambient_occlusion": false,
-                    "face_dimming": false,
-                    "render_method": "opaque"
+                    "ambient_occlusion": true,
+                    "render_method": "alpha_test"
                 }
             },
             "minecraft:geometry": "geometry.storymode_command_block",

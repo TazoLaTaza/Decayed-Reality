@@ -17,7 +17,6 @@
 				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate_entity"
 			},
 			"scripts": {
-				"scale": "2.5",
 				"pre_animation": [
                     "variable.death_effect_duration = 230.0;",
                     "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",

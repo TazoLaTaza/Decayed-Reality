@@ -1170,7 +1170,7 @@
         "sound": "stone"
     },
     "decayed:command_block": {
-        "sound": "anvil"
+        "sound": "metal"
     },
     "decayed:command_block_prototype": {
         "sound": "stone"

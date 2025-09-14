@@ -938,6 +938,7 @@ entity.decayed:placeholder_concrete.name=Placeholder Concrete
 item.spawn_egg.entity.decayed:placeholder_concrete.name=Spawn Placeholder Concrete
 entity.decayed:player.name=Player
 item.spawn_egg.entity.decayed:player.name=Spawn Player
+item.spawn_egg.entity.decayed:endertown_human.name=Spawn StoryMode Human
 entity.decayed:playing_dead.name=Playing Dead
 item.spawn_egg.entity.decayed:playing_dead.name=Spawn Playing Dead
 entity.decayed:primed_formidibomb.name=Primed Formidibomb

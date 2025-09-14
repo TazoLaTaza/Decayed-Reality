@@ -1516,6 +1516,146 @@
 					}
 				},
 				{
+					"name": "souls_eye",
+					"parent": "wither_head",
+					"pivot": [2, 22, -3.85]
+				},
+				{
+					"name": "warrior",
+					"parent": "souls_eye",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "left2",
+					"parent": "warrior",
+					"pivot": [-2, 22.5, -3.85],
+					"cubes": [
+						{
+							"origin": [-3, 22, -4],
+							"size": [2, 1, 0.3],
+							"inflate": -0.01,
+							"uv": {
+								"north": {"uv": [118, 125], "uv_size": [1, 1]},
+								"east": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"south": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"west": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"up": {"uv": [5.8, 72.6], "uv_size": [-1, -1]},
+								"down": {"uv": [5.8, 72.6], "uv_size": [-1, -1]}
+							}
+						}
+					]
+				},
+				{
+					"name": "right2",
+					"parent": "warrior",
+					"pivot": [2, 22.5, -3.85],
+					"cubes": [
+						{
+							"origin": [1, 22, -4],
+							"size": [2, 1, 0.3],
+							"inflate": -0.01,
+							"uv": {
+								"north": {"uv": [118, 125], "uv_size": [1, 1]},
+								"east": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"south": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"west": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"up": {"uv": [5.8, 72.6], "uv_size": [-1, -1]},
+								"down": {"uv": [5.8, 72.6], "uv_size": [-1, -1]}
+							}
+						}
+					]
+				},
+				{
+					"name": "enginner",
+					"parent": "souls_eye",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "left",
+					"parent": "enginner",
+					"pivot": [-2, 22.5, -3.85],
+					"cubes": [
+						{
+							"origin": [-3, 22, -4],
+							"size": [2, 1, 0.3],
+							"inflate": -0.01,
+							"uv": {
+								"north": {"uv": [125, 121], "uv_size": [1, 1]},
+								"east": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"south": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"west": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"up": {"uv": [5.8, 72.6], "uv_size": [-1, -1]},
+								"down": {"uv": [5.8, 72.6], "uv_size": [-1, -1]}
+							}
+						}
+					]
+				},
+				{
+					"name": "right",
+					"parent": "enginner",
+					"pivot": [2, 22.5, -3.85],
+					"cubes": [
+						{
+							"origin": [1, 22, -4],
+							"size": [2, 1, 0.3],
+							"inflate": -0.01,
+							"uv": {
+								"north": {"uv": [125, 121], "uv_size": [1, 1]},
+								"east": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"south": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"west": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"up": {"uv": [5.8, 72.6], "uv_size": [-1, -1]},
+								"down": {"uv": [5.8, 72.6], "uv_size": [-1, -1]}
+							}
+						}
+					]
+				},
+				{
+					"name": "rogue",
+					"parent": "souls_eye",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "left3",
+					"parent": "rogue",
+					"pivot": [-2, 22.5, -3.85],
+					"cubes": [
+						{
+							"origin": [-3, 22, -4],
+							"size": [2, 1, 0.3],
+							"inflate": -0.01,
+							"uv": {
+								"north": {"uv": [116, 116], "uv_size": [1, 1]},
+								"east": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"south": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"west": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"up": {"uv": [5.8, 72.6], "uv_size": [-1, -1]},
+								"down": {"uv": [5.8, 72.6], "uv_size": [-1, -1]}
+							}
+						}
+					]
+				},
+				{
+					"name": "right3",
+					"parent": "rogue",
+					"pivot": [2, 22.5, -3.85],
+					"cubes": [
+						{
+							"origin": [1, 22, -4],
+							"size": [2, 1, 0.3],
+							"inflate": -0.01,
+							"uv": {
+								"north": {"uv": [116, 116], "uv_size": [1, 1]},
+								"east": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"south": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"west": {"uv": [4.8, 71.6], "uv_size": [1, 1]},
+								"up": {"uv": [5.8, 72.6], "uv_size": [-1, -1]},
+								"down": {"uv": [5.8, 72.6], "uv_size": [-1, -1]}
+							}
+						}
+					]
+				},
+				{
 					"name": "storm_head",
 					"parent": "head1",
 					"pivot": [0, 20, 1.2]

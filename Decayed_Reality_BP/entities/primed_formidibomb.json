@@ -1,0 +1,145 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "decayed:primed_formidibomb",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false
+		},
+		"component_groups": {
+			"from_explosion": {
+				"minecraft:explode": {
+					"fuse_length": 0,
+					"fuse_lit": true,
+					"power": 25,
+					"causes_fire": true
+				}
+			},
+			"decayed:formibomb_fuseA": {
+				"minecraft:heartbeat": {
+					"interval": 5.5
+				}
+			},
+			"decayed:formibomb_fuseB": {
+				"minecraft:heartbeat": {
+					"interval": 3.5
+				}
+			},
+			"decayed:formibomb_fuseC": {
+				"minecraft:heartbeat": {
+					"interval": 1.5
+				}
+			},
+			"decayed:formibomb_fuseD": {
+				"minecraft:heartbeat": {
+					"interval": 0.5
+				}
+			},
+			"decayed:formibomb_fuseE": {
+				"minecraft:heartbeat": {
+					"interval": 0.2
+				}
+			}
+		},
+		"components": {
+			"minecraft:damage_sensor": {
+                "triggers": {
+                    "cause": "all",
+                    "deals_damage": "no"
+                }
+            },
+				"minecraft:heartbeat": {
+					"interval": 55.5
+		  },
+			"minecraft:persistent": {},
+			"minecraft:is_collidable": {},
+            "minecraft:mob_effect_immunity": {},
+			"minecraft:type_family": {
+				"family": [
+					"tnt",
+					"inanimate"
+				]
+			},
+			"minecraft:collision_box": {
+				"width": 1,
+				"height": 1
+			},
+			"minecraft:explode": {
+				"fuse_length": 10,
+				"fuse_lit": true,
+				"power": 25,
+				"causes_fire": true
+			},
+			"minecraft:physics": {},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": true
+			},
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:health": {
+				"value": 9999
+			},
+			"minecraft:timer": {
+				"looping": false,
+				"time": 23.0,
+				"time_down_event": {
+					"event": "from_explosion"
+				}
+			}
+		},
+		"events": {
+			"from_explosion": {
+				"add": {
+					"component_groups": [
+						"from_explosion"
+					]
+				},
+				"queue_command": {
+					"command": [
+						"stopsound @a",
+						"event entity @e[r=100] decayed:play_dead",
+						"kill @e[type=decayed:storm_head]",
+						"particle decayed:fbomb_smoke ~~~",
+						"particle decayed:fbomb_blast ~~~"
+					]
+				}
+			},
+			"formidibomb_fuse_stageA": {
+				"add": {
+					"component_groups": [
+						"decayed:formibomb_fuseA"
+					]
+				}
+			},
+			"formidibomb_fuse_stageB": {
+				"add": {
+					"component_groups": [
+						"decayed:formibomb_fuseB"
+					]
+				}
+			},
+			"formidibomb_fuse_stageC": {
+				"add": {
+					"component_groups": [
+						"decayed:formibomb_fuseC"
+					]
+				}
+			},
+			"formidibomb_fuse_stageD": {
+				"add": {
+					"component_groups": [
+						"decayed:formibomb_fuseD"
+					]
+				}
+			},
+			"formidibomb_fuse_stageE": {
+				"add": {
+					"component_groups": [
+						"decayed:formibomb_fuseE"
+					]
+				}
+			}
+		}
+	}
+}

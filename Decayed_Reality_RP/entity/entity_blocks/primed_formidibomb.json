@@ -2,7 +2,7 @@
 	"format_version": "1.10.0",
 	"minecraft:client_entity": {
 		"description": {
-			"identifier": "misc:primed_formidibomb",
+			"identifier": "decayed:primed_formidibomb",
 			"materials": {
 				"default": "spider",
 				"charged": "charged_creeper"
@@ -10,17 +10,36 @@
 			"textures": {
 				"default": "textures/entity/entity_blocks/obj_bombF"
 			},
+			"scripts": {
+				"scale": "1.0",
+				"pre_animation": [
+                    "variable.death_effect_duration = 230.0;",
+                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
+				],
+			"animate": [
+				    "tick",
+					"particle",
+					"c_is_floating"
+				],
+                "should_update_bones_and_effects_offscreen": true
+			},
+			"animations": {
+				"tick": "animation.primed_formidibomb.idle",
+				"particle": "animation.primed_formidibomb.particle",
+				"c_is_floating": "controller.animation.primed_formidibomb.is_floating"
+ 
+			},
+			"particle_effects": {
+				"formidibomb_glow": "decayed:formidibomb_glow",	
+				"formidibomb_fuse": "decayed:formidibomb_fuse"
+			},
 			"geometry": {
 				"default": "geometry.primed_formidibomb"
 			},
 			"render_controllers": [
 				"controller.render.primed_formidibomb"
-			],
-			"scripts": {
-				"pre_animation": [
-					"variable.flash = Math.mod(Math.Round(query.life_time * 10.0), 2.0);"
-				]
-			}
+			]
 		}
 	}
 }

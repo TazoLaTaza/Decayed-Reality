@@ -2,6 +2,11 @@
 	"resource_pack_name": "New Project",
 	"texture_name": "atlas.items",
 	"texture_data": {
+		"formidibomb": {
+			"textures": [
+				"textures/blocks/important_blocks/bombf_side"
+			]
+		},
 		"decayed_rotten_ellegard_leggins": {
 			"textures": [
 				"textures/items/decayed_rotten_ellegard_leggins"
