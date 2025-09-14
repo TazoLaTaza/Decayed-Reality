@@ -8,6 +8,9 @@
             }
         },
         "components": {
+            "minecraft:custom_components": [
+			     "decayed:command_block"
+		    ],
             "minecraft:tick": {
                 "interval_range": [ 40, 80 ],
                 "looping": true
