@@ -791,7 +791,7 @@ system.beforeEvents.startup.subscribe(event => {
              const block = event.block;
              const dimension = world.getDimension("overworld");
             
-             block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals`);
+             block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
          }
     });
 });
