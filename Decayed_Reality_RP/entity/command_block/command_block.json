@@ -13,8 +13,8 @@
 				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
 			},
 			"geometry": {
-				"command_block_glow": "geometry.command_block_glow",
-				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate"
+				"command_block_glow": "geometry.command_block_glow_entity",
+				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate_entity"
 			},
 			"scripts": {
 				"scale": "2.5",
@@ -40,7 +40,7 @@
 				"death": "animation.wither_admin.death"
 			},
 "particle_effects": {
-				"wither_glow": "decayed:wither_glow",,
+				"wither_glow": "decayed:wither_glow",
 				"death_beams_admin": "decayed:death_beams_admin",
 				"implosion_admin": "decayed:implosion_admin",
 				"death_admin_sparks": "decayed:death_admin_sparks"

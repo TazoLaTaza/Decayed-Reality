@@ -8,6 +8,10 @@
             }
         },
         "components": {
+            "minecraft:tick": {
+                "interval_range": [ 40, 80 ],
+                "looping": true
+            },
             "minecraft:destructible_by_mining": false,
             "minecraft:destructible_by_explosion": false,
             "minecraft:friction": 0.4,
@@ -20,6 +24,7 @@
                 "*": {
                     "texture": "command_block",
                     "ambient_occlusion": false,
+                    "face_dimming": false,
                     "render_method": "opaque"
                 }
             },
