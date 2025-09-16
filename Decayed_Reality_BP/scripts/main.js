@@ -45,6 +45,10 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
         activeWithers.delete(ev.sourceEntity.id);
         // ❌ don't cancel dash — let it finish
     }
+    if (ev.id === "decayed:ambience") {
+         const wither = event.entity;
+           //Ambience mechanics
+    }
 });
 
 // Helper: convert entity.location → Vec3
