@@ -49,9 +49,6 @@
                     "deals_damage": "no"
                 }
             },
-				"minecraft:heartbeat": {
-					"interval": 55.5
-		  },
 			"minecraft:persistent": {},
 			"minecraft:is_collidable": {},
             "minecraft:mob_effect_immunity": {},
