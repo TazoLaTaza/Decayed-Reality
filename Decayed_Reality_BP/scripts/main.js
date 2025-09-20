@@ -143,13 +143,31 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
     const projComp = skull.getComponent("projectile");
 
     const shoot = {
-            x: Math.cos(angle) * 0.3,
-            y: -angleY * Math.PI / 180 * 0.3,
-            z: Math.sin(angle) * 0.3
-        };
-        projComp.owner = sourceEntity;
+        x: Math.cos(angle) * 0.3,
+        y: -angleY * Math.PI / 180 * 0.3,
+        z: Math.sin(angle) * 0.3
+    };
+    projComp.owner = sourceEntity;
 
-        projComp.shoot(shoot);
+    projComp.shoot(shoot);
+});
+
+world.beforeEvents.explosion.subscribe(({ source }) => { //impact sound effect
+    if (!source) return;
+
+    const dimension = source.dimension;
+    const location = source.location;
+
+    let fireType
+    if (source.typeId.endsWith("tormented")) {
+        fireType = "decayed:stormed_fire"
+    } /*else if () {
+
+    }*/ else return;
+
+    system.run(() => {
+        dimension.runCommand(`fill ${location.x - 6} ${location.y - 6} ${location.z - 6} ${location.x + 6} ${location.y + 6} ${location.z + 6} ${fireType} replace fire`);
+    });
 });
 
 
