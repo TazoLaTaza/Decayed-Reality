@@ -62,7 +62,7 @@
 				},
 				"minecraft:shooter": {
 					"def": "decayed:flaming_wither_skull"
-				},
+				}
 			},
 			"bite": {
 				"minecraft:behavior.delayed_attack": {

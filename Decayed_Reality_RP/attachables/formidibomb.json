@@ -1,6 +1,6 @@
 {
 	"format_version": "1.10.0",
-	"minecraft:client_entity": {
+	"minecraft:attachable": {
 		"description": {
 			"identifier": "decayed:formidibomb",
 			"materials": {
@@ -18,7 +18,9 @@
 				"pre_animation": [
                     "variable.death_effect_duration = 230.0;",
                     "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
-					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);",
+					 "variable.is_holding_right = 0.0;",
+                    "variable.is_holding_left = 0.0;"
 				],
 			"animate": [
 				{
@@ -52,7 +54,7 @@
 				"formidibomb_fuse": "decayed:formidibomb_fuse"
 			},
 			"geometry": {
-				"default": "geometry.primed_formidibomb_attachable",
+				"default": "geometry.formidibomb_attachable",
 				"command_block_glow": "geometry.primed_formidibomb_glow",
 				"command_block_glow_pulsate": "geometry.primed_formidibomb_glow_pulsate"
 			},
