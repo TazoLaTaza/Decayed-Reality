@@ -1,0 +1,68 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:attachable": {
+		"description": {
+			"identifier": "decayed:formidibomb",
+			"materials": {
+				"default": "spider",
+				"charged": "charged_creeper",
+				"command_block_glow": "tractor_beam"
+			},
+			"textures": {
+				"default": "textures/entity/entity_blocks/obj_bombF",
+				"command_block_glow": "textures/entity/wither_admin/command_block_glow",
+				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
+			},
+			"scripts": {
+				"scale": "1.0",
+				"pre_animation": [
+                    "variable.death_effect_duration = 230.0;",
+                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);",
+					 "variable.is_holding_right = 0.0;",
+                    "variable.is_holding_left = 0.0;"
+				],
+			"animate": [
+				{
+                        "3rd": "!c.is_first_person"
+                    },
+                    {
+                        "1st": "c.is_first_person"
+                    },
+				    "tick",
+					"particle",
+					"c_is_floating",
+					{
+						"glow_pulsate": "query.is_alive"
+					}
+				],
+                "should_update_bones_and_effects_offscreen": true
+			},
+			"animations": {
+				"3rd": "animation.decayed.third_person_bomb",
+                "1st": "animation.decayed.first_person_bomb",
+				"tick": "animation.primed_formidibomb.idle",
+				"floating": "animation.primed_formidibomb.floating",
+				"particle": "animation.primed_formidibomb.particle",
+				"c_is_floating": "controller.animation.primed_formidibomb.is_floating",
+				"glow_pulsate": "animation.wither_admin.glow_pulsate"
+ 
+			},
+			"particle_effects": {
+				"formidibomb_glow": "decayed:formidibomb_glow",
+				"formidibomb_spawn": "decayed:fbomb_smoke_spawn",		
+				"formidibomb_fuse": "decayed:formidibomb_fuse"
+			},
+			"geometry": {
+				"default": "geometry.formidibomb_attachable",
+				"command_block_glow": "geometry.primed_formidibomb_glow",
+				"command_block_glow_pulsate": "geometry.primed_formidibomb_glow_pulsate"
+			},
+			"render_controllers": [
+			   "controller.render.primed_formidibomb",
+			   "controller.render.wither_admin_glow",
+				"controller.render.wither_admin_glow_pulsate"
+			]
+		}
+	}
+}
