@@ -808,7 +808,7 @@ world.afterEvents.entitySpawn.subscribe(event => {
 
 
 //Script For The command block's visuals - makeradam
-system.beforeEvents.startup.subscribe(event => {
+world.beforeEvents.startup.subscribe((event => {
 
     event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
         onTick(event) {
