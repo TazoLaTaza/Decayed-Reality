@@ -161,9 +161,15 @@ world.beforeEvents.explosion.subscribe(({ source }) => { //impact sound effect
     let fireType
     if (source.typeId.endsWith("tormented")) {
         fireType = "decayed:stormed_fire"
-    } /*else if () {
-
-    }*/ else return;
+    } else if (source.typeId.endsWith("warrior")) {
+        fireType = "decayed:warrior_fire"
+    } else if (source.typeId.endsWith("rogue")) {
+        fireType = "decayed:rogue_fire"
+    } else if (source.typeId.endsWith("engineer")) {
+        fireType = "decayed:engineer_fire"
+    } else if (source.typeId.endsWith("architect")) {
+        fireType = "decayed:architect_fire"
+    } else return;
 
     system.run(() => {
         dimension.runCommand(`fill ${location.x - 6} ${location.y - 6} ${location.z - 6} ${location.x + 6} ${location.y + 6} ${location.z + 6} ${fireType} replace fire`);
