@@ -17,9 +17,7 @@ import { Vec3 } from './Vec3.js';  // Custom Vec3 library
 
 
 
-
-
-
+const overworld = world.getDimension("overworld"); // cache dimension
 
 const DASH_MIN_DELAY = 40;   // 2s
 const DASH_MAX_DELAY = 200;   // 3s
@@ -46,8 +44,8 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
         // ❌ don't cancel dash — let it finish
     }
     if (ev.id === "decayed:ambience") {
-         const wither = event.entity;
-           //Ambience mechanics
+        const wither = event.entity;
+        //Ambience mechanics
     }
 });
 
@@ -58,8 +56,6 @@ function locToVec(loc) {
 
 // Main loop
 system.runInterval(() => {
-    const overworld = world.getDimension("overworld");
-
     for (const entity of overworld.getEntities({ type: "decayed:commanded_wither" })) {
         const id = entity.id;
 
@@ -135,19 +131,26 @@ system.runInterval(() => {
 
 
 
+system.afterEvents.scriptEventReceive.subscribe(ev => {
+    const { id, sourceEntity } = ev;
+    if (id !== "decayed:wither_hurt_shoot_skull" || sourceEntity.typeId !== "decayed:storm_head") return;
 
 
+    const random = Math.random();
+    const angle = random * Math.PI * 2;
+    const angleY = random * 45 + 45;
+    const skull = sourceEntity.dimension.spawnEntity("decayed:flaming_wither_skull_tormented", sourceEntity.getHeadLocation());
+    const projComp = skull.getComponent("projectile");
 
+    const shoot = {
+            x: Math.cos(angle) * 0.3,
+            y: -angleY * Math.PI / 180 * 0.3,
+            z: Math.sin(angle) * 0.3
+        };
+        projComp.owner = sourceEntity;
 
-
-
-
-
-
-
-
-
-
+        projComp.shoot(shoot);
+});
 
 
 
@@ -180,8 +183,6 @@ world.afterEvents.entitySpawn.subscribe((event) => {
 
 
 system.runInterval(() => {
-    const overworld = world.getDimension("overworld");
-
     for (const player of world.getPlayers()) {
         const view = player.location;
 
@@ -341,8 +342,6 @@ function removeBlockAfterDelay(block) {
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) => {
     if (id !== 'enderman:tp' || !entity) return;
 
-    const overworld = world.getDimension("overworld");
-
     const storm = overworld.getEntities({ type: "minecraft:ender_dragon" }).find(dragon => {
         const variantComponent = dragon.getComponent("minecraft:variant");
         if (!variantComponent) return false; // abort if no variant component
@@ -418,7 +417,6 @@ const config = {
 const dragonPhases = new Map();
 
 system.runInterval(() => {
-    const overworld = world.getDimension("overworld");
     const dragons = overworld.getEntities({ type: "minecraft:ender_dragon" });
 
     const rightBaseEntity = overworld.getEntities({ tags: ["s_r2"] })[0];
@@ -480,8 +478,6 @@ system.runInterval(() => {
 
 
 system.runTimeout(() => {
-    const overworld = world.getDimension("overworld");
-
     for (const dragon of overworld.getEntities({ type: "minecraft:ender_dragon" })) {
         const variantComponent = dragon.getComponent("minecraft:variant");
         const variant = variantComponent ? variantComponent.value : 0;
@@ -587,7 +583,7 @@ let t = 0;
 const spawnTimes = new WeakMap();
 
 system.runInterval(() => {
-    const dragons = world.getDimension("overworld")
+    const dragons = overworld
         .getEntities({ type: "minecraft:ender_dragon" })
         .filter(e => ![0, 13, 14, 15].includes(e.getComponent("minecraft:variant")?.value));
 
@@ -638,7 +634,7 @@ const pursuingDragons = new Set();
 
 system.runInterval(() => {
     const players = world.getPlayers();
-    const dragons = world.getDimension("overworld").getEntities({ type: "minecraft:ender_dragon" }).filter(e => ![0, 13, 14, 15].includes(e.getComponent("minecraft:variant")?.value));
+    const dragons = overworld.getEntities({ type: "minecraft:ender_dragon" }).filter(e => ![0, 13, 14, 15].includes(e.getComponent("minecraft:variant")?.value));
 
     for (const dragon of dragons) {
         let closestPlayer = null;
@@ -727,61 +723,61 @@ world.afterEvents.entitySpawn.subscribe(event => {
     // Run the /spreadplayers command first
     // I added 2 spreadplayers one for the basic clusters and one for the beam ones
     system.runTimeout(() => {
-      entity.runCommand(`execute as @s[tag=!beam] run spreadplayers ~ ~ 10 40 @s`);
-      entity.runCommand(`execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s`);
-      const detectTwoBlocks = Math.random() < 0.3; // 30% chance
+        entity.runCommand(`execute as @s[tag=!beam] run spreadplayers ~ ~ 10 40 @s`);
+        entity.runCommand(`execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s`);
+        const detectTwoBlocks = Math.random() < 0.3; // 30% chance
 
-    system.runTimeout(() => {
-        const pos = entity.location;
-        const dimension = entity.dimension;
+        system.runTimeout(() => {
+            const pos = entity.location;
+            const dimension = entity.dimension;
 
-        // Define positions for block detection
-        const firstBlockPos = { x: pos.x, y: pos.y - 2, z: pos.z }; // Normal block (default)
-        const secondBlockPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 }; // Second block (30% chance)
+            // Define positions for block detection
+            const firstBlockPos = { x: pos.x, y: pos.y - 2, z: pos.z }; // Normal block (default)
+            const secondBlockPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 }; // Second block (30% chance)
 
-        // List of blocks to ignore (not removed or equipped)
-        const ignoredBlocks = [
-            "minecraft:water",
-            "minecraft:flowing_water",
-            "minecraft:fire",
-            "minecraft:bedrock",
-            "minecraft:barrier",
-            "minecraft:air",
-            "minecraft:end_portal_frame"
-        ];
+            // List of blocks to ignore (not removed or equipped)
+            const ignoredBlocks = [
+                "minecraft:water",
+                "minecraft:flowing_water",
+                "minecraft:fire",
+                "minecraft:bedrock",
+                "minecraft:barrier",
+                "minecraft:air",
+                "minecraft:end_portal_frame"
+            ];
 
-        // Detect and replace first block
-        const firstBlock = dimension.getBlock(firstBlockPos);
-        let firstBlockId = null;
-        if (firstBlock && !ignoredBlocks.includes(firstBlock.typeId)) {
-            firstBlockId = firstBlock.typeId;
-            firstBlock.setType("minecraft:air"); // Replace first block with air
-        }
-
-        // Detect and replace second block (only if 30% chance hits)
-        let secondBlockId = null;
-        if (detectTwoBlocks) {
-            const secondBlock = dimension.getBlock(secondBlockPos);
-            if (secondBlock && !ignoredBlocks.includes(secondBlock.typeId)) {
-                secondBlockId = secondBlock.typeId;
-                secondBlock.setType("minecraft:air"); // Replace second block with air
+            // Detect and replace first block
+            const firstBlock = dimension.getBlock(firstBlockPos);
+            let firstBlockId = null;
+            if (firstBlock && !ignoredBlocks.includes(firstBlock.typeId)) {
+                firstBlockId = firstBlock.typeId;
+                firstBlock.setType("minecraft:air"); // Replace first block with air
             }
-        }
 
-        // Equip blocks in the entity's hands
-        if (firstBlockId) {
-            system.run(() => {
-                entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${firstBlockId}`);
-            });
-        }
-        if (secondBlockId) {
-            system.run(() => {
-                entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${firstBlockId}`);
-            });
-        }
+            // Detect and replace second block (only if 30% chance hits)
+            let secondBlockId = null;
+            if (detectTwoBlocks) {
+                const secondBlock = dimension.getBlock(secondBlockPos);
+                if (secondBlock && !ignoredBlocks.includes(secondBlock.typeId)) {
+                    secondBlockId = secondBlock.typeId;
+                    secondBlock.setType("minecraft:air"); // Replace second block with air
+                }
+            }
 
-    }, 1); // Short delay for stability
-  }, 2);
+            // Equip blocks in the entity's hands
+            if (firstBlockId) {
+                system.run(() => {
+                    entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${firstBlockId}`);
+                });
+            }
+            if (secondBlockId) {
+                system.run(() => {
+                    entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${firstBlockId}`);
+                });
+            }
+
+        }, 1); // Short delay for stability
+    }, 2);
 });
 
 
@@ -789,13 +785,12 @@ world.afterEvents.entitySpawn.subscribe(event => {
 
 //Script For The command block's visuals - makeradam
 system.beforeEvents.startup.subscribe(event => {
-    
+
     event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
-         onTick(event) {
-             const block = event.block;
-             const dimension = world.getDimension("overworld");
-            
-             block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
-         }
+        onTick(event) {
+            const block = event.block;
+
+            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
+        }
     });
 });
