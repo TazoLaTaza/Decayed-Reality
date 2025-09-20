@@ -30,7 +30,6 @@
                         "1st": "c.is_first_person"
                     },
 				    "tick",
-					"particle",
 					"c_is_floating",
 					{
 						"glow_pulsate": "query.is_alive"
@@ -43,7 +42,6 @@
                 "1st": "animation.decayed.first_person_bomb",
 				"tick": "animation.primed_formidibomb.idle",
 				"floating": "animation.primed_formidibomb.floating",
-				"particle": "animation.primed_formidibomb.particle",
 				"c_is_floating": "controller.animation.primed_formidibomb.is_floating",
 				"glow_pulsate": "animation.wither_admin.glow_pulsate"
  
