@@ -1,4 +1,4 @@
-//ATTENTION i modified this file for handling the structure distraction feature, now the heads spawn in the state on spawning
+
 {
 	"format_version": "1.12.0",
 	"minecraft:entity": {
@@ -149,13 +149,6 @@
 				},
 				"minecraft:shooter": {
 					"def": "decayed:flaming_wither_skull"
-				},
-				"minecraft:behavior.ranged_attack": {
-					"priority": 3,
-					"attack_radius": 50,
-					"charge_shoot_trigger": 1.1,
-					"charge_charged_trigger": 1,
-					"attack_interval": 7
 				},
 				"minecraft:follow_range": {
 					"value": 192,
