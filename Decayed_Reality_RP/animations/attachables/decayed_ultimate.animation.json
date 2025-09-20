@@ -2,65 +2,9 @@
 	"format_version": "1.10.0",
 	"animations": {
 		"animation.decayed.first_person_bomb": {
-			"loop": true,
+			"loop": "hold_on_last_frame",
 			"animation_length": 4,
 			"bones": {
-				"root": {
-					"rotation": {
-						"0.0": {
-							"post": [73.52973, -24.09293, -223.1183],
-							"lerp_mode": "catmullrom"
-						},
-						"0.8333": {
-							"post": [69.65447, -64.57392, -216.49772],
-							"lerp_mode": "catmullrom"
-						},
-						"0.9583": {
-							"post": [66.32503, -68.10219, -212.87344],
-							"lerp_mode": "catmullrom"
-						},
-						"1.7917": {
-							"post": [99.08457, -69.76309, -247.83745],
-							"lerp_mode": "catmullrom"
-						},
-						"3.5417": [99.08, -69.76, -247.84]
-					},
-					"position": {
-						"0.0": {
-							"post": [6.025, 17, -4.175],
-							"lerp_mode": "catmullrom"
-						},
-						"0.5": {
-							"post": [11.025, 2, -4.175],
-							"lerp_mode": "catmullrom"
-						},
-						"1.0417": {
-							"post": [1.03, -4, 1.83],
-							"lerp_mode": "catmullrom"
-						},
-						"2.25": {
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"3.2083": [0, 0, 0],
-						"3.5417": [0, 0, 0]
-					},
-					"scale": {
-						"0.0": {
-							"post": [0.7, 0.7, 0.7],
-							"lerp_mode": "catmullrom"
-						},
-						"1.0833": {
-							"post": [0.7, 0.7, 0.7],
-							"lerp_mode": "catmullrom"
-						},
-						"1.375": {
-							"post": [0.7, 0.7, 0.7],
-							"lerp_mode": "catmullrom"
-						},
-						"3.5417": [0.7, 0.7, 0.7]
-					}
-				},
 				"LeftArm": {
 					"rotation": {
 						"0.0": {
@@ -149,7 +93,8 @@
 							"post": [21.3713, -2.76651, 5.32621],
 							"lerp_mode": "catmullrom"
 						},
-						"1.375": [21.37, -2.77, 5.33]
+						"1.375": [21.37, -2.77, 5.33],
+						"1.5417": [0, 0, 0]
 					},
 					"position": {
 						"0.0": {
@@ -160,19 +105,10 @@
 							"post": [-1.975, -7, -4.175],
 							"lerp_mode": "catmullrom"
 						},
-						"1.1667": [-0.94, -8.97, -5.14]
+						"1.1667": [-0.94, 0, -5.14],
+						"1.5417": [0, 13, -10]
 					},
-					"scale": {
-						"0.0": {
-							"post": [0.7, 0.7, 0.7],
-							"lerp_mode": "catmullrom"
-						},
-						"1.0833": {
-							"post": [0.7, 0.7, 0.7],
-							"lerp_mode": "catmullrom"
-						},
-						"1.375": [0.7, 0.7, 0.7]
-					}
+					"scale": 0.7
 				},
 				"RightArm": {
 					"rotation": {

@@ -30,7 +30,7 @@
             "minecraft:material_instances": {
                 "*": {
                     "texture": "stormed_fire",
-                                        "ambient_occlusion": false,
+                                        "ambient_occlusion": 0,
                     "render_method": "alpha_test"
                 }
             },
