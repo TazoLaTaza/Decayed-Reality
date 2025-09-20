@@ -40,6 +40,9 @@
 				"minecraft:heartbeat": {
 					"interval": 0.2
 				}
+			},
+						"despawn": {
+				"minecraft:instant_despawn": {}
 			}
 		},
 		"components": {
@@ -83,9 +86,21 @@
 				"time_down_event": {
 					"event": "from_explosion"
 				}
+			},
+			"minecraft:on_death": {
+				"event": "death",
+				"target": "self"
 			}
 		},
 		"events": {
+			"minecraft:entity_spawned": {
+				"queue_command": {
+					"command": [
+						"camera @a[r=5] fade time 0 0.5 1 color 255 255 255",
+						"tp @s ~~~ facing @s"
+					]
+				}
+			},
 			"from_explosion": {
 				"add": {
 					"component_groups": [
@@ -134,6 +149,13 @@
 				"add": {
 					"component_groups": [
 						"decayed:formibomb_fuseE"
+					]
+				}
+			},
+						"death": {
+				"add": {
+					"component_groups": [
+						"despawn"
 					]
 				}
 			}
