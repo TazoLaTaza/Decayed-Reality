@@ -5,10 +5,13 @@
 			"identifier": "decayed:primed_formidibomb",
 			"materials": {
 				"default": "spider",
-				"charged": "charged_creeper"
+				"charged": "charged_creeper",
+				"command_block_glow": "tractor_beam"
 			},
 			"textures": {
-				"default": "textures/entity/entity_blocks/obj_bombF"
+				"default": "textures/entity/entity_blocks/obj_bombF",
+				"command_block_glow": "textures/entity/wither_admin/command_block_glow",
+				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
 			},
 			"scripts": {
 				"scale": "1.0",
@@ -20,22 +23,30 @@
 			"animate": [
 				    "tick",
 					"particle",
-					"c_is_floating"
+					"c_is_floating",
+					{
+						"glow_pulsate": "query.is_alive"
+					}
 				],
                 "should_update_bones_and_effects_offscreen": true
 			},
 			"animations": {
 				"tick": "animation.primed_formidibomb.idle",
+				"floating": "animation.primed_formidibomb.floating",
 				"particle": "animation.primed_formidibomb.particle",
-				"c_is_floating": "controller.animation.primed_formidibomb.is_floating"
+				"c_is_floating": "controller.animation.primed_formidibomb.is_floating",
+				"glow_pulsate": "animation.wither_admin.glow_pulsate"
  
 			},
 			"particle_effects": {
-				"formidibomb_glow": "decayed:formidibomb_glow",	
+				"formidibomb_glow": "decayed:formidibomb_glow",
+				"formidibomb_spawn": "decayed:fbomb_smoke_spawn",		
 				"formidibomb_fuse": "decayed:formidibomb_fuse"
 			},
 			"geometry": {
-				"default": "geometry.primed_formidibomb"
+				"default": "geometry.primed_formidibomb",
+				"command_block_glow": "geometry.primed_formidibomb_glow",
+				"command_block_glow_pulsate": "geometry.primed_formidibomb_glow_pulsate"
 			},
 			"render_controllers": [
 				{
@@ -43,7 +54,9 @@
 				},
 				{
 					"controller.render.primed_formidibomb_heartbeat": "query.is_angry"
-				}
+				},
+			   "controller.render.wither_admin_glow",
+				"controller.render.wither_admin_glow_pulsate"	
 			]
 		}
 	}
