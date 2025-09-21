@@ -4,8 +4,8 @@
 		"description": {
 			"identifier": "decayed:formidibomb",
 			"materials": {
-				"default": "spider",
-				"charged": "charged_creeper",
+				"default": "entity_emissive_alpha",
+				"charged": "entity_emissive_alpha",
 				"command_block_glow": "tractor_beam"
 			},
 			"textures": {
@@ -16,9 +16,6 @@
 			"scripts": {
 				"scale": "1.0",
 				"pre_animation": [
-                    "variable.death_effect_duration = 230.0;",
-                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
-					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);",
 					 "variable.is_holding_right = 0.0;",
                     "variable.is_holding_left = 0.0;"
 				],
@@ -34,8 +31,7 @@
 					{
 						"glow_pulsate": "query.is_alive"
 					}
-				],
-                "should_update_bones_and_effects_offscreen": true
+				]
 			},
 			"animations": {
 				"3rd": "animation.decayed.third_person_bomb",

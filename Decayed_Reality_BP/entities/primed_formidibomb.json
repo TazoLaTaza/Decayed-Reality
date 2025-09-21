@@ -120,6 +120,7 @@
 						"stopsound @a",
 						"event entity @e[r=100] decayed:play_dead",
 						"kill @e[type=decayed:storm_head]",
+						"particle decayed:spawn_shockwave ~~~",
 						"particle decayed:fbomb_smoke ~~~",
 						"particle decayed:fbomb_blast ~~~"
 					]

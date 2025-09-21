@@ -31,7 +31,8 @@
                 "*": {
                     "texture": "architect_fire",
                                         "ambient_occlusion": false,
-                    "render_method": "alpha_test"
+                    "render_method": "alpha_test",
+                            "face_dimming": false
                 }
             },
             "tag:stone": {}

@@ -30,8 +30,10 @@
             "minecraft:material_instances": {
                 "*": {
                     "texture": "stormed_fire",
-                                        "ambient_occlusion": 0,
-                    "render_method": "alpha_test"
+                                        "ambient_occlusion": false,
+                                        
+                    "render_method": "alpha_test",
+                            "face_dimming": false
                 }
             },
             "tag:stone": {}
