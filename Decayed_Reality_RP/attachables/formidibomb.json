@@ -15,10 +15,10 @@
 			},
 			"scripts": {
 				"scale": "1.0",
-				"pre_animation": [
-					 "variable.is_holding_right = 0.0;",
-                    "variable.is_holding_left = 0.0;"
-				],
+				        "pre_animation": [
+          "variable.is_holding_right = 0.0;",
+          "variable.is_holding_left = 0.0;"
+        ],
 			"animate": [
 				{
                         "3rd": "!c.is_first_person"
@@ -53,7 +53,7 @@
 				"command_block_glow_pulsate": "geometry.primed_formidibomb_glow_pulsate"
 			},
 			"render_controllers": [
-			   "controller.render.primed_formidibomb",
+			   "controller.render.item",
 			   "controller.render.wither_admin_glow",
 				"controller.render.wither_admin_glow_pulsate"
 			]

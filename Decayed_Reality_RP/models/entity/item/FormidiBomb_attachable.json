@@ -7,12 +7,17 @@
 				"texture_width": 64,
 				"texture_height": 64,
 				"visible_bounds_width": 12,
-				"visible_bounds_height": 9,
-				"visible_bounds_offset": [0, -0.5, 0]
+				"visible_bounds_height": 11,
+				"visible_bounds_offset": [0, 0.5, 0]
 			},
 			"bones": [
 				{
+					"name": "rightitem",
+					"pivot": [0, 0, 0]
+				},
+				{
 					"name": "root",
+					"parent": "rightitem",
 					"pivot": [0, 0, 0]
 				},
 				{

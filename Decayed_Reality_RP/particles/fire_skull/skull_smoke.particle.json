@@ -28,12 +28,6 @@
 					"effect": "decayed:fire_fog",
 					"type": "particle"
 				}
-			},
-			"distant_smoke_start": {
-				"particle_effect": {
-					"effect": "decayed:distant_smoke",
-					"type": "particle"
-				}
 			}
 		},
 		"components": {
@@ -45,7 +39,7 @@
 				"active_time": 15
 			},
 			"minecraft:emitter_lifetime_events": {
-				"creation_event": ["fire_fog_start", "distant_smoke_start"]
+				"creation_event": "fire_fog_start"
 			},
 			"minecraft:emitter_shape_disc": {
 				"offset": [0, 1, 0],

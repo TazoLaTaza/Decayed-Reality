@@ -4,16 +4,17 @@
 		"animation.bomb_attachable.1st": {
 			"loop": true,
 			"bones": {
-				"formidibomb": {
-					"rotation": [0, 0, -137.5]
+				"root": {
+					"rotation": [-42.25489, -5.05904, -65.54401],
+					"position": [0, -64, -46]
 				}
 			}
 		},
 		"animation.bomb_attachable.3rd": {
 			"loop": true,
 			"bones": {
-				"formidibomb": {
-					"position": [-1, -7.9, -6.9],
+				"root": {
+					"position": [-6, 10.1, -6.9],
 					"scale": 0.6
 				}
 			}
