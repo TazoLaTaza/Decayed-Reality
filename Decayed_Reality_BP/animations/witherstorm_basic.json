@@ -667,15 +667,11 @@
 		"animation.witherstorm.wakeup": {
 			"timeline": {
 				"0.0": [
-					"/camerashake add @a[r=600]",
 					"/music stop 1",
-					"/playsound ambience.shellshock @a[r=150]",
 					"/kill @e[type=decayed:storm_head]",
 					"/tag @s remove splitted",
 					"/tag @s remove devour",
 					"/playsound ambience.devour_thunder @a[r=500]",
-					"/camera @a[r=255] fade time 0 1 5 color 255 255 255",
-					"/camerashake add @a[r=255] 1 5 positional",
 					"/execute at @s run tp @s ~ ~ ~ facing ~5 ~ ~",
 					"/kill @e[type=decayed:cluster]",
 					"/tickingarea add circle ~ ~ ~ 4"

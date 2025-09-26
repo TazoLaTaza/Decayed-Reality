@@ -47,12 +47,6 @@
 			}
 		},
 		"components": {
-			"minecraft:damage_sensor": {
-                "triggers": {
-                    "cause": "all",
-                    "deals_damage": "no"
-                }
-            },
 			"minecraft:persistent": {},
 			"minecraft:is_collidable": {},
             "minecraft:mob_effect_immunity": {},
@@ -83,6 +77,50 @@
 			"minecraft:pushable": {
 				"is_pushable": false,
 				"is_pushable_by_piston": true
+			},
+			      "minecraft:fire_immune": {
+               },
+				"minecraft:damage_sensor": {
+				"triggers": [
+					{
+						"cause": "fall",
+						"deals_damage": false
+					},
+					{
+						"cause": "suffocation",
+						"deals_damage": false
+					},
+					{
+						"cause": "projectile",
+						"deals_damage": false
+					},
+					{
+						"cause": "entity_explosion",
+						"deals_damage": false
+					},					{
+						"cause": "magic",
+						"deals_damage": false
+					},
+					{
+						"cause": "lightning",
+						"deals_damage": false
+					},
+					{
+						"cause": "wither",
+						"deals_damage": false
+					},
+					{
+						"on_damage": {
+							"filters": {
+								"test": "is_family",
+								"subject": "other",
+								"operator": "!=",
+								"value": "player"
+							}
+						},
+						"deals_damage": false
+					}
+				]
 			},
 			"minecraft:conditional_bandwidth_optimization": {},
 			"minecraft:health": {
@@ -118,6 +156,9 @@
 				"queue_command": {
 					"command": [
 						"stopsound @a",
+						"camerashake add @a[r=255] 1 5 positional",
+						"camera @a[r=255] fade time 0 1 5 color 255 255 255",
+						"playsound ambience.shellshock @a[r=150]",
 						"event entity @e[r=100] decayed:play_dead",
 						"kill @e[type=decayed:storm_head]",
 						"particle decayed:spawn_shockwave ~~~",

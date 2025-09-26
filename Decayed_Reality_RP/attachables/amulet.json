@@ -4,23 +4,10 @@
     "description": {
       "identifier": "decayed:amulet",
       "materials": {
-        "default": "enderman",
-        "enchanted": "entity_alphatest_glint"
+        "default": "enderman"
       },
       "textures": {
-        "default": "textures/dynamic/amulet/1",
-        "item": "textures/dynamic/amulet/1",
-        "item2": "textures/dynamic/amulet/2",
-        "item3": "textures/dynamic/amulet/3",
-        "item4": "textures/dynamic/amulet/4",
-        "item5": "textures/dynamic/amulet/5",
-        "item6": "textures/dynamic/amulet/6",
-        "item7": "textures/dynamic/amulet/7",
-        "item8": "textures/dynamic/amulet/8",
-        "item9": "textures/dynamic/amulet/9",
-        "item10": "textures/dynamic/amulet/10",
-        "item11": "textures/dynamic/amulet/11",
-        "item12": "textures/dynamic/amulet/12"
+        "default": "textures/dynamic/amulet/1"
       },
       "geometry": {
         "default": "geometry.item_3d_decayed"
@@ -43,7 +30,7 @@
           }
         ]
       },
-      "render_controllers": [ "controller.render.dynamic_amulet" ]
+      "render_controllers": [ "controller.render.item" ]
     }
   }
 }

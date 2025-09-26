@@ -1,0 +1,22 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.bomb_attachable.1st": {
+			"loop": true,
+			"bones": {
+				"formidibomb": {
+					"rotation": [0, 0, -137.5]
+				}
+			}
+		},
+		"animation.bomb_attachable.3rd": {
+			"loop": true,
+			"bones": {
+				"formidibomb": {
+					"position": [-1, -7.9, -6.9],
+					"scale": 0.6
+				}
+			}
+		}
+	}
+}

@@ -34,8 +34,8 @@
 				]
 			},
 			"animations": {
-				"3rd": "animation.decayed.third_person_bomb",
-                "1st": "animation.decayed.first_person_bomb",
+				"3rd": "animation.bomb_attachable.3rd",
+                "1st": "animation.bomb_attachable.1st",
 				"tick": "animation.primed_formidibomb.idle",
 				"floating": "animation.primed_formidibomb.floating",
 				"c_is_floating": "controller.animation.primed_formidibomb.is_floating",
