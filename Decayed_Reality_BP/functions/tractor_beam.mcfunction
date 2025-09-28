@@ -124,5 +124,5 @@ execute as @a[tag=abducted] at @s run title @s §b§e§a§m
 scoreboard objectives add abducted dummy
 scoreboard players add @a[tag=abducted] abducted 1
 tag @a[tag=abducted,scores={abucted=60..}] remove abducted
-title  @a[tag=abducted,scores={abucted=60..}] §o§f§f
+title  @a[scores={abucted=60..}] §o§f§f
 scoreboard players set @a[scores={abucted=60..}] abducted 0
