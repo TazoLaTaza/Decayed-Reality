@@ -1,3 +1,5 @@
+#Persom, if you are seeing this use this file as start for amulet feature, it dosent work for some reasons
+
 scoreboard objectives add track dummy
 execute as @a[hasitem={item=decayed:amulet,location=slot.weapon.mainhand}] at @s if entity @e[type=decayed:command_wither] positioned ~~16~ unless entity @e[type=misc:amulet_track,r=5] run summon misc:amulet_track
 execute as @a[hasitem={item=decayed:amulet,location=slot.weapon.mainhand}] at @s if entity @e[type=decayed:command_wither] positioned ~~16~ facing entity @e[type=decayed:command_wither,c=1] run tp @e[type=misc:amulet_track,r=5] ^^^3
