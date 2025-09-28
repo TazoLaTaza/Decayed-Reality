@@ -53,7 +53,7 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
 
 
 world.afterEvents.itemUse.subscribe((event) => {
-    const { source, itemStack } = event
+    const { itemStack: item, source } = event
     if (item.typeId == "decayed:ivor_guide_book") {
       const form = new ActionFormData()
           .title("§l§6Ivor's Guide Book§r")
