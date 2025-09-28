@@ -820,19 +820,19 @@ world.afterEvents.entitySpawn.subscribe(event => {
 //    });
 //});
 
-world.beforeEvents.itemUse.subscribe((event) => {
-  const { itemStack, source } = event;
+//world.beforeEvents.itemUse.subscribe((event) => {
+//  const { itemStack, source } = event;
     
-  if (!source || !source.isPlayer()) return;
+//  if (!source || !source.isPlayer()) return;
 
-  if (itemStack.typeId === "decayed:ivor_guide_book") {
+//  if (itemStack.typeId === "decayed:ivor_guide_book") {
       
-    const form = new ModalFormData()
-      .title("Ivor's Guide Book")
-      .body("//Test//");
+//    const form = new ModalFormData()
+//      .title("Ivor's Guide Book")
+//      .body("//Test//");
 
-    form.show(source).catch((error) => {
-      console.warn("Error showing form: " + error);
-    });
-  }
-});
+//    form.show(source).catch((error) => {
+//      console.warn("Error showing form: " + error);
+//    });
+//  }
+//});
