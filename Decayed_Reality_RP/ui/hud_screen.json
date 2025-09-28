@@ -12,9 +12,9 @@
       },
       {
         "array_name": "controls",
-				"operation": "insert_front",
-				"value": {
-					"beam@hud.beam_factory": {}
+		"operation": "insert_front",
+		  "value": {
+			"beam@hud.beam_factory": {}
 		}
       }
     ]
@@ -120,6 +120,16 @@
         }
       }
     ]
+  },
+  "beam_factory": {
+    "type": "panel",
+    "orientation": "vertical",
+    "factory": {
+    "name": "hud_title_text_factory",
+    "control_ids": {
+      "hud_title_text": "beam@hud.beamm"
+      }
+    }
   },
   "effect_panel_factory": {
     "type": "panel",
