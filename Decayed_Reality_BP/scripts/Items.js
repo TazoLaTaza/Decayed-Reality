@@ -53,13 +53,15 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
 
 
 world.afterEvents.itemUse.subscribe((event) => {
-    const ui = new ActionFormData()
-        .title("§l§6Ivor's Guide Book§r")
-        .button("HOPE §5(https://youtu.be/SnWCPIM9T9c)§r")
-        .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
     const { source, itemStack } = event
-    switch (itemStack.typeId) {
-        case "decayed:ivor_guide_book": ui.show(source); break;
+    if (item.typeId == "decayed:ivor_guide_book") {
+      const form = new ActionFormData()
+          .title("§l§6Ivor's Guide Book§r")
+          .button("Info", "textures/guide/decayed_info")
+          .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
+      switch (itemStack.typeId) {
+          case "decayed:ivor_guide_book": form.show(source); break;
+      }
     }
 })
 
