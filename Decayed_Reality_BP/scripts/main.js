@@ -1,5 +1,6 @@
 import { system, world, ItemStack, Entity, Player, BlockTypes } from "@minecraft/server";
 import { ChestUtils } from "ChestUtils";
+import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import 'lightBlock';
 import 'Items';
 import 'SpawningStructures';
@@ -817,4 +818,24 @@ world.beforeEvents.worldInitialize.subscribe((event => {
             block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
         }
     });
+});
+
+world.beforeEvents.itemUse.subscribe((event) => {
+  const { itemStack, source } = event;
+
+  // Verifica che chi ha usato l'oggetto sia un giocatore
+  if (!source || !source.isPlayer()) return;
+
+  // Controlla se l'oggetto usato è il libro desiderato
+  if (itemStack.typeId === "decayed:ivor_guide_book") {
+    // Crea il form
+    const form = new ModalFormData()
+      .title("Ivor's Guide Book")
+      .body("//Test//");
+
+    // Mostra il form al giocatore
+    form.show(source).catch((error) => {
+      console.warn("Error showing form: " + error);
+    });
+  }
 });
