@@ -2,17 +2,11 @@
 	"format_version": "1.20.70",
 	"minecraft:item": {
 		"description": {
-			"identifier": "decayed:stormed_blood_bucket",
-			"menu_category": {
-				"category": "items"
-			}
+			"identifier": "decayed:stormed_blood_bucket"
 		},
 		"components": {
 			"minecraft:max_stack_size": 1,
-			"minecraft:icon": "stormed_blood_bucket",
-			"minecraft:block_placer": {
-				"block": "decayed:stormed_blood"
-			}
+			"minecraft:icon": "stormed_blood_bucket"
 		}
 	}
 }
