@@ -11,5 +11,5 @@ execute as @a[hasitem={item=decayed:amulet,location=slot.weapon.mainhand}] posit
 execute as @a[hasitem={item=decayed:amulet,location=slot.weapon.mainhand}] positioned ~~16~ positioned ^^^3 if entity @e[type=misc:amulet_track,r=3,rm=2] run scoreboard players random @s track 1 5
 execute as @a[hasitem={item=decayed:amulet,location=slot.weapon.mainhand}] positioned ~~16~ positioned ^^^3 if entity @e[type=misc:amulet_track,r=2] run scoreboard players random @s track 1 2
 
-execute as @a[hasitem={item=decayed:amulet,location=slot.weapon.mainhand},scores={track=1}] at @s run particle decayed:blue_glow] ^-0.7^1.3^0.5
+execute as @a[hasitem={item=decayed:amulet,location=slot.weapon.mainhand},scores={track=1}] at @s run particle decayed:blue_glow ^-0.7^1.3^0.5
 execute as @a at @s unless entity @s[hasitem={item=decayed:amulet,location=slot.weapon.mainhand},scores={track=1}] run  scoreboard players set @s track 0
