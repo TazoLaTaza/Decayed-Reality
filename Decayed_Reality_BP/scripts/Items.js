@@ -59,9 +59,9 @@ world.afterEvents.itemUse.subscribe((event) => {
           .title("§l§6Ivor's Guide Book§r")
           .button("Info", "textures/guide/decayed_info")
           .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
-      switch (itemStack.typeId) {
-          case "decayed:ivor_guide_book": form.show(source); break;
-      }
+      form.show(source).catch((error) => {
+        console.warn("Error showing form: " + error);
+      });
     }
 })
 
