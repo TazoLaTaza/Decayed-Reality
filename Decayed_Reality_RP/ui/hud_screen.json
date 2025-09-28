@@ -15,6 +15,7 @@
 				"operation": "insert_front",
 				"value": {
 					"beam@hud.beam_factory": {}
+		}
       }
     ]
   },
