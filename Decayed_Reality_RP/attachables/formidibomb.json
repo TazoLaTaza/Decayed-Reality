@@ -6,12 +6,14 @@
 			"materials": {
 				"default": "entity_emissive_alpha",
 				"charged": "entity_emissive_alpha",
-				"command_block_glow": "tractor_beam"
+				"command_block_glow": "tractor_beam",
+                "enchanted": "entity_alphatest_glint"
 			},
 			"textures": {
 				"default": "textures/entity/entity_blocks/obj_bombF",
 				"command_block_glow": "textures/entity/wither_admin/command_block_glow",
-				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
+				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate",
+				"enchanted": "textures/misc/enchanted_item_glint"
 			},
 			"scripts": {
 				"scale": "1.0",
