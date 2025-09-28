@@ -43,6 +43,30 @@
 	  },
     ]
   },
+  "beam": {
+    "type": "image",
+    "texture": "textures/ui/beam_overlay",
+    "offset":[],
+    "fill": true,
+    "$fit_to_width": true,
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "layer": 999999,
+		"size": [
+			"100%",
+			"100%"
+		],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_title_text_string = '§b§e§a§m')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
   "effect_panel": {
     "type": "panel",
     "controls": [
