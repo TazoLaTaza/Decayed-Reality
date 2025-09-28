@@ -1,5 +1,6 @@
 import { system, world, ItemStack, Entity, Player, BlockTypes } from "@minecraft/server";
 import { ChestUtils } from "ChestUtils";
+import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import 'lightBlock';
 import 'Items';
 import 'SpawningStructures';
@@ -808,13 +809,30 @@ world.afterEvents.entitySpawn.subscribe(event => {
 
 
 //Script For The command block's visuals - makeradam
-world.beforeEvents.startup.subscribe((event => {
+//world.beforeEvents.worldInitialize.subscribe((event => {
 
-    event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
-        onTick(event) {
-            const block = event.block;
+//    event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
+//        onTick(event) {
+//            const block = event.block;
 
-            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
-        }
+//            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
+//        }
+//    });
+//});
+
+world.beforeEvents.itemUse.subscribe((event) => {
+  const { itemStack, source } = event;
+    
+  if (!source || !source.isPlayer()) return;
+
+  if (itemStack.typeId === "decayed:ivor_guide_book") {
+      
+    const form = new ModalFormData()
+      .title("Ivor's Guide Book")
+      .body("//Test//");
+
+    form.show(source).catch((error) => {
+      console.warn("Error showing form: " + error);
     });
+  }
 });

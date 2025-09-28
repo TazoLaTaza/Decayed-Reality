@@ -9,6 +9,13 @@
             "effect_panel_factory@hud.effect_panel_factory": {}
           }
         ]
+      },
+      {
+        "array_name": "controls",
+		"operation": "insert_front",
+		  "value": {
+			"beam@hud.beam_factory": {}
+		}
       }
     ]
   },
@@ -24,6 +31,39 @@
             "target_property_name": "#visible"
           }
         ]
+      },
+	  {
+		"array_name": "bindings",
+		"operation": "insert_back",
+		"value": {
+			"binding_type": "view",
+			"source_property_name": "(not ((#text = '§b§e§a§m') or (#text = '§o§f§f')))",
+			"target_property_name": "#visible"
+		  }
+	  },
+    ]
+  },
+  "beam": {
+    "type": "image",
+    "texture": "textures/ui/beam_overlay",
+    "offset":[],
+    "fill": true,
+    "$fit_to_width": true,
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "layer": 999999,
+		"size": [
+			"100%",
+			"100%"
+		],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_title_text_string = '§b§e§a§m')",
+        "target_property_name": "#visible"
       }
     ]
   },
@@ -80,6 +120,16 @@
         }
       }
     ]
+  },
+  "beam_factory": {
+    "type": "panel",
+    "orientation": "vertical",
+    "factory": {
+    "name": "hud_title_text_factory",
+    "control_ids": {
+      "hud_title_text": "beam@hud.beamm"
+      }
+    }
   },
   "effect_panel_factory": {
     "type": "panel",
