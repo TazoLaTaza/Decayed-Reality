@@ -2,7 +2,7 @@
     "format_version": "1.12",
     "minecraft:recipe_shaped": {
         "description": {
-            "identifier": "crafting:recipe"
+            "identifier": "decayed:storymode_anvil"
         },
         "tags": [
             "crafting_table"
@@ -30,7 +30,7 @@
             }
         },
         "result": {
-            "item": "decayed:reinforced_anvil",
+            "item": "decayed:storymode_anvil",
             "count": 1
         }
     }
