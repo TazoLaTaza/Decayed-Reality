@@ -9,6 +9,12 @@
             "effect_panel_factory@hud.effect_panel_factory": {}
           }
         ]
+      },
+      {
+        "array_name": "controls",
+				"operation": "insert_front",
+				"value": {
+					"beam@hud.beam_factory": {}
       }
     ]
   },
