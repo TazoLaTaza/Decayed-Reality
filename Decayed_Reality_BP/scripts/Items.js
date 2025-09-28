@@ -58,10 +58,28 @@ world.afterEvents.itemUse.subscribe((event) => {
       const form = new ActionFormData()
           .title("§l§6Ivor's Guide Book§r")
           .button("Info", "textures/guide/decayed_info")
+          .button("World", "textures/guide/decayed_world")
           .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
-      form.show(source).catch((error) => {
-        console.warn("Error showing form: " + error);
-      });
+      form.show(source)
+          .then((form) => {
+            if (form.canceled) return
+            const response = form.selection;
+
+            switch (response) {
+            case 0:
+                source.runCommand("title @s title WIP")
+                break;
+
+            case 1:
+                source.runCommand("title @s title WIP")
+                break;
+                    
+            default:
+            }
+         })
+         .catch((error) => {
+           console.warn(`Error showing form: ${error}`);
+         });
     }
 })
 
