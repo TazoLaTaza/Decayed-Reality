@@ -30,7 +30,16 @@
             "target_property_name": "#visible"
           }
         ]
-      }
+      },
+	  {
+		"array_name": "bindings",
+		"operation": "insert_back",
+		"value": {
+			"binding_type": "view",
+			"source_property_name": "(not ((#text = '§b§e§a§m') or (#text = '§o§f§f')))",
+			"target_property_name": "#visible"
+		  }
+	  },
     ]
   },
   "effect_panel": {
