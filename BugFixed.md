@@ -5,12 +5,12 @@ I will list all bugs i fixed and how; so if there are issues you can know where 
 -------------------------------------------------------------------------------------
 my time-zone is CEST btw
 
-[13:17] Clusters invisible, no block display
+[13:17] Clusters invisible, no block display           status: fixing
 
-[13:20] phase 0.6-0.9 hunchback blocks moving??? idk
+[13:20] phase 0.6-0.9 hunchback blocks moving??? idk   status: queue
 
-[13:25] No phase 2.2...3.9? idk, maybe intende
+[13:25] No phase 2.2...3.9? idk, maybe intende         status: vague
 
-[13:27] That's it, someone broke clusters
+[13:27] That's it, someone broke clusters              status: queue
 
-[13:30] Uhh 5 heads in devour1?
+[13:30] Uhh 5 heads in devour1?                        status: queue
