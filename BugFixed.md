@@ -9,7 +9,7 @@ my time-zone is CEST btw
 
 [13:20] phase 0.6-0.9 hunchback blocks moving??? idk
 
-[13:25] No phase 2.2...3.9?
+[13:25] No phase 2.2...3.9? idk, maybe intende
 
 [13:27] That's it, someone broke clusters
 
