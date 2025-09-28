@@ -10,6 +10,7 @@ import './falling_block/startFalling.js';
 import './beam';
 import './rotation';
 import './following';
+import './commandBlock';
 
 import { Vec3 } from './Vec3.js';  // Custom Vec3 library
 
