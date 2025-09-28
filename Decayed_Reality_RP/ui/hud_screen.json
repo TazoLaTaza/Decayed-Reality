@@ -40,7 +40,7 @@
 			"source_property_name": "(not ((#text = '§b§e§a§m') or (#text = '§o§f§f')))",
 			"target_property_name": "#visible"
 		  }
-	  },
+	  }
     ]
   },
   "beam": {
