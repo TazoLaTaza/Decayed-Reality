@@ -66,11 +66,32 @@ world.afterEvents.itemUse.subscribe((event) => {
 
             switch (response) {
             case 0:
-                source.runCommand("title @s title WIP")
+                const form = new ActionFormData()
+                   .title("§l§6Ivor's Guide Book - Info§r")
+                   .body("Info:")
+                   .button("Structures", "textures/guide/decayed_structures")
+                   .button("Wither Storm", "textures/guide/decayed_ws")
+                   .button("Decayed Team", "textures/guide/decayed_team");
+                   form.show(source)
+                     .then((form) => {
+                        if (form.canceled) return
+                        const response = form.selection;
+
+                        switch (response) {
+                        case 0: 
+                           event.runCommand("say WIP");
+                           break;
+
+                        default:
+                        }
+                })
+                .catch((error) => {
+                   console.warn(`Error showing form: ${error}`);
+                });
                 break;
                     
-            default:
-            }
+                default:
+                }
          })
          .catch((error) => {
            console.warn(`Error showing form: ${error}`);
