@@ -31,8 +31,7 @@ export class Vec3 {
     normalize() {
         const length = this.magnitude();
         if (length === 0) {
-            return new Vec3(0, 0, 0);
-            // Return a zero vector if magnitude is zero
+            return new Vec3(0, 0, 0); // Return a zero vector if magnitude is zero
         }
         return this.divide(length);
     }

@@ -1,6 +1,5 @@
 // Import necessary modules from Minecraft server API
-import { world, ItemStack } from '@minecraft/server'
-
+import { world, ItemStack } from '@minecraft/server';
 
 // Subscribe to the 'worldInitialize' event to register custom components
 system.beforeEvents.startup.subscribe(eventData => {
@@ -9,32 +8,24 @@ system.beforeEvents.startup.subscribe(eventData => {
         // Define behavior when a player destroys the slab
         onPlayerDestroy(e) {
             // Destructure event data for easier access
-            const { block, player } = e
-
+            const { block, player } = e;
 
             // Check if player and equipment are valid
             if (!player || !player.getComponent('equippable')) {
-                return
-
+                return;
             }
 
             // Get the item in the player's main hand
-            const selectedItem = player.getComponent('equippable').getEquipment('Mainhand')
-
+            const selectedItem = player.getComponent('equippable').getEquipment('Mainhand');
 
             // Check if the selected item is a pickaxe
-            const isPickaxe = selectedItem && selectedItem.hasTag('minecraft:is_pickaxe')
-
+            const isPickaxe = selectedItem && selectedItem.hasTag('minecraft:is_pickaxe');
 
             // If the item is a pickaxe, spawn one slab in the block's position
             if (isPickaxe) {
-                const slabItem = new ItemStack('kai:slab', 1)
-
-                e.dimension.spawnItem(slabItem, block.location)
-
+                const slabItem = new ItemStack('kai:slab', 1);
+                e.dimension.spawnItem(slabItem, block.location);
             }
         }
-    })
-
-})
-
+    });
+});

@@ -1,3 +1,6 @@
 Hii! this is a W.I.P
 
+TO SCRIPTERS: Use the scripts folder outside of behavior pack
+
+
 word.

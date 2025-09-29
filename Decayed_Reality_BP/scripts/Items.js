@@ -34,28 +34,27 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
 });
 //////////////////////////////////Book//////////////////////////////////////
 world.afterEvents.itemUse.subscribe((event) => {
-    const { itemStack: item, source } = event
+    const { itemStack: item, source } = event;
     if (item.typeId == "decayed:ivor_guide_book") {
-      const form = new ActionFormData()
-          .title("§l§6Ivor's Guide Book§r")
-          .button("Info", "textures/guide/decayed_info")
-          .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
-      form.show(source)
-          .then((form) => {
-            if (form.canceled) return
+        const form = new ActionFormData()
+            .title("§l§6Ivor's Guide Book§r")
+            .button("Info", "textures/guide/decayed_info")
+            .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
+        form.show(source)
+            .then((form) => {
+            if (form.canceled)
+                return;
             const response = form.selection;
-
             switch (response) {
-            case 0:
-                source.runCommand("title @s title WIP")
-                break;
-                    
-            default:
+                case 0:
+                    source.runCommand("title @s title WIP");
+                    break;
+                default:
             }
-         })
-         .catch((error) => {
-           console.warn(`Error showing form: ${error}`);
-         });
+        })
+            .catch((error) => {
+            console.warn(`Error showing form: ${error}`);
+        });
     }
 });
 ///////////////////////////////////EAT YOU VEGETABLES//////////////////////////////////////
@@ -151,8 +150,7 @@ world.afterEvents.itemStartUseOn.subscribe(eventData => {
     const player = eventData.source;
     const block = eventData.block;
     const item = eventData.itemStack;
-    const blockPos = block.location;
-    // Get the block's location
+    const blockPos = block.location; // Get the block's location
     const dimension = block.dimension;
     eventData.cancel = true;
     if (!block || !item) {

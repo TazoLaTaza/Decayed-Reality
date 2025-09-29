@@ -1,18 +1,11 @@
-export var artistNames
-
+export var artistNames;
 (function (artistNames) {
-    artistNames["C418"] = "C418"
-
-    artistNames["Lena_Raine"] = "Lena Raine"
-
-    artistNames["Samuel_Aberg"] = "Samuel Åberg"
-
-    artistNames["Aaron_Cherof"] = "Aaron Cherof"
-
-    artistNames["Antimo_and_Welles"] = "Antimo & Welles"
-
-})(artistNames || (artistNames = {}))
-
+    artistNames["C418"] = "C418";
+    artistNames["Lena_Raine"] = "Lena Raine";
+    artistNames["Samuel_Aberg"] = "Samuel Åberg";
+    artistNames["Aaron_Cherof"] = "Aaron Cherof";
+    artistNames["Antimo_and_Welles"] = "Antimo & Welles";
+})(artistNames || (artistNames = {}));
 export const musicDiscs = {
     "minecraft:music_disc_13": {
         musicName: "13",
@@ -257,5 +250,4 @@ export const musicDiscs = {
             tickLength: 3600
         }
     }
-}
-
+};

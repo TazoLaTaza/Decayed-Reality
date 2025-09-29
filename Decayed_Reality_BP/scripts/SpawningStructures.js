@@ -11,7 +11,9 @@ class Vector3 {
         this.y = y;
         this.z = z;
     }
+    ;
 }
+;
 // typeId of the item, that will be used to light up the portal.
 const USE_ITEM = 'decayed:powered_flint_and_steel', IGNORE_BLOCK_TYPE_ID = 'minecraftstorymode:blue_fire_block';
 /**
@@ -37,16 +39,22 @@ function FindMatch(triggerPosition, dimension) {
                     match = false;
                     break;
                 }
+                ;
             }
+            ;
             if (match) {
                 return {
                     entrancesRaw: entrance
                 };
             }
+            ;
         }
+        ;
     }
+    ;
     return false;
 }
+;
 // #endregion
 // #region Structure Data
 const ENTRANCES = {
@@ -191,12 +199,16 @@ world.afterEvents.playerPlaceBlock.subscribe((event) => {
                     blockNorth.setPermutation(air);
                     blockSouth.setPermutation(air);
                 }
+                ;
                 system.run(() => {
                     player.dimension.spawnEntity("minecraftstorymode:magma_golem", blockBelow.location);
                 });
             }
+            ;
         }
+        ;
     }
+    ;
 });
 ///////////////////////////////////////////////Wither Storm Script//////////////////////////////////////////////////////////
 world.afterEvents.playerPlaceBlock.subscribe(e => {

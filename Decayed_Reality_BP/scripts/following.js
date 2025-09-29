@@ -1,25 +1,17 @@
 import { world, system } from "@minecraft/server";
 import { Vector3 } from "./Vec2";
-const WANDER_RADIUS = 0.2;
-// Max wander distance
-const ROTATE_RADIUS = 10;
-// Range within which the armor stand will wander
-const FOLLOW_SPEED = 0.15;
-// Speed for following the player
-const ROTATION_SPEED = 5;
-// Degrees to rotate per tick (lower = slower rotation)
-const CHECK_INTERVAL = 5;
-// Interval to check for player distance (ticks)
-const ANGLE_TOLERANCE = 5;
-// Degrees of tolerance for alignment before following
-const armorStandType = "minecraft:armor_stand";
-// Armor stand type
+const WANDER_RADIUS = 0.2; // Max wander distance
+const ROTATE_RADIUS = 10; // Range within which the armor stand will wander
+const FOLLOW_SPEED = 0.15; // Speed for following the player
+const ROTATION_SPEED = 5; // Degrees to rotate per tick (lower = slower rotation)
+const CHECK_INTERVAL = 5; // Interval to check for player distance (ticks)
+const ANGLE_TOLERANCE = 5; // Degrees of tolerance for alignment before following
+const armorStandType = "minecraft:armor_stand"; // Armor stand type
 // Function to find the nearest player to the entity
 function getNearestPlayer(entity) {
     let nearestPlayer = null;
-    let nearestDistance = Infinity[], world, getPlayers;
-    ();
-    forEach((player) => {
+    let nearestDistance = Infinity;
+    [...world.getPlayers()].forEach((player) => {
         const distance = Vector3.distance(entity.location, player.location);
         if (distance < nearestDistance) {
             nearestDistance = distance;
@@ -30,13 +22,11 @@ function getNearestPlayer(entity) {
 }
 // Helper function to calculate the angle between two points
 function calculateAngle(x1, z1, x2, z2) {
-    return (Math.atan2(z2 - z1, x2 - x1) * 180) / Math.PI;
-    // Angle in degrees
+    return (Math.atan2(z2 - z1, x2 - x1) * 180) / Math.PI; // Angle in degrees
 }
 // Helper function to calculate a point on a circle
 function getPointOnCircle(center, radius, angle) {
-    const radians = (angle * Math.PI) / 180;
-    // Convert angle to radians
+    const radians = (angle * Math.PI) / 180; // Convert angle to radians
     return {
         x: center.x + Math.cos(radians) * radius,
         y: center.y,
@@ -55,16 +45,13 @@ system.runInterval(() => {
     // Filter for armor stands
     const armorStands = entities.filter((entity) => entity.typeId === armorStandType);
     armorStands.forEach((armorStand) => {
-        const basePosition = armorStand.location;
-        // Base position for wandering
+        const basePosition = armorStand.location; // Base position for wandering
         const { player, distance } = getNearestPlayer(armorStand);
         if (!player)
-            return;
-        // Skip if no player is nearby
+            return; // Skip if no player is nearby
         // Initialize facing angle
         if (armorStand.facingAngle === undefined) {
-            armorStand.facingAngle = 0;
-            // Default facing angle
+            armorStand.facingAngle = 0; // Default facing angle
         }
         if (distance <= ROTATE_RADIUS) {
             // Player is within range: resume wandering
@@ -102,5 +89,4 @@ system.runInterval(() => {
             }
         }
     });
-}, CHECK_INTERVAL);
-// Run every few ticks
+}, CHECK_INTERVAL); // Run every few ticks

@@ -1,6 +1,5 @@
 // Import necessary modules from Minecraft server API
-import { world, ItemStack } from '@minecraft/server'
-
+import { world, ItemStack } from '@minecraft/server';
 
 // Subscribe to the 'worldInitialize' event to register custom components
 system.beforeEvents.startup.subscribe(eventData => {
@@ -8,46 +7,34 @@ system.beforeEvents.startup.subscribe(eventData => {
     eventData.blockComponentRegistry.registerCustomComponent('kai:on_interact', {
         // Define the behavior when a player interacts with the slab
         onPlayerInteract(event) {
-            const { block, player } = event
- // Destructure event data for easier access
-            const centerBlock = block.center()
- //get the x y z of the blocks center
-            const playerId = event
- // Get the player's ID to track cooldowns
+            const { block, player } = event; // Destructure event data for easier access
+            const centerBlock = block.center(); //get the x y z of the blocks center
+            const playerId = event; // Get the player's ID to track cooldowns
 
             // Check if the player is on cooldown
             if (interactionCooldown.has(playerId)) {
-                return
- // If cooldown is active, ignore this interaction
+                return; // If cooldown is active, ignore this interaction
             }
 
             // Check the block state and toggle it
-            const currentPermutation = block.permutation
-
-            const isPowered = currentPermutation.getState("block:powered")
-
+            const currentPermutation = block.permutation;
+            const isPowered = currentPermutation.getState("block:powered");
 
             if (isPowered === false) {
                 // Set block to powered and play sound
-                block.setPermutation(currentPermutation.withState("block:powered", true))
-
+                block.setPermutation(currentPermutation.withState("block:powered", true));
                 player.runCommandAsync('playsound random.lever_click @a[r=8] ~~~ 1 0.6 1')
             } else if (isPowered === true) {
                 // Set block to unpowered and play sound
-                block.setPermutation(currentPermutation.withState("block:powered", false))
-
+                block.setPermutation(currentPermutation.withState("block:powered", false));
                 player.runCommandAsync('playsound random.lever_click @a[r=8] ~~~ 1 0.5 1')
             }
 
             // Add player to cooldown map and set a 0.1 second (2 tick) delay
-            interactionCooldown.set(playerId, true)
-
+            interactionCooldown.set(playerId, true);
             system.runTimeout(() => {
-                interactionCooldown.delete(playerId)
- // Remove player from cooldown after 2 ticks
-            }, 4)
- // 0.1 seconds (2 ticks)
+                interactionCooldown.delete(playerId); // Remove player from cooldown after 2 ticks
+            }, 4); // 0.1 seconds (2 ticks)
         }
-    })
-
-})
+    });
+});

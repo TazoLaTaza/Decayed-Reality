@@ -37,8 +37,7 @@ const bouncinessComponent = {
     entity.applyKnockback(
       { x: 0, z: 0 },
       ((limit !== undefined ? Math.min(limit, data.fallDistance) : data.fallDistance) * bounciness) / bouncinessMultiplier / 12
-    )
-
+    );
 
     if (data.fallDistance < 2) {
       entity.setDynamicProperty("nakerdev:bounciness_multiplier", 1)

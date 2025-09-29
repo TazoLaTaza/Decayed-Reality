@@ -1,26 +1,13 @@
 import { world, system } from "@minecraft/server";
 // --- Configuration ---
-const rotationSpeed = 0.05;
-// Increment in radians per tick (internal angle update)
-const rotationSpeedDegrees = rotationSpeed * (180 / Math.PI);
-// For rotation update in degrees
-const orbitRadius = 0.2;
-// Desired horizontal offset from the anchor (in blocks)
-const DRIFT_THRESHOLD = 0.05;
-// Error threshold above which to perform teleport correction (blocks)
-const MAX_ERROR_THRESHOLD = 0.5;
-// If error is very large, assume external movement & reinit
+const rotationSpeed = 0.05; // Increment in radians per tick (internal angle update)
+const rotationSpeedDegrees = rotationSpeed * (180 / Math.PI); // For rotation update in degrees
+const orbitRadius = 0.2; // Desired horizontal offset from the anchor (in blocks)
+const DRIFT_THRESHOLD = 0.05; // Error threshold above which to perform teleport correction (blocks)
+const MAX_ERROR_THRESHOLD = 0.5; // If error is very large, assume external movement & reinit
 // --- Cache state per entity (keyed by entity.id) ---
 const rotatingState = new Map();
-// Run every tick
-limit;
-to;
-entities;
-of;
-type;
-"minecraft:wither_storm";
-with (tag)
-    "rotating";
+// Run every tick; limit to entities of type "minecraft:wither_storm" with tag "rotating"
 system.runInterval(() => {
     const dimension = world.getDimension("overworld");
     // Query only entities that are armor stands and tagged "rotating"

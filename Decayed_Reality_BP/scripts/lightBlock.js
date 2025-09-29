@@ -3,8 +3,7 @@ import { system, Block, world, Player, ItemStack } from "@minecraft/server";
 // Run the event every tick to check if the player is in a fire block
 system.runInterval(() => {
     for (const player of world.getPlayers()) {
-        const blockAtFeet = player.dimension.getBlock(player.location);
-        // Block at player's feet (current position)
+        const blockAtFeet = player.dimension.getBlock(player.location); // Block at player's feet (current position)
         // Check if the player is in a fire block (fire or soul fire)
         if (blockAtFeet && (blockAtFeet.typeId === "decayed:sky_city_portal_x")) {
             player.addEffect("nausea", 100, {
@@ -21,16 +20,14 @@ system.runInterval(() => {
             }, 80);
         }
     }
-}, 1);
-// Run this check every tick (20 ticks = 1 second)
+}, 1); // Run this check every tick (20 ticks = 1 second)
 /////////////////////////////////////////////////Formidibomb/////////////////////////////////////////////////////////
 // Listen for the event when a player uses an item on a block
 world.afterEvents.itemStartUseOn.subscribe((eventData) => {
     const player = eventData.source;
     const block = eventData.block;
     const item = eventData.itemStack;
-    const blockPos = block.location;
-    // Get the block's location
+    const blockPos = block.location; // Get the block's location
     const dimension = block.dimension;
     if (!block || !item) {
         return;
@@ -52,8 +49,7 @@ world.afterEvents.itemStartUseOn.subscribe((eventData) => {
     const player = eventData.source;
     const block = eventData.block;
     const item = eventData.itemStack;
-    const blockPos = block.location;
-    // Get the block's location
+    const blockPos = block.location; // Get the block's location
     const dimension = block.dimension;
     if (!block || !item) {
         return;
@@ -77,16 +73,13 @@ function applySpeedEffect(player) {
 // Run the event every tick to check if the player is in a fire block
 system.runInterval(() => {
     for (const player of world.getPlayers()) {
-        const blockAtFeet = player.dimension.getBlock(player.location);
-        // Block at player's feet (current position)
+        const blockAtFeet = player.dimension.getBlock(player.location); // Block at player's feet (current position)
         // Check if the player is in a fire block (fire or soul fire)
         if (blockAtFeet && (blockAtFeet.typeId === "decayed:blue_fire_block")) {
-            applySpeedEffect(player);
-            // Apply Speed effect if in fire block
+            applySpeedEffect(player); // Apply Speed effect if in fire block
         }
     }
-}, 1);
-// Run this check every tick (20 ticks = 1 second)
+}, 1); // Run this check every tick (20 ticks = 1 second)
 /**
  * @author Refracted
  * @license MIT Stella Studio - Lum Studio 2022-2025
@@ -124,14 +117,12 @@ world.afterEvents.itemStartUseOn.subscribe((data) => {
         return;
     const playerId = player.id;
     if (interactionCooldown.has(playerId))
-        return;
-    // Throttle if on cooldown
+        return; // Throttle if on cooldown
     // Toggle the lamp's state and play sound.
     toggleLampState(block, player);
     // Set a short cooldown to prevent rapid-fire interactions.
     interactionCooldown.set(playerId, true);
     system.runTimeout(() => {
         interactionCooldown.delete(playerId);
-    }, 4);
-    // Adjust this pls. this fires approximately 0.1 seconds (4 ticks)
+    }, 4); // Adjust this pls. this fires approximately 0.1 seconds (4 ticks)
 });

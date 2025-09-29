@@ -3,8 +3,7 @@ import {
     ActionFormData,
     MessageFormData,
     ModalFormData
-} from "@minecraft/server-ui"
-
+} from "@minecraft/server-ui";
 
 
 
@@ -12,74 +11,70 @@ import {
 
 
 world.afterEvents.itemStartUseOn.subscribe(event => {
-    const item = event.itemStack
+    const item = event.itemStack;
+    const block = event.block;
+    const dimension = event.source.dimension;
 
-    const block = event.block
-
-    const dimension = event.source.dimension
-
-
-    if (!block || !item) return
-
+    if (!block || !item) return;
 
     if (
         item.typeId === "decayed:ore_pile" &&
         block.typeId === "decayed:storymode_crafting_table"
     ) {
-        const facing = block.permutation.getState("minecraft:block_face")
+        const facing = block.permutation.getState("minecraft:block_face");
+        const location = block.location;
 
-        const location = block.location
-
-
-        const targetBlock = dimension.getBlock(location)
-
-        if (!targetBlock) return
-
+        const targetBlock = dimension.getBlock(location);
+        if (!targetBlock) return;
 
         // Step 1: Set the new block type
-        targetBlock.setType(BlockTypes.get("decayed:crafting_table_items"))
-
+        targetBlock.setType(BlockTypes.get("decayed:crafting_table_items"));
 
         // Step 2: Get the new block and its default permutation
-        const updatedBlock = dimension.getBlock(location)
-
-        const permutation = updatedBlock.permutation
-
+        const updatedBlock = dimension.getBlock(location);
+        const permutation = updatedBlock.permutation;
 
         // Step 3: Apply the old facing direction
         if (facing !== undefined) {
             try {
-                const updated = permutation.withState("minecraft:block_face", facing)
-
-                updatedBlock.setPermutation(updated)
-
+                const updated = permutation.withState("minecraft:block_face", facing);
+                updatedBlock.setPermutation(updated);
             } catch (e) {
-                console.warn("Could not apply facing:", facing, e)
-
+                console.warn("Could not apply facing:", facing, e);
             }
         }
 
         // Step 4: Optionally consume the item
-        item.amount -= 1
-
+        item.amount -= 1;
     }
-})
-
+});
 
 //////////////////////////////////Book//////////////////////////////////////
 
 
 world.afterEvents.itemUse.subscribe((event) => {
-    const ui = new ActionFormData()
-        .title("§l§6Ivor's Guide Book§r")
-        .button("HOPE §5(https://youtu.be/SnWCPIM9T9c)§r")
-        .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!")
+    const { itemStack: item, source } = event
+    if (item.typeId == "decayed:ivor_guide_book") {
+      const form = new ActionFormData()
+          .title("§l§6Ivor's Guide Book§r")
+          .button("Info", "textures/guide/decayed_info")
+          .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
+      form.show(source)
+          .then((form) => {
+            if (form.canceled) return
+            const response = form.selection;
 
-    const { source, itemStack } = event
-    switch (itemStack.typeId) {
-        case "decayed:ivor_guide_book": ui.show(source)
- break
-
+            switch (response) {
+            case 0:
+                source.runCommand("title @s title WIP")
+                break;
+                    
+            default:
+            }
+         })
+         .catch((error) => {
+           console.warn(`Error showing form: ${error}`);
+         });
     }
 })
 
@@ -150,24 +145,19 @@ afterEvents.itemCompleteUse.subscribe((event) => {
 
 
 world.afterEvents.itemUse.subscribe(event => {
-    const { source: player, itemStack } = event
-
+    const { source: player, itemStack } = event;
 
     // Only run for our custom item
-    if (itemStack?.typeId !== "decayed:command_block") return
-
+    if (itemStack?.typeId !== "decayed:command_block") return;
 
     // Get the first entity the player is looking at within 15 blocks
     const targets = player.getEntitiesFromViewDirection({
         maxDistance: 15
-    })
-
+    });
 
     // Find the first non-player entity (ignore self)
-    const target = targets.find(t => t.entity.id !== player.id)?.entity
-
-    if (!target) return
-
+    const target = targets.find(t => t.entity.id !== player.id)?.entity;
+    if (!target) return;
 
     // List of protected entity types
     const protectedEntities = [
@@ -175,59 +165,41 @@ world.afterEvents.itemUse.subscribe(event => {
         "minecraft:ender_dragon",
         "decayed:severed_config",
         "decayed:cluster"
-    ]
-
+    ];
 
     // Do not remove protected entities
-    if (protectedEntities.includes(target.typeId)) return
-
+    if (protectedEntities.includes(target.typeId)) return;
 
     // Remove the target entity
-    target.remove()
-
+    target.remove();
 
     // Run visual/audio effects shortly after
     system.runTimeout(() => {
-        player.runCommand('playsound block.command_block.disappear @a[r=64]')
-
-        player.runCommand('camera @a[r=30] fade time 0 0.5 1 color 255 255 255')
-
-    })
-
-})
-
+        player.runCommand('playsound block.command_block.disappear @a[r=64]');
+        player.runCommand('camera @a[r=30] fade time 0 0.5 1 color 255 255 255');
+    });
+});
 
 
 
 world.afterEvents.itemStartUseOn.subscribe(eventData => {
-    const player = eventData.source
-
-    const block = eventData.block
-
-    const item = eventData.itemStack
-
-    const blockPos = block.location
- // Get the block's location
-    const dimension = block.dimension
-
-    eventData.cancel = true
-
+    const player = eventData.source;
+    const block = eventData.block;
+    const item = eventData.itemStack;
+    const blockPos = block.location; // Get the block's location
+    const dimension = block.dimension;
+    eventData.cancel = true;
 
 
     if (!block || !item) {
-        return
-
+        return;
     }
     // Check if the item used is Flint and Steel AND the block is a Gold Block
     if (item.typeId === "decayed:command_block" && block.typeId === "minecraft:tnt") {
-        eventData.cancel = true
-
-        player.runCommand('block.command_block_resonates @a[r=32]')
-
-        player.runCommand('camera @a[r=30] fade time 0 0.5 1 color 255 255 255')
-
+        eventData.cancel = true;
+        player.runCommand('block.command_block_resonates @a[r=32]');
+        player.runCommand('camera @a[r=30] fade time 0 0.5 1 color 255 255 255');
         // Remove the block (replace it with air)
-        block.setType("decayed:super_tnt")
-
+        block.setType("decayed:super_tnt");
     }
-})
+});

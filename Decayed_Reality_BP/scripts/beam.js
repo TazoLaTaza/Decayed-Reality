@@ -67,8 +67,7 @@ function pullEntityWithVelocity(entity, target, strength = 0.2) {
     // Normalize the direction vector
     const length = Math.sqrt(direction.x ** 2 + direction.y ** 2 + direction.z ** 2);
     if (length === 0)
-        return;
-    // Prevent division by zero
+        return; // Prevent division by zero
     direction.x /= length;
     direction.y /= length;
     direction.z /= length;
@@ -117,8 +116,7 @@ system.runInterval(() => {
         if (stormHead.hasComponent("minecraft:is_sheared"))
             return;
         // Cache storm head's current view direction and location
-        const viewDir = stormHead.getViewDirection();
-        // Assume this is normalized
+        const viewDir = stormHead.getViewDirection(); // Assume this is normalized
         const sLoc = stormHead.location;
         // Get nearby entities (within 60 blocks) once per storm head
         const nearbyEntities = stormHead.dimension.getEntities({
@@ -141,18 +139,15 @@ system.runInterval(() => {
             // Calculate magnitude of the vector.
             const mag = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (mag === 0)
-                return;
-            // Avoid division by zero
+                return; // Avoid division by zero
             // Normalize the vector and compute the dot product with viewDir.
             const dot = (dx * viewDir.x + dy * viewDir.y + dz * viewDir.z) / mag;
             // If the dot product exceeds our threshold, the angle is within ~±6°.
             if (dot > COS_THRESHOLD) {
-                use;
-                velocity.
-                    if(type === "minecraft:player");
-                {
+                // Pull the entity: if it's a player, use teleportation; else, use velocity.
+                if (type === "minecraft:player") {
                 }
-                {
+                else {
                     pullEntityWithVelocity(entity, sLoc, 0.2);
                 }
             }

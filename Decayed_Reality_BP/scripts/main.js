@@ -11,25 +11,15 @@ import './beam';
 import './rotation';
 import './following';
 import './commandBlock';
-
-import { Vec3 } from './Vec3.js';  // Custom Vec3 library
-
-
-
-
-
-
+import { Vec3 } from './Vec3.js'; // Custom Vec3 library
 const overworld = world.getDimension("overworld"); // cache dimension
-
-const DASH_MIN_DELAY = 40;   // 2s
-const DASH_MAX_DELAY = 200;   // 3s
+const DASH_MIN_DELAY = 40; // 2s
+const DASH_MAX_DELAY = 200; // 3s
 const DASH_MIN_DURATION = 40; // 2s
 const DASH_MAX_DURATION = 60; // 3s
-const DASH_SPEED = 0.5;       // side offset
-
+const DASH_SPEED = 0.5; // side offset
 let activeWithers = new Set(); // track withers that *can* dash
-let dashTasks = new Map();     // track current dash data
-
+let dashTasks = new Map(); // track current dash data
 // Ease-in/out cubic
 function easeInOut(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -223,62 +213,61 @@ system.runInterval(() => {
             }
         }
     }
-});
-// runs every 10 ticks (~0.5s)
+}); // runs every 10 ticks (~0.5s)
 //////////////////////////////////world/////////////////////////////////////////
 // world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-//     if (!initialSpawn || player.getDynamicProperty('joined')) return
+//     if (!initialSpawn || player.getDynamicProperty('joined')) return;
 // 
-//     player.setDynamicProperty('joined', true)
-//     player.runCommand(`function main_stuff`)
-// })
+//     player.setDynamicProperty('joined', true);
+//     player.runCommand(`function main_stuff`);
+// });
 // world.afterEvents.playerSpawn.subscribe(({ player }) => {
 //     system.runTimeout(() => {
 // 
-//         world.sendMessage("§6New ticking area placing started...")
+//         world.sendMessage("§6New ticking area placing started...");
 // 
-//         player.runCommand("tickingarea add circle 100124 269 2 4")
-//         player.runCommand("tickingarea add circle 100123 287 -194 4")
-//         player.runCommand("tickingarea add circle 100173 294 -206 4")
-//         player.runCommand("tickingarea add circle 100075 251 -111 4")
-//         player.runCommand("tickingarea add circle 100146 270 -111 4")
-//         player.runCommand("tickingarea add circle 100216 263 -170 4")
-//         player.runCommand("tickingarea add circle 100102 291 -171 4")
-//         player.runCommand("tickingarea add circle 100052 290 -199 4")
+//         player.runCommand("tickingarea add circle 100124 269 2 4");
+//         player.runCommand("tickingarea add circle 100123 287 -194 4");
+//         player.runCommand("tickingarea add circle 100173 294 -206 4");
+//         player.runCommand("tickingarea add circle 100075 251 -111 4");
+//         player.runCommand("tickingarea add circle 100146 270 -111 4");
+//         player.runCommand("tickingarea add circle 100216 263 -170 4");
+//         player.runCommand("tickingarea add circle 100102 291 -171 4");
+//         player.runCommand("tickingarea add circle 100052 290 -199 4");
 // 
-//         world.sendMessage("§aTicking area placed with success! §6Starting to place structures...")
+//         world.sendMessage("§aTicking area placed with success! §6Starting to place structures...");
 // 
 //         system.runTimeout(() => {
 // 
-//             player.runCommand("execute if block 100052 290 -199 air run structure load mystructure:city_11 100014 200 -256")
-//             player.runCommand("execute if block 100123 287 -194 air run structure load mystructure:city_12 100078 200 -256")
-//             player.runCommand("execute if block 100173 294 -206 air run structure load mystructure:city_13 100142 200 -256")
-//             player.runCommand("execute if block 100208 258 -203 air run structure load mystructure:city14  100206 200 -256")
-//             player.runCommand("execute if block 100050 272 -159 air run structure load mystructure:city_21 100014 200 -192")
-//             player.runCommand("execute if block 100102 291 -171 air run structure load mystructure:city_22 100078 200 -192")
-//             player.runCommand("execute if block 100147 289 -171 air run structure load mystructure:city_23 100142 200 -192")
-//             player.runCommand("execute if block 100216 263 -170 air run structure load mystructure:city_24 100206 200 -192")
-//             player.runCommand("execute if block 100075 251 -111 air run structure load mystructure:city_31 100014 200 -128")
-//             player.runCommand("execute if block 100102 252 -113 air run structure load mystructure:city_32 100078 200 -128")
-//             player.runCommand("execute if block 100146 270 -111 air run structure load mystructure:city_33 100142 200 -128")
-//             player.runCommand("execute if block 100124 269 2 air run structure load mystructure:city_floating_island 100118 200 -5")
+//             player.runCommand("execute if block 100052 290 -199 air run structure load mystructure:city_11 100014 200 -256");
+//             player.runCommand("execute if block 100123 287 -194 air run structure load mystructure:city_12 100078 200 -256");
+//             player.runCommand("execute if block 100173 294 -206 air run structure load mystructure:city_13 100142 200 -256");
+//             player.runCommand("execute if block 100208 258 -203 air run structure load mystructure:city14  100206 200 -256");
+//             player.runCommand("execute if block 100050 272 -159 air run structure load mystructure:city_21 100014 200 -192");
+//             player.runCommand("execute if block 100102 291 -171 air run structure load mystructure:city_22 100078 200 -192");
+//             player.runCommand("execute if block 100147 289 -171 air run structure load mystructure:city_23 100142 200 -192");
+//             player.runCommand("execute if block 100216 263 -170 air run structure load mystructure:city_24 100206 200 -192");
+//             player.runCommand("execute if block 100075 251 -111 air run structure load mystructure:city_31 100014 200 -128");
+//             player.runCommand("execute if block 100102 252 -113 air run structure load mystructure:city_32 100078 200 -128");
+//             player.runCommand("execute if block 100146 270 -111 air run structure load mystructure:city_33 100142 200 -128");
+//             player.runCommand("execute if block 100124 269 2 air run structure load mystructure:city_floating_island 100118 200 -5");
 //             system.runTimeout(() => {
-//                 world.sendMessage("§aStrucutres placed with success! §6Removing strucutre blocks...")
+//                 world.sendMessage("§aStrucutres placed with success! §6Removing strucutre blocks...");
 // 
-//                 player.runCommand("execute if block 100141 260 -129 structure_block run setblock 100141 260 -129 air")
-//                 player.runCommand("execute if block 100077 260 -129 structure_block run setblock 100077 260 -129 air")
-//                 player.runCommand("execute if block 100077 260 -193 structure_block run setblock 100077 260 -193 air")
-//                 player.runCommand("execute if block 100205 260 -193 structure_block run setblock 100205 260 -193 air")
-//                 player.runCommand("execute if block 100205 260 -193 structure_block run setblock 100205 260 -193 air")
+//                 player.runCommand("execute if block 100141 260 -129 structure_block run setblock 100141 260 -129 air");
+//                 player.runCommand("execute if block 100077 260 -129 structure_block run setblock 100077 260 -129 air");
+//                 player.runCommand("execute if block 100077 260 -193 structure_block run setblock 100077 260 -193 air");
+//                 player.runCommand("execute if block 100205 260 -193 structure_block run setblock 100205 260 -193 air");
+//                 player.runCommand("execute if block 100205 260 -193 structure_block run setblock 100205 260 -193 air");
 // 
-//                 world.sendMessage("§aRemoved strucutre blocks!")
-//                 world.sendMessage("§aSky City Procedure Done!")
-//             }, 100)
-//         }, 100)
+//                 world.sendMessage("§aRemoved strucutre blocks!");
+//                 world.sendMessage("§aSky City Procedure Done!");
+//             }, 100);
+//         }, 100);
 // 
-//     }, 100)
+//     }, 100);
 // 
-// })
+// });
 ///////////////////////////////////**Discs**//////////////////////////////////////////////////////////
 system.runInterval(() => {
     if (world.getDynamicProperty("jukeboxes") === undefined) {
@@ -320,8 +309,7 @@ function removeBlockAfterDelay(block) {
         catch (error) {
             console.error(`Failed to remove block: ${error}`);
         }
-    }, 20);
-    // 20 ticks = 1 second
+    }, 20); // 20 ticks = 1 second
 }
 // Listen for the custom script event
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) => {
@@ -330,14 +318,12 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
     const storm = overworld.getEntities({ type: "minecraft:ender_dragon" }).find(dragon => {
         const variantComponent = dragon.getComponent("minecraft:variant");
         if (!variantComponent)
-            return false;
-        // abort if no variant component
+            return false; // abort if no variant component
         const variant = variantComponent.value;
         return ![0, 13, 14, 15].includes(variant);
     });
     if (!storm) {
-        return;
-        // ✅ hard stop
+        return; // ✅ hard stop
     }
     // ✅ Proceed ONLY if we found a valid storm dragon
     const range = 17;
@@ -401,8 +387,7 @@ system.runInterval(() => {
         return;
     for (const dragon of dragons) {
         if (dragon.hasTag("devour") || dragon.hasTag("splitted")) {
-            continue;
-            // Skip these
+            continue; // Skip these
         }
         let origin, frequency;
         if (dragon.hasTag("s_r") && rightBaseEntity) {
@@ -414,8 +399,7 @@ system.runInterval(() => {
             frequency = config.frequency2;
         }
         else {
-            continue;
-            // Doesn't match s_r or s_l
+            continue; // Doesn't match s_r or s_l
         }
         let phase = dragonPhases.get(dragon) ?? { x: 0, y: 0, z: 0 };
         const offsetX = Math.sin(phase.x) * config.amplitude.x;
@@ -463,8 +447,7 @@ system.runTimeout(() => {
         });
         const newDragon = candidates[0];
         if (!newDragon)
-            continue;
-        // none found, skip this iteration
+            continue; // none found, skip this iteration
         // Apply saved data
         newDragon.rotation = rot;
         if (name)
@@ -524,16 +507,11 @@ function runVariantRide(dragon, variant) {
     }
 }
 // --- tuneables ---
-const FORWARD_STEP = 0.3;
-// distance per tick
-const ROT_FACTOR = 0.07;
-// rotation factor
-const STRETCH = 6;
-// bigger = longer/slower waves
-const TIME_SCALE = 0.5;
-// global slowdown for time progression
-const IMMUNE_TICKS = 20 * 20;
-// 20 seconds = 20 ticks/sec * 20
+const FORWARD_STEP = 0.3; // distance per tick
+const ROT_FACTOR = 0.07; // rotation factor
+const STRETCH = 6; // bigger = longer/slower waves
+const TIME_SCALE = 0.5; // global slowdown for time progression
+const IMMUNE_TICKS = 20 * 20; // 20 seconds = 20 ticks/sec * 20
 // ------------------
 let t = 0;
 const spawnTimes = new WeakMap();
@@ -564,14 +542,12 @@ system.runInterval(() => {
         // Apply motion
         dragon.runCommand(`tp @s ^ ^ ^${ROT_FACTOR} ~${number * 0.02}~`);
     }
-    t += TIME_SCALE;
-    // fractional increments = slower global evolution
+    t += TIME_SCALE; // fractional increments = slower global evolution
 }, 1);
 const MAX_DISTANCE = 90;
 const PURSUE_UNTIL_DISTANCE = 50;
 const MOVE_AMOUNT = 0.36;
-const ROTATION_SPEED = 0.7;
-// Degrees per tick
+const ROTATION_SPEED = 0.7; // Degrees per tick
 const TICK_INTERVAL = 1;
 const pursuingDragons = new Set();
 system.runInterval(() => {
@@ -622,8 +598,7 @@ system.runInterval(() => {
             const dist = Math.sqrt(distSq);
             // scale = 1 when far (>= MAX_DISTANCE), down to 0 when at PURSUE_UNTIL_DISTANCE
             let scale = (dist - PURSUE_UNTIL_DISTANCE) / (MAX_DISTANCE - PURSUE_UNTIL_DISTANCE);
-            scale = Math.max(0, Math.min(1, scale));
-            // clamp between 0–1
+            scale = Math.max(0, Math.min(1, scale)); // clamp between 0–1
             // final smooth movement amount
             const scaledMove = MOVE_AMOUNT * scale;
             if (Math.abs(yawDiff) < 2 && scaledMove > 0) {
@@ -642,16 +617,13 @@ world.afterEvents.entitySpawn.subscribe(event => {
     system.runTimeout(() => {
         entity.runCommand(`execute as @s[tag=!beam] run spreadplayers ~ ~ 10 40 @s`);
         entity.runCommand(`execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s`);
-        const detectTwoBlocks = Math.random() < 0.3;
-        // 30% chance
+        const detectTwoBlocks = Math.random() < 0.3; // 30% chance
         system.runTimeout(() => {
             const pos = entity.location;
             const dimension = entity.dimension;
             // Define positions for block detection
-            const firstBlockPos = { x: pos.x, y: pos.y - 2, z: pos.z };
-            // Normal block (default)
-            const secondBlockPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 };
-            // Second block (30% chance)
+            const firstBlockPos = { x: pos.x, y: pos.y - 2, z: pos.z }; // Normal block (default)
+            const secondBlockPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 }; // Second block (30% chance)
             // List of blocks to ignore (not removed or equipped)
             const ignoredBlocks = [
                 "minecraft:water",
@@ -667,8 +639,7 @@ world.afterEvents.entitySpawn.subscribe(event => {
             let firstBlockId = null;
             if (firstBlock && !ignoredBlocks.includes(firstBlock.typeId)) {
                 firstBlockId = firstBlock.typeId;
-                firstBlock.setType("minecraft:air");
-                // Replace first block with air
+                firstBlock.setType("minecraft:air"); // Replace first block with air
             }
             // Detect and replace second block (only if 30% chance hits)
             let secondBlockId = null;
@@ -676,8 +647,7 @@ world.afterEvents.entitySpawn.subscribe(event => {
                 const secondBlock = dimension.getBlock(secondBlockPos);
                 if (secondBlock && !ignoredBlocks.includes(secondBlock.typeId)) {
                     secondBlockId = secondBlock.typeId;
-                    secondBlock.setType("minecraft:air");
-                    // Replace second block with air
+                    secondBlock.setType("minecraft:air"); // Replace second block with air
                 }
             }
             // Equip blocks in the entity's hands
@@ -691,33 +661,25 @@ world.afterEvents.entitySpawn.subscribe(event => {
                     entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${firstBlockId}`);
                 });
             }
-        }, 1);
-        // Short delay for stability
+        }, 1); // Short delay for stability
     }, 2);
 });
 //Script For The command block's visuals - makeradam
 //world.beforeEvents.worldInitialize.subscribe((event => {
-
 //    event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
 //        onTick(event) {
 //            const block = event.block;
-
 //            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
 //        }
 //    });
 //});
-
 //world.beforeEvents.itemUse.subscribe((event) => {
 //  const { itemStack, source } = event;
-    
 //  if (!source || !source.isPlayer()) return;
-
 //  if (itemStack.typeId === "decayed:ivor_guide_book") {
-      
 //    const form = new ModalFormData()
 //      .title("Ivor's Guide Book")
 //      .body("//Test//");
-
 //    form.show(source).catch((error) => {
 //      console.warn("Error showing form: " + error);
 //    });
