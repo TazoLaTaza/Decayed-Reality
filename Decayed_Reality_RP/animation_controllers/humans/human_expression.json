@@ -6,14 +6,21 @@
         "default": {
           "transitions": [
             {
-              "open": "variable.is_blinking \u003d 0; variable.last_blink_time \u003d query.life_time; return variable.last_blink_time !\u003d 0;"
+              "open": "variable.is_blinking \u003d 0
+ variable.last_blink_time \u003d query.life_time
+ return variable.last_blink_time !\u003d 0
+"
             }
           ]
         },
         "open": {
           "transitions": [
             {
-              "breath": "variable.is_blinking \u003d 0; variable.is_expression \u003d 1; variable.return_from_blink \u003d query.life_time + math.random(0, 0.2); return query.life_time \u003e (variable.last_blink_time + math.random(10, 50));"
+              "breath": "variable.is_blinking \u003d 0
+ variable.is_expression \u003d 1
+ variable.return_from_blink \u003d query.life_time + math.random(0, 0.2)
+ return query.life_time \u003e (variable.last_blink_time + math.random(10, 50))
+"
             }
           ],
           "animations": [
@@ -26,7 +33,10 @@
           ],
           "transitions": [
             {
-              "open": "variable.is_blinking \u003d 1; variable.last_blink_time \u003d query.life_time; return query.all_animations_finished \u0026\u0026 (query.life_time \u003e variable.return_from_blink);"
+              "open": "variable.is_blinking \u003d 1
+ variable.last_blink_time \u003d query.life_time
+ return query.all_animations_finished \u0026\u0026 (query.life_time \u003e variable.return_from_blink)
+"
             }
           ]
         }
@@ -37,7 +47,10 @@
         "default": {
           "transitions": [
             {
-              "open": "variable.is_expression \u003d 0; variable.last_expression_time \u003d query.life_time; return variable.last_expression_time !\u003d 0;"
+              "open": "variable.is_expression \u003d 0
+ variable.last_expression_time \u003d query.life_time
+ return variable.last_expression_time !\u003d 0
+"
             }
           ]
         },

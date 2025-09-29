@@ -15,7 +15,8 @@
         "default": "geometry.decayed_ellegard_leggins"
       },
       "scripts": {
-        "parent_setup": "variable.legs_layer_visible = 0.0;"
+        "parent_setup": "variable.legs_layer_visible = 0.0
+"
       },
       "render_controllers": [
         "controller.render.armor"

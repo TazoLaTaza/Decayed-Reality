@@ -117,15 +117,21 @@
 			},
 			"scripts": {
 				        "initialize": [
-          "variable.is_blinking \u003d 0.0;",
-          "variable.is_expression \u003d 0.0;",
-          "variable.last_blink_time \u003d 0.0;",
-          "variable.last_expression_time \u003d 0.0;"
+          "variable.is_blinking \u003d 0.0
+",
+          "variable.is_expression \u003d 0.0
+",
+          "variable.last_blink_time \u003d 0.0
+",
+          "variable.last_expression_time \u003d 0.0
+"
 
         ],
 				"pre_animation": [
-					          "variable.eye_target_y \u003d -query.target_x_rotation;",
-          "variable.eye_target_x \u003d query.target_y_rotation;"
+					          "variable.eye_target_y \u003d -query.target_x_rotation
+",
+          "variable.eye_target_x \u003d query.target_y_rotation
+"
 				],
 				"animate": [
 					"human_tweaks",

@@ -71,7 +71,8 @@ export default function defineComponent({ name, template, schema }) {
         //const loc = hashString(`${this.name}/${identifier}`)
 
         if (!mark_variant_offset)
-            mark_variant_offset = 0;
+            mark_variant_offset = 0
+
 
         let offset = mark_variant_offset + 1
         let animobj = {}
@@ -124,14 +125,16 @@ export default function defineComponent({ name, template, schema }) {
                 },
                 false
             )
-            animNames.push(aname);
+            animNames.push(aname)
+
 
         })
 
         anims.forEach((anim, i) => {
             let name = `${aName}_anim_${i}`
 
-            let compGroup = compGroups[i];
+            let compGroup = compGroups[i]
+
             create(
                 {
                     [compGroup]: {
