@@ -6,7 +6,7 @@ I will list all bugs i fixed and how; so if there are issues you can know where 
 my time-zone is CEST btw
 
 [13:17] Clusters invisible, no block display           
- \status: fixing
+ \status: ___fixed___
 
 [13:20] phase 0.6-0.9 hunchback blocks moving??? idk   
  \status: queue
