@@ -66,7 +66,7 @@ world.afterEvents.itemUse.subscribe((event) => {
 
             switch (response) {
             case 0:
-                FormInfo(event)
+                FormInfo(source)
                 break;
                     
                 default:
@@ -78,7 +78,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     }
 })
 
-function FormInfo(event) {
+function FormInfo(source) {
 const { itemStack: item, source } = event
 const form = new ActionFormData()
     .title("§l§6Ivor's Guide Book - Info§r")
