@@ -127,7 +127,7 @@
     "factory": {
     "name": "hud_title_text_factory",
     "control_ids": {
-      "hud_title_text": "beam@hud.beamm"
+      "hud_title_text": "beam@hud.beam"
       }
     }
   },
