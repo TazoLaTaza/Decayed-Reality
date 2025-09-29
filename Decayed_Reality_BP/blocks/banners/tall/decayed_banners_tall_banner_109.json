@@ -28,7 +28,6 @@
             }
         },
         "components": {
-            "minecraft:loot": "loot_tables/blocks/banners/tall/decayed_banners_tall_banner_109.json",
             "minecraft:destructible_by_mining": {
                 "seconds_to_destroy": 0.3
             },

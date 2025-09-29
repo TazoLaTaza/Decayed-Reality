@@ -1,5 +1,6 @@
 import { system, world, ItemStack, Entity, Player, BlockTypes } from "@minecraft/server";
 import { ChestUtils } from "ChestUtils";
+import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import 'lightBlock';
 import 'Items';
 import 'SpawningStructures';
@@ -9,24 +10,26 @@ import './falling_block/startFalling.js';
 import './beam';
 import './rotation';
 import './following';
-import { Vec3 } from './Vec3.js';
-// Custom Vec3 library
-const overworld = world.getDimension("overworld");
-// cache dimension
-const DASH_MIN_DELAY = 40;
-// 2s
-const DASH_MAX_DELAY = 200;
-// 3s
-const DASH_MIN_DURATION = 40;
-// 2s
-const DASH_MAX_DURATION = 60;
-// 3s
-const DASH_SPEED = 0.5;
-// side offset
-let activeWithers = new Set();
-// track withers that *can* dash
-let dashTasks = new Map();
-// track current dash data
+import './commandBlock';
+
+import { Vec3 } from './Vec3.js';  // Custom Vec3 library
+
+
+
+
+
+
+const overworld = world.getDimension("overworld"); // cache dimension
+
+const DASH_MIN_DELAY = 40;   // 2s
+const DASH_MAX_DELAY = 200;   // 3s
+const DASH_MIN_DURATION = 40; // 2s
+const DASH_MAX_DURATION = 60; // 3s
+const DASH_SPEED = 0.5;       // side offset
+
+let activeWithers = new Set(); // track withers that *can* dash
+let dashTasks = new Map();     // track current dash data
+
 // Ease-in/out cubic
 function easeInOut(t) {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -693,11 +696,30 @@ world.afterEvents.entitySpawn.subscribe(event => {
     }, 2);
 });
 //Script For The command block's visuals - makeradam
-system.beforeEvents.startup.subscribe(event => {
-    event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
-        onTick(event) {
-            const block = event.block;
-            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
-        }
-    });
-});
+//world.beforeEvents.worldInitialize.subscribe((event => {
+
+//    event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
+//        onTick(event) {
+//            const block = event.block;
+
+//            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
+//        }
+//    });
+//});
+
+//world.beforeEvents.itemUse.subscribe((event) => {
+//  const { itemStack, source } = event;
+    
+//  if (!source || !source.isPlayer()) return;
+
+//  if (itemStack.typeId === "decayed:ivor_guide_book") {
+      
+//    const form = new ModalFormData()
+//      .title("Ivor's Guide Book")
+//      .body("//Test//");
+
+//    form.show(source).catch((error) => {
+//      console.warn("Error showing form: " + error);
+//    });
+//  }
+//});
