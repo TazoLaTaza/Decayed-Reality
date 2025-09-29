@@ -14,12 +14,10 @@
 			},
 			"scripts": {
 				"initialize": [
-					"v.layers = 0.0
-"
+					"v.layers = 0.0"
 				],
 				"pre_animation": [
-					"v.layers = q.property('falling_block:layers')
-"
+					"v.layers = q.property('falling_block:layers')"
 				]
 			},
 			"render_controllers": [
