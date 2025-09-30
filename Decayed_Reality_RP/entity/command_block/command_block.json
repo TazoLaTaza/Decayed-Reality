@@ -30,6 +30,9 @@
 					},
 					{
 						"glow_pulsate": "query.is_alive"
+					},
+					{
+						"relocate": "query.is_alive"
 					}
 				],
 
@@ -37,7 +40,8 @@
 			},
 			"animations": {
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",				
-				"death": "animation.wither_admin.death"
+				"death": "animation.wither_admin.death",
+				"relocate": "animation.wither_admin.relocate"
 			},
 "particle_effects": {
 				"wither_glow": "decayed:wither_glow",
