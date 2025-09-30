@@ -681,3 +681,8 @@ world.afterEvents.entitySpawn.subscribe(event => {
 //    });
 //  }
 //});
+world.afterEvents.playerJoin.subscribe(event => {
+    system.runTimeout(() => {
+       console.warn("Main.js LOADED SUCCESSULLY");
+    }, 60);
+});
