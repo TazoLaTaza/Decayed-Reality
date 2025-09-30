@@ -210,3 +210,9 @@ world.afterEvents.itemStartUseOn.subscribe(eventData => {
         block.setType("decayed:super_tnt");
     }
 });
+
+world.afterEvents.playerJoin.subscribe(event => {
+    system.runTimeout(() => {
+       console.warn("items.js LOADED SUCCESSULLY");
+    }, 60);
+});
