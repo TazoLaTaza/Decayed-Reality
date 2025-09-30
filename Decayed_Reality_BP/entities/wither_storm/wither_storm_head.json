@@ -7,14 +7,14 @@
 			"is_summonable": true,
 			"is_experimental": false,
 			"runtime_identifier": "minecraft:player"
-			/*"scripts": {
+			"scripts": {
 				"animate": [
 					"biting_area"
 				]
 			},
 			"animations": {
 				"biting_area": "controller.animation.wither_storm.biteb"
-			}*/
+			}
 		},
 		"component_groups": {
 			"despawn": {
