@@ -1,5 +1,5 @@
 import { world, system } from "@minecraft/server";
-import { Vector3 } from "./Vec2";
+import { Vec3 } from "./Vec3";
 
 const WANDER_RADIUS = 0.2; // Max wander distance
 const ROTATE_RADIUS = 10; // Range within which the armor stand will wander
@@ -16,7 +16,13 @@ function getNearestPlayer(entity) {
     let nearestDistance = Infinity;
 
     [...world.getPlayers()].forEach((player) => {
-        const distance = Vector3.distance(entity.location, player.location);
+        const eLoc = {
+            x: entity.location.x,
+            y: entity.location.y,
+            z: entity.location.z
+        }
+
+        const distance = new Vec3(eLoc).distanceTo(player.location);
         if (distance < nearestDistance) {
             nearestDistance = distance;
             nearestPlayer = player;

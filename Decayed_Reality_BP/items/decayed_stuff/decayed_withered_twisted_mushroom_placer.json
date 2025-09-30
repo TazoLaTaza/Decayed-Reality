@@ -9,7 +9,7 @@
 		},
 		"components": {
 			"minecraft:block_placer": {
-				"block": "decayed:twisted_withered_mushroon",
+				"block": "decayed:twisted_withered_mushroom",
 				"replace_block_item": true
 			},
 			"minecraft:display_name": {

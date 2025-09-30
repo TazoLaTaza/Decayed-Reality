@@ -1,15 +1,12 @@
 import { Direction } from '@minecraft/server';
-
 export function areVectorsEqual(vector1, vector2) {
     return (vector1.x === vector2.x &&
         vector1.y === vector2.y &&
         vector1.z === vector2.z);
 }
-
 export function clamp(number, min, max) {
     return Math.max(min, Math.min(number, max));
 }
-
 export function directionToVector3(direction) {
     switch (direction) {
         case Direction.Down:

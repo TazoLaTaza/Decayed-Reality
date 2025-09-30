@@ -9,7 +9,7 @@
 				}
 			],
 			"textures": [
-				"Texture.command_block_glow_pulsate"
+				"texture.command_block_glow_pulsate"
 			],
 			"ignore_lighting": true,
 			"light_color_multiplier": "query.hurt_time > 0 ? 1 : (1.0 + (1.7 * variable.heart_alpha))"

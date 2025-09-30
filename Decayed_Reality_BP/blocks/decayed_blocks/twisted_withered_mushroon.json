@@ -2,7 +2,7 @@
     "format_version": "1.21.40",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:twisted_withered_mushroon",
+            "identifier": "decayed:twisted_withered_mushroom",
             "traits": {
                 "minecraft:placement_position": {
                     "enabled_states": [
@@ -89,8 +89,8 @@
             "minecraft:map_color": "#250A2F",
             "minecraft:material_instances": {
                 "*": {
-                    "texture": "decayed_twisted_withered_mushroon",
-                    "render_method": "alpha_test"
+                    "texture": "decayed_twisted_withered_mushroom",
+                    "render_method": "alpha_test_single_sided"
                 }
             },
             "minecraft:geometry": "minecraft:geometry.cross",

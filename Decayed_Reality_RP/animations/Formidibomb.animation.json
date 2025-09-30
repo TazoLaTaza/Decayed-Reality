@@ -355,7 +355,7 @@
 			}
 		},
 		"animation.primed_formidibomb.floating": {
-			"animation_length": 48.7917,
+			"animation_length": 50.7917,
 			"bones": {
 				"root": {
 					"rotation": {

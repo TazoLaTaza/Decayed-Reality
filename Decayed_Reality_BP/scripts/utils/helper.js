@@ -1,5 +1,4 @@
 import { ItemStack, Direction } from '@minecraft/server';
-
 export function decrementStack(player) {
     if (player.getGameMode() == 'creative')
         return;
@@ -10,17 +9,14 @@ export function decrementStack(player) {
     else
         inventory.setItem(player.selectedSlotIndex, new ItemStack(item.typeId, item.amount - 1));
 }
-
 export function updateLiquidBlock(dimension, location) {
     dimension.setBlockType(location, 'minecraft:bedrock');
     dimension.setBlockType(location, 'minecraft:air');
 }
-
 export function updateIfAir(dimension, block, blockLocation) {
     if (block.typeId == 'minecraft:air')
         updateLiquidBlock(dimension, blockLocation);
 }
-
 export const DirectionType = {
     HORIZONTAL: [
         Direction.North,
@@ -29,7 +25,6 @@ export const DirectionType = {
         Direction.East
     ]
 };
-
 export function getOppositeDirection(direction) {
     switch (direction) {
         case Direction.Up:
@@ -48,14 +43,12 @@ export function getOppositeDirection(direction) {
             break;
     }
 }
-
 export function doesBlockBlockMovement(block) {
     return (block.typeId != 'minecraft:cobweb' &&
         block.typeId != 'minecraft:bamboo_sapling' &&
         !block.isLiquid &&
         !block.isAir);
 }
-
 export const cardinalSides = Object.freeze({
     north: { left: 'east', right: 'west', },
     south: { left: 'west', right: 'east', },

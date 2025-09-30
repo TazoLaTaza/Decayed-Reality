@@ -51,10 +51,6 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
     }
 });
 
-// Helper: convert entity.location → Vec3
-function locToVec(loc) {
-    return new Vec3(loc.x, loc.y, loc.z);
-}
 
 // Main loop
 system.runInterval(() => {
@@ -108,10 +104,10 @@ system.runInterval(() => {
                 }
 
                 // Sort by distance using Vec3
-                const selfPos = locToVec(entity.location);
+                const selfPos = new Vec3(entity.location);
                 const nearest = others.sort((a, b) => {
-                    return selfPos.distanceTo(locToVec(a.location)) -
-                        selfPos.distanceTo(locToVec(b.location));
+                    return selfPos.distanceTo(a.location) -
+                        selfPos.distanceTo(b.location);
                 })[0];
 
                 // Store dash task
@@ -120,7 +116,7 @@ system.runInterval(() => {
                     startTick: system.currentTick,
                     duration: duration,
                     direction: Math.random() < 0.5 ? -1 : 1, // left or right
-                    pivot: locToVec(nearest.location) // fixed pivot point
+                    pivot: nearest.location // fixed pivot point
                 });
 
                 // Schedule next dash

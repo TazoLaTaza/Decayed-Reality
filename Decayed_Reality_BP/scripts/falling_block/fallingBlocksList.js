@@ -3,37 +3,37 @@
  * and then add it to this list. example >>> "tag:isFallingBlock": {} <<<
 */
 export const fallingBlocks = [
-// Each element in the list starts with { and ends with } and each one refers to a falling block. Don't forget to add a comma after each parameter and each element
-{
-    identifier: "decayed:withered_sand_block",
-    entity: "decayed:withered_sand_block_entity",
-    item: "decayed:withered_sand_block",
-    particle: "custom:sand_block_particle",
-    sound: {
-        name: "dig.sand",
-        volume: 100,
-        pitch: 1
-    }
-},// ^^^ This is an example of a default falling block (like sand, gravel...)
-{
-    identifier: "decayed:concrete_powder",
-    entity: "decayed:concrete_powder_entity",
-    item: "decayed:concrete_powder",
-    particle: "custom:concrete_powder_particle",
-    sound: "dig.gravel",
-    type: "concrete_powder",
-    inWaterBlock: "minecraft:white_concrete"
-},// ^^^ This is an example of a custom concrete powder
-{
-    identifier: "decayed:withered_roots",
-    entity: "decayed:withered_roots_entity",
-    type: "layers",
-    maxLayers: 8,
-    layerState: "custom:layer_state",
-    layerProperty: "falling_block:layers"
-}// ^^^ This is an example of a custom layer block (like snow layers)
-// ^^^ to add more falling blocks, put a comma after } and repeat
-]
+    // Each element in the list starts with { and ends with } and each one refers to a falling block. Don't forget to add a comma after each parameter and each element
+    {
+        identifier: "decayed:withered_sand_block",
+        entity: "decayed:withered_sand_block_entity",
+        item: "decayed:withered_sand_block",
+        particle: "custom:sand_block_particle",
+        sound: {
+            name: "dig.sand",
+            volume: 100,
+            pitch: 1
+        }
+    }, // ^^^ This is an example of a default falling block (like sand, gravel...)
+    {
+        identifier: "decayed:concrete_powder",
+        entity: "decayed:concrete_powder_entity",
+        item: "decayed:concrete_powder",
+        particle: "custom:concrete_powder_particle",
+        sound: "dig.gravel",
+        type: "concrete_powder",
+        inWaterBlock: "minecraft:white_concrete"
+    }, // ^^^ This is an example of a custom concrete powder
+    {
+        identifier: "decayed:withered_roots",
+        entity: "decayed:withered_roots_entity",
+        type: "layers",
+        maxLayers: 8,
+        layerState: "custom:layer_state",
+        layerProperty: "falling_block:layers"
+    } // ^^^ This is an example of a custom layer block (like snow layers)
+    // ^^^ to add more falling blocks, put a comma after } and repeat
+];
 /*
 vvv All parameters vvv --- Please note that not all are used at once, depends on the type of falling block. Below you will find what is mandatory or not
 {
@@ -56,4 +56,4 @@ vvv All parameters vvv --- Please note that not all are used at once, depends on
 * Optional fields:
   - all types: item, particle, sound
   - default: type
-*/
+*/ 

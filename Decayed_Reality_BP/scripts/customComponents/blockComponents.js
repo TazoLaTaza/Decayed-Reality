@@ -19,5 +19,3 @@ world.beforeEvents.worldInitialize.subscribe((data) => {
         data.blockComponentRegistry.registerCustomComponent(comp.id, comp.data);
     }
 });
-
-
