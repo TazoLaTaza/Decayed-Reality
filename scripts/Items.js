@@ -67,8 +67,11 @@ world.afterEvents.itemUse.subscribe((event) => {
             switch (response) {
             case 0:
 <<<<<<< HEAD
+<<<<<<< HEAD
                 FormInfo(source)
 =======
+=======
+>>>>>>> parent of e991df1 (Update Items.js)
                 const form = new ActionFormData()
                    .title("§l§6Ivor's Guide Book - Info§r")
                    .body("Info:")
@@ -91,6 +94,9 @@ world.afterEvents.itemUse.subscribe((event) => {
                 .catch((error) => {
                    console.warn(`Error showing form: ${error}`);
                 });
+<<<<<<< HEAD
+>>>>>>> parent of e991df1 (Update Items.js)
+=======
 >>>>>>> parent of e991df1 (Update Items.js)
                 break;
                     
@@ -103,6 +109,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     }
 })
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 function FormInfo(source) {
 const { itemStack: item, source } = event
@@ -130,6 +137,8 @@ const form = new ActionFormData()
      });
 }
 
+=======
+>>>>>>> parent of e991df1 (Update Items.js)
 =======
 >>>>>>> parent of e991df1 (Update Items.js)
 ///////////////////////////////////EAT YOU VEGETABLES//////////////////////////////////////
