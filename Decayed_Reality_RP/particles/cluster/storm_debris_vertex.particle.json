@@ -24,8 +24,7 @@
 		},
 		"components": {
 			"minecraft:emitter_initialization": {
-				"creation_expression": "v.shape_change = 36
-"
+				"creation_expression": "v.shape_change = 36;"
 			},
 			"minecraft:emitter_rate_steady": {
 				"spawn_rate": "math.random(4, 6)",

@@ -23,6 +23,7 @@ var HopperLocations;
 })(HopperLocations || (HopperLocations = {}));
 const playingJukeboxes = {};
 export class jukeboxManager {
+    static jukeboxID = 'moremusicdiscs:jukebox';
     static tick(block, dimension) {
         const center = block.center();
         const players = this.getPlayersInRadius(center, dimension, 40);
@@ -340,4 +341,3 @@ export class jukeboxManager {
         tick();
     }
 }
-jukeboxManager.jukeboxID = 'moremusicdiscs:jukebox';
