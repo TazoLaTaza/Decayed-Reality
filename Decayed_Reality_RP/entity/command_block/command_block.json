@@ -19,9 +19,12 @@
 			"scripts": {
 				"scale": "1.0",
 				"pre_animation": [
-                    "variable.death_effect_duration = 230.0",
-                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3",
-					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase)"
+                    "variable.death_effect_duration = 230.0
+",
+                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3
+",
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase)
+"
 				],
 
 				"animate": [
