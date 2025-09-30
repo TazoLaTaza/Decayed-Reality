@@ -57,7 +57,8 @@
 				],
 				"should_update_bones_and_effects_offscreen": true,
 				"pre_animation": [
-					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase)"
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase)
+"
 				]
 			},
 			"sound_effects": {
