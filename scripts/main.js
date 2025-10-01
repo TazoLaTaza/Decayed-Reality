@@ -509,7 +509,7 @@ system.runTimeout(() => {
         if (variant === 13) continue;
 
         const pos = dragon.location;
-        const rot = dragon.rotation;
+        const rot = dragon.getRotation();
         const name = dragon.nameTag;
         const tags = [...dragon.getTags()];
 
@@ -529,7 +529,7 @@ system.runTimeout(() => {
         if (!newDragon) continue; // none found, skip this iteration
 
         // Apply saved data
-        newDragon.rotation = rot;
+        newDragon.setRotation(rot);
         if (name) newDragon.nameTag = name;
         for (const tag of tags) newDragon.addTag(tag);
 

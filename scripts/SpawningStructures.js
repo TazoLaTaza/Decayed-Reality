@@ -1,4 +1,4 @@
-import { system, BlockPermutation, world, ItemStack } from "@minecraft/server";
+import { system, BlockPermutation, world, Dimension } from "@minecraft/server";
 
 // #region Utils
 class Vector3 {

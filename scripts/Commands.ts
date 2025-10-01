@@ -1,4 +1,7 @@
-import { world, Player, system } from "@minecraft/server"
+/*import { world, Player, system } from "@minecraft/server"
+
+
+yeah this is outdated asf
 
 
 world.beforeEvents.chatSend.subscribe((eventData) => {
@@ -199,7 +202,4 @@ world.beforeEvents.chatSend.subscribe((eventData) => {
                 player.runCommand('tellraw @a {"rawtext":[{"text":"§l§dDecayed Reality §5Commands§r\n\n- §l!Decayed Phase§r\nSpecify the stage you want the storm to grow (from 4 to 5.5)\n\n§l- !Decayed summon_\n§rSpecify a letter after the _ (A= Commanded Wither, B= Devour, C= Big Brain (§4NOT ADDED§r), D= Ripped\n\n§l- !Decayed ripped\n§rSeperates the storm into 3.\n\n§l- !Decayed damaged§r\nDamages tne storm, temporarly becomes dead (Playing dead stage)\n\n§l- !Decayed remove§r\nRemoves every storm.\n\n§l- !Decayed Credits§r\nShows the credits."}]}')
             });
     }
-});
-
-
-
+});*/

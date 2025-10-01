@@ -1,11 +1,11 @@
 // Import necessary modules from Minecraft server API
-import { system, ItemStack, EquipmentSlot } from "@minecraft/server";
+import { world, ItemStack, EquipmentSlot } from "@minecraft/server";
 // Subscribe to the "worldInitialize" event to register custom components
-system.beforeEvents.startup.subscribe(eventData => {
+world.beforeEvents.worldInitialize.subscribe(({ blockComponentRegistry }) => {
     // Register a custom component named kai:on_player_destroy for slab destroyal 
-    eventData.blockComponentRegistry.registerCustomComponent("kai:on_player_destroy", {
+    blockComponentRegistry.registerCustomComponent("kai:on_player_destroy", {
         // Define behavior when a player destroys the slab
-        onPlayerBreak: ({ block, player }) => {
+        onPlayerDestroy: ({ block, player }) => {
             // Check if player and equipment are valid
             if (!player || !player.getComponent("equippable"))
                 return;
