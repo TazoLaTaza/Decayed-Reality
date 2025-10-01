@@ -123,6 +123,6 @@ execute as @e[type=decayed:storm_head,tag=active] at @s positioned ^^2^60 as @e[
 execute as @a[tag=abucted,scores={abducted=1}] at @s run title @s title §b§e§a§m
 scoreboard objectives add abducted dummy
 scoreboard players add @a[tag=abucted] abducted 1
-tag @a[tag=abducted,scores={abucted=60..}] remove abucted
-title @a[scores={abucted=60..}] title §o§f§f
-scoreboard players set @a[scores={abucted=60..}] abucted 0
+tag @a[tag=abucted,scores={abducted=60..}] remove abucted
+title @a[scores={abducted=60..}] title §o§f§f
+scoreboard players set @a[scores={abducted=60..}] abducted 0
