@@ -38,6 +38,7 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
 world.afterEvents.itemUse.subscribe((event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:ivor_guide_book") {
+        console.warn("Info Book opened");
        FormMain(event)
     }
 });
@@ -76,6 +77,7 @@ function FormInfo(event) {
 }
 //main form
 function FormMain(event) {
+    const { itemStack: item, source } = event;
     const form = new ActionFormData()
             .title("§l§6Ivor's Guide Book§r")
             .button("Info", "textures/guide/decayed_info")
@@ -89,7 +91,7 @@ function FormMain(event) {
                     case 0:
                         FormInfo(event);
                         break;
-                    default: break;
+                    default: 
                }
     })
     .catch((error) => {
@@ -98,6 +100,7 @@ function FormMain(event) {
 }
 //structures form
 function FormInfoStructures(event) {
+    const { itemStack: item, source } = event;
     const form = new ActionFormData()
             .title("§l§6Ivor's Guide Book - Structures§r")
             .button("EnderTown", "textures/guide/endertown")
@@ -116,7 +119,7 @@ function FormInfoStructures(event) {
                     case 1:
                         FormSkyCity(event);
                         break;
-                    default: break;
+                    default: 
                }
     })
     .catch((error) => {
@@ -125,6 +128,7 @@ function FormInfoStructures(event) {
 }
 //Form endertown
 function FormEndertown(event) {
+    const { itemStack: item, source } = event;
     const form = new ActionFormData()
             .title("§l§6Ivor's Guide Book - EnderTown§r"
             .body("Endertown is the only structure in wich you can find the totem to summon the wither storm\nYou can find it at X-500 Z-500");
@@ -140,6 +144,7 @@ function FormEndertown(event) {
 }
 //Form Sky city
 function FormSkyCity(event) {
+    const { itemStack: item, source } = event;
     const form = new ActionFormData()
             .title("§l§6Ivor's Guide Book - SkyCity§r"
             .body("WIP");
@@ -155,6 +160,7 @@ function FormSkyCity(event) {
 }
 //Form WS
 function FormWS(event) {
+    const { itemStack: item, source } = event;
     const form = new ActionFormData()
             .title("§l§6Ivor's Guide Book - Wither Storm§r"
             .body("The wither storm is the most destructive entity in Decayed reality, it starts as a normal wither with a command block but then it starts absorbing blocks and becoming bigger and bigger");
@@ -169,6 +175,7 @@ function FormWS(event) {
     });
 }
 function FormDT(event) {
+    const { itemStack: item, source } = event;
     const form = new ActionFormData()
             .title("§l§6Ivor's Guide Book - Wither Storm§r"
             .body("This addon is made by the Decayed Team");
