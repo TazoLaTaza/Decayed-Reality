@@ -34,30 +34,15 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
     }
 });
 //////////////////////////////////Book//////////////////////////////////////
+//startup
 world.afterEvents.itemUse.subscribe((event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:ivor_guide_book") {
-        const form = new ActionFormData()
-            .title("§l§6Ivor's Guide Book§r")
-            .button("Info", "textures/guide/decayed_info")
-            .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
-        form.show(source)
-            .then((form) => {
-            if (form.canceled)
-                return;
-            const response = form.selection;
-            switch (response) {
-                case 0:
-                    FormInfo(event);
-                    break;
-                default: break;
-            }
-        })
-            .catch((error) => {
-            console.warn(`Error showing form: ${error}`);
-        });
+       FormMain(event)
     }
 });
+
+//info form
 function FormInfo(event) {
     const { itemStack: item, source } = event;
     const form = new ActionFormData()
@@ -68,20 +53,136 @@ function FormInfo(event) {
         .button("Decayed Team", "textures/guide/decayed_team");
     form.show(source)
         .then((form) => {
-        if (form.canceled)
-            return;
-        const response = form.selection;
-        switch (response) {
-            case 0:
-                world.sendMessage("WIP");
-                break;
-            default:
-        }
-    })
+            if (form.canceled)
+                FormMain(event);
+                return;
+            const response = form.selection;
+            switch (response) {
+                case 0:
+                    world.sendMessage("WIP");
+                    break;
+                case 1:
+                    FormWS(event);
+                    break;
+                case 2:
+                    FormDT(event);
+                    break;
+                default:
+            }
+        })
         .catch((error) => {
+            console.warn(`Error showing form: ${error}`);
+        });
+}
+//main form
+function FormMain(event) {
+    const form = new ActionFormData()
+            .title("§l§6Ivor's Guide Book§r")
+            .button("Info", "textures/guide/decayed_info")
+            .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
+        form.show(source)
+            .then((form) => {
+                if (form.canceled)
+                    return;
+                const response = form.selection;
+                switch (response) {
+                    case 0:
+                        FormInfo(event);
+                        break;
+                    default: break;
+               }
+    })
+    .catch((error) => {
         console.warn(`Error showing form: ${error}`);
     });
 }
+//structures form
+function FormInfoStructures(event) {
+    const form = new ActionFormData()
+            .title("§l§6Ivor's Guide Book - Structures§r")
+            .button("EnderTown", "textures/guide/endertown")
+            .button("SkyCity", "textures/guide/skycity")
+            .body("In decayed there are 2 structures:");
+        form.show(source)
+            .then((form) => {
+                if (form.canceled)
+                    FormInfo(event)
+                    return;
+                const response = form.selection;
+                switch (response) {
+                    case 0:
+                        FormInfoEndertown(event);
+                        break;
+                    case 1:
+                        FormSkyCity(event);
+                        break;
+                    default: break;
+               }
+    })
+    .catch((error) => {
+        console.warn(`Error showing form: ${error}`);
+    });
+}
+//Form endertown
+function FormEndertown(event) {
+    const form = new ActionFormData()
+            .title("§l§6Ivor's Guide Book - EnderTown§r"
+            .body("Endertown is the only structure in wich you can find the totem to summon the wither storm\nYou can find it at X-500 Z-500");
+        form.show(source)
+            .then((form) => {
+                if (form.canceled)
+                    FormStructures(event)
+                    return;
+    })
+    .catch((error) => {
+        console.warn(`Error showing form: ${error}`);
+    });
+}
+//Form Sky city
+function FormSkyCity(event) {
+    const form = new ActionFormData()
+            .title("§l§6Ivor's Guide Book - SkyCity§r"
+            .body("WIP");
+        form.show(source)
+            .then((form) => {
+                if (form.canceled)
+                    FormStructures(event)
+                    return;
+    })
+    .catch((error) => {
+        console.warn(`Error showing form: ${error}`);
+    });
+}
+//Form WS
+function FormWS(event) {
+    const form = new ActionFormData()
+            .title("§l§6Ivor's Guide Book - Wither Storm§r"
+            .body("The wither storm is the most destructive entity in Decayed reality, it starts as a normal wither with a command block but then it starts absorbing blocks and becoming bigger and bigger");
+        form.show(source)
+            .then((form) => {
+                if (form.canceled)
+                    FormInfo(event)
+                    return;
+    })
+    .catch((error) => {
+        console.warn(`Error showing form: ${error}`);
+    });
+}
+function FormDT(event) {
+    const form = new ActionFormData()
+            .title("§l§6Ivor's Guide Book - Wither Storm§r"
+            .body("This addon is made by the Decayed Team");
+        form.show(source)
+            .then((form) => {
+                if (form.canceled)
+                    FormInfo(event)
+                    return;
+    })
+    .catch((error) => {
+        console.warn(`Error showing form: ${error}`);
+    });
+}
+/////////////////////////////////End book////////////////////////////////////////
 world.afterEvents.itemUse.subscribe((event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:tp_storm") {
