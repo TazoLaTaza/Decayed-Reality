@@ -20,4 +20,4 @@ system.beforeEvents.startup.subscribe(eventData => {
             }
         }
     });
-});
+}); // so when do we use this

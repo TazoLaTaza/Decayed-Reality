@@ -77,6 +77,7 @@ system.runInterval(() => {
         }
 
         // Not dashing → schedule new dash
+        // what even is __nextDash? - persom
         else if (activeWithers.has(id)) {
             if (!entity.__nextDash) {
                 entity.__nextDash = system.currentTick +
@@ -819,11 +820,11 @@ world.afterEvents.entitySpawn.subscribe(event => {
 
 //world.beforeEvents.itemUse.subscribe((event) => {
 //  const { itemStack, source } = event;
-    
+
 //  if (!source || !source.isPlayer()) return;
 
 //  if (itemStack.typeId === "decayed:ivor_guide_book") {
-      
+
 //    const form = new ModalFormData()
 //      .title("Ivor's Guide Book")
 //      .body("//Test//");
@@ -833,3 +834,11 @@ world.afterEvents.entitySpawn.subscribe(event => {
 //    });
 //  }
 //});
+
+world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
+    if (!initialSpawn) return
+
+    system.runTimeout(() => {
+        console.warn("Main.js LOADED SUCCESSULLY")
+    }, 60)
+});

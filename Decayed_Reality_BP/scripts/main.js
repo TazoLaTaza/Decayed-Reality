@@ -58,6 +58,7 @@ system.runInterval(() => {
             entity.runCommand(`execute if block ^${offset.toFixed(3)} ^ ^ air run tp @s ^${offset.toFixed(3)} ^ ^ facing ${task.pivot.x} ${task.pivot.y} ${task.pivot.z}`);
         }
         // Not dashing → schedule new dash
+        // what even is __nextDash? - persom
         else if (activeWithers.has(id)) {
             if (!entity.__nextDash) {
                 entity.__nextDash = system.currentTick +
@@ -681,8 +682,10 @@ world.afterEvents.entitySpawn.subscribe(event => {
 //    });
 //  }
 //});
-world.afterEvents.playerJoin.subscribe(event => {
+world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
+    if (!initialSpawn)
+        return;
     system.runTimeout(() => {
-       console.warn("Main.js LOADED SUCCESSULLY");
+        console.warn("Main.js LOADED SUCCESSULLY");
     }, 60);
 });

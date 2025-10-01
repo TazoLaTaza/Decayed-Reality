@@ -1,6 +1,7 @@
 import {
     world, system,
-    Entity, Vector3, VectorXZ, Player, GameMode
+    Entity, Vector3, //VectorXZ, 
+    Player, GameMode
 } from "@minecraft/server"
 
 
@@ -113,7 +114,7 @@ function pullPlayerWithKnockback(player: Player, target: Vector3, strength: numb
     const pLoc = player.location
 
     // Calculate XZ direction
-    const dXZ: VectorXZ = {
+    const dXZ = {
     x:target.x - pLoc.x,
     z:target.z - pLoc.z
     }
@@ -122,7 +123,7 @@ function pullPlayerWithKnockback(player: Player, target: Vector3, strength: numb
     const length = Math.sqrt(dx * dx + dz * dz)
     if (length === 0) return
 
-    const direction: VectorXZ = {
+    const direction = {
         x: dx / length, // Negative = pull
         z: dz / length
     }
@@ -185,7 +186,7 @@ system.runInterval(() => {
             if (dot > COS_THRESHOLD) {
                 // Pull the entity: if it's a player, use teleportation else, use velocity.
                 if (entity instanceof Player) {
-                    if (entity.getGameMode() === GameMode.Creative || entity.getGameMode() === GameMode.Spectator) return
+                    if (entity.getGameMode() === GameMode.creative || entity.getGameMode() === GameMode.spectator) return
                 }
                 pullEntityWithVelocity(entity, sLoc, 0.2)
             }

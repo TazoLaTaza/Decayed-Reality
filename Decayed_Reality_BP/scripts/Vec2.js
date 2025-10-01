@@ -75,3 +75,4 @@ export const Vector3 = {
             Math.abs(vec1.z - vec2.z) < tolerance);
     },
 };
+// this wont be used for now

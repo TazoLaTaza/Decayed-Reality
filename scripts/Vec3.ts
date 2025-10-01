@@ -1,9 +1,9 @@
 import { Vector3 } from "@minecraft/server"
 
 export class Vec3 {
-    x: number
-    y: number
-    z: number
+    private x: number
+    private y: number
+    private z: number
 
     constructor(vector: Vector3) {
         this.x = vector.x

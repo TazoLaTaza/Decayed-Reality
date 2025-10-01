@@ -48,7 +48,7 @@ world.afterEvents.itemUse.subscribe((event) => {
             const response = form.selection;
             switch (response) {
                 case 0:
-                    FormInfo(source);
+                    FormInfo(event);
                     const form = new ActionFormData()
                         .title("§l§6Ivor's Guide Book - Info§r")
                         .body("Info:")
@@ -62,7 +62,7 @@ world.afterEvents.itemUse.subscribe((event) => {
                         const response = form.selection;
                         switch (response) {
                             case 0:
-                                event.runCommand("say WIP");
+                                world.sendMessage("W.I.P");
                                 break;
                             default:
                         }
@@ -71,7 +71,7 @@ world.afterEvents.itemUse.subscribe((event) => {
                         console.warn(`Error showing form: ${error}`);
                     });
                     break;
-                default:
+                default: break;
             }
         })
             .catch((error) => {
@@ -79,7 +79,7 @@ world.afterEvents.itemUse.subscribe((event) => {
         });
     }
 });
-function FormInfo(source) {
+function FormInfo(event) {
     const { itemStack: item, source } = event;
     const form = new ActionFormData()
         .title("§l§6Ivor's Guide Book - Info§r")
@@ -94,7 +94,7 @@ function FormInfo(source) {
         const response = form.selection;
         switch (response) {
             case 0:
-                event.runCommand("say WIP");
+                world.sendMessage("WIP");
                 break;
             default:
         }
@@ -115,7 +115,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     if (item.typeId == "decayed:resolve_lag") {
         source.runCommand('kill @e[type=item]');
         source.runCommand('kill @e[type=decayed:witherstorm_skull]');
-        source.runCommand('tellraw @a {"rawtext":[{"text":"§a<!>§r The lag has been fixed!"}]}');
+        world.sendMessage({ rawtext: [{ text: "§a<!>§r The lag has been fixed!" }] });
     }
 });
 world.afterEvents.itemUse.subscribe((event) => {
@@ -210,9 +210,10 @@ world.afterEvents.itemStartUseOn.subscribe(eventData => {
         block.setType("decayed:super_tnt");
     }
 });
-
-world.afterEvents.playerJoin.subscribe(event => {
+world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
+    if (!initialSpawn)
+        return;
     system.runTimeout(() => {
-       console.warn("items.js LOADED SUCCESSULLY");
+        console.warn("Items.js LOADED SUCCESSULLY");
     }, 60);
 });

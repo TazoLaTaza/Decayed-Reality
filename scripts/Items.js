@@ -43,43 +43,44 @@ world.afterEvents.itemUse.subscribe((event) => {
             .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
         form.show(source)
             .then((form) => {
-            if (form.canceled)
-                return;
-            const response = form.selection;
-            switch (response) {
-                case 0:
-                    FormInfo(source);
-                    const form = new ActionFormData()
-                        .title("§l§6Ivor's Guide Book - Info§r")
-                        .body("Info:")
-                        .button("Structures", "textures/guide/decayed_structures")
-                        .button("Wither Storm", "textures/guide/decayed_ws")
-                        .button("Decayed Team", "textures/guide/decayed_team");
-                    form.show(source)
-                        .then((form) => {
-                        if (form.canceled)
-                            return;
-                        const response = form.selection;
-                        switch (response) {
-                            case 0:
-                                event.runCommand("say WIP");
-                                break;
-                            default:
-                        }
-                    })
-                        .catch((error) => {
-                        console.warn(`Error showing form: ${error}`);
-                    });
-                    break;
-                default:
-            }
-        })
+                if (form.canceled)
+                    return;
+                const response = form.selection;
+                switch (response) {
+                    case 0:
+                        FormInfo(event);
+                        const form = new ActionFormData()
+                            .title("§l§6Ivor's Guide Book - Info§r")
+                            .body("Info:")
+                            .button("Structures", "textures/guide/decayed_structures")
+                            .button("Wither Storm", "textures/guide/decayed_ws")
+                            .button("Decayed Team", "textures/guide/decayed_team");
+
+                        form.show(source)
+                            .then((form) => {
+                                if (form.canceled)
+                                    return;
+                                const response = form.selection;
+                                switch (response) {
+                                    case 0:
+                                        world.sendMessage("W.I.P");
+                                        break;
+                                    default:
+                                }
+                            })
+                            .catch((error) => {
+                                console.warn(`Error showing form: ${error}`);
+                            });
+                        break;
+                    default: break;
+                }
+            })
             .catch((error) => {
-            console.warn(`Error showing form: ${error}`);
-        });
+                console.warn(`Error showing form: ${error}`);
+            });
     }
 });
-function FormInfo(source) {
+function FormInfo(event) {
     const { itemStack: item, source } = event;
     const form = new ActionFormData()
         .title("§l§6Ivor's Guide Book - Info§r")
@@ -89,19 +90,19 @@ function FormInfo(source) {
         .button("Decayed Team", "textures/guide/decayed_team");
     form.show(source)
         .then((form) => {
-        if (form.canceled)
-            return;
-        const response = form.selection;
-        switch (response) {
-            case 0:
-                event.runCommand("say WIP");
-                break;
-            default:
-        }
-    })
+            if (form.canceled)
+                return;
+            const response = form.selection;
+            switch (response) {
+                case 0:
+                    world.sendMessage("WIP");
+                    break;
+                default:
+            }
+        })
         .catch((error) => {
-        console.warn(`Error showing form: ${error}`);
-    });
+            console.warn(`Error showing form: ${error}`);
+        });
 }
 world.afterEvents.itemUse.subscribe((event) => {
     const { itemStack: item, source } = event;
@@ -115,7 +116,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     if (item.typeId == "decayed:resolve_lag") {
         source.runCommand('kill @e[type=item]');
         source.runCommand('kill @e[type=decayed:witherstorm_skull]');
-        source.runCommand('tellraw @a {"rawtext":[{"text":"§a<!>§r The lag has been fixed!"}]}');
+        world.sendMessage({ rawtext: [{ text: "§a<!>§r The lag has been fixed!" }] });
     }
 });
 world.afterEvents.itemUse.subscribe((event) => {
@@ -209,4 +210,12 @@ world.afterEvents.itemStartUseOn.subscribe(eventData => {
         // Remove the block (replace it with air)
         block.setType("decayed:super_tnt");
     }
+});
+
+world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
+    if (!initialSpawn) return
+
+    system.runTimeout(() => {
+        console.warn("Items.js LOADED SUCCESSULLY")
+    }, 60)
 });
