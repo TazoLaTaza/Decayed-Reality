@@ -54,13 +54,14 @@ function FormInfo(event) {
         .button("Decayed Team", "textures/guide/decayed_team");
     form.show(source)
         .then((form) => {
-            if (form.canceled)
+            if (form.canceled) {
                 FormMain(event);
                 return;
+            }
             const response = form.selection;
             switch (response) {
                 case 0:
-                    FormInfoStructures(event);
+                    FormStructures(event);
                     break;
                 case 1:
                     FormWS(event);
@@ -84,8 +85,9 @@ function FormMain(event) {
             .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself!");
         form.show(source)
             .then((form) => {
-                if (form.canceled)
+                if (form.canceled) {
                     return;
+                }
                 const response = form.selection;
                 switch (response) {
                     case 0:
@@ -99,7 +101,7 @@ function FormMain(event) {
     });
 }
 //structures form
-function FormInfoStructures(event) {
+function FormStructures(event) {
     const { itemStack: item, source } = event;
     const form = new ActionFormData()
             .title("§l§6Ivor's Guide Book - Structures§r")
@@ -108,13 +110,14 @@ function FormInfoStructures(event) {
             .body("In decayed there are 2 structures:");
         form.show(source)
             .then((form) => {
-                if (form.canceled)
+                if (form.canceled) {
                     FormInfo(event);
                     return;
+                }
                 const response = form.selection;
                 switch (response) {
                     case 0:
-                        FormInfoEndertown(event);
+                        FormEndertown(event);
                         break;
                     case 1:
                         FormSkyCity(event);
@@ -134,9 +137,10 @@ function FormEndertown(event) {
             .body("Endertown is the only structure in wich you can find the totem to summon the wither storm\nYou can find it at X-500 Z-500");
         form.show(source)
             .then((form) => {
-                if (form.canceled)
+                if (form.canceled) {
                     FormStructures(event);
                     return;
+                }
     })
     .catch((error) => {
         console.warn(`Error showing form: ${error}`);
@@ -150,9 +154,10 @@ function FormSkyCity(event) {
             .body("WIP");
         form.show(source)
             .then((form) => {
-                if (form.canceled)
+                if (form.canceled) {
                     FormStructures(event);
                     return;
+                }
     })
     .catch((error) => {
         console.warn(`Error showing form: ${error}`);
@@ -166,9 +171,10 @@ function FormWS(event) {
             .body("The wither storm is the most destructive entity in Decayed reality, it starts as a normal wither with a command block but then it starts absorbing blocks and becoming bigger and bigger");
         form.show(source)
             .then((form) => {
-                if (form.canceled)
+                if (form.canceled) {
                     FormInfo(event);
                     return;
+                }
     })
     .catch((error) => {
         console.warn(`Error showing form: ${error}`);
@@ -177,13 +183,14 @@ function FormWS(event) {
 function FormDT(event) {
     const { itemStack: item, source } = event;
     const form = new ActionFormData()
-            .title("§l§6Ivor's Guide Book - Wither Storm§r")
+            .title("§l§6Ivor's Guide Book - Decayed Team§r")
             .body("This addon is made by the Decayed Team");
         form.show(source)
             .then((form) => {
-                if (form.canceled)
+                if (form.canceled) {
                     FormInfo(event);
                     return;
+                }
     })
     .catch((error) => {
         console.warn(`Error showing form: ${error}`);
