@@ -120,7 +120,7 @@ execute as @e[type=decayed:storm_head,tag=active] at @s positioned ^^2^58 as @e[
 execute as @e[type=decayed:storm_head,tag=active] at @s positioned ^^2^59 as @e[family=!wither_storm,family=!inanimate,family=!fish,type=!phantom,r=14] at @s facing entity @e[type=decayed:storm_head,c=1] eyes run tag @s add abucted
 execute as @e[type=decayed:storm_head,tag=active] at @s positioned ^^2^60 as @e[family=!wither_storm,family=!inanimate,family=!fish,type=!phantom,r=15] at @s facing entity @e[type=decayed:storm_head,c=1] eyes run tag @s add abucted
 
-execute as @a[tag=abucted] at @s run title @s title §b§e§a§m
+execute as @a[tag=abucted,scores={abducted=1}] at @s run title @s title §b§e§a§m
 scoreboard objectives add abducted dummy
 scoreboard players add @a[tag=abucted] abducted 1
 tag @a[tag=abducted,scores={abucted=60..}] remove abucted
