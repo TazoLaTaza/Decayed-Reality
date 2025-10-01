@@ -1,6 +1,7 @@
 import { system, Block, world, Player, ItemStack, BlockTypes } from "@minecraft/server";
 import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui";
 //wtf am i looking at - Persom
+//   idk but it works - Makeradam
 world.afterEvents.itemStartUseOn.subscribe(event => {
     const item = event.itemStack;
     const block = event.block;
