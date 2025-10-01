@@ -58,7 +58,7 @@
 				"queue_command": {
 					"command": [
 						"execute as @s[tag=done] run tp @s ^^^0.3 facing @e[type=ender_dragon,c=1]",
-						"execute as @s[tag=done,tag=beam] run tp @s ^^^0.7 facing @e[type=decayed:storm_head,c=1]",
+						"execute as @s[tag=done,tag=beam] run tp @s ^^^0.7 facing @e[type=decayed:storm_head,c=1,tag=distracted]",
 						"execute as @e[type=ender_dragon] at @s run kill @e[type=item,r=10]",
 						"execute as @e[type=decayed:storm_head] at @s run kill @e[type=item,r=10]",
 						"execute if entity @e[type=ender_dragon,r=4] run kill @s",
