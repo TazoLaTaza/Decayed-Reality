@@ -60,7 +60,7 @@ function FormInfo(event) {
             const response = form.selection;
             switch (response) {
                 case 0:
-                    world.sendMessage("WIP");
+                    FormInfoStructures(event);
                     break;
                 case 1:
                     FormWS(event);
@@ -109,7 +109,7 @@ function FormInfoStructures(event) {
         form.show(source)
             .then((form) => {
                 if (form.canceled)
-                    FormInfo(event)
+                    FormInfo(event);
                     return;
                 const response = form.selection;
                 switch (response) {
@@ -135,7 +135,7 @@ function FormEndertown(event) {
         form.show(source)
             .then((form) => {
                 if (form.canceled)
-                    FormStructures(event)
+                    FormStructures(event);
                     return;
     })
     .catch((error) => {
@@ -151,7 +151,7 @@ function FormSkyCity(event) {
         form.show(source)
             .then((form) => {
                 if (form.canceled)
-                    FormStructures(event)
+                    FormStructures(event);
                     return;
     })
     .catch((error) => {
@@ -167,7 +167,7 @@ function FormWS(event) {
         form.show(source)
             .then((form) => {
                 if (form.canceled)
-                    FormInfo(event)
+                    FormInfo(event);
                     return;
     })
     .catch((error) => {
@@ -182,7 +182,7 @@ function FormDT(event) {
         form.show(source)
             .then((form) => {
                 if (form.canceled)
-                    FormInfo(event)
+                    FormInfo(event);
                     return;
     })
     .catch((error) => {
