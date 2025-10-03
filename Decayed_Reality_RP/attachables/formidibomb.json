@@ -17,7 +17,7 @@
 			},
 			"scripts": {
 				"scale": "1.0",
-				        "pre_animation": [
+				        "initialize": [
           "variable.is_holding_right = 0.0;",
           "variable.is_holding_left = 0.0;"
         ],

@@ -839,6 +839,6 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     if (!initialSpawn) return
 
     system.runTimeout(() => {
-        console.warn("Main.js LOADED SUCCESSULLY")
+        console.info("Main.js LOADED SUCCESSULLY")
     }, 60)
 });
