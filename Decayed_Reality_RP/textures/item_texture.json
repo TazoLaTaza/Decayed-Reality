@@ -177,7 +177,7 @@
 		"minecraftstorymode_crown_eversource_helmet": {
 			"textures": "textures/items/crown_eversource_helmet"
 		},
-		"minecraftstorymode_obj_medallionorder": {
+		"minecraftstorymode_amulet_item": {
 			"textures": "textures/items/amulet"
 		},
 		"minecraftstorymode_commandpowered_book": {

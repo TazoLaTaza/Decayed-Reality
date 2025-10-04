@@ -138,7 +138,7 @@ function FormEndertown(event) {
     source } = event;
     const form = new ActionFormData()
         .title("§l§6Ivor's Guide Book - EnderTown§r")
-        .body("EnderTown. A civil town in peace hosting events and pure creativity is shared among the people who live there. Shops, houses and secrets bundled in one to form a living paradise for the civilians.\nThis lovely town is located in: X-500, Y?, Z-500");
+        .body("EnderTown. A civil town in peace hosting events and pure creativity is shared among the people who live there. Shops, houses and secrets bundled in one to form a living paradise for the civilians.\nLocated in: X-500, Y?, Z-500");
     //.body("Endertown is the only structure in wich you can find the totem to summon the wither storm\nYou can find it at X-500 Z-500")
     form.show(source)
         .then((form) => {

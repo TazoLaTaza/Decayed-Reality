@@ -7,9 +7,9 @@
 		"animation.attachables_3rd": {
 			"loop": true
 		},
-		"animation.player.first_person.breathing_bob": {
+		/*"animation.player.first_person.breathing_bob": {
 			"loop": true
-		},
+		},*/
 		"animation.attachables_1st_2": {
 			"loop": true
 		},
@@ -36,7 +36,8 @@
 					"scale": 0.9
 				}
 			}
-		},
+		} /* ,
+		so like what does this mean
 		"animation.player.first_person.walk": {
 			"loop": true,
 			"bones": {
@@ -72,6 +73,6 @@
 					]
 				}
 			}
-		}
+		}*/
 	}
 }

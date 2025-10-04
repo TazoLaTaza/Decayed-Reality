@@ -4,12 +4,10 @@
     "description": {
       "identifier": "decayed:amulet",
       "materials": {
-        "default": "enderman",
-        "enchanted": "entity_alphatest_glint"
+        "default": "entity_alphablend"
       },
       "textures": {
-        "default": "textures/dynamic/amulet/1",
-        "enchanted": "textures/misc/enchanted_item_glint"
+        "default": "textures/dynamic/amulet/amulet"
       },
       "geometry": {
         "default": "geometry.item_3d_decayed"
@@ -33,7 +31,7 @@
         ]
       },
       "render_controllers": [
-        "controller.render.item"
+        "controller.render.default"
       ]
     }
   }
