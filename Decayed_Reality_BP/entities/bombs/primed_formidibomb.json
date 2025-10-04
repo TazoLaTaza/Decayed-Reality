@@ -60,7 +60,7 @@
 				"width": 1,
 				"height": 1
 			},
-						"minecraft:custom_hit_test": {
+			"minecraft:custom_hit_test": {
 				"hitboxes": [
 					{
 						"height": 1,
@@ -156,9 +156,9 @@
 				"queue_command": {
 					"command": [
 						"stopsound @a",
-						"camerashake add @a[r=255] 0.6 5 positional",
-						"camerashake add @a[r=85] 0.03 5 rotational",
-						"camera @a[r=255] fade time 0 4 5 color 255 255 255",
+						"camerashake add @a[r=255] 0.3 5 positional",
+						"camerashake add @a[r=85] 0.02 5 rotational",
+						"camera @a[r=255] fade time 0 7 5 color 255 255 255",
 						"structure load formidibomb_crater ~~~",
 						"playsound ambience.shellshock @a[r=150]",
 						"event entity @e[r=100] decayed:play_dead",

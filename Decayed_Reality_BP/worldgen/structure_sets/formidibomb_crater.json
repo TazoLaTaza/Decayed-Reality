@@ -1,0 +1,24 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:structure_set": {
+		"description": {
+			"identifier": "jigsaw:formidibomb_crater"
+		},
+		"placement": {
+			"type": "minecraft:random_spread",
+			"salt": 20947969,
+			//works like a seed, 8 numbers long and helps randomize placement
+			//if multiple structures use the same one it will likely spawn in the same place if they use the same
+			//separation and spacing values
+			"spread_type": "linear" //how the game places the structure
+		},
+		"structures": [
+			//the game can pick from multiple structures, I think it is broken because my game froze everythime
+			// i tried to load a structure from this list if there were multiple listed
+			{
+				"structure": "mystructure:formidibomb_crater",
+				"weight": 1
+			}
+		]
+	}
+}

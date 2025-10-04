@@ -894,6 +894,70 @@
 				"sounds/mob/irongolem/walk3",
 				"sounds/mob/irongolem/walk4"
 			]
+		},
+		"block.bomb_fuse.loop": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				"sounds/bomb/bomb_fuse_loop"
+			]
+		},
+		"block.bomb_ringing.aftermath": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				"sounds/bomb/bomb_ringing"
+			]
+		},
+		"block.bomb_fire.aftermath": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				"sounds/bomb/bomb_fire"
+			]
+		},
+		"block.bomb_ambience.aftermath": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				"sounds/bomb/bomb_aftermath"
+			]
+		},
+		"block.formidibomb.explode": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				"sounds/bomb/formidibomb_explode"
+			]
+		},
+		"block.formidibomb.spawn": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				"sounds/bomb/formidabomb_spawn"
+			]
+		},
+		"block.formidibomb.loop": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				"sounds/bomb/formidibomb_loop"
+			]
+		},
+		"block.formidibomb.loopintense": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				"sounds/bomb/formidibomb_loopintense"
+			]
 		}
 	}
 }

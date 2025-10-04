@@ -43,7 +43,17 @@
 				"formidibomb_spawn": "decayed:fbomb_smoke_spawn",		
 				"formidibomb_fuse": "decayed:formidibomb_fuse"
 			},
-			"geometry": {
+                        "sound_effects": {
+	     	             "fuse": "block.bomb_fuse.loop",
+	     	             "ringing_aftermath": "block.bomb_ringing.aftermath",
+	     	             "fire": "block.bomb_fire.aftermath",
+	     	             "ambience_aftermath": "block.bomb_ambience.aftermath",
+	     	             "formidibomb_explode": "block.formidibomb.explode",
+	     	             "formidibomb_spawn": "block.formidibomb.spawn",
+	     	             "formidibomb_loop": "block.formidibomb.loop",
+	     	             "formidibomb_loopintense": "block.formidibomb.loopintense"
+                         },
+	 		"geometry": {
 				"default": "geometry.primed_formidibomb",
 				"command_block_glow": "geometry.primed_formidibomb_glow",
 				"command_block_glow_pulsate": "geometry.primed_formidibomb_glow_pulsate"
