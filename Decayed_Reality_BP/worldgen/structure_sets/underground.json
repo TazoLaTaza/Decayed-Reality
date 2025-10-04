@@ -1,0 +1,21 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:structure_set": {
+		"description": {
+			"identifier": "jigsaw:underground"
+		},
+		"placement": {
+			"type": "minecraft:random_spread",
+			"salt": 45672987,
+			"separation": 12,
+			"spacing": 30,
+			"spread_type": "linear"
+		},
+		"structures": [
+			{
+				"structure": "jigsaw:underground_jigsaw",
+				"weight": 1
+			}
+		]
+	}
+}

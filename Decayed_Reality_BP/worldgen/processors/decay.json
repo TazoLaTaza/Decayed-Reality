@@ -1,0 +1,35 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:processor_list": {
+		"description": {
+			"identifier": "jigsaw:decay"
+		},
+		"processors": [
+			{
+				"processor_type": "minecraft:rule",
+				"rules": [
+					{
+						"block_entity_modifier": {
+							"type": "minecraft:append_loot",
+							"loot_table": "loot_tables/chests/end_city_treasure.json"
+						},
+						"location_predicate": {
+							"predicate_type": "minecraft:always_true"
+						},
+						"input_predicate": {
+							"predicate_type": "minecraft:block_match",
+							"block": "minecraft:chest",
+							"probability": 1
+						},
+						"output_state": {
+							"name": "minecraft:chest",
+							"states": {
+								"weirdo_direction": 3
+							}
+						}
+					}
+				]
+			}
+		]
+	}
+}
