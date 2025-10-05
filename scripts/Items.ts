@@ -1,4 +1,4 @@
-import { system, world, Block, Player, ItemStack, BlockTypes, ItemUseAfterEvent } from "@minecraft/server"
+import { system, world, EquipmentSlot, Player, BlockTypes, ItemUseAfterEvent } from "@minecraft/server"
 import { ActionFormData, MessageFormData, ModalFormData } from "@minecraft/server-ui"
 //wtf am i looking at - Persom
 
@@ -40,6 +40,103 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
         item.amount -= 1
     }
 })
+
+//amulet
+world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+    if (source.isSneaking &&
+        itemStack.typeId.startsWith("decayed:amulet")) {
+        const equipment = source.getComponent("inventory").container
+        const cooldown = itemStack.getComponent("cooldown")
+        const swap = itemStack.getDynamicProperty("decayed:swap")
+        if (cooldown.getCooldownTicksRemaining(source) > 0) return
+        console.warn(itemStack.getDynamicProperty("decayed:swap"))
+        //source.playSound("amulet.swap")
+        cooldown.startCooldown(source)
+
+
+        switch (swap) {
+            default: { itemStack.setDynamicProperty("decayed:swap", 0) }; break // red
+            case 0: { itemStack.setDynamicProperty("decayed:swap", 1) }; break // white
+            case 1: { itemStack.setDynamicProperty("decayed:swap", 2) }; break // green
+            case 2: { itemStack.setDynamicProperty("decayed:swap", undefined) }; break // return to cyan
+        }
+        equipment.setItem(source.selectedSlotIndex, itemStack)
+    } else return
+})
+//binding event / will use later
+/*orld.beforeEvents.playerInteractWithEntity.subscribe(data => {
+    const { itemStack, player, target } = data
+    const family = target.getComponent("type_family")
+
+    if (!player.isSneaking &&
+        itemStack?.typeId === "decayed:amulet") {
+        if (!family ||
+            family?.hasTypeFamily("wither_storm") ||
+            family?.hasTypeFamily("inanimate")
+        ) return
+
+        data.cancel = true
+        if (!itemStack.getDynamicProperty("decayed:amulet_type")) {
+            const random = makeId()
+            itemStack.setDynamicProperty("decayed:amulet_type", random)
+            system.run(() => {
+                player.playSound("amulet.bind")
+                switch (itemStack.getDynamicProperty("decayed:swap")) {
+                    default: { target.setDynamicProperty(`decayed:cyan_target_${random}`, true) }; break // cyan
+                    case 0: { target.setDynamicProperty(`decayed:red_target_${random}`, true) }; break // red
+                    case 1: { target.setDynamicProperty(`decayed:white_target_${random}`, true) }; break // white
+                    case 2: { target.setDynamicProperty(`decayed:green_target_${random}`, true) }; break // green
+                }
+                player.getComponent("equippable").setEquipment(EquipmentSlot.Mainhand, itemStack)
+            })
+        } else {
+            const random = itemStack.getDynamicProperty("decayed:amulet_type")
+            const entities = player.dimension.getEntities().filter(e => e !== target)
+
+            system.run(() => {
+                if (!target.getDynamicProperty(`decayed:cyan_target_${random}`) &&
+                    !target.getDynamicProperty(`decayed:red_target_${random}`) &&
+                    !target.getDynamicProperty(`decayed:white_target_${random}`) &&
+                    !target.getDynamicProperty(`decayed:green_target_${random}`)
+                ) {
+                    player.playSound("amulet.bind")
+                    switch (itemStack.getDynamicProperty("decayed:swap")) {
+                        default: {
+                            entities.forEach(entity => {
+                                entity.setDynamicProperty(`decayed:cyan_target_${random}`, undefined)
+                            })
+                            target.setDynamicProperty(`decayed:cyan_target_${random}`, true)
+                        }; break // cyan
+                        case 0: {
+                            entities.forEach(entity => {
+                                entity.setDynamicProperty(`decayed:red_target_${random}`, undefined)
+                            })
+                            target.setDynamicProperty(`decayed:red_target_${random}`, true)
+                        }; break // red
+                        case 1: {
+                            entities.forEach(entity => {
+                                entity.setDynamicProperty(`decayed:white_target_${random}`, undefined)
+                            })
+                            target.setDynamicProperty(`decayed:white_target_${random}`, true)
+                        }; break // white
+                        case 2: {
+                            entities.forEach(entity => {
+                                entity.setDynamicProperty(`decayed:green_target_${random}`, undefined)
+                            })
+                            target.setDynamicProperty(`decayed:green_target_${random}`, true)
+                        }; break // green
+                    }
+                } else {
+                    player.playSound("amulet.unbind")
+                    target.setDynamicProperty(`decayed:cyan_target_${random}`, undefined)
+                    target.setDynamicProperty(`decayed:red_target_${random}`, undefined)
+                    target.setDynamicProperty(`decayed:white_target_${random}`, undefined)
+                    target.setDynamicProperty(`decayed:green_target_${random}`, undefined)
+                }
+            })
+        }
+    } else return
+})*/
 //////////////////////////////////Book//////////////////////////////////////
 //startup
 world.afterEvents.itemUse.subscribe((event) => {
@@ -57,8 +154,8 @@ function FormInfo(event: ItemUseAfterEvent): void {
         source } = event
 
     const form = new ActionFormData()
-        .title("§l§6Ivor's Guide Book - Info§r")
-        .body("Info: Decayed Reality is a Wither Storm Add-on created by TazoLaTaza, ArthurTheBg & The Decayed Team! The Wither Storm is constructed like a normal Wither but with a Command Block in the middle. The Command Block is a very powerful tool being the Wither Storm's heart and core. You can also find the totem to build the Storm in EnderTown's basement. We recommend gearing up before fighting the beast. Once you summon it, CHEESE IT!!")
+        .title("§6Decayed Reality V2 - Info§r")
+        .body("Decayed Reality is a MCSM AU Add-on created by The Decayed Team! \n Having the Wither Storm as the main beast, we have created a add-On full of lore, secrets and adventure!\n\nThis guide will help you understand the basics of it\n\nGood luck, and have fun!")
         .button("Structures", "textures/guide/decayed_structures")
         .button("Wither Storm", "textures/guide/decayed_ws")
         .button("Decayed Team", "textures/guide/decayed_team")
@@ -93,7 +190,7 @@ function FormMain(event: ItemUseAfterEvent): void {
         source } = event
 
     const form = new ActionFormData()
-        .title("§l§6Ivor's Guide Book§r")
+        .title("§6Decayed Reality V2 Guide Book")
         .button("Info", "textures/guide/decayed_info")
         .body("Welcome! so, for now, decayed is kinda conplex, so prepare yourself, and your device!")
 
@@ -120,7 +217,7 @@ function FormStructures(event: ItemUseAfterEvent): void {
         source } = event
 
     const form = new ActionFormData()
-        .title("§l§6Ivor's Guide Book - Structures§r")
+        .title("§6Decayed Reality V2 - Structures§r")
         .button("EnderTown", "textures/guide/endertown")
         .button("SkyCity", "textures/guide/skycity")
         .body("In decayed there are 2 structures:")
@@ -152,8 +249,8 @@ function FormEndertown(event: ItemUseAfterEvent): void {
         source } = event
 
     const form = new ActionFormData()
-        .title("§l§6Ivor's Guide Book - EnderTown§r")
-        .body("EnderTown. A civil town in peace hosting events and pure creativity is shared among the people who live there. Shops, houses and secrets bundled in one to form a living paradise for the civilians.\nLocated in: X-500, Y?, Z-500")
+        .title("§6Decayed Reality V2 Guide Book - EnderTown§r")
+        .body("EnderTown. A civil town in peace hosting events and pure creativity is shared among the people who live there. \nShops, Houses, Loot and secrets bundled in one to form a living paradise for the civilians.\nLocated in: X-500, Y?, Z-500")
     //.body("Endertown is the only structure in wich you can find the totem to summon the wither storm\nYou can find it at X-500 Z-500")
 
     form.show(source)
@@ -173,8 +270,8 @@ function FormSkyCity(event: ItemUseAfterEvent): void {
         source } = event
 
     const form = new ActionFormData()
-        .title("§l§6Ivor's Guide Book - SkyCity§r")
-        .body("WIP")
+        .title("§6Decayed Reality V2 Guide Book - SkyCity§r")
+        .body("A paradise set beyond the clouds hidden from those who dare trespass.\n To get to this utopia you will need to build a portal out of Quartz & Gold.\n To light the portal, you will need to obtain a Enchanted Flint & Steel crafted from 4 Diamond Blocks and a Flint & Steel. Good luck!")
 
     form.show(source)
         .then((form) => {
@@ -193,8 +290,8 @@ function FormWS(event: ItemUseAfterEvent): void {
         source } = event
 
     const form = new ActionFormData()
-        .title("§l§6Ivor's Guide Book - Wither Storm§r")
-        .body("The wither storm is the most destructive entity in Decayed Reality, it starts as a normal wither with a command block but then it starts absorbing blocks, growing in size.")
+        .title("§6Decayed Reality V2 Guide Book - Wither Storm§r")
+        .body("The Wither Storm. One of Decayed Reality's most chaotic beast to ever rampage the Overworld.\n The Wither Storm starts as any old Wither but with a Command Block as it's core. Don't be too gullible over it's appearance. It consumes land to structure shield to grow until it is a beast. \nAs it rises to become the giant, living storm, tentacles encircle its body and uses Tractor Beams to abduct mobs and players until there is nothing left. Only chaos & decay awaits.")
 
     form.show(source)
         .then((form) => {
@@ -212,8 +309,8 @@ function FormDT(event: ItemUseAfterEvent): void {
         source } = event
 
     const form = new ActionFormData()
-        .title("§l§6Ivor's Guide Book - Decayed Team§r")
-        .body("The Add-on was developed by The Decayed Team. (also the creators of CWSM:BP). We recommend joining our Discord community for extra teasers, secrets, news and event hosting!")
+        .title("§6Decayed Reality V2 Guide Book -Decayed Team§r")
+        .body("This Minecraft: Story Mode Add-on was constructed by The Decayed Team. (also the creators of CWSM:BP). \nWe recommend joining our Discord community for extra teasers, secrets, news and event hosting!")
     //.body("This addon is made by the Decayed Team")
 
     form.show(source)
@@ -254,8 +351,6 @@ const { afterEvents } = world
 afterEvents.itemCompleteUse.subscribe((event) => {
     const { itemStack: item, source } = event
     if (item.typeId == "decayed:raw_storm_flesh") {
-        source.sendMessage("This food is... Disgusting...")
-
         source.addEffect("nausea", 15 * 20, { // 15 seconds * 20 ticks
             amplifier: 1
         })

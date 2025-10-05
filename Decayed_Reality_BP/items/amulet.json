@@ -8,13 +8,16 @@
 			}
 		},
 		"components": {
+			"minecraft:cooldown": {
+				"category": "amulet",
+				"duration": 0.25
+			},
 			"minecraft:icon": "minecraftstorymode_amulet_item",
 			"minecraft:max_stack_size": 1,
 			"minecraft:hover_text_color": "yellow",
 			"minecraft:fuel": {
 				"duration": 1 // is this intentional-
-			},
-			"minecraft:allow_off_hand": true
+			}
 		}
 	}
 }

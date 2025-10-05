@@ -33,6 +33,123 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
         item.amount -= 1;
     }
 });
+//amulet
+world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+    if (source.isSneaking &&
+        itemStack.typeId.startsWith("decayed:amulet")) {
+        const equipment = source.getComponent("inventory").container;
+        const cooldown = itemStack.getComponent("cooldown");
+        const swap = itemStack.getDynamicProperty("decayed:swap");
+        if (cooldown.getCooldownTicksRemaining(source) > 0)
+            return;
+        console.warn(itemStack.getDynamicProperty("decayed:swap"));
+        //source.playSound("amulet.swap")
+        cooldown.startCooldown(source);
+        switch (swap) {
+            default:
+                {
+                    itemStack.setDynamicProperty("decayed:swap", 0);
+                }
+                ;
+                break; // red
+            case 0:
+                {
+                    itemStack.setDynamicProperty("decayed:swap", 1);
+                }
+                ;
+                break; // white
+            case 1:
+                {
+                    itemStack.setDynamicProperty("decayed:swap", 2);
+                }
+                ;
+                break; // green
+            case 2:
+                {
+                    itemStack.setDynamicProperty("decayed:swap", undefined);
+                }
+                ;
+                break; // return to cyan
+        }
+        equipment.setItem(source.selectedSlotIndex, itemStack);
+    }
+    else
+        return;
+});
+//binding event / will use later
+/*orld.beforeEvents.playerInteractWithEntity.subscribe(data => {
+    const { itemStack, player, target } = data
+    const family = target.getComponent("type_family")
+
+    if (!player.isSneaking &&
+        itemStack?.typeId === "decayed:amulet") {
+        if (!family ||
+            family?.hasTypeFamily("wither_storm") ||
+            family?.hasTypeFamily("inanimate")
+        ) return
+
+        data.cancel = true
+        if (!itemStack.getDynamicProperty("decayed:amulet_type")) {
+            const random = makeId()
+            itemStack.setDynamicProperty("decayed:amulet_type", random)
+            system.run(() => {
+                player.playSound("amulet.bind")
+                switch (itemStack.getDynamicProperty("decayed:swap")) {
+                    default: { target.setDynamicProperty(`decayed:cyan_target_${random}`, true) }; break // cyan
+                    case 0: { target.setDynamicProperty(`decayed:red_target_${random}`, true) }; break // red
+                    case 1: { target.setDynamicProperty(`decayed:white_target_${random}`, true) }; break // white
+                    case 2: { target.setDynamicProperty(`decayed:green_target_${random}`, true) }; break // green
+                }
+                player.getComponent("equippable").setEquipment(EquipmentSlot.Mainhand, itemStack)
+            })
+        } else {
+            const random = itemStack.getDynamicProperty("decayed:amulet_type")
+            const entities = player.dimension.getEntities().filter(e => e !== target)
+
+            system.run(() => {
+                if (!target.getDynamicProperty(`decayed:cyan_target_${random}`) &&
+                    !target.getDynamicProperty(`decayed:red_target_${random}`) &&
+                    !target.getDynamicProperty(`decayed:white_target_${random}`) &&
+                    !target.getDynamicProperty(`decayed:green_target_${random}`)
+                ) {
+                    player.playSound("amulet.bind")
+                    switch (itemStack.getDynamicProperty("decayed:swap")) {
+                        default: {
+                            entities.forEach(entity => {
+                                entity.setDynamicProperty(`decayed:cyan_target_${random}`, undefined)
+                            })
+                            target.setDynamicProperty(`decayed:cyan_target_${random}`, true)
+                        }; break // cyan
+                        case 0: {
+                            entities.forEach(entity => {
+                                entity.setDynamicProperty(`decayed:red_target_${random}`, undefined)
+                            })
+                            target.setDynamicProperty(`decayed:red_target_${random}`, true)
+                        }; break // red
+                        case 1: {
+                            entities.forEach(entity => {
+                                entity.setDynamicProperty(`decayed:white_target_${random}`, undefined)
+                            })
+                            target.setDynamicProperty(`decayed:white_target_${random}`, true)
+                        }; break // white
+                        case 2: {
+                            entities.forEach(entity => {
+                                entity.setDynamicProperty(`decayed:green_target_${random}`, undefined)
+                            })
+                            target.setDynamicProperty(`decayed:green_target_${random}`, true)
+                        }; break // green
+                    }
+                } else {
+                    player.playSound("amulet.unbind")
+                    target.setDynamicProperty(`decayed:cyan_target_${random}`, undefined)
+                    target.setDynamicProperty(`decayed:red_target_${random}`, undefined)
+                    target.setDynamicProperty(`decayed:white_target_${random}`, undefined)
+                    target.setDynamicProperty(`decayed:green_target_${random}`, undefined)
+                }
+            })
+        }
+    } else return
+})*/
 //////////////////////////////////Book//////////////////////////////////////
 //startup
 world.afterEvents.itemUse.subscribe((event) => {

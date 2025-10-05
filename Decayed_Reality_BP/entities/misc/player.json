@@ -6,6 +6,62 @@
 			"is_spawnable": true,
 			"is_summonable": false,
 			"is_experimental": false,
+			"properties": {
+				"decayed:swap": {
+					"type": "int",
+					"default": 0,
+					"range": [
+						0,
+						3
+					],
+					"client_sync": true
+				},
+				"decayed:blue_glare": {
+					"type": "float",
+					"range": [
+						0.0,
+						1.0
+					],
+					"client_sync": true,
+					"default": 0.0
+				},
+				"decayed:cyan_glare": {
+					"type": "float",
+					"range": [
+						0.0,
+						1.0
+					],
+					"client_sync": true,
+					"default": 0.0
+				},
+				"decayed:green_glare": {
+					"type": "float",
+					"range": [
+						0.0,
+						1.0
+					],
+					"client_sync": true,
+					"default": 0.0
+				},
+				"decayed:white_glare": {
+					"type": "float",
+					"range": [
+						0.0,
+						1.0
+					],
+					"client_sync": true,
+					"default": 0.0
+				},
+				"decayed:red_glare": {
+					"type": "float",
+					"range": [
+						0.0,
+						1.0
+					],
+					"client_sync": true,
+					"default": 0.0
+				}
+			},
 			"animations": {
 				"sickness": "animation.player.sickness"
 			},

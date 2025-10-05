@@ -13,21 +13,30 @@
         "default": "geometry.item_3d_decayed"
       },
       "animations": {
-        "3rd": "animation.star_attachable_3rd",
-        "1st": "animation.star_attachable_1st"
+        "hold": "controller.animation.amulet",
+        "swap_c": "controller.animation.amulet.swap",
+        "swap": "",
+        "swap_rotate": "animation.amulet.swap_rotate",
+        "1st": "animation.star_attachable_1st",
+        "3rd": "animation.star_attachable_3rd"
       },
       "scripts": {
         "initialize": [
           "variable.is_holding_right = 0.0;",
           "variable.is_holding_left = 0.0;"
         ],
+        "pre_animation": [
+          "variable.swap = query.property('decayed:swap');",
+          "variable.b_glare = query.property('decayed:blue_glare');",
+          "variable.c_glare = query.property('decayed:cyan_glare');",
+          "variable.r_glare = query.property('decayed:red_glare');",
+          "variable.w_glare = query.property('decayed:white_glare');",
+          "variable.g_glare = query.property('decayed:green_glare');"
+        ],
         "animate": [
-          {
-            "3rd": "!c.is_first_person"
-          },
-          {
-            "1st": "c.is_first_person"
-          }
+          "hold",
+          "swap_c",
+          "swap"
         ]
       },
       "render_controllers": [

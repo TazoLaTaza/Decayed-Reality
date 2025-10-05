@@ -1,0 +1,51 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.amulet": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"1st"
+					],
+					"transitions": [
+						{
+							"third_person": "!c.is_first_person"
+						}
+					]
+				},
+				"third_person": {
+					"animations": [
+						"3rd"
+					],
+					"transitions": [
+						{
+							"default": "c.is_first_person"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.amulet.swap": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"rotate": "q.cooldown_time_remaining('amulet') > 0.0f"
+						}
+					]
+				},
+				"rotate": {
+					"animations": [
+						"swap_rotate"
+					],
+					"transitions": [
+						{
+							"default": "q.all_animations_finished"
+						}
+					]
+				}
+			}
+		}
+	}
+}

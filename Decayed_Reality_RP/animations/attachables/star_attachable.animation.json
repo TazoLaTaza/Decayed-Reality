@@ -20,6 +20,25 @@
 					"scale": 0.5
 				}
 			}
+		},
+		"animation.amulet.swap": {
+			"loop": true,
+			"bones": {
+				"swap": {
+					"rotation": [0, 0, "query.anim_time * 360"]
+				}
+			}
+		},
+		"animation.amulet.swap_rotate": {
+			"animation_length": 0.25,
+			"bones": {
+				"swap": {
+					"rotation": {
+						"0.0": [0, 0, -90],
+						"0.25": [0, 0, 0]
+					}
+				}
+			}
 		}
 	}
 }

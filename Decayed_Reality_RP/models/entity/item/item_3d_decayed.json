@@ -14,7 +14,12 @@
 				{
 					"name": "item",
 					"pivot": [0, 0, 0],
-					"binding": "q.item_slot_to_bone_name(c.item_slot)",
+					"binding": "q.item_slot_to_bone_name(c.item_slot)"
+				},
+				{
+					"name": "swap",
+					"parent": "item",
+					"pivot": [0, 0, 0],
 					"texture_meshes": [
 						{
 							"texture": "default",

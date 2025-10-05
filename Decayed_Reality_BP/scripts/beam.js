@@ -144,7 +144,7 @@ system.runInterval(() => {
         nearbyEntities.forEach(entity => {
             // Skip certain entity types from being pulled.
             const type = entity.typeId;
-            if (type === "decayed:flaming_wither_skull" ||
+            if (entity.hasComponent("projectile") || // Skip projectiles yadayada
                 type === "minecraft:ender_dragon" ||
                 type === "decayed:storm_head")
                 return;

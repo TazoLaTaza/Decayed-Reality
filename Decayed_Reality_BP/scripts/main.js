@@ -1,17 +1,16 @@
 import { system, world, ItemStack, Entity, Player, BlockTypes } from "@minecraft/server";
 import { ChestUtils } from "ChestUtils";
-import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/server-ui";
-import 'lightBlock';
-import 'Items';
-import 'SpawningStructures';
-import './customComponents/blockComponents';
-import './customComponents/bounciness';
-import './falling_block/startFalling.js';
-import './beam';
-import './rotation';
-import './following';
-import './commandBlock';
-import { Vec3 } from './Vec3.js'; // Custom Vec3 library
+import "./lightBlock";
+import "./Items";
+import "./SpawningStructures";
+import "./customComponents/blockComponents";
+import "./customComponents/bounciness";
+import "./falling_block/startFalling";
+import "./beam";
+import "./rotation";
+import "./following";
+import "./commandBlock";
+import { Vec3 } from "./Vec3"; // Custom Vec3 library
 const overworld = world.getDimension("overworld"); // cache dimension
 const DASH_MIN_DELAY = 40; // 2s
 const DASH_MAX_DELAY = 200; // 3s
@@ -33,7 +32,7 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
     }
     if (ev.id === "decayed:wither_lost_target") {
         activeWithers.delete(ev.sourceEntity.id);
-        // ❌ don't cancel dash — let it finish
+        // ❌ don"t cancel dash — let it finish
     }
     if (ev.id === "decayed:ambience") {
         const wither = event.entity;
@@ -213,58 +212,58 @@ system.runInterval(() => {
 }); // runs every 10 ticks (~0.5s)
 //////////////////////////////////world/////////////////////////////////////////
 // world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-//     if (!initialSpawn || player.getDynamicProperty('joined')) return;
+//     if (!initialSpawn || player.getDynamicProperty("joined")) return
 // 
-//     player.setDynamicProperty('joined', true);
-//     player.runCommand(`function main_stuff`);
-// });
+//     player.setDynamicProperty("joined", true)
+//     player.runCommand(`function main_stuff`)
+// })
 // world.afterEvents.playerSpawn.subscribe(({ player }) => {
 //     system.runTimeout(() => {
 // 
-//         world.sendMessage("§6New ticking area placing started...");
+//         world.sendMessage("§6New ticking area placing started...")
 // 
-//         player.runCommand("tickingarea add circle 100124 269 2 4");
-//         player.runCommand("tickingarea add circle 100123 287 -194 4");
-//         player.runCommand("tickingarea add circle 100173 294 -206 4");
-//         player.runCommand("tickingarea add circle 100075 251 -111 4");
-//         player.runCommand("tickingarea add circle 100146 270 -111 4");
-//         player.runCommand("tickingarea add circle 100216 263 -170 4");
-//         player.runCommand("tickingarea add circle 100102 291 -171 4");
-//         player.runCommand("tickingarea add circle 100052 290 -199 4");
+//         player.runCommand("tickingarea add circle 100124 269 2 4")
+//         player.runCommand("tickingarea add circle 100123 287 -194 4")
+//         player.runCommand("tickingarea add circle 100173 294 -206 4")
+//         player.runCommand("tickingarea add circle 100075 251 -111 4")
+//         player.runCommand("tickingarea add circle 100146 270 -111 4")
+//         player.runCommand("tickingarea add circle 100216 263 -170 4")
+//         player.runCommand("tickingarea add circle 100102 291 -171 4")
+//         player.runCommand("tickingarea add circle 100052 290 -199 4")
 // 
-//         world.sendMessage("§aTicking area placed with success! §6Starting to place structures...");
+//         world.sendMessage("§aTicking area placed with success! §6Starting to place structures...")
 // 
 //         system.runTimeout(() => {
 // 
-//             player.runCommand("execute if block 100052 290 -199 air run structure load mystructure:city_11 100014 200 -256");
-//             player.runCommand("execute if block 100123 287 -194 air run structure load mystructure:city_12 100078 200 -256");
-//             player.runCommand("execute if block 100173 294 -206 air run structure load mystructure:city_13 100142 200 -256");
-//             player.runCommand("execute if block 100208 258 -203 air run structure load mystructure:city14  100206 200 -256");
-//             player.runCommand("execute if block 100050 272 -159 air run structure load mystructure:city_21 100014 200 -192");
-//             player.runCommand("execute if block 100102 291 -171 air run structure load mystructure:city_22 100078 200 -192");
-//             player.runCommand("execute if block 100147 289 -171 air run structure load mystructure:city_23 100142 200 -192");
-//             player.runCommand("execute if block 100216 263 -170 air run structure load mystructure:city_24 100206 200 -192");
-//             player.runCommand("execute if block 100075 251 -111 air run structure load mystructure:city_31 100014 200 -128");
-//             player.runCommand("execute if block 100102 252 -113 air run structure load mystructure:city_32 100078 200 -128");
-//             player.runCommand("execute if block 100146 270 -111 air run structure load mystructure:city_33 100142 200 -128");
-//             player.runCommand("execute if block 100124 269 2 air run structure load mystructure:city_floating_island 100118 200 -5");
+//             player.runCommand("execute if block 100052 290 -199 air run structure load mystructure:city_11 100014 200 -256")
+//             player.runCommand("execute if block 100123 287 -194 air run structure load mystructure:city_12 100078 200 -256")
+//             player.runCommand("execute if block 100173 294 -206 air run structure load mystructure:city_13 100142 200 -256")
+//             player.runCommand("execute if block 100208 258 -203 air run structure load mystructure:city14  100206 200 -256")
+//             player.runCommand("execute if block 100050 272 -159 air run structure load mystructure:city_21 100014 200 -192")
+//             player.runCommand("execute if block 100102 291 -171 air run structure load mystructure:city_22 100078 200 -192")
+//             player.runCommand("execute if block 100147 289 -171 air run structure load mystructure:city_23 100142 200 -192")
+//             player.runCommand("execute if block 100216 263 -170 air run structure load mystructure:city_24 100206 200 -192")
+//             player.runCommand("execute if block 100075 251 -111 air run structure load mystructure:city_31 100014 200 -128")
+//             player.runCommand("execute if block 100102 252 -113 air run structure load mystructure:city_32 100078 200 -128")
+//             player.runCommand("execute if block 100146 270 -111 air run structure load mystructure:city_33 100142 200 -128")
+//             player.runCommand("execute if block 100124 269 2 air run structure load mystructure:city_floating_island 100118 200 -5")
 //             system.runTimeout(() => {
-//                 world.sendMessage("§aStrucutres placed with success! §6Removing strucutre blocks...");
+//                 world.sendMessage("§aStrucutres placed with success! §6Removing strucutre blocks...")
 // 
-//                 player.runCommand("execute if block 100141 260 -129 structure_block run setblock 100141 260 -129 air");
-//                 player.runCommand("execute if block 100077 260 -129 structure_block run setblock 100077 260 -129 air");
-//                 player.runCommand("execute if block 100077 260 -193 structure_block run setblock 100077 260 -193 air");
-//                 player.runCommand("execute if block 100205 260 -193 structure_block run setblock 100205 260 -193 air");
-//                 player.runCommand("execute if block 100205 260 -193 structure_block run setblock 100205 260 -193 air");
+//                 player.runCommand("execute if block 100141 260 -129 structure_block run setblock 100141 260 -129 air")
+//                 player.runCommand("execute if block 100077 260 -129 structure_block run setblock 100077 260 -129 air")
+//                 player.runCommand("execute if block 100077 260 -193 structure_block run setblock 100077 260 -193 air")
+//                 player.runCommand("execute if block 100205 260 -193 structure_block run setblock 100205 260 -193 air")
+//                 player.runCommand("execute if block 100205 260 -193 structure_block run setblock 100205 260 -193 air")
 // 
-//                 world.sendMessage("§aRemoved strucutre blocks!");
-//                 world.sendMessage("§aSky City Procedure Done!");
-//             }, 100);
-//         }, 100);
+//                 world.sendMessage("§aRemoved strucutre blocks!")
+//                 world.sendMessage("§aSky City Procedure Done!")
+//             }, 100)
+//         }, 100)
 // 
-//     }, 100);
+//     }, 100)
 // 
-// });
+// })
 ///////////////////////////////////**Discs**//////////////////////////////////////////////////////////
 system.runInterval(() => {
     if (world.getDynamicProperty("jukeboxes") === undefined) {
@@ -310,7 +309,7 @@ function removeBlockAfterDelay(block) {
 }
 // Listen for the custom script event
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) => {
-    if (id !== 'enderman:tp' || !entity)
+    if (id !== "enderman:tp" || !entity)
         return;
     const storm = overworld.getEntities({ type: "minecraft:ender_dragon" }).find(dragon => {
         const variantComponent = dragon.getComponent("minecraft:variant");
@@ -396,7 +395,7 @@ system.runInterval(() => {
             frequency = config.frequency2;
         }
         else {
-            continue; // Doesn't match s_r or s_l
+            continue; // Doesn"t match s_r or s_l
         }
         let phase = dragonPhases.get(dragon) ?? { x: 0, y: 0, z: 0 };
         const offsetX = Math.sin(phase.x) * config.amplitude.x;
@@ -647,7 +646,7 @@ world.afterEvents.entitySpawn.subscribe(event => {
                     secondBlock.setType("minecraft:air"); // Replace second block with air
                 }
             }
-            // Equip blocks in the entity's hands
+            // Equip blocks in the entity"s hands
             if (firstBlockId) {
                 system.run(() => {
                     entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${firstBlockId}`);
@@ -661,27 +660,27 @@ world.afterEvents.entitySpawn.subscribe(event => {
         }, 1); // Short delay for stability
     }, 2);
 });
-//Script For The command block's visuals - makeradam
+//Script For The command block"s visuals - makeradam
 //world.beforeEvents.worldInitialize.subscribe((event => {
-//    event.blockComponentRegistry.registerCustomComponent('decayed:command_block', {
+//    event.blockComponentRegistry.registerCustomComponent("decayed:command_block", {
 //        onTick(event) {
-//            const block = event.block;
-//            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`);
+//            const block = event.block
+//            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`)
 //        }
-//    });
-//});
+//    })
+//})
 //world.beforeEvents.itemUse.subscribe((event) => {
-//  const { itemStack, source } = event;
-//  if (!source || !source.isPlayer()) return;
+//  const { itemStack, source } = event
+//  if (!source || !source.isPlayer()) return
 //  if (itemStack.typeId === "decayed:ivor_guide_book") {
 //    const form = new ModalFormData()
-//      .title("Ivor's Guide Book")
-//      .body("//Test//");
+//      .title("Ivor"s Guide Book")
+//      .body("//Test//")
 //    form.show(source).catch((error) => {
-//      console.warn("Error showing form: " + error);
-//    });
+//      console.warn("Error showing form: " + error)
+//    })
 //  }
-//});
+//})
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     if (!initialSpawn)
         return;
