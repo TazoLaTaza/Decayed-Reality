@@ -39,6 +39,14 @@
             "minecraft:collision_box": {
                 "width": 0.1,
                 "height": 0.1
+            },
+			"minecraft:rideable":{
+                  "seat_count":1,
+				  "family_types":[
+					  "player"
+				  ],
+				  "interact_text":"",
+				  "seats":{"position":[0,0.5,0]}
             }
         },
 		  "events": {
