@@ -6,13 +6,18 @@
 				"identifier": "geometry.super_tnt",
 				"texture_width": 16,
 				"texture_height": 16,
-				"visible_bounds_width": 2,
+				"visible_bounds_width": 3,
 				"visible_bounds_height": 2.5,
 				"visible_bounds_offset": [0, 0.75, 0]
 			},
 			"bones": [
 				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
 					"name": "bb_main",
+					"parent": "root",
 					"pivot": [0, 0, 0],
 					"cubes": [
 						{
@@ -355,6 +360,7 @@
 				},
 				{
 					"name": "bone",
+					"parent": "root",
 					"pivot": [-1, 6, -7],
 					"cubes": [
 						{
@@ -409,6 +415,7 @@
 				},
 				{
 					"name": "bone2",
+					"parent": "root",
 					"pivot": [7, 6, -1],
 					"rotation": [0, -90, 0],
 					"cubes": [
@@ -464,6 +471,7 @@
 				},
 				{
 					"name": "bone3",
+					"parent": "root",
 					"pivot": [1, 6, 7],
 					"rotation": [0, 180, 0],
 					"cubes": [
@@ -519,6 +527,7 @@
 				},
 				{
 					"name": "bone4",
+					"parent": "root",
 					"pivot": [-7, 6, 1],
 					"rotation": [0, 90, 0],
 					"cubes": [

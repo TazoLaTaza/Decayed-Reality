@@ -1,0 +1,64 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "misc:primed_supertnt",
+			"materials": {
+				"default": "spider",
+				"charged": "charged_creeper",
+				"command_block_glow": "tractor_beam"
+			},
+			"textures": {
+				"default": "textures/blocks/obj_tntSuperA",
+				"heartbeat": "textures/blocks/obj_tntSuperA_heartbeat"
+			},
+			"scripts": {
+				"scale": "1.0",
+				"pre_animation": [
+                    "variable.death_effect_duration = 230.0;",
+                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
+				],
+			"animate": [
+				    "tick",
+					"particle",
+					"c_is_floating",
+					{
+						"glow_pulsate": "query.is_alive"
+					}
+				],
+                "should_update_bones_and_effects_offscreen": true
+			},
+			"animations": {
+				"tick": "animation.primed_supertnt.idle",
+				"floating": "animation.primed_formidibomb.floating",
+				"particle": "animation.primed_supertnt.particle",
+				"c_is_floating": "controller.animation.primed_formidibomb.is_floating",
+				"glow_pulsate": "animation.wither_admin.glow_pulsate"
+ 
+			},
+			"particle_effects": {
+				"supertnt_glow": "decayed:supertnt_glow",
+				"formidibomb_spawn": "decayed:fbomb_smoke_spawn",		
+				"formidibomb_fuse": "decayed:formidibomb_fuse"
+			},
+                        "sound_effects": {
+	     	             "fuse": "block.bomb_fuse.loop",
+	     	             "ringing_aftermath": "block.bomb_ringing.aftermath",
+	     	             "fire": "block.bomb_fire.aftermath",
+	     	             "ambience_aftermath": "block.bomb_ambience.aftermath"
+                         },
+	 		"geometry": {
+				"default": "geometry.super_tnt_primed"
+			},
+			"render_controllers": [
+				{
+					"controller.render.primed_formidibomb": "!query.is_angry"
+				},
+				{
+					"controller.render.primed_supertnt_heartbeat": "query.is_alive"
+				}
+			]
+		}
+	}
+}

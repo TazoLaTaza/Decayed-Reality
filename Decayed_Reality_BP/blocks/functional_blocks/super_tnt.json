@@ -12,7 +12,7 @@
             "minecraft:material_instances": {
                 "*": {
                     "texture": "super_tnt",
-                    "render_method": "alpha_test"
+                    "render_method": "opaque"
                 }
             },
             "minecraft:flammable": {
