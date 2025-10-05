@@ -1,0 +1,69 @@
+{
+    "format_version": "1.21.50",
+    "minecraft:entity": {
+        "description": {
+            "identifier": "misc:beam",
+            "is_summonable": true,
+            "is_spawnable": false
+        },
+	  	"component_groups": {
+			"despawn": {
+				"minecraft:instant_despawn": {}
+		  	},
+          "stop": {
+            "minecraft:timer": {
+              "time": 3,
+              "time_down_event": {
+                "event": "despawn"
+               }
+             }
+           }
+        },
+        "components": {
+            "minecraft:type_family": {
+                "family": ["target"]
+            },
+            "minecraft:health": {
+                "value": 255550,
+                "max": 255550
+            },
+            "minecraft:timer": {
+              "time": 4,
+              "time_down_event": {
+                "event": "tag"
+               }
+            },
+            "minecraft:movement": {
+                "value": 0
+            },
+            "minecraft:collision_box": {
+                "width": 0.1,
+                "height": 0.1
+            }
+        },
+		  "events": {
+	  		"despawn": {
+	        			"add": {
+	  				"component_groups":
+                 [
+				  		"despawn"
+			  		]
+			  	}
+	    	},
+	  		"tag": {
+     			"queue_command": {
+	  				"command":
+                 [
+				  		"tag @s add stop"
+			  		]
+			  	},
+	        	"add": {
+	  				"component_groups":
+                 [
+				  		"stop"
+			  		]
+			  	}
+	    	}
+       }
+    }
+}
