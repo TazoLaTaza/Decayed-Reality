@@ -272,6 +272,11 @@
 						"event": "shoot"
 					}
 				},
+				"minecraft:boss": {
+					"name": "wither_storm",
+					"hud_range": 125,
+					"should_darken_sky": true
+				},
 				"minecraft:breathable": {
 					"breathes_air": true,
 					"breathes_solids": true,
@@ -280,6 +285,11 @@
 				},
 				"minecraft:movement.basic": {
 					"max_turn": 1
+				},
+				"minecraft:boss": {
+					"name": "Wither_Storm",
+					"hud_range": 125,
+					"should_darken_sky": true
 				},
 				"minecraft:behavior.look_at_target": {
 					"priority": 4,
