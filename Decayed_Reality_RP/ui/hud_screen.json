@@ -46,7 +46,6 @@
   "beam": {
     "type": "image",
     "texture": "textures/ui/beam_overlay",
-    "offset":[],
     "fill": true,
     "$fit_to_width": true,
     "anchor_from": "center",
@@ -56,16 +55,17 @@
 			"100%",
 			"100%"
 		],
-    "bindings": [
-      {
-        "binding_name": "#hud_title_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#hud_title_text_string = '§b§e§a§m')",
-        "target_property_name": "#visible"
-      }
-    ]
+"bindings": [
+  {
+    "binding_type": "global",
+    "binding_name": "#hud_title_text_string"
+  },
+  {
+    "binding_type": "view",
+    "source_property_name": "(#hud_title_text_string = 'sickness') or (#hud_title_text_string = 'effects5') or (#hud_title_text_string = 'effects4_1') or (#hud_title_text_string = 'effects4_2') or (#hud_title_text_string = 'effects4_3') or (#hud_title_text_string = 'effects4_5') or (#hud_title_text_string = 'effects3_1') or (#hud_title_text_string = 'effects3_2') or (#hud_title_text_string = 'effects3_5') or (#hud_title_text_string = 'effects3_6') or (#hud_title_text_string = 'effects3_7') or (#hud_title_text_string = 'effects3_10') or (#hud_title_text_string = 'effects2_1') or (#hud_title_text_string = 'effects2_5') or (#hud_title_text_string = 'effects2_7') or (#hud_title_text_string = 'effects2_8')",
+    "target_property_name": "#visible"
+  }
+]
   },
   "effect_panel": {
     "type": "panel",
@@ -121,16 +121,16 @@
       }
     ]
   },
-  "beam_factory": {
-    "type": "panel",
-    "orientation": "vertical",
-    "factory": {
+"beam_factory": {
+  "type": "stack_panel",
+  "orientation": "vertical",
+  "factory": {
     "name": "hud_title_text_factory",
     "control_ids": {
       "hud_title_text": "beam@hud.beam"
-      }
     }
-  },
+  }
+},
   "effect_panel_factory": {
     "type": "panel",
     "factory": {
@@ -140,6 +140,7 @@
       }
     }
   },
+  
   "boss_health_grid_base": {
     "type": "grid",
     "grid_dimension_binding": "#boss_grid_dimension",
