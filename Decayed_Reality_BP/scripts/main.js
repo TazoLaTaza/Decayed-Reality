@@ -611,7 +611,6 @@ world.afterEvents.entitySpawn.subscribe(event => {
     // Run the /spreadplayers command first
     // I added 2 spreadplayers one for the basic clusters and one for the beam ones
     system.runTimeout(() => {
-        entity.runCommand(`execute as @s[tag=!beam] run spreadplayers ~ ~ 10 40 @s`);
         entity.runCommand(`execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s`);
         const detectTwoBlocks = Math.random() < 0.3; // 30% chance
         system.runTimeout(() => {

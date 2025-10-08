@@ -1,0 +1,26 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:jigsaw": {
+		"description": {
+			"identifier": "jigsaw:flesh_deposit"
+		},
+		"heightmap_projection": "world_surface",
+"start_height": {
+  "type": "constant",
+  "value": { 
+     "absolute": 10 
+  }
+}, 
+		//how above or down below the level specified in highmap projection that the structure will spawn at
+    "max_distance_from_center": {
+        "horizontal": 1,
+        "vertical": 1
+    },
+		"dimension_padding": 0, //how close a piece can get to the world height and depth limits before being not allowed to generate
+		"pool_aliases": [], //special template pool features to determine how they are used. Can be empty.
+		"max_depth": 1, //how many jigsaws will be placed in a row before the stucture terminates
+		"start_pool": "jigsaw:flesh_deposit", //what pool the game calls first
+		"step": "underground_structures",
+		"terrain_adaptation": "none"
+	}
+}

@@ -1,4 +1,4 @@
-spreadplayers ~ ~ 20 41 @s
+
 tp @s ~ ~-0.1 ~
 playsound mob.block.cluster @a[r=24] ~ ~ ~
 execute as @s at @s positioned ~ ~ ~ if block ~ ~-1 ~ air run replaceitem entity @s slot.weapon.mainhand 0 black_wool 1

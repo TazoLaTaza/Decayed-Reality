@@ -1,4 +1,4 @@
-{ //command
+{ 
 	"format_version": "1.14.0",
 	"sound_definitions": {
 		"mob.wither_storm.tractor_beam.activate": {
@@ -958,6 +958,110 @@
 			"sounds": [
 				"sounds/bomb/formidibomb_loopintense"
 			]
-		}
+		},
+		        "ambient.cave.wind": {
+            "category": "ambient",
+            "sounds": [
+                {
+                    "name": "sounds/misc/cave_wind",
+                    "is3D": false
+                }
+            ]
+        },
+		 "bowels.ambient": {
+            "category": "ambient",
+            "sounds": [
+                {
+                    "name": "sounds/misc/bowels_bite",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_bite_1",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_hurt",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_1",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_2",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_3",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_4",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_5",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_6",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_7",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_8",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_mood_9",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_roar",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_roar_1",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_shoot",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_shoot_1",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/bowels_shoot_2",
+                    "is3D": false
+                }
+            ]
+        },
+
+		        "ambient.world.rumble": {
+            "category": "ambient",
+            "sounds": [
+                {
+                    "name": "sounds/misc/earth_rumble",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/earth_rumble_1",
+                    "is3D": false
+                },
+                {
+                    "name": "sounds/misc/earth_rumble_2",
+                    "is3D": false
+                }
+            ]
+        }
 	}
 }
