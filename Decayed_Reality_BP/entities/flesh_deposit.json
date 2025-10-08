@@ -121,12 +121,13 @@
 					{
 						"queue_command": {
 							"command": [
+								"structure load storm_chunk_a ~ ~ ~",
+								"place structure jigsaw:flesh_deposit ~ ~ ~ true",
 								"summon decayed:storm_explosion_mini",
 			                    "camerashake add @a[r=255] 0.05 2 positional",
 							    "particle decayed:explosion_shockwave",
 								"particle decayed:ring_explosion_smoke",
 					            "particle decayed:tormented_explosion",
-								"structure load storm_chunk_a ~~~",
 								"kill @s"
 							]
 						},

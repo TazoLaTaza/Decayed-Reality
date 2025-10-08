@@ -11,12 +11,7 @@
 			"textures": [
 				"texture.default"
 			],
-      "overlay_color": {
-        "r": "1.0 - (0.4 * variable.death_alpha)", 
-        "g": "1.0 - (0.7 * variable.death_alpha)",  
-        "b": "1.0 - (0.4 * variable.death_alpha)", 
-        "a": "1.0 - (0.9 * variable.death_alpha)"  
-      },
+"light_color_multiplier": "query.hurt_time > 0 ? 0.0 : (20.0 - ( -15 * (variable.death_alpha > 1.0 ? 1.0 : variable.death_alpha)))",
 			"is_hurt_color": {
 				"r": 0,
 				"g": 0,
