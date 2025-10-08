@@ -1,15 +1,93 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
-		"animation.flesh_deposit.rotate": {
+		"animation.flesh_deposit.variation1": {
 			"loop": true,
+			"animation_length": 31.7083,
 			"bones": {
-				"body": {
-					"rotation": [
-						"v.z_rot",
-						0,
-						"v.x_rot"
-					]
+				"var2": {
+					"scale": 0
+				},
+				"var3": {
+					"scale": 0
+				},
+				"var4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.flesh_deposit.variation2": {
+			"loop": true,
+			"animation_length": 23.7917,
+			"bones": {
+				"var1": {
+					"scale": 0
+				},
+				"var3": {
+					"scale": 0
+				},
+				"var4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.flesh_deposit.variation3": {
+			"loop": true,
+			"animation_length": 27.0833,
+			"bones": {
+				"var1": {
+					"scale": 0
+				},
+				"var2": {
+					"scale": 0
+				},
+				"var3": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.flesh_deposit.variation6": {
+			"loop": true,
+			"animation_length": 25,
+			"bones": {
+				"var1": {
+					"scale": 0
+				},
+				"var2": {
+					"scale": 0
+				},
+				"var3": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.flesh_deposit.variation4": {
+			"loop": true,
+			"animation_length": 21.5,
+			"bones": {
+				"var1": {
+					"scale": 0
+				},
+				"var2": {
+					"scale": 0
+				},
+				"var4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.flesh_deposit.variation5": {
+			"loop": true,
+			"animation_length": 20.0833,
+			"bones": {
+				"var1": {
+					"scale": 0
+				},
+				"var2": {
+					"scale": 0
+				},
+				"var4": {
+					"position": [0, 32, 0]
 				}
 			}
 		}

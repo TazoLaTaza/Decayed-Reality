@@ -8,6 +8,9 @@
 			"is_experimental": false
 		},
 		"component_groups": {
+						"despawn": {
+				"minecraft:instant_despawn": {}
+			},
 			"custom:on_ground": {
 				"minecraft:collision_box": {
 					"width": 0,
@@ -67,6 +70,10 @@
 					}
 				]
 			},
+			"minecraft:on_death": {
+				"event": "death",
+				"target": "self"
+			},
 			"minecraft:despawn": {
 				"filters": {
 					"all_of": [
@@ -86,6 +93,13 @@
 			}
 		},
 		"events": {
+						"death": {
+				"add": {
+					"component_groups": [
+						"despawn"
+					]
+				}
+			},
 			"falling_block:on_ground": {
 				"filters": {
 					"any_of": [
@@ -107,212 +121,16 @@
 					{
 						"queue_command": {
 							"command": [
-								"structure load stormflesh1 ~~~",
-								"tp @s 999999 999 999999",
+								"summon decayed:storm_explosion_mini",
+			                    "camerashake add @a[r=255] 0.05 2 positional",
+							    "particle decayed:explosion_shockwave",
+								"particle decayed:ring_explosion_smoke",
+					            "particle decayed:tormented_explosion",
+								"structure load storm_chunk_a ~~~",
 								"kill @s"
 							]
 						},
 						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh2 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh3 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh4 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh5 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh6 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh7 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh8 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh9 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh10 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 5
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh11 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 4
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh12 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 3
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh13 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 3
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh14 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 3
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh15 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 3
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh16 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 3
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh17 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 2
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh18 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 2
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh19 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 2
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh20 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 1
-					},
-					{
-						"queue_command": {
-							"command": [
-								"structure load stormflesh21 ~~~",
-								"tp @s 999999 999 999999",
-								"kill @s"
-							]
-						},
-						"weight": 1
 					}
 				]
 			}

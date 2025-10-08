@@ -1,0 +1,136 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:template_pool": {
+		"description": {
+			"identifier": "jigsaw:flesh_deposit"
+		},
+		"elements": [
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_a",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_b",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_c",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_d",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_e",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_f",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_g",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_h",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_i",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_j",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_k",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_l",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_n",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			},
+			{
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "storm_chunk_m",
+					"processors": "jigsaw:decay"
+				},
+				"projection": "rigid",
+				"weight": 1
+			}
+		]
+	}
+}

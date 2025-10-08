@@ -7,16 +7,22 @@
 				"default": "entity_alphatest"
 			},
 			"textures": {
-				"default": "textures/entity/wither_storm_death"
+				"default": "textures/entity/decayed_stuff/flesh_cluster"
 			},
 			"geometry": {
-				"default": "geometry.flesh_deposit"
+				"default": "geometry.flesh_cluster"
 			},
 			"render_controllers": [
 				"controller.render.flesh_deposit"
 			],
 			"animations": {
-				"rotate": "animation.flesh_deposit.rotate"
+				"rotate": "animation.flesh_deposit.rotate",
+				"select_variation": "controller.animation.flesh_deposit",
+				"variation1": "animation.flesh_deposit.variation1",
+				"variation2": "animation.flesh_deposit.variation2",
+				"variation3": "animation.flesh_deposit.variation3",
+				"variation4": "animation.flesh_deposit.variation4",
+				"variation5": "animation.flesh_deposit.variation5"
 			},
 			"scripts": {
 				"initialize": [
@@ -26,6 +32,8 @@
 					"v.x_dir = 0; v.z_dir = 0;"
 				],
 				"pre_animation": [
+					"variable.death_effect_duration = 20;",
+"variable.death_alpha = (1.0 - (math.floor(query.life_time * 20) + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"v.y_delta = Math.abs(q.position(1) - v.y_prev_pos); v.y_prev_pos = q.position(1);",
 					"v.y_lerped = Math.lerp(v.y_speed, 0, v.deceleration_rate/2);",
 					"v.y_speed = v.y_lerped > v.y_delta/7.5 ? v.y_lerped : v.y_delta/7.5;",
@@ -41,7 +49,8 @@
 					"v.x_rot = v.x_rot + v.x_speed * v.rot_rate;"
 				],
 				"animate": [
-					"rotate"
+					"rotate",
+					"select_variation"
 				],
 				"should_update_bones_and_effects_offscreen": true
 			}

@@ -1,0 +1,90 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.debris_ring": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"debris_ring"
+					]
+				}
+			}
+		},
+		"controller.animation.flesh_deposit": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"variation1": "math.random_integer(0,4) == 0"
+						},
+						{
+							"variation2": "math.random_integer(0,4) == 2"
+						},
+						{
+							"variation3": "math.random_integer(0,4) == 3"
+						},
+						{
+							"variation4": "math.random_integer(0,4) == 1"
+						},
+						{
+							"variation5": "math.random_integer(0,4) == 1"
+						}
+					]
+				},
+				"variation1": {
+					"animations": [
+						"variation1"
+					],
+					"transitions": [
+						{
+							"default": "query.all_animations_finished"
+						}
+					],
+					"blend_transition": 0.5
+				},
+				"variation2": {
+					"animations": [
+						"variation2"
+					],
+					"transitions": [
+						{
+							"default": "query.all_animations_finished"
+						}
+					]
+				},
+				"variation3": {
+					"animations": [
+						"variation3"
+					],
+					"transitions": [
+						{
+							"default": "query.all_animations_finished"
+						}
+					]
+				},
+					"variation4": {
+					"animations": [
+						"variation4"
+					],
+					"transitions": [
+						{
+							"default": "query.all_animations_finished"
+						}
+					]
+				},
+								"variation5": {
+					"animations": [
+						"variation5"
+					],
+					"transitions": [
+						{
+							"default": "query.all_animations_finished"
+						}
+					]
+				}
+			}
+		}
+	}
+}
