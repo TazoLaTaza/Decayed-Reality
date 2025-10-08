@@ -10,7 +10,6 @@ world.afterEvents.playerPlaceBlock.subscribe(({ block, dimension }) => {
             z: bLoc.z + 0.5
         });
     }
-    catch (error) {
-        console.warn(`[commandBlock.js] Error executing ${error}`);
+    catch (e) {
     }
 });
