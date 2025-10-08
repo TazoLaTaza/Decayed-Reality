@@ -10,6 +10,7 @@ import "./beam";
 import "./rotation";
 import "./following";
 import "./commandBlock";
+import "./floatingChunks.js";
 import { Vec3 } from "./Vec3"; // Custom Vec3 library
 const overworld = world.getDimension("overworld"); // cache dimension
 const DASH_MIN_DELAY = 40; // 2s
