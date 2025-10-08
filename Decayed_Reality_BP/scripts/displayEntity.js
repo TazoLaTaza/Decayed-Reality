@@ -3,7 +3,7 @@ import { system } from "@minecraft/server";
 const DISPLAY_ENTITY_TYPE = "decayed:cluster";
 
 /**
- * Spawns an invisible armor stand to display a block.
+ * Spawns an entity to display a block.
  * @param {import("@minecraft/server").Dimension} dimension The dimension to spawn the entity in.
  * @param {import("@minecraft/server").Vector3} location The location to spawn the display entity.
  * @param {string} itemTypeId The type ID of the block/item to display.
