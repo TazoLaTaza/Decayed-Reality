@@ -15,7 +15,7 @@
       "animations": {
         "hold": "controller.animation.amulet",
         "swap_c": "controller.animation.amulet.swap",
-        "swap": "",
+        "swap": "animation.amulet.swap",
         "swap_rotate": "animation.amulet.swap_rotate",
         "1st": "animation.star_attachable_1st",
         "3rd": "animation.star_attachable_3rd"

@@ -21,14 +21,6 @@
 				}
 			}
 		},
-		"animation.amulet.swap": {
-			"loop": true,
-			"bones": {
-				"swap": {
-					"rotation": [0, 0, "query.anim_time * 360"]
-				}
-			}
-		},
 		"animation.amulet.swap_rotate": {
 			"animation_length": 0.25,
 			"bones": {
@@ -37,6 +29,14 @@
 						"0.0": [0, 0, -90],
 						"0.25": [0, 0, 0]
 					}
+				}
+			}
+		},
+		"animation.amulet.swap": {
+			"loop": true,
+			"bones": {
+				"swap": {
+					"rotation": [0, 0, "variable.swap == 0 ? 0 : variable.swap == 1 ? 90 : variable.swap == 2 ? 180 : -90"]
 				}
 			}
 		}

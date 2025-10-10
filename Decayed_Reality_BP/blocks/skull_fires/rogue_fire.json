@@ -15,24 +15,23 @@
             "minecraft:light_dampening": 0,
             "minecraft:light_emission": 15,
             "minecraft:collision_box": false,
-            "minecraft:selection_box": {
-                "origin": [
-                    -8.0,
-                    0.0,
-                    -8.0
+            "minecraft:selection_box": true,
+            "minecraft:tick": {
+                "interval_range": [
+                    10,
+                    10
                 ],
-                "size": [
-                    16.0,
-                    16.0,
-                    16.0
-                ]
+                "looping": true
             },
+            "minecraft:custom_components": [
+                "decayed:fire"
+            ],
             "minecraft:material_instances": {
                 "*": {
                     "texture": "rogue_fire",
-                                        "ambient_occlusion": false,
+                    "ambient_occlusion": false,
                     "render_method": "alpha_test",
-                            "face_dimming": false
+                    "face_dimming": false
                 }
             },
             "tag:stone": {}

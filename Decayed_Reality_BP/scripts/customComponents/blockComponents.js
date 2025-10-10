@@ -1,16 +1,34 @@
-import { world, system } from '@minecraft/server';
-import { jukeboxManager } from '../jukebox/jukeboxManager';
+import { world } from "@minecraft/server";
+import { jukeboxManager } from "../jukebox/jukeboxManager";
 const blockComponents = [
     {
         id: "moremusicdiscs:jukebox",
         data: {
-            onPlayerInteract: (data) => {
+            onPlayerInteract: data => {
                 jukeboxManager.interactWithJukebox(data.block, data.player);
             },
-            onPlayerDestroy: (data) => {
+            onPlayerDestroy: data => {
                 jukeboxManager.breakJukebox(data);
             },
-            onPlace: (data) => { }
+            onPlace: data => { }
+        }
+    },
+    {
+        id: "decayed:fire",
+        data: {
+            onTick: data => {
+                const entities = data.block.dimension.getEntitiesAtBlockLocation(data.block.location);
+                entities.forEach(entity => {
+                    entity.setOnFire(7);
+                    if (entity.typeId === "minecraft:item") {
+                        const itemId = entity.getComponent("minecraft:item").itemStack.typeId;
+                        if (itemId.includes("nether_star") ||
+                            itemId.includes("netherite"))
+                            return; // Items that can't be removed by fire
+                        entity.remove();
+                    }
+                });
+            }
         }
     }
 ];

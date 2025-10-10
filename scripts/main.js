@@ -10,7 +10,8 @@ import "./beam"
 import "./rotation"
 import "./following"
 import "./commandBlock"
-import "./amulet.js"
+import "./floatingChunks"
+import "./amulet"
 
 import { Vec3 } from "./Vec3"  // Custom Vec3 library
 
@@ -746,7 +747,6 @@ world.afterEvents.entitySpawn.subscribe(event => {
     // Run the /spreadplayers command first
     // I added 2 spreadplayers one for the basic clusters and one for the beam ones
     system.runTimeout(() => {
-        entity.runCommand(`execute as @s[tag=!beam] run spreadplayers ~ ~ 10 40 @s`)
         entity.runCommand(`execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s`)
         const detectTwoBlocks = Math.random() < 0.3 // 30% chance
 
@@ -803,37 +803,6 @@ world.afterEvents.entitySpawn.subscribe(event => {
     }, 2)
 })
 
-
-
-
-//Script For The command block"s visuals - makeradam
-//world.beforeEvents.worldInitialize.subscribe((event => {
-
-//    event.blockComponentRegistry.registerCustomComponent("decayed:command_block", {
-//        onTick(event) {
-//            const block = event.block
-
-//            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`)
-//        }
-//    })
-//})
-
-//world.beforeEvents.itemUse.subscribe((event) => {
-//  const { itemStack, source } = event
-
-//  if (!source || !source.isPlayer()) return
-
-//  if (itemStack.typeId === "decayed:ivor_guide_book") {
-
-//    const form = new ModalFormData()
-//      .title("Ivor"s Guide Book")
-//      .body("//Test//")
-
-//    form.show(source).catch((error) => {
-//      console.warn("Error showing form: " + error)
-//    })
-//  }
-//})
 
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     if (!initialSpawn) return

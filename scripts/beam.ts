@@ -1,82 +1,31 @@
 import {
-    world, system,
-    Entity, Vector3, //VectorXZ, 
-    Player, GameMode
+    world, system, Player, GameMode,
+    Entity, Vector3, Block
 } from "@minecraft/server"
+import { createDisplayEntity } from "./displayEntity"
+import { Vec3 } from "./Vec3"
 
+const SHORT_DURATION_THRESHOLD = 20 // Ticks for single block pickup (1 second)
+const LONG_DURATION_THRESHOLD = 60  // Ticks for chunk pickup (3 seconds)
+const MAX_BEAM_DISTANCE = 60        // Max distance the beam can reach
+const CHUNK_RADIUS = 1              // Radius for chunk pickup (1 = 3x3x3)
+const COS_THRESHOLD = Math.cos(6 * Math.PI / 180) // For entity pulling
 
-/**
- * @author Refracted - Stella 
- * @remarks
- * i am so tired
- * WHERE DID ARTHUR HALLUCINATED THOSE INVALID METHODS FROM OMFG
- * give freedom ~ give me fire ~ give me sleeping ~ or i will die~
- * setVelocity is but a blissful dream~~~~~~
- * 
-dunno if this is gonna be used later but yebadabadoo - persom
-export class Vector {
-    x: number
-    y: number
-    z: number
+const IGNORED_BLOCKS = [
+    "minecraft:air", "minecraft:water", "minecraft:flowing_water",
+    "minecraft:lava", "minecraft:flowing_lava", "minecraft:fire",
+    "minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame"
+]
 
+// Using a Map to track multiple storm heads independently
+const targetedBlocks: Map<string, { block: Block, duration: number }> = new Map() // Map<stormHeadId, { block, duration }>
 
-    constructor(x: number, y: number, z: number) {
-        this.x = x
-        this.y = y
-        this.z = z
-    }
-
-    // Create a vector from two points
-    static fromPoints(start: Vector3, end: Vector3): Vector {
-        return new Vector(end.x - start.x, end.y - start.y, end.z - start.z)
-    }
-
-    // Calculate the length (magnitude) of the vector
-    magnitude(): number {
-        return Math.sqrt(this.x ** 2 + this.y ** 2 + this.z ** 2)
-    }
-
-    // Normalize the vector (convert to unit length)
-    normalize(): Vector {
-        const length = this.magnitude()
-        if (length === 0) return new Vector(0, 0, 0)
-        return new Vector(this.x / length, this.y / length, this.z / length)
-    }
-
-    // Scale the vector by a given factor
-    scale(factor: number): Vector3 {
-        return new Vector(this.x * factor, this.y * factor, this.z * factor)
-    }
-
-    // Add another vector to this one
-    add(vector: Vector3): Vector {
-        return new Vector(this.x + vector.x, this.y + vector.y, this.z + vector.z)
-    }
-
-    // Calculate dot product with another vector
-    dot(vector: Vector3): number {
-        return this.x * vector.x + this.y * vector.y + this.z * vector.z
-    }
-
-    // Calculate the angle between two vectors (in degrees)
-    angleTo(vector: Vector): number {
-        const dot = this.dot(vector)
-        const magProduct = this.magnitude() * vector.magnitude()
-        if (magProduct === 0) return 0
-        return Math.acos(dot / magProduct) * (180 / Math.PI)
-    }
-} */
 
 /**
  * Pulls non-player entities toward a target location using applyImpulse.
- *
- * @param {Entity} entity - The entity to pull.
- * @param {Vector3} target - The target location.
- * @param {number} strength - The magnitude of the impulse.
  */
-function pullEntityWithVelocity(entity: Entity, target: Vector3, strength: number = 0.2): void {
+function pullEntityWithVelocity(entity: Entity, target: Vector3, strength: number = 0.2) {
     const eLoc = entity.location
-
     // Calculate direction vector from entity to target
     const direction: Vector3 = {
         x: target.x - eLoc.x,
@@ -85,111 +34,121 @@ function pullEntityWithVelocity(entity: Entity, target: Vector3, strength: numbe
     }
 
     // Normalize the direction vector
-    const length = Math.sqrt(direction.x ** 2 + direction.y ** 2 + direction.z ** 2)
-    if (length === 0) return // Prevent division by zero
+    const length = new Vec3(direction).magnitude()
+    if (length === 0)
+        return // Prevent division by zero
 
     direction.x /= length
     direction.y /= length
     direction.z /= length
 
     // Scale the direction vector by the strength (with a slight boost on Y-axis)
-    const impulseVector = {
+    const impulseVector: Vector3 = {
         x: direction.x * strength,
         y: direction.y * strength * 1.2, // Slightly stronger Y-axis pull
         z: direction.z * strength
     }
-
     try {
-        // Apply the impulse to the entity (WHERE DID ARTHOR GET SETVELOCITY FROM. IT DOES NOT EXIST)
+        // Apply the impulse to the entity
         entity.clearVelocity()
         entity.applyImpulse(impulseVector)
-    } catch (error) {
+    }
+    catch (error) {
         console.warn(`Failed to apply impulse for ${entity.typeId}: ${error}`)
     }
 }
 
-
-/* Function to pull players using knockback
-function pullPlayerWithKnockback(player: Player, target: Vector3, strength: number = 0.3): void {
-    const pLoc = player.location
-
-    // Calculate XZ direction
-    const dXZ = {
-    x:target.x - pLoc.x,
-    z:target.z - pLoc.z
-    }
-    const dy = target.y - pLoc.y
-
-    const length = Math.sqrt(dx * dx + dz * dz)
-    if (length === 0) return
-
-    const direction = {
-        x: dx / length, // Negative = pull
-        z: dz / length
-    }
-
-    const verticalStrength = Math.max(0.025, dy * 0.025)
-
-    player.applyKnockback(direction, verticalStrength)
-}*/
-
-
-// Precompute cosine of 6° (threshold for angle within ±6°)
-// cos(6°) ≈ 0.99452
-const COS_THRESHOLD = Math.cos(6 * Math.PI / 180)
-
-// Cache the overworld dimension outside the interval loop
-
 system.runInterval(() => {
     const overworld = world.getDimension("minecraft:overworld")
-    // Get only storm heads of type "minecraftstorymode:storm_head"
     const stormHeads = overworld.getEntities({ type: "decayed:storm_head" })
 
-    stormHeads.forEach(stormHead => {
-        // If the storm head has the "sheared" component, skip it.
-        if (stormHead.hasComponent("minecraft:is_sheared")) return
+    for (const stormHead of stormHeads) {
+        if (stormHead.hasComponent("minecraft:is_sheared")) {
+            // If sheared, ensure it's not being tracked
+            if (targetedBlocks.has(stormHead.id))
+                targetedBlocks.delete(stormHead.id);
 
-        // Cache storm head's current view direction and location
-        const viewDir = stormHead.getViewDirection()  // Assume this is normalized
+            continue
+        }
+
+        const viewDir = stormHead.getViewDirection()
         const sLoc = stormHead.location
 
-        // Get nearby entities (within 60 blocks) once per storm head
-        const nearbyEntities = stormHead.dimension.getEntities({
-            location: sLoc,
-            maxDistance: 60
-        })
-
+        // --- ENTITY PULLING LOGIC (Original) ---
+        const nearbyEntities = stormHead.dimension.getEntities({ location: sLoc, maxDistance: 60 })
         nearbyEntities.forEach(entity => {
-            // Skip certain entity types from being pulled.
             const type = entity.typeId
-            if (
-                entity.hasComponent("projectile") || // Skip projectiles yadayada
-                type === "minecraft:ender_dragon" ||
-                type === "decayed:storm_head"
-            ) return
+            if (entity.hasComponent("projectile") || type === "minecraft:ender_dragon" || type === "decayed:storm_head") return
 
-
-            // Calculate the vector from storm head to entity.
             const eLoc = entity.location
-            const dx = eLoc.x - sLoc.x
-            const dy = eLoc.y - sLoc.y
-            const dz = eLoc.z - sLoc.z
+            const mag = new Vec3(eLoc)
+                .subtract(sLoc)
+                .magnitude()
+            if (mag === 0) return
 
-            // Calculate magnitude of the vector.
-            const mag = Math.sqrt(dx * dx + dy * dy + dz * dz)
-            if (mag === 0) return // Avoid division by zero
-
-            // Normalize the vector and compute the dot product with viewDir.
-            const dot = (dx * viewDir.x + dy * viewDir.y + dz * viewDir.z) / mag
-
-            // If the dot product exceeds our threshold, the angle is within ~±6°.
+            const dot = new Vec3(eLoc)
+                .subtract(sLoc)
+                .dot(viewDir) / mag
+                
             if (dot > COS_THRESHOLD) {
-                // Pull the entity: if it's a player, use teleportation else, use velocity.
                 if (entity instanceof Player) {
                     if (entity.getGameMode() === GameMode.creative || entity.getGameMode() === GameMode.spectator) return
                 }
-                pullEntityWithVelocity(entity, sLoc, 0.2)
+                pullEntityWithVelocity(entity, sLoc) // 0.2 strength
             }
         })
-    })
+
+        // Chonker logic
+        const raycastResult = stormHead.dimension.getBlockFromRay(sLoc, viewDir, { maxDistance: MAX_BEAM_DISTANCE })
+        const hitBlock = raycastResult?.block
+        const targetedBlockInfo = targetedBlocks.get(stormHead.id)
+
+        if (hitBlock && !IGNORED_BLOCKS.includes(hitBlock.typeId)) {
+            // If looking at a new block, reset the timer.
+            if (targetedBlockInfo?.block.location.x !== hitBlock.location.x ||
+                targetedBlockInfo?.block.location.y !== hitBlock.location.y ||
+                targetedBlockInfo?.block.location.z !== hitBlock.location.z) {
+                targetedBlocks.set(stormHead.id, { block: hitBlock, duration: 1 })
+            } else {
+                // Increment duration for the currently targeted block.
+                targetedBlockInfo.duration++
+            }
+
+            const { block, duration } = targetedBlocks.get(stormHead.id)
+
+            // Check for LONG duration (chunk pickup)
+            if (duration === LONG_DURATION_THRESHOLD) {
+                for (let x = -CHUNK_RADIUS; x <= CHUNK_RADIUS; x++) {
+                    for (let y = -CHUNK_RADIUS; y <= CHUNK_RADIUS; y++) {
+                        for (let z = -CHUNK_RADIUS; z <= CHUNK_RADIUS; z++) {
+                            if ((x * x) + (y * y) + (z * z) > (CHUNK_RADIUS * CHUNK_RADIUS)) {
+                                continue
+                            }
+                            const pos = { x: block.location.x + x, y: block.location.y + y, z: block.location.z + z }
+                            try {
+                                const chunkBlock = stormHead.dimension.getBlock(pos)
+                                if (chunkBlock && !IGNORED_BLOCKS.includes(chunkBlock.typeId)) {
+                                    const typeId = chunkBlock.typeId
+                                    chunkBlock.setType('minecraft:air')
+                                    createDisplayEntity(stormHead.dimension, chunkBlock.location, typeId)
+                                }
+                            } catch (e) { }
+                        }
+                    }
+                }
+            }
+            // Check for SHORT duration (single block pickup)
+            else if (duration === SHORT_DURATION_THRESHOLD) {
+                try {
+                    const typeId = block.typeId
+                    block.setType('minecraft:air')
+                    createDisplayEntity(stormHead.dimension, block.location, typeId)
+                } catch (e) { }
+            }
+
+        } else {
+            // Beam is not hitting a valid block, remove from tracking.
+            targetedBlocks.delete(stormHead.id)
+        }
+    }
 }, 1)

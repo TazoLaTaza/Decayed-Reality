@@ -10,6 +10,5 @@ world.afterEvents.playerPlaceBlock.subscribe(({ block, dimension }) => {
             z: bLoc.z + 0.5
         });
     }
-    catch (e) {
-    }
+    catch (e) { }
 });

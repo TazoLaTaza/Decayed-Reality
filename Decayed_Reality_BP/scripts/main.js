@@ -10,7 +10,8 @@ import "./beam";
 import "./rotation";
 import "./following";
 import "./commandBlock";
-import "./floatingChunks.js";
+import "./floatingChunks";
+import "./amulet";
 import { Vec3 } from "./Vec3"; // Custom Vec3 library
 const overworld = world.getDimension("overworld"); // cache dimension
 const DASH_MIN_DELAY = 40; // 2s
@@ -660,27 +661,6 @@ world.afterEvents.entitySpawn.subscribe(event => {
         }, 1); // Short delay for stability
     }, 2);
 });
-//Script For The command block"s visuals - makeradam
-//world.beforeEvents.worldInitialize.subscribe((event => {
-//    event.blockComponentRegistry.registerCustomComponent("decayed:command_block", {
-//        onTick(event) {
-//            const block = event.block
-//            block.dimension.runCommand(`execute positioned ${block.location.x} ${block.location.y} ${block.location.z} unless entity @e[type=decayed:command_block_visuals,r=1] run summon decayed:command_block_visuals  ${block.location.x} ${block.location.y} ${block.location.z}`)
-//        }
-//    })
-//})
-//world.beforeEvents.itemUse.subscribe((event) => {
-//  const { itemStack, source } = event
-//  if (!source || !source.isPlayer()) return
-//  if (itemStack.typeId === "decayed:ivor_guide_book") {
-//    const form = new ModalFormData()
-//      .title("Ivor"s Guide Book")
-//      .body("//Test//")
-//    form.show(source).catch((error) => {
-//      console.warn("Error showing form: " + error)
-//    })
-//  }
-//})
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     if (!initialSpawn)
         return;
