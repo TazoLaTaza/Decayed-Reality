@@ -1,1 +1,1 @@
-summon lightninf_bolt
+summon lightning_bolt
