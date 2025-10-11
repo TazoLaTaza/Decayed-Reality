@@ -13,7 +13,8 @@
 			"bones": [
 				{
 					"name": "rightitem",
-					"pivot": [0, 0, 0]
+					"pivot": [-11, 11, -13],
+					"rotation": [27.23631, -41.64114, -18.88172]
 				},
 				{
 					"name": "root",
