@@ -26,7 +26,7 @@
 				"rotation": "math.random(0,360)",
 				"rotation_rate": 1
 			},
-			"minecraft:particle_initial_speed": 0.25,
+			"minecraft:particle_initial_speed": "0.25*( 0.00015 * v.particle_age )",
 			"minecraft:particle_motion_dynamic": {
 				"linear_drag_coefficient": -1,
 				"rotation_acceleration": 1

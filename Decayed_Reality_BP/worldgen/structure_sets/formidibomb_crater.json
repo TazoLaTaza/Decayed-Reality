@@ -11,14 +11,14 @@
 			//if multiple structures use the same one it will likely spawn in the same place if they use the same
 			//separation and spacing values
 			"separation": 1, //structure padding, must be less then half of spacing
-			"spacing": 2, //how many chunks apart the structure will spawn
+			"spacing": 3, //how many chunks apart the structure will spawn
 			"spread_type": "linear" //how the game places the structure
 		},
 		"structures": [
 			//the game can pick from multiple structures, I think it is broken because my game froze everythime
 			// i tried to load a structure from this list if there were multiple listed
 			{
-				"structure": "mystructure:formidibomb_crater",
+				"structure": "air",
 				"weight": 1
 			}
 		]

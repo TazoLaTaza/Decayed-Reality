@@ -18,7 +18,7 @@
 			//the game can pick from multiple structures, I think it is broken because my game froze everythime
 			// i tried to load a structure from this list if there were multiple listed
 			{
-				"structure": "mystructure:storm_chunk_a",
+				"structure": "air",
 				"weight": 1
 			}
 		]

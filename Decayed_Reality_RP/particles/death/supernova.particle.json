@@ -5,32 +5,38 @@
 			"identifier": "decayed:supernova",
 			"basic_render_parameters": {
 				"material": "particles_add",
-				"texture": "textures/particle/shockwave"
+				"texture": "textures/particle/explosion_fullcircle"
 			}
 		},
 		"components": {
-			"minecraft:emitter_rate_instant": {
-				"num_particles": 1
+			"minecraft:emitter_rate_steady": {
+				"spawn_rate": 1,
+				"max_particles": 1
 			},
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 1
 			},
 			"minecraft:emitter_shape_point": {},
 			"minecraft:particle_lifetime_expression": {
-				"max_lifetime": 15
+				"max_lifetime": 1.6
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["15*variable.particle_age", "15*variable.particle_age"],
+				"size": [75, 75],
 				"facing_camera_mode": "direction_y",
 				"direction": {
-					"mode": "custom",
-					"custom_direction": [1, 0, 0]
+					"mode": "custom"
 				},
 				"uv": {
-					"texture_width": 16,
-					"texture_height": 16,
-					"uv": [0, 0],
-					"uv_size": [16, 16]
+					"texture_width": 1024,
+					"texture_height": 128,
+					"flipbook": {
+						"base_UV": [0, 0],
+						"size_UV": [128, 128],
+						"step_UV": [128, 0],
+						"frames_per_second": 8,
+						"max_frame": 8,
+						"stretch_to_lifetime": true
+					}
 				}
 			},
 			"minecraft:particle_appearance_tinting": {

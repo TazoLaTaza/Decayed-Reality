@@ -31,10 +31,10 @@
               "run": "query.has_target && query.modified_move_speed >= 0.65"
             },
             {
-              "walk": "query.modified_move_speed > 0.0 && query.modified_move_speed < 0.65"
+              "walk": "query.modified_move_speed > 0.03 && query.modified_move_speed < 0.65"
             },
             {
-              "idle_select": "query.modified_move_speed <= 0.0 && query.is_on_ground && !query.is_in_water && !query.is_sleeping"
+              "idle_select": "query.modified_move_speed < 0.01 && query.is_on_ground && !query.is_in_water && !query.is_sleeping"
             },
             {
               "eat_select": "query.is_using_item"
@@ -44,7 +44,7 @@
         "walk": {
           "animations": [
             {
-              "human_walking_slow": "query.modified_move_speed < 0.06"
+              "human_walking_slow": "query.modified_move_speed > 0.03 && query.modified_move_speed < 0.06"
             },
             {
               "human_walking": "query.modified_move_speed >= 0.06"
@@ -57,7 +57,7 @@
               "run": "query.modified_move_speed >= 0.65"
             },
             {
-              "idle_select": "query.modified_move_speed <= 0.0 && query.is_on_ground"
+              "idle_select": "query.modified_move_speed < 0.01 && query.is_on_ground"
             },
             {
               "fall": "!query.is_on_ground && !query.is_in_water"
