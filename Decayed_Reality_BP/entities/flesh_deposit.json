@@ -116,25 +116,220 @@
 					]
 				}
 			},
-			"turnIntoBlock:event": {
-				"randomize": [
-					{
-						"queue_command": {
-							"command": [
-								"structure load storm_chunk_a ~ ~ ~",
-								"place structure jigsaw:flesh_deposit ~ ~ ~ true",
-								"summon decayed:storm_explosion_mini",
-			                    "camerashake add @a[r=255] 0.05 2 positional",
-							    "particle decayed:explosion_shockwave",
-								"particle decayed:ring_explosion_smoke",
-					            "particle decayed:tormented_explosion",
-								"kill @s"
-							]
+				"turnIntoBlock:event": {
+					"randomize": [
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_a ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
 						},
-						"weight": 5
-					}
-				]
-			}
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_b ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_c ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_d ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_e ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_f ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_g ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_h ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_i ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_j ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_k ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_l ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_m ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						},
+						{
+							"queue_command": {
+								"command": [
+									"structure load storm_chunk_n ~ ~ ~",
+									"place structure jigsaw:flesh_deposit ~ ~ ~ true",
+									"summon decayed:storm_explosion_mini",
+							                    "camerashake add @a[r=255] 0.05 2 positional",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
+									"kill @s"
+								]
+							},
+							"weight": 5
+						}
+					]
+				}
 		}
 	}
 }
