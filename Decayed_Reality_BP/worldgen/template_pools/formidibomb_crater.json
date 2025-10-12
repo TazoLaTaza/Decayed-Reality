@@ -1,19 +1,19 @@
 {
-	"format_version": "1.21.20",
-	"minecraft:template_pool": {
-		"description": {
-			"identifier": "jigsaw:formidibomb_crater"
-		},
-		"elements": [
-			{
-				"element": {
-					"element_type": "minecraft:single_pool_element",
-					"location": "formidibomb_crater",
-					"processors": "jigsaw:decay"
-				},
-				"projection": "rigid",
-				"weight": 1
-			}
-		]
-	}
+  "format_version": "1.21.20",
+  "minecraft:template_pool": {
+    "description": {
+      "identifier": "decayed:formidibomb_crater"
+    },
+    "elements": [
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "decayed/formidibomb_crater",
+          "processors": "decayed:empty"
+        },
+        "weight": 1
+      }
+    ],
+    "fallback": "minecraft:empty"
+  }
 }
