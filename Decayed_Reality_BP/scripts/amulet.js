@@ -1,195 +1,264 @@
-import { world, system, EquipmentSlot } from "@minecraft/server";
+import { world, system, EquipmentSlot, Player } from "@minecraft/server";
 import { Vec3 } from "./Vec3";
 const AMULET_ITEM = "decayed:amulet";
-const WITHER_STORM_FAMILY = "wither_storm";
-const PARTICLE_ID = "decayed:blue_glow";
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
     if (source.isSneaking &&
-        itemStack.typeId === "decayed:amulet") {
+        itemStack.typeId === AMULET_ITEM) {
         const equipment = source.getComponent("inventory").container;
-        const cooldown = itemStack.getComponent("cooldown");
         const swap = itemStack.getDynamicProperty("decayed:swap");
+        const cooldown = itemStack.getComponent("cooldown");
         if (cooldown.getCooldownTicksRemaining(source) > 0)
             return;
-        console.warn(itemStack.getDynamicProperty("decayed:swap"));
         //source.playSound("amulet.swap")
         cooldown.startCooldown(source);
         switch (swap) {
             default:
-                {
-                    itemStack.setDynamicProperty("decayed:swap", 0);
-                }
+                itemStack.setDynamicProperty("decayed:swap", 0);
                 break; // red
             case 0:
-                {
-                    itemStack.setDynamicProperty("decayed:swap", 1);
-                }
+                itemStack.setDynamicProperty("decayed:swap", 1);
                 break; // white
             case 1:
-                {
-                    itemStack.setDynamicProperty("decayed:swap", 2);
-                }
+                itemStack.setDynamicProperty("decayed:swap", 2);
                 break; // green
             case 2:
-                {
-                    itemStack.setDynamicProperty("decayed:swap", undefined);
-                }
+                itemStack.setDynamicProperty("decayed:swap", undefined);
                 break; // return to cyan
         }
         equipment.setItem(source.selectedSlotIndex, itemStack);
-    }
-    else
-        return;
-});
-system.runInterval(() => {
-    const players = world.getPlayers();
-    players.forEach(player => {
-        const equipment = player.getComponent("equippable").getEquipmentSlot(EquipmentSlot.Mainhand).getItem();
-        if (!equipment ||
-            equipment.typeId !== "decayed:amulet")
-            return;
-        let swap = equipment.getDynamicProperty("decayed:swap");
-        if (swap === undefined)
-            swap = 0;
+        let swapProperty = itemStack.getDynamicProperty("decayed:swap");
+        if (swapProperty === undefined)
+            swapProperty = 0;
         else
-            swap = swap + 1;
-        player.setProperty("decayed:swap", swap);
-    });
-}, 1);
-//binding event / will use later
-/*orld.beforeEvents.playerInteractWithEntity.subscribe(data => {
-    const { itemStack, player, target } = data
-    const family = target.getComponent("type_family")
-
+            swapProperty = swapProperty + 1;
+        source.setProperty("decayed:swap", swapProperty);
+    }
+});
+//binding event
+function makeId() {
+    let result = "";
+    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefjhijklmnopqrstuvwxyz0123456789";
+    const charactersLength = characters.length;
+    for (let i = 0; i < 32; i++) {
+        result += characters.charAt(Math.floor(Math.random() * charactersLength));
+    }
+    return result;
+}
+world.beforeEvents.playerInteractWithEntity.subscribe(data => {
+    const { itemStack, player, target } = data;
+    const family = target.getComponent("type_family");
     if (!player.isSneaking &&
         itemStack?.typeId === "decayed:amulet") {
         if (!family ||
-            family?.hasTypeFamily("wither_storm") ||
-            family?.hasTypeFamily("inanimate")
-        ) return
-
-        data.cancel = true
+            target.typeId === "minecraft:ender_dragon" ||
+            target instanceof Player)
+            return;
+        const families = [
+            "commanded_wither",
+            "wither_storm_head",
+            "inanimate"
+        ];
+        for (const typeFamily of families) {
+            if (family.hasTypeFamily(typeFamily))
+                return;
+        }
+        data.cancel = true;
         if (!itemStack.getDynamicProperty("decayed:amulet_type")) {
-            const random = makeId()
-            itemStack.setDynamicProperty("decayed:amulet_type", random)
+            const random = makeId();
+            itemStack.setDynamicProperty("decayed:amulet_type", random);
             system.run(() => {
-                player.playSound("amulet.bind")
+                //player.playSound("amulet.bind")
                 switch (itemStack.getDynamicProperty("decayed:swap")) {
-                    default: { target.setDynamicProperty(`decayed:cyan_target_${random}`, true) } break // cyan
-                    case 0: { target.setDynamicProperty(`decayed:red_target_${random}`, true) } break // red
-                    case 1: { target.setDynamicProperty(`decayed:white_target_${random}`, true) } break // white
-                    case 2: { target.setDynamicProperty(`decayed:green_target_${random}`, true) } break // green
+                    default:
+                        target.setDynamicProperty(`decayed:cyan_target_${random}`, true);
+                        break; // cyan
+                    case 0:
+                        target.setDynamicProperty(`decayed:red_target_${random}`, true);
+                        break; // red
+                    case 1:
+                        target.setDynamicProperty(`decayed:white_target_${random}`, true);
+                        break; // white
+                    case 2:
+                        target.setDynamicProperty(`decayed:green_target_${random}`, true);
+                        break; // green
                 }
-                player.getComponent("equippable").setEquipment(EquipmentSlot.Mainhand, itemStack)
-            })
-        } else {
-            const random = itemStack.getDynamicProperty("decayed:amulet_type")
-            const entities = player.dimension.getEntities().filter(e => e !== target)
-
+                player.getComponent("equippable").setEquipment(EquipmentSlot.Mainhand, itemStack);
+            });
+        }
+        else {
+            const random = itemStack.getDynamicProperty("decayed:amulet_type");
+            const entities = player.dimension.getEntities().filter(e => e !== target);
             system.run(() => {
                 if (!target.getDynamicProperty(`decayed:cyan_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:red_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:white_target_${random}`) &&
-                    !target.getDynamicProperty(`decayed:green_target_${random}`)
-                ) {
-                    player.playSound("amulet.bind")
+                    !target.getDynamicProperty(`decayed:green_target_${random}`)) {
+                    //player.playSound("amulet.bind")
+                    console.error(`${random} true`);
                     switch (itemStack.getDynamicProperty("decayed:swap")) {
-                        default: {
-                            entities.forEach(entity => {
-                                entity.setDynamicProperty(`decayed:cyan_target_${random}`, undefined)
-                            })
-                            target.setDynamicProperty(`decayed:cyan_target_${random}`, true)
-                        } break // cyan
-                        case 0: {
-                            entities.forEach(entity => {
-                                entity.setDynamicProperty(`decayed:red_target_${random}`, undefined)
-                            })
-                            target.setDynamicProperty(`decayed:red_target_${random}`, true)
-                        } break // red
-                        case 1: {
-                            entities.forEach(entity => {
-                                entity.setDynamicProperty(`decayed:white_target_${random}`, undefined)
-                            })
-                            target.setDynamicProperty(`decayed:white_target_${random}`, true)
-                        } break // white
-                        case 2: {
-                            entities.forEach(entity => {
-                                entity.setDynamicProperty(`decayed:green_target_${random}`, undefined)
-                            })
-                            target.setDynamicProperty(`decayed:green_target_${random}`, true)
-                        } break // green
+                        default:
+                            {
+                                entities.forEach(entity => entity.setDynamicProperty(`decayed:cyan_target_${random}`, undefined));
+                                target.setDynamicProperty(`decayed:cyan_target_${random}`, true);
+                            }
+                            ;
+                            break; // cyan
+                        case 0:
+                            {
+                                entities.forEach(entity => entity.setDynamicProperty(`decayed:red_target_${random}`, undefined));
+                                target.setDynamicProperty(`decayed:red_target_${random}`, true);
+                            }
+                            ;
+                            break; // red
+                        case 1:
+                            {
+                                entities.forEach(entity => entity.setDynamicProperty(`decayed:white_target_${random}`, undefined));
+                                target.setDynamicProperty(`decayed:white_target_${random}`, true);
+                            }
+                            ;
+                            break; // white
+                        case 2:
+                            {
+                                entities.forEach(entity => entity.setDynamicProperty(`decayed:green_target_${random}`, undefined));
+                                target.setDynamicProperty(`decayed:green_target_${random}`, true);
+                            }
+                            ;
+                            break; // green
                     }
-                } else {
-                    player.playSound("amulet.unbind")
-                    target.setDynamicProperty(`decayed:cyan_target_${random}`, undefined)
-                    target.setDynamicProperty(`decayed:red_target_${random}`, undefined)
-                    target.setDynamicProperty(`decayed:white_target_${random}`, undefined)
-                    target.setDynamicProperty(`decayed:green_target_${random}`, undefined)
                 }
-            })
-        }
-    } else return
-})*/
-system.runInterval(() => {
-    for (const player of world.getAllPlayers()) {
-        const equipment = player.getComponent("minecraft:equippable");
-        if (!equipment)
-            continue;
-        const mainHandItem = equipment.getEquipment(EquipmentSlot.Mainhand);
-        if (mainHandItem?.typeId === AMULET_ITEM) {
-            const witherStorms = player.dimension.getEntities({
-                families: [WITHER_STORM_FAMILY],
-                location: player.location,
-                maxDistance: 150 // Max distance to check for storms
+                else {
+                    //player.playSound("amulet.unbind")
+                    console.error(`${random} undefined`);
+                    const colors = [
+                        "cyan",
+                        "red",
+                        "white",
+                        "green"
+                    ];
+                    for (const color of colors) {
+                        target.setDynamicProperty(`decayed:${color}_target_${random}`, undefined);
+                    }
+                }
             });
-            if (witherStorms.length === 0)
-                continue;
-            let closestStorm = null;
-            let minDistance = Infinity;
-            for (const storm of witherStorms) {
-                const pLoc = player.location;
-                const sLoc = storm.location;
-                const distance = new Vec3(pLoc).distanceTo(sLoc);
-                if (distance < minDistance) {
-                    minDistance = distance;
-                    closestStorm = storm;
-                }
+        }
+    }
+});
+//amulet functions
+function amuletGlare(itemStack, player, storm, entities) {
+    const pLoc = player.location;
+    const viewDir = player.getViewDirection();
+    const random = itemStack.getDynamicProperty("decayed:amulet_type");
+    const equipment = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand)?.getDynamicProperty("decayed:amulet_type");
+    let cyan = entities.find(entity => entity.getDynamicProperty(`decayed:cyan_target_${random}`));
+    let red = entities.find(entity => entity.getDynamicProperty(`decayed:red_target_${random}`));
+    let white = entities.find(entity => entity.getDynamicProperty(`decayed:white_target_${random}`));
+    let green = entities.find(entity => entity.getDynamicProperty(`decayed:green_target_${random}`));
+    if (itemStack.typeId.endsWith(".upgrade")) {
+        cyan = entities.find(entity => entity.typeId === itemStack.getDynamicProperty(`decayed:cyan_target_${random}`));
+        red = entities.find(entity => entity.typeId === itemStack.getDynamicProperty(`decayed:red_target_${random}`));
+        white = entities.find(entity => entity.typeId === itemStack.getDynamicProperty(`decayed:white_target_${random}`));
+        green = entities.find(entity => entity.typeId === itemStack.getDynamicProperty(`decayed:green_target_${random}`));
+    }
+    function glare(entity, color) {
+        if (!entity) {
+            if (equipment === random)
+                player.resetProperty(`decayed:${color}_glare`);
+        }
+        else {
+            const eLoc = entity.location;
+            const direction = {
+                x: eLoc.x - pLoc.x,
+                y: eLoc.y - pLoc.y,
+                z: eLoc.z - pLoc.z
+            };
+            const mag = new Vec3(direction).magnitude();
+            if (mag === 0)
+                return; // Avoid division by zero
+            let dot = new Vec3(direction).dot(viewDir) / mag;
+            dot = Number.parseFloat(dot.toFixed(1));
+            if (dot > 0) {
+                if (equipment === random)
+                    player.setProperty(`decayed:${color}_glare`, dot);
             }
-            if (closestStorm) {
-                // The closer the player, the higher the chance of particles.
-                let spawnChance = 0;
-                if (minDistance < 100)
-                    spawnChance = 0.1;
-                if (minDistance < 50)
-                    spawnChance = 0.25;
-                if (minDistance < 20)
-                    spawnChance = 0.5;
-                if (minDistance < 10)
-                    spawnChance = 1.0;
-                if (Math.random() < spawnChance) {
-                    // Calculate direction from player's head to the storm's location
-                    const headLoc = player.getHeadLocation();
-                    const stormLoc = closestStorm.location;
-                    const direction = {
-                        x: stormLoc.x - headLoc.x,
-                        y: stormLoc.y - headLoc.y,
-                        z: stormLoc.z - headLoc.z
-                    };
-                    const length = new Vec3(direction).magnitude();
-                    if (length !== 0) {
-                        direction.x /= length;
-                        direction.y /= length;
-                        direction.z /= length;
-                    }
-                    // Position the particle in front of the player, pointing towards the storm
-                    const particlePos = {
-                        x: player.getHeadLocation().x + direction.x * 2,
-                        y: player.getHeadLocation().y + direction.y * 2,
-                        z: player.getHeadLocation().z + direction.z * 2,
-                    };
-                    player.dimension.spawnParticle(PARTICLE_ID, particlePos); // prolly gonna remove this
-                }
+            else {
+                if (equipment === random)
+                    player.resetProperty(`decayed:${color}_glare`);
             }
         }
     }
-}, 20); // Runs every second
+    glare(storm, "blue");
+    glare(cyan, "cyan");
+    glare(red, "red");
+    glare(white, "white");
+    glare(green, "green");
+}
+function getNearestEntityGlare(itemStack, player, storm, entities) {
+    if (!player.isSneaking)
+        return;
+    const isUpgrade = itemStack.typeId.endsWith(".upgrade");
+    const random = itemStack.getDynamicProperty("decayed:amulet_type");
+    const formatColors = {
+        cyan: "§b",
+        green: "§a",
+        white: "§7",
+        red: "§c"
+    };
+    const colorKeys = ["cyan", "green", "white", "red"];
+    function getEntityByColor(color) {
+        const dynamicKey = `decayed:${color}_target_${random}`;
+        const targetValue = itemStack.getDynamicProperty(dynamicKey);
+        if (isUpgrade && typeof targetValue === "string") {
+            return entities.find(entity => entity.typeId === targetValue);
+        }
+        return entities.find(entity => entity.getDynamicProperty(dynamicKey));
+    }
+    function getDisplayName(entity, color) {
+        const dynamicKey = `decayed:${color}_target_${random}`;
+        const targetValue = itemStack.getDynamicProperty(dynamicKey);
+        if (entity instanceof Player)
+            return entity.name;
+        if (isUpgrade && typeof targetValue === "string") {
+            return `entity.${targetValue.replace("minecraft:", "")}.name`;
+        }
+        return entity?.localizationKey ?? "Empty"; //localizationKey isn't out in 1.x.x, so might needa use typeId instead (minecraft:skeleton: 128...) damn
+    }
+    const stormName = storm ? storm.typeId === "minecraft:ender_dragon" ? "entity.decayed:wither_storm.name" : `entity.${storm.typeId.replace("command_block", "wither_storm")}.name` : "No Nearby Wither Storm";
+    const rawtext = [
+        { text: "§9" },
+        { translate: stormName },
+        { text: `: ${getNearestEntity(player, storm)}\n` }
+    ];
+    for (const color of colorKeys) {
+        const entity = getEntityByColor(color);
+        const name = getDisplayName(entity, color);
+        const distance = getNearestEntity(player, entity);
+        rawtext.push({ text: formatColors[color] });
+        rawtext.push({ translate: name });
+        rawtext.push({ text: `: ${distance}${color === "red" ? "" : "\n"}` });
+    }
+    player.onScreenDisplay.setActionBar({ rawtext });
+}
+system.runInterval(() => {
+    const players = world.getAllPlayers();
+    players.forEach(player => {
+        //glare
+        const pLoc = player.location;
+        const viewDir = player.getViewDirection();
+        const entities = player.dimension.getEntities({ location: pLoc });
+        const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
+        const storm = entities.find(entity => entity.typeId === "decayed:commanded_wither" ||
+            (entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family").hasTypeFamily("wither_storm")));
+        //amulet glare
+        if (itemStack?.typeId === AMULET_ITEM) {
+            /*getNearestEntityGlare(itemStack, player, storm, entities)
+            amuletGlare(itemStack, player, storm, entities)*/
+            //swapping functions(visual)
+            let swapProperty = itemStack.getDynamicProperty("decayed:swap");
+            if (swapProperty === undefined)
+                swapProperty = 0;
+            else
+                swapProperty = swapProperty + 1;
+            player.setProperty("decayed:swap", swapProperty);
+        }
+    });
+}, 1);

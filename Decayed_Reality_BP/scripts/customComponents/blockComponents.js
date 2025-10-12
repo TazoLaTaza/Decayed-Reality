@@ -9,8 +9,8 @@ const blockComponents = [
             },
             onPlayerDestroy: data => {
                 jukeboxManager.breakJukebox(data);
-            },
-            onPlace: data => { }
+            }
+            //onPlace: data => { }
         }
     },
     {
@@ -19,14 +19,15 @@ const blockComponents = [
             onTick: data => {
                 const entities = data.block.dimension.getEntitiesAtBlockLocation(data.block.location);
                 entities.forEach(entity => {
-                    entity.setOnFire(7);
                     if (entity.typeId === "minecraft:item") {
-                        const itemId = entity.getComponent("minecraft:item").itemStack.typeId;
-                        if (itemId.includes("nether_star") ||
+                        const itemId = entity.getComponent("item").itemStack.typeId;
+                        if (itemId.includes("ancient_debris") ||
                             itemId.includes("netherite"))
                             return; // Items that can't be removed by fire
                         entity.remove();
+                        return;
                     }
+                    entity.setOnFire(7);
                 });
             }
         }
