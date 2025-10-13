@@ -217,7 +217,8 @@ world.afterEvents.itemUse.subscribe((event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:resolve_lag") {
         source.runCommand("kill @e[type=item]");
-        source.runCommand("kill @e[type=decayed:witherstorm_skull]");
+        source.runCommand("kill @e[family=block]");
+        source.runCommand("kill @e[family=projectile]");
         world.sendMessage({ rawtext: [{ text: "§a<!>§r The lag has been fixed!" }] });
     }
 });
