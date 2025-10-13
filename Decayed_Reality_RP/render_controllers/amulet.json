@@ -1,0 +1,18 @@
+{
+	"format_version": "1.8.0",
+	"render_controllers": {
+		"controller.render.amulet_glare": {
+			"geometry": "geometry.glare",
+			"materials": [
+				{
+					"*": "material.glare"
+				}
+			],
+			"textures": [
+				"texture.default"
+			],
+			"light_color_multiplier": "1.0 + math.abs(math.cos(query.life_time * 90) * 10)",
+			"ignore_lighting": true
+		}
+	}
+}

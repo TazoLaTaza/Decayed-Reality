@@ -1,6 +1,6 @@
 
 import {
-    world, system,
+    world, system, RawMessage,
     EquipmentSlot, ItemStack, Entity, Player
 } from "@minecraft/server"
 import { Vec3 } from "./Vec3"
@@ -101,7 +101,6 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
                     !target.getDynamicProperty(`decayed:green_target_${random}`)
                 ) {
                     //player.playSound("amulet.bind")
-                    console.error(`${random} true`)
                     switch (itemStack.getDynamicProperty("decayed:swap")) {
                         default: {
                             entities.forEach(entity =>
@@ -149,6 +148,18 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
 
 
 //amulet functions
+function getNearestEntity(entity: Entity, target: Entity): number {
+    if (!target) return 0
+    const eLoc = entity.location, tLoc = target.location
+    let nearestDistance: number = Infinity
+
+
+    const distance = new Vec3(eLoc).distanceTo(tLoc)
+    if (distance < nearestDistance) {
+        nearestDistance = Math.floor(distance)
+    }
+    return nearestDistance
+}
 function amuletGlare(itemStack: ItemStack, player: Player, storm: Entity, entities: Entity[]): void {
     const pLoc = player.location
     const viewDir = player.getViewDirection()
@@ -199,43 +210,32 @@ function amuletGlare(itemStack: ItemStack, player: Player, storm: Entity, entiti
 function getNearestEntityGlare(itemStack: ItemStack, player: Player, storm: Entity, entities: Entity[]): void {
     if (!player.isSneaking) return
 
-    const isUpgrade = itemStack.typeId.endsWith(".upgrade")
     const random = itemStack.getDynamicProperty("decayed:amulet_type")
 
     const formatColors: Record<string, string> = {
-        cyan: "§b",
-        green: "§a",
+        cyan: "§3",
+        red: "§c",
         white: "§7",
-        red: "§c"
+        green: "§a"
     }
 
-    const colorKeys = ["cyan", "green", "white", "red"]
+    const colorKeys = ["cyan", "red", "white", "green"]
 
     function getEntityByColor(color: string): Entity | Player {
         const dynamicKey = `decayed:${color}_target_${random}`
-        const targetValue = itemStack.getDynamicProperty(dynamicKey)
-
-        if (isUpgrade && typeof targetValue === "string") {
-            return entities.find(entity => entity.typeId === targetValue)
-        }
 
         return entities.find(entity => entity.getDynamicProperty(dynamicKey))
     }
 
     function getDisplayName(entity: Entity | Player, color: string): string {
-        const dynamicKey = `decayed:${color}_target_${random}`
-        const targetValue = itemStack.getDynamicProperty(dynamicKey)
-
+        if (!entity) return color.charAt(0)
+            .toUpperCase() + color.slice(1)
         if (entity instanceof Player) return entity.name
 
-        if (isUpgrade && typeof targetValue === "string") {
-            return `entity.${targetValue.replace("minecraft:", "")}.name`
-        }
-
-        return entity?.localizationKey ?? "Empty" //localizationKey isn't out in 1.x.x, so might needa use typeId instead (minecraft:skeleton: 128...) damn
+        return `entity.${entity.typeId.replace("minecraft:", "")}.name`
     }
 
-    const stormName = storm ? storm.typeId === "minecraft:ender_dragon" ? "entity.decayed:wither_storm.name" : `entity.${storm.typeId.replace("command_block", "wither_storm")}.name` : "No Nearby Wither Storm"
+    const stormName = storm ? "entity.decayed:wither_storm.name" : "Blue"
 
     const rawtext: RawMessage[] = [
         { text: "§9" },
@@ -250,7 +250,7 @@ function getNearestEntityGlare(itemStack: ItemStack, player: Player, storm: Enti
 
         rawtext.push({ text: formatColors[color] })
         rawtext.push({ translate: name })
-        rawtext.push({ text: `: ${distance}${color === "red" ? "" : "\n"}` })
+        rawtext.push({ text: `: ${distance}${color === "green" ? "" : "\n"}` })
     }
 
     player.onScreenDisplay.setActionBar({ rawtext })
@@ -261,7 +261,6 @@ system.runInterval(() => {
     players.forEach(player => {
         //glare
         const pLoc = player.location
-        const viewDir = player.getViewDirection()
         const entities = player.dimension.getEntities({ location: pLoc })
         const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand)
         const storm = entities.find(entity =>
@@ -271,8 +270,8 @@ system.runInterval(() => {
 
         //amulet glare
         if (itemStack?.typeId === AMULET_ITEM) {
-            /*getNearestEntityGlare(itemStack, player, storm, entities)
-            amuletGlare(itemStack, player, storm, entities)*/
+            getNearestEntityGlare(itemStack, player, storm, entities)
+            amuletGlare(itemStack, player, storm, entities)
 
             //swapping functions(visual)
             let swapProperty = itemStack.getDynamicProperty("decayed:swap") as number

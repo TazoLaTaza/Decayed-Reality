@@ -4,13 +4,20 @@
     "description": {
       "identifier": "decayed:amulet",
       "materials": {
-        "default": "entity_alphablend"
+        "default": "entity_alphablend",
+        "glare": "entity_beam_additive"
       },
       "textures": {
         "default": "textures/dynamic/amulet/amulet"
+        /*"blue_glare": "textures/dynamic/amulet/blue_glare",
+        "cyan_glare": "textures/dynamic/amulet/cyan_glare",
+        "red_glare": "textures/dynamic/amulet/red_glare",
+        "white_glare": "textures/dynamic/amulet/white_glare",
+        "green_glare": "textures/dynamic/amulet/green_glare"*/
       },
       "geometry": {
-        "default": "geometry.item_3d_decayed"
+        "default": "geometry.item_3d_decayed",
+        "glare": "geometry.amulet_glare"
       },
       "animations": {
         "hold": "controller.animation.amulet",
@@ -40,7 +47,8 @@
         ]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.default",
+        "controller.render.amulet_glare"
       ]
     }
   }

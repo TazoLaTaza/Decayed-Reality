@@ -1,36 +1,46 @@
 {
   "materials": {
-    "version":"1.0.0",
+    "version": "1.0.0",
     "storm_heartbeat:entity_nocull": {
-      "+defines": [ "USE_COLOR_MASK",        "USE_EMISSIVE" ],
-      "+states": [ "Blending" ],
+      "+defines": [
+        "USE_COLOR_MASK",
+        "USE_EMISSIVE"
+      ],
+      "+states": [
+        "Blending"
+      ],
       "depthFunc": "Equal",
       "blendSrc": "SourceAlpha",
       "blendDst": "OneMinusSrcAlpha"
     },
-    "storm_body:entity_emissive_alpha": {
+    "storm_body:entity_emissive_alpha": {},
+    "skull:entity_alphatest": {
+      "+defines": [
+        "USE_UV_ANIM"
+      ]
     },
-      "skull:entity_alphatest": {
-        "+defines": [ "USE_UV_ANIM" ]
+    "tractor_beam:entity_beam_additive": {
+      "+states": [
+        "DisableCulling"
+      ],
+      "-defines": [
+        "FANCY"
+      ]
     },
-        "tractor_beam:entity_beam_additive": {
-            "+states": [
-                "DisableCulling"
-            ],
-            "-defines": [
-                "FANCY"
-            ]
-        },
-        "tractor_beam_far:entity_beam_additive": {
-            "+states": [
-                "DisableCulling"
-            ],
-            "-defines": [
-                "FANCY"
-            ]
-        },
+    "tractor_beam_far:entity_beam_additive": {
+      "+states": [
+        "DisableCulling"
+      ],
+      "-defines": [
+        "FANCY"
+      ]
+    },
     "transparency_ghost:entity_nocull": {
-      "+states": [ "DisableCulling", "DisableDepthWrite", "DisableAlphaWrite" ],
+      "+states": [
+        "DisableCulling",
+        "DisableDepthWrite",
+        "DisableAlphaWrite"
+      ],
       "blendSrc": "SourceAlpha",
       "blendDst": "OneMinusSrcAlpha",
       "+defines": [
@@ -40,4 +50,3 @@
     }
   }
 }
-
