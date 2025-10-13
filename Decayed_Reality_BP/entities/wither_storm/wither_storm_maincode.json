@@ -267,8 +267,9 @@
 			},
 			"decayed:wither_storm_entity": {
 				"minecraft:boss": {
-					"hud_range": 150,
-					"name": "asas"
+					"name": "wither_storm",
+					"hud_range": 125,
+					"should_darken_sky": true
 				},
 				"minecraft:jump.static": {},
 				"minecraft:type_family": {
@@ -809,7 +810,7 @@
 						"event": "minecraft:entity_born",
 						"target": "self"
 					},
-					"time": 21.2
+					"time": 18.2
 				}
 			},
 			"decayed:storm_head_spawn": {

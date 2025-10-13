@@ -13,16 +13,16 @@
 				"5.01": [
 					"/effect @e[type=decayed:storm_head,r=15] invisibility 1000 1 true"
 				],
-				"21.0": [
+				"18.0": [
 					"/event entity @e[type=decayed:storm_head] head_active"
 				],
-				"21.2": [
+				"18.2": [
 					"/effect @e[type=decayed:storm_head] clear"
 				]
 			}
 		},
 		"animation.wither_storm.storm_death": {
-			"animation_length": 10.0,
+			"animation_length": 11.0,
 			"loop": false,
 			"timeline": {
 				"0.0": [
@@ -60,7 +60,10 @@
 				"6.80": [
 					"/summon decayed:flesh_deposit ~ ~ ~"
 				],
-				"7.00": [
+			"8.5": [
+"/camera @a[r=255] fade time 1 2 1 color 255 255 255"
+				],
+								"10.0": [
 										"/particle decayed:supernova",
 										"/particle decayed:supernova",
 										"/particle decayed:supernova",
@@ -100,10 +103,7 @@
 					,
 					"/summon decayed:flesh_deposit ~ ~ ~"
 					,
-					"/summon decayed:flesh_deposit ~ ~ ~-4"
-				],
-			"8.5": [
-"/camera @a[r=255] fade time 1 2 3 color 255 255 255"
+					"/summon decayed:flesh_deposit ~ ~ ~-1"
 				]
 				}
 		},

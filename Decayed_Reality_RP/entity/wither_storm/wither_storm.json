@@ -260,6 +260,12 @@
 					{
 						"c_wither_storm_main": "query.skin_id==1"
 					},
+										{
+						"c_sfx_storm_ambience": "query.skin_id==1 && query.skin_id==3"
+					},
+															{
+						"c_sfx_wind_ambience": "query.skin_id==1 && query.skin_id==3"
+					},
 					{
 						"c_wither_storm_main_devour": "query.property('decayed:storm_phases') == 'phase_devour'"
 					},
@@ -361,8 +367,8 @@
 				"c_wither_storm_severed_left": "controller.animation.wither_storm.severed_left",
 				"c_wither_storm_severed_right": "controller.animation.wither_storm.severed_right",
 				"c_wither_storm_debris": "controller.animation.debris_ring",
-				"sfx_storm_ambience_c": "controller.animation.wither_storm_ambience",
-				"sfx_wind_ambience_c": "controller.animation.wind_ambience",
+				"c_sfx_storm_ambience": "controller.animation.wither_storm_ambience",
+				"c_sfx_wind_ambience": "controller.animation.wind_ambience",
 				"storm_ambience_close": "animation.storm_ambience_close",
 				"storm_ambience_near": "animation.storm_ambience_near",
 				"storm_ambience_far": "animation.storm_ambience_far",

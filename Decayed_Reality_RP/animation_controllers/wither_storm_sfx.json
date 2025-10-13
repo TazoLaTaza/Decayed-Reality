@@ -12,7 +12,9 @@
           ]
         },
         "close": {
-          "on_entry": ["/playanimation @s animation.storm_ambience_close default"],
+          "animations": [
+            "storm_ambience_close"
+          ],
           "transitions": [
             { "near":    "query.lod_index(100,250,400) == 1" },
             { "far":     "query.lod_index(100,250,400) == 2" },
@@ -20,7 +22,9 @@
           ]
         },
         "near": {
-          "on_entry": ["/playanimation @s animation.storm_ambience_near default"],
+          "animations": [
+            "storm_ambience_near"
+          ],
           "transitions": [
             { "close":   "query.lod_index(100,250,400) == 0" },
             { "far":     "query.lod_index(100,250,400) == 2" },
@@ -28,7 +32,9 @@
           ]
         },
         "far": {
-          "on_entry": ["/playanimation @s animation.storm_ambience_far default"],
+          "animations": [
+            "storm_ambience_far"
+          ],
           "transitions": [
             { "close":   "query.lod_index(100,250,400) == 0" },
             { "near":    "query.lod_index(100,250,400) == 1" },
@@ -48,7 +54,9 @@
           ]
         },
         "close_wind": {
-          "on_entry": ["/playanimation @s animation.wind_ambience_close default"],
+          "animations": [
+            "wind_ambience_close"
+          ],
           "transitions": [
             { "near_wind":  "query.lod_index(150,300,500) == 1" },
             { "far_wind":   "query.lod_index(150,300,500) == 2" },
@@ -56,7 +64,9 @@
           ]
         },
         "near_wind": {
-          "on_entry": ["/playanimation @s animation.wind_ambience_near default"],
+          "animations": [
+            "wind_ambience_near"
+          ],
           "transitions": [
             { "close_wind": "query.lod_index(150,300,500) == 0" },
             { "far_wind":   "query.lod_index(150,300,500) == 2" },
@@ -64,7 +74,9 @@
           ]
         },
         "far_wind": {
-          "on_entry": ["/playanimation @s animation.wind_ambience_far default"],
+          "animations": [
+            "wind_ambience_far"
+          ],
           "transitions": [
             { "close_wind": "query.lod_index(150,300,500) == 0" },
             { "near_wind":  "query.lod_index(150,300,500) == 1" },
