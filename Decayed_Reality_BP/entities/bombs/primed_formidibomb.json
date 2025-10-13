@@ -6,7 +6,17 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
-			"runtime_identifier": "minecraft:armor_stand"
+			"runtime_identifier": "minecraft:armor_stand",
+			"animations": {
+				"crater_loading_formidi": "animation.crater_loading_formidi"
+			},
+			"scripts": {
+				"animate": [
+					{
+						"crater_loading_formidi": "query.is_alive"
+					}
+				]
+			}
 		},
 		"component_groups": {
 			"from_explosion": {
@@ -156,7 +166,6 @@
 				"queue_command": {
 					"command": [
 						"stopsound @a",
-						"playsound block.formidibomb.explode @a[r=100]",
 						"playsound block.bomb_ringing.aftermath @a[r=100]",
 						"playsound block.bomb_fire.aftermath @a[r=100]",
 						"playsound block.bomb_ambience.aftermath @a[r=100]",

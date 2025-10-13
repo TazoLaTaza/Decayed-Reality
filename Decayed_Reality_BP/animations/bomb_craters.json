@@ -1,0 +1,36 @@
+{
+	"format_version": "1.10.0",
+	"animations": {
+		"animation.crater_loading_formidi": {
+			"animation_length": 60.2,
+			"loop": false,
+			"timeline": {
+				"20.0": [
+			     "/tickingarea add circle ~ ~ ~ 4 formidibomb_crater",
+				"/playsound block.formidibomb.explode @a[r=100]"
+				],
+				"21.1": [
+					"/structure load formidibomb_crater ~-65 ~-35 ~-55"
+				],
+                "22.1": [
+					"/tickingarea remove_all"
+				]
+			}
+		},
+		"animation.crater_loading_super": {
+			"animation_length": 60.2,
+			"loop": false,
+			"timeline": {
+				"9.8": [
+			     "/tickingarea add circle ~ ~ ~ 4 supertnt_crater"
+				],
+				"9.9": [
+					"/structure load supertnt_crater ~-25 ~-15 ~-25"
+				],
+                "10": [
+					"/tickingarea remove_all"
+				]
+			}
+		}
+	}
+}
