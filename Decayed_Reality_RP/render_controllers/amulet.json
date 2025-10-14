@@ -9,7 +9,7 @@
 				}
 			],
 			"textures": [
-				"texture.default"
+				"texture.glare"
 			],
 			"light_color_multiplier": "1.0 + math.abs(math.cos(query.life_time * 90) * 10)",
 			"ignore_lighting": true
