@@ -9,7 +9,7 @@ world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
         const cooldown = itemStack.getComponent("cooldown");
         if (cooldown.getCooldownTicksRemaining(source) > 0)
             return;
-        //source.playSound("amulet.swap")
+        source.dimension.playSound("amulet.click", source.location, { pitch: 2 });
         cooldown.startCooldown(source);
         switch (swap) {
             default:
@@ -93,7 +93,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
                     !target.getDynamicProperty(`decayed:red_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:white_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:green_target_${random}`)) {
-                    //player.playSound("amulet.bind")
+                    player.playSound("beacon.deactivate", { pitch: 2 });
                     switch (itemStack.getDynamicProperty("decayed:swap")) {
                         default:
                             {
@@ -126,8 +126,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
                     }
                 }
                 else {
-                    //player.playSound("amulet.unbind")
-                    console.error(`${random} undefined`);
+                    player.playSound("amulet.click");
                     const colors = [
                         "cyan",
                         "red",
@@ -225,7 +224,7 @@ function getNearestEntityGlare(itemStack, player, storm, entities) {
             return entity.name;
         return `entity.${entity.typeId.replace("minecraft:", "")}.name`;
     }
-    const stormName = storm ? "entity.decayed:wither_storm.name" : "Blue";
+    const stormName = storm ? "Wither Storm" : "Blue";
     const rawtext = [
         { text: "§9" },
         { translate: stormName },
