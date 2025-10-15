@@ -8,8 +8,8 @@
       {
         "element": {
           "element_type": "minecraft:single_pool_element",
-          "location": "decayed/formidibomb_crater",
-          "processors": "decayed:empty"
+          "location": "formidibomb_crater",
+          "processors": "jigsaw:decay"
         },
         "weight": 1
       }

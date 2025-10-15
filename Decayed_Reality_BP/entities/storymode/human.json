@@ -705,7 +705,6 @@
       "basic_specific_goals": {
         "minecraft:behavior.inspect_bookshelf": {},
         "minecraft:behavior.harvest_farm_block": {},
-        "minecraft:behavior.explore_outskirts": {},
         "minecraft:behavior.work": {},
         "minecraft:behavior.mingle": {},
         "minecraft:behavior.sleep": {}
@@ -739,24 +738,6 @@
         }
       },
       "wander_schedule_villager": {
-        "minecraft:behavior.explore_outskirts": {
-          "priority": 9,
-          "next_xz": 15,
-          "next_y": 3,
-          "min_wait_time": 3,
-          "max_wait_time": 10,
-          "max_travel_time": 60,
-          "speed_multiplier": 0.6,
-          "explore_dist": 36,
-          "min_perimeter": 1,
-          "min_dist_from_target": 2.5,
-          "timer_ratio": 2,
-          "dist_from_boundary": [
-            5,
-            0,
-            5
-          ]
-        }
       },
       "personality:bookworm": {
         "minecraft:behavior.inspect_bookshelf": {
@@ -779,24 +760,6 @@
         }
       },
       "personality:scout": {
-        "minecraft:behavior.explore_outskirts": {
-          "priority": 8,
-          "next_xz": 16,
-          "next_y": 3,
-          "min_wait_time": 2,
-          "max_wait_time": 6,
-          "max_travel_time": 60,
-          "speed_multiplier": 0.7,
-          "explore_dist": 48,
-          "min_perimeter": 1,
-          "min_dist_from_target": 2.0,
-          "timer_ratio": 2,
-          "dist_from_boundary": [
-            5,
-            0,
-            5
-          ]
-        }
       },
       "role:guard": {
         "minecraft:behavior.nearest_attackable_target": {

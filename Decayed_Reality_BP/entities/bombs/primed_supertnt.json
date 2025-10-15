@@ -23,7 +23,7 @@
 				"minecraft:explode": {
 					"fuse_length": 0,
 					"fuse_lit": true,
-					"power": 15,
+					"power": 5,
 					"causes_fire": true
 				}
 			},
@@ -107,16 +107,16 @@
 					}
 				]
 			},
-			"minecraft:conditional_bandwidth_optimization": {},
-			"minecraft:health": {
-				"value": 9999
-			},
 			"minecraft:timer": {
 				"looping": false,
-				"time": 10.0,
+				"time": 11.0,
 				"time_down_event": {
 					"event": "from_explosion"
 				}
+			},
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:health": {
+				"value": 9999
 			},
 			"minecraft:on_death": {
 				"event": "death",
@@ -140,13 +140,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"playsound block.bomb_ringing.aftermath @a[r=100]",
-						"playsound block.bomb_fire.aftermath @a[r=100]",
-						"playsound block.bomb_ambience.aftermath @a[r=100]",
-						"camerashake add @a[r=255] 0.3 2 positional",
-						"camerashake add @a[r=85] 0.02 2 rotational",
-						"camera @a[r=255] fade time 0 2 3 color 255 255 255",
-						"particle decayed:fbomb_smoke ~~~"
+						"camerashake add @a[r=255] 0.3 2 positional"
 					]
 				}
 			},

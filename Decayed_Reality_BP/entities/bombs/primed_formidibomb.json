@@ -23,7 +23,7 @@
 				"minecraft:explode": {
 					"fuse_length": 0,
 					"fuse_lit": true,
-					"power": 25,
+					"power": 5,
 					"causes_fire": true
 				}
 			},
@@ -138,7 +138,7 @@
 			},
 			"minecraft:timer": {
 				"looping": false,
-				"time": 23.0,
+				"time": 26,
 				"time_down_event": {
 					"event": "from_explosion"
 				}
@@ -165,20 +165,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"stopsound @a",
-						"playsound block.bomb_ringing.aftermath @a[r=100]",
-						"playsound block.bomb_fire.aftermath @a[r=100]",
-						"playsound block.bomb_ambience.aftermath @a[r=100]",
-						"camerashake add @a[r=255] 0.3 5 positional",
-						"camerashake add @a[r=85] 0.02 5 rotational",
-						"camera @a[r=255] fade time 0 7 5 color 255 255 255",
-						"structure load formidibomb_crater ~~~",
-						"playsound ambience.shellshock @a[r=150]",
-						"event entity @e[r=100] decayed:play_dead",
-						"kill @e[type=decayed:storm_head]",
-						"particle decayed:spawn_shockwave ~~~",
-						"particle decayed:fbomb_smoke ~~~",
-						"particle decayed:fbomb_blast ~~~"
+						"camerashake add @a[r=255] 0.3 5 positional"
 					]
 				}
 			},

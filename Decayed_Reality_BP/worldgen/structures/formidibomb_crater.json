@@ -17,8 +17,8 @@
 		"dimension_padding": 0, //how close a piece can get to the world height and depth limits before being not allowed to generate
 		"pool_aliases": [], //special template pool features to determine how they are used. Can be empty.
 		"max_depth": 1, //how many jigsaws will be placed in a row before the stucture terminates
-		"start_pool": "jigsaw:formidibomb_crater", //what pool the game calls first
-		"step": "underground_structures",
+		"start_pool": "decayed:formidibomb_crater", //what pool the game calls first
+		"step": "raw_generation",
 		"terrain_adaptation": "none",
 		//how the terrain looks around it, bury is like a trail ruin, encapsulate covers the entire structure
 		//beard thin is like a village and beard box raises the terrain slightly around it
