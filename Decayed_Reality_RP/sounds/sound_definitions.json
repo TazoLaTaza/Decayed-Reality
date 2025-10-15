@@ -1070,6 +1070,35 @@
 				"sounds/amulet/amuletclick_2",
 				"sounds/amulet/amuletclick_3"
 			]
+		},
+		"amulet.glare": {
+			"category": "player",
+			"sounds": [
+				{
+					"name": "sounds/amulet/amuletglare",
+					"pitch": 0.8,
+					"volume": 0.5
+				},
+				{
+					"name": "sounds/amulet/amuletglare",
+					"pitch": 0.9,
+					"volume": 0.5
+				},
+				{
+					"name": "sounds/amulet/amuletglare",
+					"volume": 0.5
+				},
+				{
+					"name": "sounds/amulet/amuletglare",
+					"pitch": 1.1,
+					"volume": 0.5
+				},
+				{
+					"name": "sounds/amulet/amuletglare",
+					"pitch": 1.2,
+					"volume": 0.5
+				}
+			]
 		}
 	}
 }

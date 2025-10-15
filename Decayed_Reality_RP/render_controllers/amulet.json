@@ -6,12 +6,88 @@
 			"materials": [
 				{
 					"*": "material.glare"
+				},
+				{
+					"blue1": "v.b_glare > 0 ? material.glare : material.amulet"
+				},
+				{
+					"cyan1": "v.c_glare > 0 ? material.glare : material.amulet"
+				},
+				{
+					"red1": "v.r_glare > 0 ? material.glare : material.amulet"
+				},
+				{
+					"white1": "v.w_glare > 0 ? material.glare : material.amulet"
+				},
+				{
+					"green1": "v.g_glare > 0 ? material.glare : material.amulet"
+				}
+			],
+			"part_visibility": [
+				{
+					"blue2": "v.b_glare >= 0.2"
+				},
+				{
+					"blue3": "v.b_glare >= 0.4"
+				},
+				{
+					"blue4": "v.b_glare >= 0.6"
+				},
+				{
+					"blue5": "v.b_glare >= 0.8"
+				},
+				{
+					"cyan2": "v.c_glare >= 0.2"
+				},
+				{
+					"cyan3": "v.c_glare >= 0.4"
+				},
+				{
+					"cyan4": "v.c_glare >= 0.6"
+				},
+				{
+					"cyan5": "v.c_glare >= 0.8"
+				},
+				{
+					"red2": "v.r_glare >= 0.2"
+				},
+				{
+					"red3": "v.r_glare >= 0.4"
+				},
+				{
+					"red4": "v.r_glare >= 0.6"
+				},
+				{
+					"red5": "v.r_glare >= 0.8"
+				},
+				{
+					"white2": "v.w_glare >= 0.2"
+				},
+				{
+					"white3": "v.w_glare >= 0.4"
+				},
+				{
+					"white4": "v.w_glare >= 0.6"
+				},
+				{
+					"white5": "v.w_glare >= 0.8"
+				},
+				{
+					"green2": "v.g_glare >= 0.2"
+				},
+				{
+					"green3": "v.g_glare >= 0.4"
+				},
+				{
+					"green4": "v.g_glare >= 0.6"
+				},
+				{
+					"green5": "v.g_glare >= 0.8"
 				}
 			],
 			"textures": [
 				"texture.glare"
 			],
-			"light_color_multiplier": "1.0 + math.abs(math.cos(query.life_time * 90) * 10)",
 			"ignore_lighting": true
 		}
 	}

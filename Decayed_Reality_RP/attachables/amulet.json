@@ -5,6 +5,7 @@
       "identifier": "decayed:amulet",
       "materials": {
         "default": "entity_alphatest",
+        "amulet": "entity_alphablend",
         "glare": "entity_beam_additive"
       },
       "textures": {
@@ -21,7 +22,12 @@
         "swap": "animation.amulet.swap",
         "swap_rotate": "animation.amulet.swap_rotate",
         "1st": "animation.star_attachable_1st",
-        "3rd": "animation.star_attachable_3rd"
+        "3rd": "animation.star_attachable_3rd",
+        "glare": "animation.amulet.glare",
+        "sound": "animation.amulet_glare.sound"
+      },
+      "sound_effects": {
+        "glare": "amulet.glare"
       },
       "scripts": {
         "initialize": [
@@ -39,7 +45,11 @@
         "animate": [
           "hold",
           "swap_c",
-          "swap"
+          "swap",
+          "glare",
+          {
+            "sound": "v.b_glare + v.c_glare + v.r_glare + v.w_glare + v.g_glare > 0 ? 1 : 0"
+          }
         ]
       },
       "render_controllers": [

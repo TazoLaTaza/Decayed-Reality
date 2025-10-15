@@ -54,7 +54,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
             target instanceof Player)
             return;
         const families = [
-            "commanded_wither",
+            "command_block",
             "wither_storm_head",
             "inanimate"
         ];
@@ -93,7 +93,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
                     !target.getDynamicProperty(`decayed:red_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:white_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:green_target_${random}`)) {
-                    player.playSound("beacon.deactivate", { pitch: 2 });
+                    player.playSound("beacon.deactivate", { volume: 0.3, pitch: 2 });
                     switch (itemStack.getDynamicProperty("decayed:swap")) {
                         default:
                             {
@@ -140,6 +140,8 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
             });
         }
     }
+    else
+        return;
 });
 //amulet functions
 function getNearestEntity(entity, target) {
@@ -175,16 +177,15 @@ function amuletGlare(itemStack, player, storm, entities) {
         }
         else {
             const eLoc = entity.location;
-            const direction = {
+            const direction = new Vec3({
                 x: eLoc.x - pLoc.x,
                 y: eLoc.y - pLoc.y,
                 z: eLoc.z - pLoc.z
-            };
-            const mag = new Vec3(direction).magnitude();
+            });
+            const mag = direction.magnitude();
             if (mag === 0)
                 return; // Avoid division by zero
-            let dot = new Vec3(direction).dot(viewDir) / mag;
-            dot = Number.parseFloat(dot.toFixed(1));
+            const dot = direction.dot(viewDir) / mag;
             if (dot > 0) {
                 if (equipment === random)
                     player.setProperty(`decayed:${color}_glare`, dot);

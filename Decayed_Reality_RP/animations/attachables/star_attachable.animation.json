@@ -39,6 +39,80 @@
 					"rotation": [0, 0, "variable.swap == 0 ? 0 : variable.swap == 1 ? 90 : variable.swap == 2 ? 180 : -90"]
 				}
 			}
+		},
+		"animation.amulet.glare": {
+			"loop": true,
+			"bones": {
+				"blue2": {
+					"scale": "math.max(0, math.cos(query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"blue3": {
+					"scale": "math.max(0, math.cos(22.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"blue4": {
+					"scale": "math.max(0, math.cos(45 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"blue5": {
+					"scale": "math.max(0, math.cos(67.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"cyan2": {
+					"scale": "math.max(0, math.cos(12.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"cyan3": {
+					"scale": "math.max(0, math.cos(35 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"cyan4": {
+					"scale": "math.max(0, math.cos(57.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"cyan5": {
+					"scale": "math.max(0, math.cos(80 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"red2": {
+					"scale": "math.max(0, math.cos(45 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"red3": {
+					"scale": "math.max(0, math.cos(67.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"red4": {
+					"scale": "math.max(0, math.cos(90 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"red5": {
+					"scale": "math.max(0, math.cos(112.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"white2": {
+					"scale": "math.max(0, math.cos(180 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"white3": {
+					"scale": "math.max(0, math.cos(202.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"white4": {
+					"scale": "math.max(0, math.cos(225 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"white5": {
+					"scale": "math.max(0, math.cos(247.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"green2": {
+					"scale": "math.max(0, math.cos(135 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"green3": {
+					"scale": "math.max(0, math.cos(157.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"green4": {
+					"scale": "math.max(0, math.cos(180 - query.anim_time * 360)) > 0 ? 1 : 0"
+				},
+				"green5": {
+					"scale": "math.max(0, math.cos(202.5 - query.anim_time * 360)) > 0 ? 1 : 0"
+				}
+			}
+		},
+		"animation.amulet_glare.sound": {
+			"loop": true,
+			"animation_length": 1,
+			"sound_effects": {
+				"0.0": {
+					"effect": "glare"
+				}
+			}
 		}
 	}
 }
