@@ -63,7 +63,7 @@
 			"8.5": [
 "/camera @a[r=255] fade time 1 2 1 color 255 255 255"
 				],
-								"10.0": [
+								"8.6": [
 										"/particle decayed:supernova",
 										"/particle decayed:supernova",
 										"/particle decayed:supernova",

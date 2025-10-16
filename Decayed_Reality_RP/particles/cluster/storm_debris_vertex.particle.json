@@ -34,7 +34,7 @@
 				"active_time": 0.5
 			},
 			"minecraft:emitter_shape_disc": {
-				"offset": [0, -10, 0],
+				"offset": [0, -50, 0],
 				"radius": 60,
 				"direction": "inwards"
 			},
@@ -47,7 +47,7 @@
 			},
 			"minecraft:particle_initial_speed": 6,
 			"minecraft:particle_motion_dynamic": {
-				"linear_acceleration": [0, 8, 0],
+				"linear_acceleration": [0, 4, 0],
 				"linear_drag_coefficient": "-0/1",
 				"rotation_acceleration": 1,
 				"rotation_drag_coefficient": 1
@@ -68,7 +68,7 @@
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
 						"0.0": "#00CBCBCB",
-						"0.77": "#FFD1CBCB",
+						"0.65": "#FFD1CBCB",
 						"0.86": "#FF110121",
 						"1.0": "#00000000"
 					}

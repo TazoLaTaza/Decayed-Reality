@@ -529,8 +529,7 @@
 				"queue_command": {
 					"command": [
 						"playsound mob.zombie.remedy @a ~ ~ ~ 1 1 1",
-						"tag @s remove Sick",
-						"title @s title time"
+						"tag @s remove Sick"
 					]
 				}
 			},

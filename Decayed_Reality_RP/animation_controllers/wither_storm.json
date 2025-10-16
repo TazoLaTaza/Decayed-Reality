@@ -32,7 +32,7 @@
 					],
 					"transitions": [
 						{
-							"phase4_idle": "query.all_animations_finished"
+							"phase4_idle": "!query.is_chested"
 						}
 					],
 					"blend_transition": 0.1,

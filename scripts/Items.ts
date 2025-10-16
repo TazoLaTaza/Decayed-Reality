@@ -195,7 +195,7 @@ function FormWS(event: ItemUseAfterEvent): void {
 
     const form = new ActionFormData()
         .title("§6Decayed Reality V2 Guide Book - Wither Storm§r")
-        .body("The Wither Storm. One of Decayed Reality's most chaotic beast to ever rampage the Overworld.\n The Wither Storm starts as any old Wither but with a Command Block as it's core. Don't be too gullible over it's appearance. It consumes land to structure shield to grow until it is a beast. \nAs it rises to become the giant, living storm, tentacles encircle its body and uses Tractor Beams to abduct mobs and players until there is nothing left. Only chaos & decay awaits.")
+        .body("The Wither Storm. One of Decayed Reality's most chaotic beast to ever rampage the Overworld.\nThe Wither Storm starts as any old Wither but with a Command Block as it's core. Don't be too gullible over it's appearance. It consumes land to structure shield to grow until it is a beast. \nAs it rises to become the giant, living storm, tentacles encircle its body and uses Tractor Beams to abduct mobs and players until there is nothing left. Only chaos & decay awaits.")
 
     form.show(source)
         .then((form) => {
