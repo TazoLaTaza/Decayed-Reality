@@ -31,81 +31,63 @@
 				],
 				"1.00": [
 					"/camerashake add @a[r=100] 0.04 7 positional",
-										"/particle decayed:supernova"
+					"/particle decayed:supernova"
 				],
 				"2.50": [
 					"/summon decayed:flesh_deposit ~-3 ~ ~",
-										"/particle decayed:supernova"
+					"/particle decayed:supernova"
 				],
 				"3.00": [
 					"/camerashake add @a[r=100] 0.04 6 positional"
 				],
 				"3.30": [
 					"/summon decayed:flesh_deposit ~ ~ ~-1",
-										"/particle decayed:supernova"
+					"/particle decayed:supernova"
 				],
 				"4.00": [
 					"/camerashake add @a[r=100] 0.04 5 positional",
 					"/summon decayed:flesh_deposit ~ ~ ~-1",
-										"/particle decayed:supernova"
+					"/particle decayed:supernova"
 				],
 				"4.20": [
 					"/summon decayed:flesh_deposit ~-2 ~ ~",
-										"/particle decayed:supernova"
+					"/particle decayed:supernova"
 				],
 				"5.50": [
 					"/summon decayed:flesh_deposit ~ ~ ~",
-										"/particle decayed:supernova"
+					"/particle decayed:supernova"
 				],
 				"6.80": [
 					"/summon decayed:flesh_deposit ~ ~ ~"
 				],
-			"8.5": [
-"/camera @a[r=255] fade time 1 2 1 color 255 255 255"
+				"8.5": [
+					"/camera @a[r=255] fade time 0.2 0.9 3 color 255 255 255"
 				],
-								"8.6": [
-										"/particle decayed:supernova",
-										"/particle decayed:supernova",
-										"/particle decayed:supernova",
-										"/particle decayed:supernova",
-					"/summon decayed:flesh_deposit ~ ~ ~-3"
-					,
-					"/summon decayed:flesh_deposit ~-1 ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~-2"
-					,
-					"/summon decayed:flesh_deposit ~-2 ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ -1"
-					,
-					"/summon decayed:flesh_deposit ~-3 ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~-1"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~-3 ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~-1 ~ ~"
-
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~"
-					,
-					"/summon decayed:flesh_deposit ~ ~ ~"
-					,
+				"8.6": [
+					"/particle decayed:supernova",
+					"/particle decayed:supernova",
+					"/particle decayed:supernova",
+					"/particle decayed:supernova",
+					"/summon decayed:flesh_deposit ~ ~ ~-3",
+					"/summon decayed:flesh_deposit ~-1 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~-2",
+					"/summon decayed:flesh_deposit ~-2 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ -1",
+					"/summon decayed:flesh_deposit ~-3 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~-1",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~-3 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~-1 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
 					"/summon decayed:flesh_deposit ~ ~ ~-1"
 				]
-				}
+			}
 		},
 		"animation.vortex.evolve": {
 			"animation_length": 15,

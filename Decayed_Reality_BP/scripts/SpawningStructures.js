@@ -181,7 +181,7 @@ const BLOCK_STRUCTURE = [
 */
 const head = 'minecraft:lit_pumpkin', center = "minecraft:magma", east = "minecraft:magma", west = "minecraft:magma", bottom = "minecraft:magma", north = "minecraft:magma", south = "minecraft:magma";
 world.afterEvents.playerPlaceBlock.subscribe((event) => {
-    const { block, dimension, player } = event, blockHead = event.block;
+    const { block, player } = event, blockHead = event.block;
     if (blockHead.typeId === head) {
         const blockCenter = block.below(), blockWest = blockCenter.west(), blockEast = blockCenter.east(), blockBelow = blockCenter.below(), blockNorth = blockCenter.north(), blockSouth = blockCenter.south();
         if (blockCenter.typeId == center && blockBelow.typeId == bottom) {
@@ -214,7 +214,7 @@ world.afterEvents.playerPlaceBlock.subscribe((event) => {
 world.afterEvents.playerPlaceBlock.subscribe(e => {
     if (e.block.typeId !== "minecraft:wither_skeleton_skull")
         return;
-    const { block, dimension, player } = e;
+    const { block, player } = e;
     let placedBlockBelow = e.block.below();
     function checkForWither(center_block) {
         // Check for skulls and soul sand in East-West alignment
@@ -229,8 +229,9 @@ world.afterEvents.playerPlaceBlock.subscribe(e => {
         let northSoulSand = center_block.north()?.typeId === "minecraft:soul_sand";
         let southSoulSand = center_block.south()?.typeId === "minecraft:soul_sand";
         // Check the center and below blocks
-        let centerSoulSand = center_block.typeId === "minecraft:command_block" && "decayed:command_block";
+        let centerSoulSand = center_block.typeId === "minecraft:command_block" || center_block.typeId === "decayed:command_block";
         let belowSoulSand = center_block.below()?.typeId === "minecraft:soul_sand";
+        const spawnLoc = center_block.below().location;
         // Define the air permutation to replace blocks
         const air = BlockPermutation.resolve("minecraft:air");
         function removeBlocksEastWest() {
@@ -265,17 +266,20 @@ world.afterEvents.playerPlaceBlock.subscribe(e => {
                 console.error("Error clearing blocks (North-South):", error);
             }
         }
-        const { x, y, z } = center_block.center();
         // East-West alignment check
         if (centerSoulSand && belowSoulSand && middleSkull && westSkull && eastSkull && westSoulSand && eastSoulSand) {
-            player.runCommand(`summon minecraftstorymode:wither_admin ${x} ${y} ${z} facing @p`);
+            const entity = block.dimension.spawnEntity("decayed:commanded_wither", spawnLoc);
+            entity.teleport(entity.location, { facingLocation: player.location });
             removeBlocksEastWest();
+            entity.dimension.createExplosion(entity.location, 4);
             return true;
         }
         // North-South alignment check
         if (centerSoulSand && belowSoulSand && middleSkull && northSkull && southSkull && northSoulSand && southSoulSand) {
-            player.runCommand(`summon minecraftstorymode:wither_admin ${x} ${y} ${z} facing @p`);
+            const entity = block.dimension.spawnEntity("decayed:commanded_wither", spawnLoc);
+            entity.teleport(entity.location, { facingLocation: player.location });
             removeBlocksNorthSouth();
+            entity.dimension.createExplosion(entity.location, 4);
             return true;
         }
         return false;

@@ -33,7 +33,7 @@
 					0.8,
 					1.2
 				],
-				"volume": 200
+				"volume": 5
 			},
 			"decayed:flaming_wither_skull": {
 				"events": {

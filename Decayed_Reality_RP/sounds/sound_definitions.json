@@ -297,7 +297,7 @@
 			"category": "block",
 			"max_distance": 40,
 			"sounds": [
-				"sounds/command_block/command_block_disapear"
+				"sounds/command_block/command_block_disappear"
 			]
 		},
 		"block.command_block.load": {

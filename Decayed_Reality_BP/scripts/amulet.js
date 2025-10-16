@@ -160,16 +160,6 @@ function amuletGlare(itemStack, player, storm, entities) {
     const viewDir = player.getViewDirection();
     const random = itemStack.getDynamicProperty("decayed:amulet_type");
     const equipment = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand)?.getDynamicProperty("decayed:amulet_type");
-    let cyan = entities.find(entity => entity.getDynamicProperty(`decayed:cyan_target_${random}`));
-    let red = entities.find(entity => entity.getDynamicProperty(`decayed:red_target_${random}`));
-    let white = entities.find(entity => entity.getDynamicProperty(`decayed:white_target_${random}`));
-    let green = entities.find(entity => entity.getDynamicProperty(`decayed:green_target_${random}`));
-    if (itemStack.typeId.endsWith(".upgrade")) {
-        cyan = entities.find(entity => entity.typeId === itemStack.getDynamicProperty(`decayed:cyan_target_${random}`));
-        red = entities.find(entity => entity.typeId === itemStack.getDynamicProperty(`decayed:red_target_${random}`));
-        white = entities.find(entity => entity.typeId === itemStack.getDynamicProperty(`decayed:white_target_${random}`));
-        green = entities.find(entity => entity.typeId === itemStack.getDynamicProperty(`decayed:green_target_${random}`));
-    }
     function glare(entity, color) {
         if (!entity) {
             if (equipment === random)
@@ -186,26 +176,31 @@ function amuletGlare(itemStack, player, storm, entities) {
             if (mag === 0)
                 return; // Avoid division by zero
             const dot = direction.dot(viewDir) / mag;
-            if (dot > 0) {
-                if (equipment === random)
+            if (equipment === random) {
+                if (dot > 0)
                     player.setProperty(`decayed:${color}_glare`, dot);
-            }
-            else {
-                if (equipment === random)
+                else
                     player.resetProperty(`decayed:${color}_glare`);
             }
         }
     }
-    glare(storm, "blue");
-    glare(cyan, "cyan");
-    glare(red, "red");
-    glare(white, "white");
-    glare(green, "green");
-}
-function getNearestEntityGlare(itemStack, player, storm, entities) {
+    function getEntityByColor(color) {
+        const dynamicKey = `decayed:${color}_target_${random}`;
+        return entities.find(entity => entity.getDynamicProperty(dynamicKey));
+    }
+    const glareCollection = [
+        { entity: storm, color: "blue" },
+        { entity: getEntityByColor("cyan"), color: "cyan" },
+        { entity: getEntityByColor("red"), color: "red" },
+        { entity: getEntityByColor("white"), color: "white" },
+        { entity: getEntityByColor("green"), color: "green" }
+    ];
+    for (const { entity, color } of glareCollection) {
+        glare(entity, color);
+    }
+    //action bar
     if (!player.isSneaking)
         return;
-    const random = itemStack.getDynamicProperty("decayed:amulet_type");
     const formatColors = {
         cyan: "§3",
         red: "§c",
@@ -213,10 +208,6 @@ function getNearestEntityGlare(itemStack, player, storm, entities) {
         green: "§a"
     };
     const colorKeys = ["cyan", "red", "white", "green"];
-    function getEntityByColor(color) {
-        const dynamicKey = `decayed:${color}_target_${random}`;
-        return entities.find(entity => entity.getDynamicProperty(dynamicKey));
-    }
     function getDisplayName(entity, color) {
         if (!entity)
             return color.charAt(0)
@@ -252,7 +243,6 @@ system.runInterval(() => {
             (entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family").hasTypeFamily("wither_storm")));
         //amulet glare
         if (itemStack?.typeId === AMULET_ITEM) {
-            getNearestEntityGlare(itemStack, player, storm, entities);
             amuletGlare(itemStack, player, storm, entities);
             //swapping functions(visual)
             let swapProperty = itemStack.getDynamicProperty("decayed:swap");

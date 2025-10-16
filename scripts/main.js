@@ -259,7 +259,7 @@ system.runInterval(() => {
 //     if (!initialSpawn || player.getDynamicProperty("joined")) return
 // 
 //     player.setDynamicProperty("joined", true)
-//     player.runCommand(`function main_stuff`)
+//     player.runCommand("function main_stuff")
 // })
 
 // world.afterEvents.playerSpawn.subscribe(({ player }) => {
@@ -400,11 +400,11 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
         system.runTimeout(() => {
             system.clearRun(intervalId)
             try {
-                entity.runCommand(`/particle decayed:enderman_halo ~ ~1.5 ~`)
-                entity.runCommand(`/spreadplayers ~ ~ 10 31 @s`)
-                entity.runCommand(`/damage @e[type=ender_dragon,c=1] 10 entity_attack entity @p`)
-                entity.runCommand(`/playsound mob.wither.hurt @a[r=100]`)
-                entity.runCommand(`/playsound mob.wither_storm.shield @a[r=100]`)
+                entity.runCommand("/particle decayed:enderman_halo ~ ~1.5 ~")
+                entity.runCommand("/spreadplayers ~ ~ 10 31 @s")
+                entity.runCommand("/damage @e[type=ender_dragon,c=1] 10 entity_attack entity @p")
+                entity.runCommand("/playsound mob.wither.hurt @a[r=100]")
+                entity.runCommand("/playsound mob.wither_storm.shield @a[r=100]")
             } catch (commandError) {
                 console.error(`Failed to run command: ${commandError}`)
             }
@@ -441,13 +441,13 @@ const config = {
 // -------------------- Ride System --------------------
 function runVariantRide(dragon, variant) {
     if (variant >= 1 && variant <= 12) {
-        dragon.runCommand(`/ride @e[type=decayed:storm_head] start_riding @s`)
+        dragon.runCommand("/ride @e[type=decayed:storm_head] start_riding @s")
     } else if (variant === 14) {
-        dragon.runCommand(`/ride @n[type=decayed:storm_head,name=bm3] start_riding @s`)
+        dragon.runCommand("/ride @n[type=decayed:storm_head,name=bm3] start_riding @s")
     } else if (variant === 15) {
-        dragon.runCommand(`/ride @n[type=decayed:storm_head,name=bm2] start_riding @s`)
+        dragon.runCommand("/ride @n[type=decayed:storm_head,name=bm2] start_riding @s")
     } else if (variant >= 16 && variant <= 22) {
-        dragon.runCommand(`/ride @n[type=decayed:storm_head,name=bm1] start_riding @s`)
+        dragon.runCommand("/ride @n[type=decayed:storm_head,name=bm1] start_riding @s")
     }
 }
 
@@ -610,8 +610,8 @@ world.afterEvents.entitySpawn.subscribe(event => {
     // Run the /spreadplayers command first
     // I added 2 spreadplayers one for the basic clusters and one for the beam ones
     system.runTimeout(() => {
-        entity.runCommand(`execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s`)
-        entity.runCommand(`execute as @s[tag=!beam,tag=!sm] run spreadplayers ~ ~ 1 45 @s`)
+        entity.runCommand("execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s")
+        entity.runCommand("execute as @s[tag=!beam,tag=!sm] run spreadplayers ~ ~ 1 45 @s")
         const detectTwoBlocks = Math.random() < 0.3 // 30% chance
 
         system.runTimeout(() => {
