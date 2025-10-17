@@ -56,6 +56,11 @@
 			}
 		},
 		"components": {
+			"minecraft:type_family": {
+				"family": [
+					"wither_storm"
+				]
+			},
 			"minecraft:collision_box": {
 				"width": 0.15,
 				"height": 0.15
