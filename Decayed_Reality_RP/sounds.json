@@ -20,20 +20,20 @@
 			},
 			"decayed:commanded_wither": {
 				"events": {
-					"ambient": "mob.wither.ambient",
+					"ambient": "mob.commanded_wither.ambient",
 					"death": "mob.wither.death",
 					"hurt": "block.command_block_false_hit",
 					"shoot": {
-						"sound": "mob.wither.shoot",
+						"sound": "mob.commanded_wither.shoot",
 						"volume": 6
 					},
-					"warn": "mob.wither.ambient"
+					"warn": "mob.commanded_wither.ambient"
 				},
 				"pitch": [
 					0.8,
 					1.2
 				],
-				"volume": 5
+				"volume": 2
 			},
 			"decayed:flaming_wither_skull": {
 				"events": {

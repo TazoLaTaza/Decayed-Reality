@@ -1,5 +1,5 @@
 {
-	"format_version": "1.12.0",
+	"format_version": "1.10.0",
 	"minecraft:client_entity": {
 		"description": {
 			"identifier": "decayed:commanded_wither",
@@ -16,18 +16,22 @@
 			},
 			"geometry": {
 				"default": "geometry.commanded_wither",
-			        "tractor_beam": "geometry.commanded_wither_beam",
+				"tractor_beam": "geometry.commanded_wither_beam",
 				"command_block_glow": "geometry.command_block_glow",
 				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate"
+			},
+			"sound_effects": {
+				"spawn": "mob.wither_storm.storm_birth",
+				"ambient": "mob.commanded_wither.ambience",
+				"ambient_covered": "mob.commanded_wither.ambience_core_covered"
 			},
 			"scripts": {
 				"scale": "2.5",
 				"pre_animation": [
-                    "variable.death_effect_duration = 230.0;",
-                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.death_effect_duration = 230.0;",
+					"variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
 				],
-
 				"animate": [
 					{
 						"death": "query.death_ticks>1"
@@ -38,14 +42,19 @@
 					{
 						"no_particle_beam": "query.mark_variant <= 14"
 					},
+					{
+						"ambience": "query.mark_variant <= 10 || query.mark_variant > 100"
+					},
+					{
+						"ambience_covered": "query.mark_variant > 10"
+					},
 					"particle",
 					"look_at_target",
 					"c_wither_misc",
 					"c_wither_stages",
 					"c_wither_anims"
 				],
-
-                "should_update_bones_and_effects_offscreen": true   
+				"should_update_bones_and_effects_offscreen": true
 			},
 			"animations": {
 				"c_wither_misc": "controller.animation.wither_admin.misc",
@@ -55,27 +64,21 @@
 				"particle": "animation.wither_admin.particle",
 				"particle_beam": "animation.wither_admin.particle_beam",
 				"no_particle_beam": "animation.wither_admin.no_particle_beam",
+				"ambience": "animation.wither_admin.ambience",
+				"ambience_covered": "animation.wither_admin.ambience_covered",
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
-
-				
 				"death": "animation.wither_admin.death",
 				"wither_spawn": "animation.commanded_wither_spawn",
 				"wither_idle_normal": "animation.commanded_wither_idle_normal",
 				"wither_idle_storm": "animation.commanded_wither_idle_storm",
 				"wither_debris": "animation.commanded_wither_debris",
-				
 				"Fhoot": "animation.commanded_wither.shoot",
-
-
 				"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"shoot_end": "animation.commanded_wither.shoot_end",
 				"glide_left": "animation.wither_admin.glide_left",
 				"glide_right": "animation.wither_admin.glide_right",
 				"tentacles_idle": "animation.wither_admin.tentacles_idle",
-
-				
 				"headA_transform": "animation.wither_admin_headA_transform",
-
 				"stage0": "animation.wither_stage0",
 				"stage0.1": "animation.wither_stage0.1",
 				"stage0.2": "animation.wither_stage0.2",
@@ -112,7 +115,7 @@
 				"growth_levitate_1.1": "animation.growth_levitate_1.1",
 				"growth_levitate_1.5": "animation.growth_levitate_1.5"
 			},
-"particle_effects": {
+			"particle_effects": {
 				"wither_admin_smoke": "decayed:wither_admin_smoke",
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"tractor_beam": "decayed:tractor_beam_admin",
@@ -127,11 +130,11 @@
 			},
 			"render_controllers": [
 				"controller.render.wither_admin",
-			        "controller.render.wither_admin_glow",
+				"controller.render.wither_admin_glow",
 				"controller.render.wither_admin_glow_pulsate",
 				{
 					"controller.render.beam_wither_admin": "query.mark_variant >= 15 && query.mark_variant <= 50"
-				}			
+				}
 			]
 		}
 	}

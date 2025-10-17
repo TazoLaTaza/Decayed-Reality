@@ -1762,6 +1762,29 @@
 						"8.875": [1, 1, 1]
 					}
 				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "spawn"
+				}
+			}
+		},
+		"animation.wither_admin.ambience": {
+			"loop": true,
+			"animation_length": 12.0,
+			"sound_effects": {
+				"0.0": {
+					"effect": "ambient"
+				}
+			}
+		},
+		"animation.wither_admin.ambience_covered": {
+			"loop": true,
+			"animation_length": 16.0,
+			"sound_effects": {
+				"0.0": {
+					"effect": "ambient_covered"
+				}
 			}
 		},
 		"animation.commanded_wither_idle_normal": {
@@ -4754,7 +4777,6 @@
 		},
 		"animation.wither_admin.particle_beam": {
 			"loop": true,
-			"animation_length": 60.0417,
 			"particle_effects": {
 				"0.0": {
 					"effect": "tractor_beam",
@@ -4764,7 +4786,6 @@
 		},
 		"animation.wither_admin.no_particle_beam": {
 			"loop": true,
-			"animation_length": 60.0417,
 			"bones": {
 				"beam": {
 					"position": [0, -99990, 0]

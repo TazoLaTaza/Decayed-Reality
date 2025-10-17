@@ -595,8 +595,7 @@
 							"command": [
 								"scoreboard objectives add smallWitherGrowth dummy WitherstormGrowth",
 								"summon decayed:storm_explosion_mini ~ ~-2 ~",
-								"scoreboard objectives add ItemCountGrowth dummy ItemCountGrowth",
-								"playsound mob.wither_storm.storm_birth @a[r=256]"
+								"scoreboard objectives add ItemCountGrowth dummy ItemCountGrowth"
 							]
 						}
 					}
