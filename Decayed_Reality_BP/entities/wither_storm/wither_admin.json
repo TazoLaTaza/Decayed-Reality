@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.0",
+	"format_version": "1.16.0",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "decayed:commanded_wither",
@@ -52,16 +52,16 @@
 				}
 			},
 			"decayed:agressive_wither_mode": {
-			  "minecraft:behavior.ranged_attack": {
-				"priority": 3,
-				"burst_shots": 1,
-				"attack_radius": 48,
-				"attack_interval_min": 10,
-				"attack_interval_max": 15,
-				"set_persistent": true,
-				"charge_shoot_trigger": 1.3,
-				"charge_charged_trigger": 0
-			},
+				"minecraft:behavior.ranged_attack": {
+					"priority": 3,
+					"burst_shots": 1,
+					"attack_radius": 48,
+					"attack_interval_min": 10,
+					"attack_interval_max": 15,
+					"set_persistent": true,
+					"charge_shoot_trigger": 1.3,
+					"charge_charged_trigger": 0
+				},
 				"minecraft:shooter": {
 					"def": "decayed:flaming_wither_skull_small"
 				},
@@ -155,7 +155,7 @@
 				"minecraft:movement": {
 					"value": 0.005
 				},
-								"minecraft:behavior.look_at_entity": {
+				"minecraft:behavior.look_at_entity": {
 					"priority": 7,
 					"look_distance": 10,
 					"look_time": [
@@ -185,7 +185,7 @@
 					"speed_when_turning": 0.001,
 					"max_turn": 1
 				},
-								"minecraft:behavior.look_at_entity": {
+				"minecraft:behavior.look_at_entity": {
 					"priority": 7,
 					"look_distance": 10,
 					"look_time": [
@@ -505,8 +505,7 @@
 				"max": 5
 			},
 			"minecraft:tick_world": {
-				"never_despawn": true,
-				"radius": 1
+				"never_despawn": true
 			},
 			"minecraft:damage_sensor": {
 				"triggers": [
