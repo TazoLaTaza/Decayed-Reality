@@ -61,7 +61,7 @@
 					"/summon decayed:flesh_deposit ~ ~ ~"
 				],
 				"8.5": [
-					"/camera @a[r=255] fade time 0.2 0.9 3 color 255 255 255"
+					"/camera @a[r=255] fade time 0.2 0.4 4 color 255 255 255"
 				],
 				"8.6": [
 					"/particle decayed:supernova",

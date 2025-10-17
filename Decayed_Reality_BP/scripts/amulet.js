@@ -240,7 +240,7 @@ system.runInterval(() => {
         const entities = player.dimension.getEntities({ location: pLoc });
         const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
         const storm = entities.find(entity => entity.typeId === "decayed:commanded_wither" ||
-            (entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family").hasTypeFamily("wither_storm")));
+            (entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family")?.hasTypeFamily("wither_storm")));
         //amulet glare
         if (itemStack?.typeId === AMULET_ITEM) {
             amuletGlare(itemStack, player, storm, entities);

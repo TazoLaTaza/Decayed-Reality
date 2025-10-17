@@ -5,7 +5,6 @@
       "identifier": "decayed:amulet",
       "materials": {
         "default": "entity_alphatest",
-        "amulet": "entity_alphablend",
         "glare": "entity_beam_additive"
       },
       "textures": {

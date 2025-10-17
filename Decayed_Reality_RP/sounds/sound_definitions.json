@@ -1,5 +1,5 @@
 {
-	"format_version": "1.14.0",
+	"format_version": "1.20.0",
 	"sound_definitions": {
 		"mob.wither_storm.tractor_beam.activate": {
 			"category": "ambient",
@@ -238,10 +238,12 @@
 			]
 		},
 		"mob.wither_storm.bowels_ambience": {
-			"category": "ui",
-			"__use_legacy_max_distance": true,
+			"category": "ambient",
 			"sounds": [
-				"sounds/wither_storm/ambience/bowels_loop"
+				{
+					"name": "sounds/wither_storm/ambience/bowels_loop",
+					"is3D": false
+				}
 			]
 		},
 		"mob.wither_storm.shockwave": {
@@ -252,42 +254,42 @@
 			]
 		},
 		"mob.wither_storm.command_block_pulse": {
-			"category": "weather",
+			"category": "hostile",
 			"max_distance": 20,
 			"sounds": [
 				"sounds/wither_storm/ambience/command_block_pulse"
 			]
 		},
 		"mob.wither_storm.debris_ambience": {
-			"category": "ui",
+			"category": "hostile",
 			"max_distance": 70,
 			"sounds": [
 				"sounds/wither_storm/ambience/debris_storm_sfx"
 			]
 		},
 		"mob.wither_storm.far_ambience": {
-			"category": "ui",
+			"category": "hostile",
 			"max_distance": 700,
 			"sounds": [
 				"sounds/wither_storm/ambience/storm_far"
 			]
 		},
 		"mob.wither_storm.near_ambience": {
-			"category": "ui",
+			"category": "hostile",
 			"max_distance": 500,
 			"sounds": [
 				"sounds/wither_storm/ambience/storm_near"
 			]
 		},
 		"mob.wither_storm.closing_ambience": {
-			"category": "ui",
+			"category": "hostile",
 			"max_distance": 300,
 			"sounds": [
 				"sounds/wither_storm/ambience/storm_closing"
 			]
 		},
 		"mob.wither_storm.close_ambience": {
-			"category": "ui",
+			"category": "hostile",
 			"max_distance": 100,
 			"sounds": [
 				"sounds/wither_storm/ambience/storm_close"
@@ -301,35 +303,35 @@
 			]
 		},
 		"block.command_block.load": {
-			"category": "music",
+			"category": "block",
 			"max_distance": 40,
 			"sounds": [
 				"sounds/command_block/commandblockload"
 			]
 		},
 		"block.command_block.build_end": {
-			"category": "music",
+			"category": "block",
 			"max_distance": 40,
 			"sounds": [
 				"sounds/command_block/sfx_commandBlock_build_stop"
 			]
 		},
 		"block.command_block.creation": {
-			"category": "music",
+			"category": "block",
 			"max_distance": 40,
 			"sounds": [
 				"sounds/command_block/create"
 			]
 		},
 		"block.poweredbeacon.activate": {
-			"category": "music",
+			"category": "block",
 			"max_distance": 40,
 			"sounds": [
 				"sounds/wither_storm/Lightbeam_StartUp"
 			]
 		},
 		"block.command_block_activates": {
-			"category": "music",
+			"category": "block",
 			"max_distance": 40,
 			"sounds": [
 				"sounds/wither_storm/command_block/command_block_activates"
@@ -374,21 +376,21 @@
 			]
 		},
 		"ambience.shellshock": {
-			"category": "music",
+			"category": "block",
 			"max_distance": 440,
 			"sounds": [
 				"sounds/wither_storm/falling/formidibomb_shellshock"
 			]
 		},
 		"ambience.storm_fall": {
-			"category": "music",
+			"category": "ambient",
 			"max_distance": 440,
 			"sounds": [
 				"sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03"
 			]
 		},
 		"ambience.storm_rise2": {
-			"category": "music",
+			"category": "ambient",
 			"max_distance": 440,
 			"sounds": [
 				"sounds/wither_storm/falling/fake_storm_rise2"
@@ -402,7 +404,7 @@
 			]
 		},
 		"mob.wither_storm.shield": {
-			"category": "neutral",
+			"category": "hostile",
 			"max_distance": 40,
 			"sounds": [
 				"sounds/wither_storm/shield/SFX_WitherShield_1",
@@ -424,17 +426,22 @@
 			]
 		},
 		"mob.wither_storm.destroyer_birth": {
-			"category": "music",
-			"max_distance": 160,
+			"category": "hostile",
 			"sounds": [
-				"sounds/wither_storm/destroyer_birth"
+				{
+					"name": "sounds/wither_storm/destroyer_birth",
+					"is3D": false
+				}
 			]
 		},
-		"ambience.wither_storm.destroyer_whoosh_birth": {
+		"ambience.wither_storm.destroyer_whoosh_birth": { // is this used-
 			"category": "hostile",
-			"max_distance": 160,
 			"sounds": [
-				"sounds/wither_storm/destroyer_whoosh_birth"
+				{
+					"name": "sounds/wither_storm/destroyer_whoosh_birth",
+					"is3D": false,
+					"stream": true
+				}
 			]
 		},
 		"mob.wither_storm.storm_birth": {
@@ -445,11 +452,12 @@
 			]
 		},
 		"mob.wither_storm.storm_death": {
-			"category": "ui",
-			"__use_legacy_max_distance": "true",
-			"max_distance": 1160,
+			"category": "hostile",
 			"sounds": [
-				"sounds/wither_storm/storm_death"
+				{
+					"name": "sounds/wither_storm/storm_death",
+					"is3D": false
+				}
 			]
 		},
 		"mob.wither_storm.storm_death_whoosh": {
@@ -529,7 +537,7 @@
 		},
 		"mob.wither_storm_head.boom": {
 			"category": "hostile",
-			"max_distance": 60,
+			"max_distance": 32,
 			"sounds": [
 				"sounds/wither_storm_head/skulls/skull_boom (1)",
 				"sounds/wither_storm_head/skulls/skull_boom (2)",
@@ -561,6 +569,46 @@
 				"sounds/wither_storm_head/snarls/snarl (13)"
 			]
 		},
+		"mob.commanded_wither.ambient": {
+			"__use_legacy_max_distance": "true",
+			"category": "hostile",
+			"max_distance": 64,
+			"sounds": [
+				"sounds/mob/wither/idle1",
+				"sounds/mob/wither/idle2",
+				"sounds/mob/wither/idle3",
+				"sounds/mob/wither/idle4"
+			]
+		},
+		"mob.commanded_wither.shoot": {
+			"__use_legacy_max_distance": "true",
+			"category": "hostile",
+			"max_distance": 48,
+			"sounds": [
+				{
+					"load_on_low_memory": true,
+					"name": "sounds/mob/wither/shoot"
+				}
+			]
+		},
+		"mob.commanded_wither.ambience": {
+			"category": "hostile",
+			"__use_legacy_max_distance": "true",
+			"min_distance": 70,
+			"max_distance": 160,
+			"sounds": [
+				"sounds/wither_storm/ambience/storm_near"
+			]
+		},
+		"mob.commanded_wither.ambience_core_covered": {
+			"category": "hostile",
+			"__use_legacy_max_distance": "true",
+			"min_distance": 70,
+			"max_distance": 160,
+			"sounds": [
+				"sounds/wither_storm/ambience/storm_closing"
+			]
+		},
 		"ambience.beacon_spawn": {
 			"category": "ui",
 			"max_distance": 100,
@@ -569,83 +617,86 @@
 			]
 		},
 		"ambience.evolving_destroyer": {
-			"category": "ui",
-			"is3D": false,
-			"max_distance": 100,
+			"category": "hostile",
 			"sounds": [
-				"sounds/ambience/evolving_destroyer"
+				{
+					"name": "sounds/ambience/evolving_destroyer",
+					"is3D": false,
+					"stream": true
+				}
 			]
 		},
 		"ambience.storm_whispers": {
-			"category": "weather",
-			"is3D": false,
-			"min_distance": 500,
-			"max_distance": 800,
+			"category": "ambient",
 			"sounds": [
-				"sounds/ambience/storm_whispers"
+				{
+					"name": "sounds/ambience/storm_whispers",
+					"is3D": false,
+					"stream": true
+				}
 			]
 		},
 		"ambience.far_wind": {
-			"category": "weather",
-			"min_distance": 500,
-			"max_distance": 800,
-			"is3D": false,
+			"category": "ambient",
 			"sounds": [
-				"sounds/ambience/far_wind"
+				{
+					"name": "sounds/ambience/far_wind",
+					"is3D": false
+				}
 			]
 		},
 		"ambience.mid_wind": {
-			"category": "weather",
-			"min_distance": 200,
-			"max_distance": 500,
-			"is3D": false,
+			"category": "ambient",
 			"sounds": [
-				"sounds/ambience/mid_wind"
+				{
+					"name": "sounds/ambience/mid_wind",
+					"is3D": false
+				}
 			]
 		},
 		"ambience.close_wind_destroyer": {
-			"category": "weather",
-			"min_distance": 100,
-			"max_distance": 200,
-			"is3D": false,
+			"category": "ambient",
 			"sounds": [
-				"sounds/ambience/close_wind_destroyer"
+				{
+					"name": "sounds/ambience/close_wind_destroyer",
+					"is3D": false
+				}
 			]
 		},
 		"ambience.close_wind_very_close_destroyer": {
-			"category": "weather",
-			"min_distance": 30,
-			"max_distance": 100,
-			"is3D": false,
+			"category": "ambient",
 			"sounds": [
-				"sounds/ambience/close_wind_destroyer"
+				{
+					"name": "sounds/ambience/close_wind_destroyer",
+					"is3D": false
+				}
 			]
 		},
 		"ambience.close_wind_devour": {
-			"category": "weather",
-			"min_distance": 100,
-			"max_distance": 1200,
-			"is3D": false,
+			"category": "ambient",
 			"sounds": [
-				"sounds/ambience/close_wind_destroyer"
+				{
+					"name": "sounds/ambience/close_wind_destroyer",
+					"is3D": false
+				}
 			]
 		},
 		"ambience.close_wind_very_close_devour": {
-			"category": "weather",
-			"min_distance": 30,
-			"max_distance": 100,
-			"is3D": false,
+			"category": "ambient",
 			"sounds": [
-				"sounds/ambience/close_wind_destroyer"
+				{
+					"name": "sounds/ambience/close_wind_destroyer",
+					"is3D": false
+				}
 			]
 		},
 		"ambience.devour_thunder": {
-			"category": "weather",
-			"min_distance": 100,
-			"max_distance": 1200,
-			"is3D": false,
+			"category": "ambient",
 			"sounds": [
-				"sounds/ambience/devour_thunder"
+				{
+					"name": "sounds/ambience/devour_thunder",
+					"is3D": false
+				}
 			]
 		},
 		"mob.irongolem.ambient": {
@@ -661,14 +712,14 @@
 			]
 		},
 		"mob.irongolem.create": {
-			"category": "music",
+			"category": "neutral",
 			"max_distance": 80,
 			"sounds": [
 				"sounds/mob/irongolem/SFX_IronGolem_Build"
 			]
 		},
 		"mob.irongolem.throw": {
-			"category": "music",
+			"category": "neutral",
 			"max_distance": 80,
 			"sounds": [
 				"sounds/mob/irongolem/throw",
@@ -679,7 +730,6 @@
 		},
 		"mob.human.male_fear_scream": {
 			"category": "neutral",
-			"is3D": "true",
 			"sounds": [
 				"sounds/human/male_fear_scream/male_scream.01",
 				"sounds/human/male_fear_scream/male_scream",
@@ -692,116 +742,114 @@
 				"sounds/human/male_fear_scream/male_scream.08"
 			]
 		},
-		"mob.human.ambiance": {
+		"mob.human.ambience": {
 			"category": "neutral",
-			"is3D": "true",
 			"sounds": [
-				"sounds/human/ambiance/ambience (1)",
-				"sounds/human/ambiance/ambience (2)",
-				"sounds/human/ambiance/ambience (3)",
-				"sounds/human/ambiance/ambience (4)",
-				"sounds/human/ambiance/ambience (5)",
-				"sounds/human/ambiance/ambience (6)",
-				"sounds/human/ambiance/ambience (7)",
-				"sounds/human/ambiance/ambience (8)",
-				"sounds/human/ambiance/ambience (9)",
-				"sounds/human/ambiance/ambience (10)",
-				"sounds/human/ambiance/ambience (11)",
-				"sounds/human/ambiance/ambience (12)",
-				"sounds/human/ambiance/ambience (13)",
-				"sounds/human/ambiance/ambience (14)",
-				"sounds/human/ambiance/ambience (15)",
-				"sounds/human/ambiance/ambience (16)",
-				"sounds/human/ambiance/ambience (17)",
-				"sounds/human/ambiance/ambience (18)",
-				"sounds/human/ambiance/ambience (19)",
-				"sounds/human/ambiance/ambience (20)",
-				"sounds/human/ambiance/ambience (21)",
-				"sounds/human/ambiance/ambience (22)",
-				"sounds/human/ambiance/ambience (23)",
-				"sounds/human/ambiance/ambience (24)",
-				"sounds/human/ambiance/ambience (25)",
-				"sounds/human/ambiance/ambience (26)",
-				"sounds/human/ambiance/ambience (27)",
-				"sounds/human/ambiance/ambience (28)",
-				"sounds/human/ambiance/ambience (29)",
-				"sounds/human/ambiance/ambience (30)",
-				"sounds/human/ambiance/ambience (31)",
-				"sounds/human/ambiance/ambience (32)",
-				"sounds/human/ambiance/ambience (33)",
-				"sounds/human/ambiance/ambience (34)",
-				"sounds/human/ambiance/ambience (35)",
-				"sounds/human/ambiance/ambience (36)",
-				"sounds/human/ambiance/ambience (37)",
-				"sounds/human/ambiance/ambience (38)",
-				"sounds/human/ambiance/ambience (39)",
-				"sounds/human/ambiance/ambience (40)",
-				"sounds/human/ambiance/ambience (41)",
-				"sounds/human/ambiance/ambience (42)",
-				"sounds/human/ambiance/ambience (43)",
-				"sounds/human/ambiance/ambience (44)",
-				"sounds/human/ambiance/ambience (45)",
-				"sounds/human/ambiance/ambience (46)",
-				"sounds/human/ambiance/ambience (47)",
-				"sounds/human/ambiance/ambience (48)",
-				"sounds/human/ambiance/ambience (49)",
-				"sounds/human/ambiance/ambience (50)",
-				"sounds/human/ambiance/ambience (51)",
-				"sounds/human/ambiance/ambience (52)",
-				"sounds/human/ambiance/ambience (53)",
-				"sounds/human/ambiance/ambience (54)",
-				"sounds/human/ambiance/ambience (55)",
-				"sounds/human/ambiance/ambience (56)",
-				"sounds/human/ambiance/ambience (57)",
-				"sounds/human/ambiance/ambience (58)",
-				"sounds/human/ambiance/ambience (59)",
-				"sounds/human/ambiance/ambience (60)",
-				"sounds/human/ambiance/ambience (61)",
-				"sounds/human/ambiance/ambience (62)",
-				"sounds/human/ambiance/ambience (63)",
-				"sounds/human/ambiance/ambience (64)",
-				"sounds/human/ambiance/ambience (65)",
-				"sounds/human/ambiance/ambience (66)",
-				"sounds/human/ambiance/ambience (67)",
-				"sounds/human/ambiance/ambience (68)",
-				"sounds/human/ambiance/ambience (69)",
-				"sounds/human/ambiance/ambience (70)",
-				"sounds/human/ambiance/ambience (71)",
-				"sounds/human/ambiance/ambience (72)",
-				"sounds/human/ambiance/ambience (73)",
-				"sounds/human/ambiance/ambience (74)",
-				"sounds/human/ambiance/ambience (75)",
-				"sounds/human/ambiance/ambience (76)",
-				"sounds/human/ambiance/ambience (77)",
-				"sounds/human/ambiance/ambience (78)",
-				"sounds/human/ambiance/ambience (79)",
-				"sounds/human/ambiance/ambience (80)",
-				"sounds/human/ambiance/ambience (81)",
-				"sounds/human/ambiance/ambience (82)",
-				"sounds/human/ambiance/ambience (83)",
-				"sounds/human/ambiance/ambience (84)",
-				"sounds/human/ambiance/ambience (85)",
-				"sounds/human/ambiance/ambience (86)",
-				"sounds/human/ambiance/ambience (87)",
-				"sounds/human/ambiance/ambience (88)",
-				"sounds/human/ambiance/ambience (89)",
-				"sounds/human/ambiance/ambience (90)",
-				"sounds/human/ambiance/ambience (91)",
-				"sounds/human/ambiance/ambience (92)",
-				"sounds/human/ambiance/ambience (93)",
-				"sounds/human/ambiance/ambience (94)",
-				"sounds/human/ambiance/ambience (95)",
-				"sounds/human/ambiance/ambience (96)",
-				"sounds/human/ambiance/ambience (97)",
-				"sounds/human/ambiance/ambience (98)",
-				"sounds/human/ambiance/ambience (99)",
-				"sounds/human/ambiance/ambience (100)",
-				"sounds/human/ambiance/ambience (101)"
+				"sounds/human/ambience/ambience (1)",
+				"sounds/human/ambience/ambience (2)",
+				"sounds/human/ambience/ambience (3)",
+				"sounds/human/ambience/ambience (4)",
+				"sounds/human/ambience/ambience (5)",
+				"sounds/human/ambience/ambience (6)",
+				"sounds/human/ambience/ambience (7)",
+				"sounds/human/ambience/ambience (8)",
+				"sounds/human/ambience/ambience (9)",
+				"sounds/human/ambience/ambience (10)",
+				"sounds/human/ambience/ambience (11)",
+				"sounds/human/ambience/ambience (12)",
+				"sounds/human/ambience/ambience (13)",
+				"sounds/human/ambience/ambience (14)",
+				"sounds/human/ambience/ambience (15)",
+				"sounds/human/ambience/ambience (16)",
+				"sounds/human/ambience/ambience (17)",
+				"sounds/human/ambience/ambience (18)",
+				"sounds/human/ambience/ambience (19)",
+				"sounds/human/ambience/ambience (20)",
+				"sounds/human/ambience/ambience (21)",
+				"sounds/human/ambience/ambience (22)",
+				"sounds/human/ambience/ambience (23)",
+				"sounds/human/ambience/ambience (24)",
+				"sounds/human/ambience/ambience (25)",
+				"sounds/human/ambience/ambience (26)",
+				"sounds/human/ambience/ambience (27)",
+				"sounds/human/ambience/ambience (28)",
+				"sounds/human/ambience/ambience (29)",
+				"sounds/human/ambience/ambience (30)",
+				"sounds/human/ambience/ambience (31)",
+				"sounds/human/ambience/ambience (32)",
+				"sounds/human/ambience/ambience (33)",
+				"sounds/human/ambience/ambience (34)",
+				"sounds/human/ambience/ambience (35)",
+				"sounds/human/ambience/ambience (36)",
+				"sounds/human/ambience/ambience (37)",
+				"sounds/human/ambience/ambience (38)",
+				"sounds/human/ambience/ambience (39)",
+				"sounds/human/ambience/ambience (40)",
+				"sounds/human/ambience/ambience (41)",
+				"sounds/human/ambience/ambience (42)",
+				"sounds/human/ambience/ambience (43)",
+				"sounds/human/ambience/ambience (44)",
+				"sounds/human/ambience/ambience (45)",
+				"sounds/human/ambience/ambience (46)",
+				"sounds/human/ambience/ambience (47)",
+				"sounds/human/ambience/ambience (48)",
+				"sounds/human/ambience/ambience (49)",
+				"sounds/human/ambience/ambience (50)",
+				"sounds/human/ambience/ambience (51)",
+				"sounds/human/ambience/ambience (52)",
+				"sounds/human/ambience/ambience (53)",
+				"sounds/human/ambience/ambience (54)",
+				"sounds/human/ambience/ambience (55)",
+				"sounds/human/ambience/ambience (56)",
+				"sounds/human/ambience/ambience (57)",
+				"sounds/human/ambience/ambience (58)",
+				"sounds/human/ambience/ambience (59)",
+				"sounds/human/ambience/ambience (60)",
+				"sounds/human/ambience/ambience (61)",
+				"sounds/human/ambience/ambience (62)",
+				"sounds/human/ambience/ambience (63)",
+				"sounds/human/ambience/ambience (64)",
+				"sounds/human/ambience/ambience (65)",
+				"sounds/human/ambience/ambience (66)",
+				"sounds/human/ambience/ambience (67)",
+				"sounds/human/ambience/ambience (68)",
+				"sounds/human/ambience/ambience (69)",
+				"sounds/human/ambience/ambience (70)",
+				"sounds/human/ambience/ambience (71)",
+				"sounds/human/ambience/ambience (72)",
+				"sounds/human/ambience/ambience (73)",
+				"sounds/human/ambience/ambience (74)",
+				"sounds/human/ambience/ambience (75)",
+				"sounds/human/ambience/ambience (76)",
+				"sounds/human/ambience/ambience (77)",
+				"sounds/human/ambience/ambience (78)",
+				"sounds/human/ambience/ambience (79)",
+				"sounds/human/ambience/ambience (80)",
+				"sounds/human/ambience/ambience (81)",
+				"sounds/human/ambience/ambience (82)",
+				"sounds/human/ambience/ambience (83)",
+				"sounds/human/ambience/ambience (84)",
+				"sounds/human/ambience/ambience (85)",
+				"sounds/human/ambience/ambience (86)",
+				"sounds/human/ambience/ambience (87)",
+				"sounds/human/ambience/ambience (88)",
+				"sounds/human/ambience/ambience (89)",
+				"sounds/human/ambience/ambience (90)",
+				"sounds/human/ambience/ambience (91)",
+				"sounds/human/ambience/ambience (92)",
+				"sounds/human/ambience/ambience (93)",
+				"sounds/human/ambience/ambience (94)",
+				"sounds/human/ambience/ambience (95)",
+				"sounds/human/ambience/ambience (96)",
+				"sounds/human/ambience/ambience (97)",
+				"sounds/human/ambience/ambience (98)",
+				"sounds/human/ambience/ambience (99)",
+				"sounds/human/ambience/ambience (100)",
+				"sounds/human/ambience/ambience (101)"
 			]
 		},
 		"mob.human.death": {
 			"category": "neutral",
-			"is3D": "true",
 			"sounds": [
 				"sounds/human/death/death.01",
 				"sounds/human/death/death",
@@ -815,7 +863,6 @@
 		},
 		"mob.human.female_fear_scream": {
 			"category": "neutral",
-			"is3D": "true",
 			"sounds": [
 				"sounds/human/female_scream/female_scream (1)",
 				"sounds/human/female_scream/female_scream (2)",
@@ -829,7 +876,6 @@
 		},
 		"mob.human.hurt": {
 			"category": "neutral",
-			"is3D": "true",
 			"sounds": [
 				"sounds/human/hurt/hurt (1)",
 				"sounds/human/hurt/hurt",
@@ -852,7 +898,6 @@
 		},
 		"mob.human.breathing": {
 			"category": "neutral",
-			"is3D": "true",
 			"sounds": [
 				"sounds/human/heavy_breathing/heavy_breathing",
 				"sounds/human/heavy_breathing/heavy_breathing.01",

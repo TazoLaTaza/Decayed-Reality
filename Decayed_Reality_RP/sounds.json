@@ -20,20 +20,20 @@
 			},
 			"decayed:commanded_wither": {
 				"events": {
-					"ambient": "mob.wither.ambient",
+					"ambient": "mob.commanded_wither.ambient",
 					"death": "mob.wither.death",
 					"hurt": "block.command_block_false_hit",
 					"shoot": {
-						"sound": "mob.wither.shoot",
-						"volume": 6
+						"sound": "mob.commanded_wither.shoot",
+						"pitch": 1
 					},
-					"warn": "mob.wither.ambient"
+					"warn": "mob.commanded_wither.ambient"
 				},
 				"pitch": [
 					0.8,
 					1.2
 				],
-				"volume": 5
+				"volume": 1
 			},
 			"decayed:flaming_wither_skull": {
 				"events": {
@@ -43,7 +43,7 @@
 					0.8,
 					1.2
 				],
-				"volume": 0.5
+				"volume": 1
 			},
 			"decayed:flaming_wither_skull_rogue": {
 				"events": {
@@ -53,7 +53,7 @@
 					0.8,
 					1.2
 				],
-				"volume": 0.5
+				"volume": 0.9
 			},
 			"decayed:flaming_wither_skull_enginner": {
 				"events": {
@@ -63,7 +63,7 @@
 					0.8,
 					1.2
 				],
-				"volume": 0.5
+				"volume": 0.9
 			},
 			"decayed:flaming_wither_skull_warrior": {
 				"events": {
@@ -73,7 +73,7 @@
 					0.8,
 					1.2
 				],
-				"volume": 0.5
+				"volume": 0.9
 			},
 			"decayed:flaming_wither_architect": {
 				"events": {
@@ -83,7 +83,7 @@
 					0.8,
 					1.2
 				],
-				"volume": 0.5
+				"volume": 0.9
 			},
 			"decayed:flaming_wither_skull_tormented": {
 				"events": {
@@ -93,7 +93,7 @@
 					0.5,
 					0.8
 				],
-				"volume": 0.5
+				"volume": 1
 			},
 			"decayed:endertown_human": {
 				"volume": 0.8,
