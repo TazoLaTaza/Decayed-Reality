@@ -1,33 +1,6 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
-		"animation.storm_ambience_close": {
-			"animation_length": 11.6667,
-			"sound_effects": {
-				"0.0": {
-					"effect": "storm_closing"
-				},
-				"9.25": {
-					"effect": "close_wind_very_close_destroyer"
-				}
-			}
-		},
-		"animation.storm_ambience_near": {
-			"animation_length": 14.25,
-			"sound_effects": {
-				"0.0": {
-					"effect": "storm_near"
-				}
-			}
-		},
-		"animation.storm_ambience_far": {
-			"animation_length": 12.0833,
-			"sound_effects": {
-				"0.0": {
-					"effect": "storm_far"
-				}
-			}
-		},
 		"animation.wind_ambience_close": {
 			"loop": true,
 			"animation_length": 57.0833,

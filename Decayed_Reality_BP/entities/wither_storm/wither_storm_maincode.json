@@ -8,6 +8,11 @@
 			"is_experimental": false,
 			"runtime_identifier": "minecraft:player",
 			"animations": {
+				"ambience": "controller.animation.wither_storm.ambience",
+				"near": "animation.wither_storm.ambience_near",
+				"close": "animation.wither_storm.ambience_close",
+				"closing": "animation.wither_storm.ambience_closing",
+				"far": "animation.wither_storm.ambience_far",
 				"stopsound": "animation.wither_storm.stopsound",
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_death": "animation.wither_storm.storm_death",
@@ -21,6 +26,7 @@
 			},
 			"scripts": {
 				"animate": [
+					"ambience",
 					{
 						"storm_birth": "query.skin_id >= 1 && query.is_alive && query.is_chested"
 					},

@@ -1,0 +1,29 @@
+{
+    "format_version": "1.10.0",
+    "animation_controllers": {
+        "controller.animation.wither_storm.ambience": {
+            "states": {
+                "default": {
+                    "transitions": [
+                        {
+                            "ambience": "query.skin_id >= 1 && query.is_alive"
+                        }
+                    ]
+                },
+                "ambience": {
+                    "transitions": [
+                        {
+                            "default": "!query.is_alive"
+                        }
+                    ],
+                    "animations": [
+                        "near",
+                        "close",
+                        "closing",
+                        "far"
+                    ]
+                }
+            }
+        }
+    }
+}

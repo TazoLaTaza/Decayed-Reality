@@ -260,10 +260,7 @@
 					{
 						"c_wither_storm_main": "query.skin_id==1"
 					},
-										{
-						"c_sfx_storm_ambience": "query.skin_id==1 && query.skin_id==3"
-					},
-															{
+					{
 						"c_sfx_wind_ambience": "query.skin_id==1 && query.skin_id==3"
 					},
 					{
@@ -322,6 +319,9 @@
 					},
 					{
 						"far_particles": "( query.skin_id == 1 || query.skin_id  == 3 ) && !query.is_chested"
+					},
+					{
+						"debris_ambience": "query.skin_id>=1"
 					}
 				],
 				"should_update_bones_and_effects_offscreen": true
@@ -367,11 +367,8 @@
 				"c_wither_storm_severed_left": "controller.animation.wither_storm.severed_left",
 				"c_wither_storm_severed_right": "controller.animation.wither_storm.severed_right",
 				"c_wither_storm_debris": "controller.animation.debris_ring",
-				"c_sfx_storm_ambience": "controller.animation.wither_storm_ambience",
 				"c_sfx_wind_ambience": "controller.animation.wind_ambience",
-				"storm_ambience_close": "animation.storm_ambience_close",
-				"storm_ambience_near": "animation.storm_ambience_near",
-				"storm_ambience_far": "animation.storm_ambience_far",
+				"debris_ambience": "animation.wither_storm.debris_ambience",
 				"wind_ambience_close": "animation.wind_ambience_close",
 				"wind_ambience_near": "animation.wind_ambience_near",
 				"wind_ambience_far": "animation.wind_ambience_far",
@@ -419,11 +416,7 @@
 				"destroyer_birth": "mob.wither_storm.destroyer_birth",
 				"whoosh_birth": "ambience.wither_storm.destroyer_whoosh_birth",
 				"storm_birth": "mob.wither_storm.storm_birth",
-				"debris_ambience": "mob.wither_storm.debris_ambience",
-				"storm_far": "mob.wither_storm.far_ambience",
-				"storm_near": "mob.wither_storm.near_ambience",
-				"storm_closing": "mob.wither_storm.closing_ambience",
-				"storm_close": "mob.wither_storm.close_ambience",
+				"debris": "mob.wither_storm.debris_ambience",
 				"evolving_destroyer": "ambience.evolving_destroyer",
 				"storm_whispers": "ambience.storm_whispers",
 				"far_wind": "ambience.far_wind",

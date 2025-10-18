@@ -23,6 +23,7 @@
 			"sound_effects": {
 				"spawn": "mob.wither_storm.storm_birth",
 				"ambient": "mob.commanded_wither.ambience",
+				"debris": "mob.commanded_wither.debris_ambience",
 				"ambient_covered": "mob.commanded_wither.ambience_core_covered",
 				"transform": "mob.commanded_wither.transform",
 				"transform_bite": "mob.wither_storm_head.bite",
@@ -40,7 +41,7 @@
 						"death": "query.death_ticks>1"
 					},
 					{
-						"particle_beam": "query.mark_variant >= 15"
+						"particle_beam": "query.mark_variant >= 15 && query.mark_variant < 100"
 					},
 					{
 						"no_particle_beam": "query.mark_variant <= 14"
@@ -65,6 +66,7 @@
 				"no_particle_beam": "animation.wither_admin.no_particle_beam",
 				"ambience": "animation.wither_admin.ambience",
 				"ambience_covered": "animation.wither_admin.ambience_covered",
+				"debris_ambience": "animation.wither_storm.debris_ambience",
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
 				"death": "animation.wither_admin.death",
 				"wither_spawn": "animation.commanded_wither_spawn",

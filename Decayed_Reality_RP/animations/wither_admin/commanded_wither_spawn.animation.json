@@ -1769,6 +1769,15 @@
 				}
 			}
 		},
+		"animation.wither_storm.debris_ambience": {
+			"loop": true,
+			"animation_length": 8.0,
+			"sound_effects": {
+				"0.0": {
+					"effect": "debris"
+				}
+			}
+		},
 		"animation.wither_admin.ambience": {
 			"loop": true,
 			"animation_length": 12.0,
