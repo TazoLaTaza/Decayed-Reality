@@ -23,7 +23,10 @@
 			"sound_effects": {
 				"spawn": "mob.wither_storm.storm_birth",
 				"ambient": "mob.commanded_wither.ambience",
-				"ambient_covered": "mob.commanded_wither.ambience_core_covered"
+				"ambient_covered": "mob.commanded_wither.ambience_core_covered",
+				"transform": "mob.commanded_wither.transform",
+				"transform_bite": "mob.wither_storm_head.bite",
+				"transform_snarl": "mob.wither_storm_head.snarl"
 			},
 			"scripts": {
 				"scale": "2.5",
@@ -42,17 +45,12 @@
 					{
 						"no_particle_beam": "query.mark_variant <= 14"
 					},
-					{
-						"ambience": "query.mark_variant <= 10 || query.mark_variant > 100"
-					},
-					{
-						"ambience_covered": "query.mark_variant > 10"
-					},
 					"particle",
 					"look_at_target",
 					"c_wither_misc",
 					"c_wither_stages",
-					"c_wither_anims"
+					"c_wither_anims",
+					"c_wither_ambience"
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
@@ -60,6 +58,7 @@
 				"c_wither_misc": "controller.animation.wither_admin.misc",
 				"c_wither_stages": "controller.animation.wither_admin_stages",
 				"c_wither_anims": "controller.animation.wither_admin.anims",
+				"c_wither_ambience": "controller.animation.wither_admin.ambience",
 				"look_at_target": "animation.wither_admin.look_at_target",
 				"particle": "animation.wither_admin.particle",
 				"particle_beam": "animation.wither_admin.particle_beam",

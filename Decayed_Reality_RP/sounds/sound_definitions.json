@@ -592,21 +592,38 @@
 			]
 		},
 		"mob.commanded_wither.ambience": {
-			"category": "hostile",
 			"__use_legacy_max_distance": "true",
-			"min_distance": 70,
-			"max_distance": 160,
+			"category": "hostile",
+			"min_distance": 100,
+			"max_distance": 100,
 			"sounds": [
-				"sounds/wither_storm/ambience/storm_near"
+				{
+					"name": "sounds/wither_storm/ambience/storm_near",
+					"volume": 4
+				}
 			]
 		},
 		"mob.commanded_wither.ambience_core_covered": {
-			"category": "hostile",
 			"__use_legacy_max_distance": "true",
-			"min_distance": 70,
-			"max_distance": 160,
+			"category": "hostile",
+			"min_distance": 100,
+			"max_distance": 100,
 			"sounds": [
-				"sounds/wither_storm/ambience/storm_closing"
+				{
+					"name": "sounds/wither_storm/ambience/storm_closing",
+					"volume": 4
+				}
+			]
+		},
+		"mob.commanded_wither.transform": {
+			"category": "hostile",
+			"sounds": [
+				{
+					"name": "sounds/wither_storm/witheradmin_transform",
+					"volume": 0.3,
+					"is3D": false,
+					"stream": true
+				}
 			]
 		},
 		"ambience.beacon_spawn": {
