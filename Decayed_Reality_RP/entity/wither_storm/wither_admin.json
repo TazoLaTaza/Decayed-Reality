@@ -27,30 +27,36 @@
 				"ambient_covered": "mob.commanded_wither.ambience_core_covered",
 				"transform": "mob.commanded_wither.transform",
 				"transform_bite": "mob.wither_storm_head.bite",
-				"transform_snarl": "mob.wither_storm_head.snarl"
+				"transform_snarl": "mob.wither_storm_head.snarl",
+				"death": "mob.wither_storm.storm_death_whoosh"
 			},
 			"scripts": {
 				"scale": "2.5",
 				"pre_animation": [
-					"variable.death_effect_duration = 230.0;",
-					"variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.death_ticks = query.property('decayed:death');",
+					"variable.death_effect_duration = 240.0;",
+					"variable.death_alpha = (1.0 - (variable.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
 				],
 				"animate": [
 					{
-						"death": "query.death_ticks>1"
+						"death": "q.health <= 1"
 					},
 					{
 						"particle_beam": "query.mark_variant >= 15 && query.mark_variant < 100"
 					},
 					{
-						"no_particle_beam": "query.mark_variant <= 14"
+						"no_particle_beam": "query.mark_variant < 15"
 					},
 					"particle",
-					"look_at_target",
+					{
+						"look_at_target": "q.health > 1"
+					},
 					"c_wither_misc",
 					"c_wither_stages",
-					"c_wither_anims",
+					{
+						"c_wither_anims": "q.health > 1"
+					},
 					"c_wither_ambience"
 				],
 				"should_update_bones_and_effects_offscreen": true
@@ -127,7 +133,7 @@
 				"storm_teeth_glow": "decayed:storm_teeth_glow_small",
 				"death_beams_admin": "decayed:death_beams_admin",
 				"implosion_admin": "decayed:implosion_admin",
-				"death_admin_sparks": "decayed:death_admin_sparks"
+				"death_sparks_admin": "decayed:death_admin_sparks"
 			},
 			"render_controllers": [
 				"controller.render.wither_admin",

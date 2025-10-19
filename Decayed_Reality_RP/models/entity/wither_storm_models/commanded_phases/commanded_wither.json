@@ -1252,7 +1252,10 @@
 								"down": {"uv": [128, 128], "uv_size": [-16, -16]}
 							}
 						}
-					]
+					],
+					"locators": {
+						"absorption": [0, 13, -5]
+					}
 				},
 				{
 					"name": "command_block_glow_locator",
@@ -1260,14 +1263,6 @@
 					"pivot": [0, 13, 1.6],
 					"locators": {
 						"core": [0, 13, 3]
-					}
-				},
-				{
-					"name": "absorption_glow_locator",
-					"parent": "commandBlock",
-					"pivot": [0, 13, -5.2],
-					"locators": {
-						"absorption": [0, 13, 3]
 					}
 				},
 				{

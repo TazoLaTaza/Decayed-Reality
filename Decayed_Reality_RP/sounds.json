@@ -1,7 +1,6 @@
 {
 	"entity_sounds": {
 		"entities": {
-
 			"decayed:storm_head": {
 				"events": {
 					"ambient": "mob.wither.ambient",
@@ -21,7 +20,10 @@
 			"decayed:commanded_wither": {
 				"events": {
 					"ambient": "mob.commanded_wither.ambient",
-					"death": "mob.wither.death",
+					"death": {
+						"sound": "mob.wither.death",
+						"volume": 5
+					},
 					"hurt": "block.command_block_false_hit",
 					"shoot": {
 						"sound": "mob.commanded_wither.shoot",

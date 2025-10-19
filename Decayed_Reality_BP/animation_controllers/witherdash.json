@@ -6,7 +6,7 @@
 				"default": {
 					"transitions": [
 						{
-							"has_target": "query.has_target"
+							"has_target": "q.health > 1 && query.has_target"
 						}
 					]
 				},

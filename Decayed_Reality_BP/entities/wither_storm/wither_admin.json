@@ -1,5 +1,5 @@
 {
-	"format_version": "1.16.0",
+	"format_version": "1.12.0",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "decayed:commanded_wither",
@@ -13,9 +13,37 @@
 				"animate": [
 					"witherdash"
 				]
+			},
+			"properties": {
+				"decayed:death": {
+					"client_sync": true,
+					"type": "int",
+					"default": 0,
+					"range": [
+						0,
+						230
+					]
+				}
 			}
 		},
 		"component_groups": {
+			"decayed:explosion_death": {
+				"minecraft:is_sheared": {},
+				"minecraft:explode": {
+					"fuse_lit": true,
+					"power": 8,
+					"fuse_length": 10
+				},
+				"minecraft:movement": {
+					"value": 0
+				},
+				"minecraft:flying_speed": {
+					"value": 0
+				},
+				"minecraft:physics": {
+					"has_gravity": false
+				}
+			},
 			"decayed:the_start_of_the_storm": {
 				"minecraft:physics": {
 					"has_collision": true,
@@ -497,8 +525,8 @@
 				]
 			},
 			"minecraft:health": {
-				"min": 0,
-				"value": 150
+				"value": 150,
+				"min": 1
 			},
 			"minecraft:knockback_resistance": {
 				"value": 5,
@@ -563,6 +591,20 @@
 				"is_pushable_by_piston": true
 			},
 			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:environment_sensor": {
+				"on_environment": {
+					"filters": {
+						"all_of": [
+							{
+								"test": "actor_health",
+								"operator": "<=",
+								"value": 1
+							}
+						]
+					},
+					"event": "minecraft:die"
+				}
+			},
 			"minecraft:timer": {
 				"looping": false,
 				"time": 13,
@@ -635,14 +677,45 @@
 				}
 			},
 			"minecraft:die": {
-				"queue_command": {
-					"command": [
-						"camerashake add @a[r=64]",
-						"music stop 4",
-						"scoreboard objectives remove smallWitherGrowth",
-						"scoreboard objectives remove ItemCountGrowth"
-					]
-				}
+				"sequence": [
+					{
+						"filters": {
+							"test": "has_component",
+							"operator": "!=",
+							"value": "minecraft:explode"
+						},
+						"add": {
+							"component_groups": [
+								"decayed:explosion_death"
+							]
+						},
+						"queue_command": {
+							"command": [
+								"camerashake add @a[r=64]",
+								"music stop 4",
+								"scoreboard objectives remove smallWitherGrowth",
+								"scoreboard objectives remove ItemCountGrowth"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"decayed:the_start_of_the_storm",
+								"decayed:agressive_wither_mode",
+								"decayed:wither_movement",
+								"decayed:wither_stormed_movement"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "has_component",
+							"value": "minecraft:explode"
+						},
+						"set_property": {
+							"decayed:death": "query.property('decayed:death') + 1"
+						}
+					}
+				]
 			},
 			"decayed:stage0": {
 				"add": {
