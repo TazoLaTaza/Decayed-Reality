@@ -47,8 +47,7 @@
         },
         "storm_idle": {
           "animations": [
-            "wither_idle_storm",
-            "tentacles_idle"
+            "wither_idle_storm"
           ],
           "transitions": [
             {

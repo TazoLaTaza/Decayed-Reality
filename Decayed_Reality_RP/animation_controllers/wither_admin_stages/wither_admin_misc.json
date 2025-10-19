@@ -8,10 +8,10 @@
 						{
 							"wither_debris": "query.mark_variant>=0"
 						},
-																		{
+						{
 							"glow_pulsate": "query.mark_variant>=0"
 						},
-																								{
+						{
 							"headA_transform": "query.mark_variant==9"
 						},
 						{

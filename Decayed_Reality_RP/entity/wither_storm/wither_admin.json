@@ -54,6 +54,7 @@
 					},
 					"c_wither_misc",
 					"c_wither_stages",
+					"tentacles_idle",
 					{
 						"c_wither_anims": "q.health > 1"
 					},

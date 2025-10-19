@@ -472,7 +472,7 @@
 				{
 					"name": "sounds/wither_storm/storm_death_whoosh",
 					"stream": true,
-					"volume": 0.4,
+					"volume": 0.3,
 					"is3D": false
 				}
 			]
