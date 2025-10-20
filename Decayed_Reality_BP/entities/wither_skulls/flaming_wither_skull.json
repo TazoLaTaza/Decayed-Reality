@@ -21,11 +21,6 @@
 			}
 		},
 		"components": {
-			"minecraft:type_family": {
-				"family": [
-					"wither_storm"
-				]
-			},
 			"minecraft:collision_box": {
 				"width": 0.15,
 				"height": 0.15
@@ -58,7 +53,6 @@
 				"is_dangerous": false,
 				"inertia": 1,
 				"liquid_inertia": 1,
-				"shoot_target": true,
 				"reflect_on_hurt": false,
 				"multiple_targets": true
 			},
