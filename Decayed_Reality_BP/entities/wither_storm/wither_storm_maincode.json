@@ -8,12 +8,8 @@
 			"is_experimental": false,
 			"runtime_identifier": "minecraft:player",
 			"animations": {
+				"wither_ticking": "animation.wither_storm.ticking",
 				"ambience": "controller.animation.wither_storm.ambience",
-				"near": "animation.wither_storm.ambience_near",
-				"close": "animation.wither_storm.ambience_close",
-				"closing": "animation.wither_storm.ambience_closing",
-				"far": "animation.wither_storm.ambience_far",
-				"stopsound": "animation.wither_storm.stopsound",
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_death": "animation.wither_storm.storm_death",
 				"wakeup": "animation.witherstorm.wakeup",
@@ -21,8 +17,7 @@
 				"bob": "animation.wither_storm.flydown",
 				"dynamic_flight": "animation.wither_storm.dynamic_flight",
 				"ticking": "animation.wither_storm.ticking",
-				"wither_small_ticking": "animation.wither_storm_small.ticking",
-				"spawn_b": "animation.wither_b.block_summon"
+				"spawn_cluster": "animation.cluster_summon"
 			},
 			"scripts": {
 				"animate": [
@@ -34,7 +29,7 @@
 						"storm_death": "!query.is_alive"
 					},
 					{
-						"wither_small_ticking": "(query.variant == 1 || query.variant == 2 || query.variant == 3 || query.variant == 4 || query.variant == 5 || query.variant == 6 || query.variant == 7 || query.variant == 8 || query.variant == 9 || query.variant == 10 || query.variant == 11 || query.variant == 12)"
+						"wither_ticking": "(query.variant == 1 || query.variant == 2 || query.variant == 3 || query.variant == 4 || query.variant == 5 || query.variant == 6 || query.variant == 7 || query.variant == 8 || query.variant == 9 || query.variant == 10 || query.variant == 11 || query.variant == 12)"
 					},
 					{
 						"stopsound": "(query.variant == 13 || query.variant == 14 || query.variant == 15)"
@@ -46,7 +41,7 @@
 						"flesh_deposits": "!query.variant == 14 || !query.variant == 15 || !query.variant == 13"
 					},
 					{
-						"spawn_b": "!(query.variant == 0 || query.variant == 13 || query.variant == 14 || query.variant == 15) && query.death_ticks < 1.0"
+						"spawn_cluster": "( query.skin_id == 1 || query.skin_id == 3 ) && query.death_ticks < 1.0"
 					},
 					{
 						"ticking": "!(query.variant == 0 || query.variant == 13 || query.variant == 14 || query.variant == 15)"
@@ -282,7 +277,8 @@
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
-						"wither_storm_body"
+						"wither_storm_body",
+						"main_wither_storm"
 					]
 				},
 				"minecraft:health": {

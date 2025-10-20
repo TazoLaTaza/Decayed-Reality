@@ -1,0 +1,110 @@
+{
+	"format_version": "1.20.80",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "decayed:cluster",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false
+		},
+		"component_groups": {
+				"despawn": {
+				"minecraft:instant_despawn": {}
+			}
+		},
+		"components": {
+			"minecraft:collision_box": {
+				"height": 0.3,
+				"width": 0.3
+			},
+			"minecraft:health": {
+				"value": 20
+			},
+			"minecraft:timer": {
+					"looping": false,
+					"time": 4,
+					"time_down_event": {
+						"event": "cluster:ready"
+					}
+				},
+			"minecraft:physics": {
+				"has_collision": true,
+				"has_gravity": false
+			},
+			"minecraft:on_death": {
+				"event": "decayed:death"
+			}
+		},
+		"events": {
+			"decayed:death": {
+				"queue_command": {
+					"command": [
+						"function clusters/add_value"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"despawn"
+					]
+				}
+			},
+			"cluster:ready": {
+				"queue_command": {
+					"command": [
+						"tag @s add cluster_finished_shaking"
+					]
+				}
+			},
+			"decayed:beam": {
+				"queue_command": {
+					"command": [
+						"tag @s add beam"
+					]
+				}
+			},
+			"decayed:beam_spread": {
+				"queue_command": {
+					"command": [
+						"tag @s add sm","tag @s add beam"
+					]
+				}
+			},
+			"minecraft:entity_spawned": {
+				"randomize": [
+					{
+						"weight": 60,
+						"queue_command": {
+							"command": [
+								"tag @s add cluster1"
+							]
+						}
+					},
+					{
+						"weight": 20,
+						"queue_command": {
+							"command": [
+								"tag @s add cluster2"
+							]
+						}
+					},
+					{
+						"weight": 10,
+						"queue_command": {
+							"command": [
+								"tag @s add cluster2"
+							]
+						}
+					},
+					{
+						"weight": 10,
+						"queue_command": {
+							"command": [
+								"tag @s add cluster2"
+							]
+						}
+					}
+				]
+			}
+		}
+	}
+}

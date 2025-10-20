@@ -35,50 +35,41 @@
 			"animation_length": 3501,
 			"loop": false
 		},
-		"animation.scoreboard.witherstorm": {
-			"animation_length": 0.1,
+		"animation.scoreboard.wither_storm_admin": {
+			"animation_length": 1.0,
 			"loop": true,
 			"timeline": {
 				"0.0": [
+					"/particle decayed:distant_debris ~ ~ ~",
 					"/scoreboard players set @a ItemCountGrowth 10",
 					"/event entity @s[scores={smallWitherGrowth=2}] decayed:stage0.1",
-					"/event entity @s[scores={smallWitherGrowth=3}] decayed:stage0.2",
-					"/event entity @s[scores={smallWitherGrowth=4}] decayed:stage0.3",
-					"/event entity @s[scores={smallWitherGrowth=6}] decayed:stage0.4",
-					"/event entity @s[scores={smallWitherGrowth=7}] decayed:stage0.5",
-					"/event entity @s[scores={smallWitherGrowth=8}] decayed:stage0.6",
-					"/event entity @s[scores={smallWitherGrowth=10}] decayed:stage0.7",
-					"/event entity @s[scores={smallWitherGrowth=12}] decayed:stage0.8",
-					"/event entity @s[scores={smallWitherGrowth=14}] decayed:stage0.9",
-					"/event entity @s[scores={smallWitherGrowth=16}] decayed:stage1.0",
-					"/event entity @s[scores={smallWitherGrowth=18}] decayed:stage1.0_covered1",
-					"/event entity @s[scores={smallWitherGrowth=19}] decayed:stage1.0_covered2",
-					"/event entity @s[scores={smallWitherGrowth=20}] decayed:stage1.0_covered3",
-					"/event entity @s[scores={smallWitherGrowth=21}] decayed:stage1.0_covered4",
-					"/event entity @s[scores={smallWitherGrowth=24}] decayed:stage1.1",
-					"/event entity @s[scores={smallWitherGrowth=26}] decayed:stage1.2",
-					"/event entity @s[scores={smallWitherGrowth=28}] decayed:stage1.3",
-					"/event entity @s[scores={smallWitherGrowth=30}] decayed:stage1.4",
-					"/event entity @s[scores={smallWitherGrowth=35}] decayed:stage1.5",
-					"/event entity @s[scores={smallWitherGrowth=39}] decayed:stage1.6",
-					"/event entity @s[scores={smallWitherGrowth=44}] decayed:stage1.7",
-					"/event entity @s[scores={smallWitherGrowth=48}] decayed:stage1.8",
-					"/event entity @s[scores={smallWitherGrowth=52}] decayed:stage1.9",
-					"/event entity @s[scores={smallWitherGrowth=58}] decayed:stage2.0",
-					"/event entity @s[scores={smallWitherGrowth=62}] decayed:stage2.1",
-					"/event entity @s[scores={smallWitherGrowth=100}] decayed:devour_stage",
+					"/event entity @s[scores={smallWitherGrowth=4}] decayed:stage0.2",
+					"/event entity @s[scores={smallWitherGrowth=8}] decayed:stage0.3",
+					"/event entity @s[scores={smallWitherGrowth=16}] decayed:stage0.4",
+					"/event entity @s[scores={smallWitherGrowth=27}] decayed:stage0.5",
+					"/event entity @s[scores={smallWitherGrowth=38}] decayed:stage0.6",
+					"/event entity @s[scores={smallWitherGrowth=50}] decayed:stage0.7",
+					"/event entity @s[scores={smallWitherGrowth=62}] decayed:stage0.8",
+					"/event entity @s[scores={smallWitherGrowth=74}] decayed:stage0.9",
+					"/event entity @s[scores={smallWitherGrowth=86}] decayed:stage1.0",
+					"/event entity @s[scores={smallWitherGrowth=98}] decayed:stage1.0_covered1",
+					"/event entity @s[scores={smallWitherGrowth=99}] decayed:stage1.0_covered2",
+					"/event entity @s[scores={smallWitherGrowth=100}] decayed:stage1.0_covered3",
+					"/event entity @s[scores={smallWitherGrowth=101}] decayed:stage1.0_covered4",
+					"/event entity @s[scores={smallWitherGrowth=124}] decayed:stage1.1",
+					"/event entity @s[scores={smallWitherGrowth=136}] decayed:stage1.2",
+					"/event entity @s[scores={smallWitherGrowth=148}] decayed:stage1.3",
+					"/event entity @s[scores={smallWitherGrowth=150}] decayed:stage1.4",
+					"/event entity @s[scores={smallWitherGrowth=165}] decayed:stage1.5",
+					"/event entity @s[scores={smallWitherGrowth=179}] decayed:stage1.6",
+					"/event entity @s[scores={smallWitherGrowth=184}] decayed:stage1.7",
+					"/event entity @s[scores={smallWitherGrowth=198}] decayed:stage1.8",
+					"/event entity @s[scores={smallWitherGrowth=222}] decayed:stage1.9",
+					"/event entity @s[scores={smallWitherGrowth=258}] decayed:stage2.0",
+					"/event entity @s[scores={smallWitherGrowth=262}] decayed:stage2.1",
+					"/event entity @s[scores={smallWitherGrowth=300}] decayed:destroyer_stage",
 					"/execute as @s if score @s ItemCountGrowth >= @p ItemCountGrowth run scoreboard players add @s smallWitherGrowth 1",
 					"/execute as @s if score @s ItemCountGrowth >= @p ItemCountGrowth run  scoreboard players reset @s ItemCountGrowth"
-				]
-			}
-		},
-		"animation.wither_admin.block_summon": {
-			"animation_length": 1.2,
-			"loop_delay": "math.random(0.2, 12)",
-			"loop": true,
-			"timeline": {
-				"0.0": [
-					"/summon decayed:cluster ~ ~-30 ~"
 				]
 			}
 		},

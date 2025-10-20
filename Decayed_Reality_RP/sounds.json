@@ -17,6 +17,17 @@
 				],
 				"volume": 1
 			},
+			"decayed:cluster": {
+				"events": {
+					"death": "block.cluster_consume",
+					"hurt": "block.big_cluster"
+				},
+				"pitch": [
+					0.4,
+					1.2
+				],
+				"volume": 1
+			},
 			"decayed:commanded_wither": {
 				"events": {
 					"ambient": "mob.commanded_wither.ambient",
@@ -32,7 +43,7 @@
 					"warn": "mob.commanded_wither.ambient"
 				},
 				"pitch": [
-					0.8,
+					0.7,
 					1.2
 				],
 				"volume": 1
@@ -42,7 +53,7 @@
 					"death": "mob.wither_storm_head.boom"
 				},
 				"pitch": [
-					0.8,
+					0.7,
 					1.2
 				],
 				"volume": 1
@@ -52,8 +63,8 @@
 					"death": "mob.wither_storm_head.boom"
 				},
 				"pitch": [
-					0.8,
-					1.2
+					0.6,
+					0.9
 				],
 				"volume": 0.9
 			},

@@ -1,0 +1,43 @@
+{
+	"format_version": "1.20.80",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "decayed:cluster",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/air",
+			    "misc": "textures/entity/cluster_hitbox"
+			},
+			"geometry": {
+				"default": "geometry.cluster"
+			},
+			"animations": {
+				"shake_and_idle_c": "controller.animation.cluster_locomotion",
+				"idle": "animation.cluster_spin",
+				"death": "animation.cluster_death",
+				"shake": "animation.cluster_spawn",
+				"always": "animation.cluster_always"
+			},
+			"sound_effects": {
+				"cluster_spawn": "block.cluster",
+				"cluster_spawn_big": "block.big_cluster"
+			},
+			"particle_effects": {
+				"cluster_break": "decayed:cluster_break"
+			},
+			"scripts": {
+			"scale": "2.7",
+				"animate": [
+					"shake_and_idle_c",
+					"always"
+				]
+			},
+			"render_controllers": [
+				"controller.render.cluster"
+			],
+			"enable_attachables": true
+		}
+	}
+}

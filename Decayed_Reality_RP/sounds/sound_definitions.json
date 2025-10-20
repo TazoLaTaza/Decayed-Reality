@@ -440,7 +440,7 @@
 				}
 			]
 		},
-		"ambience.wither_storm.destroyer_whoosh_birth": { // is this used-
+		"ambience.wither_storm.destroyer_whoosh_birth": {
 			"category": "hostile",
 			"sounds": [
 				{

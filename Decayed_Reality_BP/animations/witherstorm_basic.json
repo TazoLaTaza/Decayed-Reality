@@ -1,6 +1,34 @@
 {
 	"format_version": "1.10.0",
 	"animations": {
+		"animation.wither_storm.ticking": {
+			"loop": true,
+			"timeline": {
+				"0.1": [
+
+					"/execute as @e[tag=cluster_finished_shaking] at @s run tp @s ^0.4^^0.25 facing @e[family=main_wither_storm,c=1]",
+					"/execute as @e[tag=cluster_finished_shaking,tag=beam] at @s run tp @s ^^^0.25 facing @e[type=decayed:storm_head,c=1,tag=distracted]",
+				    "/execute as @e[family=wither_storm] run kill @e[type=decayed:cluster,r=4]",
+					"/ride @e[name=head3] start_riding @e[tag=s_r]",
+					"/ride @e[name=head2] start_riding @e[tag=s_l]",
+					"/ride @e[name=head1] start_riding @e[tag=splitted]",
+					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=s_l2] ^-25 ^-13 ^ facing ^^^500",
+					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=s_r2] ^25 ^-13 ^ facing ^^^500",
+					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=direction] ^ ^90 ^50 facing ^^^500"
+				]
+			},
+			"animation_length": 0.1
+		},
+		"animation.wither_storm_small.ticking": {
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/execute as @e[tag=cluster_finished_shaking] at @s run tp @s ^0.5^^0.25 facing @e[family=main_wither_storm,c=1]",
+				    "/execute as @e[family=wither_storm] run kill @e[type=decayed:cluster,r=1]"
+				]
+			},
+			"animation_length": 0.1
+		},
 		"animation.wither_storm.storm_birth": {
 			"animation_length": 30.0,
 			"loop": false,
@@ -88,87 +116,6 @@
 					"/camera @a[r=255] fade time 0.2 0.4 4 color 255 255 255"
 				]
 			}
-		},
-		"animation.vortex.evolve": {
-			"animation_length": 15,
-			"loop": false,
-			"timeline": {
-				"0.0": []
-			}
-		},
-		"animation.wither_storm.stopsound": {
-			"loop": true,
-			"timeline": {
-				"0.0": [
-					"/stopsound @a mob.enderdragon.flap",
-					"/stopsound @a mob.enderdragon.growl"
-				]
-			},
-			"animation_length": 0.05
-		},
-		"animation.wither_storm.ambience_near": {
-			"loop": true,
-			"animation_length": 12,
-			"timeline": {
-				"0.0": [
-					"/playsound mob.wither_storm.near_ambience @a[r=160]"
-				]
-			}
-		},
-		"animation.wither_storm.ambience_close": {
-			"loop": true,
-			"animation_length": 11,
-			"timeline": {
-				"0.0": [
-					"/playsound mob.wither_storm.close_ambience @a[rm=160,r=320]"
-				]
-			}
-		},
-		"animation.wither_storm.ambience_closing": {
-			"loop": true,
-			"animation_length": 16,
-			"timeline": {
-				"0.0": [
-					"/playsound mob.wither_storm.closing_ambience @a[rm=320,r=480]"
-				]
-			}
-		},
-		"animation.wither_storm.ambience_far": {
-			"loop": true,
-			"animation_length": 11,
-			"timeline": {
-				"0.0": [
-					"/playsound mob.wither_storm.far_ambience @a[rm=480,r=1024]"
-				]
-			}
-		},
-		"animation.wither_storm.ticking": {
-			"loop": true,
-			"timeline": {
-				"0.0": [
-					"/ride @e[name=head3] start_riding @e[tag=s_r]",
-					"/ride @e[name=head2] start_riding @e[tag=s_l]",
-					"/ride @e[name=head1] start_riding @e[tag=splitted]",
-					"/stopsound @a mob.enderdragon.flap",
-					"/stopsound @a mob.enderdragon.growl",
-					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=s_l2] ^-25 ^-13 ^ facing ^^^500",
-					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=s_r2] ^25 ^-13 ^ facing ^^^500",
-					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=direction] ^ ^90 ^50 facing ^^^500",
-					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run kill @e[type=decayed:cluster,rm=64]"
-				]
-			},
-			"animation_length": 0.1
-		},
-		"animation.wither_storm_small.ticking": {
-			"loop": true,
-			"timeline": {
-				"0.0": [
-					"@s decayed:head_mount",
-					"/stopsound @a mob.enderdragon.flap",
-					"/stopsound @a mob.enderdragon.growl"
-				]
-			},
-			"animation_length": 0.1
 		},
 		"animation.witherstorm.grab_choice": {
 			"animation_length": 1000,
@@ -530,42 +477,6 @@
 				]
 			}
 		},
-		"animation.witherstorm.music": {
-			"animation_length": 1,
-			"loop": true,
-			"timeline": {
-				"0.0": [
-					"/execute as @a at @e[tag=!command_block_covered,type=decayed:wither_admin,r=64] run music queue music.wither.a 1 1 loop",
-					"/execute as @a at @e[tag=command_block_covered,type=decayed:wither_admin,r=64] run music play music.wither.b 1 1 loop",
-					"/execute as @s at @e[tag=small_devour,r=120,type=ender_dragon] run music queue music.wither.c",
-					"/execute as @a at @e[tag=devour2,r=120,type=ender_dragon] run music queue music.wither.h",
-					"/execute as @a at @e[tag=devour_redstonia,r=120,type=ender_dragon] run music queue music.wither.e",
-					"/execute as @a at @e[tag=huge_devour,r=120,type=ender_dragon] run music queue music.wither.e",
-					"/execute as @a at @e[tag=splitted,r=120,type=ender_dragon] run music queue music.wither.h_d",
-					"/execute as @a at @e[rm=130,type=ender_dragon] run music stop 7"
-				]
-			}
-		},
-		"animation.witherstorm_devour.cluster": {
-			"animation_length": 0.2,
-			"loop": true,
-			"loop_delay": "math.random(0,0.3)",
-			"timeline": {
-				"0.0": [
-					"/execute at @a[r=64] run summon decayed:cluster ~ ~-30 ~"
-				]
-			}
-		},
-		"animation.witherstorm_small.cluster": {
-			"animation_length": 4,
-			"loop": true,
-			"loop_delay": "math.random(0,7.3)",
-			"timeline": {
-				"0.0": [
-					"/summon decayed:cluster ~ ~-30 ~"
-				]
-			}
-		},
 		"animation.witherstorm.tentacle_attack": {
 			"animation_length": 10,
 			"loop": false,
@@ -576,46 +487,6 @@
 				],
 				"3.7": [
 					"/kill @s"
-				]
-			}
-		},
-		"animation.flesh_deposit.fall": {
-			"animation_length": 10,
-			"loop": false,
-			"timeline": {
-				"0.0": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"1.0": [
-					"/kill @e[type=decayed:severed_config]",
-					"/kill @e[type=decayed:barycenter]"
-				],
-				"2.0": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"2.6": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"4.0": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"6.0": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"7.0": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"8.0": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"4.5": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"9.0": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
-				],
-				"10.0": [
-					"/summon decayed:flesh_deposit ~ ~ ~"
 				]
 			}
 		},
@@ -750,21 +621,6 @@
 					"/execute as @s[tag=big] if block ~ ~-80 ~ air run tp @s ~~-0.5~",
 					"/execute as @s[tag=big] if block ~ ~-72 ~ air run tp @s ~~-0.3~",
 					"/execute as @s[tag=big] if block ~ ~-65 ~ air run tp @s ~~-0.1~"
-				]
-			}
-		},
-		"animation.witherstorm.selectplayer": {
-			"animation_length": 600,
-			"loop": true,
-			"timeline": {
-				"399": [
-					"/event entity @p decayed:sickness_signs"
-				],
-				"0.0": [
-					"/tag @a remove selectedPlayer"
-				],
-				"0.1": [
-					"/tag @p add selectedPlayer"
 				]
 			}
 		},

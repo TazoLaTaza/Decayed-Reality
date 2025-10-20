@@ -7,11 +7,26 @@
 			"is_summonable": true,
 			"is_experimental": false,
 			"animations": {
-				"witherdash": "controller.animation.witherdash"
+				"witherdash": "controller.animation.witherdash",
+				"wither_storm_small_ticking": "animation.wither_storm_small.ticking",
+				"growing_control": "animation.scoreboard.wither_storm_admin",
+				"spawn_cluster": "animation.cluster_summon"
 			},
 			"scripts": {
 				"animate": [
-					"witherdash"
+					{
+						"witherdash": "query.is_alive"
+					},
+					{
+						"wither_storm_small_ticking": "query.is_alive"
+					},
+					{
+						"spawn_cluster": "query.is_alive"
+					},
+					{
+						"growing_control": "query.is_alive"
+					}
+					
 				]
 			},
 			"properties": {
@@ -178,6 +193,9 @@
 					},
 					"cooldown_time": 10
 				}
+			},
+			"instant_despawn": {
+				"minecraft:instant_despawn": {}
 			},
 			"decayed:wither_movement": {
 				"minecraft:movement": {
@@ -521,7 +539,8 @@
 			"minecraft:type_family": {
 				"family": [
 					"command_block",
-					"wither_storm"
+					"wither_storm",
+					"main_wither_storm"
 				]
 			},
 			"minecraft:health": {
@@ -1149,6 +1168,18 @@
 					"command": [
 						"tag @s add command_block_covered",
 						"tag @s remove command_block_exposed"
+					]
+				}
+			},
+			"decayed:destroyer_stage": {
+				"queue_command": {
+					"command": [
+						"summon ender_dragon ~ ~ ~ ~ ~ wither_storm_entity"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"instant_despawn"
 					]
 				}
 			}

@@ -51,9 +51,6 @@
 					"charge_shoot_trigger": 1.1,
 					"charge_charged_trigger": 1,
 					"attack_interval": 7
-				},
-				"minecraft:shooter": {
-					"def": "decayed:flaming_wither_skull"
 				}
 			},
 			"bite": {

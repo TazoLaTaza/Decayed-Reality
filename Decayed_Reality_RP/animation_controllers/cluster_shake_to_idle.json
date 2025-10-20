@@ -1,0 +1,46 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.cluster_locomotion": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"shake": "query.is_alive"
+						},
+						{
+							"death": "!query.is_alive"
+						}
+					]
+				},
+				"shake": {
+					"animations": [
+						"shake"
+					],
+					"transitions": [
+						{
+							"idle": "q.all_animations_finished"
+						}
+					],
+					"blend_transition": 0.4
+				},
+				"idle": {
+					"animations": [
+						"idle"
+					],
+					"transitions": [
+						{
+							"death": "!query.is_alive"
+						}
+					]
+				},
+				"death": {
+					"animations": [
+						"death"
+					]
+				}
+			}
+		}
+	}
+}

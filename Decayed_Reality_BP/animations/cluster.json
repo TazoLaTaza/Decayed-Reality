@@ -1,30 +1,53 @@
 {
 	"format_version": "1.10.0",
 	"animations": {
-		"animation.wither_a.block_summon": {
-			"animation_length": 3.2,
+		"animation.cluster_summon": {
+			"animation_length": 0.1,
+			"loop_delay": "math.random(0,5.3)",
 			"loop": true,
 			"timeline": {
 				"0.0": [
-					"/summon decayed:cluster ~ ~-30 ~"
+					"/summon decayed:cluster ~ ~-45 ~"
 				]
 			}
 		},
-		"animation.wither_b.block_summon": {
-			"animation_length": 0.5,
-			"loop": true,
-			"timeline": {
-				"0.0": [
-					"/summon decayed:cluster ~ ~-30 ~"
-				]
-			}
-		},
-		"animation.cluster.spawn": {
-			"animation_length": 2,
+		"animation.flesh_deposit.fall": {
+			"animation_length": 10,
 			"loop": false,
 			"timeline": {
-				"1.15": [
-					"/tag @s add done"
+				"0.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"1.0": [
+					"/kill @e[type=decayed:severed_config]",
+					"/kill @e[type=decayed:barycenter]"
+				],
+				"2.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"2.6": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"4.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"6.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"7.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"8.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"4.5": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"9.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"10.0": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
 				]
 			}
 		}
