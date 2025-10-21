@@ -35,13 +35,10 @@
 				"size": ["3/variable.particle_age*4", "( 6+variable.particle_age*2 ) * v.particle_age"],
 				"facing_camera_mode": "lookat_xyz",
 				"uv": {
-					"texture_width": 32,
-					"texture_height": 32,
-					"flipbook": {
-						"base_UV": [0, 28],
-						"size_UV": [32, 4],
-						"step_UV": [4, 0]
-					}
+					"texture_width": 16,
+					"texture_height": 64,
+					"uv": [0, 56],
+					"uv_size": [16, 8]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {

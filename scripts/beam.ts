@@ -66,7 +66,7 @@ system.runInterval(() => {
         if (stormHead.hasComponent("minecraft:is_sheared")) {
             // If sheared, ensure it's not being tracked
             if (targetedBlocks.has(stormHead.id))
-                targetedBlocks.delete(stormHead.id);
+                targetedBlocks.delete(stormHead.id)
 
             continue
         }

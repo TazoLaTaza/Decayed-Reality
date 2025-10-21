@@ -241,6 +241,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     if (item.typeId == "decayed:resolve_lag") {
         source.runCommand("kill @e[type=item]")
         source.runCommand("kill @e[family=block]")
+        source.runCommand("kill @e[type=decayed:cluster]")
         source.runCommand("kill @e[family=projectile]")
         world.sendMessage({ rawtext: [{ text: "§a<!>§r The lag has been fixed!" }] })
     }
