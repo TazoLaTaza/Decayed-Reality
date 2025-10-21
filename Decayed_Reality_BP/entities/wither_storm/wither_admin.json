@@ -14,19 +14,16 @@
 			},
 			"scripts": {
 				"animate": [
+					"witherdash",
 					{
-						"witherdash": "query.is_alive"
+						"wither_storm_small_ticking": "query.health > 1"
 					},
 					{
-						"wither_storm_small_ticking": "query.is_alive"
+						"spawn_cluster": "query.health > 1"
 					},
 					{
-						"spawn_cluster": "query.is_alive"
-					},
-					{
-						"growing_control": "query.is_alive"
+						"growing_control": "query.health > 1"
 					}
-					
 				]
 			},
 			"properties": {
