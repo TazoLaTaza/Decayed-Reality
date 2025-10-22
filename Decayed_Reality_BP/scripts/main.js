@@ -358,6 +358,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
         console.error(`Teleport or block placement failed: ${error}`);
     }
 });
+// Severed System (don't delete please)
 const config = {
     amplitude: {
         x: 10,
@@ -375,6 +376,64 @@ const config = {
         z: Math.random() * (0.01125 - 0.005625) + 0.005625,
     },
 };
+
+const dragonPhases = new Map();
+
+system.runInterval(() => {
+    const overworld = world.getDimension("overworld");
+    const dragons = overworld.getEntities({ type: "minecraft:ender_dragon" });
+
+    const rightBaseEntity = overworld.getEntities({ tags: ["s_r2"] })[0];
+    const leftBaseEntity = overworld.getEntities({ tags: ["s_l2"] })[0];
+    const facing = overworld.getEntities({ tags: ["direction"] })[0];
+
+    if (!facing) return;
+
+    for (const dragon of dragons) {
+        if (dragon.hasTag("devour") || dragon.hasTag("splitted")) {
+            continue; // Skip these
+        }
+
+        let origin, frequency;
+
+        if (dragon.hasTag("s_r") && rightBaseEntity) {
+            origin = rightBaseEntity.location;
+            frequency = config.frequency;
+        } else if (dragon.hasTag("s_l") && leftBaseEntity) {
+            origin = leftBaseEntity.location;
+            frequency = config.frequency2;
+        } else {
+            continue; // Doesn't match s_r or s_l
+        }
+
+        let phase = dragonPhases.get(dragon) ?? { x: 0, y: 0, z: 0 };
+
+        const offsetX = Math.sin(phase.x) * config.amplitude.x;
+        const offsetY = Math.sin(phase.y) * config.amplitude.y;
+        const offsetZ = Math.sin(phase.z) * config.amplitude.z;
+
+        const targetPos = {
+            x: origin.x + offsetX,
+            y: origin.y + offsetY,
+            z: origin.z + offsetZ,
+        };
+
+        try {
+            dragon.teleport(targetPos, {
+                facingLocation: facing.location,
+            });
+
+            phase.x += frequency.x;
+            phase.y += frequency.y;
+            phase.z += frequency.z;
+
+            dragonPhases.set(dragon, phase);
+        } catch (err) {
+            console.warn("Failed to move dragon:", err);
+            dragonPhases.delete(dragon);
+        }
+    }
+}, 1);
 // -------------------- Ride System --------------------
 function runVariantRide(dragon, variant) {
     if (variant >= 1 && variant <= 12) {
