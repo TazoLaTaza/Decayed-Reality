@@ -5,7 +5,6 @@
 			"loop": true,
 			"timeline": {
 				"0.1": [
-
 					"/execute as @e[tag=cluster_finished_shaking] at @s run tp @s ^0.4^^0.25 facing @e[family=main_wither_storm,c=1]",
 					"/execute as @e[tag=cluster_finished_shaking,tag=beam] at @s run tp @s ^^^0.25 facing @e[type=decayed:storm_head,c=1,tag=distracted]",
 				    "/execute as @e[family=wither_storm] run kill @e[type=decayed:cluster,r=4]",
@@ -23,7 +22,7 @@
 			"loop": true,
 			"timeline": {
 				"0.0": [
-					"/execute as @e[tag=cluster_finished_shaking] at @s run tp @s ^0.5^^0.25 facing @e[family=main_wither_storm,c=1]",
+					"/execute as @e[tag=cluster_finished_shaking] at @s run tp @s ^0.4^^0.55 facing @e[family=main_wither_storm,c=1]",
 				    "/execute as @e[family=wither_storm] run kill @e[type=decayed:cluster,r=1]"
 				]
 			},

@@ -14,8 +14,8 @@
 		},
 		"components": {
 			"minecraft:collision_box": {
-				"height": 0.3,
-				"width": 0.3
+				"height": 0.0,
+				"width": 0.0
 			},
 			"minecraft:health": {
 				"value": 20
@@ -68,42 +68,6 @@
 						"tag @s add sm","tag @s add beam"
 					]
 				}
-			},
-			"minecraft:entity_spawned": {
-				"randomize": [
-					{
-						"weight": 60,
-						"queue_command": {
-							"command": [
-								"tag @s add cluster1"
-							]
-						}
-					},
-					{
-						"weight": 20,
-						"queue_command": {
-							"command": [
-								"tag @s add cluster2"
-							]
-						}
-					},
-					{
-						"weight": 10,
-						"queue_command": {
-							"command": [
-								"tag @s add cluster2"
-							]
-						}
-					},
-					{
-						"weight": 10,
-						"queue_command": {
-							"command": [
-								"tag @s add cluster2"
-							]
-						}
-					}
-				]
 			}
 		}
 	}

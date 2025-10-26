@@ -14,7 +14,9 @@
 			},
 			"scripts": {
 				"animate": [
-					"witherdash",
+					{
+						"witherdash": "query.health > 1"
+					},
 					{
 						"wither_storm_small_ticking": "query.health > 1"
 					},

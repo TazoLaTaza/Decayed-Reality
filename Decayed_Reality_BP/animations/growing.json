@@ -41,6 +41,7 @@
 			"timeline": {
 				"0.0": [
 					"/particle decayed:distant_debris ~ ~ ~",
+					"/particle decayed:decay_aura_commanded ~ ~ ~",
 					"/scoreboard players set @a ItemCountGrowth 10",
 					"/event entity @s[scores={smallWitherGrowth=2}] decayed:stage0.1",
 					"/event entity @s[scores={smallWitherGrowth=4}] decayed:stage0.2",

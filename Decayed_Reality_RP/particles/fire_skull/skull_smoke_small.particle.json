@@ -71,10 +71,6 @@
 					"uv_size": [1, 1]
 				}
 			},
-			"minecraft:particle_motion_collision": {
-				"coefficient_of_restitution": 3,
-				"collision_radius": 0.1
-			},
 			"minecraft:particle_appearance_lighting": {},
 			"minecraft:particle_appearance_tinting": {
 				"color": {

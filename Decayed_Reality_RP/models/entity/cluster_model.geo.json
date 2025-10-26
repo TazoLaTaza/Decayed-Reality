@@ -12,11 +12,15 @@
 			},
 			"bones": [
 				{
-					"name": "root",
-					"pivot": [0, 7, 0],
+					"name": "bb_main",
+					"pivot": [0, 0, 0],
 					"locators": {
 						"locator": [0, -1, 0]
 					}
+				},
+				{
+					"name": "root",
+					"pivot": [0, 7, 0]
 				},
 				{
 					"name": "head",

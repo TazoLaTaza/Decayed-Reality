@@ -2,10 +2,10 @@
 	"format_version": "1.10.0",
 	"particle_effect": {
 		"description": {
-			"identifier": "misc:ws-debris-thingy",
+			"identifier": "decayed:debris_ring",
 			"basic_render_parameters": {
 				"material": "particles_blend",
-				"texture": "textures/particle/star2"
+				"texture": "textures/particle/debris"
 			}
 		},
 		"curves": {
@@ -51,10 +51,10 @@
 				"size": ["3*variable.psize", "3*variable.psize"],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
-					"texture_width": 512,
-					"texture_height": 512,
-					"uv": [0, 0],
-					"uv_size": [512, 512]
+					"texture_width": 4,
+					"texture_height": 4,
+					"uv": ["Math.floor(v.particle_random_3*4)", "Math.floor(v.particle_random_4*4)"],
+					"uv_size": [1, 1]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {
@@ -62,8 +62,8 @@
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
 						"0.0": "#00BF00D6",
-						"0.25": "#FF15001E",
-						"0.39": "#008900A8",
+						"0.19": "#FF15001E",
+						"0.41": "#00D4D4D4",
 						"0.53": "#00A5009E",
 						"0.7": "#FF0D0024",
 						"0.85": "#00D100D6"

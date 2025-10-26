@@ -1,5 +1,4 @@
 import { system, world, ItemStack, Entity, Player, BlockTypes } from "@minecraft/server";
-import { ChestUtils } from "ChestUtils";
 import "./lightBlock";
 import "./Items";
 import "./SpawningStructures";
