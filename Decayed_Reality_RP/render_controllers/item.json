@@ -12,6 +12,17 @@
 				"texture.default",
 				"texture.enchanted"
 			]
+		},
+		"controller.render.item_vanilla": {
+			"geometry": "geometry.default",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+            			"textures": [
+				"texture.default"
+			]
 		}
 	}
-}
+ }   
