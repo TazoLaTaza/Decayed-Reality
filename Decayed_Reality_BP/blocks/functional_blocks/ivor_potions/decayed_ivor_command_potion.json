@@ -16,6 +16,9 @@
             }
         },
         "components": {
+            "minecraft:custom_components": [
+				"decayed:potion"
+			],
             "minecraft:loot": "loot_tables/blocks/storymode_blocks/ivor_potions/decayed_ivor_command_potion.json",
             "minecraft:map_color": "#BF9000",
             "minecraft:material_instances": {
