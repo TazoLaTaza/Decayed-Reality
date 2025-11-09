@@ -11,6 +11,7 @@ import "./following"
 import "./commandBlock"
 import "./floatingChunks"
 import "./amulet"
+import "./potions"
 
 import { Vec3 } from "./Vec3"  // Custom Vec3 library
 
