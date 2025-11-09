@@ -9,7 +9,7 @@ const SHORT_DURATION_THRESHOLD = 20 // Ticks for single block pickup (1 second)
 const LONG_DURATION_THRESHOLD = 60  // Ticks for chunk pickup (3 seconds)
 const MAX_BEAM_DISTANCE = 60        // Max distance the beam can reach
 const CHUNK_RADIUS = 1              // Radius for chunk pickup (1 = 3x3x3)
-const COS_THRESHOLD = Math.cos(6 * Math.PI / 180) // For entity pulling
+const COS_THRESHOLD = Math.cos(7 * Math.PI / 180) // For entity pulling
 
 const IGNORED_BLOCKS = [
     "minecraft:air", "minecraft:water", "minecraft:flowing_water",
@@ -60,10 +60,14 @@ function pullEntityWithVelocity(entity: Entity, target: Vector3, strength: numbe
 
 system.runInterval(() => {
     const overworld = world.getDimension("minecraft:overworld")
-    const stormHeads = overworld.getEntities({ type: "decayed:storm_head" })
+    const stormHeads: Entity[] = [...overworld.getEntities({ type: "decayed:storm_head" }),
+    ...overworld.getEntities({ type: "decayed:commanded_wither" })
+    ]
 
     for (const stormHead of stormHeads) {
-        if (stormHead.hasComponent("minecraft:is_sheared")) {
+        const variant = stormHead.getComponent("minecraft:mark_variant")?.value ?? 0
+        if (stormHead.hasComponent("minecraft:is_sheared") ||
+            variant < 15 || variant > 100) {
             // If sheared, ensure it's not being tracked
             if (targetedBlocks.has(stormHead.id))
                 targetedBlocks.delete(stormHead.id)
@@ -78,7 +82,7 @@ system.runInterval(() => {
         const nearbyEntities = stormHead.dimension.getEntities({ location: sLoc, maxDistance: 60 })
         nearbyEntities.forEach(entity => {
             const type = entity.typeId
-            if (entity.hasComponent("projectile") || type === "minecraft:ender_dragon" || type === "decayed:storm_head") return
+            if (entity.hasComponent("projectile") || type === "minecraft:ender_dragon" || type === "decayed:storm_head" || type === "decayed:commanded_wither") return
 
             const eLoc = entity.location
             const mag = new Vec3(eLoc)
@@ -89,7 +93,7 @@ system.runInterval(() => {
             const dot = new Vec3(eLoc)
                 .subtract(sLoc)
                 .dot(viewDir) / mag
-                
+
             if (dot > COS_THRESHOLD) {
                 if (entity instanceof Player) {
                     if (entity.getGameMode() === GameMode.creative || entity.getGameMode() === GameMode.spectator) return
