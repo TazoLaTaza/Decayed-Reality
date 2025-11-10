@@ -6,6 +6,7 @@ import "./customComponents/blockComponents";
 import "./customComponents/bounciness";
 import "./falling_block/startFalling";
 import "./beam";
+import "./WitherStormTick";
 import "./rotation";
 import "./following";
 import "./commandBlock";

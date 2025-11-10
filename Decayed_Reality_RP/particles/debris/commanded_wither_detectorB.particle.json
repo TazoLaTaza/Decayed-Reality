@@ -2,7 +2,7 @@
 	"format_version": "1.10.0",
 	"particle_effect": {
 		"description": {
-			"identifier": "decayed:debris_area",
+			"identifier": "decayed:commanded_wither_detectorB",
 			"basic_render_parameters": {
 				"material": "particles_blend",
 				"texture": "textures/particle/debris"
@@ -12,8 +12,13 @@
 			"minecraft:emitter_initialization": {
 				"creation_expression": "variable.size = 0.08;variable.radius = 0.6;"
 			},
+			"minecraft:emitter_local_space": {
+				"position": true,
+				"rotation": true,
+				"velocity": true
+			},
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 1,
+				"spawn_rate": 4,
 				"max_particles": 50
 			},
 			"minecraft:emitter_lifetime_looping": {
@@ -32,7 +37,7 @@
 			},
 			"minecraft:particle_motion_parametric": {
 				"relative_position": ["(math.cos(v.particle_age * 0.8 * (100+v.particle_random_4*40 - v.particle_random_1 * 3 - v.particle_random_3 * 70) + v.particle_random_2 * 360) * (5 + v.particle_random_3*2)) * math.min(v.particle_age, 1) + v.particle_age", "-4 + v.particle_age *1 * (2+v.particle_random_4)", "(math.sin(v.particle_age * 0.8 * (100+v.particle_random_4*40 - v.particle_random_1 * 3 - v.particle_random_3 * 70) + v.particle_random_2 * 360) * (5 + v.particle_random_3*2)) * math.min(v.particle_age, 1) + v.particle_age"],
-				"direction": [0, 1, 0]
+				"direction": [0, 0.1, 0]
 			},
 			"minecraft:particle_appearance_billboard": {
 				"size": ["0.5+variable.particle_random_3/10", "0.5+variable.particle_random_3/10"],

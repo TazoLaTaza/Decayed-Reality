@@ -8,23 +8,12 @@
 				"texture": "textures/particle/decay_p"
 			}
 		},
-		"events": {
-			"detector": {
-				"particle_effect": {
-					"effect": "decayed:commanded_wither_detector",
-					"type": "particle"
-				}
-			}
-		},
 		"components": {
 			"minecraft:emitter_rate_instant": {
 				"num_particles": 3
 			},
 			"minecraft:emitter_lifetime_looping": {
-				"active_time": 1
-			},
-			"minecraft:emitter_lifetime_events": {
-				"creation_event": "detector"
+				"active_time": 1.5
 			},
 			"minecraft:emitter_shape_box": {
 				"half_dimensions": [1, 1, 3],

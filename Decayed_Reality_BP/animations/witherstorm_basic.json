@@ -18,16 +18,6 @@
 			},
 			"animation_length": 0.1
 		},
-		"animation.wither_storm_small.ticking": {
-			"loop": true,
-			"timeline": {
-				"0.0": [
-					"/execute as @e[tag=cluster_finished_shaking] at @s run tp @s ^0.4^^0.55 facing @e[family=main_wither_storm,c=1]",
-				    "/execute as @e[family=wither_storm] run kill @e[type=decayed:cluster,r=1]"
-				]
-			},
-			"animation_length": 0.1
-		},
 		"animation.wither_storm.storm_birth": {
 			"animation_length": 30.0,
 			"loop": false,

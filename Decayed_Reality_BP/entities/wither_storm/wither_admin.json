@@ -8,8 +8,6 @@
 			"is_experimental": false,
 			"animations": {
 				"witherdash": "controller.animation.witherdash",
-				"wither_storm_small_ticking": "animation.wither_storm_small.ticking",
-				"growing_control": "animation.scoreboard.wither_storm_admin",
 				"spawn_cluster": "animation.cluster_summon"
 			},
 			"scripts": {
@@ -18,13 +16,7 @@
 						"witherdash": "query.health > 1"
 					},
 					{
-						"wither_storm_small_ticking": "query.health > 1"
-					},
-					{
 						"spawn_cluster": "query.health > 1"
-					},
-					{
-						"growing_control": "query.health > 1"
 					}
 				]
 			},
@@ -709,7 +701,7 @@
 						},
 						"queue_command": {
 							"command": [
-								"camerashake add @a[r=64]",
+								"camerashake add @a[r=64] 0.3 7 positional",
 								"music stop 4",
 								"scoreboard objectives remove smallWitherGrowth",
 								"scoreboard objectives remove ItemCountGrowth"

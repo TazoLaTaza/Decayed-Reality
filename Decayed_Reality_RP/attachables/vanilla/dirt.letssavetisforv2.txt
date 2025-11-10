@@ -7,14 +7,14 @@
         "default": "entity_alphatest"
       },
             "textures": {
-        "default": "textures/block/dirt"
+        "default": "textures/blocks/dirt"
       },
       			"geometry": {
-				"default": "geometry.block"
+				"default": "geometry.attachable_block"
 			},
             "animations": {
-        "3rd": "animation.vanilla_attachable_3rd",
-        "1st": "animation.vanilla_attachable_1st"
+        "3rd": "animation.vanilla_block.hold_third_person",
+        "1st": "animation.vanilla_block.hold_first_person"
       },
        "scripts": {
         "initialize": [

@@ -7,7 +7,7 @@
 			"loop": true,
 			"timeline": {
 				"0.0": [
-					"/summon decayed:cluster ~ ~-45 ~"
+					"/summon decayed:cluster ~ ~-60 ~"
 				]
 			}
 		},
