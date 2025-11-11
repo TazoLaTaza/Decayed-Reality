@@ -24,6 +24,53 @@
                     ]
                 }
             }
+        },
+        "controller.animation.wither_storm.playdead": {
+            "initial_state": "default",
+            "states": {
+                "default": {
+                    "transitions": [
+                        {
+                            "dead": "query.skin_id >= 1 && query.variant == 13"
+                        }
+                    ]
+                },
+                "dead": {
+                    "transitions": [
+                        {
+                            "detect": "query.all_animations_finished"
+                        }
+                    ],
+                    "animations": [
+                        "playdead"
+                    ]
+                },
+                "detect": {
+                    "transitions": [
+                        {
+                            "wakeup": "query.life_time > 120 || query.is_sheared"
+                        },
+                        {
+                            "detect2": "query.life_time <= 120 && !query.is_sheared"
+                        }
+                    ],
+                    "on_entry": [
+                        "/execute at @s positioned ~~8~ if entity @p[r=4] run event entity @s decayed:close_to_command_block"
+                    ]
+                },
+                "detect2": {
+                    "transitions": [
+                        {
+                            "detect": "(1.0)"
+                        }
+                    ]
+                },
+                "wakeup": {
+                    "animations": [
+                        "wakeup"
+                    ]
+                }
+            }
         }
     }
 }

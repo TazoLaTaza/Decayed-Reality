@@ -7,7 +7,7 @@
 				"0.1": [
 					"/execute as @e[tag=cluster_finished_shaking] at @s run tp @s ^0.4^^0.25 facing @e[family=main_wither_storm,c=1]",
 					"/execute as @e[tag=cluster_finished_shaking,tag=beam] at @s run tp @s ^^^0.25 facing @e[type=decayed:storm_head,c=1,tag=distracted]",
-				    "/execute as @e[family=wither_storm] run kill @e[type=decayed:cluster,r=4]",
+					"/execute as @e[family=wither_storm] run kill @e[type=decayed:cluster,r=4]",
 					"/ride @e[name=head3] start_riding @e[tag=s_r]",
 					"/ride @e[name=head2] start_riding @e[tag=s_l]",
 					"/ride @e[name=head1] start_riding @e[tag=splitted]",
@@ -613,7 +613,7 @@
 				]
 			}
 		},
-		"animation.witherstorm.wakeup": {
+		"animation.witherstorm.playdead": {
 			"timeline": {
 				"0.0": [
 					"/music stop 1",
@@ -636,55 +636,63 @@
 				"5.0": [
 					"/music stop 1",
 					"/music queue record.order_of_the_stone 1 1 play_once"
-				],
-				"110.7": [
+				]
+			},
+			"animation_length": 5.1,
+			"loop": false
+		},
+		"animation.witherstorm.wakeup": {
+			"timeline": {
+				"0.0": [
 					"/music stop 1",
+					"/playsound block.command_block_activates @a ~~~"
+				],
+				"1.5": [
 					"/playsound ambience.storm_rise @a[r=300]"
 				],
-				"122.9": [
+				"10.7": [
 					"/camerashake add @a 2 1 positional",
 					"/tag @e[type=misc:command_block_effect] add ParticleAwake"
 				],
-				"123.9": [
+				"11.7": [
 					"/camerashake add @a 1 1 positional"
 				],
-				"124.7": [
+				"12.5": [
 					"/camerashake add @a 1 1 positional"
 				],
-				"125.7": [
+				"13.5": [
 					"/camerashake add @a 0.5 1 positional"
 				],
-				"126.7": [
+				"14.5": [
 					"/camerashake add @a 0.2 1 positional"
 				],
-				"147.7": [
+				"35.5": [
 					"/camerashake add @a 2 1 positional",
 					"@s decayed:play_dead_revive"
 				],
-				"148.7": [
+				"36.5": [
 					"/camerashake add @a 1 1 positional"
 				],
-				"149.7": [
+				"37.5": [
 					"/camerashake add @a 0.5 1 positional",
 					"/event entity @e[name=dead_sl] decayed:play_dead_revive",
 					"/event entity @e[name=dead_sr] decayed:play_dead_revive",
 					"/fill ~-10 ~-3 ~-9 ~15 ~24 ~10 air replace minecraft:command_block"
 				],
-				"150.7": [
+				"38.5": [
 					"/camerashake add @a 0.2 1 positional"
 				],
-				"151.8": [
+				"39.6": [
 					"/camerashake add @a 1 21 positional"
 				],
-				"165": [],
-				"166": [
+				"53.8": [
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
 					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
 					"@s decayed:devour_phase1",
 					"/tp @s ~~23~"
 				]
 			},
-			"animation_length": 170,
+			"animation_length": 54,
 			"loop": false
 		}
 	}

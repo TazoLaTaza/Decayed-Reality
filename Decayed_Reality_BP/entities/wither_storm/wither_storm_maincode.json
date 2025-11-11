@@ -12,6 +12,8 @@
 				"ambience": "controller.animation.wither_storm.ambience",
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_death": "animation.wither_storm.storm_death",
+				"playdead_c": "controller.animation.wither_storm.playdead",
+				"playdead": "animation.witherstorm.playdead",
 				"wakeup": "animation.witherstorm.wakeup",
 				"flesh_deposits": "animation.flesh_deposit.fall",
 				"bob": "animation.wither_storm.flydown",
@@ -34,9 +36,7 @@
 					{
 						"stopsound": "(query.variant == 13 || query.variant == 14 || query.variant == 15)"
 					},
-					{
-						"wakeup": "query.variant == 13"
-					},
+					"playdead_c",
 					{
 						"flesh_deposits": "!query.variant == 14 || !query.variant == 15 || !query.variant == 13"
 					},
@@ -409,6 +409,9 @@
 					"emit_move": false,
 					"emit_swim": false
 				}
+			},
+			"decayed:command_block_detection": {
+				"minecraft:is_sheared": {}
 			},
 			"decayed:play_dead": {
 				"minecraft:sound_volume": {
@@ -1389,6 +1392,13 @@
 				"set_property": {
 					"decayed:storm_phases": "phase5_5",
 					"decayed:storm_cycles": "destroyer"
+				}
+			},
+			"decayed:close_to_command_block": {
+				"add": {
+					"component_groups": [
+						"decayed:command_block_detection"
+					]
 				}
 			},
 			"decayed:play_dead": {
