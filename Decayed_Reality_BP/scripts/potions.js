@@ -13,11 +13,11 @@ world.beforeEvents.worldInitialize.subscribe(initEvent => {
             //command potion
             if (id === "decayed:ivor_command_potion" || 
                 id === "decayed:ivor_empty_potion" ||
-                id === "decayed:ivor_instanthealth_potion" ||
+                id === "decayed:ivor_instant_health_potion" ||
                 id === "decayed:ivor_invisibility_potion" ||
                 id === "decayed:ivor_poison_potion" ||
                 id === "decayed:ivor_regeneration_potion" ||
-                id === "decayed:ivor_slowfalling_potion" ||
+                id === "decayed:ivor_slowfall_potion" ||
                 id === "decayed:ivor_speed_potion" ||) {
                 //remove potion
                 block.setType("minecraft:air");
