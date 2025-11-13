@@ -11,7 +11,14 @@ world.beforeEvents.worldInitialize.subscribe(initEvent => {
             console.debug("[Decayed] Interacted with potion block");
             //poion check
             //command potion
-            if (id === "decayed:ivor_command_potion" || id === "decayed:ivor_empty_potion") {
+            if (id === "decayed:ivor_command_potion" || 
+                id === "decayed:ivor_empty_potion" ||
+                id === "decayed:ivor_instanthealth_potion" ||
+                id === "decayed:ivor_invisibility_potion" ||
+                id === "decayed:ivor_poison_potion" ||
+                id === "decayed:ivor_regeneration_potion" ||
+                id === "decayed:ivor_slowfalling_potion" ||
+                id === "decayed:ivor_speed_potion" ||) {
                 //remove potion
                 block.setType("minecraft:air");
                 //Give poion to player
