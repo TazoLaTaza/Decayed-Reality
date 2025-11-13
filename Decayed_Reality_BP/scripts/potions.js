@@ -1,6 +1,6 @@
 import { world } from "@minecraft/server";
 world.beforeEvents.worldInitialize.subscribe(initEvent => {
-    // Registrazione del componente "decayed:potion"
+    // Registrating component "decayed:potion"
     initEvent.blockComponentRegistry.registerCustomComponent("decayed:potion", {
         onPlayerInteract: event => {
             const { player, block } = event;
