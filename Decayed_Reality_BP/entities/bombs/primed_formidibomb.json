@@ -165,7 +165,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"camerashake add @a[r=255] 0.3 5 positional","structure load formidicrater ~-64~-63~-64"
+						"camerashake add @a[r=255] 0.3 5 positional","structure load formidibomb_crater ~-64~-63~-64"
 					]
 				}
 			},
