@@ -21,7 +21,7 @@
             "minecraft:material_instances": {
                 "*": {
                     "texture": "withered_mushroom_model",
-                    "render_method": "opaque"
+                    "render_method": "alpha_test"
                 }
             },
             "minecraft:geometry": "geometry.decayed_withered_mushroom_model",

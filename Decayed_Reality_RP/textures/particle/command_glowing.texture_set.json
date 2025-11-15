@@ -1,0 +1,7 @@
+{
+	"format_version": "1.21.30",
+	"minecraft:texture_set": {
+		"color": "command_glowing",
+		"metalness_emissive_roughness": "command_glowing_mer"
+	}
+}
