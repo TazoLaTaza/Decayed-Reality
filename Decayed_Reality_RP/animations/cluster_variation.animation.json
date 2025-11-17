@@ -1,0 +1,22 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.cluster.variation1": {
+			"loop": true,
+			"bones": {
+				"leftitem": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.cluster.variation2": {
+			"loop": true,
+			"bones": {
+				"leftitem": {
+					"position": [16.225, -3.625, -10.625],
+					"scale": 2
+				}
+			}
+		}
+	}
+}

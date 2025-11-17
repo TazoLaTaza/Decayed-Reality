@@ -43,10 +43,10 @@
 					"warn": "mob.commanded_wither.ambient"
 				},
 				"pitch": [
-					0.7,
+					0.5,
 					1.2
 				],
-				"volume": 1
+				"volume": 3
 			},
 			"decayed:flaming_wither_skull": {
 				"events": {
@@ -108,6 +108,16 @@
 				],
 				"volume": 1
 			},
+      "ender_dragon": {
+        "volume": 0.0,
+        "pitch": [ 0.8, 1.2 ],
+        "events": {
+          "mad": "mob.enderdragon.growl",
+          "hurt": "mob.enderdragon.hit",
+          "death": "mob.enderdragon.death",
+          "flap": "mob.enderdragon.flap"
+        }
+      },
 			"decayed:endertown_human": {
 				"volume": 0.8,
 				"pitch": [

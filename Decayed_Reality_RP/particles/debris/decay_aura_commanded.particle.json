@@ -4,13 +4,13 @@
 		"description": {
 			"identifier": "decayed:decay_aura_commanded",
 			"basic_render_parameters": {
-				"material": "particles_alpha",
+				"material": "particles_blend",
 				"texture": "textures/particle/decay_p"
 			}
 		},
 		"components": {
 			"minecraft:emitter_rate_instant": {
-				"num_particles": 3
+				"num_particles": 2
 			},
 			"minecraft:emitter_lifetime_looping": {
 				"active_time": 1.5
@@ -27,7 +27,7 @@
 				"linear_acceleration": ["math.random(10,-10)", "math.random(1,-1)", "math.random(10,-10)"]
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["0.3*variable.particle_random_2", "0.3*variable.particle_random_2"],
+				"size": ["0.2*variable.particle_random_2", "0.2*variable.particle_random_2"],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 16,
@@ -42,7 +42,8 @@
 					"gradient": {
 						"0.0": "#00FFFFFF",
 						"0.52": "#9431004F",
-						"0.96": "#8707010A"
+						"0.89": "#8707010A",
+						"1.0": "#00000000"
 					}
 				}
 			}

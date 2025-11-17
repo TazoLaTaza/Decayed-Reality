@@ -28,7 +28,7 @@
 					}
 				},
 			"minecraft:physics": {
-				"has_collision": true,
+				"has_collision": false,
 				"has_gravity": false
 			},
 			"minecraft:on_death": {
@@ -37,11 +37,6 @@
 		},
 		"events": {
 			"decayed:death": {
-				"queue_command": {
-					"command": [
-						"function clusters/add_value"
-					]
-				},
 				"add": {
 					"component_groups": [
 						"despawn"

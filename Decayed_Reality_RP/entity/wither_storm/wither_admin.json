@@ -23,6 +23,7 @@
 			"sound_effects": {
 				"spawn": "mob.wither_storm.storm_birth",
 				"ambient": "mob.commanded_wither.ambience",
+				"shield": "mob.wither_storm.shield",
 				"debris": "mob.commanded_wither.debris_ambience",
 				"ambient_covered": "mob.commanded_wither.ambience_core_covered",
 				"transform": "mob.commanded_wither.transform",

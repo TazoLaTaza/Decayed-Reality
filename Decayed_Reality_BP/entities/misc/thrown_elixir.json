@@ -58,7 +58,7 @@
 				"queue_command": {
 					"command": [
 						"particle decayed:elixir",
-						"kill @e[tag=uncover,r=5.5]",
+						"kill @e[tag=command_block_exposed,r=7.5]",
 						"kill @s"
 					]
 				}

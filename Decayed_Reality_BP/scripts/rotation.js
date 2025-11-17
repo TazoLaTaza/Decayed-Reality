@@ -1,6 +1,6 @@
 import { world, system } from "@minecraft/server";
 // --- Configuration ---
-const rotationSpeed = 0.05; // Increment in radians per tick (internal angle update)
+const rotationSpeed = 0.005; // Increment in radians per tick (internal angle update)
 const rotationSpeedDegrees = rotationSpeed * (180 / Math.PI); // For rotation update in degrees
 const orbitRadius = 0.2; // Desired horizontal offset from the anchor (in blocks)
 const DRIFT_THRESHOLD = 0.05; // Error threshold above which to perform teleport correction (blocks)
@@ -11,7 +11,10 @@ const rotatingState = new Map();
 system.runInterval(() => {
     const dimension = world.getDimension("overworld");
     // Query only entities that are armor stands and tagged "rotating"
-    const entities = dimension.getEntities({ type: "decayed:commanded_wither", tags: ["rotating"] });
+const entities = [
+    ...dimension.getEntities({ type: "decayed:commanded_wither" }),
+    ...dimension.getEntities({ type: "decayed:storm_head" })
+];
     for (const entity of entities) {
         // Retrieve or initialize state for this entity.
         let state = rotatingState.get(entity.id);

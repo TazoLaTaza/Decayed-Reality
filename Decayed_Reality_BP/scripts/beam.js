@@ -1,11 +1,11 @@
 import { world, system, Player, GameMode } from "@minecraft/server";
-import { createDisplayEntity } from "./displayEntity";
+import { createDisplayEntity } from "./displayEntity.js";
 import { Vec3 } from "./Vec3";
-const SHORT_DURATION_THRESHOLD = 20; // Ticks for single block pickup (1 second)
-const LONG_DURATION_THRESHOLD = 60; // Ticks for chunk pickup (3 seconds)
+const SHORT_DURATION_THRESHOLD = 10; // Ticks for single block pickup (1 second)
+const LONG_DURATION_THRESHOLD = 20; // Ticks for chunk pickup (3 seconds)
 const MAX_BEAM_DISTANCE = 60; // Max distance the beam can reach
 const CHUNK_RADIUS = 1; // Radius for chunk pickup (1 = 3x3x3)
-const COS_THRESHOLD = Math.cos(7 * Math.PI / 180); // For entity pulling
+const COS_THRESHOLD = Math.cos(25 * Math.PI / 180); // 25° cone instead of 7°
 const IGNORED_BLOCKS = [
     "minecraft:air", "minecraft:water", "minecraft:flowing_water",
     "minecraft:lava", "minecraft:flowing_lava", "minecraft:fire",
@@ -52,14 +52,20 @@ system.runInterval(() => {
         ...overworld.getEntities({ type: "decayed:commanded_wither" })
     ];
     for (const stormHead of stormHeads) {
-        const variant = stormHead.getComponent("minecraft:mark_variant")?.value ?? 0;
-        if (stormHead.hasComponent("minecraft:is_sheared") ||
-            variant < 15 || variant > 100) {
-            // If sheared, ensure it's not being tracked
-            if (targetedBlocks.has(stormHead.id))
-                targetedBlocks.delete(stormHead.id);
-            continue;
-        }
+const isCommanded = stormHead.typeId === "decayed:commanded_wither";
+const variant = stormHead.getComponent("minecraft:mark_variant")?.value ?? 0;
+
+// If it's sheared → disable beam for all
+if (stormHead.hasComponent("minecraft:is_sheared")) {
+    targetedBlocks.delete(stormHead.id);
+    continue;
+}
+
+// ONLY commanded withers use variant gating
+if (isCommanded && (variant < 15 || variant > 100)) {
+    targetedBlocks.delete(stormHead.id);
+    continue;
+}
         const viewDir = stormHead.getViewDirection();
         const sLoc = stormHead.location;
         // --- ENTITY PULLING LOGIC (Original) ---

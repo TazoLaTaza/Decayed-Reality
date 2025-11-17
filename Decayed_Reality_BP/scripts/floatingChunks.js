@@ -10,9 +10,10 @@ function vectorNormalize(v) {
     return { x: v.x / len, y: v.y / len, z: v.z / len };
 }
 //Adjust this
-const TICK_INTERVAL = 10; // Run the logic every half-second
-const TRIGGER_CHANCE = 0.05; // 5% chance every half-second
-const CHUNK_RADIUS = 3; // The radius of the spherical chunk to assemble
+const TICK_INTERVAL = 20; // Run the logic every half-second
+let chunkTimer = 0;
+const CHUNK_INTERVAL = 0.5; // 10 intervals * 0.5s = 5 seconds
+const CHUNK_RADIUS = 2; // The radius of the spherical chunk to assemble
 const BLOCK_SCAN_RADIUS = 24; // The radius around the storm to look for blocks
 const ASSEMBLY_HEIGHT = 40; // How high above the storm the chunk should assemble
 const RISE_SPEED = 0.5; // Blocks per tick
@@ -26,7 +27,9 @@ let assemblyCenter = null;
 let isAssembling = false;
 system.runInterval(() => {
     const overworld = world.getDimension("overworld");
-    if (!isAssembling && Math.random() < TRIGGER_CHANCE) {
+chunkTimer++;
+if (!isAssembling && chunkTimer >= CHUNK_INTERVAL) {
+    chunkTimer = 0;
         const storms = overworld.getEntities({ type: "minecraft:ender_dragon" });
         const storm = storms[0];
         if (storm) {

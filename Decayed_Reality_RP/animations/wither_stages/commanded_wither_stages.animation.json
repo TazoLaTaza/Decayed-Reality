@@ -98,6 +98,7 @@
 		},
 		"animation.wither_stage0.1": {
 			"loop": true,
+			"animation_length": 82.0833,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -200,11 +201,28 @@
 				},
 				"storm_head3": {
 					"position": [0, 0, 0]
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage0.2": {
 			"loop": true,
+			"animation_length": 82.5833,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -301,11 +319,28 @@
 				"ws_head": {
 					"position": [0, -90000, 0],
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage0.3": {
 			"loop": true,
+			"animation_length": 90.2083,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -399,11 +434,28 @@
 				"ws_head": {
 					"position": [0, -90000, 0],
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage0.4": {
 			"loop": true,
+			"animation_length": 198.7083,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -494,11 +546,28 @@
 				"ws_head": {
 					"position": [0, -90000, 0],
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage0.5": {
 			"loop": true,
+			"animation_length": 219.5,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -586,11 +655,28 @@
 				"ws_head": {
 					"position": [0, -90000, 0],
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage0.6": {
 			"loop": true,
+			"animation_length": 222.2083,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -675,11 +761,28 @@
 				"ws_head": {
 					"position": [0, -90000, 0],
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage0.7": {
 			"loop": true,
+			"animation_length": 221.5,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -761,12 +864,28 @@
 				"ws_head": {
 					"position": [0, -90000, 0],
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage0.8": {
 			"loop": true,
-			"animation_length": 2.375,
+			"animation_length": 220.4167,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -866,11 +985,28 @@
 							"post": [0, 0, 0]
 						}
 					}
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage0.9": {
 			"loop": true,
+			"animation_length": 416.2917,
 			"bones": {
 				"storm_heads": {
 					"scale": 0
@@ -942,6 +1078,22 @@
 				},
 				"ws_head": {
 					"position": [0, 0, 13]
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
@@ -1107,6 +1259,7 @@
 		},
 		"animation.wither_stage1.0": {
 			"loop": true,
+			"animation_length": 319.2917,
 			"bones": {
 				"head2_corrupted_eye": {
 					"scale": 0
@@ -1176,11 +1329,28 @@
 				"ws_head": {
 					"rotation": [0, 0, 0],
 					"position": [0, 0, 0]
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.0_cover1": {
 			"loop": true,
+			"animation_length": 318,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1258,11 +1428,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.0_cover2": {
 			"loop": true,
+			"animation_length": 191.7917,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1337,11 +1524,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.0_cover3": {
 			"loop": true,
+			"animation_length": 192,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1413,11 +1617,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.0_cover4": {
 			"loop": true,
+			"animation_length": 221.0833,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1489,11 +1710,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.1": {
 			"loop": true,
+			"animation_length": 104.7917,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1562,11 +1800,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.2": {
 			"loop": true,
+			"animation_length": 81.7917,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1632,11 +1887,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.3": {
 			"loop": true,
+			"animation_length": 192.2917,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1699,11 +1971,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.4": {
 			"loop": true,
+			"animation_length": 205.7917,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1763,6 +2052,22 @@
 				"ws_head3": {
 					"position": [0, -90000, 0],
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
@@ -1845,11 +2150,28 @@
 						},
 						"17.6667": [1, 1, 1]
 					}
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.6": {
 			"loop": true,
+			"animation_length": 100.7083,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1903,11 +2225,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.7": {
 			"loop": true,
+			"animation_length": 100.0833,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -1958,11 +2297,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.8": {
 			"loop": true,
+			"animation_length": 87.5,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -2010,11 +2366,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage1.9": {
 			"loop": true,
+			"animation_length": 196.9167,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -2059,11 +2432,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage2.0": {
 			"loop": true,
+			"animation_length": 100.2083,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -2108,11 +2498,28 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		},
 		"animation.wither_stage2.1": {
 			"loop": true,
+			"animation_length": 191.7083,
 			"bones": {
 				"head1_corrupted_eye": {
 					"scale": 0
@@ -2154,6 +2561,22 @@
 				},
 				"storm_head3": {
 					"scale": 0
+				},
+				"growths": {
+					"rotation": {
+						"0.1667": [0, 0, 0],
+						"0.25": [0, 0, -1.3101],
+						"0.3333": [0, 0, 0.97044],
+						"0.4167": [0, 0, 0.97044],
+						"0.5": [0, 0, -1.3101],
+						"0.5833": [0, 0, -0.57644],
+						"0.6667": [0, 0, 0]
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shield"
 				}
 			}
 		}

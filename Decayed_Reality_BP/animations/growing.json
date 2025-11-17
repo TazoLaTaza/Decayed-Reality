@@ -1,40 +1,6 @@
 {
 	"format_version": "1.10.0",
 	"animations": {
-		"animation.big.grow": {
-			"timeline": {
-				"500.0": [
-					"/event entity @e decayed:devour2",
-					"/playsound sfx.wither.shield @a[r=80]"
-				],
-				"900.0": [
-					"/event entity @e decayed:devour3",
-					"/playsound sfx.wither.shield @a[r=80]"
-				],
-				"1300.0": [
-					"/event entity @e decayed:devour4",
-					"/playsound sfx.wither.shield @a[r=80]"
-				],
-				"1900.0": [
-					"/event entity @e decayed:devour5",
-					"/playsound sfx.wither.shield @a[r=80]"
-				],
-				"2400.0": [
-					"/event entity @e decayed:devour6",
-					"/playsound sfx.wither.shield @a[r=80]"
-				],
-				"3000.0": [
-					"/event entity @e decayed:devour7",
-					"/playsound sfx.wither.shield @a[r=80]"
-				],
-				"3500.0": [
-					"/event entity @e decayed:devour8",
-					"/playsound sfx.wither.shield @a[r=80]"
-				]
-			},
-			"animation_length": 3501,
-			"loop": false
-		},
 		"animation.scoreboard.witherstormbig": {
 			"animation_length": 0.1,
 			"loop": true,

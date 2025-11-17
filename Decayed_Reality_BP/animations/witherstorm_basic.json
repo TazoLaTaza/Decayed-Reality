@@ -1,23 +1,6 @@
 {
 	"format_version": "1.10.0",
 	"animations": {
-		"animation.wither_storm.ticking": {
-			"loop": true,
-			"timeline": {
-				"0.1": [
-					"/execute as @e[tag=cluster_finished_shaking] at @s run tp @s ^0.4^^0.25 facing @e[family=main_wither_storm,c=1]",
-					"/execute as @e[tag=cluster_finished_shaking,tag=beam] at @s run tp @s ^^^0.25 facing @e[type=decayed:storm_head,c=1,tag=distracted]",
-					"/execute as @e[family=wither_storm] run kill @e[type=decayed:cluster,r=4]",
-					"/ride @e[name=head3] start_riding @e[tag=s_r]",
-					"/ride @e[name=head2] start_riding @e[tag=s_l]",
-					"/ride @e[name=head1] start_riding @e[tag=splitted]",
-					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=s_l2] ^-25 ^-13 ^ facing ^^^500",
-					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=s_r2] ^25 ^-13 ^ facing ^^^500",
-					"/execute as @e[type=ender_dragon,tag=splitted] at @e[type=ender_dragon,tag=splitted] run tp @e[tag=direction] ^ ^90 ^50 facing ^^^500"
-				]
-			},
-			"animation_length": 0.1
-		},
 		"animation.wither_storm.storm_birth": {
 			"animation_length": 30.0,
 			"loop": false,
@@ -27,7 +10,7 @@
 					"/ride @s summon_rider decayed:storm_head head_inactive",
 					"/ride @s summon_rider decayed:storm_head head_inactive"
 				],
-				"5.01": [
+				"5.05": [
 					"/effect @e[type=decayed:storm_head,r=15] invisibility 1000 1 true"
 				],
 				"18.0": [
@@ -631,7 +614,7 @@
 				],
 				"2.0": [
 					"/playsound ambience.storm_fall @a[r=500]",
-					"/structure load mystructure:storm_play_death ~-14 ~-15 ~-33 180_degrees"
+					"/structure load mystructure:fake_death_structure ~-14 ~-15 ~-33 180_degrees"
 				],
 				"5.0": [
 					"/music stop 1",
@@ -688,7 +671,7 @@
 				"53.8": [
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
 					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
-					"@s decayed:devour_phase1",
+					"/event entity @s decayed:devour_phase1",
 					"/tp @s ~~23~"
 				]
 			},

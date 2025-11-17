@@ -7,7 +7,6 @@ import "./customComponents/bounciness";
 import "./falling_block/startFalling";
 import "./beam";
 import "./WitherStormTick";
-import "./rotation";
 import "./following";
 import "./commandBlock";
 import "./floatingChunks";
@@ -550,8 +549,8 @@ world.afterEvents.entitySpawn.subscribe(event => {
     // Run the /spreadplayers command first
     // I added 2 spreadplayers one for the basic clusters and one for the beam ones
     system.runTimeout(() => {
-        entity.runCommand("execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 5 @s");
-        entity.runCommand("execute as @s[tag=!beam,tag=!sm] run spreadplayers ~ ~ 1 10 @s");
+        entity.runCommand("execute as @s[tag=beam,tag=sm] run spreadplayers ~ ~ 1 3 @s");
+        entity.runCommand("execute as @s[tag=!beam,tag=!sm] run spreadplayers ~ ~ 1 5 @s");
         const detectTwoBlocks = Math.random() < 0.3; // 30% chance
         system.runTimeout(() => {
             const pos = entity.location;

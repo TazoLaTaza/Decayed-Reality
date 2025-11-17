@@ -6,9 +6,7 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
-			"runtime_identifier": "minecraft:player",
 			"animations": {
-				"wither_ticking": "animation.wither_storm.ticking",
 				"ambience": "controller.animation.wither_storm.ambience",
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_death": "animation.wither_storm.storm_death",
@@ -18,8 +16,7 @@
 				"flesh_deposits": "animation.flesh_deposit.fall",
 				"bob": "animation.wither_storm.flydown",
 				"dynamic_flight": "animation.wither_storm.dynamic_flight",
-				"ticking": "animation.wither_storm.ticking",
-				"spawn_cluster": "animation.cluster_summon"
+				"ticking": "animation.wither_storm.ticking"
 			},
 			"scripts": {
 				"animate": [
@@ -31,17 +28,11 @@
 						"storm_death": "!query.is_alive"
 					},
 					{
-						"wither_ticking": "(query.variant == 1 || query.variant == 2 || query.variant == 3 || query.variant == 4 || query.variant == 5 || query.variant == 6 || query.variant == 7 || query.variant == 8 || query.variant == 9 || query.variant == 10 || query.variant == 11 || query.variant == 12)"
-					},
-					{
 						"stopsound": "(query.variant == 13 || query.variant == 14 || query.variant == 15)"
 					},
 					"playdead_c",
 					{
 						"flesh_deposits": "!query.variant == 14 || !query.variant == 15 || !query.variant == 13"
-					},
-					{
-						"spawn_cluster": "( query.skin_id == 1 || query.skin_id == 3 ) && query.death_ticks < 1.0"
 					},
 					{
 						"ticking": "!(query.variant == 0 || query.variant == 13 || query.variant == 14 || query.variant == 15)"
@@ -306,7 +297,9 @@
 					"has_gravity": false
 				},
 				"minecraft:game_event_movement_tracking": {
-					"emit_flap": false
+					"emit_flap": false,
+					"emit_move": false,
+					"emit_swim": false
 				}
 			},
 			"decayed:phase4": {
@@ -433,7 +426,7 @@
 				"minecraft:health": {
 					"value": 1048,
 					"max": 1048,
-					"min": 1
+					"min": 0
 				},
 				"minecraft:knockback_resistance": {
 					"value": 1
@@ -528,7 +521,7 @@
 				"minecraft:health": {
 					"value": 1048,
 					"max": 1048,
-					"min": 1
+					"min": 0
 				},
 				"minecraft:knockback_resistance": {
 					"value": 1
@@ -594,7 +587,7 @@
 				"minecraft:health": {
 					"value": 1048,
 					"max": 1048,
-					"min": 1
+					"min": 0
 				},
 				"minecraft:knockback_resistance": {
 					"value": 1
@@ -1078,6 +1071,7 @@
 				},
 				"queue_command": {
 					"command": [
+						"event entity @e[type=decayed:commanded_wither,c=1] decayed:commanded_wither_despawn",
 						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
 						"tag @s remove s_l",
 						"tag @s remove s_r"

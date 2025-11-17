@@ -6,6 +6,7 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
+			"runtime_identifier": "minecraft:player",
 			"animations": {
 				"witherdash": "controller.animation.witherdash",
 				"spawn_cluster": "animation.cluster_summon"
@@ -1165,12 +1166,14 @@
 			"decayed:destroyer_stage": {
 				"queue_command": {
 					"command": [
-						"summon ender_dragon ~ ~ ~ ~ ~ wither_storm_entity"
+						"summon decayed:wither_storm"
 					]
-				},
+				}
+			},
+			"decayed:command_wither_despawn": {
 				"add": {
 					"component_groups": [
-						"instant_despawn"
+						"decayed:instant_despawn"
 					]
 				}
 			}
