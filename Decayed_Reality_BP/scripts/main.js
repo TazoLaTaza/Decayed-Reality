@@ -2,8 +2,9 @@ import { system, world, ItemStack, Entity, Player, BlockTypes } from "@minecraft
 import "./lightBlock";
 import "./Items";
 import "./SpawningStructures";
-import "./customComponents/blockComponents";
-import "./customComponents/bounciness";
+import "./mobflee";
+import "./blockComponents";
+import "./bounciness";
 import "./falling_block/startFalling";
 import "./beam";
 import "./WitherStormTick";

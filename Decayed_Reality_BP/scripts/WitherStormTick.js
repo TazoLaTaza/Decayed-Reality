@@ -48,30 +48,30 @@ function caretAxesFromForward(forwardDir) {
 const STAGES = [
   [4, "decayed:stage0.1"],
   [8, "decayed:stage0.2"],
-  [12, "decayed:stage0.3"],
-  [16, "decayed:stage0.4"],
-  [27, "decayed:stage0.5"],
-  [38, "decayed:stage0.6"],
-  [50, "decayed:stage0.7"],
-  [62, "decayed:stage0.8"],
-  [74, "decayed:stage0.9"],
-  [86, "decayed:stage1.0"],
-  [98, "decayed:stage1.0_covered1"],
-  [99, "decayed:stage1.0_covered2"],
-  [100, "decayed:stage1.0_covered3"],
-  [101, "decayed:stage1.0_covered4"],
-  [124, "decayed:stage1.1"],
-  [136, "decayed:stage1.2"],
-  [148, "decayed:stage1.3"],
-  [150, "decayed:stage1.4"],
-  [165, "decayed:stage1.5"],
-  [179, "decayed:stage1.6"],
-  [184, "decayed:stage1.7"],
-  [198, "decayed:stage1.8"],
-  [222, "decayed:stage1.9"],
-  [258, "decayed:stage2.0"],
-  [262, "decayed:stage2.1"],
-  [300, "decayed:destroyer_stage"]
+  [10, "decayed:stage0.3"],
+  [12, "decayed:stage0.4"],
+  [16, "decayed:stage0.5"],
+  [20, "decayed:stage0.6"],
+  [26, "decayed:stage0.7"],
+  [30, "decayed:stage0.8"],
+  [40, "decayed:stage0.9"],
+  [56, "decayed:stage1.0"],
+  [68, "decayed:stage1.0_covered1"],
+  [69, "decayed:stage1.0_covered2"],
+  [70, "decayed:stage1.0_covered3"],
+  [71, "decayed:stage1.0_covered4"],
+  [84, "decayed:stage1.1"],
+  [96, "decayed:stage1.2"],
+  [118, "decayed:stage1.3"],
+  [120, "decayed:stage1.4"],
+  [135, "decayed:stage1.5"],
+  [139, "decayed:stage1.6"],
+  [144, "decayed:stage1.7"],
+  [158, "decayed:stage1.8"],
+  [162, "decayed:stage1.9"],
+  [168, "decayed:stage2.0"],
+  [172, "decayed:stage2.1"],
+  [180, "decayed:destroyer_stage"]
 ];
 
 // =======================================================
@@ -126,9 +126,24 @@ system.runInterval(() => {
           growth++;
           storm.setDynamicProperty("smallWitherGrowth", growth);
 
-          // Check if this growth triggers a stage
-          const stageHit = STAGES.find(([limit]) => growth === limit);
-          if (stageHit) storm.triggerEvent(stageHit[1]);
+const stageHit = STAGES.find(([limit]) => growth === limit);
+
+if (stageHit) {
+    storm.triggerEvent(stageHit[1]);
+
+    // --- CUSTOM: summon full wither storm when reaching destroyer stage ---
+    if (stageHit[1] === "decayed:destroyer_stage") {
+        try {
+            storm.dimension.spawnEntity("decayed:wither_storm", {
+                x: storm.location.x,
+                y: storm.location.y,
+                z: storm.location.z
+            });
+        } catch (e) {
+            console.warn("Failed to spawn decayed:wither_storm:", e);
+        }
+    }
+}
 
           cl.kill();
         } catch (_) {}
@@ -146,7 +161,7 @@ system.runInterval(() => {
         w.getComponent("minecraft:variant")?.value ??
         0;
 
-if (variant > 2 && system.currentTick % 15 === 0) {  // debris & aura every 0.5 sec
+if (variant > 1 && system.currentTick % 15 === 0) {  // debris & aura every 0.5 sec
   overworld.spawnParticle("decayed:distant_debris", {
     x: w.location.x,
     y: w.location.y + 0.5,
@@ -159,7 +174,7 @@ if (variant > 2 && system.currentTick % 15 === 0) {  // debris & aura every 0.5 
   });
 }
 
-if (variant > 12 && system.currentTick % 40 === 0) { // detector B every 2 sec
+if (variant > 5 && system.currentTick % 40 === 0) { // detector B every 2 sec
   overworld.spawnParticle("decayed:commanded_wither_detectorB", {
     x: w.location.x,
     y: w.location.y + -3.5,

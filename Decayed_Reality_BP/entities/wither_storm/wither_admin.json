@@ -647,6 +647,7 @@
 							"command": [
 								"scoreboard objectives add smallWitherGrowth dummy WitherstormGrowth",
 								"summon decayed:storm_explosion_mini ~ ~-2 ~",
+				                "weather thunder 1",
 								"scoreboard objectives add ItemCountGrowth dummy ItemCountGrowth"
 							]
 						}
@@ -1166,7 +1167,7 @@
 			"decayed:destroyer_stage": {
 				"queue_command": {
 					"command": [
-						"summon decayed:wither_storm"
+						"tag @s remove command_block_exposed"
 					]
 				}
 			},

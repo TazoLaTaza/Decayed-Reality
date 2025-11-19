@@ -1,5 +1,5 @@
 import { world } from "@minecraft/server";
-import { jukeboxManager } from "../jukebox/jukeboxManager";
+import { jukeboxManager } from "./jukebox/jukeboxManager";
 const fireTimers = new Map();
 const blockComponents = [
     {
@@ -33,7 +33,38 @@ const blockComponents = [
             }
         }
     },
+{
+    id: "decayed:explosive_destroy",
+    data: {
+        onPlayerDestroy(event) {
+            try {
+                const block = event.block;
+                const dim = block.dimension;
 
+                const x = block.location.x + 0.5;
+                const y = block.location.y + 0.5;
+                const z = block.location.z + 0.5;
+
+                // --- PARTICLES ---
+                dim.spawnParticle("decayed:fbomb_smoke_spawn_small", { x, y, z });
+                dim.spawnParticle("decayed:command_block_shockwave", { x, y, z });
+
+                // --- CAMERA SHAKE ---
+                dim.runCommandAsync(
+                    `camerashake add @a[r=10] 0.3 2 positional`
+                );
+
+                // --- SOUND ---
+                dim.runCommandAsync(
+                    `playsound block.command_block_death @a ${x} ${y} ${z} 1 1`
+                );
+
+            } catch (e) {
+                console.warn("decayed:explosive_destroy error:", e);
+            }
+        }
+    }
+},
 {
     id: "decayed:fire_behavior",
     data: {

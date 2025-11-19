@@ -12,8 +12,7 @@
 			"minecraft:type_family": {
 				"family": [
 					"armor_stand",
-					"inanimate",
-					"mob"
+					"inanimate"
 				]
 			},
 			"minecraft:collision_box": {

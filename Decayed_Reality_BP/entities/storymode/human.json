@@ -27,6 +27,7 @@
           "family": [
             "male",
             "human",
+            "mob",
             "villager"
           ]
         },
@@ -42,6 +43,7 @@
           "family": [
             "female",
             "human",
+            "mob",
             "villager"
           ]
         },
@@ -1095,6 +1097,13 @@
         "can_open_doors": true,
         "avoid_water": true
       },
+              "minecraft:type_family": {
+          "family": [
+            "human",
+            "mob",
+            "villager"
+          ]
+        },
       "minecraft:movement.basic": {},
       "minecraft:jump.static": {},
       "minecraft:can_climb": {},

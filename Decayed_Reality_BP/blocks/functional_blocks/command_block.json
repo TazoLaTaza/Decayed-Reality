@@ -9,7 +9,8 @@
         },
         "components": {
             "minecraft:custom_components": [
-			     "decayed:command_block"
+			     "decayed:command_block",
+                 "decayed:explosive_destroy"
 		    ],
             "minecraft:tick": {
                 "interval_range": [ 40, 80 ],

@@ -135,6 +135,7 @@
 				"storm_teeth_glow": "decayed:storm_teeth_glow_small",
 				"death_beams_admin": "decayed:death_beams_admin",
 				"implosion_admin": "decayed:implosion_admin",
+				"death_shockwave": "decayed:command_block_shockwave",
 				"death_sparks_admin": "decayed:death_admin_sparks"
 			},
 			"render_controllers": [

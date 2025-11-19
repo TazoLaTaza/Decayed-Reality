@@ -5,7 +5,7 @@ const SHORT_DURATION_THRESHOLD = 10; // Ticks for single block pickup (1 second)
 const LONG_DURATION_THRESHOLD = 20; // Ticks for chunk pickup (3 seconds)
 const MAX_BEAM_DISTANCE = 60; // Max distance the beam can reach
 const CHUNK_RADIUS = 1; // Radius for chunk pickup (1 = 3x3x3)
-const COS_THRESHOLD = Math.cos(25 * Math.PI / 180); // 25° cone instead of 7°
+const COS_THRESHOLD = Math.cos(15 * Math.PI / 180); // 25° cone instead of 7°
 const IGNORED_BLOCKS = [
     "minecraft:air", "minecraft:water", "minecraft:flowing_water",
     "minecraft:lava", "minecraft:flowing_lava", "minecraft:fire",
