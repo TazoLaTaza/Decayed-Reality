@@ -8,6 +8,9 @@
 			"is_experimental": false,
 			"animations": {
 				"ambience": "controller.animation.wither_storm.ambience",
+				"wind_ambience": "controller.animation.wind_ambience",
+				"wind_devour_ambience": "controller.animation.wind_devour.ambience",
+				"wind_destroyer_ambience": "controller.animation.wind_destroyer.ambience",
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_death": "animation.wither_storm.storm_death",
 				"playdead_c": "controller.animation.wither_storm.playdead",
@@ -15,27 +18,22 @@
 				"wakeup": "animation.witherstorm.wakeup",
 				"flesh_deposits": "animation.flesh_deposit.fall",
 				"bob": "animation.wither_storm.flydown",
-				"dynamic_flight": "animation.wither_storm.dynamic_flight",
-				"ticking": "animation.wither_storm.ticking"
+				"dynamic_flight": "animation.wither_storm.dynamic_flight"
 			},
 			"scripts": {
 				"animate": [
 					"ambience",
+					"wind_devour_ambience",
+					"wind_destroyer_ambience",
 					{
 						"storm_birth": "query.skin_id >= 1 && query.is_alive && query.is_chested"
 					},
 					{
 						"storm_death": "!query.is_alive"
 					},
-					{
-						"stopsound": "(query.variant == 13 || query.variant == 14 || query.variant == 15)"
-					},
 					"playdead_c",
 					{
 						"flesh_deposits": "!query.variant == 14 || !query.variant == 15 || !query.variant == 13"
-					},
-					{
-						"ticking": "!(query.variant == 0 || query.variant == 13 || query.variant == 14 || query.variant == 15)"
 					},
 					{
 						"dynamic_flight": "!(query.variant == 0 || query.variant == 13 || query.variant == 14 || query.variant == 15)"
@@ -1071,7 +1069,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"event entity @e[type=decayed:commanded_wither,c=1] decayed:commanded_wither_despawn",
+						"event entity @e[type=decayed:commanded_wither,c=1] decayed:command_wither_despawn",
 						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
 						"tag @s remove s_l",
 						"tag @s remove s_r"

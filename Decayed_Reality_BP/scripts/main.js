@@ -8,7 +8,7 @@ import "./bounciness";
 import "./falling_block/startFalling";
 import "./beam";
 import "./WitherStormTick";
-import "./following";
+import "./shake";
 import "./commandBlock";
 import "./floatingChunks";
 import "./amulet";

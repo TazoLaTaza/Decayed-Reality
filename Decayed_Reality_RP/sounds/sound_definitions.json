@@ -265,7 +265,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_far",
-					"volume": 0.3,
+					"volume": 3.3,
 					"is3D": false
 				}
 			]
@@ -275,7 +275,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_closing",
-					"volume": 0.5,
+					"volume": 3.5,
 					"is3D": false
 				}
 			]
@@ -285,7 +285,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_close",
-					"volume": 0.8,
+					"volume": 3.8,
 					"is3D": false
 				}
 			]
@@ -604,24 +604,25 @@
 		"mob.commanded_wither.ambience": {
 			"__use_legacy_max_distance": "true",
 			"category": "hostile",
-			"min_distance": 100,
+			"min_distance": 1,
 			"max_distance": 160,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_near",
-					"volume": 5
+					"volume": 4,
+					"is_3d": false
 				}
 			]
 		},
 		"mob.commanded_wither.ambience_core_covered": {
 			"__use_legacy_max_distance": "true",
 			"category": "hostile",
-			"min_distance": 100,
+			"min_distance": 1,
 			"max_distance": 160,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_closing",
-					"volume": 5
+					"volume": 4
 				}
 			]
 		},
@@ -694,7 +695,7 @@
 				{
 					"name": "sounds/ambience/storm_whispers",
 					"is3D": false,
-					"volume": 0.05,
+					"volume": 4.05,
 					"stream": true
 				}
 			]
@@ -704,7 +705,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/far_wind",
-					"volume": 0.1,
+					"volume": 2.1,
 					"is3D": false
 				}
 			]
@@ -714,7 +715,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/mid_wind",
-					"volume": 0.2,
+					"volume": 1.2,
 					"is3D": false
 				}
 			]
@@ -724,7 +725,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_destroyer",
-					"volume": 0.3,
+					"volume": 3.3,
 					"is3D": false
 				}
 			]
@@ -734,7 +735,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_very_close_destroyer",
-					"volume": 0.4,
+					"volume": 2.4,
 					"is3D": false
 				}
 			]
@@ -744,7 +745,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_devour",
-					"volume": 0.3,
+					"volume": 2.3,
 					"is3D": false
 				}
 			]
@@ -754,7 +755,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_very_close_devour",
-					"volume": 0.4,
+					"volume": 2.4,
 					"is3D": false
 				}
 			]
@@ -764,7 +765,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/devour_thunder",
-					"volume": 0.3,
+					"volume": 3.3,
 					"is3D": false
 				}
 			]

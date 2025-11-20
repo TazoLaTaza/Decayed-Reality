@@ -1,7 +1,8 @@
+
 import { system, world } from "@minecraft/server";
 
 const overworld = world.getDimension("overworld");
-const TICK_INTERVAL = 2; // 0.1s
+const TICK_INTERVAL = 3; // 0.2s
 
 // ---------------- vector helpers ----------------
 function add(a, b) { return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }; }
@@ -87,6 +88,11 @@ system.runInterval(() => {
   const shakingClusters = overworld.getEntities({ tags: ["cluster_finished_shaking"] });
   const distractedHeads = overworld.getEntities({ type: "decayed:storm_head", tags: ["distracted"] });
 
+// =======================================================
+// UNIFIED Commanded Wither query
+// =======================================================
+const commandedWithers = overworld.getEntities({ type: "decayed:commanded_wither" });
+
   // ---------------- 1) CLUSTER MOVEMENT ----------------
   for (const cluster of shakingClusters) {
     try {
@@ -110,6 +116,104 @@ system.runInterval(() => {
       }
     } catch (_) {}
   }
+
+// ======================================================================
+// Commanded Wither — FOLLOW PLAYER *only if far away* (> 70 blocks)
+// ======================================================================
+try {
+    const players = world.getPlayers();
+    if (!players.length) return;
+
+    for (const w of commandedWithers) {
+        const wLoc = w.location;
+
+        // ---------------- find nearest player ----------------
+        let nearest = null;
+        let nearestDistSq = Infinity;
+
+        for (const pl of players) {
+            const dx = pl.location.x - wLoc.x;
+            const dy = pl.location.y - wLoc.y;
+            const dz = pl.location.z - wLoc.z;
+            const distSq = dx*dx + dy*dy + dz*dz;
+
+            if (distSq < nearestDistSq) {
+                nearestDistSq = distSq;
+                nearest = pl;
+            }
+        }
+
+        if (!nearest) continue;
+
+        const pLoc = nearest.location;
+        const dist = Math.sqrt(nearestDistSq);
+
+        // =======================================================
+        // 1) ONLY CHASE IF PLAYER IS FAR (>= 70 blocks)
+        // =======================================================
+        const CHASE_DISTANCE = 40;
+
+        if (dist >= CHASE_DISTANCE) {
+
+            // ---- direction toward player ----
+            let dx = pLoc.x - wLoc.x;
+            let dy = pLoc.y - wLoc.y;
+            let dz = pLoc.z - wLoc.z;
+
+            if (dist > 0.0001) {
+                dx /= dist;
+                dy /= dist;
+                dz /= dist;
+            }
+
+            // ---- chase speed scaling ----
+            const BASE_SPEED = 0.08;
+            const MAX_SPEED  = 0.16;
+            const FAR_DISTANCE = 45;
+
+            let speed = BASE_SPEED + (dist / FAR_DISTANCE) * (MAX_SPEED - BASE_SPEED);
+            if (speed > MAX_SPEED) speed = MAX_SPEED;
+
+            // ---- apply impulse to catch up ----
+            w.applyImpulse({
+                x: dx * speed,
+                y: dy * 0.14,
+                z: dz * speed
+            });
+
+            // ---- face the player while chasing ----
+            try {
+                const yaw = Math.atan2(-dx, dz) * (180 / Math.PI);
+                const rot = w.getRotation();
+                w.setRotation({ x: rot.x, y: yaw });
+            } catch (_) {}
+        }
+
+        // =======================================================
+        //      COMMAND WITHER PARTICLES (merged in same loop)
+        // =======================================================
+        const variant =
+            w.getComponent("minecraft:mark_variant")?.value ??
+            w.getComponent("minecraft:variant")?.value ??
+            0;
+
+        // AURA + debris
+        if (variant > 2 && system.currentTick % 15 === 0) {
+            overworld.spawnParticle("decayed:decay_aura_commanded", {
+                x: wLoc.x, y: wLoc.y + 0.5, z: wLoc.z
+            });
+        }
+
+        // Detector burst
+        if (variant > 12 && system.currentTick % 40 === 0) {
+            overworld.spawnParticle("decayed:commanded_wither_detectorB", {
+                x: wLoc.x,
+                y: wLoc.y - 3.5,
+                z: wLoc.z
+            });
+        }
+    }
+} catch (_) {}
 
   // ---------------- 2) ABSORB clusters & GROW storm ----------------
   for (const storm of allStorms) {
@@ -151,38 +255,7 @@ if (stageHit) {
     } catch (_) {}
   }
 
-  // ---------------- 3) Commanded Wither particles ----------------
-  const commanded = overworld.getEntities({ type: "decayed:commanded_wither" });
 
-  for (const w of commanded) {
-    try {
-      const variant =
-        w.getComponent("minecraft:mark_variant")?.value ??
-        w.getComponent("minecraft:variant")?.value ??
-        0;
-
-if (variant > 1 && system.currentTick % 15 === 0) {  // debris & aura every 0.5 sec
-  overworld.spawnParticle("decayed:distant_debris", {
-    x: w.location.x,
-    y: w.location.y + 0.5,
-    z: w.location.z
-  });
-  overworld.spawnParticle("decayed:decay_aura_commanded", {
-    x: w.location.x,
-    y: w.location.y + 0.5,
-    z: w.location.z
-  });
-}
-
-if (variant > 5 && system.currentTick % 40 === 0) { // detector B every 2 sec
-  overworld.spawnParticle("decayed:commanded_wither_detectorB", {
-    x: w.location.x,
-    y: w.location.y + -3.5,
-    z: w.location.z
-  });
-}
-    } catch (_) {}
-  }
 
   // ---------------- 4) Riding ----------------
   try {
@@ -213,5 +286,15 @@ if (variant > 5 && system.currentTick % 40 === 0) { // detector B every 2 sec
 
     } catch (_) {}
   }
+
+  // ---------------- 6) Underground shake & rumble (new) ----------------
+  try {
+    // Check all players in the world and trigger underground shake if conditions meet.
+    const allPlayers = world.getPlayers();
+    for (const player of allPlayers) {
+      // nearbyStorm is the mainStorm for now; you may want to choose a different storm entity in future
+      maybeTriggerUndergroundShake(player, mainStorm);
+    }
+  } catch (_) {}
 
 }, TICK_INTERVAL);

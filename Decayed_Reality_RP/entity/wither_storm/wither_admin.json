@@ -24,8 +24,18 @@
 				"spawn": "mob.wither_storm.storm_birth",
 				"ambient": "mob.commanded_wither.ambience",
 				"shield": "mob.wither_storm.shield",
+				
 				"debris": "mob.commanded_wither.debris_ambience",
 				"ambient_covered": "mob.commanded_wither.ambience_core_covered",
+				"storm_whispers": "ambience.storm_whispers",
+				"far_wind": "ambience.far_wind",
+				"mid_wind": "ambience.mid_wind",
+				"close_wind_destroyer": "ambience.close_wind_destroyer",
+				"close_wind_very_close_destroyer": "ambience.close_wind_very_close_destroyer",
+				"close_wind_devour": "ambience.close_wind_devour",
+				"close_wind_very_close_devour": "ambience.close_wind_very_close_devour",
+				"devour_thunder": "ambience.devour_thunder",
+
 				"transform": "mob.commanded_wither.transform",
 				"transform_bite": "mob.wither_storm_head.bite",
 				"transform_snarl": "mob.wither_storm_head.snarl",
@@ -72,9 +82,18 @@
 				"particle": "animation.wither_admin.particle",
 				"particle_beam": "animation.wither_admin.particle_beam",
 				"no_particle_beam": "animation.wither_admin.no_particle_beam",
+
 				"ambience": "animation.wither_admin.ambience",
 				"ambience_covered": "animation.wither_admin.ambience_covered",
 				"debris_ambience": "animation.wither_storm.debris_ambience",
+				"wind_ambience_close": "animation.wind_ambience_close",
+				"wind_ambience_near": "animation.wind_ambience_near",
+				"wind_ambience_far": "animation.wind_ambience_far",
+				"devour_thunder": "animation.devour_thunder",
+				"wind_destroyer_ambience": "animation.wind_destroyer_ambience",
+				"wind_devour_ambience": "animation.wind_devour_ambience",
+				
+
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
 				"death": "animation.wither_admin.death",
 				"wither_spawn": "animation.commanded_wither_spawn",

@@ -5,11 +5,7 @@
 			"loop": true,
 			"animation_length": 100,
 			"particle_effects": {
-				"0.0": {
-					"effect": "storm_debris_vertex",
-					"locator": "debris"
-				},
-				"0.3333": {
+				"0.6667": {
 					"effect": "decay_aura",
 					"locator": "command_block "
 				}

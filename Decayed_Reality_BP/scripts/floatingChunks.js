@@ -10,7 +10,7 @@ function vectorNormalize(v) {
     return { x: v.x / len, y: v.y / len, z: v.z / len };
 }
 //Adjust this
-const TICK_INTERVAL = 20; // Run the logic every half-second
+const TICK_INTERVAL = 80; // Run the logic every half-second
 let chunkTimer = 0;
 const CHUNK_INTERVAL = 0.5; // 10 intervals * 0.5s = 5 seconds
 const CHUNK_RADIUS = 2; // The radius of the spherical chunk to assemble
