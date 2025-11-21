@@ -17,10 +17,10 @@
 		"structures": [
 			//the game can pick from multiple structures, I think it is broken because my game froze everythime
 			// i tried to load a structure from this list if there were multiple listed
-			{
-				"structure": "decayed:formidibomb_crater",
-				"weight": 1
-			}
-		]
-	}
+                        {
+                                "structure": "jigsaw:formidibomb_crater",
+                                "weight": 1
+                        }
+                ]
+        }
 }
