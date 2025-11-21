@@ -4,16 +4,16 @@
 		"description": {
 			"identifier": "jigsaw:supertnt_crater"
 		},
-		"elements": [
-			{
-				"element": {
-					"element_type": "minecraft:single_pool_element",
-					"location": "supertnt_crater",
-					"processors": "jigsaw:decay"
-				},
-				"projection": "rigid",
-				"weight": 1
-			}
-		]
-	}
+                "elements": [
+                        {
+                                "element": {
+                                        "element_type": "minecraft:single_pool_element",
+                                        "location": "supertnt_crater",
+                                        "processors": "jigsaw:decay"
+                                },
+                                "weight": 1
+                        }
+                ],
+                "fallback": "minecraft:empty"
+        }
 }
