@@ -47,8 +47,9 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
         // ❌ don"t cancel dash — let it finish
     }
     if (ev.id === "decayed:ambience") {
-        const wither = event.entity
-        //Ambience mechanics
+        const wither = ev.sourceEntity
+        if (!wither) return
+        // Ambience mechanics
     }
 })
 
