@@ -21,6 +21,7 @@
 				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate"
 			},
 			"sound_effects": {
+				"tractor_beam": "mob.wither_storm.tractor_beam",
 				"spawn": "mob.wither_storm.storm_birth",
 				"ambient": "mob.commanded_wither.ambience",
 				"shield": "mob.wither_storm.shield",
@@ -35,7 +36,7 @@
 				"close_wind_devour": "ambience.close_wind_devour",
 				"close_wind_very_close_devour": "ambience.close_wind_very_close_devour",
 				"devour_thunder": "ambience.devour_thunder",
-
+                 "death2": "block.command_block_death",
 				"transform": "mob.commanded_wither.transform",
 				"transform_bite": "mob.wither_storm_head.bite",
 				"transform_snarl": "mob.wither_storm_head.snarl",
@@ -69,7 +70,8 @@
 					{
 						"c_wither_anims": "q.health > 1"
 					},
-					"c_wither_ambience"
+					"c_wither_ambience",
+					"c_wind_ambience"
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
@@ -77,7 +79,11 @@
 				"c_wither_misc": "controller.animation.wither_admin.misc",
 				"c_wither_stages": "controller.animation.wither_admin_stages",
 				"c_wither_anims": "controller.animation.wither_admin.anims",
+
+
 				"c_wither_ambience": "controller.animation.wither_admin.ambience",
+				"c_wind_ambience": "controller.animation.wind_ambience",
+				
 				"look_at_target": "animation.wither_admin.look_at_target",
 				"particle": "animation.wither_admin.particle",
 				"particle_beam": "animation.wither_admin.particle_beam",

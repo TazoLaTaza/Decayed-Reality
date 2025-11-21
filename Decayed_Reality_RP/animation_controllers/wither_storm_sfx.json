@@ -1,6 +1,52 @@
 {
   "format_version": "1.10.0",
   "animation_controllers": {
+        "controller.animation.wither_admin.ambience": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "ambience": "q.health > 1"
+            }
+          ]
+        },
+        "ambience": {
+          "transitions": [
+            {
+              "default": "q.health <= 1"
+            }
+          ],
+          "animations": [
+            {
+              "ambience": "(query.mark_variant <= 10 || query.mark_variant > 100) && query.mark_variant != 104"
+            },
+            {
+              "ambience_covered": "(query.mark_variant > 10 && query.mark_variant <= 100) || query.mark_variant == 104"
+            },
+            {
+              "debris_ambience": "query.mark_variant >= 10"
+            }
+          ]
+        }
+      }
+    },
+    		"controller.animation.wither_storm.tractor_beam.sfx": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{"beam": "q.is_alive"}
+					]
+				},
+				"beam": {
+					"animations": ["tractor_beam_sfx"],
+					"transitions": [
+						{"default": "!q.is_alive"}
+					]
+				}
+			}
+		},
     "controller.animation.wind_ambience": {
       "initial_state": "default",
       "states": {

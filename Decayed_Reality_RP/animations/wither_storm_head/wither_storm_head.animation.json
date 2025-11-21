@@ -248,6 +248,10 @@
 					}
 				}
 			}
+		},
+		"animation.wither_storm.tractor_beam.sfx": {
+			"loop": true,
+			"animation_length": 8.1667
 		}
 	}
 }

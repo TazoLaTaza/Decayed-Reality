@@ -9,16 +9,12 @@
 			"runtime_identifier": "minecraft:player",
 			"animations": {
 				"witherdash": "controller.animation.witherdash",
-				"ambience_wind": "controller.animation.wind_destroyer.ambience",
 				"spawn_cluster": "animation.cluster_summon"
 			},
 			"scripts": {
 				"animate": [
 					{
 						"witherdash": "query.health > 1"
-					},
-					{
-						"ambience_wind": "query.health > 1"
 					},
 					{
 						"spawn_cluster": "query.health > 1"

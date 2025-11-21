@@ -26,6 +26,7 @@
 				"scale": "6.8",
 				"animate": [
 					"activate_c",
+					"c_tractor_beam_sfx",
 					{
 						"glow": "!query.is_chested"
 					},
@@ -66,7 +67,8 @@
 				"snarl": "mob.wither_storm_head.snarl",
 				"hurt": "mob.wither_storm_head.hurt",
 				"bite": "mob.wither_storm_head.bite",
-				"shoot": "wither"
+				"shoot": "wither",
+			    "tractor_beam_sfx": "mob.wither_storm.tractor_beam"
 			},
 			"particle_effects": {
 				"storm_teeth_glow": "decayed:storm_teeth_glow",
@@ -75,7 +77,9 @@
 				"storm_eye_glow": "decayed:storm_eye_glow"
 			},
 			"animations": {
+				"c_tractor_beam_sfx": "controller.animation.wither_storm.tractor_beam.sfx",
 				"look_at_target": "animation.wither_storm.look_at_target",
+				"tractor_beam_sfx": "animation.wither_storm.tractor_beam.sfx",
 				"inactive": "animation.wither_storm.head_inactive",
 				"activate": "animation.wither_storm.head_activate",
 				"activate2": "animation.wither_storm.head_activate2",

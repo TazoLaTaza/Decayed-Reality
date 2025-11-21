@@ -1315,25 +1315,29 @@
     },
     "decayed:asphalt": {
         "sound": "stone",
-         "isotropic": "true",
          "textures": "asphalt"
     },
     "decayed:blueish_smooth_double_slab": {
+         "textures": "blueish_smooth_double_slab",
         "sound": "wood"
     },
     "decayed:brown_bricks": {
-        "sound": "stone"
+        "sound": "stone",
+                 "textures": "brown_bricks",
     },
     "decayed:brown_concrete_wall_pattern": {
+         "textures": "brown_concrete_wall_pattern",
         "sound": "stone"
     },
     "decayed:cooled_cube": {
         "sound": "stone"
     },
     "decayed:cyan_wall_pattern": {
+         "textures": "cyan_wall_pattern",
         "sound": "stone"
     },
     "decayed:dark_chiseled_quartz": {
+     "textures": "dark_chiseled_quartz",
         "sound": "stone"
     },
     "decayed:dark_cobblestone": {
@@ -1461,7 +1465,6 @@
     },
     "decayed:sidewalk": {
         "sound": "stone",
-         "isotropic": "true",
          "textures": "sidewalk"
     },
     "decayed:smooth_grayish_cyan_andesite_wall_pattern": {
