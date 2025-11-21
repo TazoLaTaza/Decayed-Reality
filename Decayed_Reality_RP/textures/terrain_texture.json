@@ -3,8 +3,6 @@
 	"padding": 8,
 	"texture_name": "atlas.terrain",
 	"texture_data": {
-	// --- Banner Blocks ---
-	// Decayed banners (tall, small, huge)
 		"decayed_banners_tall_banner_4": {
 			"textures": [
 				"textures/blocks/banners/decayed_banners_tall_banner_4"
@@ -240,7 +238,6 @@
 				"textures/blocks/banners/decayed_banners_huge_banner_1"
 			]
 		},
-	// --- End of Banner Blocks ---
 		"decayed_banners_tall_banner_47": {
 			"textures": [
 				"textures/blocks/banners/decayed_banners_tall_banner_47"
@@ -1337,8 +1334,6 @@
 			]
 		},
 		"decayed_storm_blood": {
-	// --- Decayed Blocks ---
-	// Blocks with decayed theme (flesh, blood, withered, etc.)
 			"textures": [
 				"textures/blocks/decayed_storm_blood"
 			]
@@ -1951,7 +1946,6 @@
 		"town_fair_bricks_c": {
 			"textures": "textures/blocks/storymode/tile_brickTownFairC"
 		},
-//SHINGLES
 		"shingles_town_fair_f": {
 			"textures": "textures/blocks/storymode/Tile_shinglesSidesTownFairF"
 		},
@@ -2256,7 +2250,6 @@
 				"textures/blocks/decayed_blocks/decayed_withered_stalagmitea_middle"
 			]
 		},
-//FAKE BLOCKS
 		"misc_fake_redstone_block": {
 			"textures": [
 				"textures/blocks/storymode/misc_fake_redstone_block"
