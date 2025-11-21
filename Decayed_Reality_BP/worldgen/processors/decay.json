@@ -16,20 +16,16 @@
 						"location_predicate": {
 							"predicate_type": "minecraft:always_true"
 						},
-						"input_predicate": {
-							"predicate_type": "minecraft:block_match",
-							"block": "minecraft:chest",
-							"probability": 1
-						},
-						"output_state": {
-							"name": "minecraft:chest",
-							"states": {
-								"weirdo_direction": 3
-							}
-						}
-					}
-				]
-			}
+                                                "input_predicate": {
+                                                        "predicate_type": "minecraft:block_match",
+                                                        "block": "minecraft:chest"
+                                                },
+                                                "output_state": {
+                                                        "name": "minecraft:chest"
+                                                }
+                                        }
+                                ]
+                        }
 		]
 	}
 }
