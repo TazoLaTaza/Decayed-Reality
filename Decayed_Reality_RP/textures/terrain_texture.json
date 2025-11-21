@@ -1449,31 +1449,40 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (1)"
+						"path": "textures/blocks/variation/stone_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (2)"
+						"path": "textures/blocks/variation/stone_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (3)"
+						"path": "textures/blocks/variation/stone_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (4)"
+						"path": "textures/blocks/variation/stone_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (5)"
+						"path": "textures/blocks/variation/stone_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (6)"
+						"path": "textures/blocks/variation/stone_bricks/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (7)"
+						"path": "textures/blocks/variation/stone_bricks/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (8)"
+						"path": "textures/blocks/variation/stone_bricks/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_bricks/block (9)"
+						"path": "textures/blocks/variation/stone_bricks/block (9)",
+						"weight": 1
 					}
 				]
 			}
@@ -1484,94 +1493,117 @@
 				"variations": [
 					{
 						"path": "textures/blocks/randomization/grass",
+						"weight": 1
 						"weight": 10
 					},
 					{
 						"path": "textures/blocks/randomization/grass1",
+						"weight": 1
 						"weight": 5
 					},
 					{
 						"path": "textures/blocks/randomization/grass2",
+						"weight": 1
 						"weight": 5
 					},
 					{
 						"path": "textures/blocks/randomization/grass3",
+						"weight": 1
 						"weight": 5
 					},
 					{
 						"path": "textures/blocks/randomization/grass4",
+						"weight": 1
 						"weight": 5
 					},
 					{
 						"path": "textures/blocks/randomization/grass5",
+						"weight": 1
 						"weight": 3
 					},
 					{
 						"path": "textures/blocks/randomization/grass6",
+						"weight": 1
 						"weight": 5
 					},
 					{
 						"path": "textures/blocks/randomization/grass7",
+						"weight": 1
 						"weight": 5
 					},
 					{
 						"path": "textures/blocks/randomization/grass8",
+						"weight": 1
 						"weight": 5
 					},
 					{
 						"path": "textures/blocks/randomization/grass9",
 						"weight": 1
+						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass10",
+						"weight": 1
 						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass11",
 						"weight": 1
+						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass12",
+						"weight": 1
 						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass13",
 						"weight": 1
+						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass14",
+						"weight": 1
 						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass15",
 						"weight": 1
+						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass16",
+						"weight": 1
 						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass17",
 						"weight": 1
+						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass18",
+						"weight": 1
 						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass19",
 						"weight": 1
+						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass20",
+						"weight": 1
 						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass21",
 						"weight": 1
+						"weight": 1
 					},
 					{
 						"path": "textures/blocks/randomization/grass22",
+						"weight": 1
 						"weight": 1
 					}
 				]
@@ -1583,54 +1615,67 @@
 					"variations": [
 						{
 							"path": "textures/blocks/randomization/dirt_1",
+							"weight": 1
 							"weight": 9
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_2",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_3",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_4",
 							"weight": 1
+							"weight": 1
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_5",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_6",
+							"weight": 1
 							"weight": 9
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_7",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_8",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_9",
 							"weight": 1
+							"weight": 1
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_10",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_11",
+							"weight": 1
 							"weight": 9
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_12",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_13",
+							"weight": 1
 							"weight": 4
 						}
 					]
@@ -1643,74 +1688,92 @@
 					"variations": [
 						{
 							"path": "textures/blocks/randomization/stone_1",
+							"weight": 1
 							"weight": 9
 						},
 						{
 							"path": "textures/blocks/randomization/stone_2",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_3",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_4",
 							"weight": 1
+							"weight": 1
 						},
 						{
 							"path": "textures/blocks/randomization/stone_5",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_6",
+							"weight": 1
 							"weight": 9
 						},
 						{
 							"path": "textures/blocks/randomization/stone_7",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_8",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_9",
 							"weight": 1
+							"weight": 1
 						},
 						{
 							"path": "textures/blocks/randomization/stone_10",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_11",
+							"weight": 1
 							"weight": 9
 						},
 						{
 							"path": "textures/blocks/randomization/stone_12",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_13",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_14",
 							"weight": 1
+							"weight": 1
 						},
 						{
 							"path": "textures/blocks/randomization/stone_15",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_16",
+							"weight": 1
 							"weight": 4
 						},
 						{
 							"path": "textures/blocks/randomization/stone_17",
 							"weight": 1
+							"weight": 1
 						},
 						{
 							"path": "textures/blocks/randomization/stone_18",
+							"weight": 1
 							"weight": 4
 						}
 					]
@@ -2732,25 +2795,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/classic_gravel/classic_gravel (1)"
+						"path": "textures/blocks/variation/classic_gravel/classic_gravel (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_gravel/classic_gravel (2)"
+						"path": "textures/blocks/variation/classic_gravel/classic_gravel (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_gravel/classic_gravel (3)"
+						"path": "textures/blocks/variation/classic_gravel/classic_gravel (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_gravel/classic_gravel (4)"
+						"path": "textures/blocks/variation/classic_gravel/classic_gravel (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_gravel/classic_gravel (5)"
+						"path": "textures/blocks/variation/classic_gravel/classic_gravel (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_gravel/classic_gravel (6)"
+						"path": "textures/blocks/variation/classic_gravel/classic_gravel (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_gravel/classic_gravel (7)"
+						"path": "textures/blocks/variation/classic_gravel/classic_gravel (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -2759,19 +2829,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/classic_andesite/classic_andesite (1)"
+						"path": "textures/blocks/variation/classic_andesite/classic_andesite (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_andesite/classic_andesite (2)"
+						"path": "textures/blocks/variation/classic_andesite/classic_andesite (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_andesite/classic_andesite (3)"
+						"path": "textures/blocks/variation/classic_andesite/classic_andesite (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_andesite/classic_andesite (4)"
+						"path": "textures/blocks/variation/classic_andesite/classic_andesite (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_andesite/classic_andesite (5)"
+						"path": "textures/blocks/variation/classic_andesite/classic_andesite (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -2780,34 +2855,44 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (1)"
+						"path": "textures/blocks/variation/brown_concrete/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (2)"
+						"path": "textures/blocks/variation/brown_concrete/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (3)"
+						"path": "textures/blocks/variation/brown_concrete/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (4)"
+						"path": "textures/blocks/variation/brown_concrete/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (5)"
+						"path": "textures/blocks/variation/brown_concrete/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (6)"
+						"path": "textures/blocks/variation/brown_concrete/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (7)"
+						"path": "textures/blocks/variation/brown_concrete/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (8)"
+						"path": "textures/blocks/variation/brown_concrete/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (9)"
+						"path": "textures/blocks/variation/brown_concrete/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_concrete/block (10)"
+						"path": "textures/blocks/variation/brown_concrete/block (10)",
+						"weight": 1
 					}
 				]
 			}
@@ -2816,34 +2901,44 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (1)"
+						"path": "textures/blocks/variation/polished_andesite/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (2)"
+						"path": "textures/blocks/variation/polished_andesite/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (3)"
+						"path": "textures/blocks/variation/polished_andesite/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (4)"
+						"path": "textures/blocks/variation/polished_andesite/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (5)"
+						"path": "textures/blocks/variation/polished_andesite/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (6)"
+						"path": "textures/blocks/variation/polished_andesite/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (7)"
+						"path": "textures/blocks/variation/polished_andesite/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (8)"
+						"path": "textures/blocks/variation/polished_andesite/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (9)"
+						"path": "textures/blocks/variation/polished_andesite/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite/block (10)"
+						"path": "textures/blocks/variation/polished_andesite/block (10)",
+						"weight": 1
 					}
 				]
 			}
@@ -2852,16 +2947,20 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/light_gray_andesite/block (1)"
+						"path": "textures/blocks/variation/light_gray_andesite/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_gray_andesite/block (2)"
+						"path": "textures/blocks/variation/light_gray_andesite/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_gray_andesite/block (3)"
+						"path": "textures/blocks/variation/light_gray_andesite/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_gray_andesite/block (4)"
+						"path": "textures/blocks/variation/light_gray_andesite/block (4)",
+						"weight": 1
 					}
 				]
 			}
@@ -2870,10 +2969,12 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/light_blue_andesite/block (1)"
+						"path": "textures/blocks/variation/light_blue_andesite/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_blue_andesite/block (2)"
+						"path": "textures/blocks/variation/light_blue_andesite/block (2)",
+						"weight": 1
 					}
 				]
 			}
@@ -2882,19 +2983,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/tan_polished_andesite/block (1)"
+						"path": "textures/blocks/variation/tan_polished_andesite/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_polished_andesite/block (2)"
+						"path": "textures/blocks/variation/tan_polished_andesite/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_polished_andesite/block (3)"
+						"path": "textures/blocks/variation/tan_polished_andesite/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_polished_andesite/block (4)"
+						"path": "textures/blocks/variation/tan_polished_andesite/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_polished_andesite/block (5)"
+						"path": "textures/blocks/variation/tan_polished_andesite/block (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -2903,19 +3009,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/green_wall/block (1)"
+						"path": "textures/blocks/variation/green_wall/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_wall/block (2)"
+						"path": "textures/blocks/variation/green_wall/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_wall/block (3)"
+						"path": "textures/blocks/variation/green_wall/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_wall/block (4)"
+						"path": "textures/blocks/variation/green_wall/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_wall/block (5)"
+						"path": "textures/blocks/variation/green_wall/block (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -2924,34 +3035,44 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (1)"
+						"path": "textures/blocks/variation/classic_quartz/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (2)"
+						"path": "textures/blocks/variation/classic_quartz/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (3)"
+						"path": "textures/blocks/variation/classic_quartz/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (4)"
+						"path": "textures/blocks/variation/classic_quartz/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (5)"
+						"path": "textures/blocks/variation/classic_quartz/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (6)"
+						"path": "textures/blocks/variation/classic_quartz/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (7)"
+						"path": "textures/blocks/variation/classic_quartz/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (8)"
+						"path": "textures/blocks/variation/classic_quartz/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (9)"
+						"path": "textures/blocks/variation/classic_quartz/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_quartz/block (10)"
+						"path": "textures/blocks/variation/classic_quartz/block (10)",
+						"weight": 1
 					}
 				]
 			}
@@ -2960,19 +3081,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/light_blue_concrete_powder/block (1)"
+						"path": "textures/blocks/variation/light_blue_concrete_powder/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_blue_concrete_powder/block (2)"
+						"path": "textures/blocks/variation/light_blue_concrete_powder/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_blue_concrete_powder/block (3)"
+						"path": "textures/blocks/variation/light_blue_concrete_powder/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_blue_concrete_powder/block (4)"
+						"path": "textures/blocks/variation/light_blue_concrete_powder/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_blue_concrete_powder/block (5)"
+						"path": "textures/blocks/variation/light_blue_concrete_powder/block (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -2981,19 +3107,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/light_gray_bricks/block (1)"
+						"path": "textures/blocks/variation/light_gray_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_gray_bricks/block (2)"
+						"path": "textures/blocks/variation/light_gray_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_gray_bricks/block (3)"
+						"path": "textures/blocks/variation/light_gray_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_gray_bricks/block (4)"
+						"path": "textures/blocks/variation/light_gray_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_gray_bricks/block (5)"
+						"path": "textures/blocks/variation/light_gray_bricks/block (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -3002,22 +3133,28 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/gray_bricks/block (1)"
+						"path": "textures/blocks/variation/gray_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_bricks/block (2)"
+						"path": "textures/blocks/variation/gray_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_bricks/block (3)"
+						"path": "textures/blocks/variation/gray_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_bricks/block (4)"
+						"path": "textures/blocks/variation/gray_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_bricks/block (5)"
+						"path": "textures/blocks/variation/gray_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_bricks/block (6)"
+						"path": "textures/blocks/variation/gray_bricks/block (6)",
+						"weight": 1
 					}
 				]
 			}
@@ -3026,28 +3163,36 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/white_bricks/block (1)"
+						"path": "textures/blocks/variation/white_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_bricks/block (2)"
+						"path": "textures/blocks/variation/white_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_bricks/block (3)"
+						"path": "textures/blocks/variation/white_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_bricks/block (4)"
+						"path": "textures/blocks/variation/white_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_bricks/block (5)"
+						"path": "textures/blocks/variation/white_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_bricks/block (6)"
+						"path": "textures/blocks/variation/white_bricks/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_bricks/block (7)"
+						"path": "textures/blocks/variation/white_bricks/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_bricks/block (8)"
+						"path": "textures/blocks/variation/white_bricks/block (8)",
+						"weight": 1
 					}
 				]
 			}
@@ -3056,19 +3201,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/polished_light_gray/block (1)"
+						"path": "textures/blocks/variation/polished_light_gray/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_light_gray/block (2)"
+						"path": "textures/blocks/variation/polished_light_gray/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_light_gray/block (3)"
+						"path": "textures/blocks/variation/polished_light_gray/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_light_gray/block (4)"
+						"path": "textures/blocks/variation/polished_light_gray/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_light_gray/block (5)"
+						"path": "textures/blocks/variation/polished_light_gray/block (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -3077,34 +3227,44 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (1)"
+						"path": "textures/blocks/variation/brown_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (2)"
+						"path": "textures/blocks/variation/brown_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (3)"
+						"path": "textures/blocks/variation/brown_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (4)"
+						"path": "textures/blocks/variation/brown_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (5)"
+						"path": "textures/blocks/variation/brown_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (6)"
+						"path": "textures/blocks/variation/brown_bricks/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (7)"
+						"path": "textures/blocks/variation/brown_bricks/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (8)"
+						"path": "textures/blocks/variation/brown_bricks/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (9)"
+						"path": "textures/blocks/variation/brown_bricks/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/brown_bricks/block (10)"
+						"path": "textures/blocks/variation/brown_bricks/block (10)",
+						"weight": 1
 					}
 				]
 			}
@@ -3113,19 +3273,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/tan_stone_bricks/block (1)"
+						"path": "textures/blocks/variation/tan_stone_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_stone_bricks/block (2)"
+						"path": "textures/blocks/variation/tan_stone_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_stone_bricks/block (3)"
+						"path": "textures/blocks/variation/tan_stone_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_stone_bricks/block (4)"
+						"path": "textures/blocks/variation/tan_stone_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_stone_bricks/block (5)"
+						"path": "textures/blocks/variation/tan_stone_bricks/block (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -3134,34 +3299,44 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (1)"
+						"path": "textures/blocks/variation/classic_end_stone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (2)"
+						"path": "textures/blocks/variation/classic_end_stone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (3)"
+						"path": "textures/blocks/variation/classic_end_stone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (4)"
+						"path": "textures/blocks/variation/classic_end_stone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (5)"
+						"path": "textures/blocks/variation/classic_end_stone/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (6)"
+						"path": "textures/blocks/variation/classic_end_stone/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (7)"
+						"path": "textures/blocks/variation/classic_end_stone/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (8)"
+						"path": "textures/blocks/variation/classic_end_stone/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (9)"
+						"path": "textures/blocks/variation/classic_end_stone/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_end_stone/block (10)"
+						"path": "textures/blocks/variation/classic_end_stone/block (10)",
+						"weight": 1
 					}
 				]
 			}
@@ -3170,25 +3345,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/classic_cobblestone/block (1)"
+						"path": "textures/blocks/variation/classic_cobblestone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_cobblestone/block (2)"
+						"path": "textures/blocks/variation/classic_cobblestone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_cobblestone/block (3)"
+						"path": "textures/blocks/variation/classic_cobblestone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_cobblestone/block (4)"
+						"path": "textures/blocks/variation/classic_cobblestone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_cobblestone/block (5)"
+						"path": "textures/blocks/variation/classic_cobblestone/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_cobblestone/block (6)"
+						"path": "textures/blocks/variation/classic_cobblestone/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_cobblestone/block (7)"
+						"path": "textures/blocks/variation/classic_cobblestone/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -3197,31 +3379,40 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (1)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (2)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (3)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (4)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (5)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (6)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (7)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (8)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/polished_andesite_cyan/block (9)"
+						"path": "textures/blocks/variation/polished_andesite_cyan/block (9)",
+						"weight": 1
 					}
 				]
 			}
@@ -3230,28 +3421,36 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (1)"
+						"path": "textures/blocks/variation/dark_sandstone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (2)"
+						"path": "textures/blocks/variation/dark_sandstone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (3)"
+						"path": "textures/blocks/variation/dark_sandstone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (4)"
+						"path": "textures/blocks/variation/dark_sandstone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (5)"
+						"path": "textures/blocks/variation/dark_sandstone/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (6)"
+						"path": "textures/blocks/variation/dark_sandstone/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (7)"
+						"path": "textures/blocks/variation/dark_sandstone/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (8)"
+						"path": "textures/blocks/variation/dark_sandstone/block (8)",
+						"weight": 1
 					}
 				]
 			}
@@ -3260,28 +3459,36 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (1)"
+						"path": "textures/blocks/variation/dark_sandstone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (2)"
+						"path": "textures/blocks/variation/dark_sandstone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (3)"
+						"path": "textures/blocks/variation/dark_sandstone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (4)"
+						"path": "textures/blocks/variation/dark_sandstone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (5)"
+						"path": "textures/blocks/variation/dark_sandstone/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (6)"
+						"path": "textures/blocks/variation/dark_sandstone/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (7)"
+						"path": "textures/blocks/variation/dark_sandstone/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_sandstone/block (8)"
+						"path": "textures/blocks/variation/dark_sandstone/block (8)",
+						"weight": 1
 					}
 				]
 			}
@@ -3290,19 +3497,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/gray_wall/block (1)"
+						"path": "textures/blocks/variation/gray_wall/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_wall/block (2)"
+						"path": "textures/blocks/variation/gray_wall/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_wall/block (3)"
+						"path": "textures/blocks/variation/gray_wall/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_wall/block (4)"
+						"path": "textures/blocks/variation/gray_wall/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_wall/block (5)"
+						"path": "textures/blocks/variation/gray_wall/block (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -3311,19 +3523,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/light_tan_smooth_stone/block (1)"
+						"path": "textures/blocks/variation/light_tan_smooth_stone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_tan_smooth_stone/block (2)"
+						"path": "textures/blocks/variation/light_tan_smooth_stone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_tan_smooth_stone/block (3)"
+						"path": "textures/blocks/variation/light_tan_smooth_stone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_tan_smooth_stone/block (4)"
+						"path": "textures/blocks/variation/light_tan_smooth_stone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_tan_smooth_stone/block (5)"
+						"path": "textures/blocks/variation/light_tan_smooth_stone/block (5)",
+						"weight": 1
 					}
 				]
 			}
@@ -3332,25 +3549,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/tan_double_slab/block (1)"
+						"path": "textures/blocks/variation/tan_double_slab/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_double_slab/block (2)"
+						"path": "textures/blocks/variation/tan_double_slab/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_double_slab/block (3)"
+						"path": "textures/blocks/variation/tan_double_slab/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_double_slab/block (4)"
+						"path": "textures/blocks/variation/tan_double_slab/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_double_slab/block (5)"
+						"path": "textures/blocks/variation/tan_double_slab/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_double_slab/block (6)"
+						"path": "textures/blocks/variation/tan_double_slab/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/tan_double_slab/block (7)"
+						"path": "textures/blocks/variation/tan_double_slab/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -3359,22 +3583,28 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/light_brown_sandstone_block/block (1)"
+						"path": "textures/blocks/variation/light_brown_sandstone_block/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_brown_sandstone_block/block (2)"
+						"path": "textures/blocks/variation/light_brown_sandstone_block/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_brown_sandstone_block/block (3)"
+						"path": "textures/blocks/variation/light_brown_sandstone_block/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_brown_sandstone_block/block (4)"
+						"path": "textures/blocks/variation/light_brown_sandstone_block/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_brown_sandstone_block/block (5)"
+						"path": "textures/blocks/variation/light_brown_sandstone_block/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_brown_sandstone_block/block (6)"
+						"path": "textures/blocks/variation/light_brown_sandstone_block/block (6)",
+						"weight": 1
 					}
 				]
 			}
@@ -3383,25 +3613,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (1)"
+						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (2)"
+						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (3)"
+						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (4)"
+						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (5)"
+						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (6)"
+						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (7)"
+						"path": "textures/blocks/variation/light_cyan_smooth_stone_concrete/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -3410,25 +3647,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/yellowish_stone/block (1)"
+						"path": "textures/blocks/variation/yellowish_stone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellowish_stone/block (2)"
+						"path": "textures/blocks/variation/yellowish_stone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellowish_stone/block (3)"
+						"path": "textures/blocks/variation/yellowish_stone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellowish_stone/block (4)"
+						"path": "textures/blocks/variation/yellowish_stone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellowish_stone/block (5)"
+						"path": "textures/blocks/variation/yellowish_stone/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellowish_stone/block (6)"
+						"path": "textures/blocks/variation/yellowish_stone/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellowish_stone/block (7)"
+						"path": "textures/blocks/variation/yellowish_stone/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -3437,34 +3681,44 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (1)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (2)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (3)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (4)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (5)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (6)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (7)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (8)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (9)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_white_stone_slab/block (10)"
+						"path": "textures/blocks/variation/smooth_white_stone_slab/block (10)",
+						"weight": 1
 					}
 				]
 			}
@@ -3473,22 +3727,28 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (1)"
+						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (2)"
+						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (3)"
+						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (4)"
+						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (5)"
+						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (6)"
+						"path": "textures/blocks/variation/smooth_grayish_stone_slab/block (6)",
+						"weight": 1
 					}
 				]
 			}
@@ -3497,28 +3757,36 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/smooth_terracotta_stone/block (1)"
+						"path": "textures/blocks/variation/smooth_terracotta_stone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_terracotta_stone/block (2)"
+						"path": "textures/blocks/variation/smooth_terracotta_stone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_terracotta_stone/block (3)"
+						"path": "textures/blocks/variation/smooth_terracotta_stone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_terracotta_stone/block (4)"
+						"path": "textures/blocks/variation/smooth_terracotta_stone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_terracotta_stone/block (5)"
+						"path": "textures/blocks/variation/smooth_terracotta_stone/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_terracotta_stone/block (6)"
+						"path": "textures/blocks/variation/smooth_terracotta_stone/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_terracotta_stone/block (7)"
+						"path": "textures/blocks/variation/smooth_terracotta_stone/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_terracotta_stone/block (8)"
+						"path": "textures/blocks/variation/smooth_terracotta_stone/block (8)",
+						"weight": 1
 					}
 				]
 			}
@@ -3527,22 +3795,28 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (1)"
+						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (2)"
+						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (3)"
+						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (4)"
+						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (5)"
+						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (6)"
+						"path": "textures/blocks/variation/endertown_dark_red_smooth_double_slab/block (6)",
+						"weight": 1
 					}
 				]
 			}
@@ -3551,28 +3825,36 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/endertown_orangeish_stone/block (1)"
+						"path": "textures/blocks/variation/endertown_orangeish_stone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_orangeish_stone/block (2)"
+						"path": "textures/blocks/variation/endertown_orangeish_stone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_orangeish_stone/block (3)"
+						"path": "textures/blocks/variation/endertown_orangeish_stone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_orangeish_stone/block (4)"
+						"path": "textures/blocks/variation/endertown_orangeish_stone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_orangeish_stone/block (5)"
+						"path": "textures/blocks/variation/endertown_orangeish_stone/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_orangeish_stone/block (6)"
+						"path": "textures/blocks/variation/endertown_orangeish_stone/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_orangeish_stone/block (7)"
+						"path": "textures/blocks/variation/endertown_orangeish_stone/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/endertown_orangeish_stone/block (8)"
+						"path": "textures/blocks/variation/endertown_orangeish_stone/block (8)",
+						"weight": 1
 					}
 				]
 			}
@@ -3581,25 +3863,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (1)"
+						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (2)"
+						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (3)"
+						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (4)"
+						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (5)"
+						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (6)"
+						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (7)"
+						"path": "textures/blocks/variation/gray_stone_bricks_slab/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -3608,31 +3897,40 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (1)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (2)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (3)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (4)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (5)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (6)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (7)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (8)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/smooth_green_stone_slab/block (9)"
+						"path": "textures/blocks/variation/smooth_green_stone_slab/block (9)",
+						"weight": 1
 					}
 				]
 			}
@@ -3641,25 +3939,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/white_classic_stone/block (1)"
+						"path": "textures/blocks/variation/white_classic_stone/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_classic_stone/block (2)"
+						"path": "textures/blocks/variation/white_classic_stone/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_classic_stone/block (3)"
+						"path": "textures/blocks/variation/white_classic_stone/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_classic_stone/block (4)"
+						"path": "textures/blocks/variation/white_classic_stone/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_classic_stone/block (5)"
+						"path": "textures/blocks/variation/white_classic_stone/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_classic_stone/block (6)"
+						"path": "textures/blocks/variation/white_classic_stone/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/white_classic_stone/block (7)"
+						"path": "textures/blocks/variation/white_classic_stone/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -3668,34 +3973,44 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/asphalt/block (1)"
+						"path": "textures/blocks/variation/asphalt/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (2)"
+						"path": "textures/blocks/variation/asphalt/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (3)"
+						"path": "textures/blocks/variation/asphalt/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (4)"
+						"path": "textures/blocks/variation/asphalt/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (5)"
+						"path": "textures/blocks/variation/asphalt/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (6)"
+						"path": "textures/blocks/variation/asphalt/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (7)"
+						"path": "textures/blocks/variation/asphalt/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (8)"
+						"path": "textures/blocks/variation/asphalt/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (9)"
+						"path": "textures/blocks/variation/asphalt/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/asphalt/block (10)"
+						"path": "textures/blocks/variation/asphalt/block (10)",
+						"weight": 1
 					}			
 					]
 			}
@@ -3704,28 +4019,36 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/green_stone_bricks/block (1)"
+						"path": "textures/blocks/variation/green_stone_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_bricks/block (2)"
+						"path": "textures/blocks/variation/green_stone_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_bricks/block (3)"
+						"path": "textures/blocks/variation/green_stone_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_bricks/block (4)"
+						"path": "textures/blocks/variation/green_stone_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_bricks/block (5)"
+						"path": "textures/blocks/variation/green_stone_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_bricks/block (6)"
+						"path": "textures/blocks/variation/green_stone_bricks/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_bricks/block (7)"
+						"path": "textures/blocks/variation/green_stone_bricks/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_bricks/block (8)"
+						"path": "textures/blocks/variation/green_stone_bricks/block (8)",
+						"weight": 1
 					}
 				]
 			}
@@ -3734,37 +4057,48 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (1)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (2)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (3)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (4)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (5)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (6)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (7)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (8)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (9)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (10)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (10)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/orange_stone_bricks/block (11)"
+						"path": "textures/blocks/variation/orange_stone_bricks/block (11)",
+						"weight": 1
 					}
 				]
 			}
@@ -3773,16 +4107,20 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/yellow_wall/block (1)"
+						"path": "textures/blocks/variation/yellow_wall/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_wall/block (2)"
+						"path": "textures/blocks/variation/yellow_wall/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_wall/block (3)"
+						"path": "textures/blocks/variation/yellow_wall/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_wall/block (4)"
+						"path": "textures/blocks/variation/yellow_wall/block (4)",
+						"weight": 1
 					}
 				]
 			}
@@ -3791,28 +4129,36 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (1)"
+						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (2)"
+						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (3)"
+						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (4)"
+						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (5)"
+						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (6)"
+						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (7)"
+						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (8)"
+						"path": "textures/blocks/variation/dark_gray_stone_bricks/block (8)",
+						"weight": 1
 					}
 				]
 			}
@@ -3821,40 +4167,52 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (1)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (2)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (3)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (4)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (5)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (6)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (7)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (8)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (9)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (10)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (10)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (11)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (11)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/classic_stone_brick/block (12)"
+						"path": "textures/blocks/variation/classic_stone_brick/block (12)",
+						"weight": 1
 											}
 				]
 			}
@@ -3863,34 +4221,44 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (1)"
+						"path": "textures/blocks/variation/green_stone_slab/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (2)"
+						"path": "textures/blocks/variation/green_stone_slab/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (3)"
+						"path": "textures/blocks/variation/green_stone_slab/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (4)"
+						"path": "textures/blocks/variation/green_stone_slab/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (5)"
+						"path": "textures/blocks/variation/green_stone_slab/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (6)"
+						"path": "textures/blocks/variation/green_stone_slab/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (7)"
+						"path": "textures/blocks/variation/green_stone_slab/block (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (8)"
+						"path": "textures/blocks/variation/green_stone_slab/block (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (9)"
+						"path": "textures/blocks/variation/green_stone_slab/block (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_stone_slab/block (10)"
+						"path": "textures/blocks/variation/green_stone_slab/block (10)",
+						"weight": 1
 					}
 				]
 			}
@@ -3899,25 +4267,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/stone_brick_slab/block (1)"
+						"path": "textures/blocks/variation/stone_brick_slab/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_brick_slab/block (2)"
+						"path": "textures/blocks/variation/stone_brick_slab/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_brick_slab/block (3)"
+						"path": "textures/blocks/variation/stone_brick_slab/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_brick_slab/block (4)"
+						"path": "textures/blocks/variation/stone_brick_slab/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_brick_slab/block (5)"
+						"path": "textures/blocks/variation/stone_brick_slab/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_brick_slab/block (6)"
+						"path": "textures/blocks/variation/stone_brick_slab/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/stone_brick_slab/block (7)"
+						"path": "textures/blocks/variation/stone_brick_slab/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -3926,22 +4301,28 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/cyan_stone_bricks/block (1)"
+						"path": "textures/blocks/variation/cyan_stone_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/cyan_stone_bricks/block (2)"
+						"path": "textures/blocks/variation/cyan_stone_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/cyan_stone_bricks/block (3)"
+						"path": "textures/blocks/variation/cyan_stone_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/cyan_stone_bricks/block (4)"
+						"path": "textures/blocks/variation/cyan_stone_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/cyan_stone_bricks/block (5)"
+						"path": "textures/blocks/variation/cyan_stone_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/cyan_stone_bricks/block (6)"
+						"path": "textures/blocks/variation/cyan_stone_bricks/block (6)",
+						"weight": 1
 					}
 				]
 			}
@@ -3950,22 +4331,28 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/red_bricks/block (1)"
+						"path": "textures/blocks/variation/red_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/red_bricks/block (2)"
+						"path": "textures/blocks/variation/red_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/red_bricks/block (3)"
+						"path": "textures/blocks/variation/red_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/red_bricks/block (4)"
+						"path": "textures/blocks/variation/red_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/red_bricks/block (5)"
+						"path": "textures/blocks/variation/red_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/red_bricks/block (6)"
+						"path": "textures/blocks/variation/red_bricks/block (6)",
+						"weight": 1
 					}
 				]
 			}
@@ -3974,25 +4361,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/green_bricks/block (1)"
+						"path": "textures/blocks/variation/green_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_bricks/block (2)"
+						"path": "textures/blocks/variation/green_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_bricks/block (3)"
+						"path": "textures/blocks/variation/green_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_bricks/block (4)"
+						"path": "textures/blocks/variation/green_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_bricks/block (5)"
+						"path": "textures/blocks/variation/green_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_bricks/block (6)"
+						"path": "textures/blocks/variation/green_bricks/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/green_bricks/block (7)"
+						"path": "textures/blocks/variation/green_bricks/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -4001,25 +4395,32 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/yellow_bricks/block (1)"
+						"path": "textures/blocks/variation/yellow_bricks/block (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_bricks/block (2)"
+						"path": "textures/blocks/variation/yellow_bricks/block (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_bricks/block (3)"
+						"path": "textures/blocks/variation/yellow_bricks/block (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_bricks/block (4)"
+						"path": "textures/blocks/variation/yellow_bricks/block (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_bricks/block (5)"
+						"path": "textures/blocks/variation/yellow_bricks/block (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_bricks/block (6)"
+						"path": "textures/blocks/variation/yellow_bricks/block (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/yellow_bricks/block (7)"
+						"path": "textures/blocks/variation/yellow_bricks/block (7)",
+						"weight": 1
 					}
 				]
 			}
@@ -4048,28 +4449,36 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (1)"
+						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (2)"
+						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (3)"
+						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (4)"
+						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (5)"
+						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (6)"
+						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (7)"
+						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (8)"
+						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (8)",
+						"weight": 1
 					}
 				]
 			}
@@ -4078,46 +4487,60 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (1)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (2)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (3)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (4)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (5)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (5)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (6)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (6)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (7)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (7)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (8)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (8)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (9)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (9)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (10)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (10)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (11)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (11)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (12)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (12)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (13)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (13)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (14)"
+						"path": "textures/blocks/variation/withered_compressed_cobblestone/withered_compressed_cobblestone (14)",
+						"weight": 1
 					}
 				]
 			}
@@ -4126,19 +4549,24 @@
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (1)"
+						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (1)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (2)"
+						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (2)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (3)"
+						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (3)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (4)"
+						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (4)",
+						"weight": 1
 					},
 					{
-						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (5)"
+						"path": "textures/blocks/variation/withered_compressed_wood/withered_compressed_wood (5)",
+						"weight": 1
 					}
 				]
 			}
