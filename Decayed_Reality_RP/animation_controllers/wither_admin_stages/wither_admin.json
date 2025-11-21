@@ -85,36 +85,6 @@
           ]
         }
       }
-    },
-    "controller.animation.wither_admin.ambience": {
-      "initial_state": "default",
-      "states": {
-        "default": {
-          "transitions": [
-            {
-              "ambience": "q.health > 1"
-            }
-          ]
-        },
-        "ambience": {
-          "transitions": [
-            {
-              "default": "q.health <= 1"
-            }
-          ],
-          "animations": [
-            {
-              "ambience": "(query.mark_variant <= 10 || query.mark_variant > 100) && query.mark_variant != 104"
-            },
-            {
-              "ambience_covered": "(query.mark_variant > 10 && query.mark_variant <= 100) || query.mark_variant == 104"
-            },
-            {
-              "debris_ambience": "query.mark_variant >= 10"
-            }
-          ]
-        }
-      }
     }
   }
 }
