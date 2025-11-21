@@ -256,8 +256,8 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/debris_storm_sfx",
-					"volume": 2.0,
-					"is3D": false
+					"volume": 0.6,
+					"is3D": true
 				}
 			]
 		},
@@ -536,6 +536,7 @@
 			]
 		},
 		"mob.wither_storm_head.roar": {
+		    "__use_legacy_max_distance": "true",
 			"category": "hostile",
 			"max_distance": 160,
 			"sounds": [
@@ -608,31 +609,28 @@
 		},
 		"mob.commanded_wither.ambience": {
 			"category": "hostile",
-			"min_distance": 50,
 			"max_distance": 160,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_near",
-					"volume": 8,
+					"volume": 3,
 					"is_3d": false
 				}
 			]
 		},
 		"mob.commanded_wither.ambience_core_covered": {
 			"category": "hostile",
-			"min_distance": 50,
 			"max_distance": 160,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_closing",
-					"volume": 8,
+					"volume": 3,
 					"is_3d": false
 				}
 			]
 		},
 		"mob.commanded_wither.debris_ambience": {
 			"category": "hostile",
-			"min_distance": 50,
 			"max_distance": 8,
 			"sounds": [
 				"sounds/wither_storm/ambience/debris_storm_sfx"

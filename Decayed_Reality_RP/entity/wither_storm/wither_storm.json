@@ -257,11 +257,9 @@
 					{
 						"storm_location": "query.skin_id==1 || query.variant>=16"
 					},
+
 					{
 						"c_wither_storm_main": "query.skin_id==1"
-					},
-					{
-						"c_sfx_wind_ambience": "query.skin_id==1 && query.skin_id==3"
 					},
 					{
 						"c_wither_storm_main_devour": "query.property('decayed:storm_phases') == 'phase_devour'"
@@ -302,9 +300,7 @@
 					{
 						"p_storm_severed_glow": "query.skin_id==3 && query.variant==14 || query.variant==15"
 					},
-					{
-						"devour_thunder": "query.skin_id==1 && query.camera_distance_range_lerp(1,1500) >= 0.1 && query.has_property('decayed:storm_cycle') == 'devour'"
-					},
+
 					{
 						"far_p_disable": "!query.is_chested && query.is_alive && query.distance_from_camera <= 75"
 					},
@@ -320,45 +316,85 @@
 					{
 						"far_particles": "( query.skin_id == 1 || query.skin_id  == 3 ) && !query.is_chested"
 					},
+
+
+					
 					{
-						"debris_ambience": "query.skin_id>=1"
-					}
+						"devour_thunder": "query.skin_id==3 && query.camera_distance_range_lerp(1,1500) >= 0.1 && query.has_property('decayed:storm_cycle') == 'devour'"
+					},
+					{
+						"debris_ambience": "query.skin_id >=1 "
+					},
+				    {
+						"c_wind_ambience": "query.skin_id==1 || query.skin_id==3"
+					},
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
 			"animations": {
+				/// === Standard Dragon Animations ===
 				"totallywronganimfornoreason": "animation.actor.billboard",
 				"setup": "animation.ender_dragon.setup",
 				"jaw_movement": "animation.ender_dragon.jaw_movement",
 				"neck_head_movement": "animation.ender_dragon.neck_head_movement",
 				"tail_movement": "animation.ender_dragon.tail_movement",
 				"wings_limbs_movement": "animation.ender_dragon.wings_limbs_movement",
+
+				/// === Storm Core Animations ===
 				"storm_location": "animation.wither_storm.location",
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_particles": "animation.wither_storm.particles",
-				"p_storm_small_glow": "animation.wither_storm_p_storm_small_glow",
-				"p_storm_big_glow": "animation.wither_storm_p_storm_big_glow",
-				"p_storm_devour_glow": "animation.wither_storm_p_storm_devour_glow",
-				"p_storm_severed_glow": "animation.wither_storm_p_storm_severed_glow",
 				"debris_ring": "animation.wither_storm.debris_ring",
+				"debris_ambience": "animation.wither_storm.debris_ambience",
+
+				/// === Phase 4 & 5 Idle States ===
 				"phase4_idle": "animation.wither_storm_phase4.idle",
 				"phase4_idle_extra": "animation.wither_storm_phase4.idle_extra",
 				"phase5_idle": "animation.wither_storm_phase5.idle",
 				"phase5_idle_far": "animation.wither_storm_phase5.idle_far",
 				"phase5_idle_close": "animation.wither_storm_phase5.idle_close",
 				"phase5.5_idle": "animation.wither_storm_phase5.5.idle",
+
+				/// === Devour Phase Animations ===
 				"devour_phase_idle": "animation.wither_storm_devour_phase.idle",
+				"devour_thunder": "animation.devour_thunder",
+
+				/// === Severed States ===
 				"severed_left_idle": "animation.severed_left.idle",
 				"severed_right_idle": "animation.severed_right.idle",
+
+				/// === Death & Play Dead Animations ===
 				"death": "animation.wither_storm_death",
 				"fall": "animation.playing_dead.fall",
 				"fall_left": "animation.playing_dead.fall_severed_left",
 				"fall_right": "animation.playing_dead.fall_severed_right",
-				"storm_play_dead_particles": "animation.wither_storm_play_dead.particles",
 				"awaken": "animation.playing_dead.awaken",
 				"awaken_left": "animation.playing_dead.awaken_severed_left",
 				"awaken_right": "animation.playing_dead.awaken_severed_right",
 				"rising": "animation.playing_dead.rising",
+				"storm_play_dead_particles": "animation.wither_storm_play_dead.particles",
+
+				/// === Particle Glow Effects ===
+				"p_storm_small_glow": "animation.wither_storm_p_storm_small_glow",
+				"p_storm_big_glow": "animation.wither_storm_p_storm_big_glow",
+				"p_storm_devour_glow": "animation.wither_storm_p_storm_devour_glow",
+				"p_storm_severed_glow": "animation.wither_storm_p_storm_severed_glow",
+
+				/// === Wind & Ambience Animations ===
+				"wind_ambience_close": "animation.wind_ambience_close",
+				"wind_ambience_near": "animation.wind_ambience_near",
+				"wind_ambience_far": "animation.wind_ambience_far",
+				"wind_destroyer_ambience": "animation.wind_destroyer_ambience",
+				"wind_devour_ambience": "animation.wind_devour_ambience",
+
+				/// === Far Distance/LOD Animations ===
+				"far_movements": "animation.wither_storm.far_movements",
+				"far_p_disable": "animation.wither_storm.far_p_disable",
+				"far_rotate": "animation.wither_storm.far_rotate",
+				"far_idle": "animation.wither_storm.far_idle",
+				"far_particles": "animation.wither_storm.far_particles",
+
+				/// === Animation Controllers ===
 				"c_wither_storm_main": "controller.animation.wither_storm.main",
 				"c_wither_storm_main_devour": "controller.animation.wither_storm.main_devour",
 				"c_wither_storm_play_dead": "controller.animation.wither_storm.play_dead",
@@ -367,22 +403,8 @@
 				"c_wither_storm_severed_left": "controller.animation.wither_storm.severed_left",
 				"c_wither_storm_severed_right": "controller.animation.wither_storm.severed_right",
 				"c_wither_storm_debris": "controller.animation.debris_ring",
-
-				"c_sfx_wind_ambience": "controller.animation.wind_ambience",
-				"debris_ambience": "animation.wither_storm.debris_ambience",
-				"wind_ambience_close": "animation.wind_ambience_close",
-				"wind_ambience_near": "animation.wind_ambience_near",
-				"wind_ambience_far": "animation.wind_ambience_far",
-				"devour_thunder": "animation.devour_thunder",
-				"wind_destroyer_ambience": "animation.wind_destroyer_ambience",
-				"wind_devour_ambience": "animation.wind_devour_ambience",
-				
-				"far_movements_c": "controller.animation.wither_storm.far_movements",
-				"far_movements": "animation.wither_storm.far_movements",
-				"far_p_disable": "animation.wither_storm.far_p_disable",
-				"far_rotate": "animation.wither_storm.far_rotate",
-				"far_idle": "animation.wither_storm.far_idle",
-				"far_particles": "animation.wither_storm.far_particles"
+				"c_wind_ambience": "controller.animation.wind_ambience",
+				"far_movements_c": "controller.animation.wither_storm.far_movements"
 			},
 			"render_controllers": [
 				{
@@ -413,22 +435,23 @@
 					"controller.render.wither_storm_vortex": "query.mark_variant >= 1"
 				}
 			],
-			"sound_effects": {
-				"roar": "mob.wither_storm_head.roar",
-				"destroyer_birth": "mob.wither_storm.destroyer_birth",
-				"whoosh_birth": "ambience.wither_storm.destroyer_whoosh_birth",
-				"storm_birth": "mob.wither_storm.storm_birth",
-				"debris": "mob.wither_storm.debris_ambience",
-				"evolving_destroyer": "ambience.evolving_destroyer",
-				"storm_whispers": "ambience.storm_whispers",
-				"far_wind": "ambience.far_wind",
-				"mid_wind": "ambience.mid_wind",
-				"close_wind_destroyer": "ambience.close_wind_destroyer",
-				"close_wind_very_close_destroyer": "ambience.close_wind_very_close_destroyer",
-				"close_wind_devour": "ambience.close_wind_devour",
-				"close_wind_very_close_devour": "ambience.close_wind_very_close_devour",
-				"devour_thunder": "ambience.devour_thunder"
-			},
+		"sound_effects": {
+			"roar": "mob.wither_storm_head.roar",
+			"destroyer_birth": "mob.wither_storm.destroyer_birth",
+			"whoosh_birth": "ambience.wither_storm.destroyer_whoosh_birth",
+			"storm_birth": "mob.wither_storm.storm_birth",
+			"debris": "mob.wither_storm.debris_ambience",
+			"evolving_destroyer": "ambience.evolving_destroyer",
+
+			"storm_whispers": "ambience.storm_whispers",
+			"far_wind": "ambience.far_wind",
+			"mid_wind": "ambience.mid_wind",
+			"close_wind_destroyer": "ambience.close_wind_destroyer",
+			"close_wind_very_close_destroyer": "ambience.close_wind_very_close_destroyer",
+			"close_wind_devour": "ambience.close_wind_devour",
+			"close_wind_very_close_devour": "ambience.close_wind_very_close_devour",
+			"devour_thunder": "ambience.devour_thunder"
+		},
 			"particle_effects": {
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"decay_aura": "decayed:decay_aura",
