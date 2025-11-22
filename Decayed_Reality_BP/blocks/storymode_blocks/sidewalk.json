@@ -41,6 +41,12 @@
             "minecraft:destructible_by_explosion": true,
             "minecraft:friction": 0.4,
             "minecraft:map_color": "#414141",
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "sidewalk",
+                    "render_method": "opaque"
+                }
+            },
             "minecraft:loot": "loot_tables/blocks/endertown/endertown_sidewalk.json",
             "minecraft:light_dampening": 15,
             "minecraft:light_emission": 0,
