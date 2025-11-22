@@ -609,11 +609,12 @@
 		},
 		"mob.commanded_wither.ambience": {
 			"category": "hostile",
-			"max_distance": 160,
+			"min_distance": 50,
+			"max_distance": 60,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_near",
-					"volume": 3,
+					"volume": 30,
 					"is_3d": false
 				}
 			]
@@ -736,7 +737,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_destroyer",
-					"volume": 0.4,
+					"volume": 0.6,
 					"is3D": false
 				}
 			]
@@ -748,7 +749,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_very_close_destroyer",
-					"volume": 0.4,
+					"volume": 0.8,
 					"is3D": false
 				}
 			]
@@ -760,7 +761,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_devour",
-					"volume": 0.3,
+					"volume": 0.8,
 					"is3D": false
 				}
 			]
