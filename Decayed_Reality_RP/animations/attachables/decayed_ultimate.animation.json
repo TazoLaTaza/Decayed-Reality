@@ -1,4 +1,39 @@
 {
-	"format_version": "1.10.0",
-	"animations": {}
+        "format_version": "1.10.0",
+        "animations": {
+                "animation.decayed_ultimate.first_person": {
+                        "loop": true,
+                        "bones": {
+                                "rightitem": {
+                                        "rotation": [0, 0, 0],
+                                        "position": [0, 13, 0],
+                                        "scale": 0.5
+                                },
+                                "item": {
+                                        "rotation": [163.63034, -12.62378, 368.9718],
+                                        "position": [-3.1, 17.425, -0.85],
+                                        "scale": 1.1
+                                },
+                                "swap": {
+                                        "rotation": [-14.08399, -12.59285, -5.65992],
+                                        "position": [0, -2, 0]
+                                }
+                        }
+                },
+                "animation.decayed_ultimate.third_person": {
+                        "loop": true,
+                        "bones": {
+                                "rightitem": {
+                                        "rotation": [60, 0, 0],
+                                        "position": [0, 20, 0],
+                                        "scale": 0.5
+                                },
+                                "item": {
+                                        "rotation": [-276.09725, -40.57703, -261.41119],
+                                        "position": [0.1, 21.7, -6.9],
+                                        "scale": 0.8
+                                }
+                        }
+                }
+        }
 }

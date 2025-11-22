@@ -13,6 +13,9 @@ import "./commandBlock";
 import "./floatingChunks";
 import "./amulet";
 import "./potions";
+import "./customComponents/onInteract";
+import "./customComponents/onPlayerDestroy";
+import "./customComponents/itemTriggers";
 import { Vec3 } from "./Vec3"; // Custom Vec3 library
 const overworld = world.getDimension("overworld"); // cache dimension
 const DASH_MIN_DELAY = 40; // 2s

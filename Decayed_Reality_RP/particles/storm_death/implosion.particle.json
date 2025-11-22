@@ -38,11 +38,12 @@
 					"texture_width": 16,
 					"texture_height": 64,
 					"flipbook": {
-						"base_UV": [0, 0],
-						"size_UV": [16, 8],
-						"step_UV": [16, 0],
-						"frames_per_second": 1,
-						"loop": true
+                                                "base_UV": [0, 0],
+                                                "size_UV": [16, 8],
+                                                "step_UV": [16, 0],
+                                                "max_frame": 0,
+                                                "frames_per_second": 1,
+                                                "loop": true
 					}
 				}
 			},
