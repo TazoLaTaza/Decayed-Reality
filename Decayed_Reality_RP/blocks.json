@@ -1464,8 +1464,7 @@
         "sound": "stone"
     },
     "decayed:sidewalk": {
-        "sound": "stone",
-         "textures": "sidewalk"
+        "sound": "stone"
     },
     "decayed:smooth_grayish_cyan_andesite_wall_pattern": {
         "sound": "stone"

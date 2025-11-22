@@ -2,7 +2,7 @@
 	"format_version": "1.20.70",
 	"minecraft:item": {
                 "description": {
-                        "identifier": "decayed:gabriels_relic",
+                        "identifier": "decayed:gabriels_relic"
                 },
 		"components": {
 			"minecraft:fuel": {

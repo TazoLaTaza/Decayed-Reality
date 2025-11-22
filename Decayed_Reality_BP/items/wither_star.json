@@ -2,7 +2,7 @@
 	"format_version": "1.20.70",
 	"minecraft:item": {
                 "description": {
-                        "identifier": "decayed:wither_star",
+                        "identifier": "decayed:wither_star"
                 },
 		"components": {
 			"minecraft:icon": "wither_storm_star",

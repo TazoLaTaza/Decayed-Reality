@@ -50,7 +50,7 @@ function scheduleShakeEffect(player, storm, tickDelay) {
 
     try {
       const sLoc = storm.location;
-      overworld.runCommandAsync(`execute positioned ${sLoc.x.toFixed(2)} ${sLoc.y.toFixed(2)} ${sLoc.z.toFixed(2)} run camerashake add @a[r=16] 0.18 2 positional`);
+      overworld.runCommandAsync(`execute positioned ${sLoc.x.toFixed(2)} ${sLoc.y.toFixed(2)} ${sLoc.z.toFixed(2)} camerashake add @a[r=96] 0.18 2 positional`);
     } catch {}
   }, tickDelay);
 }

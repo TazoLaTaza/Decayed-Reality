@@ -131,7 +131,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -146,7 +146,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -161,7 +161,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -176,7 +176,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -191,7 +191,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -206,7 +206,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -221,7 +221,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -236,7 +236,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -251,7 +251,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -266,7 +266,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -281,7 +281,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -296,7 +296,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -311,7 +311,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -326,7 +326,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 												{
 							"queue_command": {
@@ -341,7 +341,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -356,7 +356,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -371,7 +371,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -386,7 +386,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -401,7 +401,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -416,7 +416,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -431,7 +431,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -446,7 +446,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -461,7 +461,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -476,7 +476,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -491,7 +491,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -506,7 +506,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -521,7 +521,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -536,7 +536,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						}
 						,
 						{
@@ -552,7 +552,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -567,7 +567,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -582,7 +582,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -597,7 +597,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},						
 						{
 							"queue_command": {
@@ -612,7 +612,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -627,7 +627,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -642,7 +642,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						},
 						{
 							"queue_command": {
@@ -657,7 +657,7 @@
 									"kill @s"
 								]
 							},
-							"weight": 5
+							
 						}
 						]
 				}

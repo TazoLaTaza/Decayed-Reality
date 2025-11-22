@@ -1494,22 +1494,22 @@
 					{
 						"path": "textures/blocks/randomization/grass1",
 						"weight": 1
-						"weight": 5
+						
 					},
 					{
 						"path": "textures/blocks/randomization/grass2",
 						"weight": 1
-						"weight": 5
+						
 					},
 					{
 						"path": "textures/blocks/randomization/grass3",
 						"weight": 1
-						"weight": 5
+						
 					},
 					{
 						"path": "textures/blocks/randomization/grass4",
 						"weight": 1
-						"weight": 5
+						
 					},
 					{
 						"path": "textures/blocks/randomization/grass5",
@@ -1519,17 +1519,17 @@
 					{
 						"path": "textures/blocks/randomization/grass6",
 						"weight": 1
-						"weight": 5
+						
 					},
 					{
 						"path": "textures/blocks/randomization/grass7",
 						"weight": 1
-						"weight": 5
+						
 					},
 					{
 						"path": "textures/blocks/randomization/grass8",
 						"weight": 1
-						"weight": 5
+						
 					},
 					{
 						"path": "textures/blocks/randomization/grass9",
@@ -1616,12 +1616,12 @@
 						{
 							"path": "textures/blocks/randomization/dirt_2",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_3",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_4",
@@ -1631,7 +1631,7 @@
 						{
 							"path": "textures/blocks/randomization/dirt_5",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_6",
@@ -1641,12 +1641,12 @@
 						{
 							"path": "textures/blocks/randomization/dirt_7",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_8",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_9",
@@ -1656,7 +1656,7 @@
 						{
 							"path": "textures/blocks/randomization/dirt_10",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_11",
@@ -1666,12 +1666,12 @@
 						{
 							"path": "textures/blocks/randomization/dirt_12",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/dirt_13",
 							"weight": 1
-							"weight": 4
+
 						}
 					]
 				}
@@ -1689,12 +1689,12 @@
 						{
 							"path": "textures/blocks/randomization/stone_2",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_3",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_4",
@@ -1704,7 +1704,7 @@
 						{
 							"path": "textures/blocks/randomization/stone_5",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_6",
@@ -1714,12 +1714,12 @@
 						{
 							"path": "textures/blocks/randomization/stone_7",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_8",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_9",
@@ -1729,7 +1729,7 @@
 						{
 							"path": "textures/blocks/randomization/stone_10",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_11",
@@ -1739,12 +1739,12 @@
 						{
 							"path": "textures/blocks/randomization/stone_12",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_13",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_14",
@@ -1754,12 +1754,12 @@
 						{
 							"path": "textures/blocks/randomization/stone_15",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_16",
 							"weight": 1
-							"weight": 4
+
 						},
 						{
 							"path": "textures/blocks/randomization/stone_17",
@@ -1769,7 +1769,7 @@
 						{
 							"path": "textures/blocks/randomization/stone_18",
 							"weight": 1
-							"weight": 4
+
 						}
 					]
 				}
