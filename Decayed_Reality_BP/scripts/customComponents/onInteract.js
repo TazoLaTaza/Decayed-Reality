@@ -9,7 +9,9 @@ world.beforeEvents.worldInitialize.subscribe(({ blockComponentRegistry }) => {
         onPlayerInteract: event => {
             const { block, player } = event; // Destructure event data for easier access
             const centerBlock = block.center(); //get the x y z of the blocks center
-            const playerId = event; // Get the player"s ID to track cooldowns
+            const playerId = player?.id; // Get the player's ID to track cooldowns
+            if (!playerId)
+                return;
             // Check if the player is on cooldown
             if (interactionCooldown.has(playerId)) {
                 return; // If cooldown is active, ignore this interaction
