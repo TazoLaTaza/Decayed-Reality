@@ -2,7 +2,7 @@
 	"format_version": "1.10.0",
 	"particle_effect": {
 		"description": {
-			"identifier": "decayed:cluster_trail",
+			"identifier": "decayed:cluster_leftovers",
 			"basic_render_parameters": {
 				"material": "particles_opaque",
 				"texture": "atlas.terrain"
@@ -10,8 +10,8 @@
 		},
 		"components": {
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": "Math.random(2, 5)",
-				"max_particles": 15
+				"spawn_rate": "Math.random(5, 15)",
+				"max_particles": 20
 			},
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 6.5

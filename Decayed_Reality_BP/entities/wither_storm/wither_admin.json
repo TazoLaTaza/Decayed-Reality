@@ -17,7 +17,7 @@
 						"witherdash": "query.health > 1"
 					},
 					{
-						"spawn_cluster": "query.health > 1 && query.is_variant==1"
+						"spawn_cluster": "query.health > 1 && query.variant==1"
 					}
 				]
 			},

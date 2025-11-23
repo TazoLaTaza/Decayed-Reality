@@ -26,7 +26,7 @@
 			},
 			"particle_effects": {
 				"cluster_break": "decayed:cluster_break",
-			     "cluster_trail": "decayed:cluster_trail"
+			     "cluster_trail": "decayed:cluster_leftovers"
 			},
 			"scripts": {
 			"scale": "2.7",

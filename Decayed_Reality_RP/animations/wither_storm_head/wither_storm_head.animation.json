@@ -256,6 +256,64 @@
 				"0.0": {
 					"effect": "tractor_beam_sfx",
 					"locator": "sfx"
+				},
+				"0.0417": {
+					"effect": "tractor_beam_sfx",
+					"locator": "sfx2"
+				},
+				"0.125": {
+					"effect": "tractor_beam_sfx",
+					"locator": "sfx3"
+				},
+				"0.2083": {
+					"effect": "tractor_beam_sfx",
+					"locator": "sfx4"
+				},
+				"0.2917": {
+					"effect": "tractor_beam_sfx",
+					"locator": "sfx5"
+				}
+			}
+		},
+		"animation.wither_storm.tractor_beam.sfxcmd": {
+			"loop": true,
+			"animation_length": 8.1667,
+			"sound_effects": {
+				"0.0": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx"
+				},
+				"0.0417": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx2"
+				},
+				"0.0833": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx3"
+				},
+				"0.125": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx4"
+				},
+				"0.1667": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx5"
+				},
+				"0.2083": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx6"
+				},
+				"0.25": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx7"
+				},
+				"0.2917": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx8"
+				},
+				"0.3333": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx9"
 				}
 			}
 		}

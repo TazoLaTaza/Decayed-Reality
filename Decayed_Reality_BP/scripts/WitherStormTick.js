@@ -123,13 +123,13 @@ const DEVOUR_STAGES = [
 // how far clusters can be pulled from
 const CLUSTER_MAX_PULL_DISTANCE = 140;
 // base pull impulse
-const CLUSTER_BASE_PULL = 0.5;
+const CLUSTER_BASE_PULL = 0.7;
 // max pull (hard cap)
-const CLUSTER_MAX_PULL = 0.86;
+const CLUSTER_MAX_PULL = 1;
 // when closer than this, they start slowing down so they don't overshoot
-const CLUSTER_NEAR_RADIUS = 4;
+const CLUSTER_NEAR_RADIUS = 3;
 // gentle vertical pull towards storm Y
-const CLUSTER_VERTICAL_PULL = 0.12;
+const CLUSTER_VERTICAL_PULL = 0.06;
 // beam clusters: strong 3D pull
 const CLUSTER_BEAM_PULL = 0.09;
 
@@ -141,7 +141,7 @@ const CLUSTER_ABSORB_RADIUS = 3
 // Commanded Wither chase
 const CHASE_DISTANCE = 40;
 const CMD_BASE_SPEED = 0.08;
-const CMD_MAX_SPEED = 0.16;
+const CMD_MAX_SPEED = 0.10;
 const CMD_FAR_DISTANCE = 45;
 
 // =======================================================
@@ -202,6 +202,39 @@ try {
 
       // Base pull speed
       let pullMag = CLUSTER_BASE_PULL;
+
+      // --------------------------------------------------------------
+// SPEED MODIFIERS based on storm type (pulling entity)
+// --------------------------------------------------------------
+let stormType_isCommanded = false;
+let stormType_isDragonBoost = false;
+
+try {
+    // Commanded wither
+    if (mainStorm.typeId === "decayed:commanded_wither") {
+        stormType_isCommanded = true;
+    }
+
+    // Dragon forms (super-strong pull)
+    if (mainStorm.typeId === "minecraft:ender_dragon") {
+        const skinId = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
+
+        
+        if (skinId === 1 || skinId === 3) {
+            stormType_isDragonBoost = true;
+        }
+    }
+} catch {}
+
+if (stormType_isCommanded) {
+    // MUCH slower pull for commanded wither
+    pullMag *= 1.0;       // 60% weaker
+}
+
+if (stormType_isDragonBoost) {
+    // Much faster pull for storm-dragon
+    pullMag *= 1.50;       // 300% stronger
+}
 
       // Slightly stronger if far away
       if (horizDist > CLUSTER_NEAR_RADIUS * 2) {

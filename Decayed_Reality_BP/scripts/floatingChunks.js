@@ -96,7 +96,7 @@ for (const m of mains) {
                      m.getComponent("minecraft:variant");
         const mark = comp?.value ?? 0;
 
-        if (mark >= 6) {
+        if (mark >= 8) {
             return { entity: m, mode: "commanded_v6" };
         }
 

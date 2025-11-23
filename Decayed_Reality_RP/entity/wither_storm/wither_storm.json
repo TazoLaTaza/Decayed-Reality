@@ -325,6 +325,9 @@
 					},
 				    {
 						"c_wind_ambience": "query.skin_id==1 || query.skin_id==3"
+					},
+				    {
+						"c_storm_sfx": "query.skin_id==1 || query.skin_id==3"
 					}
 				],
 				"should_update_bones_and_effects_offscreen": true
@@ -385,6 +388,10 @@
 				"wind_destroyer_ambience": "animation.wind_destroyer_ambience",
 				"wind_devour_ambience": "animation.wind_devour_ambience",
 
+				"storm_sfx_very_close": "animation.sfx.ambience.very_close",
+				"storm_sfx_close": "animation.sfx.ambience.close",
+				"storm_sfx_near": "animation.sfx.ambience.near",
+				"storm_sfx_far": "animation.sfx.ambience.far",
 
 				"far_movements": "animation.wither_storm.far_movements",
 				"far_p_disable": "animation.wither_storm.far_p_disable",
@@ -392,6 +399,7 @@
 				"far_idle": "animation.wither_storm.far_idle",
 				"far_particles": "animation.wither_storm.far_particles",
 
+				"c_storm_sfx": "controller.animation.wither_storm_ambience",
 				"c_wither_storm_main": "controller.animation.wither_storm.main",
 				"c_wither_storm_main_devour": "controller.animation.wither_storm.main_devour",
 				"c_wither_storm_play_dead": "controller.animation.wither_storm.play_dead",
@@ -442,11 +450,19 @@
 
 			"storm_whispers": "ambience.storm_whispers",
 			"far_wind": "ambience.far_wind",
+			"far_sounds_echo": "bowels.ambient",
 			"mid_wind": "ambience.mid_wind",
 			"close_wind_destroyer": "ambience.close_wind_destroyer",
 			"close_wind_very_close_destroyer": "ambience.close_wind_very_close_destroyer",
 			"close_wind_devour": "ambience.close_wind_devour",
 			"close_wind_very_close_devour": "ambience.close_wind_very_close_devour",
+
+			"very_close_sfx_destroyer": "mob.wither_storm.closing_ambience",
+			"close_sfx_destroyer": "mob.wither_storm.close_ambience",
+			"near_sfx_destroyer": "mob.wither_storm.near_ambience",
+			"far_sfx_destroyer": "mob.wither_storm.far_ambience",
+
+
 			"devour_thunder": "ambience.devour_thunder"
 		},
 			"particle_effects": {

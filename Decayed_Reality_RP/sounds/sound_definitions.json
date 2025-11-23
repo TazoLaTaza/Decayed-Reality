@@ -39,24 +39,24 @@
 			]
 		},
 		"mob.wither_storm.tractor_beam": {
-			"min_distance": 1,
-			"max_distance": 6,
+			"min_distance": 5,
+			"max_distance": 9,
 			"category": "hostile",
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/loop/wither_storm_tractor_beam",
 					"is3D": true,
-					"volume": 0.35
+					"volume": 0.8
 				},
 				{
 					"name": "sounds/wither_storm/loop/wither_storm_tractor_beam_1",
 					"is3D": true,
-					"volume": 0.35
+					"volume": 0.8
 				},
 				{
 					"name": "sounds/wither_storm/loop/wither_storm_tractor_beam_2",
 					"is3D": true,
-					"volume": 0.35
+					"volume": 0.8
 				}
 			]
 		},
@@ -266,7 +266,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_far",
-					"volume": 3.3,
+					"volume": 0.3,
 					"is3D": false
 				}
 			]
@@ -276,7 +276,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_closing",
-					"volume": 3.5,
+					"volume": 0.5,
 					"is3D": false
 				}
 			]
@@ -286,7 +286,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_close",
-					"volume": 3.8,
+					"volume": 0.8,
 					"is3D": false
 				}
 			]
@@ -296,6 +296,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_near",
+					"volume": 0.8,
 					"is3D": false
 				}
 			]
@@ -613,7 +614,7 @@
 			"max_distance": 90,
 			"sounds": [
 				{
-					"name": "sounds/wither_storm/ambience/storm_close",
+					"name": "sounds/wither_storm/ambience/storm_closing",
 					"volume": 4,
 					"is_3d": false,
 					"stream": true
@@ -626,9 +627,10 @@
 			"max_distance": 160,
 			"sounds": [
 				{
-					"name": "sounds/wither_storm/ambience/storm_closing",
+					"name": "sounds/wither_storm/loop/Withestorm_Growling_Idle",
 					"volume": 6,
-					"is_3d": false
+					"is_3d": false,
+					"stream": true
 				}
 			]
 		},

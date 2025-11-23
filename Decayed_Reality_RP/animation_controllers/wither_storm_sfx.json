@@ -1,7 +1,7 @@
 {
   "format_version": "1.10.0",
   "animation_controllers": {
-        "controller.animation.wither_admin.ambience": {
+  "controller.animation.wither_admin.ambience": {
       "initial_state": "default",
       "states": {
         "default": {
@@ -47,47 +47,105 @@
 				}
 			}
 		},
-    "controller.animation.wind_ambience": {
-      "initial_state": "default",
-      "states": {
-        "default": {
-          "transitions": [
-            { "close_wind": "query.lod_index(150,300,500) == 0" },
-            { "near_wind":  "query.lod_index(150,300,500) == 1" },
-            { "far_wind":   "query.lod_index(150,300,500) == 2" }
-          ]
-        },
-        "close_wind": {
-          "animations": [
-            "wind_ambience_close"
-          ],
-          "transitions": [
-            { "near_wind":  "query.lod_index(150,300,500) == 1" },
-            { "far_wind":   "query.lod_index(150,300,500) == 2" },
-            { "default":    "query.lod_index(150,300,500) == 3" }
-          ]
-        },
-        "near_wind": {
-          "animations": [
-            "wind_ambience_near"
-          ],
-          "transitions": [
-            { "close_wind": "query.lod_index(150,300,500) == 0" },
-            { "far_wind":   "query.lod_index(150,300,500) == 2" },
-            { "default":    "query.lod_index(150,300,500) == 3" }
-          ]
-        },
-        "far_wind": {
-          "animations": [
-            "wind_ambience_far"
-          ],
-          "transitions": [
-            { "close_wind": "query.lod_index(150,300,500) == 0" },
-            { "near_wind":  "query.lod_index(150,300,500) == 1" },
-            { "default":    "query.lod_index(150,300,500) == 3" }
-          ]
-        }
-      }
+"controller.animation.wither_storm_ambience": {
+  "initial_state": "off",
+
+  "states": {
+    "off": {
+      "transitions": [
+        { "very_close": "query.lod_index(120, 250, 380, 500) == 0" },
+        { "close":      "query.lod_index(120, 250, 380, 500) == 1" },
+        { "mid":        "query.lod_index(120, 250, 380, 500) == 2" },
+        { "far":        "query.lod_index(120, 250, 380, 500) == 3" }
+      ]
+    },
+
+    "very_close": {
+      "animations": ["storm_sfx_very_close"],
+      "transitions": [
+        { "close":   "query.lod_index(120, 250, 380, 500) == 1" },
+        { "mid":     "query.lod_index(120, 250, 380, 500) == 2" },
+        { "far":     "query.lod_index(120, 250, 380, 500) == 3" },
+        { "off":     "query.lod_index(120, 250, 380, 500) == 4" }
+      ]
+    },
+
+    "close": {
+      "animations": ["storm_sfx_close"],
+      "transitions": [
+        { "very_close": "query.lod_index(120, 250, 380, 500) == 0" },
+        { "mid":        "query.lod_index(120, 250, 380, 500) == 2" },
+        { "far":        "query.lod_index(120, 250, 380, 500) == 3" },
+        { "off":        "query.lod_index(120, 250, 380, 500) == 4" }
+      ]
+    },
+
+    "mid": {
+      "animations": ["storm_sfx_near"],
+      "transitions": [
+        { "very_close": "query.lod_index(120, 250, 380, 500) == 0" },
+        { "close":      "query.lod_index(120, 250, 380, 500) == 1" },
+        { "far":        "query.lod_index(120, 250, 380, 500) == 3" },
+        { "off":        "query.lod_index(120, 250, 380, 500) == 4" }
+      ]
+    },
+
+    "far": {
+      "animations": ["storm_sfx_far"],
+      "transitions": [
+        { "very_close": "query.lod_index(120, 250, 380, 500) == 0" },
+        { "close":      "query.lod_index(120, 250, 380, 500) == 1" },
+        { "mid":        "query.lod_index(120, 250, 380, 500) == 2" },
+        { "off":        "query.lod_index(120, 250, 380, 500) == 4" }
+      ]
     }
+  }
+},
+"controller.animation.wind_ambience": {
+  "initial_state": "off",
+
+  "states": {
+    "off": {
+      "transitions": [
+        { "close_wind": "query.lod_index(150,300,500) == 0" },
+        { "near_wind":  "query.lod_index(150,300,500) == 1" },
+        { "far_wind":   "query.lod_index(150,300,500) == 2" }
+      ]
+    },
+
+    "close_wind": {
+      "animations": [
+        "wind_ambience_close"
+      ],
+      "transitions": [
+        { "near_wind": "query.lod_index(150,300,500) == 1" },
+        { "far_wind":  "query.lod_index(150,300,500) == 2" },
+        { "off":       "query.lod_index(150,300,500) >= 3" }
+      ]
+    },
+
+    "near_wind": {
+      "animations": [
+        "wind_ambience_near"
+      ],
+      "transitions": [
+        { "close_wind": "query.lod_index(150,300,500) == 0" },
+        { "far_wind":   "query.lod_index(150,300,500) == 2" },
+        { "off":        "query.lod_index(150,300,500) >= 3" }
+      ]
+    },
+
+    "far_wind": {
+      "animations": [
+        "wind_ambience_far"
+      ],
+      "transitions": [
+        { "close_wind": "query.lod_index(150,300,500) == 0" },
+        { "near_wind":  "query.lod_index(150,300,500) == 1" },
+        { "off":        "query.lod_index(150,300,500) >= 3" }
+      ]
+    }
+  }
+}
   }
 }

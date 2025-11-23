@@ -110,7 +110,7 @@ if (hit && !triggeredBeams.has(id)) {
         }
     }
 
-    system.runTimeout(() => triggeredBeams.delete(id), 20);
+    system.runTimeout(() => triggeredBeams.delete(id), 80);
 }
     const track = targetedBlocks.get(id);
 
