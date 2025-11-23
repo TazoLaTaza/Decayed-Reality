@@ -4,7 +4,7 @@ import { Vec3 } from "./Vec3";
 
 const SHORT_DURATION_THRESHOLD = 10;
 const LONG_DURATION_THRESHOLD = 20;
-const MAX_BEAM_DISTANCE = 60;
+const MAX_BEAM_DISTANCE = 70;
 const CHUNK_RADIUS = 1;
 const COS_THRESHOLD = Math.cos(15 * Math.PI / 180);
 const IGNORED_BLOCKS = [
@@ -64,6 +64,12 @@ system.runInterval(() => {
     for (const entity of nearby) {
       if (entity.hasComponent("projectile") || ["minecraft:ender_dragon", "decayed:storm_head", "decayed:commanded_wither"].includes(entity.typeId))
         continue;
+      // Ignore display entities completely (floating chunks visual)
+if (entity.typeId === "minecraft:display") continue;
+
+// Ignore clusters that haven't finished shaking
+if (entity.typeId === "decayed:cluster" && !entity.hasTag("cluster_finished_shaking"))
+    continue;
       const eLoc = entity.location;
       const dx = eLoc.x - sLoc.x;
       const dy = eLoc.y - sLoc.y;
@@ -81,28 +87,31 @@ system.runInterval(() => {
       }
     }
 
-    if (beamTriggered && !triggeredBeams.has(id)) {
-      triggeredBeams.add(id);
-      // Fix: play sound directly to each player instead of using radius-based command
-      for (const player of world.getPlayers()) {
+// SOUND ACTIVATION BASED ON BLOCK RAYCAST (not player hit)
+const hit = stormHead.dimension.getBlockFromRay(sLoc, viewDir, { maxDistance: MAX_BEAM_DISTANCE });
+const block = hit?.block;
+
+// Play activation sound once per cooldown
+if (hit && !triggeredBeams.has(id)) {
+    triggeredBeams.add(id);
+
+    for (const player of world.getPlayers()) {
         const dx = player.location.x - sLoc.x;
         const dy = player.location.y - sLoc.y;
         const dz = player.location.z - sLoc.z;
-        if (dx * dx + dy * dy + dz * dz < 100) { // within 10 blocks
-          try {
-            player.playSound("mob.wither_storm.tractor_beam.activate", {
-              location: sLoc,
-              volume: 1,
-              pitch: 1
-            });
-          } catch (_) {}
+        if (dx * dx + dy * dy + dz * dz < 1600) { // 40 block radius
+            try {
+                player.playSound("mob.wither_storm.tractor_beam.activate", {
+                    location: sLoc,
+                    volume: 1,
+                    pitch: 1
+                });
+            } catch (_) {}
         }
-      }
-      system.runTimeout(() => triggeredBeams.delete(id), 20);
     }
 
-    const hit = stormHead.dimension.getBlockFromRay(sLoc, viewDir, { maxDistance: MAX_BEAM_DISTANCE });
-    const block = hit?.block;
+    system.runTimeout(() => triggeredBeams.delete(id), 20);
+}
     const track = targetedBlocks.get(id);
 
     if (block && !IGNORED_BLOCKS.includes(block.typeId)) {

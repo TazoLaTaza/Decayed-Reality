@@ -1488,7 +1488,7 @@
 				"variations": [
                                         {
                                                 "path": "textures/blocks/randomization/grass",
-                                                "weight": 10
+                                                "weight": 1
                                         },
 					{
 						"path": "textures/blocks/randomization/grass1",
@@ -1512,7 +1512,7 @@
 					},
                                         {
                                                 "path": "textures/blocks/randomization/grass5",
-                                                "weight": 3
+                                                "weight": 1
                                         },
 					{
 						"path": "textures/blocks/randomization/grass6",
@@ -1592,7 +1592,7 @@
                         "textures": [
                                 {
                                         "variations": [
-                                                { "path": "textures/blocks/randomization/dirt_1", "weight": 9 },
+                                                { "path": "textures/blocks/randomization/dirt_1", "weight": 1 },
                                                 { "path": "textures/blocks/randomization/dirt_2", "weight": 1 },
                                                 { "path": "textures/blocks/randomization/dirt_3", "weight": 1 },
                                                 { "path": "textures/blocks/randomization/dirt_4", "weight": 1 },
@@ -1615,7 +1615,7 @@
 					"variations": [
 						{
 							"path": "textures/blocks/randomization/stone_1",
-							"weight": 9
+							"weight": 1
 						},
 						{
 							"path": "textures/blocks/randomization/stone_2",
@@ -1661,7 +1661,7 @@
 						},
 						{
 							"path": "textures/blocks/randomization/stone_11",
-							"weight": 9
+							"weight": 1
 						},
 						{
 							"path": "textures/blocks/randomization/stone_12",
@@ -4368,7 +4368,7 @@
 				"variations": [
 					{
 						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (1)",
-						"weight": 1
+						"weight": 2
 					},
 					{
 						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (2)",

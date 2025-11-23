@@ -93,11 +93,18 @@
 				}
 			},
 			"particle_effects": {
-				"0.0": {
-					"effect": "cluster_break",
-					"locator": "locator",
-					"pre_effect_script": "variable.dig_particle_texture_coordinate = query.surface_particle_texture_coordinate; variable.dig_particle_texture_size = query.surface_particle_texture_size; variable.dig_particle_color = query.surface_particle_color;"
-				}
+				"0.0": [
+					{
+						"effect": "cluster_break",
+						"locator": "locator",
+						"pre_effect_script": "variable.dig_particle_texture_coordinate = query.surface_particle_texture_coordinate; variable.dig_particle_texture_size = query.surface_particle_texture_size; variable.dig_particle_color = query.surface_particle_color;"
+					},
+					{
+						"effect": "cluster_trail",
+						"locator": "locator",
+						"pre_effect_script": "variable.dig_particle_texture_coordinate = query.surface_particle_texture_coordinate; variable.dig_particle_texture_size = query.surface_particle_texture_size; variable.dig_particle_color = query.surface_particle_color;"
+					}
+				]
 			}
 		},
 		"animation.cluster_death": {

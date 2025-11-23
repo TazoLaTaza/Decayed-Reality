@@ -1,5 +1,5 @@
 {
-    "format_version": "1.21.40",
+    "format_version": "1.21.110",
     "minecraft:block": {
         "description": {
             "identifier": "decayed:dark_gray_stone_double_slab"

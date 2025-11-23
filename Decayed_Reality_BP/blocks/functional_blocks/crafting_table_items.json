@@ -3,9 +3,6 @@
     "minecraft:block": {
         "description": {
             "identifier": "decayed:crafting_table_items",
-            "menu_category": {
-                "category": "none"
-            },
             "traits": {
                 "minecraft:placement_position": {
                     "enabled_states": [

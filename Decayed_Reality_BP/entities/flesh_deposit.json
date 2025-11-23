@@ -130,8 +130,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
-							
+							}		
 						},
 						{
 							"queue_command": {
@@ -145,7 +144,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -160,7 +159,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -175,7 +174,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -190,7 +189,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -205,7 +204,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -220,7 +219,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -235,7 +234,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -250,7 +249,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -265,7 +264,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -280,7 +279,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -295,7 +294,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -310,7 +309,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -325,7 +324,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 												{
@@ -340,7 +339,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -355,7 +354,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -370,7 +369,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -385,7 +384,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -400,7 +399,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -415,7 +414,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -430,7 +429,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -445,7 +444,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -460,7 +459,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -475,7 +474,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -490,8 +489,8 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
-							
+							}
+						
 						},
 						{
 							"queue_command": {
@@ -505,7 +504,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -520,7 +519,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -535,7 +534,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						}
 						,
@@ -551,7 +550,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -566,7 +565,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -581,7 +580,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -596,7 +595,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},						
 						{
@@ -611,7 +610,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -626,7 +625,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						},
 						{
@@ -641,8 +640,8 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
-							
+							}
+						
 						},
 						{
 							"queue_command": {
@@ -656,7 +655,7 @@
 							            "particle decayed:tormented_explosion",
 									"kill @s"
 								]
-							},
+							}
 							
 						}
 						]

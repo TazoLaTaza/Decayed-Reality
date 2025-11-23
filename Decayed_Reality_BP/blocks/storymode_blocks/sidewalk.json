@@ -1,5 +1,5 @@
 {
-    "format_version": "1.21.40",
+    "format_version": "1.21.110",
     "minecraft:block": {
         "description": {
             "identifier": "decayed:sidewalk"
@@ -41,6 +41,7 @@
             "minecraft:destructible_by_explosion": true,
             "minecraft:friction": 0.4,
             "minecraft:map_color": "#414141",
+            "minecraft:geometry": "minecraft:geometry.full_block",
             "minecraft:material_instances": {
                 "*": {
                     "texture": "sidewalk",

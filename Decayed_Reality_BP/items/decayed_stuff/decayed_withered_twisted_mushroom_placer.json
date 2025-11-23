@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.21.20",
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:twisted_withered_mushroom",
@@ -9,8 +9,7 @@
 		},
 		"components": {
 			"minecraft:block_placer": {
-				"block": "decayed:twisted_withered_mushroom",
-				"replace_block_item": true
+				"block": "decayed:twisted_withered_mushroom"
 			},
 			"minecraft:display_name": {
 				"value": "Twisted Withered Mushroom"

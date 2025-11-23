@@ -1,5 +1,5 @@
 {
-    "format_version": "1.21.40",
+    "format_version": "1.21.110",
     "minecraft:block": {
         "description": {
             "identifier": "decayed:light_tan_wall_pattern"

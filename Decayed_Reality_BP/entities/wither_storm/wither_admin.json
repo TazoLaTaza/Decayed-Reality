@@ -17,7 +17,7 @@
 						"witherdash": "query.health > 1"
 					},
 					{
-						"spawn_cluster": "query.health > 1"
+						"spawn_cluster": "query.health > 1 && query.is_variant==1"
 					}
 				]
 			},
@@ -87,6 +87,9 @@
 				}
 			},
 			"decayed:agressive_wither_mode": {
+				"minecraft:variant": {
+					"value": 1
+				},
 				"minecraft:behavior.ranged_attack": {
 					"priority": 3,
 					"burst_shots": 1,
@@ -100,6 +103,7 @@
 				"minecraft:shooter": {
 					"def": "decayed:flaming_wither_skull_small"
 				},
+				
 				"minecraft:behavior.nearest_attackable_target": {
 					"priority": 3,
 					"within_radius": 192,
@@ -647,8 +651,7 @@
 							"command": [
 								"scoreboard objectives add smallWitherGrowth dummy WitherstormGrowth",
 								"summon decayed:storm_explosion_mini ~ ~-2 ~",
-				                "weather thunder 1",
-								"scoreboard objectives add ItemCountGrowth dummy ItemCountGrowth"
+				                "weather thunder 1"
 							]
 						}
 					}

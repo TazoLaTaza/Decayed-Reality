@@ -301,6 +301,14 @@
 				}
 			},
 			"decayed:phase4": {
+			"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 1
 				},
@@ -309,6 +317,14 @@
 				}
 			},
 			"decayed:phase4.1": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 2
 				},
@@ -317,6 +333,14 @@
 				}
 			},
 			"decayed:phase4.2": {
+					"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 3
 				},
@@ -325,6 +349,14 @@
 				}
 			},
 			"decayed:phase4.3": {
+					"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 4
 				},
@@ -333,6 +365,14 @@
 				}
 			},
 			"decayed:phase4.4": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 5
 				},
@@ -341,6 +381,14 @@
 				}
 			},
 			"decayed:phase4.5": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 6
 				},
@@ -349,6 +397,14 @@
 				}
 			},
 			"decayed:phase5": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 7
 				},
@@ -357,6 +413,14 @@
 				}
 			},
 			"decayed:phase5.1": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 8
 				},
@@ -365,6 +429,14 @@
 				}
 			},
 			"decayed:phase5.2": {
+					"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 9
 				},
@@ -373,6 +445,14 @@
 				}
 			},
 			"decayed:phase5.3": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 10
 				},
@@ -381,6 +461,14 @@
 				}
 			},
 			"decayed:phase5.4": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 11
 				},
@@ -389,6 +477,14 @@
 				}
 			},
 			"decayed:phase5.5": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 12
 				},
@@ -737,6 +833,14 @@
 				}
 			},
 			"decayed:devour_phase1": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 16
 				},
@@ -744,7 +848,16 @@
 					"value": 3
 				}
 			},
+			
 			"decayed:devour_phase2": {
+					"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 17
 				},
@@ -753,6 +866,14 @@
 				}
 			},
 			"decayed:devour_phase3": {
+					"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 18
 				},
@@ -761,6 +882,14 @@
 				}
 			},
 			"decayed:devour_phase4": {
+					"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 19
 				},
@@ -769,6 +898,14 @@
 				}
 			},
 			"decayed:devour_phase5": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 20
 				},
@@ -777,6 +914,14 @@
 				}
 			},
 			"decayed:devour_phase6": {
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 21
 				},
@@ -785,6 +930,14 @@
 				}
 			},
 			"decayed:devour_phase7": {
+					"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither_storm_body",
+						"main_wither_storm"
+					]
+				},
 				"minecraft:variant": {
 					"value": 22
 				},

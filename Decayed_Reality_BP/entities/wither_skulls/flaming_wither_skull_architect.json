@@ -114,13 +114,6 @@
                                 "sound": "death"
                                    }
                              }
-			},
-			"decayed:flaming_skull_boom": {
-				"add": {
-					"component_groups": [
-						"decayed:flaming_skull_boom"
-					]
-			}
 		}
 	}
 }

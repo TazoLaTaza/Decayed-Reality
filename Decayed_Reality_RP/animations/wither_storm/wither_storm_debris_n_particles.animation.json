@@ -3512,6 +3512,7 @@
 		},
 		"animation.wither_storm.location": {
 			"loop": true,
+			"animation_length": 16.5,
 			"bones": {
 				"wither_storm": {
 					"position": [20, -377, 56],
@@ -3533,6 +3534,20 @@
 					"position": [0, 0, 167],
 					"scale": 2
 				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "decay_aura",
+						"locator": "command_block ",
+						"bind_to_actor": false
+					},
+					{
+						"effect": "storm_debris_vertex",
+						"locator": "command_block",
+						"bind_to_actor": false
+					}
+				]
 			}
 		},
 		"animation.wither_storm.debris_ring": {
@@ -3690,20 +3705,6 @@
 				},
 				"severed_debris2": {
 					"rotation": [-25, "math.round(query.anim_time*75)*-1.5", 0]
-				}
-			}
-		},
-		"animation.wither_storm.particles": {
-			"loop": true,
-			"animation_length": 100,
-			"particle_effects": {
-				"0.0": {
-					"effect": "storm_debris_vertex",
-					"locator": "debris"
-				},
-				"0.3333": {
-					"effect": "decay_aura",
-					"locator": "command_block "
 				}
 			}
 		},

@@ -39,24 +39,24 @@
 			]
 		},
 		"mob.wither_storm.tractor_beam": {
-			"min_distance": 15,
-			"max_distance": 20,
+			"min_distance": 1,
+			"max_distance": 6,
 			"category": "hostile",
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/loop/wither_storm_tractor_beam",
-					"is3D": false,
-					"volume": 2.35
+					"is3D": true,
+					"volume": 0.35
 				},
 				{
 					"name": "sounds/wither_storm/loop/wither_storm_tractor_beam_1",
-					"is3D": false,
-					"volume": 2.35
+					"is3D": true,
+					"volume": 0.35
 				},
 				{
 					"name": "sounds/wither_storm/loop/wither_storm_tractor_beam_2",
-					"is3D": false,
-					"volume": 2.35
+					"is3D": true,
+					"volume": 0.35
 				}
 			]
 		},
@@ -608,24 +608,26 @@
 			]
 		},
 		"mob.commanded_wither.ambience": {
-			"category": "hostile",
-			"min_distance": 50,
-			"max_distance": 60,
+			"category": "ambient",
+			"min_distance": 70,
+			"max_distance": 90,
 			"sounds": [
 				{
-					"name": "sounds/wither_storm/ambience/storm_near",
-					"volume": 30,
-					"is_3d": false
+					"name": "sounds/wither_storm/ambience/storm_close",
+					"volume": 4,
+					"is_3d": false,
+					"stream": true
 				}
 			]
 		},
 		"mob.commanded_wither.ambience_core_covered": {
-			"category": "hostile",
+			"category": "ambient",
+			"min_distance": 70,
 			"max_distance": 160,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_closing",
-					"volume": 3,
+					"volume": 6,
 					"is_3d": false
 				}
 			]
@@ -701,7 +703,7 @@
 				{
 					"name": "sounds/ambience/storm_whispers",
 					"is3D": false,
-					"volume": 4.05,
+					"volume": 1.05,
 					"stream": true
 				}
 			]
@@ -785,7 +787,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/devour_thunder",
-					"volume": 3.3,
+					"volume": 1.3,
 					"is3D": false
 				}
 			]
@@ -1097,9 +1099,12 @@
 		},
 		"ambient.cave.wind": {
 			"category": "ambient",
+			"min_distance": 30,
+			"max_distance": 100,
 			"sounds": [
 				{
 					"name": "sounds/misc/cave_wind",
+					"volume": 20.0,
 					"is3D": false
 				}
 			]

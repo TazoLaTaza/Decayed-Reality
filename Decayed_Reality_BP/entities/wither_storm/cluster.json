@@ -14,8 +14,8 @@
 		},
 		"components": {
 			"minecraft:collision_box": {
-				"height": 0.0,
-				"width": 0.0
+				"height": 0.001,
+				"width": 0.001
 			},
 			"minecraft:health": {
 				"value": 20
@@ -26,7 +26,7 @@
 					"time_down_event": {
 						"event": "cluster:ready"
 					}
-				},
+			},
 			"minecraft:physics": {
 				"has_collision": false,
 				"has_gravity": false
@@ -47,20 +47,6 @@
 				"queue_command": {
 					"command": [
 						"tag @s add cluster_finished_shaking"
-					]
-				}
-			},
-			"decayed:beam": {
-				"queue_command": {
-					"command": [
-						"tag @s add beam"
-					]
-				}
-			},
-			"decayed:beam_spread": {
-				"queue_command": {
-					"command": [
-						"tag @s add sm","tag @s add beam"
 					]
 				}
 			}

@@ -1,5 +1,5 @@
 {
-    "format_version": "1.21.40",
+    "format_version": "1.21.110",
     "minecraft:block": {
         "description": {
             "identifier": "decayed:town_fair_stone_bricks_b"

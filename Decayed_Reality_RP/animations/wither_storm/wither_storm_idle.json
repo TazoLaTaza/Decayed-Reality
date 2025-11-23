@@ -3,9 +3,13 @@
 	"animations": {
 		"animation.wither_storm.particles": {
 			"loop": true,
-			"animation_length": 100,
+			"animation_length": 38.4167,
 			"particle_effects": {
-				"0.6667": {
+				"0.0": {
+					"effect": "storm_debris_vertex",
+					"locator": "command_block "
+				},
+				"1.7917": {
 					"effect": "decay_aura",
 					"locator": "command_block "
 				}
@@ -38485,6 +38489,7 @@
 		},
 		"animation.wither_storm.location": {
 			"loop": true,
+			"animation_length": 13.5833,
 			"bones": {
 				"wither_storm": {
 					"position": [20, -377, 56],
@@ -38505,6 +38510,12 @@
 				"glow_locator_beam3": {
 					"position": [0, 0, 167],
 					"scale": 2
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "decay_aura",
+					"locator": "command_block "
 				}
 			}
 		}

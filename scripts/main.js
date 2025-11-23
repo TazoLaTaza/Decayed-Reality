@@ -30,6 +30,7 @@ const DASH_SPEED = 0.5       // side offset
 
 let activeWithers = new Set() // track withers that *can* dash
 let dashTasks = new Map()     // track current dash data
+const nextDash = new Map()    // track next dash tick per wither (avoids adding properties to Entity)
 
 // Ease-in/out cubic
 function easeInOut(t) {
@@ -77,56 +78,56 @@ system.runInterval(() => {
                 `execute if block ^${offset.toFixed(3)} ^ ^ air run tp @s ^${offset.toFixed(3)} ^ ^ facing ${task.pivot.x} ${task.pivot.y} ${task.pivot.z}`
             )
         }
-
         // Not dashing → schedule new dash
-        // what even is __nextDash? - persom
-        else if (activeWithers.has(id)) {
-            if (!entity.__nextDash) {
-                entity.__nextDash = system.currentTick +
-                    (Math.floor(Math.random() * (DASH_MAX_DELAY - DASH_MIN_DELAY)) + DASH_MIN_DELAY)
-            }
-            else if (system.currentTick >= entity.__nextDash) {
-                // Find nearest valid pivot (must have family mob or player)
-                const others = [...overworld.getEntities({
-                    location: entity.location,
-                    maxDistance: 20,
-                    excludeTypes: ["decayed:commanded_wither"]
-                })].filter(e => {
-                    try {
-                        const fam = e.getComponent("minecraft:type_family")
-                        return fam && (fam.hasTypeFamily("mob") || fam.hasTypeFamily("player"))
-                    } catch {
-                        return false
+                // what even is __nextDash? - persom
+                else if (activeWithers.has(id)) {
+                    const nd = nextDash.get(id)
+                    if (nd === undefined) {
+                        nextDash.set(id, system.currentTick +
+                            (Math.floor(Math.random() * (DASH_MAX_DELAY - DASH_MIN_DELAY)) + DASH_MIN_DELAY))
                     }
-                })
-
-                if (others.length === 0) {
-                    // no pivot found → retry in 2s
-                    entity.__nextDash = system.currentTick + 40
-                    continue
+                    else if (system.currentTick >= nd) {
+                        // Find nearest valid pivot (must have family mob or player)
+                        const others = [...overworld.getEntities({
+                            location: entity.location,
+                            maxDistance: 20,
+                            excludeTypes: ["decayed:commanded_wither"]
+                        })].filter(e => {
+                            try {
+                                const fam = e.getComponent("minecraft:type_family")
+                                return fam && (fam.hasTypeFamily("mob") || fam.hasTypeFamily("player"))
+                            } catch {
+                                return false
+                            }
+                        })
+        
+                        if (others.length === 0) {
+                            // no pivot found → retry in 2s
+                            nextDash.set(id, system.currentTick + 40)
+                            continue
+                        }
+        
+                        // Sort by distance using Vec3
+                        const selfPos = new Vec3(entity.location)
+                        const nearest = others.sort((a, b) => {
+                            return selfPos.distanceTo(a.location) -
+                                selfPos.distanceTo(b.location)
+                        })[0]
+        
+                        // Store dash task
+                        let duration = Math.floor(Math.random() * (DASH_MAX_DURATION - DASH_MIN_DURATION)) + DASH_MIN_DURATION
+                        dashTasks.set(id, {
+                            startTick: system.currentTick,
+                            duration: duration,
+                            direction: Math.random() < 0.5 ? -1 : 1, // left or right
+                            pivot: nearest.location // fixed pivot point
+                        })
+        
+                        // Schedule next dash
+                    nextDash.set(id, system.currentTick +
+                        (Math.floor(Math.random() * (DASH_MAX_DELAY - DASH_MIN_DELAY)) + DASH_MIN_DELAY))
                 }
-
-                // Sort by distance using Vec3
-                const selfPos = new Vec3(entity.location)
-                const nearest = others.sort((a, b) => {
-                    return selfPos.distanceTo(a.location) -
-                        selfPos.distanceTo(b.location)
-                })[0]
-
-                // Store dash task
-                let duration = Math.floor(Math.random() * (DASH_MAX_DURATION - DASH_MIN_DURATION)) + DASH_MIN_DURATION
-                dashTasks.set(id, {
-                    startTick: system.currentTick,
-                    duration: duration,
-                    direction: Math.random() < 0.5 ? -1 : 1, // left or right
-                    pivot: nearest.location // fixed pivot point
-                })
-
-                // Schedule next dash
-                entity.__nextDash = system.currentTick +
-                    (Math.floor(Math.random() * (DASH_MAX_DELAY - DASH_MIN_DELAY)) + DASH_MIN_DELAY)
             }
-        }
     }
 }, 1)
 

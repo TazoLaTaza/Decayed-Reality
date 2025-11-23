@@ -251,7 +251,13 @@
 		},
 		"animation.wither_storm.tractor_beam.sfx": {
 			"loop": true,
-			"animation_length": 8.1667
+			"animation_length": 8.1667,
+			"sound_effects": {
+				"0.0": {
+					"effect": "tractor_beam_sfx",
+					"locator": "sfx"
+				}
+			}
 		}
 	}
 }

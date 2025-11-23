@@ -27,14 +27,14 @@
 				"creation_expression": "v.shape_change = 36;"
 			},
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": "math.random(4, 6)",
-				"max_particles": 20
+				"spawn_rate": "math.random(2,7)",
+				"max_particles": 25
 			},
-			"minecraft:emitter_lifetime_looping": {
-				"active_time": 60
+			"minecraft:emitter_lifetime_once": {
+				"active_time": 15
 			},
 			"minecraft:emitter_shape_disc": {
-				"offset": [0, -50, 0],
+				"offset": [0, -30, 0],
 				"radius": 60,
 				"direction": "inwards"
 			},

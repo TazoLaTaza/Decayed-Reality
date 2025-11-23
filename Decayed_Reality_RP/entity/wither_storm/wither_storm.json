@@ -286,7 +286,7 @@
 						"death": "query.death_ticks>1"
 					},
 					{
-						"storm_particles": "query.skin_id==1"
+						"storm_particles": "query.skin_id==1 || query.skin_id == 3"
 					},
 					{
 						"p_storm_small_glow": "query.skin_id==1 && query.variant<=6"
@@ -325,7 +325,7 @@
 					},
 				    {
 						"c_wind_ambience": "query.skin_id==1 || query.skin_id==3"
-					},
+					}
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
