@@ -40,35 +40,6 @@
 				}
 			}
 		},
-		"animation.wind_destroyer_ambience": {
-			"animation_length": 36.9167,
-			"sound_effects": {
-				"0.0": {
-					"effect": "close_wind_destroyer"
-				},
-				"18.9167": {
-					"effect": "close_wind_very_close_destroyer"
-				}
-			}
-		},
-		"animation.wind_devour_ambience": {
-			"loop": true,
-			"animation_length": 44.7083,
-			"sound_effects": {
-				"0.0": {
-					"effect": "close_wind_devour"
-				},
-				"10.125": {
-					"effect": "devour_thunder"
-				},
-				"29.25": {
-					"effect": "close_wind_very_close_devour"
-				},
-				"40.2917": {
-					"effect": "devour_thunder"
-				}
-			}
-		},
 		"animation.devour_thunder": {
 			"loop": true,
 			"animation_length": 16.9167,
@@ -88,6 +59,7 @@
 			}
 		},
 		"animation.sfx.ambience.very_close": {
+			"loop": true,
 			"animation_length": 17,
 			"sound_effects": {
 				"0.0": {
@@ -96,6 +68,7 @@
 			}
 		},
 		"animation.sfx.ambience.close": {
+			"loop": true,
 			"animation_length": 16.4167,
 			"sound_effects": {
 				"0.0": {
@@ -104,6 +77,7 @@
 			}
 		},
 		"animation.sfx.ambience.near": {
+			"loop": true,
 			"animation_length": 15.2083,
 			"sound_effects": {
 				"0.0": {
@@ -115,6 +89,7 @@
 			}
 		},
 		"animation.sfx.ambience.far": {
+			"loop": true,
 			"animation_length": 14.0833,
 			"sound_effects": {
 				"0.0": {

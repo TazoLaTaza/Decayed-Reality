@@ -1,15 +1,6 @@
 
 import { world, system } from "@minecraft/server";
 
-/*
-  Optimized & hardened flee system
-  - caches threats and mobs every CACHE_TICKS
-  - processes only mobs inside a threat radius
-  - separates dragon & commanded_wither scaling
-  - guards against invalid/despawned entities (no more InvalidActorError)
-  - lower tick-rate and per-mob obstacle checks to save CPU
-*/
-
 // ---------------------- CONFIG ----------------------
 const TICK_RATE = 4; // run every 4 ticks (~0.2s)
 const CACHE_TICKS = 50; // refresh caches every 50 ticks (~2.5s)

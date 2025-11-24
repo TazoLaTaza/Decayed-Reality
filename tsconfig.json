@@ -6,10 +6,10 @@
     "allowSyntheticDefaultImports": true,
     "allowJs": true,
     "checkJs": true,
-    "baseUrl": "./scripts",
-    "rootDir": "./scripts",
+    "baseUrl": "non_actual_scripts",
+    "rootDir": "non_actual_scripts",
     "outDir": "./Decayed_Reality_BP/scripts"
   },
   "exclude": [ "node_modules" ],
-  "include": ["scripts"]
+  "include": ["non_actual_scripts", "Decayed_Reality_BP/scripts/SpawningStructures.js"]
 }

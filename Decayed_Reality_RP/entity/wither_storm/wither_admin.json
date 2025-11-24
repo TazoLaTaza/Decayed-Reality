@@ -36,8 +36,7 @@
 				"close_wind_devour": "ambience.close_wind_devour",
 				"close_wind_very_close_devour": "ambience.close_wind_very_close_devour",
 				"devour_thunder": "ambience.devour_thunder",
-			"far_sounds_echo": "bowels.ambient",
-			
+			    "far_sounds_echo": "bowels.ambient",
                 "death2": "block.command_block_death",
 				"transform": "mob.commanded_wither.transform",
 				"transform_bite": "mob.wither_storm_head.bite",
@@ -60,12 +59,17 @@
 						"particle_beam": "query.mark_variant >= 15 && query.mark_variant < 100"
 					},
 					{
+						"c_tractor_beam_sfx": "query.mark_variant >= 15 && query.mark_variant < 100"
+					},
+					{
 						"no_particle_beam": "query.mark_variant < 15"
 					},
 					"particle",
-					"c_tractor_beam_sfx",
 					{
 						"look_at_target": "q.health > 1"
+					},
+					{
+						"hatred": "q.variant == 1"
 					},
 					"c_wither_misc",
 					"c_wither_stages",
@@ -74,12 +78,14 @@
 						"c_wither_anims": "q.health > 1"
 					},
 					"c_wither_ambience",
+					"c_wither_shoot",
 					"c_wind_ambience"
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
 			"animations": {
 				"c_wither_misc": "controller.animation.wither_admin.misc",
+				"c_wither_shoot": "controller.animation.wither_shoot",
 				"c_wither_stages": "controller.animation.wither_admin_stages",
 				"c_wither_anims": "controller.animation.wither_admin.anims",
 
@@ -93,6 +99,7 @@
 				"particle_beam": "animation.wither_admin.particle_beam",
 				"no_particle_beam": "animation.wither_admin.no_particle_beam",
 
+				"hatred": "animation.wither_admin.hatred",	
 				"ambience": "animation.wither_admin.ambience",
 				"ambience_covered": "animation.wither_admin.ambience_covered",
 				"debris_ambience": "animation.wither_storm.debris_ambience",
@@ -110,13 +117,21 @@
 				"wither_idle_normal": "animation.commanded_wither_idle_normal",
 				"wither_idle_storm": "animation.commanded_wither_idle_storm",
 				"wither_debris": "animation.commanded_wither_debris",
-				"Fhoot": "animation.commanded_wither.shoot",
+
+				"shoot": "animation.commanded_wither.shoot",
 				"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"shoot_end": "animation.commanded_wither.shoot_end",
+
 				"glide_left": "animation.wither_admin.glide_left",
 				"glide_right": "animation.wither_admin.glide_right",
+				"fly": "animation.wither_admin.fly",
+				"still": "animation.wither_admin.still",
+
 				"tentacles_idle": "animation.wither_admin.tentacles_idle",
 				"headA_transform": "animation.wither_admin_headA_transform",
+
+
+
 				"stage0": "animation.wither_stage0",
 				"stage0.1": "animation.wither_stage0.1",
 				"stage0.2": "animation.wither_stage0.2",

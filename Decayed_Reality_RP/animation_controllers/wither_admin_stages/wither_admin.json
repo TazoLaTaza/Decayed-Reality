@@ -1,6 +1,65 @@
 {
   "format_version": "1.10.0",
   "animation_controllers": {
+    		"controller.animation.wither_shoot": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"variables": {
+						"move_speed": {
+							"input": "query.modified_move_speed",
+							"remap_curve": {
+								"0.0": 0,
+								"0.1": 1
+							}
+						},
+						"is_idling": {
+							"input": "query.modified_move_speed",
+							"remap_curve": {
+								"0.0": 1,
+								"0.1": 0
+							}
+						}
+					},
+					"animations": [
+						{
+							"fly": "variable.move_speed"
+						},
+						{
+							"still": "variable.is_idling"
+						}
+					],
+					"transitions": [
+						{
+							"charged": "q.is_charged"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"charged": {
+					"animations": [
+						"charge_shoot"
+					],
+					"transitions": [
+						{
+							"shooting": "q.any_animation_finished"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"shooting": {
+					"animations": [
+						"shoot_end"
+					],
+					"transitions": [
+						{
+							"default": "q.any_animation_finished"
+						}
+					],
+					"blend_transition": 0.2
+				}
+			}
+		},
     "controller.animation.wither_admin.anims": {
       "initial_state": "default",
       "states": {

@@ -24,7 +24,7 @@ const TICK_INTERVAL = 20; // 10 game ticks ≈ 0.5s
 
 // event interval in loop steps → 10–25 steps = 2–5s
 const MIN_EVENT_INTERVAL_TICKS = 10;   // 10 * 0.2s (effective) = 2s
-const MAX_EVENT_INTERVAL_TICKS = 25;   // 25 * 0.2s = 5s
+const MAX_EVENT_INTERVAL_TICKS = 18;   // 25 * 0.2s = 5s
 
 const BLOCK_SCAN_RADIUS = 24;
 const ASSEMBLY_HEIGHT = 40;

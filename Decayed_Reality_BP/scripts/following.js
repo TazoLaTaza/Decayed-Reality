@@ -1,5 +1,5 @@
 import { world, system } from "@minecraft/server";
-import { Vec3 } from "./Vec3";
+import { Vec3 } from ".utils/Vec3";
 const WANDER_RADIUS = 0.2; // Max wander distance
 const ROTATE_RADIUS = 10; // Range within which the armor stand will wander
 const FOLLOW_SPEED = 0.15; // Speed for following the player

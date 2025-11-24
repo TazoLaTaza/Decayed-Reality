@@ -1,5 +1,5 @@
 import { world, EquipmentSlot, GameMode, system, ItemStack } from '@minecraft/server';
-import { musicDiscs } from '../musicDisc/musicDiscs';
+import { musicDiscs } from './musicDiscs';
 export class jukeboxManager {
     static interactWithJukebox(block, player) {
         const equippable = player.getComponent("equippable");

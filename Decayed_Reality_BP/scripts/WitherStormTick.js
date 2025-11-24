@@ -4,25 +4,6 @@ const overworld = world.getDimension("overworld");
 const TICK_INTERVAL = 3; // ~0.15s
 let dragonPassiveTimer = 0;
 
-// ---------------- Vector helpers ----------------
-function add(a, b) {
-  return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
-}
-function sub(a, b) {
-  return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
-}
-function scale(v, s) {
-  return { x: v.x * s, y: v.y * s, z: v.z * s };
-}
-function len(v) {
-  return Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-function norm(v) {
-  const L = len(v);
-  if (L === 0) return { x: 0, y: 0, z: 0 };
-  return { x: v.x / L, y: v.y / L, z: v.z / L };
-}
-
 // Build caret axes (^X ^Y ^Z) from a forward direction vector.
 function caretAxesFromForward(forwardDir) {
   const forward = norm(forwardDir);
@@ -41,6 +22,7 @@ function caretAxesFromForward(forwardDir) {
     z: Math.cos(yaw - Math.PI / 2)
   });
 
+  // Fallback if rightAxis degenerates
   if (
     Math.abs(rightAxis.x) < 1e-6 &&
     Math.abs(rightAxis.y) < 1e-6 &&
@@ -87,17 +69,18 @@ const STAGES = [
   [162, "decayed:stage2.1"],
   [170, "decayed:destroyer_stage"]
 ];
+
 // Triggered ONLY when entity is the main_wither_storm AND skin_id = 1
 const DRAGON_STAGES = [
-  [10,  "decayed:phase4.1"],
-  [20,  "decayed:phase4.2"],
-  [30,  "decayed:phase4.3"],
-  [40,  "decayed:phase4.4"],
-  [50,  "decayed:phase4.5"],
-  [60,  "decayed:phase5"],
-  [70,  "decayed:phase5.1"],
-  [80,  "decayed:phase5.2"],
-  [90,  "decayed:phase5.3"],
+  [10, "decayed:phase4.1"],
+  [20, "decayed:phase4.2"],
+  [30, "decayed:phase4.3"],
+  [40, "decayed:phase4.4"],
+  [50, "decayed:phase4.5"],
+  [60, "decayed:phase5"],
+  [70, "decayed:phase5.1"],
+  [80, "decayed:phase5.2"],
+  [90, "decayed:phase5.3"],
   [100, "decayed:phase5.4"],
   [110, "decayed:phase5.5"]
 ];
@@ -105,38 +88,22 @@ const DRAGON_PASSIVE_INTERVAL = 400;
 
 // ---------------- Devour Storm Stages (skin_id 3) ----------------
 const DEVOUR_STAGES = [
-  [10,  "decayed:devour_phase1"],
-  [20,  "decayed:devour_phase2"],
-  [30,  "decayed:devour_phase3"],
-  [40,  "decayed:devour_phase4"],
-  [50,  "decayed:devour_phase5"],
-  [60,  "decayed:devour_phase6"],
-  [70,  "decayed:devour_phase7"],
-  [74,  "devour:vortex_ring_level1"],
-  [78,  "devour:vortex_ring_level2"],
-  [82,  "devour:vortex_ring_level3"],
-  [86,  "devour:vortex_ring_level4"],
-  [90,  "devour:vortex_ring_level5"]
+  [10, "decayed:devour_phase1"],
+  [20, "decayed:devour_phase2"],
+  [30, "decayed:devour_phase3"],
+  [40, "decayed:devour_phase4"],
+  [50, "decayed:devour_phase5"],
+  [60, "decayed:devour_phase6"],
+  [70, "decayed:devour_phase7"],
+  [74, "devour:vortex_ring_level1"],
+  [78, "devour:vortex_ring_level2"],
+  [82, "devour:vortex_ring_level3"],
+  [86, "devour:vortex_ring_level4"],
+  [90, "devour:vortex_ring_level5"]
 ];
 
-// ---------------- Cluster vortex config ----------------
-// how far clusters can be pulled from
-const CLUSTER_MAX_PULL_DISTANCE = 140;
-// base pull impulse
-const CLUSTER_BASE_PULL = 0.7;
-// max pull (hard cap)
-const CLUSTER_MAX_PULL = 1;
-// when closer than this, they start slowing down so they don't overshoot
-const CLUSTER_NEAR_RADIUS = 3;
-// gentle vertical pull towards storm Y
-const CLUSTER_VERTICAL_PULL = 0.06;
-// beam clusters: strong 3D pull
-const CLUSTER_BEAM_PULL = 0.09;
-
-// ---------------- Other tunables ----------------
-
 // Kill aura radius for clusters around each storm
-const CLUSTER_ABSORB_RADIUS = 3
+const CLUSTER_ABSORB_RADIUS = 1.5;
 
 // Commanded Wither chase
 const CHASE_DISTANCE = 40;
@@ -154,142 +121,17 @@ system.runInterval(() => {
 
   const allStorms = overworld.getEntities({ families: ["wither_storm"] });
 
-  // Clusters that finished shaking (these are the ones vortex will move)
-  const shakingClusters = overworld.getEntities({
-    type: "decayed:cluster",
-    tags: ["cluster_finished_shaking"]
-  });
-
-  // 2) CLUSTER VORTEX IMPULSE — spiral into the storm, with speed cap
-try {
-  const sLoc = mainStorm.location;
-
-  for (const c of shakingClusters) {
-    try {
-      const cLoc = c.location;
-
-      // 3D vector from cluster to storm
-      const raw = sub(sLoc, cLoc);
-      const dist3d = len(raw);
-      if (dist3d > CLUSTER_MAX_PULL_DISTANCE) continue;
-
-      // Horizontal vector (XZ)
-      const horiz = { x: raw.x, y: 0, z: raw.z };
-      const horizDist = len(horiz);
-      if (horizDist < 0.001) continue;
-
-      const radialDir = norm(horiz); // straight toward storm (XZ)
-      // Tangent = perpendicular around Y axis → circular motion
-      const tangentDir = norm({
-        x: -radialDir.z,
-        y: 0,
-        z: radialDir.x
-      });
-
-      // Normalize horizontal distance 0..1 (0 = on top, 1 = max range)
-      const dNorm = Math.min(horizDist / CLUSTER_MAX_PULL_DISTANCE, 1);
-
-      // Far away: more tangential (wide orbit)
-      // Closer: more radial (funnel inward)
-      const radialWeight     = 0.6 + 0.4 * (1 - dNorm); // ~1.0 near center, ~0.6 far
-      const tangentialWeight = 0.8 + 0.4 * dNorm;       // ~0.8 near center, ~1.2 far
-
-      let vortexDir = norm({
-        x: radialDir.x * radialWeight + tangentDir.x * tangentialWeight,
-        y: 0,
-        z: radialDir.z * radialWeight + tangentDir.z * tangentialWeight
-      });
-
-      // Base pull speed
-      let pullMag = CLUSTER_BASE_PULL;
-
-      // --------------------------------------------------------------
-// SPEED MODIFIERS based on storm type (pulling entity)
-// --------------------------------------------------------------
-let stormType_isCommanded = false;
-let stormType_isDragonBoost = false;
-
-try {
-    // Commanded wither
-    if (mainStorm.typeId === "decayed:commanded_wither") {
-        stormType_isCommanded = true;
-    }
-
-    // Dragon forms (super-strong pull)
-    if (mainStorm.typeId === "minecraft:ender_dragon") {
-        const skinId = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
-
-        
-        if (skinId === 1 || skinId === 3) {
-            stormType_isDragonBoost = true;
-        }
-    }
-} catch {}
-
-if (stormType_isCommanded) {
-    // MUCH slower pull for commanded wither
-    pullMag *= 1.0;       // 60% weaker
-}
-
-if (stormType_isDragonBoost) {
-    // Much faster pull for storm-dragon
-    pullMag *= 1.50;       // 300% stronger
-}
-
-      // Slightly stronger if far away
-      if (horizDist > CLUSTER_NEAR_RADIUS * 2) {
-        pullMag *= 1.4;
-      }
-
-      // Slow down near the storm so they don't overshoot
-      if (horizDist < CLUSTER_NEAR_RADIUS) {
-        const factor = horizDist / CLUSTER_NEAR_RADIUS; // 1 → 0
-        pullMag *= Math.max(factor, 0.25); // never go to 0, but much slower
-      }
-
-      // Hard cap
-      if (pullMag > CLUSTER_MAX_PULL) pullMag = CLUSTER_MAX_PULL;
-
-      // Full 3D direction to storm (for vertical follow)
-      const fullDir = norm(raw);
-
-      // Vertical: move up/down toward storm height
-      let vy = fullDir.y * CLUSTER_VERTICAL_PULL;
-
-      // Build final impulse: vortex in XZ, follow in Y
-      let impulse = {
-        x: vortexDir.x * pullMag,
-        y: vy,
-        z: vortexDir.z * pullMag
-      };
-
-      // Beam clusters: full 3D pull, but still capped
-      if (c.hasTag("beam")) {
-        const beamDir = norm(raw);
-        let beamMag = CLUSTER_BEAM_PULL;
-
-        if (horizDist < CLUSTER_NEAR_RADIUS) {
-          const factor = horizDist / CLUSTER_NEAR_RADIUS;
-          beamMag *= Math.max(factor, 0.35);
-        }
-        if (beamMag > CLUSTER_MAX_PULL * 1.6) beamMag = CLUSTER_MAX_PULL * 1.6;
-
-        impulse = scale(beamDir, beamMag);
-      }
-
-      c.applyImpulse(impulse);
-    } catch {}
-  }
-} catch {}
-
-/////////////////////////////////////////////////////////
-
-  // 3) Commanded Wither logic (chase + particles)
+  // 2) Commanded Wither logic (chase + particles)
   try {
-    const commandedWithers = overworld.getEntities({ type: "decayed:commanded_wither" });
+    const commandedWithers = overworld.getEntities({
+      type: "decayed:commanded_wither"
+    });
     const players = world.getPlayers();
+
     if (players.length) {
       for (const w of commandedWithers) {
+        if (!w || !w.isValid?.()) continue;
+
         const wLoc = w.location;
 
         // --- find nearest player ---
@@ -297,6 +139,7 @@ if (stormType_isDragonBoost) {
         let nearestDistSq = Infinity;
 
         for (const pl of players) {
+          if (!pl || !pl.isValid?.()) continue;
           const dx = pl.location.x - wLoc.x;
           const dy = pl.location.y - wLoc.y;
           const dz = pl.location.z - wLoc.z;
@@ -322,10 +165,18 @@ if (stormType_isDragonBoost) {
               vz /= dist;
             }
 
-            let speed = CMD_BASE_SPEED + (dist / CMD_FAR_DISTANCE) * (CMD_MAX_SPEED - CMD_BASE_SPEED);
+            let speed =
+              CMD_BASE_SPEED +
+              (dist / CMD_FAR_DISTANCE) * (CMD_MAX_SPEED - CMD_BASE_SPEED);
             if (speed > CMD_MAX_SPEED) speed = CMD_MAX_SPEED;
 
-            w.applyImpulse({ x: vx * speed, y: vy * 0.14, z: vz * speed });
+            try {
+              w.applyImpulse({
+                x: vx * speed,
+                y: vy * 0.14,
+                z: vz * speed
+              });
+            } catch {}
 
             // Face the player
             try {
@@ -362,157 +213,186 @@ if (stormType_isDragonBoost) {
       }
     }
   } catch {}
-// ---------------- 2) ABSORB clusters & GROW storm ----------------
-for (const storm of allStorms) {
-  try {
-    const nearby = overworld.getEntities({
-      type: "decayed:cluster",
-      location: storm.location,
-      maxDistance: 1
-    });
 
-    for (const cl of nearby) {
-      try {
-        // -------------------------------------------------------
-        // Determine storm type:
-        // 1) commanded wither (smallWitherGrowth)
-        // 2) dragon storm phase (skin_id = 1 → DRAGON_STAGES)
-        // 3) dragon devour form (skin_id = 3 → DEVOUR_STAGES)
-        // -------------------------------------------------------
+  // 3) ABSORB clusters & GROW storm
+  for (const storm of allStorms) {
+    if (!storm || !storm.isValid?.()) continue;
 
-        let isDragonSkin1 = false;
-        let isDragonSkin3 = false;
+    try {
+      const nearby = overworld.getEntities({
+        type: "decayed:cluster",
+        location: storm.location,
+        maxDistance: CLUSTER_ABSORB_RADIUS
+      });
 
-        if (storm.typeId === "minecraft:ender_dragon" &&
-            storm.hasFamily("main_wither_storm")) {
+      for (const cl of nearby) {
+        try {
+          let isDragonSkin1 = false;
+          let isDragonSkin3 = false;
 
-          const skinId = storm.getComponent("minecraft:skin_id")?.value ?? 0;
+          if (
+            storm.typeId === "minecraft:ender_dragon" &&
+            storm.hasFamily("main_wither_storm")
+          ) {
+            const skinId = storm.getComponent("minecraft:skin_id")?.value ?? 0;
 
-          if (skinId === 1) {
-            isDragonSkin1 = true;
-          } else if (skinId === 3) {
-            isDragonSkin3 = true;
+            if (skinId === 1) {
+              isDragonSkin1 = true;
+            } else if (skinId === 3) {
+              isDragonSkin3 = true;
+            }
           }
-        }
 
-        // ------------------------------------
-        // 1) Commanded Wither (normal growth)
-        // ------------------------------------
-        if (!isDragonSkin1 && !isDragonSkin3) {
-          let growth = storm.getDynamicProperty("smallWitherGrowth") ?? 0;
-          growth++;
-          storm.setDynamicProperty("smallWitherGrowth", growth);
+          // 1) Commanded Wither (normal growth)
+          if (!isDragonSkin1 && !isDragonSkin3) {
+            let growth = storm.getDynamicProperty("smallWitherGrowth") ?? 0;
+            growth++;
+            storm.setDynamicProperty("smallWitherGrowth", growth);
 
-          const stageHit = STAGES.find(([limit]) => growth === limit);
-          if (stageHit) {
-            const eventName = stageHit[1];
-            storm.triggerEvent(eventName);
+            const stageHit = STAGES.find(([limit]) => growth === limit);
+            if (stageHit) {
+              const eventName = stageHit[1];
+              storm.triggerEvent(eventName);
 
-            if (eventName === "decayed:destroyer_stage") {
-              try {
-                storm.dimension.spawnEntity("decayed:wither_storm", {
-                  x: storm.location.x,
-                  y: storm.location.y,
-                  z: storm.location.z
-                });
-              } catch (e) {
-                console.warn("Failed to spawn decayed:wither_storm:", e);
+              if (eventName === "decayed:destroyer_stage") {
+                try {
+                  storm.dimension.spawnEntity("decayed:wither_storm", {
+                    x: storm.location.x,
+                    y: storm.location.y,
+                    z: storm.location.z
+                  });
+                } catch (e) {
+                  console.warn("Failed to spawn decayed:wither_storm:", e);
+                }
               }
             }
           }
-        }
 
-        // ------------------------------------
-        // 2) Dragon Storm (skin_id = 1)
-        // ------------------------------------
-        else if (isDragonSkin1) {
-          let growth = storm.getDynamicProperty("destroyerWitherGrowth") ?? 0;
-          growth++;
-          storm.setDynamicProperty("destroyerWitherGrowth", growth);
+          // 2) Dragon Storm (skin_id = 1)
+          else if (isDragonSkin1) {
+            let growth = storm.getDynamicProperty("destroyerWitherGrowth") ?? 0;
+            growth++;
+            storm.setDynamicProperty("destroyerWitherGrowth", growth);
+
+            const stageHit = DRAGON_STAGES.find(([limit]) => growth === limit);
+            if (stageHit) {
+              storm.triggerEvent(stageHit[1]);
+            }
+          }
+
+          // 3) Devour Storm (skin_id = 3)
+          else if (isDragonSkin3) {
+            let growth = storm.getDynamicProperty("DevourWitherGrowth") ?? 0;
+            growth++;
+            storm.setDynamicProperty("DevourWitherGrowth", growth);
+
+            const stageHit = DEVOUR_STAGES.find(([limit]) => growth === limit);
+            if (stageHit) {
+              storm.triggerEvent(stageHit[1]);
+            }
+          }
+
+          // Remove absorbed cluster
+          cl.kill();
+        } catch {}
+      }
+    } catch {}
+  }
+
+  // 4) PASSIVE EVOLUTION FOR WITHER STORM (dragon forms)
+  dragonPassiveTimer++;
+
+  if (mainStorm && mainStorm.typeId === "minecraft:ender_dragon") {
+    try {
+      const skinComp = mainStorm.getComponent("minecraft:skin_id");
+      const skinId = skinComp?.value ?? 0;
+
+      // Passive growth for skin 1
+      if (skinId === 1) {
+        if (dragonPassiveTimer >= DRAGON_PASSIVE_INTERVAL) {
+          dragonPassiveTimer = 0;
+
+          let growth = mainStorm.getDynamicProperty("destroyerWitherGrowth") ?? 0;
+          growth += 2;
+          mainStorm.setDynamicProperty("destroyerWitherGrowth", growth);
 
           const stageHit = DRAGON_STAGES.find(([limit]) => growth === limit);
           if (stageHit) {
-            storm.triggerEvent(stageHit[1]);
+            mainStorm.triggerEvent(stageHit[1]);
           }
         }
+      }
 
-        // ------------------------------------
-        // 3) Devour Storm (skin_id = 3)
-        // ------------------------------------
-        else if (isDragonSkin3) {
-          let growth = storm.getDynamicProperty("DevourWitherGrowth") ?? 0;
-          growth++;
-          storm.setDynamicProperty("DevourWitherGrowth", growth);
+      // Passive growth for skin 3 (devour form)
+      else if (skinId === 3) {
+        if (dragonPassiveTimer >= DRAGON_PASSIVE_INTERVAL) {
+          dragonPassiveTimer = 0;
+
+          let growth = mainStorm.getDynamicProperty("DevourWitherGrowth") ?? 0;
+          growth += 2;
+          mainStorm.setDynamicProperty("DevourWitherGrowth", growth);
 
           const stageHit = DEVOUR_STAGES.find(([limit]) => growth === limit);
           if (stageHit) {
-            storm.triggerEvent(stageHit[1]);
+            mainStorm.triggerEvent(stageHit[1]);
           }
         }
-
-        // Remove absorbed cluster
-        cl.kill();
-
-      } catch (_) {}
-    }
-  } catch (_) {}
-}
-// -------------------------------------------
-// PASSIVE EVOLUTION FOR WITHER STORM
-// -------------------------------------------
-dragonPassiveTimer++;
-
-if (mainStorm && mainStorm.typeId === "minecraft:ender_dragon") {
-  try {
-    const skinComp = mainStorm.getComponent("minecraft:skin_id");
-    const skinId = skinComp?.value ?? 0;
-
-    // ---------------------------
-    // PASSIVE GROWTH FOR SKIN 1
-    // ---------------------------
-    if (skinId === 1) {
-      if (dragonPassiveTimer >= DRAGON_PASSIVE_INTERVAL) {
-        dragonPassiveTimer = 0;
-
-        // increase growth by 2
-        let growth = mainStorm.getDynamicProperty("destroyerWitherGrowth") ?? 0;
-        growth += 2;
-        mainStorm.setDynamicProperty("destroyerWitherGrowth", growth);
-
-        // check if this triggers a stage
-        const stageHit = DRAGON_STAGES.find(([limit]) => growth === limit);
-        if (stageHit) {
-          mainStorm.triggerEvent(stageHit[1]);
-        }
       }
+    } catch (e) {
+      console.warn("Passive evolution error:", e);
     }
-
-    // ---------------------------
-    // PASSIVE GROWTH FOR SKIN 3
-    // ---------------------------
-    else if (skinId === 3) {
-      if (dragonPassiveTimer >= DRAGON_PASSIVE_INTERVAL) {
-        dragonPassiveTimer = 0;
-
-        // increase devour growth by 2
-        let growth = mainStorm.getDynamicProperty("DevourWitherGrowth") ?? 0;
-        growth += 2;
-        mainStorm.setDynamicProperty("DevourWitherGrowth", growth);
-
-        // check if this triggers a devour stage
-        const stageHit = DEVOUR_STAGES.find(([limit]) => growth === limit);
-        if (stageHit) {
-          mainStorm.triggerEvent(stageHit[1]);
-        }
-      }
-    }
-
-  } catch (e) {
-    console.warn("Passive evolution error:", e);
   }
-}
 
-///////////////////////////////////////////
+  // 5) Riding setup
+  try {
+    const rc = overworld.runCommandAsync.bind(overworld);
+    rc("ride @e[name=head3] start_riding @e[tag=s_r]");
+    rc("ride @e[name=head2] start_riding @e[tag=s_l]");
+    rc("ride @e[type=decayed:storm_head] start_riding @e[type=minecraft:ender_dragon]");
+    rc("ride @e[name=head1] start_riding @e[tag=splitted]");
+  } catch {}
+
+  // 6) Splitted dragon caret teleports (heads & direction helpers)
+  try {
+    const splitted = overworld.getEntities({
+      type: "ender_dragon",
+      tags: ["splitted"]
+    });
+
+    for (const dragon of splitted) {
+      if (!dragon || !dragon.isValid?.()) continue;
+
+      const forward = dragon.getViewDirection();
+      const axes = caretAxesFromForward(forward);
+      const loc = dragon.location;
+
+      const faceFar = add(loc, scale(axes.forward, 500));
+
+      const s_l2_dest = add(
+        loc,
+        add(scale(axes.right, -25), scale(axes.up, -13))
+      );
+      const s_r2_dest = add(
+        loc,
+        add(scale(axes.right, 25), scale(axes.up, -13))
+      );
+      const dir_dest = add(
+        loc,
+        add(scale(axes.up, 90), scale(axes.forward, 50))
+      );
+
+      for (const e of overworld.getEntities({ tags: ["s_l2"] })) {
+        e.teleport(s_l2_dest, { facingLocation: faceFar });
+      }
+      for (const e of overworld.getEntities({ tags: ["s_r2"] })) {
+        e.teleport(s_r2_dest, { facingLocation: faceFar });
+      }
+      for (const e of overworld.getEntities({ tags: ["direction"] })) {
+        e.teleport(dir_dest, { facingLocation: faceFar });
+      }
+    }
+  } catch {}
+}, TICK_INTERVAL);
 
 // ----------------------------------------------------------
 // SCRIPT EVENTS TO MANUALLY SIMULATE CLUSTER ABSORPTION (+1)
@@ -526,11 +406,8 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
 
   const skinId = storm.getComponent("minecraft:skin_id")?.value ?? 0;
 
-  // ---------------------------------------------------
   // 1) DRAGON (skin 1): simulate absorbing 1 cluster
-  // ---------------------------------------------------
   if (ev.id === "decayed:storm_cluster_absorb" && skinId === 1) {
-
     let growth = storm.getDynamicProperty("destroyerWitherGrowth") ?? 0;
     growth += 1; // behave like a real cluster
     storm.setDynamicProperty("destroyerWitherGrowth", growth);
@@ -547,11 +424,8 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
     }
   }
 
-  // ---------------------------------------------------
   // 2) DEVOUR FORM (skin 3): simulate absorbing 1 cluster
-  // ---------------------------------------------------
   if (ev.id === "decayed:devour_cluster_absorb" && skinId === 3) {
-
     let growth = storm.getDynamicProperty("DevourWitherGrowth") ?? 0;
     growth += 1; // behave like a real cluster
     storm.setDynamicProperty("DevourWitherGrowth", growth);
@@ -568,42 +442,3 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
     }
   }
 });
-
-
-////////////////////////////////////////////////////
-  // 5) Riding setup
-  try {
-    const rc = overworld.runCommandAsync.bind(overworld);
-    rc("ride @e[name=head3] start_riding @e[tag=s_r]");
-    rc("ride @e[name=head2] start_riding @e[tag=s_l]");
-    rc("ride @e[type=decayed:storm_head] start_riding @e[type=minecraft:ender_dragon]");
-    rc("ride @e[name=head1] start_riding @e[tag=splitted]");
-  } catch {}
-
-  // 6) Splitted dragon caret teleports (heads & direction helpers)
-  try {
-    const splitted = overworld.getEntities({ type: "ender_dragon", tags: ["splitted"] });
-
-    for (const dragon of splitted) {
-      const forward = dragon.getViewDirection();
-      const axes = caretAxesFromForward(forward);
-      const loc = dragon.location;
-
-      const faceFar = add(loc, scale(axes.forward, 500));
-
-      const s_l2_dest = add(loc, add(scale(axes.right, -25), scale(axes.up, -13)));
-      const s_r2_dest = add(loc, add(scale(axes.right, 25), scale(axes.up, -13)));
-      const dir_dest  = add(loc, add(scale(axes.up, 90), scale(axes.forward, 50)));
-
-      for (const e of overworld.getEntities({ tags: ["s_l2"] })) {
-        e.teleport(s_l2_dest, { facingLocation: faceFar });
-      }
-      for (const e of overworld.getEntities({ tags: ["s_r2"] })) {
-        e.teleport(s_r2_dest, { facingLocation: faceFar });
-      }
-      for (const e of overworld.getEntities({ tags: ["direction"] })) {
-        e.teleport(dir_dest, { facingLocation: faceFar });
-      }
-    }
-  } catch {}
-}, TICK_INTERVAL);

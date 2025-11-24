@@ -1,5 +1,5 @@
 import { world, system, EquipmentSlot, Player } from "@minecraft/server";
-import { Vec3 } from "./Vec3";
+import { Vec3 } from "./utils/Vec3";
 const AMULET_ITEM = "decayed:amulet";
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
     if (source.isSneaking &&

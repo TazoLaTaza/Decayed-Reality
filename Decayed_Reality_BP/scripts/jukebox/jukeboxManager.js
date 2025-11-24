@@ -1,6 +1,6 @@
 import { EquipmentSlot, EntityEquippableComponent, GameMode, system, ItemStack, BlockInventoryComponent } from '@minecraft/server';
-import { musicDiscs } from '../musicDisc/musicDiscs';
-import { randomNum, randomWholeNum } from '../math/randomNumbers';
+import { musicDiscs } from './musicDiscs';
+import { randomNum, randomWholeNum } from '../utils/randomNumbers';
 var JukeboxStates;
 (function (JukeboxStates) {
     JukeboxStates["Playing_Disc"] = "moremusicdiscs:playing_disc";

@@ -1,5 +1,5 @@
 import { world } from "@minecraft/server";
-import { jukeboxManager } from "./jukebox/jukeboxManager";
+import { jukeboxManager } from "../jukebox/jukeboxManager";
 const fireTimers = new Map();
 const blockComponents = [
     {
