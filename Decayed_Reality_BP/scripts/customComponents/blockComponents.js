@@ -14,6 +14,38 @@ const blockComponents = [
             //onPlace: data => { }
         }
     },
+        {
+        id: "decayed:potion",
+        data: {
+            onPlayerInteract(event) {
+                try {
+                    const { player, block } = event;
+                    if (!player || !block) return;
+
+                    const id = block.typeId;
+
+                    const potionIds = [
+                        "decayed:ivor_command_potion",
+                        "decayed:ivor_empty_potion",
+                        "decayed:ivor_instant_health_potion",
+                        "decayed:ivor_invisibility_potion",
+                        "decayed:ivor_poison_potion",
+                        "decayed:ivor_regeneration_potion",
+                        "decayed:ivor_slowfall_potion",
+                        "decayed:ivor_speed_potion"
+                    ];
+
+                    if (!potionIds.includes(id)) return;
+
+                    block.setType("minecraft:air");
+                    player.runCommandAsync(`give @s ${id}`);
+
+                } catch (err) {
+                    console.warn("Potion component error:", err);
+                }
+            }
+        }
+    },
     {
         id: "decayed:fire",
         data: {

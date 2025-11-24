@@ -34,7 +34,7 @@ const CLUSTER_BEAM_PULL = 0.09;
 const FAR_RADIUS = 5;   // >5 → wide orbit
 const INNER_RADIUS = 2; // ≤2 → final alignment
 
-const VERTICAL_BASE = 0.05;
+const VERTICAL_BASE = 0.07;
 
 // Preallocated temporary vectors
 const TMP_RAW = { x: 0, y: 0, z: 0 };
