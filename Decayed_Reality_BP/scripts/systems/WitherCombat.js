@@ -17,8 +17,8 @@ const DASH_MAX_DELAY = 200;
 const DASH_MIN_DURATION = 18;
 const DASH_MAX_DURATION = 26;
 
-const DASH_FORCE = 3.2;        // main impulse strength
-const SIDE_FORCE = 2.4;        // side dash strength
+const DASH_FORCE = 4.2;        // main impulse strength
+const SIDE_FORCE = 5.4;        // side dash strength
 const UP_FORCE = 0.22;         // give slight lift to avoid ground snag
 
 const activeWithers = new Set();

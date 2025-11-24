@@ -11,7 +11,6 @@ import "./customComponents/commandBlock";
 import "./clusters/floatingChunks";
 import "./amulet";
 import "./SpawningStructures";
-import "./falling_block/potions";
 import "./customComponents/onInteract";
 import "./customComponents/onPlayerDestroy";
 import "./customComponents/itemTriggers";
