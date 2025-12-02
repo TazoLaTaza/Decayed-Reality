@@ -1,58 +1,6 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
-		},
-		"animation.wither_admin.relocate": {
-			"loop": true,
-			"animation_length": 4.8963,
-			"bones": {
-				"front_pulsate": {
-					"position": [0, -0.05, -0.6]
-				},
-				"back_pulsate": {
-					"position": [0, 0, 0.35]
-				},
-				"top_pulsate": {
-					"position": [0.075, 0.45, 0]
-				},
-				"left_pulsate": {
-					"position": [0.85, -0.075, -0.025]
-				},
-				"right_pulsate": {
-					"position": [-0.35, -0.075, -0.025]
-				},
-				"command_glow": {
-					"position": [-0.025, -0.05, -0.35]
-				},
-				"back": {
-					"position": [0.125, 0.025, 0.2]
-				},
-				"top": {
-					"position": [0.075, 0.55, 0]
-				},
-				"bottom": {
-					"position": [0, -0.125, 0]
-				},
-				"right": {
-					"position": [0.525, -0.125, -0.05]
-				},
-				"command_glow4B": {
-					"scale": 0
-				},
-				"command_glow12": {
-					"position": [-3.925, 0, 0],
-					"scale": 0
-				},
-				"command_glow5B": {
-					"position": [-0.3, -0.05, 0.05]
-				},
-				"left2": {
-					"position": [-0.45, 0, 0]
-				},
-				"command_glow13": {
-					"scale": 0
-				}
-			},
 		"animation.wither_admin.death": {
 			"animation_length": 20,
 			"bones": {
@@ -491,6 +439,58 @@
 						"locator": "absorption"
 					}
 				]
+			}
+		},
+		"animation.wither_admin.relocate": {
+			"loop": true,
+			"animation_length": 4.8963,
+			"bones": {
+				"front_pulsate": {
+					"position": [0, -0.05, -0.6]
+				},
+				"back_pulsate": {
+					"position": [0, 0, 0.35]
+				},
+				"top_pulsate": {
+					"position": [0.075, 0.45, 0]
+				},
+				"left_pulsate": {
+					"position": [0.85, -0.075, -0.025]
+				},
+				"right_pulsate": {
+					"position": [-0.35, -0.075, -0.025]
+				},
+				"command_glow": {
+					"position": [-0.025, -0.05, -0.35]
+				},
+				"back": {
+					"position": [0.125, 0.025, 0.2]
+				},
+				"top": {
+					"position": [0.075, 0.55, 0]
+				},
+				"bottom": {
+					"position": [0, -0.125, 0]
+				},
+				"right": {
+					"position": [0.525, -0.125, -0.05]
+				},
+				"command_glow4B": {
+					"scale": 0
+				},
+				"command_glow12": {
+					"position": [-3.925, 0, 0],
+					"scale": 0
+				},
+				"command_glow5B": {
+					"position": [-0.3, -0.05, 0.05]
+				},
+				"left2": {
+					"position": [-0.45, 0, 0]
+				},
+				"command_glow13": {
+					"scale": 0
+				}
 			}
 		},
 		"animation.wither_admin.look_at_target": {
@@ -1779,7 +1779,7 @@
 		},
 		"animation.wither_admin.ambience_covered": {
 			"loop": true,
-			"animation_length": 16,
+			"animation_length": 17.25,
 			"sound_effects": {
 				"0.0": {
 					"effect": "ambient_covered"

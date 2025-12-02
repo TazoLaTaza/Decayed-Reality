@@ -18,7 +18,7 @@ import "./customComponents/itemTriggers";
 // split systems
 import "./systems/cache";
 import "./systems/clusterPull";
-import "./systems/WitherCombat";
+import "./systems/withercombat";
 import "./systems/endermanStormTP";
 import "./systems/worldTweaks";
 import "./systems/dragonBehavior";

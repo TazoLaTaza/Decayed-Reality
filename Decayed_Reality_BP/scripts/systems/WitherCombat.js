@@ -1,4 +1,4 @@
-// -------------------- Commanded Wither Dash (Fixed + Animated) --------------------
+// -------------------- Commanded Wither Dash --------------------
 import { system, world } from "@minecraft/server";
 import { Vec3 } from "../utils/Vec3.js";
 export const overworld = world.getDimension("overworld");

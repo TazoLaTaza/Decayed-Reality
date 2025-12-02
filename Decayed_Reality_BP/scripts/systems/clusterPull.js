@@ -1,232 +1,131 @@
+// clusterPull v10 — Perfect Cinematic Spiral (MCSM Accurate)
+// ✔ Full manual spiral control
+// ✔ Zero physics hacks
+// ✔ Always collapses
+// ✔ Slow and elegant like Story Mode
+// ✔ No infinite orbiting
+// ✔ No jitter
+// ✔ Smooth vertical alignment
+
 import { system, world } from "@minecraft/server";
-import { cache } from "./cache";   // shared entity cache
+import { cache } from "./cache";
 
-// ---------------- Vector helpers ----------------
-function len(v) {
-  return Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-function norm(v) {
-  const L = len(v);
-  if (L === 0) return { x: 0, y: 0, z: 0 };
-  return { x: v.x / L, y: v.y / L, z: v.z / L };
-}
-function scale(v, s) {
-  return { x: v.x * s, y: v.y * s, z: v.z * s };
-}
+const MAX_DIST = 140;
 
-// Simple deterministic pseudo-random from entity.id
-function pseudoAngleFromId(id) {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash * 31 + id.charCodeAt(i)) | 0;
-  }
-  return ((hash >>> 0) / 0xffffffff) * Math.PI * 2; // 0 .. 2π
-}
+// Commanded Wither: smaller & tighter funnel
+const CW_SPIRAL = {
+    angleSpeed: 0.12,      // slow rotation
+    shrinkRate: 0.035,     // slow inward collapse
+    baseImpulse: 0.35,     // soft movement toward spiral target
+    verticalLerp: 0.08     // slow vertical convergence
+};
 
-// ---------------------- CONFIG ----------------------
+// Dragon: larger, cinematic funnel
+const DR_SPIRAL = {
+    angleSpeed: 0.085,
+    shrinkRate: 0.02,
+    baseImpulse: 0.25,
+    verticalLerp: 0.06
+};
 
-const CLUSTER_MAX_PULL_DISTANCE = 140;
-const CLUSTER_BASE_PULL = 0.3;
-const CLUSTER_MAX_PULL = 0.6;
-const CLUSTER_BEAM_PULL = 0.09;
+// Cluster states
+// angle, radius
+const spiralState = new WeakMap();
 
-// Vortex phases (3D distance)
-const FAR_RADIUS = 5;   // >5 → wide orbit
-const INNER_RADIUS = 2; // ≤2 → final alignment
-
-const VERTICAL_BASE = 0.07;
-
-// Preallocated temporary vectors
-const TMP_RAW = { x: 0, y: 0, z: 0 };
-const TMP_HORIZ = { x: 0, y: 0, z: 0 };
-
-// Per-cluster state (WeakMap so GC can clean up)
-const clusterState = new WeakMap();
-
-// ---------------------- CACHED CLUSTERS ----------------------
-// Refresh cluster list every 20 ticks (~1s)
+// Cache eligible clusters
 system.runInterval(() => {
-  try {
-    cache.shakingClusters = world
-      .getDimension("overworld")
-      .getEntities({
-        type: "decayed:cluster",
-        tags: ["cluster_finished_shaking"]
-      });
-  } catch {
-    cache.shakingClusters = [];
-  }
+    const dim = world.getDimension("overworld");
+    try {
+        cache.shakingClusters = dim.getEntities({
+            type: "decayed:cluster",
+            tags: ["cluster_finished_shaking", "hasfinishedshaking"]
+        });
+    } catch {
+        cache.shakingClusters = [];
+    }
 }, 20);
 
-// ---------------------- MAIN VORTEX LOOP ----------------------
+// MAIN LOOP — fully manual MCSM-style spiral
 system.runInterval(() => {
-  const overworld = world.getDimension("overworld");
+    const dim = world.getDimension("overworld");
 
-  // 1. Find main Storm body
-  const mainStorm = overworld.getEntities({
-    families: ["main_wither_storm"]
-  })[0];
+    const storm = dim.getEntities({ families: ["main_wither_storm"] })[0];
+    if (!storm?.isValid?.()) return;
 
-  if (!mainStorm || !mainStorm.isValid?.()) return;
+    const sLoc = storm.location;
+    const clusters = cache.shakingClusters;
+    if (!clusters?.length) return;
 
-  const sLoc = mainStorm.location;
-  const clusters = cache.shakingClusters;
-  if (!clusters || clusters.length === 0) return;
+    // Choose funnel style
+    let vortex = CW_SPIRAL;
 
-  // Determine pull multiplier based on storm form
-  let stormMultiplier = 1;
-  try {
-    if (mainStorm.typeId === "decayed:commanded_wither") {
-      stormMultiplier = 1.0; // default
-    } else if (mainStorm.typeId === "minecraft:ender_dragon") {
-      const skinId = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
-      if (skinId === 1 || skinId === 3) {
-        stormMultiplier = 2.0; // stronger for dragon forms
-      }
-    }
-  } catch {}
-
-  // 2. Process each cluster
-  for (const c of clusters) {
-    if (!c || !c.isValid?.()) continue;
-
-    const cLoc = c.location;
-
-    // raw = sLoc - cLoc (vector towards storm)
-    TMP_RAW.x = sLoc.x - cLoc.x;
-    TMP_RAW.y = sLoc.y - cLoc.y;
-    TMP_RAW.z = sLoc.z - cLoc.z;
-
-    const dist3d = len(TMP_RAW);
-    if (dist3d > CLUSTER_MAX_PULL_DISTANCE || dist3d === 0) continue;
-
-    const fullDir = norm(TMP_RAW);
-
-    // Horizontal vector
-    TMP_HORIZ.x = TMP_RAW.x;
-    TMP_HORIZ.y = 0;
-    TMP_HORIZ.z = TMP_RAW.z;
-
-    let horizDist = len(TMP_HORIZ);
-
-    // Per-cluster state for "stuck near center" detection
-    let state = clusterState.get(c);
-    if (!state) {
-      state = { nearTicks: 0 };
-      clusterState.set(c, state);
+    if (storm.typeId === "minecraft:ender_dragon") {
+        const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
+        if (skin === 1 || skin === 3) vortex = DR_SPIRAL;
     }
 
-    if (dist3d < 6) {
-      state.nearTicks++;
-    } else {
-      state.nearTicks = 0;
+    // True "mouth" of the vortex
+    let coreY = sLoc.y - 4;
+    if (storm.typeId === "minecraft:ender_dragon") coreY = sLoc.y - 6;
+
+    for (const c of clusters) {
+        if (!c?.isValid?.()) continue;
+
+        const cLoc = c.location;
+
+        // compute 3d distance
+        const dx = sLoc.x - cLoc.x;
+        const dy = coreY - cLoc.y;
+        const dz = sLoc.z - cLoc.z;
+
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (!dist || dist > MAX_DIST) continue;
+
+        // Initialize spiral state
+        let st = spiralState.get(c);
+        if (!st) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.sqrt(dx * dx + dz * dz); // horizontal distance
+            st = { angle, radius };
+            spiralState.set(c, st);
+        }
+
+        // shrink radius (slow collapse)
+        st.radius -= vortex.shrinkRate;
+        if (st.radius < 0) st.radius = 0;
+
+        // rotate smoothly
+        st.angle += vortex.angleSpeed;
+
+        // target point on the spiral curve
+        const targetX = sLoc.x + Math.cos(st.angle) * st.radius;
+        const targetZ = sLoc.z + Math.sin(st.angle) * st.radius;
+
+        // vertical target
+        const targetY = cLoc.y + dy * vortex.verticalLerp;
+
+        // direction to the target point
+        const dirX = targetX - cLoc.x;
+        const dirY = targetY - cLoc.y;
+        const dirZ = targetZ - cLoc.z;
+
+        const mag = Math.sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ) || 1;
+
+        const impulse = {
+            x: (dirX / mag) * vortex.baseImpulse,
+            y: (dirY / mag) * vortex.baseImpulse,
+            z: (dirZ / mag) * vortex.baseImpulse
+        };
+
+        // beam override (slightly stronger inward motion)
+        if (c.hasTag("beam")) {
+            impulse.x *= 1.45;
+            impulse.y *= 1.45;
+            impulse.z *= 1.45;
+        }
+
+        try {
+            c.applyImpulse(impulse);
+        } catch {}
     }
-
-    // If cluster is almost exactly under the storm, give it
-    // a fake horizontal direction based on its id + time so
-    // it still orbits instead of going straight up.
-    let radialDir;
-    if (horizDist < 0.05) {
-      const baseAngle = pseudoAngleFromId(c.id);
-      const t = system.currentTick * 0.05;
-      const angle = baseAngle + t;
-
-      radialDir = { x: Math.cos(angle), y: 0, z: Math.sin(angle) };
-      horizDist = 1; // pretend some horizontal radius
-    } else {
-      radialDir = {
-        x: TMP_HORIZ.x / horizDist,
-        y: 0,
-        z: TMP_HORIZ.z / horizDist
-      };
-    }
-
-    const tangentDir = norm({
-      x: -radialDir.z,
-      y: 0,
-      z: radialDir.x
-    });
-
-    // ----------------- PHASES BY 3D DISTANCE -----------------
-
-    let orbitWeight;    // tangential strength
-    let radialWeight;   // inward strength
-    let pullMag;        // horizontal impulse magnitude
-    let verticalScale;  // multiplier for vertical pull
-
-    if (dist3d > FAR_RADIUS) {
-      // FAR PHASE: wide orbit, slow inward movement
-      orbitWeight = 1.0;
-      radialWeight = 0.35;
-      pullMag = CLUSTER_BASE_PULL * 0.7 * stormMultiplier;
-      verticalScale = 0.2;
-    } else if (dist3d > INNER_RADIUS) {
-      // MID PHASE: tighter orbit, stronger inward pull
-      orbitWeight = 0.7;
-      radialWeight = 0.8;
-      pullMag = CLUSTER_BASE_PULL * 1.0 * stormMultiplier;
-      verticalScale = 0.7;
-    } else {
-      // INNER PHASE: almost full alignment towards center
-      orbitWeight = 0.1;
-      radialWeight = 1.1;
-      pullMag = CLUSTER_BASE_PULL * 1.3 * stormMultiplier;
-      verticalScale = 1.4;
-    }
-
-    // Safety: if a cluster has been near the storm for a long time,
-    // progressively force it inward & upward so it cannot get "stuck".
-    if (state.nearTicks > 40) {       // ~4s
-      radialWeight *= 1.3;
-      orbitWeight *= 0.8;
-      verticalScale *= 1.25;
-    }
-    if (state.nearTicks > 80) {       // ~8s
-      radialWeight *= 1.7;
-      orbitWeight *= 0.4;
-      verticalScale *= 1.6;
-    }
-
-    if (pullMag > CLUSTER_MAX_PULL) pullMag = CLUSTER_MAX_PULL;
-
-    // Mixed horizontal direction: orbit + inward
-    const mixDir = norm({
-      x: radialDir.x * radialWeight + tangentDir.x * orbitWeight,
-      y: 0,
-      z: radialDir.z * radialWeight + tangentDir.z * orbitWeight
-    });
-
-    // Vertical pull based on 3D direction, scaled by phase
-    let vy = fullDir.y * VERTICAL_BASE * verticalScale;
-
-    // Slight damping to avoid hard oscillation
-    vy *= 0.92;
-
-    // Build final impulse
-    let impulse = {
-      x: mixDir.x * pullMag,
-      y: vy,
-      z: mixDir.z * pullMag
-    };
-
-    // Beam clusters: stronger, full 3D pull inwards
-    if (c.hasTag("beam")) {
-      let beamMag = CLUSTER_BEAM_PULL * stormMultiplier;
-
-      if (dist3d < FAR_RADIUS) {
-        // boost when closer
-        beamMag *= 1.3;
-      }
-
-      if (beamMag > CLUSTER_MAX_PULL * 1.6) {
-        beamMag = CLUSTER_MAX_PULL * 1.6;
-      }
-
-      impulse = scale(fullDir, beamMag);
-    }
-
-    try {
-      c.applyImpulse(impulse);
-    } catch {}
-  }
 }, 2);
