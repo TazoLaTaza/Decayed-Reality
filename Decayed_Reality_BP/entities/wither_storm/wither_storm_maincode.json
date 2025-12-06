@@ -25,12 +25,6 @@
 					"playdead_c",
 					{
 						"flesh_deposits": "!query.variant == 14 || !query.variant == 15 || !query.variant == 13"
-					},
-					{
-						"dynamic_flight": "!(query.variant == 0 || query.variant == 13 || query.variant == 14 || query.variant == 15)"
-					},
-					{
-						"bob": "!(query.variant == 0 || query.variant == 13 || query.variant == 14 || query.variant == 15)"
 					}
 				]
 			},

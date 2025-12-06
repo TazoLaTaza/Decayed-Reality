@@ -1,7 +1,7 @@
 {
 	"format_version": "1.10.0",
 	"animation_controllers": {
-		"controller.animation.wither_storm.tentacle_attacks_destroyer": {
+		"controller.animation.wither_storm.tentacle_attacks": {
   "initial_state": "idle",
   "states": {
     "idle": {
@@ -10,7 +10,9 @@
         { "attackA2": "query.property('decayed:tentacle_attack') == 'A2'" },
         { "attackA3": "query.property('decayed:tentacle_attack') == 'A3'" },
         { "attackA4": "query.property('decayed:tentacle_attack') == 'A4'" },
-        { "attackA5": "query.property('decayed:tentacle_attack') == 'A5'" }
+        { "attackA5": "query.property('decayed:tentacle_attack') == 'A5'" },
+	    { "attackB1": "query.property('decayed:tentacle_attack') == 'B1'" },
+        { "attackB2": "query.property('decayed:tentacle_attack') == 'B2'" }
       ],
       "blend_transition": 0.3
     },
@@ -49,6 +51,20 @@
 
     "attackA5": {
       "animations": [ "tentacle_attack_destroyerA5" ],
+      "transitions": [
+        { "idle": "query.all_animations_finished" }
+      ],
+      "blend_transition": 0.2
+    },
+    "attackB1": {
+      "animations": [ "big_left_tentacle_attack" ],
+      "transitions": [
+        { "idle": "query.all_animations_finished" }
+      ],
+      "blend_transition": 0.2
+    },
+    "attackB2": {
+      "animations": [ "big_right_tentacle_attack" ],
       "transitions": [
         { "idle": "query.all_animations_finished" }
       ],

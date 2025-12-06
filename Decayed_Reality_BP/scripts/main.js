@@ -17,6 +17,7 @@ import "./customComponents/itemTriggers";
 
 // split systems
 import "./systems/cache";
+import "./systems/dynamicflight";
 import "./systems/music_themes";
 import "./systems/ambient_storm";
 import "./systems/clusterPull";

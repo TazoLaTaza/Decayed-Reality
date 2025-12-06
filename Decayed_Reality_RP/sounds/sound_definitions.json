@@ -225,7 +225,8 @@
 			"sounds": [
 				{
 					"name": "sounds/omnious",
-					"stream": true
+					"stream": true,
+				    "volume": 1.3
 				}
 			]
 		},

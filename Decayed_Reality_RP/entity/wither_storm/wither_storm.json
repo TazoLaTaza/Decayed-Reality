@@ -328,7 +328,10 @@
 					},
 				    {
 						"c_storm_sfx": "query.skin_id==1 || query.skin_id==3"
-					}
+					},
+									{
+				"tentacle_attack_c": "query.skin_id == 1 || query.skin_id == 3"
+			        	}
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
@@ -407,7 +410,7 @@
 
 				"tentacle_grab": "animation.wither_storm.tentacle_grab",
 
-				"tentacle_attack_destroyer_c": "controller.animation.wither_storm.tentacle_attacks_destroyer",
+				"tentacle_attack_c": "controller.animation.wither_storm.tentacle_attacks",
 
 				"tentacle_attack_destroyerA1": "animation.wither_storm_phase4.tentacle_attackA1",
 				"tentacle_attack_destroyerA2": "animation.wither_storm_phase4.tentacle_attackA2",
@@ -455,9 +458,6 @@
 				},
 				{
 					"controller.render.wither_storm_vortex": "query.mark_variant >= 1"
-				},
-				{
-				"tentacle_attack_destroyer_c": "query.skin_id == 1 || query.skin_id == 3"
 				}
 			],
 		"sound_effects": {
