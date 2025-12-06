@@ -11,8 +11,7 @@ const SOUL_SAND_ID = "minecraft:soul_sand";
  * Returns true if the given block is a core block (center of the T).
  */
 function isCore(block) {
-  if (!block) return false;
-  return CORE_IDS.includes(block.typeId);
+  return !!block && CORE_IDS.includes(block.typeId);
 }
 
 /**
@@ -43,6 +42,8 @@ function clearBlock(block) {
  * Attempts to detect and build the Wither Storm structure around `coreBlock`.
  * If a valid structure is found, it clears the structure and spawns the commanded wither.
  *
+ * On successful spawn, it also plays the "commanded born" theme for players within 60 blocks.
+ *
  * @param {import("@minecraft/server").Block} coreBlock
  * @param {import("@minecraft/server").Player} player
  * @returns {boolean} true if a Wither Storm was spawned
@@ -52,6 +53,7 @@ function tryBuildStormAtCore(coreBlock, player) {
   if (!isCore(coreBlock)) return false;
 
   const dim = coreBlock.dimension;
+
   const centerAbove = coreBlock.above();
   const centerBelow = coreBlock.below();
   if (!centerBelow) return false;
@@ -59,7 +61,7 @@ function tryBuildStormAtCore(coreBlock, player) {
   // Base under the core must be soul sand
   if (!isSoulSand(centerBelow)) return false;
 
-  // Neighbors for arms
+  // Arm blocks
   const westBlock = coreBlock.west();
   const eastBlock = coreBlock.east();
   const northBlock = coreBlock.north();
@@ -88,11 +90,9 @@ function tryBuildStormAtCore(coreBlock, player) {
     isSoulSand(northBlock) &&
     isSoulSand(southBlock);
 
-  if (!eastWestValid && !northSouthValid) {
-    return false;
-  }
+  if (!eastWestValid && !northSouthValid) return false;
 
-  // We have a valid structure, clear it and spawn the storm
+  // We have a valid structure → spawn commanded wither
   const spawnLoc = centerBelow.location;
   let entity;
   try {
@@ -102,7 +102,16 @@ function tryBuildStormAtCore(coreBlock, player) {
     return false;
   }
 
-  // Clear core, base, and arms + skulls, depending on orientation
+  // -------------------------------
+  // NEW: Play born theme (60-block radius)
+  // -------------------------------
+  try {
+    player.runCommandAsync(
+      "execute as @a[r=60] run music play music.commanded_born_theme 1 0 play_once"
+    );
+  } catch {}
+
+  // Clear core, base, skulls, and arms
   try {
     clearBlock(coreBlock);
     clearBlock(centerBelow);
@@ -125,13 +134,14 @@ function tryBuildStormAtCore(coreBlock, player) {
     console.error("Error clearing Wither Storm structure blocks:", e);
   }
 
-  // Face the summoner and trigger a small explosion for effect
+  // Face the summoner
   try {
     if (player && player.dimension === dim) {
       entity.teleport(entity.location, { facingLocation: player.location });
     }
   } catch {}
 
+  // Spawn explosion for effect
   try {
     dim.createExplosion(entity.location, 4);
   } catch {}
@@ -140,20 +150,17 @@ function tryBuildStormAtCore(coreBlock, player) {
 }
 
 /**
- * Gathers candidate core blocks to test for a Wither Storm multiblock.
- * We keep this very cheap: a few neighbors per event.
+ * Gathers possible core blocks to test for Wither Storm multiblock.
  */
 function getCandidateCoresFromPlacedBlock(block) {
   const cores = new Set();
-
   if (!block) return cores;
 
-  // Case 1: Player placed a skull
+  // If player placed a skull → check below and around
   if (isSkull(block)) {
     const below = block.below();
     if (below) cores.add(below);
 
-    // arms: skull can be on any of the three positions
     const westBelow = block.west()?.below();
     if (westBelow) cores.add(westBelow);
 
@@ -167,11 +174,10 @@ function getCandidateCoresFromPlacedBlock(block) {
     if (southBelow) cores.add(southBelow);
   }
 
-  // Case 2: Player placed the core block itself
+  // If player placed the core itself
   if (isCore(block)) {
     cores.add(block);
 
-    // If there is a skull directly above the core, include the base below it as well
     const above = block.above();
     if (isSkull(above)) {
       const belowAbove = above.below();
@@ -182,24 +188,19 @@ function getCandidateCoresFromPlacedBlock(block) {
   return cores;
 }
 
-/////////////////////////////////////////////// Wither Storm Multiblock //////////////////////////////////////////////////////////
-
+// -------------- EVENT HANDLER ------------------
 world.afterEvents.playerPlaceBlock.subscribe((event) => {
   const { block, player } = event;
 
   try {
     if (!block) return;
 
-    const isRelevant =
-      isSkull(block) ||
-      isCore(block);
-
+    const isRelevant = isSkull(block) || isCore(block);
     if (!isRelevant) return;
 
     const cores = getCandidateCoresFromPlacedBlock(block);
     for (const core of cores) {
       if (tryBuildStormAtCore(core, player)) {
-        // Once one structure is found and built, stop
         return;
       }
     }

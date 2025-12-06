@@ -17,6 +17,8 @@ import "./customComponents/itemTriggers";
 
 // split systems
 import "./systems/cache";
+import "./systems/music_themes";
+import "./systems/ambient_storm";
 import "./systems/clusterPull";
 import "./systems/withercombat";
 import "./systems/endermanStormTP";

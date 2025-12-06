@@ -1,0 +1,14 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.skybox.move": {
+			"loop": true,
+			"bones": {
+				"skybox": {
+					"position": [0, -557, 0],
+					"scale": 100
+				}
+			}
+		}
+	}
+}

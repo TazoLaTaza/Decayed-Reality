@@ -5,7 +5,7 @@
 			"entries": [
 				{
 					"type": "item",
-					"name": "nether_star",
+					"name": "decayed:command_star",
 					"weight": 1,
 					"functions": [
 						{

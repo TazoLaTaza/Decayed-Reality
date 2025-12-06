@@ -1,0 +1,35 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.skybox",
+				"texture_width": 4,
+				"texture_height": 4,
+				"visible_bounds_width": 21251,
+				"visible_bounds_height": 20001,
+				"visible_bounds_offset": [0, 1219.5, 0]
+			},
+			"bones": [
+				{
+					"name": "skybox",
+					"pivot": [1, -2, 0],
+					"cubes": [
+						{
+							"origin": [-16, -16, -16],
+							"size": [32, 32, 32],
+							"uv": {
+								"north": {"uv": [0, 0], "uv_size": [4, 4]},
+								"east": {"uv": [0, 0], "uv_size": [4, 4]},
+								"south": {"uv": [0, 0], "uv_size": [4, 4]},
+								"west": {"uv": [0, 0], "uv_size": [4, 4]},
+								"up": {"uv": [-0.09375, -0.19922], "uv_size": [5.61328, 0.26172]},
+								"down": {"uv": [4, 4], "uv_size": [-4, -0.0625]}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

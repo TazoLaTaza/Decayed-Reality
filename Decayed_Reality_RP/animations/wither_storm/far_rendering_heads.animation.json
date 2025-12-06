@@ -2723,6 +2723,200 @@
 				}
 			}
 		},
+		"animation.wither_storm.spawn_heads": {
+			"animation_length": 13,
+			"bones": {
+				"ws_head": {
+					"rotation": {
+						"0.0": {
+							"post": [23.70348, -194.36495, 209.47028],
+							"lerp_mode": "catmullrom"
+						},
+						"6.0": {
+							"post": [23.7, -194.36, 209.47],
+							"lerp_mode": "catmullrom"
+						},
+						"7.0": {
+							"post": [196.21038, -165.50123, 217.75425],
+							"lerp_mode": "catmullrom"
+						},
+						"8.5": {
+							"post": [136.98172, -214.30293, 178.95637],
+							"lerp_mode": "catmullrom"
+						},
+						"10.5": {
+							"post": [171.69942, -213.92456, 166.51061],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [0, 0, 50],
+							"lerp_mode": "catmullrom"
+						},
+						"6.0": {
+							"post": [0, 0, 50],
+							"lerp_mode": "catmullrom"
+						},
+						"6.5": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"jaw": {
+					"rotation": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"6.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"7.0": {
+							"post": [-7.31043, 1.50817, 12.41048],
+							"lerp_mode": "catmullrom"
+						},
+						"7.9167": {
+							"post": [-55, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"9.125": {
+							"post": [-2.5, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"10.5": {
+							"post": [-7.5, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"wither_storm_head2": {
+					"rotation": [0, 0, 0],
+					"position": [0, 0, 0]
+				},
+				"ws_head2": {
+					"rotation": {
+						"0.0": {
+							"post": [-182.5, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"9.0": {
+							"post": [-362.44081, -179.45906, -167.51152],
+							"lerp_mode": "catmullrom"
+						},
+						"10.0": {
+							"post": [-200.06062, -192.48791, -179.44596],
+							"lerp_mode": "catmullrom"
+						},
+						"10.5": {
+							"post": [-165.06062, -192.48791, -179.44596],
+							"lerp_mode": "catmullrom"
+						},
+						"11.5": {
+							"post": [-202.56062, -192.48791, -179.44596],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [0, 0, 50],
+							"lerp_mode": "catmullrom"
+						},
+						"9.0": {
+							"post": [0, 0, 50],
+							"lerp_mode": "catmullrom"
+						},
+						"10.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"jaw2": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"10.0": [-15, 0, 0],
+						"11.5": [-5, 0, 0]
+					}
+				},
+				"wither_storm_head3": {
+					"rotation": {
+						"0.0": {
+							"post": [152.5, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"8.5": {
+							"post": [161.49903, 20.71501, 46.58994],
+							"lerp_mode": "catmullrom"
+						},
+						"10.0": {
+							"post": [-18.07779, -14.2906, 14.60659],
+							"lerp_mode": "catmullrom"
+						},
+						"10.5": {
+							"post": [25.26247, -14.80327, 19.13398],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [0, 0, 50],
+							"lerp_mode": "catmullrom"
+						},
+						"8.5": {
+							"post": [0, 0, 50],
+							"lerp_mode": "catmullrom"
+						},
+						"10.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"neck3": {
+					"rotation": [0, 0, 0]
+				},
+				"ws_head3": {
+					"rotation": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"10.0": {
+							"post": [15, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"jaw3": {
+					"rotation": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"8.5": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"10.0": {
+							"post": [-92.5, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"10.5": {
+							"post": [-7.5, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "witherstormrising"
+				}
+			}
+		},
 		"animation.wither_storm.far_particles": {
 			"loop": true,
 			"animation_length": 10.0417,

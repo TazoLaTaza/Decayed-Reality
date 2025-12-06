@@ -385,8 +385,6 @@
 				"wind_ambience_close": "animation.wind_ambience_close",
 				"wind_ambience_near": "animation.wind_ambience_near",
 				"wind_ambience_far": "animation.wind_ambience_far",
-				"wind_destroyer_ambience": "animation.wind_destroyer_ambience",
-				"wind_devour_ambience": "animation.wind_devour_ambience",
 
 				"storm_sfx_very_close": "animation.sfx.ambience.very_close",
 				"storm_sfx_close": "animation.sfx.ambience.close",
@@ -399,6 +397,25 @@
 				"far_idle": "animation.wither_storm.far_idle",
 				"far_particles": "animation.wither_storm.far_particles",
 
+				"agitated": "animation.wither_storm.agitated",
+				"severed_left_agitated": "animation.wither_storm.severed_left_agitated",
+				"severed_right_agitated": "animation.wither_storm.severed_right_agitated",
+				"rage_fly": "animation.wither_storm_phase5.5.ragefly",
+
+				"big_left_tentacle_attack": "animation.wither_storm.big_tentacle_attack_left",
+				"big_right_tentacle_attack": "animation.wither_storm.big_tentacle_attack_right",
+
+				"tentacle_grab": "animation.wither_storm.tentacle_grab",
+
+				"tentacle_attack_destroyer_c": "controller.animation.wither_storm.tentacle_attacks_destroyer",
+
+				"tentacle_attack_destroyerA1": "animation.wither_storm_phase4.tentacle_attackA1",
+				"tentacle_attack_destroyerA2": "animation.wither_storm_phase4.tentacle_attackA2",
+				"tentacle_attack_destroyerA3": "animation.wither_storm_phase4.tentacle_attackA3",
+				"tentacle_attack_destroyerA4": "animation.wither_storm_phase4.tentacle_attackA4",
+				"tentacle_attack_destroyerA5": "animation.wither_storm_phase4.tentacle_attackA5",
+
+				
 				"c_storm_sfx": "controller.animation.wither_storm_ambience",
 				"c_wither_storm_main": "controller.animation.wither_storm.main",
 				"c_wither_storm_main_devour": "controller.animation.wither_storm.main_devour",
@@ -438,6 +455,9 @@
 				},
 				{
 					"controller.render.wither_storm_vortex": "query.mark_variant >= 1"
+				},
+				{
+				"tentacle_attack_destroyer_c": "query.skin_id == 1 || query.skin_id == 3"
 				}
 			],
 		"sound_effects": {
@@ -447,7 +467,7 @@
 			"storm_birth": "mob.wither_storm.storm_birth",
 			"debris": "mob.wither_storm.debris_ambience",
 			"evolving_destroyer": "ambience.evolving_destroyer",
-
+			"explosion": "mob.wither_storm_head.boom",
 			"storm_whispers": "ambience.storm_whispers",
 			"far_wind": "ambience.far_wind",
 			"far_sounds_echo": "bowels.ambient",
@@ -462,12 +482,15 @@
 			"near_sfx_destroyer": "mob.wither_storm.near_ambience",
 			"far_sfx_destroyer": "mob.wither_storm.far_ambience",
 
+				"warn": "ambience.wither_storm_whoosh_warn",
+				"tentacle_whack": "wither.tentacle_whack",
 
 			"devour_thunder": "ambience.devour_thunder"
 		},
 			"particle_effects": {
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"decay_aura": "decayed:decay_aura",
+				"attack_explosion": "decayed:attack_explosion",
 				"storm_small_glow": "decayed:small_glow",
 				"storm_big_glow": "decayed:big_glow",
 				"storm_devour_glow": "decayed:devour_glow",

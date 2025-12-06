@@ -6,13 +6,13 @@
 			"loop": true,
 			"timeline": {
 				"0.0": [
-					"/event entity @s[scores={bigWitherGrowth=100}] decayed:devour2",
-					"/event entity @s[scores={bigWitherGrowth=200}] decayed:devour3",
-					"/event entity @s[scores={bigWitherGrowth=300}] decayed:devour4",
-					"/event entity @s[scores={bigWitherGrowth=350}] decayed:devour5",
-					"/event entity @s[scores={bigWitherGrowth=400}] decayed:devour6",
-					"/event entity @s[scores={bigWitherGrowth=600}] decayed:devour7",
-					"/event entity @s[scores={bigWitherGrowth=1000}] decayed:devour8"
+					"/event entity @s[scores={destroyerWitherGrowth=100}] decayed:devour2",
+					"/event entity @s[scores={destroyerWitherGrowth=200}] decayed:devour3",
+					"/event entity @s[scores={destroyerWitherGrowth=300}] decayed:devour4",
+					"/event entity @s[scores={destroyerWitherGrowth=350}] decayed:devour5",
+					"/event entity @s[scores={destroyerWitherGrowth=400}] decayed:devour6",
+					"/event entity @s[scores={destroyerWitherGrowth=600}] decayed:devour7",
+					"/event entity @s[scores={destroyerWitherGrowth=1000}] decayed:devour8"
 				]
 			}
 		}

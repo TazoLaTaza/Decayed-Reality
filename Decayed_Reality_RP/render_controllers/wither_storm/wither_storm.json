@@ -51,7 +51,7 @@
 					"*": "true"
 				}
 			],
-			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (0.8 + (0.5 * query.death_ticks))",
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
 			"materials": [
 				{
 					"wither_storm": "material.default"
@@ -77,7 +77,7 @@
 		},
 		"controller.render.wither_storm.far_heads": {
 			"geometry": "Geometry.far",
-			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (0.8 + (0.5 * query.death_ticks))",
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
 			"materials": [
 				{
 					"*": "material.default"

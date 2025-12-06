@@ -1,6 +1,138 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
+		"animation.debris_vortex.appear6": {
+			"animation_length": 0.0833,
+			"bones": {
+				"vortex2": {
+					"rotation": [2.5, 0, 0]
+				},
+				"vortex5": {
+					"scale": 0.7
+				},
+				"vortex7": {
+					"scale": 0
+				},
+				"vortex8": {
+					"scale": 0
+				},
+				"vortex9": {
+					"scale": 0
+				},
+				"vortex10": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.debris_vortex.rotate": {
+			"loop": true,
+			"bones": {
+				"vortex1": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				},
+				"vortex2": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex6": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex3": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.4", 0]
+				},
+				"vortex5": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.3", 0]
+				},
+				"vortex4": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				},
+				"vortex7": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+				},
+				"vortex8": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				},
+				"vortex9": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.1", 0]
+				},
+				"vortex10": {
+					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+				}
+			}
+		},
+		"animation.wither_storm.far_disable": {
+			"loop": true,
+			"bones": {
+				"wither_storm_head1": {
+					"position": [0, -100000, 0]
+				},
+				"wither_storm_head2": {
+					"position": [0, -100000, 0]
+				},
+				"wither_storm_head3": {
+					"position": [0, -100000, 0]
+				}
+			}
+		},
+		"animation.wither_storm.location": {
+			"loop": true,
+			"animation_length": 16.5,
+			"bones": {
+				"wither_storm": {
+					"position": [20, -377, 56],
+					"scale": 1.3
+				},
+				"wither_storm_far_test": {
+					"position": [20, -377, 56],
+					"scale": 1.3
+				},
+				"glow_locator_beam": {
+					"position": [0, 0, 151.8],
+					"scale": 2
+				},
+				"glow_locator_beam2": {
+					"position": [0, 0, 164.1],
+					"scale": 2
+				},
+				"glow_locator_beam3": {
+					"position": [0, 0, 167],
+					"scale": 2
+				}
+			},
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "decay_aura",
+						"locator": "command_block ",
+						"bind_to_actor": false
+					},
+					{
+						"effect": "storm_debris_vertex",
+						"locator": "command_block",
+						"bind_to_actor": false
+					}
+				]
+			}
+		},
+		"animation.wither_storm.location.severed": {
+			"loop": true,
+			"bones": {
+				"wither_storm_head": {
+					"rotation": [0, 90, 0],
+					"position": [-23, 58, -76],
+					"scale": 7
+				},
+				"wither_storm_head2": {
+					"rotation": [0, 90, 0],
+					"position": [0, 49, 0],
+					"scale": 7
+				},
+				"wither_storm_head3": {
+					"rotation": [0, 90, 0],
+					"position": [-1, 48, -142],
+					"scale": 7
+				}
+			}
+		},
 		"animation.wither_storm.storm_birth": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 16.6667,
@@ -3438,116 +3570,18 @@
 				}
 			}
 		},
-		"animation.debris_vortex.appear6": {
-			"animation_length": 0.0833,
-			"bones": {
-				"vortex2": {
-					"rotation": [2.5, 0, 0]
-				},
-				"vortex5": {
-					"scale": 0.7
-				},
-				"vortex7": {
-					"scale": 0
-				},
-				"vortex8": {
-					"scale": 0
-				},
-				"vortex9": {
-					"scale": 0
-				},
-				"vortex10": {
-					"scale": 0
-				}
-			}
-		},
-		"animation.debris_vortex.rotate": {
+		"animation.wither_storm.particles": {
 			"loop": true,
-			"bones": {
-				"vortex1": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
-				},
-				"vortex2": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
-				},
-				"vortex6": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
-				},
-				"vortex3": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.4", 0]
-				},
-				"vortex5": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.3", 0]
-				},
-				"vortex4": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
-				},
-				"vortex7": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
-				},
-				"vortex8": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
-				},
-				"vortex9": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.1", 0]
-				},
-				"vortex10": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
-				}
-			}
-		},
-		"animation.wither_storm.far_disable": {
-			"loop": true,
-			"bones": {
-				"wither_storm_head1": {
-					"position": [0, -100000, 0]
-				},
-				"wither_storm_head2": {
-					"position": [0, -100000, 0]
-				},
-				"wither_storm_head3": {
-					"position": [0, -100000, 0]
-				}
-			}
-		},
-		"animation.wither_storm.location": {
-			"loop": true,
-			"animation_length": 16.5,
-			"bones": {
-				"wither_storm": {
-					"position": [20, -377, 56],
-					"scale": 1.3
-				},
-				"wither_storm_far_test": {
-					"position": [20, -377, 56],
-					"scale": 1.3
-				},
-				"glow_locator_beam": {
-					"position": [0, 0, 151.8],
-					"scale": 2
-				},
-				"glow_locator_beam2": {
-					"position": [0, 0, 164.1],
-					"scale": 2
-				},
-				"glow_locator_beam3": {
-					"position": [0, 0, 167],
-					"scale": 2
-				}
-			},
+			"animation_length": 38.4167,
 			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "decay_aura",
-						"locator": "command_block ",
-						"bind_to_actor": false
-					},
-					{
-						"effect": "storm_debris_vertex",
-						"locator": "command_block",
-						"bind_to_actor": false
-					}
-				]
+				"0.0": {
+					"effect": "storm_debris_vertex",
+					"locator": "command_block "
+				},
+				"1.7917": {
+					"effect": "decay_aura",
+					"locator": "command_block "
+				}
 			}
 		},
 		"animation.wither_storm.debris_ring": {

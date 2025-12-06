@@ -1,131 +1,297 @@
-// clusterPull v10 — Perfect Cinematic Spiral (MCSM Accurate)
-// ✔ Full manual spiral control
-// ✔ Zero physics hacks
-// ✔ Always collapses
-// ✔ Slow and elegant like Story Mode
-// ✔ No infinite orbiting
-// ✔ No jitter
-// ✔ Smooth vertical alignment
+// clusterPull v4.2 — Decayed Reality (tag-gated, English comments)
 
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 
-const MAX_DIST = 140;
+// ---------------- Vector helpers ----------------
+function len(v) {
+  return Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+function norm(v) {
+  const L = len(v);
+  if (L === 0) return { x: 0, y: 0, z: 0 };
+  return { x: v.x / L, y: v.y / L, z: v.z / L };
+}
+function scale(v, s) {
+  return { x: v.x * s, y: v.y * s, z: v.z * s };
+}
+function clamp(v, min, max) {
+  return v < min ? min : v > max ? max : v;
+}
 
-// Commanded Wither: smaller & tighter funnel
-const CW_SPIRAL = {
-    angleSpeed: 0.12,      // slow rotation
-    shrinkRate: 0.035,     // slow inward collapse
-    baseImpulse: 0.35,     // soft movement toward spiral target
-    verticalLerp: 0.08     // slow vertical convergence
-};
+// Pseudo-random but deterministic value per entity
+function pseudoAngleFromId(id) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
+  return ((hash >>> 0) / 0xffffffff) * Math.PI * 2;
+}
 
-// Dragon: larger, cinematic funnel
-const DR_SPIRAL = {
-    angleSpeed: 0.085,
-    shrinkRate: 0.02,
-    baseImpulse: 0.25,
-    verticalLerp: 0.06
-};
+// ---------------- CONFIG ----------------
+const CLUSTER_MAX_PULL_DISTANCE = 140;
+const CLUSTER_BASE_PULL = 0.4;
+const CLUSTER_MAX_PULL = 0.6;
+const CLUSTER_BEAM_PULL = 0.09;
 
-// Cluster states
-// angle, radius
-const spiralState = new WeakMap();
+const FAR_RADIUS = 5;    // >5: wide orbit
+const INNER_RADIUS = 2;  // ≤2: alignment zone
 
-// Cache eligible clusters
+// Radius where the vortex starts forcing hard collapse toward the core
+const COLLAPSE_RADIUS = 3;
+const COLLAPSE_RANGE = 10;
+const VERTICAL_BASE = 0.05;
+
+// Vertical limits to avoid excessive upward/downward motion
+const VERTICAL_MAX_UP = 0.05;
+const VERTICAL_MAX_DOWN = -0.22;
+
+// Temps to reduce GC churn
+const TMP_RAW = { x: 0, y: 0, z: 0 };
+const TMP_HORIZ = { x: 0, y: 0, z: 0 };
+
+// Per-cluster state
+const clusterState = new WeakMap();
+
+// ---------------- CACHED CLUSTERS ----------------
 system.runInterval(() => {
-    const dim = world.getDimension("overworld");
-    try {
-        cache.shakingClusters = dim.getEntities({
-            type: "decayed:cluster",
-            tags: ["cluster_finished_shaking", "hasfinishedshaking"]
-        });
-    } catch {
-        cache.shakingClusters = [];
-    }
+  const dim = world.getDimension("overworld");
+
+  try {
+    cache.shakingClusters = dim.getEntities({
+      type: "decayed:cluster",
+      tags: ["cluster_finished_shaking"] // only finished-shaking clusters are cached
+    });
+  } catch {
+    cache.shakingClusters = [];
+  }
 }, 20);
 
-// MAIN LOOP — fully manual MCSM-style spiral
+// ---------------- MAIN VORTEX ----------------
 system.runInterval(() => {
-    const dim = world.getDimension("overworld");
+  const overworld = world.getDimension("overworld");
+  if (!overworld) return;
 
-    const storm = dim.getEntities({ families: ["main_wither_storm"] })[0];
-    if (!storm?.isValid?.()) return;
+  // Find the main storm (commanded wither or main dragon)
+  const mainStorm = overworld.getEntities({
+    families: ["main_wither_storm"]
+  })[0];
+  if (!mainStorm || !mainStorm.isValid?.()) return;
 
-    const sLoc = storm.location;
-    const clusters = cache.shakingClusters;
-    if (!clusters?.length) return;
+  const sLoc = mainStorm.location;
+  const clusters = cache.shakingClusters;
+  if (!clusters || clusters.length === 0) return;
 
-    // Choose funnel style
-    let vortex = CW_SPIRAL;
+  // Storm multiplier (commanded vs dragon)
+  let stormMult = 1;
+  try {
+    if (mainStorm.typeId === "minecraft:ender_dragon") {
+      const skin = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
+      if (skin === 1 || skin === 3) stormMult = 2.0;
+    }
+  } catch {}
 
-    if (storm.typeId === "minecraft:ender_dragon") {
-        const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
-        if (skin === 1 || skin === 3) vortex = DR_SPIRAL;
+  // Vertical core position of the vortex (slightly adjusted per model)
+  let vortexY = sLoc.y;
+  try {
+    if (mainStorm.typeId === "minecraft:ender_dragon") {
+      vortexY = sLoc.y + 1;
+    } else if (mainStorm.typeId === "decayed:commanded_wither") {
+      vortexY = sLoc.y - 0.5;
+    }
+  } catch {}
+
+  // Distance at which collapse logic starts blending in
+  const collapseStart = FAR_RADIUS + COLLAPSE_RANGE;
+
+  // Process clusters
+  for (const c of clusters) {
+    if (!c || !c.isValid?.()) continue;
+
+    // Hard filter: only clusters that STILL have the finished-shaking tag are affected
+    if (!c.hasTag("cluster_finished_shaking")) continue;
+
+    const cLoc = c.location;
+
+    // ========= RAW VECTOR =========
+    TMP_RAW.x = sLoc.x - cLoc.x;
+    TMP_RAW.y = vortexY - cLoc.y;
+    TMP_RAW.z = sLoc.z - cLoc.z;
+
+    const dist = len(TMP_RAW);
+    if (!dist || dist > CLUSTER_MAX_PULL_DISTANCE) continue;
+
+    const fullDir = norm(TMP_RAW);
+
+    // ========= HORIZONTAL COMPONENT =========
+    TMP_HORIZ.x = sLoc.x - cLoc.x;
+    TMP_HORIZ.y = 0;
+    TMP_HORIZ.z = sLoc.z - cLoc.z;
+
+    let horizDist = len(TMP_HORIZ);
+
+    // Load cluster state
+    let state = clusterState.get(c);
+    if (!state) {
+      state = { nearTicks: 0, mustMove: false, lastPos: cLoc };
+      clusterState.set(c, state);
     }
 
-    // True "mouth" of the vortex
-    let coreY = sLoc.y - 4;
-    if (storm.typeId === "minecraft:ender_dragon") coreY = sLoc.y - 6;
+    // Track near-core time for extra anti-stuck force
+    if (dist < 6) state.nearTicks++;
+    else state.nearTicks = 0;
 
-    for (const c of clusters) {
-        if (!c?.isValid?.()) continue;
+    // ========= RADIAL DIRECTION (HORIZONTAL) =========
+    let radialDir;
+    if (horizDist < 0.05) {
+      // Avoid pure vertical alignment glitches by forcing a stable orbit direction
+      const baseAngle = pseudoAngleFromId(c.id);
+      const t = system.currentTick * 0.05;
+      const angle = baseAngle + t;
 
-        const cLoc = c.location;
-
-        // compute 3d distance
-        const dx = sLoc.x - cLoc.x;
-        const dy = coreY - cLoc.y;
-        const dz = sLoc.z - cLoc.z;
-
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (!dist || dist > MAX_DIST) continue;
-
-        // Initialize spiral state
-        let st = spiralState.get(c);
-        if (!st) {
-            const angle = Math.random() * Math.PI * 2;
-            const radius = Math.sqrt(dx * dx + dz * dz); // horizontal distance
-            st = { angle, radius };
-            spiralState.set(c, st);
-        }
-
-        // shrink radius (slow collapse)
-        st.radius -= vortex.shrinkRate;
-        if (st.radius < 0) st.radius = 0;
-
-        // rotate smoothly
-        st.angle += vortex.angleSpeed;
-
-        // target point on the spiral curve
-        const targetX = sLoc.x + Math.cos(st.angle) * st.radius;
-        const targetZ = sLoc.z + Math.sin(st.angle) * st.radius;
-
-        // vertical target
-        const targetY = cLoc.y + dy * vortex.verticalLerp;
-
-        // direction to the target point
-        const dirX = targetX - cLoc.x;
-        const dirY = targetY - cLoc.y;
-        const dirZ = targetZ - cLoc.z;
-
-        const mag = Math.sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ) || 1;
-
-        const impulse = {
-            x: (dirX / mag) * vortex.baseImpulse,
-            y: (dirY / mag) * vortex.baseImpulse,
-            z: (dirZ / mag) * vortex.baseImpulse
-        };
-
-        // beam override (slightly stronger inward motion)
-        if (c.hasTag("beam")) {
-            impulse.x *= 1.45;
-            impulse.y *= 1.45;
-            impulse.z *= 1.45;
-        }
-
-        try {
-            c.applyImpulse(impulse);
-        } catch {}
+      radialDir = { x: Math.cos(angle), y: 0, z: Math.sin(angle) };
+      horizDist = 1;
+    } else {
+      radialDir = {
+        x: TMP_HORIZ.x / horizDist,
+        y: 0,
+        z: TMP_HORIZ.z / horizDist
+      };
     }
+
+    const tangentDir = norm({ x: -radialDir.z, y: 0, z: radialDir.x });
+
+    // ========= BASE PHASE SETTINGS =========
+    let orbitW, radialW, pullMag, vertScale;
+
+    if (dist > FAR_RADIUS) {
+      orbitW = 1.0;
+      radialW = 0.35;
+      pullMag = CLUSTER_BASE_PULL * 0.7 * stormMult;
+      vertScale = 0.2;
+    } else if (dist > INNER_RADIUS) {
+      orbitW = 0.7;
+      radialW = 0.8;
+      pullMag = CLUSTER_BASE_PULL * 1.0 * stormMult;
+      vertScale = 0.7;
+    } else {
+      orbitW = 0.1;
+      radialW = 1.1;
+      pullMag = CLUSTER_BASE_PULL * 1.3 * stormMult;
+      vertScale = 1.4;
+    }
+
+    // ========= COLLAPSE CURVE TOWARD CORE =========
+    let collapse = 0;
+    if (dist < collapseStart) {
+      const t = clamp(
+        (collapseStart - dist) / (collapseStart - COLLAPSE_RADIUS),
+        0,
+        1
+      );
+      // smoothstep for a gentle but firm falloff
+      collapse = t * t * (3 - 2 * t);
+    }
+
+    const collapseBoost = 0.9 * collapse;
+    // Push harder toward radial (center) and kill orbit near the core
+    radialW *= 1 + 1.8 * collapseBoost;
+    orbitW *= 1 - 0.85 * collapseBoost;
+    if (orbitW < 0) orbitW = 0;
+
+    // ========= NEAR-CORE UNSTUCK BOOST =========
+    if (state.nearTicks > 40) {
+      radialW *= 1.3;
+      orbitW *= 0.8;
+      vertScale *= 1.25;
+    }
+    if (state.nearTicks > 80) {
+      radialW *= 1.7;
+      orbitW *= 0.4;
+      vertScale *= 1.6;
+    }
+
+    if (pullMag > CLUSTER_MAX_PULL) pullMag = CLUSTER_MAX_PULL;
+
+    // ========= BLENDED HORIZONTAL DIRECTION =========
+    const mixDir = norm({
+      x: radialDir.x * radialW + tangentDir.x * orbitW,
+      y: 0,
+      z: radialDir.z * radialW + tangentDir.z * orbitW
+    });
+
+    // ========= CONTROLLED VERTICAL MOTION TOWARD CORE =========
+    const dyToCore = vortexY - cLoc.y;
+
+    let vy = dyToCore * (VERTICAL_BASE * 1.6) * vertScale;
+    vy = clamp(vy, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+
+    let impulse = {
+      x: mixDir.x * pullMag,
+      y: vy,
+      z: mixDir.z * pullMag
+    };
+
+    // ========= BEAM BOOST =========
+    if (c.hasTag("beam")) {
+      // beams go almost straight toward the 3D center
+      let b = CLUSTER_BEAM_PULL * stormMult;
+      if (dist < FAR_RADIUS) b *= 1.3;
+      if (b > CLUSTER_MAX_PULL * 1.6) b = CLUSTER_MAX_PULL * 1.6;
+      impulse = scale(fullDir, b);
+
+      // still respect vertical limits
+      impulse.y = clamp(impulse.y, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+    }
+
+    // ========= ANTI-STALLED CLUSTERS =========
+    if (Math.abs(impulse.x) < 0.01 && Math.abs(impulse.z) < 0.01) {
+      const angle = pseudoAngleFromId(c.id);
+      const n = 0.08;
+      impulse.x = Math.cos(angle) * n;
+      impulse.z = Math.sin(angle) * n;
+
+      // vertical boost always toward the core, never away from it
+      const signY = Math.sign(dyToCore || fullDir.y || 1);
+      impulse.y += 0.02 * signY;
+
+      state.mustMove = true;
+    }
+
+    // Retry logic if the last tick did not move the cluster enough
+    if (state.mustMove) {
+      impulse.x *= 1.15;
+      impulse.z *= 1.15;
+
+      const signY = Math.sign(dyToCore || fullDir.y || 1);
+      impulse.y += 0.015 * signY;
+    }
+
+    // ========= HARD COLLAPSE VERY CLOSE TO CORE =========
+    if (dist < COLLAPSE_RADIUS * 0.8) {
+      const minCorePull = Math.max(pullMag, 0.32 * stormMult);
+      impulse.x = fullDir.x * minCorePull;
+      impulse.z = fullDir.z * minCorePull;
+
+      let snapVy = dyToCore * 0.18;
+      snapVy = clamp(snapVy, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+      impulse.y = snapVy;
+    }
+
+    // ---------- FINAL VERTICAL LIMIT ----------
+    impulse.y = clamp(impulse.y, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+
+    // ========= APPLY IMPULSE =========
+    const before = c.location;
+    try {
+      c.applyImpulse(impulse);
+    } catch {}
+
+    const after = c.location;
+    const moved =
+      Math.abs(after.x - before.x) +
+      Math.abs(after.y - before.y) +
+      Math.abs(after.z - before.z) >
+      0.001;
+
+    state.mustMove = !moved;
+  }
 }, 2);

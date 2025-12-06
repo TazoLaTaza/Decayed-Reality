@@ -497,7 +497,7 @@
 							]
 						},
 						"queue_command": {
-							"command": "playsound mob.sheep.say @a"
+							"command": "playsound wither.head.beam_regen @a[r=40]"
 						}
 					}
 				]

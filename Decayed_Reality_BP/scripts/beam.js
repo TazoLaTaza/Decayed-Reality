@@ -2,8 +2,8 @@ import { world, system, Player, GameMode } from "@minecraft/server";
 import { createDisplayEntity } from "./clusters/displayEntity.js";
 import { Vec3 } from "./utils/Vec3.js";
 
-const SHORT_DURATION_THRESHOLD = 20;
-const LONG_DURATION_THRESHOLD = 40;
+const SHORT_DURATION_THRESHOLD = 10;
+const LONG_DURATION_THRESHOLD = 20;
 const MAX_BEAM_DISTANCE = 60;
 const CHUNK_RADIUS = 1;
 const COS_THRESHOLD = Math.cos(15 * Math.PI / 180);

@@ -1,0 +1,28 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "decayed:skybox",
+			"materials": {
+				"default": "skybox_large"
+			},
+			"textures": {
+				"default": "textures/environment/overworld_cubemap/sunset_mcsm"
+			},
+			"geometry": {
+				"default": "geometry.skybox"
+			},
+			"animations": {
+				"move": "animation.skybox.move"
+			},
+			"scripts": {
+				"animate": [
+					"move"
+				]
+			},
+			"render_controllers": [
+				"controller.render.default"
+			]
+		}
+	}
+}

@@ -19,6 +19,38 @@
         "USE_UV_ANIM"
       ]
     },
+"skybox_small:entity_alphatest": {
+            "+states": [
+                "EnableStencilTest",
+                "DisableDepthWrite"
+            ],
+            "-defines": ["FANCY"],
+            "depthFunc": "Always",
+            "backFace": {
+                "stencilFunc": "Equal"
+            },
+            "frontFace": {
+                "stencilFunc": "Equal"
+            },
+            "stencilRef": 3
+        },
+        "skybox_large:entity_alphatest": {
+            "+states": [
+                "EnableStencilTest",
+                "StencilWrite",
+                "DisableDepthWrite"
+            ],
+            "-defines": ["FANCY"],
+            "backFace": {
+                "stencilFunc": "Always",
+                "stencilPassOp": "Replace"
+            },
+            "frontFace": {
+                "stencilFunc": "Always",
+                "stencilPassOp": "Replace"
+            },
+            "stencilRef": 3
+        },
     "tractor_beam:entity_beam_additive": {
       "+states": [
         "DisableCulling"

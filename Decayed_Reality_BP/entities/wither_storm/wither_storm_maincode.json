@@ -7,24 +7,15 @@
 			"is_summonable": true,
 			"is_experimental": false,
 			"animations": {
-				"ambience": "controller.animation.wither_storm.ambience",
-				"wind_ambience": "controller.animation.wind_ambience",
-				"wind_devour_ambience": "controller.animation.wind_devour.ambience",
-				"wind_destroyer_ambience": "controller.animation.wind_destroyer.ambience",
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_death": "animation.wither_storm.storm_death",
 				"playdead_c": "controller.animation.wither_storm.playdead",
 				"playdead": "animation.witherstorm.playdead",
 				"wakeup": "animation.witherstorm.wakeup",
-				"flesh_deposits": "animation.flesh_deposit.fall",
-				"bob": "animation.wither_storm.flydown",
-				"dynamic_flight": "animation.wither_storm.dynamic_flight"
+				"flesh_deposits": "animation.flesh_deposit.fall"
 			},
 			"scripts": {
 				"animate": [
-					"ambience",
-					"wind_devour_ambience",
-					"wind_destroyer_ambience",
 					{
 						"storm_birth": "query.skin_id >= 1 && query.is_alive && query.is_chested"
 					},
@@ -69,6 +60,21 @@
 						"play_dead",
 						"devour",
 						"severed"
+					]
+				},
+				"decayed:tentacle_attack": {
+					"type": "enum",
+					"client_sync": true,
+					"default": "Disabled",
+					"values": [
+						"Disabled",
+						"A1",
+						"A2",
+						"A3",
+						"A4",
+						"A5",
+						"B1",
+						"B2"
 					]
 				}
 			}
@@ -158,63 +164,63 @@
 					"triggers": [
 						{
 							"cause": "fly_into_wall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "anvil",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "drowning",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "contact",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "fireworks",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "fall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "falling_block",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "fire_tick",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "stalactite",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "stalagmite",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "charging",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "wither",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "thorns",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "temperature",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"cause": "suffocation",
-							"deals_damage": false
+							"deals_damage": "no"
 						}
 					]
 				},
@@ -962,16 +968,6 @@
 					"time": 18.2
 				}
 			},
-			"decayed:storm_head_spawn": {
-				"minecraft:spawn_entity": {
-					"entities": {
-						"spawn_entity": "decayed:storm_head",
-						"num_to_spawn": 3,
-						"single_use": true,
-						"spawn_event": "decayed:head_mount"
-					}
-				}
-			},
 			"decayed:storm_head_ride_location_devour": {
 				"minecraft:rideable": {
 					"seat_count": 3,
@@ -1171,6 +1167,8 @@
 				"minecraft:mark_variant": {
 					"value": 5
 				}
+			},
+			"decayed:storm_head_spawn": {
 			}
 		},
 		"events": {
@@ -1223,7 +1221,7 @@
 				"queue_command": {
 					"command": [
 						"event entity @e[type=decayed:commanded_wither,c=1] decayed:command_wither_despawn",
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s remove s_l",
 						"tag @s remove s_r"
 					]
@@ -1244,7 +1242,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add wither_storm",
 						"tag @s remove s_l",
 						"tag @s remove s_r"
@@ -1260,6 +1258,13 @@
 					"component_groups": [
 						"decayed:phase4.1",
 						"decayed:storm_head_ride_location_destroyer"
+					]
+				},
+					"queue_command": {
+					"command": [
+						"tag @s remove s_l",
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"remove": {
@@ -1288,10 +1293,11 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"set_property": {
@@ -1314,10 +1320,11 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"set_property": {
@@ -1340,7 +1347,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add devour",
 						"tag @s remove s_l",
 						"tag @s remove s_r"
@@ -1366,10 +1373,11 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"set_property": {
@@ -1392,11 +1400,12 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add big",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve_important @a"
 					]
 				},
 				"set_property": {
@@ -1419,11 +1428,12 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add big",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"set_property": {
@@ -1446,11 +1456,12 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add big",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"set_property": {
@@ -1473,11 +1484,12 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add big",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"set_property": {
@@ -1500,11 +1512,12 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add big",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"set_property": {
@@ -1527,11 +1540,12 @@
 				},
 				"queue_command": {
 					"command": [
-						"scoreboard objectives add bigWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
 						"tag @s add big",
 						"tag @s add devour",
 						"tag @s remove s_l",
-						"tag @s remove s_r"
+						"tag @s remove s_r",
+						"playsound mob.wither_storm.evolve_important @a"
 					]
 				},
 				"set_property": {
@@ -2057,6 +2071,7 @@
 						"tag @s add splitted",
 						"tag @s add big",
 						"playsound ambience.storm_rise2 @a",
+						"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
 						"summon decayed:severed_config ~ ~ ~ ~ ~ s_l",
 						"summon decayed:severed_config ~ ~ ~ ~ ~ s_r",
 						"summon decayed:severed_config ~ ~ ~ ~ ~ direction",
@@ -2091,7 +2106,9 @@
 				"queue_command": {
 					"command": [
 						"tag @s add splitted",
-						"tag @s add big"
+						"tag @s add big",
+						"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"add": {
@@ -2121,7 +2138,9 @@
 				"queue_command": {
 					"command": [
 						"tag @s add splitted",
-						"tag @s add big"
+						"tag @s add big",
+						"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"add": {
@@ -2151,7 +2170,9 @@
 				"queue_command": {
 					"command": [
 						"tag @s add splitted",
-						"tag @s add big"
+						"tag @s add big",
+						"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"add": {
@@ -2181,7 +2202,9 @@
 				"queue_command": {
 					"command": [
 						"tag @s add splitted",
-						"tag @s add big"
+						"tag @s add big",
+												"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"add": {
@@ -2211,7 +2234,8 @@
 				"queue_command": {
 					"command": [
 						"tag @s add splitted",
-						"tag @s add big"
+						"tag @s add big",
+						"playsound mob.wither_storm.evolve @a"
 					]
 				},
 				"add": {
@@ -2241,7 +2265,9 @@
 				"queue_command": {
 					"command": [
 						"tag @s add splitted",
-						"tag @s add big"
+						"tag @s add big",
+												"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
+						"playsound mob.wither_storm.evolve_important @a"
 					]
 				},
 				"add": {
@@ -2317,7 +2343,42 @@
 						"devour:vortex_ring_level5"
 					]
 				}
-			}
+			},
+			  "decayed:tentacle_attack_a1": {
+    "set_property": {
+      "decayed:tentacle_attack": "A1"
+    }
+  },
+  "decayed:tentacle_attack_a2": {
+    "set_property": {
+      "decayed:tentacle_attack": "A2"
+    }
+  },
+  "decayed:tentacle_attack_a3": {
+    "set_property": {
+      "decayed:tentacle_attack": "A3"
+    }
+  },
+  "decayed:tentacle_attack_a4": {
+    "set_property": {
+      "decayed:tentacle_attack": "A4"
+    }
+  },
+  "decayed:tentacle_attack_a5": {
+    "set_property": {
+      "decayed:tentacle_attack": "A5"
+    }
+ },
+   "decayed:tentacle_attack_b1": {
+    "set_property": {
+      "decayed:tentacle_attack": "B1"
+    }
+ },
+   "decayed:tentacle_attack_b2": {
+    "set_property": {
+      "decayed:tentacle_attack": "B2"
+    }
+ }
 		}
 	}
 }

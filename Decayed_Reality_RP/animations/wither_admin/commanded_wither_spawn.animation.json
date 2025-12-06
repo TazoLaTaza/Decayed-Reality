@@ -432,7 +432,8 @@
 					},
 					{
 						"effect": "death_sparks_admin",
-						"locator": "absorption"
+						"locator": "absorption",
+						"bind_to_actor": false
 					},
 					{
 						"effect": "death_shockwave",
@@ -1770,7 +1771,7 @@
 		},
 		"animation.wither_admin.ambience": {
 			"loop": true,
-			"animation_length": 12,
+			"animation_length": 14.75,
 			"sound_effects": {
 				"0.0": {
 					"effect": "ambient"

@@ -503,7 +503,7 @@
 				"suffocate_time": 0
 			},
 			"minecraft:loot": {
-				"table": "loot_tables/entities/commanded_wither.json"
+				"table": "loot_tables/entities/wither_admin.json"
 			},
 			"minecraft:can_fly": {},
 			"minecraft:fire_immune": {},
@@ -522,12 +522,6 @@
 				]
 			},
 			"minecraft:behavior.hurt_by_target": {
-				"priority": 1
-			},
-			"minecraft:behavior.wither_random_attack_pos_goal": {
-				"priority": 3
-			},
-			"minecraft:behavior.wither_target_highest_damage": {
 				"priority": 1
 			},
 			"minecraft:type_family": {
@@ -648,6 +642,7 @@
 						"queue_command": {
 							"command": [
 								"scoreboard objectives add smallWitherGrowth dummy WitherstormGrowth",
+						        "playsound mob.wither_storm.evolve @a[rm=100]",
 								"summon decayed:storm_explosion_mini ~ ~-2 ~",
 				                "weather thunder 1"
 							]
@@ -706,6 +701,7 @@
 							"command": [
 								"camerashake add @a[r=64] 0.3 7 positional",
 								"music stop 4",
+								"playsound mob.wither_storm.death @a[r=100]",
 								"scoreboard objectives remove smallWitherGrowth",
 								"scoreboard objectives remove ItemCountGrowth"
 							]
