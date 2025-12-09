@@ -12,7 +12,6 @@ import "./clusters/floatingChunks";
 import "./amulet";
 import "./SpawningStructures";
 import "./customComponents/onInteract";
-import "./customComponents/onPlayerDestroy";
 import "./customComponents/itemTriggers";
 
 // split systems

@@ -35,16 +35,17 @@
 				"size": ["3/variable.particle_age*4", "( 1+variable.particle_age*2 ) * v.particle_age"],
 				"facing_camera_mode": "lookat_xyz",
 				"uv": {
-					"texture_width": 16,
-					"texture_height": 64,
-					"flipbook": {
-						"base_UV": [0, 0],
-						"size_UV": [16, 8],
-						"step_UV": [16, 0],
-						"frames_per_second": 1,
-						"loop": true
-					}
-				}
+                                        "texture_width": 16,
+                                        "texture_height": 64,
+                                        "flipbook": {
+                                                "base_UV": [0, 0],
+                                                "size_UV": [16, 8],
+                                                "step_UV": [16, 0],
+                                                "max_frame": 1,
+                                                "frames_per_second": 1,
+                                                "loop": true
+                                        }
+                                }
 			},
 			"minecraft:particle_appearance_tinting": {
 				"color": {

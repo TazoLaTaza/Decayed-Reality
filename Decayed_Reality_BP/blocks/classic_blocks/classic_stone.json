@@ -2,7 +2,10 @@
     "format_version": "1.21.110",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:classic_stone"
+            "identifier": "decayed:classic_stone",
+            "menu_category": {
+                "category": "construction"
+            }
         },
         "components": {
             "minecraft:destructible_by_mining": {
@@ -66,8 +69,11 @@
                     "render_method": "opaque"
                 }
             },
-                        "minecraft:geometry": "minecraft:geometry.full_block",
-            "tag:stone": {}
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "tag:stone": {},
+            "minecraft:creative_category": {
+                "category": "construction"
+            }
         },
         "permutations": []
     }
