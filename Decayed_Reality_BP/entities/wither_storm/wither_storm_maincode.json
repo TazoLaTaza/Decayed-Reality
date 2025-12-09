@@ -59,9 +59,9 @@
 				"decayed:tentacle_attack": {
 					"type": "enum",
 					"client_sync": true,
-					"default": "Disabled",
+					"default": "disabled",
 					"values": [
-						"Disabled",
+						"disabled",
 						"A1",
 						"A2",
 						"A3",
@@ -1200,6 +1200,31 @@
 						"decayed:wither_storm_entity",
 						"decayed:storm_birth",
 						"decayed:phase4",
+						"decayed:storm_head_ride_location_destroyer",
+						"decayed:storm_gravity_off"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"dragon_death",
+						"dragon_flying",
+						"dragon_sitting",
+						"ender_dragon"
+					]
+				},
+				"queue_command": {
+					"command": [
+						"event entity @e[type=decayed:commanded_wither,c=1] decayed:command_wither_despawn",
+						"scoreboard objectives add destroyerWitherGrowth dummy WitherstormGrowthDestroyer",
+						"tag @s remove s_l",
+						"tag @s remove s_r"
+					]
+				}
+			},
+			"decayed:wither_storm_entity_respawn": {
+				"add": {
+					"component_groups": [
+						"decayed:wither_storm_entity",
 						"decayed:storm_head_ride_location_destroyer",
 						"decayed:storm_gravity_off"
 					]

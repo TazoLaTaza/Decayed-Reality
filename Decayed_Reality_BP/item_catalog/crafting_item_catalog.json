@@ -310,6 +310,15 @@
               "decayed:redstone_heart", "decayed:command_block",
               "decayed:command_block_prototype", "decayed:marilla"
             ]
+          },
+            {
+            "group_identifier" : {
+              "icon" : "decayed:asphalt_stairs",
+              "name" : "decayed:itemGroup.name.stairs"
+            },
+            "items" : [
+              "decayed:asphalt_stairs"
+            ]
           }
         ]
       }

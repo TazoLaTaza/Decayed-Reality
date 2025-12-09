@@ -22,9 +22,7 @@
 						{
 							"phase4_idle": "query.all_animations_finished"
 						}
-					],
-					"blend_transition": 0.1,
-					"blend_via_shortest_path": true
+					]
 				},
 				"birth": {
 					"animations": [
@@ -34,9 +32,7 @@
 						{
 							"phase4_idle": "!query.is_chested"
 						}
-					],
-					"blend_transition": 0.1,
-					"blend_via_shortest_path": true
+					]
 				},
 				"phase4_idle": {
 					"animations": [

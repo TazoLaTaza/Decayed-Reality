@@ -214,16 +214,22 @@ function processThreat(overworld, threatInfo, tick) {
       const norm = Math.sqrt(dirx*dirx + dirz*dirz) || 1;
       dirx /= norm; dirz /= norm;
 
-      // dynamic flee distance scaled by variant
-      const baseFlee = FLEE_DISTANCE_MIN + Math.random() * (FLEE_DISTANCE_MAX - FLEE_DISTANCE_MIN);
-      let FLEE_DISTANCE = baseFlee;
-      if (threatInfo.type === "dragon") {
-        const variant = threatInfo.variant ?? 0;
-        FLEE_DISTANCE = baseFlee + variant * 2; // strong scaling for dragon
-      } else if (threatInfo.type === "wither") {
-        const variant = threatInfo.variant ?? 0;
-        FLEE_DISTANCE = baseFlee + variant * 0.5; // mild scaling for wither
-      }
+const baseFlee =
+  FLEE_DISTANCE_MIN +
+  Math.random() * (FLEE_DISTANCE_MAX - FLEE_DISTANCE_MIN);
+
+let FLEE_DISTANCE = baseFlee;
+
+if (threatInfo.type === "dragon") {
+  const variant = threatInfo.variant ?? 0;
+  // Triple the flee distance for the Wither Storm (ender dragon forms)
+  FLEE_DISTANCE = (baseFlee + variant * 2) * 3;
+} else if (threatInfo.type === "wither") {
+  const variant = threatInfo.variant ?? 0;
+  // Commanded Wither keeps the original, smaller scaling
+  FLEE_DISTANCE = baseFlee + variant * 0.5;
+}
+
 
       if (dist >= FLEE_DISTANCE) continue; // already far enough
 

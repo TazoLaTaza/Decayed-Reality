@@ -1,4 +1,4 @@
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 
 // -------------------- Severed / orbiting side dragons --------------------
@@ -19,6 +19,112 @@ const orbitConfig = {
 
 const dragonPhases = new Map();
 
+// -------------------- Rage + amulet target helpers --------------------
+
+const RAGE_STOP_DISTANCE = 100; // distance at which rage pursuit stops and normal behavior resumes
+
+function playerHasAmulet(player) {
+  try {
+    const inv = player.getComponent("minecraft:inventory");
+    const container = inv?.container;
+    if (!container) return false;
+    for (let i = 0; i < container.size; i++) {
+      const item = container.getItem(i);
+      if (!item) continue;
+      if (item.typeId === "decayed:amulet") return true;
+    }
+  } catch {}
+  return false;
+}
+
+function isAmuletItemEntity(entity) {
+  if (!entity || !entity.isValid?.()) return false;
+  // Check by item stack id and/or custom name tag "Amulet"
+  try {
+    const itemComp = entity.getComponent("minecraft:item");
+    const stack = itemComp?.itemStack;
+    if (stack && stack.typeId === "decayed:amulet") return true;
+  } catch {}
+  try {
+    const nameComp = entity.getComponent("minecraft:nameable");
+    const tag = nameComp?.nameTag;
+    if (tag && tag.trim() === "Amulet") return true;
+  } catch {}
+  return false;
+}
+
+/**
+ * Chooses the current target for a storm dragon.
+ * Priority: players/items with an amulet, otherwise closest player.
+ */
+function findDragonTarget(dragon, players) {
+  if (!players.length) return null;
+
+  const dLoc = dragon.location;
+  const dim = dragon.dimension ?? world.getDimension("overworld");
+
+  /** @type {{ entity: any, distSq: number } | null} */
+  let bestAmuletTarget = null;
+
+  // 1) Players carrying the amulet
+  for (const p of players) {
+    if (!p || !p.isValid?.()) continue;
+    if (!playerHasAmulet(p)) continue;
+    const dx = p.location.x - dLoc.x;
+    const dy = p.location.y - dLoc.y;
+    const dz = p.location.z - dLoc.z;
+    const distSq = dx * dx + dy * dy + dz * dz;
+    if (!bestAmuletTarget || distSq < bestAmuletTarget.distSq) {
+      bestAmuletTarget = { entity: p, distSq };
+    }
+  }
+
+  // 2) Dropped amulet items around the dragon
+  try {
+    const searchRadius = 160; // generous, but still bounded
+    const items = dim.getEntities({
+      type: "minecraft:item",
+      location: dLoc,
+      maxDistance: searchRadius
+    });
+    for (const it of items) {
+      if (!it || !it.isValid?.()) continue;
+      if (!isAmuletItemEntity(it)) continue;
+      const dx = it.location.x - dLoc.x;
+      const dy = it.location.y - dLoc.y;
+      const dz = it.location.z - dLoc.z;
+      const distSq = dx * dx + dy * dy + dz * dz;
+      if (!bestAmuletTarget || distSq < bestAmuletTarget.distSq) {
+        bestAmuletTarget = { entity: it, distSq };
+      }
+    }
+  } catch {}
+
+  if (bestAmuletTarget) {
+    return bestAmuletTarget;
+  }
+
+  // 3) Fallback: closest player
+  let closestPlayer = null;
+  let closestDistanceSq = Infinity;
+
+  for (const p of players) {
+    if (!p || !p.isValid?.()) continue;
+    const dx = p.location.x - dLoc.x;
+    const dy = p.location.y - dLoc.y;
+    const dz = p.location.z - dLoc.z;
+    const distSq = dx * dx + dy * dy + dz * dz;
+    if (distSq < closestDistanceSq) {
+      closestDistanceSq = distSq;
+      closestPlayer = p;
+    }
+  }
+
+  if (!closestPlayer) return null;
+
+  return { entity: closestPlayer, distSq: closestDistanceSq };
+}
+
 system.runInterval(() => {
   const dragons = cache.dragons;
   const rightBaseEntity = cache.s_r2[0];
@@ -29,7 +135,7 @@ system.runInterval(() => {
 
   for (const dragon of dragons) {
     if (!dragon || !dragon.isValid?.()) continue;
-    if (dragon.hasTag("devour") || dragon.hasTag("splitted")) continue;
+    if (dragon.hasTag("devour") || dragon.hasTag("splitted") || dragon.hasTag("rage")) continue;
 
     let origin;
     let frequency;
@@ -84,11 +190,6 @@ function runVariantRide(dragon, variant) {
     case variant === 15:
       dragon.runCommand(
         "ride @e[type=decayed:storm_head,name=bm2,c=1] start_riding @s"
-      );
-      break;
-    case variant >= 16 && variant <= 22:
-      dragon.runCommand(
-        "ride @e[type=decayed:storm_head,name=bm1,c=1] start_riding @s"
       );
       break;
     default:
@@ -166,7 +267,7 @@ system.runInterval(() => {
   t += TIME_SCALE;
 }, 1);
 
-// -------------------- Dragon pursue nearest player --------------------
+// -------------------- Dragon pursue nearest player (with rage + amulet logic) --------------------
 
 const MAX_DISTANCE = 90;
 const PURSUE_UNTIL_DISTANCE = 50;
@@ -191,41 +292,17 @@ system.runInterval(() => {
   for (const dragon of dragons) {
     if (!dragon || !dragon.isValid?.()) continue;
 
-    let closestPlayer = null;
-    let closestDistanceSq = Infinity;
+    const targetInfo = findDragonTarget(dragon, players);
+    if (!targetInfo) continue;
 
-    for (const player of players) {
-      if (!player || !player.isValid?.()) continue;
-      const dx = player.location.x - dragon.location.x;
-      const dy = player.location.y - dragon.location.y;
-      const dz = player.location.z - dragon.location.z;
-      const distSq = dx * dx + dy * dy + dz * dz;
-      if (distSq < closestDistanceSq) {
-        closestDistanceSq = distSq;
-        closestPlayer = player;
-      }
-    }
+    const target = targetInfo.entity;
+    const distSq = targetInfo.distSq;
 
-    if (!closestPlayer) continue;
+    const dx = target.location.x - dragon.location.x;
+    const dy = target.location.y - dragon.location.y;
+    const dz = target.location.z - dragon.location.z;
 
-    const distSq = closestDistanceSq;
-    const inStartRange = distSq <= MAX_DISTANCE * MAX_DISTANCE;
-    const inEndRange = distSq <= PURSUE_UNTIL_DISTANCE * PURSUE_UNTIL_DISTANCE;
-    const id = dragon.id;
-
-    if (!inStartRange && !pursuingDragons.has(id)) {
-      pursuingDragons.add(id);
-    }
-
-    if (pursuingDragons.has(id) && inEndRange) {
-      pursuingDragons.delete(id);
-      continue;
-    }
-    if (!pursuingDragons.has(id)) continue;
-
-    const dx2 = closestPlayer.location.x - dragon.location.x;
-    const dz2 = closestPlayer.location.z - dragon.location.z;
-    const targetYaw = (Math.atan2(-dx2, dz2) * 180) / Math.PI;
+    const targetYaw = (Math.atan2(-dx, dz) * 180) / Math.PI;
     const rot = dragon.getRotation();
     const currentYaw = rot.y;
     const pitch = rot.x;
@@ -239,8 +316,47 @@ system.runInterval(() => {
 
     dragon.setRotation({ x: pitch, y: newYaw });
 
+    const dist = Math.sqrt(distSq);
+    const id = dragon.id;
+    const isRaging = dragon.hasTag("rage");
+
+    // Rage: ignore cinematic distance scaling and charge straight
+    if (isRaging && dist > RAGE_STOP_DISTANCE) {
+      pursuingDragons.delete(id); // let rage ignore the normal pursue state
+
+      const yawRad = (newYaw * Math.PI) / 180;
+      const dirX = -Math.sin(yawRad);
+      const dirZ = Math.cos(yawRad);
+      const loc = dragon.location;
+
+      // Slightly faster than normal move to feel aggressive
+      const rageMove = MOVE_AMOUNT * 1.3;
+
+      const newPos = {
+        x: loc.x + dirX * rageMove,
+        y: loc.y,
+        z: loc.z + dirZ * rageMove
+      };
+
+      dragon.teleport(newPos);
+      continue;
+    }
+
+    // Normal cinematic pursue behavior
+    const inStartRange = distSq <= MAX_DISTANCE * MAX_DISTANCE;
+    const inEndRange = distSq <= PURSUE_UNTIL_DISTANCE * PURSUE_UNTIL_DISTANCE;
+
+    if (!inStartRange && !pursuingDragons.has(id)) {
+      pursuingDragons.add(id);
+    }
+
+    if (pursuingDragons.has(id) && inEndRange) {
+      pursuingDragons.delete(id);
+      continue;
+    }
+    if (!pursuingDragons.has(id)) continue;
+
     if (Math.abs(yawDiff) < 2) {
-      const dist = Math.sqrt(distSq);
       let scale =
         (dist - PURSUE_UNTIL_DISTANCE) / (MAX_DISTANCE - PURSUE_UNTIL_DISTANCE);
       scale = Math.max(0, Math.min(1, scale));
