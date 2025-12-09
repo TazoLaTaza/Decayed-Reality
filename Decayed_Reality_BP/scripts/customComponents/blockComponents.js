@@ -98,18 +98,6 @@ const blockComponents = [
     }
 },
 {
-    id: "decayed:conduit",
-    data: {}
-},
-{
-    id: "decayed:fluid_conduit",
-    data: {}
-},
-{
-    id: "decayed:command_block",
-    data: {}
-},
-{
     id: "decayed:fire_behavior",
     data: {
         onTick(event) {

@@ -3,6 +3,9 @@
     "minecraft:block": {
         "description": {
             "identifier": "decayed:missing_poster_c",
+            "menu_category": {
+                "category": "construction"
+            },
             "traits": {
                 "minecraft:placement_direction": {
                     "enabled_states": [
@@ -46,7 +49,10 @@
                     "render_method": "alpha_test"
                 }
             },
-            "minecraft:geometry": "geometry.missing_poster_c"
+            "minecraft:geometry": "geometry.missing_poster_c",
+            "minecraft:creative_category": {
+                "category": "construction"
+            }
         },
         "permutations": [
             {
