@@ -10,15 +10,15 @@
 		},
 		"components": {
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 15,
-				"max_particles": 200
+				"spawn_rate": 5,
+				"max_particles": 100
 			},
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 3
 			},
-			"minecraft:emitter_shape_box": {
+			"minecraft:emitter_shape_sphere": {
 				"offset": [0, 5, 0],
-				"half_dimensions": [10, 0, 10],
+				"radius": 4,
 				"direction": ["Math.random(-1, 1)", "-1.2-Math.random(0, 1)", "Math.random(-1, 1)"]
 			},
 			"minecraft:particle_lifetime_expression": {

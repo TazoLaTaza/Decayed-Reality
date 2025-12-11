@@ -14,7 +14,7 @@
 			"scripts": {
 				"animate": [
 					{
-						"witherdash": "query.health > 1"
+						"witherdash": "query.health > 1 && query.mark_variant<=15"
 					},
 					{
 						"spawn_cluster": "query.health > 1 && query.variant==1"

@@ -2036,14 +2036,6 @@
 					]
 				}
 			},
-			"decayed:head_mount": {
-				"queue_command": {
-					"command": [
-						"ride @e[type=decayed:storm_head] start_riding @e[type=ender_dragon,c=1] teleport_rider"
-					],
-					"target": "self"
-				}
-			},
 			"decayed:pulse_heartbeat": {
 				"add": {
 					"component_groups": [

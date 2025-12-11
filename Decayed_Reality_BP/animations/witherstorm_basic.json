@@ -13,13 +13,13 @@
 					"/ride @s summon_rider decayed:storm_head head_inactive",
 					"/ride @s summon_rider decayed:storm_head head_inactive"
 				],
-				"5.01": [
+				"5.001": [
 					"/effect @e[type=decayed:storm_head] invisibility 1000 1 true"
 				],
-				"18.0": [
+				"16.0": [
 					"/event entity @e[type=decayed:storm_head] head_active"
 				],
-				"18.2": [
+				"16.2": [
 					"/effect @e[type=decayed:storm_head] clear"
 				]
 			}

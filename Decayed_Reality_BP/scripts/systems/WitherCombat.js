@@ -7,7 +7,7 @@ import { Vec3 } from "../utils/Vec3.js";
 // DASH CONFIG
 // ---------------------------------------------------------------------
 
-const DASH_TICK_INTERVAL = 2; // every 2 ticks (~0.1s)
+const DASH_TICK_INTERVAL = 20; // every 2 ticks (~0.1s)
 
 // Base automatic dash cooldowns (all dash types)
 const DASH_MIN_DELAY = 20;  // ~1s
@@ -48,10 +48,6 @@ function randomInt(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-/**
- * Chooses dash type based on nearest target relative to wither view.
- * Returns { dashType } or null.
- */
 function chooseDashTypeForWither(w) {
   if (!w || !w.isValid?.()) return null;
   const dim = w.dimension;

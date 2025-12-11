@@ -63,7 +63,7 @@ system.runInterval(() => {
   } catch {
     cache.shakingClusters = [];
   }
-}, 20);
+}, 8);
 
 // ---------------- MAIN VORTEX ----------------
 system.runInterval(() => {

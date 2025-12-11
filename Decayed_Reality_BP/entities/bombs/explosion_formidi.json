@@ -32,11 +32,8 @@
 					{"trigger": {
 						"event": "minecraft:explode",
 						"target": "self"
-					}}
-				]
-			},
-			"minecraft:explode": {
-				"queue_command": {
+					},
+								"queue_command": {
 					"command": [
 						"playsound block.formidibomb.explode @a[r=100]",
 						"playsound block.bomb_ringing.aftermath @a[r=100]",
@@ -53,7 +50,10 @@
 						"particle decayed:fbomb_smoke ~~~",
 						"particle decayed:fbomb_blast ~~~"
 					]
-				},
+				}}
+				]
+			},
+			"minecraft:explode": {
 			    "add": {
 					"component_groups": [
 						"minecraft:exploding"

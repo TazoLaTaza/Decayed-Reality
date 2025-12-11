@@ -60,6 +60,7 @@
 			},
 			"scripts": {
 				"pre_animation": [
+				    "variable.tentacle_mode = query.property('decayed:tentacle_attack');",
 					"variable.flap_time = query.wing_flap_position * 360.0;",
 					"variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",
 					"variable.rotation_factor = (variable.base_rotation * variable.base_rotation + variable.base_rotation * 114.6) * 2.87;",

@@ -6,21 +6,20 @@
   "states": {
     "idle": {
       "transitions": [
-        { "attackA1": "query.property('decayed:tentacle_attack') == 'A1'" },
-        { "attackA2": "query.property('decayed:tentacle_attack') == 'A2'" },
-        { "attackA3": "query.property('decayed:tentacle_attack') == 'A3'" },
-        { "attackA4": "query.property('decayed:tentacle_attack') == 'A4'" },
-        { "attackA5": "query.property('decayed:tentacle_attack') == 'A5'" },
-	    { "attackB1": "query.property('decayed:tentacle_attack') == 'B1'" },
-        { "attackB2": "query.property('decayed:tentacle_attack') == 'B2'" }
+      { "attackA1": "v.tentacle_mode == 'A1'" },
+      { "attackA2": "v.tentacle_mode == 'A2'" },
+      { "attackA3": "v.tentacle_mode == 'A3'" },
+      { "attackA4": "v.tentacle_mode == 'A4'" },
+      { "attackA5": "v.tentacle_mode == 'A5'" },
+      { "attackB1": "v.tentacle_mode == 'B1'" },
+      { "attackB2": "v.tentacle_mode == 'B2'" }
       ],
       "blend_transition": 0.3
     },
-
     "attackA1": {
       "animations": [ "tentacle_attack_destroyerA1" ],
       "transitions": [
-        { "idle": "query.any_animation_finished" }
+        { "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'" }
       ],
       "blend_transition": 0.2
     },
@@ -28,7 +27,7 @@
     "attackA2": {
       "animations": [ "tentacle_attack_destroyerA2" ],
       "transitions": [
-        { "idle": "query.any_animation_finished" }
+        { "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'" }
       ],
       "blend_transition": 0.2
     },
@@ -36,7 +35,7 @@
     "attackA3": {
       "animations": [ "tentacle_attack_destroyerA3" ],
       "transitions": [
-        { "idle": "query.any_animation_finished" }
+        { "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'" }
       ],
       "blend_transition": 0.2
     },
@@ -44,7 +43,7 @@
     "attackA4": {
       "animations": [ "tentacle_attack_destroyerA4" ],
       "transitions": [
-        { "idle": "query.any_animation_finished" }
+        { "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'" }
       ],
       "blend_transition": 0.2
     },
@@ -52,21 +51,21 @@
     "attackA5": {
       "animations": [ "tentacle_attack_destroyerA5" ],
       "transitions": [
-        { "idle": "query.any_animation_finished" }
+        { "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'" }
       ],
       "blend_transition": 0.2
     },
     "attackB1": {
       "animations": [ "big_left_tentacle_attack" ],
       "transitions": [
-        { "idle": "query.any_animation_finished" }
+        { "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'" }
       ],
       "blend_transition": 0.2
     },
     "attackB2": {
       "animations": [ "big_right_tentacle_attack" ],
       "transitions": [
-        { "idle": "query.any_animation_finished" }
+        { "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'" }
       ],
       "blend_transition": 0.2
     }
