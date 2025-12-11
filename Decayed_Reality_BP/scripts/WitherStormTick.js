@@ -67,7 +67,27 @@ const STAGES = [
   [132, "decayed:stage1.9"],
   [148, "decayed:stage2.0"],
   [152, "decayed:stage2.1"],
-  [160, "decayed:destroyer_stage"]
+  [155, "decayed:stage2.2"],
+  [161, "decayed:stage2.3"],
+  [170, "decayed:stage2.4"],
+  [180, "decayed:stage2.5"],
+  [195, "decayed:stage2.6"],
+  [209, "decayed:stage2.7"],
+  [214, "decayed:stage2.8"],
+  [218, "decayed:stage2.8"],
+  [222, "decayed:stage2.9"],
+  [228, "decayed:stage3.0"],
+  [232, "decayed:stage3.1"],
+  [235, "decayed:stage3.2"],
+  [268, "decayed:stage3.3"],
+  [270, "decayed:stage3.4"],
+  [290, "decayed:stage3.5"],
+  [295, "decayed:stage3.6"],
+  [309, "decayed:stage3.7"],
+  [314, "decayed:stage3.8"],
+  [328, "decayed:stage3.8"],
+  [332, "decayed:stage3.9"],
+  [400, "decayed:destroyer_stage"]
 ];
 
 // Triggered ONLY when entity is the main_wither_storm AND skin_id = 1

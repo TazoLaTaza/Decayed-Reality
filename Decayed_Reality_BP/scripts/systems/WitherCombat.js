@@ -1,118 +1,71 @@
 // -------------------- Commanded Wither Dash + Combat --------------------
 import { system, world } from "@minecraft/server";
+import { cache } from "./cache";
 import { Vec3 } from "../utils/Vec3.js";
 
-export const overworld = world.getDimension("overworld");
+// ---------------------------------------------------------------------
+// DASH CONFIG
+// ---------------------------------------------------------------------
 
-export const cache = {
-  players: [],
-  dragons: [],
-  commandedWithers: [],
-  s_r2: [],
-  s_l2: [],
-  directionHelpers: []
-};
+const DASH_TICK_INTERVAL = 2; // every 2 ticks (~0.1s)
 
-const DASH_MIN_DELAY = 40;
-const DASH_MAX_DELAY = 200;
-const DASH_MIN_DURATION = 18;
-const DASH_MAX_DURATION = 26;
+// Base automatic dash cooldowns (all dash types)
+const DASH_MIN_DELAY = 20;  // ~1s
+const DASH_MAX_DELAY = 80;  // ~4s
 
-const DASH_FORCE = 4.2;        // main impulse strength
-const SIDE_FORCE = 5.4;        // side dash strength
-const UP_FORCE = 0.22;         // slight lift to avoid ground snag
+// Side dash duration (snappier)
+const DASH_MIN_DURATION = 10;
+const DASH_MAX_DURATION = 18;
 
-const activeWithers = new Set();
-const dashState = new Map();
+// Forward dash duration (smoother, more glide)
+const FORWARD_DASH_MIN_DURATION = 22;
+const FORWARD_DASH_MAX_DURATION = 32;
 
-// Cubic ease-in-out for smooth dash acceleration / deceleration
+// Movement per tick at peak ease (blocks/tick)
+const DASH_STEP_FORWARD = 0.85; // lower → smoother movement, less jerk
+const DASH_STEP_SIDE = 1.2;     // sides stay snappy
+
+// Vertical arc per tick at peak ease
+const UP_STEP_FORWARD = 0.12;
+const UP_STEP_SIDE = 0.12;
+
+// Internal state
+const activeWithers = new Set(); // withers that currently have a Molang target
+const dashState = new Map();     // id -> { entity, startTick, duration, type }
+
+// ---------------------------------------------------------------------
+// HELPERS
+// ---------------------------------------------------------------------
+
 function easeInOut(t) {
+  // Cubic ease-in-out
   return t < 0.5
     ? 4 * t * t * t
     : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-// Track when commanded withers have a target (Molangi → script events)
-system.afterEvents.scriptEventReceive.subscribe(ev => {
-  const src = ev.sourceEntity;
-  if (!src || !src.isValid?.()) return;
+function randomInt(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
 
-  if (ev.id === "decayed:wither_has_target") {
-    activeWithers.add(src.id);
-  } else if (ev.id === "decayed:wither_lost_target") {
-    activeWithers.delete(src.id);
-  }
-});
+/**
+ * Chooses dash type based on nearest target relative to wither view.
+ * Returns { dashType } or null.
+ */
+function chooseDashTypeForWither(w) {
+  if (!w || !w.isValid?.()) return null;
+  const dim = w.dimension;
+  if (!dim) return null;
 
-// ------------------------- DASH LOOP -------------------------
-system.runInterval(() => {
-  const withers = cache.commandedWithers;
-  if (!withers.length) return;
-
-  for (const w of withers) {
-    if (!w || !w.isValid?.()) continue;
-
-    const id = w.id;
-
-    // ------------------------- UPDATE ACTIVE DASH -------------------------
-    if (dashState.has(id)) {
-      const info = dashState.get(id);
-      const elapsed = system.currentTick - info.startTick;
-      const t = elapsed / info.duration;
-
-      if (t >= 1) {
-        dashState.delete(id);
-        continue;
-      }
-
-      const eased = easeInOut(t);
-      const fwd = w.getViewDirection();
-
-      // Compute dash direction
-      let dir;
-      if (info.type === "forward") {
-        dir = { x: fwd.x, y: fwd.y + UP_FORCE, z: fwd.z };
-      } else if (info.type === "left") {
-        dir = { x: -fwd.z, y: 0.15, z: fwd.x };
-      } else {
-        dir = { x: fwd.z, y: 0.15, z: -fwd.x };
-      }
-
-      const mag = (info.type === "forward" ? DASH_FORCE : SIDE_FORCE) * eased;
-
-      try {
-        w.applyImpulse({
-          x: dir.x * mag,
-          y: dir.y * mag,
-          z: dir.z * mag
-        });
-      } catch {}
-
-      continue;
-    }
-
-    // ------------------------- NO DASH ACTIVE → TRY START ONE -------------------------
-    if (!activeWithers.has(id)) continue;
-
-    if (!w.__nextDash) {
-      w.__nextDash =
-        system.currentTick +
-        (Math.floor(Math.random() * (DASH_MAX_DELAY - DASH_MIN_DELAY)) + DASH_MIN_DELAY);
-      continue;
-    }
-
-    if (system.currentTick < w.__nextDash) continue;
-
-    // Find nearest valid dash target
-    let others = [];
-    try {
-      others = [
-        ...overworld.getEntities({
-          location: w.location,
-          maxDistance: 20,
-          excludeTypes: ["decayed:commanded_wither"]
-        })
-      ].filter(e => {
+  let others = [];
+  try {
+    others = dim
+      .getEntities({
+        location: w.location,
+        maxDistance: 20,
+        excludeTypes: ["decayed:commanded_wither"]
+      })
+      .filter(e => {
         try {
           const fam = e.getComponent("minecraft:type_family");
           return fam && (fam.hasTypeFamily("mob") || fam.hasTypeFamily("player"));
@@ -120,71 +73,223 @@ system.runInterval(() => {
           return false;
         }
       });
-    } catch {}
+  } catch {
+    others = [];
+  }
 
-    if (!others.length) {
+  if (!others.length) return null;
+
+  const selfPos = new Vec3(w.location);
+  const nearest = others.sort(
+    (a, b) => selfPos.distanceTo(a.location) - selfPos.distanceTo(b.location)
+  )[0];
+
+  const view = w.getViewDirection();
+  const rel = {
+    x: nearest.location.x - w.location.x,
+    y: nearest.location.y - w.location.y,
+    z: nearest.location.z - w.location.z
+  };
+
+  const dot = view.x * rel.x + view.z * rel.z;
+  const cross = view.x * rel.z - view.z * rel.x;
+
+  let dashType = "forward";
+  if (dot < 0.2) {
+    dashType = cross > 0 ? "left" : "right";
+  }
+  return { dashType };
+}
+
+/**
+ * Start a dash on this wither (debug or automatic).
+ */
+function startDash(w, dashType) {
+  if (!w || !w.isValid?.()) return;
+  const id = w.id;
+
+  // Different duration for forward vs side dashes
+  let minDur = DASH_MIN_DURATION;
+  let maxDur = DASH_MAX_DURATION;
+
+  if (dashType === "forward") {
+    minDur = FORWARD_DASH_MIN_DURATION;
+    maxDur = FORWARD_DASH_MAX_DURATION;
+  }
+
+  const duration = randomInt(minDur, maxDur);
+
+  dashState.set(id, {
+    entity: w,
+    startTick: system.currentTick,
+    duration,
+    type: dashType
+  });
+
+  // Schedule next automatic dash
+  w.__nextDash =
+    system.currentTick +
+    randomInt(DASH_MIN_DELAY, DASH_MAX_DELAY);
+
+  // Play animation that matches the dash type
+  try {
+    if (dashType === "forward") {
+      w.runCommand("playanimation @s animation.wither_admin.glide_forward");
+    } else if (dashType === "left") {
+      w.runCommand("playanimation @s animation.wither_admin.glide_left");
+    } else {
+      w.runCommand("playanimation @s animation.wither_admin.glide_right");
+    }
+  } catch {}
+}
+
+/**
+ * Force a dash immediately (debug).
+ */
+function forceDebugDash(w) {
+  let dashType = "forward";
+  const choice = chooseDashTypeForWither(w);
+  if (choice && choice.dashType) {
+    dashType = choice.dashType;
+  }
+  startDash(w, dashType);
+}
+
+// ---------------------------------------------------------------------
+// SCRIPT EVENTS: TARGET / DEBUG
+// ---------------------------------------------------------------------
+
+system.afterEvents.scriptEventReceive.subscribe(ev => {
+  const src = ev.sourceEntity;
+  if (!src || !src.isValid?.()) return;
+
+  // Molang -> script: wither has target / lost target
+  if (ev.id === "decayed:wither_has_target") {
+    activeWithers.add(src.id);
+    return;
+  }
+
+  if (ev.id === "decayed:wither_lost_target") {
+    activeWithers.delete(src.id);
+    return;
+  }
+
+  // Debug dash trigger:
+  // execute as @e[type=decayed:commanded_wither,c=1] run scriptevent decayed:debug_dash
+  if (ev.id === "decayed:debug_dash" && src.typeId === "decayed:commanded_wither") {
+    forceDebugDash(src);
+  }
+});
+
+// ---------------------------------------------------------------------
+// DASH UPDATE LOOP
+// ---------------------------------------------------------------------
+
+system.runInterval(() => {
+  // 1) Update all active dashes (also covers debug-triggered ones)
+  for (const [id, state] of dashState) {
+    const w = state.entity;
+    if (!w || !w.isValid?.()) {
+      dashState.delete(id);
+      continue;
+    }
+
+    const elapsed = system.currentTick - state.startTick;
+    const t = elapsed / state.duration;
+
+    if (t >= 1) {
+      dashState.delete(id);
+      continue;
+    }
+
+    const eased = easeInOut(t);
+    const fwd = w.getViewDirection();
+    const loc = w.location;
+
+    // Normalize horizontal forward dir
+    const len = Math.hypot(fwd.x, fwd.z) || 1;
+    const baseX = fwd.x / len;
+    const baseZ = fwd.z / len;
+
+    let dirX = baseX;
+    let dirZ = baseZ;
+    let upStep = UP_STEP_FORWARD;
+    let stepBase = DASH_STEP_FORWARD;
+
+    if (state.type === "left") {
+      // Left perpendicular
+      dirX = -baseZ;
+      dirZ = baseX;
+      upStep = UP_STEP_SIDE;
+      stepBase = DASH_STEP_SIDE;
+    } else if (state.type === "right") {
+      // Right perpendicular
+      dirX = baseZ;
+      dirZ = -baseX;
+      upStep = UP_STEP_SIDE;
+      stepBase = DASH_STEP_SIDE;
+    }
+
+    const step = stepBase * eased;
+
+    const newPos = {
+      x: loc.x + dirX * step,
+      y: loc.y + upStep * eased,
+      z: loc.z + dirZ * step
+    };
+
+    try {
+      w.teleport(newPos, { keepVelocity: true });
+    } catch {}
+  }
+
+  // 2) Automatic dash triggers for commanded withers
+  const withers = cache.commandedWithers || [];
+  if (!withers.length) return;
+
+  for (const w of withers) {
+    if (!w || !w.isValid?.()) continue;
+    const id = w.id;
+
+    // Skip if currently dashing
+    if (dashState.has(id)) continue;
+
+    // Need Molang-reported target to dash at all
+    if (!activeWithers.has(id)) continue;
+
+    // Initialize dash timer if needed
+    if (w.__nextDash === undefined) {
+      w.__nextDash =
+        system.currentTick + randomInt(DASH_MIN_DELAY, DASH_MAX_DELAY);
+      continue;
+    }
+
+    if (system.currentTick < w.__nextDash) continue;
+
+    const choice = chooseDashTypeForWither(w);
+    if (!choice) {
+      // No valid direction / target -> postpone a bit
       w.__nextDash = system.currentTick + 40;
       continue;
     }
 
-    const selfPos = new Vec3(w.location);
-    const nearest = others.sort(
-      (a, b) => selfPos.distanceTo(a.location) - selfPos.distanceTo(b.location)
-    )[0];
-
-    // Determine dash type (forward / left / right) based on target direction
-    const view = w.getViewDirection();
-    const rel = {
-      x: nearest.location.x - w.location.x,
-      y: nearest.location.y - w.location.y,
-      z: nearest.location.z - w.location.z
-    };
-
-    const dot = view.x * rel.x + view.z * rel.z;
-    const cross = view.x * rel.z - view.z * rel.x;
-
-    let dashType = "forward";
-    if (dot < 0.2) {
-      dashType = cross > 0 ? "left" : "right";
+    // Make forward dashes less frequent for automatic AI
+    if (choice.dashType === "forward") {
+      // 60% of the time, skip this forward dash and wait a bit more
+      if (Math.random() < 0.6) {
+        w.__nextDash = system.currentTick + 40;
+        continue;
+      }
     }
 
-    // Play matching dash animation
-    try {
-      if (dashType === "forward") {
-        w.runCommand(
-          "playanimation @e[type=decayed:commanded_wither,c=1] animation.wither_admin.glide_forward"
-        );
-      } else if (dashType === "left") {
-        w.runCommand(
-          "playanimation @e[type=decayed:commanded_wither,c=1] animation.wither_admin.glide_left"
-        );
-      } else {
-        w.runCommand(
-          "playanimation @e[type=decayed:commanded_wither,c=1] animation.wither_admin.glide_right"
-        );
-      }
-    } catch {}
-
-    // Start dash task
-    dashState.set(id, {
-      startTick: system.currentTick,
-      duration:
-        Math.floor(Math.random() * (DASH_MAX_DURATION - DASH_MIN_DURATION)) +
-        DASH_MIN_DURATION,
-      type: dashType
-    });
-
-    w.__nextDash =
-      system.currentTick +
-      (Math.floor(Math.random() * (DASH_MAX_DELAY - DASH_MIN_DELAY)) + DASH_MIN_DELAY);
+    startDash(w, choice.dashType);
   }
-}, 2);
+}, DASH_TICK_INTERVAL);
 
 // =====================================================================
 //                       WITHER SKULL SHOOTING
 // =====================================================================
 
-// Storm head fires a tormented flaming skull when hurt
 system.afterEvents.scriptEventReceive.subscribe(ev => {
   const { id, sourceEntity } = ev;
   if (id !== "decayed:wither_hurt_shoot_skull") return;
@@ -213,7 +318,7 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
 
   const shoot = {
     x: Math.cos(angle) * 0.3,
-    y: -angleY * Math.PI / 180 * 0.3,
+    y: (-angleY * Math.PI) / 180 * 0.3,
     z: Math.sin(angle) * 0.3
   };
 
@@ -237,7 +342,6 @@ world.beforeEvents.explosion.subscribe(({ source }) => {
 
   let fireType;
 
-  // Choose fire type based on skull variant
   const id = source.typeId;
   if (id.endsWith("tormented")) {
     fireType = "decayed:stormed_fire";
@@ -250,15 +354,15 @@ world.beforeEvents.explosion.subscribe(({ source }) => {
   } else if (id.endsWith("architect")) {
     fireType = "decayed:architect_fire";
   } else {
-    return; // Not one of our custom skulls
+    return; // not one of our custom skulls
   }
 
   system.run(() => {
     try {
       dimension.runCommand(
         `fill ${location.x - 6} ${location.y - 6} ${location.z - 6} ` +
-        `${location.x + 6} ${location.y + 6} ${location.z + 6} ` +
-        `${fireType} replace fire`
+          `${location.x + 6} ${location.y + 6} ${location.z + 6} ` +
+          `${fireType} replace fire`
       );
     } catch {}
   });

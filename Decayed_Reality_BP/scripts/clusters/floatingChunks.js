@@ -36,8 +36,8 @@ const ASSEMBLY_SPEED = 0.4;
 const MAX_SCAN_DEPTH = 128;
 
 // cluster count per event
-const MIN_BLOCKS_PER_EVENT = 1;
-const MAX_BLOCKS_PER_EVENT = 6;
+const MIN_BLOCKS_PER_EVENT = 4;
+const MAX_BLOCKS_PER_EVENT = 12;
 
 const IGNORED = [
   "minecraft:air",
@@ -65,9 +65,7 @@ let forceChunkSpawn = false;
 let lastStorm = null;
 let lastMode = null;
 
-// ======================================================
-// SCRIPT EVENT: /scriptevent decayed:force_chunks
-// ======================================================
+
 system.afterEvents.scriptEventReceive.subscribe(ev => {
   if (ev.id === "decayed:force_chunks") {
     forceChunkSpawn = true;
@@ -77,10 +75,7 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
   }
 });
 
-// ======================================================
-// Storm detection — main_wither_storm, then commanded_wither mark>=6,
-// then dragon fallback, then safe lastStorm fallback
-// ======================================================
+
 function getStormInfo() {
 // 1) Main storm or commanded wither >=6
 const mains = overworld.getEntities({ families: ["main_wither_storm"] });
@@ -188,7 +183,7 @@ system.runInterval(() => {
       let maxBlocksForThisEvent;
       if (mode === "commanded_v6") {
         // really small amount → 3–6
-        maxBlocksForThisEvent = randInt(MIN_BLOCKS_PER_EVENT, 3);
+        maxBlocksForThisEvent = randInt(MIN_BLOCKS_PER_EVENT, 2);
       } else {
         // normal storm → 3–10
         maxBlocksForThisEvent = randInt(MIN_BLOCKS_PER_EVENT, MAX_BLOCKS_PER_EVENT);

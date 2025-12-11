@@ -15,9 +15,6 @@
 					]
 				},
 				"respawn": {
-					"animations": [
-						"totallywronganimfornoreason"
-					],
 					"transitions": [
 						{
 							"phase4_idle": "query.all_animations_finished"
@@ -30,9 +27,10 @@
 					],
 					"transitions": [
 						{
-							"phase4_idle": "!query.is_chested"
+							"phase4_idle": "query.all_animations_finished"
 						}
-					]
+					],
+					"blend_transition": 2
 				},
 				"phase4_idle": {
 					"animations": [

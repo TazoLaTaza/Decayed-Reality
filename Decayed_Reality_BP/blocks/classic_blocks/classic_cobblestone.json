@@ -2,10 +2,7 @@
     "format_version": "1.21.110",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:classic_cobblestone",
-            "menu_category": {
-                "category": "construction"
-            }
+            "identifier": "decayed:classic_cobblestone"
         },
         "components": {
             "minecraft:destructible_by_mining": {
@@ -70,10 +67,7 @@
                 }
             },
             "minecraft:geometry": "minecraft:geometry.full_block",
-            "tag:stone": {},
-            "minecraft:creative_category": {
-                "category": "construction"
-            }
+            "tag:stone": {}
         },
         "permutations": []
     }

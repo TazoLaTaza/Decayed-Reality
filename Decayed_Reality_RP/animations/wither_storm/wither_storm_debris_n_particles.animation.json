@@ -134,6 +134,7 @@
 			}
 		},
 		"animation.wither_storm.storm_birth": {
+			"loop": "hold_on_last_frame",
 			"animation_length": 16.6667,
 			"bones": {
 				"wither_storm": {

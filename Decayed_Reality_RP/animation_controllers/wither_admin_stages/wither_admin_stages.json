@@ -82,6 +82,60 @@
 						},
 						{
 							"stage2.1": "query.mark_variant==21"
+						},
+						{
+							"stage2.2": "query.mark_variant==22"
+						},
+						{
+							"stage2.3": "query.mark_variant==23"
+						},
+						{
+							"stage2.4": "query.mark_variant==24"
+						},
+						{
+							"stage2.5": "query.mark_variant==25"
+						},
+						{
+							"stage2.6": "query.mark_variant==26"
+						},
+						{
+							"stage2.7": "query.mark_variant==27"
+						},
+						{
+							"stage2.8": "query.mark_variant==28"
+						},
+						{
+							"stage2.9": "query.mark_variant==29"
+						},
+						{
+							"stage3.0": "query.mark_variant==30"
+						},
+						{
+							"stage3.1": "query.mark_variant==31"
+						},
+						{
+							"stage3.2": "query.mark_variant==32"
+						},
+						{
+							"stage3.3": "query.mark_variant==33"
+						},
+						{
+							"stage3.4": "query.mark_variant==34"
+						},
+						{
+							"stage3.5": "query.mark_variant==35"
+						},
+						{
+							"stage3.6": "query.mark_variant==36"
+						},
+						{
+							"stage3.7": "query.mark_variant==37"
+						},
+						{
+							"stage3.8": "query.mark_variant==38"
+						},
+						{
+							"stage3.9": "query.mark_variant==39"
 						}
 					]
 				}

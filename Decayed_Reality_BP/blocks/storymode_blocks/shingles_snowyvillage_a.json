@@ -2,10 +2,7 @@
     "format_version": "1.21.110",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:shingles_snowyvillage_a",
-            "menu_category": {
-                "category": "construction"
-            }
+            "identifier": "decayed:shingles_snowyvillage_a"
         },
         "components": {
             "minecraft:destructible_by_mining": {
@@ -89,10 +86,7 @@
                     "render_method": "opaque"
                 }
             },
-            "tag:stone": {},
-            "minecraft:creative_category": {
-                "category": "construction"
-            }
+            "tag:stone": {}
         },
         "permutations": []
     }

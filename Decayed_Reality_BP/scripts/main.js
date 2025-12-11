@@ -15,7 +15,9 @@ import "./customComponents/onInteract";
 import "./customComponents/itemTriggers";
 
 // split systems
+
 import "./systems/cache";
+import "./systems/formidibomb";
 import "./systems/destruction";
 import "./systems/dynamicflight";
 import "./systems/music_themes";
@@ -27,6 +29,10 @@ import "./systems/worldTweaks";
 import "./systems/dragonBehavior";
 import "./systems/clusterSpawn";
 
+
+
+
+//////////////////////////////////// misc. main.js systems////////////////////////////////////
 import { system, world } from "@minecraft/server";
 
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
@@ -35,3 +41,37 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     console.info("Main.js systems loaded successfully");
   }, 60);
 });
+
+
+
+const CLEANUP_INTERVAL_TICKS = 15 * 60 * 20; // 15 minutes at 20 tps
+
+system.runInterval(() => {
+  const dimIds = ["overworld", "nether", "the_end"];
+
+  for (const id of dimIds) {
+    let dim;
+    try {
+      dim = world.getDimension(id);
+    } catch {
+      continue; 
+    }
+
+    if (!dim) continue;
+
+    try {
+
+      dim.runCommand("kill @e[type=item]");
+
+      dim.runCommand("kill @e[type=decayed:cluster]");
+
+
+      dim.runCommand("kill @e[family=projectile]");
+
+
+      dim.runCommand("kill @e[type=minecraft:falling_block]");
+    } catch {
+
+    }
+  }
+}, CLEANUP_INTERVAL_TICKS);

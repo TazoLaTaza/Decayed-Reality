@@ -5,7 +5,7 @@ import { world, system } from "@minecraft/server";
 const TICK_RATE = 4; // run every 4 ticks (~0.2s)
 const CACHE_TICKS = 50; // refresh caches every 50 ticks (~2.5s)
 
-const BASE_FLEE_STRENGTH = 0.25;
+const BASE_FLEE_STRENGTH = 0.35;
 const RANDOM_SWAY = 0.15;
 const RANDOM_OFFSET_STRENGTH = 0.25;
 
@@ -20,13 +20,13 @@ const BASE_RADIUS_WITHER = 35;
 const FLEE_DISTANCE_MIN = 55;
 const FLEE_DISTANCE_MAX = 70;
 
-// flying mobs 
+
 const FLYING_MOBS = new Set([
   "minecraft:phantom", "minecraft:bat", "minecraft:allay",
   "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"
 ]);
 
-// immune list 
+ 
 const IMMUNE_MOBS = new Set([
   "minecraft:enderman", "minecraft:armor_stand",
   "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"
@@ -42,7 +42,7 @@ const NON_SOLID = new Set([
 ]);
 
 // obstacle check freq
-const OBSTACLE_CHECK_INTERVAL = 2; // main ticks
+const OBSTACLE_CHECK_INTERVAL = 4; // main ticks
 
 // dragon variants to ignore
 const DRAGON_VARIANT_IGNORE = new Set([0, 13, 14, 15]);

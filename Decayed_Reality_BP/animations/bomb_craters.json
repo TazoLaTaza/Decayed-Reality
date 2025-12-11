@@ -20,7 +20,7 @@
 						"/camerashake add @a[r=255] 0.3 5 positional",
 						"/camerashake add @a[r=85] 0.02 5 rotational",
 						"/camera @a[r=255] fade time 0 7 5 color 255 255 255",
-						"/structure load formidibomb_crater ~~~",
+				   	"/structure load formidibomb_crater ~-65 ~-35 ~-55"	,
 						"/playsound ambience.shellshock @a[r=150]",
 						"/event entity @e[r=100] decayed:play_dead",
 						"/kill @e[type=decayed:storm_head]",

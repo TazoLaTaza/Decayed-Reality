@@ -419,7 +419,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/storm_whispers",
-					"volume": 30.05
+					"volume": 8.05
 				}
 			]
 		},
@@ -888,12 +888,30 @@
 			"category": "hostile",
 			"max_distance": 700,
 			"sounds": [
-				"sounds/wither_storm/whoosh/wither_metalic_whoosh_1",
-				"sounds/wither_storm/whoosh/wither_metalic_whoosh_2",
-				"sounds/wither_storm/whoosh/wither_metalic_whoosh_3",
-				"sounds/wither_storm/whoosh/wither_metalic_whoosh_4",
-				"sounds/wither_storm/whoosh/wither_metalic_whoosh_5",
-				"sounds/wither_storm/whoosh/wither_metalic_whoosh_6"
+				{
+					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_1",
+					"volume": 30.8
+				},
+				{
+					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_2",
+					"volume": 30.8
+				},
+				{
+					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_3",
+					"volume": 30.8
+				},
+				{
+					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_4",
+					"volume": 30.8
+				},
+				{
+					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_5",
+					"volume": 30.8
+				},
+				{
+					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_6",
+					"volume": 30.8
+				}
 			]
 		},
 		"mob.wither_storm.destroyer_birth": {
@@ -951,109 +969,282 @@
 		},
 		"mob.wither_storm_head.bite": {
 			"category": "hostile",
-						"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 160,
 			"sounds": [
-				"sounds/wither_storm_head/bite/bite (1)",
-				"sounds/wither_storm_head/bite/bite (2)",
-				"sounds/wither_storm_head/bite/bite (3)"
+				{
+					"name": "sounds/wither_storm_head/bite/bite (1)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/bite/bite (2)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/bite/bite (3)",
+					"volume": 25.05
+				}
 			]
 		},
 		"mob.wither_storm_head.growl": {
 			"category": "hostile",
-									"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 160,
 			"sounds": [
-				"sounds/wither_storm_head/growls/growls1",
-				"sounds/wither_storm_head/growls/growls2",
-				"sounds/wither_storm_head/growls/growls3",
-				"sounds/wither_storm_head/growls/growls4",
-				"sounds/wither_storm_head/growls/growls5",
-				"sounds/wither_storm_head/growls/growls6",
-				"sounds/wither_storm_head/growls/growls7",
-				"sounds/wither_storm_head/growls/growls8",
-				"sounds/wither_storm_head/growls/growls9",
-				"sounds/wither_storm_head/growls/growls10",
-				"sounds/wither_storm_head/growls/growls11",
-				"sounds/wither_storm_head/growls/growls12",
-				"sounds/wither_storm_head/growls/growls12",
-				"sounds/wither_storm_head/growls/growls13",
-				"sounds/wither_storm_head/growls/growls14",
-				"sounds/wither_storm_head/growls/growls15",
-				"sounds/wither_storm_head/growls/growls16",
-				"sounds/wither_storm_head/growls/growls17",
-				"sounds/wither_storm_head/growls/growls18",
-				"sounds/wither_storm_head/growls/growls19",
-				"sounds/wither_storm_head/growls/growls20",
-				"sounds/wither_storm_head/growls/growls21",
-				"sounds/wither_storm_head/growls/growls22"
+				{
+					"name": "sounds/wither_storm_head/growls/growls1",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls2",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls3",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls4",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls5",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls6",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls7",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls8",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls9",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls10",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls11",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls12",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls13",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls14",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls15",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls16",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls17",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls18",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls19",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls20",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls21",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/growls/growls22",
+					"volume": 15.05
+				}
 			]
 		},
 		"mob.wither_storm_head.hurt": {
 			"category": "hostile",
-									"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 160,
 			"sounds": [
-				"sounds/wither_storm_head/hurt/hurt (1)",
-				"sounds/wither_storm_head/hurt/hurt (2)"
+				{
+					"name": "sounds/wither_storm_head/hurt/hurt (1)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/hurt/hurt (2)",
+					"volume": 8.05
+				}
 			]
 		},
 		"mob.wither_storm_head.roar": {
 			"category": "hostile",
-									"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 160,
 			"sounds": [
-				"sounds/wither_storm_head/roar/roar (1)",
-				"sounds/wither_storm_head/roar/roar (2)",
-				"sounds/wither_storm_head/roar/roar (3)",
-				"sounds/wither_storm_head/roar/roar (4)",
-				"sounds/wither_storm_head/roar/roar (5)",
-				"sounds/wither_storm_head/roar/roar (6)",
-				"sounds/wither_storm_head/roar/roar (7)",
-				"sounds/wither_storm_head/roar/roar (8)",
-				"sounds/wither_storm_head/roar/roar (9)"
+				{
+					"name": "sounds/wither_storm_head/roar/roar (1)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/roar/roar (2)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/roar/roar (3)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/roar/roar (4)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/roar/roar (5)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/roar/roar (6)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/roar/roar (7)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/roar/roar (8)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/roar/roar (9)",
+					"volume": 25.05
+				}
 			]
 		},
 		"mob.wither_storm_head.boom": {
-									"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"category": "hostile",
 			"max_distance": 32,
 			"sounds": [
-				"sounds/wither_storm_head/skulls/skull_boom (1)",
-				"sounds/wither_storm_head/skulls/skull_boom (2)",
-				"sounds/wither_storm_head/skulls/skull_boom (3)",
-				"sounds/wither_storm_head/skulls/skull_boom (4)",
-				"sounds/wither_storm_head/skulls/skull_boom (5)",
-				"sounds/wither_storm_head/skulls/skull_boom (6)",
-				"sounds/wither_storm_head/skulls/skull_boom (7)",
-				"sounds/wither_storm_head/skulls/skull_boom (8)",
-				"sounds/wither_storm_head/skulls/skull_boom (9)"
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (1)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (2)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (3)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (4)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (5)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (6)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (7)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (8)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/skulls/skull_boom (9)",
+					"volume": 25.05
+				}
 			]
 		},
 		"mob.wither_storm_head.snarl": {
 			"category": "hostile",
-									"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 60,
 			"sounds": [
-				"sounds/wither_storm_head/snarls/snarl (1)",
-				"sounds/wither_storm_head/snarls/snarl (2)",
-				"sounds/wither_storm_head/snarls/snarl (3)",
-				"sounds/wither_storm_head/snarls/snarl (4)",
-				"sounds/wither_storm_head/snarls/snarl (5)",
-				"sounds/wither_storm_head/snarls/snarl (6)",
-				"sounds/wither_storm_head/snarls/snarl (7)",
-				"sounds/wither_storm_head/snarls/snarl (8)",
-				"sounds/wither_storm_head/snarls/snarl (9)",
-				"sounds/wither_storm_head/snarls/snarl (10)",
-				"sounds/wither_storm_head/snarls/snarl (11)",
-				"sounds/wither_storm_head/snarls/snarl (12)",
-				"sounds/wither_storm_head/snarls/snarl (13)"
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (1)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (2)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (3)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (4)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (5)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (6)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (7)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (8)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (9)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (10)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (11)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (12)",
+					"volume": 8.05
+				},
+				{
+					"name": "sounds/wither_storm_head/snarls/snarl (13)",
+					"volume": 15.05
+				}
 			]
 		},
 		"mob.commanded_wither.ambient": {
@@ -1084,33 +1275,33 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 0.3,
+					"volume": 3.3,
 					"pitch": 0.8,
 					"is3D": false,
 					"stream": true
 				},
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 0.3,
+					"volume": 3.3,
 					"pitch": 0.9,
 					"is3D": false,
 					"stream": true
 				},
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 0.3,
+					"volume": 3.3,
 					"is3D": false
 				},
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 0.3,
+					"volume": 3.3,
 					"pitch": 1.1,
 					"is3D": false,
 					"stream": true
 				},
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 0.3,
+					"volume": 3.3,
 					"pitch": 1.2,
 					"is3D": false,
 					"stream": true

@@ -14,38 +14,43 @@ const blockComponents = [
             //onPlace: data => { }
         }
     },
-        {
-        id: "decayed:potion",
-        data: {
-            onPlayerInteract(event) {
-                try {
-                    const { player, block } = event;
-                    if (!player || !block) return;
+{
+    id: "decayed:potion",
+    data: {
+        onPlayerInteract(event) {
+            try {
+                const { player, block } = event;
+                if (!player || !block) return;
 
-                    const id = block.typeId;
+                const blockId = block.typeId;
+                const potionGiveCommands = {
 
-                    const potionIds = [
-                        "decayed:ivor_command_potion",
-                        "decayed:ivor_empty_potion",
-                        "decayed:ivor_instant_health_potion",
-                        "decayed:ivor_invisibility_potion",
-                        "decayed:ivor_poison_potion",
-                        "decayed:ivor_regeneration_potion",
-                        "decayed:ivor_slowfall_potion",
-                        "decayed:ivor_speed_potion"
-                    ];
+                    "decayed:ivor_command_potion": "give @s decayed:elixir",
 
-                    if (!potionIds.includes(id)) return;
+                    "decayed:ivor_empty_potion": "give @s potion 1 0", // Water Bottle
 
-                    block.setType("minecraft:air");
-                    player.runCommandAsync(`give @s ${id}`);
+                    // Vanilla-effect potions
+                    "decayed:ivor_instan_health_potion": "give @s potion 1 21", // Healing
+                    "decayed:ivor_invisibility_potion": "give @s potion 1 7",   // Invisibility
+                    "decayed:ivor_poison_potion": "give @s potion 1 25",        // Poison
+                    "decayed:ivor_regeneration_potion": "give @s potion 1 28",  // Regeneration
+                    "decayed:ivor_slowfall_potion": "give @s potion 1 40",      // Slow Falling
+                    "decayed:ivor_speed_potion": "give @s potion 1 14"          // Swiftness
+                };
 
-                } catch (err) {
-                    console.warn("Potion component error:", err);
-                }
+                const cmd = potionGiveCommands[blockId];
+                if (!cmd) return; // 
+
+                block.setType("minecraft:air");
+                player.runCommandAsync(cmd);
+
+            } catch (err) {
+                console.warn("Potion component error:", err);
             }
         }
-    },
+    }
+},
+
     {
         id: "decayed:fire",
         data: {
