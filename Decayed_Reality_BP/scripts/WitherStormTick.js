@@ -110,16 +110,16 @@ const DRAGON_PASSIVE_INTERVAL = 400;
 const DEVOUR_STAGES = [
   [10, "decayed:devour_phase1"],
   [20, "decayed:devour_phase2"],
+  [25, "devour:vortex_ring_level_1"],
   [30, "decayed:devour_phase3"],
   [40, "decayed:devour_phase4"],
+  [45, "devour:vortex_ring_level_2"],
   [50, "decayed:devour_phase5"],
   [60, "decayed:devour_phase6"],
+  [65, "devour:vortex_ring_level_3"],
   [70, "decayed:devour_phase7"],
-  [74, "devour:vortex_ring_level1"],
-  [78, "devour:vortex_ring_level2"],
-  [82, "devour:vortex_ring_level3"],
-  [86, "devour:vortex_ring_level4"],
-  [90, "devour:vortex_ring_level5"]
+  [86, "devour:vortex_ring_level_4"],
+  [90, "devour:vortex_ring_level_5"]
 ];
 
 // Kill aura radius for clusters around each storm
