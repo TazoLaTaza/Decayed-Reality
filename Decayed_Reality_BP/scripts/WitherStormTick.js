@@ -1,4 +1,5 @@
 import { system, world } from "@minecraft/server";
+import { cache } from "./systems/cache.js";
 
 const overworld = world.getDimension("overworld");
 const TICK_INTERVAL = 3; // ~0.15s
@@ -146,7 +147,7 @@ system.runInterval(() => {
     const commandedWithers = overworld.getEntities({
       type: "decayed:commanded_wither"
     });
-    const players = world.getPlayers();
+    const players = cache.players || [];
 
     if (players.length) {
       for (const w of commandedWithers) {
@@ -363,14 +364,18 @@ system.runInterval(() => {
     }
   }
 
-  // 5) Riding setup
-  try {
-    const rc = overworld.runCommandAsync.bind(overworld);
-    rc("ride @e[name=head3] start_riding @e[tag=s_r]");
-    rc("ride @e[name=head2] start_riding @e[tag=s_l]");
-    rc("ride @e[type=decayed:storm_head] start_riding @e[type=minecraft:ender_dragon]");
-    rc("ride @e[name=head1] start_riding @e[tag=splitted]");
-  } catch {}
+  // 5) Riding setup (throttled to cut command spam)
+  if (system.currentTick % 10 === 0) {
+    try {
+      const rc = overworld.runCommandAsync.bind(overworld);
+      rc("ride @e[name=head3] start_riding @e[tag=s_r]");
+      rc("ride @e[name=head2] start_riding @e[tag=s_l]");
+      rc(
+        "ride @e[type=decayed:storm_head] start_riding @e[type=minecraft:ender_dragon]"
+      );
+      rc("ride @e[name=head1] start_riding @e[tag=splitted]");
+    } catch {}
+  }
 
   // 6) Splitted dragon caret teleports (heads & direction helpers)
   try {
@@ -378,6 +383,10 @@ system.runInterval(() => {
       type: "ender_dragon",
       tags: ["splitted"]
     });
+
+    const helpersLeft = cache.s_l2 || [];
+    const helpersRight = cache.s_r2 || [];
+    const dirHelpers = cache.directionHelpers || [];
 
     for (const dragon of splitted) {
       if (!dragon || !dragon.isValid?.()) continue;
@@ -401,13 +410,16 @@ system.runInterval(() => {
         add(scale(axes.up, 90), scale(axes.forward, 50))
       );
 
-      for (const e of overworld.getEntities({ tags: ["s_l2"] })) {
+      for (const e of helpersLeft) {
+        if (!e || !e.isValid?.()) continue;
         e.teleport(s_l2_dest, { facingLocation: faceFar });
       }
-      for (const e of overworld.getEntities({ tags: ["s_r2"] })) {
+      for (const e of helpersRight) {
+        if (!e || !e.isValid?.()) continue;
         e.teleport(s_r2_dest, { facingLocation: faceFar });
       }
-      for (const e of overworld.getEntities({ tags: ["direction"] })) {
+      for (const e of dirHelpers) {
+        if (!e || !e.isValid?.()) continue;
         e.teleport(dir_dest, { facingLocation: faceFar });
       }
     }

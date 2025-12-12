@@ -2,9 +2,18 @@ import { system } from "@minecraft/server";
 import { cache } from "./cache";
 
 const TICK_INTERVAL = 2;
+const TERRAIN_SCAN_INTERVAL = 6; // Cache terrain reads to avoid hammering block lookups
 
 // How far around the storm to scan
 const GROUND_SCAN_RADIUS = 8;
+
+// Precompute the offsets for the ground scan once to avoid rebuilding arrays each tick
+const GROUND_OFFSETS = [];
+for (let dx = -GROUND_SCAN_RADIUS; dx <= GROUND_SCAN_RADIUS; dx++) {
+  for (let dz = -GROUND_SCAN_RADIUS; dz <= GROUND_SCAN_RADIUS; dz++) {
+    GROUND_OFFSETS.push({ dx, dz });
+  }
+}
 
 const UP_DEPTHS = [
   { dy: -15, lift: 0.5 },
@@ -30,32 +39,36 @@ const SIDE_SWAY_AMPLITUDE = 2.0;
 // Per-storm hover state
 // dragon.id -> { lastSin: number, lastSideOffset: number }
 const flightState = new Map();
+const altitudeCache = new Map();
 
 function hasSolidAtDepthArea(dimension, center, yOffset, radius) {
   const baseY = Math.floor(center.y + yOffset);
   const baseX = Math.floor(center.x);
   const baseZ = Math.floor(center.z);
 
-  for (let dx = -radius; dx <= radius; dx++) {
-    for (let dz = -radius; dz <= radius; dz++) {
-      const pos = { x: baseX + dx, y: baseY, z: baseZ + dz };
-      let block;
-      try {
-        block = dimension.getBlock(pos);
-      } catch {
-        continue;
-      }
-      if (!block) continue;
+  for (const offset of GROUND_OFFSETS) {
+    const dx = offset.dx;
+    if (Math.abs(dx) > radius) continue;
+    const dz = offset.dz;
+    if (Math.abs(dz) > radius) continue;
 
-      const id = block.typeId;
-      // Very simple "solid" check: anything that is not air/water/lava counts as solid.
-      if (
-        id !== "minecraft:air" &&
-        id !== "minecraft:water" &&
-        id !== "minecraft:lava"
-      ) {
-        return true;
-      }
+    const pos = { x: baseX + dx, y: baseY, z: baseZ + dz };
+    let block;
+    try {
+      block = dimension.getBlock(pos);
+    } catch {
+      continue;
+    }
+    if (!block) continue;
+
+    const id = block.typeId;
+    // Very simple "solid" check: anything that is not air/water/lava counts as solid.
+    if (
+      id !== "minecraft:air" &&
+      id !== "minecraft:water" &&
+      id !== "minecraft:lava"
+    ) {
+      return true;
     }
   }
 
@@ -176,12 +189,16 @@ system.runInterval(() => {
     if (flightState.size > 128) {
       flightState.clear();
     }
+    if (altitudeCache.size > 256) {
+      altitudeCache.clear();
+    }
     return;
   }
 
   for (const dragon of dragons) {
     if (!dragon || !dragon.isValid?.()) continue;
 
+    const id = dragon.id;
     const dim = dragon.dimension;
     if (!dim || dim.id !== "minecraft:overworld") continue;
 
@@ -205,10 +222,17 @@ system.runInterval(() => {
 
     // 1) Dynamic altitude vs terrain (authoritative vertical correction)
     let deltaY = 0;
-    try {
-      deltaY = computeDynamicAltitudeDelta(dragon, dim);
-    } catch {
-      deltaY = 0;
+    const cached = altitudeCache.get(id);
+
+    if (!cached || tick - cached.tick >= TERRAIN_SCAN_INTERVAL) {
+      try {
+        deltaY = computeDynamicAltitudeDelta(dragon, dim);
+      } catch {
+        deltaY = 0;
+      }
+      altitudeCache.set(id, { deltaY, tick });
+    } else {
+      deltaY = cached.deltaY;
     }
 
     // 2) Hover bobbing + horizontal sway (all via teleport deltas)
@@ -239,7 +263,6 @@ system.runInterval(() => {
         }
       );
     } catch {
-
     }
   }
 }, TICK_INTERVAL);

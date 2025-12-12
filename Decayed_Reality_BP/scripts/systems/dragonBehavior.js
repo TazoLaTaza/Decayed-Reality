@@ -3,6 +3,9 @@ import { cache } from "./cache";
 
 // -------------------- Severed / orbiting side dragons --------------------
 
+const TARGET_CACHE_TICKS = 20; // reuse target resolution for 1s per dragon
+const targetCache = new Map();
+
 const orbitConfig = {
   amplitude: { x: 10, y: 4, z: 10 },
   frequency: {
@@ -232,6 +235,23 @@ function isAmuletItemEntity(entity) {
   return false;
 }
 
+function resolveCachedTarget(dragon, players, resolver) {
+  const now = system.currentTick;
+  const id = dragon.id;
+
+  const cached = targetCache.get(id);
+  if (cached && now - cached.tick < TARGET_CACHE_TICKS) {
+    const candidate = cached.result;
+    if (candidate?.entity?.isValid?.()) {
+      return candidate;
+    }
+  }
+
+  const result = resolver(dragon, players);
+  targetCache.set(id, { tick: now, result });
+  return result;
+}
+
 /**
  * Chooses the current target for the main Wither Storm dragon.
  * Priority:
@@ -376,9 +396,9 @@ system.runInterval(() => {
     // - Commanded wither: closest player only (no amulet priority)
     let targetInfo;
     if (isStormDragon) {
-      targetInfo = findStormTarget(dragon, players);
+      targetInfo = resolveCachedTarget(dragon, players, findStormTarget);
     } else {
-      targetInfo = findNearestPlayer(dragon, players);
+      targetInfo = resolveCachedTarget(dragon, players, findNearestPlayer);
     }
 
     if (!targetInfo) continue;
@@ -460,5 +480,9 @@ system.runInterval(() => {
       // Only rotate towards the target this tick
       dragon.setRotation({ x: pitch, y: newYaw });
     }
+  }
+
+  if (targetCache.size > 256 && system.currentTick % 200 === 0) {
+    targetCache.clear();
   }
 }, PURSUE_TICK_INTERVAL);
