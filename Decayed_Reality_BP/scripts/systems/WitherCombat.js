@@ -1,6 +1,6 @@
 // -------------------- Commanded Wither Dash + Combat --------------------
 import { system, world } from "@minecraft/server";
-import { cache } from "./cache";
+import { cache } from "./cache.js";
 import { Vec3 } from "../utils/Vec3.js";
 
 // ---------------------------------------------------------------------

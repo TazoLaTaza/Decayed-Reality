@@ -25,6 +25,7 @@
 				"spawn": "mob.wither_storm.storm_birth",
 				"ambient": "mob.commanded_wither.ambience",
 				"shield": "mob.wither_storm.shield",
+				"glide": "storm.glide",
 				"tractor_beam_sfx": "mob.wither_storm.tractor_beam",
 				"debris": "mob.commanded_wither.debris_ambience",
 				"ambient_covered": "mob.commanded_wither.ambience_core_covered",
