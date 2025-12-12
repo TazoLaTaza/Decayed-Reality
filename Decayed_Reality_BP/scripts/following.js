@@ -1,5 +1,6 @@
 import { world, system } from "@minecraft/server";
 import { Vec3 } from ".utils/Vec3";
+const ENABLE_FOLLOWING_DEMO = false;
 const WANDER_RADIUS = 0.2; // Max wander distance
 const ROTATE_RADIUS = 10; // Range within which the armor stand will wander
 const FOLLOW_SPEED = 0.15; // Speed for following the player
@@ -43,6 +44,11 @@ function adjustAngle(currentAngle, targetAngle, speed) {
     const diff = ((targetAngle - currentAngle + 360) % 360) - 180;
     return currentAngle + Math.sign(diff) * Math.min(Math.abs(diff), speed);
 }
+if (!ENABLE_FOLLOWING_DEMO) {
+    // Disable the heavy demo logic in production worlds.
+    return;
+}
+
 // Main logic to control the armor stand behavior
 system.runInterval(() => {
     const dimension = world.getDimension("overworld");

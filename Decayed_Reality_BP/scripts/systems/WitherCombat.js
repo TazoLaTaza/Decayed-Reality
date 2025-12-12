@@ -32,6 +32,9 @@ const UP_STEP_SIDE = 0.12;
 // Internal state
 const activeWithers = new Set(); // withers that currently have a Molang target
 const dashState = new Map();     // id -> { entity, startTick, duration, type }
+const dashSenseCache = new Map();
+
+const SENSE_REUSE_TICKS = 6; // reuse nearby scan for a few ticks to avoid spamming getEntities
 
 // ---------------------------------------------------------------------
 // HELPERS
@@ -52,6 +55,12 @@ function chooseDashTypeForWither(w) {
   if (!w || !w.isValid?.()) return null;
   const dim = w.dimension;
   if (!dim) return null;
+
+  const now = system.currentTick;
+  const cached = dashSenseCache.get(w.id);
+  if (cached && now - cached.tick < SENSE_REUSE_TICKS) {
+    return cached.result;
+  }
 
   let others = [];
   try {
@@ -94,7 +103,9 @@ function chooseDashTypeForWither(w) {
   if (dot < 0.2) {
     dashType = cross > 0 ? "left" : "right";
   }
-  return { dashType };
+  const result = { dashType };
+  dashSenseCache.set(w.id, { tick: now, result });
+  return result;
 }
 
 /**
@@ -187,6 +198,7 @@ system.runInterval(() => {
     const w = state.entity;
     if (!w || !w.isValid?.()) {
       dashState.delete(id);
+      dashSenseCache.delete(id);
       continue;
     }
 
@@ -279,6 +291,10 @@ system.runInterval(() => {
     }
 
     startDash(w, choice.dashType);
+  }
+
+  if (dashSenseCache.size > 256 && system.currentTick % 200 === 0) {
+    dashSenseCache.clear();
   }
 }, DASH_TICK_INTERVAL);
 
