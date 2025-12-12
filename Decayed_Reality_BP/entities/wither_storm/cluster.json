@@ -10,6 +10,9 @@
 		"component_groups": {
 				"despawn": {
 				"minecraft:instant_despawn": {}
+			},
+			"ready": {
+				"minecraft:is_sheared": {}
 			}
 		},
 		"components": {
@@ -44,9 +47,9 @@
 				}
 			},
 			"cluster:ready": {
-				"queue_command": {
-					"command": [
-						"tag @s add cluster_finished_shaking"
+				"add": {
+					"component_groups": [
+						"ready"
 					]
 				}
 			}

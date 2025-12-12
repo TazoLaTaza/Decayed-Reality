@@ -330,13 +330,23 @@
 				    {
 						"c_storm_sfx": "query.skin_id==1 || query.skin_id==3"
 					},
-									{
-				"tentacle_attack_c": "query.skin_id == 1 || query.skin_id == 3"
-			        	}
+			     	"tentacle_attacks_c"
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
 			"animations": {
+				"tentacle_attacks_c": "controller.animation.wither_storm.tentacle_attacks",
+				"c_storm_sfx": "controller.animation.wither_storm_ambience",
+				"c_wither_storm_main": "controller.animation.wither_storm.main",
+				"c_wither_storm_main_devour": "controller.animation.wither_storm.main_devour",
+				"c_wither_storm_play_dead": "controller.animation.wither_storm.play_dead",
+				"c_wither_storm_play_dead_severed_left": "controller.animation.wither_storm.play_dead_severed_left",
+				"c_wither_storm_play_dead_severed_right": "controller.animation.wither_storm.play_dead_severed_right",
+				"c_wither_storm_severed_left": "controller.animation.wither_storm.severed_left",
+				"c_wither_storm_severed_right": "controller.animation.wither_storm.severed_right",
+				"c_wither_storm_debris": "controller.animation.debris_ring",
+				"c_wind_ambience": "controller.animation.wind_ambience",
+				"far_movements_c": "controller.animation.wither_storm.far_movements",
 
 				"totallywronganimfornoreason": "animation.actor.billboard",
 				"setup": "animation.ender_dragon.setup",
@@ -411,26 +421,11 @@
 
 				"tentacle_grab": "animation.wither_storm.tentacle_grab",
 
-				"tentacle_attack_c": "controller.animation.wither_storm.tentacle_attacks",
-
 				"tentacle_attack_destroyerA1": "animation.wither_storm_phase4.tentacle_attackA1",
 				"tentacle_attack_destroyerA2": "animation.wither_storm_phase4.tentacle_attackA2",
 				"tentacle_attack_destroyerA3": "animation.wither_storm_phase4.tentacle_attackA3",
 				"tentacle_attack_destroyerA4": "animation.wither_storm_phase4.tentacle_attackA4",
-				"tentacle_attack_destroyerA5": "animation.wither_storm_phase4.tentacle_attackA5",
-
-				
-				"c_storm_sfx": "controller.animation.wither_storm_ambience",
-				"c_wither_storm_main": "controller.animation.wither_storm.main",
-				"c_wither_storm_main_devour": "controller.animation.wither_storm.main_devour",
-				"c_wither_storm_play_dead": "controller.animation.wither_storm.play_dead",
-				"c_wither_storm_play_dead_severed_left": "controller.animation.wither_storm.play_dead_severed_left",
-				"c_wither_storm_play_dead_severed_right": "controller.animation.wither_storm.play_dead_severed_right",
-				"c_wither_storm_severed_left": "controller.animation.wither_storm.severed_left",
-				"c_wither_storm_severed_right": "controller.animation.wither_storm.severed_right",
-				"c_wither_storm_debris": "controller.animation.debris_ring",
-				"c_wind_ambience": "controller.animation.wind_ambience",
-				"far_movements_c": "controller.animation.wither_storm.far_movements"
+				"tentacle_attack_destroyerA5": "animation.wither_storm_phase4.tentacle_attackA5"
 			},
 			"render_controllers": [
 				{

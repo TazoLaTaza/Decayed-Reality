@@ -16,7 +16,7 @@
 			},
 			"minecraft:emitter_rate_steady": {
 				"spawn_rate": 40,
-				"max_particles": 500
+				"max_particles": 200
 			},
 			"minecraft:emitter_lifetime_looping": {
 				"active_time": 30
