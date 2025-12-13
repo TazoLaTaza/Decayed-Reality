@@ -74,7 +74,7 @@
 				"storm_teeth_glow": "decayed:storm_teeth_glow",
 				"tractor_beam": "decayed:tractor_beam",
 				"break_eye": "decayed:eye_broken",
-				"storm_eye_glow": "decayed:storm_eye_glow"
+				"storm_eye_glow": "decayed:storm_eye_glow2"
 			},
 			"animations": {
 				"c_tractor_beam_sfx": "controller.animation.wither_storm.tractor_beam.sfx",

@@ -4,31 +4,32 @@ import { cache } from "./cache";
 const AIR_PERM = BlockPermutation.resolve("minecraft:air");
 
 // How often to process destruction (ticks)
-const TICK_INTERVAL = 4; // ~0.2s, safe and not too aggressive
+const TICK_INTERVAL = 7; // ~0.2s, safe and not too aggressive
 
 // Global scan step (vertical)
 const SCAN_STEP = 2;
 
-// Per-mode destruction configuration.
-// You can tune radius, maxBites, columnHeight, and scanDepth for each form.
 const STORM_DESTRUCTION_CONFIG = {
   classic: {
-    radius: 14,       // ~3x area vs radius 8
-    maxBites: 4,      // block columns per tick
-    columnHeight: 3,  // how many blocks tall each bite is
-    scanDepth: 40     // how deep we scan downward
+    radius: 14,
+    maxBites: 2,
+    columnHeight: 3,
+    scanDepth: 40,
+    blobRadius: 1
   },
   huge: {
-    radius: 21,       // ~3x area vs radius 12
-    maxBites: 6,
-    columnHeight: 4,
-    scanDepth: 48
+    radius: 21,
+    maxBites: 4,
+    columnHeight: 3,
+    scanDepth: 48,
+    blobRadius: 2
   },
   devour: {
-    radius: 28,       // ~3x area vs radius 16
-    maxBites: 8,
-    columnHeight: 5,
-    scanDepth: 56
+    radius: 28,
+    maxBites: 4,
+    columnHeight: 3,
+    scanDepth: 56,
+    blobRadius: 3
   }
 };
 
@@ -131,6 +132,9 @@ function isDestructible(block) {
  * voxel sampling of the circle mask. Area is effectively ~3x compared to
  * your original radii, but the number of bites per tick is still capped.
  *
+ * Now destroys a more horizontal "blob" of blocks instead of a pure
+ * vertical column, so the craters look more organic.
+ *
  * Also spawns a particle "decayed:storm_cluster_fake" at each destroyed block.
  */
 function processStormDestruction(dragon) {
@@ -144,6 +148,7 @@ function processStormDestruction(dragon) {
   if (!config) return;
 
   const { radius, maxBites, columnHeight, scanDepth } = config;
+  const blobRadius = config.blobRadius ?? 1;
   const rSq = radius * radius;
 
   const loc = dragon.location;
@@ -195,36 +200,53 @@ function processStormDestruction(dragon) {
         break;
       }
 
-      // Destroy a vertical chunk (columnHeight blocks tall) to simulate a "bite"
-      for (let dy = 0; dy > -columnHeight; dy--) {
-        let target;
-        const ty = y + dy;
-        try {
-          target = dim.getBlock({ x, y: ty, z });
-        } catch {
-          continue;
-        }
-        if (!target) continue;
-        if (!isDestructible(target)) continue;
+      // Destroy a horizontal blob of blocks around the impact point.
+      // This is mostly horizontal tearing with some vertical depth,
+      // instead of a straight-down column.
+      for (let ox = -blobRadius; ox <= blobRadius; ox++) {
+        for (let oz = -blobRadius; oz <= blobRadius; oz++) {
+          if (ox * ox + oz * oz > blobRadius * blobRadius) continue;
 
-        try {
-          target.setPermutation(AIR_PERM);
-        } catch {}
+          // Small randomness so the blob is not a perfect disk
+          if (Math.random() < 0.25) continue;
 
-        // Spawn particle at the center of the destroyed block
-        try {
-          dim.spawnParticle("decayed:storm_cluster_fake", {
-            x: x + 0.5,
-            y: ty + 0.5,
-            z: z + 0.5
-          });
-        } catch {
-          // ignore particle failures
+          const nx = x + ox;
+          const nz = z + oz;
+
+          // Random depth for this (nx, nz) spot (1..columnHeight)
+          const depth = randomInt(1, columnHeight);
+
+          for (let dy = 0; dy > -depth; dy--) {
+            const ty = y + dy;
+            let target;
+            try {
+              target = dim.getBlock({ x: nx, y: ty, z: nz });
+            } catch {
+              continue;
+            }
+            if (!target) continue;
+            if (!isDestructible(target)) continue;
+
+            try {
+              target.setPermutation(AIR_PERM);
+            } catch {}
+
+            // Spawn particle at the center of the destroyed block
+            try {
+              dim.spawnParticle("decayed:storm_cluster_fake", {
+                x: nx + 0.5,
+                y: ty + 0.5,
+                z: nz + 0.5
+              });
+            } catch {
+              // ignore particle failures
+            }
+          }
         }
       }
 
       bites++;
-      break; // move to next random mask position
+      break; // move to next random bite position
     }
   }
 }

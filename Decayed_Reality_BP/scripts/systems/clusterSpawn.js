@@ -16,21 +16,17 @@ const IGNORED_BLOCKS = new Set([
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   if (entity.typeId !== "decayed:cluster") return;
 
-  // ---------------------------------------------------------
-  // 1) Spreadplayers (beam clusters use shorter range)
-  // ---------------------------------------------------------
+
   const isBeam = entity.hasTag("beam") && entity.hasTag("sm");
   const min = isBeam ? 1 : 1;
   const max = isBeam ? 3 : 5;
 
-  // Direct spread (no nesting, no useless system.run)
+
   try {
     entity.runCommand(`spreadplayers ~ ~ ${min} ${max} @s`);
   } catch {}
 
-  // ---------------------------------------------------------
-  // 2) Wait one tick to allow cluster to fall / settle
-  // ---------------------------------------------------------
+
   system.runTimeout(() => {
     if (!entity || !entity.isValid?.()) return;
 

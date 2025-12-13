@@ -959,7 +959,7 @@
 						"event": "minecraft:entity_born",
 						"target": "self"
 					},
-					"time": 18.2
+					"time": 16.2
 				}
 			},
 			"decayed:storm_head_ride_location_devour": {
@@ -2036,14 +2036,6 @@
 					]
 				}
 			},
-			"decayed:head_mount": {
-				"queue_command": {
-					"command": [
-						"ride @e[type=decayed:storm_head] start_riding @e[type=ender_dragon,c=1] teleport_rider"
-					],
-					"target": "self"
-				}
-			},
 			"decayed:pulse_heartbeat": {
 				"add": {
 					"component_groups": [
@@ -2364,6 +2356,11 @@
 				}
 			},
 			  "decayed:tentacle_attack_a1": {
+								"queue_command": {
+					"command": [
+						"say @a hi"
+					]
+				},
     "set_property": {
       "decayed:tentacle_attack": "A1"
     }

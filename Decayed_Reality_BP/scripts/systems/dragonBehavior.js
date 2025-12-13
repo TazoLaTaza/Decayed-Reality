@@ -1,7 +1,10 @@
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { cache } from "./cache";
 
 // -------------------- Severed / orbiting side dragons --------------------
+
+const TARGET_CACHE_TICKS = 20; // reuse target resolution for 1s per dragon
+const targetCache = new Map();
 
 const orbitConfig = {
   amplitude: { x: 10, y: 4, z: 10 },
@@ -18,112 +21,6 @@ const orbitConfig = {
 };
 
 const dragonPhases = new Map();
-
-// -------------------- Rage + amulet target helpers --------------------
-
-const RAGE_STOP_DISTANCE = 100; // distance at which rage pursuit stops and normal behavior resumes
-
-function playerHasAmulet(player) {
-  try {
-    const inv = player.getComponent("minecraft:inventory");
-    const container = inv?.container;
-    if (!container) return false;
-    for (let i = 0; i < container.size; i++) {
-      const item = container.getItem(i);
-      if (!item) continue;
-      if (item.typeId === "decayed:amulet") return true;
-    }
-  } catch {}
-  return false;
-}
-
-function isAmuletItemEntity(entity) {
-  if (!entity || !entity.isValid?.()) return false;
-  // Check by item stack id and/or custom name tag "Amulet"
-  try {
-    const itemComp = entity.getComponent("minecraft:item");
-    const stack = itemComp?.itemStack;
-    if (stack && stack.typeId === "decayed:amulet") return true;
-  } catch {}
-  try {
-    const nameComp = entity.getComponent("minecraft:nameable");
-    const tag = nameComp?.nameTag;
-    if (tag && tag.trim() === "Amulet") return true;
-  } catch {}
-  return false;
-}
-
-/**
- * Chooses the current target for a storm dragon.
- * Priority: players/items with an amulet, otherwise closest player.
- */
-function findDragonTarget(dragon, players) {
-  if (!players.length) return null;
-
-  const dLoc = dragon.location;
-  const dim = dragon.dimension ?? world.getDimension("overworld");
-
-  /** @type {{ entity: any, distSq: number } | null} */
-  let bestAmuletTarget = null;
-
-  // 1) Players carrying the amulet
-  for (const p of players) {
-    if (!p || !p.isValid?.()) continue;
-    if (!playerHasAmulet(p)) continue;
-    const dx = p.location.x - dLoc.x;
-    const dy = p.location.y - dLoc.y;
-    const dz = p.location.z - dLoc.z;
-    const distSq = dx * dx + dy * dy + dz * dz;
-    if (!bestAmuletTarget || distSq < bestAmuletTarget.distSq) {
-      bestAmuletTarget = { entity: p, distSq };
-    }
-  }
-
-  // 2) Dropped amulet items around the dragon
-  try {
-    const searchRadius = 160; // generous, but still bounded
-    const items = dim.getEntities({
-      type: "minecraft:item",
-      location: dLoc,
-      maxDistance: searchRadius
-    });
-    for (const it of items) {
-      if (!it || !it.isValid?.()) continue;
-      if (!isAmuletItemEntity(it)) continue;
-      const dx = it.location.x - dLoc.x;
-      const dy = it.location.y - dLoc.y;
-      const dz = it.location.z - dLoc.z;
-      const distSq = dx * dx + dy * dy + dz * dz;
-      if (!bestAmuletTarget || distSq < bestAmuletTarget.distSq) {
-        bestAmuletTarget = { entity: it, distSq };
-      }
-    }
-  } catch {}
-
-  if (bestAmuletTarget) {
-    return bestAmuletTarget;
-  }
-
-  // 3) Fallback: closest player
-  let closestPlayer = null;
-  let closestDistanceSq = Infinity;
-
-  for (const p of players) {
-    if (!p || !p.isValid?.()) continue;
-    const dx = p.location.x - dLoc.x;
-    const dy = p.location.y - dLoc.y;
-    const dz = p.location.z - dLoc.z;
-    const distSq = dx * dx + dy * dy + dz * dz;
-    if (distSq < closestDistanceSq) {
-      closestDistanceSq = distSq;
-      closestPlayer = p;
-    }
-  }
-
-  if (!closestPlayer) return null;
-
-  return { entity: closestPlayer, distSq: closestDistanceSq };
-}
 
 system.runInterval(() => {
   const dragons = cache.dragons;
@@ -174,10 +71,10 @@ system.runInterval(() => {
   }
 }, 1);
 
-// -------------------- Wave motion (destroyer-like body) --------------------
+// -------------------- Wave motion (destroyer-like body + commanded wither high phase) --------------------
 
 function runVariantRide(dragon, variant) {
-  // Kept for compatibility; currently not used directly here.
+  // Kept for compatibility; currently not called directly here.
   switch (true) {
     case variant >= 1 && variant <= 12:
       dragon.runCommand("ride @e[type=decayed:storm_head] start_riding @s");
@@ -190,6 +87,11 @@ function runVariantRide(dragon, variant) {
     case variant === 15:
       dragon.runCommand(
         "ride @e[type=decayed:storm_head,name=bm2,c=1] start_riding @s"
+      );
+      break;
+    case variant >= 16 && variant <= 22:
+      dragon.runCommand(
+        "ride @e[type=decayed:storm_head,name=bm1,c=1] start_riding @s"
       );
       break;
     default:
@@ -206,21 +108,42 @@ let t = 0;
 const spawnTimes = new WeakMap();
 
 system.runInterval(() => {
-  const dragons = cache.dragons.filter(e => {
+  /** @type {any[]} */
+  const moving = [];
+
+  // Main storm dragons (ender dragons) excluding management/unused variants
+  for (const e of cache.dragons) {
+    if (!e || !e.isValid?.()) continue;
     try {
       const variant = e.getComponent("minecraft:variant")?.value;
-      return ![0, 13, 14, 15].includes(variant);
+      if (![0, 13, 14, 15].includes(variant)) {
+        moving.push(e);
+      }
     } catch {
-      return false;
+      // ignore
     }
-  });
+  }
 
-  if (!dragons.length) {
+  // Commanded withers: reuse wave motion when mark_variant is 29–38
+  const commandedWithers = cache.commandedWithers ?? [];
+  for (const w of commandedWithers) {
+    if (!w || !w.isValid?.()) continue;
+    try {
+      const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
+      if (mark >= 29 && mark <= 38) {
+        moving.push(w);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!moving.length) {
     t += TIME_SCALE;
     return;
   }
 
-  for (const dragon of dragons) {
+  for (const dragon of moving) {
     if (!dragon || !dragon.isValid?.()) continue;
 
     if (!spawnTimes.has(dragon)) {
@@ -267,41 +190,225 @@ system.runInterval(() => {
   t += TIME_SCALE;
 }, 1);
 
-// -------------------- Dragon pursue nearest player (with rage + amulet logic) --------------------
+// -------------------- Target helpers (amulet + nearest player) --------------------
+
+/**
+ * Returns true if the player has decayed:amulet in their inventory.
+ */
+function playerHasAmulet(player) {
+  try {
+    const inv = player.getComponent("inventory");
+    const container = inv?.container;
+    if (!container) return false;
+    const size = container.size ?? 0;
+    for (let i = 0; i < size; i++) {
+      const it = container.getItem(i);
+      if (!it) continue;
+      if (it.typeId === "decayed:amulet") return true;
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+/**
+ * Returns true if this item entity represents an amulet.
+ * Either by stack type or by custom name "Amulet".
+ */
+function isAmuletItemEntity(entity) {
+  if (!entity || !entity.isValid?.()) return false;
+  try {
+    const itemComp = entity.getComponent("item");
+    const stack = itemComp?.itemStack;
+    if (stack && stack.typeId === "decayed:amulet") return true;
+  } catch {
+    // ignore
+  }
+  try {
+    const nameComp = entity.getComponent("nameable");
+    const tag = nameComp?.nameTag;
+    if (tag && tag.trim() === "Amulet") return true;
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+function resolveCachedTarget(dragon, players, resolver) {
+  const now = system.currentTick;
+  const id = dragon.id;
+
+  const cached = targetCache.get(id);
+  if (cached && now - cached.tick < TARGET_CACHE_TICKS) {
+    const candidate = cached.result;
+    if (candidate?.entity?.isValid?.()) {
+      return candidate;
+    }
+  }
+
+  const result = resolver(dragon, players);
+  targetCache.set(id, { tick: now, result });
+  return result;
+}
+
+/**
+ * Chooses the current target for the main Wither Storm dragon.
+ * Priority:
+ *  1) Players holding an amulet.
+ *  2) Dropped amulet item entities.
+ *  3) Closest player.
+ *
+ * Returns { entity, distSq } or null.
+ */
+function findStormTarget(dragon, players) {
+  if (!players.length) return null;
+  const dLoc = dragon.location;
+  const dim = dragon.dimension;
+  if (!dim) return null;
+
+  /** @type {{ entity: any, distSq: number } | null} */
+  let best = null;
+
+  // 1) Players with an amulet
+  for (const p of players) {
+    if (!p || !p.isValid?.()) continue;
+    if (!playerHasAmulet(p)) continue;
+    const dx = p.location.x - dLoc.x;
+    const dy = p.location.y - dLoc.y;
+    const dz = p.location.z - dLoc.z;
+    const distSq = dx * dx + dy * dy + dz * dz;
+    if (!best || distSq < best.distSq) {
+      best = { entity: p, distSq };
+    }
+  }
+
+  // 2) Dropped amulet items around the storm
+  try {
+    const searchRadius = 160;
+    const items = dim.getEntities({
+      type: "item",
+      location: dLoc,
+      maxDistance: searchRadius
+    });
+    for (const it of items) {
+      if (!it || !it.isValid?.()) continue;
+      if (!isAmuletItemEntity(it)) continue;
+      const dx = it.location.x - dLoc.x;
+      const dy = it.location.y - dLoc.y;
+      const dz = it.location.z - dLoc.z;
+      const distSq = dx * dx + dy * dy + dz * dz;
+      if (!best || distSq < best.distSq) {
+        best = { entity: it, distSq };
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  if (best) {
+    return best;
+  }
+
+  // 3) Fallback: closest player
+  return findNearestPlayer(dragon, players);
+}
+
+/**
+ * Returns the closest player to this entity.
+ * Returns { entity, distSq } or null.
+ */
+function findNearestPlayer(entity, players) {
+  if (!players.length) return null;
+  const loc = entity.location;
+
+  let bestPlayer = null;
+  let bestSq = Infinity;
+
+  for (const p of players) {
+    if (!p || !p.isValid?.()) continue;
+    const dx = p.location.x - loc.x;
+    const dy = p.location.y - loc.y;
+    const dz = p.location.z - loc.z;
+    const distSq = dx * dx + dy * dy + dz * dz;
+    if (distSq < bestSq) {
+      bestSq = distSq;
+      bestPlayer = p;
+    }
+  }
+
+  if (!bestPlayer) return null;
+  return { entity: bestPlayer, distSq: bestSq };
+}
+
+// -------------------- Dragon + commanded wither pursue logic --------------------
 
 const MAX_DISTANCE = 90;
-const PURSUE_UNTIL_DISTANCE = 50;
+const STOP_DISTANCE = 50;
 const MOVE_AMOUNT = 0.36;
 const ROTATION_SPEED = 0.7; // degrees per tick
 const PURSUE_TICK_INTERVAL = 2;
-const pursuingDragons = new Set();
+const RAGE_STOP_DISTANCE = 100;
 
 system.runInterval(() => {
   const players = cache.players;
   if (!players.length) return;
 
-  const dragons = cache.dragons.filter(e => {
+  /** @type {any[]} */
+  const moving = [];
+
+  // Main storm dragons
+  for (const e of cache.dragons) {
+    if (!e || !e.isValid?.()) continue;
     try {
       const variant = e.getComponent("minecraft:variant")?.value;
-      return ![0, 13, 14, 15].includes(variant);
+      if (![0, 13, 14, 15].includes(variant)) {
+        moving.push(e);
+      }
     } catch {
-      return false;
+      // ignore
     }
-  });
+  }
 
-  for (const dragon of dragons) {
+  // Commanded withers use the same "orbit" style when mark_variant is 29–38
+  const commandedWithers = cache.commandedWithers ?? [];
+  for (const w of commandedWithers) {
+    if (!w || !w.isValid?.()) continue;
+    try {
+      const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
+      if (mark >= 29 && mark <= 38) {
+        moving.push(w);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!moving.length) return;
+
+  for (const dragon of moving) {
     if (!dragon || !dragon.isValid?.()) continue;
 
-    const targetInfo = findDragonTarget(dragon, players);
+    const isStormDragon = dragon.typeId === "minecraft:ender_dragon";
+
+    // Target selection:
+    // - Storm dragon: full amulet logic
+    // - Commanded wither: closest player only (no amulet priority)
+    let targetInfo;
+    if (isStormDragon) {
+      targetInfo = resolveCachedTarget(dragon, players, findStormTarget);
+    } else {
+      targetInfo = resolveCachedTarget(dragon, players, findNearestPlayer);
+    }
+
     if (!targetInfo) continue;
 
     const target = targetInfo.entity;
     const distSq = targetInfo.distSq;
+    const dist = Math.sqrt(distSq);
 
     const dx = target.location.x - dragon.location.x;
-    const dy = target.location.y - dragon.location.y;
     const dz = target.location.z - dragon.location.z;
-
     const targetYaw = (Math.atan2(-dx, dz) * 180) / Math.PI;
     const rot = dragon.getRotation();
     const currentYaw = rot.y;
@@ -314,22 +421,15 @@ system.runInterval(() => {
         : Math.sign(yawDiff) * ROTATION_SPEED;
     const newYaw = (currentYaw + yawStep + 360) % 360;
 
-    dragon.setRotation({ x: pitch, y: newYaw });
+    // Rage only applies to the main storm dragon:
+    const isRaging = isStormDragon && dragon.hasTag("rage");
 
-    const dist = Math.sqrt(distSq);
-    const id = dragon.id;
-    const isRaging = dragon.hasTag("rage");
-
-    // Rage: ignore cinematic distance scaling and charge straight
+    // If raging and still far away, move straight faster and ignore orbit softening
     if (isRaging && dist > RAGE_STOP_DISTANCE) {
-      pursuingDragons.delete(id); // let rage ignore the normal pursue state
-
       const yawRad = (newYaw * Math.PI) / 180;
       const dirX = -Math.sin(yawRad);
       const dirZ = Math.cos(yawRad);
       const loc = dragon.location;
-
-      // Slightly faster than normal move to feel aggressive
       const rageMove = MOVE_AMOUNT * 1.3;
 
       const newPos = {
@@ -338,44 +438,51 @@ system.runInterval(() => {
         z: loc.z + dirZ * rageMove
       };
 
+      dragon.setRotation({ x: pitch, y: newYaw });
       dragon.teleport(newPos);
       continue;
     }
 
-    // Normal cinematic pursue behavior
-    const inStartRange = distSq <= MAX_DISTANCE * MAX_DISTANCE;
-    const inEndRange = distSq <= PURSUE_UNTIL_DISTANCE * PURSUE_UNTIL_DISTANCE;
-
-    if (!inStartRange && !pursuingDragons.has(id)) {
-      pursuingDragons.add(id);
-    }
-
-    if (pursuingDragons.has(id) && inEndRange) {
-      pursuingDragons.delete(id);
+    // Normal orbit-like behavior: only move when outside STOP_DISTANCE
+    if (dist <= STOP_DISTANCE) {
+      // Close enough: let wave + bites + other systems handle fine movement
+      dragon.setRotation({ x: pitch, y: newYaw });
       continue;
     }
-    if (!pursuingDragons.has(id)) continue;
 
+    // Distance-based speed scaling for cinematic approach
+    let scale = (dist - STOP_DISTANCE) / (MAX_DISTANCE - STOP_DISTANCE);
+    if (scale < 0) scale = 0;
+    if (scale > 1) scale = 1;
+
+    // Only move forward when mostly facing the target
     if (Math.abs(yawDiff) < 2) {
-      let scale =
-        (dist - PURSUE_UNTIL_DISTANCE) / (MAX_DISTANCE - PURSUE_UNTIL_DISTANCE);
-      scale = Math.max(0, Math.min(1, scale));
-      const scaledMove = MOVE_AMOUNT * scale;
-
-      if (scaledMove > 0) {
+      const move = MOVE_AMOUNT * scale;
+      if (move > 0) {
         const yawRad = (newYaw * Math.PI) / 180;
         const dirX = -Math.sin(yawRad);
         const dirZ = Math.cos(yawRad);
         const loc = dragon.location;
 
         const newPos = {
-          x: loc.x + dirX * scaledMove,
+          x: loc.x + dirX * move,
           y: loc.y,
-          z: loc.z + dirZ * scaledMove
+          z: loc.z + dirZ * move
         };
 
+        dragon.setRotation({ x: pitch, y: newYaw });
         dragon.teleport(newPos);
+      } else {
+        // Only rotate in place
+        dragon.setRotation({ x: pitch, y: newYaw });
       }
+    } else {
+      // Only rotate towards the target this tick
+      dragon.setRotation({ x: pitch, y: newYaw });
     }
+  }
+
+  if (targetCache.size > 256 && system.currentTick % 200 === 0) {
+    targetCache.clear();
   }
 }, PURSUE_TICK_INTERVAL);

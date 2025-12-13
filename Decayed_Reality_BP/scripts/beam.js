@@ -3,9 +3,10 @@ import { createDisplayEntity } from "./clusters/displayEntity.js";
 import { Vec3 } from "./utils/Vec3.js";
 import { clusterHierarchy } from "./systems/clusterData.js";
 
-const SHORT_DURATION_THRESHOLD = 20;
-const LONG_DURATION_THRESHOLD = 30;
+const SHORT_DURATION_THRESHOLD = 15;
+const LONG_DURATION_THRESHOLD = 20;
 const MAX_BEAM_DISTANCE = 60;
+const BEAM_TICK_INTERVAL = 2; // Spread heavy scans across ticks
 const CHUNK_RADIUS = 1;
 const COS_THRESHOLD = Math.cos(15 * Math.PI / 180);
 const IGNORED_BLOCKS = [
@@ -49,12 +50,24 @@ function pullEntityWithVelocity(entity, target, strength = 0.2) {
 
 system.runInterval(() => {
   const overworld = world.getDimension("overworld");
+  const players = world.getPlayers();
   const stormHeads = [
     ...overworld.getEntities({ type: "decayed:storm_head" }),
     ...overworld.getEntities({ type: "decayed:commanded_wither" })
   ];
 
+  if (!stormHeads.length) return;
+
+  let headIndex = 0;
+
   for (const stormHead of stormHeads) {
+    // Stagger beam processing to avoid running all heads on the same tick
+    if ((system.currentTick + headIndex) % BEAM_TICK_INTERVAL !== 0) {
+      headIndex++;
+      continue;
+    }
+    headIndex++;
+
     const id = stormHead.id;
 
     try {
@@ -69,7 +82,7 @@ system.runInterval(() => {
 
       const sLoc = stormHead.location;
       const viewDir = stormHead.getViewDirection();
-      const nearby = stormHead.dimension.getEntities({ location: sLoc, maxDistance: 60 });
+      const nearby = stormHead.dimension.getEntities({ location: sLoc, maxDistance: MAX_BEAM_DISTANCE });
 
       let beamTriggered = false;
 
@@ -122,7 +135,7 @@ system.runInterval(() => {
       if (hit && !triggeredBeams.has(id)) {
         triggeredBeams.add(id);
 
-        for (const player of world.getPlayers()) {
+        for (const player of players) {
           const dx = player.location.x - sLoc.x;
           const dy = player.location.y - sLoc.y;
           const dz = player.location.z - sLoc.z;
@@ -269,4 +282,4 @@ system.runInterval(() => {
       }
     }
   }
-}, 1);
+}, BEAM_TICK_INTERVAL);

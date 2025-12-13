@@ -2,55 +2,38 @@
     "format_version": "1.21.110",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:polished_andesite_wall_pattern",
-            "menu_category": {
-                "category": "construction"
-            }
+            "identifier": "decayed:polished_andesite_wall_pattern"
         },
         "components": {
             "minecraft:destructible_by_mining": {
                 "item_specific_speeds": [
                     {
                         "destroy_speed": 0.5,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:wooden_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:wooden_tier')" }
                     },
                     {
                         "destroy_speed": 0.75,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:stone_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:stone_tier')" }
                     },
                     {
                         "destroy_speed": 0.5,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:iron_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:iron_tier')" }
                     },
                     {
                         "destroy_speed": 0.2,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:diamond_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:diamond_tier')" }
                     },
                     {
                         "destroy_speed": 0.35,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:netherite_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:netherite_tier')" }
                     },
                     {
                         "destroy_speed": 0.25,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:golden_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:golden_tier')" }
                     },
                     {
                         "destroy_speed": 0.5,
-                        "item": {
-                            "tags": "q.any_tag('minecraft:is_pickaxe')"
-                        }
+                        "item": { "tags": "q.any_tag('minecraft:is_pickaxe')" }
                     }
                 ],
                 "seconds_to_destroy": 3
@@ -81,10 +64,7 @@
                     "render_method": "opaque"
                 }
             },
-            "tag:stone": {},
-            "minecraft:creative_category": {
-                "category": "construction"
-            }
+            "tag:stone": {}
         },
         "permutations": []
     }

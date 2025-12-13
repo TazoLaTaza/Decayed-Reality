@@ -57,14 +57,11 @@ system.runInterval(() => {
   const dim = world.getDimension("overworld");
 
   try {
-    cache.shakingClusters = dim.getEntities({
-      type: "decayed:cluster",
-      tags: ["cluster_finished_shaking"] // only finished-shaking clusters are cached
-    });
+cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" });
   } catch {
     cache.shakingClusters = [];
   }
-}, 20);
+}, 8);
 
 // ---------------- MAIN VORTEX ----------------
 system.runInterval(() => {
@@ -107,8 +104,8 @@ system.runInterval(() => {
   for (const c of clusters) {
     if (!c || !c.isValid?.()) continue;
 
-    // Hard filter: only clusters that STILL have the finished-shaking tag are affected
-    if (!c.hasTag("cluster_finished_shaking")) continue;
+const shearedComp = c.getComponent("minecraft:is_sheared");
+if (!shearedComp?.value) continue;
 
     // ========= PARENT-CHILD LOGIC =========
     if (c.hasTag("cluster_child")) {

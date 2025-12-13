@@ -2,55 +2,38 @@
     "format_version": "1.21.40",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:command_block_prototype",
-            "menu_category": {
-                "category": "items"
-            }
+            "identifier": "decayed:command_block_prototype"
         },
         "components": {
             "minecraft:destructible_by_mining": {
                 "item_specific_speeds": [
                     {
                         "destroy_speed": 0.5,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:wooden_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:wooden_tier')" }
                     },
                     {
                         "destroy_speed": 0.75,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:stone_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:stone_tier')" }
                     },
                     {
                         "destroy_speed": 0.5,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:iron_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:iron_tier')" }
                     },
                     {
                         "destroy_speed": 0.2,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:diamond_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:diamond_tier')" }
                     },
                     {
                         "destroy_speed": 0.35,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:netherite_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:netherite_tier')" }
                     },
                     {
                         "destroy_speed": 0.25,
-                        "item": {
-                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:golden_tier')"
-                        }
+                        "item": { "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:golden_tier')" }
                     },
                     {
                         "destroy_speed": 0.5,
-                        "item": {
-                            "tags": "q.any_tag('minecraft:is_pickaxe')"
-                        }
+                        "item": { "tags": "q.any_tag('minecraft:is_pickaxe')" }
                     }
                 ],
                 "seconds_to_destroy": 5
@@ -80,7 +63,7 @@
                     "texture": "command_block_prototype_side",
                     "render_method": "opaque"
                 },
-                "up": {
+                                "up": {
                     "texture": "command_block_prototype_up",
                     "render_method": "opaque"
                 },
@@ -88,11 +71,9 @@
                     "texture": "command_block_prototype_down",
                     "render_method": "opaque"
                 }
+
             },
-            "tag:metal": {},
-            "minecraft:creative_category": {
-                "category": "items"
-            }
+            "tag:metal": {}
         },
         "permutations": []
     }

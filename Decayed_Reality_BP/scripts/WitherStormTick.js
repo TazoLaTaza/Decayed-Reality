@@ -1,4 +1,5 @@
 import { system, world } from "@minecraft/server";
+import { cache } from "./systems/cache.js";
 
 const overworld = world.getDimension("overworld");
 const TICK_INTERVAL = 3; // ~0.15s
@@ -47,27 +48,47 @@ const STAGES = [
   [6, "decayed:stage0.3"],
   [8, "decayed:stage0.4"],
   [12, "decayed:stage0.5"],
-  [14, "decayed:stage0.6"],
-  [16, "decayed:stage0.7"],
-  [18, "decayed:stage0.8"],
-  [20, "decayed:stage0.9"],
-  [26, "decayed:stage1.0"],
-  [48, "decayed:stage1.0_covered1"],
-  [49, "decayed:stage1.0_covered2"],
-  [50, "decayed:stage1.0_covered3"],
-  [51, "decayed:stage1.0_covered4"],
-  [55, "decayed:stage1.1"],
-  [68, "decayed:stage1.2"],
-  [70, "decayed:stage1.3"],
-  [80, "decayed:stage1.4"],
-  [95, "decayed:stage1.5"],
-  [109, "decayed:stage1.6"],
-  [114, "decayed:stage1.7"],
-  [128, "decayed:stage1.8"],
-  [132, "decayed:stage1.9"],
-  [148, "decayed:stage2.0"],
-  [152, "decayed:stage2.1"],
-  [160, "decayed:destroyer_stage"]
+  [18, "decayed:stage0.6"],
+  [20, "decayed:stage0.7"],
+  [22, "decayed:stage0.8"],
+  [24, "decayed:stage0.9"],
+  [30, "decayed:stage1.0"],
+  [52, "decayed:stage1.0_covered1"],
+  [53, "decayed:stage1.0_covered2"],
+  [54, "decayed:stage1.0_covered3"],
+  [55, "decayed:stage1.0_covered4"],
+  [57, "decayed:stage1.1"],
+  [62, "decayed:stage1.2"],
+  [74, "decayed:stage1.3"],
+  [84, "decayed:stage1.4"],
+  [99, "decayed:stage1.5"],
+  [113, "decayed:stage1.6"],
+  [118, "decayed:stage1.7"],
+  [132, "decayed:stage1.8"],
+  [136, "decayed:stage1.9"],
+  [152, "decayed:stage2.0"],
+  [156, "decayed:stage2.1"],
+  [159, "decayed:stage2.2"],
+  [165, "decayed:stage2.3"],
+  [174, "decayed:stage2.4"],
+  [184, "decayed:stage2.5"],
+  [196, "decayed:stage2.6"],
+  [210, "decayed:stage2.7"],
+  [215, "decayed:stage2.8"],
+  [219, "decayed:stage2.8"],
+  [223, "decayed:stage2.9"],
+  [229, "decayed:stage3.0"],
+  [233, "decayed:stage3.1"],
+  [236, "decayed:stage3.2"],
+  [239, "decayed:stage3.3"],
+  [241, "decayed:stage3.4"],
+  [245, "decayed:stage3.5"],
+  [248, "decayed:stage3.6"],
+  [253, "decayed:stage3.7"],
+  [265, "decayed:stage3.8"],
+  [269, "decayed:stage3.8"],
+  [273, "decayed:stage3.9"],
+  [301, "decayed:destroyer_stage"]
 ];
 
 // Triggered ONLY when entity is the main_wither_storm AND skin_id = 1
@@ -90,16 +111,16 @@ const DRAGON_PASSIVE_INTERVAL = 400;
 const DEVOUR_STAGES = [
   [10, "decayed:devour_phase1"],
   [20, "decayed:devour_phase2"],
+  [25, "devour:vortex_ring_level_1"],
   [30, "decayed:devour_phase3"],
   [40, "decayed:devour_phase4"],
+  [45, "devour:vortex_ring_level_2"],
   [50, "decayed:devour_phase5"],
   [60, "decayed:devour_phase6"],
+  [65, "devour:vortex_ring_level_3"],
   [70, "decayed:devour_phase7"],
-  [74, "devour:vortex_ring_level1"],
-  [78, "devour:vortex_ring_level2"],
-  [82, "devour:vortex_ring_level3"],
-  [86, "devour:vortex_ring_level4"],
-  [90, "devour:vortex_ring_level5"]
+  [86, "devour:vortex_ring_level_4"],
+  [90, "devour:vortex_ring_level_5"]
 ];
 
 // Kill aura radius for clusters around each storm
@@ -126,7 +147,7 @@ system.runInterval(() => {
     const commandedWithers = overworld.getEntities({
       type: "decayed:commanded_wither"
     });
-    const players = world.getPlayers();
+    const players = cache.players || [];
 
     if (players.length) {
       for (const w of commandedWithers) {
@@ -343,14 +364,18 @@ system.runInterval(() => {
     }
   }
 
-  // 5) Riding setup
-  try {
-    const rc = overworld.runCommandAsync.bind(overworld);
-    rc("ride @e[name=head3] start_riding @e[tag=s_r]");
-    rc("ride @e[name=head2] start_riding @e[tag=s_l]");
-    rc("ride @e[type=decayed:storm_head] start_riding @e[type=minecraft:ender_dragon]");
-    rc("ride @e[name=head1] start_riding @e[tag=splitted]");
-  } catch {}
+  // 5) Riding setup (throttled to cut command spam)
+  if (system.currentTick % 10 === 0) {
+    try {
+      const rc = overworld.runCommandAsync.bind(overworld);
+      rc("ride @e[name=head3] start_riding @e[tag=s_r]");
+      rc("ride @e[name=head2] start_riding @e[tag=s_l]");
+      rc(
+        "ride @e[type=decayed:storm_head] start_riding @e[type=minecraft:ender_dragon]"
+      );
+      rc("ride @e[name=head1] start_riding @e[tag=splitted]");
+    } catch {}
+  }
 
   // 6) Splitted dragon caret teleports (heads & direction helpers)
   try {
@@ -358,6 +383,10 @@ system.runInterval(() => {
       type: "ender_dragon",
       tags: ["splitted"]
     });
+
+    const helpersLeft = cache.s_l2 || [];
+    const helpersRight = cache.s_r2 || [];
+    const dirHelpers = cache.directionHelpers || [];
 
     for (const dragon of splitted) {
       if (!dragon || !dragon.isValid?.()) continue;
@@ -381,13 +410,16 @@ system.runInterval(() => {
         add(scale(axes.up, 90), scale(axes.forward, 50))
       );
 
-      for (const e of overworld.getEntities({ tags: ["s_l2"] })) {
+      for (const e of helpersLeft) {
+        if (!e || !e.isValid?.()) continue;
         e.teleport(s_l2_dest, { facingLocation: faceFar });
       }
-      for (const e of overworld.getEntities({ tags: ["s_r2"] })) {
+      for (const e of helpersRight) {
+        if (!e || !e.isValid?.()) continue;
         e.teleport(s_r2_dest, { facingLocation: faceFar });
       }
-      for (const e of overworld.getEntities({ tags: ["direction"] })) {
+      for (const e of dirHelpers) {
+        if (!e || !e.isValid?.()) continue;
         e.teleport(dir_dest, { facingLocation: faceFar });
       }
     }
