@@ -14,8 +14,13 @@ export const StormAI = {
   STUCK_CHECK_INTERVAL: 100,
   STUCK_MIN_DIST_SQ: 4,
 
+  // Strategy Evolution (Tactical Learning)
+  TACTIC_AGGRESSIVE: 0, // Chase, Speed, Strength
+  TACTIC_DEFENSIVE: 1,  // Shield, Retreat, Resistance
+  TACTIC_SIEGE: 2,      // Explosions, Anti-Cover
+  TACTIC_EVAL_INTERVAL: 600, // Re-evaluate every 30s
+
   // Sector Learning (Rotation Bias)
-  // 8 Sectors: 0=Front, 1=FrontLeft, 2=Left, 3=BackLeft, 4=Back, 5=BackRight, 6=Right, 7=FrontRight
   SECTOR_COUNT: 8,
   sectorHeatmap: new Array(8).fill(0),
   currentRotationBias: 0, 
@@ -24,6 +29,7 @@ export const StormAI = {
   recentDamage: new Map(), // entityId -> { amount, lastHitTick }
   lastPos: null,
   lastPosTick: -999,
+  lastTacticEval: -999,
   
   // ----------------------------------------------------------------
   // CORE LOGIC
@@ -45,33 +51,41 @@ export const StormAI = {
     // 2. Track Angle (for Sector Learning)
     if (sourceActor && sourceActor.isValid?.()) {
         this.trackAttackAngle(entity, sourceActor);
+        
+        // 3. Strategy Learning: Negative Feedback
+        // If we took damage, our current tactic might be failing.
+        // Penalize the current tactic slightly.
+        const currentTactic = entity.getDynamicProperty("current_tactic") ?? this.TACTIC_AGGRESSIVE;
+        this.adjustTacticScore(entity, currentTactic, -amount * 0.5); // Penalty = half damage taken
+
+        // 4. Opponent Profiling
+        // If source is far > Ranged. If close > Melee.
+        const distSq = this.distSq(entity.location, sourceActor.location);
+        if (distSq > 256) { // > 16 blocks
+            // Player is kiting. Aggressive might be better (chase) or Defensive (shield).
+            this.adjustTacticScore(entity, this.TACTIC_AGGRESSIVE, 2); 
+            this.adjustTacticScore(entity, this.TACTIC_DEFENSIVE, 1);
+        } else {
+            // Player is melee. Siege (explosions) works well to clear space.
+            this.adjustTacticScore(entity, this.TACTIC_SIEGE, 3);
+        }
     }
   },
 
   trackAttackAngle(storm, attacker) {
-    // Calculate angle of attack relative to Storm's facing
     const stormRot = storm.getRotation().y;
     const dx = attacker.location.x - storm.location.x;
     const dz = attacker.location.z - storm.location.z;
     const attackYaw = (Math.atan2(-dx, dz) * 180) / Math.PI;
 
-    // Normalize diff to 0-360 relative to storm front
     let diff = (attackYaw - stormRot + 360) % 360; 
-    
-    // Map to 8 sectors (45 degrees each)
-    // Sector 0 is "Front" (roughly 337.5 to 22.5)
     const sector = Math.round(diff / 45) % 8;
     
-    // Increment heat
     this.sectorHeatmap[sector]++;
-
-    // Decay heatmap occasionally to keep it relevant? (Optional, maybe later)
-    
     this.recalculateBias();
   },
 
   recalculateBias() {
-    // Find hottest sector
     let max = 0;
     let maxIndex = 0;
     for(let i=0; i<8; i++) {
@@ -82,7 +96,6 @@ export const StormAI = {
     }
 
     if (max > 5) {
-        // If we are getting hit a lot from one side, offset aim by 30 degrees
         this.currentRotationBias = (maxIndex % 2 === 0) ? 30 : -30;
     } else {
         this.currentRotationBias = 0;
@@ -96,7 +109,16 @@ export const StormAI = {
     // Stuck Breaker
     this.checkStuck(storm, tick);
 
-    // Adaptive Defense
+    // TACTICAL EVALUATION (Every 30s)
+    if (tick - this.lastTacticEval > this.TACTIC_EVAL_INTERVAL) {
+        this.evaluateTactics(storm);
+        this.lastTacticEval = tick;
+    }
+
+    // APPLY TACTICAL BIAS (Every tick or frequently)
+    this.applyTacticalBias(storm);
+
+    // Adaptive Defense (Reactive - independent of strategy)
     const dmgData = this.recentDamage.get(storm.id);
     if (dmgData && (tick - dmgData.lastHitTick) < this.BURST_WINDOW_TICKS) {
       if (dmgData.amount >= this.BURST_DAMAGE_THRESHOLD) {
@@ -127,14 +149,69 @@ export const StormAI = {
     }
   },
 
+  // --- STRATEGY HELPERS ---
+
+  adjustTacticScore(storm, tacticId, amount) {
+      const key = `tactic_score_${tacticId}`;
+      let score = storm.getDynamicProperty(key) ?? 0;
+      score += amount;
+      // Clamp scores to prevent runaway values
+      if (score < -100) score = -100;
+      if (score > 100) score = 100;
+      storm.setDynamicProperty(key, score);
+  },
+
+  evaluateTactics(storm) {
+      // Compare scores
+      const agg = storm.getDynamicProperty(`tactic_score_${this.TACTIC_AGGRESSIVE}`) ?? 0;
+      const def = storm.getDynamicProperty(`tactic_score_${this.TACTIC_DEFENSIVE}`) ?? 0;
+      const sie = storm.getDynamicProperty(`tactic_score_${this.TACTIC_SIEGE}`) ?? 0;
+
+      let bestTactic = this.TACTIC_AGGRESSIVE;
+      let highest = agg;
+
+      if (def > highest) { highest = def; bestTactic = this.TACTIC_DEFENSIVE; }
+      if (sie > highest) { highest = sie; bestTactic = this.TACTIC_SIEGE; }
+
+      // Set new mode
+      storm.setDynamicProperty("current_tactic", bestTactic);
+      
+      // Feedback
+      // world.sendMessage(`[StormAI] Switching Strategy to: ${bestTactic} (A:${agg.toFixed(1)} D:${def.toFixed(1)} S:${sie.toFixed(1)})`);
+  },
+
+  applyTacticalBias(storm) {
+      const tactic = storm.getDynamicProperty("current_tactic") ?? this.TACTIC_AGGRESSIVE;
+
+      try {
+          if (tactic === this.TACTIC_AGGRESSIVE) {
+              // Bias: Speed + Strength. Hunt them down.
+              storm.addEffect("speed", 20, { amplifier: 1, showParticles: false });
+          } 
+          else if (tactic === this.TACTIC_DEFENSIVE) {
+              // Bias: Resistance + Regen. Outlast them.
+              storm.addEffect("resistance", 20, { amplifier: 0, showParticles: false });
+              if (system.currentTick % 100 === 0) {
+                 storm.addEffect("regeneration", 40, { amplifier: 1, showParticles: true });
+              }
+          } 
+          else if (tactic === this.TACTIC_SIEGE) {
+              // Bias: Frequent Explosions (Stuck Breaker but aggressive).
+              // Trigger mini-explosions near target? Or just clear terrain around self more often.
+              if (system.currentTick % 80 === 0) {
+                  storm.dimension.createExplosion(storm.location, 4, { breaksBlocks: true, source: storm });
+              }
+          }
+      } catch {}
+  },
+
+  // --- UTILS ---
+
   checkStuck(storm, tick) {
     if (tick - this.lastPosTick < this.STUCK_CHECK_INTERVAL) return;
     const currentPos = storm.location;
     if (this.lastPos) {
-      const dx = currentPos.x - this.lastPos.x;
-      const dy = currentPos.y - this.lastPos.y;
-      const dz = currentPos.z - this.lastPos.z;
-      const distSq = dx*dx + dy*dy + dz*dz;
+      const distSq = this.distSq(currentPos, this.lastPos);
       if (distSq < this.STUCK_MIN_DIST_SQ) {
          this.unstick(storm);
       }
@@ -164,7 +241,17 @@ export const StormAI = {
     if (!storm || !storm.isValid?.()) return;
     try {
       storm.setDynamicProperty("last_fed_tick", system.currentTick);
+      // Reward current tactic for success
+      const current = storm.getDynamicProperty("current_tactic") ?? this.TACTIC_AGGRESSIVE;
+      this.adjustTacticScore(storm, current, 15); // Big reward for eating
     } catch {}
+  },
+
+  distSq(a, b) {
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      const dz = a.z - b.z;
+      return dx*dx + dy*dy + dz*dz;
   }
 };
 
@@ -180,3 +267,4 @@ world.afterEvents.entityHurt.subscribe((ev) => {
      StormAI.trackDamage(hurtEntity, damage, damageSource.damagingEntity);
   }
 });
+
