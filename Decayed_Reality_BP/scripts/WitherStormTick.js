@@ -5,6 +5,23 @@ const overworld = world.getDimension("overworld");
 const TICK_INTERVAL = 3; // ~0.15s
 let dragonPassiveTimer = 0;
 
+// Cache for the main storm entity
+let cachedMainStorm = null;
+
+// ---------------------- VECTOR HELPERS ----------------------
+function norm(v) {
+  const len = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+  return len === 0 ? { x: 0, y: 0, z: 0 } : { x: v.x / len, y: v.y / len, z: v.z / len };
+}
+
+function add(a, b) {
+  return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
+}
+
+function scale(v, s) {
+  return { x: v.x * s, y: v.y * s, z: v.z * s };
+}
+
 // Build caret axes (^X ^Y ^Z) from a forward direction vector.
 function caretAxesFromForward(forwardDir) {
   const forward = norm(forwardDir);
@@ -137,7 +154,12 @@ const CMD_FAR_DISTANCE = 45;
 // =======================================================
 system.runInterval(() => {
   // 1) Main storm & storm family
-  const mainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
+  // Optimized: Cache the main storm reference
+  if (!cachedMainStorm || !cachedMainStorm.isValid?.()) {
+    cachedMainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
+  }
+  const mainStorm = cachedMainStorm;
+  
   if (!mainStorm) return;
 
   const allStorms = overworld.getEntities({ families: ["wither_storm"] });
@@ -246,24 +268,18 @@ system.runInterval(() => {
         maxDistance: CLUSTER_ABSORB_RADIUS
       });
 
+      // Optimization: Fetch skin ID once
+      let skinId = 0;
+      let isDragon = storm.typeId === "minecraft:ender_dragon" && storm.hasFamily("main_wither_storm");
+      if (isDragon) {
+        skinId = storm.getComponent("minecraft:skin_id")?.value ?? 0;
+      }
+      
+      const isDragonSkin1 = isDragon && skinId === 1;
+      const isDragonSkin3 = isDragon && skinId === 3;
+
       for (const cl of nearby) {
         try {
-          let isDragonSkin1 = false;
-          let isDragonSkin3 = false;
-
-          if (
-            storm.typeId === "minecraft:ender_dragon" &&
-            storm.hasFamily("main_wither_storm")
-          ) {
-            const skinId = storm.getComponent("minecraft:skin_id")?.value ?? 0;
-
-            if (skinId === 1) {
-              isDragonSkin1 = true;
-            } else if (skinId === 3) {
-              isDragonSkin3 = true;
-            }
-          }
-
           // 1) Commanded Wither (normal growth)
           if (!isDragonSkin1 && !isDragonSkin3) {
             let growth = storm.getDynamicProperty("smallWitherGrowth") ?? 0;
