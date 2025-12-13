@@ -1,6 +1,7 @@
 import { world, system, Player, GameMode } from "@minecraft/server";
 import { createDisplayEntity } from "./clusters/displayEntity.js";
 import { Vec3 } from "./utils/Vec3.js";
+import { clusterHierarchy } from "./systems/clusterData.js";
 
 const SHORT_DURATION_THRESHOLD = 20;
 const LONG_DURATION_THRESHOLD = 30;
@@ -176,6 +177,9 @@ system.runInterval(() => {
         const { pos, duration } = current;
 
         if (duration === LONG_DURATION_THRESHOLD) {
+          let leaderEntity = null;
+          let leaderRelPos = null; // {x, y, z} relative to 'pos'
+
           // Destroy a small 3D cluster around the targeted block
           for (let ox = -CHUNK_RADIUS; ox <= CHUNK_RADIUS; ox++) {
             for (let oy = -CHUNK_RADIUS; oy <= CHUNK_RADIUS; oy++) {
@@ -187,12 +191,36 @@ system.runInterval(() => {
                   if (blk && !IGNORED_BLOCKS.includes(blk.typeId)) {
                     const typeId = blk.typeId;
                     blk.setType("minecraft:air");
-                    // spawn display entity at the center of that block position
-                    createDisplayEntity(
+                    
+                    const ent = createDisplayEntity(
                       stormHead.dimension,
                       { x: targetPos.x + 0.5, y: targetPos.y + 0.5, z: targetPos.z + 0.5 },
                       typeId
                     );
+
+                    // Logic to maintain cluster shape:
+                    // The first valid entity becomes the "leader".
+                    // Preferably the center one (0,0,0), but if that's air, pick the first available.
+                    
+                    if (!leaderEntity) {
+                      leaderEntity = ent;
+                      leaderRelPos = { x: ox, y: oy, z: oz };
+                    } else if (ent && ent.id) {
+                      // Calculate offset relative to leader
+                      const offset = {
+                        x: ox - leaderRelPos.x,
+                        y: oy - leaderRelPos.y,
+                        z: oz - leaderRelPos.z
+                      };
+                      
+                      // Mark as child and store relationship
+                      ent.addTag("cluster_child");
+                      clusterHierarchy.set(ent.id, { 
+                        leader: leaderEntity, 
+                        offset: offset 
+                      });
+                    }
+
                   }
                 } catch (e) {
                   if (isUnloadedChunkError(e)) {

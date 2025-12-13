@@ -2,6 +2,7 @@
 
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
+import { clusterHierarchy } from "./clusterData.js";
 
 // ---------------- Vector helpers ----------------
 function len(v) {
@@ -108,6 +109,33 @@ system.runInterval(() => {
 
     // Hard filter: only clusters that STILL have the finished-shaking tag are affected
     if (!c.hasTag("cluster_finished_shaking")) continue;
+
+    // ========= PARENT-CHILD LOGIC =========
+    if (c.hasTag("cluster_child")) {
+      const rel = clusterHierarchy.get(c.id);
+      if (rel) {
+        const leader = rel.leader;
+        if (leader && leader.isValid?.()) {
+          // Teleport to relative position
+          try {
+            const lLoc = leader.location;
+            const off = rel.offset;
+            const target = { 
+              x: lLoc.x + off.x, 
+              y: lLoc.y + off.y, 
+              z: lLoc.z + off.z 
+            };
+            c.teleport(target);
+            c.clearVelocity(); // Ensure physics doesn't fight the teleport
+          } catch (e) {}
+          continue; // Skip physics for children
+        } else {
+            // If leader is missing, remove child from hierarchy so it acts independently next tick
+            clusterHierarchy.delete(c.id);
+            c.removeTag("cluster_child");
+        }
+      }
+    }
 
     const cLoc = c.location;
 
