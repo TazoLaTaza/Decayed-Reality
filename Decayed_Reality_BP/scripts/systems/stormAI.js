@@ -15,9 +15,9 @@ export const StormAI = {
   STUCK_MIN_DIST_SQ: 4,
 
   // Strategy Evolution (Tactical Learning)
-  TACTIC_AGGRESSIVE: 0, // Chase, Speed, Strength
-  TACTIC_DEFENSIVE: 1,  // Shield, Retreat, Resistance
-  TACTIC_SIEGE: 2,      // Explosions, Anti-Cover
+  TACTIC_AGGRESSIVE: 1, // Chase, Speed, Strength
+  TACTIC_DEFENSIVE: 2,  // Shield, Retreat, Resistance
+  TACTIC_SIEGE: 4,      // Explosions, Anti-Cover
   TACTIC_EVAL_INTERVAL: 600, // Re-evaluate every 30s
 
   // Sector Learning (Rotation Bias)
@@ -53,20 +53,17 @@ export const StormAI = {
         this.trackAttackAngle(entity, sourceActor);
         
         // 3. Strategy Learning: Negative Feedback
-        // If we took damage, our current tactic might be failing.
-        // Penalize the current tactic slightly.
-        const currentTactic = entity.getDynamicProperty("current_tactic") ?? this.TACTIC_AGGRESSIVE;
-        this.adjustTacticScore(entity, currentTactic, -amount * 0.5); // Penalty = half damage taken
+        // Penalize ALL active tactics. If the combo failed, both suffer.
+        this.rewardActiveTactics(entity, -amount * 0.5);
 
         // 4. Opponent Profiling
-        // If source is far > Ranged. If close > Melee.
         const distSq = this.distSq(entity.location, sourceActor.location);
-        if (distSq > 256) { // > 16 blocks
-            // Player is kiting. Aggressive might be better (chase) or Defensive (shield).
+        if (distSq > 256) { 
+            // Player is kiting > Buff Aggressive/Defensive scores slightly to encourage switching
             this.adjustTacticScore(entity, this.TACTIC_AGGRESSIVE, 2); 
             this.adjustTacticScore(entity, this.TACTIC_DEFENSIVE, 1);
         } else {
-            // Player is melee. Siege (explosions) works well to clear space.
+            // Player is melee > Buff Siege
             this.adjustTacticScore(entity, this.TACTIC_SIEGE, 3);
         }
     }
@@ -118,7 +115,7 @@ export const StormAI = {
     // APPLY TACTICAL BIAS (Every tick or frequently)
     this.applyTacticalBias(storm);
 
-    // Adaptive Defense (Reactive - independent of strategy)
+    // Adaptive Defense (Reactive)
     const dmgData = this.recentDamage.get(storm.id);
     if (dmgData && (tick - dmgData.lastHitTick) < this.BURST_WINDOW_TICKS) {
       if (dmgData.amount >= this.BURST_DAMAGE_THRESHOLD) {
@@ -160,44 +157,74 @@ export const StormAI = {
       if (score > 100) score = 100;
       storm.setDynamicProperty(key, score);
   },
+  
+  rewardActiveTactics(storm, amount) {
+      const mask = storm.getDynamicProperty("current_tactic_mask") ?? this.TACTIC_AGGRESSIVE;
+      
+      if ((mask & this.TACTIC_AGGRESSIVE) !== 0) this.adjustTacticScore(storm, this.TACTIC_AGGRESSIVE, amount);
+      if ((mask & this.TACTIC_DEFENSIVE) !== 0) this.adjustTacticScore(storm, this.TACTIC_DEFENSIVE, amount);
+      if ((mask & this.TACTIC_SIEGE) !== 0) this.adjustTacticScore(storm, this.TACTIC_SIEGE, amount);
+  },
 
   evaluateTactics(storm) {
-      // Compare scores
+      // 1. Retrieve Scores
       const agg = storm.getDynamicProperty(`tactic_score_${this.TACTIC_AGGRESSIVE}`) ?? 0;
       const def = storm.getDynamicProperty(`tactic_score_${this.TACTIC_DEFENSIVE}`) ?? 0;
       const sie = storm.getDynamicProperty(`tactic_score_${this.TACTIC_SIEGE}`) ?? 0;
 
-      let bestTactic = this.TACTIC_AGGRESSIVE;
-      let highest = agg;
-
-      if (def > highest) { highest = def; bestTactic = this.TACTIC_DEFENSIVE; }
-      if (sie > highest) { highest = sie; bestTactic = this.TACTIC_SIEGE; }
-
-      // Set new mode
-      storm.setDynamicProperty("current_tactic", bestTactic);
+      // 2. Determine Primary (Highest)
+      let list = [
+          { id: this.TACTIC_AGGRESSIVE, score: agg },
+          { id: this.TACTIC_DEFENSIVE, score: def },
+          { id: this.TACTIC_SIEGE, score: sie }
+      ];
       
-      // Feedback
-      // world.sendMessage(`[StormAI] Switching Strategy to: ${bestTactic} (A:${agg.toFixed(1)} D:${def.toFixed(1)} S:${sie.toFixed(1)})`);
+      // Sort descending
+      list.sort((a,b) => b.score - a.score);
+      
+      const primary = list[0];
+      let mask = primary.id;
+      
+      // 3. Determine Secondary (Mix Mode)
+      // If the second best strategy is at least 75% as good as the primary (and positive), include it.
+      if (list[1].score > 0 && list[1].score >= (primary.score * 0.75)) {
+          mask |= list[1].id; // Combine bits
+      }
+
+      // 4. Mental Strain (Decay....reality)
+      // If running Mix Mode (multiple bits set), decay is stronger (10%) vs single mode (5%)
+      const isMixMode = (mask & (mask - 1)) !== 0; // check if multiple bits set
+      const decayFactor = isMixMode ? 0.90 : 0.95;
+
+      const keys = [this.TACTIC_AGGRESSIVE, this.TACTIC_DEFENSIVE, this.TACTIC_SIEGE];
+      for (const t of keys) {
+          const key = `tactic_score_${t}`;
+          let score = storm.getDynamicProperty(key) ?? 0;
+          score *= decayFactor; 
+          storm.setDynamicProperty(key, score);
+      }
+
+      // Set new mask
+      storm.setDynamicProperty("current_tactic_mask", mask);
   },
 
   applyTacticalBias(storm) {
-      const tactic = storm.getDynamicProperty("current_tactic") ?? this.TACTIC_AGGRESSIVE;
+      const mask = storm.getDynamicProperty("current_tactic_mask") ?? this.TACTIC_AGGRESSIVE;
 
       try {
-          if (tactic === this.TACTIC_AGGRESSIVE) {
-              // Bias: Speed + Strength. Hunt them down.
+          // Bitwise checks to support Mix Mode
+          if ((mask & this.TACTIC_AGGRESSIVE) !== 0) {
               storm.addEffect("speed", 20, { amplifier: 1, showParticles: false });
           } 
-          else if (tactic === this.TACTIC_DEFENSIVE) {
-              // Bias: Resistance + Regen. Outlast them.
+          
+          if ((mask & this.TACTIC_DEFENSIVE) !== 0) {
               storm.addEffect("resistance", 20, { amplifier: 0, showParticles: false });
               if (system.currentTick % 100 === 0) {
                  storm.addEffect("regeneration", 40, { amplifier: 1, showParticles: true });
               }
           } 
-          else if (tactic === this.TACTIC_SIEGE) {
-              // Bias: Frequent Explosions (Stuck Breaker but aggressive).
-              // Trigger mini-explosions near target? Or just clear terrain around self more often.
+          
+          if ((mask & this.TACTIC_SIEGE) !== 0) {
               if (system.currentTick % 80 === 0) {
                   storm.dimension.createExplosion(storm.location, 4, { breaksBlocks: true, source: storm });
               }
@@ -241,9 +268,8 @@ export const StormAI = {
     if (!storm || !storm.isValid?.()) return;
     try {
       storm.setDynamicProperty("last_fed_tick", system.currentTick);
-      // Reward current tactic for success
-      const current = storm.getDynamicProperty("current_tactic") ?? this.TACTIC_AGGRESSIVE;
-      this.adjustTacticScore(storm, current, 15); // Big reward for eating
+      // Reward all active tactics in the combo
+      this.rewardActiveTactics(storm, 15);
     } catch {}
   },
 
@@ -266,5 +292,23 @@ world.afterEvents.entityHurt.subscribe((ev) => {
      
      StormAI.trackDamage(hurtEntity, damage, damageSource.damagingEntity);
   }
+});
+
+// Global Listener for Dealing Damage (Sadism Reward)
+world.afterEvents.entityHitEntity.subscribe((ev) => {
+    const { damagingEntity, hitEntity } = ev;
+    if (!damagingEntity || !damagingEntity.isValid?.()) return;
+
+    // Check if Storm is the attacker
+    if (damagingEntity.typeId === "decayed:wither_storm" || 
+        damagingEntity.typeId === "minecraft:ender_dragon" || 
+        damagingEntity.typeId === "decayed:commanded_wither") {
+        
+        // If hitting a player, REWARD IT
+        if (hitEntity.typeId === "minecraft:player") {
+            // Reward all active tactics in the combo
+            StormAI.rewardActiveTactics(damagingEntity, 3);
+        }
+    }
 });
 
