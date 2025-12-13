@@ -1,5 +1,6 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache";
+import { StormAI } from "./stormAI.js";
 
 // -------------------- Severed / orbiting side dragons --------------------
 
@@ -409,7 +410,13 @@ system.runInterval(() => {
 
     const dx = target.location.x - dragon.location.x;
     const dz = target.location.z - dragon.location.z;
-    const targetYaw = (Math.atan2(-dx, dz) * 180) / Math.PI;
+    let targetYaw = (Math.atan2(-dx, dz) * 180) / Math.PI;
+
+    // --- APPLY AI BIAS (Sector Learning) ---
+    // If the Storm has learned a weak side, it offsets its aim to cover it.
+    targetYaw += StormAI.currentRotationBias;
+    // --------------------------------------
+
     const rot = dragon.getRotation();
     const currentYaw = rot.y;
     const pitch = rot.x;

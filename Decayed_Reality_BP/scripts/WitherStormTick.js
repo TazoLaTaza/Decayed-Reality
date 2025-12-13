@@ -1,5 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./systems/cache.js";
+import { StormAI } from "./systems/stormAI.js";
 
 const overworld = world.getDimension("overworld");
 const TICK_INTERVAL = 3; // ~0.15s
@@ -148,101 +149,6 @@ const CHASE_DISTANCE = 40;
 const CMD_BASE_SPEED = 0.08;
 const CMD_MAX_SPEED = 0.10;
 const CMD_FAR_DISTANCE = 45;
-
-// =======================================================
-// ADAPTIVE AI SYSTEM
-// =======================================================
-const StormAI = {
-  // Config
-  BURST_DAMAGE_THRESHOLD: 15, // damage taken in short window to trigger shield
-  BURST_WINDOW_TICKS: 60, // 3 seconds
-  HUNGER_TIMEOUT_TICKS: 900, // 45 seconds without eating = Speed I
-  ENRAGE_HEALTH_PCT: 0.30, // 30% health = Enrage
-
-  // Runtime State (Reset on reload, but that's fine for short-term memory)
-  recentDamage: new Map(), // entityId -> { amount: number, lastHitTick: number }
-
-  trackDamage(entity, amount) {
-    if (!entity || !entity.isValid?.()) return;
-    const tick = system.currentTick;
-    
-    let data = this.recentDamage.get(entity.id);
-    if (!data || (tick - data.lastHitTick) > this.BURST_WINDOW_TICKS) {
-      data = { amount: 0, lastHitTick: tick };
-    }
-    
-    data.amount += amount;
-    data.lastHitTick = tick;
-    this.recentDamage.set(entity.id, data);
-  },
-
-  update(storm) {
-    if (!storm || !storm.isValid?.()) return;
-
-    const tick = system.currentTick;
-    
-    // 1. ADAPTIVE DEFENSE (Burst Damage Reaction)
-    const dmgData = this.recentDamage.get(storm.id);
-    if (dmgData && (tick - dmgData.lastHitTick) < this.BURST_WINDOW_TICKS) {
-      if (dmgData.amount >= this.BURST_DAMAGE_THRESHOLD) {
-        // Trigger Defense
-        try {
-          storm.addEffect("resistance", 100, { amplifier: 1, showParticles: true }); // 5 seconds of Resistance II
-          // Optional: Trigger a custom event if defined in JSON
-          // storm.triggerEvent("decayed:adaptive_shield_activate"); (This is on you, Tazo)
-          
-          // Reset accumulator to prevent spamming
-          dmgData.amount = 0; 
-        } catch {}
-      }
-    }
-
-    // 2. HUNGER SYSTEM (Speed when starving)
-    // We rely on "last_fed_tick" dynamic property
-    const lastFed = storm.getDynamicProperty("last_fed_tick") ?? tick;
-    if ((tick - lastFed) > this.HUNGER_TIMEOUT_TICKS) {
-      try {
-        // Hunter Mode: Move faster to find clusters/players
-        storm.addEffect("speed", 60, { amplifier: 0, showParticles: false });
-      } catch {}
-    }
-
-    // 3. ENRAGE (Low Health)
-    const hpComp = storm.getComponent("minecraft:health");
-    if (hpComp) {
-      const pct = hpComp.currentValue / hpComp.effectiveMax;
-      if (pct < this.ENRAGE_HEALTH_PCT) {
-        // Apply permanent strength/aggression until healed
-        try {
-          storm.addEffect("strength", 60, { amplifier: 1, showParticles: true });
-          // storm.triggerEvent("decayed:enrage_mode");
-        } catch {}
-      }
-    }
-  },
-
-  // Call this when storm absorbs a cluster
-  onFed(storm) {
-    if (!storm || !storm.isValid?.()) return;
-    try {
-      storm.setDynamicProperty("last_fed_tick", system.currentTick);
-    } catch {}
-  }
-};
-
-// Listen for damage events
-world.afterEvents.entityHurt.subscribe((ev) => {
-  const { hurtEntity, damage } = ev;
-  if (!hurtEntity.isValid()) return;
-  
-  // Check if it's part of the storm family
-  if (hurtEntity.typeId === "decayed:wither_storm" || 
-      hurtEntity.typeId === "minecraft:ender_dragon" || // Covers phases 4-6
-      hurtEntity.typeId === "decayed:commanded_wither") {
-     
-     StormAI.trackDamage(hurtEntity, damage);
-  }
-});
 
 
 // =======================================================
