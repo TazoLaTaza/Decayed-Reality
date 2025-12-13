@@ -6,7 +6,7 @@
   "states": {
     "idle": {
       "transitions": [
-      { "attackA1": "v.tentacle_mode == 'A1'" },
+      { "attackA1":  "v.tentacle_mode == 'A1'" },
       { "attackA2": "v.tentacle_mode == 'A2'" },
       { "attackA3": "v.tentacle_mode == 'A3'" },
       { "attackA4": "v.tentacle_mode == 'A4'" },
@@ -19,7 +19,7 @@
     "attackA1": {
       "animations": [ "tentacle_attack_destroyerA1" ],
       "transitions": [
-        { "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'" }
+        { "idle": "query.property('decayed:tentacle_attack') == 'disabled'" }
       ],
       "blend_transition": 0.2
     },

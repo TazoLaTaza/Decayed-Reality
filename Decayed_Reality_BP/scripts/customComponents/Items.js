@@ -325,8 +325,8 @@ world.afterEvents.itemUse.subscribe(event => {
     target.remove();
     // Run visual/audio effects shortly after
     system.runTimeout(() => {
-        player.runCommand("playsound block.command_block.disappear @a[r=64]");
-        player.runCommand("camera @a[r=30] fade time 0 0.5 1 color 255 255 255");
+        player.runCommand("playsound block.command_block.disappear @a[r=15]");
+        player.runCommand("camera @a[r=15] fade time 0 0.5 1 color 255 255 255");
     });
 });
 world.afterEvents.itemStartUseOn.subscribe(eventData => {

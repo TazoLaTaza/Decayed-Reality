@@ -111,42 +111,42 @@ const STAGES = [
 
 // Triggered ONLY when entity is the main_wither_storm AND skin_id = 1
 const DRAGON_STAGES = [
-  [10, "decayed:phase4.1"],
-  [20, "decayed:phase4.2"],
-  [30, "decayed:phase4.3"],
-  [40, "decayed:phase4.4"],
-  [50, "decayed:phase4.5"],
-  [60, "decayed:phase5"],
-  [70, "decayed:phase5.1"],
-  [80, "decayed:phase5.2"],
-  [90, "decayed:phase5.3"],
-  [100, "decayed:phase5.4"],
-  [110, "decayed:phase5.5"]
+  [20, "decayed:phase4.1"],
+  [40, "decayed:phase4.2"],
+  [60, "decayed:phase4.3"],
+  [80, "decayed:phase4.4"],
+  [100, "decayed:phase4.5"],
+  [120, "decayed:phase5"],
+  [140, "decayed:phase5.1"],
+  [160, "decayed:phase5.2"],
+  [180, "decayed:phase5.3"],
+  [200, "decayed:phase5.4"],
+  [220, "decayed:phase5.5"]
 ];
 const DRAGON_PASSIVE_INTERVAL = 400;
 
 // ---------------- Devour Storm Stages (skin_id 3) ----------------
 const DEVOUR_STAGES = [
-  [10, "decayed:devour_phase1"],
-  [20, "decayed:devour_phase2"],
-  [25, "devour:vortex_ring_level_1"],
-  [30, "decayed:devour_phase3"],
-  [40, "decayed:devour_phase4"],
-  [45, "devour:vortex_ring_level_2"],
-  [50, "decayed:devour_phase5"],
-  [60, "decayed:devour_phase6"],
-  [65, "devour:vortex_ring_level_3"],
-  [70, "decayed:devour_phase7"],
-  [86, "devour:vortex_ring_level_4"],
-  [90, "devour:vortex_ring_level_5"]
+  [20, "decayed:devour_phase1"],
+  [30, "decayed:devour_phase2"],
+  [35, "devour:vortex_ring_level_1"],
+  [40, "decayed:devour_phase3"],
+  [50, "decayed:devour_phase4"],
+  [55, "devour:vortex_ring_level_2"],
+  [60, "decayed:devour_phase5"],
+  [70, "decayed:devour_phase6"],
+  [75, "devour:vortex_ring_level_3"],
+  [80, "decayed:devour_phase7"],
+  [96, "devour:vortex_ring_level_4"],
+  [100, "devour:vortex_ring_level_5"]
 ];
 
 // Kill aura radius for clusters around each storm
 const CLUSTER_ABSORB_RADIUS = 1.5;
 
 // Commanded Wither chase
-const CHASE_DISTANCE = 40;
-const CMD_BASE_SPEED = 0.08;
+const CHASE_DISTANCE = 30;
+const CMD_BASE_SPEED = 0.1;
 const CMD_MAX_SPEED = 0.10;
 const CMD_FAR_DISTANCE = 45;
 

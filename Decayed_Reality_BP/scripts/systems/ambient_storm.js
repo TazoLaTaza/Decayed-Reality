@@ -36,8 +36,8 @@ const T_STORM_WHISPERS = 49 * 20;                // ambience.storm_whispers_no3d
 
 // bowels.ambient: triggered by random interval, no strict loop
 // base interval 1–2 minutes (60–120s)
-const BOWELS_BASE_MIN = 60 * 20;                 // 1200 ticks
-const BOWELS_BASE_MAX = 120 * 20;                // 2400 ticks
+const BOWELS_BASE_MIN = 60 * 5;                 // 1200 ticks
+const BOWELS_BASE_MAX = 120 * 5;                // 2400 ticks
 
 // ---- Per-player sound timers ----
 // Map<playerId, Map<soundKey, lastTick>>

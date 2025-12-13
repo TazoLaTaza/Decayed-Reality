@@ -48,7 +48,7 @@
 				"minecraft:explode": {
 					"fuse_length": 0,
 					"fuse_lit": true,
-					"power": 6,
+					"power": 8,
 					"causes_fire": true,
 					"max_resistance": 4,
 					"destroy_affected_by_griefing": true
@@ -116,6 +116,9 @@
 								   				"queue_command": {
 					"command": [
 						"particle decayed:block_break_decay",
+								    "particle decayed:explosion_shockwave",
+									"particle decayed:ring_explosion_smoke",
+							            "particle decayed:tormented_explosion",
 						"particle decayed:skull_smoke ~~-2~"
 					]
 				}

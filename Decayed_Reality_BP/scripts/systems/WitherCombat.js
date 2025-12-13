@@ -7,7 +7,7 @@ import { Vec3 } from "../utils/Vec3.js";
 // DASH CONFIG
 // ---------------------------------------------------------------------
 
-const DASH_TICK_INTERVAL = 20; // every 2 ticks (~0.1s)
+const DASH_TICK_INTERVAL = 5; // every 2 ticks (~0.1s)
 
 // Base automatic dash cooldowns (all dash types)
 const DASH_MIN_DELAY = 20;  // ~1s
@@ -22,8 +22,8 @@ const FORWARD_DASH_MIN_DURATION = 22;
 const FORWARD_DASH_MAX_DURATION = 32;
 
 // Movement per tick at peak ease (blocks/tick)
-const DASH_STEP_FORWARD = 0.85; // lower → smoother movement, less jerk
-const DASH_STEP_SIDE = 1.2;     // sides stay snappy
+const DASH_STEP_FORWARD = 0.95; // lower → smoother movement, less jerk
+const DASH_STEP_SIDE = 1.3;     // sides stay snappy
 
 // Vertical arc per tick at peak ease
 const UP_STEP_FORWARD = 0.12;
@@ -113,6 +113,15 @@ function chooseDashTypeForWither(w) {
  */
 function startDash(w, dashType) {
   if (!w || !w.isValid?.()) return;
+
+  try {
+    const shearedComp = w.getComponent("minecraft:is_sheared");
+    if (!shearedComp || !shearedComp.value) {
+      return;
+    }
+  } catch {
+    return;
+  }
   const id = w.id;
 
   // Different duration for forward vs side dashes
@@ -372,8 +381,8 @@ world.beforeEvents.explosion.subscribe(({ source }) => {
   system.run(() => {
     try {
       dimension.runCommand(
-        `fill ${location.x - 6} ${location.y - 6} ${location.z - 6} ` +
-          `${location.x + 6} ${location.y + 6} ${location.z + 6} ` +
+        `fill ${location.x - 9} ${location.y - 9} ${location.z - 9} ` +
+          `${location.x + 9} ${location.y + 9} ${location.z + 9} ` +
           `${fireType} replace fire`
       );
     } catch {}

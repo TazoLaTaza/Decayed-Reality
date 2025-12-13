@@ -20,7 +20,7 @@
 					],
 					"transitions": [
 						{
-							"idle": "q.all_animations_finished"
+							"idle": "q.any_animation_finished"
 						}
 					],
 					"blend_transition": 0.4

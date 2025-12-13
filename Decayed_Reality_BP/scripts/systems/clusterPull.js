@@ -104,12 +104,25 @@ system.runInterval(() => {
   for (const c of clusters) {
     if (!c || !c.isValid?.()) continue;
 
-const shearedComp = c.getComponent("minecraft:is_sheared");
-if (!shearedComp?.value) continue;
+    // Gate: only pull clusters that have the component.
+    // IMPORTANT: do NOT check `.value` here.
+    // For custom entities this component is often used as a "flag" via add/remove,
+    // and `.value` may stay false even when the component exists.
+    let hasSheared = false;
+    try {
+      // Prefer hasComponent() when available (fast + boolean)
+      hasSheared = c.hasComponent?.("minecraft:is_sheared") === true;
+      // Fallback for older API builds: treat "component exists" as true
+      if (!hasSheared) hasSheared = !!c.getComponent?.("minecraft:is_sheared");
+    } catch {
+      hasSheared = false;
+    }
+    if (!hasSheared) continue;
 
     // ========= PARENT-CHILD LOGIC =========
     if (c.hasTag("cluster_child")) {
-      const rel = clusterHierarchy.get(c.id);
+      // Guard: if hierarchy isn't available or isn't a Map, don't hard-crash the interval.
+      const rel = clusterHierarchy?.get?.(c.id);
       if (rel) {
         const leader = rel.leader;
         if (leader && leader.isValid?.()) {
@@ -319,4 +332,4 @@ if (!shearedComp?.value) continue;
 
     state.mustMove = !moved;
   }
-}, 2);
+}, 3);

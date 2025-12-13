@@ -286,7 +286,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   const { hurtEntity, damage, damageSource } = ev;
   if (!hurtEntity.isValid()) return;
   
-  if (hurtEntity.typeId === "decayed:wither_storm" || 
+  if (hurtEntity.typeId === "decayed:storm_head" || 
       hurtEntity.typeId === "minecraft:ender_dragon" || 
       hurtEntity.typeId === "decayed:commanded_wither") {
      
@@ -300,7 +300,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
     if (!damagingEntity || !damagingEntity.isValid?.()) return;
 
     // Check if Storm is the attacker
-    if (damagingEntity.typeId === "decayed:wither_storm" || 
+    if (damagingEntity.typeId === "decayed:storm_head" || 
         damagingEntity.typeId === "minecraft:ender_dragon" || 
         damagingEntity.typeId === "decayed:commanded_wither") {
         
