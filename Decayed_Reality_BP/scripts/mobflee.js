@@ -42,7 +42,7 @@ const NON_SOLID = new Set([
 ]);
 
 // obstacle check freq
-const OBSTACLE_CHECK_INTERVAL = 4; // main ticks
+const OBSTACLE_CHECK_INTERVAL = 10; // check every ~0.5s
 
 // dragon variants to ignore
 const DRAGON_VARIANT_IGNORE = new Set([0, 13, 14, 15]);
@@ -142,7 +142,7 @@ function cleanupMaps() {
 }
 
 // ---------------------- LOGIC ----------------------
-function processThreat(overworld, threat, tick, processedMobs) {
+function processThreat(overworld, threat, tick) {
   if (!isEntityValid(threat.entityRef)) return;
 
   const threatLoc = tryGetLocation(threat.entityRef);
@@ -176,8 +176,6 @@ function processThreat(overworld, threat, tick, processedMobs) {
   }
 
   for (const mob of nearbyMobs) {
-    if (processedMobs.has(mob.id)) continue; // Already processed this tick
-
     try {
       if (!isEntityValid(mob)) continue;
       if (IMMUNE_MOBS.has(mob.typeId)) continue;
@@ -195,9 +193,6 @@ function processThreat(overworld, threat, tick, processedMobs) {
 
       const dist = Math.sqrt(distSq);
       if (dist >= fleeDistance) continue; // Already far enough
-
-      // Mark as processed so other threats don't affect it this tick
-      processedMobs.add(mob.id);
 
       // --- MOVEMENT LOGIC ---
 
@@ -230,10 +225,13 @@ function processThreat(overworld, threat, tick, processedMobs) {
       const isFlying = FLYING_MOBS.has(mob.typeId);
       let vertical = isFlying ? 0 : GRAVITY_FIX;
 
-      const mobLast = lastObstacleTick.get(mob.id) ?? -999999;
+      // STAGGERED OBSTACLE CHECK
+      // Use mob ID string hash to stagger checks across ticks
+      // This prevents all mobs from querying blocks on the exact same tick
+      const mobIdHash = mob.id.charCodeAt(mob.id.length - 1); 
+      const shouldCheck = !isFlying && ((tick + mobIdHash) % OBSTACLE_CHECK_INTERVAL === 0);
       
-      if (!isFlying && (tick - mobLast) >= OBSTACLE_CHECK_INTERVAL) {
-        lastObstacleTick.set(mob.id, tick);
+      if (shouldCheck) {
         try {
           const forwardPos = { x: mLoc.x + dirx * 0.6, y: mLoc.y, z: mLoc.z + dirz * 0.6 };
           const frontBlock = overworld.getBlock(forwardPos);
@@ -294,12 +292,9 @@ system.runInterval(() => {
   // 3. Early Exit if No Threats
   if (cachedThreats.length === 0) return;
 
-  // 4. Process Threats
-  // Track processed mobs to avoid double-processing (optimization)
-  const processedMobs = new Set();
-
-  for (const threat of cachedThreats) {
-    processThreat(overworld, threat, tick, processedMobs);
-  }
+  // 4. Process ONLY the first valid threat (Single Threat Optimization)
+  // Since we assume only 1 active Wither Storm, we process index 0.
+  // If we wanted to support multiple, we'd loop, but that adds overhead.
+  processThreat(overworld, cachedThreats[0], tick);
 
 }, TICK_RATE);
