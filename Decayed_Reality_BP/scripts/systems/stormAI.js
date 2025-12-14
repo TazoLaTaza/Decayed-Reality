@@ -45,7 +45,7 @@ export const StormAI = {
   // ----------------------------------------------------------------
   // CORE LOGIC
   // ----------------------------------------------------------------
-
+  // This controls the loop and the reinforcement learning/reward system
   update(storm) {
     if (!storm) return;
     try {
@@ -75,7 +75,7 @@ export const StormAI = {
   },
 
   // --- ALERTNESS & VELOCITY ---
-
+  //IT KNOWS YOU
   updatePlayerVelocities(players) {
     try {
         const tick = system.currentTick;
