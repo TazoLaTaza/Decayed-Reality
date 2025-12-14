@@ -458,6 +458,7 @@
 			],
 		"sound_effects": {
 			"roar": "mob.wither_storm_head.roar",
+			"shockwave": "mob.wither_storm.shockwave",
 			"destroyer_birth": "mob.wither_storm.destroyer_birth",
 			"whoosh_birth": "ambience.wither_storm.destroyer_whoosh_birth",
 			"storm_birth": "mob.wither_storm.storm_birth",
@@ -486,6 +487,7 @@
 			"particle_effects": {
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"decay_aura": "decayed:decay_aura",
+				"shockwave": "decayed:storm_shockwave",
 				"attack_explosion": "decayed:attack_explosion",
 				"storm_small_glow": "decayed:small_glow",
 				"storm_big_glow": "decayed:big_glow",

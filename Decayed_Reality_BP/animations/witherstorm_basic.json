@@ -8,6 +8,10 @@
 				"0.0": [
 					"/weather thunder 1"
 				],
+				"2.0": [
+				      "/camerashake add @a 0.8 3 positional",
+			        	"/camera @a fade time 0.1 0.3 0.4 color 160 60 165"
+				],
 				"5.0": [
 					"/ride @s summon_rider decayed:storm_head head_inactive",
 					"/ride @s summon_rider decayed:storm_head head_inactive",

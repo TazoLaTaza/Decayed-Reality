@@ -1686,8 +1686,7 @@
 			"decayed:destroyer_stage": {
 				"queue_command": {
 					"command": [
-						"tag @s remove command_block_exposed",
-						""
+						"camerashake add @a 0.4 50 positional"
 					]
 				}
 			},
