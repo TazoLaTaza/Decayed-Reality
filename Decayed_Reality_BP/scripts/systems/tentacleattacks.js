@@ -1,5 +1,6 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
+import { StormAI } from "./stormAI.js";
 
 // -------------------- TUNING --------------------
 
@@ -352,9 +353,27 @@ system.runInterval(() => {
     const nextOk = stormNextOkTick.get(id) ?? 0;
     if (tick < nextOk) continue;
 
+    // --- AI INTEGRATION ---
+    // Check what the Brain wants to do
+    // 0=Aggressive, 1=Defensive, 2=Siege
+    const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
+
+    let siegeSelfDefense = false;
+    
+    // If SIEGE mode, disable tentacles UNLESS player is very close (Self Defense)
+    if (aiAction === 2) { 
+        siegeSelfDefense = true;
+    }
+
     // Prefer players; mobs only if no player target
     let target = findBestPlayerTarget(storm);
-    if (!target) target = findBestMobTarget(storm);
+    
+    // If Siege Mode, enforce strict close-range only (10 blocks = 100 sq)
+    if (siegeSelfDefense) {
+        if (target && target.r2 > 100) target = null; // Ignore far targets
+    }
+    
+    if (!target && !siegeSelfDefense) target = findBestMobTarget(storm);
     if (!target) continue;
 
     const stormLoc = storm.location;
@@ -388,6 +407,14 @@ system.runInterval(() => {
       const yPlane = target.entity.location.y; // use target's Y so it hits their level
       const pos = tentacleWorldPos(stormLoc, yawRad, chosen.deg, yPlane);
       storm.dimension.spawnEntity(SHOCKWAVE_ID, pos);
+
+      // --- EXPLOSIVE FOLLOW-UP ---
+      let explPower = 2; // Default (Aggressive)
+      if (aiAction === 1) explPower = 4; // Defensive (Big Push)
+      if (aiAction === 2) explPower = 3; // Siege (Standard)
+
+      storm.dimension.createExplosion(pos, explPower, { breaksBlocks: true, source: storm });
+
     } catch {}
 
     // Cooldown is intentionally > RESET_TICKS so the disable timer always fires
