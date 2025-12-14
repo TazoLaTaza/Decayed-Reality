@@ -2,188 +2,252 @@ import { system, world } from "@minecraft/server";
 import { cache } from "./cache.js";
 
 // =======================================================
-// CENTRAL STORM AI "BRAIN"
+// CENTRAL STORM AI "BRAIN" (Q-LEARNING EDITION)
 // =======================================================
 export const StormAI = {
   // --- CONFIG ---
-  BURST_DAMAGE_THRESHOLD: 15,
-  BURST_WINDOW_TICKS: 60,
-  HUNGER_TIMEOUT_TICKS: 900,
-  ENRAGE_HEALTH_PCT: 0.30,
+  LEARNING_RATE: 0.2,    // Alpha: How much recent results override old beliefs
+  DISCOUNT_FACTOR: 0.9,  // Gamma: Importance of future rewards
+  EXPLORATION_RATE: 0.15,// Epsilon: Chance to try random action
   
-  STUCK_CHECK_INTERVAL: 100,
-  STUCK_MIN_DIST_SQ: 4,
-
-  // Strategy Evolution (Tactical Learning)
-  TACTIC_AGGRESSIVE: 1, // Chase, Speed, Strength
-  TACTIC_DEFENSIVE: 2,  // Shield, Retreat, Resistance
-  TACTIC_SIEGE: 4,      // Explosions, Anti-Cover
-  TACTIC_EVAL_INTERVAL: 600, // Re-evaluate every 30s
-
-  // Sector Learning (Rotation Bias)
-  SECTOR_COUNT: 8,
+  DECISION_INTERVAL: 60, // 3 Seconds per decision
   
-  // Smart Skull Config
-  SKULL_SEARCH_RADIUS: 120,
-  BASE_HOMING: 0.03,
-  MAX_HOMING: 0.15,
+  // Action Space
+  ACTION_AGGRESSIVE: 0,
+  ACTION_DEFENSIVE: 1,
+  ACTION_SIEGE: 2,
+  ACTIONS: [0, 1, 2],
 
-  // --- Storm STATE ---
-  recentDamage: new Map(), 
-  lastPos: null,
-  lastPosTick: -999,
-  lastTacticEval: -999,
-  
-  sectorHeatmap: new Array(8).fill(0),
-  currentRotationBias: 0, 
-
-  // Alertness & Velocity (Moved from dragonBehavior)
-  alertness: 0.0,
-  playerVelocityMap: new Map(),
-  currentHomingStrength: 0.03,
+  // --- STATE MEMORY ---
+  // Tracks transient data for reward calculation
+  sessionData: new Map(), // { startStormHP, startPlayerHP, damageDealt }
 
   // ----------------------------------------------------------------
   // CORE LOGIC
   // ----------------------------------------------------------------
-  // This controls the loop and the reinforcement learning/reward system
+
   update(storm) {
     if (!storm) return;
     try {
         const tick = system.currentTick;
         
-        // 1. Core Systems
+        // 1. Core Systems (Always Active)
         this.checkStuck(storm, tick);
+        this.updateSmartSkulls(storm); // Skulls obey current Tactic
         
-        if (tick - this.lastTacticEval > this.TACTIC_EVAL_INTERVAL) {
-            this.evaluateTactics(storm);
-            this.lastTacticEval = tick;
+        // 2. Q-Learning Loop
+        // Only run decision logic on interval
+        if (tick % this.DECISION_INTERVAL === 0) {
+            this.performLearningStep(storm);
         }
 
-        this.applyTacticalBias(storm);
-        this.updateAlertness(storm); // Decay & Logic
+        // 3. Continuous Execution
+        // Apply effects based on the *current* decided action (stored in property)
+        this.applyCurrentAction(storm);
         
-        // 2. Sub-Systems
-        if (tick % 2 === 0) {
-            this.updateSmartSkulls(storm);
-        }
-        
-        // 3. Reactive Checks (Hunger/Enrage/Defense)
-        this.checkReactiveStates(storm, tick);
     } catch (error) {
         console.warn(`StormAI Update Error: ${error}`);
     }
   },
 
-  // --- ALERTNESS & VELOCITY ---
-  //IT KNOWS YOU
-  updatePlayerVelocities(players) {
-    try {
-        const tick = system.currentTick;
-        for (const p of players) {
-            if (!p) continue;
-            const currentLoc = p.location;
-            const record = this.playerVelocityMap.get(p.id);
-            
-            let velocity = { x: 0, y: 0, z: 0 };
-            if (record && (tick - record.tick) <= 5) {
-                velocity = {
-                    x: currentLoc.x - record.lastLoc.x,
-                    y: currentLoc.y - record.lastLoc.y,
-                    z: currentLoc.z - record.lastLoc.z
-                };
-            }
-            
-            this.playerVelocityMap.set(p.id, {
-                x: velocity.x, y: velocity.y, z: velocity.z,
-                lastLoc: currentLoc,
-                tick: tick
-            });
-        }
-    } catch (e) {}
+  // ----------------------------------------------------------------
+  // Q-LEARNING ENGINE
+  // ----------------------------------------------------------------
+
+  performLearningStep(storm) {
+    // A. Gather Environment State
+    const currentState = this.getEnvironmentState(storm);
+    
+    // B. Calculate Reward for LAST action
+    const lastState = storm.getDynamicProperty("q_last_state");
+    const lastAction = storm.getDynamicProperty("q_last_action");
+    
+    // If we have history, update the Q-Table
+    if (lastState !== undefined && lastAction !== undefined) {
+        const reward = this.calculateReward(storm);
+        this.updateQTable(storm, lastState, lastAction, reward, currentState);
+    }
+
+    // C. Choose NEW Action (Epsilon-Greedy)
+    const nextAction = this.chooseAction(storm, currentState);
+
+    // D. Commit to State
+    storm.setDynamicProperty("q_last_state", currentState);
+    storm.setDynamicProperty("q_last_action", nextAction);
+    
+    // Reset session tracking for next reward calculation
+    this.resetSessionData(storm);
   },
 
-  updateAlertness(storm) {
-      // Decay
-      this.alertness *= 0.98;
-      
-      // Hit Response (Spike)
-      const dmgData = this.recentDamage.get(storm.id);
-      if (dmgData && (system.currentTick - dmgData.lastHitTick) < 20) {
-          this.alertness += 0.1;
+  getEnvironmentState(storm) {
+      // 1. Health State
+      const hp = storm.getComponent("minecraft:health");
+      const hpPct = hp ? (hp.currentValue / hp.effectiveMax) : 1;
+      const s_hp = hpPct < 0.3 ? "CRIT" : (hpPct < 0.7 ? "LOW" : "HIGH");
+
+      // 2. Distance State (to nearest player)
+      const nearestPlayer = this.getNearestPlayer(storm);
+      const distSq = nearestPlayer ? this.distSq(storm.location, nearestPlayer.location) : 9999;
+      const s_dist = distSq < 400 ? "CLOSE" : "FAR"; // 20 blocks
+
+      // 3. Aggression State (Are we taking damage?)
+      const lastHit = storm.getDynamicProperty("last_hit_tick") ?? -999;
+      const s_combat = (system.currentTick - lastHit) < 100 ? "COMBAT" : "SAFE";
+
+      // Combine into unique State ID string
+      // e.g., "LOW_CLOSE_COMBAT"
+      return `${s_hp}_${s_dist}_${s_combat}`;
+  },
+
+  chooseAction(storm, state) {
+      // Exploration: Try random
+      if (Math.random() < this.EXPLORATION_RATE) {
+          return this.ACTIONS[Math.floor(Math.random() * this.ACTIONS.length)];
       }
-      if (this.alertness > 1.0) this.alertness = 1.0;
-      if (this.alertness < 0.0) this.alertness = 0.0;
-  },
 
-  // Helper for dragonBehavior to get aim point
-  getPredictiveTarget(dragon, target) {
-      const dist = Math.sqrt(this.distSq(dragon.location, target.location));
-      let targetX = target.location.x;
-      let targetZ = target.location.z;
+      // Exploitation: Pick best Q-Value
+      let bestAction = this.ACTION_AGGRESSIVE;
+      let maxQ = -99999;
 
-      // Only predict if alert
-      if (this.alertness > 0.8 && this.playerVelocityMap.has(target.id)) {
-          const vel = this.playerVelocityMap.get(target.id);
-          const leadFactor = (dist / 20) * 5; 
-          targetX += vel.x * leadFactor;
-          targetZ += vel.z * leadFactor;
-      }
-      
-      return { x: targetX, z: targetZ };
-  },
-
-  // --- SMART SKULLS ---
-
-  updateSmartSkulls(storm) {
-      try {
-          // 1. Update Homing Strength
-          if (system.currentTick % 100 === 0) {
-              this.recalcHomingStrength(storm);
+      for (const action of this.ACTIONS) {
+          const q = this.getQValue(storm, state, action);
+          if (q > maxQ) {
+              maxQ = q;
+              bestAction = action;
           }
+      }
+      return bestAction;
+  },
 
-          // 2. Find Skulls
-          const overworld = storm.dimension;
-          const skulls = overworld.getEntities({
-              type: "minecraft:wither_skull", 
-              location: storm.location,
-              maxDistance: this.SKULL_SEARCH_RADIUS
-          });
-          if (skulls.length === 0) return;
+  getQValue(storm, state, action) {
+      const key = `qtable_${state}_${action}`;
+      return storm.getDynamicProperty(key) ?? 0.0; // Default Q is 0
+  },
 
-          const players = cache.players;
-          if (!players || players.length === 0) return;
+  updateQTable(storm, state, action, reward, nextState) {
+      const currentQ = this.getQValue(storm, state, action);
+      
+      // Find max Q for next state (estimate of future value)
+      let maxNextQ = -9999;
+      for (const a of this.ACTIONS) {
+          const q = this.getQValue(storm, nextState, a);
+          if (q > maxNextQ) maxNextQ = q;
+      }
+      if (maxNextQ === -9999) maxNextQ = 0;
 
-          // 3. Steer
-          for (const skull of skulls) {
-              if (!skull) continue;
-              
-              // Verify owner if possible (optional for perf)
-              // const proj = skull.getComponent("projectile");
-              // if (proj?.owner?.id !== storm.id) continue;
+      // Bellman Equation
+      // NewQ = OldQ + Alpha * (Reward + (Gamma * MaxNextQ) - OldQ)
+      const newQ = currentQ + this.LEARNING_RATE * (reward + (this.DISCOUNT_FACTOR * maxNextQ) - currentQ);
+      
+      const key = `qtable_${state}_${action}`;
+      storm.setDynamicProperty(key, newQ);
+      
+      // Optional: Debug Log (uncomment to see learning in action)
+      // console.warn(`[LEARN] State:${state} Act:${action} Rew:${reward.toFixed(1)} Q:${currentQ.toFixed(2)}->${newQ.toFixed(2)}`);
+  },
 
-              this.steerSkull(skull, players);
+  calculateReward(storm) {
+      const data = this.sessionData.get(storm.id);
+      if (!data) return 0;
+
+      // Reward = (Damage Dealt to Players * 2) - (Damage Taken * 1)
+      let reward = 0;
+
+      // 1. Damage Taken Check
+      const hp = storm.getComponent("minecraft:health");
+      if (hp) {
+          const hpLost = data.startHP - hp.currentValue;
+          if (hpLost > 0) {
+              reward -= (hpLost * 1.0); // Penalty for pain
+          } else {
+             reward += 2; // Small reward for holding ground
+          }
+      }
+
+      // 2. Damage Dealt Check (Tracked via events)
+      const damageDealt = storm.getDynamicProperty("temp_damage_dealt") ?? 0;
+      reward += (damageDealt * 3.0); // Big reward for hurting players
+
+      return reward;
+  },
+
+  resetSessionData(storm) {
+      const hp = storm.getComponent("minecraft:health");
+      this.sessionData.set(storm.id, {
+          startHP: hp ? hp.currentValue : 100
+      });
+      // Reset tick accumulators
+      storm.setDynamicProperty("temp_damage_dealt", 0);
+  },
+
+  // ----------------------------------------------------------------
+  // ACTION EXECUTION
+  // ----------------------------------------------------------------
+
+  applyCurrentAction(storm) {
+      const action = storm.getDynamicProperty("q_last_action") ?? this.ACTION_AGGRESSIVE;
+
+      try {
+          // Clear conflicting effects first if needed, or just overwrite
+          
+          switch (action) {
+              case this.ACTION_AGGRESSIVE:
+                  storm.addEffect("speed", 25, { amplifier: 1, showParticles: false });
+                  storm.addEffect("strength", 25, { amplifier: 1, showParticles: false });
+                  break;
+                  
+              case this.ACTION_DEFENSIVE:
+                  storm.addEffect("resistance", 25, { amplifier: 1, showParticles: false });
+                  storm.addEffect("regeneration", 25, { amplifier: 1, showParticles: true });
+                  // Heal slightly every tick? No, let Regen handle it.
+                  break;
+                  
+              case this.ACTION_SIEGE:
+                  // Siege logic: Explosions and Heavy Homing
+                  if (system.currentTick % 20 === 0) {
+                      storm.dimension.createExplosion(storm.location, 3, { breaksBlocks: true, source: storm });
+                  }
+                  break;
           }
       } catch (e) {}
   },
 
-  recalcHomingStrength(storm) {
-      let strength = this.BASE_HOMING;
-      const tactic = storm.getDynamicProperty("current_tactic") ?? 0;
-      
-      if ((tactic & this.TACTIC_SIEGE) !== 0) strength += 0.05;
+  // ----------------------------------------------------------------
+  // SUB-SYSTEMS (Adapted)
+  // ----------------------------------------------------------------
 
-      const siegeScore = storm.getDynamicProperty(`tactic_score_${this.TACTIC_SIEGE}`) ?? 0;
-      if (siegeScore < 20) {
-          strength += 0.04; // Aim Assist
-      } else {
-          strength += 0.01;
-      }
-
-      if (strength > this.MAX_HOMING) strength = this.MAX_HOMING;
-      this.currentHomingStrength = strength;
+  updateSmartSkulls(storm) {
+      try {
+          if (system.currentTick % 2 === 0) {
+             const action = storm.getDynamicProperty("q_last_action") ?? 0;
+             let homingStr = this.BASE_HOMING;
+             
+             // Siege mode drastically improves homing
+             if (action === this.ACTION_SIEGE) homingStr = 0.12; 
+             
+             this.runSkullLogic(storm, homingStr);
+          }
+      } catch (e) {}
   },
 
-  steerSkull(skull, players) {
+  runSkullLogic(storm, homingStrength) {
+      const skulls = storm.dimension.getEntities({
+          type: "minecraft:wither_skull", 
+          location: storm.location,
+          maxDistance: this.SKULL_SEARCH_RADIUS
+      });
+      if (skulls.length === 0) return;
+
+      const players = cache.players;
+      if (!players || players.length === 0) return;
+
+      for (const skull of skulls) {
+          if (!skull) continue;
+          this.steerSkull(skull, players, homingStrength);
+      }
+  },
+
+  steerSkull(skull, players, strength) {
       const skullPos = skull.location;
       const skullVel = skull.getVelocity();
 
@@ -202,9 +266,9 @@ export const StormAI = {
           const desired = this.norm(this.sub(nearest.location, skullPos));
           const currentDir = this.norm(skullVel);
 
-          const steerX = (desired.x - currentDir.x) * this.currentHomingStrength;
-          const steerY = (desired.y - currentDir.y) * this.currentHomingStrength;
-          const steerZ = (desired.z - currentDir.z) * this.currentHomingStrength;
+          const steerX = (desired.x - currentDir.x) * strength;
+          const steerY = (desired.y - currentDir.y) * strength;
+          const steerZ = (desired.z - currentDir.z) * strength;
 
           try {
               const speed = Math.sqrt(skullVel.x*skullVel.x + skullVel.y*skullVel.y + skullVel.z*skullVel.z);
@@ -219,195 +283,46 @@ export const StormAI = {
       }
   },
 
-  // --- STRATEGY LEARNING (Existing) ---
-
-  trackDamage(entity, amount, sourceActor) {
-    if (!entity) return;
-    const tick = system.currentTick;
-    
-    let data = this.recentDamage.get(entity.id);
-    if (!data || (tick - data.lastHitTick) > this.BURST_WINDOW_TICKS) {
-      data = { amount: 0, lastHitTick: tick };
-    }
-    data.amount += amount;
-    data.lastHitTick = tick;
-    this.recentDamage.set(entity.id, data);
-
-    if (sourceActor) {
-        this.trackAttackAngle(entity, sourceActor);
-        this.rewardActiveTactics(entity, -amount * 0.5);
-
-        const distSq = this.distSq(entity.location, sourceActor.location);
-        if (distSq > 256) { 
-            this.adjustTacticScore(entity, this.TACTIC_AGGRESSIVE, 2); 
-            this.adjustTacticScore(entity, this.TACTIC_DEFENSIVE, 1);
-        } else {
-            this.adjustTacticScore(entity, this.TACTIC_SIEGE, 3);
-        }
-    }
-  },
-
-  trackAttackAngle(storm, attacker) {
-    const stormRot = storm.getRotation().y;
-    const dx = attacker.location.x - storm.location.x;
-    const dz = attacker.location.z - storm.location.z;
-    const attackYaw = (Math.atan2(-dx, dz) * 180) / Math.PI;
-
-    let diff = (attackYaw - stormRot + 360) % 360; 
-    const sector = Math.round(diff / 45) % 8;
-    this.sectorHeatmap[sector]++;
-    this.recalculateBias();
-  },
-
-  recalculateBias() {
-    let max = 0;
-    let maxIndex = 0;
-    for(let i=0; i<8; i++) {
-        if (this.sectorHeatmap[i] > max) {
-            max = this.sectorHeatmap[i];
-            maxIndex = i;
-        }
-    }
-    if (max > 5) {
-        this.currentRotationBias = (maxIndex % 2 === 0) ? 30 : -30;
-    } else {
-        this.currentRotationBias = 0;
-    }
-  },
-
-  checkReactiveStates(storm, tick) {
-    const dmgData = this.recentDamage.get(storm.id);
-    if (dmgData && (tick - dmgData.lastHitTick) < this.BURST_WINDOW_TICKS) {
-      if (dmgData.amount >= this.BURST_DAMAGE_THRESHOLD) {
-        try { storm.addEffect("resistance", 100, { amplifier: 1, showParticles: true }); dmgData.amount = 0; } catch {}
-      }
-    }
-
-    const lastFed = storm.getDynamicProperty("last_fed_tick") ?? tick;
-    if ((tick - lastFed) > this.HUNGER_TIMEOUT_TICKS) {
-      try { storm.addEffect("speed", 60, { amplifier: 0, showParticles: false }); } catch {}
-    }
-
-    const hpComp = storm.getComponent("minecraft:health");
-    if (hpComp) {
-      const pct = hpComp.currentValue / hpComp.effectiveMax;
-      if (pct < this.ENRAGE_HEALTH_PCT) {
-        try { storm.addEffect("strength", 60, { amplifier: 1, showParticles: true }); } catch {}
-      }
-    }
-  },
-
-  adjustTacticScore(storm, tacticId, amount) {
-      const key = `tactic_score_${tacticId}`;
-      let score = storm.getDynamicProperty(key) ?? 0;
-      score += amount;
-      if (score < -100) score = -100;
-      if (score > 100) score = 100;
-      storm.setDynamicProperty(key, score);
-  },
-  
-  rewardActiveTactics(storm, amount) {
-      const mask = storm.getDynamicProperty("current_tactic_mask") ?? this.TACTIC_AGGRESSIVE;
-      if ((mask & this.TACTIC_AGGRESSIVE) !== 0) this.adjustTacticScore(storm, this.TACTIC_AGGRESSIVE, amount);
-      if ((mask & this.TACTIC_DEFENSIVE) !== 0) this.adjustTacticScore(storm, this.TACTIC_DEFENSIVE, amount);
-      if ((mask & this.TACTIC_SIEGE) !== 0) this.adjustTacticScore(storm, this.TACTIC_SIEGE, amount);
-  },
-
-  evaluateTactics(storm) {
-      const agg = storm.getDynamicProperty(`tactic_score_${this.TACTIC_AGGRESSIVE}`) ?? 0;
-      const def = storm.getDynamicProperty(`tactic_score_${this.TACTIC_DEFENSIVE}`) ?? 0;
-      const sie = storm.getDynamicProperty(`tactic_score_${this.TACTIC_SIEGE}`) ?? 0;
-
-      let list = [
-          { id: this.TACTIC_AGGRESSIVE, score: agg },
-          { id: this.TACTIC_DEFENSIVE, score: def },
-          { id: this.TACTIC_SIEGE, score: sie }
-      ];
-      list.sort((a,b) => b.score - a.score);
-      
-      const primary = list[0];
-      let mask = primary.id;
-      
-      if (list[1].score > 0 && list[1].score >= (primary.score * 0.75)) {
-          mask |= list[1].id; 
-      }
-
-      const isMixMode = (mask & (mask - 1)) !== 0; 
-      const decayFactor = isMixMode ? 0.90 : 0.95;
-
-      const keys = [this.TACTIC_AGGRESSIVE, this.TACTIC_DEFENSIVE, this.TACTIC_SIEGE];
-      for (const t of keys) {
-          const key = `tactic_score_${t}`;
-          let score = storm.getDynamicProperty(key) ?? 0;
-          score *= decayFactor; 
-          storm.setDynamicProperty(key, score);
-      }
-
-      storm.setDynamicProperty("current_tactic_mask", mask);
-  },
-
-  applyTacticalBias(storm) {
-      const mask = storm.getDynamicProperty("current_tactic_mask") ?? this.TACTIC_AGGRESSIVE;
-      try {
-          if ((mask & this.TACTIC_AGGRESSIVE) !== 0) {
-              storm.addEffect("speed", 20, { amplifier: 1, showParticles: false });
-          } 
-          if ((mask & this.TACTIC_DEFENSIVE) !== 0) {
-              storm.addEffect("resistance", 20, { amplifier: 0, showParticles: false });
-              if (system.currentTick % 100 === 0) {
-                 storm.addEffect("regeneration", 40, { amplifier: 1, showParticles: true });
-              }
-          } 
-          if ((mask & this.TACTIC_SIEGE) !== 0) {
-              if (system.currentTick % 80 === 0) {
-                  storm.dimension.createExplosion(storm.location, 4, { breaksBlocks: true, source: storm });
-              }
-          }
-      } catch {}
-  },
-
   checkStuck(storm, tick) {
-    if (tick - this.lastPosTick < this.STUCK_CHECK_INTERVAL) return;
-    const currentPos = storm.location;
-    if (this.lastPos) {
-      const distSq = this.distSq(currentPos, this.lastPos);
-      if (distSq < this.STUCK_MIN_DIST_SQ) {
+    if (tick - (storm.lastPosTick || 0) < this.STUCK_CHECK_INTERVAL) return;
+    
+    // Simple property-based stuck check to avoid cluttering class state
+    const lx = storm.getDynamicProperty("last_stuck_x") ?? 0;
+    const lz = storm.getDynamicProperty("last_stuck_z") ?? 0;
+    
+    const dist = (storm.location.x - lx)**2 + (storm.location.z - lz)**2;
+    
+    if (dist < this.STUCK_MIN_DIST_SQ) {
          this.unstick(storm);
-      }
     }
-    this.lastPos = { x: currentPos.x, y: currentPos.y, z: currentPos.z };
-    this.lastPosTick = tick;
+    
+    storm.setDynamicProperty("last_stuck_x", storm.location.x);
+    storm.setDynamicProperty("last_stuck_z", storm.location.z);
+    storm.lastPosTick = tick;
   },
 
   unstick(storm) {
     try {
-        storm.dimension.createExplosion(storm.location, 10, { breaksBlocks: true, source: storm });
-        const count = 4 + Math.floor(Math.random() * 3); 
-        for (let i = 0; i < count; i++) {
-            const rx = (Math.random() - 0.5) * 12;
-            const ry = (Math.random() * 6) - 2;
-            const rz = (Math.random() - 0.5) * 12;
-            try {
-              storm.dimension.spawnEntity("decayed:cluster", {
-                  x: storm.location.x + rx, y: storm.location.y + ry, z: storm.location.z + rz
-              });
-            } catch {}
-        }
+        storm.dimension.createExplosion(storm.location, 8, { breaksBlocks: true, source: storm });
     } catch (e) {}
   },
 
-  onFed(storm) {
-    if (!storm) return;
-    try {
-      storm.setDynamicProperty("last_fed_tick", system.currentTick);
-      this.rewardActiveTactics(storm, 15);
-    } catch {}
-  },
-
-  // --- VECTOR UTILS ---
+  // --- UTILS ---
   distSq(a, b) { return (a.x - b.x)**2 + (a.y - b.y)**2 + (a.z - b.z)**2; },
   sub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; },
-  norm(v) { const l = Math.sqrt(v.x*v.x + v.y*v.y + v.z*v.z); return l===0 ? {x:0,y:0,z:0} : {x:v.x/l, y:v.y/l, z:v.z/l}; }
+  norm(v) { const l = Math.sqrt(v.x*v.x + v.y*v.y + v.z*v.z); return l===0 ? {x:0,y:0,z:0} : {x:v.x/l, y:v.y/l, z:v.z/l}; },
+  
+  getNearestPlayer(entity) {
+      const players = cache.players;
+      if (!players.length) return null;
+      let nearest = null;
+      let min = 999999;
+      for (const p of players) {
+          const d = this.distSq(entity.location, p.location);
+          if (d < min) { min = d; nearest = p; }
+      }
+      return nearest;
+  }
 };
 
 // Helper: check whether an entity has the "minecraft:is_sheared" component.
@@ -421,24 +336,38 @@ function entityHasSheared(ent) {
   }
 }
 
-// Global Listeners
+// =======================================================
+// GLOBAL EVENT SENSORS (INPUTS)
+// =======================================================
+
+// Sensor 1: Pain (Negative Reward)
 world.afterEvents.entityHurt.subscribe((ev) => {
   try {
-      const { hurtEntity, damage, damageSource } = ev;
+      const { hurtEntity, damage } = ev;
       if (!hurtEntity || !hurtEntity.isValid()) return;
+      
+      // Is it a Storm part?
       if (hurtEntity.typeId === "decayed:wither_storm" || 
           hurtEntity.typeId === "minecraft:ender_dragon" || 
           (hurtEntity.typeId === "decayed:commanded_wither" && entityHasSheared(hurtEntity))) {
-         StormAI.trackDamage(hurtEntity, damage, damageSource.damagingEntity);
+         
+         // Mark "In Combat"
+         hurtEntity.setDynamicProperty("last_hit_tick", system.currentTick);
+         
+         // Note: We don't need to manually track HP loss here because 
+         // calculateReward() compares StartHP vs CurrentHP. 
+         // But we assume the main Wither Storm entity is the one holding the brain.
       }
   } catch (e) {}
 });
 
+// Sensor 2: Dealing Damage (Positive Reward)
 world.afterEvents.entityHitEntity.subscribe((ev) => {
     try {
         let { damagingEntity, hitEntity } = ev;
         if (!damagingEntity) return;
 
+        // Trace projectile ownership
         const proj = damagingEntity.getComponent("projectile");
         if (proj && proj.owner) {
             damagingEntity = proj.owner;
@@ -447,8 +376,12 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
         if (damagingEntity.typeId === "decayed:wither_storm" || 
             damagingEntity.typeId === "minecraft:ender_dragon" || 
             (damagingEntity.typeId === "decayed:commanded_wither" && entityHasSheared(damagingEntity))) {
+            
             if (hitEntity && hitEntity.typeId === "minecraft:player") {
-                StormAI.rewardActiveTactics(damagingEntity, 3);
+                // Accumulate damage reward
+                let currentTotal = damagingEntity.getDynamicProperty("temp_damage_dealt") ?? 0;
+                currentTotal += 1; // Count hits
+                damagingEntity.setDynamicProperty("temp_damage_dealt", currentTotal);
             }
         }
     } catch (e) {}
