@@ -224,7 +224,7 @@ function handlePlayerFormidibomb(player) {
 system.runInterval(() => {
   // Use world.getPlayers() for this Script API version
   for (const player of world.getPlayers()) {
-    if (!player || !player.isValid?.()) continue;
+    if (!player || !player?.isValid()) continue;
     handlePlayerFormidibomb(player);
   }
 }, CHECK_INTERVAL);

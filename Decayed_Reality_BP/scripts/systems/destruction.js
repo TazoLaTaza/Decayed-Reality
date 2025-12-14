@@ -254,7 +254,7 @@ system.runInterval(() => {
   }
 
   for (const dragon of dragons) {
-    if (!dragon || !dragon.isValid?.()) continue;
+    if (!dragon || !dragon?.isValid()) continue;
 
     let familyComp;
     try {

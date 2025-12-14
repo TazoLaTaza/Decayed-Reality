@@ -36,7 +36,7 @@ export const StormAI = {
   // ----------------------------------------------------------------
 
   trackDamage(entity, amount, sourceActor) {
-    if (!entity || !entity.isValid?.()) return;
+    if (!entity || !entity?.isValid()) return;
     const tick = system.currentTick;
     
     // 1. Track Amount (for Shielding)
@@ -49,7 +49,7 @@ export const StormAI = {
     this.recentDamage.set(entity.id, data);
 
     // 2. Track Angle (for Sector Learning)
-    if (sourceActor && sourceActor.isValid?.()) {
+    if (sourceActor && sourceActor?.isValid()) {
         this.trackAttackAngle(entity, sourceActor);
         
         // 3. Strategy Learning: Negative Feedback
@@ -100,7 +100,7 @@ export const StormAI = {
   },
 
   update(storm) {
-    if (!storm || !storm.isValid?.()) return;
+    if (!storm || !storm?.isValid()) return;
     const tick = system.currentTick;
     
     // Stuck Breaker
@@ -265,7 +265,7 @@ export const StormAI = {
   },
 
   onFed(storm) {
-    if (!storm || !storm.isValid?.()) return;
+    if (!storm || !storm?.isValid()) return;
     try {
       storm.setDynamicProperty("last_fed_tick", system.currentTick);
       // Reward all active tactics in the combo
@@ -297,7 +297,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
 // Global Listener for Dealing Damage (Sadism Reward)
 world.afterEvents.entityHitEntity.subscribe((ev) => {
     const { damagingEntity, hitEntity } = ev;
-    if (!damagingEntity || !damagingEntity.isValid?.()) return;
+    if (!damagingEntity || !damagingEntity?.isValid()) return;
 
     // Check if Storm is the attacker
     if (damagingEntity.typeId === "decayed:storm_head" || 

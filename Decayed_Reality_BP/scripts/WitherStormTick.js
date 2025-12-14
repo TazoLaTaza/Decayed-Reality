@@ -157,7 +157,7 @@ const CMD_FAR_DISTANCE = 45;
 system.runInterval(() => {
   // 1) Main storm & storm family
   // Optimized: Cache the main storm reference
-  if (!cachedMainStorm || !cachedMainStorm.isValid?.()) {
+  if (!cachedMainStorm || !cachedMainStorm?.isValid()) {
     cachedMainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
   }
   const mainStorm = cachedMainStorm;
@@ -178,7 +178,7 @@ system.runInterval(() => {
 
     if (players.length) {
       for (const w of commandedWithers) {
-        if (!w || !w.isValid?.()) continue;
+        if (!w || !w?.isValid()) continue;
         
         // Also run AI for commanded withers (they benefit from enrage/defense too)
         StormAI.update(w);
@@ -190,7 +190,7 @@ system.runInterval(() => {
         let nearestDistSq = Infinity;
 
         for (const pl of players) {
-          if (!pl || !pl.isValid?.()) continue;
+          if (!pl || !pl?.isValid()) continue;
           const dx = pl.location.x - wLoc.x;
           const dy = pl.location.y - wLoc.y;
           const dz = pl.location.z - wLoc.z;
@@ -267,7 +267,7 @@ system.runInterval(() => {
 
   // 3) ABSORB clusters & GROW storm
   for (const storm of allStorms) {
-    if (!storm || !storm.isValid?.()) continue;
+    if (!storm || !storm?.isValid()) continue;
 
     try {
       const nearby = overworld.getEntities({
@@ -416,7 +416,7 @@ system.runInterval(() => {
     const dirHelpers = cache.directionHelpers || [];
 
     for (const dragon of splitted) {
-      if (!dragon || !dragon.isValid?.()) continue;
+      if (!dragon || !dragon?.isValid()) continue;
 
       const forward = dragon.getViewDirection();
       const axes = caretAxesFromForward(forward);
@@ -438,15 +438,15 @@ system.runInterval(() => {
       );
 
       for (const e of helpersLeft) {
-        if (!e || !e.isValid?.()) continue;
+        if (!e || !e?.isValid()) continue;
         e.teleport(s_l2_dest, { facingLocation: faceFar });
       }
       for (const e of helpersRight) {
-        if (!e || !e.isValid?.()) continue;
+        if (!e || !e?.isValid()) continue;
         e.teleport(s_r2_dest, { facingLocation: faceFar });
       }
       for (const e of dirHelpers) {
-        if (!e || !e.isValid?.()) continue;
+        if (!e || !e?.isValid()) continue;
         e.teleport(dir_dest, { facingLocation: faceFar });
       }
     }

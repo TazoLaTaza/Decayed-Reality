@@ -82,7 +82,7 @@ function inferPhaseEventFromGrowth(skinId, storm) {
  * - then kills the old body.
  */
 function respawnStorm(oldStorm) {
-  if (!oldStorm || !oldStorm.isValid?.()) return;
+  if (!oldStorm || !oldStorm?.isValid()) return;
 
   let skinId = 0;
   try {
@@ -121,7 +121,7 @@ function respawnStorm(oldStorm) {
   try {
     const heads = overworld.getEntities({ type: "decayed:storm_head" });
     for (const h of heads) {
-      if (!h || !h.isValid?.()) continue;
+      if (!h || !h?.isValid()) continue;
       h.kill();
     }
   } catch {}
@@ -135,7 +135,7 @@ function respawnStorm(oldStorm) {
     return;
   }
 
-  if (!newStorm || !newStorm.isValid?.()) {
+  if (!newStorm || !newStorm?.isValid()) {
     // Spawn completely failed; do not touch the old storm.
     return;
   }
@@ -215,7 +215,7 @@ system.runInterval(() => {
   if (!storms.length) return;
 
   const mainStorm = storms[0];
-  if (!mainStorm || !mainStorm.isValid?.()) return;
+  if (!mainStorm || !mainStorm?.isValid()) return;
 
   stormRespawnHandled = true;
 

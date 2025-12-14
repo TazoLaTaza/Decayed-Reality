@@ -196,7 +196,7 @@ system.runInterval(() => {
   }
 
   for (const dragon of dragons) {
-    if (!dragon || !dragon.isValid?.()) continue;
+    if (!dragon || !dragon?.isValid()) continue;
 
     const id = dragon.id;
     const dim = dragon.dimension;

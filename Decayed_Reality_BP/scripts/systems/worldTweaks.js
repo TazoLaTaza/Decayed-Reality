@@ -11,7 +11,7 @@ system.runInterval(() => {
 
   if (pistonScanIndex >= players.length) pistonScanIndex = 0;
   const player = players[pistonScanIndex++];
-  if (!player || !player.isValid?.()) return;
+  if (!player || !player?.isValid()) return;
 
   const view = player.location;
 
@@ -73,7 +73,7 @@ system.runInterval(() => {
   if (!players.length) return;
 
   for (const player of players) {
-    if (!player || !player.isValid?.()) continue;
+    if (!player || !player?.isValid()) continue;
     const invComp = player.getComponent("inventory");
     if (!invComp) continue;
 

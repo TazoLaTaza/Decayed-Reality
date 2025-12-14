@@ -22,13 +22,13 @@ function removeBlockAfterDelay(block) {
 }
 
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) => {
-  if (id !== "enderman:tp" || !entity || !entity.isValid?.()) return;
+  if (id !== "enderman:tp" || !entity || !entity?.isValid()) return;
 
   let storm = null;
   try {
     storm = cache.dragons.find(dragon => {
       try {
-        if (!dragon || !dragon.isValid?.()) return false;
+        if (!dragon || !dragon?.isValid()) return false;
         const variantComponent = dragon.getComponent("minecraft:variant");
         if (!variantComponent) return false;
         const variant = variantComponent.value;
@@ -60,7 +60,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
 
     const intervalId = system.runInterval(() => {
       try {
-        if (!entity || !entity.isValid?.()) {
+        if (!entity || !entity?.isValid()) {
           system.clearRun(intervalId);
           return;
         }

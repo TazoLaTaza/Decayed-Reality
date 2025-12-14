@@ -109,12 +109,12 @@ function getMainStorm() {
     return undefined;
   }
   const storm = storms[0];
-  if (!storm || !storm.isValid?.()) return undefined;
+  if (!storm || !storm?.isValid()) return undefined;
   return storm;
 }
 
 function setTentacleMode(storm, mode) {
-  if (!storm || !storm.isValid?.()) return;
+  if (!storm || !storm?.isValid()) return;
 
   if (!ALLOWED_TENTACLE_VALUES.includes(mode)) {
     console.warn(

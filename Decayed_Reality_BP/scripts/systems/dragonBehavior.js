@@ -32,7 +32,7 @@ system.runInterval(() => {
   if (!facing) return;
 
   for (const dragon of dragons) {
-    if (!dragon || !dragon.isValid?.()) continue;
+    if (!dragon || !dragon?.isValid()) continue;
     if (dragon.hasTag("devour") || dragon.hasTag("splitted") || dragon.hasTag("rage")) continue;
 
     let origin;
@@ -114,7 +114,7 @@ system.runInterval(() => {
 
   // Main storm dragons (ender dragons) excluding management/unused variants
   for (const e of cache.dragons) {
-    if (!e || !e.isValid?.()) continue;
+    if (!e || !e?.isValid()) continue;
     try {
       const variant = e.getComponent("minecraft:variant")?.value;
       if (![0, 13, 14, 15].includes(variant)) {
@@ -128,7 +128,7 @@ system.runInterval(() => {
   // Commanded withers: reuse wave motion when mark_variant is 29–38
   const commandedWithers = cache.commandedWithers ?? [];
   for (const w of commandedWithers) {
-    if (!w || !w.isValid?.()) continue;
+    if (!w || !w?.isValid()) continue;
     try {
       const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
       if (mark >= 29 && mark <= 38) {
@@ -145,7 +145,7 @@ system.runInterval(() => {
   }
 
   for (const dragon of moving) {
-    if (!dragon || !dragon.isValid?.()) continue;
+    if (!dragon || !dragon?.isValid()) continue;
 
     if (!spawnTimes.has(dragon)) {
       spawnTimes.set(dragon, system.currentTick);
@@ -218,7 +218,7 @@ function playerHasAmulet(player) {
  * Either by stack type or by custom name "Amulet".
  */
 function isAmuletItemEntity(entity) {
-  if (!entity || !entity.isValid?.()) return false;
+  if (!entity || !entity?.isValid()) return false;
   try {
     const itemComp = entity.getComponent("item");
     const stack = itemComp?.itemStack;
@@ -243,7 +243,7 @@ function resolveCachedTarget(dragon, players, resolver) {
   const cached = targetCache.get(id);
   if (cached && now - cached.tick < TARGET_CACHE_TICKS) {
     const candidate = cached.result;
-    if (candidate?.entity?.isValid?.()) {
+    if (candidate?.entity??.isValid()) {
       return candidate;
     }
   }
@@ -273,7 +273,7 @@ function findStormTarget(dragon, players) {
 
   // 1) Players with an amulet
   for (const p of players) {
-    if (!p || !p.isValid?.()) continue;
+    if (!p || !p?.isValid()) continue;
     if (!playerHasAmulet(p)) continue;
     const dx = p.location.x - dLoc.x;
     const dy = p.location.y - dLoc.y;
@@ -293,7 +293,7 @@ function findStormTarget(dragon, players) {
       maxDistance: searchRadius
     });
     for (const it of items) {
-      if (!it || !it.isValid?.()) continue;
+      if (!it || !it?.isValid()) continue;
       if (!isAmuletItemEntity(it)) continue;
       const dx = it.location.x - dLoc.x;
       const dy = it.location.y - dLoc.y;
@@ -327,7 +327,7 @@ function findNearestPlayer(entity, players) {
   let bestSq = Infinity;
 
   for (const p of players) {
-    if (!p || !p.isValid?.()) continue;
+    if (!p || !p?.isValid()) continue;
     const dx = p.location.x - loc.x;
     const dy = p.location.y - loc.y;
     const dz = p.location.z - loc.z;
@@ -360,7 +360,7 @@ system.runInterval(() => {
 
   // Main storm dragons
   for (const e of cache.dragons) {
-    if (!e || !e.isValid?.()) continue;
+    if (!e || !e?.isValid()) continue;
     try {
       const variant = e.getComponent("minecraft:variant")?.value;
       if (![0, 13, 14, 15].includes(variant)) {
@@ -374,7 +374,7 @@ system.runInterval(() => {
   // Commanded withers use the same "orbit" style when mark_variant is 29–38
   const commandedWithers = cache.commandedWithers ?? [];
   for (const w of commandedWithers) {
-    if (!w || !w.isValid?.()) continue;
+    if (!w || !w?.isValid()) continue;
     try {
       const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
       if (mark >= 29 && mark <= 38) {
@@ -388,7 +388,7 @@ system.runInterval(() => {
   if (!moving.length) return;
 
   for (const dragon of moving) {
-    if (!dragon || !dragon.isValid?.()) continue;
+    if (!dragon || !dragon?.isValid()) continue;
 
     const isStormDragon = dragon.typeId === "minecraft:ender_dragon";
 

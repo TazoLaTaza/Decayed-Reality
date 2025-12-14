@@ -81,7 +81,7 @@ function getNearestStormDragon(player, dragons) {
   let best = null;
 
   for (const d of dragons) {
-    if (!d || !d.isValid?.()) continue;
+    if (!d || !d?.isValid()) continue;
 
     let familyComp;
     try {
@@ -144,7 +144,7 @@ function randInt(min, max) {
 // ---------------- Main ambience logic per player ----------------
 
 function handleStormAmbienceForPlayer(player, tick, dragons) {
-  if (!player || !player.isValid?.()) return;
+  if (!player || !player?.isValid()) return;
   if (player.dimension.id !== "minecraft:overworld") return;
 
   const id = player.id;

@@ -185,7 +185,7 @@ function isPlayerNearCommandedWither(player, withers) {
   const pLoc = player.location;
 
   for (const w of withers) {
-    if (!w || !w.isValid?.()) continue;
+    if (!w || !w?.isValid()) continue;
     const wLoc = w.location;
     // Vertical gate first (prevents underground hearing)
     if (!passesVerticalGate(pLoc, wLoc)) continue;
@@ -227,7 +227,7 @@ function getNearestStormDragon(player, dragons) {
   let best = null;
 
   for (const d of dragons) {
-    if (!d || !d.isValid?.()) continue;
+    if (!d || !d?.isValid()) continue;
 
     let familyComp;
     try {
@@ -254,7 +254,7 @@ function resolveStormMode(player, dragons) {
   if (!info) return "none";
 
   const { dragon, group } = info;
-  if (!dragon || !dragon.isValid?.()) return "none";
+  if (!dragon || !dragon?.isValid()) return "none";
 
   const pLoc = player.location;
   const dLoc = dragon.location;
@@ -297,7 +297,7 @@ function getTensionInfo(player, dragons, withers) {
   // Check commanded withers for annulus only (no group)
   if (withers && withers.length > 0) {
     for (const w of withers) {
-      if (!w || !w.isValid?.()) continue;
+      if (!w || !w?.isValid()) continue;
       const wLoc = w.location;
 
       const valMin = ellipseValueXZ(pLoc, wLoc, TENSION_MIN_A, TENSION_MIN_B);
@@ -310,7 +310,7 @@ function getTensionInfo(player, dragons, withers) {
   // Check main Wither Storm dragons for annulus + nearest group
   if (dragons && dragons.length > 0) {
     for (const d of dragons) {
-      if (!d || !d.isValid?.()) continue;
+      if (!d || !d?.isValid()) continue;
 
       let familyComp;
       try {
@@ -417,7 +417,7 @@ system.runInterval(() => {
   const aliveIds = new Set();
 
   for (const player of players) {
-    if (!player || !player.isValid?.()) continue;
+    if (!player || !player?.isValid()) continue;
     const id = player.id;
     aliveIds.add(id);
 

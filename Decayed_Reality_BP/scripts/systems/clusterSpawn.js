@@ -28,7 +28,7 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
 
 
   system.runTimeout(() => {
-    if (!entity || !entity.isValid?.()) return;
+    if (!entity || !entity?.isValid()) return;
 
     const pos = entity.location;
 
