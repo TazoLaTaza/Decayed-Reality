@@ -1,6 +1,5 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
-import { StormAI } from "./stormAI.js";
 
 // -------------------- TUNING --------------------
 
@@ -200,8 +199,6 @@ function findBestMobTarget(storm) {
   const stormLoc = storm.location;
   let best = null;
   let bestScore = 1e30;
-
-  // This should be cached in your cache.js if you want; keeping it light:
   const dim = storm.dimension;
   let mobs = [];
   try {
@@ -220,8 +217,6 @@ function findBestMobTarget(storm) {
 
     const r2 = distXZ2(eLoc, stormLoc);
     if (r2 > MOB_OUTER_R2) continue;
-
-    // mobs are "harder": no below bias, and prefer inner radius
     let score = r2;
     if (r2 < MOB_INNER_R2) score *= 0.75;
 
@@ -237,10 +232,7 @@ function findBestMobTarget(storm) {
 // -------------------- ANCHOR CHOICE --------------------
 
 function chooseAnchor(anchors, dx, dz, yawRad, dy, isPlayer) {
-  // target angle around storm in world space
   const targetAng = Math.atan2(dz, dx);
-
-  // We want the anchor whose world angle is closest to the target angle
   let best = anchors[0];
   let bestAbs = 1e30;
 
