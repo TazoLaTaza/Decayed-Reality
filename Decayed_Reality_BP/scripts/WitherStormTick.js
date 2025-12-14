@@ -111,17 +111,17 @@ const STAGES = [
 
 // Triggered ONLY when entity is the main_wither_storm AND skin_id = 1
 const DRAGON_STAGES = [
-  [20, "decayed:phase4.1"],
-  [40, "decayed:phase4.2"],
-  [60, "decayed:phase4.3"],
-  [80, "decayed:phase4.4"],
-  [100, "decayed:phase4.5"],
-  [120, "decayed:phase5"],
-  [140, "decayed:phase5.1"],
-  [160, "decayed:phase5.2"],
-  [180, "decayed:phase5.3"],
-  [200, "decayed:phase5.4"],
-  [220, "decayed:phase5.5"]
+  [25, "decayed:phase4.1"],
+  [35, "decayed:phase4.2"],
+  [45, "decayed:phase4.3"],
+  [55, "decayed:phase4.4"],
+  [65, "decayed:phase4.5"],
+  [70, "decayed:phase5"],
+  [85, "decayed:phase5.1"],
+  [95, "decayed:phase5.2"],
+  [105, "decayed:phase5.3"],
+  [110, "decayed:phase5.4"],
+  [120, "decayed:phase5.5"]
 ];
 const DRAGON_PASSIVE_INTERVAL = 400;
 
@@ -157,7 +157,7 @@ const CMD_FAR_DISTANCE = 45;
 system.runInterval(() => {
   // 1) Main storm & storm family
   // Optimized: Cache the main storm reference
-  if (!cachedMainStorm || !cachedMainStorm?.isValid()) {
+  if (!cachedMainStorm || !cachedMainStorm.isValid?.()) {
     cachedMainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
   }
   const mainStorm = cachedMainStorm;
@@ -178,7 +178,7 @@ system.runInterval(() => {
 
     if (players.length) {
       for (const w of commandedWithers) {
-        if (!w || !w?.isValid()) continue;
+        if (!w || !w.isValid?.()) continue;
         
         // Also run AI for commanded withers (they benefit from enrage/defense too)
         StormAI.update(w);
@@ -190,7 +190,7 @@ system.runInterval(() => {
         let nearestDistSq = Infinity;
 
         for (const pl of players) {
-          if (!pl || !pl?.isValid()) continue;
+          if (!pl || !pl.isValid?.()) continue;
           const dx = pl.location.x - wLoc.x;
           const dy = pl.location.y - wLoc.y;
           const dz = pl.location.z - wLoc.z;
@@ -267,7 +267,7 @@ system.runInterval(() => {
 
   // 3) ABSORB clusters & GROW storm
   for (const storm of allStorms) {
-    if (!storm || !storm?.isValid()) continue;
+    if (!storm || !storm.isValid?.()) continue;
 
     try {
       const nearby = overworld.getEntities({
@@ -416,7 +416,7 @@ system.runInterval(() => {
     const dirHelpers = cache.directionHelpers || [];
 
     for (const dragon of splitted) {
-      if (!dragon || !dragon?.isValid()) continue;
+      if (!dragon || !dragon.isValid?.()) continue;
 
       const forward = dragon.getViewDirection();
       const axes = caretAxesFromForward(forward);
@@ -438,15 +438,15 @@ system.runInterval(() => {
       );
 
       for (const e of helpersLeft) {
-        if (!e || !e?.isValid()) continue;
+        if (!e || !e.isValid?.()) continue;
         e.teleport(s_l2_dest, { facingLocation: faceFar });
       }
       for (const e of helpersRight) {
-        if (!e || !e?.isValid()) continue;
+        if (!e || !e.isValid?.()) continue;
         e.teleport(s_r2_dest, { facingLocation: faceFar });
       }
       for (const e of dirHelpers) {
-        if (!e || !e?.isValid()) continue;
+        if (!e || !e.isValid?.()) continue;
         e.teleport(dir_dest, { facingLocation: faceFar });
       }
     }

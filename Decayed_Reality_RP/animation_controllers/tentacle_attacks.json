@@ -7,25 +7,19 @@
         "idle": {
           "transitions": [
             {
-              "attackA1": "v.tentacle_mode == 'A1'"
+              "attackA1": "v.tentacle_mode == 1"
             },
             {
-              "attackA2": "v.tentacle_mode == 'A2'"
+              "attackA2": "v.tentacle_mode == 2"
             },
             {
-              "attackA3": "v.tentacle_mode == 'A3'"
+              "attackA3": "v.tentacle_mode == 3"
             },
             {
-              "attackA4": "v.tentacle_mode == 'A4'"
+              "attackA4": "v.tentacle_mode == 4"
             },
             {
-              "attackA5": "v.tentacle_mode == 'A5'"
-            },
-            {
-              "attackB1": "v.tentacle_mode == 'B1'"
-            },
-            {
-              "attackB2": "v.tentacle_mode == 'B2'"
+              "attackA5": "v.tentacle_mode == 5"
             }
           ],
           "blend_transition": 0.3
@@ -36,10 +30,10 @@
           ],
           "transitions": [
             {
-              "idle": "v.tentacle_mode == 'disabled'"
+              "idle": "v.tentacle_mode == 0"
             }
           ],
-          "blend_transition": 0.2
+          "blend_transition": 2
         },
         "attackA2": {
           "animations": [
@@ -47,10 +41,10 @@
           ],
           "transitions": [
             {
-              "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'"
+              "idle": "v.tentacle_mode == 0"
             }
           ],
-          "blend_transition": 0.2
+          "blend_transition": 2
         },
         "attackA3": {
           "animations": [
@@ -58,10 +52,10 @@
           ],
           "transitions": [
             {
-              "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'"
+              "idle": "v.tentacle_mode == 0"
             }
           ],
-          "blend_transition": 0.2
+          "blend_transition": 2
         },
         "attackA4": {
           "animations": [
@@ -69,10 +63,10 @@
           ],
           "transitions": [
             {
-              "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'"
+              "idle": "v.tentacle_mode == 0"
             }
           ],
-          "blend_transition": 0.2
+          "blend_transition": 2
         },
         "attackA5": {
           "animations": [
@@ -80,32 +74,10 @@
           ],
           "transitions": [
             {
-              "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'"
+              "idle": "v.tentacle_mode == 0"
             }
           ],
-          "blend_transition": 0.2
-        },
-        "attackB1": {
-          "animations": [
-            "big_left_tentacle_attack"
-          ],
-          "transitions": [
-            {
-              "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'"
-            }
-          ],
-          "blend_transition": 0.2
-        },
-        "attackB2": {
-          "animations": [
-            "big_right_tentacle_attack"
-          ],
-          "transitions": [
-            {
-              "idle": "query.anim_time > 0.99 || v.tentacle_mode == 'disabled'"
-            }
-          ],
-          "blend_transition": 0.2
+          "blend_transition": 2
         }
       }
     }

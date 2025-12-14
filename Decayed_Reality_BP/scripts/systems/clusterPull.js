@@ -72,7 +72,7 @@ system.runInterval(() => {
   const mainStorm = overworld.getEntities({
     families: ["main_wither_storm"]
   })[0];
-  if (!mainStorm || !mainStorm?.isValid()) return;
+  if (!mainStorm || !mainStorm.isValid?.()) return;
 
   const sLoc = mainStorm.location;
   const clusters = cache.shakingClusters;
@@ -83,7 +83,7 @@ system.runInterval(() => {
   try {
     if (mainStorm.typeId === "minecraft:ender_dragon") {
       const skin = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
-      if (skin === 1 || skin === 3) stormMult = 2.0;
+      if (skin === 1 || skin === 3) stormMult = 3.0;
     }
   } catch {}
 
@@ -102,12 +102,8 @@ system.runInterval(() => {
 
   // Process clusters
   for (const c of clusters) {
-    if (!c || !c?.isValid()) continue;
+    if (!c || !c.isValid?.()) continue;
 
-    // Gate: only pull clusters that have the component.
-    // IMPORTANT: do NOT check `.value` here.
-    // For custom entities this component is often used as a "flag" via add/remove,
-    // and `.value` may stay false even when the component exists.
     let hasSheared = false;
     try {
       // Prefer hasComponent() when available (fast + boolean)
@@ -125,7 +121,7 @@ system.runInterval(() => {
       const rel = clusterHierarchy?.get?.(c.id);
       if (rel) {
         const leader = rel.leader;
-        if (leader && leader?.isValid()) {
+        if (leader && leader.isValid?.()) {
           // Teleport to relative position
           try {
             const lLoc = leader.location;

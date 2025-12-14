@@ -58,6 +58,16 @@
 				],
 				"volume": 1
 			},
+			"decayed:shockwave": {
+				"events": {
+					"death": "block.big_cluster"
+				},
+				"pitch": [
+					0.7,
+					1.2
+				],
+				"volume": 0
+			},
 			"decayed:flaming_wither_skull_rogue": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"

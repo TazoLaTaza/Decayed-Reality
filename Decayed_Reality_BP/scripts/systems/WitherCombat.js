@@ -52,7 +52,7 @@ function randomInt(min, max) {
 }
 
 function chooseDashTypeForWither(w) {
-  if (!w || !w?.isValid()) return null;
+  if (!w || !w.isValid?.()) return null;
   const dim = w.dimension;
   if (!dim) return null;
 
@@ -112,7 +112,7 @@ function chooseDashTypeForWither(w) {
  * Start a dash on this wither (debug or automatic).
  */
 function startDash(w, dashType) {
-  if (!w || !w?.isValid()) return;
+  if (!w || !w.isValid?.()) return;
 
   try {
     const shearedComp = w.getComponent("minecraft:is_sheared");
@@ -177,7 +177,7 @@ function forceDebugDash(w) {
 
 system.afterEvents.scriptEventReceive.subscribe(ev => {
   const src = ev.sourceEntity;
-  if (!src || !src?.isValid()) return;
+  if (!src || !src.isValid?.()) return;
 
   // Molang -> script: wither has target / lost target
   if (ev.id === "decayed:wither_has_target") {
@@ -205,7 +205,7 @@ system.runInterval(() => {
   // 1) Update all active dashes (also covers debug-triggered ones)
   for (const [id, state] of dashState) {
     const w = state.entity;
-    if (!w || !w?.isValid()) {
+    if (!w || !w.isValid?.()) {
       dashState.delete(id);
       dashSenseCache.delete(id);
       continue;
@@ -265,7 +265,7 @@ system.runInterval(() => {
   if (!withers.length) return;
 
   for (const w of withers) {
-    if (!w || !w?.isValid()) continue;
+    if (!w || !w.isValid?.()) continue;
     const id = w.id;
 
     // Skip if currently dashing
@@ -314,7 +314,7 @@ system.runInterval(() => {
 system.afterEvents.scriptEventReceive.subscribe(ev => {
   const { id, sourceEntity } = ev;
   if (id !== "decayed:wither_hurt_shoot_skull") return;
-  if (!sourceEntity || !sourceEntity?.isValid()) return;
+  if (!sourceEntity || !sourceEntity.isValid?.()) return;
   if (sourceEntity.typeId !== "decayed:storm_head") return;
 
   const dim = sourceEntity.dimension;
@@ -355,7 +355,7 @@ system.afterEvents.scriptEventReceive.subscribe(ev => {
 // =====================================================================
 
 world.beforeEvents.explosion.subscribe(({ source }) => {
-  if (!source || !source?.isValid()) return;
+  if (!source || !source.isValid?.()) return;
 
   const dimension = source.dimension;
   const location = source.location;

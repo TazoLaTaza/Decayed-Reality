@@ -13,6 +13,8 @@
 				"playdead": "animation.witherstorm.playdead",
 				"wakeup": "animation.witherstorm.wakeup",
 				"flesh_deposits": "animation.flesh_deposit.fall"
+
+
 			},
 			"scripts": {
 				"animate": [
@@ -22,10 +24,10 @@
 					{
 						"storm_death": "!query.is_alive"
 					},
-					"playdead_c",
 					{
 						"flesh_deposits": "!query.variant == 14 || !query.variant == 15 || !query.variant == 13"
-					}
+					},
+					"playdead_c"
 				]
 			},
 			"properties": {
@@ -57,19 +59,10 @@
 					]
 				},
 				"decayed:tentacle_attack": {
-					"type": "enum",
+					"type": "int",
 					"client_sync": true,
-					"default": "disabled",
-					"values": [
-						"disabled",
-						"A1",
-						"A2",
-						"A3",
-						"A4",
-						"A5",
-						"B1",
-						"B2"
-					]
+					"default": "0",
+                    "range": [0, 12]
 				}
 			}
 		},
@@ -585,8 +578,8 @@
 				"minecraft:angry": {},
 				"minecraft:timer": {
 					"time": [
-						28,
-						29
+						45,
+						46
 					],
 					"time_down_event": {
 						"event": "decayed:play_dead_revive_to_phase",
@@ -2353,44 +2346,44 @@
 					]
 				}
 			},
-			"decayed:tentacle_attack_a1": {
-				/*"queue_command": {
-					"command": [
-						"say @a hi"
-					]
-				},*/
+			"decayed:tentacle_attack_disable": {
 				"set_property": {
-					"decayed:tentacle_attack": "A1"
+					"decayed:tentacle_attack": 0
+				}
+			},
+			"decayed:tentacle_attack_a1": {
+				"set_property": {
+					"decayed:tentacle_attack": 1
 				}
 			},
 			"decayed:tentacle_attack_a2": {
 				"set_property": {
-					"decayed:tentacle_attack": "A2"
+					"decayed:tentacle_attack": 2
 				}
 			},
 			"decayed:tentacle_attack_a3": {
 				"set_property": {
-					"decayed:tentacle_attack": "A3"
+					"decayed:tentacle_attack": 3
 				}
 			},
 			"decayed:tentacle_attack_a4": {
 				"set_property": {
-					"decayed:tentacle_attack": "A4"
+					"decayed:tentacle_attack": 4
 				}
 			},
 			"decayed:tentacle_attack_a5": {
 				"set_property": {
-					"decayed:tentacle_attack": "A5"
+					"decayed:tentacle_attack": 5
 				}
 			},
 			"decayed:tentacle_attack_b1": {
 				"set_property": {
-					"decayed:tentacle_attack": "B1"
+					"decayed:tentacle_attack": 6
 				}
 			},
 			"decayed:tentacle_attack_b2": {
 				"set_property": {
-					"decayed:tentacle_attack": "B2"
+					"decayed:tentacle_attack": 7
 				}
 			}
 		}

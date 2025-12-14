@@ -6,9 +6,9 @@
 				"identifier": "geometry.wither_storm_phase4.0",
 				"texture_width": 256,
 				"texture_height": 128,
-				"visible_bounds_width": 924,
+				"visible_bounds_width": 23924,
 				"visible_bounds_height": 10113,
-				"visible_bounds_offset": [0, 5031.5, 0]
+				"visible_bounds_offset": [0, 0, 0]
 			},
 			"bones": [
 				{

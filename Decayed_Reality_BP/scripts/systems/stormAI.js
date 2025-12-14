@@ -36,7 +36,7 @@ export const StormAI = {
   // ----------------------------------------------------------------
 
   trackDamage(entity, amount, sourceActor) {
-    if (!entity || !entity?.isValid()) return;
+    if (!entity || !entity.isValid?.()) return;
     const tick = system.currentTick;
     
     // 1. Track Amount (for Shielding)
@@ -49,7 +49,7 @@ export const StormAI = {
     this.recentDamage.set(entity.id, data);
 
     // 2. Track Angle (for Sector Learning)
-    if (sourceActor && sourceActor?.isValid()) {
+    if (sourceActor && sourceActor.isValid?.()) {
         this.trackAttackAngle(entity, sourceActor);
         
         // 3. Strategy Learning: Negative Feedback
@@ -100,7 +100,7 @@ export const StormAI = {
   },
 
   update(storm) {
-    if (!storm || !storm?.isValid()) return;
+    if (!storm || !storm.isValid?.()) return;
     const tick = system.currentTick;
     
     // Stuck Breaker
@@ -265,7 +265,7 @@ export const StormAI = {
   },
 
   onFed(storm) {
-    if (!storm || !storm?.isValid()) return;
+    if (!storm || !storm.isValid?.()) return;
     try {
       storm.setDynamicProperty("last_fed_tick", system.currentTick);
       // Reward all active tactics in the combo
@@ -281,6 +281,17 @@ export const StormAI = {
   }
 };
 
+// Helper: check whether an entity has the "minecraft:is_sheared" component.
+function entityHasSheared(ent) {
+  if (!ent || !ent.isValid?.()) return false;
+  try {
+    if (ent.hasComponent?.("minecraft:is_sheared") === true) return true;
+    return !!ent.getComponent?.("minecraft:is_sheared");
+  } catch {
+    return false;
+  }
+}
+
 // Global Listener for Damage
 world.afterEvents.entityHurt.subscribe((ev) => {
   const { hurtEntity, damage, damageSource } = ev;
@@ -288,7 +299,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
   
   if (hurtEntity.typeId === "decayed:storm_head" || 
       hurtEntity.typeId === "minecraft:ender_dragon" || 
-      hurtEntity.typeId === "decayed:commanded_wither") {
+      (hurtEntity.typeId === "decayed:commanded_wither" && entityHasSheared(hurtEntity))) {
      
      StormAI.trackDamage(hurtEntity, damage, damageSource.damagingEntity);
   }
@@ -297,12 +308,12 @@ world.afterEvents.entityHurt.subscribe((ev) => {
 // Global Listener for Dealing Damage (Sadism Reward)
 world.afterEvents.entityHitEntity.subscribe((ev) => {
     const { damagingEntity, hitEntity } = ev;
-    if (!damagingEntity || !damagingEntity?.isValid()) return;
+    if (!damagingEntity || !damagingEntity.isValid?.()) return;
 
     // Check if Storm is the attacker
     if (damagingEntity.typeId === "decayed:storm_head" || 
-        damagingEntity.typeId === "minecraft:ender_dragon" || 
-        damagingEntity.typeId === "decayed:commanded_wither") {
+      damagingEntity.typeId === "minecraft:ender_dragon" || 
+      (damagingEntity.typeId === "decayed:commanded_wither" && entityHasSheared(damagingEntity))) {
         
         // If hitting a player, REWARD IT
         if (hitEntity.typeId === "minecraft:player") {
