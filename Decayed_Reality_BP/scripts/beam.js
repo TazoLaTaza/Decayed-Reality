@@ -2,6 +2,7 @@ import { world, system, Player, GameMode } from "@minecraft/server";
 import { createDisplayEntity } from "./clusters/displayEntity.js";
 import { Vec3 } from "./utils/Vec3.js";
 import { clusterHierarchy } from "./systems/clusterData.js";
+import { StormAI } from "./systems/stormAI.js";
 
 const SHORT_DURATION_THRESHOLD = 15;
 const LONG_DURATION_THRESHOLD = 20;
@@ -84,6 +85,20 @@ system.runInterval(() => {
       const viewDir = stormHead.getViewDirection();
       const nearby = stormHead.dimension.getEntities({ location: sLoc, maxDistance: MAX_BEAM_DISTANCE });
 
+      // --- AI INTEGRATION ---
+      // 0=Aggressive, 1=Defensive, 2=Siege
+      const aiAction = stormHead.getDynamicProperty("q_last_action") ?? 0;
+      
+      let pullStrength = 0.4;
+      let destroyRadius = CHUNK_RADIUS;
+
+      if (aiAction === 0) pullStrength = 0.7;  // Aggressive: Turbo Pull
+      if (aiAction === 1) pullStrength = -0.8; // Defensive: Repulsor Beam
+      if (aiAction === 2) {
+          pullStrength = 0.4; // Siege: Standard Pull
+          destroyRadius = 2;  // Siege: World Eater (Double Radius)
+      }
+
       let beamTriggered = false;
 
       for (const entity of nearby) {
@@ -111,7 +126,7 @@ system.runInterval(() => {
             if (gm === GameMode.creative || gm === GameMode.spectator) continue;
             beamTriggered = true;
           }
-          pullEntityWithVelocity(entity, sLoc);
+          pullEntityWithVelocity(entity, sLoc, pullStrength);
         }
       }
 
@@ -194,10 +209,10 @@ system.runInterval(() => {
           let leaderRelPos = null; // {x, y, z} relative to 'pos'
 
           // Destroy a small 3D cluster around the targeted block
-          for (let ox = -CHUNK_RADIUS; ox <= CHUNK_RADIUS; ox++) {
-            for (let oy = -CHUNK_RADIUS; oy <= CHUNK_RADIUS; oy++) {
-              for (let oz = -CHUNK_RADIUS; oz <= CHUNK_RADIUS; oz++) {
-                if (ox * ox + oy * oy + oz * oz > CHUNK_RADIUS * CHUNK_RADIUS) continue;
+          for (let ox = -destroyRadius; ox <= destroyRadius; ox++) {
+            for (let oy = -destroyRadius; oy <= destroyRadius; oy++) {
+              for (let oz = -destroyRadius; oz <= destroyRadius; oz++) {
+                if (ox * ox + oy * oy + oz * oz > destroyRadius * destroyRadius) continue;
                 const targetPos = { x: pos.x + ox, y: pos.y + oy, z: pos.z + oz };
                 try {
                   const blk = stormHead.dimension.getBlock(targetPos);
