@@ -4,7 +4,7 @@ import { cache } from "./cache";
 const AIR_PERM = BlockPermutation.resolve("minecraft:air");
 
 // How often to process destruction (ticks)
-const TICK_INTERVAL = 7; // ~0.2s, safe and not too aggressive
+const TICK_INTERVAL = 8; // ~0.2s, safe and not too aggressive
 
 // Global scan step (vertical)
 const SCAN_STEP = 2;
@@ -12,21 +12,21 @@ const SCAN_STEP = 2;
 const STORM_DESTRUCTION_CONFIG = {
   classic: {
     radius: 14,
-    maxBites: 2,
+    maxBites: 6,
     columnHeight: 3,
     scanDepth: 40,
     blobRadius: 1
   },
   huge: {
     radius: 21,
-    maxBites: 4,
+    maxBites: 8,
     columnHeight: 3,
     scanDepth: 48,
     blobRadius: 2
   },
   devour: {
     radius: 28,
-    maxBites: 4,
+    maxBites: 10,
     columnHeight: 3,
     scanDepth: 56,
     blobRadius: 3
@@ -35,7 +35,7 @@ const STORM_DESTRUCTION_CONFIG = {
 
 // Max radius we ever care about (for mask generation)
 const MAX_RADIUS = 28;
-
+const DESTRUCTION_PARTICLE_CHANCE = 1 / 3;
 // Y offset where scanning starts (relative to storm Y)
 const SCAN_START_OFFSET = -10; // start 10 blocks below the storm
 
@@ -127,16 +127,7 @@ function isDestructible(block) {
   return true;
 }
 
-/**
- * Attempts to bite a few blocks around the given dragon using a randomized
- * voxel sampling of the circle mask. Area is effectively ~3x compared to
- * your original radii, but the number of bites per tick is still capped.
- *
- * Now destroys a more horizontal "blob" of blocks instead of a pure
- * vertical column, so the craters look more organic.
- *
- * Also spawns a particle "decayed:storm_cluster_fake" at each destroyed block.
- */
+
 function processStormDestruction(dragon) {
   const dim = dragon.dimension;
   if (!dim || dim.id !== "minecraft:overworld") return;
@@ -231,16 +222,18 @@ function processStormDestruction(dragon) {
               target.setPermutation(AIR_PERM);
             } catch {}
 
-            // Spawn particle at the center of the destroyed block
-            try {
-              dim.spawnParticle("decayed:storm_cluster_fake", {
-                x: nx + 0.5,
-                y: ty + 0.5,
-                z: nz + 0.5
-              });
-            } catch {
-              // ignore particle failures
-            }
+// Spawn particle at the center of the destroyed block (1/3 chance)
+if (Math.random() < DESTRUCTION_PARTICLE_CHANCE) {
+  try {
+    dim.spawnParticle("decayed:storm_cluster_fake", {
+      x: nx + 0.5,
+      y: ty + 0.5,
+      z: nz + 0.5
+    });
+  } catch {
+    // ignore particle failures
+  }
+}
           }
         }
       }

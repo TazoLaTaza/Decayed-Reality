@@ -107,9 +107,6 @@ function tryBuildStormAtCore(coreBlock, player) {
   // -------------------------------
   try {
     player.runCommandAsync(
-      "execute as @a[r=60] run music stop 1"
-    );
-    player.runCommandAsync(
       "execute as @a[r=60] run music play music.commanded_born_theme 1 0 play_once"
     );
   } catch {}

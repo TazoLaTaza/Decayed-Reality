@@ -243,7 +243,7 @@ function resolveCachedTarget(dragon, players, resolver) {
   const cached = targetCache.get(id);
   if (cached && now - cached.tick < TARGET_CACHE_TICKS) {
     const candidate = cached.result;
-    if (candidate?.entity?.isValid?.()) {
+    if (candidate?.entity.isValid?.()) {
       return candidate;
     }
   }

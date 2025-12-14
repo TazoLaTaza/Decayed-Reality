@@ -410,6 +410,7 @@ export const StormAI = {
   norm(v) { const l = Math.sqrt(v.x*v.x + v.y*v.y + v.z*v.z); return l===0 ? {x:0,y:0,z:0} : {x:v.x/l, y:v.y/l, z:v.z/l}; }
 };
 
+
 // Global Listeners
 world.afterEvents.entityHurt.subscribe((ev) => {
   try {
@@ -421,6 +422,30 @@ world.afterEvents.entityHurt.subscribe((ev) => {
          StormAI.trackDamage(hurtEntity, damage, damageSource.damagingEntity);
       }
   } catch (e) {}
+
+// Helper: check whether an entity has the "minecraft:is_sheared" component.
+function entityHasSheared(ent) {
+  if (!ent || !ent.isValid?.()) return false;
+  try {
+    if (ent.hasComponent?.("minecraft:is_sheared") === true) return true;
+    return !!ent.getComponent?.("minecraft:is_sheared");
+  } catch {
+    return false;
+  }
+}
+
+// Global Listener for Damage
+world.afterEvents.entityHurt.subscribe((ev) => {
+  const { hurtEntity, damage, damageSource } = ev;
+  if (!hurtEntity.isValid()) return;
+  
+  if (hurtEntity.typeId === "decayed:storm_head" || 
+      hurtEntity.typeId === "minecraft:ender_dragon" || 
+      (hurtEntity.typeId === "decayed:commanded_wither" && entityHasSheared(hurtEntity))) {
+     
+     StormAI.trackDamage(hurtEntity, damage, damageSource.damagingEntity);
+  }
+
 });
 
 world.afterEvents.entityHitEntity.subscribe((ev) => {
@@ -430,6 +455,18 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
         const proj = damagingEntity.getComponent("projectile");
         if (proj && proj.owner ) {
             damagingEntity = proj.owner;
+    const { damagingEntity, hitEntity } = ev;
+    if (!damagingEntity || !damagingEntity.isValid?.()) return;
+
+    // Check if Storm is the attacker
+    if (damagingEntity.typeId === "decayed:storm_head" || 
+      damagingEntity.typeId === "minecraft:ender_dragon" || 
+      (damagingEntity.typeId === "decayed:commanded_wither" && entityHasSheared(damagingEntity))) {
+        
+        // If hitting a player, REWARD IT
+        if (hitEntity.typeId === "minecraft:player") {
+            // Reward all active tactics in the combo
+            StormAI.rewardActiveTactics(damagingEntity, 3)
         }
         if (damagingEntity.typeId === "decayed:wither_storm" || 
             damagingEntity.typeId === "minecraft:ender_dragon" || 

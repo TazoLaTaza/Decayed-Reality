@@ -24,14 +24,29 @@
 			}
 		},
 		"animation.wither_storm.head_inactive": {
-			"loop": true,
-			"animation_length": 0.2917,
+			"loop": "hold_on_last_frame",
+			"animation_length": 25.625,
 			"bones": {
 				"ws_head": {
 					"rotation": [-250, -180, -180]
 				},
 				"jaw": {
 					"rotation": [-7.42548, 0.91012, 7.44503]
+				},
+				"wither_storm_head": {
+					"scale": {
+						"0.5833": [0, 0, 0],
+						"0.8333": {
+							"pre": [0.9, 0.9, 0],
+							"post": [0.9, 0.9, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"1.5417": {
+							"post": [1, 1, 1],
+							"lerp_mode": "catmullrom"
+						},
+						"2.2917": [1, 1, 1]
+					}
 				}
 			}
 		},

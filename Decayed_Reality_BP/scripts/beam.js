@@ -26,7 +26,7 @@ function isUnloadedChunkError(e) {
   return text.includes("LocationInUnloadedChunkError");
 }
 
-function pullEntityWithVelocity(entity, target, strength = 0.2) {
+function pullEntityWithVelocity(entity, target, strength = 0.4) {
   const eLoc = entity.location;
   const direction = new Vec3({
     x: target.x - eLoc.x,
@@ -210,10 +210,6 @@ system.runInterval(() => {
                       { x: targetPos.x + 0.5, y: targetPos.y + 0.5, z: targetPos.z + 0.5 },
                       typeId
                     );
-
-                    // Logic to maintain cluster shape:
-                    // The first valid entity becomes the "leader".
-                    // Preferably the center one (0,0,0), but if that's air, pick the first available.
                     
                     if (!leaderEntity) {
                       leaderEntity = ent;
@@ -276,7 +272,6 @@ system.runInterval(() => {
         // Storm head or its target is in an unloaded chunk; stop tracking
         targetedBlocks.delete(id);
         triggeredBeams.delete(id);
-        // Do not spam logs; this is expected near chunk borders
       } else {
         console.warn(`Unexpected beam error for ${stormHead.typeId}: ${e}`);
       }

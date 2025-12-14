@@ -121,27 +121,27 @@
 			"sounds": [
 				{
 					"name": "sounds/cluster_stuff/consume/block_cluster_consume (1)",
-					"volume": 3.0
+					"volume": 1.5
 				},
 				{
 					"name": "sounds/cluster_stuff/consume/block_cluster_consume (2)",
-					"volume": 3.0
+					"volume": 1.5
 				},
 				{
 					"name": "sounds/cluster_stuff/consume/block_cluster_consume (3)",
-					"volume": 3.0
+					"volume": 1.5
 				},
 				{
 					"name": "sounds/cluster_stuff/consume/block_cluster_consume (4)",
-					"volume": 3.0
+					"volume": 1.5
 				},
 				{
 					"name": "sounds/cluster_stuff/consume/block_cluster_consume (5)",
-					"volume": 3.0
+					"volume": 1.5
 				},
 				{
 					"name": "sounds/cluster_stuff/consume/block_cluster_consume (6)",
-					"volume": 3.0
+					"volume": 1.5
 				}
 			]
 		},

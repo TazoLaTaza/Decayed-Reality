@@ -83,7 +83,7 @@ system.runInterval(() => {
   try {
     if (mainStorm.typeId === "minecraft:ender_dragon") {
       const skin = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
-      if (skin === 1 || skin === 3) stormMult = 2.0;
+      if (skin === 1 || skin === 3) stormMult = 3.0;
     }
   } catch {}
 
@@ -104,12 +104,21 @@ system.runInterval(() => {
   for (const c of clusters) {
     if (!c || !c.isValid?.()) continue;
 
-const shearedComp = c.getComponent("minecraft:is_sheared");
-if (!shearedComp?.value) continue;
+    let hasSheared = false;
+    try {
+      // Prefer hasComponent() when available (fast + boolean)
+      hasSheared = c.hasComponent?.("minecraft:is_sheared") === true;
+      // Fallback for older API builds: treat "component exists" as true
+      if (!hasSheared) hasSheared = !!c.getComponent?.("minecraft:is_sheared");
+    } catch {
+      hasSheared = false;
+    }
+    if (!hasSheared) continue;
 
     // ========= PARENT-CHILD LOGIC =========
     if (c.hasTag("cluster_child")) {
-      const rel = clusterHierarchy.get(c.id);
+      // Guard: if hierarchy isn't available or isn't a Map, don't hard-crash the interval.
+      const rel = clusterHierarchy?.get?.(c.id);
       if (rel) {
         const leader = rel.leader;
         if (leader && leader.isValid?.()) {
@@ -319,4 +328,4 @@ if (!shearedComp?.value) continue;
 
     state.mustMove = !moved;
   }
-}, 2);
+}, 3);

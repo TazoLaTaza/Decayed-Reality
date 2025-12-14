@@ -13,6 +13,8 @@
 				"playdead": "animation.witherstorm.playdead",
 				"wakeup": "animation.witherstorm.wakeup",
 				"flesh_deposits": "animation.flesh_deposit.fall"
+
+
 			},
 			"scripts": {
 				"animate": [
@@ -22,10 +24,10 @@
 					{
 						"storm_death": "!query.is_alive"
 					},
-					"playdead_c",
 					{
 						"flesh_deposits": "!query.variant == 14 || !query.variant == 15 || !query.variant == 13"
-					}
+					},
+					"playdead_c"
 				]
 			},
 			"properties": {
@@ -57,19 +59,10 @@
 					]
 				},
 				"decayed:tentacle_attack": {
-					"type": "enum",
+					"type": "int",
 					"client_sync": true,
-					"default": "disabled",
-					"values": [
-						"disabled",
-						"A1",
-						"A2",
-						"A3",
-						"A4",
-						"A5",
-						"B1",
-						"B2"
-					]
+					"default": "0",
+                    "range": [0, 12]
 				}
 			}
 		},
@@ -301,7 +294,7 @@
 				}
 			},
 			"decayed:phase4": {
-			"minecraft:type_family": {
+				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
@@ -333,7 +326,7 @@
 				}
 			},
 			"decayed:phase4.2": {
-					"minecraft:type_family": {
+				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
@@ -349,7 +342,7 @@
 				}
 			},
 			"decayed:phase4.3": {
-					"minecraft:type_family": {
+				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
@@ -429,7 +422,7 @@
 				}
 			},
 			"decayed:phase5.2": {
-					"minecraft:type_family": {
+				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
@@ -585,8 +578,8 @@
 				"minecraft:angry": {},
 				"minecraft:timer": {
 					"time": [
-						28,
-						29
+						45,
+						46
 					],
 					"time_down_event": {
 						"event": "decayed:play_dead_revive_to_phase",
@@ -848,9 +841,8 @@
 					"value": 3
 				}
 			},
-			
 			"decayed:devour_phase2": {
-					"minecraft:type_family": {
+				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
@@ -866,7 +858,7 @@
 				}
 			},
 			"decayed:devour_phase3": {
-					"minecraft:type_family": {
+				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
@@ -882,7 +874,7 @@
 				}
 			},
 			"decayed:devour_phase4": {
-					"minecraft:type_family": {
+				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
@@ -930,7 +922,7 @@
 				}
 			},
 			"decayed:devour_phase7": {
-					"minecraft:type_family": {
+				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
@@ -1162,8 +1154,7 @@
 					"value": 5
 				}
 			},
-			"decayed:storm_head_spawn": {
-			}
+			"decayed:storm_head_spawn": {}
 		},
 		"events": {
 			"decayed:vanish": {
@@ -1279,7 +1270,7 @@
 						"decayed:storm_head_ride_location_destroyer"
 					]
 				},
-					"queue_command": {
+				"queue_command": {
 					"command": [
 						"tag @s remove s_l",
 						"tag @s remove s_r",
@@ -2214,7 +2205,7 @@
 					"command": [
 						"tag @s add splitted",
 						"tag @s add big",
-												"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
 						"playsound mob.wither_storm.evolve @a"
 					]
 				},
@@ -2277,7 +2268,7 @@
 					"command": [
 						"tag @s add splitted",
 						"tag @s add big",
-												"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
+						"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
 						"playsound mob.wither_storm.evolve_important @a"
 					]
 				},
@@ -2355,46 +2346,46 @@
 					]
 				}
 			},
-			  "decayed:tentacle_attack_a1": {
-								"queue_command": {
-					"command": [
-						"say @a hi"
-					]
-				},
-    "set_property": {
-      "decayed:tentacle_attack": "A1"
-    }
-  },
-  "decayed:tentacle_attack_a2": {
-    "set_property": {
-      "decayed:tentacle_attack": "A2"
-    }
-  },
-  "decayed:tentacle_attack_a3": {
-    "set_property": {
-      "decayed:tentacle_attack": "A3"
-    }
-  },
-  "decayed:tentacle_attack_a4": {
-    "set_property": {
-      "decayed:tentacle_attack": "A4"
-    }
-  },
-  "decayed:tentacle_attack_a5": {
-    "set_property": {
-      "decayed:tentacle_attack": "A5"
-    }
- },
-   "decayed:tentacle_attack_b1": {
-    "set_property": {
-      "decayed:tentacle_attack": "B1"
-    }
- },
-   "decayed:tentacle_attack_b2": {
-    "set_property": {
-      "decayed:tentacle_attack": "B2"
-    }
- }
+			"decayed:tentacle_attack_disable": {
+				"set_property": {
+					"decayed:tentacle_attack": 0
+				}
+			},
+			"decayed:tentacle_attack_a1": {
+				"set_property": {
+					"decayed:tentacle_attack": 1
+				}
+			},
+			"decayed:tentacle_attack_a2": {
+				"set_property": {
+					"decayed:tentacle_attack": 2
+				}
+			},
+			"decayed:tentacle_attack_a3": {
+				"set_property": {
+					"decayed:tentacle_attack": 3
+				}
+			},
+			"decayed:tentacle_attack_a4": {
+				"set_property": {
+					"decayed:tentacle_attack": 4
+				}
+			},
+			"decayed:tentacle_attack_a5": {
+				"set_property": {
+					"decayed:tentacle_attack": 5
+				}
+			},
+			"decayed:tentacle_attack_b1": {
+				"set_property": {
+					"decayed:tentacle_attack": 6
+				}
+			},
+			"decayed:tentacle_attack_b2": {
+				"set_property": {
+					"decayed:tentacle_attack": 7
+				}
+			}
 		}
 	}
 }

@@ -72,10 +72,10 @@
               "wither_idle": "!query.is_chested && query.mark_variant <= 9"
             },
             {
-              "storm_idle": "!query.is_chested && query.mark_variant >= 10 && query.mark_variant < 29"
+              "storm_idle": "!query.is_chested && query.mark_variant >= 10 && query.mark_variant < 34"
             },
             {
-              "destroyer_storm_idle": "!query.is_chested && query.mark_variant >= 29"
+              "destroyer_storm_idle": "!query.is_chested && query.mark_variant >= 34"
             }
           ]
         },
@@ -88,10 +88,10 @@
               "wither_idle": "query.all_animations_finished && query.mark_variant <= 9"
             },
                 {
-                  "storm_idle": "query.all_animations_finished && query.mark_variant >= 10 && query.mark_variant < 29"
+                  "storm_idle": "query.all_animations_finished && query.mark_variant >= 10 && query.mark_variant < 34"
               },
               {
-                "destroyer_storm_idle": "query.all_animations_finished && query.mark_variant >= 29"
+                "destroyer_storm_idle": "query.all_animations_finished && query.mark_variant >= 34"
               }
           ],
           "blend_transition": 1
@@ -108,7 +108,7 @@
               "charging": "q.is_charging"
             },
             {
-            "destroyer_storm_idle": "query.mark_variant >= 29"
+            "destroyer_storm_idle": "query.mark_variant >= 34"
             }
           ],
           "blend_transition": 1
@@ -122,7 +122,7 @@
               "wither_idle": "query.mark_variant <= 8"
             },
             {
-            "destroyer_storm_idle": "query.mark_variant >= 29"
+            "destroyer_storm_idle": "query.mark_variant >= 34"
             },
             {
               "charging": "q.is_charged"
@@ -139,7 +139,7 @@
               "wither_idle": "query.mark_variant <= 8"
             },
             {
-              "storm_idle": "query.mark_variant >= 10 && query.mark_variant < 29"
+              "storm_idle": "query.mark_variant >= 10 && query.mark_variant < 34"
             },
             {
               "charging": "q.is_charged"
@@ -168,11 +168,11 @@
               "wither_idle": "q.any_animation_finished && query.mark_variant <= 9"
             },
             {
-              "storm_idle": "q.any_animation_finished && query.mark_variant >= 10 && query.mark_variant < 29"
+              "storm_idle": "q.any_animation_finished && query.mark_variant >= 10 && query.mark_variant < 34"
             }
             ,
             {
-              "destroyer_storm_idle": "q.any_animation_finished && query.mark_variant >= 29"
+              "destroyer_storm_idle": "q.any_animation_finished && query.mark_variant >= 34"
             }
           ]
         }

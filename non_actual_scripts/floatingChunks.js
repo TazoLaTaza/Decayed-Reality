@@ -104,7 +104,7 @@ system.runInterval(() => {
 
     for (const [entity, data] of animatingEntities.entries()) {
         try {
-            if (!entity.isValid) { 
+            if (!entity.isValid()) { 
                 animatingEntities.delete(entity)
                 continue
             }

@@ -17,13 +17,14 @@ import "./customComponents/itemTriggers";
 // split systems
 
 import "./systems/cache";
+import "./systems/tentacleattacks";
 import "./systems/formidibomb";
 import "./systems/destruction";
 import "./systems/dynamicflight";
 import "./systems/music_themes";
 import "./systems/ambient_storm";
 import "./systems/clusterPull";
-import "./systems/withercombat";
+import "./systems/WitherCombat";
 import "./systems/endermanStormTP";
 import "./systems/worldTweaks";
 import "./systems/dragonBehavior";
@@ -44,7 +45,7 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
 
 
 
-const CLEANUP_INTERVAL_TICKS = 15 * 60 * 20; // 15 minutes at 20 tps
+const CLEANUP_INTERVAL_TICKS = 15 * 20 * 20; // 15 minutes at 20 tps
 
 system.runInterval(() => {
   const dimIds = ["overworld", "nether", "the_end"];

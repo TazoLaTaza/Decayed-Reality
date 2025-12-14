@@ -32,11 +32,11 @@
 		},
 		"components": {
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 3,
-				"max_particles": 5
+				"spawn_rate": 4,
+				"max_particles": 7
 			},
 			"minecraft:emitter_lifetime_looping": {
-				"active_time": 15
+				"active_time": 25
 			},
 			"minecraft:emitter_lifetime_events": {
 				"creation_event": "fire_fog_start"
