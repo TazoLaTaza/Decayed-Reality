@@ -406,8 +406,8 @@ system.runInterval(() => {
     const dist = Math.sqrt(distSq);
 
     // --- TARGET POSITION CALCULATION (Centralized AI) ---
-    // Use StormAI to get predictive aim point
-    const aimTarget = StormAI.getPredictiveTarget(dragon, target);
+    // Use target location directly for aim calculation
+    const aimTarget = target.location;
     
     const dx = aimTarget.x - dragon.location.x;
     const dz = aimTarget.z - dragon.location.z;
@@ -417,19 +417,23 @@ system.runInterval(() => {
     targetYaw += StormAI.currentRotationBias;
 
     const rot = dragon.getRotation();
-    const currentYaw = rot.y;
-    const pitch = rot.x;
+    const currentYaw = rot?.y ?? 0;
+    const pitch = rot?.x ?? 0;
 
     let yawDiff = ((targetYaw - currentYaw + 540) % 360) - 180;
     
     // DYNAMIC ROTATION SPEED (Alertness based)
-    const currentSpeed = BASE_ROTATION_SPEED + (StormAI.alertness * 1.5);
+    const alertness = StormAI?.alertness ?? 0;
+    const currentSpeed = BASE_ROTATION_SPEED + (alertness * 1.5);
 
     const yawStep =
       Math.abs(yawDiff) < currentSpeed
         ? yawDiff
         : Math.sign(yawDiff) * currentSpeed;
     const newYaw = (currentYaw + yawStep + 360) % 360;
+
+    // Safety check: ensure pitch and newYaw are valid numbers
+    if (isNaN(pitch) || isNaN(newYaw)) continue;
 
     const isRaging = isStormDragon && dragon.hasTag("rage");
 

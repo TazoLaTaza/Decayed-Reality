@@ -115,8 +115,10 @@ function startDash(w, dashType) {
   if (!w || !w.isValid?.()) return;
 
   try {
-    const shearedComp = w.getComponent("minecraft:is_sheared");
-    if (!shearedComp || !shearedComp.value) {
+    // Check if the entity has the is_sheared component (existence as flag)
+    const hasSheared = w.hasComponent?.("minecraft:is_sheared") === true || 
+                      !!w.getComponent?.("minecraft:is_sheared");
+    if (!hasSheared) {
       return;
     }
   } catch {
