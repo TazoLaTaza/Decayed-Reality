@@ -8,7 +8,11 @@ export const StormAI = {
   // --- CONFIG ---
   LEARNING_RATE: 0.2,    // Alpha: How much recent results override old beliefs
   DISCOUNT_FACTOR: 0.9,  // Gamma: Importance of future rewards
-  EXPLORATION_RATE: 0.15,// Epsilon: Chance to try random action
+  
+  // Epsilon Decay Settings
+  START_EPSILON: 0.5,    // Start: 50% random exploration
+  MIN_EPSILON: 0.05,     // End: 5% minimum randomness
+  DECAY_RATE: 0.98,      // Multiplier per decision step
   
   DECISION_INTERVAL: 60, // 3 Seconds per decision
   
@@ -120,23 +124,36 @@ export const StormAI = {
   },
 
   chooseAction(storm, state) {
-      // Exploration: Try random
-      if (Math.random() < this.EXPLORATION_RATE) {
-          return this.ACTIONS[Math.floor(Math.random() * this.ACTIONS.length)];
-      }
+      // 1. Fetch current Epsilon (or init)
+      let epsilon = storm.getDynamicProperty("q_epsilon");
+      if (epsilon === undefined) epsilon = this.START_EPSILON;
 
-      // Exploitation: Pick best Q-Value
-      let bestAction = this.ACTION_AGGRESSIVE;
-      let maxQ = -99999;
+      let chosenAction;
 
-      for (const action of this.ACTIONS) {
-          const q = this.getQValue(storm, state, action);
-          if (q > maxQ) {
-              maxQ = q;
-              bestAction = action;
+      // 2. Exploration vs Exploitation
+      if (Math.random() < epsilon) {
+          // Explore: Random
+          chosenAction = this.ACTIONS[Math.floor(Math.random() * this.ACTIONS.length)];
+      } else {
+          // Exploit: Pick best Q-Value
+          let bestAction = this.ACTION_AGGRESSIVE;
+          let maxQ = -99999;
+
+          for (const action of this.ACTIONS) {
+              const q = this.getQValue(storm, state, action);
+              if (q > maxQ) {
+                  maxQ = q;
+                  bestAction = action;
+              }
           }
+          chosenAction = bestAction;
       }
-      return bestAction;
+
+      // 3. Decay and Save
+      const nextEpsilon = Math.max(this.MIN_EPSILON, epsilon * this.DECAY_RATE);
+      storm.setDynamicProperty("q_epsilon", nextEpsilon);
+
+      return chosenAction;
   },
 
   getQValue(storm, state, action) {
