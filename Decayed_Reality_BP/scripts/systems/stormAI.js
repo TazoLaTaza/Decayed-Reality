@@ -187,31 +187,67 @@ export const StormAI = {
       const data = this.sessionData.get(storm.id);
       if (!data) return 0;
 
-      // Reward = (Damage Dealt to Players * 2) - (Damage Taken * 1)
       let reward = 0;
+      const lastAction = storm.getDynamicProperty("q_last_action");
 
-      // 1. Damage Taken Check
+      // --- 1. Standard Rewards (The Goal) ---
+      
+      // Damage Dealt (Big Plus)
+      const damageDealt = storm.getDynamicProperty("temp_damage_dealt") ?? 0;
+      reward += (damageDealt * 3.0); 
+
+      // Damage Taken (Penalty)
       const hp = storm.getComponent("minecraft:health");
+      let hpPct = 1.0;
+      let hpLost = 0;
+      
       if (hp) {
-          const hpLost = data.startHP - hp.currentValue;
+          hpPct = hp.currentValue / hp.effectiveMax;
+          hpLost = data.startHP - hp.currentValue;
           if (hpLost > 0) {
-              reward -= (hpLost * 1.0); // Penalty for pain
-          } else {
-             reward += 2; // Small reward for holding ground
+              reward -= (hpLost * 1.0); 
           }
       }
 
-      // 2. Damage Dealt Check (Tracked via events)
-      const damageDealt = storm.getDynamicProperty("temp_damage_dealt") ?? 0;
-      reward += (damageDealt * 3.0); // Big reward for hurting players
+      // --- 2. Shaping Rewards (The Hints) ---
+
+      // Calculate movement delta
+      const nearest = this.getNearestPlayer(storm);
+      const currentDistSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+      // positive = got closer, negative = moved away
+      const distImprovement = data.startDistSq - currentDistSq; 
+
+      if (lastAction === this.ACTION_AGGRESSIVE) {
+          // Hint: Aggressive means CLOSING THE GAP
+          if (distImprovement > 25) reward += 0.5; 
+      }
+      else if (lastAction === this.ACTION_DEFENSIVE) {
+          // Hint: Defensive is good if Hurt & Survived
+          if (hpPct < 0.5 && hpLost <= 0) {
+              reward += 1.0; 
+          }
+          // Hint: Defensive is bad if Healthy (Cowardice)
+          if (hpPct > 0.8) {
+              reward -= 0.5;
+          }
+      }
+      else if (lastAction === this.ACTION_SIEGE) {
+           // Hint: Siege is acceptable if we held distance or dealt damage
+           // (Siege is risky, so we rely mostly on damage output reward)
+           if (distImprovement < -100) reward += 0.2; // kiting bonus
+      }
 
       return reward;
   },
 
   resetSessionData(storm) {
       const hp = storm.getComponent("minecraft:health");
+      const nearest = this.getNearestPlayer(storm);
+      const distSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+
       this.sessionData.set(storm.id, {
-          startHP: hp ? hp.currentValue : 100
+          startHP: hp ? hp.currentValue : 100,
+          startDistSq: distSq
       });
       // Reset tick accumulators
       storm.setDynamicProperty("temp_damage_dealt", 0);
