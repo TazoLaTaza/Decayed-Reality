@@ -4,6 +4,7 @@ import { StormAI } from "./stormAI.js";
 
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 
 // ---------------------- CONSTANTS ----------------------
 const PROP_TENTACLE = "decayed:tentacle_attack";
@@ -69,6 +70,27 @@ const MAX_ABOVE = 220;
 
 // Model alignment (if A-zones appear rotated, set 90/180/270)
 >>>>>>> Stashed changes
+=======
+// ---------------------- CONSTANTS ----------------------
+const PROP_TENTACLE = "decayed:tentacle_attack";
+const SHOCKWAVE_ID = "decayed:shockwave";
+
+// Storm size (given)
+const STORM_WIDTH = 16;  // blocks wide
+const STORM_HEIGHT = 38; // blocks tall (used only as reference)
+
+// Timings
+const DISABLE_TICKS = 20 * 5;     // 5 seconds
+const A_COOLDOWN_TICKS = 20 * 6;  // 6 seconds (guarantees disable happens)
+const B_COOLDOWN_TICKS = 20 * 15; // 15 seconds for variants 7..12
+const CHECK_INTERVAL = 6;         // ticks (fast but still light)
+
+// Vertical gate (don’t block “below”; just avoid absurd depths)
+const MAX_BELOW = 180;
+const MAX_ABOVE = 220;
+
+// Model alignment (if A-zones appear rotated, set 90/180/270)
+>>>>>>> Stashed changes
 const ANCHOR_OFFSET_DEG = 0;
 
 // Base radii for positioning “area centers” around the storm
@@ -79,6 +101,10 @@ const B_CENTER_RADIUS = 28;
 // Area sizes (circle radius)
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+=======
+// A1/A2 are big, others medium. Below-player makes A1/A2 even bigger.
+>>>>>>> Stashed changes
 =======
 // A1/A2 are big, others medium. Below-player makes A1/A2 even bigger.
 >>>>>>> Stashed changes
@@ -93,6 +119,7 @@ const A_BELOW_BONUS = 14;    // extra radius for A1/A2 if player is below
 const B_RADIUS = 90;
 
 // Spawn shockwave near player but INSIDE the chosen area
+<<<<<<< Updated upstream
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
 const SHOCK_NEAR_PLAYER = 3.5;
@@ -132,6 +159,19 @@ function clamp(n, a, b) { return n < a ? a : (n > b ? b : n); }
 function distSqXZ(a, b) { const dx = a.x - b.x; const dz = a.z - b.z; return dx*dx + dz*dz; }
 
 >>>>>>> Stashed changes
+=======
+const SHOCK_NEAR_PLAYER = 3.5; // random offset range
+const SHOCK_SAFETY_MARGIN = 0.7;
+
+// ---------------------- STATE ----------------------
+const nextOkTick = new Map();        // stormId -> tick
+const disableHandle = new Map();     // stormId -> handle id from runTimeout
+
+// ---------------------- HELPERS ----------------------
+function clamp(n, a, b) { return n < a ? a : (n > b ? b : n); }
+function distSqXZ(a, b) { const dx = a.x - b.x; const dz = a.z - b.z; return dx*dx + dz*dz; }
+
+>>>>>>> Stashed changes
 function passesVerticalGate(pY, sY) {
   const dy = pY - sY;
   if (dy < -MAX_BELOW) return false;
@@ -141,9 +181,12 @@ function passesVerticalGate(pY, sY) {
 
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 // Get yaw in radians (robust)
 function getYawRad(storm) {
 =======
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
 function degToRad(d) { return d * (Math.PI / 180); }
@@ -152,6 +195,9 @@ function degToRad(d) { return d * (Math.PI / 180); }
 function getYawRad(storm) {
   // Prefer explicit rotation if present
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
@@ -162,6 +208,10 @@ function getYawRad(storm) {
 
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+=======
+  // Fallback: view direction
+>>>>>>> Stashed changes
 =======
   // Fallback: view direction
 >>>>>>> Stashed changes
@@ -247,6 +297,10 @@ function scheduleDisable(storm) {
 function pickShockwavePosNearPlayer(playerLoc, areaCenter, areaRadius) {
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+=======
+  // Try a few random near points
+>>>>>>> Stashed changes
 =======
   // Try a few random near points
 >>>>>>> Stashed changes
@@ -263,8 +317,12 @@ function pickShockwavePosNearPlayer(playerLoc, areaCenter, areaRadius) {
     const dz = z - areaCenter.z;
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     const rr = (areaRadius - SHOCK_SAFETY_MARGIN);
     if (dx * dx + dz * dz <= rr * rr) {
+=======
+    if (dx*dx + dz*dz <= (areaRadius - SHOCK_SAFETY_MARGIN) * (areaRadius - SHOCK_SAFETY_MARGIN)) {
+>>>>>>> Stashed changes
 =======
     if (dx*dx + dz*dz <= (areaRadius - SHOCK_SAFETY_MARGIN) * (areaRadius - SHOCK_SAFETY_MARGIN)) {
 >>>>>>> Stashed changes
@@ -308,6 +366,7 @@ function getVariant(storm) {
 // ---------------------- AREA SETUPS ----------------------
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 // Local degrees chosen for “storm-local” frame.
 // If rotated in-game, adjust ANCHOR_OFFSET_DEG.
 const A_DEFS = [
@@ -322,6 +381,8 @@ const B_DEFS = [
   { deg: 135, cR: B_CENTER_RADIUS, r: B_RADIUS, value: 6, event: "decayed:tentacle_attack_b1" }, // B1 (value 6)
   { deg: 225, cR: B_CENTER_RADIUS, r: B_RADIUS, value: 7, event: "decayed:tentacle_attack_b2" }, // B2 (value 7)
 =======
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
 // Local degrees chosen to match your drawings in a “storm-local” frame:
@@ -341,6 +402,9 @@ const B_DEFS = [
   { deg: 135, cR: B_CENTER_RADIUS, r: B_RADIUS, value: 6, event: "decayed:tentacle_attack_b1" }, // right-bottom (value 6)
   { deg: 225, cR: B_CENTER_RADIUS, r: B_RADIUS, value: 7, event: "decayed:tentacle_attack_b2" }, // left-bottom  (value 7)
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
@@ -362,7 +426,11 @@ system.runInterval(() => {
 
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     // Determine mode + cooldown
+=======
+    // Mode + cooldown
+>>>>>>> Stashed changes
 =======
     // Mode + cooldown
 >>>>>>> Stashed changes
@@ -388,6 +456,7 @@ system.runInterval(() => {
 
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     // --- AI INTEGRATION (from dev change) ---
     // 0=Aggressive, 1=Defensive, 2=Siege
     const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
@@ -402,11 +471,16 @@ system.runInterval(() => {
 =======
 =======
 >>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
     const sLoc = storm.location;
     const yaw = getYawRad(storm);
 
     // Build world areas for this storm
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
@@ -418,9 +492,14 @@ system.runInterval(() => {
 
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
     // Find best player inside at least one area
     let best = null; // { player, areaIndex, score, stormDist2XZ }
 
+=======
+    // Find best player INSIDE at least one area
+    let best = null; // { player, areaIndex, score }
+>>>>>>> Stashed changes
 =======
     // Find best player INSIDE at least one area
     let best = null; // { player, areaIndex, score }
@@ -439,6 +518,7 @@ system.runInterval(() => {
 
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
       const stormDist2XZ = distSqXZ(pLoc, sLoc);
 
       // If Siege mode, enforce strict close-range only (<=10 blocks)
@@ -450,11 +530,16 @@ system.runInterval(() => {
 =======
 =======
 >>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
       const dy = pLoc.y - sLoc.y;
       const isBelow = dy < -1;
 
       // check which areas contain player, pick best area for this player
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
@@ -466,6 +551,7 @@ system.runInterval(() => {
 
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
         // If A-mode and player is below: expand A1/A2 radius a lot
         let r2 = ar.r2;
         let r = ar.r;
@@ -474,12 +560,17 @@ system.runInterval(() => {
 =======
 =======
 >>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
         // If A-mode and player is below: expand A1/A2 detection radius a lot
         let r2 = ar.r2;
         let r = ar.r;
 
         if (variant >= 1 && variant <= 5 && isBelow && (ar.value === 1 || ar.value === 2)) {
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
@@ -490,6 +581,7 @@ system.runInterval(() => {
 
         const dx = pLoc.x - ar.center.x;
         const dz = pLoc.z - ar.center.z;
+<<<<<<< Updated upstream
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
         const d2 = dx * dx + dz * dz;
@@ -505,6 +597,8 @@ system.runInterval(() => {
 =======
 =======
 >>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
         const d2 = dx*dx + dz*dz;
 
         if (d2 <= r2) {
@@ -518,6 +612,9 @@ system.runInterval(() => {
 
           // In B-mode, both are below anyway; still slightly prefer closer
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
@@ -531,11 +628,14 @@ system.runInterval(() => {
       if (chosenIdx !== -1) {
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
         const globalScore = chosenScore + stormDist2XZ * 0.15;
 
         if (!best || globalScore < best.score) {
           best = { player: pl, areaIndex: chosenIdx, score: globalScore, stormDist2XZ };
 =======
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
         // prefer nearest “good” player overall
@@ -546,6 +646,9 @@ system.runInterval(() => {
         if (!best || globalScore < best.score) {
           best = { player: pl, areaIndex: chosenIdx, score: globalScore };
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
@@ -558,6 +661,7 @@ system.runInterval(() => {
     const area = areas[best.areaIndex];
     const plLoc = best.player.location;
 
+<<<<<<< Updated upstream
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
     // Trigger tentacle property
@@ -583,11 +687,21 @@ system.runInterval(() => {
     // Spawn shockwave INSIDE the chosen area, near the player
     try {
 >>>>>>> Stashed changes
+=======
+    // Trigger tentacle property (value)
+    setTentacleValue(storm, area.value, area.event);
+
+    // Spawn shockwave INSIDE the chosen area, near the player
+    try {
+>>>>>>> Stashed changes
       const spawnPos = pickShockwavePosNearPlayer(plLoc, area.center, area.r);
       const shock = storm.dimension.spawnEntity(SHOCKWAVE_ID, spawnPos);
 
       // Facing the storm (nice visual sync)
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
@@ -596,6 +710,7 @@ system.runInterval(() => {
       } catch {}
     } catch {}
 
+<<<<<<< Updated upstream
 <<<<<<< Updated upstream
 <<<<<<< Updated upstream
     // --- EXPLOSIVE FOLLOW-UP (from dev change) ---
@@ -618,6 +733,12 @@ system.runInterval(() => {
     scheduleDisable(storm);
 
     // Cooldown based on mode (B mode is 15 seconds)
+=======
+    // Disable after 5 seconds
+    scheduleDisable(storm);
+
+    // Cooldown based on variant mode
+>>>>>>> Stashed changes
 =======
     // Disable after 5 seconds
     scheduleDisable(storm);
