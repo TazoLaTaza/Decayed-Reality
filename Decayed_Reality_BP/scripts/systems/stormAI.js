@@ -94,9 +94,29 @@ export const StormAI = {
       const lastHit = storm.getDynamicProperty("last_hit_tick") ?? -999;
       const s_combat = (system.currentTick - lastHit) < 100 ? "COMBAT" : "SAFE";
 
+      // 4. Verticality State (Where is the target?)
+      let s_vert = "LEVEL";
+      if (nearestPlayer) {
+          const dy = nearestPlayer.location.y - storm.location.y;
+          if (dy > 10) s_vert = "ABOVE";
+          else if (dy < -10) s_vert = "BELOW";
+      }
+
+      // 5. Crowd State (Solo or Swarm?)
+      let nearbyCount = 0;
+      const players = cache.players;
+      if (players) {
+          for (const p of players) {
+              if (this.distSq(storm.location, p.location) < 4096) { // 64 blocks
+                  nearbyCount++;
+              }
+          }
+      }
+      const s_count = nearbyCount > 1 ? "SWARM" : "SOLO";
+
       // Combine into unique State ID string
-      // e.g., "LOW_CLOSE_COMBAT"
-      return `${s_hp}_${s_dist}_${s_combat}`;
+      // e.g., "LOW_CLOSE_COMBAT_BELOW_SOLO"
+      return `${s_hp}_${s_dist}_${s_combat}_${s_vert}_${s_count}`;
   },
 
   chooseAction(storm, state) {
