@@ -22,6 +22,10 @@ export const StormAI = {
   ACTION_SIEGE: 2,
   ACTIONS: [0, 1, 2],
 
+  // --- EXPORTED BEHAVIOR VARIABLES (Read by dragonBehavior.js) ---
+  currentRotationBias: 0, // Degrees to offset target yaw (e.g., for orbiting)
+  alertness: 0,           // Speed multiplier for rotation (0 = normal, >0 = faster)
+
   // --- STATE MEMORY ---
   // Tracks transient data for reward calculation
   sessionData: new Map(), // { startStormHP, startPlayerHP, damageDealt }
@@ -62,18 +66,19 @@ export const StormAI = {
     // A. Gather Environment State
     const currentState = this.getEnvironmentState(storm);
     
-    // B. Calculate Reward for LAST action
+    // B. Choose NEW Action (SARSA: Choose *before* update)
+    const nextAction = this.chooseAction(storm, currentState);
+
+    // C. Calculate Reward for LAST action
     const lastState = storm.getDynamicProperty("q_last_state");
     const lastAction = storm.getDynamicProperty("q_last_action");
     
-    // If we have history, update the Q-Table
+    // If we have history, update the Q-Table using SARSA
     if (lastState !== undefined && lastAction !== undefined) {
         const reward = this.calculateReward(storm);
-        this.updateQTable(storm, lastState, lastAction, reward, currentState);
+        // PASS THE CHOSEN 'nextAction' TO THE UPDATE
+        this.updateQTable(storm, lastState, lastAction, reward, currentState, nextAction);
     }
-
-    // C. Choose NEW Action (Epsilon-Greedy)
-    const nextAction = this.chooseAction(storm, currentState);
 
     // D. Commit to State
     storm.setDynamicProperty("q_last_state", currentState);
@@ -161,26 +166,23 @@ export const StormAI = {
       return storm.getDynamicProperty(key) ?? 0.0; // Default Q is 0
   },
 
-  updateQTable(storm, state, action, reward, nextState) {
+  updateQTable(storm, state, action, reward, nextState, nextAction) {
       const currentQ = this.getQValue(storm, state, action);
       
-      // Find max Q for next state (estimate of future value)
-      let maxNextQ = -9999;
-      for (const a of this.ACTIONS) {
-          const q = this.getQValue(storm, nextState, a);
-          if (q > maxNextQ) maxNextQ = q;
-      }
-      if (maxNextQ === -9999) maxNextQ = 0;
+      // SARSA DIFFERENCE: 
+      // We do NOT look for the 'max' of the next state.
+      // We take the Q-value of the action we *actually chose* (nextAction).
+      const actualNextQ = this.getQValue(storm, nextState, nextAction);
 
-      // Bellman Equation
-      // NewQ = OldQ + Alpha * (Reward + (Gamma * MaxNextQ) - OldQ)
-      const newQ = currentQ + this.LEARNING_RATE * (reward + (this.DISCOUNT_FACTOR * maxNextQ) - currentQ);
+      // Bellman Equation (SARSA Variant)
+      // NewQ = OldQ + Alpha * (Reward + (Gamma * ActualNextQ) - OldQ)
+      const newQ = currentQ + this.LEARNING_RATE * (reward + (this.DISCOUNT_FACTOR * actualNextQ) - currentQ);
       
       const key = `qtable_${state}_${action}`;
       storm.setDynamicProperty(key, newQ);
       
-      // Optional: Debug Log (uncomment to see learning in action)
-      // console.warn(`[LEARN] State:${state} Act:${action} Rew:${reward.toFixed(1)} Q:${currentQ.toFixed(2)}->${newQ.toFixed(2)}`);
+      // Optional: Debug Log
+      // console.warn(`[SARSA] St:${state} Act:${action} Rew:${reward.toFixed(1)} NextSt:${nextState} NextAct:${nextAction} Q:${currentQ.toFixed(2)}->${newQ.toFixed(2)}`);
   },
 
   calculateReward(storm) {
@@ -259,23 +261,33 @@ export const StormAI = {
 
   applyCurrentAction(storm) {
       const action = storm.getDynamicProperty("q_last_action") ?? this.ACTION_AGGRESSIVE;
+      
+      // Defaults
+      this.alertness = 0;
+      this.currentRotationBias = 0;
 
       try {
           // Clear conflicting effects first if needed, or just overwrite
           
           switch (action) {
               case this.ACTION_AGGRESSIVE:
+                  this.alertness = 2.0;        // Turn fast
+                  this.currentRotationBias = 0; // Charge straight
                   storm.addEffect("speed", 25, { amplifier: 1, showParticles: false });
                   storm.addEffect("strength", 25, { amplifier: 1, showParticles: false });
                   break;
                   
               case this.ACTION_DEFENSIVE:
+                  this.alertness = 2.0;         // Turn fast to dodge
+                  this.currentRotationBias = 25.0; // Spiral/Orbit approach
                   storm.addEffect("resistance", 25, { amplifier: 1, showParticles: false });
                   storm.addEffect("regeneration", 25, { amplifier: 1, showParticles: true });
                   // Heal slightly every tick? No, let Regen handle it.
                   break;
                   
               case this.ACTION_SIEGE:
+                  this.alertness = 0.5;         // Turn slow (Steady aim)
+                  this.currentRotationBias = 0; // Aim straight
                   // Siege logic: Explosions and Heavy Homing
                   if (system.currentTick % 20 === 0) {
                       storm.dimension.createExplosion(storm.location, 3, { breaksBlocks: true, source: storm });
