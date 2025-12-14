@@ -10,14 +10,14 @@ const targetCache = new Map();
 const orbitConfig = {
   amplitude: { x: 10, y: 4, z: 10 },
   frequency: {
-    x: Math.random() * (0.01125 - 0.005625) + 0.005625,
+    x: Math.random() * (0.01125 - 0.005625) + 0.055625,
     y: Math.random() * (0.01125 - 0.005625) + 0.055625,
-    z: Math.random() * (0.01125 - 0.005625) + 0.005625
+    z: Math.random() * (0.01125 - 0.005625) + 0.055625
   },
   frequency2: {
-    x: Math.random() * (0.01125 - 0.005625) + 0.005625,
-    y: Math.random() * (0.01125 - 0.005625) + 0.005625,
-    z: Math.random() * (0.01125 - 0.005625) + 0.005625
+    x: Math.random() * (0.01125 - 0.005625) + 0.055625,
+    y: Math.random() * (0.01125 - 0.005625) + 0.055625,
+    z: Math.random() * (0.01125 - 0.005625) + 0.055625
   }
 };
 
@@ -347,7 +347,7 @@ function findNearestPlayer(entity, players) {
 const MAX_DISTANCE = 90;
 const STOP_DISTANCE = 50;
 const MOVE_AMOUNT = 0.36;
-const BASE_ROTATION_SPEED = 0.7; // degrees per tick
+const BASE_ROTATION_SPEED = 0.45; // degrees per tick
 const PURSUE_TICK_INTERVAL = 2;
 const RAGE_STOP_DISTANCE = 100;
 
@@ -424,7 +424,7 @@ system.runInterval(() => {
     
     // DYNAMIC ROTATION SPEED (Alertness based)
     const alertness = StormAI?.alertness ?? 0;
-    const currentSpeed = BASE_ROTATION_SPEED + (alertness * 1.5);
+    const currentSpeed = BASE_ROTATION_SPEED + (alertness * 1.0);
 
     const yawStep =
       Math.abs(yawDiff) < currentSpeed
