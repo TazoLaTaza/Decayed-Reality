@@ -65,22 +65,22 @@
 					{
 						"no_particle_beam": "query.mark_variant < 15"
 					},
-					"particle",
 					{
 						"look_at_target": "q.health > 1"
 					},
 					{
 						"hatred": "q.variant == 1"
 					},
-					"c_wither_misc",
-					"c_wither_stages",
-					"tentacles_idle",
 					{
 						"c_wither_anims": "q.health > 1"
 					},
 					"c_wither_ambience",
 					"c_wither_shoot",
-					"c_wind_ambience"
+					"c_wind_ambience",
+					"c_wither_misc",
+					"c_wither_stages",
+					"tentacles_idle",
+					"particle"
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},

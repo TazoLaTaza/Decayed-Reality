@@ -202,8 +202,15 @@ function isPlayerNearCommandedWither(player, withers) {
 
 function getStormGroupFromDragon(dragon) {
   try {
-    const skin = dragon.getComponent("minecraft:skin_id")?.value ?? 0;
-    const variant = dragon.getComponent("minecraft:variant")?.value ?? 0;
+    let skin = 0;
+    let variant = 0;
+    try {
+      skin = dragon.getComponent("minecraft:skin_id")?.value ?? 0;
+    } catch {}
+    try {
+      variant = dragon.getComponent("minecraft:mark_variant")?.value ??
+                dragon.getComponent("minecraft:variant")?.value ?? 0;
+    } catch {}
 
     // skin_id = 1, variant 1–9
     if (skin === 1 && variant >= 1 && variant <= 9) return "classic";

@@ -1,269 +1,121 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
+import { StormAI } from "./stormAI.js"; 
 
-// -------------------- TUNING --------------------
+// ============================================================
 
-// Players: very easy
-const PLAYER_OUTER_RADIUS = 40;
-const PLAYER_OUTER_R2 = PLAYER_OUTER_RADIUS * PLAYER_OUTER_RADIUS;
+// ---------------------- CONSTANTS ----------------------
+const PROP_TENTACLE = "decayed:tentacle_attack";
+const SHOCKWAVE_ID = "decayed:shockwave";
 
-const PLAYER_INNER_RADIUS = 6;
-const PLAYER_INNER_R2 = PLAYER_INNER_RADIUS * PLAYER_INNER_RADIUS;
+// Storm size (given)
+const STORM_WIDTH = 16;  // blocks wide
+const STORM_HEIGHT = 38; // blocks tall (reference)
 
-const PLAYER_INNER_BELOW_RADIUS = 20;
-const PLAYER_INNER_BELOW_R2 = PLAYER_INNER_BELOW_RADIUS * PLAYER_INNER_BELOW_RADIUS;
+// Timings
+const DISABLE_TICKS = 20 * 5;      // 5 seconds
+const A_COOLDOWN_TICKS = 20 * 6;   // 6 seconds (>= disable window)
+const B_COOLDOWN_TICKS = 20 * 15;  // 15 seconds in variants 7..12
+const CHECK_INTERVAL = 6;          // ticks
 
-// Mobs: allowed, but NOT easy
-const MOB_OUTER_RADIUS = 50;
-const MOB_OUTER_R2 = MOB_OUTER_RADIUS * MOB_OUTER_RADIUS;
+// Vertical gate (allow below; just prevent absurd far vertical)
+const MAX_BELOW = 180;
+const MAX_ABOVE = 220;
 
-const MOB_INNER_RADIUS = 18;
-const MOB_INNER_R2 = MOB_INNER_RADIUS * MOB_INNER_RADIUS;
+// Siege self-defense: only allow tentacles if player is <= 10 blocks away (XZ)
+const SIEGE_SELF_DEFENSE_R2 = 10 * 10;
 
-// Vertical limits
-const MAX_BELOW_HARD = 120;
-const MAX_ABOVE = 200;
-
-// Below-bias thresholds (players only)
-const BELOW_BIAS_START = 4;
-const BELOW_BIAS_STRONG = 10;
-
-// Timing
-const CHECK_INTERVAL = 8;        // ticks
-const RESET_TICKS = 20 * 5;      // 5 seconds
-const COOLDOWN_TICKS = RESET_TICKS + 8;  // must be > RESET_TICKS so disable always fires
-
-// Model alignment tweak (0/90/180/270)
+// Model alignment (if zones look rotated in-game: 0 / 90 / 180 / 270)
 const ANCHOR_OFFSET_DEG = 0;
 
-// Shockwave spawns at tentacle position around the storm
-// Storm width ~28 => half ~14. Using 16 puts it just outside the body.
-const TENTACLE_SHOCKWAVE_RADIUS = 16;
+// Base radii for positioning “area centers” around the storm
+// (storm half width = 8; these sit outside the body)
+const A_CENTER_RADIUS = 22;
+const B_CENTER_RADIUS = 28;
 
-// Events
-const DISABLE_EVENT = "decayed:tentacle_attack_disable";
-const SHOCKWAVE_ID = "decayed:shockwave";
-const TENTACLE_PROP = "decayed:tentacle_attack";
+// Area sizes (circle radius)
+const A_RADIUS_MAIN = 26;    // A3/A4/A5
+const A_RADIUS_BOTTOM = 34;  // A1/A2
+const A_BELOW_BONUS = 14;    // extra radius for A1/A2 if player is below
 
-// Local anchors: 0° = dragon forward, 90° = dragon right, etc.
-const A_ANCHORS = [
-  { name: "A5", deg: 0,   event: "decayed:tentacle_attack_a5", value: 5, belowFav: false },
-  { name: "A1", deg: 45,  event: "decayed:tentacle_attack_a1", value: 1, belowFav: true  },
-  { name: "A2", deg: 135, event: "decayed:tentacle_attack_a2", value: 2, belowFav: true  },
-  { name: "A4", deg: 180, event: "decayed:tentacle_attack_a4", value: 4, belowFav: false },
-  { name: "A3", deg: 225, event: "decayed:tentacle_attack_a3", value: 3, belowFav: false },
-];
+// B areas huge (as in image)
+const B_RADIUS = 90;
 
-// Variant 8–12 mapping: use only B1/B2 (values 6/7 in your events)
-const B_ANCHORS = [
-  { name: "B1", deg: 45,  event: "decayed:tentacle_attack_b1", value: 6, belowFav: true },
-  { name: "B2", deg: 135, event: "decayed:tentacle_attack_b2", value: 7, belowFav: true },
-];
+// Spawn shockwave near player but INSIDE the chosen area
+const SHOCK_NEAR_PLAYER = 3.5;
+const SHOCK_SAFETY_MARGIN = 0.7;
 
-// Per-storm cooldown + disable scheduling (FIXED)
-const stormNextOkTick = new Map();      // stormId -> next allowed tick
-const stormDisableHandle = new Map();   // stormId -> runTimeout handle
-const stormLastMode = new Map();        // stormId -> last mode (A/B), helps cleanup on mode switches
+// ---------------------- STATE ----------------------
+const nextOkTick = new Map();     // stormId -> tick
+const disableHandle = new Map();  // stormId -> runTimeout handle
 
-// -------------------- MATH HELPERS --------------------
+// ---------------------- HELPERS ----------------------
+function clamp(n, a, b) { return n < a ? a : (n > b ? b : n); }
+function distSqXZ(a, b) { const dx = a.x - b.x; const dz = a.z - b.z; return dx * dx + dz * dz; }
+function degToRad(d) { return d * (Math.PI / 180); }
 
-function abs(n) { return n < 0 ? -n : n; }
-
-function degToRad(d) { return (d * Math.PI) / 180; }
-
-function clamp(n, min, max) {
-  return n < min ? min : (n > max ? max : n);
-}
-
-// wrap angle to [-PI, PI]
-function wrapRad(a) {
-  while (a > Math.PI) a -= Math.PI * 2;
-  while (a < -Math.PI) a += Math.PI * 2;
-  return a;
-}
-
-// Squared distance in XZ only
-function distXZ2(a, b) {
-  const dx = a.x - b.x;
-  const dz = a.z - b.z;
-  return dx * dx + dz * dz;
-}
-
-// -------------------- MODE DETECTION --------------------
-
-function getTentacleMode(storm) {
-  // Only on ender dragon skinId=1
-  try {
-    if (storm.typeId !== "minecraft:ender_dragon") return null;
-    const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
-    if (skin !== 1) return null;
-
-    const variant = storm.getComponent("minecraft:variant")?.value ?? -1;
-
-    // Variants 1-5 => A anchors
-    if (variant >= 1 && variant <= 5) return "A";
-
-    // Variants 8-12 => B anchors
-    if (variant >= 8 && variant <= 12) return "B";
-
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-// -------------------- STORM "FACING" --------------------
-// In Bedrock, yaw isn't always directly exposed. We'll approximate from rotation.y if present.
-function getYawRadFromFacing(storm) {
-  // Many entities expose getRotation() in newer APIs, but keep it defensive.
-  try {
-    const rot = storm.getRotation?.();
-    if (rot && typeof rot.y === "number") {
-      // rot.y is degrees
-      return degToRad(rot.y);
-    }
-  } catch {}
-
-  // Fallback: try property 'rotation' if it exists
-  try {
-    const r = storm.rotation;
-    if (r && typeof r.y === "number") return degToRad(r.y);
-  } catch {}
-
-  // Last resort: 0
-  return 0;
-}
-
-// Convert an anchor's local angle to world angle, given yaw
-function anchorWorldAngleRad(anchorDeg, yawRad) {
-  return yawRad + degToRad(anchorDeg + ANCHOR_OFFSET_DEG);
-}
-
-// World position of a tentacle ring point (XZ), with chosen Y
-function tentacleWorldPos(stormLoc, yawRad, anchorDeg, y) {
-  const a = anchorWorldAngleRad(anchorDeg, yawRad);
-  return {
-    x: stormLoc.x + Math.cos(a) * TENTACLE_SHOCKWAVE_RADIUS,
-    y,
-    z: stormLoc.z + Math.sin(a) * TENTACLE_SHOCKWAVE_RADIUS
-  };
-}
-
-// -------------------- TARGET SELECTION --------------------
-
-function validDy(dy) {
-  if (dy < -MAX_BELOW_HARD) return false;
+function passesVerticalGate(pY, sY) {
+  const dy = pY - sY;
+  if (dy < -MAX_BELOW) return false;
   if (dy > MAX_ABOVE) return false;
   return true;
 }
 
-function findBestPlayerTarget(storm) {
-  const stormLoc = storm.location;
-  let best = null;
-  let bestScore = 1e30;
-
-  const players = cache.players ?? [];
-
-  for (let i = 0; i < players.length; i++) {
-    const p = players[i];
-    if (!p || !p.isValid?.()) continue;
-
-    const pLoc = p.location;
-    const dy = pLoc.y - stormLoc.y;
-    if (!validDy(dy)) continue;
-
-    const r2 = distXZ2(pLoc, stormLoc);
-    if (r2 > PLAYER_OUTER_R2) continue;
-
-    // Cheesy "easy trigger" bonus if player is below (helps A1/A2)
-    // Smaller score = better
-    let score = r2;
-
-    const below = -dy;
-    if (below > BELOW_BIAS_START) {
-      const t = clamp((below - BELOW_BIAS_START) / (BELOW_BIAS_STRONG - BELOW_BIAS_START), 0, 1);
-      // reduce score up to ~35% when well below
-      score *= (1 - 0.35 * t);
-    }
-
-    if (score < bestScore) {
-      bestScore = score;
-      best = { entity: p, dy, r2, isPlayer: true };
-    }
-  }
-
-  return best;
-}
-
-function findBestMobTarget(storm) {
-  const stormLoc = storm.location;
-  let best = null;
-  let bestScore = 1e30;
-  const dim = storm.dimension;
-  let mobs = [];
+// Get yaw in radians (robust)
+function getYawRad(storm) {
   try {
-    mobs = dim.getEntities({ excludeTypes: ["minecraft:ender_dragon"], excludeFamilies: ["main_wither_storm"] });
-  } catch {
-    mobs = [];
-  }
-
-  for (let i = 0; i < mobs.length; i++) {
-    const e = mobs[i];
-    if (!e || !e.isValid?.()) continue;
-
-    const eLoc = e.location;
-    const dy = eLoc.y - stormLoc.y;
-    if (!validDy(dy)) continue;
-
-    const r2 = distXZ2(eLoc, stormLoc);
-    if (r2 > MOB_OUTER_R2) continue;
-    let score = r2;
-    if (r2 < MOB_INNER_R2) score *= 0.75;
-
-    if (score < bestScore) {
-      bestScore = score;
-      best = { entity: e, dy, r2, isPlayer: false };
-    }
-  }
-
-  return best;
-}
-
-// -------------------- ANCHOR CHOICE --------------------
-
-function chooseAnchor(anchors, dx, dz, yawRad, dy, isPlayer) {
-  const targetAng = Math.atan2(dz, dx);
-  let best = anchors[0];
-  let bestAbs = 1e30;
-
-  for (let i = 0; i < anchors.length; i++) {
-    const a = anchors[i];
-    const worldAng = anchorWorldAngleRad(a.deg, yawRad);
-
-    let d = abs(wrapRad(targetAng - worldAng));
-
-    // If player is below, strongly prefer belowFav anchors (A1/A2 or B1/B2)
-    if (isPlayer && dy < -BELOW_BIAS_START && a.belowFav) {
-      d *= 0.55;
-    }
-
-    if (d < bestAbs) {
-      bestAbs = d;
-      best = a;
-    }
-  }
-
-  return best;
-}
-
-// -------------------- PROPERTY SET + DISABLE --------------------
-
-function setTentacleAttackValue(storm, value, fallbackEvent) {
-  // Prefer direct property set (fast + reliable), fallback to events if needed.
-  try {
-    storm.setProperty(TENTACLE_PROP, value);
-    return true;
+    const rot = storm.getRotation?.();
+    if (rot && typeof rot.y === "number") return degToRad(rot.y);
   } catch {}
+
+  try {
+    const v = storm.getViewDirection();
+    const l = Math.hypot(v.x, v.z) || 1;
+    const x = v.x / l, z = v.z / l;
+    return Math.atan2(z, x); // 0 = +X
+  } catch {}
+
+  return 0;
+}
+
+// Local unit vectors in XZ from yaw
+function getForwardRightXZ(yawRad) {
+  const fx = Math.cos(yawRad);
+  const fz = Math.sin(yawRad);
+  const rx = -fz;
+  const rz = fx;
+  return { fx, fz, rx, rz };
+}
+
+// Local angle (0 = forward, 90 = right) -> world direction (xz)
+function dirFromLocalAngle(yawRad, localDeg) {
+  const { fx, fz, rx, rz } = getForwardRightXZ(yawRad);
+  const a = degToRad((localDeg + ANCHOR_OFFSET_DEG) % 360);
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return { x: fx * c + rx * s, z: fz * c + rz * s };
+}
+
+// Build a circle area definition -> world-space center
+function makeAreaWorld(stormLoc, yawRad, localDeg, centerRadius, areaRadius, value, eventName) {
+  const d = dirFromLocalAngle(yawRad, localDeg);
+  return {
+    localDeg,
+    center: {
+      x: stormLoc.x + d.x * centerRadius,
+      y: stormLoc.y,
+      z: stormLoc.z + d.z * centerRadius
+    },
+    r: areaRadius,
+    r2: areaRadius * areaRadius,
+    value,
+    event: eventName
+  };
+}
+
+// Property set with fallback to events
+function setTentacleValue(storm, value, fallbackEvent) {
+  try { storm.setProperty(PROP_TENTACLE, value); return true; } catch {}
 
   if (fallbackEvent) {
     try { storm.triggerEvent(fallbackEvent); return true; } catch {}
@@ -272,11 +124,11 @@ function setTentacleAttackValue(storm, value, fallbackEvent) {
   return false;
 }
 
+// Disable after 5s (always resets to 0)
 function scheduleDisable(storm) {
   const id = storm.id;
 
-  // Keep exactly one pending disable per storm.
-  const prev = stormDisableHandle.get(id);
+  const prev = disableHandle.get(id);
   if (prev !== undefined) {
     try { system.clearRun(prev); } catch {}
   }
@@ -284,133 +136,227 @@ function scheduleDisable(storm) {
   const handle = system.runTimeout(() => {
     try {
       if (!storm || !storm.isValid?.()) return;
-
-      // Hard disable: property -> 0 (event fallback for older content)
-      setTentacleAttackValue(storm, 0, DISABLE_EVENT);
+      setTentacleValue(storm, 0, "decayed:tentacle_attack_disable");
     } catch {}
-  }, RESET_TICKS);
+  }, DISABLE_TICKS);
 
-  stormDisableHandle.set(id, handle);
+  disableHandle.set(id, handle);
 }
 
-// -------------------- MAIN LOOP --------------------
+// Pick a point near the player but clamped inside the area circle
+function pickShockwavePosNearPlayer(playerLoc, areaCenter, areaRadius) {
+  for (let i = 0; i < 6; i++) {
+    const rx = (Math.random() * 2 - 1) * SHOCK_NEAR_PLAYER;
+    const rz = (Math.random() * 2 - 1) * SHOCK_NEAR_PLAYER;
+    const x = playerLoc.x + rx;
+    const z = playerLoc.z + rz;
 
+    const dx = x - areaCenter.x;
+    const dz = z - areaCenter.z;
+    const rr = (areaRadius - SHOCK_SAFETY_MARGIN);
+    if (dx * dx + dz * dz <= rr * rr) {
+      return { x, y: playerLoc.y, z };
+    }
+  }
+
+  // Clamp player position into circle
+  const dx = playerLoc.x - areaCenter.x;
+  const dz = playerLoc.z - areaCenter.z;
+  const d = Math.hypot(dx, dz) || 1;
+
+  const maxR = Math.max(0.5, areaRadius - SHOCK_SAFETY_MARGIN);
+  const s = Math.min(1, maxR / d);
+
+  return {
+    x: areaCenter.x + dx * s,
+    y: playerLoc.y,
+    z: areaCenter.z + dz * s
+  };
+}
+
+function isStormSkin1(storm) {
+  try {
+    if (!storm || !storm.isValid?.()) return false;
+    if (storm.typeId !== "minecraft:ender_dragon") return false;
+    const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
+    return skin === 1;
+  } catch {
+    return false;
+  }
+}
+
+function getVariant(storm) {
+  try { return storm.getComponent("minecraft:variant")?.value ?? 0; } catch { return 0; }
+}
+
+// ---------------------- AREA SETUPS ----------------------
+// Local degrees chosen for “storm-local” frame.
+// If rotated in-game, adjust ANCHOR_OFFSET_DEG.
+const A_DEFS = [
+  { deg: 45,  cR: A_CENTER_RADIUS, r: A_RADIUS_MAIN,   value: 5, event: "decayed:tentacle_attack_a5" }, // A5
+  { deg: 315, cR: A_CENTER_RADIUS, r: A_RADIUS_MAIN,   value: 3, event: "decayed:tentacle_attack_a3" }, // A3
+  { deg: 270, cR: A_CENTER_RADIUS, r: A_RADIUS_MAIN,   value: 4, event: "decayed:tentacle_attack_a4" }, // A4
+  { deg: 135, cR: A_CENTER_RADIUS, r: A_RADIUS_BOTTOM, value: 1, event: "decayed:tentacle_attack_a1" }, // A1
+  { deg: 225, cR: A_CENTER_RADIUS, r: A_RADIUS_BOTTOM, value: 2, event: "decayed:tentacle_attack_a2" }, // A2
+];
+
+const B_DEFS = [
+  { deg: 135, cR: B_CENTER_RADIUS, r: B_RADIUS, value: 6, event: "decayed:tentacle_attack_b1" }, // B1 (value 6)
+  { deg: 225, cR: B_CENTER_RADIUS, r: B_RADIUS, value: 7, event: "decayed:tentacle_attack_b2" }, // B2 (value 7)
+];
+
+// ---------------------- MAIN LOOP ----------------------
 system.runInterval(() => {
   const tick = system.currentTick;
-  const dragons = cache.dragons;
-  if (!dragons || dragons.length === 0) return;
+
+  const dragons = cache.dragons ?? [];
+  const players = cache.players ?? [];
+  if (!dragons.length || !players.length) return;
 
   for (let i = 0; i < dragons.length; i++) {
     const storm = dragons[i];
-    const id = storm.id;
+    if (!isStormSkin1(storm)) continue;
 
-    const mode = getTentacleMode(storm);
-    const lastMode = stormLastMode.get(id);
+    const variant = getVariant(storm);
 
-    // If it left our tentacle modes, clean up so nothing gets stuck on the dragon.
-    if (!mode) {
-      if (lastMode) {
-        stormLastMode.delete(id);
-        stormNextOkTick.delete(id);
+    // Determine mode + cooldown
+    let defs = null;
+    let cooldown = A_COOLDOWN_TICKS;
 
-        const prev = stormDisableHandle.get(id);
-        if (prev !== undefined) {
-          try { system.clearRun(prev); } catch {}
-          stormDisableHandle.delete(id);
-        }
-
-        // Force property back to 0.
-        setTentacleAttackValue(storm, 0, DISABLE_EVENT);
-      }
+    if (variant >= 1 && variant <= 5) {
+      defs = A_DEFS;
+      cooldown = A_COOLDOWN_TICKS;
+    } else if (variant >= 7 && variant <= 12) {
+      defs = B_DEFS;
+      cooldown = B_COOLDOWN_TICKS;
+    } else {
       continue;
     }
 
-    // Mode switch (A <-> B): reset any old tentacle state immediately.
-    if (lastMode !== mode) {
-      stormLastMode.set(id, mode);
+    const id = storm.id;
+    const okAt = nextOkTick.get(id) ?? 0;
+    if (tick < okAt) continue;
 
-      const prev = stormDisableHandle.get(id);
-      if (prev !== undefined) {
-        try { system.clearRun(prev); } catch {}
-        stormDisableHandle.delete(id);
-      }
-
-      setTentacleAttackValue(storm, 0, DISABLE_EVENT);
-      stormNextOkTick.set(id, tick + 2);
-      // fall through (can trigger again right away)
-    } else if (!lastMode) {
-      stormLastMode.set(id, mode);
-    }
-
-    const nextOk = stormNextOkTick.get(id) ?? 0;
-    if (tick < nextOk) continue;
-
-    // --- AI INTEGRATION ---
-    // Check what the Brain wants to do
+    // --- AI INTEGRATION (from dev change) ---
     // 0=Aggressive, 1=Defensive, 2=Siege
     const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
 
-    let siegeSelfDefense = false;
-    
-    // If SIEGE mode, disable tentacles UNLESS player is very close (Self Defense)
-    if (aiAction === 2) { 
-        siegeSelfDefense = true;
+    // Siege => disable tentacles unless self-defense (player very close)
+    const siegeSelfDefense = (aiAction === 2);
+
+    const sLoc = storm.location;
+    const yaw = getYawRad(storm);
+
+    // Build world areas
+    const areas = new Array(defs.length);
+    for (let k = 0; k < defs.length; k++) {
+      const d = defs[k];
+      areas[k] = makeAreaWorld(sLoc, yaw, d.deg, d.cR, d.r, d.value, d.event);
     }
 
-    // Prefer players; mobs only if no player target
-    let target = findBestPlayerTarget(storm);
-    
-    // If Siege Mode, enforce strict close-range only (10 blocks = 100 sq)
-    if (siegeSelfDefense) {
-        if (target && target.r2 > 100) target = null; // Ignore far targets
+    // Find best player inside at least one area
+    let best = null; // { player, areaIndex, score, stormDist2XZ }
+
+    for (let p = 0; p < players.length; p++) {
+      const pl = players[p];
+      if (!pl || !pl.isValid?.()) continue;
+      if (pl.dimension?.id !== storm.dimension?.id) continue;
+
+      const pLoc = pl.location;
+      if (!passesVerticalGate(pLoc.y, sLoc.y)) continue;
+
+      const stormDist2XZ = distSqXZ(pLoc, sLoc);
+
+      // If Siege mode, enforce strict close-range only (<=10 blocks)
+      if (siegeSelfDefense && stormDist2XZ > SIEGE_SELF_DEFENSE_R2) continue;
+
+      const dy = pLoc.y - sLoc.y;
+      const isBelow = dy < -1;
+
+      let chosenIdx = -1;
+      let chosenScore = 1e30;
+
+      for (let a = 0; a < areas.length; a++) {
+        const ar = areas[a];
+
+        // If A-mode and player is below: expand A1/A2 radius a lot
+        let r2 = ar.r2;
+        let r = ar.r;
+
+        if ((variant >= 1 && variant <= 5) && isBelow && (ar.value === 1 || ar.value === 2)) {
+          const rr = ar.r + A_BELOW_BONUS;
+          r = rr;
+          r2 = rr * rr;
+        }
+
+        const dx = pLoc.x - ar.center.x;
+        const dz = pLoc.z - ar.center.z;
+        const d2 = dx * dx + dz * dz;
+
+        if (d2 <= r2) {
+          let score = d2;
+
+          // Strong bias: below => A1/A2 win most of the time
+          if ((variant >= 1 && variant <= 5) && isBelow && (ar.value === 1 || ar.value === 2)) {
+            score *= 0.20;
+          }
+
+          if (score < chosenScore) {
+            chosenScore = score;
+            chosenIdx = a;
+          }
+        }
+      }
+
+      if (chosenIdx !== -1) {
+        const globalScore = chosenScore + stormDist2XZ * 0.15;
+
+        if (!best || globalScore < best.score) {
+          best = { player: pl, areaIndex: chosenIdx, score: globalScore, stormDist2XZ };
+        }
+      }
     }
-    
-    if (!target && !siegeSelfDefense) target = findBestMobTarget(storm);
-    if (!target) continue;
 
-    const stormLoc = storm.location;
-    const tLoc = target.entity.location;
+    if (!best) continue;
 
-    const dx = tLoc.x - stormLoc.x;
-    const dz = tLoc.z - stormLoc.z;
+    const area = areas[best.areaIndex];
+    const plLoc = best.player.location;
 
-    // Inner radius always triggers; outer radius triggers too (players are easy)
-    if (target.isPlayer) {
-      if (target.r2 > PLAYER_OUTER_R2) continue;
+    // Trigger tentacle property
+    setTentacleValue(storm, area.value, area.event);
 
-      // if player is below and close, make it even easier
-      if (target.dy < 0 && target.r2 < PLAYER_INNER_BELOW_R2) {
-        // ok
-      } else if (target.r2 > PLAYER_OUTER_R2) continue;
-    } else {
-      if (target.r2 > MOB_OUTER_R2) continue;
-    }
+    // Spawn shockwave inside the chosen area, near the player, facing storm
+    let shockPos = null;
 
-    const yawRad = getYawRadFromFacing(storm);
-    const anchors = (mode === "B") ? B_ANCHORS : A_ANCHORS;
-
-    const chosen = chooseAnchor(anchors, target.dx, target.dz, yawRad, target.dy, target.isPlayer);
-
-    // Trigger the tentacle property (setProperty is the most reliable; event is fallback)
-    setTentacleAttackValue(storm, chosen.value, chosen.event);
-
-    // Spawn shockwave at the TENTACLE position (not the player)
     try {
-      const yPlane = target.entity.location.y; // use target's Y so it hits their level
-      const pos = tentacleWorldPos(stormLoc, yawRad, chosen.deg, yPlane);
-      storm.dimension.spawnEntity(SHOCKWAVE_ID, pos);
+      shockPos = pickShockwavePosNearPlayer(plLoc, area.center, area.r);
+      const shock = storm.dimension.spawnEntity(SHOCKWAVE_ID, shockPos);
 
-      // --- EXPLOSIVE FOLLOW-UP ---
-      let explPower = 2; // Default (Aggressive)
-      if (aiAction === 1) explPower = 4; // Defensive (Big Push)
-      if (aiAction === 2) explPower = 3; // Siege (Standard)
-
-      storm.dimension.createExplosion(pos, explPower, { breaksBlocks: true, source: storm });
-
+      try {
+        shock?.teleport?.(shock.location, { facingLocation: sLoc });
+      } catch {}
     } catch {}
 
-    // Cooldown is intentionally > RESET_TICKS so the disable timer always fires
-    stormNextOkTick.set(id, tick + COOLDOWN_TICKS);
+    // --- EXPLOSIVE FOLLOW-UP (from dev change) ---
+    // Explosion power depends on aiAction:
+    // Aggressive(0)=2, Defensive(1)=4, Siege(2)=3
+    if (shockPos) {
+      try {
+        let explPower = 2;
+        if (aiAction === 1) explPower = 4;
+        if (aiAction === 2) explPower = 3;
+
+        storm.dimension.createExplosion(shockPos, explPower, {
+          breaksBlocks: true,
+          source: storm
+        });
+      } catch {}
+    }
+
+    // Disable after 5 seconds
     scheduleDisable(storm);
+
+    // Cooldown based on mode (B mode is 15 seconds)
+    nextOkTick.set(id, tick + cooldown);
   }
 }, CHECK_INTERVAL);
