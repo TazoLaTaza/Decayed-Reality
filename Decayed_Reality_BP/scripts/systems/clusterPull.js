@@ -83,7 +83,7 @@ system.runInterval(() => {
   try {
     if (mainStorm.typeId === "minecraft:ender_dragon") {
       const skin = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
-      if (skin === 1 || skin === 3) stormMult = 3.0;
+      if (skin === 1 || skin === 3) stormMult = 4.0;
     }
   } catch {}
 

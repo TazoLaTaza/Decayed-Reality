@@ -507,11 +507,11 @@
 				"head3": {
 					"rotation": ["( query.target_x_rotation-this ) * 0.25", "( query.target_y_rotation-this ) * 0.15", "-this"]
 				},
-				"commanded_wither": {
-					"rotation": ["query.target_x_rotation-this", "query.target_y_rotation-this", "-this"]
-				},
 				"left_glow": {
 					"scale": [0.985, 1, 1]
+				},
+				"main_body": {
+					"rotation": ["( query.target_x_rotation-this ) * 0.25", "( query.target_y_rotation-this ) * 0.15", "-this"]
 				}
 			}
 		},

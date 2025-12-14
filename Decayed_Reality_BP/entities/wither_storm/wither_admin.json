@@ -1686,7 +1686,8 @@
 			"decayed:destroyer_stage": {
 				"queue_command": {
 					"command": [
-						"tag @s remove command_block_exposed"
+						"tag @s remove command_block_exposed",
+						""
 					]
 				}
 			},
