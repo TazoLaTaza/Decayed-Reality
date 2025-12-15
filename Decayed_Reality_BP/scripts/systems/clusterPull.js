@@ -156,6 +156,14 @@ system.runInterval(() => {
     const dist = len(TMP_RAW);
     if (!dist || dist > CLUSTER_MAX_PULL_DISTANCE) continue;
 
+    // --- EVENT HORIZON: SINGULARITY EATS MATTER ---
+    // If the block touches the core, it is instantly consumed.
+    // This clears entity slots for the constant stream of incoming blocks.
+    if (dist < 2.5) {
+        try { c.remove(); } catch {}
+        continue;
+    }
+
     const fullDir = norm(TMP_RAW);
 
     // ========= HORIZONTAL COMPONENT =========
@@ -210,10 +218,24 @@ system.runInterval(() => {
       pullMag = CLUSTER_BASE_PULL * 1.0 * stormMult;
       vertScale = 0.7;
     } else {
+      // Very close: minimal orbit, max pull
       orbitW = 0.1;
       radialW = 1.1;
       pullMag = CLUSTER_BASE_PULL * 1.3 * stormMult;
       vertScale = 1.4;
+    }
+
+    // --- HYPER-GRAVITY (SINGULARITY ACCELERATION) ---
+    // If close, rip the block into the core at high speed
+    if (dist < 8) {
+        pullMag *= 1.5; 
+        vertScale *= 1.5;
+        // Kill orbit completely, go straight in
+        if (dist < 5) {
+            orbitW = 0;
+            radialW = 1.0;
+            pullMag *= 1.8; // Terminal velocity
+        }
     }
 
     // ========= COLLAPSE CURVE TOWARD CORE =========

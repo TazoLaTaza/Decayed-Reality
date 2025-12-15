@@ -232,6 +232,20 @@ export const StormAI = {
           }
       }
 
+      // --- BOREDOM PENALTY (Anti-Stuck) ---
+      // If we haven't dealt damage in a long time, punish this strategy.
+      const lastHitTick = storm.getDynamicProperty("last_hit_tick") ?? 0;
+      const ticksSinceHit = system.currentTick - lastHitTick;
+      
+      let frustration = 0;
+      if (ticksSinceHit > 100) { // 5 seconds without hitting anyone
+          reward -= 2.0; // Heavy penalty for being useless
+          
+          // Frustration builds up the longer it fails (Cap at 20)
+          frustration = Math.min(20, (ticksSinceHit - 100) / 10);
+      }
+      storm.setDynamicProperty("storm_frustration", frustration);
+
       // --- 2. Shaping Rewards (The Hints) ---
 
       // Calculate movement delta
@@ -322,7 +336,24 @@ export const StormAI = {
                   this.currentRotationBias = 0; // Aim straight
                   // Siege logic: Explosions and Heavy Homing
                   if (system.currentTick % 20 === 0) {
-                      storm.dimension.createExplosion(storm.location, 3, { breaksBlocks: true, source: storm });
+                      // Targeted Bunker Buster Logic
+                      const target = this.getNearestPlayer(storm);
+                      if (target) {
+                          const sLoc = { x: storm.location.x, y: storm.location.y + 5, z: storm.location.z };
+                          const tLoc = target.location;
+                          const dx = tLoc.x - sLoc.x;
+                          const dy = tLoc.y - sLoc.y;
+                          const dz = tLoc.z - sLoc.z;
+                          const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                          
+                          if (dist > 0) {
+                              const dir = { x: dx/dist, y: dy/dist, z: dz/dist };
+                              const hit = storm.dimension.getBlockFromRay(sLoc, dir, { maxDistance: dist, includeLiquidBlocks: false, includePassableBlocks: false });
+                              
+                              const explodePos = hit ? hit.block.location : tLoc;
+                              storm.dimension.createExplosion(explodePos, 5, { breaksBlocks: true, source: storm });
+                          }
+                      }
                   }
                   break;
           }

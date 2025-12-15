@@ -325,32 +325,85 @@ system.runInterval(() => {
     const pitch = rot.x;
     const currentYaw = rot.y;
 
-    // --- AI INTEGRATION: THE MOCKING STARE ---
+    // --- AI INTEGRATION: THE MOCKING STARE & TACTICAL TAUNTS ---
     const aiAction = mover.getDynamicProperty("q_last_action") ?? 0;
     let isStalking = false;
 
-    if (isStormDragon && aiAction === 2 && distXZ < 50 && distXZ > 8) {
+    // Check for "Hiding" (Obstructed View)
+    // We run this check for the Storm Dragon to see if it should taunt/siege
+    if (isStormDragon && distXZ < 80) {
         const headPos = { x: mLoc.x, y: mLoc.y + 5, z: mLoc.z };
         const targetPos = { x: tLoc.x, y: tLoc.y + 1, z: tLoc.z };
         const dx = targetPos.x - headPos.x;
         const dy = targetPos.y - headPos.y;
         const dz = targetPos.z - headPos.z;
         const len = Math.sqrt(dx*dx + dy*dy + dz*dz);
+        
         if (len > 0) {
              const dir = { x: dx/len, y: dy/len, z: dz/len };
+             // Raycast to check for obstruction
              const hit = mover.dimension.getBlockFromRay(headPos, dir, { maxDistance: len, includeLiquidBlocks: false, includePassableBlocks: false });
+             
+             // If we hit a block, the player is HIDING behind it
              if (hit) {
-                 isStalking = true;
+                 isStalking = true; // Focus on this spot (Slow turn speed)
+                 
                  const nextStalk = stalkCooldowns.get(mover.id) ?? 0;
                  if (system.currentTick >= nextStalk) {
-                     const msgs = ["§c[UPSET]", "§c[GLARE]", "§c[DISAPPOINTED]"];
+                     let msgs = [];
+                     
+                     // MOOD-BASED DIALOGUE
+                     if (aiAction === 0) { // AGGRESSIVE (Rage)
+                         msgs = [
+                             "§c[STATUS: ENRAGED]",
+                             "§c[PRIORITY: KILL]",
+                             "§c[HUNTING]",
+                             "§c[ROAR]",
+                             "§c[NO_ESCAPE]",
+                             "§c[TARGET: ACQUIRED]",
+                             "§c[DESTROY]",
+                             "§c[DIE]"
+                         ];
+                     } else if (aiAction === 1) { // DEFENSIVE (Superiority)
+                         msgs = [
+                             "§c[STATUS: OBSERVING]",
+                             "§c[ANALYSIS: PATHETIC]",
+                             "§c[WAITING]",
+                             "§c[DEFENSE_MATRIX: ACTIVE]",
+                             "§c[QUERY: TIRED?]",
+                             "§c[CALCULATING_ODDS]",
+                             "§c[PREDICTABLE]"
+                         ];
+                     } else { // SIEGE (Cold Logic / Default)
+                         msgs = [
+                             "§c[STATUS: CALCULATING]",
+                             "§c[DETECTED: COWARDICE]", 
+                             "§c[GET_OVER_HERE: TRUE]",
+                             "§c[ERROR: OBSTRUCTION_FOUND]",
+                             "§c[EXECUTE: ERASE_COVER]",
+                             "§c[QUERY: WHY_HIDE?]",
+                             "§c[SYSTEM: TARGET_LOCKED]",
+                             "§c[COMMAND: DELETE_BLOCKS]",
+                             "§c[UPSET]",
+                             "§c[GLARE]",
+                             "§c[DISAPPOINTED]",
+                             "§c[QUERY: IF_ETERNAL_WHY_RUN?]",
+                             "§c[LOGIC: FUTILITY_DETECTED]",
+                             "§c[ANALYSIS: RESISTANCE_INEVITABLE]"
+                         ];
+                     }
+
                      const msg = msgs[Math.floor(Math.random() * msgs.length)];
                      try {
-                         target.sendMessage(msg);
-                         target.playSound("mob.wither_storm.state_change_distant");
+                         // Only send message if fairly close, to avoid spamming whole server
+                         if (distXZ < 60) {
+                            target.sendMessage(msg);
+                            target.playSound("mob.wither_storm.state_change_distant");
+                         }
+                         // Explode the cover!
                          mover.dimension.createExplosion(hit.block.location, 4, { breaksBlocks: true, source: mover });
                      } catch {}
-                     stalkCooldowns.set(mover.id, system.currentTick + 100);
+                     stalkCooldowns.set(mover.id, system.currentTick + 80); // 4 seconds cooldown
                  }
              }
         }
@@ -394,8 +447,21 @@ system.runInterval(() => {
     // OUTSIDE STOP_DISTANCE: approach
     // ---------------------------------------
     if (distXZ > STOP_DISTANCE) {
-      if (isStalking) {
-          try { mover.setRotation({ x: pitch, y: wavedYaw }); } catch {}
+      // FORCE CHASE if target is too far, ignoring AI Stalking
+      const forceChase = distXZ > 120;
+
+      if (isStalking && !forceChase) {
+          // DRILL MODE: If we are stalking (obstructed), STOP moving to drill deep.
+          // Only creep if we are just positioning/glaring but not actively drilling cover.
+          // For now, let's HOLD POSITION to ensure we breach the cave roof.
+          
+          try { 
+              // Just rotate, don't move position
+              mover.teleport(
+                mLoc, 
+                { rotation: { x: pitch, y: wavedYaw }, keepVelocity: true }
+              );
+          } catch {}
           continue;
       }
 

@@ -161,6 +161,7 @@ system.runInterval(() => {
       // --- AI INTEGRATION ---
       // 0=Aggressive, 1=Defensive, 2=Siege
       const aiAction = stormHead.getDynamicProperty("q_last_action") ?? 0;
+      const frustration = stormHead.getDynamicProperty("storm_frustration") ?? 0;
 
       let pullStrength = 0.4;
       let destroyRadius = beamCfg.baseRadius;
@@ -171,6 +172,9 @@ system.runInterval(() => {
         pullStrength = beamCfg.pullSiege;         // Siege: Standard Pull
         destroyRadius = beamCfg.siegeRadius;      // Siege: Big radius
       }
+
+      // FRUSTRATION BOOST: If failing to hit player, increase power
+      pullStrength += (frustration * 0.05);
 
       for (const entity of nearby) {
         if (
@@ -257,45 +261,96 @@ system.runInterval(() => {
       }
 
       if (blockPos) {
-        if (!track || track.pos.x !== blockPos.x || track.pos.y !== blockPos.y || track.pos.z !== blockPos.z) {
-          targetedBlocks.set(id, { pos: blockPos, duration: 1 });
-        } else {
-          track.duration++;
+        // WORLD EATER LOGIC: Check for adjacency to maintain "Heat" (Duration)
+        let newDuration = 1;
+
+        // In Siege Mode (World Eater), we skip warm-up and start destroying immediately
+        if (aiAction === StormAI.ACTION_SIEGE) {
+             newDuration = beamCfg.shortTicks + 1;
         }
 
-        const current = targetedBlocks.get(id);
-        const { pos, duration } = current;
+        if (track) {
+             const dx = Math.abs(track.pos.x - blockPos.x);
+             const dy = Math.abs(track.pos.y - blockPos.y);
+             const dz = Math.abs(track.pos.z - blockPos.z);
+             
+             // CRATER CONTINUITY:
+             // If we just blasted a hole, the next hit might be deep inside the crater (distance > 1).
+             // Allow a jump of up to 6 blocks (radius of destruction) to maintain heat.
+             const distSq = dx*dx + dy*dy + dz*dz;
+             
+             // If we moved to a neighbor block OR jumped across the crater, keep the heat!
+             if (distSq <= 36 || aiAction === StormAI.ACTION_SIEGE) {
+                 newDuration = Math.min(track.duration + 1, beamCfg.longTicks + 5); 
+             }
+        }
 
-        if (duration === beamCfg.longTicks) {
-          let leaderEntity = null;
-          let leaderRelPos = null;
+        targetedBlocks.set(id, { pos: blockPos, duration: newDuration });
 
-          for (let ox = -destroyRadius; ox <= destroyRadius; ox++) {
-            for (let oy = -destroyRadius; oy <= destroyRadius; oy++) {
-              for (let oz = -destroyRadius; oz <= destroyRadius; oz++) {
-                if (ox * ox + oy * oy + oz * oz > destroyRadius * destroyRadius) continue;
+        const { duration } = targetedBlocks.get(id);
 
-                const targetPos = { x: pos.x + ox, y: pos.y + oy, z: pos.z + oz };
+        // --- DYNAMIC GRADUAL DESTRUCTION ---
+        // AI Action determines how many blocks are processed per tick
+        let destructionRate = 0;
+        if (aiAction === StormAI.ACTION_AGGRESSIVE) destructionRate = 40; // Fast stream
+        else if (aiAction === StormAI.ACTION_DEFENSIVE) destructionRate = 10; // Weak stream
+        else if (aiAction === StormAI.ACTION_SIEGE) destructionRate = 120; // Massive stream (World Eater)
+
+        // FRUSTRATION BOOST: The angrier it gets, the faster it shreds
+        destructionRate += (frustration * 10);
+
+        // Always proceed with destruction as long as duration is sufficient (continuous shredding)
+        if (duration >= beamCfg.shortTicks) { // Use shortTicks as minimum "active" duration
+            // This ensures the beam is continuously eating as long as it's active.
+            // No reset here, duration only increases if hitting new block.
+            
+            let leaderEntity = null;
+            let leaderRelPos = null;
+            let blocksProcessedThisTick = 0; // Count how many blocks we've destroyed this tick
+
+            // ELDRITCH SCALE: Massive Radius
+            const actualRadius = (aiAction === StormAI.ACTION_SIEGE) ? (destroyRadius + 2) : (destroyRadius + 1);
+
+            for (let ox = -actualRadius; ox <= actualRadius; ox++) {
+              for (let oy = -actualRadius; oy <= actualRadius; oy++) {
+                for (let oz = -actualRadius; oz <= actualRadius; oz++) {
+                  // Stop processing if we hit our per-tick rate limit
+                  if (blocksProcessedThisTick >= destructionRate) break;
+
+                  // Sphere shape
+                  if (ox * ox + oy * oy + oz * oz > actualRadius * actualRadius) continue;
+
+                if (ox * ox + oy * oy + oz * oz > actualRadius * actualRadius) continue;
+
+                const targetPos = { x: blockPos.x + ox, y: blockPos.y + oy, z: blockPos.z + oz };
                 try {
                   const blk = stormHead.dimension.getBlock(targetPos);
                   if (blk && !IGNORED_BLOCKS.includes(blk.typeId)) {
                     const typeId = blk.typeId;
+                    
+                    // 1. DESTROY THE WORLD
                     blk.setType("minecraft:air");
 
-                    const ent = createDisplayEntity(
-                      stormHead.dimension,
-                      { x: targetPos.x + 0.5, y: targetPos.y + 0.5, z: targetPos.z + 0.5 },
-                      typeId
-                    );
-
-                    if (!leaderEntity) {
-                      leaderEntity = ent;
-                      leaderRelPos = { x: ox, y: oy, z: oz };
-                    } else if (ent && ent.id) {
-                      const offset = { x: ox - leaderRelPos.x, y: oy - leaderRelPos.y, z: oz - leaderRelPos.z };
-                      ent.addTag("cluster_child");
-                      clusterHierarchy.set(ent.id, { leader: leaderEntity, offset });
+                    // 2. SMART VISUALS (Lag Prevention handled by Event Horizon + Burst Cap)
+                    // We still limit *visible* debris to prevent overwhelming the client, but destroy all blocks.
+                    // Spawn limit is still 60 for visual stream.
+                    if (blocksProcessedThisTick < 60) { // Safety cap for visual entities
+                        const ent = createDisplayEntity(
+                          stormHead.dimension,
+                          { x: targetPos.x + 0.5, y: targetPos.y + 0.5, z: targetPos.z + 0.5 },
+                          typeId
+                        );
+    
+                        if (!leaderEntity) {
+                          leaderEntity = ent;
+                          leaderRelPos = { x: ox, y: oy, z: oz };
+                        } else if (ent && ent.id) {
+                          const offset = { x: ox - leaderRelPos.x, y: oy - leaderRelPos.y, z: oz - leaderRelPos.z };
+                          ent.addTag("cluster_child");
+                          clusterHierarchy.set(ent.id, { leader: leaderEntity, offset });
+                        }
                     }
+                    blocksProcessedThisTick++; // Increment counter for ALL processed blocks (destroyed or spawned)
                   }
                 } catch (e) {
                   if (!isUnloadedChunkError(e)) console.warn(`Beam cluster block error: ${e}`);
@@ -305,13 +360,13 @@ system.runInterval(() => {
           }
         } else if (duration === beamCfg.shortTicks) {
           try {
-            const blk = stormHead.dimension.getBlock(pos);
+            const blk = stormHead.dimension.getBlock(blockPos);
             if (blk && !IGNORED_BLOCKS.includes(blk.typeId)) {
               const typeId = blk.typeId;
               blk.setType("minecraft:air");
               createDisplayEntity(
                 stormHead.dimension,
-                { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 },
+                { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 },
                 typeId
               );
             }
