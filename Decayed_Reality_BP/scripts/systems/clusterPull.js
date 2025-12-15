@@ -20,6 +20,9 @@ function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v;
 }
 
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
 // Pseudo-random but deterministic value per entity
 function pseudoAngleFromId(id) {
   let hash = 0;
@@ -165,7 +168,7 @@ system.runInterval(() => {
     // Load cluster state
     let state = clusterState.get(c);
     if (!state) {
-      state = { nearTicks: 0, mustMove: false, lastPos: cLoc };
+      state = { nearTicks: 0, mustMove: false, lastPos: cLoc, lastVy: 0 };
       clusterState.set(c, state);
     }
 
@@ -255,7 +258,9 @@ system.runInterval(() => {
     // ========= CONTROLLED VERTICAL MOTION TOWARD CORE =========
     const dyToCore = vortexY - cLoc.y;
 
-    let vy = dyToCore * (VERTICAL_BASE * 1.6) * vertScale;
+    // Compute a target vertical impulse toward the vortex Y, then clamp
+    // and blend with the previous tick to avoid jitter/up-down wobble.
+    let vy = dyToCore * (VERTICAL_BASE * 1.2) * vertScale;
     vy = clamp(vy, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
 
     let impulse = {
@@ -283,9 +288,9 @@ system.runInterval(() => {
       impulse.x = Math.cos(angle) * n;
       impulse.z = Math.sin(angle) * n;
 
-      // vertical boost always toward the core, never away from it
+      // smaller vertical nudge toward the core to reduce oscillation
       const signY = Math.sign(dyToCore || fullDir.y || 1);
-      impulse.y += 0.02 * signY;
+      impulse.y += 0.008 * signY;
 
       state.mustMove = true;
     }
@@ -296,7 +301,7 @@ system.runInterval(() => {
       impulse.z *= 1.15;
 
       const signY = Math.sign(dyToCore || fullDir.y || 1);
-      impulse.y += 0.015 * signY;
+      impulse.y += 0.006 * signY;
     }
 
     // ========= HARD COLLAPSE VERY CLOSE TO CORE =========
@@ -310,8 +315,10 @@ system.runInterval(() => {
       impulse.y = snapVy;
     }
 
-    // ---------- FINAL VERTICAL LIMIT ----------
-    impulse.y = clamp(impulse.y, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+    // Blend vertical impulse with last tick to smooth rapid direction changes
+    const blendedY = lerp(state.lastVy ?? 0, impulse.y, 0.12);
+    impulse.y = clamp(blendedY, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+    state.lastVy = impulse.y;
 
     // ========= APPLY IMPULSE =========
     const before = c.location;

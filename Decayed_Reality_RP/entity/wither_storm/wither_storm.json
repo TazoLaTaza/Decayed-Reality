@@ -315,6 +315,9 @@
 						"far_idle": "!query.is_chested && query.skin_id == 1 || query.skin_id == 3"
 					},
 					{
+						"far_spawn_devour": "query.skin_id == 3 && ( query.variant== 14 || query.variant==15 || query.variant==16 )"
+					},
+					{
 						"far_particles": "( query.skin_id == 1 || query.skin_id  == 3 ) && !query.is_chested"
 					},
 
@@ -330,7 +333,9 @@
 				    {
 						"c_storm_sfx": "query.skin_id==1 || query.skin_id==3"
 					},
-			     	"tentacle_attacks_c"
+					{
+						"tentacle_attacks_c": "!query.is_chested"
+					}
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
@@ -348,7 +353,6 @@
 				"c_wind_ambience": "controller.animation.wind_ambience",
 				"far_movements_c": "controller.animation.wither_storm.far_movements",
 
-				"totallywronganimfornoreason": "animation.actor.billboard",
 				"setup": "animation.ender_dragon.setup",
 				"jaw_movement": "animation.ender_dragon.jaw_movement",
 				"neck_head_movement": "animation.ender_dragon.neck_head_movement",
@@ -409,6 +413,7 @@
 				"far_p_disable": "animation.wither_storm.far_p_disable",
 				"far_rotate": "animation.wither_storm.far_rotate",
 				"far_idle": "animation.wither_storm.far_idle",
+				"far_spawn_devour": "animation.wither_storm.far_spawn_devour",
 				"far_particles": "animation.wither_storm.far_particles",
 
 				"agitated": "animation.wither_storm.agitated",
@@ -419,7 +424,6 @@
 				"big_left_tentacle_attack": "animation.wither_storm.big_tentacle_attack_left",
 				"big_right_tentacle_attack": "animation.wither_storm.big_tentacle_attack_right",
 
-				"tentacle_grab": "animation.wither_storm.tentacle_grab",
 
 				"tentacle_attack_destroyerA1": "animation.wither_storm_phase4.tentacle_attackA1",
 				"tentacle_attack_destroyerA2": "animation.wither_storm_phase4.tentacle_attackA2",
@@ -435,7 +439,7 @@
 					"controller.render.wither_storm": "query.skin_id >= 1"
 				},
 				{
-					"controller.render.wither_storm.far_heads": "query.skin_id == 1 || query.skin_id == 3"
+					"controller.render.wither_storm.far_heads": "query.skin_id == 1"
 				},
 				{
 					"controller.render.wither_storm.far_heads_beams": "query.skin_id == 1 || query.skin_id == 3"
@@ -457,6 +461,8 @@
 				}
 			],
 		"sound_effects": {
+			"growl": "mob.wither_storm_head.growl",
+			"snarl": "mob.wither_storm_head.snarl",
 			"roar": "mob.wither_storm_head.roar",
 			"shockwave": "mob.wither_storm.shockwave",
 			"destroyer_birth": "mob.wither_storm.destroyer_birth",

@@ -21383,7 +21383,7 @@
 		"animation.wither_storm_devour_phase.idle": {
 			"loop": true,
 			"animation_length": 15,
-			"anim_time_update": "query.anim_time+query.delta_time*1.1",
+			"anim_time_update": "query.anim_time+query.delta_time*1.2",
 			"bones": {
 				"root": {
 					"position": [0, -7782.67318, 0]

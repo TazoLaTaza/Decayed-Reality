@@ -30,6 +30,17 @@
 						0,
 						230
 					]
+				},
+				"decayed:dash": {
+					"type": "enum",
+					"client_sync": true,
+					"default": "none",
+					"values": [
+						"none",
+						"front",
+						"left",
+						"right"
+					]
 				}
 			}
 		},
@@ -98,7 +109,9 @@
                   "attack_interval_max": 9,
 
                 "charge_shoot_trigger": 1.3,
-                "charge_charged_trigger": 0
+                "charge_charged_trigger": 0,
+				"x_max_rotation": 60,
+                "y_max_head_rotation": 20
                 },
 				"minecraft:shooter": {
 					"def": "decayed:flaming_wither_skull_small"
@@ -132,25 +145,25 @@
 				"minecraft:movement": {
 					"value": 0.005
 				},
-				"minecraft:behavior.look_at_entity": {
-					"priority": 7,
-					"look_distance": 10,
-					"look_time": [
-						4,
-						5
-					],
-					"angle_of_view_horizontal": 50,
-					"angle_of_view_vertical": 25
-				},
 				"minecraft:movement.glide": {
 					"start_speed": 0.01,
 					"speed_when_turning": 0.01,
 					"max_turn": 0.001
 				},
+				"minecraft:behavior.look_at_entity": {
+					"priority": 6,
+					"look_distance": 10,
+					"look_time": [
+						4,
+						5
+					],
+					"angle_of_view_horizontal": 80,
+					"angle_of_view_vertical": 80
+				},
 				"minecraft:behavior.look_at_target": {
 					"priority": 7,
-					"angle_of_view_horizontal": 20,
-					"angle_of_view_vertical": 25
+					"angle_of_view_horizontal": 70,
+					"angle_of_view_vertical": 75
 				}
 			},
 			"decayed:wither_stormed_movement": {
@@ -163,19 +176,19 @@
 					"max_turn": 0.001
 				},
 				"minecraft:behavior.look_at_entity": {
-					"priority": 7,
+					"priority": 6,
 					"look_distance": 10,
 					"look_time": [
 						4,
 						5
 					],
-					"angle_of_view_horizontal": 5,
-					"angle_of_view_vertical": 5
+					"angle_of_view_horizontal": 80,
+					"angle_of_view_vertical": 80
 				},
 				"minecraft:behavior.look_at_target": {
 					"priority": 7,
-					"angle_of_view_horizontal": 3,
-					"angle_of_view_vertical": 3
+					"angle_of_view_horizontal": 70,
+					"angle_of_view_vertical": 60
 				}
 			},
 			"decayed:stage0_cg": {
@@ -1695,6 +1708,26 @@
 					"component_groups": [
 						"decayed:instant_despawn"
 					]
+				}
+			},
+			"decayed:storm_dash_none": {
+				"set_property": {
+					"decayed:dash": "none"
+				}
+			},
+			"decayed:storm_dash_front": {
+				"set_property": {
+					"decayed:dash": "front"
+				}
+			},
+			"decayed:storm_dash_left": {
+				"set_property": {
+					"decayed:dash": "left"
+				}
+			},
+			"decayed:storm_dash_right": {
+				"set_property": {
+					"decayed:dash": "right"
 				}
 			}
 		}

@@ -6,7 +6,6 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
-			"runtime_identifier": "minecraft:armor_stand",
 			"animations": {
 				"crater_loading_super": "animation.crater_loading_super"
 			},
