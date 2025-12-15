@@ -273,6 +273,19 @@ if (!passesVerticalGate(pLoc, dLoc)) return "none";
     isCritical = dragon.hasTag("critical_health");
   } catch {}
 
+  // --- AI INTEGRATION: Music Mood ---
+  const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0; // 0=Aggressive, 1=Defensive, 2=Siege
+
+  // 1. Defensive Panic: Play critical theme early if hurt & defensive
+  if (aiAction === 1) {
+      try {
+          const hp = dragon.getComponent("minecraft:health");
+          if (hp && (hp.currentValue / hp.effectiveMax) < 0.6) {
+              isCritical = true;
+          }
+      } catch {}
+  }
+
   if (isCritical) {
     return isInsideEllipseXZ(pLoc, dLoc, CRITICAL_A, CRITICAL_B) ? "critical" : "none";
   }
@@ -281,7 +294,13 @@ if (!passesVerticalGate(pLoc, dLoc)) return "none";
   const farVal = ellipseValueXZ(pLoc, dLoc, STORM_FAR_A, STORM_FAR_B);
   if (farVal > 1) return "none";
 
-  const band = nearVal <= 1 ? "near" : "far";
+  let band = nearVal <= 1 ? "near" : "far";
+
+  // 2. Siege Mode: Ominous/Far theme even when near
+  if (aiAction === 2 && band === "near") {
+      band = "far";
+  }
+
   if (group === "classic" || group === "huge" || group === "devour") {
     return `${group}_${band}`;
   }

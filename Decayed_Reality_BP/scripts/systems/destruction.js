@@ -1,5 +1,6 @@
 import { system, BlockPermutation } from "@minecraft/server";
 import { cache } from "./cache";
+import { StormAI } from "./stormAI.js";
 
 const AIR_PERM = BlockPermutation.resolve("minecraft:air");
 
@@ -138,8 +139,31 @@ function processStormDestruction(dragon) {
   const config = STORM_DESTRUCTION_CONFIG[group];
   if (!config) return;
 
-  const { radius, maxBites, columnHeight, scanDepth } = config;
-  const blobRadius = config.blobRadius ?? 1;
+  // --- AI INTEGRATION ---
+  // 0=Aggressive, 1=Defensive, 2=Siege
+  const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0;
+
+  let { radius, maxBites, columnHeight, scanDepth, blobRadius } = config;
+  
+  // Apply AI Modifiers
+  if (aiAction === 2) {
+      // Siege: World Eater
+      radius *= 1.5;
+      maxBites *= 2;
+      blobRadius = (blobRadius ?? 1) + 1;
+  }
+  else if (aiAction === 0) {
+      // Aggressive: Hungry
+      maxBites *= 1.3;
+  }
+  else if (aiAction === 1) {
+      // Defensive: Distracted
+      maxBites *= 0.5;
+  }
+  
+  // Cap radius
+  if (radius > MAX_RADIUS) radius = MAX_RADIUS;
+  
   const rSq = radius * radius;
 
   const loc = dragon.location;
