@@ -325,8 +325,8 @@
 				"never_despawn": true
 			},
 			"minecraft:health": {
-				"value": 800,
-				"max": 800
+				"value": 9800,
+				"max": 9800
 			},
 			"minecraft:custom_hit_test": {
 				"hitboxes": [

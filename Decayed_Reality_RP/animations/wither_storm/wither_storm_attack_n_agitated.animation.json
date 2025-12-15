@@ -8024,6 +8024,16 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				},
+				"wither_storm": {
+					"position": {
+						"0.0": [0, 0, 0],
+						"1.6667": [0, 0, 0],
+						"2.7917": [0, 0, 0]
+					}
+				},
+				"wither_storm_head": {
+					"scale": 0
 				}
 			},
 			"sound_effects": {
@@ -10966,6 +10976,16 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				},
+				"wither_storm": {
+					"position": {
+						"0.0": [0, 0, 0],
+						"2.375": [0, 0, 0],
+						"3.5": [0, 0, 0]
+					}
+				},
+				"wither_storm_head": {
+					"scale": 0
 				}
 			},
 			"sound_effects": {
