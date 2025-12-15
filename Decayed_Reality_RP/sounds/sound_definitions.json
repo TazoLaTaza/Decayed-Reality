@@ -743,20 +743,28 @@
 				}
 			]
 		},
-
-
-
 		"mob.wither_storm.shockwave": {
+		"__use_legacy_max_distance": true,
+			"min_distance": null,
+			"max_distance": 200,
 			"category": "hostile",
 			"sounds": [
-				"sounds/wither_storm/ambience/shockwave"
+					{
+					"name": "sounds/wither_storm/ambience/shockwave",
+					"volume": 10.3,
+				    "is3D": false
+				}
 			]
 		},
 		"mob.wither_storm.command_block_pulse": {
 			"category": "hostile",
 			"max_distance": 20,
 			"sounds": [
-				"sounds/wither_storm/ambience/command_block_pulse"
+								{
+					"name": "sounds/wither_storm/ambience/command_block_pulse",
+					"volume": 20.3,
+				    "is3D": false
+				}
 			]
 		},
 		"block.command_block.disappear": {

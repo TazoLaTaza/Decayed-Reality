@@ -117,7 +117,7 @@ function setTentacleValue(storm, value, fallbackEvent) {
 
   if (fallbackEvent) {
     try { storm.triggerEvent(fallbackEvent); return true; } catch {}
-    try { storm.runCommandAsync(`event entity @s ${fallbackEvent}`); return true; } catch {}
+    try { storm.runCommand(`event entity @s ${fallbackEvent}`); return true; } catch {}
   }
   return false;
 }
