@@ -2,6 +2,7 @@
 
 import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
+import { StormAI } from "./stormAI.js";
 
 // -------------------- TUNING --------------------
 const EVENT_ID = "enderman:tp";
@@ -140,14 +141,36 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
   const storm = cachedStorm;
   if (!storm || !storm.isValid?.()) return;
 
-  const sLoc = storm.location;
+  // --- AI INTEGRATION ---
+  // 0=Aggressive, 1=Defensive, 2=Siege
+  const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
 
-  // Random point near storm
-  const target = {
-    x: sLoc.x + irand(RANGE),
-    y: sLoc.y + irand(RANGE),
-    z: sLoc.z + irand(RANGE)
-  };
+  const sLoc = storm.location;
+  let target;
+
+  if (aiAction === 0) {
+      // Aggressive: Swarm tight (Bodyguards)
+      const tightRange = Math.floor(RANGE / 2);
+      target = {
+        x: sLoc.x + irand(tightRange),
+        y: sLoc.y + irand(tightRange),
+        z: sLoc.z + irand(tightRange)
+      };
+  } else if (aiAction === 2) {
+      // Siege: Ground Troops (Drop below)
+      target = {
+        x: sLoc.x + irand(RANGE),
+        y: sLoc.y - Math.abs(irand(10)) - 10, // Force 10-20 blocks below
+        z: sLoc.z + irand(RANGE)
+      };
+  } else {
+      // Defensive / Default: Chaotic Cloud
+      target = {
+        x: sLoc.x + irand(RANGE),
+        y: sLoc.y + irand(RANGE),
+        z: sLoc.z + irand(RANGE)
+      };
+  }
 
   const dim = entity.dimension;
 
