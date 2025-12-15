@@ -2,6 +2,7 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { Vec3 } from "../utils/Vec3.js";
+import { StormAI } from "./stormAI.js";
 
 // ---------------------------------------------------------------------
 // DASH CONFIG
@@ -276,30 +277,68 @@ system.runInterval(() => {
     // Need Molang-reported target to dash at all
     if (!activeWithers.has(id)) continue;
 
-    // Initialize dash timer if needed
+    // --- AI INTEGRATION ---
+    // 0=Aggressive, 1=Defensive, 2=Siege
+    const aiAction = w.getDynamicProperty("q_last_action") ?? 0;
+
+    // Initialize dash timer if needed (AI Influenced Cooldowns)
     if (w.__nextDash === undefined) {
-      w.__nextDash =
-        system.currentTick + randomInt(DASH_MIN_DELAY, DASH_MAX_DELAY);
+      let minDelay = DASH_MIN_DELAY;
+      let maxDelay = DASH_MAX_DELAY;
+
+      // Aggressive: Faster dashes
+      if (aiAction === 0) { minDelay = 10; maxDelay = 40; }
+      // Siege: Slower dashes (Turret mode)
+      if (aiAction === 2) { minDelay = 60; maxDelay = 120; }
+
+      w.__nextDash = system.currentTick + randomInt(minDelay, maxDelay);
       continue;
     }
 
     if (system.currentTick < w.__nextDash) continue;
 
-    const choice = chooseDashTypeForWither(w);
+    let choice = chooseDashTypeForWither(w);
+    
+    // --- AI TACTICS OVERRIDE ---
+    if (choice) {
+        if (aiAction === 0) {
+            // AGGRESSIVE: 80% chance to force FORWARD charge
+            if (Math.random() < 0.8) choice.dashType = "forward";
+        }
+        else if (aiAction === 1) {
+            // DEFENSIVE: Force SIDE strafing only
+            if (choice.dashType === "forward") {
+                choice.dashType = Math.random() < 0.5 ? "left" : "right";
+            }
+        }
+        else if (aiAction === 2) {
+            // SIEGE: Only dash if enemy is very close (Self Defense)
+            // choice doesn't give distance, so we check target separately or just rely on rarity.
+            // Let's assume if chooseDashType found something, it's < 20 blocks.
+            // We'll skip dash 80% of time to simulate "holding ground"
+             if (Math.random() < 0.8) {
+                w.__nextDash = system.currentTick + 40;
+                continue;
+             }
+        }
+    }
+
     if (!choice) {
       // No valid direction / target -> postpone a bit
       w.__nextDash = system.currentTick + 40;
       continue;
     }
 
-    // Make forward dashes less frequent for automatic AI
-    if (choice.dashType === "forward") {
-      // 60% of the time, skip this forward dash and wait a bit more
+    // (Legacy logic: Make forward dashes less frequent) -> AI Overrides this now
+    // Keep it ONLY if no AI override happened (fallback)
+    /* 
+    if (choice.dashType === "forward" && aiAction !== 0) {
       if (Math.random() < 0.6) {
         w.__nextDash = system.currentTick + 40;
         continue;
       }
     }
+    */
 
     startDash(w, choice.dashType);
   }
