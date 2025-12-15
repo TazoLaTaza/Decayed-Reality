@@ -1,15 +1,28 @@
 import { world, system, Player, GameMode } from "@minecraft/server";
+import { cache } from "./systems/cache.js";
+import { Config } from "./customComponents/config.js";
+
 import { createDisplayEntity } from "./clusters/displayEntity.js";
 import { Vec3 } from "./utils/Vec3.js";
 import { clusterHierarchy } from "./systems/clusterData.js";
 import { StormAI } from "./systems/stormAI.js";
 
-const SHORT_DURATION_THRESHOLD = 4;
-const LONG_DURATION_THRESHOLD = 6;
-const MAX_BEAM_DISTANCE = 60;
-const BEAM_TICK_INTERVAL = 2; // Spread heavy scans across ticks
-const CHUNK_RADIUS = 1;
-const COS_THRESHOLD = Math.cos(15 * Math.PI / 180);
+// -------------------- DEFAULTS (code truth) --------------------
+const DEF = {
+  shortTicks: 4,
+  longTicks: 6,
+  maxDistance: 60,
+  tickInterval: 2,
+  coneDeg: 15,
+  baseRadius: 1,
+  soundRadius: 40,
+
+  pullAggressive: 0.7,
+  pullDefensive: -0.8,
+  pullSiege: 0.4,
+  siegeRadius: 2
+};
+
 const IGNORED_BLOCKS = [
   "minecraft:air", "minecraft:water", "minecraft:flowing_water",
   "minecraft:lava", "minecraft:flowing_lava", "minecraft:fire",
@@ -20,6 +33,56 @@ const IGNORED_BLOCKS = [
 const targetedBlocks = new Map();
 const triggeredBeams = new Set(); // stormHeadId set for sound cooldown
 
+// -------------------- CONFIG CACHE --------------------
+const beamCfg = {
+  shortTicks: DEF.shortTicks,
+  longTicks: DEF.longTicks,
+  maxDistance: DEF.maxDistance,
+  tickInterval: DEF.tickInterval,
+  coneDeg: DEF.coneDeg,
+  cosThreshold: Math.cos((DEF.coneDeg * Math.PI) / 180),
+  baseRadius: DEF.baseRadius,
+  soundRadius: DEF.soundRadius,
+  soundRadiusSq: DEF.soundRadius * DEF.soundRadius,
+
+  pullAggressive: DEF.pullAggressive,
+  pullDefensive: DEF.pullDefensive,
+  pullSiege: DEF.pullSiege,
+  siegeRadius: DEF.siegeRadius
+};
+
+function clamp(n, min, max) { return n < min ? min : n > max ? max : n; }
+function clampInt(n, min, max) { return Math.floor(clamp(n, min, max)); }
+
+function reloadBeamCfg() {
+  // Basic
+  beamCfg.maxDistance = clampInt(Config.get("beam.max_distance", DEF.maxDistance), 10, 140);
+  beamCfg.tickInterval = clampInt(Config.get("beam.tick_interval", DEF.tickInterval), 1, 10);
+
+  beamCfg.coneDeg = clampInt(Config.get("beam.cone_deg", DEF.coneDeg), 5, 60);
+  beamCfg.cosThreshold = Math.cos((beamCfg.coneDeg * Math.PI) / 180);
+
+  beamCfg.shortTicks = clampInt(Config.get("beam.short_ticks", DEF.shortTicks), 1, 20);
+  beamCfg.longTicks = clampInt(Config.get("beam.long_ticks", DEF.longTicks), 2, 30);
+  if (beamCfg.longTicks <= beamCfg.shortTicks) beamCfg.longTicks = beamCfg.shortTicks + 1;
+
+  beamCfg.baseRadius = clampInt(Config.get("beam.base_radius", DEF.baseRadius), 0, 4);
+
+  beamCfg.soundRadius = clampInt(Config.get("beam.sound_radius", DEF.soundRadius), 1, 200);
+  beamCfg.soundRadiusSq = beamCfg.soundRadius * beamCfg.soundRadius;
+
+  // Advanced (AI)
+  beamCfg.pullAggressive = clamp(Config.get("beam.pull_aggressive", DEF.pullAggressive), 0.05, 2.0);
+  beamCfg.pullDefensive = clamp(Config.get("beam.pull_defensive", DEF.pullDefensive), -2.0, -0.05);
+  beamCfg.pullSiege = clamp(Config.get("beam.pull_siege", DEF.pullSiege), 0.05, 2.0);
+  beamCfg.siegeRadius = clampInt(Config.get("beam.siege_radius", DEF.siegeRadius), 1, 6);
+}
+
+reloadBeamCfg();
+// Hot reload every ~2s (cheap)
+system.runInterval(reloadBeamCfg, 40);
+
+// -------------------- UTILS --------------------
 function isUnloadedChunkError(e) {
   if (!e) return false;
   if (e.name === "LocationInUnloadedChunkError") return true;
@@ -36,11 +99,13 @@ function pullEntityWithVelocity(entity, target, strength = 0.4) {
   });
   const length = direction.magnitude();
   if (length === 0) return;
+
   const impulse = {
     x: (direction.x / length) * strength,
     y: (direction.y / length) * strength * 1.2,
     z: (direction.z / length) * strength
   };
+
   try {
     entity.clearVelocity();
     entity.applyImpulse(impulse);
@@ -49,21 +114,26 @@ function pullEntityWithVelocity(entity, target, strength = 0.4) {
   }
 }
 
+// -------------------- MAIN LOOP --------------------
+// Run every tick, but stagger work per head via cfg.tickInterval.
 system.runInterval(() => {
   const overworld = world.getDimension("overworld");
-  const players = world.getPlayers();
+
+  const players = (cache.players && cache.players.length) ? cache.players : world.getPlayers();
+
   const stormHeads = [
     ...overworld.getEntities({ type: "decayed:storm_head" }),
-    ...overworld.getEntities({ type: "decayed:commanded_wither" })
+    ...(cache.commandedWithers ?? [])
   ];
 
   if (!stormHeads.length) return;
 
   let headIndex = 0;
+  const tick = system.currentTick;
 
   for (const stormHead of stormHeads) {
     // Stagger beam processing to avoid running all heads on the same tick
-    if ((system.currentTick + headIndex) % BEAM_TICK_INTERVAL !== 0) {
+    if ((tick + headIndex) % beamCfg.tickInterval !== 0) {
       headIndex++;
       continue;
     }
@@ -75,6 +145,7 @@ system.runInterval(() => {
       const isCmd = stormHead.typeId === "decayed:commanded_wither";
       const variant = stormHead.getComponent("minecraft:mark_variant")?.value ?? 0;
 
+      // Disabled if sheared (or cmd out of allowed phase)
       if (stormHead.hasComponent("minecraft:is_sheared") || (isCmd && (variant < 15 || variant > 100))) {
         targetedBlocks.delete(id);
         triggeredBeams.delete(id);
@@ -83,23 +154,23 @@ system.runInterval(() => {
 
       const sLoc = stormHead.location;
       const viewDir = stormHead.getViewDirection();
-      const nearby = stormHead.dimension.getEntities({ location: sLoc, maxDistance: MAX_BEAM_DISTANCE });
+
+      // Heavy scan (cone check) — limited by maxDistance
+      const nearby = stormHead.dimension.getEntities({ location: sLoc, maxDistance: beamCfg.maxDistance });
 
       // --- AI INTEGRATION ---
       // 0=Aggressive, 1=Defensive, 2=Siege
       const aiAction = stormHead.getDynamicProperty("q_last_action") ?? 0;
-      
+
       let pullStrength = 0.4;
-      let destroyRadius = CHUNK_RADIUS;
+      let destroyRadius = beamCfg.baseRadius;
 
-      if (aiAction === 0) pullStrength = 0.7;  // Aggressive: Turbo Pull
-      if (aiAction === 1) pullStrength = -0.8; // Defensive: Repulsor Beam
+      if (aiAction === 0) pullStrength = beamCfg.pullAggressive; // Aggressive: Turbo Pull
+      if (aiAction === 1) pullStrength = beamCfg.pullDefensive;  // Defensive: Repulsor Beam
       if (aiAction === 2) {
-          pullStrength = 0.4; // Siege: Standard Pull
-          destroyRadius = 2;  // Siege: World Eater (Double Radius)
+        pullStrength = beamCfg.pullSiege;         // Siege: Standard Pull
+        destroyRadius = beamCfg.siegeRadius;      // Siege: Big radius
       }
-
-      let beamTriggered = false;
 
       for (const entity of nearby) {
         if (
@@ -119,12 +190,12 @@ system.runInterval(() => {
         const dz = eLoc.z - sLoc.z;
         const mag = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (mag === 0) continue;
+
         const dot = (dx * viewDir.x + dy * viewDir.y + dz * viewDir.z) / mag;
-        if (dot > COS_THRESHOLD) {
+        if (dot > beamCfg.cosThreshold) {
           if (entity instanceof Player) {
             const gm = entity.getGameMode();
             if (gm === GameMode.creative || gm === GameMode.spectator) continue;
-            beamTriggered = true;
           }
           pullEntityWithVelocity(entity, sLoc, pullStrength);
         }
@@ -133,10 +204,9 @@ system.runInterval(() => {
       // SOUND ACTIVATION BASED ON BLOCK RAYCAST (not player hit)
       let hit = null;
       try {
-        hit = stormHead.dimension.getBlockFromRay(sLoc, viewDir, { maxDistance: MAX_BEAM_DISTANCE });
+        hit = stormHead.dimension.getBlockFromRay(sLoc, viewDir, { maxDistance: beamCfg.maxDistance });
       } catch (e) {
         if (isUnloadedChunkError(e)) {
-          // Chunk along the ray is unloaded; stop tracking this beam target for now
           targetedBlocks.delete(id);
           continue;
         } else {
@@ -151,17 +221,17 @@ system.runInterval(() => {
         triggeredBeams.add(id);
 
         for (const player of players) {
-          const dx = player.location.x - sLoc.x;
-          const dy = player.location.y - sLoc.y;
-          const dz = player.location.z - sLoc.z;
-          if (dx * dx + dy * dy + dz * dz < 1600) { // 40 block radius
+          const ddx = player.location.x - sLoc.x;
+          const ddy = player.location.y - sLoc.y;
+          const ddz = player.location.z - sLoc.z;
+          if (ddx * ddx + ddy * ddy + ddz * ddz < beamCfg.soundRadiusSq) {
             try {
               player.playSound("mob.wither_storm.tractor_beam.activate", {
                 location: sLoc,
                 volume: 1,
                 pitch: 1
               });
-            } catch (_) {}
+            } catch {}
           }
         }
 
@@ -178,7 +248,6 @@ system.runInterval(() => {
           blockPos = { x: loc.x, y: loc.y, z: loc.z };
         } catch (e) {
           if (isUnloadedChunkError(e)) {
-            // The block is in an unloaded chunk; stop tracking it
             targetedBlocks.delete(id);
             continue;
           } else {
@@ -188,76 +257,53 @@ system.runInterval(() => {
       }
 
       if (blockPos) {
-        if (
-          !track ||
-          track.pos.x !== blockPos.x ||
-          track.pos.y !== blockPos.y ||
-          track.pos.z !== blockPos.z
-        ) {
-          // New targeted block
+        if (!track || track.pos.x !== blockPos.x || track.pos.y !== blockPos.y || track.pos.z !== blockPos.z) {
           targetedBlocks.set(id, { pos: blockPos, duration: 1 });
         } else {
-          // Same block, increase duration
           track.duration++;
         }
 
         const current = targetedBlocks.get(id);
         const { pos, duration } = current;
 
-        if (duration === LONG_DURATION_THRESHOLD) {
+        if (duration === beamCfg.longTicks) {
           let leaderEntity = null;
-          let leaderRelPos = null; // {x, y, z} relative to 'pos'
+          let leaderRelPos = null;
 
-          // Destroy a small 3D cluster around the targeted block
           for (let ox = -destroyRadius; ox <= destroyRadius; ox++) {
             for (let oy = -destroyRadius; oy <= destroyRadius; oy++) {
               for (let oz = -destroyRadius; oz <= destroyRadius; oz++) {
                 if (ox * ox + oy * oy + oz * oz > destroyRadius * destroyRadius) continue;
+
                 const targetPos = { x: pos.x + ox, y: pos.y + oy, z: pos.z + oz };
                 try {
                   const blk = stormHead.dimension.getBlock(targetPos);
                   if (blk && !IGNORED_BLOCKS.includes(blk.typeId)) {
                     const typeId = blk.typeId;
                     blk.setType("minecraft:air");
-                    
+
                     const ent = createDisplayEntity(
                       stormHead.dimension,
                       { x: targetPos.x + 0.5, y: targetPos.y + 0.5, z: targetPos.z + 0.5 },
                       typeId
                     );
-                    
+
                     if (!leaderEntity) {
                       leaderEntity = ent;
                       leaderRelPos = { x: ox, y: oy, z: oz };
                     } else if (ent && ent.id) {
-                      // Calculate offset relative to leader
-                      const offset = {
-                        x: ox - leaderRelPos.x,
-                        y: oy - leaderRelPos.y,
-                        z: oz - leaderRelPos.z
-                      };
-                      
-                      // Mark as child and store relationship
+                      const offset = { x: ox - leaderRelPos.x, y: oy - leaderRelPos.y, z: oz - leaderRelPos.z };
                       ent.addTag("cluster_child");
-                      clusterHierarchy.set(ent.id, { 
-                        leader: leaderEntity, 
-                        offset: offset 
-                      });
+                      clusterHierarchy.set(ent.id, { leader: leaderEntity, offset });
                     }
-
                   }
                 } catch (e) {
-                  if (isUnloadedChunkError(e)) {
-                    // That block is in an unloaded chunk; just skip
-                  } else {
-                    console.warn(`Beam cluster block error: ${e}`);
-                  }
+                  if (!isUnloadedChunkError(e)) console.warn(`Beam cluster block error: ${e}`);
                 }
               }
             }
           }
-        } else if (duration === SHORT_DURATION_THRESHOLD) {
-          // Destroy just the single targeted block
+        } else if (duration === beamCfg.shortTicks) {
           try {
             const blk = stormHead.dimension.getBlock(pos);
             if (blk && !IGNORED_BLOCKS.includes(blk.typeId)) {
@@ -270,21 +316,15 @@ system.runInterval(() => {
               );
             }
           } catch (e) {
-            if (isUnloadedChunkError(e)) {
-              // Target block moved into an unloaded chunk; drop the target
-              targetedBlocks.delete(id);
-            } else {
-              console.warn(`Beam single block error: ${e}`);
-            }
+            if (isUnloadedChunkError(e)) targetedBlocks.delete(id);
+            else console.warn(`Beam single block error: ${e}`);
           }
         }
       } else {
-        // No valid hit block -> clear tracking
         targetedBlocks.delete(id);
       }
     } catch (e) {
       if (isUnloadedChunkError(e)) {
-        // Storm head or its target is in an unloaded chunk; stop tracking
         targetedBlocks.delete(id);
         triggeredBeams.delete(id);
       } else {
@@ -292,4 +332,4 @@ system.runInterval(() => {
       }
     }
   }
-}, BEAM_TICK_INTERVAL);
+}, 3);

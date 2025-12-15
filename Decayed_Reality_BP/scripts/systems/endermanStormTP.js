@@ -12,8 +12,8 @@ const RANGE = 17;              // random offset around storm
 const STICKY_TELEPORTS = 4;    // how many extra "hold position" teleports
 const STICKY_STEP = 5;         // ticks between extra teleports (4 * 5 = 20 ticks)
 
-const REMOVE_PULSE_DELAY = 20; // 1s
-const AFTER_DELAY = 20;        // 1s after spawn
+const REMOVE_PULSE_DELAY = 80; // 1s
+const AFTER_DELAY = 80;        // 1s after spawn
 
 const CRITICAL_HP = 400;
 const CRITICAL_TAG = "critical_health";

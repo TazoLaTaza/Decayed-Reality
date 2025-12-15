@@ -157,13 +157,13 @@
 						4,
 						5
 					],
-					"angle_of_view_horizontal": 80,
-					"angle_of_view_vertical": 80
+					"angle_of_view_horizontal": 20,
+					"angle_of_view_vertical": 20
 				},
 				"minecraft:behavior.look_at_target": {
 					"priority": 7,
-					"angle_of_view_horizontal": 70,
-					"angle_of_view_vertical": 75
+					"angle_of_view_horizontal": 20,
+					"angle_of_view_vertical": 15
 				}
 			},
 			"decayed:wither_stormed_movement": {
@@ -182,13 +182,13 @@
 						4,
 						5
 					],
-					"angle_of_view_horizontal": 80,
-					"angle_of_view_vertical": 80
+					"angle_of_view_horizontal": 20,
+					"angle_of_view_vertical": 20
 				},
 				"minecraft:behavior.look_at_target": {
 					"priority": 7,
-					"angle_of_view_horizontal": 70,
-					"angle_of_view_vertical": 60
+					"angle_of_view_horizontal": 10,
+					"angle_of_view_vertical": 20
 				}
 			},
 			"decayed:stage0_cg": {

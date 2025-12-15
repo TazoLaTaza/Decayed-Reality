@@ -15,6 +15,7 @@ const STORM_HEIGHT = 38;
 const DISABLE_TICKS = 20 * 5;     // property resets after 5s (always)
 const COOLDOWN_A12 = 20 * 4;      // A1/A2: 4 seconds
 const COOLDOWN_A345 = 20 * 6;     // A3/A4/A5: 6 seconds
+const COOLDOWN_A1 = 20 * 8;       // A1: 8 seconds (less frequent)
 const COOLDOWN_B = 20 * 15;       // B mode: 15 seconds
 const CHECK_INTERVAL = 6;
 
@@ -54,6 +55,7 @@ const disableHandle = new Map();     // stormId -> timeout handle
 const repeatState = new Map();       // stormId -> { lastValue, streak }
 
 const underNextOkTick = new Map();   // stormId -> tick (underbody slam cooldown)
+const witherTentacleOkTick = new Map(); // stormId -> tick (commanded wither tentacle cooldown)
 
 // ---------------------- HELPERS ----------------------
 function distSqXZ(a, b) {
@@ -200,6 +202,16 @@ function getMarkVariant(wither) {
   try { return wither.getComponent("minecraft:mark_variant")?.value ?? 0; } catch { return 0; }
 }
 
+// Spawn attack tentacle with "small" event
+function spawnSmallTentacle(dimension, location) {
+  try {
+    const tentacle = dimension.spawnEntity(ATTACK_TENTACLE_ID, location);
+    if (tentacle && tentacle.isValid?.()) {
+      tentacle.triggerEvent("small");
+    }
+  } catch {}
+}
+
 // ---------------------- AREA SETUPS (Dragon skin 1) ----------------------
 const A_DEFS = [
   { deg: 45,  cR: A_CENTER_RADIUS, r: A_RADIUS_MAIN,   value: 5, event: "decayed:tentacle_attack_a5" },
@@ -281,7 +293,54 @@ system.runInterval(() => {
     tryUnderbodySlam(w, tick, w);
   }
 
-  // 2) DRAGON AREA TENTACLES (A/B mode) + shockwave spawn
+  // 2) COMMANDED WITHER TENTACLE ATTACKS (small event)
+  for (const w of commandedWithers) {
+    if (!w || !w.isValid?.()) continue;
+    const mark = getMarkVariant(w);
+    if (mark < 28) continue; // only mark_variant 28+
+
+    const id = w.id;
+    const okAt = witherTentacleOkTick.get(id) ?? 0;
+    if (tick < okAt) continue;
+
+    const wLoc = w.location;
+
+    const players = cache.players ?? [];
+    if (!players.length) continue;
+
+    let bestPlayer = null;
+    let bestDistSq = 1e30;
+    const MAX_DISTANCE_SQ = (25 * 0.4) ** 2; // 60% radius reduction (keeping 40%)
+
+    for (const p of players) {
+      if (!p || !p.isValid?.()) continue;
+      if (p.dimension?.id !== w.dimension?.id) continue;
+
+      const pLoc = p.location;
+      const dy = pLoc.y - wLoc.y;
+      if (dy < -MAX_BELOW || dy > MAX_ABOVE) continue;
+
+      const distSq = distSqXZ(pLoc, wLoc);
+      if (distSq > MAX_DISTANCE_SQ) continue; // 60% radius reduction
+      if (distSq < bestDistSq) {
+        bestDistSq = distSq;
+        bestPlayer = p;
+      }
+    }
+
+    if (!bestPlayer) continue;
+
+    const plLoc = bestPlayer.location;
+    spawnSmallTentacle(w.dimension, plLoc);
+
+    try {
+      w.dimension.createExplosion(plLoc, 2, { breaksBlocks: true, source: w });
+    } catch {}
+
+    witherTentacleOkTick.set(id, tick + (20 * 15)); // 15 seconds cooldown for commanded withers
+  }
+
+  // 3) DRAGON AREA TENTACLES (A/B mode) + shockwave spawn
   for (let i = 0; i < dragons.length; i++) {
     const storm = dragons[i];
     if (!isStormSkin1(storm)) continue;
@@ -302,8 +361,6 @@ system.runInterval(() => {
     }
 
     const id = storm.id;
-    const okAt = nextOkTick.get(id) ?? 0;
-    if (tick < okAt) continue;
 
     // AI intent
     const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
@@ -345,6 +402,11 @@ system.runInterval(() => {
 
       for (let a = 0; a < areas.length; a++) {
         const ar = areas[a];
+
+        // Per-tentacle cooldown check: allow each tentacle value to cooldown independently
+        const perMap = nextOkTick.get(id) ?? new Map();
+        const tentOkAt = perMap.get(ar.value) ?? 0;
+        if (tick < tentOkAt) continue;
 
         // If A-mode and player is below: expand A1/A2 radius
         let r2 = ar.r2;
@@ -420,11 +482,19 @@ system.runInterval(() => {
     else { rep.lastValue = chosenValue; rep.streak = 1; }
     repeatState.set(id, rep);
 
-    // cooldown
+    // cooldown (per-tentacle)
     let cooldown = COOLDOWN_B;
     if (!isBMode) {
-      cooldown = (chosenValue === 1 || chosenValue === 2) ? COOLDOWN_A12 : COOLDOWN_A345;
+      if (chosenValue === 1) cooldown = COOLDOWN_A1;
+      else if (chosenValue === 2) cooldown = COOLDOWN_A12;
+      else cooldown = COOLDOWN_A345;
     }
-    nextOkTick.set(id, tick + cooldown);
+    // ensure per-storm map exists and set cooldown for this tentacle value
+    let perMap = nextOkTick.get(id);
+    if (!perMap || typeof perMap.get !== 'function') {
+      perMap = new Map();
+      nextOkTick.set(id, perMap);
+    }
+    perMap.set(chosenValue, tick + cooldown);
   }
 }, CHECK_INTERVAL);

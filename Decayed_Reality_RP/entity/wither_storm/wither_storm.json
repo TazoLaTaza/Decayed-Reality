@@ -315,7 +315,7 @@
 						"far_idle": "!query.is_chested && query.skin_id == 1 || query.skin_id == 3"
 					},
 					{
-						"far_spawn_devour": "query.skin_id == 3"
+						"far_spawn_devour": "query.skin_id == 3 && query.is_alive"
 					},
 					{
 						"far_particles": "( query.skin_id == 1 || query.skin_id  == 3 ) && !query.is_chested"

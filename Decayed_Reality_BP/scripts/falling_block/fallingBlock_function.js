@@ -6,8 +6,12 @@ import { fallingBlocks } from './fallingBlocksList.js';
 */
 export function checkBlocksToFall(block, fallingBlock, fallingEntity) {
     if (!block) return;
-    if (!block.hasTag("isFallingBlock") || !blockList.includes(block.below().typeId))
-        return;
+    try {
+        if (!block.hasTag("isFallingBlock") || !blockList.includes(block.below().typeId))
+            return;
+    } catch {
+        return; // Unloaded chunk or invalid block
+    }
     if (block.typeId === `${fallingBlock}`) {
         if (block.above().hasTag("isFallingBlock")) {
             fallingBlocks.forEach((fallingBlockAbove) => {
@@ -30,11 +34,11 @@ export function checkBlocksToFall(block, fallingBlock, fallingEntity) {
     }
 }
 export function checkBlocksAroundToFall(block, fallingBlock, fallingEntity) {
-    checkBlocksToFall(block.above(), `${fallingBlock}`, `${fallingEntity}`);
-    checkBlocksToFall(block.north(), `${fallingBlock}`, `${fallingEntity}`);
-    checkBlocksToFall(block.south(), `${fallingBlock}`, `${fallingEntity}`);
-    checkBlocksToFall(block.east(), `${fallingBlock}`, `${fallingEntity}`);
-    checkBlocksToFall(block.west(), `${fallingBlock}`, `${fallingEntity}`);
+    try { checkBlocksToFall(block.above(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.north(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.south(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.east(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.west(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
 }
 export function forceBlocksToFall(block, fallingBlock, fallingEntity) {
     system.runTimeout(() => {
