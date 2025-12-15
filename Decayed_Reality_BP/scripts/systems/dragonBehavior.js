@@ -360,7 +360,7 @@ system.runInterval(() => {
                              "§c[HUNTING]",
                              "§c[ROAR]",
                              "§c[NO_ESCAPE]",
-                             "§c[TARGET: ACQUIRED]",
+                             "§c[EAT]",
                              "§c[DESTROY]",
                              "§c[DIE]"
                          ];
@@ -369,7 +369,7 @@ system.runInterval(() => {
                              "§c[STATUS: OBSERVING]",
                              "§c[ANALYSIS: PATHETIC]",
                              "§c[WAITING]",
-                             "§c[DEFENSE_MATRIX: ACTIVE]",
+                             "§c[ACTIVE...HUNGRY]",
                              "§c[QUERY: TIRED?]",
                              "§c[CALCULATING_ODDS]",
                              "§c[PREDICTABLE]"
