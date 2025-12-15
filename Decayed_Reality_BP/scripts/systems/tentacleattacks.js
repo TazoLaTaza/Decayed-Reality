@@ -4,47 +4,56 @@ import { StormAI } from "./stormAI.js";
 
 // -------------------- TUNING --------------------
 const PROP_TENTACLE = "decayed:tentacle_attack";
-const SHOCKWAVE_ID = "decayed:shockwave";
 
-// Storm size (given)
-const STORM_WIDTH = 16;  // blocks wide
-const STORM_HEIGHT = 38; // blocks tall (used only as reference)
+const SHOCKWAVE_ID = "decayed:shockwave";
+const ATTACK_TENTACLE_ID = "decayed:attack_tentacle";
+
+// Storm size reference (mostly for vertical gating feel)
+const STORM_HEIGHT = 38;
 
 // Timings
-const DISABLE_TICKS = 20 * 4;     // 4 seconds (changed per request)
-const A_COOLDOWN_TICKS = 20 * 6;  // 6 seconds (all A tentacles now equal)
-const B_COOLDOWN_TICKS = 20 * 15; // 15 seconds for variants 7..12
-const CHECK_INTERVAL = 6;         // ticks
+const DISABLE_TICKS = 20 * 5;     // property resets after 5s (always)
+const COOLDOWN_A12 = 20 * 4;      // A1/A2: 4 seconds
+const COOLDOWN_A345 = 20 * 6;     // A3/A4/A5: 6 seconds
+const COOLDOWN_B = 20 * 15;       // B mode: 15 seconds
+const CHECK_INTERVAL = 6;
 
+// Underbody slam (both storm + commanded wither)
+const UNDER_XZ = 8;         
+const UNDER_MIN_BELOW = 4;     
+const UNDER_MAX_BELOW = 180;      
+const UNDER_COOLDOWN = 20 * 8;    
 
-const MAX_SAME_TENTACLE_STREAK = 1; // only 2 times in a row, then force switch
-
+// Vertical gates for area system
 const MAX_BELOW = 110;
 const MAX_ABOVE = 180;
 
-// Model alignment (if A-zones appear rotated, set 90/180/270)
+// Model alignment (if areas appear rotated, set 90/180/270)
 const ANCHOR_OFFSET_DEG = 0;
 
-// Base radii for positioning “area centers” around the storm
+// Area ring radii (centers)
 const A_CENTER_RADIUS = 22;
 const B_CENTER_RADIUS = 28;
 
-// Area sizes (circle radius)
+// Area circle sizes
 const A_RADIUS_MAIN = 26;    // A3/A4/A5
 const A_RADIUS_BOTTOM = 25;  // A1/A2
 const A_BELOW_BONUS = 14;    // extra radius for A1/A2 if player is below
 
-
 const B_RADIUS = 90;
 
-// Spawn shockwave near player but INSIDE the chosen area
-const SHOCK_NEAR_PLAYER = 1.5;
+// Shockwave spawn: near player but clamped inside chosen area
 const SHOCK_SAFETY_MARGIN = 0.7;
 
+// Repetition limiter: allow TWO in a row; force switch on the third
+const MAX_SAME_TENTACLE_STREAK = 2;
+
 // ---------------------- STATE ----------------------
-const nextOkTick = new Map();        // stormId -> tick
-const disableHandle = new Map();     // stormId -> handle id from runTimeout
-const repeatState = new Map();       // stormId -> { lastValue:number, streak:number }
+const nextOkTick = new Map();        // stormId -> tick (area system cooldown)
+const disableHandle = new Map();     // stormId -> timeout handle
+const repeatState = new Map();       // stormId -> { lastValue, streak }
+
+const underNextOkTick = new Map();   // stormId -> tick (underbody slam cooldown)
 
 // ---------------------- HELPERS ----------------------
 function distSqXZ(a, b) {
@@ -62,7 +71,7 @@ function passesVerticalGate(pY, sY) {
 
 function degToRad(d) { return d * (Math.PI / 180); }
 
-// Get yaw in radians
+// Get yaw in radians (rotation.y preferred)
 function getYawRad(storm) {
   try {
     const rot = storm.getRotation?.();
@@ -88,7 +97,7 @@ function getForwardRightXZ(yawRad) {
   return { fx, fz, rx, rz };
 }
 
-// Local angle (0 = forward, 90 = right) -> world direction (xz)
+// Local angle (0=forward, 90=right) -> world direction (xz)
 function dirFromLocalAngle(yawRad, localDeg) {
   const { fx, fz, rx, rz } = getForwardRightXZ(yawRad);
   const a = degToRad((localDeg + ANCHOR_OFFSET_DEG) % 360);
@@ -97,24 +106,23 @@ function dirFromLocalAngle(yawRad, localDeg) {
   return { x: fx * c + rx * s, z: fz * c + rz * s };
 }
 
-// Build a circle area definition -> world-space center
+// Circle area definition -> world-space center
 function makeAreaWorld(stormLoc, yawRad, localDeg, centerRadius, areaRadius, value, eventName) {
   const d = dirFromLocalAngle(yawRad, localDeg);
   return {
-    localDeg,
+    value,
+    event: eventName,
     center: {
       x: stormLoc.x + d.x * centerRadius,
       y: stormLoc.y,
       z: stormLoc.z + d.z * centerRadius
     },
     r: areaRadius,
-    r2: areaRadius * areaRadius,
-    value,
-    event: eventName
+    r2: areaRadius * areaRadius
   };
 }
 
-// Property set with fallback to events
+// Property set with fallback to events (safe)
 function setTentacleValue(storm, value, fallbackEvent) {
   try { storm.setProperty(PROP_TENTACLE, value); return true; } catch {}
 
@@ -125,7 +133,7 @@ function setTentacleValue(storm, value, fallbackEvent) {
   return false;
 }
 
-// Disable after 5s (always resets to 0)
+// Always reset to 0 after DISABLE_TICKS
 function scheduleDisable(storm) {
   const id = storm.id;
 
@@ -139,7 +147,6 @@ function scheduleDisable(storm) {
       if (!storm || !storm.isValid?.()) return;
       setTentacleValue(storm, 0, "decayed:tentacle_attack_disable");
     } catch {}
-    // clear stored handle once executed
     try { disableHandle.delete(id); } catch {}
   }, DISABLE_TICKS);
 
@@ -148,21 +155,16 @@ function scheduleDisable(storm) {
 
 // Pick a point near the player but clamped inside the area circle
 function pickShockwavePosNearPlayer(playerLoc, areaCenter, areaRadius) {
-  // Place shock on the radial line from areaCenter -> player, but closer to
-  // the player (so it 'moves toward' them). Always keep the spawn inside
-  // the allowed area (areaRadius - SHOCK_SAFETY_MARGIN).
   const dx = playerLoc.x - areaCenter.x;
   const dz = playerLoc.z - areaCenter.z;
   const d = Math.hypot(dx, dz);
 
   const maxAllowedR = Math.max(0.5, areaRadius - SHOCK_SAFETY_MARGIN);
 
-  // If player is exactly at the center, pick a small random direction
-  let ux = 1, uz = 0, distToPlayer = d || 0;
+  let ux = 1, uz = 0, distToPlayer = d;
   if (d > 0.0001) {
     ux = dx / d;
     uz = dz / d;
-    distToPlayer = d;
   } else {
     const a = Math.random() * Math.PI * 2;
     ux = Math.cos(a);
@@ -170,21 +172,15 @@ function pickShockwavePosNearPlayer(playerLoc, areaCenter, areaRadius) {
     distToPlayer = 0;
   }
 
-  // Move the spawn closer to the player by this offset (so it's not on the
-  // player's feet but in front of them toward the storm center)
-  const MOVE_CLOSER_BY = 2.5; // blocks closer to player
-
-  // Desired distance from center along the radial line. If player is outside
-  // the area, clamp to maxAllowedR; otherwise bring it closer by MOVE_CLOSER_BY
+  const MOVE_CLOSER_BY = 2.5;
   let desiredR = Math.min(maxAllowedR, Math.max(0.5, distToPlayer - MOVE_CLOSER_BY));
-
-  // If the computed desiredR is very small (player close to center), nudge out
   if (desiredR < 0.75) desiredR = Math.min(0.75, maxAllowedR);
 
-  const x = areaCenter.x + ux * desiredR;
-  const z = areaCenter.z + uz * desiredR;
-
-  return { x, y: playerLoc.y, z };
+  return {
+    x: areaCenter.x + ux * desiredR,
+    y: playerLoc.y, // IMPORTANT: keep it at the player's level (prevents "above the wither")
+    z: areaCenter.z + uz * desiredR
+  };
 }
 
 function isStormSkin1(storm) {
@@ -193,16 +189,18 @@ function isStormSkin1(storm) {
     if (storm.typeId !== "minecraft:ender_dragon") return false;
     const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
     return skin === 1;
-  } catch {
-    return false;
-  }
+  } catch { return false; }
 }
 
 function getVariant(storm) {
   try { return storm.getComponent("minecraft:variant")?.value ?? 0; } catch { return 0; }
 }
 
-// ---------------------- AREA SETUPS ----------------------
+function getMarkVariant(wither) {
+  try { return wither.getComponent("minecraft:mark_variant")?.value ?? 0; } catch { return 0; }
+}
+
+// ---------------------- AREA SETUPS (Dragon skin 1) ----------------------
 const A_DEFS = [
   { deg: 45,  cR: A_CENTER_RADIUS, r: A_RADIUS_MAIN,   value: 5, event: "decayed:tentacle_attack_a5" },
   { deg: 315, cR: A_CENTER_RADIUS, r: A_RADIUS_MAIN,   value: 3, event: "decayed:tentacle_attack_a3" },
@@ -216,6 +214,50 @@ const B_DEFS = [
   { deg: 225, cR: B_CENTER_RADIUS, r: B_RADIUS, value: 7, event: "decayed:tentacle_attack_b2" },
 ];
 
+// ---------------------- UNDERBODY SLAM (FIXED BELOW) ----------------------
+function tryUnderbodySlam(storm, tick, sourceForExplosion) {
+  const id = storm.id;
+  const okAt = underNextOkTick.get(id) ?? 0;
+  if (tick < okAt) return;
+
+  const players = cache.players ?? [];
+  if (!players.length) return;
+
+  const sLoc = storm.location;
+
+  for (let i = 0; i < players.length; i++) {
+    const p = players[i];
+    if (!p || !p.isValid?.()) continue;
+    if (p.dimension?.id !== storm.dimension?.id) continue;
+
+    const pLoc = p.location;
+
+    // Must be "under" in XZ
+    const dx = Math.abs(pLoc.x - sLoc.x);
+    const dz = Math.abs(pLoc.z - sLoc.z);
+    if (dx > UNDER_XZ || dz > UNDER_XZ) continue;
+
+    // Must be BELOW the entity pivot (this is the actual fix vs dy>5)
+    const dy = pLoc.y - sLoc.y; // negative if player is below
+    if (dy > -UNDER_MIN_BELOW) continue;
+    if (dy < -UNDER_MAX_BELOW) continue;
+
+    // Spawn at PLAYER LEVEL (prevents "above the wither" issue)
+    const spawnPos = { x: pLoc.x, y: pLoc.y, z: pLoc.z };
+
+    try {
+      storm.dimension.spawnEntity(ATTACK_TENTACLE_ID, spawnPos);
+    } catch {}
+
+    try {
+      storm.dimension.createExplosion(spawnPos, 2, { breaksBlocks: false, source: sourceForExplosion ?? storm });
+    } catch {}
+
+    underNextOkTick.set(id, tick + UNDER_COOLDOWN);
+    return; // one slam max per check
+  }
+}
+
 // ---------------------- MAIN LOOP ----------------------
 system.runInterval(() => {
   const tick = system.currentTick;
@@ -225,60 +267,27 @@ system.runInterval(() => {
   const players = cache.players ?? [];
   if ((!dragons.length && !commandedWithers.length) || !players.length) return;
 
-  // === CHECK FOR PLAYERS DIRECTLY ABOVE (OVERHEAD ATTACK) ===
-  for (const player of players) {
-    if (!player || !player.isValid?.()) continue;
-    const pLoc = player.location;
-
-    // Main storm
-    for (const storm of dragons) {
-      if (!storm || !storm.isValid?.()) continue;
-      if (!isStormSkin1(storm)) continue;
-
-      const sLoc = storm.location;
-      const dx = Math.abs(pLoc.x - sLoc.x);
-      const dz = Math.abs(pLoc.z - sLoc.z);
-      const dy = pLoc.y - sLoc.y;
-
-      // Player is above the storm (within 8 blocks horizontally, 5-180 blocks up)
-      if (dx < 8 && dz < 8 && dy > 5 && dy < 180) {
-        try {
-          storm.dimension.spawnEntity("decayed:attack_tentacle", pLoc);
-          storm.dimension.createExplosion(pLoc, 2, { breaksBlocks: false, source: storm });
-        } catch {}
-      }
-    }
-
-    // Commanded withers (mark_variant > 20)
-    for (const wither of commandedWithers) {
-      if (!wither || !wither.isValid?.()) continue;
-
-      try {
-        const mark = wither.getComponent("minecraft:mark_variant")?.value ?? 0;
-        if (mark <= 20) continue;
-
-        const sLoc = wither.location;
-        const dx = Math.abs(pLoc.x - sLoc.x);
-        const dz = Math.abs(pLoc.z - sLoc.z);
-        const dy = pLoc.y - sLoc.y;
-
-        if (dx < 8 && dz < 8 && dy > 5 && dy < 180) {
-          try {
-            wither.dimension.spawnEntity("decayed:attack_tentacle", pLoc);
-            wither.dimension.createExplosion(pLoc, 2, { breaksBlocks: false, source: wither });
-          } catch {}
-        }
-      } catch {}
-    }
+  // 1) UNDERBODY SLAM (below the entity) — Storm dragon + commanded wither
+  for (const storm of dragons) {
+    if (!storm || !storm.isValid?.()) continue;
+    if (!isStormSkin1(storm)) continue;
+    tryUnderbodySlam(storm, tick, storm);
   }
 
+  for (const w of commandedWithers) {
+    if (!w || !w.isValid?.()) continue;
+    const mark = getMarkVariant(w);
+    if (mark <= 20) continue; // only “late” phases
+    tryUnderbodySlam(w, tick, w);
+  }
+
+  // 2) DRAGON AREA TENTACLES (A/B mode) + shockwave spawn
   for (let i = 0; i < dragons.length; i++) {
     const storm = dragons[i];
     if (!isStormSkin1(storm)) continue;
 
     const variant = getVariant(storm);
 
-    // Mode
     let defs = null;
     let isBMode = false;
 
@@ -296,25 +305,29 @@ system.runInterval(() => {
     const okAt = nextOkTick.get(id) ?? 0;
     if (tick < okAt) continue;
 
-    // --- AI INTEGRATION: Determine AI's current intent ---
-    // 0=Aggressive, 1=Defensive, 2=Siege
+    // AI intent
     const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
-
-    // Siege => only self-defense (very close)
     const siegeSelfDefense = (aiAction === 2);
 
     const sLoc = storm.location;
     const yaw = getYawRad(storm);
 
-    // Build world areas for this storm
+    // Precompute areas
     const areas = new Array(defs.length);
     for (let k = 0; k < defs.length; k++) {
       const d = defs[k];
       areas[k] = makeAreaWorld(sLoc, yaw, d.deg, d.cR, d.r, d.value, d.event);
     }
 
-    // Find best player INSIDE at least one area
-    let bestGlobal = null; // { player, candidates:[{idx,score}], bestIdx, globalScore }
+    // Find best player & best area
+    let bestPlayer = null;
+    let bestAreaIdx = -1;
+    let bestScore = 1e30;
+
+    // Also track "best different from last tentacle" to enforce switching
+    const rep = repeatState.get(id) ?? { lastValue: -1, streak: 0 };
+    let bestAltIdx = -1;
+    let bestAltScore = 1e30;
 
     for (let p = 0; p < players.length; p++) {
       const pl = players[p];
@@ -330,158 +343,88 @@ system.runInterval(() => {
       const dy = pLoc.y - sLoc.y;
       const isBelow = dy < -1;
 
-      const candidates = [];
-
       for (let a = 0; a < areas.length; a++) {
         const ar = areas[a];
 
-        // If A-mode and player is below: expand A1/A2 detection radius a lot
-        let r = ar.r;
+        // If A-mode and player is below: expand A1/A2 radius
         let r2 = ar.r2;
-
         if (!isBMode && isBelow && (ar.value === 1 || ar.value === 2)) {
           const rr = ar.r + A_BELOW_BONUS;
-          r = rr;
           r2 = rr * rr;
         }
 
         const dx = pLoc.x - ar.center.x;
         const dz = pLoc.z - ar.center.z;
         const d2 = dx * dx + dz * dz;
+        if (d2 > r2) continue;
 
-        if (d2 <= r2) {
-          let score = d2;
+        // Score = inside distance + slight bias for being near storm
+        let score = d2 + distSqToStorm * 0.15;
 
-          // Strong bias: below => A1/A2 win most of the time
-          if (!isBMode && isBelow && (ar.value === 1 || ar.value === 2)) {
-            score *= 0.20;
-          }
-
-          candidates.push({ idx: a, score });
+        // Strong bias: below => A1/A2 win
+        if (!isBMode && isBelow && (ar.value === 1 || ar.value === 2)) {
+          score *= 0.20;
         }
-      }
 
-      if (!candidates.length) continue;
-
-      // pick best inside-candidate for this player
-      let bestIdx = candidates[0].idx;
-      let bestScore = candidates[0].score;
-      for (let c = 1; c < candidates.length; c++) {
-        if (candidates[c].score < bestScore) {
-          bestScore = candidates[c].score;
-          bestIdx = candidates[c].idx;
+        // Best overall
+        if (score < bestScore) {
+          bestScore = score;
+          bestPlayer = pl;
+          bestAreaIdx = a;
         }
-      }
 
-      const globalScore = bestScore + distSqToStorm * 0.15;
-
-      if (!bestGlobal || globalScore < bestGlobal.globalScore) {
-        bestGlobal = { player: pl, candidates, bestIdx, globalScore };
+        // Best alternative (different tentacle)
+        if (ar.value !== rep.lastValue && score < bestAltScore) {
+          bestAltScore = score;
+          bestAltIdx = a;
+        }
       }
     }
 
-    if (!bestGlobal) continue;
+    if (!bestPlayer || bestAreaIdx === -1) continue;
 
-    // --- repetition limiter: only twice in a row per tentacle value ---
-    const rep = repeatState.get(id) ?? { lastValue: -1, streak: 0 };
-
-    let chosenIdx = bestGlobal.bestIdx;
+    // repetition limiter: allow two in a row, switch on third
+    let chosenIdx = bestAreaIdx;
     let chosenValue = areas[chosenIdx].value;
 
     if (rep.lastValue === chosenValue && rep.streak >= MAX_SAME_TENTACLE_STREAK) {
-      // Force a switch: prefer other valid inside-zone candidates, else pick
-      // the closest different area center, else pick a random different area.
-      let altIdx = -1;
-      let altScore = 1e30;
-
-      // Try other inside-zone candidates first
-      for (let c = 0; c < bestGlobal.candidates.length; c++) {
-        const ci = bestGlobal.candidates[c].idx;
-        const cv = areas[ci].value;
-        if (cv === rep.lastValue) continue;
-
-        const sc = bestGlobal.candidates[c].score;
-        if (sc < altScore) {
-          altScore = sc;
-          altIdx = ci;
-        }
-      }
-
-      // If none inside, pick closest different area center
-      if (altIdx === -1) {
-        const pLoc = bestGlobal.player.location;
-        let bestD2 = 1e30;
-        let bestAlt = -1;
-
-        for (let a = 0; a < areas.length; a++) {
-          const v = areas[a].value;
-          if (v === rep.lastValue) continue;
-
-          const d2 = distSqXZ(pLoc, areas[a].center);
-          if (d2 < bestD2) {
-            bestD2 = d2;
-            bestAlt = a;
-          }
-        }
-
-        if (bestAlt !== -1) altIdx = bestAlt;
-      }
-
-      // As a final fallback, pick any other area at random
-      if (altIdx === -1) {
-        const choices = [];
-        for (let a = 0; a < areas.length; a++) {
-          if (areas[a].value === rep.lastValue) continue;
-          choices.push(a);
-        }
-        if (choices.length) altIdx = choices[Math.floor(Math.random() * choices.length)];
-      }
-
-      if (altIdx !== -1) {
-        chosenIdx = altIdx;
+      if (bestAltIdx !== -1) {
+        chosenIdx = bestAltIdx;
         chosenValue = areas[chosenIdx].value;
       }
     }
 
     const area = areas[chosenIdx];
-    const plLoc = bestGlobal.player.location;
+    const plLoc = bestPlayer.location;
 
-    // Trigger tentacle property (value)
+    // Trigger tentacle property
     setTentacleValue(storm, area.value, area.event);
 
-    // Spawn shockwave INSIDE the chosen area, near the player
+    // Spawn shockwave inside area near player (at player Y)
     try {
       const spawnPos = pickShockwavePosNearPlayer(plLoc, area.center, area.r);
-      const shock = storm.dimension.spawnEntity(SHOCKWAVE_ID, spawnPos);
+      storm.dimension.spawnEntity(SHOCKWAVE_ID, spawnPos);
 
-      // --- EXPLOSIVE FOLLOW-UP ---
-      let explPower = 2; // Aggressive default
-      if (aiAction === 1) explPower = 4; // Defensive (Big Push)
-      if (aiAction === 2) explPower = 3; // Siege (Standard)
+      // Explosion follow-up (AI-scaled)
+      let explPower = 2;
+      if (aiAction === 1) explPower = 4;
+      if (aiAction === 2) explPower = 3;
       storm.dimension.createExplosion(spawnPos, explPower, { breaksBlocks: true, source: storm });
-
-      // Facing the storm
-      try {
-        shock?.teleport?.(shock.location, { facingLocation: sLoc });
-      } catch {}
     } catch {}
 
-    // Disable after configured timeout (now 4 seconds)
+    // Schedule disable -> 0 after 5s
     scheduleDisable(storm);
 
-    // Update repetition state
+    // update repetition state
     if (rep.lastValue === chosenValue) rep.streak++;
     else { rep.lastValue = chosenValue; rep.streak = 1; }
     repeatState.set(id, rep);
 
-    // Cooldown rules:
-    // - B mode: 15s always
-    // - A mode: all A variants use same cooldown for equal frequency
-    let cooldown = B_COOLDOWN_TICKS;
+    // cooldown
+    let cooldown = COOLDOWN_B;
     if (!isBMode) {
-      cooldown = A_COOLDOWN_TICKS;
+      cooldown = (chosenValue === 1 || chosenValue === 2) ? COOLDOWN_A12 : COOLDOWN_A345;
     }
-
     nextOkTick.set(id, tick + cooldown);
   }
 }, CHECK_INTERVAL);

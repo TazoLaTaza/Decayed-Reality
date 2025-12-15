@@ -19,7 +19,7 @@ export const StormAI = {
   ACTION_SIEGE: 2,
   ACTIONS: [0, 1, 2],
 
-  // --- EXPORTED BEHAVIOR VARIABLES (Read by dragonBehavior.js) ---
+
   currentRotationBias: 0, // Degrees to offset target yaw (e.g., for orbiting)
   alertness: 0,           // Speed multiplier for rotation (0 = normal, >0 = faster)
 
@@ -274,7 +274,7 @@ export const StormAI = {
           
           switch (action) {
               case this.ACTION_AGGRESSIVE:
-                  this.alertness = 2.0;        // Turn fast
+                  this.alertness = 3.0;        // Turn fast
                   this.currentRotationBias = 0; // Charge straight
                   // Only apply Speed if we're not within STOP_DISTANCE
                   if (dist > STOP_DISTANCE) {

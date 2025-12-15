@@ -12,7 +12,12 @@
 			},
 			"bones": [
 				{
+					"name": "wither_storm",
+					"pivot": [0, 0, 0]
+				},
+				{
 					"name": "Body",
+					"parent": "wither_storm",
 					"pivot": [-6, 54, -81],
 					"rotation": [0, -90, 0]
 				},
@@ -43091,7 +43096,12 @@
 			},
 			"bones": [
 				{
+					"name": "wither_storm",
+					"pivot": [0, 0, 0]
+				},
+				{
 					"name": "Body",
+					"parent": "wither_storm",
 					"pivot": [6, 51, -81],
 					"rotation": [0, 90, 0]
 				},

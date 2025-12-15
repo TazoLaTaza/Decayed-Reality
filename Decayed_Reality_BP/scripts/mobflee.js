@@ -28,7 +28,7 @@ const FLYING_MOBS = new Set([
 
  
 const IMMUNE_MOBS = new Set([
-  "minecraft:enderman", "minecraft:armor_stand",
+  "minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir",
   "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"
 ]);
 

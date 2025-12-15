@@ -127,7 +127,7 @@
 				],
 				"2.0": [
 					"/playsound ambience.storm_fall @a[r=500]",
-					"/structure load mystructure:fake_death_structure ~-14 ~-17 ~-28 180_degrees"
+					"/structure load mystructure:fake_death_structure ~-13 ~-17 ~-29 180_degrees"
 				],
 				"5.0": [
 					"/music stop 1",

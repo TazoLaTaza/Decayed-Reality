@@ -13,21 +13,21 @@ const SCAN_STEP = 2;
 const STORM_DESTRUCTION_CONFIG = {
   classic: {
     radius: 14,
-    maxBites: 6,
+    maxBites: 3,
     columnHeight: 3,
     scanDepth: 40,
     blobRadius: 1
   },
   huge: {
     radius: 21,
-    maxBites: 8,
+    maxBites: 6,
     columnHeight: 3,
     scanDepth: 48,
     blobRadius: 2
   },
   devour: {
     radius: 28,
-    maxBites: 10,
+    maxBites: 6,
     columnHeight: 3,
     scanDepth: 56,
     blobRadius: 3

@@ -3,6 +3,7 @@ import "./customComponents/Items";
 import "./mobflee";
 import "./customComponents/blockComponents";
 import "./customComponents/bounciness";
+import "./customComponents/guidebook";
 import "./falling_block/startFalling";
 import "./beam";
 import "./WitherStormTick";

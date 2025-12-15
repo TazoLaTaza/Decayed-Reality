@@ -13,11 +13,17 @@
 				"default": "geometry.witherstorm_attack_t"
 			},
 			"animations": {
-				"attack": "animation.attack_t.emerge"
+					"attack": "animation.attack_t.emerge",
+									"attack_small": "animation.attack_t.emerge_small"
 			},
 			"scripts": {
 				"animate": [
-					"attack"
+						{
+						"attack": "!query.is_sheared"
+					},
+											{
+						"attack_small": "query.is_sheared"
+					}
 				]
 			},
 					"sound_effects": {
