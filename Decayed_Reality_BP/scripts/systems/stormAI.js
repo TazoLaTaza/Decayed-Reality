@@ -117,9 +117,33 @@ export const StormAI = {
       }
       const s_count = nearbyCount > 1 ? "SWARM" : "SOLO";
 
+      // 6. Line of Sight (Vision)
+      let s_los = "CLEAR";
+      if (nearestPlayer) {
+          const eyeLoc = { x: storm.location.x, y: storm.location.y + 5, z: storm.location.z };
+          const pLoc = { x: nearestPlayer.location.x, y: nearestPlayer.location.y + 1, z: nearestPlayer.location.z };
+          
+          const dx = pLoc.x - eyeLoc.x;
+          const dy = pLoc.y - eyeLoc.y;
+          const dz = pLoc.z - eyeLoc.z;
+          const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+          
+          if (dist > 1) { // Avoid zero-length vector
+             const dir = { x: dx/dist, y: dy/dist, z: dz/dist };
+             
+             // Raycast max distance = distance to player
+             const hit = storm.dimension.getBlockFromRay(eyeLoc, dir, { maxDistance: dist, includeLiquidBlocks: false, includePassableBlocks: false });
+             
+             if (hit) {
+                 // We hit a block before the player -> Blocked
+                 s_los = "BLOCKED";
+             }
+          }
+      }
+
       // Combine into unique State ID string
-      // e.g., "LOW_CLOSE_COMBAT_BELOW_SOLO"
-      return `${s_hp}_${s_dist}_${s_combat}_${s_vert}_${s_count}`;
+      // e.g., "LOW_CLOSE_COMBAT_BELOW_SOLO_BLOCKED"
+      return `${s_hp}_${s_dist}_${s_combat}_${s_vert}_${s_count}_${s_los}`;
   },
 
   chooseAction(storm, state) {
