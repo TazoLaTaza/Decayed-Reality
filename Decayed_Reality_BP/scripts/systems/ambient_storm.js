@@ -1,5 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
+import { StormAI } from "./stormAI.js";
 
 const CHECK_INTERVAL = 20; // ~1s
 
@@ -153,12 +154,19 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
 
   const { dragon, distSq, group } = info;
 
+  // --- AI INTEGRATION ---
+  const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0;
+  let durationMultiplier = 1.0;
+  
+  if (aiAction === 0) durationMultiplier = 0.6; // Aggressive: Chaotic wind
+  if (aiAction === 2) durationMultiplier = 0.8; // Siege: Intense
+
   // -------------- close / mid / far rings 0–700 --------------
 
   // 0–100 blocks
   if (distSq <= D_0_100_SQ) {
     // Always:
-    if (shouldPlaySound(id, "closing_ambience", tick, T_CLOSING_AMBIENCE)) {
+    if (shouldPlaySound(id, "closing_ambience", tick, T_CLOSING_AMBIENCE * durationMultiplier)) {
       try {
         player.runCommandAsync("playsound mob.wither_storm.closing_ambience_no3d @s");
       } catch {}
@@ -166,14 +174,14 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
 
     // Extra close wind by mode
     if (group === "devour") {
-      if (shouldPlaySound(id, "very_close_wind_devour", tick, T_VERY_CLOSE_WIND_DEVOUR)) {
+      if (shouldPlaySound(id, "very_close_wind_devour", tick, T_VERY_CLOSE_WIND_DEVOUR * durationMultiplier)) {
         try {
           player.runCommandAsync("playsound ambience.close_wind_very_close_devour_no3d @s");
         } catch {}
       }
     } else {
       // classic or huge (or unknown -> treat as destroyer)
-      if (shouldPlaySound(id, "very_close_wind_destroyer", tick, T_VERY_CLOSE_WIND_DESTROYER)) {
+      if (shouldPlaySound(id, "very_close_wind_destroyer", tick, T_VERY_CLOSE_WIND_DESTROYER * durationMultiplier)) {
         try {
           player.runCommandAsync("playsound ambience.close_wind_very_close_destroyer_no3d @s");
         } catch {}
@@ -183,21 +191,21 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
 
   // 100–150 blocks
   if (distSq > D_0_100_SQ && distSq <= D_0_150_SQ) {
-    if (shouldPlaySound(id, "close_ambience", tick, T_CLOSE_AMBIENCE)) {
+    if (shouldPlaySound(id, "close_ambience", tick, T_CLOSE_AMBIENCE * durationMultiplier)) {
       try {
         player.runCommandAsync("playsound mob.wither_storm.close_ambience_no3d @s");
       } catch {}
     }
 
     if (group === "devour") {
-      if (shouldPlaySound(id, "close_wind_devour", tick, T_CLOSE_WIND_DEVOUR)) {
+      if (shouldPlaySound(id, "close_wind_devour", tick, T_CLOSE_WIND_DEVOUR * durationMultiplier)) {
         try {
           player.runCommandAsync("playsound ambience.close_wind_close_devour_no3d @s");
         } catch {}
       }
     } else {
       // classic or huge
-      if (shouldPlaySound(id, "close_wind_destroyer", tick, T_CLOSE_WIND_DESTROYER)) {
+      if (shouldPlaySound(id, "close_wind_destroyer", tick, T_CLOSE_WIND_DESTROYER * durationMultiplier)) {
         try {
           player.runCommandAsync("playsound ambience.close_wind_close_destroyer_no3d @s");
         } catch {}
@@ -207,7 +215,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
 
   // 150–200 blocks
   if (distSq > D_0_150_SQ && distSq <= D_0_200_SQ) {
-    if (shouldPlaySound(id, "mid_wind", tick, T_MID_WIND)) {
+    if (shouldPlaySound(id, "mid_wind", tick, T_MID_WIND * durationMultiplier)) {
       try {
         player.runCommandAsync("playsound ambience.mid_wind_no3d @s");
       } catch {}
@@ -216,7 +224,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
 
   // 200–300 blocks
   if (distSq > D_0_200_SQ && distSq <= D_0_300_SQ) {
-    if (shouldPlaySound(id, "far_ambience", tick, T_FAR_AMBIENCE)) {
+    if (shouldPlaySound(id, "far_ambience", tick, T_FAR_AMBIENCE * durationMultiplier)) {
       try {
         player.runCommandAsync("playsound mob.wither_storm.far_ambience_no3d @s");
       } catch {}
@@ -225,7 +233,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
 
   // 200–500 blocks: far wind
   if (distSq > D_0_200_SQ && distSq <= D_0_500_SQ) {
-    if (shouldPlaySound(id, "far_wind", tick, T_FAR_WIND)) {
+    if (shouldPlaySound(id, "far_wind", tick, T_FAR_WIND * durationMultiplier)) {
       try {
         player.runCommandAsync("playsound ambience.far_wind_no3d @s");
       } catch {}
@@ -235,7 +243,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
   // 300–700 blocks: devour thunder + storm whispers (mode-specific)
   if (distSq > D_0_300_SQ && distSq <= D_0_700_SQ) {
     if (group === "devour") {
-      if (shouldPlaySound(id, "devour_thunder", tick, T_DEVOUR_THUNDER)) {
+      if (shouldPlaySound(id, "devour_thunder", tick, T_DEVOUR_THUNDER * durationMultiplier)) {
         try {
           player.runCommandAsync("playsound ambience.devour_thunder_no3d @s");
         } catch {}
@@ -244,7 +252,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
 
     // storm_whispers for huge AND devour
     if (group === "huge" || group === "devour") {
-      if (shouldPlaySound(id, "storm_whispers", tick, T_STORM_WHISPERS)) {
+      if (shouldPlaySound(id, "storm_whispers", tick, T_STORM_WHISPERS * durationMultiplier)) {
         try {
           player.runCommandAsync("playsound ambience.storm_whispers_no3d @s");
         } catch {}

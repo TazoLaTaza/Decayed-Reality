@@ -6,10 +6,10 @@ export const StormAI = {
   LEARNING_RATE: 0.2,    // Alpha: How much recent results override old beliefs
   DISCOUNT_FACTOR: 0.9,  // Gamma: Importance of future rewards
   
-  // Epsilon Decay Settings
-  START_EPSILON: 0.5,    // Start: 50% random exploration
-  MIN_EPSILON: 0.05,     // End: 5% minimum randomness
-  DECAY_RATE: 0.98,      // Multiplier per decision step
+  // Softmax (Boltzmann) Temperature Settings
+  START_TEMP: 2.0,       // High Temp = High Randomness (Hot)
+  MIN_TEMP: 0.1,         // Low Temp = High Strategy (Cold)
+  COOLING_RATE: 0.995,   // Cooldown per decision
   
   DECISION_INTERVAL: 60, // 3 Seconds per decision
   
@@ -123,34 +123,37 @@ export const StormAI = {
   },
 
   chooseAction(storm, state) {
-      // 1. Fetch current Epsilon (or init)
-      let epsilon = storm.getDynamicProperty("q_epsilon");
-      if (epsilon === undefined) epsilon = this.START_EPSILON;
+      // 1. Fetch current Temperature (or init)
+      let temp = storm.getDynamicProperty("q_temp");
+      if (temp === undefined) temp = this.START_TEMP;
 
-      let chosenAction;
+      // 2. Calculate Softmax Probabilities
+      // P(a) = exp(Q(a)/T) / Sum(exp(Q(i)/T))
+      
+      const qValues = this.ACTIONS.map(a => this.getQValue(storm, state, a));
+      
+      // Safety: Subtract max Q to prevent overflow (exp(100) is huge)
+      const maxQ = Math.max(...qValues);
+      const exps = qValues.map(q => Math.exp((q - maxQ) / temp));
+      const sumExps = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map(e => e / sumExps);
 
-      // 2. Exploration vs Exploitation
-      if (Math.random() < epsilon) {
-          // Explore: Random
-          chosenAction = this.ACTIONS[Math.floor(Math.random() * this.ACTIONS.length)];
-      } else {
-          // Exploit: Pick best Q-Value
-          let bestAction = this.ACTION_AGGRESSIVE;
-          let maxQ = -99999;
+      // 3. Weighted Random Selection (Roulette Wheel)
+      const rand = Math.random();
+      let cumulative = 0;
+      let chosenAction = this.ACTIONS[0];
 
-          for (const action of this.ACTIONS) {
-              const q = this.getQValue(storm, state, action);
-              if (q > maxQ) {
-                  maxQ = q;
-                  bestAction = action;
-              }
+      for (let i = 0; i < this.ACTIONS.length; i++) {
+          cumulative += probs[i];
+          if (rand <= cumulative) {
+              chosenAction = this.ACTIONS[i];
+              break;
           }
-          chosenAction = bestAction;
       }
 
-      // 3. Decay and Save
-      const nextEpsilon = Math.max(this.MIN_EPSILON, epsilon * this.DECAY_RATE);
-      storm.setDynamicProperty("q_epsilon", nextEpsilon);
+      // 4. Cool Down and Save
+      const nextTemp = Math.max(this.MIN_TEMP, temp * this.COOLING_RATE);
+      storm.setDynamicProperty("q_temp", nextTemp);
 
       return chosenAction;
   },
