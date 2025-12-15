@@ -6,7 +6,6 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
-			"runtime_identifier": "minecraft:armor_stand",
 			"animations": {
 				"crater_loading_formidi": "animation.crater_loading_formidi"
 			},
@@ -23,7 +22,7 @@
 				"minecraft:explode": {
 					"fuse_length": 0,
 					"fuse_lit": true,
-					"power": 5,
+					"power": 15,
 					"causes_fire": true
 				}
 			},
@@ -165,7 +164,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"camerashake add @a[r=255] 0.3 5 positional","structure load formidibomb_crater ~-64~-63~-64"
+						"camerashake add @a[r=255] 0.3 5 positional"
 					]
 				}
 			},

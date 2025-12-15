@@ -95,21 +95,17 @@ function tryBuildStormAtCore(coreBlock, player) {
   // We have a valid structure → spawn commanded wither
   const spawnLoc = centerBelow.location;
   let entity;
+    try {
+    player.runCommand(
+      "execute as @a[r=60] run music play music.commanded_born_theme 1 0 play_once"
+    );
+  } catch {}
   try {
     entity = dim.spawnEntity("decayed:commanded_wither", spawnLoc);
   } catch (e) {
     console.error("Failed to spawn commanded wither:", e);
     return false;
   }
-
-  // -------------------------------
-  // NEW: Play born theme (60-block radius)
-  // -------------------------------
-  try {
-    player.runCommandAsync(
-      "execute as @a[r=60] run music play music.commanded_born_theme 1 0 play_once"
-    );
-  } catch {}
 
   // Clear core, base, skulls, and arms
   try {

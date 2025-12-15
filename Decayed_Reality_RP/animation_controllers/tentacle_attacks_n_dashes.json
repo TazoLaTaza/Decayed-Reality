@@ -80,6 +80,58 @@
           "blend_transition": 2
         }
       }
+    },
+        "controller.animation.wither_storm.dash": {
+      "initial_state": "none",
+      "states": {
+        "none": {
+          "transitions": [
+            {
+              "dash_front": "v.dash == 'front'"
+            },
+            {
+              "dash_right": "v.dash == 'right'"
+            },
+            {
+              "dash_left": "v.dash == 'left'"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "dash_front": {
+          "animations": [
+            "glide_forward"
+          ],
+          "transitions": [
+            {
+              "none": "v.dash == 'none'"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "dash_right": {
+          "animations": [
+            "glide_right"
+          ],
+          "transitions": [
+            {
+              "none": "v.dash == 'none'"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "dash_left": {
+          "animations": [
+            "glide_left"
+          ],
+          "transitions": [
+            {
+              "none": "v.dash == 'none'"
+            }
+          ],
+          "blend_transition": 1
+        }
+      }
     }
   }
 }

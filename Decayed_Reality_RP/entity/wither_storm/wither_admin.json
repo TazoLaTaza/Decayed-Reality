@@ -47,6 +47,7 @@
 			"scripts": {
 				"scale": "2.5",
 				"pre_animation": [
+				    "variable.dash = query.property('decayed:dash');",
 					"variable.death_ticks = query.property('decayed:death');",
 					"variable.death_effect_duration = 240.0;",
 					"variable.death_alpha = (1.0 - (variable.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
@@ -79,6 +80,7 @@
 					"c_wind_ambience",
 					"c_wither_misc",
 					"c_wither_stages",
+					"c_dash",
 					"tentacles_idle",
 					"particle"
 				],
@@ -89,7 +91,7 @@
 				"c_wither_shoot": "controller.animation.wither_shoot",
 				"c_wither_stages": "controller.animation.wither_admin_stages",
 				"c_wither_anims": "controller.animation.wither_admin.anims",
-
+				"c_dash": "controller.animation.wither_storm.dash",
 
 				"c_wither_ambience": "controller.animation.wither_admin.ambience",
 				"c_wind_ambience": "controller.animation.wind_ambience",
@@ -107,9 +109,6 @@
 				"wind_ambience_close": "animation.wind_ambience_close",
 				"wind_ambience_near": "animation.wind_ambience_near",
 				"wind_ambience_far": "animation.wind_ambience_far",
-				"devour_thunder": "animation.devour_thunder",
-				"wind_destroyer_ambience": "animation.wind_destroyer_ambience",
-				"wind_devour_ambience": "animation.wind_devour_ambience",
 				
 
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
@@ -124,8 +123,10 @@
 				"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"shoot_end": "animation.commanded_wither.shoot_end",
 
+				"glide_forward": "animation.wither_admin.glide_forward",
 				"glide_left": "animation.wither_admin.glide_left",
 				"glide_right": "animation.wither_admin.glide_right",
+
 				"fly": "animation.wither_admin.fly",
 				"still": "animation.wither_admin.still",
 
@@ -192,6 +193,7 @@
 				"wither_admin_smoke": "decayed:wither_admin_smoke",
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"tractor_beam": "decayed:tractor_beam_admin",
+			    "decay_aura": "decayed:decay_aura",
 				"break_eye": "decayed:eye_broken",
 				"wither_glow": "decayed:wither_glow",
 				"eye_wither_glow": "decayed:eye_wither_glow",

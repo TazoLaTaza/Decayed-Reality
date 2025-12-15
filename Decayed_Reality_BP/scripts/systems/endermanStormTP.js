@@ -1,88 +1,204 @@
-import { system } from "@minecraft/server";
-import { cache } from "./cache";
+// endermanStormTP — optimized + critical health tag + is_sheared angry gate
 
-function getRandomValue(range) {
+import { system } from "@minecraft/server";
+import { cache } from "./cache.js";
+
+// -------------------- TUNING --------------------
+const EVENT_ID = "enderman:tp";
+const PULSE_BLOCK = "decayed:pulse";
+
+const RANGE = 17;              // random offset around storm
+const STICKY_TELEPORTS = 4;    // how many extra "hold position" teleports
+const STICKY_STEP = 5;         // ticks between extra teleports (4 * 5 = 20 ticks)
+
+const REMOVE_PULSE_DELAY = 20; // 1s
+const AFTER_DELAY = 20;        // 1s after spawn
+
+const CRITICAL_HP = 400;
+const CRITICAL_TAG = "critical_health";
+
+// Storm variants to ignore (your old filter)
+const IGNORE_VARIANTS = new Set([0, 13, 14, 15]);
+
+// ---- random flesh in mainhand (after TP finishes) ----
+const fleshVariants = [
+  "decayed:storm_flesh_a",
+  "decayed:storm_flesh_b",
+  "decayed:storm_flesh_c",
+  "decayed:storm_flesh_d",
+  "decayed:storm_flesh_e",
+  "decayed:storm_flesh_f",
+  "decayed:storm_flesh_g"
+];
+
+const pick = fleshVariants[Math.floor(Math.random() * fleshVariants.length)];
+
+try {
+  entity.runCommandAsync(`replaceitem entity @s slot.weapon.mainhand 0 ${pick} 1`);
+} catch {}
+
+
+// -------------------- SMALL HELPERS --------------------
+function irand(range) {
+  // [-range, +range]
   return Math.floor(Math.random() * (range * 2 + 1)) - range;
 }
 
-function removeBlockAfterDelay(block) {
-  if (!block) return;
-
-  system.runTimeout(() => {
-    try {
-      const blockLocation = block.location;
-      const blockToRemove = block.dimension.getBlock(blockLocation);
-      if (blockToRemove) {
-        blockToRemove.setType("minecraft:air");
-      }
-    } catch (error) {
-      console.error(`Failed to remove block: ${error}`);
-    }
-  }, 20);
+function floorBlockPos(v) {
+  return { x: Math.floor(v.x), y: Math.floor(v.y), z: Math.floor(v.z) };
 }
 
-system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) => {
-  if (id !== "enderman:tp" || !entity || !entity.isValid?.()) return;
-
-  let storm = null;
+function hasShearedComponentTrue(entity) {
+  // “angry endermen” = has minecraft:is_sheared
+  // If it’s a boolean component, require it to be true.
   try {
-    storm = cache.dragons.find(dragon => {
-      try {
-        if (!dragon || !dragon.isValid?.()) return false;
-        const variantComponent = dragon.getComponent("minecraft:variant");
-        if (!variantComponent) return false;
-        const variant = variantComponent.value;
-        return ![0, 13, 14, 15].includes(variant);
-      } catch {
-        return false;
-      }
-    });
+    const c = entity.getComponent("minecraft:is_sheared");
+    if (!c) return false;
+    // Some boolean components expose .value
+    if (typeof c.value === "boolean") return c.value === true;
+    return true;
   } catch {
-    storm = null;
+    return false;
+  }
+}
+
+function isWitherStormDragon(dragon) {
+  if (!dragon || !dragon.isValid?.()) return false;
+  if (dragon.typeId !== "minecraft:ender_dragon") return false;
+
+  try {
+    const variant = dragon.getComponent("minecraft:variant")?.value ?? 0;
+    if (IGNORE_VARIANTS.has(variant)) return false;
+
+    // If you use skin_id to mark Wither Storm, keep it strict:
+    const skin = dragon.getComponent("minecraft:skin_id")?.value ?? 0;
+    if (skin !== 1 && skin !== 3) return false;
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function updateCriticalHealthTag(storm) {
+  try {
+    const hp = storm.getComponent("minecraft:health");
+    if (!hp) return;
+
+    const cur = hp.currentValue ?? hp.value ?? 0;
+    if (cur < CRITICAL_HP) {
+      if (!storm.hasTag(CRITICAL_TAG)) storm.addTag(CRITICAL_TAG);
+    } else {
+      if (storm.hasTag(CRITICAL_TAG)) storm.removeTag(CRITICAL_TAG);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function removeBlockAfterDelay(dim, pos) {
+  system.runTimeout(() => {
+    try {
+      const b = dim.getBlock(pos);
+      if (b) b.setType("minecraft:air");
+    } catch {
+      // ignore
+    }
+  }, REMOVE_PULSE_DELAY);
+}
+
+// -------------------- STORM CACHE --------------------
+// Cached best storm reference (updated out-of-band)
+let cachedStorm = null;
+
+// Refresh storm ref + health tag every ~1s (cache itself refreshes every 20 ticks) :contentReference[oaicite:0]{index=0}
+system.runInterval(() => {
+  const dragons = cache.dragons ?? [];
+  let found = null;
+
+  for (let i = 0; i < dragons.length; i++) {
+    const d = dragons[i];
+    if (isWitherStormDragon(d)) {
+      found = d;
+      break;
+    }
   }
 
-  if (!storm) return;
+  cachedStorm = found;
 
-  const range = 17;
-  const targetLocation = {
-    x: storm.location.x + getRandomValue(range),
-    y: storm.location.y + getRandomValue(range),
-    z: storm.location.z + getRandomValue(range)
+  if (cachedStorm) updateCriticalHealthTag(cachedStorm);
+}, 20);
+
+// -------------------- MAIN EVENT --------------------
+system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) => {
+  if (id !== EVENT_ID) return;
+  if (!entity || !entity.isValid?.()) return;
+
+  // Only “angry endermen” (your rule): minecraft:is_sheared component
+  if (!hasShearedComponentTrue(entity)) return;
+
+  const storm = cachedStorm;
+  if (!storm || !storm.isValid?.()) return;
+
+  const sLoc = storm.location;
+
+  // Random point near storm
+  const target = {
+    x: sLoc.x + irand(RANGE),
+    y: sLoc.y + irand(RANGE),
+    z: sLoc.z + irand(RANGE)
   };
 
+  const dim = entity.dimension;
+
   try {
-    entity.teleport(targetLocation);
-    const block = entity.dimension.getBlock(targetLocation);
-    if (block) {
-      block.setType("decayed:pulse");
-      removeBlockAfterDelay(block);
+    // 1) Teleport immediately
+    entity.teleport(target);
+
+    // 2) Place pulse block at floored block pos (avoid weird fractional lookups)
+    const blockPos = floorBlockPos(target);
+    try {
+      const b = dim.getBlock(blockPos);
+      if (b) {
+        b.setType(PULSE_BLOCK);
+        removeBlockAfterDelay(dim, blockPos);
+      }
+    } catch {
+      // ignore
     }
 
-    const intervalId = system.runInterval(() => {
-      try {
-        if (!entity || !entity.isValid?.()) {
-          system.clearRun(intervalId);
-          return;
+    for (let k = 1; k <= STICKY_TELEPORTS; k++) {
+      system.runTimeout(() => {
+        try {
+          if (entity && entity.isValid?.()) entity.teleport(target);
+        } catch {
+          // ignore
         }
-        entity.teleport(targetLocation);
-      } catch {
-        system.clearRun(intervalId);
-      }
-    }, 5);
+      }, k * STICKY_STEP);
+    }
 
-    system.runTimeout(() => {
-      system.clearRun(intervalId);
-      try {
-        entity.runCommand("/particle decayed:enderman_halo ~ ~1.5 ~");
-        entity.runCommand("/spreadplayers ~ ~ 10 31 @s");
-        entity.runCommand("/damage @e[type=ender_dragon,c=1] 10 entity_attack entity @p");
-        entity.runCommand("/playsound mob.wither.hurt @a[r=100]");
-        entity.runCommand("/playsound mob.wither_storm.shield @a[r=100]");
-      } catch (commandError) {
-        console.error(`Failed to run command: ${commandError}`);
-      }
-    }, 20);
-  } catch (error) {
-    console.error(`Teleport or block placement failed: ${error}`);
+    // 4) After 1s: effects + spread + damage + sounds
+   system.runTimeout(() => {
+  try {
+    if (!entity || !entity.isValid?.()) return;
+
+    entity.runCommandAsync(`function enderman_hatred_attack`);
+
+    // ---- random flesh in mainhand (after TP finishes) ----
+    const fleshVariants = [
+      "decayed:storm_flesh_a",
+      "decayed:storm_flesh_b",
+      "decayed:storm_flesh_c",
+      "decayed:storm_flesh_d",
+      "decayed:storm_flesh_e",
+      "decayed:storm_flesh_f",
+      "decayed:storm_flesh_g"
+    ];
+    const pick = fleshVariants[Math.floor(Math.random() * fleshVariants.length)];
+    entity.runCommandAsync(`replaceitem entity @s slot.weapon.mainhand 0 ${pick} 1`);
+  } catch {}
+}, AFTER_DELAY);
+  } catch (e) {
+    console.error(`endermanStormTP failed: ${e}`);
   }
 });

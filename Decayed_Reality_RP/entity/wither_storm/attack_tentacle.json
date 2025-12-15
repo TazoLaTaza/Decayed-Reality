@@ -7,7 +7,7 @@
 				"default": "entity_emissive_alpha"
 			},
 			"textures": {
-				"default": "textures/entity/wither_storm_body/attack_tentacle"
+				"default": "textures/entity/wither_storm_body/wither_storm_night"
 			},
 			"geometry": {
 				"default": "geometry.witherstorm_attack_t"
@@ -20,8 +20,11 @@
 					"attack"
 				]
 			},
+					"sound_effects": {
+				"whack": "wither.tentacle_whack"
+		},
 			"render_controllers": [
-				"controller.render.giant_magma_golem"
+				"controller.render.default"
 			]
 		}
 	}

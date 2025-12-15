@@ -36,8 +36,8 @@ const ASSEMBLY_SPEED = 0.4;
 const MAX_SCAN_DEPTH = 128;
 
 // cluster count per event
-const MIN_BLOCKS_PER_EVENT = 4;
-const MAX_BLOCKS_PER_EVENT = 12;
+const MIN_BLOCKS_PER_EVENT = 2;
+const MAX_BLOCKS_PER_EVENT = 6;
 
 const IGNORED = [
   "minecraft:air",

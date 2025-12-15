@@ -4,8 +4,8 @@ import { Vec3 } from "./utils/Vec3.js";
 import { clusterHierarchy } from "./systems/clusterData.js";
 import { StormAI } from "./systems/stormAI.js";
 
-const SHORT_DURATION_THRESHOLD = 15;
-const LONG_DURATION_THRESHOLD = 20;
+const SHORT_DURATION_THRESHOLD = 4;
+const LONG_DURATION_THRESHOLD = 6;
 const MAX_BEAM_DISTANCE = 60;
 const BEAM_TICK_INTERVAL = 2; // Spread heavy scans across ticks
 const CHUNK_RADIUS = 1;

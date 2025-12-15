@@ -751,7 +751,7 @@
 			"sounds": [
 					{
 					"name": "sounds/wither_storm/ambience/shockwave",
-					"volume": 10.3,
+					"volume": 2.3,
 				    "is3D": false
 				}
 			]
@@ -911,27 +911,27 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_1",
-					"volume": 30.8
+					"volume": 3.8
 				},
 				{
 					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_2",
-					"volume": 30.8
+					"volume": 3.8
 				},
 				{
 					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_3",
-					"volume": 30.8
+					"volume": 3.8
 				},
 				{
 					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_4",
-					"volume": 30.8
+					"volume": 3.8
 				},
 				{
 					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_5",
-					"volume": 30.8
+					"volume": 3.8
 				},
 				{
 					"name": "sounds/wither_storm/whoosh/wither_metalic_whoosh_6",
-					"volume": 30.8
+					"volume": 3.8
 				}
 			]
 		},
@@ -940,7 +940,8 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/destroyer_birth",
-					"is3D": false
+					"is3D": false,
+					"volume": 2.8
 				}
 			]
 		},
@@ -1296,33 +1297,33 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 1.3,
+					"volume": 0.8,
 					"pitch": 0.8,
 					"is3D": false,
 					"stream": true
 				},
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 1.3,
+					"volume": 0.8,
 					"pitch": 0.9,
 					"is3D": false,
 					"stream": true
 				},
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 1.3,
+					"volume": 0.8,
 					"is3D": false
 				},
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 1.3,
+					"volume": 0.8,
 					"pitch": 1.1,
 					"is3D": false,
 					"stream": true
 				},
 				{
 					"name": "sounds/wither_storm/witheradmin_transform",
-					"volume": 1.3,
+					"volume": 0.8,
 					"pitch": 1.2,
 					"is3D": false,
 					"stream": true

@@ -31,7 +31,7 @@ const FAR_TENSION_INTERVAL_TICKS = 4600;  // 3 minutes
 
 // ---------------------- VERTICAL GATE (ANTI-CAVE MUSIC) ----------------------
 // If the player is too far below the storm/wither Y, we treat them as out of range
-const MUSIC_MAX_BELOW = 50; // set to 30 if you want "30+ blocks below = silent"
+const MUSIC_MAX_BELOW = 60; // set to 30 if you want "30+ blocks below = silent"
 const MUSIC_MAX_ABOVE = 120; // optional cap above (usually harmless)
 
 // ---------------------- STATE ----------------------
