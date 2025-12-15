@@ -1,5 +1,6 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache";
+import { StormAI } from "./stormAI.js";
 
 const TICK_INTERVAL = 2;
 const TERRAIN_SCAN_INTERVAL = 6; // Cache terrain reads to avoid hammering block lookups
@@ -75,7 +76,7 @@ function hasSolidAtDepthArea(dimension, center, yOffset, radius) {
   return false;
 }
 
-function computeDynamicAltitudeDelta(dragon, dim) {
+function computeDynamicAltitudeDelta(dragon, dim, aiAction = 0) {
   const loc = dragon.location;
 
   // Precompute solids at the depths we care about
@@ -124,6 +125,10 @@ function computeDynamicAltitudeDelta(dragon, dim) {
     // DEVOUR: even higher bias
     deltaY += 0.25;
   }
+
+  // --- AI INTEGRATION ---
+  if (aiAction === 2) deltaY += 0.8; // Siege: Fly High
+  if (aiAction === 0) deltaY -= 0.3; // Aggressive: Fly Low
 
   return deltaY;
 }
@@ -220,13 +225,16 @@ system.runInterval(() => {
 
     const loc = dragon.location;
 
+    // --- AI INTEGRATION ---
+    const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0;
+
     // 1) Dynamic altitude vs terrain (authoritative vertical correction)
     let deltaY = 0;
     const cached = altitudeCache.get(id);
 
     if (!cached || tick - cached.tick >= TERRAIN_SCAN_INTERVAL) {
       try {
-        deltaY = computeDynamicAltitudeDelta(dragon, dim);
+        deltaY = computeDynamicAltitudeDelta(dragon, dim, aiAction);
       } catch {
         deltaY = 0;
       }
@@ -243,6 +251,15 @@ system.runInterval(() => {
       hoverDY = hover.dY;
       hoverDX = hover.dX;
     } catch {}
+
+    // Apply AI Modifiers to Hover
+    if (aiAction === 1) { // Defensive: Evasive
+        hoverDY *= 1.5;
+        hoverDX *= 1.5;
+    } else if (aiAction === 2) { // Siege: Steady
+        hoverDY *= 0.5;
+        hoverDX *= 0.5;
+    }
 
     const finalDY = deltaY + hoverDY;
     const finalDX = hoverDX;
