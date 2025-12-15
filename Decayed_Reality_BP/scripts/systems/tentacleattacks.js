@@ -305,12 +305,33 @@ system.runInterval(() => {
 
     const wLoc = w.location;
 
+    // --- AI INTEGRATION ---
+    const aiAction = w.getDynamicProperty("q_last_action") ?? 0;
+    let maxDist = 10; 
+    let cooldown = 20 * 15;
+    let explPower = 2;
+
+    if (aiAction === 0) { // Aggressive: Rapid Fire
+        maxDist = 15;
+        cooldown = 20 * 5;
+        explPower = 2;
+    } else if (aiAction === 2) { // Siege: Point Defense
+        maxDist = 5;
+        cooldown = 20 * 15;
+        explPower = 3;
+    } else if (aiAction === 1) { // Defensive: Nuke
+        maxDist = 10;
+        cooldown = 20 * 10;
+        explPower = 4;
+    }
+    
+    const maxDistSq = maxDist * maxDist;
+
     const players = cache.players ?? [];
     if (!players.length) continue;
 
     let bestPlayer = null;
     let bestDistSq = 1e30;
-    const MAX_DISTANCE_SQ = (25 * 0.4) ** 2; // 60% radius reduction (keeping 40%)
 
     for (const p of players) {
       if (!p || !p.isValid?.()) continue;
@@ -321,7 +342,7 @@ system.runInterval(() => {
       if (dy < -MAX_BELOW || dy > MAX_ABOVE) continue;
 
       const distSq = distSqXZ(pLoc, wLoc);
-      if (distSq > MAX_DISTANCE_SQ) continue; // 60% radius reduction
+      if (distSq > maxDistSq) continue; 
       if (distSq < bestDistSq) {
         bestDistSq = distSq;
         bestPlayer = p;
@@ -334,10 +355,10 @@ system.runInterval(() => {
     spawnSmallTentacle(w.dimension, plLoc);
 
     try {
-      w.dimension.createExplosion(plLoc, 2, { breaksBlocks: true, source: w });
+      w.dimension.createExplosion(plLoc, explPower, { breaksBlocks: true, source: w });
     } catch {}
 
-    witherTentacleOkTick.set(id, tick + (20 * 15)); // 15 seconds cooldown for commanded withers
+    witherTentacleOkTick.set(id, tick + cooldown); 
   }
 
   // 3) DRAGON AREA TENTACLES (A/B mode) + shockwave spawn

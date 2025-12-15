@@ -1,5 +1,8 @@
 import { system } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "./cache";
+import { StormAI } from "./stormAI.js";
+
+// -------------------- Severed / orbiting side dragons --------------------
 
 
 
@@ -135,6 +138,7 @@ const spawnTimes = new WeakMap();
 
 const TARGET_CACHE_TICKS = 20;
 const targetCache = new Map();
+const stalkCooldowns = new Map(); // entityId -> nextTick
 
 const MAX_DISTANCE = 90;
 const STOP_DISTANCE = 50;           // IMPORTANT: now enforced in XZ plane
@@ -321,11 +325,49 @@ system.runInterval(() => {
     const pitch = rot.x;
     const currentYaw = rot.y;
 
-    // face toward target normally
-    const faceYaw = yawToTarget(mLoc, tLoc);
+    // --- AI INTEGRATION: THE MOCKING STARE ---
+    const aiAction = mover.getDynamicProperty("q_last_action") ?? 0;
+    let isStalking = false;
 
-    // smooth rotation
-    const newYaw = stepYaw(currentYaw, faceYaw, ROTATION_SPEED);
+    if (isStormDragon && aiAction === 2 && distXZ < 50 && distXZ > 8) {
+        const headPos = { x: mLoc.x, y: mLoc.y + 5, z: mLoc.z };
+        const targetPos = { x: tLoc.x, y: tLoc.y + 1, z: tLoc.z };
+        const dx = targetPos.x - headPos.x;
+        const dy = targetPos.y - headPos.y;
+        const dz = targetPos.z - headPos.z;
+        const len = Math.sqrt(dx*dx + dy*dy + dz*dz);
+        if (len > 0) {
+             const dir = { x: dx/len, y: dy/len, z: dz/len };
+             const hit = mover.dimension.getBlockFromRay(headPos, dir, { maxDistance: len, includeLiquidBlocks: false, includePassableBlocks: false });
+             if (hit) {
+                 isStalking = true;
+                 const nextStalk = stalkCooldowns.get(mover.id) ?? 0;
+                 if (system.currentTick >= nextStalk) {
+                     const msgs = ["§c[UPSET]", "§c[GLARE]", "§c[DISAPPOINTED]"];
+                     const msg = msgs[Math.floor(Math.random() * msgs.length)];
+                     try {
+                         target.sendMessage(msg);
+                         target.playSound("mob.wither_storm.state_change_distant");
+                         mover.dimension.createExplosion(tLoc, 4, { breaksBlocks: true, source: mover });
+                     } catch {}
+                     stalkCooldowns.set(mover.id, system.currentTick + 100);
+                 }
+             }
+        }
+    }
+
+    // face toward target normally + AI Bias
+    let faceYaw = yawToTarget(mLoc, tLoc);
+    faceYaw += (StormAI.currentRotationBias ?? 0);
+
+    // smooth rotation (Slow if Stalking, otherwise AI Alertness)
+    let turnSpeed = ROTATION_SPEED + ((StormAI.alertness ?? 0) * 1.5);
+    
+    if (isStalking) {
+        turnSpeed = 0.15;
+    }
+
+    const newYaw = stepYaw(currentYaw, faceYaw, turnSpeed);
 
     // wave adds subtle yaw drift (only after immune period)
     const wavedYaw = waveAllowed ? (newYaw + waveNumber * 0.0002) : newYaw;
@@ -352,6 +394,11 @@ system.runInterval(() => {
     // OUTSIDE STOP_DISTANCE: approach
     // ---------------------------------------
     if (distXZ > STOP_DISTANCE) {
+      if (isStalking) {
+          try { mover.setRotation({ x: pitch, y: wavedYaw }); } catch {}
+          continue;
+      }
+
       let scale = (distXZ - STOP_DISTANCE) / (MAX_DISTANCE - STOP_DISTANCE);
       scale = clamp(scale, 0, 1);
 
