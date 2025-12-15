@@ -399,6 +399,11 @@
 					"position": [0, -999284, 0],
 					"scale": 0
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "decay_aura"
+				}
 			}
 		},
 		"animation.commanded_wither_idle_destroyer_storm": {
@@ -890,7 +895,8 @@
 			},
 			"particle_effects": {
 				"0.0": {
-					"effect": "decay_aura"
+					"effect": "decay_aura",
+					"locator": "absorption"
 				}
 			}
 		},

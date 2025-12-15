@@ -78,7 +78,7 @@
 				],
 				"volume": 0.9
 			},
-			"decayed:flaming_wither_skull_enginner": {
+			"decayed:flaming_wither_skull_engineer": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"
 				},

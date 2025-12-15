@@ -1,6 +1,5 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache";
-import { StormAI } from "./stormAI.js";
 
 // -------------------- Severed / orbiting side dragons --------------------
 
@@ -243,7 +242,7 @@ function resolveCachedTarget(dragon, players, resolver) {
   const cached = targetCache.get(id);
   if (cached && now - cached.tick < TARGET_CACHE_TICKS) {
     const candidate = cached.result;
-    if (candidate?.entity.isValid?.()) {
+    if (candidate?.entity?.isValid?.()) {
       return candidate;
     }
   }
@@ -347,7 +346,7 @@ function findNearestPlayer(entity, players) {
 const MAX_DISTANCE = 90;
 const STOP_DISTANCE = 50;
 const MOVE_AMOUNT = 0.36;
-const BASE_ROTATION_SPEED = 0.7; // degrees per tick
+const ROTATION_SPEED = 0.7; // degrees per tick
 const PURSUE_TICK_INTERVAL = 2;
 const RAGE_STOP_DISTANCE = 100;
 
@@ -371,7 +370,7 @@ system.runInterval(() => {
     }
   }
 
-  // Commanded withers
+  // Commanded withers use the same "orbit" style when mark_variant is 29–38
   const commandedWithers = cache.commandedWithers ?? [];
   for (const w of commandedWithers) {
     if (!w || !w.isValid?.()) continue;
@@ -392,6 +391,9 @@ system.runInterval(() => {
 
     const isStormDragon = dragon.typeId === "minecraft:ender_dragon";
 
+    // Target selection:
+    // - Storm dragon: full amulet logic
+    // - Commanded wither: closest player only (no amulet priority)
     let targetInfo;
     if (isStormDragon) {
       targetInfo = resolveCachedTarget(dragon, players, findStormTarget);
@@ -405,38 +407,24 @@ system.runInterval(() => {
     const distSq = targetInfo.distSq;
     const dist = Math.sqrt(distSq);
 
-    // --- TARGET POSITION CALCULATION (Centralized AI) ---
-    // Use target location directly for aim calculation
-    const aimTarget = target.location;
-    
-    const dx = aimTarget.x - dragon.location.x;
-    const dz = aimTarget.z - dragon.location.z;
-    let targetYaw = (Math.atan2(-dx, dz) * 180) / Math.PI;
-
-    // Apply AI Bias (Sector Learning)
-    targetYaw += StormAI.currentRotationBias;
-
+    const dx = target.location.x - dragon.location.x;
+    const dz = target.location.z - dragon.location.z;
+    const targetYaw = (Math.atan2(-dx, dz) * 180) / Math.PI;
     const rot = dragon.getRotation();
-    const currentYaw = rot?.y ?? 0;
-    const pitch = rot?.x ?? 0;
+    const currentYaw = rot.y;
+    const pitch = rot.x;
 
     let yawDiff = ((targetYaw - currentYaw + 540) % 360) - 180;
-    
-    // DYNAMIC ROTATION SPEED (Alertness based)
-    const alertness = StormAI?.alertness ?? 0;
-    const currentSpeed = BASE_ROTATION_SPEED + (alertness * 1.5);
-
     const yawStep =
-      Math.abs(yawDiff) < currentSpeed
+      Math.abs(yawDiff) < ROTATION_SPEED
         ? yawDiff
-        : Math.sign(yawDiff) * currentSpeed;
+        : Math.sign(yawDiff) * ROTATION_SPEED;
     const newYaw = (currentYaw + yawStep + 360) % 360;
 
-    // Safety check: ensure pitch and newYaw are valid numbers
-    if (isNaN(pitch) || isNaN(newYaw)) continue;
-
+    // Rage only applies to the main storm dragon:
     const isRaging = isStormDragon && dragon.hasTag("rage");
 
+    // If raging and still far away, move straight faster and ignore orbit softening
     if (isRaging && dist > RAGE_STOP_DISTANCE) {
       const yawRad = (newYaw * Math.PI) / 180;
       const dirX = -Math.sin(yawRad);
@@ -455,15 +443,19 @@ system.runInterval(() => {
       continue;
     }
 
+    // Normal orbit-like behavior: only move when outside STOP_DISTANCE
     if (dist <= STOP_DISTANCE) {
+      // Close enough: let wave + bites + other systems handle fine movement
       dragon.setRotation({ x: pitch, y: newYaw });
       continue;
     }
 
+    // Distance-based speed scaling for cinematic approach
     let scale = (dist - STOP_DISTANCE) / (MAX_DISTANCE - STOP_DISTANCE);
     if (scale < 0) scale = 0;
     if (scale > 1) scale = 1;
 
+    // Only move forward when mostly facing the target
     if (Math.abs(yawDiff) < 2) {
       const move = MOVE_AMOUNT * scale;
       if (move > 0) {
@@ -481,9 +473,11 @@ system.runInterval(() => {
         dragon.setRotation({ x: pitch, y: newYaw });
         dragon.teleport(newPos);
       } else {
+        // Only rotate in place
         dragon.setRotation({ x: pitch, y: newYaw });
       }
     } else {
+      // Only rotate towards the target this tick
       dragon.setRotation({ x: pitch, y: newYaw });
     }
   }

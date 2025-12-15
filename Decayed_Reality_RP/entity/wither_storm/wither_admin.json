@@ -193,7 +193,8 @@
 				"wither_admin_smoke": "decayed:wither_admin_smoke",
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"tractor_beam": "decayed:tractor_beam_admin",
-			    "decay_aura": "decayed:decay_aura",
+				
+			    "decay_aura": "decayed:wind_aura",
 				"break_eye": "decayed:eye_broken",
 				"wither_glow": "decayed:wither_glow",
 				"eye_wither_glow": "decayed:eye_wither_glow",

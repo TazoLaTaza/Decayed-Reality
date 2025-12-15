@@ -2,7 +2,7 @@
   "format_version": "1.21.10",
   "minecraft:item": {
     "description": {
-      "identifier": "decayed:enginner_flint_and_steel",
+      "identifier": "decayed:engineer_flint_and_steel",
       "menu_category": {
         "category": "equipment"
       }
@@ -17,12 +17,12 @@
         "use_duration": 0
       },
       "minecraft:allow_off_hand": false,
-      "minecraft:icon": "enginner_flint_and_steel",
+      "minecraft:icon": "engineer_flint_and_steel",
       "minecraft:display_name": {
-        "value": "Enginner Flint and Steel"
+        "value": "Engineer Flint and Steel"
       },
       "minecraft:block_placer": {
-        "block": "decayed:enginner_fire"
+        "block": "decayed:engineer_fire"
       },
       "minecraft:tags": {
         "tags": [

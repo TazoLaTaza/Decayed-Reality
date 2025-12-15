@@ -401,7 +401,7 @@ world.afterEvents.entitySpawn.subscribe((event) => {
 let pistonScanIndex = 0;
 
 system.runInterval(() => {
-  const players = cache.players;
+  const players = cache.players ?? [];
   if (!players.length) return;
 
   if (pistonScanIndex >= players.length) pistonScanIndex = 0;

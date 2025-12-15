@@ -147,8 +147,8 @@
 		"warrior_flint_and_steel": {
 			"textures": "textures/items/warrior_flint_and_steel"
 		},
-		"enginner_flint_and_steel": {
-			"textures": "textures/items/enginner_flint_and_steel"
+		"engineer_flint_and_steel": {
+			"textures": "textures/items/engineer_flint_and_steel"
 		},
 		"rogue_flint_and_steel": {
 			"textures": "textures/items/rogue_flint_and_steel"

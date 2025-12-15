@@ -2,14 +2,14 @@
   "format_version": "1.12.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "decayed:flaming_wither_skull_enginner",
+      "identifier": "decayed:flaming_wither_skull_engineer",
       "materials": {
         "default": "skull",
         "glow": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/flaming_wither_skull/enginner_wither_skull",
-        "fire": "textures/blocks/wither_skulls/enginner_fire"
+        "default": "textures/entity/flaming_wither_skull/engineer_wither_skull",
+        "fire": "textures/blocks/wither_skulls/engineer_fire"
       },
       "geometry": {
         "default": "geometry.flaming_wither_skull",
@@ -17,7 +17,7 @@
       },
       "particle_effects": {
         "fire_p": "minecraft:redstone_torch_dust_particle",
-        "bloom": "decayed:flaming_wither_skull_glow_enginner"
+        "bloom": "decayed:flaming_wither_skull_glow_engineer"
       },
       "animations": {
         "rotate": "animation.flaming_wither_skull.rotate",

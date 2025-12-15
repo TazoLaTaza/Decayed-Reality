@@ -643,10 +643,10 @@
 					"main_wither_storm"
 				]
 			},
-							"minecraft:behavior.nearest_attackable_target": {
+			"minecraft:behavior.nearest_attackable_target": {
 					"priority": 3,
 					"within_radius": 192,
-					"attack_interval": 2,
+					"attack_interval": 6,
 					"must_see": true,
 					"entity_types": [
 						{

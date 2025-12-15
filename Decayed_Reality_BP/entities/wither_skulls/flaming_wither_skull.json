@@ -43,7 +43,7 @@
 					}
 				},
 				"power": 1.5,
-				"gravity": 0.04,
+				"gravity": 0.02,
 				"anchor": 1,
 				"offset": [
 					0,

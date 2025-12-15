@@ -1566,13 +1566,13 @@
 					]
 				},
 				{
-					"name": "enginner",
+					"name": "engineer",
 					"parent": "souls_eye",
 					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "left",
-					"parent": "enginner",
+					"parent": "engineer",
 					"pivot": [-2, 22.5, -3.85],
 					"cubes": [
 						{
@@ -1592,7 +1592,7 @@
 				},
 				{
 					"name": "right",
-					"parent": "enginner",
+					"parent": "engineer",
 					"pivot": [2, 22.5, -3.85],
 					"cubes": [
 						{

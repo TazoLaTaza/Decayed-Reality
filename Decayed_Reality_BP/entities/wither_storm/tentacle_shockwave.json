@@ -57,11 +57,11 @@
 						"despawn"
 					]
 				},
-								"queue_command": {
+				"queue_command": {
 					"command": [
 						"camerashake add @p[r=15] 0.05 3 positional"
 					]
-
+				}
 			}
 		}
 	}

@@ -315,7 +315,7 @@
 						"far_idle": "!query.is_chested && query.skin_id == 1 || query.skin_id == 3"
 					},
 					{
-						"far_spawn_devour": "query.skin_id == 3 && ( query.variant== 14 || query.variant==15 || query.variant==16 )"
+						"far_spawn_devour": "query.skin_id == 3"
 					},
 					{
 						"far_particles": "( query.skin_id == 1 || query.skin_id  == 3 ) && !query.is_chested"
@@ -439,7 +439,7 @@
 					"controller.render.wither_storm": "query.skin_id >= 1"
 				},
 				{
-					"controller.render.wither_storm.far_heads": "query.skin_id == 1"
+					"controller.render.wither_storm.far_heads": "query.skin_id == 1 || query.skin_id == 3"
 				},
 				{
 					"controller.render.wither_storm.far_heads_beams": "query.skin_id == 1 || query.skin_id == 3"
@@ -493,6 +493,7 @@
 			"particle_effects": {
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"decay_aura": "decayed:decay_aura",
+				"blood_aura": "decayed:blood_aura",				
 				"shockwave": "decayed:storm_shockwave",
 				"attack_explosion": "decayed:attack_explosion",
 				"storm_small_glow": "decayed:small_glow",

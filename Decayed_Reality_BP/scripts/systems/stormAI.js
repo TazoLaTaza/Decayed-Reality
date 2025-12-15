@@ -1,9 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache.js";
 
-// =======================================================
-// CENTRAL STORM AI "BRAIN" (Q-LEARNING EDITION)
-// =======================================================
 export const StormAI = {
   // --- CONFIG ---
   LEARNING_RATE: 0.2,    // Alpha: How much recent results override old beliefs
@@ -26,8 +23,6 @@ export const StormAI = {
   currentRotationBias: 0, // Degrees to offset target yaw (e.g., for orbiting)
   alertness: 0,           // Speed multiplier for rotation (0 = normal, >0 = faster)
 
-  // --- STATE MEMORY ---
-  // Tracks transient data for reward calculation
   sessionData: new Map(), // { startStormHP, startPlayerHP, damageDealt }
 
   // ----------------------------------------------------------------
@@ -49,8 +44,7 @@ export const StormAI = {
             this.performLearningStep(storm);
         }
 
-        // 3. Continuous Execution
-        // Apply effects based on the *current* decided action (stored in property)
+
         this.applyCurrentAction(storm);
         
     } catch (error) {
@@ -266,6 +260,12 @@ export const StormAI = {
       this.alertness = 0;
       this.currentRotationBias = 0;
 
+      // Check distance to nearest player to respect STOP_DISTANCE
+      const nearest = this.getNearestPlayer(storm);
+      const distSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+      const dist = Math.sqrt(distSq);
+      const STOP_DISTANCE = 50;
+
       try {
           // Clear conflicting effects first if needed, or just overwrite
           
@@ -273,7 +273,12 @@ export const StormAI = {
               case this.ACTION_AGGRESSIVE:
                   this.alertness = 2.0;        // Turn fast
                   this.currentRotationBias = 0; // Charge straight
-                  storm.addEffect("speed", 25, { amplifier: 1, showParticles: false });
+                  // Only apply Speed if we're not within STOP_DISTANCE
+                  if (dist > STOP_DISTANCE) {
+                      storm.addEffect("speed", 25, { amplifier: 1, showParticles: false });
+                  } else {
+                      storm.removeEffect("speed");
+                  }
                   storm.addEffect("strength", 25, { amplifier: 1, showParticles: false });
                   break;
                   

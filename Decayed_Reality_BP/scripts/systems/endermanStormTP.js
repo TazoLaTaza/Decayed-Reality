@@ -16,6 +16,9 @@ const AFTER_DELAY = 20;        // 1s after spawn
 
 const CRITICAL_HP = 400;
 const CRITICAL_TAG = "critical_health";
+const HEARTBEAT_HP_THRESHOLD = 900;
+const HEARTBEAT_EVENT = "decayed:pulse_heartbeat";
+const HEARTBEAT_CALM_EVENT = "decayed:pulse_heartbeat_calm";
 
 // Storm variants to ignore (your old filter)
 const IGNORE_VARIANTS = new Set([0, 13, 14, 15]);
@@ -126,7 +129,31 @@ system.runInterval(() => {
 
   cachedStorm = found;
 
-  if (cachedStorm) updateCriticalHealthTag(cachedStorm);
+  if (cachedStorm) {
+    updateCriticalHealthTag(cachedStorm);
+    
+    // Trigger heartbeat event if HP < 900, calm if >= 900
+    try {
+      const hp = cachedStorm.getComponent("minecraft:health");
+      if (hp) {
+        const cur = hp.currentValue ?? hp.value ?? 0;
+        const dim = cachedStorm.dimension;
+        const stormloc = cachedStorm.location;
+        const witherStorms = dim.getEntities({
+          families: ["wither_storm"],
+          location: stormloc,
+          maxDistance: 200
+        });
+        
+        const eventToTrigger = cur < HEARTBEAT_HP_THRESHOLD ? HEARTBEAT_EVENT : HEARTBEAT_CALM_EVENT;
+        for (const entity of witherStorms) {
+          try {
+            entity.triggerEvent(eventToTrigger);
+          } catch {}
+        }
+      }
+    } catch {}
+  }
 }, 20);
 
 // -------------------- MAIN EVENT --------------------

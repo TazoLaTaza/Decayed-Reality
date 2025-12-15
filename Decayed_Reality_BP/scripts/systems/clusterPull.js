@@ -32,8 +32,8 @@ function pseudoAngleFromId(id) {
 
 // ---------------- CONFIG ----------------
 const CLUSTER_MAX_PULL_DISTANCE = 140;
-const CLUSTER_BASE_PULL = 0.4;
-const CLUSTER_MAX_PULL = 0.6;
+const CLUSTER_BASE_PULL = 0.6;
+const CLUSTER_MAX_PULL = 0.8;
 const CLUSTER_BEAM_PULL = 0.09;
 
 const FAR_RADIUS = 5;    // >5: wide orbit

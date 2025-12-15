@@ -2973,7 +2973,7 @@
 					"scale": [0.985, 1, 1]
 				},
 				"main_body": {
-					"rotation": ["( query.target_x_rotation-this ) * 0.25", "( query.target_y_rotation-this ) * 0.15", "-this"]
+					"rotation": ["-query.target_x_rotation", "-query.target_y_rotation", 0]
 				}
 			}
 		},

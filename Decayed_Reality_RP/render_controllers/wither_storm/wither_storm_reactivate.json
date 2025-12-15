@@ -27,19 +27,25 @@
 			"geometry": "array.geos[query.variant]",
 			"materials": [
 				{
-					"*": "Material.wither_storm_pulsate"
+					"*": "Material.storm_emissive"
 				}
 			],
 			"textures": [
 				"Texture.devour_reactivate"
 			],
-			"ignore_lighting": false,
+			"ignore_lighting": true,
 			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (0.4 + (0.2 * query.anim_time))",
 			"overlay_color": {
 				"r": 1.0,
 				"g": 0.5,
 				"b": 1.0,
 				"a": 0.0
+			},
+						"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
 			}
 		}
 	}

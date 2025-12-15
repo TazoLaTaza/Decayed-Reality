@@ -2,7 +2,7 @@
 	"format_version": "1.16.0",
 	"minecraft:entity": {
 		"description": {
-			"identifier": "decayed:flaming_wither_skull_enginner",
+			"identifier": "decayed:flaming_wither_skull_engineer",
 			"runtime_identifier": "wither_skull_dangerous",
 			"is_spawnable": false,
 			"is_summonable": true,

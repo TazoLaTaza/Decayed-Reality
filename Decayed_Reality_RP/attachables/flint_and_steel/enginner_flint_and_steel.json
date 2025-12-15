@@ -2,14 +2,14 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "decayed:enginner_flint_and_steel",
+      "identifier": "decayed:engineer_flint_and_steel",
       "materials": {
         "default": "enderman",
         "enchanted": "entity_alphatest_glint"
       },
       "textures": {
         "enchanted": "textures/misc/enchanted_item_glint",
-        "default": "textures/items/enginner_flint_and_steel"
+        "default": "textures/items/engineer_flint_and_steel"
       },
       "geometry": {
         "default": "geometry.item_3d_decayed"

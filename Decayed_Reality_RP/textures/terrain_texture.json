@@ -1925,8 +1925,8 @@
 		"stormed_fire": {
 			"textures": "textures/blocks/wither_skulls/stormed_fire"
 		},
-		"enginner_fire": {
-			"textures": "textures/blocks/wither_skulls/enginner_fire"
+		"engineer_fire": {
+			"textures": "textures/blocks/wither_skulls/engineer_fire"
 		},
 		"architect_fire": {
 			"textures": "textures/blocks/wither_skulls/architect_fire"

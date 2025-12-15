@@ -167,7 +167,7 @@ function computeHoverComponents(dragon, tick) {
   // Horizontal sway via teleport offset
   let dX = 0;
 
-  if (variant > 8) {
+  if (variant >= 16 && variant <= 22) {
     const currentOffset = sideSin * SIDE_SWAY_AMPLITUDE;
     dX = currentOffset - state.lastSideOffset;
     state.lastSideOffset = currentOffset;

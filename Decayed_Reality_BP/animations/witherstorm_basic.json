@@ -97,12 +97,12 @@
 			}
 		},
 		"animation.witherstorm.tentacle_attack": {
-			"animation_length": 10,
+			"animation_length": 4,
 			"loop": false,
 			"timeline": {
-				"1.4": [
+				"0.7": [
 					"/execute positioned ~~-10~ run damage @e[r=9] 40 entity_attack entity @s",
-					"/summon decayed:shockwave ~~-10~"
+					"/summon decayed:shockwave ~~~"
 				],
 				"3.7": [
 					"/kill @s"
@@ -127,7 +127,7 @@
 				],
 				"2.0": [
 					"/playsound ambience.storm_fall @a[r=500]",
-					"/structure load mystructure:fake_death_structure ~-11 ~-10 ~-33 180_degrees"
+					"/structure load mystructure:fake_death_structure ~-14 ~-17 ~-28 180_degrees"
 				],
 				"5.0": [
 					"/music stop 1",
@@ -197,10 +197,14 @@
 			"loop": false,
 			"timeline": {
 				"18.0": [
-					"/ride @s summon_rider decayed:storm_head"
+					"/ride @e[tag=s_l] summon_rider decayed:storm_head",
+					"/ride @e[tag=s_r] summon_rider decayed:storm_head",
+					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
 				],
 				"18.8": [
-					"/ride @s summon_rider decayed:storm_head"
+					"/ride @e[tag=s_l] summon_rider decayed:storm_head",
+					"/ride @e[tag=s_r] summon_rider decayed:storm_head",
+					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
 				]
 			}
 		}

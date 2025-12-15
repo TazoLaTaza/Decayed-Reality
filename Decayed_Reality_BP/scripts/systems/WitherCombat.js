@@ -1,18 +1,13 @@
 // -------------------- Commanded Wither Dash + Combat --------------------
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache.js";
-<<<<<<< Updated upstream
 import { Vec3 } from "../utils/Vec3.js";
 import { StormAI } from "./stormAI.js";
-=======
->>>>>>> Stashed changes
 
-// =====================================================================
-//                         DASH CONFIG
-// =====================================================================
+
 
 // Run dash update every tick for smooth per-tick motion
-const DASH_TICK_INTERVAL = 1; // every tick (~0.05s)
+const DASH_TICK_INTERVAL = 8; // every tick (~0.05s)
 
 // Automatic dash cooldown range
 const DASH_MIN_DELAY = 20;
@@ -353,7 +348,6 @@ system.runInterval(() => {
 
   for (const w of withers) {
     if (!w || !w.isValid?.()) continue;
-<<<<<<< Updated upstream
     const id = w.id;
 
     // Skip if currently dashing
@@ -376,21 +370,22 @@ system.runInterval(() => {
       // Siege: Slower dashes (Turret mode)
       if (aiAction === 2) { minDelay = 60; maxDelay = 120; }
 
-      w.__nextDash = system.currentTick + randomInt(minDelay, maxDelay);
-=======
-    if (dashState.has(w.id)) continue;           // already dashing
-    if (!activeWithers.has(w.id)) continue;      // must have target
-    if (!hasDashGateComponent(w)) {              // must have component
-      ensureDashNone(w);
->>>>>>> Stashed changes
+      const nd = system.currentTick + randomInt(minDelay, maxDelay);
+      w.__nextDash = nd;
+      nextDashTickById.set(w.id, nd);
       continue;
     }
 
-    // next dash time stored in Map (NOT on entity object)
+    // Honor any per-entity `__nextDash` if present (legacy behavior)
+    if (w.__nextDash !== undefined && now < w.__nextDash) continue;
+
+    // next dash time stored in Map (primary storage)
     let next = nextDashTickById.get(w.id);
     if (next === undefined) {
       next = now + randomInt(DASH_MIN_DELAY, DASH_MAX_DELAY);
       nextDashTickById.set(w.id, next);
+      // keep entity-field in sync
+      try { w.__nextDash = next; } catch {}
       continue;
     }
 
@@ -416,18 +411,21 @@ system.runInterval(() => {
             // Let's assume if chooseDashType found something, it's < 20 blocks.
             // We'll skip dash 80% of time to simulate "holding ground"
              if (Math.random() < 0.8) {
-                w.__nextDash = system.currentTick + 40;
-                continue;
+               const skip = system.currentTick + 40;
+               w.__nextDash = skip;
+               nextDashTickById.set(w.id, skip);
+               continue;
              }
         }
     }
 
     if (!choice) {
-      nextDashTickById.set(w.id, now + 40);
+      const postpone = now + 40;
+      nextDashTickById.set(w.id, postpone);
+      try { w.__nextDash = postpone; } catch {}
       continue;
     }
 
-<<<<<<< Updated upstream
     // (Legacy logic: Make forward dashes less frequent) -> AI Overrides this now
     // Keep it ONLY if no AI override happened (fallback)
     /* 
@@ -436,12 +434,6 @@ system.runInterval(() => {
         w.__nextDash = system.currentTick + 40;
         continue;
       }
-=======
-    // Make forward dashes less frequent
-    if (choice.dashType === "forward" && Math.random() < 0.6) {
-      nextDashTickById.set(w.id, now + 40);
-      continue;
->>>>>>> Stashed changes
     }
     */
 

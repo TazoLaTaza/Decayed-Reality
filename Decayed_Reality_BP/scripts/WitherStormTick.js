@@ -487,10 +487,9 @@ system.runInterval(() => {
   if (system.currentTick % 10 === 0) {
     try {
       const rc = overworld.runCommandAsync.bind(overworld);
-      rc("ride @e[name=head3] start_riding @e[tag=s_r]");
-      rc("ride @e[name=head2] start_riding @e[tag=s_l]");
-      rc("ride @e[type=decayed:storm_head] start_riding @e[type=minecraft:ender_dragon]");
-      rc("ride @e[name=head1] start_riding @e[tag=splitted]");
+      rc("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[type=ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
+      rc("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[family=main_wither_storm,c=1] teleport_rider until_full");
+
     } catch {}
   }
 

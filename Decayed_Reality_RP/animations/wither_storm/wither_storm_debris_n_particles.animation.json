@@ -189,11 +189,7 @@
 					},
 					"position": {
 						"0.0": {
-							"post": [0, -201.25, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"1.0": {
-							"post": [0, -201.25, 0],
+							"post": [47, 25.75, 0],
 							"lerp_mode": "catmullrom"
 						},
 						"2.125": {

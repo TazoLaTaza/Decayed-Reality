@@ -145,7 +145,7 @@
       30
     ],
     "flipbook_texture": "textures/blocks/wither_skulls/engineer_fire",
-    "atlas_tile": "enginner_fire"
+    "atlas_tile": "engineer_fire"
   },
   {
     "frames": [

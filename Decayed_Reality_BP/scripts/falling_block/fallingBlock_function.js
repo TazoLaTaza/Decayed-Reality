@@ -5,6 +5,7 @@ import { fallingBlocks } from './fallingBlocksList.js';
  * the changes are only in the >>> fallingBlocksList.js <<< file
 */
 export function checkBlocksToFall(block, fallingBlock, fallingEntity) {
+    if (!block) return;
     if (!block.hasTag("isFallingBlock") || !blockList.includes(block.below().typeId))
         return;
     if (block.typeId === `${fallingBlock}`) {

@@ -11,18 +11,16 @@ const STORM_WIDTH = 16;  // blocks wide
 const STORM_HEIGHT = 38; // blocks tall (used only as reference)
 
 // Timings
-const DISABLE_TICKS = 20 * 5;     // 5 seconds
-const A_COOLDOWN_TICKS = 20 * 6;  // 6 seconds (default A tentacles)
-const A12_COOLDOWN_TICKS = 20 * 4; // 4 seconds for A1 + A2
+const DISABLE_TICKS = 20 * 4;     // 4 seconds (changed per request)
+const A_COOLDOWN_TICKS = 20 * 6;  // 6 seconds (all A tentacles now equal)
 const B_COOLDOWN_TICKS = 20 * 15; // 15 seconds for variants 7..12
 const CHECK_INTERVAL = 6;         // ticks
 
 
-const MAX_SAME_TENTACLE_STREAK = 2; // only 2 times in a row, then force switch
+const MAX_SAME_TENTACLE_STREAK = 1; // only 2 times in a row, then force switch
 
-// Vertical gate (don’t block “below”; just avoid absurd depths)
-const MAX_BELOW = 180;
-const MAX_ABOVE = 220;
+const MAX_BELOW = 110;
+const MAX_ABOVE = 180;
 
 // Model alignment (if A-zones appear rotated, set 90/180/270)
 const ANCHOR_OFFSET_DEG = 0;
@@ -141,6 +139,8 @@ function scheduleDisable(storm) {
       if (!storm || !storm.isValid?.()) return;
       setTentacleValue(storm, 0, "decayed:tentacle_attack_disable");
     } catch {}
+    // clear stored handle once executed
+    try { disableHandle.delete(id); } catch {}
   }, DISABLE_TICKS);
 
   disableHandle.set(id, handle);
@@ -221,8 +221,56 @@ system.runInterval(() => {
   const tick = system.currentTick;
 
   const dragons = cache.dragons ?? [];
+  const commandedWithers = cache.commandedWithers ?? [];
   const players = cache.players ?? [];
-  if (!dragons.length || !players.length) return;
+  if ((!dragons.length && !commandedWithers.length) || !players.length) return;
+
+  // === CHECK FOR PLAYERS DIRECTLY ABOVE (OVERHEAD ATTACK) ===
+  for (const player of players) {
+    if (!player || !player.isValid?.()) continue;
+    const pLoc = player.location;
+
+    // Main storm
+    for (const storm of dragons) {
+      if (!storm || !storm.isValid?.()) continue;
+      if (!isStormSkin1(storm)) continue;
+
+      const sLoc = storm.location;
+      const dx = Math.abs(pLoc.x - sLoc.x);
+      const dz = Math.abs(pLoc.z - sLoc.z);
+      const dy = pLoc.y - sLoc.y;
+
+      // Player is above the storm (within 8 blocks horizontally, 5-180 blocks up)
+      if (dx < 8 && dz < 8 && dy > 5 && dy < 180) {
+        try {
+          storm.dimension.spawnEntity("decayed:attack_tentacle", pLoc);
+          storm.dimension.createExplosion(pLoc, 2, { breaksBlocks: false, source: storm });
+        } catch {}
+      }
+    }
+
+    // Commanded withers (mark_variant > 20)
+    for (const wither of commandedWithers) {
+      if (!wither || !wither.isValid?.()) continue;
+
+      try {
+        const mark = wither.getComponent("minecraft:mark_variant")?.value ?? 0;
+        if (mark <= 20) continue;
+
+        const sLoc = wither.location;
+        const dx = Math.abs(pLoc.x - sLoc.x);
+        const dz = Math.abs(pLoc.z - sLoc.z);
+        const dy = pLoc.y - sLoc.y;
+
+        if (dx < 8 && dz < 8 && dy > 5 && dy < 180) {
+          try {
+            wither.dimension.spawnEntity("decayed:attack_tentacle", pLoc);
+            wither.dimension.createExplosion(pLoc, 2, { breaksBlocks: false, source: wither });
+          } catch {}
+        }
+      } catch {}
+    }
+  }
 
   for (let i = 0; i < dragons.length; i++) {
     const storm = dragons[i];
@@ -341,10 +389,12 @@ system.runInterval(() => {
     let chosenValue = areas[chosenIdx].value;
 
     if (rep.lastValue === chosenValue && rep.streak >= MAX_SAME_TENTACLE_STREAK) {
-      // 1) Try switch to the closest other *valid* inside-zone for this same player
+      // Force a switch: prefer other valid inside-zone candidates, else pick
+      // the closest different area center, else pick a random different area.
       let altIdx = -1;
       let altScore = 1e30;
 
+      // Try other inside-zone candidates first
       for (let c = 0; c < bestGlobal.candidates.length; c++) {
         const ci = bestGlobal.candidates[c].idx;
         const cv = areas[ci].value;
@@ -357,7 +407,7 @@ system.runInterval(() => {
         }
       }
 
-      // 2) If none, force switch to the closest area center (even if player isn't inside it)
+      // If none inside, pick closest different area center
       if (altIdx === -1) {
         const pLoc = bestGlobal.player.location;
         let bestD2 = 1e30;
@@ -375,6 +425,16 @@ system.runInterval(() => {
         }
 
         if (bestAlt !== -1) altIdx = bestAlt;
+      }
+
+      // As a final fallback, pick any other area at random
+      if (altIdx === -1) {
+        const choices = [];
+        for (let a = 0; a < areas.length; a++) {
+          if (areas[a].value === rep.lastValue) continue;
+          choices.push(a);
+        }
+        if (choices.length) altIdx = choices[Math.floor(Math.random() * choices.length)];
       }
 
       if (altIdx !== -1) {
@@ -406,7 +466,7 @@ system.runInterval(() => {
       } catch {}
     } catch {}
 
-    // Disable after 5 seconds
+    // Disable after configured timeout (now 4 seconds)
     scheduleDisable(storm);
 
     // Update repetition state
@@ -416,10 +476,10 @@ system.runInterval(() => {
 
     // Cooldown rules:
     // - B mode: 15s always
-    // - A mode: A1/A2 => 4s, others => 6s
+    // - A mode: all A variants use same cooldown for equal frequency
     let cooldown = B_COOLDOWN_TICKS;
     if (!isBMode) {
-      cooldown = (chosenValue === 1 || chosenValue === 2) ? A12_COOLDOWN_TICKS : A_COOLDOWN_TICKS;
+      cooldown = A_COOLDOWN_TICKS;
     }
 
     nextOkTick.set(id, tick + cooldown);

@@ -1301,7 +1301,7 @@
     "decayed:architect_fire": {
         "sound": "glass"
     },
-    "decayed:enginner_fire": {
+    "decayed:engineer_fire": {
         "sound": "glass"
     },
     "decayed:rogue_fire": {
