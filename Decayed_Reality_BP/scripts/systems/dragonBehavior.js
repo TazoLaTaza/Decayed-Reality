@@ -348,7 +348,7 @@ system.runInterval(() => {
                      try {
                          target.sendMessage(msg);
                          target.playSound("mob.wither_storm.state_change_distant");
-                         mover.dimension.createExplosion(tLoc, 4, { breaksBlocks: true, source: mover });
+                         mover.dimension.createExplosion(hit.block.location, 4, { breaksBlocks: true, source: mover });
                      } catch {}
                      stalkCooldowns.set(mover.id, system.currentTick + 100);
                  }
