@@ -35,6 +35,17 @@
 					"uv": [1, 4],
 					"uv_size": [128, 128]
 				}
+			},
+			"minecraft:particle_appearance_tinting": {
+				"color": {
+					"interpolant": "v.particle_age / v.particle_lifetime",
+					"gradient": {
+						"0.0": "#00FFFFFF",
+						"0.13": "#FFC0F1FF",
+						"0.87": "#FFFE8FED",
+						"1.0": "#00000000"
+					}
+				}
 			}
 		}
 	}

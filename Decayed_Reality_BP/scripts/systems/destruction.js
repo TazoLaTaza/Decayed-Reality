@@ -13,7 +13,7 @@ const SCAN_STEP = 2;
 const STORM_DESTRUCTION_CONFIG = {
   classic: {
     radius: 14,
-    maxBites: 3,
+    maxBites: 4,
     columnHeight: 3,
     scanDepth: 40,
     blobRadius: 1
@@ -27,16 +27,16 @@ const STORM_DESTRUCTION_CONFIG = {
   },
   devour: {
     radius: 28,
-    maxBites: 6,
+    maxBites: 3,
     columnHeight: 3,
     scanDepth: 56,
-    blobRadius: 3
+    blobRadius: 2
   }
 };
 
 // Max radius we ever care about (for mask generation)
 const MAX_RADIUS = 28;
-const DESTRUCTION_PARTICLE_CHANCE = 1 / 3;
+const DESTRUCTION_PARTICLE_CHANCE = 1 / 4;
 // Y offset where scanning starts (relative to storm Y)
 const SCAN_START_OFFSET = -10; // start 10 blocks below the storm
 
@@ -149,7 +149,7 @@ function processStormDestruction(dragon) {
   if (aiAction === 2) {
       // Siege: World Eater
       radius *= 1.5;
-      maxBites *= 2;
+      maxBites *= 1.5;
       blobRadius = (blobRadius ?? 1) + 1;
   }
   else if (aiAction === 0) {

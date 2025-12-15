@@ -1,5 +1,3 @@
-// endermanStormTP — optimized + critical health tag + is_sheared angry gate
-
 import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { StormAI } from "./stormAI.js";
@@ -8,12 +6,15 @@ import { StormAI } from "./stormAI.js";
 const EVENT_ID = "enderman:tp";
 const PULSE_BLOCK = "decayed:pulse";
 
-const RANGE = 17;              // random offset around storm
-const STICKY_TELEPORTS = 4;    // how many extra "hold position" teleports
-const STICKY_STEP = 5;         // ticks between extra teleports (4 * 5 = 20 ticks)
+const RANGE = 25;              // random offset around storm
+// Vertical bias applied to teleport Y for non-siege modes
+const VERTICAL_OFFSET = 2;
+// Reduce sticky teleports to slow down repeated teleports
+const STICKY_TELEPORTS = 1;    // how many extra "hold position" teleports
+const STICKY_STEP = 10;        // ticks between extra teleports (1 * 10 = 10 ticks)
 
-const REMOVE_PULSE_DELAY = 80; // 1s
-const AFTER_DELAY = 80;        // 1s after spawn
+const REMOVE_PULSE_DELAY = 10; // 1s
+const AFTER_DELAY = 10;       // 1.5s after spawn (slower)
 
 const CRITICAL_HP = 400;
 const CRITICAL_TAG = "critical_health";
@@ -23,6 +24,10 @@ const HEARTBEAT_CALM_EVENT = "decayed:pulse_heartbeat_calm";
 
 // Storm variants to ignore (your old filter)
 const IGNORE_VARIANTS = new Set([0, 13, 14, 15]);
+
+// Per-storm cooldown so the TP happens once per storm within this window
+const TP_COOLDOWN_TICKS = 2; // 8 seconds
+const recentTPCooldown = new Map(); // stormId -> tick when next allowed
 
 // ---- random flesh in mainhand (after TP finishes) ----
 const fleshVariants = [
@@ -168,6 +173,13 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
   const storm = cachedStorm;
   if (!storm || !storm.isValid?.()) return;
 
+  // Rate-limit: only allow one TP per storm within cooldown window
+  try {
+    const nextOk = recentTPCooldown.get(storm.id) ?? 0;
+    if (system.currentTick < nextOk) return;
+    recentTPCooldown.set(storm.id, system.currentTick + TP_COOLDOWN_TICKS);
+  } catch {}
+
   // --- AI INTEGRATION ---
   // 0=Aggressive, 1=Defensive, 2=Siege
   const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
@@ -180,7 +192,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
       const tightRange = Math.floor(RANGE / 2);
       target = {
         x: sLoc.x + irand(tightRange),
-        y: sLoc.y + irand(tightRange),
+        y: sLoc.y + irand(tightRange) + VERTICAL_OFFSET,
         z: sLoc.z + irand(tightRange)
       };
   } else if (aiAction === 2) {
@@ -194,7 +206,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
       // Defensive / Default: Chaotic Cloud
       target = {
         x: sLoc.x + irand(RANGE),
-        y: sLoc.y + irand(RANGE),
+        y: sLoc.y + irand(RANGE) + VERTICAL_OFFSET,
         z: sLoc.z + irand(RANGE)
       };
   }

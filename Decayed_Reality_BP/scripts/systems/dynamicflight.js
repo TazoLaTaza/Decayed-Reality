@@ -127,7 +127,6 @@ function computeDynamicAltitudeDelta(dragon, dim, aiAction = 0) {
   }
 
   // --- AI INTEGRATION ---
-  if (aiAction === 2) deltaY += 0.3; // Siege: Fly High
   if (aiAction === 0) deltaY -= 0.1; // Aggressive: Fly Low
 
   return deltaY;

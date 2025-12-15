@@ -141,8 +141,8 @@ const targetCache = new Map();
 const stalkCooldowns = new Map(); // entityId -> nextTick
 
 const MAX_DISTANCE = 90;
-const STOP_DISTANCE = 50;           // IMPORTANT: now enforced in XZ plane
-const ROAM_RADIUS = 44;             // orbit radius inside stop distance
+const STOP_DISTANCE = 20;           // IMPORTANT: now enforced in XZ plane
+const ROAM_RADIUS = 64;             // orbit radius inside stop distance
 const ROAM_SPEED = 0.22;            // tangential speed
 const ROAM_RADIAL_CORR = 0.03;      // how strongly it “snaps” back to ROAM_RADIUS
 const MOVE_AMOUNT = 0.36;
@@ -414,7 +414,7 @@ system.runInterval(() => {
     faceYaw += (StormAI.currentRotationBias ?? 0);
 
     // smooth rotation (Slow if Stalking, otherwise AI Alertness)
-    let turnSpeed = ROTATION_SPEED + ((StormAI.alertness ?? 0) * 1.5);
+    let turnSpeed = ROTATION_SPEED + ((StormAI.alertness ?? 0) * 0.5);
     
     if (isStalking) {
         turnSpeed = 0.15;

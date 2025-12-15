@@ -25,7 +25,7 @@ const FORWARD_DASH_MAX_DURATION = 45;
 // Reduce per-tick step magnitudes and rely on per-tick updates + easing
 // to make dashes noticeable but smooth.
 // Dash movement tuning
-const DASH_STEP_FORWARD = 0.6;
+const DASH_STEP_FORWARD = 0.8;
 const DASH_STEP_SIDE = 0.9;
 
 // Upward movement during dash (smaller for smoother arcs)
