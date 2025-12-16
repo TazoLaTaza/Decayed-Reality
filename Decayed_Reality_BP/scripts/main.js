@@ -1,17 +1,18 @@
 import "./lightBlock";
-import "./customComponents/Items";
 import "./mobflee";
-import "./customComponents/blockComponents";
-import "./customComponents/bounciness";
-import "./customComponents/guidebook";
 import "./falling_block/startFalling";
 import "./beam";
 import "./WitherStormTick";
 import "./shake";
-import "./customComponents/commandBlock";
 import "./clusters/floatingChunks";
 import "./amulet";
 import "./SpawningStructures";
+
+import "./customComponents/Items";
+import "./customComponents/commandBlock";
+import "./customComponents/blockComponents";
+import "./customComponents/bounciness";
+import "./customComponents/guidebook";
 import "./customComponents/onInteract";
 import "./customComponents/itemTriggers";
 
@@ -33,9 +34,8 @@ import "./systems/clusterSpawn";
 
 
 
-
 //////////////////////////////////// misc. main.js systems////////////////////////////////////
-import { system, world } from "@minecraft/server";
+import { system, world} from "@minecraft/server";
 
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
   if (!initialSpawn) return;
@@ -43,6 +43,7 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     console.info("Main.js systems loaded successfully");
   }, 60);
 });
+
 
 
 

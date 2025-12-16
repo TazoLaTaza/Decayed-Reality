@@ -398,7 +398,7 @@ system.runInterval(() => {
                          // Only send message if fairly close, to avoid spamming whole server
                          if (distXZ < 60) {
                             target.sendMessage(msg);
-                            target.playSound("mob.wither_storm.state_change_distant");
+                            target.playSound("mob.commanded_wither.transform");
                          }
                          // Explode the cover!
                          mover.dimension.createExplosion(hit.block.location, 4, { breaksBlocks: true, source: mover });

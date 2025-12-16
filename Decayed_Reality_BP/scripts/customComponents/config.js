@@ -1,91 +1,57 @@
+
 import { world } from "@minecraft/server";
 
-const STORE_KEY = "decayed_cfg_v1";
+const KEY = "decayed:config_json";
+let cacheObj = null;
 
-let _cfg = null;      // object cache
-let _lastRaw = null;  // to avoid needless re-parse
-
-function safeGetRaw() {
+function load() {
+  if (cacheObj) return cacheObj;
   try {
-    return world.getDynamicProperty(STORE_KEY);
-  } catch {
-    return undefined;
-  }
+    const raw = world.getDynamicProperty(KEY);
+    if (typeof raw === "string" && raw.length) {
+      cacheObj = JSON.parse(raw);
+      if (cacheObj && typeof cacheObj === "object") return cacheObj;
+    }
+  } catch {}
+  cacheObj = {};
+  return cacheObj;
 }
 
-function safeSetRaw(raw) {
+function save(obj) {
+  cacheObj = obj;
   try {
-    world.setDynamicProperty(STORE_KEY, raw);
-    return true;
+    world.setDynamicProperty(KEY, JSON.stringify(obj));
   } catch {
-    return false;
+    // If this fails, your dynamic property is not registered or size is too small.
   }
-}
-
-function ensureLoaded() {
-  if (_cfg !== null) return;
-
-  const raw = safeGetRaw();
-  _lastRaw = typeof raw === "string" ? raw : null;
-
-  if (typeof raw !== "string" || !raw.trim()) {
-    _cfg = {};
-    return;
-  }
-
-  try {
-    const parsed = JSON.parse(raw);
-    _cfg = parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    _cfg = {};
-  }
-}
-
-function persist() {
-  if (_cfg === null) _cfg = {};
-  const raw = JSON.stringify(_cfg);
-
-  // Try write; if it fails, we still keep it in memory (session-only).
-  safeSetRaw(raw);
-  _lastRaw = raw;
 }
 
 export const Config = {
-  /** Returns override if present, else defaultValue. */
-  get(key, defaultValue) {
-    ensureLoaded();
-    const v = _cfg[key];
-    return v === undefined ? defaultValue : v;
-  },
-
-  has(key) {
-    ensureLoaded();
-    return _cfg[key] !== undefined;
+  get(key, fallback) {
+    const obj = load();
+    return Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : fallback;
   },
 
   set(key, value) {
-    ensureLoaded();
-    _cfg[key] = value;
-    persist();
+    const obj = load();
+    obj[key] = value;
+    save(obj);
   },
 
-  reset(key) {
-    ensureLoaded();
-    delete _cfg[key];
-    persist();
+  has(key) {
+    const obj = load();
+    return Object.prototype.hasOwnProperty.call(obj, key);
   },
 
   resetPrefix(prefix) {
-    ensureLoaded();
-    for (const k of Object.keys(_cfg)) {
-      if (k.startsWith(prefix)) delete _cfg[k];
+    const obj = load();
+    let changed = false;
+    for (const k of Object.keys(obj)) {
+      if (k.startsWith(prefix)) {
+        delete obj[k];
+        changed = true;
+      }
     }
-    persist();
-  },
-
-  /** Optional: forces re-read next access (useful if something else edits STORE_KEY). */
-  refresh() {
-    _cfg = null;
-    _lastRaw = null;
+    if (changed) save(obj);
   }
 };

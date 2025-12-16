@@ -12,8 +12,13 @@
 			},
 			"bones": [
 				{
+					"name": "tentacle_attack",
+					"pivot": [0, 0, 0]
+				},
+				{
 					"name": "bb_main",
-					"pivot": [0, 152, 0]
+					"parent": "tentacle_attack",
+					"pivot": [0, 1, 0]
 				},
 				{
 					"name": "Tentacle1",
@@ -213,7 +218,10 @@
 								"down": {"uv": [33.69157, 6.73831], "uv_size": [-33.69157, -6.73831]}
 							}
 						}
-					]
+					],
+					"locators": {
+						"cool_effect": [0, 0, 0]
+					}
 				},
 				{
 					"name": "Part2",

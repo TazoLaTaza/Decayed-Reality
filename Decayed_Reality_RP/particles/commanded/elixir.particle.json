@@ -45,7 +45,7 @@
 			},
 			"minecraft:particle_motion_collision": {
 				"enabled": 1,
-				"collision_drag": 1,
+				"collision_drag": 2,
 				"coefficient_of_restitution": 1,
 				"collision_radius": 0.5
 			},

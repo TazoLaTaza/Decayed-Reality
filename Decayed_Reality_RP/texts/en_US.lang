@@ -900,7 +900,7 @@ tile.decayed:wither_storm_death_block4.name=Wither Storm Death Block D
 tile.decayed:witherstorm_flesh_black.name=Wither Storm Death Block E
 tile.decayed:witherstorm_flesh_dark_purple.name=Wither Storm Death Block F
 tile.decayed:bloody_flesh.name=Wither Storm Death Block G
-entity.decayed:attack_tentacle.name=Attack Tentacle
+entity.decayed:attack_tentacle.name=The Wither Storm
 item.spawn_egg.entity.decayed:attack_tentacle.name=Spawn Attack Tentacle
 entity.decayed:blockspread.name=Blockspread
 item.spawn_egg.entity.decayed:blockspread.name=Spawn Blockspread
@@ -948,6 +948,10 @@ item.spawn_egg.entity.decayed:random_hitbox.name=Spawn Random Hitbox
 entity.decayed:sand_entity.name=Sand Entity
 entity.decayed:storm_head.name=The Head of The Storm
 entity.decayed:entity.storm_head.name=The Head of The Storm
+
+entity.decayed:shockwave.name=The Wither Storm
+entity.decayed:entity.shockwave.name=The Wither Storm
+
 entity.decayed:storymode_human.name=Human
 item.spawn_egg.entity.decayed:sand_entity.name=Spawn Sand Entity
 entity.decayed:severed_config.name=Severed Config

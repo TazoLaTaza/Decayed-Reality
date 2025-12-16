@@ -312,7 +312,7 @@ export const StormAI = {
           
           switch (action) {
               case this.ACTION_AGGRESSIVE:
-                  this.alertness = 3.0;        // Turn fast
+                  this.alertness = 2.0;        // Turn fast
                   this.currentRotationBias = 0; // Charge straight
                   // Only apply Speed if we're not within STOP_DISTANCE
                   if (dist > STOP_DISTANCE) {
@@ -351,7 +351,7 @@ export const StormAI = {
                               const hit = storm.dimension.getBlockFromRay(sLoc, dir, { maxDistance: dist, includeLiquidBlocks: false, includePassableBlocks: false });
                               
                               const explodePos = hit ? hit.block.location : tLoc;
-                              storm.dimension.createExplosion(explodePos, 5, { breaksBlocks: true, source: storm });
+                              storm.dimension.createExplosion(explodePos, 2, { breaksBlocks: true, source: storm });
                           }
                       }
                   }
@@ -451,7 +451,7 @@ export const StormAI = {
 
   unstick(storm) {
     try {
-        storm.dimension.createExplosion(storm.location, 8, { breaksBlocks: true, source: storm });
+        storm.dimension.createExplosion(storm.location, 2, { breaksBlocks: true, source: storm });
     } catch (e) {}
   },
 

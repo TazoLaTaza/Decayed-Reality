@@ -27,7 +27,7 @@
 			"minecraft:behavior.knockback_roar": {
   "priority": 1,
   "duration": 3,
-  "attack_time": 2.5,
+  "attack_time": 2.0,
   "knockback_damage": 6,
   "knockback_horizontal_strength": 8,
   "knockback_vertical_strength": 8,
@@ -55,11 +55,6 @@
 				"add": {
 					"component_groups": [
 						"despawn"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"camerashake add @p[r=15] 0.05 3 positional"
 					]
 				}
 			}

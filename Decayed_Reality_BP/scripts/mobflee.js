@@ -28,7 +28,7 @@ const FLYING_MOBS = new Set([
 
  
 const IMMUNE_MOBS = new Set([
-  "minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir",
+  "minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir",  "minecraft:happy_ghast",
   "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"
 ]);
 
@@ -225,9 +225,6 @@ function processThreat(overworld, threat, tick) {
       const isFlying = FLYING_MOBS.has(mob.typeId);
       let vertical = isFlying ? 0 : GRAVITY_FIX;
 
-      // STAGGERED OBSTACLE CHECK
-      // Use mob ID string hash to stagger checks across ticks
-      // This prevents all mobs from querying blocks on the exact same tick
       const mobIdHash = mob.id.charCodeAt(mob.id.length - 1); 
       const shouldCheck = !isFlying && ((tick + mobIdHash) % OBSTACLE_CHECK_INTERVAL === 0);
       
@@ -240,7 +237,7 @@ function processThreat(overworld, threat, tick) {
 
           const isJumpWorthy = frontBlock && !NON_SOLID.has(frontBlock.typeId) && frontAbove && frontAbove.typeId === "minecraft:air";
           
-          if (isJumpWorthy) vertical = 0.37;
+          if (isJumpWorthy) vertical = 0.5;
           if (!blockBelow || blockBelow.typeId === "minecraft:air") vertical = FALL_SPEED;
         } catch (_) {}
       } else if (isFlying) {

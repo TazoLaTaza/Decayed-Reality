@@ -100,8 +100,7 @@
 			"animation_length": 4,
 			"loop": false,
 			"timeline": {
-				"0.7": [
-					"/execute positioned ~~-10~ run damage @e[r=9] 40 entity_attack entity @s",
+				"0.4": [
 					"/summon decayed:shockwave ~~~"
 				],
 				"3.7": [
@@ -112,11 +111,10 @@
 		"animation.witherstorm.playdead": {
 			"timeline": {
 				"0.0": [
-					"/music stop 1",
+					"/execute as @a run music stop 3",
 					"/kill @e[type=decayed:storm_head]",
 					"/tag @s remove splitted",
 					"/tag @s remove devour",
-					"/playsound ambience.devour_thunder @a[r=500]",
 					"/execute at @s run tp @s ~ ~ ~ facing ~5 ~ ~",
 					"/kill @e[type=decayed:cluster]",
 					"/tickingarea add circle ~ ~ ~ 4"
@@ -129,18 +127,18 @@
 					"/playsound ambience.storm_fall @a[r=500]",
 					"/structure load mystructure:fake_death_structure ~-13 ~-17 ~-29 180_degrees"
 				],
-				"5.0": [
-					"/music stop 1",
+				"15.0": [
+					"/execute as @a run music stop 3",
 					"/music queue record.order_of_the_stone 1 1 play_once"
 				]
 			},
-			"animation_length": 5.1,
+			"animation_length": 15.1,
 			"loop": false
 		},
 		"animation.witherstorm.wakeup": {
 			"timeline": {
 				"0.0": [
-					"/music stop 1",
+					"/execute as @a run music stop 3",
 					"/playsound block.command_block_activates @a ~~~"
 				],
 				"1.5": [

@@ -29,6 +29,9 @@
 					"sound_effects": {
 				"whack": "wither.tentacle_whack"
 		},
+							"particle_effects": {
+				"cool_effect": "decayed:tentacle_decay"
+		},
 			"render_controllers": [
 				"controller.render.default"
 			]

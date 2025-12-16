@@ -1,28 +1,19 @@
-// clusterPull v4.2 — Decayed Reality (tag-gated, English comments)
-
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 import { clusterHierarchy } from "./clusterData.js";
+import { Config } from "../customComponents/config.js";
 
 // ---------------- Vector helpers ----------------
-function len(v) {
-  return Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
+function len(v) { return Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
 function norm(v) {
   const L = len(v);
   if (L === 0) return { x: 0, y: 0, z: 0 };
   return { x: v.x / L, y: v.y / L, z: v.z / L };
 }
-function scale(v, s) {
-  return { x: v.x * s, y: v.y * s, z: v.z * s };
-}
-function clamp(v, min, max) {
-  return v < min ? min : v > max ? max : v;
-}
+function scale(v, s) { return { x: v.x * s, y: v.y * s, z: v.z * s }; }
+function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
 
-function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
 // Pseudo-random but deterministic value per entity
 function pseudoAngleFromId(id) {
   let hash = 0;
@@ -30,23 +21,90 @@ function pseudoAngleFromId(id) {
   return ((hash >>> 0) / 0xffffffff) * Math.PI * 2;
 }
 
-// ---------------- CONFIG ----------------
-const CLUSTER_MAX_PULL_DISTANCE = 140;
-const CLUSTER_BASE_PULL = 0.6;
-const CLUSTER_MAX_PULL = 0.8;
-const CLUSTER_BEAM_PULL = 0.09;
+// ---------------- DEFAULTS (code truth) ----------------
+const DEF = {
+  cacheInterval: 8,      // ticks
+  mainInterval: 3,       // ticks
 
-const FAR_RADIUS = 5;    // >5: wide orbit
-const INNER_RADIUS = 2;  // ≤2: alignment zone
+  maxPullDistance: 140,
+  basePull: 0.6,
+  maxPull: 0.8,
+  beamPull: 0.09,
 
-// Radius where the vortex starts forcing hard collapse toward the core
-const COLLAPSE_RADIUS = 3;
-const COLLAPSE_RANGE = 10;
-const VERTICAL_BASE = 0.05;
+  farRadius: 5,
+  innerRadius: 2,
 
-// Vertical limits to avoid excessive upward/downward motion
-const VERTICAL_MAX_UP = 0.05;
-const VERTICAL_MAX_DOWN = -0.22;
+  collapseRadius: 3,
+  collapseRange: 10,
+
+  verticalBase: 0.05,
+  verticalMaxUp: 0.05,
+  verticalMaxDown: -0.22,
+  verticalSmooth: 0.12,
+
+  // Storm multiplier (dragon skin 1/3 gets boost)
+  dragonMult: 4.0,
+  defaultMult: 1.0,
+
+  // Singularity logic (from your latest behavior)
+  eventHorizon: 2.5,       // dist < 2.5 => remove()
+  hyperStart: 8.0,          // dist < 8 => boost pull & vertical
+  hyperOrbitKill: 5.0,      // dist < 5 => orbitW=0, radialW=1
+  hyperPullMult: 1.5,
+  hyperVertMult: 1.5,
+  hyperExtraPullMult: 1.8
+};
+
+// ---------------- CONFIG SNAPSHOT ----------------
+const cfg = { ...DEF };
+
+function toNum(v, fallback) {
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+function getNum(key, fallback, min, max) {
+  return clamp(toNum(Config.get(key, fallback), fallback), min, max);
+}
+
+function reloadCfg() {
+  cfg.cacheInterval = Math.floor(getNum("clusterPull.cache_interval", DEF.cacheInterval, 1, 80));
+  cfg.mainInterval  = Math.floor(getNum("clusterPull.main_interval",  DEF.mainInterval,  1, 20));
+
+  cfg.maxPullDistance = getNum("clusterPull.max_distance", DEF.maxPullDistance, 16, 400);
+  cfg.basePull        = getNum("clusterPull.base_pull", DEF.basePull, 0.01, 3.0);
+  cfg.maxPull         = getNum("clusterPull.max_pull",  DEF.maxPull,  0.01, 4.0);
+  cfg.beamPull        = getNum("clusterPull.beam_pull", DEF.beamPull, 0.0,  4.0);
+
+  cfg.farRadius      = getNum("clusterPull.far_radius", DEF.farRadius, 1, 60);
+  cfg.innerRadius    = getNum("clusterPull.inner_radius", DEF.innerRadius, 0.5, 40);
+  cfg.collapseRadius = getNum("clusterPull.collapse_radius", DEF.collapseRadius, 0.5, 40);
+  cfg.collapseRange  = getNum("clusterPull.collapse_range", DEF.collapseRange, 1, 120);
+
+  cfg.verticalBase    = getNum("clusterPull.vertical_base", DEF.verticalBase, 0.0, 1.0);
+  cfg.verticalMaxUp   = getNum("clusterPull.vert_max_up", DEF.verticalMaxUp, -2.0, 2.0);
+  cfg.verticalMaxDown = getNum("clusterPull.vert_max_down", DEF.verticalMaxDown, -6.0, 1.0);
+  cfg.verticalSmooth  = getNum("clusterPull.vert_smooth", DEF.verticalSmooth, 0.0, 1.0);
+
+  cfg.dragonMult  = getNum("clusterPull.dragon_mult", DEF.dragonMult, 0.1, 10.0);
+  cfg.defaultMult = getNum("clusterPull.default_mult", DEF.defaultMult, 0.1, 10.0);
+
+  cfg.eventHorizon      = getNum("clusterPull.event_horizon", DEF.eventHorizon, 0.5, 10);
+  cfg.hyperStart        = getNum("clusterPull.hyper_start", DEF.hyperStart, 1, 40);
+  cfg.hyperOrbitKill    = getNum("clusterPull.hyper_orbit_kill", DEF.hyperOrbitKill, 0.5, 30);
+  cfg.hyperPullMult     = getNum("clusterPull.hyper_pull_mult", DEF.hyperPullMult, 0.1, 10);
+  cfg.hyperVertMult     = getNum("clusterPull.hyper_vert_mult", DEF.hyperVertMult, 0.1, 10);
+  cfg.hyperExtraPullMult= getNum("clusterPull.hyper_extra_pull_mult", DEF.hyperExtraPullMult, 0.1, 12);
+
+  // Safety
+  if (cfg.verticalMaxDown > cfg.verticalMaxUp) {
+    const mid = (cfg.verticalMaxDown + cfg.verticalMaxUp) * 0.5;
+    cfg.verticalMaxDown = mid - 0.01;
+    cfg.verticalMaxUp = mid + 0.01;
+  }
+  if (cfg.maxPull < cfg.basePull * 0.25) cfg.maxPull = cfg.basePull * 0.25;
+}
+reloadCfg();
+system.runInterval(reloadCfg, 40); // refresh snapshot ~every 2s
 
 // Temps to reduce GC churn
 const TMP_RAW = { x: 0, y: 0, z: 0 };
@@ -57,267 +115,213 @@ const clusterState = new WeakMap();
 
 // ---------------- CACHED CLUSTERS ----------------
 system.runInterval(() => {
-  const dim = world.getDimension("overworld");
+  if (system.currentTick % cfg.cacheInterval !== 0) return;
 
+  const dim = world.getDimension("overworld");
   try {
-cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" });
+    cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" });
   } catch {
     cache.shakingClusters = [];
   }
-}, 8);
+}, 1);
 
 // ---------------- MAIN VORTEX ----------------
 system.runInterval(() => {
+  if (system.currentTick % cfg.mainInterval !== 0) return;
+
   const overworld = world.getDimension("overworld");
   if (!overworld) return;
 
-  // Find the main storm (commanded wither or main dragon)
-  const mainStorm = overworld.getEntities({
-    families: ["main_wither_storm"]
-  })[0];
+  const mainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
   if (!mainStorm || !mainStorm.isValid?.()) return;
 
   const sLoc = mainStorm.location;
   const clusters = cache.shakingClusters;
   if (!clusters || clusters.length === 0) return;
 
-  // Storm multiplier (commanded vs dragon)
-  let stormMult = 1;
+  // Storm multiplier
+  let stormMult = cfg.defaultMult;
   try {
     if (mainStorm.typeId === "minecraft:ender_dragon") {
       const skin = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
-      if (skin === 1 || skin === 3) stormMult = 4.0;
+      if (skin === 1 || skin === 3) stormMult = cfg.dragonMult;
     }
   } catch {}
 
-  // Vertical core position of the vortex (slightly adjusted per model)
+  // Vortex Y core
   let vortexY = sLoc.y;
   try {
-    if (mainStorm.typeId === "minecraft:ender_dragon") {
-      vortexY = sLoc.y + 1;
-    } else if (mainStorm.typeId === "decayed:commanded_wither") {
-      vortexY = sLoc.y - 0.5;
-    }
+    if (mainStorm.typeId === "minecraft:ender_dragon") vortexY = sLoc.y + 1;
+    else if (mainStorm.typeId === "decayed:commanded_wither") vortexY = sLoc.y - 0.5;
   } catch {}
 
-  // Distance at which collapse logic starts blending in
-  const collapseStart = FAR_RADIUS + COLLAPSE_RANGE;
+  const collapseStart = cfg.farRadius + cfg.collapseRange;
 
-  // Process clusters
   for (const c of clusters) {
     if (!c || !c.isValid?.()) continue;
 
+    // Gate: only sheared clusters are pulled
     let hasSheared = false;
     try {
-      // Prefer hasComponent() when available (fast + boolean)
       hasSheared = c.hasComponent?.("minecraft:is_sheared") === true;
-      // Fallback for older API builds: treat "component exists" as true
       if (!hasSheared) hasSheared = !!c.getComponent?.("minecraft:is_sheared");
-    } catch {
-      hasSheared = false;
-    }
+    } catch {}
     if (!hasSheared) continue;
 
     // ========= PARENT-CHILD LOGIC =========
     if (c.hasTag("cluster_child")) {
-      // Guard: if hierarchy isn't available or isn't a Map, don't hard-crash the interval.
       const rel = clusterHierarchy?.get?.(c.id);
       if (rel) {
         const leader = rel.leader;
         if (leader && leader.isValid?.()) {
-          // Teleport to relative position
           try {
             const lLoc = leader.location;
             const off = rel.offset;
-            const target = { 
-              x: lLoc.x + off.x, 
-              y: lLoc.y + off.y, 
-              z: lLoc.z + off.z 
-            };
-            c.teleport(target);
-            c.clearVelocity(); // Ensure physics doesn't fight the teleport
-          } catch (e) {}
-          continue; // Skip physics for children
+            c.teleport({ x: lLoc.x + off.x, y: lLoc.y + off.y, z: lLoc.z + off.z });
+            c.clearVelocity?.();
+          } catch {}
+          continue;
         } else {
-            // If leader is missing, remove child from hierarchy so it acts independently next tick
-            clusterHierarchy.delete(c.id);
-            c.removeTag("cluster_child");
+          try { clusterHierarchy?.delete?.(c.id); } catch {}
+          try { c.removeTag("cluster_child"); } catch {}
         }
       }
     }
 
     const cLoc = c.location;
 
-    // ========= RAW VECTOR =========
+    // RAW VECTOR
     TMP_RAW.x = sLoc.x - cLoc.x;
     TMP_RAW.y = vortexY - cLoc.y;
     TMP_RAW.z = sLoc.z - cLoc.z;
 
     const dist = len(TMP_RAW);
-    if (!dist || dist > CLUSTER_MAX_PULL_DISTANCE) continue;
+    if (!dist || dist > cfg.maxPullDistance) continue;
 
-    // --- EVENT HORIZON: SINGULARITY EATS MATTER ---
-    // If the block touches the core, it is instantly consumed.
-    // This clears entity slots for the constant stream of incoming blocks.
-    if (dist < 2.5) {
-        try { c.remove(); } catch {}
-        continue;
+    // EVENT HORIZON (consume)
+    if (dist < cfg.eventHorizon) {
+      try { c.remove(); } catch {}
+      continue;
     }
 
     const fullDir = norm(TMP_RAW);
 
-    // ========= HORIZONTAL COMPONENT =========
+    // HORIZONTAL VECTOR
     TMP_HORIZ.x = sLoc.x - cLoc.x;
     TMP_HORIZ.y = 0;
     TMP_HORIZ.z = sLoc.z - cLoc.z;
 
     let horizDist = len(TMP_HORIZ);
 
-    // Load cluster state
+    // Cluster state
     let state = clusterState.get(c);
     if (!state) {
-      state = { nearTicks: 0, mustMove: false, lastPos: cLoc, lastVy: 0 };
+      state = { nearTicks: 0, mustMove: false, lastVy: 0 };
       clusterState.set(c, state);
     }
 
-    // Track near-core time for extra anti-stuck force
     if (dist < 6) state.nearTicks++;
     else state.nearTicks = 0;
 
-    // ========= RADIAL DIRECTION (HORIZONTAL) =========
+    // RADIAL DIR
     let radialDir;
     if (horizDist < 0.05) {
-      // Avoid pure vertical alignment glitches by forcing a stable orbit direction
       const baseAngle = pseudoAngleFromId(c.id);
       const t = system.currentTick * 0.05;
       const angle = baseAngle + t;
-
       radialDir = { x: Math.cos(angle), y: 0, z: Math.sin(angle) };
       horizDist = 1;
     } else {
-      radialDir = {
-        x: TMP_HORIZ.x / horizDist,
-        y: 0,
-        z: TMP_HORIZ.z / horizDist
-      };
+      radialDir = { x: TMP_HORIZ.x / horizDist, y: 0, z: TMP_HORIZ.z / horizDist };
     }
-
     const tangentDir = norm({ x: -radialDir.z, y: 0, z: radialDir.x });
 
-    // ========= BASE PHASE SETTINGS =========
+    // BASE PHASE
     let orbitW, radialW, pullMag, vertScale;
-
-    if (dist > FAR_RADIUS) {
+    if (dist > cfg.farRadius) {
       orbitW = 1.0;
       radialW = 0.35;
-      pullMag = CLUSTER_BASE_PULL * 0.7 * stormMult;
+      pullMag = cfg.basePull * 0.7 * stormMult;
       vertScale = 0.2;
-    } else if (dist > INNER_RADIUS) {
+    } else if (dist > cfg.innerRadius) {
       orbitW = 0.7;
       radialW = 0.8;
-      pullMag = CLUSTER_BASE_PULL * 1.0 * stormMult;
+      pullMag = cfg.basePull * 1.0 * stormMult;
       vertScale = 0.7;
     } else {
-      // Very close: minimal orbit, max pull
       orbitW = 0.1;
       radialW = 1.1;
-      pullMag = CLUSTER_BASE_PULL * 1.3 * stormMult;
+      pullMag = cfg.basePull * 1.3 * stormMult;
       vertScale = 1.4;
     }
 
-    // --- HYPER-GRAVITY (SINGULARITY ACCELERATION) ---
-    // If close, rip the block into the core at high speed
-    if (dist < 8) {
-        pullMag *= 1.5; 
-        vertScale *= 1.5;
-        // Kill orbit completely, go straight in
-        if (dist < 5) {
-            orbitW = 0;
-            radialW = 1.0;
-            pullMag *= 1.8; // Terminal velocity
-        }
+    // HYPER-GRAVITY
+    if (dist < cfg.hyperStart) {
+      pullMag *= cfg.hyperPullMult;
+      vertScale *= cfg.hyperVertMult;
+
+      if (dist < cfg.hyperOrbitKill) {
+        orbitW = 0;
+        radialW = 1.0;
+        pullMag *= cfg.hyperExtraPullMult;
+      }
     }
 
-    // ========= COLLAPSE CURVE TOWARD CORE =========
+    // COLLAPSE CURVE
     let collapse = 0;
     if (dist < collapseStart) {
-      const t = clamp(
-        (collapseStart - dist) / (collapseStart - COLLAPSE_RADIUS),
-        0,
-        1
-      );
-      // smoothstep for a gentle but firm falloff
+      const t = clamp((collapseStart - dist) / (collapseStart - cfg.collapseRadius), 0, 1);
       collapse = t * t * (3 - 2 * t);
     }
-
     const collapseBoost = 0.9 * collapse;
-    // Push harder toward radial (center) and kill orbit near the core
     radialW *= 1 + 1.8 * collapseBoost;
     orbitW *= 1 - 0.85 * collapseBoost;
     if (orbitW < 0) orbitW = 0;
 
-    // ========= NEAR-CORE UNSTUCK BOOST =========
-    if (state.nearTicks > 40) {
-      radialW *= 1.3;
-      orbitW *= 0.8;
-      vertScale *= 1.25;
-    }
-    if (state.nearTicks > 80) {
-      radialW *= 1.7;
-      orbitW *= 0.4;
-      vertScale *= 1.6;
-    }
+    // UNSTUCK BOOST
+    if (state.nearTicks > 40) { radialW *= 1.3; orbitW *= 0.8; vertScale *= 1.25; }
+    if (state.nearTicks > 80) { radialW *= 1.7; orbitW *= 0.4; vertScale *= 1.6; }
 
-    if (pullMag > CLUSTER_MAX_PULL) pullMag = CLUSTER_MAX_PULL;
+    if (pullMag > cfg.maxPull) pullMag = cfg.maxPull;
 
-    // ========= BLENDED HORIZONTAL DIRECTION =========
+    // BLENDED DIR
     const mixDir = norm({
       x: radialDir.x * radialW + tangentDir.x * orbitW,
       y: 0,
       z: radialDir.z * radialW + tangentDir.z * orbitW
     });
 
-    // ========= CONTROLLED VERTICAL MOTION TOWARD CORE =========
+    // VERTICAL
     const dyToCore = vortexY - cLoc.y;
+    let vy = dyToCore * (cfg.verticalBase * 1.2) * vertScale;
+    vy = clamp(vy, cfg.verticalMaxDown, cfg.verticalMaxUp);
 
-    // Compute a target vertical impulse toward the vortex Y, then clamp
-    // and blend with the previous tick to avoid jitter/up-down wobble.
-    let vy = dyToCore * (VERTICAL_BASE * 1.2) * vertScale;
-    vy = clamp(vy, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+    let impulse = { x: mixDir.x * pullMag, y: vy, z: mixDir.z * pullMag };
 
-    let impulse = {
-      x: mixDir.x * pullMag,
-      y: vy,
-      z: mixDir.z * pullMag
-    };
-
-    // ========= BEAM BOOST =========
+    // BEAM BOOST
     if (c.hasTag("beam")) {
-      // beams go almost straight toward the 3D center
-      let b = CLUSTER_BEAM_PULL * stormMult;
-      if (dist < FAR_RADIUS) b *= 1.3;
-      if (b > CLUSTER_MAX_PULL * 1.6) b = CLUSTER_MAX_PULL * 1.6;
-      impulse = scale(fullDir, b);
+      let b = cfg.beamPull * stormMult;
+      if (dist < cfg.farRadius) b *= 1.3;
+      const cap = cfg.maxPull * 1.6;
+      if (b > cap) b = cap;
 
-      // still respect vertical limits
-      impulse.y = clamp(impulse.y, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+      impulse = scale(fullDir, b);
+      impulse.y = clamp(impulse.y, cfg.verticalMaxDown, cfg.verticalMaxUp);
     }
 
-    // ========= ANTI-STALLED CLUSTERS =========
+    // ANTI-STALLED
     if (Math.abs(impulse.x) < 0.01 && Math.abs(impulse.z) < 0.01) {
       const angle = pseudoAngleFromId(c.id);
       const n = 0.08;
       impulse.x = Math.cos(angle) * n;
       impulse.z = Math.sin(angle) * n;
 
-      // smaller vertical nudge toward the core to reduce oscillation
       const signY = Math.sign(dyToCore || fullDir.y || 1);
       impulse.y += 0.008 * signY;
 
       state.mustMove = true;
     }
 
-    // Retry logic if the last tick did not move the cluster enough
     if (state.mustMove) {
       impulse.x *= 1.15;
       impulse.z *= 1.15;
@@ -326,35 +330,32 @@ system.runInterval(() => {
       impulse.y += 0.006 * signY;
     }
 
-    // ========= HARD COLLAPSE VERY CLOSE TO CORE =========
-    if (dist < COLLAPSE_RADIUS * 0.8) {
+    // HARD COLLAPSE VERY CLOSE
+    if (dist < cfg.collapseRadius * 0.8) {
       const minCorePull = Math.max(pullMag, 0.32 * stormMult);
       impulse.x = fullDir.x * minCorePull;
       impulse.z = fullDir.z * minCorePull;
 
       let snapVy = dyToCore * 0.18;
-      snapVy = clamp(snapVy, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+      snapVy = clamp(snapVy, cfg.verticalMaxDown, cfg.verticalMaxUp);
       impulse.y = snapVy;
     }
 
-    // Blend vertical impulse with last tick to smooth rapid direction changes
-    const blendedY = lerp(state.lastVy ?? 0, impulse.y, 0.12);
-    impulse.y = clamp(blendedY, VERTICAL_MAX_DOWN, VERTICAL_MAX_UP);
+    // VERTICAL SMOOTHING
+    const blendedY = lerp(state.lastVy ?? 0, impulse.y, cfg.verticalSmooth);
+    impulse.y = clamp(blendedY, cfg.verticalMaxDown, cfg.verticalMaxUp);
     state.lastVy = impulse.y;
 
-    // ========= APPLY IMPULSE =========
+    // APPLY
     const before = c.location;
-    try {
-      c.applyImpulse(impulse);
-    } catch {}
+    try { c.applyImpulse(impulse); } catch {}
 
     const after = c.location;
     const moved =
       Math.abs(after.x - before.x) +
       Math.abs(after.y - before.y) +
-      Math.abs(after.z - before.z) >
-      0.001;
+      Math.abs(after.z - before.z) > 0.001;
 
     state.mustMove = !moved;
   }
-}, 3);
+}, 1);

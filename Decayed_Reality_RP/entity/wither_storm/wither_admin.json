@@ -58,6 +58,9 @@
 						"death": "q.health <= 1"
 					},
 					{
+						"helpus": "q.health <= 100 && query.is_alive"
+					},
+					{
 						"particle_beam": "query.mark_variant >= 15 && query.mark_variant < 100"
 					},
 					{
@@ -75,12 +78,14 @@
 					{
 						"c_wither_anims": "q.health > 1"
 					},
+					{
+						"c_dash": "q.health > 1"
+					},
 					"c_wither_ambience",
 					"c_wither_shoot",
 					"c_wind_ambience",
 					"c_wither_misc",
 					"c_wither_stages",
-					"c_dash",
 					"tentacles_idle",
 					"particle"
 				],
@@ -102,6 +107,7 @@
 				"particle_beam": "animation.wither_admin.particle_beam",
 				"no_particle_beam": "animation.wither_admin.no_particle_beam",
 
+				"helpus": "animation.wither_admin.taking_over",
 				"hatred": "animation.wither_admin.hatred",	
 				"ambience": "animation.wither_admin.ambience",
 				"ambience_covered": "animation.wither_admin.ambience_covered",
@@ -119,7 +125,6 @@
 				"wither_idle_destroyer_storm": "animation.commanded_wither_idle_destroyer_storm",
 				"wither_debris": "animation.commanded_wither_debris",
 
-				"shoot": "animation.commanded_wither.shoot",
 				"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"shoot_end": "animation.commanded_wither.shoot_end",
 
@@ -194,7 +199,7 @@
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"tractor_beam": "decayed:tractor_beam_admin",
 				
-			    "decay_aura": "decayed:wind_aura",
+			    "decay_aura": "decayed:decay_aura",
 				"break_eye": "decayed:eye_broken",
 				"wither_glow": "decayed:wither_glow",
 				"eye_wither_glow": "decayed:eye_wither_glow",

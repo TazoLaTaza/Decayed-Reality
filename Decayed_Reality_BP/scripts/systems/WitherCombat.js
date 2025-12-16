@@ -7,7 +7,7 @@ import { StormAI } from "./stormAI.js";
 
 
 // Run dash update every tick for smooth per-tick motion
-const DASH_TICK_INTERVAL = 8; // every tick (~0.05s)
+const DASH_TICK_INTERVAL = 4; // every tick (~0.05s)
 
 // Automatic dash cooldown range
 const DASH_MIN_DELAY = 20;
@@ -25,12 +25,12 @@ const FORWARD_DASH_MAX_DURATION = 45;
 // Reduce per-tick step magnitudes and rely on per-tick updates + easing
 // to make dashes noticeable but smooth.
 // Dash movement tuning
-const DASH_STEP_FORWARD = 0.8;
-const DASH_STEP_SIDE = 0.9;
+const DASH_STEP_FORWARD = 1.4; // doubled for x2 dash distance
+const DASH_STEP_SIDE = 1.6;    // doubled for x2 dash distance
 
 // Upward movement during dash (smaller for smoother arcs)
-const UP_STEP_FORWARD = 0.06;
-const UP_STEP_SIDE = 0.06;
+const UP_STEP_FORWARD = 0.2;
+const UP_STEP_SIDE = 0.2;
 
 // Sense cache (avoid scanning too often)
 const SENSE_REUSE_TICKS = 10;

@@ -78,33 +78,33 @@ const STAGES = [
   [74, "decayed:stage1.3"],
   [84, "decayed:stage1.4"],
   [99, "decayed:stage1.5"],
-  [113, "decayed:stage1.6"],
-  [118, "decayed:stage1.7"],
-  [132, "decayed:stage1.8"],
-  [136, "decayed:stage1.9"],
-  [152, "decayed:stage2.0"],
-  [156, "decayed:stage2.1"],
-  [159, "decayed:stage2.2"],
-  [163, "decayed:stage2.3"],
-  [167, "decayed:stage2.4"],
-  [169, "decayed:stage2.5"],
-  [174, "decayed:stage2.6"],
-  [177, "decayed:stage2.7"],
-  [180, "decayed:stage2.8"],
-  [183, "decayed:stage2.8"],
-  [186, "decayed:stage2.9"],
-  [190, "decayed:stage3.0"],
-  [193, "decayed:stage3.1"],
-  [195, "decayed:stage3.2"],
-  [203, "decayed:stage3.3"],
-  [209, "decayed:stage3.4"],
-  [212, "decayed:stage3.5"],
-  [214, "decayed:stage3.6"],
-  [220, "decayed:stage3.7"],
-  [227, "decayed:stage3.8"],
-  [230, "decayed:stage3.8"],
-  [241, "decayed:stage3.9"],
-  [251, "decayed:destroyer_stage"]
+  [105, "decayed:stage1.6"],
+  [110, "decayed:stage1.7"],
+  [120, "decayed:stage1.8"],
+  [125, "decayed:stage1.9"],
+  [135, "decayed:stage2.0"],
+  [140, "decayed:stage2.1"],
+  [144, "decayed:stage2.2"],
+  [148, "decayed:stage2.3"],
+  [151, "decayed:stage2.4"],
+  [154, "decayed:stage2.5"],
+  [157, "decayed:stage2.6"],
+  [160, "decayed:stage2.7"],
+  [163, "decayed:stage2.8"],
+  [166, "decayed:stage2.8"],
+  [169, "decayed:stage2.9"],
+  [172, "decayed:stage3.0"],
+  [174, "decayed:stage3.1"],
+  [176, "decayed:stage3.2"],
+  [179, "decayed:stage3.3"],
+  [182, "decayed:stage3.4"],
+  [184, "decayed:stage3.5"],
+  [186, "decayed:stage3.6"],
+  [188, "decayed:stage3.7"],
+  [190, "decayed:stage3.8"],
+  [192, "decayed:stage3.8"],
+  [195, "decayed:stage3.9"],
+  [198, "decayed:destroyer_stage"]
 ];
 
 // Triggered ONLY when entity is main_wither_storm AND skin_id = 1
@@ -536,52 +536,3 @@ system.runInterval(() => {
     }
   } catch {}
 }, TICK_INTERVAL);
-
-// ----------------------------------------------------------
-// SCRIPT EVENTS TO MANUALLY SIMULATE CLUSTER ABSORPTION (+1)
-// ----------------------------------------------------------
-system.afterEvents.scriptEventReceive.subscribe(ev => {
-  const overworld = world.getDimension("overworld");
-
-  // Find the active main Wither Storm body
-  const storm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
-  if (!storm) return;
-
-  const skinId = storm.getComponent("minecraft:skin_id")?.value ?? 0;
-
-  // 1) DRAGON (skin 1): simulate absorbing 1 cluster
-  if (ev.id === "decayed:storm_cluster_absorb" && skinId === 1) {
-    let growth = storm.getDynamicProperty("destroyerWitherGrowth") ?? 0;
-    growth += 1;
-    storm.setDynamicProperty("destroyerWitherGrowth", growth);
-
-    // catch-up logic so nothing is skipped
-    for (const [limit, eventName] of DRAGON_STAGES) {
-      const key = "phase_reached_" + eventName;
-      const already = storm.getDynamicProperty(key) ?? false;
-
-      if (growth >= limit && !already) {
-        storm.triggerEvent(eventName);
-        storm.setDynamicProperty(key, true);
-      }
-    }
-  }
-
-  // 2) DEVOUR FORM (skin 3): simulate absorbing 1 cluster
-  if (ev.id === "decayed:devour_cluster_absorb" && skinId === 3) {
-    let growth = storm.getDynamicProperty("DevourWitherGrowth") ?? 0;
-    growth += 1;
-    storm.setDynamicProperty("DevourWitherGrowth", growth);
-
-    // catch-up logic for devour phases
-    for (const [limit, eventName] of DEVOUR_STAGES) {
-      const key = "phase_reached_" + eventName;
-      const already = storm.getDynamicProperty(key) ?? false;
-
-      if (growth >= limit && !already) {
-        storm.triggerEvent(eventName);
-        storm.setDynamicProperty(key, true);
-      }
-    }
-  }
-});
