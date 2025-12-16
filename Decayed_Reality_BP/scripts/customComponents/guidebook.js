@@ -153,15 +153,16 @@ function FormConfigMain(player){
   const form=new ActionFormData().title("§eConfig / Tuning§r").body(
     "These settings override script defaults.\nIf you reset, you go back to whatever the code’s default currently is.\n\n"+backHint()
   ).button("§bBeam (Tractor Beam)§r",icon("textures/blocks/beacon"))
-   .button("§dCluster Pull (Vortex)§r",icon("textures/blocks/end_portal_frame"))
-   .button("§cTentacles (Shockwaves)§r",icon("textures/blocks/sculk"))
-   .button("§7(Coming soon) Movement/AI§r",icon("textures/blocks/crying_obsidian"))
-   .button("§7Back§r",icon("textures/blocks/barrier"));
+.button("§dCluster Pull (Vortex)§r",icon("textures/blocks/end_portal_frame"))
+.button("§cTentacles (Shockwaves)§r",icon("textures/blocks/sculk"))
+.button("§9Movement / Flight§r",icon("textures/blocks/crying_obsidian"))
+.button("§7Back§r",icon("textures/blocks/barrier"));
   form.show(player).then(r=>{
-    if(r.canceled||r.selection===4)return FormMain(player);
-    if(r.selection===0)return FormBeamConfigHub(player);
-    if(r.selection===1)return FormClusterPullHub(player);
-    if(r.selection===2)return FormTentacleConfigHub(player);
+if(r.selection===0)return FormBeamConfigHub(player);
+if(r.selection===1)return FormClusterPullHub(player);
+if(r.selection===2)return FormTentacleConfigHub(player);
+if(r.selection===3)return FormFlightConfigHub(player);
+if(r.canceled||r.selection===4)return FormMain(player);
   }).catch(()=>{});
 }
 
@@ -372,5 +373,124 @@ function FormTentacleAdvanced(player){
       Config.set("tentacles.anchor_offset_deg",Math.floor(v[8])%360);
       FormTentacleConfigHub(player);
     }).catch(()=>FormTentacleConfigHub(player));
+}
+function flightSummaryLines(){
+  const mark=(k)=>boolMark(has(k)),onOff=(b)=>b?"§aON§r":"§cOFF§r";
+  const enabled=Config.get("flight.enabled",true)!==false;
+  const aiEnabled=Config.get("flight.ai.enabled",true)!==false;
+
+  return [
+    `§fEnabled§r: ${onOff(enabled)}  ${mark("flight.enabled")}`,
+    `§fTick Interval§r: ${int("flight.tick_interval",2)}  ${mark("flight.tick_interval")}`,
+    `§fTerrain Scan Interval§r: ${int("flight.terrain_scan_interval",6)}  ${mark("flight.terrain_scan_interval")}`,
+    `§fGround Scan Radius§r: ${int("flight.ground_scan_radius",8)}  ${mark("flight.ground_scan_radius")}`,
+    `§fHover Period (ticks)§r: ${int("flight.hover_period_ticks",70)}  ${mark("flight.hover_period_ticks")}`,
+    `§fHover Base Amp§r: ${num("flight.hover_base_amp",1.23).toFixed(2)}  ${mark("flight.hover_base_amp")}`,
+    `§fHover Extra Amp§r: ${num("flight.hover_extra_amp",0.52).toFixed(2)}  ${mark("flight.hover_extra_amp")}`,
+    `§fSide Sway Amp§r: ${num("flight.side_sway_amp",2.0).toFixed(2)}  ${mark("flight.side_sway_amp")}`,
+    "",
+    `§7Lift Near/Mid/Far§r: ${num("flight.lift_near",0.5).toFixed(2)} / ${num("flight.lift_mid",0.3).toFixed(2)} / ${num("flight.lift_far",0.1).toFixed(2)}`,
+    `§7Drop Deep/Mid/Shallow§r: ${num("flight.drop_deep",-0.5).toFixed(2)} / ${num("flight.drop_mid",-0.3).toFixed(2)} / ${num("flight.drop_shallow",-0.1).toFixed(2)}`,
+    `§7Huge Bias§r: ${num("flight.huge_bias",0.25).toFixed(2)}  ${mark("flight.huge_bias")}`,
+    `§7Devour Bias§r: ${num("flight.devour_bias",0.25).toFixed(2)}  ${mark("flight.devour_bias")}`,
+    "",
+    `§fAI Biases Enabled§r: ${onOff(aiEnabled)}  ${mark("flight.ai.enabled")}`,
+    `§7AI Aggressive Bias§r: ${num("flight.ai.aggressive_bias",-0.1).toFixed(2)}  ${mark("flight.ai.aggressive_bias")}`,
+    `§7AI Defensive Bias§r: ${num("flight.ai.defensive_bias",0.08).toFixed(2)}  ${mark("flight.ai.defensive_bias")}`,
+    `§7AI Siege Bias§r: ${num("flight.ai.siege_bias",0.04).toFixed(2)}  ${mark("flight.ai.siege_bias")}`,
+  ].join("\n");
+}
+
+// -------------------- DYNAMIC FLIGHT (MENU) --------------------
+function FormFlightConfigHub(player){
+  const form=new ActionFormData().title("§9Movement / Flight§r").body(
+    "§fWhat it does§r\n"+
+    "Controls the Wither Storm's hovering/altitude adjustments and side sway.\n\n"+
+    "§8Performance tip: higher tick intervals + scan intervals = less lag.§r\n\n"+
+    "§fCurrent values§r\n"+flightSummaryLines()+"\n\n"+backHint()
+  ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
+   .button("§7Edit: Advanced (Movement)§r",icon("textures/blocks/observer"))
+   .button("§7Edit: AI Biases§r",icon("textures/blocks/repeater"))
+   .button("§cReset Flight Overrides§r",icon("textures/blocks/tnt"))
+   .button("§7Back§r",icon("textures/blocks/barrier"));
+
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===4)return FormConfigMain(player);
+    if(r.selection===0)return FormFlightBasic(player);
+    if(r.selection===1)return FormFlightAdvanced(player);
+    if(r.selection===2)return FormFlightAI(player);
+    if(r.selection===3){Config.resetPrefix("flight.");return FormFlightConfigHub(player);}
+  }).catch(()=>{});
+}
+
+function FormFlightBasic(player){
+  const enabled=Config.get("flight.enabled",true)!==false;
+
+  new ModalFormData().title("§9Flight — Basic§r")
+    .toggle("Enable dynamic flight",enabled)
+    .slider("Tick Interval (lower=faster, heavier)",1,40,1,num("flight.tick_interval",2))
+    .slider("Terrain Scan Interval (ticks)",1,80,1,num("flight.terrain_scan_interval",6))
+    .slider("Ground Scan Radius (blocks)",1,12,1,num("flight.ground_scan_radius",8))
+    .slider("Hover Period (ticks)",10,800,5,num("flight.hover_period_ticks",70))
+    .slider("Hover Base Amp",0,4,0.05,num("flight.hover_base_amp",1.23))
+    .slider("Hover Extra Amp (bigger variants)",0,4,0.05,num("flight.hover_extra_amp",0.52))
+    .slider("Side Sway Amp (devour variants)",0,10,0.1,num("flight.side_sway_amp",2.0))
+    .show(player).then(r=>{
+      if(r.canceled)return FormFlightConfigHub(player);
+      const v=r.formValues;
+      Config.set("flight.enabled",!!v[0]);
+      Config.set("flight.tick_interval",Math.floor(v[1]));
+      Config.set("flight.terrain_scan_interval",Math.floor(v[2]));
+      Config.set("flight.ground_scan_radius",Math.floor(v[3]));
+      Config.set("flight.hover_period_ticks",Math.floor(v[4]));
+      Config.set("flight.hover_base_amp",Number(v[5]));
+      Config.set("flight.hover_extra_amp",Number(v[6]));
+      Config.set("flight.side_sway_amp",Number(v[7]));
+      FormFlightConfigHub(player);
+    }).catch(()=>FormFlightConfigHub(player));
+}
+
+function FormFlightAdvanced(player){
+  new ModalFormData().title("§9Flight — Advanced (Movement)§r")
+    .slider("Lift Near (solid under -15)",0,2,0.05,num("flight.lift_near",0.5))
+    .slider("Lift Mid (solid under -28)",0,2,0.05,num("flight.lift_mid",0.3))
+    .slider("Lift Far (solid under -35)",0,2,0.05,num("flight.lift_far",0.1))
+    .slider("Drop Deep (no solid under -55)",-2,0,0.05,num("flight.drop_deep",-0.5))
+    .slider("Drop Mid (no solid under -48)",-2,0,0.05,num("flight.drop_mid",-0.3))
+    .slider("Drop Shallow (else)",-2,0,0.05,num("flight.drop_shallow",-0.1))
+    .slider("Huge Variant Bias (extra lift)",-2,2,0.05,num("flight.huge_bias",0.25))
+    .slider("Devour Variant Bias (extra lift)",-2,2,0.05,num("flight.devour_bias",0.25))
+    .show(player).then(r=>{
+      if(r.canceled)return FormFlightConfigHub(player);
+      const v=r.formValues;
+      Config.set("flight.lift_near",Number(v[0]));
+      Config.set("flight.lift_mid",Number(v[1]));
+      Config.set("flight.lift_far",Number(v[2]));
+      Config.set("flight.drop_deep",Number(v[3]));
+      Config.set("flight.drop_mid",Number(v[4]));
+      Config.set("flight.drop_shallow",Number(v[5]));
+      Config.set("flight.huge_bias",Number(v[6]));
+      Config.set("flight.devour_bias",Number(v[7]));
+      FormFlightConfigHub(player);
+    }).catch(()=>FormFlightConfigHub(player));
+}
+
+function FormFlightAI(player){
+  const aiEnabled=Config.get("flight.ai.enabled",true)!==false;
+
+  new ModalFormData().title("§9Flight — AI Biases§r")
+    .toggle("Enable AI-based altitude bias",aiEnabled)
+    .slider("Aggressive Bias (add to Y delta)",-2,2,0.05,num("flight.ai.aggressive_bias",-0.1))
+    .slider("Defensive Bias (add to Y delta)",-2,2,0.05,num("flight.ai.defensive_bias",0.08))
+    .slider("Siege Bias (add to Y delta)",-2,2,0.05,num("flight.ai.siege_bias",0.04))
+    .show(player).then(r=>{
+      if(r.canceled)return FormFlightConfigHub(player);
+      const v=r.formValues;
+      Config.set("flight.ai.enabled",!!v[0]);
+      Config.set("flight.ai.aggressive_bias",Number(v[1]));
+      Config.set("flight.ai.defensive_bias",Number(v[2]));
+      Config.set("flight.ai.siege_bias",Number(v[3]));
+      FormFlightConfigHub(player);
+    }).catch(()=>FormFlightConfigHub(player));
 }
 

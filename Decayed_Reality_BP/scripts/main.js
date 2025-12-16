@@ -35,7 +35,8 @@ import "./systems/clusterSpawn";
 
 
 //////////////////////////////////// misc. main.js systems////////////////////////////////////
-import { system, world} from "@minecraft/server";
+
+import { system, world } from "@minecraft/server";
 
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
   if (!initialSpawn) return;
@@ -43,8 +44,6 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     console.info("Main.js systems loaded successfully");
   }, 60);
 });
-
-
 
 
 const CLEANUP_INTERVAL_TICKS = 15 * 20 * 20; // 15 minutes at 20 tps

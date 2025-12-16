@@ -1,284 +1,149 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache";
-import { StormAI } from "./stormAI.js";
+import { Config } from "../customComponents/config.js";
 
-const TICK_INTERVAL = 2;
-const TERRAIN_SCAN_INTERVAL = 6; // Cache terrain reads to avoid hammering block lookups
+// ---------------- CONFIG DEFAULTS ----------------
+const DEF={
+  enabled:true,
+  tickInterval:2,
+  terrainScanInterval:6,
+  groundScanRadius:8,
+  hoverPeriodTicks:70,
+  hoverBaseAmp:1.23,
+  hoverExtraAmp:0.52,
+  sideSwayAmp:2.0,
+  liftNear:0.5,liftMid:0.3,liftFar:0.1,
+  dropDeep:-0.5,dropMid:-0.3,dropShallow:-0.1,
+  hugeBias:0.25,
+  devourBias:0.25,
+  aiEnabled:true,
+  aiAggressiveBias:-0.1,
+  aiDefensiveBias:0.08,
+  aiSiegeBias:0.04
+};
 
-// How far around the storm to scan
-const GROUND_SCAN_RADIUS = 8;
+const MAX_RADIUS=12;
+const OFFSETS=[];for(let dx=-MAX_RADIUS;dx<=MAX_RADIUS;dx++)for(let dz=-MAX_RADIUS;dz<=MAX_RADIUS;dz++)OFFSETS.push({dx,dz});
 
-// Precompute the offsets for the ground scan once to avoid rebuilding arrays each tick
-const GROUND_OFFSETS = [];
-for (let dx = -GROUND_SCAN_RADIUS; dx <= GROUND_SCAN_RADIUS; dx++) {
-  for (let dz = -GROUND_SCAN_RADIUS; dz <= GROUND_SCAN_RADIUS; dz++) {
-    GROUND_OFFSETS.push({ dx, dz });
+const flightState=new Map(); // id -> {lastSin,lastSideOffset}
+const altitudeCache=new Map(); // id -> {tick,deltaY}
+
+const clamp=(v,min,max)=>v<min?min:v>max?max:v;
+const asNum=(v,f)=>{const n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:f;};
+const asInt=(v,f)=>Math.floor(asNum(v,f));
+const cfg=()=>({
+  enabled:Config.get("flight.enabled",DEF.enabled)!==false,
+  tickInterval:clamp(asInt(Config.get("flight.tick_interval",DEF.tickInterval),DEF.tickInterval),1,40),
+  terrainScanInterval:clamp(asInt(Config.get("flight.terrain_scan_interval",DEF.terrainScanInterval),DEF.terrainScanInterval),1,80),
+  groundScanRadius:clamp(asInt(Config.get("flight.ground_scan_radius",DEF.groundScanRadius),DEF.groundScanRadius),1,MAX_RADIUS),
+  hoverPeriodTicks:clamp(asInt(Config.get("flight.hover_period_ticks",DEF.hoverPeriodTicks),DEF.hoverPeriodTicks),10,800),
+  hoverBaseAmp:asNum(Config.get("flight.hover_base_amp",DEF.hoverBaseAmp),DEF.hoverBaseAmp),
+  hoverExtraAmp:asNum(Config.get("flight.hover_extra_amp",DEF.hoverExtraAmp),DEF.hoverExtraAmp),
+  sideSwayAmp:asNum(Config.get("flight.side_sway_amp",DEF.sideSwayAmp),DEF.sideSwayAmp),
+  liftNear:asNum(Config.get("flight.lift_near",DEF.liftNear),DEF.liftNear),
+  liftMid:asNum(Config.get("flight.lift_mid",DEF.liftMid),DEF.liftMid),
+  liftFar:asNum(Config.get("flight.lift_far",DEF.liftFar),DEF.liftFar),
+  dropDeep:asNum(Config.get("flight.drop_deep",DEF.dropDeep),DEF.dropDeep),
+  dropMid:asNum(Config.get("flight.drop_mid",DEF.dropMid),DEF.dropMid),
+  dropShallow:asNum(Config.get("flight.drop_shallow",DEF.dropShallow),DEF.dropShallow),
+  hugeBias:asNum(Config.get("flight.huge_bias",DEF.hugeBias),DEF.hugeBias),
+  devourBias:asNum(Config.get("flight.devour_bias",DEF.devourBias),DEF.devourBias),
+  aiEnabled:Config.get("flight.ai.enabled",DEF.aiEnabled)!==false,
+  aiAggressiveBias:asNum(Config.get("flight.ai.aggressive_bias",DEF.aiAggressiveBias),DEF.aiAggressiveBias),
+  aiDefensiveBias:asNum(Config.get("flight.ai.defensive_bias",DEF.aiDefensiveBias),DEF.aiDefensiveBias),
+  aiSiegeBias:asNum(Config.get("flight.ai.siege_bias",DEF.aiSiegeBias),DEF.aiSiegeBias)
+});
+
+function solidAt(d,center,yOff,r){
+  const y=Math.floor(center.y+yOff),x0=Math.floor(center.x),z0=Math.floor(center.z);
+  for(const o of OFFSETS){
+    if(Math.abs(o.dx)>r||Math.abs(o.dz)>r)continue;
+    let b;try{b=d.getBlock({x:x0+o.dx,y,z:z0+o.dz});}catch{continue;}
+    if(!b)continue;
+    const id=b.typeId;
+    if(id!=="minecraft:air"&&id!=="minecraft:water"&&id!=="minecraft:lava")return true;
   }
-}
-
-const UP_DEPTHS = [
-  { dy: -15, lift: 0.5 },
-  { dy: -28, lift: 0.3 },
-  { dy: -35, lift: 0.1 }
-];
-
-const DOWN_DEPTHS = [
-  { dy: -55, drop: -0.5 },
-  { dy: -48, drop: -0.3 },
-  { dy: -35, drop: -0.1 }
-];
-
-const HOVER_PERIOD_TICKS = 70;
-
-// Stronger base wobble (you already boosted these values)
-const HOVER_VERTICAL_BASE_AMPLITUDE = 1.23;
-const HOVER_VERTICAL_EXTRA_SWAY_AMPLITUDE = 0.52;
-
-// Horizontal sway amplitude in blocks (teleport-based)
-const SIDE_SWAY_AMPLITUDE = 2.0;
-
-// Per-storm hover state
-// dragon.id -> { lastSin: number, lastSideOffset: number }
-const flightState = new Map();
-const altitudeCache = new Map();
-
-function hasSolidAtDepthArea(dimension, center, yOffset, radius) {
-  const baseY = Math.floor(center.y + yOffset);
-  const baseX = Math.floor(center.x);
-  const baseZ = Math.floor(center.z);
-
-  for (const offset of GROUND_OFFSETS) {
-    const dx = offset.dx;
-    if (Math.abs(dx) > radius) continue;
-    const dz = offset.dz;
-    if (Math.abs(dz) > radius) continue;
-
-    const pos = { x: baseX + dx, y: baseY, z: baseZ + dz };
-    let block;
-    try {
-      block = dimension.getBlock(pos);
-    } catch {
-      continue;
-    }
-    if (!block) continue;
-
-    const id = block.typeId;
-    // Very simple "solid" check: anything that is not air/water/lava counts as solid.
-    if (
-      id !== "minecraft:air" &&
-      id !== "minecraft:water" &&
-      id !== "minecraft:lava"
-    ) {
-      return true;
-    }
-  }
-
   return false;
 }
 
-function computeDynamicAltitudeDelta(dragon, dim, aiAction = 0) {
-  const loc = dragon.location;
-
-  // Precompute solids at the depths we care about
-  const solid15 = hasSolidAtDepthArea(dim, loc, UP_DEPTHS[0].dy, GROUND_SCAN_RADIUS); // -15
-  const solid28 = hasSolidAtDepthArea(dim, loc, UP_DEPTHS[1].dy, GROUND_SCAN_RADIUS); // -28
-  const solid35 = hasSolidAtDepthArea(dim, loc, UP_DEPTHS[2].dy, GROUND_SCAN_RADIUS); // -35
-
-  const solid35Deep = solid35;
-  const solid48 = hasSolidAtDepthArea(dim, loc, DOWN_DEPTHS[1].dy, GROUND_SCAN_RADIUS); // -48
-  const solid55 = hasSolidAtDepthArea(dim, loc, DOWN_DEPTHS[0].dy, GROUND_SCAN_RADIUS); // -55
-
-  let deltaY = 0;
-
-  // Prefer going UP if we are too close to solid blocks
-  if (solid15) {
-    deltaY = UP_DEPTHS[0].lift; // +0.5
-  } else if (solid28) {
-    deltaY = UP_DEPTHS[1].lift; // +0.3
-  } else if (solid35) {
-    deltaY = UP_DEPTHS[2].lift; // +0.1
-  } else {
-    // Only consider going DOWN if none of the "too close" depths are solid
-    // and deeper layers are basically clear in the scan radius.
-    if (!solid55) {
-      deltaY = DOWN_DEPTHS[0].drop; // -0.5
-    } else if (!solid48) {
-      deltaY = DOWN_DEPTHS[1].drop; // -0.3
-    } else if (!solid35Deep) {
-      deltaY = DOWN_DEPTHS[2].drop; // -0.1
-    }
+function terrainDelta(dragon,dim,aiAction,C){
+  const loc=dragon.location,r=C.groundScanRadius;
+  let dy=0;
+  if(solidAt(dim,loc,-15,r))dy=C.liftNear;
+  else if(solidAt(dim,loc,-28,r))dy=C.liftMid;
+  else if(solidAt(dim,loc,-35,r))dy=C.liftFar;
+  else{
+    if(!solidAt(dim,loc,-55,r))dy=C.dropDeep;
+    else if(!solidAt(dim,loc,-48,r))dy=C.dropMid;
+    else dy=C.dropShallow;
   }
 
-  // Extra height bias for HUGE and DEVOUR modes
-  // classic: variants 1–9
-  // huge:    variants 10–12
-  // devour:  variants 16–22
-  let variant = 0;
-  try {
-    variant = dragon.getComponent("minecraft:variant")?.value ?? 0;
-  } catch {}
+  let variant=0;try{variant=dragon.getComponent("minecraft:variant")?.value??0;}catch{}
+  if(variant>=10&&variant<=12)dy+=C.hugeBias;
+  else if(variant>=16&&variant<=22)dy+=C.devourBias;
 
-  if (variant >= 10 && variant <= 12) {
-    // HUGE: gently push higher
-    deltaY += 0.25;
-  } else if (variant >= 16 && variant <= 22) {
-    // DEVOUR: even higher bias
-    deltaY += 0.25;
+  if(C.aiEnabled){
+    if(aiAction===0)dy+=C.aiAggressiveBias;
+    else if(aiAction===1)dy+=C.aiDefensiveBias;
+    else if(aiAction===2)dy+=C.aiSiegeBias;
   }
-
-  // --- AI INTEGRATION ---
-  if (aiAction === 0) deltaY -= 0.1; // Aggressive: Fly Low
-
-  return deltaY;
+  return dy;
 }
 
+function hoverDelta(dragon,tick,C){
+  const id=dragon.id;
+  let s=flightState.get(id);if(!s){s={lastSin:0,lastSideOffset:0};flightState.set(id,s);}
+  const phase=(tick%C.hoverPeriodTicks)/C.hoverPeriodTicks,ang=phase*Math.PI*2;
+  const sin=Math.sin(ang),sideSin=Math.sin(ang+Math.PI/2);
+  let variant=0;try{variant=dragon.getComponent("minecraft:variant")?.value??0;}catch{}
+  let amp=C.hoverBaseAmp;
+  if(variant>8)amp+=C.hoverExtraAmp*Math.abs(sideSin);
+  const dY=(sin-s.lastSin)*amp;s.lastSin=sin;
 
-function computeHoverComponents(dragon, tick) {
-  const id = dragon.id;
-  let state = flightState.get(id);
-  if (!state) {
-    state = { lastSin: 0, lastSideOffset: 0 };
-    flightState.set(id, state);
-  }
-
-  // Phase in [0, 1)
-  const phase = (tick % HOVER_PERIOD_TICKS) / HOVER_PERIOD_TICKS;
-  const angle = phase * Math.PI * 2;
-
-  // Vertical base sin wave
-  const sinVal = Math.sin(angle);
-
-  // Determine variant for sideways motion and extra wobble
-  let variant = 0;
-  try {
-    variant = dragon.getComponent("minecraft:variant")?.value ?? 0;
-  } catch {}
-
-  const sideSin = Math.sin(angle + Math.PI / 2);
-
-  let verticalAmplitude = HOVER_VERTICAL_BASE_AMPLITUDE;
-
-  if (variant > 8) {
-    const swayFactor = Math.abs(sideSin); // 0..1
-    verticalAmplitude += HOVER_VERTICAL_EXTRA_SWAY_AMPLITUDE * swayFactor;
-  }
-
-  const dSin = sinVal - state.lastSin;
-  state.lastSin = sinVal;
-
-  const dY = dSin * verticalAmplitude;
-
-  // Horizontal sway via teleport offset
-  let dX = 0;
-
-  if (variant >= 16 && variant <= 22) {
-    const currentOffset = sideSin * SIDE_SWAY_AMPLITUDE;
-    dX = currentOffset - state.lastSideOffset;
-    state.lastSideOffset = currentOffset;
-  } else {
-    // Reset side offset when variant drops below threshold
-    state.lastSideOffset = 0;
-  }
-
-  return { dY, dX };
+  let dX=0;
+  if(variant>=16&&variant<=22){
+    const off=sideSin*C.sideSwayAmp;dX=off-s.lastSideOffset;s.lastSideOffset=off;
+  }else s.lastSideOffset=0;
+  return {dY,dX};
 }
 
-// ---------------- MAIN LOOP ----------------
-
-system.runInterval(() => {
-  const dragons = cache.dragons || [];
-  const tick = system.currentTick;
-
-  if (!dragons.length) {
-    if (flightState.size > 128) {
-      flightState.clear();
-    }
-    if (altitudeCache.size > 256) {
-      altitudeCache.clear();
-    }
+system.runInterval(()=>{
+  const tick=system.currentTick,dragons=cache.dragons||[];
+  if(!dragons.length){
+    if(flightState.size>128)flightState.clear();
+    if(altitudeCache.size>256)altitudeCache.clear();
     return;
   }
 
-  for (const dragon of dragons) {
-    if (!dragon || !dragon.isValid?.()) continue;
+  const C=cfg();
+  if(!C.enabled)return;
+  if(tick%C.tickInterval)return;
 
-    const id = dragon.id;
-    const dim = dragon.dimension;
-    if (!dim || dim.id !== "minecraft:overworld") continue;
+  for(const d of dragons){
+    if(!d||!d.isValid?.())continue;
+    const dim=d.dimension; if(!dim||dim.id!=="minecraft:overworld")continue;
 
-    // Only apply to main Wither Storm family
-    let familyComp;
-    try {
-      familyComp = dragon.getComponent("minecraft:type_family");
-    } catch {
-      familyComp = null;
-    }
-    if (!familyComp || !familyComp.hasTypeFamily("main_wither_storm")) continue;
+    let fam;try{fam=d.getComponent("minecraft:type_family");}catch{fam=null;}
+    if(!fam||!fam.hasTypeFamily("main_wither_storm"))continue;
 
-    // Only apply to skin 1 or 3 (Wither Storm forms)
-    let skinId = 0;
-    try {
-      skinId = dragon.getComponent("minecraft:skin_id")?.value ?? 0;
-    } catch {}
-    if (skinId !== 1 && skinId !== 3) continue;
+    let skin=0;try{skin=d.getComponent("minecraft:skin_id")?.value??0;}catch{}
+    if(skin!==1&&skin!==3)continue;
 
-    const loc = dragon.location;
+    const loc=d.location,id=d.id;
+    let aiAction=0;
+    if(C.aiEnabled){try{aiAction=asInt(d.getDynamicProperty("q_last_action"),0);}catch{aiAction=0;}}
 
-    // --- AI INTEGRATION ---
-    const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0;
+    let dy=0;
+    const cached=altitudeCache.get(id);
+    if(!cached||tick-cached.tick>=C.terrainScanInterval){
+      try{dy=terrainDelta(d,dim,aiAction,C);}catch{dy=0;}
+      altitudeCache.set(id,{tick,deltaY:dy});
+    }else dy=cached.deltaY;
 
-    // 1) Dynamic altitude vs terrain (authoritative vertical correction)
-    let deltaY = 0;
-    const cached = altitudeCache.get(id);
+    let hx=0,hy=0;try{const h=hoverDelta(d,tick,C);hy=h.dY;hx=h.dX;}catch{}
+    const finalDY=dy+hy,finalDX=hx;
+    if(finalDX===0&&finalDY===0)continue;
 
-    if (!cached || tick - cached.tick >= TERRAIN_SCAN_INTERVAL) {
-      try {
-        deltaY = computeDynamicAltitudeDelta(dragon, dim, aiAction);
-      } catch {
-        deltaY = 0;
-      }
-      altitudeCache.set(id, { deltaY, tick });
-    } else {
-      deltaY = cached.deltaY;
-    }
-
-    // 2) Hover bobbing + horizontal sway (all via teleport deltas)
-    let hoverDY = 0;
-    let hoverDX = 0;
-    try {
-      const hover = computeHoverComponents(dragon, tick);
-      hoverDY = hover.dY;
-      hoverDX = hover.dX;
-    } catch {}
-
-    // Apply AI Modifiers to Hover
-    if (aiAction === 1) { // Defensive: Evasive
-        hoverDY *= 1.5;
-        hoverDX *= 1.5;
-    } else if (aiAction === 2) { // Siege: Steady
-        hoverDY *= 0.5;
-        hoverDX *= 0.5;
-    }
-
-    const finalDY = deltaY + hoverDY;
-    const finalDX = hoverDX;
-    const finalDZ = 0;
-
-    if (finalDX === 0 && finalDY === 0 && finalDZ === 0) continue;
-
-    try {
-      dragon.teleport(
-        {
-          x: loc.x + finalDX,
-          y: loc.y + finalDY,
-          z: loc.z + finalDZ
-        },
-        {
-          dimension: dim,
-          keepVelocity: false
-        }
-      );
-    } catch {
-    }
+    try{d.teleport({x:loc.x+finalDX,y:loc.y+finalDY,z:loc.z},{dimension:dim,keepVelocity:true});}catch{}
   }
-}, TICK_INTERVAL);
+},1);

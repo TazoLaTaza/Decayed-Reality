@@ -1,57 +1,80 @@
+// config.js — Decayed Reality (World Dynamic Properties, v1.19.0-safe)
+import { system, world } from "@minecraft/server";
 
-import { world } from "@minecraft/server";
+const ROOT="decayed:cfg";
+const KEY_COUNT=`${ROOT}:n`;
+const KEY_PART=(i)=>`${ROOT}:${i}`;
+const MAX=32000; // keep margin under 32767 bytes
+let mem=null,dirty=false,saveAt=0;
 
-const KEY = "decayed:config_json";
-let cacheObj = null;
+function load(){
+  if(mem) return mem;
+  let n=0; try{n=world.getDynamicProperty(KEY_COUNT)??0;}catch{n=0;}
+  if(typeof n!=="number"||n<1||n>64) n=0;
 
-function load() {
-  if (cacheObj) return cacheObj;
-  try {
-    const raw = world.getDynamicProperty(KEY);
-    if (typeof raw === "string" && raw.length) {
-      cacheObj = JSON.parse(raw);
-      if (cacheObj && typeof cacheObj === "object") return cacheObj;
+  let raw="";
+  if(n>0){
+    for(let i=0;i<n;i++){
+      const part=world.getDynamicProperty(KEY_PART(i));
+      if(typeof part==="string") raw+=part;
     }
-  } catch {}
-  cacheObj = {};
-  return cacheObj;
-}
-
-function save(obj) {
-  cacheObj = obj;
-  try {
-    world.setDynamicProperty(KEY, JSON.stringify(obj));
-  } catch {
-    // If this fails, your dynamic property is not registered or size is too small.
+  } else {
+    const single=world.getDynamicProperty(`${ROOT}:json`);
+    if(typeof single==="string") raw=single;
+    else {
+      const p0=world.getDynamicProperty(KEY_PART(0));
+      if(typeof p0==="string") raw=p0;
+    }
   }
+
+  try{mem=raw?JSON.parse(raw):{};}catch{mem={};}
+  if(!mem||typeof mem!=="object") mem={};
+  return mem;
 }
 
-export const Config = {
-  get(key, fallback) {
-    const obj = load();
-    return Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : fallback;
-  },
+function scheduleSave(){
+  dirty=true;
+  const t=system.currentTick;
+  if(saveAt===0||t+5<saveAt) saveAt=t+5; // debounce
+}
 
-  set(key, value) {
-    const obj = load();
-    obj[key] = value;
-    save(obj);
-  },
+function flush(){
+  if(!dirty||saveAt===0||system.currentTick<saveAt) return;
+  dirty=false; saveAt=0;
+  const obj=load();
+  let raw="{}"; try{raw=JSON.stringify(obj);}catch{raw="{}";}
 
-  has(key) {
-    const obj = load();
-    return Object.prototype.hasOwnProperty.call(obj, key);
-  },
+  // clear old parts
+  let oldN=0; try{oldN=world.getDynamicProperty(KEY_COUNT)??0;}catch{oldN=0;}
+  if(typeof oldN!=="number"||oldN<0||oldN>64) oldN=0;
 
-  resetPrefix(prefix) {
-    const obj = load();
-    let changed = false;
-    for (const k of Object.keys(obj)) {
-      if (k.startsWith(prefix)) {
-        delete obj[k];
-        changed = true;
-      }
-    }
-    if (changed) save(obj);
+  if(raw.length<=MAX){
+    try{world.setDynamicProperty(`${ROOT}:json`,raw);}catch{}
+    try{world.setDynamicProperty(KEY_COUNT,0);}catch{}
+    for(let i=0;i<oldN;i++) try{world.setDynamicProperty(KEY_PART(i),undefined);}catch{}
+    return;
+  }
+
+  // chunk
+  const n=Math.min(64,Math.ceil(raw.length/MAX));
+  try{world.setDynamicProperty(`${ROOT}:json`,undefined);}catch{}
+  try{world.setDynamicProperty(KEY_COUNT,n);}catch{}
+  for(let i=0;i<n;i++){
+    const part=raw.slice(i*MAX,(i+1)*MAX);
+    try{world.setDynamicProperty(KEY_PART(i),part);}catch{}
+  }
+  for(let i=n;i<oldN;i++) try{world.setDynamicProperty(KEY_PART(i),undefined);}catch{}
+}
+
+system.runInterval(flush,10);
+
+export const Config={
+  get(k,f){const o=load(); return Object.prototype.hasOwnProperty.call(o,k)?o[k]:f;},
+  set(k,v){const o=load(); o[k]=v; mem=o; scheduleSave();},
+  has(k){const o=load(); return Object.prototype.hasOwnProperty.call(o,k);},
+  resetPrefix(prefix){
+    const o=load(); let ch=false;
+    for(const k of Object.keys(o)) if(k.startsWith(prefix)){delete o[k]; ch=true;}
+    if(ch){mem=o; scheduleSave();}
   }
 };
