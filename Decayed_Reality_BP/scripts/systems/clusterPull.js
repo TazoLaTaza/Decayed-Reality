@@ -2,6 +2,7 @@ import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 import { clusterHierarchy } from "./clusterData.js";
 import { Config } from "../customComponents/config.js";
+import { feedStorm } from "../WitherStormTick.js";
 
 // ---------------- Vector helpers ----------------
 function len(v) { return Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z); }
@@ -32,13 +33,13 @@ const DEF = {
   beamPull: 0.09,
 
   farRadius: 5,
-  innerRadius: 2,
+  innerRadius: 4,
 
   collapseRadius: 3,
   collapseRange: 10,
 
   verticalBase: 0.05,
-  verticalMaxUp: 0.05,
+  verticalMaxUp: 0.02,
   verticalMaxDown: -0.22,
   verticalSmooth: 0.12,
 
@@ -46,10 +47,10 @@ const DEF = {
   dragonMult: 4.0,
   defaultMult: 1.0,
 
-  // Singularity logic (from your latest behavior)
-  eventHorizon: 2.5,       // dist < 2.5 => remove()
-  hyperStart: 8.0,          // dist < 8 => boost pull & vertical
-  hyperOrbitKill: 5.0,      // dist < 5 => orbitW=0, radialW=1
+  // Singularity logic
+  eventHorizon: 2.5,       // dist < 2.5 => consume
+  hyperStart: 8.0,
+  hyperOrbitKill: 5.0,
   hyperPullMult: 1.5,
   hyperVertMult: 1.5,
   hyperExtraPullMult: 1.8
@@ -65,7 +66,6 @@ function toNum(v, fallback) {
 function getNum(key, fallback, min, max) {
   return clamp(toNum(Config.get(key, fallback), fallback), min, max);
 }
-
 function reloadCfg() {
   cfg.cacheInterval = Math.floor(getNum("clusterPull.cache_interval", DEF.cacheInterval, 1, 80));
   cfg.mainInterval  = Math.floor(getNum("clusterPull.main_interval",  DEF.mainInterval,  1, 20));
@@ -88,14 +88,13 @@ function reloadCfg() {
   cfg.dragonMult  = getNum("clusterPull.dragon_mult", DEF.dragonMult, 0.1, 10.0);
   cfg.defaultMult = getNum("clusterPull.default_mult", DEF.defaultMult, 0.1, 10.0);
 
-  cfg.eventHorizon      = getNum("clusterPull.event_horizon", DEF.eventHorizon, 0.5, 10);
-  cfg.hyperStart        = getNum("clusterPull.hyper_start", DEF.hyperStart, 1, 40);
-  cfg.hyperOrbitKill    = getNum("clusterPull.hyper_orbit_kill", DEF.hyperOrbitKill, 0.5, 30);
-  cfg.hyperPullMult     = getNum("clusterPull.hyper_pull_mult", DEF.hyperPullMult, 0.1, 10);
-  cfg.hyperVertMult     = getNum("clusterPull.hyper_vert_mult", DEF.hyperVertMult, 0.1, 10);
-  cfg.hyperExtraPullMult= getNum("clusterPull.hyper_extra_pull_mult", DEF.hyperExtraPullMult, 0.1, 12);
+  cfg.eventHorizon       = getNum("clusterPull.event_horizon", DEF.eventHorizon, 0.5, 10);
+  cfg.hyperStart         = getNum("clusterPull.hyper_start", DEF.hyperStart, 1, 40);
+  cfg.hyperOrbitKill     = getNum("clusterPull.hyper_orbit_kill", DEF.hyperOrbitKill, 0.5, 30);
+  cfg.hyperPullMult      = getNum("clusterPull.hyper_pull_mult", DEF.hyperPullMult, 0.1, 10);
+  cfg.hyperVertMult      = getNum("clusterPull.hyper_vert_mult", DEF.hyperVertMult, 0.1, 10);
+  cfg.hyperExtraPullMult = getNum("clusterPull.hyper_extra_pull_mult", DEF.hyperExtraPullMult, 0.1, 12);
 
-  // Safety
   if (cfg.verticalMaxDown > cfg.verticalMaxUp) {
     const mid = (cfg.verticalMaxDown + cfg.verticalMaxUp) * 0.5;
     cfg.verticalMaxDown = mid - 0.01;
@@ -104,7 +103,7 @@ function reloadCfg() {
   if (cfg.maxPull < cfg.basePull * 0.25) cfg.maxPull = cfg.basePull * 0.25;
 }
 reloadCfg();
-system.runInterval(reloadCfg, 40); // refresh snapshot ~every 2s
+system.runInterval(reloadCfg, 40);
 
 // Temps to reduce GC churn
 const TMP_RAW = { x: 0, y: 0, z: 0 };
@@ -116,13 +115,9 @@ const clusterState = new WeakMap();
 // ---------------- CACHED CLUSTERS ----------------
 system.runInterval(() => {
   if (system.currentTick % cfg.cacheInterval !== 0) return;
-
   const dim = world.getDimension("overworld");
-  try {
-    cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" });
-  } catch {
-    cache.shakingClusters = [];
-  }
+  try { cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" }); }
+  catch { cache.shakingClusters = []; }
 }, 1);
 
 // ---------------- MAIN VORTEX ----------------
@@ -157,36 +152,64 @@ system.runInterval(() => {
 
   const collapseStart = cfg.farRadius + cfg.collapseRange;
 
+  // Build quick lookup maps once per tick
+  const byId = new Map();
+  for (const e of clusters) if (e && e.isValid?.()) byId.set(e.id, e);
+
+  const childrenByLeader = new Map();
+  try {
+    for (const [cid, rel] of clusterHierarchy) {
+      const lid = rel?.leaderId ?? rel?.leader?.id;
+      if (!lid) continue;
+      let arr = childrenByLeader.get(lid);
+      if (!arr) childrenByLeader.set(lid, (arr = []));
+      arr.push(cid);
+    }
+  } catch {}
+
+  const consumedLeaderIds = new Set();
+
   for (const c of clusters) {
     if (!c || !c.isValid?.()) continue;
 
-    // Gate: only sheared clusters are pulled
+    // ========= CHILD FOLLOW (NO SHEAR REQUIRED) =========
+    if (c.hasTag("cluster_child")) {
+      const rel = clusterHierarchy?.get?.(c.id);
+      const lid = rel?.leaderId ?? rel?.leader?.id;
+
+      if (lid && consumedLeaderIds.has(lid)) {
+        try { clusterHierarchy?.delete?.(c.id); } catch {}
+        try { c.remove(); } catch {}
+        continue;
+      }
+
+      if (rel && lid) {
+        let leader = rel.leader;
+        if (!leader || !leader.isValid?.()) leader = byId.get(lid);
+        if (leader && leader.isValid?.()) {
+          rel.leader = leader;
+          rel.leaderId = lid;
+          try {
+            const l = leader.location, o = rel.offset;
+            c.teleport({ x: l.x + o.x, y: l.y + o.y, z: l.z + o.z });
+            c.clearVelocity?.();
+          } catch {}
+          continue;
+        }
+      }
+
+      // Orphan child => detach
+      try { clusterHierarchy?.delete?.(c.id); } catch {}
+      try { c.removeTag("cluster_child"); } catch {}
+    }
+
+    // Gate: only sheared clusters are pulled (leaders only)
     let hasSheared = false;
     try {
       hasSheared = c.hasComponent?.("minecraft:is_sheared") === true;
       if (!hasSheared) hasSheared = !!c.getComponent?.("minecraft:is_sheared");
     } catch {}
     if (!hasSheared) continue;
-
-    // ========= PARENT-CHILD LOGIC =========
-    if (c.hasTag("cluster_child")) {
-      const rel = clusterHierarchy?.get?.(c.id);
-      if (rel) {
-        const leader = rel.leader;
-        if (leader && leader.isValid?.()) {
-          try {
-            const lLoc = leader.location;
-            const off = rel.offset;
-            c.teleport({ x: lLoc.x + off.x, y: lLoc.y + off.y, z: lLoc.z + off.z });
-            c.clearVelocity?.();
-          } catch {}
-          continue;
-        } else {
-          try { clusterHierarchy?.delete?.(c.id); } catch {}
-          try { c.removeTag("cluster_child"); } catch {}
-        }
-      }
-    }
 
     const cLoc = c.location;
 
@@ -198,9 +221,23 @@ system.runInterval(() => {
     const dist = len(TMP_RAW);
     if (!dist || dist > cfg.maxPullDistance) continue;
 
-    // EVENT HORIZON (consume)
+    // EVENT HORIZON (consume + CREDIT GROWTH)
     if (dist < cfg.eventHorizon) {
+      const lid = c.id;
+      const kids = childrenByLeader.get(lid);
+      const feedN = 1 + (kids?.length ?? 0);
+
+      try { feedStorm(mainStorm, feedN); } catch {}
+
+      consumedLeaderIds.add(lid);
       try { c.remove(); } catch {}
+      if (kids?.length) {
+        for (const cid of kids) {
+          const child = byId.get(cid);
+          try { child?.remove(); } catch {}
+          try { clusterHierarchy?.delete?.(cid); } catch {}
+        }
+      }
       continue;
     }
 
@@ -239,18 +276,15 @@ system.runInterval(() => {
     // BASE PHASE
     let orbitW, radialW, pullMag, vertScale;
     if (dist > cfg.farRadius) {
-      orbitW = 1.0;
-      radialW = 0.35;
+      orbitW = 1.0; radialW = 0.35;
       pullMag = cfg.basePull * 0.7 * stormMult;
       vertScale = 0.2;
     } else if (dist > cfg.innerRadius) {
-      orbitW = 0.7;
-      radialW = 0.8;
+      orbitW = 0.7; radialW = 0.8;
       pullMag = cfg.basePull * 1.0 * stormMult;
       vertScale = 0.7;
     } else {
-      orbitW = 0.1;
-      radialW = 1.1;
+      orbitW = 0.1; radialW = 1.1;
       pullMag = cfg.basePull * 1.3 * stormMult;
       vertScale = 1.4;
     }
@@ -259,10 +293,8 @@ system.runInterval(() => {
     if (dist < cfg.hyperStart) {
       pullMag *= cfg.hyperPullMult;
       vertScale *= cfg.hyperVertMult;
-
       if (dist < cfg.hyperOrbitKill) {
-        orbitW = 0;
-        radialW = 1.0;
+        orbitW = 0; radialW = 1.0;
         pullMag *= cfg.hyperExtraPullMult;
       }
     }
@@ -304,7 +336,6 @@ system.runInterval(() => {
       if (dist < cfg.farRadius) b *= 1.3;
       const cap = cfg.maxPull * 1.6;
       if (b > cap) b = cap;
-
       impulse = scale(fullDir, b);
       impulse.y = clamp(impulse.y, cfg.verticalMaxDown, cfg.verticalMaxUp);
     }
@@ -315,17 +346,13 @@ system.runInterval(() => {
       const n = 0.08;
       impulse.x = Math.cos(angle) * n;
       impulse.z = Math.sin(angle) * n;
-
       const signY = Math.sign(dyToCore || fullDir.y || 1);
       impulse.y += 0.008 * signY;
-
       state.mustMove = true;
     }
 
     if (state.mustMove) {
-      impulse.x *= 1.15;
-      impulse.z *= 1.15;
-
+      impulse.x *= 1.15; impulse.z *= 1.15;
       const signY = Math.sign(dyToCore || fullDir.y || 1);
       impulse.y += 0.006 * signY;
     }
@@ -335,7 +362,6 @@ system.runInterval(() => {
       const minCorePull = Math.max(pullMag, 0.32 * stormMult);
       impulse.x = fullDir.x * minCorePull;
       impulse.z = fullDir.z * minCorePull;
-
       let snapVy = dyToCore * 0.18;
       snapVy = clamp(snapVy, cfg.verticalMaxDown, cfg.verticalMaxUp);
       impulse.y = snapVy;
@@ -349,7 +375,6 @@ system.runInterval(() => {
     // APPLY
     const before = c.location;
     try { c.applyImpulse(impulse); } catch {}
-
     const after = c.location;
     const moved =
       Math.abs(after.x - before.x) +

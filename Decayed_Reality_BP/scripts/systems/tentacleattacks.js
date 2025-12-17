@@ -214,7 +214,7 @@ system.runInterval(()=>{
   for(const w of (cache.commandedWithers||[])){
     if(!isCommandedWither(w)) continue;
     const mark = getMarkVariant(w) ?? 0;
-    if(mark <= 22) continue; // require mark_variant > 22 for commanded-wither tentacles
+    if(mark <= 28) continue; // require mark_variant > 22 for commanded-wither tentacles
     storms.push({e:w,mode:"A",isCmd:true});
   }
   if(!storms.length) return;

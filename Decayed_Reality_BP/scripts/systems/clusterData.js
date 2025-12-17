@@ -1,4 +1,4 @@
-// Stores relationships for cluster chunks
+// Stores relationships for multi-block cluster "chunks"
 // Key: childEntityId (string)
-// Value: { leaderId: string, offset: {x, y, z} }
+// Value: { leader: Entity, leaderId?: string, offset: {x, y, z} }
 export const clusterHierarchy = new Map();

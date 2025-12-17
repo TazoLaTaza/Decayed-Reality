@@ -1,7 +1,7 @@
 import { system, BlockPermutation } from "@minecraft/server";
 import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
-import { Config } from "./config.js";
+import { Config } from "../customComponents/config.js";
 
 const AIR = BlockPermutation.resolve("minecraft:air");
 
