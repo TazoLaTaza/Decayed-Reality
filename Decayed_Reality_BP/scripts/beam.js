@@ -9,8 +9,8 @@ import { StormAI } from "./systems/stormAI.js";
 
 // -------------------- DEFAULTS (code truth) --------------------
 const DEF = {
-  shortTicks: 4,
-  longTicks: 8,
+  shortTicks: 10,
+  longTicks: 20,
   maxDistance: 80,
   tickInterval: 2,
   coneDeg: 15,

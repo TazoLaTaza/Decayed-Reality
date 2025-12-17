@@ -170,7 +170,12 @@
     5,
     8
   ],
-    "probability": 0.5
+    "probability": 0.5,
+  "filters": {
+    "test": "is_family",
+    "subject": "other",
+    "value": "player"
+  }
 				}
 			},
 			"decayed:stage0_cg": {

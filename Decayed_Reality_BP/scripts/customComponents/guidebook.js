@@ -117,6 +117,7 @@ function FormConfigMain(player){
 .button("§cTentacles (Shockwaves)§r",icon("textures/blocks/sculk"))
 .button("§9Wither Storm Flight§r",icon("textures/blocks/crying_obsidian"))
 .button("§cWither Storm Behavior§r",icon("textures/blocks/command_block"))
+.button("§dWither Storm Learning Ai§r", icon("textures/items/book_writable"))
 .button("§fBack§r",icon("textures/blocks/barrier"));
   form.show(player).then(r=>{
 if(r.selection===0)return FormBeamConfigHub(player);
@@ -124,7 +125,8 @@ if(r.selection===1)return FormClusterPullHub(player);
 if(r.selection===2)return FormTentacleConfigHub(player);
 if(r.selection===3)return FormFlightConfigHub(player);
 if(r.selection===4)return FormWSBehaviorHub(player);
-if(r.canceled||r.selection===5)return FormMain(player);
+if (r.selection ===5) return FormStormLearningAIHub(player);
+if(r.canceled||r.selection===6)return FormMain(player);
   }).catch(()=>{});
 }
 
@@ -1023,4 +1025,166 @@ function FormStormDestructionFilters(player){
       notifyPlayerSaved(player, "Destruction filters saved");
       FormStormDestructionHub(player);
     }).catch(()=>FormStormDestructionHub(player));
+}
+
+
+function stormLearningSummary(){
+  const onOff=x=>x?"§aON§r":"§cOFF§r", mark=k=>boolMark(has(k));
+  return [
+    `§fEnabled§r: ${onOff(Config.get("stormBehavior.stormAI.enabled", true) !== false)}  ${mark("stormBehavior.stormAI.enabled")}`,
+    `§7Decision interval§r: ${int("stormBehavior.stormAI.decision_interval", 60)}  ${mark("stormBehavior.stormAI.decision_interval")}`,
+    `§7LR / Discount§r: ${num("stormBehavior.stormAI.learning_rate", 0.2).toFixed(2)} / ${num("stormBehavior.stormAI.discount_factor", 0.9).toFixed(2)}`,
+    `§7Temp start/min§r: ${num("stormBehavior.stormAI.start_temp", 2.0).toFixed(2)} / ${num("stormBehavior.stormAI.min_temp", 0.1).toFixed(2)}`,
+    `§7Cooling§r: ${num("stormBehavior.stormAI.cooling_rate", 0.995).toFixed(4)}`,
+    "",
+    `§dAura§r: ${onOff(Config.get("stormBehavior.stormAI.commanded_aura.enabled", true) !== false)}  r=${num("stormBehavior.stormAI.commanded_aura.base_radius", 3).toFixed(1)}`
+  ].join("\n");
+}
+
+function FormStormLearningAIHub(player){
+  const form = new ActionFormData()
+    .title("§dStorm Learning Ai§r")
+    .body(
+      "Q-learning brain for the storm: decisions, rewards, skull steering, stuck fixes, and commanded wither aura.\n\n"+
+      "§fCurrent values§r\n"+stormLearningSummary()+"\n\n"+backHint()
+    )
+    .button("§fGlobal + Reset§r", icon("textures/blocks/redstone_lamp"))
+    .button("§bLearning Params§r", icon("textures/blocks/repeater"))
+    .button("§aRewards / Shaping§r", icon("textures/items/emerald"))
+    .button("§5Skulls (Homing)§r", icon("textures/items/wither_skeleton_skull"))
+    .button("§6Stuck System§r", icon("textures/blocks/piston"))
+    .button("§2Commanded Wither Aura§r", icon("textures/mob_effect/wither"))
+    .button("§7Back§r", icon("textures/blocks/barrier"));
+
+  form.show(player).then(r=>{
+    if(r.canceled || r.selection===6) return FormWSBehaviorHub(player);
+    if(r.selection===0) return FormStormLearningAIGlobal(player);
+    if(r.selection===1) return FormStormLearningAILearning(player);
+    if(r.selection===2) return FormStormLearningAIRewards(player);
+    if(r.selection===3) return FormStormLearningAISkulls(player);
+    if(r.selection===4) return FormStormLearningAIStuck(player);
+    if(r.selection===5) return FormStormLearningAIAura(player);
+  }).catch(()=>{});
+}
+
+function FormStormLearningAIGlobal(player){
+  new ModalFormData().title("§dStorm Learning Ai — Global§r")
+    .toggle("Enable StormAI", Config.get("stormBehavior.stormAI.enabled", true) !== false)
+    .slider("Decision interval (ticks)", 1, 600, 1, num("stormBehavior.stormAI.decision_interval", 60))
+    .slider("Stop distance (blocks)", 0, 200, 1, num("stormBehavior.stormAI.stop_distance", 50))
+    .toggle("RESET stormBehavior.stormAI.* overrides", false)
+    .show(player).then(r=>{
+      if(r.canceled) return FormStormLearningAIHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.stormAI.enabled", !!v[0]);
+      Config.set("stormBehavior.stormAI.decision_interval", Math.floor(v[1]));
+      Config.set("stormBehavior.stormAI.stop_distance", Number(v[2]));
+      if(v[3]) Config.resetPrefix("stormBehavior.stormAI.");
+      FormStormLearningAIHub(player);
+    }).catch(()=>FormStormLearningAIHub(player));
+}
+
+function FormStormLearningAILearning(player){
+  new ModalFormData().title("§bLearning Params§r")
+    .slider("Learning rate (alpha)", 0, 1, 0.01, num("stormBehavior.stormAI.learning_rate", 0.2))
+    .slider("Discount factor (gamma)", 0, 1, 0.01, num("stormBehavior.stormAI.discount_factor", 0.9))
+    .slider("Start temperature", 0.01, 10, 0.01, num("stormBehavior.stormAI.start_temp", 2.0))
+    .slider("Minimum temperature", 0.01, 5, 0.01, num("stormBehavior.stormAI.min_temp", 0.1))
+    .slider("Cooling rate", 0.5, 0.99999, 0.0001, num("stormBehavior.stormAI.cooling_rate", 0.995))
+    .show(player).then(r=>{
+      if(r.canceled) return FormStormLearningAIHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.stormAI.learning_rate", Number(v[0]));
+      Config.set("stormBehavior.stormAI.discount_factor", Number(v[1]));
+      Config.set("stormBehavior.stormAI.start_temp", Number(v[2]));
+      Config.set("stormBehavior.stormAI.min_temp", Number(v[3]));
+      Config.set("stormBehavior.stormAI.cooling_rate", Number(v[4]));
+      FormStormLearningAIHub(player);
+    }).catch(()=>FormStormLearningAIHub(player));
+}
+
+function FormStormLearningAIRewards(player){
+  new ModalFormData().title("§aRewards / Shaping§r")
+    .slider("Damage dealt mult", 0, 10, 0.1, num("stormBehavior.stormAI.reward.damage_dealt_mult", 3.0))
+    .slider("Damage taken mult", 0, 10, 0.1, num("stormBehavior.stormAI.reward.damage_taken_mult", 1.0))
+    .slider("Boredom start ticks", 0, 600, 5, num("stormBehavior.stormAI.reward.boredom_start_ticks", 100))
+    .slider("Boredom penalty", -10, 0, 0.1, num("stormBehavior.stormAI.reward.boredom_penalty", -2.0))
+    .slider("Frustration cap", 0, 50, 1, num("stormBehavior.stormAI.reward.frustration_cap", 20))
+    .slider("Frustration rate", 1, 50, 1, num("stormBehavior.stormAI.reward.frustration_rate", 10))
+    .slider("Hint: aggressive close", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_aggressive_close", 0.5))
+    .slider("Hint: defensive survive", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_defensive_hurt_survive", 1.0))
+    .slider("Hint: defensive coward", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_defensive_coward", -0.5))
+    .slider("Hint: siege kite", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_siege_kite", 0.2))
+    .show(player).then(r=>{
+      if(r.canceled) return FormStormLearningAIHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.stormAI.reward.damage_dealt_mult", Number(v[0]));
+      Config.set("stormBehavior.stormAI.reward.damage_taken_mult", Number(v[1]));
+      Config.set("stormBehavior.stormAI.reward.boredom_start_ticks", Math.floor(v[2]));
+      Config.set("stormBehavior.stormAI.reward.boredom_penalty", Number(v[3]));
+      Config.set("stormBehavior.stormAI.reward.frustration_cap", Number(v[4]));
+      Config.set("stormBehavior.stormAI.reward.frustration_rate", Number(v[5]));
+      Config.set("stormBehavior.stormAI.reward.hint_aggressive_close", Number(v[6]));
+      Config.set("stormBehavior.stormAI.reward.hint_defensive_hurt_survive", Number(v[7]));
+      Config.set("stormBehavior.stormAI.reward.hint_defensive_coward", Number(v[8]));
+      Config.set("stormBehavior.stormAI.reward.hint_siege_kite", Number(v[9]));
+      FormStormLearningAIHub(player);
+    }).catch(()=>FormStormLearningAIHub(player));
+}
+
+function FormStormLearningAISkulls(player){
+  new ModalFormData().title("§5Skulls (Homing)§r")
+    .slider("Tick mod (lower = more CPU)", 1, 20, 1, num("stormBehavior.stormAI.skulls.tick_mod", 2))
+    .slider("Search radius", 1, 200, 1, num("stormBehavior.stormAI.skulls.search_radius", 30))
+    .slider("Base homing", 0, 1, 0.01, num("stormBehavior.stormAI.skulls.base_homing", 0.06))
+    .slider("Siege homing", 0, 1, 0.01, num("stormBehavior.stormAI.skulls.siege_homing", 0.12))
+    .show(player).then(r=>{
+      if(r.canceled) return FormStormLearningAIHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.stormAI.skulls.tick_mod", Math.floor(v[0]));
+      Config.set("stormBehavior.stormAI.skulls.search_radius", Number(v[1]));
+      Config.set("stormBehavior.stormAI.skulls.base_homing", Number(v[2]));
+      Config.set("stormBehavior.stormAI.skulls.siege_homing", Number(v[3]));
+      FormStormLearningAIHub(player);
+    }).catch(()=>FormStormLearningAIHub(player));
+}
+
+function FormStormLearningAIStuck(player){
+  new ModalFormData().title("§6Stuck System§r")
+    .slider("Check interval (ticks)", 1, 600, 1, num("stormBehavior.stormAI.stuck.check_interval", 80))
+    .slider("Min dist² (below => stuck)", 0, 100, 0.5, num("stormBehavior.stormAI.stuck.min_dist_sq", 4.0))
+    .slider("Unstick explosion radius", 0, 10, 0.5, num("stormBehavior.stormAI.stuck.explosion_radius", 2))
+    .show(player).then(r=>{
+      if(r.canceled) return FormStormLearningAIHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.stormAI.stuck.check_interval", Math.floor(v[0]));
+      Config.set("stormBehavior.stormAI.stuck.min_dist_sq", Number(v[1]));
+      Config.set("stormBehavior.stormAI.stuck.explosion_radius", Number(v[2]));
+      FormStormLearningAIHub(player);
+    }).catch(()=>FormStormLearningAIHub(player));
+}
+
+function FormStormLearningAIAura(player){
+  new ModalFormData().title("§2Commanded Wither Aura§r")
+    .toggle("Enable aura", Config.get("stormBehavior.stormAI.commanded_aura.enabled", true) !== false)
+    .slider("Base radius", 0, 32, 0.5, num("stormBehavior.stormAI.commanded_aura.base_radius", 3))
+    .slider("Tick interval", 1, 80, 1, num("stormBehavior.stormAI.commanded_aura.tick_interval", 10))
+    .slider("Effect duration", 1, 200, 1, num("stormBehavior.stormAI.commanded_aura.effect_duration", 25))
+    .slider("Amplifier (Wither I = 0)", 0, 4, 1, num("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0))
+    .slider("Disable if variant == ", -1, 10, 1, num("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1))
+    .slider("Mark start", 0, 50, 1, num("stormBehavior.stormAI.commanded_aura.mark_start", 15))
+    .slider("Mark scale per variant", 0, 0.25, 0.01, num("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant", 0.05))
+    .show(player).then(r=>{
+      if(r.canceled) return FormStormLearningAIHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.stormAI.commanded_aura.enabled", !!v[0]);
+      Config.set("stormBehavior.stormAI.commanded_aura.base_radius", Number(v[1]));
+      Config.set("stormBehavior.stormAI.commanded_aura.tick_interval", Math.floor(v[2]));
+      Config.set("stormBehavior.stormAI.commanded_aura.effect_duration", Math.floor(v[3]));
+      Config.set("stormBehavior.stormAI.commanded_aura.effect_amplifier", Math.floor(v[4]));
+      Config.set("stormBehavior.stormAI.commanded_aura.disable_if_variant", Math.floor(v[5]));
+      Config.set("stormBehavior.stormAI.commanded_aura.mark_start", Math.floor(v[6]));
+      Config.set("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant", Number(v[7]));
+      FormStormLearningAIHub(player);
+    }).catch(()=>FormStormLearningAIHub(player));
 }

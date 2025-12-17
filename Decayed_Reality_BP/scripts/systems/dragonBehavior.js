@@ -39,7 +39,9 @@ const DEF={
     enabled:true,
     tick:2,
     targetCacheTicks:20,
-
+groupRadius:120,         
+groupNearScale:60,        
+groupCohesionWeight:1.5,  
     maxDist:90,
     stopDist:20,           // XZ-only (your fix)
     roamRadius:64,
@@ -102,6 +104,9 @@ const C=()=>({
   },
 
   pursue:{
+    groupRadius:n("stormBehavior.pursue.group_radius",DEF.pursue.groupRadius),
+groupNearScale:n("stormBehavior.pursue.group_near_scale",DEF.pursue.groupNearScale),
+groupCohesionWeight:n("stormBehavior.pursue.group_cohesion_weight",DEF.pursue.groupCohesionWeight),
     enabled:b("stormBehavior.pursue.enabled",DEF.pursue.enabled),
     tick:clamp(i("stormBehavior.pursue.tick_interval",DEF.pursue.tick),1,80),
     targetCacheTicks:clamp(i("stormBehavior.pursue.target_cache_ticks",DEF.pursue.targetCacheTicks),1,200),
@@ -193,10 +198,67 @@ function findNearestPlayer(ent){
   }
   return best?{entity:best,distSq:bestSq}:null;
 }
-function findStormTarget(dragon){
+
+function findBestPlayerGroupTarget(storm,cfg){
+  const ps=cache.players||[]; if(!ps.length) return null;
+  const r=clamp(n("stormBehavior.pursue.group_radius",cfg?.pursue?.groupRadius??120),8,400),r2=r*r;
+  const nearScale=Math.max(1,n("stormBehavior.pursue.group_near_scale",cfg?.pursue?.groupNearScale??60));
+  const cohW=n("stormBehavior.pursue.group_cohesion_weight",cfg?.pursue?.groupCohesionWeight??1.5);
+
+  const sLoc=storm.location;
+  let best=null;
+
+  for(const seed of ps){
+    if(!seed||!seed.isValid?.()) continue;
+    const s=seed.location;
+
+    // members within r of this seed
+    let members=[],cx=0,cy=0,cz=0;
+    for(const p of ps){
+      if(!p||!p.isValid?.()) continue;
+      if(distSq3(s,p.location)<=r2){
+        members.push(p);
+        const l=p.location; cx+=l.x; cy+=l.y; cz+=l.z;
+      }
+    }
+    const m=members.length; if(!m) continue;
+    cx/=m; cy/=m; cz/=m;
+
+    // cohesion = 1 - avgDistToCentroid/r
+    let sum=0;
+    for(const p of members){
+      const l=p.location,dx=l.x-cx,dy=l.y-cy,dz=l.z-cz;
+      sum+=Math.sqrt(dx*dx+dy*dy+dz*dz);
+    }
+    const cohesion=clamp(1-(sum/m)/r,0,1);
+
+    // near storm
+    const dx=cx-sLoc.x,dy=cy-sLoc.y,dz=cz-sLoc.z;
+    const dStorm=Math.sqrt(dx*dx+dy*dy+dz*dz);
+    const near=1/(1+dStorm/nearScale);
+
+    // score: size * (1 + cohesion bonus) * (near bonus)
+    const score=m*(1+cohW*cohesion)*near;
+
+    if(!best||score>best.score){
+      // representative = closest player to centroid (keeps messaging/drill logic sane)
+      let rep=members[0],repD=Infinity;
+      for(const p of members){
+        const l=p.location;
+        const dd=(l.x-cx)*(l.x-cx)+(l.y-cy)*(l.y-cy)+(l.z-cz)*(l.z-cz);
+        if(dd<repD){repD=dd;rep=p;}
+      }
+      best={entity:rep,groupLoc:{x:cx,y:cy,z:cz},distSq:dx*dx+dy*dy+dz*dz,score};
+    }
+  }
+  return best;
+}
+
+function findStormTarget(dragon,cfg){
   const ps=cache.players||[]; if(!ps.length) return null;
   const dLoc=dragon.location,dim=dragon.dimension; if(!dim) return null;
   let best=null;
+
 
   for(const p of ps){
     if(!p||!p.isValid?.()) continue;
@@ -205,9 +267,11 @@ function findStormTarget(dragon){
     if(!best||d2<best.distSq) best={entity:p,distSq:d2};
   }
 
+
   if(!best){
     try{
       for(const it of dim.getEntities({type:"item",location:dLoc,maxDistance:160})){
+        if(!it||!it.isValid?.()) continue;
         if(!isAmuletItemEntity(it)) continue;
         const d2=distSq3(dLoc,it.location);
         if(!best||d2<best.distSq) best={entity:it,distSq:d2};
@@ -215,7 +279,10 @@ function findStormTarget(dragon){
     }catch{}
   }
 
-  return best||findNearestPlayer(dragon);
+  if(best) return best;
+
+
+  return findBestPlayerGroupTarget(dragon,cfg) || findNearestPlayer(dragon);
 }
 
 // ---------- taunt sets (unchanged vibe) ----------
@@ -317,14 +384,15 @@ system.runInterval(()=>{
 
     const isStormDragon=mover.typeId==="minecraft:ender_dragon";
 
-    const info=isStormDragon
-      ? resolveCachedTarget(mover,cfg.pursue.targetCacheTicks,findStormTarget)
-      : resolveCachedTarget(mover,cfg.pursue.targetCacheTicks,findNearestPlayer);
+const info=isStormDragon
+  ? resolveCachedTarget(mover,cfg.pursue.targetCacheTicks,(m)=>findStormTarget(m,cfg))
+  : resolveCachedTarget(mover,cfg.pursue.targetCacheTicks,findNearestPlayer);
+
 
     if(!info) continue;
 
-    const target=info.entity;
-    const mLoc=mover.location,tLoc=target.location;
+const target=info.entity;
+const mLoc=mover.location,tLoc=(info.groupLoc??target.location);
 
     const d2xz=distSqXZ(mLoc,tLoc);
     const distXZ=Math.sqrt(d2xz);
