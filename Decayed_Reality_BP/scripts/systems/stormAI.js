@@ -1,4 +1,4 @@
-import { system, world } from "@minecraft/server";
+import { system, world, Player } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { Config } from "../customComponents/config.js";
 
@@ -338,8 +338,20 @@ export const StormAI={
               if(d>0){
                 const dir={x:dx/d,y:dy/d,z:dz/d};
                 const hit=storm.dimension.getBlockFromRay(sLoc,dir,{maxDistance:d,includeLiquidBlocks:false,includePassableBlocks:false});
-                const explodePos=hit?hit.block.location:tLoc;
-                storm.dimension.createExplosion(explodePos,2,{breaksBlocks:true,source:storm});
+                
+                // ONLY EXPLODE IF OBSTRUCTED (Bunker Buster)
+                if (hit) {
+                    const hLoc = hit.block.location;
+                    const hDx = hLoc.x - sLoc.x;
+                    const hDy = hLoc.y - sLoc.y;
+                    const hDz = hLoc.z - sLoc.z;
+                    const hitDist = Math.sqrt(hDx*hDx + hDy*hDy + hDz*hDz);
+
+                    // Crucial Check: Is the block ACTUAL cover (closer than player)?
+                    if (hitDist < d - 2.5) {
+                        storm.dimension.createExplosion(hLoc, 5, { breaksBlocks: true, source: storm });
+                    }
+                }
               }
             }
           }
@@ -456,15 +468,50 @@ export const StormAI={
 // Sensor 1: Pain (Negative Reward)
 world.afterEvents.entityHurt.subscribe((ev)=>{
   try{
-    const { hurtEntity }=ev;
+    const { hurtEntity, damageSource }=ev;
     if(!hurtEntity || !hurtEntity.isValid()) return;
+    
+    let mainStorm = null;
 
+    // Case A: Main Body Hurt
     if(
       hurtEntity.typeId==="decayed:wither_storm" ||
       hurtEntity.typeId==="minecraft:ender_dragon" ||
       (hurtEntity.typeId==="decayed:commanded_wither" && entityHasSheared(hurtEntity))
     ){
-      hurtEntity.setDynamicProperty("last_hit_tick",system.currentTick);
+      mainStorm = hurtEntity;
+    }
+    // Case B: Storm Head Hurt (Blindness Trigger)
+    else if (hurtEntity.typeId === "decayed:storm_head") {
+        // Find the main storm (parent) to punish
+        // We assume the nearest dragon/commanded wither is the owner
+        const dragons = cache.dragons || [];
+        if (dragons.length > 0) mainStorm = dragons[0];
+        else if (cache.commandedWithers && cache.commandedWithers.length > 0) mainStorm = cache.commandedWithers[0];
+
+        if (mainStorm) {
+            // HEAVY PENALTY FOR BLINDNESS
+            // Hitting the eye is a critical weakness, AI must react violently
+            let currentFrustration = mainStorm.getDynamicProperty("storm_frustration") ?? 0;
+            currentFrustration += 5.0; // Instant rage boost
+            mainStorm.setDynamicProperty("storm_frustration", Math.min(50, currentFrustration)); // Higher cap for blind rage
+
+            // Force negative reward to update Q-Table immediately next step
+            // This tells AI "Whatever you were doing allowed me to get hit in the eye -> BAD"
+            const key = `qtable_${mainStorm.getDynamicProperty("q_last_state")}_${mainStorm.getDynamicProperty("q_last_action")}`;
+            const currentQ = mainStorm.getDynamicProperty(key) ?? 0;
+            mainStorm.setDynamicProperty(key, currentQ - 5.0);
+
+            // Feedback
+            if (damageSource.damagingEntity instanceof Player) {
+                damageSource.damagingEntity.sendMessage("§c[CRITICAL: OCULAR_DAMAGE]");
+                damageSource.damagingEntity.sendMessage("§c[STATUS: BLIND_RAGE]");
+            }
+        }
+    }
+
+    if(mainStorm){
+      mainStorm.setDynamicProperty("last_hit_tick",system.currentTick);
     }
   }catch{}
 });

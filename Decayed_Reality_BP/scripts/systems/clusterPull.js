@@ -116,7 +116,19 @@ const clusterState = new WeakMap();
 system.runInterval(() => {
   if (system.currentTick % cfg.cacheInterval !== 0) return;
   const dim = world.getDimension("overworld");
-  try { cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" }); }
+
+  // Find a storm to use as location for item search
+  const stormsForItems = dim.getEntities({ families: ["wither_storm"] });
+  let itemEntities = [];
+  if (stormsForItems.length > 0) {
+      const mainStorm = stormsForItems[0]; // Use first storm found for location
+      itemEntities = dim.getEntities({ type: "item", location: mainStorm.location, maxDistance: 120 });
+  }
+
+  try { 
+    const clusters = dim.getEntities({ type: "decayed:cluster" });
+    cache.shakingClusters = [...clusters, ...itemEntities]; 
+  }
   catch { cache.shakingClusters = []; }
 }, 1);
 
@@ -140,6 +152,8 @@ system.runInterval(() => {
     if (mainStorm.typeId === "minecraft:ender_dragon") {
       const skin = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
       if (skin === 1 || skin === 3) stormMult = cfg.dragonMult;
+    } else if (mainStorm.typeId === "decayed:commanded_wither") {
+      stormMult = 2.5; // Buff commanded wither pull (was 1.0)
     }
   } catch {}
 
@@ -171,6 +185,8 @@ system.runInterval(() => {
 
   for (const c of clusters) {
     if (!c || !c.isValid?.()) continue;
+
+    const isItem = c.typeId === "minecraft:item"; // Identify item entities
 
     // ========= CHILD FOLLOW (NO SHEAR REQUIRED) =========
     if (c.hasTag("cluster_child")) {
@@ -204,12 +220,15 @@ system.runInterval(() => {
     }
 
     // Gate: only sheared clusters are pulled (leaders only)
-    let hasSheared = false;
-    try {
-      hasSheared = c.hasComponent?.("minecraft:is_sheared") === true;
-      if (!hasSheared) hasSheared = !!c.getComponent?.("minecraft:is_sheared");
-    } catch {}
-    if (!hasSheared) continue;
+    // ITEMS are always pulled
+    if (!isItem) {
+        let hasSheared = false;
+        try {
+          hasSheared = c.hasComponent?.("minecraft:is_sheared") === true;
+          if (!hasSheared) hasSheared = !!c.getComponent?.("minecraft:is_sheared");
+        } catch {}
+        if (!hasSheared) continue;
+    }
 
     const cLoc = c.location;
 
@@ -222,7 +241,10 @@ system.runInterval(() => {
     if (!dist || dist > cfg.maxPullDistance) continue;
 
     // EVENT HORIZON (consume + CREDIT GROWTH)
-    if (dist < cfg.eventHorizon) {
+    // ITEMS get a larger hitboz (6.0) to ensure they are cleaned up fast.
+    const killDist = isItem ? 6.0 : 4.0; // Cluster kill radius now 4.0 (was 2.5)
+
+    if (dist < killDist) {
       const lid = c.id;
       const kids = childrenByLeader.get(lid);
       const feedN = 1 + (kids?.length ?? 0);
@@ -298,6 +320,15 @@ system.runInterval(() => {
         pullMag *= cfg.hyperExtraPullMult;
       }
     }
+    
+    // ITEM OVERRIDE: INSTANT SUCTION
+    if (isItem) {
+        orbitW = 0;        // No orbit, straight line
+        radialW = 1.0;     // Pure radial pull
+        pullMag *= 3.0;    // 3x speed
+        vertScale *= 3.0;  // Lift fast
+    }
+
 
     // COLLAPSE CURVE
     let collapse = 0;

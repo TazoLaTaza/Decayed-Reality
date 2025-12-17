@@ -29,7 +29,26 @@ const IGNORED_BLOCKS = [
   "minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame"
 ];
 
-// stormHeadId -> { pos: {x,y,z}, duration: number }
+// PRECOMPUTED SPHERE OFFSETS (Optimization)
+// Generate offsets for max radius (e.g. 7) sorted by distance
+const MAX_PRECOMP_RADIUS = 8;
+const SPHERE_OFFSETS = [];
+(function initSphere() {
+    for (let x = -MAX_PRECOMP_RADIUS; x <= MAX_PRECOMP_RADIUS; x++) {
+        for (let y = -MAX_PRECOMP_RADIUS; y <= MAX_PRECOMP_RADIUS; y++) {
+            for (let z = -MAX_PRECOMP_RADIUS; z <= MAX_PRECOMP_RADIUS; z++) {
+                const d2 = x*x + y*y + z*z;
+                if (d2 <= MAX_PRECOMP_RADIUS*MAX_PRECOMP_RADIUS) {
+                    SPHERE_OFFSETS.push({x, y, z, d2});
+                }
+            }
+        }
+    }
+    // Sort by distance (Center out)
+    SPHERE_OFFSETS.sort((a, b) => a.d2 - b.d2);
+})();
+
+// stormHeadId -> { pos: {x,y,z}, duration: number, offsetIndex: number }
 const targetedBlocks = new Map();
 const triggeredBeams = new Set(); // stormHeadId set for sound cooldown
 
@@ -115,7 +134,7 @@ function pullEntityWithVelocity(entity, target, strength = 0.4) {
 }
 
 // -------------------- MAIN LOOP --------------------
-// Run every tick, but stagger work per head via cfg.tickInterval.
+// Run every tick, no staggering.
 system.runInterval(() => {
   const overworld = world.getDimension("overworld");
 
@@ -128,25 +147,19 @@ system.runInterval(() => {
 
   if (!stormHeads.length) return;
 
-  let headIndex = 0;
-  const tick = system.currentTick;
+  const tick = system.currentTick; // Use tick directly for any internal checks
 
   for (const stormHead of stormHeads) {
-    // Stagger beam processing to avoid running all heads on the same tick
-    if ((tick + headIndex) % beamCfg.tickInterval !== 0) {
-      headIndex++;
-      continue;
-    }
-    headIndex++;
-
     const id = stormHead.id;
 
     try {
       const isCmd = stormHead.typeId === "decayed:commanded_wither";
-      const variant = stormHead.getComponent("minecraft:mark_variant")?.value ?? 0;
+      // const variant = stormHead.getComponent("minecraft:mark_variant")?.value ?? 0; // Not needed if no variant check
 
       // Disabled if sheared (or cmd out of allowed phase)
-      if (stormHead.hasComponent("minecraft:is_sheared") || (isCmd && (variant < 15 || variant > 100))) {
+      // FIX: Removed ALL variant checks for commanded withers.
+      // Every stage of commanded wither now uses the beam.
+      if (stormHead.hasComponent("minecraft:is_sheared") || (isCmd && stormHead.hasTag("disabled_beam"))) {
         targetedBlocks.delete(id);
         triggeredBeams.delete(id);
         continue;
@@ -164,7 +177,7 @@ system.runInterval(() => {
       const frustration = stormHead.getDynamicProperty("storm_frustration") ?? 0;
 
       let pullStrength = 0.4;
-      let destroyRadius = beamCfg.baseRadius;
+      let destroyRadius = Math.max(3, beamCfg.baseRadius); // Enforce MINIMUM Radius 3 (Eldritch Standard)
 
       if (aiAction === 0) pullStrength = beamCfg.pullAggressive; // Aggressive: Turbo Pull
       if (aiAction === 1) pullStrength = beamCfg.pullDefensive;  // Defensive: Repulsor Beam
@@ -263,9 +276,10 @@ system.runInterval(() => {
       if (blockPos) {
         // WORLD EATER LOGIC: Check for adjacency to maintain "Heat" (Duration)
         let newDuration = 1;
+        let newOffsetIndex = 0; // Default reset
 
-        // In Siege Mode (World Eater), we skip warm-up and start destroying immediately
-        if (aiAction === StormAI.ACTION_SIEGE) {
+        // In Siege OR Aggressive Mode, we skip warm-up and start destroying immediately
+        if (aiAction === StormAI.ACTION_SIEGE || aiAction === StormAI.ACTION_AGGRESSIVE) {
              newDuration = beamCfg.shortTicks + 1;
         }
 
@@ -275,65 +289,55 @@ system.runInterval(() => {
              const dz = Math.abs(track.pos.z - blockPos.z);
              
              // CRATER CONTINUITY:
-             // If we just blasted a hole, the next hit might be deep inside the crater (distance > 1).
-             // Allow a jump of up to 6 blocks (radius of destruction) to maintain heat.
              const distSq = dx*dx + dy*dy + dz*dz;
              
-             // If we moved to a neighbor block OR jumped across the crater, keep the heat!
-             if (distSq <= 36 || aiAction === StormAI.ACTION_SIEGE) {
+             // If continuity holds, preserve the index!
+             if (distSq <= 100 || aiAction === StormAI.ACTION_SIEGE) {
                  newDuration = Math.min(track.duration + 1, beamCfg.longTicks + 5); 
+                 newOffsetIndex = track.offsetIndex; // RESUME DESTRUCTION
              }
         }
 
-        targetedBlocks.set(id, { pos: blockPos, duration: newDuration });
+        targetedBlocks.set(id, { pos: blockPos, duration: newDuration, offsetIndex: newOffsetIndex });
 
-        const { duration } = targetedBlocks.get(id);
+        const current = targetedBlocks.get(id);
+        const { duration } = current;
 
         // --- DYNAMIC GRADUAL DESTRUCTION ---
-        // AI Action determines how many blocks are processed per tick
         let destructionRate = 0;
-        if (aiAction === StormAI.ACTION_AGGRESSIVE) destructionRate = 40; // Fast stream
-        else if (aiAction === StormAI.ACTION_DEFENSIVE) destructionRate = 10; // Weak stream
-        else if (aiAction === StormAI.ACTION_SIEGE) destructionRate = 120; // Massive stream (World Eater)
+        if (aiAction === StormAI.ACTION_AGGRESSIVE) destructionRate = 60; 
+        else if (aiAction === StormAI.ACTION_DEFENSIVE) destructionRate = 10; 
+        else if (aiAction === StormAI.ACTION_SIEGE) destructionRate = 120; 
 
-        // FRUSTRATION BOOST: The angrier it gets, the faster it shreds
         destructionRate += (frustration * 10);
 
-        // Always proceed with destruction as long as duration is sufficient (continuous shredding)
-        if (duration >= beamCfg.shortTicks) { // Use shortTicks as minimum "active" duration
-            // This ensures the beam is continuously eating as long as it's active.
-            // No reset here, duration only increases if hitting new block.
-            
+        if (duration >= beamCfg.shortTicks) { 
             let leaderEntity = null;
             let leaderRelPos = null;
-            let blocksProcessedThisTick = 0; // Count how many blocks we've destroyed this tick
+            let blocksProcessedThisTick = 0; 
 
             // ELDRITCH SCALE: Massive Radius
             const actualRadius = (aiAction === StormAI.ACTION_SIEGE) ? (destroyRadius + 2) : (destroyRadius + 1);
+            const actualRadiusSq = actualRadius * actualRadius;
 
-            for (let ox = -actualRadius; ox <= actualRadius; ox++) {
-              for (let oy = -actualRadius; oy <= actualRadius; oy++) {
-                for (let oz = -actualRadius; oz <= actualRadius; oz++) {
-                  // Stop processing if we hit our per-tick rate limit
-                  if (blocksProcessedThisTick >= destructionRate) break;
+            // OPTIMIZED LOOP: Use precomputed offsets + Resume Index
+            let idx = current.offsetIndex;
+            
+            while (idx < SPHERE_OFFSETS.length && blocksProcessedThisTick < destructionRate) {
+                const off = SPHERE_OFFSETS[idx];
+                idx++; // Always advance index
 
-                  // Sphere shape
-                  if (ox * ox + oy * oy + oz * oz > actualRadius * actualRadius) continue;
+                // Skip if offset is outside current dynamic radius
+                if (off.d2 > actualRadiusSq) continue;
 
-                if (ox * ox + oy * oy + oz * oz > actualRadius * actualRadius) continue;
-
-                const targetPos = { x: blockPos.x + ox, y: blockPos.y + oy, z: blockPos.z + oz };
+                const targetPos = { x: blockPos.x + off.x, y: blockPos.y + off.y, z: blockPos.z + off.z };
                 try {
                   const blk = stormHead.dimension.getBlock(targetPos);
                   if (blk && !IGNORED_BLOCKS.includes(blk.typeId)) {
                     const typeId = blk.typeId;
                     
-                    // 1. DESTROY THE WORLD
                     blk.setType("minecraft:air");
 
-                    // 2. SMART VISUALS (Lag Prevention handled by Event Horizon + Burst Cap)
-                    // We still limit *visible* debris to prevent overwhelming the client, but destroy all blocks.
-                    // Spawn limit is still 60 for visual stream.
                     if (blocksProcessedThisTick < 60) { // Safety cap for visual entities
                         const ent = createDisplayEntity(
                           stormHead.dimension,
@@ -343,48 +347,20 @@ system.runInterval(() => {
     
                         if (!leaderEntity) {
                           leaderEntity = ent;
-                          leaderRelPos = { x: ox, y: oy, z: oz };
+                          leaderRelPos = { x: off.x, y: off.y, z: off.z };
                         } else if (ent && ent.id) {
-                          const offset = { x: ox - leaderRelPos.x, y: oy - leaderRelPos.y, z: oz - leaderRelPos.z };
+                          const offset = { x: off.x - leaderRelPos.x, y: off.y - leaderRelPos.y, z: off.z - leaderRelPos.z };
                           ent.addTag("cluster_child");
                           clusterHierarchy.set(ent.id, { leader: leaderEntity, offset });
                         }
                     }
-                    blocksProcessedThisTick++; // Increment counter for ALL processed blocks (destroyed or spawned)
+                    blocksProcessedThisTick++; 
                   }
                 } catch (e) {
                   if (!isUnloadedChunkError(e)) console.warn(`Beam cluster block error: ${e}`);
                 }
-              }
             }
-          }
-        } else if (duration === beamCfg.shortTicks) {
-          try {
-            const blk = stormHead.dimension.getBlock(blockPos);
-            if (blk && !IGNORED_BLOCKS.includes(blk.typeId)) {
-              const typeId = blk.typeId;
-              blk.setType("minecraft:air");
-              createDisplayEntity(
-                stormHead.dimension,
-                { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 },
-                typeId
-              );
-            }
-          } catch (e) {
-            if (isUnloadedChunkError(e)) targetedBlocks.delete(id);
-            else console.warn(`Beam single block error: ${e}`);
-          }
+            
+            // Save the new index for next tick
+            current.offsetIndex = idx;
         }
-      } else {
-        targetedBlocks.delete(id);
-      }
-    } catch (e) {
-      if (isUnloadedChunkError(e)) {
-        targetedBlocks.delete(id);
-        triggeredBeams.delete(id);
-      } else {
-        console.warn(`Unexpected beam error for ${stormHead.typeId}: ${e}`);
-      }
-    }
-  }
-}, 3);

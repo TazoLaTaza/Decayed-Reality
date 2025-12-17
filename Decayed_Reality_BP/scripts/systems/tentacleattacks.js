@@ -133,6 +133,43 @@ function getMarkVariant(e){
   try{ return e.getComponent("minecraft:mark_variant")?.value ?? 0; }catch{ return 0; }
 }
 
+// Check if there is a roof/wall blocking the tentacle path (WITH CACHING)
+function isObstructed(storm, targetPlayer) {
+  const cacheKey = `${storm.id}_${targetPlayer.id}`;
+  const now = system.currentTick;
+  
+  // 1. Check Cache
+  const cached = obstructionCache.get(cacheKey);
+  if (cached && (now - cached.tick < 30)) { // Valid for 1.5 seconds
+      return cached.obstructed;
+  }
+
+  // 2. Perform Raycast
+  let result = false;
+  try {
+    const targetPos = targetPlayer.location;
+    const sLoc = { x: storm.location.x, y: storm.location.y + 2, z: storm.location.z };
+    const dx = targetPos.x - sLoc.x;
+    const dy = targetPos.y - sLoc.y;
+    const dz = targetPos.z - sLoc.z;
+    const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+    
+    if (dist >= 1) {
+        const dir = { x: dx/dist, y: dy/dist, z: dz/dist };
+        const hit = storm.dimension.getBlockFromRay(sLoc, dir, { 
+            maxDistance: dist, 
+            includeLiquidBlocks: false, 
+            includePassableBlocks: false 
+        });
+        if (hit) result = true;
+    }
+  } catch {}
+
+  // 3. Update Cache
+  obstructionCache.set(cacheKey, { tick: now, obstructed: result });
+  return result;
+}
+
 function findBestPlayerTarget(stormLoc){
   const players=cache.players||[];
   let best=null,bestR2=Infinity;

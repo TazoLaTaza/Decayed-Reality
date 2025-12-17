@@ -140,8 +140,8 @@ const DEVOUR_STAGES = [
 ];
 
 // ---------------- CLUSTER ABSORB RADII ----------------
-// Keep commanded wither radius at 1.5
-const CMD_CLUSTER_ABSORB_RADIUS = 1.5;
+// Keep commanded wither radius at 4.0 (Buffed from 1.5)
+const CMD_CLUSTER_ABSORB_RADIUS = 4.0;
 // Wither Storm (ender dragon) radius is 7
 const DRAGON_CLUSTER_ABSORB_RADIUS = 7;
 // Any other storm bodies keep 1.5 (same as commanded)
@@ -321,6 +321,11 @@ system.runInterval(() => {
         const dist = Math.sqrt(nearestDistSq);
 
         if (dist >= CHASE_DISTANCE) {
+          /* 
+             LEGACY MOVEMENT DISABLED
+             Reason: Conflict with dragonBehavior.js (Smart AI).
+             We now let the Dragon Behavior system handle Hover/Stalk/Chase.
+          
           let vx = pLoc.x - wLoc.x;
           let vy = pLoc.y - wLoc.y;
           let vz = pLoc.z - wLoc.z;
@@ -333,7 +338,7 @@ system.runInterval(() => {
 
           let speed =
             CMD_BASE_SPEED +
-            (dist / CMD_FAR_DISTANCE) * (CMD_MAX_SPEED - CMD_BASE_SPEED);
+            (dist / CMD_FAR_DISTANCE) * (CMD_MAX_SPEED - CMD_BASE_BASE_SPEED);
           if (speed > CMD_MAX_SPEED) speed = CMD_MAX_SPEED;
 
           try {
@@ -350,6 +355,7 @@ system.runInterval(() => {
             const rot = w.getRotation();
             w.setRotation({ x: rot.x, y: yaw });
           } catch {}
+          */
         }
       }
 
@@ -438,7 +444,7 @@ system.runInterval(() => {
         } catch {}
 
         try {
-          cl.kill();
+          cl.remove(); // Cleaner than kill()
         } catch {}
       }
     }
