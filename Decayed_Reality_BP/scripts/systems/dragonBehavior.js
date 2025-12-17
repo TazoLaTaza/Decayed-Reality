@@ -359,13 +359,10 @@ system.runInterval(()=>{
     }catch{}
   }
 
-  // commanded withers: only mark 29–38 (configurable)
+  // commanded withers: apply this behavior to ALL variants now (Unified AI)
   for(const w of (cache.commandedWithers||[])){
     if(!w||!w.isValid?.()) continue;
-    try{
-      const mk=w.getComponent("minecraft:mark_variant")?.value??0;
-      if(mk>=cfg.pursue.cmdMarkMin&&mk<=cfg.pursue.cmdMarkMax) moving.push(w);
-    }catch{}
+    moving.push(w);
   }
 
   if(!moving.length){ t+=cfg.wave.timeScale; return; }
@@ -391,52 +388,67 @@ const info=isStormDragon
 
     if(!info) continue;
 
-const target=info.entity;
-const mLoc=mover.location,tLoc=(info.groupLoc??target.location);
+const tLoc=(info.groupLoc??target.location);
 
     const d2xz=distSqXZ(mLoc,tLoc);
     const distXZ=Math.sqrt(d2xz);
 
     const rot=mover.getRotation();
-    const pitch=rot.x;
+    const curPitch=rot.x;
     const curYaw=rot.y;
 
-    // -------- stalking / drill mode (storm dragon only) --------
-    let isStalking=false;
-    if(cfg.stalk.enabled && isStormDragon && distXZ<cfg.stalk.maxCheckDist){
-      // raycast “hiding” check (unchanged logic)
-      try{
-        const head={x:mLoc.x,y:mLoc.y+cfg.stalk.headYOffset,z:mLoc.z};
-        const tgt={x:tLoc.x,y:tLoc.y+cfg.stalk.targetYOffset,z:tLoc.z};
-        const dx=tgt.x-head.x,dy=tgt.y-head.y,dz=tgt.z-head.z;
-        const len=Math.sqrt(dx*dx+dy*dy+dz*dz);
-        if(len>0){
-          const dir={x:dx/len,y:dy/len,z:dz/len};
-          const hit=mover.dimension.getBlockFromRay(head,dir,{maxDistance:len,includeLiquidBlocks:false,includePassableBlocks:false});
-          if(hit){
-            isStalking=true;
+    // -------- calculate pitch (look up/down) --------
+    const dy=(tLoc.y+cfg.stalk.targetYOffset)-(mLoc.y+cfg.stalk.headYOffset); // Eye to Eye approx
+    const dh=distXZ;
+    let facePitch=-Math.atan2(dy,dh)*(180/Math.PI);
+    facePitch=clamp(facePitch,-90,90);
+    const newPitch=curPitch+(facePitch-curPitch)*0.2; // Smooth pitch change
 
-            const next=stalkCooldowns.get(mover.id)??0;
-            if(system.currentTick>=next){
-              const aiAction=mover.getDynamicProperty("q_last_action")??0;
-              const arr=aiAction===0?MSG.A:(aiAction===1?MSG.D:MSG.S);
+    const aiAction=mover.getDynamicProperty("q_last_action")??0;
+    
+    // THROLLED OBSTRUCTION CHECK (Optimization)
+    // Only raycast every 10 ticks, use cache in between.
+    let isStalking = obstructionCache.get(mover.id) ?? false;
 
-              try{
-                if(target?.typeId==="minecraft:player" && distXZ<cfg.stalk.msgDist){
-                  target.sendMessage(pick(arr));
-                  if(cfg.stalk.sound) target.playSound(cfg.stalk.sound);
+    if (system.currentTick % 10 === 0) {
+        let newStalking = false;
+        // Check for "Hiding" (Obstructed View)
+        if (cfg.stalk.enabled && isStormDragon && distXZ<cfg.stalk.maxCheckDist){
+          // raycast “hiding” check (unchanged logic)
+          try{
+            const head={x:mLoc.x,y:mLoc.y+cfg.stalk.headYOffset,z:mLoc.z};
+            const tgt={x:tLoc.x,y:tLoc.y+cfg.stalk.targetYOffset,z:tLoc.z};
+            const dx=tgt.x-head.x,dy=tgt.y-head.y,dz=tgt.z-head.z;
+            const len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+            if(len>0){
+              const dir={x:dx/len,y:dy/len,z:dz/len};
+              const hit=mover.dimension.getBlockFromRay(head,dir,{maxDistance:len,includeLiquidBlocks:false,includePassableBlocks:false});
+              if(hit){
+                newStalking=true;
+
+                const next=stalkCooldowns.get(mover.id)??0;
+                if(system.currentTick>=next){
+                  const arr=aiAction===0?MSG.A:(aiAction===1?MSG.D:MSG.S);
+
+                  try{
+                    if(target?.typeId==="minecraft:player" && distXZ<cfg.stalk.msgDist){
+                      target.sendMessage(pick(arr));
+                      if(cfg.stalk.sound) target.playSound(cfg.stalk.sound);
+                    }
+                  }catch{}
+
+                  try{
+                    mover.dimension.createExplosion(hit.block.location,cfg.stalk.explodePower,{breaksBlocks:cfg.stalk.breaksBlocks,source:mover});
+                  }catch{}
+
+                  stalkCooldowns.set(mover.id,system.currentTick+cfg.stalk.cooldownTicks);
                 }
-              }catch{}
-
-              try{
-                mover.dimension.createExplosion(hit.block.location,cfg.stalk.explodePower,{breaksBlocks:cfg.stalk.breaksBlocks,source:mover});
-              }catch{}
-
-              stalkCooldowns.set(mover.id,system.currentTick+cfg.stalk.cooldownTicks);
+              }
             }
-          }
+          }catch{}
         }
-      }catch{}
+        isStalking = newStalking;
+        obstructionCache.set(mover.id, isStalking);
     }
 
     // -------- face yaw + StormAI bias --------
@@ -459,31 +471,35 @@ const mLoc=mover.location,tLoc=(info.groupLoc??target.location);
     if(isRaging && distXZ>cfg.pursue.rageStopDist){
       const r=(yawFinal*Math.PI)/180,dx=-Math.sin(r),dz=Math.cos(r);
       try{
-        mover.teleport({x:mLoc.x+dx*(cfg.pursue.move*1.3),y:mLoc.y,z:mLoc.z+dz*(cfg.pursue.move*1.3)},{rotation:{x:pitch,y:yawFinal},keepVelocity:true});
+        mover.teleport({x:mLoc.x+dx*(cfg.pursue.move*1.3),y:mLoc.y,z:mLoc.z+dz*(cfg.pursue.move*1.3)},{rotation:{x:newPitch,y:yawFinal},keepVelocity:true});
       }catch{}
       continue;
     }
 
+    // DYNAMIC STOP DISTANCE
+    const isCommanded = mover.typeId === "decayed:commanded_wither";
+    const currentStopDist = isCommanded ? 25 : cfg.pursue.stopDist;
+
     // -------- outside stop distance: approach --------
-    if(distXZ>cfg.pursue.stopDist){
+    if(distXZ>currentStopDist){
       const forceChase=distXZ>cfg.pursue.forceChaseDist;
 
       if(isStalking && cfg.stalk.holdWhileDrilling && !forceChase){
-        try{ mover.teleport(mLoc,{rotation:{x:pitch,y:yawFinal},keepVelocity:true}); }catch{}
+        try{ mover.teleport(mLoc,{rotation:{x:newPitch,y:yawFinal},keepVelocity:true}); }catch{}
         continue;
       }
 
-      let scale=(distXZ-cfg.pursue.stopDist)/(cfg.pursue.maxDist-cfg.pursue.stopDist);
+      let scale=(distXZ-currentStopDist)/(cfg.pursue.maxDist-currentStopDist);
       scale=clamp(scale,0,1);
 
       const mv=cfg.pursue.move*scale;
       if(mv>0.001){
         const r=(yawFinal*Math.PI)/180,dx=-Math.sin(r),dz=Math.cos(r);
         try{
-          mover.teleport({x:mLoc.x+dx*mv,y:mLoc.y,z:mLoc.z+dz*mv},{rotation:{x:pitch,y:yawFinal},keepVelocity:true});
+          mover.teleport({x:mLoc.x+dx*mv,y:mLoc.y,z:mLoc.z+dz*mv},{rotation:{x:newPitch,y:yawFinal},keepVelocity:true});
         }catch{}
       }else{
-        try{ mover.setRotation({x:pitch,y:yawFinal}); }catch{}
+        try{ mover.setRotation({x:newPitch,y:yawFinal}); }catch{}
       }
       continue;
     }
@@ -503,7 +519,7 @@ const mLoc=mover.location,tLoc=(info.groupLoc??target.location);
     const stepZ=tz*cfg.pursue.roamSpeed + rnz*corr;
 
     try{
-      mover.teleport({x:mLoc.x+stepX,y:mLoc.y,z:mLoc.z+stepZ},{rotation:{x:pitch,y:yawFinal},keepVelocity:true});
+      mover.teleport({x:mLoc.x+stepX,y:mLoc.y,z:mLoc.z+stepZ},{rotation:{x:newPitch,y:yawFinal},keepVelocity:true});
     }catch{}
   }
 
