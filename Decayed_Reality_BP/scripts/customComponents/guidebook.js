@@ -6,15 +6,129 @@ import { Config } from "./config.js";
 world.afterEvents.itemUse.subscribe((ev) => {
   const p = ev.source, it = ev.itemStack;
   if (!(p instanceof Player) || !it) return;
-  if (it.typeId === "decayed:ivor_guide_book") FormMain(p);
+  if (it.typeId === "decayed:ivor_guide_book") {
+    Config.ensureOwner(p); // <-- owner = the first player to open the book
+    FormMain(p);
+  }
 });
+
 
 // -------------------- UI HELPERS --------------------
 const icon=(p)=>p,backHint=()=>"§8(Back returns to the previous page.)§r";
-const boolMark=(c)=>c?"§aCUSTOM§r":"§7default§r";
+const boolMark=(c)=>c?"§aCUSTOM§r":"§fdefault§r";
 const num=(k,d)=>{const v=Config.get(k,d),n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:d;};
 const int=(k,d)=>Math.floor(num(k,d));
 const has=(k)=>Config.has?.(k)===true;
+
+// Notify player that config was saved (actionbar)
+function notifyPlayerSaved(player, text = "Config saved"){
+  try{
+    player.runCommandAsync(`title @s actionbar {"rawtext":[{"text":"§a${text}§r"}]}`);
+  }catch{}
+}
+
+
+
+// -------------------- MAIN --------------------
+function FormMain(player){
+  const form=new ActionFormData().title("§6Decayed Reality V2§r\n§fGuide Book§r").body(
+    "§fWelcome.§r\nThis book explains Decayed Reality systems and lets you tune gameplay settings.\n\n"+
+    "§8Tip: Config values are overrides. If you never change something, code defaults are used.§r\n\n"+backHint()
+  ).button("§fInfo / Lore§r",icon("textures/blocks/bookshelf"))
+   .button("§fGameplay Basics§r",icon("textures/blocks/stonebrick"))
+   .button("§eConfig / Tuning§r",icon("textures/blocks/redstone_block"))
+   .button("§fCredits§r",icon("textures/blocks/quartz_block"));
+  form.show(player).then(r=>{
+    if(r.canceled)return;
+    if(r.selection===0)return FormInfo(player);
+    if(r.selection===1)return FormGameplay(player);
+    if(r.selection===2)return FormConfigMain(player);
+    if(r.selection===3)return FormCredits(player);
+  }).catch(()=>{});
+}
+
+// -------------------- INFO / LORE --------------------
+function FormInfo(player){
+  const form=new ActionFormData().title("§6Decayed Reality V2§r\n§fInfo§r").body(
+    "§fDecayed Reality§r is a Minecraft Story Mode AU add-on by the Decayed Team.\n\n"+
+    "Expect lore, secrets, structures, and (of course) the Wither Storm!\n\n"+backHint()
+  ).button("§fStructures§r",icon("textures/blocks/ender_chest"))
+   .button("§fWither Storm§r",icon("textures/blocks/command_block"))
+   .button("§fDecayed Team§r",icon("textures/blocks/amethyst_block"))
+   .button("§fBack§r",icon("textures/blocks/barrier"));
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===3)return FormMain(player);
+    if(r.selection===0)return FormStructures(player);
+    if(r.selection===1)return FormWS(player);
+    if(r.selection===2)return FormCredits(player);
+  }).catch(()=>{});
+}
+
+function FormGameplay(player){
+  const form=new ActionFormData().title("§6Gameplay Basics§r").body(
+    "Quick topics:\n• Surviving storm phases\n• Structures & loot\n• Combat behaviors\n\n"+
+    "§8(We’ll expand this later. Right now, configs are the priority.)§r\n\n"+backHint()
+  ).button("§fBack§r",icon("textures/blocks/barrier"));
+  form.show(player).then(r=>{if(!r.canceled)FormMain(player);}).catch(()=>{});
+}
+
+function FormStructures(player){
+  const form=new ActionFormData().title("§6Structures§r").body("§fTwo major structures:§r\n• EnderTown\n• SkyCity\n\n"+backHint())
+    .button("§fEnderTown§r",icon("textures/blocks/purpur_block"))
+    .button("§fSkyCity§r",icon("textures/blocks/quartz_pillar"))
+    .button("§fBack§r",icon("textures/blocks/barrier"));
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===2)return FormInfo(player);
+    if(r.selection===0)return FormEndertown(player);
+    if(r.selection===1)return FormSkyCity(player);
+  }).catch(()=>{});
+}
+
+function FormEndertown(player){
+  new MessageFormData().title("§6EnderTown§r")
+    .body("A civil town in peace: shops, houses, loot, secrets.\n\n§fLocated around: X -500, Z -500§r")
+    .button1("Close").button2("Back")
+    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormStructures(player);}).catch(()=>{});
+}
+function FormSkyCity(player){
+  new MessageFormData().title("§6SkyCity§r")
+    .body("A paradise beyond the clouds.\n\nBuild a portal out of Quartz & Gold.\nLight it with an Enchanted Flint & Steel (Diamond Blocks + Flint & Steel).")
+    .button1("Close").button2("Back")
+    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormStructures(player);}).catch(()=>{});
+}
+function FormWS(player){
+  new MessageFormData().title("§6Wither Storm§r")
+    .body("The Wither Storm is the main beast of Decayed Reality.\nIt begins as a Wither with a Command Block, then grows by consuming land and structures.\n\nAs it evolves, it gains tentacles and Tractor Beams that abduct mobs/players.")
+    .button1("Close").button2("Back")
+    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormInfo(player);}).catch(()=>{});
+}
+function FormCredits(player){
+  new MessageFormData().title("§6Decayed Team§r").body("Created by the Decayed Team.\n\n§fdiscord....?§r")
+    .button1("Close").button2("Back")
+    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormMain(player);}).catch(()=>{});
+}
+
+// -------------------- CONFIG MAIN --------------------
+function FormConfigMain(player){
+  const form=new ActionFormData().title("§eConfig / Tuning§r").body(
+    "These settings override script defaults.\nIf you reset, you go back to whatever the code’s default currently is.\n\n"+backHint()
+  ).button("§bBeam (Tractor Beam)§r",icon("textures/blocks/beacon"))
+.button("§dCluster Pull (Vortex)§r",icon("textures/blocks/end_portal_frame"))
+.button("§cTentacles (Shockwaves)§r",icon("textures/blocks/sculk"))
+.button("§9Wither Storm Flight§r",icon("textures/blocks/crying_obsidian"))
+.button("§cWither Storm Behavior§r",icon("textures/blocks/command_block"))
+.button("§fBack§r",icon("textures/blocks/barrier"));
+  form.show(player).then(r=>{
+if(r.selection===0)return FormBeamConfigHub(player);
+if(r.selection===1)return FormClusterPullHub(player);
+if(r.selection===2)return FormTentacleConfigHub(player);
+if(r.selection===3)return FormFlightConfigHub(player);
+if(r.selection===4)return FormWSBehaviorHub(player);
+if(r.canceled||r.selection===5)return FormMain(player);
+  }).catch(()=>{});
+}
+
+
 
 // -------------------- BEAM SUMMARY --------------------
 function beamSummaryLines(){
@@ -28,10 +142,10 @@ function beamSummaryLines(){
     `§fBreak (cluster)§r: ${read("beam.long_ticks",DEF.longTicks)} ticks  ${mark("beam.long_ticks")}`,
     `§fBase Destroy Radius§r: ${read("beam.base_radius",DEF.baseRadius)}  ${mark("beam.base_radius")}`,
     `§fSound Radius§r: ${read("beam.sound_radius",DEF.soundRadius)}  ${mark("beam.sound_radius")}`,"",
-    `§7(AI) Aggressive Pull§r: ${read("beam.pull_aggressive",DEF.pullAgg)}  ${mark("beam.pull_aggressive")}`,
-    `§7(AI) Defensive Repulse§r: ${read("beam.pull_defensive",DEF.pullDef)}  ${mark("beam.pull_defensive")}`,
-    `§7(AI) Siege Pull§r: ${read("beam.pull_siege",DEF.pullSiege)}  ${mark("beam.pull_siege")}`,
-    `§7(AI) Siege Destroy Radius§r: ${read("beam.siege_radius",DEF.siegeRadius)}  ${mark("beam.siege_radius")}`
+    `§f(AI) Aggressive Pull§r: ${read("beam.pull_aggressive",DEF.pullAgg)}  ${mark("beam.pull_aggressive")}`,
+    `§f(AI) Defensive Repulse§r: ${read("beam.pull_defensive",DEF.pullDef)}  ${mark("beam.pull_defensive")}`,
+    `§f(AI) Siege Pull§r: ${read("beam.pull_siege",DEF.pullSiege)}  ${mark("beam.pull_siege")}`,
+    `§f(AI) Siege Destroy Radius§r: ${read("beam.siege_radius",DEF.siegeRadius)}  ${mark("beam.siege_radius")}`
   ].join("\n");
 }
 
@@ -62,108 +176,11 @@ function tentacleSummaryLines(){
     `§fGlobal Cooldown§r: ${num("tentacles.cooldown_global",6).toFixed(1)}s  ${mark("tentacles.cooldown_global")}`,
     `§fB1/B2 Cooldown§r: ${num("tentacles.cooldown_b",15).toFixed(1)}s  ${mark("tentacles.cooldown_b")}`,
     `§fMax repeat streak§r: ${int("tentacles.max_repeat_streak",2)}  ${mark("tentacles.max_repeat_streak")}`,"",
-    `§7A center / radii§r: cR ${num("tentacles.a_center_radius",22)}  main ${num("tentacles.a_radius_main",26)}  bottom ${num("tentacles.a_radius_bottom",25)}`,
-    `§7Below bonus (A1/A2)§r: +${num("tentacles.a_below_bonus",14)}  ${mark("tentacles.a_below_bonus")}`,
-    `§7B center / radius§r: cR ${num("tentacles.b_center_radius",28)}  r ${num("tentacles.b_radius",90)}`,
-    `§7Vertical gate§r: below ${num("tentacles.max_below",110)} / above ${num("tentacles.max_above",180)}`
+    `§fA center / radii§r: cR ${num("tentacles.a_center_radius",22)}  main ${num("tentacles.a_radius_main",26)}  bottom ${num("tentacles.a_radius_bottom",25)}`,
+    `§fBelow bonus (A1/A2)§r: +${num("tentacles.a_below_bonus",14)}  ${mark("tentacles.a_below_bonus")}`,
+    `§fB center / radius§r: cR ${num("tentacles.b_center_radius",28)}  r ${num("tentacles.b_radius",90)}`,
+    `§fVertical gate§r: below ${num("tentacles.max_below",110)} / above ${num("tentacles.max_above",180)}`
   ].join("\n");
-}
-
-// -------------------- MAIN --------------------
-function FormMain(player){
-  const form=new ActionFormData().title("§6Decayed Reality V2§r\n§7Guide Book§r").body(
-    "§fWelcome.§r\nThis book explains Decayed Reality systems and lets you tune gameplay settings.\n\n"+
-    "§8Tip: Config values are overrides. If you never change something, code defaults are used.§r\n\n"+backHint()
-  ).button("§fInfo / Lore§r",icon("textures/blocks/bookshelf"))
-   .button("§fGameplay Basics§r",icon("textures/blocks/stonebrick"))
-   .button("§eConfig / Tuning§r",icon("textures/blocks/redstone_block"))
-   .button("§7Credits§r",icon("textures/blocks/quartz_block"));
-  form.show(player).then(r=>{
-    if(r.canceled)return;
-    if(r.selection===0)return FormInfo(player);
-    if(r.selection===1)return FormGameplay(player);
-    if(r.selection===2)return FormConfigMain(player);
-    if(r.selection===3)return FormCredits(player);
-  }).catch(()=>{});
-}
-
-// -------------------- INFO / LORE --------------------
-function FormInfo(player){
-  const form=new ActionFormData().title("§6Decayed Reality V2§r\n§7Info§r").body(
-    "§fDecayed Reality§r is a Minecraft Story Mode AU add-on by the Decayed Team.\n\n"+
-    "Expect lore, secrets, structures, and (of course) the Wither Storm!\n\n"+backHint()
-  ).button("§fStructures§r",icon("textures/blocks/ender_chest"))
-   .button("§fWither Storm§r",icon("textures/blocks/command_block"))
-   .button("§fDecayed Team§r",icon("textures/blocks/amethyst_block"))
-   .button("§7Back§r",icon("textures/blocks/barrier"));
-  form.show(player).then(r=>{
-    if(r.canceled||r.selection===3)return FormMain(player);
-    if(r.selection===0)return FormStructures(player);
-    if(r.selection===1)return FormWS(player);
-    if(r.selection===2)return FormCredits(player);
-  }).catch(()=>{});
-}
-
-function FormGameplay(player){
-  const form=new ActionFormData().title("§6Gameplay Basics§r").body(
-    "Quick topics:\n• Surviving storm phases\n• Structures & loot\n• Combat behaviors\n\n"+
-    "§8(We’ll expand this later. Right now, configs are the priority.)§r\n\n"+backHint()
-  ).button("§7Back§r",icon("textures/blocks/barrier"));
-  form.show(player).then(r=>{if(!r.canceled)FormMain(player);}).catch(()=>{});
-}
-
-function FormStructures(player){
-  const form=new ActionFormData().title("§6Structures§r").body("§fTwo major structures:§r\n• EnderTown\n• SkyCity\n\n"+backHint())
-    .button("§fEnderTown§r",icon("textures/blocks/purpur_block"))
-    .button("§fSkyCity§r",icon("textures/blocks/quartz_pillar"))
-    .button("§7Back§r",icon("textures/blocks/barrier"));
-  form.show(player).then(r=>{
-    if(r.canceled||r.selection===2)return FormInfo(player);
-    if(r.selection===0)return FormEndertown(player);
-    if(r.selection===1)return FormSkyCity(player);
-  }).catch(()=>{});
-}
-
-function FormEndertown(player){
-  new MessageFormData().title("§6EnderTown§r")
-    .body("A civil town in peace: shops, houses, loot, secrets.\n\n§7Located around: X -500, Z -500§r")
-    .button1("Close").button2("Back")
-    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormStructures(player);}).catch(()=>{});
-}
-function FormSkyCity(player){
-  new MessageFormData().title("§6SkyCity§r")
-    .body("A paradise beyond the clouds.\n\nBuild a portal out of Quartz & Gold.\nLight it with an Enchanted Flint & Steel (Diamond Blocks + Flint & Steel).")
-    .button1("Close").button2("Back")
-    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormStructures(player);}).catch(()=>{});
-}
-function FormWS(player){
-  new MessageFormData().title("§6Wither Storm§r")
-    .body("The Wither Storm is the main beast of Decayed Reality.\nIt begins as a Wither with a Command Block, then grows by consuming land and structures.\n\nAs it evolves, it gains tentacles and Tractor Beams that abduct mobs/players.")
-    .button1("Close").button2("Back")
-    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormInfo(player);}).catch(()=>{});
-}
-function FormCredits(player){
-  new MessageFormData().title("§6Decayed Team§r").body("Created by the Decayed Team.\n\n§7discord....?§r")
-    .button1("Close").button2("Back")
-    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormMain(player);}).catch(()=>{});
-}
-
-// -------------------- CONFIG MAIN --------------------
-function FormConfigMain(player){
-  const form=new ActionFormData().title("§eConfig / Tuning§r").body(
-    "These settings override script defaults.\nIf you reset, you go back to whatever the code’s default currently is.\n\n"+backHint()
-  ).button("§bBeam (Tractor Beam)§r",icon("textures/blocks/beacon"))
-.button("§dCluster Pull (Vortex)§r",icon("textures/blocks/end_portal_frame"))
-.button("§cTentacles (Shockwaves)§r",icon("textures/blocks/sculk"))
-.button("§9Movement / Flight§r",icon("textures/blocks/crying_obsidian"))
-.button("§7Back§r",icon("textures/blocks/barrier"));
-  form.show(player).then(r=>{
-if(r.selection===0)return FormBeamConfigHub(player);
-if(r.selection===1)return FormClusterPullHub(player);
-if(r.selection===2)return FormTentacleConfigHub(player);
-if(r.selection===3)return FormFlightConfigHub(player);
-if(r.canceled||r.selection===4)return FormMain(player);
-  }).catch(()=>{});
 }
 
 // -------------------- BEAM --------------------
@@ -173,9 +190,9 @@ function FormBeamConfigHub(player){
     "§fAI Modes§r\n• Aggressive: stronger pull\n• Defensive: repulsor (push away)\n• Siege: bigger destruction radius\n\n"+
     "§fCurrent values§r\n"+beamSummaryLines()+"\n\n"+backHint()
   ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
-   .button("§7Edit: Advanced (AI)§r",icon("textures/blocks/observer"))
+   .button("§fEdit: Advanced (AI)§r",icon("textures/blocks/observer"))
    .button("§cReset Beam Overrides§r",icon("textures/blocks/tnt"))
-   .button("§7Back§r",icon("textures/blocks/barrier"));
+   .button("§fBack§r",icon("textures/blocks/barrier"));
   form.show(player).then(r=>{
     if(r.canceled||r.selection===3)return FormConfigMain(player);
     if(r.selection===0)return FormBeamBasic(player);
@@ -232,9 +249,9 @@ function FormClusterPullHub(player){
     "§fWhat it does§r\nPulls §esheared clusters§r into the storm core with a spiral + collapse.\nNear the core it switches to a singularity:\n• very close = eaten (remove)\n• close = hyper-gravity (hard collapse)\n\n"+
     "§fCurrent values§r\n"+clusterPullSummaryLines()+"\n\n"+backHint()
   ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
-   .button("§7Edit: Advanced§r",icon("textures/blocks/observer"))
+   .button("§fEdit: Advanced§r",icon("textures/blocks/observer"))
    .button("§cReset ClusterPull Overrides§r",icon("textures/blocks/tnt"))
-   .button("§7Back§r",icon("textures/blocks/barrier"));
+   .button("§fBack§r",icon("textures/blocks/barrier"));
   form.show(player).then(r=>{
     if(r.canceled||r.selection===3)return FormConfigMain(player);
     if(r.selection===0)return FormClusterPullBasic(player);
@@ -313,9 +330,9 @@ function FormTentacleConfigHub(player){
     "§fRules§r\n• After a trigger, the property resets to 0 after a few seconds.\n• A1/A2 are tuned to be easier when players are below the storm.\n• Variants 7–12 switch to B1/B2 (big zones) with a longer cooldown.\n\n"+
     "§fCurrent values§r\n"+tentacleSummaryLines()+"\n\n"+backHint()
   ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
-   .button("§7Edit: Advanced (Areas)§r",icon("textures/blocks/observer"))
+   .button("§fEdit: Advanced (Areas)§r",icon("textures/blocks/observer"))
    .button("§cReset Tentacle Overrides§r",icon("textures/blocks/tnt"))
-   .button("§7Back§r",icon("textures/blocks/barrier"));
+   .button("§fBack§r",icon("textures/blocks/barrier"));
   form.show(player).then(r=>{
     if(r.canceled||r.selection===3)return FormConfigMain(player);
     if(r.selection===0)return FormTentacleBasic(player);
@@ -389,15 +406,15 @@ function flightSummaryLines(){
     `§fHover Extra Amp§r: ${num("flight.hover_extra_amp",0.52).toFixed(2)}  ${mark("flight.hover_extra_amp")}`,
     `§fSide Sway Amp§r: ${num("flight.side_sway_amp",2.0).toFixed(2)}  ${mark("flight.side_sway_amp")}`,
     "",
-    `§7Lift Near/Mid/Far§r: ${num("flight.lift_near",0.5).toFixed(2)} / ${num("flight.lift_mid",0.3).toFixed(2)} / ${num("flight.lift_far",0.1).toFixed(2)}`,
-    `§7Drop Deep/Mid/Shallow§r: ${num("flight.drop_deep",-0.5).toFixed(2)} / ${num("flight.drop_mid",-0.3).toFixed(2)} / ${num("flight.drop_shallow",-0.1).toFixed(2)}`,
-    `§7Huge Bias§r: ${num("flight.huge_bias",0.25).toFixed(2)}  ${mark("flight.huge_bias")}`,
-    `§7Devour Bias§r: ${num("flight.devour_bias",0.25).toFixed(2)}  ${mark("flight.devour_bias")}`,
+    `§fLift Near/Mid/Far§r: ${num("flight.lift_near",0.5).toFixed(2)} / ${num("flight.lift_mid",0.3).toFixed(2)} / ${num("flight.lift_far",0.1).toFixed(2)}`,
+    `§fDrop Deep/Mid/Shallow§r: ${num("flight.drop_deep",-0.5).toFixed(2)} / ${num("flight.drop_mid",-0.3).toFixed(2)} / ${num("flight.drop_shallow",-0.1).toFixed(2)}`,
+    `§fHuge Bias§r: ${num("flight.huge_bias",0.25).toFixed(2)}  ${mark("flight.huge_bias")}`,
+    `§fDevour Bias§r: ${num("flight.devour_bias",0.25).toFixed(2)}  ${mark("flight.devour_bias")}`,
     "",
     `§fAI Biases Enabled§r: ${onOff(aiEnabled)}  ${mark("flight.ai.enabled")}`,
-    `§7AI Aggressive Bias§r: ${num("flight.ai.aggressive_bias",-0.1).toFixed(2)}  ${mark("flight.ai.aggressive_bias")}`,
-    `§7AI Defensive Bias§r: ${num("flight.ai.defensive_bias",0.08).toFixed(2)}  ${mark("flight.ai.defensive_bias")}`,
-    `§7AI Siege Bias§r: ${num("flight.ai.siege_bias",0.04).toFixed(2)}  ${mark("flight.ai.siege_bias")}`,
+    `§fAI Aggressive Bias§r: ${num("flight.ai.aggressive_bias",-0.1).toFixed(2)}  ${mark("flight.ai.aggressive_bias")}`,
+    `§fAI Defensive Bias§r: ${num("flight.ai.defensive_bias",0.08).toFixed(2)}  ${mark("flight.ai.defensive_bias")}`,
+    `§fAI Siege Bias§r: ${num("flight.ai.siege_bias",0.04).toFixed(2)}  ${mark("flight.ai.siege_bias")}`,
   ].join("\n");
 }
 
@@ -409,10 +426,10 @@ function FormFlightConfigHub(player){
     "§8Performance tip: higher tick intervals + scan intervals = less lag.§r\n\n"+
     "§fCurrent values§r\n"+flightSummaryLines()+"\n\n"+backHint()
   ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
-   .button("§7Edit: Advanced (Movement)§r",icon("textures/blocks/observer"))
-   .button("§7Edit: AI Biases§r",icon("textures/blocks/repeater"))
+   .button("§fEdit: Advanced (Movement)§r",icon("textures/blocks/observer"))
+   .button("§fEdit: AI Biases§r",icon("textures/blocks/repeater"))
    .button("§cReset Flight Overrides§r",icon("textures/blocks/tnt"))
-   .button("§7Back§r",icon("textures/blocks/barrier"));
+   .button("§fBack§r",icon("textures/blocks/barrier"));
 
   form.show(player).then(r=>{
     if(r.canceled||r.selection===4)return FormConfigMain(player);
@@ -494,3 +511,516 @@ function FormFlightAI(player){
     }).catch(()=>FormFlightConfigHub(player));
 }
 
+// -------------------- WITHER STORM BEHAVIOR SUMMARY --------------------
+function wsBehaviorSummaryLines(){
+  const mark=(k)=>boolMark(has(k)),onOff=(x)=>x?"§aON§r":"§cOFF§r";
+
+  return [
+    `§fEnabled§r: ${onOff(Config.get("stormBehavior.enabled",true)!==false)}  ${mark("stormBehavior.enabled")}`,
+    "",
+    `§bSide Orbit§r: ${onOff(Config.get("stormBehavior.side.enabled",true)!==false)}  ${mark("stormBehavior.side.enabled")}`,
+    `§fSide Tick§r: ${int("stormBehavior.side.tick_interval",2)}  ${mark("stormBehavior.side.tick_interval")}`,
+    `§fAmp X/Y/Z§r: ${num("stormBehavior.side.amp_x",10).toFixed(1)} / ${num("stormBehavior.side.amp_y",3.5).toFixed(1)} / ${num("stormBehavior.side.amp_z",10).toFixed(1)}`,
+    "",
+    `§dWave§r: ${onOff(Config.get("stormBehavior.wave.enabled",true)!==false)}  ${mark("stormBehavior.wave.enabled")}`,
+    `§fStretch§r: ${int("stormBehavior.wave.stretch",6)}  ${mark("stormBehavior.wave.stretch")}`,
+    `§fTimeScale§r: ${num("stormBehavior.wave.time_scale",0.5).toFixed(2)}  ${mark("stormBehavior.wave.time_scale")}`,
+    `§fImmune (ticks)§r: ${int("stormBehavior.wave.immune_ticks",400)}  ${mark("stormBehavior.wave.immune_ticks")}`,
+    `§fYaw Drift Scale§r: ${num("stormBehavior.wave.yaw_drift_scale",0.0002).toFixed(6)}  ${mark("stormBehavior.wave.yaw_drift_scale")}`,
+    "",
+    `§cPursue/Roam§r: ${onOff(Config.get("stormBehavior.pursue.enabled",true)!==false)}  ${mark("stormBehavior.pursue.enabled")}`,
+    `§fTick§r: ${int("stormBehavior.pursue.tick_interval",2)}  ${mark("stormBehavior.pursue.tick_interval")}`,
+    `§fStop/Max§r: ${num("stormBehavior.pursue.stop_distance",20).toFixed(1)} / ${num("stormBehavior.pursue.max_distance",90).toFixed(1)}`,
+    `§fRoam Radius/Speed§r: ${num("stormBehavior.pursue.roam_radius",64).toFixed(1)} / ${num("stormBehavior.pursue.roam_speed",0.22).toFixed(2)}`,
+    `§fMove/RotSpeed§r: ${num("stormBehavior.pursue.move_amount",0.36).toFixed(2)} / ${num("stormBehavior.pursue.rotation_speed",0.7).toFixed(2)}`,
+    "",
+    `§6Stalk/Drill§r: ${onOff(Config.get("stormBehavior.stalk.enabled",true)!==false)}  ${mark("stormBehavior.stalk.enabled")}`,
+    `§fMax Check Dist§r: ${num("stormBehavior.stalk.max_check_distance",80).toFixed(0)}  ${mark("stormBehavior.stalk.max_check_distance")}`,
+    `§fCooldown (ticks)§r: ${int("stormBehavior.stalk.cooldown_ticks",80)}  ${mark("stormBehavior.stalk.cooldown_ticks")}`,
+    `§fExplosion Power§r: ${num("stormBehavior.stalk.explosion_power",4).toFixed(1)}  ${mark("stormBehavior.stalk.explosion_power")}`,
+    "",
+    `§fStormAI Hooks§r: ${onOff(Config.get("stormBehavior.ai.enabled",true)!==false)}  ${mark("stormBehavior.ai.enabled")}`,
+    `§fBias Scale / Alertness Scale§r: ${num("stormBehavior.ai.rotation_bias_scale",1).toFixed(2)} / ${num("stormBehavior.ai.alertness_scale",0.5).toFixed(2)}`
+  ].join("\n");
+}
+
+// -------------------- WITHER STORM BEHAVIOR MENUS --------------------
+function FormWSBehaviorHub(player){
+  const form=new ActionFormData().title("§cWither Storm Behavior§r").body(
+    "Controls: severed side orbit, wave yaw drift, pursue/roam logic, stalking/drill taunts, and StormAI hooks.\n\n"+
+    "§fCurrent values§r\n"+wsBehaviorSummaryLines()+"\n\n"+backHint()
+  ).button("§fEdit: Global + Reset§r",icon("textures/blocks/redstone_lamp")) ///1
+   .button("§bEdit: Side Orbit§r",icon("textures/blocks/ender_chest")) ///2
+   .button("§dEdit: Wave§r",icon("textures/blocks/sea_lantern")) ///3
+   .button("§cEdit: Pursue / Roam§r",icon("textures/blocks/target")) //4
+   .button("§6Edit: Stalk / Drill§r",icon("textures/blocks/tnt")) //5
+   .button("§cEdit: Combat / Dash§r",icon("textures/blocks/respawn_anchor"))
+   .button("§cEdit: Storm Destruction§r",icon("textures/blocks/tnt"))
+   .button("§fEdit: StormAI Hooks§r",icon("textures/blocks/repeater"))
+   .button("§fBack§r",icon("textures/blocks/barrier"));
+
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===7)return FormConfigMain(player);
+    if(r.selection===0)return FormWSBehaviorGlobal(player);
+    if(r.selection===1)return FormWSBehaviorSide(player);
+    if(r.selection===2)return FormWSBehaviorWave(player);
+    if(r.selection===3)return FormWSBehaviorPursue(player);
+    if(r.selection===4)return FormWSBehaviorStalk(player);
+    if(r.selection===5)return FormWSCombatHub(player);
+    if(r.selection===6)return FormStormDestructionHub(player);
+    if(r.selection===7)return FormWSBehaviorAI(player);
+  }).catch(()=>{});
+}
+
+function FormWSBehaviorGlobal(player){
+  new ModalFormData().title("§cWither Storm Behavior — Global§r")
+    .toggle("Enable behavior system",Config.get("stormBehavior.enabled",true)!==false)
+    .toggle("Enable Side Orbit",Config.get("stormBehavior.side.enabled",true)!==false)
+    .toggle("Enable Wave",Config.get("stormBehavior.wave.enabled",true)!==false)
+    .toggle("Enable Pursue/Roam",Config.get("stormBehavior.pursue.enabled",true)!==false)
+    .toggle("Enable Stalk/Drill",Config.get("stormBehavior.stalk.enabled",true)!==false)
+    .toggle("Enable StormAI Hooks",Config.get("stormBehavior.ai.enabled",true)!==false)
+    .toggle("RESET ALL stormBehavior.* OVERRIDES (turn ON to reset)",false)
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSBehaviorHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.enabled",!!v[0]);
+      Config.set("stormBehavior.side.enabled",!!v[1]);
+      Config.set("stormBehavior.wave.enabled",!!v[2]);
+      Config.set("stormBehavior.pursue.enabled",!!v[3]);
+      Config.set("stormBehavior.stalk.enabled",!!v[4]);
+      Config.set("stormBehavior.ai.enabled",!!v[5]);
+      if(v[6]) Config.resetPrefix("stormBehavior.");
+      FormWSBehaviorHub(player);
+    }).catch(()=>FormWSBehaviorHub(player));
+}
+
+function FormWSBehaviorSide(player){
+  new ModalFormData().title("§bSide Orbit (s_l / s_r)§r")
+    .slider("Tick Interval",1,80,1,num("stormBehavior.side.tick_interval",2))
+    .slider("Amp X",0,40,0.5,num("stormBehavior.side.amp_x",10))
+    .slider("Amp Y",0,20,0.5,num("stormBehavior.side.amp_y",3.5))
+    .slider("Amp Z",0,40,0.5,num("stormBehavior.side.amp_z",10))
+    .slider("FX Base",0.001,0.03,0.001,num("stormBehavior.side.fx_base",0.006))
+    .slider("FX Range",0.0,0.03,0.001,num("stormBehavior.side.fx_range",0.006))
+    .slider("FY Base",0.001,0.03,0.001,num("stormBehavior.side.fy_base",0.004))
+    .slider("FY Range",0.0,0.03,0.001,num("stormBehavior.side.fy_range",0.004))
+    .slider("FZ Base",0.001,0.03,0.001,num("stormBehavior.side.fz_base",0.006))
+    .slider("FZ Range",0.0,0.03,0.001,num("stormBehavior.side.fz_range",0.006))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSBehaviorHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.side.tick_interval",Math.floor(v[0]));
+      Config.set("stormBehavior.side.amp_x",Number(v[1]));
+      Config.set("stormBehavior.side.amp_y",Number(v[2]));
+      Config.set("stormBehavior.side.amp_z",Number(v[3]));
+      Config.set("stormBehavior.side.fx_base",Number(v[4]));
+      Config.set("stormBehavior.side.fx_range",Number(v[5]));
+      Config.set("stormBehavior.side.fy_base",Number(v[6]));
+      Config.set("stormBehavior.side.fy_range",Number(v[7]));
+      Config.set("stormBehavior.side.fz_base",Number(v[8]));
+      Config.set("stormBehavior.side.fz_range",Number(v[9]));
+      FormWSBehaviorHub(player);
+    }).catch(()=>FormWSBehaviorHub(player));
+}
+
+function FormWSBehaviorWave(player){
+  new ModalFormData().title("§dWave§r")
+    .slider("Stretch",1,40,1,num("stormBehavior.wave.stretch",6))
+    .slider("Time Scale",0.05,2.0,0.05,num("stormBehavior.wave.time_scale",0.5))
+    .slider("Immune Seconds (after spawn)",0,120,1,int("stormBehavior.wave.immune_ticks",400)/20)
+    .slider("Yaw Drift Scale",0.0,0.002,0.00005,num("stormBehavior.wave.yaw_drift_scale",0.0002))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSBehaviorHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.wave.stretch",Math.floor(v[0]));
+      Config.set("stormBehavior.wave.time_scale",Number(v[1]));
+      Config.set("stormBehavior.wave.immune_ticks",Math.floor(v[2])*20);
+      Config.set("stormBehavior.wave.yaw_drift_scale",Number(v[3]));
+      FormWSBehaviorHub(player);
+    }).catch(()=>FormWSBehaviorHub(player));
+}
+
+function FormWSBehaviorPursue(player){
+  new ModalFormData().title("§cPursue / Roam§r")
+    .slider("Tick Interval",1,80,1,num("stormBehavior.pursue.tick_interval",2))
+    .slider("Target Cache (ticks)",1,200,1,num("stormBehavior.pursue.target_cache_ticks",20))
+    .slider("Stop Distance (XZ)",0,140,1,num("stormBehavior.pursue.stop_distance",20))
+    .slider("Max Distance",10,220,1,num("stormBehavior.pursue.max_distance",90))
+    .slider("Move Amount",0.0,2.0,0.01,num("stormBehavior.pursue.move_amount",0.36))
+    .slider("Rotation Speed (deg/step)",0.0,10.0,0.1,num("stormBehavior.pursue.rotation_speed",0.7))
+    .slider("Roam Radius",0,160,1,num("stormBehavior.pursue.roam_radius",64))
+    .slider("Roam Speed",0.0,2.0,0.01,num("stormBehavior.pursue.roam_speed",0.22))
+    .slider("Roam Radial Corr",0.0,0.2,0.005,num("stormBehavior.pursue.roam_radial_corr",0.03))
+    .slider("Rage Stop Distance",0,400,1,num("stormBehavior.pursue.rage_stop_distance",100))
+    .slider("Force Chase Distance",0,400,1,num("stormBehavior.pursue.force_chase_distance",120))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSBehaviorHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.pursue.tick_interval",Math.floor(v[0]));
+      Config.set("stormBehavior.pursue.target_cache_ticks",Math.floor(v[1]));
+      Config.set("stormBehavior.pursue.stop_distance",Number(v[2]));
+      Config.set("stormBehavior.pursue.max_distance",Number(v[3]));
+      Config.set("stormBehavior.pursue.move_amount",Number(v[4]));
+      Config.set("stormBehavior.pursue.rotation_speed",Number(v[5]));
+      Config.set("stormBehavior.pursue.roam_radius",Number(v[6]));
+      Config.set("stormBehavior.pursue.roam_speed",Number(v[7]));
+      Config.set("stormBehavior.pursue.roam_radial_corr",Number(v[8]));
+      Config.set("stormBehavior.pursue.rage_stop_distance",Number(v[9]));
+      Config.set("stormBehavior.pursue.force_chase_distance",Number(v[10]));
+      FormWSBehaviorHub(player);
+    }).catch(()=>FormWSBehaviorHub(player));
+}
+
+function FormWSBehaviorStalk(player){
+  new ModalFormData().title("§6Stalk / Drill§r")
+    .toggle("Enable stalking + drilling explosions",Config.get("stormBehavior.stalk.enabled",true)!==false)
+    .slider("Max Check Distance",10,160,1,num("stormBehavior.stalk.max_check_distance",80))
+    .slider("Message Distance",0,160,1,num("stormBehavior.stalk.message_distance",60))
+    .slider("Cooldown (ticks)",0,400,1,num("stormBehavior.stalk.cooldown_ticks",80))
+    .slider("Explosion Power",0,10,0.5,num("stormBehavior.stalk.explosion_power",4))
+    .toggle("Break blocks",Config.get("stormBehavior.stalk.breaks_blocks",true)!==false)
+    .toggle("Hold position while drilling",Config.get("stormBehavior.stalk.hold_while_drilling",true)!==false)
+    .slider("Stalk Turn Speed",0.05,2.0,0.05,num("stormBehavior.stalk.turn_speed",0.15))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSBehaviorHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.stalk.enabled",!!v[0]);
+      Config.set("stormBehavior.stalk.max_check_distance",Number(v[1]));
+      Config.set("stormBehavior.stalk.message_distance",Number(v[2]));
+      Config.set("stormBehavior.stalk.cooldown_ticks",Math.floor(v[3]));
+      Config.set("stormBehavior.stalk.explosion_power",Number(v[4]));
+      Config.set("stormBehavior.stalk.breaks_blocks",!!v[5]);
+      Config.set("stormBehavior.stalk.hold_while_drilling",!!v[6]);
+      Config.set("stormBehavior.stalk.turn_speed",Number(v[7]));
+      FormWSBehaviorHub(player);
+    }).catch(()=>FormWSBehaviorHub(player));
+}
+
+function FormWSBehaviorAI(player){
+  new ModalFormData().title("§fStormAI Hooks§r")
+    .toggle("Use StormAI.rotationBias + alertness",Config.get("stormBehavior.ai.enabled",true)!==false)
+    .slider("Rotation Bias Scale",0,4,0.05,num("stormBehavior.ai.rotation_bias_scale",1))
+    .slider("Alertness Scale",0,4,0.05,num("stormBehavior.ai.alertness_scale",0.5))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSBehaviorHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.ai.enabled",!!v[0]);
+      Config.set("stormBehavior.ai.rotation_bias_scale",Number(v[1]));
+      Config.set("stormBehavior.ai.alertness_scale",Number(v[2]));
+      FormWSBehaviorHub(player);
+    }).catch(()=>FormWSBehaviorHub(player));
+}
+
+// -------------------- WITHER STORM COMBAT --------------------
+function wsCombatSummaryLines(){
+  const mark=(k)=>boolMark(has(k)),onOff=(x)=>x?"§aON§r":"§cOFF§r";
+  return [
+    `§fEnabled§r: ${onOff(Config.get("stormBehavior.combat.enabled",true)!==false)}  ${mark("stormBehavior.combat.enabled")}`,
+    "",
+    `§cDash§r: ${onOff(Config.get("stormBehavior.combat.dash.enabled",true)!==false)}  ${mark("stormBehavior.combat.dash.enabled")}`,
+    `§7Tick§r: ${int("stormBehavior.combat.dash.tick_interval",4)}  ${mark("stormBehavior.combat.dash.tick_interval")}`,
+    `§7Delay Min/Max§r: ${int("stormBehavior.combat.dash.delay_min",20)} / ${int("stormBehavior.combat.dash.delay_max",70)}`,
+    `§7Dur Min/Max§r: ${int("stormBehavior.combat.dash.duration_min",18)} / ${int("stormBehavior.combat.dash.duration_max",28)}`,
+    `§7Fwd Dur Min/Max§r: ${int("stormBehavior.combat.dash.forward_duration_min",30)} / ${int("stormBehavior.combat.dash.forward_duration_max",45)}`,
+    `§7Steps F/S§r: ${num("stormBehavior.combat.dash.step_forward",1.4).toFixed(2)} / ${num("stormBehavior.combat.dash.step_side",1.6).toFixed(2)}`,
+    `§7Sense Radius / Reuse§r: ${int("stormBehavior.combat.dash.sense_radius",20)} / ${int("stormBehavior.combat.dash.sense_reuse_ticks",10)}`,
+    "",
+    `§dSkull Shoot§r: ${onOff(Config.get("stormBehavior.combat.skull.enabled",true)!==false)}  ${mark("stormBehavior.combat.skull.enabled")}`,
+    `§7Speed§r: ${num("stormBehavior.combat.skull.speed",0.3).toFixed(2)}`,
+    "",
+    `§6Explosion Fire§r: ${onOff(Config.get("stormBehavior.combat.fire.enabled",true)!==false)}  ${mark("stormBehavior.combat.fire.enabled")}`,
+    `§7Radius§r: ${int("stormBehavior.combat.fire.radius",6)}`
+  ].join("\n");
+}
+
+// -------------------- WITHER STORM COMBAT (MENUS) --------------------
+function FormWSCombatHub(player){
+  const form=new ActionFormData().title("§cWither Storm Combat§r").body(
+    "Dash logic (uses StormAI q_last_action), skull shooting, and explosion-fire replacement.\n\n"+
+    "§fCurrent values§r\n"+wsCombatSummaryLines()+"\n\n"+backHint()
+  ).button("§fEdit: Global + Reset§r",icon("textures/blocks/redstone_lamp"))
+   .button("§cEdit: Dash§r",icon("textures/blocks/respawn_anchor"))
+   .button("§7Edit: Dash AI + StormAI Hooks§r",icon("textures/blocks/repeater"))
+   .button("§dEdit: Skull Shoot§r",icon("textures/blocks/wither_rose"))
+   .button("§6Edit: Explosion Fire§r",icon("textures/blocks/magma"))
+   .button("§7Back§r",icon("textures/blocks/barrier"));
+
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===5)return FormWSBehaviorHub(player);
+    if(r.selection===0)return FormWSCombatGlobal(player);
+    if(r.selection===1)return FormWSCombatDash(player);
+    if(r.selection===2)return FormWSCombatDashAI(player);
+    if(r.selection===3)return FormWSCombatSkull(player);
+    if(r.selection===4)return FormWSCombatFire(player);
+  }).catch(()=>{});
+}
+
+function FormWSCombatGlobal(player){
+  new ModalFormData().title("§cCombat — Global§r")
+    .toggle("Enable combat system",Config.get("stormBehavior.combat.enabled",true)!==false)
+    .toggle("Enable Dash",Config.get("stormBehavior.combat.dash.enabled",true)!==false)
+    .toggle("Enable Skull Shoot",Config.get("stormBehavior.combat.skull.enabled",true)!==false)
+    .toggle("Enable Explosion Fire",Config.get("stormBehavior.combat.fire.enabled",true)!==false)
+    .toggle("RESET ALL stormBehavior.combat.* OVERRIDES (turn ON to reset)",false)
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSCombatHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.combat.enabled",!!v[0]);
+      Config.set("stormBehavior.combat.dash.enabled",!!v[1]);
+      Config.set("stormBehavior.combat.skull.enabled",!!v[2]);
+      Config.set("stormBehavior.combat.fire.enabled",!!v[3]);
+      if(v[4]) Config.resetPrefix("stormBehavior.combat.");
+      FormWSCombatHub(player);
+    }).catch(()=>FormWSCombatHub(player));
+}
+
+function FormWSCombatDash(player){
+  new ModalFormData().title("§cDash Settings§r")
+    .slider("Dash Tick Interval",1,80,1,num("stormBehavior.combat.dash.tick_interval",4))
+    .toggle("Require decayed:wither_has_target",Config.get("stormBehavior.combat.dash.require_target_event",true)!==false)
+    .toggle("Require gate component",Config.get("stormBehavior.combat.dash.require_gate_component",true)!==false)
+    .slider("Delay Min (ticks)",0,400,1,num("stormBehavior.combat.dash.delay_min",20))
+    .slider("Delay Max (ticks)",0,800,1,num("stormBehavior.combat.dash.delay_max",70))
+    .slider("Duration Min (ticks)",1,200,1,num("stormBehavior.combat.dash.duration_min",18))
+    .slider("Duration Max (ticks)",1,300,1,num("stormBehavior.combat.dash.duration_max",28))
+    .slider("Forward Dur Min",1,400,1,num("stormBehavior.combat.dash.forward_duration_min",30))
+    .slider("Forward Dur Max",1,600,1,num("stormBehavior.combat.dash.forward_duration_max",45))
+    .slider("Step Forward",0.0,4.0,0.05,num("stormBehavior.combat.dash.step_forward",1.4))
+    .slider("Step Side",0.0,4.0,0.05,num("stormBehavior.combat.dash.step_side",1.6))
+    .slider("Up Forward",0.0,1.0,0.01,num("stormBehavior.combat.dash.up_forward",0.2))
+    .slider("Up Side",0.0,1.0,0.01,num("stormBehavior.combat.dash.up_side",0.2))
+    .slider("Sense Radius",1,60,1,num("stormBehavior.combat.dash.sense_radius",20))
+    .slider("Sense Reuse (ticks)",0,100,1,num("stormBehavior.combat.dash.sense_reuse_ticks",10))
+    .slider("Forward Dot Threshold",-1.0,1.0,0.05,num("stormBehavior.combat.dash.forward_dot_threshold",0.2))
+    .slider("No-target Postpone (ticks)",0,200,1,num("stormBehavior.combat.dash.no_target_postpone_ticks",40))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSCombatHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.combat.dash.tick_interval",Math.floor(v[0]));
+      Config.set("stormBehavior.combat.dash.require_target_event",!!v[1]);
+      Config.set("stormBehavior.combat.dash.require_gate_component",!!v[2]);
+      Config.set("stormBehavior.combat.dash.delay_min",Math.floor(v[3]));
+      Config.set("stormBehavior.combat.dash.delay_max",Math.floor(v[4]));
+      Config.set("stormBehavior.combat.dash.duration_min",Math.floor(v[5]));
+      Config.set("stormBehavior.combat.dash.duration_max",Math.floor(v[6]));
+      Config.set("stormBehavior.combat.dash.forward_duration_min",Math.floor(v[7]));
+      Config.set("stormBehavior.combat.dash.forward_duration_max",Math.floor(v[8]));
+      Config.set("stormBehavior.combat.dash.step_forward",Number(v[9]));
+      Config.set("stormBehavior.combat.dash.step_side",Number(v[10]));
+      Config.set("stormBehavior.combat.dash.up_forward",Number(v[11]));
+      Config.set("stormBehavior.combat.dash.up_side",Number(v[12]));
+      Config.set("stormBehavior.combat.dash.sense_radius",Math.floor(v[13]));
+      Config.set("stormBehavior.combat.dash.sense_reuse_ticks",Math.floor(v[14]));
+      Config.set("stormBehavior.combat.dash.forward_dot_threshold",Number(v[15]));
+      Config.set("stormBehavior.combat.dash.no_target_postpone_ticks",Math.floor(v[16]));
+      FormWSCombatHub(player);
+    }).catch(()=>FormWSCombatHub(player));
+}
+
+function FormWSCombatDashAI(player){
+  new ModalFormData().title("§7Dash AI + StormAI Hooks§r")
+    .toggle("Enable AI logic (q_last_action)",Config.get("stormBehavior.combat.dash.ai.enabled",true)!==false)
+    .slider("Aggressive Delay Min",0,400,1,num("stormBehavior.combat.dash.ai.aggressive_delay_min",10))
+    .slider("Aggressive Delay Max",0,800,1,num("stormBehavior.combat.dash.ai.aggressive_delay_max",40))
+    .slider("Siege Delay Min",0,800,1,num("stormBehavior.combat.dash.ai.siege_delay_min",60))
+    .slider("Siege Delay Max",0,1600,1,num("stormBehavior.combat.dash.ai.siege_delay_max",120))
+    .slider("Aggressive Force Forward Chance",0,1,0.05,num("stormBehavior.combat.dash.ai.aggressive_force_forward_chance",0.8))
+    .toggle("Defensive converts Forward->Side",Config.get("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side",true)!==false)
+    .slider("Siege Skip Chance",0,1,0.05,num("stormBehavior.combat.dash.ai.siege_skip_chance",0.8))
+    .slider("Siege Skip Postpone (ticks)",0,200,1,num("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks",40))
+    .slider("StormAI alertness -> cooldown speed",0,1,0.05,num("stormBehavior.combat.dash.ai.alertness_delay_scale",0.0))
+    .slider("StormAI alertness -> dash distance",0,2,0.05,num("stormBehavior.combat.dash.ai.alertness_step_scale",0.0))
+    .slider("StormAI rotation bias -> prefer side",0,1,0.05,num("stormBehavior.combat.dash.ai.rotation_bias_side_strength",0.0))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSCombatHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.combat.dash.ai.enabled",!!v[0]);
+      Config.set("stormBehavior.combat.dash.ai.aggressive_delay_min",Math.floor(v[1]));
+      Config.set("stormBehavior.combat.dash.ai.aggressive_delay_max",Math.floor(v[2]));
+      Config.set("stormBehavior.combat.dash.ai.siege_delay_min",Math.floor(v[3]));
+      Config.set("stormBehavior.combat.dash.ai.siege_delay_max",Math.floor(v[4]));
+      Config.set("stormBehavior.combat.dash.ai.aggressive_force_forward_chance",Number(v[5]));
+      Config.set("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side",!!v[6]);
+      Config.set("stormBehavior.combat.dash.ai.siege_skip_chance",Number(v[7]));
+      Config.set("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks",Math.floor(v[8]));
+      Config.set("stormBehavior.combat.dash.ai.alertness_delay_scale",Number(v[9]));
+      Config.set("stormBehavior.combat.dash.ai.alertness_step_scale",Number(v[10]));
+      Config.set("stormBehavior.combat.dash.ai.rotation_bias_side_strength",Number(v[11]));
+      FormWSCombatHub(player);
+    }).catch(()=>FormWSCombatHub(player));
+}
+
+function FormWSCombatSkull(player){
+  new ModalFormData().title("§dSkull Shoot§r")
+    .toggle("Enable skull shooting",Config.get("stormBehavior.combat.skull.enabled",true)!==false)
+    .slider("Speed",0.0,2.0,0.05,num("stormBehavior.combat.skull.speed",0.3))
+    .slider("Pitch Min (deg)",-90,90,1,num("stormBehavior.combat.skull.pitch_min_deg",45))
+    .slider("Pitch Max (deg)",-90,90,1,num("stormBehavior.combat.skull.pitch_max_deg",90))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSCombatHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.combat.skull.enabled",!!v[0]);
+      Config.set("stormBehavior.combat.skull.speed",Number(v[1]));
+      Config.set("stormBehavior.combat.skull.pitch_min_deg",Number(v[2]));
+      Config.set("stormBehavior.combat.skull.pitch_max_deg",Number(v[3]));
+      FormWSCombatHub(player);
+    }).catch(()=>FormWSCombatHub(player));
+}
+
+function FormWSCombatFire(player){
+  new ModalFormData().title("§6Explosion Fire§r")
+    .toggle("Enable explosion fire replace",Config.get("stormBehavior.combat.fire.enabled",true)!==false)
+    .slider("Radius",0,16,1,num("stormBehavior.combat.fire.radius",6))
+    .show(player).then(r=>{
+      if(r.canceled)return FormWSCombatHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.combat.fire.enabled",!!v[0]);
+      Config.set("stormBehavior.combat.fire.radius",Math.floor(v[1]));
+      FormWSCombatHub(player);
+    }).catch(()=>FormWSCombatHub(player));
+}
+
+// -------------------- STORM DESTRUCTION --------------------
+function stormDestructionSummaryLines(){
+  const mark=(k)=>boolMark(has(k)),onOff=(x)=>x?"§aON§r":"§cOFF§r";
+  return [
+    `§fEnabled§r: ${onOff(Config.get("stormBehavior.destruction.enabled",true)!==false)}  ${mark("stormBehavior.destruction.enabled")}`,
+    `§7Tick / ScanStep§r: ${int("stormBehavior.destruction.tick_interval",8)} / ${int("stormBehavior.destruction.scan_step",2)}`,
+    `§7MaxRadius§r: ${int("stormBehavior.destruction.max_radius",28)}  ${mark("stormBehavior.destruction.max_radius")}`,
+    `§7Particle§r: ${onOff(Config.get("stormBehavior.destruction.particle.enabled",true)!==false)}  chance=${num("stormBehavior.destruction.particle.chance",0.25).toFixed(2)}`,
+    "",
+    `§cClassic§r r=${int("stormBehavior.destruction.groups.classic.radius",14)} bites=${int("stormBehavior.destruction.groups.classic.max_bites",4)} blob=${int("stormBehavior.destruction.groups.classic.blob_radius",1)}`,
+    `§cHuge§r r=${int("stormBehavior.destruction.groups.huge.radius",21)} bites=${int("stormBehavior.destruction.groups.huge.max_bites",6)} blob=${int("stormBehavior.destruction.groups.huge.blob_radius",2)}`,
+    `§cDevour§r r=${int("stormBehavior.destruction.groups.devour.radius",28)} bites=${int("stormBehavior.destruction.groups.devour.max_bites",3)} blob=${int("stormBehavior.destruction.groups.devour.blob_radius",2)}`
+  ].join("\n");
+}
+
+function FormStormDestructionHub(player){
+  const form=new ActionFormData().title("§cStorm Destruction§r").body(
+    "Terrain destruction: circular mask bites + down-scan + blob tearing.\nUses StormAI q_last_action, and optionally StormAI.alertness scaling.\n\n"+
+    "§fCurrent values§r\n"+stormDestructionSummaryLines()+"\n\n"+backHint()
+  ).button("§fEdit: Global + Reset§r",icon("textures/blocks/redstone_lamp"))
+   .button("§cEdit: Groups (Classic/Huge/Devour)§r",icon("textures/blocks/stone"))
+   .button("§7Edit: AI + StormAI Hooks§r",icon("textures/blocks/repeater"))
+   .button("§6Edit: Filters + Perf§r",icon("textures/blocks/observer"))
+   .button("§7Back§r",icon("textures/blocks/barrier"));
+
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===4)return FormWSBehaviorHub(player);
+    if(r.selection===0)return FormStormDestructionGlobal(player);
+    if(r.selection===1)return FormStormDestructionGroups(player);
+    if(r.selection===2)return FormStormDestructionAI(player);
+    if(r.selection===3)return FormStormDestructionFilters(player);
+  }).catch(()=>{});
+}
+
+function FormStormDestructionGlobal(player){
+  new ModalFormData().title("§cStorm Destruction — Global§r")
+    .toggle("Enable destruction",Config.get("stormBehavior.destruction.enabled",true)!==false)
+    .toggle("Overworld only",Config.get("stormBehavior.destruction.overworld_only",true)!==false)
+    .slider("Tick Interval",1,80,1,num("stormBehavior.destruction.tick_interval",8))
+    .slider("Scan Step (Y)",1,16,1,num("stormBehavior.destruction.scan_step",2))
+    .slider("Scan Start Offset (Y)",-64,64,1,num("stormBehavior.destruction.scan_start_offset",-10))
+    .slider("Max Radius (mask)",4,64,1,num("stormBehavior.destruction.max_radius",28))
+    .toggle("Particles",Config.get("stormBehavior.destruction.particle.enabled",true)!==false)
+    .slider("Particle chance",0,1,0.05,num("stormBehavior.destruction.particle.chance",0.25))
+    .toggle("RESET stormBehavior.destruction.* OVERRIDES",false)
+    .show(player).then(r=>{
+      if(r.canceled)return FormStormDestructionHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.destruction.enabled",!!v[0]);
+      Config.set("stormBehavior.destruction.overworld_only",!!v[1]);
+      Config.set("stormBehavior.destruction.tick_interval",Math.floor(v[2]));
+      Config.set("stormBehavior.destruction.scan_step",Math.floor(v[3]));
+      Config.set("stormBehavior.destruction.scan_start_offset",Math.floor(v[4]));
+      Config.set("stormBehavior.destruction.max_radius",Math.floor(v[5]));
+      Config.set("stormBehavior.destruction.particle.enabled",!!v[6]);
+      Config.set("stormBehavior.destruction.particle.chance",Number(v[7]));
+      if(v[8]) Config.resetPrefix("stormBehavior.destruction.");
+      notifyPlayerSaved(player, "Destruction settings saved");
+      FormStormDestructionHub(player);
+    }).catch(()=>FormStormDestructionHub(player));
+}
+
+function FormStormDestructionGroups(player){
+  new ModalFormData().title("§cGroups§r")
+    .slider("Classic Radius",4,64,1,num("stormBehavior.destruction.groups.classic.radius",14))
+    .slider("Classic Max Bites",0,40,1,num("stormBehavior.destruction.groups.classic.max_bites",4))
+    .slider("Classic Blob Radius",0,6,1,num("stormBehavior.destruction.groups.classic.blob_radius",1))
+    .slider("Huge Radius",4,64,1,num("stormBehavior.destruction.groups.huge.radius",21))
+    .slider("Huge Max Bites",0,60,1,num("stormBehavior.destruction.groups.huge.max_bites",6))
+    .slider("Huge Blob Radius",0,8,1,num("stormBehavior.destruction.groups.huge.blob_radius",2))
+    .slider("Devour Radius",4,64,1,num("stormBehavior.destruction.groups.devour.radius",28))
+    .slider("Devour Max Bites",0,60,1,num("stormBehavior.destruction.groups.devour.max_bites",3))
+    .slider("Devour Blob Radius",0,10,1,num("stormBehavior.destruction.groups.devour.blob_radius",2))
+    .show(player).then(r=>{
+      if(r.canceled)return FormStormDestructionHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.destruction.groups.classic.radius",Math.floor(v[0]));
+      Config.set("stormBehavior.destruction.groups.classic.max_bites",Math.floor(v[1]));
+      Config.set("stormBehavior.destruction.groups.classic.blob_radius",Math.floor(v[2]));
+      Config.set("stormBehavior.destruction.groups.huge.radius",Math.floor(v[3]));
+      Config.set("stormBehavior.destruction.groups.huge.max_bites",Math.floor(v[4]));
+      Config.set("stormBehavior.destruction.groups.huge.blob_radius",Math.floor(v[5]));
+      Config.set("stormBehavior.destruction.groups.devour.radius",Math.floor(v[6]));
+      Config.set("stormBehavior.destruction.groups.devour.max_bites",Math.floor(v[7]));
+      Config.set("stormBehavior.destruction.groups.devour.blob_radius",Math.floor(v[8]));
+      notifyPlayerSaved(player, "Destruction groups saved");
+      FormStormDestructionHub(player);
+    }).catch(()=>FormStormDestructionHub(player));
+}
+
+function FormStormDestructionAI(player){
+  new ModalFormData().title("§7AI + StormAI Hooks§r")
+    .toggle("Enable AI modifiers (q_last_action)",Config.get("stormBehavior.destruction.ai.enabled",true)!==false)
+    .slider("Aggressive bites mult",0,3,0.1,num("stormBehavior.destruction.ai.aggressive.bites_mult",1.3))
+    .slider("Defensive bites mult",0,3,0.1,num("stormBehavior.destruction.ai.defensive.bites_mult",0.5))
+    .slider("Siege radius mult",0,3,0.1,num("stormBehavior.destruction.ai.siege.radius_mult",1.5))
+    .slider("Siege bites mult",0,3,0.1,num("stormBehavior.destruction.ai.siege.bites_mult",1.5))
+    .slider("Siege blob add",0,5,1,num("stormBehavior.destruction.ai.siege.blob_add",1))
+    .toggle("Use StormAI.alertness scaling",Config.get("stormBehavior.destruction.ai.use_stormai",true)!==false)
+    .slider("Alertness -> radius scale",0,2,0.05,num("stormBehavior.destruction.ai.alertness_radius_scale",0.0))
+    .slider("Alertness -> bites scale",0,4,0.05,num("stormBehavior.destruction.ai.alertness_bites_scale",0.0))
+    .show(player).then(r=>{
+      if(r.canceled)return FormStormDestructionHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.destruction.ai.enabled",!!v[0]);
+      Config.set("stormBehavior.destruction.ai.aggressive.bites_mult",Number(v[1]));
+      Config.set("stormBehavior.destruction.ai.defensive.bites_mult",Number(v[2]));
+      Config.set("stormBehavior.destruction.ai.siege.radius_mult",Number(v[3]));
+      Config.set("stormBehavior.destruction.ai.siege.bites_mult",Number(v[4]));
+      Config.set("stormBehavior.destruction.ai.siege.blob_add",Math.floor(v[5]));
+      Config.set("stormBehavior.destruction.ai.use_stormai",!!v[6]);
+      Config.set("stormBehavior.destruction.ai.alertness_radius_scale",Number(v[7]));
+      Config.set("stormBehavior.destruction.ai.alertness_bites_scale",Number(v[8]));
+      notifyPlayerSaved(player, "Destruction AI saved");
+      FormStormDestructionHub(player);
+    }).catch(()=>FormStormDestructionHub(player));
+}
+
+function FormStormDestructionFilters(player){
+  new ModalFormData().title("§6Filters + Perf§r")
+    .slider("Attempts per bite",1,80,1,num("stormBehavior.destruction.attempts_per_bite",20))
+    .slider("Blob skip chance",0,1,0.05,num("stormBehavior.destruction.blob_skip_chance",0.25))
+    .toggle("Eat obsidian",Config.get("stormBehavior.destruction.filters.eat_obsidian",false)!==false)
+    .toggle("Eat liquids",Config.get("stormBehavior.destruction.filters.eat_liquids",false)!==false)
+    .toggle("Eat bedrock",Config.get("stormBehavior.destruction.filters.eat_bedrock",false)!==false)
+    .toggle("Eat command blocks",Config.get("stormBehavior.destruction.filters.eat_command_blocks",false)!==false)
+    .toggle("Eat barrier",Config.get("stormBehavior.destruction.filters.eat_barrier",false)!==false)
+    .toggle("Eat structure blocks/void",Config.get("stormBehavior.destruction.filters.eat_structure_blocks",false)!==false)
+    .show(player).then(r=>{
+      if(r.canceled)return FormStormDestructionHub(player);
+      const v=r.formValues;
+      Config.set("stormBehavior.destruction.attempts_per_bite",Math.floor(v[0]));
+      Config.set("stormBehavior.destruction.blob_skip_chance",Number(v[1]));
+      Config.set("stormBehavior.destruction.filters.eat_obsidian",!!v[2]);
+      Config.set("stormBehavior.destruction.filters.eat_liquids",!!v[3]);
+      Config.set("stormBehavior.destruction.filters.eat_bedrock",!!v[4]);
+      Config.set("stormBehavior.destruction.filters.eat_command_blocks",!!v[5]);
+      Config.set("stormBehavior.destruction.filters.eat_barrier",!!v[6]);
+      Config.set("stormBehavior.destruction.filters.eat_structure_blocks",!!v[7]);
+      notifyPlayerSaved(player, "Destruction filters saved");
+      FormStormDestructionHub(player);
+    }).catch(()=>FormStormDestructionHub(player));
+}

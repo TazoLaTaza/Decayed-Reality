@@ -212,7 +212,7 @@ function amuletGlare(itemStack: ItemStack, player: Player, storm: Entity, entiti
     const formatColors: Record<string, string> = {
         cyan: "§3",
         red: "§c",
-        white: "§7",
+        white: "§f",
         green: "§a"
     }
 

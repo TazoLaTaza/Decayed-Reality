@@ -38,6 +38,8 @@ import "./systems/clusterSpawn";
 
 import { system, world } from "@minecraft/server";
 
+
+
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
   if (!initialSpawn) return;
   system.runTimeout(() => {

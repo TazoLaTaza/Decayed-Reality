@@ -1,80 +1,144 @@
-// config.js — Decayed Reality (World Dynamic Properties, v1.19.0-safe)
+// config.js — Decayed Reality (persistent via OWNER PLAYER tags, v1.19.0-safe)
 import { system, world } from "@minecraft/server";
 
-const ROOT="decayed:cfg";
-const KEY_COUNT=`${ROOT}:n`;
-const KEY_PART=(i)=>`${ROOT}:${i}`;
-const MAX=32000; // keep margin under 32767 bytes
-let mem=null,dirty=false,saveAt=0;
+const OWNER_TAG="decayed:config_owner";
+const PREFIX="dr_cfg";     
+const META="dr_cfgn:";   
+const CHUNK=220;          
+const MAX_PARTS=60;      
+
+let mem=null, dirty=false;
+let ownerRef=null;
+let lastScan=-999999;
+
+function getPlayers(){ try{return world.getAllPlayers();}catch{return[];} }
+function isValid(e){ return e && e.isValid?.(); }
+
+function findOwnerOnline(){
+  const players=getPlayers();
+  for(const p of players){
+    try{ if(p.hasTag(OWNER_TAG)) return p; }catch{}
+  }
+  return null;
+}
+
+function ensureOwner(player){
+  ownerRef=findOwnerOnline();
+  if(ownerRef) return ownerRef;
+  if(player && isValid(player)){
+    try{ player.addTag(OWNER_TAG); }catch{}
+    ownerRef=player;
+    // load from this new owner (likely empty)
+    mem = readConfigFromOwner(ownerRef);
+    return ownerRef;
+  }
+  return null;
+}
+
+function readConfigFromOwner(owner){
+  if(!isValid(owner)) return {};
+  let tags=[];
+  try{ tags=owner.getTags(); }catch{ return {}; }
+
+  // meta count (optional)
+  let expected=0;
+  for(const t of tags){
+    if(t.startsWith(META)){
+      const n=Number(t.slice(META.length));
+      if(Number.isFinite(n) && n>0) expected=n;
+      break;
+    }
+  }
+
+  const parts=[];
+  for(const t of tags){
+    if(!t.startsWith(PREFIX)) continue;
+    if(t.startsWith(META)) continue;
+    const sep=t.indexOf(":");
+    if(sep<0) continue;
+    const head=t.slice(0,sep); // dr_cfg12
+    const idxStr=head.slice(PREFIX.length);
+    const idx=Number(idxStr);
+    if(!Number.isFinite(idx)) continue;
+    parts.push([idx,t.slice(sep+1)]);
+  }
+  if(!parts.length) return {};
+
+  parts.sort((a,b)=>a[0]-b[0]);
+  if(expected>0) parts.length=Math.min(parts.length, expected);
+
+  const raw=parts.map(p=>p[1]).join("");
+  try{
+    const obj=JSON.parse(raw);
+    return (obj && typeof obj==="object") ? obj : {};
+  }catch{ return {}; }
+}
+
+function clearOldTags(owner){
+  let tags=[];
+  try{ tags=owner.getTags(); }catch{ return; }
+  for(const t of tags){
+    if(t.startsWith(PREFIX)) { try{ owner.removeTag(t); }catch{} }
+  }
+}
+
+function writeConfigToOwner(owner, obj){
+  if(!isValid(owner)) return;
+  let raw="{}";
+  try{ raw=JSON.stringify(obj??{}); }catch{ raw="{}"; }
+
+  clearOldTags(owner);
+
+  const parts=Math.min(MAX_PARTS, Math.ceil(raw.length/CHUNK));
+  try{ owner.addTag(`${META}${parts}`); }catch{}
+
+  for(let i=0;i<parts;i++){
+    const chunk=raw.slice(i*CHUNK,(i+1)*CHUNK);
+    try{ owner.addTag(`${PREFIX}${i}:${chunk}`); }catch{}
+  }
+}
 
 function load(){
   if(mem) return mem;
-  let n=0; try{n=world.getDynamicProperty(KEY_COUNT)??0;}catch{n=0;}
-  if(typeof n!=="number"||n<1||n>64) n=0;
 
-  let raw="";
-  if(n>0){
-    for(let i=0;i<n;i++){
-      const part=world.getDynamicProperty(KEY_PART(i));
-      if(typeof part==="string") raw+=part;
-    }
-  } else {
-    const single=world.getDynamicProperty(`${ROOT}:json`);
-    if(typeof single==="string") raw=single;
-    else {
-      const p0=world.getDynamicProperty(KEY_PART(0));
-      if(typeof p0==="string") raw=p0;
-    }
-  }
 
-  try{mem=raw?JSON.parse(raw):{};}catch{mem={};}
-  if(!mem||typeof mem!=="object") mem={};
+  ownerRef=findOwnerOnline();
+  mem = ownerRef ? readConfigFromOwner(ownerRef) : {};
   return mem;
 }
 
-function scheduleSave(){
-  dirty=true;
+function trySave(){
+  if(!dirty) return;
+  ownerRef = (ownerRef && isValid(ownerRef)) ? ownerRef : findOwnerOnline();
+  if(!ownerRef) return; // owner offline -> wait
+  writeConfigToOwner(ownerRef, mem ?? {});
+  dirty=false;
+}
+
+system.runInterval(()=>{
   const t=system.currentTick;
-  if(saveAt===0||t+5<saveAt) saveAt=t+5; // debounce
-}
-
-function flush(){
-  if(!dirty||saveAt===0||system.currentTick<saveAt) return;
-  dirty=false; saveAt=0;
-  const obj=load();
-  let raw="{}"; try{raw=JSON.stringify(obj);}catch{raw="{}";}
-
-  // clear old parts
-  let oldN=0; try{oldN=world.getDynamicProperty(KEY_COUNT)??0;}catch{oldN=0;}
-  if(typeof oldN!=="number"||oldN<0||oldN>64) oldN=0;
-
-  if(raw.length<=MAX){
-    try{world.setDynamicProperty(`${ROOT}:json`,raw);}catch{}
-    try{world.setDynamicProperty(KEY_COUNT,0);}catch{}
-    for(let i=0;i<oldN;i++) try{world.setDynamicProperty(KEY_PART(i),undefined);}catch{}
-    return;
+  if(t-lastScan>40){
+    lastScan=t;
+    ownerRef = (ownerRef && isValid(ownerRef)) ? ownerRef : findOwnerOnline();
+    if(ownerRef && !mem) mem = readConfigFromOwner(ownerRef);
   }
-
-  // chunk
-  const n=Math.min(64,Math.ceil(raw.length/MAX));
-  try{world.setDynamicProperty(`${ROOT}:json`,undefined);}catch{}
-  try{world.setDynamicProperty(KEY_COUNT,n);}catch{}
-  for(let i=0;i<n;i++){
-    const part=raw.slice(i*MAX,(i+1)*MAX);
-    try{world.setDynamicProperty(KEY_PART(i),part);}catch{}
-  }
-  for(let i=n;i<oldN;i++) try{world.setDynamicProperty(KEY_PART(i),undefined);}catch{}
-}
-
-system.runInterval(flush,10);
+  trySave();
+},20);
 
 export const Config={
-  get(k,f){const o=load(); return Object.prototype.hasOwnProperty.call(o,k)?o[k]:f;},
-  set(k,v){const o=load(); o[k]=v; mem=o; scheduleSave();},
-  has(k){const o=load(); return Object.prototype.hasOwnProperty.call(o,k);},
+  ensureOwner, // call this from guidebook when opening
+  isOwner(player){ try{return !!player?.hasTag?.(OWNER_TAG);}catch{return false;} },
+  get(k,f){ const o=load(); return Object.prototype.hasOwnProperty.call(o,k)?o[k]:f; },
+  has(k){ const o=load(); return Object.prototype.hasOwnProperty.call(o,k); },
+  set(k,v){
+    const o=load();
+    o[k]=v; mem=o; dirty=true;
+  },
   resetPrefix(prefix){
-    const o=load(); let ch=false;
-    for(const k of Object.keys(o)) if(k.startsWith(prefix)){delete o[k]; ch=true;}
-    if(ch){mem=o; scheduleSave();}
+    const o=load(); let changed=false;
+    for(const k of Object.keys(o)){
+      if(k.startsWith(prefix)){ delete o[k]; changed=true; }
+    }
+    if(changed){ mem=o; dirty=true; }
   }
 };

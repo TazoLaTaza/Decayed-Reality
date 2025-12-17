@@ -23,7 +23,7 @@
 			21,
 			80
 		],
-		"uuid": "61487bb4-e26c-44ab-cc23-e3f3f6da1988",
+		"uuid": "f69512bb-6223-4fca-90a9-7a81d9907150",
 		"version": [
 			1,
 			0,
@@ -33,7 +33,7 @@
 	"modules": [
 		{
 			"type": "resources",
-			"uuid": "65b78bc2-d1d4-4c51-c9e8-77ba7595eaf8",
+			"uuid": "c2e00ad7-2f44-45a5-a007-2a6389218b87",
 			"version": [
 				1,
 				0,
@@ -43,7 +43,7 @@
 	],
 	"dependencies": [
 		{
-			"uuid": "f770b5b9-ea1d-4a5b-99fd-eecc25b57aed",
+			"uuid": "dcadee6d-f4eb-47d8-83ac-9aad5ad5de2f",
 			"version": [
 				1,
 				0,

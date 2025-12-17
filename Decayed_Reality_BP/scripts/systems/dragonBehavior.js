@@ -1,525 +1,444 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
+import { Config } from "../customComponents/config.js";
 
-// -------------------- Severed / orbiting side dragons --------------------
+// ---------- tiny utils ----------
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const n=(k,d)=>{const v=Config.get(k,d),x=typeof v==="number"?v:Number(v);return Number.isFinite(x)?x:d;};
+const i=(k,d)=>Math.floor(n(k,d));
+const b=(k,d)=>Config.get(k,d)!==false;
+const distSq3=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;return dx*dx+dy*dy+dz*dz;};
+const distSqXZ=(a,b)=>{const dx=a.x-b.x,dz=a.z-b.z;return dx*dx+dz*dz;};
+const hash01=(s)=>{let h=0;for(let k=0;k<s.length;k++)h=(h*31+s.charCodeAt(k))|0;return((h>>>0)/0xffffffff);};
+const yawTo=(f,t)=>{const dx=t.x-f.x,dz=t.z-f.z;return (Math.atan2(-dx,dz)*180)/Math.PI;};
+const wrapDiff=(t,c)=>((t-c+540)%360)-180;
+const stepYaw=(c,t,s)=>{const d=wrapDiff(t,c),k=Math.abs(d)<s?d:Math.sign(d)*s;return (c+k+360)%360;};
 
+// ---------- defaults (code-side) ----------
+const DEF={
+  enabled:true,
 
+  side:{
+    enabled:true,tick:2,
+    ax:10,ay:3.5,az:10,
+    fxBase:0.006,fxRange:0.006,
+    fyBase:0.004,fyRange:0.004, //
+    fzBase:0.006,fzRange:0.006
+  },
 
-function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  wave:{
+    enabled:true,
+    stretch:6,
+    timeScale:0.5,
+    immuneTicks:20*20,
+    yawDriftScale:0.0002
+  },
 
-function distSq3(a, b) {
-  const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
-  return dx * dx + dy * dy + dz * dz;
-}
+  pursue:{
+    enabled:true,
+    tick:2,
+    targetCacheTicks:20,
 
-function distSqXZ(a, b) {
-  const dx = a.x - b.x, dz = a.z - b.z;
-  return dx * dx + dz * dz;
-}
+    maxDist:90,
+    stopDist:20,           // XZ-only (your fix)
+    roamRadius:64,
+    roamSpeed:0.22,
+    roamRadialCorr:0.03,
 
-function hash01(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
-  return ((h >>> 0) / 0xffffffff);
-}
+    move:0.36,
+    rotSpeed:0.7,
+    rageStopDist:100,
+    forceChaseDist:120,
 
-function yawToTarget(from, to) {
-  const dx = to.x - from.x;
-  const dz = to.z - from.z;
-  return (Math.atan2(-dx, dz) * 180) / Math.PI;
-}
+    cmdMarkMin:29,
+    cmdMarkMax:38
+  },
 
-function wrapYawDiff(targetYaw, currentYaw) {
-  return ((targetYaw - currentYaw + 540) % 360) - 180; // [-180..180]
-}
+  stalk:{
+    enabled:true,
+    maxCheckDist:80,
+    msgDist:60,
+    cooldownTicks:80,
+    explodePower:3,
+    breaksBlocks:true,
+    sound:"mob.commanded_wither.transform",
+    holdWhileDrilling:true,
+    headYOffset:5,
+    targetYOffset:1,
+    turnSpeed:0.15
+  },
 
-function stepYaw(currentYaw, targetYaw, stepDeg) {
-  const diff = wrapYawDiff(targetYaw, currentYaw);
-  const s = Math.abs(diff) < stepDeg ? diff : Math.sign(diff) * stepDeg;
-  return (currentYaw + s + 360) % 360;
-}
-
-// ======================================================
-//         1) s_l / s_r SEVERED DRAGONS ORBIT (FIXED)
-// ======================================================
-
-const SIDE_TICK_INTERVAL = 2;
-
-// amplitudes are fine; keep “alive” but not chaotic
-const SIDE_AMP = { x: 10, y: 3.5, z: 10 };
-
-// IMPORTANT FIX: the old file had a broken Y frequency (way too high).
-// These are tuned to be slow/smooth and deterministic per dragon id.
-function getSideOrbitState(dragon) {
-  let st = sideOrbitState.get(dragon);
-  if (st) return st;
-
-  const r = hash01(dragon.id + "_side");
-  const r2 = hash01(dragon.id + "_side2");
-  const r3 = hash01(dragon.id + "_side3");
-
-  // small frequencies
-  const fx = 0.006 + r * 0.006;
-  const fy = 0.004 + r2 * 0.004; // FIXED (was crazy fast)
-  const fz = 0.006 + r3 * 0.006;
-
-  st = { px: r * 10, py: r2 * 10, pz: r3 * 10, fx, fy, fz };
-  sideOrbitState.set(dragon, st);
-  return st;
-}
-
-const sideOrbitState = new WeakMap();
-
-system.runInterval(() => {
-  const dragons = cache.dragons || [];
-  if (!dragons.length) return;
-
-  const rightBase = (cache.s_r2 && cache.s_r2[0]) ? cache.s_r2[0] : null;
-  const leftBase  = (cache.s_l2 && cache.s_l2[0]) ? cache.s_l2[0] : null;
-  const facingEnt = (cache.directionHelpers && cache.directionHelpers[0]) ? cache.directionHelpers[0] : null;
-
-  for (const d of dragons) {
-    if (!d || !d.isValid?.()) continue;
-
-    // only handle severed side dragons here
-    const isR = d.hasTag?.("s_r");
-    const isL = d.hasTag?.("s_l");
-    if (!isR && !isL) continue;
-
-    // skip states that should not be controlled
-    if (d.hasTag("devour") || d.hasTag("splitted") || d.hasTag("rage")) continue;
-
-    const originEnt = isR ? rightBase : leftBase;
-    if (!originEnt || !originEnt.isValid?.()) continue;
-
-    const st = getSideOrbitState(d);
-    const ox = Math.sin(st.px) * SIDE_AMP.x;
-    const oy = Math.sin(st.py) * SIDE_AMP.y;
-    const oz = Math.sin(st.pz) * SIDE_AMP.z;
-
-    const origin = originEnt.location;
-    const targetPos = { x: origin.x + ox, y: origin.y + oy, z: origin.z + oz };
-
-    try {
-      // keep them visually “aimed” at the storm direction helper if available
-      if (facingEnt && facingEnt.isValid?.()) {
-        d.teleport(targetPos, { facingLocation: facingEnt.location, keepVelocity: true });
-      } else {
-        d.teleport(targetPos, { keepVelocity: true });
-      }
-    } catch {
-      sideOrbitState.delete(d);
-      continue;
-    }
-
-    st.px += st.fx;
-    st.py += st.fy;
-    st.pz += st.fz;
+  ai:{
+    enabled:true,
+    rotationBiasScale:1.0,
+    alertnessScale:0.5
   }
-}, SIDE_TICK_INTERVAL);
+};
 
-// ======================================================
-//                 2) WAVE MOTION (UNIFIED)
-//   (applied only to main storm + commanded w/ marks)
-// ======================================================
+const C=()=>({
+  enabled:b("stormBehavior.enabled",DEF.enabled),
 
-const ROT_FACTOR = 0.07;
-const STRETCH = 6;
-const TIME_SCALE = 0.5;
-const IMMUNE_TICKS = 20 * 20; // keep the “don’t distort right after spawn” behavior
+  side:{
+    enabled:b("stormBehavior.side.enabled",DEF.side.enabled),
+    tick:clamp(i("stormBehavior.side.tick_interval",DEF.side.tick),1,80),
+    ax:n("stormBehavior.side.amp_x",DEF.side.ax),
+    ay:n("stormBehavior.side.amp_y",DEF.side.ay),
+    az:n("stormBehavior.side.amp_z",DEF.side.az),
+    fxBase:n("stormBehavior.side.fx_base",DEF.side.fxBase),
+    fxRange:Math.max(0,n("stormBehavior.side.fx_range",DEF.side.fxRange)),
+    fyBase:n("stormBehavior.side.fy_base",DEF.side.fyBase),
+    fyRange:Math.max(0,n("stormBehavior.side.fy_range",DEF.side.fyRange)),
+    fzBase:n("stormBehavior.side.fz_base",DEF.side.fzBase),
+    fzRange:Math.max(0,n("stormBehavior.side.fz_range",DEF.side.fzRange)),
+  },
 
-let t = 0;
-const spawnTimes = new WeakMap();
+  wave:{
+    enabled:b("stormBehavior.wave.enabled",DEF.wave.enabled),
+    stretch:clamp(i("stormBehavior.wave.stretch",DEF.wave.stretch),1,40),
+    timeScale:n("stormBehavior.wave.time_scale",DEF.wave.timeScale),
+    immuneTicks:clamp(i("stormBehavior.wave.immune_ticks",DEF.wave.immuneTicks),0,20*120),
+    yawDriftScale:n("stormBehavior.wave.yaw_drift_scale",DEF.wave.yawDriftScale)
+  },
 
-// ======================================================
-//              3) TARGETING + ROAMING LOGIC
-// ======================================================
+  pursue:{
+    enabled:b("stormBehavior.pursue.enabled",DEF.pursue.enabled),
+    tick:clamp(i("stormBehavior.pursue.tick_interval",DEF.pursue.tick),1,80),
+    targetCacheTicks:clamp(i("stormBehavior.pursue.target_cache_ticks",DEF.pursue.targetCacheTicks),1,200),
 
-const TARGET_CACHE_TICKS = 20;
-const targetCache = new Map();
-const stalkCooldowns = new Map(); // entityId -> nextTick
+    maxDist:n("stormBehavior.pursue.max_distance",DEF.pursue.maxDist),
+    stopDist:n("stormBehavior.pursue.stop_distance",DEF.pursue.stopDist),
+    roamRadius:n("stormBehavior.pursue.roam_radius",DEF.pursue.roamRadius),
+    roamSpeed:n("stormBehavior.pursue.roam_speed",DEF.pursue.roamSpeed),
+    roamRadialCorr:n("stormBehavior.pursue.roam_radial_corr",DEF.pursue.roamRadialCorr),
 
-const MAX_DISTANCE = 90;
-const STOP_DISTANCE = 20;           // IMPORTANT: now enforced in XZ plane
-const ROAM_RADIUS = 64;             // orbit radius inside stop distance
-const ROAM_SPEED = 0.22;            // tangential speed
-const ROAM_RADIAL_CORR = 0.03;      // how strongly it “snaps” back to ROAM_RADIUS
-const MOVE_AMOUNT = 0.36;
-const ROTATION_SPEED = 0.7;         // degrees per tick
-const PURSUE_TICK_INTERVAL = 2;
-const RAGE_STOP_DISTANCE = 100;
+    move:n("stormBehavior.pursue.move_amount",DEF.pursue.move),
+    rotSpeed:n("stormBehavior.pursue.rotation_speed",DEF.pursue.rotSpeed),
+    rageStopDist:n("stormBehavior.pursue.rage_stop_distance",DEF.pursue.rageStopDist),
+    forceChaseDist:n("stormBehavior.pursue.force_chase_distance",DEF.pursue.forceChaseDist),
 
-function playerHasAmulet(player) {
-  try {
-    const inv = player.getComponent("inventory");
-    const container = inv?.container;
-    if (!container) return false;
-    const size = container.size ?? 0;
-    for (let i = 0; i < size; i++) {
-      const it = container.getItem(i);
-      if (it?.typeId === "decayed:amulet") return true;
-    }
-  } catch {}
+    cmdMarkMin:clamp(i("stormBehavior.pursue.cmd_mark_min",DEF.pursue.cmdMarkMin),0,999),
+    cmdMarkMax:clamp(i("stormBehavior.pursue.cmd_mark_max",DEF.pursue.cmdMarkMax),0,999),
+  },
+
+  stalk:{
+    enabled:b("stormBehavior.stalk.enabled",DEF.stalk.enabled),
+    maxCheckDist:n("stormBehavior.stalk.max_check_distance",DEF.stalk.maxCheckDist),
+    msgDist:n("stormBehavior.stalk.message_distance",DEF.stalk.msgDist),
+    cooldownTicks:clamp(i("stormBehavior.stalk.cooldown_ticks",DEF.stalk.cooldownTicks),0,9999),
+    explodePower:n("stormBehavior.stalk.explosion_power",DEF.stalk.explodePower),
+    breaksBlocks:b("stormBehavior.stalk.breaks_blocks",DEF.stalk.breaksBlocks),
+    sound:String(Config.get("stormBehavior.stalk.sound",DEF.stalk.sound)??DEF.stalk.sound),
+    holdWhileDrilling:b("stormBehavior.stalk.hold_while_drilling",DEF.stalk.holdWhileDrilling),
+    headYOffset:n("stormBehavior.stalk.head_y_offset",DEF.stalk.headYOffset),
+    targetYOffset:n("stormBehavior.stalk.target_y_offset",DEF.stalk.targetYOffset),
+    turnSpeed:n("stormBehavior.stalk.turn_speed",DEF.stalk.turnSpeed)
+  },
+
+  ai:{
+    enabled:b("stormBehavior.ai.enabled",DEF.ai.enabled),
+    rotationBiasScale:n("stormBehavior.ai.rotation_bias_scale",DEF.ai.rotationBiasScale),
+    alertnessScale:n("stormBehavior.ai.alertness_scale",DEF.ai.alertnessScale)
+  }
+});
+
+// ---------- side orbit (s_l / s_r) ----------
+const sideOrbitState=new WeakMap();
+function sideState(d,cfg){
+  let st=sideOrbitState.get(d); if(st) return st;
+  const r=hash01(d.id+"_side"),r2=hash01(d.id+"_side2"),r3=hash01(d.id+"_side3");
+  st={px:r*10,py:r2*10,pz:r3*10,
+    fx:cfg.fxBase+r*cfg.fxRange,
+    fy:cfg.fyBase+r2*cfg.fyRange,
+    fz:cfg.fzBase+r3*cfg.fzRange};
+  sideOrbitState.set(d,st); return st;
+}
+
+// ---------- targeting + cache ----------
+const targetCache=new Map(); // id -> {tick,result}
+const stalkCooldowns=new Map(); // id -> nextTick
+const spawnTimes=new WeakMap();
+
+function playerHasAmulet(p){
+  try{
+    const c=p.getComponent("inventory")?.container; if(!c) return false;
+    for(let k=0;k<(c.size??0);k++){const it=c.getItem(k); if(it?.typeId==="decayed:amulet") return true;}
+  }catch{}
   return false;
 }
-
-function isAmuletItemEntity(entity) {
-  if (!entity || !entity.isValid?.()) return false;
-  try {
-    const itemComp = entity.getComponent("item");
-    const stack = itemComp?.itemStack;
-    if (stack?.typeId === "decayed:amulet") return true;
-  } catch {}
-  try {
-    const nameComp = entity.getComponent("nameable");
-    const tag = nameComp?.nameTag;
-    if (tag && tag.trim() === "Amulet") return true;
-  } catch {}
+function isAmuletItemEntity(e){
+  if(!e||!e.isValid?.()) return false;
+  try{const st=e.getComponent("item")?.itemStack; if(st?.typeId==="decayed:amulet") return true;}catch{}
+  try{const tag=e.getComponent("nameable")?.nameTag; if(tag&&tag.trim()==="Amulet") return true;}catch{}
   return false;
 }
-
-function resolveCachedTarget(mover, resolver) {
-  const now = system.currentTick;
-  const id = mover.id;
-
-  const cached = targetCache.get(id);
-  if (cached && now - cached.tick < TARGET_CACHE_TICKS) {
-    const cand = cached.result;
-    if (cand?.entity?.isValid?.()) return cand;
+function resolveCachedTarget(m,cacheTicks,resolver){
+  const now=system.currentTick,id=m.id;
+  const c=targetCache.get(id);
+  if(c&&now-c.tick<cacheTicks){
+    const cand=c.result;
+    if(cand?.entity?.isValid?.()) return cand;
   }
-
-  const result = resolver(mover);
-  targetCache.set(id, { tick: now, result });
-  return result;
+  const res=resolver(m);
+  targetCache.set(id,{tick:now,result:res});
+  return res;
 }
-
-function findNearestPlayer(entity) {
-  const players = cache.players || [];
-  if (!players.length) return null;
-
-  const loc = entity.location;
-  let best = null;
-  let bestSq = Infinity;
-
-  for (const p of players) {
-    if (!p || !p.isValid?.()) continue;
-    const d2 = distSq3(loc, p.location);
-    if (d2 < bestSq) { bestSq = d2; best = p; }
+function findNearestPlayer(ent){
+  const ps=cache.players||[]; if(!ps.length) return null;
+  const loc=ent.location; let best=null,bestSq=Infinity;
+  for(const p of ps){
+    if(!p||!p.isValid?.()) continue;
+    const d2=distSq3(loc,p.location);
+    if(d2<bestSq){bestSq=d2;best=p;}
   }
-  return best ? { entity: best, distSq: bestSq } : null;
+  return best?{entity:best,distSq:bestSq}:null;
 }
+function findStormTarget(dragon){
+  const ps=cache.players||[]; if(!ps.length) return null;
+  const dLoc=dragon.location,dim=dragon.dimension; if(!dim) return null;
+  let best=null;
 
-function findStormTarget(dragon) {
-  const players = cache.players || [];
-  if (!players.length) return null;
-
-  const dLoc = dragon.location;
-  const dim = dragon.dimension;
-  if (!dim) return null;
-
-  let best = null;
-
-  // 1) players holding amulet
-  for (const p of players) {
-    if (!p || !p.isValid?.()) continue;
-    if (!playerHasAmulet(p)) continue;
-    const d2 = distSq3(dLoc, p.location);
-    if (!best || d2 < best.distSq) best = { entity: p, distSq: d2 };
+  for(const p of ps){
+    if(!p||!p.isValid?.()) continue;
+    if(!playerHasAmulet(p)) continue;
+    const d2=distSq3(dLoc,p.location);
+    if(!best||d2<best.distSq) best={entity:p,distSq:d2};
   }
 
-  // 2) dropped amulet item entities
-  if (!best) {
-    try {
-      const items = dim.getEntities({ type: "item", location: dLoc, maxDistance: 160 });
-      for (const it of items) {
-        if (!isAmuletItemEntity(it)) continue;
-        const d2 = distSq3(dLoc, it.location);
-        if (!best || d2 < best.distSq) best = { entity: it, distSq: d2 };
+  if(!best){
+    try{
+      for(const it of dim.getEntities({type:"item",location:dLoc,maxDistance:160})){
+        if(!isAmuletItemEntity(it)) continue;
+        const d2=distSq3(dLoc,it.location);
+        if(!best||d2<best.distSq) best={entity:it,distSq:d2};
       }
-    } catch {}
+    }catch{}
   }
 
-  // 3) fallback: nearest player
-  return best || findNearestPlayer(dragon);
+  return best||findNearestPlayer(dragon);
 }
 
+// ---------- taunt sets (unchanged vibe) ----------
+const MSG={
+  A:[
+    "§c[STATUS: ENRAGED]","§c[PRIORITY: KILL]","§c[HUNTING]","§c[ROAR]",
+    "§c[NO_ESCAPE]","§c[EAT]","§c[DESTROY]","§c[DIE]"
+  ],
+  D:[
+    "§c[STATUS: OBSERVING]","§c[ANALYSIS: PATHETIC]","§c[WAITING]","§c[ACTIVE...HUNGRY]",
+    "§c[QUERY: TIRED?]","§c[CALCULATING_ODDS]","§c[PREDICTABLE]"
+  ],
+  S:[
+    "§c[STATUS: CALCULATING]","§c[DETECTED: COWARDICE]","§c[GET_OVER_HERE: TRUE]","§c[ERROR: OBSTRUCTION_FOUND]",
+    "§c[EXECUTE: ERASE_COVER]","§c[QUERY: WHY_HIDE?]","§c[SYSTEM: TARGET_LOCKED]","§c[COMMAND: DELETE_BLOCKS]",
+    "§c[UPSET]","§c[GLARE]","§c[DISAPPOINTED]","§c[QUERY: IF_ETERNAL_WHY_RUN?]",
+    "§c[LOGIC: FUTILITY_DETECTED]","§c[ANALYSIS: RESISTANCE_INEVITABLE]"
+  ]
+};
+const pick=(arr)=>arr[(Math.random()*arr.length)|0];
+
 // ======================================================
-//            4) MAIN LOOP: WAVE + ROAM + PURSUE
+//  LOOP 1) SIDE ORBIT (severed s_l / s_r)
 // ======================================================
+system.runInterval(()=>{
+  const cfg=C(); if(!cfg.enabled||!cfg.side.enabled) return;
+  const ds=cache.dragons||[]; if(!ds.length) return;
 
-system.runInterval(() => {
-  const players = cache.players || [];
-  if (!players.length) {
-    t += TIME_SCALE;
-    return;
+  const rBase=(cache.s_r2&&cache.s_r2[0])?cache.s_r2[0]:null;
+  const lBase=(cache.s_l2&&cache.s_l2[0])?cache.s_l2[0]:null;
+  const face=(cache.directionHelpers&&cache.directionHelpers[0])?cache.directionHelpers[0]:null;
+
+  for(const d of ds){
+    if(!d||!d.isValid?.()) continue;
+    const isR=d.hasTag?.("s_r"),isL=d.hasTag?.("s_l");
+    if(!isR&&!isL) continue;
+    if(d.hasTag("devour")||d.hasTag("splitted")||d.hasTag("rage")) continue;
+
+    const base=isR?rBase:lBase;
+    if(!base||!base.isValid?.()) continue;
+
+    const st=sideState(d,cfg.side);
+    const o=base.location;
+    const pos={x:o.x+Math.sin(st.px)*cfg.side.ax,y:o.y+Math.sin(st.py)*cfg.side.ay,z:o.z+Math.sin(st.pz)*cfg.side.az};
+
+    try{
+      if(face&&face.isValid?.()) d.teleport(pos,{facingLocation:face.location,keepVelocity:true});
+      else d.teleport(pos,{keepVelocity:true});
+    }catch{sideOrbitState.delete(d);continue;}
+
+    st.px+=st.fx; st.py+=st.fy; st.pz+=st.fz;
+  }
+},DEF.side.tick);
+
+// ======================================================
+//  LOOP 2) WAVE + ROAM + PURSUE (+ STALK/DRILL + StormAI)
+// ======================================================
+let t=0;
+system.runInterval(()=>{
+  const cfg=C(); if(!cfg.enabled||!cfg.pursue.enabled){ t+=cfg.wave.timeScale; return; }
+
+  const ps=cache.players||[];
+  if(!ps.length){ t+=cfg.wave.timeScale; return; }
+
+  const moving=[];
+
+  // main storm dragons (exclude mgmt variants + exclude severed sides)
+  for(const e of (cache.dragons||[])){
+    if(!e||!e.isValid?.()) continue;
+    if(e.hasTag?.("s_l")||e.hasTag?.("s_r")) continue;
+    try{
+      const v=e.getComponent("minecraft:variant")?.value;
+      if(![0,13,14,15].includes(v)) moving.push(e);
+    }catch{}
   }
 
-  const moving = [];
-
-  // Main storm dragons (exclude management variants) + exclude s_l/s_r (handled above)
-  for (const e of (cache.dragons || [])) {
-    if (!e || !e.isValid?.()) continue;
-    if (e.hasTag?.("s_l") || e.hasTag?.("s_r")) continue;
-
-    try {
-      const variant = e.getComponent("minecraft:variant")?.value;
-      if (![0, 13, 14, 15].includes(variant)) moving.push(e);
-    } catch {}
+  // commanded withers: only mark 29–38 (configurable)
+  for(const w of (cache.commandedWithers||[])){
+    if(!w||!w.isValid?.()) continue;
+    try{
+      const mk=w.getComponent("minecraft:mark_variant")?.value??0;
+      if(mk>=cfg.pursue.cmdMarkMin&&mk<=cfg.pursue.cmdMarkMax) moving.push(w);
+    }catch{}
   }
 
-  // Commanded withers: apply this behavior only for mark_variant 29–38
-  for (const w of (cache.commandedWithers || [])) {
-    if (!w || !w.isValid?.()) continue;
-    try {
-      const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
-      if (mark >= 29 && mark <= 38) moving.push(w);
-    } catch {}
-  }
+  if(!moving.length){ t+=cfg.wave.timeScale; return; }
 
-  if (!moving.length) {
-    t += TIME_SCALE;
-    return;
-  }
+  const S=cfg.wave.stretch,tt=t;
+  const wave1=Math.sin(tt/(10*S+Math.sin(tt/(80*S))*(5*S)))*(10+Math.sin(tt/(45*S))*8);
+  const wave2=Math.sin(tt/(25*S+Math.sin(tt/(120*S))*(10*S)))*(20+Math.sin(tt/(70*S))*12);
+  const wave3=Math.sin(tt/(60*S+Math.sin(tt/(200*S))*(25*S)))*(15+Math.sin(tt/(90*S))*6);
+  const wave=wave1+wave2+wave3;
 
-  const tt = t;
+  for(const mover of moving){
+    if(!mover||!mover.isValid?.()) continue;
 
-  // wave composite (same as your old)
-  const wave1 =
-    Math.sin(tt / (10 * STRETCH + Math.sin(tt / (80 * STRETCH)) * (5 * STRETCH))) *
-    (10 + Math.sin(tt / (45 * STRETCH)) * 8);
-  const wave2 =
-    Math.sin(tt / (25 * STRETCH + Math.sin(tt / (120 * STRETCH)) * (10 * STRETCH))) *
-    (20 + Math.sin(tt / (70 * STRETCH)) * 12);
-  const wave3 =
-    Math.sin(tt / (60 * STRETCH + Math.sin(tt / (200 * STRETCH)) * (25 * STRETCH))) *
-    (15 + Math.sin(tt / (90 * STRETCH)) * 6);
+    if(!spawnTimes.has(mover)) spawnTimes.set(mover,system.currentTick);
+    const waveAllowed=cfg.wave.enabled && (system.currentTick-spawnTimes.get(mover))>=cfg.wave.immuneTicks;
 
-  const waveNumber = wave1 + wave2 + wave3;
+    const isStormDragon=mover.typeId==="minecraft:ender_dragon";
 
-  for (const mover of moving) {
-    if (!mover || !mover.isValid?.()) continue;
+    const info=isStormDragon
+      ? resolveCachedTarget(mover,cfg.pursue.targetCacheTicks,findStormTarget)
+      : resolveCachedTarget(mover,cfg.pursue.targetCacheTicks,findNearestPlayer);
 
-    if (!spawnTimes.has(mover)) spawnTimes.set(mover, system.currentTick);
-    const spawnTick = spawnTimes.get(mover);
-    const waveAllowed = (system.currentTick - spawnTick) >= IMMUNE_TICKS;
+    if(!info) continue;
 
-    const isStormDragon = mover.typeId === "minecraft:ender_dragon";
+    const target=info.entity;
+    const mLoc=mover.location,tLoc=target.location;
 
-    // pick target
-    const targetInfo = isStormDragon
-      ? resolveCachedTarget(mover, findStormTarget)
-      : resolveCachedTarget(mover, findNearestPlayer);
+    const d2xz=distSqXZ(mLoc,tLoc);
+    const distXZ=Math.sqrt(d2xz);
 
-    if (!targetInfo) continue;
+    const rot=mover.getRotation();
+    const pitch=rot.x;
+    const curYaw=rot.y;
 
-    const target = targetInfo.entity;
-    const mLoc = mover.location;
-    const tLoc = target.location;
+    // -------- stalking / drill mode (storm dragon only) --------
+    let isStalking=false;
+    if(cfg.stalk.enabled && isStormDragon && distXZ<cfg.stalk.maxCheckDist){
+      // raycast “hiding” check (unchanged logic)
+      try{
+        const head={x:mLoc.x,y:mLoc.y+cfg.stalk.headYOffset,z:mLoc.z};
+        const tgt={x:tLoc.x,y:tLoc.y+cfg.stalk.targetYOffset,z:tLoc.z};
+        const dx=tgt.x-head.x,dy=tgt.y-head.y,dz=tgt.z-head.z;
+        const len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(len>0){
+          const dir={x:dx/len,y:dy/len,z:dz/len};
+          const hit=mover.dimension.getBlockFromRay(head,dir,{maxDistance:len,includeLiquidBlocks:false,includePassableBlocks:false});
+          if(hit){
+            isStalking=true;
 
-    // IMPORTANT FIX: STOP_DISTANCE now works in XZ only (vertical won’t break it)
-    const d2xz = distSqXZ(mLoc, tLoc);
-    const distXZ = Math.sqrt(d2xz);
+            const next=stalkCooldowns.get(mover.id)??0;
+            if(system.currentTick>=next){
+              const aiAction=mover.getDynamicProperty("q_last_action")??0;
+              const arr=aiAction===0?MSG.A:(aiAction===1?MSG.D:MSG.S);
 
-    const rot = mover.getRotation();
-    const pitch = rot.x;
-    const currentYaw = rot.y;
+              try{
+                if(target?.typeId==="minecraft:player" && distXZ<cfg.stalk.msgDist){
+                  target.sendMessage(pick(arr));
+                  if(cfg.stalk.sound) target.playSound(cfg.stalk.sound);
+                }
+              }catch{}
 
-    // --- AI INTEGRATION: THE MOCKING STARE & TACTICAL TAUNTS ---
-    const aiAction = mover.getDynamicProperty("q_last_action") ?? 0;
-    let isStalking = false;
+              try{
+                mover.dimension.createExplosion(hit.block.location,cfg.stalk.explodePower,{breaksBlocks:cfg.stalk.breaksBlocks,source:mover});
+              }catch{}
 
-    // Check for "Hiding" (Obstructed View)
-    // We run this check for the Storm Dragon to see if it should taunt/siege
-    if (isStormDragon && distXZ < 80) {
-        const headPos = { x: mLoc.x, y: mLoc.y + 5, z: mLoc.z };
-        const targetPos = { x: tLoc.x, y: tLoc.y + 1, z: tLoc.z };
-        const dx = targetPos.x - headPos.x;
-        const dy = targetPos.y - headPos.y;
-        const dz = targetPos.z - headPos.z;
-        const len = Math.sqrt(dx*dx + dy*dy + dz*dz);
-        
-        if (len > 0) {
-             const dir = { x: dx/len, y: dy/len, z: dz/len };
-             // Raycast to check for obstruction
-             const hit = mover.dimension.getBlockFromRay(headPos, dir, { maxDistance: len, includeLiquidBlocks: false, includePassableBlocks: false });
-             
-             // If we hit a block, the player is HIDING behind it
-             if (hit) {
-                 isStalking = true; // Focus on this spot (Slow turn speed)
-                 
-                 const nextStalk = stalkCooldowns.get(mover.id) ?? 0;
-                 if (system.currentTick >= nextStalk) {
-                     let msgs = [];
-                     
-                     // MOOD-BASED DIALOGUE
-                     if (aiAction === 0) { // AGGRESSIVE (Rage)
-                         msgs = [
-                             "§c[STATUS: ENRAGED]",
-                             "§c[PRIORITY: KILL]",
-                             "§c[HUNTING]",
-                             "§c[ROAR]",
-                             "§c[NO_ESCAPE]",
-                             "§c[EAT]",
-                             "§c[DESTROY]",
-                             "§c[DIE]"
-                         ];
-                     } else if (aiAction === 1) { // DEFENSIVE (Superiority)
-                         msgs = [
-                             "§c[STATUS: OBSERVING]",
-                             "§c[ANALYSIS: PATHETIC]",
-                             "§c[WAITING]",
-                             "§c[ACTIVE...HUNGRY]",
-                             "§c[QUERY: TIRED?]",
-                             "§c[CALCULATING_ODDS]",
-                             "§c[PREDICTABLE]"
-                         ];
-                     } else { // SIEGE (Cold Logic / Default)
-                         msgs = [
-                             "§c[STATUS: CALCULATING]",
-                             "§c[DETECTED: COWARDICE]", 
-                             "§c[GET_OVER_HERE: TRUE]",
-                             "§c[ERROR: OBSTRUCTION_FOUND]",
-                             "§c[EXECUTE: ERASE_COVER]",
-                             "§c[QUERY: WHY_HIDE?]",
-                             "§c[SYSTEM: TARGET_LOCKED]",
-                             "§c[COMMAND: DELETE_BLOCKS]",
-                             "§c[UPSET]",
-                             "§c[GLARE]",
-                             "§c[DISAPPOINTED]",
-                             "§c[QUERY: IF_ETERNAL_WHY_RUN?]",
-                             "§c[LOGIC: FUTILITY_DETECTED]",
-                             "§c[ANALYSIS: RESISTANCE_INEVITABLE]"
-                         ];
-                     }
-
-                     const msg = msgs[Math.floor(Math.random() * msgs.length)];
-                     try {
-                         // Only send message if fairly close, to avoid spamming whole server
-                         if (distXZ < 60) {
-                            target.sendMessage(msg);
-                            target.playSound("mob.commanded_wither.transform");
-                         }
-                         // Explode the cover!
-                         mover.dimension.createExplosion(hit.block.location, 4, { breaksBlocks: true, source: mover });
-                     } catch {}
-                     stalkCooldowns.set(mover.id, system.currentTick + 80); // 4 seconds cooldown
-                 }
-             }
+              stalkCooldowns.set(mover.id,system.currentTick+cfg.stalk.cooldownTicks);
+            }
+          }
         }
+      }catch{}
     }
 
-    // face toward target normally + AI Bias
-    let faceYaw = yawToTarget(mLoc, tLoc);
-    faceYaw += (StormAI.currentRotationBias ?? 0);
-
-    // smooth rotation (Slow if Stalking, otherwise AI Alertness)
-    let turnSpeed = ROTATION_SPEED + ((StormAI.alertness ?? 0) * 0.5);
-    
-    if (isStalking) {
-        turnSpeed = 0.15;
+    // -------- face yaw + StormAI bias --------
+    let faceYaw=yawTo(mLoc,tLoc);
+    if(cfg.ai.enabled){
+      faceYaw += (StormAI.currentRotationBias ?? 0) * cfg.ai.rotationBiasScale;
     }
 
-    const newYaw = stepYaw(currentYaw, faceYaw, turnSpeed);
+    let turnSpeed=cfg.pursue.rotSpeed;
+    if(cfg.ai.enabled){
+      turnSpeed += (StormAI.alertness ?? 0) * cfg.ai.alertnessScale;
+    }
+    if(isStalking) turnSpeed=cfg.stalk.turnSpeed;
 
-    // wave adds subtle yaw drift (only after immune period)
-    const wavedYaw = waveAllowed ? (newYaw + waveNumber * 0.0002) : newYaw;
+    const newYaw=stepYaw(curYaw,faceYaw,turnSpeed);
+    const yawFinal=waveAllowed ? (newYaw + wave*cfg.wave.yawDriftScale) : newYaw;
 
-    // Rage (storm dragon only): hard chase if far
-    const isRaging = isStormDragon && mover.hasTag?.("rage");
-    if (isRaging && distXZ > RAGE_STOP_DISTANCE) {
-      const yawRad = (wavedYaw * Math.PI) / 180;
-      const dirX = -Math.sin(yawRad);
-      const dirZ = Math.cos(yawRad);
-
-      const rageMove = MOVE_AMOUNT * 1.3;
-
-      try {
-        mover.teleport(
-          { x: mLoc.x + dirX * rageMove, y: mLoc.y, z: mLoc.z + dirZ * rageMove },
-          { rotation: { x: pitch, y: wavedYaw }, keepVelocity: true }
-        );
-      } catch {}
+    // -------- rage chase (storm dragon only) --------
+    const isRaging=isStormDragon && mover.hasTag?.("rage");
+    if(isRaging && distXZ>cfg.pursue.rageStopDist){
+      const r=(yawFinal*Math.PI)/180,dx=-Math.sin(r),dz=Math.cos(r);
+      try{
+        mover.teleport({x:mLoc.x+dx*(cfg.pursue.move*1.3),y:mLoc.y,z:mLoc.z+dz*(cfg.pursue.move*1.3)},{rotation:{x:pitch,y:yawFinal},keepVelocity:true});
+      }catch{}
       continue;
     }
 
-    // ---------------------------------------
-    // OUTSIDE STOP_DISTANCE: approach
-    // ---------------------------------------
-    if (distXZ > STOP_DISTANCE) {
-      // FORCE CHASE if target is too far, ignoring AI Stalking
-      const forceChase = distXZ > 120;
+    // -------- outside stop distance: approach --------
+    if(distXZ>cfg.pursue.stopDist){
+      const forceChase=distXZ>cfg.pursue.forceChaseDist;
 
-      if (isStalking && !forceChase) {
-          // DRILL MODE: If we are stalking (obstructed), STOP moving to drill deep.
-          // Only creep if we are just positioning/glaring but not actively drilling cover.
-          // For now, let's HOLD POSITION to ensure we breach the cave roof.
-          
-          try { 
-              // Just rotate, don't move position
-              mover.teleport(
-                mLoc, 
-                { rotation: { x: pitch, y: wavedYaw }, keepVelocity: true }
-              );
-          } catch {}
-          continue;
+      if(isStalking && cfg.stalk.holdWhileDrilling && !forceChase){
+        try{ mover.teleport(mLoc,{rotation:{x:pitch,y:yawFinal},keepVelocity:true}); }catch{}
+        continue;
       }
 
-      let scale = (distXZ - STOP_DISTANCE) / (MAX_DISTANCE - STOP_DISTANCE);
-      scale = clamp(scale, 0, 1);
+      let scale=(distXZ-cfg.pursue.stopDist)/(cfg.pursue.maxDist-cfg.pursue.stopDist);
+      scale=clamp(scale,0,1);
 
-      const move = MOVE_AMOUNT * scale;
-      if (move > 0.001) {
-        const yawRad = (wavedYaw * Math.PI) / 180;
-        const dirX = -Math.sin(yawRad);
-        const dirZ = Math.cos(yawRad);
-
-        try {
-          mover.teleport(
-            { x: mLoc.x + dirX * move, y: mLoc.y, z: mLoc.z + dirZ * move },
-            { rotation: { x: pitch, y: wavedYaw }, keepVelocity: true }
-          );
-        } catch {}
-      } else {
-        try { mover.setRotation({ x: pitch, y: wavedYaw }); } catch {}
+      const mv=cfg.pursue.move*scale;
+      if(mv>0.001){
+        const r=(yawFinal*Math.PI)/180,dx=-Math.sin(r),dz=Math.cos(r);
+        try{
+          mover.teleport({x:mLoc.x+dx*mv,y:mLoc.y,z:mLoc.z+dz*mv},{rotation:{x:pitch,y:yawFinal},keepVelocity:true});
+        }catch{}
+      }else{
+        try{ mover.setRotation({x:pitch,y:yawFinal}); }catch{}
       }
-
       continue;
     }
 
-    // ---------------------------------------
-    // INSIDE STOP_DISTANCE: ROAM / ORBIT AROUND TARGET
-    // ---------------------------------------
-    // radial from target -> mover
-    const rx = mLoc.x - tLoc.x;
-    const rz = mLoc.z - tLoc.z;
-    const rLen = Math.hypot(rx, rz) || 1;
-    const rnx = rx / rLen;
-    const rnz = rz / rLen;
+    // -------- inside stop distance: roam / orbit --------
+    const rx=mLoc.x-tLoc.x,rz=mLoc.z-tLoc.z;
+    const rLen=Math.hypot(rx,rz)||1;
+    const rnx=rx/rLen,rnz=rz/rLen;
 
-    // tangent (clockwise/counter depends on id)
-    const orbitDir = (hash01(mover.id + "_orbit") > 0.5) ? 1 : -1;
-    const tx = -rnz * orbitDir;
-    const tz = rnx * orbitDir;
+    const orbitDir=(hash01(mover.id+"_orbit")>0.5)?1:-1;
+    const tx=-rnz*orbitDir,tz=rnx*orbitDir;
 
-    // radial correction to keep it near ROAM_RADIUS (prevents “sticking”)
-    const radialErr = distXZ - ROAM_RADIUS;
-    const corr = clamp(-radialErr * ROAM_RADIAL_CORR, -0.25, 0.25);
+    const radialErr=distXZ-cfg.pursue.roamRadius;
+    const corr=clamp(-radialErr*cfg.pursue.roamRadialCorr,-0.25,0.25);
 
-    const stepX = tx * ROAM_SPEED + rnx * corr;
-    const stepZ = tz * ROAM_SPEED + rnz * corr;
+    const stepX=tx*cfg.pursue.roamSpeed + rnx*corr;
+    const stepZ=tz*cfg.pursue.roamSpeed + rnz*corr;
 
-    try {
-      // keep facing the target while orbiting
-      mover.teleport(
-        { x: mLoc.x + stepX, y: mLoc.y, z: mLoc.z + stepZ },
-        { rotation: { x: pitch, y: wavedYaw }, keepVelocity: true }
-      );
-    } catch {}
+    try{
+      mover.teleport({x:mLoc.x+stepX,y:mLoc.y,z:mLoc.z+stepZ},{rotation:{x:pitch,y:yawFinal},keepVelocity:true});
+    }catch{}
   }
 
-  // prevent cache ballooning
-  if (targetCache.size > 256 && system.currentTick % 200 === 0) targetCache.clear();
-
-  t += TIME_SCALE;
-}, PURSUE_TICK_INTERVAL);
+  if(targetCache.size>256 && system.currentTick%200===0) targetCache.clear();
+  t+=cfg.wave.timeScale;
+},DEF.pursue.tick);
