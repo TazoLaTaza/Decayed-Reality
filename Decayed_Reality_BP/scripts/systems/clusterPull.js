@@ -39,7 +39,7 @@ const DEF = {
   collapseRange: 10,
 
   verticalBase: 0.05,
-  verticalMaxUp: 0.02,
+  verticalMaxUp: 0.07,
   verticalMaxDown: -0.22,
   verticalSmooth: 0.12,
 

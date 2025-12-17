@@ -1177,12 +1177,12 @@
 					"seats": [
 						{
 							"position": [
-								-4.4,
-								-1.3,
-								6.1
+								1,
+								-0.5,
+								15.5
 							],
-							"rotate_rider_by": 0,
-							"lock_rider_rotation": 90
+							"lock_rider_rotation": 90,
+							"rotate_rider_by": 0
 						}
 					]
 				}

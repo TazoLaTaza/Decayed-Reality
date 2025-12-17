@@ -1,288 +1,151 @@
-
 import { world, system } from "@minecraft/server";
 import { createDisplayEntity } from "./displayEntity.js";
 import { clusterHierarchy } from "../systems/clusterData.js";
 
-const O = world.getDimension("overworld");
+const O=world.getDimension("overworld"), TAU=Math.PI*2;
+const L=v=>Math.sqrt(v.x*v.x+v.y*v.y+v.z*v.z), S=(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
+const N=v=>{const l=L(v);return l?{x:v.x/l,y:v.y/l,z:v.z/l}:{x:0,y:0,z:0};};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), F=(a,b)=>a+Math.random()*(b-a);
+const IGN=new Set(["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"]);
 
-// ---------- tiny math helpers ----------
-const len = v => Math.sqrt(v.x*v.x + v.y*v.y + v.z*v.z);
-const sub = (a,b) => ({ x:a.x-b.x, y:a.y-b.y, z:a.z-b.z });
-const norm = v => { const L=len(v); return L?{x:v.x/L,y:v.y/L,z:v.z/L}:{x:0,y:0,z:0}; };
-const rint = (a,b) => a + Math.floor(Math.random() * (b - a + 1));
-const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const CFG={
+  T:1,              // tick loop (don’t touch)
+  EVERY:60,          // 3 seconds
+  GROUPS:5,          // 5 multiclusters per wave
 
-// ---------- CONFIG ----------
-const CFG = {
-  TICK: 20,                 // runInterval ticks (20 = 1s)
-  EV_MIN: 10, EV_MAX: 18,   // event interval in loop-steps (so 10–18s with TICK=20)
-  SCAN_R: 24,
-  ASM_H: 40,
-  RISE_H: 10,
-  RISE_S: 0.5,
-  ASM_S: 0.4,
-  SCAN_D: 128,
-  MIN_PER: 2,
-  MAX_PER: 6,
+  SCAN_R:26, SCAN_D:140, TRIES:650,
 
-  // --- Multi-Cluster rules ---
-  MULTI: {
-    BASE_CHANCE: 0.20,
-    MAX_CHANCE: 0.95,
+  ASM_H:42, RISE_H:10,
+  RISE_S:0.55, ASM_S:0.45,
 
-    // Commanded: +0.5% per mark_variant
-    CMD_ADD_PER_MARK: 0.005,
-
-    // Storm: +4% per variant
-    STORM_ADD_PER_VAR: 0.04,
-
-    // Default group radius (storm stays fixed)
-    DEFAULT_RADIUS: 2.0,
-
-    // Commanded radius: starts at 30% of default (-70%), then +0.5% of default per mark (clamped to default)
-    CMD_RADIUS_BASE: 0.30,
-    CMD_RADIUS_ADD_PER_MARK: 0.005,
-    MIN_RADIUS: 0.45,
-
-    // Children count (clamped by event max)
-    CHILD_MIN: 2,
-    CHILD_MAX: 5,
-    Y_JITTER: 0.25
-  }
+  // BIG multiclusters:
+  CHILD_MIN:10, CHILD_MAX:18,
+  GROUP_RADIUS:5.5,          // BIG disk radius
+  GROUP_RING:9.0,            // leaders around center
+  YJ:0.35
 };
 
-const IGNORED = new Set([
-  "minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava",
-  "minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"
-]);
+let tick=0, force=false;
+const anim=new Map(); // ent -> {s:0 rising/1 assembling, t:target, r:rise}
 
-// ---------- STATE ----------
-let timer = 0;
-let interval = rint(CFG.EV_MIN, CFG.EV_MAX);
-let assembling = false;
-let center = null;
-const anim = new Map(); // ent -> { state, targetPos, risePos }
-let force = false;
-
-// Debug: force the next cycle to trigger generation
-system.afterEvents.scriptEventReceive.subscribe(ev => {
-  if (ev.id === "decayed:force_chunks") { force = true; timer = interval; assembling = false; }
+system.afterEvents.scriptEventReceive.subscribe(ev=>{
+  if(ev.id==="decayed:force_chunks"){force=true; tick=CFG.EVERY;}
 });
 
-// ---------- storm selection ----------
-function getVariant(ent) {
-  try {
-    return ent?.getComponent("minecraft:mark_variant")?.value ??
-           ent?.getComponent("minecraft:variant")?.value ??
-           0;
-  } catch { return 0; }
-}
-
-function getStormInfo() {
-  let mains = [];
-  try { mains = O.getEntities({ families: ["main_wither_storm"] }) ?? []; } catch { mains = []; }
-
-  for (const m of mains) {
-    if (!m || !m.isValid?.()) continue;
-
-    // Real storm body (ender dragon, etc.)
-    if (m.typeId !== "decayed:commanded_wither") return { entity: m, mode: "storm" };
-
-    // Commanded wither: only active after marks
-    try {
-      const mark = getVariant(m);
-      if (mark >= 8) return { entity: m, mode: "commanded_v6" };
-    } catch {}
-  }
+function getStorm(){
+  let list=[];
+  try{ list=O.getEntities({ families:["main_wither_storm"] })||[]; }catch{ list=[]; }
+  for(const e of list) if(e?.isValid?.()) return e;
   return null;
 }
 
-// ---------- multi-cluster math ----------
-function multiChance(storm, mode) {
-  const v = getVariant(storm);
-  const add = mode === "commanded_v6" ? CFG.MULTI.CMD_ADD_PER_MARK * v : CFG.MULTI.STORM_ADD_PER_VAR * v;
-  return clamp(CFG.MULTI.BASE_CHANCE + add, 0, CFG.MULTI.MAX_CHANCE);
-}
-
-function multiRadius(storm, mode) {
-  if (mode !== "commanded_v6") return CFG.MULTI.DEFAULT_RADIUS;
-
-  const v = getVariant(storm);
-  const factor = clamp(CFG.MULTI.CMD_RADIUS_BASE + CFG.MULTI.CMD_RADIUS_ADD_PER_MARK * v, 0.05, 1.0);
-  return clamp(CFG.MULTI.DEFAULT_RADIUS * factor, CFG.MULTI.MIN_RADIUS, CFG.MULTI.DEFAULT_RADIUS);
-}
-
-// ---------- spawn helpers ----------
-function spawnFromBlock(block, typeId, targetPos) {
-  const original = block.location;
-  const risePos = { x: original.x, y: original.y + CFG.RISE_H, z: original.z };
-  try { block.setType("minecraft:air"); } catch {}
-  try {
-    const ent = createDisplayEntity(O, original, typeId);
-    if (!ent) return null;
-    anim.set(ent, { state: "rising", targetPos, risePos });
-    return ent;
-  } catch { return null; }
-}
-
-// ======================================================
-// MAIN LOOP
-// ======================================================
-system.runInterval(() => {
-  timer++;
-
-  const info = getStormInfo();
-  let storm = info?.entity ?? null;
-  const mode = info?.mode ?? null;
-
-  if (!storm && !force) {
-    if (!anim.size) { assembling = false; center = null; }
-    return;
+function pickBlocksAround(stormLoc, needed){
+  const out=[], y0=Math.floor(stormLoc.y);
+  for(let k=0;k<CFG.TRIES && out.length<needed;k++){
+    const ang=Math.random()*TAU, r=Math.random()*CFG.SCAN_R;
+    const bx=Math.floor(stormLoc.x+Math.cos(ang)*r), bz=Math.floor(stormLoc.z+Math.sin(ang)*r);
+    for(let dy=0;dy<CFG.SCAN_D;dy++){
+      const y=y0-dy; if(y<-64) break;
+      try{
+        const b=O.getBlock({x:bx,y,z:bz});
+        if(b && !IGN.has(b.typeId)){ out.push(b); break; }
+      }catch{}
+    }
   }
+  return out;
+}
 
-  // fallback "storm" if forced
-  if (!storm && force) storm = { location: { x: 0, y: 80, z: 0 }, dimension: O };
+function spawnFromBlock(block,typeId,target){
+  const o=block.location, rise={x:o.x,y:o.y+CFG.RISE_H,z:o.z};
+  try{ block.setType("minecraft:air"); }catch{}
+  try{
+    const e=createDisplayEntity(O,o,typeId);
+    if(!e) return null;
+    anim.set(e,{s:0,t:target,r:rise});
+    return e;
+  }catch{ return null; }
+}
 
-  const sLoc = storm.location;
+function spawnGroup(potential, center, gi){
+  if(!potential.length) return;
 
-  // ====================================================
-  // 1) GENERATE NEW CHUNKS
-  // ====================================================
-  if (!assembling && timer >= interval) {
-    force = false;
-    timer = 0;
-    interval = rint(CFG.EV_MIN, CFG.EV_MAX);
-    assembling = true;
+  // leader target around center
+  const ang=(gi/CFG.GROUPS)*TAU + F(-0.25,0.25);
+  const lt={ x:center.x+Math.cos(ang)*CFG.GROUP_RING, y:center.y+F(-0.6,0.6), z:center.z+Math.sin(ang)*CFG.GROUP_RING };
 
-    center = { x: sLoc.x, y: sLoc.y + CFG.ASM_H, z: sLoc.z };
+  // leader
+  const b=potential.pop(); if(!b) return;
+  const leader=spawnFromBlock(b,b.typeId,lt);
+  if(!leader) return;
 
-    const ringCount = rint(1, 3);
-    const groundYStart = Math.floor(sLoc.y);
+  // children
+  let kids=R(CFG.CHILD_MIN, CFG.CHILD_MAX);
+  kids=Math.min(kids, potential.length);
 
-    // scan for candidate blocks
-    const potential = [];
-    for (let k = 0; k < 200; k++) {
-      const ang = Math.random() * Math.PI * 2;
-      const r = Math.random() * CFG.SCAN_R;
+  for(let k=0;k<kids;k++){
+    const b2=potential.pop(); if(!b2) break;
 
-      const bx = Math.floor(sLoc.x + Math.cos(ang) * r);
-      const bz = Math.floor(sLoc.z + Math.sin(ang) * r);
+    const a=(k/Math.max(1,kids))*TAU + F(-0.35,0.35);
+    const rr=F(0.55,1.0)*CFG.GROUP_RADIUS;
+    const off={ x:Math.cos(a)*rr, y:F(-CFG.YJ,CFG.YJ), z:Math.sin(a)*rr };
 
-      for (let dy = 0; dy < CFG.SCAN_D; dy++) {
-        const y = groundYStart - dy;
-        if (y < -64) break;
+    const ct={ x:lt.x+off.x, y:lt.y+off.y, z:lt.z+off.z };
+    const child=spawnFromBlock(b2,b2.typeId,ct);
+    if(!child) continue;
 
-        try {
-          const b = O.getBlock({ x: bx, y, z: bz });
-          if (b && !IGNORED.has(b.typeId)) { potential.push(b); break; }
-        } catch {}
-      }
+    try{ child.addTag("cluster_child"); }catch{}
+    try{ clusterHierarchy.set(child.id,{ leader, leaderId: leader.id, offset: off }); }catch{}
+  }
+}
+
+// MAIN
+system.runInterval(()=>{
+  tick++;
+
+  const storm=getStorm();
+  if(!storm && !force) return;
+
+  const sLoc=(storm?.location)||{x:0,y:80,z:0};
+
+  // spawn wave every 3s
+  if(tick>=CFG.EVERY){
+    tick=0; force=false;
+
+    // Center point where chunks assemble
+    const center={ x:sLoc.x, y:sLoc.y+CFG.ASM_H, z:sLoc.z };
+
+    // We want 5 groups, each 1 leader + ~10–18 kids.
+    const minNeeded=CFG.GROUPS*(1+CFG.CHILD_MIN);
+    const maxNeeded=CFG.GROUPS*(1+CFG.CHILD_MAX);
+
+    // Grab enough blocks; if not enough, it’ll just spawn fewer kids.
+    const potential=pickBlocksAround(sLoc, maxNeeded*2);
+    // randomize by pop order
+    for(let i=potential.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      const tmp=potential[i]; potential[i]=potential[j]; potential[j]=tmp;
     }
 
-    if (!potential.length) assembling = false;
-    else {
-      // How many blocks this event can consume
-      let maxThisEvent;
-      if (mode === "commanded_v6") {
-        // FIX: allow >2 so multi-groups can exist, but keep it smaller than storm
-        maxThisEvent = rint(CFG.MIN_PER, Math.min(CFG.MAX_PER, 4));
-      } else {
-        maxThisEvent = rint(CFG.MIN_PER, CFG.MAX_PER);
-      }
-
-      let placed = 0;
-      let groupSpawned = false;
-      const groupChance = multiChance(storm, mode);
-      const groupR = multiRadius(storm, mode);
-
-      for (let ring = 1; ring <= ringCount && placed < maxThisEvent; ring++) {
-        const onRing = 8 * ring;
-
-        for (let i = 0; i < onRing && placed < maxThisEvent; i++) {
-          if (!potential.length) break;
-
-          const idx = Math.floor(Math.random() * potential.length);
-          const block = potential.splice(idx, 1)[0];
-          const typeId = block.typeId;
-
-          const ang = (i / onRing) * Math.PI * 2;
-          const leaderTarget = {
-            x: center.x + Math.cos(ang) * ring,
-            y: center.y + (ring - 1) * 0.7,
-            z: center.z + Math.sin(ang) * ring
-          };
-
-          const leader = spawnFromBlock(block, typeId, leaderTarget);
-          if (!leader) continue;
-          placed++;
-
-          // Multi-cluster group (only one group per event)
-          if (!groupSpawned && Math.random() < groupChance && potential.length && placed < maxThisEvent) {
-            groupSpawned = true;
-
-            let childCount = rint(CFG.MULTI.CHILD_MIN, CFG.MULTI.CHILD_MAX);
-            childCount = Math.min(childCount, potential.length, maxThisEvent - placed);
-
-            for (let c = 0; c < childCount; c++) {
-              const j = Math.floor(Math.random() * potential.length);
-              const b2 = potential.splice(j, 1)[0];
-              const t2 = b2.typeId;
-
-              const a = (c / Math.max(1, childCount)) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
-              const rr = (0.35 + Math.random() * 0.65) * groupR;
-              const off = {
-                x: Math.cos(a) * rr,
-                y: (Math.random() * 2 - 1) * CFG.MULTI.Y_JITTER,
-                z: Math.sin(a) * rr
-              };
-
-              const childTarget = { x: leaderTarget.x + off.x, y: leaderTarget.y + off.y, z: leaderTarget.z + off.z };
-              const child = spawnFromBlock(b2, t2, childTarget);
-              if (!child) continue;
-
-              try { child.addTag("cluster_child"); } catch {}
-              // clusterPull.js expects rel.leader (Entity) + rel.offset
-              try { clusterHierarchy.set(child.id, { leader, offset: off }); } catch {}
-
-              placed++;
-              if (placed >= maxThisEvent) break;
-            }
-          }
-        }
-      }
+    // Spawn 5 multiclusters (leaders + children)
+    for(let g=0; g<CFG.GROUPS; g++){
+      if(potential.length<2) break;
+      spawnGroup(potential, center, g);
     }
   }
 
-  // ====================================================
-  // 2) ANIMATE (rise -> assemble -> freeze)
-  // ====================================================
-  if (!anim.size) {
-    if (assembling) { assembling = false; center = null; }
-    return;
+  // Animate: rise -> assemble -> freeze
+  if(!anim.size) return;
+  for(const [e,d] of anim){
+    try{
+      if(!e?.isValid?.()){ anim.delete(e); continue; }
+      const p=e.location;
+      let tgt=null, sp=0;
+
+      if(d.s===0){ tgt=d.r; sp=CFG.RISE_S; if(L(S(p,tgt))<sp) d.s=1; }
+      else { tgt=d.t; sp=CFG.ASM_S; if(L(S(p,tgt))<sp){ anim.delete(e); continue; } }
+
+      const dir=N(S(tgt,p));
+      e.teleport({ x:p.x+dir.x*sp, y:p.y+dir.y*sp, z:p.z+dir.z*sp });
+    }catch{ anim.delete(e); }
   }
-
-  for (const [ent, data] of anim.entries()) {
-    try {
-      if (!ent.isValid?.()) { anim.delete(ent); continue; }
-
-      const pos = ent.location;
-      let target = null, speed = 0;
-
-      if (data.state === "rising") {
-        target = data.risePos; speed = CFG.RISE_S;
-        if (len(sub(pos, target)) < speed) data.state = "assembling";
-      } else if (data.state === "assembling") {
-        target = data.targetPos; speed = CFG.ASM_S;
-        if (len(sub(pos, target)) < speed) data.state = "assembled";
-      } else { // assembled
-        anim.delete(ent);
-        continue;
-      }
-
-      if (target) {
-        const d = norm(sub(target, pos));
-        ent.teleport({ x: pos.x + d.x * speed, y: pos.y + d.y * speed, z: pos.z + d.z * speed });
-      }
-    } catch { anim.delete(ent); }
-  }
-}, CFG.TICK);
+}, CFG.T);
