@@ -148,11 +148,7 @@
 					"max_turn": 0.001
 				},
 				"minecraft:behavior.look_at_target": {
-					"priority": 7,
-					  "look_time": [
-    5,
-    8
-  ]
+					"priority": 7
 				}
 			},
 			"decayed:wither_stormed_movement": {

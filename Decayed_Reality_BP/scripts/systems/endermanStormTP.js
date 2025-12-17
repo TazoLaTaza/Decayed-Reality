@@ -6,9 +6,9 @@ import { StormAI } from "./stormAI.js";
 const EVENT_ID = "enderman:tp";
 const PULSE_BLOCK = "decayed:pulse";
 
-const RANGE = 25;              // random offset around storm
+const RANGE = 35;              // random offset around storm
 // Vertical bias applied to teleport Y for non-siege modes
-const VERTICAL_OFFSET = 2;
+const VERTICAL_OFFSET = 15;
 // Reduce sticky teleports to slow down repeated teleports
 const STICKY_TELEPORTS = 1;    // how many extra "hold position" teleports
 const STICKY_STEP = 10;        // ticks between extra teleports (1 * 10 = 10 ticks)

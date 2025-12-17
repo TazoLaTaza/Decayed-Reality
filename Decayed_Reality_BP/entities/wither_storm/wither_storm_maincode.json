@@ -546,6 +546,10 @@
 				"minecraft:is_sheared": {}
 			},
 			"decayed:play_dead": {
+				"minecraft:boss": {
+					"name": "wither_storm",
+					"hud_range": 0
+				},
 				"minecraft:sound_volume": {
 					"value": 0
 				},
@@ -1034,43 +1038,6 @@
 					"time": 16.2
 				}
 			},
-			"decayed:storm_head_ride_location_devour": {
-				"minecraft:rideable": {
-					"seat_count": 3,
-					"family_types": [
-						"wither_storm_head"
-					],
-					"seats": [
-						{
-							"position": [
-								1,
-								-0.5,
-								15.5
-							],
-							"lock_rider_rotation": 90,
-							"rotate_rider_by": 0
-						},
-						{
-							"position": [
-								-9,
-								6,
-								17.5
-							],
-							"lock_rider_rotation": 90,
-							"rotate_rider_by": 0
-						},
-						{
-							"position": [
-								12,
-								5,
-								13
-							],
-							"lock_rider_rotation": 90,
-							"rotate_rider_by": 0
-						}
-					]
-				}
-			},
 			"decayed:storm_head_ride_location_destroyer": {
 				"minecraft:rideable": {
 					"seat_count": 3,
@@ -1145,7 +1112,82 @@
 					]
 				}
 			},
+			"decayed:storm_head_ride_location_devour": {
+				"minecraft:rideable": {
+					"seat_count": 1,
+					"family_types": [
+						"wither_storm_head"
+					],
+					"seats": [
+						{
+							"position": [
+								-9,
+								6,
+								17.5
+							],
+							"lock_rider_rotation": 90,
+							"rotate_rider_by": 0
+						}
+					]
+				}
+			},
+			"decayed:storm_head_ride_location_devour_three": {
+				"minecraft:rideable": {
+					"seat_count": 3,
+					"family_types": [
+						"wither_storm_head"
+					],
+					"seats": [
+						{
+							"position": [
+								1,
+								-0.5,
+								15.5
+							],
+							"lock_rider_rotation": 90,
+							"rotate_rider_by": 0
+						},
+						{
+							"position": [
+								-9,
+								6,
+								17.5
+							],
+							"lock_rider_rotation": 90,
+							"rotate_rider_by": 0
+						},
+						{
+							"position": [
+								12,
+								5,
+								13
+							],
+							"lock_rider_rotation": 90,
+							"rotate_rider_by": 0
+						}
+					]
+				}
+			},
 			"decayed:storm_head_ride_location_severed": {
+				"minecraft:rideable": {
+					"seat_count": 1,
+					"family_types": [
+						"wither_storm_head"
+					],
+					"seats": [
+						{
+							"position": [
+								-4.4,
+								-1.3,
+								6.1
+							],
+							"rotate_rider_by": 0,
+							"lock_rider_rotation": 90
+						}
+					]
+				}
+			},
+				"decayed:storm_head_ride_location_severed_three": {
 				"minecraft:rideable": {
 					"seat_count": 3,
 					"family_types": [
@@ -1850,8 +1892,8 @@
 					"component_groups": [
 						"decayed:phase.severed_right",
 						"decayed:storm_gravity_off",
-						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_severed"
+						"decayed:storm_head_ride_location_severed",
+						"decayed:storm_head_spawn"
 					]
 				},
 				"remove": {
@@ -1880,8 +1922,8 @@
 					"component_groups": [
 						"decayed:phase.severed_right",
 						"decayed:storm_gravity_off",
-						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_severed"
+						"decayed:storm_head_ride_location_severed",
+						"decayed:storm_head_spawn"
 					]
 				},
 				"remove": {
@@ -1903,8 +1945,8 @@
 					"component_groups": [
 						"decayed:phase.severed_left",
 						"decayed:storm_gravity_off",
-						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_severed"
+						"decayed:storm_head_ride_location_severed",
+						"decayed:storm_head_spawn"
 					]
 				},
 				"remove": {
@@ -1932,9 +1974,9 @@
 				"add": {
 					"component_groups": [
 						"decayed:phase.severed_left",
+						"decayed:storm_head_ride_location_severed",
 						"decayed:storm_gravity_off",
-						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_severed"
+						"decayed:storm_head_spawn"
 					]
 				},
 				"remove": {
@@ -2121,6 +2163,30 @@
 					]
 				}
 			},
+			"decayed:devour_storm_head_ride_location_devour_three": {
+				"add": {
+					"component_groups": [
+						"decayed:storm_head_ride_location_devour_three"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:storm_head_ride_location_devour"
+					]
+				}
+			},
+			"decayed:devour_storm_head_severed_ride_location_devour_three": {
+				"add": {
+					"component_groups": [
+						"decayed:storm_head_ride_location_severed_three"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"decayed:storm_head_ride_location_severed"
+					]
+				}
+			},
 			"decayed:devour_phase1_no_commands": {
 				"add": {
 					"component_groups": [
@@ -2149,15 +2215,12 @@
 			"decayed:devour_phase1": {
 				"queue_command": {
 					"command": [
-						"summon decayed:storm_head ~ ~ ~ ~ ~ minecraft:on_entity_spawned head1",
 						"tag @s add splitted",
 						"tag @s add big",
 						"playsound ambience.storm_rise2 @a",
-						"scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
 						"summon decayed:severed_config ~ ~ ~ ~ ~ s_l",
 						"summon decayed:severed_config ~ ~ ~ ~ ~ s_r",
-						"summon decayed:severed_config ~ ~ ~ ~ ~ direction",
-						"ride @e[name=head1] start_riding @s"
+						"summon decayed:severed_config ~ ~ ~ ~ ~ direction"
 					]
 				},
 				"add": {
@@ -2197,7 +2260,7 @@
 					"component_groups": [
 						"decayed:storm_gravity_off",
 						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_devour",
+						"decayed:storm_head_ride_location_devour_three",
 						"decayed:devour_phase2"
 					]
 				},
@@ -2229,7 +2292,7 @@
 					"component_groups": [
 						"decayed:storm_gravity_off",
 						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_devour",
+						"decayed:storm_head_ride_location_devour_three",
 						"decayed:devour_phase3"
 					]
 				},
@@ -2261,7 +2324,7 @@
 					"component_groups": [
 						"decayed:storm_gravity_off",
 						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_devour",
+						"decayed:storm_head_ride_location_devour_three",
 						"decayed:devour_phase4"
 					]
 				},
@@ -2293,7 +2356,7 @@
 					"component_groups": [
 						"decayed:storm_gravity_off",
 						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_devour",
+						"decayed:storm_head_ride_location_devour_three",
 						"decayed:devour_phase5"
 					]
 				},
@@ -2324,7 +2387,7 @@
 					"component_groups": [
 						"decayed:storm_gravity_off",
 						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_devour",
+						"decayed:storm_head_ride_location_devour_three",
 						"decayed:devour_phase6"
 					]
 				},
@@ -2356,7 +2419,7 @@
 					"component_groups": [
 						"decayed:storm_gravity_off",
 						"decayed:storm_head_spawn",
-						"decayed:storm_head_ride_location_devour",
+						"decayed:storm_head_ride_location_devour_three",
 						"decayed:devour_phase7"
 					]
 				},

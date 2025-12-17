@@ -28,7 +28,7 @@ const DEF = {
   mainInterval: 3,       // ticks
 
   maxPullDistance: 140,
-  basePull: 0.6,
+  basePull: 0.7,
   maxPull: 0.8,
   beamPull: 0.09,
 

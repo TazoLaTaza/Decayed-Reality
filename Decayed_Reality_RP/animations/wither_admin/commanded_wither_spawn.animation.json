@@ -2588,7 +2588,7 @@
 				"left_glow": {
 					"scale": [0.985, 1, 1]
 				},
-				"commanded_wither": {
+				"main_body": {
 					"rotation": ["( query.target_x_rotation-this ) * 0.25", "( query.target_y_rotation-this ) * 0.25", "-this"]
 				}
 			}

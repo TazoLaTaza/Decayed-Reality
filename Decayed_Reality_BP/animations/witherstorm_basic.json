@@ -195,6 +195,9 @@
 			"loop": false,
 			"timeline": {
 				"18.0": [
+					"/event entity @e[tag=s_l] decayed:devour_storm_head_severed_ride_location_devour_three",
+					"/event entity @e[tag=s_r] decayed:devour_storm_head_severed_ride_location_devour_three",
+					"/event entity @e[family=main_wither_storm] decayed:devour_storm_head_ride_location_devour_three",
 					"/ride @e[tag=s_l] summon_rider decayed:storm_head",
 					"/ride @e[tag=s_r] summon_rider decayed:storm_head",
 					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"

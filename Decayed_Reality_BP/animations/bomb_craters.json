@@ -21,12 +21,12 @@
 						"/camerashake add @a[r=85] 0.02 5 rotational",
 						"/camera @a[r=255] fade time 0 7 5 color 255 255 255",
 				      	"/structure load supertnt_crater ~-25 ~-15 ~-25",
-						"/playsound ambience.shellshock @a[r=150]",
 						"/event entity @e[r=100] decayed:play_dead",
 						"/kill @e[type=decayed:storm_head]",
 						"/particle decayed:spawn_shockwave ~~~",
 						"/particle decayed:fbomb_smoke ~~~",
-						"/particle decayed:fbomb_blast ~~~"
+						"/particle decayed:fbomb_blast ~~~",
+						"/playsound ambience.shellshock @a[r=150]"
 				],
                 "24.8": [
 					"/tickingarea remove_all"
