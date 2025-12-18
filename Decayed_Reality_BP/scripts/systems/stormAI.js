@@ -2,10 +2,14 @@ import { system, world, Player } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { Config } from "../customComponents/config.js";
 
-const num=(k,d)=>{const v=Config.get(k,d);const n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:d;};
-const int=(k,d)=>Math.floor(num(k,d));
-const bool=(k,d)=>Config.get(k,d) !== false;
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const num = (k, d) => {
+  const v = Config.get(k, d);
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : d;
+};
+const int = (k, d) => Math.floor(num(k, d));
+const bool = (k, d) => Config.get(k, d) !== false;
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // ---------------- tiny helpers ----------------
 const n = (k, d) => {
   const v = Config.get(k, d);
@@ -16,11 +20,19 @@ const i = (k, d) => Math.floor(n(k, d));
 const b = (k, d) => Config.get(k, d) !== false;
 
 function getFam(ent) {
-  try { return ent.getComponent("minecraft:type_family"); } catch { return null; }
+  try {
+    return ent.getComponent("minecraft:type_family");
+  } catch {
+    return null;
+  }
 }
 function hasFamily(ent, f) {
   const fam = getFam(ent);
-  try { return !!fam?.hasTypeFamily?.(f); } catch { return false; }
+  try {
+    return !!fam?.hasTypeFamily?.(f);
+  } catch {
+    return false;
+  }
 }
 function entityHasSheared(ent) {
   if (!ent) return false;
@@ -28,7 +40,9 @@ function entityHasSheared(ent) {
     const c = ent.getComponent("minecraft:is_sheared");
     if (c && typeof c.value === "boolean") return c.value;
     return !!c;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 // =======================================================
@@ -50,25 +64,64 @@ export const StormAI = {
   _cfg: null,
   _refreshCfg() {
     const t = system.currentTick;
-    if (this._cfg && (t - this._cfgTick) < 40) return this._cfg; // refresh ~2s
+    if (this._cfg && t - this._cfgTick < 40) return this._cfg; // refresh ~2s
     this._cfgTick = t;
 
     const c = {
-      enabled: bool("stormBehavior.stormAI.enabled", true),
-      learningRate: clamp(num("stormBehavior.stormAI.learning_rate", 0.2), 0, 1),
-      discount: clamp(num("stormBehavior.stormAI.discount_factor", 0.9), 0, 1),
-      startTemp: Math.max(0.001, num("stormBehavior.stormAI.start_temp", 2.0)),
-      minTemp: Math.max(0.001, num("stormBehavior.stormAI.min_temp", 0.1)),
-      cooling: clamp(num("stormBehavior.stormAI.cooling_rate", 0.995), 0.5, 0.99999),
-      decisionInterval: clamp(int("stormBehavior.stormAI.decision_interval", 60), 1, 600),
-      stopDistance: clamp(num("stormBehavior.stormAI.stop_distance", 50), 0, 200),
-      skullTickMod: clamp(int("stormBehavior.stormAI.skulls.tick_mod", 2), 1, 40),
-      skullSearchRadius: clamp(num("stormBehavior.stormAI.skulls.search_radius", 30), 1, 256),
-      skullBaseHoming: clamp(num("stormBehavior.stormAI.skulls.base_homing", 0.06), 0, 1),
-      skullSiegeHoming: clamp(num("stormBehavior.stormAI.skulls.siege_homing", 0.12), 0, 1),
-      stuckCheckInterval: clamp(int("stormBehavior.stormAI.stuck.check_interval", 80), 1, 1200),
-      stuckMinDistSq: Math.max(0, num("stormBehavior.stormAI.stuck.min_dist_sq", 4.0)),
-      unstickExplosionRadius: clamp(num("stormBehavior.stormAI.stuck.explosion_radius", 2), 0, 10),
+      enabled: b("stormBehavior.stormAI.enabled", true),
+
+      learningRate: clamp(n("stormBehavior.stormAI.learning_rate", 0.2), 0, 1),
+      discount: clamp(n("stormBehavior.stormAI.discount_factor", 0.9), 0, 1),
+
+      // Softmax (Boltzmann) Temperature
+      startTemp: Math.max(0.001, n("stormBehavior.stormAI.start_temp", 2.0)),
+      minTemp: Math.max(0.001, n("stormBehavior.stormAI.min_temp", 0.1)),
+      cooling: clamp(
+        n("stormBehavior.stormAI.cooling_rate", 0.995),
+        0.5,
+        0.99999
+      ),
+
+      decisionInterval: clamp(
+        i("stormBehavior.stormAI.decision_interval", 60),
+        1,
+        600
+      ),
+      stopDistance: clamp(n("stormBehavior.stormAI.stop_distance", 50), 0, 200),
+
+      // skull steering
+      skullTickMod: clamp(i("stormBehavior.stormAI.skulls.tick_mod", 2), 1, 40),
+      skullSearchRadius: clamp(
+        n("stormBehavior.stormAI.skulls.search_radius", 30),
+        1,
+        256
+      ),
+      skullBaseHoming: clamp(
+        n("stormBehavior.stormAI.skulls.base_homing", 0.06),
+        0,
+        1
+      ),
+      skullSiegeHoming: clamp(
+        n("stormBehavior.stormAI.skulls.siege_homing", 0.12),
+        0,
+        1
+      ),
+
+      // stuck handling
+      stuckCheckInterval: clamp(
+        i("stormBehavior.stormAI.stuck.check_interval", 80),
+        1,
+        1200
+      ),
+      stuckMinDistSq: Math.max(
+        0,
+        n("stormBehavior.stormAI.stuck.min_dist_sq", 4.0)
+      ),
+      unstickExplosionRadius: clamp(
+        n("stormBehavior.stormAI.stuck.explosion_radius", 2),
+        0,
+        10
+      ),
 
       // rewards
       reward: {
@@ -80,24 +133,69 @@ export const StormAI = {
         frustrationCap: n("stormBehavior.stormAI.reward.frustration_cap", 20),
         frustrationRate: n("stormBehavior.stormAI.reward.frustration_rate", 10),
 
-        hintAggressiveClose: n("stormBehavior.stormAI.reward.hint_aggressive_close", 0.5),
-        hintDefensiveHurtSurvive: n("stormBehavior.stormAI.reward.hint_defensive_hurt_survive", 1.0),
-        hintDefensiveCoward: n("stormBehavior.stormAI.reward.hint_defensive_coward", -0.5),
+        hintAggressiveClose: n(
+          "stormBehavior.stormAI.reward.hint_aggressive_close",
+          0.5
+        ),
+        hintDefensiveHurtSurvive: n(
+          "stormBehavior.stormAI.reward.hint_defensive_hurt_survive",
+          1.0
+        ),
+        hintDefensiveCoward: n(
+          "stormBehavior.stormAI.reward.hint_defensive_coward",
+          -0.5
+        ),
         hintSiegeKite: n("stormBehavior.stormAI.reward.hint_siege_kite", 0.2),
       },
 
       // commanded wither aura
       aura: {
         enabled: b("stormBehavior.stormAI.commanded_aura.enabled", true),
-        baseRadius: clamp(n("stormBehavior.stormAI.commanded_aura.base_radius", 3), 0, 64),
-        tickInterval: clamp(i("stormBehavior.stormAI.commanded_aura.tick_interval", 10), 1, 200),
-        duration: clamp(i("stormBehavior.stormAI.commanded_aura.effect_duration", 25), 1, 200),
-        amplifier: clamp(i("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0), 0, 10), // Wither I = 0
-        variantDisable: clamp(i("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1), -1, 99),
-        markStart: clamp(i("stormBehavior.stormAI.commanded_aura.mark_start", 15), 0, 99),
-        markScale: clamp(n("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant", 0.05), 0, 1),
-        excludeFamily: String(Config.get("stormBehavior.stormAI.commanded_aura.exclude_family", "wither_storm") ?? "wither_storm"),
-      }
+        baseRadius: clamp(
+          n("stormBehavior.stormAI.commanded_aura.base_radius", 3),
+          0,
+          64
+        ),
+        tickInterval: clamp(
+          i("stormBehavior.stormAI.commanded_aura.tick_interval", 10),
+          1,
+          200
+        ),
+        duration: clamp(
+          i("stormBehavior.stormAI.commanded_aura.effect_duration", 25),
+          1,
+          200
+        ),
+        amplifier: clamp(
+          i("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0),
+          0,
+          10
+        ), // Wither I = 0
+        variantDisable: clamp(
+          i("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1),
+          -1,
+          99
+        ),
+        markStart: clamp(
+          i("stormBehavior.stormAI.commanded_aura.mark_start", 15),
+          0,
+          99
+        ),
+        markScale: clamp(
+          n(
+            "stormBehavior.stormAI.commanded_aura.mark_scale_per_variant",
+            0.05
+          ),
+          0,
+          1
+        ),
+        excludeFamily: String(
+          Config.get(
+            "stormBehavior.stormAI.commanded_aura.exclude_family",
+            "wither_storm"
+          ) ?? "wither_storm"
+        ),
+      },
     };
 
     // apply to fields used by old logic
@@ -143,7 +241,6 @@ export const StormAI = {
 
       // execution
       this.applyCurrentAction(storm);
-
     } catch {}
   },
 
@@ -159,7 +256,14 @@ export const StormAI = {
 
     if (lastState !== undefined && lastAction !== undefined) {
       const reward = this.calculateReward(storm);
-      this.updateQTable(storm, lastState, lastAction, reward, currentState, nextAction);
+      this.updateQTable(
+        storm,
+        lastState,
+        lastAction,
+        reward,
+        currentState,
+        nextAction
+      );
     }
 
     storm.setDynamicProperty("q_last_state", currentState);
@@ -170,11 +274,13 @@ export const StormAI = {
 
   getEnvironmentState(storm) {
     const hp = storm.getComponent("minecraft:health");
-    const hpPct = hp ? (hp.currentValue / hp.effectiveMax) : 1;
-    const s_hp = hpPct < 0.3 ? "CRIT" : (hpPct < 0.7 ? "LOW" : "HIGH");
+    const hpPct = hp ? hp.currentValue / hp.effectiveMax : 1;
+    const s_hp = hpPct < 0.3 ? "CRIT" : hpPct < 0.7 ? "LOW" : "HIGH";
 
     const nearestPlayer = this.getNearestPlayer(storm);
-    const distSq = nearestPlayer ? this.distSq(storm.location, nearestPlayer.location) : 9999;
+    const distSq = nearestPlayer
+      ? this.distSq(storm.location, nearestPlayer.location)
+      : 9999;
     const s_dist = distSq < 400 ? "CLOSE" : "FAR"; // 20 blocks
 
     const frustration = storm.getDynamicProperty("storm_frustration") ?? 0;
@@ -198,17 +304,27 @@ export const StormAI = {
     // LoS
     let s_los = "CLEAR";
     if (nearestPlayer) {
-      const eyeLoc = { x: storm.location.x, y: storm.location.y + 5, z: storm.location.z };
-      const pLoc = { x: nearestPlayer.location.x, y: nearestPlayer.location.y + 1, z: nearestPlayer.location.z };
+      const eyeLoc = {
+        x: storm.location.x,
+        y: storm.location.y + 5,
+        z: storm.location.z,
+      };
+      const pLoc = {
+        x: nearestPlayer.location.x,
+        y: nearestPlayer.location.y + 1,
+        z: nearestPlayer.location.z,
+      };
 
-      const dx = pLoc.x - eyeLoc.x, dy = pLoc.y - eyeLoc.y, dz = pLoc.z - eyeLoc.z;
+      const dx = pLoc.x - eyeLoc.x,
+        dy = pLoc.y - eyeLoc.y,
+        dz = pLoc.z - eyeLoc.z;
       const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (dist > 1) {
         const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
         const hit = storm.dimension.getBlockFromRay(eyeLoc, dir, {
           maxDistance: dist,
           includeLiquidBlocks: false,
-          includePassableBlocks: false
+          includePassableBlocks: false,
         });
         if (hit) s_los = "BLOCKED";
       }
@@ -221,18 +337,21 @@ export const StormAI = {
     let temp = storm.getDynamicProperty("q_temp");
     if (temp === undefined) temp = this.START_TEMP;
 
-    const qValues = this.ACTIONS.map(a => this.getQValue(storm, state, a));
+    const qValues = this.ACTIONS.map((a) => this.getQValue(storm, state, a));
     const maxQ = Math.max(...qValues);
-    const exps = qValues.map(q => Math.exp((q - maxQ) / temp));
+    const exps = qValues.map((q) => Math.exp((q - maxQ) / temp));
     const sumExps = exps.reduce((a, b) => a + b, 0);
-    const probs = exps.map(e => e / sumExps);
+    const probs = exps.map((e) => e / sumExps);
 
     const rand = Math.random();
     let cumulative = 0;
     let chosenAction = this.ACTIONS[0];
     for (let idx = 0; idx < this.ACTIONS.length; idx++) {
       cumulative += probs[idx];
-      if (rand <= cumulative) { chosenAction = this.ACTIONS[idx]; break; }
+      if (rand <= cumulative) {
+        chosenAction = this.ACTIONS[idx];
+        break;
+      }
     }
 
     const nextTemp = Math.max(this.MIN_TEMP, temp * this.COOLING_RATE);
@@ -251,7 +370,7 @@ export const StormAI = {
     const newQ =
       currentQ +
       this.LEARNING_RATE *
-      (reward + this.DISCOUNT_FACTOR * actualNextQ - currentQ);
+        (reward + this.DISCOUNT_FACTOR * actualNextQ - currentQ);
 
     storm.setDynamicProperty(`qtable_${state}_${action}`, newQ);
   },
@@ -268,7 +387,7 @@ export const StormAI = {
 
     // Damage dealt
     const damageDealt = storm.getDynamicProperty("temp_damage_dealt") ?? 0;
-    reward += (damageDealt * R.dmgDealtMult);
+    reward += damageDealt * R.dmgDealtMult;
 
     // Damage taken (from HP delta)
     const hp = storm.getComponent("minecraft:health");
@@ -278,7 +397,7 @@ export const StormAI = {
     if (hp) {
       hpPct = hp.currentValue / hp.effectiveMax;
       hpLost = data.startHP - hp.currentValue;
-      if (hpLost > 0) reward -= (hpLost * R.dmgTakenMult);
+      if (hpLost > 0) reward -= hpLost * R.dmgTakenMult;
     }
 
     // Boredom penalty
@@ -288,13 +407,18 @@ export const StormAI = {
     let frustration = 0;
     if (ticksSinceHit > R.boredomTick) {
       reward += R.boredomPenalty;
-      frustration = Math.min(R.frustrationCap, (ticksSinceHit - R.boredomTick) / Math.max(1, R.frustrationRate));
+      frustration = Math.min(
+        R.frustrationCap,
+        (ticksSinceHit - R.boredomTick) / Math.max(1, R.frustrationRate)
+      );
     }
     storm.setDynamicProperty("storm_frustration", frustration);
 
     // Shaping rewards
     const nearest = this.getNearestPlayer(storm);
-    const currentDistSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+    const currentDistSq = nearest
+      ? this.distSq(storm.location, nearest.location)
+      : 99999;
     const distImprovement = data.startDistSq - currentDistSq;
 
     if (lastAction === this.ACTION_AGGRESSIVE) {
@@ -312,11 +436,13 @@ export const StormAI = {
   resetSessionData(storm) {
     const hp = storm.getComponent("minecraft:health");
     const nearest = this.getNearestPlayer(storm);
-    const distSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+    const distSq = nearest
+      ? this.distSq(storm.location, nearest.location)
+      : 99999;
 
     this.sessionData.set(storm.id, {
       startHP: hp ? hp.currentValue : 100,
-      startDistSq: distSq
+      startDistSq: distSq,
     });
 
     storm.setDynamicProperty("temp_damage_dealt", 0);
@@ -327,13 +453,16 @@ export const StormAI = {
   // ----------------------------------------------------------------
   applyCurrentAction(storm) {
     const c = this._cfg || this._refreshCfg();
-    const action = storm.getDynamicProperty("q_last_action") ?? this.ACTION_AGGRESSIVE;
+    const action =
+      storm.getDynamicProperty("q_last_action") ?? this.ACTION_AGGRESSIVE;
 
     this.alertness = 0;
     this.currentRotationBias = 0;
 
     const nearest = this.getNearestPlayer(storm);
-    const distSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+    const distSq = nearest
+      ? this.distSq(storm.location, nearest.location)
+      : 99999;
     const dist = Math.sqrt(distSq);
     const STOP_DISTANCE = c.stopDistance;
 
@@ -342,16 +471,29 @@ export const StormAI = {
         case this.ACTION_AGGRESSIVE:
           this.alertness = 3.0;
           this.currentRotationBias = 0;
-          if (dist > STOP_DISTANCE) storm.addEffect("speed", 25, { amplifier: 1, showParticles: false });
+          if (dist > STOP_DISTANCE)
+            storm.addEffect("speed", 25, {
+              amplifier: 1,
+              showParticles: false,
+            });
           else storm.removeEffect("speed");
-          storm.addEffect("strength", 25, { amplifier: 1, showParticles: false });
+          storm.addEffect("strength", 25, {
+            amplifier: 1,
+            showParticles: false,
+          });
           break;
 
         case this.ACTION_DEFENSIVE:
           this.alertness = 2.0;
           this.currentRotationBias = 25.0;
-          storm.addEffect("resistance", 25, { amplifier: 1, showParticles: false });
-          storm.addEffect("regeneration", 25, { amplifier: 1, showParticles: true });
+          storm.addEffect("resistance", 25, {
+            amplifier: 1,
+            showParticles: false,
+          });
+          storm.addEffect("regeneration", 25, {
+            amplifier: 1,
+            showParticles: true,
+          });
           break;
 
         case this.ACTION_SIEGE:
@@ -362,27 +504,42 @@ export const StormAI = {
           if (system.currentTick % 20 === 0) {
             const target = nearest;
             if (target) {
-              const sLoc = { x: storm.location.x, y: storm.location.y + 5, z: storm.location.z };
-              const pLoc = { x: target.location.x, y: target.location.y + 1, z: target.location.z };
+              const sLoc = {
+                x: storm.location.x,
+                y: storm.location.y + 5,
+                z: storm.location.z,
+              };
+              const pLoc = {
+                x: target.location.x,
+                y: target.location.y + 1,
+                z: target.location.z,
+              };
 
-              const dx = pLoc.x - sLoc.x, dy = pLoc.y - sLoc.y, dz = pLoc.z - sLoc.z;
+              const dx = pLoc.x - sLoc.x,
+                dy = pLoc.y - sLoc.y,
+                dz = pLoc.z - sLoc.z;
               const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
               if (d > 1) {
                 const dir = { x: dx / d, y: dy / d, z: dz / d };
                 const hit = storm.dimension.getBlockFromRay(sLoc, dir, {
                   maxDistance: d,
                   includeLiquidBlocks: false,
-                  includePassableBlocks: false
+                  includePassableBlocks: false,
                 });
 
                 if (hit?.block?.location) {
                   const hLoc = hit.block.location;
-                  const hDx = hLoc.x - sLoc.x, hDy = hLoc.y - sLoc.y, hDz = hLoc.z - sLoc.z;
+                  const hDx = hLoc.x - sLoc.x,
+                    hDy = hLoc.y - sLoc.y,
+                    hDz = hLoc.z - sLoc.z;
                   const hitDist = Math.sqrt(hDx * hDx + hDy * hDy + hDz * hDz);
 
                   // only "real" cover (closer than player), not the floor behind them
                   if (hitDist < d - 2.5) {
-                    storm.dimension.createExplosion(hLoc, 5, { breaksBlocks: true, source: storm });
+                    storm.dimension.createExplosion(hLoc, 5, {
+                      breaksBlocks: true,
+                      source: storm,
+                    });
                   }
                 }
               }
@@ -413,7 +570,7 @@ export const StormAI = {
     const skulls = storm.dimension.getEntities({
       type: "minecraft:wither_skull",
       location: storm.location,
-      maxDistance: searchRadius
+      maxDistance: searchRadius,
     });
     if (!skulls.length) return;
 
@@ -435,7 +592,10 @@ export const StormAI = {
 
     for (const p of players) {
       const d2 = this.distSq(skullPos, p.location);
-      if (d2 < minDistSq) { minDistSq = d2; nearest = p; }
+      if (d2 < minDistSq) {
+        minDistSq = d2;
+        nearest = p;
+      }
     }
 
     // steer only if target is "near-ish"
@@ -448,12 +608,16 @@ export const StormAI = {
       const steerZ = (desired.z - currentDir.z) * strength;
 
       try {
-        const speed = Math.sqrt(skullVel.x * skullVel.x + skullVel.y * skullVel.y + skullVel.z * skullVel.z);
+        const speed = Math.sqrt(
+          skullVel.x * skullVel.x +
+            skullVel.y * skullVel.y +
+            skullVel.z * skullVel.z
+        );
         if (speed > 0.1) {
           skull.applyImpulse({
             x: steerX * speed * 0.5,
             y: steerY * speed * 0.5,
-            z: steerZ * speed * 0.5
+            z: steerZ * speed * 0.5,
           });
         }
       } catch {}
@@ -479,21 +643,31 @@ export const StormAI = {
 
   unstick(storm) {
     try {
-      storm.dimension.createExplosion(storm.location, this.UNSTICK_EXPLOSION_RADIUS, {
-        breaksBlocks: true,
-        source: storm
-      });
+      storm.dimension.createExplosion(
+        storm.location,
+        this.UNSTICK_EXPLOSION_RADIUS,
+        {
+          breaksBlocks: true,
+          source: storm,
+        }
+      );
     } catch {}
   },
 
   // ----------------------------------------------------------------
   // UTILS
   // ----------------------------------------------------------------
-  distSq(a, b) { return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2; },
-  sub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; },
+  distSq(a, b) {
+    return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
+  },
+  sub(a, b) {
+    return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+  },
   norm(v) {
     const l = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-    return l === 0 ? { x: 0, y: 0, z: 0 } : { x: v.x / l, y: v.y / l, z: v.z / l };
+    return l === 0
+      ? { x: 0, y: 0, z: 0 }
+      : { x: v.x / l, y: v.y / l, z: v.z / l };
   },
 
   getNearestPlayer(entity) {
@@ -503,10 +677,13 @@ export const StormAI = {
     let min = 999999;
     for (const p of players) {
       const d = this.distSq(entity.location, p.location);
-      if (d < min) { min = d; nearest = p; }
+      if (d < min) {
+        min = d;
+        nearest = p;
+      }
     }
     return nearest;
-  }
+  },
 };
 
 // =======================================================
@@ -524,19 +701,24 @@ world.afterEvents.entityHurt.subscribe((ev) => {
     if (
       hurtEntity.typeId === "decayed:wither_storm" ||
       hurtEntity.typeId === "minecraft:ender_dragon" ||
-      (hurtEntity.typeId === "decayed:commanded_wither" && entityHasSheared(hurtEntity))
+      (hurtEntity.typeId === "decayed:commanded_wither" &&
+        entityHasSheared(hurtEntity))
     ) {
       mainStorm = hurtEntity;
-    }
-    else if (hurtEntity.typeId === "decayed:storm_head") {
+    } else if (hurtEntity.typeId === "decayed:storm_head") {
       const dragons = cache.dragons || [];
       if (dragons.length) mainStorm = dragons[0];
-      else if ((cache.commandedWithers || []).length) mainStorm = cache.commandedWithers[0];
+      else if ((cache.commandedWithers || []).length)
+        mainStorm = cache.commandedWithers[0];
 
       if (mainStorm) {
-        let currentFrustration = mainStorm.getDynamicProperty("storm_frustration") ?? 0;
+        let currentFrustration =
+          mainStorm.getDynamicProperty("storm_frustration") ?? 0;
         currentFrustration += 5.0;
-        mainStorm.setDynamicProperty("storm_frustration", Math.min(50, currentFrustration));
+        mainStorm.setDynamicProperty(
+          "storm_frustration",
+          Math.min(50, currentFrustration)
+        );
 
         const ls = mainStorm.getDynamicProperty("q_last_state");
         const la = mainStorm.getDynamicProperty("q_last_action");
@@ -547,13 +729,16 @@ world.afterEvents.entityHurt.subscribe((ev) => {
         }
 
         if (damageSource?.damagingEntity instanceof Player) {
-          damageSource.damagingEntity.sendMessage("§c[CRITICAL: OCULAR_DAMAGE]");
+          damageSource.damagingEntity.sendMessage(
+            "§c[CRITICAL: OCULAR_DAMAGE]"
+          );
           damageSource.damagingEntity.sendMessage("§c[STATUS: BLIND_RAGE]");
         }
       }
     }
 
-    if (mainStorm) mainStorm.setDynamicProperty("last_hit_tick", system.currentTick);
+    if (mainStorm)
+      mainStorm.setDynamicProperty("last_hit_tick", system.currentTick);
   } catch {}
 });
 
@@ -565,19 +750,30 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
 
     // Trace projectile ownership (try both ids safely)
     let proj = null;
-    try { proj = damagingEntity.getComponent("minecraft:projectile"); } catch {}
-    if (!proj) { try { proj = damagingEntity.getComponent("projectile"); } catch {} }
+    try {
+      proj = damagingEntity.getComponent("minecraft:projectile");
+    } catch {}
+    if (!proj) {
+      try {
+        proj = damagingEntity.getComponent("projectile");
+      } catch {}
+    }
     if (proj?.owner) damagingEntity = proj.owner;
 
     if (
       damagingEntity?.isValid?.() &&
       (damagingEntity.typeId === "decayed:wither_storm" ||
         damagingEntity.typeId === "minecraft:ender_dragon" ||
-        (damagingEntity.typeId === "decayed:commanded_wither" && entityHasSheared(damagingEntity)))
+        (damagingEntity.typeId === "decayed:commanded_wither" &&
+          entityHasSheared(damagingEntity)))
     ) {
       if (hitEntity?.typeId === "minecraft:player") {
-        let currentTotal = damagingEntity.getDynamicProperty("temp_damage_dealt") ?? 0;
-        damagingEntity.setDynamicProperty("temp_damage_dealt", currentTotal + 1);
+        let currentTotal =
+          damagingEntity.getDynamicProperty("temp_damage_dealt") ?? 0;
+        damagingEntity.setDynamicProperty(
+          "temp_damage_dealt",
+          currentTotal + 1
+        );
       }
     }
   } catch {}
@@ -596,9 +792,17 @@ system.runInterval(() => {
   const dims = ["overworld", "nether", "the_end"];
   for (const dn of dims) {
     let dim;
-    try { dim = world.getDimension(dn); } catch { continue; }
+    try {
+      dim = world.getDimension(dn);
+    } catch {
+      continue;
+    }
     let withers = [];
-    try { withers = dim.getEntities({ type: "decayed:commanded_wither" }); } catch { withers = []; }
+    try {
+      withers = dim.getEntities({ type: "decayed:commanded_wither" });
+    } catch {
+      withers = [];
+    }
     if (!withers.length) continue;
 
     const famEx = c.aura.excludeFamily;
@@ -616,16 +820,26 @@ system.runInterval(() => {
       let radius = c.aura.baseRadius;
       try {
         const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
-        if (mark > c.aura.markStart) radius *= (1 + (mark - c.aura.markStart) * c.aura.markScale);
+        if (mark > c.aura.markStart)
+          radius *= 1 + (mark - c.aura.markStart) * c.aura.markScale;
       } catch {}
 
       let ents = [];
-      try { ents = dim.getEntities({ location: w.location, maxDistance: radius }); } catch { ents = []; }
+      try {
+        ents = dim.getEntities({ location: w.location, maxDistance: radius });
+      } catch {
+        ents = [];
+      }
 
       for (const e of ents) {
         if (!e?.isValid?.() || e.id === w.id) continue;
         if (famEx && hasFamily(e, famEx)) continue;
-        try { e.addEffect("wither", c.aura.duration, { amplifier: c.aura.amplifier, showParticles: false }); } catch {}
+        try {
+          e.addEffect("wither", c.aura.duration, {
+            amplifier: c.aura.amplifier,
+            showParticles: false,
+          });
+        } catch {}
       }
     }
   }
