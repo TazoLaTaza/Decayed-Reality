@@ -1102,6 +1102,11 @@
 				"debris2": {
 					"scale": 0
 				}
+			},
+			"sound_effects": {
+				"1.3333": {
+					"effect": "fall"
+				}
 			}
 		},
 		"animation.playing_dead.fall_severed_right": {
@@ -2164,6 +2169,11 @@
 				},
 				"debris2": {
 					"scale": 0
+				}
+			},
+			"sound_effects": {
+				"2.2083": {
+					"effect": "fall"
 				}
 			}
 		},
@@ -9082,6 +9092,14 @@
 						"0.0": [0, 0, 0],
 						"2.625": [57.96, 0, 0]
 					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "close_wind_very_close_devour"
+				},
+				"2.5833": {
+					"effect": "fall"
 				}
 			},
 			"particle_effects": {

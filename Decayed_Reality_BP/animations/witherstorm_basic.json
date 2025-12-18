@@ -92,7 +92,9 @@
 					"/summon decayed:flesh_deposit ~ ~ ~-1"
 				],
 				"9.5": [
-					"/camera @a[r=255] fade time 0.2 0.4 4 color 255 255 255"
+					"/camera @a[r=255] fade time 0.2 0.4 4 color 255 255 255",
+				     "/give @p decayed:wither_star",
+					"/execute as @p run particle decayed:eye_broken"
 				]
 			}
 		},
@@ -111,6 +113,7 @@
 		"animation.witherstorm.playdead": {
 			"timeline": {
 				"0.0": [
+					"/playsound ambience.shellshock @a[r=100]",
 					"/execute as @a run music stop 3",
 					"/kill @e[type=decayed:storm_head]",
 					"/tag @s remove splitted",
@@ -124,9 +127,8 @@
 					"/summon ender_dragon ^-30^40^40 facing ^^^60 decayed:play_dead_severed_right dead_sr"
 				],
 				"2.0": [
-					"/playsound ambience.storm_fall @a[r=500]",
 					"/structure load mystructure:fake_death_structure ~-13 ~-17 ~-29 180_degrees",
-					"/setblock ~-13 ~-17 ~-29 decayed:command_block"
+					"/setblock ~-13 ~7 ~-29 decayed:command_block"
 				],
 				"15.0": [
 					"/execute as @a run music stop 3",
@@ -167,17 +169,18 @@
 				"36.5": [
 					"/camerashake add @a 1 1 positional"
 				],
+				"37": [
+					"/event entity @e[family=main_wither_storm] decayed:play_dead_revive"
+				],
 				"37.5": [
-					"/camerashake add @a 0.5 1 positional",
-					"/event entity @e[name=dead_sl] decayed:play_dead_revive",
-					"/event entity @e[name=dead_sr] decayed:play_dead_revive",
-					"/fill ~-10 ~-3 ~-9 ~15 ~24 ~10 air replace minecraft:command_block"
+					"/camerashake add @a 0.5 1 positional"
 				],
 				"38.5": [
 					"/camerashake add @a 0.2 1 positional"
 				],
 				"39.6": [
-					"/camerashake add @a 1 21 positional"
+					"/camerashake add @a 1 21 positional",
+				"/fill ~-10 ~-3 ~-9 ~15 ~24 ~10 air replace minecraft:command_block"
 				],
 				"60.8": [
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",

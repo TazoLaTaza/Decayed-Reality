@@ -852,7 +852,7 @@
 			]
 		},
 		"ambience.shellshock": {
-			"category": "block",
+			"category": "ui",
 			"max_distance": 440,
 			"sounds": [
 				"sounds/wither_storm/falling/formidibomb_shellshock"
@@ -862,7 +862,31 @@
 			"category": "ambient",
 			"max_distance": 440,
 			"sounds": [
-				"sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03"
+				{
+					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
+					"is3D": false
+				},
+				{
+					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
+					"is3D": false,
+					"pitch": 1.1
+				},
+				{
+					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
+					"is3D": false,
+					"pitch": 1.2
+				},
+										{
+					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
+					"is3D": false,
+					"pitch": 0.9
+				},
+	            {
+					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
+					"is3D": false,
+					"pitch": 0.8
+				}
+						
 			]
 		},
 		"ambience.storm_rise2": {

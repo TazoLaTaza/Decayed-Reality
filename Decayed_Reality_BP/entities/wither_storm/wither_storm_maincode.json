@@ -563,6 +563,7 @@
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
+						"main_wither_storm",
 						"wither_storm_body"
 					]
 				},
@@ -1023,7 +1024,7 @@
 			},
 			"decayed:pulse_heartbeat": {
 				"minecraft:heartbeat": {
-					"interval": 2
+					"interval": 1.5
 				},
 				"minecraft:angry": {}
 			},
@@ -2117,14 +2118,11 @@
 								"execute positioned ~~~ as @s at @s run particle decayed:supernova",
 								"execute positioned ~~~ as @s at @s run particle decayed:supernova",
 								"execute positioned ~~~ as @s at @s run particle decayed:spawn_shockwave",
-								"execute positioned ~~~ as @s at @s run give @p decayed:wither_star",
 								"kill @s",
 								"kill @e[type=decayed:cluster]",
 								"kill @e[type=decayed:severed_config]",
 								"event entity @a decayed:sick_cure",
 								"kill @e[type=decayed:storm_head]",
-								"execute positioned ~~~ run execute at @p run particle decayed:eye_broken",
-								"execute positioned ~~~ run execute at @p run particle decayed:command_block",
 								"execute positioned ~~~ run music stop 4",
 								"stopsound @a"
 							]
