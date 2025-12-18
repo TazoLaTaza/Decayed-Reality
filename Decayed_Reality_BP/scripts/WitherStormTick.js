@@ -5,6 +5,17 @@ import { StormAI } from "./systems/stormAI.js";
 const overworld = world.getDimension("overworld");
 const TICK_INTERVAL = 3; // ~0.15s
 
+const LAG_MS_THRESHOLD = 25;
+const LAG_FUNCTION_COOLDOWN_TICKS = 20 * 5; // 5s cooldown @ 20 TPS
+let lastLagFunctionTick = -999999;
+
+function runLagFunction() {
+  const now = system.currentTick;
+  if (now - lastLagFunctionTick < LAG_FUNCTION_COOLDOWN_TICKS) return;
+  lastLagFunctionTick = now;
+  try { overworld.runCommandAsync("function lag"); } catch {}
+}
+
 // ---------- time ----------
 const TPS = 20;
 const CMD_STAGE_INTERVAL_TICKS = 2 * 60 * TPS;     // 2 min -> next stage
@@ -36,47 +47,47 @@ const STAGES = [
   [6, "decayed:stage0.3"],
   [8, "decayed:stage0.4"],
   [12, "decayed:stage0.5"],
-  [18, "decayed:stage0.6"],
-  [20, "decayed:stage0.7"],
-  [22, "decayed:stage0.8"],
-  [24, "decayed:stage0.9"],
-  [30, "decayed:stage1.0"],
-  [52, "decayed:stage1.0_covered1"],
-  [53, "decayed:stage1.0_covered2"],
-  [54, "decayed:stage1.0_covered3"],
-  [55, "decayed:stage1.0_covered4"],
-  [57, "decayed:stage1.1"],
-  [62, "decayed:stage1.2"],
-  [74, "decayed:stage1.3"],
-  [84, "decayed:stage1.4"],
-  [99, "decayed:stage1.5"],
-  [105, "decayed:stage1.6"],
-  [110, "decayed:stage1.7"],
-  [120, "decayed:stage1.8"],
-  [125, "decayed:stage1.9"],
-  [135, "decayed:stage2.0"],
-  [140, "decayed:stage2.1"],
-  [144, "decayed:stage2.2"],
-  [148, "decayed:stage2.3"],
-  [151, "decayed:stage2.4"],
-  [154, "decayed:stage2.5"],
-  [157, "decayed:stage2.6"],
-  [160, "decayed:stage2.7"],
-  [163, "decayed:stage2.8"],
-  [166, "decayed:stage2.8"],
-  [169, "decayed:stage2.9"],
-  [172, "decayed:stage3.0"],
-  [174, "decayed:stage3.1"],
-  [176, "decayed:stage3.2"],
-  [179, "decayed:stage3.3"],
-  [182, "decayed:stage3.4"],
-  [184, "decayed:stage3.5"],
-  [186, "decayed:stage3.6"],
-  [188, "decayed:stage3.7"],
-  [190, "decayed:stage3.8"],
-  [192, "decayed:stage3.8"],
-  [195, "decayed:stage3.9"],
-  [198, "decayed:destroyer_stage"]
+  [36, "decayed:stage0.6"],
+  [40, "decayed:stage0.7"],
+  [44, "decayed:stage0.8"],
+  [48, "decayed:stage0.9"],
+  [60, "decayed:stage1.0"],
+  [104, "decayed:stage1.0_covered1"],
+  [106, "decayed:stage1.0_covered2"],
+  [108, "decayed:stage1.0_covered3"],
+  [110, "decayed:stage1.0_covered4"],
+  [114, "decayed:stage1.1"],
+  [124, "decayed:stage1.2"],
+  [148, "decayed:stage1.3"],
+  [168, "decayed:stage1.4"],
+  [198, "decayed:stage1.5"],
+  [210, "decayed:stage1.6"],
+  [220, "decayed:stage1.7"],
+  [240, "decayed:stage1.8"],
+  [250, "decayed:stage1.9"],
+  [270, "decayed:stage2.0"],
+  [280, "decayed:stage2.1"],
+  [288, "decayed:stage2.2"],
+  [296, "decayed:stage2.3"],
+  [302, "decayed:stage2.4"],
+  [308, "decayed:stage2.5"],
+  [314, "decayed:stage2.6"],
+  [320, "decayed:stage2.7"],
+  [326, "decayed:stage2.8"],
+  [332, "decayed:stage2.8"],
+  [338, "decayed:stage2.9"],
+  [344, "decayed:stage3.0"],
+  [348, "decayed:stage3.1"],
+  [352, "decayed:stage3.2"],
+  [358, "decayed:stage3.3"],
+  [364, "decayed:stage3.4"],
+  [368, "decayed:stage3.5"],
+  [372, "decayed:stage3.6"],
+  [376, "decayed:stage3.7"],
+  [380, "decayed:stage3.8"],
+  [384, "decayed:stage3.8"],
+  [390, "decayed:stage3.9"],
+  [396, "decayed:destroyer_stage"]
 ];
 
 const DRAGON_STAGES = [
@@ -94,27 +105,27 @@ const DRAGON_STAGES = [
 ];
 // ---------------- Devour Storm Stages (skin_id 3) ----------------
 const DEVOUR_STAGES = [
-  [200, "decayed:devour_phase1"],
-  [300, "decayed:devour_phase2"],
-  [305, "devour:vortex_ring_level_1"],
-  [400, "decayed:devour_phase3"],
-  [500, "decayed:devour_phase4"],
-  [505, "devour:vortex_ring_level_2"],
-  [600, "decayed:devour_phase5"],
-  [700, "decayed:devour_phase6"],
-  [705, "devour:vortex_ring_level_3"],
-  [800, "decayed:devour_phase7"],
-  [906, "devour:vortex_ring_level_4"],
-  [1000, "devour:vortex_ring_level_5"]
+  [1200, "decayed:devour_phase1"],
+  [1300, "decayed:devour_phase2"],
+  [1305, "devour:vortex_ring_level_1"],
+  [1400, "decayed:devour_phase3"],
+  [1500, "decayed:devour_phase4"],
+  [1505, "devour:vortex_ring_level_2"],
+  [1600, "decayed:devour_phase5"],
+  [1700, "decayed:devour_phase6"],
+  [1705, "devour:vortex_ring_level_3"],
+  [1800, "decayed:devour_phase7"],
+  [1906, "devour:vortex_ring_level_4"],
+  [2000, "devour:vortex_ring_level_5"]
 ];
 
 // ---------------- CLUSTER ABSORB RADII ----------------
-const CMD_CLUSTER_ABSORB_RADIUS = 4.0;
+const CMD_CLUSTER_ABSORB_RADIUS = 1.5;
 const DRAGON_CLUSTER_ABSORB_RADIUS = 7;
 const DEFAULT_CLUSTER_ABSORB_RADIUS = 1.5;
 
 // ---------------- Commanded Wither chase ----------------
-const CHASE_DISTANCE = 30;
+const CHASE_DISTANCE = 10;
 
 // ---------------- ENTITY HELPERS ----------------
 const hasFamily = (e, fam) => { try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(fam); } catch { return false; } };
@@ -205,9 +216,16 @@ function advanceToNextStage(storm, propName, stageList) {
   return true;
 }
 function passiveStageTick(storm, key, intervalTicks, propName, stageList) {
+  if (!storm?.isValid?.()) return false;
   const now = system.currentTick;
   const last = storm.getDynamicProperty(key);
-  if (typeof last === "number" && now - last < intervalTicks) return false;
+  // Important: don't evolve immediately when an entity first spawns.
+  // If the timer was never initialized, start it now and wait a full interval.
+  if (typeof last !== "number") {
+    try { storm.setDynamicProperty(key, now); } catch {}
+    return false;
+  }
+  if (now - last < intervalTicks) return false;
 
   // Only stamp time if there is actually a stage to advance to
   let g = storm.getDynamicProperty(propName) ?? 0;
@@ -224,6 +242,8 @@ let cachedMainStorm = null;
 // MAIN LOOP
 // =======================================================
 system.runInterval(() => {
+  const __startMs = Date.now();
+  try {
   // 1) Main storm
   if (!cachedMainStorm || !cachedMainStorm.isValid?.()) cachedMainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
   const mainStorm = cachedMainStorm;
@@ -349,10 +369,7 @@ system.runInterval(() => {
   if (system.currentTick % 10 === 0) {
     try {
       const rc = overworld.runCommandAsync.bind(overworld);
-      rc("ride @e[name=head3] start_riding @e[tag=s_r] teleport_rider");
-      rc("ride @e[name=head2] start_riding @e[tag=s_l] teleport_rider");
       rc("ride @e[type=decayed:storm_head] start_riding @e[type=minecraft:ender_dragon,c=1] teleport_rider");
-      rc("ride @e[name=head1] start_riding @e[tag=splitted] teleport_rider");
       rc("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[type=ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
     } catch {}
   }
@@ -378,12 +395,13 @@ system.runInterval(() => {
       for (const e of dirHelpers) if (e?.isValid?.()) e.teleport(dir, { facingLocation: faceFar });
     }
   } catch {}
+  } finally {
+    const __dt = Date.now() - __startMs;
+    if (__dt >= LAG_MS_THRESHOLD) runLagFunction();
+  }
 }, TICK_INTERVAL);
 
-// ----------------------------------------------------------
-// SCRIPT EVENTS TO MANUALLY SIMULATE CLUSTER ABSORPTION (+1)
-// (kept from old; useful for debugging / commands)
-// ----------------------------------------------------------
+
 system.afterEvents.scriptEventReceive.subscribe(ev => {
   const storm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
   if (!storm) return;

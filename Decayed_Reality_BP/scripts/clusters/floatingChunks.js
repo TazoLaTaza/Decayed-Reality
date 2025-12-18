@@ -22,10 +22,10 @@ const IGN = new Set([
 // ------------ config ------------
 const CFG = {
   T: 2,           // loop tick
-  EVERY: 60,      // spawn wave every 3s
+  EVERY: 90,      // spawn wave every 3s
 
-  GROUPS_CMD: 4,  // clusters per wave per commanded wither
-  GROUPS_DRAGON: 5, // clusters per wave per dragon storm
+  GROUPS_CMD: 2,  // clusters per wave per commanded wither
+  GROUPS_DRAGON: 3, // clusters per wave per dragon storm
 
   SCAN_R: 26, SCAN_D: 140, TRIES: 520,
 
@@ -38,8 +38,8 @@ const CFG = {
 
   // dense chunk packing
   NOISE: 0.14,         // per-block jitter
-  SPACING_MIN: 0.82,   // smaller = tighter packing
-  SPACING_MAX: 0.94,
+  SPACING_MIN: 0.62,   // smaller = tighter packing
+  SPACING_MAX: 0.74,
   Y_SQUASH: 0.80,
 };
 

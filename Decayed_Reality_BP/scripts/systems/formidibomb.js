@@ -1,5 +1,6 @@
 // systems/formidibomb.js
 import { system, world, GameMode, BlockPermutation } from "@minecraft/server";
+import { Config } from "../customComponents/config.js";
 
 const FORMIDIBOMB_ID = "decayed:formidibomb";
 const PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
@@ -7,12 +8,16 @@ const EXPLOSION_ENTITY_ID = "decayed:formidi_explosion";
 
 const AIR_PERM = BlockPermutation.resolve("minecraft:air");
 
-// Scan interval
-const CHECK_INTERVAL = 20; // 1 second
-
-// Search tuning (your old radius was easy to miss if player moved slightly)
-const CRAFTING_TABLE_RADIUS = 6;
-const CRAFTING_TABLE_Y_RANGE = 4;
+// Default values (only used if config is not set)
+const DEF={
+  checkInterval:20, // ticks
+  radius:6,
+  yRange:4,
+  survivalRequireTable:true,
+  survivalRemoveTable:true,
+  nonSurvivalExplosionOnBreak:true,
+  nonSurvivalDurabilityPerCheck:1
+};
 
 // ---------------- durability helper ----------------
 function itemDurabilityDecrease(itemStack, player, decreaseAmount = 1) {
@@ -48,7 +53,7 @@ function getInvContainer(player) {
   }
 }
 
-function findNearestCraftingTable(player, radius = CRAFTING_TABLE_RADIUS) {
+function findNearestCraftingTable(player, radius, yRange) {
   const dim = player.dimension;
   if (!dim) return null;
 
@@ -61,7 +66,7 @@ function findNearestCraftingTable(player, radius = CRAFTING_TABLE_RADIUS) {
   let bestDistSq = Infinity;
 
   for (let dx = -radius; dx <= radius; dx++) {
-    for (let dy = -CRAFTING_TABLE_Y_RANGE; dy <= CRAFTING_TABLE_Y_RANGE; dy++) {
+    for (let dy = -yRange; dy <= yRange; dy++) {
       for (let dz = -radius; dz <= radius; dz++) {
         const pos = { x: baseX + dx, y: baseY + dy, z: baseZ + dz };
         let block;
@@ -92,6 +97,14 @@ function handlePlayerFormidibomb(player) {
   const dim = player.dimension;
   if (!dim) return;
 
+  // Pull config once per player-run (cheap) to keep behavior consistent inside the loop.
+  const radius=Math.max(1, Math.floor(Config.get("formidibomb.crafting_table_radius", DEF.radius)));
+  const yRange=Math.max(0, Math.floor(Config.get("formidibomb.crafting_table_y_range", DEF.yRange)));
+  const survivalRequireTable = Config.get("formidibomb.survival.require_table", DEF.survivalRequireTable) === true;
+  const survivalRemoveTable = Config.get("formidibomb.survival.remove_table", DEF.survivalRemoveTable) !== false;
+  const nonSurvivalExplosionOnBreak = Config.get("formidibomb.non_survival.spawn_explosion_on_break", DEF.nonSurvivalExplosionOnBreak) !== false;
+  const nonSurvivalDurabilityPerCheck = Math.max(0, Math.floor(Config.get("formidibomb.non_survival.durability_per_check", DEF.nonSurvivalDurabilityPerCheck)));
+
   let gm;
   try { gm = player.getGameMode(); } catch { gm = undefined; }
 
@@ -108,7 +121,10 @@ function handlePlayerFormidibomb(player) {
 
 // ---------------- SURVIVAL: prime immediately ----------------
 if (survival) {
-  const tableInfo = findNearestCraftingTable(player);
+  const tableInfo = findNearestCraftingTable(player, radius, yRange);
+
+  // If configured, a crafting table is mandatory to prime.
+  if (!tableInfo && survivalRequireTable) continue;
 
   let spawnPos;
   let tableBlock = null;
@@ -137,8 +153,8 @@ if (survival) {
     continue;
   }
 
-  // Remove crafting table ONLY if we found one
-  if (tableBlock) {
+  // Remove crafting table ONLY if we found one and removal is enabled
+  if (tableBlock && survivalRemoveTable) {
     try { tableBlock.setPermutation(AIR_PERM); } catch {}
   }
 
@@ -155,16 +171,18 @@ if (survival) {
 }
 
     // ---------------- NON-SURVIVAL: durability ticking ----------------
-    const updated = itemDurabilityDecrease(item, player, 1);
+    const updated = itemDurabilityDecrease(item, player, nonSurvivalDurabilityPerCheck);
 
     if (!updated) {
-      try {
-        dim.spawnEntity(EXPLOSION_ENTITY_ID, {
-          x: player.location.x,
-          y: player.location.y,
-          z: player.location.z
-        });
-      } catch {}
+      if (nonSurvivalExplosionOnBreak) {
+        try {
+          dim.spawnEntity(EXPLOSION_ENTITY_ID, {
+            x: player.location.x,
+            y: player.location.y,
+            z: player.location.z
+          });
+        } catch {}
+      }
 
       try { container.setItem(i, undefined); }
       catch { try { container.setItem(i, null); } catch {} }
@@ -174,10 +192,16 @@ if (survival) {
   }
 }
 
-// Main loop
+// Main loop (dynamic interval)
+let nextRunTick=0;
 system.runInterval(() => {
+  const now=system.currentTick;
+  const interval=Math.max(1, Math.floor(Config.get("formidibomb.check_interval", DEF.checkInterval)));
+  if (now < nextRunTick) return;
+  nextRunTick = now + interval;
+
   for (const player of world.getPlayers()) {
     if (!player || !player.isValid?.()) continue;
     handlePlayerFormidibomb(player);
   }
-}, CHECK_INTERVAL);
+}, 1);

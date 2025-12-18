@@ -112,22 +112,107 @@ function FormCredits(player){
 function FormConfigMain(player){
   const form=new ActionFormData().title("§eConfig / Tuning§r").body(
     "These settings override script defaults.\nIf you reset, you go back to whatever the code’s default currently is.\n\n"+backHint()
-  ).button("§bBeam (Tractor Beam)§r",icon("textures/blocks/beacon"))
-.button("§dCluster Pull (Vortex)§r",icon("textures/blocks/end_portal_frame"))
-.button("§cTentacles (Shockwaves)§r",icon("textures/blocks/sculk"))
-.button("§9Wither Storm Flight§r",icon("textures/blocks/crying_obsidian"))
-.button("§cWither Storm Behavior§r",icon("textures/blocks/command_block"))
-.button("§dWither Storm Learning Ai§r", icon("textures/items/book_writable"))
-.button("§fBack§r",icon("textures/blocks/barrier"));
+  )
+  .button("§bBeam (Tractor Beam)§r",icon("textures/blocks/beacon"))
+  .button("§dCluster Pull (Vortex)§r",icon("textures/blocks/end_portal_frame"))
+  .button("§cTentacles (Shockwaves)§r",icon("textures/blocks/sculk"))
+  .button("§9Wither Storm Flight§r",icon("textures/blocks/crying_obsidian"))
+  .button("§cWither Storm Behavior§r",icon("textures/blocks/command_block"))
+  .button("§dWither Storm Learning Ai§r", icon("textures/items/book_writable"))
+  // Placeholder icon: replace with your custom texture when ready.
+  .button("§bMechanics§r", icon("textures/items/iron_ingot"))
+  .button("§fBack§r",icon("textures/blocks/barrier"));
   form.show(player).then(r=>{
-if(r.selection===0)return FormBeamConfigHub(player);
-if(r.selection===1)return FormClusterPullHub(player);
-if(r.selection===2)return FormTentacleConfigHub(player);
-if(r.selection===3)return FormFlightConfigHub(player);
-if(r.selection===4)return FormWSBehaviorHub(player);
-if (r.selection ===5) return FormStormLearningAIHub(player);
-if(r.canceled||r.selection===6)return FormMain(player);
+    if(r.canceled) return;
+    if(r.selection===0)return FormBeamConfigHub(player);
+    if(r.selection===1)return FormClusterPullHub(player);
+    if(r.selection===2)return FormTentacleConfigHub(player);
+    if(r.selection===3)return FormFlightConfigHub(player);
+    if(r.selection===4)return FormWSBehaviorHub(player);
+    if(r.selection===5)return FormStormLearningAIHub(player);
+    if(r.selection===6)return FormMechanicsHub(player);
+    if(r.selection===7)return FormMain(player);
   }).catch(()=>{});
+}
+
+// -------------------- MECHANICS --------------------
+function FormMechanicsHub(player){
+  const form=new ActionFormData().title("§bMechanics§r").body(
+    "Gameplay mechanics that are not part of the Wither Storm brain itself.\n\n"+backHint()
+  )
+  // Placeholder icon: replace with your custom texture when ready.
+  .button("§6Formidibomb§r", icon("textures/items/firework_star"))
+  .button("§fBack§r",icon("textures/blocks/barrier"));
+
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===1) return FormConfigMain(player);
+    if(r.selection===0) return FormFormidibombHub(player);
+  }).catch(()=>{});
+}
+
+function formidibombSummaryLines(){
+  const mark=(k)=>boolMark(has(k)),onOff=(b)=>b?"§aON§r":"§cOFF§r";
+  const interval=int("formidibomb.check_interval",20);
+  const radius=int("formidibomb.crafting_table_radius",6);
+  const yr=int("formidibomb.crafting_table_y_range",4);
+  const req=Config.get("formidibomb.survival.require_table",false)===true;
+  const rm=Config.get("formidibomb.survival.remove_table",true)!==false;
+  const boom=Config.get("formidibomb.non_survival.spawn_explosion_on_break",true)!==false;
+  const dmg=int("formidibomb.non_survival.durability_per_check",1);
+  return[
+    `§fCheck Interval§r: ${interval}t  ${mark("formidibomb.check_interval")}`,
+    `§fFind Crafting Table Radius§r: ${radius}  ${mark("formidibomb.crafting_table_radius")}`,
+    `§fFind Crafting Table Y Range§r: ±${yr}  ${mark("formidibomb.crafting_table_y_range")}`,
+    "",
+    `§eSurvival§r  require_table=${onOff(req)}  ${mark("formidibomb.survival.require_table")}`,
+    `§eSurvival§r  remove_table=${onOff(rm)}  ${mark("formidibomb.survival.remove_table")}`,
+    "",
+    `§bNon-Survival§r  explosion_on_break=${onOff(boom)}  ${mark("formidibomb.non_survival.spawn_explosion_on_break")}`,
+    `§bNon-Survival§r  durability_per_check=${dmg}  ${mark("formidibomb.non_survival.durability_per_check")}`
+  ].join("\n");
+}
+
+function FormFormidibombHub(player){
+  const form=new ActionFormData().title("§6Formidibomb§r").body(
+    "§fWhat it does§r\n"+
+    "• In Survival: primes a bomb near a crafting table (or at player, depending on config).\n"+
+    "• In non-survival: the item takes durability damage and can trigger an explosion entity on break.\n\n"+
+    "§fCurrent values§r\n"+formidibombSummaryLines()+"\n\n"+backHint()
+  )
+  .button("§fEdit§r", icon("textures/blocks/redstone_lamp"))
+  .button("§cReset Formidibomb Overrides§r", icon("textures/blocks/tnt"))
+  .button("§fBack§r", icon("textures/blocks/barrier"));
+
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===2) return FormMechanicsHub(player);
+    if(r.selection===0) return FormFormidibombEdit(player);
+    if(r.selection===1){ Config.resetPrefix("formidibomb."); return FormFormidibombHub(player); }
+  }).catch(()=>{});
+}
+
+function FormFormidibombEdit(player){
+  // Sliders are clamped in the script; these are just UI ranges.
+  new ModalFormData().title("§6Formidibomb — Config§r")
+    .slider("Check interval (ticks)",1,200,1,num("formidibomb.check_interval",20))
+    .slider("Crafting table search radius",1,16,1,num("formidibomb.crafting_table_radius",6))
+    .slider("Crafting table Y range (±)",0,16,1,num("formidibomb.crafting_table_y_range",4))
+    .toggle("Survival: require crafting table",Config.get("formidibomb.survival.require_table",false)===true)
+    .toggle("Survival: remove crafting table when used",Config.get("formidibomb.survival.remove_table",true)!==false)
+    .toggle("Non-survival: spawn explosion entity on break",Config.get("formidibomb.non_survival.spawn_explosion_on_break",true)!==false)
+    .slider("Non-survival: durability damage per check",0,10,1,num("formidibomb.non_survival.durability_per_check",1))
+    .show(player).then(r=>{
+      if(r.canceled) return FormFormidibombHub(player);
+      const v=r.formValues;
+      Config.set("formidibomb.check_interval",Math.max(1,Math.floor(v[0])));
+      Config.set("formidibomb.crafting_table_radius",Math.max(1,Math.floor(v[1])));
+      Config.set("formidibomb.crafting_table_y_range",Math.max(0,Math.floor(v[2])));
+      Config.set("formidibomb.survival.require_table",!!v[3]);
+      Config.set("formidibomb.survival.remove_table",!!v[4]);
+      Config.set("formidibomb.non_survival.spawn_explosion_on_break",!!v[5]);
+      Config.set("formidibomb.non_survival.durability_per_check",Math.max(0,Math.floor(v[6])));
+      notifyPlayerSaved(player, "Formidibomb config saved");
+      FormFormidibombHub(player);
+    }).catch(()=>FormFormidibombHub(player));
 }
 
 

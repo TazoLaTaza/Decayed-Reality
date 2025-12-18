@@ -161,7 +161,6 @@ system.runInterval(()=>{
   if(c.cmd.enabled) for(const w of (cache.commandedWithers||[])){
     if(!w||!w.isValid?.()) continue;
     if(c.cmd.gate) try{ const m=w.getComponent("minecraft:mark_variant")?.value ?? 0; if(m<c.cmd.min||m>c.cmd.max) continue; }catch{ continue; }
-    moving.push(w);
   }
   if(!moving.length){ t+=c.wave.time; return; }
 

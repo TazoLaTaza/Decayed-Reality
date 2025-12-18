@@ -527,7 +527,7 @@ export const StormAI = {
                   includePassableBlocks: false,
                 });
 
-                if (hit?.block?.location) {
+                    if (hit?.block?.location) {
                   const hLoc = hit.block.location;
                   const hDx = hLoc.x - sLoc.x,
                     hDy = hLoc.y - sLoc.y,
@@ -536,10 +536,12 @@ export const StormAI = {
 
                   // only "real" cover (closer than player), not the floor behind them
                   if (hitDist < d - 2.5) {
-                    storm.dimension.createExplosion(hLoc, 5, {
-                      breaksBlocks: true,
-                      source: storm,
-                    });
+                        if (this.canExplode(storm)) {
+                          storm.dimension.createExplosion(hLoc, 5, {
+                            breaksBlocks: true,
+                            source: storm,
+                          });
+                        }
                   }
                 }
               }
@@ -643,14 +645,16 @@ export const StormAI = {
 
   unstick(storm) {
     try {
-      storm.dimension.createExplosion(
-        storm.location,
-        this.UNSTICK_EXPLOSION_RADIUS,
-        {
-          breaksBlocks: true,
-          source: storm,
-        }
-      );
+      if (this.canExplode(storm)) {
+        storm.dimension.createExplosion(
+          storm.location,
+          this.UNSTICK_EXPLOSION_RADIUS,
+          {
+            breaksBlocks: true,
+            source: storm,
+          }
+        );
+      }
     } catch {}
   },
 
@@ -668,6 +672,31 @@ export const StormAI = {
     return l === 0
       ? { x: 0, y: 0, z: 0 }
       : { x: v.x / l, y: v.y / l, z: v.z / l };
+  },
+
+  // Returns numeric skin id if present, otherwise null
+  getSkinId(entity) {
+    try {
+      const comp = entity.getComponent("minecraft:skin_id");
+      if (!comp) return null;
+      const v = comp.value ?? comp;
+      return typeof v === "number" ? v : Number(v);
+    } catch {
+      return null;
+    }
+  },
+
+  // Determine whether this entity is allowed to create explosions.
+  // Prevent explosions for ender dragon or wither storm when skin_id === 2.
+  canExplode(entity) {
+    try {
+      const tid = entity?.typeId ?? "";
+      if (tid === "minecraft:ender_dragon" || tid === "decayed:wither_storm") {
+        const sid = this.getSkinId(entity);
+        if (sid === 2) return false;
+      }
+    } catch {}
+    return true;
   },
 
   getNearestPlayer(entity) {

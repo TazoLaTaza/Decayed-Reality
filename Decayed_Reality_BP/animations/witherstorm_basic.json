@@ -28,6 +28,16 @@
 				]
 			}
 		},
+			"animation.wither_storm.star_drop": {
+			"animation_length": 10.0,
+			"loop": false,
+			"timeline": {
+				"9.5": [
+				     "/execute as @e[family=main_wither_storm] run give @p decayed:wither_star",
+					"/execute as @e[family=main_wither_storm] run particle decayed:eye_broken"
+				]
+			}
+		},
 		"animation.wither_storm.storm_death": {
 			"animation_length": 10.0,
 			"loop": false,
@@ -92,9 +102,7 @@
 					"/summon decayed:flesh_deposit ~ ~ ~-1"
 				],
 				"9.5": [
-					"/camera @a[r=255] fade time 0.2 0.4 4 color 255 255 255",
-				     "/give @p decayed:wither_star",
-					"/execute as @p run particle decayed:eye_broken"
+					"/camera @a[r=255] fade time 0.2 0.4 4 color 255 255 255"
 				]
 			}
 		},
@@ -127,12 +135,12 @@
 					"/summon ender_dragon ^-30^40^40 facing ^^^60 decayed:play_dead_severed_right dead_sr"
 				],
 				"2.0": [
-					"/structure load mystructure:fake_death_structure ~-13 ~-17 ~-29 180_degrees",
-					"/setblock ~-13 ~7 ~-29 decayed:command_block"
+					"/structure load mystructure:fake_death_structure ~-13 ~-15 ~-28 180_degrees",
+					"/setblock ~-13 ~20 ~-29 decayed:command_block"
 				],
 				"15.0": [
 					"/execute as @a run music stop 3",
-					"/music queue record.order_of_the_stone 1 1 play_once"
+					"/execute at @a run music queue music.tension_far_twisted_order 1 5 play_once"
 				]
 			},
 			"animation_length": 15.1,
@@ -144,12 +152,15 @@
 					"/execute as @a run music stop 3",
 					"/playsound block.command_block_activates @a ~~~"
 				],
+				"0.2": [
+					"/summon decayed:command_block_visuals ~-13 ~20 ~-29"
+				],
 				"1.5": [
-					"/playsound ambience.storm_rise @a[r=300]"
+					"/playsound ambience.storm_rise @a[r=300]",
+					"/event entity @e[type=decayed:command_block_visuals] ParticleAwake"
 				],
 				"10.7": [
-					"/camerashake add @a 2 1 positional",
-					"/event entity @e[type=decayed:command_block_visuals] ParticleAwake"
+					"/camerashake add @a 2 1 positional"
 				],
 				"11.7": [
 					"/camerashake add @a 1 1 positional"
@@ -173,7 +184,9 @@
 					"/event entity @e[family=main_wither_storm] decayed:play_dead_revive"
 				],
 				"37.5": [
-					"/camerashake add @a 0.5 1 positional"
+					"/camerashake add @a 0.5 1 positional",
+					"/event entity @e[name=dead_sl] decayed:play_dead_revive",
+					"/event entity @e[name=dead_sr] decayed:play_dead_revive"
 				],
 				"38.5": [
 					"/camerashake add @a 0.2 1 positional"
@@ -182,11 +195,10 @@
 					"/camerashake add @a 1 21 positional",
 				"/fill ~-10 ~-3 ~-9 ~15 ~24 ~10 air replace minecraft:command_block"
 				],
-				"60.8": [
+				"60.7": [
+				"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255",
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
-					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
-					"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255",
-					"/event entity @s decayed:devour_phase1"
+					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish"
 				]
 			},
 			"animation_length": 70,

@@ -162,10 +162,6 @@
 				},
 				"minecraft:behavior.look_at_entity": {
 					"priority": 7,
-										  "look_time": [
-    5,
-    8
-  ],
     "probability": 0.5,
   "filters": {
     "test": "is_family",

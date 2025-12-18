@@ -9,6 +9,7 @@
 			"animations": {
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_death": "animation.wither_storm.storm_death",
+				"star_drop": "animation.wither_storm.star_drop",
 				"playdead_c": "controller.animation.wither_storm.playdead",
 				"playdead": "animation.witherstorm.playdead",
 				"wakeup": "animation.witherstorm.wakeup",
@@ -23,6 +24,9 @@
 					},
 					{
 						"storm_death": "!query.is_alive"
+					},
+					{
+						"storm_death": "!query.is_alive && ( !query.variant == 14 || !query.variant == 15 )"
 					},
 					{
 						"devour_head_spawn": "query.variant == 16"
@@ -1863,7 +1867,7 @@
 						"filters": {
 							"test": "is_variant",
 							"operator": "==",
-							"value": 13
+							"value": 16
 						},
 						"set_property": {
 							"decayed:storm_phases": "phase_devour"
@@ -1872,8 +1876,8 @@
 							"component_groups": [
 								"decayed:storm_gravity_off",
 								"decayed:storm_head_spawn",
-								"decayed:wither_storm_entity",
-								"decayed:devour_phase1"
+								"decayed:devour_phase1",
+								"decayed:wither_storm_entity"
 							]
 						},
 						"remove": {
@@ -2215,10 +2219,7 @@
 					"command": [
 						"tag @s add splitted",
 						"tag @s add big",
-						"playsound ambience.storm_rise2 @a",
-						"summon decayed:severed_config ~ ~ ~ ~ ~ s_l",
-						"summon decayed:severed_config ~ ~ ~ ~ ~ s_r",
-						"summon decayed:severed_config ~ ~ ~ ~ ~ direction"
+						"playsound ambience.storm_rise2 @a"
 					]
 				},
 				"add": {
