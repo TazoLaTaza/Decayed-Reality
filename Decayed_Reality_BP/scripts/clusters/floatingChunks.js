@@ -9,20 +9,25 @@ const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), F=(a,b)=>a+Math.random()*(b-
 const IGN=new Set(["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"]);
 
 const CFG={
-  T:1,              // tick loop (don’t touch)
-  EVERY:60,          // 3 seconds
-  GROUPS:5,          // 5 multiclusters per wave
+  T:2,            // loop tick
+  EVERY:60,        // 3 seconds
+  GROUPS:5,        // 5 multiclusters per wave per storm entity
 
   SCAN_R:26, SCAN_D:140, TRIES:650,
 
   ASM_H:42, RISE_H:10,
   RISE_S:0.55, ASM_S:0.45,
 
-  // BIG multiclusters:
-  CHILD_MIN:10, CHILD_MAX:18,
-  GROUP_RADIUS:5.5,          // BIG disk radius
-  GROUP_RING:9.0,            // leaders around center
-  YJ:0.35
+  // BIG multiclusters
+  CHILD_MIN:12, CHILD_MAX:20,
+
+  // leader ring around center
+  LEADER_RING:9.0,
+
+
+  TORUS_R:6.8,          // major radius (size of circle)
+  TORUS_T:2.4,          // tube thickness (3D depth)
+  TORUS_J:0.35          // random jitter
 };
 
 let tick=0, force=false;
@@ -32,18 +37,17 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
   if(ev.id==="decayed:force_chunks"){force=true; tick=CFG.EVERY;}
 });
 
-function getStorm(){
+function getStorms(){
   let list=[];
   try{ list=O.getEntities({ families:["main_wither_storm"] })||[]; }catch{ list=[]; }
-  for(const e of list) if(e?.isValid?.()) return e;
-  return null;
+  return list.filter(e=>e?.isValid?.());
 }
 
-function pickBlocksAround(stormLoc, needed){
-  const out=[], y0=Math.floor(stormLoc.y);
+function pickBlocksAround(loc, needed){
+  const out=[], y0=Math.floor(loc.y);
   for(let k=0;k<CFG.TRIES && out.length<needed;k++){
     const ang=Math.random()*TAU, r=Math.random()*CFG.SCAN_R;
-    const bx=Math.floor(stormLoc.x+Math.cos(ang)*r), bz=Math.floor(stormLoc.z+Math.sin(ang)*r);
+    const bx=Math.floor(loc.x+Math.cos(ang)*r), bz=Math.floor(loc.z+Math.sin(ang)*r);
     for(let dy=0;dy<CFG.SCAN_D;dy++){
       const y=y0-dy; if(y<-64) break;
       try{
@@ -66,30 +70,44 @@ function spawnFromBlock(block,typeId,target){
   }catch{ return null; }
 }
 
+// 3D circle offsets: torus (donut) around the leader
+function torusOffset(k, total){
+  const a=(k/Math.max(1,total))*TAU + F(-CFG.TORUS_J,CFG.TORUS_J); // around ring
+  const b=Math.random()*TAU;                                      // around tube
+  const Rm=F(0.75,1.0)*CFG.TORUS_R;                               // major radius variance
+  const rt=F(0.35,1.0)*CFG.TORUS_T;                               // tube radius variance
+
+  const cosA=Math.cos(a), sinA=Math.sin(a);
+  const cosB=Math.cos(b), sinB=Math.sin(b);
+
+  // torus in XZ plane, with real Y thickness:
+  // xz distance = (Rm + rt*cosB), y = rt*sinB
+  const x = cosA * (Rm + rt*cosB);
+  const y = rt * sinB;
+  const z = sinA * (Rm + rt*cosB);
+
+  // small extra noise so it doesn’t look “perfect CAD”
+  return { x: x + F(-0.25,0.25), y: y + F(-0.20,0.20), z: z + F(-0.25,0.25) };
+}
+
 function spawnGroup(potential, center, gi){
   if(!potential.length) return;
 
-  // leader target around center
   const ang=(gi/CFG.GROUPS)*TAU + F(-0.25,0.25);
-  const lt={ x:center.x+Math.cos(ang)*CFG.GROUP_RING, y:center.y+F(-0.6,0.6), z:center.z+Math.sin(ang)*CFG.GROUP_RING };
+  const lt={ x:center.x+Math.cos(ang)*CFG.LEADER_RING, y:center.y+F(-0.6,0.6), z:center.z+Math.sin(ang)*CFG.LEADER_RING };
 
-  // leader
   const b=potential.pop(); if(!b) return;
   const leader=spawnFromBlock(b,b.typeId,lt);
   if(!leader) return;
 
-  // children
   let kids=R(CFG.CHILD_MIN, CFG.CHILD_MAX);
   kids=Math.min(kids, potential.length);
 
   for(let k=0;k<kids;k++){
     const b2=potential.pop(); if(!b2) break;
-
-    const a=(k/Math.max(1,kids))*TAU + F(-0.35,0.35);
-    const rr=F(0.55,1.0)*CFG.GROUP_RADIUS;
-    const off={ x:Math.cos(a)*rr, y:F(-CFG.YJ,CFG.YJ), z:Math.sin(a)*rr };
-
+    const off=torusOffset(k, kids);
     const ct={ x:lt.x+off.x, y:lt.y+off.y, z:lt.z+off.z };
+
     const child=spawnFromBlock(b2,b2.typeId,ct);
     if(!child) continue;
 
@@ -98,42 +116,40 @@ function spawnGroup(potential, center, gi){
   }
 }
 
-// MAIN
 system.runInterval(()=>{
   tick++;
 
-  const storm=getStorm();
-  if(!storm && !force) return;
-
-  const sLoc=(storm?.location)||{x:0,y:80,z:0};
+  const storms=getStorms();
+  if(!storms.length && !force) return;
 
   // spawn wave every 3s
   if(tick>=CFG.EVERY){
     tick=0; force=false;
 
-    // Center point where chunks assemble
-    const center={ x:sLoc.x, y:sLoc.y+CFG.ASM_H, z:sLoc.z };
+    const targets=storms.length?storms:[{location:{x:0,y:80,z:0}}];
 
-    // We want 5 groups, each 1 leader + ~10–18 kids.
-    const minNeeded=CFG.GROUPS*(1+CFG.CHILD_MIN);
-    const maxNeeded=CFG.GROUPS*(1+CFG.CHILD_MAX);
+    for(const st of targets){
+      const sLoc=st.location;
+      const center={ x:sLoc.x, y:sLoc.y+CFG.ASM_H, z:sLoc.z };
 
-    // Grab enough blocks; if not enough, it’ll just spawn fewer kids.
-    const potential=pickBlocksAround(sLoc, maxNeeded*2);
-    // randomize by pop order
-    for(let i=potential.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      const tmp=potential[i]; potential[i]=potential[j]; potential[j]=tmp;
-    }
+      // enough for 5 groups with max kids
+      const need=CFG.GROUPS*(1+CFG.CHILD_MAX);
+      const potential=pickBlocksAround(sLoc, need*3);
 
-    // Spawn 5 multiclusters (leaders + children)
-    for(let g=0; g<CFG.GROUPS; g++){
-      if(potential.length<2) break;
-      spawnGroup(potential, center, g);
+      // shuffle
+      for(let i=potential.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        const tmp=potential[i]; potential[i]=potential[j]; potential[j]=tmp;
+      }
+
+      for(let g=0; g<CFG.GROUPS; g++){
+        if(potential.length<2) break;
+        spawnGroup(potential, center, g);
+      }
     }
   }
 
-  // Animate: rise -> assemble -> freeze
+  // animate rise -> assemble
   if(!anim.size) return;
   for(const [e,d] of anim){
     try{

@@ -188,47 +188,43 @@ system.runInterval(() => {
 
     const isItem = c.typeId === "minecraft:item"; // Identify item entities
 
-    // ========= CHILD FOLLOW (NO SHEAR REQUIRED) =========
-    if (c.hasTag("cluster_child")) {
-      const rel = clusterHierarchy?.get?.(c.id);
-      const lid = rel?.leaderId ?? rel?.leader?.id;
+// ===== CHILD FOLLOW + COMPRESSION (runs even if not sheared) =====
+if (c.hasTag("cluster_child")) {
+  const rel = clusterHierarchy?.get?.(c.id);
+  if (rel) {
+    const leader = rel.leader;
+    if (leader && leader.isValid?.()) {
+      const lLoc = leader.location;
 
-      if (lid && consumedLeaderIds.has(lid)) {
-        try { clusterHierarchy?.delete?.(c.id); } catch {}
-        try { c.remove(); } catch {}
-        continue;
-      }
+      // leader distance to vortex core
+      const dx = sLoc.x - lLoc.x, dy = vortexY - lLoc.y, dz = sLoc.z - lLoc.z;
+      const lDist = Math.sqrt(dx*dx + dy*dy + dz*dz);
 
-      if (rel && lid) {
-        let leader = rel.leader;
-        if (!leader || !leader.isValid?.()) leader = byId.get(lid);
-        if (leader && leader.isValid?.()) {
-          rel.leader = leader;
-          rel.leaderId = lid;
-          try {
-            const l = leader.location, o = rel.offset;
-            c.teleport({ x: l.x + o.x, y: l.y + o.y, z: l.z + o.z });
-            c.clearVelocity?.();
-          } catch {}
-          continue;
-        }
-      }
+      // start shrinking from here (bigger = earlier tightening)
+      const start = Math.max(collapseStart, 30);
+      // by this distance children are basically merged into the leader
+      const end = 2.5;
 
-      // Orphan child => detach
-      try { clusterHierarchy?.delete?.(c.id); } catch {}
+      // k=1 far away, k->0 near core
+      let k = clamp((lDist - end) / (start - end), 0, 1);
+      // smoothstep (prevents popping)
+      k = k * k * (3 - 2 * k);
+
+      const off = rel.offset;
+      const target = {
+        x: lLoc.x + off.x * k,
+        y: lLoc.y + off.y * k,
+        z: lLoc.z + off.z * k
+      };
+
+      try { c.teleport(target); c.clearVelocity?.(); } catch {}
+      continue;
+    } else {
+      try { clusterHierarchy.delete(c.id); } catch {}
       try { c.removeTag("cluster_child"); } catch {}
     }
-
-    // Gate: only sheared clusters are pulled (leaders only)
-    // ITEMS are always pulled
-    if (!isItem) {
-        let hasSheared = false;
-        try {
-          hasSheared = c.hasComponent?.("minecraft:is_sheared") === true;
-          if (!hasSheared) hasSheared = !!c.getComponent?.("minecraft:is_sheared");
-        } catch {}
-        if (!hasSheared) continue;
-    }
+  }
+}
 
     const cLoc = c.location;
 
