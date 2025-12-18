@@ -57,12 +57,20 @@
                 "minecraft:instant_despawn": {
                     "remove_child_entities": false
                 }
+            },
+             "ParticleAwake": {
+                "minecraft:is_sheared": {}
             }
         },
         "events": {
             "instant_despawn": {
                 "add": {
                     "component_groups": [ "instant_despawn" ]
+                }
+            },
+         "ParticleAwake": {
+                "add": {
+                    "component_groups": [ "ParticleAwake" ]
                 }
             }
         }

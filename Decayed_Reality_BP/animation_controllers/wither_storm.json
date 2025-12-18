@@ -24,10 +24,10 @@
                 "detect": {
                     "transitions": [
                         {
-                            "wakeup": "query.life_time > 180 || query.is_sheared"
+                            "wakeup": "query.life_time > 580 || query.is_sheared"
                         },
                         {
-                            "detect2": "query.life_time <= 180 && !query.is_sheared"
+                            "detect2": "query.life_time <= 580 && !query.is_sheared"
                         }
                     ],
                     "on_entry": [

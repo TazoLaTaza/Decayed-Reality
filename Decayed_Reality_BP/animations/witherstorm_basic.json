@@ -125,7 +125,8 @@
 				],
 				"2.0": [
 					"/playsound ambience.storm_fall @a[r=500]",
-					"/structure load mystructure:fake_death_structure ~-13 ~-17 ~-29 180_degrees"
+					"/structure load mystructure:fake_death_structure ~-13 ~-17 ~-29 180_degrees",
+					"/setblock ~-13 ~-17 ~-29 decayed:command_block"
 				],
 				"15.0": [
 					"/execute as @a run music stop 3",
@@ -146,7 +147,7 @@
 				],
 				"10.7": [
 					"/camerashake add @a 2 1 positional",
-					"/tag @e[type=misc:command_block_effect] add ParticleAwake"
+					"/event entity @e[type=decayed:command_block_visuals] ParticleAwake"
 				],
 				"11.7": [
 					"/camerashake add @a 1 1 positional"
@@ -161,8 +162,7 @@
 					"/camerashake add @a 0.2 1 positional"
 				],
 				"35.5": [
-					"/camerashake add @a 2 1 positional",
-					"@s decayed:play_dead_revive"
+					"/camerashake add @a 2 1 positional"
 				],
 				"36.5": [
 					"/camerashake add @a 1 1 positional"
@@ -179,15 +179,14 @@
 				"39.6": [
 					"/camerashake add @a 1 21 positional"
 				],
-				"53.8": [
+				"60.8": [
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
 					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
-					"/camera @a[r=255] fade time 0.2 0.4 0.2 color 255 255 255",
-					"/event entity @s decayed:devour_phase1",
-					"/tp @s ~~23~"
+					"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255",
+					"/event entity @s decayed:devour_phase1"
 				]
 			},
-			"animation_length": 54,
+			"animation_length": 70,
 			"loop": false
 		},
 		"animation.witherstorm.devour_head_spawn": {
@@ -197,12 +196,14 @@
 				"78.0": [
 					"/event entity @e[tag=s_l] decayed:devour_storm_head_severed_ride_location_devour_three",
 					"/event entity @e[tag=s_r] decayed:devour_storm_head_severed_ride_location_devour_three",
-					"/event entity @e[family=main_wither_storm] decayed:devour_storm_head_ride_location_devour_three",
+					"/event entity @e[family=main_wither_storm] decayed:devour_storm_head_ride_location_devour_three"
+				],
+					"78.1": [
 					"/ride @e[tag=s_l] summon_rider decayed:storm_head",
 					"/ride @e[tag=s_r] summon_rider decayed:storm_head",
 					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
 				],
-				"79.0": [
+				"79.5": [
 					"/ride @e[tag=s_l] summon_rider decayed:storm_head",
 					"/ride @e[tag=s_r] summon_rider decayed:storm_head",
 					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"

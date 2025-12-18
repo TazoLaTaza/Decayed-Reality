@@ -30,16 +30,21 @@
 					},
 					{
 						"relocate": "query.is_alive"
+					},
+				    {
+						"activate": "query.is_sheared"
 					}
 				]
 			},
 			"animations": {
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
+				"activate": "animation.misc.command_block_particle",
 				"death": "animation.wither_admin.death",
 				"relocate": "animation.wither_admin.relocate"
 			},
 			"particle_effects": {
 				"wither_glow": "decayed:wither_glow",
+				"command_block": "decayed:command_block",
 				"death_beams_admin": "decayed:death_beams_admin",
 				"implosion_admin": "decayed:implosion_admin",
 				"death_sparks_admin": "decayed:death_admin_sparks"

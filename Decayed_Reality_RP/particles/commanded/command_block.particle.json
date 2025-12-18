@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:command_block",
 			"basic_render_parameters": {
-				"material": "particles_alpha",
+				"material": "particles_add",
 				"texture": "textures/particle/command_block"
 			}
 		},
@@ -14,14 +14,10 @@
 				"max_particles": 200
 			},
 			"minecraft:emitter_lifetime_looping": {
-				"active_time": 1
+				"active_time": 4
 			},
 			"minecraft:emitter_shape_box": {
-				"half_dimensions": [
-					1.2,
-					1.2,
-					1.2
-				],
+				"half_dimensions": [1.2, 1.2, 1.2],
 				"direction": "inwards"
 			},
 			"minecraft:particle_lifetime_expression": {
@@ -30,22 +26,22 @@
 			"minecraft:particle_initial_speed": 1,
 			"minecraft:particle_motion_dynamic": {},
 			"minecraft:particle_appearance_billboard": {
-				"size": [
-					0.015,
-					0.015
-				],
+				"size": [0.015, 0.015],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 1,
 					"texture_height": 4,
-					"uv": [
-						0,
-						"math.floor(variable.particle_random_2*4)"
-					],
-					"uv_size": [
-						1,
-						1
-					]
+					"uv": [0, "math.floor(variable.particle_random_2*4)"],
+					"uv_size": [1, 1]
+				}
+			},
+			"minecraft:particle_appearance_tinting": {
+				"color": {
+					"interpolant": "v.particle_age / v.particle_lifetime",
+					"gradient": {
+						"0.35": "#ffffffff",
+						"1.0": "#FF842BFF"
+					}
 				}
 			}
 		}
