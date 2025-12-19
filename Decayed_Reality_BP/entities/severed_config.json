@@ -5,8 +5,7 @@
 			"identifier": "decayed:severed_config",
 			"is_summonable": true,
 			"is_spawnable": false,
-			"is_experimental": true,
-			"runtime_identifier": "ender_dragon"
+			"is_experimental": true
 		},
 		"component_groups": {},
 		"components": {
@@ -17,24 +16,12 @@
 				"triggers": [
 					{
 						"cause": "all",
-						"deals_damage": false
+						"deals_damage": "no"
 					}
 				]
-			},
-			"minecraft:timer": {
-				"looping": true,
-				"time": 0.1,
-				"time_down_event": {
-					"event": "misc:timer"
-				}
 			}
 		},
 		"events": {
-			"misc:timer": {
-				"queue_command": {
-					"command": []
-				}
-			},
 			"s_l": {
 				"queue_command": {
 					"command": [

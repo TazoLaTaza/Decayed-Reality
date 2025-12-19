@@ -125,7 +125,7 @@ const DRAGON_CLUSTER_ABSORB_RADIUS = 7;
 const DEFAULT_CLUSTER_ABSORB_RADIUS = 1.5;
 
 // ---------------- Commanded Wither chase ----------------
-const CHASE_DISTANCE = 10;
+const CHASE_DISTANCE = 30;
 
 // ---------------- ENTITY HELPERS ----------------
 const hasFamily = (e, fam) => { try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(fam); } catch { return false; } };
@@ -193,7 +193,6 @@ function applyClusterGrowthAndStages(storm) {
   }
 }
 
-// New API from the newer WitherStormTick.js (handy for other systems)
 export function feedStorm(storm, amount = 1) {
   if (!storm?.isValid?.()) return;
   amount = Math.max(1, amount | 0);

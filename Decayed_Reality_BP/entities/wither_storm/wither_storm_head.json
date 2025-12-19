@@ -12,6 +12,11 @@
 			"despawn": {
 				"minecraft:instant_despawn": {}
 			},
+			"small_head": {
+				"minecraft:scale": {
+					"value": 0.8
+				}
+			},
 			"regenerate": {
 				"minecraft:spell_effects": {
 					"add_effects": [
@@ -322,6 +327,7 @@
 		},
 		"components": {
 			"minecraft:tick_world": {
+								"radius": 2,
 				"never_despawn": true
 			},
 			"minecraft:health": {
@@ -386,6 +392,13 @@
 				"remove": {
 					"component_groups": [
 						"head_inactive"
+					]
+				}
+			},
+			"small_head": {
+				"add": {
+					"component_groups": [
+						"small_head"
 					]
 				}
 			},

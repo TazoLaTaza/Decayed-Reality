@@ -45,7 +45,7 @@ const DEF={
   groups:{
     classic:{ radius:14, maxBites:4, columnHeight:3, scanDepth:40, blobRadius:1 },
     huge:{ radius:21, maxBites:6, columnHeight:3, scanDepth:48, blobRadius:2 },
-    devour:{ radius:28, maxBites:3, columnHeight:3, scanDepth:56, blobRadius:2 }
+    devour:{ radius:28, maxBites:8, columnHeight:3, scanDepth:56, blobRadius:2 }
   },
 
   ai:{

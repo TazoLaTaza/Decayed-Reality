@@ -695,6 +695,7 @@
 				"max": 5
 			},
 			"minecraft:tick_world": {
+								"radius": 2,
 				"never_despawn": true
 			},
 			"minecraft:damage_sensor": {

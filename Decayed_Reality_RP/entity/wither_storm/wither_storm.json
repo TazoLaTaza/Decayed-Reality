@@ -1,5 +1,5 @@
 {
-	"format_version": "1.10.0",
+	"format_version": "1.12.0",
 	"minecraft:client_entity": {
 		"description": {
 			"identifier": "minecraft:ender_dragon",
@@ -306,13 +306,13 @@
 						"far_p_disable": "!query.is_chested && query.is_alive && query.distance_from_camera <= 75"
 					},
 					{
-						"far_rotate": "!query.is_chested && query.skin_id == 1 || query.skin_id == 3"
+						"far_rotate": "!query.is_chested && ( query.skin_id == 1 || query.skin_id == 3 )"
 					},
 					{
 						"far_movements_c": "!query.is_chested && ( query.skin_id == 1 || query.skin_id == 3 )"
 					},
 					{
-						"far_idle": "!query.is_chested && query.skin_id == 1 || query.skin_id == 3"
+						"far_idle": "!query.is_chested && ( query.skin_id == 1 || query.skin_id == 3 )"
 					},
 					{
 						"far_spawn_devour": "query.skin_id == 3 && query.is_alive"
@@ -325,7 +325,7 @@
 						"devour_thunder": "query.skin_id==3 && query.camera_distance_range_lerp(1,1500) >= 0.1 && query.has_property('decayed:storm_cycle') == 'devour'"
 					},
 					{
-						"debris_ambience": "query.skin_id >=1"
+						"debris_ambience": "query.skin_id==1 || query.skin_id==3"
 					},
 				    {
 						"c_wind_ambience": "query.skin_id==1 || query.skin_id==3"
@@ -462,6 +462,7 @@
 			],
 		"sound_effects": {
 			"growl": "mob.wither_storm_head.growl",
+			"death": "mob.wither_storm.storm_death",
 			"snarl": "mob.wither_storm_head.snarl",
 			"roar": "mob.wither_storm_head.roar",
 			"shockwave": "mob.wither_storm.shockwave",

@@ -32,17 +32,6 @@ function hasSheared(ent) {
 }
 
 // unsupported methods are missing.
-function isSpecialCluster(ent) {
-  try {
-    return (
-      ent?.hasTag?.("cluster_child") ||
-      ent?.hasTag?.("cluster_group_child") ||
-      ent?.hasTag?.("cluster_group_leader")
-    );
-  } catch {
-    return false;
-  }
-}
 
 // ---------------- DEFAULTS (code truth) ----------------
 const DEF = {
@@ -60,6 +49,10 @@ const DEF = {
   collapseRadius: 3,
   collapseRange: 4,
 
+  childSpring: 0.09,
+  childDamp: 0.65,
+  childMaxImpulse: 0.25,
+  childMinK: 0.12,
   verticalBase: 0.05,
   verticalMaxUp: 0.03,
   verticalMaxDown: -0.22,
@@ -101,6 +94,10 @@ function reloadCfg() {
   cfg.innerRadius    = getNum("clusterPull.inner_radius", DEF.innerRadius, 0.5, 40);
   cfg.collapseRadius = getNum("clusterPull.collapse_radius", DEF.collapseRadius, 0.5, 40);
   cfg.collapseRange  = getNum("clusterPull.collapse_range", DEF.collapseRange, 1, 120);
+  cfg.childSpring     = getNum("clusterPull.child_spring", DEF.childSpring, 0.01, 1.5);
+  cfg.childDamp       = getNum("clusterPull.child_damp", DEF.childDamp, 0.0, 3.0);
+  cfg.childMaxImpulse = getNum("clusterPull.child_max_impulse", DEF.childMaxImpulse, 0.01, 2.0);
+  cfg.childMinK       = getNum("clusterPull.child_min_k", DEF.childMinK, 0.0, 0.9);
 
   cfg.verticalBase    = getNum("clusterPull.vertical_base", DEF.verticalBase, 0.0, 1.0);
   cfg.verticalMaxUp   = getNum("clusterPull.vert_max_up", DEF.verticalMaxUp, -2.0, 2.0);
@@ -212,46 +209,44 @@ system.runInterval(() => {
 
     try {
       const reqShear = !!Config.get("clusterPull.require_sheared", false);
-      if (reqShear && !isItem && !isSpecialCluster(c) && !hasSheared(c)) {
+      if (reqShear && !isItem && !hasSheared(c)) {
         continue;
       }
     } catch {}
 
-// ===== CHILD FOLLOW + COMPRESSION (runs even if not sheared) =====
-if (c.hasTag("cluster_child")) {
+// ===== CHILD FOLLOW + COMPRESSION (IMPULSE SPRING; requires sheared) =====
+if (c.hasTag?.("cluster_child")) {
   const rel = clusterHierarchy?.get?.(c.id);
-  if (rel) {
-    const leader = rel.leader;
-    if (leader && leader.isValid?.()) {
-      const lLoc = leader.location;
+  const leader = rel?.leader;
+  if (leader && leader.isValid?.()) {
+    const lLoc = leader.location, off = rel?.offset ?? { x: 0, y: 0, z: 0 };
 
-      // leader distance to vortex core
-      const dx = sLoc.x - lLoc.x, dy = vortexY - lLoc.y, dz = sLoc.z - lLoc.z;
-      const lDist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+    const dx = sLoc.x - lLoc.x, dy = vortexY - lLoc.y, dz = sLoc.z - lLoc.z;
+    const lDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-      // start shrinking from here (bigger = earlier tightening)
-      const start = Math.max(collapseStart, 30);
-      // by this distance children are basically merged into the leader
-      const end = 2.5;
+    const start = Math.max(collapseStart, 30), end = cfg.collapseRadius;
+    const den = (start - end) || 1;
+    let k = clamp((lDist - end) / den, 0, 1);
+    k = k * k * (3 - 2 * k); // smoothstep
+    if (k < cfg.childMinK) k = cfg.childMinK;
 
-      // k=1 far away, k->0 near core
-      let k = clamp((lDist - end) / (start - end), 0, 1);
-      // smoothstep (prevents popping)
-      k = k * k * (3 - 2 * k);
+    const p = c.location;
+    const target = { x: lLoc.x + off.x * k, y: lLoc.y + off.y * k, z: lLoc.z + off.z * k };
+    const v = c.getVelocity?.() ?? { x: 0, y: 0, z: 0 };
 
-      const off = rel.offset;
-      const target = {
-        x: lLoc.x + off.x * k,
-        y: lLoc.y + off.y * k,
-        z: lLoc.z + off.z * k
-      };
+    let ix = (target.x - p.x) * cfg.childSpring - v.x * cfg.childDamp;
+    let iy = (target.y - p.y) * cfg.childSpring - v.y * cfg.childDamp;
+    let iz = (target.z - p.z) * cfg.childSpring - v.z * cfg.childDamp;
 
-      try { c.teleport(target); c.clearVelocity?.(); } catch {}
-      continue;
-    } else {
-      try { clusterHierarchy.delete(c.id); } catch {}
-      try { c.removeTag("cluster_child"); } catch {}
-    }
+    const mag = Math.sqrt(ix * ix + iy * iy + iz * iz);
+    if (mag > cfg.childMaxImpulse) { const s = cfg.childMaxImpulse / (mag || 1); ix *= s; iy *= s; iz *= s; }
+    iy = clamp(iy, cfg.verticalMaxDown, cfg.verticalMaxUp);
+
+    try { c.applyImpulse({ x: ix, y: iy, z: iz }); } catch {}
+    continue;
+  } else {
+    try { clusterHierarchy?.delete?.(c.id); } catch {}
+    try { c.removeTag?.("cluster_child"); } catch {}
   }
 }
 
@@ -353,7 +348,6 @@ if (c.hasTag("cluster_child")) {
         pullMag *= 1.5;    // 3x speed
         vertScale *= 3.0;  // Lift fast
     }
-
 
     // COLLAPSE CURVE
     let collapse = 0;

@@ -135,7 +135,7 @@
 					"/summon ender_dragon ^-30^40^40 facing ^^^60 decayed:play_dead_severed_right dead_sr"
 				],
 				"2.0": [
-					"/structure load mystructure:fake_death_structure ~-13 ~-15 ~-28 180_degrees",
+					"/structure load mystructure:fake_death_structure ~-13 ~-15 ~-29 180_degrees",
 					"/setblock ~-13 ~20 ~-29 decayed:command_block"
 				],
 				"15.0": [
@@ -196,9 +196,12 @@
 				"/fill ~-10 ~-3 ~-9 ~15 ~24 ~10 air replace minecraft:command_block"
 				],
 				"60.7": [
-				"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255",
+				"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255"
+				],
+				"60.8": [
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
-					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish"
+					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
+					"/event entity @s decayed:devour_phase1"
 				]
 			},
 			"animation_length": 70,
@@ -211,16 +214,18 @@
 				"78.0": [
 					"/event entity @e[tag=s_l] decayed:devour_storm_head_severed_ride_location_devour_three",
 					"/event entity @e[tag=s_r] decayed:devour_storm_head_severed_ride_location_devour_three",
-					"/event entity @e[family=main_wither_storm] decayed:devour_storm_head_ride_location_devour_three"
+					"/event entity @e[family=main_wither_storm] decayed:devour_storm_head_ride_location_devour_three",
+					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
 				],
 					"78.1": [
-					"/ride @e[tag=s_l] summon_rider decayed:storm_head",
-					"/ride @e[tag=s_r] summon_rider decayed:storm_head",
+					"/ride @e[tag=s_l] summon_rider decayed:storm_head small_head",
+					"/ride @e[tag=s_r] summon_rider decayed:storm_head small_head",
+					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head",
 					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
 				],
 				"79.5": [
-					"/ride @e[tag=s_l] summon_rider decayed:storm_head",
-					"/ride @e[tag=s_r] summon_rider decayed:storm_head",
+					"/ride @e[tag=s_l] summon_rider decayed:storm_head small_head",
+					"/ride @e[tag=s_r] summon_rider decayed:storm_head small_head",
 					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
 				]
 			}

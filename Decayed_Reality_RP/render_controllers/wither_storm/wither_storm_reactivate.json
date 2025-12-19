@@ -34,7 +34,7 @@
 				"Texture.devour_reactivate"
 			],
 			"ignore_lighting": false,
-			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (0.4 + (0.2 * query.anim_time))",
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.2 * query.anim_time))",
 			"overlay_color": {
 				"r": 1.0,
 				"g": 0.5,
