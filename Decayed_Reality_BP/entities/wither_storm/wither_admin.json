@@ -159,15 +159,6 @@
 					"start_speed": 1,
 					"speed_when_turning": 0.001,
 					"max_turn": 0.001
-				},
-				"minecraft:behavior.look_at_entity": {
-					"priority": 7,
-    "probability": 0.5,
-  "filters": {
-    "test": "is_family",
-    "subject": "other",
-    "value": "player"
-  }
 				}
 			},
 			"decayed:stage0_cg": {

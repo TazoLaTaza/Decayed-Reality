@@ -6,8 +6,8 @@ export const cache = {
   players: [],
   dragons: [],
   commandedWithers: [],
-  s_r2: [],
-  s_l2: [],
+  s_r: [],
+  s_l: [],
   directionHelpers: []
 };
 
@@ -34,12 +34,12 @@ system.runInterval(() => {
   }
 
   try {
-    cache.s_r2 = overworld.getEntities({ tags: ["s_r2"] });
-    cache.s_l2 = overworld.getEntities({ tags: ["s_l2"] });
-    cache.directionHelpers = overworld.getEntities({ tags: ["direction"] });
+    cache.s_r = overworld.getEntities({ name: "s_r" });
+    cache.s_l = overworld.getEntities({ name: "s_l" });
+    cache.directionHelpers = overworld.getEntities({ families: ["main_wither_storm"] });
   } catch {
-    cache.s_r2 = [];
-    cache.s_l2 = [];
+    cache.s_r = [];
+    cache.s_l = [];
     cache.directionHelpers = [];
   }
 }, 20);

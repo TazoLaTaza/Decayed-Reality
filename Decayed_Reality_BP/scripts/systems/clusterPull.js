@@ -22,49 +22,61 @@ function pseudoAngleFromId(id) {
   return ((hash >>> 0) / 0xffffffff) * Math.PI * 2;
 }
 
+// Helper: detect if an entity is marked sheared
 function hasSheared(ent) {
   try {
-    if (ent.hasComponent?.("minecraft:is_sheared")) return true;
-    return !!ent.getComponent?.("minecraft:is_sheared");
+    const comp = ent.getComponent?.("minecraft:is_sheared");
+    if (!comp) return false;
+    // component may be a boolean-like or an object with `value`
+    const v = comp.value ?? comp;
+    if (typeof v === "boolean") return v;
+    return !!v;
   } catch {
     return false;
   }
 }
 
-// unsupported methods are missing.
+// Helper: cluster group/child/leader should bypass shear gating
+function isSpecialCluster(ent) {
+  try {
+    return (
+      ent?.hasTag?.("cluster_child") ||
+      ent?.hasTag?.("cluster_group_child") ||
+      ent?.hasTag?.("cluster_group_leader")
+    );
+  } catch {
+    return false;
+  }
+}
 
 // ---------------- DEFAULTS (code truth) ----------------
 const DEF = {
   cacheInterval: 8,      // ticks
-  mainInterval: 4,       // ticks
+  mainInterval: 3,       // ticks
 
-  maxPullDistance: 120,
-  basePull: 0.5,
+  maxPullDistance: 140,
+  basePull: 0.3,
   maxPull: 0.6,
   beamPull: 0.09,
 
-  farRadius: 5,
-  innerRadius: 4,
+  farRadius: 10,
+  innerRadius: 5,
 
-  collapseRadius: 3,
-  collapseRange: 4,
+  collapseRadius: 4,
+  collapseRange: 10,
 
-  childSpring: 0.09,
-  childDamp: 0.65,
-  childMaxImpulse: 0.25,
-  childMinK: 0.12,
-  verticalBase: 0.05,
-  verticalMaxUp: 0.03,
+  verticalBase: 0.01,
+  verticalMaxUp: 0.02,
   verticalMaxDown: -0.22,
-  verticalSmooth: 0.12,
+  verticalSmooth: 0.05,
 
   // Storm multiplier (dragon skin 1/3 gets boost)
-  dragonMult: 4.0,
+  dragonMult: 3.0,
   defaultMult: 1.0,
 
   // Singularity logic
-  eventHorizon: 2.5,       // dist < 2.5 => consume
-  hyperStart: 8.0,
+  eventHorizon: 1.5,       // dist < 4.0 => consume
+  hyperStart: 3.0,
   hyperOrbitKill: 5.0,
   hyperPullMult: 1.5,
   hyperVertMult: 1.5,
@@ -94,10 +106,6 @@ function reloadCfg() {
   cfg.innerRadius    = getNum("clusterPull.inner_radius", DEF.innerRadius, 0.5, 40);
   cfg.collapseRadius = getNum("clusterPull.collapse_radius", DEF.collapseRadius, 0.5, 40);
   cfg.collapseRange  = getNum("clusterPull.collapse_range", DEF.collapseRange, 1, 120);
-  cfg.childSpring     = getNum("clusterPull.child_spring", DEF.childSpring, 0.01, 1.5);
-  cfg.childDamp       = getNum("clusterPull.child_damp", DEF.childDamp, 0.0, 3.0);
-  cfg.childMaxImpulse = getNum("clusterPull.child_max_impulse", DEF.childMaxImpulse, 0.01, 2.0);
-  cfg.childMinK       = getNum("clusterPull.child_min_k", DEF.childMinK, 0.0, 0.9);
 
   cfg.verticalBase    = getNum("clusterPull.vertical_base", DEF.verticalBase, 0.0, 1.0);
   cfg.verticalMaxUp   = getNum("clusterPull.vert_max_up", DEF.verticalMaxUp, -2.0, 2.0);
@@ -136,19 +144,11 @@ system.runInterval(() => {
   if (system.currentTick % cfg.cacheInterval !== 0) return;
   const dim = world.getDimension("overworld");
 
-  // Find a storm to use as location for item search
-  const stormsForItems = dim.getEntities({ families: ["wither_storm"] });
-  let itemEntities = [];
-  if (stormsForItems.length > 0) {
-      const mainStorm = stormsForItems[0]; // Use first storm found for location
-      itemEntities = dim.getEntities({ type: "item", location: mainStorm.location, maxDistance: 120 });
+  try {
+    cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" });
+  } catch {
+    cache.shakingClusters = [];
   }
-
-  try { 
-    const clusters = dim.getEntities({ type: "decayed:cluster" });
-    cache.shakingClusters = [...clusters, ...itemEntities]; 
-  }
-  catch { cache.shakingClusters = []; }
 }, 1);
 
 // ---------------- MAIN VORTEX ----------------
@@ -172,7 +172,7 @@ system.runInterval(() => {
       const skin = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
       if (skin === 1 || skin === 3) stormMult = cfg.dragonMult;
     } else if (mainStorm.typeId === "decayed:commanded_wither") {
-      stormMult = 2.5; // Buff commanded wither pull (was 1.0)
+      stormMult = 2; // Buff commanded wither pull (was 1.0)
     }
   } catch {}
 
@@ -183,7 +183,12 @@ system.runInterval(() => {
     else if (mainStorm.typeId === "decayed:commanded_wither") vortexY = sLoc.y - 0.5;
   } catch {}
 
-  const collapseStart = cfg.farRadius + cfg.collapseRange;
+  // Allow a larger collapse range when the main storm is an Ender Dragon
+  let collapseRangeActual = cfg.collapseRange;
+  try {
+    if (mainStorm.typeId === "minecraft:ender_dragon") collapseRangeActual = cfg.collapseRange * 3;
+  } catch {}
+  const collapseStart = cfg.farRadius + collapseRangeActual;
 
   // Build quick lookup maps once per tick
   const byId = new Map();
@@ -199,32 +204,33 @@ system.runInterval(() => {
       arr.push(cid);
     }
   } catch {}
-
-  const consumedLeaderIds = new Set();
-
   for (const c of clusters) {
     if (!c || !c.isValid?.()) continue;
 
-    const isItem = c.typeId === "minecraft:item"; // Identify item entities
+    // Items are intentionally ignored. Only decayed:cluster entities participate.
+    if (c.typeId === "minecraft:item") continue;
 
+    // If the pack requires shearing, skip non-special, non-item clusters that are not sheared.
     try {
       const reqShear = !!Config.get("clusterPull.require_sheared", false);
-      if (reqShear && !isItem && !hasSheared(c)) {
-        continue;
-      }
+      if (reqShear && !isItem && !isSpecialCluster(c) && !hasSheared(c)) continue;
     } catch {}
 
-// ===== CHILD FOLLOW + COMPRESSION (IMPULSE SPRING; requires sheared) =====
-if (c.hasTag?.("cluster_child")) {
+// ===== CHILD FOLLOW + COMPRESSION (soft spring via impulse) =====
+if (c.hasTag("cluster_child")) {
   const rel = clusterHierarchy?.get?.(c.id);
   const leader = rel?.leader;
   if (leader && leader.isValid?.()) {
-    const lLoc = leader.location, off = rel?.offset ?? { x: 0, y: 0, z: 0 };
+    const lLoc = leader.location;
+    const off = rel?.offset ?? { x: 0, y: 0, z: 0 };
 
+    // leader distance to vortex core
     const dx = sLoc.x - lLoc.x, dy = vortexY - lLoc.y, dz = sLoc.z - lLoc.z;
     const lDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-    const start = Math.max(collapseStart, 30), end = cfg.collapseRadius;
+    // k=1 far away, k -> 0 near core (but never fully zero to avoid stack jitter)
+    const start = Math.max(collapseStart, 30);
+    const end = cfg.collapseRadius;
     const den = (start - end) || 1;
     let k = clamp((lDist - end) / den, 0, 1);
     k = k * k * (3 - 2 * k); // smoothstep
@@ -234,20 +240,25 @@ if (c.hasTag?.("cluster_child")) {
     const target = { x: lLoc.x + off.x * k, y: lLoc.y + off.y * k, z: lLoc.z + off.z * k };
     const v = c.getVelocity?.() ?? { x: 0, y: 0, z: 0 };
 
+    // spring-damper impulse: (error * spring) - (vel * damp)
     let ix = (target.x - p.x) * cfg.childSpring - v.x * cfg.childDamp;
     let iy = (target.y - p.y) * cfg.childSpring - v.y * cfg.childDamp;
     let iz = (target.z - p.z) * cfg.childSpring - v.z * cfg.childDamp;
 
     const mag = Math.sqrt(ix * ix + iy * iy + iz * iz);
-    if (mag > cfg.childMaxImpulse) { const s = cfg.childMaxImpulse / (mag || 1); ix *= s; iy *= s; iz *= s; }
+    if (mag > cfg.childMaxImpulse) {
+      const s = cfg.childMaxImpulse / (mag || 1);
+      ix *= s; iy *= s; iz *= s;
+    }
     iy = clamp(iy, cfg.verticalMaxDown, cfg.verticalMaxUp);
 
     try { c.applyImpulse({ x: ix, y: iy, z: iz }); } catch {}
     continue;
-  } else {
-    try { clusterHierarchy?.delete?.(c.id); } catch {}
-    try { c.removeTag?.("cluster_child"); } catch {}
   }
+
+  // missing leader -> stop being a child
+  try { clusterHierarchy?.delete?.(c.id); } catch {}
+  try { c.removeTag?.("cluster_child"); } catch {}
 }
 
     const cLoc = c.location;
@@ -261,8 +272,7 @@ if (c.hasTag?.("cluster_child")) {
     if (!dist || dist > cfg.maxPullDistance) continue;
 
     // EVENT HORIZON (consume + CREDIT GROWTH)
-    // ITEMS get a larger hitboz (6.0) to ensure they are cleaned up fast.
-    const killDist = isItem ? 6.0 : 4.0; // Cluster kill radius now 4.0 (was 2.5)
+    const killDist = cfg.eventHorizon;
 
     if (dist < killDist) {
       const lid = c.id;
@@ -271,7 +281,6 @@ if (c.hasTag?.("cluster_child")) {
 
       try { feedStorm(mainStorm, feedN); } catch {}
 
-      consumedLeaderIds.add(lid);
       try { c.remove(); } catch {}
       if (kids?.length) {
         for (const cid of kids) {
@@ -341,14 +350,6 @@ if (c.hasTag?.("cluster_child")) {
       }
     }
     
-    // ITEM OVERRIDE: INSTANT SUCTION
-    if (isItem) {
-        orbitW = 0;        // No orbit, straight line
-        radialW = 1.0;     // Pure radial pull
-        pullMag *= 1.5;    // 3x speed
-        vertScale *= 3.0;  // Lift fast
-    }
-
     // COLLAPSE CURVE
     let collapse = 0;
     if (dist < collapseStart) {

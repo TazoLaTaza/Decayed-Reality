@@ -25,7 +25,7 @@
 			"s_l": {
 				"queue_command": {
 					"command": [
-						"tag @s add s_l2",
+						"tag @s add s_l",
 						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_left s_l"
 					]
 				}
@@ -33,7 +33,7 @@
 			"s_r": {
 				"queue_command": {
 					"command": [
-						"tag @s add s_r2",
+						"tag @s add s_r",
 						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_right s_r"
 					]
 				}
@@ -41,14 +41,14 @@
 			"emergency_s_l": {
 				"queue_command": {
 					"command": [
-						"tag @s add s_l2"
+						"tag @s add s_l"
 					]
 				}
 			},
 			"emergency_s_r": {
 				"queue_command": {
 					"command": [
-						"tag @s add s_r2"
+						"tag @s add s_r"
 					]
 				}
 			},

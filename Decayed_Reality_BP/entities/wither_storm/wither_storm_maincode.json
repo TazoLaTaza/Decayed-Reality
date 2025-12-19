@@ -20,7 +20,7 @@
 			"scripts": {
 				"animate": [
 					{
-						"storm_birth": "query.skin_id >= 1 && query.is_alive && query.is_chested"
+						"storm_birth": "query.skin_id == 1 && query.is_alive && query.is_chested"
 					},
 					{
 						"storm_death": "!query.is_alive"
@@ -2245,9 +2245,8 @@
 					"command": [
 						"tag @s add splitted",
 						"tag @s add big",
-						"summon decayed:severed_config ~ ~ ~ ~ ~ s_l",
-						"summon decayed:severed_config ~ ~ ~ ~ ~ s_r",
-						"summon decayed:severed_config ~ ~ ~ ~ ~ direction",
+						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_left s_l",
+						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_right s_r",
 						"playsound ambience.storm_rise2 @a"
 					]
 				},

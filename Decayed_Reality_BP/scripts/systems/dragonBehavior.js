@@ -1,9 +1,11 @@
 // dragonBehavior_merged — OLD priority + new upgrades (configs + group follow + optional mark gate)
 
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
+
+const overworld = world.getDimension("overworld");
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const num=(k,d)=>{const v=Config.get(k,d),x=typeof v==="number"?v:Number(v);return Number.isFinite(x)?x:d;};
@@ -21,11 +23,15 @@ const DEF={
   refresh:40, enabled:true,
   side:{enabled:true,tick:2,ax:10,ay:3.5,az:10,fxB:0.006,fxR:0.006,fyB:0.004,fyR:0.004,fzB:0.006,fzR:0.006},
   wave:{enabled:true,stretch:6,time:0.5,immune:400,yawDrift:0.0002},
-  pursue:{enabled:true,tick:2,cache:20,max:90,stop:50,cmdStop:25,roamR:44,roamS:0.22,roamCorr:0.03,move:0.36,rot:0.7,rageStop:100,force:120,hoverA:12,hoverG:0.05,hoverC:0.4},
+  pursue:{enabled:true,tick:2,cache:20,max:90,stop:50,cmdStop:12,roamR:44,roamS:0.22,roamCorr:0.03,move:0.36,rot:0.7,rageStop:100,force:120,hoverA:12,hoverG:0.05,hoverC:0.4},
   group:{enabled:true,r:120,near:60,cohW:1.5,min:2},
   stalk:{enabled:true,each:10,maxD:80,msgD:60,cd:80,headY:5,tgtY:1,turn:0.15,pow:4,breaks:true,snd:"mob.wither_storm.state_change_distant",hold:true},
   ai:{enabled:true,bias:1.0,alert:1.5},
-  cmd:{enabled:true,gate:false,min:29,max:38}
+  // Commanded Wither follow (mark_variant gate is separate; followMinMark is the actual "start following" threshold)
+  cmd:{enabled:true,gate:false,min:29,max:38,followMinMark:4,followMax:40,followMove:0.66,followRot:1.05},
+  // Direction helper placement (s_l2 / s_r2 / direction) relative to MAIN storm (family main_wither_storm).
+  // These values are intentionally conservative to avoid sending riders to the sky.
+  helpers:{enabled:true,tick:4,side:25,down:13,dirF:40,dirUp:8,faceFar:500}
 };
 
 let _cfg=null,_cfgTick=-999999;
@@ -67,10 +73,68 @@ const cfg=()=>{const now=system.currentTick; if(_cfg&&now-_cfgTick<DEF.refresh) 
     },
     ai:{enabled:bool("stormBehavior.ai.enabled",DEF.ai.enabled),bias:num("stormBehavior.ai.rotation_bias_scale",DEF.ai.bias),alert:num("stormBehavior.ai.alertness_scale",DEF.ai.alert)},
     cmd:{enabled:bool("stormBehavior.commanded.enabled",DEF.cmd.enabled),gate:bool("stormBehavior.commanded.use_mark_gate",DEF.cmd.gate),
-      min:clamp(int("stormBehavior.commanded.mark_min",DEF.cmd.min),0,999),max:clamp(int("stormBehavior.commanded.mark_max",DEF.cmd.max),0,999)
+      min:clamp(int("stormBehavior.commanded.mark_min",DEF.cmd.min),0,999),max:clamp(int("stormBehavior.commanded.mark_max",DEF.cmd.max),0,999),
+      followMinMark:clamp(int("stormBehavior.commanded.follow_min_mark",DEF.cmd.followMinMark),0,999),
+      followMax:num("stormBehavior.commanded.follow_max_distance",DEF.cmd.followMax),
+      followMove:num("stormBehavior.commanded.follow_move_amount",DEF.cmd.followMove),
+      followRot:num("stormBehavior.commanded.follow_rotation_speed",DEF.cmd.followRot)
+    },
+    helpers:{enabled:bool("stormBehavior.helpers.enabled",DEF.helpers.enabled),tick:clamp(int("stormBehavior.helpers.tick_interval",DEF.helpers.tick),1,80),
+      side:num("stormBehavior.helpers.side_offset",DEF.helpers.side),down:num("stormBehavior.helpers.down_offset",DEF.helpers.down),
+      dirF:num("stormBehavior.helpers.direction_forward",DEF.helpers.dirF),dirUp:num("stormBehavior.helpers.direction_up",DEF.helpers.dirUp),
+      faceFar:Math.max(64,num("stormBehavior.helpers.face_far",DEF.helpers.faceFar))
     }
   };
   return (_cfg=c);
+};
+
+// ---------------- direction helpers (follow MAIN storm) ----------------
+const vlen=(v)=>Math.sqrt(v.x*v.x+v.y*v.y+v.z*v.z);
+const vnorm=(v)=>{const L=vlen(v); return L>1e-6?{x:v.x/L,y:v.y/L,z:v.z/L}:{x:0,y:0,z:1};};
+const vadd=(a,b)=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});
+const vscale=(v,s)=>({x:v.x*s,y:v.y*s,z:v.z*s});
+const caretAxesFromForward=(f)=>{
+  // Build a stable XZ-facing basis (ignores vertical pitch to avoid sky-launching offsets).
+  let fx=f.x, fz=f.z; const L=Math.hypot(fx,fz);
+  if(L<1e-6){fx=0;fz=1;} else {fx/=L;fz/=L;}
+  const forward={x:fx,y:0,z:fz};
+  const right=vnorm({x:fz,y:0,z:-fx});
+  const up={x:0,y:1,z:0};
+  return {forward,right,up};
+};
+
+const nearestStorm=(storms,loc)=>{let best=null,b=Infinity;
+  for(const s of storms){ if(!s||!s.isValid?.()) continue; const l=s.location; const dx=l.x-loc.x,dy=l.y-loc.y,dz=l.z-loc.z; const d2=dx*dx+dy*dy+dz*dz;
+    if(d2<b){b=d2;best=s;}
+  }
+  return best;
+};
+
+const tickHelpers=(h)=>{
+  const left=cache.s_l2||[], right=cache.s_r2||[], dir=cache.directionHelpers||[];
+  if(!left.length && !right.length && !dir.length) return;
+  let storms=[];
+  try{ storms = overworld.getEntities({ families:["main_wither_storm"] }); }catch{ storms=[]; }
+  if(!storms.length) return;
+
+  // Prefer dragon-shaped mains first (if multiple exist), but keep the full list for nearest matching.
+  const dragons=storms.filter(e=>e?.isValid?.() && e.typeId==="minecraft:ender_dragon");
+  if(dragons.length) storms=dragons;
+
+  const place=(e,kind)=>{
+    if(!e||!e.isValid?.()) return;
+    const s=nearestStorm(storms,e.location); if(!s) return;
+    const loc=s.location, axes=caretAxesFromForward(s.getViewDirection());
+    const face=vadd(loc,vscale(axes.forward,h.faceFar));
+    let dest;
+    if(kind==="L") dest=vadd(loc,vadd(vscale(axes.right,-h.side),vscale(axes.up,-h.down)));
+    else if(kind==="R") dest=vadd(loc,vadd(vscale(axes.right,h.side),vscale(axes.up,-h.down)));
+    else dest=vadd(loc,vadd(vscale(axes.forward,h.dirF),vscale(axes.up,h.dirUp)));
+    try{ e.teleport(dest,{ facingLocation:face, keepVelocity:true }); }catch{}
+  };
+  for(const e of left) place(e,"L");
+  for(const e of right) place(e,"R");
+  for(const e of dir) place(e,"D");
 };
 
 // ---------------- side orbit (old deterministic fix) ----------------
@@ -147,6 +211,7 @@ let t=0;
 system.runInterval(()=>{
   const c=cfg(); if(!c.enabled){ t+=c.wave.time; return; }
   const tick=system.currentTick;
+  if(c.helpers?.enabled && tick%c.helpers.tick===0) tickHelpers(c.helpers);
   if(c.side.enabled && tick%c.side.tick===0) tickSide(c.side);
   if(!c.pursue.enabled || tick%c.pursue.tick!==0){ t+=c.wave.time; return; }
 
@@ -158,9 +223,13 @@ system.runInterval(()=>{
     if(e.hasTag?.("s_l")||e.hasTag?.("s_r")) continue;
     try{ const v=e.getComponent("minecraft:variant")?.value; if(![0,13,14,15].includes(v)) moving.push(e); }catch{}
   }
+  // Commanded Wither follows the same group+amulet target selection (slowly), once mark_variant >= followMinMark.
   if(c.cmd.enabled) for(const w of (cache.commandedWithers||[])){
     if(!w||!w.isValid?.()) continue;
-    if(c.cmd.gate) try{ const m=w.getComponent("minecraft:mark_variant")?.value ?? 0; if(m<c.cmd.min||m>c.cmd.max) continue; }catch{ continue; }
+    let mv=0; try{ mv=w.getComponent("minecraft:mark_variant")?.value ?? 0; }catch{ continue; }
+    if(mv<c.cmd.followMinMark) continue;
+    if(c.cmd.gate && (mv<c.cmd.min||mv>c.cmd.max)) continue;
+    moving.push(w);
   }
   if(!moving.length){ t+=c.wave.time; return; }
 
@@ -176,19 +245,22 @@ system.runInterval(()=>{
     const waveOk=c.wave.enabled && (tick-(spawnTimes.get(m)??tick))>=c.wave.immune;
 
     const isStorm=m.typeId==="minecraft:ender_dragon";
-    const info=isStorm?cached(m,c.pursue.cache,(x)=>stormTarget(x,c)):cached(m,c.pursue.cache,(x)=>nearest(x,ps));
+    const isCmd=m.typeId==="decayed:commanded_wither";
+    // Storm + Commanded Wither: prefer amulet players/items, then groups, then nearest player.
+    const info=(isStorm||isCmd)?cached(m,c.pursue.cache,(x)=>stormTarget(x,c)):cached(m,c.pursue.cache,(x)=>nearest(x,ps));
     if(!info) continue;
 
     const target=info.entity, mLoc=m.location;
-    const tLoc=(isStorm&&info.groupLoc)?info.groupLoc:target.location;
+    const tLoc=((isStorm||isCmd)&&info.groupLoc)?info.groupLoc:target.location;
 
-    const stop=m.typeId==="decayed:commanded_wither"?c.pursue.cmdStop:c.pursue.stop;
+    const stop=isCmd?c.pursue.cmdStop:c.pursue.stop;
+    const max=isCmd?c.cmd.followMax:c.pursue.max;
     const distXZ=Math.sqrt(distSqXZ(mLoc,tLoc));
 
     const rot=m.getRotation(), pitch=rot.x, curYaw=rot.y;
     const aiAction=m.getDynamicProperty("q_last_action")??0;
 
-    let stalking=obstruct.get(m.id)??false;
+    let stalking=isStorm?(obstruct.get(m.id)??false):false;
     if(c.stalk.enabled && tick%c.stalk.each===0){
       let newStalk=false;
       if(isStorm && distXZ<c.stalk.maxD){
@@ -213,7 +285,10 @@ system.runInterval(()=>{
 
     let faceYaw=yawTo(mLoc,tLoc);
     if(c.ai.enabled) faceYaw += (StormAI.currentRotationBias??0)*c.ai.bias;
-    let turn=c.pursue.rot + (c.ai.enabled?(StormAI.alertness??0)*c.ai.alert:0);
+    let turnBase=(isCmd?c.cmd.followRot:c.pursue.rot);
+    if(isCmd) turnBase*=3; // triple-noticeable commanded turning
+    let turn=turnBase + (c.ai.enabled?(StormAI.alertness??0)*c.ai.alert:0);
+    turn=clamp(turn,0.01,6);
     if(stalking) turn=c.stalk.turn;
 
     const yaw=stepYaw(curYaw,faceYaw,turn);
@@ -229,15 +304,20 @@ system.runInterval(()=>{
       const force=distXZ>c.pursue.force;
       if(stalking && c.stalk.hold && !force){ try{ m.teleport(mLoc,{rotation:{x:pitch,y:yawF},keepVelocity:true}); }catch{} continue; }
 
-      let sc=(distXZ-stop)/(c.pursue.max-stop); sc=clamp(sc,0,1);
-      const tgtY=tLoc.y+c.pursue.hoverA, dY=tgtY-mLoc.y, moveY=clamp(dY*c.pursue.hoverG,-c.pursue.hoverC,c.pursue.hoverC);
-      const mv=c.pursue.move*sc;
+      let sc=(distXZ-stop)/(max-stop); sc=clamp(sc,0,1);
+      if(isCmd) sc=Math.sqrt(sc); // make commanded follow feel more obvious at mid distances
+      // Commanded Wither: no hover logic, keep Y stable.
+      const moveY=isStorm?clamp((tLoc.y+c.pursue.hoverA-mLoc.y)*c.pursue.hoverG,-c.pursue.hoverC,c.pursue.hoverC):0;
+      const mv=clamp((isCmd?c.cmd.followMove*3:c.pursue.move)*sc,0,1.2); // triple-noticeable commanded movement
       if(mv>0.001||Math.abs(moveY)>0.01){
         const r=(yawF*Math.PI)/180,dx=-Math.sin(r),dz=Math.cos(r);
         try{ m.teleport({x:mLoc.x+dx*mv,y:mLoc.y+moveY,z:mLoc.z+dz*mv},{rotation:{x:pitch,y:yawF},keepVelocity:true}); }catch{}
       }else{ try{ m.setRotation({x:pitch,y:yawF}); }catch{} }
       continue;
     }
+
+    // Close range: Commanded Wither just turns to face (no "get away" / orbit behavior).
+    if(isCmd){ try{ m.teleport(mLoc,{rotation:{x:pitch,y:yawF},keepVelocity:true}); }catch{} continue; }
 
     const rx=mLoc.x-tLoc.x,rz=mLoc.z-tLoc.z, rL=Math.hypot(rx,rz)||1;
     const rnx=rx/rL,rnz=rz/rL, dir=(hash01(m.id+"_orbit")>0.5)?1:-1;

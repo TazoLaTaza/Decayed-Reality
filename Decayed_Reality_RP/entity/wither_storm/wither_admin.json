@@ -58,7 +58,7 @@
 						"death": "q.health <= 1"
 					},
 					{
-						"helpus": "q.health <= 100 && query.is_alive"
+						"helpus": "q.health <= 60 && query.is_alive"
 					},
 					{
 						"particle_beam": "query.mark_variant >= 15 && query.mark_variant < 100"

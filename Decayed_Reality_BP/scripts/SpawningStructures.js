@@ -97,7 +97,7 @@ function tryBuildStormAtCore(coreBlock, player) {
   let entity;
     try {
     player.runCommand(
-      "execute as @a[r=60] run music play music.commanded_born_theme 1 0 play_once"
+      "execute as @a[r=64] run music queue music.commanded_born_theme 1 0 play_once"
     );
   } catch {}
   try {

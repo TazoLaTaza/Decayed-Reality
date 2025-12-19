@@ -13,6 +13,7 @@ const DEF = {
   cmdMinMark: 21, cmdMaxMark: 999
 };
 
+
 const IGNORED = new Set([
   "minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire",
   "minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"
@@ -33,12 +34,15 @@ const targetedBlocks = new Map();
 const triggeredBeams = new Set();
 
 // ---------------- config cache ----------------
+const DEF_EXT = { maxClusterEntities: 6 };
+
 const cfg = {
   shortTicks: DEF.shortTicks, longTicks: DEF.longTicks, maxDistance: DEF.maxDistance, tickInterval: DEF.tickInterval,
   coneDeg: DEF.coneDeg, cosThreshold: Math.cos((DEF.coneDeg*Math.PI)/180),
   baseRadius: DEF.baseRadius, soundRadius: DEF.soundRadius, soundRadiusSq: DEF.soundRadius*DEF.soundRadius,
   pullAggressive: DEF.pullAggressive, pullDefensive: DEF.pullDefensive, pullSiege: DEF.pullSiege, siegeRadius: DEF.siegeRadius,
-  cmdMinMark: DEF.cmdMinMark, cmdMaxMark: DEF.cmdMaxMark
+  cmdMinMark: DEF.cmdMinMark, cmdMaxMark: DEF.cmdMaxMark,
+  maxClusterEntities: DEF_EXT.maxClusterEntities
 };
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n, clampInt=(n,a,b)=>Math.floor(clamp(n,a,b));
@@ -63,6 +67,8 @@ function reloadCfg(){
   cfg.pullDefensive  = clamp(Config.get("beam.pull_defensive",  DEF.pullDefensive), -2.0, -0.05);
   cfg.pullSiege      = clamp(Config.get("beam.pull_siege",      DEF.pullSiege), 0.05, 2.0);
   cfg.siegeRadius    = clampInt(Config.get("beam.siege_radius", DEF.siegeRadius), 1, 10);
+
+  cfg.maxClusterEntities = clampInt(Config.get("beam.max_cluster_entities", DEF_EXT.maxClusterEntities), 1, 120);
 
   // commanded wither phase gate (mark_variant)
   cfg.cmdMinMark = clampInt(Config.get("beam.cmd_min_mark", DEF.cmdMinMark), 0, 999);
@@ -246,7 +252,7 @@ system.runInterval(() => {
             const typeId = blk.typeId;
             blk.setType("minecraft:air");
 
-            if (processed < 60) {
+            if (processed < cfg.maxClusterEntities) {
               const ent = createDisplayEntity(dim, { x: tp.x + 0.5, y: tp.y + 0.5, z: tp.z + 0.5 }, typeId);
               if (!leader) { leader = ent; leaderRel = { x: off.x, y: off.y, z: off.z }; }
               else if (ent?.id) {

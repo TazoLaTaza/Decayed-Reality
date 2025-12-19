@@ -871,25 +871,25 @@
 				{
 					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
 					"is3D": true,
-					"volume": 2.3,
+					"volume": 5.3,
 					"pitch": 1.1
 				},
 				{
 					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
 					"is3D": true,
-					"volume": 2.3,
+					"volume": 4.3,
 					"pitch": 1.2
 				},
 										{
 					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
 					"is3D": true,
-					"volume": 2.3,
+					"volume": 5.3,
 					"pitch": 0.9
 				},
 	            {
 					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
 					"is3D": true,
-				"volume": 2.3,
+				"volume": 5.3,
 					"pitch": 0.8
 				}
 						

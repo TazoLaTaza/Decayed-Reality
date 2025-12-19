@@ -488,10 +488,10 @@ export const StormAI = {
           this.currentRotationBias = 25.0;
           storm.addEffect("resistance", 25, {
             amplifier: 1,
-            showParticles: false,
+            showParticles: true,
           });
           storm.addEffect("regeneration", 25, {
-            amplifier: 1,
+            amplifier: 4,
             showParticles: true,
           });
           break;

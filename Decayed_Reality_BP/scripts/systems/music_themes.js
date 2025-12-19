@@ -26,7 +26,7 @@ const TENSION_MIN_B = 900;
 const TENSION_MAX_A = 8600;
 const TENSION_MAX_B = 7800;
 
-const CHECK_INTERVAL = 20;                // ticks (~1s)
+const CHECK_INTERVAL = 40;                // ticks (~1s)
 const FAR_TENSION_INTERVAL_TICKS = 4600;  // 3 minutes
 
 // ---------------------- VERTICAL GATE (ANTI-CAVE MUSIC) ----------------------

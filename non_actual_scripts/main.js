@@ -444,8 +444,8 @@ const dragonPhases = new Map()
 system.runInterval(() => {
     const dragons = overworld.getEntities({ type: "minecraft:ender_dragon" })
 
-    const rightBaseEntity = overworld.getEntities({ tags: ["s_r2"] })[0]
-    const leftBaseEntity = overworld.getEntities({ tags: ["s_l2"] })[0]
+    const rightBaseEntity = overworld.getEntities({ tags: ["s_r"] })[0]
+    const leftBaseEntity = overworld.getEntities({ tags: ["s_l"] })[0]
     const facing = overworld.getEntities({ tags: ["direction"] })[0]
 
     if (!facing) return
