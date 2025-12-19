@@ -106,8 +106,14 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     const firstPos = { x: pos.x, y: pos.y - 2, z: pos.z };
     const secondPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 };
 
-    const firstBlock = overworld.getBlock(firstPos);
-    const secondBlock = overworld.getBlock(secondPos);
+    let firstBlock = null;
+    let secondBlock = null;
+    try {
+      firstBlock = overworld.getBlock(firstPos);
+    } catch { firstBlock = null; }
+    try {
+      secondBlock = overworld.getBlock(secondPos);
+    } catch { secondBlock = null; }
 
     let mainId = null, offId = null;
 

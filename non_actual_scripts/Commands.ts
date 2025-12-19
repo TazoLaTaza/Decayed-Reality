@@ -12,7 +12,7 @@ world.beforeEvents.chatSend.subscribe((eventData) => {
             //Conditions when using run commands from text
 
             system.runTimeout(() => {
-                player.runCommand("tellraw @s {"rawtext":[{"text":"§cSyntax error: Unexpected : at !decayed>><<§r"}]}")
+                player.runCommand("tellraw @s {"rawtext":[{"text":"§eSyntax error: Unexpected : at !decayed>><<§r"}]}")
             });
     }
 });
@@ -22,7 +22,7 @@ world.beforeEvents.chatSend.subscribe((eventData) => {
         case "!Decayed phase":
             eventData.cancel = true;
             system.runTimeout(() => {
-                player.runCommand("tellraw @s {"rawtext":[{"text":"§cSyntax error: Unexpected : at !decayed phase>><<§r"}]}")
+                player.runCommand("tellraw @s {"rawtext":[{"text":"§eSyntax error: Unexpected : at !decayed phase>><<§r"}]}")
             });
     }
 });

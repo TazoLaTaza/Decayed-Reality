@@ -372,6 +372,28 @@ system.runInterval(() => {
       rc("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[type=ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
     } catch {}
   }
+
+  // 6) Splitted dragon caret teleports (heads & direction helpers)
+  try {
+    const splitted = overworld.getEntities({ type: "ender_dragon", tags: ["splitted"] });
+    const helpersLeft = cache.s_l || [], helpersRight = cache.s_r || [], dirHelpers = cache.directionHelpers || [];
+
+    for (const dragon of splitted) {
+      if (!dragon?.isValid?.()) continue;
+
+      const axes = caretAxesFromForward(dragon.getViewDirection());
+      const loc = dragon.location;
+      const faceFar = add(loc, scale(axes.forward, 500));
+
+      const s_l = add(loc, add(scale(axes.right, -25), scale(axes.up, -13)));
+      const s_r = add(loc, add(scale(axes.right, 25), scale(axes.up, -13)));
+      const dir = add(loc, add(scale(axes.up, 90), scale(axes.forward, 50)));
+
+      for (const e of helpersLeft) if (e?.isValid?.()) e.teleport(s_l, { facingLocation: faceFar });
+      for (const e of helpersRight) if (e?.isValid?.()) e.teleport(s_r, { facingLocation: faceFar });
+      for (const e of dirHelpers) if (e?.isValid?.()) e.teleport(dir, { facingLocation: faceFar });
+    }
+  } catch {}
   } finally {
     const __dt = Date.now() - __startMs;
     if (__dt >= LAG_MS_THRESHOLD) runLagFunction();

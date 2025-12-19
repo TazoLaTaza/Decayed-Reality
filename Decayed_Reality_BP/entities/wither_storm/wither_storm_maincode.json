@@ -1290,23 +1290,8 @@
 				}
 			},
 			"decayed:storm_head_spawn": {
-			"minecraft:addrider": {
-  "riders": [
-    {
-      "entity_type": "decayed:storm_head"
-    }
-  ]
-}	
 			},
 						"decayed:storm_head_spawn_small": {
-			"minecraft:addrider": {
-  "riders": [
-    {
-      "entity_type": "decayed:storm_head",
-                            "spawn_event": "small_head"
-    }
-  ]
-}	
 			}
 		},
 		"events": {

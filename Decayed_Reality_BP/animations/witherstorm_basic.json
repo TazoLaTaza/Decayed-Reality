@@ -152,8 +152,8 @@
 					"/execute as @a run music stop 3",
 					"/playsound block.command_block_activates @a ~~~"
 				],
-				"0.2": [
-					"/summon decayed:command_block_visuals ~ ~8 ~"
+				"0.3": [
+					"/summon decayed:command_block_visuals ~-0.5 ~8 ~-0.5"
 				],
 				"1.5": [
 					"/playsound ambience.storm_rise @a[r=300]",
@@ -193,7 +193,7 @@
 				],
 				"39.6": [
 					"/camerashake add @a 1 21 positional",
-				"/fill ~-10 ~-3 ~-9 ~15 ~24 ~10 air replace minecraft:command_block"
+		    		"/setblock ~ ~8 ~ air"
 				],
 				"60.7": [
 				"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255"
