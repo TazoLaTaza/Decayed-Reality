@@ -10,14 +10,14 @@
 		},
 		"components": {
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 30,
+				"spawn_rate": 15,
 				"max_particles": 200
 			},
 			"minecraft:emitter_lifetime_looping": {
 				"active_time": 4
 			},
 			"minecraft:emitter_shape_sphere": {
-				"offset": [0, 1, 0],
+				"offset": [0, 0.5, 0],
 				"radius": 2,
 				"direction": "inwards"
 			},
@@ -41,7 +41,7 @@
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
 						"0.35": "#ffffffff",
-						"1.0": "#FF842BFF"
+						"0.63": "#FF842BFF"
 					}
 				}
 			}

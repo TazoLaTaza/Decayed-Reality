@@ -946,16 +946,16 @@ item.spawn_egg.entity.decayed:primed_super_tnt.name=Spawn Primed Super Tnt
 entity.decayed:random_hitbox.name=Random Hitbox
 item.spawn_egg.entity.decayed:random_hitbox.name=Spawn Random Hitbox
 entity.decayed:sand_entity.name=Sand Entity
-entity.decayed:storm_head.name=The Head of The Storm
-entity.decayed:entity.storm_head.name=The Head of The Storm
+entity.decayed:storm_head.name=The Head of the Storm
+entity.decayed:entity.storm_head.name=The Head of the Storm
 
 entity.decayed:shockwave.name=The Wither Storm
 entity.decayed:entity.shockwave.name=The Wither Storm
 
 entity.decayed:storymode_human.name=Human
 item.spawn_egg.entity.decayed:sand_entity.name=Spawn Sand Entity
-entity.decayed:severed_config.name=Severed Config
-item.spawn_egg.entity.decayed:severed_config.name=Spawn Severed Config
+entity.decayed:direction_helper.name=Severed Config
+item.spawn_egg.entity.decayed:direction_helper.name=Spawn Severed Config
 entity.decayed:shock.name=Shock
 item.spawn_egg.entity.decayed:shock.name=Spawn Shock
 entity.decayed:tall_armor_stand.name=Tall Armor Stand

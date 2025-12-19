@@ -19,7 +19,7 @@
 					"/summon decayed:flesh_deposit ~ ~ ~"
 				],
 				"1.0": [
-					"/kill @e[type=decayed:severed_config]",
+					"/kill @e[type=decayed:direction_helper]",
 					"/kill @e[type=decayed:barycenter]"
 				],
 				"2.0": [

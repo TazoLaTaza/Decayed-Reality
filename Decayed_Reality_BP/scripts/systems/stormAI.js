@@ -49,7 +49,6 @@ function entityHasSheared(ent) {
 // STORM AI (OLD CORE, NEW CONFIGS)
 // =======================================================
 export const StormAI = {
-  // Action Space (fixed)
   ACTION_AGGRESSIVE: 0,
   ACTION_DEFENSIVE: 1,
   ACTION_SIEGE: 2,
@@ -695,6 +694,14 @@ export const StormAI = {
         const sid = this.getSkinId(entity);
         if (sid === 2) return false;
       }
+      // Commanded withers should only be allowed to explode when their
+      // `mark_variant` is above a safe threshold ( > 15 ).
+      try {
+        if (tid === "decayed:commanded_wither") {
+          const mark = entity.getComponent("minecraft:mark_variant")?.value ?? 0;
+          if (!(mark > 15)) return false;
+        }
+      } catch {}
     } catch {}
     return true;
   },

@@ -7,7 +7,7 @@ import { StormAI } from "./systems/stormAI.js";
 
 // ---------------- defaults (code truth) ----------------
 const DEF = {
-  shortTicks: 20, longTicks: 80, maxDistance: 80, tickInterval: 2, coneDeg: 15,
+  shortTicks: 60, longTicks: 120, maxDistance: 80, tickInterval: 2, coneDeg: 15,
   baseRadius: 1, soundRadius: 40,
   pullAggressive: 0.7, pullDefensive: -0.8, pullSiege: 0.4, siegeRadius: 2,
   cmdMinMark: 21, cmdMaxMark: 999
@@ -34,7 +34,7 @@ const targetedBlocks = new Map();
 const triggeredBeams = new Set();
 
 // ---------------- config cache ----------------
-const DEF_EXT = { maxClusterEntities: 6 };
+const DEF_EXT = { maxClusterEntities: 5 };
 
 const cfg = {
   shortTicks: DEF.shortTicks, longTicks: DEF.longTicks, maxDistance: DEF.maxDistance, tickInterval: DEF.tickInterval,

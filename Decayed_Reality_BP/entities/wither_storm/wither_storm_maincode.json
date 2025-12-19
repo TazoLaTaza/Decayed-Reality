@@ -2135,7 +2135,7 @@
 								"execute positioned ~~~ as @s at @s run particle decayed:spawn_shockwave",
 								"kill @s",
 								"kill @e[type=decayed:cluster]",
-								"kill @e[type=decayed:severed_config]",
+								"kill @e[type=decayed:direction_helper]",
 								"event entity @a decayed:sick_cure",
 								"kill @e[type=decayed:storm_head]",
 								"execute positioned ~~~ run music stop 4",
@@ -2143,24 +2143,7 @@
 							]
 						}
 					}
-				],
-				"add": {
-					"component_groups": [
-						"decayed:death_flash"
-					]
-				}
-			},
-			"decayed:death_finale": {
-				"add": {
-					"component_groups": [
-						"decayed:death_flash"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"camera @a[r=100] fade time 0.1 3 1 color 255 255 255"
-					]
-				}
+				]
 			},
 			"decayed:pulse_heartbeat": {
 				"add": {
@@ -2230,6 +2213,8 @@
 					"command": [
 						"tag @s add splitted",
 						"tag @s add big",
+					    "summon decayed:direction_helper",
+			            "ride @e[family=main_wither_storm] summon_rider decayed:storm_head",
 						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_left s_l",
 						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_right s_r",
 						"playsound ambience.storm_rise2 @a"

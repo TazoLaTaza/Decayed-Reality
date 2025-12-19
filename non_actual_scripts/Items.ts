@@ -341,7 +341,7 @@ world.afterEvents.itemUse.subscribe(event => {
     const protectedEntities = [
         "decayed:storm_head",
         "minecraft:ender_dragon",
-        "decayed:severed_config",
+        "decayed:direction_helper",
         "decayed:cluster"
     ]
     // Do not remove protected entities

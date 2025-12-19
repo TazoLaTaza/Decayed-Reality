@@ -17,7 +17,7 @@ const DEF={
   enabled:true,
   overworldOnly:true,
 
-  tick:8,
+  tick:6,
   scanStep:2,
   scanStartOffset:-10,
   worldMinY:-64,

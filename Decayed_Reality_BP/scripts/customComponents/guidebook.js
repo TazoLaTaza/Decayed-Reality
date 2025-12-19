@@ -135,19 +135,165 @@ function FormConfigMain(player){
   }).catch(()=>{});
 }
 
-// -------------------- MECHANICS --------------------
+// ===================== Mechanics Hub (add a World Tweaks button) =====================
+// Find: function FormMechanicsHub(player){ ... .button("§6Formidibomb§r", ...) .button("§fBack§r", ...) }
+// Replace that button section + handler with this:
+
 function FormMechanicsHub(player){
   const form=new ActionFormData().title("§bMechanics§r").body(
     "Gameplay mechanics that are not part of the Wither Storm brain itself.\n\n"+backHint()
   )
-  // Placeholder icon: replace with your custom texture when ready.
+  // Placeholder icons: swap these paths for your custom textures later.
   .button("§6Formidibomb§r", icon("textures/items/firework_star"))
+  .button("§aWorld Tweaks§r", icon("textures/decayed/ui/world_tweaks")) // placeholder texture
   .button("§fBack§r",icon("textures/blocks/barrier"));
 
   form.show(player).then(r=>{
-    if(r.canceled||r.selection===1) return FormConfigMain(player);
+    if(r.canceled||r.selection===2) return FormConfigMain(player);
     if(r.selection===0) return FormFormidibombHub(player);
+    if(r.selection===1) return FormWorldTweaksHub(player);
   }).catch(()=>{});
+}
+
+
+// ===================== World Tweaks (new section) =====================
+// Paste this anywhere below Mechanics hub (for example, right after Formidibomb section).
+
+function worldTweaksSummaryLines(){
+  const mark=(k)=>boolMark(has(k)), onOff=(x)=>x?"§aON§r":"§cOFF§r";
+  const en=Config.get("worldtweaks.enabled",true)!==false;
+  const cacheT=num("worldtweaks.cache_refresh",20);
+
+  const cbEn=Config.get("worldtweaks.command_block_visuals.enabled",true)!==false;
+  const cbT=num("worldtweaks.command_block_visuals.interval",10);
+
+  const btEn=Config.get("worldtweaks.build_target.enabled",true)!==false;
+  const btT=num("worldtweaks.build_target.interval",10);
+  const btSpawn=num("worldtweaks.build_target.spawn_interval",10);
+
+  const pbEn=Config.get("worldtweaks.powered_beacon.enabled",true)!==false;
+  const pbT=num("worldtweaks.powered_beacon.interval",20);
+
+  const fdEn=Config.get("worldtweaks.flesh_deposit_impulse.enabled",true)!==false;
+  const fdLat=num("worldtweaks.flesh_deposit_impulse.lateral",1.7);
+  const fdUp=num("worldtweaks.flesh_deposit_impulse.upward",0.6);
+
+  const psbEn=Config.get("worldtweaks.piston_stone_breaker.enabled",true)!==false;
+  const psbT=num("worldtweaks.piston_stone_breaker.interval",10);
+  const psbR=num("worldtweaks.piston_stone_breaker.radius",4);
+  const psbY=num("worldtweaks.piston_stone_breaker.y_range",2);
+
+  const jbEn=Config.get("worldtweaks.jukebox_replace.enabled",true)!==false;
+  const jbT=num("worldtweaks.jukebox_replace.interval",20);
+
+  return [
+    `§fEnabled§r: ${onOff(en)}  ${mark("worldtweaks.enabled")}`,
+    `§fCache refresh§r: ${cacheT}t  ${mark("worldtweaks.cache_refresh")}`,
+    "",
+    `§eCommand Block Visuals Cleanup§r: ${onOff(cbEn)}  ${mark("worldtweaks.command_block_visuals.enabled")}`,
+    `  interval=${cbT}t  ${mark("worldtweaks.command_block_visuals.interval")}`,
+    "",
+    `§eBuild Target + Build Spawns§r: ${onOff(btEn)}  ${mark("worldtweaks.build_target.enabled")}`,
+    `  interval=${btT}t  ${mark("worldtweaks.build_target.interval")}`,
+    `  spawn_interval=${btSpawn}t  ${mark("worldtweaks.build_target.spawn_interval")}`,
+    "",
+    `§ePowered Beacon Spawn§r: ${onOff(pbEn)}  ${mark("worldtweaks.powered_beacon.enabled")}`,
+    `  interval=${pbT}t  ${mark("worldtweaks.powered_beacon.interval")}`,
+    "",
+    `§eFlesh Deposit Impulse§r: ${onOff(fdEn)}  ${mark("worldtweaks.flesh_deposit_impulse.enabled")}`,
+    `  lateral=${fdLat}  ${mark("worldtweaks.flesh_deposit_impulse.lateral")}`,
+    `  upward=${fdUp}  ${mark("worldtweaks.flesh_deposit_impulse.upward")}`,
+    "",
+    `§ePiston Stone Breaker§r: ${onOff(psbEn)}  ${mark("worldtweaks.piston_stone_breaker.enabled")}`,
+    `  interval=${psbT}t  ${mark("worldtweaks.piston_stone_breaker.interval")}`,
+    `  radius=${psbR}  ${mark("worldtweaks.piston_stone_breaker.radius")}`,
+    `  y_range=±${psbY}  ${mark("worldtweaks.piston_stone_breaker.y_range")}`,
+    "",
+    `§eJukebox Replace§r: ${onOff(jbEn)}  ${mark("worldtweaks.jukebox_replace.enabled")}`,
+    `  interval=${jbT}t  ${mark("worldtweaks.jukebox_replace.interval")}`,
+  ].join("\n");
+}
+
+function FormWorldTweaksHub(player){
+  const form=new ActionFormData().title("§aWorld Tweaks§r").body(
+    "World-side utilities & QoL mechanics.\n\n"+
+    "§fCurrent values§r\n"+worldTweaksSummaryLines()+"\n\n"+backHint()
+  )
+  // Placeholder icons: swap later.
+  .button("§aEdit§r", icon("textures/decayed/ui/edit"))
+  .button("§cReset (World Tweaks)§r", icon("textures/decayed/ui/reset"))
+  .button("§fBack§r", icon("textures/blocks/barrier"));
+
+  form.show(player).then(r=>{
+    if(r.canceled||r.selection===2) return FormMechanicsHub(player);
+    if(r.selection===0) return FormWorldTweaksEdit(player);
+    if(r.selection===1){
+      Config.resetPrefix("worldtweaks.");
+      return FormWorldTweaksHub(player);
+    }
+  }).catch(()=>{});
+}
+
+function FormWorldTweaksEdit(player){
+  new ModalFormData()
+    .title("§aWorld Tweaks — Settings§r")
+    .toggle("Enabled (master switch)", Config.get("worldtweaks.enabled",true)!==false)
+    .slider("Cache refresh interval (ticks)", 5, 200, 1, num("worldtweaks.cache_refresh",20))
+
+    .toggle("Command Block Visuals cleanup", Config.get("worldtweaks.command_block_visuals.enabled",true)!==false)
+    .slider("...interval (ticks)", 1, 200, 1, num("worldtweaks.command_block_visuals.interval",10))
+
+    .toggle("Build Target + Build Spawns", Config.get("worldtweaks.build_target.enabled",true)!==false)
+    .slider("...logic interval (ticks)", 1, 200, 1, num("worldtweaks.build_target.interval",10))
+    .slider("...spawn interval cap (ticks)", 1, 200, 1, num("worldtweaks.build_target.spawn_interval",10))
+
+    .toggle("Powered Beacon spawn", Config.get("worldtweaks.powered_beacon.enabled",true)!==false)
+    .slider("...interval (ticks)", 5, 200, 1, num("worldtweaks.powered_beacon.interval",20))
+
+    .toggle("Flesh deposit impulse", Config.get("worldtweaks.flesh_deposit_impulse.enabled",true)!==false)
+    .slider("...lateral strength", 0, 5, 0.1, num("worldtweaks.flesh_deposit_impulse.lateral",1.7))
+    .slider("...upward strength", 0, 5, 0.1, num("worldtweaks.flesh_deposit_impulse.upward",0.6))
+
+    .toggle("Piston stone breaker", Config.get("worldtweaks.piston_stone_breaker.enabled",true)!==false)
+    .slider("...interval (ticks)", 1, 200, 1, num("worldtweaks.piston_stone_breaker.interval",10))
+    .slider("...radius", 1, 16, 1, num("worldtweaks.piston_stone_breaker.radius",4))
+    .slider("...Y range (±)", 0, 16, 1, num("worldtweaks.piston_stone_breaker.y_range",2))
+
+    .toggle("Replace minecraft:jukebox item", Config.get("worldtweaks.jukebox_replace.enabled",true)!==false)
+    .slider("...interval (ticks)", 5, 200, 1, num("worldtweaks.jukebox_replace.interval",20))
+
+    .show(player).then(r=>{
+      if(r.canceled) return FormWorldTweaksHub(player);
+      const v=r.formValues;
+
+      // NOTE: The order here MUST match the form fields above.
+      Config.set("worldtweaks.enabled", !!v[0]);
+      Config.set("worldtweaks.cache_refresh", Math.max(5,Math.floor(v[1])));
+
+      Config.set("worldtweaks.command_block_visuals.enabled", !!v[2]);
+      Config.set("worldtweaks.command_block_visuals.interval", Math.max(1,Math.floor(v[3])));
+
+      Config.set("worldtweaks.build_target.enabled", !!v[4]);
+      Config.set("worldtweaks.build_target.interval", Math.max(1,Math.floor(v[5])));
+      Config.set("worldtweaks.build_target.spawn_interval", Math.max(1,Math.floor(v[6])));
+
+      Config.set("worldtweaks.powered_beacon.enabled", !!v[7]);
+      Config.set("worldtweaks.powered_beacon.interval", Math.max(5,Math.floor(v[8])));
+
+      Config.set("worldtweaks.flesh_deposit_impulse.enabled", !!v[9]);
+      Config.set("worldtweaks.flesh_deposit_impulse.lateral", Number(v[10])||1.7);
+      Config.set("worldtweaks.flesh_deposit_impulse.upward", Number(v[11])||0.6);
+
+      Config.set("worldtweaks.piston_stone_breaker.enabled", !!v[12]);
+      Config.set("worldtweaks.piston_stone_breaker.interval", Math.max(1,Math.floor(v[13])));
+      Config.set("worldtweaks.piston_stone_breaker.radius", Math.max(1,Math.floor(v[14])));
+      Config.set("worldtweaks.piston_stone_breaker.y_range", Math.max(0,Math.floor(v[15])));
+
+      Config.set("worldtweaks.jukebox_replace.enabled", !!v[16]);
+      Config.set("worldtweaks.jukebox_replace.interval", Math.max(5,Math.floor(v[17])));
+
+      return FormWorldTweaksHub(player);
+    }).catch(()=>{});
 }
 
 function formidibombSummaryLines(){

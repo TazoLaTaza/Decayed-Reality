@@ -8,13 +8,13 @@ const PULSE_BLOCK = "decayed:pulse";
 
 const RANGE = 35;              // random offset around storm
 // Vertical bias applied to teleport Y for non-siege modes
-const VERTICAL_OFFSET = 15;
+const VERTICAL_OFFSET = 0;
 // Reduce sticky teleports to slow down repeated teleports
 const STICKY_TELEPORTS = 1;    // how many extra "hold position" teleports
 const STICKY_STEP = 10;        // ticks between extra teleports (1 * 10 = 10 ticks)
 
-const REMOVE_PULSE_DELAY = 10; // 1s
-const AFTER_DELAY = 10;       // 1.5s after spawn (slower)
+const REMOVE_PULSE_DELAY = 20; // 1s
+const AFTER_DELAY = 40;       // 1.5s after spawn (slower)
 
 const CRITICAL_HP = 400;
 const CRITICAL_TAG = "critical_health";

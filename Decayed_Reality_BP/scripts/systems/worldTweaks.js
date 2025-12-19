@@ -1,119 +1,40 @@
+
 import { system, world, BlockTypes, ItemStack } from "@minecraft/server";
 import { overworld, cache } from "./cache";
+import { Config } from "../customComponents/config";
 
+// -------------------- config helpers --------------------
+const P="worldtweaks.";
+const on=(k,def=true)=>Config.get(P+k,def)!==false;
+const b=(k,def=false)=>Config.get(P+k,def)===true;
+const int=(k,def)=>{const v=Number(Config.get(P+k,def));return Number.isFinite(v)?Math.floor(v):def;};
+const clampInt=(k,def,min,max)=>Math.min(max,Math.max(min,int(k,def)));
 
-const overworld = world.getDimension("overworld");
+// -------------------- small utils --------------------
+const ok=(e)=>!!e && e.isValid?.();
+const floorPos=(p)=>({x:Math.floor(p.x),y:Math.floor(p.y),z:Math.floor(p.z)});
+const blockAt=(dim,pos)=>{try{return dim.getBlock(pos);}catch{return null;}};
 
-// ------------------------ CACHES ------------------------
-const cache = {
-  clusters: [],
-  stormHeads: [],
-  targets: [],
-  cmdVisuals: [],
-  items: [],
-};
-
-system.runInterval(() => {
-  try {
-    cache.clusters = overworld.getEntities({ type: "decayed:cluster" });
-  } catch { cache.clusters = []; }
-
-  try {
-    cache.stormHeads = overworld.getEntities({ type: "decayed:storm_head" });
-  } catch { cache.stormHeads = []; }
-
-  try {
-    cache.targets = overworld.getEntities({ type: "misc:target" });
-  } catch { cache.targets = []; }
-
-  try {
-    cache.cmdVisuals = overworld.getEntities({ type: "decayed:command_block_visuals" });
-  } catch { cache.cmdVisuals = []; }
-
-  try {
-    cache.items = overworld.getEntities({ type: "minecraft:item" });
-  } catch { cache.items = []; }
-}, 20); // refresh ~1s
-
-// ------------------------ HELPERS ------------------------
-function floorBlockPos(loc) {
-  return { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) };
+function getScore(entity, objective){
+  try{
+    const obj=world.scoreboard.getObjective(objective);
+    if(!obj||!entity?.nameTag) return null;
+    const p=obj.getParticipants().find(pp=>pp.displayName===entity.nameTag);
+    if(!p) return null;
+    const s=obj.getScore(p);
+    return typeof s==="number"?s:null;
+  }catch{return null;}
 }
 
-function getBlockSafe(dim, pos) {
-  try { return dim.getBlock(pos); } catch { return null; }
-}
-
-function setBlockTypeSafe(block, typeId) {
-  try { block.setType(typeId); } catch {}
-}
-
-function hasItemAnywhere(entity, wantedTypeIds) {
-  // Matches selector hasitem-ish behavior using Script API.
-  // Works if your entity has an inventory container (clusters usually do in your addon).
-  try {
-    const cont = entity.getComponent("inventory")?.container;
-    if (!cont) return false;
-
-    const size = cont.size ?? 0;
-    for (let i = 0; i < size; i++) {
-      const it = cont.getItem(i);
-      if (!it) continue;
-      if (wantedTypeIds.has(it.typeId)) return true;
-    }
-  } catch {}
+function hasItemAnywhere(entity, itemSet){
+  try{
+    const inv=entity.getComponent?.("minecraft:inventory");
+    const c=inv?.container; if(!c) return false;
+    for(let i=0;i<c.size;i++){const it=c.getItem(i); if(it && itemSet.has(it.typeId)) return true;}
+  }catch{}
   return false;
 }
 
-function getScore(entity, objectiveName) {
-  // Reads scoreboard objective "build" the same way your mcfunction uses scores={build=#}
-  try {
-    const obj = world.scoreboard.getObjective(objectiveName);
-    if (!obj) return null;
-
-    // getScore accepts an Entity in modern Script API; on older runtimes it can accept a participant
-    try {
-      const s = obj.getScore(entity);
-      return typeof s === "number" ? s : null;
-    } catch {
-      // fallback: try participant
-      const p = obj.getParticipants().find(pp => pp.displayName === entity.nameTag);
-      if (!p) return null;
-      const s = obj.getScore(p);
-      return typeof s === "number" ? s : null;
-    }
-  } catch {
-    return null;
-  }
-}
-
-// ============================================================
-//  1) Command Block Visuals cleanup (command_block.mcfunction)
-//     If visuals exist but the real block isn't there -> despawn
-// ============================================================
-system.runInterval(() => {
-  const visuals = cache.cmdVisuals;
-  if (!visuals.length) return;
-
-  for (const v of visuals) {
-    if (!v || !v.isValid?.()) continue;
-
-    const bPos = floorBlockPos(v.location);
-    const block = getBlockSafe(overworld, bPos);
-
-    // Original mcfunction is truncated, but clearly checks command block exists.
-    // We'll use your namespace block:
-    const isCmdBlock = block && block.typeId === "decayed:command_block";
-
-    if (!isCmdBlock) {
-      try { v.triggerEvent("instant_despawn"); } catch {}
-      // fallback if your despawn is handled by /event
-      try { v.runCommandAsync(`event entity @s instant_despawn`); } catch {}
-    }
-  }
-}, 10);
-
-// ============================================================
 const BUILD_ITEMS = new Set([
 
   "minecraft:oak_planks",
@@ -159,35 +80,31 @@ const BUILD_ITEMS = new Set([
   "minecraft:white_concrete",
   "minecraft:gray_concrete",
   "minecraft:black_concrete",
-  "minecraft:terracotta",
-  "minecraft:white_terracotta",
-  "minecraft:gray_terracotta",
-  "minecraft:black_terracotta",
-
+  "minecraft:red_concrete",
+  "minecraft:blue_concrete",
+  "minecraft:green_concrete",
+  "minecraft:yellow_concrete",
+  "minecraft:orange_concrete",
+  "minecraft:purple_concrete",
 
   "minecraft:glass",
   "minecraft:glass_pane",
+  "minecraft:iron_bars",
 
-
-  "minecraft:oak_stairs",
-  "minecraft:spruce_stairs",
-  "minecraft:stone_stairs",
-  "minecraft:cobblestone_stairs",
-  "minecraft:brick_stairs",
-  "minecraft:oak_slab",
-  "minecraft:stone_slab",
-  "minecraft:cobblestone_slab",
-
-
-  "minecraft:crafting_table",
   "minecraft:chest",
-  "minecraft:furnace",
   "minecraft:barrel",
+  "minecraft:crafting_table",
+  "minecraft:furnace",
+  "minecraft:blast_furnace",
+  "minecraft:smoker",
+  "minecraft:cartography_table",
+  "minecraft:fletching_table",
+  "minecraft:loom",
+  "minecraft:grindstone",
   "minecraft:smithing_table",
   "minecraft:stonecutter",
   "minecraft:anvil",
 ]);
-
 
 const BUILD_PATTERNS = new Map([
   [1, { dx: 0, dy: 1, dz: 0, tag: "decayed:beam" }],
@@ -202,286 +119,221 @@ const BUILD_PATTERNS = new Map([
   [10, { dx: 0, dy: 0, dz: 0, tag: "decayed:beam_spread" }],
 ]);
 
-let lastBuildSpawnTick = 0;
+// -------------------- local caches (only what this file needs) --------------------
+const C={ clusters:[], stormHeads:[], targets:[], cmdVisuals:[], items:[] };
 
+function refreshCaches(){
+  // Keep it cheap: only query what any enabled feature needs.
+  const master=on("enabled",true);
+  if(!master){ C.clusters=C.stormHeads=C.targets=C.cmdVisuals=C.items=[]; return; }
+
+  const needClusters = on("build_target.enabled",true);
+  const needHeads    = needClusters;
+  const needTargets  = needClusters;
+  const needCmdVis   = on("command_block_visuals.enabled",true);
+  const needItems    = on("powered_beacon.enabled",true);
+
+  try{ C.clusters = needClusters ? overworld.getEntities({type:"decayed:cluster"}) : []; }catch{ C.clusters=[]; }
+  try{ C.stormHeads= needHeads ? overworld.getEntities({type:"decayed:storm_head"}) : []; }catch{ C.stormHeads=[]; }
+  try{ C.targets   = needTargets ? overworld.getEntities({type:"misc:target"}) : []; }catch{ C.targets=[]; }
+  try{ C.cmdVisuals= needCmdVis ? overworld.getEntities({type:"decayed:command_block_visuals"}) : []; }catch{ C.cmdVisuals=[]; }
+  try{ C.items     = needItems ? overworld.getEntities({type:"minecraft:item"}) : []; }catch{ C.items=[]; }
+}
+
+system.runInterval(refreshCaches, clampInt("cache_refresh",20,5,200));
+
+// ============================================================
+// 1) Command Block Visuals cleanup
+//    If visuals exist but the real block isn't there -> despawn
+// ============================================================
 system.runInterval(() => {
-  const clusters = cache.clusters;
-  const targets = cache.targets;
+  if(!on("enabled",true) || !on("command_block_visuals.enabled",true)) return;
+  const visuals=C.cmdVisuals; if(!visuals.length) return;
 
-  // 2a) detect whether we "need" a target at all
-  let needsTarget = false;
-  for (const c of clusters) {
-    if (!c || !c.isValid?.()) continue;
-    if (hasItemAnywhere(c, BUILD_ITEMS)) {
-      needsTarget = true;
+  for(const v of visuals){
+    if(!ok(v)) continue;
+    const pos=floorPos(v.location);
+    const block=blockAt(overworld,pos);
+    const isCmd=block && block.typeId==="decayed:command_block";
+    if(isCmd) continue;
+
+    try{ v.triggerEvent("instant_despawn"); }catch{}
+    try{ v.runCommandAsync("event entity @s instant_despawn"); }catch{}
+  }
+}, clampInt("command_block_visuals.interval",10,1,200));
+
+// ============================================================
+// 2) "Build Target" + storm head distraction + spawn clusters
+//    (keeps your old behavior, but configurable)
+// ============================================================
+let lastBuildSpawnTick=0;
+system.runInterval(() => {
+  if(!on("enabled",true) || !on("build_target.enabled",true)) return;
+
+  const clusters=C.clusters, targets=C.targets;
+
+  // Need a target if ANY cluster has build items.
+  let needsTarget=false;
+  for(const c of clusters){ if(ok(c) && hasItemAnywhere(c,BUILD_ITEMS)){ needsTarget=true; break; } }
+
+  // Ensure at least one target exists if needed.
+  if(needsTarget && targets.length===0){
+    for(const c of clusters){
+      if(!ok(c) || !hasItemAnywhere(c,BUILD_ITEMS)) continue;
+      try{ overworld.spawnEntity("misc:target", c.location); }catch{}
       break;
     }
   }
 
-  // 2b) ensure target exists if needed
-  if (needsTarget && targets.length === 0) {
-    // Spawn one target at the first relevant cluster
-    for (const c of clusters) {
-      if (!c || !c.isValid?.()) continue;
-      if (!hasItemAnywhere(c, BUILD_ITEMS)) continue;
-
-      try {
-        overworld.spawnEntity("misc:target", c.location);
-      } catch {}
-      break;
-    }
-  }
-
-  // 2c) if no targets exist => storm heads not distracted
-  if (!needsTarget || cache.targets.length === 0) {
-    for (const head of cache.stormHeads) {
-      if (!head || !head.isValid?.()) continue;
-      if (!head.hasTag?.("distracted")) continue;
-
-      try { head.triggerEvent("not_distracted"); } catch {}
-      try { head.runCommandAsync(`event entity @s not_distracted`); } catch {}
+  // If no targets, make heads not distracted and stop.
+  if(!needsTarget || C.targets.length===0){
+    for(const head of C.stormHeads){
+      if(!ok(head) || !head.hasTag?.("distracted")) continue;
+      try{ head.triggerEvent("not_distracted"); }catch{}
+      try{ head.runCommandAsync("event entity @s not_distracted"); }catch{}
     }
     return;
   }
 
-  const now = system.currentTick;
-  if (now - lastBuildSpawnTick < 10) return; // every 10 ticks max
-  lastBuildSpawnTick = now;
+  const now=system.currentTick;
+  const spawnEvery=clampInt("build_target.spawn_interval",10,1,200); // hard cap
+  if(now-lastBuildSpawnTick<spawnEvery) return;
+  lastBuildSpawnTick=now;
 
-  for (const t of cache.targets) {
-    if (!t || !t.isValid?.()) continue;
+  for(const t of C.targets){
+    if(!ok(t)) continue;
+    const build=getScore(t,"build");
+    if(!build) continue;
+    const def=BUILD_PATTERNS.get(build);
+    if(!def) continue;
 
-    const build = getScore(t, "build");
-    if (!build) continue;
-
-    const def = BUILD_PATTERNS.get(build);
-    if (!def) continue;
-
-    try {
-      const pos = {
-        x: t.location.x + def.dx,
-        y: t.location.y + def.dy,
-        z: t.location.z + def.dz,
-      };
-
-      const spawned = overworld.spawnEntity("decayed:cluster", pos);
-      // Apply your tags like the summon arguments do
-      if (spawned && spawned.isValid?.()) {
-        try { spawned.addTag(def.tag); } catch {}
-      }
-    } catch {}
+    try{
+      const pos={ x:t.location.x+def.dx, y:t.location.y+def.dy, z:t.location.z+def.dz };
+      const spawned=overworld.spawnEntity("decayed:cluster", pos);
+      if(ok(spawned)) try{ spawned.addTag(def.tag); }catch{}
+    }catch{}
   }
-}, 10);
+}, clampInt("build_target.interval",10,1,200));
 
-const WITHER_STAR_NAME =
-  '§i§f§y§o§u§s§e§e§t§h§i§s§y§o§u§a§r§e§c§o§o§k§e§d§rWither Star';
 
-// Pyramid sizes: 3x3 at y-1, 5x5 at y-2, 7x7 at y-3, centered under beacon
-function checkBeaconPyramid(dim, beaconPos) {
-  // y-1: 3x3 radius 1
-  // y-2: 5x5 radius 2
-  // y-3: 7x7 radius 3
-  const layers = [
-    { yOff: -1, r: 1 },
-    { yOff: -2, r: 2 },
-    { yOff: -3, r: 3 },
-  ];
+// ============================================================
+// 3) Wither Star on Beacon Pyramid => spawn powered beacon entity
+// ============================================================
+const WITHER_STAR_NAME='§i§f§y§o§u§s§e§e§t§h§i§s§y§o§u§a§r§e§c§o§o§k§e§d§rWither Star';
 
-  for (const layer of layers) {
-    const y = beaconPos.y + layer.yOff;
-    const r = layer.r;
-
-    for (let dx = -r; dx <= r; dx++) {
-      for (let dz = -r; dz <= r; dz++) {
-        const b = getBlockSafe(dim, { x: beaconPos.x + dx, y, z: beaconPos.z + dz });
-        if (!b || b.typeId !== "minecraft:iron_block") return false;
-      }
+function checkBeaconPyramid(dim, beaconPos){
+  // 3x3 at y-1, 5x5 at y-2, 7x7 at y-3, centered under beacon
+  const sizes=[3,5,7];
+  for(let layer=0;layer<sizes.length;layer++){
+    const size=sizes[layer], half=Math.floor(size/2), y=beaconPos.y-1-layer;
+    for(let dx=-half;dx<=half;dx++) for(let dz=-half;dz<=half;dz++){
+      const b=blockAt(dim, {x:beaconPos.x+dx,y,z:beaconPos.z+dz});
+      if(!b || b.typeId!=="minecraft:iron_block") return false;
     }
   }
   return true;
 }
 
 system.runInterval(() => {
-  const items = cache.items;
-  if (!items.length) return;
+  if(!on("enabled",true) || !on("powered_beacon.enabled",true)) return;
+  const items=C.items; if(!items.length) return;
 
-  for (const itEnt of items) {
-    if (!itEnt || !itEnt.isValid?.()) continue;
+  for(const itEnt of items){
+    if(!ok(itEnt)) continue;
+    if((itEnt.nameTag??"")!==WITHER_STAR_NAME) continue;
 
+    const pos=floorPos(itEnt.location);
+    const beaconPos={x:pos.x,y:pos.y-1,z:pos.z};
+    const beacon=blockAt(overworld, beaconPos);
+    if(!beacon || beacon.typeId!=="minecraft:beacon") continue;
+    if(!checkBeaconPyramid(overworld, beaconPos)) continue;
 
-    if ((itEnt.nameTag ?? "") !== WITHER_STAR_NAME) continue;
-
-    const pos = floorBlockPos(itEnt.location);
-
-    const beaconPos = { x: pos.x, y: pos.y - 1, z: pos.z };
-    const beaconBlock = getBlockSafe(overworld, beaconPos);
-    if (!beaconBlock || beaconBlock.typeId !== "minecraft:beacon") continue;
-
-    if (!checkBeaconPyramid(overworld, beaconPos)) continue;
-
-    const spawnPos = { x: beaconPos.x + 0.5, y: beaconPos.y + 1, z: beaconPos.z + 0.5 };
-
-    // Avoid spamming duplicates: only spawn if none near
-    let already = false;
-    try {
-      const near = overworld.getEntities({ type: "decayed:powered_beacon", location: spawnPos, maxDistance: 2 });
-      already = near.length > 0;
-    } catch {}
-
-    if (!already) {
-      try { overworld.spawnEntity("decayed:powered_beacon", spawnPos); } catch {}
-    }
+    const spawnPos={x:beaconPos.x+0.5,y:beaconPos.y+1,z:beaconPos.z+0.5};
+    let already=false;
+    try{ already = overworld.getEntities({type:"decayed:powered_beacon",location:spawnPos,maxDistance:2}).length>0; }catch{}
+    if(!already) try{ overworld.spawnEntity("decayed:powered_beacon", spawnPos); }catch{}
   }
-}, 20);
+}, clampInt("powered_beacon.interval",20,5,200));
 
 
+// ============================================================
+// 4) Flesh deposit initial impulse
+// ============================================================
+world.afterEvents.entitySpawn.subscribe((ev)=>{
+  const e=ev.entity;
+  if(!on("enabled",true) || !on("flesh_deposit_impulse.enabled",true)) return;
+  if(!ok(e) || e.typeId!=="decayed:flesh_deposit") return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// -------------------- Piston + Stone Breaker --------------------
-world.afterEvents.entitySpawn.subscribe((event) => {
-    const entity = event.entity
-
-    if (entity.typeId !== "decayed:flesh_deposit") return
-
-    system.run(() => {
-        // Random angle in radians for direction
-        const angle = Math.random() * Math.PI * 2
-
-        // Customize impulse strengths
-        const lateralStrength = 1.7
-        const upwardStrength = 0.6
-
-        // Impulse vector
-        const impulse = {
-            x: Math.cos(angle) * lateralStrength,
-            y: upwardStrength,
-            z: Math.sin(angle) * lateralStrength
-        }
-
-        entity.applyImpulse(impulse)
-    })
-})
-
-let pistonScanIndex = 0;
-
-system.runInterval(() => {
-  const players = cache.players ?? [];
-  if (!players.length) return;
-
-  if (pistonScanIndex >= players.length) pistonScanIndex = 0;
-  const player = players[pistonScanIndex++];
-  if (!player || !player.isValid?.()) return;
-
-  const view = player.location;
-
-  for (let x = -4; x <= 4; x++) {
-    for (let y = -2; y <= 2; y++) {
-      for (let z = -4; z <= 4; z++) {
-        const loc = {
-          x: Math.floor(view.x + x),
-          y: Math.floor(view.y + y),
-          z: Math.floor(view.z + z)
-        };
-        const block = overworld.getBlock(loc);
-        if (!block) continue;
-
-        if (block.typeId === "minecraft:stone") {
-          const neighbors = [
-            { x: 1, y: 0, z: 0 },
-            { x: -1, y: 0, z: 0 },
-            { x: 0, y: 1, z: 0 },
-            { x: 0, y: -1, z: 0 },
-            { x: 0, y: 0, z: 1 },
-            { x: 0, y: 0, z: -1 }
-          ];
-
-          for (const offset of neighbors) {
-            const neighbor = overworld.getBlock({
-              x: loc.x + offset.x,
-              y: loc.y + offset.y,
-              z: loc.z + offset.z
-            });
-            if (
-              neighbor?.typeId === "minecraft:piston" ||
-              neighbor?.typeId === "minecraft:sticky_piston_arm_collision"
-            ) {
-              block.setType(BlockTypes.get("minecraft:air"));
-              break;
-            }
-          }
-        }
-      }
-    }
-  }
-}, 10); // every 0.5s, round-robin per player
-
-// -------------------- Jukebox dynamicProperty init --------------------
-
-system.run(() => {
-  try {
-    if (world.getDynamicProperty("jukeboxes") === undefined) {
-      world.setDynamicProperty("jukeboxes", JSON.stringify({}));
-    }
-  } catch {}
+  system.run(()=>{
+    const ang=Math.random()*Math.PI*2;
+    const lateral=Number(Config.get(P+"flesh_deposit_impulse.lateral",1.7));
+    const up=Number(Config.get(P+"flesh_deposit_impulse.upward",0.6));
+    e.applyImpulse({x:Math.cos(ang)*lateral,y:up,z:Math.sin(ang)*lateral});
+  });
 });
 
-// -------------------- Jukebox item replacement --------------------
 
+// ============================================================
+// 5) Piston + Stone Breaker (round-robin per player)
+// ============================================================
+let pistonScanIndex=0;
 system.runInterval(() => {
-  const players = cache.players;
-  if (!players.length) return;
+  if(!on("enabled",true) || !on("piston_stone_breaker.enabled",true)) return;
 
-  for (const player of players) {
-    if (!player || !player.isValid?.()) continue;
-    const invComp = player.getComponent("inventory");
-    if (!invComp) continue;
+  const players=cache.players??[];
+  if(!players.length) return;
+  if(pistonScanIndex>=players.length) pistonScanIndex=0;
+  const p=players[pistonScanIndex++]; if(!ok(p)) return;
 
-    const container = invComp.container;
-    if (!container) continue;
+  const r=clampInt("piston_stone_breaker.radius",4,1,16);
+  const yr=clampInt("piston_stone_breaker.y_range",2,0,16);
+  const view=p.location;
 
-    for (let i = 0; i < container.size; i++) {
-      const item = container.getItem(i);
-      if (item && item.typeId === "minecraft:jukebox") {
-        const newItem = new ItemStack("moremusicdiscs:jukebox", item.amount);
-        newItem.nameTag = "§r§fJukebox";
-        container.setItem(i, newItem);
+  for(let x=-r;x<=r;x++) for(let y=-yr;y<=yr;y++) for(let z=-r;z<=r;z++){
+    const loc={x:Math.floor(view.x+x),y:Math.floor(view.y+y),z:Math.floor(view.z+z)};
+    const block=blockAt(overworld, loc);
+    if(!block || block.typeId!=="minecraft:stone") continue;
+
+    // If any adjacent piston piece exists -> delete the stone block.
+    const nbs=[
+      {x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},
+      {x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}
+    ];
+    for(const o of nbs){
+      const nb=blockAt(overworld, {x:loc.x+o.x,y:loc.y+o.y,z:loc.z+o.z});
+      if(nb?.typeId==="minecraft:piston" || nb?.typeId==="minecraft:sticky_piston_arm_collision"){
+        try{ block.setType(BlockTypes.get("minecraft:air")); }catch{}
+        break;
       }
     }
   }
-}, 20); // every 1s
+}, clampInt("piston_stone_breaker.interval",10,1,200));
+
+
+// ============================================================
+// 6) Jukebox item replacement (inventory patch)
+// ============================================================
+system.run(()=>{
+  if(!on("enabled",true) || !on("jukebox_replace.enabled",true)) return;
+  try{ if(world.getDynamicProperty("jukeboxes")===undefined) world.setDynamicProperty("jukeboxes", JSON.stringify({})); }catch{}
+});
+
+system.runInterval(() => {
+  if(!on("enabled",true) || !on("jukebox_replace.enabled",true)) return;
+
+  const players=cache.players; if(!players?.length) return;
+  for(const p of players){
+    if(!ok(p)) continue;
+    const inv=p.getComponent("minecraft:inventory");
+    const c=inv?.container; if(!c) continue;
+
+    for(let i=0;i<c.size;i++){ 
+      const item=c.getItem(i);
+      if(item && item.typeId==="minecraft:jukebox"){
+        const newItem=new ItemStack("moremusicdiscs:jukebox", item.amount);
+        newItem.nameTag="§r§fJukebox";
+        c.setItem(i, newItem);
+      }
+    }
+  }
+}, clampInt("jukebox_replace.interval",20,5,200));

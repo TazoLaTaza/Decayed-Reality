@@ -515,11 +515,18 @@ system.runInterval(() => {
           : a === 1
           ? cfg.expl_defensive
           : cfg.expl_siege;
-      if (pwr > 0)
-        w.dimension.createExplosion(pos, pwr, {
-          breaksBlocks: cfg.expl_breaks_blocks,
-          source: w,
-        });
+      if (pwr > 0) {
+        try {
+          const isCmd = w?.typeId === "decayed:commanded_wither";
+          const mark = isCmd ? getMark(w) : 9999;
+          if (!isCmd || mark > 15) {
+            w.dimension.createExplosion(pos, pwr, {
+              breaksBlocks: cfg.expl_breaks_blocks,
+              source: w,
+            });
+          }
+        } catch {}
+      }
     } catch {}
 
     cmdOk.set(id, tick + cd);

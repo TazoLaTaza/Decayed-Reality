@@ -31,9 +31,9 @@ const DEF = {
 
   pursue: {
     enabled:true, tick:2, cache:20,
-    max:90, stop:50, cmdStop:12,
+    max:90, stop:30, cmdStop:12,
     roamR:44, roamS:0.22, roamCorr:0.03,
-    move:0.36, rot:0.7,
+    move:0.66, rot:0.10,
     rageStop:100, force:120,
     hoverA:12, hoverG:0.05, hoverC:0.4
   },
@@ -50,11 +50,11 @@ const DEF = {
 
   ai: { enabled:true, bias:1.0, alert:1.5 },
 
-  // Commanded follow (this is the part you wanted)
-  cmd: { enabled:true, gate:false, min:29, max:38, followMinMark:15, followMax:40, followMove:0.66, followRot:1.05 },
+  // Commanded follow
+  cmd: { enabled:true, gate:true, min:10, max:1000, followMinMark:13, followMax:40, followMove:0.5, followRot:0.45 },
 
-  // Direction helpers: conservative offsets to prevent sky-launch
-  helpers: { enabled:true, tick:4, side:25, down:13, dirF:40, dirUp:8, faceFar:500 }
+
+  helpers: { enabled:true, tick:4, side:55, down:13, dirF:40, dirUp:8, faceFar:500 }
 };
 
 let _cfg=null, _cfgTick=-999999;
@@ -190,36 +190,56 @@ const nearestStorm = (storms, loc) => {
   return best;
 };
 
-// ---------- helpers (s_l2 / s_r2 / direction) anchored to FAMILY main_wither_storm ----------
+// ---------- helpers (s_l / s_r / direction) anchored to the MAIN storm body ----------
+const hasFam = (e, fam) => { try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(fam); } catch { return false; } };
+const isMainDragon = (e) => e?.isValid?.() && e.typeId === "minecraft:ender_dragon" && !e.hasTag?.("s_l") && !e.hasTag?.("s_r");
+
+const pickAnchorStorm = () => {
+  const ds = cache.dragons || [];
+  // Prefer the real "main" storm dragon (family main_wither_storm) but never the severed heads.
+  let a = ds.find(d => isMainDragon(d) && hasFam(d, "main_wither_storm"));
+  if (a) return a;
+  a = ds.find(isMainDragon);
+  if (a) return a;
+
+  const ws = cache.commandedWithers || [];
+  return ws.find(w => w?.isValid?.()) || null;
+};
+
 const tickHelpers = (h) => {
-  const left = cache.s_l2 || [];
-  const right = cache.s_r2 || [];
-  const dir = cache.directionHelpers || [];
+  const left = cache.s_l || [];
+  const right = cache.s_r || [];
+  const lrIds = new Set();
+  for (const e of left) if (e?.id) lrIds.add(e.id);
+  for (const e of right) if (e?.id) lrIds.add(e.id);
+
+  // IMPORTANT: if you accidentally gave s_l / s_r the "direction_helper" family,
+  // they'd appear in BOTH lists and get teleported twice -> jitter / "they chase each other".
+  const dirRaw = cache.directionHelpers || [];
+  const dir = dirRaw.filter(e =>
+    e?.isValid?.() &&
+    !lrIds.has(e.id) &&
+    e.typeId !== "minecraft:ender_dragon" &&
+    e.nameTag !== "s_l" && e.nameTag !== "s_r" &&
+    !e.hasTag?.("s_l") && !e.hasTag?.("s_r")
+  );
+
   if (!left.length && !right.length && !dir.length) return;
 
-  let storms=[];
-  try { storms = overworld.getEntities({ families:["main_wither_storm"] }); } catch { storms=[]; }
-  if (!storms.length) return;
+  const s = pickAnchorStorm();
+  if (!s) return;
 
-  // Prefer dragons if multiple family members exist
-  const dragons = storms.filter(e => e?.isValid?.() && e.typeId === "minecraft:ender_dragon");
-  if (dragons.length) storms = dragons;
+  const loc = s.location;
+  const axes = axesFromForwardXZ(s.getViewDirection());
+  const face = vadd(loc, vscale(axes.forward, h.faceFar));
 
   const place = (e, kind) => {
     if (!e || !e.isValid?.()) return;
-    const s = nearestStorm(storms, e.location);
-    if (!s) return;
-
-    const loc = s.location;
-    const axes = axesFromForwardXZ(s.getViewDirection());
-    const face = vadd(loc, vscale(axes.forward, h.faceFar));
-
     let dest;
     if (kind === "L") dest = vadd(loc, vadd(vscale(axes.right, -h.side), vscale(axes.up, -h.down)));
     else if (kind === "R") dest = vadd(loc, vadd(vscale(axes.right, h.side), vscale(axes.up, -h.down)));
     else dest = vadd(loc, vadd(vscale(axes.forward, h.dirF), vscale(axes.up, h.dirUp)));
-
-    try { e.teleport(dest, { facingLocation: face, keepVelocity: true }); } catch {}
+    try { e.teleport(dest, { facingLocation: face, keepVelocity: false }); } catch {}
   };
 
   for (const e of left) place(e, "L");
@@ -227,7 +247,8 @@ const tickHelpers = (h) => {
   for (const e of dir) place(e, "D");
 };
 
-// ---------- side orbit for s_l / s_r (old behavior preserved) ----------
+
+// ---------- side orbit for s_l / s_r ----------
 const sideOrbitState = new WeakMap();
 const sideState = (d, c) => {
   let st = sideOrbitState.get(d);
@@ -238,35 +259,57 @@ const sideState = (d, c) => {
   return st;
 };
 
+const pickClosest = (arr, loc, pred) => {
+  let best=null, b=Infinity;
+  for (const e of (arr||[])) {
+    if (!e?.isValid?.()) continue;
+    if (pred && !pred(e)) continue;
+    const d2 = distSq3(e.location, loc);
+    if (d2 < b) { b=d2; best=e; }
+  }
+  return best;
+};
+
 const tickSide = (c) => {
   const ds = cache.dragons || [];
   if (!ds.length) return;
 
-  const baseR = (cache.s_r2 && cache.s_r2[0]) ? cache.s_r2[0] : null;
-  const baseL = (cache.s_l2 && cache.s_l2[0]) ? cache.s_l2[0] : null;
-  const face = (cache.directionHelpers && cache.directionHelpers[0]) ? cache.directionHelpers[0] : null;
+  const anchor = pickAnchorStorm();
+  const aLoc = anchor?.location;
+  if (!aLoc) return;
+
+  // Choose the "real" helper entities closest to the main body (stable even if you have duplicates)
+  const baseR = pickClosest(cache.s_r, aLoc, e => e.nameTag === "s_r");
+  const baseL = pickClosest(cache.s_l, aLoc, e => e.nameTag === "s_l");
+  const face  = pickClosest(cache.directionHelpers, aLoc, e =>
+    e?.isValid?.() &&
+    e.typeId !== "minecraft:ender_dragon" &&
+    e.nameTag !== "s_l" && e.nameTag !== "s_r" &&
+    !e.hasTag?.("s_l") && !e.hasTag?.("s_r")
+  );
 
   for (const d of ds) {
-    if (!d || !d.isValid?.()) continue;
+    if (!d?.isValid?.()) continue;
     const isR = d.hasTag?.("s_r"), isL = d.hasTag?.("s_l");
     if (!isR && !isL) continue;
     if (d.hasTag("devour") || d.hasTag("splitted") || d.hasTag("rage")) continue;
 
     const base = isR ? baseR : baseL;
-    if (!base || !base.isValid?.()) continue;
+    if (!base?.isValid?.()) continue;
 
     const st = sideState(d, c);
     const o = base.location;
     const pos = { x:o.x + Math.sin(st.px)*c.ax, y:o.y + Math.sin(st.py)*c.ay, z:o.z + Math.sin(st.pz)*c.az };
 
     try {
-      if (face && face.isValid?.()) d.teleport(pos, { facingLocation: face.location, keepVelocity: true });
-      else d.teleport(pos, { keepVelocity: true });
+      if (face?.isValid?.()) d.teleport(pos, { facingLocation: face.location, keepVelocity: false });
+      else d.teleport(pos, { keepVelocity: false });
     } catch { sideOrbitState.delete(d); continue; }
 
     st.px += st.fx; st.py += st.fy; st.pz += st.fz;
   }
 };
+
 
 // ---------- targets (amulet player -> amulet item -> group -> nearest) ----------
 const targetCache = new Map();
@@ -402,7 +445,7 @@ const MSG = {
     "§eIt's charging!",
     "§eThat roar was close.",
     "§eDon't let it corner you.",
-    "§eWatch out — it's trying to eat anything nearby.",
+    "§eWatch out — it's trying to eat anything nearby!",
     "§eIt's tearing things apart!",
     "§eWe need to bring it down!"
   ],
@@ -421,14 +464,14 @@ const MSG = {
     "§eGet over here!",
     "§eBlocked — clear the way.",
     "§eSmash their cover!",
-    "§eWhy are they running?",
-    "§eTarget locked.",
+    "§eIt seems confused.",
+    "§eIt locked a target!",
     "§eFocus fire on the monster.",
     "§eThat didn't go well.",
-    "§eI'm not impressed.",
-    "§eDisappointed — push harder.",
-    "§eDon't let them escape.",
-    "§eThey're not winning this.",
+    "§eIt's not impressed.",
+    "§eIt's disappointed.",
+    "§eIt's not satisfied yet.",
+    "§eIt's not gonna devour this.",
     "§eWe can't hold back now."
   ]
 };
@@ -553,7 +596,7 @@ system.runInterval(() => {
 
     // turn speed
     let turn = (isCmd ? c.cmd.followRot : c.pursue.rot);
-    if (isCmd) turn *= 3; // triple noticeable commanded turning
+    if (isCmd) turn *= 1; // commanded turning (no triple)
     turn += c.ai.enabled ? (StormAI.alertness ?? 0) * c.ai.alert : 0;
     turn = clamp(turn, 0.01, 6);
     if (stalking) turn = c.stalk.turn;
@@ -587,7 +630,7 @@ system.runInterval(() => {
         ? clamp((tLoc.y + c.pursue.hoverA - mLoc.y) * c.pursue.hoverG, -c.pursue.hoverC, c.pursue.hoverC)
         : 0;
 
-      const baseMove = isCmd ? (c.cmd.followMove * 3) : c.pursue.move; // triple noticeable commanded movement
+      const baseMove = isCmd ? (c.cmd.followMove * 1) : c.pursue.move; // commanded movement (no triple)
       const mv = clamp(baseMove * sc, 0, 1.2);
 
       if (mv > 0.001 || Math.abs(moveY) > 0.01) {
