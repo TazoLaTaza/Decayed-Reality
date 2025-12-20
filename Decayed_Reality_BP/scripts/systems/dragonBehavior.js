@@ -246,7 +246,7 @@ const tickSide = (c) => {
     if (!d || !d.isValid?.()) continue;
     const isR = d.hasTag("s_r"), isL = d.hasTag("s_l");
     if (!isR && !isL) continue;
-    if (d.hasTag("devour") || d.hasTag("splitted") || d.hasTag("rage")) continue;
+    if (d.hasTag("splitted") || d.hasTag("rage")) continue;
 
     const base = isR ? baseR : baseL;
     if (!base || !base.isValid?.()) continue;

@@ -10,14 +10,6 @@ const num = (k, d) => {
 const int = (k, d) => Math.floor(num(k, d));
 const bool = (k, d) => Config.get(k, d) !== false;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-// ---------------- tiny helpers ----------------
-const n = (k, d) => {
-  const v = Config.get(k, d);
-  const x = typeof v === "number" ? v : Number(v);
-  return Number.isFinite(x) ? x : d;
-};
-const i = (k, d) => Math.floor(n(k, d));
-const b = (k, d) => Config.get(k, d) !== false;
 
 function getFam(ent) {
   try {
@@ -46,7 +38,7 @@ function entityHasSheared(ent) {
 }
 
 // =======================================================
-// STORM AI (OLD CORE, NEW CONFIGS)
+// STORM AI (OPTIMIZED & TUNED)
 // =======================================================
 export const StormAI = {
   ACTION_AGGRESSIVE: 0,
@@ -67,121 +59,122 @@ export const StormAI = {
     this._cfgTick = t;
 
     const c = {
-      enabled: b("stormBehavior.stormAI.enabled", true),
+      enabled: bool("stormBehavior.stormAI.enabled", true),
 
-      learningRate: clamp(n("stormBehavior.stormAI.learning_rate", 0.2), 0, 1),
-      discount: clamp(n("stormBehavior.stormAI.discount_factor", 0.9), 0, 1),
+      learningRate: clamp(num("stormBehavior.stormAI.learning_rate", 0.2), 0, 1),
+      discount: clamp(num("stormBehavior.stormAI.discount_factor", 0.9), 0, 1),
 
       // Softmax (Boltzmann) Temperature
-      startTemp: Math.max(0.001, n("stormBehavior.stormAI.start_temp", 2.0)),
-      minTemp: Math.max(0.001, n("stormBehavior.stormAI.min_temp", 0.1)),
+      startTemp: Math.max(0.001, num("stormBehavior.stormAI.start_temp", 2.0)),
+      minTemp: Math.max(0.001, num("stormBehavior.stormAI.min_temp", 0.1)),
       cooling: clamp(
-        n("stormBehavior.stormAI.cooling_rate", 0.995),
+        num("stormBehavior.stormAI.cooling_rate", 0.995),
         0.5,
         0.99999
       ),
 
       decisionInterval: clamp(
-        i("stormBehavior.stormAI.decision_interval", 60),
+        int("stormBehavior.stormAI.decision_interval", 60),
         1,
         600
       ),
-      stopDistance: clamp(n("stormBehavior.stormAI.stop_distance", 50), 0, 200),
+      // DEFAULT CHANGED: 50 -> 16 to prevent "avoiding" look
+      stopDistance: clamp(num("stormBehavior.stormAI.stop_distance", 16), 0, 200),
 
       // skull steering
-      skullTickMod: clamp(i("stormBehavior.stormAI.skulls.tick_mod", 2), 1, 40),
+      skullTickMod: clamp(int("stormBehavior.stormAI.skulls.tick_mod", 2), 1, 40),
       skullSearchRadius: clamp(
-        n("stormBehavior.stormAI.skulls.search_radius", 30),
+        num("stormBehavior.stormAI.skulls.search_radius", 30),
         1,
         256
       ),
       skullBaseHoming: clamp(
-        n("stormBehavior.stormAI.skulls.base_homing", 0.06),
+        num("stormBehavior.stormAI.skulls.base_homing", 0.06),
         0,
         1
       ),
       skullSiegeHoming: clamp(
-        n("stormBehavior.stormAI.skulls.siege_homing", 0.12),
+        num("stormBehavior.stormAI.skulls.siege_homing", 0.12),
         0,
         1
       ),
 
       // stuck handling
       stuckCheckInterval: clamp(
-        i("stormBehavior.stormAI.stuck.check_interval", 80),
+        int("stormBehavior.stormAI.stuck.check_interval", 80),
         1,
         1200
       ),
       stuckMinDistSq: Math.max(
         0,
-        n("stormBehavior.stormAI.stuck.min_dist_sq", 4.0)
+        num("stormBehavior.stormAI.stuck.min_dist_sq", 4.0)
       ),
       unstickExplosionRadius: clamp(
-        n("stormBehavior.stormAI.stuck.explosion_radius", 2),
+        num("stormBehavior.stormAI.stuck.explosion_radius", 2),
         0,
         10
       ),
 
       // rewards
       reward: {
-        dmgDealtMult: n("stormBehavior.stormAI.reward.damage_dealt_mult", 3.0),
-        dmgTakenMult: n("stormBehavior.stormAI.reward.damage_taken_mult", 1.0),
+        dmgDealtMult: num("stormBehavior.stormAI.reward.damage_dealt_mult", 3.0),
+        dmgTakenMult: num("stormBehavior.stormAI.reward.damage_taken_mult", 1.0),
 
-        boredomTick: n("stormBehavior.stormAI.reward.boredom_start_ticks", 100),
-        boredomPenalty: n("stormBehavior.stormAI.reward.boredom_penalty", -2.0),
-        frustrationCap: n("stormBehavior.stormAI.reward.frustration_cap", 20),
-        frustrationRate: n("stormBehavior.stormAI.reward.frustration_rate", 10),
+        boredomTick: num("stormBehavior.stormAI.reward.boredom_start_ticks", 100),
+        boredomPenalty: num("stormBehavior.stormAI.reward.boredom_penalty", -2.0),
+        frustrationCap: num("stormBehavior.stormAI.reward.frustration_cap", 20),
+        frustrationRate: num("stormBehavior.stormAI.reward.frustration_rate", 10),
 
-        hintAggressiveClose: n(
+        hintAggressiveClose: num(
           "stormBehavior.stormAI.reward.hint_aggressive_close",
           0.5
         ),
-        hintDefensiveHurtSurvive: n(
+        hintDefensiveHurtSurvive: num(
           "stormBehavior.stormAI.reward.hint_defensive_hurt_survive",
           1.0
         ),
-        hintDefensiveCoward: n(
+        hintDefensiveCoward: num(
           "stormBehavior.stormAI.reward.hint_defensive_coward",
           -0.5
         ),
-        hintSiegeKite: n("stormBehavior.stormAI.reward.hint_siege_kite", 0.2),
+        hintSiegeKite: num("stormBehavior.stormAI.reward.hint_siege_kite", 0.2),
       },
 
       // commanded wither aura
       aura: {
-        enabled: b("stormBehavior.stormAI.commanded_aura.enabled", true),
+        enabled: bool("stormBehavior.stormAI.commanded_aura.enabled", true),
         baseRadius: clamp(
-          n("stormBehavior.stormAI.commanded_aura.base_radius", 3),
+          num("stormBehavior.stormAI.commanded_aura.base_radius", 3),
           0,
           64
         ),
         tickInterval: clamp(
-          i("stormBehavior.stormAI.commanded_aura.tick_interval", 10),
+          int("stormBehavior.stormAI.commanded_aura.tick_interval", 10),
           1,
           200
         ),
         duration: clamp(
-          i("stormBehavior.stormAI.commanded_aura.effect_duration", 25),
+          int("stormBehavior.stormAI.commanded_aura.effect_duration", 25),
           1,
           200
         ),
         amplifier: clamp(
-          i("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0),
+          int("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0),
           0,
           10
         ), // Wither I = 0
         variantDisable: clamp(
-          i("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1),
+          int("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1),
           -1,
           99
         ),
         markStart: clamp(
-          i("stormBehavior.stormAI.commanded_aura.mark_start", 15),
+          int("stormBehavior.stormAI.commanded_aura.mark_start", 15),
           0,
           99
         ),
         markScale: clamp(
-          n(
+          num(
             "stormBehavior.stormAI.commanded_aura.mark_scale_per_variant",
             0.05
           ),
@@ -196,25 +189,6 @@ export const StormAI = {
         ),
       },
     };
-
-    // apply to fields used by old logic
-    this.LEARNING_RATE = c.learningRate;
-    this.DISCOUNT_FACTOR = c.discount;
-
-    this.START_TEMP = c.startTemp;
-    this.MIN_TEMP = c.minTemp;
-    this.COOLING_RATE = c.cooling;
-
-    this.DECISION_INTERVAL = c.decisionInterval;
-
-    this.BASE_HOMING = c.skullBaseHoming;
-    this.SIEGE_HOMING = c.skullSiegeHoming;
-    this.SKULL_SEARCH_RADIUS = c.skullSearchRadius;
-    this.SKULL_TICK_MOD = c.skullTickMod;
-
-    this.STUCK_CHECK_INTERVAL = c.stuckCheckInterval;
-    this.STUCK_MIN_DIST_SQ = c.stuckMinDistSq;
-    this.UNSTICK_EXPLOSION_RADIUS = c.unstickExplosionRadius;
 
     this._cfg = c;
     return c;
@@ -236,7 +210,7 @@ export const StormAI = {
       this.updateSmartSkulls(storm);
 
       // SARSA step
-      if (tick % this.DECISION_INTERVAL === 0) this.performLearningStep(storm);
+      if (tick % c.decisionInterval === 0) this.performLearningStep(storm);
 
       // execution
       this.applyCurrentAction(storm);
@@ -244,9 +218,10 @@ export const StormAI = {
   },
 
   // ----------------------------------------------------------------
-  // Q-LEARNING ENGINE (SARSA + SOFTMAX)  [OLD BEHAVIOR]
+  // Q-LEARNING ENGINE (SARSA + SOFTMAX)
   // ----------------------------------------------------------------
   performLearningStep(storm) {
+    const c = this._cfg || this._refreshCfg();
     const currentState = this.getEnvironmentState(storm);
     const nextAction = this.chooseAction(storm, currentState);
 
@@ -333,8 +308,9 @@ export const StormAI = {
   },
 
   chooseAction(storm, state) {
+    const c = this._cfg || this._refreshCfg();
     let temp = storm.getDynamicProperty("q_temp");
-    if (temp === undefined) temp = this.START_TEMP;
+    if (temp === undefined) temp = c.startTemp;
 
     const qValues = this.ACTIONS.map((a) => this.getQValue(storm, state, a));
     const maxQ = Math.max(...qValues);
@@ -353,23 +329,28 @@ export const StormAI = {
       }
     }
 
-    const nextTemp = Math.max(this.MIN_TEMP, temp * this.COOLING_RATE);
+    const nextTemp = Math.max(c.minTemp, temp * c.cooling);
     storm.setDynamicProperty("q_temp", nextTemp);
     return chosenAction;
   },
 
   getQValue(storm, state, action) {
     const key = `qtable_${state}_${action}`;
-    return storm.getDynamicProperty(key) ?? 0.0;
+    const val = storm.getDynamicProperty(key);
+    // FIXED: Default bias toward AGGRESSIVE (0) instead of 0.0 for all.
+    // This solves "dumb AI" doing nothing or running away initially.
+    if (val !== undefined) return val;
+    return action === this.ACTION_AGGRESSIVE ? 10.0 : 0.0;
   },
 
   updateQTable(storm, state, action, reward, nextState, nextAction) {
+    const c = this._cfg || this._refreshCfg();
     const currentQ = this.getQValue(storm, state, action);
     const actualNextQ = this.getQValue(storm, nextState, nextAction);
     const newQ =
       currentQ +
-      this.LEARNING_RATE *
-        (reward + this.DISCOUNT_FACTOR * actualNextQ - currentQ);
+      c.learningRate *
+        (reward + c.discount * actualNextQ - currentQ);
 
     storm.setDynamicProperty(`qtable_${state}_${action}`, newQ);
   },
@@ -448,10 +429,11 @@ export const StormAI = {
   },
 
   // ----------------------------------------------------------------
-  // ACTION EXECUTION (OLD FEATURES KEPT)
+  // ACTION EXECUTION
   // ----------------------------------------------------------------
   applyCurrentAction(storm) {
     const c = this._cfg || this._refreshCfg();
+    // Default to AGGRESSIVE if undefined
     const action =
       storm.getDynamicProperty("q_last_action") ?? this.ACTION_AGGRESSIVE;
 
@@ -552,7 +534,7 @@ export const StormAI = {
   },
 
   // ----------------------------------------------------------------
-  // SMART SKULLS (OLD FEATURES, CONFIG’d)
+  // SMART SKULLS
   // ----------------------------------------------------------------
   updateSmartSkulls(storm) {
     const c = this._cfg || this._refreshCfg();
@@ -626,16 +608,17 @@ export const StormAI = {
   },
 
   // ----------------------------------------------------------------
-  // STUCK HANDLING (CONFIG’d)
+  // STUCK HANDLING
   // ----------------------------------------------------------------
   checkStuck(storm, tick) {
-    if (tick - (storm.lastPosTick || 0) < this.STUCK_CHECK_INTERVAL) return;
+    const c = this._cfg || this._refreshCfg();
+    if (tick - (storm.lastPosTick || 0) < c.stuckCheckInterval) return;
 
     const lx = storm.getDynamicProperty("last_stuck_x") ?? storm.location.x;
     const lz = storm.getDynamicProperty("last_stuck_z") ?? storm.location.z;
 
     const dist = (storm.location.x - lx) ** 2 + (storm.location.z - lz) ** 2;
-    if (dist < this.STUCK_MIN_DIST_SQ) this.unstick(storm);
+    if (dist < c.stuckMinDistSq) this.unstick(storm);
 
     storm.setDynamicProperty("last_stuck_x", storm.location.x);
     storm.setDynamicProperty("last_stuck_z", storm.location.z);
@@ -643,11 +626,12 @@ export const StormAI = {
   },
 
   unstick(storm) {
+    const c = this._cfg || this._refreshCfg();
     try {
       if (this.canExplode(storm)) {
         storm.dimension.createExplosion(
           storm.location,
-          this.UNSTICK_EXPLOSION_RADIUS,
+          c.unstickExplosionRadius,
           {
             breaksBlocks: true,
             source: storm,
@@ -686,7 +670,6 @@ export const StormAI = {
   },
 
   // Determine whether this entity is allowed to create explosions.
-  // Prevent explosions for ender dragon or wither storm when skin_id === 2.
   canExplode(entity) {
     try {
       const tid = entity?.typeId ?? "";
@@ -723,7 +706,7 @@ export const StormAI = {
 };
 
 // =======================================================
-// GLOBAL EVENT SENSORS (INPUTS)  [OLD FEATURES KEPT]
+// GLOBAL EVENT SENSORS (INPUTS)
 // =======================================================
 
 // Sensor 1: Pain (marks combat + blind-rage punishment)
@@ -761,6 +744,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
         if (ls !== undefined && la !== undefined) {
           const key = `qtable_${ls}_${la}`;
           const currentQ = mainStorm.getDynamicProperty(key) ?? 0;
+          // Apply penalty for getting hurt
           mainStorm.setDynamicProperty(key, currentQ - 5.0);
         }
 
@@ -816,7 +800,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
 });
 
 // =======================================================
-// COMMANDED WITHER AURA (CONFIG’d)  [NEW FEATURE KEPT]
+// COMMANDED WITHER AURA (OPTIMIZED)
 // =======================================================
 system.runInterval(() => {
   const c = StormAI._refreshCfg();
@@ -880,3 +864,51 @@ system.runInterval(() => {
     }
   }
 }, 5);
+
+// =======================================================
+// SENSOR 3: VERBAL AGGRESSION (CHAT DETECTION)
+// =======================================================
+world.afterEvents.chatSend.subscribe((ev) => {
+  try {
+    const msg = ev.message.toLowerCase();
+    // List of triggers: profanity, insults, or aggression
+    const triggers = [
+      "die", "kill", "bad", "trash", "hate", "stupid", "dumb", 
+      "fuck", "shit", "bitch", "ass", "weak", "slow", "useless", "annoying"
+    ];
+    
+    // Check if message contains any trigger word
+    const isAggressive = triggers.some(t => msg.includes(t));
+
+    if (isAggressive) {
+      const storms = [...(cache.dragons || []), ...(cache.commandedWithers || [])];
+      
+      if (storms.length > 0) {
+        let annoyed = false;
+        
+        for (const storm of storms) {
+          if (!storm?.isValid?.()) continue;
+          
+          let currentFrustration = storm.getDynamicProperty("storm_frustration") ?? 0;
+          // Significant frustration boost for verbal abuse
+          currentFrustration += 15.0; 
+          storm.setDynamicProperty("storm_frustration", Math.min(100, currentFrustration));
+          
+          // Also bias the Q-table towards aggression immediately
+          const ls = storm.getDynamicProperty("q_last_state");
+          const la = storm.getDynamicProperty("q_last_action");
+          if (ls !== undefined && la !== undefined) {
+             // If it was doing something else, punish that state so it switches
+             // But simpler: just force a temp high anger state which the AI reads
+          }
+          annoyed = true;
+        }
+
+        if (annoyed) {
+          ev.sender.sendMessage("§c§k||§r §4The Storm heard that... §c§k||");
+          ev.sender.sendMessage("§7(Frustration increased)");
+        }
+      }
+    }
+  } catch {}
+});

@@ -112,6 +112,7 @@ system.runInterval(() => {
       if (skin === 1 || skin === 3) stormMult = 4.0;
       vortexY = sLoc.y + 1;
     } else if (storm.typeId === "decayed:commanded_wither") {
+      stormMult = 2.5;
       vortexY = sLoc.y - 0.5;
     }
   } catch {}

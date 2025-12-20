@@ -119,7 +119,7 @@ const DEVOUR_STAGES = [
 ];
 
 // ---------------- CLUSTER ABSORB RADII ----------------
-const CMD_CLUSTER_ABSORB_RADIUS = 1.5;
+const CMD_CLUSTER_ABSORB_RADIUS = 5.0;
 const DRAGON_CLUSTER_ABSORB_RADIUS = 7;
 const DEFAULT_CLUSTER_ABSORB_RADIUS = 1.5;
 
@@ -279,7 +279,7 @@ system.runInterval(() => {
       // Optional Matter-Erasure (kept from old, but throttled + capped to avoid lag spikes)
       // Only when it is "strong" (variant > 12), and only every 10 ticks.
       if (variant > 12 && system.currentTick % 10 === 0) {
-        const r = 1; // 3x3x3
+        const r = 4; // 9x9x9
         const bx = Math.floor(wLoc.x), by = Math.floor(wLoc.y + 1), bz = Math.floor(wLoc.z);
         let eaten = 0;
 
@@ -295,7 +295,7 @@ system.runInterval(() => {
         }
 
         // Cap feeding so it doesn't rocket to endgame by shaving one hill
-        if (eaten) feedStorm(w, Math.min(eaten, 3));
+        if (eaten) feedStorm(w, Math.min(eaten, 10));
       }
 
       // (Chase logic intentionally left disabled in your original for dragonBehavior.js compatibility.)
@@ -374,10 +374,17 @@ system.runInterval(() => {
 
   // 6) Splitted dragon caret teleports (heads & direction helpers)
   try {
-    const splitted = overworld.getEntities({ type: "ender_dragon", tags: ["splitted"] });
+    const splitted = overworld.getEntities({ type: "ender_dragon", tags: ["splitted"] }) || [];
+    const devour = overworld.getEntities({ type: "ender_dragon", tags: ["devour"] }) || [];
+    // Merge lists (unique entities)
+    const seen = new Set();
+    const sources = [];
+    for (const d of splitted) { if (!seen.has(d.id)) { seen.add(d.id); sources.push(d); } }
+    for (const d of devour) { if (!seen.has(d.id)) { seen.add(d.id); sources.push(d); } }
+
     const helpersLeft = cache.s_l2 || [], helpersRight = cache.s_r2 || [], dirHelpers = cache.directionHelpers || [];
 
-    for (const dragon of splitted) {
+    for (const dragon of sources) {
       if (!dragon?.isValid?.()) continue;
 
       const axes = caretAxesFromForward(dragon.getViewDirection());
