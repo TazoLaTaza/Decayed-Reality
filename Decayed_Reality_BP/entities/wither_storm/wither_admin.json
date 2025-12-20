@@ -154,11 +154,6 @@
 			"decayed:wither_stormed_movement": {
 				"minecraft:movement": {
 					"value": 0.003
-				},
-				"minecraft:movement.glide": {
-					"start_speed": 1,
-					"speed_when_turning": 0.001,
-					"max_turn": 0.001
 				}
 			},
 			"decayed:stage0_cg": {

@@ -1244,6 +1244,7 @@
 			},
 			"decayed:storm_gravity_off": {
 				"minecraft:physics": {
+					"has_collision": true,
 					"has_gravity": false
 				}
 			},
@@ -2213,8 +2214,10 @@
 					"command": [
 						"tag @s add splitted",
 						"tag @s add big",
-					    "summon decayed:direction_helper",
-			            "ride @e[family=main_wither_storm] summon_rider decayed:storm_head",
+					    "summon decayed:direction_helper ~ ~ ~ ~ ~ minecraft:entity_spawned direction_helper",
+						"summon decayed:direction_helper ~ ~ ~ ~ ~ minecraft:entity_spawned s_l2",
+						"summon decayed:direction_helper ~ ~ ~ ~ ~ minecraft:entity_spawned s_r2",
+			            "summon decayed:storm_head",
 						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_left s_l",
 						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_right s_r",
 						"playsound ambience.storm_rise2 @a"

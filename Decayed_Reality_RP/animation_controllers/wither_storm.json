@@ -34,7 +34,8 @@
 
           { "tentacle_B1": "v.tentacle_mode == 6" },
           { "tentacle_B2": "v.tentacle_mode == 7" }
-        ]
+        ],
+        "blend_transition": 2
       },
 
       "phase4_idle_extra": {
@@ -46,7 +47,8 @@
 
           { "tentacle_B1": "v.tentacle_mode == 6" },
           { "tentacle_B2": "v.tentacle_mode == 7" }
-        ]
+        ],
+        "blend_transition": 2
       },
 
       "phase5_idle": {
@@ -132,7 +134,7 @@
           { "phase5_idle_far": "v.tentacle_mode == 0 && query.property('decayed:storm_phases') == 'phase5' && query.distance_from_camera >= 300" },
           { "phase5.5_idle": "v.tentacle_mode == 0 && query.property('decayed:storm_phases') == 'phase5_5'" }
         ],
-        "blend_transition": 1
+        "blend_transition": 2
       },
 
       "tentacle_B2": {
@@ -145,7 +147,7 @@
           { "phase5_idle_far": "v.tentacle_mode == 0 && query.property('decayed:storm_phases') == 'phase5' && query.distance_from_camera >= 300" },
           { "phase5.5_idle": "v.tentacle_mode == 0 && query.property('decayed:storm_phases') == 'phase5_5'" }
         ],
-        "blend_transition": 1
+        "blend_transition": 2
       }
     }
 		},

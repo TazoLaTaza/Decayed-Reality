@@ -19,6 +19,19 @@ const IGNORED = new Set([
   "minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"
 ]);
 
+// Soft-slow pull:
+const BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
+const BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb", "minecraft:player"];
+const BEAM_PULL_SLOW_FACTOR = 0.28;
+function beamEntitySlowFactor(ent) {
+  if (!ent) return 1;
+  try {
+    for (const t of BEAM_PULL_SLOW_TAGS) if (t && ent.hasTag?.(t)) return BEAM_PULL_SLOW_FACTOR;
+    for (const ty of BEAM_PULL_SLOW_TYPES) if (ty && ent.typeId === ty) return BEAM_PULL_SLOW_FACTOR;
+  } catch {}
+  return 1;
+}
+
 // precomputed sphere offsets (max radius 8), center-out
 const MAX_PRECOMP_RADIUS = 8, SPHERE_OFFSETS = [];
 for (let x=-MAX_PRECOMP_RADIUS;x<=MAX_PRECOMP_RADIUS;x++)
@@ -84,6 +97,8 @@ function hashId(id){ let h=0; for(let i=0;i<id.length;i++) h=(h*31 + id.charCode
 function pull(ent, target, strength){
   const l=ent.location, dx=target.x-l.x, dy=target.y-l.y, dz=target.z-l.z;
   const mag = Math.hypot(dx,dy,dz) || 1;
+  // apply slow factor for matching entities
+  try { strength *= beamEntitySlowFactor(ent); } catch {}
   const imp = { x:(dx/mag)*strength, y:(dy/mag)*strength*1.2, z:(dz/mag)*strength };
   try{ ent.clearVelocity(); ent.applyImpulse(imp); }catch(e){}
 }

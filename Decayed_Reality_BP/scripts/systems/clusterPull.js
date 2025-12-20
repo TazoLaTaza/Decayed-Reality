@@ -14,30 +14,35 @@ const CFG = {
   STRICT_SHEARED_VALUE: false,
 
   MAX_DIST: 140,
-  PULL_BASE: 0.60,
-  PULL_MAX: 0.70,
-  BEAM_PULL: 0.09,
+  PULL_BASE: 0.6,
+  PULL_MAX: 0.9,
+  BEAM_PULL: 1.4,
 
-  FAR_R: 15,
-  INNER_R: 4,
-  COLLAPSE_R: 3,
-  COLLAPSE_RANGE: 4,
+  FAR_R: 32,
+  INNER_R: 5,
+  COLLAPSE_R: 10,
+  COLLAPSE_RANGE: 24,
 
-  // child follow tuning
-  CHILD_PULL: 0.6, // multiplier applied to distance -> impulse magnitude
-  CHILD_MAX_IMPULSE: 0.7, // clamp per-axis impulse magnitude
-  CHILD_TELEPORT_DIST: 100, // if child is farther than this from leader, teleport it
-
-  V_BASE: 0.01,
-  V_UP: 0.02,
-  V_DOWN: -0.1,
+  V_BASE: 0.045,
+  V_UP: 0.08,
+  V_DOWN: -0.18,
 
   SMOOTH_Y: 0.03,
-  // Leader tuning (horizontal boost for leaders so they move faster)
-  LEADER_H_MULT: 1.2,
-  LEADER_H_MAX: 1.6,
-  LEADER_V_MULT: 1.0,
 };
+
+// Soft-slow pull: tags/types listed here will be pulled at reduced strength
+CFG.PULL_SLOW_TAGS = CFG.PULL_SLOW_TAGS || ["no_suck_slow"]; // tags to slow-pull
+CFG.PULL_SLOW_TYPES = CFG.PULL_SLOW_TYPES || [];
+CFG.PULL_SLOW_FACTOR = CFG.PULL_SLOW_FACTOR ?? 0.28; // multiplier applied to impulse
+
+function entitySlowFactor(ent) {
+  if (!ent) return 1;
+  try {
+    for (const t of (CFG.PULL_SLOW_TAGS || [])) if (t && ent.hasTag?.(t)) return CFG.PULL_SLOW_FACTOR;
+    for (const ty of (CFG.PULL_SLOW_TYPES || [])) if (ty && ent.typeId === ty) return CFG.PULL_SLOW_FACTOR;
+  } catch {}
+  return 1;
+}
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -118,49 +123,17 @@ system.runInterval(() => {
 
     if (CFG.REQUIRE_SHEARED && !isSheared(c)) continue;
 
-    // CHILDREN: follow leader via impulses instead of teleporting.
+    // CHILDREN: hard-compressed to leader
     if (c.hasTag?.("cluster_child")) {
       const rel = clusterHierarchy?.get?.(c.id);
       if (rel) {
         const leader = rel.leader;
         if (leader?.isValid?.()) {
-          // require leader sheared if configured
           if (CFG.REQUIRE_SHEARED && !isSheared(leader)) continue;
-
           try {
             const l = leader.location, o = rel.offset;
-            const target = { x: l.x + o.x, y: l.y + o.y, z: l.z + o.z };
-            const cur = c.location;
-            const dx = target.x - cur.x, dy = target.y - cur.y, dz = target.z - cur.z;
-            const dist = len3(dx, dy, dz);
-
-            // If child is very far from leader, teleport as a safety fallback.
-            if (dist > CFG.CHILD_TELEPORT_DIST) {
-              try {
-                c.teleport(target, { keepVelocity: false });
-                c.clearVelocity?.();
-              } catch {}
-              continue;
-            }
-
-            // Direction + magnitude based on distance
-            const n = norm3(dx, dy, dz);
-            let mag = clamp(dist * CFG.CHILD_PULL, 0, CFG.CHILD_MAX_IMPULSE);
-
-            // vertical component: follow with V_BASE scaling, clamped
-            const vy = clamp(dy * (CFG.V_BASE * 1.2), CFG.V_DOWN, CFG.V_UP);
-
-            const imp = { x: n.x * mag, y: vy, z: n.z * mag };
-
-            // tiny sideways kick to avoid stall
-            if (Math.abs(imp.x) < 0.01 && Math.abs(imp.z) < 0.01) {
-              const a = pseudoAngleFromId(c.id);
-              imp.x = Math.cos(a) * 0.04;
-              imp.z = Math.sin(a) * 0.04;
-              imp.y += 0.004 * Math.sign(dy || n.y || 1);
-            }
-
-            try { c.applyImpulse(imp); } catch {}
+            c.teleport({ x: l.x + o.x, y: l.y + o.y, z: l.z + o.z }, { keepVelocity: false });
+            c.clearVelocity?.();
           } catch {}
           continue;
         }
@@ -226,16 +199,6 @@ system.runInterval(() => {
       imp = { x: full.x * b, y: clamp(full.y * b, CFG.V_DOWN, CFG.V_UP), z: full.z * b };
     }
 
-    // Leaders should feel stronger pull than small children so they move faster.
-    if (!c.hasTag?.("cluster_child")) {
-      const hm = CFG.LEADER_H_MULT ?? 1.0;
-      imp.x *= hm; imp.z *= hm;
-      const hcap = CFG.LEADER_H_MAX ?? (CFG.PULL_MAX * 1.8);
-      imp.x = clamp(imp.x, -hcap, hcap);
-      imp.z = clamp(imp.z, -hcap, hcap);
-      imp.y = clamp(imp.y * (CFG.LEADER_V_MULT ?? 1.0), CFG.V_DOWN, CFG.V_UP);
-    }
-
     if (Math.abs(imp.x) < 0.01 && Math.abs(imp.z) < 0.01) {
       const a = pseudoAngleFromId(c.id);
       imp.x = Math.cos(a) * 0.08;
@@ -258,6 +221,12 @@ system.runInterval(() => {
 
     imp.y = clamp(lerp(st.vy ?? 0, imp.y, CFG.SMOOTH_Y), CFG.V_DOWN, CFG.V_UP);
     st.vy = imp.y;
+
+    // Apply soft-slow factor for tagged/types that should be pulled more weakly
+    try {
+      const sf = entitySlowFactor(c) ?? 1;
+      if (sf !== 1) { imp.x *= sf; imp.y *= sf; imp.z *= sf; }
+    } catch {}
 
     const before = c.location;
     try { c.applyImpulse(imp); } catch {}

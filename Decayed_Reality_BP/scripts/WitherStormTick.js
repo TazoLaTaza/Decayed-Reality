@@ -18,8 +18,8 @@ function runLagFunction() {
 
 // ---------- time ----------
 const TPS = 20;
-const CMD_STAGE_INTERVAL_TICKS = 2 * 60 * TPS;     // 2 min -> next stage
-const DRAGON_STAGE_INTERVAL_TICKS = 20 * 60 * TPS; // 20 min -> next stage
+const CMD_STAGE_INTERVAL_TICKS = 1 * 60 * TPS;     // 2 min -> next stage
+const DRAGON_STAGE_INTERVAL_TICKS = 15 * 60 * TPS; // 20 min -> next stage
 
 // ---------- light vector helpers ----------
 const norm = v => { const l = Math.hypot(v.x, v.y, v.z); return l ? ({ x: v.x / l, y: v.y / l, z: v.z / l }) : ({ x: 0, y: 0, z: 0 }); };
@@ -91,32 +91,32 @@ const STAGES = [
 ];
 
 const DRAGON_STAGES = [
-  [255, "decayed:phase4.1"],
-  [405, "decayed:phase4.2"],
-  [655, "decayed:phase4.3"],
-  [805, "decayed:phase4.4"],
-  [1055, "decayed:phase4.5"],
-  [1100, "decayed:phase5"],
-  [1355, "decayed:phase5.1"],
-  [1555, "decayed:phase5.2"],
-  [1755, "decayed:phase5.3"],
-  [1900, "decayed:phase5.4"],
-  [2250, "decayed:phase5.5"]
+  [1255, "decayed:phase4.1"],
+  [1605, "decayed:phase4.2"],
+  [2055, "decayed:phase4.3"],
+  [3305, "decayed:phase4.4"],
+  [3755, "decayed:phase4.5"],
+  [4000, "decayed:phase5"],
+  [4855, "decayed:phase5.1"],
+  [5055, "decayed:phase5.2"],
+  [5555, "decayed:phase5.3"],
+  [6000, "decayed:phase5.4"],
+  [6650, "decayed:phase5.5"]
 ];
 // ---------------- Devour Storm Stages (skin_id 3) ----------------
 const DEVOUR_STAGES = [
   [1200, "decayed:devour_phase1"],
-  [1300, "decayed:devour_phase2"],
-  [1305, "devour:vortex_ring_level_1"],
-  [1400, "decayed:devour_phase3"],
-  [1500, "decayed:devour_phase4"],
-  [1505, "devour:vortex_ring_level_2"],
-  [1600, "decayed:devour_phase5"],
-  [1700, "decayed:devour_phase6"],
-  [1705, "devour:vortex_ring_level_3"],
-  [1800, "decayed:devour_phase7"],
-  [1906, "devour:vortex_ring_level_4"],
-  [2000, "devour:vortex_ring_level_5"]
+  [1800, "decayed:devour_phase2"],
+  [2405, "devour:vortex_ring_level1"],
+  [2800, "decayed:devour_phase3"],
+  [3500, "decayed:devour_phase4"],
+  [4005, "devour:vortex_ring_level2"],
+  [4600, "decayed:devour_phase5"],
+  [5000, "decayed:devour_phase6"],
+  [5405, "devour:vortex_ring_level3"],
+  [5800, "decayed:devour_phase7"],
+  [6506, "devour:vortex_ring_level4"],
+  [7000, "devour:vortex_ring_level5"]
 ];
 
 // ---------------- CLUSTER ABSORB RADII ----------------
@@ -373,10 +373,13 @@ system.runInterval(() => {
     } catch {}
   }
 
-  // 6) Splitted dragon caret teleports (heads & direction helpers)
+  // 6) Splitted dragon caret teleports (anchors & direction helpers)
   try {
     const splitted = overworld.getEntities({ type: "ender_dragon", tags: ["splitted"] });
-    const helpersLeft = cache.s_l || [], helpersRight = cache.s_r || [], dirHelpers = cache.directionHelpers || [];
+    // Use s_l2/s_r2 as anchor helpers instead of s_l/s_r
+    const helpersLeft = cache.s_l2 || [];
+    const helpersRight = cache.s_r2 || [];
+    const dirHelpers = cache.directionHelpers || [];
 
     for (const dragon of splitted) {
       if (!dragon?.isValid?.()) continue;
@@ -385,13 +388,14 @@ system.runInterval(() => {
       const loc = dragon.location;
       const faceFar = add(loc, scale(axes.forward, 500));
 
-      const s_l = add(loc, add(scale(axes.right, -25), scale(axes.up, -13)));
-      const s_r = add(loc, add(scale(axes.right, 25), scale(axes.up, -13)));
-      const dir = add(loc, add(scale(axes.up, 90), scale(axes.forward, 50)));
+      // offsets for anchor helpers (approx from legacy behavior)
+      const s_l2_dest = add(loc, add(scale(axes.right, -25), scale(axes.up, -13)));
+      const s_r2_dest = add(loc, add(scale(axes.right, 25), scale(axes.up, -13)));
+      const dir_dest  = add(loc, add(scale(axes.up, 50), scale(axes.forward, 40)));
 
-      for (const e of helpersLeft) if (e?.isValid?.()) e.teleport(s_l, { facingLocation: faceFar });
-      for (const e of helpersRight) if (e?.isValid?.()) e.teleport(s_r, { facingLocation: faceFar });
-      for (const e of dirHelpers) if (e?.isValid?.()) e.teleport(dir, { facingLocation: faceFar });
+      for (const e of helpersLeft) if (e?.isValid?.()) e.teleport(s_l2_dest, { facingLocation: faceFar });
+      for (const e of helpersRight) if (e?.isValid?.()) e.teleport(s_r2_dest, { facingLocation: faceFar });
+      for (const e of dirHelpers) if (e?.isValid?.()) e.teleport(dir_dest, { facingLocation: faceFar });
     }
   } catch {}
   } finally {

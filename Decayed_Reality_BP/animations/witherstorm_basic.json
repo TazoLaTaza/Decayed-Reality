@@ -141,7 +141,8 @@
 				],
 				"15.0": [
 					"/execute as @a run music stop 3",
-					"/execute at @a run music queue music.tension_far_twisted_order 1 5 play_once"
+					"/execute at @a run music queue music.tension_far_twisted_order 1 5 play_once",
+					"/setblock ~ ~7 ~-1 air"
 				]
 			},
 			"animation_length": 15.1,
@@ -189,7 +190,7 @@
 					"/event entity @e[name=dead_sl] decayed:play_dead_revive",
 					"/event entity @e[name=dead_sr] decayed:play_dead_revive",
 				"/summon decayed:shockwave",
-					"/fill ~5 ~5 ~5 ~-5 ~-5 ~-5 air"
+					"/fill ~8 ~8 ~8 ~-3 ~-3 ~-3 air"
 				],
 				"38.5": [
 					"/camerashake add @a 0.2 1 positional"
@@ -214,6 +215,9 @@
 			"animation_length": 95,
 			"loop": false,
 			"timeline": {
+				"0.0": [
+					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
+				],
 				"78.0": [
 					"/event entity @e[name=s_l] decayed:devour_storm_head_severed_ride_location_devour_three",
 					"/event entity @e[name=s_r] decayed:devour_storm_head_severed_ride_location_devour_three",

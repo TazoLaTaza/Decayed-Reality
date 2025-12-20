@@ -1107,6 +1107,14 @@
 				"1.3333": {
 					"effect": "fall"
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "dust"
+				},
+				"2.0": {
+					"effect": "dust"
+				}
 			}
 		},
 		"animation.playing_dead.fall_severed_right": {
@@ -2174,6 +2182,14 @@
 			"sound_effects": {
 				"2.2083": {
 					"effect": "fall"
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "dust"
+				},
+				"1.7083": {
+					"effect": "dust"
 				}
 			}
 		},
@@ -9089,12 +9105,30 @@
 				}
 			},
 			"sound_effects": {
-				"2.5833": {
+				"2.0": {
 					"effect": "fall"
 				}
 			},
 			"particle_effects": {
 				"0.0": [
+					{
+						"effect": "dust",
+						"locator": "smoke_locatorA"
+					},
+					{
+						"effect": "dust",
+						"locator": "smoke_locatorB"
+					},
+					{
+						"effect": "dust",
+						"locator": "smoke_locatorC"
+					},
+					{
+						"effect": "dust",
+						"locator": "smoke_locatorD"
+					}
+				],
+				"2.4167": [
 					{
 						"effect": "dust",
 						"locator": "smoke_locatorA"
@@ -9128,6 +9162,38 @@
 					{
 						"effect": "skull_smoke",
 						"locator": "smoke_locatorD"
+					},
+					{
+						"effect": "skull_smoke",
+						"locator": "smoke_locatorA2"
+					},
+					{
+						"effect": "skull_smoke",
+						"locator": "smoke_locatorA3"
+					},
+					{
+						"effect": "skull_smoke",
+						"locator": "smoke_locatorB2"
+					},
+					{
+						"effect": "skull_smoke",
+						"locator": "smoke_locatorB3"
+					},
+					{
+						"effect": "skull_smoke",
+						"locator": "smoke_locatorC2"
+					},
+					{
+						"effect": "skull_smoke",
+						"locator": "smoke_locatorC3"
+					},
+					{
+						"effect": "skull_smoke",
+						"locator": "smoke_locatorD2"
+					},
+					{
+						"effect": "skull_smoke",
+						"locator": "smoke_locatorD3"
 					}
 				],
 				"9.6667": [
@@ -9148,7 +9214,7 @@
 						"locator": "smoke_locatorD"
 					}
 				],
-				"16.6667": [
+				"13.4167": [
 					{
 						"effect": "skull_smoke",
 						"locator": "smoke_locatorA"
@@ -9166,25 +9232,7 @@
 						"locator": "smoke_locatorD"
 					}
 				],
-				"23.7917": [
-					{
-						"effect": "skull_smoke",
-						"locator": "smoke_locatorA"
-					},
-					{
-						"effect": "skull_smoke",
-						"locator": "smoke_locatorB"
-					},
-					{
-						"effect": "skull_smoke",
-						"locator": "smoke_locatorC"
-					},
-					{
-						"effect": "skull_smoke",
-						"locator": "smoke_locatorD"
-					}
-				],
-				"29.8333": [
+				"26.7083": [
 					{
 						"effect": "skull_smoke",
 						"locator": "smoke_locatorA"
@@ -9928,15 +9976,35 @@
 				},
 				"flesh_tentacles": {
 					"rotation": {
-						"2.2083": [0, 0, 0],
-						"5.0833": [10, 0, 0],
+						"2.2083": {
+							"pre": [0, 0, 0],
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"5.0833": {
+							"post": [10, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
 						"33.0417": [10, 0, 0]
 					},
 					"position": {
-						"2.125": [0, 0, 0],
-						"6.2917": [-2.47, -41.69982, 64.02502],
-						"7.375": [-4.42, -36.74541, 114.55912],
-						"8.5417": [-5.94, -52.62965, 125.72064],
+						"5.0": {
+							"pre": [13, -9, -11],
+							"post": [13, -9, -11],
+							"lerp_mode": "catmullrom"
+						},
+						"6.1667": {
+							"post": [-2.47, -41.69982, 64.02502],
+							"lerp_mode": "catmullrom"
+						},
+						"15.375": {
+							"post": [-4.42, -36.74541, 114.55912],
+							"lerp_mode": "catmullrom"
+						},
+						"16.5417": {
+							"post": [-5.94, -52.62965, 125.72064],
+							"lerp_mode": "catmullrom"
+						},
 						"33.0417": [-5.94, -52.63, 125.72]
 					},
 					"scale": {
@@ -9944,16 +10012,22 @@
 							"post": [1, 1, 0.1],
 							"lerp_mode": "catmullrom"
 						},
-						"0.7917": {
+						"0.375": {
 							"post": [1, 1, 1],
 							"lerp_mode": "catmullrom"
 						},
-						"2.1667": {
+						"0.875": {
 							"post": [1, 1, 1],
 							"lerp_mode": "catmullrom"
 						},
-						"7.375": [1, 1, 1],
-						"9.75": [0, 0, 0],
+						"5.1667": {
+							"post": [1, 1, 1],
+							"lerp_mode": "catmullrom"
+						},
+						"9.75": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
 						"33.0417": [0, 0, 0]
 					}
 				},

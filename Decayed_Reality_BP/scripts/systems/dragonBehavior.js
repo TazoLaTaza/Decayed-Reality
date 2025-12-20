@@ -1,5 +1,3 @@
-
-
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
@@ -51,7 +49,7 @@ const DEF = {
   ai: { enabled:true, bias:1.0, alert:1.5 },
 
   // Commanded follow
-  cmd: { enabled:true, gate:true, min:10, max:1000, followMinMark:13, followMax:40, followMove:0.5, followRot:0.45 },
+  cmd: { enabled:true, gate:true, min:10, max:1000, followMinMark:10, followMax:40, followMove:0.5, followRot:0.45 },
 
 
   helpers: { enabled:true, tick:4, side:55, down:13, dirF:40, dirUp:8, faceFar:500 }
@@ -180,73 +178,62 @@ const axesFromForwardXZ = (f) => {
 };
 
 const nearestStorm = (storms, loc) => {
-  let best=null, b=Infinity;
+  let best = null, b = Infinity;
   for (const s of storms) {
     if (!s || !s.isValid?.()) continue;
-    const l=s.location, dx=l.x-loc.x, dy=l.y-loc.y, dz=l.z-loc.z;
-    const d2=dx*dx+dy*dy+dz*dz;
-    if (d2 < b) { b=d2; best=s; }
+    // skip helper entities and severed variants inadvertently marked as storms
+    try {
+      const nm = s.nameTag ?? "";
+      if (nm === "s_l" || nm === "s_r" || nm === "s_l2" || nm === "s_r2") continue;
+      const vComp = s.getComponent?.("minecraft:variant");
+      const v = vComp?.value;
+      if (typeof v === "number" && (v === 14 || v === 15)) continue;
+    } catch {}
+    const l = s.location;
+    const dx = l.x - loc.x, dy = l.y - loc.y, dz = l.z - loc.z;
+    const d2 = dx * dx + dy * dy + dz * dz;
+    if (d2 < b) { b = d2; best = s; }
   }
   return best;
 };
 
-// ---------- helpers (s_l / s_r / direction) anchored to the MAIN storm body ----------
-const hasFam = (e, fam) => { try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(fam); } catch { return false; } };
-const isMainDragon = (e) => e?.isValid?.() && e.typeId === "minecraft:ender_dragon" && !e.hasTag?.("s_l") && !e.hasTag?.("s_r");
-
-const pickAnchorStorm = () => {
-  const ds = cache.dragons || [];
-  // Prefer the real "main" storm dragon (family main_wither_storm) but never the severed heads.
-  let a = ds.find(d => isMainDragon(d) && hasFam(d, "main_wither_storm"));
-  if (a) return a;
-  a = ds.find(isMainDragon);
-  if (a) return a;
-
-  const ws = cache.commandedWithers || [];
-  return ws.find(w => w?.isValid?.()) || null;
-};
-
+// ---------- helpers (s_l / s_r / direction) anchored to FAMILY main_wither_storm ----------
 const tickHelpers = (h) => {
-  const left = cache.s_l || [];
-  const right = cache.s_r || [];
-  const lrIds = new Set();
-  for (const e of left) if (e?.id) lrIds.add(e.id);
-  for (const e of right) if (e?.id) lrIds.add(e.id);
-
-  // IMPORTANT: if you accidentally gave s_l / s_r the "direction_helper" family,
-  // they'd appear in BOTH lists and get teleported twice -> jitter / "they chase each other".
-  const dirRaw = cache.directionHelpers || [];
-  const dir = dirRaw.filter(e =>
-    e?.isValid?.() &&
-    !lrIds.has(e.id) &&
-    e.typeId !== "minecraft:ender_dragon" &&
-    e.nameTag !== "s_l" && e.nameTag !== "s_r" &&
-    !e.hasTag?.("s_l") && !e.hasTag?.("s_r")
-  );
-
+  // Use secondary severed anchors (s_l2, s_r2) for helpers
+  const left = cache.s_l2 || [];
+  const right = cache.s_r2 || [];
+  const dir = cache.directionHelpers || [];
   if (!left.length && !right.length && !dir.length) return;
 
-  const s = pickAnchorStorm();
-  if (!s) return;
+  let storms=[];
+  try { storms = overworld.getEntities({ families:["main_wither_storm"] }); } catch { storms=[]; }
+  if (!storms.length) return;
 
-  const loc = s.location;
-  const axes = axesFromForwardXZ(s.getViewDirection());
-  const face = vadd(loc, vscale(axes.forward, h.faceFar));
+  // Prefer dragons if multiple family members exist
+  const dragons = storms.filter(e => e?.isValid?.() && e.typeId === "minecraft:ender_dragon");
+  if (dragons.length) storms = dragons;
 
   const place = (e, kind) => {
     if (!e || !e.isValid?.()) return;
+    const s = nearestStorm(storms, e.location);
+    if (!s) return;
+
+    const loc = s.location;
+    const axes = axesFromForwardXZ(s.getViewDirection());
+    const face = vadd(loc, vscale(axes.forward, h.faceFar));
+
     let dest;
     if (kind === "L") dest = vadd(loc, vadd(vscale(axes.right, -h.side), vscale(axes.up, -h.down)));
     else if (kind === "R") dest = vadd(loc, vadd(vscale(axes.right, h.side), vscale(axes.up, -h.down)));
     else dest = vadd(loc, vadd(vscale(axes.forward, h.dirF), vscale(axes.up, h.dirUp)));
-    try { e.teleport(dest, { facingLocation: face, keepVelocity: false }); } catch {}
+
+    try { e.teleport(dest, { facingLocation: face, keepVelocity: true }); } catch {}
   };
 
   for (const e of left) place(e, "L");
   for (const e of right) place(e, "R");
   for (const e of dir) place(e, "D");
 };
-
 
 // ---------- side orbit for s_l / s_r ----------
 const sideOrbitState = new WeakMap();
@@ -259,57 +246,36 @@ const sideState = (d, c) => {
   return st;
 };
 
-const pickClosest = (arr, loc, pred) => {
-  let best=null, b=Infinity;
-  for (const e of (arr||[])) {
-    if (!e?.isValid?.()) continue;
-    if (pred && !pred(e)) continue;
-    const d2 = distSq3(e.location, loc);
-    if (d2 < b) { b=d2; best=e; }
-  }
-  return best;
-};
-
 const tickSide = (c) => {
   const ds = cache.dragons || [];
   if (!ds.length) return;
 
-  const anchor = pickAnchorStorm();
-  const aLoc = anchor?.location;
-  if (!aLoc) return;
-
-  // Choose the "real" helper entities closest to the main body (stable even if you have duplicates)
-  const baseR = pickClosest(cache.s_r, aLoc, e => e.nameTag === "s_r");
-  const baseL = pickClosest(cache.s_l, aLoc, e => e.nameTag === "s_l");
-  const face  = pickClosest(cache.directionHelpers, aLoc, e =>
-    e?.isValid?.() &&
-    e.typeId !== "minecraft:ender_dragon" &&
-    e.nameTag !== "s_l" && e.nameTag !== "s_r" &&
-    !e.hasTag?.("s_l") && !e.hasTag?.("s_r")
-  );
+  // Use s_r2 and s_l2 helpers as orbit anchors
+  const baseR = (cache.s_r2 && cache.s_r2[0]) ? cache.s_r2[0] : null;
+  const baseL = (cache.s_l2 && cache.s_l2[0]) ? cache.s_l2[0] : null;
+  const face = (cache.directionHelpers && cache.directionHelpers[0]) ? cache.directionHelpers[0] : null;
 
   for (const d of ds) {
-    if (!d?.isValid?.()) continue;
+    if (!d || !d.isValid?.()) continue;
     const isR = d.hasTag?.("s_r"), isL = d.hasTag?.("s_l");
     if (!isR && !isL) continue;
     if (d.hasTag("devour") || d.hasTag("splitted") || d.hasTag("rage")) continue;
 
     const base = isR ? baseR : baseL;
-    if (!base?.isValid?.()) continue;
+    if (!base || !base.isValid?.()) continue;
 
     const st = sideState(d, c);
     const o = base.location;
     const pos = { x:o.x + Math.sin(st.px)*c.ax, y:o.y + Math.sin(st.py)*c.ay, z:o.z + Math.sin(st.pz)*c.az };
 
     try {
-      if (face?.isValid?.()) d.teleport(pos, { facingLocation: face.location, keepVelocity: false });
-      else d.teleport(pos, { keepVelocity: false });
+      if (face && face.isValid?.()) d.teleport(pos, { facingLocation: face.location, keepVelocity: true });
+      else d.teleport(pos, { keepVelocity: true });
     } catch { sideOrbitState.delete(d); continue; }
 
     st.px += st.fx; st.py += st.fy; st.pz += st.fz;
   }
 };
-
 
 // ---------- targets (amulet player -> amulet item -> group -> nearest) ----------
 const targetCache = new Map();
