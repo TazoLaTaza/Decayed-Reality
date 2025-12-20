@@ -103,6 +103,24 @@ const blockComponents = [
     }
 },
 {
+    id:"decayed:burned_storm_flesh",
+    data:{
+        onTick(event){
+            try{
+                const b=event.block,dim=b.dimension;
+                const{x,y,z}=b.location;
+                const key=`${x},${y},${z}`;
+                let t=burnedFleshTimers.get(key)??0;
+                t++;
+                if(t>=160){
+                    burnedFleshTimers.set(key,0);
+                    dim.spawnParticle("decayed:skull_smoke",{x:x+.5,y:y+.6,z:z+.5});
+                }else burnedFleshTimers.set(key,t);
+            }catch(_){}
+        }
+    }
+},
+{
     id: "decayed:fire_behavior",
     data: {
         onTick(event) {
