@@ -139,10 +139,7 @@
 			},
 			"decayed:wither_movement": {
 				"minecraft:movement": {
-					"value": 0.002
-				},
-				"minecraft:movement.glide": {
-					"max_turn": 0.001
+					"value": 0.0002
 				},
 				"minecraft:behavior.look_at_entity": {
 					"priority": 7,
@@ -156,10 +153,7 @@
 			},
 			"decayed:wither_stormed_movement": {
 				"minecraft:movement": {
-					"value": 0.002
-				},
-				"minecraft:movement.glide": {
-					"max_turn": 0.001
+					"value": 0.0002
 				},
 				"minecraft:behavior.look_at_entity": {
 					"priority": 7,

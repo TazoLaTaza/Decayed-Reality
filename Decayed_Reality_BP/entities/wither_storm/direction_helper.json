@@ -12,11 +12,6 @@
 			"minecraft:health": {
 				"value": 9000
 			},
-			"minecraft:type_family": {
-				"family": [
-					"direction_helper"
-				]
-			},
 			"minecraft:damage_sensor": {
 				"triggers": [
 					{
@@ -24,9 +19,55 @@
 						"deals_damage": "no"
 					}
 				]
+			},
+			"minecraft:nameable": {
+				"allow_name_tag_renaming": true,
+				"always_show": false
+			},
+			"minecraft:type_family": {
+				"family": [
+					"wither_storm"
+				]
 			}
 		},
 		"events": {
+			"s_l": {
+				"queue_command": {
+					"command": [
+						"tag @s add s_l2",
+						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_left s_l"
+					]
+				}
+			},
+			"s_r": {
+				"queue_command": {
+					"command": [
+						"tag @s add s_r2",
+						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_right s_r"
+					]
+				}
+			},
+			"emergency_s_l": {
+				"queue_command": {
+					"command": [
+						"tag @s add s_l2"
+					]
+				}
+			},
+			"emergency_s_r": {
+				"queue_command": {
+					"command": [
+						"tag @s add s_r2"
+					]
+				}
+			},
+			"direction": {
+				"queue_command": {
+					"command": [
+						"tag @s add direction"
+					]
+				}
+			}
 		}
 	}
 }

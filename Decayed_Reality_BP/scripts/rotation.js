@@ -12,7 +12,6 @@ system.runInterval(() => {
     const dimension = world.getDimension("overworld");
     // Query only entities that are armor stands and tagged "rotating"
 const entities = [
-    ...dimension.getEntities({ type: "decayed:commanded_wither" }),
     ...dimension.getEntities({ type: "decayed:storm_head" })
 ];
     for (const entity of entities) {

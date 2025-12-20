@@ -788,6 +788,10 @@
 					"emit_move": false,
 					"emit_swim": false
 				},
+								"minecraft:nameable": {
+					"allow_name_tag_renaming": true,
+					"always_show": false
+				},
 				"minecraft:jump.static": {},
 				"minecraft:type_family": {
 					"family": [
@@ -840,6 +844,10 @@
 					"emit_flap": false,
 					"emit_move": false,
 					"emit_swim": false
+				},
+				"minecraft:nameable": {
+					"allow_name_tag_renaming": true,
+					"always_show": false
 				},
 				"minecraft:jump.static": {},
 				"minecraft:type_family": {
@@ -2214,13 +2222,9 @@
 					"command": [
 						"tag @s add splitted",
 						"tag @s add big",
-					    "summon decayed:direction_helper direction_helper",
-						"summon decayed:direction_helper s_l2",
-						"summon decayed:direction_helper s_r2",
-			            "summon decayed:storm_head",
-						 "tag @e[name=direction_helper] add direction_helper",
-						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_left s_l",
-						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_right s_r",
+						"summon decayed:direction_helper ~ ~ ~ ~ ~ s_l",
+						"summon decayed:direction_helper ~ ~ ~ ~ ~ s_r",
+						"summon decayed:direction_helper ~ ~ ~ ~ ~ direction",
 						"playsound ambience.storm_rise2 @a"
 					]
 				},

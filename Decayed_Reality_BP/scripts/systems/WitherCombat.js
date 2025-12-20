@@ -30,7 +30,7 @@ const DEF={
     durMin:18,durMax:28,
     fwdDurMin:30,fwdDurMax:45,
 
-    stepF:1.4,stepS:1.6,
+    stepF:0.4,stepS:0.6,
     upF:0.2, upS:0.2,
 
     senseReuse:10,
@@ -47,7 +47,6 @@ const DEF={
       siegeSkipChance:0.8,
       siegeSkipPostpone:40,
 
-      // StormAI hooks (optional)
       alertnessDelayScale:0.01,     // higher alertness -> faster cooldowns (0 disables)
       alertnessStepScale:0.01,      // higher alertness -> longer dash steps (0 disables)
       rotationBiasSideStrength:0.0 // >0 uses StormAI.currentRotationBias to prefer left/right

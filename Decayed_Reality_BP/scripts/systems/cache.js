@@ -34,13 +34,12 @@ system.runInterval(() => {
   }
 
   try {
-  cache.s_r2 = overworld.getEntities({ tag: "s_r2" });
-  cache.s_l2 = overworld.getEntities({ tag: "s_l2" });
-
-  cache.directionHelpers = overworld.getEntities({ tag: "direction_helper" });
-} catch {
-  cache.s_r2 = [];
-  cache.s_l2 = [];
-  cache.directionHelpers = [];
-}
+    cache.s_r2 = overworld.getEntities({ tags: ["s_r2"] });
+    cache.s_l2 = overworld.getEntities({ tags: ["s_l2"] });
+    cache.directionHelpers = overworld.getEntities({ tags: ["direction_helper"] });
+  } catch {
+    cache.s_r2 = [];
+    cache.s_l2 = [];
+    cache.directionHelpers = [];
+  }
 }, 20);
