@@ -12,13 +12,13 @@
 			"event": {
 				"particle_effect": {
 					"effect": "decayed:falling_debris",
-					"type": "emitter"
+					"type": "particle"
 				}
 			}
 		},
 		"components": {
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 15,
+				"spawn_rate": 10,
 				"max_particles": 10
 			},
 			"minecraft:emitter_lifetime_once": {
@@ -26,8 +26,7 @@
 			},
 			"minecraft:emitter_shape_sphere": {
 				"offset": [0, 30, 0],
-				"radius": 20,
-				"surface_only": true,
+				"radius": 30,
 				"direction": "outwards"
 			},
 			"minecraft:particle_lifetime_expression": {

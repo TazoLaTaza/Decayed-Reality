@@ -1,0 +1,134 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.wither_storm_damage_A": {
+			"loop": true,
+			"bones": {
+				"bellyA": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm_damage_B": {
+			"loop": true,
+			"bones": {
+				"part_01_85": {
+					"scale": 1
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm_damage_C": {
+			"loop": true,
+			"bones": {
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm_damage_D": {
+			"loop": true,
+			"bones": {
+				"bellyD": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm_damage_F": {
+			"loop": true,
+			"bones": {
+				"part_01_53": {
+					"scale": 0
+				},
+				"part_01_39": {
+					"scale": 0
+				},
+				"part_01_25": {
+					"scale": 0
+				},
+				"part_01_8": {
+					"scale": 0
+				},
+				"debris_devour": {
+					"scale": 1.3
+				},
+				"growths": {
+					"scale": 0
+				},
+				"belly": {
+					"scale": 0
+				},
+				"bellyD": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm_damage_G": {
+			"loop": true,
+			"bones": {
+				"part_01_53": {
+					"scale": 0
+				},
+				"part_01_39": {
+					"scale": 0
+				},
+				"part_01_25": {
+					"scale": 0
+				},
+				"part_01_8": {
+					"scale": 0
+				},
+				"debris_devour": {
+					"scale": 1.3
+				},
+				"growths": {
+					"scale": 0
+				},
+				"belly": {
+					"scale": 0
+				},
+				"bellyD": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				}
+			}
+		}
+	}
+}

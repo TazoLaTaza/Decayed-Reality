@@ -32,8 +32,8 @@
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 5
 			},
-			"minecraft:emitter_shape_sphere": {
-				"radius": 1,
+			"minecraft:emitter_shape_point": {
+				"offset": [0, 4, 0],
 				"direction": ["math.random(2,-2)", "math.random(3,-3)*v.particle_random_1", "math.random(2,-2)"]
 			},
 			"minecraft:particle_lifetime_expression": {

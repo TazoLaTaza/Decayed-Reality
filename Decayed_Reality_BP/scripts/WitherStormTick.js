@@ -125,7 +125,6 @@ const DRAGON_PASSIVE_INTERVAL = 400;
 
 // ---------------- Devour Storm Stages (skin_id 3) ----------------
 const DEVOUR_STAGES = [
-  [200, "decayed:devour_phase1"],
   [300, "decayed:devour_phase2"],
   [305, "devour:vortex_ring_level1"],
   [400, "decayed:devour_phase3"],

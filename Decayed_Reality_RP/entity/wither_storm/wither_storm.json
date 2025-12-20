@@ -335,7 +335,37 @@
 					},
 					{
 						"tentacle_attacks_c": "!query.is_chested"
+					},
+					{
+						"tentacle_attacks_c": "!query.is_chested"
+					},
+
+
+
+
+					{
+						"damage_stateA": "query.health<900"
+					},
+					{
+						"damage_stateB": "query.health<850"
+					},
+					{
+						"damage_stateC": "query.health<800"
+					},
+					{
+						"damage_stateD": "query.health<750"
+					},
+
+										{
+						"damage_stateE": "query.health<650"
+					},
+					{
+						"damage_stateF": "query.health<400"
+					},
+					{
+						"damage_stateG": "query.health<250"
 					}
+
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
@@ -391,8 +421,6 @@
 				"awaken_left": "animation.playing_dead.awaken_severed_left",
 				"awaken_right": "animation.playing_dead.awaken_severed_right",
 				"rising": "animation.playing_dead.rising",
-				"storm_play_dead_particles": "animation.wither_storm_play_dead.particles",
-
 
 				"p_storm_small_glow": "animation.wither_storm_p_storm_small_glow",
 				"p_storm_big_glow": "animation.wither_storm_p_storm_big_glow",
@@ -419,7 +447,6 @@
 				"agitated": "animation.wither_storm.agitated",
 				"severed_left_agitated": "animation.wither_storm.severed_left_agitated",
 				"severed_right_agitated": "animation.wither_storm.severed_right_agitated",
-				"rage_fly": "animation.wither_storm_phase5.5.ragefly",
 
 				"big_left_tentacle_attack": "animation.wither_storm.big_tentacle_attack_left",
 				"big_right_tentacle_attack": "animation.wither_storm.big_tentacle_attack_right",
@@ -429,7 +456,17 @@
 				"tentacle_attack_destroyerA2": "animation.wither_storm_phase4.tentacle_attackA2",
 				"tentacle_attack_destroyerA3": "animation.wither_storm_phase4.tentacle_attackA3",
 				"tentacle_attack_destroyerA4": "animation.wither_storm_phase4.tentacle_attackA4",
-				"tentacle_attack_destroyerA5": "animation.wither_storm_phase4.tentacle_attackA5"
+				"tentacle_attack_destroyerA5": "animation.wither_storm_phase4.tentacle_attackA5",
+
+
+
+				"damage_stateA": "animation.wither_storm_damage_A",
+				"damage_stateB": "animation.wither_storm_damage_B",
+				"damage_stateC": "animation.wither_storm_damage_C",
+				"damage_stateD": "animation.wither_storm_damage_D",
+				"damage_stateE": "animation.wither_storm_damage_E",
+				"damage_stateF": "animation.wither_storm_damage_F",
+				"damage_stateG": "animation.wither_storm_damage_G"				
 			},
 			"render_controllers": [
 				{
