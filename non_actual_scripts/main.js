@@ -534,7 +534,8 @@ const spawnTimes = new WeakMap()
 system.runInterval(() => {
     const dragons = overworld
         .getEntities({ type: "minecraft:ender_dragon" })
-        .filter(e => ![0, 13, 14, 15].includes(e.getComponent("minecraft:variant")?.value))
+        // Include severed variants (14,15) so they can be processed by the severed/orbit logic
+        .filter(e => ![0, 13].includes(e.getComponent("minecraft:variant")?.value))
 
     if (dragons.length === 0) {
         t += TIME_SCALE
@@ -583,7 +584,8 @@ const pursuingDragons = new Set()
 
 system.runInterval(() => {
     const players = world.getPlayers()
-    const dragons = overworld.getEntities({ type: "minecraft:ender_dragon" }).filter(e => ![0, 13, 14, 15].includes(e.getComponent("minecraft:variant")?.value))
+    // Include severed variants (14,15) to ensure severed components are moved/orbited
+    const dragons = overworld.getEntities({ type: "minecraft:ender_dragon" }).filter(e => ![0, 13].includes(e.getComponent("minecraft:variant")?.value))
 
     for (const dragon of dragons) {
         let closestPlayer = null

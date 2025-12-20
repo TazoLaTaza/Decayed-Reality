@@ -36,7 +36,7 @@ system.runInterval(() => {
   try {
     cache.s_r2 = overworld.getEntities({ tags: ["s_r2"] });
     cache.s_l2 = overworld.getEntities({ tags: ["s_l2"] });
-    cache.directionHelpers = overworld.getEntities({ tags: ["direction_helper"] });
+    cache.directionHelpers = overworld.getEntities({ tags: ["direction"] });
   } catch {
     cache.s_r2 = [];
     cache.s_l2 = [];
