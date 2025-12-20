@@ -3,10 +3,6 @@ import { cache } from "../systems/cache.js";
 import { createDisplayEntity } from "./displayEntity.js";
 import { clusterHierarchy } from "../systems/clusterData.js";
 
-// Timer-only cluster spawner extracted from Beam.js.
-// Commanded Wither spawns smaller clusters more often.
-// Skips Dragon skin_id==2 and Commanded variant==1.
-
 const O = world.getDimension("overworld");
 
 // ---- Tuning (kept small to avoid lag spikes) ----
@@ -18,10 +14,10 @@ const PICK_TRIES = 30;
 const VERTICAL_SCAN = 24;
 
 // Default (Ender Dragon) — keep as-is
-const DRAGON = { every: 100, groups: 3, clusterRadius: 5, maxEntities: 50 }; // 5s
+const DRAGON = { every: 300, groups: 3, clusterRadius: 5, maxEntities: 50 }; // 5s
 
 // Commanded Wither — smaller + faster
-const CMD = { every: 40, groups: 2, clusterRadius: 3, maxEntities: 18 }; // 2s
+const CMD = { every: 140, groups: 2, clusterRadius: 2, maxEntities: 10 }; // 2s
 
 const IGNORED = new Set([
   "minecraft:air", "minecraft:water", "minecraft:flowing_water",
@@ -55,6 +51,59 @@ function getSkinId(e) {
 
 function getVariant(e) {
   try { return e?.getComponent?.("minecraft:variant")?.value ?? 0; } catch { return 0; }
+}
+
+function getMarkVariant(e) {
+  // Commanded Wither uses mark_variant for stage/growth.
+  // Dragons sometimes use variant, but some systems use mark_variant too.
+  try {
+    const mv = e?.getComponent?.("minecraft:mark_variant")?.value;
+    if (mv !== undefined) return mv;
+  } catch {}
+  return getVariant(e);
+}
+
+function hasFamily(e, family) {
+  try {
+    const fam = e?.getComponent?.("minecraft:type_family");
+    return !!fam?.hasTypeFamily?.(family);
+  } catch {
+    return false;
+  }
+}
+
+function isAlive(e) {
+  if (!e || !e.isValid?.()) return false;
+  try {
+    const hp = e.getComponent?.("minecraft:health");
+    if (hp && hp.currentValue <= 0) return false;
+  } catch {}
+  return true;
+}
+
+// We treat these as "not a spawning source":
+// - 13: playdead/death state
+// - 14/15: severed left/right (s_l / s_r)
+function isDragonSpawnerSource(d) {
+  if (!isAlive(d)) return false;
+  if ((d.dimension?.id ?? "") !== "minecraft:overworld") return false;
+  if (!hasFamily(d, "main_wither_storm")) return false;
+  if (getSkinId(d) === 2) return false;
+
+  const v = getMarkVariant(d);
+  if (v === 13 || v === 14 || v === 15) return false;
+  return true;
+}
+
+function isCmdSpawnerSource(c) {
+  if (!isAlive(c)) return false;
+  if ((c.dimension?.id ?? "") !== "minecraft:overworld") return false;
+  // User requirement: only start spawning once mark_variant > 10
+  if (getMarkVariant(c) <= 10) return false;
+
+  // Keep the old "variant != 1" gate as a safety switch if you use it for disabled states.
+  if (getVariant(c) === 1) return false;
+  return true;
 }
 
 function pickBlockNear(dim, center) {
@@ -103,6 +152,8 @@ function spawnWaveFor(sources, spec, allow) {
     const dim = s.dimension ?? O;
     const center = s.location;
     if (!dim || !center) continue;
+    // Safety: this system steals blocks. Never run outside overworld.
+    if ((dim.id ?? "") !== "minecraft:overworld") continue;
 
     for (let g = 0; g < spec.groups; g++) {
       const bp = pickBlockNear(dim, center);
@@ -117,17 +168,33 @@ let nextCmdWave = system.currentTick + CMD.every;
 system.runInterval(() => {
   const tick = system.currentTick;
 
+  // --- HARD GATE ---
+  // If there is no active storm source, we must:
+  //  1) stop scheduling new jobs
+  //  2) stop processing queued jobs (otherwise it still "spawns" after death)
+  // This fixes the bug where clusters kept spawning after the storm dies.
+  const dragonsAll = cache.dragons ?? [];
+  const cmdsAll = cache.commandedWithers ?? [];
+  const dragons = dragonsAll.filter(isDragonSpawnerSource);
+  const cmds = cmdsAll.filter(isCmdSpawnerSource);
+
+  if (dragons.length === 0 && cmds.length === 0) {
+    if (jobs.length) jobs.length = 0;
+    // Re-sync timers so the next storm starts fresh.
+    nextDragonWave = tick + DRAGON.every;
+    nextCmdWave = tick + CMD.every;
+    return;
+  }
+
   // Spawn waves (separate timers)
   if (tick >= nextDragonWave) {
     nextDragonWave = tick + DRAGON.every;
-    const dragons = cache.dragons ?? [];
-    spawnWaveFor(dragons, DRAGON, (d) => getSkinId(d) !== 2);
+    spawnWaveFor(dragons, DRAGON);
   }
 
   if (tick >= nextCmdWave) {
     nextCmdWave = tick + CMD.every;
-    const cmds = cache.commandedWithers ?? [];
-    spawnWaveFor(cmds, CMD, (c) => getVariant(c) !== 1);
+    spawnWaveFor(cmds, CMD);
   }
 
   // cheap leak guards

@@ -22,7 +22,7 @@ const IGNORED = new Set([
 // Soft-slow pull:
 const BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
 const BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb", "minecraft:player"];
-const BEAM_PULL_SLOW_FACTOR = 0.28;
+const BEAM_PULL_SLOW_FACTOR = 0.38;
 function beamEntitySlowFactor(ent) {
   if (!ent) return 1;
   try {
@@ -47,7 +47,7 @@ const targetedBlocks = new Map();
 const triggeredBeams = new Set();
 
 // ---------------- config cache ----------------
-const DEF_EXT = { maxClusterEntities: 5 };
+const DEF_EXT = { maxClusterEntities: 3 };
 
 const cfg = {
   shortTicks: DEF.shortTicks, longTicks: DEF.longTicks, maxDistance: DEF.maxDistance, tickInterval: DEF.tickInterval,

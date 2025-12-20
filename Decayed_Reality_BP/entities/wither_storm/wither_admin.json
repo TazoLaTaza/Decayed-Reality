@@ -6,7 +6,6 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
-			"runtime_identifier": "minecraft:player",
 			"animations": {
 				"witherdash": "controller.animation.witherdash",
 				"spawn_cluster": "animation.cluster_summon"
@@ -140,21 +139,37 @@
 			},
 			"decayed:wither_movement": {
 				"minecraft:movement": {
-					"value": 0.003
+					"value": 0.002
 				},
 				"minecraft:movement.glide": {
-					"start_speed": 0.001,
-					"speed_when_turning": 0.001,
 					"max_turn": 0.001
 				},
-				"minecraft:behavior.look_at_target": {
-					"priority": 7
-				}
+				"minecraft:behavior.look_at_entity": {
+					"priority": 7,
+    "probability": 0.5,
+  "filters": {
+    "test": "is_family",
+    "subject": "other",
+    "value": "player"
+  }
+}
 			},
 			"decayed:wither_stormed_movement": {
 				"minecraft:movement": {
-					"value": 0.003
-				}
+					"value": 0.002
+				},
+				"minecraft:movement.glide": {
+					"max_turn": 0.001
+				},
+				"minecraft:behavior.look_at_entity": {
+					"priority": 7,
+    "probability": 0.5,
+  "filters": {
+    "test": "is_family",
+    "subject": "other",
+    "value": "player"
+  }
+}
 			},
 			"decayed:stage0_cg": {
 				"minecraft:mark_variant": {
@@ -635,6 +650,7 @@
 										"operator": "!=",
 										"value": "squid"
 									},
+									
 									{
 										"test": "is_family",
 										"subject": "other",

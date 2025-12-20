@@ -23,9 +23,9 @@ const DEF = {
   refresh: 40,
   enabled: true,
 
-  side: { enabled:true, tick:2, ax:10, ay:3.5, az:10, fxB:0.006, fxR:0.006, fyB:0.004, fyR:0.004, fzB:0.006, fzR:0.006 },
+  side: { enabled:true, tick:2, ax:10, ay:3.5, az:10, fxB:0.006, fxR:0.006, fyB:0.004, fyR:0.004, fzB:0.006, fzR:0.006, imp:true, sp:0.6, gain:0.25, cap:0.12 },
 
-  wave: { enabled:true, stretch:6, time:0.5, immune:400, yawDrift:0.0002 },
+  wave: { enabled:true, stretch:6, time:0.5, immune:400, yawDrift:0.0004 },
 
   pursue: {
     enabled:true, tick:2, cache:20,
@@ -49,7 +49,7 @@ const DEF = {
   ai: { enabled:true, bias:1.0, alert:1.5 },
 
   // Commanded follow
-  cmd: { enabled:true, gate:true, min:10, max:1000, followMinMark:10, followMax:40, followMove:0.5, followRot:0.45 },
+  cmd: { enabled:true, gate:true, min:10, max:1000, followMinMark:10, followMax:40, followMove:0.4, followRot:0.25 },
 
 
   helpers: { enabled:true, tick:4, side:55, down:13, dirF:40, dirUp:8, faceFar:500 }
@@ -73,6 +73,10 @@ const cfg = () => {
       fxB: num("stormBehavior.side.fx_base", DEF.side.fxB), fxR: Math.max(0, num("stormBehavior.side.fx_range", DEF.side.fxR)),
       fyB: num("stormBehavior.side.fy_base", DEF.side.fyB), fyR: Math.max(0, num("stormBehavior.side.fy_range", DEF.side.fyR)),
       fzB: num("stormBehavior.side.fz_base", DEF.side.fzB), fzR: Math.max(0, num("stormBehavior.side.fz_range", DEF.side.fzR)),
+      imp: bool("stormBehavior.side.use_impulse", DEF.side.imp),
+      sp: num("stormBehavior.side.impulse_speed", DEF.side.sp),
+      gain: num("stormBehavior.side.impulse_gain", DEF.side.gain),
+      cap: Math.max(0.001, num("stormBehavior.side.impulse_cap", DEF.side.cap)),
     },
 
     wave: {
@@ -177,6 +181,40 @@ const axesFromForwardXZ = (f) => {
   return { forward, right, up };
 };
 
+// Smooth steering impulse toward a target point (used for severeds)
+const steerImpulse = (e, tgt, c, faceLoc) => {
+  const l = e.location;
+  let dx = tgt.x - l.x, dy = tgt.y - l.y, dz = tgt.z - l.z;
+  const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+  if (dist < 0.05) return;
+
+  dx /= dist; dy /= dist; dz /= dist;
+
+  let v = { x:0, y:0, z:0 };
+  try { v = e.getVelocity(); } catch {}
+
+  const maxSp = Math.max(0.01, c.sp ?? 0.6);
+  const sp = Math.min(maxSp, dist * 0.20); // distance-proportional speed -> less overshoot near target
+  const des = { x: dx * sp, y: dy * sp, z: dz * sp };
+
+  const k = clamp(c.gain ?? 0.25, 0.01, 2);
+  let imp = { x: (des.x - v.x) * k, y: (des.y - v.y) * k, z: (des.z - v.z) * k };
+
+  const cap = Math.max(0.001, c.cap ?? 0.12);
+  const il = Math.sqrt(imp.x*imp.x + imp.y*imp.y + imp.z*imp.z);
+  if (il > cap) { const s = cap / il; imp = { x: imp.x*s, y: imp.y*s, z: imp.z*s }; }
+
+  try { e.applyImpulse(imp); } catch {}
+
+  // keep yaw pointed (helps animation look less random)
+  try {
+    const r = e.getRotation();
+    e.setRotation({ x: r.x, y: yawTo(l, faceLoc ?? tgt) });
+  } catch {}
+};
+
+
+
 const nearestStorm = (storms, loc) => {
   let best = null, b = Infinity;
   for (const s of storms) {
@@ -257,7 +295,8 @@ const tickSide = (c) => {
 
   for (const d of ds) {
     if (!d || !d.isValid?.()) continue;
-    const isR = d.hasTag?.("s_r"), isL = d.hasTag?.("s_l");
+    const isR = (d.hasTag?.("s_r") || d.nameTag === "s_r");
+    const isL = (d.hasTag?.("s_l") || d.nameTag === "s_l");
     if (!isR && !isL) continue;
     if (d.hasTag("devour") || d.hasTag("splitted") || d.hasTag("rage")) continue;
 
@@ -269,7 +308,9 @@ const tickSide = (c) => {
     const pos = { x:o.x + Math.sin(st.px)*c.ax, y:o.y + Math.sin(st.py)*c.ay, z:o.z + Math.sin(st.pz)*c.az };
 
     try {
-      if (face && face.isValid?.()) d.teleport(pos, { facingLocation: face.location, keepVelocity: true });
+      const faceLoc = (face && face.isValid?.()) ? face.location : null;
+      if (c.imp) steerImpulse(d, pos, c, faceLoc);
+      else if (faceLoc) d.teleport(pos, { facingLocation: faceLoc, keepVelocity: true });
       else d.teleport(pos, { keepVelocity: true });
     } catch { sideOrbitState.delete(d); continue; }
 

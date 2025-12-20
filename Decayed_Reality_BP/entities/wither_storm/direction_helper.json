@@ -5,7 +5,7 @@
 			"identifier": "decayed:direction_helper",
 			"is_summonable": true,
 			"is_spawnable": false,
-			"is_experimental": false
+			"is_experimental": true
 		},
 		"component_groups": {},
 		"components": {

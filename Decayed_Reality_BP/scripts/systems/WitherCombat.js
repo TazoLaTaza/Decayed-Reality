@@ -26,7 +26,7 @@ const DEF={
 
     propName:"decayed:dash",
 
-    delayMin:20,delayMax:70,
+    delayMin:40,delayMax:70,
     durMin:18,durMax:28,
     fwdDurMin:30,fwdDurMax:45,
 
@@ -48,8 +48,8 @@ const DEF={
       siegeSkipPostpone:40,
 
       // StormAI hooks (optional)
-      alertnessDelayScale:0.0,     // higher alertness -> faster cooldowns (0 disables)
-      alertnessStepScale:0.0,      // higher alertness -> longer dash steps (0 disables)
+      alertnessDelayScale:0.01,     // higher alertness -> faster cooldowns (0 disables)
+      alertnessStepScale:0.01,      // higher alertness -> longer dash steps (0 disables)
       rotationBiasSideStrength:0.0 // >0 uses StormAI.currentRotationBias to prefer left/right
     }
   },

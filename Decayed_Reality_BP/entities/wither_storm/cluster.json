@@ -30,6 +30,11 @@
 						"event": "cluster:ready"
 					}
 			},
+			"minecraft:type_family": {
+				"family": [
+					"inanimate"
+				]
+			},
 			"minecraft:physics": {
 				"has_collision": false,
 				"has_gravity": false

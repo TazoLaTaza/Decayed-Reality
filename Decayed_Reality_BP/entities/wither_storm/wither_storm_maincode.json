@@ -1931,7 +1931,7 @@
 			"decayed:phase.severed_right": {
 				"queue_command": {
 					"command": [
-						"tag @s add s_r",
+						"tag @e[name=s_r2] add s_r",
 						"summon decayed:storm_head ~ ~ ~ ~ ~ small_head head3",
 						"ride @e[name=head3] start_riding @s"
 					]
@@ -1984,7 +1984,7 @@
 			"decayed:phase.severed_left": {
 				"queue_command": {
 					"command": [
-						"tag @s add s_l",
+						"tag @e[name=s_l2] add s_l",
 						"summon decayed:storm_head ~ ~ ~ ~ ~ small_head head2",
 						"ride @e[name=head2] start_riding @s"
 					]
@@ -2214,10 +2214,11 @@
 					"command": [
 						"tag @s add splitted",
 						"tag @s add big",
-					    "summon decayed:direction_helper ~ ~ ~ ~ ~ minecraft:entity_spawned direction_helper",
-						"summon decayed:direction_helper ~ ~ ~ ~ ~ minecraft:entity_spawned s_l2",
-						"summon decayed:direction_helper ~ ~ ~ ~ ~ minecraft:entity_spawned s_r2",
+					    "summon decayed:direction_helper direction_helper",
+						"summon decayed:direction_helper s_l2",
+						"summon decayed:direction_helper s_r2",
 			            "summon decayed:storm_head",
+						 "tag @e[name=direction_helper] add direction_helper",
 						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_left s_l",
 						"summon ender_dragon ~~2~ facing @p decayed:phase.severed_right s_r",
 						"playsound ambience.storm_rise2 @a"

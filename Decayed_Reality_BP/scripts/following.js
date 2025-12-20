@@ -7,7 +7,7 @@ const FOLLOW_SPEED = 0.15; // Speed for following the player
 const ROTATION_SPEED = 5; // Degrees to rotate per tick (lower = slower rotation)
 const CHECK_INTERVAL = 5; // Interval to check for player distance (ticks)
 const ANGLE_TOLERANCE = 5; // Degrees of tolerance for alignment before following
-const armorStandType = "minecraft:armor_stand"; // Armor stand type
+const armorStandType = "decayed:direction_helper"; // Armor stand type
 // Function to find the nearest player to the entity
 function getNearestPlayer(entity) {
     let nearestPlayer = null;

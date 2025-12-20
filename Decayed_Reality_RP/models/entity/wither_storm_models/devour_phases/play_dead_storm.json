@@ -48734,29 +48734,6 @@
 					]
 				},
 				{
-					"name": "smoke_locators",
-					"parent": "all_tentacles",
-					"pivot": [40.81726, 44.95372, -211.99],
-					"locators": {
-						"smoke_locatorA": [198, 67, -194],
-						"smoke_locatorB": [198, 67, 216],
-						"smoke_locatorC": [-219, 43, 142],
-						"smoke_locatorD": [108, 43, 59]
-					}
-				},
-				{
-					"name": "flesh_tentacle_locators",
-					"parent": "all_tentacles",
-					"pivot": [185.95, 49, -270.6],
-					"locators": {
-						"storm_flesh_tentacle_locator1": [-53.05, 29, -291.6],
-						"storm_flesh_tentacle_locator3": [-126.05, 29, -578.6],
-						"storm_flesh_tentacle_locator4": [80.95, 29, -512.6],
-						"storm_flesh_tentacle_locator5": [2.95, 129, -162.6],
-						"storm_flesh_tentacle_locator2": [182.95, 49, -270.6]
-					}
-				},
-				{
 					"name": "tentacles",
 					"parent": "playing_death_body",
 					"pivot": [-155.74274, 9.23372, 10.31]
@@ -51940,6 +51917,18 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "flesh_tentacle_locators",
+					"parent": "tentacles",
+					"pivot": [185.95, 93, -270.6],
+					"locators": {
+						"storm_flesh_tentacle_locator1": [-53.05, 73, -291.6],
+						"storm_flesh_tentacle_locator3": [-126.05, 73, -578.6],
+						"storm_flesh_tentacle_locator4": [80.95, 73, -512.6],
+						"storm_flesh_tentacle_locator5": [2.95, 173, -162.6],
+						"storm_flesh_tentacle_locator2": [182.95, 93, -270.6]
+					}
 				},
 				{
 					"name": "storm_body",
@@ -416630,6 +416619,25 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "smoke_locators",
+					"parent": "playing_death_body",
+					"pivot": [40.81726, 101.95372, -211.99],
+					"locators": {
+						"smoke_locatorA2": [-176, -61, -521],
+						"smoke_locatorB2": [-176, -61, -111],
+						"smoke_locatorC2": [-593, -85, -185],
+						"smoke_locatorD2": [-266, -85, -268],
+						"smoke_locatorA": [198, 124, -194],
+						"smoke_locatorB": [198, 124, 216],
+						"smoke_locatorC": [-219, 100, 142],
+						"smoke_locatorD": [108, 100, 59],
+						"smoke_locatorA3": [748, -47, -194],
+						"smoke_locatorB3": [748, -47, 216],
+						"smoke_locatorC3": [331, -71, 142],
+						"smoke_locatorD3": [658, -71, 59]
+					}
 				},
 				{
 					"name": "debris_ded",

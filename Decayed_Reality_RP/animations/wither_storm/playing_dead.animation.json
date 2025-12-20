@@ -9110,25 +9110,7 @@
 				}
 			},
 			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "dust",
-						"locator": "smoke_locatorA"
-					},
-					{
-						"effect": "dust",
-						"locator": "smoke_locatorB"
-					},
-					{
-						"effect": "dust",
-						"locator": "smoke_locatorC"
-					},
-					{
-						"effect": "dust",
-						"locator": "smoke_locatorD"
-					}
-				],
-				"2.4167": [
+				"1.0": [
 					{
 						"effect": "dust",
 						"locator": "smoke_locatorA"

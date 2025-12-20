@@ -48,6 +48,21 @@
 			"geometry": "array.geos[query.variant]",
 			"part_visibility": [
 				{
+					"belly": "query.health>550"
+				},
+				{
+					"bellyD": "query.health>800"
+				},
+				{
+					"bellyC": "query.health>850"
+				},
+				{
+					"bellyB": "query.health>800"
+				},
+				{
+					"bellyA": "query.health>900"
+				},
+				{
 					"*": "true"
 				}
 			],

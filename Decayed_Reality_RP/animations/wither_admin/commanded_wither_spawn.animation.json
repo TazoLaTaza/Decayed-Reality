@@ -1196,6 +1196,12 @@
 				"0.0": {
 					"effect": "spawn"
 				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "death_shockwave",
+					"locator": "core"
+				}
 			}
 		},
 		"animation.commanded_wither_idle_normal": {

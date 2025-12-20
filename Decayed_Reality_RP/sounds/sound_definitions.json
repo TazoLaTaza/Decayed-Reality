@@ -444,15 +444,15 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/tentacle/tentacle_whack (1)",
-					"volume": 10.05
+					"volume": 2.05
 				},
 				{
 					"name": "sounds/wither_storm/tentacle/tentacle_whack (2)",
-					"volume": 10.05
+					"volume": 2.05
 				},
 				{
 					"name": "sounds/wither_storm/tentacle/tentacle_whack (3)",
-					"volume": 10.05
+					"volume": 2.05
 				}
 			]
 		},

@@ -6,8 +6,8 @@ export const cache = {
   players: [],
   dragons: [],
   commandedWithers: [],
-  s_r: [],
-  s_l: [],
+  s_r2: [],
+  s_l2: [],
   directionHelpers: []
 };
 
@@ -34,13 +34,13 @@ system.runInterval(() => {
   }
 
   try {
-    cache.s_r = overworld.getEntities({ name: "s_r2" });
-    cache.s_l = overworld.getEntities({ name: "s_l2" });
-    cache.directionHelpers = (overworld.getEntities({ name: "direction_helper" }) || []).filter(e => e?.isValid?.() && e.typeId !== "minecraft:ender_dragon" && e.nameTag !== "s_l" && e.nameTag !== "s_r" && !e.hasTag?.("s_l") && !e.hasTag?.("s_r"));
-  } catch {
-    cache.s_r = [];
-    cache.s_l = [];
-    cache.directionHelpers = [];
-  }
-}, 20);
+  cache.s_r2 = overworld.getEntities({ tag: "s_r2" });
+  cache.s_l2 = overworld.getEntities({ tag: "s_l2" });
 
+  cache.directionHelpers = overworld.getEntities({ tag: "direction_helper" });
+} catch {
+  cache.s_r2 = [];
+  cache.s_l2 = [];
+  cache.directionHelpers = [];
+}
+}, 20);
