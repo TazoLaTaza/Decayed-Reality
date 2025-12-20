@@ -461,13 +461,13 @@
 
 
 
-				"damage_stateA": "animation.wither_storm_damage_A",
-				"damage_stateB": "animation.wither_storm_damage_B",
-				"damage_stateC": "animation.wither_storm_damage_C",
-				"damage_stateD": "animation.wither_storm_damage_D",
-				"damage_stateE": "animation.wither_storm_damage_E",
-				"damage_stateF": "animation.wither_storm_damage_F",
-				"damage_stateG": "animation.wither_storm_damage_G"				
+				"damage_stateA": "animation.wither_storm.damage_stateA",
+				"damage_stateB": "animation.wither_storm.damage_stateB",
+				"damage_stateC": "animation.wither_storm.damage_stateC",
+				"damage_stateD": "animation.wither_storm.damage_stateD",
+				"damage_stateE": "animation.wither_storm.damage_stateE",
+				"damage_stateF": "animation.wither_storm.damage_stateF",
+				"damage_stateG": "animation.wither_storm.damage_stateG"				
 			},
 			"render_controllers": [
 				{

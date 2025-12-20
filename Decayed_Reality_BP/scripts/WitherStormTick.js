@@ -125,17 +125,17 @@ const DRAGON_PASSIVE_INTERVAL = 400;
 
 // ---------------- Devour Storm Stages (skin_id 3) ----------------
 const DEVOUR_STAGES = [
-  [300, "decayed:devour_phase2"],
-  [305, "devour:debris_vortex_level1"],
-  [400, "decayed:devour_phase3"],
-  [500, "decayed:devour_phase4"],
-  [505, "devour:debris_vortex_level2"],
-  [600, "decayed:devour_phase5"],
-  [700, "decayed:devour_phase6"],
-  [705, "devour:debris_vortex_level3"],
-  [800, "decayed:devour_phase7"],
-  [906, "devour:debris_vortex_level4"],
-  [1000, "devour:debris_vortex_level5"]
+  [700, "decayed:devour_phase2"],
+  [1305, "devour:debris_vortex_level1"],
+  [1800, "decayed:devour_phase3"],
+  [2400, "decayed:devour_phase4"],
+  [2905, "devour:debris_vortex_level2"],
+  [3500, "decayed:devour_phase5"],
+  [4000, "decayed:devour_phase6"],
+ [4705, "devour:debris_vortex_level3"],
+  [5300, "decayed:devour_phase7"],
+  [5906, "devour:debris_vortex_level4"],
+  [6500, "devour:debris_vortex_level5"]
 ];
 
 // ---------------- CLUSTER ABSORB RADII ----------------

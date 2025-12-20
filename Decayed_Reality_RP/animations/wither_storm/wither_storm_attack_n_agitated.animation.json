@@ -17139,7 +17139,6 @@
 		"animation.wither_storm_phase4.tentacle_attackA1": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 4.0417,
-			"anim_time_update": "query.anim_time + query.delta_time*1.2",
 			"bones": {
 				"Tentacle6": {
 					"rotation": {
@@ -17481,7 +17480,6 @@
 		"animation.wither_storm_phase4.tentacle_attackA2": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 4.5161,
-			"anim_time_update": "query.anim_time + query.delta_time*1.2",
 			"bones": {
 				"Part2": {
 					"rotation": {
@@ -17889,7 +17887,6 @@
 		"animation.wither_storm_phase4.tentacle_attackA5": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 4.0831,
-			"anim_time_update": "query.anim_time + query.delta_time*1.2",
 			"bones": {
 				"Tentacle5": {
 					"rotation": {
@@ -18339,7 +18336,6 @@
 		"animation.wither_storm_phase4.tentacle_attackA3": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 2.7917,
-			"anim_time_update": "query.anim_time + query.delta_time*1.2",
 			"bones": {
 				"Part10": {
 					"rotation": {
@@ -18672,7 +18668,6 @@
 		"animation.wither_storm_phase4.tentacle_attackA4": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 3.4605,
-			"anim_time_update": "query.anim_time + query.delta_time*1.2",
 			"bones": {
 				"Tentacle4": {
 					"rotation": {
