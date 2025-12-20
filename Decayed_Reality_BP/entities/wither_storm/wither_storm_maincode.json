@@ -1939,7 +1939,7 @@
 			"decayed:phase.severed_right": {
 				"queue_command": {
 					"command": [
-						"tag @e[name=s_r2] add s_r",
+						"tag @e[name=s_r] add s_r",
 						"summon decayed:storm_head ~ ~ ~ ~ ~ small_head head3",
 						"ride @e[name=head3] start_riding @s"
 					]
@@ -1992,7 +1992,7 @@
 			"decayed:phase.severed_left": {
 				"queue_command": {
 					"command": [
-						"tag @e[name=s_l2] add s_l",
+						"tag @e[name=s_l] add s_l",
 						"summon decayed:storm_head ~ ~ ~ ~ ~ small_head head2",
 						"ride @e[name=head2] start_riding @s"
 					]
