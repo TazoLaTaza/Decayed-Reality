@@ -356,7 +356,7 @@
 						"damage_stateD": "query.health<750"
 					},
 
-										{
+					{
 						"damage_stateE": "query.health<650"
 					},
 					{
@@ -394,6 +394,7 @@
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_particles": "animation.wither_storm.particles",
 				"debris_ring": "animation.wither_storm.debris_ring",
+				"debris_ring_agitated": "animation.wither_storm.debris_ring_agitated",
 				"debris_ambience": "animation.wither_storm.debris_ambience",
 
 

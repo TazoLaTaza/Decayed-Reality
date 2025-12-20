@@ -7,6 +7,21 @@
 				"default": {
 					"animations": [
 						"debris_ring"
+					],
+				    "transitions": [
+						{
+							"agitated": "query.health<500 && ( query.skin_id== 1 || query.skin_id== 2 || query.skin_id== 3 )"
+						}
+					]
+				},
+				"agitated": {
+					"animations": [
+						"debris_ring_agitated"
+					],
+				    "transitions": [
+						{
+							"default": "query.health>500 && ( query.skin_id== 1 || query.skin_id== 2 || query.skin_id== 3 )"
+						}
 					]
 				}
 			}

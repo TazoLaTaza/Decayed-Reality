@@ -130,12 +130,8 @@ function refreshThreatCaches(overworld) {
 function cleanupMaps() {
   // Clear data for invalid entities to prevent memory leaks
   for (const [id, _] of lastObstacleTick) {
-    // If we can't easily check validity without the entity ref, 
-    // we can rely on a simpler heuristic: clear entries older than X ticks?
-    // But since we don't store timestamp in key, let's just do a full reset occasionally.
-    // It's cheaper than checking world.getEntity(id).
   }
-  // Hard reset of maps every cleanup cycle is acceptable for this use case
+
   fleeNoise.clear();
   lastObstacleTick.clear();
   lastDir.clear();

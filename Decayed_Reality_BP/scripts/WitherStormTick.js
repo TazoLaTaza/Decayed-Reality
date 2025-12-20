@@ -109,33 +109,33 @@ const STAGES = [
 
 // Triggered ONLY when entity is main_wither_storm AND skin_id = 1
 const DRAGON_STAGES = [
-  [255, "decayed:phase4.1"],
-  [405, "decayed:phase4.2"],
-  [655, "decayed:phase4.3"],
-  [805, "decayed:phase4.4"],
-  [1055, "decayed:phase4.5"],
-  [1100, "decayed:phase5"],
-  [1355, "decayed:phase5.1"],
-  [1555, "decayed:phase5.2"],
-  [1755, "decayed:phase5.3"],
-  [1900, "decayed:phase5.4"],
-  [2250, "decayed:phase5.5"]
+  [655, "decayed:phase4.1"],
+  [1005, "decayed:phase4.2"],
+  [1655, "decayed:phase4.3"],
+  [2205, "decayed:phase4.4"],
+  [2855, "decayed:phase4.5"],
+  [3000, "decayed:phase5"],
+  [4255, "decayed:phase5.1"],
+  [4755, "decayed:phase5.2"],
+  [5055, "decayed:phase5.3"],
+  [5700, "decayed:phase5.4"],
+  [6050, "decayed:phase5.5"]
 ];
 const DRAGON_PASSIVE_INTERVAL = 400;
 
 // ---------------- Devour Storm Stages (skin_id 3) ----------------
 const DEVOUR_STAGES = [
   [300, "decayed:devour_phase2"],
-  [305, "devour:vortex_ring_level1"],
+  [305, "devour:debris_vortex_level1"],
   [400, "decayed:devour_phase3"],
   [500, "decayed:devour_phase4"],
-  [505, "devour:vortex_ring_level_"],
+  [505, "devour:debris_vortex_level2"],
   [600, "decayed:devour_phase5"],
   [700, "decayed:devour_phase6"],
-  [705, "devour:vortex_ring_level3"],
+  [705, "devour:debris_vortex_level3"],
   [800, "decayed:devour_phase7"],
-  [906, "devour:vortex_ring_level4"],
-  [1000, "devour:vortex_ring_level5"]
+  [906, "devour:debris_vortex_level4"],
+  [1000, "devour:debris_vortex_level5"]
 ];
 
 // ---------------- CLUSTER ABSORB RADII ----------------
@@ -265,10 +265,50 @@ export function feedStorm(storm, amount = 1) {
   }
 }
 
+// ---------------- LAG WATCHDOG ----------------
+const EXPECTED_INTERVAL_MS = TICK_INTERVAL * 50; // 3 ticks ≈ 150ms
+const LAG_THRESHOLD_MS = EXPECTED_INTERVAL_MS + 25;
+
+const TEN_MINUTES_MS = 10 * 60 * 1000;
+
+let lastTickTime = Date.now();
+let lastLagFunctionTime = 0;
+
+function runLagFunction(reason) {
+  const now = Date.now();
+
+  // Cooldown: mínimo 30s entre ejecuciones
+  if (now - lastLagFunctionTime < 30_000) return;
+
+  lastLagFunctionTime = now;
+
+  try {
+    overworld.runCommandAsync("function lag");
+    // Debug opcional:
+    // console.warn(`[LAG] function lag executed (${reason})`);
+  } catch {}
+}
+
+
 // =======================================================
 // MAIN LOOP
 // =======================================================
 system.runInterval(() => {
+
+  const now = Date.now();
+const delta = now - lastTickTime;
+lastTickTime = now;
+
+// 1) Lag detectado
+if (delta > LAG_THRESHOLD_MS) {
+  runLagFunction(`tick_delay_${delta}ms`);
+}
+
+// 2) Cada 10 minutos
+if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
+  runLagFunction("periodic_10min");
+}
+
   // 1) Main storm & storm family
   if (!cachedMainStorm || !cachedMainStorm.isValid?.()) {
     cachedMainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];

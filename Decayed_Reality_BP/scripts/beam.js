@@ -7,7 +7,7 @@ import { StormAI } from "./systems/stormAI.js";
 
 // ---------------- defaults (code truth) ----------------
 const DEF = {
-  shortTicks: 60, longTicks: 120, maxDistance: 80, tickInterval: 2, coneDeg: 15,
+  shortTicks: 90, longTicks: 120, maxDistance: 80, tickInterval: 2, coneDeg: 15,
   baseRadius: 1, soundRadius: 40,
   pullAggressive: 0.7, pullDefensive: -0.8, pullSiege: 0.4, siegeRadius: 2,
   cmdMinMark: 21, cmdMaxMark: 999
@@ -21,8 +21,8 @@ const IGNORED = new Set([
 
 // Soft-slow pull:
 const BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
-const BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb", "minecraft:player"];
-const BEAM_PULL_SLOW_FACTOR = 0.38;
+const BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb"];
+const BEAM_PULL_SLOW_FACTOR = 0.08;
 function beamEntitySlowFactor(ent) {
   if (!ent) return 1;
   try {

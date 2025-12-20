@@ -121,7 +121,6 @@ system.runInterval(() => {
 
 // ======================================================
 //                 2) WAVE MOTION (UNIFIED)
-//   (applied only to main storm + commanded w/ marks)
 // ======================================================
 
 const ROT_FACTOR = 0.07;
@@ -269,11 +268,7 @@ system.runInterval(() => {
     } catch {}
   }
 
-  // Commanded withers: apply this behavior to ALL variants now (Unified AI)
-  for (const w of (cache.commandedWithers || [])) {
-    if (!w || !w.isValid?.()) continue;
-    moving.push(w);
-  }
+
 
   if (!moving.length) {
     t += TIME_SCALE;
@@ -316,9 +311,7 @@ system.runInterval(() => {
     const tLoc = target.location;
 
     // DYNAMIC STOP DISTANCE
-    // Commanded Withers (Lesser) need to get closer to be threatening
-    const isCommanded = mover.typeId === "decayed:commanded_wither";
-    const currentStopDist = isCommanded ? 25 : STOP_DISTANCE;
+    const currentStopDist = STOP_DISTANCE;
 
     // IMPORTANT FIX: STOP_DISTANCE now works in XZ only (vertical won’t break it)
     const d2xz = distSqXZ(mLoc, tLoc);
