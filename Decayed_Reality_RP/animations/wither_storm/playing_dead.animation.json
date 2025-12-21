@@ -4754,8 +4754,12 @@
 							"post": [-72, -8, -120],
 							"lerp_mode": "catmullrom"
 						},
-						"14.2917": {
-							"post": [0, 0, 0],
+						"15.4167": {
+							"post": [2.79, 0.31, -13.35],
+							"lerp_mode": "catmullrom"
+						},
+						"19.0": {
+							"post": [2.17, -14.76, -23.37],
 							"lerp_mode": "catmullrom"
 						},
 						"26.2083": [0, 0, 0]
@@ -14429,6 +14433,20 @@
 						"locator": "smoke_locatorD"
 					}
 				],
+				"0.9583": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
+					}
+				],
 				"1.625": [
 					{
 						"effect": "debris_break",
@@ -14441,6 +14459,20 @@
 					{
 						"effect": "debris_break",
 						"locator": "storm_fleshD_locator"
+					}
+				],
+				"1.7917": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
 					}
 				],
 				"1.9583": [
@@ -14459,6 +14491,20 @@
 					{
 						"effect": "debris_break",
 						"locator": "smoke_locatorD"
+					}
+				],
+				"3.0417": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
 					}
 				],
 				"3.125": [
@@ -14531,6 +14577,20 @@
 						"locator": "smoke_locatorD"
 					}
 				],
+				"8.125": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
+					}
+				],
 				"8.625": [
 					{
 						"effect": "debris_break",
@@ -14587,6 +14647,20 @@
 						"locator": "smoke_locatorD"
 					}
 				],
+				"10.4583": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
+					}
+				],
 				"10.9167": [
 					{
 						"effect": "debris_break",
@@ -14617,6 +14691,62 @@
 					{
 						"effect": "debris_break",
 						"locator": "smoke_locatorD"
+					}
+				],
+				"12.4583": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
+					}
+				],
+				"15.0417": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
+					}
+				],
+				"18.6667": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
+					}
+				],
+				"23.6667": [
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator3"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator2"
+					},
+					{
+						"effect": "debris_break",
+						"locator": "storm_flesh_tentacle_locator1"
 					}
 				]
 			}

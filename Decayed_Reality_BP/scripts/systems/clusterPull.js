@@ -14,15 +14,14 @@ const CFG = {
   STRICT_SHEARED_VALUE: false,
 
   MAX_DIST: 140,
-  PULL_BASE: 0.6,
-  PULL_MAX: 0.9,
+  PULL_BASE: 0.4,
+  PULL_MAX: 0.5,
   BEAM_PULL: 1.4,
 
-  FAR_R: 24,
-  INNER_R: 23,
-  COLLAPSE_R: 5,
-  COLLAPSE_RANGE: 15,
-
+  FAR_R: 16,
+  INNER_R: 5,
+  COLLAPSE_R: 3,
+  COLLAPSE_RANGE: 7,  COLLAPSE_START_OFFSET: 7,
   V_BASE: 0.045,
   V_UP: 0.05,
   V_DOWN: -0.18,
@@ -117,7 +116,7 @@ system.runInterval(() => {
     }
   } catch {}
 
-  const collapseStart = CFG.FAR_R + CFG.COLLAPSE_RANGE;
+const collapseStart = CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSET;
 
   for (const c of clusters) {
     if (!c?.isValid?.()) continue;

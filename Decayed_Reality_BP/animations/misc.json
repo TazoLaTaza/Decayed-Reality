@@ -15,7 +15,7 @@
 					"/playsound block.command_block_resonates @a[r=64] ~ ~ ~",
 					"/playsound mob.wither_storm.shield @a[r=64] ~ ~ ~",
 					"/particle decayed:beacon_aurorae ~ ~90 ~",
-					"/particle decayed:explosion_sparks ~ ~60 ~",
+					"/particle decayed:explosion_sparks ~ ~ ~",
 					"/camerashake add @a 1 1",
 					"/camerashake add @a 0.6 2",
 					"/camerashake add @a 0.3 3",

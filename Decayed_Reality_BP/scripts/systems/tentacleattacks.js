@@ -461,13 +461,13 @@ system.runInterval(() => {
   // 1) underbody slam (dragon skin1 + late commanded)
   for (const d of dragons) if (isSkin1(d)) underSlam(d, tick);
   for (const w of cws)
-    if (w?.isValid?.() && getMark(w) > 20) underSlam(w, tick);
+    if (w?.isValid?.() && getMark(w) > 28) underSlam(w, tick);
 
-  // 2) commanded wither point tentacles (mark>=24, AI-scaled but config-backed)
+  // 2) commanded wither point tentacles (mark>=24 but config-backed)
   for (const w of cws) {
     if (!w?.isValid?.()) continue;
     const mark = getMark(w);
-    if (mark < 24) continue;
+    if (mark < 27) continue;
     const id = w.id,
       ok = cmdOk.get(id) || 0;
     if (tick < ok) continue;
