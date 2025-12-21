@@ -2516,7 +2516,7 @@
 		},
 		"command_block": {
 			"textures": [
-				"textures/blocks/important_blocks/command_block"
+				"textures/blocks/important_blocks/command_block_block"
 			]
 		},
 		"storymode_furnace": {
