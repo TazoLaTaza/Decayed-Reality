@@ -336,9 +336,6 @@
 					{
 						"tentacle_attacks_c": "!query.is_chested"
 					},
-					{
-						"tentacle_attacks_c": "!query.is_chested"
-					},
 
 
 

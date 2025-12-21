@@ -23,6 +23,9 @@
                     "render_method": "opaque"
                 }
             },
+                        "minecraft:custom_components": [
+                "decayed:burned_storm_flesh"
+            ],
             "minecraft:geometry": "minecraft:geometry.full_block",
             "minecraft:flammable": {
                 "catch_chance_modifier": 15,

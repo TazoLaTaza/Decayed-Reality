@@ -1200,7 +1200,7 @@
 			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"category": "hostile",
-			"max_distance": 32,
+			"max_distance": 302,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (1)",

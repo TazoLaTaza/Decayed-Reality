@@ -31,7 +31,7 @@
 				"rotation_drag_coefficient": 1
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": [".1+v.particle_random_2+2.5", ".1+v.particle_random_2+2.5"],
+				"size": ["0.1+v.particle_random_2+2.5", "0.1+v.particle_random_2+2.5"],
 				"facing_camera_mode": "lookat_xyz",
 				"uv": {
 					"texture_width": 128,

@@ -14,6 +14,8 @@
 					"/playsound block.poweredbeacon.activate @a[r=64] ~ ~ ~",
 					"/playsound block.command_block_resonates @a[r=64] ~ ~ ~",
 					"/playsound mob.wither_storm.shield @a[r=64] ~ ~ ~",
+					"/particle decayed:beacon_aurorae ~ ~90 ~",
+					"/particle decayed:explosion_sparks ~ ~60 ~",
 					"/camerashake add @a 1 1",
 					"/camerashake add @a 0.6 2",
 					"/camerashake add @a 0.3 3",
@@ -91,39 +93,6 @@
 				],
 				"10000.0": [
 					"/event entity @s decayed:sick5"
-				]
-			}
-		},
-		"animation.tallfire.amongus": {
-			"timeline": {
-				"0.0": [
-					"/fill ~ ~ ~ ~ ~2 ~ decayed:blue_fire_block replace air",
-					"/playsound fire.ignite @a",
-					"/tp @s 999999 999 999999",
-					"/execute if block ~~-1~ gold_block if block ~~3~ decayed:dark_chiseled_quartz if block ~1~~ gold_block run fill ~ ~ ~ ~ ~2 ~1 decayed:sky_city_portal_z",
-					"/execute if block ~~-1~ gold_block if block ~~3~ decayed:dark_chiseled_quartz if block ~-1~~ gold_block run fill ~ ~ ~ ~ ~2 ~-1 decayed:sky_city_portal_z",
-					"/execute if block ~~-1~ gold_block if block ~~3~ decayed:dark_chiseled_quartz if block ~~~1 gold_block run fill ~ ~ ~ ~1 ~2 ~ decayed:sky_city_portal_x",
-					"/execute if block ~~-1~ gold_block if block ~~3~ decayed:dark_chiseled_quartz if block ~~~-1 gold_block run fill ~ ~ ~ ~-1 ~2 ~ decayed:sky_city_portal_x"
-				]
-			},
-			"animation_length": 1,
-			"loop": false
-		},
-		"animation.tallfire.amongus2": {
-			"timeline": {
-				"0.1": [
-					"/kill @s"
-				]
-			},
-			"animation_length": 1,
-			"loop": true
-		},
-		"animation.golem.get_cobble": {
-			"animation_length": 0.1,
-			"loop": true,
-			"timeline": {
-				"0.0": [
-					"/execute if block ~~~ water run event entity @s minecraft:become_cobble"
 				]
 			}
 		}

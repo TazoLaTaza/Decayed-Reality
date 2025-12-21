@@ -18,10 +18,10 @@ const CFG = {
   PULL_MAX: 0.9,
   BEAM_PULL: 1.4,
 
-  FAR_R: 6,
-  INNER_R: 5,
-  COLLAPSE_R: 10,
-  COLLAPSE_RANGE: 24,
+  FAR_R: 24,
+  INNER_R: 23,
+  COLLAPSE_R: 5,
+  COLLAPSE_RANGE: 15,
 
   V_BASE: 0.045,
   V_UP: 0.05,

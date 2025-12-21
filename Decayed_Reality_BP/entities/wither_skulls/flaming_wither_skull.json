@@ -88,7 +88,8 @@
 				"queue_command": {
 					"command": [
 						"particle decayed:block_break_decay",
-						"particle decayed:skull_smoke ~~-2~"
+						"particle decayed:skull_smoke ~~-2~",
+						"particle decayed:explosion_flash"
 					]
 				}
 			}

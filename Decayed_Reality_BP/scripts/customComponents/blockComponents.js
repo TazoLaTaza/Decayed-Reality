@@ -104,19 +104,36 @@ const blockComponents = [
 },
 {
     id:"decayed:burned_storm_flesh",
-    data:{
-        onTick(event){
-            try{
-                const b=event.block,dim=b.dimension;
-                const{x,y,z}=b.location;
-                const key=`${x},${y},${z}`;
-                let t=burnedFleshTimers.get(key)??0;
-                t++;
-                if(t>=160){
-                    burnedFleshTimers.set(key,0);
-                    dim.spawnParticle("decayed:skull_smoke",{x:x+.5,y:y+.6,z:z+.5});
-                }else burnedFleshTimers.set(key,t);
-            }catch(_){}
+    data: {
+        onTick(event) {
+            try {
+                const block = event.block;
+                const dim = block.dimension;
+
+                const x = block.location.x;
+                const y = block.location.y;
+                const z = block.location.z;
+
+                const key = `${x},${y},${z}`;
+
+                // -------- TIMER UPDATE --------
+                let timer = fireTimers.get(key) ?? 0;
+                timer++;
+                fireTimers.set(key, timer);
+
+
+                // -------- RANDOM PARTICLE (10% chance per tick) --------
+                if (Math.random() < 0.03) {
+                    dim.spawnParticle("decayed:fire_smoke", {
+                        x: x + 0.5,
+                        y: y + 0.7,
+                        z: z + 0.5
+                    });
+                }
+
+            } catch (e) {
+                console.warn("decayed:fire_behavior error:", e);
+            }
         }
     }
 },

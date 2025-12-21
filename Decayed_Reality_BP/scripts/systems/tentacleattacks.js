@@ -463,11 +463,11 @@ system.runInterval(() => {
   for (const w of cws)
     if (w?.isValid?.() && getMark(w) > 20) underSlam(w, tick);
 
-  // 2) commanded wither point tentacles (mark>=28, AI-scaled but config-backed)
+  // 2) commanded wither point tentacles (mark>=24, AI-scaled but config-backed)
   for (const w of cws) {
     if (!w?.isValid?.()) continue;
     const mark = getMark(w);
-    if (mark < 28) continue;
+    if (mark < 24) continue;
     const id = w.id,
       ok = cmdOk.get(id) || 0;
     if (tick < ok) continue;

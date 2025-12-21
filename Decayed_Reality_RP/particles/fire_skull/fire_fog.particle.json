@@ -16,12 +16,23 @@
 				"nodes": [-1, 0.88, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.88, -1]
 			}
 		},
+		"events": {
+			"fog_explosion": {
+				"particle_effect": {
+					"effect": "decayed:explosion_flash",
+					"type": "emitter"
+				}
+			}
+		},
 		"components": {
 			"minecraft:emitter_rate_manual": {
 				"max_particles": 100
 			},
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 1
+			},
+			"minecraft:emitter_lifetime_events": {
+				"creation_event": "fog_explosion"
 			},
 			"minecraft:emitter_shape_point": {
 				"offset": [0, -15, 0]

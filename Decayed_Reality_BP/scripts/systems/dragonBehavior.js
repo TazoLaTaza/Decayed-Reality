@@ -48,9 +48,6 @@ const SIDE_TICK_INTERVAL = 2;
 
 // amplitudes are fine; keep “alive” but not chaotic
 const SIDE_AMP = { x: 10, y: 3.5, z: 10 };
-
-// IMPORTANT FIX: the old file had a broken Y frequency (way too high).
-// These are tuned to be slow/smooth and deterministic per dragon id.
 function getSideOrbitState(dragon) {
   let st = sideOrbitState.get(dragon);
   if (st) return st;
@@ -60,9 +57,9 @@ function getSideOrbitState(dragon) {
   const r3 = hash01(dragon.id + "_side3");
 
   // small frequencies
-  const fx = 0.006 + r * 0.006;
-  const fy = 0.004 + r2 * 0.004; // FIXED (was crazy fast)
-  const fz = 0.006 + r3 * 0.006;
+  const fx = 0.007 + r * 0.007;
+  const fy = 0.005 + r2 * 0.005; 
+  const fz = 0.007 + r3 * 0.007;
 
   st = { px: r * 10, py: r2 * 10, pz: r3 * 10, fx, fy, fz };
   sideOrbitState.set(dragon, st);
