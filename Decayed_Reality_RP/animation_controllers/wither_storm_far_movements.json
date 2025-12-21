@@ -7,7 +7,7 @@
 				"default": {
 					"transitions": [
 						{
-							"far_movements": "query.distance_from_camera >= 81"
+							"far_movements": "query.distance_from_camera >= 86"
 						}
 					]
 				},
@@ -17,7 +17,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.distance_from_camera <= 80"
+							"default": "query.distance_from_camera <= 85"
 						}
 					],
 					"blend_transition": 3
