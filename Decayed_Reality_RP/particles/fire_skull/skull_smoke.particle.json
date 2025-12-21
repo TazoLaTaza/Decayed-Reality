@@ -16,14 +16,6 @@
 				"nodes": [10, 0]
 			}
 		},
-		"events": {
-			"fire_fog_start": {
-				"particle_effect": {
-					"effect": "decayed:fire_fog",
-					"type": "particle"
-				}
-			}
-		},
 		"components": {
 			"minecraft:emitter_rate_steady": {
 				"spawn_rate": "1*variable.amount",
@@ -31,9 +23,6 @@
 			},
 			"minecraft:emitter_lifetime_looping": {
 				"active_time": 25
-			},
-			"minecraft:emitter_lifetime_events": {
-				"creation_event": "fire_fog_start"
 			},
 			"minecraft:emitter_shape_disc": {
 				"offset": [0, 1, 0],
