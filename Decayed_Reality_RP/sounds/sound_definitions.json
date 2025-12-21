@@ -1199,7 +1199,7 @@
 		"mob.wither_storm_head.boom": {
 			"__use_legacy_max_distance": true,
 			"min_distance": null,
-			"category": "hostile",
+			"category": "ambient",
 			"max_distance": 302,
 			"sounds": [
 				{

@@ -750,9 +750,9 @@ world.afterEvents.entityHurt.subscribe((ev) => {
 
         if (damageSource?.damagingEntity instanceof Player) {
           damageSource.damagingEntity.sendMessage(
-            "§e[CRITICAL: OCULAR_DAMAGE]"
+            "§e"
           );
-          damageSource.damagingEntity.sendMessage("§e[STATUS: BLIND_RAGE]");
+          damageSource.damagingEntity.sendMessage("§e");
         }
       }
     }

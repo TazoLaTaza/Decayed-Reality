@@ -352,41 +352,41 @@ system.runInterval(() => {
                          // MOOD-BASED DIALOGUE
                          if (aiAction === 0) { // AGGRESSIVE (Rage)
                              msgs = [
-                                 "§c[STATUS: ENRAGED]",
-                                 "§c[PRIORITY: KILL]",
-                                 "§c[HUNTING]",
-                                 "§c[ROAR]",
-                                 "§c[NO_ESCAPE]",
-                                 "§c[EAT]",
-                                 "§c[DESTROY]",
-                                 "§c[DIE]"
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c"
                              ];
                          } else if (aiAction === 1) { // DEFENSIVE (Superiority)
                              msgs = [
-                                 "§c[STATUS: OBSERVING]",
-                                 "§c[ANALYSIS: PATHETIC]",
-                                 "§c[WAITING]",
-                                 "§c[ACTIVE...HUNGRY]",
-                                 "§c[QUERY: TIRED?]",
-                                 "§c[CALCULATING_ODDS]",
-                                 "§c[PREDICTABLE]"
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c"
                              ];
                          } else { // SIEGE (Cold Logic / Default)
                              msgs = [
-                                 "§c[STATUS: CALCULATING]",
-                                 "§c[DETECTED: COWARDICE]", 
-                                 "§c[GET_OVER_HERE: TRUE]",
-                                 "§c[ERROR: OBSTRUCTION_FOUND]",
-                                 "§c[EXECUTE: ERASE_COVER]",
-                                 "§c[QUERY: WHY_HIDE?]",
-                                 "§c[SYSTEM: TARGET_LOCKED]",
-                                 "§c[COMMAND: DELETE_BLOCKS]",
-                                 "§c[UPSET]",
-                                 "§c[GLARE]",
-                                 "§c[DISAPPOINTED]",
-                                 "§c[QUERY: IF_ETERNAL_WHY_RUN?]",
-                                 "§c[LOGIC: FUTILITY_DETECTED]",
-                                 "§c[ANALYSIS: RESISTANCE_INEVITABLE]"
+                                 "§c",
+                                 "§c", 
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c",
+                                 "§c"
                              ];
                          }
     
@@ -395,7 +395,7 @@ system.runInterval(() => {
                              // Only send message if fairly close, to avoid spamming whole server
                              if (distXZ < 60) {
                                 target.sendMessage(msg);
-                                target.playSound("mob.wither_storm.state_change_distant");
+                                target.playSound("wither.head.beam_regen");
                              }
                              // Explode the cover!
                              mover.dimension.createExplosion(hit.block.location, 4, { breaksBlocks: true, source: mover });

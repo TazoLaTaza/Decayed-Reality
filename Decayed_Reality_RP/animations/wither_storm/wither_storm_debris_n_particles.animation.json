@@ -5013,6 +5013,9 @@
 				},
 				"bellyA": {
 					"scale": 0
+				},
+				"devour_growth7": {
+					"scale": 0
 				}
 			}
 		},
@@ -5088,6 +5091,27 @@
 					"scale": 0
 				},
 				"bellyA": {
+					"scale": 0
+				},
+				"devour_growth1": {
+					"scale": 0
+				},
+				"devour_growth2": {
+					"scale": 0
+				},
+				"devour_growth3": {
+					"scale": 0
+				},
+				"devour_growth4": {
+					"scale": 0
+				},
+				"devour_growth5": {
+					"scale": 0
+				},
+				"devour_growth6": {
+					"scale": 0
+				},
+				"devour_growth7": {
 					"scale": 0
 				}
 			}

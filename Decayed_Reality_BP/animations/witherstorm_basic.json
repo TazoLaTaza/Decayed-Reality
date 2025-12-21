@@ -217,7 +217,8 @@
 			"loop": false,
 			"timeline": {
 				"0.0": [
-					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
+					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head",
+					"/ride @e[type=decayed:storm_head,c=1] start_riding [family=main_wither_storm] teleport_rider until_full"
 				],
 				"78.0": [
 					"/event entity @e[name=s_l] decayed:devour_storm_head_severed_ride_location_devour_three",
