@@ -1198,41 +1198,41 @@
 		},
 		"mob.wither_storm_head.boom": {
 			"__use_legacy_max_distance": true,
-			"min_distance": null,
+			"min_distance": 0,
 			"category": "ambient",
 			"max_distance": 302,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (1)",
-					"volume": 8.05
+					"volume": 20
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (2)",
-					"volume": 8.05
+					"volume": 20
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (3)",
-					"volume": 8.05
+					"volume": 20
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (4)",
-					"volume": 8.05
+					"volume": 20
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (5)",
-					"volume": 8.05
+					"volume": 20
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (6)",
-					"volume": 8.05
+					"volume": 20
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (7)",
-					"volume": 8.05
+					"volume": 20
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (8)",
-					"volume": 8.05
+					"volume": 20
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (9)",
