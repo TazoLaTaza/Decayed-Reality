@@ -90,8 +90,8 @@
 						"particle decayed:block_break_decay",
 						"particle decayed:skull_smoke ~~-2~",
 						"particle decayed:explosion_flash",
-							"particle decayed:explosion_sparks",
-							"particle decayed:explosion_smoke"
+						"particle decayed:explosion_sparks",
+						"particle decayed:explosion_smoke"
 					]
 				}
 			}
