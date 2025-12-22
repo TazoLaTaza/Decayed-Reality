@@ -34,10 +34,10 @@ function FormMain(player){
   const form=new ActionFormData().title("§6Decayed Reality V2§r\n§fGuide Book§r").body(
     "§fWelcome.§r\nThis book explains Decayed Reality systems and lets you tune gameplay settings.\n\n"+
     "§8Tip: Config values are overrides. If you never change something, code defaults are used.§r\n\n"+backHint()
-  ).button("§fInfo / Lore§r",icon("textures/blocks/bookshelf"))
-   .button("§fGameplay Basics§r",icon("textures/blocks/stonebrick"))
-   .button("§eConfig / Tuning§r",icon("textures/blocks/redstone_block"))
-   .button("§fCredits§r",icon("textures/blocks/quartz_block"));
+  ).button("§fInfo / Lore§r",icon("textures/guide/info_lore"))
+   .button("§fGameplay Basics§r",icon("textures/guide/gameplay"))
+   .button("§eConfig / Tuning§r",icon("textures/guide/settings"))
+   .button("§fCredits§r",icon("textures/guide/credits"));
   form.show(player).then(r=>{
     if(r.canceled)return;
     if(r.selection===0)return FormInfo(player);
@@ -52,10 +52,10 @@ function FormInfo(player){
   const form=new ActionFormData().title("§6Decayed Reality V2§r\n§fInfo§r").body(
     "§fDecayed Reality§r is a Minecraft Story Mode AU add-on by the Decayed Team.\n\n"+
     "Expect lore, secrets, structures, and (of course) the Wither Storm!\n\n"+backHint()
-  ).button("§fStructures§r",icon("textures/blocks/ender_chest"))
-   .button("§fWither Storm§r",icon("textures/blocks/command_block"))
-   .button("§fDecayed Team§r",icon("textures/blocks/amethyst_block"))
-   .button("§fBack§r",icon("textures/blocks/barrier"));
+  ).button("§fStructures§r",icon("textures/guide/decayed_structures"))
+   .button("§fWither Storm§r",icon("textures/guide/decayed_ws"))
+   .button("§fDecayed Team§r",icon("textures/guide/decayed_team"))
+   .button("§fBack§r",icon("textures/guide/back"));
   form.show(player).then(r=>{
     if(r.canceled||r.selection===3)return FormMain(player);
     if(r.selection===0)return FormStructures(player);
@@ -68,15 +68,15 @@ function FormGameplay(player){
   const form=new ActionFormData().title("§6Gameplay Basics§r").body(
     "Quick topics:\n• Surviving storm phases\n• Structures & loot\n• Combat behaviors\n\n"+
     "§8(We’ll expand this later. Right now, configs are the priority.)§r\n\n"+backHint()
-  ).button("§fBack§r",icon("textures/blocks/barrier"));
+  ).button("§fBack§r",icon("textures/guide/back"));
   form.show(player).then(r=>{if(!r.canceled)FormMain(player);}).catch(()=>{});
 }
 
 function FormStructures(player){
   const form=new ActionFormData().title("§6Structures§r").body("§fTwo major structures:§r\n• EnderTown\n• SkyCity\n\n"+backHint())
-    .button("§fEnderTown§r",icon("textures/blocks/purpur_block"))
-    .button("§fSkyCity§r",icon("textures/blocks/quartz_pillar"))
-    .button("§fBack§r",icon("textures/blocks/barrier"));
+    .button("§fEnderTown§r",icon("textures/guide/endertown"))
+    .button("§fSkyCity§r",icon("textures/guide/skycity"))
+    .button("§fBack§r",icon("textures/guide/back"));
   form.show(player).then(r=>{
     if(r.canceled||r.selection===2)return FormInfo(player);
     if(r.selection===0)return FormEndertown(player);
@@ -113,15 +113,14 @@ function FormConfigMain(player){
   const form=new ActionFormData().title("§eConfig / Tuning§r").body(
     "These settings override script defaults.\nIf you reset, you go back to whatever the code’s default currently is.\n\n"+backHint()
   )
-  .button("§bBeam (Tractor Beam)§r",icon("textures/blocks/beacon"))
-  .button("§dCluster Pull (Vortex)§r",icon("textures/blocks/end_portal_frame"))
-  .button("§cTentacles (Shockwaves)§r",icon("textures/blocks/sculk"))
-  .button("§9Wither Storm Flight§r",icon("textures/blocks/crying_obsidian"))
-  .button("§cWither Storm Behavior§r",icon("textures/blocks/command_block"))
-  .button("§dWither Storm Learning Ai§r", icon("textures/items/book_writable"))
-  // Placeholder icon: replace with your custom texture when ready.
-  .button("§bMechanics§r", icon("textures/items/iron_ingot"))
-  .button("§fBack§r",icon("textures/blocks/barrier"));
+  .button("§bBeam (Tractor Beam)§r",icon("textures/guide/beam"))
+  .button("§dCluster Pull (Vortex)§r",icon("textures/guide/clusters"))
+  .button("§cTentacles (Shockwaves)§r",icon("textures/guide/tentacles"))
+  .button("§9Wither Storm Flight§r",icon("textures/guide/storm_flight"))
+  .button("§cWither Storm Behavior§r",icon("textures/guide/storm_behavior"))
+  .button("§dWither Storm Learning Ai§r", icon("textures/guide/storm_learning"))
+  .button("§bMechanics§r", icon("textures/guide/mechanics"))
+  .button("§fBack§r",icon("textures/guide/back"));
   form.show(player).then(r=>{
     if(r.canceled) return;
     if(r.selection===0)return FormBeamConfigHub(player);
@@ -143,10 +142,9 @@ function FormMechanicsHub(player){
   const form=new ActionFormData().title("§bMechanics§r").body(
     "Gameplay mechanics that are not part of the Wither Storm brain itself.\n\n"+backHint()
   )
-  // Placeholder icons: swap these paths for your custom textures later.
-  .button("§6Formidibomb§r", icon("textures/items/firework_star"))
-  .button("§aWorld Tweaks§r", icon("textures/decayed/ui/world_tweaks")) // placeholder texture
-  .button("§fBack§r",icon("textures/blocks/barrier"));
+  .button("§6Formidibomb§r", icon("textures/guide/formidibomb"))
+  .button("§aWorld Tweaks§r", icon("textures/guide/world_tweaks"))
+  .button("§fBack§r",icon("textures/guide/back"));
 
   form.show(player).then(r=>{
     if(r.canceled||r.selection===2) return FormConfigMain(player);
