@@ -47,7 +47,7 @@
 						"base_UV": [0, 0],
 						"size_UV": [1, 1],
 						"step_UV": [0, 1],
-						"max_frame": 8,
+						"max_frame": 12,
 						"stretch_to_lifetime": true
 					}
 				}
