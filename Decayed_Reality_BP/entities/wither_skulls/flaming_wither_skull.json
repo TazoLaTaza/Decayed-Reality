@@ -90,6 +90,7 @@
 						"particle decayed:block_break_decay",
 						"execute unless block ~ ~-2 ~ air run particle decayed:skull_smoke ~~-2~",
 						"particle decayed:explosion_flash",
+						"particle decayed:fire_fog",
 						"particle decayed:explosion_sparks",
 						"particle decayed:skull_explosion"
 					]
