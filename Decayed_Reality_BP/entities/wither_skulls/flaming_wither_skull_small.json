@@ -98,6 +98,7 @@
                         "particle decayed:explosion_flash",
 						"particle decayed:fire_fog",
 						"particle decayed:explosion_sparks",
+						"particle decayed:falling_sparks",
 						"particle decayed:skull_explosion"
 					]
 				}
