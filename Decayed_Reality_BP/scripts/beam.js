@@ -46,6 +46,8 @@ SPHERE_OFFSETS.sort((a,b)=>a.d2-b.d2);
 const targetedBlocks = new Map();
 const triggeredBeams = new Set();
 
+let wasAllBlind = false;
+
 // ---------------- config cache ----------------
 const DEF_EXT = { maxClusterEntities: 3 };
 
@@ -119,6 +121,71 @@ system.runInterval(() => {
   if (tick % 200 === 0) {
     if (targetedBlocks.size > 512) targetedBlocks.clear();
     if (triggeredBeams.size > 512) triggeredBeams.clear();
+  }
+
+  // --- GLOBAL VORTEX CHECK (All heads blind) ---
+  const mainHeads = stormHeads.filter(h => h.typeId === "decayed:storm_head");
+  if (mainHeads.length > 0) {
+    const allBlind = mainHeads.every(h => h.hasComponent("minecraft:is_sheared"));
+    
+    if (allBlind) {
+      if (!wasAllBlind) {
+        wasAllBlind = true;
+        world.sendMessage("§cThe Wither Storm has lost its eyes... Its hunger is now uncontrollable!");
+        for (const p of world.getAllPlayers()) {
+          try { p.playSound("mob.wither_storm.rage"); } catch {}
+        }
+      }
+
+      // Find main body to center the vortex
+      let center = null;
+      if (cache.dragons && cache.dragons.length > 0) {
+        center = cache.dragons[0].location;
+      } else {
+        // Fallback to average head location
+        let sx=0, sy=0, sz=0;
+        for(const h of mainHeads) { const l=h.location; sx+=l.x; sy+=l.y; sz+=l.z; }
+        center = { x:sx/mainHeads.length, y:sy/mainHeads.length, z:sz/mainHeads.length };
+      }
+
+      if (center) {
+        // "Pissed off" vortex rate
+        const vortexRate = 8; // Break 8 blocks per tick
+        const vortexRadius = 60;
+
+        for(let i=0; i<vortexRate; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = Math.random() * vortexRadius;
+          const tx = center.x + Math.cos(ang) * dist;
+          const tz = center.z + Math.sin(ang) * dist;
+          
+          // Raycast from sky to find ground
+          const rayStart = { x: tx, y: center.y + 20, z: tz };
+          const rayDir = { x: 0, y: -1, z: 0 };
+          
+          try {
+            const hit = overworld.getBlockFromRay(rayStart, rayDir, { maxDistance: 60, includeLiquidBlocks: false, includePassableBlocks: false });
+            if (hit && hit.block && !IGNORED.has(hit.block.typeId)) {
+               const blk = hit.block;
+               const typeId = blk.typeId;
+               const bLoc = blk.location;
+               
+               // Verify it's not the storm itself (simple distance check from center Y?)
+               // But we are raycasting down, so we likely hit ground.
+               
+               blk.setType("minecraft:air");
+               
+               // Spawn cluster
+               if (Math.random() < 0.3) { // 30% chance to spawn visual cluster to reduce lag
+                 createDisplayEntity(overworld, { x: bLoc.x + 0.5, y: bLoc.y + 0.5, z: bLoc.z + 0.5 }, typeId);
+               }
+            }
+          } catch {}
+        }
+      }
+    } else {
+      wasAllBlind = false;
+    }
   }
 
   for (const head of stormHeads) {
