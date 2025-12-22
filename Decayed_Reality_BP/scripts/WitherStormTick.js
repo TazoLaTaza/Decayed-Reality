@@ -314,10 +314,19 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
     cachedMainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
   }
   const mainStorm = cachedMainStorm;
-  if (!mainStorm) return;
+  
+  if (!mainStorm) {
+     // Debug: No storm found
+     if (system.currentTick % 100 === 0) console.warn("[WitherStormTick] No main_wither_storm found.");
+     return;
+  }
 
   // Run AI for main storm
-  try { StormAI.update(mainStorm); } catch {}
+  try { 
+      StormAI.update(mainStorm); 
+  } catch (e) {
+      console.warn(`[WitherStormTick] StormAI.update error: ${e}\n${e.stack}`);
+  }
 
   // Cache players list (used for commanded chasing)
   const players = cache.players || [];

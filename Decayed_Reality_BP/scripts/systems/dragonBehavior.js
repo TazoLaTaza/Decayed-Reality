@@ -246,6 +246,12 @@ function findStormTarget(dragon) {
 // ======================================================
 
 system.runInterval(() => {
+  const dragons = cache.dragons || [];
+  
+  if (dragons.length === 0) {
+     if (system.currentTick % 200 === 0) console.warn("[dragonBehavior] No dragons in cache.");
+  }
+
   const players = cache.players || [];
   if (!players.length) {
     t += TIME_SCALE;
@@ -261,16 +267,27 @@ system.runInterval(() => {
 
     try {
       const variant = e.getComponent("minecraft:variant")?.value;
-      if (![0, 13, 14, 15].includes(variant)) moving.push(e);
-    } catch {}
+      // Debug variant
+      if (system.currentTick % 100 === 0) console.warn(`[dragonBehavior] Dragon ${e.id} Variant: ${variant}`);
+      
+      if (![0, 13, 14, 15].includes(variant)) {
+        moving.push(e);
+      }
+    } catch (err) {
+        console.warn(`[dragonBehavior] Error checking variant: ${err}`);
+    }
   }
 
 
 
   if (!moving.length) {
+    if (system.currentTick % 100 === 0) console.warn("[dragonBehavior] No moving dragons eligible.");
     t += TIME_SCALE;
     return;
   }
+
+  // Debug: Moving dragons found
+  if (system.currentTick % 100 === 0) console.warn(`[dragonBehavior] Moving ${moving.length} dragons.`);
 
   const tt = t;
 
@@ -301,7 +318,10 @@ system.runInterval(() => {
       ? resolveCachedTarget(mover, findStormTarget)
       : resolveCachedTarget(mover, findNearestPlayer);
 
-    if (!targetInfo) continue;
+    if (!targetInfo) {
+         if (system.currentTick % 100 === 0) console.warn(`[dragonBehavior] No target found for ${mover.id}`);
+         continue;
+    }
 
     const target = targetInfo.entity;
     const mLoc = mover.location;
