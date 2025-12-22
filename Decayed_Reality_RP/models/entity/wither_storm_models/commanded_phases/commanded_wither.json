@@ -1518,20 +1518,20 @@
 				{
 					"name": "souls_eye",
 					"parent": "wither_head",
-					"pivot": [2, 22, -3.85]
+					"pivot": [2, 22, -3.65]
 				},
 				{
 					"name": "warrior",
 					"parent": "souls_eye",
-					"pivot": [0, 0, 0]
+					"pivot": [0, 0, 0.2]
 				},
 				{
 					"name": "left2",
 					"parent": "warrior",
-					"pivot": [-2, 22.5, -3.85],
+					"pivot": [-2, 22.5, -3.65],
 					"cubes": [
 						{
-							"origin": [-3, 22, -4],
+							"origin": [-3, 22, -3.8],
 							"size": [2, 1, 0.3],
 							"inflate": -0.01,
 							"uv": {
@@ -1548,10 +1548,10 @@
 				{
 					"name": "right2",
 					"parent": "warrior",
-					"pivot": [2, 22.5, -3.85],
+					"pivot": [2, 22.5, -3.65],
 					"cubes": [
 						{
-							"origin": [1, 22, -4],
+							"origin": [1, 22, -3.8],
 							"size": [2, 1, 0.3],
 							"inflate": -0.01,
 							"uv": {
@@ -1568,15 +1568,15 @@
 				{
 					"name": "enginner",
 					"parent": "souls_eye",
-					"pivot": [0, 0, 0]
+					"pivot": [0, 0, 0.2]
 				},
 				{
 					"name": "left",
 					"parent": "enginner",
-					"pivot": [-2, 22.5, -3.85],
+					"pivot": [-2, 22.5, -3.65],
 					"cubes": [
 						{
-							"origin": [-3, 22, -4],
+							"origin": [-3, 22, -3.8],
 							"size": [2, 1, 0.3],
 							"inflate": -0.01,
 							"uv": {
@@ -1593,10 +1593,10 @@
 				{
 					"name": "right",
 					"parent": "enginner",
-					"pivot": [2, 22.5, -3.85],
+					"pivot": [2, 22.5, -3.65],
 					"cubes": [
 						{
-							"origin": [1, 22, -4],
+							"origin": [1, 22, -3.8],
 							"size": [2, 1, 0.3],
 							"inflate": -0.01,
 							"uv": {
@@ -1613,15 +1613,15 @@
 				{
 					"name": "rogue",
 					"parent": "souls_eye",
-					"pivot": [0, 0, 0]
+					"pivot": [0, 0, 0.2]
 				},
 				{
 					"name": "left3",
 					"parent": "rogue",
-					"pivot": [-2, 22.5, -3.85],
+					"pivot": [-2, 22.5, -3.65],
 					"cubes": [
 						{
-							"origin": [-3, 22, -4],
+							"origin": [-3, 22, -3.8],
 							"size": [2, 1, 0.3],
 							"inflate": -0.01,
 							"uv": {
@@ -1638,10 +1638,10 @@
 				{
 					"name": "right3",
 					"parent": "rogue",
-					"pivot": [2, 22.5, -3.85],
+					"pivot": [2, 22.5, -3.65],
 					"cubes": [
 						{
-							"origin": [1, 22, -4],
+							"origin": [1, 22, -3.8],
 							"size": [2, 1, 0.3],
 							"inflate": -0.01,
 							"uv": {

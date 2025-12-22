@@ -82,6 +82,10 @@
 					}
 				]
 			},
+			"minecraft:knockback_resistance": {
+				"value": 10,
+				"max": 10
+			},
 			"minecraft:physics": {},
 			"minecraft:pushable": {
 				"is_pushable": false,

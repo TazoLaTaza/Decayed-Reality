@@ -131,9 +131,8 @@ system.runInterval(() => {
     if (allBlind) {
       if (!wasAllBlind) {
         wasAllBlind = true;
-        world.sendMessage("§cThe Wither Storm has lost its eyes... Its hunger is now uncontrollable!");
         for (const p of world.getAllPlayers()) {
-          try { p.playSound("mob.wither_storm.rage"); } catch {}
+          try { p.playSound("mob.wither_storm.evolve_important"); } catch {}
         }
       }
 

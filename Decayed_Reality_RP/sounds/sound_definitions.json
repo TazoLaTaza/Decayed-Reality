@@ -1316,10 +1316,12 @@
 			"category": "hostile",
 									"__use_legacy_max_distance": true,
 			"min_distance": null,
-			"max_distance": 48,
+			"max_distance": 208,
 			"sounds": [
 				{
-					"name": "sounds/mob/wither/shoot"
+					"name": "sounds/mob/wither/shoot",
+				"volume": 1.8,
+					"pitch": 0.9
 				}
 			]
 		},

@@ -137,13 +137,13 @@ const targetCache = new Map();
 const stalkCooldowns = new Map(); // entityId -> nextTick
 const obstructionCache = new Map(); // entityId -> boolean (isStalking)
 
-const MAX_DISTANCE = 90;
+const MAX_DISTANCE = 120;
 const STOP_DISTANCE = 50;           // IMPORTANT: now enforced in XZ plane
 const ROAM_RADIUS = 44;             // orbit radius inside stop distance
 const ROAM_SPEED = 0.22;            // tangential speed
 const ROAM_RADIAL_CORR = 0.03;      // how strongly it “snaps” back to ROAM_RADIUS
 const MOVE_AMOUNT = 0.36;
-const ROTATION_SPEED = 0.7;         // degrees per tick
+const ROTATION_SPEED = 0.3;         // degrees per tick
 const PURSUE_TICK_INTERVAL = 2;
 const RAGE_STOP_DISTANCE = 100;
 
@@ -367,56 +367,7 @@ system.runInterval(() => {
                      
                      const nextStalk = stalkCooldowns.get(mover.id) ?? 0;
                      if (system.currentTick >= nextStalk) {
-                         let msgs = [];
-                         
-                         // MOOD-BASED DIALOGUE
-                         if (aiAction === 0) { // AGGRESSIVE (Rage)
-                             msgs = [
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c"
-                             ];
-                         } else if (aiAction === 1) { // DEFENSIVE (Superiority)
-                             msgs = [
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c"
-                             ];
-                         } else { // SIEGE (Cold Logic / Default)
-                             msgs = [
-                                 "§c",
-                                 "§c", 
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c",
-                                 "§c"
-                             ];
-                         }
-    
-                         const msg = msgs[Math.floor(Math.random() * msgs.length)];
                          try {
-                             // Only send message if fairly close, to avoid spamming whole server
-                             if (distXZ < 60) {
-                                target.sendMessage(msg);
-                                target.playSound("wither.head.beam_regen");
-                             }
                              // Explode the cover!
                              mover.dimension.createExplosion(hit.block.location, 4, { breaksBlocks: true, source: mover });
                          } catch {}
@@ -434,10 +385,10 @@ system.runInterval(() => {
     faceYaw += (StormAI.currentRotationBias ?? 0);
 
     // smooth rotation (Slow if Stalking, otherwise AI Alertness)
-    let turnSpeed = ROTATION_SPEED + ((StormAI.alertness ?? 0) * 1.5);
+    let turnSpeed = ROTATION_SPEED + ((StormAI.alertness ?? 0) * 0.15);
     
     if (isStalking) {
-        turnSpeed = 0.15;
+        turnSpeed = 0.05;
     }
 
     const newYaw = stepYaw(currentYaw, faceYaw, turnSpeed);
@@ -468,7 +419,7 @@ system.runInterval(() => {
     // ---------------------------------------
     if (distXZ > currentStopDist) {
       // FORCE CHASE if target is too far, ignoring AI Stalking
-      const forceChase = distXZ > 120;
+      const forceChase = distXZ > 220;
 
       if (isStalking && !forceChase) {
           // DRILL MODE: If we are stalking (obstructed), STOP moving to drill deep.

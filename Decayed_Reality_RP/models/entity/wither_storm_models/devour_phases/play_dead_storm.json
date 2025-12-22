@@ -13,7 +13,10 @@
 			"bones": [
 				{
 					"name": "playing_death_body",
-					"pivot": [40.81726, 44.95372, -211.99]
+					"pivot": [40.81726, 44.95372, -211.99],
+					"locators": {
+						"ground": [0, 47, 60]
+					}
 				},
 				{
 					"name": "storm_head",

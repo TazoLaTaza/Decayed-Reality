@@ -30,9 +30,6 @@
 					{
 						"glow": "!query.is_chested"
 					},
-										{
-						"glow": "!query.is_chested"
-					},
 			  	    {
 						"look_at_target": "!query.is_chested"
 					},
@@ -51,6 +48,9 @@
 								  	    {
 						"growl_c": "!query.is_chested"
 					},
+					{
+						"bob_c": "!query.is_chested"
+					},
 								  	    {
 						"bite_c": "!query.is_chested"
 					},
@@ -67,7 +67,7 @@
 				"snarl": "mob.wither_storm_head.snarl",
 				"hurt": "mob.wither_storm_head.hurt",
 				"bite": "mob.wither_storm_head.bite",
-				"shoot": "wither",
+				"shoot": "mob.commanded_wither.shoot",
 			    "tractor_beam_sfx": "mob.wither_storm.tractor_beam"
 			},
 			"particle_effects": {

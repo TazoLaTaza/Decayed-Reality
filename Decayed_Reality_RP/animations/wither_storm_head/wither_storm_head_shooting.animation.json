@@ -59,7 +59,7 @@
 			},
 			"sound_effects": {
 				"0.0": {
-					"effect": "wither_storm_shoot"
+					"effect": "shoot"
 				}
 			}
 		},
@@ -121,7 +121,7 @@
 			},
 			"sound_effects": {
 				"0.0": {
-					"effect": "wither_storm_shoot"
+					"effect": "shoot"
 				}
 			}
 		},
@@ -215,6 +215,11 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "shoot"
 				}
 			}
 		}

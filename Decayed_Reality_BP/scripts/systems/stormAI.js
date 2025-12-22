@@ -751,12 +751,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
           mainStorm.setDynamicProperty(key, currentQ - 5.0);
         }
 
-        if (damageSource?.damagingEntity instanceof Player) {
-          damageSource.damagingEntity.sendMessage(
-            "§e"
-          );
-          damageSource.damagingEntity.sendMessage("§e");
-        }
+
       }
     }
 
@@ -869,41 +864,4 @@ system.runInterval(() => {
 }, 5);
 
 
-// =======================================================
-// DEATH GLITCH (CHAT FLOOD)
-// =======================================================
-world.afterEvents.entityDie.subscribe((ev) => {
-  try {
-    const deadEntity = ev.deadEntity;
-    if (!deadEntity?.isValid()) return;
 
-    // Check if it's a Main Wither Storm
-    if (deadEntity.typeId === "minecraft:ender_dragon" && hasFamily(deadEntity, "main_wither_storm")) {
-      
-      const errors = [
-        "§k[FATAL ERROR: 0x0000000]",
-        "§k[SYSTEM FAILURE]",
-        "§k[CONNECTION LOST]",
-        "§k[UNKNOWN SIGNAL]",
-        "§k[CORRUPTION DETECTED]",
-        "§k[MEMORY LEAK]",
-        "§k[CRITICAL PROCESS DIED]"
-      ];
-
-      // Flood loop (15 messages over ~3 seconds)
-      for (let i = 0; i < 15; i++) {
-        system.runTimeout(() => {
-          const msg = errors[Math.floor(Math.random() * errors.length)];
-          world.sendMessage(`§c${msg}`);
-        }, i * 4);
-      }
-
-      // Final Message
-      system.runTimeout(() => {
-        world.sendMessage("§4§l[WE]");
-        world.sendMessage("§4§l[ARE]");
-        world.sendMessage("§4§l[ETERNAL]");
-      }, 70); // 3.5 seconds later
-    }
-  } catch {}
-});

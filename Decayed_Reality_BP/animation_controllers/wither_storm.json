@@ -31,7 +31,7 @@
                         }
                     ],
                     "on_entry": [
-                        "/execute at @s positioned ~~8~ if entity @p[r=5] run event entity @s decayed:close_to_command_block"
+                        "/execute at @s positioned ~~8~ if entity @a[r=4] run event entity @s decayed:close_to_command_block"
                     ]
                 },
                 "detect2": {
