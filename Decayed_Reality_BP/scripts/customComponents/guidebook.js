@@ -217,10 +217,9 @@ function FormWorldTweaksHub(player){
     "World-side utilities & QoL mechanics.\n\n"+
     "§fCurrent values§r\n"+worldTweaksSummaryLines()+"\n\n"+backHint()
   )
-  // Placeholder icons: swap later.
-  .button("§aEdit§r", icon("textures/decayed/ui/edit"))
-  .button("§cReset (World Tweaks)§r", icon("textures/decayed/ui/reset"))
-  .button("§fBack§r", icon("textures/blocks/barrier"));
+  .button("§aEdit§r", icon("textures/guide/edit"))
+  .button("§cReset (World Tweaks)§r", icon("textures/guide/reset"))
+  .button("§fBack§r", icon("textures/guide/back"));
 
   form.show(player).then(r=>{
     if(r.canceled||r.selection===2) return FormMechanicsHub(player);
@@ -323,9 +322,9 @@ function FormFormidibombHub(player){
     "• In non-survival: the item takes durability damage and can trigger an explosion entity on break.\n\n"+
     "§fCurrent values§r\n"+formidibombSummaryLines()+"\n\n"+backHint()
   )
-  .button("§fEdit§r", icon("textures/blocks/redstone_lamp"))
-  .button("§cReset Formidibomb Overrides§r", icon("textures/blocks/tnt"))
-  .button("§fBack§r", icon("textures/blocks/barrier"));
+  .button("§fEdit§r", icon("textures/guide/edit"))
+  .button("§cReset Formidibomb Overrides§r", icon("textures/guide/reset"))
+  .button("§fBack§r", icon("textures/guide/back"));
 
   form.show(player).then(r=>{
     if(r.canceled||r.selection===2) return FormMechanicsHub(player);
@@ -420,10 +419,10 @@ function FormBeamConfigHub(player){
     "§fWhat it does§r\nPulls entities in a cone in front of the Storm Head / Commanded Wither.\nIt can also break blocks and convert them into floating chunks.\n\n"+
     "§fAI Modes§r\n• Aggressive: stronger pull\n• Defensive: repulsor (push away)\n• Siege: bigger destruction radius\n\n"+
     "§fCurrent values§r\n"+beamSummaryLines()+"\n\n"+backHint()
-  ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
-   .button("§fEdit: Advanced (AI)§r",icon("textures/blocks/observer"))
-   .button("§cReset Beam Overrides§r",icon("textures/blocks/tnt"))
-   .button("§fBack§r",icon("textures/blocks/barrier"));
+  ).button("§fEdit: Basic§r",icon("textures/guide/basic"))
+   .button("§fEdit: Advanced (AI)§r",icon("textures/guide/advanced"))
+   .button("§cReset Beam Overrides§r",icon("textures/guide/reset"))
+   .button("§fBack§r",icon("textures/guide/back"));
   form.show(player).then(r=>{
     if(r.canceled||r.selection===3)return FormConfigMain(player);
     if(r.selection===0)return FormBeamBasic(player);
@@ -479,10 +478,10 @@ function FormClusterPullHub(player){
   const form=new ActionFormData().title("§dCluster Pull (Vortex)§r").body(
     "§fWhat it does§r\nPulls §esheared clusters§r into the storm core with a spiral + collapse.\nNear the core it switches to a singularity:\n• very close = eaten (remove)\n• close = hyper-gravity (hard collapse)\n\n"+
     "§fCurrent values§r\n"+clusterPullSummaryLines()+"\n\n"+backHint()
-  ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
-   .button("§fEdit: Advanced§r",icon("textures/blocks/observer"))
-   .button("§cReset ClusterPull Overrides§r",icon("textures/blocks/tnt"))
-   .button("§fBack§r",icon("textures/blocks/barrier"));
+  ).button("§fEdit: Basic§r",icon("textures/guide/basic"))
+   .button("§fEdit: Advanced§r",icon("textures/guide/advanced"))
+   .button("§cReset ClusterPull Overrides§r",icon("textures/guide/reset"))
+   .button("§fBack§r",icon("textures/guide/back"));
   form.show(player).then(r=>{
     if(r.canceled||r.selection===3)return FormConfigMain(player);
     if(r.selection===0)return FormClusterPullBasic(player);
@@ -560,10 +559,10 @@ function FormTentacleConfigHub(player){
     "§fWhat it does§r\nCreates rotating attack zones around the Wither Storm and triggers a tentacle shockwave when a player enters a zone.\n\n"+
     "§fRules§r\n• After a trigger, the property resets to 0 after a few seconds.\n• A1/A2 are tuned to be easier when players are below the storm.\n• Variants 7–12 switch to B1/B2 (big zones) with a longer cooldown.\n\n"+
     "§fCurrent values§r\n"+tentacleSummaryLines()+"\n\n"+backHint()
-  ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
-   .button("§fEdit: Advanced (Areas)§r",icon("textures/blocks/observer"))
-   .button("§cReset Tentacle Overrides§r",icon("textures/blocks/tnt"))
-   .button("§fBack§r",icon("textures/blocks/barrier"));
+  ).button("§fEdit: Basic§r",icon("textures/guide/basic"))
+   .button("§fEdit: Advanced (Areas)§r",icon("textures/guide/advanced"))
+   .button("§cReset Tentacle Overrides§r",icon("textures/guide/reset"))
+   .button("§fBack§r",icon("textures/guide/back"));
   form.show(player).then(r=>{
     if(r.canceled||r.selection===3)return FormConfigMain(player);
     if(r.selection===0)return FormTentacleBasic(player);
@@ -656,11 +655,11 @@ function FormFlightConfigHub(player){
     "Controls the Wither Storm's hovering/altitude adjustments and side sway.\n\n"+
     "§8Performance tip: higher tick intervals + scan intervals = less lag.§r\n\n"+
     "§fCurrent values§r\n"+flightSummaryLines()+"\n\n"+backHint()
-  ).button("§fEdit: Basic§r",icon("textures/blocks/redstone_lamp"))
-   .button("§fEdit: Advanced (Movement)§r",icon("textures/blocks/observer"))
-   .button("§fEdit: AI Biases§r",icon("textures/blocks/repeater"))
-   .button("§cReset Flight Overrides§r",icon("textures/blocks/tnt"))
-   .button("§fBack§r",icon("textures/blocks/barrier"));
+  ).button("§fEdit: Basic§r",icon("textures/guide/basic"))
+   .button("§fEdit: Advanced (Movement)§r",icon("textures/guide/advanced"))
+   .button("§fEdit: AI Biases§r",icon("textures/guide/ai_biases"))
+   .button("§cReset Flight Overrides§r",icon("textures/guide/reset"))
+   .button("§fBack§r",icon("textures/guide/back"));
 
   form.show(player).then(r=>{
     if(r.canceled||r.selection===4)return FormConfigMain(player);
@@ -780,15 +779,15 @@ function FormWSBehaviorHub(player){
   const form=new ActionFormData().title("§cWither Storm Behavior§r").body(
     "Controls: severed side orbit, wave yaw drift, pursue/roam logic, stalking/drill taunts, and StormAI hooks.\n\n"+
     "§fCurrent values§r\n"+wsBehaviorSummaryLines()+"\n\n"+backHint()
-  ).button("§fEdit: Global + Reset§r",icon("textures/blocks/redstone_lamp")) ///1
-   .button("§bEdit: Side Orbit§r",icon("textures/blocks/ender_chest")) ///2
-   .button("§dEdit: Wave§r",icon("textures/blocks/sea_lantern")) ///3
-   .button("§cEdit: Pursue / Roam§r",icon("textures/blocks/target")) //4
-   .button("§6Edit: Stalk / Drill§r",icon("textures/blocks/tnt")) //5
-   .button("§cEdit: Combat / Dash§r",icon("textures/blocks/respawn_anchor"))
-   .button("§cEdit: Storm Destruction§r",icon("textures/blocks/tnt"))
-   .button("§fEdit: StormAI Hooks§r",icon("textures/blocks/repeater"))
-   .button("§fBack§r",icon("textures/blocks/barrier"));
+  ).button("§fEdit: Global + Reset§r",icon("textures/guide/edit")) ///1
+   .button("§bEdit: Side Orbit§r",icon("textures/guide/edit")) ///2
+   .button("§dEdit: Wave§r",icon("textures/guide/edit")) ///3
+   .button("§cEdit: Pursue / Roam§r",icon("textures/guide/edit")) //4
+   .button("§6Edit: Stalk / Drill§r",icon("textures/guide/edit")) //5
+   .button("§cEdit: Combat / Dash§r",icon("textures/guide/edit"))
+   .button("§cEdit: Storm Destruction§r",icon("textures/guide/edit"))
+   .button("§fEdit: StormAI Hooks§r",icon("textures/guide/edit"))
+   .button("§fBack§r",icon("textures/guide/back"));
 
   form.show(player).then(r=>{
     if(r.canceled||r.selection===7)return FormConfigMain(player);
@@ -970,12 +969,12 @@ function FormWSCombatHub(player){
   const form=new ActionFormData().title("§cWither Storm Combat§r").body(
     "Dash logic (uses StormAI q_last_action), skull shooting, and explosion-fire replacement.\n\n"+
     "§fCurrent values§r\n"+wsCombatSummaryLines()+"\n\n"+backHint()
-  ).button("§fEdit: Global + Reset§r",icon("textures/blocks/redstone_lamp"))
-   .button("§cEdit: Dash§r",icon("textures/blocks/respawn_anchor"))
-   .button("§7Edit: Dash AI + StormAI Hooks§r",icon("textures/blocks/repeater"))
-   .button("§dEdit: Skull Shoot§r",icon("textures/blocks/wither_rose"))
-   .button("§6Edit: Explosion Fire§r",icon("textures/blocks/magma"))
-   .button("§7Back§r",icon("textures/blocks/barrier"));
+  ).button("§fEdit: Global + Reset§r",icon("textures/guide/edit"))
+   .button("§cEdit: Dash§r",icon("textures/guide/edit"))
+   .button("§7Edit: Dash AI + StormAI Hooks§r",icon("textures/guide/edit"))
+   .button("§dEdit: Skull Shoot§r",icon("textures/guide/edit"))
+   .button("§6Edit: Explosion Fire§r",icon("textures/guide/edit"))
+   .button("§7Back§r",icon("textures/guide/back"));
 
   form.show(player).then(r=>{
     if(r.canceled||r.selection===5)return FormWSBehaviorHub(player);
@@ -1131,11 +1130,11 @@ function FormStormDestructionHub(player){
   const form=new ActionFormData().title("§cStorm Destruction§r").body(
     "Terrain destruction: circular mask bites + down-scan + blob tearing.\nUses StormAI q_last_action, and optionally StormAI.alertness scaling.\n\n"+
     "§fCurrent values§r\n"+stormDestructionSummaryLines()+"\n\n"+backHint()
-  ).button("§fEdit: Global + Reset§r",icon("textures/blocks/redstone_lamp"))
-   .button("§cEdit: Groups (Classic/Huge/Devour)§r",icon("textures/blocks/stone"))
-   .button("§7Edit: AI + StormAI Hooks§r",icon("textures/blocks/repeater"))
-   .button("§6Edit: Filters + Perf§r",icon("textures/blocks/observer"))
-   .button("§7Back§r",icon("textures/blocks/barrier"));
+  ).button("§fEdit: Global + Reset§r",icon("textures/guide/edit"))
+   .button("§cEdit: Groups (Classic/Huge/Devour)§r",icon("textures/guide/edit"))
+   .button("§7Edit: AI + StormAI Hooks§r",icon("textures/guide/edit"))
+   .button("§6Edit: Filters + Perf§r",icon("textures/guide/edit"))
+   .button("§7Back§r",icon("textures/guide/back"));
 
   form.show(player).then(r=>{
     if(r.canceled||r.selection===4)return FormWSBehaviorHub(player);
@@ -1277,13 +1276,13 @@ function FormStormLearningAIHub(player){
       "Q-learning brain for the storm: decisions, rewards, skull steering, stuck fixes, and commanded wither aura.\n\n"+
       "§fCurrent values§r\n"+stormLearningSummary()+"\n\n"+backHint()
     )
-    .button("§fGlobal + Reset§r", icon("textures/blocks/redstone_lamp"))
-    .button("§bLearning Params§r", icon("textures/blocks/repeater"))
-    .button("§aRewards / Shaping§r", icon("textures/items/emerald"))
-    .button("§5Skulls (Homing)§r", icon("textures/items/wither_skeleton_skull"))
-    .button("§6Stuck System§r", icon("textures/blocks/piston"))
-    .button("§2Commanded Wither Aura§r", icon("textures/mob_effect/wither"))
-    .button("§7Back§r", icon("textures/blocks/barrier"));
+    .button("§fGlobal + Reset§r", icon("textures/guide/edit"))
+    .button("§bLearning Params§r", icon("textures/guide/edit"))
+    .button("§aRewards / Shaping§r", icon("textures/guide/edit"))
+    .button("§5Skulls (Homing)§r", icon("textures/guide/edit"))
+    .button("§6Stuck System§r", icon("textures/guide/edit"))
+    .button("§2Commanded Wither Aura§r", icon("textures/guide/edit"))
+    .button("§7Back§r", icon("textures/guide/back"));
 
   form.show(player).then(r=>{
     if(r.canceled || r.selection===6) return FormWSBehaviorHub(player);
