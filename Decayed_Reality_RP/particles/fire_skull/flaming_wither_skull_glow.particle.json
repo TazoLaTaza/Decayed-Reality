@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:flaming_wither_skull_glow",
 			"basic_render_parameters": {
-				"material": "particles_blend",
+				"material": "particles_add",
 				"texture": "textures/particle/particles"
 			}
 		},
@@ -13,7 +13,7 @@
 				"position": true
 			},
 			"minecraft:emitter_rate_instant": {
-				"num_particles": 2
+				"num_particles": 5
 			},
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 2
@@ -25,7 +25,7 @@
 			"minecraft:particle_initial_speed": 0,
 			"minecraft:particle_motion_dynamic": {},
 			"minecraft:particle_appearance_billboard": {
-				"size": [1, 1],
+				"size": [1.5, 1.5],
 				"facing_camera_mode": "lookat_xyz",
 				"uv": {
 					"texture_width": 128,
