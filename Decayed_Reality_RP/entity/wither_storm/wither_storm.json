@@ -344,20 +344,20 @@
 						"damage_state1": "query.health < 900"
 					},
 					{
-						"damage_state2": "query.health < 850"
+						"damage_state2": "query.health < 870"
 					},
 					{
-						"damage_state3": "query.health < 800"
+						"damage_state3": "query.health < 840"
 					},
 					{
-						"damage_state4": "query.health < 750"
+						"damage_state4": "query.health < 840"
 					},
 
 					{
 						"damage_state5": "query.health < 650"
 					},
 					{
-						"damage_state6": "query.health < 400"
+						"damage_state6": "query.health < 500"
 					},
 					{
 						"damage_state7": "query.health < 250"

@@ -109,17 +109,17 @@ const STAGES = [
 
 // Triggered ONLY when entity is main_wither_storm AND skin_id = 1
 const DRAGON_STAGES = [
-  [655, "decayed:phase4.1"],
-  [1005, "decayed:phase4.2"],
-  [1655, "decayed:phase4.3"],
-  [2205, "decayed:phase4.4"],
-  [2855, "decayed:phase4.5"],
-  [3000, "decayed:phase5"],
-  [4255, "decayed:phase5.1"],
-  [4755, "decayed:phase5.2"],
-  [5055, "decayed:phase5.3"],
-  [5700, "decayed:phase5.4"],
-  [6050, "decayed:phase5.5"]
+  [855, "decayed:phase4.1"],
+  [1405, "decayed:phase4.2"],
+  [2055, "decayed:phase4.3"],
+  [2705, "decayed:phase4.4"],
+  [3455, "decayed:phase4.5"],
+  [4000, "decayed:phase5"],
+  [5055, "decayed:phase5.1"],
+  [5755, "decayed:phase5.2"],
+  [6055, "decayed:phase5.3"],
+  [6700, "decayed:phase5.4"],
+  [7050, "decayed:phase5.5"]
 ];
 const DRAGON_PASSIVE_INTERVAL = 400;
 
