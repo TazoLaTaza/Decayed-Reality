@@ -36,7 +36,7 @@
 				"linear_drag_coefficient": "math.random(0,4)"
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["v.length", 0.05],
+				"size": ["variable.length", 0.05],
 				"facing_camera_mode": "lookat_direction",
 				"uv": {
 					"texture_width": 128,
