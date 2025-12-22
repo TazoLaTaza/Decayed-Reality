@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:falling_sparks",
 			"basic_render_parameters": {
-				"material": "particles_add",
+				"material": "particles_opaque",
 				"texture": "textures/particle/particles"
 			}
 		},
@@ -18,9 +18,9 @@
 		},
 		"components": {
 			"minecraft:emitter_rate_instant": {
-				"num_particles": 150
+				"num_particles": 70
 			},
-			"minecraft:emitter_lifetime_looping": {
+			"minecraft:emitter_lifetime_once": {
 				"active_time": 1
 			},
 			"minecraft:emitter_shape_box": {

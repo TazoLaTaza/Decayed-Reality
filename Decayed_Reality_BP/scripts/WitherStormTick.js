@@ -539,10 +539,8 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
   // 5) Riding setup (throttled to cut command spam)
   if (system.currentTick % 10 === 0) {
     try {
-      const rc = overworld.runCommandAsync.bind(overworld);
-      rc("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,c=1] teleport_rider");
-      rc("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[type=ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
-
+      overworld.runCommandAsync("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,family=main_wither_storm,c=1] teleport_rider");
+      overworld.runCommandAsync("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[type=minecraft:ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
     } catch {}
   }
 
