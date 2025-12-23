@@ -120,13 +120,13 @@
 			"max_distance": 40,
 			"sounds": [
 				{
-				"name": "sounds/wither_storm/ambience/debris_storm_sfx",
-				"volume": 10,
-			    "stream": true
+					"name": "sounds/wither_storm/ambience/debris_storm_sfx",
+					"volume": 10,
+					"stream": true
 				}
 			]
 		},
-				/// MUSIC RANDOM
+		/// MUSIC RANDOM
 		"record.command_block": {
 			"category": "music",
 			"sounds": [
@@ -169,7 +169,7 @@
 				"sounds/music/records/Spiders! [Minecraft Story Mode 101 OST] [TubeRipper.cc]"
 			]
 		},
-				/// STORM THEMES
+		/// STORM THEMES
 		"music.commanded_born_theme": {
 			"category": "music",
 			"sounds": [
@@ -188,7 +188,7 @@
 				}
 			]
 		},
-	    "music.wither_storm_theme": {
+		"music.wither_storm_theme": {
 			"category": "music",
 			"sounds": [
 				{
@@ -197,7 +197,7 @@
 				}
 			]
 		},
-	    "music.far_wither_storm_theme": {
+		"music.far_wither_storm_theme": {
 			"category": "music",
 			"sounds": [
 				{
@@ -206,7 +206,7 @@
 				}
 			]
 		},
-	    "music.huge_wither_storm_theme": {
+		"music.huge_wither_storm_theme": {
 			"category": "music",
 			"sounds": [
 				{
@@ -215,7 +215,7 @@
 				}
 			]
 		},
-	    "music.far_huge_wither_storm_theme": {
+		"music.far_huge_wither_storm_theme": {
 			"category": "music",
 			"sounds": [
 				{
@@ -224,7 +224,7 @@
 				}
 			]
 		},
-	    "music.devour_wither_storm_theme": {
+		"music.devour_wither_storm_theme": {
 			"category": "music",
 			"sounds": [
 				{
@@ -233,17 +233,17 @@
 				}
 			]
 		},
-	    "music.far_devour_wither_storm_theme": {
+		"music.far_devour_wither_storm_theme": {
 			"category": "music",
 			"sounds": [
 				{
 					"name": "sounds/omnious",
 					"stream": true,
-				    "volume": 1.3
+					"volume": 1.3
 				}
 			]
 		},
-	    "music.critical_storm_theme": {
+		"music.critical_storm_theme": {
 			"category": "music",
 			"sounds": [
 				{
@@ -253,7 +253,7 @@
 			]
 		},
 		/// AMBIENCE
-	    "music.tension_far_blackhole": {
+		"music.tension_far_blackhole": {
 			"category": "music",
 			"sounds": [
 				{
@@ -312,9 +312,6 @@
 				}
 			]
 		},
-
-
-
 		/// THE REST
 		"mob.wither_storm.bowels_ambience": {
 			"category": "ambient",
@@ -326,7 +323,7 @@
 			]
 		},
 		"mob.commanded_wither.ambience": {
-		 "__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"category": "hostile",
 			"min_distance": null,
 			"max_distance": 90,
@@ -338,7 +335,7 @@
 			]
 		},
 		"mob.commanded_wither.ambience_core_covered": {
-		 "__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"category": "hostile",
 			"min_distance": null,
 			"max_distance": 120,
@@ -350,15 +347,15 @@
 			]
 		},
 		"mob.commanded_wither.debris_ambience": {
-		    "__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"category": "hostile",
 			"min_distance": null,
 			"max_distance": 40,
 			"sounds": [
 				{
-				"name": "sounds/wither_storm/ambience/debris_storm_sfx",
-				"volume": 10,
-			    "stream": true
+					"name": "sounds/wither_storm/ambience/debris_storm_sfx",
+					"volume": 10,
+					"stream": true
 				}
 			]
 		},
@@ -371,7 +368,7 @@
 				{
 					"name": "sounds/wither_storm/ambience/debris_storm_sfx",
 					"volume": 10.0,
-			    "stream": true
+					"stream": true
 				}
 			]
 		},
@@ -401,7 +398,7 @@
 		},
 		"mob.wither_storm.near_ambience": {
 			"category": "hostile",
-		    "__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 400,
 			"sounds": [
@@ -420,7 +417,7 @@
 				{
 					"name": "sounds/wither_storm/ambience/storm_far",
 					"volume": 30.3,
-			    "stream": true
+					"stream": true
 				}
 			]
 		},
@@ -436,7 +433,7 @@
 				}
 			]
 		},
-	    "wither.tentacle_whack": {
+		"wither.tentacle_whack": {
 			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 200,
@@ -456,7 +453,7 @@
 				}
 			]
 		},
-	     "wither.tentacle_slice": {
+		"wither.tentacle_slice": {
 			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 400,
@@ -472,7 +469,7 @@
 				}
 			]
 		},
-		 "wither.tentacle_hit": {
+		"wither.tentacle_hit": {
 			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 400,
@@ -508,7 +505,7 @@
 				}
 			]
 		},
-		"wither.head.beam_regen":{
+		"wither.head.beam_regen": {
 			"category": "ambient",
 			"sounds": [
 				{
@@ -526,7 +523,7 @@
 					"volume": 1.3,
 					"is3D": false
 				},
-								{
+				{
 					"name": "sounds/wither_storm_head/regen/head_regen4",
 					"volume": 1.3,
 					"is3D": false
@@ -617,8 +614,8 @@
 				}
 			]
 		},
-////NO 3D VERSIONS
-///////////////////////////////////////////////////
+		////NO 3D VERSIONS
+		///////////////////////////////////////////////////
 		"mob.wither_storm.closing_ambience_no3d": {
 			"category": "hostile",
 			"sounds": [
@@ -656,7 +653,7 @@
 					"name": "sounds/wither_storm/ambience/storm_far",
 					"volume": 0.8,
 					"is3D": false,
-			    "stream": true
+					"stream": true
 				}
 			]
 		},
@@ -666,7 +663,7 @@
 				{
 					"name": "sounds/ambience/storm_whispers",
 					"volume": 0.2,
-				    "is3D": false
+					"is3D": false
 				}
 			]
 		},
@@ -676,7 +673,7 @@
 				{
 					"name": "sounds/ambience/far_wind",
 					"volume": 0.2,
-				    "is3D": false
+					"is3D": false
 				}
 			]
 		},
@@ -686,34 +683,31 @@
 				{
 					"name": "sounds/ambience/mid_wind",
 					"volume": 0.3,
-				"is3D": false
+					"is3D": false
 				}
 			]
 		},
 		"ambience.close_wind_destroyer_no3d": {
-
 			"category": "ambient",
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_destroyer",
 					"volume": 0.6,
-				    "is3D": false
+					"is3D": false
 				}
 			]
 		},
 		"ambience.close_wind_very_close_destroyer_no3d": {
-
 			"category": "ambient",
 			"sounds": [
 				{
 					"name": "sounds/ambience/close_wind_very_close_destroyer",
 					"volume": 0.8,
-				    "is3D": false
+					"is3D": false
 				}
 			]
 		},
 		"ambience.close_wind_devour_no3d": {
-
 			"category": "ambient",
 			"sounds": [
 				{
@@ -723,7 +717,6 @@
 			]
 		},
 		"ambience.close_wind_very_close_devour_no3d": {
-
 			"category": "ambient",
 			"sounds": [
 				{
@@ -733,26 +726,25 @@
 			]
 		},
 		"ambience.devour_thunder_no3d": {
-
 			"category": "ambient",
 			"sounds": [
 				{
 					"name": "sounds/ambience/devour_thunder",
 					"volume": 0.3,
-				    "is3D": false
+					"is3D": false
 				}
 			]
 		},
 		"mob.wither_storm.shockwave": {
-		"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 200,
 			"category": "hostile",
 			"sounds": [
-					{
+				{
 					"name": "sounds/wither_storm/ambience/shockwave",
 					"volume": 2.3,
-				    "is3D": false
+					"is3D": false
 				}
 			]
 		},
@@ -760,10 +752,10 @@
 			"category": "hostile",
 			"max_distance": 20,
 			"sounds": [
-								{
+				{
 					"name": "sounds/wither_storm/ambience/command_block_pulse",
 					"volume": 20.3,
-				    "is3D": false
+					"is3D": false
 				}
 			]
 		},
@@ -855,8 +847,8 @@
 			"category": "ambient",
 			"max_distance": 440,
 			"sounds": [
-								{
-					"name":"sounds/wither_storm/falling/formidibomb_shellshock",
+				{
+					"name": "sounds/wither_storm/falling/formidibomb_shellshock",
 					"is3D": false,
 					"volume": 1.3,
 					"pitch": 1.0
@@ -880,19 +872,18 @@
 					"volume": 4.3,
 					"pitch": 1.2
 				},
-										{
+				{
 					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
 					"is3D": true,
 					"volume": 5.3,
 					"pitch": 0.9
 				},
-	            {
+				{
 					"name": "sounds/wither_storm/falling/sfx_wither_fall_hit_large_low_03",
 					"is3D": true,
-				"volume": 5.3,
+					"volume": 5.3,
 					"pitch": 0.8
 				}
-						
 			]
 		},
 		"ambience.storm_rise2": {
@@ -994,7 +985,7 @@
 		},
 		"mob.wither_storm.storm_death": {
 			"category": "hostile",
-						"max_distance": 1060,
+			"max_distance": 1060,
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/storm_death",
@@ -1302,7 +1293,7 @@
 		},
 		"mob.commanded_wither.ambient": {
 			"category": "hostile",
-									"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 64,
 			"sounds": [
@@ -1314,13 +1305,13 @@
 		},
 		"mob.commanded_wither.shoot": {
 			"category": "hostile",
-									"__use_legacy_max_distance": true,
+			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 208,
 			"sounds": [
 				{
 					"name": "sounds/mob/wither/shoot",
-				"volume": 1.8,
+					"volume": 1.8,
 					"pitch": 0.9
 				}
 			]
@@ -1380,7 +1371,6 @@
 				}
 			]
 		},
-
 		"mob.irongolem.ambient": {
 			"category": "hostile",
 			"max_distance": 32,
@@ -1589,14 +1579,12 @@
 			]
 		},
 		"mob.decayed:human_guards.death": {
-		
 			"category": "hostile",
 			"sounds": [
 				"sounds/mob/irongolem/death"
 			]
 		},
 		"mob.decayed:human_guards.hit": {
-		
 			"category": "hostile",
 			"sounds": [
 				"sounds/mob/irongolem/hit1",
@@ -1606,14 +1594,12 @@
 			]
 		},
 		"mob.decayed:human_guards.throw": {
-		
 			"category": "hostile",
 			"sounds": [
 				"sounds/mob/irongolem/throw"
 			]
 		},
 		"mob.decayed:human_guards.walk": {
-		
 			"category": "hostile",
 			"sounds": [
 				"sounds/mob/irongolem/walk1",

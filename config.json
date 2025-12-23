@@ -1,0 +1,44 @@
+{
+	"type": "minecraftBedrock",
+	"name": "Decayed Reality V2",
+	"namespace": "decayed",
+	"authors": [
+		"Decayed Team"
+	],
+	"targetVersion": "1.21.130",
+	"description": "",
+	"experimentalGameplay": {
+		"upcomingCreatorFeatures": true,
+		"experimentalCreatorCameraFeatures": false,
+		"enableGameTestFramework": false,
+		"renderDragonFeatures": false,
+		"educationEdition": false
+	},
+	"bdsProject": false,
+	"packs": {
+		"behaviorPack": "./Decayed_Reality_BP",
+		"resourcePack": "./Decayed_Reality_RP"
+	},
+	"worlds": [
+		"./worlds/*"
+	],
+	"compiler": {
+		"plugins": [
+			"typeScript",
+			"generatorScripts",
+			"entityIdentifierAlias",
+			"customEntityComponents",
+			"customItemComponents",
+			"customBlockComponents",
+			"customCommands",
+			"moLang",
+			"formatVersionCorrection",
+			[
+				"simpleRewrite",
+				{
+					"packName": "Decayed Reality V2"
+				}
+			]
+		]
+	}
+}

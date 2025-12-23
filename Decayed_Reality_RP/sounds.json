@@ -98,7 +98,7 @@
 				],
 				"volume": 5
 			},
-			"decayed:flaming_wither_architect": {
+			"decayed:flaming_wither_skull_architect": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"
 				},
@@ -118,16 +118,19 @@
 				],
 				"volume": 5
 			},
-      "ender_dragon": {
-        "volume": 0.0,
-        "pitch": [ 0.8, 1.2 ],
-        "events": {
-          "mad": "mob.enderdragon.growl",
-          "hurt": "mob.enderdragon.hit",
-          "death": "mob.enderdragon.death",
-          "flap": "mob.enderdragon.flap"
-        }
-      },
+			"ender_dragon": {
+				"volume": 0.0,
+				"pitch": [
+					0.8,
+					1.2
+				],
+				"events": {
+					"mad": "mob.enderdragon.growl",
+					"hurt": "mob.enderdragon.hit",
+					"death": "mob.enderdragon.death",
+					"flap": "mob.enderdragon.flap"
+				}
+			},
 			"decayed:endertown_human": {
 				"volume": 0.8,
 				"pitch": [
@@ -136,7 +139,7 @@
 				],
 				"events": {
 					"ambient": {
-						"sound": "mob.human.ambiance",
+						"sound": "mob.human.ambience",
 						"volume": 0.6
 					},
 					"hurt": "mob.human.hurt",
@@ -154,7 +157,7 @@
 				],
 				"events": {
 					"ambient": {
-						"sound": "mob.human.ambiance",
+						"sound": "mob.human.ambience",
 						"volume": 0.6
 					},
 					"hurt": "mob.human.hurt",
