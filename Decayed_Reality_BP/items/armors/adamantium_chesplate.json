@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.0",
+	"format_version": "1.21.30",
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:adamantium_chestplate",
@@ -24,11 +24,22 @@
 					"max": 100
 				}
 			},
+			"minecraft:rarity": {
+             "minecraft:rarity": "rare"
+             },
 			"minecraft:icon": "adamantium_chestplate",
-			"minecraft:mining_speed": 8,
 			"minecraft:wearable": {
+				"protection": 7,
 				"slot": "slot.armor.chest"
-			}
+			},
+			"minecraft:enchantable": {
+  "value": 10,
+  "slot": "armor_torso"
+},
+			"minecraft:enchantable": {
+  "value": 10,
+  "slot": "armor_torso"
+}
 		}
 	}
 }

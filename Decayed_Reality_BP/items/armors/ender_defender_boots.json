@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.0",
+	"format_version": "1.21.30",
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:ender_defender_boots",
@@ -25,10 +25,14 @@
 				}
 			},
 			"minecraft:icon": "ender_defender_boots",
-			"minecraft:mining_speed": 8,
-			"minecraft:wearable": {
+		"minecraft:wearable": {
+				"protection": 7,
 				"slot": "slot.armor.feet"
-			}
+			},
+			"minecraft:enchantable": {
+  "value": 10,
+  "slot": "armor_feet"
+}
 		}
 	}
 }

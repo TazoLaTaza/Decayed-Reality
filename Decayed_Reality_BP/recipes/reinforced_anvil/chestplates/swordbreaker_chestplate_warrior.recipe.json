@@ -1,0 +1,23 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:swordbreaker_chestplate"
+        },
+        "tags": [
+            "storymode_anvil"
+        ],
+        "ingredients": [
+            {
+                "item": "decayed:gabriels_relic"
+            },
+            {
+                "item": "minecraft:iron_chestplate"
+            }
+        ],
+        "result": {
+            "item": "decayed:swordbreaker_chestplate",
+            "count": 1
+        }
+    }
+}

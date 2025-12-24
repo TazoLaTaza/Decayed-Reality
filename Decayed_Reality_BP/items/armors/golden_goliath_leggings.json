@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.0",
+	"format_version": "1.21.30",
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:golden_goliath_leggings",
@@ -25,10 +25,14 @@
 				}
 			},
 			"minecraft:icon": "golden_goliath_leggings",
-			"minecraft:mining_speed": 8,
-			"minecraft:wearable": {
+		"minecraft:wearable": {
+				"protection": 7,
 				"slot": "slot.armor.legs"
-			}
+			},
+			"minecraft:enchantable": {
+  "value": 10,
+  "slot": "armor_legs"
+}
 		}
 	}
 }

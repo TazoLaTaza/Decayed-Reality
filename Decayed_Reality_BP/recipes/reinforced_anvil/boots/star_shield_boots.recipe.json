@@ -1,0 +1,23 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:star_shield_boots"
+        },
+        "tags": [
+            "storymode_anvil"
+        ],
+        "ingredients": [
+            {
+                "item": "decayed:sorens_relic"
+            },
+            {
+                "item": "minecraft:iron_boots"
+            }
+        ],
+        "result": {
+            "item": "decayed:star_shield_boots",
+            "count": 1
+        }
+    }
+}

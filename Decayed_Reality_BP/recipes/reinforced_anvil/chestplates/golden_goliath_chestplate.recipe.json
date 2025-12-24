@@ -1,0 +1,23 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:golden_goliath_chestplate_engineer"
+        },
+        "tags": [
+            "storymode_anvil"
+        ],
+        "ingredients": [
+            {
+                "item": "decayed:ellegards_relic"
+            },
+            {
+                "item": "minecraft:iron_chestplate"
+            }
+        ],
+        "result": {
+            "item": "decayed:golden_goliath_chestplate",
+            "count": 1
+        }
+    }
+}

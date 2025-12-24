@@ -22,10 +22,6 @@
           "max": 100
         }
       },
-      "minecraft:knockback_resistance": {
-        "protection": 0.75
-      },
-      "minecraft:mining_speed": 5,
       "minecraft:hand_equipped": false,
       "minecraft:wearable": {
         "slot": "slot.armor.chest",
@@ -42,7 +38,6 @@
           }
         ]
       },
-      "minecraft:display_name": {},
       "minecraft:allow_off_hand": false,
       "tag:minecraft:is_armor": {},
       "tag:minecraft:transformable_items": {},

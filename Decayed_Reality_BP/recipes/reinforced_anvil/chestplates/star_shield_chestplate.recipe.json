@@ -1,0 +1,23 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:star_shield_chestplate"
+        },
+        "tags": [
+            "storymode_anvil"
+        ],
+        "ingredients": [
+            {
+                "item": "decayed:sorens_relic"
+            },
+            {
+                "item": "minecraft:iron_chestplate"
+            }
+        ],
+        "result": {
+            "item": "decayed:star_shield_chestplate",
+            "count": 1
+        }
+    }
+}
