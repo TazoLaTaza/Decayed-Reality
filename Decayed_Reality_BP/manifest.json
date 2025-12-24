@@ -71,22 +71,5 @@
 				0
 			]
 		}
-	],
-	"subpacks": [
-		{
-			"folder_name": "none",
-			"name": "Story Mode Structures: ENABLED",
-			"memory_tier": 0
-		},
-		{
-			"folder_name": "none",
-			"name": "Story Mode Structures: DISABLED",
-			"memory_tier": 1
-		},
-		{
-			"folder_name": "subpack",
-			"name": "Super Flat World Type Structures: ENABLED",
-			"memory_tier": 3
-		}
 	]
 }

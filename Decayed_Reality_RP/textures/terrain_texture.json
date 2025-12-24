@@ -2155,7 +2155,18 @@
 			"textures": "textures/blocks/decayed_blocks/decayed_withered_grass_down"
 		},
 		"withered_bone_block_side": {
-			"textures": "textures/blocks/decayed_blocks/withered_bone_side"
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/decayed_blocks/withered_bone_side",
+						"weight": 4
+					},
+					{
+						"path": "textures/blocks/decayed_blocks/withered_bone_cracked",
+						"weight": 1
+					}
+				]
+			}
 		},
 		"withered_grass_side": {
 			"textures": "textures/blocks/decayed_blocks/decayed_withered_grass_side"

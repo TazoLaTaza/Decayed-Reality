@@ -5210,6 +5210,13 @@
 				},
 				"bellyA": {
 					"scale": 0
+				},
+				"body": {
+					"scale": 1
+				},
+				"Tentacle_6": {
+					"rotation": [0, -15, 0],
+					"position": [0, -56, -63]
 				}
 			}
 		}

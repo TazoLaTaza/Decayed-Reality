@@ -1,0 +1,23 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:ultimate_shovel"
+        },
+        "tags": [
+            "storymode_anvil"
+        ],
+        "ingredients": [
+            {
+                "item": "minecraft:diamond_shovel"
+            },
+            {
+                "item": "decayed:enchanted_command_book"
+            }
+        ],
+        "result": {
+            "item": "decayed:ultimate_shovel",
+            "count": 1
+        }
+    }
+}

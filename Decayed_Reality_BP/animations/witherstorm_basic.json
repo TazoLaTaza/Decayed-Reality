@@ -29,13 +29,13 @@
 				]
 			}
 		},
-			"animation.wither_storm.star_drop": {
+		"animation.wither_storm.star_cmd_drop": {
 			"animation_length": 10.0,
 			"loop": false,
 			"timeline": {
 				"9.5": [
-				     "/execute as @e[family=main_wither_storm] run give @p decayed:wither_star",
-					"/execute as @e[family=main_wither_storm] run particle decayed:eye_broken"
+				     "/give @p decayed:commanded",
+					"/execute as @p run particle decayed:eye_broken"
 				]
 			}
 		},
@@ -185,6 +185,7 @@
 				],
 				"37": [
 					"/event entity @e[family=main_wither_storm] decayed:play_dead_revive",
+			    	"/structure load mystructure:fake_death_structure_air ~-13 ~-16 ~-29 180_degrees",
 					"/summon decayed:shockwave"
 				],
 				"37.5": [

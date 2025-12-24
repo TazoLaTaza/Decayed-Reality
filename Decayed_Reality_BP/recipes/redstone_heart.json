@@ -20,11 +20,9 @@
 				"item": "redstone_block"
 			}
 		},
-		"result": [
-			{
+		"result": {
 				"item": "decayed:redstone_heart",
 				"count": 1
-			}
-		]
+		}
 	}
 }

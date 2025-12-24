@@ -1,0 +1,23 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:ellegard_leggins_engineer"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "ingredients": [
+            {
+                "item": "decayed:ellegards_relic"
+            },
+            {
+                "item": "minecraft:iron_leggings"
+            }
+        ],
+        "result": {
+            "item": "decayed:ellegard_leggins",
+            "count": 1
+        }
+    }
+}

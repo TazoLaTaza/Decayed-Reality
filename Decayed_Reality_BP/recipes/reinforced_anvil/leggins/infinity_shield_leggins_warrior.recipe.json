@@ -1,0 +1,23 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:infinity_shield_leggings"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "ingredients": [
+            {
+                "item": "decayed:magnus_relic"
+            },
+            {
+                "item": "minecraft:iron_leggings"
+            }
+        ],
+        "result": {
+            "item": "decayed:infinity_shield_leggings",
+            "count": 1
+        }
+    }
+}

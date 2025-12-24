@@ -1,0 +1,23 @@
+{
+    "format_version": "1.12",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "decayed:ender_defender_leggins"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "ingredients": [
+            {
+                "item": "decayed:gabriels_relic"
+            },
+            {
+                "item": "minecraft:iron_leggings"
+            }
+        ],
+        "result": {
+            "item": "decayed:ender_defender_leggings",
+            "count": 1
+        }
+    }
+}

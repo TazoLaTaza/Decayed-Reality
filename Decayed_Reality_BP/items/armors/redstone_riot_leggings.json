@@ -25,7 +25,6 @@
 				}
 			},
 			"minecraft:icon": "redstone_riot_leggings",
-			"minecraft:mining_speed": 8,
 			"minecraft:wearable": {
 				"slot": "slot.armor.legs"
 			}

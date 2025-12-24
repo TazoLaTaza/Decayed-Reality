@@ -1,4 +1,4 @@
-{
+ {
 	"pools": [
 		{
 			"rolls": 1,
@@ -10,13 +10,6 @@
 					"functions": [
 						{
 							"function": "set_count",
-							"count": {
-								"min": 1,
-								"max": 1
-							}
-						},
-						{
-							"function": "looting_enchant",
 							"count": {
 								"min": 1,
 								"max": 1

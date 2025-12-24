@@ -20,7 +20,6 @@
                 "crafting_tags": [
                     "storymode_anvil"
                 ],
-                "grid_size": 3,
                 "table_name": "Renforced Anvil"
             },
             "minecraft:destructible_by_explosion": false,
