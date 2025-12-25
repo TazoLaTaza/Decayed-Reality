@@ -875,7 +875,7 @@
     "decayed:storm_flesh_g": {
         "sound": "slime"
     },
-    "decayed:twisted_withered_mushroon": {
+    "decayed:twisted_withered_mushroom": {
         "sound": "grass"
     },
     "decayed:withered_bone_block": {
@@ -1180,9 +1180,6 @@
     },
     "decayed:enchanted_command_book_block": {
         "sound": "cloth"
-    },
-    "decayed:formidibomb": {
-        "sound": "grass"
     },
     "decayed:redstone_heart": {
         "sound": "glass"

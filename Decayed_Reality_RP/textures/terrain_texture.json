@@ -2159,7 +2159,7 @@
 				"variations": [
 					{
 						"path": "textures/blocks/decayed_blocks/withered_bone_side",
-						"weight": 4
+						"weight": 1
 					},
 					{
 						"path": "textures/blocks/decayed_blocks/withered_bone_cracked",

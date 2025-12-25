@@ -10,7 +10,7 @@ const RANGE = 35;              // random offset around storm
 // Vertical bias applied to teleport Y for non-siege modes
 const VERTICAL_OFFSET = 0;
 // Reduce sticky teleports to slow down repeated teleports
-const STICKY_TELEPORTS = 1;    // how many extra "hold position" teleports
+const STICKY_TELEPORTS = 4;    // how many extra "hold position" teleports
 const STICKY_STEP = 10;        // ticks between extra teleports (1 * 10 = 10 ticks)
 
 const REMOVE_PULSE_DELAY = 20; // 1s
@@ -29,8 +29,7 @@ const IGNORE_VARIANTS = new Set([0, 13, 14, 15]);
 const TP_COOLDOWN_TICKS = 2; // 8 seconds
 const recentTPCooldown = new Map(); // stormId -> tick when next allowed
 
-// ---- random flesh in mainhand (after TP finishes) ----
-const fleshVariants = [
+const FLESH_VARIANTS = [
   "decayed:storm_flesh_a",
   "decayed:storm_flesh_b",
   "decayed:storm_flesh_c",
@@ -40,12 +39,14 @@ const fleshVariants = [
   "decayed:storm_flesh_g"
 ];
 
-const pick = fleshVariants[Math.floor(Math.random() * fleshVariants.length)];
-
-try {
-  entity.runCommandAsync(`replaceitem entity @s slot.weapon.mainhand 0 ${pick} 1`);
-} catch {}
-
+function giveRandomFlesh(entity) {
+  const pick = FLESH_VARIANTS[Math.floor(Math.random() * FLESH_VARIANTS.length)];
+  try {
+    entity.runCommandAsync(
+      `replaceitem entity @s slot.weapon.mainhand 0 ${pick} 1`
+    );
+  } catch {}
+}
 
 // -------------------- SMALL HELPERS --------------------
 function irand(range) {
@@ -59,7 +60,7 @@ function floorBlockPos(v) {
 
 function hasShearedComponentTrue(entity) {
   // “angry endermen” = has minecraft:is_sheared
-  // If it’s a boolean component, require it to be true.
+  // If it's a boolean component, require it to be true.
   try {
     const c = entity.getComponent("minecraft:is_sheared");
     if (!c) return false;
@@ -239,27 +240,47 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
       }, k * STICKY_STEP);
     }
 
-    // 4) After 1s: effects + spread + damage + sounds
-   system.runTimeout(() => {
+    function endermanHatredAttack(entity) {
+  const dim = entity.dimension;
+  const loc = entity.location;
+
+  // Damage nearby entities
+  const targets = dim.getEntities({
+    location: loc,
+    maxDistance: 6,
+    excludeTypes: ["minecraft:enderman"],
+    excludeFamilies: ["wither_storm"]
+  });
+
+
   try {
-    if (!entity || !entity.isValid?.()) return;
+    entity.runCommandAsync(
+      `damage @e[type=ender_dragon,c=1] 5 entity_attack entity @p`
+    );
+    } catch {}
 
-    entity.runCommandAsync(`function enderman_hatred_attack`);
-
-    // ---- random flesh in mainhand (after TP finishes) ----
-    const fleshVariants = [
-      "decayed:storm_flesh_a",
-      "decayed:storm_flesh_b",
-      "decayed:storm_flesh_c",
-      "decayed:storm_flesh_d",
-      "decayed:storm_flesh_e",
-      "decayed:storm_flesh_f",
-      "decayed:storm_flesh_g"
-    ];
-    const pick = fleshVariants[Math.floor(Math.random() * fleshVariants.length)];
-    entity.runCommandAsync(`replaceitem entity @s slot.weapon.mainhand 0 ${pick} 1`);
+  // Particles
+  try {
+    dim.spawnParticle("decayed:enderman_halo", loc);
   } catch {}
+  // Sound
+  try {
+    dim.playSound("mob.wither_storm.enderman_damage", loc);
+    } catch {}
+    try {
+    dim.playSound("mob.wither_storm.enderman_idle", loc);
+  } catch {}
+}
+
+
+system.runTimeout(() => {
+  if (!entity || !entity.isValid?.()) return;
+
+  endermanHatredAttack(entity);
+  giveRandomFlesh(entity);
+
 }, AFTER_DELAY);
+
   } catch (e) {
     console.error(`endermanStormTP failed: ${e}`);
   }

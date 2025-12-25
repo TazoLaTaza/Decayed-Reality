@@ -19,14 +19,14 @@
 		"components": {
 			"minecraft:emitter_rate_steady": {
 				"spawn_rate": "-variable.emitter_age+10",
-				"max_particles": 20
+				"max_particles": 5
 			},
 			"minecraft:emitter_lifetime_looping": {
 				"active_time": 25
 			},
 			"minecraft:emitter_shape_disc": {
 				"offset": [0, 1, 0],
-				"radius": 3,
+				"radius": 5,
 				"direction": ["Math.random(-0.5, 0.5)", 1, "Math.random(-0.5, 0.5)"]
 			},
 			"minecraft:particle_lifetime_expression": {
@@ -38,7 +38,7 @@
 				"linear_drag_coefficient": "math.random(0.2,0.5)"
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": [2, 2],
+				"size": [1, 1],
 				"facing_camera_mode": "lookat_xyz",
 				"uv": {
 					"texture_width": 1,

@@ -81,11 +81,11 @@
             },
             "minecraft:geometry": "geometry.decayed_storymode_crafting_table",
             "minecraft:crafting_table": {
-                "grid_size": 3,
                 "crafting_tags": [
                     "crafting_table",
                     "craftingtable"
-                ]
+                ],
+                "table_name": "Crafting Table"
             },
             "tag:wood": {}
         },

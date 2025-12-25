@@ -136,8 +136,9 @@
 					"/summon ender_dragon ^-30^40^40 facing ^^^60 decayed:play_dead_severed_right dead_sr"
 				],
 				"2.0": [
-					"/structure load mystructure:fake_death_structure ~-13 ~-16 ~-29 180_degrees",
-					"/setblock ~ ~7 ~ decayed:command_block"
+					"/structure load mystructure:fake_death_structure ~-12 ~-16 ~-29 180_degrees",
+					"/setblock ~ ~7 ~ decayed:command_block",
+					"/setblock ~ ~7 ~1 air"
 				],
 				"15.0": [
 					"/execute as @a run music stop 3",
@@ -156,8 +157,8 @@
 				],
 				"1.5": [
 					"/playsound ambience.storm_rise @a[r=300]",
-					"/summon decayed:command_block_visuals ~-0.5 ~7 ~-0.5",
-					"/summon decayed:command_block_visuals ~-0.5 ~6 ~-0.5"
+					"/summon decayed:command_block_visuals ~-0.5 ~7 ~1.5",
+					"/summon decayed:command_block_visuals ~-0.5 ~6 ~1.5"
 				],
 				"10.7": [
 					"/camerashake add @a 2 1 positional"
@@ -185,20 +186,20 @@
 				],
 				"37": [
 					"/event entity @e[family=main_wither_storm] decayed:play_dead_revive",
-			    	"/structure load mystructure:fake_death_structure_air ~-13 ~-16 ~-29 180_degrees",
+			    	"/structure load mystructure:fake_death_structure_air ~-12 ~-16 ~-29 180_degrees",
 					"/summon decayed:shockwave"
 				],
 				"37.5": [
 					"/camerashake add @a 0.5 1 positional",
 					"/event entity @e[name=dead_sl] decayed:play_dead_revive",
-					"/event entity @e[name=dead_sr] decayed:play_dead_revive",
-					"/fill ~8 ~8 ~8 ~-3 ~-3 ~-3 air"
+					"/event entity @e[name=dead_sr] decayed:play_dead_revive"
 				],
 				"38.5": [
 					"/camerashake add @a 0.2 1 positional"
 				],
 				"39.6": [
-					"/camerashake add @a 1 21 positional"
+					"/camerashake add @a 1 21 positional",
+										"/fill ~8 ~8 ~8 ~-3 ~-3 ~-3 air"
 				],
 				"60.7": [
 				"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255"

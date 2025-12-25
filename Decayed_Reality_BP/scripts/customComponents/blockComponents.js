@@ -124,7 +124,7 @@ const blockComponents = [
 
                 // -------- RANDOM PARTICLE (10% chance per tick) --------
                 if (Math.random() < 0.03) {
-                    dim.spawnParticle("decayed:skull_smoke", {
+                    dim.spawnParticle("decayed:burned_meat", {
                         x: x + 0.5,
                         y: y + 0.7,
                         z: z + 0.5

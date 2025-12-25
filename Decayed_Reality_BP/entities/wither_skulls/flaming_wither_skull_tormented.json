@@ -104,6 +104,35 @@
 			}
 		},
 		"events": {
+		"minecraft:entity_spawned": {
+        "randomize": [
+          {
+            "weight": 1,
+"queue_command": {
+					"command": [
+						"playanimation @e[type=decayed:storm_head,c=1] animation.wither_storm_head.shoot3"
+					]
+				}
+          },
+          {
+            "weight": 1,
+"queue_command": {
+					"command": [
+						"playanimation @e[type=decayed:storm_head,c=1] animation.wither_storm_head.shoot2"
+					]
+				}
+          },
+		            {
+            "weight": 1,
+"queue_command": {
+					"command": [
+						"playanimation @e[type=decayed:storm_head,c=1] animation.wither_storm_head.shoot1"
+					]
+				}
+          }
+        ]
+      },
+
 			"minecraft:explode": {
 				"add": {
 					"component_groups": [
@@ -115,7 +144,6 @@
                                    },
 								   				"queue_command": {
 					"command": [
-						"particle decayed:block_break_decay",
 								    "particle decayed:explosion_shockwave",
 									"particle decayed:ring_explosion_smoke",
 							            "particle decayed:tormented_explosion",

@@ -532,6 +532,7 @@
 				"decay_aura": "decayed:decay_aura",
 				"blood_aura": "decayed:blood_aura",				
 				"shockwave": "decayed:storm_shockwave",
+					"fall_shockwave": "decayed:explosion_shockwave",
 				"attack_explosion": "decayed:attack_explosion",
 				"storm_small_glow": "decayed:small_glow",
 				"storm_big_glow": "decayed:big_glow",

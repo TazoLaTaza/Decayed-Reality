@@ -23,12 +23,6 @@
 					"pivot": [0, 7, 0]
 				},
 				{
-					"name": "head",
-					"parent": "root",
-					"pivot": [0, 7, 0],
-					"binding": "'head'"
-				},
-				{
 					"name": "rightitem",
 					"parent": "root",
 					"pivot": [4.04785, 3.98395, 4.04785],
@@ -37,26 +31,6 @@
 						{
 							"origin": [-15, 6, -1],
 							"size": [16, 16, 16],
-							"uv": {
-								"north": {"uv": [0, 0], "uv_size": [2, 2]},
-								"east": {"uv": [0, 0], "uv_size": [2, 2]},
-								"south": {"uv": [0, 0], "uv_size": [2, 2]},
-								"west": {"uv": [0, 0], "uv_size": [2, 2]},
-								"up": {"uv": [0, 0], "uv_size": [2, 2]},
-								"down": {"uv": [0, 2], "uv_size": [2, -2]}
-							}
-						}
-					]
-				},
-				{
-					"name": "leftitem",
-					"parent": "root",
-					"pivot": [4.04785, 3.98395, 4.09785],
-					"rotation": [-20, 45, 0],
-					"cubes": [
-						{
-							"origin": [-7, 6, -0.95],
-							"size": [8, 8, 8],
 							"uv": {
 								"north": {"uv": [0, 0], "uv_size": [2, 2]},
 								"east": {"uv": [0, 0], "uv_size": [2, 2]},

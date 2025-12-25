@@ -27,6 +27,7 @@
 			"minecraft:emitter_shape_sphere": {
 				"offset": [0, 30, 0],
 				"radius": 30,
+				"surface_only": true,
 				"direction": "outwards"
 			},
 			"minecraft:particle_lifetime_expression": {

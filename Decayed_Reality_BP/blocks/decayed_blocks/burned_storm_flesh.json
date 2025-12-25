@@ -17,6 +17,13 @@
             "minecraft:light_emission": 0,
             "minecraft:collision_box": true,
             "minecraft:selection_box": true,
+                        "minecraft:tick": {
+                "interval_range": [
+                    10,
+                    10
+                ],
+                "looping": true
+            },
             "minecraft:material_instances": {
                 "*": {
                     "texture": "burned_storm_flesh",

@@ -892,6 +892,7 @@
 				{
 					"name": "sounds/wither_storm/falling/fake_storm_rise2",
 					"volume": 0.4,
+					"is3D": false,
 					"is3D": false
 				}
 			]
@@ -910,6 +911,118 @@
 				"sounds/wither_storm/shield/SFX_WitherShield_2",
 				"sounds/wither_storm/shield/SFX_WitherShield_3",
 				"sounds/wither_storm/shield/SFX_WitherShield_4"
+			]
+		},
+				"mob.wither_storm.enderman_idle": {
+			"__use_legacy_max_distance": true,
+			"min_distance": null,
+			"category": "hostile",
+			"max_distance": 700,
+			"sounds": [
+								{
+					"name": "sounds/mob/endermen/idle2",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.1
+				},
+		        {
+					"name": "sounds/mob/endermen/idle3",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1
+				},
+						        {
+					"name": "sounds/mob/endermen/idle4",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.1
+				},
+						        {
+					"name": "sounds/mob/endermen/idle5",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 0.8
+				},
+												{
+					"name": "sounds/mob/endermen/portal",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.1
+				},
+		        {
+					"name": "sounds/mob/endermen/portal2",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1
+				},
+						        {
+					"name": "sounds/mob/endermen/portal",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.0
+				},
+						        {
+					"name": "sounds/mob/endermen/portal2",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.2
+				}
+			]
+		},
+		"mob.wither_storm.enderman_damage": {
+			"__use_legacy_max_distance": true,
+			"min_distance": null,
+			"category": "hostile",
+			"max_distance": 700,
+			"sounds": [
+								{
+					"name": "sounds/wither_storm/shield/SFX_WitherShield_1",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.1
+				},
+		        {
+					"name": "sounds/mob/wither/hurt1",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.1
+				},
+						        {
+					"name": "sounds/mob/wither/hurt2",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.2
+				},
+						        {
+					"name": "sounds/mob/wither/hurt3",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.1
+				},
+						        {
+					"name": "sounds/mob/wither/hurt4",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.2
+				},
+				{
+					"name": "sounds/wither_storm/shield/SFX_WitherShield_2",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 0.9
+				},
+				{
+					"name": "sounds/wither_storm/shield/SFX_WitherShield_3",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.1
+				},
+				{
+					"name": "sounds/wither_storm/shield/SFX_WitherShield_4",
+					"volume": 0.4,
+					"is3D": false,
+					"pitch": 1.1
+				}
 			]
 		},
 		"ambience.wither_storm_whoosh": {
@@ -1019,15 +1132,15 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm_head/bite/bite (1)",
-					"volume": 8.05
+					"volume": 5.05
 				},
 				{
 					"name": "sounds/wither_storm_head/bite/bite (2)",
-					"volume": 8.05
+					"volume": 5.05
 				},
 				{
 					"name": "sounds/wither_storm_head/bite/bite (3)",
-					"volume": 25.05
+					"volume": 5.05
 				}
 			]
 		},

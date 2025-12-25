@@ -76,6 +76,34 @@
 			}
 		},
 		"events": {
+		"minecraft:entity_spawned": {
+        "randomize": [
+          {
+            "weight": 1,
+"queue_command": {
+					"command": [
+						"playanimation @e[type=decayed:storm_head,c=1] animation.wither_storm_head.shoot3"
+					]
+				}
+          },
+          {
+            "weight": 1,
+"queue_command": {
+					"command": [
+						"playanimation @e[type=decayed:storm_head,c=1] animation.wither_storm_head.shoot2"
+					]
+				}
+          },
+		            {
+            "weight": 1,
+"queue_command": {
+					"command": [
+						"playanimation @e[type=decayed:storm_head,c=1] animation.wither_storm_head.shoot1"
+					]
+				}
+          }
+        ]
+      },
 			"minecraft:explode": {
 				"add": {
 					"component_groups": [
@@ -85,6 +113,7 @@
 				"play_sound": {
 					"sound": "death"
 				},
+				
 				"queue_command": {
 					"command": [
 						"execute unless block ~ ~-2 ~ air run particle decayed:skull_smoke ~~-2~",
@@ -92,7 +121,7 @@
 						"execute unless block ~ ~-2 ~ air run particle decayed:fire_fog",
 						"particle decayed:explosion_sparks",
 						"particle decayed:falling_sparks",
-						"particle decayed:skull_explosion"
+						"execute unless block ~ ~-2 ~ air run particle decayed:skull_explosion"
 					]
 				}
 			}

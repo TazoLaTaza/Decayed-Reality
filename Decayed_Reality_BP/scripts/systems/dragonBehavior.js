@@ -2,6 +2,33 @@ import { system } from "@minecraft/server";
 import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
 
+const STORM_REGEN_INTERVAL = 80; // once per second
+const STORM_REGEN_AMOUNT = 5;
+
+system.runInterval(() => {
+  const dragons = cache.dragons || [];
+  if (!dragons.length) return;
+
+  for (const e of dragons) {
+    if (!e || !e.isValid?.()) continue;
+    if (e.typeId !== "minecraft:ender_dragon") continue;
+
+    try {
+      const health = e.getComponent("minecraft:health");
+      if (!health) continue;
+
+      const current = health.currentValue;
+      const max = health.defaultValue;
+
+      if (current <= 0) continue; // dead = dead
+      if (current >= max) continue;
+
+      const newHp = Math.min(max, current + STORM_REGEN_AMOUNT);
+      health.setCurrentValue(newHp);
+    } catch {}
+  }
+}, STORM_REGEN_INTERVAL);
+
 // -------------------- Severed / orbiting side dragons --------------------
 
 
@@ -123,7 +150,7 @@ system.runInterval(() => {
 const ROT_FACTOR = 0.07;
 const STRETCH = 6;
 const TIME_SCALE = 0.5;
-const IMMUNE_TICKS = 20 * 20; // keep the “don’t distort right after spawn” behavior
+const IMMUNE_TICKS = 20 * 20; // keep the “don't distort right after spawn” behavior
 
 let t = 0;
 const spawnTimes = new WeakMap();
@@ -191,6 +218,14 @@ function resolveCachedTarget(mover, resolver) {
   return result;
 }
 
+function isSpectator(player) {
+  try {
+    return player.getGameMode?.() === "spectator";
+  } catch {
+    return false;
+  }
+}
+
 function findNearestPlayer(entity) {
   const players = cache.players || [];
   if (!players.length) return null;
@@ -201,6 +236,7 @@ function findNearestPlayer(entity) {
 
   for (const p of players) {
     if (!p || !p.isValid?.()) continue;
+    if (isSpectator(p)) continue;
     const d2 = distSq3(loc, p.location);
     if (d2 < bestSq) { bestSq = d2; best = p; }
   }
@@ -219,6 +255,7 @@ function findStormTarget(dragon) {
 
   // 1) players holding amulet
   for (const p of players) {
+    if (isSpectator(p)) continue;
     if (!p || !p.isValid?.()) continue;
     if (!playerHasAmulet(p)) continue;
     const d2 = distSq3(dLoc, p.location);
@@ -330,7 +367,7 @@ system.runInterval(() => {
     // DYNAMIC STOP DISTANCE
     const currentStopDist = STOP_DISTANCE;
 
-    // IMPORTANT FIX: STOP_DISTANCE now works in XZ only (vertical won’t break it)
+    // IMPORTANT FIX: STOP_DISTANCE now works in XZ only (vertical won't break it)
     const d2xz = distSqXZ(mLoc, tLoc);
     const distXZ = Math.sqrt(d2xz);
 

@@ -1121,7 +1121,7 @@
 					}
 				],
 				"1.4583": {
-					"effect": "shockwave"
+					"effect": "fall_shockwave"
 				}
 			}
 		},
@@ -2205,7 +2205,7 @@
 					}
 				],
 				"1.4583": {
-					"effect": "shockwave"
+					"effect": "fall_shockwave"
 				}
 			}
 		},
@@ -9148,6 +9148,10 @@
 						"locator": "smoke_locatorD"
 					}
 				],
+				"2.2083": {
+					"effect": "fall_shockwave",
+					"locator": "ground"
+				},
 				"2.25": [
 					{
 						"effect": "attack_explosion",
@@ -9162,10 +9166,6 @@
 						"locator": "smoke_locatorB"
 					}
 				],
-				"2.5417": {
-					"effect": "shockwave",
-					"locator": "ground"
-				},
 				"4.2917": [
 					{
 						"effect": "skull_smoke",
@@ -9725,36 +9725,10 @@
 					}
 				},
 				"flesh_tentacles": {
-					"position": {
-						"0.0": {
-							"post": [16, -80, 10],
-							"lerp_mode": "catmullrom"
-						},
-						"1.5417": {
-							"post": [16, -2, 10],
-							"lerp_mode": "catmullrom"
-						},
-						"2.625": [16, -2, 10]
-					},
+					"position": [16, -2, 10],
 					"scale": {
-						"0.1667": {
-							"pre": [0, 0, 0],
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"0.3333": {
-							"post": [1, 1, 0.1],
-							"lerp_mode": "catmullrom"
-						},
-						"0.7083": {
-							"post": [1, 1, 1],
-							"lerp_mode": "catmullrom"
-						},
-						"1.2083": {
-							"post": [1, 1, 1],
-							"lerp_mode": "catmullrom"
-						},
-						"1.4167": [1, 1, 1]
+						"0.0": [0, 0, 0],
+						"0.0833": [1, 1, 1]
 					}
 				}
 			}
@@ -10054,7 +10028,10 @@
 						},
 						"33.0417": [-5.94, -52.63, 125.72]
 					},
-					"scale": 1
+					"scale": {
+						"0.0": [1, 1, 1],
+						"16.2083": [0, 0, 0]
+					}
 				},
 				"devour_tentacles": {
 					"rotation": {

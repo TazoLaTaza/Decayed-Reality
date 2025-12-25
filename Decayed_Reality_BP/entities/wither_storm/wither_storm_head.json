@@ -52,9 +52,11 @@
 			"shoot": {
 				"minecraft:behavior.ranged_attack": {
 					"priority": 3,
-					"attack_radius": 50,
-					"charge_shoot_trigger": 0.1,
-					"charge_charged_trigger": 0.1,
+					"attack_radius": 60,
+					"set_persistent": true,
+					"attack_radius_min": 6,
+					"charge_shoot_trigger": 1.1,
+					"charge_charged_trigger": 1,
 					"attack_interval": 7
 				},
 				"minecraft:shooter": {
@@ -68,12 +70,8 @@
 					"attack_duration": 1,
 					"hit_delay_pct": 0.1,
 					"reach_multiplier": 4,
-					"track_target": true
-				},
-				"minecraft:area_attack": {
-					"damage_range": 5,
-					"damage_per_tick": 10,
-					"cause": "wither"
+					"attack_once": false,
+					"max_dist": 5
 				},
 				"minecraft:attack": {
 					"damage": 10,

@@ -21,11 +21,6 @@
 			}
 		},
 		"components": {
-			"minecraft:type_family": {
-				"family": [
-					"wither_storm"
-				]
-			},
 			"minecraft:collision_box": {
 				"width": 0.15,
 				"height": 0.15
@@ -98,7 +93,7 @@
 						"execute unless block ~ ~-2 ~ air run particle decayed:fire_fog",
 						"particle decayed:explosion_sparks",
 						"particle decayed:falling_sparks",
-						"particle decayed:skull_explosion"
+						"execute unless block ~ ~-2 ~ air run particle decayed:skull_explosion"
 					]
 				}
 			}

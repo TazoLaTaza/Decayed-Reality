@@ -32,7 +32,7 @@ function notifyPlayerSaved(player, text = "Config saved"){
 // -------------------- MAIN --------------------
 function FormMain(player){
   const form=new ActionFormData().title("§6Decayed Reality V2§r\n§fGuide Book§r").body(
-    "§fWelcome.§r\nThis book explains Decayed Reality systems and lets you tune gameplay settings.\n\n"+
+    "§fWelcome!§r\nThis book explains Decayed Reality systems and lets you tune gameplay settings.\n\n"+
     "§8Tip: Config values are overrides. If you never change something, code defaults are used.§r\n\n"+backHint()
   ).button("§fInfo / Lore§r",icon("textures/guide/info_lore"))
    .button("§fGameplay Basics§r",icon("textures/guide/gameplay"))
@@ -50,7 +50,7 @@ function FormMain(player){
 // -------------------- INFO / LORE --------------------
 function FormInfo(player){
   const form=new ActionFormData().title("§6Decayed Reality V2§r\n§fInfo§r").body(
-    "§fDecayed Reality§r is a Minecraft Story Mode AU add-on by the Decayed Team.\n\n"+
+    "§fDecayed Reality§r is a Minecraft Story Mode AU add-on by the Decayed Team, part of §eBroken Secrets\n\n"+
     "Expect lore, secrets, structures, and (of course) the Wither Storm!\n\n"+backHint()
   ).button("§fStructures§r",icon("textures/guide/decayed_structures"))
    .button("§fWither Storm§r",icon("textures/guide/decayed_ws"))
@@ -65,12 +65,64 @@ function FormInfo(player){
 }
 
 function FormGameplay(player){
-  const form=new ActionFormData().title("§6Gameplay Basics§r").body(
-    "Quick topics:\n• Surviving storm phases\n• Structures & loot\n• Combat behaviors\n\n"+
-    "§8(We’ll expand this later. Right now, configs are the priority.)§r\n\n"+backHint()
-  ).button("§fBack§r",icon("textures/guide/back"));
-  form.show(player).then(r=>{if(!r.canceled)FormMain(player);}).catch(()=>{});
+  const form = new ActionFormData()
+  .title("§6Gameplay Basics§r")
+  .body(
+    "§fThe Storm is an entity in constant evolution, actively adapting to your playstyle.§r\n" +
+    "§7But how do you summon it?§r\n\n" +
+
+    "§fIt resides in §6Endertown§f, a structure located at the very beginning of the world.§r\n" +
+    "§7More precisely, at coordinates §eX: 0 §7and §eZ: 0§7.§r\n\n" +
+
+    "§fAt first glance, Endertown is a peaceful village where calm reigns.§r\n" +
+    "§cHowever, your purpose lies in its destruction.§r\n\n" +
+
+    "§fAt the center of the village stands a §eyellow dome§f.§r\n" +
+    "§fEnter it, descend into the basement, and activate the hidden lever.§r\n" +
+    "§fThis reveals the §6Wither's Totem§f, the altar.§r\n" +
+    "§fThere, you must place the §elast missing head§f to begin the ritual.§r\n\n" +
+
+    "§fOnce summoned, you are given access to a §dpink elixir§f.§r\n" +
+    "§fThis is an §eemergency item§f capable of defeating the Storm at any moment.§r\n" +
+    "§fYou only need to aim it at the §6Command Block§f.§r\n\n" +
+
+    "§cFailing to do so may allow the Storm to shield itself!§r\n" +
+    "§fIf that happens, you will be forced to search far more dangerous methods.§r\n\n" +
+
+    "§fThe §eFirst method§f involves explosives, but not just any kind.§r\n" +
+    "§fYou must craft a §6Super TNT§f, empowered by relics of the §eOrder of the Stone§f.§r\n" +
+    "§7A legendary group of heroes whose whereabouts are now unknown.§r\n\n" +
+
+    "§fAfter crafting the Super TNT, it must be upgraded once more.§r\n" +
+    "§fSurround it with gunpowder to create the §cFormidibomb§f.§r\n" +
+    "§cThis Dynamite will place itself automatically due to its instability.§r\n" +
+    "§cYou will have only §e10 seconds§c to escape the crafting site.§r\n\n" +
+
+    "§4The resulting explosion is catastrophic.§r\n" +
+    "§fPowerful enough to destroy the Storm itself.§r\n\n" +
+
+    "§fAs a §esecond option§f, there are §5Endermen§f.§r\n" +
+    "§fMysterious beings that originate from the End.§r\n" +
+    "§fThey are capable of damaging the Storm's mass.§r\n" +
+    "§fThis allows it to be worn down slowly over time.§r\n\n" +
+
+    "§7Finding them, however, may not be as simple as it sounds.§r\n\n" +
+
+    "§eClusters and Evolution§r\n" +
+    "§fClusters are the Storm's fuel.§r\n" +
+    "§fThey are blocks absorbed by the §6Command Block§f.§r\n" +
+    "§fThis process strengthens the Storm and accelerates its evolution.§r\n\n" +
+
+    "§cLeft unchecked, this growth becomes devastating in the long term.§r\n\n" +
+    backHint()
+  )
+  .button("§fBack§r", icon("textures/guide/back"));
+
+  form.show(player).then(r => {
+    if(!r.canceled) FormMain(player);
+  }).catch(()=>{});
 }
+
 
 function FormStructures(player){
   const form=new ActionFormData().title("§6Structures§r").body("§fTwo major structures:§r\n• EnderTown\n• SkyCity\n\n"+backHint())
@@ -85,33 +137,118 @@ function FormStructures(player){
 }
 
 function FormEndertown(player){
-  new MessageFormData().title("§6EnderTown§r")
-    .body("A civil town in peace: shops, houses, loot, secrets.\n\n§fLocated around: X -500, Z -500§r")
-    .button1("Close").button2("Back")
-    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormStructures(player);}).catch(()=>{});
+  new MessageFormData()
+    .title("§6EnderTown§r")
+    .body(
+      "§fEnderTown is a civil settlement where peace reigns.§r\n" +
+      "§fShops, houses, hidden loot, and forgotten secrets lie within its streets.§r\n\n" +
+
+      "§7At first glance, it appears calm and untouched.§r\n" +
+      "§cBut beneath its silence, something waits.§r\n\n" +
+
+      "§fLocated around §eX: 0 §fand §eZ: 0§f.§r"
+    )
+    .button1("§fClose§r")
+    .button2("§fBack§r")
+    .show(player)
+    .then(r => {
+      if(!r.canceled && r.selection === 1) FormStructures(player);
+    })
+    .catch(()=>{});
 }
+
 function FormSkyCity(player){
-  new MessageFormData().title("§6SkyCity§r")
-    .body("A paradise beyond the clouds.\n\nBuild a portal out of Quartz & Gold.\nLight it with an Enchanted Flint & Steel (Diamond Blocks + Flint & Steel).")
-    .button1("Close").button2("Back")
-    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormStructures(player);}).catch(()=>{});
+  new MessageFormData()
+    .title("§6SkyCity§r")
+    .body(
+      "§fA paradise beyond the clouds.§r\n" +
+
+      "§7Reaching it requires preparation and rare materials.§r\n\n" +
+
+      "§fBuild a portal using §fQuartz§f and §6Gold§f.§r\n" +
+      "§fIgnite it with an §dEnchanted Flint and Steel§f.§r\n" +
+      "§7Crafted from §bDiamond Blocks§7 and §fFlint and Steel§7.§r\n\n" +
+
+      "§8Coming in Version 3.§r"
+    )
+    .button1("§fClose§r")
+    .button2("§fBack§r")
+    .show(player)
+    .then(r => {
+      if(!r.canceled && r.selection === 1) FormStructures(player);
+    })
+    .catch(()=>{});
 }
+
 function FormWS(player){
-  new MessageFormData().title("§6Wither Storm§r")
-    .body("The Wither Storm is the main beast of Decayed Reality.\nIt begins as a Wither with a Command Block, then grows by consuming land and structures.\n\nAs it evolves, it gains tentacles and Tractor Beams that abduct mobs/players.")
-    .button1("Close").button2("Back")
-    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormInfo(player);}).catch(()=>{});
+  new MessageFormData()
+    .title("§6Wither Storm§r")
+    .body(
+      "§fThe Wither Storm is the central threat of §6Decayed Reality§f.§r\n" +
+      "§fIt is not a normal creature, but a force that reshapes the world.§r\n\n" +
+
+      "§fIt begins as a §8Wither fused with a Command Block§f.§r\n" +
+      "§fFrom there, it grows by consuming Blocks, Structures, and Mobs.§r\n\n" +
+
+      "§cAs it evolves, it becomes more aggressive and destructive.§r\n" +
+      "§fTentacles emerge, and powerful §eTractor Beams§f§r\n" +
+      "§fThese beams are capable of abducting mobs and players.§r\n\n" +
+
+      "§7Ignoring it only hastens the world's decay.§r"
+    )
+    .button1("§fClose§r")
+    .button2("§fBack§r")
+    .show(player)
+    .then(r => {
+      if(!r.canceled && r.selection === 1) FormInfo(player);
+    })
+    .catch(()=>{});
 }
+
 function FormCredits(player){
-  new MessageFormData().title("§6Decayed Team§r").body("Created by the Decayed Team.\n\n§fdiscord....?§r")
-    .button1("Close").button2("Back")
-    .show(player).then(r=>{if(!r.canceled&&r.selection===1)FormMain(player);}).catch(()=>{});
+  new MessageFormData()
+    .title("§6Decayed Team§r")
+    .body(
+      "§fWho is the Decayed Team?§r\n" +
+      "§7We are a group of developers and friends dedicated to bringing\n" +
+      "§7Minecraft Story Mode inspired content to Minecraft Bedrock!§r\n\n" +
+
+      "§fOur projects primarily revolve around the §6Wither Storm§f,\n" +
+      "§fwith multiple Add-Ons exploring its behavior, evolution, and impact.§r\n\n" +
+
+
+      "§eDevelopment Team§r\n" +
+      "§fCreator: §eTazo!§r\n" +
+      "§fLead Developers: §eTazo! §fand §eArthurTheBg§r\n" +
+      "§fMusic Remixing: §eKorkeus§f, §7formerly Amulet§r\n" +
+      "§fCoders: §eArthurTheBg§f, §eTazo!§f, §eRefracted§f, §eMakerAdam§f, §ePersom§f, §eSpud!§r\n" +
+      "§fModeling and Art: §eDoofus§f, §easdfg1114§f, §eMarioBigFan§f, §eTainted§f, §eSpud!§f, §ewitherstorm 0.0§f, §eTazo!§r\n" +
+      "§fTexturing and Animation: §eArthurTheBg§f, §eNeonCactus§f, §ePandaboii§f, §eTainted§f, §eSpud§r\n\n" +
+
+      "§7Former Previous Members§r\n" +
+      "§7XDTS23, BibiBoy, FireSG, Shagster§r\n\n" +
+
+      "§fWe have been developing since §e2022§f and we do not plan on stopping ;D§r\n\n" +
+
+      "§dJoin our Discord§r\n" +
+      "§fdiscord.gg/th5nJ2Q8Ve§r\n" +
+      "§7News, community events, and development updates!§r\n\n" +
+
+      "§8decayed-team.com§r"
+    )
+    .button1("§fClose§r")
+    .button2("§fBack§r")
+    .show(player)
+    .then(r => {
+      if(!r.canceled && r.selection === 1) FormMain(player);
+    })
+    .catch(()=>{});
 }
 
 // -------------------- CONFIG MAIN --------------------
 function FormConfigMain(player){
   const form=new ActionFormData().title("§eConfig / Tuning§r").body(
-    "These settings override script defaults.\nIf you reset, you go back to whatever the code’s default currently is.\n\n"+backHint()
+    "These settings override script defaults.\nIf you reset, you go back to whatever the code's default currently is.\n\n"+backHint()
   )
   .button("§bBeam (Tractor Beam)§r",icon("textures/guide/beam"))
   .button("§dCluster Pull (Vortex)§r",icon("textures/guide/clusters"))
@@ -134,9 +271,6 @@ function FormConfigMain(player){
   }).catch(()=>{});
 }
 
-// ===================== Mechanics Hub (add a World Tweaks button) =====================
-// Find: function FormMechanicsHub(player){ ... .button("§6Formidibomb§r", ...) .button("§fBack§r", ...) }
-// Replace that button section + handler with this:
 
 function FormMechanicsHub(player){
   const form=new ActionFormData().title("§bMechanics§r").body(

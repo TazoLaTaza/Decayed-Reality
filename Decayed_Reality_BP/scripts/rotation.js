@@ -58,7 +58,7 @@ const entities = [
         let desiredYaw = (state.angle + Math.PI / 2) * (180 / Math.PI);
         // Normalize to [0, 360)
         desiredYaw = ((desiredYaw % 360) + 360) % 360;
-        // Set the entity’s rotation using the cached pitch and the computed yaw.
+        // Set the entity's rotation using the cached pitch and the computed yaw.
         entity.setRotation({ x: state.pitch, y: desiredYaw });
     }
 }, 1);

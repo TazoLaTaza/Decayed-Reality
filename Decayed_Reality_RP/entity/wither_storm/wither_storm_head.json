@@ -100,6 +100,7 @@
 				"hurt": "animation.wither_storm_head.hurt",
 				"hurt2": "animation.wither_storm_head.hurt2",
 				"growl": "animation.wither_storm_head.growl",
+								"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"growl2": "animation.wither_storm_head.growl2",
 				"roar": "animation.wither_storm_head.roar",
 				"roar2": "animation.wither_storm_head.roar2",

@@ -338,61 +338,76 @@
 				}
 			}
 		},
-		"controller.animation.wither_storm.shooting": {
-			"states": {
-				"default": {
-					"transitions": [
-						{
-							"shooting": "query.is_charged && math.random_integer(0,3) == 0"
-						},
-						{
-							"shooting2": "query.is_charged && math.random_integer(0,3) == 1"
-						},
-						{
-							"shooting2": "query.is_charged && math.random_integer(0,3) == 2"
-						},
-						{
-							"shooting3": "query.is_charged && math.random_integer(0,3) == 3"
-						}
-					],
-					"blend_transition": 0.2
-				},
-				"shooting": {
-					"animations": [
-						"shoot"
-					],
-					"transitions": [
-						{
-							"default": "query.all_animations_finished"
-						}
-					],
-					"blend_transition": 0.2
-				},
-				"shooting2": {
-					"animations": [
-						"shoot2"
-					],
-					"transitions": [
-						{
-							"default": "query.all_animations_finished"
-						}
-					],
-					"blend_transition": 0.2
-				},
-				"shooting3": {
-					"animations": [
-						"shoot3"
-					],
-					"transitions": [
-						{
-							"default": "query.all_animations_finished"
-						}
-					],
-					"blend_transition": 0.3
-				}
-			},
-			"initial_state": "default"
-		},
+"controller.animation.wither_storm.shooting": {
+  "initial_state": "default",
+  "states": {
+    "default": {
+      "transitions": [
+        {
+          "charged": "q.is_charged"
+        }
+      ],
+      "blend_transition": 0.2
+    },
+
+    "charged": {
+      "animations": [
+        "charge_shoot"
+      ],
+      "transitions": [
+        {
+          "shooting1": "q.any_animation_finished && math.random_integer(0,3) == 0"
+        },
+        {
+          "shooting2": "q.any_animation_finished && math.random_integer(0,3) == 1"
+        },
+        {
+          "shooting2": "q.any_animation_finished && math.random_integer(0,3) == 2"
+        },
+        {
+          "shooting3": "q.any_animation_finished && math.random_integer(0,3) == 3"
+        }
+      ],
+      "blend_transition": 0.2
+    },
+
+    "shooting1": {
+      "animations": [
+        "shoot"
+      ],
+      "transitions": [
+        {
+          "default": "q.all_animations_finished"
+        }
+      ],
+      "blend_transition": 0.2
+    },
+
+    "shooting2": {
+      "animations": [
+        "shoot2"
+      ],
+      "transitions": [
+        {
+          "default": "q.all_animations_finished"
+        }
+      ],
+      "blend_transition": 0.2
+    },
+
+    "shooting3": {
+      "animations": [
+        "shoot3"
+      ],
+      "transitions": [
+        {
+          "default": "q.all_animations_finished"
+        }
+      ],
+      "blend_transition": 0.3
+    }
+  }
+},
 		"controller.animation.wither_storm.roar": {
 			"initial_state": "default",
 			"states": {

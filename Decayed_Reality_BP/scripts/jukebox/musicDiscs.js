@@ -246,7 +246,7 @@ export const musicDiscs = {
         artist: artistNames.Antimo_and_Welles,
         sound: {
             volume: 0.75,
-            id: "record.witherstorm_theme",
+            id: "music.commanded_born_theme",
             tickLength: 3600
         }
     }

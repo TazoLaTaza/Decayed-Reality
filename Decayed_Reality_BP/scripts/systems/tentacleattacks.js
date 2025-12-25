@@ -269,7 +269,23 @@ function scheduleDisable(st) {
     } catch {}
   const h = system.runTimeout(() => {
     try {
-      if (st?.isValid?.()) setTent(st, 0, DISABLE_EV);
+      if (st?.isValid?.()) {
+        // Try event first, fallback to property
+        let success = false;
+        if (DISABLE_EV) {
+          try {
+            st.triggerEvent(DISABLE_EV);
+            success = true;
+          } catch {}
+          if (!success) {
+            try {
+              st.runCommandAsync?.(`event entity @s ${DISABLE_EV}`);
+              success = true;
+            } catch {}
+          }
+        }
+        if (!success) setTent(st, 0, null);
+      }
     } catch {}
     disH.delete(id);
   }, cfg.reset_ticks);
