@@ -53,6 +53,7 @@
 				"minecraft:behavior.ranged_attack": {
 					"priority": 3,
 					"attack_radius": 60,
+					"burst_interval": 16,
 					"set_persistent": true,
 					"attack_radius_min": 6,
 					"charge_shoot_trigger": 1.1,

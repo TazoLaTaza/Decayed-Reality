@@ -29,12 +29,12 @@
 				]
 			}
 		},
-		"animation.wither_storm.star_cmd_drop": {
+		"animation.wither_storm.star_drop": {
 			"animation_length": 10.0,
 			"loop": false,
 			"timeline": {
 				"9.5": [
-				     "/give @p decayed:commanded",
+				     "/give @p decayed:wither_star",
 					"/execute as @p run particle decayed:eye_broken"
 				]
 			}
