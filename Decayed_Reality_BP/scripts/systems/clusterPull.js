@@ -111,6 +111,17 @@ system.runInterval(() => {
   let vortexY = sLoc.y;
   let radiusMult = 1;
 
+  // Dynamic Suction Acceleration:
+  // If debris cloud is large (many entities), accelerate suction to consume them faster.
+  // 20 clusters = 1.0x (base)
+  // 100 clusters = 2.0x (max boost)
+  const count = clusters.length;
+  let densityMultiplier = 1.0;
+  if (count > 20) {
+      const excess = Math.min(count, 100) - 20;
+      densityMultiplier += (excess / 80); // +0.0 to +1.0
+  }
+
   try {
     if (storm.typeId === "minecraft:ender_dragon") {
       const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
@@ -123,6 +134,8 @@ system.runInterval(() => {
       radiusMult = CFG.WITHER_RADIUS_MULT;
     }
   } catch {}
+
+  stormMult *= densityMultiplier;
 
 const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSET) * radiusMult;
 

@@ -118,8 +118,9 @@ function respawnStorm(oldStorm) {
   const isDevour = skinId === 3;
 
   // Clean up old heads BEFORE we spawn new ones
+  const dimension = oldStorm.dimension;
   try {
-    const heads = overworld.getEntities({ type: "decayed:storm_head" });
+    const heads = dimension.getEntities({ type: "decayed:storm_head" });
     for (const h of heads) {
       if (!h || !h.isValid?.()) continue;
       h.kill();
@@ -129,7 +130,7 @@ function respawnStorm(oldStorm) {
   // Spawn replacement body FIRST; if this fails we do NOT kill the old one.
   let newStorm;
   try {
-    newStorm = overworld.spawnEntity(typeId, loc);
+    newStorm = dimension.spawnEntity(typeId, loc);
   } catch (e) {
     console.warn("Failed to respawn Wither Storm body:", e);
     return;
@@ -189,7 +190,7 @@ function respawnStorm(oldStorm) {
   const headCount = isDevour ? 9 : 3;
   for (let i = 0; i < headCount; i++) {
     try {
-      overworld.spawnEntity("decayed:storm_head", {
+      dimension.spawnEntity("decayed:storm_head", {
         x: loc.x,
         y: loc.y,
         z: loc.z
@@ -204,23 +205,21 @@ function respawnStorm(oldStorm) {
 }
 
 // ------------------------------------------------------------------
-// POLLING LOOP: run until we see a main_wither_storm loaded once.
-// This avoids running too early when its chunk isn't loaded yet.
+// EVENT LISTENER: run once when the first main_wither_storm loads.
 // ------------------------------------------------------------------
-system.runInterval(() => {
+world.afterEvents.entityLoad.subscribe((ev) => {
   if (stormRespawnHandled) return;
+  const entity = ev.entity;
+  if (!entity || !entity.isValid?.()) return;
 
-  // Look for the current main storm; if it's not loaded yet, do nothing.
-  const storms = overworld.getEntities({ families: ["main_wither_storm"] });
-  if (!storms.length) return;
-
-  const mainStorm = storms[0];
-  if (!mainStorm || !mainStorm.isValid?.()) return;
-
-  stormRespawnHandled = true;
-
-  // Defer actual work to a normal tick (out of read-only phase)
-  system.run(() => {
-    respawnStorm(mainStorm);
-  });
-}, 20); // check roughly once per second
+  try {
+    const fam = entity.getComponent("minecraft:type_family");
+    if (fam?.hasTypeFamily?.("main_wither_storm")) {
+        stormRespawnHandled = true;
+        // Defer actual work to a normal tick
+        system.run(() => {
+            respawnStorm(entity);
+        });
+    }
+  } catch {}
+});
