@@ -311,7 +311,8 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
 
   // 1) Main storm & storm family
   if (!cachedMainStorm || !cachedMainStorm.isValid?.()) {
-    cachedMainStorm = overworld.getEntities({ families: ["main_wither_storm"] })[0];
+    // Search cache for main storm in ANY dimension
+    cachedMainStorm = (cache.dragons || []).find(d => hasFamily(d, "main_wither_storm"));
   }
   const mainStorm = cachedMainStorm;
   
@@ -320,6 +321,8 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
      if (system.currentTick % 100 === 0) console.warn("[WitherStormTick] No main_wither_storm found.");
      return;
   }
+
+  const dimension = mainStorm.dimension;
 
   // Run AI for main storm
   try { 
@@ -332,28 +335,24 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
   const players = cache.players || [];
 
   // 2) Commanded Wither logic (chase + particles)
-  let commandedWithers = [];
-  try {
-    commandedWithers = overworld.getEntities({ type: "decayed:commanded_wither" });
-  } catch {
-    commandedWithers = [];
-  }
+  let commandedWithers = cache.commandedWithers || [];
 
   if (players.length && commandedWithers.length) {
     for (const w of commandedWithers) {
       if (!w || !w.isValid?.()) continue;
+      const wDim = w.dimension;
 
       // AI updates (enrage/defense etc)
       try { StormAI.update(w); } catch {}
 
       const wLoc = w.location;
 
-      // --- find nearest player ---
+      // --- find nearest player in SAME dimension ---
       let nearest = null;
       let nearestDistSq = Infinity;
 
       for (const pl of players) {
-        if (!pl || !pl.isValid?.()) continue;
+        if (!pl || !pl.isValid?.() || pl.dimension.id !== wDim.id) continue;
         const dx = pl.location.x - wLoc.x;
         const dy = pl.location.y - wLoc.y;
         const dz = pl.location.z - wLoc.z;
@@ -410,7 +409,7 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
           0;
 
         if (variant > 2 && system.currentTick % 15 === 0) {
-          overworld.spawnParticle("decayed:decay_aura_commanded", {
+          wDim.spawnParticle("decayed:decay_aura_commanded", {
             x: wLoc.x,
             y: wLoc.y + 0.5,
             z: wLoc.z
@@ -418,7 +417,7 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
         }
 
         if (variant > 12 && system.currentTick % 40 === 0) {
-          overworld.spawnParticle("decayed:commanded_wither_detectorB", {
+          wDim.spawnParticle("decayed:commanded_wither_detectorB", {
             x: wLoc.x,
             y: wLoc.y - 3.5,
             z: wLoc.z
@@ -431,7 +430,10 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
 
   let storms = [];
   try {
-    storms = overworld.getEntities({ families: ["wither_storm"] }) || [];
+    // Scan all dimensions for wither_storm family
+    // For efficiency, we can reuse DIMENSIONS from cache if we exported it, 
+    // but we can just use cache.dragons and commandedWithers which already filtered
+    storms = (cache.dragons || []).filter(d => hasFamily(d, "wither_storm"));
   } catch {
     storms = [];
   }
@@ -447,24 +449,22 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
     }
   }
 
-  // Scan clusters once, then do fast distance checks per storm
-  let clusters = [];
-  try {
-    clusters = overworld.getEntities({ type: "decayed:cluster" }) || [];
-  } catch {
-    clusters = [];
-  }
-
-  if (storms.length && clusters.length) {
-    // Prevent double-feeding in overlapping storms
+  // Scan clusters across dimensions (cache currently doesn't cache clusters due to volume, but we can do it per dimension of the storm)
+  if (storms.length) {
     const consumed = new WeakSet();
 
     for (const storm of storms) {
       if (!storm || !storm.isValid?.()) continue;
+      const sDim = storm.dimension;
 
       const center = getAbsorbCenter(storm);
       const r = getAbsorbRadius(storm);
       const r2 = r * r;
+
+      let clusters = [];
+      try {
+        clusters = sDim.getEntities({ type: "decayed:cluster", location: center, maxDistance: r + 5 }) || [];
+      } catch { continue; }
 
       for (const cl of clusters) {
         if (!cl || !cl.isValid?.()) continue;
@@ -479,7 +479,6 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
         const d2 = dx * dx + dy * dy + dz * dz;
         if (d2 > r2) continue;
 
-        // Absorb this cluster
         consumed.add(cl);
 
         try {
@@ -487,7 +486,7 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
         } catch {}
 
         try {
-          cl.remove(); // Cleaner than kill()
+          cl.remove(); 
         } catch {}
       }
     }
@@ -500,7 +499,6 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
     try {
       const skinId = mainStorm.getComponent("minecraft:skin_id")?.value ?? 0;
 
-      // Passive growth for skin 1
       if (skinId === 1) {
         if (dragonPassiveTimer >= DRAGON_PASSIVE_INTERVAL) {
           dragonPassiveTimer = 0;
@@ -516,7 +514,6 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
         }
       }
 
-      // Passive growth for skin 3 (devour form)
       else if (skinId === 3) {
         if (dragonPassiveTimer >= DRAGON_PASSIVE_INTERVAL) {
           dragonPassiveTimer = 0;
@@ -539,17 +536,15 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
   // 5) Riding setup (throttled to cut command spam)
   if (system.currentTick % 10 === 0) {
     try {
-      overworld.runCommandAsync("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,family=main_wither_storm,c=1] teleport_rider");
-      overworld.runCommandAsync("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[type=minecraft:ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
+        // We use runCommand on the dimension of the main storm
+        dimension.runCommandAsync("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,family=main_wither_storm,c=1] teleport_rider");
+        dimension.runCommandAsync("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[type=minecraft:ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
     } catch {}
   }
 
   // 6) Splitted dragon caret teleports (heads & direction helpers)
   try {
-    const splitted = overworld.getEntities({
-      type: "ender_dragon",
-      tags: ["splitted"]
-    });
+    const splitted = (cache.dragons || []).filter(d => d.isValid?.() && d.hasTag("splitted"));
 
     const helpersLeft = cache.s_l2 || [];
     const helpersRight = cache.s_r2 || [];
@@ -557,6 +552,7 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
 
     for (const dragon of splitted) {
       if (!dragon || !dragon.isValid?.()) continue;
+      const dDim = dragon.dimension;
 
       const forward = dragon.getViewDirection();
       const axes = caretAxesFromForward(forward);
@@ -569,15 +565,15 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
       const dir_dest = add(loc, add(scale(axes.up, 90), scale(axes.forward, 50)));
 
       for (const e of helpersLeft) {
-        if (!e || !e.isValid?.()) continue;
+        if (!e || !e.isValid?.() || e.dimension.id !== dDim.id) continue;
         e.teleport(s_l2_dest, { facingLocation: faceFar });
       }
       for (const e of helpersRight) {
-        if (!e || !e.isValid?.()) continue;
+        if (!e || !e.isValid?.() || e.dimension.id !== dDim.id) continue;
         e.teleport(s_r2_dest, { facingLocation: faceFar });
       }
       for (const e of dirHelpers) {
-        if (!e || !e.isValid?.()) continue;
+        if (!e || !e.isValid?.() || e.dimension.id !== dDim.id) continue;
         e.teleport(dir_dest, { facingLocation: faceFar });
       }
     }

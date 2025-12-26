@@ -335,12 +335,15 @@ function getMark(w) {
   }
 }
 
-function obstructed(st, p) {
+function getHitResult(st, p) {
   const k = `${st.id}_${p.id}`,
     now = system.currentTick,
     c = obsCache.get(k);
-  if (c && now - c.t < 30) return c.o;
-  let o = false;
+    
+  // If recently cached as clear, trust it. 
+  // If cached as obstructed, we verify to get the exact block for drilling.
+  if (c && now - c.t < 10 && !c.o) return null;
+
   try {
     const tp = p.location,
       s = { x: st.location.x, y: st.location.y + 2, z: st.location.z };
@@ -350,18 +353,18 @@ function obstructed(st, p) {
       dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
     if (dist >= 1) {
       const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
-      if (
-        st.dimension.getBlockFromRay(s, dir, {
+      const hit = st.dimension.getBlockFromRay(s, dir, {
           maxDistance: dist,
           includeLiquidBlocks: false,
           includePassableBlocks: false,
-        })
-      )
-        o = true;
+        });
+      
+      obsCache.set(k, { t: now, o: !!hit });
+      return hit;
     }
   } catch {}
-  obsCache.set(k, { t: now, o });
-  return o;
+  obsCache.set(k, { t: now, o: false });
+  return null;
 }
 
 function spawnSmall(dim, loc) {
@@ -451,7 +454,20 @@ function underSlam(st, tick) {
     if (abs(l.x - s.x) > UNDER_XZ || abs(l.z - s.z) > UNDER_XZ) continue;
     const dy = l.y - s.y;
     if (dy > -UNDER_MIN_BELOW || dy < -UNDER_MAX_BELOW) continue;
-    if (obstructed(st, p)) continue;
+    
+    const hit = getHitResult(st, p);
+    if (hit) {
+        // Obstruction detected: Drill through it
+        if (hit.block) {
+            try {
+                st.dimension.createExplosion(hit.block.location, 3, { breaksBlocks: true, source: st });
+                underOk.set(id, tick + 20); // Faster cooldown for drilling
+                return;
+            } catch {}
+        }
+        continue; 
+    }
+
     const pos = { x: l.x, y: l.y, z: l.z };
     try {
       st.dimension.spawnEntity(TENT, pos);
@@ -501,44 +517,68 @@ system.runInterval(() => {
 
     const wLoc = w.location,
       dimId = w.dimension?.id;
-    let best = null,
-      best2 = 1e30;
+    let best = null, best2 = 1e30;
+    let drillTarget = null, drill2 = 1e30, drillHit = null;
 
     for (const p of cache.players || []) {
       if (!p?.isValid?.() || p.dimension?.id !== dimId) continue;
       const l = p.location,
         dy = l.y - wLoc.y;
       if (dy < -cfg.max_below_hard || dy > cfg.max_above) continue;
-      if (obstructed(w, p)) continue;
+      
       const d2 = dist2xz(l, wLoc);
       if (d2 > max2) continue;
-      if (d2 < best2) {
-        best2 = d2;
-        best = p;
+
+      const hit = getHitResult(w, p);
+      
+      if (hit) {
+          // Track closest obstruction for potential drilling
+          if (d2 < drill2) {
+              drill2 = d2;
+              drillTarget = p;
+              drillHit = hit;
+          }
+      } else {
+          // Track closest clear target
+          if (d2 < best2) {
+              best2 = d2;
+              best = p;
+          }
       }
     }
-    if (!best) continue;
 
-    let pos = { ...best.location };
-    const maxY = wLoc.y + cfg.cmd_max_y_offset;
-    if (pos.y > maxY) pos.y = maxY;
+    // Prioritize clear shot
+    if (best) {
+        let pos = { ...best.location };
+        const maxY = wLoc.y + cfg.cmd_max_y_offset;
+        if (pos.y > maxY) pos.y = maxY;
 
-    spawnSmall(w.dimension, pos);
-    try {
-      const pwr =
-        a === 0
-          ? cfg.expl_aggressive
-          : a === 1
-          ? cfg.expl_defensive
-          : cfg.expl_siege;
-      if (pwr > 0)
-        w.dimension.createExplosion(pos, pwr, {
-          breaksBlocks: cfg.expl_breaks_blocks,
-          source: w,
-        });
-    } catch {}
-
-    cmdOk.set(id, tick + cd);
+        spawnSmall(w.dimension, pos);
+        try {
+          const pwr =
+            a === 0
+              ? cfg.expl_aggressive
+              : a === 1
+              ? cfg.expl_defensive
+              : cfg.expl_siege;
+          if (pwr > 0)
+            w.dimension.createExplosion(pos, pwr, {
+              breaksBlocks: cfg.expl_breaks_blocks,
+              source: w,
+            });
+        } catch {}
+        cmdOk.set(id, tick + cd);
+    } 
+    else if (drillHit && drillHit.block) {
+        // Drill mode
+        try {
+            w.dimension.createExplosion(drillHit.block.location, 3, {
+              breaksBlocks: true,
+              source: w,
+            });
+        } catch {}
+        cmdOk.set(id, tick + 20); // Faster drill cooldown
+    }
   }
 
   // 3) dragon A/B area tentacles (old “better” area system, now config-driven)
@@ -580,10 +620,20 @@ system.runInterval(() => {
       bestScore = 1e30,
       altIdx = -1,
       altScore = 1e30;
+      
+    let bestDrillHit = null;
+    let bestDrillScore = 1e30;
+
     const rs = rep.get(id) || { last: -1, streak: 0 };
     for (const t of list) {
       const e = t.e;
-      if (t.isP && obstructed(st, e)) continue;
+      
+      let hit = null;
+      if (t.isP) {
+           hit = getHitResult(st, e);
+      }
+      // If obstructed, we consider it for drilling later, but continue looking for clear shots
+      
       if (siege && t.r2 > cfg.r2.siege) continue;
       const isBelow = t.dy < -cfg.below_bias_start,
         isBelowStrong = t.dy < -cfg.below_bias_strong;
@@ -614,17 +664,35 @@ system.runInterval(() => {
         if (!isB && isBelow && (ar.val === 1 || ar.val === 2))
           score *= isBelowStrong ? 0.18 : 0.25;
 
-        if (score < bestScore) {
-          bestScore = score;
-          bestP = e;
-          bestIdx = a;
-        }
-        if (ar.val !== rs.last && score < altScore) {
-          altScore = score;
-          altIdx = a;
+        // If obstructed, track for drilling
+        if (hit) {
+            if (score < bestDrillScore) {
+                bestDrillScore = score;
+                bestDrillHit = hit;
+            }
+        } else {
+            // Clear shot
+            if (score < bestScore) {
+              bestScore = score;
+              bestP = e;
+              bestIdx = a;
+            }
+            if (ar.val !== rs.last && score < altScore) {
+              altScore = score;
+              altIdx = a;
+            }
         }
       }
     }
+
+    // Drill fallback
+    if ((!bestP || bestIdx < 0) && bestDrillHit && bestDrillHit.block) {
+        try {
+            st.dimension.createExplosion(bestDrillHit.block.location, 3, { breaksBlocks: true, source: st });
+        } catch {}
+        continue;
+    }
+
     if (!bestP || bestIdx < 0) continue;
 
     let idx = bestIdx,

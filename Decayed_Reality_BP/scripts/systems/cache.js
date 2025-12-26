@@ -1,11 +1,16 @@
 import { system, world } from "@minecraft/server";
 
+const DIMENSIONS = ["overworld", "nether", "the_end"].map(id => {
+  try { return world.getDimension(id); } catch { return null; }
+}).filter(Boolean);
+
 export const overworld = world.getDimension("overworld");
 
 export const cache = {
   players: [],
   dragons: [],
   commandedWithers: [],
+  stormHeads: [],
   s_r2: [],
   s_l2: [],
   directionHelpers: []
@@ -19,27 +24,28 @@ system.runInterval(() => {
     cache.players = [];
   }
 
-  try {
-    cache.dragons = overworld.getEntities({ type: "minecraft:ender_dragon" });
-  } catch {
-    cache.dragons = [];
+  const newDragons = [];
+  const newCommandedWithers = [];
+  const newStormHeads = [];
+  const newS_R2 = [];
+  const newS_L2 = [];
+  const newDirectionHelpers = [];
+
+  for (const dim of DIMENSIONS) {
+    try {
+      newDragons.push(...dim.getEntities({ type: "minecraft:ender_dragon" }));
+      newCommandedWithers.push(...dim.getEntities({ type: "decayed:commanded_wither" }));
+      newStormHeads.push(...dim.getEntities({ type: "decayed:storm_head" }));
+      newS_R2.push(...dim.getEntities({ tags: ["s_r2"] }));
+      newS_L2.push(...dim.getEntities({ tags: ["s_l2"] }));
+      newDirectionHelpers.push(...dim.getEntities({ tags: ["direction"] }));
+    } catch {}
   }
 
-  try {
-    cache.commandedWithers = overworld.getEntities({
-      type: "decayed:commanded_wither"
-    });
-  } catch {
-    cache.commandedWithers = [];
-  }
-
-  try {
-    cache.s_r2 = overworld.getEntities({ tags: ["s_r2"] });
-    cache.s_l2 = overworld.getEntities({ tags: ["s_l2"] });
-    cache.directionHelpers = overworld.getEntities({ tags: ["direction"] });
-  } catch {
-    cache.s_r2 = [];
-    cache.s_l2 = [];
-    cache.directionHelpers = [];
-  }
+  cache.dragons = newDragons;
+  cache.commandedWithers = newCommandedWithers;
+  cache.stormHeads = newStormHeads;
+  cache.s_r2 = newS_R2;
+  cache.s_l2 = newS_L2;
+  cache.directionHelpers = newDirectionHelpers;
 }, 20);

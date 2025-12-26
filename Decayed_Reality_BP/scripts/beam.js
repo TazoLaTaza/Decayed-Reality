@@ -105,12 +105,75 @@ function pull(ent, target, strength){
   try{ ent.clearVelocity(); ent.applyImpulse(imp); }catch(e){}
 }
 
+function runVortex(dimension, center, vortexRate, vortexRadius, focusTarget = null) {
+  for(let i=0; i<vortexRate; i++) {
+    // 1. Target Selection Strategy
+    // We will pick 2 candidates and choose the one with higher terrain (smart targeting)
+    // If a focusTarget (entity cluster) exists, we bias heavily towards it.
+
+    let bestCand = null;
+    let bestY = -999;
+
+    // "Smart" sampling: try 2 spots, pick highest
+    for(let k=0; k<2; k++) {
+        let tx, tz;
+        
+        // 50% chance to target entity cluster if it exists
+        if (focusTarget && Math.random() < 0.5) {
+            const ang = Math.random() * Math.PI * 2;
+            const r = Math.random() * 8; // Tighter radius around target
+            tx = focusTarget.x + Math.cos(ang) * r;
+            tz = focusTarget.z + Math.sin(ang) * r;
+        } else {
+            // Standard vortex: Bias closer to storm center (squared random)
+            const ang = Math.random() * Math.PI * 2;
+            const r = (Math.random() * Math.random()) * vortexRadius; 
+            tx = center.x + Math.cos(ang) * r;
+            tz = center.z + Math.sin(ang) * r;
+        }
+
+        const rayStart = { x: tx, y: center.y + 20, z: tz };
+        const rayDir = { x: 0, y: -1, z: 0 };
+
+        try {
+            const hit = dimension.getBlockFromRay(rayStart, rayDir, { 
+                maxDistance: 60, 
+                includeLiquidBlocks: false, 
+                includePassableBlocks: false 
+            });
+            
+            if (hit && hit.block && !IGNORED.has(hit.block.typeId)) {
+                if (hit.block.location.y > bestY) {
+                    bestY = hit.block.location.y;
+                    bestCand = hit.block;
+                }
+            }
+        } catch {}
+    }
+
+    // Execute on best candidate
+    if (bestCand) {
+         const blk = bestCand;
+         const typeId = blk.typeId;
+         const bLoc = blk.location;
+         
+         try {
+             blk.setType("minecraft:air");
+             
+             // Spawn cluster
+             if (Math.random() < 0.3) { 
+                 createDisplayEntity(dimension, { x: bLoc.x + 0.5, y: bLoc.y + 0.5, z: bLoc.z + 0.5 }, typeId);
+             }
+         } catch {}
+    }
+  }
+}
+
 // ---------------- main loop ----------------
 system.runInterval(() => {
-  const overworld = world.getDimension("overworld");
-  const players = (cache.players?.length ? cache.players : world.getPlayers()) ?? [];
+  const players = cache.players || world.getPlayers();
   const stormHeads = [
-    ...overworld.getEntities({ type: "decayed:storm_head" }),
+    ...(cache.stormHeads ?? []),
     ...(cache.commandedWithers ?? [])
   ];
   if (!stormHeads.length) return;
@@ -123,67 +186,82 @@ system.runInterval(() => {
     if (triggeredBeams.size > 512) triggeredBeams.clear();
   }
 
-  // --- GLOBAL VORTEX CHECK (All heads blind) ---
+  // --- GLOBAL VORTEX CHECK ---
   const mainHeads = stormHeads.filter(h => h.typeId === "decayed:storm_head");
   if (mainHeads.length > 0) {
-    const allBlind = mainHeads.every(h => h.hasComponent("minecraft:is_sheared"));
-    
-    if (allBlind) {
-      if (!wasAllBlind) {
-        wasAllBlind = true;
-        for (const p of world.getAllPlayers()) {
-          try { p.playSound("mob.wither_storm.evolve_important"); } catch {}
+    // We group heads by dimension to support multi-dimension vortices
+    const headsByDim = new Map();
+    for (const h of mainHeads) {
+        if (!h.isValid?.()) continue;
+        const dimId = h.dimension.id;
+        if (!headsByDim.has(dimId)) headsByDim.set(dimId, []);
+        headsByDim.get(dimId).push(h);
+    }
+
+    for (const [dimId, heads] of headsByDim) {
+        const allBlind = heads.every(h => h.hasComponent("minecraft:is_sheared"));
+        const dimension = heads[0].dimension;
+
+        // Check for "Rage Lite" from StormAI
+        let isRageLite = false;
+        let mainStorm = null;
+        
+        // Find dragon in THIS dimension
+        if (cache.dragons) {
+            mainStorm = cache.dragons.find(d => d.isValid?.() && d.dimension.id === dimId);
         }
-      }
+        
+        if (mainStorm) {
+            try { isRageLite = mainStorm.getDynamicProperty("rage_lite_active") === true; } catch {}
+        }
 
-      // Find main body to center the vortex
-      let center = null;
-      if (cache.dragons && cache.dragons.length > 0) {
-        center = cache.dragons[0].location;
-      } else {
-        // Fallback to average head location
-        let sx=0, sy=0, sz=0;
-        for(const h of mainHeads) { const l=h.location; sx+=l.x; sy+=l.y; sz+=l.z; }
-        center = { x:sx/mainHeads.length, y:sy/mainHeads.length, z:sz/mainHeads.length };
-      }
-
-      if (center) {
-        // "Pissed off" vortex rate
-        const vortexRate = 8; // Break 8 blocks per tick
-        const vortexRadius = 60;
-
-        for(let i=0; i<vortexRate; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const dist = Math.random() * vortexRadius;
-          const tx = center.x + Math.cos(ang) * dist;
-          const tz = center.z + Math.sin(ang) * dist;
-          
-          // Raycast from sky to find ground
-          const rayStart = { x: tx, y: center.y + 20, z: tz };
-          const rayDir = { x: 0, y: -1, z: 0 };
-          
-          try {
-            const hit = overworld.getBlockFromRay(rayStart, rayDir, { maxDistance: 60, includeLiquidBlocks: false, includePassableBlocks: false });
-            if (hit && hit.block && !IGNORED.has(hit.block.typeId)) {
-               const blk = hit.block;
-               const typeId = blk.typeId;
-               const bLoc = blk.location;
-               
-               // Verify it's not the storm itself (simple distance check from center Y?)
-               // But we are raycasting down, so we likely hit ground.
-               
-               blk.setType("minecraft:air");
-               
-               // Spawn cluster
-               if (Math.random() < 0.3) { // 30% chance to spawn visual cluster to reduce lag
-                 createDisplayEntity(overworld, { x: bLoc.x + 0.5, y: bLoc.y + 0.5, z: bLoc.z + 0.5 }, typeId);
-               }
+        if (allBlind || isRageLite) {
+          if (allBlind && !wasAllBlind) {
+            wasAllBlind = true;
+            for (const p of world.getAllPlayers()) {
+              try { p.playSound("mob.wither_storm.evolve_important"); } catch {}
             }
-          } catch {}
+          } else if (!allBlind) {
+            wasAllBlind = false;
+          }
+
+          let center = mainStorm ? mainStorm.location : null;
+          if (!center) {
+            let sx=0, sy=0, sz=0;
+            for(const h of heads) { const l=h.location; sx+=l.x; sy+=l.y; sz+=l.z; }
+            center = { x:sx/heads.length, y:sy/heads.length, z:sz/heads.length };
+          }
+
+          if (center) {
+            const vRate = allBlind ? 8 : 4;
+            const vRad  = allBlind ? 60 : 30;
+            
+            let focusTarget = null;
+            let pCount = 0;
+            let accX=0, accZ=0;
+            
+            // Focus on players in THIS dimension
+            for(const p of players) {
+                if (!p || !p.isValid?.() || p.dimension.id !== dimId) continue;
+                const pl = p.location;
+                const dx = pl.x - center.x;
+                const dz = pl.z - center.z;
+                if (dx*dx + dz*dz < vRad*vRad) {
+                    accX += pl.x;
+                    accZ += pl.z;
+                    pCount++;
+                }
+            }
+            
+            if (pCount > 0) {
+                focusTarget = { x: accX/pCount, y: center.y, z: accZ/pCount };
+            }
+
+            runVortex(dimension, center, vRate, vRad, focusTarget);
+          }
+        } else {
+          wasAllBlind = false;
         }
-      }
-    } else {
-      wasAllBlind = false;
     }
   }
 

@@ -263,6 +263,10 @@ export const StormAI = {
     const frustration = storm.getDynamicProperty("storm_frustration") ?? 0;
     const s_combat = frustration > 5 ? "RAGE" : "CALM";
 
+    // Hunger check
+    const lastFed = storm.getDynamicProperty("last_fed_tick") ?? -9999;
+    const s_hunger = (system.currentTick - lastFed > 600) ? "HUNGRY" : "FED";
+
     let s_vert = "LEVEL";
     if (nearestPlayer) {
       const dy = nearestPlayer.location.y - storm.location.y;
@@ -307,7 +311,7 @@ export const StormAI = {
       }
     }
 
-    return `${s_hp}_${s_dist}_${s_combat}_${s_vert}_${s_count}_${s_los}`;
+    return `${s_hp}_${s_dist}_${s_combat}_${s_vert}_${s_count}_${s_los}_${s_hunger}`;
   },
 
   chooseAction(storm, state) {
@@ -411,6 +415,12 @@ export const StormAI = {
       if (hpPct > 0.8) reward += R.hintDefensiveCoward;
     } else if (lastAction === this.ACTION_SIEGE) {
       if (distImprovement < -100) reward += R.hintSiegeKite;
+    } else if (lastAction === this.ACTION_RAGE_LITE) {
+       const isHungry = (system.currentTick - (storm.getDynamicProperty("last_fed_tick") ?? -9999)) > 600;
+       const frustration = storm.getDynamicProperty("storm_frustration") ?? 0;
+       // Reward if we are irritated (frustration > 25) AND hungry
+       if (frustration > 25 && isHungry) reward += 5.0; 
+       else reward -= 2.0; // Penalty if using it when not appropriate
     }
 
     return reward;
@@ -449,6 +459,11 @@ export const StormAI = {
       : 99999;
     const dist = Math.sqrt(distSq);
     const STOP_DISTANCE = c.stopDistance;
+
+    // Reset rage lite status each tick (it's action dependent)
+    if (action !== this.ACTION_RAGE_LITE) {
+        try { storm.setDynamicProperty("rage_lite_active", false); } catch {}
+    }
 
     try {
       switch (action) {
@@ -532,6 +547,12 @@ export const StormAI = {
             }
           }
           break;
+
+        case this.ACTION_RAGE_LITE:
+            this.alertness = 3.5; // High alertness
+            this.currentRotationBias = 0;
+            try { storm.setDynamicProperty("rage_lite_active", true); } catch {}
+            break;
       }
     } catch {}
   },
