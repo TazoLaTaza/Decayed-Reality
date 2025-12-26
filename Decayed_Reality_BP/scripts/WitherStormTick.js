@@ -139,11 +139,11 @@ const DEVOUR_STAGES = [
 ];
 
 // ---------------- CLUSTER ABSORB RADII ----------------
-// Keep commanded wither radius at 4.0 (Buffed from 1.5)
-const CMD_CLUSTER_ABSORB_RADIUS = 4.0;
+// Keep commanded wither radius at 4.0 
+const CMD_CLUSTER_ABSORB_RADIUS = 2;
 // Wither Storm (ender dragon) radius is 7
 const DRAGON_CLUSTER_ABSORB_RADIUS = 9;
-// Any other storm bodies keep 1.5 (same as commanded)
+
 const DEFAULT_CLUSTER_ABSORB_RADIUS = 1.5;
 
 // ---------------- Commanded Wither chase ----------------
@@ -430,10 +430,7 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
 
   let storms = [];
   try {
-    // Scan all dimensions for wither_storm family
-    // For efficiency, we can reuse DIMENSIONS from cache if we exported it, 
-    // but we can just use cache.dragons and commandedWithers which already filtered
-    storms = (cache.dragons || []).filter(d => hasFamily(d, "wither_storm"));
+    storms = (cache.dragons || []).filter(d => hasFamily(d, "main_wither_storm"));
   } catch {
     storms = [];
   }
