@@ -234,7 +234,7 @@ system.runInterval(() => {
 
           if (center) {
             const vRate = allBlind ? 8 : 4;
-            const vRad  = allBlind ? 60 : 30;
+            const vRad  = allBlind ? 40 : 30;
             
             let focusTarget = null;
             let pCount = 0;
