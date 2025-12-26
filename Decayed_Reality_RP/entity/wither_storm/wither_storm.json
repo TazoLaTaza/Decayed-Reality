@@ -498,6 +498,7 @@
 		"sound_effects": {
 			"growl": "mob.wither_storm_head.growl",
 			"death": "mob.wither_storm.storm_death",
+			"ambient_covered": "mob.commanded_wither.ambience_core_covered",
 			"snarl": "mob.wither_storm_head.snarl",
 			"roar": "mob.wither_storm_head.roar",
 			"shockwave": "mob.wither_storm.shockwave",

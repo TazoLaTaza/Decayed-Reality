@@ -14,16 +14,21 @@ const CFG = {
   STRICT_SHEARED_VALUE: false,
 
   MAX_DIST: 140,
-  PULL_BASE: 0.4,
-  PULL_MAX: 0.5,
+  PULL_BASE: 0.5,
+  PULL_MAX: 0.6,
   BEAM_PULL: 1.4,
 
-  FAR_R: 16,
+  FAR_R: 6,
   INNER_R: 5,
   COLLAPSE_R: 3,
-  COLLAPSE_RANGE: 7,  COLLAPSE_START_OFFSET: 7,
-  V_BASE: 0.045,
-  V_UP: 0.05,
+  COLLAPSE_RANGE: 7,
+  COLLAPSE_START_OFFSET: 0,
+  
+  DRAGON_RADIUS_MULT: 1.5,
+  WITHER_RADIUS_MULT: 1.0,
+  
+  V_BASE: 0.0015,
+  V_UP: 0.02,
   V_DOWN: -0.18,
 
   SMOOTH_Y: 0.03,
@@ -104,19 +109,22 @@ system.runInterval(() => {
 
   let stormMult = 1;
   let vortexY = sLoc.y;
+  let radiusMult = 1;
 
   try {
     if (storm.typeId === "minecraft:ender_dragon") {
       const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
       if (skin === 1 || skin === 3) stormMult = 4.0;
       vortexY = sLoc.y + 1;
+      radiusMult = CFG.DRAGON_RADIUS_MULT;
     } else if (storm.typeId === "decayed:commanded_wither") {
       stormMult = 2.5;
       vortexY = sLoc.y - 0.5;
+      radiusMult = CFG.WITHER_RADIUS_MULT;
     }
   } catch {}
 
-const collapseStart = CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSET;
+const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSET) * radiusMult;
 
   for (const c of clusters) {
     if (!c?.isValid?.()) continue;
@@ -165,13 +173,13 @@ const collapseStart = CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSET
     const tdx = -rdz, tdz = rdx;
 
     let orbitW, radialW, pullMag, vScale;
-    if (dist > CFG.FAR_R) { orbitW = 1.0; radialW = 0.35; pullMag = CFG.PULL_BASE * 0.70 * stormMult; vScale = 0.20; }
-    else if (dist > CFG.INNER_R) { orbitW = 0.7; radialW = 0.80; pullMag = CFG.PULL_BASE * 1.00 * stormMult; vScale = 0.70; }
+    if (dist > CFG.FAR_R * radiusMult) { orbitW = 1.0; radialW = 0.35; pullMag = CFG.PULL_BASE * 0.70 * stormMult; vScale = 0.20; }
+    else if (dist > CFG.INNER_R * radiusMult) { orbitW = 0.7; radialW = 0.80; pullMag = CFG.PULL_BASE * 1.00 * stormMult; vScale = 0.70; }
     else { orbitW = 0.1; radialW = 1.10; pullMag = CFG.PULL_BASE * 1.30 * stormMult; vScale = 1.40; }
 
     let collapse = 0;
     if (dist < collapseStart) {
-      const t = clamp((collapseStart - dist) / (collapseStart - CFG.COLLAPSE_R), 0, 1);
+      const t = clamp((collapseStart - dist) / (collapseStart - CFG.COLLAPSE_R * radiusMult), 0, 1);
       collapse = t * t * (3 - 2 * t);
     }
 

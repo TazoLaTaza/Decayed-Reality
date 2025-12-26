@@ -2,12 +2,12 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "minecraft:dirt",
+      "identifier": "decayed:storm_flesh_f",
       "materials": {
         "default": "entity_alphatest"
       },
             "textures": {
-        "default": "textures/blocks/dirt"
+        "default": "textures/blocks/decayed_blocks/storm_flesh_f"
       },
       			"geometry": {
 				"default": "geometry.attachable_block"

@@ -4,20 +4,20 @@
 		"animation.vanilla_block.hold_first_person": {
 			"loop": true,
 			"bones": {
-				"rightitem": {
-					"rotation": [27, -39, -159],
-					"position": [-6, -13.5, 1.4],
-					"scale": 0.6
+				"block": {
+					"rotation": [141.37589, 34.19935, 15.92409],
+					"position": [-3, 25.425, -2],
+					"scale": 1.7
 				}
 			}
 		},
 		"animation.vanilla_block.hold_third_person": {
 			"loop": true,
 			"bones": {
-				"rightitem": {
-					"rotation": [-80, -32.5, 0],
-					"position": [0, -9, -6],
-					"scale": 0.3
+				"block": {
+					"rotation": [14.86719, 44.18932, 10.4782],
+					"position": [-0.05, 20.8, -4.8],
+					"scale": 1.5
 				}
 			}
 		}

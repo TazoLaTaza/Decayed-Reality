@@ -142,7 +142,7 @@ const DEVOUR_STAGES = [
 // Keep commanded wither radius at 4.0 (Buffed from 1.5)
 const CMD_CLUSTER_ABSORB_RADIUS = 4.0;
 // Wither Storm (ender dragon) radius is 7
-const DRAGON_CLUSTER_ABSORB_RADIUS = 7;
+const DRAGON_CLUSTER_ABSORB_RADIUS = 9;
 // Any other storm bodies keep 1.5 (same as commanded)
 const DEFAULT_CLUSTER_ABSORB_RADIUS = 1.5;
 

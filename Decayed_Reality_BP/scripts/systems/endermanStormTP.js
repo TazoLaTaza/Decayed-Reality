@@ -39,6 +39,8 @@ const FLESH_VARIANTS = [
   "decayed:storm_flesh_g"
 ];
 
+////
+
 function giveRandomFlesh(entity) {
   const pick = FLESH_VARIANTS[Math.floor(Math.random() * FLESH_VARIANTS.length)];
   try {

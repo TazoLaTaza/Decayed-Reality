@@ -2,7 +2,7 @@
     "format_version": "1.21.40",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:engineer_fire"
+            "identifier": "decayed:enginner_fire"
         },
         "components": {
             "minecraft:destructible_by_mining": {

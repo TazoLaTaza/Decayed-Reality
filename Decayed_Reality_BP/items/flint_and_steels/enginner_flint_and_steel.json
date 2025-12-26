@@ -22,7 +22,7 @@
         "value": "Engineer Flint and Steel"
       },
       "minecraft:block_placer": {
-        "block": "decayed:engineer_fire"
+        "block": "decayed:enginner_fire"
       },
       "minecraft:tags": {
         "tags": [
