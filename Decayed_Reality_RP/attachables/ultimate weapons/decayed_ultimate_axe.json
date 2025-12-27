@@ -4,12 +4,12 @@
     "description": {
       "identifier": "decayed:ultimate_axe",
       "materials": {
-        "default": "entity_emissive_alpha",
-        "enchanted": "entity_emissive_alpha"
+        "default": "enderman",
+        "enchanted": "entity_glint"
       },
       "textures": {
         "default": "textures/dynamic/decayed_ultimate_axe",
-        "enchanted": "textures/misc/enchanted_item_glint"
+        "enchanted": "textures/misc/enchanted_item_glint_2"
       },
       "geometry": {
         "default": "geometry.item_3d_decayed"
@@ -20,17 +20,14 @@
       },
       "scripts": {
         "pre_animation": [
-          "v.actions_and_stuff = c.owning_entity -> v.actions_and_stuff;",
           "variable.charge_amount = math.clamp((query.main_hand_item_max_duration - (query.main_hand_item_use_duration - query.frame_alpha + 1.0)) / 10.0, 0.0, 1.0f);"
         ],
         "animate": [
-			{ "first_person_actions_and_stuff": "c.is_first_person && v.actions_and_stuff" },
-		 	{ "first_person_vanilla": "c.is_first_person && !v.actions_and_stuff" },
+		 	{ "first_person_vanilla": "c.is_first_person" },
           {
             "wield_third_person": "!c.is_first_person"
           }
-        ],
-		"parent_setup": "c.item_slot == 'main_hand' ? { v.oreville_mainhand_custom_pos = 1; };"
+        ]
       },
       "render_controllers": [
         "controller.render.item_default"

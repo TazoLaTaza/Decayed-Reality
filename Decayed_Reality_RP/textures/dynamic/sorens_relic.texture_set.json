@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "sorens_relic",
+		"metalness_emissive_roughness": "sorens_relic_mer"
+	}
+}

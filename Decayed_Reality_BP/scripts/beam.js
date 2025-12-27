@@ -49,7 +49,7 @@ const triggeredBeams = new Set();
 let wasAllBlind = false;
 
 // ---------------- config cache ----------------
-const DEF_EXT = { maxClusterEntities: 3 };
+const DEF_EXT = { maxClusterEntities: 1 };
 
 const cfg = {
   shortTicks: DEF.shortTicks, longTicks: DEF.longTicks, maxDistance: DEF.maxDistance, tickInterval: DEF.tickInterval,
@@ -161,7 +161,7 @@ function runVortex(dimension, center, vortexRate, vortexRadius, focusTarget = nu
              blk.setType("minecraft:air");
              
              // Spawn cluster
-             if (Math.random() < 0.3) { 
+             if (Math.random() < 0.15) { 
                  createDisplayEntity(dimension, { x: bLoc.x + 0.5, y: bLoc.y + 0.5, z: bLoc.z + 0.5 }, typeId);
              }
          } catch {}
@@ -317,7 +317,9 @@ system.runInterval(() => {
         try { if (e.hasComponent("projectile")) continue; } catch {}
         const tid = e.typeId;
         if (tid === "minecraft:ender_dragon" || tid === "decayed:storm_head" || tid === "decayed:commanded_wither" || tid === "minecraft:display") continue;
-        if (tid === "decayed:cluster" && !e.hasTag("cluster_finished_shaking")) continue;
+        if (tid === "decayed:cluster") {
+          try { if (!e.getComponent("minecraft:is_sheared")) continue; } catch { continue; }
+        }
 
         const el = e.location;
         const dx = el.x - sLoc.x, dy = el.y - sLoc.y, dz = el.z - sLoc.z;

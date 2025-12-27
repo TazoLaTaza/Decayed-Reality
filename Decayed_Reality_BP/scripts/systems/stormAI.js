@@ -500,7 +500,7 @@ export const StormAI = {
           this.currentRotationBias = 0;
 
           // bunker-buster: explode near "real cover" blocks in front of player
-          if (system.currentTick % 20 === 0) {
+          if (system.currentTick % 120 === 0) {
             const target = nearest;
             if (target) {
               const sLoc = {
@@ -636,7 +636,7 @@ export const StormAI = {
   // ----------------------------------------------------------------
   checkStuck(storm, tick) {
     const c = this._cfg || this._refreshCfg();
-    if (tick - (storm.lastPosTick || 0) < c.stuckCheckInterval) return;
+    if (tick - (storm.lastPosTick || 0) < c.stuckCheckInterval * 2) return;
 
     const lx = storm.getDynamicProperty("last_stuck_x") ?? storm.location.x;
     const lz = storm.getDynamicProperty("last_stuck_z") ?? storm.location.z;

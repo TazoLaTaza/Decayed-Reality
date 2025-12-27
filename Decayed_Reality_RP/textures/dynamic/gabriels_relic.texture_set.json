@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "gabriels_relic",
+		"metalness_emissive_roughness": "gabriels_relic_mer"
+	}
+}

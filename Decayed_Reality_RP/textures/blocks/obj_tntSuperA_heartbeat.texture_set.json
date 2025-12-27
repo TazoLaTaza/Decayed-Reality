@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "obj_tntSuperA_heartbeat",
+		"metalness_emissive_roughness": "obj_tntSuperA_heartbeat_mer"
+	}
+}

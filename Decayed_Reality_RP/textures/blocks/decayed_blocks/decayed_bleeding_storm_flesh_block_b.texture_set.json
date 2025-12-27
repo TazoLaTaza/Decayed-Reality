@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "decayed_bleeding_storm_flesh_block_b",
+		"metalness_emissive_roughness": "decayed_bleeding_storm_flesh_block_b_mer"
+	}
+}

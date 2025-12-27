@@ -198,7 +198,9 @@
 					"/camerashake add @a 0.2 1 positional"
 				],
 				"39.6": [
-					"/camerashake add @a 1 21 positional",
+					"/camerashake add @a 1 21 positional"
+				],
+					"43.6": [
 										"/fill ~8 ~8 ~8 ~-3 ~-3 ~-3 air"
 				],
 				"60.7": [

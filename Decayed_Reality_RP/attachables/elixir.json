@@ -22,7 +22,7 @@
                 "item11": "textures/dynamic/enchanted_potion/11",
                 "item12": "textures/dynamic/enchanted_potion/12",
                 "item13": "textures/dynamic/enchanted_potion/13",
-                "enchanted": "textures/misc/enchanted_item_glint"
+                "enchanted": "textures/misc/enchanted_item_glint_2"
             },
             "geometry": {
                 "default": "geometry.item_3d_decayed"

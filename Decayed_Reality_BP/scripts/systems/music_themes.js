@@ -36,12 +36,14 @@ const MUSIC_MAX_ABOVE = 120; // optional cap above (usually harmless)
 
 // ---------------------- STATE ----------------------
 
-// We keep a per-player mode so we can do clean transitions.
-// Modes: "none", "commanded", "classic_near", "classic_far", "huge_near", ...,
-//        "critical", and "tension:<key>".
 const playerInitialized = new Set();      // player.id
 const currentMode = new Map();            // player.id -> mode string
 const lastTensionRollTick = new Map();    // player.id -> tick
+const commandedIntroPlayed = new Set();
+const commandedIntroStartTick = new Map(); // player.id -> tick when intro started
+
+// Intro duration in ticks (adjust based on actual track length)
+const COMMANDED_INTRO_DURATION_TICKS = 5300; // ~2.8 seconds
 
 // ---------------------- SMALL HELPERS ----------------------
 
@@ -95,8 +97,13 @@ function playMusic(player, track, volume = 1, fadeSeconds = 0, repeatMode = "pla
 // ---------------------- MODE -> TRACK ----------------------
 
 function getTrackForMode(mode) {
+  
   // Return { track, fade, loop } or null.
-  switch (mode) {
+switch (mode) {
+
+    case "commanded_intro":
+      return { track: "music.commanded_born_theme", fade: 0, loop: false };
+
     case "commanded":
       return { track: "music.commanded_loop_theme", fade: 0, loop: true };
 
@@ -157,11 +164,20 @@ function getTrackForMode(mode) {
 
 function setModeForPlayer(player, id, nextMode) {
   const prev = currentMode.get(id) ?? "none";
+
+  if (prev === "commanded_intro" && nextMode === "none") {
+    nextMode = "commanded";
+  }
+
   if (prev === nextMode) return;
 
-  // Always stop once on transitions to clear queue.
-  // If we're just initialising from none -> something, fade 0 feels fine.
-  stopMusic(player, prev === "none" ? 0 : 1);
+  const prevInfo = getTrackForMode(prev);
+  const nextInfo = getTrackForMode(nextMode);
+
+  // Only stop music if the TRACK actually changes
+  if (!prevInfo || !nextInfo || prevInfo.track !== nextInfo.track) {
+    stopMusic(player, prev === "none" ? 0 : 1);
+  }
 
   if (nextMode !== "none") {
     const info = getTrackForMode(nextMode);
@@ -468,7 +484,22 @@ system.runInterval(() => {
     let desired = stormMode;
 
     if (desired === "none") {
-      if (isPlayerNearCommandedWither(player, withers)) desired = "commanded";
+      if (isPlayerNearCommandedWither(player, withers)) {
+        if (!commandedIntroPlayed.has(id)) {
+          desired = "commanded_intro";
+          commandedIntroPlayed.add(id);
+          commandedIntroStartTick.set(id, tick); // Record when intro started
+        } else {
+          // Check if intro duration has passed before switching to loop
+          const introStartTick = commandedIntroStartTick.get(id) ?? 0;
+          if (tick - introStartTick >= COMMANDED_INTRO_DURATION_TICKS) {
+            desired = "commanded";
+          } else {
+            // Still in intro duration, keep current mode
+            desired = currentMode.get(id) ?? "commanded_intro";
+          }
+        }
+      }
     }
 
     // 2) Resolve tension ONLY if no main music should be playing
@@ -497,6 +528,7 @@ system.runInterval(() => {
       currentMode.delete(id);
       playerInitialized.delete(id);
       lastTensionRollTick.delete(id);
+      commandedIntroStartTick.delete(id);
     }
   }
 }, CHECK_INTERVAL);

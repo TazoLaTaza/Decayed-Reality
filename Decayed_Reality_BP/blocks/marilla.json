@@ -8,12 +8,10 @@
             },
             "states": {
                 "marilla:emotions": [
-                    "happy",
+                    "inactive",
                     "really_happy",
                     "sassy",
-                    "inactive",
-                    "terminal",
-                    "thearchitect"
+                    "happy"
                 ]
             },
             "traits": {
@@ -93,12 +91,6 @@
                 "condition": "query.block_state('marilla:emotions') == 'inactive'",
                 "components": {
                     "minecraft:geometry": "geometry.decayed_marilla_inactive"
-                }
-            },
-            {
-                "condition": "query.block_state('marilla:emotions') == 'terminal'",
-                "components": {
-                    "minecraft:geometry": "geometry.decayed_marilla_terminal"
                 }
             },
             {

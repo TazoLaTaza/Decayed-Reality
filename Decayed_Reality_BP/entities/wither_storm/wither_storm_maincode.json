@@ -588,9 +588,13 @@
 				"minecraft:behavior.play_dead": {
 					"apply_regeneration": true
 				},
+				"minecraft:attack_damage": {
+					"value": 0,
+					"max": 0
+				},
 				"minecraft:collision_box": {
-					"height": 0.75,
-					"width": 10
+					"height": 0.01,
+					"width": 2
 				},
 				"minecraft:custom_hit_test": {
 					"hitboxes": [

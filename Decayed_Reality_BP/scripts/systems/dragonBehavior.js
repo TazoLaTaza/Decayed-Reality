@@ -286,7 +286,7 @@ system.runInterval(() => {
   const dragons = cache.dragons || [];
   
   if (dragons.length === 0) {
-     if (system.currentTick % 200 === 0) console.warn("[dragonBehavior] No dragons in cache.");
+     return;
   }
 
   const players = cache.players || [];
@@ -304,27 +304,21 @@ system.runInterval(() => {
 
     try {
       const variant = e.getComponent("minecraft:variant")?.value;
-      // Debug variant
-      if (system.currentTick % 100 === 0) console.warn(`[dragonBehavior] Dragon ${e.id} Variant: ${variant}`);
       
       if (![0, 13, 14, 15].includes(variant)) {
         moving.push(e);
       }
     } catch (err) {
-        console.warn(`[dragonBehavior] Error checking variant: ${err}`);
+        // variant check failed, skip this dragon
     }
   }
 
 
 
   if (!moving.length) {
-    if (system.currentTick % 100 === 0) console.warn("[dragonBehavior] No moving dragons eligible.");
     t += TIME_SCALE;
     return;
   }
-
-  // Debug: Moving dragons found
-  if (system.currentTick % 100 === 0) console.warn(`[dragonBehavior] Moving ${moving.length} dragons.`);
 
   const tt = t;
 
@@ -356,7 +350,6 @@ system.runInterval(() => {
       : resolveCachedTarget(mover, findNearestPlayer);
 
     if (!targetInfo) {
-         if (system.currentTick % 100 === 0) console.warn(`[dragonBehavior] No target found for ${mover.id}`);
          continue;
     }
 
@@ -456,7 +449,7 @@ system.runInterval(() => {
     // ---------------------------------------
     if (distXZ > currentStopDist) {
       // FORCE CHASE if target is too far, ignoring AI Stalking
-      const forceChase = distXZ > 220;
+      const forceChase = distXZ > 320;
 
       if (isStalking && !forceChase) {
           // DRILL MODE: If we are stalking (obstructed), STOP moving to drill deep.

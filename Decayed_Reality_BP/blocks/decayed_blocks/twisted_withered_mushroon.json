@@ -94,7 +94,7 @@
                 }
             },
             "minecraft:geometry": "minecraft:geometry.cross",
-            "minecraft:light_dampening": 15,
+            "minecraft:light_dampening": 1,
             "minecraft:light_emission": 7,
             "minecraft:collision_box": false,
             "minecraft:selection_box": {

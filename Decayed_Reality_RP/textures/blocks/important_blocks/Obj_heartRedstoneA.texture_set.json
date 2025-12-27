@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "Obj_heartRedstoneA",
+		"metalness_emissive_roughness": "Obj_heartRedstoneA_mer"
+	}
+}

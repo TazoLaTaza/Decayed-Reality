@@ -284,8 +284,6 @@ function runLagFunction(reason) {
 
   try {
     overworld.runCommandAsync("function lag");
-    // Debug opcional:
-    // console.warn(`[LAG] function lag executed (${reason})`);
   } catch {}
 }
 
@@ -299,12 +297,11 @@ system.runInterval(() => {
 const delta = now - lastTickTime;
 lastTickTime = now;
 
-// 1) Lag detectado
+
 if (delta > LAG_THRESHOLD_MS) {
   runLagFunction(`tick_delay_${delta}ms`);
 }
 
-// 2) Cada 10 minutos
 if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
   runLagFunction("periodic_10min");
 }
@@ -316,19 +313,15 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
   }
   const mainStorm = cachedMainStorm;
   
-  if (!mainStorm) {
-     // Debug: No storm found
-     if (system.currentTick % 100 === 0) console.warn("[WitherStormTick] No main_wither_storm found.");
-     return;
-  }
+  const dimension = mainStorm?.dimension;
 
-  const dimension = mainStorm.dimension;
-
-  // Run AI for main storm
-  try { 
-      StormAI.update(mainStorm); 
-  } catch (e) {
-      console.warn(`[WitherStormTick] StormAI.update error: ${e}\n${e.stack}`);
+  // Run AI for main storm (if it exists)
+  if (mainStorm) {
+    try { 
+        StormAI.update(mainStorm); 
+    } catch (e) {
+        console.warn(`[WitherStormTick] StormAI.update error: ${e}\n${e.stack}`);
+    }
   }
 
   // Cache players list (used for commanded chasing)
@@ -337,7 +330,8 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
   // 2) Commanded Wither logic (chase + particles)
   let commandedWithers = cache.commandedWithers || [];
 
-  if (players.length && commandedWithers.length) {
+
+  if (commandedWithers.length) {
     for (const w of commandedWithers) {
       if (!w || !w.isValid?.()) continue;
       const wDim = w.dimension;
@@ -347,19 +341,21 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
 
       const wLoc = w.location;
 
-      // --- find nearest player in SAME dimension ---
+      // --- find nearest player in SAME dimension (only chase if player exists) ---
       let nearest = null;
       let nearestDistSq = Infinity;
 
-      for (const pl of players) {
-        if (!pl || !pl.isValid?.() || pl.dimension.id !== wDim.id) continue;
-        const dx = pl.location.x - wLoc.x;
-        const dy = pl.location.y - wLoc.y;
-        const dz = pl.location.z - wLoc.z;
-        const distSq = dx * dx + dy * dy + dz * dz;
-        if (distSq < nearestDistSq) {
-          nearestDistSq = distSq;
-          nearest = pl;
+      if (players.length) {
+        for (const pl of players) {
+          if (!pl || !pl.isValid?.() || pl.dimension.id !== wDim.id) continue;
+          const dx = pl.location.x - wLoc.x;
+          const dy = pl.location.y - wLoc.y;
+          const dz = pl.location.z - wLoc.z;
+          const distSq = dx * dx + dy * dy + dz * dz;
+          if (distSq < nearestDistSq) {
+            nearestDistSq = distSq;
+            nearest = pl;
+          }
         }
       }
 
@@ -401,7 +397,7 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
         }
       }
 
-      // --- particles / aura by variant ---
+      // --- particles / aura by variant (ALWAYS run, don't depend on players) ---
       try {
         const variant =
           w.getComponent("minecraft:mark_variant")?.value ??
@@ -435,7 +431,7 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
     storms = [];
   }
 
-  // Merge commanded withers in (unique by id)
+  // Explicitly add all commanded withers for cluster absorption
   if (commandedWithers.length) {
     const seen = new Set(storms.map(e => e?.id).filter(Boolean));
     for (const w of commandedWithers) {
@@ -531,11 +527,11 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
   }
 
   // 5) Riding setup (throttled to cut command spam)
-  if (system.currentTick % 10 === 0) {
+  if (mainStorm && dimension && system.currentTick % 2 === 0) {
     try {
         // We use runCommand on the dimension of the main storm
-        dimension.runCommandAsync("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,family=main_wither_storm,c=1] teleport_rider");
-        dimension.runCommandAsync("execute as @e[type=decayed:storm_head] run ride @s start_riding @e[type=minecraft:ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
+        dimension.runCommandAsync("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,family=main_wither_storm] teleport_rider");
+        dimension.runCommandAsync("execute as @e[type=decayed:storm_head,c=1] run ride @s start_riding @e[type=minecraft:ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
     } catch {}
   }
 
