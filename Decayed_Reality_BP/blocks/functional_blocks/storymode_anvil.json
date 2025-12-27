@@ -20,7 +20,7 @@
                 "crafting_tags": [
                     "storymode_anvil"
                 ],
-                "table_name": "Renforced Anvil"
+                "table_name": "Reinforced Anvil"
             },
             "minecraft:destructible_by_explosion": false,
             "minecraft:destructible_by_mining": {
