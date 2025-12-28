@@ -610,7 +610,7 @@
 			"sounds": [
 				{
 					"name": "sounds/ambience/devour_thunder",
-					"volume": 20.3
+					"volume": 10.3
 				}
 			]
 		},
@@ -754,7 +754,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/command_block_pulse",
-					"volume": 20.3,
+					"volume": 10.3,
 					"is3D": false
 				}
 			]
@@ -1290,7 +1290,7 @@
 				},
 				{
 					"name": "sounds/wither_storm_head/roar/roar (9)",
-					"volume": 25.05
+					"volume": 8.05
 				}
 			]
 		},
@@ -1302,39 +1302,39 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (1)",
-					"volume": 20
+					"volume": 10
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (2)",
-					"volume": 20
+					"volume": 10
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (3)",
-					"volume": 20
+					"volume": 10
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (4)",
-					"volume": 20
+					"volume": 10
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (5)",
-					"volume": 20
+					"volume": 10
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (6)",
-					"volume": 20
+					"volume": 10
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (7)",
-					"volume": 20
+					"volume": 10
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (8)",
-					"volume": 20
+					"volume": 10
 				},
 				{
 					"name": "sounds/wither_storm_head/skulls/skull_boom (9)",
-					"volume": 25.05
+					"volume": 10
 				}
 			]
 		},
@@ -1786,7 +1786,7 @@
 			"sounds": [
 				{
 					"name": "sounds/misc/cave_wind",
-					"volume": 20.0,
+					"volume": 10.0,
 					"is3D": false
 				}
 			]

@@ -6,6 +6,7 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
+			"runtime_identifier": "player",
 			"animations": {
 				"storm_birth": "animation.wither_storm.storm_birth",
 				"storm_death": "animation.wither_storm.storm_death",
@@ -578,7 +579,7 @@
 					"min": 0
 				},
 				"minecraft:knockback_resistance": {
-					"value": 1
+					"value": 1000
 				},
 				"minecraft:pushable": {
 					"is_pushable": false,
@@ -588,13 +589,17 @@
 				"minecraft:behavior.play_dead": {
 					"apply_regeneration": true
 				},
+				
 				"minecraft:attack_damage": {
 					"value": 0,
 					"max": 0
 				},
-				"minecraft:collision_box": {
-					"height": 0.01,
-					"width": 2
+				"minecraft:floats_in_liquid": {
+				},
+				"minecraft:behavior.float": {},
+								"minecraft:collision_box": {
+					"height": 0.75,
+					"width": 13
 				},
 				"minecraft:custom_hit_test": {
 					"hitboxes": [
@@ -671,6 +676,10 @@
 						"wither_storm_body"
 					]
 				},
+				"minecraft:nameable": {
+					"allow_name_tag_renaming": true,
+					"always_show": false
+				},
 				"minecraft:health": {
 					"value": 1048,
 					"max": 1048,
@@ -686,7 +695,7 @@
 				"minecraft:persistent": {},
 				"minecraft:collision_box": {
 					"height": 0.75,
-					"width": 10
+					"width": 6
 				},
 				"minecraft:custom_hit_test": {
 					"hitboxes": [
@@ -737,6 +746,10 @@
 						"wither_storm_body"
 					]
 				},
+								"minecraft:nameable": {
+					"allow_name_tag_renaming": true,
+					"always_show": false
+				},
 				"minecraft:health": {
 					"value": 1048,
 					"max": 1048,
@@ -752,7 +765,7 @@
 				"minecraft:persistent": {},
 				"minecraft:collision_box": {
 					"height": 0.75,
-					"width": 10
+					"width": 6
 				},
 				"minecraft:custom_hit_test": {
 					"hitboxes": [
@@ -1251,11 +1264,17 @@
 			},
 			"decayed:storm_gravity_on": {
 				"minecraft:physics": {
-					"has_gravity": true
+					"has_gravity": true,
+					"has_collision": true
 				}
 			},
 			"decayed:storm_gravity_off": {
+				"minecraft:pushable": {
+					"is_pushable": false,
+					"is_pushable_by_piston": false
+				},
 				"minecraft:physics": {
+                    "push_towards_closest_space": false,
 					"has_collision": true,
 					"has_gravity": false
 				}

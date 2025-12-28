@@ -51,14 +51,15 @@
 			},
 			"shoot": {
 				"minecraft:behavior.ranged_attack": {
-					"priority": 3,
+					"priority": 7,
 					"attack_radius": 60,
 					"burst_interval": 16,
 					"set_persistent": true,
+					"attack_interval_min": 15,
+					"attack_interval_max": 25,
 					"attack_radius_min": 6,
 					"charge_shoot_trigger": 1.1,
-					"charge_charged_trigger": 1,
-					"attack_interval": 7
+					"charge_charged_trigger": 1
 				},
 				"minecraft:shooter": {
 					"def": "decayed:flaming_wither_skull"

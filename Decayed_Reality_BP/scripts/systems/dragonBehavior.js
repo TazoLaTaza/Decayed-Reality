@@ -2,7 +2,7 @@ import { system } from "@minecraft/server";
 import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
 
-const STORM_REGEN_INTERVAL = 80; // once per second
+const STORM_REGEN_INTERVAL = 180; // once per second
 const STORM_REGEN_AMOUNT = 5;
 
 system.runInterval(() => {

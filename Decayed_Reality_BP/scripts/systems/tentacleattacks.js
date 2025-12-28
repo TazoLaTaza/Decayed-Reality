@@ -11,7 +11,8 @@ const obsCache = new Map(),
   disH = new Map(),
   rep = new Map(),
   underOk = new Map(),
-  cmdOk = new Map();
+  cmdOk = new Map(),
+  bigPhaseOk = new Map();
 const abs = (n) => (n < 0 ? -n : n),
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
   sq = (n) => n * n;
@@ -35,18 +36,18 @@ const gS = (k, f) => {
 
 const DEF = {
   check_interval: 6,
-  player_outer_radius: 140,
+  player_outer_radius: 60,
   player_inner_radius: 6,
   player_inner_below_radius: 2,
   allow_mobs: false,
   mob_outer_radius: 70,
   mob_inner_radius: 18,
-  max_below_hard: 110,
-  max_above: 180,
+  max_below_hard: 70,
+  max_above: 60,
   below_bias_start: 4,
   below_bias_strong: 10,
   shockwave_ring_radius: 22, // used as A-center radius (old feel)
-  reset_ticks: 20 * 5,
+  reset_ticks: 20 * 4,
   cooldown_a12: 20 * 4,
   cooldown_a_other: 20 * 6,
   cooldown_b: 20 * 15,
@@ -56,6 +57,9 @@ const DEF = {
   cmd_max_y_offset: -1.2,
   cmd_spawn_attack_tentacle: true,
   cmd_attack_tentacle_event: "small",
+  big_phase_attack_tentacle: true,
+  big_phase_close_radius: 26,
+  big_phase_tentacle_cooldown: 20 * 15,
   a_variant_min: 1,
   a_variant_max: 5,
   b_variant_min: 7,
@@ -161,6 +165,22 @@ function reload() {
   cfg.cmd_attack_tentacle_event = gS(
     "tentacles.cmd_attack_tentacle_event",
     DEF.cmd_attack_tentacle_event
+  );
+  cfg.big_phase_attack_tentacle = gB(
+    "tentacles.big_phase_attack_tentacle",
+    DEF.big_phase_attack_tentacle
+  );
+  cfg.big_phase_close_radius = gN(
+    "tentacles.big_phase_close_radius",
+    DEF.big_phase_close_radius,
+    2,
+    100
+  );
+  cfg.big_phase_tentacle_cooldown = gI(
+    "tentacles.big_phase_tentacle_cooldown",
+    DEF.big_phase_tentacle_cooldown,
+    20,
+    8000
   );
   cfg.a_variant_min = gI("tentacles.a_variant_min", DEF.a_variant_min, 0, 100);
   cfg.a_variant_max = gI("tentacles.a_variant_max", DEF.a_variant_max, 0, 100);
@@ -580,7 +600,60 @@ system.runInterval(() => {
         cmdOk.set(id, tick + 20); // Faster drill cooldown
     }
   }
+  // 2.5) Big Phase Attack Tentacles (Dragon or Wither Storm - close proximity)
+  if (cfg.big_phase_attack_tentacle) {
+    const bigPhases = [...dragons, ...cws];
+    
+    for (const st of bigPhases) {
+      if (!st?.isValid?.()) continue;
+      
+      // Skip if it's a dragon but not skin 1 (already handled above)
+      if (st.typeId === "minecraft:ender_dragon" && !isSkin1(st)) continue;
+      
+      const id = st.id;
+      const ok = bigPhaseOk.get(id) || 0;
+      if (tick < ok) continue;
 
+      const stLoc = st.location;
+      const dimId = st.dimension?.id;
+      let foundClose = false;
+
+      // Check if any player is really close
+      for (const p of pls) {
+        if (!p?.isValid?.() || p.dimension?.id !== dimId) continue;
+        const pLoc = p.location;
+        const dx = pLoc.x - stLoc.x;
+        const dz = pLoc.z - stLoc.z;
+        const d2 = dx * dx + dz * dz;
+        const closeRadius2 = cfg.big_phase_close_radius * cfg.big_phase_close_radius;
+
+        if (d2 < closeRadius2) {
+          foundClose = true;
+          break;
+        }
+      }
+
+      if (!foundClose) continue;
+
+      // Spawn attack tentacle at storm location
+      try {
+        const t = st.dimension.spawnEntity(TENT, stLoc);
+        if (t?.isValid?.()) {
+          try {
+            // Use a non-"small" event for big phase attacks
+            t.triggerEvent("decayed:tentacle_attack_a1");
+          } catch {}
+        }
+      } catch {}
+
+      // Explosion effect
+      try {
+        st.dimension.createExplosion(stLoc, 3, { breaksBlocks: cfg.expl_breaks_blocks, source: st });
+      } catch {}
+
+      bigPhaseOk.set(id, tick + cfg.big_phase_tentacle_cooldown);
+    }
+  }
   // 3) dragon A/B area tentacles (old “better” area system, now config-driven)
   for (const st of dragons) {
     if (!isSkin1(st)) continue;

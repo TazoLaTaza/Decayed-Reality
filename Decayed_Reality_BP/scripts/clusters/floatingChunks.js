@@ -14,7 +14,7 @@ const PICK_TRIES = 30;
 const VERTICAL_SCAN = 24;
 
 // Default (Ender Dragon) — keep as-is
-const DRAGON = { every: 300, groups: 3, clusterRadius: 5, maxEntities: 50 }; // 5s
+const DRAGON = { every: 300, groups: 3, clusterRadius: 5, maxEntities: 25 }; // 5s
 
 // Commanded Wither — smaller + faster
 const CMD = { every: 140, groups: 2, clusterRadius: 2, maxEntities: 10 }; // 2s

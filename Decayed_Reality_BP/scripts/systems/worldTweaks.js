@@ -259,19 +259,28 @@ system.runInterval(() => {
 // ============================================================
 // 4) Flesh deposit initial impulse
 // ============================================================
-world.afterEvents.entitySpawn.subscribe((ev)=>{
-  const e=ev.entity;
-  if(!on("enabled",true) || !on("flesh_deposit_impulse.enabled",true)) return;
-  if(!ok(e) || e.typeId!=="decayed:flesh_deposit") return;
+world.afterEvents.entitySpawn.subscribe(ev => {
+  const e = ev.entity;
+  if (!on("enabled", true) || !on("flesh_deposit_impulse.enabled", true)) return;
+  if (!ok(e) || e.typeId !== "decayed:flesh_deposit") return;
 
-  system.run(()=>{
-    const ang=Math.random()*Math.PI*2;
-    const lateral=Number(Config.get(P+"flesh_deposit_impulse.lateral",1.7));
-    const up=Number(Config.get(P+"flesh_deposit_impulse.upward",0.6));
-    e.applyImpulse({x:Math.cos(ang)*lateral,y:up,z:Math.sin(ang)*lateral});
+  system.run(() => {
+    const ang = Math.random() * Math.PI * 2;
+
+    const latBase = Number(Config.get(P + "flesh_deposit_impulse.lateral", 1.7));
+    const upBase  = Number(Config.get(P + "flesh_deposit_impulse.upward", 0.6));
+
+
+    const lateral = latBase * (0.7 + Math.random() * 0.6);
+    const upward  = upBase  * (0.8 + Math.random() * 0.4);
+
+    e.applyImpulse({
+      x: Math.cos(ang) * lateral,
+      y: upward,
+      z: Math.sin(ang) * lateral
+    });
   });
 });
-
 
 // ============================================================
 // 5) Piston + Stone Breaker (round-robin per player)

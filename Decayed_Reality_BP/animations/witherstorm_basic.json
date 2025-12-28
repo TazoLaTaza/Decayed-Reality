@@ -134,16 +134,18 @@
 				"0.3": [
 					"/summon ender_dragon ^40^40^ facing ^^^20 decayed:play_dead_severed_left dead_sl",
 					"/summon ender_dragon ^-30^40^40 facing ^^^60 decayed:play_dead_severed_right dead_sr"
+			
 				],
-				"2.0": [
-					"/structure load mystructure:fake_death_structure ~-12 ~-16 ~-29 180_degrees",
-					"/setblock ~ ~7 ~ decayed:command_block",
-					"/setblock ~ ~7 ~1 air"
+				"4.0": [
+					"/structure load mystructure:fake_death_structure ~-12 ~-15 ~-29 180_degrees",
+				    "/fill ~1 ~1 ~1 ~-1 ~-1 ~-1 air",
+					"/setblock ~ ~8 ~ decayed:command_block",
+					"/setblock ~ ~8 ~1 air"
 				],
 				"15.0": [
 					"/execute as @a run music stop 3",
 					"/execute at @a run music queue music.tension_far_twisted_order 1 5 play_once",
-					"/setblock ~ ~7 ~-1 air"
+					"/setblock ~ ~8 ~-1 air"
 				]
 			},
 			"animation_length": 15.1,
@@ -186,7 +188,7 @@
 				],
 				"37": [
 					"/event entity @e[family=main_wither_storm] decayed:play_dead_revive",
-			    	"/structure load mystructure:fake_death_structure_air ~-12 ~-16 ~-29 180_degrees",
+			    	"/structure load mystructure:fake_death_structure_air ~-12 ~-15 ~-29 180_degrees",
 					"/summon decayed:shockwave"
 				],
 				"37.5": [

@@ -95,11 +95,6 @@ function tryBuildStormAtCore(coreBlock, player) {
   // We have a valid structure → spawn commanded wither
   const spawnLoc = centerBelow.location;
   let entity;
-    try {
-    player.runCommand(
-      "execute as @a[r=64] run music queue music.commanded_born_theme 1 0 play_once"
-    );
-  } catch {}
   try {
     entity = dim.spawnEntity("decayed:commanded_wither", spawnLoc);
   } catch (e) {

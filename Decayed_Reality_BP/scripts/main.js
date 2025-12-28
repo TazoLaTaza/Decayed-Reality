@@ -66,7 +66,7 @@ system.runInterval(() => {
 
     try {
 
-      dim.runCommand("kill @e[type=item]");
+      dim.runCommand("execute at @e[family=main_wither_storm] run kill @e[type=item,r=120]");
 
       dim.runCommand("kill @e[type=decayed:cluster]");
 
