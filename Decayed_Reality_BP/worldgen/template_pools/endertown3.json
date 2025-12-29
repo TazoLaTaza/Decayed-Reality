@@ -8,7 +8,7 @@
       {
         "element": {
           "element_type": "minecraft:single_pool_element",
-          "location": "decayed/3/endertown1c",
+          "location": "3/endertown1c",
           "processors": "minecraft:empty"
         },
         "weight": 1
@@ -16,7 +16,7 @@
       {
         "element": {
           "element_type": "minecraft:single_pool_element",
-          "location": "decayed/3/endertown2c",
+          "location": "3/endertown2c",
           "processors": "minecraft:empty"
         },
         "weight": 1
@@ -24,7 +24,7 @@
       {
         "element": {
           "element_type": "minecraft:single_pool_element",
-          "location": "decayed/3/endertown3c",
+          "location": "3/endertown3c",
           "processors": "minecraft:empty"
         },
         "weight": 1
@@ -32,7 +32,7 @@
       {
         "element": {
           "element_type": "minecraft:single_pool_element",
-          "location": "decayed/3/endertown4c",
+          "location": "3/endertown4c",
           "processors": "minecraft:empty"
         },
         "weight": 1
@@ -40,7 +40,7 @@
       {
         "element": {
           "element_type": "minecraft:single_pool_element",
-          "location": "decayed/3/endertown5c",
+          "location": "3/endertown5c",
           "processors": "minecraft:empty"
         },
         "weight": 1
@@ -48,7 +48,7 @@
       {
         "element": {
           "element_type": "minecraft:single_pool_element",
-          "location": "decayed/3/endertown6c",
+          "location": "3/endertown6c",
           "processors": "minecraft:empty"
         },
         "weight": 1
