@@ -7,10 +7,15 @@
 		"placement": {
 			"type": "minecraft:random_spread",
 			"salt": 20947969,
-			"separation": 1,
-			"spacing": 3,
+			"separation": 10000,
+			"spacing": 30000,
 			"spread_type": "linear"
 		},
-		"structures": []
+		"structures": [
+			{
+				"structure": "jigsaw:endertown",
+				"weight": 1
+			}
+		]
 	}
     }
