@@ -136,10 +136,10 @@
 					"/summon ender_dragon ^-30^40^40 facing ^^^60 decayed:play_dead_severed_right dead_sr"
 			
 				],
-				"4.0": [
+				"3.0": [
+					"/setblock ~ ~8 ~ decayed:command_block",
 					"/structure load mystructure:fake_death_structure ~-12 ~-15 ~-29 180_degrees",
 				    "/fill ~1 ~1 ~1 ~-1 ~-1 ~-1 air",
-					"/setblock ~ ~8 ~ decayed:command_block",
 					"/setblock ~ ~8 ~1 air"
 				],
 				"15.0": [
@@ -155,12 +155,11 @@
 			"timeline": {
 				"0.0": [
 					"/execute as @a run music stop 3",
+					"/tag @e[family=main_wither_storm] add cmd_scan",
 					"/playsound block.command_block_activates @a ~~~"
 				],
 				"1.5": [
-					"/playsound ambience.storm_rise @a[r=300]",
-					"/summon decayed:command_block_visuals ~-0.5 ~7 ~1.5",
-					"/summon decayed:command_block_visuals ~-0.5 ~6 ~1.5"
+					"/playsound ambience.storm_rise @a[r=300]"
 				],
 				"10.7": [
 					"/camerashake add @a 2 1 positional"
@@ -202,7 +201,7 @@
 				"39.6": [
 					"/camerashake add @a 1 21 positional"
 				],
-					"43.6": [
+					"41.6": [
 										"/fill ~8 ~8 ~8 ~-3 ~-3 ~-3 air"
 				],
 				"60.7": [

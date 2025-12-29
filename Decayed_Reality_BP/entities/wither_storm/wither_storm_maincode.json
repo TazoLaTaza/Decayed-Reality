@@ -78,7 +78,8 @@
 			},
 			"minecraft:nameable": {
 				"always_show": false,
-				"allow_name_tag_renaming": false
+				
+				"allow_name_tag_renaming": true
 			},
 			"minecraft:knockback_resistance": {
 				"value": 1
@@ -593,6 +594,9 @@
 				"minecraft:attack_damage": {
 					"value": 0,
 					"max": 0
+				},
+				"minecraft:attack": {
+					"damage": 0
 				},
 				"minecraft:floats_in_liquid": {
 				},
