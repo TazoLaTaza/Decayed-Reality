@@ -90,39 +90,10 @@
 						"visible": false
 					}
 				},
-				"minecraft:behavior.nearest_prioritized_attackable_target": {
-"priority": 4,
-					"within_radius": 192,
-					"attack_interval": 2,
-					"must_see": true,
-					"entity_types": [
-						{
-							"filters": {
-								"all_of": [
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "projectile"
-									},
-																		{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "fireworks"
-									}
-								]
-							},
-							"max_dist": 192,
-							"priority": 1
-						}
-					],
-					"reselect_targets": true
-				},
 				"minecraft:behavior.nearest_attackable_target": {
 					"priority": 4,
-					"within_radius": 192,
-					"attack_interval": 2,
+					"within_radius": 50,
+					"attack_interval": 5,
 					"must_see": true,
 					"entity_types": [
 						{
@@ -177,7 +148,7 @@
 									}
 								]
 							},
-							"max_dist": 192,
+							"max_dist": 64,
 							"priority": 1
 						}
 					],
@@ -356,7 +327,6 @@
 		},
 		"components": {
 			"minecraft:tick_world": {
-								"radius": 2,
 				"never_despawn": true
 			},
 			"minecraft:health": {
