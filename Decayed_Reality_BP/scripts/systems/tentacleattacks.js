@@ -37,7 +37,7 @@ const gS = (k, f) => {
 const DEF = {
   check_interval: 6,
   player_outer_radius: 60,
-  player_inner_radius: 6,
+  player_inner_radius: 15,
   player_inner_below_radius: 2,
   allow_mobs: false,
   mob_outer_radius: 70,
@@ -515,11 +515,11 @@ system.runInterval(() => {
   for (const w of cws)
     if (w?.isValid?.() && getMark(w) > 28) underSlam(w, tick);
 
-  // 2) commanded wither point tentacles (mark>=24 but config-backed)
+  // 2) commanded wither point tentacles (mark>=20 but config-backed)
   for (const w of cws) {
     if (!w?.isValid?.()) continue;
     const mark = getMark(w);
-    if (mark < 27) continue;
+    if (mark < 20) continue;
     const id = w.id,
       ok = cmdOk.get(id) || 0;
     if (tick < ok) continue;

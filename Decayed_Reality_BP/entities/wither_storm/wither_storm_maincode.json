@@ -173,7 +173,7 @@
 						},
 						{
 							"cause": "fireworks",
-							"deals_damage": "no"
+							"deals_damage": "yes"
 						},
 						{
 							"cause": "fall",
