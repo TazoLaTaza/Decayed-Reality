@@ -17,7 +17,7 @@
 		},
 		"dimension_padding": 0,
 		"pool_aliases": [],
-		"max_depth": 10,
+		"max_depth": 1,
 		"start_pool": "decayed:endertown1",
 		"step": "surface_structures",
 		"terrain_adaptation": "beard_thin"
