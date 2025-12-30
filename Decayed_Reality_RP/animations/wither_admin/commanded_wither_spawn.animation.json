@@ -2602,10 +2602,6 @@
 		"animation.commanded_wither_debris": {
 			"loop": true,
 			"bones": {
-				"debris": {
-					"rotation": [0, "math.round(query.life_time*75)*2", 0],
-					"scale": 0.7
-				},
 				"debrisB": {
 					"rotation": [0, "math.round(query.life_time*75)*4", 0],
 					"scale": 0.7
@@ -2615,6 +2611,10 @@
 					"scale": 0.7
 				},
 				"debrisC": {
+					"scale": 0.7
+				},
+				"debris": {
+					"rotation": [0, "math.round(query.life_time*75)*2", 0],
 					"scale": 0.7
 				},
 				"debris2": {
@@ -2643,6 +2643,24 @@
 				},
 				"debris12": {
 					"rotation": [0, 0, "math.round(query.life_time*75)*2"]
+				},
+				"bottomdebrisring2": {
+					"rotation": [0, "-query.anim_time * 180   ", 0]
+				},
+				"topdebris1": {
+					"rotation": [0, "-query.anim_time * 90", 0]
+				},
+				"topdebris2": {
+					"rotation": [0, "-query.anim_time * 110", 0]
+				},
+				"topdebris3": {
+					"rotation": [0, "-query.anim_time * -140", 0]
+				},
+				"big_debris": {
+					"rotation": [0, "-query.anim_time * -90", 0]
+				},
+				"bottomdebrisring1": {
+					"rotation": [0, "-query.anim_time * -170", 0]
 				}
 			}
 		},
