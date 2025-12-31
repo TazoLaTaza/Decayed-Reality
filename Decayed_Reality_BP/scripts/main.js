@@ -91,10 +91,13 @@ const overworld = world.getDimension("overworld");
 const BASE_POS = { x: 0, y: 45, z: 0 };
 const TICK_RADIUS = 4;
 const MAX_TICKING_AREAS = 6;
+const TP_POS = { x: 238, y: 65, z: -290 };
 const STEP_DELAY_TICKS = 10;
+const RETRY_INTERVAL_TICKS = 20 * 30; // retry every 30s
+const POST_TICKING_DELAY = 40; // 2s safe delay before summon
 
 // =======================================================
-// ENDETOWN STRUCTURE CENTERS
+// STRUCTURE POINTS
 // =======================================================
 const STRUCTURE_POINTS = [
   [0, 0], [0, -64], [0, -128], [0, -192], [0, -256], [0, -294],
@@ -110,12 +113,36 @@ const STRUCTURE_POINTS = [
 // =======================================================
 let activeTickingAreas = [];
 let stepIndex = 0;
+let setupRunning = false;
+let retryHandle = null;
 
 // =======================================================
 // DEBUG
 // =======================================================
 function debug(msg) {
-  world.sendMessage(`§6[Endertown]§f ${msg}`);
+  console.info(`[Endertown] ${msg}`);
+}
+
+// =======================================================
+// STATUS CHECKS
+// =======================================================
+function triggerExists() {
+  return overworld.getEntities({ type: "misc:endertown_trigger" }).length > 0;
+}
+
+function isFullyLoaded() {
+  return triggerExists();
+}
+
+function teleportPlayers() {
+  const players = world.getPlayers();
+  if (players.length === 0) return;
+
+  for (const player of players) {
+    player.teleport(TP_POS, { dimension: overworld });
+  }
+
+  debug("Players teleported to Endertown");
 }
 
 // =======================================================
@@ -137,7 +164,7 @@ function addTickingArea(name, x, y, z) {
 }
 
 // =======================================================
-// STEP LOGIC
+// STEP PIPELINE
 // =======================================================
 function processNextPoint() {
   if (stepIndex >= STRUCTURE_POINTS.length) {
@@ -146,52 +173,58 @@ function processNextPoint() {
   }
 
   const [dx, dz] = STRUCTURE_POINTS[stepIndex];
-  const x = BASE_POS.x + dx;
-  const y = BASE_POS.y;
-  const z = BASE_POS.z + dz;
 
-  addTickingArea(`endertown_${stepIndex}`, x, y, z);
-
-  if (stepIndex + 1 < STRUCTURE_POINTS.length) {
-    const [ndx, ndz] = STRUCTURE_POINTS[stepIndex + 1];
-    const mx = (x + BASE_POS.x + ndx) / 2;
-    const mz = (z + BASE_POS.z + ndz) / 2;
-    addTickingArea(`endertown_mid_${stepIndex}`, mx, y, mz);
-  }
+  addTickingArea(
+    `endertown_${stepIndex}`,
+    BASE_POS.x + dx,
+    BASE_POS.y,
+    BASE_POS.z + dz
+  );
 
   stepIndex++;
   system.runTimeout(processNextPoint, STEP_DELAY_TICKS);
 }
 
 // =======================================================
-// WORLD INIT (RUNS ONCE EVER)
+// SETUP ATTEMPT
 // =======================================================
-system.runTimeout(() => {
-  const initialized = world.getDynamicProperty("endertown_initialized");
+function trySetup() {
+  if (setupRunning || isFullyLoaded()) return;
 
-  if (initialized) {
-    debug("World already initialized, skipping Endertown setup");
-    return;
-  }
-
-  debug("===== FIRST WORLD LOAD DETECTED =====");
+  setupRunning = true;
+  debug("Attempting Endertown setup...");
+  debug("endertown is generating");
 
   // Base ticking area
   overworld.runCommandAsync(
     `tickingarea add circle ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z} ${TICK_RADIUS} endertown_init`
   );
 
-  debug("Base ticking area created");
-
-  // Spawn trigger AFTER ticking exists
+  // Wait for ticking to stabilize
   system.runTimeout(() => {
-    overworld.spawnEntity("misc:endertown_trigger", BASE_POS);
-    debug("Endertown trigger spawned");
+    if (!triggerExists()) {
+      overworld.runCommandAsync(
+        `summon misc:endertown_trigger ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z}`
+      );
+      debug("Endertown trigger summoned");
+    }
 
     processNextPoint();
-  }, 1);
+    setupRunning = false;
+  }, POST_TICKING_DELAY);
+}
 
-  world.setDynamicProperty("endertown_initialized", true);
-  debug("World marked as initialized");
+// =======================================================
+// RETRY LOOP (AUTO-STOPS)
+// =======================================================
+retryHandle = system.runInterval(() => {
+  if (isFullyLoaded()) {
+    teleportPlayers();
+    debug("endertown has generated");
+    debug("Endertown fully loaded. Players teleported. Stopping retry loop.");
+    system.clearRun(retryHandle);
+    return;
+  }
 
-}, 1);
+  trySetup();
+}, RETRY_INTERVAL_TICKS);
