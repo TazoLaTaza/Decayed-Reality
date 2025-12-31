@@ -134,6 +134,10 @@ function isFullyLoaded() {
   return triggerExists();
 }
 
+function hasPlayersTeleported() {
+  return world.getDynamicProperty("endertown_players_teleported") === true;
+}
+
 function teleportPlayers() {
   const players = world.getPlayers();
   if (players.length === 0) return;
@@ -142,6 +146,7 @@ function teleportPlayers() {
     player.teleport(TP_POS, { dimension: overworld });
   }
 
+  world.setDynamicProperty("endertown_players_teleported", true);
   debug("Players teleported to Endertown");
 }
 
@@ -193,7 +198,6 @@ function trySetup() {
 
   setupRunning = true;
   debug("Attempting Endertown setup...");
-  debug("endertown is generating");
 
   // Base ticking area
   overworld.runCommandAsync(
@@ -219,9 +223,10 @@ function trySetup() {
 // =======================================================
 retryHandle = system.runInterval(() => {
   if (isFullyLoaded()) {
-    teleportPlayers();
-    debug("endertown has generated");
-    debug("Endertown fully loaded. Players teleported. Stopping retry loop.");
+    if (!hasPlayersTeleported()) {
+      teleportPlayers();
+    }
+    debug("Endertown fully loaded. Stopping retry loop.");
     system.clearRun(retryHandle);
     return;
   }
