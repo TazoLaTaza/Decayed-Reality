@@ -74,12 +74,12 @@
 						"structure load endertown5e ~256~~-256 270_degrees",
 						"structure load endertown5f ~256~~-320 270_degrees",
 
-						"structure load endertown6a ~320~~ 270_degrees",
-						"structure load endertown6b ~320~~-64 270_degrees",
-						"structure load endertown6c ~320~~-128 270_degrees",
-						"structure load endertown6d ~320~~-192 270_degrees",
-						"structure load endertown6e ~320~~-256 270_degrees",
-						"structure load endertown1f ~320~~-320 270_degrees"
+						"structure load endertown6a ~294~~ 270_degrees",
+						"structure load endertown6b ~294~~64 270_degrees",
+						"structure load endertown6c ~294~~-128 270_degrees",
+						"structure load endertown6d ~394~~-192 270_degrees",
+						"structure load endertown6e ~294~~-256 270_degrees",
+						"structure load endertown6f ~294~~-320 270_degrees"
 			  		]
 			  	}
 	    	}
