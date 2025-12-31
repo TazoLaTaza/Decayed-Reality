@@ -45,6 +45,10 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
   if (!initialSpawn) return;
   system.runTimeout(() => {
     console.info("Main.js systems loaded successfully");
+    const player = event.player;
+
+    player.runCommand("execute positioned ~-30~-30~-30 unless entity @e[type=misc:endertown_trigger] run summon misc:endertown_trigger");
+    console.warn("[Decayed]: Endertown generation trigger spawned");
   }, 60);
 });
 
