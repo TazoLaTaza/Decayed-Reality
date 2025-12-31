@@ -75,7 +75,7 @@
 						"structure load endertown5f ~256~~-294 270_degrees",
 
 						"structure load endertown6a ~320~~ 270_degrees",
-						"structure load endertown6b ~320~~64 270_degrees",
+						"structure load endertown6b ~320~~-64 270_degrees",
 						"structure load endertown6c ~320~~-128 270_degrees",
 						"structure load endertown6d ~320~~-192 270_degrees",
 						"structure load endertown6e ~320~~-256 270_degrees",
