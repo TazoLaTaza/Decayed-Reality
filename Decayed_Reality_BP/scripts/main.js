@@ -82,6 +82,11 @@ system.runInterval(() => {
 }, CLEANUP_INTERVAL_TICKS);
 
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
+function messagePlayers(msg) {
+  for (const player of world.getPlayers()) {
+    player.sendMessage(`§5[Endertown]§f ${msg}`);
+  }
+}
 
 const overworld = world.getDimension("overworld");
 
@@ -196,8 +201,9 @@ function processNextPoint() {
 function trySetup() {
   if (setupRunning || isFullyLoaded()) return;
 
-  setupRunning = true;
-  debug("Attempting Endertown setup...");
+setupRunning = true;
+debug("Attempting Endertown setup...");
+messagePlayers("generating... Please wait.");
 
   // Base ticking area
   overworld.runCommandAsync(
@@ -222,14 +228,16 @@ function trySetup() {
 // RETRY LOOP (AUTO-STOPS)
 // =======================================================
 retryHandle = system.runInterval(() => {
-  if (isFullyLoaded()) {
-    if (!hasPlayersTeleported()) {
-      teleportPlayers();
-    }
-    debug("Endertown fully loaded. Stopping retry loop.");
-    system.clearRun(retryHandle);
-    return;
+if (isFullyLoaded()) {
+  if (!hasPlayersTeleported()) {
+    messagePlayers("fully loaded! Teleporting to the entrance...");
+    teleportPlayers();
   }
+
+  debug("Endertown fully loaded. Stopping retry loop.");
+  system.clearRun(retryHandle);
+  return;
+}
 
   trySetup();
 }, RETRY_INTERVAL_TICKS);
