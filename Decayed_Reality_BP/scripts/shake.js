@@ -9,7 +9,7 @@ import { world, system } from "@minecraft/server";
 // ----------------------------------------
 
 // Tremor loop runs every 10 ticks (0.5s)
-const TREMOR_INTERVAL = 90;
+const TREMOR_INTERVAL = 160;
 
 // Radius of all effects
 const STORM_RADIUS = 120;

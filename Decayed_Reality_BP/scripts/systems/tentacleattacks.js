@@ -42,7 +42,7 @@ const DEF = {
   allow_mobs: false,
   mob_outer_radius: 70,
   mob_inner_radius: 18,
-  max_below_hard: 70,
+  max_below_hard: 40,
   max_above: 60,
   below_bias_start: 4,
   below_bias_strong: 10,
@@ -52,13 +52,13 @@ const DEF = {
   cooldown_a_other: 20 * 6,
   cooldown_b: 20 * 15,
   cooldown_cmd: 20 * 10,
-  max_repeat: 2,
+  max_repeat: 1,
   near_player_nudge: 2.5,
   cmd_max_y_offset: -1.2,
   cmd_spawn_attack_tentacle: true,
   cmd_attack_tentacle_event: "small",
   big_phase_attack_tentacle: true,
-  big_phase_close_radius: 26,
+  big_phase_close_radius: 46,
   big_phase_tentacle_cooldown: 20 * 15,
   a_variant_min: 1,
   a_variant_max: 5,
@@ -513,13 +513,13 @@ system.runInterval(() => {
   // 1) underbody slam (dragon skin1 + late commanded)
   for (const d of dragons) if (isSkin1(d)) underSlam(d, tick);
   for (const w of cws)
-    if (w?.isValid?.() && getMark(w) > 28) underSlam(w, tick);
+    if (w?.isValid?.() && getMark(w) > 23) underSlam(w, tick);
 
   // 2) commanded wither point tentacles (mark>=20 but config-backed)
   for (const w of cws) {
     if (!w?.isValid?.()) continue;
     const mark = getMark(w);
-    if (mark < 20) continue;
+    if (mark < 26) continue;
     const id = w.id,
       ok = cmdOk.get(id) || 0;
     if (tick < ok) continue;
@@ -654,7 +654,7 @@ system.runInterval(() => {
       bigPhaseOk.set(id, tick + cfg.big_phase_tentacle_cooldown);
     }
   }
-  // 3) dragon A/B area tentacles (old “better” area system, now config-driven)
+  // 3) dragon A/B area tentacles
   for (const st of dragons) {
     if (!isSkin1(st)) continue;
     const v = getVar(st);

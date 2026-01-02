@@ -433,6 +433,7 @@
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
+						"formidable",
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -454,6 +455,7 @@
 						"wither_storm",
 						"wither_storm_head",
 						"wither_storm_body",
+						"formidable",
 						"main_wither_storm"
 					]
 				},
@@ -473,6 +475,7 @@
 					"family": [
 						"wither_storm",
 						"wither_storm_head",
+						"formidable",
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -491,6 +494,7 @@
 				},
 				"minecraft:type_family": {
 					"family": [
+						"formidable",
 						"wither_storm",
 						"wither_storm_head",
 						"wither_storm_body",
@@ -511,6 +515,7 @@
 				},
 				"minecraft:type_family": {
 					"family": [
+						"formidable",
 						"wither_storm",
 						"wither_storm_head",
 						"wither_storm_body",
@@ -531,6 +536,7 @@
 				},
 				"minecraft:type_family": {
 					"family": [
+						"formidable",
 						"wither_storm",
 						"wither_storm_head",
 						"wither_storm_body",

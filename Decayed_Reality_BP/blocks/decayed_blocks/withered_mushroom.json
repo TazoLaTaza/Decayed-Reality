@@ -92,7 +92,7 @@
                 "explosion_resistance": 3
             },
             "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 4
+                "seconds_to_destroy": 0.3
             },
             "minecraft:geometry": "minecraft:geometry.cross",
             "minecraft:material_instances": {

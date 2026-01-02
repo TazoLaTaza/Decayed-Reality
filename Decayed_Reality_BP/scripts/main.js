@@ -135,10 +135,26 @@ function debug(msg) {
 function triggerExists() {
   return overworld.getEntities({ type: "misc:endertown_trigger" }).length > 0;
 }
+function isEndertownGenerated() {
+  return world.getDynamicProperty("endertown_generated") === true;
+}
+
+function markEndertownGenerated() {
+  world.setDynamicProperty("endertown_generated", true);
+}
+
+function wasCleanupDone() {
+  return world.getDynamicProperty("endertown_cleanup_done") === true;
+}
+
+function markCleanupDone() {
+  world.setDynamicProperty("endertown_cleanup_done", true);
+}
 
 function isFullyLoaded() {
-  return triggerExists();
+  return isEndertownGenerated() || triggerExists();
 }
+
 
 function hasPlayersTeleported() {
   return world.getDynamicProperty("endertown_players_teleported") === true;
@@ -200,18 +216,16 @@ function processNextPoint() {
 // SETUP ATTEMPT
 // =======================================================
 function trySetup() {
-  if (setupRunning || isFullyLoaded()) return;
+  if (setupRunning || isEndertownGenerated()) return;
 
-setupRunning = true;
-debug("Attempting Endertown setup...");
-messagePlayers("generating... Please wait.");
+  setupRunning = true;
+  debug("Attempting Endertown setup...");
+  messagePlayers("generating... Please wait.");
 
-  // Base ticking area
   overworld.runCommandAsync(
     `tickingarea add circle ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z} ${TICK_RADIUS} endertown_init`
   );
 
-  // Wait for ticking to stabilize
   system.runTimeout(() => {
     if (!triggerExists()) {
       overworld.runCommandAsync(
@@ -221,6 +235,10 @@ messagePlayers("generating... Please wait.");
     }
 
     processNextPoint();
+
+
+    markEndertownGenerated();
+
     setupRunning = false;
   }, POST_TICKING_DELAY);
 }
@@ -229,15 +247,23 @@ messagePlayers("generating... Please wait.");
 // RETRY LOOP (AUTO-STOPS)
 // =======================================================
 retryHandle = system.runInterval(() => {
-if (isFullyLoaded()) {
-  if (!hasPlayersTeleported()) {
-    messagePlayers("fully loaded! Teleporting to the entrance...");
-    teleportPlayers();
+  if (isFullyLoaded()) {
+
+    if (!hasPlayersTeleported()) {
+      messagePlayers("fully loaded! Teleporting to the entrance...");
+      teleportPlayers();
+    }
+
+    if (!wasCleanupDone()) {
+      overworld.runCommandAsync("tickingarea remove_all");
+      markCleanupDone();
+      debug("All ticking areas removed (one-time cleanup)");
+    }
+
+    system.clearRun(retryHandle);
+    debug("Endertown ready. Retry loop stopped.");
+    return;
   }
-  debug("Endertown fully loaded. Stopping retry loop.");
-  system.clearRun(retryHandle);
-  return;
-}
 
   trySetup();
 }, RETRY_INTERVAL_TICKS);

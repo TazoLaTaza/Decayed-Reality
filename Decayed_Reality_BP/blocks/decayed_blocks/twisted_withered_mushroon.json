@@ -111,7 +111,7 @@
             },
             "minecraft:destructible_by_explosion": true,
             "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 2
+                "seconds_to_destroy": 0.3
             },
             "minecraft:loot": "loot_tables/blocks/decayed_blocks/twisted_withered_mushroon.json"
         }

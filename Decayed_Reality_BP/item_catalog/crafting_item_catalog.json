@@ -277,10 +277,7 @@
               "decayed:raw_storm_flesh", "decayed:storm_tendril",
               "decayed:withered_bone", "decayed:withered_dust",
               "decayed:withered_flesh", "decayed:withered_human_eye",
-              "decayed:withered_spider_eye",
-              "decayed:concentrated_decay_bucket",
-              "decayed:stormed_blood_bucket",
-              "decayed:stormed_stomach_acid_bucket"
+              "decayed:withered_spider_eye"
             ]
           },
           {
@@ -291,7 +288,7 @@
             "items" : [
               "decayed:amulet", "decayed:ellegards_relic",
               "decayed:gabriels_relic", "decayed:magnus_relic",
-              "decayed:sorens_relic", "decayed:blueprint"
+              "decayed:sorens_relic"
             ]
           },
           {
@@ -308,16 +305,7 @@
             },
             "items" : [
               "decayed:redstone_heart", "decayed:command_block",
-              "decayed:command_block_prototype", "decayed:marilla"
-            ]
-          },
-            {
-            "group_identifier" : {
-              "icon" : "decayed:asphalt_stairs",
-              "name" : "decayed:itemGroup.name.stairs"
-            },
-            "items" : [
-              "decayed:asphalt_stairs"
+              "decayed:command_block_prototype", "decayed:marilla", "decayed:blueprint"
             ]
           }
         ]

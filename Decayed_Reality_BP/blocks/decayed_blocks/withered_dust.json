@@ -31,10 +31,6 @@
             }
         },
         "components": {
-            "minecraft:custom_components": [
-                "decayed:conduit",
-                "decayed:fluid_conduit"
-            ],
             "tag:decayed:conduit": {},
             "tag:decayed:io.fluid": {},
             "minecraft:geometry": {

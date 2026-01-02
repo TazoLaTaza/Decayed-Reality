@@ -3,7 +3,7 @@
     {
       "rolls": { "min": 2, "max": 4 },
       "entries": [
-        { "type": "item", "name": "decayed:raw_storm_flesh",  },
+        { "type": "item", "name": "decayed:raw_storm_flesh"  },
         { "type": "item", "name": "decayed:withered_bone", "weight": 3 },
         { "type": "item", "name": "decayed:withered_flesh", "weight": 4 },
         { "type": "item", "name": "decayed:withered_human_eye", "weight": 2 },

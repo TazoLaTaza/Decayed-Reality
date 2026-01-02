@@ -44,7 +44,7 @@
             "minecraft:loot": "loot_tables/blocks/mcsm_in_minecraft_blocks/redstone_heart.json",
             "minecraft:geometry": "minecraft:geometry.full_block",
             "minecraft:light_dampening": 15,
-            "minecraft:light_emission": 3,
+            "minecraft:light_emission": 10,
             "minecraft:collision_box": true,
             "minecraft:selection_box": {
                 "origin": [

@@ -11,7 +11,7 @@
             "minecraft:destructible_by_mining": {
                 "item_specific_speeds": [
                     {
-                        "destroy_speed": 0.1,
+                        "destroy_speed": 0.7,
                         "item": { "tags": "q.any_tag('minecraft:is_shears')" }
                     },
                     {
