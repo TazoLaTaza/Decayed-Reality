@@ -6,9 +6,17 @@
             "entries": [
                 {
                     "type": "item",
-                    "name": "decayed:amulet_placed"
+                    "name": "decayed:amulet"
                 }
-            ]
+            ],
+            "conditions": [  
+            {
+              "condition": "match_tool",
+              "minecraft:match_tool_filter_any": [
+                "minecraft:is_pickaxe"
+              ]
+            }
+          ]
         }
     ]
 }

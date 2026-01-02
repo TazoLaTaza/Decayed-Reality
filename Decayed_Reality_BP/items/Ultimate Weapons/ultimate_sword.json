@@ -23,7 +23,8 @@
                 "use_duration": 0
             },
             "minecraft:durability": {
-                "max_durability": 15000
+                				"max_durability": 15000,
+				"damage_chance": {"max": 0, "min": 0}
             },
             "minecraft:can_destroy_in_creative": false,
             "minecraft:display_name": {

@@ -32,7 +32,7 @@
 			"animation_length": 10.0,
 			"loop": false,
 			"timeline": {
-				"9.5": [
+				"9": [
 				     "/give @p decayed:wither_star",
 					"/execute as @p run particle decayed:eye_broken"
 				]

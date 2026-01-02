@@ -8,7 +8,15 @@
                     "type": "item",
                     "name": "decayed:storymode_enchanting_table"
                 }
-            ]
+            ],
+            "conditions": [  
+            {
+              "condition": "match_tool",
+              "minecraft:match_tool_filter_any": [
+                "minecraft:is_pickaxe"
+              ]
+            }
+          ]
         }
     ]
 }

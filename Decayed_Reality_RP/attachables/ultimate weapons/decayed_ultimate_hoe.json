@@ -5,7 +5,7 @@
       "identifier": "decayed:ultimate_hoe",
       "materials": {
         "default": "enderman",
-        "enchanted": "entity_glint"
+        "enchanted": "enderman"
       },
       "textures": {
         "default": "textures/dynamic/decayed_ultimate_hoe",

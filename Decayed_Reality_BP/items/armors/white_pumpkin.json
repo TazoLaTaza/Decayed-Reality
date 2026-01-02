@@ -20,7 +20,7 @@
       },
       "minecraft:wearable": {
 				"protection": 7,
-				"slot": "slot.armor.chest"
+				"slot": "slot.armor.head"
 			},
       "minecraft:durability": {
         "max_durability": 200,

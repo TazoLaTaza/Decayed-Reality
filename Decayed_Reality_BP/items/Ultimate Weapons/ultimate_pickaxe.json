@@ -23,7 +23,8 @@
             "use_duration": 0
          },
          "minecraft:durability": {
-            "max_durability": 15000
+            				"max_durability": 15000,
+				"damage_chance": {"max": 0, "min": 0}
          },
          "minecraft:can_destroy_in_creative": true,
          "minecraft:display_name": {
@@ -36,55 +37,12 @@
                "minecraft:diamond_tier"
             ]
          },
-         "minecraft:digger": {
-            "use_efficiency": true,
-            "destroy_speeds": [
-               {
-                  "block": "minecraft:coal_ore",
-                  "speed": 10
-               },
-               {
-                  "block": "minecraft:stone",
-                  "speed": 10
-               },
-               {
-                  "block": "minecraft:diamond_ore",
-                  "speed": 10
-               },
-               {
-                  "block": "minecraft:emerald_ore",
-                  "speed": 10
-               },
-               {
-                  "block": "minecraft:gold_ore",
-                  "speed": 10
-               },
-               {
-                  "block": "minecraft:iron_ore",
-                  "speed": 18
-               },
-               {
-                  "block": "minecraft:lapis_ore",
-                  "speed": 18
-               },
-               {
-                  "block": "minecraft:quartz_ore",
-                  "speed": 18
-               },
-               {
-                  "block": "minecraft:redstone_ore",
-                  "speed": 10
-               },
-               {
-                  "block": "minecraft:infested_stone",
-                  "speed": 10
-               },
-               {
-                  "block": "minecraft:obsidian",
-                  "speed": 10
-               }
-            ]
-         }
+            "minecraft:digger": {
+                "use_efficiency": true,
+                "destroy_speeds": [
+                    {"block": {"tags": "q.any_tag('minecraft:is_pickaxe_item_destructible')"},"speed": 15}
+                ]
+            }
       }
    }
 }

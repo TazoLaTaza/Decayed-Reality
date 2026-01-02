@@ -113,6 +113,11 @@ afterEvents.itemCompleteUse.subscribe((event) => {
             amplifier: 1
         });
     }
+        if (item.typeId == "decayed:decayed_queso") {
+        source.addEffect("wither", 5 * 20, {
+            amplifier: 1
+        });
+    }
     if (item.typeId == "decayed:withered_spider_eye") {
         source.addEffect("nausea", 5 * 20, {
             amplifier: 1

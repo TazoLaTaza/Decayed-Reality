@@ -23,11 +23,18 @@
                 "use_duration": 0
             },
             "minecraft:durability": {
-                "max_durability": 15000
+                				"max_durability": 15000,
+				"damage_chance": {"max": 0, "min": 0}
             },
             "minecraft:can_destroy_in_creative": true,
             "minecraft:display_name": {
                 "value": "§6Ultimate Hoe"
+            },
+            			            "minecraft:digger": {
+                "use_efficiency": true,
+                "destroy_speeds": [
+                    {"block": {"tags": "q.any_tag('minecraft:is_hoe_item_destructible')"},"speed": 15}
+                ]
             },
             "minecraft:tags": {
                 "tags": [

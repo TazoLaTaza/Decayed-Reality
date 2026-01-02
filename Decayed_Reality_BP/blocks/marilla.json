@@ -25,7 +25,51 @@
         "components": {
             "minecraft:loot": "loot_tables/blocks/endertown/decayed_marilla.json",
             "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 0.3
+                "item_specific_speeds": [
+                    {
+                        "destroy_speed": 0.5,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:wooden_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.75,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:stone_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.5,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:iron_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.2,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:diamond_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.35,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_pickaxee', 'minecraft:netherite_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.25,
+                        "item": {
+                            "tags": "q.all_tags('minecraft:is_pickaxe', 'minecraft:golden_tier')"
+                        }
+                    },
+                    {
+                        "destroy_speed": 0.5,
+                        "item": {
+                            "tags": "q.any_tag('minecraft:is_pickaxe')"
+                        }
+                    }
+                ],
+                "seconds_to_destroy": 4
             },
             "minecraft:friction": 0.4,
             "minecraft:map_color": "#243909",

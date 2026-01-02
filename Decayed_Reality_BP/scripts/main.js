@@ -81,6 +81,7 @@ system.runInterval(() => {
   }
 }, CLEANUP_INTERVAL_TICKS);
 
+
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
 function messagePlayers(msg) {
   for (const player of world.getPlayers()) {
@@ -97,7 +98,7 @@ const BASE_POS = { x: 0, y: 45, z: 0 };
 const TICK_RADIUS = 4;
 const MAX_TICKING_AREAS = 6;
 const TP_POS = { x: 238, y: 65, z: -290 };
-const STEP_DELAY_TICKS = 10;
+const STEP_DELAY_TICKS = 20;
 const RETRY_INTERVAL_TICKS = 20 * 30; // retry every 30s
 const POST_TICKING_DELAY = 40; // 2s safe delay before summon
 
@@ -233,7 +234,6 @@ if (isFullyLoaded()) {
     messagePlayers("fully loaded! Teleporting to the entrance...");
     teleportPlayers();
   }
-
   debug("Endertown fully loaded. Stopping retry loop.");
   system.clearRun(retryHandle);
   return;

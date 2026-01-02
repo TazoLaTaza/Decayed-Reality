@@ -5,7 +5,7 @@
       "identifier": "decayed:ultimate_sword",
       "materials": {
         "default": "entity_emissive_alpha",
-        "enchanted": "entity_glint"
+        "enchanted": "enderman"
       },
       "textures": {
         "default": "textures/dynamic/decayed_ultimate_sword",

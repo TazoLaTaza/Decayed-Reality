@@ -20,9 +20,6 @@
         "use_duration": 1.6,
         "movement_modifier": 0.35
       },
-      "minecraft:custom_components": [
-        "decayed_decayed_queso:trigger"
-      ],
       "minecraft:allow_off_hand": false,
       "tag:minecraft:is_food": {},
       "minecraft:use_animation": "eat",

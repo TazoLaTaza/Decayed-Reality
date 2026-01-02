@@ -23,7 +23,8 @@
                 "use_duration": 0
             },
             "minecraft:durability": {
-                "max_durability": 15000
+                				"max_durability": 15000,
+				"damage_chance": {"max": 0, "min": 0}
             },
             "minecraft:can_destroy_in_creative": true,
             "minecraft:display_name": {
@@ -39,34 +40,7 @@
             "minecraft:digger": {
                 "use_efficiency": true,
                 "destroy_speeds": [
-                    {
-                        "block": "decayed:classic_gravel",
-                        "speed": 10
-                    },
-                    {
-                        "block": "minecraft:dirt_with_roots",
-                        "speed": 10
-                    },
-                    {
-                        "block": "minecraft:dirt",
-                        "speed": 10
-                    },
-                    {
-                        "block": "minecraft:coarse_dirt",
-                        "speed": 10
-                    },
-                    {
-                        "block": "minecraft:grass_block",
-                        "speed": 10
-                    },
-                    {
-                        "block": "minecraft:gravel",
-                        "speed": 10
-                    },
-                    {
-                        "block": "minecraft:suspicious_gravel",
-                        "speed": 10
-                    }
+                    {"block": {"tags": "q.any_tag('minecraft:is_shovel_item_destructible')"},"speed": 15}
                 ]
             }
         }

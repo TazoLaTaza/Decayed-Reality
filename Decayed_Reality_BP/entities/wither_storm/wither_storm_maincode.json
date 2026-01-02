@@ -1455,7 +1455,8 @@
 					"component_groups": [
 						"decayed:phase4",
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_huge_destroyer"
+						"decayed:storm_head_ride_location_huge_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -1472,7 +1473,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_huge_destroyer"
+						"decayed:storm_head_ride_location_huge_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1499,7 +1501,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_huge_destroyer"
+						"decayed:storm_head_ride_location_huge_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1526,7 +1529,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_huge_destroyer"
+						"decayed:storm_head_ride_location_huge_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1552,7 +1556,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_huge_destroyer"
+						"decayed:storm_head_ride_location_huge_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1579,7 +1584,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_destroyer"
+						"decayed:storm_head_ride_location_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1607,7 +1613,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_destroyer"
+						"decayed:storm_head_ride_location_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1635,7 +1642,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_destroyer"
+						"decayed:storm_head_ride_location_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1663,7 +1671,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_destroyer"
+						"decayed:storm_head_ride_location_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1691,7 +1700,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_destroyer"
+						"decayed:storm_head_ride_location_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1719,7 +1729,8 @@
 				"remove": {
 					"component_groups": [
 						"decayed:play_dead",
-						"decayed:storm_head_ride_location_destroyer"
+						"decayed:storm_head_ride_location_destroyer",
+												"decayed:storm_birth"
 					]
 				},
 				"queue_command": {
@@ -1934,7 +1945,8 @@
 								"decayed:storm_head_ride_location_destroyer",
 								"decayed:storm_gravity_on",
 								"decayed:play_dead_revive_awaken",
-								"decayed:play_dead_revive"
+								"decayed:play_dead_revive",
+												"decayed:storm_birth"
 							]
 						}
 					}
@@ -1955,7 +1967,8 @@
 						"decayed:storm_head_ride_location_huge_destroyer",
 						"decayed:storm_head_ride_location_destroyer",
 						"decayed:storm_gravity_on",
-						"decayed:play_dead_severed_right"
+						"decayed:play_dead_severed_right",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -1985,7 +1998,8 @@
 						"decayed:storm_head_ride_location_huge_destroyer",
 						"decayed:storm_head_ride_location_destroyer",
 						"decayed:storm_gravity_on",
-						"decayed:play_dead_severed_right"
+						"decayed:play_dead_severed_right",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2008,7 +2022,8 @@
 						"decayed:storm_head_ride_location_huge_destroyer",
 						"decayed:storm_head_ride_location_destroyer",
 						"decayed:storm_gravity_on",
-						"decayed:play_dead_severed_left"
+						"decayed:play_dead_severed_left",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2038,7 +2053,8 @@
 						"decayed:storm_head_ride_location_huge_destroyer",
 						"decayed:storm_head_ride_location_destroyer",
 						"decayed:storm_gravity_on",
-						"decayed:play_dead_severed_left"
+						"decayed:play_dead_severed_left",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2252,6 +2268,7 @@
 						"summon decayed:direction_helper ~ ~ ~ ~ ~ s_r",
 						"summon decayed:direction_helper ~ ~ ~ ~ ~ direction",
 						"playsound ambience.storm_rise2 @a"
+						
 					]
 				},
 				"add": {
@@ -2270,7 +2287,8 @@
 						"decayed:play_dead_severed_left",
 						"decayed:play_dead",
 						"decayed:play_dead_revive",
-						"decayed:play_dead_revive_awaken"
+						"decayed:play_dead_revive_awaken",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2302,7 +2320,8 @@
 						"decayed:play_dead_severed_left",
 						"decayed:play_dead",
 						"decayed:play_dead_revive",
-						"decayed:play_dead_revive_awaken"
+						"decayed:play_dead_revive_awaken",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2334,7 +2353,8 @@
 						"decayed:play_dead_severed_left",
 						"decayed:play_dead",
 						"decayed:play_dead_revive",
-						"decayed:play_dead_revive_awaken"
+						"decayed:play_dead_revive_awaken",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2366,7 +2386,8 @@
 						"decayed:play_dead_severed_left",
 						"decayed:play_dead",
 						"decayed:play_dead_revive",
-						"decayed:play_dead_revive_awaken"
+						"decayed:play_dead_revive_awaken",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2398,7 +2419,8 @@
 						"decayed:play_dead_severed_left",
 						"decayed:play_dead",
 						"decayed:play_dead_revive",
-						"decayed:play_dead_revive_awaken"
+						"decayed:play_dead_revive_awaken",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2429,7 +2451,8 @@
 						"decayed:play_dead_severed_left",
 						"decayed:play_dead",
 						"decayed:play_dead_revive",
-						"decayed:play_dead_revive_awaken"
+						"decayed:play_dead_revive_awaken",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2461,7 +2484,8 @@
 						"decayed:play_dead_severed_left",
 						"decayed:play_dead",
 						"decayed:play_dead_revive",
-						"decayed:play_dead_revive_awaken"
+						"decayed:play_dead_revive_awaken",
+												"decayed:storm_birth"
 					]
 				},
 				"set_property": {
@@ -2475,6 +2499,7 @@
 						"devour:vortex_ring_level1",
 						"devour:vortex_ring_level2",
 						"devour:vortex_ring_level3",
+												"decayed:storm_birth",
 						"devour:vortex_ring_level4",
 						"devour:vortex_ring_level5"
 					]

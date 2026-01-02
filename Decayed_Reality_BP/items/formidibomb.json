@@ -16,6 +16,17 @@
       "minecraft:display_name": {
         "value": "Formidibomb"
       },
+            "minecraft:item_visual": {
+        "geometry": {
+          "identifier": "geometry.formidibomb_attachable"
+        },
+                "material_instances": {
+          "*": {
+          "texture": "formidibomb",
+          "render_method": "opaque"
+          }
+        }
+      },
     "minecraft:hover_text_color": "light_purple",
 			"minecraft:durability": {
 				"max_durability": 30
