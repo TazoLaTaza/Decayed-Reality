@@ -20,7 +20,7 @@
       "birth": {
         "animations": [ "storm_birth" ],
         "transitions": [
-          { "phase4_idle": "query.all_animations_finished" }
+          { "phase4_idle": "query.all_animations_finished || !query.is_chested" }
         ],
         "blend_transition": 2
       },

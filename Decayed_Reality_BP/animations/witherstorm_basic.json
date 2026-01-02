@@ -8,21 +8,20 @@
 				"0.0": [
 					"/weather thunder 1"
 				],
-				"2.3": [
+				 "0.1": [
+                    "/camera @a[rm=70] set minecraft:free ease 2 in_expo pos ~ ~10 ~70 facing @e[family=main_wither_storm,c=1]"
+                ],
+				"2.2": [
 				      "/camerashake add @a 0.8 3 positional",
 			        "/camera @a fade time 0.1 0.3 0.4 color 160 60 165"
 				],
-				"5.0": [
-					"/ride @s summon_rider decayed:storm_head head_inactive",
-					"/ride @s summon_rider decayed:storm_head head_inactive",
-					"/ride @s summon_rider decayed:storm_head head_inactive",
-					"/effect @e[type=decayed:storm_head] invisibility 1000 1 true"
-				],
-				"5.0001": [
-					"/effect @e[type=decayed:storm_head] invisibility 1000 1 true"
-				],
+				"2.3": [
+               "/camera @a[rm=70] clear"
+                ],
 				"16.0": [
-					"/event entity @e[type=decayed:storm_head] head_active"
+					"/ride @s summon_rider decayed:storm_head head_active",
+					"/ride @s summon_rider decayed:storm_head head_active",
+					"/ride @s summon_rider decayed:storm_head head_active"
 				],
 				"16.2": [
 					"/effect @e[type=decayed:storm_head] clear"
@@ -139,7 +138,7 @@
 				"3.0": [
 					"/setblock ~ ~8 ~ decayed:command_block",
 					"/structure load mystructure:fake_death_structure ~-12 ~-15 ~-29 180_degrees",
-				    "/fill ~1 ~1 ~1 ~-1 ~-1 ~-1 air",
+				    "/fill ~1 ~1 ~1 ~-1 ~-2 ~-1 air",
 					"/setblock ~ ~8 ~1 air"
 				],
 				"15.0": [
@@ -201,7 +200,7 @@
 				"39.6": [
 					"/camerashake add @a 1 21 positional"
 				],
-					"41.6": [
+					"42": [
 										"/fill ~8 ~8 ~8 ~-3 ~-3 ~-3 air"
 				],
 				"60.7": [

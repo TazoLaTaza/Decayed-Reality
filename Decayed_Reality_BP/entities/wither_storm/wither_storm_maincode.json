@@ -27,7 +27,7 @@
 						"storm_death": "!query.is_alive"
 					},
 					{
-						"star_drop": "!query.is_alive && ( !query.variant == 14 || !query.variant == 15 )"
+						"star_drop": "!query.is_alive && !query.variant == 14 || !query.variant == 15"
 					},
 					{
 						"devour_head_spawn": "query.variant == 16"

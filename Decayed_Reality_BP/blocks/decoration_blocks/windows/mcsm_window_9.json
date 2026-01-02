@@ -88,9 +88,10 @@
             {
                 "condition": "query.block_state('block:powered') == true",
                 "components": {
-                    "minecraft:light_emission": 14,
+"minecraft:light_emission": 4,
                     "minecraft:material_instances": {
                         "*": {
+                                                        "render_method": "blend_to_opaque",
                             "texture": "mcsm_window9_on",
                             "ambient_occlusion": false,
                             "face_dimming": false

@@ -860,7 +860,7 @@
 		},
 		"decayed_banners_huge_banner_32": {
 			"textures": [
-				"textures/blocks/banners/decayed_banners_smalll_banner_32"
+				"textures/blocks/banners/decayed_banners_huge_banner_29"
 			]
 		},
 		"decayed_banners_smalll_banner_35": {

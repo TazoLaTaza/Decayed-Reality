@@ -55,7 +55,7 @@
                 "explosion_resistance": 1.0
             },
             "minecraft:light_dampening": 15,
-            "minecraft:light_emission": 4,
+            "minecraft:light_emission": 4,,
             "minecraft:collision_box": true,
             "minecraft:selection_box": {
                 "origin": [

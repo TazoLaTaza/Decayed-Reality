@@ -909,6 +909,7 @@ item.spawn_egg.entity.decayed:chester.name=Spawn Chester
 entity.decayed:cluster.name=Cluster
 item.spawn_egg.entity.decayed:cluster.name=Spawn Cluster
 entity.decayed:command_block_for_rise.name=Command Block For Rise
+entity.decayed:endertown_human.name=Human
 item.spawn_egg.entity.decayed:command_block_for_rise.name=Spawn Command Block For Rise
 entity.decayed:dead_severed.name=Dead Severed
 item.spawn_egg.entity.decayed:dead_severed.name=Spawn Dead Severed
@@ -952,7 +953,6 @@ entity.decayed:entity.storm_head.name=The Head of the Storm
 entity.decayed:shockwave.name=The Wither Storm
 entity.decayed:entity.shockwave.name=The Wither Storm
 
-entity.decayed:storymode_human.name=Human
 item.spawn_egg.entity.decayed:sand_entity.name=Spawn Sand Entity
 entity.decayed:direction_helper.name=Severed Config
 item.spawn_egg.entity.decayed:direction_helper.name=Spawn Severed Config

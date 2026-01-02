@@ -134,7 +134,7 @@ function tryBuildStormAtCore(coreBlock, player) {
 
   // Spawn explosion for effect
   try {
-    dim.createExplosion(entity.location, 4);
+    dim.createExplosion(entity.location, 1);
   } catch {}
 
   return true;

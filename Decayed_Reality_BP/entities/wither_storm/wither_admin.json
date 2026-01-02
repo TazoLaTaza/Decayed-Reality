@@ -49,7 +49,7 @@
 				"minecraft:is_sheared": {},
 				"minecraft:explode": {
 					"fuse_lit": true,
-					"power": 8,
+					"power": 5,
 					"fuse_length": 10
 				},
 				"minecraft:movement": {
@@ -73,15 +73,14 @@
 					"has_gravity": true
 				},
 				"minecraft:navigation.float": {
-					"can_path_over_water": true,
-					"can_float": true
+					"can_path_over_water": true
 				},
 				"minecraft:is_sheared": {},
 				"minecraft:behavior.float_wander": {
 					"priority": 1,
-					"xz_dist": 15,
-					"y_dist": 4,
-					"must_reach": true,
+					"xz_dist": 6,
+					"y_dist": 2,
+					"must_reach": false,
 					"float_duration": [
 						50,
 						100
