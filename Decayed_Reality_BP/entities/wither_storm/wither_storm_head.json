@@ -142,6 +142,12 @@
 												"subject": "other",
 												"operator": "!=",
 												"value": true
+											},
+											{
+												"test": "is_underwater",
+												"subject": "other",
+												"operator": "!=",
+												"value": true
 											}
 										]
 									}

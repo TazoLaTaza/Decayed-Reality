@@ -57,7 +57,7 @@
           { "agitated": "query.health < 900" },
           { "phase4_idle": "query.property('decayed:storm_phases') == 'phase4'" },
           { "phase4_idle_extra": "query.property('decayed:storm_phases') == 'phase4_extras'" },
-          { "phase5_idle_close": "query.distance_from_camera <= 70" },
+          { "phase5_idle_close": "query.distance_from_camera <= 30" },
           { "phase5_idle_far": "query.distance_from_camera >= 300" },
           { "phase5.5_idle": "query.property('decayed:storm_phases') == 'phase5_5'" },
 
@@ -71,8 +71,8 @@
         "animations": [ "phase5_idle_close" ],
         "transitions": [
           { "agitated": "query.health < 900" },
-          { "phase5_idle": "query.distance_from_camera >= 70 && query.property('decayed:storm_phases') == 'phase5'" },
-          { "phase5.5_idle": "query.distance_from_camera >= 70 && query.property('decayed:storm_phases') == 'phase5_5'" },
+          { "phase5_idle": "query.distance_from_camera >= 31 && query.property('decayed:storm_phases') == 'phase5'" },
+          { "phase5.5_idle": "query.distance_from_camera >= 31 && query.property('decayed:storm_phases') == 'phase5_5'" },
 
           { "tentacle_B1": "v.tentacle_mode == 6" },
           { "tentacle_B2": "v.tentacle_mode == 7" }
@@ -98,7 +98,7 @@
         "transitions": [
           { "agitated": "query.health < 900" },
           { "phase5_idle_far": "query.distance_from_camera >= 300" },
-          { "phase5_idle_close": "query.distance_from_camera <= 70" },
+          { "phase5_idle_close": "query.distance_from_camera <= 30" },
           { "phase4_idle_extra": "query.property('decayed:storm_phases') == 'phase4_extras'" },
           { "phase4_idle": "query.property('decayed:storm_phases') == 'phase4'" },
 

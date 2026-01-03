@@ -949,7 +949,7 @@ item.spawn_egg.entity.decayed:random_hitbox.name=Spawn Random Hitbox
 entity.decayed:sand_entity.name=Sand Entity
 entity.decayed:storm_head.name=The Head of the Storm
 entity.decayed:entity.storm_head.name=The Head of the Storm
-
+entity.misc:endertown_trigger.name=Stick
 entity.decayed:shockwave.name=The Wither Storm
 entity.decayed:entity.shockwave.name=The Wither Storm
 
