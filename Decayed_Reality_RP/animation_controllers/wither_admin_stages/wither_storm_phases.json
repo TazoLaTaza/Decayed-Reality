@@ -41,8 +41,28 @@
 						},
 						{
 							"phase_5.5": "query.variant==12"
+						},
+						{
+							"devour_phase1": "query.variant==16"
+						},
+						{
+							"devour_phase2": "query.variant==17"
+						},
+						{
+							"devour_phase3": "query.variant==18"
+						},
+						{
+							"devour_phase4": "query.variant==17"
+						},
+						{
+							"devour_phase5": "query.variant==20"
+						},
+						{
+							"devour_phase6": "query.variant==21"
+						},
+						{
+							"devour_phase7": "query.variant==22"
 						}
-						
 					]
 				}
 			}

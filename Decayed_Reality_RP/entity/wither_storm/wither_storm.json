@@ -37,7 +37,7 @@
 				"wither_storm_play_dead": "geometry.wither_storm_play_dead",
 				"wither_storm_severed_left": "geometry.severed_left",
 				"wither_storm_severed_right": "geometry.severed_right",
-				"wither_storm_devour_phase_1": "geometry.wither_storm_devour_phase1",
+				"wither_storm_devour_phases": "geometry.wither_storm_devour_phases",
 				"far": "geometry.wither_storm_head.far",
 				"far_beams": "geometry.wither_storm_head.far_beams"
 			},
@@ -462,6 +462,15 @@
 				"phase_6.3": "animation.wither_storm.phase6.3",
 				"phase_6.4": "animation.wither_storm.phase6.4",
 				"phase_6.5": "animation.wither_storm.phase6.5",
+
+
+				"devour_phase1": "animation.wither_storm.devour_phase1",
+				"devour_phase2": "animation.wither_storm.devour_phase2",
+				"devour_phase3": "animation.wither_storm.devour_phase3",
+				"devour_phase4": "animation.wither_storm.devour_phase4",
+				"devour_phase5": "animation.wither_storm.devour_phase5",
+				"devour_phase6": "animation.wither_storm.devour_phase6",
+				"devour_phase7": "animation.wither_storm.devour_phase7",
 
 				"damage_state1": "animation.wither_storm.damage_stateA",
 				"damage_state2": "animation.wither_storm.damage_stateB",

@@ -224,13 +224,36 @@ const WITHER_STAR_NAME='§i§f§y§o§u§s§e§e§t§h§i§s§y§o§u§a§r§e§
 function checkBeaconPyramid(dim, beaconPos){
   // 3x3 at y-1, 5x5 at y-2, 7x7 at y-3, centered under beacon
   const sizes=[3,5,7];
+  let failReason="";
+  
   for(let layer=0;layer<sizes.length;layer++){
     const size=sizes[layer], half=Math.floor(size/2), y=beaconPos.y-1-layer;
-    for(let dx=-half;dx<=half;dx++) for(let dz=-half;dz<=half;dz++){
-      const b=blockAt(dim, {x:beaconPos.x+dx,y,z:beaconPos.z+dz});
-      if(!b || b.typeId!=="minecraft:iron_block") return false;
+    let layerOk=true;
+    
+    for(let dx=-half;dx<=half;dx++) {
+      for(let dz=-half;dz<=half;dz++){
+        const checkPos={x:beaconPos.x+dx,y,z:beaconPos.z+dz};
+        const b=blockAt(dim, checkPos);
+        if(!b){
+          failReason=`Layer ${layer} (${size}x${size}) at y=${y}: missing block at offset (${dx},${dz})`;
+          layerOk=false;
+          break;
+        }
+        if(b.typeId!=="minecraft:iron_block"){
+          failReason=`Layer ${layer} (${size}x${size}) at y=${y}: found ${b.typeId} at offset (${dx},${dz}) instead of iron_block`;
+          layerOk=false;
+          break;
+        }
+      }
+      if(!layerOk) break;
+    }
+    
+    if(!layerOk){
+      console.warn(`[BeaconPyramid] Validation failed: ${failReason}`);
+      return false;
     }
   }
+  
   return true;
 }
 
@@ -240,18 +263,38 @@ system.runInterval(() => {
 
   for(const itEnt of items){
     if(!ok(itEnt)) continue;
-    if((itEnt.nameTag??"")!==WITHER_STAR_NAME) continue;
+    const nameTag=itEnt.nameTag??"";
+    if(nameTag!==WITHER_STAR_NAME) continue;
 
     const pos=floorPos(itEnt.location);
     const beaconPos={x:pos.x,y:pos.y-1,z:pos.z};
     const beacon=blockAt(overworld, beaconPos);
-    if(!beacon || beacon.typeId!=="minecraft:beacon") continue;
-    if(!checkBeaconPyramid(overworld, beaconPos)) continue;
+    
+    // Debug: check if beacon exists
+    if(!beacon){
+      console.warn(`[PoweredBeacon] No beacon below wither star at ${JSON.stringify(beaconPos)}`);
+      continue;
+    }
+    if(beacon.typeId!=="minecraft:beacon"){
+      console.warn(`[PoweredBeacon] Block below wither star is ${beacon.typeId}, not beacon`);
+      continue;
+    }
+    
+    // Debug: check pyramid
+    if(!checkBeaconPyramid(overworld, beaconPos)){
+      console.warn(`[PoweredBeacon] Beacon at ${JSON.stringify(beaconPos)} missing proper pyramid`);
+      continue;
+    }
 
     const spawnPos={x:beaconPos.x+0.5,y:beaconPos.y+1,z:beaconPos.z+0.5};
     let already=false;
     try{ already = overworld.getEntities({type:"decayed:powered_beacon",location:spawnPos,maxDistance:2}).length>0; }catch{}
-    if(!already) try{ overworld.spawnEntity("decayed:powered_beacon", spawnPos); }catch{}
+    if(!already) {
+      try{ 
+        overworld.spawnEntity("decayed:powered_beacon", spawnPos);
+        console.log(`[PoweredBeacon] Spawned at ${JSON.stringify(spawnPos)}`);
+      }catch(e){ console.error(`[PoweredBeacon] Spawn error: ${e}`); }
+    }
   }
 }, clampInt("powered_beacon.interval",20,5,200));
 
@@ -281,6 +324,34 @@ world.afterEvents.entitySpawn.subscribe(ev => {
     });
   });
 });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // ============================================================
 // 5) Piston + Stone Breaker (round-robin per player)

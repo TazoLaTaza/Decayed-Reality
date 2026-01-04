@@ -61,6 +61,11 @@
                     16.0
                 ]
             },
+            "minecraft:tick": {
+                "interval_range": [ 40, 80 ],
+                "looping": true
+            },
+            "minecraft:custom_components": ["decayed:redstone_heart"],
             "minecraft:material_instances": {
                 "*": {
                     "texture": "redstone_heart",

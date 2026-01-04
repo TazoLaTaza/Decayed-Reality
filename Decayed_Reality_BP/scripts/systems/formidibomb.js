@@ -72,7 +72,7 @@ function findNearestCraftingTable(player, radius, yRange) {
         let block;
         try { block = dim.getBlock(pos); } catch { continue; }
         if (!block) continue;
-        if (block.typeId !== "minecraft:crafting_table") continue;
+        if (block.typeId !== "minecraft:crafting_table" && block.typeId !== "decayed:storymode_crafting_table") continue;
 
         const distSq = dx * dx + dy * dy + dz * dz;
         if (distSq < bestDistSq) {

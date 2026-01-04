@@ -3774,26 +3774,6 @@
 		"animation.wither_storm.debris_ring": {
 			"loop": true,
 			"bones": {
-				"debris_center": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*2.7"]
-				},
-				"debris_right": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*2.2"]
-				},
-				"debris_left": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.7"],
-					"position": [95, 0, 0]
-				},
-				"debris_ringA": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
-				},
-				"debris_ringC": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
-				},
-				"debris_ringD": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"],
-					"position": [0, 0, 350]
-				},
 				"debrisD": {
 					"rotation": [0, "math.round(query.anim_time*75)*-1.1", 0]
 				},
@@ -3811,31 +3791,8 @@
 					"rotation": [0, "math.round(query.anim_time*75)*1.2", 0],
 					"position": [0, -92, 103]
 				},
-				"debris_ringB": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"]
-				},
-				"debris_aroundA": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
-				"debris_aroundB": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
-				"debris_aroundC": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
 				"debris_aroundD": {
 					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
-				"debris_aroundE": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
-				"debris_aroundF": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.4", 0],
 					"position": [0, -92, 103]
 				},
 				"debris_aroundF2": {
@@ -3929,6 +3886,52 @@
 				},
 				"debris_devour": {
 					"rotation": ["math.cos(query.life_time*114.6)*2.5", 0, "math.cos(query.life_time*114.6)*2.5"]
+				},
+				"debris_ringB": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"]
+				},
+				"debris_ringA": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
+				},
+				"debris_ringC": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
+				},
+				"debris_ringD": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"],
+					"position": [0, 0, 350]
+				},
+				"debris_left": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*1.7"],
+					"position": [95, 0, 0]
+				},
+				"debris_right": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*2.2"]
+				},
+				"debris_center": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*2.7"]
+				},
+				"debris_aroundE": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundC": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundB": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundA": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundF": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.4", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundG": {
+					"rotation": [0, "math.round(query.anim_time*115)*-2", 0]
 				}
 			}
 		},
@@ -3936,26 +3939,6 @@
 			"loop": true,
 			"anim_time_update": "query.anim_time + query.delta_time*1.6",
 			"bones": {
-				"debris_center": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*2.7"]
-				},
-				"debris_right": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*2.2"]
-				},
-				"debris_left": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.7"],
-					"position": [95, 0, 0]
-				},
-				"debris_ringA": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
-				},
-				"debris_ringC": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
-				},
-				"debris_ringD": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"],
-					"position": [0, 0, 350]
-				},
 				"debrisD": {
 					"rotation": [0, "math.round(query.anim_time*75)*-1.1", 0]
 				},
@@ -3973,31 +3956,8 @@
 					"rotation": [0, "math.round(query.anim_time*75)*1.2", 0],
 					"position": [0, -92, 103]
 				},
-				"debris_ringB": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"]
-				},
-				"debris_aroundA": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
-				"debris_aroundB": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
-				"debris_aroundC": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
 				"debris_aroundD": {
 					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
-				"debris_aroundE": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
-					"position": [0, -92, 103]
-				},
-				"debris_aroundF": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.4", 0],
 					"position": [0, -92, 103]
 				},
 				"debris_aroundF2": {
@@ -4091,6 +4051,52 @@
 				},
 				"debris_devour": {
 					"rotation": ["math.cos(query.life_time*114.6)*2.5", 0, "math.cos(query.life_time*114.6)*2.5"]
+				},
+				"debris_ringB": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"]
+				},
+				"debris_ringA": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
+				},
+				"debris_ringC": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
+				},
+				"debris_ringD": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"],
+					"position": [0, 0, 350]
+				},
+				"debris_left": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*1.7"],
+					"position": [95, 0, 0]
+				},
+				"debris_right": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*2.2"]
+				},
+				"debris_center": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*2.7"]
+				},
+				"debris_aroundE": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundC": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundB": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundA": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundF": {
+					"rotation": [0, "math.round(query.anim_time*75)*-1.4", 0],
+					"position": [0, -92, 103]
+				},
+				"debris_aroundG": {
+					"rotation": [0, "math.round(query.anim_time*115)*-2", 0]
 				}
 			}
 		},
@@ -4931,6 +4937,12 @@
 			"bones": {
 				"bellyA": {
 					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [-217, 0, 0]
+				},
+				"growthB": {
+					"scale": 0
 				}
 			},
 			"sound_effects": {
@@ -4948,6 +4960,15 @@
 				},
 				"bellyA": {
 					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [-217, 0, 0]
+				},
+				"growthB": {
+					"scale": 0
 				}
 			}
 		},
@@ -4962,6 +4983,15 @@
 					"scale": 0
 				},
 				"bellyA": {
+					"scale": 0
+				},
+				"bellyD": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [-217, 0, 0]
+				},
+				"growthB": {
 					"scale": 0
 				}
 			}
@@ -4980,6 +5010,15 @@
 					"scale": 0
 				},
 				"bellyA": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [-217, 0, 0]
+				},
+				"growthB": {
 					"scale": 0
 				}
 			}
@@ -5004,6 +5043,7 @@
 					"scale": 0
 				},
 				"debris_devour": {
+					"position": [0, -62, 0],
 					"scale": 1
 				},
 				"bellyD": {
@@ -5019,6 +5059,60 @@
 					"scale": 0
 				},
 				"devour_growth7": {
+					"scale": 0
+				},
+				"debris_bloodA": {
+					"scale": 1
+				},
+				"debris_blood": {
+					"position": [0, -40, 0],
+					"scale": 1.2
+				},
+				"devour_phase4": {
+					"scale": 1
+				},
+				"acurrate_growth": {
+					"scale": 0
+				},
+				"acurrate_growth2": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLeft": {
+					"position": [-56, 0, 0]
+				},
+				"Big_Left10": {
+					"scale": 0
+				},
+				"Tentacle_4": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, -93]
+				},
+				"Tentacle_3": {
+					"rotation": [0, -25, 0],
+					"position": [0, 0, -52]
+				},
+				"skM0_witherstormStageC_tentaclesRight": {
+					"position": [-89, 0, 0]
+				},
+				"Big_Right9": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"growthA": {
+					"scale": 0
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
 					"scale": 0
 				}
 			}
@@ -5097,7 +5191,7 @@
 				"bellyA": {
 					"scale": 0
 				},
-				"devour_growth1": {
+				"devour_phase1": {
 					"scale": 0
 				},
 				"devour_growth2": {
@@ -5106,20 +5200,74 @@
 				"devour_growth3": {
 					"scale": 0
 				},
-				"devour_growth4": {
-					"scale": 0
-				},
 				"devour_growth5": {
 					"scale": 0
 				},
 				"devour_growth6": {
 					"scale": 0
 				},
-				"devour_growth7": {
-					"scale": 0
-				},
 				"cluster_rings": {
 					"position": [-57, 253, -166]
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"debris_blood": {
+					"position": [0, -40, 0],
+					"scale": 1.2
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"acurrate_growth": {
+					"scale": 0
+				},
+				"acurrate_growth2": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLeft": {
+					"position": [-56, 0, 0]
+				},
+				"Big_Left9": {
+					"scale": 0
+				},
+				"Tentacle_4": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, -93]
+				},
+				"Tentacle_3": {
+					"rotation": [0, -25, 0],
+					"position": [0, 0, -52]
+				},
+				"skM0_witherstormStageC_tentaclesRight": {
+					"position": [-89, 0, 0]
+				},
+				"Big_Right7": {
+					"scale": 0
+				},
+				"Big_Right8": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"growthA": {
+					"scale": 0
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
 				}
 			}
 		},
@@ -5203,9 +5351,6 @@
 					"position": [-39, 0, 0],
 					"scale": 0.8
 				},
-				"phases": {
-					"scale": 0
-				},
 				"bellyD": {
 					"scale": 0
 				},
@@ -5218,7 +5363,7 @@
 				"bellyA": {
 					"scale": 0
 				},
-				"Body": {
+				"body": {
 					"scale": 1
 				},
 				"Tentacle_6": {
@@ -5227,6 +5372,86 @@
 				},
 				"cluster_rings": {
 					"position": [-57, 253, 0]
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"acurrate_growth": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"acurrate_growth2": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLeft": {
+					"position": [-56, 0, 0]
+				},
+				"Big_Left5": {
+					"scale": 0
+				},
+				"Big_Left7": {
+					"scale": 0
+				},
+				"Tentacle_4": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, -93]
+				},
+				"Tentacle_3": {
+					"rotation": [0, -25, 0],
+					"position": [0, 0, -52]
+				},
+				"skM0_witherstormStageC_tentaclesRight": {
+					"position": [-89, 0, 0]
+				},
+				"Big_Right5": {
+					"scale": 0
+				},
+				"Big_Right7": {
+					"scale": 0
+				},
+				"Big_Right9": {
+					"scale": 0
+				},
+				"phase_4.1": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"growthA": {
+					"scale": 0
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
 				}
 			}
 		}

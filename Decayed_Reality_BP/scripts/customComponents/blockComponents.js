@@ -14,6 +14,81 @@ const blockComponents = [
             //onPlace: data => { }
         }
     },
+    {
+    id: "decayed:redstone_heart",
+    data: {
+        onTick(event) {
+            try {
+                const block = event.block;
+                const dim = block.dimension;
+
+                const cx = block.location.x;
+                const cy = block.location.y;
+                const cz = block.location.z;
+
+                // ===============================
+                // HELPERS
+                // ===============================
+                const check = (type, x, y, z) => {
+                    const b = dim.getBlock({ x, y, z });
+                    return b && b.typeId === type;
+                };
+
+                // ===============================
+                // PISTON CHECKS
+                // ===============================
+                const pistons = [
+                    [-2, 0,  3], [-2, 0, -3], [-2,  3, 0], [-2, -3, 0],
+                    [ 2, 0,  3], [ 2, 0, -3], [ 2,  3, 0], [ 2, -3, 0],
+                    [ 3, 0, -2], [-3, 0, -2], [ 0, 3, -2], [ 0,-3, -2],
+                    [ 3, 0,  2], [-3, 0,  2], [ 0, 3,  2], [ 0,-3,  2],
+                ];
+
+                for (const [dx, dy, dz] of pistons) {
+                    if (!check("minecraft:sticky_piston", cx + dx, cy + dy, cz + dz)) {
+                        return;
+                    }
+                }
+
+                // ===============================
+                // CORE BLOCK CHECKS
+                // ===============================
+                const cores = [
+                    [-2, 0,  1], [-2, 0, -1], [-2, -1, 0], [-2,  1, 0],
+                    [ 2, 0,  1], [ 2, 0, -1], [ 2, -1, 0], [ 2,  1, 0],
+                    [ 1, 0, -2], [-1, 0, -2], [ 0, 1, -2], [ 0,-1, -2],
+                    [ 1, 0,  2], [-1, 0,  2], [ 0, 1,  2], [ 0,-1,  2],
+                ];
+
+                for (const [dx, dy, dz] of cores) {
+                    if (!check("decayed:crafting_table_items", cx + dx, cy + dy, cz + dz)) {
+                        return;
+                    }
+                }
+
+                // ===============================
+                // RITUAL SUCCESS
+                // ===============================
+                dim.spawnEntity("decayed:unreal", {
+                    x: cx + 0.5,
+                    y: cy + 0.5,
+                    z: cz + 0.5
+                });
+
+                // Consume the heart
+                block.setType("minecraft:air");
+
+                // Feedback
+                dim.runCommandAsync(
+                    `playsound beacon.deactivate @a ${cx} ${cy} ${cz} 1 0.6`
+                );
+
+            } catch (e) {
+                console.warn("decayed:redstone_heart ritual error:", e);
+            }
+        }
+    }
+},
 {
     id: "decayed:potion",
     data: {
