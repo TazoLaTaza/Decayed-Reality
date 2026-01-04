@@ -263,8 +263,10 @@ system.runInterval(() => {
 
   for(const itEnt of items){
     if(!ok(itEnt)) continue;
-    const nameTag=itEnt.nameTag??"";
-    if(nameTag!==WITHER_STAR_NAME) continue;
+    
+    // Check if this is a wither star item
+    const itemComp = itEnt.getComponent("minecraft:item");
+    if(!itemComp || itemComp.itemStack?.typeId !== "minecraft:wither_star") continue;
 
     const pos=floorPos(itEnt.location);
     const beaconPos={x:pos.x,y:pos.y-1,z:pos.z};

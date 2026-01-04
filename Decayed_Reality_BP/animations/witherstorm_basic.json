@@ -138,8 +138,7 @@
 				"3.0": [
 					"/setblock ~ ~8 ~ decayed:command_block",
 					"/structure load mystructure:fake_death_structure ~-12 ~-15 ~-29 180_degrees",
-				    "/fill ~1 ~1 ~1 ~-1 ~-2 ~-1 air",
-					"/setblock ~ ~8 ~1 air"
+				    "/fill ~1 ~1 ~1 ~-1 ~-2 ~-1 air"
 				],
 				"15.0": [
 					"/execute as @a run music stop 3",

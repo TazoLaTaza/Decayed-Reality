@@ -52,7 +52,7 @@
 							"devour_phase3": "query.variant==18"
 						},
 						{
-							"devour_phase4": "query.variant==17"
+							"devour_phase4": "query.variant==19"
 						},
 						{
 							"devour_phase5": "query.variant==20"

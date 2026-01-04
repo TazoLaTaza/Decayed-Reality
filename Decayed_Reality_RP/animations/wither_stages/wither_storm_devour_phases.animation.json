@@ -393,6 +393,9 @@
 				},
 				"debris_aroundG": {
 					"position": [-976, 0, 0]
+				},
+				"acurrate_growth2": {
+					"position": [0, 0, 117]
 				}
 			}
 		},

@@ -346,7 +346,10 @@
 						"damage_state6": "query.health < 500"
 					},
 					{
-						"damage_state7": "query.health < 250"
+						"damage_state7": "query.health < 350"
+					},
+					{
+						"damage_state8": "query.health < 250"
 					}
 
 				],
@@ -478,7 +481,8 @@
 				"damage_state4": "animation.wither_storm.damage_stateD",
 				"damage_state5": "animation.wither_storm.damage_stateE",
 				"damage_state6": "animation.wither_storm.damage_stateF",
-				"damage_state7": "animation.wither_storm.damage_stateG"				
+				"damage_state7": "animation.wither_storm.damage_stateG",
+				"damage_state8": "animation.wither_storm.damage_stateH"
 			},
 			"render_controllers": [
 				{
