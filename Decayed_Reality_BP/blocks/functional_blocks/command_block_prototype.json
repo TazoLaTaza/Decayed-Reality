@@ -2,7 +2,10 @@
     "format_version": "1.21.40",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:command_block_prototype"
+            "identifier": "decayed:command_block_prototype",
+            "menu_category": {
+                "category": "items"
+            }
         },
         "components": {
             "minecraft:destructible_by_mining": {

@@ -2,7 +2,10 @@
     "format_version": "1.21.40",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:storymode_bookshelf_a",
+            "identifier": "decayed:storymode_bookshelf_a",,
+            "menu_category": {
+                "category": "construction"
+            },
             "traits": {
                 "minecraft:placement_direction": {
                     "enabled_states": [

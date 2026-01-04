@@ -3,6 +3,9 @@
     "minecraft:block": {
         "description": {
             "identifier": "decayed:withered_roots",
+            "menu_category": {
+                "category": "nature"
+            },
             "states": {
                 "custom:layer_state": {
                     "values": {

@@ -145,7 +145,7 @@
 											},
 											{
 												"test": "is_underwater",
-												"subject": "other",
+												"subject": "target",
 												"operator": "!=",
 												"value": true
 											}
