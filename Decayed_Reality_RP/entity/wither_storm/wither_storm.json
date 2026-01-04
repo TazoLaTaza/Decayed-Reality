@@ -33,28 +33,11 @@
 			"geometry": {
 				"default": "geometry.dragon",
 				"debris_vortex": "geometry.debris_vortex",
-				"wither_storm_phase_4.0": "geometry.wither_storm_phase4.0",
-				"wither_storm_phase_4.1": "geometry.wither_storm_phase4.1",
-				"wither_storm_phase_4.2": "geometry.wither_storm_phase4.2",
-				"wither_storm_phase_4.3": "geometry.wither_storm_phase4.3",
-				"wither_storm_phase_4.4": "geometry.wither_storm_phase4.4",
-				"wither_storm_phase_4.5": "geometry.wither_storm_phase4.5",
-				"wither_storm_phase_5.0": "geometry.wither_storm_phase5.0",
-				"wither_storm_phase_5.1": "geometry.wither_storm_phase5.1",
-				"wither_storm_phase_5.2": "geometry.wither_storm_phase5.2",
-				"wither_storm_phase_5.3": "geometry.wither_storm_phase5.3",
-				"wither_storm_phase_5.4": "geometry.wither_storm_phase5.4",
-				"wither_storm_phase_5.5": "geometry.wither_storm_phase5.5",
+				"wither_storm_phases": "geometry.wither_storm_phases",
 				"wither_storm_play_dead": "geometry.wither_storm_play_dead",
 				"wither_storm_severed_left": "geometry.severed_left",
 				"wither_storm_severed_right": "geometry.severed_right",
 				"wither_storm_devour_phase_1": "geometry.wither_storm_devour_phase1",
-				"wither_storm_devour_phase_2": "geometry.wither_storm_devour_phase2",
-				"wither_storm_devour_phase_3": "geometry.wither_storm_devour_phase3",
-				"wither_storm_devour_phase_4": "geometry.wither_storm_devour_phase4",
-				"wither_storm_devour_phase_5": "geometry.wither_storm_devour_phase5",
-				"wither_storm_devour_phase_6": "geometry.wither_storm_devour_phase6",
-				"wither_storm_devour_phase_7": "geometry.wither_storm_devour_phase7",
 				"far": "geometry.wither_storm_head.far",
 				"far_beams": "geometry.wither_storm_head.far_beams"
 			},
@@ -263,6 +246,9 @@
 						"c_wither_storm_main": "query.skin_id==1"
 					},
 					{
+						"c_wither_storm_phases": "query.skin_id>=1"
+					},
+					{
 						"c_wither_storm_main_devour": "query.property('decayed:storm_phases') == 'phase_devour'"
 					},
 					{
@@ -367,6 +353,7 @@
 				"should_update_bones_and_effects_offscreen": true
 			},
 			"animations": {
+				"c_wither_storm_phases": "controller.animation.wither_storm_phases",
 				"tentacle_attacks_c": "controller.animation.wither_storm.tentacle_attacks",
 				"c_storm_sfx": "controller.animation.wither_storm_ambience",
 				"c_wither_storm_main": "controller.animation.wither_storm.main",
@@ -456,7 +443,25 @@
 				"tentacle_attack_destroyerA4": "animation.wither_storm_phase4.tentacle_attackA4",
 				"tentacle_attack_destroyerA5": "animation.wither_storm_phase4.tentacle_attackA5",
 
+				"phase_4.0": "animation.wither_storm.phase4.0",
+				"phase_4.1": "animation.wither_storm.phase4.1",
+				"phase_4.2": "animation.wither_storm.phase4.2",
+				"phase_4.3": "animation.wither_storm.phase4.3",
+				"phase_4.4": "animation.wither_storm.phase4.4",
+				"phase_4.5": "animation.wither_storm.phase4.5",
+				"phase_5.0": "animation.wither_storm.phase5.0",
+				"phase_5.1": "animation.wither_storm.phase5.1",
+				"phase_5.2": "animation.wither_storm.phase5.2",
+				"phase_5.3": "animation.wither_storm.phase5.3",
+				"phase_5.4": "animation.wither_storm.phase5.4",
+				"phase_5.5": "animation.wither_storm.phase5.5",
 
+				"phase_6.0": "animation.wither_storm.phase6.0",
+				"phase_6.1": "animation.wither_storm.phase6.1",
+				"phase_6.2": "animation.wither_storm.phase6.2",
+				"phase_6.3": "animation.wither_storm.phase6.3",
+				"phase_6.4": "animation.wither_storm.phase6.4",
+				"phase_6.5": "animation.wither_storm.phase6.5",
 
 				"damage_state1": "animation.wither_storm.damage_stateA",
 				"damage_state2": "animation.wither_storm.damage_stateB",

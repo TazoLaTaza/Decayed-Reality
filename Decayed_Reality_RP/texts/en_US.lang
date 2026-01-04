@@ -952,7 +952,7 @@ entity.decayed:entity.storm_head.name=The Head of the Storm
 entity.misc:endertown_trigger.name=Stick
 entity.decayed:shockwave.name=The Wither Storm
 entity.decayed:entity.shockwave.name=The Wither Storm
-
+entity.decayed:wither_storm.name=The Wither Storm
 item.spawn_egg.entity.decayed:sand_entity.name=Spawn Sand Entity
 entity.decayed:direction_helper.name=Severed Config
 item.spawn_egg.entity.decayed:direction_helper.name=Spawn Severed Config

@@ -1,0 +1,51 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.wither_storm_phases": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						{
+							"phase_4.0": "query.variant==1"
+						},
+						{
+							"phase_4.1": "query.variant==2"
+						},
+						{
+							"phase_4.2": "query.variant==3"
+						},
+						{
+							"phase_4.3": "query.variant==4"
+						},
+						{
+							"phase_4.4": "query.variant==5"
+						},
+						{
+							"phase_4.5": "query.variant==6"
+						},
+						{
+							"phase_5.0": "query.variant==7"
+						},
+						{
+							"phase_5.1": "query.variant==8"
+						},
+						{
+							"phase_5.2": "query.variant==9"
+						},
+						{
+							"phase_5.3": "query.variant==10"
+						},
+						{
+							"phase_5.4": "query.variant==11"
+						},
+						{
+							"phase_5.5": "query.variant==12"
+						}
+						
+					]
+				}
+			}
+		}
+	}
+}

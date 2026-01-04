@@ -6,28 +6,28 @@
 				"geometries": {
 					"Array.geos": [
 						"Geometry.default",
-						"Geometry.wither_storm_phase_4.0",
-						"Geometry.wither_storm_phase_4.1",
-						"Geometry.wither_storm_phase_4.2",
-						"Geometry.wither_storm_phase_4.3",
-						"Geometry.wither_storm_phase_4.4",
-						"Geometry.wither_storm_phase_4.5",
-						"Geometry.wither_storm_phase_5.0",
-						"Geometry.wither_storm_phase_5.1",
-						"Geometry.wither_storm_phase_5.2",
-						"Geometry.wither_storm_phase_5.3",
-						"Geometry.wither_storm_phase_5.4",
-						"Geometry.wither_storm_phase_5.5",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
 						"Geometry.wither_storm_play_dead",
-						"Geometry.wither_storm_severed_left",
-						"Geometry.wither_storm_severed_right",
+						"Geometry.wither_storm_severed_left", //14
+						"Geometry.wither_storm_severed_right", //15
 						"Geometry.wither_storm_devour_phase_1",
-						"Geometry.wither_storm_devour_phase_2",
-						"Geometry.wither_storm_devour_phase_3",
-						"Geometry.wither_storm_devour_phase_4",
-						"Geometry.wither_storm_devour_phase_5",
-						"Geometry.wither_storm_devour_phase_6",
-						"Geometry.wither_storm_devour_phase_7"
+						"Geometry.wither_storm_devour_phase_1",
+						"Geometry.wither_storm_devour_phase_1",
+						"Geometry.wither_storm_devour_phase_1",
+						"Geometry.wither_storm_devour_phase_1",
+						"Geometry.wither_storm_devour_phase_1",
+						"Geometry.wither_storm_devour_phase_1"
 					]
 				}
 			},

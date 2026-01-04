@@ -5203,7 +5203,7 @@
 					"position": [-39, 0, 0],
 					"scale": 0.8
 				},
-				"growths": {
+				"phases": {
 					"scale": 0
 				},
 				"bellyD": {
@@ -5218,7 +5218,7 @@
 				"bellyA": {
 					"scale": 0
 				},
-				"body": {
+				"Body": {
 					"scale": 1
 				},
 				"Tentacle_6": {
