@@ -5,6 +5,13 @@
 			"identifier": "minecraft:ender_dragon",
 			"materials": {
 				"default": "storm_body",
+				"storm_depth_mask": "storm_body_a",
+				"storm_color_pass": "storm_body_b",
+				"storm_depthrestore": "storm_body_c",
+
+				"storm_depth": "storm_body_depth",
+				"storm_color": "storm_body_color",
+
 				"storm_emissive": "entity_emissive_alpha",
 				"wither_storm_pulsate": "storm_heartbeat",
 				"debris_vortex": "beacon_beam_transparent",
@@ -34,6 +41,18 @@
 				"default": "geometry.dragon",
 				"debris_vortex": "geometry.debris_vortex",
 				"wither_storm_phases": "geometry.wither_storm_phases",
+
+				
+				"wither_storm_phase4.0_damaged": "geometry.wither_storm_phase4.0_damaged",
+				"wither_storm_phase4.0": "geometry.wither_storm_phase4.0",
+
+				"wither_storm_phase4.1": "geometry.wither_storm_phase4.1",
+
+
+
+
+
+
 				"wither_storm_play_dead": "geometry.wither_storm_play_dead",
 				"wither_storm_severed_left": "geometry.severed_left",
 				"wither_storm_severed_right": "geometry.severed_right",
@@ -485,6 +504,13 @@
 				"damage_state8": "animation.wither_storm.damage_stateH"
 			},
 			"render_controllers": [
+				
+				{
+					"controller.render.wither_storm_phase4.0_depth": "query.variant >=1 && query.health > 500"
+				},
+				{
+					"controller.render.wither_storm_phase4.0_color": "query.variant >=1 && query.health > 500"
+				},
 				{
 					"controller.render.ender_dragon_default": "query.skin_id == 0"
 				},
@@ -512,6 +538,9 @@
 				{
 					"controller.render.wither_storm_vortex": "query.mark_variant >= 1"
 				}
+
+
+
 			],
 		"sound_effects": {
 			"growl": "mob.wither_storm_head.growl",

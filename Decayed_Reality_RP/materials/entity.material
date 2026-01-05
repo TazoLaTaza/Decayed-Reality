@@ -13,12 +13,120 @@
       "blendSrc": "SourceAlpha",
       "blendDst": "OneMinusSrcAlpha"
     },
-    "storm_body:entity_emissive_alpha": {},
-    "skull:entity_alphatest": {
-      "+defines": [
-        "USE_UV_ANIM"
-      ]
+          "skull:entity_alphatest": {
+        "+defines": [ "USE_UV_ANIM" ]
     },
+"storm_body_color:entity_nocull": {
+  "+defines": [ "USE_EMISSIVE" ],
+  "+states": [
+    "Blending",
+    "EnableStencilTest",
+    "DisableDepthWrite"
+  ],
+  "depthFunc": "Equal",
+  "blendSrc": "SourceAlpha",
+  "blendDst": "OneMinusSrcAlpha",
+  "frontFace": { "stencilFunc": "Equal" },
+  "backFace":  { "stencilFunc": "Equal" },
+  "stencilRef": 1
+},
+"storm_body_depth:entity_nocull": {
+  "+states": [
+    "EnableStencilTest",
+    "StencilWrite",
+    "DisableColorWrite"
+  ],
+  "depthFunc": "LessEqual",
+  "frontFace": {
+    "stencilFunc": "Always",
+    "stencilPassOp": "Replace"
+  },
+  "backFace": {
+    "stencilFunc": "Always",
+    "stencilPassOp": "Replace"
+  },
+  "stencilRef": 1
+},
+"storm_body_a:entity_nocull": {
+  "+states": [
+    "EnableStencilTest",
+    "DisableColorWrite"
+  ],
+  "depthFunc": "Always",
+  "stencilRef": 1,
+  "frontFace": {
+    "stencilFunc": "Equal"
+  },
+  "backFace": {
+    "stencilFunc": "Equal"
+  }
+},
+"storm_body_b:entity_nocull": {
+  "+states": [
+    "EnableStencilTest",
+    "Blending",
+    "DisableDepthWrite"
+  ],
+  "depthFunc": "Equal",
+  "stencilRef": 1,
+  "frontFace": {
+    "stencilFunc": "Equal"
+  },
+  "backFace": {
+    "stencilFunc": "Equal"
+  },
+  "+defines": [
+    "USE_EMISSIVE"
+  ],
+  "blendSrc": "SourceAlpha",
+  "blendDst": "OneMinusSrcAlpha"
+},
+"storm_body_c:entity_nocull": {
+  "+states": [
+    "StencilWrite",
+    "EnableStencilTest",
+    "DisableColorWrite"
+  ],
+  "depthFunc": "LessEqual",
+  "stencilRef": 1,
+  "frontFace": {
+    "stencilFunc": "Always",
+    "stencilPassOp": "Replace"
+  },
+  "backFace": {
+    "stencilFunc": "Always",
+    "stencilPassOp": "Replace"
+  }
+},
+"storm_body:entity_nocull": {
+  "+states": [
+    "EnableStencilTest",
+    "DisableColorWrite"
+  ],
+  "depthFunc": "Always",
+  "frontFace": {
+    "stencilFunc": "Equal"
+  },
+  "backFace": {
+    "stencilFunc": "Equal"
+  },
+  "stencilRef": 1
+},
+
+"ghosted_fourth_dimension_entity:entity_nocull": {
+  "+states": [
+    "StencilWrite",
+    "DisableColorWrite"
+  ],
+  "depthFunc": "LessEqual",
+  "frontFace": {
+    "stencilPassOp": "Replace"
+  },
+  "backFace": {
+    "stencilPassOp": "Replace"
+  },
+  "stencilRef": 1
+},
 "skybox_small:entity_alphatest": {
             "+states": [
                 "EnableStencilTest",

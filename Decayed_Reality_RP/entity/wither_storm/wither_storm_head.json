@@ -23,7 +23,7 @@
 				"beam": "geometry.wither_storm_head.beam"
 			},
 			"scripts": {
-				"scale": "6.8",
+				"scale": "6.5",
 				"animate": [
 					"activate_c",
 					"c_tractor_beam_sfx",

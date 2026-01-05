@@ -12,7 +12,6 @@
         { "field": "Color" },
         { "field": "UV0" }
       ],
-
       "+samplerStates": [
         {
           "samplerIndex": 0,
