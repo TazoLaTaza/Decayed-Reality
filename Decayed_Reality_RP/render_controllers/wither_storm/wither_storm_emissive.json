@@ -6,12 +6,12 @@
 				"geometries": {
 					"Array.geos": [
 						"Geometry.default",
-						"Geometry.wither_storm_phases",
-						"Geometry.wither_storm_phases",
-						"Geometry.wither_storm_phases",
-						"Geometry.wither_storm_phases",
-						"Geometry.wither_storm_phases",
-						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phase4.0_damaged",
+						"Geometry.wither_storm_phase4.1",
+						"Geometry.wither_storm_phase4.2",
+						"Geometry.wither_storm_phase4.3",
+						"Geometry.wither_storm_phase4.4",
+						"Geometry.wither_storm_phase4.5",
 						"Geometry.wither_storm_phases",
 						"Geometry.wither_storm_phases",
 						"Geometry.wither_storm_phases",

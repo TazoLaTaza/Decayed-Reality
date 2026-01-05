@@ -95,6 +95,9 @@
 				},
 				"phase_5.5": {
 					"scale": 0
+				},
+				"phase_4.1": {
+					"position": [0, -8, 0]
 				}
 			}
 		},
@@ -962,16 +965,10 @@
 		"animation.wither_storm.phase6.5": {
 			"loop": true,
 			"bones": {
-				"Big_Left": {
-					"scale": 1.23
-				},
 				"skM0_witherstormStageC_tentaclesLower": {
 					"rotation": [27.5, 0, 0],
 					"position": [-51, 52, 0],
 					"scale": [1.2, 1.2, 1]
-				},
-				"Big_Right": {
-					"scale": 1.23
 				},
 				"phase_damage": {
 					"scale": 0

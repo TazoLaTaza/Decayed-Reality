@@ -9,7 +9,7 @@
 		{
         "minecraft:spawns_on_surface": {},
 		"minecraft:world_age_filter": {
-		  "min": 12000
+		  "min": 1200
 		},	
         "minecraft:spawns_underground": {},
         "minecraft:brightness_filter": {
@@ -49,8 +49,8 @@
           "default": 10
         },
         "minecraft:herd": {
-          "min_size": 1,
-          "max_size": 2
+          "min_size": 3,
+          "max_size": 8
         },
         "minecraft:biome_filter": {
           "test": "has_biome_tag", "operator": "==", "value": "monster"
@@ -71,8 +71,8 @@
           "default": 6
         },
         "minecraft:herd": {
-          "min_size": 1,
-          "max_size": 1
+          "min_size": 6,
+          "max_size": 9
         },
         "minecraft:biome_filter": {
           "all_of": [
