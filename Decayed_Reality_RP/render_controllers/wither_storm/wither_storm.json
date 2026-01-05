@@ -81,6 +81,86 @@
 				"a": 0
 			}
 		},
+		"controller.render.wither_storm_far": {
+			"arrays": {
+				"geometries": {
+					"Array.geos": [
+						"Geometry.default",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_phases",
+						"Geometry.wither_storm_play_dead",
+						"Geometry.wither_storm_severed_left", //14
+						"Geometry.wither_storm_severed_right", //15
+						"Geometry.wither_storm_devour_phases",
+						"Geometry.wither_storm_devour_phases",
+						"Geometry.wither_storm_devour_phases",
+						"Geometry.wither_storm_devour_phases",
+						"Geometry.wither_storm_devour_phases",
+						"Geometry.wither_storm_devour_phases",
+						"Geometry.wither_storm_devour_phases"
+					]
+				},
+				"textures": {
+					"array.day": [
+						"texture.default",
+						"texture.wither_storm_day",
+						"texture.dead_wither_storm_day",
+						"texture.devour_wither_storm_day"
+					],
+					"array.night": [
+						"texture.default",
+						"texture.wither_storm_night",
+						"texture.dead_wither_storm_night",
+						"texture.devour_wither_storm_night"
+					]
+				}
+			},
+			"geometry": "array.geos[query.variant]",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+				{
+					"wither_storm": "material.storm_body_far"
+				}
+			],
+			"textures": [
+                          "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.night[query.skin_id] : array.day[query.skin_id]"
+
+
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
 		"controller.render.wither_storm.far_heads": {
 			"geometry": "Geometry.far",
 			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",

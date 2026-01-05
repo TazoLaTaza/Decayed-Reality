@@ -5,17 +5,13 @@
 			"identifier": "minecraft:ender_dragon",
 			"materials": {
 				"default": "storm_body",
-				"storm_depth_mask": "storm_body_a",
-				"storm_color_pass": "storm_body_b",
-				"storm_depthrestore": "storm_body_c",
-
-				"storm_depth": "storm_body_depth",
-				"storm_color": "storm_body_color",
+				"storm_body_far": "storm_body_far",
 
 				"storm_emissive": "entity_emissive_alpha",
 				"wither_storm_pulsate": "storm_heartbeat",
 				"debris_vortex": "beacon_beam_transparent",
 				"beam_material": "tractor_beam",
+				"beam_material_far": "tractor_beam_far",
 				"death_material": "entity_beam_additive",
 				"dissolve_0": "entity_dissolve_layer0.skinning",
 				"dissolve_1": "entity_dissolve_layer1.skinning"
@@ -308,7 +304,7 @@
 					},
 
 					{
-						"far_p_disable": "!query.is_chested && query.is_alive && query.distance_from_camera <= 80"
+						"far_p_disable": "!query.is_chested && query.is_alive && query.distance_from_camera <= 70"
 					},
 					{
 						"far_rotate": "!query.is_chested && ( query.skin_id == 1 || query.skin_id == 3 )"
@@ -327,7 +323,7 @@
 					},
 
 					{
-						"devour_thunder": "query.skin_id==3 && query.camera_distance_range_lerp(1,1500) >= 0.1 && query.has_property('decayed:storm_cycle') == 'devour'"
+						"devour_thunder": "query.skin_id==3 && query.camera_distance_range_lerp(1,1500) && query.has_property('decayed:storm_cycle') == 'devour'"
 					},
 					{
 						"debris_ambience": "query.skin_id==1 || query.skin_id==3"
@@ -504,25 +500,34 @@
 				"damage_state8": "animation.wither_storm.damage_stateH"
 			},
 			"render_controllers": [
-				
 				{
-					"controller.render.wither_storm_phase4.0_depth": "query.variant >=1 && query.health > 500"
+					"controller.render.wither_storm_phase4.0": "query.variant >=1 && query.health > 500 && query.distance_from_camera <= 600"
 				},
 				{
-					"controller.render.wither_storm_phase4.0_color": "query.variant >=1 && query.health > 500"
-				},
+					"controller.render.wither_storm_phase4.0_far": "query.variant >=1 && query.health > 500 && query.distance_from_camera >= 601"
+				},						
+
 				{
 					"controller.render.ender_dragon_default": "query.skin_id == 0"
 				},
 				{
-					"controller.render.wither_storm": "query.skin_id >= 1"
+					"controller.render.wither_storm": "query.skin_id >= 1 && query.distance_from_camera <= 600"
 				},
+				{
+					"controller.render.wither_storm_far": "query.skin_id >= 1 && query.distance_from_camera >= 601"
+				},
+
 				{
 					"controller.render.wither_storm.far_heads": "query.skin_id == 1 || query.skin_id == 3"
 				},
+
 				{
-					"controller.render.wither_storm.far_heads_beams": "query.skin_id == 1 || query.skin_id == 3"
+					"controller.render.wither_storm.far_heads_beams": "(query.skin_id == 1 || query.skin_id == 3) && query.distance_from_camera <= 600"
 				},
+				{
+					"controller.render.wither_storm.far_heads_beams_far": "(query.skin_id == 1 || query.skin_id == 3) && query.distance_from_camera >= 601"
+				},
+
 				{
 					"controller.render.wither_storm.far_heads_emissive": "query.skin_id == 1 || query.skin_id == 3"
 				},

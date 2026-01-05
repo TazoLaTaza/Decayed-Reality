@@ -37,7 +37,7 @@
 					"pivot": [-116, 452.2, -159.173],
 					"rotation": [0, 180, 0],
 					"locators": {
-						"beam_p1": [-116, 452.2, -159.173]
+						"beam_p1": [-116, 452.2, -82.173]
 					},
 					"poly_mesh": {
 						"normalized_uvs": true,
@@ -141,7 +141,7 @@
 					"pivot": [0, 341.2, -92.788],
 					"rotation": [0, 180, 0],
 					"locators": {
-						"beam_p2": [0, 341.2, -92.788]
+						"beam_p2": [0, 341.2, -6.788]
 					},
 					"poly_mesh": {
 						"normalized_uvs": true,
@@ -245,7 +245,7 @@
 					"pivot": [168.70356, 429.59784, -81.28892],
 					"rotation": [0, 180, 0],
 					"locators": {
-						"beam_p3": [168.70356, 429.59784, -81.28892]
+						"beam_p3": [168.70356, 429.59784, 17.71108]
 					},
 					"poly_mesh": {
 						"normalized_uvs": true,

@@ -95,6 +95,30 @@
 				"b": 0,
 				"a": 0
 			}
+		},
+		"controller.render.wither_storm.far_heads_beams_far": {
+			"geometry": "Geometry.far_beams",
+			"materials": [
+				{
+					"*": "material.beam_material_far"
+				}
+			],
+			"textures": [
+				"texture.far_beams"
+			],
+			"ignore_lighting": true,
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
 		}
 	}
 }
