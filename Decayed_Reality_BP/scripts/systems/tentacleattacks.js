@@ -265,21 +265,25 @@ function passY(pY, sY) {
 }
 
 function setTent(st, v, ev) {
+  let propSuccess = false;
+  let evSuccess = false;
   try {
     st.setProperty(PROP, v);
-    return true;
+    propSuccess = true;
   } catch {}
   if (ev) {
     try {
       st.triggerEvent(ev);
-      return true;
+      evSuccess = true;
     } catch {}
     try {
       st.runCommandAsync?.(`event entity @s ${ev}`);
+      evSuccess = true;
     } catch {}
   }
-  return false;
+  return propSuccess || evSuccess;
 }
+
 function scheduleDisable(st) {
   const id = st.id,
     prev = disH.get(id);
@@ -290,21 +294,21 @@ function scheduleDisable(st) {
   const h = system.runTimeout(() => {
     try {
       if (st?.isValid?.()) {
-        // Try event first, fallback to property
         let success = false;
         if (DISABLE_EV) {
           try {
             st.triggerEvent(DISABLE_EV);
             success = true;
           } catch {}
-          if (!success) {
-            try {
-              st.runCommandAsync?.(`event entity @s ${DISABLE_EV}`);
-              success = true;
-            } catch {}
-          }
+          try {
+            st.runCommandAsync?.(`event entity @s ${DISABLE_EV}`);
+            success = true;
+          } catch {}
         }
-        if (!success) setTent(st, 0, null);
+        try {
+          // Always try to clear the property as well (covers cases where event doesn't run)
+          if (setTent(st, 0, null)) success = true;
+        } catch {}
       }
     } catch {}
     disH.delete(id);

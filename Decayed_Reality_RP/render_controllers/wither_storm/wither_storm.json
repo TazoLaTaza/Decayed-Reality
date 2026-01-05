@@ -184,11 +184,6 @@
 					"jaw": "material.storm_body_near"
 				}
 			],
-			"part_visibility": [
-				{
-					"*": "query.camera_distance_range_lerp(150, 3500) < 0.001"
-				}
-			],
 			"textures": [
 				"(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? texture.head_night : texture.head_day"
 			],
@@ -232,11 +227,6 @@
 				},
 				{
 					"jaw": "material.default"
-				}
-			],
-			"part_visibility": [
-				{
-					"*": "query.camera_distance_range_lerp(150, 3500) > 0.001"
 				}
 			],
 			"textures": [
