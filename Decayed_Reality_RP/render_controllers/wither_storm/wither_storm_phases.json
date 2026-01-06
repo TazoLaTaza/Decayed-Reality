@@ -357,6 +357,312 @@
 				"b": 0,
 				"a": 0
 			}
+		},
+		"controller.render.wither_storm_phase5.0": {
+			"arrays": {
+				"textures": {
+					"array.day": [
+						"texture.default",
+						"texture.wither_storm_day",
+						"texture.dead_wither_storm_day",
+						"texture.devour_wither_storm_day"
+					],
+					"array.night": [
+						"texture.default",
+						"texture.wither_storm_night",
+						"texture.dead_wither_storm_night",
+						"texture.devour_wither_storm_night"
+					]
+				}
+			},
+			"geometry": "geometry.wither_storm_phase5.0",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+                { "*": "Material.default" }
+			],
+			"textures": [
+                          "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.night[query.skin_id] : array.day[query.skin_id]"
+
+
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm_phase5.1": {
+			"arrays": {
+				"textures": {
+					"array.day": [
+						"texture.default",
+						"texture.wither_storm_day",
+						"texture.dead_wither_storm_day",
+						"texture.devour_wither_storm_day"
+					],
+					"array.night": [
+						"texture.default",
+						"texture.wither_storm_night",
+						"texture.dead_wither_storm_night",
+						"texture.devour_wither_storm_night"
+					]
+				}
+			},
+			"geometry": "geometry.wither_storm_phase5.1",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+                { "*": "Material.default" }
+			],
+			"textures": [
+                          "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.night[query.skin_id] : array.day[query.skin_id]"
+
+
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm_phase5.2": {
+			"arrays": {
+				"textures": {
+					"array.day": [
+						"texture.default",
+						"texture.wither_storm_day",
+						"texture.dead_wither_storm_day",
+						"texture.devour_wither_storm_day"
+					],
+					"array.night": [
+						"texture.default",
+						"texture.wither_storm_night",
+						"texture.dead_wither_storm_night",
+						"texture.devour_wither_storm_night"
+					]
+				}
+			},
+			"geometry": "geometry.wither_storm_phase5.2",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+                { "*": "Material.default" }
+			],
+			"textures": [
+                          "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.night[query.skin_id] : array.day[query.skin_id]"
+
+
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm_phase5.3": {
+			"arrays": {
+				"textures": {
+					"array.day": [
+						"texture.default",
+						"texture.wither_storm_day",
+						"texture.dead_wither_storm_day",
+						"texture.devour_wither_storm_day"
+					],
+					"array.night": [
+						"texture.default",
+						"texture.wither_storm_night",
+						"texture.dead_wither_storm_night",
+						"texture.devour_wither_storm_night"
+					]
+				}
+			},
+			"geometry": "geometry.wither_storm_phase5.3",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+                { "*": "Material.default" }
+			],
+			"textures": [
+                          "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.night[query.skin_id] : array.day[query.skin_id]"
+
+
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm_phase5.4": {
+			"arrays": {
+				"textures": {
+					"array.day": [
+						"texture.default",
+						"texture.wither_storm_day",
+						"texture.dead_wither_storm_day",
+						"texture.devour_wither_storm_day"
+					],
+					"array.night": [
+						"texture.default",
+						"texture.wither_storm_night",
+						"texture.dead_wither_storm_night",
+						"texture.devour_wither_storm_night"
+					]
+				}
+			},
+			"geometry": "geometry.wither_storm_phase5.4",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+                { "*": "Material.default" }
+			],
+			"textures": [
+                          "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.night[query.skin_id] : array.day[query.skin_id]"
+
+
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm_phase5.5": {
+			"arrays": {
+				"textures": {
+					"array.day": [
+						"texture.default",
+						"texture.wither_storm_day",
+						"texture.dead_wither_storm_day",
+						"texture.devour_wither_storm_day"
+					],
+					"array.night": [
+						"texture.default",
+						"texture.wither_storm_night",
+						"texture.dead_wither_storm_night",
+						"texture.devour_wither_storm_night"
+					]
+				}
+			},
+			"geometry": "geometry.wither_storm_phase5.5",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+                { "*": "Material.default" }
+			],
+			"textures": [
+                          "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.night[query.skin_id] : array.day[query.skin_id]"
+
+
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
 		}
 	}
 }

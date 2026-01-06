@@ -48,6 +48,15 @@
 				"wither_storm_phase4.4": "geometry.wither_storm_phase4.4",
 				"wither_storm_phase4.5": "geometry.wither_storm_phase4.5",
 
+				"wither_storm_phase5.0": "geometry.wither_storm_phase5.0",
+				"wither_storm_phase5.1": "geometry.wither_storm_phase5.1",
+				"wither_storm_phase5.2": "geometry.wither_storm_phase5.2",
+				"wither_storm_phase5.3": "geometry.wither_storm_phase5.3",
+				"wither_storm_phase5.4": "geometry.wither_storm_phase5.4",
+				"wither_storm_phase5.5": "geometry.wither_storm_phase5.5",
+
+
+
 
 				"wither_storm_play_dead": "geometry.wither_storm_play_dead",
 				"wither_storm_severed_left": "geometry.severed_left",
@@ -508,28 +517,44 @@
 				},
 
 				{
-					"controller.render.wither_storm_phase4.0_damaged": "query.variant >=1 && query.health < 600"
+					"controller.render.wither_storm_phase4.0_damaged": "query.variant >=1 && query.health < 600 && query.skin_id==1"
 				},					
 				{
-					"controller.render.wither_storm_phase4.0": "query.variant >=1 && query.health > 500"
+					"controller.render.wither_storm_phase4.0": "query.variant >=1 && query.health > 500 && query.skin_id==1"
 				},		
 				{
-					"controller.render.wither_storm_phase4.1": "query.variant ==2"
+					"controller.render.wither_storm_phase4.1": "query.variant ==2 && query.skin_id==1"
 				},		
 				{
-					"controller.render.wither_storm_phase4.2": "query.variant ==3"
+					"controller.render.wither_storm_phase4.2": "query.variant >=3 && query.skin_id==1"
 				},	
 				{
-					"controller.render.wither_storm_phase4.3": "query.variant ==4"
+					"controller.render.wither_storm_phase4.3": "query.variant ==4 && query.skin_id==1"
 				},	
 				{
-					"controller.render.wither_storm_phase4.4": "query.variant ==5"
+					"controller.render.wither_storm_phase4.4": "query.variant ==5 && query.skin_id==1"
 				},	
 				{
-					"controller.render.wither_storm_phase4.5": "query.variant ==6"
+					"controller.render.wither_storm_phase4.5": "query.variant ==6 && query.skin_id==1"
 				},	
-
-
+				{
+					"controller.render.wither_storm_phase5.0": "(query.variant ==7 || query.variant ==8 || query.variant ==9 || query.variant ==10) && query.skin_id==1"
+				},		
+				{
+					"controller.render.wither_storm_phase5.1": "(query.variant ==8 || query.variant ==9 || query.variant ==11) && query.skin_id==1"
+				},		
+				{
+					"controller.render.wither_storm_phase5.2": "(query.variant ==9 || query.variant ==10) && query.skin_id==1"
+				},	
+				{
+					"controller.render.wither_storm_phase5.3": "query.variant ==10 && query.skin_id==1"
+				},	
+				{
+					"controller.render.wither_storm_phase5.4": "query.variant ==11 && query.skin_id==1"
+				},	
+				{
+					"controller.render.wither_storm_phase5.5": "query.variant ==12 && query.skin_id==1"
+				},	
 
 
 
