@@ -265,21 +265,25 @@ function passY(pY, sY) {
 }
 
 function setTent(st, v, ev) {
+  let propSuccess = false;
+  let evSuccess = false;
   try {
     st.setProperty(PROP, v);
-    return true;
+    propSuccess = true;
   } catch {}
   if (ev) {
     try {
       st.triggerEvent(ev);
-      return true;
+      evSuccess = true;
     } catch {}
     try {
       st.runCommandAsync?.(`event entity @s ${ev}`);
+      evSuccess = true;
     } catch {}
   }
-  return false;
+  return propSuccess || evSuccess;
 }
+
 function scheduleDisable(st) {
   const id = st.id,
     prev = disH.get(id);
@@ -290,21 +294,21 @@ function scheduleDisable(st) {
   const h = system.runTimeout(() => {
     try {
       if (st?.isValid?.()) {
-        // Try event first, fallback to property
         let success = false;
         if (DISABLE_EV) {
           try {
             st.triggerEvent(DISABLE_EV);
             success = true;
           } catch {}
-          if (!success) {
-            try {
-              st.runCommandAsync?.(`event entity @s ${DISABLE_EV}`);
-              success = true;
-            } catch {}
-          }
+          try {
+            st.runCommandAsync?.(`event entity @s ${DISABLE_EV}`);
+            success = true;
+          } catch {}
         }
-        if (!success) setTent(st, 0, null);
+        try {
+          // Always try to clear the property as well (covers cases where event doesn't run)
+          if (setTent(st, 0, null)) success = true;
+        } catch {}
       }
     } catch {}
     disH.delete(id);
@@ -789,6 +793,7 @@ system.runInterval(() => {
               bestP = e;
               bestIdx = a;
             }
+            // Track closest different area (for forced switching on repeat)
             if (ar.val !== rs.last && score < altScore) {
               altScore = score;
               altIdx = a;
@@ -807,10 +812,39 @@ system.runInterval(() => {
 
     let idx = bestIdx,
       val = areas[idx].val;
-    if (rs.last === val && rs.streak >= cfg.max_repeat && altIdx >= 0) {
-      idx = altIdx;
-      val = areas[idx].val;
+    
+    // Force switch to closest different area if repeating same attack too much
+    if (rs.last === val && rs.streak >= cfg.max_repeat) {
+      if (altIdx >= 0) {
+        // Use closest different area
+        idx = altIdx;
+        val = areas[idx].val;
+      } else {
+        // No clear different area available - find ANY different area, even if on cooldown
+        let closestDiffIdx = -1;
+        let closestDiffScore = 1e30;
+        for (let a = 0; a < areas.length; a++) {
+          if (areas[a].val === rs.last) continue; // Skip same as last
+          // Recalculate score with current best target
+          if (bestP) {
+            const ar = areas[a];
+            const dx = bestP.location.x - ar.c.x,
+              dz = bestP.location.z - ar.c.z,
+              d2 = dx * dx + dz * dz;
+            let score = d2 + dist2xz(bestP.location, st.location) * 0.15;
+            if (score < closestDiffScore) {
+              closestDiffScore = score;
+              closestDiffIdx = a;
+            }
+          }
+        }
+        if (closestDiffIdx >= 0) {
+          idx = closestDiffIdx;
+          val = areas[idx].val;
+        }
+      }
     }
+    
     const area = areas[idx];
 
     setTent(st, val, area.ev);

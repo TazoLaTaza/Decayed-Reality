@@ -166,7 +166,67 @@
 			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
 			"materials": [
 				{
-					"*": "material.default"
+					"storm_head": "material.storm_body_near"
+				},
+				{
+					"storm_head1": "material.storm_body_near"
+				},
+				{
+					"storm_head2": "material.storm_body_near"
+				},
+				{
+					"jaw3": "material.storm_body_near"
+				},
+				{
+					"jaw2": "material.storm_body_near"
+				},
+				{
+					"jaw": "material.storm_body_near"
+				}
+			],
+			"textures": [
+				"(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? texture.head_night : texture.head_day"
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm.far_far_heads": {
+			"geometry": "Geometry.far",
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+				{
+					"storm_head": "material.default"
+				},
+				{
+					"storm_head1": "material.default"
+				},
+				{
+					"storm_head2": "material.default"
+				},
+				{
+					"jaw3": "material.default"
+				},
+				{
+					"jaw2": "material.default"
+				},
+				{
+					"jaw": "material.default"
 				}
 			],
 			"textures": [
