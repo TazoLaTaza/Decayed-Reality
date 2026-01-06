@@ -460,6 +460,50 @@ const UNDER_XZ = 8,
   UNDER_MAX_BELOW = 180,
   UNDER_CD = 20 * 8;
 
+// Helper for chain drilling
+function drillObstruction(dim, startLoc, targetLoc, source) {
+  if (!dim || !startLoc || !targetLoc) return;
+  
+  // Calculate direction
+  const dx = targetLoc.x - startLoc.x;
+  const dy = targetLoc.y - startLoc.y;
+  const dz = targetLoc.z - startLoc.z;
+  const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+  if (dist < 0.1) return;
+  
+  const ux = dx/dist, uy = dy/dist, uz = dz/dist;
+  
+  // Chain parameters
+  const step = 1.5;
+  const count = Math.min(8, Math.floor(dist / step)); // Limit to prevent lag
+  
+  let currentX = startLoc.x;
+  let currentY = startLoc.y;
+  let currentZ = startLoc.z;
+  
+  // Schedule chain
+  let i = 0;
+  const interval = system.runInterval(() => {
+    if (i >= count) {
+      system.clearRun(interval);
+      return;
+    }
+    
+    currentX += ux * step;
+    currentY += uy * step;
+    currentZ += uz * step;
+    
+    try {
+      dim.createExplosion({x: currentX, y: currentY, z: currentZ}, 3, {
+        breaksBlocks: true,
+        source: source
+      });
+    } catch {}
+    
+    i++;
+  }, 2); // delay between explosions for "drilling" feel
+}
+
 function underSlam(st, tick) {
   const id = st.id,
     ok = underOk.get(id) || 0;
@@ -479,11 +523,9 @@ function underSlam(st, tick) {
     if (hit) {
         // Obstruction detected: Drill through it
         if (hit.block) {
-            try {
-                st.dimension.createExplosion(hit.block.location, 3, { breaksBlocks: true, source: st });
-                underOk.set(id, tick + 20); // Faster cooldown for drilling
-                return;
-            } catch {}
+            drillObstruction(st.dimension, hit.block.location, p.location, st);
+            underOk.set(id, tick + 40); // Increased cooldown for drilling
+            return;
         }
         continue; 
     }
@@ -589,15 +631,10 @@ system.runInterval(() => {
         } catch {}
         cmdOk.set(id, tick + cd);
     } 
-    else if (drillHit && drillHit.block) {
+    else if (drillHit && drillHit.block && drillTarget) {
         // Drill mode
-        try {
-            w.dimension.createExplosion(drillHit.block.location, 3, {
-              breaksBlocks: true,
-              source: w,
-            });
-        } catch {}
-        cmdOk.set(id, tick + 20); // Faster drill cooldown
+        drillObstruction(w.dimension, drillHit.block.location, drillTarget.location, w);
+        cmdOk.set(id, tick + 30); 
     }
   }
   // 2.5) Big Phase Attack Tentacles (Dragon or Wither Storm - close proximity)
@@ -696,6 +733,7 @@ system.runInterval(() => {
       
     let bestDrillHit = null;
     let bestDrillScore = 1e30;
+    let bestDrillTarget = null;
 
     const rs = rep.get(id) || { last: -1, streak: 0 };
     for (const t of list) {
@@ -742,6 +780,7 @@ system.runInterval(() => {
             if (score < bestDrillScore) {
                 bestDrillScore = score;
                 bestDrillHit = hit;
+                bestDrillTarget = e;
             }
         } else {
             // Clear shot
@@ -759,10 +798,8 @@ system.runInterval(() => {
     }
 
     // Drill fallback
-    if ((!bestP || bestIdx < 0) && bestDrillHit && bestDrillHit.block) {
-        try {
-            st.dimension.createExplosion(bestDrillHit.block.location, 3, { breaksBlocks: true, source: st });
-        } catch {}
+    if ((!bestP || bestIdx < 0) && bestDrillHit && bestDrillHit.block && bestDrillTarget) {
+        drillObstruction(st.dimension, bestDrillHit.block.location, bestDrillTarget.location, st);
         continue;
     }
 

@@ -76,12 +76,14 @@ function isSheared(ent) {
   return CFG.STRICT_SHEARED_VALUE ? false : true;
 }
 
-function pickStorm(storms) {
-  if (!storms?.length) return null;
-  // Prefer commanded wither if present; otherwise any valid.
-  for (const s of storms) if (s?.isValid?.() && s.typeId === "decayed:commanded_wither") return s;
-  for (const s of storms) if (s?.isValid?.()) return s;
-  return null;
+function getVortexSources(storms, commanded, heads) {
+  const sources = [];
+  
+  if (storms && storms.length) for (const s of storms) if (s?.isValid?.()) sources.push(s);
+  if (commanded && commanded.length) for (const c of commanded) if (c?.isValid?.()) sources.push(c);
+  if (heads && heads.length) for (const h of heads) if (h?.isValid?.()) sources.push(h);
+
+  return sources.length > 0 ? sources : null;
 }
 
 const stMap = new WeakMap(); // per cluster state: { near, must, vy }
@@ -98,46 +100,98 @@ system.runInterval(() => {
   const dim = world.getDimension("overworld");
   if (!dim) return;
 
-  let storms = [];
-  try { storms = dim.getEntities({ families: ["main_wither_storm"] }); } catch {}
-  const storm = pickStorm(storms);
-  if (!storm?.isValid?.()) return;
+  // OPTIMIZATION: Use centralized cache instead of API calls
+  const storms = (cache.dragons || []).filter(d => {
+      try { return d?.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } 
+      catch { return false; }
+  });
+  const commanded = cache.commandedWithers || [];
+  const heads = cache.stormHeads || [];
 
-  const sLoc = storm.location;
+  const sources = getVortexSources(storms, commanded, heads);
+  if (!sources) return;
+
+  // Pre-calculate source data to avoid property access in the tight loop
+  const sourceData = sources.map(storm => {
+      const sLoc = storm.location;
+      let stormMult = 1;
+      let vortexY = sLoc.y;
+      let radiusMult = 1;
+
+      try {
+        if (storm.typeId === "minecraft:ender_dragon") {
+          const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
+          if (skin === 1 || skin === 3) stormMult = 4.0;
+          vortexY = sLoc.y + 1;
+          radiusMult = CFG.DRAGON_RADIUS_MULT;
+        } else if (storm.typeId === "decayed:commanded_wither") {
+          stormMult = 2.5;
+          vortexY = sLoc.y - 0.5;
+          radiusMult = CFG.WITHER_RADIUS_MULT;
+        } else if (storm.typeId === "decayed:storm_head") {
+          stormMult = 3.0; 
+          vortexY = sLoc.y;
+          radiusMult = 1.2; // Slightly larger than commanded wither
+        }
+      } catch {}
+      
+      return { loc: sLoc, stormMult, vortexY, radiusMult, entity: storm };
+  });
+
+  // --- ITEM SUCTION (Anti-Lag) ---
+  // Throttled to every 6 ticks (approx 3 times/sec) to save performance
+  if (system.currentTick % 6 === 0) {
+      const processedItems = new Set();
+      
+      for (const src of sourceData) {
+          let items = [];
+          try {
+              items = dim.getEntities({ 
+                  type: "minecraft:item", 
+                  location: src.loc, 
+                  maxDistance: 80 
+              });
+          } catch { continue; }
+
+          for (const item of items) {
+              if (!item?.isValid?.() || processedItems.has(item.id)) continue;
+              processedItems.add(item.id);
+
+              const iLoc = item.location;
+              const dx = src.loc.x - iLoc.x;
+              const dy = src.vortexY - iLoc.y;
+              const dz = src.loc.z - iLoc.z;
+              const distSq = dx*dx + dy*dy + dz*dz;
+
+              if (distSq < 9) { // 3 blocks kill radius
+                  try { item.remove(); } catch {}
+                  continue;
+              }
+
+              const dist = Math.sqrt(distSq);
+              const force = 0.6;
+              try {
+                  item.applyImpulse({
+                      x: (dx / dist) * force,
+                      y: (dy / dist) * force,
+                      z: (dz / dist) * force
+                  });
+              } catch {}
+          }
+      }
+  }
+
+  // --- CLUSTER PULL ---
   const clusters = cache.shakingClusters;
   if (!clusters?.length) return;
 
-  let stormMult = 1;
-  let vortexY = sLoc.y;
-  let radiusMult = 1;
-
-  // Dynamic Suction Acceleration:
-  // If debris cloud is large (many entities), accelerate suction to consume them faster.
-  // 20 clusters = 1.0x (base)
-  // 100 clusters = 2.0x (max boost)
+  // Dynamic Suction Acceleration based on cluster count
   const count = clusters.length;
   let densityMultiplier = 1.0;
   if (count > 20) {
       const excess = Math.min(count, 100) - 20;
-      densityMultiplier += (excess / 80); // +0.0 to +1.0
+      densityMultiplier += (excess / 80); 
   }
-
-  try {
-    if (storm.typeId === "minecraft:ender_dragon") {
-      const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
-      if (skin === 1 || skin === 3) stormMult = 4.0;
-      vortexY = sLoc.y + 1;
-      radiusMult = CFG.DRAGON_RADIUS_MULT;
-    } else if (storm.typeId === "decayed:commanded_wither") {
-      stormMult = 2.5;
-      vortexY = sLoc.y - 0.5;
-      radiusMult = CFG.WITHER_RADIUS_MULT;
-    }
-  } catch {}
-
-  stormMult *= densityMultiplier;
-
-const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSET) * radiusMult;
 
   for (const c of clusters) {
     if (!c?.isValid?.()) continue;
@@ -158,13 +212,34 @@ const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSE
           } catch {}
           continue;
         }
-        // Leader missing: detach
         try { clusterHierarchy.delete(c.id); } catch {}
         try { c.removeTag("cluster_child"); } catch {}
       }
     }
 
     const p = c.location;
+
+    // FIND NEAREST VORTEX SOURCE
+    let bestSource = null;
+    let minDistSq = Infinity;
+    
+    for (const src of sourceData) {
+        const dx = src.loc.x - p.x;
+        const dz = src.loc.z - p.z; // ignore Y for selection distance to avoid vertical bias
+        const d2 = dx*dx + dz*dz;
+        if (d2 < minDistSq) {
+            minDistSq = d2;
+            bestSource = src;
+        }
+    }
+
+    if (!bestSource) continue;
+    
+    const { loc: sLoc, vortexY, radiusMult, stormMult: rawStormMult } = bestSource;
+    const finalStormMult = rawStormMult * densityMultiplier;
+    
+    const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSET) * radiusMult;
+
     const rx = sLoc.x - p.x, ry = vortexY - p.y, rz = sLoc.z - p.z;
     const full = norm3(rx, ry, rz);
     const dist = full.L;
@@ -186,9 +261,9 @@ const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSE
     const tdx = -rdz, tdz = rdx;
 
     let orbitW, radialW, pullMag, vScale;
-    if (dist > CFG.FAR_R * radiusMult) { orbitW = 1.0; radialW = 0.35; pullMag = CFG.PULL_BASE * 0.70 * stormMult; vScale = 0.20; }
-    else if (dist > CFG.INNER_R * radiusMult) { orbitW = 0.7; radialW = 0.80; pullMag = CFG.PULL_BASE * 1.00 * stormMult; vScale = 0.70; }
-    else { orbitW = 0.1; radialW = 1.10; pullMag = CFG.PULL_BASE * 1.30 * stormMult; vScale = 1.40; }
+    if (dist > CFG.FAR_R * radiusMult) { orbitW = 1.0; radialW = 0.35; pullMag = CFG.PULL_BASE * 0.70 * finalStormMult; vScale = 0.20; }
+    else if (dist > CFG.INNER_R * radiusMult) { orbitW = 0.7; radialW = 0.80; pullMag = CFG.PULL_BASE * 1.00 * finalStormMult; vScale = 0.70; }
+    else { orbitW = 0.1; radialW = 1.10; pullMag = CFG.PULL_BASE * 1.30 * finalStormMult; vScale = 1.40; }
 
     let collapse = 0;
     if (dist < collapseStart) {
@@ -214,7 +289,7 @@ const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSE
     let imp = { x: mix.x * pullMag, y: vy, z: mix.z * pullMag };
 
     if (c.hasTag?.("beam")) {
-      let b = CFG.BEAM_PULL * stormMult;
+      let b = CFG.BEAM_PULL * finalStormMult;
       if (dist < CFG.FAR_R) b *= 1.3;
       b = Math.min(b, CFG.PULL_MAX * 1.6);
       imp = { x: full.x * b, y: clamp(full.y * b, CFG.V_DOWN, CFG.V_UP), z: full.z * b };
@@ -234,7 +309,7 @@ const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSE
     }
 
     if (dist < CFG.COLLAPSE_R * 0.8) {
-      const minPull = Math.max(pullMag, 0.32 * stormMult);
+      const minPull = Math.max(pullMag, 0.32 * finalStormMult);
       imp.x = full.x * minPull;
       imp.z = full.z * minPull;
       imp.y = clamp(dy * 0.18, CFG.V_DOWN, CFG.V_UP);
@@ -243,7 +318,6 @@ const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSE
     imp.y = clamp(lerp(st.vy ?? 0, imp.y, CFG.SMOOTH_Y), CFG.V_DOWN, CFG.V_UP);
     st.vy = imp.y;
 
-    // Apply soft-slow factor for tagged/types that should be pulled more weakly
     try {
       const sf = entitySlowFactor(c) ?? 1;
       if (sf !== 1) { imp.x *= sf; imp.y *= sf; imp.z *= sf; }
