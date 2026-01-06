@@ -541,7 +541,7 @@
 					"controller.render.wither_storm": "query.skin_id >= 1"
 				},
 				{
-					"controller.render.wither_storm.far_heads": "(query.skin_id == 1 || query.skin_id == 3)"
+					"controller.render.wither_storm.far_heads": "query.skin_id == 1 || query.skin_id == 3"
 				},
 
 				{
