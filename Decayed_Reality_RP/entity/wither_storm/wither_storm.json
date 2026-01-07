@@ -55,8 +55,15 @@
 				"wither_storm_phase5.4": "geometry.wither_storm_phase5.4",
 				"wither_storm_phase5.5": "geometry.wither_storm_phase5.5",
 
-
-
+				"wither_storm_devour_phase_body": "geometry.wither_storm_devour_phase_body",
+			    "wither_storm_devour_phase0": "geometry.wither_storm_devour_phase0",
+			    "wither_storm_devour_phase1": "geometry.wither_storm_devour_phase1",
+			    "wither_storm_devour_phase2": "geometry.wither_storm_devour_phase2",
+			    "wither_storm_devour_phase3": "geometry.wither_storm_devour_phase3",
+			    "wither_storm_devour_phase4": "geometry.wither_storm_devour_phase4",
+			    "wither_storm_devour_phase5": "geometry.wither_storm_devour_phase5",
+			    "wither_storm_devour_phase6": "geometry.wither_storm_devour_phase6",
+			    "wither_storm_devour_phase7": "geometry.wither_storm_devour_phase7",
 
 				"wither_storm_play_dead": "geometry.wither_storm_play_dead",
 				"wither_storm_severed_left": "geometry.severed_left",
@@ -515,7 +522,10 @@
 				{
 					"controller.render.wither_storm_emissive": "query.skin_id >= 1 && query.health < 600"
 				},
-
+				{
+					"controller.render.wither_storm_phases": "query.skin_id == 1 || query.skin_id == 2"
+				},
+				
 				{
 					"controller.render.wither_storm_phase4.0_damaged": "query.variant >=1 && query.health < 600 && query.skin_id==1"
 				},					
@@ -557,13 +567,46 @@
 				},	
 
 
+				{
+					"controller.render.wither_storm_devour_phases": "query.variant >=16 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phase_body": "query.variant >=16 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phase0": "query.variant >=16 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phase1": "query.variant >=16 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phase2": "query.variant >=17 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phase3": "query.variant >=18 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phase4": "query.variant >=19 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phase5": "query.variant >=20 && query.skin_id==3"
+				},
+
+				{
+					"controller.render.wither_storm_devour_phase6": "query.variant >=21 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phase7": "query.variant >=22 && query.skin_id==3"
+				},
+
+
+
+
+
 
 
 				{
 					"controller.render.ender_dragon_default": "query.skin_id == 0"
-				},
-				{
-					"controller.render.wither_storm": "query.skin_id >= 1"
 				},
 				{
 					"controller.render.wither_storm.far_heads": "query.skin_id == 1 || query.skin_id == 3"

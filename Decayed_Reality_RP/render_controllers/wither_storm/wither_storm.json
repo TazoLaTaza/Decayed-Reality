@@ -1,7 +1,7 @@
 {
 	"format_version": "1.10.0",
 	"render_controllers": {
-		"controller.render.wither_storm": {
+		"controller.render.wither_storm_phases": {
 			"arrays": {
 				"geometries": {
 					"Array.geos": [
@@ -20,14 +20,7 @@
 						"Geometry.wither_storm_phases",
 						"Geometry.wither_storm_play_dead",
 						"Geometry.wither_storm_severed_left", //14
-						"Geometry.wither_storm_severed_right", //15
-						"Geometry.wither_storm_devour_phases",
-						"Geometry.wither_storm_devour_phases",
-						"Geometry.wither_storm_devour_phases",
-						"Geometry.wither_storm_devour_phases",
-						"Geometry.wither_storm_devour_phases",
-						"Geometry.wither_storm_devour_phases",
-						"Geometry.wither_storm_devour_phases"
+						"Geometry.wither_storm_severed_right"
 					]
 				},
 				"textures": {

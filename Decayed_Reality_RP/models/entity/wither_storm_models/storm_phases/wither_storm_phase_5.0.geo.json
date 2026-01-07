@@ -75,7 +75,7 @@
 				{
 					"name": "phase_5.0",
 					"parent": "phases",
-					"pivot": [264.1202, 660.25874, 34.87713],
+					"pivot": [2805.1202, 660.25874, 34.87713],
 					"poly_mesh": {
 						"normalized_uvs": true,
 						"positions": [
