@@ -617,9 +617,6 @@
 				"growthB": {
 					"position": [0, 102, -26]
 				},
-				"phase_5.2": {
-					"scale": 0
-				},
 				"phase_5.3": {
 					"scale": 0
 				},
@@ -672,9 +669,6 @@
 				"growthB": {
 					"position": [51.75, -299, 315],
 					"scale": [1.5825, 1.4, 1]
-				},
-				"phase_5.2": {
-					"scale": 0
 				},
 				"phase_5.3": {
 					"scale": 0

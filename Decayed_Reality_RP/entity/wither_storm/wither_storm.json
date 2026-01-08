@@ -523,7 +523,7 @@
 					"controller.render.wither_storm_emissive": "query.skin_id >= 1 && query.health < 600"
 				},
 				{
-					"controller.render.wither_storm_phases": "query.skin_id == 1 || query.skin_id == 2"
+					"controller.render.wither_storm_phases": "query.skin_id == 1 || query.skin_id == 2 || query.variant ==14 || query.variant ==15"
 				},
 				
 				{
