@@ -380,7 +380,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_closing",
-					"volume": 30.5
+					"volume": 20.5
 				}
 			]
 		},
@@ -404,7 +404,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_near",
-					"volume": 30.8
+					"volume": 20.8
 				}
 			]
 		},
@@ -416,7 +416,7 @@
 			"sounds": [
 				{
 					"name": "sounds/wither_storm/ambience/storm_far",
-					"volume": 30.3,
+					"volume": 20.3,
 					"stream": true
 				}
 			]

@@ -1,53 +1,6 @@
 {
 	"format_version": "1.10.0",
 	"render_controllers": {
-		"controller.render.wither_storm_emissive": {
-			"arrays": {
-				"geometries": {
-					"Array.geos": [
-						"Geometry.default",
-						"Geometry.wither_storm_phase4.0",
-						"Geometry.wither_storm_phase4.1",
-						"Geometry.wither_storm_phase4.2",
-						"Geometry.wither_storm_phase4.3",
-						"Geometry.wither_storm_phase4.4",
-						"Geometry.wither_storm_phase4.5",
-						"Geometry.wither_storm_phase5.0",
-						"Geometry.wither_storm_phase5.1",
-						"Geometry.wither_storm_phase5.2",
-						"Geometry.wither_storm_phase5.3",
-						"Geometry.wither_storm_phase5.4",
-						"Geometry.wither_storm_phase5.5",
-						"Geometry.wither_storm_play_dead",
-						"Geometry.wither_storm_severed_left", //14
-						"Geometry.wither_storm_severed_right", //15
-						"Geometry.wither_storm_devour_phase1",
-						"Geometry.wither_storm_devour_phase2",
-						"Geometry.wither_storm_devour_phase3",
-						"Geometry.wither_storm_devour_phase4",
-						"Geometry.wither_storm_devour_phase5",
-						"Geometry.wither_storm_devour_phase6",
-						"Geometry.wither_storm_devour_phase7"
-					]
-				}
-			},
-			"geometry": "array.geos[query.variant]",
-			"light_color_multiplier": "query.hurt_time > 0 ? 0.5 : (0.8 + (0.5 * query.death_ticks))",
-			"materials": [
-				{
-					"*": "Material.storm_emissive"
-				}
-			],
-			"textures": [
-				"Texture.wither_storm_emissive"
-			],
-			"is_hurt_color": {
-				"r": 0,
-				"g": 0,
-				"b": 0,
-				"a": 0
-			}
-		},
 		"controller.render.wither_storm.far_heads_emissive": {
 			"geometry": "Geometry.far",
 			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (0.8 + (0.5 * query.death_ticks))",

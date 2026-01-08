@@ -31,6 +31,8 @@
 				"devour_pulsate": "textures/entity/wither_storm_body/devour_wither_storm_pulsate",
 				"devour_wither_storm_day": "textures/entity/wither_storm_body/devour_wither_storm_day",
 				"devour_wither_storm_night": "textures/entity/wither_storm_body/devour_wither_storm_night",
+				"devour_wither_storm_day_no_emissive": "textures/entity/wither_storm_body/devour_wither_storm_day_no_emissive",
+				"devour_wither_storm_night_no_emissive": "textures/entity/wither_storm_body/devour_wither_storm_night_no_emissive",
 				"vortex": "textures/entity/wither_storm_body/vortex"
 			},
 			"geometry": {
@@ -55,6 +57,8 @@
 				"wither_storm_phase5.4": "geometry.wither_storm_phase5.4",
 				"wither_storm_phase5.5": "geometry.wither_storm_phase5.5",
 
+				"wither_storm_devour_phases": "geometry.wither_storm_devour_phases",
+				"wither_storm_devour_phases_emissive": "geometry.wither_storm_devour_phases_emissive",
 				"wither_storm_devour_phase_body": "geometry.wither_storm_devour_phase_body",
 			    "wither_storm_devour_phase0": "geometry.wither_storm_devour_phase0",
 			    "wither_storm_devour_phase1": "geometry.wither_storm_devour_phase1",
@@ -68,7 +72,6 @@
 				"wither_storm_play_dead": "geometry.wither_storm_play_dead",
 				"wither_storm_severed_left": "geometry.severed_left",
 				"wither_storm_severed_right": "geometry.severed_right",
-				"wither_storm_devour_phases": "geometry.wither_storm_devour_phases",
 				"far": "geometry.wither_storm_head.far",
 				"far_beams": "geometry.wither_storm_head.far_beams"
 			},
@@ -358,29 +361,7 @@
 
 
 					{
-						"damage_state1": "query.health < 900"
-					},
-					{
-						"damage_state2": "query.health < 870"
-					},
-					{
-						"damage_state3": "query.health < 840"
-					},
-					{
-						"damage_state4": "query.health < 840"
-					},
-
-					{
-						"damage_state5": "query.health < 650"
-					},
-					{
-						"damage_state6": "query.health < 500"
-					},
-					{
-						"damage_state7": "query.health < 350"
-					},
-					{
-						"damage_state8": "query.health < 250"
+						"c_wither_storm_damage_states": "query.health < 950"
 					}
 
 				],
@@ -388,6 +369,7 @@
 			},
 			"animations": {
 				"c_wither_storm_phases": "controller.animation.wither_storm_phases",
+				"c_wither_storm_damage_states": "controller.animation.wither_storm_damage_states",
 				"tentacle_attacks_c": "controller.animation.wither_storm.tentacle_attacks",
 				"c_storm_sfx": "controller.animation.wither_storm_ambience",
 				"c_wither_storm_main": "controller.animation.wither_storm.main",
@@ -520,23 +502,26 @@
 					"controller.render.wither_storm.far_heads_beams": "(query.skin_id == 1 || query.skin_id == 3)"
 				},
 				{
-					"controller.render.wither_storm_emissive": "query.skin_id >= 1 && query.health < 600"
+					"controller.render.wither_storm_phases": "query.skin_id == 1 || query.skin_id == 2"
 				},
 				{
-					"controller.render.wither_storm_phases": "query.skin_id == 1 || query.skin_id == 2 || query.variant ==14 || query.variant ==15"
+					"controller.render.wither_storm_phases_emissive": "query.skin_id == 2"
 				},
-				
+				{
+					"controller.render.wither_storm_phases_severeds": "query.variant ==14 || query.variant ==15"
+				},
 				{
 					"controller.render.wither_storm_phase4.0_damaged": "query.variant >=1 && query.health < 600 && query.skin_id==1"
-				},					
+				},			
+
 				{
-					"controller.render.wither_storm_phase4.0": "query.variant >=1 && query.health > 500 && query.skin_id==1"
+					"controller.render.wither_storm_phase4.0": "query.variant >=1 && query.health > 600 && query.skin_id==1"
 				},		
 				{
 					"controller.render.wither_storm_phase4.1": "query.variant ==2 && query.skin_id==1"
 				},		
 				{
-					"controller.render.wither_storm_phase4.2": "query.variant >=3 && query.skin_id==1"
+					"controller.render.wither_storm_phase4.2": "( query.variant ==3 || query.variant >=5 ) && query.skin_id==1"
 				},	
 				{
 					"controller.render.wither_storm_phase4.3": "query.variant ==4 && query.skin_id==1"
@@ -551,13 +536,13 @@
 					"controller.render.wither_storm_phase5.0": "(query.variant ==7 || query.variant ==8 || query.variant ==9 || query.variant ==10) && query.skin_id==1"
 				},		
 				{
-					"controller.render.wither_storm_phase5.1": "(query.variant ==8 || query.variant ==9 || query.variant ==11) && query.skin_id==1"
+					"controller.render.wither_storm_phase5.1": "(query.variant ==8 || query.variant ==9 || query.variant >=11) && query.skin_id==1"
 				},		
 				{
 					"controller.render.wither_storm_phase5.2": "(query.variant ==9 || query.variant ==10) && query.skin_id==1"
 				},	
 				{
-					"controller.render.wither_storm_phase5.3": "query.variant ==10 && query.skin_id==1"
+					"controller.render.wither_storm_phase5.3": "query.variant >=10 && query.skin_id==1"
 				},	
 				{
 					"controller.render.wither_storm_phase5.4": "query.variant ==11 && query.skin_id==1"
@@ -569,6 +554,9 @@
 
 				{
 					"controller.render.wither_storm_devour_phases": "query.variant >=16 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phases_emissive": "query.variant >=16 && query.skin_id==3"
 				},
 				{
 					"controller.render.wither_storm_devour_phase_body": "query.variant >=16 && query.skin_id==3"

@@ -378,9 +378,6 @@
 				"phase_damage": {
 					"scale": 0
 				},
-				"phase_4.2": {
-					"scale": 0
-				},
 				"phase_4.3": {
 					"scale": 0
 				},
@@ -426,9 +423,6 @@
 					"scale": 0
 				},
 				"phase_damage": {
-					"scale": 0
-				},
-				"phase_4.2": {
 					"scale": 0
 				},
 				"phase_4.3": {
@@ -485,9 +479,6 @@
 				"phase_damage": {
 					"scale": 0
 				},
-				"phase_4.2": {
-					"scale": 0
-				},
 				"phase_4.3": {
 					"scale": 0
 				},
@@ -542,9 +533,6 @@
 				"phase_damage": {
 					"scale": 0
 				},
-				"phase_4.2": {
-					"scale": 0
-				},
 				"phase_4.3": {
 					"scale": 0
 				},
@@ -596,9 +584,6 @@
 				"phase_damage": {
 					"scale": 0
 				},
-				"phase_4.2": {
-					"scale": 0
-				},
 				"phase_4.3": {
 					"scale": 0
 				},
@@ -644,9 +629,6 @@
 					"scale": 0
 				},
 				"phase_damage": {
-					"scale": 0
-				},
-				"phase_4.2": {
 					"scale": 0
 				},
 				"phase_4.3": {

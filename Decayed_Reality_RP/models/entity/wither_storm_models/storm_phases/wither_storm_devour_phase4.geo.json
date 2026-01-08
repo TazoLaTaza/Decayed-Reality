@@ -340,7 +340,7 @@
 				{
 					"name": "devour_phase4",
 					"parent": "phases",
-					"pivot": [-46, 0, 0],
+					"pivot": [-2535, 0, 0],
 					"poly_mesh": {
 						"normalized_uvs": true,
 						"positions": [

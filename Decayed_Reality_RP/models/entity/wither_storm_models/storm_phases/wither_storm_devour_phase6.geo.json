@@ -356,12 +356,12 @@
 				{
 					"name": "devour_phase6",
 					"parent": "phases",
-					"pivot": [-46, 0, 0]
+					"pivot": [-1834, 0, 0]
 				},
 				{
 					"name": "acurrate_growth2",
 					"parent": "devour_phase6",
-					"pivot": [-46, 0, 0],
+					"pivot": [-3888, 0, 0],
 					"poly_mesh": {
 						"normalized_uvs": true,
 						"positions": [

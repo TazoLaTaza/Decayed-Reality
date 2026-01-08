@@ -264,16 +264,6 @@
 						"main_wither_storm"
 					]
 				},
-				"minecraft:spell_effects": {
-					"add_effects": [
-						{
-							"effect": "regeneration",
-							"duration": 999999,
-							"amplifier": 5,
-							"visible": false
-						}
-					]
-				},
 				"minecraft:health": {
 					"value": 1048,
 					"max": 1048,
@@ -283,8 +273,8 @@
 					"value": 1
 				},
 				"minecraft:collision_box": {
-					"width": 0,
-					"height": 0
+					"width": 4,
+					"height": 4
 				},
 				"minecraft:on_death": {
 					"event": "decayed:death",
