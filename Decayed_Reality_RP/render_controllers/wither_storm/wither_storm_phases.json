@@ -773,7 +773,7 @@
 					"flesh_growth2": "query.health < 800 || query.variant ==16"
 				},
 				{
-					"emissive2": "query.health < 800"
+					"emissive2": "query.health < 800 || query.variant ==16"
 				},
 				{
 					"flesh": "true"

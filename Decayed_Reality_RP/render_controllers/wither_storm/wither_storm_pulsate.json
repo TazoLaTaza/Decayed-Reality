@@ -41,7 +41,7 @@
 				"Texture.devour_pulsate"
 			],
 			"ignore_lighting": false,
-			"light_color_multiplier": "query.hurt_time > 0 ? 1 : (1.0 + (1.9 * variable.heart_alpha))",
+			"light_color_multiplier": "query.hurt_time > 0 ? 1 : (1.0 + (2.5 * variable.heart_alpha))",
 			"overlay_color": {
 				"r": 1.0,
 				"g": 0.5,

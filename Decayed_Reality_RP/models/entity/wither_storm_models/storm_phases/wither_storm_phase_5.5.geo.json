@@ -45,7 +45,7 @@
 				{
 					"name": "phases",
 					"parent": "main_body",
-					"pivot": [16.443, -12.1472, 59.28]
+					"pivot": [1640.443, -12.1472, 59.28]
 				},
 				{
 					"name": "phase_4.1",
@@ -119,7 +119,12 @@
 				{
 					"name": "phase_5.5",
 					"parent": "phases",
-					"pivot": [6470.118, -12.3972, 56.405],
+					"pivot": [6470.118, -12.3972, 56.405]
+				},
+				{
+					"name": "offset",
+					"parent": "phase_5.5",
+					"pivot": [3744, 0, 0],
 					"poly_mesh": {
 						"normalized_uvs": true,
 						"positions": [

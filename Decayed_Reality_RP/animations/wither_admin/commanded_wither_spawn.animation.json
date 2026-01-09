@@ -3165,6 +3165,11 @@
 		"animation.wither_storm.debris_ambience": {
 			"loop": true,
 			"animation_length": 8,
+			"bones": {
+				"Tentacle_3": {
+					"position": [0, 0, 53]
+				}
+			},
 			"sound_effects": {
 				"0.0": {
 					"effect": "debris"

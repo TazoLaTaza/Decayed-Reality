@@ -5,7 +5,7 @@
 			"identifier": "minecraft:ender_dragon",
 			"materials": {
 				"default": "storm_body_far",
-				"storm_body_near": "storm_body",
+				"storm_body_near": "entity_emissive_alpha",
 
 				"storm_emissive": "entity_emissive_alpha",
 				"wither_storm_pulsate": "storm_heartbeat",
@@ -502,10 +502,10 @@
 					"controller.render.wither_storm.far_heads_beams": "(query.skin_id == 1 || query.skin_id == 3)"
 				},
 				{
-					"controller.render.wither_storm_phases": "query.skin_id == 1 || query.skin_id == 2"
+					"controller.render.wither_storm_phases": "query.skin_id == 1"
 				},
 				{
-					"controller.render.wither_storm_phases_emissive": "query.skin_id == 2"
+					"controller.render.wither_storm_phases_play_dead": "query.skin_id == 2"
 				},
 				{
 					"controller.render.wither_storm_phases_severeds": "query.variant ==14 || query.variant ==15"

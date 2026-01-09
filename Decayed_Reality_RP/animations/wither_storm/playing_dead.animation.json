@@ -2146,7 +2146,8 @@
 					"position": [-2.8, -5, 8]
 				},
 				"flesh_body": {
-					"rotation": [0, -40, 0]
+					"rotation": [0, -40, 0],
+					"position": [0, 0, 0]
 				},
 				"debris_devour": {
 					"scale": 0

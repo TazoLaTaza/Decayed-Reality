@@ -20,6 +20,9 @@
 					}
 				]
 			},
+			"minecraft:tick_world": {
+				"never_despawn": true
+			},
 			"minecraft:nameable": {
 				"allow_name_tag_renaming": true,
 				"always_show": false
