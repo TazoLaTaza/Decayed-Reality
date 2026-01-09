@@ -562,7 +562,7 @@
 					"controller.render.wither_storm_devour_phase_body": "query.variant >=16 && query.skin_id==3"
 				},
 				{
-					"controller.render.wither_storm_devour_phase0": "query.variant >=16 && query.skin_id==3"
+					"controller.render.wither_storm_devour_phase0": "query.variant >=17 && query.health > 800 && query.skin_id==3"
 				},
 				{
 					"controller.render.wither_storm_devour_phase1": "query.variant >=16 && query.skin_id==3"
