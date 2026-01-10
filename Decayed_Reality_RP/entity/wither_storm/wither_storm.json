@@ -6,7 +6,7 @@
 			"materials": {
 				"default": "storm_body_far",
 				"storm_body_near": "entity_emissive_alpha",
-
+				"storm_body_alphatest": "entity_alphatest",
 				"storm_emissive": "entity_emissive_alpha",
 				"wither_storm_pulsate": "storm_heartbeat",
 				"debris_vortex": "beacon_beam_transparent",
@@ -58,6 +58,7 @@
 				"wither_storm_phase5.5": "geometry.wither_storm_phase5.5",
 
 				"wither_storm_devour_phases": "geometry.wither_storm_devour_phases",
+				"wither_storm_devour_phases_belly": "geometry.wither_storm_devour_phases_belly",
 				"wither_storm_devour_phases_emissive": "geometry.wither_storm_devour_phases_emissive",
 				"wither_storm_devour_phase_body": "geometry.wither_storm_devour_phase_body",
 			    "wither_storm_devour_phase0": "geometry.wither_storm_devour_phase0",
@@ -533,13 +534,13 @@
 					"controller.render.wither_storm_phase4.5": "query.variant ==6 && query.skin_id==1"
 				},	
 				{
-					"controller.render.wither_storm_phase5.0": "(query.variant ==7 || query.variant ==8 || query.variant ==9 || query.variant ==10) && query.skin_id==1"
+					"controller.render.wither_storm_phase5.0": "(query.variant ==7 || query.variant ==8 || query.variant ==9 || query.variant ==10  || query.variant ==12) && query.skin_id==1"
 				},		
 				{
 					"controller.render.wither_storm_phase5.1": "(query.variant ==8 || query.variant ==9 || query.variant >=11) && query.skin_id==1"
 				},		
 				{
-					"controller.render.wither_storm_phase5.2": "(query.variant ==9 || query.variant ==10) && query.skin_id==1"
+					"controller.render.wither_storm_phase5.2": "(query.variant ==9 || query.variant >=10) && query.skin_id==1"
 				},	
 				{
 					"controller.render.wither_storm_phase5.3": "query.variant >=10 && query.skin_id==1"
@@ -554,6 +555,9 @@
 
 				{
 					"controller.render.wither_storm_devour_phases": "query.variant >=16 && query.skin_id==3"
+				},
+				{
+					"controller.render.wither_storm_devour_phases_belly": "query.variant >=16 && query.skin_id==3"
 				},
 				{
 					"controller.render.wither_storm_devour_phases_emissive": "query.variant >=16 && query.skin_id==3"
@@ -606,8 +610,23 @@
 				{
 					"controller.render.wither_storm_reactivate": "query.is_angry && query.skin_id==2"
 				},
+
+				{
+					"controller.render.wither_storm_phase4.0_damaged_pulsate": "query.variant >=1 && query.health < 600 && query.skin_id==1"
+				},	
+
 				{
 					"controller.render.wither_storm_pulsate": "query.is_angry && query.skin_id >= 1"
+				},
+
+				{
+					"controller.render.wither_storm_devour_phases_belly_pulsate": "query.variant >=16 && query.skin_id==3  && query.health < 950"
+				},
+				{
+					"controller.render.wither_storm_devour_phase1_pulsate": "query.variant >=16 && query.skin_id==3 && query.health < 950"
+				},
+				{
+					"controller.render.wither_storm_devour_phase_body_pulsate": "query.variant >=16 && query.skin_id==3 && query.health < 950"
 				},
 				{
 					"controller.render.wither_storm_vortex": "query.mark_variant >= 1"

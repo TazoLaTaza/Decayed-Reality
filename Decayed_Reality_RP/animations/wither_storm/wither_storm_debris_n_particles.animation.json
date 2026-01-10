@@ -1652,6 +1652,12 @@
 				},
 				"phase_5.5": {
 					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
 				}
 			}
 		},
@@ -1747,7 +1753,7 @@
 				"bellyA": {
 					"scale": 0
 				},
-				"Body": {
+				"body": {
 					"scale": 1
 				},
 				"Tentacle_6": {
@@ -1854,6 +1860,27 @@
 				},
 				"part_01_3": {
 					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"growthC": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
 				}
 			}
 		},
@@ -1953,7 +1980,9 @@
 					"scale": 1
 				},
 				"Tentacle_6": {
-					"rotation": [0, -15, 0]
+					"rotation": [0, -15, 0],
+					"position": [0, -101, -111],
+					"scale": 0
 				},
 				"cluster_rings": {
 					"position": [-57, 253, 0]
@@ -2001,7 +2030,8 @@
 					"scale": 0
 				},
 				"Tentacle_4": {
-					"rotation": [0, -27.5, 0]
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, -78]
 				},
 				"Tentacle_3": {
 					"rotation": [0, -25, 0],
@@ -2041,6 +2071,18 @@
 					"scale": 0
 				},
 				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
 					"scale": 0
 				}
 			}

@@ -54,7 +54,49 @@
 				"a": 0
 			}
 		},
-				"controller.render.wither_storm_phase4.0": {
+		"controller.render.wither_storm_phase4.0_damaged_pulsate": {
+			"textures": [
+				"Texture.devour_pulsate"
+			],
+			"geometry": "geometry.wither_storm_phase4.0_damaged",
+			"part_visibility": [
+				{
+					"emissive": "true"
+				},
+			    {
+					"flesh": "false"
+				},
+			    {
+					"tail": "false"
+				}
+			],
+"light_color_multiplier": 
+"query.hurt_time > 0 ? 0.1 : (1.0 + (2.5 * variable.heart_alpha) + (0.5 * query.death_ticks))",
+			"materials": [
+				{
+					"*": "Material.wither_storm_pulsate"
+				}
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.2 * variable.heart_alpha)"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm_phase4.0": {
 			"arrays": {
 				"textures": {
 					"array.day": [
@@ -717,6 +759,93 @@
 				"a": 0
 			}
 		},
+		"controller.render.wither_storm_devour_phases_belly": {
+			"arrays": {
+				"textures": {
+					"array.day": [
+						"texture.default",
+						"texture.wither_storm_day",
+						"texture.dead_wither_storm_day",
+						"texture.devour_wither_storm_day"
+					],
+					"array.night": [
+						"texture.default",
+						"texture.wither_storm_night",
+						"texture.dead_wither_storm_night",
+						"texture.devour_wither_storm_night"
+					]
+				}
+			},
+			"geometry": "geometry.wither_storm_devour_phases_belly",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+                { "*": "Material.storm_emissive" }
+			],
+			"textures": [
+                          "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.night[query.skin_id] : array.day[query.skin_id]"
+
+
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm_devour_phases_belly_pulsate": {
+			"textures": [
+				"Texture.devour_pulsate"
+			],
+			"geometry": "geometry.wither_storm_devour_phases_belly",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+"light_color_multiplier": 
+"query.hurt_time > 0 ? 0.1 : (1.0 + (2.5 * variable.heart_alpha) + (0.5 * query.death_ticks))",
+			"materials": [
+				{
+					"*": "Material.wither_storm_pulsate"
+				}
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.2 * variable.heart_alpha)"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
 		"controller.render.wither_storm_devour_phases_emissive": {
 			"textures": [
 				"texture.wither_storm_emissive"
@@ -825,6 +954,63 @@
 				"a": 0
 			}
 		},
+		"controller.render.wither_storm_devour_phase_body_pulsate": {
+			"textures": [
+				"Texture.devour_pulsate"
+			],
+			"geometry": "geometry.wither_storm_devour_phase_body",
+			"part_visibility": [
+				{
+					"flesh_growth2": "false"
+				},
+				{
+					"emissive2": "query.health < 800 || query.variant ==16"
+				},
+				{
+					"flesh": "false"
+				},
+				{
+					"emissive": "true"
+				},
+				{
+					"debris_ringA": "false"
+				},
+				{
+					"debris_ringB": "false"
+				},
+				{
+					"debris_ringC": "false"
+				},
+				{
+					"debris_ringD": "false"
+				}
+			],
+"light_color_multiplier": 
+"query.hurt_time > 0 ? 0.1 : (1.0 + (2.5 * variable.heart_alpha) + (0.5 * query.death_ticks))",
+			"materials": [
+				{
+					"*": "Material.wither_storm_pulsate"
+				}
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.2 * variable.heart_alpha)"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
 		"controller.render.wither_storm_devour_phase0": {
 			"arrays": {
 				"textures": {
@@ -915,6 +1101,45 @@
 				"g": 0.5,
 				"b": 1.0,
 				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm_devour_phase1_pulsate": {
+			"textures": [
+				"Texture.devour_pulsate"
+			],
+			"geometry": "geometry.wither_storm_devour_phase1",
+			"part_visibility": [
+				{
+					"emissive": "true"
+				},
+				{
+					"flesh": "false"
+				}
+			],
+"light_color_multiplier": 
+"query.hurt_time > 0 ? 0.1 : (1.0 + (2.5 * variable.heart_alpha) + (0.5 * query.death_ticks))",
+			"materials": [
+				{
+					"*": "Material.wither_storm_pulsate"
+				}
+			],
+			"overlay_color": {
+				"r": 1.0,
+				"g": 0.5,
+				"b": 1.0,
+				"a": "query.hurt_time > 0 ? 0.1 : (0.2 * variable.heart_alpha)"
 			},
 			"is_hurt_color": {
 				"r": 1,
