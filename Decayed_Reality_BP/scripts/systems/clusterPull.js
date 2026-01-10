@@ -128,10 +128,6 @@ system.runInterval(() => {
           stormMult = 2.5;
           vortexY = sLoc.y - 0.5;
           radiusMult = CFG.WITHER_RADIUS_MULT;
-        } else if (storm.typeId === "decayed:storm_head") {
-          stormMult = 3.0; 
-          vortexY = sLoc.y;
-          radiusMult = 1.2; // Slightly larger than commanded wither
         }
       } catch {}
       
