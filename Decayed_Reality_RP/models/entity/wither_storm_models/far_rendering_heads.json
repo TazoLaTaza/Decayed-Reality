@@ -13,7 +13,7 @@
 			"bones": [
 				{
 					"name": "wither_storm",
-					"pivot": [-14, 0, 26]
+					"pivot": [0, 0, 0]
 				},
 				{
 					"name": "wither_storm_head1",

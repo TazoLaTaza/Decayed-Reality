@@ -35088,11 +35088,8 @@
 						"15.0": [74.37717, 202.61367, 0]
 					}
 				},
-				"wither_storm_head1": {
-					"position": [-5, -23, 2]
-				},
-				"wither_storm_head3": {
-					"position": [-8, 0, 0]
+				"storm_devour_body": {
+					"position": [28.5, 15, -37]
 				}
 			},
 			"sound_effects": {
