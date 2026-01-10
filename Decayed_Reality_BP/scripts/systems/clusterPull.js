@@ -106,9 +106,8 @@ system.runInterval(() => {
       catch { return false; }
   });
   const commanded = cache.commandedWithers || [];
-  const heads = cache.stormHeads || [];
 
-  const sources = getVortexSources(storms, commanded, heads);
+  const sources = getVortexSources(storms, commanded);
   if (!sources) return;
 
   // Pre-calculate source data to avoid property access in the tight loop

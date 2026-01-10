@@ -565,7 +565,7 @@ system.runInterval(() => {
   for (const w of cws) {
     if (!w?.isValid?.()) continue;
     const mark = getMark(w);
-    if (mark < 26) continue;
+    if (mark < 30) continue;
     const id = w.id,
       ok = cmdOk.get(id) || 0;
     if (tick < ok) continue;

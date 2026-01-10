@@ -38,6 +38,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:tp_storm") {
         source.runCommand("tp @e[type=ender_dragon] @p");
+        source.runCommand("tp @e[type=decayed:storm_head] @p");
         source.runCommand("tp @e[type=decayed:commanded_wither] @p");
     }
 });

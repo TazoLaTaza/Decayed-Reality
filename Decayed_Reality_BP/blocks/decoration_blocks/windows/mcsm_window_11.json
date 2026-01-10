@@ -9,6 +9,9 @@
                     false,
                     true
                 ]
+            },
+            "menu_category": {
+                "category": "construction"
             }
         },
         "components": {

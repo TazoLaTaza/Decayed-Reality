@@ -16,6 +16,9 @@
                     ],
                     "y_rotation_offset": 0
                 }
+            },
+            "menu_category": {
+                "category": "items"
             }
         },
         "components": {

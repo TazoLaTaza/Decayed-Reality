@@ -142,8 +142,7 @@
 				],
 				"15.0": [
 					"/execute as @a run music stop 3",
-					"/execute at @a run music queue music.tension_far_twisted_order 1 5 play_once",
-					"/setblock ~ ~8 ~-1 air"
+					"/execute at @a run music queue music.tension_far_twisted_order 1 5 play_once"
 				]
 			},
 			"animation_length": 15.1,

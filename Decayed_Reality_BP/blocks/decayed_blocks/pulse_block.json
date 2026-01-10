@@ -2,7 +2,10 @@
     "format_version": "1.21.40",
     "minecraft:block": {
         "description": {
-            "identifier": "decayed:pulse"
+            "identifier": "decayed:pulse",
+            "menu_category": {
+                "category": "nature"
+            }
         },
         "components": {
             "minecraft:display_name": "Pulse Block",

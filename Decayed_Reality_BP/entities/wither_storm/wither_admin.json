@@ -809,7 +809,7 @@
 					{
 						"queue_command": {
 							"command": [
-								"scoreboard objectives add smallWitherGrowth dummy WitherstormGrowth",
+                                "tp @s ~~~ facing @p",
 						        "playsound mob.wither_storm.evolve @a[rm=100]",
 				                "weather thunder 1"
 							]

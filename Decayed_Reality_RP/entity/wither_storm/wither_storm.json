@@ -362,7 +362,7 @@
 
 
 					{
-						"c_wither_storm_damage_states": "query.health < 950"
+						"c_wither_storm_damage_states": "query.skin_id>=1"
 					}
 
 				],

@@ -36484,7 +36484,7 @@
 							"lerp_mode": "catmullrom"
 						}
 					},
-					"position": [0, 0, -30]
+					"position": [0, 0, -56]
 				},
 				"part_01_38": {
 					"rotation": {
@@ -38163,7 +38163,8 @@
 							"post": [113.05219, -45.46146, 49.52143],
 							"lerp_mode": "catmullrom"
 						}
-					}
+					},
+					"position": [0, 0, -52]
 				},
 				"part_01_38": {
 					"rotation": {

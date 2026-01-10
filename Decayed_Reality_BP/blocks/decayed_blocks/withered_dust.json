@@ -28,6 +28,9 @@
                     false,
                     true
                 ]
+            },
+            "menu_category": {
+                "category": "nature"
             }
         },
         "components": {

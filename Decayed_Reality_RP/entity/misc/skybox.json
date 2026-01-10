@@ -13,10 +13,14 @@
 				"default": "geometry.skybox"
 			},
 			"animations": {
-				"move": "animation.skybox.move"
+				"move": "animation.skybox.move",
+				"exit": "animation.skybox.exit"
 			},
 			"scripts": {
 				"animate": [
+					{
+						"exit": "query.camera_distance_range_lerp(55, 70) > 0.001"
+					},
 					"move"
 				]
 			},

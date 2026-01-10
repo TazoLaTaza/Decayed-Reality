@@ -6,6 +6,7 @@ const STORM_REGEN_INTERVAL = 180; // once per second
 const STORM_REGEN_AMOUNT = 5;
 
 system.runInterval(() => {
+  
   const dragons = cache.dragons || [];
   if (!dragons.length) return;
 
@@ -74,7 +75,8 @@ function stepYaw(currentYaw, targetYaw, stepDeg) {
 const SIDE_TICK_INTERVAL = 2;
 
 // amplitudes are fine; keep “alive” but not chaotic
-const SIDE_AMP = { x: 10, y: 3.5, z: 10 };
+const SIDE_AMP = { x: 18, y: 4, z: 15 };
+const SIDE_BIAS = 22; // push dragons further to their respective sides
 function getSideOrbitState(dragon) {
   let st = sideOrbitState.get(dragon);
   if (st) return st;
@@ -114,16 +116,19 @@ system.runInterval(() => {
     // skip states that should not be controlled
     if (d.hasTag("devour") || d.hasTag("splitted") || d.hasTag("rage")) continue;
 
-    const originEnt = isR ? rightBase : leftBase;
+    const originEnt = isR ? leftBase : rightBase;
     if (!originEnt || !originEnt.isValid?.()) continue;
 
     const st = getSideOrbitState(d);
     const ox = Math.sin(st.px) * SIDE_AMP.x;
     const oy = Math.sin(st.py) * SIDE_AMP.y;
     const oz = Math.sin(st.pz) * SIDE_AMP.z;
+    
+    // Add lateral bias to keep side dragons further away from center
+    const lateralBias = isR ? SIDE_BIAS : -SIDE_BIAS;
 
     const origin = originEnt.location;
-    const targetPos = { x: origin.x + ox, y: origin.y + oy, z: origin.z + oz };
+    const targetPos = { x: origin.x + ox + lateralBias, y: origin.y + oy, z: origin.z + oz };
 
     try {
       // keep them visually “aimed” at the storm direction helper if available
@@ -142,10 +147,6 @@ system.runInterval(() => {
     st.pz += st.fz;
   }
 }, SIDE_TICK_INTERVAL);
-
-// ======================================================
-//                 2) WAVE MOTION (UNIFIED)
-// ======================================================
 
 const ROT_FACTOR = 0.07;
 const STRETCH = 6;

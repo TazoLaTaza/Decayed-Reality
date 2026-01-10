@@ -13,6 +13,12 @@
             },
             {
                 "item": "minecraft:iron_chestplate"
+            },
+            {
+                "item": "minecraft:diamond"
+            },
+            {
+                "item": "minecraft:ender_pearl"
             }
         ],
         "result": {

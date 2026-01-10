@@ -9,6 +9,9 @@
                         "minecraft:block_face"
                     ]
                 }
+            },
+            "menu_category": {
+                "category": "nature"
             }
         },
         "permutations": [
