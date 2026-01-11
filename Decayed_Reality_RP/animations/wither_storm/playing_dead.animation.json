@@ -9123,6 +9123,15 @@
 						"0.0": [0, 0, 0],
 						"2.625": [57.96, 0, 0]
 					}
+				},
+				"glow_locator_beam": {
+					"position": [0, -9999, 0]
+				},
+				"glow_locator_beam2": {
+					"position": [0, -9999, 0]
+				},
+				"glow_locator_beam3": {
+					"position": [0, -9999, 0]
 				}
 			},
 			"sound_effects": {
@@ -9731,6 +9740,15 @@
 						"0.625": [0, 0, 0],
 						"0.6667": [1, 1, 1]
 					}
+				},
+				"glow_locator_beam": {
+					"position": [0, -9999, 0]
+				},
+				"glow_locator_beam2": {
+					"position": [0, -9999, 0]
+				},
+				"glow_locator_beam3": {
+					"position": [0, -9999, 0]
 				}
 			}
 		},
@@ -14379,6 +14397,15 @@
 						"0.0417": [-47.5, 0, 0],
 						"2.5": [-47.5, 0, 0]
 					}
+				},
+				"glow_locator_beam": {
+					"position": [0, -9999, 0]
+				},
+				"glow_locator_beam2": {
+					"position": [0, -9999, 0]
+				},
+				"glow_locator_beam3": {
+					"position": [0, -9999, 0]
 				}
 			},
 			"sound_effects": {

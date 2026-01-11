@@ -81,7 +81,7 @@ const SIDE_TICK_INTERVAL = 2;
 
 // amplitudes are fine; keep “alive” but not chaotic
 const SIDE_AMP = { x: 26, y: 12, z: 25 };
-const SIDE_BIAS = -18; // push dragons further to their respective sides
+const SIDE_BIAS = -14; // push dragons further to their respective sides
 function getSideOrbitState(dragon) {
   let st = sideOrbitState.get(dragon);
   if (st) return st;
@@ -189,11 +189,11 @@ const obstructionCache = new Map(); // entityId -> boolean (isStalking)
 
 const MAX_DISTANCE = 120;
 const STOP_DISTANCE = 50;           // IMPORTANT: now enforced in XZ plane
-const ROAM_RADIUS = 55;             // orbit radius inside stop distance
+const ROAM_RADIUS = 125;             // orbit radius inside stop distance
 const ROAM_SPEED = 0.0002;           // tangential speed (reduced for slower orbit)
 const ROAM_RADIAL_CORR = 0.03;      // how strongly it “snaps” back to ROAM_RADIUS
 const MOVE_AMOUNT = 0.26;
-const ROTATION_SPEED = 0.3;         // degrees per tick
+const ROTATION_SPEED = 0.2;        // degrees per tick (much slower rotation)
 const PURSUE_TICK_INTERVAL = 1;
 const RAGE_STOP_DISTANCE = 100;
 
@@ -383,9 +383,13 @@ system.runInterval(() => {
     // DYNAMIC STOP DISTANCE
     const currentStopDist = STOP_DISTANCE;
 
-    // IMPORTANT FIX: STOP_DISTANCE now works in XZ only (vertical won't break it)
+    // IMPORTANT FIX: STOP_DISTANCE now works in XZ only 
     const d2xz = distSqXZ(mLoc, tLoc);
     const distXZ = Math.sqrt(d2xz);
+
+    // Orbit direction: changes periodically for unpredictability
+    // Define BEFORE the if so it's available for both approach AND roam sections
+    // Change direction every 60-120 seconds (1200-2400 ticks) using 1800 ticks as middle ground
 
     const rot = mover.getRotation();
     const pitch = rot.x;
@@ -467,6 +471,12 @@ system.runInterval(() => {
       continue;
     }
 
+    // Orbit direction: changes periodically for unpredictability
+    // DEFINE OUTSIDE the if so it's available for both approach AND roam sections
+    // Change direction every 90 seconds (1800 ticks)
+    const orbitWave = Math.sin(system.currentTick / 1800 + hash01(mover.id + "_orbit_dir") * Math.PI * 2);
+    const orbitDir = orbitWave > 0 ? 1 : -1;
+
     // ---------------------------------------
     // OUTSIDE STOP_DISTANCE: approach
     // ---------------------------------------
@@ -488,12 +498,6 @@ system.runInterval(() => {
           } catch {}
           continue;
       }
-
-      // Orbit direction: changes periodically for unpredictability
-      // Define OUTSIDE the if so it's available for both approach AND roam sections
-      // Change direction every 60-120 seconds (1200-2400 ticks) using 1800 ticks as middle ground
-      const orbitWave = Math.sin(system.currentTick / 1800 + hash01(mover.id + "_orbit_dir") * Math.PI * 2);
-      const orbitDir = orbitWave > 0 ? 1 : -1;
 
       let scale = (distXZ - currentStopDist) / (MAX_DISTANCE - currentStopDist);
       scale = clamp(scale, 0, 1);
@@ -542,9 +546,10 @@ system.runInterval(() => {
 
       // PURSUIT OFFSET with counterclockwise support
       // Left/Right offset (lateral)
+      // Much slower rotation (6000 ticks = ~5 minutes per full cycle)
       const pursuitWave = Math.sin(system.currentTick / 3000 + hash01(mover.id + "_pursuit") * Math.PI * 2);
-      const pursuitOffsetX = lx * 0.05 * pursuitWave * orbitDir;
-      const pursuitOffsetZ = lz * 0.05 * pursuitWave * orbitDir;
+      const pursuitOffsetX = lx * 0.12 * pursuitWave * orbitDir;
+      const pursuitOffsetZ = lz * 0.12 * pursuitWave * orbitDir;
 
       const finalMoveX = moveX + pursuitOffsetX;
       const finalMoveZ = moveZ + pursuitOffsetZ;

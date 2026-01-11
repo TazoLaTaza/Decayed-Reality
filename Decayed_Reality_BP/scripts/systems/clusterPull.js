@@ -34,8 +34,8 @@ const CFG = {
   SMOOTH_Y: 0.03,
 
   DIRECT_PULL_HEIGHT: 8,
-  DIRECT_PULL_SPEED: 0.42,
-  DIRECT_PULL_Y_CLAMP: 0.25,
+  DIRECT_PULL_SPEED: 0.22,
+  DIRECT_PULL_Y_CLAMP: 0.15,
 };
 
 // Soft-slow pull: tags/types listed here will be pulled at reduced strength

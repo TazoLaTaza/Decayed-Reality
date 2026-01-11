@@ -324,7 +324,7 @@
 					},
 
 					{
-						"far_p_disable": "!query.is_chested && query.is_alive && query.camera_distance_range_lerp(72, 3500) < 0.001"
+						"far_p_disable": "( !query.is_chested && query.is_alive && query.camera_distance_range_lerp(72, 3500) < 0.001 ) || query.skin_id==2"
 					},
 					{
 						"far_rotate": "!query.is_chested && ( query.skin_id == 1 || query.skin_id == 3 )"

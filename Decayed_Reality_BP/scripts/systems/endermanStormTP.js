@@ -257,20 +257,13 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) =
 
   try {
     entity.runCommandAsync(
-      `damage @e[type=ender_dragon,c=1] 5 entity_attack entity @p`
+      `function enderman_hatred_attack`
     );
     } catch {}
 
   // Particles
   try {
     dim.spawnParticle("decayed:enderman_halo", loc);
-  } catch {}
-  // Sound
-  try {
-    dim.playSound("mob.wither_storm.enderman_damage", loc);
-    } catch {}
-    try {
-    dim.playSound("mob.wither_storm.enderman_idle", loc);
   } catch {}
 }
 
