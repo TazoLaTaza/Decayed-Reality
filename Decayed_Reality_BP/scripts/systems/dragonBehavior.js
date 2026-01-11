@@ -75,8 +75,8 @@ function stepYaw(currentYaw, targetYaw, stepDeg) {
 const SIDE_TICK_INTERVAL = 2;
 
 // amplitudes are fine; keep “alive” but not chaotic
-const SIDE_AMP = { x: 21, y: 7, z: 25 };
-const SIDE_BIAS = -23; // push dragons further to their respective sides
+const SIDE_AMP = { x: 26, y: 12, z: 25 };
+const SIDE_BIAS = -18; // push dragons further to their respective sides
 function getSideOrbitState(dragon) {
   let st = sideOrbitState.get(dragon);
   if (st) return st;
@@ -123,12 +123,29 @@ system.runInterval(() => {
     const ox = Math.sin(st.px) * SIDE_AMP.x;
     const oy = Math.sin(st.py) * SIDE_AMP.y;
     const oz = Math.sin(st.pz) * SIDE_AMP.z;
-    
-    // Add lateral bias to keep side dragons further away from center
-    const lateralBias = isR ? SIDE_BIAS : -SIDE_BIAS;
+
+    // Compute lateral offset along local "right" vector so s_r/s_l stay on opposite sides
+    let lateralX = SIDE_BIAS * (isR ? 1 : -1);
+    let lateralZ = 0;
+    try {
+      if (facingEnt && facingEnt.isValid?.()) {
+        const fLoc = facingEnt.location;
+        const oxF = fLoc.x - originEnt.location.x;
+        const ozF = fLoc.z - originEnt.location.z;
+        const flen = Math.hypot(oxF, ozF) || 1;
+        const fxn = oxF / flen,
+          fzn = ozF / flen;
+        // right vector in XZ = (-fz, fx)
+        lateralX = -fzn * SIDE_BIAS * (isR ? 1 : -1);
+        lateralZ = fxn * SIDE_BIAS * (isR ? 1 : -1);
+      } else {
+        lateralX = SIDE_BIAS * (isR ? 1 : -1);
+        lateralZ = 0;
+      }
+    } catch {}
 
     const origin = originEnt.location;
-    const targetPos = { x: origin.x + ox + lateralBias, y: origin.y + oy, z: origin.z + oz };
+    const targetPos = { x: origin.x + ox + lateralX, y: origin.y + oy, z: origin.z + oz + lateralZ };
 
     try {
       // keep them visually “aimed” at the storm direction helper if available

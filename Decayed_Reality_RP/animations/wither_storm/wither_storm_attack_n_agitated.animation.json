@@ -2261,7 +2261,7 @@
 		},
 		"animation.wither_storm.severed_left_agitated": {
 			"loop": true,
-			"animation_length": 4.0417,
+			"animation_length": 4,
 			"bones": {
 				"severed_debris": {
 					"rotation": {

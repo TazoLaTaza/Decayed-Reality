@@ -95,12 +95,18 @@ function tryBuildStormAtCore(coreBlock, player) {
   // We have a valid structure → spawn commanded wither
   const spawnLoc = centerBelow.location;
   let entity;
+    try {
+    player.runCommand(
+      "execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1"
+    );
+  } catch {}
   try {
     entity = dim.spawnEntity("decayed:commanded_wither", spawnLoc);
   } catch (e) {
     console.error("Failed to spawn commanded wither:", e);
     return false;
   }
+
 
   // Clear core, base, skulls, and arms
   try {
