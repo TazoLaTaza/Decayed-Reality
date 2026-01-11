@@ -467,6 +467,9 @@ system.runInterval(() => {
     if (!playerInitialized.has(id)) {
       playerInitialized.add(id);
       currentMode.set(id, "none");
+      // Reset commanded intro state for this player so they can hear the born theme when appropriate
+      try { commandedIntroPlayed.delete(id); } catch {}
+      try { commandedIntroStartTick.delete(id); } catch {}
       // Kill any stale/queued music that may still be playing on this client.
       stopMusic(player, 0);
     }
@@ -529,6 +532,7 @@ system.runInterval(() => {
       playerInitialized.delete(id);
       lastTensionRollTick.delete(id);
       commandedIntroStartTick.delete(id);
+      try { commandedIntroPlayed.delete(id); } catch {}
     }
   }
 }, CHECK_INTERVAL);

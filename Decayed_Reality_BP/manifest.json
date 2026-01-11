@@ -6,6 +6,7 @@
 		],
 		"license": "MIT",
 		"url": "https://www.decayed-team.com",
+    "product_type": "addon",
 		"generated_with": {
 			"bridge": [
 				"2.7.50"
@@ -16,7 +17,7 @@
 		}
 	},
 	"header": {
-		"name": "Decayed Reality: V2.0 - Re-Write BP",
+		"name": "Decayed Reality: V2.1 - Re-Write BP",
 		"description": "A Reimagined Version of the Wither Storm, Aiming for Accuracy and cool new features!",
 		"min_engine_version": [
 			1,

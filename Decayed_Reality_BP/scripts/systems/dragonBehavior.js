@@ -69,14 +69,14 @@ function stepYaw(currentYaw, targetYaw, stepDeg) {
 }
 
 // ======================================================
-//         1) s_l / s_r SEVERED DRAGONS ORBIT (FIXED)
+//         1) s_l / s_r SEVERED DRAGONS ORBIT
 // ======================================================
 
 const SIDE_TICK_INTERVAL = 2;
 
 // amplitudes are fine; keep “alive” but not chaotic
-const SIDE_AMP = { x: 18, y: 4, z: 15 };
-const SIDE_BIAS = 22; // push dragons further to their respective sides
+const SIDE_AMP = { x: 21, y: 7, z: 25 };
+const SIDE_BIAS = -23; // push dragons further to their respective sides
 function getSideOrbitState(dragon) {
   let st = sideOrbitState.get(dragon);
   if (st) return st;

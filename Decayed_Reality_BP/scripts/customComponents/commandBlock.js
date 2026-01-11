@@ -1,7 +1,12 @@
 import { world, system } from "@minecraft/server";
+import { cache } from "../systems/cache.js";
 
 const BLOCK_ID  = "decayed:command_block";
 const VISUAL_ID = "decayed:command_block_visuals";
+
+/* -------------------------------------------------- */
+/* helpers                                            */
+/* -------------------------------------------------- */
 
 function hasVisual(dimension, loc) {
   return dimension.getEntities({
@@ -11,26 +16,30 @@ function hasVisual(dimension, loc) {
   }).length > 0;
 }
 
+/**
+ * Scan rules:
+ * - No dragon alive  -> allow scan
+ * - Dragon alive     -> allow ONLY if at least one has tag "cmd_scan"
+ */
 function stormAllowsScan() {
-  const dims = [
-    world.getDimension("overworld"),
-    world.getDimension("nether"),
-    world.getDimension("the_end")
-  ];
+  const dragons = cache.dragons || [];
 
-  for (const dim of dims) {
-    let storms;
-    try {
-      storms = dim.getEntities({ type: "minecraft:ender_dragon" });
-    } catch { continue; }
+  // No dragon alive anywhere → free scan
+  if (dragons.length === 0) return true;
 
-    for (const s of storms) {
-      if (s.hasTag("cmd_scan")) return true;
+  // At least one dragon alive → require tag
+  for (const d of dragons) {
+    if (d?.isValid?.() && d.hasTag("cmd_scan")) {
+      return true;
     }
   }
+
   return false;
 }
 
+/* -------------------------------------------------- */
+/* place block -> spawn visuals immediately           */
+/* -------------------------------------------------- */
 
 world.afterEvents.playerPlaceBlock.subscribe(ev => {
   const { block, dimension } = ev;
@@ -48,11 +57,21 @@ world.afterEvents.playerPlaceBlock.subscribe(ev => {
   } catch {}
 });
 
+/* -------------------------------------------------- */
+/* periodic visual scan                               */
+/* -------------------------------------------------- */
+
 system.runInterval(() => {
+  // Gatekeeper
   if (!stormAllowsScan()) return;
 
-  for (const player of world.getPlayers()) {
-    const dim = player.dimension;
+  const players = cache.players || [];
+  if (!players.length) return;
+
+  for (const player of players) {
+    if (!player?.isValid?.()) continue;
+
+    const dim  = player.dimension;
     const base = player.location;
 
     const radius = 16;
