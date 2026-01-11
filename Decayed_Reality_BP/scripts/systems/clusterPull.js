@@ -32,6 +32,10 @@ const CFG = {
   V_DOWN: -0.18,
 
   SMOOTH_Y: 0.03,
+
+  DIRECT_PULL_HEIGHT: 8,
+  DIRECT_PULL_SPEED: 0.42,
+  DIRECT_PULL_Y_CLAMP: 0.25,
 };
 
 // Soft-slow pull: tags/types listed here will be pulled at reduced strength
@@ -239,6 +243,31 @@ system.runInterval(() => {
     const full = norm3(rx, ry, rz);
     const dist = full.L;
     if (!dist || dist > CFG.MAX_DIST) continue;
+
+    // ================= DIRECT TOP PULL =================
+
+    if (p.y > vortexY + CFG.DIRECT_PULL_HEIGHT) {
+      const speed = CFG.DIRECT_PULL_SPEED * finalStormMult;
+
+      let imp = {
+        x: full.x * speed,
+        y: clamp(full.y * speed, -CFG.DIRECT_PULL_Y_CLAMP, CFG.DIRECT_PULL_Y_CLAMP),
+        z: full.z * speed
+      };
+
+      // Slow-factor compatibility
+      try {
+        const sf = entitySlowFactor(c) ?? 1;
+        if (sf !== 1) {
+          imp.x *= sf;
+          imp.y *= sf;
+          imp.z *= sf;
+        }
+      } catch {}
+
+      try { c.applyImpulse(imp); } catch {}
+      continue;
+    }
 
     let hx = rx, hz = rz;
     let hL = len3(hx, 0, hz);

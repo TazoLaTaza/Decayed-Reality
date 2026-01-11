@@ -182,12 +182,10 @@
 				"36.5": [
 					"/camerashake add @a 1 1 positional"
 				],
-				"37": [
+				"37.0": [
 					"/event entity @e[family=main_wither_storm] decayed:play_dead_revive",
 			    	"/structure load mystructure:fake_death_structure_air ~-12 ~-15 ~-29 180_degrees",
-					"/summon decayed:shockwave"
-				],
-				"37.5": [
+					"/summon decayed:shockwave",
 					"/camerashake add @a 0.5 1 positional",
 					"/event entity @e[name=dead_sl] decayed:play_dead_revive",
 					"/event entity @e[name=dead_sr] decayed:play_dead_revive"

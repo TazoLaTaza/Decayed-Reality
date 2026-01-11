@@ -6,6 +6,7 @@
 		],
 		"license": "MIT",
 		"url": "https://www.decayed-team.com",
+    "product_type": "addon",
 		"generated_with": {
 			"bridge": [
 				"2.7.50"
@@ -25,9 +26,9 @@
 		],
 		"uuid": "f69512bb-6223-4fca-90a9-7a81d9907150",
 		"version": [
-			1,
+			2,
 			0,
-			0
+			1
 		]
 	},
 	"modules": [
@@ -35,9 +36,9 @@
 			"type": "resources",
 			"uuid": "c2e00ad7-2f44-45a5-a007-2a6389218b87",
 			"version": [
-				1,
+				2,
 				0,
-				0
+				1
 			]
 		}
 	],
@@ -45,9 +46,9 @@
 		{
 			"uuid": "dcadee6d-f4eb-47d8-83ac-9aad5ad5de2f",
 			"version": [
-				1,
+				2,
 				0,
-				0
+				1
 			]
 		}
 	],

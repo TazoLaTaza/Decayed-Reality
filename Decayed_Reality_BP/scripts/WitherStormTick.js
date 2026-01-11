@@ -341,61 +341,65 @@ if (now - lastLagFunctionTime >= TEN_MINUTES_MS) {
 
       const wLoc = w.location;
 
-      // --- find nearest player in SAME dimension (only chase if player exists) ---
-      let nearest = null;
-      let nearestDistSq = Infinity;
+  // --- find nearest player in SAME dimension ---
+let nearest = null;
+let nearestDistSq = Infinity;
 
-      if (players.length) {
-        for (const pl of players) {
-          if (!pl || !pl.isValid?.() || pl.dimension.id !== wDim.id) continue;
-          const dx = pl.location.x - wLoc.x;
-          const dy = pl.location.y - wLoc.y;
-          const dz = pl.location.z - wLoc.z;
-          const distSq = dx * dx + dy * dy + dz * dz;
-          if (distSq < nearestDistSq) {
-            nearestDistSq = distSq;
-            nearest = pl;
-          }
-        }
-      }
+if (players.length) {
+  for (const pl of players) {
+    if (!pl || !pl.isValid?.()) continue;
+    if (pl.dimension.id !== w.dimension.id) continue;
 
-      if (nearest) {
-        const pLoc = nearest.location;
-        const dist = Math.sqrt(nearestDistSq);
+    const dx = pl.location.x - wLoc.x;
+    const dy = pl.location.y - wLoc.y;
+    const dz = pl.location.z - wLoc.z;
+    const d2 = dx * dx + dy * dy + dz * dz;
 
-        if (dist >= CHASE_DISTANCE) {
+    if (d2 < nearestDistSq) {
+      nearestDistSq = d2;
+      nearest = pl;
+    }
+  }
+}
 
-          let vx = pLoc.x - wLoc.x;
-          let vy = pLoc.y - wLoc.y;
-          let vz = pLoc.z - wLoc.z;
+if (nearest) {
+  const pLoc = nearest.location;
+  const dist = Math.sqrt(nearestDistSq);
 
-          if (dist > 0.0001) {
-            vx /= dist;
-            vy /= dist;
-            vz /= dist;
-          }
+  if (dist >= CHASE_DISTANCE) {
 
-          let speed =
-            CMD_BASE_SPEED +
-            (dist / CMD_FAR_DISTANCE) * (CMD_MAX_SPEED - CMD_BASE_SPEED);
-          if (speed > CMD_MAX_SPEED) speed = CMD_MAX_SPEED;
+    let vx = pLoc.x - wLoc.x;
+    let vy = pLoc.y - wLoc.y;
+    let vz = pLoc.z - wLoc.z;
 
-          try {
-            w.applyImpulse({
-              x: vx * speed,
-              y: vy * 0.14,
-              z: vz * speed
-            });
-          } catch {}
+    if (dist > 0.0001) {
+      vx /= dist;
+      vy /= dist;
+      vz /= dist;
+    }
 
-          // Face the player
-          try {
-            const yaw = Math.atan2(-vx, vz) * (180 / Math.PI);
-            const rot = w.getRotation();
-            w.setRotation({ x: rot.x, y: yaw });
-          } catch {}
-        }
-      }
+
+    let speed =
+      CMD_BASE_SPEED +
+      (dist / CMD_FAR_DISTANCE) * (CMD_MAX_SPEED - CMD_BASE_SPEED);
+    if (speed > CMD_MAX_SPEED) speed = CMD_MAX_SPEED;
+
+    try {
+      w.applyImpulse({
+        x: vx * speed,
+        y: vy * 0.14,
+        z: vz * speed
+      });
+    } catch {}
+
+
+    try {
+      const yaw = Math.atan2(-vx, vz) * (180 / Math.PI);
+      const rot = w.getRotation();
+      w.setRotation({ x: rot.x, y: yaw });
+    } catch {}
+  }
+}
 
       // --- particles / aura by variant (ALWAYS run, don't depend on players) ---
       try {

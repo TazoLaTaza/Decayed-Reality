@@ -1057,7 +1057,7 @@
 				{
 					"name": "sounds/wither_storm/destroyer_birth",
 					"is3D": false,
-					"volume": 2.8
+					"volume": 0.8
 				}
 			]
 		},

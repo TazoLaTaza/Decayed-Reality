@@ -52,7 +52,7 @@ const DEF = {
   cooldown_a_other: 20 * 6,
   cooldown_b: 20 * 15,
   cooldown_cmd: 20 * 10,
-  max_repeat: 1,
+  max_repeat: 2,
   near_player_nudge: 2.5,
   cmd_max_y_offset: -1.2,
   cmd_spawn_attack_tentacle: true,
@@ -755,6 +755,18 @@ system.runInterval(() => {
 
       for (let a = 0; a < areas.length; a++) {
         const ar = areas[a];
+
+        // --- height-based tentacle filtering ---
+        if (!isB) {
+          const isBottomTentacle = ar.val === 1 || ar.val === 2;
+          const isTopTentacle = ar.val === 3 || ar.val === 4 || ar.val === 5;
+
+          // Player is clearly below storm → only bottom tentacles allowed
+          if (t.dy < -cfg.below_bias_start && !isBottomTentacle) continue;
+
+          // Player is above or same level → only top tentacles allowed
+          if (t.dy >= -cfg.below_bias_start && !isTopTentacle) continue;
+        }
 
         let per = nextOk.get(id);
         if (!per || typeof per.get !== "function") {

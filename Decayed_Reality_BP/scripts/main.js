@@ -49,7 +49,7 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
 });
 
 
-const CLEANUP_INTERVAL_TICKS = 15 * 20 * 20; // 15 minutes at 20 tps
+const CLEANUP_INTERVAL_TICKS = 15 * 20 * 25; // 15 minutes at 20 tps
 
 system.runInterval(() => {
   const dimIds = ["overworld", "nether", "the_end"];

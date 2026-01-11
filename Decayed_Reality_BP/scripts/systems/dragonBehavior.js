@@ -68,6 +68,11 @@ function stepYaw(currentYaw, targetYaw, stepDeg) {
   return (currentYaw + s + 360) % 360;
 }
 
+function lerpAngle(current, target, t) {
+  const diff = wrapYawDiff(target, current);
+  return (current + diff * t + 360) % 360;
+}
+
 // ======================================================
 //         1) s_l / s_r SEVERED DRAGONS ORBIT
 // ======================================================
@@ -183,13 +188,13 @@ const stalkCooldowns = new Map(); // entityId -> nextTick
 const obstructionCache = new Map(); // entityId -> boolean (isStalking)
 
 const MAX_DISTANCE = 120;
-const STOP_DISTANCE = 50;           // IMPORTANT: now enforced in XZ plane
-const ROAM_RADIUS = 44;             // orbit radius inside stop distance
-const ROAM_SPEED = 0.22;            // tangential speed
+const STOP_DISTANCE = 40;           // IMPORTANT: now enforced in XZ plane
+const ROAM_RADIUS = 35;             // orbit radius inside stop distance
+const ROAM_SPEED = 0.0002;           // tangential speed (reduced for slower orbit)
 const ROAM_RADIAL_CORR = 0.03;      // how strongly it “snaps” back to ROAM_RADIUS
-const MOVE_AMOUNT = 0.36;
+const MOVE_AMOUNT = 0.26;
 const ROTATION_SPEED = 0.3;         // degrees per tick
-const PURSUE_TICK_INTERVAL = 2;
+const PURSUE_TICK_INTERVAL = 1;
 const RAGE_STOP_DISTANCE = 100;
 
 function playerHasAmulet(player) {
@@ -493,16 +498,67 @@ system.runInterval(() => {
       const dy = targetY - mLoc.y;
       const moveY = clamp(dy * 0.05, -0.4, 0.4); // Smooth rise/fall
 
-      const move = MOVE_AMOUNT * scale;
-      if (move > 0.001 || Math.abs(moveY) > 0.01) {
-        const yawRad = (wavedYaw * Math.PI) / 180;
-        const dirX = -Math.sin(yawRad);
-        const dirZ = Math.cos(yawRad);
+      // Orbit direction: changes periodically for unpredictability
+      // Define here so it's available for both approach AND roam sections
+      const orbitWave = Math.sin(system.currentTick / 240 + hash01(mover.id + "_orbit_dir") * Math.PI * 2);
+      const orbitDir = orbitWave > 0 ? 1 : -1;
 
+      // --- emergent roam + PURSUIT OFFSET (SEPARATED) ---
+      // Vector toward target (normalized)
+      const dx = tLoc.x - mLoc.x;
+      const dz = tLoc.z - mLoc.z;
+      const distXZ_roam = Math.hypot(dx, dz) || 1;
+      const vx = dx / distXZ_roam;
+      const vz = dz / distXZ_roam;
+
+      // Perpendicular (lateral) vector
+      const lx = -vz;
+      const lz = vx;
+
+      // Roam factor: full range
+      const roamFactor = Math.max(0, 1 - distXZ_roam / MAX_DISTANCE);
+
+      // Smooth oscillation with better frequency
+      const wave = Math.sin(system.currentTick / 14 + hash01(mover.id) * Math.PI * 2);
+
+      // Blend forward + lateral movement
+      const move = MOVE_AMOUNT * scale;
+      const forwardWeight = 1 - roamFactor * 0.7;
+      const lateralWeight = roamFactor * 1.2 * wave;
+
+      // Forward movement vector
+      const fwdX = vx * move * forwardWeight;
+      const fwdZ = vz * move * forwardWeight;
+
+      // Lateral movement vector
+      const lateralX = lx * move * lateralWeight;
+      const lateralZ = lz * move * lateralWeight;
+
+      // Combined movement
+      const moveX = fwdX + lateralX;
+      const moveZ = fwdZ + lateralZ;
+
+      // PURSUIT OFFSET with counterclockwise support + forward/backward movement
+      // Left/Right offset (lateral)
+      const pursuitWave = Math.sin(system.currentTick / 3000 + hash01(mover.id + "_pursuit") * Math.PI * 2);
+      const pursuitOffsetX = lx * 0.15 * pursuitWave * orbitDir;
+      const pursuitOffsetZ = lz * 0.15 * pursuitWave * orbitDir;
+
+      // Forward/Backward offset (can ignore stop distance a bit)
+      // Different frequency (2400 ticks) so it oscillates independently
+      const forwardBackWave = Math.sin(system.currentTick / 2400 + hash01(mover.id + "_fbward") * Math.PI * 2);
+      const forwardBackOffset = 0.3 * forwardBackWave; // Can push past STOP_DISTANCE
+      const pursuitOffsetFwdX = vx * forwardBackOffset;
+      const pursuitOffsetFwdZ = vz * forwardBackOffset;
+
+      const finalMoveX = moveX + pursuitOffsetX + pursuitOffsetFwdX;
+      const finalMoveZ = moveZ + pursuitOffsetZ + pursuitOffsetFwdZ;
+
+      if (Math.sqrt(finalMoveX * finalMoveX + finalMoveZ * finalMoveZ) > 0.001 || Math.abs(moveY) > 0.01) {
         try {
           mover.teleport(
-            { x: mLoc.x + dirX * move, y: mLoc.y + moveY, z: mLoc.z + dirZ * move },
-            { rotation: { x: pitch, y: wavedYaw }, keepVelocity: true }
+            { x: mLoc.x + finalMoveX, y: mLoc.y + moveY, z: mLoc.z + finalMoveZ },
+            { rotation: { x: pitch, y: wavedYaw }, keepVelocity: false }
           );
         } catch {}
       } else {
@@ -522,8 +578,9 @@ system.runInterval(() => {
     const rnx = rx / rLen;
     const rnz = rz / rLen;
 
-    // tangent (clockwise/counter depends on id)
-    const orbitDir = (hash01(mover.id + "_orbit") > 0.5) ? 1 : -1;
+    // tangent (clockwise/counter depends on dynamic wave for unpredictability)
+    // Periodically switches direction to make orbiting less predictable
+    // Note: orbitWave and orbitDir already defined above in approach section
     const tx = -rnz * orbitDir;
     const tz = rnx * orbitDir;
 
@@ -538,7 +595,7 @@ system.runInterval(() => {
       // keep facing the target while orbiting
       mover.teleport(
         { x: mLoc.x + stepX, y: mLoc.y, z: mLoc.z + stepZ },
-        { rotation: { x: pitch, y: wavedYaw }, keepVelocity: true }
+        { rotation: { x: pitch, y: wavedYaw }, keepVelocity: false }
       );
     } catch {}
   }

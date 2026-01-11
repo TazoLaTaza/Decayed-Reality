@@ -28,6 +28,17 @@
 				],
 				"volume": 1
 			},
+			"decayed:attack_tentacle": {
+				"events": {
+					"death": "block.cluster_consume",
+					"hurt": "block.big_cluster"
+				},
+				"pitch": [
+					0.4,
+					1.2
+				],
+				"volume": 1
+			},
 			"decayed:commanded_wither": {
 				"events": {
 					"ambient": "mob.commanded_wither.ambient",
@@ -60,13 +71,13 @@
 			},
 			"decayed:shockwave": {
 				"events": {
-					"death": "block.big_cluster"
+					"death": "wither.tentacle_whack"
 				},
 				"pitch": [
 					0.7,
 					1.2
 				],
-				"volume": 0
+				"volume": 1
 			},
 			"decayed:flaming_wither_skull_rogue": {
 				"events": {

@@ -26,9 +26,9 @@
 		],
 		"uuid": "dcadee6d-f4eb-47d8-83ac-9aad5ad5de2f",
 		"version": [
-			1,
+			2,
 			0,
-			0
+			1
 		]
 	},
 	"modules": [
@@ -36,9 +36,9 @@
 			"type": "data",
 			"uuid": "751ada7a-765e-4f81-8670-7bfc3de1635e",
 			"version": [
-				1,
+				2,
 				0,
-				0
+				1
 			]
 		},
 		{
@@ -46,9 +46,9 @@
 			"uuid": "39c11c86-6592-40fa-a5c2-96ae5d34a713",
 			"entry": "scripts/main.js",
 			"version": [
-				1,
+				2,
 				0,
-				0
+				1
 			]
 		}
 	],
@@ -67,9 +67,9 @@
 		{
 			"uuid": "f69512bb-6223-4fca-90a9-7a81d9907150",
 			"version": [
-				1,
+				2,
 				0,
-				0
+				1
 			]
 		}
 	]
