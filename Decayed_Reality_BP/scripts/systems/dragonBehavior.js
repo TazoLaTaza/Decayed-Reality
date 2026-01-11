@@ -188,8 +188,8 @@ const stalkCooldowns = new Map(); // entityId -> nextTick
 const obstructionCache = new Map(); // entityId -> boolean (isStalking)
 
 const MAX_DISTANCE = 120;
-const STOP_DISTANCE = 40;           // IMPORTANT: now enforced in XZ plane
-const ROAM_RADIUS = 35;             // orbit radius inside stop distance
+const STOP_DISTANCE = 50;           // IMPORTANT: now enforced in XZ plane
+const ROAM_RADIUS = 55;             // orbit radius inside stop distance
 const ROAM_SPEED = 0.0002;           // tangential speed (reduced for slower orbit)
 const ROAM_RADIAL_CORR = 0.03;      // how strongly it “snaps” back to ROAM_RADIUS
 const MOVE_AMOUNT = 0.26;
@@ -489,6 +489,12 @@ system.runInterval(() => {
           continue;
       }
 
+      // Orbit direction: changes periodically for unpredictability
+      // Define OUTSIDE the if so it's available for both approach AND roam sections
+      // Change direction every 60-120 seconds (1200-2400 ticks) using 1800 ticks as middle ground
+      const orbitWave = Math.sin(system.currentTick / 1800 + hash01(mover.id + "_orbit_dir") * Math.PI * 2);
+      const orbitDir = orbitWave > 0 ? 1 : -1;
+
       let scale = (distXZ - currentStopDist) / (MAX_DISTANCE - currentStopDist);
       scale = clamp(scale, 0, 1);
 
@@ -496,12 +502,8 @@ system.runInterval(() => {
       // Aim to be ~12 blocks above the target for optimal beam usage
       const targetY = tLoc.y + 12;
       const dy = targetY - mLoc.y;
-      const moveY = clamp(dy * 0.05, -0.4, 0.4); // Smooth rise/fall
-
-      // Orbit direction: changes periodically for unpredictability
-      // Define here so it's available for both approach AND roam sections
-      const orbitWave = Math.sin(system.currentTick / 240 + hash01(mover.id + "_orbit_dir") * Math.PI * 2);
-      const orbitDir = orbitWave > 0 ? 1 : -1;
+      // Only move UP, never descend (no negative vertical movement)
+      const moveY = Math.max(0, clamp(dy * 0.05, -0.4, 0.4));
 
       // --- emergent roam + PURSUIT OFFSET (SEPARATED) ---
       // Vector toward target (normalized)
@@ -538,21 +540,14 @@ system.runInterval(() => {
       const moveX = fwdX + lateralX;
       const moveZ = fwdZ + lateralZ;
 
-      // PURSUIT OFFSET with counterclockwise support + forward/backward movement
+      // PURSUIT OFFSET with counterclockwise support
       // Left/Right offset (lateral)
       const pursuitWave = Math.sin(system.currentTick / 3000 + hash01(mover.id + "_pursuit") * Math.PI * 2);
-      const pursuitOffsetX = lx * 0.15 * pursuitWave * orbitDir;
-      const pursuitOffsetZ = lz * 0.15 * pursuitWave * orbitDir;
+      const pursuitOffsetX = lx * 0.05 * pursuitWave * orbitDir;
+      const pursuitOffsetZ = lz * 0.05 * pursuitWave * orbitDir;
 
-      // Forward/Backward offset (can ignore stop distance a bit)
-      // Different frequency (2400 ticks) so it oscillates independently
-      const forwardBackWave = Math.sin(system.currentTick / 2400 + hash01(mover.id + "_fbward") * Math.PI * 2);
-      const forwardBackOffset = 0.3 * forwardBackWave; // Can push past STOP_DISTANCE
-      const pursuitOffsetFwdX = vx * forwardBackOffset;
-      const pursuitOffsetFwdZ = vz * forwardBackOffset;
-
-      const finalMoveX = moveX + pursuitOffsetX + pursuitOffsetFwdX;
-      const finalMoveZ = moveZ + pursuitOffsetZ + pursuitOffsetFwdZ;
+      const finalMoveX = moveX + pursuitOffsetX;
+      const finalMoveZ = moveZ + pursuitOffsetZ;
 
       if (Math.sqrt(finalMoveX * finalMoveX + finalMoveZ * finalMoveZ) > 0.001 || Math.abs(moveY) > 0.01) {
         try {
