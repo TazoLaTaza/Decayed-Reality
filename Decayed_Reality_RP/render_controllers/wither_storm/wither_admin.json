@@ -1,11 +1,107 @@
 {
 	"format_version": "1.10.0",
 	"render_controllers": {
-		"controller.render.wither_admin": {
+		"controller.render.wither_admin_0.0_2.5": {
 			"textures": [
 				"texture.default"
 			],
 			"geometry": "geometry.default",
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.1
+			}
+		},
+		"controller.render.wither_admin_2.6_3.0": {
+			"textures": [
+				"texture.default"
+			],
+			"geometry": "geometry.phases_2.6_3.0",
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.1
+			}
+		},
+		"controller.render.wither_admin_3.1_3.5": {
+			"textures": [
+				"texture.default"
+			],
+			"geometry": "geometry.phases_3.1_3.5",
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.1
+			}
+		},
+		"controller.render.wither_admin_3.6_3.7": {
+			"textures": [
+				"texture.default"
+			],
+			"geometry": "geometry.phases_3.6_3.7",
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"is_hurt_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 0.1
+			}
+		},
+		"controller.render.wither_admin_3.8_3.9": {
+			"textures": [
+				"texture.default"
+			],
+			"geometry": "geometry.phases_3.8_3.9",
 			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
 			"materials": [
 				{

@@ -170,16 +170,7 @@
 			"decayed:wither_stormed_movement": {
 				"minecraft:movement": {
 					"value": 0.0002
-				},
-				"minecraft:behavior.look_at_entity": {
-					"priority": 7,
-    "probability": 0.5,
-  "filters": {
-    "test": "is_family",
-    "subject": "other",
-    "value": "player"
-  }
-}
+				}
 			},
 			"decayed:stage0_cg": {
 				"minecraft:mark_variant": {

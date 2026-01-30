@@ -15,7 +15,11 @@
 				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
 			},
 			"geometry": {
-				"default": "geometry.commanded_wither",
+				"default": "geometry.commanded_wither0.0_2.5",
+				"phases_2.6_3.0": "geometry.commanded_wither2.5_3.0",
+				"phases_3.1_3.5": "geometry.commanded_wither3.1_3.5",
+				"phases_3.6_3.7": "geometry.commanded_wither3.6_3.7",
+				"phases_3.8_3.9": "geometry.commanded_wither3.8_3.9",
 				"tractor_beam": "geometry.commanded_wither_beam",
 				"command_block_glow": "geometry.command_block_glow",
 				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate"
@@ -212,9 +216,23 @@
 			
 			},
 			"render_controllers": [
-				"controller.render.wither_admin",
 				"controller.render.wither_admin_glow",
 				"controller.render.wither_admin_glow_pulsate",
+				{
+					"controller.render.wither_admin_0.0_2.5": "query.mark_variant >= 0"
+				},
+				{
+					"controller.render.wither_admin_2.6_3.0": "query.mark_variant >= 26"
+				},				
+				{
+					"controller.render.wither_admin_3.1_3.5": "query.mark_variant >= 35"
+				},	
+				{
+					"controller.render.wither_admin_3.6_3.7": "query.mark_variant >= 36"
+				},	
+				{
+					"controller.render.wither_admin_3.8_3.9": "query.mark_variant >= 38"
+				},	
 				{
 					"controller.render.beam_wither_admin": "query.mark_variant >= 15 && query.mark_variant <= 50"
 				}
