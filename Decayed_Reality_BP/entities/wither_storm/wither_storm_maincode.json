@@ -117,11 +117,11 @@
 			"minecraft:custom_hit_test": {
 				"hitboxes": [
 					{
-						"width": 6.25,
-						"height": 6.25,
+						"width": 9.25,
+						"height": 9.25,
 						"pivot": [
 							0,
-							1,
+							0,
 							0
 						]
 					}
@@ -1693,6 +1693,11 @@
 				"remove": {
 					"component_groups": [
 						"head_inactive"
+					]
+				},
+				"queue_command": {
+					"command":[
+						"tag @s add dragon_head"
 					]
 				}
 			},

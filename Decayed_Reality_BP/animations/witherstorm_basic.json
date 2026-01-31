@@ -148,7 +148,8 @@
 				"0.0": [
 					"/playsound ambience.shellshock @a[r=100]",
 					"/execute as @a run music stop 3",
-					"/kill @e[type=decayed:storm_head,tag=dragon_head]",
+					"/kill @e[type=decayed:storm_head]",
+					"/kill @e[tag=dragon_head]",
 					"/tag @s remove splitted",
 					"/tag @s remove devour",
 					"/execute at @s run tp @s ~ ~ ~ facing ~5 ~ ~",
@@ -231,7 +232,7 @@
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
 					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
 					"/event entity @s decayed:devour_phase1",
-					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"
 				]
 			},
 			"animation_length": 70,
@@ -242,25 +243,24 @@
 			"loop": false,
 			"timeline": {
 				"0.0": [
-					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head",
-					"/ride @e[type=decayed:storm_head,c=1] start_riding [family=main_wither_storm] teleport_rider until_full"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"
 				],
 				"78.0": [
 					"/event entity @e[name=s_l] decayed:devour_storm_head_severed_ride_location_devour_three",
 					"/event entity @e[name=s_r] decayed:devour_storm_head_severed_ride_location_devour_three",
 					"/event entity @e[family=main_wither_storm] decayed:devour_storm_head_ride_location_devour_three",
-					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"			
 				],
 					"78.1": [
-					"/ride @e[name=s_l] summon_rider decayed:storm_head small_head",
-					"/ride @e[name=s_r] summon_rider decayed:storm_head small_head",
-					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head",
-					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"
 				],
 				"79.5": [
-					"/ride @e[name=s_l] summon_rider decayed:storm_head small_head",
-					"/ride @e[name=s_r] summon_rider decayed:storm_head small_head",
-					"/ride @e[family=main_wither_storm] summon_rider decayed:storm_head"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"	
 				]
 			}
 		}
