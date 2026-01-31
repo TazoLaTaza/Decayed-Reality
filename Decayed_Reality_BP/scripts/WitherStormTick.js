@@ -530,15 +530,6 @@ if (nearest) {
     }
   }
 
-  // 5) Riding setup (throttled to cut command spam)
-  if (mainStorm && dimension && system.currentTick % 2 === 0) {
-    try {
-        // We use runCommand on the dimension of the main storm
-        dimension.runCommandAsync("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,family=main_wither_storm] teleport_rider");
-        dimension.runCommandAsync("ride @e[family=main_wither_storm] summon_rider decayed:storm_head");
-    } catch {}
-  }
-
   // 6) Splitted dragon caret teleports (heads & direction helpers)
   try {
     const splitted = (cache.dragons || []).filter(d => d.isValid?.() && d.hasTag("splitted"));

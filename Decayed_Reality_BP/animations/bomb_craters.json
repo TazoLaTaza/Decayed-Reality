@@ -22,7 +22,7 @@
 					"/camera @a[r=255] fade time 0 7 5 color 255 255 255",
 					"/structure load supertnt_crater ~-25 ~-15 ~-25",
 					"/event entity @e[family=formidable,r=170] decayed:play_dead",
-					"/kill @e[type=decayed:storm_head]",
+					"/kill @e[type=decayed:storm_head,tag=dragon_head]",
 					"/particle decayed:spawn_shockwave ~~~",
 					"/particle decayed:fbomb_smoke ~~~",
 					"/particle decayed:fbomb_blast ~~~",

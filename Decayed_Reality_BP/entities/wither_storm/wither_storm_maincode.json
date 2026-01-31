@@ -2302,7 +2302,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"kill @e[type=decayed:storm_head,r=4]"
+						"kill @e[type=decayed:storm_head,tag=dragon_head,r=4]"
 					]
 				}
 			},
@@ -2360,7 +2360,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"kill @e[type=decayed:storm_head,r=4]"
+						"kill @e[type=decayed:storm_head,tag=dragon_head,r=4]"
 					]
 				}
 			},
@@ -2386,7 +2386,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"kill @e[type=decayed:storm_head,r=4]"
+						"kill @e[type=decayed:storm_head,tag=dragon_head,r=4]"
 					]
 				}
 			},

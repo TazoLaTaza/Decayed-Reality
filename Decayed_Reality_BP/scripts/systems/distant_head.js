@@ -3,9 +3,13 @@ import { cache } from "./cache.js";
 
 const SEATS={
 destroyer:[[-15,5.5,14.5],[-1.2,-0.5,15],[10,4.5,22]], //right center left
-huge_destroyer:[[-9,5,17.5],[1,-0.5,15.5],[12,5,13]],
-devour:[[1,-0.5,13.5]],
-devour_three:[[1,-0.5,13.5],[-9,6,17.5],[12,5,13]],
+
+huge_destroyer:[[-15,6,10.5],[-1.2,-0.5,13],[10,5.5,17]], //right center left
+
+
+devour:[[-1.4,2,12]], // center
+
+devour_three:[[-15,7.5,9],[-1.4,2,12],[11.5,6,11]], //right center left
 severed:[[1,-0.5,10.5]],
 severed_three:[[0.7,-2,8],[-4.4,-1.3,6.1],[6,-0.9,6.1]]
 };
