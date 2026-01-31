@@ -1,37 +1,37 @@
 {
-  "format_version": "1.21.10",
-  "minecraft:item": {
-    "description": {
-      "identifier": "decayed:withered_roots",
-      "menu_category": {
-        "category": "nature"
-      }
-    },
-    "components": {
-      "minecraft:hand_equipped": false,
-      "minecraft:max_stack_size": 64,
-      "minecraft:glint": false,
-      "minecraft:use_modifiers": {
-        "movement_modifier": 1,
-        "use_duration": 0
-      },
-      "minecraft:allow_off_hand": false,
-      "minecraft:fuel": {
-        "duration": 5
-      },
-      "minecraft:icon": "withered_roots_placer",
-      "minecraft:display_name": {
-        "value": "Withered Roots"
-      },
-      "tag:minecraft:transform_materials": {},
-      "minecraft:tags": {
-        "tags": [
-          "minecraft:transform_materials"
-        ]
-      },
-      "minecraft:block_placer": {
-		"block": "decayed:withered_roots"
-      }
-    }
-  }
+	"format_version": "1.21.10",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:withered_roots",
+			"menu_category": {
+				"category": "nature"
+			}
+		},
+		"components": {
+			"minecraft:hand_equipped": false,
+			"minecraft:max_stack_size": 64,
+			"minecraft:glint": false,
+			"minecraft:use_modifiers": {
+				"movement_modifier": 1,
+				"use_duration": 0
+			},
+			"minecraft:allow_off_hand": false,
+			"minecraft:fuel": {
+				"duration": 5
+			},
+			"minecraft:icon": "withered_roots_placer",
+			"minecraft:display_name": {
+				"value": "Withered Roots"
+			},
+			"tag:minecraft:transform_materials": {},
+			"minecraft:tags": {
+				"tags": [
+					"minecraft:transform_materials"
+				]
+			},
+			"minecraft:block_placer": {
+				"block": "decayed:withered_roots"
+			}
+		}
+	}
 }

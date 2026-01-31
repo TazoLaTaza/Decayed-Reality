@@ -31,16 +31,29 @@
 				"max_lifetime": 1
 			},
 			"minecraft:particle_motion_parametric": {
-				"direction": [0, 1, 0]
+				"direction": [
+					0,
+					1,
+					0
+				]
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": [1.2, 3],
+				"size": [
+					1.2,
+					3
+				],
 				"facing_camera_mode": "rotate_y",
 				"uv": {
 					"texture_width": 16,
 					"texture_height": 16,
-					"uv": [0, 0],
-					"uv_size": [16, 16]
+					"uv": [
+						0,
+						0
+					],
+					"uv_size": [
+						16,
+						16
+					]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {

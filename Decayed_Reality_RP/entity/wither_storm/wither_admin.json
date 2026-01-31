@@ -41,8 +41,8 @@
 				"close_wind_devour": "ambience.close_wind_devour",
 				"close_wind_very_close_devour": "ambience.close_wind_very_close_devour",
 				"devour_thunder": "ambience.devour_thunder",
-			    "far_sounds_echo": "bowels.ambient",
-                "death2": "block.command_block_death",
+				"far_sounds_echo": "bowels.ambient",
+				"death2": "block.command_block_death",
 				"transform": "mob.commanded_wither.transform",
 				"transform_bite": "mob.wither_storm_head.bite",
 				"transform_snarl": "mob.wither_storm_head.snarl",
@@ -51,7 +51,7 @@
 			"scripts": {
 				"scale": "2.5",
 				"pre_animation": [
-				    "variable.dash = query.property('decayed:dash');",
+					"variable.dash = query.property('decayed:dash');",
 					"variable.death_ticks = query.property('decayed:death');",
 					"variable.death_effect_duration = 240.0;",
 					"variable.death_alpha = (1.0 - (variable.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
@@ -59,31 +59,31 @@
 				],
 				"animate": [
 					{
-						"death": "q.health <= 1"
+						"death": "q.health<=1"
 					},
 					{
-						"helpus": "q.health <= 60 && query.is_alive && query.variant==1"
+						"helpus": "q.health<=60&&query.is_alive&&query.variant==1"
 					},
 					{
-						"particle_beam": "query.mark_variant >= 15 && query.mark_variant < 100"
+						"particle_beam": "query.mark_variant>=15&&query.mark_variant<100"
 					},
 					{
-						"c_tractor_beam_sfx": "query.mark_variant >= 15 && query.mark_variant < 100"
+						"c_tractor_beam_sfx": "query.mark_variant>=15&&query.mark_variant<100"
 					},
 					{
-						"no_particle_beam": "query.mark_variant < 15"
+						"no_particle_beam": "query.mark_variant<15"
 					},
 					{
-						"look_at_target": "q.health > 1"
+						"look_at_target": "q.health>1"
 					},
 					{
-						"hatred": "q.variant == 1"
+						"hatred": "q.variant==1"
 					},
 					{
-						"c_wither_anims": "q.health > 1"
+						"c_wither_anims": "q.health>1"
 					},
 					{
-						"c_dash": "q.health > 1"
+						"c_dash": "q.health>1"
 					},
 					"c_wither_ambience",
 					"c_wither_shoot",
@@ -101,7 +101,6 @@
 				"c_wither_stages": "controller.animation.wither_admin_stages",
 				"c_wither_anims": "controller.animation.wither_admin.anims",
 				"c_dash": "controller.animation.wither_storm.dash",
-
 				"c_wither_ambience": "controller.animation.wither_admin.ambience",
 				"c_wind_ambience": "controller.animation.wind_ambience",
 				"c_tractor_beam_sfx": "controller.animation.wither_storm.tractor_beam.sfx",
@@ -110,17 +109,14 @@
 				"particle": "animation.wither_admin.particle",
 				"particle_beam": "animation.wither_admin.particle_beam",
 				"no_particle_beam": "animation.wither_admin.no_particle_beam",
-
 				"helpus": "animation.wither_admin.taking_over",
-				"hatred": "animation.wither_admin.hatred",	
+				"hatred": "animation.wither_admin.hatred",
 				"ambience": "animation.wither_admin.ambience",
 				"ambience_covered": "animation.wither_admin.ambience_covered",
 				"debris_ambience": "animation.wither_storm.debris_ambience",
 				"wind_ambience_close": "animation.wind_ambience_close",
 				"wind_ambience_near": "animation.wind_ambience_near",
 				"wind_ambience_far": "animation.wind_ambience_far",
-				
-
 				"glow_pulsate": "animation.wither_admin.glow_pulsate",
 				"death": "animation.wither_admin.death",
 				"wither_spawn": "animation.commanded_wither_spawn",
@@ -128,22 +124,15 @@
 				"wither_idle_storm": "animation.commanded_wither_idle_storm",
 				"wither_idle_destroyer_storm": "animation.commanded_wither_idle_destroyer_storm",
 				"wither_debris": "animation.commanded_wither_debris",
-
 				"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"shoot_end": "animation.commanded_wither.shoot_end",
-
 				"glide_forward": "animation.wither_admin.glide_forward",
 				"glide_left": "animation.wither_admin.glide_left",
 				"glide_right": "animation.wither_admin.glide_right",
-
 				"fly": "animation.wither_admin.fly",
 				"still": "animation.wither_admin.still",
-
 				"tentacles_idle": "animation.wither_admin.tentacles_idle",
 				"headA_transform": "animation.wither_admin_headA_transform",
-
-
-
 				"stage0": "animation.wither_stage0",
 				"stage0.1": "animation.wither_stage0.1",
 				"stage0.2": "animation.wither_stage0.2",
@@ -202,8 +191,7 @@
 				"wither_admin_smoke": "decayed:wither_admin_smoke",
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
 				"tractor_beam": "decayed:tractor_beam_admin",
-				
-			    "decay_aura": "decayed:decay_aura",
+				"decay_aura": "decayed:decay_aura",
 				"break_eye": "decayed:eye_broken",
 				"wither_glow": "decayed:wither_glow",
 				"eye_wither_glow": "decayed:eye_wither_glow",
@@ -213,28 +201,27 @@
 				"implosion_admin": "decayed:implosion_admin",
 				"death_shockwave": "decayed:command_block_shockwave",
 				"death_sparks_admin": "decayed:death_admin_sparks"
-			
 			},
 			"render_controllers": [
 				"controller.render.wither_admin_glow",
 				"controller.render.wither_admin_glow_pulsate",
 				{
-					"controller.render.wither_admin_0.0_2.5": "query.mark_variant >= 0"
+					"controller.render.wither_admin_0.0_2.5": "query.mark_variant>=0"
 				},
 				{
-					"controller.render.wither_admin_2.6_3.0": "query.mark_variant >= 26"
-				},				
+					"controller.render.wither_admin_2.6_3.0": "query.mark_variant>=26"
+				},
 				{
-					"controller.render.wither_admin_3.1_3.5": "query.mark_variant >= 35"
-				},	
+					"controller.render.wither_admin_3.1_3.5": "query.mark_variant>=35"
+				},
 				{
-					"controller.render.wither_admin_3.6_3.7": "query.mark_variant >= 36"
-				},	
+					"controller.render.wither_admin_3.6_3.7": "query.mark_variant>=36"
+				},
 				{
-					"controller.render.wither_admin_3.8_3.9": "query.mark_variant >= 38"
-				},	
+					"controller.render.wither_admin_3.8_3.9": "query.mark_variant>=38"
+				},
 				{
-					"controller.render.beam_wither_admin": "query.mark_variant >= 15 && query.mark_variant <= 50"
+					"controller.render.beam_wither_admin": "query.mark_variant>=15&&query.mark_variant<=50"
 				}
 			]
 		}

@@ -1,40 +1,40 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "decayed:command_block_prototype"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "pattern": [
-            "#D#",
-            "MIK",
-            "#L#"
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:copper_block"
-            },
-            "D": {
-                "item": "decayed:sorens_relic"
-            },
-            "M": {
-                "item": "decayed:magnus_relic"
-            },
-            "I": {
-                "item": "minecraft:iron_block"
-            },
-            "K": {
-                "item": "decayed:ellegards_relic"
-            },
-            "L": {
-                "item": "decayed:gabriels_relic"
-            }
-        },
-        "result": {
-            "item": "decayed:command_block_prototype",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:command_block_prototype"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"pattern": [
+			"#D#",
+			"MIK",
+			"#L#"
+		],
+		"key": {
+			"#": {
+				"item": "minecraft:copper_block"
+			},
+			"D": {
+				"item": "decayed:sorens_relic"
+			},
+			"M": {
+				"item": "decayed:magnus_relic"
+			},
+			"I": {
+				"item": "minecraft:iron_block"
+			},
+			"K": {
+				"item": "decayed:ellegards_relic"
+			},
+			"L": {
+				"item": "decayed:gabriels_relic"
+			}
+		},
+		"result": {
+			"item": "decayed:command_block_prototype",
+			"count": 1
+		}
+	}
 }

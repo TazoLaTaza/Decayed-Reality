@@ -1,137 +1,137 @@
 {
-  "format_version": "1.10.0",
-  "animation_controllers": {
-    "controller.animation.wither_storm.tentacle_attacks": {
-      "initial_state": "idle",
-      "states": {
-        "idle": {
-          "transitions": [
-            {
-              "attackA1": "v.tentacle_mode == 1"
-            },
-            {
-              "attackA2": "v.tentacle_mode == 2"
-            },
-            {
-              "attackA3": "v.tentacle_mode == 3"
-            },
-            {
-              "attackA4": "v.tentacle_mode == 4"
-            },
-            {
-              "attackA5": "v.tentacle_mode == 5"
-            }
-          ],
-          "blend_transition": 0.3
-        },
-        "attackA1": {
-          "animations": [
-            "tentacle_attack_destroyerA1"
-          ],
-          "transitions": [
-            {
-              "idle": "v.tentacle_mode == 0"
-            }
-          ],
-          "blend_transition": 2
-        },
-        "attackA2": {
-          "animations": [
-            "tentacle_attack_destroyerA2"
-          ],
-          "transitions": [
-            {
-              "idle": "v.tentacle_mode == 0"
-            }
-          ],
-          "blend_transition": 2
-        },
-        "attackA3": {
-          "animations": [
-            "tentacle_attack_destroyerA3"
-          ],
-          "transitions": [
-            {
-              "idle": "v.tentacle_mode == 0"
-            }
-          ],
-          "blend_transition": 2
-        },
-        "attackA4": {
-          "animations": [
-            "tentacle_attack_destroyerA4"
-          ],
-          "transitions": [
-            {
-              "idle": "v.tentacle_mode == 0"
-            }
-          ],
-          "blend_transition": 2
-        },
-        "attackA5": {
-          "animations": [
-            "tentacle_attack_destroyerA5"
-          ],
-          "transitions": [
-            {
-              "idle": "v.tentacle_mode == 0"
-            }
-          ],
-          "blend_transition": 2
-        }
-      }
-    },
-        "controller.animation.wither_storm.dash": {
-      "initial_state": "none",
-      "states": {
-        "none": {
-          "transitions": [
-            {
-              "dash_front": "v.dash == 'front'"
-            },
-            {
-              "dash_right": "v.dash == 'right'"
-            },
-            {
-              "dash_left": "v.dash == 'left'"
-            }
-          ],
-          "blend_transition": 0.3
-        },
-        "dash_front": {
-          "animations": [
-            "glide_forward"
-          ],
-          "transitions": [
-            {
-              "none": "v.dash == 'none'"
-            }
-          ],
-          "blend_transition": 1
-        },
-        "dash_right": {
-          "animations": [
-            "glide_right"
-          ],
-          "transitions": [
-            {
-              "none": "v.dash == 'none'"
-            }
-          ],
-          "blend_transition": 1
-        },
-        "dash_left": {
-          "animations": [
-            "glide_left"
-          ],
-          "transitions": [
-            {
-              "none": "v.dash == 'none'"
-            }
-          ],
-          "blend_transition": 1
-        }
-      }
-    }
-  }
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.wither_storm.tentacle_attacks": {
+			"initial_state": "idle",
+			"states": {
+				"idle": {
+					"transitions": [
+						{
+							"attackA1": "v.tentacle_mode==1"
+						},
+						{
+							"attackA2": "v.tentacle_mode==2"
+						},
+						{
+							"attackA3": "v.tentacle_mode==3"
+						},
+						{
+							"attackA4": "v.tentacle_mode==4"
+						},
+						{
+							"attackA5": "v.tentacle_mode==5"
+						}
+					],
+					"blend_transition": 0.3
+				},
+				"attackA1": {
+					"animations": [
+						"tentacle_attack_destroyerA1"
+					],
+					"transitions": [
+						{
+							"idle": "v.tentacle_mode==0"
+						}
+					],
+					"blend_transition": 2
+				},
+				"attackA2": {
+					"animations": [
+						"tentacle_attack_destroyerA2"
+					],
+					"transitions": [
+						{
+							"idle": "v.tentacle_mode==0"
+						}
+					],
+					"blend_transition": 2
+				},
+				"attackA3": {
+					"animations": [
+						"tentacle_attack_destroyerA3"
+					],
+					"transitions": [
+						{
+							"idle": "v.tentacle_mode==0"
+						}
+					],
+					"blend_transition": 2
+				},
+				"attackA4": {
+					"animations": [
+						"tentacle_attack_destroyerA4"
+					],
+					"transitions": [
+						{
+							"idle": "v.tentacle_mode==0"
+						}
+					],
+					"blend_transition": 2
+				},
+				"attackA5": {
+					"animations": [
+						"tentacle_attack_destroyerA5"
+					],
+					"transitions": [
+						{
+							"idle": "v.tentacle_mode==0"
+						}
+					],
+					"blend_transition": 2
+				}
+			}
+		},
+		"controller.animation.wither_storm.dash": {
+			"initial_state": "none",
+			"states": {
+				"none": {
+					"transitions": [
+						{
+							"dash_front": "v.dash=='front'"
+						},
+						{
+							"dash_right": "v.dash=='right'"
+						},
+						{
+							"dash_left": "v.dash=='left'"
+						}
+					],
+					"blend_transition": 0.3
+				},
+				"dash_front": {
+					"animations": [
+						"glide_forward"
+					],
+					"transitions": [
+						{
+							"none": "v.dash=='none'"
+						}
+					],
+					"blend_transition": 1
+				},
+				"dash_right": {
+					"animations": [
+						"glide_right"
+					],
+					"transitions": [
+						{
+							"none": "v.dash=='none'"
+						}
+					],
+					"blend_transition": 1
+				},
+				"dash_left": {
+					"animations": [
+						"glide_left"
+					],
+					"transitions": [
+						{
+							"none": "v.dash=='none'"
+						}
+					],
+					"blend_transition": 1
+				}
+			}
+		}
+	}
 }

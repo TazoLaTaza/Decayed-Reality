@@ -6,20 +6,52 @@
 			"bones": {
 				"root": {
 					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.2": ["math.cos(query.life_time*3000)*10", "math.sin(query.life_time*3000)*10", "math.cos(query.life_time*3000)*10"],
-						"0.3": [0, 0, 0]
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"0.2": [
+							"math.cos(query.life_time*3000)*10",
+							"math.sin(query.life_time*3000)*10",
+							"math.cos(query.life_time*3000)*10"
+						],
+						"0.3": [
+							0,
+							0,
+							0
+						]
 					},
 					"position": {
-						"0.0": [0, -16, 0],
-						"0.3": [0, -16, 0],
+						"0.0": [
+							0,
+							-16,
+							0
+						],
+						"0.3": [
+							0,
+							-16,
+							0
+						],
 						"0.6": {
-							"pre": [0, 0, 0],
-							"post": [0, 0, 0],
+							"pre": [
+								0,
+								0,
+								0
+							],
+							"post": [
+								0,
+								0,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.9": {
-							"post": [0, 0, 0],
+							"post": [
+								0,
+								0,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						}
 					}
@@ -47,22 +79,46 @@
 			"animation_length": 224.9167,
 			"bones": {
 				"root": {
-					"rotation": ["math.round(query.anim_time*50)*0.3", "math.round(query.anim_time*50)*0.3", "math.round(query.anim_time*50)*0.3"],
+					"rotation": [
+						"math.round(query.anim_time*50)*0.3",
+						"math.round(query.anim_time*50)*0.3",
+						"math.round(query.anim_time*50)*0.3"
+					],
 					"position": {
 						"0.0": {
-							"post": [0, 0, 0],
+							"post": [
+								0,
+								0,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.375": {
-							"post": [0, 13, 0],
+							"post": [
+								0,
+								13,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"3.25": {
-							"post": [0, 0, 0],
+							"post": [
+								0,
+								0,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						},
-						"4.2917": [0, 0, 0],
-						"17.0833": [0, 7, 0]
+						"4.2917": [
+							0,
+							0,
+							0
+						],
+						"17.0833": [
+							0,
+							7,
+							0
+						]
 					}
 				}
 			}
@@ -71,14 +127,34 @@
 			"animation_length": 3.3,
 			"bones": {
 				"root": {
-					"rotation": [0, "math.sin(query.life_time*2000)*10", "-math.cos(query.life_time*2000)*10"],
+					"rotation": [
+						0,
+						"math.sin(query.life_time*2000)*10",
+						"-math.cos(query.life_time*2000)*10"
+					],
 					"position": {
-						"3.2": [0, -12, 0],
-						"3.3": [0, 0, 0]
+						"3.2": [
+							0,
+							-12,
+							0
+						],
+						"3.3": [
+							0,
+							0,
+							0
+						]
 					},
 					"scale": {
-						"0.1": [0, 0, 0],
-						"0.3": [1, 1, 1]
+						"0.1": [
+							0,
+							0,
+							0
+						],
+						"0.3": [
+							1,
+							1,
+							1
+						]
 					}
 				}
 			},
@@ -112,12 +188,28 @@
 			"bones": {
 				"root": {
 					"position": {
-						"0.0": [0, 0, 0],
-						"0.3": [0, 15, 0]
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"0.3": [
+							0,
+							15,
+							0
+						]
 					},
 					"scale": {
-						"0.0": [1, 1, 1],
-						"0.2": [0, 0, 0]
+						"0.0": [
+							1,
+							1,
+							1
+						],
+						"0.2": [
+							0,
+							0,
+							0
+						]
 					}
 				}
 			}

@@ -25,14 +25,14 @@
 				}
 			},
 			"minecraft:icon": "golden_goliath_leggings",
-		"minecraft:wearable": {
+			"minecraft:wearable": {
 				"protection": 7,
 				"slot": "slot.armor.legs"
 			},
 			"minecraft:enchantable": {
-  "value": 10,
-  "slot": "armor_legs"
-}
+				"value": 10,
+				"slot": "armor_legs"
+			}
 		}
 	}
 }

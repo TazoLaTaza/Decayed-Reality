@@ -10,7 +10,7 @@
 		},
 		"components": {
 			"minecraft:emitter_initialization": {
-				"creation_expression": "variable.size = 0.08;variable.radius = 0.6;"
+				"creation_expression": "variable.size=0.08;variable.radius=0.6;"
 			},
 			"minecraft:emitter_local_space": {
 				"position": true,
@@ -25,28 +25,53 @@
 				"active_time": 1
 			},
 			"minecraft:emitter_shape_point": {
-				"offset": [0, 0.5, 0],
-				"direction": [0, 1, 0]
+				"offset": [
+					0,
+					0.5,
+					0
+				],
+				"direction": [
+					0,
+					1,
+					0
+				]
 			},
 			"minecraft:particle_lifetime_expression": {
-				"max_lifetime": "Math.random(1,4)"
+				"max_lifetime": "math.random(1,4)"
 			},
 			"minecraft:particle_initial_spin": {
 				"rotation": "math.random(180,-180)",
 				"rotation_rate": "math.random(100,-100)"
 			},
 			"minecraft:particle_motion_parametric": {
-				"relative_position": ["(math.cos(v.particle_age * 0.8 * (100+v.particle_random_4*40 - v.particle_random_1 * 3 - v.particle_random_3 * 70) + v.particle_random_2 * 360) * (5 + v.particle_random_3*2)) * math.min(v.particle_age, 1) + v.particle_age", "-4 + v.particle_age *1 * (2+v.particle_random_4)", "(math.sin(v.particle_age * 0.8 * (100+v.particle_random_4*40 - v.particle_random_1 * 3 - v.particle_random_3 * 70) + v.particle_random_2 * 360) * (5 + v.particle_random_3*2)) * math.min(v.particle_age, 1) + v.particle_age"],
-				"direction": [0, 0.1, 0]
+				"relative_position": [
+					"(math.cos(v.particle_age*0.8*(100+v.particle_random_4*40-v.particle_random_1*3-v.particle_random_3*70)+v.particle_random_2*360)*(5+v.particle_random_3*2))*math.min(v.particle_age,1)+v.particle_age",
+					"-4+v.particle_age*(2+v.particle_random_4)",
+					"(math.sin(v.particle_age*0.8*(100+v.particle_random_4*40-v.particle_random_1*3-v.particle_random_3*70)+v.particle_random_2*360)*(5+v.particle_random_3*2))*math.min(v.particle_age,1)+v.particle_age"
+				],
+				"direction": [
+					0,
+					0.1,
+					0
+				]
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["0.5+variable.particle_random_3/10", "0.5+variable.particle_random_3/10"],
+				"size": [
+					"0.5+variable.particle_random_3/10",
+					"0.5+variable.particle_random_3/10"
+				],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 4,
 					"texture_height": 4,
-					"uv": ["Math.floor(v.particle_random_3*4)", "Math.floor(v.particle_random_4*4)"],
-					"uv_size": [1, 1]
+					"uv": [
+						"math.floor(v.particle_random_3*4)",
+						"math.floor(v.particle_random_4*4)"
+					],
+					"uv_size": [
+						1,
+						1
+					]
 				}
 			},
 			"minecraft:particle_appearance_lighting": {},

@@ -1,28 +1,28 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "decayed:ellegards_relic"
-        },
-        "tags": [
-            "crafting_table"
-        ],
-        "pattern": [
-            " c ",
-            "cRc",
-            " c "
-        ],
-        "key": {
-            "c": {
-                "item": "minecraft:copper_ingot"
-            },
-            "R": {
-                "item": "minecraft:redstone"
-            }
-        },
-        "result": {
-            "item": "decayed:ellegards_relic",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:ellegards_relic"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			" c ",
+			"cRc",
+			" c "
+		],
+		"key": {
+			"c": {
+				"item": "minecraft:copper_ingot"
+			},
+			"R": {
+				"item": "minecraft:redstone"
+			}
+		},
+		"result": {
+			"item": "decayed:ellegards_relic",
+			"count": 1
+		}
+	}
 }

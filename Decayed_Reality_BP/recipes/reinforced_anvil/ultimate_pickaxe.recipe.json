@@ -1,23 +1,23 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:ultimate_pickaxe"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "ingredients": [
-            {
-                "item": "minecraft:diamond_pickaxe"
-            },
-            {
-                "item": "decayed:enchanted_command_book"
-            }
-        ],
-        "result": {
-            "item": "decayed:ultimate_pickaxe",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:ultimate_pickaxe"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"ingredients": [
+			{
+				"item": "minecraft:diamond_pickaxe"
+			},
+			{
+				"item": "decayed:enchanted_command_book"
+			}
+		],
+		"result": {
+			"item": "decayed:ultimate_pickaxe",
+			"count": 1
+		}
+	}
 }

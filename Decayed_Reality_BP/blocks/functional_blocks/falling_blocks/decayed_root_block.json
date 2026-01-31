@@ -1,280 +1,280 @@
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed:withered_roots",
-            "menu_category": {
-                "category": "nature"
-            },
-            "states": {
-                "custom:layer_state": {
-                    "values": {
-                        "min": 0,
-                        "max": 7
-                    }
-                }
-            }
-        },
-        "components": {
-            "minecraft:custom_components": [
-                "falling_block:custom_component"
-            ],
-            "minecraft:light_dampening": 0,
-            "minecraft:material_instances": {
-                "*": {
-                    "texture": "withered_roots",
-                    "render_method": "alpha_test"
-                }
-            },
-            "minecraft:geometry": {
-                "identifier": "geometry.decayed_root_block",
-                "bone_visibility": {
-                    "layer_1": "q.block_state('custom:layer_state') >= 0",
-                    "layer_2": "q.block_state('custom:layer_state') >= 1",
-                    "layer_3": "q.block_state('custom:layer_state') >= 2",
-                    "layer_4": "q.block_state('custom:layer_state') >= 3",
-                    "layer_5": "q.block_state('custom:layer_state') >= 4",
-                    "layer_6": "q.block_state('custom:layer_state') >= 5",
-                    "layer_7": "q.block_state('custom:layer_state') >= 6",
-                    "layer_8": "q.block_state('custom:layer_state') == 7"
-                }
-            },
-            "tag:isFallingBlock": {},
-            "minecraft:loot": "loot_tables/blocks/falling_blocks/decayed_root_block.json"
-        },
-        "permutations": [
-            {
-                "condition": "q.block_state('custom:layer_state') == 0",
-                "components": {
-                    "minecraft:collision_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            2,
-                            16
-                        ]
-                    },
-                    "minecraft:selection_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            2,
-                            16
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('custom:layer_state') == 1",
-                "components": {
-                    "minecraft:collision_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            4,
-                            16
-                        ]
-                    },
-                    "minecraft:selection_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            4,
-                            16
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('custom:layer_state') == 2",
-                "components": {
-                    "minecraft:collision_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            6,
-                            16
-                        ]
-                    },
-                    "minecraft:selection_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            6,
-                            16
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('custom:layer_state') == 3",
-                "components": {
-                    "minecraft:collision_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            8,
-                            16
-                        ]
-                    },
-                    "minecraft:selection_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            8,
-                            16
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('custom:layer_state') == 4",
-                "components": {
-                    "minecraft:collision_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            10,
-                            16
-                        ]
-                    },
-                    "minecraft:selection_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            10,
-                            16
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('custom:layer_state') == 5",
-                "components": {
-                    "minecraft:collision_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            12,
-                            16
-                        ]
-                    },
-                    "minecraft:selection_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            12,
-                            16
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('custom:layer_state') == 6",
-                "components": {
-                    "minecraft:collision_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            14,
-                            16
-                        ]
-                    },
-                    "minecraft:selection_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            14,
-                            16
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('custom:layer_state') == 7",
-                "components": {
-                    "minecraft:collision_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            16,
-                            16
-                        ]
-                    },
-                    "minecraft:selection_box": {
-                        "origin": [
-                            -8,
-                            0,
-                            -8
-                        ],
-                        "size": [
-                            16,
-                            16,
-                            16
-                        ]
-                    }
-                }
-            }
-        ]
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:withered_roots",
+			"menu_category": {
+				"category": "nature"
+			},
+			"states": {
+				"custom:layer_state": {
+					"values": {
+						"min": 0,
+						"max": 7
+					}
+				}
+			}
+		},
+		"components": {
+			"minecraft:custom_components": [
+				"falling_block:custom_component"
+			],
+			"minecraft:light_dampening": 0,
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "withered_roots",
+					"render_method": "alpha_test"
+				}
+			},
+			"minecraft:geometry": {
+				"identifier": "geometry.decayed_root_block",
+				"bone_visibility": {
+					"layer_1": "q.block_state('custom:layer_state') >= 0",
+					"layer_2": "q.block_state('custom:layer_state') >= 1",
+					"layer_3": "q.block_state('custom:layer_state') >= 2",
+					"layer_4": "q.block_state('custom:layer_state') >= 3",
+					"layer_5": "q.block_state('custom:layer_state') >= 4",
+					"layer_6": "q.block_state('custom:layer_state') >= 5",
+					"layer_7": "q.block_state('custom:layer_state') >= 6",
+					"layer_8": "q.block_state('custom:layer_state') == 7"
+				}
+			},
+			"tag:isFallingBlock": {},
+			"minecraft:loot": "loot_tables/blocks/falling_blocks/decayed_root_block.json"
+		},
+		"permutations": [
+			{
+				"condition": "q.block_state('custom:layer_state') == 0",
+				"components": {
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							2,
+							16
+						]
+					},
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							2,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('custom:layer_state') == 1",
+				"components": {
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							4,
+							16
+						]
+					},
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							4,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('custom:layer_state') == 2",
+				"components": {
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							6,
+							16
+						]
+					},
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							6,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('custom:layer_state') == 3",
+				"components": {
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							8,
+							16
+						]
+					},
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							8,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('custom:layer_state') == 4",
+				"components": {
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							10,
+							16
+						]
+					},
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							10,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('custom:layer_state') == 5",
+				"components": {
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							12,
+							16
+						]
+					},
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							12,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('custom:layer_state') == 6",
+				"components": {
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							14,
+							16
+						]
+					},
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							14,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('custom:layer_state') == 7",
+				"components": {
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							16,
+							16
+						]
+					},
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							16,
+							16
+						]
+					}
+				}
+			}
+		]
+	}
 }

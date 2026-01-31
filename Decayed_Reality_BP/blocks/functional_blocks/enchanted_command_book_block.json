@@ -1,104 +1,104 @@
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed:enchanted_command_book_block",
-            "traits": {
-                "minecraft:placement_direction": {
-                    "enabled_states": [
-                        "minecraft:cardinal_direction"
-                    ]
-                }
-            }
-        },
-        "components": {
-            "minecraft:loot": "loot_tables/blocks_unique_loot/command_book.json",
-            "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 0.5
-            },
-            "minecraft:friction": 0.4,
-            "minecraft:map_color": "#976403",
-            "minecraft:destructible_by_explosion": false,
-            "minecraft:light_dampening": 15,
-            "minecraft:light_emission": 2,
-            "minecraft:collision_box": true,
-            "minecraft:selection_box": {
-                "origin": [
-                    -7,
-                    0,
-                    -5
-                ],
-                "size": [
-                    14,
-                    3,
-                    10
-                ]
-            },
-            "minecraft:material_instances": {
-                "*": {
-                    "texture": "enchanted_command_book_block",
-                    "render_method": "opaque"
-                }
-            },
-            "minecraft:geometry": "geometry.decayed_enchanted_command_book_block",
-            "minecraft:tick": {
-                "looping": true,
-                "interval_range": [
-                    10,
-                    10
-                ]
-            },
-            "tag:metal": {}
-        },
-        "permutations": [
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            180,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            0,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            -90,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            90,
-                            0
-                        ]
-                    }
-                }
-            }
-        ]
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:enchanted_command_book_block",
+			"traits": {
+				"minecraft:placement_direction": {
+					"enabled_states": [
+						"minecraft:cardinal_direction"
+					]
+				}
+			}
+		},
+		"components": {
+			"minecraft:loot": "loot_tables/blocks_unique_loot/command_book.json",
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 0.5
+			},
+			"minecraft:friction": 0.4,
+			"minecraft:map_color": "#976403",
+			"minecraft:destructible_by_explosion": false,
+			"minecraft:light_dampening": 15,
+			"minecraft:light_emission": 2,
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": {
+				"origin": [
+					-7,
+					0,
+					-5
+				],
+				"size": [
+					14,
+					3,
+					10
+				]
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "enchanted_command_book_block",
+					"render_method": "opaque"
+				}
+			},
+			"minecraft:geometry": "geometry.decayed_enchanted_command_book_block",
+			"minecraft:tick": {
+				"looping": true,
+				"interval_range": [
+					10,
+					10
+				]
+			},
+			"tag:metal": {}
+		},
+		"permutations": [
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							180,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							0,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							-90,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							90,
+							0
+						]
+					}
+				}
+			}
+		]
+	}
 }

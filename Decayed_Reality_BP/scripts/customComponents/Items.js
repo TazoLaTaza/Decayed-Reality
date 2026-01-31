@@ -40,6 +40,7 @@ world.afterEvents.itemUse.subscribe((event) => {
         source.runCommand("tp @e[type=ender_dragon] @p");
         source.runCommand("tp @e[type=decayed:storm_head] @p");
         source.runCommand("tp @e[type=decayed:commanded_wither] @p");
+        source.runCommand("ride @e[type=decayed:storm_head] start_riding @e[type=ender_dragon,c=1]");
     }
 });
 world.afterEvents.itemUse.subscribe((event) => {

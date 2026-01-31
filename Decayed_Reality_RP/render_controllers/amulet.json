@@ -8,19 +8,19 @@
 					"*": "material.glare"
 				},
 				{
-					"blue1": "v.b_glare > 0 ? material.glare : material.default"
+					"blue1": "v.b_glare>0?material.glare:material.default"
 				},
 				{
-					"cyan1": "v.c_glare > 0 ? material.glare : material.default"
+					"cyan1": "v.c_glare>0?material.glare:material.default"
 				},
 				{
-					"red1": "v.r_glare > 0 ? material.glare : material.default"
+					"red1": "v.r_glare>0?material.glare:material.default"
 				},
 				{
-					"white1": "v.w_glare > 0 ? material.glare : material.default"
+					"white1": "v.w_glare>0?material.glare:material.default"
 				},
 				{
-					"green1": "v.g_glare > 0 ? material.glare : material.default"
+					"green1": "v.g_glare>0?material.glare:material.default"
 				}
 			],
 			"part_visibility": [

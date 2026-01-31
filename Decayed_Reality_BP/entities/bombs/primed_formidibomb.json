@@ -51,14 +51,14 @@
 					"interval": 0.2
 				}
 			},
-						"despawn": {
+			"despawn": {
 				"minecraft:instant_despawn": {}
 			}
 		},
 		"components": {
 			"minecraft:persistent": {},
 			"minecraft:is_collidable": {},
-            "minecraft:mob_effect_immunity": {},
+			"minecraft:mob_effect_immunity": {},
 			"minecraft:type_family": {
 				"family": [
 					"tnt",
@@ -91,9 +91,8 @@
 				"is_pushable": false,
 				"is_pushable_by_piston": true
 			},
-			      "minecraft:fire_immune": {
-               },
-				"minecraft:damage_sensor": {
+			"minecraft:fire_immune": {},
+			"minecraft:damage_sensor": {
 				"triggers": [
 					{
 						"cause": "fall",
@@ -110,7 +109,8 @@
 					{
 						"cause": "entity_explosion",
 						"deals_damage": false
-					},					{
+					},
+					{
 						"cause": "magic",
 						"deals_damage": false
 					},
@@ -207,7 +207,7 @@
 					]
 				}
 			},
-						"death": {
+			"death": {
 				"add": {
 					"component_groups": [
 						"despawn"

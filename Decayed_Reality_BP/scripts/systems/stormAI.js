@@ -201,8 +201,8 @@ export const StormAI = {
     if (!storm) return;
     const c = this._refreshCfg();
     if (!c.enabled) {
-        if (system.currentTick % 100 === 0) console.warn("[StormAI] AI Disabled in Config");
-        return;
+      if (system.currentTick % 100 === 0) console.warn("[StormAI] AI Disabled in Config");
+      return;
     }
 
     try {
@@ -217,7 +217,7 @@ export const StormAI = {
 
       // execution
       this.applyCurrentAction(storm);
-    } catch {}
+    } catch { }
   },
 
   // ----------------------------------------------------------------
@@ -357,7 +357,7 @@ export const StormAI = {
     const newQ =
       currentQ +
       c.learningRate *
-        (reward + c.discount * actualNextQ - currentQ);
+      (reward + c.discount * actualNextQ - currentQ);
 
     storm.setDynamicProperty(`qtable_${state}_${action}`, newQ);
   },
@@ -416,11 +416,11 @@ export const StormAI = {
     } else if (lastAction === this.ACTION_SIEGE) {
       if (distImprovement < -100) reward += R.hintSiegeKite;
     } else if (lastAction === this.ACTION_RAGE_LITE) {
-       const isHungry = (system.currentTick - (storm.getDynamicProperty("last_fed_tick") ?? -9999)) > 600;
-       const frustration = storm.getDynamicProperty("storm_frustration") ?? 0;
-       // Reward if we are irritated (frustration > 25) AND hungry
-       if (frustration > 25 && isHungry) reward += 5.0; 
-       else reward -= 2.0; // Penalty if using it when not appropriate
+      const isHungry = (system.currentTick - (storm.getDynamicProperty("last_fed_tick") ?? -9999)) > 600;
+      const frustration = storm.getDynamicProperty("storm_frustration") ?? 0;
+      // Reward if we are irritated (frustration > 25) AND hungry
+      if (frustration > 25 && isHungry) reward += 5.0;
+      else reward -= 2.0; // Penalty if using it when not appropriate
     }
 
     return reward;
@@ -462,7 +462,7 @@ export const StormAI = {
 
     // Reset rage lite status each tick (it's action dependent)
     if (action !== this.ACTION_RAGE_LITE) {
-        try { storm.setDynamicProperty("rage_lite_active", false); } catch {}
+      try { storm.setDynamicProperty("rage_lite_active", false); } catch { }
     }
 
     try {
@@ -526,7 +526,7 @@ export const StormAI = {
                   includePassableBlocks: false,
                 });
 
-                    if (hit?.block?.location) {
+                if (hit?.block?.location) {
                   const hLoc = hit.block.location;
                   const hDx = hLoc.x - sLoc.x,
                     hDy = hLoc.y - sLoc.y,
@@ -535,12 +535,12 @@ export const StormAI = {
 
                   // only "real" cover (closer than player), not the floor behind them
                   if (hitDist < d - 2.5) {
-                        if (this.canExplode(storm)) {
-                          storm.dimension.createExplosion(hLoc, 5, {
-                            breaksBlocks: true,
-                            source: storm,
-                          });
-                        }
+                    if (this.canExplode(storm)) {
+                      storm.dimension.createExplosion(hLoc, 5, {
+                        breaksBlocks: true,
+                        source: storm,
+                      });
+                    }
                   }
                 }
               }
@@ -549,12 +549,12 @@ export const StormAI = {
           break;
 
         case this.ACTION_RAGE_LITE:
-            this.alertness = 3.5; // High alertness
-            this.currentRotationBias = 0;
-            try { storm.setDynamicProperty("rage_lite_active", true); } catch {}
-            break;
+          this.alertness = 3.5; // High alertness
+          this.currentRotationBias = 0;
+          try { storm.setDynamicProperty("rage_lite_active", true); } catch { }
+          break;
       }
-    } catch {}
+    } catch { }
   },
 
   // ----------------------------------------------------------------
@@ -570,7 +570,7 @@ export const StormAI = {
       if (action === this.ACTION_SIEGE) homingStr = c.skullSiegeHoming;
 
       this.runSkullLogic(storm, homingStr, c.skullSearchRadius);
-    } catch {}
+    } catch { }
   },
 
   runSkullLogic(storm, homingStrength, searchRadius) {
@@ -617,8 +617,8 @@ export const StormAI = {
       try {
         const speed = Math.sqrt(
           skullVel.x * skullVel.x +
-            skullVel.y * skullVel.y +
-            skullVel.z * skullVel.z
+          skullVel.y * skullVel.y +
+          skullVel.z * skullVel.z
         );
         if (speed > 0.1) {
           skull.applyImpulse({
@@ -627,7 +627,7 @@ export const StormAI = {
             z: steerZ * speed * 0.5,
           });
         }
-      } catch {}
+      } catch { }
     }
   },
 
@@ -662,7 +662,7 @@ export const StormAI = {
           }
         );
       }
-    } catch {}
+    } catch { }
   },
 
   // ----------------------------------------------------------------
@@ -708,8 +708,8 @@ export const StormAI = {
           const mark = entity.getComponent("minecraft:mark_variant")?.value ?? 0;
           if (!(mark > 15)) return false;
         }
-      } catch {}
-    } catch {}
+      } catch { }
+    } catch { }
     return true;
   },
 
@@ -778,7 +778,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
 
     if (mainStorm)
       mainStorm.setDynamicProperty("last_hit_tick", system.currentTick);
-  } catch {}
+  } catch { }
 });
 
 // Sensor 2: Dealing Damage (positive reward accumulator)
@@ -791,11 +791,11 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
     let proj = null;
     try {
       proj = damagingEntity.getComponent("minecraft:projectile");
-    } catch {}
+    } catch { }
     if (!proj) {
       try {
         proj = damagingEntity.getComponent("projectile");
-      } catch {}
+      } catch { }
     }
     if (proj?.owner) damagingEntity = proj.owner;
 
@@ -815,7 +815,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
         );
       }
     }
-  } catch {}
+  } catch { }
 });
 
 // =======================================================
@@ -853,7 +853,7 @@ system.runInterval(() => {
       try {
         const v = w.getComponent("minecraft:variant")?.value ?? 0;
         if (c.aura.variantDisable >= 0 && v === c.aura.variantDisable) continue;
-      } catch {}
+      } catch { }
 
       // radius scaling by mark_variant (> markStart => +scale each)
       let radius = c.aura.baseRadius;
@@ -861,7 +861,7 @@ system.runInterval(() => {
         const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
         if (mark > c.aura.markStart)
           radius *= 1 + (mark - c.aura.markStart) * c.aura.markScale;
-      } catch {}
+      } catch { }
 
       let ents = [];
       try {
@@ -878,7 +878,7 @@ system.runInterval(() => {
             amplifier: c.aura.amplifier,
             showParticles: false,
           });
-        } catch {}
+        } catch { }
       }
     }
   }
@@ -886,3 +886,83 @@ system.runInterval(() => {
 
 
 
+system.afterEvents.scriptEventReceive.subscribe((event) => {
+  if (event.id !== "decayed:lefty") return;
+
+  const dimension =
+    event.sourceEntity?.dimension ??
+    world.getDimension("overworld");
+
+  let ticksElapsed = 0;
+  let ranZero = false;
+  let ranOnePointThree = false;
+
+  const intervalId = system.runInterval(() => {
+    ticksElapsed++;
+
+    // 0.0 seconds (0 ticks)
+    if (!ranZero && ticksElapsed >= 0) {
+      ranZero = true;
+
+      dimension.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(() => {});
+      dimension.runCommandAsync("/tag @e[type=decayed:commanded_wither,c=1] add lefty").catch(() => {});
+      dimension.runCommandAsync("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_left").catch(() => {});
+      dimension.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(() => {});
+    }
+
+    // 1.3 seconds (26 ticks)
+    if (!ranOnePointThree && ticksElapsed >= 26) {
+      ranOnePointThree = true;
+
+      dimension.runCommandAsync("/tag @e remove lefty").catch(() => {});
+      dimension.runCommandAsync("/tag @e remove target").catch(() => {});
+    }
+
+    // Stop once all steps are done
+    if (ranZero && ranOnePointThree) {
+      system.clearRun(intervalId);
+    }
+
+  }, 1);
+});
+
+
+system.afterEvents.scriptEventReceive.subscribe((event) => {
+  if (event.id !== "decayed:righty") return;
+
+  const dimension =
+    event.sourceEntity?.dimension ??
+    world.getDimension("overworld");
+
+  let ticksElapsed = 0;
+  let ranZero = false;
+  let ranOnePointThree = false;
+
+  const intervalId = system.runInterval(() => {
+    ticksElapsed++;
+
+    // 0.0 seconds (0 ticks)
+    if (!ranZero && ticksElapsed >= 0) {
+      ranZero = true;
+
+      dimension.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(() => {});
+      dimension.runCommandAsync("/tag @e[type=decayed:commanded_wither,c=1] add righty").catch(() => {});
+      dimension.runCommandAsync("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_right").catch(() => {});
+      dimension.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(() => {});
+    }
+
+    // 1.3 seconds (26 ticks)
+    if (!ranOnePointThree && ticksElapsed >= 26) {
+      ranOnePointThree = true;
+
+      dimension.runCommandAsync("/tag @e remove righty").catch(() => {});
+      dimension.runCommandAsync("/tag @e remove target").catch(() => {});
+    }
+
+    // Stop once all steps are done
+    if (ranZero && ranOnePointThree) {
+      system.clearRun(intervalId);
+    }
+
+  }, 1);
+});

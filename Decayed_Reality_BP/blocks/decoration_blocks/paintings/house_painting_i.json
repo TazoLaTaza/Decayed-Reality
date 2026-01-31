@@ -1,123 +1,158 @@
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed:house_painting_i",
-            "traits": {
-                "minecraft:placement_direction": {
-                    "enabled_states": [
-                        "minecraft:cardinal_direction"
-                    ],
-                    "y_rotation_offset": 0
-                }
-            },
-            "menu_category": {
-                "category": "construction"
-            }
-        },
-        "components": {
-            "minecraft:loot": "loot_tables/blocks/storymode_blocks/paintings/storymode_house_painting_i.json",
-            "minecraft:map_color": "#270044",
-            "minecraft:flammable": {
-                "catch_chance_modifier": 20,
-                "destroy_chance_modifier": 5
-            },
-            "minecraft:material_instances": {
-                "*": {
-                    "texture": "house_painting_i",
-                    "render_method": "opaque"
-                }
-            },
-            "minecraft:geometry": "geometry.house_painting",
-            "minecraft:collision_box": {
-                "origin": [
-                    -8,
-                    0,
-                    6
-                ],
-                "size": [
-                    16,
-                    16,
-                    2
-                ]
-            },
-            "minecraft:selection_box": {
-                "origin": [
-                    -8,
-                    0,
-                    6
-                ],
-                "size": [
-                    16,
-                    16,
-                    2
-                ]
-            },
-            "minecraft:destructible_by_explosion": {
-                "explosion_resistance": 2
-            },
-                        "minecraft:destructible_by_mining": {
-                "item_specific_speeds": [
-                    { "destroy_speed": 0.5, "item": { "tags": "q.all_tags('minecraft:is_axe', 'minecraft:wooden_tier')" } },
-                    { "destroy_speed": 0.75, "item": { "tags": "q.all_tags('minecraft:is_axe', 'minecraft:stone_tier')" } },
-                    { "destroy_speed": 0.5, "item": { "tags": "q.all_tags('minecraft:is_axe', 'minecraft:iron_tier')" } },
-                    { "destroy_speed": 0.2, "item": { "tags": "q.all_tags('minecraft:is_axe', 'minecraft:diamond_tier')" } },
-                    { "destroy_speed": 0.35, "item": { "tags": "q.all_tags('minecraft:is_axe', 'minecraft:netherite_tier')" } },
-                    { "destroy_speed": 0.25, "item": { "tags": "q.all_tags('minecraft:is_axe', 'minecraft:golden_tier')" } },
-                    { "destroy_speed": 0.5, "item": { "tags": "q.any_tag('minecraft:is_axe')" } }
-                ],
-                "seconds_to_destroy": 2
-            }
-        },
-        "permutations": [
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            180,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            -90,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            0,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            90,
-                            0
-                        ]
-                    }
-                }
-            }
-        ]
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:house_painting_i",
+			"traits": {
+				"minecraft:placement_direction": {
+					"enabled_states": [
+						"minecraft:cardinal_direction"
+					],
+					"y_rotation_offset": 0
+				}
+			},
+			"menu_category": {
+				"category": "construction"
+			}
+		},
+		"components": {
+			"minecraft:loot": "loot_tables/blocks/storymode_blocks/paintings/storymode_house_painting_i.json",
+			"minecraft:map_color": "#270044",
+			"minecraft:flammable": {
+				"catch_chance_modifier": 20,
+				"destroy_chance_modifier": 5
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "house_painting_i",
+					"render_method": "opaque"
+				}
+			},
+			"minecraft:geometry": "geometry.house_painting",
+			"minecraft:collision_box": {
+				"origin": [
+					-8,
+					0,
+					6
+				],
+				"size": [
+					16,
+					16,
+					2
+				]
+			},
+			"minecraft:selection_box": {
+				"origin": [
+					-8,
+					0,
+					6
+				],
+				"size": [
+					16,
+					16,
+					2
+				]
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 2
+			},
+			"minecraft:destructible_by_mining": {
+				"item_specific_speeds": [
+					{
+						"destroy_speed": 0.5,
+						"item": {
+							"tags": "q.all_tags('minecraft:is_axe', 'minecraft:wooden_tier')"
+						}
+					},
+					{
+						"destroy_speed": 0.75,
+						"item": {
+							"tags": "q.all_tags('minecraft:is_axe', 'minecraft:stone_tier')"
+						}
+					},
+					{
+						"destroy_speed": 0.5,
+						"item": {
+							"tags": "q.all_tags('minecraft:is_axe', 'minecraft:iron_tier')"
+						}
+					},
+					{
+						"destroy_speed": 0.2,
+						"item": {
+							"tags": "q.all_tags('minecraft:is_axe', 'minecraft:diamond_tier')"
+						}
+					},
+					{
+						"destroy_speed": 0.35,
+						"item": {
+							"tags": "q.all_tags('minecraft:is_axe', 'minecraft:netherite_tier')"
+						}
+					},
+					{
+						"destroy_speed": 0.25,
+						"item": {
+							"tags": "q.all_tags('minecraft:is_axe', 'minecraft:golden_tier')"
+						}
+					},
+					{
+						"destroy_speed": 0.5,
+						"item": {
+							"tags": "q.any_tag('minecraft:is_axe')"
+						}
+					}
+				],
+				"seconds_to_destroy": 2
+			}
+		},
+		"permutations": [
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							180,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							-90,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							0,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							90,
+							0
+						]
+					}
+				}
+			}
+		]
+	}
 }

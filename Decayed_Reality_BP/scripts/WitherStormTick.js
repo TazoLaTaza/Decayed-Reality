@@ -535,7 +535,7 @@ if (nearest) {
     try {
         // We use runCommand on the dimension of the main storm
         dimension.runCommandAsync("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,family=main_wither_storm] teleport_rider");
-        dimension.runCommandAsync("execute as @e[type=decayed:storm_head,c=1] run ride @s start_riding @e[type=minecraft:ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
+        dimension.runCommandAsync("ride @e[family=main_wither_storm] summon_rider decayed:storm_head");
     } catch {}
   }
 

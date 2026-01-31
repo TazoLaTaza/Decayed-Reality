@@ -1,45 +1,45 @@
 {
-  "format_version": "1.21.50",
-  "minecraft:item": {
-    "description": {
-      "identifier": "decayed:formidibomb"
-    },
-    "components": {
-      "minecraft:hand_equipped": false,
-      "minecraft:max_stack_size": 1,
-      "minecraft:use_modifiers": {
-        "movement_modifier": 1,
-        "use_duration": 0
-      },
-      "minecraft:allow_off_hand": false,
-      "minecraft:icon": "formidibomb",
-      "minecraft:display_name": {
-        "value": "Formidibomb"
-      },
-            "minecraft:item_visual": {
-        "geometry": {
-          "identifier": "geometry.formidibomb_attachable"
-        },
-                "material_instances": {
-          "*": {
-          "texture": "formidibomb",
-          "render_method": "opaque"
-          }
-        }
-      },
-    "minecraft:hover_text_color": "light_purple",
+	"format_version": "1.21.50",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:formidibomb"
+		},
+		"components": {
+			"minecraft:hand_equipped": false,
+			"minecraft:max_stack_size": 1,
+			"minecraft:use_modifiers": {
+				"movement_modifier": 1,
+				"use_duration": 0
+			},
+			"minecraft:allow_off_hand": false,
+			"minecraft:icon": "formidibomb",
+			"minecraft:display_name": {
+				"value": "Formidibomb"
+			},
+			"minecraft:item_visual": {
+				"geometry": {
+					"identifier": "geometry.formidibomb_attachable"
+				},
+				"material_instances": {
+					"*": {
+						"texture": "formidibomb",
+						"render_method": "opaque"
+					}
+				}
+			},
+			"minecraft:hover_text_color": "light_purple",
 			"minecraft:durability": {
 				"max_durability": 30
 			},
 			"minecraft:stacked_by_data": true,
-      "minecraft:entity_placer": {
-         "entity": "decayed:primed_formidibomb"
-      },
-      "minecraft:tags": {
-        "tags": [
-          "minecraft:transform_materials"
-        ]
-      }
-    }
-  }
+			"minecraft:entity_placer": {
+				"entity": "decayed:primed_formidibomb"
+			},
+			"minecraft:tags": {
+				"tags": [
+					"minecraft:transform_materials"
+				]
+			}
+		}
+	}
 }

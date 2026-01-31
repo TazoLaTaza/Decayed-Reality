@@ -1,105 +1,105 @@
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed:missing_poster_c",
-            "traits": {
-                "minecraft:placement_direction": {
-                    "enabled_states": [
-                        "minecraft:cardinal_direction"
-                    ]
-                }
-            },
-            "menu_category": {
-                "category": "construction"
-            }
-        },
-        "components": {
-            "minecraft:loot": "loot_tables/blocks_unique_loot/newspaper.json",
-            "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 0.3
-            },
-            "minecraft:friction": 0.4,
-            "minecraft:map_color": "#242500",
-            "minecraft:destructible_by_explosion": {
-                "explosion_resistance": 1.0
-            },
-            "minecraft:flammable": {
-                "catch_chance_modifier": 5,
-                "destroy_chance_modifier": 20
-            },
-            "minecraft:light_dampening": 0,
-            "minecraft:light_emission": 0,
-            "minecraft:collision_box": false,
-            "minecraft:selection_box": {
-                "origin": [
-                    -8,
-                    0,
-                    6.5
-                ],
-                "size": [
-                    16,
-                    16,
-                    1
-                ]
-            },
-            "minecraft:material_instances": {
-                "*": {
-                    "texture": "missing_poster_c",
-                    "render_method": "alpha_test"
-                }
-            },
-            "minecraft:geometry": "geometry.missing_poster_c"
-        },
-        "permutations": [
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            180,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            0,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            -90,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            90,
-                            0
-                        ]
-                    }
-                }
-            }
-        ]
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:missing_poster_c",
+			"traits": {
+				"minecraft:placement_direction": {
+					"enabled_states": [
+						"minecraft:cardinal_direction"
+					]
+				}
+			},
+			"menu_category": {
+				"category": "construction"
+			}
+		},
+		"components": {
+			"minecraft:loot": "loot_tables/blocks_unique_loot/newspaper.json",
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 0.3
+			},
+			"minecraft:friction": 0.4,
+			"minecraft:map_color": "#242500",
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 1
+			},
+			"minecraft:flammable": {
+				"catch_chance_modifier": 5,
+				"destroy_chance_modifier": 20
+			},
+			"minecraft:light_dampening": 0,
+			"minecraft:light_emission": 0,
+			"minecraft:collision_box": false,
+			"minecraft:selection_box": {
+				"origin": [
+					-8,
+					0,
+					6.5
+				],
+				"size": [
+					16,
+					16,
+					1
+				]
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "missing_poster_c",
+					"render_method": "alpha_test"
+				}
+			},
+			"minecraft:geometry": "geometry.missing_poster_c"
+		},
+		"permutations": [
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							180,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							0,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							-90,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							90,
+							0
+						]
+					}
+				}
+			}
+		]
+	}
 }

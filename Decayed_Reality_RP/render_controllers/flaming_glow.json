@@ -1,15 +1,20 @@
 {
-  "format_version": "1.10.0",
-  "render_controllers": {
-    "controller.render.flaming_glow": {
-      "geometry": "Geometry.default",
-      "materials": [ { "*": "Material.glow" } ],
-      "textures": [ "Texture.default" ],
-            "is_hurt_color": {},
-            "on_fire_color": {},
-      "light_color_multiplier": 1.5,
-      "ignore_lighting": false
-    }
-  }
-
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.flaming_glow": {
+			"geometry": "geometry.default",
+			"materials": [
+				{
+					"*": "material.glow"
+				}
+			],
+			"textures": [
+				"texture.default"
+			],
+			"is_hurt_color": {},
+			"on_fire_color": {},
+			"light_color_multiplier": 1.5,
+			"ignore_lighting": false
+		}
+	}
 }

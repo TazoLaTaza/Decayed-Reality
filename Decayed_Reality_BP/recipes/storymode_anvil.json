@@ -1,37 +1,37 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "decayed:storymode_anvil"
-        },
-        "tags": [
-            "crafting_table"
-        ],
-        "pattern": [
-            " # ",
-            "DAD",
-            "iIi"
-        ],
-        "key": {
-            "#": {
-                "item": "minecraft:book"
-            },
-            "D": {
-                "item": "minecraft:diamond"
-            },
-            "A": {
-                "item": "minecraft:anvil"
-            },
-            "i": {
-                "item": "minecraft:iron_ingot"
-            },
-            "I": {
-                "item": "minecraft:iron_block"
-            }
-        },
-        "result": {
-            "item": "decayed:storymode_anvil",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:storymode_anvil"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			" # ",
+			"DAD",
+			"iIi"
+		],
+		"key": {
+			"#": {
+				"item": "minecraft:book"
+			},
+			"D": {
+				"item": "minecraft:diamond"
+			},
+			"A": {
+				"item": "minecraft:anvil"
+			},
+			"i": {
+				"item": "minecraft:iron_ingot"
+			},
+			"I": {
+				"item": "minecraft:iron_block"
+			}
+		},
+		"result": {
+			"item": "decayed:storymode_anvil",
+			"count": 1
+		}
+	}
 }

@@ -1,31 +1,31 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "decayed:tall_armor_stand_placer"
-        },
-        "tags": [
-            "crafting_table"
-        ],
-        "pattern": [
-            "///",
-            " A ",
-            "/_/"
-        ],
-        "key": {
-            "/": {
-                "item": "minecraft:stick"
-            },
-            "A": {
-                "item": "minecraft:armor_stand"
-            },
-            "_": {
-                "item": "minecraft:smooth_stone_slab"
-            }
-        },
-        "result": {
-            "item": "decayed:tall_armor_stand_placer",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:tall_armor_stand_placer"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"///",
+			" A ",
+			"/_/"
+		],
+		"key": {
+			"/": {
+				"item": "minecraft:stick"
+			},
+			"A": {
+				"item": "minecraft:armor_stand"
+			},
+			"_": {
+				"item": "minecraft:smooth_stone_slab"
+			}
+		},
+		"result": {
+			"item": "decayed:tall_armor_stand_placer",
+			"count": 1
+		}
+	}
 }

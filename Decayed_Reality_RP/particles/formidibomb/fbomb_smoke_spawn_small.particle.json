@@ -24,15 +24,27 @@
 				"linear_drag_coefficient": 1.3
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": [".02+v.particle_random_2+.03", ".02+v.particle_random_2+.03"],
+				"size": [
+					".02+v.particle_random_2+.03",
+					".02+v.particle_random_2+.03"
+				],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 128,
 					"texture_height": 128,
 					"flipbook": {
-						"base_UV": [56, 0],
-						"size_UV": [8, 8],
-						"step_UV": [-8, 0],
+						"base_UV": [
+							56,
+							0
+						],
+						"size_UV": [
+							8,
+							8
+						],
+						"step_UV": [
+							-8,
+							0
+						],
 						"frames_per_second": 8,
 						"max_frame": 8,
 						"stretch_to_lifetime": true
@@ -41,7 +53,12 @@
 			},
 			"minecraft:particle_appearance_lighting": {},
 			"minecraft:particle_appearance_tinting": {
-				"color": ["0.4 + v.particle_random_1", "0.4 + v.particle_random_1", "0.4 + v.particle_random_1", 1]
+				"color": [
+					"0.4 + v.particle_random_1",
+					"0.4 + v.particle_random_1",
+					"0.4 + v.particle_random_1",
+					1
+				]
 			}
 		}
 	}

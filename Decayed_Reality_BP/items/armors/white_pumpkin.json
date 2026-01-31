@@ -1,49 +1,49 @@
 {
-  "format_version": "1.21.30",
-  "minecraft:item": {
-    "description": {
-      "identifier": "decayed:white_pumpkin",
-      "menu_category": {
-        "category": "equipment",
-        "group": "itemGroup.name.helmet"
-      }
-    },
-    "components": {
-      			"minecraft:rarity": {
-             "minecraft:rarity": "rare"
-             },
-      "minecraft:icon": "decayed_white_pumpkin",
-      "minecraft:max_stack_size": 1,
-      "minecraft:enchantable": {
-        "value": 10,
-        "slot": "armor_head"
-      },
-      "minecraft:wearable": {
+	"format_version": "1.21.30",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:white_pumpkin",
+			"menu_category": {
+				"category": "equipment",
+				"group": "itemGroup.name.helmet"
+			}
+		},
+		"components": {
+			"minecraft:rarity": {
+				"minecraft:rarity": "rare"
+			},
+			"minecraft:icon": "decayed_white_pumpkin",
+			"minecraft:max_stack_size": 1,
+			"minecraft:enchantable": {
+				"value": 10,
+				"slot": "armor_head"
+			},
+			"minecraft:wearable": {
 				"protection": 7,
 				"slot": "slot.armor.head"
 			},
-      "minecraft:durability": {
-        "max_durability": 200,
-        "damage_chance": {
-          "min": 60,
-          "max": 100
-        }
-      },
-      "minecraft:repairable": {
-        "repair_items": [
-          {
-            "items": [
-              "decayed:white_pumpkin"
-            ],
-            "repair_amount": 200
-          }
-        ]
-      },
-      "minecraft:allow_off_hand": false,
-      "tag:minecraft:is_armor": {},
-      "tag:minecraft:transformable_items": {},
-      "tag:minecraft:trimmable_armors": {},
-      "minecraft:glint": false
-    }
-  }
+			"minecraft:durability": {
+				"max_durability": 200,
+				"damage_chance": {
+					"min": 60,
+					"max": 100
+				}
+			},
+			"minecraft:repairable": {
+				"repair_items": [
+					{
+						"items": [
+							"decayed:white_pumpkin"
+						],
+						"repair_amount": 200
+					}
+				]
+			},
+			"minecraft:allow_off_hand": false,
+			"tag:minecraft:is_armor": {},
+			"tag:minecraft:transformable_items": {},
+			"tag:minecraft:trimmable_armors": {},
+			"minecraft:glint": false
+		}
+	}
 }

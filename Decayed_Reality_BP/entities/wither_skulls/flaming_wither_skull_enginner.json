@@ -24,7 +24,7 @@
 							"durationeasy": 5,
 							"durationnormal": 10,
 							"durationhard": 25,
-							"amplifier":3
+							"amplifier": 3
 						}
 					},
 					"power": 0.6,
@@ -110,11 +110,10 @@
 						"minecraft:exploding"
 					]
 				},
-                                "play_sound": {
-                                "sound": "death"
-                                   }
-                             }
+				"play_sound": {
+					"sound": "death"
+				}
+			}
 		}
 	}
 }
-

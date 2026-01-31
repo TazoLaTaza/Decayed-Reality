@@ -37,7 +37,6 @@
 				}
 			}
 		},
-
 		"controller.animation.wither_storm.look_down": {
 			"initial_state": "lookdown",
 			"states": {
@@ -94,16 +93,16 @@
 				"default": {
 					"transitions": [
 						{
-							"bite": "variable.attack_time > 0.1 && math.random_integer(0,3) == 0"
+							"bite": "variable.attack_time>0.1&&math.random_integer(0,3)==0"
 						},
 						{
-							"bite2": "variable.attack_time > 0.1 && math.random_integer(0,3) == 2"
+							"bite2": "variable.attack_time>0.1&&math.random_integer(0,3)==2"
 						},
 						{
-							"bite3": "variable.attack_time > 0.1 && math.random_integer(0,3) == 3"
+							"bite3": "variable.attack_time>0.1&&math.random_integer(0,3)==3"
 						},
 						{
-							"bite": "variable.attack_time > 0.1 && math.random_integer(0,3) == 1"
+							"bite": "variable.attack_time>0.1&&math.random_integer(0,3)==1"
 						}
 					]
 				},
@@ -146,25 +145,25 @@
 				"default": {
 					"transitions": [
 						{
-							"bob0": "query.is_alive && math.random_integer(0,6) == 0"
+							"bob0": "query.is_alive&&math.random_integer(0,6)==0"
 						},
 						{
-							"bob": "query.is_alive && math.random_integer(0,6) == 1"
+							"bob": "query.is_alive&&math.random_integer(0,6)==1"
 						},
 						{
-							"bob2": "query.is_alive && math.random_integer(0,6) == 2"
+							"bob2": "query.is_alive&&math.random_integer(0,6)==2"
 						},
 						{
-							"bob3": "query.is_alive && math.random_integer(0,6) == 3"
+							"bob3": "query.is_alive&&math.random_integer(0,6)==3"
 						},
 						{
-							"bob4": "query.is_alive && math.random_integer(0,6) == 4"
+							"bob4": "query.is_alive&&math.random_integer(0,6)==4"
 						},
 						{
-							"bob5": "query.is_alive && math.random_integer(0,6) == 5"
+							"bob5": "query.is_alive&&math.random_integer(0,6)==5"
 						},
 						{
-							"bob6": "query.is_alive && math.random_integer(0,6) == 6"
+							"bob6": "query.is_alive&&math.random_integer(0,6)==6"
 						}
 					],
 					"blend_transition": 0.5
@@ -250,10 +249,10 @@
 							"inactive": "query.is_chested"
 						},
 						{
-							"activate1": "!query.is_chested && math.random_integer(0,1) == 0"
+							"activate1": "!query.is_chested&&math.random_integer(0,1)==0"
 						},
 						{
-							"activate2": "!query.is_chested && math.random_integer(0,1) == 1"
+							"activate2": "!query.is_chested&&math.random_integer(0,1)==1"
 						}
 					],
 					"blend_transition": 0.5
@@ -264,10 +263,10 @@
 					],
 					"transitions": [
 						{
-							"activate1": "!query.is_chested && math.random_integer(0,1) == 0"
+							"activate1": "!query.is_chested&&math.random_integer(0,1)==0"
 						},
 						{
-							"activate2": "!query.is_chested && math.random_integer(0,1) == 1"
+							"activate2": "!query.is_chested&&math.random_integer(0,1)==1"
 						}
 					]
 				},
@@ -301,13 +300,13 @@
 				"default": {
 					"transitions": [
 						{
-							"hurt": "query.is_sheared && math.random_integer(0,2) == 0"
+							"hurt": "query.is_sheared&&math.random_integer(0,2)==0"
 						},
 						{
-							"hurt": "query.is_sheared && math.random_integer(0,2) == 1"
+							"hurt": "query.is_sheared&&math.random_integer(0,2)==1"
 						},
 						{
-							"hurt2": "query.is_sheared && math.random_integer(0,2) == 2"
+							"hurt2": "query.is_sheared&&math.random_integer(0,2)==2"
 						}
 					],
 					"blend_transition": 0.4
@@ -338,104 +337,100 @@
 				}
 			}
 		},
-"controller.animation.wither_storm.shooting": {
-  "initial_state": "default",
-  "states": {
-    "default": {
-      "transitions": [
-        {
-          "charged": "q.is_charged"
-        }
-      ],
-      "blend_transition": 0.2
-    },
-
-    "charged": {
-      "animations": [
-        "charge_shoot"
-      ],
-      "transitions": [
-        {
-          "shooting1": "q.any_animation_finished && math.random_integer(0,3) == 0"
-        },
-        {
-          "shooting2": "q.any_animation_finished && math.random_integer(0,3) == 1"
-        },
-        {
-          "shooting2": "q.any_animation_finished && math.random_integer(0,3) == 2"
-        },
-        {
-          "shooting3": "q.any_animation_finished && math.random_integer(0,3) == 3"
-        }
-      ],
-      "blend_transition": 0.2
-    },
-
-    "shooting1": {
-      "animations": [
-        "shoot"
-      ],
-      "transitions": [
-        {
-          "default": "q.all_animations_finished"
-        }
-      ],
-      "blend_transition": 0.2
-    },
-
-    "shooting2": {
-      "animations": [
-        "shoot2"
-      ],
-      "transitions": [
-        {
-          "default": "q.all_animations_finished"
-        }
-      ],
-      "blend_transition": 0.2
-    },
-
-    "shooting3": {
-      "animations": [
-        "shoot3"
-      ],
-      "transitions": [
-        {
-          "default": "q.all_animations_finished"
-        }
-      ],
-      "blend_transition": 0.3
-    }
-  }
-},
+		"controller.animation.wither_storm.shooting": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"charged": "q.is_charged"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"charged": {
+					"animations": [
+						"charge_shoot"
+					],
+					"transitions": [
+						{
+							"shooting1": "q.any_animation_finished&&math.random_integer(0,3)==0"
+						},
+						{
+							"shooting2": "q.any_animation_finished&&math.random_integer(0,3)==1"
+						},
+						{
+							"shooting2": "q.any_animation_finished&&math.random_integer(0,3)==2"
+						},
+						{
+							"shooting3": "q.any_animation_finished&&math.random_integer(0,3)==3"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"shooting1": {
+					"animations": [
+						"shoot"
+					],
+					"transitions": [
+						{
+							"default": "q.all_animations_finished"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"shooting2": {
+					"animations": [
+						"shoot2"
+					],
+					"transitions": [
+						{
+							"default": "q.all_animations_finished"
+						}
+					],
+					"blend_transition": 0.2
+				},
+				"shooting3": {
+					"animations": [
+						"shoot3"
+					],
+					"transitions": [
+						{
+							"default": "q.all_animations_finished"
+						}
+					],
+					"blend_transition": 0.3
+				}
+			}
+		},
 		"controller.animation.wither_storm.roar": {
 			"initial_state": "default",
 			"states": {
 				"default": {
 					"transitions": [
 						{
-							"roar": "math.random(0, 900) < 1.0 && math.random_integer(0,7) == 0"
+							"roar": "math.random(0,900)<1&&math.random_integer(0,7)==0"
 						},
 						{
-							"roar": "math.random(0, 900) < 1.0 && math.random_integer(0,7) == 1"
+							"roar": "math.random(0,900)<1&&math.random_integer(0,7)==1"
 						},
 						{
-							"roar2": "math.random(0, 900) < 1.0 && math.random_integer(0,7) == 2"
+							"roar2": "math.random(0,900)<1&&math.random_integer(0,7)==2"
 						},
 						{
-							"roar3": "math.random(0, 900) < 1.0 && math.random_integer(0,7) == 3"
+							"roar3": "math.random(0,900)<1&&math.random_integer(0,7)==3"
 						},
 						{
-							"roar4": "math.random(0, 900) < 1.0 && math.random_integer(0,7) == 4"
+							"roar4": "math.random(0,900)<1&&math.random_integer(0,7)==4"
 						},
 						{
-							"roar5": "math.random(0, 900) < 1.0 && math.random_integer(0,7) == 5"
+							"roar5": "math.random(0,900)<1&&math.random_integer(0,7)==5"
 						},
 						{
-							"roar6": "math.random(0, 900) < 1.0 && math.random_integer(0,7) == 6"
+							"roar6": "math.random(0,900)<1&&math.random_integer(0,7)==6"
 						},
 						{
-							"roar7": "math.random(0, 900) < 1.0 && math.random_integer(0,7) == 7"
+							"roar7": "math.random(0,900)<1&&math.random_integer(0,7)==7"
 						}
 					],
 					"blend_transition": 0.3
@@ -518,13 +513,13 @@
 				"default": {
 					"transitions": [
 						{
-							"growl2": "math.random(0, 400) < 1.0 && math.random_integer(0,2) == 0"
+							"growl2": "math.random(0,400)<1&&math.random_integer(0,2)==0"
 						},
 						{
-							"growl": "math.random(0, 400) < 1.0 && math.random_integer(0,2) == 1"
+							"growl": "math.random(0,400)<1&&math.random_integer(0,2)==1"
 						},
 						{
-							"growl2": "math.random(0, 400) < 1.0 && math.random_integer(0,2) == 2"
+							"growl2": "math.random(0,400)<1&&math.random_integer(0,2)==2"
 						}
 					],
 					"blend_transition": 0.2
@@ -557,19 +552,19 @@
 				"spawn": {
 					"transitions": [
 						{
-							"spawn1": "math.random_integer(0,4) == 0"
+							"spawn1": "math.random_integer(0,4)==0"
 						},
 						{
-							"spawn1": "math.random_integer(0,4) == 1"
+							"spawn1": "math.random_integer(0,4)==1"
 						},
 						{
-							"spawn2": "math.random_integer(0,4) == 2"
+							"spawn2": "math.random_integer(0,4)==2"
 						},
 						{
-							"spawn3": "math.random_integer(0,4) == 3"
+							"spawn3": "math.random_integer(0,4)==3"
 						},
 						{
-							"spawn4": "math.random_integer(0,4) == 4"
+							"spawn4": "math.random_integer(0,4)==4"
 						}
 					],
 					"blend_transition": 0.4

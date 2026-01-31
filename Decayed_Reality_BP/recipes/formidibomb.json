@@ -1,30 +1,30 @@
 {
-  "format_version": "1.12",
-  "minecraft:recipe_shaped": {
-    "description": {
-      "identifier": "decayed:formidibomb"
-    },
-    "tags": [
-      "crafting_table"
-    ],
-    "pattern": [
-      "AAA",
-      "ABA",
-      "AAA"
-    ],
-    "key": {
-      "A": {
-        "item": "minecraft:gunpowder",
-        "data": 0
-      },
-      "B": {
-        "item": "decayed:super_tnt",
-        "data": 0
-      }
-    },
-    "result": {
-      "item": "decayed:formidibomb",
-      "count": 1
-    }
-  }
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:formidibomb"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"AAA",
+			"ABA",
+			"AAA"
+		],
+		"key": {
+			"A": {
+				"item": "minecraft:gunpowder",
+				"data": 0
+			},
+			"B": {
+				"item": "decayed:super_tnt",
+				"data": 0
+			}
+		},
+		"result": {
+			"item": "decayed:formidibomb",
+			"count": 1
+		}
+	}
 }

@@ -22,8 +22,16 @@
 				"creation_event": "explosion"
 			},
 			"minecraft:emitter_shape_point": {
-				"offset": [0, 0.4, 0],
-				"direction": [0, 1, 0]
+				"offset": [
+					0,
+					0.4,
+					0
+				],
+				"direction": [
+					0,
+					1,
+					0
+				]
 			},
 			"minecraft:particle_lifetime_expression": {
 				"max_lifetime": 2.4
@@ -31,19 +39,35 @@
 			"minecraft:particle_initial_speed": -0.1,
 			"minecraft:particle_motion_dynamic": {},
 			"minecraft:particle_appearance_billboard": {
-				"size": [75, 75],
+				"size": [
+					75,
+					75
+				],
 				"facing_camera_mode": "direction_y",
 				"direction": {
 					"mode": "custom",
-					"custom_direction": [0, 0, 1]
+					"custom_direction": [
+						0,
+						0,
+						1
+					]
 				},
 				"uv": {
 					"texture_width": 1024,
 					"texture_height": 128,
 					"flipbook": {
-						"base_UV": [0, 0],
-						"size_UV": [128, 128],
-						"step_UV": [128, 0],
+						"base_UV": [
+							0,
+							0
+						],
+						"size_UV": [
+							128,
+							128
+						],
+						"step_UV": [
+							128,
+							0
+						],
 						"frames_per_second": 8,
 						"max_frame": 8,
 						"stretch_to_lifetime": true

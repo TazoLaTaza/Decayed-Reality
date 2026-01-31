@@ -1,10 +1,17 @@
 {
-  "format_version": "1.10",
-  "render_controllers": {
-    "controller.render.ultimate_default": {
-      "geometry": "geometry.default",
-      "materials": [ { "*": "material.enchanted" } ],
-      "textures": [ "texture.default", "texture.enchanted" ]
-    }
-  }
+	"format_version": "1.10",
+	"render_controllers": {
+		"controller.render.ultimate_default": {
+			"geometry": "geometry.default",
+			"materials": [
+				{
+					"*": "material.enchanted"
+				}
+			],
+			"textures": [
+				"texture.default",
+				"texture.enchanted"
+			]
+		}
+	}
 }

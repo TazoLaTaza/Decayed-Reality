@@ -8,28 +8,102 @@
 				"texture_height": 96,
 				"visible_bounds_width": 5,
 				"visible_bounds_height": 14,
-				"visible_bounds_offset": [0, -3, 0]
+				"visible_bounds_offset": [
+					0,
+					-3,
+					0
+				]
 			},
 			"bones": [
 				{
 					"name": "bone",
-					"pivot": [0, 0, 1]
+					"pivot": [
+						0,
+						0,
+						1
+					]
 				},
 				{
 					"name": "bb_main2",
 					"parent": "bone",
-					"pivot": [0, 0, 1],
+					"pivot": [
+						0,
+						0,
+						1
+					],
 					"cubes": [
 						{
-							"origin": [-10, 0, 7],
-							"size": [30, 16, 1],
+							"origin": [
+								-10,
+								0,
+								7
+							],
+							"size": [
+								30,
+								16,
+								1
+							],
 							"uv": {
-								"north": {"uv": [0, 0], "uv_size": [72.5, 36.5]},
-								"east": {"uv": [0, 0], "uv_size": [2.5, 36.5]},
-								"south": {"uv": [0, 0], "uv_size": [72.5, 36.5]},
-								"west": {"uv": [70, 0], "uv_size": [2.5, 36.5]},
-								"up": {"uv": [72.5, 2.5], "uv_size": [-72.5, -2.5]},
-								"down": {"uv": [72.5, 36.5], "uv_size": [-72.5, -2.5]}
+								"north": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										72.5,
+										36.5
+									]
+								},
+								"east": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										2.5,
+										36.5
+									]
+								},
+								"south": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										72.5,
+										36.5
+									]
+								},
+								"west": {
+									"uv": [
+										70,
+										0
+									],
+									"uv_size": [
+										2.5,
+										36.5
+									]
+								},
+								"up": {
+									"uv": [
+										72.5,
+										2.5
+									],
+									"uv_size": [
+										-72.5,
+										-2.5
+									]
+								},
+								"down": {
+									"uv": [
+										72.5,
+										36.5
+									],
+									"uv_size": [
+										-72.5,
+										-2.5
+									]
+								}
 							}
 						}
 					]

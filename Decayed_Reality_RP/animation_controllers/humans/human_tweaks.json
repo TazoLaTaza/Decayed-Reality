@@ -8,7 +8,7 @@
 						{
 							"gill_adjust": "query.variant==3"
 						},
-							"human_blink",
+						"human_blink",
 						{
 							"maya_adjust": "query.variant==2"
 						},

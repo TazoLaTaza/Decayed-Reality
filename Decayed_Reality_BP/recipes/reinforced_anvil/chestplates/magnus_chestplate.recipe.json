@@ -1,26 +1,26 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:magnus_chestplate_rogue"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "ingredients": [
-            {
-                "item": "decayed:magnus_relic"
-            },
-            {
-                "item": "minecraft:iron_chestplate"
-            },
-            {
-                "item": "minecraft:tnt"
-            }
-        ],
-        "result": {
-            "item": "decayed:magnus_chestplate",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:magnus_chestplate_rogue"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"ingredients": [
+			{
+				"item": "decayed:magnus_relic"
+			},
+			{
+				"item": "minecraft:iron_chestplate"
+			},
+			{
+				"item": "minecraft:tnt"
+			}
+		],
+		"result": {
+			"item": "decayed:magnus_chestplate",
+			"count": 1
+		}
+	}
 }

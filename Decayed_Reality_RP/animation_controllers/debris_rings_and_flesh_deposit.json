@@ -8,9 +8,9 @@
 					"animations": [
 						"debris_ring"
 					],
-				    "transitions": [
+					"transitions": [
 						{
-							"agitated": "query.health<500 && ( query.skin_id== 1 || query.skin_id== 2 || query.skin_id== 3 )"
+							"agitated": "query.health<500&&(query.skin_id==1||query.skin_id==2||query.skin_id==3)"
 						}
 					]
 				},
@@ -18,9 +18,9 @@
 					"animations": [
 						"debris_ring_agitated"
 					],
-				    "transitions": [
+					"transitions": [
 						{
-							"default": "query.health>500 && ( query.skin_id== 1 || query.skin_id== 2 || query.skin_id== 3 )"
+							"default": "query.health>500&&(query.skin_id==1||query.skin_id==2||query.skin_id==3)"
 						}
 					]
 				}
@@ -32,19 +32,19 @@
 				"default": {
 					"transitions": [
 						{
-							"variation1": "math.random_integer(0,4) == 0"
+							"variation1": "math.random_integer(0,4)==0"
 						},
 						{
-							"variation2": "math.random_integer(0,4) == 2"
+							"variation2": "math.random_integer(0,4)==2"
 						},
 						{
-							"variation3": "math.random_integer(0,4) == 3"
+							"variation3": "math.random_integer(0,4)==3"
 						},
 						{
-							"variation4": "math.random_integer(0,4) == 1"
+							"variation4": "math.random_integer(0,4)==1"
 						},
 						{
-							"variation5": "math.random_integer(0,4) == 1"
+							"variation5": "math.random_integer(0,4)==1"
 						}
 					]
 				},
@@ -79,7 +79,7 @@
 						}
 					]
 				},
-					"variation4": {
+				"variation4": {
 					"animations": [
 						"variation4"
 					],
@@ -89,7 +89,7 @@
 						}
 					]
 				},
-								"variation5": {
+				"variation5": {
 					"animations": [
 						"variation5"
 					],

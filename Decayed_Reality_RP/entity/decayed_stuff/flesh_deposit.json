@@ -33,7 +33,7 @@
 				],
 				"pre_animation": [
 					"variable.death_effect_duration = 20;",
-"variable.death_alpha = (1.0 - (math.floor(query.life_time * 20) + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.death_alpha = (1.0 - (math.floor(query.life_time * 20) + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"v.y_delta = Math.abs(q.position(1) - v.y_prev_pos); v.y_prev_pos = q.position(1);",
 					"v.y_lerped = Math.lerp(v.y_speed, 0, v.deceleration_rate/2);",
 					"v.y_speed = v.y_lerped > v.y_delta/7.5 ? v.y_lerped : v.y_delta/7.5;",

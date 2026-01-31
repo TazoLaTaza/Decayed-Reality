@@ -2170,6 +2170,7 @@
 								"execute positioned ~~~ as @s at @s run particle decayed:supernova",
 								"execute positioned ~~~ as @s at @s run particle decayed:spawn_shockwave",
 								"kill @e[family=wither_storm]",
+								"give @p decayed:wither_star",
 								"kill @e[type=decayed:cluster]",
 								"kill @e[type=decayed:direction_helper]",
 								"event entity @a decayed:sick_cure",

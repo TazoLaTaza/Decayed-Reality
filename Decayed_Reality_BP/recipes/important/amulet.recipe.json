@@ -1,40 +1,40 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shaped": {
-        "description": {
-            "identifier": "decayed:amulet"
-        },
-        "tags": [
-            "crafting_table"
-        ],
-        "pattern": [
-            "gDg",
-            "TIV",
-            "gQg"
-        ],
-        "key": {
-            "g": {
-                "item": "minecraft:gold_ingot"
-            },
-            "D": {
-                "item": "decayed:sorens_relic"
-            },
-            "T": {
-                "item": "decayed:magnus_relic"
-            },
-            "I": {
-                "item": "decayed:ore_pile"
-            },
-            "V": {
-                "item": "decayed:ellegards_relic"
-            },
-            "Q": {
-                "item": "decayed:gabriels_relic"
-            }
-        },
-        "result": {
-            "item": "decayed:amulet",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:amulet"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"gDg",
+			"TIV",
+			"gQg"
+		],
+		"key": {
+			"g": {
+				"item": "minecraft:gold_ingot"
+			},
+			"D": {
+				"item": "decayed:sorens_relic"
+			},
+			"T": {
+				"item": "decayed:magnus_relic"
+			},
+			"I": {
+				"item": "decayed:ore_pile"
+			},
+			"V": {
+				"item": "decayed:ellegards_relic"
+			},
+			"Q": {
+				"item": "decayed:gabriels_relic"
+			}
+		},
+		"result": {
+			"item": "decayed:amulet",
+			"count": 1
+		}
+	}
 }

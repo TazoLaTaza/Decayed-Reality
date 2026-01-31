@@ -8,12 +8,12 @@
 			"is_experimental": false,
 			"runtime_identifier": "minecraft:armor_stand",
 			"animations": {
-			"develop": "animation.poweredbeacon.develop"
+				"develop": "animation.poweredbeacon.develop"
 			},
 			"scripts": {
-			"animate": [
-			"develop"
-			]
+				"animate": [
+					"develop"
+				]
 			}
 		},
 		"component_groups": {},

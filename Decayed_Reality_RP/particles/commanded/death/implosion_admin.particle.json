@@ -30,13 +30,22 @@
 				"rotation_acceleration": 1
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["0.1/variable.particle_age*3", "( 1+variable.particle_age*2 ) * v.particle_age"],
+				"size": [
+					".1/variable.particle_age*3",
+					"(1+variable.particle_age*2)*v.particle_age"
+				],
 				"facing_camera_mode": "lookat_xyz",
 				"uv": {
 					"texture_width": 32,
 					"texture_height": 32,
-					"uv": [2, 0],
-					"uv_size": [27, 4]
+					"uv": [
+						2,
+						0
+					],
+					"uv_size": [
+						27,
+						4
+					]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {

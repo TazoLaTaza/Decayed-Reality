@@ -13,7 +13,11 @@
 			"loop": true,
 			"bones": {
 				"leftitem": {
-					"position": [16.225, -3.625, -10.625],
+					"position": [
+						16.225,
+						-3.625,
+						-10.625
+					],
 					"scale": 2
 				}
 			}

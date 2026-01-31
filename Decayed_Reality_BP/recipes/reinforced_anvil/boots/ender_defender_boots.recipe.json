@@ -1,29 +1,29 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:ender_defender_boots"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "ingredients": [
-            {
-                "item": "decayed:gabriels_relic"
-            },
-            {
-                "item": "minecraft:iron_boots"
-            },
-            {
-                "item": "minecraft:diamond"
-            },
-            {
-                "item": "minecraft:ender_pearl"
-            }
-        ],
-        "result": {
-            "item": "decayed:ender_defender_boots",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:ender_defender_boots"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"ingredients": [
+			{
+				"item": "decayed:gabriels_relic"
+			},
+			{
+				"item": "minecraft:iron_boots"
+			},
+			{
+				"item": "minecraft:diamond"
+			},
+			{
+				"item": "minecraft:ender_pearl"
+			}
+		],
+		"result": {
+			"item": "decayed:ender_defender_boots",
+			"count": 1
+		}
+	}
 }

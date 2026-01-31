@@ -1,23 +1,23 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:architect_flint_and_steel"
-        },
-        "tags": [
-            "crafting_table"
-        ],
-        "ingredients": [
-            {
-                "item": "minecraft:iron_block"
-            },
-            {
-                "item": "minecraft:flint"
-            }
-        ],
-        "result": {
-            "item": "decayed:architect_flint_and_steel",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:architect_flint_and_steel"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"ingredients": [
+			{
+				"item": "minecraft:iron_block"
+			},
+			{
+				"item": "minecraft:flint"
+			}
+		],
+		"result": {
+			"item": "decayed:architect_flint_and_steel",
+			"count": 1
+		}
+	}
 }

@@ -1,30 +1,30 @@
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed:wither_slime",
-            "menu_category": {
-                "category": "nature"
-            }
-        },
-        "components": {
-            "minecraft:geometry": "geometry.wither_slime",
-            "minecraft:material_instances": {
-                "*": {
-                    "texture": "wither_slime",
-                    "render_method": "blend"
-                }
-            },
-            "tag:nakerdev:bounciness_2.5": {},
-            "tag:nakerdev:bounciness.reduction_1.1": {},
-            "tag:nakerdev:bounciness.impulseLimit_10": {},
-            "tag:nakerdev:bounciness.noFallDamage": {},
-            "tag:nakerdev:bouncy": {},
-            "minecraft:custom_components": [
-                "nakerdev:bounciness"
-            ],
-            "minecraft:friction": 0.1,
-            "minecraft:loot": "loot_tables/blocks/decayed_blocks/wither_slime.json"
-        }
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:wither_slime",
+			"menu_category": {
+				"category": "nature"
+			}
+		},
+		"components": {
+			"minecraft:geometry": "geometry.wither_slime",
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "wither_slime",
+					"render_method": "blend"
+				}
+			},
+			"tag:nakerdev:bounciness_2.5": {},
+			"tag:nakerdev:bounciness.reduction_1.1": {},
+			"tag:nakerdev:bounciness.impulseLimit_10": {},
+			"tag:nakerdev:bounciness.noFallDamage": {},
+			"tag:nakerdev:bouncy": {},
+			"minecraft:custom_components": [
+				"nakerdev:bounciness"
+			],
+			"minecraft:friction": 0.1,
+			"minecraft:loot": "loot_tables/blocks/decayed_blocks/wither_slime.json"
+		}
+	}
 }

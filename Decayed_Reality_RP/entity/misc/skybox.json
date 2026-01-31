@@ -19,7 +19,7 @@
 			"scripts": {
 				"animate": [
 					{
-						"exit": "query.camera_distance_range_lerp(55, 70) > 0.001"
+						"exit": "query.camera_distance_range_lerp(55,70)>0.001"
 					},
 					"move"
 				]

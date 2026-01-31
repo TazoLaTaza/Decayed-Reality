@@ -5,28 +5,60 @@
 			"loop": true,
 			"bones": {
 				"vortex1": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.2",
+						0
+					]
 				},
 				"vortex2": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.15",
+						0
+					]
 				},
 				"vortex3": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.15",
+						0
+					]
 				},
 				"vortex4": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.4", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.4",
+						0
+					]
 				},
 				"vortex5": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.3", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.3",
+						0
+					]
 				},
 				"vortex6": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.2",
+						0
+					]
 				},
 				"vortex7": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.15",
+						0
+					]
 				},
 				"vortex8": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.2",
+						0
+					]
 				}
 			}
 		},
@@ -34,34 +66,74 @@
 			"loop": true,
 			"bones": {
 				"vortex1": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.2",
+						0
+					]
 				},
 				"vortex2": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.15",
+						0
+					]
 				},
 				"vortex6": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.15",
+						0
+					]
 				},
 				"vortex3": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.4", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.4",
+						0
+					]
 				},
 				"vortex5": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.3", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.3",
+						0
+					]
 				},
 				"vortex4": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.2",
+						0
+					]
 				},
 				"vortex7": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.15", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.15",
+						0
+					]
 				},
 				"vortex8": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.2",
+						0
+					]
 				},
 				"vortex9": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.1", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.1",
+						0
+					]
 				},
 				"vortex10": {
-					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
+					"rotation": [
+						0,
+						"math.round(query.anim_time*75)*0.2",
+						0
+					]
 				}
 			}
 		},
@@ -101,7 +173,11 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex6": {
 					"scale": 0
@@ -133,7 +209,11 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex6": {
 					"scale": 0
@@ -162,7 +242,11 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex6": {
 					"scale": 0
@@ -188,7 +272,11 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex5": {
 					"scale": 0
@@ -211,7 +299,11 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex5": {
 					"scale": 0.7
@@ -234,10 +326,18 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex7": {
-					"rotation": [-2.5, 0, 0]
+					"rotation": [
+						-2.5,
+						0,
+						0
+					]
 				},
 				"vortex8": {
 					"scale": 0
@@ -254,13 +354,25 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex7": {
-					"rotation": [-2.5, 0, 0]
+					"rotation": [
+						-2.5,
+						0,
+						0
+					]
 				},
 				"vortex8": {
-					"rotation": [-2.5, 0, 0]
+					"rotation": [
+						-2.5,
+						0,
+						0
+					]
 				},
 				"vortex9": {
 					"scale": 0
@@ -274,13 +386,25 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex7": {
-					"rotation": [-2.5, 0, 0]
+					"rotation": [
+						-2.5,
+						0,
+						0
+					]
 				},
 				"vortex8": {
-					"rotation": [-2.5, 0, 0]
+					"rotation": [
+						-2.5,
+						0,
+						0
+					]
 				},
 				"vortex10": {
 					"scale": 0
@@ -291,13 +415,25 @@
 			"animation_length": 0.0833,
 			"bones": {
 				"vortex2": {
-					"rotation": [2.5, 0, 0]
+					"rotation": [
+						2.5,
+						0,
+						0
+					]
 				},
 				"vortex7": {
-					"rotation": [-2.5, 0, 0]
+					"rotation": [
+						-2.5,
+						0,
+						0
+					]
 				},
 				"vortex8": {
-					"rotation": [-2.5, 0, 0]
+					"rotation": [
+						-2.5,
+						0,
+						0
+					]
 				}
 			}
 		}

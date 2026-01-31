@@ -24,13 +24,22 @@
 				"rotation": "math.random(-360,360)"
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["1.1*v.particle_age*3", "2*v.particle_age*0.2"],
+				"size": [
+					"1.1*v.particle_age*3",
+					"2*v.particle_age*.2"
+				],
 				"facing_camera_mode": "direction_y",
 				"uv": {
 					"texture_width": 2000,
 					"texture_height": 201,
-					"uv": [0, -2],
-					"uv_size": [2000, 201]
+					"uv": [
+						0,
+						-2
+					],
+					"uv_size": [
+						2000,
+						201
+					]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {

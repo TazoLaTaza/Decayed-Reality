@@ -1,50 +1,62 @@
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed:withered_bush_bottom",
-            "menu_category": {
-                "category": "nature"
-            }
-        },
-        "components": {
-            "minecraft:destructible_by_mining": {
-                "item_specific_speeds": [
-                    {
-                        "destroy_speed": 0.7,
-                        "item": { "tags": "q.any_tag('minecraft:is_shears')" }
-                    },
-                    {
-                        "destroy_speed": 0.5,
-                        "item": { "tags": "q.any_tag('minecraft:is_axe')" }
-                    }
-                ],
-                "seconds_to_destroy": 1
-            },
-            "minecraft:destructible_by_explosion": true,
-            "minecraft:friction": 0.4,
-            "minecraft:map_color": "#640072",
-            "minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_withered_leaves.json",
-            "minecraft:geometry": "geometry.decayed_withered_bush_bottom",
-            "minecraft:light_dampening": 15,
-            "minecraft:light_emission": 0,
-            "minecraft:flammable": {
-                "catch_chance_modifier": 15,
-                "destroy_chance_modifier": 20
-            },
-            "minecraft:collision_box": true,
-            "minecraft:selection_box": {
-                "origin": [ -8.0, 0.0, -8.0 ],
-                "size": [ 16.0, 16.0, 16.0 ]
-            },
-            "minecraft:material_instances": {
-                "*": {
-                    "texture": "withered_bush_bottom",
-                    "render_method": "alpha_test_to_opaque"
-                }
-            },
-            "tag:plant": {}
-        },
-        "permutations": []
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:withered_bush_bottom",
+			"menu_category": {
+				"category": "nature"
+			}
+		},
+		"components": {
+			"minecraft:destructible_by_mining": {
+				"item_specific_speeds": [
+					{
+						"destroy_speed": 0.7,
+						"item": {
+							"tags": "q.any_tag('minecraft:is_shears')"
+						}
+					},
+					{
+						"destroy_speed": 0.5,
+						"item": {
+							"tags": "q.any_tag('minecraft:is_axe')"
+						}
+					}
+				],
+				"seconds_to_destroy": 1
+			},
+			"minecraft:destructible_by_explosion": true,
+			"minecraft:friction": 0.4,
+			"minecraft:map_color": "#640072",
+			"minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_withered_leaves.json",
+			"minecraft:geometry": "geometry.decayed_withered_bush_bottom",
+			"minecraft:light_dampening": 15,
+			"minecraft:light_emission": 0,
+			"minecraft:flammable": {
+				"catch_chance_modifier": 15,
+				"destroy_chance_modifier": 20
+			},
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": {
+				"origin": [
+					-8,
+					0,
+					-8
+				],
+				"size": [
+					16,
+					16,
+					16
+				]
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "withered_bush_bottom",
+					"render_method": "alpha_test_to_opaque"
+				}
+			},
+			"tag:plant": {}
+		},
+		"permutations": []
+	}
 }

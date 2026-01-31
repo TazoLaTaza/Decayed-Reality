@@ -1,26 +1,26 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:infinity_shield_boots"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "ingredients": [
-            {
-                "item": "decayed:magnus_relic"
-            },
-            {
-                "item": "minecraft:iron_boots"
-            },
-            {
-                "item": "minecraft:shield"
-            }
-        ],
-        "result": {
-            "item": "decayed:infinity_shield_boots",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:infinity_shield_boots"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"ingredients": [
+			{
+				"item": "decayed:magnus_relic"
+			},
+			{
+				"item": "minecraft:iron_boots"
+			},
+			{
+				"item": "minecraft:shield"
+			}
+		],
+		"result": {
+			"item": "decayed:infinity_shield_boots",
+			"count": 1
+		}
+	}
 }

@@ -1,26 +1,26 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:golden_goliath_leggins_engineer"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "ingredients": [
-            {
-                "item": "decayed:ellegards_relic"
-            },
-            {
-                "item": "minecraft:iron_leggings"
-            },
-            {
-                "item": "minecraft:gold_ingot"
-            }
-        ],
-        "result": {
-            "item": "decayed:golden_goliath_leggings",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:golden_goliath_leggins_engineer"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"ingredients": [
+			{
+				"item": "decayed:ellegards_relic"
+			},
+			{
+				"item": "minecraft:iron_leggings"
+			},
+			{
+				"item": "minecraft:gold_ingot"
+			}
+		],
+		"result": {
+			"item": "decayed:golden_goliath_leggings",
+			"count": 1
+		}
+	}
 }

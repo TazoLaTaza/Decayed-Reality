@@ -1,26 +1,26 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:redstone_riot_boots"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "ingredients": [
-            {
-                "item": "decayed:ellegards_relic"
-            },
-            {
-                "item": "minecraft:iron_boots"
-            },
-            {
-                "item": "minecraft:redstone_block"
-            }
-        ],
-        "result": {
-            "item": "decayed:redstone_riot_boots",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:redstone_riot_boots"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"ingredients": [
+			{
+				"item": "decayed:ellegards_relic"
+			},
+			{
+				"item": "minecraft:iron_boots"
+			},
+			{
+				"item": "minecraft:redstone_block"
+			}
+		],
+		"result": {
+			"item": "decayed:redstone_riot_boots",
+			"count": 1
+		}
+	}
 }

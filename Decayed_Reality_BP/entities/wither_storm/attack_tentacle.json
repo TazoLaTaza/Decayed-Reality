@@ -18,12 +18,9 @@
 		},
 		"component_groups": {
 			"small": {
-			"minecraft:is_sheared": {
+				"minecraft:is_sheared": {}
 			}
-			}
-
 		},
-
 		"components": {
 			"minecraft:collision_box": {
 				"height": 0,
@@ -35,13 +32,11 @@
 		},
 		"events": {
 			"small": {
-				"add": 
-					{
-						"component_groups": [
-							"small"
-						]
-					}
-				
+				"add": {
+					"component_groups": [
+						"small"
+					]
+				}
 			}
 		}
 	}

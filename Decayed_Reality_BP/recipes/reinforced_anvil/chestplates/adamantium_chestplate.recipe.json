@@ -1,26 +1,26 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:adamantium_chestplate"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "ingredients": [
-            {
-                "item": "decayed:sorens_relic"
-            },
-            {
-                "item": "minecraft:iron_chestplate"
-            },
-            {
-                "item": "minecraft:iron_ingot"
-            }
-        ],
-        "result": {
-            "item": "decayed:adamantium_chestplate",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:adamantium_chestplate"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"ingredients": [
+			{
+				"item": "decayed:sorens_relic"
+			},
+			{
+				"item": "minecraft:iron_chestplate"
+			},
+			{
+				"item": "minecraft:iron_ingot"
+			}
+		],
+		"result": {
+			"item": "decayed:adamantium_chestplate",
+			"count": 1
+		}
+	}
 }

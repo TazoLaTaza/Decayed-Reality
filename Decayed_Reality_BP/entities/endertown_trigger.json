@@ -1,88 +1,84 @@
 {
-    "format_version": "1.21.50",
-    "minecraft:entity": {
-        "description": {
-            "identifier": "misc:endertown_trigger",
-            "is_summonable": true,
-            "is_spawnable": false
-        },
-	  	"component_groups": {
+	"format_version": "1.21.50",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "misc:endertown_trigger",
+			"is_summonable": true,
+			"is_spawnable": false
+		},
+		"component_groups": {
 			"despawn": {
 				"minecraft:instant_despawn": {}
-		  	}
-        },
-        "components": {
-            "minecraft:type_family": {
-                "family": ["jigsaw"]
-            },
-            "minecraft:health": {
-                "value": 255550,
-                "max": 255550
-            },
-            "minecraft:movement": {
-                "value": 0
-            },
-            "minecraft:collision_box": {
-                "width": 0.1,
-                "height": 0.1
-            }
-        },
-		  "events": {
-	  		"despawn": {
-	        			"add": {
-	  				"component_groups":
-                 [
-				  		"despawn"
-			  		]
-			  	}
-	    	},
-	  		"minecraft:entity_spawned": {
-     			"queue_command": {
-	  				"command": [
-				  		"structure load endertown1a ~~~ 270_degrees",
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": [
+					"jigsaw"
+				]
+			},
+			"minecraft:health": {
+				"value": 255550,
+				"max": 255550
+			},
+			"minecraft:movement": {
+				"value": 0
+			},
+			"minecraft:collision_box": {
+				"width": 0.1,
+				"height": 0.1
+			}
+		},
+		"events": {
+			"despawn": {
+				"add": {
+					"component_groups": [
+						"despawn"
+					]
+				}
+			},
+			"minecraft:entity_spawned": {
+				"queue_command": {
+					"command": [
+						"structure load endertown1a ~~~ 270_degrees",
 						"structure load endertown1b ~~~-64 270_degrees",
 						"structure load endertown1c ~~~-128 270_degrees",
 						"structure load endertown1d ~~~-192 270_degrees",
 						"structure load endertown1e ~~~-256 270_degrees",
 						"structure load endertown1f ~~~-294 270_degrees",
-
 						"structure load endertown2a ~64~~ 270_degrees",
 						"structure load endertown2b ~64~~-64 270_degrees",
 						"structure load endertown2c ~64~~-128 270_degrees",
 						"structure load endertown2d ~64~~-192 270_degrees",
 						"structure load endertown2e ~64~~-256 270_degrees",
 						"structure load endertown2f ~64~~-294 270_degrees",
-
 						"structure load endertown3a ~128~~ 270_degrees",
 						"structure load endertown3b ~128~~-64 270_degrees",
 						"structure load endertown3c ~128~~-128 270_degrees",
 						"structure load endertown3d ~128~~-192 270_degrees",
 						"structure load endertown3e ~128~~-256 270_degrees",
 						"structure load endertown3f ~128~~-294 270_degrees",
-
 						"structure load endertown4a ~192~~ 270_degrees",
 						"structure load endertown4b ~192~~-64 270_degrees",
 						"structure load endertown4c ~192~~-128 270_degrees",
 						"structure load endertown4d ~192~~-192 270_degrees",
 						"structure load endertown4e ~192~~-256 270_degrees",
 						"structure load endertown4f ~192~~-294 270_degrees",
-
 						"structure load endertown5a ~256~~ 270_degrees",
 						"structure load endertown5b ~256~~-64 270_degrees",
 						"structure load endertown5c ~256~~-128 270_degrees",
 						"structure load endertown5d ~256~~-192 270_degrees",
 						"structure load endertown5e ~256~~-256 270_degrees",
 						"structure load endertown5f ~256~~-294 270_degrees",
-
 						"structure load endertown6a ~320~~ 270_degrees",
 						"structure load endertown6b ~320~~-64 270_degrees",
 						"structure load endertown6c ~320~~-128 270_degrees",
 						"structure load endertown6d ~320~~-192 270_degrees",
 						"structure load endertown6e ~320~~-256 270_degrees",
 						"structure load endertown6f ~320~~-294 270_degrees"
-			  		]
-			  	}
-	    	}
-       }
-    }
+					]
+				}
+			}
+		}
+	}
 }

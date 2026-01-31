@@ -1,76 +1,76 @@
-
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed:mcsm_window_10",
-            "states": {
-                "block:powered": [
-                    false,
-                    true
-                ]
-            },
-            "menu_category": {
-                "category": "construction"
-            }
-        },
-        "components": {
-            "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 1
-            },
-                                "minecraft:material_instances": {
-                        "*": {
-                            "render_method": "blend"
-                        }
-                    },
-            "minecraft:destructible_by_explosion": true,
-            "minecraft:friction": 0.4,
-            "minecraft:map_color": "#414141",
-            "minecraft:loot": "loot_tables/empty.json",
-            "minecraft:geometry": "minecraft:geometry.full_block",
-            "minecraft:light_dampening": 15,
-            "minecraft:collision_box": true,
-            "minecraft:custom_components": [
-                "kai:on_interact"
-            ],
-            "minecraft:selection_box": {
-                "origin": [
-                    -8.0,
-                    0.0,
-                    -8.0
-                ],
-                "size": [
-                    16.0,
-                    16.0,
-                    16.0
-                ]
-            },
-            "tag:stone": {}
-        },
-        "permutations": [
-            {
-                "condition": "query.block_state('block:powered') == false",
-                "components": {
-                    "minecraft:material_instances": {
-                        "*": {                                                         "render_method": "blend",
-                            "texture": "mcsm_window10"
-                        }
-                    }
-                }
-            },
-            {
-                "condition": "query.block_state('block:powered') == true",
-                "components": {
-"minecraft:light_emission": 15,
-                    "minecraft:material_instances": {
-                        "*": {
-                                                        "render_method": "opaque",
-                            "texture": "mcsm_window10_on",
-                            "face_dimming": false
-                        }
-                    }
-                }
-            }
-        ]
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:mcsm_window_10",
+			"states": {
+				"block:powered": [
+					false,
+					true
+				]
+			},
+			"menu_category": {
+				"category": "construction"
+			}
+		},
+		"components": {
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 1
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"render_method": "blend"
+				}
+			},
+			"minecraft:destructible_by_explosion": true,
+			"minecraft:friction": 0.4,
+			"minecraft:map_color": "#414141",
+			"minecraft:loot": "loot_tables/empty.json",
+			"minecraft:geometry": "minecraft:geometry.full_block",
+			"minecraft:light_dampening": 15,
+			"minecraft:collision_box": true,
+			"minecraft:custom_components": [
+				"kai:on_interact"
+			],
+			"minecraft:selection_box": {
+				"origin": [
+					-8,
+					0,
+					-8
+				],
+				"size": [
+					16,
+					16,
+					16
+				]
+			},
+			"tag:stone": {}
+		},
+		"permutations": [
+			{
+				"condition": "query.block_state('block:powered') == false",
+				"components": {
+					"minecraft:material_instances": {
+						"*": {
+							"render_method": "blend",
+							"texture": "mcsm_window10"
+						}
+					}
+				}
+			},
+			{
+				"condition": "query.block_state('block:powered') == true",
+				"components": {
+					"minecraft:light_emission": 15,
+					"minecraft:material_instances": {
+						"*": {
+							"render_method": "opaque",
+							"texture": "mcsm_window10_on",
+							"face_dimming": false
+						}
+					}
+				}
+			}
+		]
+	}
 }

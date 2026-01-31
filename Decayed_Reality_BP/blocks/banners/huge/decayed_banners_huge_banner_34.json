@@ -1,192 +1,192 @@
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed_banners:huge_banner_34",
-            "states": {
-                "variant:huge_banner": [
-                    "huge",
-                    "small",
-                    "mega_a",
-                    "mega_b",
-                    "mega_c",
-                    "mega_d",
-                    "small_a",
-                    "small_b",
-                    "small_c",
-                    "small_d"
-                ]
-            },
-            "menu_category": {
-                "category": "items",
-                "group": "itemGroup.name.banner"
-            },
-            "traits": {
-                "minecraft:placement_direction": {
-                    "enabled_states": [
-                        "minecraft:cardinal_direction"
-                    ]
-                }
-            }
-        },
-        "components": {
-            "minecraft:loot": "loot_tables/blocks/banners/huge/decayed_banners_huge_banner_34.json",
-            "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 0.3
-            },
-            "minecraft:friction": 0.4,
-            "minecraft:map_color": "#000000",
-            "minecraft:destructible_by_explosion": {
-                "explosion_resistance": 1.0
-            },
-            "minecraft:flammable": {
-                "catch_chance_modifier": 9,
-                "destroy_chance_modifier": 30
-            },
-            "minecraft:light_dampening": 0,
-            "minecraft:light_emission": 0,
-            "minecraft:collision_box": {
-                "origin": [
-                    -8,
-                    0,
-                    4
-                ],
-                "size": [
-                   0,
-                    0,
-                    0
-                ]
-            },
-            "minecraft:selection_box": {
-                "origin": [
-                    -8,
-                    0,
-                    4
-                ],
-                "size": [
-                    16,
-                    16,
-                    4
-                ]
-            },
-            "minecraft:material_instances": {
-                "*": {
-                    "texture": "decayed_banners_huge_banner_34",
-                    "render_method": "alpha_test"
-                }
-            },
-            "minecraft:geometry": "geometry.huge_banner",
-            "tag:wood": {}
-        },
-        "permutations": [
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'huge'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'small'",
-                "components": {
-                    "minecraft:geometry": "geometry.banner_huge_small"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'mega_a'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner_megaa"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'mega_b'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner_megab"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'mega_c'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner_megac"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'mega_d'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner_megad"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'small_a'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner_smalla"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'small_b'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner_smallb"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'small_c'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner_smallc"
-                }
-            },
-            {
-                "condition": "query.block_state('variant:huge_banner') == 'small_d'",
-                "components": {
-                    "minecraft:geometry": "geometry.huge_banner_smalld"
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            180,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            0,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            -90,
-                            0
-                        ]
-                    }
-                }
-            },
-            {
-                "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
-                "components": {
-                    "minecraft:transformation": {
-                        "rotation": [
-                            0,
-                            90,
-                            0
-                        ]
-                    }
-                }
-            }
-        ]
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed_banners:huge_banner_34",
+			"states": {
+				"variant:huge_banner": [
+					"huge",
+					"small",
+					"mega_a",
+					"mega_b",
+					"mega_c",
+					"mega_d",
+					"small_a",
+					"small_b",
+					"small_c",
+					"small_d"
+				]
+			},
+			"menu_category": {
+				"category": "items",
+				"group": "itemGroup.name.banner"
+			},
+			"traits": {
+				"minecraft:placement_direction": {
+					"enabled_states": [
+						"minecraft:cardinal_direction"
+					]
+				}
+			}
+		},
+		"components": {
+			"minecraft:loot": "loot_tables/blocks/banners/huge/decayed_banners_huge_banner_34.json",
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 0.3
+			},
+			"minecraft:friction": 0.4,
+			"minecraft:map_color": "#000000",
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 1
+			},
+			"minecraft:flammable": {
+				"catch_chance_modifier": 9,
+				"destroy_chance_modifier": 30
+			},
+			"minecraft:light_dampening": 0,
+			"minecraft:light_emission": 0,
+			"minecraft:collision_box": {
+				"origin": [
+					-8,
+					0,
+					4
+				],
+				"size": [
+					0,
+					0,
+					0
+				]
+			},
+			"minecraft:selection_box": {
+				"origin": [
+					-8,
+					0,
+					4
+				],
+				"size": [
+					16,
+					16,
+					4
+				]
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "decayed_banners_huge_banner_34",
+					"render_method": "alpha_test"
+				}
+			},
+			"minecraft:geometry": "geometry.huge_banner",
+			"tag:wood": {}
+		},
+		"permutations": [
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'huge'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'small'",
+				"components": {
+					"minecraft:geometry": "geometry.banner_huge_small"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'mega_a'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner_megaa"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'mega_b'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner_megab"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'mega_c'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner_megac"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'mega_d'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner_megad"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'small_a'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner_smalla"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'small_b'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner_smallb"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'small_c'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner_smallc"
+				}
+			},
+			{
+				"condition": "query.block_state('variant:huge_banner') == 'small_d'",
+				"components": {
+					"minecraft:geometry": "geometry.huge_banner_smalld"
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							180,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							0,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							-90,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+				"components": {
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							90,
+							0
+						]
+					}
+				}
+			}
+		]
+	}
 }

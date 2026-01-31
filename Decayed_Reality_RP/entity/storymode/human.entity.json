@@ -116,28 +116,27 @@
 				"default": "geometry.human_mob"
 			},
 			"scripts": {
-				        "initialize": [
-          "variable.is_blinking \u003d 0.0;",
-          "variable.is_expression \u003d 0.0;",
-          "variable.last_blink_time \u003d 0.0;",
-          "variable.last_expression_time \u003d 0.0;"
-
-        ],
+				"initialize": [
+					"variable.is_blinking = 0.0;",
+					"variable.is_expression = 0.0;",
+					"variable.last_blink_time = 0.0;",
+					"variable.last_expression_time = 0.0;"
+				],
 				"pre_animation": [
-					          "variable.eye_target_y \u003d -query.target_x_rotation;",
-          "variable.eye_target_x \u003d query.target_y_rotation;"
+					"variable.eye_target_y = -query.target_x_rotation;",
+					"variable.eye_target_x = query.target_y_rotation;"
 				],
 				"animate": [
 					"human_tweaks",
 					"controller",
 					"expression",
-					          "look_at_target",
+					"look_at_target",
 					"expression_random"
 				]
 			},
 			"animations": {
 				"controller": "controller.animation.human_actions",
-                                 				"look_at_target": "animation.common.look_at_target",
+				"look_at_target": "animation.common.look_at_target",
 				"human_idle0": "animation.human.idle_anim_0",
 				"human_walk_normal": "animation.human.walking",
 				"human_walk_sneaky": "animation.human.walking",
@@ -145,8 +144,6 @@
 				"human_walking": "animation.human.walking",
 				"human_walking_slow": "animation.human.walking_slow",
 				"human_running": "animation.human.running",
-
-
 				"human_floating": "animation.human.floating",
 				"human_smile": "animation.human.smile",
 				"human_angry": "animation.human.angry",
@@ -190,15 +187,14 @@
 				"lookingbrow": "animation.human.looking_brow",
 				"looking": "animation.human.looking",
 				"breath": "animation.human.breath"
-
 			},
 			"render_controllers": [
 				"controller.render.humans"
 			],
 			"enable_attachables": true,
 			"spawn_egg": {
-    "texture": "decayed:human_spawn_egg",
-    "texture_index": 0
+				"texture": "decayed:human_spawn_egg",
+				"texture_index": 0
 			}
 		}
 	}

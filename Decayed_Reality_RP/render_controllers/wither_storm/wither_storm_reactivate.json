@@ -19,7 +19,7 @@
 						"Geometry.wither_storm_phases",
 						"Geometry.wither_storm_phases",
 						"Geometry.wither_storm_play_dead",
-						"Geometry.wither_storm_severed_left", //14
+						"Geometry.wither_storm_severed_left",
 						"Geometry.wither_storm_severed_right"
 					]
 				}
@@ -27,21 +27,21 @@
 			"geometry": "array.geos[query.variant]",
 			"materials": [
 				{
-					"*": "Material.storm_emissive"
+					"*": "material.storm_emissive"
 				}
 			],
 			"textures": [
-				"Texture.devour_reactivate"
+				"texture.devour_reactivate"
 			],
 			"ignore_lighting": false,
 			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.2 * query.anim_time))",
 			"overlay_color": {
-				"r": 1.0,
+				"r": 1,
 				"g": 0.5,
-				"b": 1.0,
-				"a": 0.0
+				"b": 1,
+				"a": 0
 			},
-						"is_hurt_color": {
+			"is_hurt_color": {
 				"r": 0,
 				"g": 0,
 				"b": 0,

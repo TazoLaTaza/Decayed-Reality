@@ -23,9 +23,7 @@
 				"height": 0,
 				"width": 0
 			},
-			
-			"minecraft:physics": 
-			{
+			"minecraft:physics": {
 				"has_collision": false,
 				"has_gravity": false
 			}

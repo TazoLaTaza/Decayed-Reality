@@ -110,10 +110,10 @@
 						"minecraft:exploding"
 					]
 				},
-                                "play_sound": {
-                                "sound": "death"
-                                   }
-                             }
+				"play_sound": {
+					"sound": "death"
+				}
+			}
 		}
 	}
 }

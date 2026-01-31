@@ -19,47 +19,47 @@
 				"decayed:blue_glare": {
 					"type": "float",
 					"range": [
-						0.0,
-						1.0
+						0,
+						1
 					],
 					"client_sync": true,
-					"default": 0.0
+					"default": 0
 				},
 				"decayed:cyan_glare": {
 					"type": "float",
 					"range": [
-						0.0,
-						1.0
+						0,
+						1
 					],
 					"client_sync": true,
-					"default": 0.0
+					"default": 0
 				},
 				"decayed:red_glare": {
 					"type": "float",
 					"range": [
-						0.0,
-						1.0
+						0,
+						1
 					],
 					"client_sync": true,
-					"default": 0.0
+					"default": 0
 				},
 				"decayed:white_glare": {
 					"type": "float",
 					"range": [
-						0.0,
-						1.0
+						0,
+						1
 					],
 					"client_sync": true,
-					"default": 0.0
+					"default": 0
 				},
 				"decayed:green_glare": {
 					"type": "float",
 					"range": [
-						0.0,
-						1.0
+						0,
+						1
 					],
 					"client_sync": true,
-					"default": 0.0
+					"default": 0
 				}
 			},
 			"animations": {

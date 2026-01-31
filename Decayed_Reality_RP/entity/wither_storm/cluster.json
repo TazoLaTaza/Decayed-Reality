@@ -8,7 +8,7 @@
 			},
 			"textures": {
 				"default": "textures/entity/air",
-			    "misc": "textures/entity/cluster_hitbox"
+				"misc": "textures/entity/cluster_hitbox"
 			},
 			"geometry": {
 				"default": "geometry.cluster"
@@ -26,10 +26,10 @@
 			},
 			"particle_effects": {
 				"cluster_break": "decayed:cluster_break",
-			     "cluster_trail": "decayed:cluster_leftovers"
+				"cluster_trail": "decayed:cluster_leftovers"
 			},
 			"scripts": {
-			"scale": "2.7",
+				"scale": "2.7",
 				"animate": [
 					"shake_and_idle_c",
 					"always"

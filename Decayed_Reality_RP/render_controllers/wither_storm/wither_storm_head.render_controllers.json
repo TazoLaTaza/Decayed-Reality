@@ -34,11 +34,11 @@
 			"geometry": "geometry.default",
 			"materials": [
 				{
-					"*": "query.is_sheared ? material.hurt : material.default"
+					"*": "query.is_sheared?material.hurt:material.default"
 				}
 			],
 			"textures": [
-				"(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? texture.head_night : texture.head_day"
+				"(query.time_of_day<=0.24||query.time_of_day>=0.76)?texture.head_night:texture.head_day"
 			],
 			"is_hurt_color": {
 				"r": 0,
@@ -60,7 +60,7 @@
 				}
 			],
 			"textures": [
-				"(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? texture.hurt_night : texture.hurt_day"
+				"(query.time_of_day<=0.24||query.time_of_day>=0.76)?texture.hurt_night:texture.hurt_day"
 			],
 			"on_fire_color": {},
 			"is_hurt_color": {

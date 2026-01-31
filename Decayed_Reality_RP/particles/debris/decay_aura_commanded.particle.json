@@ -16,7 +16,11 @@
 				"active_time": 1.5
 			},
 			"minecraft:emitter_shape_box": {
-				"half_dimensions": [1, 1, 3],
+				"half_dimensions": [
+					1,
+					1,
+					3
+				],
 				"direction": "outwards"
 			},
 			"minecraft:particle_lifetime_expression": {
@@ -24,16 +28,29 @@
 			},
 			"minecraft:particle_initial_speed": 1,
 			"minecraft:particle_motion_dynamic": {
-				"linear_acceleration": ["math.random(5,-5)", "math.random(10,-10)", "math.random(5,-5)"]
+				"linear_acceleration": [
+					"math.random(5,-5)",
+					"math.random(10,-10)",
+					"math.random(5,-5)"
+				]
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["0.2*variable.particle_random_2", "0.2*variable.particle_random_2"],
+				"size": [
+					"0.2*variable.particle_random_2",
+					"0.2*variable.particle_random_2"
+				],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 16,
 					"texture_height": 16,
-					"uv": [0, 0],
-					"uv_size": [16, 16]
+					"uv": [
+						0,
+						0
+					],
+					"uv_size": [
+						16,
+						16
+					]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {

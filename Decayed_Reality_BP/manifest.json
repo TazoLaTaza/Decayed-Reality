@@ -27,8 +27,8 @@
 		"uuid": "dcadee6d-f4eb-47d8-83ac-9aad5ad5de2f",
 		"version": [
 			2,
-			0,
-			1
+			2,
+			0
 		]
 	},
 	"modules": [
@@ -37,8 +37,8 @@
 			"uuid": "751ada7a-765e-4f81-8670-7bfc3de1635e",
 			"version": [
 				2,
-				0,
-				1
+				2,
+				0
 			]
 		},
 		{
@@ -47,8 +47,8 @@
 			"entry": "scripts/main.js",
 			"version": [
 				2,
-				0,
-				1
+				2,
+				0
 			]
 		}
 	],

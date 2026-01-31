@@ -28,14 +28,15 @@
 		},
 		"events": {
 			"minecraft:entity_spawned": {
-				                "sequence": [
-            {"trigger": {
-                "event": "minecraft:explode",
-                "target": "self"
-            }
-          }
-		]
-	},
+				"sequence": [
+					{
+						"trigger": {
+							"event": "minecraft:explode",
+							"target": "self"
+						}
+					}
+				]
+			},
 			"minecraft:explode": {
 				"add": {
 					"component_groups": [

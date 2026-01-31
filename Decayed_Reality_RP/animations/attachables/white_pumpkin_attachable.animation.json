@@ -5,13 +5,25 @@
 			"loop": true,
 			"bones": {
 				"Head": {
-					"position": [6, -7, -8]
+					"position": [
+						6,
+						-7,
+						-8
+					]
 				},
 				"RightArm": {
-					"rotation": [-25, 0, 0]
+					"rotation": [
+						-25,
+						0,
+						0
+					]
 				},
 				"LeftArm": {
-					"rotation": [-30, 0, 0]
+					"rotation": [
+						-30,
+						0,
+						0
+					]
 				}
 			}
 		},
@@ -19,8 +31,16 @@
 			"loop": true,
 			"bones": {
 				"Head": {
-					"rotation": [47.03391, -51.76049, -153.37019],
-					"position": [0, -6, 0]
+					"rotation": [
+						47.03391,
+						-51.76049,
+						-153.37019
+					],
+					"position": [
+						0,
+						-6,
+						0
+					]
 				}
 			}
 		}

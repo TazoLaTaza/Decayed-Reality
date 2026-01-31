@@ -8,7 +8,7 @@
 			"is_experimental": false
 		},
 		"component_groups": {
-				"despawn": {
+			"despawn": {
 				"minecraft:instant_despawn": {}
 			},
 			"ready": {
@@ -24,11 +24,11 @@
 				"value": 20
 			},
 			"minecraft:timer": {
-					"looping": false,
-					"time": 4,
-					"time_down_event": {
-						"event": "cluster:ready"
-					}
+				"looping": false,
+				"time": 4,
+				"time_down_event": {
+					"event": "cluster:ready"
+				}
 			},
 			"minecraft:type_family": {
 				"family": [

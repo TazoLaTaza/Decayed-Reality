@@ -1,40 +1,40 @@
 {
-  "format_version": "1.10.0",
-  "animation_controllers": {
-    "controller.animation.primed_formidibomb.is_floating": {
-      "initial_state": "main",
-      "states": {
-        "main": {
-           "blend_transition": 0.5,
-          "transitions": [
-            {
-              "ground": "query.is_on_ground"
-            },
-            {
-              "floating": "!query.is_on_ground"
-            }
-          ]
-        },
-        "ground": {
-          "blend_transition": 0.5,
-          "transitions": [
-            {
-              "floating": "!query.is_on_ground"
-            }
-          ]
-        },
-        "floating": {
-          "animations": [
-            "floating"
-          ],
-          "blend_transition": 0.5,
-          "transitions": [
-            {
-              "main": "query.is_on_ground"
-            }
-          ]
-        }
-      }
-    }
-  }
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.primed_formidibomb.is_floating": {
+			"initial_state": "main",
+			"states": {
+				"main": {
+					"blend_transition": 0.5,
+					"transitions": [
+						{
+							"ground": "query.is_on_ground"
+						},
+						{
+							"floating": "!query.is_on_ground"
+						}
+					]
+				},
+				"ground": {
+					"blend_transition": 0.5,
+					"transitions": [
+						{
+							"floating": "!query.is_on_ground"
+						}
+					]
+				},
+				"floating": {
+					"animations": [
+						"floating"
+					],
+					"blend_transition": 0.5,
+					"transitions": [
+						{
+							"main": "query.is_on_ground"
+						}
+					]
+				}
+			}
+		}
+	}
 }

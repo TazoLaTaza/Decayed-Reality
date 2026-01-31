@@ -2,10 +2,10 @@
 	"format_version": "1.10.0",
 	"render_controllers": {
 		"controller.render.wither_admin_glow_pulsate": {
-			"geometry": "Geometry.command_block_glow_pulsate",
+			"geometry": "geometry.command_block_glow_pulsate",
 			"materials": [
 				{
-					"*": "Material.command_block_glow"
+					"*": "material.command_block_glow"
 				}
 			],
 			"textures": [

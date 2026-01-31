@@ -5,7 +5,11 @@
 			"loop": true,
 			"bones": {
 				"main": {
-					"rotation": ["v.z_rot", 0, "v.x_rot"]
+					"rotation": [
+						"v.z_rot",
+						0,
+						"v.x_rot"
+					]
 				}
 			}
 		}

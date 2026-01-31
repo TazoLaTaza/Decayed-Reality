@@ -9,10 +9,20 @@
 			"runtime_identifier": "minecraft:player",
 			"animations": {
 				"witherdash": "controller.animation.witherdash",
-				"spawn_cluster": "animation.cluster_summon"
+				"spawn_cluster": "animation.cluster_summon",
+				"tags": "animation.commanded.tags",
+				"glide_right":"animation.wither_commanded_glide.right",
+				"glide_left":"animation.wither_commanded_glide.left"
 			},
 			"scripts": {
 				"animate": [
+					"tags",
+					{
+						"glide_left": "math.random(0, 1000) > 900 && query.health > 1 && query.variant==1"
+					},
+					{
+						"glide_right": "math.random(0, 1000) < 100 && query.health > 1 && query.variant==1"
+					},
 					{
 						"witherdash": "query.health > 1 && query.mark_variant<=15"
 					},
@@ -170,7 +180,16 @@
 			"decayed:wither_stormed_movement": {
 				"minecraft:movement": {
 					"value": 0.0002
-				}
+				},
+				"minecraft:behavior.look_at_entity": {
+					"priority": 7,
+    "probability": 0.5,
+  "filters": {
+    "test": "is_family",
+    "subject": "other",
+    "value": "player"
+  }
+}
 			},
 			"decayed:stage0_cg": {
 				"minecraft:mark_variant": {

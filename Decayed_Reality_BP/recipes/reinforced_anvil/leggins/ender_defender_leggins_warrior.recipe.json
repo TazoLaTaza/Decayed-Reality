@@ -1,29 +1,29 @@
 {
-    "format_version": "1.12",
-    "minecraft:recipe_shapeless": {
-        "description": {
-            "identifier": "decayed:ender_defender_leggins"
-        },
-        "tags": [
-            "storymode_anvil"
-        ],
-        "ingredients": [
-            {
-                "item": "decayed:gabriels_relic"
-            },
-            {
-                "item": "minecraft:iron_leggings"
-            },
-            {
-                "item": "minecraft:diamond"
-            },
-            {
-                "item": "minecraft:ender_pearl"
-            }
-        ],
-        "result": {
-            "item": "decayed:ender_defender_leggings",
-            "count": 1
-        }
-    }
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "decayed:ender_defender_leggins"
+		},
+		"tags": [
+			"storymode_anvil"
+		],
+		"ingredients": [
+			{
+				"item": "decayed:gabriels_relic"
+			},
+			{
+				"item": "minecraft:iron_leggings"
+			},
+			{
+				"item": "minecraft:diamond"
+			},
+			{
+				"item": "minecraft:ender_pearl"
+			}
+		],
+		"result": {
+			"item": "decayed:ender_defender_leggings",
+			"count": 1
+		}
+	}
 }

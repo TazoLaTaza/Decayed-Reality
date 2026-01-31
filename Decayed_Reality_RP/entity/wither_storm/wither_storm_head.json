@@ -10,12 +10,10 @@
 			},
 			"textures": {
 				"default": "textures/entity/wither_storm_head/wither_storm_head",
-
 				"head_night": "textures/entity/wither_storm_head/wither_storm_head_night",
 				"head_day": "textures/entity/wither_storm_head/wither_storm_head_day",
 				"hurt_day": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_day",
 				"hurt_night": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_night",
-
 				"beam": "textures/entity/wither_storm_head/beam"
 			},
 			"geometry": {
@@ -30,28 +28,28 @@
 					{
 						"glow": "!query.is_chested"
 					},
-			  	    {
+					{
 						"look_at_target": "!query.is_chested"
 					},
-								  	    {
+					{
 						"lookdown_c": "!query.is_chested"
 					},
-								  	    {
+					{
 						"hurt_c": "!query.is_chested"
 					},
-								  	    {
+					{
 						"shoot_c": "!query.is_chested"
 					},
-								  	    {
+					{
 						"roar_c": "!query.is_chested"
 					},
-								  	    {
+					{
 						"growl_c": "!query.is_chested"
 					},
 					{
 						"bob_c": "!query.is_chested"
 					},
-								  	    {
+					{
 						"bite_c": "!query.is_chested"
 					},
 					"spawn_c"
@@ -68,7 +66,7 @@
 				"hurt": "mob.wither_storm_head.hurt",
 				"bite": "mob.wither_storm_head.bite",
 				"shoot": "mob.commanded_wither.shoot",
-			    "tractor_beam_sfx": "mob.wither_storm.tractor_beam"
+				"tractor_beam_sfx": "mob.wither_storm.tractor_beam"
 			},
 			"particle_effects": {
 				"storm_teeth_glow": "decayed:storm_teeth_glow",
@@ -100,7 +98,7 @@
 				"hurt": "animation.wither_storm_head.hurt",
 				"hurt2": "animation.wither_storm_head.hurt2",
 				"growl": "animation.wither_storm_head.growl",
-								"charge_shoot": "animation.commanded_wither.charge_shoot",
+				"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"growl2": "animation.wither_storm_head.growl2",
 				"roar": "animation.wither_storm_head.roar",
 				"roar2": "animation.wither_storm_head.roar2",
@@ -130,7 +128,7 @@
 			"render_controllers": [
 				"controller.render.wither_storm.head",
 				"controller.render.wither_storm.hurt",
-								{
+				{
 					"controller.render.wither_storm.beam": "!query.is_chested"
 				}
 			]

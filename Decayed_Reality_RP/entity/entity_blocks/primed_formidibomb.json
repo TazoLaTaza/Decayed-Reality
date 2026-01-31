@@ -16,19 +16,19 @@
 			"scripts": {
 				"scale": "1.0",
 				"pre_animation": [
-                    "variable.death_effect_duration = 230.0;",
-                    "variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+					"variable.death_effect_duration = 230.0;",
+					"variable.death_alpha = (1.0 - (query.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
 				],
-			"animate": [
-				    "tick",
+				"animate": [
+					"tick",
 					"particle",
 					"c_is_floating",
 					{
 						"glow_pulsate": "query.is_alive"
 					}
 				],
-                "should_update_bones_and_effects_offscreen": true
+				"should_update_bones_and_effects_offscreen": true
 			},
 			"animations": {
 				"tick": "animation.primed_formidibomb.idle",
@@ -36,23 +36,22 @@
 				"particle": "animation.primed_formidibomb.particle",
 				"c_is_floating": "controller.animation.primed_formidibomb.is_floating",
 				"glow_pulsate": "animation.wither_admin.glow_pulsate"
- 
 			},
 			"particle_effects": {
 				"formidibomb_glow": "decayed:formidibomb_glow",
-				"formidibomb_spawn": "decayed:fbomb_smoke_spawn",		
+				"formidibomb_spawn": "decayed:fbomb_smoke_spawn",
 				"formidibomb_fuse": "decayed:formidibomb_fuse"
 			},
-                        "sound_effects": {
-	     	             "fuse": "block.bomb_fuse.loop",
-	     	             "ringing_aftermath": "block.bomb_ringing.aftermath",
-	     	             "fire": "block.bomb_fire.aftermath",
-	     	             "ambience_aftermath": "block.bomb_ambience.aftermath",
-	     	             "formidibomb_spawn": "block.formidibomb.spawn",
-	     	             "formidibomb_loop": "block.formidibomb.loop",
-	     	             "formidibomb_loopintense": "block.formidibomb.loopintense"
-                         },
-	 		"geometry": {
+			"sound_effects": {
+				"fuse": "block.bomb_fuse.loop",
+				"ringing_aftermath": "block.bomb_ringing.aftermath",
+				"fire": "block.bomb_fire.aftermath",
+				"ambience_aftermath": "block.bomb_ambience.aftermath",
+				"formidibomb_spawn": "block.formidibomb.spawn",
+				"formidibomb_loop": "block.formidibomb.loop",
+				"formidibomb_loopintense": "block.formidibomb.loopintense"
+			},
+			"geometry": {
 				"default": "geometry.primed_formidibomb",
 				"command_block_glow": "geometry.primed_formidibomb_glow",
 				"command_block_glow_pulsate": "geometry.primed_formidibomb_glow_pulsate"
@@ -64,8 +63,8 @@
 				{
 					"controller.render.primed_formidibomb_heartbeat": "query.is_angry"
 				},
-			   "controller.render.wither_admin_glow",
-				"controller.render.wither_admin_glow_pulsate"	
+				"controller.render.wither_admin_glow",
+				"controller.render.wither_admin_glow_pulsate"
 			]
 		}
 	}

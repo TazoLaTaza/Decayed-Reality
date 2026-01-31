@@ -30,9 +30,9 @@
 				"slot": "slot.armor.feet"
 			},
 			"minecraft:enchantable": {
-  "value": 10,
-  "slot": "armor_feet"
-}
+				"value": 10,
+				"slot": "armor_feet"
+			}
 		}
 	}
 }

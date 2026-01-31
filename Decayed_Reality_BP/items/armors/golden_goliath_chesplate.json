@@ -25,14 +25,14 @@
 				}
 			},
 			"minecraft:icon": "golden_goliath_chestplate",
-		"minecraft:wearable": {
+			"minecraft:wearable": {
 				"protection": 7,
 				"slot": "slot.armor.chest"
 			},
 			"minecraft:enchantable": {
-  "value": 10,
-  "slot": "armor_torso"
-}
+				"value": 10,
+				"slot": "armor_torso"
+			}
 		}
 	}
 }

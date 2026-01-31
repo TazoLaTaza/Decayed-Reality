@@ -5,8 +5,16 @@
 			"loop": true,
 			"bones": {
 				"item": {
-					"rotation": [158, 9, 377],
-					"position": [-3.1, 20.7, -1.1],
+					"rotation": [
+						158,
+						9,
+						377
+					],
+					"position": [
+						-3.1,
+						20.7,
+						-1.1
+					],
 					"scale": 0.8
 				}
 			}
@@ -15,12 +23,24 @@
 			"loop": true,
 			"bones": {
 				"item": {
-					"rotation": [85.778, -0.8113, -269.16585],
-					"position": [-0.075, 22, -4.25],
+					"rotation": [
+						85.778,
+						-0.8113,
+						-269.16585
+					],
+					"position": [
+						-0.075,
+						22,
+						-4.25
+					],
 					"scale": 0.7
 				},
 				"swap": {
-					"position": [2.425, 0, 0]
+					"position": [
+						2.425,
+						0,
+						0
+					]
 				}
 			}
 		},
@@ -29,8 +49,16 @@
 			"bones": {
 				"swap": {
 					"rotation": {
-						"0.0": [0, 0, -90],
-						"0.25": [0, 0, 0]
+						"0.0": [
+							0,
+							0,
+							-90
+						],
+						"0.25": [
+							0,
+							0,
+							0
+						]
 					}
 				}
 			}
@@ -39,7 +67,11 @@
 			"loop": true,
 			"bones": {
 				"swap": {
-					"rotation": [0, 0, "variable.swap == 0 ? 0 : variable.swap == 1 ? 90 : variable.swap == 2 ? 180 : -90"]
+					"rotation": [
+						0,
+						0,
+						"variable.swap==0?0:variable.swap==1?90:variable.swap==2?180:-90"
+					]
 				}
 			}
 		},

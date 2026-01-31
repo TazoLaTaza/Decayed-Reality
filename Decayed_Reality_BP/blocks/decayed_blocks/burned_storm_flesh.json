@@ -1,49 +1,49 @@
 {
-    "format_version": "1.21.40",
-    "minecraft:block": {
-        "description": {
-            "identifier": "decayed:burned_storm_flesh",
-            "menu_category": {
-                "category": "nature"
-            }
-        },
-        "components": {
-            "minecraft:destructible_by_mining": {
-                "seconds_to_destroy": 0.4
-            },
-            "minecraft:destructible_by_explosion": {
-                "explosion_resistance": 3.0
-            },
-            "minecraft:friction": 0.6,
-            "minecraft:map_color": "#000000",
-            "minecraft:light_dampening": 15,
-            "minecraft:light_emission": 0,
-            "minecraft:collision_box": true,
-            "minecraft:selection_box": true,
-                        "minecraft:tick": {
-                "interval_range": [
-                    10,
-                    10
-                ],
-                "looping": true
-            },
-            "minecraft:material_instances": {
-                "*": {
-                    "texture": "burned_storm_flesh",
-                    "render_method": "opaque"
-                }
-            },
-                        "minecraft:custom_components": [
-                "decayed:burned_storm_flesh"
-            ],
-            "minecraft:geometry": "minecraft:geometry.full_block",
-            "minecraft:flammable": {
-                "catch_chance_modifier": 15,
-                "destroy_chance_modifier": 20
-            },
-            "tag:plant": {},
-            "minecraft:loot": "loot_tables/blocks_unique_loot/flesh_block.json"
-        },
-        "permutations": []
-    }
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:burned_storm_flesh",
+			"menu_category": {
+				"category": "nature"
+			}
+		},
+		"components": {
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 0.4
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 3
+			},
+			"minecraft:friction": 0.6,
+			"minecraft:map_color": "#000000",
+			"minecraft:light_dampening": 15,
+			"minecraft:light_emission": 0,
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": true,
+			"minecraft:tick": {
+				"interval_range": [
+					10,
+					10
+				],
+				"looping": true
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "burned_storm_flesh",
+					"render_method": "opaque"
+				}
+			},
+			"minecraft:custom_components": [
+				"decayed:burned_storm_flesh"
+			],
+			"minecraft:geometry": "minecraft:geometry.full_block",
+			"minecraft:flammable": {
+				"catch_chance_modifier": 15,
+				"destroy_chance_modifier": 20
+			},
+			"tag:plant": {},
+			"minecraft:loot": "loot_tables/blocks_unique_loot/flesh_block.json"
+		},
+		"permutations": []
+	}
 }

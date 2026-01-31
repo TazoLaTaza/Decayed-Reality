@@ -2,7 +2,7 @@
 	"format_version": "1.10.0",
 	"render_controllers": {
 		"controller.render.wither_storm.far_heads_emissive": {
-			"geometry": "Geometry.far",
+			"geometry": "geometry.far",
 			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (0.8 + (0.5 * query.death_ticks))",
 			"materials": [
 				{
@@ -13,10 +13,10 @@
 				"texture.head_emissive"
 			],
 			"overlay_color": {
-				"r": 1.0,
+				"r": 1,
 				"g": 0.5,
-				"b": 1.0,
-				"a": "query.hurt_time > 0 ? 0.1 : (0.01 + (4.7 * query.death_ticks))"
+				"b": 1,
+				"a": "query.hurt_time>0?0.1:(0.01+(4.7*query.death_ticks))"
 			},
 			"is_hurt_color": {
 				"r": 0,
@@ -26,7 +26,7 @@
 			}
 		},
 		"controller.render.wither_storm.far_heads_beams": {
-			"geometry": "Geometry.far_beams",
+			"geometry": "geometry.far_beams",
 			"materials": [
 				{
 					"*": "material.beam_material"
@@ -50,7 +50,7 @@
 			}
 		},
 		"controller.render.wither_storm.far_heads_beams_far": {
-			"geometry": "Geometry.far_beams",
+			"geometry": "geometry.far_beams",
 			"materials": [
 				{
 					"*": "material.beam_material_far"

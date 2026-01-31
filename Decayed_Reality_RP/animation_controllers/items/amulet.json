@@ -31,7 +31,7 @@
 				"default": {
 					"transitions": [
 						{
-							"rotate": "q.cooldown_time_remaining('amulet') > 0.0f"
+							"rotate": "q.cooldown_time_remaining('amulet')>0"
 						}
 					]
 				},

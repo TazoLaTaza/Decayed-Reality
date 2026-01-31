@@ -21,15 +21,27 @@
 				"max_lifetime": 3.6
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": [75, 75],
+				"size": [
+					75,
+					75
+				],
 				"facing_camera_mode": "emitter_transform_xz",
 				"uv": {
 					"texture_width": 1024,
 					"texture_height": 128,
 					"flipbook": {
-						"base_UV": [0, 0],
-						"size_UV": [128, 128],
-						"step_UV": [128, 0],
+						"base_UV": [
+							0,
+							0
+						],
+						"size_UV": [
+							128,
+							128
+						],
+						"step_UV": [
+							128,
+							0
+						],
 						"frames_per_second": 8,
 						"max_frame": 8,
 						"stretch_to_lifetime": true
@@ -37,7 +49,12 @@
 				}
 			},
 			"minecraft:particle_appearance_tinting": {
-				"color": ["variable.emitter_random_1", "variable.emitter_random_2", "variable.emitter_random_3", "1/variable.particle_age-0.065"]
+				"color": [
+					"variable.emitter_random_1",
+					"variable.emitter_random_2",
+					"variable.emitter_random_3",
+					"1/variable.particle_age-0.065"
+				]
 			}
 		}
 	}

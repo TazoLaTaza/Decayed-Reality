@@ -1,9 +1,9 @@
 {
 	"format_version": "1.21.10",
 	"minecraft:item": {
-                "description": {
-                        "identifier": "decayed:withered_spider_eye"
-                },
+		"description": {
+			"identifier": "decayed:withered_spider_eye"
+		},
 		"components": {
 			"minecraft:food": {
 				"nutrition": 4,

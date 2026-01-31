@@ -21,8 +21,8 @@
 			}
 		},
 		"result": {
-				"item": "decayed:redstone_heart",
-				"count": 1
+			"item": "decayed:redstone_heart",
+			"count": 1
 		}
 	}
 }

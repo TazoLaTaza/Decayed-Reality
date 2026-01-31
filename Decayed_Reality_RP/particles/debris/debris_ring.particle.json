@@ -13,13 +13,33 @@
 				"type": "catmull_rom",
 				"input": "variable.particle_age",
 				"horizontal_range": "variable.particle_lifetime",
-				"nodes": [1, 1, 1, 1, 1]
+				"nodes": [
+					1,
+					1,
+					1,
+					1,
+					1
+				]
 			},
 			"variable.static": {
 				"type": "linear",
 				"input": "math.random(0,1)",
 				"horizontal_range": "v.particle_lifetime",
-				"nodes": [0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0]
+				"nodes": [
+					0,
+					1,
+					1,
+					1,
+					0,
+					1,
+					1,
+					1,
+					1,
+					1,
+					0,
+					1,
+					0
+				]
 			}
 		},
 		"components": {
@@ -34,7 +54,11 @@
 				"active_time": 2
 			},
 			"minecraft:emitter_shape_sphere": {
-				"offset": ["math.cos(variable.emitter_age*-360)*(140-variable.particle_random_2)", 75, "math.sin(variable.emitter_age*360)*(140-variable.particle_random_2)"],
+				"offset": [
+					"math.cos(variable.emitter_age*-360)*(140-variable.particle_random_2)",
+					75,
+					"math.sin(variable.emitter_age*360)*(140-variable.particle_random_2)"
+				],
 				"radius": 20,
 				"direction": "outwards"
 			},
@@ -48,13 +72,22 @@
 			"minecraft:particle_initial_speed": 1,
 			"minecraft:particle_motion_dynamic": {},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["1*variable.psize", "1*variable.psize"],
+				"size": [
+					"1*variable.psize",
+					"1*variable.psize"
+				],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 4,
 					"texture_height": 4,
-					"uv": ["Math.floor(v.particle_random_3*4)", "Math.floor(v.particle_random_4*4)"],
-					"uv_size": [1, 1]
+					"uv": [
+						"math.floor(v.particle_random_3*4)",
+						"math.floor(v.particle_random_4*4)"
+					],
+					"uv_size": [
+						1,
+						1
+					]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {

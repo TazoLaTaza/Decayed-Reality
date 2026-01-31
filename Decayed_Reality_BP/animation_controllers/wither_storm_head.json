@@ -1,7 +1,7 @@
 {
 	"format_version": "1.10.0",
 	"animation_controllers": {
-				"controller.animation.wither_storm.has_target": {
+		"controller.animation.wither_storm.has_target": {
 			"states": {
 				"default": {
 					"transitions": [
@@ -26,7 +26,7 @@
 					]
 				}
 			}
-				},
+		},
 		"controller.animation.wither_storm.biteb": {
 			"initial_state": "default",
 			"states": {

@@ -67,78 +67,118 @@
 				}
 			}
 		},
-    "controller.animation.wither_storm_damage_states": {
-      "initial_state": "healthy",
-      "states": {
-        "healthy": {
-          "transitions": [
-            { "damage_state1": "query.health < 950" }
-          ]
-        },
-
-        "damage_state1": {
-          "animations": [ "damage_state1" ],
-          "transitions": [
-            { "damage_state2": "query.health < 900" },
-			{ "healthy": "query.health > 950" }
-          ]
-        },
-
-        "damage_state2": {
-          "animations": [ "damage_state2" ],
-          "transitions": [
-            { "damage_state3": "query.health < 850" },
-			 { "damage_state1": "query.health > 900" }
-          ]
-        },
-
-        "damage_state3": {
-          "animations": [ "damage_state3" ],
-          "transitions": [
-            { "damage_state4": "query.health < 800" },
-			 { "damage_state2": "query.health > 850" }
-          ]
-        },
-
-        "damage_state4": {
-          "animations": [ "damage_state4" ],
-          "transitions": [
-            { "damage_state5": "query.health < 600" },
-			 { "damage_state4": "query.health > 800" }
-          ]
-        },
-
-        "damage_state5": {
-          "animations": [ "damage_state5" ],
-          "transitions": [
-            { "damage_state6": "query.health < 500" },
-			 { "damage_state4": "query.health > 600" }
-          ]
-        },
-
-        "damage_state6": {
-          "animations": [ "damage_state6" ],
-          "transitions": [
-            { "damage_state7": "query.health < 300" },
-			 { "damage_state5": "query.health > 500" }
-          ]
-        },
-
-        "damage_state7": {
-          "animations": [ "damage_state7" ],
-          "transitions": [
-            { "damage_state8": "query.health < 200" },
-			 { "damage_state6": "query.health > 300" }
-          ]
-        },
-
-        "damage_state8": {
-          "animations": [ "damage_state8" ],
-          "transitions": [
-            { "damage_state7": "query.health > 200" }
-          ]
-        }
-      }
+		"controller.animation.wither_storm_damage_states": {
+			"initial_state": "healthy",
+			"states": {
+				"healthy": {
+					"transitions": [
+						{
+							"damage_state1": "query.health<950"
+						}
+					]
+				},
+				"damage_state1": {
+					"animations": [
+						"damage_state1"
+					],
+					"transitions": [
+						{
+							"damage_state2": "query.health<900"
+						},
+						{
+							"healthy": "query.health>950"
+						}
+					]
+				},
+				"damage_state2": {
+					"animations": [
+						"damage_state2"
+					],
+					"transitions": [
+						{
+							"damage_state3": "query.health<850"
+						},
+						{
+							"damage_state1": "query.health>900"
+						}
+					]
+				},
+				"damage_state3": {
+					"animations": [
+						"damage_state3"
+					],
+					"transitions": [
+						{
+							"damage_state4": "query.health<800"
+						},
+						{
+							"damage_state2": "query.health>850"
+						}
+					]
+				},
+				"damage_state4": {
+					"animations": [
+						"damage_state4"
+					],
+					"transitions": [
+						{
+							"damage_state5": "query.health<600"
+						},
+						{
+							"damage_state4": "query.health>800"
+						}
+					]
+				},
+				"damage_state5": {
+					"animations": [
+						"damage_state5"
+					],
+					"transitions": [
+						{
+							"damage_state6": "query.health<500"
+						},
+						{
+							"damage_state4": "query.health>600"
+						}
+					]
+				},
+				"damage_state6": {
+					"animations": [
+						"damage_state6"
+					],
+					"transitions": [
+						{
+							"damage_state7": "query.health<300"
+						},
+						{
+							"damage_state5": "query.health>500"
+						}
+					]
+				},
+				"damage_state7": {
+					"animations": [
+						"damage_state7"
+					],
+					"transitions": [
+						{
+							"damage_state8": "query.health<200"
+						},
+						{
+							"damage_state6": "query.health>300"
+						}
+					]
+				},
+				"damage_state8": {
+					"animations": [
+						"damage_state8"
+					],
+					"transitions": [
+						{
+							"damage_state7": "query.health>200"
+						}
+					]
+				}
+			}
+		}
 	}
-  }
 }

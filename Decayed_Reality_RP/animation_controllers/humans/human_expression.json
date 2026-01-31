@@ -1,52 +1,52 @@
 {
-  "format_version": "1.19.0",
-  "animation_controllers": {
-    "controller.animation.expression": {
-      "states": {
-        "default": {
-          "transitions": [
-            {
-              "open": "variable.is_blinking \u003d 0; variable.last_blink_time \u003d query.life_time; return variable.last_blink_time !\u003d 0;"
-            }
-          ]
-        },
-        "open": {
-          "transitions": [
-            {
-              "breath": "variable.is_blinking \u003d 0; variable.is_expression \u003d 1; variable.return_from_blink \u003d query.life_time + math.random(0, 0.2); return query.life_time \u003e (variable.last_blink_time + math.random(10, 50));"
-            }
-          ],
-          "animations": [
-            "lookingbrow"
-          ]
-        },
-        "breath": {
-          "animations": [
-            "breath"
-          ],
-          "transitions": [
-            {
-              "open": "variable.is_blinking \u003d 1; variable.last_blink_time \u003d query.life_time; return query.all_animations_finished \u0026\u0026 (query.life_time \u003e variable.return_from_blink);"
-            }
-          ]
-        }
-      }
-    },
-    "controller.animation.expression_random": {
-      "states": {
-        "default": {
-          "transitions": [
-            {
-              "open": "variable.is_expression \u003d 0; variable.last_expression_time \u003d query.life_time; return variable.last_expression_time !\u003d 0;"
-            }
-          ]
-        },
-        "open": {
-          "animations": [
-            "looking"
-          ]
-        }
-      }
-    }
-  }
+	"format_version": "1.19.0",
+	"animation_controllers": {
+		"controller.animation.expression": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"open": "variable.is_blinking=0;variable.last_blink_time=query.life_time;return variable.last_blink_time!=0;"
+						}
+					]
+				},
+				"open": {
+					"transitions": [
+						{
+							"breath": "variable.is_blinking=0;variable.is_expression=1;variable.return_from_blink=query.life_time+math.random(0,0.2);return query.life_time>(variable.last_blink_time+math.random(10,50));"
+						}
+					],
+					"animations": [
+						"lookingbrow"
+					]
+				},
+				"breath": {
+					"animations": [
+						"breath"
+					],
+					"transitions": [
+						{
+							"open": "variable.is_blinking=1;variable.last_blink_time=query.life_time;return query.all_animations_finished&&(query.life_time>variable.return_from_blink);"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.expression_random": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"open": "variable.is_expression=0;variable.last_expression_time=query.life_time;return variable.last_expression_time!=0;"
+						}
+					]
+				},
+				"open": {
+					"animations": [
+						"looking"
+					]
+				}
+			}
+		}
+	}
 }
