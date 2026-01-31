@@ -5,8 +5,7 @@
 			"identifier": "decayed:storm_head",
 			"is_spawnable": false,
 			"is_summonable": true,
-			"is_experimental": false,
-			"runtime_identifier": "minecraft:player"
+			"is_experimental": false
 		},
 		"component_groups": {
 			"despawn": {
@@ -368,6 +367,7 @@
 				"family": [
 					"wither_storm",
 					"wither_storm_head",
+					"rideable_head",
 					"wither"
 				]
 			},

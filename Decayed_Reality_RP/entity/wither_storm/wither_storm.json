@@ -14,7 +14,11 @@
 				"beam_material_far": "tractor_beam",
 				"death_material": "entity_beam_additive",
 				"dissolve_0": "entity_dissolve_layer0.skinning",
-				"dissolve_1": "entity_dissolve_layer1.skinning"
+				"dissolve_1": "entity_dissolve_layer1.skinning",
+
+				"wither_storm_head": "entity_emissive_alpha",
+				"hurt": "entity_alphatest",
+				"beam": "tractor_beam"
 			},
 			"textures": {
 				"default": "textures/entity/dragon/dragon",
@@ -22,8 +26,6 @@
 				"wither_storm_emissive": "textures/entity/wither_storm_body/wither_storm_emissive",
 				"wither_storm_day": "textures/entity/wither_storm_body/wither_storm_day",
 				"wither_storm_night": "textures/entity/wither_storm_body/wither_storm_night",
-				"head_night": "textures/entity/wither_storm_head/wither_storm_head_night",
-				"head_day": "textures/entity/wither_storm_head/wither_storm_head_day",
 				"head_emissive": "textures/entity/wither_storm_head/wither_storm_head_emissive",
 				"dead_wither_storm_day": "textures/entity/wither_storm_body/dead_wither_storm_day",
 				"dead_wither_storm_night": "textures/entity/wither_storm_body/dead_wither_storm_night",
@@ -33,7 +35,14 @@
 				"devour_wither_storm_night": "textures/entity/wither_storm_body/devour_wither_storm_night",
 				"devour_wither_storm_day_no_emissive": "textures/entity/wither_storm_body/devour_wither_storm_day_no_emissive",
 				"devour_wither_storm_night_no_emissive": "textures/entity/wither_storm_body/devour_wither_storm_night_no_emissive",
-				"vortex": "textures/entity/wither_storm_body/vortex"
+				"vortex": "textures/entity/wither_storm_body/vortex",
+
+				"wither_storm_head": "textures/entity/wither_storm_head/wither_storm_head",
+				"head_night": "textures/entity/wither_storm_head/wither_storm_head_night",
+				"head_day": "textures/entity/wither_storm_head/wither_storm_head_day",
+				"hurt_day": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_day",
+				"hurt_night": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_night",
+				"beam": "textures/entity/wither_storm_head/beam"
 			},
 			"geometry": {
 				"default": "geometry.dragon",
@@ -68,7 +77,10 @@
 				"wither_storm_severed_left": "geometry.severed_left",
 				"wither_storm_severed_right": "geometry.severed_right",
 				"far": "geometry.wither_storm_head.far",
-				"far_beams": "geometry.wither_storm_head.far_beams"
+				"far_beams": "geometry.wither_storm_head.far_beams",
+
+				"wither_storm_head": "geometry.wither_storm_head",
+				"beam": "geometry.wither_storm_head.beam"
 			},
 			"scripts": {
 				"pre_animation": [
@@ -298,7 +310,7 @@
 						"c_wither_storm_severed_right": "query.property('decayed:storm_phases')=='severed_right'"
 					},
 					{
-						"death": "query.death_ticks>1"
+						"death": "query.death_ticks>1 && query.skin_id<=3"
 					},
 					{
 						"storm_particles": "query.skin_id==1||query.skin_id==3"
@@ -350,6 +362,46 @@
 					},
 					{
 						"c_wither_storm_damage_states": "query.skin_id>=1"
+					},
+
+					{
+						"activate_c": "query.skin_id==10"
+					},
+					{
+						"c_tractor_beam_sfx": "query.skin_id==10"
+					},
+					{
+						"glow": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"look_at_target": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"lookdown_c": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"hurt_c": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"shoot_c": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"roar_c": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"growl_c": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"bob_c": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"bite_c": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"spawn_c": "!query.is_chested && query.skin_id==10"
+					},
+					{
+						"head_scale": "query.skin_id==10"
 					}
 				],
 				"should_update_bones_and_effects_offscreen": true
@@ -437,12 +489,6 @@
 				"phase_5.3": "animation.wither_storm.phase5.3",
 				"phase_5.4": "animation.wither_storm.phase5.4",
 				"phase_5.5": "animation.wither_storm.phase5.5",
-				"phase_6.0": "animation.wither_storm.phase6.0",
-				"phase_6.1": "animation.wither_storm.phase6.1",
-				"phase_6.2": "animation.wither_storm.phase6.2",
-				"phase_6.3": "animation.wither_storm.phase6.3",
-				"phase_6.4": "animation.wither_storm.phase6.4",
-				"phase_6.5": "animation.wither_storm.phase6.5",
 				"devour_phase1": "animation.wither_storm.devour_phase1",
 				"devour_phase2": "animation.wither_storm.devour_phase2",
 				"devour_phase3": "animation.wither_storm.devour_phase3",
@@ -457,7 +503,58 @@
 				"damage_state5": "animation.wither_storm.damage_stateE",
 				"damage_state6": "animation.wither_storm.damage_stateF",
 				"damage_state7": "animation.wither_storm.damage_stateG",
-				"damage_state8": "animation.wither_storm.damage_stateH"
+				"damage_state8": "animation.wither_storm.damage_stateH",
+
+								"c_tractor_beam_sfx": "controller.animation.wither_storm.tractor_beam.sfx",
+				"look_at_target": "animation.wither_storm.look_at_target",
+				"tractor_beam_sfx": "animation.wither_storm.tractor_beam.sfx",
+				"inactive": "animation.wither_storm.head_inactive",
+				"activate": "animation.wither_storm.head_activate",
+				"activate2": "animation.wither_storm.head_activate2",
+				"look_down": "animation.wither_storm.look_down",
+				"look_left": "animation.wither_storm.look_left",
+				"look_right": "animation.wither_storm.look_right",
+				"bite": "animation.wither_storm_head.bite",
+				"bite2": "animation.wither_storm_head.bite2",
+				"bite3": "animation.wither_storm_head.bite3",
+				"bob": "animation.wither_storm_head.bob",
+				"bob2": "animation.wither_storm_head.bob2",
+				"bob3": "animation.wither_storm_head.bob3",
+				"bob4": "animation.wither_storm_head.bob4",
+				"bob5": "animation.wither_storm_head.bob5",
+				"bob6": "animation.wither_storm_head.bob6",
+				"bob0": "animation.wither_storm_head.bob0",
+				"shake": "animation.wither_storm_head.shake",
+				"hurt": "animation.wither_storm_head.hurt",
+				"hurt2": "animation.wither_storm_head.hurt2",
+				"growl": "animation.wither_storm_head.growl",
+				"charge_shoot": "animation.commanded_wither.charge_shoot",
+				"growl2": "animation.wither_storm_head.growl2",
+				"roar": "animation.wither_storm_head.roar",
+				"roar2": "animation.wither_storm_head.roar2",
+				"roar3": "animation.wither_storm_head.roar3",
+				"roar4": "animation.wither_storm_head.roar4",
+				"roar5": "animation.wither_storm_head.roar5",
+				"roar6": "animation.wither_storm_head.roar6",
+				"roar7": "animation.wither_storm_head.roar7",
+				"shoot": "animation.wither_storm_head.shoot",
+				"shoot2": "animation.wither_storm_head.shoot2",
+				"shoot3": "animation.wither_storm_head.shoot3",
+				"spawn1": "animation.wither_storm_head.spawn_variant1",
+				"spawn2": "animation.wither_storm_head.spawn_variant2",
+				"spawn3": "animation.wither_storm_head.spawn_variant3",
+				"spawn4": "animation.wither_storm_head.spawn_variant4",
+				"glow": "animation.wither_storm.teeth_glow",
+				"activate_c": "controller.animation.wither_storm.head_activate",
+				"lookdown_c": "controller.animation.wither_storm.look_down",
+				"bite_c": "controller.animation.wither_storm.bite",
+				"bob_c": "controller.animation.wither_storm.bob",
+				"hurt_c": "controller.animation.wither_storm.hurt",
+				"growl_c": "controller.animation.wither_storm.growl",
+				"roar_c": "controller.animation.wither_storm.roar",
+				"shoot_c": "controller.animation.wither_storm.shooting",
+				"spawn_c": "controller.animation.wither_storm.spawn",
+				"head_scale": "animation.wither_storm.head_scale"
 			},
 			"render_controllers": [
 				{
@@ -576,6 +673,15 @@
 				},
 				{
 					"controller.render.wither_storm_vortex": "query.mark_variant>=1"
+				},
+				{
+					"controller.render.wither_storm.beam": "!query.is_chested && query.skin_id==10"
+				},
+				{
+					"controller.render.wither_storm.head_dragon": "query.skin_id==10"
+				},
+				{
+					"controller.render.wither_storm.hurt_dragon": "query.skin_id==10"
 				}
 			],
 			"sound_effects": {
@@ -606,7 +712,12 @@
 				"far_sfx_destroyer": "mob.wither_storm.far_ambience",
 				"warn": "ambience.wither_storm_whoosh_warn",
 				"tentacle_whack": "wither.tentacle_whack",
-				"devour_thunder": "ambience.devour_thunder"
+				"devour_thunder": "ambience.devour_thunder",
+
+				"hurt": "mob.wither_storm_head.hurt",
+				"bite": "mob.wither_storm_head.bite",
+				"shoot": "mob.commanded_wither.shoot",
+				"tractor_beam_sfx": "mob.wither_storm.tractor_beam"
 			},
 			"particle_effects": {
 				"storm_debris_vertex": "decayed:storm_debris_vertex",
@@ -624,10 +735,11 @@
 				"debris_break": "decayed:debris_break",
 				"dust": "decayed:dust",
 				"skull_smoke": "decayed:burned_meat",
-				"tractor_beam": "decayed:tractor_beam_far",
+				"tractor_beam": "decayed:tractor_beam",
 				"break_eye": "decayed:eye_broken",
 				"storm_eye_glow": "decayed:storm_eye_glow",
 				"storm_teeth_glow": "decayed:storm_teeth_glow"
+				
 			}
 		}
 	}

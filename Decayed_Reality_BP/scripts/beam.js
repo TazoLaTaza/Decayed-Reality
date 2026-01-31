@@ -19,6 +19,13 @@ const IGNORED = new Set([
   "minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"
 ]);
 
+// Beam dragon config
+const BEAM_DRAGON_SKIN=10;
+const DRAGON_BEAM={distMul:1.8,coneAdd:12,radAdd:2,siegeAdd:2,rateMul:1.25,soundMul:1.4};
+const getSkinId=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}};
+const hasFamily=(e,f)=>{try{return e.getComponent("minecraft:type_family")?.hasTypeFamily(f)}catch{return false}};
+const isBeamDragon=e=>!!(e?.isValid?.()&&e.typeId==="minecraft:ender_dragon"&&getSkinId(e)===BEAM_DRAGON_SKIN&&hasFamily(e,"wither_storm_head"));
+
 // Soft-slow pull:
 const BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
 const BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb"];
@@ -32,8 +39,8 @@ function beamEntitySlowFactor(ent) {
   return 1;
 }
 
-// precomputed sphere offsets (max radius 8), center-out
-const MAX_PRECOMP_RADIUS = 8, SPHERE_OFFSETS = [];
+// precomputed sphere offsets (max radius 12), center-out
+const MAX_PRECOMP_RADIUS = 12, SPHERE_OFFSETS = [];
 for (let x=-MAX_PRECOMP_RADIUS;x<=MAX_PRECOMP_RADIUS;x++)
 for (let y=-MAX_PRECOMP_RADIUS;y<=MAX_PRECOMP_RADIUS;y++)
 for (let z=-MAX_PRECOMP_RADIUS;z<=MAX_PRECOMP_RADIUS;z++){
@@ -174,7 +181,8 @@ system.runInterval(() => {
   const players = cache.players || world.getPlayers();
   const stormHeads = [
     ...(cache.stormHeads ?? []),
-    ...(cache.commandedWithers ?? [])
+    ...(cache.commandedWithers ?? []),
+    ...((cache.dragons??[]).filter(isBeamDragon))
   ];
   if (!stormHeads.length) return;
 
@@ -275,6 +283,7 @@ system.runInterval(() => {
 
     try {
       const isCmd = head.typeId === "decayed:commanded_wither";
+      const isBD = isBeamDragon(head);
 
       // keep mark_variant check for commanded wither
       if (isCmd) {
@@ -287,9 +296,21 @@ system.runInterval(() => {
       }
 
       // disabled states
-      if (head.hasComponent("minecraft:is_sheared") || (isCmd && head.hasTag("disabled_beam"))) {
+      if (head.hasComponent("minecraft:is_sheared") || ((isCmd || isBD) && head.hasTag?.("disabled_beam"))) {
         targetedBlocks.delete(id); triggeredBeams.delete(id);
         continue;
+      }
+
+      // Per-emitter local config (beam dragons get enhanced stats)
+      let maxD = cfg.maxDistance, cone = cfg.coneDeg, baseR = cfg.baseRadius, siegeR = cfg.siegeRadius, sndSq = cfg.soundRadiusSq;
+      let cosTh = Math.cos((cone*Math.PI)/180);
+      if (isBD) {
+        maxD = Math.min(256, Math.floor(cfg.maxDistance * DRAGON_BEAM.distMul));
+        cone = Math.min(89, cfg.coneDeg + DRAGON_BEAM.coneAdd);
+        baseR = Math.min(12, cfg.baseRadius + DRAGON_BEAM.radAdd);
+        siegeR = Math.min(12, cfg.siegeRadius + DRAGON_BEAM.siegeAdd);
+        const sr = cfg.soundRadius * DRAGON_BEAM.soundMul; sndSq = sr * sr;
+        cosTh = Math.cos((cone*Math.PI)/180);
       }
 
       const sLoc = head.location, view = head.getViewDirection();
@@ -300,15 +321,14 @@ system.runInterval(() => {
       const fr = head.getDynamicProperty("storm_frustration") ?? 0;
 
       let pullStrength = 0.4;
-      let destroyRadius = Math.max(3, cfg.baseRadius);
       if (ai === 0) pullStrength = cfg.pullAggressive;
       else if (ai === 1) pullStrength = cfg.pullDefensive;
-      else if (ai === 2) { pullStrength = cfg.pullSiege; destroyRadius = cfg.siegeRadius; }
+      else if (ai === 2) { pullStrength = cfg.pullSiege; }
       pullStrength += fr * 0.05;
 
       // cone pull
       let nearby = [];
-      try { nearby = dim.getEntities({ location: sLoc, maxDistance: cfg.maxDistance }); } catch { nearby = []; }
+      try { nearby = dim.getEntities({ location: sLoc, maxDistance: maxD }); } catch { nearby = []; }
 
       for (const e of nearby) {
         if (!e || !e.isValid?.()) continue;
@@ -327,7 +347,7 @@ system.runInterval(() => {
         if (!mag) continue;
 
         const dot = (dx*view.x + dy*view.y + dz*view.z) / mag;
-        if (dot <= cfg.cosThreshold) continue;
+        if (dot <= cosTh) continue;
 
         if (tid === "minecraft:player") {
           try {
@@ -340,7 +360,7 @@ system.runInterval(() => {
 
       // raycast for world-eater + sound
       let hit = null;
-      try { hit = dim.getBlockFromRay(sLoc, view, { maxDistance: cfg.maxDistance }); }
+      try { hit = dim.getBlockFromRay(sLoc, view, { maxDistance: maxD }); }
       catch (e) { if (isUnloaded(e)) { targetedBlocks.delete(id); continue; } }
 
       const block = hit?.block;
@@ -351,7 +371,7 @@ system.runInterval(() => {
         for (const p of players) {
           if (!p || !p.isValid?.()) continue;
           const pl = p.location, ddx = pl.x - sLoc.x, ddy = pl.y - sLoc.y, ddz = pl.z - sLoc.z;
-          if (ddx*ddx + ddy*ddy + ddz*ddz < cfg.soundRadiusSq) {
+          if (ddx*ddx + ddy*ddy + ddz*ddz < sndSq) {
             try { p.playSound("mob.wither_storm.tractor_beam.activate", { location: sLoc, volume: 1, pitch: 1 }); } catch {}
           }
         }
@@ -368,6 +388,8 @@ system.runInterval(() => {
 
       const track = targetedBlocks.get(id);
       let newDuration = 1, newOffsetIndex = 0;
+      const inSiege = ai === StormAI.ACTION_SIEGE;
+      let destroyRadius = inSiege ? siegeR : Math.max(3, baseR);
 
       // in siege or aggressive: skip warmup
       if (ai === StormAI.ACTION_SIEGE || ai === StormAI.ACTION_AGGRESSIVE) newDuration = cfg.shortTicks + 1;
@@ -386,11 +408,11 @@ system.runInterval(() => {
       const duration = cur.duration;
 
       // destruction rate (per tick) + frustration boost
-      let rate = 0;
-      if (ai === StormAI.ACTION_AGGRESSIVE) rate = 60;
-      else if (ai === StormAI.ACTION_DEFENSIVE) rate = 10;
-      else if (ai === StormAI.ACTION_SIEGE) rate = 120;
-      rate += fr * 10;
+      let rateVal = 0;
+      if (ai === StormAI.ACTION_AGGRESSIVE) rateVal = isBD ? Math.min(16, Math.floor(60 * DRAGON_BEAM.rateMul)) : 60;
+      else if (ai === StormAI.ACTION_DEFENSIVE) rateVal = isBD ? Math.min(16, Math.floor(10 * DRAGON_BEAM.rateMul)) : 10;
+      else if (ai === StormAI.ACTION_SIEGE) rateVal = isBD ? Math.min(16, Math.floor(120 * DRAGON_BEAM.rateMul)) : 120;
+      rateVal += fr * 10;
 
       if (duration >= cfg.shortTicks) {
         let leader = null, leaderRel = null, processed = 0;
@@ -400,7 +422,7 @@ system.runInterval(() => {
 
         let idx = cur.offsetIndex;
 
-        while (idx < SPHERE_OFFSETS.length && processed < rate) {
+        while (idx < SPHERE_OFFSETS.length && processed < rateVal) {
           const off = SPHERE_OFFSETS[idx++];
 
           if (off.d2 > actualR2) continue;

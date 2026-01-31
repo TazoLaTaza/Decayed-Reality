@@ -2,6 +2,8 @@ import { system } from "@minecraft/server";
 import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
 
+const getSkinId=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}}
+
 const STORM_REGEN_INTERVAL = 180; // once per second
 const STORM_REGEN_AMOUNT = 5;
 
@@ -13,6 +15,7 @@ system.runInterval(() => {
   for (const e of dragons) {
     if (!e || !e.isValid?.()) continue;
     if (e.typeId !== "minecraft:ender_dragon") continue;
+    if(getSkinId(e)===10) continue;
 
     try {
       const health = e.getComponent("minecraft:health");
@@ -112,6 +115,7 @@ system.runInterval(() => {
 
   for (const d of dragons) {
     if (!d || !d.isValid?.()) continue;
+    if(getSkinId(d)===10) continue;
 
     // only handle severed side dragons here
     const isR = d.hasTag?.("s_r");
@@ -324,6 +328,7 @@ system.runInterval(() => {
   for (const e of (cache.dragons || [])) {
     if (!e || !e.isValid?.()) continue;
     if (e.hasTag?.("s_l") || e.hasTag?.("s_r")) continue;
+    if(getSkinId(e)===10) continue;
 
     try {
       const variant = e.getComponent("minecraft:variant")?.value;
@@ -360,6 +365,7 @@ system.runInterval(() => {
 
   for (const mover of moving) {
     if (!mover || !mover.isValid?.()) continue;
+    if(getSkinId(mover)===10) continue;
 
     if (!spawnTimes.has(mover)) spawnTimes.set(mover, system.currentTick);
     const spawnTick = spawnTimes.get(mover);

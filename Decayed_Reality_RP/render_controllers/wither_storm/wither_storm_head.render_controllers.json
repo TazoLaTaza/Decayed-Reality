@@ -69,6 +69,48 @@
 				"b": "query.is_alive?this:0",
 				"a": "query.is_alive?this:0"
 			}
+		},
+
+
+				"controller.render.wither_storm.head_dragon": {
+			"geometry": "geometry.wither_storm_head",
+			"materials": [
+				{
+					"*": "query.is_sheared?material.hurt:material.wither_storm_head"
+				}
+			],
+			"textures": [
+				"(query.time_of_day<=0.24||query.time_of_day>=0.76)?texture.head_night:texture.head_day"
+			],
+			"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.wither_storm.hurt_dragon": {
+			"geometry": "geometry.wither_storm_head",
+			"materials": [
+				{
+					"*": "material.wither_storm_head"
+				}
+			],
+			"part_visibility": [
+				{
+					"*": "query.is_sheared"
+				}
+			],
+			"textures": [
+				"(query.time_of_day<=0.24||query.time_of_day>=0.76)?texture.hurt_night:texture.hurt_day"
+			],
+			"on_fire_color": {},
+			"is_hurt_color": {
+				"r": "query.is_alive?this:0",
+				"g": "query.is_alive?this:0",
+				"b": "query.is_alive?this:0",
+				"a": "query.is_alive?this:0"
+			}
 		}
 	}
 }

@@ -47,9 +47,9 @@
                "/camera @a[rm=70] clear"
                 ],
 				"16.0": [
-					"/ride @s summon_rider decayed:storm_head head_active",
-					"/ride @s summon_rider decayed:storm_head head_active",
-					"/ride @s summon_rider decayed:storm_head head_active"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"
 				],
 				"16.2": [
 					"/effect @e[type=decayed:storm_head] clear"
