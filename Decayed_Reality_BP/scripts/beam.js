@@ -9,7 +9,7 @@ import { StormAI } from "./systems/stormAI.js";
 const DEF = {
   shortTicks: 90, longTicks: 120, maxDistance: 80, tickInterval: 2, coneDeg: 15,
   baseRadius: 1, soundRadius: 40,
-  pullAggressive: 0.7, pullDefensive: -0.8, pullSiege: 0.4, siegeRadius: 2,
+  pullAggressive: 0.5, pullDefensive: 0.2, pullSiege: 0.3, siegeRadius: 2,
   cmdMinMark: 21, cmdMaxMark: 999
 };
 
@@ -21,7 +21,7 @@ const IGNORED = new Set([
 
 // Beam dragon config
 const BEAM_DRAGON_SKIN=10;
-const DRAGON_BEAM={distMul:1.8,coneAdd:12,radAdd:2,siegeAdd:2,rateMul:1.25,soundMul:1.4};
+const DRAGON_BEAM={distMul:1.8,coneAdd:12,radAdd:2,siegeAdd:0.3,rateMul:1.25,soundMul:1.0};
 const getSkinId=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}};
 const hasFamily=(e,f)=>{try{return e.getComponent("minecraft:type_family")?.hasTypeFamily(f)}catch{return false}};
 const isBeamDragon=e=>!!(e?.isValid?.()&&e.typeId==="minecraft:ender_dragon"&&getSkinId(e)===BEAM_DRAGON_SKIN&&hasFamily(e,"wither_storm_head"));

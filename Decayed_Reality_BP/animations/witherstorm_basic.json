@@ -231,8 +231,7 @@
 				"60.8": [
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
 					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
-					"/event entity @s decayed:devour_phase1",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"
+					"/event entity @s decayed:devour_phase1"
 				]
 			},
 			"animation_length": 70,
@@ -243,24 +242,22 @@
 			"loop": false,
 			"timeline": {
 				"0.0": [
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"
+			"/kill @e[family=wither_storm_head,r=100]"
+				],
+				"0.1": [
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_l",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_r"
 				],
 				"78.0": [
-					"/event entity @e[name=s_l] decayed:devour_storm_head_severed_ride_location_devour_three",
-					"/event entity @e[name=s_r] decayed:devour_storm_head_severed_ride_location_devour_three",
-					"/event entity @e[family=main_wither_storm] decayed:devour_storm_head_ride_location_devour_three",
 			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"			
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_l",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_r"			
 				],
 					"78.1": [
 			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"
-				],
-				"79.5": [
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"	
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_l",
+		"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_r"
 				]
 			}
 		}

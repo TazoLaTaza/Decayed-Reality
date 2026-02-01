@@ -627,7 +627,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -670,7 +670,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -690,7 +690,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -710,7 +710,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -730,7 +730,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -750,7 +750,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -770,7 +770,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -790,7 +790,6 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
 						"formidable",
 						"wither_storm_body",
 						"main_wither_storm"
@@ -811,7 +810,6 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
 						"wither_storm_body",
 						"formidable",
 						"main_wither_storm"
@@ -832,7 +830,6 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
 						"formidable",
 						"wither_storm_body",
 						"main_wither_storm"
@@ -854,7 +851,7 @@
 					"family": [
 						"formidable",
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -875,7 +872,7 @@
 					"family": [
 						"formidable",
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -896,7 +893,7 @@
 					"family": [
 						"formidable",
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -933,7 +930,6 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
 						"main_wither_storm",
 						"wither_storm_body"
 					]
@@ -1040,7 +1036,6 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
 						"wither_storm_body"
 					]
 				},
@@ -1110,7 +1105,6 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
 						"wither_storm_body"
 					]
 				},
@@ -1181,7 +1175,6 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
 						"wither_storm_body"
 					]
 				},
@@ -1238,7 +1231,6 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
 						"wither_storm_body"
 					]
 				},
@@ -1288,7 +1280,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -1308,7 +1300,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -1328,7 +1320,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -1348,7 +1340,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -1368,7 +1360,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -1388,7 +1380,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -1408,7 +1400,7 @@
 				"minecraft:type_family": {
 					"family": [
 						"wither_storm",
-						"wither_storm_head",
+					
 						"wither_storm_body",
 						"main_wither_storm"
 					]
@@ -1698,6 +1690,44 @@
 				"queue_command": {
 					"command":[
 						"tag @s add dragon_head"
+					]
+				}
+			},
+			"decayed:storm_head_entity_s_l": {
+				"add": {
+					"component_groups": [
+						"head_active",
+												"small_head",
+						"storm_head_entity"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"head_inactive"
+					]
+				},
+				"queue_command": {
+					"command":[
+						"tag @s add dragon_head_s_l"
+					]
+				}
+			},
+			"decayed:storm_head_entity_s_r": {
+				"add": {
+					"component_groups": [
+						"head_active",
+												"small_head",
+						"storm_head_entity"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"head_inactive"
+					]
+				},
+				"queue_command": {
+					"command":[
+						"tag @s add dragon_head_s_r"
 					]
 				}
 			},
@@ -2307,7 +2337,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"kill @e[type=decayed:storm_head,tag=dragon_head,r=4]"
+					"kill @e[family=wither_storm_head,r=4]"
 					]
 				}
 			},
@@ -2365,7 +2395,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"kill @e[type=decayed:storm_head,tag=dragon_head,r=4]"
+					"kill @e[family=wither_storm_head,r=4]"
 					]
 				}
 			},
@@ -2391,7 +2421,7 @@
 				},
 				"queue_command": {
 					"command": [
-						"kill @e[type=decayed:storm_head,tag=dragon_head,r=4]"
+					"kill @e[family=wither_storm_head,r=4]"
 					]
 				}
 			},
@@ -2512,7 +2542,6 @@
 				"queue_command": {
 					"command": [
 						"tag @e[name=s_r] add s_r",
-						"summon decayed:storm_head ~ ~ ~ ~ ~ small_head head3",
 						"ride @e[name=head3] start_riding @s"
 					]
 				},
@@ -2567,7 +2596,6 @@
 				"queue_command": {
 					"command": [
 						"tag @e[name=s_l] add s_l",
-						"summon decayed:storm_head ~ ~ ~ ~ ~ small_head head2",
 						"ride @e[name=head2] start_riding @s"
 					]
 				},
