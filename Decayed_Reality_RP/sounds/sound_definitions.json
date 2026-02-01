@@ -1128,7 +1128,6 @@
 		},
 		"mob.wither_storm_head.growl": {
 			"category": "hostile",
-			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 160,
 			"sounds": [
@@ -1224,7 +1223,6 @@
 		},
 		"mob.wither_storm_head.hurt": {
 			"category": "hostile",
-			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 160,
 			"sounds": [
@@ -1240,7 +1238,6 @@
 		},
 		"mob.wither_storm_head.roar": {
 			"category": "hostile",
-			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 160,
 			"sounds": [
@@ -1283,7 +1280,6 @@
 			]
 		},
 		"mob.wither_storm_head.boom": {
-			"__use_legacy_max_distance": true,
 			"min_distance": 0,
 			"category": "ambient",
 			"max_distance": 302,
@@ -1328,7 +1324,6 @@
 		},
 		"mob.wither_storm_head.snarl": {
 			"category": "hostile",
-			"__use_legacy_max_distance": true,
 			"min_distance": null,
 			"max_distance": 60,
 			"sounds": [

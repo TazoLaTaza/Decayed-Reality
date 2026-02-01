@@ -36,6 +36,19 @@ function entityHasSheared(ent) {
     return false;
   }
 }
+function nearestMainStorm(fromEnt) {
+  const dragons = cache.dragons || [];
+  let best = null, bd = 1e30;
+  for (const d of dragons) {
+    if (!d?.isValid?.() || d.typeId !== "minecraft:ender_dragon") continue;
+    if (!hasFamily(d, "main_wither_storm")) continue;
+    const a = fromEnt.location, b = d.location;
+    const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+    const dist = dx * dx + dy * dy + dz * dz;
+    if (dist < bd) { bd = dist; best = d; }
+  }
+  return best;
+}
 
 // =======================================================
 // STORM AI (OPTIMIZED & TUNED)
@@ -736,48 +749,45 @@ export const StormAI = {
 // Sensor 1: Pain (marks combat + blind-rage punishment)
 world.afterEvents.entityHurt.subscribe((ev) => {
   try {
-    const { hurtEntity, damageSource } = ev;
+    const { hurtEntity } = ev;
     if (!hurtEntity?.isValid?.()) return;
+
+    const tid = hurtEntity.typeId;
+    const sid = StormAI.getSkinId(hurtEntity);
+
+    const isHeadDragon = (tid === "minecraft:ender_dragon" && sid === 10);
+    const isStormHead = (tid === "decayed:storm_head" || isHeadDragon);
 
     let mainStorm = null;
 
-    if (
-      hurtEntity.typeId === "decayed:wither_storm" ||
-      hurtEntity.typeId === "minecraft:ender_dragon" ||
-      (hurtEntity.typeId === "decayed:commanded_wither" &&
-        entityHasSheared(hurtEntity))
-    ) {
-      mainStorm = hurtEntity;
-    } else if (hurtEntity.typeId === "decayed:storm_head") {
-      const dragons = cache.dragons || [];
-      if (dragons.length) mainStorm = dragons[0];
-      else if ((cache.commandedWithers || []).length)
-        mainStorm = cache.commandedWithers[0];
-
+    if (isStormHead) {
+      mainStorm = nearestMainStorm(hurtEntity) || (cache.commandedWithers || [])[0] || null;
       if (mainStorm) {
-        let currentFrustration =
-          mainStorm.getDynamicProperty("storm_frustration") ?? 0;
-        currentFrustration += 5.0;
-        mainStorm.setDynamicProperty(
-          "storm_frustration",
-          Math.min(50, currentFrustration)
-        );
+        let fr = mainStorm.getDynamicProperty("storm_frustration") ?? 0;
+        fr += 5.0;
+        mainStorm.setDynamicProperty("storm_frustration", Math.min(50, fr));
 
         const ls = mainStorm.getDynamicProperty("q_last_state");
         const la = mainStorm.getDynamicProperty("q_last_action");
         if (ls !== undefined && la !== undefined) {
           const key = `qtable_${ls}_${la}`;
-          const currentQ = mainStorm.getDynamicProperty(key) ?? 0;
-          // Apply penalty for getting hurt
-          mainStorm.setDynamicProperty(key, currentQ - 5.0);
+          const q = mainStorm.getDynamicProperty(key) ?? 0;
+          mainStorm.setDynamicProperty(key, q - 5.0);
         }
-
-
+        mainStorm.setDynamicProperty("last_hit_tick", system.currentTick);
       }
+      return;
     }
 
-    if (mainStorm)
-      mainStorm.setDynamicProperty("last_hit_tick", system.currentTick);
+    if (
+      tid === "decayed:wither_storm" ||
+      tid === "minecraft:ender_dragon" ||
+      (tid === "decayed:commanded_wither" && entityHasSheared(hurtEntity))
+    ) {
+      mainStorm = hurtEntity;
+    }
+
+    if (mainStorm) mainStorm.setDynamicProperty("last_hit_tick", system.currentTick);
   } catch { }
 });
 

@@ -1,4 +1,4 @@
-import { system, world } from "@minecraft/server";
+import { system, world, BlockPermutation } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
@@ -60,7 +60,12 @@ const DEF={
     projectile:"decayed:flaming_wither_skull_tormented",
     speed:0.3,
     pitchMin:45,
-    pitchMax:90
+    pitchMax:90,
+    variantChance:0.08,
+    architect:"decayed:flaming_wither_skull_architect",
+    engineer:"decayed:flaming_wither_skull_engineer",
+    rogue:"decayed:flaming_wither_skull_rogue",
+    warrior:"decayed:flaming_wither_skull_warrior"
   },
 
   fire:{
@@ -70,7 +75,7 @@ const DEF={
     tormented:"decayed:stormed_fire",
     warrior:"decayed:warrior_fire",
     rogue:"decayed:rogue_fire",
-    engineer:"decayed:engineer_fire",
+    engineer:"decayed:enginner_fire",
     architect:"decayed:architect_fire"
   }
 };
@@ -133,6 +138,11 @@ const C=()=>({
     speed:n("stormBehavior.combat.skull.speed",DEF.skull.speed),
     pitchMin:clamp(n("stormBehavior.combat.skull.pitch_min_deg",DEF.skull.pitchMin),-90,90),
     pitchMax:clamp(n("stormBehavior.combat.skull.pitch_max_deg",DEF.skull.pitchMax),-90,90),
+    variantChance:clamp(n("stormBehavior.combat.skull.variant_chance",DEF.skull.variantChance),0,1),
+    architect:String(Config.get("stormBehavior.combat.skull.architect",DEF.skull.architect)??DEF.skull.architect),
+    engineer:String(Config.get("stormBehavior.combat.skull.engineer",DEF.skull.engineer)??DEF.skull.engineer),
+    rogue:String(Config.get("stormBehavior.combat.skull.rogue",DEF.skull.rogue)??DEF.skull.rogue),
+    warrior:String(Config.get("stormBehavior.combat.skull.warrior",DEF.skull.warrior)??DEF.skull.warrior),
   },
 
   fire:{
@@ -256,22 +266,33 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
   }
 
   // skull shoot
-  if(!c.skull.enabled || ev.id!==c.skull.eventId) return;
-  if(s.typeId!==c.skull.onlyFrom) return;
+  if(!c.skull.enabled||ev.id!==c.skull.eventId) return;
+  const isStormHead=s.typeId===c.skull.onlyFrom;
+  const isHeadDragon=s.typeId==="minecraft:ender_dragon"&&StormAI.getSkinId(s)===10;
+  if(!isStormHead&&!isHeadDragon) return;
 
   const dim=s.dimension; if(!dim) return;
   const ang=Math.random()*Math.PI*2;
-  const pMin=Math.min(c.skull.pitchMin,c.skull.pitchMax), pMax=Math.max(c.skull.pitchMin,c.skull.pitchMax);
+  const pMin=Math.min(c.skull.pitchMin,c.skull.pitchMax),pMax=Math.max(c.skull.pitchMin,c.skull.pitchMax);
   const pitch=pMin+Math.random()*(pMax-pMin);
+
+  let projId=c.skull.projectile;
+  if(Math.random()<c.skull.variantChance){
+    const arr=[c.skull.architect,c.skull.engineer,c.skull.rogue,c.skull.warrior].filter(Boolean);
+    if(arr.length) projId=arr[(Math.random()*arr.length)|0]||projId;
+  }
+
+  let srcLoc;
+  try{srcLoc=s.getHeadLocation()}catch{srcLoc=s.location}
+
   let skull;
-  try{ skull=dim.spawnEntity(c.skull.projectile,s.getHeadLocation()); }catch{ return; }
+  try{skull=dim.spawnEntity(projId,srcLoc)}catch{return}
+
   const proj=skull.getComponent("projectile"); if(!proj) return;
   proj.owner=s;
 
   const sp=c.skull.speed;
-  try{
-    proj.shoot({x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp});
-  }catch{}
+  try{proj.shoot({x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp})}catch{}
 });
 
 // ---- dash loop (dynamic tick interval via modulo gate) ----
@@ -344,7 +365,7 @@ system.runInterval(()=>{
 
 // ---- explosion fire ----
 world.beforeEvents.explosion.subscribe(({ source })=>{
-  const c=C(); if(!c.enabled || !c.fire.enabled) return;
+  const c=C(); if(!c.enabled||!c.fire.enabled) return;
   if(!source?.isValid?.()) return;
 
   const dim=source.dimension, loc=source.location;
@@ -359,8 +380,22 @@ world.beforeEvents.explosion.subscribe(({ source })=>{
   else if(id.endsWith("architect")) fire=c.fire.architect;
   else return;
 
-  const r=c.fire.radius, rep=c.fire.replace;
-  system.run(()=>{ try{
-    dim.runCommand(`fill ${loc.x-r} ${loc.y-r} ${loc.z-r} ${loc.x+r} ${loc.y+r} ${loc.z+r} ${fire} replace ${rep}`);
-  }catch{}});
+  const ns=x=>x.includes(":")?x:`minecraft:${x}`;
+  const r=c.fire.radius,rep=ns(c.fire.replace),fireId=ns(fire);
+  let perm=null;
+  try{perm=BlockPermutation.resolve(fireId)}catch{perm=null}
+
+  const bx=Math.floor(loc.x),by=Math.floor(loc.y),bz=Math.floor(loc.z);
+  const cmd=`fill ${bx-r} ${by-r} ${bz-r} ${bx+r} ${by+r} ${bz+r} ${fire} replace ${c.fire.replace}`;
+
+  system.run(()=>{try{
+    if(!perm) throw 0;
+    for(let x=bx-r;x<=bx+r;x++)for(let y=by-r;y<=by+r;y++)for(let z=bz-r;z<=bz+r;z++){
+      const b=dim.getBlock({x,y,z});
+      if(!b||b.typeId!==rep) continue;
+      b.setPermutation(perm);
+    }
+  }catch{
+    try{dim.runCommand(cmd)}catch{}
+  }});
 });

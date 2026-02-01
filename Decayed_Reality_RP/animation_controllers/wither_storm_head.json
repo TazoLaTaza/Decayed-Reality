@@ -112,7 +112,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					],
 					"blend_transition": 0.5
@@ -123,7 +123,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -133,7 +133,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				}
@@ -164,9 +164,35 @@
 						},
 						{
 							"bob6": "query.is_alive&&math.random_integer(0,6)==6"
+						},
+						{
+							"agitated_head": "query.is_alive&&query.health<999 &&math.random_integer(0,1)==0"
+						},
+						{
+							"agitated_head2": "query.is_alive&&query.health<999 &&math.random_integer(0,1)==1"
 						}
 					],
 					"blend_transition": 0.5
+				},
+				"agitated_head": {
+					"animations": [
+						"agitated_head"
+					],
+					"transitions": [
+						{
+							"default": "query.health>999"
+						}
+					]
+				},
+				"agitated_head2": {
+					"animations": [
+						"agitated_head2"
+					],
+					"transitions": [
+						{
+							"default": "query.health>999"
+						}
+					]
 				},
 				"bob": {
 					"animations": [
@@ -174,7 +200,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -184,7 +210,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -194,7 +220,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -204,7 +230,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -214,7 +240,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -224,7 +250,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -234,7 +260,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				}
@@ -441,7 +467,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -451,7 +477,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -461,7 +487,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -471,7 +497,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -481,7 +507,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -491,14 +517,14 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
 				"roar7": {
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					],
 					"animations": [
@@ -530,7 +556,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				},
@@ -540,7 +566,7 @@
 					],
 					"transitions": [
 						{
-							"default": "query.all_animations_finished"
+							"default": "query.all_animations_finished || query.health<999"
 						}
 					]
 				}

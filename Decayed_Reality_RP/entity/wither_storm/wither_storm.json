@@ -363,7 +363,6 @@
 					{
 						"c_wither_storm_damage_states": "query.skin_id>=1"
 					},
-
 					{
 						"activate_c": "query.skin_id==10"
 					},
@@ -402,6 +401,12 @@
 					},
 					{
 						"head_scale": "query.skin_id==10"
+					},
+					{
+						"left_head": "query.skin_id==10 && query.is_baby"
+					},
+					{
+						"right_head": "query.skin_id==10 && query.is_saddled"
 					}
 				],
 				"should_update_bones_and_effects_offscreen": true
@@ -468,6 +473,8 @@
 				"far_spawn_devour": "animation.wither_storm.far_spawn_devour",
 				"far_particles": "animation.wither_storm.far_particles",
 				"agitated": "animation.wither_storm.agitated",
+				"agitated_head": "animation.wither_storm.agitated_head",
+				"agitated_head2": "animation.wither_storm.agitated_head2",
 				"severed_left_agitated": "animation.wither_storm.severed_left_agitated",
 				"severed_right_agitated": "animation.wither_storm.severed_right_agitated",
 				"big_left_tentacle_attack": "animation.wither_storm.big_tentacle_attack_left",
@@ -504,6 +511,14 @@
 				"damage_state6": "animation.wither_storm.damage_stateF",
 				"damage_state7": "animation.wither_storm.damage_stateG",
 				"damage_state8": "animation.wither_storm.damage_stateH",
+
+
+
+
+
+
+
+
 
 								"c_tractor_beam_sfx": "controller.animation.wither_storm.tractor_beam.sfx",
 				"look_at_target": "animation.wither_storm.look_at_target",
@@ -554,7 +569,9 @@
 				"roar_c": "controller.animation.wither_storm.roar",
 				"shoot_c": "controller.animation.wither_storm.shooting",
 				"spawn_c": "controller.animation.wither_storm.spawn",
-				"head_scale": "animation.wither_storm.head_scale"
+				"head_scale": "animation.wither_storm.head_scale",
+				"right_head": "animation.wither_storm.right_head",
+				"left_head": "animation.wither_storm.left_head"			
 			},
 			"render_controllers": [
 				{

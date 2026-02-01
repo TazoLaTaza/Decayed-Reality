@@ -53,7 +53,7 @@
 				"is_dangerous": true,
 				"inertia": 1,
 				"liquid_inertia": 1,
-				"reflect_on_hurt": false,
+				"reflect_on_hurt": true,
 				"multiple_targets": true
 			},
 			"minecraft:physics": {},

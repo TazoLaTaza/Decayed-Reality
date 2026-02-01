@@ -73,6 +73,22 @@
 				}
 			}
 		},
+		"animation.wither_storm.left_head": {
+			"loop": true,
+			"bones": {
+				"wither_storm_head": {
+					"rotation": [3.25235, -4.74218, 7.4957]
+				}
+			}
+		},
+		"animation.wither_storm.right_head": {
+			"loop": true,
+			"bones": {
+				"wither_storm_head": {
+					"rotation": [2.7288, 7.3834, -9.87385]
+				}
+			}
+		},
 		"animation.wither_storm.head_inactive": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 25.625,

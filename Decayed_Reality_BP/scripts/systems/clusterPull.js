@@ -140,9 +140,23 @@ system.runInterval(() => {
   // --- ITEM SUCTION (Anti-Lag) ---
   // Throttled to every 6 ticks (approx 3 times/sec) to save performance
   if (system.currentTick % 6 === 0) {
+      const players = cache.players || [];
       const processedItems = new Set();
       
       for (const src of sourceData) {
+          // Only enable item suction if a player is within 5 blocks
+          let playerNear = false;
+          for (const p of players) {
+              const px = src.loc.x - p.location.x;
+              const py = src.loc.y - p.location.y;
+              const pz = src.loc.z - p.location.z;
+              if (px*px + py*py + pz*pz <= 25) { // 5 blocks radius
+                  playerNear = true;
+                  break;
+              }
+          }
+          if (!playerNear) continue;
+          
           let items = [];
           try {
               items = dim.getEntities({ 

@@ -8,7 +8,7 @@
 				"glow": "entity_emissive_alpha"
 			},
 			"textures": {
-				"default": "textures/entity/flaming_wither_skull/engineer_wither_skull",
+				"default": "textures/entity/flaming_wither_skull/enginner_wither_skull",
 				"fire": "textures/blocks/wither_skulls/engineer_fire"
 			},
 			"geometry": {

@@ -4,34 +4,31 @@ import { StormAI } from "./stormAI.js";
 
 const getSkinId=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}}
 
-const STORM_REGEN_INTERVAL = 180; // once per second
-const STORM_REGEN_AMOUNT = 5;
+const STORM_REGEN_INTERVAL=180;
+const STORM_REGEN_AMOUNT=5;
 
-system.runInterval(() => {
-  
-  const dragons = cache.dragons || [];
-  if (!dragons.length) return;
+system.runInterval(()=>{
+  const dragons=cache.dragons||[];
+  if(!dragons.length) return;
 
-  for (const e of dragons) {
-    if (!e || !e.isValid?.()) continue;
-    if (e.typeId !== "minecraft:ender_dragon") continue;
-    if(getSkinId(e)===10) continue;
+  for(const e of dragons){
+    if(!e?.isValid?.()) continue;
+    if(e.typeId!=="minecraft:ender_dragon") continue;
 
-    try {
-      const health = e.getComponent("minecraft:health");
-      if (!health) continue;
+    try{
+      const health=e.getComponent("minecraft:health");
+      if(!health) continue;
 
-      const current = health.currentValue;
-      const max = health.defaultValue;
+      const cur=health.currentValue;
+      const max=health.defaultValue;
 
-      if (current <= 0) continue; // dead = dead
-      if (current >= max) continue;
+      if(cur<=0||cur>=max) continue;
 
-      const newHp = Math.min(max, current + STORM_REGEN_AMOUNT);
-      health.setCurrentValue(newHp);
-    } catch {}
+      health.setCurrentValue(Math.min(max,cur+STORM_REGEN_AMOUNT));
+    }catch{}
   }
-}, STORM_REGEN_INTERVAL);
+},STORM_REGEN_INTERVAL);
+
 
 // -------------------- Severed / orbiting side dragons --------------------
 
@@ -591,11 +588,10 @@ system.runInterval(() => {
     const tz = rnx * orbitDir;
 
     // radial correction to keep it near ROAM_RADIUS (prevents “sticking”)
-    const radialErr = distXZ - ROAM_RADIUS;
-    const corr = clamp(-radialErr * ROAM_RADIAL_CORR, -0.25, 0.25);
-
-    const stepX = tx * ROAM_SPEED + rnx * corr;
-    const stepZ = tz * ROAM_SPEED + rnz * corr;
+    const radialErr=distXZ-ROAM_RADIUS;
+    const corr=radialErr>0?clamp(-radialErr*ROAM_RADIAL_CORR,-0.25,0):0; // only pull inward if too far
+    const stepX=tx*ROAM_SPEED+rnx*corr;
+    const stepZ=tz*ROAM_SPEED+rnz*corr;
 
     try {
       // keep facing the target while orbiting

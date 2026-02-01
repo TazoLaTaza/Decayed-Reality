@@ -41,7 +41,7 @@
 					"inertia": 1,
 					"liquid_inertia": 1,
 					"shoot_target": false,
-					"reflect_on_hurt": false
+					"reflect_on_hurt": true
 				}
 			},
 			"minecraft:exploding": {
@@ -104,6 +104,34 @@
 			}
 		},
 		"events": {
+			"minecraft:entity_spawned": {
+				"randomize": [
+					{
+						"weight": 1,
+						"queue_command": {
+							"command": [
+								"playanimation @e[family=wither_storm_head,c=1] animation.wither_storm_head.shoot3"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"queue_command": {
+							"command": [
+								"playanimation @e[family=wither_storm_head,c=1] animation.wither_storm_head.shoot2"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"queue_command": {
+							"command": [
+								"playanimation @e[family=wither_storm_head,c=1] animation.wither_storm_head.shoot1"
+							]
+						}
+					}
+				]
+			},
 			"minecraft:explode": {
 				"add": {
 					"component_groups": [
@@ -112,6 +140,14 @@
 				},
 				"play_sound": {
 					"sound": "death"
+				},
+				"queue_command": {
+					"command": [
+						"particle decayed:explosion_shockwave",
+						"particle decayed:ring_explosion_smoke",
+						"particle decayed:architect_explosion",
+						"particle decayed:skull_smoke ~~-2~"
+					]
 				}
 			}
 		}

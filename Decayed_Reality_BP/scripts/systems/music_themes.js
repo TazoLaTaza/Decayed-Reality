@@ -107,13 +107,19 @@ switch (mode) {
     case "commanded":
       return { track: "music.commanded_loop_theme", fade: 0, loop: true };
 
-    // skin_id = 1, variant 1–9
+    // skin_id = 1, variant 1–5 (classic)
     case "classic_near":
       return { track: "music.wither_storm_theme", fade: 4, loop: true };
     case "classic_far":
       return { track: "music.far_wither_storm_theme", fade: 3, loop: true };
 
-    // skin_id = 1, variant 10–12
+    // skin_id = 1, variant 6–10 (extra)
+    case "extra_near":
+      return { track: "theme.wither_storm_extra", fade: 4, loop: true };
+    case "extra_far":
+      return { track: "music.tension_far_blackhole", fade: 3, loop: true };
+
+    // skin_id = 1, variant 11+ (huge)
     case "huge_near":
       return { track: "music.huge_wither_storm_theme", fade: 2, loop: true };
     case "huge_far":
@@ -218,27 +224,15 @@ function isPlayerNearCommandedWither(player, withers) {
 
 function getStormGroupFromDragon(dragon) {
   try {
-    let skin = 0;
-    let variant = 0;
-    try {
-      skin = dragon.getComponent("minecraft:skin_id")?.value ?? 0;
-    } catch {}
-    try {
-      variant = dragon.getComponent("minecraft:mark_variant")?.value ??
-                dragon.getComponent("minecraft:variant")?.value ?? 0;
-    } catch {}
+    let skin = 0, variant = 0;
+    try { skin = dragon.getComponent("minecraft:skin_id")?.value ?? 0; } catch {}
+    try { variant = dragon.getComponent("minecraft:variant")?.value ?? 0; } catch {}
 
-    // skin_id = 1, variant 1–9
-    if (skin === 1 && variant >= 1 && variant <= 9) return "classic";
-
-    // skin_id = 1, variant 10–12
-    if (skin === 1 && variant >= 10 && variant <= 12) return "huge";
-
-    // skin_id = 3, variant 16–22
+    if (skin === 1 && variant >= 1 && variant <= 5) return "classic";
+    if (skin === 1 && variant >= 6 && variant <= 10) return "extra";
+    if (skin === 1 && variant >= 11) return "huge";
     if (skin === 3 && variant >= 16 && variant <= 22) return "devour";
-  } catch {
-    return null;
-  }
+  } catch { return null; }
   return null;
 }
 
@@ -317,7 +311,7 @@ if (!passesVerticalGate(pLoc, dLoc)) return "none";
       band = "far";
   }
 
-  if (group === "classic" || group === "huge" || group === "devour") {
+  if (group === "classic" || group === "extra" || group === "huge" || group === "devour") {
     return `${group}_${band}`;
   }
 

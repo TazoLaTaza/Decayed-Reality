@@ -178,8 +178,10 @@
 			"timeline": {
 				"0.0": [
 					"/execute as @a run music stop 3",
-					"/tag @e[family=main_wither_storm] add cmd_scan",
 					"/playsound block.command_block_activates @a ~~~"
+				],
+				"0.3": [
+					"/tag @e[family=main_wither_storm] add cmd_scan"
 				],
 				"1.5": [
 					"/playsound ambience.storm_rise @a[r=300]"

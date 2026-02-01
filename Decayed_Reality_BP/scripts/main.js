@@ -19,6 +19,8 @@ import "./customComponents/itemTriggers";
 // split systems
 
 import "./systems/cache";
+
+import "./systems/customcommands";
 import "./systems/distant_head";
 import "./systems/tentacleattacks";
 import "./systems/formidibomb";
