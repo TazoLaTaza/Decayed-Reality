@@ -23,8 +23,9 @@ const SEATS={
 
   devour_three:[[-13,9,8.5],[-2,4,9.5],[11,9,9]],
 
-  severed:[[1,-0.5,10.5]],
-  severed_three:[[-2,-2,18],[-4.4,-.3,9.1],[4,4,6.1]]
+  severed:[[0,2,8]],
+
+  severed_three:[[-4,2,7],[0,2,8],[5,2,8]] // right center left
 };
 
 let run=-1,probe=-1;
@@ -61,6 +62,11 @@ function localToWorld(origin,rot,off){
     y:origin.y+b.l.y*off[0]+b.u.y*off[1]+b.f.y*off[2],
     z:origin.z+b.l.z*off[0]+b.u.z*off[1]+b.f.z*off[2]
   };
+}
+function localToWorldYaw(origin,yaw,off){
+  const y=yaw*Math.PI/180,sy=Math.sin(y),cy=Math.cos(y);
+  const lx=-cy,lz=-sy,fx=-sy,fz=cy;
+  return{x:origin.x+lx*off[0]+fx*off[2],y:origin.y+off[1],z:origin.z+lz*off[0]+fz*off[2]};
 }
 
 function seatSetFor(phase,headCount){
@@ -254,7 +260,8 @@ function tick(){
       const h=headsById.get(hid);
       if(!h||!ok(h)||h.dimension.id!==s.e.dimension.id) continue;
 
-      const target=localToWorld(origin,rot,seats[i]);
+      const isSevered=phase==="severed_left"||phase==="severed_right";
+      const target=isSevered?localToWorldYaw(origin,rot.y,seats[i]):localToWorld(origin,rot,seats[i]);
       const sm=smoothPos(hid,h.location,target);
 
       let hr={x:0,y:0}; try{hr=h.getRotation();}catch{}
