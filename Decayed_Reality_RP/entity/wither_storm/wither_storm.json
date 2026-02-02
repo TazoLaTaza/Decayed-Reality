@@ -691,7 +691,7 @@
 					"controller.render.wither_storm_devour_phase_body_pulsate": "query.variant>=16&&query.skin_id==3&&query.health<950"
 				},
 				{
-					"controller.render.wither_storm_vortex": "query.mark_variant>=1"
+					"controller.render.wither_storm_vortex": "query.mark_variant>=1 && !query.skin_id==10"
 				},
 				{
 					"controller.render.wither_storm.beam": "!query.is_chested && query.skin_id==10"
@@ -700,7 +700,10 @@
 					"controller.render.wither_storm.head_dragon_skin": "query.skin_id==10"
 				},
 				{
-					"controller.render.wither_storm.head_dragon_emissive": "query.skin_id==10"
+					"controller.render.wither_storm.head_dragon_emissive": "query.skin_id==10 && query.mark_variant==0"
+				},
+				{
+					"controller.render.wither_storm.head_dragon_emissive_devour": "query.skin_id==10 && query.mark_variant==1"
 				},
 				{
 					"controller.render.wither_storm.hurt_dragon": "query.skin_id==10"

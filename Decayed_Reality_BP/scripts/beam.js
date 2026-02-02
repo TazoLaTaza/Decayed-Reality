@@ -31,10 +31,39 @@ const runAsPlayer = (p, cmd) => {
     return p.dimension.runCommandAsync(`execute as @a[name="${n}"] at @s run ${cmd}`);
   } catch {}
 };
+const DEBUG_BEAM_TAG="beam_debug";
+const DEBUG_LINE_PARTICLE="minecraft:basic_flame_particle";
+const DEBUG_RING_PARTICLE="minecraft:crit_particle";
+
 const setBeamOverlay = (p, on) => {
   runAsPlayer(p, `titleraw @s subtitle {"rawtext":[{"text":"${on ? OVERLAY_ON : OVERLAY_OFF}"}]}`);
   if (!on) system.runTimeout(() => runAsPlayer(p, `titleraw @s subtitle {"rawtext":[{"text":""}]}`), 12);
 };
+
+function debugDraw(dim,start,dir,hitDist,endPos,coneTan,baseR,destroyR){
+  const step=4;
+  const maxSteps=Math.min(48,Math.ceil(hitDist/step));
+  for(let i=0;i<=maxSteps;i++){
+    const t=Math.min(hitDist,i*step);
+    const p={x:start.x+dir.x*t,y:start.y+dir.y*t,z:start.z+dir.z*t};
+    try{dim.spawnParticle(DEBUG_LINE_PARTICLE,p);}catch{}
+      
+  let pullBaseR=Math.min(4,Math.max(0.75,cfg.baseRadius+(isBD?2:0)));
+  let pullConeTan=Math.tan((cone*Math.PI)/180);
+  for(let i=0;i<ringPts;i++){
+    const a=i*(Math.PI*2/ringPts);
+    const p={x:endPos.x+Math.cos(a)*rEnd,y:endPos.y+0.25,z:endPos.z+Math.sin(a)*rEnd};
+    try{dim.spawnParticle(DEBUG_RING_PARTICLE,p);}catch{}
+  }
+  if(destroyR){
+    const rr=Math.min(24,destroyR);
+    for(let i=0;i<ringPts;i++){
+      const a=i*(Math.PI*2/ringPts);
+      const p={x:endPos.x+Math.cos(a)*rr,y:endPos.y+0.05,z:endPos.z+Math.sin(a)*rr};
+      try{dim.spawnParticle(DEBUG_RING_PARTICLE,p);}catch{}
+    }
+  }
+}
 
 function beamEntitySlowFactor(ent){
   if(!ent) return 1;
@@ -58,8 +87,8 @@ const targetedBlocks=new Map();
 const triggeredBeams=new Set();
 
 const wasAllBlindByDim=new Map();
-const headPullRand=new Map(); // headId -> {f,until}
-const playerPullLock=new Map(); // playerId -> {hid,until}
+const headPullRand=new Map(); // headId -> {f,until} 
+const playerHeadRand=new Map();
 const playerBeamState=new Map(); // playerId -> true (currently being pulled)
 
 const DEF_EXT={maxClusterEntities:1};
@@ -91,6 +120,39 @@ system.runInterval(reloadCfg,40);
 
 const isUnloaded=e=>!!e&&(e.name==="LocationInUnloadedChunkError"||((e.toString?.()??"").includes("LocationInUnloadedChunkError")));
 function hashId(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return h>>>0;}
+
+
+function norm(v){
+  const m=Math.hypot(v.x,v.y,v.z)||0;
+  if(!m||!Number.isFinite(m)) return {x:0,y:0,z:1};
+  return {x:v.x/m,y:v.y/m,z:v.z/m};
+}
+function forwardOf(e){
+  let v=null;
+  try{v=e.getViewDirection?.();}catch{}
+  if(v&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&Number.isFinite(v.z)){
+    const m=Math.hypot(v.x,v.y,v.z);
+    if(m>1e-3) return {x:v.x/m,y:v.y/m,z:v.z/m};
+  }
+  try{
+    const r=e.getRotation?.();
+    if(r&&Number.isFinite(r.x)&&Number.isFinite(r.y)){
+      const pitch=r.x*Math.PI/180, yaw=r.y*Math.PI/180;
+      const cp=Math.cos(pitch), sp=Math.sin(pitch), cy=Math.cos(yaw), sy=Math.sin(yaw);
+      return norm({x:-sy*cp,y:-sp,z:cy*cp});
+    }
+  }catch{}
+  return {x:0,y:0,z:1};
+}
+function coneHit(rel,dir,maxD,baseR,coneTan){
+  const t=rel.x*dir.x+rel.y*dir.y+rel.z*dir.z;
+  if(!(t>0&&t<=maxD)) return null;
+  const rr=rel.x*rel.x+rel.y*rel.y+rel.z*rel.z;
+  const perp2=rr-t*t;
+  const r=baseR+t*coneTan;
+  if(perp2>r*r) return null;
+  return {t,perp2,r};
+}
 
 function isSheared(e){
   try{
@@ -127,6 +189,15 @@ function headRandFactor(headId,tick){
   if(cur&&tick<cur.until) return cur.f;
   const f=0.65+Math.random()*0.45;
   headPullRand.set(headId,{f,until:tick+120+((hashId(headId+tick)%80)|0)});
+  return f;
+}
+
+function phRandFactor(pid,hid,tick){
+  const k=pid+"|"+hid;
+  const cur=playerHeadRand.get(k);
+  if(cur&&tick<cur.until) return cur.f;
+  const f=0.75+Math.random()*0.75;
+  playerHeadRand.set(k,{f,until:tick+30+((hashId(k+tick)%50)|0)});
   return f;
 }
 
@@ -191,7 +262,7 @@ system.runInterval(()=>{
   if(tick%200===0){
     if(targetedBlocks.size>512) targetedBlocks.clear();
     if(triggeredBeams.size>512) triggeredBeams.clear();
-    if(playerPullLock.size>512) playerPullLock.clear();
+    if(playerHeadRand.size>4096) playerHeadRand.clear();
   }
 
   const headsForVortex=stormHeads.filter(h=>h?.isValid?.()&&(h.typeId==="decayed:storm_head"||isBeamDragon(h)));
@@ -248,6 +319,7 @@ system.runInterval(()=>{
 
   const playerCands=new Map(); // pid -> [{hid,loc,score,str}]
   const PLAYER_MULT=0.32;
+  const PLAYER_PULL_MUL=3;
   const PLAYER_VMULT=0.55;
   const PLAYER_UPCAP=0.6;
 
@@ -286,8 +358,11 @@ system.runInterval(()=>{
         const sr=cfg.soundRadius*DRAGON_BEAM.soundMul; sndSq=sr*sr;
         cosTh=Math.cos((cone*Math.PI)/180);
       }
+      
+      let pullBaseR=Math.min(4,Math.max(0.75,cfg.baseRadius+(isBD?2:0)));
+      let pullConeTan=Math.tan((cone*Math.PI)/180);
 
-      const sLoc=head.location,view=head.getViewDirection(),dim=head.dimension;
+      const sLoc=head.location,view=forwardOf(head),dim=head.dimension;
       const ai=head.getDynamicProperty("q_last_action")??0;
       const fr=head.getDynamicProperty("storm_frustration")??0;
 
@@ -307,15 +382,18 @@ system.runInterval(()=>{
           if(gm===GameMode.creative||gm===GameMode.spectator) continue;
         }catch{}
         const pl=p.location;
-        const dx=pl.x-sLoc.x,dy=pl.y-sLoc.y,dz=pl.z-sLoc.z;
-        const dd=dx*dx+dy*dy+dz*dz;
-        if(dd>maxD2||dd<=0.0001) continue;
-        const mag=Math.sqrt(dd);
-        const dot=(dx*view.x+dy*view.y+dz*view.z)/mag;
-        if(dot<=cosTh) continue;
+        const rel={x:pl.x-sLoc.x,y:pl.y-sLoc.y,z:pl.z-sLoc.z};
+        const rr=rel.x*rel.x+rel.y*rel.y+rel.z*rel.z;
+        if(rr>maxD2||rr<=0.0001) continue;
+        const mag=Math.sqrt(rr);
+        const hitC=coneHit(rel,view,maxD,pullBaseR*1.25,pullConeTan);
+        if(!hitC) continue;
+        const dot=hitC.t/mag;
+        if(!Number.isFinite(dot)||dot<=cosTh) continue;
 
         const score=dot*(1/(0.35+mag*0.06));
-        const str=pullStrength*PLAYER_MULT*hF*(0.85+Math.random()*0.25);
+        const phF=phRandFactor(p.id,id,tick);
+        const str=pullStrength*PLAYER_MULT*hF*phF*(0.85+Math.random()*0.25);
 
         let arr=playerCands.get(p.id);
         if(!arr){arr=[]; playerCands.set(p.id,arr);}
@@ -337,11 +415,13 @@ system.runInterval(()=>{
         if(tid==="minecraft:ender_dragon"||tid==="decayed:storm_head"||tid==="decayed:commanded_wither"||tid==="minecraft:display") continue;
         if(tid==="decayed:cluster"){try{if(!isSheared(e)) continue;}catch{continue;}}
         const el=e.location;
-        const dx=el.x-sLoc.x,dy=el.y-sLoc.y,dz=el.z-sLoc.z;
-        const mag=Math.hypot(dx,dy,dz);
+        const rel={x:el.x-sLoc.x,y:el.y-sLoc.y,z:el.z-sLoc.z};
+        const mag=Math.hypot(rel.x,rel.y,rel.z);
         if(!mag) continue;
-        const dot=(dx*view.x+dy*view.y+dz*view.z)/mag;
-        if(dot<=cosTh) continue;
+        const hitC=coneHit(rel,view,maxD,pullBaseR,pullConeTan);
+        if(!hitC) continue;
+        const dot=hitC.t/mag;
+        if(!Number.isFinite(dot)||dot<=cosTh) continue;
         pull(e,sLoc,pullStrength,1.0,null);
       }
 
@@ -444,22 +524,21 @@ system.runInterval(()=>{
     if(!p) continue;
     arr.sort((a,b)=>b.score-a.score);
     const top=arr.slice(0,Math.min(3,arr.length));
-    const lock=playerPullLock.get(pid);
     let chosen=null;
-    if(lock&&lock.until>tick){
-      chosen=top.find(c=>c.hid===lock.hid)||null;
+    let sum=0;
+    for(const c of top){
+      const w=Math.max(0.001,c.score);
+      const phF=phRandFactor(pid,c.hid,tick);
+      sum+=w*w*phF;
     }
-    if(!chosen){
-      let sum=0;
-      for(const c of top){const w=Math.max(0.001,c.score);sum+=w*w;}
-      let r=Math.random()*sum;
-      for(const c of top){
-        const w=Math.max(0.001,c.score); r-=w*w;
-        if(r<=0){chosen=c;break;}
-      }
-      if(!chosen) chosen=top[0];
-      playerPullLock.set(pid,{hid:chosen.hid,until:tick+18+((hashId(pid+chosen.hid+tick)%18)|0)});
+    let r=Math.random()*sum;
+    for(const c of top){
+      const w=Math.max(0.001,c.score);
+      const phF=phRandFactor(pid,c.hid,tick);
+      r-=w*w*phF;
+      if(r<=0){chosen=c;break;}
     }
+    if(!chosen) chosen=top[0];
 
     overlayUntil.set(pid, tick + 20); // keep overlay alive 1s-ish (20 ticks)
     if(!wasBeingPulled.has(pid)){
@@ -467,7 +546,7 @@ system.runInterval(()=>{
       setBeamOverlay(p,true);
     }
 
-    pull(p,chosen.loc,chosen.str,PLAYER_VMULT,PLAYER_UPCAP);
+    pull(p,chosen.loc,chosen.str*PLAYER_PULL_MUL,PLAYER_VMULT,PLAYER_UPCAP);
   }
 
   for(const pid of wasBeingPulled){

@@ -154,7 +154,9 @@
 "minecraft:is_saddled": {}
       },
       "devour_head": {
-"minecraft:is_charged": {}
+"minecraft:mark_variant": {
+  "value": 1
+}
       },
       "regenerate": {
         "minecraft:spell_effects": {
@@ -203,7 +205,7 @@
           "hit_delay_pct": 0.1,
           "reach_multiplier": 4,
           "attack_once": false,
-          "max_dist": 5
+          "max_dist": 10
         },
         "minecraft:attack": {
           "damage": 10,

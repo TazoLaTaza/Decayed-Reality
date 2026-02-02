@@ -1,15 +1,39 @@
 import { system } from "@minecraft/server";
 
 const GROUPS={
-  dangerous:{creativeOnly:true,cmds:{
-    hi:["say hi"],
-    thunder:["weather thunder"],
-    say:["say {args}"]
+  decayed_reality:{creativeOnly:true,cmds:{
+    skybox_spawn:["summon decayed:skybox"],
+    enderman_batch:["summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~"],
+    give_all_blocks:["give @s dirt"],
+   storm_head_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity"]
   }},
-  ws:{creativeOnly:true,cmds:{
-    phase:["event entity @e[family=main_wither_storm] decayed:phase{args0}"],
-    vortex_on:["tag @e remove no_vortex_debris"],
-    vortex_off:["tag @e add no_vortex_debris"]
+  wither_storm:{creativeOnly:true,cmds:{
+    phase4:["event entity @e[family=main_wither_storm,c=1] decayed:phase4"],
+    phase4_1:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.1"],
+    phase4_2:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.2"],
+    phase4_3:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.3"],
+    phase4_4:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.4"],
+    phase4_5:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.5"],   
+    phase5:["event entity @e[family=main_wither_storm,c=1] decayed:phase5"],   
+    phase5_1:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.1"],  
+    phase5_2:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.2"],
+    phase5_3:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.3"],
+    phase5_4:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.4"],
+    phase5_5:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.5"],
+    play_dead:["event entity @e[family=main_wither_storm,c=1] decayed:play_dead"],
+    devour_phase1:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase1"],
+    devour_phase2:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase2"],
+    devour_phase3:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase3"],
+    devour_phase4:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase4"],
+    devour_phase5:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase5"],
+    devour_phase6:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase6"],
+    devour_phase7:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase7"],
+    vortex_off:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level0"],
+    vortex_level1:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level1"],
+    vortex_level2:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level2"],
+    vortex_level3:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level3"],
+    vortex_level4:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level4"],
+    vortex_level5:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level5"]
   }}
 };
 

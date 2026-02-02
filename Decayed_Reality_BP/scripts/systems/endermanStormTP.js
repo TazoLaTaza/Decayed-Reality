@@ -31,6 +31,41 @@ const HATRED_HEAD_CHANCE=0.015;
 const irand=r=>Math.floor(Math.random()*(r*2+1))-r;
 const floorBlockPos=v=>({x:Math.floor(v.x),y:Math.floor(v.y),z:Math.floor(v.z)});
 
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const isAirLike=id=>id==="minecraft:air"||id==="minecraft:cave_air"||id==="minecraft:void_air";
+const isFluid=id=>id==="minecraft:water"||id==="minecraft:flowing_water"||id==="minecraft:lava"||id==="minecraft:flowing_lava";
+
+function findGroundY(dim,x,y,z,maxDrop=96,minY=-64){
+  let yy=Math.floor(y);
+  for(let i=0;i<=maxDrop;i++){
+    const cy=yy-i;
+    if(cy<minY) break;
+    let b;
+    try{b=dim.getBlock({x,y:cy,z});}catch{b=null}
+    if(!b) continue;
+    const id=b.typeId;
+    if(!isAirLike(id)&&!isFluid(id)) return cy;
+  }
+  return null;
+}
+
+function placeRandomFleshOnGround(dim,loc){
+  const pick=FLESH_BLOCKS[(Math.random()*FLESH_BLOCKS.length)|0];
+  const x=Math.floor(loc.x),z=Math.floor(loc.z);
+  const gy=findGroundY(dim,x,loc.y,z);
+  if(gy===null) return;
+  for(let up=1;up<=4;up++){
+    const pos={x,y:gy+up,z};
+    try{
+      const b=dim.getBlock(pos);
+      if(!b) continue;
+      if(!isAirLike(b.typeId)) continue;
+      b.setType(pick);
+      return;
+    }catch{}
+  }
+}
+
 function hasShearedComponentTrue(e){
   try{
     const c=e.getComponent("minecraft:is_sheared");
@@ -69,16 +104,6 @@ function placePulse(dim,pos){
   try{
     const b=dim.getBlock(pos);
     if(b){b.setType(PULSE_BLOCK);removeBlockAfterDelay(dim,pos);}
-  }catch{}
-}
-
-function placeRandomFlesh(dim,pos){
-  const pick=FLESH_BLOCKS[(Math.random()*FLESH_BLOCKS.length)|0];
-  try{
-    const b=dim.getBlock(pos);
-    if(!b) return;
-    if(b.typeId!=="minecraft:air") return;
-    b.setType(pick);
   }catch{}
 }
 
@@ -146,7 +171,7 @@ system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity:entity})=>{
   try{
     entity.teleport(target);
 
-    placeRandomFlesh(dim,fromPos);
+    placeRandomFleshOnGround(dim,entity.location);
 
     const toPos=floorBlockPos(target);
     placePulse(dim,toPos);
