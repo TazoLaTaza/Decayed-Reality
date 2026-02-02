@@ -91,7 +91,7 @@ function phRandFactor(pid,hid,tick){
 }
 
 const DEBUG_LINE_PARTICLE="minecraft:basic_flame_particle";
-const DEBUG_RING_PARTICLE="minecraft:crit_particle";
+const DEBUG_RING_PARTICLE="minecraft:basic_flame_particle";
 function debugBeam(dim,from,view,dist,endR){
   const step=3;
   for(let d=0;d<=dist;d+=step){
@@ -105,7 +105,15 @@ function debugBeam(dim,from,view,dist,endR){
   }
 }
 
-const cfg={shortTicks:DEF.shortTicks,longTicks:DEF.longTicks,maxDistance:DEF.maxDistance,tickInterval:DEF.tickInterval,baseRadius:DEF.baseRadius,soundRadius:DEF.soundRadius,soundRadiusSq:DEF.soundRadius*DEF.soundRadius,pullAggressive:DEF.pullAggressive,pullDefensive:DEF.pullDefensive,pullSiege:DEF.pullSiege,siegeRadius:DEF.siegeRadius,cmdMinMark:DEF.cmdMinMark,cmdMaxMark:DEF.cmdMaxMark,maxClusterEntities:1};
+const DBG_LINE="minecraft:basic_flame_particle",DBG_RING="minecraft:basic_flame_particle";
+function dbgRay(dim,from,dir,dist,r){
+  const step=3;
+  for(let d=0;d<=dist;d+=step)try{dim.spawnParticle(DBG_LINE,{x:from.x+dir.x*d,y:from.y+dir.y*d,z:from.z+dir.z*d});}catch{}
+  const ex=from.x+dir.x*dist,ey=from.y+dir.y*dist,ez=from.z+dir.z*dist,n=12;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;try{dim.spawnParticle(DBG_RING,{x:ex+Math.cos(a)*r,y:ey,z:ez+Math.sin(a)*r});}catch{}}
+}
+
+const cfg={shortTicks:DEF.shortTicks,longTicks:DEF.longTicks,maxDistance:DEF.maxDistance,tickInterval:DEF.tickInterval,baseRadius:DEF.baseRadius,soundRadius:DEF.soundRadius,soundRadiusSq:DEF.soundRadius*DEF.soundRadius,pullAggressive:DEF.pullAggressive,pullDefensive:DEF.pullDefensive,pullSiege:DEF.pullSiege,siegeRadius:DEF.siegeRadius,cmdMinMark:DEF.cmdMinMark,cmdMaxMark:DEF.cmdMaxMark,debug:0,raycastYOffset:-2,maxClusterEntities:1};
 function reloadCfg(){
   cfg.maxDistance=clampInt(Config.get("beam.max_distance",DEF.maxDistance),10,140);
   cfg.tickInterval=clampInt(Config.get("beam.tick_interval",DEF.tickInterval),1,10);
@@ -122,6 +130,8 @@ function reloadCfg(){
   cfg.maxClusterEntities=clampInt(Config.get("beam.max_cluster_entities",1),1,120);
   cfg.cmdMinMark=clampInt(Config.get("beam.cmd_min_mark",DEF.cmdMinMark),0,999);
   cfg.cmdMaxMark=clampInt(Config.get("beam.cmd_max_mark",DEF.cmdMaxMark),0,999);
+  cfg.debug=clampInt(Config.get("beam.debug",0),0,1);
+  cfg.raycastYOffset=clampInt(Config.get("beam.raycast_y_offset",0),-10,10);
   if(cfg.cmdMaxMark<cfg.cmdMinMark) cfg.cmdMaxMark=cfg.cmdMinMark;
 }
 reloadCfg();
@@ -294,21 +304,18 @@ system.runInterval(()=>{
         pull(e,sLoc,pullStrength,1.0,null);
       }
 
-      // raycast + debug particles
+      // raycast + debug particles (more precise and optional debug draw)
+      const sLocRay={x:sLoc.x,y:sLoc.y+cfg.raycastYOffset,z:sLoc.z};
       let hit=null;
-      try{hit=dim.getBlockFromRay(sLoc,view,{maxDistance:maxD});}
+      try{hit=dim.getBlockFromRay(sLocRay,view,{maxDistance:cfg.maxDistance,includeLiquidBlocks:false,includePassableBlocks:false});}
       catch(e){if(isUnloaded(e)){targetedBlocks.delete(id);continue;}}
-
-      if(hasTag(head,"beam_debug")){
-        let dist=maxD;
+      if((cfg.debug||head.hasTag?.("beam_debug"))){
+        let dist=cfg.maxDistance;
         try{
           const b=hit?.block;
-          if(b){
-            const bl=b.location,ex=bl.x+0.5,ey=bl.y+0.5,ez=bl.z+0.5;
-            dist=Math.min(maxD,Math.hypot(ex-sLoc.x,ey-sLoc.y,ez-sLoc.z));
-          }
+          if(b){const l=b.location;dist=Math.min(cfg.maxDistance,Math.hypot((l.x+0.5)-sLocRay.x,(l.y+0.5)-sLocRay.y,(l.z+0.5)-sLocRay.z));}
         }catch{}
-        debugBeam(dim,sLoc,view,dist,endR);
+        dbgRay(dim,sLocRay,view,dist,Math.max(1.5,endR));
       }
 
       const pd=byDim.get(dim.id)||[];

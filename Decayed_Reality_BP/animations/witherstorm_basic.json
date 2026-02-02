@@ -248,7 +248,7 @@
 				],
 				"0.1": [
 			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entit_devour_s_l",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
 			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
 				],
 				"78.0": [

@@ -6,18 +6,6 @@
         "operation": "insert_front",
         "value": [
           {
-            "outline_screen_beam_a@hud.outline_screen_beam_a": {}
-          },
-          {
-            "outline_screen_beam_b@hud.outline_screen_beam_b": {}
-          }
-        ]
-      },
-      {
-        "array_name": "controls",
-        "operation": "insert_front",
-        "value": [
-          {
             "effect_panel_factory@hud.effect_panel_factory": {}
           }
         ]
@@ -28,6 +16,15 @@
         "value": {
           "beam@hud.beam_factory": {}
         }
+      },
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "ws_beam_overlay_in@hud.ws_beam_overlay_in": {}
+          }
+        ]
       }
     ]
   },
@@ -354,24 +351,18 @@
       }
     ]
   },
-  "beam_outline_screen_a": {
+  "ws_tb_in": {
     "anim_type": "alpha",
     "easing": "linear",
     "duration": 7,
     "from": 0,
     "to": 1
   },
-  "beam_outline_screen_b": {
-    "anim_type": "alpha",
-    "easing": "linear",
-    "duration": 7,
-    "from": 1,
-    "to": 0
-  },
-  "outline_screen_a": {
+  "ws_beam_overlay_in": {
     "type": "image",
-    "anchor_to": "center",
+    "texture": "textures/misc/tractor_beam_outline",
     "anchor_from": "center",
+    "anchor_to": "center",
     "size": [
       "100%",
       "100%"
@@ -381,77 +372,18 @@
     "$fit_to_width": true,
     "visible": false,
     "anims": [
-      "@beam_outline_screen_a"
+      "@ws_tb_in"
     ],
-    "texture": "textures/misc/tractor_beam_outline",
     "bindings": [
       {
         "binding_type": "global",
-        "binding_name": "#hud_subtitle_text_string",
-        "binding_name_override": "#st"
-      },
-      {
-        "binding_type": "global",
-        "binding_name": "#hud_title_text_string",
-        "binding_name_override": "#tt"
+        "binding_name": "#hud_title_text_string"
       },
       {
         "binding_type": "view",
-        "source_property_name": "((#st = 'ws_beam_on') or (#tt = 'ws_beam_on') or (#tt = '§o§u§t§l§i§n§e') or (#tt = '§o§l§noutline'))",
+        "source_property_name": "(#hud_title_text_string = 'ws_beam_on')",
         "target_property_name": "#visible"
       }
     ]
-  },
-  "outline_screen_b": {
-    "type": "image",
-    "anchor_to": "center",
-    "anchor_from": "center",
-    "size": [
-      "100%",
-      "100%"
-    ],
-    "keep_ratio": false,
-    "fill": true,
-    "$fit_to_width": true,
-    "visible": false,
-    "anims": [
-      "@beam_outline_screen_b"
-    ],
-    "texture": "textures/misc/tractor_beam_outline",
-    "bindings": [
-      {
-        "binding_type": "global",
-        "binding_name": "#hud_subtitle_text_string",
-        "binding_name_override": "#st"
-      },
-      {
-        "binding_type": "global",
-        "binding_name": "#hud_title_text_string",
-        "binding_name_override": "#tt"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((#st = 'ws_beam_off') or (#tt = 'ws_beam_off') or (#tt = '§o§u§t§l§i§n§e§n§d') or (#tt = '§o§l§noutlined'))",
-        "target_property_name": "#visible"
-      }
-    ]
-  },
-  "outline_screen_beam_a": {
-    "type": "panel",
-    "factory": {
-      "name": "hud_title_text_factory",
-      "control_ids": {
-        "hud_title_text": "outline_screen_a@hud.outline_screen_a"
-      }
-    }
-  },
-  "outline_screen_beam_b": {
-    "type": "panel",
-    "factory": {
-      "name": "hud_title_text_factory",
-      "control_ids": {
-        "hud_title_text": "outline_screen_b@hud.outline_screen_b"
-      }
-    }
   }
 }

@@ -52,7 +52,7 @@
 			},
 			"minecraft:particle_appearance_tinting": {
 				"color": {
-					"interpolant": "(0.0008*query.distance_from_camera) * (v.particle_age / v.particle_lifetime)",
+					"interpolant": "(0.0003*query.distance_from_camera) * (v.particle_age / v.particle_lifetime)",
 					"gradient": {
 						"0.0": "#00FFFFFF",
 						"0.12": "#45FFCD50",
