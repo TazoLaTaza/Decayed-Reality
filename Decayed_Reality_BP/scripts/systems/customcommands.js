@@ -1,71 +1,75 @@
-import { world, GameMode } from "@minecraft/server";
+import { system } from "@minecraft/server";
 
-const PREFIX=/^[!;]/;
 const GROUPS={
-  dangerous:{
-    creativeOnly:true,
-    cmds:{
-      hi:{run:["say hi"]},
-      thunder:{run:["weather thunder"]},
-      say:{run:["say {args}"]},
-      phase4:{run:["event entity @e[family=main_wither_storm] decayed:phase4"]},
-      vortex_on:{run:["tag @e add vortex_debris_enabled"]},
-      vortex_off:{run:["tag @e remove vortex_debris_enabled"]}
-    }
-  }
+  dangerous:{creativeOnly:true,cmds:{
+    hi:["say hi"],
+    thunder:["weather thunder"],
+    say:["say {args}"]
+  }},
+  ws:{creativeOnly:true,cmds:{
+    phase:["event entity @e[family=main_wither_storm] decayed:phase{args0}"],
+    vortex_on:["tag @e remove no_vortex_debris"],
+    vortex_off:["tag @e add no_vortex_debris"]
+  }}
 };
 
 const ok=e=>!!e?.isValid?.();
-const msg=(p,t)=>{try{p.sendMessage(t)}catch{}};
-const runCmd=async(p,cmd)=>{
-  cmd=cmd.startsWith("/")?cmd.slice(1):cmd;
-  try{ if(p?.runCommandAsync) return await p.runCommandAsync(cmd); }catch{}
-  try{ return await p.dimension.runCommandAsync(cmd); }catch{}
+const isCreative=p=>{try{const r=p.runCommand("testfor @s[m=creative]");return (r?.successCount??0)>0}catch{return false}};
+const fmt=(s,p,args)=>{
+  const a=args||[],loc=p.location;
+  return String(s)
+    .replaceAll("{args}",a.join(" "))
+    .replaceAll("{args0}",a[0]??"")
+    .replaceAll("{player}",p.nameTag??p.name??"")
+    .replaceAll("{x}",(loc.x|0)+"").replaceAll("{y}",(loc.y|0)+"").replaceAll("{z}",(loc.z|0)+"");
 };
 
-function fmt(s,ctx){
-  return String(s)
-    .replaceAll("{args}",ctx.args.join(" "))
-    .replaceAll("{player}",ctx.player.name)
-    .replaceAll("{x}",Math.floor(ctx.player.location.x)+"")
-    .replaceAll("{y}",Math.floor(ctx.player.location.y)+"")
-    .replaceAll("{z}",Math.floor(ctx.player.location.z)+"");
+async function runOne(p,cmd){
+  cmd=cmd.startsWith("/")?cmd.slice(1):cmd;
+  try{
+    if(p.runCommandAsync) return await p.runCommandAsync(cmd);
+    return p.runCommand(cmd);
+  }catch{}
+  try{
+    if(p.dimension.runCommandAsync) return await p.dimension.runCommandAsync(cmd);
+    return p.dimension.runCommand(cmd);
+  }catch{}
+  return null;
 }
 
-async function handle(ev){
-  const p=ev.sender,raw=(ev.message??"").trim();
-  if(!PREFIX.test(raw)||!ok(p)) return;
+system.afterEvents.scriptEventReceive.subscribe(async ev=>{
+  const p=ev.sourceEntity;
+  if(!ok(p)||p.typeId!=="minecraft:player") return;
 
-  const parts=raw.slice(1).trim().split(/\s+/).filter(Boolean);
-  const groupName=(parts.shift()||"").toLowerCase();
-  const alias=(parts.shift()||"help").toLowerCase();
+  const id=String(ev.id||"");
+  const msgStr=String(ev.message||"").trim();
+
+  const i=id.indexOf(":");
+  if(i<=0) return;
+
+  const groupName=id.slice(0,i).toLowerCase();
+  const alias=id.slice(i+1).toLowerCase();
   const group=GROUPS[groupName];
   if(!group) return;
 
-  if(group.creativeOnly){
-    let gm;
-    try{gm=p.getGameMode()}catch{return;}
-    if(gm!==GameMode.creative) return;
-  }
-  ev.cancel=true;
+  if(group.creativeOnly&&!isCreative(p)) return;
 
-  if(alias==="help"){
-    const keys=Object.keys(group.cmds);
-    msg(p,`§7${groupName}: §f${keys.join(" §7| §f")}`);
-    return;
-  }
-
+  const args=msgStr?msgStr.split(/\s+/).filter(Boolean):[];
   const entry=group.cmds[alias];
-  if(!entry){msg(p,`§cUnknown: §f${groupName} ${alias}`);return;}
+  if(!entry){try{p.sendMessage(`§cUnknown: §f${groupName}:${alias}`)}catch{};return;}
 
-  const ctx={player:p,args:parts,group:groupName,alias};
-  if(entry.fn){try{entry.fn(ctx);}catch(e){msg(p,"§cError");}return;}
-  const list=Array.isArray(entry.run)?entry.run:[entry.run];
-  for(const c of list){
-    const cmd=fmt(c,ctx);
-    try{await runCmd(p,cmd);}catch{}
+  const list=Array.isArray(entry)?entry:[entry];
+  let okAny=false,ran=0;
+
+  for(const raw of list){
+    const cmd=fmt(raw,p,args);
+    const res=await runOne(p,cmd);
+    ran++;
+    if((res?.successCount??0)>0) okAny=true;
   }
-}
 
-try{world.beforeEvents.chatSend.subscribe(ev => handle(ev));}
-catch{try{world.afterEvents.chatSend.subscribe(ev => handle(ev));}catch{}}
+  try{
+    const status=okAny?"§aExecuted successfully":"§eExecuted (no output)";
+    p.sendMessage(`${status} §7(${groupName}:${alias}, ${ran} cmd${ran===1?"":"s"})`);
+  }catch{}
+});

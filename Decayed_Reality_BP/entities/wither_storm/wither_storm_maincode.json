@@ -153,6 +153,9 @@
       "right_head": {
 "minecraft:is_saddled": {}
       },
+      "devour_head": {
+"minecraft:is_charged": {}
+      },
       "regenerate": {
         "minecraft:spell_effects": {
           "add_effects": [
@@ -2817,9 +2820,19 @@
           "component_groups": ["left_head"]
         }
       },
-      "reset_head": {
+      "reset_head_rotation": {
         "remove": {
           "component_groups": ["right_head", "left_head"]
+        }
+      },
+      "devour_head": {
+        "add": {
+          "component_groups": ["devour_head"]
+        }
+      },
+      "reset_head_skin": {
+        "remove": {
+          "component_groups": ["devour_head"]
         }
       }
     }

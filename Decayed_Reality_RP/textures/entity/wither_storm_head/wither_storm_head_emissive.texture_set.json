@@ -1,7 +1,7 @@
 {
 	"format_version": "1.16.100",
 	"minecraft:texture_set": {
-		"color": "wither_storm_head",
+		"color": "wither_storm_head_emissive",
 		"metalness_emissive_roughness": "wither_storm_head_mer"
 	}
 }

@@ -70,9 +70,25 @@
 				"a": "query.is_alive?this:0"
 			}
 		},
+			"controller.render.wither_storm.head_dragon_emissive": {
+			"geometry": "geometry.wither_storm_head",
+			"materials": [
+				{
+					"*": "query.is_sheared?material.hurt:material.wither_storm_head_emissive"
+				}
+			],
+			"textures": [
+				"(!query.is_charged||query.is_charged)?texture.wither_storm_head_emissive:texture.wither_storm_head_emissive_devour"
+			],
+			"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
 
-
-				"controller.render.wither_storm.head_dragon": {
+			"controller.render.wither_storm.head_dragon_skin": {
 			"geometry": "geometry.wither_storm_head",
 			"materials": [
 				{

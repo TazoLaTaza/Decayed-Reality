@@ -16,7 +16,8 @@
 				"dissolve_0": "entity_dissolve_layer0.skinning",
 				"dissolve_1": "entity_dissolve_layer1.skinning",
 
-				"wither_storm_head": "entity_emissive_alpha",
+				"wither_storm_head_emissive": "entity_emissive_alpha",
+				"wither_storm_head": "storm_body_far",
 				"hurt": "entity_alphatest",
 				"beam": "tractor_beam"
 			},
@@ -37,7 +38,8 @@
 				"devour_wither_storm_night_no_emissive": "textures/entity/wither_storm_body/devour_wither_storm_night_no_emissive",
 				"vortex": "textures/entity/wither_storm_body/vortex",
 
-				"wither_storm_head": "textures/entity/wither_storm_head/wither_storm_head",
+				"wither_storm_head_emissive": "textures/entity/wither_storm_head/wither_storm_head_emissive",
+				"wither_storm_head_emissive_devour": "textures/entity/wither_storm_head/wither_storm_head_emissive_devour",
 				"head_night": "textures/entity/wither_storm_head/wither_storm_head_night",
 				"head_day": "textures/entity/wither_storm_head/wither_storm_head_day",
 				"hurt_day": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_day",
@@ -695,7 +697,10 @@
 					"controller.render.wither_storm.beam": "!query.is_chested && query.skin_id==10"
 				},
 				{
-					"controller.render.wither_storm.head_dragon": "query.skin_id==10"
+					"controller.render.wither_storm.head_dragon_skin": "query.skin_id==10"
+				},
+				{
+					"controller.render.wither_storm.head_dragon_emissive": "query.skin_id==10"
 				},
 				{
 					"controller.render.wither_storm.hurt_dragon": "query.skin_id==10"
