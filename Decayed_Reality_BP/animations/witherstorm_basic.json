@@ -247,19 +247,19 @@
 			"/kill @e[family=wither_storm_head,r=100]"
 				],
 				"0.1": [
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_l",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_r"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entit_devour_s_l",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
 				],
 				"78.0": [
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_l",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_r"			
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"			
 				],
 					"78.1": [
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_l",
-		"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_s_r"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+		"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
 				]
 			}
 		}

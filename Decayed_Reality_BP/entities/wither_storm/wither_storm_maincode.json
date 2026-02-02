@@ -153,7 +153,7 @@
       "right_head": {
 "minecraft:is_saddled": {}
       },
-      "devour_head": {
+      "devour_head_skin": {
 "minecraft:mark_variant": {
   "value": 1
 }
@@ -2827,14 +2827,47 @@
           "component_groups": ["right_head", "left_head"]
         }
       },
-      "devour_head": {
+      "decayed:storm_head_entity_devour": {
         "add": {
-          "component_groups": ["devour_head"]
+          "component_groups": ["head_active", "storm_head_entity","devour_head_skin"]
+        },
+        "remove": {
+          "component_groups": ["head_inactive"]
+        },
+        "queue_command": {
+          "command": ["tag @s add dragon_head"]
+        }
+      },
+      "decayed:storm_head_entity_devour_s_l": {
+        "add": {
+          "component_groups": ["head_active", "small_head", "storm_head_entity","devour_head_skin"]
+        },
+        "remove": {
+          "component_groups": ["head_inactive"]
+        },
+        "queue_command": {
+          "command": ["tag @s add dragon_head_s_l"]
+        }
+      },
+      "decayed:storm_head_entity_devour_s_r": {
+        "add": {
+          "component_groups": ["head_active", "small_head", "storm_head_entity","devour_head_skin"]
+        },
+        "remove": {
+          "component_groups": ["head_inactive"]
+        },
+        "queue_command": {
+          "command": ["tag @s add dragon_head_s_r"]
+        }
+      },
+      "devour_head_skin": {
+        "add": {
+          "component_groups": ["devour_head_skin"]
         }
       },
       "reset_head_skin": {
         "remove": {
-          "component_groups": ["devour_head"]
+          "component_groups": ["devour_head_skin"]
         }
       }
     }

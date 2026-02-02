@@ -5,7 +5,8 @@ const GROUPS={
     skybox_spawn:["summon decayed:skybox"],
     enderman_batch:["summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~"],
     give_all_blocks:["give @s dirt"],
-   storm_head_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity"]
+   storm_head_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity"],
+   storm_head_spawn_devour:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity_devour"]
   }},
   wither_storm:{creativeOnly:true,cmds:{
     phase4:["event entity @e[family=main_wither_storm,c=1] decayed:phase4"],
