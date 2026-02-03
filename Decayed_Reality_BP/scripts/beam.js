@@ -122,6 +122,26 @@ function debugRay(dim,from,dir,dist){
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2;try{dim.spawnParticle(DEBUG_PARTICLE,{x:end.x+Math.cos(a)*1.2,y:end.y,z:end.z+Math.sin(a)*1.2});}catch{}}
 }
 
+const viewLock=new Map();
+const dot3=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const dirToRot=v=>{const y=Math.max(-1,Math.min(1,v.y));return {x:-Math.asin(y)*57.2957795131,y:Math.atan2(-v.x,v.z)*57.2957795131};};
+function applyFacing(e,loc,v){
+  const rot=dirToRot(v);
+  try{if(e.setRotation){e.setRotation(rot);return;}}catch{}
+  try{e.teleport(loc,{rotation:rot,keepVelocity:true,checkForBlocks:false});return;}catch{}
+  try{e.teleport(loc,{facingLocation:{x:loc.x+v.x*8,y:loc.y+v.y*8,z:loc.z+v.z*8},keepVelocity:true,checkForBlocks:false});}catch{}
+}
+function stabilizeView(e,id,view,loc,tick,lock){
+  const rec=viewLock.get(id);
+  if(!rec){viewLock.set(id,{v:view,t:tick});return view;}
+  const dp=dot3(view,rec.v);
+  if(dp<0.65){
+    if(lock){applyFacing(e,loc,rec.v);return rec.v;}
+    rec.v=view;rec.t=tick;return view;
+  }
+  rec.v=view;rec.t=tick;return view;
+}
+
 
 function pull(ent, target, strength){
   const l=ent.location, dx=target.x-l.x, dy=target.y-l.y, dz=target.z-l.z;
@@ -199,11 +219,10 @@ function runVortex(dimension, center, vortexRate, vortexRadius, focusTarget = nu
 // ---------------- main loop ----------------
 system.runInterval(() => {
   const players = cache.players || world.getPlayers();
-  const stormHeads = [
-    ...(cache.stormHeads ?? []),
-    ...(cache.commandedWithers ?? [])
-  ];
-  if (!stormHeads.length) return;
+  const stormHeads=[...(cache.stormHeads??[]),...(cache.commandedWithers??[])];
+  const ds=cache.dragons??[],dl=ds?.flat?ds.flat():[].concat(...ds);
+  for(const d of dl) if(d?.isValid?.()&&d.typeId==="minecraft:ender_dragon"&&getSkinId(d)===10) stormHeads.push(d);
+  if(!stormHeads.length) return;
 
   const tick = system.currentTick;
   cleanupBeamActive(tick);
@@ -212,6 +231,7 @@ system.runInterval(() => {
   if (tick % 200 === 0) {
     if (targetedBlocks.size > 512) targetedBlocks.clear();
     if (triggeredBeams.size > 512) triggeredBeams.clear();
+    if(viewLock.size>1024) viewLock.clear();
   }
 
   // --- GLOBAL VORTEX CHECK ---
@@ -321,7 +341,9 @@ system.runInterval(() => {
       }
 
       const hLoc=head.location;let sLoc=hLoc;let view=head.getViewDirection();{const m=Math.hypot(view.x,view.y,view.z)||1;view={x:view.x/m,y:view.y/m,z:view.z/m};}
-      if(head.typeId==="decayed:storm_head"||(head.typeId==="minecraft:ender_dragon"&&getSkinId(head)===1)) sLoc={x:hLoc.x,y:hLoc.y-3,z:hLoc.z};
+      const isBD=head.typeId==="minecraft:ender_dragon"&&getSkinId(head)===10;
+      view=stabilizeView(head,id,view,hLoc,tick,isBD);
+      if(head.typeId==="decayed:storm_head"||(head.typeId==="minecraft:ender_dragon"&&getSkinId(head)===10)) sLoc={x:hLoc.x,y:hLoc.y-3,z:hLoc.z};
       const dim = head.dimension;
 
       // AI
@@ -377,7 +399,7 @@ system.runInterval(() => {
       catch (e) { if (isUnloaded(e)) { targetedBlocks.delete(id); continue; } }
 
       const block = hit?.block;
-      if(head.hasTag?.("beam_debug")&&(((tick+hashId(id))&1)===0)){
+      if(head.hasTag?.("beam_debug")){
         let dist=cfg.maxDistance;
         try{if(block){const bl=block.location;dist=Math.min(dist,Math.hypot(bl.x+0.5-sLoc.x,bl.y+0.5-sLoc.y,bl.z+0.5-sLoc.z));}}catch{}
         debugRay(dim,sLoc,view,dist);

@@ -17,7 +17,7 @@ severed_three:[[0.7,-2,8],[-4.4,-1.3,6.1],[6,-0.9,6.1]]
 const CFG={MAX_HEADS:3,ACQ_D2:512*512,KEEP_D2:256*256,HELP_D2:180*180,LOCK_YAW:85,LOCK_YAW_SEVERED:22,PITCH_CLAMP:65,PITCH_UP_SEVERED:-6,PITCH_DOWN_SEVERED:78,IDLE_PITCH:55,IDLE_SWAY:35,IDLE_SWAY_SEVERED:14,IDLE_PERIOD:160,ROT_SMOOTH:0.25,POS_SMOOTH:0.55,POS_SNAP_D2:36};
 const BEAM_DRAGON_SKIN=10;
 
-const headToStorm=new Map(),stormToSeats=new Map(),stormState=new Map(),rotState=new Map(),posState=new Map();
+const headToStorm=new Map(),stormToSeats=new Map(),stormState=new Map(),rotState=new Map(),posState=new Map(),idleState=new Map();
 let run=-1,probe=-1;
 
 const ok=e=>{try{return typeof e?.isValid==="function"?e.isValid():!!e?.isValid}catch{return false}};
@@ -162,10 +162,17 @@ function computeRotation(hid,head,anchorYaw,isSevered,phase,tick,snap){
   const idle=!isSheared(head)&&!hasTag(head,"ws_beam_active");
   let yawT=r.y,pitchT=r.x;
   if(idle){
-    const amp=isSevered?CFG.IDLE_SWAY_SEVERED:CFG.IDLE_SWAY;
-    const seed=hashId(hid)%CFG.IDLE_PERIOD;
-    yawT=wrap180(anchorYaw+Math.sin((tick+seed)*Math.PI*2/CFG.IDLE_PERIOD)*amp);
-    pitchT=CFG.IDLE_PITCH;
+    const hs=hashId(hid),amp=isSevered?CFG.IDLE_SWAY_SEVERED:CFG.IDLE_SWAY;
+    const p1=CFG.IDLE_PERIOD+((hs>>>28)&15)-7,p2=(p1*0.63)|0,p3=(p1*1.71)|0;
+    let st=idleState.get(hid);if(!st){st={y:0,x:0,ty:0,tx:0,until:0};idleState.set(hid,st);}
+    if(tick>=st.until){
+      const h=hashId(hid+"|"+tick),r1=(h&65535)/65535,r2=((h>>>16)&65535)/65535;
+      st.ty=(r1*2-1)*amp*0.55;st.tx=(r2*2-1)*(isSevered?2.0:2.8);st.until=tick+50+((h>>>24)&63);
+    }
+    st.y=lerpAng(st.y,st.ty,0.06);st.x=lerp(st.x,st.tx,0.06);
+    const t1=(tick+(hs%p1))*Math.PI*2/p1,t2=(tick+((hs*3)%p2))*Math.PI*2/p2,t3=(tick+((hs*7)%p3))*Math.PI*2/p3;
+    yawT=wrap180(anchorYaw+Math.sin(t1)*amp*0.55+Math.sin(t2)*amp*0.25+st.y);
+    pitchT=CFG.IDLE_PITCH+Math.sin(t3)*(isSevered?1.1:1.7)+st.x;
   }
   let dy=wrap180(yawT-anchorYaw);
   dy=clamp(dy,-lock,lock);

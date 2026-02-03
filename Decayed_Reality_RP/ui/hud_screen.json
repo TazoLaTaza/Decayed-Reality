@@ -6,6 +6,15 @@
         "operation": "insert_front",
         "value": [
           {
+            "ws_beam_overlay@hud.ws_beam_overlay": {}
+          }
+        ]
+      },
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
             "effect_panel_factory@hud.effect_panel_factory": {}
           }
         ]
@@ -16,15 +25,6 @@
         "value": {
           "beam@hud.beam_factory": {}
         }
-      },
-      {
-        "array_name": "controls",
-        "operation": "insert_front",
-        "value": [
-          {
-            "ws_beam_overlay_in@hud.ws_beam_overlay_in": {}
-          }
-        ]
       }
     ]
   },
@@ -55,7 +55,7 @@
         "operation": "insert_back",
         "value": {
           "binding_type": "view",
-          "source_property_name": "(not ((#text = 'ws_beam_on') or (#text = 'ws_beam_off')))",
+          "source_property_name": "(not ((#text = 'wsb0') or (#text = 'wsb1') or (#text = 'wsb2') or (#text = 'wsb3') or (#text = 'wsb4') or (#text = 'wsb5') or (#text = 'wsb6') or (#text = 'wsb7') or (#text = 'wsb8')))",
           "target_property_name": "#visible"
         }
       }
@@ -360,14 +360,7 @@
       }
     ]
   },
-  "ws_tb_in": {
-    "anim_type": "alpha",
-    "easing": "linear",
-    "duration": 7,
-    "from": 0,
-    "to": 1
-  },
-  "ws_beam_overlay_in": {
+  "ws_beam_overlay": {
     "type": "image",
     "texture": "textures/misc/tractor_beam_outline",
     "anchor_from": "center",
@@ -379,10 +372,8 @@
     "keep_ratio": false,
     "fill": true,
     "$fit_to_width": true,
-    "visible": false,
-    "anims": [
-      "@ws_tb_in"
-    ],
+    "visible": true,
+    "alpha": 0,
     "bindings": [
       {
         "binding_type": "global",
@@ -390,8 +381,8 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(#hud_title_text_string = 'ws_beam_on')",
-        "target_property_name": "#visible"
+        "source_property_name": "(#hud_title_text_string = 'wsb8')*1 + (#hud_title_text_string = 'wsb7')*0.875 + (#hud_title_text_string = 'wsb6')*0.75 + (#hud_title_text_string = 'wsb5')*0.625 + (#hud_title_text_string = 'wsb4')*0.5 + (#hud_title_text_string = 'wsb3')*0.375 + (#hud_title_text_string = 'wsb2')*0.25 + (#hud_title_text_string = 'wsb1')*0.125 + (#hud_title_text_string = 'wsb0')*0",
+        "target_property_name": "#alpha"
       }
     ]
   }
