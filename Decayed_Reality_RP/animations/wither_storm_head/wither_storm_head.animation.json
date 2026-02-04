@@ -341,7 +341,7 @@
 			"loop": true,
 			"bones": {
 				"wither_storm_head": {
-					"position": [0, 9, 27],
+					"position": [0, 42, 42],
 					"scale": 6.5
 				}
 			}

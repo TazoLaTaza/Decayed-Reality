@@ -13,7 +13,7 @@
 			"bones": [
 				{
 					"name": "wither_storm_head",
-					"pivot": [0, 1.2, 6]
+					"pivot": [0, 6.2, 6]
 				},
 				{
 					"name": "neck",
@@ -33,7 +33,7 @@
 					"cubes": [
 						{
 							"origin": [-1, 5.2, 17.015],
-							"size": [2, 2, 2.05],
+							"size": [2, 2, 2],
 							"uv": {
 								"north": {"uv": [140, 15], "uv_size": [20, 20]},
 								"east": {"uv": [140, 15], "uv_size": [20, 20]},

@@ -147,15 +147,15 @@
         }
       },
       "left_head": {
-"minecraft:is_baby": {}
+        "minecraft:is_baby": {}
       },
       "right_head": {
-"minecraft:is_saddled": {}
+        "minecraft:is_saddled": {}
       },
       "devour_head_skin": {
-"minecraft:mark_variant": {
-  "value": 1
-}
+        "minecraft:mark_variant": {
+          "value": 1
+        }
       },
       "regenerate": {
         "minecraft:spell_effects": {
@@ -196,14 +196,17 @@
           "def": "decayed:flaming_wither_skull"
         }
       },
+      "biting": {
+"minecraft:is_shaking": {}
+      },
       "bite": {
-"minecraft:area_attack": {
-  "damage_per_tick": 10,
-  "damage_range": 3,
-  "play_attack_sound": false,
-  "damage_cooldown": 2,
-  "cause": "wither"
-}
+        "minecraft:area_attack": {
+          "damage_per_tick": 10,
+          "damage_range": 3,
+          "play_attack_sound": false,
+          "damage_cooldown": 2,
+          "cause": "wither"
+        }
       },
       "head_active": {
         "minecraft:behavior.nearest_attackable_target": {
@@ -2821,7 +2824,11 @@
       },
       "decayed:storm_head_entity_devour": {
         "add": {
-          "component_groups": ["head_active", "storm_head_entity","devour_head_skin"]
+          "component_groups": [
+            "head_active",
+            "storm_head_entity",
+            "devour_head_skin"
+          ]
         },
         "remove": {
           "component_groups": ["head_inactive"]
@@ -2832,7 +2839,12 @@
       },
       "decayed:storm_head_entity_devour_s_l": {
         "add": {
-          "component_groups": ["head_active", "small_head", "storm_head_entity","devour_head_skin"]
+          "component_groups": [
+            "head_active",
+            "small_head",
+            "storm_head_entity",
+            "devour_head_skin"
+          ]
         },
         "remove": {
           "component_groups": ["head_inactive"]
@@ -2843,7 +2855,12 @@
       },
       "decayed:storm_head_entity_devour_s_r": {
         "add": {
-          "component_groups": ["head_active", "small_head", "storm_head_entity","devour_head_skin"]
+          "component_groups": [
+            "head_active",
+            "small_head",
+            "storm_head_entity",
+            "devour_head_skin"
+          ]
         },
         "remove": {
           "component_groups": ["head_inactive"]
@@ -2863,14 +2880,20 @@
         }
       },
       "storm_bite": {
-"queue_command": {"command":[
-  "say Hello World"
-]}
+        "add": {
+          "component_groups": [
+            "biting"
+          ]
+        },
+        "queue_command": { "command": ["say Hello World"] }
       },
-            "storm_bite_off": {
-"queue_command": {"command":[
-  "say Bye World"
-]}
+      "storm_bite_off": {
+        "queue_command": { "command": ["say Bye World"] },
+                "remove": {
+          "component_groups": [
+            "biting"
+          ]
+        }
       }
     }
   }
