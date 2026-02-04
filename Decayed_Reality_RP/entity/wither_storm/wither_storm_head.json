@@ -6,10 +6,13 @@
 			"materials": {
 				"default": "entity_emissive_alpha",
 				"hurt": "entity_alphatest",
-				"beam": "tractor_beam"
+				"beam": "tractor_beam",
+								"wither_storm_head_emissive": "entity_emissive_alpha",
+				"wither_storm_head": "storm_body_far"
 			},
 			"textures": {
-				"default": "textures/entity/wither_storm_head/wither_storm_head",
+				"wither_storm_head_emissive": "textures/entity/wither_storm_head/wither_storm_head_emissive",
+				"wither_storm_head_emissive_devour": "textures/entity/wither_storm_head/wither_storm_head_emissive_devour",
 				"head_night": "textures/entity/wither_storm_head/wither_storm_head_night",
 				"head_day": "textures/entity/wither_storm_head/wither_storm_head_day",
 				"hurt_day": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_day",
@@ -17,7 +20,7 @@
 				"beam": "textures/entity/wither_storm_head/beam"
 			},
 			"geometry": {
-				"default": "geometry.wither_storm_head",
+				"wither_storm_head": "geometry.wither_storm_head",
 				"beam": "geometry.wither_storm_head.beam"
 			},
 			"scripts": {
@@ -126,10 +129,17 @@
 				"spawn_c": "controller.animation.wither_storm.spawn"
 			},
 			"render_controllers": [
-				"controller.render.wither_storm.head",
-				"controller.render.wither_storm.hurt",
 				{
 					"controller.render.wither_storm.beam": "!query.is_chested"
+				},
+				{
+					"controller.render.wither_storm.head_dragon_skin": "query.is_alive"
+				},
+				{
+					"controller.render.wither_storm.hurt_dragon": "query.is_alive"
+				},
+				{
+					"controller.render.wither_storm.head_dragon_emissive": "query.is_alive"
 				}
 			]
 		}

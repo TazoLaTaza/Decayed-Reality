@@ -2,12 +2,12 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "decayed:storm_flesh_a",
+      "identifier": "minecraft:dirt",
       "materials": {
         "default": "entity_alphatest"
       },
             "textures": {
-        "default": "textures/blocks/decayed_blocks/storm_flesh_a"
+        "default": "textures/blocks/dirt"
       },
       			"geometry": {
 				"default": "geometry.attachable_block"
@@ -19,6 +19,7 @@
        "scripts": {
         "initialize": [
           "variable.is_holding_right = 0.0;",
+          "variable.decay = query.max_health<20;",
           "variable.is_holding_left = 0.0;"
         ],
         "animate": [
@@ -30,7 +31,7 @@
           }
         ]
       },
-      "render_controllers": [ "controller.render.item_vanilla" ]
+      "render_controllers": [ "controller.render.item_vanilla"  ]
     }
   }
 }

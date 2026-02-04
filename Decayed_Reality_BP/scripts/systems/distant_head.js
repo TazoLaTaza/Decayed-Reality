@@ -2,9 +2,9 @@ import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
 
 const SEATS={
-destroyer:[[-15,5.5,14.5],[-1.2,-0.5,15],[10,4.5,22]], //right center left
+destroyer:[[-14,8.5,12.5],[-2,1,13],[9,7.5,20]], //right center left
 
-huge_destroyer:[[-15,6,10.5],[-1.2,-0.5,13],[10,5.5,17]], //right center left
+huge_destroyer:[[-15,8,9.5],[-1.2,2,12],[10,8,17]], //right center left
 
 
 devour:[[-1.4,2,12]], // center
@@ -159,7 +159,8 @@ function smoothPos(hid,cur,tgt){
 function computeRotation(hid,head,anchorYaw,isSevered,phase,tick,snap){
   let r={x:0,y:0};try{r=head.getRotation()}catch{}
   const lock=isSevered?CFG.LOCK_YAW_SEVERED:CFG.LOCK_YAW;
-  const idle=!isSheared(head)&&!hasTag(head,"ws_beam_active");
+  const idle=!isSheared(head);
+  if(!idle) idleState.delete(hid);
   let yawT=r.y,pitchT=r.x;
   if(idle){
     const hs=hashId(hid),amp=isSevered?CFG.IDLE_SWAY_SEVERED:CFG.IDLE_SWAY;

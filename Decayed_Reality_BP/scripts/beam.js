@@ -7,8 +7,8 @@ import { StormAI } from "./systems/stormAI.js";
 
 // ---------------- defaults (code truth) ----------------
 const DEF = {
-  shortTicks: 90, longTicks: 120, maxDistance: 80, tickInterval: 2, coneDeg: 15,
-  baseRadius: 1, soundRadius: 40,
+  shortTicks: 90, longTicks: 120, maxDistance: 130, tickInterval: 2, coneDeg: 15,
+  baseRadius: 0.3, soundRadius: 40, coneRadiusScale: 0.6,
   pullAggressive: 0.7, pullDefensive: -0.8, pullSiege: 0.4, siegeRadius: 2,
   cmdMinMark: 21, cmdMaxMark: 999
 };
@@ -66,6 +66,20 @@ function cleanupBeamActive(tick){
 
 let wasAllBlind = false;
 
+// sticky pull helpers/constants
+const PULL_STICK_TICKS=12;
+const pulledByHead=new Map(); // hid -> Map(eid -> {e,until,t})
+const getPullMap=hid=>{let m=pulledByHead.get(hid);if(!m){m=new Map();pulledByHead.set(hid,m);}return m;};
+const cleanupPulled=(tick)=>{
+  for(const [hid,m] of pulledByHead){
+    for(const [eid,rec] of m){
+      if(tick<rec.until&&rec.e?.isValid?.()) continue;
+      m.delete(eid);
+    }
+    if(!m.size) pulledByHead.delete(hid);
+  }
+};
+
 // ---------------- config cache ----------------
 const DEF_EXT = { maxClusterEntities: 2 };
 
@@ -73,6 +87,7 @@ const cfg = {
   shortTicks: DEF.shortTicks, longTicks: DEF.longTicks, maxDistance: DEF.maxDistance, tickInterval: DEF.tickInterval,
   coneDeg: DEF.coneDeg, cosThreshold: Math.cos((DEF.coneDeg*Math.PI)/180),
   baseRadius: DEF.baseRadius, soundRadius: DEF.soundRadius, soundRadiusSq: DEF.soundRadius*DEF.soundRadius,
+  coneRadiusScale: DEF.coneRadiusScale,
   pullAggressive: DEF.pullAggressive, pullDefensive: DEF.pullDefensive, pullSiege: DEF.pullSiege, siegeRadius: DEF.siegeRadius,
   cmdMinMark: DEF.cmdMinMark, cmdMaxMark: DEF.cmdMaxMark,
   maxClusterEntities: DEF_EXT.maxClusterEntities
@@ -92,6 +107,8 @@ function reloadCfg(){
   if (cfg.longTicks <= cfg.shortTicks) cfg.longTicks = cfg.shortTicks + 1;
 
   cfg.baseRadius = clampInt(Config.get("beam.base_radius", DEF.baseRadius), 0, 6);
+
+  cfg.coneRadiusScale = clamp(Config.get("beam.cone_radius_scale", DEF.coneRadiusScale), 0.0, 2.0);
 
   cfg.soundRadius = clampInt(Config.get("beam.sound_radius", DEF.soundRadius), 1, 200);
   cfg.soundRadiusSq = cfg.soundRadius * cfg.soundRadius;
@@ -115,33 +132,39 @@ const isUnloaded=(e)=>!!e && (e.name==="LocationInUnloadedChunkError" || ((e.toS
 function hashId(id){ let h=0; for(let i=0;i<id.length;i++) h=(h*31 + id.charCodeAt(i))|0; return h>>>0; }
 
 const getSkinId=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}};
-const DEBUG_PARTICLE="minecraft:basic_flame_particle";
-function debugRay(dim,from,dir,dist){
-  for(let d=0;d<=dist;d+=2) try{dim.spawnParticle(DEBUG_PARTICLE,{x:from.x+dir.x*d,y:from.y+dir.y*d,z:from.z+dir.z*d});}catch{}
-  const end={x:from.x+dir.x*dist,y:from.y+dir.y*dist,z:from.z+dir.z*dist};
-  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;try{dim.spawnParticle(DEBUG_PARTICLE,{x:end.x+Math.cos(a)*1.2,y:end.y,z:end.z+Math.sin(a)*1.2});}catch{}}
+const dirFromRot=r=>{const yaw=((r?.y??0)*Math.PI)/180,pitch=((r?.x??0)*Math.PI)/180,cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);return {x:-sy*cp,y:-sp,z:cy*cp}};
+// math & ray helpers for sticky pulling
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+function rayClosest(origin,dir,pos,minT,maxT,prevT=null){
+  const v={x:pos.x-origin.x,y:pos.y-origin.y,z:pos.z-origin.z};
+  let t=dot(v,dir);
+  if(prevT!=null) t=0.95*t+0.05*prevT; // smooth along-ray progress
+  if(t<minT) t=minT; else if(t>maxT) t=maxT;
+  return {t,p:{x:origin.x+dir.x*t,y:origin.y+dir.y*t,z:origin.z+dir.z*t}};
 }
-
-const viewLock=new Map();
-const dot3=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
-const dirToRot=v=>{const y=Math.max(-1,Math.min(1,v.y));return {x:-Math.asin(y)*57.2957795131,y:Math.atan2(-v.x,v.z)*57.2957795131};};
-function applyFacing(e,loc,v){
-  const rot=dirToRot(v);
-  try{if(e.setRotation){e.setRotation(rot);return;}}catch{}
-  try{e.teleport(loc,{rotation:rot,keepVelocity:true,checkForBlocks:false});return;}catch{}
-  try{e.teleport(loc,{facingLocation:{x:loc.x+v.x*8,y:loc.y+v.y*8,z:loc.z+v.z*8},keepVelocity:true,checkForBlocks:false});}catch{}
+function pullToRay(ent,origin,dir,maxD,strength,prevT){
+  const l=ent.location,c=rayClosest(origin,dir,l,1.2,maxD,prevT);
+  let s=strength;try{s*=beamEntitySlowFactor(ent);}catch{}
+  const isP=ent.typeId==="minecraft:player";
+  const dx=c.p.x-l.x,dy=c.p.y-l.y,dz=c.p.z-l.z;
+  const hx=origin.x-l.x,hy=origin.y-l.y,hz=origin.z-l.z;
+  const dmag=Math.hypot(dx,dy,dz)||1,hmag=Math.hypot(hx,hy,hz)||1;
+  const toRay={x:dx/dmag,y:dy/dmag,z:dz/dmag},toHead={x:hx/hmag,y:hy/hmag,z:hz/hmag};
+  const lateral=isP?0.95:1.18,reel=isP?0.18:0.42,headMul=isP?0.26:0.62,lift=isP?1.05:1.55;
+  const snap=clamp(0.55+dmag*0.08,0.55,1.05);
+  const des={
+    x:(toRay.x*lateral + toHead.x*headMul - dir.x*reel)*s*snap,
+    y:(toRay.y*lateral + toHead.y*headMul*lift - dir.y*reel)*s*snap,
+    z:(toRay.z*lateral + toHead.z*headMul - dir.z*reel)*s*snap
+  };
+  let v={x:0,y:0,z:0};try{v=ent.getVelocity();}catch{}
+  const gain=isP?0.35:0.55;
+  let imp={x:(des.x-v.x)*gain,y:(des.y-v.y)*gain,z:(des.z-v.z)*gain};
+  const maxI=isP?0.35:0.9,im=Math.hypot(imp.x,imp.y,imp.z)||0;
+  if(im>maxI){const k=maxI/im;imp.x*=k;imp.y*=k;imp.z*=k;}
+  try{ent.applyImpulse(imp);}catch{}
+  return c.t;
 }
-function stabilizeView(e,id,view,loc,tick,lock){
-  const rec=viewLock.get(id);
-  if(!rec){viewLock.set(id,{v:view,t:tick});return view;}
-  const dp=dot3(view,rec.v);
-  if(dp<0.65){
-    if(lock){applyFacing(e,loc,rec.v);return rec.v;}
-    rec.v=view;rec.t=tick;return view;
-  }
-  rec.v=view;rec.t=tick;return view;
-}
-
 
 function pull(ent, target, strength){
   const l=ent.location, dx=target.x-l.x, dy=target.y-l.y, dz=target.z-l.z;
@@ -226,12 +249,12 @@ system.runInterval(() => {
 
   const tick = system.currentTick;
   cleanupBeamActive(tick);
+  cleanupPulled(tick);
 
   // simple leak guard
   if (tick % 200 === 0) {
     if (targetedBlocks.size > 512) targetedBlocks.clear();
     if (triggeredBeams.size > 512) triggeredBeams.clear();
-    if(viewLock.size>1024) viewLock.clear();
   }
 
   // --- GLOBAL VORTEX CHECK ---
@@ -319,7 +342,7 @@ system.runInterval(() => {
 
     // deterministic staggering: keeps load spread, doesn't depend on array order
     const ti = cfg.tickInterval;
-    if (ti > 1 && ((tick + (hashId(id) % ti)) % ti) !== 0) continue;
+    const scheduled = !(ti > 1 && ((tick + (hashId(id) % ti)) % ti) !== 0);
 
     try {
       const isCmd = head.typeId === "decayed:commanded_wither";
@@ -340,10 +363,13 @@ system.runInterval(() => {
         continue;
       }
 
-      const hLoc=head.location;let sLoc=hLoc;let view=head.getViewDirection();{const m=Math.hypot(view.x,view.y,view.z)||1;view={x:view.x/m,y:view.y/m,z:view.z/m};}
-      const isBD=head.typeId==="minecraft:ender_dragon"&&getSkinId(head)===10;
-      view=stabilizeView(head,id,view,hLoc,tick,isBD);
-      if(head.typeId==="decayed:storm_head"||(head.typeId==="minecraft:ender_dragon"&&getSkinId(head)===10)) sLoc={x:hLoc.x,y:hLoc.y-3,z:hLoc.z};
+      let sLoc=head.location;
+      const isSkin10Dragon=head.typeId==="minecraft:ender_dragon"&&getSkinId(head)===10;
+      if(head.typeId==="decayed:storm_head"||isSkin10Dragon) sLoc={x:sLoc.x,y:sLoc.y-3,z:sLoc.z};
+      let view=null;
+      try{view=head.getViewDirection();}catch{}
+      if(isSkin10Dragon){try{const vr=dirFromRot(head.getRotation?.());if(Number.isFinite(vr.x)&&Number.isFinite(vr.y)&&Number.isFinite(vr.z)) view=vr;}catch{}}
+      if(!view||!Number.isFinite(view.x)||!Number.isFinite(view.y)||!Number.isFinite(view.z)) view={x:0,y:0,z:1};
       const dim = head.dimension;
 
       // AI
@@ -358,18 +384,18 @@ system.runInterval(() => {
       pullStrength += fr * 0.05;
 
       // cone pull
-      let nearby = [];
-      try { nearby = dim.getEntities({ location: sLoc, maxDistance: cfg.maxDistance }); } catch { nearby = []; }
-
       let didPull=false;
+      if (scheduled) {
+        let nearby = [];
+        try { nearby = dim.getEntities({ location: sLoc, maxDistance: cfg.maxDistance }); } catch { nearby = []; }
 
-      for (const e of nearby) {
+        for (const e of nearby) {
         if (!e || !e.isValid?.()) continue;
 
         // skip obvious stuff
         try { if (e.hasComponent("projectile")) continue; } catch {}
         const tid = e.typeId;
-        if (tid === "minecraft:ender_dragon" || tid === "decayed:storm_head" || tid === "decayed:commanded_wither" || tid === "minecraft:display") continue;
+        if (tid === "minecraft:ender_dragon" || tid === "decayed:storm_head" || tid === "decayed:commanded_wither" || tid === "minecraft:enderman" ||tid === "minecraft:display") continue;
         if (tid === "decayed:cluster") {
           try { if (!e.getComponent("minecraft:is_sheared")) continue; } catch { continue; }
         }
@@ -382,28 +408,56 @@ system.runInterval(() => {
         const dot = (dx*view.x + dy*view.y + dz*view.z) / mag;
         if (dot <= cfg.cosThreshold) continue;
 
+        // clamp lateral distance so the cone doesn't grow too wide at long range
+        const proj = dot * mag;
+        const lateral = Math.sqrt(Math.max(0, mag*mag - proj*proj));
+        const maxLateral = cfg.baseRadius + Math.tan((cfg.coneDeg*Math.PI)/180) * mag * (cfg.coneRadiusScale ?? 0.6);
+        if (lateral > maxLateral) continue;
+
         if (tid === "minecraft:player") {
           try {
             const gm = e.getGameMode?.();
             if (gm === GameMode.creative || gm === GameMode.spectator) continue;
           } catch {}
         }
+        // sticky pull: pull to ray and remember for a few ticks
+        const m=getPullMap(id);
+        const rec=m.get(e.id);
+        const newT=pullToRay(e,sLoc,view,cfg.maxDistance,pullStrength,rec?.t??null);
+        m.set(e.id,{e,until:tick+PULL_STICK_TICKS,t:newT});
         didPull=true;
-        pull(e, sLoc, pullStrength);
+      }
       }
       if(didPull) markBeamActive(head,tick);
 
+      // keep pulled entities glued to the current ray for a short window
+      const m=pulledByHead.get(id);
+      if(m){
+        for(const [eid,rec] of m){
+          const e=rec.e;
+          if(!e?.isValid?.()) {m.delete(eid);continue;}
+          if(tick>=rec.until) {m.delete(eid);continue;}
+
+          if(e.dimension.id!==dim.id){m.delete(eid);continue;}
+
+          const el=e.location,dx=el.x-sLoc.x,dy=el.y-sLoc.y,dz=el.z-sLoc.z;
+          if(dx*dx+dy*dy+dz*dz>(cfg.maxDistance*cfg.maxDistance)) {m.delete(eid);continue;}
+
+          rec.t=pullToRay(e,sLoc,view,cfg.maxDistance,pullStrength*0.92,rec.t);
+          rec.until=tick+PULL_STICK_TICKS;
+          didPull=true;
+        }
+        if(!m.size) pulledByHead.delete(id);
+      }
+      if (!scheduled) continue;
+
+
       // raycast for world-eater + sound
       let hit = null;
-      try { hit = dim.getBlockFromRay(sLoc, view, { maxDistance: cfg.maxDistance, includeLiquidBlocks:false, includePassableBlocks:false }); }
+      try { hit = dim.getBlockFromRay(sLoc, view, { maxDistance: cfg.maxDistance }); }
       catch (e) { if (isUnloaded(e)) { targetedBlocks.delete(id); continue; } }
 
       const block = hit?.block;
-      if(head.hasTag?.("beam_debug")){
-        let dist=cfg.maxDistance;
-        try{if(block){const bl=block.location;dist=Math.min(dist,Math.hypot(bl.x+0.5-sLoc.x,bl.y+0.5-sLoc.y,bl.z+0.5-sLoc.z));}}catch{}
-        debugRay(dim,sLoc,view,dist);
-      }
 
       // activation sound (cooldown per head)
       if (hit && !triggeredBeams.has(id)) {

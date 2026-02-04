@@ -23,72 +23,6 @@
 				]
 			}
 		},
-		"animation.wither_storm.tractor_beam.sfxcmd": {
-			"loop": true,
-			"animation_length": 8.1667,
-			"sound_effects": {
-				"0.0": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx"
-				},
-				"0.0417": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx2"
-				},
-				"0.0833": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx3"
-				},
-				"0.125": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx4"
-				},
-				"0.1667": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx5"
-				},
-				"0.2083": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx6"
-				},
-				"0.25": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx7"
-				},
-				"0.2917": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx8"
-				},
-				"0.3333": {
-					"effect": "tractor_beam_sfx",
-					"locator": "beam_sfx9"
-				}
-			}
-		},
-		"animation.wither_storm.head_scale": {
-			"loop": true,
-			"bones": {
-				"wither_storm_head": {
-					"scale": 6.5
-				}
-			}
-		},
-		"animation.wither_storm.left_head": {
-			"loop": true,
-			"bones": {
-				"wither_storm_head": {
-					"rotation": [3.25235, -4.74218, 7.4957]
-				}
-			}
-		},
-		"animation.wither_storm.right_head": {
-			"loop": true,
-			"bones": {
-				"wither_storm_head": {
-					"rotation": [2.7288, 7.3834, -9.87385]
-				}
-			}
-		},
 		"animation.wither_storm.head_inactive": {
 			"loop": "hold_on_last_frame",
 			"animation_length": 25.625,
@@ -240,6 +174,11 @@
 						"effect": "storm_teeth_glow",
 						"locator": "teeth24",
 						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow",
+						"pre_effect_script": "!query.is_sheared;"
 					}
 				]
 			}
@@ -353,6 +292,79 @@
 				"0.2917": {
 					"effect": "tractor_beam_sfx",
 					"locator": "sfx5"
+				}
+			}
+		},
+		"animation.wither_storm.tractor_beam.sfxcmd": {
+			"loop": true,
+			"animation_length": 8.1667,
+			"sound_effects": {
+				"0.0": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx"
+				},
+				"0.0417": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx2"
+				},
+				"0.0833": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx3"
+				},
+				"0.125": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx4"
+				},
+				"0.1667": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx5"
+				},
+				"0.2083": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx6"
+				},
+				"0.25": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx7"
+				},
+				"0.2917": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx8"
+				},
+				"0.3333": {
+					"effect": "tractor_beam_sfx",
+					"locator": "beam_sfx9"
+				}
+			}
+		},
+		"animation.wither_storm.head_scale": {
+			"loop": true,
+			"bones": {
+				"wither_storm_head": {
+					"position": [0, 9, 27],
+					"scale": 6.5
+				}
+			}
+		},
+		"animation.wither_storm.left_head": {
+			"loop": true,
+			"bones": {
+				"wither_storm_head": {
+					"rotation": [3.25235, -4.74218, 7.4957]
+				},
+				"storm_head": {
+					"rotation": [-2.48107, 0.43523, 4.98107]
+				}
+			}
+		},
+		"animation.wither_storm.right_head": {
+			"loop": true,
+			"bones": {
+				"wither_storm_head": {
+					"rotation": [5.2288, 7.3834, -9.87385]
+				},
+				"storm_head": {
+					"rotation": [-2.5, 0, -5]
 				}
 			}
 		}

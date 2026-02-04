@@ -51,10 +51,10 @@
 			"shoot": {
 				"minecraft:behavior.ranged_attack": {
 					"priority": 7,
-					"attack_radius": 60,
+					"attack_radius": 120,
 					"burst_interval": 26,
-					"attack_interval_min": 20,
-					"attack_interval_max": 25,
+					"attack_interval_min": 10,
+					"attack_interval_max": 15,
 					"attack_radius_min": 6,
 					"charge_shoot_trigger": 1.1,
 					"charge_charged_trigger": 1
@@ -69,9 +69,9 @@
 					"speed_multiplier": 1,
 					"attack_duration": 1,
 					"hit_delay_pct": 0.1,
-					"reach_multiplier": 4,
+					"reach_multiplier": 8,
 					"attack_once": false,
-					"max_dist": 5
+					"max_dist": 15
 				},
 				"minecraft:attack": {
 					"damage": 10,

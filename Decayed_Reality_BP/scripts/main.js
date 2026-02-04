@@ -1,10 +1,8 @@
 import "./lightBlock";
 import "./mobflee";
-import "./falling_block/startFalling";
 import "./beam";
-import "./WitherStormTick";
+import "./beam_debug";
 import "./shake";
-import "./clusters/floatingChunks";
 import "./amulet";
 import "./SpawningStructures";
 
@@ -18,8 +16,13 @@ import "./customComponents/itemTriggers";
 
 // split systems
 
-import "./systems/cache";
+import "./clusters/floatingChunks";
+import "./falling_block/startFalling";
+import "./ticking/WitherStormTick_modular";
+import "./ticking/CommandedWitherTick";
 
+import "./systems/cache";
+import "./systems/sickness";
 import "./systems/customcommands";
 import "./systems/distant_head";
 import "./systems/tentacleattacks";

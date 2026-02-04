@@ -6,7 +6,6 @@
       "is_spawnable": false,
       "is_summonable": true,
       "is_experimental": false,
-      "runtime_identifier": "player",
       "animations": {
         "storm_birth": "animation.wither_storm.storm_birth",
         "storm_death": "animation.wither_storm.storm_death",
@@ -184,12 +183,12 @@
       },
       "shoot": {
         "minecraft:behavior.ranged_attack": {
-          "priority": 7,
-          "attack_radius": 60,
+          "priority": 5,
+          "attack_radius": 120,
           "burst_interval": 26,
-          "attack_interval_min": 20,
-          "attack_interval_max": 25,
-          "attack_radius_min": 6,
+          "attack_interval_min": 10,
+          "attack_interval_max": 15,
+          "attack_radius_min": 14,
           "charge_shoot_trigger": 1.1,
           "charge_charged_trigger": 1
         },
@@ -198,20 +197,13 @@
         }
       },
       "bite": {
-        "minecraft:behavior.delayed_attack": {
-          "priority": 4,
-          "speed_multiplier": 1,
-          "attack_duration": 1,
-          "hit_delay_pct": 0.1,
-          "reach_multiplier": 4,
-          "attack_once": false,
-          "max_dist": 10
-        },
-        "minecraft:attack": {
-          "damage": 10,
-          "effect_name": "wither",
-          "effect_duration": 3
-        }
+"minecraft:area_attack": {
+  "damage_per_tick": 10,
+  "damage_range": 3,
+  "play_attack_sound": false,
+  "damage_cooldown": 2,
+  "cause": "wither"
+}
       },
       "head_active": {
         "minecraft:behavior.nearest_attackable_target": {
@@ -398,8 +390,8 @@
           "value": 1
         },
         "minecraft:target_nearby_sensor": {
-          "inside_range": 4,
-          "outside_range": 4.1,
+          "inside_range": 9,
+          "outside_range": 13.1,
           "on_inside_range": {
             "event": "bite"
           },
@@ -2869,6 +2861,16 @@
         "remove": {
           "component_groups": ["devour_head_skin"]
         }
+      },
+      "storm_bite": {
+"queue_command": {"command":[
+  "say Hello World"
+]}
+      },
+            "storm_bite_off": {
+"queue_command": {"command":[
+  "say Bye World"
+]}
       }
     }
   }

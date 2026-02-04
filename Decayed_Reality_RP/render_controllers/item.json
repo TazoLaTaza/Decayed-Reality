@@ -22,7 +22,13 @@
 			],
 			"textures": [
 				"texture.default"
-			]
+			],
+			"overlay_color": {
+				"r": 0.05,
+				"g": 0.0,
+				"b": 0.10,
+				"a": "!variable.decay ? (query.life_time > 5.0 ? 1.0 : (query.life_time * 0.2) * 1.0) : 0.0"
+			}
 		}
 	}
 }
