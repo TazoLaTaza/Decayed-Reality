@@ -200,7 +200,7 @@
       "bite": {
         "minecraft:area_attack": {
           "damage_per_tick": 10,
-          "damage_range": 2,
+          "damage_range": 4,
           "play_attack_sound": false,
           "damage_cooldown": 2,
           "entity_filter": [
@@ -2894,11 +2894,9 @@
           "component_groups": [
             "biting"
           ]
-        },
-        "queue_command": { "command": ["say Hello World"] }
+        }
       },
       "storm_bite_off": {
-        "queue_command": { "command": ["say Bye World"] },
                 "remove": {
           "component_groups": [
             "biting"

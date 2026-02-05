@@ -8,9 +8,10 @@ import { getBeamLoc, getBeamDir, isSkin10Dragon, AIM_STORM_HEAD, AIM_DRAGON10 } 
 
 // ---------------- defaults (code truth) ----------------
 const DEF = {
-  shortTicks: 90, longTicks: 120, maxDistance: 130, tickInterval: 2, coneDeg: 2,
+  shortTicks: 90, longTicks: 120, maxDistance: 130, tickInterval: 2, coneDeg: 4,
   baseRadius: 0.5, soundRadius: 40, coneRadiusScale: 0.6,
-  pullAggressive: 0.7, pullDefensive: -0.8, pullSiege: 0.4, siegeRadius: 2,
+  pullMul: 1.2, raycastBack: 5,
+  pullAggressive: 0.7, pullDefensive: 0.5, pullSiege: 0.4, siegeRadius: 2,
   cmdMinMark: 21, cmdMaxMark: 999
 };
 
@@ -23,7 +24,7 @@ const IGNORED = new Set([
 // Soft-slow pull:
 const BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
 const BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb"];
-const BEAM_PULL_SLOW_FACTOR = 0.08;
+const BEAM_PULL_SLOW_FACTOR = 0.2;
 function beamEntitySlowFactor(ent) {
   if (!ent) return 1;
   try {
@@ -89,6 +90,7 @@ const cfg = {
   coneDeg: DEF.coneDeg, cosThreshold: Math.cos((DEF.coneDeg*Math.PI)/180),
   baseRadius: DEF.baseRadius, soundRadius: DEF.soundRadius, soundRadiusSq: DEF.soundRadius*DEF.soundRadius,
   coneRadiusScale: DEF.coneRadiusScale,
+  pullMul: 1.0, raycastBack: 3,
   pullAggressive: DEF.pullAggressive, pullDefensive: DEF.pullDefensive, pullSiege: DEF.pullSiege, siegeRadius: DEF.siegeRadius,
   cmdMinMark: DEF.cmdMinMark, cmdMaxMark: DEF.cmdMaxMark,
   maxClusterEntities: DEF_EXT.maxClusterEntities
@@ -116,6 +118,9 @@ function reloadCfg(){
   cfg.baseRadius = clampInt(Config.get("beam.base_radius", DEF.baseRadius), 0, 6);
 
   cfg.coneRadiusScale = clamp(Config.get("beam.cone_radius_scale", DEF.coneRadiusScale), 0.0, 2.0);
+
+  cfg.pullMul = clamp(Config.get("beam.pull_mul", cfg.pullMul ?? 1.0), 0.05, 5.0);
+  cfg.raycastBack = clamp(Config.get("beam.raycast_back", cfg.raycastBack ?? 3), 0, 16);
 
   cfg.soundRadius = clampInt(Config.get("beam.sound_radius", DEF.soundRadius), 1, 200);
   cfg.soundRadiusSq = cfg.soundRadius * cfg.soundRadius;
@@ -149,21 +154,40 @@ function rayClosest(origin,dir,pos,minT,maxT,prevT=null){
   if(t<minT) t=minT; else if(t>maxT) t=maxT;
   return {t,p:{x:origin.x+dir.x*t,y:origin.y+dir.y*t,z:origin.z+dir.z*t}};
 }
-function pullToRay(ent,origin,dir,maxD,strength,prevT){
-  const l=ent.location,c=rayClosest(origin,dir,l,1.2,maxD,prevT);
+function pullToRay(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
+  const l=ent.location,c=rayClosest(rayOrigin,dir,l,1.2,maxD,prevT);
   let s=strength;try{s*=beamEntitySlowFactor(ent);}catch{}
-  const dx=c.p.x-l.x,dy=c.p.y-l.y,dz=c.p.z-l.z,mag=Math.hypot(dx,dy,dz)||1;
-  const hx=origin.x-l.x,hy=origin.y-l.y,hz=origin.z-l.z,hmag=Math.hypot(hx,hy,hz)||1;
+  const px=c.p.x-l.x,py=c.p.y-l.y,pz=c.p.z-l.z;
+  const pd=Math.hypot(px,py,pz)||0.000001;
+
+  const hx=headLoc.x-l.x,hy=headLoc.y-l.y,hz=headLoc.z-l.z;
+  const hd=Math.hypot(hx,hy,hz)||0.000001;
+
   const isP=ent.typeId==="minecraft:player";
-  const lateral=isP?0.92:1.08,reel=isP?0.14:0.30,headMul=isP?0.20:0.46,lift=isP?1.0:1.28;
-  const vx=(dx/mag)*s*lateral - dir.x*s*reel + (hx/hmag)*s*headMul;
-  const vy=(dy/mag)*s*lateral - dir.y*s*reel + (hy/hmag)*s*headMul*lift;
-  const vz=(dz/mag)*s*lateral - dir.z*s*reel + (hz/hmag)*s*headMul;
+  // make players pull faster
+  if (isP) {
+    try { s *= 1.6; } catch {}
+  }
+  const spring=isP?0.42:0.78;           // how fast we recenter when off-ray
+  const maxPerp=isP?0.75:1.35;          // cap of recenter speed
+  const yBoost=isP?1.0:1.65;            // vertical recenter boost (fixes "dropping")
+  const reel=isP?0.16:0.36;             // pull along -dir toward head
+  const headMul=isP?0.18:0.40;          // pull straight to head (stability)
+  const headLift=isP?1.0:1.45;          // extra vertical bias toward head
+
+  const perpSp=Math.min(maxPerp, pd*spring)*s;
+  const vx=(px/pd)*perpSp - dir.x*s*reel + (hx/hd)*s*headMul;
+  const vy=(py/pd)*perpSp*yBoost - dir.y*s*reel + (hy/hd)*s*headMul*headLift;
+  const vz=(pz/pd)*perpSp - dir.z*s*reel + (hz/hd)*s*headMul;
+
   let cv={x:0,y:0,z:0};try{cv=ent.getVelocity?.()??cv}catch{}
-  const gain=isP?0.55:0.72;
+  const gain=isP?0.52:0.64;             // lower = less jitter
   let imp={x:(vx-cv.x)*gain,y:(vy-cv.y)*gain,z:(vz-cv.z)*gain};
-  const maxI=isP?0.55:0.85,im=Math.hypot(imp.x,imp.y,imp.z)||0;
+
+  const maxI=isP?0.55:0.92;             // allow stronger correction without oscillation
+  const im=Math.hypot(imp.x,imp.y,imp.z)||0;
   if(im>maxI){const k=maxI/im;imp.x*=k;imp.y*=k;imp.z*=k;}
+
   try{ent.applyImpulse(imp);}catch{}
   return c.t;
 }
@@ -370,6 +394,9 @@ system.runInterval(() => {
       const view=getBeamDir(head);
       const dim = head.dimension;
 
+      const back=cfg.raycastBack||0;
+      const rayOrigin=back?{x:beamLoc.x-view.x*back,y:beamLoc.y-view.y*back,z:beamLoc.z-view.z*back}:beamLoc;
+
       // AI
       const ai = head.getDynamicProperty("q_last_action") ?? 0;
       const fr = head.getDynamicProperty("storm_frustration") ?? 0;
@@ -380,10 +407,11 @@ system.runInterval(() => {
       else if (ai === 1) pullStrength = cfg.pullDefensive;
       else if (ai === 2) { pullStrength = cfg.pullSiege; destroyRadius = cfg.siegeRadius; }
       pullStrength += fr * 0.05;
+      pullStrength*=cfg.pullMul;
 
       // cone pull
       let nearby = [];
-      if(scheduled){try{nearby=dim.getEntities({location:beamLoc,maxDistance:cfg.maxDistance});}catch{nearby=[];}}else nearby=[];
+      if(scheduled){try{nearby=dim.getEntities({location:rayOrigin,maxDistance:cfg.maxDistance});}catch{nearby=[];}}else nearby=[];
 
       let didPull=false;const pulledTick=scheduled?new Set():null;
 
@@ -399,7 +427,7 @@ system.runInterval(() => {
         }
 
         const el = e.location;
-        const dx = el.x - beamLoc.x, dy = el.y - beamLoc.y, dz = el.z - beamLoc.z;
+        const dx = el.x - rayOrigin.x, dy = el.y - rayOrigin.y, dz = el.z - rayOrigin.z;
         const mag = Math.hypot(dx,dy,dz);
         if (!mag) continue;
 
@@ -421,7 +449,7 @@ system.runInterval(() => {
         // sticky pull: pull to ray and remember for a few ticks
         const m=getPullMap(id);
         const rec=m.get(e.id);
-        const newT=pullToRay(e,beamLoc,view,cfg.maxDistance,pullStrength,rec?.t??null);
+        const newT=pullToRay(e,rayOrigin,view,beamLoc,cfg.maxDistance,pullStrength,rec?.t??null);
         m.set(e.id,{e,until:tick+PULL_STICK_TICKS,t:newT});
         pulledTick&&pulledTick.add(e.id);
         didPull=true;
@@ -439,10 +467,10 @@ system.runInterval(() => {
 
           if(e.dimension.id!==dim.id){m.delete(eid);continue;}
 
-          const el=e.location,dx=el.x-beamLoc.x,dy=el.y-beamLoc.y,dz=el.z-beamLoc.z;
+          const el=e.location,dx=el.x-rayOrigin.x,dy=el.y-rayOrigin.y,dz=el.z-rayOrigin.z;
           if(dx*dx+dy*dy+dz*dz>(cfg.maxDistance*cfg.maxDistance)) {m.delete(eid);continue;}
 
-          rec.t=pullToRay(e,beamLoc,view,cfg.maxDistance,pullStrength*0.92,rec.t);
+          rec.t=pullToRay(e,rayOrigin,view,beamLoc,cfg.maxDistance,pullStrength*0.92,rec.t);
           rec.until=tick+PULL_STICK_TICKS;
         }
         if(!m.size) pulledByHead.delete(id);
@@ -452,7 +480,7 @@ system.runInterval(() => {
 
       // raycast for world-eater + sound
       let hit = null;
-      try { hit = dim.getBlockFromRay(beamLoc, view, { maxDistance: cfg.maxDistance }); }
+      try { hit = dim.getBlockFromRay(rayOrigin, view, { maxDistance: cfg.maxDistance }); }
       catch (e) { if (isUnloaded(e)) { targetedBlocks.delete(id); continue; } }
 
       const block = hit?.block;

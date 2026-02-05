@@ -9,7 +9,7 @@ const HIT="minecraft:basic_flame_particle";
 const DIM_IDS=["overworld","nether","the_end"];
 const DEG=Math.PI/180;
 
-const DEF={maxDistance:130,coneDeg:2,baseRadius:0.5,coneRadiusScale:0.6,rings:3,edges:4,step:2};
+const DEF={maxDistance:130,coneDeg:4,baseRadius:0.5,coneRadiusScale:0.6,rings:3,edges:4,step:2,raycastBack:5};
 const cfg={...DEF};
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n,clampInt=(n,a,b)=>Math.floor(clamp(n,a,b));
@@ -27,6 +27,7 @@ function reloadCfg(){
   cfg.rings=clampInt(Config.get("beam.debug_rings",DEF.rings),0,8);
   cfg.edges=clampInt(Config.get("beam.debug_edges",DEF.edges),0,8);
   cfg.step=clampInt(Config.get("beam.debug_step",DEF.step),1,6);
+  cfg.raycastBack=clamp(Config.get("beam.raycast_back",DEF.raycastBack),0,16);
 }
 reloadCfg();system.runInterval(reloadCfg,40);
 
@@ -112,21 +113,23 @@ system.runInterval(()=>{
       if(tick%2&&((hash(e.id)+tick)&1)) continue;
 
       const from=getBeamLoc(e),dir=getBeamDir(e);
+      const back=cfg.raycastBack||0;
+      const start=back?{x:from.x-dir.x*back,y:from.y-dir.y*back,z:from.z-dir.z*back}:from;
       let hit=null;
-      try{hit=dim.getBlockFromRay(from,dir,{maxDistance:cfg.maxDistance,includeLiquidBlocks:false,includePassableBlocks:false});}catch{}
+      try{hit=dim.getBlockFromRay(start,dir,{maxDistance:cfg.maxDistance,includeLiquidBlocks:false,includePassableBlocks:false});}catch{}
       let dist=cfg.maxDistance;
       try{
         const b=hit?.block;
         if(b){
           const bl=b.location;
-          dist=Math.min(cfg.maxDistance,Math.hypot((bl.x+0.5)-from.x,(bl.y+0.5)-from.y,(bl.z+0.5)-from.z));
+          dist=Math.min(cfg.maxDistance,Math.hypot((bl.x+0.5)-start.x,(bl.y+0.5)-start.y,(bl.z+0.5)-start.z));
           try{dim.spawnParticle(HIT,{x:bl.x+0.5,y:bl.y+0.5,z:bl.z+0.5});}catch{}
         }
       }catch{}
 
-      drawRay(dim,from,dir,dist);
-      drawRings(dim,from,dir,dist);
-      drawEdges(dim,from,dir,dist);
+      drawRay(dim,start,dir,dist);
+      drawRings(dim,start,dir,dist);
+      drawEdges(dim,start,dir,dist);
     }
   }
 },1);

@@ -5,9 +5,11 @@ const GROUPS={
     skybox_spawn:["summon decayed:skybox"],
     enderman_batch:["summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~"],
     give_all_blocks:["give @s dirt"],
+    
    storm_head_debug_on:["tag @e[family=wither_storm_head] add beam_debug"],
      storm_head_debug_on_closest:["tag @e[family=wither_storm_head,c=1] add beam_debug"],
    storm_head_debug_off:["tag @e[family=wither_storm_head] remove beam_debug"],
+
    storm_head_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity"],
    storm_head_spawn_devour:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity_devour"]
   }},
