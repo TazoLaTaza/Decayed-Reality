@@ -1,5 +1,5 @@
 import { system, world } from "@minecraft/server";
-import { sbGet,sbSet,sbAdd } from "./WitherStormTick_utils";
+import { sbGet,sbSet,sbAdd } from "./WitherStormTick_utils.js";
 
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv";
 const O_DD="ws_dd",O_DL="ws_dl",O_PS="ws_ps",O_LH="ws_lh";
@@ -29,22 +29,15 @@ function snapOnVariantChange(storm){
   const s=skin(storm),v=variant(storm);
   if(s===1){
     const prev=sbGet(storm,O_DV);
-    if(v!==prev){
-      sbSet(storm,O_DV,v);
-      const ev=DESTROYER_VMAP[v]??null;
-      sbSet(storm,O_DG,limitForEvent(DRAGON_STAGES,ev));
-    }
+    if(v!==prev){sbSet(storm,O_DV,v);const ev=DESTROYER_VMAP[v]??null;sbSet(storm,O_DG,limitForEvent(DRAGON_STAGES,ev))}
   }else if(s===3){
     const prev=sbGet(storm,O_VV);
-    if(v!==prev){
-      sbSet(storm,O_VV,v);
-      const ev=DEVOUR_VMAP[v]??null;
-      sbSet(storm,O_VG,limitForEvent(DEVOUR_STAGES,ev));
-    }
+    if(v!==prev){sbSet(storm,O_VV,v);const ev=DEVOUR_VMAP[v]??null;sbSet(storm,O_VG,limitForEvent(DEVOUR_STAGES,ev))}
   }
 }
 
 function applyGrowth(storm,amount){
+  if(amount>0) try{storm.setDynamicProperty("last_fed_tick",system.currentTick)}catch{}
   const s=skin(storm);
   if(s===1){
     const prev=sbGet(storm,O_DG),next=prev+amount;

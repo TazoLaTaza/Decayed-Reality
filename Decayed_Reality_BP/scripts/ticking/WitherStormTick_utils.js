@@ -1,9 +1,8 @@
 import { world } from "@minecraft/server";
 const SB=world.scoreboard;
 const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}return o};
-const sid=e=>{try{return e?.scoreboardIdentity??null}catch{return null}};
-export const sbGet=(e,n)=>{const o=obj(n),i=sid(e);if(!o||!i)return 0;try{return (o.getScore(i)??0)|0}catch{return 0}};
-export const sbSet=(e,n,v)=>{const o=obj(n),i=sid(e);if(!o||!i)return;try{o.setScore(i,v|0)}catch{}};
+export const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
+export const sbSet=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
 export const sbAdd=(e,n,d)=>sbSet(e,n,sbGet(e,n)+(d|0));
 export const sbObj=obj;
 

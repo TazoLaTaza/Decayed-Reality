@@ -1,8 +1,8 @@
 import { system, world } from "@minecraft/server";
-import { cache } from "../systems/cache";
-import { StormAI } from "../systems/stormAI";
-import { add,scale,caretAxesFromForward } from "./WitherStormTick_utils";
-import { consumeClustersForMainStorm,passiveEvolutionTick,tickDevourDamageVortex } from "./WitherStormTick_evolution";
+import { cache } from "../systems/cache.js";
+import { StormAI } from "../systems/stormAI.js";
+import { add,scale,caretAxesFromForward } from "./WitherStormTick_utils.js";
+import { consumeClustersForMainStorm,passiveEvolutionTick,tickDevourDamageVortex } from "./WitherStormTick_evolution.js";
 
 const overworld=world.getDimension("overworld");
 const TICK_INTERVAL=3;
@@ -30,17 +30,7 @@ system.runInterval(()=>{
   const storms=(()=>{try{return (cache.dragons||[]).filter(d=>d?.isValid?.()&&hasFam(d,"main_wither_storm"))}catch{return []}})();
   consumeClustersForMainStorm(storms);
 
-  if(main?.isValid?.()){
-    tickDevourDamageVortex(main);
-    passiveEvolutionTick(main);
-    try{
-      const dim=main.dimension;
-      if(system.currentTick%2===0){
-        dim.runCommandAsync("ride @e[type=decayed:storm_head,c=1] start_riding @e[type=minecraft:ender_dragon,family=main_wither_storm] teleport_rider");
-        dim.runCommandAsync("execute as @e[type=decayed:storm_head,c=1] run ride @s start_riding @e[type=minecraft:ender_dragon,family=!main_wither_storm,c=1] teleport_rider until_full");
-      }
-    }catch{}
-  }
+  if(main?.isValid?.()){tickDevourDamageVortex(main);passiveEvolutionTick(main)}
 
   try{
     const splitted=(cache.dragons||[]).filter(d=>d?.isValid?.()&&d.hasTag("splitted"));

@@ -62,19 +62,22 @@ function nearestHelper(storm,isLeft){
   for(const h of list){if(!ok(h)||h.dimension.id!==storm.dimension.id) continue;const dd=d2(h.location,storm.location);if(dd<bd){bd=dd;best=h;}}
   if(best&&bd<=CFG.HELP_D2) return best;
 
-  let ents=[];try{ents=storm.dimension.getEntities({type:"decayed:direction_helper",location:storm.location,maxDistance:200});}catch{return null}
-  const need=isLeft?"s_l":"s_r";
+  const wants=isLeft?["s_l2","s_l"]:["s_r2","s_r"];
+  let ents=[];
+  for(const t of wants){try{const q=storm.dimension.getEntities({tags:[t],location:storm.location,maxDistance:200});if(q?.length){ents=q;break}}catch{}}
+  if(!ents?.length){try{ents=storm.dimension.getEntities({type:"decayed:direction_helper",location:storm.location,maxDistance:200});}catch{return null}}
   best=null;bd=Infinity;
   for(const e of ents){
     if(!ok(e)) continue;
-    let hit=false;try{hit=e.hasTag?.(need)}catch{}
-    if(!hit){try{hit=(e.nameTag===need)}catch{}}
+    let hit=false;
+    for(const t of wants){try{if(e.hasTag?.(t)){hit=true;break}}catch{}if(!hit)try{if(e.nameTag===t){hit=true;break}}catch{}}
     if(!hit) continue;
     const dd=d2(e.location,storm.location);
     if(dd<bd){bd=dd;best=e;}
   }
   return best&&bd<=CFG.HELP_D2?best:null;
 }
+
 function anchorFor(storm,phase){
   if(phase==="severed_left") return nearestHelper(storm,true)||storm;
   if(phase==="severed_right") return nearestHelper(storm,false)||storm;
