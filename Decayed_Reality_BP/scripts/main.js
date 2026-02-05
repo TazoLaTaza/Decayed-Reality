@@ -1,11 +1,10 @@
 import "./lightBlock";
 import "./mobflee";
-import "./beam";
-import "./beam_debug";
 import "./shake";
 import "./amulet";
 import "./SpawningStructures";
 
+// blocks
 import "./customComponents/Items";
 import "./customComponents/commandBlock";
 import "./customComponents/blockComponents";
@@ -15,6 +14,10 @@ import "./customComponents/onInteract";
 import "./customComponents/itemTriggers";
 
 // split systems
+
+
+import "./beam_functions/beam";
+import "./beam_functions/beam_debug";
 
 import "./clusters/floatingChunks";
 import "./falling_block/startFalling";

@@ -71,7 +71,6 @@
       "minecraft:knockback_resistance": {
         "value": 100
       },
-      "minecraft:fire_immune": {},
       "minecraft:pushable": {
         "is_pushable": false,
         "is_pushable_by_piston": false
@@ -121,7 +120,6 @@
         "minecraft:movement": {
           "value": 0
         },
-        "minecraft:fire_immune": {},
         "minecraft:navigation.float": {},
         "minecraft:type_family": {
           "family": ["wither_storm", "wither_storm_head", "wither"]
@@ -197,14 +195,26 @@
         }
       },
       "biting": {
-"minecraft:is_shaking": {}
+"minecraft:is_saddled": {}
       },
       "bite": {
         "minecraft:area_attack": {
           "damage_per_tick": 10,
-          "damage_range": 3,
+          "damage_range": 2,
           "play_attack_sound": false,
           "damage_cooldown": 2,
+          "entity_filter": [
+                  {
+                    "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "inanimate"
+                  }
+                    ]
+                  }
+          ],
           "cause": "wither"
         }
       },

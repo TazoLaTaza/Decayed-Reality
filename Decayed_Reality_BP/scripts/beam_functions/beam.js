@@ -1,14 +1,15 @@
 import { world, system, GameMode } from "@minecraft/server";
-import { cache } from "./systems/cache.js";
-import { Config } from "./customComponents/config.js";
-import { createDisplayEntity } from "./clusters/displayEntity.js";
-import { clusterHierarchy } from "./systems/clusterData.js";
-import { StormAI } from "./systems/stormAI.js";
+import { cache } from "../systems/cache.js";
+import { Config } from "../customComponents/config.js";
+import { createDisplayEntity } from "../clusters/displayEntity.js";
+import { clusterHierarchy } from "../systems/clusterData.js";
+import { StormAI } from "../systems/stormAI.js";
+import { getBeamLoc, getBeamDir, isSkin10Dragon, AIM_STORM_HEAD, AIM_DRAGON10 } from "./beam_loc.js";
 
 // ---------------- defaults (code truth) ----------------
 const DEF = {
-  shortTicks: 90, longTicks: 120, maxDistance: 130, tickInterval: 2, coneDeg: 15,
-  baseRadius: 0.3, soundRadius: 40, coneRadiusScale: 0.6,
+  shortTicks: 90, longTicks: 120, maxDistance: 130, tickInterval: 2, coneDeg: 2,
+  baseRadius: 0.5, soundRadius: 40, coneRadiusScale: 0.6,
   pullAggressive: 0.7, pullDefensive: -0.8, pullSiege: 0.4, siegeRadius: 2,
   cmdMinMark: 21, cmdMaxMark: 999
 };
@@ -102,6 +103,12 @@ function reloadCfg(){
   cfg.coneDeg = clampInt(Config.get("beam.cone_deg", DEF.coneDeg), 5, 60);
   cfg.cosThreshold = Math.cos((cfg.coneDeg*Math.PI)/180);
 
+  // Raycast aim offsets (degrees). Positive pitch looks down (like your distant head).
+  AIM_STORM_HEAD.pitch = clamp(Config.get("beam.raycast_pitch_storm_head", AIM_STORM_HEAD.pitch), -89, 89);
+  AIM_STORM_HEAD.yaw   = clamp(Config.get("beam.raycast_yaw_storm_head",   AIM_STORM_HEAD.yaw),   -180, 180);
+  AIM_DRAGON10.pitch   = clamp(Config.get("beam.raycast_pitch_dragon10",   AIM_DRAGON10.pitch),   -89, 89);
+  AIM_DRAGON10.yaw     = clamp(Config.get("beam.raycast_yaw_dragon10",     AIM_DRAGON10.yaw),     -180, 180);
+
   cfg.shortTicks = clampInt(Config.get("beam.short_ticks", DEF.shortTicks), 1, 40);
   cfg.longTicks  = clampInt(Config.get("beam.long_ticks",  DEF.longTicks),  2, 80);
   if (cfg.longTicks <= cfg.shortTicks) cfg.longTicks = cfg.shortTicks + 1;
@@ -138,29 +145,24 @@ const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
 function rayClosest(origin,dir,pos,minT,maxT,prevT=null){
   const v={x:pos.x-origin.x,y:pos.y-origin.y,z:pos.z-origin.z};
   let t=dot(v,dir);
-  if(prevT!=null) t=0.95*t+0.05*prevT; // smooth along-ray progress
+  if(prevT!=null) t=0.85*t+0.15*prevT; // smooth along-ray progress
   if(t<minT) t=minT; else if(t>maxT) t=maxT;
   return {t,p:{x:origin.x+dir.x*t,y:origin.y+dir.y*t,z:origin.z+dir.z*t}};
 }
 function pullToRay(ent,origin,dir,maxD,strength,prevT){
   const l=ent.location,c=rayClosest(origin,dir,l,1.2,maxD,prevT);
   let s=strength;try{s*=beamEntitySlowFactor(ent);}catch{}
+  const dx=c.p.x-l.x,dy=c.p.y-l.y,dz=c.p.z-l.z,mag=Math.hypot(dx,dy,dz)||1;
+  const hx=origin.x-l.x,hy=origin.y-l.y,hz=origin.z-l.z,hmag=Math.hypot(hx,hy,hz)||1;
   const isP=ent.typeId==="minecraft:player";
-  const dx=c.p.x-l.x,dy=c.p.y-l.y,dz=c.p.z-l.z;
-  const hx=origin.x-l.x,hy=origin.y-l.y,hz=origin.z-l.z;
-  const dmag=Math.hypot(dx,dy,dz)||1,hmag=Math.hypot(hx,hy,hz)||1;
-  const toRay={x:dx/dmag,y:dy/dmag,z:dz/dmag},toHead={x:hx/hmag,y:hy/hmag,z:hz/hmag};
-  const lateral=isP?0.95:1.18,reel=isP?0.18:0.42,headMul=isP?0.26:0.62,lift=isP?1.05:1.55;
-  const snap=clamp(0.55+dmag*0.08,0.55,1.05);
-  const des={
-    x:(toRay.x*lateral + toHead.x*headMul - dir.x*reel)*s*snap,
-    y:(toRay.y*lateral + toHead.y*headMul*lift - dir.y*reel)*s*snap,
-    z:(toRay.z*lateral + toHead.z*headMul - dir.z*reel)*s*snap
-  };
-  let v={x:0,y:0,z:0};try{v=ent.getVelocity();}catch{}
-  const gain=isP?0.35:0.55;
-  let imp={x:(des.x-v.x)*gain,y:(des.y-v.y)*gain,z:(des.z-v.z)*gain};
-  const maxI=isP?0.35:0.9,im=Math.hypot(imp.x,imp.y,imp.z)||0;
+  const lateral=isP?0.92:1.08,reel=isP?0.14:0.30,headMul=isP?0.20:0.46,lift=isP?1.0:1.28;
+  const vx=(dx/mag)*s*lateral - dir.x*s*reel + (hx/hmag)*s*headMul;
+  const vy=(dy/mag)*s*lateral - dir.y*s*reel + (hy/hmag)*s*headMul*lift;
+  const vz=(dz/mag)*s*lateral - dir.z*s*reel + (hz/hmag)*s*headMul;
+  let cv={x:0,y:0,z:0};try{cv=ent.getVelocity?.()??cv}catch{}
+  const gain=isP?0.55:0.72;
+  let imp={x:(vx-cv.x)*gain,y:(vy-cv.y)*gain,z:(vz-cv.z)*gain};
+  const maxI=isP?0.55:0.85,im=Math.hypot(imp.x,imp.y,imp.z)||0;
   if(im>maxI){const k=maxI/im;imp.x*=k;imp.y*=k;imp.z*=k;}
   try{ent.applyImpulse(imp);}catch{}
   return c.t;
@@ -244,7 +246,7 @@ system.runInterval(() => {
   const players = cache.players || world.getPlayers();
   const stormHeads=[...(cache.stormHeads??[]),...(cache.commandedWithers??[])];
   const ds=cache.dragons??[],dl=ds?.flat?ds.flat():[].concat(...ds);
-  for(const d of dl) if(d?.isValid?.()&&d.typeId==="minecraft:ender_dragon"&&getSkinId(d)===10) stormHeads.push(d);
+  for(const d of dl) if(d?.isValid?.()&&isSkin10Dragon(d)) stormHeads.push(d);
   if(!stormHeads.length) return;
 
   const tick = system.currentTick;
@@ -341,8 +343,8 @@ system.runInterval(() => {
     const id = head.id;
 
     // deterministic staggering: keeps load spread, doesn't depend on array order
-    const ti = cfg.tickInterval;
-    const scheduled = !(ti > 1 && ((tick + (hashId(id) % ti)) % ti) !== 0);
+    const ti=cfg.tickInterval;
+    const scheduled=ti<=1||((tick+(hashId(id)%ti))%ti)===0;
 
     try {
       const isCmd = head.typeId === "decayed:commanded_wither";
@@ -363,13 +365,9 @@ system.runInterval(() => {
         continue;
       }
 
-      let sLoc=head.location;
-      const isSkin10Dragon=head.typeId==="minecraft:ender_dragon"&&getSkinId(head)===10;
-      if(head.typeId==="decayed:storm_head"||isSkin10Dragon) sLoc={x:sLoc.x,y:sLoc.y-3,z:sLoc.z};
-      let view=null;
-      try{view=head.getViewDirection();}catch{}
-      if(isSkin10Dragon){try{const vr=dirFromRot(head.getRotation?.());if(Number.isFinite(vr.x)&&Number.isFinite(vr.y)&&Number.isFinite(vr.z)) view=vr;}catch{}}
-      if(!view||!Number.isFinite(view.x)||!Number.isFinite(view.y)||!Number.isFinite(view.z)) view={x:0,y:0,z:1};
+      const isD=isSkin10Dragon(head);
+      const beamLoc=getBeamLoc(head);
+      const view=getBeamDir(head);
       const dim = head.dimension;
 
       // AI
@@ -384,12 +382,12 @@ system.runInterval(() => {
       pullStrength += fr * 0.05;
 
       // cone pull
-      let didPull=false;
-      if (scheduled) {
-        let nearby = [];
-        try { nearby = dim.getEntities({ location: sLoc, maxDistance: cfg.maxDistance }); } catch { nearby = []; }
+      let nearby = [];
+      if(scheduled){try{nearby=dim.getEntities({location:beamLoc,maxDistance:cfg.maxDistance});}catch{nearby=[];}}else nearby=[];
 
-        for (const e of nearby) {
+      let didPull=false;const pulledTick=scheduled?new Set():null;
+
+      for (const e of nearby) {
         if (!e || !e.isValid?.()) continue;
 
         // skip obvious stuff
@@ -401,7 +399,7 @@ system.runInterval(() => {
         }
 
         const el = e.location;
-        const dx = el.x - sLoc.x, dy = el.y - sLoc.y, dz = el.z - sLoc.z;
+        const dx = el.x - beamLoc.x, dy = el.y - beamLoc.y, dz = el.z - beamLoc.z;
         const mag = Math.hypot(dx,dy,dz);
         if (!mag) continue;
 
@@ -423,10 +421,10 @@ system.runInterval(() => {
         // sticky pull: pull to ray and remember for a few ticks
         const m=getPullMap(id);
         const rec=m.get(e.id);
-        const newT=pullToRay(e,sLoc,view,cfg.maxDistance,pullStrength,rec?.t??null);
+        const newT=pullToRay(e,beamLoc,view,cfg.maxDistance,pullStrength,rec?.t??null);
         m.set(e.id,{e,until:tick+PULL_STICK_TICKS,t:newT});
+        pulledTick&&pulledTick.add(e.id);
         didPull=true;
-      }
       }
       if(didPull) markBeamActive(head,tick);
 
@@ -434,27 +432,27 @@ system.runInterval(() => {
       const m=pulledByHead.get(id);
       if(m){
         for(const [eid,rec] of m){
+          if(pulledTick&&pulledTick.has(eid)) continue;
           const e=rec.e;
           if(!e?.isValid?.()) {m.delete(eid);continue;}
           if(tick>=rec.until) {m.delete(eid);continue;}
 
           if(e.dimension.id!==dim.id){m.delete(eid);continue;}
 
-          const el=e.location,dx=el.x-sLoc.x,dy=el.y-sLoc.y,dz=el.z-sLoc.z;
+          const el=e.location,dx=el.x-beamLoc.x,dy=el.y-beamLoc.y,dz=el.z-beamLoc.z;
           if(dx*dx+dy*dy+dz*dz>(cfg.maxDistance*cfg.maxDistance)) {m.delete(eid);continue;}
 
-          rec.t=pullToRay(e,sLoc,view,cfg.maxDistance,pullStrength*0.92,rec.t);
+          rec.t=pullToRay(e,beamLoc,view,cfg.maxDistance,pullStrength*0.92,rec.t);
           rec.until=tick+PULL_STICK_TICKS;
-          didPull=true;
         }
         if(!m.size) pulledByHead.delete(id);
       }
-      if (!scheduled) continue;
 
+      if(!scheduled) continue;
 
       // raycast for world-eater + sound
       let hit = null;
-      try { hit = dim.getBlockFromRay(sLoc, view, { maxDistance: cfg.maxDistance }); }
+      try { hit = dim.getBlockFromRay(beamLoc, view, { maxDistance: cfg.maxDistance }); }
       catch (e) { if (isUnloaded(e)) { targetedBlocks.delete(id); continue; } }
 
       const block = hit?.block;
@@ -464,9 +462,9 @@ system.runInterval(() => {
         triggeredBeams.add(id);
         for (const p of players) {
           if (!p || !p.isValid?.()) continue;
-          const pl = p.location, ddx = pl.x - sLoc.x, ddy = pl.y - sLoc.y, ddz = pl.z - sLoc.z;
+          const pl = p.location, ddx = pl.x - beamLoc.x, ddy = pl.y - beamLoc.y, ddz = pl.z - beamLoc.z;
           if (ddx*ddx + ddy*ddy + ddz*ddz < cfg.soundRadiusSq) {
-            try { p.playSound("mob.wither_storm.tractor_beam.activate", { location: sLoc, volume: 1, pitch: 1 }); } catch {}
+            try { p.playSound("mob.wither_storm.tractor_beam.activate", { location: beamLoc, volume: 1, pitch: 1 }); } catch {}
           }
         }
         system.runTimeout(() => triggeredBeams.delete(id), 80);

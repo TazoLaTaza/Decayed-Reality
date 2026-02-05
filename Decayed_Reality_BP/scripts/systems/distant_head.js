@@ -2,9 +2,9 @@ import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
 
 const SEATS={
-destroyer:[[-14,8.5,12.5],[-2,1,13],[9,7.5,20]], //right center left
+destroyer:[[-14,4.5,16.5],[-2,-2,16],[9,5.5,24 ]], //right center left
 
-huge_destroyer:[[-15,8,9.5],[-1.2,2,12],[10,8,17]], //right center left
+huge_destroyer:[[-14,4.5,13.5],[-2,0,15],[9,6.5,20 ]], //right center left
 
 
 devour:[[-1.4,2,12]], // center

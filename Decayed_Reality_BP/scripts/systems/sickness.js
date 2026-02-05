@@ -83,7 +83,64 @@ system.runInterval(()=>{
   }
 },INTERVAL);
 
-/////////////heads
+
+/////////////heads vbite detect/////////////
+
+let T=0; system.runInterval(()=>T++,1);
+
+// attackerId -> {e,active,until}
+const biteState=new Map();
+
+// area_attack damage_cooldown:2s => 40 ticks; add grace to avoid flicker
+const STOP_GRACE_TICKS=55;
+
+const isStormAttacker=a=>{
+  if(!ok(a)) return false;
+  if(a.typeId==="decayed:storm_head") return true;
+  if(a.typeId==="minecraft:ender_dragon"&&getSkinId(a)===10) return true;
+  return false;
+};
+
+const fireEvt=(e,name)=>{try{e.triggerEvent(name)}catch{}};
+
+world.afterEvents.entityHurt.subscribe(ev=>{
+  const v=ev.hurtEntity; if(!ok(v)) return;
+  if(hasFamily(v,"wither_storm")) return;
+
+  const src=ev.damageSource; if(!src) return;
+  const cause=String(src.cause);
+  if(cause!=="wither") return; // matches your minecraft:area_attack "cause":"wither"
+
+  const a=src.damagingEntity;
+  if(!isStormAttacker(a)) return;
+
+  const id=a.id;
+  let st=biteState.get(id);
+  if(!st){st={e:a,active:false,until:0};biteState.set(id,st);}
+  st.e=a;
+  st.until=T+STOP_GRACE_TICKS;
+
+  if(!st.active){
+    st.active=true;
+    fireEvt(a,"storm_bite");
+  }
+});
+
+// watchdog-safe cleanup + stop detection
+system.runInterval(()=>{
+  for(const [id,st] of biteState){
+    const e=st.e;
+    if(!ok(e)){biteState.delete(id);continue;}
+    if(st.active && T>st.until){
+      st.active=false;
+      fireEvt(e,"storm_bite_off");
+      // optional: keep entry a bit, or delete immediately
+      // biteState.delete(id);
+    }
+  }
+},5);
+
+/////////////heads vortex beam/////////////
 
 const IGNORED=new Set(["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"]);
 

@@ -93,16 +93,16 @@
 				"default": {
 					"transitions": [
 						{
-							"bite": "query.is_shaking&&math.random_integer(0,3)==0"
+							"bite": "query.is_saddled&&math.random_integer(0,3)==0"
 						},
 						{
-							"bite2": "query.is_shaking&&math.random_integer(0,3)==2"
+							"bite2": "query.is_saddled&&math.random_integer(0,3)==2"
 						},
 						{
-							"bite3": "query.is_shaking&&math.random_integer(0,3)==3"
+							"bite3": "query.is_saddled&&math.random_integer(0,3)==3"
 						},
 						{
-							"bite": "query.is_shaking&&math.random_integer(0,3)==1"
+							"bite": "query.is_saddled&&math.random_integer(0,3)==1"
 						}
 					]
 				},
