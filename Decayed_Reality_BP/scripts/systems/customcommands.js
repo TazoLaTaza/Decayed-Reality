@@ -5,7 +5,7 @@ const GROUPS={
     skybox_spawn:["summon decayed:skybox"],
     enderman_batch:["summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~"],
     give_all_blocks:["give @s dirt"],
-    
+
    storm_head_debug_on:["tag @e[family=wither_storm_head] add beam_debug"],
      storm_head_debug_on_closest:["tag @e[family=wither_storm_head,c=1] add beam_debug"],
    storm_head_debug_off:["tag @e[family=wither_storm_head] remove beam_debug"],
@@ -14,6 +14,11 @@ const GROUPS={
    storm_head_spawn_devour:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity_devour"]
   }},
   wither_storm:{creativeOnly:true,cmds:{
+
+    destroyer_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:wither_storm_entity"],
+    play_dead_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:play_dead"],
+    devour_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:decayed:devour_phase1"],
+
     phase4:["event entity @e[family=main_wither_storm,c=1] decayed:phase4"],
     phase4_1:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.1"],
     phase4_2:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.2"],

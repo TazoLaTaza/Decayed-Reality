@@ -164,14 +164,10 @@ function pullToRay(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
   const hd=Math.hypot(hx,hy,hz)||0.000001;
 
   const isP=ent.typeId==="minecraft:player";
-  // make players pull faster
-  if (isP) {
-    try { s *= 1.6; } catch {}
-  }
   const spring=isP?0.42:0.78;           // how fast we recenter when off-ray
-  const maxPerp=isP?0.75:1.35;          // cap of recenter speed
+const maxPerp=isP?1.05:1.35;          // cap of recenter speed
   const yBoost=isP?1.0:1.65;            // vertical recenter boost (fixes "dropping")
-  const reel=isP?0.16:0.36;             // pull along -dir toward head
+const reel=isP?0.26:0.36;           // pull along -dir toward head
   const headMul=isP?0.18:0.40;          // pull straight to head (stability)
   const headLift=isP?1.0:1.45;          // extra vertical bias toward head
 

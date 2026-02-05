@@ -9,7 +9,7 @@ huge_destroyer:[[-14,4.5,13.5],[-2,0,15],[9,6.5,20 ]], //right center left
 
 devour:[[-1.4,2,12]], // center
 
-devour_three:[[-15,7.5,9],[-1.4,2,12],[11.5,6,11]], //right center left
+devour_three:[[-15,7.5,11],[-1.4,2,12],[11.5,6,11]], //right center left
 severed:[[1,-0.5,10.5]],
 severed_three:[[0.7,-2,8],[-4.4,-1.3,6.1],[6,-0.9,6.1]]
 };
