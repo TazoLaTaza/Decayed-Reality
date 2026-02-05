@@ -194,7 +194,7 @@ const ROAM_RADIUS = 125;             // orbit radius inside stop distance
 const ROAM_SPEED = 0.0002;           // tangential speed (reduced for slower orbit)
 const ROAM_RADIAL_CORR = 0.03;      // how strongly it “snaps” back to ROAM_RADIUS
 const MOVE_AMOUNT = 0.26;
-const ROTATION_SPEED = 0.2;        // degrees per tick (much slower rotation)
+const ROTATION_SPEED = 0.02;        // degrees per tick (much slower rotation)
 const PURSUE_TICK_INTERVAL = 1;
 const RAGE_STOP_DISTANCE = 100;
 

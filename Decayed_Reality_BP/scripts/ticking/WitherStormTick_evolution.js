@@ -2,16 +2,19 @@ import { system, world } from "@minecraft/server";
 import { sbGet,sbSet,sbAdd } from "./WitherStormTick_utils.js";
 
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv";
-const O_DD="ws_dd",O_DL="ws_dl",O_PS="ws_ps",O_LH="ws_lh";
+const O_DL="ws_dl",O_PS="ws_ps";
 
-const DRAGON_STAGES=[[855,"decayed:phase4.1"],[1405,"decayed:phase4.2"],[2055,"decayed:phase4.3"],[2705,"decayed:phase4.4"],[3455,"decayed:phase4.5"],[4000,"decayed:phase5"],[5055,"decayed:phase5.1"],[5755,"decayed:phase5.2"],[6055,"decayed:phase5.3"],[6700,"decayed:phase5.4"],[7050,"decayed:phase5.5"]];
-const DEVOUR_STAGES=[[700,"decayed:devour_phase2"],[1800,"decayed:devour_phase3"],[2400,"decayed:devour_phase4"],[3500,"decayed:devour_phase5"],[4000,"decayed:devour_phase6"],[5300,"decayed:devour_phase7"]];
+const DRAGON_STAGES=[[684,"decayed:phase4.1"],[1124,"decayed:phase4.2"],[1644,"decayed:phase4.3"],[2164,"decayed:phase4.4"],[2764,"decayed:phase4.5"],[3200,"decayed:phase5"],[4044,"decayed:phase5.1"],[4604,"decayed:phase5.2"],[4844,"decayed:phase5.3"],[5360,"decayed:phase5.4"],[5640,"decayed:phase5.5"]];
+const DEVOUR_STAGES=[[560,"decayed:devour_phase2"],[1440,"decayed:devour_phase3"],[1920,"decayed:devour_phase4"],[2800,"decayed:devour_phase5"],[3200,"decayed:devour_phase6"],[4240,"decayed:devour_phase7"]];
 const DRAGON_PASSIVE_INTERVAL=400;
 
 const DESTROYER_VMAP={1:"decayed:phase4",2:"decayed:phase4.1",3:"decayed:phase4.2",4:"decayed:phase4.3",5:"decayed:phase4.4",6:"decayed:phase4.5",7:"decayed:phase5",8:"decayed:phase5.1",9:"decayed:phase5.2",10:"decayed:phase5.3",11:"decayed:phase5.4",12:"decayed:phase5.5"};
 const DEVOUR_VMAP={16:"decayed:devour_phase1",17:"decayed:devour_phase2",18:"decayed:devour_phase3",19:"decayed:devour_phase4",20:"decayed:devour_phase5",21:"decayed:devour_phase6",22:"decayed:devour_phase7"};
 
-const VORTEX_HP=[[80,"devour:debris_vortex_level1"],[220,"devour:debris_vortex_level2"],[420,"devour:debris_vortex_level3"],[700,"devour:debris_vortex_level4"],[1050,"devour:debris_vortex_level5"]].map(([hp,ev])=>[hp*100|0,ev]);
+const VORTEX_PCT=[0.08,0.22,0.42,0.70,0.90];
+const VORTEX_EV=["devour:debris_vortex_level1","devour:debris_vortex_level2","devour:debris_vortex_level3","devour:debris_vortex_level4","devour:debris_vortex_level5"];
+const clamp01=v=>v<0?0:v>1?1:v;
+
 
 const hasFam=(e,f)=>{try{const c=e.getComponent("minecraft:type_family");return !!c?.hasTypeFamily?.(f)}catch{return false}};
 const skin=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}};
@@ -101,40 +104,28 @@ export function passiveEvolutionTick(mainStorm){
   applyGrowth(mainStorm,2);
 }
 
-function damageHook(){
-  try{
-    world.afterEvents.entityHurt.subscribe(ev=>{
-      const e=ev.hurtEntity;
-      if(!e?.isValid?.()||e.typeId!=="minecraft:ender_dragon"||!hasFam(e,"main_wither_storm")||skin(e)!==3) return;
-      const d=Math.max(0,Math.round(((ev.damage??0))*100));
-      if(d) sbAdd(e,O_DD,d);
-    });
-  }catch{}
-}
-let _hooked=false;
 export function tickDevourDamageVortex(storm){
-  if(!_hooked){_hooked=true;damageHook()}
   if(!storm?.isValid?.()||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) return;
   const s=skin(storm);
   const prevSkin=sbGet(storm,O_PS);
-  if(prevSkin!==s){
-    sbSet(storm,O_PS,s);
-    sbSet(storm,O_LH,0);
-    if(s!==3){sbSet(storm,O_DD,0);sbSet(storm,O_DL,0)}
-  }
+  if(prevSkin!==s){sbSet(storm,O_PS,s);if(s!==3) sbSet(storm,O_DL,0)}
   if(s!==3) return;
-  const nowHp=hpCenti(storm),last=sbGet(storm,O_LH);
-  if(!last){sbSet(storm,O_LH,nowHp);return}
-  if(nowHp<last) sbAdd(storm,O_DD,last-nowHp);
-  sbSet(storm,O_LH,nowHp);
 
-  const dmg=sbGet(storm,O_DD);
-  let lvl=sbGet(storm,O_DL);
-  while(lvl<5){
-    const [th,ev]=VORTEX_HP[lvl];
-    if(dmg<th) break;
-    lvl++;sbSet(storm,O_DL,lvl);
-    fire(storm,ev);
+  let h;try{h=storm.getComponent("minecraft:health")}catch{return}
+  let cur=0,max=0;
+  try{cur=h.currentValue??0}catch{cur=0}
+  try{max=h.effectiveMax??0}catch{max=0}
+  if(!max) try{max=h.defaultValue??0}catch{max=0}
+  if(!max) max=1000;
+
+  const dmgPct=clamp01(1-(cur/max));
+
+  let lvl=sbGet(storm,O_DL)|0;
+  while(lvl<5 && dmgPct>=VORTEX_PCT[lvl]){
+    lvl++;
+    sbSet(storm,O_DL,lvl);
+    try{storm.addTag(`vortex:l${lvl}`)}catch{}
+    fire(storm,VORTEX_EV[lvl-1]);
   }
 }
 

@@ -10,6 +10,8 @@
 			"animations": {
 				"witherdash": "controller.animation.witherdash",
 				"spawn_cluster": "animation.cluster_summon",
+				"spawn_cluster_phase2": "animation.cluster_summon2",
+				"spawn_cluster_phase3": "animation.cluster_summon3",
 				"tags": "animation.commanded.tags",
 				"glide_right":"animation.wither_commanded_glide.right",
 				"glide_left":"animation.wither_commanded_glide.left"
@@ -28,6 +30,12 @@
 					},
 					{
 						"spawn_cluster": "query.health > 1 && query.variant==1"
+					},
+					{
+						"spawn_cluster_phase2": "query.health > 1 && query.mark_variant>=20"
+					},
+					{
+						"spawn_cluster_phase3": "query.health > 1 && query.mark_variant>=30"
 					}
 				]
 			},

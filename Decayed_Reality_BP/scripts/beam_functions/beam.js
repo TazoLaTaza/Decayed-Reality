@@ -8,7 +8,7 @@ import { getBeamLoc, getBeamDir, isSkin10Dragon, AIM_STORM_HEAD, AIM_DRAGON10 } 
 
 // ---------------- defaults (code truth) ----------------
 const DEF = {
-  shortTicks: 90, longTicks: 120, maxDistance: 130, tickInterval: 2, coneDeg: 4,
+  shortTicks: 15, longTicks: 20, maxDistance: 130, tickInterval: 2, coneDeg: 4,
   baseRadius: 0.5, soundRadius: 40, coneRadiusScale: 0.6,
   pullMul: 1.2, raycastBack: 5,
   pullAggressive: 0.7, pullDefensive: 0.5, pullSiege: 0.4, siegeRadius: 2,
@@ -164,12 +164,13 @@ function pullToRay(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
   const hd=Math.hypot(hx,hy,hz)||0.000001;
 
   const isP=ent.typeId==="minecraft:player";
-  const spring=isP?0.42:0.78;           // how fast we recenter when off-ray
-const maxPerp=isP?1.05:1.35;          // cap of recenter speed
-  const yBoost=isP?1.0:1.65;            // vertical recenter boost (fixes "dropping")
-const reel=isP?0.26:0.36;           // pull along -dir toward head
-  const headMul=isP?0.18:0.40;          // pull straight to head (stability)
-  const headLift=isP?1.0:1.45;          // extra vertical bias toward head
+  // tuned for stronger player pull
+  const spring=isP?0.82:0.78;           // how fast we recenter when off-ray
+  const maxPerp=isP?1.60:1.35;          // cap of recenter speed
+  const yBoost=isP?2.10:1.65;            // vertical recenter boost (fixes "dropping")
+  const reel=isP?0.42:0.36;           // pull along -dir toward head
+  const headMul=isP?0.36:0.40;          // pull straight to head (stability)
+  const headLift=isP?1.25:1.45;          // extra vertical bias toward head
 
   const perpSp=Math.min(maxPerp, pd*spring)*s;
   const vx=(px/pd)*perpSp - dir.x*s*reel + (hx/hd)*s*headMul;

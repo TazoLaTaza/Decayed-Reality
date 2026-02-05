@@ -11,6 +11,29 @@
 				]
 			}
 		},
+		"animation.cluster_summon2": {
+			"animation_length": 0.1,
+			"loop_delay": "math.random(0,0.8)",
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/summon decayed:cluster ~ ~-40 ~",
+					"/summon decayed:cluster ~ ~-40 ~"				
+				]
+			}
+		},
+		"animation.cluster_summon3": {
+			"animation_length": 0.1,
+			"loop_delay": "math.random(0,0.4)",
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/summon decayed:cluster ~ ~-40 ~",
+					"/summon decayed:cluster ~ ~-40 ~",		
+					"/summon decayed:cluster ~ ~-40 ~"		
+				]
+			}
+		},
 		"animation.flesh_deposit.fall": {
 			"animation_length": 10,
 			"loop": false,

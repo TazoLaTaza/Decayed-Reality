@@ -1,13 +1,21 @@
 import { system, world } from "@minecraft/server";
-import { cache } from "../systems/cache";
-import { StormAI } from "../systems/stormAI";
+import { cache } from "../systems/cache.js";
+import { StormAI } from "../systems/stormAI.js";
 
 const SB=world.scoreboard,O_SG="ws_sg",O_SV="ws_sv";
 const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}return o};
 const get=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 const set=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
 
-const CFG={TICK:2,PULL_RANGE:0,ABSORB_R:4,ABSORB_Y:12,PULL_STEP:0.85,PULL_Y_CLAMP:1.1,SWIRL:0.12,SWIRL_SPEED:0.25,MAX_CLUSTERS:18};
+const CFG={
+  TICK:2,
+  SCAN_R:10,          // how far we LOOK for clusters near the commanded wither (was 0 indirectly)
+  ABSORB_R:4,         // XZ radius for absorption
+  ABSORB_Y:14,        // vertical tolerance for absorption
+  MAX_ABSORB:20,      // max clusters absorbed per tick
+  REQUIRE_SHEARED:false, // set true if you want ONLY sheared clusters to count
+  STRICT_SHEARED_VALUE:true
+};
 
 const STAGES=[
   [2,"decayed:stage0.1"],[4,"decayed:stage0.2"],[6,"decayed:stage0.3"],[8,"decayed:stage0.4"],
@@ -18,9 +26,9 @@ const STAGES=[
   [150,"decayed:stage1.6"],[157,"decayed:stage1.7"],[171,"decayed:stage1.8"],[179,"decayed:stage1.9"],
   [193,"decayed:stage2.0"],[200,"decayed:stage2.1"],[206,"decayed:stage2.2"],[211,"decayed:stage2.3"],[216,"decayed:stage2.4"],
   [220,"decayed:stage2.5"],[224,"decayed:stage2.6"],[229,"decayed:stage2.7"],[233,"decayed:stage2.8"],[237,"decayed:stage2.8"],
-  [241,"decayed:stage2.9"],[246,"decayed:stage3.0"],[249,"decayed:stage3.1"],[251,"decayed:stage3.2"],[256,"decayed:stage3.3"],
-  [260,"decayed:stage3.4"],[263,"decayed:stage3.5"],[266,"decayed:stage3.6"],[269,"decayed:stage3.7"],[271,"decayed:stage3.8"],[274,"decayed:stage3.8"],
-  [279,"decayed:stage3.9"],[283,"decayed:destroyer_stage"]
+  [241,"decayed:stage2.9"],[246,"decayed:stage3.0"],[249,"decayed:stage3.1"],[302,"decayed:stage3.2"],[352,"decayed:stage3.3"],
+  [420,"decayed:stage3.4"],[476,"decayed:stage3.5"],[532,"decayed:stage3.6"],[588,"decayed:stage3.7"],[642,"decayed:stage3.8"],[698,"decayed:stage3.8"],
+  [738,"decayed:stage3.9"],[756,"decayed:destroyer_stage"]
 ];
 
 const lastEventFromGrowth=g=>{let last=null;for(const [l,ev] of STAGES){if(g>=l) last=ev;else break}return last};
@@ -44,15 +52,15 @@ const eventFromMarkVariant=mv=>{
 const fireEvent=(e,ev)=>{if(!e||!ev) return;try{e.triggerEvent(ev);return}catch{}try{e.runCommandAsync?.(`event entity @s ${ev}`)}catch{}};
 
 const isSheared=e=>{
+  if(!CFG.REQUIRE_SHEARED) return true;
   let c=null;try{c=e.getComponent("minecraft:is_sheared")}catch{}
   if(!c) return false;
-  if(typeof c.value==="boolean") return c.value;
-  if(typeof c.isSheared==="boolean") return c.isSheared;
-  return true;
+  if(typeof c.value==="boolean") return c.value===true;
+  if(typeof c.isSheared==="boolean") return c.isSheared===true;
+  return CFG.STRICT_SHEARED_VALUE?false:true;
 };
 
 const mismatch=new Map();
-
 function syncVisualAndInternal(w){
   const mv=getMarkVariant(w),prevMv=get(w,O_SV);
   if(mv!==prevMv){
@@ -77,46 +85,44 @@ function feedCommanded(w,points=1){
   if(prev<283&&next>=283) try{w.dimension.spawnEntity("decayed:wither_storm",w.location)}catch{}
 }
 
-function pullAndConsumeClusters(w){
-  const dim=w.dimension;
-  const c={x:w.location.x,y:w.location.y+1,z:w.location.z};
-  const r2=CFG.ABSORB_R*CFG.ABSORB_R;
-  let list=[];
-  try{list=dim.getEntities({type:"decayed:cluster",location:c,maxDistance:CFG.PULL_RANGE})}catch{return;}
-  if(!list?.length) return;
+function getNearbyClusters(dim,center){
+  const r=CFG.SCAN_R,r2=r*r;
+  const cached=cache.shakingClusters;
+  if(cached?.length){
+    const out=[];
+    for(const c of cached){
+      if(!c?.isValid?.()||c.dimension.id!==dim.id) continue;
+      const p=c.location,dx=p.x-center.x,dy=p.y-center.y,dz=p.z-center.z;
+      if(dx*dx+dy*dy+dz*dz<=r2) out.push(c);
+    }
+    return out;
+  }
+  try{return dim.getEntities({type:"decayed:cluster",location:center,maxDistance:r})}catch{return []}
+}
 
-  let n=0,tt=system.currentTick*CFG.SWIRL_SPEED;
+function absorbClusters(w){
+  const dim=w.dimension;
+  const c={x:w.location.x,y:w.location.y-0.5,z:w.location.z};
+  const r2=CFG.ABSORB_R*CFG.ABSORB_R;
+  const list=getNearbyClusters(dim,c);
+  if(!list.length) return;
+
+  let eaten=0;
   for(const cl of list){
-    if(!cl?.isValid?.()||cl.hasTag?.("cluster_child")) continue;
+    if(!cl?.isValid?.()) continue;
     if(!isSheared(cl)) continue;
 
     const p=cl.location;
     const dx=c.x-p.x,dy=c.y-p.y,dz=c.z-p.z;
-    const d2xz=dx*dx+dz*dz;
+    if(dx*dx+dz*dz>r2||Math.abs(dy)>CFG.ABSORB_Y) continue;
 
-    if(d2xz<=r2&&Math.abs(dy)<=CFG.ABSORB_Y){
-      try{cl.remove()}catch{}
+    let ok=false;
+    try{cl.remove();ok=true}catch{}
+    if(!ok) try{cl.runCommandAsync?.("kill @s");ok=true}catch{}
+    if(ok){
       feedCommanded(w,1);
-      if(++n>=CFG.MAX_CLUSTERS) return;
-      continue;
+      if(++eaten>=CFG.MAX_ABSORB) return;
     }
-
-    const d2=d2xz+dy*dy;
-    const dist=Math.sqrt(d2);
-    if(!dist) continue;
-
-    let step=CFG.PULL_STEP;
-    if(Math.sqrt(d2xz)-step<CFG.ABSORB_R) step=Math.max(0,Math.sqrt(d2xz)-CFG.ABSORB_R);
-    if(step<=0) continue;
-
-    const nx=dx/dist,ny=dy/dist,nz=dz/dist;
-    const sx=-nz,sz=nx;
-    const swirl=CFG.SWIRL*Math.sin(tt+(cl.id?.length??0));
-    const mx=nx*step+sx*swirl;
-    const my=Math.max(-CFG.PULL_Y_CLAMP,Math.min(CFG.PULL_Y_CLAMP,ny*step));
-    const mz=nz*step+sz*swirl;
-    try{cl.teleport({x:p.x+mx,y:p.y+my,z:p.z+mz},{keepVelocity:false})}catch{}
-    if(++n>=CFG.MAX_CLUSTERS) return;
   }
 }
 
@@ -135,6 +141,6 @@ system.runInterval(()=>{
     if(!w?.isValid?.()) continue;
     syncVisualAndInternal(w);
     try{StormAI.update(w)}catch{}
-    pullAndConsumeClusters(w);
+    absorbClusters(w);
   }
 },CFG.TICK);
