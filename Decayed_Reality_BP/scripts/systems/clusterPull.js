@@ -36,6 +36,14 @@ const CFG = {
   DIRECT_PULL_HEIGHT: 8,
   DIRECT_PULL_SPEED: 0.22,
   DIRECT_PULL_Y_CLAMP: 0.15,
+
+  AVOID_BLOCKS: true,
+  AVOID_EVERY: 2,
+  AVOID_RAY_DIST: 1.6,
+  AVOID_SLOW_XZ: 0.22,
+  AVOID_LIFT: 0.12,
+  UNSTUCK_LIFT: 0.22,
+  UNSTUCK_SCAN: 3,
 };
 
 // Soft-slow pull: tags/types listed here will be pulled at reduced strength
@@ -65,6 +73,46 @@ function pseudoAngleFromId(id) {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
   return ((h >>> 0) / 0xffffffff) * Math.PI * 2;
+
+}
+
+
+const PASSABLE=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:structure_void"]);
+const hash32=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h>>>0;};
+const isSolidAt=(dim,p)=>{try{const b=dim.getBlock({x:Math.floor(p.x),y:Math.floor(p.y),z:Math.floor(p.z)});return !!b&&!PASSABLE.has(b.typeId);}catch{return false;}};
+const raySolid=(dim,from,dir,dist)=>{
+  try{
+    const hit=dim.getBlockFromRay(from,dir,{maxDistance:dist,includeLiquidBlocks:false,includePassableBlocks:false});
+    const b=hit?.block;
+    return !!b&&!PASSABLE.has(b.typeId);
+  }catch{return false;}
+};
+function avoidBlocks(dim,ent,pos,imp,dirTo,dist,heavy){
+  if(!CFG.AVOID_BLOCKS) return imp;
+  const tick=system.currentTick;
+  const every=heavy?Math.max(2,CFG.AVOID_EVERY|0):1;
+  if(((tick+(hash32(ent.id)&3))%every)!==0) return imp;
+
+  if(isSolidAt(dim,{x:pos.x,y:pos.y+0.2,z:pos.z})){
+    imp.y=Math.max(imp.y,CFG.UNSTUCK_LIFT);
+    imp.x*=0.65;imp.z*=0.65;
+    return imp;
+  }
+
+  const hx=imp.x,hz=imp.z,hl=Math.hypot(hx,hz);
+  if(hl<0.02) return imp;
+
+  const f={x:pos.x,y:pos.y+0.6,z:pos.z};
+  const hdir={x:hx/hl,y:0,z:hz/hl};
+  const check=Math.min(2.6,Math.max(0.9,(CFG.AVOID_RAY_DIST||1.6)+(hl*6)));
+  if(!raySolid(dim,f,hdir,check)) return imp;
+
+  imp.x*=CFG.AVOID_SLOW_XZ;imp.z*=CFG.AVOID_SLOW_XZ;
+  imp.y=Math.max(imp.y,CFG.AVOID_LIFT+Math.min(0.12,Math.abs((dirTo?.y||0))*0.06));
+
+  const a=pseudoAngleFromId(ent.id)+tick*0.17;
+  imp.x+=Math.cos(a)*0.03;imp.z+=Math.sin(a)*0.03;
+  return imp;
 }
 
 function isSheared(ent) {
@@ -220,7 +268,14 @@ system.runInterval(() => {
           if (CFG.REQUIRE_SHEARED && !isSheared(leader)) continue;
           try {
             const l = leader.location, o = rel.offset;
-            c.teleport({ x: l.x + o.x, y: l.y + o.y, z: l.z + o.z }, { keepVelocity: false });
+            {
+            let tx=l.x+o.x,ty=l.y+o.y,tz=l.z+o.z;
+            for(let i=0;i<(CFG.UNSTUCK_SCAN|0);i++){
+              if(!isSolidAt(dim,{x:tx,y:ty+0.2,z:tz})) break;
+              ty+=1;
+            }
+            c.teleport({ x: tx, y: ty, z: tz }, { keepVelocity: false });
+          }
             c.clearVelocity?.();
           } catch {}
           continue;
@@ -279,7 +334,8 @@ system.runInterval(() => {
         }
       } catch {}
 
-      try { c.applyImpulse(imp); } catch {}
+  imp=avoidBlocks(dim,c,p,imp,full,dist,count>40);
+    try { c.applyImpulse(imp); } catch {}
       continue;
     }
 

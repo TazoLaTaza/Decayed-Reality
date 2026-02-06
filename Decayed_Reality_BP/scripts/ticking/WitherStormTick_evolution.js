@@ -4,9 +4,9 @@ import { sbGet,sbSet,sbAdd } from "./WitherStormTick_utils.js";
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv";
 const O_DL="ws_dl",O_PS="ws_ps";
 
-const DRAGON_STAGES=[[684,"decayed:phase4.1"],[1124,"decayed:phase4.2"],[1644,"decayed:phase4.3"],[2164,"decayed:phase4.4"],[2764,"decayed:phase4.5"],[3200,"decayed:phase5"],[4044,"decayed:phase5.1"],[4604,"decayed:phase5.2"],[4844,"decayed:phase5.3"],[5360,"decayed:phase5.4"],[5640,"decayed:phase5.5"]];
+const DRAGON_STAGES=[[831,"decayed:phase4.1"],[1323,"decayed:phase4.2"],[1859,"decayed:phase4.3"],[2195,"decayed:phase4.4"],[2875,"decayed:phase4.5"],[3260,"decayed:phase5"],[3779,"decayed:phase5.1"],[4287,"decayed:phase5.2"],[4919,"decayed:phase5.3"],[5348,"decayed:phase5.4"],[6152,"decayed:phase5.5"]];
 const DEVOUR_STAGES=[[560,"decayed:devour_phase2"],[1440,"decayed:devour_phase3"],[1920,"decayed:devour_phase4"],[2800,"decayed:devour_phase5"],[3200,"decayed:devour_phase6"],[4240,"decayed:devour_phase7"]];
-const DRAGON_PASSIVE_INTERVAL=400;
+const DRAGON_PASSIVE_INTERVAL=720;
 
 const DESTROYER_VMAP={1:"decayed:phase4",2:"decayed:phase4.1",3:"decayed:phase4.2",4:"decayed:phase4.3",5:"decayed:phase4.4",6:"decayed:phase4.5",7:"decayed:phase5",8:"decayed:phase5.1",9:"decayed:phase5.2",10:"decayed:phase5.3",11:"decayed:phase5.4",12:"decayed:phase5.5"};
 const DEVOUR_VMAP={16:"decayed:devour_phase1",17:"decayed:devour_phase2",18:"decayed:devour_phase3",19:"decayed:devour_phase4",20:"decayed:devour_phase5",21:"decayed:devour_phase6",22:"decayed:devour_phase7"};

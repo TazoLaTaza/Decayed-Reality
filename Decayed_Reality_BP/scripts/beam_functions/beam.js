@@ -43,6 +43,34 @@ function isImmunePlayer(ent){
   return false;
 }
 
+const _tagCache=new Map(); // id -> {t,a}
+const tagsOf=e=>{
+  if(!e?.isValid?.()) return [];
+  const id=e.id,t=system.currentTick,r=_tagCache.get(id);
+  if(r&&r.t===t) return r.a;
+  let a=[]; try{a=e.getTags?.()??[]}catch{a=[]}
+  _tagCache.set(id,{t,a});
+  return a;
+};
+const hasTagStrict=(e,tag)=>{
+  if(!tag) return false;
+  const a=tagsOf(e);
+  for(let i=0;i<a.length;i++) if(a[i]===tag) return true;
+  return false;
+};
+const addTagStrict=(e,tag)=>{
+  if(!e?.isValid?.()||!tag) return false;
+  try{e.addTag(tag)}catch{}
+  _tagCache.delete(e.id);
+  return hasTagStrict(e,tag);
+};
+const removeTagStrict=(e,tag)=>{
+  if(!e?.isValid?.()||!tag) return false;
+  try{e.removeTag(tag)}catch{}
+  _tagCache.delete(e.id);
+  return !hasTagStrict(e,tag);
+};
+
 // precomputed sphere offsets (max radius 8), center-out
 const MAX_PRECOMP_RADIUS = 8, SPHERE_OFFSETS = [];
 for (let x=-MAX_PRECOMP_RADIUS;x<=MAX_PRECOMP_RADIUS;x++)
@@ -63,13 +91,13 @@ function markBeamActive(h,tick){
   const rec=beamActive.get(id);
   if(rec){rec.e=h;rec.until=until;}
   else beamActive.set(id,{e:h,until});
-  try{ if(!h.hasTag?.("ws_beam_active")) h.addTag("ws_beam_active"); }catch{}
+  addTagStrict(h,"ws_beam_active");
 }
 function cleanupBeamActive(tick){
   for(const [id,rec] of beamActive){
     const e=rec.e;
     if(tick<rec.until&&e?.isValid?.()) continue;
-    try{ if(e?.isValid?.()) e.removeTag("ws_beam_active"); }catch{}
+    removeTagStrict(e,"ws_beam_active");
     beamActive.delete(id);
   }
 }
@@ -390,7 +418,7 @@ system.runInterval(() => {
       }
 
       // disabled states
-      if (head.hasComponent("minecraft:is_sheared") || (isCmd && head.hasTag("disabled_beam"))) {
+      if (head.hasComponent("minecraft:is_sheared") || (isCmd && hasTagStrict(head,"disabled_beam"))) {
         targetedBlocks.delete(id); triggeredBeams.delete(id);
         continue;
       }

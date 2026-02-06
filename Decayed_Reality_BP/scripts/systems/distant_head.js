@@ -1,19 +1,7 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
 
-const SEATS={
-destroyer:[[-14,4.5,16.5],[-2,-2,16],[9,5.5,24 ]], //right center left
-
-huge_destroyer:[[-14,4.5,13.5],[-2,0,15],[9,6.5,20 ]], //right center left
-
-
-devour:[[-1.4,2,12]], // center
-
-devour_three:[[-15,7.5,11],[-1.4,2,12],[11.5,6,11]], //right center left
-severed:[[1,-0.5,10.5]],
-severed_three:[[0.7,-2,8],[-4.4,-1.3,6.1],[6,-0.9,6.1]]
-};
-
+const SEATS={destroyer:[[-15,5.5,14.5],[-1.2,-0.5,15],[10,4.5,22]],huge_destroyer:[[-15,6,10.5],[-1.2,-0.5,13],[10,5.5,17]],devour:[[-1.4,2,12]],devour_three:[[-12,8,24],[-1.4,2,17],[9,7,27]],severed:[[1,-0.5,10.5]],severed_three:[[-9,7,19],[1,-0.5,14.5],[6,6,23]]};
 const CFG={MAX_HEADS:3,ACQ_D2:512*512,KEEP_D2:256*256,HELP_D2:180*180,LOCK_YAW:85,LOCK_YAW_SEVERED:22,PITCH_CLAMP:65,PITCH_UP_SEVERED:-6,PITCH_DOWN_SEVERED:78,IDLE_PITCH:55,IDLE_SWAY:35,IDLE_SWAY_SEVERED:14,IDLE_PERIOD:160,ROT_SMOOTH:0.25,POS_SMOOTH:0.55,POS_SNAP_D2:36};
 const BEAM_DRAGON_SKIN=10;
 
@@ -43,10 +31,41 @@ function localToWorld(origin,rot,off){
 
 function getSkinId(e){try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}}
 function hasFamily(e,f){try{const c=e.getComponent("minecraft:type_family");return !!c&&c.hasTypeFamily(f)}catch{return false}}
-function isSheared(e){try{return !!e.getComponent("minecraft:is_sheared")}catch{return false}}
-function hasTag(e,t){try{return !!e.hasTag?.(t)}catch{return false}}
+function isSheared(e){if(!e) return false;let c=null;try{c=e.getComponent("minecraft:is_sheared");}catch{}if(!c) return false;const v=c.value;if(typeof v==="boolean") return v;const s=c.isSheared;if(typeof s==="boolean") return s;return true}
+function hasTag(e,t){
+  if(!e||!t) return false;
+  let a=[]; try{a=e.getTags?.()??[]}catch{return false}
+  for(let i=0;i<a.length;i++) if(a[i]===t) return true;
+  return false;
+}
 
-function phaseOf(storm){try{return storm.getProperty("decayed:storm_phases")}catch{return "phase4"}}
+function isRideHead(e){
+  if(!ok(e)) return false;
+  if(e.typeId==="decayed:storm_head") return true;
+  if(e.typeId!=="minecraft:ender_dragon") return false;
+  if(getSkinId(e)===BEAM_DRAGON_SKIN) return true;
+  if(hasTag(e,"dragon_head")||hasTag(e,"dragon_head_s_l")||hasTag(e,"dragon_head_s_r")) return true;
+  return hasFamily(e,"wither_storm_head");
+}
+
+function headGroup(h){
+  if(hasTag(h,"dragon_head_s_l")) return "s_l";
+  if(hasTag(h,"dragon_head_s_r")) return "s_r";
+  if(h.typeId==="decayed:storm_head"||hasTag(h,"dragon_head")) return "main";
+  if(h.typeId==="minecraft:ender_dragon"&&getSkinId(h)===BEAM_DRAGON_SKIN) return "main";
+  return "main";
+}
+function stormGroup(s){
+  if(hasTag(s,"s_l")) return "s_l";
+  if(hasTag(s,"s_r")) return "s_r";
+  return hasFamily(s,"main_wither_storm")?"main":"";
+}
+
+function phaseOf(storm){
+  if(hasTag(storm,"s_l")) return "severed_left";
+  if(hasTag(storm,"s_r")) return "severed_right";
+  try{return storm.getProperty("decayed:storm_phases")}catch{return "phase4"}
+}
 function isSeveredPhase(phase){return phase==="severed_left"||phase==="severed_right"}
 
 function seatSetFor(storm,phase,headCount){
@@ -62,23 +81,21 @@ function nearestHelper(storm,isLeft){
   for(const h of list){if(!ok(h)||h.dimension.id!==storm.dimension.id) continue;const dd=d2(h.location,storm.location);if(dd<bd){bd=dd;best=h;}}
   if(best&&bd<=CFG.HELP_D2) return best;
 
-  const wants=isLeft?["s_l2","s_l"]:["s_r2","s_r"];
-  let ents=[];
-  for(const t of wants){try{const q=storm.dimension.getEntities({tags:[t],location:storm.location,maxDistance:200});if(q?.length){ents=q;break}}catch{}}
-  if(!ents?.length){try{ents=storm.dimension.getEntities({type:"decayed:direction_helper",location:storm.location,maxDistance:200});}catch{return null}}
+  let ents=[];try{ents=storm.dimension.getEntities({type:"decayed:direction_helper",location:storm.location,maxDistance:200});}catch{return null}
+  const need=isLeft?"s_l":"s_r";
   best=null;bd=Infinity;
   for(const e of ents){
     if(!ok(e)) continue;
-    let hit=false;
-    for(const t of wants){try{if(e.hasTag?.(t)){hit=true;break}}catch{}if(!hit)try{if(e.nameTag===t){hit=true;break}}catch{}}
+    let hit=false;try{hit=e.hasTag?.(need)}catch{}
+    if(!hit){try{hit=(e.nameTag===need)}catch{}}
     if(!hit) continue;
     const dd=d2(e.location,storm.location);
     if(dd<bd){bd=dd;best=e;}
   }
   return best&&bd<=CFG.HELP_D2?best:null;
 }
-
 function anchorFor(storm,phase){
+  if(hasTag(storm,"s_l")||hasTag(storm,"s_r")) return storm;
   if(phase==="severed_left") return nearestHelper(storm,true)||storm;
   if(phase==="severed_right") return nearestHelper(storm,false)||storm;
   return storm;
@@ -86,17 +103,12 @@ function anchorFor(storm,phase){
 
 function currentStorms(){
   const out=[];
-  for(const s of cache.dragons||[]){if(!ok(s)||s.typeId!=="minecraft:ender_dragon") continue;if(!hasFamily(s,"main_wither_storm")) continue;out.push(s);}
+  for(const s of cache.dragons||[]){
+    if(!ok(s)||s.typeId!=="minecraft:ender_dragon") continue;
+    if(isRideHead(s)&&!hasFamily(s,"main_wither_storm")) continue;
+    if(hasFamily(s,"main_wither_storm")||hasTag(s,"s_l")||hasTag(s,"s_r")) out.push(s);
+  }
   return out;
-}
-
-function isRideHead(e){
-  if(!ok(e)) return false;
-  if(e.typeId==="decayed:storm_head") return true;
-  if(e.typeId!=="minecraft:ender_dragon") return false;
-  if(getSkinId(e)===BEAM_DRAGON_SKIN) return true;
-  if(hasTag(e,"dragon_head")||hasTag(e,"dragon_head_s_l")||hasTag(e,"dragon_head_s_r")) return true;
-  return hasFamily(e,"wither_storm_head");
 }
 
 function currentHeads(){
@@ -109,14 +121,25 @@ function currentHeads(){
 function bindHeads(heads,storms){
   const stormsById=new Map(storms.map(s=>[s.id,s]));
   const alive=new Set(heads.map(h=>h.id));
-  for(const hid of [...headToStorm.keys()]) if(!alive.has(hid)) headToStorm.delete(hid);
+  for(const hid of [...headToStorm.keys()]){
+    if(alive.has(hid)) continue;
+    headToStorm.delete(hid);
+    rotState.delete(hid);posState.delete(hid);idleState.delete(hid);
+  }
 
   for(const h of heads){
+    const g=headGroup(h);
     let sid=headToStorm.get(h.id),s=sid?stormsById.get(sid):null;
-    if(s){if(h.dimension.id!==s.dimension.id||d2(h.location,s.location)>CFG.KEEP_D2) s=null;}
+    if(s){
+      if(h.dimension.id!==s.dimension.id||stormGroup(s)!==g||d2(h.location,s.location)>CFG.KEEP_D2) s=null;
+    }
     if(!s){
       let best=null,bd=Infinity;
-      for(const st of storms){if(h.dimension.id!==st.dimension.id) continue;const dd=d2(h.location,st.location);if(dd<bd){bd=dd;best=st;}}
+      for(const st of storms){
+        if(stormGroup(st)!==g||h.dimension.id!==st.dimension.id) continue;
+        const dd=d2(h.location,st.location);
+        if(dd<bd){bd=dd;best=st;}
+      }
       if(best&&bd<=CFG.ACQ_D2) headToStorm.set(h.id,best.id); else headToStorm.delete(h.id);
     }
   }
@@ -209,14 +232,11 @@ function tick(){
 
     let sRot={x:0,y:0};try{sRot=s.getRotation()}catch{}
     const slots=stormToSeats.get(sid)||[];
-    const boundIds=[...headToStorm.entries()].filter(e=>e[1]===sid).map(e=>e[0]);
-    const seats=seatSetFor(s,phase,boundIds.length);
-
+    const seats=seatSetFor(s,phase,slots.filter(Boolean).length);
     const origin=anchor.location,anchorYaw=sRot.y;
-    for(let i=0;i<seats.length&&i<CFG.MAX_HEADS;i++) {
+    for(let i=0;i<seats.length&&i<CFG.MAX_HEADS;i++){
       const hid=slots[i];if(!hid) continue;
       const h=headsById.get(hid);if(!h||!ok(h)||h.dimension.id!==s.dimension.id) continue;
-
       const target=localToWorld(origin,sRot,seats[i]);
       const sm=smoothPos(hid,h.location,target);
       const rot=computeRotation(hid,h,anchorYaw,isSev,phase,now,sm.snap);
@@ -230,8 +250,9 @@ function stop(){if(run===-1) return;system.clearRun(run);run=-1;}
 function startProbe(){
   if(probe!==-1) return;
   probe=system.runInterval(()=>{
-    if((cache.dragons||[]).some(d=>ok(d)&&d.typeId==="minecraft:ender_dragon"&&hasFamily(d,"main_wither_storm"))){
-      system.clearRun(probe);probe=-1;start();
+    for(const d of cache.dragons||[]){
+      if(!ok(d)||d.typeId!=="minecraft:ender_dragon") continue;
+      if((hasFamily(d,"main_wither_storm")||hasTag(d,"s_l")||hasTag(d,"s_r"))&&!isRideHead(d)){system.clearRun(probe);probe=-1;start();return;}
     }
   },1);
 }

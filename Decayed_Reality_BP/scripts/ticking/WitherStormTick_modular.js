@@ -7,21 +7,13 @@ import { consumeClustersForMainStorm,passiveEvolutionTick,tickDevourDamageVortex
 const overworld=world.getDimension("overworld");
 const TICK_INTERVAL=3;
 const EXPECTED=TICK_INTERVAL*50,LAG=EXPECTED+25,TEN_MIN=10*60*1000;
-let last=Date.now(),lastLag=0,cachedMain=null;
+let last=Date.now(),cachedMain=null;
 
 const hasFam=(e,f)=>{try{const c=e.getComponent("minecraft:type_family");return !!c?.hasTypeFamily?.(f)}catch{return false}};
 
-const runLag=()=>{
-  const now=Date.now();
-  if(now-lastLag<30_000) return;
-  lastLag=now;
-  try{overworld.runCommandAsync("function lag")}catch{}
-};
-
 system.runInterval(()=>{
   const now=Date.now(),dt=now-last;last=now;
-  if(dt>LAG) runLag();
-  if(now-lastLag>=TEN_MIN) runLag();
+  // removed runLag handling (was causing ReferenceError)
 
   if(!cachedMain||!cachedMain.isValid?.()) cachedMain=(cache.dragons||[]).find(d=>hasFam(d,"main_wither_storm"))||null;
   const main=cachedMain;

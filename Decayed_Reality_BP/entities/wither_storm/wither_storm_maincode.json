@@ -13,6 +13,7 @@
         "playdead_c": "controller.animation.wither_storm.playdead",
         "playdead": "animation.witherstorm.playdead",
         "wakeup": "animation.witherstorm.wakeup",
+        "cluster_clear": "animation.cluster_clear",
         "devour_head_spawn": "animation.witherstorm.devour_head_spawn"
       },
       "scripts": {
@@ -22,6 +23,9 @@
           },
           {
             "storm_death": "!query.is_alive"
+          },
+          {
+            "cluster_clear": "query.is_alive"
           },
           {
             "star_drop": "!query.is_alive && !query.variant == 14 || !query.variant == 15"
