@@ -200,9 +200,9 @@
       "bite": {
         "minecraft:area_attack": {
           "damage_per_tick": 10,
-          "damage_range": 5,
+          "damage_range": 7,
           "play_attack_sound": false,
-          "damage_cooldown": 2,
+          "damage_cooldown": 1,
           "entity_filter": [
                   {
                     "any_of": [

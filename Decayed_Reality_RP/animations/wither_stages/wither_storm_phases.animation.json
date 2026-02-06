@@ -48,15 +48,6 @@
 				},
 				"phase_5.5": {
 					"scale": 0
-				},
-				"vortex3": {
-					"scale": 0
-				},
-				"vortex4": {
-					"scale": 0
-				},
-				"vortex5": {
-					"scale": 0
 				}
 			}
 		},
@@ -107,15 +98,6 @@
 				},
 				"phase_4.1": {
 					"position": [0, -8, 0]
-				},
-				"vortex3": {
-					"scale": 0
-				},
-				"vortex4": {
-					"scale": 0
-				},
-				"vortex5": {
-					"scale": 0
 				}
 			}
 		},
@@ -171,15 +153,6 @@
 					"scale": 0
 				},
 				"phase_5.5": {
-					"scale": 0
-				},
-				"vortex3": {
-					"scale": 0
-				},
-				"vortex4": {
-					"scale": 0
-				},
-				"vortex5": {
 					"scale": 0
 				}
 			}
@@ -238,15 +211,6 @@
 					"scale": 0
 				},
 				"phase_5.5": {
-					"scale": 0
-				},
-				"vortex3": {
-					"scale": 0
-				},
-				"vortex4": {
-					"scale": 0
-				},
-				"vortex5": {
 					"scale": 0
 				}
 			}
@@ -319,12 +283,6 @@
 				},
 				"phase_5.5": {
 					"scale": 0
-				},
-				"vortex4": {
-					"scale": 0
-				},
-				"vortex5": {
-					"scale": 0
 				}
 			}
 		},
@@ -396,12 +354,6 @@
 				},
 				"phase_5.5": {
 					"scale": 0
-				},
-				"vortex4": {
-					"scale": 0
-				},
-				"vortex5": {
-					"scale": 0
 				}
 			}
 		},
@@ -448,12 +400,6 @@
 					"scale": 0
 				},
 				"phase_5.5": {
-					"scale": 0
-				},
-				"vortex4": {
-					"scale": 0
-				},
-				"vortex5": {
 					"scale": 0
 				}
 			}
@@ -508,12 +454,6 @@
 				},
 				"phase_5.1": {
 					"position": [98, 0, -159]
-				},
-				"vortex4": {
-					"scale": 0
-				},
-				"vortex5": {
-					"scale": 0
 				}
 			}
 		},
@@ -567,9 +507,6 @@
 				},
 				"phase_5.1": {
 					"position": [156, 0, 0]
-				},
-				"vortex5": {
-					"scale": 0
 				}
 			}
 		},
@@ -620,9 +557,6 @@
 					"scale": 0
 				},
 				"phase_5.5": {
-					"scale": 0
-				},
-				"vortex5": {
 					"scale": 0
 				}
 			}

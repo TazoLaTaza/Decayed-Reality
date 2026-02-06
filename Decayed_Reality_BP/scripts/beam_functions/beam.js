@@ -34,6 +34,15 @@ function beamEntitySlowFactor(ent) {
   return 1;
 }
 
+function isImmunePlayer(ent){
+  if(!ent||ent.typeId!=="minecraft:player") return false;
+  try{
+    const gm=ent.getGameMode?.();
+    return gm===GameMode.creative||gm===GameMode.spectator;
+  }catch{}
+  return false;
+}
+
 // precomputed sphere offsets (max radius 8), center-out
 const MAX_PRECOMP_RADIUS = 8, SPHERE_OFFSETS = [];
 for (let x=-MAX_PRECOMP_RADIUS;x<=MAX_PRECOMP_RADIUS;x++)
@@ -437,12 +446,7 @@ system.runInterval(() => {
         const maxLateral = cfg.baseRadius + Math.tan((cfg.coneDeg*Math.PI)/180) * mag * (cfg.coneRadiusScale ?? 0.6);
         if (lateral > maxLateral) continue;
 
-        if (tid === "minecraft:player") {
-          try {
-            const gm = e.getGameMode?.();
-            if (gm === GameMode.creative || gm === GameMode.spectator) continue;
-          } catch {}
-        }
+        if (isImmunePlayer(e)) continue;
         // sticky pull: pull to ray and remember for a few ticks
         const m=getPullMap(id);
         const rec=m.get(e.id);
@@ -460,6 +464,7 @@ system.runInterval(() => {
           if(pulledTick&&pulledTick.has(eid)) continue;
           const e=rec.e;
           if(!e?.isValid?.()) {m.delete(eid);continue;}
+          if(isImmunePlayer(e)){m.delete(eid);continue;}
           if(tick>=rec.until) {m.delete(eid);continue;}
 
           if(e.dimension.id!==dim.id){m.delete(eid);continue;}
