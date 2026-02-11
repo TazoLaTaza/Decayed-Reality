@@ -395,8 +395,7 @@
 				},
 				"add": {
 					"component_groups": [
-						"minecraft:enderman_storm_hatred",
-						"minecraft:enderman_angry"
+						"minecraft:enderman_storm_hatred"
 					]
 				},
 				"queue_command": {

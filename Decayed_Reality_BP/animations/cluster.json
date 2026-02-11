@@ -2,7 +2,7 @@
 	"format_version": "1.10.0",
 	"animations": {
 		"animation.cluster_summon": {
-			"animation_length": 0.1,
+			"animation_length": 0.3,
 			"loop_delay": "math.random(0,0.8)",
 			"loop": true,
 			"timeline": {
@@ -17,20 +17,19 @@
 			"loop": true,
 			"timeline": {
 				"0.0": [
-					"/summon decayed:cluster ~ ~-40 ~",
-					"/summon decayed:cluster ~ ~-40 ~"				
+					"/summon decayed:cluster ~5 ~-40 ~",
+					"/summon decayed:cluster ~-5 ~-40 ~"				
 				]
 			}
 		},
 		"animation.cluster_summon3": {
-			"animation_length": 0.1,
+			"animation_length": 0.2,
 			"loop_delay": "math.random(0,0.4)",
 			"loop": true,
 			"timeline": {
 				"0.0": [
-					"/summon decayed:cluster ~ ~-40 ~",
-					"/summon decayed:cluster ~ ~-40 ~",		
-					"/summon decayed:cluster ~ ~-40 ~"		
+					"/summon decayed:cluster ~-15 ~-40 ~",	
+					"/summon decayed:cluster ~15 ~-40 ~"		
 				]
 			}
 		},

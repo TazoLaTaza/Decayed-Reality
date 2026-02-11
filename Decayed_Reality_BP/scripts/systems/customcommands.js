@@ -5,7 +5,7 @@ const GROUPS={
     skybox_spawn:["summon decayed:skybox"],
     enderman_batch:["summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~"],
     give_all_blocks:["give @s dirt"],
-
+   wither_beam_debug_on:["tag @e[type=decayed:commanded_wither] add beam_debug"],
    storm_head_debug_on:["tag @e[family=wither_storm_head] add beam_debug"],
      storm_head_debug_on_closest:["tag @e[family=wither_storm_head,c=1] add beam_debug"],
    storm_head_debug_off:["tag @e[family=wither_storm_head] remove beam_debug"],

@@ -77,30 +77,104 @@ function lerpAngle(current, target, t) {
 //         1) s_l / s_r SEVERED DRAGONS ORBIT
 // ======================================================
 
-const SIDE_TICK_INTERVAL = 2;
+// -------------------- Severed / orbiting side dragons --------------------
+const SIDE_TICK_INTERVAL=1;
+const SIDE_AMP={x:26,y:12,z:25};
+const SIDE_BIAS=-14;
 
-// amplitudes are fine; keep “alive” but not chaotic
-const SIDE_AMP = { x: 26, y: 12, z: 25 };
-const SIDE_BIAS = -14; // push dragons further to their respective sides
-function getSideOrbitState(dragon) {
-  let st = sideOrbitState.get(dragon);
-  if (st) return st;
+const SIDE_POS_SMOOTH=0.18;   // lower = smoother (try 0.12 for extra buttery)
+const SIDE_POS_SNAP_D2=64;    // snap if desynced far away
+const SIDE_POS_EPS_D2=0.0002; // ignore micro changes
 
-  const r = hash01(dragon.id + "_side");
-  const r2 = hash01(dragon.id + "_side2");
-  const r3 = hash01(dragon.id + "_side3");
+const sideOrbitState=new WeakMap();
+const sidePosState=new WeakMap();
 
-  // small frequencies
-  const fx = 0.007 + r * 0.007;
-  const fy = 0.005 + r2 * 0.005; 
-  const fz = 0.007 + r3 * 0.007;
+const hasTag=(e,t)=>{
+  if(!e?.isValid?.()||!t) return false;
+  let a=[]; try{a=e.getTags?.()??[]}catch{}
+  for(let i=0;i<a.length;i++) if(a[i]===t) return true;
+  return false;
+};
 
-  st = { px: r * 10, py: r2 * 10, pz: r3 * 10, fx, fy, fz };
-  sideOrbitState.set(dragon, st);
+function smoothSidePos(d,tgt){
+  let st=sidePosState.get(d);
+  if(!st){st={x:tgt.x,y:tgt.y,z:tgt.z};sidePosState.set(d,st);return{p:st,snap:true};}
+  const dx=tgt.x-st.x,dy=tgt.y-st.y,dz=tgt.z-st.z;
+  const dd=dx*dx+dy*dy+dz*dz;
+  if(dd>SIDE_POS_SNAP_D2){st.x=tgt.x;st.y=tgt.y;st.z=tgt.z;return{p:st,snap:true};}
+  if(dd<SIDE_POS_EPS_D2) return{p:st,snap:false};
+  st.x+=dx*SIDE_POS_SMOOTH;st.y+=dy*SIDE_POS_SMOOTH;st.z+=dz*SIDE_POS_SMOOTH;
+  return{p:st,snap:false};
+}
+
+function getSideOrbitState(dragon){
+  let st=sideOrbitState.get(dragon);
+  if(st) return st;
+  const r=hash01(dragon.id+"_side"),r2=hash01(dragon.id+"_side2"),r3=hash01(dragon.id+"_side3");
+const fx=0.0018+r*0.0018,fy=0.0012+r2*0.0012,fz=0.0018+r3*0.0018;
+
+
+  st={px:r*10,py:r2*10,pz:r3*10,fx,fy,fz};
+  sideOrbitState.set(dragon,st);
   return st;
 }
 
-const sideOrbitState = new WeakMap();
+system.runInterval(()=>{
+  const dragons=cache.dragons||[];
+  if(!dragons.length) return;
+
+  const rightBase=(cache.s_r2&&cache.s_r2[0])?cache.s_r2[0]:null;
+  const leftBase=(cache.s_l2&&cache.s_l2[0])?cache.s_l2[0]:null;
+  const facingEnt=(cache.directionHelpers&&cache.directionHelpers[0])?cache.directionHelpers[0]:null;
+
+  for(const d of dragons){
+    if(!d?.isValid?.()||d.typeId!=="minecraft:ender_dragon") continue;
+    if(getSkinId(d)===10) continue;
+
+    const isR=hasTag(d,"s_r"),isL=hasTag(d,"s_l");
+    if(!isR&&!isL) continue;
+    if(hasTag(d,"devour")||hasTag(d,"splitted")||hasTag(d,"rage")) continue;
+
+    const originEnt=isR?leftBase:rightBase;
+    if(!originEnt?.isValid?.()) continue;
+
+    const st=getSideOrbitState(d);
+    const ox=Math.sin(st.px)*SIDE_AMP.x;
+    const oy=Math.sin(st.py)*SIDE_AMP.y;
+    const oz=Math.sin(st.pz)*SIDE_AMP.z;
+
+    let lateralX=SIDE_BIAS*(isR?1:-1),lateralZ=0;
+    try{
+      if(facingEnt?.isValid?.()){
+        const fLoc=facingEnt.location,oLoc=originEnt.location;
+        const oxF=fLoc.x-oLoc.x,ozF=fLoc.z-oLoc.z;
+        const flen=Math.hypot(oxF,ozF)||1;
+        const fxn=oxF/flen,fzn=ozF/flen;
+        lateralX=-fzn*SIDE_BIAS*(isR?1:-1);
+        lateralZ= fxn*SIDE_BIAS*(isR?1:-1);
+      }
+    }catch{}
+
+    const o=originEnt.location;
+    const targetPos={x:o.x+ox+lateralX,y:o.y+oy,z:o.z+oz+lateralZ};
+
+    const sm=smoothSidePos(d,targetPos);
+
+    try{
+      if(facingEnt?.isValid?.()){
+        d.teleport(sm.p,{facingLocation:facingEnt.location,keepVelocity:false});
+      }else{
+        d.teleport(sm.p,{keepVelocity:false});
+      }
+    }catch{
+      sideOrbitState.delete(d);
+      sidePosState.delete(d);
+      continue;
+    }
+
+    st.px+=st.fx;st.py+=st.fy;st.pz+=st.fz;
+  }
+},SIDE_TICK_INTERVAL);
 
 system.runInterval(() => {
   const dragons = cache.dragons || [];

@@ -1,4 +1,4 @@
-import { system } from "@minecraft/server";
+  import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { Config } from "../customComponents/config.js";
 
@@ -57,6 +57,7 @@ const DEF = {
   cmd_max_y_offset: -1.2,
   cmd_spawn_attack_tentacle: true,
   cmd_attack_tentacle_event: "small",
+  cmd_min_mark: 20,
   big_phase_attack_tentacle: true,
   big_phase_close_radius: 46,
   big_phase_tentacle_cooldown: 20 * 15,
@@ -166,6 +167,7 @@ function reload() {
     "tentacles.cmd_attack_tentacle_event",
     DEF.cmd_attack_tentacle_event
   );
+  cfg.cmd_min_mark = gI("tentacles.cmd_min_mark", DEF.cmd_min_mark, 0, 200);
   cfg.big_phase_attack_tentacle = gB(
     "tentacles.big_phase_attack_tentacle",
     DEF.big_phase_attack_tentacle
@@ -559,12 +561,13 @@ system.runInterval(() => {
   // 1) underbody slam (dragon skin1 + late commanded)
   for (const d of dragons) if (isSkin1(d)) underSlam(d, tick);
   for (const w of cws)
-    if (w?.isValid?.() && getMark(w) > 23) underSlam(w, tick);
+    if (w?.isValid?.() && getMark(w) > Math.max(23, cfg.cmd_min_mark - 1)) underSlam(w, tick);
 
   // 2) commanded wither point tentacles (mark>=20 but config-backed)
   for (const w of cws) {
     if (!w?.isValid?.()) continue;
     const mark = getMark(w);
+    if (mark < cfg.cmd_min_mark) continue;
     if (mark < 30) continue;
     const id = w.id,
       ok = cmdOk.get(id) || 0;
@@ -650,6 +653,7 @@ system.runInterval(() => {
       
       // Skip if it's a dragon but not skin 1 (already handled above)
       if (st.typeId === "minecraft:ender_dragon" && !isSkin1(st)) continue;
+      if (st.typeId !== "minecraft:ender_dragon" && getMark(st) < cfg.cmd_min_mark) continue;
       
       const id = st.id;
       const ok = bigPhaseOk.get(id) || 0;

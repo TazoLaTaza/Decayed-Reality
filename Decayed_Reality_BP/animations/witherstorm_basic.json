@@ -63,6 +63,16 @@
 				]
 			}
 		},
+		"animation.wither_storm.command_star_drop": {
+			"animation_length": 10.0,
+			"loop": false,
+			"timeline": {
+				"9": [
+				     "/give @p decayed:command_star",
+					"/execute as @p run particle decayed:eye_broken"
+				]
+			}
+		},
 		"animation.wither_storm.storm_death": {
 			"animation_length": 10.0,
 			"loop": false,
@@ -144,17 +154,20 @@
 			}
 		},
 		"animation.cluster_clear": {
-			"animation_length": 124,
+			"animation_length": 120,
 			"loop": true,
 			"timeline": {
 				"3.7": [
-					"/kill @e[type=decayed:cluster]"
+					"/kill @e[type=decayed:cluster]",
+					"/kill @e[type=item,r=20]"
 				]
 			}
 		},
 		"animation.witherstorm.playdead": {
 			"timeline": {
 				"0.0": [
+					"/kill @e[type=decayed:storm_head,r=60]",
+					"/kill @e[tag=dragon_head,r=60]",
 					"/playsound ambience.shellshock @a[r=100]",
 					"/execute as @a run music stop 3",
 					"/kill @e[type=decayed:storm_head]",

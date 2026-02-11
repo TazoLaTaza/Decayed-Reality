@@ -13,6 +13,7 @@
 				"spawn_cluster_phase2": "animation.cluster_summon2",
 				"spawn_cluster_phase3": "animation.cluster_summon3",
 				"tags": "animation.commanded.tags",
+        "star_drop": "animation.wither_storm.command_star_drop",
 				"glide_right":"animation.wither_commanded_glide.right",
 				"glide_left":"animation.wither_commanded_glide.left"
 			},
@@ -28,6 +29,9 @@
 					{
 						"witherdash": "query.health > 1 && query.mark_variant<=15"
 					},
+          {
+            "star_drop": "!query.is_alive"
+          },
 					{
 						"spawn_cluster": "query.health > 1 && query.variant==1"
 					},
