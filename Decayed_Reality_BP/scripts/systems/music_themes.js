@@ -36,11 +36,8 @@ const MUSIC_MAX_ABOVE = 120; // optional cap above (usually harmless)
 
 // ---------------------- STATE ----------------------
 
-const playerInitialized = new Set();      // player.id
-const currentMode = new Map();            // player.id -> mode string
-const lastTensionRollTick = new Map();    // player.id -> tick
-const commandedIntroPlayed = new Set();
-const commandedIntroStartTick = new Map(); // player.id -> tick when intro started
+const playerInitialized = new Set(), currentMode = new Map(), lastTensionRollTick = new Map();
+const commandedIntroPlayed = new Set(), commandedIntroStartTick = new Map();
 
 // Intro duration in ticks (adjust based on actual track length)
 const COMMANDED_INTRO_DURATION_TICKS = 5300; // ~2.8 seconds
@@ -79,6 +76,12 @@ function ellipseValueXZ(pLoc, cLoc, a, b) {
   return (dx * dx) / (a * a) + (dz * dz) / (b * b);
 }
 
+function isInsideAnnulusXZ(pLoc, cLoc, minA, minB, maxA, maxB) {
+  const vMax = ellipseValueXZ(pLoc, cLoc, maxA, maxB);
+  if (vMax > 1) return false;
+  return ellipseValueXZ(pLoc, cLoc, minA, minB) >= 1;
+}
+
 function stopMusic(player, fadeSeconds = 1) {
   const fade = clamp(fadeSeconds, 0, 10);
   try {
@@ -96,76 +99,37 @@ function playMusic(player, track, volume = 1, fadeSeconds = 0, repeatMode = "pla
 
 // ---------------------- MODE -> TRACK ----------------------
 
+const MAIN_TRACKS = Object.freeze({
+  commanded_intro: { track: "music.commanded_born_theme", fade: 0, loop: false },
+  commanded: { track: "music.commanded_loop_theme", fade: 0, loop: true },
+  classic_near: { track: "music.wither_storm_theme", fade: 4, loop: true },
+  classic_far: { track: "music.far_wither_storm_theme", fade: 3, loop: true },
+  extra_near: { track: "theme.wither_storm_extra", fade: 4, loop: true },
+  extra_far: { track: "music.tension_far_blackhole", fade: 3, loop: true },
+  huge_near: { track: "music.huge_wither_storm_theme", fade: 2, loop: true },
+  huge_far: { track: "music.far_huge_wither_storm_theme", fade: 3, loop: true },
+  devour_near: { track: "music.devour_wither_storm_theme", fade: 3, loop: true },
+  devour_far: { track: "music.far_devour_wither_storm_theme", fade: 3, loop: true },
+  critical: { track: "music.critical_storm_theme", fade: 3, loop: true }
+});
+
+const TENSION_TRACKS = Object.freeze({
+  blackhole: "music.tension_far_blackhole",
+  cave: "music.tension_far_cave",
+  night: "music.tension_far_night",
+  twisted: "music.tension_far_twisted_order",
+  rec_credits: "record.104_credits",
+  rec_oots: "record.order_of_the_stone",
+  rec_ocelot: "record.ocelot",
+  rec_cmd: "record.command_block"
+});
+
 function getTrackForMode(mode) {
-  
-  // Return { track, fade, loop } or null.
-switch (mode) {
-
-    case "commanded_intro":
-      return { track: "music.commanded_born_theme", fade: 0, loop: false };
-
-    case "commanded":
-      return { track: "music.commanded_loop_theme", fade: 0, loop: true };
-
-    // skin_id = 1, variant 1–5 (classic)
-    case "classic_near":
-      return { track: "music.wither_storm_theme", fade: 4, loop: true };
-    case "classic_far":
-      return { track: "music.far_wither_storm_theme", fade: 3, loop: true };
-
-    // skin_id = 1, variant 6–10 (extra)
-    case "extra_near":
-      return { track: "theme.wither_storm_extra", fade: 4, loop: true };
-    case "extra_far":
-      return { track: "music.tension_far_blackhole", fade: 3, loop: true };
-
-    // skin_id = 1, variant 11+ (huge)
-    case "huge_near":
-      return { track: "music.huge_wither_storm_theme", fade: 2, loop: true };
-    case "huge_far":
-      return { track: "music.far_huge_wither_storm_theme", fade: 3, loop: true };
-
-    // skin_id = 3, variant 16–22
-    case "devour_near":
-      return { track: "music.devour_wither_storm_theme", fade: 3, loop: true };
-    case "devour_far":
-      return { track: "music.far_devour_wither_storm_theme", fade: 3, loop: true };
-
-    // Critical mode (any group)
-    case "critical":
-      return { track: "music.critical_storm_theme", fade: 3, loop: true };
-
-    default:
-      break;
-  }
-
-  // Tension modes (play once)
-  if (mode.startsWith("tension:")) {
-    const key = mode.slice("tension:".length);
-    switch (key) {
-      case "blackhole":
-        return { track: "music.tension_far_blackhole", fade: 5, loop: false };
-      case "cave":
-        return { track: "music.tension_far_cave", fade: 5, loop: false };
-      case "night":
-        return { track: "music.tension_far_night", fade: 5, loop: false };
-      case "twisted":
-        return { track: "music.tension_far_twisted_order", fade: 5, loop: false };
-
-      case "rec_credits":
-        return { track: "record.104_credits", fade: 5, loop: false };
-      case "rec_oots":
-        return { track: "record.order_of_the_stone", fade: 5, loop: false };
-      case "rec_ocelot":
-        return { track: "record.ocelot", fade: 5, loop: false };
-      case "rec_cmd":
-        return { track: "record.command_block", fade: 5, loop: false };
-      default:
-        return null;
-    }
-  }
-
-  return null;
+  const main = MAIN_TRACKS[mode];
+  if (main) return main;
+  if (!mode.startsWith("tension:")) return null;
+  const track = TENSION_TRACKS[mode.slice(8)];
+  return track ? { track, fade: 5, loop: false } : null;
 }
 
 function setModeForPlayer(player, id, nextMode) {
@@ -336,10 +300,7 @@ function getTensionInfo(player, dragons, withers) {
       if (!w || !w.isValid?.()) continue;
       const wLoc = w.location;
 
-      const valMin = ellipseValueXZ(pLoc, wLoc, TENSION_MIN_A, TENSION_MIN_B);
-      const valMax = ellipseValueXZ(pLoc, wLoc, TENSION_MAX_A, TENSION_MAX_B);
-
-      if (valMax <= 1 && valMin >= 1) inRing = true;
+      if (isInsideAnnulusXZ(pLoc, wLoc, TENSION_MIN_A, TENSION_MIN_B, TENSION_MAX_A, TENSION_MAX_B)) inRing = true;
     }
   }
 
@@ -358,10 +319,7 @@ function getTensionInfo(player, dragons, withers) {
 
       const dLoc = d.location;
 
-      const valMin = ellipseValueXZ(pLoc, dLoc, TENSION_MIN_A, TENSION_MIN_B);
-      const valMax = ellipseValueXZ(pLoc, dLoc, TENSION_MAX_A, TENSION_MAX_B);
-
-      if (valMax <= 1 && valMin >= 1) inRing = true;
+      if (isInsideAnnulusXZ(pLoc, dLoc, TENSION_MIN_A, TENSION_MIN_B, TENSION_MAX_A, TENSION_MAX_B)) inRing = true;
 
       // Track nearest dragon (by horizontal distance) to determine group
       const dx = pLoc.x - dLoc.x;

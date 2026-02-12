@@ -1,293 +1,138 @@
-import { world, system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 
-// ---------------------- CONFIG ----------------------
-const TICK_RATE = 4; // run every 4 ticks (~0.2s)
-const CACHE_TICKS = 50; // refresh threat list every 50 ticks (~2.5s)
-const CLEANUP_TICKS = 600; // clean up maps every ~30s
-
+const TICK_RATE = 4;
+const CACHE_TICKS = 50;
+const CLEANUP_TICKS = 600;
 const BASE_FLEE_STRENGTH = 0.35;
 const RANDOM_SWAY = 0.15;
 const RANDOM_OFFSET_STRENGTH = 0.25;
-
-const GRAVITY_FIX = -0.20;
+const GRAVITY_FIX = -0.2;
 const FALL_SPEED = -0.45;
-
-// Base detection radii (scaled by variant)
 const BASE_RADIUS_DRAGON = 100;
 const BASE_RADIUS_WITHER = 35;
-
-// Base flee distance random range (before variant scaling)
 const FLEE_DISTANCE_MIN = 55;
 const FLEE_DISTANCE_MAX = 70;
-
-
-const FLYING_MOBS = new Set([
-  "minecraft:phantom", "minecraft:bat", "minecraft:allay",
-  "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"
-]);
-
- 
-const IMMUNE_MOBS = new Set([
-  "minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir",  "minecraft:happy_ghast",
-  "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"
-]);
-
-// blocks to ignore for jump logic
-const NON_SOLID = new Set([
-  "minecraft:air", "minecraft:water", "minecraft:flowing_water",
-  "minecraft:grass", "minecraft:short_grass", "minecraft:tall_grass",
-  "minecraft:fern", "minecraft:large_fern", "minecraft:snow_layer",
-  "minecraft:carpet", "minecraft:dandelion", "minecraft:poppy",
-  "minecraft:red_flower", "minecraft:yellow_flower"
-]);
-
-// obstacle check freq
-const OBSTACLE_CHECK_INTERVAL = 10; // check every ~0.5s
-
-// dragon variants to ignore
+const OBSTACLE_CHECK_INTERVAL = 10;
 const DRAGON_VARIANT_IGNORE = new Set([0, 13, 14, 15]);
+const OVERWORLD = world.getDimension("overworld");
 
-// ---------------------- STATE / CACHES ----------------------
-const fleeNoise = new Map();        // mobId -> { x, z }
-const lastObstacleTick = new Map(); // mobId -> tick number
-const lastDir = new Map();          // mobId -> { x, z } prev dir used to reduce clearVelocity calls
+const FLYING_MOBS = new Set(["minecraft:phantom", "minecraft:bat", "minecraft:allay", "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"]);
+const IMMUNE_MOBS = new Set(["minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir", "minecraft:happy_ghast", "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"]);
+const NON_SOLID = new Set(["minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:grass", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:snow_layer", "minecraft:carpet", "minecraft:dandelion", "minecraft:poppy", "minecraft:red_flower", "minecraft:yellow_flower"]);
 
-// Unified cache for threats
-// Structure: { id, entityRef, type: "dragon"|"wither", variant, radiusMultiplier, baseRadius }
-let cachedThreats = [];  
-let lastCacheTick = -999999;
-let lastCleanupTick = -999999;
+const fleeNoise = new Map();
+const lastDir = new Map();
+let cachedThreats = [];
+let lastCacheTick = -1;
+let lastCleanupTick = -1;
 
-// ---------------------- HELPERS ----------------------
-function isEntityValid(e) {
-  if (!e) return false;
-  try {
-    return typeof e.isValid === "function" ? e.isValid() : e.isValid;
-  } catch (err) {
-    return false;
-  }
-}
+const isValid = e => { try { return !!e?.isValid?.(); } catch { return false; } };
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-function tryGetLocation(e) {
-  if (!isEntityValid(e)) return null;
-  try {
-    return e.location;
-  } catch (err) {
-    return null;
-  }
-}
-
-function clamp(v, a, b) {
-  return v < a ? a : v > b ? b : v;
-}
-
-// ---------------------- CACHING ----------------------
-function refreshThreatCaches(overworld) {
+function refreshThreatCaches() {
   cachedThreats = [];
-
-  // Cache Dragons
   try {
-    const dragons = overworld.getEntities({ type: "minecraft:ender_dragon" });
-    for (const d of dragons) {
-      if (!isEntityValid(d)) continue;
-      try {
-        const variant = d.getComponent("minecraft:variant")?.value ?? 0;
-        if (DRAGON_VARIANT_IGNORE.has(variant)) continue;
-        
-        cachedThreats.push({
-          id: d.id,
-          entityRef: d,
-          type: "dragon",
-          variant: variant,
-          baseRadius: BASE_RADIUS_DRAGON,
-          radiusScale: 3 // scaling factor for radius calculation
-        });
-      } catch (_) {}
+    for (const d of OVERWORLD.getEntities({ type: "minecraft:ender_dragon" })) {
+      if (!isValid(d)) continue;
+      const variant = d.getComponent("minecraft:variant")?.value ?? 0;
+      if (DRAGON_VARIANT_IGNORE.has(variant)) continue;
+      cachedThreats.push({ entityRef: d, type: "dragon", variant, baseRadius: BASE_RADIUS_DRAGON, radiusScale: 3 });
     }
-  } catch (_) {}
-
-  // Cache Withers
+  } catch {}
   try {
-    const withers = overworld.getEntities({ type: "decayed:commanded_wither" });
-    for (const w of withers) {
-      if (!isEntityValid(w)) continue;
-      try {
-        const variant = w.getComponent("minecraft:mark_variant")?.value ?? 0;
-        
-        cachedThreats.push({
-          id: w.id,
-          entityRef: w,
-          type: "wither",
-          variant: variant,
-          baseRadius: BASE_RADIUS_WITHER,
-          radiusScale: 0.5
-        });
-      } catch (_) {}
+    for (const w of OVERWORLD.getEntities({ type: "decayed:commanded_wither" })) {
+      if (!isValid(w)) continue;
+      const variant = w.getComponent("minecraft:mark_variant")?.value ?? 0;
+      cachedThreats.push({ entityRef: w, type: "wither", variant, baseRadius: BASE_RADIUS_WITHER, radiusScale: 0.5 });
     }
-  } catch (_) {}
+  } catch {}
 }
 
 function cleanupMaps() {
-  // Clear data for invalid entities to prevent memory leaks
-  for (const [id, _] of lastObstacleTick) {
+  const keep = new Set();
+  for (const t of cachedThreats) {
+    if (!isValid(t.entityRef)) continue;
+    try {
+      const tl = t.entityRef.location;
+      for (const m of OVERWORLD.getEntities({ families: ["mob"], location: tl, maxDistance: t.baseRadius + (t.variant * t.radiusScale) + 10 })) {
+        if (m?.id) keep.add(m.id);
+      }
+    } catch {}
   }
-
-  fleeNoise.clear();
-  lastObstacleTick.clear();
-  lastDir.clear();
+  for (const id of fleeNoise.keys()) if (!keep.has(id)) fleeNoise.delete(id);
+  for (const id of lastDir.keys()) if (!keep.has(id)) lastDir.delete(id);
 }
 
-// ---------------------- LOGIC ----------------------
-function processThreat(overworld, threat, tick) {
-  if (!isEntityValid(threat.entityRef)) return;
-
-  const threatLoc = tryGetLocation(threat.entityRef);
-  if (!threatLoc) return;
-
-  // Calculate dynamic radius
-  // radius = base + variant * scale
+function processThreat(threat, tick) {
+  if (!isValid(threat.entityRef)) return;
+  const threatLoc = threat.entityRef.location;
   const threatRadius = threat.baseRadius + (threat.variant * threat.radiusScale);
   const threatRadiusSq = threatRadius * threatRadius;
 
-  // Determine Flee Distance
   const baseFlee = FLEE_DISTANCE_MIN + Math.random() * (FLEE_DISTANCE_MAX - FLEE_DISTANCE_MIN);
-  let fleeDistance = baseFlee;
-
-  if (threat.type === "dragon") {
-    // Triple the flee distance for the Wither Storm (ender dragon forms)
-    fleeDistance = (baseFlee + threat.variant * 2) * 3;
-  } else if (threat.type === "wither") {
-    fleeDistance = baseFlee + threat.variant * 0.5;
-  }
+  const fleeDistance = threat.type === "dragon" ? (baseFlee + threat.variant * 2) * 3 : baseFlee + threat.variant * 0.5;
+  const fleeDistanceSq = fleeDistance * fleeDistance;
 
   let nearbyMobs = [];
-  try {
-    nearbyMobs = overworld.getEntities({
-      families: ["mob"],
-      location: threatLoc,
-      maxDistance: threatRadius
-    });
-  } catch (_) {
-    return;
-  }
+  try { nearbyMobs = OVERWORLD.getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius }); } catch { return; }
 
   for (const mob of nearbyMobs) {
     try {
-      if (!isEntityValid(mob)) continue;
-      if (IMMUNE_MOBS.has(mob.typeId)) continue;
+      if (!isValid(mob) || IMMUNE_MOBS.has(mob.typeId)) continue;
+      const mLoc = mob.location;
+      const dx = mLoc.x - threatLoc.x, dy = mLoc.y - threatLoc.y, dz = mLoc.z - threatLoc.z;
+      const distSq = dx * dx + dy * dy + dz * dz;
+      if (distSq > threatRadiusSq || distSq >= fleeDistanceSq) continue;
 
-      const mLoc = tryGetLocation(mob);
-      if (!mLoc) continue;
+      const invDist = 1 / Math.sqrt(distSq || 1);
+      let dirx = dx * invDist;
+      let dirz = dz * invDist;
 
-      // Distance check
-      const dx = mLoc.x - threatLoc.x;
-      const dy = mLoc.y - threatLoc.y;
-      const dz = mLoc.z - threatLoc.z;
-      const distSq = dx*dx + dy*dy + dz*dz;
-      
-      if (distSq > threatRadiusSq) continue; // Should be handled by maxDistance, but double check
-
-      const dist = Math.sqrt(distSq);
-      if (dist >= fleeDistance) continue; // Already far enough
-
-      // --- MOVEMENT LOGIC ---
-
-      // Direction away
-      let dirx = (mLoc.x - threatLoc.x) / (dist || 1);
-      let dirz = (mLoc.z - threatLoc.z) / (dist || 1);
-
-      // Noise/Jitter
       let noise = fleeNoise.get(mob.id);
       if (!noise) {
-        noise = { 
-          x: (Math.random() - 0.5) * RANDOM_OFFSET_STRENGTH, 
-          z: (Math.random() - 0.5) * RANDOM_OFFSET_STRENGTH 
-        };
+        noise = { x: (Math.random() - 0.5) * RANDOM_OFFSET_STRENGTH, z: (Math.random() - 0.5) * RANDOM_OFFSET_STRENGTH };
         fleeNoise.set(mob.id, noise);
       }
-      dirx += noise.x; 
-      dirz += noise.z;
 
-      // Random Sway
-      dirx += (Math.random() - 0.5) * RANDOM_SWAY;
-      dirz += (Math.random() - 0.5) * RANDOM_SWAY;
+      dirx += noise.x + (Math.random() - 0.5) * RANDOM_SWAY;
+      dirz += noise.z + (Math.random() - 0.5) * RANDOM_SWAY;
+      const inv = 1 / Math.sqrt(dirx * dirx + dirz * dirz || 1);
+      dirx *= inv;
+      dirz *= inv;
 
-      // Normalize
-      const norm = Math.sqrt(dirx*dirx + dirz*dirz) || 1;
-      dirx /= norm; 
-      dirz /= norm;
-
-      // Vertical & Jump Logic
       const isFlying = FLYING_MOBS.has(mob.typeId);
-      let vertical = isFlying ? 0 : GRAVITY_FIX;
-
-      const mobIdHash = mob.id.charCodeAt(mob.id.length - 1); 
-      const shouldCheck = !isFlying && ((tick + mobIdHash) % OBSTACLE_CHECK_INTERVAL === 0);
-      
-      if (shouldCheck) {
+      let vertical = isFlying ? clamp(0.12 + (Math.random() - 0.5) * 0.05, 0, 0.35) : GRAVITY_FIX;
+      const hash = mob.id.charCodeAt(mob.id.length - 1) | 0;
+      if (!isFlying && ((tick + hash) % OBSTACLE_CHECK_INTERVAL === 0)) {
         try {
-          const forwardPos = { x: mLoc.x + dirx * 0.6, y: mLoc.y, z: mLoc.z + dirz * 0.6 };
-          const frontBlock = overworld.getBlock(forwardPos);
-          const frontAbove = overworld.getBlock({ x: forwardPos.x, y: forwardPos.y + 1, z: forwardPos.z });
-          const blockBelow = overworld.getBlock({ x: Math.floor(mLoc.x), y: Math.floor(mLoc.y) - 1, z: Math.floor(mLoc.z) });
-
-          const isJumpWorthy = frontBlock && !NON_SOLID.has(frontBlock.typeId) && frontAbove && frontAbove.typeId === "minecraft:air";
-          
-          if (isJumpWorthy) vertical = 0.5;
-          if (!blockBelow || blockBelow.typeId === "minecraft:air") vertical = FALL_SPEED;
-        } catch (_) {}
-      } else if (isFlying) {
-         vertical = clamp(0.12 + (Math.random() - 0.5) * 0.05, 0, 0.35);
+          const fx = mLoc.x + dirx * 0.6, fz = mLoc.z + dirz * 0.6;
+          const front = OVERWORLD.getBlock({ x: fx, y: mLoc.y, z: fz });
+          const above = OVERWORLD.getBlock({ x: fx, y: mLoc.y + 1, z: fz });
+          const below = OVERWORLD.getBlock({ x: Math.floor(mLoc.x), y: Math.floor(mLoc.y) - 1, z: Math.floor(mLoc.z) });
+          if (front && !NON_SOLID.has(front.typeId) && above?.typeId === "minecraft:air") vertical = 0.5;
+          if (!below || below.typeId === "minecraft:air") vertical = FALL_SPEED;
+        } catch {}
       }
 
-      // Smooth Velocity Updates
       const prev = lastDir.get(mob.id);
-      // If direction changed significantly, clear velocity to prevent sliding/drifting issues
-      const requiresClear = !prev || Math.abs(prev.x - dirx) > 0.35 || Math.abs(prev.z - dirz) > 0.35;
-      
-      if (requiresClear) {
-        try { mob.clearVelocity(); } catch (_) {}
+      if (!prev || Math.abs(prev.x - dirx) > 0.35 || Math.abs(prev.z - dirz) > 0.35) {
+        try { mob.clearVelocity(); } catch {}
         lastDir.set(mob.id, { x: dirx, z: dirz });
       }
 
-      // Apply Impulse
-      try {
-        mob.applyImpulse({ x: dirx * BASE_FLEE_STRENGTH, y: vertical, z: dirz * BASE_FLEE_STRENGTH });
+      mob.applyImpulse({ x: dirx * BASE_FLEE_STRENGTH, y: vertical, z: dirz * BASE_FLEE_STRENGTH });
+      if ((tick + hash) % 3 === 0) {
         const yaw = Math.atan2(-dirx, dirz) * (180 / Math.PI);
         mob.setRotation({ x: mob.getRotation().x, y: yaw });
-      } catch (_) {}
-
-    } catch (errMob) {
-      // safe fail
-    }
+      }
+    } catch {}
   }
 }
 
-// ---------------------- MAIN INTERVAL ----------------------
 system.runInterval(() => {
-  const overworld = world.getDimension("overworld");
-  if (!overworld) return;
-
   const tick = system.currentTick;
-
-  // 1. Periodic Cache Refresh
-  if (tick - lastCacheTick >= CACHE_TICKS) {
-    lastCacheTick = tick;
-    refreshThreatCaches(overworld);
-  }
-
-  // 2. Periodic Memory Cleanup
-  if (tick - lastCleanupTick >= CLEANUP_TICKS) {
-    lastCleanupTick = tick;
-    cleanupMaps();
-  }
-
-  // 3. Early Exit if No Threats
-  if (cachedThreats.length === 0) return;
-
-  // 4. Process ONLY the first valid threat (Single Threat Optimization)
-  // Since we assume only 1 active Wither Storm, we process index 0.
-  // If we wanted to support multiple, we'd loop, but that adds overhead.
-  processThreat(overworld, cachedThreats[0], tick);
-
+  if (tick - lastCacheTick >= CACHE_TICKS) { lastCacheTick = tick; refreshThreatCaches(); }
+  if (tick - lastCleanupTick >= CLEANUP_TICKS) { lastCleanupTick = tick; cleanupMaps(); }
+  if (!cachedThreats.length) return;
+  processThreat(cachedThreats[0], tick);
 }, TICK_RATE);

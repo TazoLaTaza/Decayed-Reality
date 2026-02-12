@@ -258,9 +258,11 @@ const spawnTimes = new WeakMap();
 // ======================================================
 
 const TARGET_CACHE_TICKS = 20;
+const AMULET_SCAN_TICKS = 20;
 const targetCache = new Map();
 const stalkCooldowns = new Map(); // entityId -> nextTick
 const obstructionCache = new Map(); // entityId -> boolean (isStalking)
+const amuletPlayers = new Set();
 
 const MAX_DISTANCE = 120;
 const STOP_DISTANCE = 50;           // IMPORTANT: now enforced in XZ plane
@@ -351,16 +353,12 @@ function findStormTarget(dragon) {
 
   let best = null;
 
-  // 1) players holding amulet
   for (const p of players) {
-    if (isSpectator(p)) continue;
-    if (!p || !p.isValid?.()) continue;
-    if (!playerHasAmulet(p)) continue;
+    if (!p || !p.isValid?.() || isSpectator(p) || !amuletPlayers.has(p.id)) continue;
     const d2 = distSq3(dLoc, p.location);
     if (!best || d2 < best.distSq) best = { entity: p, distSq: d2 };
   }
 
-  // 2) dropped amulet item entities
   if (!best) {
     try {
       const items = dim.getEntities({ type: "item", location: dLoc, maxDistance: 160 });
@@ -372,9 +370,17 @@ function findStormTarget(dragon) {
     } catch {}
   }
 
-  // 3) fallback: nearest player
   return best || findNearestPlayer(dragon);
 }
+
+system.runInterval(() => {
+  const players = cache.players || [];
+  amuletPlayers.clear();
+  for (const p of players) {
+    if (!p?.isValid?.() || isSpectator(p)) continue;
+    if (playerHasAmulet(p)) amuletPlayers.add(p.id);
+  }
+}, AMULET_SCAN_TICKS);
 
 // ======================================================
 //            4) MAIN LOOP: WAVE + ROAM + PURSUE
@@ -384,7 +390,10 @@ system.runInterval(() => {
   const dragons = cache.dragons || [];
   
   if (dragons.length === 0) {
-     return;
+    if (targetCache.size) targetCache.clear();
+    if (stalkCooldowns.size) stalkCooldowns.clear();
+    if (obstructionCache.size) obstructionCache.clear();
+    return;
   }
 
   const players = cache.players || [];
@@ -394,10 +403,12 @@ system.runInterval(() => {
   }
 
   const moving = [];
+  const aliveDragonIds = new Set();
 
   // Main storm dragons (exclude management variants) + exclude s_l/s_r (handled above)
   for (const e of (cache.dragons || [])) {
     if (!e || !e.isValid?.()) continue;
+    aliveDragonIds.add(e.id);
     if (e.hasTag?.("s_l") || e.hasTag?.("s_r")) continue;
     if(getSkinId(e)===10) continue;
 
@@ -678,6 +689,10 @@ system.runInterval(() => {
 
   // prevent cache ballooning
   if (targetCache.size > 256 && system.currentTick % 200 === 0) targetCache.clear();
+
+  for (const id of targetCache.keys()) if (!aliveDragonIds.has(id)) targetCache.delete(id);
+  for (const id of stalkCooldowns.keys()) if (!aliveDragonIds.has(id)) stalkCooldowns.delete(id);
+  for (const id of obstructionCache.keys()) if (!aliveDragonIds.has(id)) obstructionCache.delete(id);
 
   t += TIME_SCALE;
 }, PURSUE_TICK_INTERVAL);

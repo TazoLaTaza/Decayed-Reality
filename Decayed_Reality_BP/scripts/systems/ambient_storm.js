@@ -293,7 +293,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
 // ---------------- Main loop ----------------
 
 system.runInterval(() => {
-  const players = world.getAllPlayers();
+  const players = cache.players || [];
   const dragons = cache.dragons || [];
   const tick = system.currentTick;
 
@@ -303,7 +303,12 @@ system.runInterval(() => {
     return;
   }
 
+  const alive = new Set();
   for (const player of players) {
+    if (!player?.isValid?.()) continue;
+    alive.add(player.id);
     handleStormAmbienceForPlayer(player, tick, dragons);
   }
+  for (const id of playerSoundTicks.keys()) if (!alive.has(id)) playerSoundTicks.delete(id);
+  for (const id of bowelsNextTick.keys()) if (!alive.has(id)) bowelsNextTick.delete(id);
 }, CHECK_INTERVAL);

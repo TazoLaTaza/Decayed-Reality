@@ -127,14 +127,14 @@ function refreshCaches(){
   const master=on("enabled",true);
   if(!master){ C.clusters=C.stormHeads=C.targets=C.cmdVisuals=C.items=[]; return; }
 
-  const needClusters = on("build_target.enabled",true);
-  const needHeads    = needClusters;
-  const needTargets  = needClusters;
-  const needCmdVis   = on("command_block_visuals.enabled",true);
-  const needItems    = on("powered_beacon.enabled",true);
+  const needBuild  = on("build_target.enabled",true);
+  const needTargets= needBuild;
+  const needCmdVis = on("command_block_visuals.enabled",true);
+  const needItems  = on("powered_beacon.enabled",true);
 
-  try{ C.clusters = needClusters ? overworld.getEntities({type:"decayed:cluster"}) : []; }catch{ C.clusters=[]; }
-  try{ C.stormHeads= needHeads ? overworld.getEntities({type:"decayed:storm_head"}) : []; }catch{ C.stormHeads=[]; }
+  C.clusters  = needBuild ? (cache.shakingClusters || []) : [];
+  C.stormHeads= needBuild ? (cache.stormHeads || []) : [];
+
   try{ C.targets   = needTargets ? overworld.getEntities({type:"misc:target"}) : []; }catch{ C.targets=[]; }
   try{ C.cmdVisuals= needCmdVis ? overworld.getEntities({type:"decayed:command_block_visuals"}) : []; }catch{ C.cmdVisuals=[]; }
   try{ C.items     = needItems ? overworld.getEntities({type:"minecraft:item"}) : []; }catch{ C.items=[]; }
