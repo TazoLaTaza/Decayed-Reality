@@ -49,14 +49,20 @@ const GROUPS={
 };
 
 const ok=e=>!!e?.isValid?.();
-const isCreative=p=>{try{const r=p.runCommand("testfor @s[m=creative]");return (r?.successCount??0)>0}catch{return false}};
+const isCreativeOrSpectator=p=>{
+  try{const gm=p.getGameMode?.();if(gm==="creative"||gm==="spectator")return true;}catch{}
+  try{const r=p.runCommand("testfor @s[m=creative]");if((r?.successCount??0)>0)return true;}catch{}
+  try{const r=p.runCommand("testfor @s[m=spectator]");return (r?.successCount??0)>0;}catch{}
+  return false
+};
+
 const fmt=(s,p,args)=>{
   const a=args||[],loc=p.location;
   return String(s)
     .replaceAll("{args}",a.join(" "))
     .replaceAll("{args0}",a[0]??"")
     .replaceAll("{player}",p.nameTag??p.name??"")
-    .replaceAll("{x}",(loc.x|0)+"").replaceAll("{y}",(loc.y|0)+"").replaceAll("{z}",(loc.z|0)+"");
+    .replaceAll("{x}",(loc.x|0)+"").replaceAll("{y}",(loc.y|0)+"").replaceAll("{z}",(loc.z|0)+"")
 };
 
 async function runOne(p,cmd){
