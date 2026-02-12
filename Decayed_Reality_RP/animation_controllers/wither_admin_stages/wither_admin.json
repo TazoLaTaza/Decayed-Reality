@@ -75,7 +75,7 @@
 							"storm_idle": "!query.is_chested&&query.mark_variant>=10&&query.mark_variant<34"
 						},
 						{
-							"destroyer_storm_idle": "!query.is_chested&&query.mark_variant>=34"
+							"destroyer_storm_idle": "!query.is_chested&&query.mark_variant>=34&&query.mark_variant<35"
 						}
 					]
 				},
@@ -91,7 +91,7 @@
 							"storm_idle": "query.all_animations_finished&&query.mark_variant>=10&&query.mark_variant<34"
 						},
 						{
-							"destroyer_storm_idle": "query.all_animations_finished&&query.mark_variant>=34"
+							"destroyer_storm_idle": "query.all_animations_finished&&query.mark_variant>=34&&query.mark_variant<35"
 						}
 					],
 					"blend_transition": 1
@@ -108,7 +108,7 @@
 							"charging": "q.is_charging"
 						},
 						{
-							"destroyer_storm_idle": "query.mark_variant>=34"
+							"destroyer_storm_idle": "query.mark_variant>=34&&query.mark_variant<35"
 						}
 					],
 					"blend_transition": 1

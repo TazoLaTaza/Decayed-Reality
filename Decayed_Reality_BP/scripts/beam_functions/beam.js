@@ -83,7 +83,7 @@ const cleanupPulled=(tick)=>{
 };
 
 // ---------------- config cache ----------------
-const DEF_EXT = { maxClusterEntities: 2 };
+const DEF_EXT = { maxClusterEntities: 1 };
 
 const cfg = {
   shortTicks: DEF.shortTicks, longTicks: DEF.longTicks, maxDistance: DEF.maxDistance, tickInterval: DEF.tickInterval,

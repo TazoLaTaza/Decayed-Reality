@@ -7,7 +7,7 @@ const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}r
 const get=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 const set=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
 
-const CFG={TICK:2,SCAN_R:10,ABSORB_R:4,ABSORB_Y:14,MAX_ABSORB:20,REQUIRE_SHEARED:false,STRICT_SHEARED_VALUE:true,V1:{AMULET_ID:"decayed:amulet",ITEM_SCAN_D:160,TARGET_CACHE:20,MAX_D:120,STOP_D:10,MOVE:1,HOVER_Y:6,TURN:0.16}};
+const CFG={TICK:2,SCAN_R:10,ABSORB_R:4,ABSORB_Y:14,MAX_ABSORB:20,REQUIRE_SHEARED:false,STRICT_SHEARED_VALUE:true,DESTROYER_PTS:900,V1:{AMULET_ID:"decayed:amulet",ITEM_SCAN_D:160,TARGET_CACHE:20,MAX_D:120,STOP_D:20,MOVE:1,HOVER_Y:6,TURN:0.16}};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const distSq3=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;return dx*dx+dy*dy+dz*dz};
 const yawTo=(a,b)=>((Math.atan2(-(b.x-a.x),b.z-a.z)*180)/Math.PI);
@@ -29,7 +29,7 @@ const STAGES_RAW=[
   [220,"decayed:stage2.5"],[224,"decayed:stage2.6"],[229,"decayed:stage2.7"],[233,"decayed:stage2.8"],[237,"decayed:stage2.8"],
   [241,"decayed:stage2.9"],[246,"decayed:stage3.0"],[249,"decayed:stage3.1"],[302,"decayed:stage3.2"],[352,"decayed:stage3.3"],
   [420,"decayed:stage3.4"],[476,"decayed:stage3.5"],[532,"decayed:stage3.6"],[588,"decayed:stage3.7"],[642,"decayed:stage3.8"],[698,"decayed:stage3.8"],
-  [738,"decayed:stage3.9"],[756,"decayed:destroyer_stage"]
+  [738,"decayed:stage3.9"],[CFG.DESTROYER_PTS,"decayed:destroyer_stage"]
 ];
 const STAGES=[];
 for(const [l,ev] of STAGES_RAW) if(!STAGES.length||STAGES[STAGES.length-1][1]!==ev) STAGES.push([l,ev]);
@@ -58,6 +58,7 @@ const qPush=(s,l,ev)=>{if(l<=s.maxL) return;const q=s.q;if(q.length&&q[q.length-
 const pumpStage=w=>{
   const s=stageQ.get(w.id);if(!s) return;
   const it=s.q.shift();if(!it){stageQ.delete(w.id);return;}
+  if(it.ev===DEST_EV && get(w,O_PTS)<DEST_L){stageQ.delete(w.id);return;}
   fireEvent(w,it.ev);
   const sg=get(w,O_SG);if(it.l>sg) set(w,O_SG,it.l);
   const pts=get(w,O_PTS);if(it.l>pts) set(w,O_PTS,it.l);
@@ -68,11 +69,13 @@ function syncFromMarkVariant(w){
   const mv=getMarkVariant(w),prev=get(w,O_SV);
   if(mv===prev) return;
   set(w,O_SV,mv);
+  const pts=get(w,O_PTS);
+  if(mv>=40 && pts<DEST_L){mismatch.delete(w.id);return;}
   const ev=eventFromMarkVariant(mv);
   if(!ev){mismatch.delete(w.id);return;}
   const lim=maxLimitForEvent(ev);
   const sg=get(w,O_SG);if(lim>sg) set(w,O_SG,lim);
-  const pts=get(w,O_PTS);if(lim>pts) set(w,O_PTS,lim);
+  if(lim>pts) set(w,O_PTS,lim);
   stageQ.delete(w.id);
   mismatch.delete(w.id);
 }
@@ -105,7 +108,9 @@ function feedCommanded(w,points=1){
   points=Math.max(1,points|0);
   const prevPts=get(w,O_PTS),nextPts=prevPts+points;
   set(w,O_PTS,nextPts);
-  if(prevPts<283&&nextPts>=283) try{w.dimension.spawnEntity("decayed:wither_storm",w.location)}catch{}
+  if(prevPts<DEST_L && nextPts>=DEST_L){
+    try{w.dimension.spawnEntity("decayed:wither_storm",w.location)}catch{}
+  }
   queueFromPts(w);
 }
 
@@ -252,7 +257,9 @@ system.runInterval(()=>{
     syncFromMarkVariant(w);
     correctOneBehind(w);
     try{StormAI.update(w)}catch{}
-    if(getMarkOnly(w)>1) try{v1Move(w)}catch{}
+    const mv=getMarkOnly(w);
+    if(mv>38){targetCache.delete(w.id);}
+    else if(mv>1) try{v1Move(w)}catch{}
     absorbClusters(w);
     queueFromPts(w);
     pumpStage(w);

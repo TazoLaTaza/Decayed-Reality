@@ -46,7 +46,7 @@
 					"/playsound block.bomb_ambience.aftermath @a[r=100]",
 					"/camerashake add @a[r=255] 0.3 2 positional",
 					"/camerashake add @a[r=85] 0.02 2 rotational",
-					"/damage @e[family=wither_storm] 1500 entity_attack entity @p",
+					"/damage @e[family=wither_storm,family=!formidable] 1500 entity_attack entity @p",
 					"/camera @a[r=255] fade time 0 2 3 color 255 255 255",
 					"/particle decayed:fbomb_smoke ~~~"
 				],

@@ -186,7 +186,7 @@
 				"healthy": {
 					"transitions": [
 						{
-							"damage_state1": "query.health<110"
+							"damage_state1": "query.health<115"
 						}
 					]
 				},
@@ -199,7 +199,7 @@
 							"damage_state2": "query.health<90"
 						},
 						{
-							"healthy": "query.health>110"
+							"healthy": "query.health>114"
 						}
 					]
 				},
