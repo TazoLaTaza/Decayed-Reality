@@ -302,7 +302,8 @@ function runVortex(dimension, center, vortexRate, vortexRadius, focusTarget = nu
 // ---------------- main loop ----------------
 system.runInterval(() => {
   const players = cache.players || world.getPlayers();
-  const stormHeads=[...(cache.stormHeads??[]),...(cache.commandedWithers??[])];
+const stormHeads=[...(cache.stormHeads??[])];
+
   const ds=cache.dragons??[],dl=ds?.flat?ds.flat():[].concat(...ds);
   for(const d of dl) if(d?.isValid?.()&&isSkin10Dragon(d)) stormHeads.push(d);
   if(!stormHeads.length) return;

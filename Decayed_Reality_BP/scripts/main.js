@@ -15,7 +15,7 @@ import "./customComponents/itemTriggers";
 
 // split systems
 
-
+import "./beam_functions/commanded_wither_beam";
 import "./beam_functions/beam";
 import "./beam_functions/beam_debug";
 

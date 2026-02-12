@@ -1,0 +1,179 @@
+import { system, GameMode } from "@minecraft/server";
+import { cache } from "../systems/cache.js";
+import { Config } from "../customComponents/config.js";
+import { getBeamLoc } from "./beam_loc.js";
+
+const IDLE_PITCH=55,IDLE_SWAY=35,IDLE_PERIOD=160;
+const DEF={maxDistance:130,tickInterval:2,coneDeg:4,pullMul:1.0,raycastBack:3,cmdMinMark:21,cmdMaxMark:999,witherTicks:60,witherAmp:0,witherParticles:false,rayRadius:1.35};
+const cfg={...DEF,cos:Math.cos((DEF.coneDeg*Math.PI)/180)};
+
+const clamp=(n,a,b)=>n<a?a:n>b?b:n,clampi=(n,a,b)=>Math.floor(clamp(n,a,b));
+const ok=e=>e?.isValid?.();
+const hashId=id=>{let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const dirFromRot=r=>{const yaw=((r?.y??0)*Math.PI)/180,pitch=((r?.x??0)*Math.PI)/180,cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);return {x:-sy*cp,y:-sp,z:cy*cp};};
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+
+function reload(){
+  cfg.maxDistance=clampi(Config.get("beam.max_distance",cfg.maxDistance),10,140);
+  cfg.tickInterval=clampi(Config.get("beam.tick_interval",cfg.tickInterval),1,10);
+  cfg.coneDeg=clampi(Config.get("beam.cone_deg",cfg.coneDeg),2,60);
+  cfg.cos=Math.cos((cfg.coneDeg*Math.PI)/180);
+  cfg.pullMul=clamp(Config.get("beam.pull_mul",cfg.pullMul),0.05,5.0);
+  cfg.raycastBack=clampi(Config.get("beam.raycast_back",cfg.raycastBack),0,16);
+  cfg.cmdMinMark=clampi(Config.get("beam.cmd_min_mark",cfg.cmdMinMark),0,999);
+  cfg.cmdMaxMark=clampi(Config.get("beam.cmd_max_mark",cfg.cmdMaxMark),0,999);
+  if(cfg.cmdMaxMark<cfg.cmdMinMark) cfg.cmdMaxMark=cfg.cmdMinMark;
+}
+reload();
+system.runInterval(reload,40);
+
+const pulledBy=new Map();
+const PULL_STICK=12;
+
+function isImmunePlayer(p){
+  if(!p||p.typeId!=="minecraft:player") return false;
+  try{const gm=p.getGameMode?.();return gm===GameMode.creative||gm===GameMode.spectator;}catch{return false;}
+}
+
+function idleDir(w,tick){
+  let yaw=0;try{yaw=w.getRotation?.().y??0;}catch{yaw=0;}
+  const h=hashId(w.id),p=IDLE_PERIOD+((h>>>28)&15)-7,p2=(p*0.63)|0||101;
+  const t1=(tick+(h%p))*Math.PI*2/p,t2=(tick+((h*3)%p2))*Math.PI*2/p2;
+  const sway=Math.sin(t1)*IDLE_SWAY*0.55+Math.sin(t2)*IDLE_SWAY*0.25;
+  return dirFromRot({x:IDLE_PITCH,y:yaw+sway});
+}
+
+function rayBlockDist(dim,origin,dir,maxD){
+  try{
+    const hit=dim.getBlockFromRay(origin,dir,{maxDistance:maxD,includeLiquidBlocks:false,includePassableBlocks:true});
+    if(hit?.block){
+      const b=hit.block.location;
+      const cx=b.x+0.5,cy=b.y+0.5,cz=b.z+0.5;
+      return Math.min(maxD,Math.hypot(cx-origin.x,cy-origin.y,cz-origin.z));
+    }
+  }catch{}
+  return maxD;
+}
+
+function rayEntity(dim,origin,dir,maxD,selfId){
+  if(typeof dim.getEntitiesFromRay==="function"){
+    try{
+      const hits=dim.getEntitiesFromRay(origin,dir,{maxDistance:maxD});
+      if(hits?.length){
+        for(const h of hits){
+          const e=h?.entity;
+          if(!ok(e)||e.id===selfId||e.typeId==="minecraft:player") continue;
+          if(e.typeId==="minecraft:ender_dragon"||e.typeId==="decayed:storm_head"||e.typeId==="decayed:commanded_wither"||e.typeId==="minecraft:display") continue;
+          return e;
+        }
+      }
+    }catch{}
+  }
+  let best=null,bt=1e9,r2=DEF.rayRadius*DEF.rayRadius;
+  let ents=[];
+  try{ents=dim.getEntities({location:origin,maxDistance:maxD});}catch{return null}
+  for(const e of ents){
+    if(!ok(e)||e.id===selfId||e.typeId==="minecraft:player") continue;
+    if(e.typeId==="minecraft:ender_dragon"||e.typeId==="decayed:storm_head"||e.typeId==="decayed:commanded_wither"||e.typeId==="minecraft:display") continue;
+    const l=e.location,v={x:l.x-origin.x,y:l.y-origin.y,z:l.z-origin.z};
+    const t=dot(v,dir);
+    if(t<0.25||t>maxD) continue;
+    const d2=dot(v,v)-t*t;
+    if(d2>r2||t>=bt) continue;
+    bt=t;best=e;
+  }
+  return best;
+}
+
+function pullToRay(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
+  const l=ent.location,v={x:l.x-rayOrigin.x,y:l.y-rayOrigin.y,z:l.z-rayOrigin.z};
+  let t=dot(v,dir);if(prevT!=null) t=0.85*t+0.15*prevT;
+  if(t<1.2) t=1.2; else if(t>maxD) t=maxD;
+  const p={x:rayOrigin.x+dir.x*t,y:rayOrigin.y+dir.y*t,z:rayOrigin.z+dir.z*t};
+
+  const px=p.x-l.x,py=p.y-l.y,pz=p.z-l.z,pd=Math.hypot(px,py,pz)||1e-6;
+  const hx=headLoc.x-l.x,hy=headLoc.y-l.y,hz=headLoc.z-l.z,hd=Math.hypot(hx,hy,hz)||1e-6;
+
+  const mix=0.55;
+  const dx=(px/pd)*mix+(hx/hd)*(1-mix),dy=(py/pd)*mix+(hy/hd)*(1-mix),dz=(pz/pd)*mix+(hz/hd)*(1-mix);
+  const dm=Math.hypot(dx,dy,dz)||1;
+
+  try{ent.clearVelocity();ent.applyImpulse({x:(dx/dm)*strength,y:(dy/dm)*strength*1.15,z:(dz/dm)*strength});}catch{}
+  return t;
+}
+
+function tick(){
+  const withers=cache.commandedWithers||[];
+  if(!withers.length) return;
+  const tick=system.currentTick;
+
+  for(const w of withers){
+    if(!ok(w)) continue;
+    if(w.hasTag?.("disabled_beam")) continue;
+
+    let mark=0;try{mark=w.getComponent("minecraft:mark_variant")?.value??0;}catch{}
+    const pullOn=mark>=cfg.cmdMinMark&&mark<=cfg.cmdMaxMark;
+
+    const dim=w.dimension;
+    const beamLoc=getBeamLoc(w);
+    const dir=idleDir(w,tick);
+    const rayOrigin=cfg.raycastBack?{x:beamLoc.x-dir.x*cfg.raycastBack,y:beamLoc.y-dir.y*cfg.raycastBack,z:beamLoc.z-dir.z*cfg.raycastBack}:beamLoc;
+
+    const blockD=rayBlockDist(dim,rayOrigin,dir,cfg.maxDistance);
+    const target=rayEntity(dim,rayOrigin,dir,blockD,w.id);
+    if(target){
+      try{target.addEffect("wither",DEF.witherTicks,{amplifier:DEF.witherAmp,showParticles:DEF.witherParticles});}catch{}
+    }
+
+    if(!pullOn) continue;
+
+    const ti=cfg.tickInterval;
+    const scheduled=ti<=1||((tick+(hashId(w.id)%ti))%ti)===0;
+
+    const m=pulledBy.get(w.id)||new Map();
+    pulledBy.set(w.id,m);
+
+    let strength=0.45*cfg.pullMul;
+    try{
+      const ai=w.getDynamicProperty("q_last_action")??0;
+      const fr=w.getDynamicProperty("storm_frustration")??0;
+      strength*=ai===1?-0.7:ai===2?0.5:1.0;
+      strength+=(fr*0.02);
+    }catch{}
+
+    if(scheduled){
+      let ents=[];
+      try{ents=dim.getEntities({location:rayOrigin,maxDistance:cfg.maxDistance});}catch{ents=[]}
+      for(const e of ents){
+        if(!ok(e)||e.id===w.id) continue;
+        const tid=e.typeId;
+        if(tid==="minecraft:ender_dragon"||tid==="decayed:storm_head"||tid==="decayed:commanded_wither"||tid==="minecraft:enderman"||tid==="minecraft:display") continue;
+        if(tid==="minecraft:player"&&isImmunePlayer(e)) continue;
+
+        const l=e.location,dx=l.x-rayOrigin.x,dy=l.y-rayOrigin.y,dz=l.z-rayOrigin.z;
+        const mag=Math.hypot(dx,dy,dz); if(!mag||mag>cfg.maxDistance) continue;
+
+        const c=(dx*dir.x+dy*dir.y+dz*dir.z)/mag;
+        if(c<=cfg.cos) continue;
+
+        const proj=c*mag,lat=Math.sqrt(Math.max(0,mag*mag-proj*proj));
+        const maxLat=Math.tan((cfg.coneDeg*Math.PI)/180)*mag+0.6;
+        if(lat>maxLat) continue;
+
+        const rec=m.get(e.id);
+        const tNew=pullToRay(e,rayOrigin,dir,beamLoc,cfg.maxDistance,strength,rec?.t??null);
+        m.set(e.id,{e,t:tNew,until:tick+PULL_STICK});
+      }
+    }
+
+    for(const [eid,rec] of m){
+      if(tick>=rec.until||!ok(rec.e)||rec.e.dimension.id!==dim.id){m.delete(eid);continue;}
+      if(rec.e.typeId==="minecraft:player"&&isImmunePlayer(rec.e)){m.delete(eid);continue;}
+      rec.t=pullToRay(rec.e,rayOrigin,dir,beamLoc,cfg.maxDistance,strength*0.92,rec.t);
+      rec.until=tick+PULL_STICK;
+    }
+    if(!m.size) pulledBy.delete(w.id);
+  }
+}
+
+system.runInterval(tick,1);
