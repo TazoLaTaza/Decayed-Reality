@@ -40,7 +40,10 @@
 							"phase_5.4": "query.variant==11"
 						},
 						{
-							"phase_5.5": "query.variant==12"
+							"phase_5.5": "query.variant>=12"
+						},
+						{
+							"phase_procedural": "query.is_stunned&&query.skin_id==1"
 						},
 						{
 							"devour_phase1": "query.variant==16"

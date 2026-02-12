@@ -1382,6 +1382,9 @@
 				"Tentacle_6": {
 					"rotation": [0, -27.5, 0],
 					"position": [0, 0, 29]
+				},
+				"procedural": {
+					"scale": 0
 				}
 			}
 		},
@@ -1416,6 +1419,9 @@
 				"Tentacle_6": {
 					"rotation": [0, -27.5, 0],
 					"position": [0, 0, 29]
+				},
+				"procedural": {
+					"scale": 0
 				}
 			}
 		},
@@ -1524,6 +1530,9 @@
 				"Tentacle_6": {
 					"rotation": [0, -27.5, 0],
 					"position": [0, 0, 29]
+				},
+				"procedural": {
+					"scale": 0
 				}
 			}
 		},
@@ -1688,6 +1697,9 @@
 				"Tentacle_6": {
 					"rotation": [0, -27.5, 0],
 					"position": [0, 0, 29]
+				},
+				"procedural": {
+					"scale": 0
 				}
 			}
 		},
@@ -1780,7 +1792,7 @@
 				"bellyA": {
 					"scale": 0
 				},
-				"Body": {
+				"body": {
 					"scale": 1
 				},
 				"Tentacle_6": {
@@ -1889,6 +1901,9 @@
 				},
 				"phase_4.5": {
 					"scale": 0
+				},
+				"procedural": {
+					"scale": 0
 				}
 			}
 		},
@@ -1984,7 +1999,7 @@
 				"bellyA": {
 					"scale": 0
 				},
-				"Body": {
+				"body": {
 					"scale": 1
 				},
 				"Tentacle_6": {
@@ -2126,6 +2141,9 @@
 				},
 				"part_01_2": {
 					"scale": [0.6, 1, 1]
+				},
+				"procedural": {
+					"scale": 0
 				}
 			}
 		}

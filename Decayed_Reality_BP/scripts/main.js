@@ -14,6 +14,7 @@ import "./customComponents/onInteract";
 import "./customComponents/itemTriggers";
 
 // split systems
+import "./procedural/ws_proc_points";
 
 import "./beam_functions/commanded_wither_beam";
 import "./beam_functions/beam";

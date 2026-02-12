@@ -13,7 +13,6 @@
         "playdead_c": "controller.animation.wither_storm.playdead",
         "playdead": "animation.witherstorm.playdead",
         "wakeup": "animation.witherstorm.wakeup",
-        "cluster_clear": "animation.cluster_clear",
         "devour_head_spawn": "animation.witherstorm.devour_head_spawn"
       },
       "scripts": {
@@ -23,9 +22,6 @@
           },
           {
             "storm_death": "!query.is_alive"
-          },
-          {
-            "cluster_clear": "query.is_alive"
           },
           {
             "star_drop": "!query.is_alive && !query.variant == 14 || !query.variant == 15"
@@ -63,7 +59,9 @@
           "client_sync": true,
           "default": "0",
           "range": [0, 12]
-        }
+        },
+"decayed:proc_scale_pack": { "type": "int", "range": [0, 1073741823], "default": 0, "client_sync": true },
+"decayed:proc_active": { "type": "bool", "default": false, "client_sync": true }
       }
     },
     "components": {
@@ -199,7 +197,7 @@
         }
       },
       "biting": {
-"minecraft:is_saddled": {}
+        "minecraft:is_saddled": {}
       },
       "bite": {
         "minecraft:area_attack": {
@@ -208,16 +206,16 @@
           "play_attack_sound": false,
           "damage_cooldown": 1,
           "entity_filter": [
-                  {
-                    "any_of": [
-                  {
-                    "test": "is_family",
-                    "subject": "other",
-                    "operator": "!=",
-                    "value": "inanimate"
-                  }
-                    ]
-                  }
+            {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "inanimate"
+                }
+              ]
+            }
           ],
           "cause": "wither"
         }
@@ -650,6 +648,9 @@
           "emit_move": false,
           "emit_swim": false
         }
+      },
+      "decayed:procedural_evolve_on": {
+"minecraft:is_stunned": {}
       },
       "decayed:phase4": {
         "minecraft:boss": {
@@ -2041,6 +2042,32 @@
           "decayed:storm_cycles": "destroyer"
         }
       },
+      "decayed:procedural_evolve_on": {
+        "add": {
+          "component_groups": [
+            "decayed:procedural_evolve_on"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "playsound mob.wither_storm.evolve_important @a",
+             "tag @s add ws_stunned"           
+          ]
+        }
+      },
+      "decayed:procedural_evolve_off": {
+        "remove": {
+          "component_groups": [
+            "decayed:procedural_evolve_on"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "playsound mob.wither_storm.evolve_important @a",
+            "tag @s remove ws_stunned"
+          ]
+        }
+      },
       "decayed:close_to_command_block": {
         "add": {
           "component_groups": ["decayed:command_block_detection"]
@@ -2895,16 +2922,12 @@
       },
       "storm_bite": {
         "add": {
-          "component_groups": [
-            "biting"
-          ]
+          "component_groups": ["biting"]
         }
       },
       "storm_bite_off": {
-                "remove": {
-          "component_groups": [
-            "biting"
-          ]
+        "remove": {
+          "component_groups": ["biting"]
         }
       }
     }

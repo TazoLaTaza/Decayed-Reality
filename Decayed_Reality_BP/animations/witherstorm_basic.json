@@ -46,11 +46,10 @@
 				"2.3": [
                "/camera @a[rm=70] clear"
                 ],
-				"14.0": [
+				"15.8": [
 			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
 			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-"/effect @e[family=wither_storm_head,r=100] invisibility 1 2 true"
+			"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity"
 				]
 			}
 		},

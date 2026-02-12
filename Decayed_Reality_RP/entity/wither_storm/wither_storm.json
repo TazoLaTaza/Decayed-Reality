@@ -63,6 +63,7 @@
 				"wither_storm_phase5.3": "geometry.wither_storm_phase5.3",
 				"wither_storm_phase5.4": "geometry.wither_storm_phase5.4",
 				"wither_storm_phase5.5": "geometry.wither_storm_phase5.5",
+				"wither_storm_phase_procedural": "geometry.wither_storm_phase_procedural",
 				"wither_storm_devour_phases": "geometry.wither_storm_devour_phases",
 				"wither_storm_devour_phases_belly": "geometry.wither_storm_devour_phases_belly",
 				"wither_storm_devour_phases_emissive": "geometry.wither_storm_devour_phases_emissive",
@@ -85,7 +86,23 @@
 				"beam": "geometry.wither_storm_head.beam"
 			},
 			"scripts": {
+				  "initialize":[
+    "v.p=0.0;",
+    "v.tx=1.0;",
+    "v.ty=1.0;",
+    "v.tz=1.0;",
+    "v.sx=1.0;",
+    "v.sy=1.0;",
+    "v.sz=1.0;"
+  ],
 				"pre_animation": [
+    "v.p=q.variant==100;",
+    "v.tx=1.0+math.mod(v.p,1024)*0.1;",
+    "v.ty=1.0+math.mod(math.floor(v.p/1024),1024)*0.1;",
+    "v.tz=1.0+math.mod(math.floor(v.p/1048576),1024)*0.1;",
+    "v.sx=math.lerp(v.sx,v.tx,0.08);",
+    "v.sy=math.lerp(v.sy,v.ty,0.08);",
+    "v.sz=math.lerp(v.sz,v.tz,0.08);",
 					"variable.tentacle_mode = query.property('decayed:tentacle_attack');",
 					"variable.flap_time = query.wing_flap_position * 360.0;",
 					"variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",
@@ -498,6 +515,7 @@
 				"phase_5.3": "animation.wither_storm.phase5.3",
 				"phase_5.4": "animation.wither_storm.phase5.4",
 				"phase_5.5": "animation.wither_storm.phase5.5",
+				"phase_procedural": "animation.wither_storm.phase_procedural",
 				"devour_phase1": "animation.wither_storm.devour_phase1",
 				"devour_phase2": "animation.wither_storm.devour_phase2",
 				"devour_phase3": "animation.wither_storm.devour_phase3",
@@ -628,7 +646,10 @@
 					"controller.render.wither_storm_phase5.4": "query.variant==11&&query.skin_id==1"
 				},
 				{
-					"controller.render.wither_storm_phase5.5": "query.variant==12&&query.skin_id==1"
+					"controller.render.wither_storm_phase5.5": "query.variant>=12&&query.skin_id==1"
+				},
+				{
+					"controller.render.wither_storm_phase_procedural": "query.is_stunned&&query.skin_id==1"
 				},
 				{
 					"controller.render.wither_storm_devour_phases": "query.variant>=16&&query.skin_id==3"

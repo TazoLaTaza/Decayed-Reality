@@ -3,6 +3,7 @@ import { sbGet,sbSet,sbAdd } from "./WitherStormTick_utils.js";
 
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv";
 const O_DL="ws_dl",O_PS="ws_ps";
+const O_PP="ws_pp",O_PR="ws_pr";
 
 const DRAGON_STAGES=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"]];
 const DEVOUR_STAGES=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"]];
@@ -14,6 +15,39 @@ const DEVOUR_VMAP={16:"decayed:devour_phase1",17:"decayed:devour_phase2",18:"dec
 const VORTEX_PCT=[0.10,0.20,0.30,0.40,0.50];
 const VORTEX_EV=["devour:debris_vortex_level1","devour:debris_vortex_level2","devour:debris_vortex_level3","devour:debris_vortex_level4","devour:debris_vortex_level5"];
 const clamp01=v=>v<0?0:v>1?1:v;
+
+const BASE=1024,BASE2=BASE*BASE;
+const unpack3=v=>{v|=0;return{x:(v%BASE+BASE)%BASE,y:((v/BASE)|0)%BASE,z:((v/BASE2)|0)%BASE}};
+const pack3=(x,y,z)=>((x|0)+((y|0)*BASE)+((z|0)*BASE2))|0;
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h|0};
+const rng=storm=>{
+  let r=sbGet(storm,O_PR)|0;
+  if(!r){r=(hash(storm.id)^system.currentTick^((sbGet(storm,O_PP)|0)+1)*1103515245)|0;if(!r) r=123456789;sbSet(storm,O_PR,r)}
+  r^=r<<13; r^=r>>>17; r^=r<<5; r|=0; sbSet(storm,O_PR,r); return (r>>>0)/4294967296;
+};
+const procAdd=(storm,pts)=>{
+  if(!storm?.isValid?.()||pts<=0) return;
+  if(!storm.hasTag?.('ws_stunned')) return;
+  let p=sbGet(storm,O_PP)|0;
+  let v=0;try{v=storm.getProperty("decayed:proc_scale_pack")|0}catch{v=0}
+  let u=unpack3(v),x=u.x,y=u.y,z=u.z;
+  for(let i=0;i<pts;i++){
+    const a=rng(storm),b=rng(storm),c=rng(storm);
+    let m=1; if(a<0.55) m=1; else if(a<0.9) m=2; else m=3;
+    let ax=((b*3)|0)%3,ay=((c*3)|0)%3;
+    if(m===1){
+      if(ax===0) x++; else if(ax===1) y++; else z++;
+    }else if(m===2){
+      if(ax===ay) ay=(ay+1)%3;
+      if(ax===0) x++; else if(ax===1) y++; else z++;
+      if(ay===0) x++; else if(ay===1) y++; else z++;
+    }else{ x++; y++; z++; }
+    if(x>=BASE) x=BASE-1; if(y>=BASE) y=BASE-1; if(z>=BASE) z=BASE-1;
+    p++;
+  }
+  sbSet(storm,O_PP,p);
+  try{storm.setProperty("decayed:proc_scale_pack",pack3(x,y,z))}catch{}
+};
 
 
 const hasFam=(e,f)=>{try{const c=e.getComponent("minecraft:type_family");return !!c?.hasTypeFamily?.(f)}catch{return false}};
@@ -86,6 +120,7 @@ export function consumeClustersForMainStorm(storms){
         if(dx*dx+dy*dy+dz*dz>r2) continue;
         consumed.add(cl);
         applyGrowth(storm,1);
+        procAdd(storm,1);
         try{cl.remove()}catch{}
       }
     }
