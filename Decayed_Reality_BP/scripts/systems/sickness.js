@@ -97,9 +97,11 @@ const STOP_GRACE_TICKS=55;
 const isStormAttacker=a=>{
   if(!ok(a)) return false;
   if(a.typeId==="decayed:storm_head") return true;
+  if(a.typeId==="decayed:commanded_wither") return true;
   if(a.typeId==="minecraft:ender_dragon"&&getSkinId(a)===10) return true;
   return false;
 };
+
 
 const fireEvt=(e,name)=>{try{e.triggerEvent(name)}catch{}};
 

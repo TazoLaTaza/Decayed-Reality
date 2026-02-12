@@ -34,43 +34,6 @@ function beamEntitySlowFactor(ent) {
   return 1;
 }
 
-function isImmunePlayer(ent){
-  if(!ent||ent.typeId!=="minecraft:player") return false;
-  try{
-    const gm=ent.getGameMode?.();
-    return gm===GameMode.creative||gm===GameMode.spectator;
-  }catch{}
-  return false;
-}
-
-const _tagCache=new Map(); // id -> {t,a}
-const tagsOf=e=>{
-  if(!e?.isValid?.()) return [];
-  const id=e.id,t=system.currentTick,r=_tagCache.get(id);
-  if(r&&r.t===t) return r.a;
-  let a=[]; try{a=e.getTags?.()??[]}catch{a=[]}
-  _tagCache.set(id,{t,a});
-  return a;
-};
-const hasTagStrict=(e,tag)=>{
-  if(!tag) return false;
-  const a=tagsOf(e);
-  for(let i=0;i<a.length;i++) if(a[i]===tag) return true;
-  return false;
-};
-const addTagStrict=(e,tag)=>{
-  if(!e?.isValid?.()||!tag) return false;
-  try{e.addTag(tag)}catch{}
-  _tagCache.delete(e.id);
-  return hasTagStrict(e,tag);
-};
-const removeTagStrict=(e,tag)=>{
-  if(!e?.isValid?.()||!tag) return false;
-  try{e.removeTag(tag)}catch{}
-  _tagCache.delete(e.id);
-  return !hasTagStrict(e,tag);
-};
-
 // precomputed sphere offsets (max radius 8), center-out
 const MAX_PRECOMP_RADIUS = 8, SPHERE_OFFSETS = [];
 for (let x=-MAX_PRECOMP_RADIUS;x<=MAX_PRECOMP_RADIUS;x++)
@@ -91,13 +54,13 @@ function markBeamActive(h,tick){
   const rec=beamActive.get(id);
   if(rec){rec.e=h;rec.until=until;}
   else beamActive.set(id,{e:h,until});
-  addTagStrict(h,"ws_beam_active");
+  try{ if(!h.hasTag?.("ws_beam_active")) h.addTag("ws_beam_active"); }catch{}
 }
 function cleanupBeamActive(tick){
   for(const [id,rec] of beamActive){
     const e=rec.e;
     if(tick<rec.until&&e?.isValid?.()) continue;
-    removeTagStrict(e,"ws_beam_active");
+    try{ if(e?.isValid?.()) e.removeTag("ws_beam_active"); }catch{}
     beamActive.delete(id);
   }
 }
@@ -302,8 +265,8 @@ function runVortex(dimension, center, vortexRate, vortexRadius, focusTarget = nu
 // ---------------- main loop ----------------
 system.runInterval(() => {
   const players = cache.players || world.getPlayers();
-const stormHeads=[...(cache.stormHeads??[])];
-
+  // Commanded Wither beam is handled by commanded_wither_beam.js (avoid double-processing)
+  const stormHeads=[...(cache.stormHeads??[])];
   const ds=cache.dragons??[],dl=ds?.flat?ds.flat():[].concat(...ds);
   for(const d of dl) if(d?.isValid?.()&&isSkin10Dragon(d)) stormHeads.push(d);
   if(!stormHeads.length) return;
@@ -419,7 +382,7 @@ const stormHeads=[...(cache.stormHeads??[])];
       }
 
       // disabled states
-      if (head.hasComponent("minecraft:is_sheared") || (isCmd && hasTagStrict(head,"disabled_beam"))) {
+      if (head.hasComponent("minecraft:is_sheared") || (isCmd && head.hasTag("disabled_beam"))) {
         targetedBlocks.delete(id); triggeredBeams.delete(id);
         continue;
       }
@@ -475,7 +438,12 @@ const stormHeads=[...(cache.stormHeads??[])];
         const maxLateral = cfg.baseRadius + Math.tan((cfg.coneDeg*Math.PI)/180) * mag * (cfg.coneRadiusScale ?? 0.6);
         if (lateral > maxLateral) continue;
 
-        if (isImmunePlayer(e)) continue;
+        if (tid === "minecraft:player") {
+          try {
+            const gm = e.getGameMode?.();
+            if (gm === GameMode.creative || gm === GameMode.spectator) continue;
+          } catch {}
+        }
         // sticky pull: pull to ray and remember for a few ticks
         const m=getPullMap(id);
         const rec=m.get(e.id);
@@ -493,7 +461,6 @@ const stormHeads=[...(cache.stormHeads??[])];
           if(pulledTick&&pulledTick.has(eid)) continue;
           const e=rec.e;
           if(!e?.isValid?.()) {m.delete(eid);continue;}
-          if(isImmunePlayer(e)){m.delete(eid);continue;}
           if(tick>=rec.until) {m.delete(eid);continue;}
 
           if(e.dimension.id!==dim.id){m.delete(eid);continue;}

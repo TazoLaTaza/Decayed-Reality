@@ -7,47 +7,19 @@ const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}r
 const get=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 const set=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
 
-const CFG={
-  TICK:2,
-  SCAN_R:10,
-  ABSORB_R:4,
-  ABSORB_Y:14,
-  MAX_ABSORB:20,
-  REQUIRE_SHEARED:false,
-  STRICT_SHEARED_VALUE:true,
-  V1:{
-    ENABLE_VARIANT:1,
-    AMULET_ID:"decayed:amulet",
-    ITEM_SCAN_D:160,
-    TARGET_CACHE:20,
-    MAX_D:12000,
-    STOP_D:10,
-    ROAM_R:26,
-    MOVE:0.5,
-    ROAM_S:0.18,
-    RAD_CORR:0.06,
-    HOVER_Y:6,
-    TURN:0.2,
-    VEL_SMOOTH:1
-  }
-};
-
+const CFG={TICK:2,SCAN_R:10,ABSORB_R:4,ABSORB_Y:14,MAX_ABSORB:20,REQUIRE_SHEARED:false,STRICT_SHEARED_VALUE:true,V1:{AMULET_ID:"decayed:amulet",ITEM_SCAN_D:160,TARGET_CACHE:20,MAX_D:120,STOP_D:10,MOVE:1,HOVER_Y:6,TURN:0.16}};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const lerp=(a,b,t)=>a+(b-a)*t;
 const distSq3=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;return dx*dx+dy*dy+dz*dz};
-const distSqXZ=(a,b)=>{const dx=a.x-b.x,dz=a.z-b.z;return dx*dx+dz*dz};
-const hash01=s=>{let h=0;for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0;return((h>>>0)/0xffffffff)};
 const yawTo=(a,b)=>((Math.atan2(-(b.x-a.x),b.z-a.z)*180)/Math.PI);
 const yawDiff=(t,c)=>((t-c+540)%360)-180;
 const stepYaw=(c,t,s)=>{const d=yawDiff(t,c);return(c+(Math.abs(d)<s?d:Math.sign(d)*s)+360)%360};
 
-const getVariant=e=>{try{return e.getComponent("minecraft:variant")?.value??0}catch{return 0}};
 const getMarkOnly=e=>{try{return e.getComponent("minecraft:mark_variant")?.value??0}catch{return 0}};
 const isSpec=p=>{try{return p.getGameMode?.()==="spectator"}catch{return false}};
 
-// ---------------- growth/visual sync ----------------
-
+// growth/visual sync (queued to prevent stage jumps)
 const STAGES=[
+
   [2,"decayed:stage0.1"],[4,"decayed:stage0.2"],[6,"decayed:stage0.3"],[8,"decayed:stage0.4"],
   [12,"decayed:stage0.5"],[18,"decayed:stage0.6"],[20,"decayed:stage0.7"],[22,"decayed:stage0.8"],
   [24,"decayed:stage0.9"],[30,"decayed:stage1.0"],
@@ -59,26 +31,14 @@ const STAGES=[
   [241,"decayed:stage2.9"],[246,"decayed:stage3.0"],[249,"decayed:stage3.1"],[302,"decayed:stage3.2"],[352,"decayed:stage3.3"],
   [420,"decayed:stage3.4"],[476,"decayed:stage3.5"],[532,"decayed:stage3.6"],[588,"decayed:stage3.7"],[642,"decayed:stage3.8"],[698,"decayed:stage3.8"],
   [738,"decayed:stage3.9"],[756,"decayed:destroyer_stage"]
-];
 
+];
 const lastEventFromGrowth=g=>{let last=null;for(const [l,ev] of STAGES){if(g>=l) last=ev;else break}return last};
 const maxLimitForEvent=ev=>{let best=0;for(const [l,e] of STAGES) if(e===ev&&l>best) best=l;return best||0};
-
 const getMarkVariant=e=>{try{return e.getComponent("minecraft:mark_variant")?.value??e.getComponent("minecraft:variant")?.value??0}catch{return 0}};
-const stageIdxFromEvent=ev=>{
-  if(!ev) return 0;
-  if(ev==="decayed:destroyer_stage") return 40;
-  const m=/^decayed:stage(\d+)\.(\d+)$/.exec(ev);
-  if(m) return (parseInt(m[1],10)*10+parseInt(m[2],10))|0;
-  if(/^decayed:stage1\.0_covered\d+$/.test(ev)) return 10;
-  return 0;
-};
-const stageIdxFromMarkVariant=mv=>{if(mv>=0&&mv<=39) return mv|0;if(mv>=101&&mv<=104) return 10;return 0};
-const eventFromMarkVariant=mv=>{
-  if(mv>=101&&mv<=104) return `decayed:stage1.0_covered${mv-100}`;
-  if(mv>=1&&mv<=39){const major=(mv/10)|0,minor=mv%10;return `decayed:stage${major}.${minor}`;}
-  return null;
-};
+const stageIdxFromEvent=ev=>{if(!ev) return 0;if(ev==="decayed:destroyer_stage") return 40;const m=/^decayed:stage(\d+)\.(\d+)$/.exec(ev);if(m) return (parseInt(m[1],10)*10+parseInt(m[2],10))|0;if(/^decayed:stage1\.0_covered\d+$/.test(ev)) return 10;return 0};
+const stageIdxFromMarkVariant=mv=>{if(mv>=0&&mv<=39) return mv|0;if(mv>=40&&mv<101) return 40;if(mv>=101&&mv<=104) return 10;return 0};
+const eventFromMarkVariant=mv=>{if(mv>=101&&mv<=104) return `decayed:stage1.0_covered${mv-100}`;if(mv>=1&&mv<=39){const major=(mv/10)|0,minor=mv%10;return `decayed:stage${major}.${minor}`;}return null};
 const fireEvent=(e,ev)=>{if(!e||!ev) return;try{e.triggerEvent(ev);return}catch{}try{e.runCommandAsync?.(`event entity @s ${ev}`)}catch{}};
 
 const isSheared=e=>{
@@ -91,18 +51,26 @@ const isSheared=e=>{
 };
 
 const mismatch=new Map();
+const stageQ=new Map();
+const qState=id=>{let s=stageQ.get(id);if(!s){s={q:[]};stageQ.set(id,s);}return s};
+const qPush=(s,ev)=>{if(!ev) return;const q=s.q;if(q.length&&q[q.length-1]===ev) return;q.push(ev)};
+const pumpStage=w=>{const s=stageQ.get(w.id);if(!s) return;const ev=s.q.shift();if(!ev){stageQ.delete(w.id);return}fireEvent(w,ev);if(!s.q.length) stageQ.delete(w.id)};
+
 function syncVisualAndInternal(w){
   const mv=getMarkVariant(w),prevMv=get(w,O_SV);
   if(mv!==prevMv){
     set(w,O_SV,mv);
-    const ev=eventFromMarkVariant(mv);
-    set(w,O_SG,ev?maxLimitForEvent(ev):0);
+    const ev=eventFromMarkVariant(mv),lim=ev?maxLimitForEvent(ev):0,sg=get(w,O_SG);
+    if(lim>sg) set(w,O_SG,lim);
     mismatch.delete(w.id);
     return;
   }
   const g=get(w,O_SG),expected=lastEventFromGrowth(g);
+  if(!expected){mismatch.delete(w.id);return;}
   const expectedIdx=stageIdxFromEvent(expected),visualIdx=stageIdxFromMarkVariant(mv);
-  if(visualIdx>=expectedIdx||!expected){mismatch.delete(w.id);return;}
+  const diff=expectedIdx-visualIdx;
+  if(diff<=0){mismatch.delete(w.id);return;}
+  if(diff>1){mismatch.delete(w.id);return;}
   const t=(mismatch.get(w.id)??0)+1;
   if(t>=2){fireEvent(w,expected);mismatch.delete(w.id);}else mismatch.set(w.id,t);
 }
@@ -111,15 +79,14 @@ function feedCommanded(w,points=1){
   points=Math.max(1,points|0);
   const prev=get(w,O_SG),next=prev+points;
   set(w,O_SG,next);
-  for(const [l,ev] of STAGES) if(prev<l&&next>=l) fireEvent(w,ev);
+  const s=qState(w.id);
+  for(const [l,ev] of STAGES) if(prev<l&&next>=l) qPush(s,ev);
   if(prev<283&&next>=283) try{w.dimension.spawnEntity("decayed:wither_storm",w.location)}catch{}
 }
 
-// ---------------- absorption ----------------
-
+// absorption
 function getNearbyClusters(dim,center){
-  const r=CFG.SCAN_R,r2=r*r;
-  const cached=cache.shakingClusters;
+  const r=CFG.SCAN_R,r2=r*r,cached=cache.shakingClusters;
   if(cached?.length){
     const out=[];
     for(const c of cached){
@@ -134,25 +101,19 @@ function getNearbyClusters(dim,center){
 }
 
 function absorbClusters(w){
-  const dim=w.dimension;
-  const c={x:w.location.x,y:w.location.y-0.5,z:w.location.z};
-  const r2=CFG.ABSORB_R*CFG.ABSORB_R;
+  const dim=w.dimension,c={x:w.location.x,y:w.location.y-0.5,z:w.location.z},r2=CFG.ABSORB_R*CFG.ABSORB_R;
   const list=getNearbyClusters(dim,c);
   if(!list.length) return;
   let eaten=0;
   for(const cl of list){
     if(!cl?.isValid?.()) continue;
     if(!isSheared(cl)) continue;
-    const p=cl.location;
-    const dx=c.x-p.x,dy=c.y-p.y,dz=c.z-p.z;
+    const p=cl.location,dx=c.x-p.x,dy=c.y-p.y,dz=c.z-p.z;
     if(dx*dx+dz*dz>r2||Math.abs(dy)>CFG.ABSORB_Y) continue;
     let ok=false;
     try{cl.remove();ok=true}catch{}
     if(!ok) try{cl.runCommandAsync?.("kill @s");ok=true}catch{}
-    if(ok){
-      feedCommanded(w,1);
-      if(++eaten>=CFG.MAX_ABSORB) return;
-    }
+    if(ok){feedCommanded(w,1);if(++eaten>=CFG.MAX_ABSORB) return;}
   }
 }
 
@@ -164,11 +125,8 @@ function fallbackCommanded(){
   return out;
 }
 
-// ---------------- dragon-like following (variant==1) ----------------
-
+// follow (mark_variant>1), roam/orbit disabled
 const targetCache=new Map();
-const moveState=new Map();
-const mState=id=>{let s=moveState.get(id);if(!s){s={vx:0,vy:0,vz:0,yaw:0,init:0,mode:0,or:0};moveState.set(id,s);}return s};
 const playerHasAmulet=p=>{
   try{
     const inv=p.getComponent("inventory")?.container;
@@ -177,7 +135,6 @@ const playerHasAmulet=p=>{
   }catch{}
   return false;
 };
-
 const isAmuletItemEntity=e=>{
   if(!e?.isValid?.()) return false;
   try{const st=e.getComponent("item")?.itemStack;if(st?.typeId===CFG.V1.AMULET_ID) return true}catch{}
@@ -185,10 +142,9 @@ const isAmuletItemEntity=e=>{
   try{const st=e.getComponent("minecraft:item")?.itemStack;if(st?.typeId===CFG.V1.AMULET_ID) return true}catch{}
   return false;
 };
-
 const resolveCached=(m,resolver)=>{
   const now=system.currentTick,id=m.id,c=targetCache.get(id);
-  if(c&&now-c.t<CFG.V1.TARGET_CACHE){const r=c.r; if(r?.entity?.isValid?.()) return r;}
+  if(c&&now-c.t<CFG.V1.TARGET_CACHE){const r=c.r;if(r?.entity?.isValid?.()) return r;}
   const r=resolver(m);
   targetCache.set(id,{t:now,r});
   return r;
@@ -211,7 +167,7 @@ function findNearestPlayer(e){
 function findStormTarget(w){
   let ps=cache.players||[];
   if(!ps.length) try{ps=world.getAllPlayers()}catch{ps=[]}
-  const dim=w.dimension; if(!dim) return null;
+  const dim=w.dimension;if(!dim) return null;
   const wl=w.location;
   let best=null;
 
@@ -242,52 +198,32 @@ function findStormTarget(w){
 }
 
 function v1Move(w){
-  const c=CFG.V1,info=resolveCached(w,findStormTarget);if(!info) return;
-  const st=mState(w.id),target=info.entity,mLoc=w.location,tLoc=target.location;
-  const rot=w.getRotation?.()??{x:0,y:0},pitch=rot.x;
-  if(!st.init){st.yaw=rot.y;st.init=1;}
-  const d2xz=distSqXZ(mLoc,tLoc),distXZ=Math.sqrt(d2xz);
-  let orbitDir=Math.sin(system.currentTick/1800+hash01(w.id+"_orbit")*Math.PI*2)>0?1:-1;
-  if(w.hasTag?.("lefty")) orbitDir=1; else if(w.hasTag?.("righty")) orbitDir=-1;
-  let faceYaw=yawTo(mLoc,tLoc)+(StormAI.currentRotationBias??0);
-  const turn=(c.TURN+((StormAI.alertness??0)*0.12))*CFG.TICK;
-  const step=clamp(turn+clamp(distXZ*0.06,0,6),0.6,10);
-  st.yaw=stepYaw(st.yaw,faceYaw,step);
-  const prevMode=st.mode;st.mode=distXZ>c.STOP_D?0:1;
-  if(prevMode!=st.mode){if(st.mode) st.or=distXZ; else st.or=0;}
-  let dvx=0,dvy=0,dvz=0;
-  if(!st.mode){
-    const dx=tLoc.x-mLoc.x,dz=tLoc.z-mLoc.z,ln=Math.hypot(dx,dz)||1,vx=dx/ln,vz=dz/ln,lx=-vz,lz=vx;
-    let scale=(distXZ-c.STOP_D)/(c.MAX_D-c.STOP_D);scale=clamp(scale,0,1);
-    const arrive=clamp((distXZ-c.STOP_D)/6,0,1);
-    const sp=c.MOVE*CFG.TICK*(0.25+0.75*scale)*arrive;
-    const roamF=clamp(1-distXZ/c.MAX_D,0,1);
-    const wave=Math.sin(system.currentTick/18+hash01(w.id)*Math.PI*2);
-    const lat=roamF*0.9*wave*arrive;
-    dvx=vx*sp+lx*sp*lat;
-    dvz=vz*sp+lz*sp*lat;
-    const dy=(tLoc.y+c.HOVER_Y)-mLoc.y;
-    dvy=clamp(dy*0.05,-0.45,0.45);
-    const pw=Math.sin(system.currentTick/3000+hash01(w.id+"_p")*Math.PI*2);
-    dvx+=lx*0.12*pw*orbitDir*arrive;
-    dvz+=lz*0.12*pw*orbitDir*arrive;
-  }else{
-    const rx=mLoc.x-tLoc.x,rz=mLoc.z-tLoc.z,rL=Math.hypot(rx,rz)||1,rnx=rx/rL,rnz=rz/rL;
-    const tx=-rnz*orbitDir,tz=rnx*orbitDir;
-    const or=st.or? (st.or=lerp(st.or,c.ROAM_R,0.05)) : (st.or=distXZ);
-    const radialErr=distXZ-or;
-    const corr=clamp(-radialErr*c.RAD_CORR,-0.18,0.18);
-    const sp=c.ROAM_S*CFG.TICK*clamp(distXZ/(or||distXZ),0.7,1);
-    dvx=tx*sp+rnx*corr;
-    dvz=tz*sp+rnz*corr;
-    dvy=0;
+  const c=CFG.V1,info=resolveCached(w,findStormTarget);
+  if(!info) return;
+  const target=info.entity,m=w.location,t=target.location;
+  const rot=w.getRotation?.()??{x:0,y:0};
+  const pitch=rot.x,curYaw=rot.y;
+
+  const dx=t.x-m.x,dz=t.z-m.z;
+  const distXZ=Math.sqrt(dx*dx+dz*dz);
+  const faceYaw=yawTo(m,t);
+  const dyaw=yawDiff(faceYaw,curYaw);
+  const yaw=Math.abs(dyaw)<1?curYaw:stepYaw(curYaw,faceYaw,clamp(c.TURN*CFG.TICK*45,4,28));
+
+  const dy=(t.y+c.HOVER_Y)-m.y;
+  const my=clamp(dy*0.05,-0.35,0.35);
+
+  if(distXZ<=c.STOP_D){
+    const my2=clamp(dy*0.03,-0.18,0.18);
+    if(Math.abs(yawDiff(faceYaw,curYaw))<0.6 && Math.abs(my2)<0.02) return;
+    try{w.teleport({x:m.x,y:m.y+my2,z:m.z},{rotation:{x:pitch,y:yaw},keepVelocity:false,checkForBlocks:false})}catch{}
+    return;
   }
-  const a=c.VEL_SMOOTH;
-  st.vx=lerp(st.vx,dvx,a);
-  st.vy=lerp(st.vy,dvy,a);
-  st.vz=lerp(st.vz,dvz,a);
-  const to={x:mLoc.x+st.vx,y:mLoc.y+st.vy,z:mLoc.z+st.vz};
-  try{w.teleport(to,{rotation:{x:pitch,y:st.yaw},keepVelocity:false,checkForBlocks:false});}catch{}
+
+  const ln=Math.hypot(dx,dz)||1,vx=dx/ln,vz=dz/ln;
+  let sp=c.MOVE*CFG.TICK*clamp((distXZ-c.STOP_D)/28,0.2,1);
+  sp=Math.min(sp,Math.max(0,distXZ-c.STOP_D));
+  try{w.teleport({x:m.x+vx*sp,y:m.y+my,z:m.z+vz*sp},{rotation:{x:pitch,y:yaw},keepVelocity:false,checkForBlocks:false})}catch{}
 }
 
 system.runInterval(()=>{
@@ -300,7 +236,8 @@ system.runInterval(()=>{
     try{StormAI.update(w)}catch{}
     if(getMarkOnly(w)>1) try{v1Move(w)}catch{}
     absorbClusters(w);
+    pumpStage(w);
   }
 
-  if((system.currentTick%200)===0){if(targetCache.size>256) targetCache.clear();if(moveState.size>256) moveState.clear();}
+  if(targetCache.size>256 && (system.currentTick%200)===0) targetCache.clear();
 },CFG.TICK);

@@ -4,14 +4,14 @@ import { sbGet,sbSet,sbAdd } from "./WitherStormTick_utils.js";
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv";
 const O_DL="ws_dl",O_PS="ws_ps";
 
-const DRAGON_STAGES=[[831,"decayed:phase4.1"],[1323,"decayed:phase4.2"],[1859,"decayed:phase4.3"],[2195,"decayed:phase4.4"],[2875,"decayed:phase4.5"],[3260,"decayed:phase5"],[3779,"decayed:phase5.1"],[4287,"decayed:phase5.2"],[4919,"decayed:phase5.3"],[5348,"decayed:phase5.4"],[6152,"decayed:phase5.5"]];
-const DEVOUR_STAGES=[[560,"decayed:devour_phase2"],[1440,"decayed:devour_phase3"],[1920,"decayed:devour_phase4"],[2800,"decayed:devour_phase5"],[3200,"decayed:devour_phase6"],[4240,"decayed:devour_phase7"]];
-const DRAGON_PASSIVE_INTERVAL=720;
+const DRAGON_STAGES=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"]];
+const DEVOUR_STAGES=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"]];
+const DRAGON_PASSIVE_INTERVAL=1440;
 
 const DESTROYER_VMAP={1:"decayed:phase4",2:"decayed:phase4.1",3:"decayed:phase4.2",4:"decayed:phase4.3",5:"decayed:phase4.4",6:"decayed:phase4.5",7:"decayed:phase5",8:"decayed:phase5.1",9:"decayed:phase5.2",10:"decayed:phase5.3",11:"decayed:phase5.4",12:"decayed:phase5.5"};
 const DEVOUR_VMAP={16:"decayed:devour_phase1",17:"decayed:devour_phase2",18:"decayed:devour_phase3",19:"decayed:devour_phase4",20:"decayed:devour_phase5",21:"decayed:devour_phase6",22:"decayed:devour_phase7"};
 
-const VORTEX_PCT=[0.08,0.22,0.42,0.70,0.90];
+const VORTEX_PCT=[0.10,0.20,0.30,0.40,0.50];
 const VORTEX_EV=["devour:debris_vortex_level1","devour:debris_vortex_level2","devour:debris_vortex_level3","devour:debris_vortex_level4","devour:debris_vortex_level5"];
 const clamp01=v=>v<0?0:v>1?1:v;
 
@@ -108,8 +108,10 @@ export function tickDevourDamageVortex(storm){
   if(!storm?.isValid?.()||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) return;
   const s=skin(storm);
   const prevSkin=sbGet(storm,O_PS);
-  if(prevSkin!==s){sbSet(storm,O_PS,s);if(s!==3) sbSet(storm,O_DL,0)}
-  if(s!==3) return;
+  if(prevSkin!==s){
+    sbSet(storm,O_PS,s);
+    sbSet(storm,O_DL,0);
+  }
 
   let h;try{h=storm.getComponent("minecraft:health")}catch{return}
   let cur=0,max=0;

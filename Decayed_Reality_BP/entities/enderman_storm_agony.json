@@ -293,47 +293,6 @@
 					}
 				]
 			},
-			"minecraft:entity_sensor": {
-				"relative_range": false,
-				"subsensors": [
-					{
-						"event": "enderman_hatred",
-						"cooldown": 1,
-						"range": [
-							80,
-							80
-						],
-						"minimum_count": 1,
-						"event_filters": {
-							"all_of": [
-								{
-									"test": "is_family",
-									"subject": "other",
-									"value": "main_wither_storm"
-								}
-							]
-						}
-					},
-					{
-						"event": "enderman_hatred_off",
-						"cooldown": 1,
-						"range": [
-							80,
-							80
-						],
-						"maximum_count": 0,
-						"event_filters": {
-							"all_of": [
-								{
-									"test": "is_family",
-									"subject": "other",
-									"value": "main_wither_storm"
-								}
-							]
-						}
-					}
-				]
-			},
 			"minecraft:navigation.walk": {
 				"can_path_over_water": false,
 				"avoid_water": true

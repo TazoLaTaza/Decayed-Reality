@@ -1,1749 +1,1701 @@
 {
-	"format_version": "1.12.0",
-	"minecraft:entity": {
-		"description": {
-			"identifier": "decayed:commanded_wither",
-			"is_spawnable": false,
-			"is_summonable": true,
-			"is_experimental": false,
-			"runtime_identifier": "minecraft:player",
-			"animations": {
-				"witherdash": "controller.animation.witherdash",
-				"spawn_cluster": "animation.cluster_summon",
-				"spawn_cluster_phase2": "animation.cluster_summon2",
-				"spawn_cluster_phase3": "animation.cluster_summon3",
-				"tags": "animation.commanded.tags",
+  "format_version": "1.12.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "decayed:commanded_wither",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false,
+      "runtime_identifier": "minecraft:player",
+      "animations": {
+        "witherdash": "controller.animation.witherdash",
+        "spawn_cluster": "animation.cluster_summon",
+        "spawn_cluster_phase2": "animation.cluster_summon2",
+        "spawn_cluster_phase3": "animation.cluster_summon3",
+        "tags": "animation.commanded.tags",
         "star_drop": "animation.wither_storm.command_star_drop",
-				"glide_right":"animation.wither_commanded_glide.right",
-				"glide_left":"animation.wither_commanded_glide.left"
-			},
-			"scripts": {
-				"animate": [
-					"tags",
-					{
-						"glide_left": "math.random(0, 1000) > 900 && query.health > 1 && query.variant==1"
-					},
-					{
-						"glide_right": "math.random(0, 1000) < 100 && query.health > 1 && query.variant==1"
-					},
-					{
-						"witherdash": "query.health > 1 && query.mark_variant<=15"
-					},
+        "glide_right": "animation.wither_commanded_glide.right",
+        "glide_left": "animation.wither_commanded_glide.left"
+      },
+      "scripts": {
+        "animate": [
+          "tags",
+          {
+            "glide_left": "math.random(0, 1000) > 900 && query.health > 1 && query.variant==1"
+          },
+          {
+            "glide_right": "math.random(0, 1000) < 100 && query.health > 1 && query.variant==1"
+          },
+          {
+            "witherdash": "query.health > 1 && query.mark_variant<=15"
+          },
           {
             "star_drop": "!query.is_alive"
           },
-					{
-						"spawn_cluster": "query.health > 1 && query.variant==1"
-					},
-					{
-						"spawn_cluster_phase2": "query.health > 1 && query.mark_variant>=20"
-					},
-					{
-						"spawn_cluster_phase3": "query.health > 1 && query.mark_variant>=30"
-					}
-				]
-			},
-			"properties": {
-				"decayed:death": {
-					"client_sync": true,
-					"type": "int",
-					"default": 0,
-					"range": [
-						0,
-						230
-					]
-				},
-				"decayed:dash": {
-					"type": "enum",
-					"client_sync": true,
-					"default": "none",
-					"values": [
-						"none",
-						"front",
-						"left",
-						"right"
-					]
-				}
-			}
-		},
-		"component_groups": {
-			"decayed:explosion_death": {
-				"minecraft:is_sheared": {},
-				"minecraft:explode": {
-					"fuse_lit": true,
-					"power": 5,
-					"fuse_length": 10
-				},
-				"minecraft:movement": {
-					"value": 0.002
-				},
-			"minecraft:movement.glide": {
-					"start_speed": 0.01,
-					"speed_when_turning": 0.01,
-					"max_turn": 0.001
-				},
-				"minecraft:flying_speed": {
-					"value": 0.001
-				},
-				"minecraft:physics": {
-					"has_gravity": false
-				}
-			},
-			"decayed:the_start_of_the_storm": {
-				"minecraft:physics": {
-					"has_collision": true,
-					"has_gravity": true
-				},
-				"minecraft:navigation.float": {
-					"can_path_over_water": true
-				},
-				"minecraft:is_sheared": {},
-				"minecraft:behavior.float_wander": {
-					"priority": 1,
-					"xz_dist": 6,
-					"y_dist": 2,
-					"must_reach": false,
-					"float_duration": [
-						50,
-						100
-					]
-				},
-				"minecraft:timer": {
-					"looping": false,
-					"time": 10.5,
-					"time_down_event": {
-						"event": "decayed:agressive_wither_mode",
-						"target": "self"
-					}
-				},
-				"minecraft:follow_range": {
-					"value": 64,
-					"max": 64
-				}
-			},
-			"decayed:agressive_wither_mode": {
-				"minecraft:variant": {
-					"value": 1
-				},
-				"minecraft:behavior.ranged_attack": {
-                "priority": 3,
-                "attack_radius": 50,
-                  "attack_interval_min": 14,
-                  "attack_interval_max": 20,
+          {
+            "spawn_cluster": "query.health > 1 && query.variant==1"
+          },
+          {
+            "spawn_cluster_phase2": "query.health > 1 && query.mark_variant>=20"
+          },
+          {
+            "spawn_cluster_phase3": "query.health > 1 && query.mark_variant>=30"
+          }
+        ]
+      },
+      "properties": {
+        "decayed:death": {
+          "client_sync": true,
+          "type": "int",
+          "default": 0,
+          "range": [0, 230]
+        },
+        "decayed:dash": {
+          "type": "enum",
+          "client_sync": true,
+          "default": "none",
+          "values": ["none", "front", "left", "right"]
+        }
+      }
+    },
+    "component_groups": {
+      "decayed:explosion_death": {
+        "minecraft:is_sheared": {},
+        "minecraft:explode": {
+          "fuse_lit": true,
+          "power": 5,
+          "fuse_length": 10
+        },
+        "minecraft:movement": {
+          "value": 0.002
+        },
+        "minecraft:movement.glide": {
+          "start_speed": 0.01,
+          "speed_when_turning": 0.01,
+          "max_turn": 0.001
+        },
+        "minecraft:flying_speed": {
+          "value": 0.001
+        },
+        "minecraft:physics": {
+          "has_gravity": false
+        }
+      },
+      "decayed:the_start_of_the_storm": {
+        "minecraft:physics": {
+          "has_collision": true,
+          "has_gravity": true
+        },
+        "minecraft:navigation.float": {
+          "can_path_over_water": true
+        },
+        "minecraft:is_sheared": {},
+        "minecraft:behavior.float_wander": {
+          "priority": 1,
+          "xz_dist": 6,
+          "y_dist": 2,
+          "must_reach": false,
+          "float_duration": [50, 100]
+        },
+        "minecraft:timer": {
+          "looping": false,
+          "time": 10.5,
+          "time_down_event": {
+            "event": "decayed:agressive_wither_mode",
+            "target": "self"
+          }
+        },
+        "minecraft:follow_range": {
+          "value": 64,
+          "max": 64
+        }
+      },
+      "decayed:agressive_wither_mode": {
+        "minecraft:variant": {
+          "value": 1
+        },
+        "minecraft:behavior.ranged_attack": {
+          "priority": 3,
+          "attack_radius": 50,
+          "attack_interval_min": 14,
+          "attack_interval_max": 20,
 
-                "charge_shoot_trigger": 1.3,
-                "charge_charged_trigger": 0,
-				"x_max_rotation": 60,
-                "y_max_head_rotation": 20
+          "charge_shoot_trigger": 1.3,
+          "charge_charged_trigger": 0,
+          "x_max_rotation": 60,
+          "y_max_head_rotation": 20
+        },
+        "minecraft:shooter": {
+          "def": "decayed:flaming_wither_skull_small"
+        }
+      },
+      "decayed:wither_roar_start": {
+        "minecraft:behavior.knockback_roar": {
+          "priority": 1,
+          "duration": 1,
+          "attack_time": 0.5,
+          "knockback_damage": 6,
+          "knockback_horizontal_strength": 3,
+          "knockback_vertical_strength": 3,
+          "knockback_range": 4,
+          "damage_filters": {
+            "test": "is_family",
+            "subject": "other",
+            "operator": "!=",
+            "value": "wither_storm"
+          },
+          "on_roar_end": {
+            "event": "decayed:wither_roar_end"
+          },
+          "cooldown_time": 10
+        }
+      },
+      "decayed:instant_despawn": {
+        "minecraft:instant_despawn": {}
+      },
+      "decayed:wither_movement": {
+        "minecraft:movement": {
+          "value": 0.002
+        },
+        "minecraft:movement.glide": {
+          "start_speed": 0.01,
+          "speed_when_turning": 0.01,
+          "max_turn": 0.001
+        },
+        "minecraft:behavior.look_at_entity": {
+          "priority": 6,
+          "look_distance": 10,
+          "look_time": [4, 5],
+          "angle_of_view_horizontal": 20,
+          "angle_of_view_vertical": 20
+        },
+        "minecraft:behavior.look_at_target": {
+          "priority": 7,
+          "angle_of_view_horizontal": 20,
+          "angle_of_view_vertical": 15
+        }
+      },
+      "decayed:wither_stormed_movement": {
+        "minecraft:movement": {
+          "value": 0.0002
+        },
+        "minecraft:area_attack": {
+          "damage_per_tick": 15,
+          "damage_range": 3,
+          "damage_cooldown": 1.5,
+          "cause": "wither",
+          "entity_filter": [
+            {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "inanimate"
+                }
+              ]
+            }
+          ]
+        },
+        "minecraft:behavior.look_at_entity": {
+          "priority": 7,
+          "probability": 0.5,
+          "filters": {
+            "test": "is_family",
+            "subject": "other",
+            "value": "player"
+          }
+        }
+      },
+      "decayed:stage0_cg": {
+        "minecraft:mark_variant": {
+          "value": 0
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:storm_birth": {
+        "minecraft:is_chested": {}
+      },
+      "biting": {
+        "minecraft:is_saddled": {}
+      },
+      "decayed:command_block_heartbeat_stable": {
+        "minecraft:heartbeat": {
+          "interval": 0.5
+        }
+      },
+      "decayed:command_block_heartbeat_unstable": {
+        "minecraft:heartbeat": {
+          "interval": 0.3
+        }
+      },
+      "decayed:command_block_heartbeat_agitated": {
+        "minecraft:heartbeat": {
+          "interval": 0.2
+        }
+      },
+      "decayed:stage0.1_cg": {
+        "minecraft:mark_variant": {
+          "value": 1
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage0.2_cg": {
+        "minecraft:mark_variant": {
+          "value": 2
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage0.3_cg": {
+        "minecraft:mark_variant": {
+          "value": 3
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage0.4_cg": {
+        "minecraft:mark_variant": {
+          "value": 4
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage0.5_cg": {
+        "minecraft:mark_variant": {
+          "value": 5
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage0.6_cg": {
+        "minecraft:mark_variant": {
+          "value": 6
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage0.7_cg": {
+        "minecraft:mark_variant": {
+          "value": 7
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage0.8_cg": {
+        "minecraft:mark_variant": {
+          "value": 8
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage0.9_cg": {
+        "minecraft:mark_variant": {
+          "value": 9
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.0_cg": {
+        "minecraft:mark_variant": {
+          "value": 10
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.0_covered1_cg": {
+        "minecraft:mark_variant": {
+          "value": 101
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.0_covered2_cg": {
+        "minecraft:mark_variant": {
+          "value": 102
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.0_covered3_cg": {
+        "minecraft:mark_variant": {
+          "value": 103
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.0_covered4_cg": {
+        "minecraft:mark_variant": {
+          "value": 104
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.1_cg": {
+        "minecraft:mark_variant": {
+          "value": 11
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.2_cg": {
+        "minecraft:mark_variant": {
+          "value": 12
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.3_cg": {
+        "minecraft:mark_variant": {
+          "value": 13
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.4_cg": {
+        "minecraft:mark_variant": {
+          "value": 14
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.5_cg": {
+        "minecraft:mark_variant": {
+          "value": 15
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.6_cg": {
+        "minecraft:mark_variant": {
+          "value": 16
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.7_cg": {
+        "minecraft:mark_variant": {
+          "value": 17
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.8_cg": {
+        "minecraft:mark_variant": {
+          "value": 18
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage1.9_cg": {
+        "minecraft:mark_variant": {
+          "value": 19
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.0_cg": {
+        "minecraft:mark_variant": {
+          "value": 20
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.1_cg": {
+        "minecraft:mark_variant": {
+          "value": 21
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.2_cg": {
+        "minecraft:mark_variant": {
+          "value": 22
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.3_cg": {
+        "minecraft:mark_variant": {
+          "value": 23
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.4_cg": {
+        "minecraft:mark_variant": {
+          "value": 24
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.5_cg": {
+        "minecraft:mark_variant": {
+          "value": 25
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.6_cg": {
+        "minecraft:mark_variant": {
+          "value": 26
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.7_cg": {
+        "minecraft:mark_variant": {
+          "value": 27
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.8_cg": {
+        "minecraft:mark_variant": {
+          "value": 28
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage2.9_cg": {
+        "minecraft:mark_variant": {
+          "value": 29
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.0_cg": {
+        "minecraft:mark_variant": {
+          "value": 30
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.1_cg": {
+        "minecraft:mark_variant": {
+          "value": 31
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.2_cg": {
+        "minecraft:mark_variant": {
+          "value": 32
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.3_cg": {
+        "minecraft:mark_variant": {
+          "value": 33
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.4_cg": {
+        "minecraft:mark_variant": {
+          "value": 34
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.5_cg": {
+        "minecraft:mark_variant": {
+          "value": 35
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.6_cg": {
+        "minecraft:mark_variant": {
+          "value": 36
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.7_cg": {
+        "minecraft:mark_variant": {
+          "value": 37
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.8_cg": {
+        "minecraft:mark_variant": {
+          "value": 38
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      },
+      "decayed:stage3.9_cg": {
+        "minecraft:mark_variant": {
+          "value": 39
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
+      }
+    },
+    "components": {
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player?100+(query.equipment_count*math.random(1,3)):0"
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/entities/wither_admin.json"
+      },
+      "minecraft:can_fly": {},
+      "minecraft:fire_immune": {},
+      "minecraft:nameable": {},
+      "minecraft:custom_hit_test": {
+        "hitboxes": [
+          {
+            "height": 1,
+            "width": 1,
+            "pivot": [0, 2, 0]
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:type_family": {
+        "family": ["command_block", "wither_storm", "main_wither_storm"]
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 3,
+        "within_radius": 192,
+        "attack_interval": 15,
+        "must_see": true,
+        "entity_types": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "wither_storm"
                 },
-				"minecraft:shooter": {
-					"def": "decayed:flaming_wither_skull_small"
-				}
-			},
-			"decayed:wither_roar_start": {
-				"minecraft:behavior.knockback_roar": {
-					"priority": 1,
-					"duration": 1,
-					"attack_time": 0.5,
-					"knockback_damage": 6,
-					"knockback_horizontal_strength": 3,
-					"knockback_vertical_strength": 3,
-					"knockback_range": 4,
-					"damage_filters": {
-						"test": "is_family",
-						"subject": "other",
-						"operator": "!=",
-						"value": "wither_storm"
-					},
-					"on_roar_end": {
-						"event": "decayed:wither_roar_end"
-					},
-					"cooldown_time": 10
-				}
-			},
-			"decayed:instant_despawn": {
-				"minecraft:instant_despawn": {}
-			},
-			"decayed:wither_movement": {
-				"minecraft:movement": {
-					"value": 0.002
-				},
-				"minecraft:movement.glide": {
-					"start_speed": 0.01,
-					"speed_when_turning": 0.01,
-					"max_turn": 0.001
-				},
-				"minecraft:behavior.look_at_entity": {
-					"priority": 6,
-					"look_distance": 10,
-					"look_time": [
-						4,
-						5
-					],
-					"angle_of_view_horizontal": 20,
-					"angle_of_view_vertical": 20
-				},
-				"minecraft:behavior.look_at_target": {
-					"priority": 7,
-					"angle_of_view_horizontal": 20,
-					"angle_of_view_vertical": 15
-				}
-			},
-			"decayed:wither_stormed_movement": {
-				"minecraft:movement": {
-					"value": 0.0002
-				},
-				"minecraft:behavior.look_at_entity": {
-					"priority": 7,
-    "probability": 0.5,
-  "filters": {
-    "test": "is_family",
-    "subject": "other",
-    "value": "player"
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "fish"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "squid"
+                },
+
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "inanimate"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "phantom"
+                },
+                {
+                  "any_of": [
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "operator": "!=",
+                      "value": "shield"
+                    },
+                    {
+                      "test": "is_sneaking",
+                      "subject": "other",
+                      "operator": "!=",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            },
+            "max_dist": 192,
+            "reevaluate_description": true
+          }
+        ],
+        "reselect_targets": false
+      },
+      "minecraft:health": {
+        "value": 115,
+        "min": 1
+      },
+      "minecraft:knockback_resistance": {
+        "value": 5,
+        "max": 5
+      },
+      "minecraft:tick_world": {
+        "radius": 2,
+        "never_despawn": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": false
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": false
+          },
+          {
+            "cause": "projectile",
+            "deals_damage": false
+          },
+          {
+            "cause": "entity_explosion",
+            "deals_damage": false
+          },
+          {
+            "cause": "magic",
+            "deals_damage": false
+          },
+          {
+            "cause": "lightning",
+            "deals_damage": false
+          },
+          {
+            "cause": "wither",
+            "deals_damage": false
+          },
+          {
+            "on_damage": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "operator": "!=",
+                "value": "player"
+              }
+            },
+            "deals_damage": false
+          }
+        ]
+      },
+      "minecraft:jump.static": {},
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:physics": {
+        "has_collision": true,
+        "has_gravity": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:environment_sensor": {
+        "on_environment": {
+          "filters": {
+            "all_of": [
+              {
+                "test": "actor_health",
+                "operator": "<=",
+                "value": 1
+              }
+            ]
+          },
+          "event": "minecraft:die"
+        }
+      },
+      "minecraft:timer": {
+        "looping": false,
+        "time": 13,
+        "time_down_event": {
+          "event": "decayed:the_start_of_the_storm",
+          "target": "self"
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "trigger": {
+              "event": "decayed:stage0",
+              "target": "self"
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "decayed:storm_birth",
+                "decayed:command_block_heartbeat_stable"
+              ]
+            }
+          },
+          {
+            "queue_command": {
+              "command": [
+                "tp @s ~~~ facing @p",
+                "playsound mob.wither_storm.evolve @a[rm=100]",
+                "weather thunder 1"
+              ]
+            }
+          }
+        ]
+      },
+      "decayed:the_start_of_the_storm": {
+        "add": {
+          "component_groups": [
+            "decayed:the_start_of_the_storm",
+            "decayed:wither_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": ["decayed:storm_birth"]
+        }
+      },
+      "decayed:wither_roar_start": {
+        "add": {
+          "component_groups": ["decayed:wither_roar_start"]
+        }
+      },
+      "decayed:wither_roar_end": {
+        "remove": {
+          "component_groups": ["decayed:wither_roar_start"]
+        }
+      },
+      "decayed:agressive_wither_mode": {
+        "add": {
+          "component_groups": ["decayed:agressive_wither_mode"]
+        }
+      },
+      "minecraft:die": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "has_component",
+              "operator": "!=",
+              "value": "minecraft:explode"
+            },
+            "add": {
+              "component_groups": ["decayed:explosion_death"]
+            },
+            "queue_command": {
+              "command": [
+                "camerashake add @a[r=64] 0.3 7 positional",
+                "music stop 4",
+                "playsound mob.wither_storm.death @a[r=100]",
+                "scoreboard objectives remove smallWitherGrowth",
+                "scoreboard objectives remove ItemCountGrowth"
+              ]
+            },
+            "remove": {
+              "component_groups": [
+                "decayed:the_start_of_the_storm",
+                "decayed:agressive_wither_mode",
+                "decayed:wither_movement",
+                "decayed:wither_stormed_movement"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "has_component",
+              "value": "minecraft:explode"
+            },
+            "set_property": {
+              "decayed:death": "query.property('decayed:death') + 1"
+            }
+          }
+        ]
+      },
+      "decayed:stage0": {
+        "add": {
+          "component_groups": ["decayed:stage0_cg"]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.1": {
+        "add": {
+          "component_groups": ["decayed:stage0.1_cg", "decayed:wither_movement"]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.2": {
+        "add": {
+          "component_groups": ["decayed:stage0.2_cg", "decayed:wither_movement"]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.3": {
+        "add": {
+          "component_groups": ["decayed:stage0.3_cg", "decayed:wither_movement"]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.4": {
+        "add": {
+          "component_groups": ["decayed:stage0.4_cg", "decayed:wither_movement"]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.5": {
+        "add": {
+          "component_groups": ["decayed:stage0.5_cg", "decayed:wither_movement"]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.6": {
+        "add": {
+          "component_groups": ["decayed:stage0.6_cg", "decayed:wither_movement"]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.7": {
+        "add": {
+          "component_groups": [
+            "decayed:stage0.7_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.8": {
+        "add": {
+          "component_groups": [
+            "decayed:stage0.8_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage0.9": {
+        "add": {
+          "component_groups": [
+            "decayed:stage0.9_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage1.0": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.0_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage1.0_covered1": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.0_covered1_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage1.0_covered2": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.0_covered2_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage1.0_covered3": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.0_covered3_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": "tag @s add command_block_exposed"
+        }
+      },
+      "decayed:stage1.0_covered4": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.0_covered4_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.1": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.1_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.2": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.2_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.3": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.3_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.4": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.4_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.5": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.5_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.6": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.6_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.7": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.7_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.8": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.8_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage1.9": {
+        "add": {
+          "component_groups": [
+            "decayed:stage1.9_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.0": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.0_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.1": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.1_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.2": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.2_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.3": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.3_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.4": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.4_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.5": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.5_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.6": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.6_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.7": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.7_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.8": {
+        "add": {
+          "component_groups": [
+            "decayed:stage2.8_cg",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage2.9": {
+        "add": {
+          "component_groups": ["decayed:stage2.9_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.0": {
+        "add": {
+          "component_groups": ["decayed:stage3.0_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.1": {
+        "add": {
+          "component_groups": ["decayed:stage3.1_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.2": {
+        "add": {
+          "component_groups": ["decayed:stage3.2_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.3": {
+        "add": {
+          "component_groups": ["decayed:stage3.3_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.4": {
+        "add": {
+          "component_groups": ["decayed:stage3.4_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.5": {
+        "add": {
+          "component_groups": ["decayed:stage3.5_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.6": {
+        "add": {
+          "component_groups": ["decayed:stage3.6_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.7": {
+        "add": {
+          "component_groups": ["decayed:stage3.7_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.8": {
+        "add": {
+          "component_groups": ["decayed:stage3.8_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage3.9": {
+        "add": {
+          "component_groups": ["decayed:stage3.9_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:destroyer_stage": {
+        "queue_command": {
+          "command": ["camerashake add @a 0.4 50 positional"]
+        }
+      },
+      "decayed:command_wither_despawn": {
+        "add": {
+          "component_groups": ["decayed:instant_despawn"]
+        }
+      },
+      "decayed:storm_dash_none": {
+        "set_property": {
+          "decayed:dash": "none"
+        }
+      },
+      "decayed:storm_dash_front": {
+        "set_property": {
+          "decayed:dash": "front"
+        }
+      },
+      "decayed:storm_dash_left": {
+        "set_property": {
+          "decayed:dash": "left"
+        }
+      },
+      "decayed:storm_dash_right": {
+        "set_property": {
+          "decayed:dash": "right"
+        }
+      },
+      "storm_bite": {
+        "add": {
+          "component_groups": ["biting"]
+        }
+      },
+      "storm_bite_off": {
+        "remove": {
+          "component_groups": ["biting"]
+        }
+      }
+    }
   }
-}
-			},
-			"decayed:stage0_cg": {
-				"minecraft:mark_variant": {
-					"value": 0
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:storm_birth": {
-				"minecraft:is_chested": {}
-			},
-			"decayed:command_block_heartbeat_stable": {
-				"minecraft:heartbeat": {
-					"interval": 0.5
-				}
-			},
-			"decayed:command_block_heartbeat_unstable": {
-				"minecraft:heartbeat": {
-					"interval": 0.3
-				}
-			},
-			"decayed:command_block_heartbeat_agitated": {
-				"minecraft:heartbeat": {
-					"interval": 0.2
-				}
-			},
-			"decayed:stage0.1_cg": {
-				"minecraft:mark_variant": {
-					"value": 1
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage0.2_cg": {
-				"minecraft:mark_variant": {
-					"value": 2
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage0.3_cg": {
-				"minecraft:mark_variant": {
-					"value": 3
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage0.4_cg": {
-				"minecraft:mark_variant": {
-					"value": 4
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage0.5_cg": {
-				"minecraft:mark_variant": {
-					"value": 5
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage0.6_cg": {
-				"minecraft:mark_variant": {
-					"value": 6
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage0.7_cg": {
-				"minecraft:mark_variant": {
-					"value": 7
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage0.8_cg": {
-				"minecraft:mark_variant": {
-					"value": 8
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage0.9_cg": {
-				"minecraft:mark_variant": {
-					"value": 9
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.0_cg": {
-				"minecraft:mark_variant": {
-					"value": 10
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.0_covered1_cg": {
-				"minecraft:mark_variant": {
-					"value": 101
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.0_covered2_cg": {
-				"minecraft:mark_variant": {
-					"value": 102
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.0_covered3_cg": {
-				"minecraft:mark_variant": {
-					"value": 103
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.0_covered4_cg": {
-				"minecraft:mark_variant": {
-					"value": 104
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.1_cg": {
-				"minecraft:mark_variant": {
-					"value": 11
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.2_cg": {
-				"minecraft:mark_variant": {
-					"value": 12
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.3_cg": {
-				"minecraft:mark_variant": {
-					"value": 13
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.4_cg": {
-				"minecraft:mark_variant": {
-					"value": 14
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.5_cg": {
-				"minecraft:mark_variant": {
-					"value": 15
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.6_cg": {
-				"minecraft:mark_variant": {
-					"value": 16
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.7_cg": {
-				"minecraft:mark_variant": {
-					"value": 17
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.8_cg": {
-				"minecraft:mark_variant": {
-					"value": 18
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage1.9_cg": {
-				"minecraft:mark_variant": {
-					"value": 19
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.0_cg": {
-				"minecraft:mark_variant": {
-					"value": 20
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.1_cg": {
-				"minecraft:mark_variant": {
-					"value": 21
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.2_cg": {
-				"minecraft:mark_variant": {
-					"value": 22
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.3_cg": {
-				"minecraft:mark_variant": {
-					"value": 23
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.4_cg": {
-				"minecraft:mark_variant": {
-					"value": 24
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.5_cg": {
-				"minecraft:mark_variant": {
-					"value": 25
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.6_cg": {
-				"minecraft:mark_variant": {
-					"value": 26
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.7_cg": {
-				"minecraft:mark_variant": {
-					"value": 27
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.8_cg": {
-				"minecraft:mark_variant": {
-					"value": 28
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage2.9_cg": {
-				"minecraft:mark_variant": {
-					"value": 29
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.0_cg": {
-				"minecraft:mark_variant": {
-					"value": 30
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.1_cg": {
-				"minecraft:mark_variant": {
-					"value": 31
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.2_cg": {
-				"minecraft:mark_variant": {
-					"value": 32
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.3_cg": {
-				"minecraft:mark_variant": {
-					"value": 33
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.4_cg": {
-				"minecraft:mark_variant": {
-					"value": 34
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.5_cg": {
-				"minecraft:mark_variant": {
-					"value": 35
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.6_cg": {
-				"minecraft:mark_variant": {
-					"value": 36
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.7_cg": {
-				"minecraft:mark_variant": {
-					"value": 37
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.8_cg": {
-				"minecraft:mark_variant": {
-					"value": 38
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			},
-			"decayed:stage3.9_cg": {
-				"minecraft:mark_variant": {
-					"value": 39
-				},
-				"minecraft:collision_box": {
-					"width": 2,
-					"height": 2.5
-				}
-			}
-		},
-		"components": {
-			"minecraft:experience_reward": {
-				"on_death": "query.last_hit_by_player?100+(query.equipment_count*math.random(1,3)):0"
-			},
-			"minecraft:breathable": {
-				"total_supply": 15,
-				"suffocate_time": 0
-			},
-			"minecraft:loot": {
-				"table": "loot_tables/entities/wither_admin.json"
-			},
-			"minecraft:can_fly": {},
-			"minecraft:fire_immune": {},
-			"minecraft:nameable": {},
-			"minecraft:custom_hit_test": {
-				"hitboxes": [
-					{
-						"height": 1,
-						"width": 1,
-						"pivot": [
-							0,
-							2,
-							0
-						]
-					}
-				]
-			},
-			"minecraft:behavior.hurt_by_target": {
-				"priority": 1
-			},
-			"minecraft:type_family": {
-				"family": [
-					"command_block",
-					"wither_storm",
-					"main_wither_storm"
-				]
-			},
-			"minecraft:behavior.nearest_attackable_target": {
-					"priority": 3,
-					"within_radius": 192,
-					"attack_interval": 15,
-					"must_see": true,
-					"entity_types": [
-						{
-							"filters": {
-								"all_of": [
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "wither_storm"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "fish"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "squid"
-									},
-									
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "inanimate"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "phantom"
-									},
-									{
-										"any_of": [
-											{
-												"test": "has_equipment",
-												"subject": "other",
-												"domain": "hand",
-												"operator": "!=",
-												"value": "shield"
-											},
-											{
-												"test": "is_sneaking",
-												"subject": "other",
-												"operator": "!=",
-												"value": true
-											}
-										]
-									}
-								]
-							},
-							"max_dist": 192,
-							"reevaluate_description": true
-						}
-					],
-					"reselect_targets": false
-				},
-			"minecraft:health": {
-				"value": 115,
-				"min": 1
-			},
-			"minecraft:knockback_resistance": {
-				"value": 5,
-				"max": 5
-			},
-			"minecraft:tick_world": {
-								"radius": 2,
-				"never_despawn": true
-			},
-			"minecraft:damage_sensor": {
-				"triggers": [
-					{
-						"cause": "fall",
-						"deals_damage": false
-					},
-					{
-						"cause": "suffocation",
-						"deals_damage": false
-					},
-					{
-						"cause": "projectile",
-						"deals_damage": false
-					},
-					{
-						"cause": "entity_explosion",
-						"deals_damage": false
-					},
-					{
-						"cause": "magic",
-						"deals_damage": false
-					},
-					{
-						"cause": "lightning",
-						"deals_damage": false
-					},
-					{
-						"cause": "wither",
-						"deals_damage": false
-					},
-					{
-						"on_damage": {
-							"filters": {
-								"test": "is_family",
-								"subject": "other",
-								"operator": "!=",
-								"value": "player"
-							}
-						},
-						"deals_damage": false
-					}
-				]
-			},
-			"minecraft:jump.static": {},
-			"minecraft:behavior.float": {
-				"priority": 0
-			},
-			"minecraft:physics": {
-				"has_collision": true,
-				"has_gravity": false
-			},
-			"minecraft:pushable": {
-				"is_pushable": false,
-				"is_pushable_by_piston": true
-			},
-			"minecraft:conditional_bandwidth_optimization": {},
-			"minecraft:environment_sensor": {
-				"on_environment": {
-					"filters": {
-						"all_of": [
-							{
-								"test": "actor_health",
-								"operator": "<=",
-								"value": 1
-							}
-						]
-					},
-					"event": "minecraft:die"
-				}
-			},
-			"minecraft:timer": {
-				"looping": false,
-				"time": 13,
-				"time_down_event": {
-					"event": "decayed:the_start_of_the_storm",
-					"target": "self"
-				}
-			}
-		},
-		"events": {
-			"minecraft:entity_spawned": {
-				"sequence": [
-					{
-						"trigger": {
-							"event": "decayed:stage0",
-							"target": "self"
-						}
-					},
-					{
-						"add": {
-							"component_groups": [
-								"decayed:storm_birth",
-								"decayed:command_block_heartbeat_stable"
-							]
-						}
-					},
-					{
-						"queue_command": {
-							"command": [
-                                "tp @s ~~~ facing @p",
-						        "playsound mob.wither_storm.evolve @a[rm=100]",
-				                "weather thunder 1"
-							]
-						}
-					}
-				]
-			},
-			"decayed:the_start_of_the_storm": {
-				"add": {
-					"component_groups": [
-						"decayed:the_start_of_the_storm",
-						"decayed:wither_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:storm_birth"
-					]
-				}
-			},
-			"decayed:wither_roar_start": {
-				"add": {
-					"component_groups": [
-						"decayed:wither_roar_start"
-					]
-				}
-			},
-			"decayed:wither_roar_end": {
-				"remove": {
-					"component_groups": [
-						"decayed:wither_roar_start"
-					]
-				}
-			},
-			"decayed:agressive_wither_mode": {
-				"add": {
-					"component_groups": [
-						"decayed:agressive_wither_mode"
-					]
-				}
-			},
-			"minecraft:die": {
-				"sequence": [
-					{
-						"filters": {
-							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:explode"
-						},
-						"add": {
-							"component_groups": [
-								"decayed:explosion_death"
-							]
-						},
-						"queue_command": {
-							"command": [
-								"camerashake add @a[r=64] 0.3 7 positional",
-								"music stop 4",
-								"playsound mob.wither_storm.death @a[r=100]",
-								"scoreboard objectives remove smallWitherGrowth",
-								"scoreboard objectives remove ItemCountGrowth"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"decayed:the_start_of_the_storm",
-								"decayed:agressive_wither_mode",
-								"decayed:wither_movement",
-								"decayed:wither_stormed_movement"
-							]
-						}
-					},
-					{
-						"filters": {
-							"test": "has_component",
-							"value": "minecraft:explode"
-						},
-						"set_property": {
-							"decayed:death": "query.property('decayed:death') + 1"
-						}
-					}
-				]
-			},
-			"decayed:stage0": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0_cg"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.1": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.1_cg",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.2": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.2_cg",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.3": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.3_cg",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.4": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.4_cg",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.5": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.5_cg",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.6": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.6_cg",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.7": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.7_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.8": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.8_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage0.9": {
-				"add": {
-					"component_groups": [
-						"decayed:stage0.9_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage1.0": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.0_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage1.0_covered1": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.0_covered1_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage1.0_covered2": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.0_covered2_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage1.0_covered3": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.0_covered3_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": "tag @s add command_block_exposed"
-				}
-			},
-			"decayed:stage1.0_covered4": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.0_covered4_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.1": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.1_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.2": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.2_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.3": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.3_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.4": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.4_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.5": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.5_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.6": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.6_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.7": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.7_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.8": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.8_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage1.9": {
-				"add": {
-					"component_groups": [
-						"decayed:stage1.9_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.0": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.0_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.1": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.1_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.2": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.2_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.3": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.3_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.4": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.4_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.5": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.5_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.6": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.6_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.7": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.7_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.8": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.8_cg",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage2.9": {
-				"add": {
-					"component_groups": [
-						"decayed:stage2.9_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.0": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.0_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.1": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.1_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.2": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.2_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.3": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.3_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.4": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.4_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.5": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.5_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.6": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.6_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.7": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.7_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.8": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.8_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:stage3.9": {
-				"add": {
-					"component_groups": [
-						"decayed:stage3.9_cg"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"decayed:agressive_wither_mode",
-						"decayed:wither_movement",
-						"decayed:wither_stormed_movement"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add command_block_covered",
-						"tag @s remove command_block_exposed"
-					]
-				}
-			},
-			"decayed:destroyer_stage": {
-				"queue_command": {
-					"command": [
-						"camerashake add @a 0.4 50 positional"
-					]
-				}
-			},
-			"decayed:command_wither_despawn": {
-				"add": {
-					"component_groups": [
-						"decayed:instant_despawn"
-					]
-				}
-			},
-			"decayed:storm_dash_none": {
-				"set_property": {
-					"decayed:dash": "none"
-				}
-			},
-			"decayed:storm_dash_front": {
-				"set_property": {
-					"decayed:dash": "front"
-				}
-			},
-			"decayed:storm_dash_left": {
-				"set_property": {
-					"decayed:dash": "left"
-				}
-			},
-			"decayed:storm_dash_right": {
-				"set_property": {
-					"decayed:dash": "right"
-				}
-			}
-		}
-	}
 }

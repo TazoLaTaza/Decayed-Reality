@@ -1,0 +1,2012 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.wither_admin.ambience": {
+			"loop": true,
+			"animation_length": 14.75,
+			"sound_effects": {
+				"0.0": {
+					"effect": "ambient"
+				}
+			}
+		},
+		"animation.wither_storm.debris_ambience": {
+			"loop": true,
+			"animation_length": 8,
+			"sound_effects": {
+				"0.0": {
+					"effect": "debris"
+				}
+			}
+		},
+		"animation.wither_admin.ambience_covered": {
+			"loop": true,
+			"animation_length": 17.25,
+			"sound_effects": {
+				"0.0": {
+					"effect": "ambient_covered"
+				}
+			}
+		},
+		"animation.wither_admin.particle": {
+			"loop": true,
+			"animation_length": 60.0417,
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "wither_admin_smoke",
+						"locator": "absorption"
+					},
+					{
+						"effect": "wither_glow",
+						"locator": "core"
+					},
+					{
+						"effect": "eye_wither_glow",
+						"locator": "centerb"
+					},
+					{
+						"effect": "eye_wither_glow",
+						"locator": "centera"
+					},
+					{
+						"effect": "eye_wither_glow",
+						"locator": "lefta"
+					},
+					{
+						"effect": "eye_wither_glow",
+						"locator": "leftb"
+					},
+					{
+						"effect": "eye_wither_glow",
+						"locator": "righta"
+					},
+					{
+						"effect": "eye_wither_glow",
+						"locator": "rightb"
+					}
+				],
+				"1.2917": [
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth1",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth3",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth4",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth5",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth6",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth7",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth8",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth9",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth10",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth11",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth12",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth13",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth14",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth15",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth16",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth17",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth18",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth19",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth20",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth21",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth22",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth23",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth24",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth25",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth26",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth27",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth28",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth29",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth30",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth31",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth32",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth33",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth34",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth35",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth36",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth37",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth38",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth39",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth40",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth41",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth42",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth43",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth44",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth45",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth46",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth47",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth48",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth49",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth50",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth51",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth52",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth53",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth54",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth55",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth56",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth57",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth58",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth59",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth60",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth61",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth62",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth63",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth64",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth65",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth66",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth67",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth68",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth69",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth70",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth71",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth72",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"1.7917": [
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow3",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"12.2917": [
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth1",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth3",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth4",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth5",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth6",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth7",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth8",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth9",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth10",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth11",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth12",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth13",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth14",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth15",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth16",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth17",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth18",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth19",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth20",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth21",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth22",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth23",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth24",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth25",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth26",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth27",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth28",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth29",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth30",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth31",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth32",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth33",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth34",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth35",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth36",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth37",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth38",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth39",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth40",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth41",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth42",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth43",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth44",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth45",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth46",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth47",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth48",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth49",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth50",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth51",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth52",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth53",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth54",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth55",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth56",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth57",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth58",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth59",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth60",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth61",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth62",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth63",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth64",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth65",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth66",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth67",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth68",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth69",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth70",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth71",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth72",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"12.7917": [
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow3",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"24.9167": [
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth1",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth3",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth4",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth5",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth6",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth7",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth8",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth9",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth10",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth11",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth12",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth13",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth14",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth15",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth16",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth17",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth18",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth19",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth20",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth21",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth22",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth23",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth24",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth25",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth26",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth27",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth28",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth29",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth30",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth31",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth32",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth33",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth34",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth35",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth36",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth37",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth38",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth39",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth40",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth41",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth42",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth43",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth44",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth45",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth46",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth47",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth48",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth49",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth50",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth51",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth52",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth53",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth54",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth55",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth56",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth57",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth58",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth59",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth60",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth61",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth62",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth63",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth64",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth65",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth66",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth67",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth68",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth69",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth70",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth71",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth72",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"25.4167": [
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow3",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"40.2917": [
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth1",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth3",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth4",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth5",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth6",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth7",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth8",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth9",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth10",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth11",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth12",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth13",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth14",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth15",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth16",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth17",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth18",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth19",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth20",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth21",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth22",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth23",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth24",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth25",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth26",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth27",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth28",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth29",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth30",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth31",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth32",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth33",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth34",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth35",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth36",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth37",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth38",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth39",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth40",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth41",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth42",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth43",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth44",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth45",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth46",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth47",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth48",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth49",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth50",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth51",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth52",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth53",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth54",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth55",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth56",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth57",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth58",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth59",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth60",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth61",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth62",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth63",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth64",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth65",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth66",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth67",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth68",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth69",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth70",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth71",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth72",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"40.7917": [
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow3",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"52.9583": [
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth1",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth3",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth4",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth5",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth6",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth7",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth8",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth9",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth10",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth11",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth12",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth13",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth14",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth15",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth16",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth17",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth18",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth19",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth20",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth21",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth22",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth23",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth24",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth25",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth26",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth27",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth28",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth29",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth30",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth31",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth32",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth33",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth34",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth35",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth36",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth37",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth38",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth39",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth40",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth41",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth42",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth43",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth44",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth45",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth46",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth47",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth48",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth49",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth50",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth51",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth52",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth53",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth54",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth55",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth56",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth57",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth58",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth59",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth60",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth61",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth62",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth63",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth64",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth65",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth66",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth67",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth68",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth69",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth70",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth71",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_teeth_glow",
+						"locator": "teeth72",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				],
+				"53.4583": [
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow2",
+						"pre_effect_script": "!query.is_sheared;"
+					},
+					{
+						"effect": "storm_eye_glow",
+						"locator": "eye_glow3",
+						"pre_effect_script": "!query.is_sheared;"
+					}
+				]
+			}
+		},
+		"animation.wither_admin.particle_beam": {
+			"loop": true,
+			"particle_effects": {
+				"0.0": [
+					{
+						"effect": "tractor_beam",
+						"locator": "beam_p"
+					},
+					{
+						"effect": "tractor_beam",
+						"locator": "beam_p2"
+					},
+					{
+						"effect": "tractor_beam",
+						"locator": "beam_p3"
+					}
+				]
+			}
+		},
+		"animation.wither_admin.no_particle_beam": {
+			"loop": true,
+			"bones": {
+				"beam": {
+					"position": [0, -99990, 0]
+				},
+				"beam2": {
+					"position": [0, -99990, 0]
+				},
+				"beam3": {
+					"position": [0, -99990, 0]
+				},
+				"particle_beam3": {
+					"position": [0, -99990, 0],
+					"scale": 0
+				},
+				"particle_beam2": {
+					"position": [0, -99990, 0],
+					"scale": 0
+				},
+				"particle_beam1": {
+					"position": [0, -99990, 0],
+					"scale": 0
+				}
+			}
+		}
+	}
+}

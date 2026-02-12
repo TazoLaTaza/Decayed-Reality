@@ -2,10 +2,10 @@ import { system, GameMode } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { Config } from "../customComponents/config.js";
 
-// Commanded Wither aim (front) is stable: fixed pitch + yaw from entity rotation.
-// The beam logic (pulling thresholds) stays stage-gated via mark_variant.
+// Stable forward ray (no sway): pitch + yaw only. Origin = entity.location + Y offset.
+// Wither effect: every stage, on ray target (except players). Pulling: only when mark_variant >= cmd_min_mark.
 
-const DEF={maxDistance:130,tickInterval:2,coneDeg:4,pullMul:1.0,raycastBack:3,cmdMinMark:21,cmdMaxMark:999,witherTicks:60,witherAmp:0,witherParticles:false,rayRadius:1.35,cmdPitch:10,cmdYOffset:4,cmdForward:0,cmdBack:0};
+const DEF={maxDistance:130,tickInterval:2,coneDeg:4,pullMul:1.0,raycastBack:1,cmdMinMark:10,cmdMaxMark:999,cmdPitch:25,cmdYOffset:4,cmdForward:0,cmdBack:0,witherTicks:60,witherAmp:0,witherParticles:false,rayRadius:1.35};
 const cfg={...DEF,cos:Math.cos((DEF.coneDeg*Math.PI)/180)};
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n,clampi=(n,a,b)=>Math.floor(clamp(n,a,b));
@@ -46,10 +46,10 @@ function isImmunePlayer(p){
 
 function cmdAim(w){
   let yaw=0;try{yaw=w.getRotation?.().y??0;}catch{yaw=0;}
-  const o=w.location;
   const dir=dirFromRot({x:cfg.cmdPitch,y:yaw});
+  const o=w.location;
   const from={x:o.x+dir.x*cfg.cmdForward,y:o.y+cfg.cmdYOffset,z:o.z+dir.z*cfg.cmdForward};
-  const back=cfg.cmdBack||0;
+  const back=(cfg.cmdBack!==0?cfg.cmdBack:cfg.raycastBack)||0;
   const origin=back?{x:from.x-dir.x*back,y:from.y-dir.y*back,z:from.z-dir.z*back}:from;
   return {from,dir,origin};
 }
@@ -95,17 +95,30 @@ function rayEntity(dim,origin,dir,maxD,selfId){
   return best;
 }
 
-function pullToRay(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
+function pullByBeam(ent,headLoc,rayOrigin,dir,maxD,s,prevT){
   const l=ent.location,v={x:l.x-rayOrigin.x,y:l.y-rayOrigin.y,z:l.z-rayOrigin.z};
   let t=dot(v,dir);if(prevT!=null) t=0.85*t+0.15*prevT;
   if(t<1.2) t=1.2; else if(t>maxD) t=maxD;
   const p={x:rayOrigin.x+dir.x*t,y:rayOrigin.y+dir.y*t,z:rayOrigin.z+dir.z*t};
-  const px=p.x-l.x,py=p.y-l.y,pz=p.z-l.z,pd=Math.hypot(px,py,pz)||1e-6;
-  const hx=headLoc.x-l.x,hy=headLoc.y-l.y,hz=headLoc.z-l.z,hd=Math.hypot(hx,hy,hz)||1e-6;
-  const mix=0.55;
-  const dx=(px/pd)*mix+(hx/hd)*(1-mix),dy=(py/pd)*mix+(hy/hd)*(1-mix),dz=(pz/pd)*mix+(hz/hd)*(1-mix);
-  const dm=Math.hypot(dx,dy,dz)||1;
-  try{ent.clearVelocity();ent.applyImpulse({x:(dx/dm)*strength,y:(dy/dm)*strength*1.15,z:(dz/dm)*strength});}catch{}
+
+  const px=p.x-l.x,py=p.y-l.y,pz=p.z-l.z;
+  const pd=Math.hypot(px,py,pz)||1e-6;
+  const hx=headLoc.x-l.x,hy=headLoc.y-l.y,hz=headLoc.z-l.z;
+  const hd=Math.hypot(hx,hy,hz)||1e-6;
+
+  const spring=0.78,maxPerp=1.35,yBoost=1.65,reel=0.36,headMul=0.40,headLift=1.45;
+
+  const perpSp=Math.min(maxPerp,pd*spring)*s;
+  const vx=(px/pd)*perpSp - dir.x*s*reel + (hx/hd)*s*headMul;
+  const vy=(py/pd)*perpSp*yBoost - dir.y*s*reel + (hy/hd)*s*headMul*headLift;
+  const vz=(pz/pd)*perpSp - dir.z*s*reel + (hz/hd)*s*headMul;
+
+  let cv={x:0,y:0,z:0};try{cv=ent.getVelocity?.()??cv}catch{}
+  const gain=0.64;
+  let imp={x:(vx-cv.x)*gain,y:(vy-cv.y)*gain,z:(vz-cv.z)*gain};
+  const maxI=0.92,im=Math.hypot(imp.x,imp.y,imp.z)||0;
+  if(im>maxI){const k=maxI/im;imp.x*=k;imp.y*=k;imp.z*=k;}
+  try{ent.applyImpulse(imp);}catch{}
   return t;
 }
 
@@ -116,6 +129,8 @@ function tick(){
 
   for(const w of withers){
     if(!ok(w)||w.hasTag?.("disabled_beam")) continue;
+    let hp=1e9;try{hp=w.getComponent("minecraft:health")?.currentValue??hp}catch{};if(hp<90){pulledBy.delete(w.id);continue;}
+
     let mark=0;try{mark=w.getComponent("minecraft:mark_variant")?.value??0;}catch{}
     const pullOn=mark>=cfg.cmdMinMark&&mark<=cfg.cmdMaxMark;
 
@@ -124,7 +139,7 @@ function tick(){
 
     const blockD=rayBlockDist(dim,origin,dir,cfg.maxDistance);
     const target=rayEntity(dim,origin,dir,blockD,w.id);
-    if(target){
+    if(target&&target.typeId!=="minecraft:player"){
       try{target.addEffect("wither",cfg.witherTicks,{amplifier:cfg.witherAmp,showParticles:cfg.witherParticles});}catch{}
     }
 
@@ -136,13 +151,14 @@ function tick(){
     const m=pulledBy.get(w.id)||new Map();
     pulledBy.set(w.id,m);
 
-    let strength=0.45*cfg.pullMul;
+    let strength=0.55*cfg.pullMul;
     try{
       const ai=w.getDynamicProperty("q_last_action")??0;
       const fr=w.getDynamicProperty("storm_frustration")??0;
-      strength*=ai===1?-0.7:ai===2?0.5:1.0;
-      strength+=(fr*0.02);
+      if(ai===1) strength*=0.55; else if(ai===2) strength*=0.9;
+      strength+=fr*0.02;
     }catch{}
+    if(strength<0.05) strength=0.05;
 
     if(scheduled){
       let ents=[];
@@ -151,26 +167,28 @@ function tick(){
         if(!ok(e)||e.id===w.id) continue;
         const tid=e.typeId;
         if(tid==="minecraft:ender_dragon"||tid==="decayed:storm_head"||tid==="decayed:commanded_wither"||tid==="minecraft:enderman"||tid==="minecraft:display") continue;
-        if(tid==="minecraft:player"&&isImmunePlayer(e)) continue;
+        if(tid==="minecraft:player") continue;
 
         const l=e.location,dx=l.x-origin.x,dy=l.y-origin.y,dz=l.z-origin.z;
         const mag=Math.hypot(dx,dy,dz); if(!mag||mag>cfg.maxDistance) continue;
+
         const c=(dx*dir.x+dy*dir.y+dz*dir.z)/mag;
         if(c<=cfg.cos) continue;
+
         const proj=c*mag,lat=Math.sqrt(Math.max(0,mag*mag-proj*proj));
         const maxLat=Math.tan((cfg.coneDeg*Math.PI)/180)*mag+0.6;
         if(lat>maxLat) continue;
 
         const rec=m.get(e.id);
-        const tNew=pullToRay(e,origin,dir,from,cfg.maxDistance,strength,rec?.t??null);
+        const tNew=pullByBeam(e,from,origin,dir,cfg.maxDistance,strength,rec?.t??null);
         m.set(e.id,{e,t:tNew,until:tick+PULL_STICK});
       }
     }
 
     for(const [eid,rec] of m){
       if(tick>=rec.until||!ok(rec.e)||rec.e.dimension.id!==dim.id){m.delete(eid);continue;}
-      if(rec.e.typeId==="minecraft:player"&&isImmunePlayer(rec.e)){m.delete(eid);continue;}
-      rec.t=pullToRay(rec.e,origin,dir,from,cfg.maxDistance,strength*0.92,rec.t);
+      if(rec.e.typeId==="minecraft:player"||isImmunePlayer(rec.e)){m.delete(eid);continue;}
+      rec.t=pullByBeam(rec.e,from,origin,dir,cfg.maxDistance,strength*0.92,rec.t);
       rec.until=tick+PULL_STICK;
     }
     if(!m.size) pulledBy.delete(w.id);

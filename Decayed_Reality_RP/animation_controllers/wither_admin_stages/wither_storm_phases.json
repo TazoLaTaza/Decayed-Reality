@@ -179,6 +179,41 @@
 					]
 				}
 			}
+		},
+		"controller.animation.wither_admin.damage_state": {
+			"initial_state": "healthy",
+			"states": {
+				"healthy": {
+					"transitions": [
+						{
+							"damage_state1": "query.health<110"
+						}
+					]
+				},
+				"damage_state1": {
+					"animations": [
+						"low_health"
+					],
+					"transitions": [
+						{
+							"damage_state2": "query.health<90"
+						},
+						{
+							"healthy": "query.health>110"
+						}
+					]
+				},
+				"damage_state2": {
+					"animations": [
+						"beam_disabled"
+					],
+					"transitions": [
+						{
+							"damage_state1": "query.health>90"
+						}
+					]
+				}
+			}
 		}
 	}
 }

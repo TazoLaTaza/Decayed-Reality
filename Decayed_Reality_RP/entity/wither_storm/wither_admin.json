@@ -43,6 +43,8 @@
 				"devour_thunder": "ambience.devour_thunder",
 				"far_sounds_echo": "bowels.ambient",
 				"death2": "block.command_block_death",
+				"bite": "mob.wither_storm_head.bite",
+	
 				"transform": "mob.commanded_wither.transform",
 				"transform_bite": "mob.wither_storm_head.bite",
 				"transform_snarl": "mob.wither_storm_head.snarl",
@@ -83,6 +85,12 @@
 						"c_wither_anims": "q.health>1"
 					},
 					{
+						"bite": "query.is_saddled"
+					},
+					{
+						"c_admin_damage_state": "query.mark_variant>=0"
+					},
+					{
 						"c_dash": "q.health>1"
 					},
 					"c_wither_ambience",
@@ -104,6 +112,9 @@
 				"c_wither_ambience": "controller.animation.wither_admin.ambience",
 				"c_wind_ambience": "controller.animation.wind_ambience",
 				"c_tractor_beam_sfx": "controller.animation.wither_storm.tractor_beam.sfx",
+
+				"c_admin_damage_state": "controller.animation.wither_admin.damage_state",
+
 				"tractor_beam_sfx": "animation.wither_storm.tractor_beam.sfxcmd",
 				"look_at_target": "animation.wither_admin.look_at_target",
 				"particle": "animation.wither_admin.particle",
@@ -124,6 +135,7 @@
 				"wither_idle_storm": "animation.commanded_wither_idle_storm",
 				"wither_idle_destroyer_storm": "animation.commanded_wither_idle_destroyer_storm",
 				"wither_debris": "animation.commanded_wither_debris",
+				"bite": "animation.commanded_wither.bite",
 				"charge_shoot": "animation.commanded_wither.charge_shoot",
 				"shoot_end": "animation.commanded_wither.shoot_end",
 				"glide_forward": "animation.wither_admin.glide_forward",
@@ -132,7 +144,13 @@
 				"fly": "animation.wither_admin.fly",
 				"still": "animation.wither_admin.still",
 				"tentacles_idle": "animation.wither_admin.tentacles_idle",
+
+				"low_health": "animation.wither_admin.low_health",
+				"beam_disabled": "animation.wither_admin.beam_disabled",
+
+
 				"headA_transform": "animation.wither_admin_headA_transform",
+			
 				"stage0": "animation.wither_stage0",
 				"stage0.1": "animation.wither_stage0.1",
 				"stage0.2": "animation.wither_stage0.2",
