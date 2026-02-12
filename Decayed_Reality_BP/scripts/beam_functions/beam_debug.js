@@ -9,7 +9,7 @@ const HIT="minecraft:basic_flame_particle";
 const DIM_IDS=["overworld","nether","the_end"];
 const DEG=Math.PI/180;
 
-const DEF={maxDistance:130,coneDeg:4,baseRadius:0.5,coneRadiusScale:0.6,rings:3,edges:4,step:2,raycastBack:5};
+const DEF={maxDistance:130,coneDeg:4,baseRadius:0.5,coneRadiusScale:0.6,rings:3,edges:4,step:2,raycastBack:5,cmdPitch:10,cmdYOffset:4,cmdForward:0,cmdBack:0};
 const cfg={...DEF};
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n,clampInt=(n,a,b)=>Math.floor(clamp(n,a,b));
@@ -28,6 +28,10 @@ function reloadCfg(){
   cfg.edges=clampInt(Config.get("beam.debug_edges",DEF.edges),0,8);
   cfg.step=clampInt(Config.get("beam.debug_step",DEF.step),1,6);
   cfg.raycastBack=clamp(Config.get("beam.raycast_back",DEF.raycastBack),0,16);
+  cfg.cmdPitch=clamp(Config.get("beam.cmd_pitch",DEF.cmdPitch),-89,89);
+  cfg.cmdYOffset=clamp(Config.get("beam.cmd_y_offset",DEF.cmdYOffset),-32,32);
+  cfg.cmdForward=clamp(Config.get("beam.cmd_forward",DEF.cmdForward),-32,32);
+  cfg.cmdBack=clamp(Config.get("beam.cmd_back",DEF.cmdBack),-32,32);
 }
 reloadCfg();system.runInterval(reloadCfg,40);
 
@@ -48,6 +52,16 @@ function dirFor(e){
     try{return dirFromRot(e.getRotation?.());}catch{}
   }
   try{return norm(e.getViewDirection());}catch{return {x:0,y:0,z:1};}
+}
+
+function cmdAim(e){
+  let yaw=0;try{yaw=e.getRotation?.().y??0;}catch{yaw=0;}
+  const dir=dirFromRot({x:cfg.cmdPitch,y:yaw});
+  const o=e.location;
+  const from={x:o.x+dir.x*cfg.cmdForward,y:o.y+cfg.cmdYOffset,z:o.z+dir.z*cfg.cmdForward};
+  const back=cfg.cmdBack||0;
+  const origin=back?{x:from.x-dir.x*back,y:from.y-dir.y*back,z:from.z-dir.z*back}:from;
+  return {from,dir,origin};
 }
 
 function basis(dir){
@@ -112,9 +126,17 @@ system.runInterval(()=>{
       if(tid!=="decayed:storm_head"&&tid!=="decayed:commanded_wither"&&tid!=="minecraft:ender_dragon") continue;
       if(tick%2&&((hash(e.id)+tick)&1)) continue;
 
-      const from=getBeamLoc(e),dir=getBeamDir(e);
-      const back=cfg.raycastBack||0;
-      const start=back?{x:from.x-dir.x*back,y:from.y-dir.y*back,z:from.z-dir.z*back}:from;
+      let from,dir,start,extras=true;
+      if(tid==="decayed:commanded_wither"){
+        const a=cmdAim(e);
+        from=a.from;dir=a.dir;
+        start=a.origin;
+        extras=false; // avoid confusing multiple lines on commanded wither debug
+      }else{
+        from=getBeamLoc(e);dir=getBeamDir(e);
+        const back=cfg.raycastBack||0;
+        start=back?{x:from.x-dir.x*back,y:from.y-dir.y*back,z:from.z-dir.z*back}:from;
+      }
       let hit=null;
       try{hit=dim.getBlockFromRay(start,dir,{maxDistance:cfg.maxDistance,includeLiquidBlocks:false,includePassableBlocks:false});}catch{}
       let dist=cfg.maxDistance;
@@ -128,8 +150,7 @@ system.runInterval(()=>{
       }catch{}
 
       drawRay(dim,start,dir,dist);
-      drawRings(dim,start,dir,dist);
-      drawEdges(dim,start,dir,dist);
+      if(extras){drawRings(dim,start,dir,dist);drawEdges(dim,start,dir,dist);}
     }
   }
 },1);
