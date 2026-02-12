@@ -16,36 +16,24 @@ export const cache = {
   directionHelpers: []
 };
 
-// Refresh every 20 ticks (~1s)
+const ENTITY_QUERIES = [
+  ["dragons", { type: "minecraft:ender_dragon" }],
+  ["commandedWithers", { type: "decayed:commanded_wither" }],
+  ["stormHeads", { type: "decayed:storm_head" }],
+  ["s_r2", { tags: ["s_r2"] }],
+  ["s_l2", { tags: ["s_l2"] }],
+  ["directionHelpers", { tags: ["direction"] }]
+];
+
 system.runInterval(() => {
-  try {
-    cache.players = world.getAllPlayers();
-  } catch {
-    cache.players = [];
-  }
+  try { cache.players = world.getPlayers(); } catch { cache.players = []; }
 
-  const newDragons = [];
-  const newCommandedWithers = [];
-  const newStormHeads = [];
-  const newS_R2 = [];
-  const newS_L2 = [];
-  const newDirectionHelpers = [];
-
+  const next = Object.fromEntries(ENTITY_QUERIES.map(([k]) => [k, []]));
   for (const dim of DIMENSIONS) {
-    try {
-      newDragons.push(...dim.getEntities({ type: "minecraft:ender_dragon" }));
-      newCommandedWithers.push(...dim.getEntities({ type: "decayed:commanded_wither" }));
-      newStormHeads.push(...dim.getEntities({ type: "decayed:storm_head" }));
-      newS_R2.push(...dim.getEntities({ tags: ["s_r2"] }));
-      newS_L2.push(...dim.getEntities({ tags: ["s_l2"] }));
-      newDirectionHelpers.push(...dim.getEntities({ tags: ["direction"] }));
-    } catch {}
+    for (const [key, query] of ENTITY_QUERIES) {
+      try { next[key].push(...dim.getEntities(query)); } catch {}
+    }
   }
 
-  cache.dragons = newDragons;
-  cache.commandedWithers = newCommandedWithers;
-  cache.stormHeads = newStormHeads;
-  cache.s_r2 = newS_R2;
-  cache.s_l2 = newS_L2;
-  cache.directionHelpers = newDirectionHelpers;
+  for (const [key] of ENTITY_QUERIES) cache[key] = next[key];
 }, 20);

@@ -1,158 +1,88 @@
-// ----------------------------------------
-// Story Mode Tremor System (Pitch + Particles + Shake)
-// ----------------------------------------
+import { system, world } from "@minecraft/server";
+import { cache, overworld } from "./systems/cache.js";
 
-import { world, system } from "@minecraft/server";
-
-// ----------------------------------------
-// CONFIG
-// ----------------------------------------
-
-// Tremor loop runs every 10 ticks (0.5s)
 const TREMOR_INTERVAL = 160;
-
-// Radius of all effects
 const STORM_RADIUS = 120;
-
-// Range thresholds
-const STAGE_SLOW = 90;
-const STAGE_MED  = 55;
+const STAGE_MED = 55;
 const STAGE_VIOLENT = 28;
-
-// Stage timers
-const TIMER_SLOW = 380;      // 9s
-const TIMER_MED  = 290;       // 4.5s
-const TIMER_VIOLENT = 180;    // 2s
-
-// Shake strengths per stage
-const SHAKE_SLOW     = 0.09;
-const SHAKE_MED      = 0.17;
-const SHAKE_VIOLENT  = 0.28;
-
-// Audio & particles
+const TIMER_SLOW = 380;
+const TIMER_MED = 290;
+const TIMER_VIOLENT = 180;
+const SHAKE_SLOW = 0.09;
+const SHAKE_MED = 0.17;
+const SHAKE_VIOLENT = 0.28;
 const PARTICLE_RADIUS = 2.2;
 const PARTICLES_PER_TICK = 6;
-
-
-// ----------------------------------------
-// DATA
-// ----------------------------------------
+const OVERHEAD_SCAN = 24;
+const r2Storm = STORM_RADIUS * STORM_RADIUS;
+const r2Med = STAGE_MED * STAGE_MED;
+const r2Violent = STAGE_VIOLENT * STAGE_VIOLENT;
 const tremorTimers = new Map();
 
-// ----------------------------------------
-// UNDERGROUND CHECK
-// ----------------------------------------
 function isUnderground(player) {
   try {
     const dim = player.dimension;
-    if (!dim) return false;
-
-    const px = Math.floor(player.location.x);
-    const py = Math.floor(player.location.y);
-    const pz = Math.floor(player.location.z);
-
-    // Check up to 32 blocks overhead
-    for (let i = 1; i <= 32; i++) {
-      const block = dim.getBlock({ x: px, y: py + i, z: pz });
-      if (!block) continue;
-
-      if (!block.isAir && !block.isLiquid) {
-        return true; // ceiling found
-      }
+    const px = Math.floor(player.location.x), py = Math.floor(player.location.y), pz = Math.floor(player.location.z);
+    for (let i = 1; i <= OVERHEAD_SCAN; i++) {
+      const b = dim.getBlock({ x: px, y: py + i, z: pz });
+      if (b && !b.isAir && !b.isLiquid) return true;
     }
-
-    return false;
-  } catch {
-    return false;
-  }
+  } catch {}
+  return false;
 }
 
-// ----------------------------------------
-// TREMOR EFFECT
-// ----------------------------------------
 function applyTremor(player, intensity, underground) {
-  const dim = world.getDimension("overworld");
-
-  // Camera shake
-  try {
-    player.runCommandAsync(`camerashake add @s ${intensity} 3 positional`);
-  } catch {}
-
-  // Sound logic (underground vs above ground)
+  try { player.runCommandAsync(`camerashake add @s ${intensity} 3 positional`); } catch {}
   try {
     if (underground) {
-      // Heavy, deep rumble
-      player.runCommandAsync(`playsound ambient.world.rumble @s ~ ~ ~ 1 1`);
-
-      // Extra cave ambience
-      player.runCommandAsync(`playsound bowels.ambient @s ~ ~ ~ 0.6 1`);
+      player.runCommandAsync("playsound ambient.world.rumble @s ~ ~ ~ 1 1");
+      player.runCommandAsync("playsound bowels.ambient @s ~ ~ ~ 0.6 1");
     } else {
-      // Higher pitch rumble
-      player.runCommandAsync(`playsound ambient.world.rumble @s ~ ~ ~ 0.1 1.3`);
+      player.runCommandAsync("playsound ambient.world.rumble @s ~ ~ ~ 0.1 1.3");
     }
   } catch {}
-
-  // Underground particles
-  if (underground) {
+  if (!underground) return;
+  for (let i = 0; i < PARTICLES_PER_TICK; i++) {
     try {
-      for (let i = 0; i < PARTICLES_PER_TICK; i++) {
-        const rx = player.location.x + (Math.random() - 0.5) * PARTICLE_RADIUS;
-        const ry = player.location.y + 1 + Math.random() * 1.4;
-        const rz = player.location.z + (Math.random() - 0.5) * PARTICLE_RADIUS;
-        dim.spawnParticle("decayed:falling_ash", { x: rx, y: ry, z: rz });
-      }
+      const l = player.location;
+      overworld.spawnParticle("decayed:falling_ash", {
+        x: l.x + (Math.random() - 0.5) * PARTICLE_RADIUS,
+        y: l.y + 1 + Math.random() * 1.4,
+        z: l.z + (Math.random() - 0.5) * PARTICLE_RADIUS
+      });
     } catch {}
   }
 }
 
-// ----------------------------------------
-// MAIN TREMOR LOOP
-// ----------------------------------------
 system.runInterval(() => {
-  const dim = world.getDimension("overworld");
-  const storm = dim.getEntities({ families: ["main_wither_storm"] })[0];
+  const alive = new Set();
+  const players = world.getPlayers();
+  for (const p of players) if (p?.isValid?.()) alive.add(p.id);
+  for (const id of tremorTimers.keys()) if (!alive.has(id)) tremorTimers.delete(id);
+
+  const storm = (cache.dragons || []).find(d => {
+    try { return d?.isValid?.() && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } catch { return false; }
+  });
   if (!storm) return;
 
-  const sLoc = storm.location;
+  const s = storm.location;
+  for (const p of players) {
+    if (!p?.isValid?.()) continue;
+    const l = p.location;
+    const dx = l.x - s.x, dy = l.y - s.y, dz = l.z - s.z;
+    const d2 = dx * dx + dy * dy + dz * dz;
+    if (d2 > r2Storm) continue;
 
-  for (const pl of world.getPlayers()) {
-    if (!pl.isValid()) continue;
-
-    // Distance check
-    const dx = pl.location.x - sLoc.x;
-    const dy = pl.location.y - sLoc.y;
-    const dz = pl.location.z - sLoc.z;
-    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-
-    if (dist > STORM_RADIUS) continue;
-
-    // Stage selection
     let timerMax = TIMER_SLOW;
     let intensity = SHAKE_SLOW;
+    if (d2 <= r2Med) { timerMax = TIMER_MED; intensity = SHAKE_MED; }
+    if (d2 <= r2Violent) { timerMax = TIMER_VIOLENT; intensity = SHAKE_VIOLENT; }
 
-    if (dist <= STAGE_MED) {
-      timerMax = TIMER_MED;
-      intensity = SHAKE_MED;
-    }
-    if (dist <= STAGE_VIOLENT) {
-      timerMax = TIMER_VIOLENT;
-      intensity = SHAKE_VIOLENT;
-    }
-
-    // Underground check
-    const underground = isUnderground(pl);
-
-    // Timer per player
-    const name = pl.name;
-    let timer = tremorTimers.get(name) ?? 0;
-    timer += TREMOR_INTERVAL;
-
+    const id = p.id;
+    const timer = (tremorTimers.get(id) ?? 0) + TREMOR_INTERVAL;
     if (timer >= timerMax) {
-      applyTremor(pl, intensity, underground);
-      timer = 0;
-    }
-
-    tremorTimers.set(name, timer);
+      applyTremor(p, intensity, isUnderground(p));
+      tremorTimers.set(id, 0);
+    } else tremorTimers.set(id, timer);
   }
-
 }, TREMOR_INTERVAL);
