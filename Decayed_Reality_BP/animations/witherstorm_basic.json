@@ -153,16 +153,6 @@
 				]
 			}
 		},
-		"animation.cluster_clear": {
-			"animation_length": 120,
-			"loop": true,
-			"timeline": {
-				"3.7": [
-					"/kill @e[type=decayed:cluster]",
-					"/kill @e[type=item,r=20]"
-				]
-			}
-		},
 		"animation.witherstorm.playdead": {
 			"timeline": {
 				"0.0": [

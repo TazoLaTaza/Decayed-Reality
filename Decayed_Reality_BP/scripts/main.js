@@ -49,6 +49,23 @@ import "./systems/stormAI";
 import { system, world } from "@minecraft/server";
 
 
+const TICK_MS=50,THRESHOLD_MS=20,BAD_TICKS=2,COOLDOWN_TICKS=600;
+const CMD="function lag";
+
+let last=Date.now(),streak=0,cd=0;
+
+system.runInterval(async()=>{
+  const now=Date.now();
+  const drift=(now-last)-TICK_MS;
+  last=now;
+  if(cd){cd--;return;}
+  if(drift>=THRESHOLD_MS){if(++streak<BAD_TICKS) return;}
+  else{streak=0;return;}
+  streak=0;cd=COOLDOWN_TICKS;
+  try{await world.getDimension("overworld").runCommandAsync(CMD);}catch{}
+},1);
+
+
 
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
   if (!initialSpawn) return;
@@ -56,36 +73,6 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     console.info("Main.js systems loaded successfully");
   }, 60);
 });
-
-
-const CLEANUP_INTERVAL_TICKS = 15 * 20 * 25; // 15 minutes at 20 tps
-
-system.runInterval(() => {
-  const dimIds = ["overworld", "nether", "the_end"];
-
-  for (const id of dimIds) {
-    let dim;
-    try {
-      dim = world.getDimension(id);
-    } catch {
-      continue; 
-    }
-
-    if (!dim) continue;
-
-    try {
-
-      dim.runCommand("execute at @e[family=main_wither_storm] run kill @e[type=item,r=60]");
-
-      dim.runCommand("kill @e[family=projectile]");
-
-
-      dim.runCommand("kill @e[type=minecraft:falling_block]");
-    } catch {
-
-    }
-  }
-}, CLEANUP_INTERVAL_TICKS);
 
 
 //////////////////////////////// Endertown Generation System ////////////////////////////////////

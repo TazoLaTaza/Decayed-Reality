@@ -50,6 +50,7 @@ world.afterEvents.itemUse.subscribe((event) => {
         source.runCommand("kill @e[family=block]");
         source.runCommand("kill @e[type=decayed:cluster]");
         source.runCommand("kill @e[family=projectile]");
+        source.runCommand("kill @e[type=falling_block]");
         world.sendMessage({ rawtext: [{ text: "§a<!>§r The lag has been fixed!" }] });
     }
 });

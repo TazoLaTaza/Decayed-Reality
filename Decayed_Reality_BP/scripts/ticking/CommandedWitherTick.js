@@ -2,7 +2,7 @@ import { system, world } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { StormAI } from "../systems/stormAI.js";
 
-const SB=world.scoreboard,O_SG="ws_sg",O_SV="ws_sv";
+const SB=world.scoreboard,O_SG="ws_sg",O_SV="ws_sv",O_PTS="ws_pts";
 const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}return o};
 const get=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 const set=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
@@ -15,11 +15,10 @@ const yawDiff=(t,c)=>((t-c+540)%360)-180;
 const stepYaw=(c,t,s)=>{const d=yawDiff(t,c);return(c+(Math.abs(d)<s?d:Math.sign(d)*s)+360)%360};
 
 const getMarkOnly=e=>{try{return e.getComponent("minecraft:mark_variant")?.value??0}catch{return 0}};
+const getMarkVariant=e=>{try{return e.getComponent("minecraft:mark_variant")?.value??e.getComponent("minecraft:variant")?.value??0}catch{return 0}};
 const isSpec=p=>{try{return p.getGameMode?.()==="spectator"}catch{return false}};
 
-// growth/visual sync (queued to prevent stage jumps)
-const STAGES=[
-
+const STAGES_RAW=[
   [2,"decayed:stage0.1"],[4,"decayed:stage0.2"],[6,"decayed:stage0.3"],[8,"decayed:stage0.4"],
   [12,"decayed:stage0.5"],[18,"decayed:stage0.6"],[20,"decayed:stage0.7"],[22,"decayed:stage0.8"],
   [24,"decayed:stage0.9"],[30,"decayed:stage1.0"],
@@ -31,13 +30,15 @@ const STAGES=[
   [241,"decayed:stage2.9"],[246,"decayed:stage3.0"],[249,"decayed:stage3.1"],[302,"decayed:stage3.2"],[352,"decayed:stage3.3"],
   [420,"decayed:stage3.4"],[476,"decayed:stage3.5"],[532,"decayed:stage3.6"],[588,"decayed:stage3.7"],[642,"decayed:stage3.8"],[698,"decayed:stage3.8"],
   [738,"decayed:stage3.9"],[756,"decayed:destroyer_stage"]
-
 ];
+const STAGES=[];
+for(const [l,ev] of STAGES_RAW) if(!STAGES.length||STAGES[STAGES.length-1][1]!==ev) STAGES.push([l,ev]);
+const DEST_L=STAGES[STAGES.length-1][0],DEST_EV=STAGES[STAGES.length-1][1];
+
 const lastEventFromGrowth=g=>{let last=null;for(const [l,ev] of STAGES){if(g>=l) last=ev;else break}return last};
 const maxLimitForEvent=ev=>{let best=0;for(const [l,e] of STAGES) if(e===ev&&l>best) best=l;return best||0};
-const getMarkVariant=e=>{try{return e.getComponent("minecraft:mark_variant")?.value??e.getComponent("minecraft:variant")?.value??0}catch{return 0}};
-const stageIdxFromEvent=ev=>{if(!ev) return 0;if(ev==="decayed:destroyer_stage") return 40;const m=/^decayed:stage(\d+)\.(\d+)$/.exec(ev);if(m) return (parseInt(m[1],10)*10+parseInt(m[2],10))|0;if(/^decayed:stage1\.0_covered\d+$/.test(ev)) return 10;return 0};
-const stageIdxFromMarkVariant=mv=>{if(mv>=0&&mv<=39) return mv|0;if(mv>=40&&mv<101) return 40;if(mv>=101&&mv<=104) return 10;return 0};
+const stageIdxFromEvent=ev=>{if(!ev) return 0;if(ev===DEST_EV) return 40;const m=/^decayed:stage(\d+)\.(\d+)$/.exec(ev);if(m) return (parseInt(m[1],10)*10+parseInt(m[2],10))|0;if(/^decayed:stage1\.0_covered\d+$/.test(ev)) return 10;return 0};
+const stageIdxFromMarkVariant=(mv,pts)=>{if(mv>=0&&mv<=39) return mv|0;if(mv>=101&&mv<=104) return 10;if(mv>=40&&pts>=DEST_L) return 40;return -1};
 const eventFromMarkVariant=mv=>{if(mv>=101&&mv<=104) return `decayed:stage1.0_covered${mv-100}`;if(mv>=1&&mv<=39){const major=(mv/10)|0,minor=mv%10;return `decayed:stage${major}.${minor}`;}return null};
 const fireEvent=(e,ev)=>{if(!e||!ev) return;try{e.triggerEvent(ev);return}catch{}try{e.runCommandAsync?.(`event entity @s ${ev}`)}catch{}};
 
@@ -52,39 +53,62 @@ const isSheared=e=>{
 
 const mismatch=new Map();
 const stageQ=new Map();
-const qState=id=>{let s=stageQ.get(id);if(!s){s={q:[]};stageQ.set(id,s);}return s};
-const qPush=(s,ev)=>{if(!ev) return;const q=s.q;if(q.length&&q[q.length-1]===ev) return;q.push(ev)};
-const pumpStage=w=>{const s=stageQ.get(w.id);if(!s) return;const ev=s.q.shift();if(!ev){stageQ.delete(w.id);return}fireEvent(w,ev);if(!s.q.length) stageQ.delete(w.id)};
+const qState=(id,sg)=>{let s=stageQ.get(id);if(!s){s={q:[],maxL:sg|0};stageQ.set(id,s);}return s};
+const qPush=(s,l,ev)=>{if(l<=s.maxL) return;const q=s.q;if(q.length&&q[q.length-1].ev===ev){s.maxL=l;return;}q.push({l,ev});s.maxL=l};
+const pumpStage=w=>{
+  const s=stageQ.get(w.id);if(!s) return;
+  const it=s.q.shift();if(!it){stageQ.delete(w.id);return;}
+  fireEvent(w,it.ev);
+  const sg=get(w,O_SG);if(it.l>sg) set(w,O_SG,it.l);
+  const pts=get(w,O_PTS);if(it.l>pts) set(w,O_PTS,it.l);
+  if(!s.q.length) stageQ.delete(w.id);
+};
 
-function syncVisualAndInternal(w){
-  const mv=getMarkVariant(w),prevMv=get(w,O_SV);
-  if(mv!==prevMv){
-    set(w,O_SV,mv);
-    const ev=eventFromMarkVariant(mv),lim=ev?maxLimitForEvent(ev):0,sg=get(w,O_SG);
-    if(lim>sg) set(w,O_SG,lim);
-    mismatch.delete(w.id);
-    return;
-  }
-  const g=get(w,O_SG),expected=lastEventFromGrowth(g);
+function syncFromMarkVariant(w){
+  const mv=getMarkVariant(w),prev=get(w,O_SV);
+  if(mv===prev) return;
+  set(w,O_SV,mv);
+  const ev=eventFromMarkVariant(mv);
+  if(!ev){mismatch.delete(w.id);return;}
+  const lim=maxLimitForEvent(ev);
+  const sg=get(w,O_SG);if(lim>sg) set(w,O_SG,lim);
+  const pts=get(w,O_PTS);if(lim>pts) set(w,O_PTS,lim);
+  stageQ.delete(w.id);
+  mismatch.delete(w.id);
+}
+
+function correctOneBehind(w){
+  const sg=get(w,O_SG),pts=get(w,O_PTS);
+  const expected=lastEventFromGrowth(sg);
   if(!expected){mismatch.delete(w.id);return;}
-  const expectedIdx=stageIdxFromEvent(expected),visualIdx=stageIdxFromMarkVariant(mv);
+  const mv=getMarkVariant(w);
+  const expectedIdx=stageIdxFromEvent(expected);
+  const visualIdx=stageIdxFromMarkVariant(mv,pts);
   const diff=expectedIdx-visualIdx;
-  if(diff<=0){mismatch.delete(w.id);return;}
-  if(diff>1){mismatch.delete(w.id);return;}
+  if(diff<=0||diff>1){mismatch.delete(w.id);return;}
   const t=(mismatch.get(w.id)??0)+1;
   if(t>=2){fireEvent(w,expected);mismatch.delete(w.id);}else mismatch.set(w.id,t);
 }
 
-function feedCommanded(w,points=1){
-  points=Math.max(1,points|0);
-  const prev=get(w,O_SG),next=prev+points;
-  set(w,O_SG,next);
-  const s=qState(w.id);
-  for(const [l,ev] of STAGES) if(prev<l&&next>=l) qPush(s,ev);
-  if(prev<283&&next>=283) try{w.dimension.spawnEntity("decayed:wither_storm",w.location)}catch{}
+function queueFromPts(w){
+  let pts=get(w,O_PTS),sg=get(w,O_SG);
+  if(pts<sg){set(w,O_PTS,sg);pts=sg;}
+  const s=qState(w.id,sg);
+  for(const [l,ev] of STAGES){
+    if(l<=sg) continue;
+    if(l<=pts) qPush(s,l,ev); else break;
+  }
+  if(!s.q.length) stageQ.delete(w.id);
 }
 
-// absorption
+function feedCommanded(w,points=1){
+  points=Math.max(1,points|0);
+  const prevPts=get(w,O_PTS),nextPts=prevPts+points;
+  set(w,O_PTS,nextPts);
+  if(prevPts<283&&nextPts>=283) try{w.dimension.spawnEntity("decayed:wither_storm",w.location)}catch{}
+  queueFromPts(w);
+}
+
 function getNearbyClusters(dim,center){
   const r=CFG.SCAN_R,r2=r*r,cached=cache.shakingClusters;
   if(cached?.length){
@@ -125,7 +149,6 @@ function fallbackCommanded(){
   return out;
 }
 
-// follow (mark_variant>1), roam/orbit disabled
 const targetCache=new Map();
 const playerHasAmulet=p=>{
   try{
@@ -203,23 +226,18 @@ function v1Move(w){
   const target=info.entity,m=w.location,t=target.location;
   const rot=w.getRotation?.()??{x:0,y:0};
   const pitch=rot.x,curYaw=rot.y;
-
   const dx=t.x-m.x,dz=t.z-m.z;
   const distXZ=Math.sqrt(dx*dx+dz*dz);
+  if(distXZ<0.01) return;
   const faceYaw=yawTo(m,t);
-  const dyaw=yawDiff(faceYaw,curYaw);
-  const yaw=Math.abs(dyaw)<1?curYaw:stepYaw(curYaw,faceYaw,clamp(c.TURN*CFG.TICK*45,4,28));
-
+  const yaw=stepYaw(curYaw,faceYaw,clamp(c.TURN*CFG.TICK*45,4,28));
   const dy=(t.y+c.HOVER_Y)-m.y;
   const my=clamp(dy*0.05,-0.35,0.35);
-
   if(distXZ<=c.STOP_D){
     const my2=clamp(dy*0.03,-0.18,0.18);
-    if(Math.abs(yawDiff(faceYaw,curYaw))<0.6 && Math.abs(my2)<0.02) return;
     try{w.teleport({x:m.x,y:m.y+my2,z:m.z},{rotation:{x:pitch,y:yaw},keepVelocity:false,checkForBlocks:false})}catch{}
     return;
   }
-
   const ln=Math.hypot(dx,dz)||1,vx=dx/ln,vz=dz/ln;
   let sp=c.MOVE*CFG.TICK*clamp((distXZ-c.STOP_D)/28,0.2,1);
   sp=Math.min(sp,Math.max(0,distXZ-c.STOP_D));
@@ -229,15 +247,15 @@ function v1Move(w){
 system.runInterval(()=>{
   let ws=cache.commandedWithers?.length?cache.commandedWithers:fallbackCommanded();
   if(!ws?.length) return;
-
   for(const w of ws){
     if(!w?.isValid?.()) continue;
-    syncVisualAndInternal(w);
+    syncFromMarkVariant(w);
+    correctOneBehind(w);
     try{StormAI.update(w)}catch{}
     if(getMarkOnly(w)>1) try{v1Move(w)}catch{}
     absorbClusters(w);
+    queueFromPts(w);
     pumpStage(w);
   }
-
   if(targetCache.size>256 && (system.currentTick%200)===0) targetCache.clear();
 },CFG.TICK);

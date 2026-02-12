@@ -641,13 +641,7 @@
 				}
 			},
 			"sound_effects": {
-				"0.4583": {
-					"effect": "bite"
-				},
 				"0.5833": {
-					"effect": "bite"
-				},
-				"0.7083": {
 					"effect": "bite"
 				}
 			}
