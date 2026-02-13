@@ -3,9 +3,10 @@ import { sbGet,sbSet,sbAdd } from "./WitherStormTick_utils.js";
 
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv";
 const O_DL="ws_dl",O_PS="ws_ps";
-const O_PP="ws_pp",O_PR="ws_pr";
+const O_PP="ws_pp",O_PR="ws_pr",O_PE="ws_pe";
 
-const DRAGON_STAGES=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"]];
+const DRAGON_STAGES=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"],[15000,"decayed:procedural_evolve_on"]];
+const PROC_EVOLVE_LIMIT=15000;
 const DEVOUR_STAGES=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"]];
 const DRAGON_PASSIVE_INTERVAL=1440;
 
@@ -55,7 +56,12 @@ const skin=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{re
 const variant=e=>{try{return e.getComponent("minecraft:variant")?.value??e.getComponent("minecraft:mark_variant")?.value??0}catch{return 0}};
 const hpCenti=e=>{try{const h=e.getComponent("minecraft:health");if(!h) return 0;return Math.round((h.currentValue??0)*100)}catch{return 0}};
 
-const fire=(e,ev)=>{if(!e||!ev) return;try{e.triggerEvent(ev);return}catch{}try{e.runCommandAsync?.(`event entity @s ${ev}`)}catch{}};
+const fire=(e,ev)=>{if(!e||!ev) return;
+  if(ev==="decayed:procedural_evolve_on") sbSet(e,O_PE,1);
+  else if(ev==="decayed:procedural_evolve_off") sbSet(e,O_PE,0);
+  try{e.triggerEvent(ev);return}catch{}
+  try{e.runCommandAsync?.(`event entity @s ${ev}`)}catch{}
+};
 
 const limitForEvent=(table,ev)=>{if(!ev) return 0;let best=0;for(const [l,e] of table) if(e===ev&&l>best) best=l;return best|0};
 const idxFromGrowth=(table,g)=>{let i=-1;for(let k=0;k<table.length;k++) if(g>=table[k][0]) i=k;else break;return i};
@@ -64,9 +70,15 @@ const triggerBetween=(e,table,fromIdx,toIdx)=>{for(let i=fromIdx+1;i<=toIdx;i++)
 function snapOnVariantChange(storm){
   if(!storm?.isValid?.()||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) return;
   const s=skin(storm),v=variant(storm);
+  if(s!==1&&sbGet(storm,O_PE)) fire(storm,"decayed:procedural_evolve_off");
   if(s===1){
     const prev=sbGet(storm,O_DV);
-    if(v!==prev){sbSet(storm,O_DV,v);const ev=DESTROYER_VMAP[v]??null;sbSet(storm,O_DG,limitForEvent(DRAGON_STAGES,ev))}
+    if(v!==prev){
+      sbSet(storm,O_DV,v);
+      const ev=DESTROYER_VMAP[v]??null;
+      sbSet(storm,O_DG,limitForEvent(DRAGON_STAGES,ev));
+      if(sbGet(storm,O_PE)&&(sbGet(storm,O_DG)|0)<PROC_EVOLVE_LIMIT) fire(storm,"decayed:procedural_evolve_off");
+    }
   }else if(s===3){
     const prev=sbGet(storm,O_VV);
     if(v!==prev){sbSet(storm,O_VV,v);const ev=DEVOUR_VMAP[v]??null;sbSet(storm,O_VG,limitForEvent(DEVOUR_STAGES,ev))}

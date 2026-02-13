@@ -86,7 +86,7 @@
 				"beam": "geometry.wither_storm_head.beam"
 			},
 			"scripts": {
-				  "initialize":[
+  "initialize":[
     "v.p=0.0;",
     "v.tx=1.0;",
     "v.ty=1.0;",
@@ -96,13 +96,13 @@
     "v.sz=1.0;"
   ],
 				"pre_animation": [
-    "v.p=q.variant==100;",
+  "v.p=q.property('decayed:proc_scale_pack');",
     "v.tx=1.0+math.mod(v.p,1024)*0.1;",
     "v.ty=1.0+math.mod(math.floor(v.p/1024),1024)*0.1;",
     "v.tz=1.0+math.mod(math.floor(v.p/1048576),1024)*0.1;",
-    "v.sx=math.lerp(v.sx,v.tx,0.08);",
-    "v.sy=math.lerp(v.sy,v.ty,0.08);",
-    "v.sz=math.lerp(v.sz,v.tz,0.08);",
+    "v.sx=math.lerp(v.sx,v.tx,0.25);",
+    "v.sy=math.lerp(v.sy,v.ty,0.28);",
+    "v.sz=math.lerp(v.sz,v.tz,0.28);",
 					"variable.tentacle_mode = query.property('decayed:tentacle_attack');",
 					"variable.flap_time = query.wing_flap_position * 360.0;",
 					"variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",

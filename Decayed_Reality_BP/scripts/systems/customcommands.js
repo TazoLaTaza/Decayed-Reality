@@ -49,10 +49,10 @@ const GROUPS={
 };
 
 const ok=e=>!!e?.isValid?.();
-const isCreativeOrSpectator=p=>{
-  try{const gm=p.getGameMode?.();if(gm==="creative"||gm==="spectator")return true;}catch{}
-  try{const r=p.runCommand("testfor @s[m=creative]");if((r?.successCount??0)>0)return true;}catch{}
-  try{const r=p.runCommand("testfor @s[m=spectator]");return (r?.successCount??0)>0;}catch{}
+const isCreative=p=>{
+  try{const gm=p.getGameMode?.();if(gm==="creative"||gm==="spectator")return true}catch{}
+  try{const r=p.runCommand("testfor @s[m=creative]");if((r?.successCount??0)>0)return true}catch{}
+  try{const r=p.runCommand("testfor @s[m=spectator]");return (r?.successCount??0)>0}catch{}
   return false
 };
 

@@ -82,7 +82,7 @@ function runPointCmd(player,mode,amt){
   if(mode==="start"){setActive(storm,true);if(sbGet(storm,O_PP)===0) procAdd(storm,1);tell(player,"§aProc growth started.");return}
   if(mode==="reset"){procSet(storm,0);tell(player,"§aProc growth reset.");return}
   if(mode==="set"){if(amt>5000) amt=5000;procSet(storm,amt);tell(player,`§aProc points set to ${amt}.`);return}
-  if(mode==="add"){if(amt<1) amt=1; if(amt>500) amt=500;procAdd(storm,amt);tell(player,`§aAdded ${amt} proc point${amt===1?"":"s"}.`);return}
+  if(mode==="add"){if(amt<1) amt=1; if(amt>99900) amt=99900;procAdd(storm,amt);tell(player,`§aAdded ${amt} proc point${amt===1?"":"s"}.`);return}
 }
 
 function parseMsg(msg){

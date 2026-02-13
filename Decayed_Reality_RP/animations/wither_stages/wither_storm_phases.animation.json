@@ -640,10 +640,10 @@
 				},
 				"phase_5.0": {
 					"position": [244, 492.575, 0],
-					"scale": [1, 1.245, 2]
+					"scale": [1, 1.245, 1]
 				},
 				"growthA": {
-					"position": [225.925, 411.275, 537.2],
+					"position": [351.925, 411.275, 537.2],
 					"scale": [1.5, 1.6, 1.0475]
 				},
 				"growthB": {
@@ -1001,107 +1001,56 @@
 		"animation.wither_storm.phase_procedural": {
 			"loop": true,
 			"bones": {
-				"Tentacle1": {
-					"scale": 0
-				},
-				"Tentacle5": {
-					"scale": 0
-				},
-				"Tentacle3": {
-					"scale": 0
-				},
-				"Tentacle4": {
-					"scale": 0
-				},
-				"Tentacle6": {
-					"scale": 0
-				},
-				"phase_damage": {
-					"scale": 0
-				},
-				"phase_4.3": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
-				"phase_4.4": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
-				"phase_4.5": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
-				"phase_5.0": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
-				"growthA": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
-				"growthB": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
-				"phase_5.3": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
-				"phase_5.4": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
-				"growthC": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
-				},
 				"growth_procedural": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural2": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural3": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural5": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural7": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural9": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural11": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", 0],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural6": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural8": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", 0],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural10": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", 0],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural12": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural4": {
-					"position": ["v.sx", "v.sy", 0],
-					"scale": ["v.sx", "v.sy", "v.sz"]
+					"position": ["-15*-v.sx", "15*v.sy", "20*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+				},
+				"phase_5.5": {
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
 				}
 			}
 		}
