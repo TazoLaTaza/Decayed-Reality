@@ -76,7 +76,7 @@ function procSet(storm,total){
 }
 
 function runPointCmd(player,mode,amt){
-  const storm=findStormNear(player,256);
+  const storm=findStormNear(player,9999);
   if(!storm){tell(player,"§cNo Wither Storm found nearby.");return}
   amt|=0;
   if(mode==="start"){setActive(storm,true);if(sbGet(storm,O_PP)===0) procAdd(storm,1);tell(player,"§aProc growth started.");return}

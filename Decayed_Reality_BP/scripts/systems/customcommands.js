@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
 
 const GROUPS={
-  decayed_reality:{creativeOnly:true,cmds:{
+  decayed:{creativeOnly:true,cmds:{
     skybox_spawn:["summon decayed:skybox"],
     enderman_batch:["summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~"],
     give_all_blocks:["give @s dirt"],
@@ -13,7 +13,7 @@ const GROUPS={
    storm_head_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity"],
    storm_head_spawn_devour:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity_devour"]
   }},
-  wither_storm:{creativeOnly:true,cmds:{
+  decayed_storm:{creativeOnly:true,cmds:{
 
     destroyer_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:wither_storm_entity"],
     play_dead_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:play_dead"],
@@ -31,6 +31,8 @@ const GROUPS={
     phase5_3:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.3"],
     phase5_4:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.4"],
     phase5_5:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.5"],
+    procedural_on:["event entity @e[family=main_wither_storm,c=1] decayed:procedural_evolve_on"],
+    procedural_off:["event entity @e[family=main_wither_storm,c=1] decayed:procedural_evolve_off"],
     play_dead:["event entity @e[family=main_wither_storm,c=1] decayed:play_dead"],
     devour_phase1:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase1"],
     devour_phase2:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase2"],

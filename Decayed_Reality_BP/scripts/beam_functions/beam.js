@@ -12,7 +12,8 @@ const DEF = {
   baseRadius: 0.5, soundRadius: 40, coneRadiusScale: 0.6,
   pullMul: 1.2, raycastBack: 5,
   pullAggressive: 0.7, pullDefensive: 0.5, pullSiege: 0.4, siegeRadius: 2,
-  cmdMinMark: 21, cmdMaxMark: 999
+  cmdMinMark: 21, cmdMaxMark: 999,
+  playerMaxPullTicks: 120, playerPullImmunityTicks: 80, playerDeathImmunityTicks: 200
 };
 
 
@@ -80,6 +81,17 @@ const cleanupPulled=(tick)=>{
     }
     if(!m.size) pulledByHead.delete(hid);
   }
+
+const pullCooldown=new Map(); // hid -> Map(eid -> untilTick)
+const getCdMap=hid=>{let m=pullCooldown.get(hid);if(!m){m=new Map();pullCooldown.set(hid,m);}return m;};
+const cleanupCooldown=tick=>{
+  for(const [hid,m] of pullCooldown){
+    for(const [eid,until] of m) if(tick>=until) m.delete(eid);
+    if(!m.size) pullCooldown.delete(hid);
+  }
+};
+const isDeadPlayer=p=>{try{return (p.getComponent("minecraft:health")?.currentValue??1)<=0}catch{return false;}};
+const pKey=p=>{try{return "p:"+(p.name??p.nameTag??p.id)}catch{return "p:"+(p?.id??"")}};
 };
 
 // ---------------- config cache ----------------
@@ -93,7 +105,8 @@ const cfg = {
   pullMul: 1.0, raycastBack: 3,
   pullAggressive: DEF.pullAggressive, pullDefensive: DEF.pullDefensive, pullSiege: DEF.pullSiege, siegeRadius: DEF.siegeRadius,
   cmdMinMark: DEF.cmdMinMark, cmdMaxMark: DEF.cmdMaxMark,
-  maxClusterEntities: DEF_EXT.maxClusterEntities
+  maxClusterEntities: DEF_EXT.maxClusterEntities,
+  playerMaxPullTicks: DEF.playerMaxPullTicks, playerPullImmunityTicks: DEF.playerPullImmunityTicks, playerDeathImmunityTicks: DEF.playerDeathImmunityTicks
 };
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n, clampInt=(n,a,b)=>Math.floor(clamp(n,a,b));
@@ -131,6 +144,10 @@ function reloadCfg(){
   cfg.siegeRadius    = clampInt(Config.get("beam.siege_radius", DEF.siegeRadius), 1, 10);
 
   cfg.maxClusterEntities = clampInt(Config.get("beam.max_cluster_entities", DEF_EXT.maxClusterEntities), 1, 120);
+
+  cfg.playerMaxPullTicks = clampInt(Config.get("beam.player_max_pull_ticks", DEF.playerMaxPullTicks), 20, 600);
+  cfg.playerPullImmunityTicks = clampInt(Config.get("beam.player_pull_immunity_ticks", DEF.playerPullImmunityTicks), 0, 600);
+  cfg.playerDeathImmunityTicks = clampInt(Config.get("beam.player_death_immunity_ticks", DEF.playerDeathImmunityTicks), 0, 1200);
 
   // commanded wither phase gate (mark_variant)
   cfg.cmdMinMark = clampInt(Config.get("beam.cmd_min_mark", DEF.cmdMinMark), 0, 999);
@@ -274,6 +291,7 @@ system.runInterval(() => {
   const tick = system.currentTick;
   cleanupBeamActive(tick);
   cleanupPulled(tick);
+  cleanupCooldown(tick);
 
   // simple leak guard
   if (tick % 200 === 0) {
@@ -443,12 +461,18 @@ system.runInterval(() => {
             const gm = e.getGameMode?.();
             if (gm === GameMode.creative || gm === GameMode.spectator) continue;
           } catch {}
+          if (isDeadPlayer(e)) { const cdm=getCdMap(id),u=tick+cfg.playerDeathImmunityTicks; cdm.set(e.id,u); cdm.set(pKey(e),u); continue; }
+          const cdm=getCdMap(id); const cd=Math.max(cdm.get(e.id)??0,cdm.get(pKey(e))??0);
+          if (cd && tick < cd) continue;
+          const pr=getPullMap(id).get(e.id);
+          if (pr?.start!=null && (tick - pr.start) >= cfg.playerMaxPullTicks) { const cdm2=getCdMap(id),u2=tick+cfg.playerPullImmunityTicks; cdm2.set(e.id,u2); cdm2.set(pKey(e),u2); getPullMap(id).delete(e.id); continue; }
         }
         // sticky pull: pull to ray and remember for a few ticks
         const m=getPullMap(id);
         const rec=m.get(e.id);
         const newT=pullToRay(e,rayOrigin,view,beamLoc,cfg.maxDistance,pullStrength,rec?.t??null);
-        m.set(e.id,{e,until:tick+PULL_STICK_TICKS,t:newT});
+        const start=(e.typeId==="minecraft:player")?(m.get(e.id)?.start??tick):undefined;
+        m.set(e.id,{e,until:tick+PULL_STICK_TICKS,t:newT,start});
         pulledTick&&pulledTick.add(e.id);
         didPull=true;
       }
@@ -464,6 +488,11 @@ system.runInterval(() => {
           if(tick>=rec.until) {m.delete(eid);continue;}
 
           if(e.dimension.id!==dim.id){m.delete(eid);continue;}
+          if(e.typeId==="minecraft:player"){
+            if(isDeadPlayer(e)){const cdm=getCdMap(id),u=tick+cfg.playerDeathImmunityTicks;cdm.set(eid,u);cdm.set(pKey(e),u);m.delete(eid);continue;}
+            const cdm=getCdMap(id);const cd=Math.max(cdm.get(eid)??0,cdm.get(pKey(e))??0);if(cd&&tick<cd){m.delete(eid);continue;}
+            if(rec.start!=null&&(tick-rec.start)>=cfg.playerMaxPullTicks){const cdm2=getCdMap(id),u2=tick+cfg.playerPullImmunityTicks;cdm2.set(eid,u2);cdm2.set(pKey(e),u2);m.delete(eid);continue;}
+          }
 
           const el=e.location,dx=el.x-rayOrigin.x,dy=el.y-rayOrigin.y,dz=el.z-rayOrigin.z;
           if(dx*dx+dy*dy+dz*dz>(cfg.maxDistance*cfg.maxDistance)) {m.delete(eid);continue;}

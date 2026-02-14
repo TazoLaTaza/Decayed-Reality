@@ -1000,57 +1000,60 @@
 		},
 		"animation.wither_storm.phase_procedural": {
 			"loop": true,
+			"animation_length": 0.0417,
 			"bones": {
-				"growth_procedural": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
 				"growth_procedural2": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural3": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": [16, "121+15*v.sy", "-396+20*v.sz"],
+					"scale": ["1+v.sx3", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural5": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": [-68, "15*v.sy", 0],
+					"scale": ["1+v.sx", "1+v.sy2", "1+(1.1*v.sz)"]
 				},
 				"growth_procedural7": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural9": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": [-78, "14+15*v.sy", "-587+30*v.sz"],
+					"scale": ["1.9+v.sx", "1+v.sy", "2.5+v.sz"]
 				},
 				"growth_procedural11": {
-					"position": ["-15*-v.sx", "15*v.sy", 0],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": [-15, "15*v.sy", 0],
+					"scale": ["1+v.sx2", "1+v.sy3", "1+v.sz2"]
 				},
 				"growth_procedural6": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural8": {
-					"position": ["-15*-v.sx", "15*v.sy", 0],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural10": {
-					"position": ["-15*-v.sx", "15*v.sy", 0],
+					"position": [-56, "-52+15*v.sy", "-180+50*-v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural12": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*-v.sz"],
+					"position": [-15, "76+15*v.sy", "173+20*-v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"growth_procedural4": {
-					"position": ["-15*-v.sx", "15*v.sy", "20*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": [-34, "12+15*v.sy", "462+20*v.sz"],
+					"scale": ["2+v.sx3", "1.9+v.sy", "3.7+v.sz2"]
 				},
-				"phase_5.5": {
-					"scale": ["1+(0.001*v.sx)", "1+(0.0006*v.sy)", "1+(0.001*v.sz)"]
+				"growth_procedural13": {
+					"position": [-15, "15*v.sy", "20*v.sz"],
+					"scale": ["1+v.sx2", "1+v.sy3", "1+v.sz2"]
+				},
+				"growth_procedural15": {
+					"position": ["-15*-v.sx", "25*v.sy", "30*v.sz"],
+					"scale": ["1+v.sx3", "1+v.sy", "1+v.sz3"]
+				},
+				"growth_procedural17": {
+					"position": ["-1-v.sx3", "15*v.sy", 0],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz3"]
+				},
+				"growth_procedural18": {
+					"position": [-48, "-34+10*v.sy", "104+20*-v.sz"],
+					"scale": ["2+v.sx3", "2+v.sy2", "2+v.sz1"]
+				},
+				"bone2": {
+					"rotation": [0, -90, -360],
+					"position": [503, 1391, 421],
+					"scale": 0.7
+				},
+				"phases": {
+					"position": [0, "1.1*v.sy", 0],
+					"scale": ["1+(0.01*v.sx)", "1+(0.01*v.sy)", "1+(0.01*v.sz)"]
 				}
 			}
 		}

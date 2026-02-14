@@ -13,7 +13,7 @@ const CFG = {
   // If true: must read boolean value. If false: component presence counts as "sheared".
   STRICT_SHEARED_VALUE: false,
 
-  MAX_DIST: 140,
+  MAX_DIST: 340,
   PULL_BASE: 0.5,
   PULL_MAX: 0.6,
   BEAM_PULL: 1.4,
