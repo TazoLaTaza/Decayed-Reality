@@ -180,8 +180,8 @@
           "value": 0.0002
         },
         "minecraft:area_attack": {
-          "damage_per_tick": 15,
-          "damage_range": 1,
+          "damage_per_tick": 35,
+          "damage_range": 4,
           "damage_cooldown": 4.5,
           "cause": "wither",
           "entity_filter": [
