@@ -2,16 +2,14 @@ import { system, GameMode } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { Config } from "../customComponents/config.js";
 
-// Stable forward ray (no sway): pitch + yaw only. Origin = entity.location + Y offset.
-// Wither effect: every stage, on ray target (except players). Pulling: only when mark_variant >= cmd_min_mark.
-
-const DEF={maxDistance:130,tickInterval:2,coneDeg:4,pullMul:1.0,raycastBack:1,cmdMinMark:10,cmdMaxMark:999,cmdPitch:25,cmdYOffset:4,cmdForward:0,cmdBack:0,witherTicks:60,witherAmp:0,witherParticles:false,rayRadius:1.35};
+const DEF={maxDistance:130,tickInterval:2,coneDeg:15,pullMul:1.0,raycastBack:1,cmdMinMark:10,cmdMaxMark:999,cmdPitch:15,cmdYOffset:4,cmdForward:0,cmdBack:0,witherTicks:60,witherAmp:0,witherParticles:false,rayRadius:1.35};
 const cfg={...DEF,cos:Math.cos((DEF.coneDeg*Math.PI)/180)};
+const BEAM_MIN=15,BEAM_MAX=39;
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n,clampi=(n,a,b)=>Math.floor(clamp(n,a,b));
 const ok=e=>e?.isValid?.();
 const hashId=id=>{let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
-const dirFromRot=r=>{const yaw=((r?.y??0)*Math.PI)/180,pitch=((r?.x??0)*Math.PI)/180,cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);return {x:-sy*cp,y:-sp,z:cy*cp};};
+const dirFromRot=r=>{const yaw=((r?.y??0)*Math.PI)/180,pitch=((r?.x??0)*Math.PI)/180,cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);return{x:-sy*cp,y:-sp,z:cy*cp};};
 const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
 
 function reload(){
@@ -58,8 +56,7 @@ function rayBlockDist(dim,origin,dir,maxD){
   try{
     const hit=dim.getBlockFromRay(origin,dir,{maxDistance:maxD,includeLiquidBlocks:false,includePassableBlocks:true});
     if(hit?.block){
-      const b=hit.block.location;
-      const cx=b.x+0.5,cy=b.y+0.5,cz=b.z+0.5;
+      const b=hit.block.location,cx=b.x+0.5,cy=b.y+0.5,cz=b.z+0.5;
       return Math.min(maxD,Math.hypot(cx-origin.x,cy-origin.y,cz-origin.z));
     }
   }catch{}
@@ -101,14 +98,12 @@ function pullByBeam(ent,headLoc,rayOrigin,dir,maxD,s,prevT){
   if(t<1.2) t=1.2; else if(t>maxD) t=maxD;
   const p={x:rayOrigin.x+dir.x*t,y:rayOrigin.y+dir.y*t,z:rayOrigin.z+dir.z*t};
 
-  const px=p.x-l.x,py=p.y-l.y,pz=p.z-l.z;
-  const pd=Math.hypot(px,py,pz)||1e-6;
-  const hx=headLoc.x-l.x,hy=headLoc.y-l.y,hz=headLoc.z-l.z;
-  const hd=Math.hypot(hx,hy,hz)||1e-6;
+  const px=p.x-l.x,py=p.y-l.y,pz=p.z-l.z,pd=Math.hypot(px,py,pz)||1e-6;
+  const hx=headLoc.x-l.x,hy=headLoc.y-l.y,hz=headLoc.z-l.z,hd=Math.hypot(hx,hy,hz)||1e-6;
 
   const spring=0.78,maxPerp=1.35,yBoost=1.65,reel=0.36,headMul=0.40,headLift=1.45;
-
   const perpSp=Math.min(maxPerp,pd*spring)*s;
+
   const vx=(px/pd)*perpSp - dir.x*s*reel + (hx/hd)*s*headMul;
   const vy=(py/pd)*perpSp*yBoost - dir.y*s*reel + (hy/hd)*s*headMul*headLift;
   const vz=(pz/pd)*perpSp - dir.z*s*reel + (hz/hd)*s*headMul;
@@ -128,18 +123,22 @@ function tick(){
   const tick=system.currentTick;
 
   for(const w of withers){
-    if(!ok(w)||w.hasTag?.("disabled_beam")) continue;
-    let hp=1e9;try{hp=w.getComponent("minecraft:health")?.currentValue??hp}catch{};if(hp<90){pulledBy.delete(w.id);continue;}
+    if(!ok(w)||w.hasTag?.("disabled_beam")){pulledBy.delete(w?.id);continue;}
+
+    let hp=1e9;try{hp=w.getComponent("minecraft:health")?.currentValue??hp}catch{}; 
+    if(hp<90){pulledBy.delete(w.id);continue;}
 
     let mark=0;try{mark=w.getComponent("minecraft:mark_variant")?.value??0;}catch{}
-    const pullOn=mark>=cfg.cmdMinMark&&mark<=cfg.cmdMaxMark;
+    const beamOn=mark>=BEAM_MIN&&mark<=BEAM_MAX;
+    if(!beamOn){pulledBy.delete(w.id);continue;}
 
+    const pullOn=mark>=cfg.cmdMinMark&&mark<=cfg.cmdMaxMark;
     const dim=w.dimension;
     const {from,dir,origin}=cmdAim(w);
 
     const blockD=rayBlockDist(dim,origin,dir,cfg.maxDistance);
     const target=rayEntity(dim,origin,dir,blockD,w.id);
-    if(target&&target.typeId!=="minecraft:player"){
+    if(target){
       try{target.addEffect("wither",cfg.witherTicks,{amplifier:cfg.witherAmp,showParticles:cfg.witherParticles});}catch{}
     }
 

@@ -2,7 +2,7 @@ import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 import { Config } from "../customComponents/config.js";
 
-const DEF={enabled:true,tickInterval:2,terrainScanInterval:6,groundScanRadius:8,hoverPeriodTicks:70,hoverBaseAmp:1.23,hoverExtraAmp:0.52,sideSwayAmp:2,liftNear:0.5,liftMid:0.3,liftFar:0.1,dropDeep:-0.5,dropMid:-0.3,dropShallow:-0.1,hugeBias:0.35,devourBias:0.35,aiEnabled:true,aiAggressiveBias:-0.1,aiDefensiveBias:0.08,aiSiegeBias:0.04,procLiftPerPoint:0.00002,procLiftCap:64};
+const DEF={enabled:true,tickInterval:2,terrainScanInterval:6,groundScanRadius:8,hoverPeriodTicks:70,hoverBaseAmp:1.23,hoverExtraAmp:0.52,sideSwayAmp:2,liftNear:0.5,liftMid:0.3,liftFar:0.1,dropDeep:-0.5,dropMid:-0.3,dropShallow:-0.1,hugeBias:0.35,devourBias:0.35,aiEnabled:true,aiAggressiveBias:-0.1,aiDefensiveBias:0.08,aiSiegeBias:0.04,procLiftPerPoint:0.0002,procLiftCap:64};
 
 const MAX_RADIUS=12;
 const OFFSETS=[];for(let dx=-MAX_RADIUS;dx<=MAX_RADIUS;dx++)for(let dz=-MAX_RADIUS;dz<=MAX_RADIUS;dz++)OFFSETS.push({dx,dz});

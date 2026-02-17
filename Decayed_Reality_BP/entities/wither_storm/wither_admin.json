@@ -180,9 +180,9 @@
           "value": 0.0002
         },
         "minecraft:area_attack": {
-          "damage_per_tick": 35,
-          "damage_range": 4,
-          "damage_cooldown": 4.5,
+          "damage_per_tick": 25,
+          "damage_range": 3,
+          "damage_cooldown": 2.5,
           "cause": "wither",
           "entity_filter": [
             {
@@ -190,11 +190,13 @@
                 {
                   "test": "is_family",
                   "subject": "other",
+                  "operator": "!=",
                   "value": "inanimate"
                 },
                                {
                   "test": "is_family",
                   "subject": "other",
+                  "operator": "!=",
                   "value": "wither_storm"
                 }
               ]

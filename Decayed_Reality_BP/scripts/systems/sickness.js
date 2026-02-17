@@ -86,13 +86,14 @@ system.runInterval(()=>{
 
 /////////////heads vbite detect/////////////
 
-let T=0; system.runInterval(()=>T++,1);
+let T=0;
+system.runInterval(()=>T++,1);
 
-// attackerId -> {e,active,until}
+// attackerId -> {e,active,lastHit}
 const biteState=new Map();
 
-// area_attack damage_cooldown:2s => 40 ticks; add grace to avoid flicker
-const STOP_GRACE_TICKS=55;
+// how many ticks without damage before we stop bite
+const STOP_AFTER_NO_HIT=16; // 0.8s (tweak 10–20)
 
 const isStormAttacker=a=>{
   if(!ok(a)) return false;
@@ -102,7 +103,6 @@ const isStormAttacker=a=>{
   return false;
 };
 
-
 const fireEvt=(e,name)=>{try{e.triggerEvent(name)}catch{}};
 
 world.afterEvents.entityHurt.subscribe(ev=>{
@@ -110,17 +110,19 @@ world.afterEvents.entityHurt.subscribe(ev=>{
   if(hasFamily(v,"wither_storm")) return;
 
   const src=ev.damageSource; if(!src) return;
-  const cause=String(src.cause);
-  if(cause!=="wither") return; // matches your minecraft:area_attack "cause":"wither"
+  if(String(src.cause)!=="wither") return;
 
   const a=src.damagingEntity;
   if(!isStormAttacker(a)) return;
 
-  const id=a.id;
-  let st=biteState.get(id);
-  if(!st){st={e:a,active:false,until:0};biteState.set(id,st);}
+  let st=biteState.get(a.id);
+  if(!st){
+    st={e:a,active:false,lastHit:T};
+    biteState.set(a.id,st);
+  }
+
   st.e=a;
-  st.until=T+STOP_GRACE_TICKS;
+  st.lastHit=T;
 
   if(!st.active){
     st.active=true;
@@ -128,19 +130,23 @@ world.afterEvents.entityHurt.subscribe(ev=>{
   }
 });
 
-// watchdog-safe cleanup + stop detection
+// instant watchdog cleanup
 system.runInterval(()=>{
   for(const [id,st] of biteState){
     const e=st.e;
-    if(!ok(e)){biteState.delete(id);continue;}
-    if(st.active && T>st.until){
+    if(!ok(e)){
+      biteState.delete(id);
+      continue;
+    }
+
+    // turn off quickly once hits stop
+    if(st.active && (T - st.lastHit) > STOP_AFTER_NO_HIT){
       st.active=false;
       fireEvt(e,"storm_bite_off");
-      // optional: keep entry a bit, or delete immediately
-      // biteState.delete(id);
     }
   }
-},5);
+},1);
+
 
 /////////////heads vortex beam/////////////
 

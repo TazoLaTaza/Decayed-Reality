@@ -209,6 +209,7 @@
 					"rotation": [0, "math.round(query.anim_time*75)*0.2", 0]
 				},
 				"vortex_debris": {
+					"rotation": [0, "-query.body_y_rotation+0", 0],
 					"position": [0, 319.3, 0],
 					"scale": 1.5
 				},

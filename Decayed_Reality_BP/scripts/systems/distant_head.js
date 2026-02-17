@@ -3,14 +3,14 @@ import { cache } from "./cache.js";
 
 const SEATS={
   destroyer:[
-    /*0 CENTER*/[-1.2,-0.5,15.0],
+    /*0 CENTER*/[-1.2,-1.5,16.0],
     /*1 LEFT  */[-15.0, 5.5,14.5],
     /*2 RIGHT */[8.0, 5.5,22.0],
   ],
   huge_destroyer:[
     /*0 CENTER*/[-1.2,-0.5,13.0],
     /*1 LEFT  */[-14.0, 6.0,11.5],
-    /*2 RIGHT */[9.0, 8.5,17.0],
+    /*2 RIGHT */[9.0, 6.5,19.0],
   ],
   devour:[
     /*0 CENTER*/[-1.4, 0.0,12.5],

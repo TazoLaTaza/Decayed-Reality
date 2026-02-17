@@ -5,7 +5,7 @@ import { getBeamLoc, getBeamDir, AIM_STORM_HEAD, AIM_DRAGON10 } from "./beam_loc
 const LINE="decayed:raycast",HIT="minecraft:basic_flame_particle";
 const DIM_IDS=["overworld","nether","the_end"],DEG=Math.PI/180;
 
-const cfg={maxDistance:130,step:2,raycastBack:5,cmdPitch:25,cmdYOffset:4,cmdForward:0,cmdBack:0,cmdStep:3};
+const cfg={maxDistance:130,step:2,raycastBack:5,cmdPitch:15,cmdYOffset:4,cmdForward:0,cmdBack:0,cmdStep:3};
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n,clampi=(n,a,b)=>Math.floor(clamp(n,a,b));
 const isValid=e=>!!e?.isValid?.();

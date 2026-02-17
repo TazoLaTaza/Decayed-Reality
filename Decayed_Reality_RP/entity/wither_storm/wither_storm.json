@@ -87,26 +87,35 @@
       },
 "scripts":{
   "initialize":[
-    "v.proc=1.0;",
-    "v.p=0.0;v.ax=0.0;v.ay=0.0;v.az=0.0;",
     "v.sx=1.0;",
     "v.sy=1.0;",
-    "v.sz=1.0;"
+    "v.sz=1.0;",
+
+    "v.sx2=1.0;",
+    "v.sy2=1.0;",
+    "v.sz2=1.0;",
+
+    "v.sx3=1.0;",
+    "v.sy3=1.0;",
+    "v.sz3=1.0;"
   ],
   "pre_animation":[
-    "v.p=q.property('decayed:proc_scale_pack')*v.proc;",
-    "v.tx=1.0+math.mod(v.p,1024)*0.1;",
-    "v.ty=1.0+math.mod(math.floor(v.p/1024),1024)*0.1;",
-    "v.tz=1.0+math.mod(math.floor(v.p/1024),1024)*0.1;",
-    "v.sx=v.tx;",
-    "v.sy=v.ty;",
-    "v.sz=v.tz;",
-    "v.sx2=v.tx-0.7;",
-    "v.sy2=v.ty-0.7;",
-    "v.sz2=v.tz-0.7;",
-    "v.sx3=v.tx+0.4;",
-    "v.sy3=v.ty+0.4;",
-    "v.sz3=v.tz+0.4;",
+    "v.proc= query.is_stunned;",
+    "v.p = q.property('decayed:proc_scale_pack') * v.proc;",
+    "v.tx = 1.0 + math.mod(v.p,1024) * 0.1;",
+    "v.ty = 1.0 + math.mod(v.p,1024) * 0.1;",
+    "v.tz = 1.0 + math.mod(v.p,1024) * 0.1;",
+    "v.sx = v.proc ? v.tx : v.sx;",
+    "v.sy = v.proc ? v.ty : v.sy;",
+    "v.sz = v.proc ? v.tz : v.sz;",
+
+    "v.sx2 = v.proc ? v.tx : v.sx2;",
+    "v.sy2 = v.proc ? v.ty : v.sy2;",
+    "v.sz2 = v.proc ? v.tz : v.sz2;",
+
+    "v.sx3 = v.proc ? v.tx : v.sx3;",
+    "v.sy3 = v.proc ? v.ty : v.sy3;",
+    "v.sz3 = v.proc ? v.tz : v.sz3;",
           "variable.tentacle_mode = query.property('decayed:tentacle_attack');",
           "variable.flap_time = query.wing_flap_position * 360.0;",
           "variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",
@@ -369,6 +378,9 @@
             "far_particles": "(query.skin_id==1||query.skin_id==3)&&!query.is_chested"
           },
           {
+            "phase_procedural_vfx": "query.property('decayed:proc_scale_pack')>=400"
+          },
+          {
             "devour_thunder": "query.skin_id==3&&query.camera_distance_range_lerp(200,1000)>0.001&&query.has_property('decayed:storm_cycle')=='devour'"
           },
           {
@@ -520,6 +532,7 @@
         "phase_5.4": "animation.wither_storm.phase5.4",
         "phase_5.5": "animation.wither_storm.phase5.5",
         "phase_procedural": "animation.wither_storm.phase_procedural",
+        "phase_procedural_vfx": "animation.wither_storm.phase_procedural_vfx",
         "devour_phase1": "animation.wither_storm.devour_phase1",
         "devour_phase2": "animation.wither_storm.devour_phase2",
         "devour_phase3": "animation.wither_storm.devour_phase3",
@@ -591,7 +604,7 @@
       },
       "render_controllers": [
         {
-          "controller.render.wither_storm_vortex": "query.mark_variant>=1 && query.skin_id<=3"
+          "controller.render.wither_storm_vortex": "( query.mark_variant>=1 && query.skin_id<=3 ) || query.property('decayed:proc_scale_pack')>=400"
         },
         {
           "controller.render.wither_storm.far_heads_beams": "(query.skin_id==1||query.skin_id==3)"
@@ -763,6 +776,7 @@
       },
       "particle_effects": {
         "storm_debris_vertex": "decayed:storm_debris_vertex",
+        "storm_debris_procedural": "decayed:debris_ring",
         "decay_aura": "decayed:decay_aura",
         "blood_aura": "decayed:blood_aura",
         "shockwave": "decayed:storm_shockwave",

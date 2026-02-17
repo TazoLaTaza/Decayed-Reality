@@ -5,101 +5,44 @@
 			"identifier": "decayed:debris_ring",
 			"basic_render_parameters": {
 				"material": "particles_blend",
-				"texture": "textures/particle/debris"
-			}
-		},
-		"curves": {
-			"variable.psize": {
-				"type": "catmull_rom",
-				"input": "variable.particle_age",
-				"horizontal_range": "variable.particle_lifetime",
-				"nodes": [
-					1,
-					1,
-					1,
-					1,
-					1
-				]
-			},
-			"variable.static": {
-				"type": "linear",
-				"input": "math.random(0,1)",
-				"horizontal_range": "v.particle_lifetime",
-				"nodes": [
-					0,
-					1,
-					1,
-					1,
-					0,
-					1,
-					1,
-					1,
-					1,
-					1,
-					0,
-					1,
-					0
-				]
+				"texture": "textures/particle/decay_p"
 			}
 		},
 		"components": {
-			"minecraft:emitter_initialization": {
-				"creation_expression": "variable.radius=2.5;"
-			},
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 450,
-				"max_particles": 450
+				"spawn_rate": 50,
+				"max_particles": 80
 			},
-			"minecraft:emitter_lifetime_looping": {
-				"active_time": 2
+			"minecraft:emitter_lifetime_once": {
+				"active_time": 15
 			},
-			"minecraft:emitter_shape_sphere": {
-				"offset": [
-					"math.cos(variable.emitter_age*-360)*(140-variable.particle_random_2)",
-					75,
-					"math.sin(variable.emitter_age*360)*(140-variable.particle_random_2)"
-				],
-				"radius": 20,
-				"direction": "outwards"
+			"minecraft:emitter_shape_disc": {
+				"offset": [0, 570, 0],
+				"radius": 350,
+				"surface_only": true,
+				"direction": "inwards"
 			},
 			"minecraft:particle_lifetime_expression": {
-				"max_lifetime": 1
+				"max_lifetime": "math.random(6,8)"
 			},
-			"minecraft:particle_initial_spin": {
-				"rotation": "math.random(0,180)",
-				"rotation_rate": "math.random(-100,100)"
+			"minecraft:particle_initial_speed": "math.random(71,20)",
+			"minecraft:particle_motion_dynamic": {
+				"linear_acceleration": [0, -2, 0]
 			},
-			"minecraft:particle_initial_speed": 1,
-			"minecraft:particle_motion_dynamic": {},
 			"minecraft:particle_appearance_billboard": {
-				"size": [
-					"1*variable.psize",
-					"1*variable.psize"
-				],
-				"facing_camera_mode": "rotate_xyz",
-				"uv": {
-					"texture_width": 4,
-					"texture_height": 4,
-					"uv": [
-						"math.floor(v.particle_random_3*4)",
-						"math.floor(v.particle_random_4*4)"
-					],
-					"uv_size": [
-						1,
-						1
-					]
-				}
+				"size": ["3.3*variable.particle_random_3", "3.7*variable.particle_random_3"],
+				"facing_camera_mode": "rotate_xyz"
 			},
 			"minecraft:particle_appearance_tinting": {
 				"color": {
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
-						"0.0": "#00BF00D6",
-						"0.19": "#FF15001E",
-						"0.41": "#00D4D4D4",
-						"0.53": "#00A5009E",
-						"0.7": "#FF0D0024",
-						"0.85": "#00D100D6"
+						"0.0": "#00000000",
+						"0.32": "#FF25102D",
+						"0.58": "#96190F29",
+						"0.61": "#FF31004F",
+						"0.74": "#FF665689",
+						"1.0": "#00000000"
 					}
 				}
 			}

@@ -18,9 +18,7 @@ const HEARTBEAT_CALM_EVENT="decayed:pulse_heartbeat_calm";
 const IGNORE_VARIANTS=new Set([0,13,14,15]);
 
 const TP_COOLDOWN_TICKS=2;
-const HEARTBEAT_SCAN_INTERVAL=40;
 const recentTPCooldown=new Map();
-let lastHeartbeatScan=-999999;
 
 const FLESH_BLOCKS=[
   "decayed:storm_flesh_a","decayed:storm_flesh_b","decayed:storm_flesh_c",
@@ -133,19 +131,11 @@ system.runInterval(()=>{
     const hp=cachedStorm.getComponent("minecraft:health");
     if(!hp) return;
     const cur=hp.currentValue??hp.value??0;
-    if(system.currentTick-lastHeartbeatScan>=HEARTBEAT_SCAN_INTERVAL){
-      lastHeartbeatScan=system.currentTick;
-      const dim=cachedStorm.dimension,stormloc=cachedStorm.location;
-      const witherStorms=dim.getEntities({families:["wither_storm"],location:stormloc,maxDistance:200});
-      const ev=cur<HEARTBEAT_HP_THRESHOLD?HEARTBEAT_EVENT:HEARTBEAT_CALM_EVENT;
-      for(const e of witherStorms){try{e.triggerEvent(ev);}catch{}}
-    }
+    const dim=cachedStorm.dimension,stormloc=cachedStorm.location;
+    const witherStorms=dim.getEntities({families:["wither_storm"],location:stormloc,maxDistance:200});
+    const ev=cur<HEARTBEAT_HP_THRESHOLD?HEARTBEAT_EVENT:HEARTBEAT_CALM_EVENT;
+    for(const e of witherStorms){try{e.triggerEvent(ev);}catch{}}
   }catch{}
-
-  if(recentTPCooldown.size>256){
-    const now=system.currentTick;
-    for(const [k,v] of recentTPCooldown){if(v<=now) recentTPCooldown.delete(k);}
-  }
 },20);
 
 system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity:entity})=>{

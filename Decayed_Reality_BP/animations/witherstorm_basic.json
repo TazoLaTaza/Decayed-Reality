@@ -154,6 +154,7 @@
 		"animation.witherstorm.playdead": {
 			"timeline": {
 				"0.0": [
+					"/scriptevent decayed_storm:procedural_off",
 					"/kill @e[type=decayed:storm_head,r=60]",
 					"/kill @e[tag=dragon_head,r=60]",
 					"/playsound ambience.shellshock @a[r=100]",
