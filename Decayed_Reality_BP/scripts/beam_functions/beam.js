@@ -8,7 +8,7 @@ import { getBeamLoc, getBeamDir, isSkin10Dragon, AIM_STORM_HEAD, AIM_DRAGON10 } 
 
 // ---------------- defaults (code truth) ----------------
 const DEF = {
-  shortTicks: 15, longTicks: 20, maxDistance: 130, tickInterval: 2, coneDeg: 4,
+  shortTicks: 15, longTicks: 20, maxDistance: 130, tickInterval: 2, coneDeg: 9,
   baseRadius: 0.5, soundRadius: 40, coneRadiusScale: 0.6,
   pullMul: 0.9, raycastBack: 5,
   pullAggressive: 0.7, pullDefensive: 0.5, pullSiege: 0.4, siegeRadius: 2,
@@ -69,7 +69,7 @@ function cleanupBeamActive(tick){
 let wasAllBlind = false;
 
 // sticky pull helpers/constants
-const PULL_STICK_TICKS=12;
+const PULL_STICK_TICKS=15; // increased forgiveness so players don't drop on brief edge jitter
 const pulledByHead=new Map(); // hid -> Map(eid -> {e,until,t})
 const getPullMap=hid=>{let m=pulledByHead.get(hid);if(!m){m=new Map();pulledByHead.set(hid,m);}return m;};
 const cleanupPulled=(tick)=>{
@@ -94,9 +94,25 @@ const cfg = {
   pullAggressive: DEF.pullAggressive, pullDefensive: DEF.pullDefensive, pullSiege: DEF.pullSiege, siegeRadius: DEF.siegeRadius,
   cmdMinMark: DEF.cmdMinMark, cmdMaxMark: DEF.cmdMaxMark,
   maxClusterEntities: DEF_EXT.maxClusterEntities
+  , // max beams that actively apply physics to a single player
+  maxActiveBeamsPerPlayer: 4
 };
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n, clampInt=(n,a,b)=>Math.floor(clamp(n,a,b));
+
+// respawn immunity: players get short immunity after spawning
+const RESPAWN_IMMUNITY_TICKS = 40;
+const playerRespawnTick = new Map();
+try{
+  if (world && world.afterEvents && world.afterEvents.playerSpawn && typeof world.afterEvents.playerSpawn.subscribe === 'function') {
+    world.afterEvents.playerSpawn.subscribe(ev => {
+      try{ playerRespawnTick.set(ev.player.id, system.currentTick); }catch{}
+    });
+  }
+}catch{}
+
+// hysteresis capture: remember which beam captured a player
+const beamCaptured = new Map(); // player.id -> beam.id
 
 function reloadCfg(){
   cfg.maxDistance = clampInt(Config.get("beam.max_distance", DEF.maxDistance), 10, 140);
@@ -140,6 +156,11 @@ function reloadCfg(){
 reloadCfg();
 system.runInterval(reloadCfg, 40);
 
+// cached players (refreshed every N ticks to avoid frequent world queries)
+let cachedPlayers = [];
+const PLAYER_CACHE_TICKS = 5;
+let lastPlayerCacheTick = 0;
+
 const isUnloaded=(e)=>!!e && (e.name==="LocationInUnloadedChunkError" || ((e.toString?.()??"").includes("LocationInUnloadedChunkError")));
 function hashId(id){ let h=0; for(let i=0;i<id.length;i++) h=(h*31 + id.charCodeAt(i))|0; return h>>>0; }
 
@@ -154,6 +175,82 @@ function rayClosest(origin,dir,pos,minT,maxT,prevT=null){
   if(t<minT) t=minT; else if(t>maxT) t=maxT;
   return {t,p:{x:origin.x+dir.x*t,y:origin.y+dir.y*t,z:origin.z+dir.z*t}};
 }
+
+// helper: determine if a beam/head is disabled (sheared or explicitly disabled)
+function isBeamDisabled(head){
+  try{
+    if(!head||!head.isValid?.()) return true;
+    if(head.hasComponent && head.hasComponent("minecraft:is_sheared")) return true;
+    if(head.hasTag && head.hasTag("disabled_beam")) return true;
+  }catch{}
+  return false;
+}
+
+function closestPointOnSegment(p,a,b){
+  const abx=b.x-a.x, aby=b.y-a.y, abz=b.z-a.z;
+  const apx=p.x-a.x, apy=p.y-a.y, apz=p.z-a.z;
+  const abLenSq = abx*abx + aby*aby + abz*abz || 1e-6;
+  const dot = apx*abx + apy*aby + apz*abz;
+  const t = Math.max(0, Math.min(1, dot / abLenSq));
+  return { x: a.x + abx*t, y: a.y + aby*t, z: a.z + abz*t };
+}
+
+function hasLineOfSight(player, targetVec, dimension){
+  try{
+    let origin;
+    if(typeof player.getHeadLocation === 'function'){
+      origin = player.getHeadLocation();
+    } else {
+      const pl = player.location; origin = { x: pl.x, y: pl.y + 1.6, z: pl.z };
+    }
+
+    const dx = targetVec.x - origin.x;
+    const dy = targetVec.y - origin.y;
+    const dz = targetVec.z - origin.z;
+
+    const length = Math.sqrt(dx*dx + dy*dy + dz*dz);
+    if (length < 0.01) return true;
+
+    const stepSize = 0.5; // resolution of scan
+    const steps = Math.floor(length / stepSize);
+
+    const dir = { x: dx / length, y: dy / length, z: dz / length };
+
+    let solidHits = 0;
+
+    for (let i = 1; i < steps; i++) {
+      const px = origin.x + dir.x * (i * stepSize);
+      const py = origin.y + dir.y * (i * stepSize);
+      const pz = origin.z + dir.z * (i * stepSize);
+
+      const block = dimension.getBlock({ x: Math.floor(px), y: Math.floor(py), z: Math.floor(pz) });
+      if (!block) continue;
+
+      if (block.isSolid) {
+        solidHits++;
+        // Only block if we hit more than 2 solid steps in a row
+        if (solidHits >= 3) {
+          return false;
+        }
+      } else {
+        solidHits = 0; // reset streak
+      }
+    }
+
+    return true;
+  }catch{ return true; }
+}
+
+function ungluePlayer(playerId){
+  try{
+    for(const [hid,m] of pulledByHead){
+      if(m && m.has(playerId)){
+        m.delete(playerId);
+      }
+      if(m && !m.size) pulledByHead.delete(hid);
+    }
+  }catch{}
+}
 function pullToRay(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
   const l=ent.location,c=rayClosest(rayOrigin,dir,l,1.2,maxD,prevT);
   let s=strength;try{s*=beamEntitySlowFactor(ent);}catch{}
@@ -165,12 +262,12 @@ function pullToRay(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
 
   const isP=ent.typeId==="minecraft:player";
   // tuned for stronger player pull
-  const spring=isP?0.82:0.78;           // how fast we recenter when off-ray
-  const maxPerp=isP?1.60:1.35;          // cap of recenter speed
-  const yBoost=isP?2.10:1.65;            // vertical recenter boost (fixes "dropping")
-  const reel=isP?0.42:0.36;           // pull along -dir toward head
-  const headMul=isP?0.36:0.40;          // pull straight to head (stability)
-  const headLift=isP?1.25:1.45;          // extra vertical bias toward head
+  const spring=isP?0.82:0.45;           // how fast we recenter when off-ray
+  const maxPerp=isP?1.60:1.0;          // cap of recenter speed
+  const yBoost=isP?2.10:1.35;            // vertical recenter boost (fixes "dropping")
+  const reel=isP?0.42:1.05;           // pull along -dir toward head
+  const headMul=isP?0.36:0.55;          // pull straight to head (stability)
+  const headLift=isP?1.25:1.2;          // extra vertical bias toward head
 
   const perpSp=Math.min(maxPerp, pd*spring)*s;
   const vx=(px/pd)*perpSp - dir.x*s*reel + (hx/hd)*s*headMul;
@@ -178,15 +275,50 @@ function pullToRay(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
   const vz=(pz/pd)*perpSp - dir.z*s*reel + (hz/hd)*s*headMul;
 
   let cv={x:0,y:0,z:0};try{cv=ent.getVelocity?.()??cv}catch{}
-  const gain=isP?0.52:0.64;             // lower = less jitter
+  const gain=isP?0.52:0.55;             // lower = less jitter
   let imp={x:(vx-cv.x)*gain,y:(vy-cv.y)*gain,z:(vz-cv.z)*gain};
 
-  const maxI=isP?0.55:0.92;             // allow stronger correction without oscillation
+  const maxI=isP?0.55:0.85;             // allow stronger correction without oscillation
   const im=Math.hypot(imp.x,imp.y,imp.z)||0;
   if(im>maxI){const k=maxI/im;imp.x*=k;imp.y*=k;imp.z*=k;}
 
   try{ent.applyImpulse(imp);}catch{}
   return c.t;
+}
+
+// compute impulse vector and ray progress t without applying impulse
+function computePullImpulse(ent,rayOrigin,dir,headLoc,maxD,strength,prevT){
+  const l=ent.location;
+  const c=rayClosest(rayOrigin,dir,l,1.2,maxD,prevT);
+  let s=strength;try{s*=beamEntitySlowFactor(ent);}catch{}
+  const px=c.p.x-l.x,py=c.p.y-l.y,pz=c.p.z-l.z;
+  const pd=Math.hypot(px,py,pz)||0.000001;
+
+  const hx=headLoc.x-l.x,hy=headLoc.y-l.y,hz=headLoc.z-l.z;
+  const hd=Math.hypot(hx,hy,hz)||0.000001;
+
+  const isP=ent.typeId==="minecraft:player";
+  // much smoother, gentler player pull (less lateral snap and re-centering)
+const spring   = isP ? 0.28 : 0.78;
+const maxPerp  = isP ? 0.55 : 1.35;
+const yBoost   = isP ? 1.15 : 1.65;
+
+const reel     = isP ? 0.85 : 0.36;
+const headMul  = isP ? 0.55 : 0.40;
+const headLift = isP ? 1.15 : 1.45;
+
+  const perpSp = Math.min(maxPerp, pd * spring) * s;
+  const vx=(px/pd)*perpSp - dir.x*s*reel + (hx/hd)*s*headMul;
+  const vy=(py/pd)*perpSp*yBoost - dir.y*s*reel + (hy/hd)*s*headMul*headLift;
+  const vz=(pz/pd)*perpSp - dir.z*s*reel + (hz/hd)*s*headMul;
+
+  let cv={x:0,y:0,z:0};try{cv=ent.getVelocity?.()??cv}catch{}
+  const gain = isP ? 0.25 : 0.64;
+  let imp = { x:(vx-cv.x)*gain, y:(vy-cv.y)*gain, z:(vz-cv.z)*gain };
+const maxI = isP ? 1.35 : 1.6;
+  const im=Math.hypot(imp.x,imp.y,imp.z)||0;
+  if(im>maxI){const k=maxI/im;imp.x*=k;imp.y*=k;imp.z*=k;}
+  return { imp, t: c.t };
 }
 
 function pull(ent, target, strength){
@@ -264,14 +396,19 @@ function runVortex(dimension, center, vortexRate, vortexRadius, focusTarget = nu
 
 // ---------------- main loop ----------------
 system.runInterval(() => {
-  const players = cache.players || world.getPlayers();
+  // refresh cached players periodically
+  const tick = system.currentTick;
+  if ((tick - lastPlayerCacheTick) >= PLAYER_CACHE_TICKS) {
+    try { cachedPlayers = world.getAllPlayers(); } catch { cachedPlayers = []; }
+    lastPlayerCacheTick = tick;
+  }
+  const players = cache.players || cachedPlayers || world.getPlayers();
   // Commanded Wither beam is handled by commanded_wither_beam.js (avoid double-processing)
   const stormHeads=[...(cache.stormHeads??[])];
   const ds=cache.dragons??[],dl=ds?.flat?ds.flat():[].concat(...ds);
   for(const d of dl) if(d?.isValid?.()&&isSkin10Dragon(d)) stormHeads.push(d);
   if(!stormHeads.length) return;
 
-  const tick = system.currentTick;
   cleanupBeamActive(tick);
   cleanupPulled(tick);
 
@@ -360,13 +497,162 @@ system.runInterval(() => {
     }
   }
 
+  // adaptive throttle: increase throttle when many beams exist
+  let BEAM_THROTTLE = stormHeads.length > 3 ? 3 : 1;
+  if (stormHeads.length > 8) {
+    BEAM_THROTTLE = Math.max(BEAM_THROTTLE, 3);
+  }
+
+  // hard cleanup of sheared heads
+  for (const head of stormHeads) {
+    if (!head?.isValid?.()) continue;
+    if (head.hasComponent && head.hasComponent("minecraft:is_sheared")) {
+      const id = head.id;
+      try{ targetedBlocks.delete(id); }catch{}
+      try{ triggeredBeams.delete(id); }catch{}
+      try{ beamActive.delete(id); }catch{}
+      try{ pulledByHead.delete(id); }catch{}
+      continue;
+    }
+  }
+
+  // Build active beams list for player-centric processing (avoid per-beam player scans)
+  const activeBeams = [];
+  for (const head of stormHeads) {
+    if (!head || !head.isValid?.()) continue;
+    try{
+      // hard disable if sheared
+      if (head.hasComponent && head.hasComponent("minecraft:is_sheared")) {
+        try{ targetedBlocks.delete(head.id); }catch{}
+        try{ triggeredBeams.delete(head.id); }catch{}
+        try{ pulledByHead.delete(head.id); }catch{}
+        continue;
+      }
+      const beamLoc = getBeamLoc(head);
+      const view = getBeamDir(head);
+      const dim = head.dimension;
+      const back = cfg.raycastBack||0;
+      const rayOrigin = back?{x:beamLoc.x-view.x*back,y:beamLoc.y-view.y*back,z:beamLoc.z-view.z*back}:beamLoc;
+      let pullStrength = cfg.pullAggressive;
+      const ai = head.getDynamicProperty("q_last_action") ?? 0;
+      const fr = head.getDynamicProperty("storm_frustration") ?? 0;
+      if (ai === 0) pullStrength = cfg.pullAggressive;
+      else if (ai === 1) pullStrength = cfg.pullDefensive;
+      else if (ai === 2) pullStrength = cfg.pullSiege;
+      pullStrength += fr * 0.05;
+      pullStrength *= cfg.pullMul;
+      const end = { x: rayOrigin.x + view.x * cfg.maxDistance, y: rayOrigin.y + view.y * cfg.maxDistance, z: rayOrigin.z + view.z * cfg.maxDistance };
+      activeBeams.push({ id: head.id, head, origin: beamLoc, rayOrigin, view, start: rayOrigin, end, dimId: dim.id, pullStrength, radiusSq: cfg.maxDistance*cfg.maxDistance });
+    }catch{}
+  }
+
+  // player-centric aggregated processing
+  // Always process players every tick to avoid pulsing/jitter from throttled physics
+  const throttle = 1; // always process players every tick
+  if (activeBeams.length > 0 && (system.currentTick % throttle) === 0) {
+    const MAX_ACTIVE = cfg.maxActiveBeamsPerPlayer || 4;
+    const playersList = cachedPlayers || world.getAllPlayers();
+    for (const p of playersList) {
+      if (!p || !p.isValid?.()) continue;
+      // ignore creative & spectator players and flying players
+      try {
+        const gm = p.getGameMode?.();
+        if (gm === GameMode.creative) continue;
+        if (gm === GameMode.spectator) continue;
+      } catch {}
+      try { if (p.isFlying) continue; } catch {}
+      // respawn immunity
+      try {
+        const spawnTick = playerRespawnTick.get(p.id);
+        if (spawnTick && (system.currentTick - spawnTick) < RESPAWN_IMMUNITY_TICKS) continue;
+      } catch {}
+      try{
+        const pdim = p.dimension?.id;
+        const ploc = p.location; if(!ploc) continue;
+
+        // filter to valid beams in this dimension
+        const validBeams = activeBeams.filter(b => b.dimId === pdim && b.head?.isValid?.() && !isBeamDisabled(b.head));
+        if (!validBeams.length) { ungluePlayer(p.id); continue; }
+
+        let nearby = [];
+        for (const b of validBeams) {
+          // find closest point on the beam segment
+          const closest = closestPointOnSegment(ploc, b.start, b.end);
+          const dx = ploc.x - closest.x, dy = ploc.y - closest.y, dz = ploc.z - closest.z;
+          const d2 = dx*dx + dy*dy + dz*dz;
+          // hysteresis capture: enter at 3, release at 5 blocks to avoid edge flicker
+          const CAPTURE_RADIUS = 3;
+          const RELEASE_RADIUS = 5;
+          const existing = beamCaptured.get(p.id);
+          if (existing === b.id) {
+            if (d2 > RELEASE_RADIUS * RELEASE_RADIUS) {
+              beamCaptured.delete(p.id);
+              continue;
+            }
+          } else {
+            if (d2 > CAPTURE_RADIUS * CAPTURE_RADIUS) continue;
+            beamCaptured.set(p.id, b.id);
+          }
+
+          // prevent pulling if player is inside a block
+          try{
+            const blk = p.dimension.getBlock(p.location);
+            if (blk && blk.typeId && blk.typeId !== "minecraft:air") continue;
+          }catch{}
+
+          // line of sight check to closest point
+          try{
+            if (!hasLineOfSight(p, closest, p.dimension)) continue;
+          }catch{}
+
+          nearby.push({ beam: b, d2 });
+        }
+        if (!nearby.length) continue;
+        nearby.sort((a,b)=>a.d2-b.d2);
+        const slice = nearby.slice(0, MAX_ACTIVE);
+        let totalImp = {x:0,y:0,z:0};
+        let any = false;
+        for (const it of slice) {
+          const b = it.beam;
+          const m = getPullMap(b.id);
+          const rec = m.get(p.id);
+          // compute impulse for this beam (no apply)
+          // hard reject if beam became disabled
+          if (isBeamDisabled(b.head)) { ungluePlayer(p.id); continue; }
+          const res = computePullImpulse(p, b.rayOrigin, b.view, b.origin, cfg.maxDistance, b.pullStrength, rec?.t ?? null);
+          if (!res) continue;
+          totalImp.x += res.imp.x; totalImp.y += res.imp.y; totalImp.z += res.imp.z;
+          m.set(p.id, { e: p, until: system.currentTick + PULL_STICK_TICKS, t: res.t });
+          any = true;
+        }
+        if (any) {
+          // cap combined impulse to avoid violent jumps
+          try{
+            const mag = Math.hypot(totalImp.x, totalImp.y, totalImp.z) || 0;
+            const maxTotal = 1.2; // allow stronger consistent pulls against friction
+            if (mag > maxTotal) {
+              const k = maxTotal / mag;
+              totalImp.x *= k; totalImp.y *= k; totalImp.z *= k;
+            }
+          }catch{}
+          try{ p.applyImpulse(totalImp); }catch{}
+          // mark beams active for visuals
+          for (const it of slice) markBeamActive(it.beam.head, system.currentTick);
+        }
+      }catch{}
+    }
+  }
+
+  // after building activeBeams and player-pass, continue per-head processing for world effects
   for (const head of stormHeads) {
     if (!head || !head.isValid?.()) continue;
     const id = head.id;
 
     // deterministic staggering: keeps load spread, doesn't depend on array order
-    const ti=cfg.tickInterval;
-    const scheduled=ti<=1||((tick+(hashId(id)%ti))%ti)===0;
+    const ti = cfg.tickInterval;
+    const baseScheduled = ti <= 1 || (((tick + (hashId(id) % ti)) % ti) === 0);
+    const heavyScheduled = baseScheduled && ((tick % BEAM_THROTTLE) === 0);
+    const scheduled = baseScheduled;
 
     try {
       const isCmd = head.typeId === "decayed:commanded_wither";
@@ -407,9 +693,23 @@ system.runInterval(() => {
       pullStrength += fr * 0.05;
       pullStrength*=cfg.pullMul;
 
-      // cone pull
+      // cone pull: only run heavy entity scan on heavyScheduled
       let nearby = [];
-      if(scheduled){try{nearby=dim.getEntities({location:rayOrigin,maxDistance:cfg.maxDistance});}catch{nearby=[];}}else nearby=[];
+      if (heavyScheduled) {
+        // early culling: skip scanning if no players are nearby in this dimension
+        let hasNearbyPlayer = false;
+        try{
+          const maxD2 = cfg.maxDistance * cfg.maxDistance;
+          for (const p of players) {
+            if (!p || !p.isValid?.() || p.dimension.id !== dim.id) continue;
+            const pl = p.location; const dx = pl.x - rayOrigin.x, dz = pl.z - rayOrigin.z;
+            if (dx*dx + dz*dz <= maxD2) { hasNearbyPlayer = true; break; }
+          }
+        }catch{}
+        if (hasNearbyPlayer) {
+          try{ nearby = dim.getEntities({ location: rayOrigin, maxDistance: cfg.maxDistance }); }catch{ nearby = []; }
+        } else nearby = [];
+      } else nearby = [];
 
       let didPull=false;const pulledTick=scheduled?new Set():null;
 
@@ -438,12 +738,8 @@ system.runInterval(() => {
         const maxLateral = cfg.baseRadius + Math.tan((cfg.coneDeg*Math.PI)/180) * mag * (cfg.coneRadiusScale ?? 0.6);
         if (lateral > maxLateral) continue;
 
-        if (tid === "minecraft:player") {
-          try {
-            const gm = e.getGameMode?.();
-            if (gm === GameMode.creative || gm === GameMode.spectator) continue;
-          } catch {}
-        }
+        // player handling is done in the aggregated player-pass below
+        if (tid === "minecraft:player") continue;
         // sticky pull: pull to ray and remember for a few ticks
         const m=getPullMap(id);
         const rec=m.get(e.id);
@@ -456,22 +752,45 @@ system.runInterval(() => {
 
       // keep pulled entities glued to the current ray for a short window
       const m=pulledByHead.get(id);
-      if(m){
-        for(const [eid,rec] of m){
-          if(pulledTick&&pulledTick.has(eid)) continue;
-          const e=rec.e;
-          if(!e?.isValid?.()) {m.delete(eid);continue;}
-          if(tick>=rec.until) {m.delete(eid);continue;}
+      if (m) {
+        for (const [eid,rec] of m) {
+          const e = rec.e;
+          if (!e?.isValid?.()) { m.delete(eid); continue; }
 
-          if(e.dimension.id!==dim.id){m.delete(eid);continue;}
+          // don't glue players (players handled in aggregated pass)
+          if (e.typeId === "minecraft:player") { m.delete(eid); continue; }
 
-          const el=e.location,dx=el.x-rayOrigin.x,dy=el.y-rayOrigin.y,dz=el.z-rayOrigin.z;
-          if(dx*dx+dy*dy+dz*dz>(cfg.maxDistance*cfg.maxDistance)) {m.delete(eid);continue;}
+          if (tick >= rec.until) { m.delete(eid); continue; }
+          if (e.dimension.id !== dim.id) { m.delete(eid); continue; }
 
-          rec.t=pullToRay(e,rayOrigin,view,beamLoc,cfg.maxDistance,pullStrength*0.92,rec.t);
-          rec.until=tick+PULL_STICK_TICKS;
+          // distance from ray check
+          const el = e.location;
+          const dx = el.x - rayOrigin.x;
+          const dy = el.y - rayOrigin.y;
+          const dz = el.z - rayOrigin.z;
+          const proj = dx*view.x + dy*view.y + dz*view.z;
+
+          if (proj < 0 || proj > cfg.maxDistance) { m.delete(eid); continue; }
+
+          const closest = {
+            x: rayOrigin.x + view.x * proj,
+            y: rayOrigin.y + view.y * proj,
+            z: rayOrigin.z + view.z * proj
+          };
+
+          const offX = el.x - closest.x;
+          const offY = el.y - closest.y;
+          const offZ = el.z - closest.z;
+          const distToBeam = Math.hypot(offX, offY, offZ);
+
+          // ONLY glue if within 3 blocks of the beam line
+          if (distToBeam > 3) { m.delete(eid); continue; }
+
+          rec.t = pullToRay(e, rayOrigin, view, beamLoc, cfg.maxDistance, pullStrength * 0.6, rec.t);
+          rec.until = tick + PULL_STICK_TICKS;
         }
-        if(!m.size) pulledByHead.delete(id);
+
+        if (!m.size) pulledByHead.delete(id);
       }
 
       if(!scheduled) continue;

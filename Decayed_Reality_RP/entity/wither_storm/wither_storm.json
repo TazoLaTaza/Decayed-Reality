@@ -604,7 +604,7 @@
       },
       "render_controllers": [
         {
-          "controller.render.wither_storm_vortex": "( query.mark_variant>=1 && query.skin_id<=3 ) || query.property('decayed:proc_scale_pack')>=400"
+          "controller.render.wither_storm_vortex": "( query.mark_variant>=1 && query.skin_id<=3 )"
         },
         {
           "controller.render.wither_storm.far_heads_beams": "(query.skin_id==1||query.skin_id==3)"

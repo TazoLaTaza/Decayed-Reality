@@ -9,21 +9,20 @@
 			}
 		},
 		"components": {
-			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 50,
-				"max_particles": 80
+			"minecraft:emitter_rate_manual": {
+				"max_particles": 1
 			},
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 15
 			},
 			"minecraft:emitter_shape_disc": {
-				"offset": [0, 570, 0],
-				"radius": 350,
+				"offset": [0, 220, 0],
+				"radius": 250,
 				"surface_only": true,
 				"direction": "inwards"
 			},
 			"minecraft:particle_lifetime_expression": {
-				"max_lifetime": "math.random(6,8)"
+				"max_lifetime": "math.random(3,5)"
 			},
 			"minecraft:particle_initial_speed": "math.random(71,20)",
 			"minecraft:particle_motion_dynamic": {
@@ -38,10 +37,10 @@
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
 						"0.0": "#00000000",
-						"0.32": "#FF25102D",
+						"0.14": "#FF25102D",
 						"0.58": "#96190F29",
 						"0.61": "#FF31004F",
-						"0.74": "#FF665689",
+						"0.9": "#FF665689",
 						"1.0": "#00000000"
 					}
 				}

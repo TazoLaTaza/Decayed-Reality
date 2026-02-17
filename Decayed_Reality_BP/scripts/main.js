@@ -50,7 +50,7 @@ import "./systems/stormAI";
 import { system, world } from "@minecraft/server";
 
 
-const TICK_MS=50,THRESHOLD_MS=20,BAD_TICKS=2,COOLDOWN_TICKS=600;
+const TICK_MS=50,THRESHOLD_MS=20,BAD_TICKS=2,COOLDOWN_TICKS=1120;
 const CMD="function lag";
 
 let last=Date.now(),streak=0,cd=0;

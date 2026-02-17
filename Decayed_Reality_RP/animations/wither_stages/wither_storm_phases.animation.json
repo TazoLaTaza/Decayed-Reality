@@ -1000,90 +1000,7 @@
 		},
 		"animation.wither_storm.phase_procedural": {
 			"loop": true,
-			"animation_length": 16.0833,
 			"bones": {
-				"growth_procedural2": {
-					"position": ["15*v.sx", "15*v.sy2", "-111+15*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural7": {
-					"position": ["15*v.sx", "28+1*v.sy2", "-132+2*v.sz"],
-					"scale": ["2.1+v.sx", "1+v.sy2", "7+v.sz"]
-				},
-				"growth_procedural11": {
-					"position": ["15*v.sx", "0*v.sy2", "4*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural12": {
-					"position": ["15*v.sx", "5*v.sy2", "15*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural13": {
-					"position": ["15*v.sy", "15*v.sy", 0],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural3": {
-					"position": ["15*v.sx", "15*v.sy2", "15*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural4": {
-					"position": ["15*v.sy", "10*v.sy", "2*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural5": {
-					"position": ["15*v.sx", "15*v.sy2", "15*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural6": {
-					"position": ["15*v.sx", "47+1*v.sy2", "-483-5*v.sz"],
-					"scale": ["1+v.sx", "6.3+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural8": {
-					"rotation": [-180, -7.5, 0],
-					"position": ["282+15*v.sx", "15*v.sy", "-15*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural9": {
-					"position": ["15*v.sy", "15*v.sy", "-10*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural10": {
-					"position": ["15*v.sy", "15*v.sy", 0],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural14": {
-					"position": ["15*v.sy", "15*v.sy", 0],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural15": {
-					"position": ["15*v.sx", "-20+15*v.sy2", "15*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural16": {
-					"position": ["15*v.sy", "15*v.sy", 0],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural17": {
-					"rotation": [0, 170, 0],
-					"position": ["30.6+v.sx", "1+v.sy", 0],
-					"scale": ["1+v.sx", "2.4+v.sy", "1+v.sz"]
-				},
-				"growth_procedural18": {
-					"position": ["-4.4-v.sx", "41+1*v.sy", "4.4+v.sz"],
-					"scale": ["2.4+v.sx", "2.7+v.sy", "2.2+v.sz"]
-				},
-				"growth_procedural19": {
-					"position": ["15*v.sx", "15*v.sy", "15*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
-				},
-				"growth_procedural20": {
-					"position": ["15*v.sx", "10*v.sy", "-15*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
-				"growth_procedural21": {
-					"position": ["15*v.sy", "4*v.sy", "15*v.sx"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
-				},
 				"procedural": {
 					"scale": ["1+(0.01*v.sx)", "1+(0.002*v.sy)", "1+(0.01*v.sz)"]
 				},
@@ -1096,8 +1013,92 @@
 					"scale": ["1+(0.01*v.sx)", "1+(0.01*v.sy)", "1+(0.01*v.sz)"]
 				},
 				"phase_5.5": {
-					"position": [0, "1+(1.01*v.sy)", 0],
+					"position": [0, "1+(2*v.sy)", 0],
 					"scale": ["1+(0.01*v.sx)", "1+(0.01*v.sy)", "1+(0.01*v.sz)"]
+				},
+				"growth_procedural3": {
+					"position": ["15*v.sx", "15*v.sy2", "1*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural4": {
+					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
+					"scale": ["10.5+v.sx", "22.8+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural10": {
+					"position": ["15*v.sy", "15*v.sy", 0],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural6": {
+					"position": ["15*v.sx", "15*v.sy2", "-14*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural14": {
+					"position": ["15*v.sy", "15*v.sy", 0],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+				},
+				"growth_procedural13": {
+					"position": ["15*v.sx", "15*v.sy2", "24*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural15": {
+					"position": ["15*v.sx", "-20+15*v.sy2", "15*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural7": {
+					"position": ["15*v.sx", "25*v.sy2", "4*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural16": {
+					"position": ["15*v.sy", "15*v.sy", 0],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+				},
+				"growth_procedural8": {
+					"position": ["15*v.sx", "-5*v.sy2", "14*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural17": {
+					"position": ["15*v.sx", "4*v.sy2", "-30*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural9": {
+					"position": ["15*v.sx", "4*v.sy2", "-30*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural18": {
+					"position": ["15*v.sx", "4*v.sy2", "30*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural11": {
+					"position": ["25*v.sx", "3*v.sy2", "4*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural19": {
+					"position": ["15*v.sx", "15*v.sy", "15*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural12": {
+					"position": ["15*v.sx", "15*v.sy2", "15*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural20": {
+					"position": ["15*v.sx", "10*v.sy", "-15*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+				},
+				"growth_procedural21": {
+					"position": ["20*v.sy", "4*v.sy", "15*v.sx"],
+					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+				},
+				"growth_procedural23": {
+					"position": ["15*v.sx", "5*v.sy2", "25*v.sz"],
+					"scale": ["-7.7+v.sx", "-8.1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural24": {
+					"position": ["20*v.sx", "15*v.sy2", "14*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+				},
+				"growth_procedural2": {
+					"position": ["15*v.sx", "5*v.sy2", "-4*v.sz"],
+					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
 				}
 			}
 		},
