@@ -85,7 +85,7 @@
 						"c_wither_anims": "q.health>1"
 					},
 					{
-						"bite": "query.is_saddled"
+						"bite": "query.is_saddled && query.mark_variant>=17"
 					},
 					{
 						"c_admin_damage_state": "query.mark_variant>=0"

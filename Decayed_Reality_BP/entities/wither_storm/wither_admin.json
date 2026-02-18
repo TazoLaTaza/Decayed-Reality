@@ -181,7 +181,7 @@
         },
         "minecraft:area_attack": {
           "damage_per_tick": 25,
-          "damage_range": 3,
+          "damage_range": 1.5,
           "damage_cooldown": 2.5,
           "cause": "wither",
           "entity_filter": [
@@ -202,15 +202,6 @@
               ]
             }
           ]
-        },
-        "minecraft:behavior.look_at_entity": {
-          "priority": 7,
-          "probability": 0.5,
-          "filters": {
-            "test": "is_family",
-            "subject": "other",
-            "value": "player"
-          }
         }
       },
       "decayed:stage0_cg": {

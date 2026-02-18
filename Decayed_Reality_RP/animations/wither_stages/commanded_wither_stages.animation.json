@@ -6271,7 +6271,10 @@
 					"scale": 1.1
 				},
 				"commanded_wither": {
-					"scale": 0.8
+					"scale": 0.9
+				},
+				"growth3_2": {
+					"position": [0, 8, 0]
 				}
 			},
 			"sound_effects": {
