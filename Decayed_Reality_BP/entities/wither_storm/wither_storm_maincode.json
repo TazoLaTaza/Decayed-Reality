@@ -9,6 +9,7 @@
       "animations": {
         "storm_birth": "animation.wither_storm.storm_birth",
         "storm_death": "animation.wither_storm.storm_death",
+        "storm_death_huge": "animation.wither_storm.storm_death_huge",
         "star_drop": "animation.wither_storm.star_drop",
         "playdead_c": "controller.animation.wither_storm.playdead",
         "playdead": "animation.witherstorm.playdead",
@@ -22,6 +23,9 @@
           },
           {
             "storm_death": "!query.is_alive"
+          },
+          {
+            "storm_death_huge": "!query.is_alive && query.variant >= 12 && ( !query.variant == 14 || !query.variant == 15 )"
           },
           {
             "star_drop": "!query.is_alive && !query.variant == 14 || !query.variant == 15"

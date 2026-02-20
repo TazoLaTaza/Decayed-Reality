@@ -1050,7 +1050,7 @@
 			"loop": true,
 			"bones": {
 				"procedural": {
-					"position": ["2*v.sx", "-216+5*v.sy2", 0],
+					"position": ["8*v.sx", "-216+5*v.sy2", 0],
 					"scale": ["1+(0.01*v.sx)", "1+(0.002*v.sy)", "1+(0.01*v.sz)"]
 				},
 				"huge_tentacles": {

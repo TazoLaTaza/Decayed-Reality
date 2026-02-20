@@ -139,6 +139,50 @@
 				]
 			}
 		},
+		"animation.wither_storm.storm_death_huge": {
+			"animation_length": 10.0,
+			"loop": false,
+			"timeline": {
+				"2.50": [
+					"/summon decayed:flesh_deposit ~-3 ~ ~"
+				],
+				"3.30": [
+					"/summon decayed:flesh_deposit ~ ~ ~-1"
+				],
+				"4.00": [
+					"/summon decayed:flesh_deposit ~ ~ ~-1"
+				],
+				"4.20": [
+					"/summon decayed:flesh_deposit ~-5 ~ ~"
+				],
+				"5.50": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"6.80": [
+					"/summon decayed:flesh_deposit ~ ~ ~"
+				],
+				"8.6": [
+					"/summon decayed:flesh_deposit ~ ~ ~-6",
+					"/summon decayed:flesh_deposit ~-2 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~-3",
+					"/summon decayed:flesh_deposit ~-4 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ -6",
+					"/summon decayed:flesh_deposit ~-4 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~-6",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~-5 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~-5 ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~",
+					"/summon decayed:flesh_deposit ~ ~ ~-5"
+				]
+			}
+		},
 		"animation.witherstorm.tentacle_attack": {
 			"animation_length": 4,
 			"loop": false,
