@@ -2,7 +2,7 @@ import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 import { Config } from "../customComponents/config.js";
 
-const DEF={enabled:true,tickInterval:2,terrainScanInterval:6,groundScanRadius:8,hoverPeriodTicks:70,hoverBaseAmp:1.23,hoverExtraAmp:0.52,sideSwayAmp:2,liftNear:0.5,liftMid:0.3,liftFar:0.1,dropDeep:-0.5,dropMid:-0.3,dropShallow:-0.1,hugeBias:0.35,devourBias:0.35,aiEnabled:true,aiAggressiveBias:-0.1,aiDefensiveBias:0.08,aiSiegeBias:0.04,procLiftPerPoint:0.00001,procLiftCap:64};
+const DEF={enabled:true,tickInterval:2,terrainScanInterval:6,groundScanRadius:8,hoverPeriodTicks:70,hoverBaseAmp:1.23,hoverExtraAmp:0.52,sideSwayAmp:2,liftNear:0.5,liftMid:0.3,liftFar:0.1,dropDeep:-0.5,dropMid:-0.3,dropShallow:-0.1,hugeBias:0.35,devourBias:0.35,aiEnabled:true,aiAggressiveBias:-0.1,aiDefensiveBias:0.08,aiSiegeBias:0.04,procLiftPerPoint:0.0,procLiftCap:64};
 
 const MAX_RADIUS=12;
 const OFFSETS=[];for(let dx=-MAX_RADIUS;dx<=MAX_RADIUS;dx++)for(let dz=-MAX_RADIUS;dz<=MAX_RADIUS;dz++)OFFSETS.push({dx,dz});
@@ -98,19 +98,17 @@ system.runInterval(()=>{
 
     let hx=0,hy=0;try{const h=hoverDelta(d,tick,C);hy=h.dY;hx=h.dX;}catch{}
 
-    let procOn=false;
-    try{procOn=!!d.getComponent("minecraft:is_stunned");}catch{}
-    if(!procOn) try{procOn=!!d.hasTag?.("ws_stunned");}catch{}
-    let procLift=0;
-    if(procOn){
-      const pts=sbGet(d,"ws_pp");
-      if(pts>0){
-        procLift=pts*C.procLiftPerPoint;
-        if(Number.isFinite(C.procLiftCap)&&C.procLiftCap>=0) procLift=Math.min(procLift,C.procLiftCap);
-      }
-    }
+let heightBias=0;
+try{
+  const yScale=(d.getProperty("decayed:proc_scale_y")??0)|0;
+  if(yScale>0){
+    heightBias=yScale*0.00002;
+    if(Number.isFinite(C.procLiftCap)&&C.procLiftCap>=0)
+      heightBias=Math.min(heightBias,C.procLiftCap);
+  }
+}catch{}
 
-    const finalDY=dy+hy+procLift,finalDX=hx;
+const finalDY=dy+hy+heightBias,finalDX=hx;
     if(finalDX===0&&finalDY===0)continue;
     try{d.teleport({x:loc.x+finalDX,y:loc.y+finalDY,z:loc.z},{dimension:dim,keepVelocity:true});}catch{}
   }

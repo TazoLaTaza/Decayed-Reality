@@ -270,7 +270,7 @@ const ROAM_RADIUS = 125;             // orbit radius inside stop distance
 const ROAM_SPEED = 0.0002;           // tangential speed (reduced for slower orbit)
 const ROAM_RADIAL_CORR = 0.03;      // how strongly it “snaps” back to ROAM_RADIUS
 const MOVE_AMOUNT = 0.26;
-const ROTATION_SPEED = 0.02;        // degrees per tick (much slower rotation)
+const ROTATION_SPEED = 0.015;        // degrees per tick (much slower rotation)
 const PURSUE_TICK_INTERVAL = 1;
 const RAGE_STOP_DISTANCE = 100;
 
@@ -529,17 +529,26 @@ system.runInterval(() => {
     let faceYaw = yawToTarget(mLoc, tLoc);
     faceYaw += (StormAI.currentRotationBias ?? 0);
 
-    // smooth rotation (Slow if Stalking, otherwise AI Alertness)
-    let turnSpeed = ROTATION_SPEED + ((StormAI.alertness ?? 0) * 0.15);
-    
-    if (isStalking) {
-        turnSpeed = 0.05;
-    }
+    // smooth rotation (mass-aware + AI Alertness)
+    let baseRot = ROTATION_SPEED;
+
+    // Step 1 — Compute inertia factor
+    let zScale = 0;
+    try{
+      zScale = (mover.getProperty("decayed:proc_scale_z") ?? 0) | 0;
+    }catch{}
+
+    const inertia = 1 / (1 + zScale * 0.001); // 0.04 controls mass growth
+
+    // Step 2 — Apply to turnSpeed (alertness also obeys mass)
+    let turnSpeed = (ROTATION_SPEED + ((StormAI.alertness ?? 0) * 0.15)) * inertia;
 
     const newYaw = stepYaw(currentYaw, faceYaw, turnSpeed);
 
-    // wave adds subtle yaw drift (only after immune period)
-    const wavedYaw = waveAllowed ? (newYaw + waveNumber * 0.0002) : newYaw;
+    // Step 3 — Apply to wave drift (ambient rotational drift slows with mass)
+    const wavedYaw = waveAllowed 
+      ? (newYaw + waveNumber * 0.0002 * inertia)
+      : newYaw;
 
     // Rage (storm dragon only): hard chase if far
     const isRaging = isStormDragon && mover.hasTag?.("rage");

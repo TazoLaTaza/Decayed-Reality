@@ -60,8 +60,29 @@
           "default": "0",
           "range": [0, 12]
         },
-"decayed:proc_scale_pack": { "type": "int", "range": [0, 1073741823], "default": 0, "client_sync": true },
-"decayed:proc_active": { "type": "bool", "default": false, "client_sync": true }
+"decayed:proc_scale_x": {
+          "type": "int",
+          "client_sync": true,
+          "default": "0",
+          "range": [0, 1073741823]
+},
+"decayed:proc_scale_y": {
+          "type": "int",
+          "client_sync": true,
+          "default": "0",
+          "range": [0, 1073741823]
+},
+"decayed:proc_scale_z": {
+          "type": "int",
+          "client_sync": true,
+          "default": "0",
+          "range": [0, 1073741823]
+},
+"decayed:proc_active": {
+  "type": "bool",
+  "default": false,
+  "client_sync": true
+}
       }
     },
     "components": {

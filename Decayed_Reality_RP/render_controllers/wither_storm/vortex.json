@@ -10,19 +10,19 @@
 			],
 			"part_visibility": [
 				{
-					"vortex1": "query.mark_variant>=1 || query.property('decayed:proc_scale_pack')>=500"
+					"vortex1": "query.mark_variant>=1"
 				},
 				{
-					"vortex2": "query.mark_variant>=2 || query.property('decayed:proc_scale_pack')>=600"
+					"vortex2": "query.mark_variant>=2"
 				},
 				{
-					"vortex3": "query.mark_variant>=3 || query.property('decayed:proc_scale_pack')>=700"
+					"vortex3": "query.mark_variant>=3"
 				},
 				{
-					"vortex4": "query.mark_variant>=4 || query.property('decayed:proc_scale_pack')>=800"
+					"vortex4": "query.mark_variant>=4"
 				},
 				{
-					"vortex5": "query.mark_variant>=5 || query.property('decayed:proc_scale_pack')>=1000"
+					"vortex5": "query.mark_variant>=5"
 				}
 			],
 			"textures": [

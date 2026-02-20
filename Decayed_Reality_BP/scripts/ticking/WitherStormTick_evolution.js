@@ -26,28 +26,59 @@ const rng=storm=>{
   if(!r){r=(hash(storm.id)^system.currentTick^((sbGet(storm,O_PP)|0)+1)*1103515245)|0;if(!r) r=123456789;sbSet(storm,O_PR,r)}
   r^=r<<13; r^=r>>>17; r^=r<<5; r|=0; sbSet(storm,O_PR,r); return (r>>>0)/4294967296;
 };
-const procAdd=(storm,pts)=>{
-  if(!storm?.isValid?.()||pts<=0) return;
-  if(!storm.hasTag?.('ws_stunned')) return;
-  let p=sbGet(storm,O_PP)|0;
-  let v=0;try{v=storm.getProperty("decayed:proc_scale_pack")|0}catch{v=0}
-  let u=unpack3(v),x=u.x,y=u.y,z=u.z;
-  for(let i=0;i<pts;i++){
-    const a=rng(storm),b=rng(storm),c=rng(storm);
-    let m=1; if(a<0.55) m=1; else if(a<0.9) m=2; else m=3;
-    let ax=((b*3)|0)%3,ay=((c*3)|0)%3;
-    if(m===1){
-      if(ax===0) x++; else if(ax===1) y++; else z++;
-    }else if(m===2){
-      if(ax===ay) ay=(ay+1)%3;
-      if(ax===0) x++; else if(ax===1) y++; else z++;
-      if(ay===0) x++; else if(ay===1) y++; else z++;
-    }else{ x++; y++; z++; }
-    if(x>=BASE) x=BASE-1; if(y>=BASE) y=BASE-1; if(z>=BASE) z=BASE-1;
+const procAdd = (storm, pts) => {
+  if (!storm?.isValid?.() || pts <= 0) return;
+  if (!storm.hasTag?.("ws_stunned")) return;
+
+  let x = storm.getProperty("decayed:proc_scale_x") ?? 0;
+  let y = storm.getProperty("decayed:proc_scale_y") ?? 0;
+  let z = storm.getProperty("decayed:proc_scale_z") ?? 0;
+
+  let p = sbGet(storm, O_PP) ?? 0;
+
+  for (let i = 0; i < pts; i++) {
+    const a = rng(storm);
+    const b = rng(storm);
+    const c = rng(storm);
+
+    let mode;
+    if (a < 0.55) mode = 1;
+    else if (a < 0.9) mode = 2;
+    else mode = 3;
+
+    let ax = Math.floor(b * 3);
+    let ay = Math.floor(c * 3);
+
+    if (mode === 1) {
+      if (ax === 0) x += 1;
+      else if (ax === 1) y += 1;
+      else z += 1;
+    }
+    else if (mode === 2) {
+      if (ax === ay) ay = (ay + 1) % 3;
+
+      if (ax === 0) x += 1;
+      else if (ax === 1) y += 1;
+      else z += 1;
+
+      if (ay === 0) x += 1;
+      else if (ay === 1) y += 1;
+      else z += 1;
+    }
+    else {
+      x += 1;
+      y += 1;
+      z += 1;
+    }
+
     p++;
   }
-  sbSet(storm,O_PP,p);
-  try{storm.setProperty("decayed:proc_scale_pack",pack3(x,y,z))}catch{}
+
+  sbSet(storm, O_PP, p);
+
+  storm.setProperty("decayed:proc_scale_x", x);
+  storm.setProperty("decayed:proc_scale_y", y);
+  storm.setProperty("decayed:proc_scale_z", z);
 };
 
 

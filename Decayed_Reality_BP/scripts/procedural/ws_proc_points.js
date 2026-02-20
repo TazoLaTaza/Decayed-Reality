@@ -5,9 +5,7 @@ const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}r
 const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 const sbSet=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
 
-const BASE=1024,BASE2=BASE*BASE;
-const unpack3=v=>{v=(v??0)|0;return{ x:v%BASE, y:((v/BASE)|0)%BASE, z:((v/BASE2)|0)%BASE }};
-const pack3=(x,y,z)=>((x|0)+((y|0)*BASE)+((z|0)*BASE2))|0;
+const MAX_SCALE=1073741823;
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h|0};
 
 const ok=e=>{try{return !!(e&&e.isValid&&e.isValid())}catch{return false}};
@@ -34,7 +32,11 @@ function findStormNear(src,maxDist=256){
 
 function procReset(storm){
   if(!ok(storm)) return;
-  try{storm.setProperty("decayed:proc_scale_pack",0)}catch{}
+  try{
+    storm.setProperty("decayed:proc_scale_x",0);
+    storm.setProperty("decayed:proc_scale_y",0);
+    storm.setProperty("decayed:proc_scale_z",0);
+  }catch{}
   sbSet(storm,O_PP,0);
   sbSet(storm,O_PR,0);
   setActive(storm,false);
@@ -43,29 +45,47 @@ function procReset(storm){
 function procAdd(storm,pts){
   if(!ok(storm)) return;
   pts|=0; if(pts<=0) return;
+
   let r=sbGet(storm,O_PR)|0;
-  if(!r){r=(hash(storm.id)^system.currentTick)|0; if(!r) r=123456789; sbSet(storm,O_PR,r)}
+  if(!r){r=(hash(storm.id)^system.currentTick)|0;if(!r)r=123456789;sbSet(storm,O_PR,r)}
+
   let p=sbGet(storm,O_PP)|0;
-  let pack=0; try{pack=(storm.getProperty("decayed:proc_scale_pack")??0)|0}catch{}
-  let {x,y,z}=unpack3(pack);
+
+  let x=0,y=0,z=0;
+  try{
+    x=(storm.getProperty("decayed:proc_scale_x")??0)|0;
+    y=(storm.getProperty("decayed:proc_scale_y")??0)|0;
+    z=(storm.getProperty("decayed:proc_scale_z")??0)|0;
+  }catch{}
+
   for(let i=0;i<pts;i++){
-    r^=r<<13; r^=r>>>17; r^=r<<5; r|=0;
+    r^=r<<13;r^=r>>>17;r^=r<<5;r|=0;
     const u=(r>>>0)/4294967296;
     let mask=0;
-    if(u<0.55){mask=1<<((r>>>24)%3)}
+
+    if(u<0.55) mask=1<<((r>>>24)%3);
     else if(u<0.9){
       const a=(r>>>24)%3,b=(r>>>16)%3;
       mask=(1<<a)|(1<<b);
       if(mask===(1<<a)) mask|=1<<((a+1)%3);
-    } else mask=7;
-    if(mask&1) x=Math.min(1023,x+1);
-    if(mask&2) y=Math.min(1023,y+1);
-    if(mask&4) z=Math.min(1023,z+1);
+    }else mask=7;
+
+    if(mask&1) x=Math.min(MAX_SCALE,x+1);
+    if(mask&2) y=Math.min(MAX_SCALE,y+1);
+    if(mask&4) z=Math.min(MAX_SCALE,z+1);
+
     p++;
   }
+
   sbSet(storm,O_PP,p);
   sbSet(storm,O_PR,r);
-  try{storm.setProperty("decayed:proc_scale_pack",pack3(x,y,z))}catch{}
+
+  try{
+    storm.setProperty("decayed:proc_scale_x",x);
+    storm.setProperty("decayed:proc_scale_y",y);
+    storm.setProperty("decayed:proc_scale_z",z);
+  }catch{}
+
   setActive(storm,true);
 }
 

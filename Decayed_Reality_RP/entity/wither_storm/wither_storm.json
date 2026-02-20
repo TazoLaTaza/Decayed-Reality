@@ -86,36 +86,42 @@
         "beam": "geometry.wither_storm_head.beam"
       },
 "scripts":{
-  "initialize":[
-    "v.sx=1.0;",
-    "v.sy=1.0;",
-    "v.sz=1.0;",
+"initialize":[
+  "v.sx=1.0;",
+  "v.sy=1.0;",
+  "v.sz=1.0;",
 
-    "v.sx2=1.0;",
-    "v.sy2=1.0;",
-    "v.sz2=1.0;",
+  "v.sx2=1.0;",
+  "v.sy2=1.0;",
+  "v.sz2=1.0;",
 
-    "v.sx3=1.0;",
-    "v.sy3=1.0;",
-    "v.sz3=1.0;"
-  ],
-  "pre_animation":[
-    "v.proc= query.is_stunned;",
-    "v.p = q.property('decayed:proc_scale_pack') * v.proc;",
-    "v.tx = 1.0 + math.mod(v.p,1024) * 0.1;",
-    "v.ty = 1.0 + math.mod(v.p,1024) * 0.1;",
-    "v.tz = 1.0 + math.mod(v.p,1024) * 0.1;",
-    "v.sx = v.proc ? v.tx : v.sx;",
-    "v.sy = v.proc ? v.ty : v.sy;",
-    "v.sz = v.proc ? v.tz : v.sz;",
+  "v.sx3=1.0;",
+  "v.sy3=1.0;",
+  "v.sz3=1.0;"
+],
 
-    "v.sx2 = v.proc ? v.tx : v.sx2;",
-    "v.sy2 = v.proc ? v.ty : v.sy2;",
-    "v.sz2 = v.proc ? v.tz : v.sz2;",
+"pre_animation":[
+  "v.proc = query.is_stunned;",
 
-    "v.sx3 = v.proc ? v.tx : v.sx3;",
-    "v.sy3 = v.proc ? v.ty : v.sy3;",
-    "v.sz3 = v.proc ? v.tz : v.sz3;",
+  "v.x = q.property('decayed:proc_scale_x') * v.proc;",
+  "v.y = q.property('decayed:proc_scale_y') * v.proc;",
+  "v.z = q.property('decayed:proc_scale_z') * v.proc;",
+
+  "v.tx = 1.0 + v.x * 0.1;",
+  "v.ty = 1.0 + v.y * 0.1;",
+  "v.tz = 1.0 + v.z * 0.1;",
+
+  "v.sx = v.proc ? v.tx : v.sx;",
+  "v.sy = v.proc ? v.ty : v.sy;",
+  "v.sz = v.proc ? v.tz : v.sz;",
+
+  "v.sx2 = v.proc ? v.tx : v.sx2;",
+  "v.sy2 = v.proc ? v.ty : v.sy2;",
+  "v.sz2 = v.proc ? v.tz : v.sz2;",
+
+  "v.sx3 = v.proc ? v.tx : v.sx3;",
+  "v.sy3 = v.proc ? v.ty : v.sy3;",
+  "v.sz3 = v.proc ? v.tz : v.sz3;",
           "variable.tentacle_mode = query.property('decayed:tentacle_attack');",
           "variable.flap_time = query.wing_flap_position * 360.0;",
           "variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",
@@ -376,9 +382,6 @@
           },
           {
             "far_particles": "(query.skin_id==1||query.skin_id==3)&&!query.is_chested"
-          },
-          {
-            "phase_procedural_vfx": "query.property('decayed:proc_scale_pack')>=400"
           },
           {
             "devour_thunder": "query.skin_id==3&&query.camera_distance_range_lerp(200,1000)>0.001&&query.has_property('decayed:storm_cycle')=='devour'"

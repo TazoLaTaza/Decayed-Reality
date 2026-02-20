@@ -1050,6 +1050,7 @@
 			"loop": true,
 			"bones": {
 				"procedural": {
+					"position": ["2*v.sx", "-216+5*v.sy2", 0],
 					"scale": ["1+(0.01*v.sx)", "1+(0.002*v.sy)", "1+(0.01*v.sz)"]
 				},
 				"huge_tentacles": {
@@ -1185,21 +1186,21 @@
 					"scale": 0.05
 				},
 				"scale2": {
-					"position": [-75, -18, 0],
-					"scale": 0.03
+					"position": [-81.75, -18, 0],
+					"scale": 0.04
 				},
 				"scale3": {
 					"position": [-108, 0, 67],
-					"scale": 0.03
+					"scale": 0.04
 				},
 				"scale4": {
 					"position": [-75, -13, 66],
-					"scale": 0.03
+					"scale": 0.04
 				},
 				"scale5": {
 					"rotation": [0, 52.5, 0],
 					"position": [-76, 0, 0],
-					"scale": 0.03
+					"scale": 0.04
 				},
 				"TendrilF2": {
 					"position": ["15*v.sx", "4*v.sy2", "-30*v.sz"],
@@ -1207,7 +1208,7 @@
 				},
 				"scale7": {
 					"position": [84, 17, 452],
-					"scale": 0.03
+					"scale": 0.04
 				},
 				"TendrilA2": {
 					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
@@ -1215,7 +1216,7 @@
 				},
 				"scale8": {
 					"rotation": [0, 0, 45],
-					"position": [-127, -8, -478],
+					"position": [-120.2, -4.05, -478],
 					"scale": 0.03
 				},
 				"TendrilB2": {
@@ -1224,23 +1225,24 @@
 				},
 				"scale9": {
 					"position": [-99, -77, 411],
-					"scale": 0.03
+					"scale": 0.04
 				},
 				"TendrilC2": {
-					"position": ["15*v.sx", "4*v.sy2", "4*v.sz"],
+					"position": ["15*v.sx", "4*v.sy2", "2*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"scale10": {
 					"position": [-53, -76, -442],
-					"scale": 0.03
+					"scale": 0.04
 				},
 				"TendrilD2": {
 					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"scale11": {
+					"rotation": [177.13148, -28.39005, -373.22776],
 					"position": [-69, 21, -280],
-					"scale": 0.03
+					"scale": 0.04
 				},
 				"TendrilE2": {
 					"position": ["15*v.sx", "2*v.sy2", "-2*v.sz"],
