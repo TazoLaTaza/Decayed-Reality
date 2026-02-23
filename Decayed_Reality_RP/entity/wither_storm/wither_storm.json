@@ -535,7 +535,6 @@
         "phase_5.4": "animation.wither_storm.phase5.4",
         "phase_5.5": "animation.wither_storm.phase5.5",
         "phase_procedural": "animation.wither_storm.phase_procedural",
-        "phase_procedural_vfx": "animation.wither_storm.phase_procedural_vfx",
         "devour_phase1": "animation.wither_storm.devour_phase1",
         "devour_phase2": "animation.wither_storm.devour_phase2",
         "devour_phase3": "animation.wither_storm.devour_phase3",
@@ -661,7 +660,7 @@
           "controller.render.wither_storm_phase5.5": "query.variant>=12&&query.skin_id==1"
         },
         {
-          "controller.render.wither_storm_phase_procedural": "query.is_stunned&&query.skin_id==1"
+          "controller.render.wither_storm_phase_procedural": "query.is_stunned && ( query.variant==12 || query.variant==22 )"
         },
         {
           "controller.render.wither_storm_devour_phases": "query.variant>=16&&query.skin_id==3"
