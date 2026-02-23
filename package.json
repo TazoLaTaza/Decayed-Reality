@@ -4,8 +4,8 @@
   "description": "Hii! this is a W.I.P",
   "main": "index.js",
   "scripts": {
-    "build": "esbuild Decayed_Reality_BP/src/main.js --bundle --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
-    "watch": "esbuild Decayed_Reality_BP/src/main.js --bundle --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common --watch",
+    "build": "esbuild Decayed_Reality_BP/src/main.js --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common && python deploy.py",
+    "watch": "node watch.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
