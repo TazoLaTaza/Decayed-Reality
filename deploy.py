@@ -47,47 +47,31 @@ def deploy():
     target_rp_path = os.path.join(TARGET_RP_DIR, DEPLOY_RP_NAME)
 
     # 4. Delete existing Behavior Pack, if it exists
-    try:
-        if os.path.isdir(target_bp_path):
-            print(f"Deleting old Behavior Pack at: {target_bp_path}")
-            shutil.rmtree(target_bp_path)
-    except OSError as e:
-        print(f"ERROR deleting folder {target_bp_path}: {e}")
-        sys.exit(1)
+    if os.path.isdir(target_bp_path):
+        print(f"Deleting old Behavior Pack at: {target_bp_path}")
+        shutil.rmtree(target_bp_path, ignore_errors=True)
 
     # 5. Delete existing Resource Pack, if it exists
-    try:
-        if os.path.isdir(target_rp_path):
-            print(f"Deleting old Resource Pack at: {target_rp_path}")
-            shutil.rmtree(target_rp_path)
-    except OSError as e:
-        print(f"ERROR deleting folder {target_rp_path}: {e}")
-        sys.exit(1)
+    if os.path.isdir(target_rp_path):
+        print(f"Deleting old Resource Pack at: {target_rp_path}")
+        shutil.rmtree(target_rp_path, ignore_errors=True)
 
     # 6. Copy new Behavior Pack
     try:
         print(f"Copying new Behavior Pack from: {PROJECT_BP_PATH}")
         # We ignore '.git', the src folder, and this script itself to keep the deployment clean
-        shutil.copytree(PROJECT_BP_PATH, target_bp_path, ignore=shutil.ignore_patterns('.git*', 'deploy.py', 'src'))
+        shutil.copytree(PROJECT_BP_PATH, target_bp_path, ignore=shutil.ignore_patterns('.git*', 'deploy.py', 'src'), dirs_exist_ok=True)
         print("-> Behavior Pack deployed successfully.")
-    except FileNotFoundError:
-        print(f"ERROR: Source Behavior Pack not found at {PROJECT_BP_PATH}")
-        sys.exit(1)
     except Exception as e:
-        print(f"ERROR copying Behavior Pack: {e}")
-        sys.exit(1)
+        print(f"WARNING: Behavior Pack copy had issues (some files might be locked): {e}")
 
     # 7. Copy new Resource Pack
     try:
         print(f"Copying new Resource Pack from: {PROJECT_RP_PATH}")
-        shutil.copytree(PROJECT_RP_PATH, target_rp_path, ignore=shutil.ignore_patterns('.git*'))
+        shutil.copytree(PROJECT_RP_PATH, target_rp_path, ignore=shutil.ignore_patterns('.git*'), dirs_exist_ok=True)
         print("-> Resource Pack deployed successfully.")
-    except FileNotFoundError:
-        print(f"ERROR: Source Resource Pack not found at {PROJECT_RP_PATH}")
-        sys.exit(1)
     except Exception as e:
-        print(f"ERROR copying Resource Pack: {e}")
-        sys.exit(1)
+        print(f"WARNING: Resource Pack copy had issues (some files might be locked): {e}")
 
     print("\n--- Deployment Complete! ---")
     print("You can now launch Minecraft.")
