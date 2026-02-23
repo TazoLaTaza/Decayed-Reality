@@ -1,0 +1,17 @@
+{
+  "name": "decayed-reality",
+  "version": "1.0.0",
+  "description": "Hii! this is a W.I.P",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild Decayed_Reality_BP/src/main.js --bundle --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
+    "watch": "esbuild Decayed_Reality_BP/src/main.js --bundle --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common --watch",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "esbuild": "^0.27.3"
+  }
+}
