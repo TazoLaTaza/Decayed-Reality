@@ -7,7 +7,7 @@ const O_PP="ws_pp",O_PR="ws_pr",O_PE="ws_pe";
 
 const DRAGON_STAGES=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"],[14000,"decayed:procedural_evolve_on"],[24000,"devour:debris_vortex_level1"]];
 const PROC_EVOLVE_LIMIT=15000;
-const DEVOUR_STAGES=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"]];
+const DEVOUR_STAGES=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"],[10000,"decayed:procedural_evolve_on"]];
 const DRAGON_PASSIVE_INTERVAL=1440;
 
 const DESTROYER_VMAP={1:"decayed:phase4",2:"decayed:phase4.1",3:"decayed:phase4.2",4:"decayed:phase4.3",5:"decayed:phase4.4",6:"decayed:phase4.5",7:"decayed:phase5",8:"decayed:phase5.1",9:"decayed:phase5.2",10:"decayed:phase5.3",11:"decayed:phase5.4",12:"decayed:phase5.5"};

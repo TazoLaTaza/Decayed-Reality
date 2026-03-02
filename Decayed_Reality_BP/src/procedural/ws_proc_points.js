@@ -16,7 +16,7 @@ const tell=(p,msg)=>cmd(p,`tellraw @s ${JSON.stringify({rawtext:[{text:msg}]})}`
 
 const setActive=(storm,on)=>{try{storm.setProperty("decayed:proc_active",!!on)}catch{}};
 
-function findStormNear(src,maxDist=256){
+function findStormNear(src,maxDist=1000){
   if(!ok(src)) return null;
   const dim=src.dimension,pos=src.location; if(!dim||!pos) return null;
   const maxD=maxDist*maxDist;
