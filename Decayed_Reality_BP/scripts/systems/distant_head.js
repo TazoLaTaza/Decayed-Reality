@@ -4,8 +4,8 @@ import { cache } from "./cache.js";
 const SEATS={
   destroyer:[
     /*0 CENTER*/[-1.2,-1.5,16.0],
-    /*1 LEFT  */[-15.0, 5.5,14.5],
-    /*2 RIGHT */[8.0, 5.5,22.0],
+    /*1 LEFT  */[-15.0, 4.5,16.5],
+    /*2 RIGHT */[8.0, 5.5,24.0],
   ],
   huge_destroyer:[
     /*0 CENTER*/[-1.2,-0.5,13.0],
