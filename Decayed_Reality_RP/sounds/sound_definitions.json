@@ -206,6 +206,15 @@
 				}
 			]
 		},
+		"music.infinite_far_wither_storm_theme": {
+			"category": "music",
+			"sounds": [
+				{
+					"name": "sounds/music_themes/infinite_far_away_theme",
+					"stream": true
+				}
+			]
+		},
 		"music.big_wither_storm_theme": {
 			"category": "music",
 			"sounds": [
