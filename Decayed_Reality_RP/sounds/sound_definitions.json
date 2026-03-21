@@ -206,6 +206,15 @@
 				}
 			]
 		},
+		"music.big_wither_storm_theme": {
+			"category": "music",
+			"sounds": [
+				{
+					"name": "sounds/music_themes/big_storm_theme",
+					"stream": true
+				}
+			]
+		},
 		"music.huge_wither_storm_theme": {
 			"category": "music",
 			"sounds": [

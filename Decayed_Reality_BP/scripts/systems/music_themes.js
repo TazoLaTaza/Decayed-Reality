@@ -104,7 +104,7 @@ const MAIN_TRACKS = Object.freeze({
   commanded: { track: "music.commanded_loop_theme", fade: 0, loop: true },
   classic_near: { track: "music.wither_storm_theme", fade: 4, loop: true },
   classic_far: { track: "music.far_wither_storm_theme", fade: 3, loop: true },
-  extra_near: { track: "theme.wither_storm_extra", fade: 4, loop: true },
+  extra_near: { track: "music.big_wither_storm_theme", fade: 4, loop: true },
   extra_far: { track: "music.tension_far_blackhole", fade: 3, loop: true },
   huge_near: { track: "music.huge_wither_storm_theme", fade: 2, loop: true },
   huge_far: { track: "music.far_huge_wither_storm_theme", fade: 3, loop: true },

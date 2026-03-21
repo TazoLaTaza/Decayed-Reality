@@ -14412,8 +14412,13 @@
 					]
 				},
 				{
-					"name": "skM0_witherstormStageC_tentaclesRight",
+					"name": "StageC_tentaclesRight",
 					"parent": "huge_tentacles",
+					"pivot": [-803.57288, 415.63398, 1002.94789]
+				},
+				{
+					"name": "skM0_witherstormStageC_tentaclesRight",
+					"parent": "StageC_tentaclesRight",
 					"pivot": [-803.57288, 415.63398, 1002.94789],
 					"rotation": [0, 90, 0]
 				},
@@ -15056,8 +15061,13 @@
 					]
 				},
 				{
-					"name": "skM0_witherstormStageC_tentaclesLeft",
+					"name": "StageC_tentaclesLeft",
 					"parent": "huge_tentacles",
+					"pivot": [-830.35868, 442.87137, 711.87203]
+				},
+				{
+					"name": "skM0_witherstormStageC_tentaclesLeft",
+					"parent": "StageC_tentaclesLeft",
 					"pivot": [-830.35868, 442.87137, 711.87203],
 					"rotation": [0, 90, 0]
 				},

@@ -366,7 +366,7 @@
             "p_storm_severed_glow": "query.skin_id==3&&(query.variant==14||query.variant==15)"
           },
           {
-            "far_p_disable": "(!query.is_chested || query.skin_id==2)&& query.is_alive"
+            "far_p_disable": "!query.is_chested && query.is_alive"
           },
           {
             "far_rotate": "!query.is_chested&&(query.skin_id==1||query.skin_id==3)"
@@ -381,7 +381,7 @@
             "far_spawn_devour": "query.skin_id==3&&query.is_alive"
           },
           {
-            "far_particles": "(query.skin_id==1||query.skin_id==3)&&!query.is_chested"
+            "far_particles": "(query.skin_id==1||query.skin_id==3) &&!query.is_chested"
           },
           {
             "devour_thunder": "query.skin_id==3&&query.camera_distance_range_lerp(200,1000)>0.001&&query.has_property('decayed:storm_cycle')=='devour'"
@@ -401,6 +401,11 @@
           {
             "c_wither_storm_damage_states": "query.skin_id>=1"
           },
+          {
+            "phase_procedural_idle": "query.is_stunned"
+          },
+
+
           {
             "activate_c": "query.skin_id==10"
           },
@@ -481,6 +486,7 @@
         "phase5_idle_far": "animation.wither_storm_phase5.idle_far",
         "phase5_idle_close": "animation.wither_storm_phase5.idle_close",
         "phase5.5_idle": "animation.wither_storm_phase5.5.idle",
+        "phase_procedural_idle": "animation.wither_storm_phase_procedural_idle",
         "devour_phase_idle": "animation.wither_storm_devour_phase.idle",
         "devour_thunder": "animation.devour_thunder",
         "severed_left_idle": "animation.severed_left.idle",
