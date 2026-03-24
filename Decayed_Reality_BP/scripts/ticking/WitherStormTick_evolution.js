@@ -36,7 +36,17 @@ const procAdd = (storm, pts) => {
 
   let p = sbGet(storm, O_PP) ?? 0;
 
+  // effective additions.001 per point, clamped to 0.2 min.
+  const speedMultiplier = (currentP) => {
+    if (currentP <= 200) return 1;
+    const m = 1 - 0.001 * (currentP - 200);
+    return m < 0.2 ? 0.2 : m;
+  };
+
   for (let i = 0; i < pts; i++) {
+    const mult = speedMultiplier(p);
+    if (rng(storm) > mult) continue;
+
     const a = rng(storm);
     const b = rng(storm);
     const c = rng(storm);
