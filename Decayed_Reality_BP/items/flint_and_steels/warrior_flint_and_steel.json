@@ -19,10 +19,7 @@
 			"minecraft:allow_off_hand": false,
 			"minecraft:icon": "warrior_flint_and_steel",
 			"minecraft:display_name": {
-				"value": "Warrior Flint and Steel"
-			},
-			"minecraft:block_placer": {
-				"block": "decayed:warrior_fire"
+				"value": "Enchanted Flint and Steel"
 			},
 			"minecraft:tags": {
 				"tags": [
