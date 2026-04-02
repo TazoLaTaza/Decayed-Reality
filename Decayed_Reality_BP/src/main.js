@@ -43,37 +43,41 @@ import "./systems/dragonBehavior";
 import "./systems/clusterSpawn";
 import "./systems/stormAI";
 
-
+import { fixStormDistance } from "./respawn"
 
 //////////////////////////////////// misc. main.js systems////////////////////////////////////
 
 import { system, world } from "@minecraft/server";
 
 
-const TICK_MS=50,THRESHOLD_MS=20,BAD_TICKS=2,COOLDOWN_TICKS=1120;
-const CMD="function lag";
+const TICK_MS = 50, THRESHOLD_MS = 20, BAD_TICKS = 2, COOLDOWN_TICKS = 1120;
+const CMD = "function lag";
 
-let last=Date.now(),streak=0,cd=0;
+let last = Date.now(), streak = 0, cd = 0;
 
-system.runInterval(async()=>{
-  const now=Date.now();
-  const drift=(now-last)-TICK_MS;
-  last=now;
-  if(cd){cd--;return;}
-  if(drift>=THRESHOLD_MS){if(++streak<BAD_TICKS) return;}
-  else{streak=0;return;}
-  streak=0;cd=COOLDOWN_TICKS;
-  try{await world.getDimension("overworld").runCommandAsync(CMD);}catch{}
-},1);
+system.runInterval(async () => {
+  const now = Date.now();
+  const drift = (now - last) - TICK_MS;
+  last = now;
+  if (cd) { cd--; return; }
+  if (drift >= THRESHOLD_MS) { if (++streak < BAD_TICKS) return; }
+  else { streak = 0; return; }
+  streak = 0; cd = COOLDOWN_TICKS;
+  try { await world.getDimension("overworld").runCommandAsync(CMD); } catch { }
+}, 1);
 
 
 
-world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
+  fixStormDistance(player, player.dimension, true)
   system.runTimeout(() => {
     console.info("Main.js systems loaded successfully");
   }, 60);
 });
+world.afterEvents.playerDimensionChange.subscribe(({ player, toDimension }) =>
+  fixStormDistance(player, toDimension)
+);
 
 
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
