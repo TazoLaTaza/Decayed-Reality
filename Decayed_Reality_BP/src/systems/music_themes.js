@@ -104,12 +104,13 @@ const MAIN_TRACKS = Object.freeze({
   commanded: { track: "music.commanded_loop_theme", fade: 0, loop: true },
   classic_near: { track: "music.wither_storm_theme", fade: 4, loop: true },
   classic_far: { track: "music.far_wither_storm_theme", fade: 3, loop: true },
-  extra_near: { track: "theme.wither_storm_extra", fade: 4, loop: true },
+  extra_near: { track: "music.big_wither_storm_theme", fade: 4, loop: true },
   extra_far: { track: "music.tension_far_blackhole", fade: 3, loop: true },
   huge_near: { track: "music.huge_wither_storm_theme", fade: 2, loop: true },
   huge_far: { track: "music.far_huge_wither_storm_theme", fade: 3, loop: true },
   devour_near: { track: "music.devour_wither_storm_theme", fade: 3, loop: true },
   devour_far: { track: "music.far_devour_wither_storm_theme", fade: 3, loop: true },
+  infinite_far: { track: "music.infinite_far_wither_storm_theme", fade: 3, loop: true },
   critical: { track: "music.critical_storm_theme", fade: 3, loop: true }
 });
 
@@ -235,6 +236,8 @@ function resolveStormMode(player, dragons) {
   if (!info) return "none";
 
   const { dragon, group } = info;
+  let scale = 0;
+  try { scale = dragon.getProperty("decayed:proc_scale_x") || 0; } catch {}
   if (!dragon || !dragon.isValid?.()) return "none";
 
   const pLoc = player.location;
@@ -243,9 +246,9 @@ function resolveStormMode(player, dragons) {
 if (!passesVerticalGate(pLoc, dLoc)) return "none";
 
   let isCritical = false;
-  try {
-    isCritical = dragon.hasTag("critical_health");
-  } catch {}
+  try { isCritical = dragon.hasTag("critical_health"); } catch {}
+
+  if (scale >= 400) isCritical = true;
 
   // --- AI INTEGRATION: Music Mood ---
   const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0; // 0=Aggressive, 1=Defensive, 2=Siege
@@ -261,11 +264,16 @@ if (!passesVerticalGate(pLoc, dLoc)) return "none";
   }
 
   if (isCritical) {
-    return isInsideEllipseXZ(pLoc, dLoc, CRITICAL_A, CRITICAL_B) ? "critical" : "none";
+    if (isInsideEllipseXZ(pLoc, dLoc, CRITICAL_A, CRITICAL_B)) {
+      return "critical";
+    }
+    // If critical but player is outside the critical ellipse, allow
+    // the normal near/far logic below so far themes (including
+    // infinite_far) may play.
   }
 
   const nearVal = ellipseValueXZ(pLoc, dLoc, STORM_NEAR_A, STORM_NEAR_B);
-  const farVal = ellipseValueXZ(pLoc, dLoc, STORM_FAR_A, STORM_FAR_B);
+  const farVal = ellipseValueXZ(pLoc, dLoc, STORM_FAR_A*2, STORM_FAR_B*2);
   if (farVal > 1) return "none";
 
   let band = nearVal <= 1 ? "near" : "far";
@@ -273,6 +281,19 @@ if (!passesVerticalGate(pLoc, dLoc)) return "none";
   // 2. Siege Mode: Ominous/Far theme even when near
   if (aiAction === 2 && band === "near") {
       band = "far";
+  }
+
+  // If far band: prefer group-specific far theme, otherwise fallback to infinite_far
+  if (band === "far") {
+    // If the storm is critical (including forced by proc-scale) prefer the
+    // infinite, distant theme when the player is far.
+    if (isCritical) return "infinite_far";
+
+    if (group === "classic" || group === "extra" || group === "huge" || group === "devour") {
+      return `${group}_${band}`;
+    }
+
+    return "infinite_far";
   }
 
   if (group === "classic" || group === "extra" || group === "huge" || group === "devour") {
