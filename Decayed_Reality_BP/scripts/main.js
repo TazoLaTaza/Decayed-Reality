@@ -9347,12 +9347,13 @@ var MAIN_TRACKS = Object.freeze({
   commanded: { track: "music.commanded_loop_theme", fade: 0, loop: true },
   classic_near: { track: "music.wither_storm_theme", fade: 4, loop: true },
   classic_far: { track: "music.far_wither_storm_theme", fade: 3, loop: true },
-  extra_near: { track: "theme.wither_storm_extra", fade: 4, loop: true },
+  extra_near: { track: "music.big_wither_storm_theme", fade: 4, loop: true },
   extra_far: { track: "music.tension_far_blackhole", fade: 3, loop: true },
   huge_near: { track: "music.huge_wither_storm_theme", fade: 2, loop: true },
   huge_far: { track: "music.far_huge_wither_storm_theme", fade: 3, loop: true },
   devour_near: { track: "music.devour_wither_storm_theme", fade: 3, loop: true },
   devour_far: { track: "music.far_devour_wither_storm_theme", fade: 3, loop: true },
+  infinite_far: { track: "music.infinite_far_wither_storm_theme", fade: 3, loop: true },
   critical: { track: "music.critical_storm_theme", fade: 3, loop: true }
 });
 var TENSION_TRACKS = Object.freeze({
@@ -9454,6 +9455,11 @@ function resolveStormMode(player, dragons) {
   const info = getNearestStormDragon(player, dragons);
   if (!info) return "none";
   const { dragon, group } = info;
+  let scale2 = 0;
+  try {
+    scale2 = dragon.getProperty("decayed:proc_scale_x") || 0;
+  } catch {
+  }
   if (!dragon || !dragon.isValid?.()) return "none";
   const pLoc = player.location;
   const dLoc = dragon.location;
@@ -9463,6 +9469,7 @@ function resolveStormMode(player, dragons) {
     isCritical = dragon.hasTag("critical_health");
   } catch {
   }
+  if (scale2 >= 400) isCritical = true;
   const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0;
   if (aiAction === 1) {
     try {
@@ -9474,14 +9481,23 @@ function resolveStormMode(player, dragons) {
     }
   }
   if (isCritical) {
-    return isInsideEllipseXZ(pLoc, dLoc, CRITICAL_A, CRITICAL_B) ? "critical" : "none";
+    if (isInsideEllipseXZ(pLoc, dLoc, CRITICAL_A, CRITICAL_B)) {
+      return "critical";
+    }
   }
   const nearVal = ellipseValueXZ(pLoc, dLoc, STORM_NEAR_A, STORM_NEAR_B);
-  const farVal = ellipseValueXZ(pLoc, dLoc, STORM_FAR_A, STORM_FAR_B);
+  const farVal = ellipseValueXZ(pLoc, dLoc, STORM_FAR_A * 2, STORM_FAR_B * 2);
   if (farVal > 1) return "none";
   let band = nearVal <= 1 ? "near" : "far";
   if (aiAction === 2 && band === "near") {
     band = "far";
+  }
+  if (band === "far") {
+    if (isCritical) return "infinite_far";
+    if (group === "classic" || group === "extra" || group === "huge" || group === "devour") {
+      return `${group}_${band}`;
+    }
+    return "infinite_far";
   }
   if (group === "classic" || group === "extra" || group === "huge" || group === "devour") {
     return `${group}_${band}`;
@@ -12006,16 +12022,17 @@ async function fixStormDistance(player, dimension, shouldRespawn) {
         newStorm.triggerEvent(newEventId);
       }
       if (variant3 > 16) {
-        newEventId = "decayed:devour_phase" + (variant3 - 15);
+        newEventId = "decayed:respawn_devour_phase" + (variant3 - 15);
         newStorm.triggerEvent(newEventId);
       }
       newStorm.triggerEvent(`devour:debris_vortex_level${markVariant}`);
       if (isProcActive) {
+        newStorm.triggerEvent("decayed:procedural_evolve_on");
         newStorm.setProperty("decayed:proc_scale_x", procScaleX);
         newStorm.setProperty("decayed:proc_scale_y", procScaleY);
         newStorm.setProperty("decayed:proc_scale_z", procScaleZ);
       }
-      await system40.waitTicks(1);
+      await system40.waitTicks(3);
     }
     camera.setCamera("minecraft:free", { location });
     if (preLength === length) {
@@ -12073,6 +12090,10 @@ world35.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 world35.afterEvents.playerDimensionChange.subscribe(
   ({ player, toDimension }) => fixStormDistance(player, toDimension)
 );
+system41.afterEvents.scriptEventReceive.subscribe(({ sourceEntity, id }) => {
+  if (!sourceEntity || id !== "test:playerjoin") return;
+  fixStormDistance(sourceEntity, sourceEntity.dimension, true);
+});
 function messagePlayers(msg) {
   for (const player of world35.getPlayers()) {
     player.sendMessage(`\xA75[Endertown]\xA7f ${msg}`);

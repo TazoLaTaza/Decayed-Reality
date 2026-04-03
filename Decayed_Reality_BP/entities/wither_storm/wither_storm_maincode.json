@@ -2005,6 +2005,7 @@
         },
         "queue_command": {
           "command": [
+            "kill @e[family=wither_storm_head,r=100]",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
@@ -3064,6 +3065,7 @@
           "command": [
             "tag @s add splitted",
             "tag @s add big",
+            "scoreboard objectives add DevourWitherGrowth dummy WitherstormGrowthDevour",
             "playsound mob.wither_storm.evolve @a"
           ]
         },
@@ -3123,6 +3125,102 @@
           "decayed:storm_cycles": "devour",
           "decayed:storm_phases": "phase_devour"
         }
+      },
+      "decayed:respawn_devour_phase2": {
+        "queue_command": {
+          "command": [
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
+          ]
+        },
+        "trigger": "decayed:devour_phase2"
+      },
+      "decayed:respawn_devour_phase3": {
+        "queue_command": {
+          "command": [
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
+          ]
+        },
+        "trigger": "decayed:devour_phase3"
+      },
+      "decayed:respawn_devour_phase4": {
+        "queue_command": {
+          "command": [
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
+          ]
+        },
+        "trigger": "decayed:devour_phase4"
+      },
+      "decayed:respawn_devour_phase5": {
+        "queue_command": {
+          "command": [
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
+          ]
+        },
+        "trigger": "decayed:devour_phase5"
+      },
+      "decayed:respawn_devour_phase6": {
+        "queue_command": {
+          "command": [
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
+          ]
+        },
+        "trigger": "decayed:devour_phase6"
+      },
+      "decayed:respawn_devour_phase7": {
+        "queue_command": {
+          "command": [
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
+            "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"
+          ]
+        },
+        "trigger": "decayed:devour_phase7"
       },
       "devour:debris_vortex_level0": {
         "remove": {

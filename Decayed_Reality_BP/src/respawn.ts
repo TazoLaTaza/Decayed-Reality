@@ -45,17 +45,18 @@ export async function fixStormDistance(player: Player, dimension: Dimension, sho
                 newStorm.triggerEvent(newEventId)
             }
             if (variant > 16) {
-                newEventId = "decayed:devour_phase" + (variant - 15)
+                newEventId = "decayed:respawn_devour_phase" + (variant - 15)
                 newStorm.triggerEvent(newEventId)
             }
             newStorm.triggerEvent(`devour:debris_vortex_level${markVariant}`)
             if (isProcActive) {
+                newStorm.triggerEvent("decayed:procedural_evolve_on")
                 newStorm.setProperty("decayed:proc_scale_x", procScaleX)
                 newStorm.setProperty("decayed:proc_scale_y", procScaleY)
                 newStorm.setProperty("decayed:proc_scale_z", procScaleZ)
             }
-            
-            await system.waitTicks(1)
+
+            await system.waitTicks(3)
         }
 
         camera.setCamera("minecraft:free", { location })

@@ -78,6 +78,10 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 world.afterEvents.playerDimensionChange.subscribe(({ player, toDimension }) =>
   fixStormDistance(player, toDimension)
 );
+system.afterEvents.scriptEventReceive.subscribe(({sourceEntity, id})=> {
+  if (!sourceEntity || id !== "test:playerjoin") return;
+  fixStormDistance(sourceEntity, sourceEntity.dimension, true);
+})
 
 
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
