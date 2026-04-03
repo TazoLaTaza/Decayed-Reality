@@ -1,0 +1,15 @@
+summon decayed:flesh_deposit ~ ~ ~-1
+summon decayed:flesh_deposit ~2 ~ ~-1
+summon decayed:flesh_deposit ~-3 ~ ~2
+summon decayed:flesh_deposit ~-4 ~ ~3
+summon decayed:flesh_deposit ~3 ~ ~1
+summon decayed:flesh_deposit ~6 ~ ~2
+summon decayed:flesh_deposit ~-4 ~ ~4
+summon decayed:flesh_deposit ~2 ~ ~-4
+summon decayed:flesh_deposit ~4 ~ ~7
+summon decayed:flesh_deposit ~-4 ~ ~-8
+summon decayed:flesh_deposit ~5 ~ ~2
+summon decayed:flesh_deposit ~2 ~ ~3
+summon decayed:flesh_deposit ~-4 ~ ~-6
+summon decayed:flesh_deposit ~1 ~ ~-3
+summon decayed:flesh_deposit ~1 ~ ~-2
