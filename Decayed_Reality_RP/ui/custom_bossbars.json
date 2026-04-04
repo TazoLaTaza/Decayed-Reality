@@ -145,7 +145,7 @@
   "uv_bossbar_wither_storm_base1@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 86 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base2" },
   "uv_bossbar_wither_storm_base2@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 129 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base3" },
   "uv_bossbar_wither_storm_base3@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 172 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base4" },
-  "uv_bossbar_wither_storm_base4@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 215 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base" },  
+  "uv_bossbar_wither_storm_base4@image_uv_next_base": { "$set_fps": 0.001, "$set_image_uv": [ 0, 215 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base" },  
 //main storm debris around beam
   "uv_bossbar_wither_storm_accent@image_uv_nonext_base": { "$set_fps": 0.5, "$set_image_uv": [ 0, 0 ] },
 //main storm damage
