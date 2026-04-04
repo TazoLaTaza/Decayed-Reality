@@ -15,7 +15,7 @@
 				"23.1": [
 					"/stopsound @a",
 					
-					"/event entity @e[family=formidable,r=200] decayed:play_dead",
+					"/event entity @e[family=formidable,family=!devour,r=200] decayed:play_dead",
 					"/playsound block.bomb_ringing.aftermath @a[r=100]",
 					"/playsound block.bomb_fire.aftermath @a[r=100]",
 					"/playsound block.bomb_ambience.aftermath @a[r=100]",

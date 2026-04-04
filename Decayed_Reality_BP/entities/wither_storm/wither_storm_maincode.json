@@ -1324,6 +1324,7 @@
         "minecraft:type_family": {
           "family": [
             "wither_storm",
+                        "devour",
             "wither_storm_body",
             "main_wither_storm"
           ]
@@ -1343,6 +1344,7 @@
         "minecraft:type_family": {
           "family": [
             "wither_storm",
+                        "devour",
             "wither_storm_body",
             "main_wither_storm"
           ]
@@ -1362,6 +1364,7 @@
         "minecraft:type_family": {
           "family": [
             "wither_storm",
+                                    "devour",
             "wither_storm_body",
             "main_wither_storm"
           ]
@@ -1381,6 +1384,7 @@
         "minecraft:type_family": {
           "family": [
             "wither_storm",
+                                    "devour",
             "wither_storm_body",
             "main_wither_storm"
           ]
@@ -1400,6 +1404,7 @@
         "minecraft:type_family": {
           "family": [
             "wither_storm",
+                                    "devour",
             "wither_storm_body",
             "main_wither_storm"
           ]
@@ -1419,6 +1424,7 @@
         "minecraft:type_family": {
           "family": [
             "wither_storm",
+                                    "devour",
             "wither_storm_body",
             "main_wither_storm"
           ]
@@ -1438,6 +1444,7 @@
         "minecraft:type_family": {
           "family": [
             "wither_storm",
+                                    "devour",
             "wither_storm_body",
             "main_wither_storm"
           ]
@@ -2608,6 +2615,11 @@
       "decayed:devour_phase1": {
         "queue_command": {
           "command": [
+            "tag @s add splitted",
+            "tag @s add big",
+            "summon decayed:direction_helper ~ ~ ~ ~ ~ s_l",
+            "summon decayed:direction_helper ~ ~ ~ ~ ~ s_r",
+            "summon decayed:direction_helper ~ ~ ~ ~ ~ direction",
             "playsound ambience.storm_rise2 @a"
           ]
         },
