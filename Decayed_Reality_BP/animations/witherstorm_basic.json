@@ -198,20 +198,19 @@
 		"animation.witherstorm.playdead": {
 			"timeline": {
 				"0.0": [
-					"/scriptevent decayed_storm:procedural_off",
-					"/scriptevent decayed_storm:vortex_off",
-					"/kill @e[type=decayed:storm_head,r=60]",
-					"/kill @e[tag=dragon_head,r=60]",
+					"/event entity @s decayed:procedural_evolve_off",
+					"/kill @e[tag=dragon_head,r=90]",
+                     "/function lag"
 					"/playsound ambience.shellshock @a[r=100]",
 					"/execute as @a run music stop 3",
-					"/kill @e[type=decayed:storm_head]",
-					"/kill @e[tag=dragon_head]",
+
 					"/tag @s remove splitted",
 					"/tag @s remove devour",
+
 					"/execute at @s run tp @s ~ ~ ~ facing ~5 ~ ~",
-					"/kill @e[type=decayed:cluster]",
+
 					"/tickingarea add circle ~ ~ ~ 4",
-					"/execute at @e[family=infinite_growth] run function mass_falling"					
+					"/execute as @e[family=infinite_growth] run function mass_falling"					
 				],
 				"0.3": [
 					"/summon ender_dragon ^40^40^ facing ^^^20 decayed:play_dead_severed_left dead_sl",
@@ -237,7 +236,7 @@
 					"/playsound block.command_block_activates @a ~~~"
 				],
 				"0.3": [
-					"/tag @e[family=main_wither_storm] add cmd_scan"
+					"/tag @s add cmd_scan"
 				],
 				"1.5": [
 					"/playsound ambience.storm_rise @a[r=300]"
@@ -266,7 +265,7 @@
 					"/camerashake add @a 1 1 positional"
 				],
 				"37.0": [
-					"/event entity @e[family=main_wither_storm] decayed:play_dead_revive",
+					"/event entity @s decayed:play_dead_revive",
 					"/structure load mystructure:fake_death_structure_air ~-12 ~-15 ~-29 180_degrees",
 					"/summon decayed:shockwave",
 					"/camerashake add @a 0.5 1 positional",
@@ -288,7 +287,7 @@
 				"60.72": [
 					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
 					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
-					"/event entity @e[family=main_wither_storm,c=1] decayed:devour_phase1"
+					"/event entity @s decayed:devour_phase1"
 				]
 			},
 			"animation_length": 70,

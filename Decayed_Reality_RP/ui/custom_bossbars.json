@@ -35,7 +35,7 @@
     "uv": "$custom_bossbar_uv",
     "uv_size": "$custom_bossbar_size",
 
-    "$custom_bossbar_size|default": [ 152, 29 ],
+    "$custom_bossbar_size|default": [ 215, 43 ],
     "$custom_bossbar_name|default": "none",
     "$custom_bossbar_type|default": "base_empty",
     "$custom_bossbar_bindings|default": "(not (#hud_title_text_string = '') or (#hud_title_text_string = ''))",
@@ -140,37 +140,45 @@
     ]
   },
 
-
-  "uv_bossbar_wither_storm_base@image_uv_next_base": { "$set_fps": 0.075, "$set_image_uv": [ 0, 29 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base1" },
-  "uv_bossbar_wither_storm_base1@image_uv_next_base": { "$set_fps": 0.075, "$set_image_uv": [ 0, 58 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base2" },
-  "uv_bossbar_wither_storm_base2@image_uv_next_base": { "$set_fps": 0.075, "$set_image_uv": [ 0, 87 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base3" },
-  "uv_bossbar_wither_storm_base3@image_uv_next_base": { "$set_fps": 0.075, "$set_image_uv": [ 0, 116 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base4" },
-  "uv_bossbar_wither_storm_base4@image_uv_next_base": { "$set_fps": 0.075, "$set_image_uv": [ 0, 145 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base" },  
-  
+//beam main storm
+  "uv_bossbar_wither_storm_base@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 43 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base1" },
+  "uv_bossbar_wither_storm_base1@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 86 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base2" },
+  "uv_bossbar_wither_storm_base2@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 129 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base3" },
+  "uv_bossbar_wither_storm_base3@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 172 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base4" },
+  "uv_bossbar_wither_storm_base4@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 215 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_base" },  
+//main storm debris around beam
   "uv_bossbar_wither_storm_accent@image_uv_nonext_base": { "$set_fps": 0.5, "$set_image_uv": [ 0, 0 ] },
-
-  "uv_bossbar_wither_storm_sub_accent@image_uv_next_base": { "$set_fps": 0.75, "$set_image_uv": [ 0, 29 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_sub_accent1" },
-  "uv_bossbar_wither_storm_sub_accent1@image_uv_next_base": { "$set_fps": 0.75, "$set_image_uv": [ 0, 87 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_sub_accent" },
-
+//main storm damage
+  "uv_bossbar_wither_storm_sub_accent@image_uv_next_base": { "$set_fps": 0.75, "$set_image_uv": [ 0, 43 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_sub_accent1" },
+  "uv_bossbar_wither_storm_sub_accent1@image_uv_next_base": { "$set_fps": 0.75, "$set_image_uv": [ 0, 86 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_sub_accent" },
+//death main storm
   "uv_bossbar_wither_storm_fin_accent@image_uv_next_base": { "$set_fps": 0.2, "$set_image_uv": [ 0, 0 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_fin_accent1" },
-  "uv_bossbar_wither_storm_fin_accent1@image_uv_next_base": { "$set_fps": 0.2, "$set_image_uv": [ 0, 29 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_fin_accent" },
-
-  "uv_bossbar_wither_storm_idle@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 0 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle1" },
-  "uv_bossbar_wither_storm_idle1@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 29 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle2" },
-  "uv_bossbar_wither_storm_idle2@image_uv_next_base": { "$set_fps": 0.1, "$set_image_uv": [ 0, 58 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle3" },
-  "uv_bossbar_wither_storm_idle3@image_uv_next_base": { "$set_fps": 0.3, "$set_image_uv": [ 0, 87 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle4" },
-  "uv_bossbar_wither_storm_idle4@image_uv_next_base": { "$set_fps": 0.05, "$set_image_uv": [ 0, 87 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle5" },
-  "uv_bossbar_wither_storm_idle5@image_uv_next_base": { "$set_fps": 0.05, "$set_image_uv": [ 0, 58 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle6" },
-  "uv_bossbar_wither_storm_idle6@image_uv_next_base": { "$set_fps": 0.05, "$set_image_uv": [ 0, 29 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle7" },
-  "uv_bossbar_wither_storm_idle7@image_uv_next_base": { "$set_fps": 5.00, "$set_image_uv": [ 0, 0 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle" },
+  "uv_bossbar_wither_storm_fin_accent1@image_uv_next_base": { "$set_fps": 0.2, "$set_image_uv": [ 0, 44 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_fin_accent" },
+// main storm anim
+  "uv_bossbar_wither_storm_idle@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 0 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle1" },
+  "uv_bossbar_wither_storm_idle1@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 43 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle2" },
+  "uv_bossbar_wither_storm_idle2@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 86 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle3" },
+  "uv_bossbar_wither_storm_idle3@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 129 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle4" },
+  "uv_bossbar_wither_storm_idle4@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 172 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle5" },
+  "uv_bossbar_wither_storm_idle5@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 215 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle6" },
+  "uv_bossbar_wither_storm_idle6@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 258 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle7" },
+  "uv_bossbar_wither_storm_idle7@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 301 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle8" },
+    "uv_bossbar_wither_storm_idle8@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 344 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle9" },
+        "uv_bossbar_wither_storm_idle9@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 387 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle10" },
+                "uv_bossbar_wither_storm_idle10@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 430 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle11" },
+                        "uv_bossbar_wither_storm_idle11@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 473 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle12" },
+                                "uv_bossbar_wither_storm_idle12@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 516 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle13" },
+                                                                "uv_bossbar_wither_storm_idle13@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 559 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle14" },
+                                                                                                "uv_bossbar_wither_storm_idle15@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 602 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle15" },
+                                                                                                                                                                                                "uv_bossbar_wither_storm_idle16@image_uv_next_base": { "$set_fps": 0.7, "$set_image_uv": [ 0, 645 ], "$set_image_uv_next": "@decayed_custom_bossbars.uv_bossbar_wither_storm_idle16" },
   
   "custom_bossbar_wither_storm@common.progress_bar_for_collections": {
-    "$custom_bossbar_size": [ 152, 29 ],
+    "$custom_bossbar_size": [ 215, 43 ],
     "$custom_bossbar_name": "wither_storm",
 
     "anchor_from": "top_middle",
     "anchor_to": "top_middle",
-    "size": [ 152, 41 ],
+    "size": [ 215, 61 ],
     "offset": [ 0, 12 ],
     "controls": [
       {

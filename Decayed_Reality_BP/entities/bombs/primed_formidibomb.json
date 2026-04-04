@@ -21,7 +21,7 @@
 			"from_explosion": {
 				"minecraft:explode": {
 					"fuse_length": 0,
-					"fuse_lit": true,
+					"fuse_lit": false,
 					"power": 15,
 					"causes_fire": true
 				}
@@ -61,8 +61,7 @@
 			"minecraft:mob_effect_immunity": {},
 			"minecraft:type_family": {
 				"family": [
-					"tnt",
-					"inanimate"
+					"tnt"
 				]
 			},
 			"minecraft:collision_box": {
@@ -87,10 +86,6 @@
 				"max": 10
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": false,
-				"is_pushable_by_piston": true
-			},
 			"minecraft:fire_immune": {},
 			"minecraft:damage_sensor": {
 				"triggers": [

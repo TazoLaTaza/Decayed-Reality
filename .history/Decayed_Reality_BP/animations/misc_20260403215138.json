@@ -1,0 +1,78 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.poweredbeacon.develop": {
+			"animation_length": 10,
+			"loop": false,
+			"timeline": {
+				"0.0": [
+					"/function kill_item",
+					"/camerashake add @a 0.1 5"
+				],
+				"4.1": [
+					"/structure load mystructure:powered_beacon ~-7 ~-4 ~-7 0_degrees none layer_by_layer",
+					"/playsound block.poweredbeacon.activate @a[r=64] ~ ~ ~",
+					"/playsound block.command_block_resonates @a[r=64] ~ ~ ~",
+					"/playsound mob.wither_storm.shield @a[r=64] ~ ~ ~",
+					"/particle decayed:beacon_aurorae ~ ~90 ~",
+					"/particle decayed:explosion_sparks ~ ~ ~",
+					"/camerashake add @a 1 1",
+					"/camerashake add @a 0.6 2",
+					"/camerashake add @a 0.3 3",
+					"/camerashake add @a 0.1 5",
+					"/kill @s"
+				]
+			}
+		},
+		"animation.unreal.develop": {
+			"timeline": {
+				"0.0": [
+					"/camerashake add @a[r=60] 0.1 6 rotational",
+					"/camerashake add @a[r=60] 0.1 6",
+					"/function replace_crafting_tables",
+					"/execute if block ~2~~ decayed:redstone_heart run setblock ~2~~ air destroy",
+					"/execute if block ~~~-2 decayed:redstone_heart run setblock ~~~-2 air destroy",
+					"/execute if block ~~~2 decayed:redstone_heart run setblock ~~~2 air destroy",
+					"/execute if block ~-2~~ decayed:redstone_heart run setblock ~-2~~ air destroy",
+					"/playsound block.command_block.load @a[r=60] ~ ~ ~ 10 1 1",
+					"/playsound block.command_block.build @a[r=60] ~ ~ ~ 3 1 1"
+				],
+				"0.54": [
+					"/camerashake add @a"
+				],
+				"2.12": [
+					"/camerashake add @a"
+				],
+				"3.2": [
+					"/camerashake add @a"
+				],
+				"5.6": [
+					"/playsound block.command_block.build_end @a",
+					"/camerashake add @a",
+					"/setblock ~ ~ ~ decayed:command_block",
+					"/summon lightning_bolt",
+					"/function replace_crafting_tables",
+					"/fill ~~~4 ~~~4 air replace redstone_block",
+					"/fill ~~~-4 ~~~-4 air replace redstone_block",
+					"/fill ~~-4~ ~~-4~ air replace redstone_block",
+					"/fill ~~4~ ~~4~ air replace redstone_block",
+					"/fill ~4~~ ~4~~ air replace redstone_block",
+					"/fill ~-4~~ ~-4~~ air replace redstone_block",
+					"/kill @e[type=decayed:unreal]"
+				]
+			},
+			"animation_length": 5.7083,
+			"loop": false
+		},
+		"animation.mechanic.clear_lag": {
+			"animation_length": 300,
+			"loop": true,
+			"timeline": {
+				"0.0": [
+					"/function lag",
+					"/tickingarea remove_all"
+				]
+			}
+		}
+	}
+}

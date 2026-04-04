@@ -14,7 +14,8 @@
         "playdead_c": "controller.animation.wither_storm.playdead",
         "playdead": "animation.witherstorm.playdead",
         "wakeup": "animation.witherstorm.wakeup",
-        "devour_head_spawn": "animation.witherstorm.devour_head_spawn"
+        "devour_head_spawn": "animation.witherstorm.devour_head_spawn",
+        "clear_lag": "animation.mechanic.clear_lag"
       },
       "scripts": {
         "animate": [
@@ -33,7 +34,8 @@
           {
             "devour_head_spawn": "query.variant == 16"
           },
-          "playdead_c"
+          "playdead_c",
+          "clear_lag"
         ]
       },
       "properties": {

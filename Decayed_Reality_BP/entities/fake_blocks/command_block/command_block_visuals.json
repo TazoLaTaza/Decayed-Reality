@@ -26,12 +26,8 @@
 				"height": 0.025
 			},
 			"minecraft:health": {
-				"max": 1,
-				"value": 1
-			},
-			"minecraft:pushable": {
-				"is_pushable": false,
-				"is_pushable_by_piston": false
+				"max": 1000,
+				"value": 1000
 			},
 			"minecraft:physics": {
 				"has_gravity": false,

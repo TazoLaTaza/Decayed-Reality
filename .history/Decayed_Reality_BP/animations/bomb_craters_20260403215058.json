@@ -1,0 +1,62 @@
+{
+	"format_version": "1.10.0",
+	"animations": {
+		"animation.crater_loading_formidi": {
+			"animation_length": 60.2,
+			"loop": false,
+			"timeline": {
+				"22.0": [
+					"/tickingarea add circle ~30 ~ ~-80 4 formidibomb_crater",
+					"/tickingarea add circle ~70 ~ ~-80 4 formidibomb_crater",
+					"/tickingarea add circle ~30 ~ ~-10 4 formidibomb_crater",
+					"/tickingarea add circle ~70 ~ ~-10 4 formidibomb_crater",
+					"/playsound block.formidibomb.explode @a[r=100]"
+				],
+				"23.1": [
+					"/stopsound @a",
+					
+					"/event entity @e[family=formidable,r=200] decayed:play_dead",
+					"/playsound block.bomb_ringing.aftermath @a[r=100]",
+					"/playsound block.bomb_fire.aftermath @a[r=100]",
+					"/playsound block.bomb_ambience.aftermath @a[r=100]",
+					"/camerashake add @a[r=255] 0.3 5 positional",
+					"/camera @a[r=255] fade time 0 7 5 color 255 255 255",
+					"/structure load supertnt_crater ~-25 ~-15 ~-25",
+					"/particle decayed:spawn_shockwave ~~~",
+					"/particle decayed:fbomb_smoke ~~~",
+					"/particle decayed:fbomb_blast ~~~",
+					"/playsound ambience.shellshock @a[r=150]",
+										"/damage @e[family=main_wither_storm,family=!formidable] 3000 entity_attack entity @p"
+				],
+				"24.8": [
+					"/tickingarea remove_all"
+				]
+			}
+		},
+		"animation.crater_loading_super": {
+			"animation_length": 60.2,
+			"loop": false,
+			"timeline": {
+				"11": [
+					"/tickingarea remove_all"
+				],
+				"10.0": [
+					"/playsound block.bomb_ringing.aftermath @a[r=100]",
+					"/playsound block.bomb_fire.aftermath @a[r=100]",
+					"/playsound block.bomb_ambience.aftermath @a[r=100]",
+					"/camerashake add @a[r=255] 0.3 2 positional",
+					"/camerashake add @a[r=85] 0.02 2 rotational",
+					"/damage @e[family=wither_storm,family=!formidable] 1500 entity_attack entity @p",
+					"/camera @a[r=255] fade time 0 2 3 color 255 255 255",
+					"/particle decayed:fbomb_smoke ~~~"
+				],
+				"10.6": [
+					"/tickingarea add circle ~ ~ ~ 4 supertnt_crater"
+				],
+				"10.9": [
+					"/structure load supertnt_crater ~-25 ~-15 ~-25"
+				]
+			}
+		}
+	}
+}
