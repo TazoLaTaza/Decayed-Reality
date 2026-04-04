@@ -209,8 +209,7 @@
 
 					"/execute at @s run tp @s ~ ~ ~ facing ~5 ~ ~",
 
-					"/tickingarea add circle ~ ~ ~ 4",
-					"/execute as @e[family=infinite_growth] run function mass_falling"					
+					"/tickingarea add circle ~ ~ ~ 4"				
 				],
 				"0.3": [
 					"/summon ender_dragon ^40^40^ facing ^^^20 decayed:play_dead_severed_left dead_sl",
@@ -219,6 +218,7 @@
 				"3.0": [
 					"/setblock ~ ~8 ~ decayed:command_block",
 					"/structure load mystructure:fake_death_structure ~-12 ~-15 ~-29 180_degrees",
+					"/execute at @e[family=infinite_growth] run function mass_falling",
 					"/fill ~1 ~1 ~1 ~-1 ~-2 ~-1 air"
 				],
 				"15.0": [
@@ -301,6 +301,11 @@
 					"/kill @e[family=wither_storm_head,r=100]"
 				],
 				"0.1": [
+		 "/tag @s add splitted",
+            "/tag @s add big",
+            "/summon decayed:direction_helper ~ ~ ~ ~ ~ s_l",
+            "/summon decayed:direction_helper ~ ~ ~ ~ ~ s_r",
+            "/summon decayed:direction_helper ~ ~ ~ ~ ~ direction",
 					"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
 					"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
 					"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r"

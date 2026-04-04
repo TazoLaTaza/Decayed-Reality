@@ -2608,11 +2608,6 @@
       "decayed:devour_phase1": {
         "queue_command": {
           "command": [
-            "tag @s add splitted",
-            "tag @s add big",
-            "summon decayed:direction_helper ~ ~ ~ ~ ~ s_l",
-            "summon decayed:direction_helper ~ ~ ~ ~ ~ s_r",
-            "summon decayed:direction_helper ~ ~ ~ ~ ~ direction",
             "playsound ambience.storm_rise2 @a"
           ]
         },
@@ -2822,6 +2817,7 @@
       "decayed:respawn_devour_phase2": {
         "queue_command": {
           "command": [
+            "kill @e[family=wither_storm_head,r=100]",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
@@ -2838,6 +2834,7 @@
       "decayed:respawn_devour_phase3": {
         "queue_command": {
           "command": [
+                        "kill @e[family=wither_storm_head,r=100]",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
@@ -2854,6 +2851,7 @@
       "decayed:respawn_devour_phase4": {
         "queue_command": {
           "command": [
+                        "kill @e[family=wither_storm_head,r=100]",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
@@ -2870,6 +2868,7 @@
       "decayed:respawn_devour_phase5": {
         "queue_command": {
           "command": [
+                        "kill @e[family=wither_storm_head,r=100]",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
@@ -2886,6 +2885,7 @@
       "decayed:respawn_devour_phase6": {
         "queue_command": {
           "command": [
+            "kill @e[family=wither_storm_head,r=100]",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
@@ -2902,6 +2902,7 @@
       "decayed:respawn_devour_phase7": {
         "queue_command": {
           "command": [
+                        "kill @e[family=wither_storm_head,r=100]",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_l",
             "summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity_devour_s_r",
