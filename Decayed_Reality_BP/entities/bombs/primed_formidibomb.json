@@ -20,8 +20,8 @@
 		"component_groups": {
 			"from_explosion": {
 				"minecraft:explode": {
-					"fuse_length": 0,
-					"fuse_lit": false,
+					"fuse_length": 24,
+					"fuse_lit": true,
 					"power": 15,
 					"causes_fire": true
 				}

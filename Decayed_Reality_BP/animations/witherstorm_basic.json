@@ -200,7 +200,7 @@
 				"0.0": [
 					"/event entity @s decayed:procedural_evolve_off",
 					"/kill @e[tag=dragon_head,r=90]",
-                     "/function lag"
+                     "/function lag",
 					"/playsound ambience.shellshock @a[r=100]",
 					"/execute as @a run music stop 3",
 
