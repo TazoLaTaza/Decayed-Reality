@@ -2,6 +2,6 @@
 	"format_version": "1.16.100",
 	"minecraft:texture_set": {
 		"color": "wither_storm_day",
-		"metalness_emissive_roughness": "wither_storm_emissive_mer"
+		"metalness_emissive_roughness": "wither_storm_day_mer"
 	}
 }
