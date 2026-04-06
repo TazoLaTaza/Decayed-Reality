@@ -144,6 +144,14 @@
 				"1.7917": {
 					"effect": "decay_aura",
 					"locator": "command_block "
+				},
+				"3.375": {
+					"effect": "decay_aura",
+					"locator": "command_block "
+				},
+				"21.4167": {
+					"effect": "decay_aura",
+					"locator": "command_block "
 				}
 			}
 		},

@@ -1048,6 +1048,7 @@
 		},
 		"animation.wither_storm.phase_procedural": {
 			"loop": true,
+			"animation_length": 15.125,
 			"bones": {
 				"procedural": {
 					"position": ["8*v.sx", "-216+5*v.sy2", 0],
@@ -1251,6 +1252,22 @@
 				"scale12": {
 					"position": [-74, -31, 0],
 					"scale": 0.05
+				},
+				"Devour_Big_tentaclesRight": {
+					"scale": ["0+(0.01*v.sx)", "0+(0.01*v.sy)", "0+(0.01*v.sz)"]
+				},
+				"Devour_Big_tentaclesLeft": {
+					"scale": ["0+(0.01*v.sx)", "0+(0.01*v.sy)", "0+(0.01*v.sz)"]
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "decay_aura",
+					"locator": "command_block "
+				},
+				"1.75": {
+					"effect": "decay_aura",
+					"locator": "command_block "
 				}
 			}
 		},

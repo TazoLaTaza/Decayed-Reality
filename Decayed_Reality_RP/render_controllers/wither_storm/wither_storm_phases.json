@@ -782,6 +782,12 @@
 			"geometry": "geometry.wither_storm_devour_phases",
 			"part_visibility": [
 				{
+					"Devour_Big_tentaclesRight": "query.is_stunned"
+				},
+								{
+					"Devour_Big_tentaclesLeft": "query.is_stunned"
+				},
+				{
 					"*": "true"
 				}
 			],

@@ -273,6 +273,10 @@
         }
       },
       "head_active": {
+                "minecraft:tick_world": {
+          "never_despawn": true,
+          "radius": 2
+        },
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 4,
           "within_radius": 50,
@@ -490,6 +494,10 @@
         }
       },
       "head_inactive": {
+                "minecraft:tick_world": {
+          "never_despawn": true,
+          "radius": 2
+        },
         "minecraft:is_chested": {}
       },
       "distracted": {

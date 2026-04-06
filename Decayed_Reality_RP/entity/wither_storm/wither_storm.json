@@ -786,6 +786,7 @@
         "storm_debris_vertex": "decayed:storm_debris_vertex",
         "storm_debris_procedural": "decayed:debris_ring",
         "decay_aura": "decayed:decay_aura",
+                "wind_aura": "decayed:wind_aura",
         "blood_aura": "decayed:blood_aura",
         "shockwave": "decayed:storm_shockwave",
         "fall_shockwave": "decayed:explosion_shockwave",
