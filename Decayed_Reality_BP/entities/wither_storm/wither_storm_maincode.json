@@ -734,15 +734,6 @@
         }
       },
       "decayed:procedural_evolve_on": {
-                "minecraft:type_family": {
-          "family": [
-            "wither_storm",
-            "wither_storm_body",
-            "main_wither_storm",
-            "formidable",
-            "infinite_growth"
-          ]
-        },
         "minecraft:is_stunned": {}
       },
       "decayed:phase4": {
@@ -2152,7 +2143,7 @@
         "queue_command": {
           "command": [
             "playsound mob.wither_storm.evolve_important @a",
-            "tag @s add ws_stunned"
+            "tag @s add infinite_growth"
           ]
         }
       },
@@ -2165,7 +2156,7 @@
         "queue_command": {
           "command": [
             "playsound mob.wither_storm.evolve_important @a",
-            "tag @s remove ws_stunned"
+            "tag @s remove infinite_growth"
           ]
         }
       },

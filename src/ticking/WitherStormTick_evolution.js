@@ -28,7 +28,7 @@ const rng=storm=>{
 };
 const procAdd = (storm, pts) => {
   if (!storm?.isValid?.() || pts <= 0) return;
-  if (!storm.hasTag?.("ws_stunned")) return;
+  if (!storm.hasTag?.("infinite_growth")) return;
 
   let x = storm.getProperty("decayed:proc_scale_x") ?? 0;
   let y = storm.getProperty("decayed:proc_scale_y") ?? 0;

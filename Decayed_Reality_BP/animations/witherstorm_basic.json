@@ -33,9 +33,6 @@
 			"animation_length": 30.0,
 			"loop": false,
 			"timeline": {
-				"0.0": [
-					"/weather thunder 1"
-				],
 				"2.2": [
 					"/camerashake add @a 0.3 3 positional",
 					"/camera @a fade time 0.1 0.3 0.4 color 160 60 165"
@@ -95,13 +92,13 @@
 					"/particle decayed:supernova"
 				],
 				"4.00": [
-										"/execute as @e[family=infinite_growth] run function mass_falling",
+										"/execute as @e[tag=infinite_growth] run function mass_falling",
 					"/camerashake add @a[r=100] 0.04 5 positional",
 					"/summon decayed:flesh_deposit ~ ~ ~-1",
 					"/particle decayed:supernova"
 				],
 				"4.20": [
-										"/execute as @e[family=infinite_growth] run function mass_falling",
+										"/execute as @e[tag=infinite_growth] run function mass_falling",
 					"/summon decayed:flesh_deposit ~-2 ~ ~",
 					"/particle decayed:supernova"
 				],
@@ -113,7 +110,7 @@
 					"/summon decayed:flesh_deposit ~ ~ ~"
 				],
 				"8.6": [
-				    "/execute at @e[family=infinite_growth] run function mass_falling",
+				    "/execute at @e[tag=infinite_growth] run function mass_falling",
 					"/particle decayed:supernova",
 					"/particle decayed:supernova",
 					"/particle decayed:supernova",
@@ -201,7 +198,9 @@
 		"animation.witherstorm.playdead": {
 			"timeline": {
 				"0.0": [
-				"/execute as @e[family=infinite_growth] run function mass_falling",
+				"/execute as @e[tag=infinite_growth] run function mass_falling",
+					"/execute as @e[tag=infinite_growth] run function mass_falling",
+					"/execute as @e[tag=infinite_growth] run function mass_falling",
 					"/event entity @s decayed:procedural_evolve_off",
 					"/kill @e[tag=dragon_head,r=90]",
                      "/function lag",

@@ -1254,10 +1254,10 @@
 					"scale": 0.05
 				},
 				"Devour_Big_tentaclesRight": {
-					"scale": ["0+(0.01*v.sx)", "0+(0.01*v.sy)", "0+(0.01*v.sz)"]
+					"scale": ["0+(0.1*v.sx)", "0+(0.1*v.sy)", "0+(0.1*v.sz)"]
 				},
 				"Devour_Big_tentaclesLeft": {
-					"scale": ["0+(0.01*v.sx)", "0+(0.01*v.sy)", "0+(0.01*v.sz)"]
+					"scale": ["0+(0.1*v.sx)", "0+(0.1*v.sy)", "0+(0.1*v.sz)"]
 				}
 			},
 			"particle_effects": {

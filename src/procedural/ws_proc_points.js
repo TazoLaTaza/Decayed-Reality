@@ -127,7 +127,7 @@ function hookScriptEvents(){
   if(!bus)try{bus=system.beforeEvents?.scriptEventReceive}catch{}
   if(bus&&typeof bus.subscribe==="function"){
     bus.subscribe(ev=>{
-      if(ev.id!=="decayed:ws_points") return;
+      if(ev.id!=="decayed_storm:procedural_growth") return;
       const src=ev.sourceEntity;
       if(!ok(src)||src.typeId!=="minecraft:player") return;
       const {mode,amt}=parseMsg(ev.message);

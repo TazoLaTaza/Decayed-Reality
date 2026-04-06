@@ -828,8 +828,7 @@
             "queue_command": {
               "command": [
                 "tp @s ~~~ facing @p",
-                "playsound mob.wither_storm.evolve @a[rm=100]",
-                "weather thunder 1"
+                "playsound mob.wither_storm.evolve @a[rm=100]"
               ]
             }
           }
