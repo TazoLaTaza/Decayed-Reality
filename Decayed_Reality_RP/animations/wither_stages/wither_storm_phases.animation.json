@@ -1051,8 +1051,8 @@
 			"animation_length": 15.125,
 			"bones": {
 				"procedural": {
-					"position": ["8*v.sx", "5*v.sy2", 0],
-					"scale": ["1+(0.01*v.sx)", "1+(0.002*v.sy)", "1+(0.01*v.sz)"]
+					"position": ["8*v.sx", "2*v.sy", 0],
+					"scale": ["1+(0.01*v.sx)", "1+(0.01*v.sy)", "1+(0.01*v.sz)"]
 				},
 				"huge_tentacles": {
 					"position": [0, "1+(1.01*v.sy)", 0],
@@ -1154,16 +1154,16 @@
 					"scale": ["1+(2.2*v.sx)", "1+(2.2*v.sy)", "1+(2.2*v.sz)"]
 				},
 				"TendrilA": {
-					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["15*v.sx", "-128-4*v.sy", "312+20*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"TendrilB": {
-					"position": ["15*v.sx", "4*v.sy2", "-30*v.sz"],
+					"position": ["15*v.sx", "4*v.sy2", "-300-30*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"TendrilC": {
-					"position": ["15*v.sx", "4*v.sy2", "4*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["15*v.sx", "-128-4*v.sy", "-826+20*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"TendrilD": {
 					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
@@ -1174,7 +1174,7 @@
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"TendrilF": {
-					"position": ["-239+15*v.sx", "4*v.sy2", "156-30*v.sz"],
+					"position": ["-239+15*v.sx", "91+4*v.sy2", "-58-30*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"scale6": {
@@ -1204,7 +1204,7 @@
 					"scale": 0.04
 				},
 				"TendrilF2": {
-					"position": ["-345+15*v.sx", "4*v.sy2", "-30*v.sz"],
+					"position": ["-345+15*v.sx", "140+4*v.sy2", "843-30*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"scale7": {
@@ -1237,7 +1237,7 @@
 					"scale": 0.04
 				},
 				"TendrilD2": {
-					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
+					"position": ["15*v.sx", "-163+4*v.sy2", "20*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"scale11": {
