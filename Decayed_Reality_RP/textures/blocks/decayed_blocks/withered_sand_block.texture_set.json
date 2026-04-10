@@ -1,0 +1,8 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "withered_sand_block",
+		"metalness_emissive_roughness": "withered_sand_block_mer",
+		"heightmap": "withered_sand_block_height"
+	}
+}

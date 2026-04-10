@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "warrior_wither_skull",
+		"metalness_emissive_roughness": "warrior_wither_skull_mer"
+	}
+}

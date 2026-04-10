@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "flesh_cluster",
+		"metalness_emissive_roughness": "flesh_cluster_mer"
+	}
+}
