@@ -1051,7 +1051,7 @@
 			"animation_length": 15.125,
 			"bones": {
 				"procedural": {
-					"position": ["8*v.sx", "-216+5*v.sy2", 0],
+					"position": ["8*v.sx", "5*v.sy2", 0],
 					"scale": ["1+(0.01*v.sx)", "1+(0.002*v.sy)", "1+(0.01*v.sz)"]
 				},
 				"huge_tentacles": {
@@ -1149,9 +1149,9 @@
 					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
 				},
 				"growth_procedural2": {
-					"rotation": [0, -177.5, 0],
-					"position": ["103+24*v.sx", "-216+5*v.sy2", "134-4*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy2", "1+v.sz"]
+					"rotation": [0, 0, 0],
+					"position": ["15*v.sx", "25*v.sy", "-9*v.sz"],
+					"scale": ["1+(2.2*v.sx)", "1+(2.2*v.sy)", "1+(2.2*v.sz)"]
 				},
 				"TendrilA": {
 					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
@@ -1174,7 +1174,7 @@
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"TendrilF": {
-					"position": ["15*v.sx", "4*v.sy2", "-30*v.sz"],
+					"position": ["-239+15*v.sx", "4*v.sy2", "156-30*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"scale6": {
@@ -1204,7 +1204,7 @@
 					"scale": 0.04
 				},
 				"TendrilF2": {
-					"position": ["15*v.sx", "4*v.sy2", "-30*v.sz"],
+					"position": ["-345+15*v.sx", "4*v.sy2", "-30*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"scale7": {
@@ -1221,7 +1221,7 @@
 					"scale": 0.03
 				},
 				"TendrilB2": {
-					"position": ["15*v.sx", "4*v.sy2", "-30*v.sz"],
+					"position": ["-136+15*v.sx", "4*v.sy2", "-224-30*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"scale9": {
@@ -1260,6 +1260,10 @@
 				"Devour_Big_tentaclesLeft": {
 					"rotation": ["-1-(0.1*v.sx)", 0, 0],
 					"scale": ["0+(0.02*v.sx)", "0+(0.02*v.sy)", "0+(0.02*v.sz)"]
+				},
+				"growth_procedural1": {
+					"position": ["21*v.sx", "25*v.sy", "18*v.sz"],
+					"scale": ["1+(2.2*v.sx)", "1+(2.2*v.sy)", "1+(2.2*v.sz)"]
 				}
 			},
 			"particle_effects": {
