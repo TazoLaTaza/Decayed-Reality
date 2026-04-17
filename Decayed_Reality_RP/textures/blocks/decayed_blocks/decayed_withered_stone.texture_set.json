@@ -1,0 +1,8 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "decayed_withered_stone",
+		"metalness_emissive_roughness": "decayed_withered_stone_mer",
+		"heightmap": "decayed_withered_stone_height"
+	}
+}
