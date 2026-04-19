@@ -12,7 +12,7 @@
 			"minecraft:glint": true,
 			"minecraft:icon": "decayed:tp_storm",
 			"minecraft:display_name": {
-				"value": "Teleport Wither Storm §6[Creative Mode]"
+				"value": "Teleport Wither Storm §e[Creative Mode]"
 			}
 		}
 	}

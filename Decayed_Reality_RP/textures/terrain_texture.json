@@ -1480,7 +1480,8 @@
 						"weight": 1
 					}
 				]
-			}
+						}
+						
 		},
 
 		"grass_top": {
@@ -1588,31 +1589,121 @@
 				]
 			}
 		},
-                "dirt": {
-                        "textures": [
-                                {
-                                        "variations": [
-                                                { "path": "textures/blocks/randomization/dirt_1", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_2", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_3", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_4", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_5", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_6", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_7", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_8", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_9", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_10", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_11", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_12", "weight": 1 },
-                                                { "path": "textures/blocks/randomization/dirt_13", "weight": 1 }
-                                        ]
-                                }
-                        ]
+
+		"flattened_dirt": {
+			"textures": {
+				"variations": [
+					{ "path": "textures/blocks/randomization/dirt_1", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_2", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_3", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_4", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_5", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_6", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_7", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_8", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_9", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_10", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_11", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_12", "weight": 1 },
+					{ "path": "textures/blocks/randomization/dirt_13", "weight": 1 }
+				]
+			}
 		},
+
+		"flattened_stone": {
+			"textures": {
+				"variations": [
+						{
+							"path": "textures/blocks/randomization/stone_1",
+							"weight": 1
+						},
+						{
+							"path": "textures/blocks/randomization/stone_2",
+							"weight": 0.2
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_3",
+							"weight": 1
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_4",
+							"weight": 1
+						},
+						{
+							"path": "textures/blocks/randomization/stone_5",
+							"weight": 5
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_6",
+							"weight": 1
+						},
+						{
+							"path": "textures/blocks/randomization/stone_7",
+							"weight": 0.5
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_8",
+							"weight": 1
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_9",
+							"weight": 1
+						},
+						{
+							"path": "textures/blocks/randomization/stone_10",
+							"weight": 1
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_11",
+							"weight": 1
+						},
+						{
+							"path": "textures/blocks/randomization/stone_12",
+							"weight": 10
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_13",
+							"weight": 1
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_14",
+							"weight": 0.2
+						},
+						{
+							"path": "textures/blocks/randomization/stone_15",
+							"weight": 1
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_16",
+							"weight": 1
+
+						},
+						{
+							"path": "textures/blocks/randomization/stone_17",
+							"weight": 1
+						},
+						{
+							"path": "textures/blocks/randomization/stone_18",
+							"weight": 8
+
+						}
+					]
+				}
+			
+		},
+
 		"stone": {
-			"textures": [
-				{
-					"variations": [
+			"textures": {
+				"variations": [
 						{
 							"path": "textures/blocks/randomization/stone_1",
 							"weight": 1
@@ -1698,7 +1789,7 @@
 						}
 					]
 				}
-			]
+
 		},
 		"minecraftstorymode_witherstorm_ribs_block": {
 			"textures": "textures/blocks/SkM0_witherstormStageCRibs"

@@ -10,12 +10,10 @@
 		"components": {
 			"minecraft:hand_equipped": false,
 			"minecraft:max_stack_size": 1,
+			"minecraft:hover_text_color": "yellow",
 			"minecraft:glint": false,
 			"minecraft:allow_off_hand": false,
-			"minecraft:icon": "decayed:ivor_guide_book",
-			"minecraft:display_name": {
-				"value": "§6Ivor's Guide Book"
-			}
+			"minecraft:icon": "decayed:ivor_guide_book"
 		}
 	}
 }

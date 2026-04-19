@@ -25539,6 +25539,26 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				},
+				"StageC_tentaclesRight": {
+					"rotation": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"1.0": {
+							"post": [-20, -75, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"1.5": {
+							"post": [-20, -75, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"7.0417": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
 				}
 			},
 			"sound_effects": {
@@ -27486,7 +27506,7 @@
 				"skM0_witherstormStageC_tentaclesLeft": {
 					"rotation": {
 						"0.0": {
-							"post": [93.81397, -78.08724, 82.89807],
+							"post": [144.04007, -49.00414, 59.77357],
 							"lerp_mode": "catmullrom"
 						},
 						"4.5833": {
@@ -27497,7 +27517,10 @@
 							"post": [93.81, -78.09, 82.9],
 							"lerp_mode": "catmullrom"
 						},
-						"7.0": [95.3191, -70.07934, 91.81693]
+						"7.0": {
+							"post": [95.3191, -70.07934, 91.81693],
+							"lerp_mode": "catmullrom"
+						}
 					}
 				},
 				"Big_Left": {

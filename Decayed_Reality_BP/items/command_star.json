@@ -10,7 +10,8 @@
 			"minecraft:fuel": {
 				"duration": 10000
 			},
-			"minecraft:icon": "item:command_star"
+			"minecraft:icon": "item:command_star",
+			"minecraft:hover_text_color": "aqua"
 		}
 	}
 }

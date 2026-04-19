@@ -12,7 +12,7 @@
 			"minecraft:glint": true,
 			"minecraft:icon": "decayed:place_storm_beacon",
 			"minecraft:display_name": {
-				"value": "Place §dStorm Beacon §6[Creative Mode]"
+				"value": "Place §dStorm Beacon §e[Creative Mode]"
 			}
 		}
 	}

@@ -8,7 +8,8 @@
 			"minecraft:fuel": {
 				"duration": 1
 			},
-			"minecraft:icon": "item:gabriels_relic"
+			"minecraft:icon": "item:gabriels_relic",
+			"minecraft:hover_text_color": "aqua"
 		}
 	}
 }

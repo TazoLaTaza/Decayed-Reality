@@ -2,272 +2,134 @@
 	"format_version": "1.10.0",
 	"animation_controllers": {
 		"controller.animation.wither_storm.main": {
-			"initial_state": "default",
 			"states": {
 				"default": {
 					"transitions": [
-						{
-							"birth": "query.is_chested"
-						},
-						{
-							"respawn": "!query.is_chested"
-						}
+						{"birth": "query.is_chested"},
+						{"respawn": "!query.is_chested"}
 					]
 				},
 				"respawn": {
 					"transitions": [
-						{
-							"phase4_idle": "query.all_animations_finished"
-						}
+						{"phase4_idle": "query.all_animations_finished"}
 					]
 				},
 				"birth": {
-					"animations": [
-						"storm_birth"
-					],
+					"animations": ["storm_birth"],
 					"transitions": [
-						{
-							"phase4_idle": "query.all_animations_finished||!query.is_chested"
-						}
+						{"phase4_idle": "query.all_animations_finished||!query.is_chested"}
 					],
 					"blend_transition": 2
 				},
 				"phase4_idle": {
-					"animations": [
-						"phase4_idle"
-					],
+					"animations": ["phase4_idle"],
 					"transitions": [
-						{
-							"phase4_idle_extra": "query.property('decayed:storm_phases')=='phase4_extras'"
-						},
-						{
-							"phase5_idle": "query.property('decayed:storm_phases')=='phase5'"
-						},
-						{
-							"phase5.5_idle": "query.property('decayed:storm_phases')=='phase5_5'"
-						},
-						{
-							"tentacle_B1": "v.tentacle_mode==6"
-						},
-						{
-							"tentacle_B2": "v.tentacle_mode==7"
-						}
+						{"phase4_idle_extra": "query.property('decayed:storm_phases')=='phase4_extras'"},
+						{"phase5_idle": "query.property('decayed:storm_phases')=='phase5'"},
+						{"phase5.5_idle": "query.property('decayed:storm_phases')=='phase5_5'"},
+						{"tentacle_B1": "v.tentacle_mode==6"},
+						{"tentacle_B2": "v.tentacle_mode==7"}
 					],
 					"blend_transition": 2
 				},
 				"phase4_idle_extra": {
-					"animations": [
-						"phase4_idle_extra"
-					],
+					"animations": ["phase4_idle_extra"],
 					"transitions": [
-						{
-							"phase4_idle": "query.property('decayed:storm_phases')=='phase4'"
-						},
-						{
-							"phase5_idle": "query.property('decayed:storm_phases')=='phase5'"
-						},
-						{
-							"phase5.5_idle": "query.property('decayed:storm_phases')=='phase5_5'"
-						},
-						{
-							"tentacle_B1": "v.tentacle_mode==6"
-						},
-						{
-							"tentacle_B2": "v.tentacle_mode==7"
-						}
+						{"phase4_idle": "query.property('decayed:storm_phases')=='phase4'"},
+						{"phase5_idle": "query.property('decayed:storm_phases')=='phase5'"},
+						{"phase5.5_idle": "query.property('decayed:storm_phases')=='phase5_5'"},
+						{"tentacle_B1": "v.tentacle_mode==6"},
+						{"tentacle_B2": "v.tentacle_mode==7"}
 					],
 					"blend_transition": 2
 				},
 				"phase5_idle": {
-					"animations": [
-						"phase5_idle"
-					],
+					"animations": ["phase5_idle"],
 					"transitions": [
-						{
-							"agitated": "query.health<900"
-						},
-						{
-							"phase4_idle": "query.property('decayed:storm_phases')=='phase4'"
-						},
-						{
-							"phase4_idle_extra": "query.property('decayed:storm_phases')=='phase4_extras'"
-						},
-						{
-							"phase5_idle_close": "query.distance_from_camera<=30"
-						},
-						{
-							"phase5_idle_far": "query.distance_from_camera>=300"
-						},
-						{
-							"phase5.5_idle": "query.property('decayed:storm_phases')=='phase5_5'"
-						},
-						{
-							"tentacle_B1": "v.tentacle_mode==6"
-						},
-						{
-							"tentacle_B2": "v.tentacle_mode==7"
-						}
+						{"agitated": "query.health<900"},
+						{"phase4_idle": "query.property('decayed:storm_phases')=='phase4'"},
+						{"phase4_idle_extra": "query.property('decayed:storm_phases')=='phase4_extras'"},
+						{"phase5_idle_close": "query.distance_from_camera<=30"},
+						{"phase5_idle_far": "query.distance_from_camera>=300"},
+						{"phase5.5_idle": "query.property('decayed:storm_phases')=='phase5_5'"},
+						{"tentacle_B1": "v.tentacle_mode==6"},
+						{"tentacle_B2": "v.tentacle_mode==7"}
 					],
 					"blend_transition": 3
 				},
 				"phase5_idle_close": {
-					"animations": [
-						"phase5_idle_close"
-					],
+					"animations": ["phase5_idle_close"],
 					"transitions": [
-						{
-							"agitated": "query.health<900"
-						},
-						{
-							"phase5_idle": "query.distance_from_camera>=31&&query.property('decayed:storm_phases')=='phase5'"
-						},
-						{
-							"phase5.5_idle": "query.distance_from_camera>=31&&query.property('decayed:storm_phases')=='phase5_5'"
-						},
-						{
-							"tentacle_B1": "v.tentacle_mode==6"
-						},
-						{
-							"tentacle_B2": "v.tentacle_mode==7"
-						}
+						{"agitated": "query.health<900"},
+						{"phase5_idle": "query.distance_from_camera>=31&&query.property('decayed:storm_phases')=='phase5'"},
+						{"phase5.5_idle": "query.distance_from_camera>=31&&query.property('decayed:storm_phases')=='phase5_5'"},
+						{"tentacle_B1": "v.tentacle_mode==6"},
+						{"tentacle_B2": "v.tentacle_mode==7"}
 					],
 					"blend_transition": 3
 				},
 				"phase5_idle_far": {
-					"animations": [
-						"phase5_idle_far"
-					],
+					"animations": ["phase5_idle_far"],
 					"transitions": [
-						{
-							"agitated": "query.health<900"
-						},
-						{
-							"phase5_idle": "query.distance_from_camera<=300&&query.property('decayed:storm_phases')=='phase5'"
-						},
-						{
-							"phase5.5_idle": "query.distance_from_camera<=300&&query.property('decayed:storm_phases')=='phase5_5'"
-						},
-						{
-							"tentacle_B1": "v.tentacle_mode==6"
-						},
-						{
-							"tentacle_B2": "v.tentacle_mode==7"
-						}
+						{"agitated": "query.health<900"},
+						{"phase5_idle": "query.distance_from_camera<=300&&query.property('decayed:storm_phases')=='phase5'"},
+						{"phase5.5_idle": "query.distance_from_camera<=300&&query.property('decayed:storm_phases')=='phase5_5'"},
+						{"tentacle_B1": "v.tentacle_mode==6"},
+						{"tentacle_B2": "v.tentacle_mode==7"}
 					],
 					"blend_transition": 3
 				},
 				"phase5.5_idle": {
-					"animations": [
-						"phase5.5_idle"
-					],
+					"animations": ["phase5.5_idle"],
 					"transitions": [
-						{
-							"agitated": "query.health<900"
-						},
-						{
-							"phase5_idle_far": "query.distance_from_camera>=300"
-						},
-						{
-							"phase5_idle_close": "query.distance_from_camera<=30"
-						},
-						{
-							"phase4_idle_extra": "query.property('decayed:storm_phases')=='phase4_extras'"
-						},
-						{
-							"phase4_idle": "query.property('decayed:storm_phases')=='phase4'"
-						},
-						{
-							"tentacle_B1": "v.tentacle_mode==6"
-						},
-						{
-							"tentacle_B2": "v.tentacle_mode==7"
-						}
+						{"agitated": "query.health<900"},
+						{"phase5_idle_far": "query.distance_from_camera>=300"},
+						{"phase5_idle_close": "query.distance_from_camera<=30"},
+						{"phase4_idle_extra": "query.property('decayed:storm_phases')=='phase4_extras'"},
+						{"phase4_idle": "query.property('decayed:storm_phases')=='phase4'"},
+						{"tentacle_B1": "v.tentacle_mode==6"},
+						{"tentacle_B2": "v.tentacle_mode==7"}
 					],
 					"blend_transition": 3
 				},
 				"agitated": {
-					"animations": [
-						"agitated"
-					],
+					"animations": ["agitated"],
 					"transitions": [
-						{
-							"phase5_idle": "query.health>=900&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera>70&&query.distance_from_camera<300"
-						},
-						{
-							"phase5_idle_close": "query.health>=900&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera<=70"
-						},
-						{
-							"phase5_idle_far": "query.health>=900&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera>=300"
-						},
-						{
-							"phase5.5_idle": "query.health>=900&&query.property('decayed:storm_phases')=='phase5_5'"
-						},
-						{
-							"phase4_idle": "query.property('decayed:storm_phases')=='phase4'"
-						},
-						{
-							"phase4_idle_extra": "query.property('decayed:storm_phases')=='phase4_extras'"
-						},
-						{
-							"tentacle_B1": "v.tentacle_mode==6"
-						},
-						{
-							"tentacle_B2": "v.tentacle_mode==7"
-						}
+						{"phase5_idle": "query.health>=900&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera>70&&query.distance_from_camera<300"},
+						{"phase5_idle_close": "query.health>=900&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera<=70"},
+						{"phase5_idle_far": "query.health>=900&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera>=300"},
+						{"phase5.5_idle": "query.health>=900&&query.property('decayed:storm_phases')=='phase5_5'"},
+						{"phase4_idle": "query.property('decayed:storm_phases')=='phase4'"},
+						{"phase4_idle_extra": "query.property('decayed:storm_phases')=='phase4_extras'"},
+						{"tentacle_B1": "v.tentacle_mode==6"},
+						{"tentacle_B2": "v.tentacle_mode==7"}
 					],
 					"blend_transition": 2
 				},
 				"tentacle_B1": {
-					"animations": [
-						"big_right_tentacle_attack"
-					],
+					"animations": ["big_right_tentacle_attack"],
 					"transitions": [
-						{
-							"phase4_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase4'"
-						},
-						{
-							"phase4_idle_extra": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase4_extras'"
-						},
-						{
-							"phase5_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'"
-						},
-						{
-							"phase5_idle_close": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera<=70"
-						},
-						{
-							"phase5_idle_far": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera>=300"
-						},
-						{
-							"phase5.5_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5_5'"
-						}
+						{"phase4_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase4'"},
+						{"phase4_idle_extra": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase4_extras'"},
+						{"phase5_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'"},
+						{"phase5_idle_close": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera<=70"},
+						{"phase5_idle_far": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera>=300"},
+						{"phase5.5_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5_5'"}
 					],
-					"blend_transition": 2
+					"blend_transition": 2,
+					"blend_via_shortest_path": true
 				},
 				"tentacle_B2": {
-					"animations": [
-						"big_left_tentacle_attack"
-					],
+					"animations": ["big_left_tentacle_attack"],
 					"transitions": [
-						{
-							"phase4_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase4'"
-						},
-						{
-							"phase4_idle_extra": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase4_extras'"
-						},
-						{
-							"phase5_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'"
-						},
-						{
-							"phase5_idle_close": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera<=70"
-						},
-						{
-							"phase5_idle_far": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera>=300"
-						},
-						{
-							"phase5.5_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5_5'"
-						}
+						{"phase4_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase4'"},
+						{"phase4_idle_extra": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase4_extras'"},
+						{"phase5_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'"},
+						{"phase5_idle_close": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera<=70"},
+						{"phase5_idle_far": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5'&&query.distance_from_camera>=300"},
+						{"phase5.5_idle": "v.tentacle_mode==0&&query.property('decayed:storm_phases')=='phase5_5'"}
 					],
-					"blend_transition": 2
+					"blend_transition": 1
 				}
 			}
 		},
@@ -276,38 +138,26 @@
 			"states": {
 				"default": {
 					"transitions": [
-						{
-							"fall": "query.skin_id==2&&query.variant==13"
-						}
+						{"fall": "query.skin_id==2&&query.variant==13"}
 					],
 					"blend_transition": 0.5
 				},
 				"fall": {
-					"animations": [
-						"fall"
-					],
+					"animations": ["fall"],
 					"transitions": [
-						{
-							"awaken": "query.is_chested"
-						}
+						{"awaken": "query.is_chested"}
 					],
 					"blend_transition": 1
 				},
 				"awaken": {
-					"animations": [
-						"awaken"
-					],
+					"animations": ["awaken"],
 					"transitions": [
-						{
-							"rising": "query.any_animation_finished"
-						}
+						{"rising": "query.any_animation_finished"}
 					],
 					"blend_transition": 0.5
 				},
 				"rising": {
-					"animations": [
-						"rising"
-					]
+					"animations": ["rising"]
 				}
 			}
 		},
@@ -316,38 +166,26 @@
 			"states": {
 				"default": {
 					"transitions": [
-						{
-							"fall_left": "query.skin_id==2&&query.variant==14"
-						}
+						{"fall_left": "query.skin_id==2&&query.variant==14"}
 					],
 					"blend_transition": 0.5
 				},
 				"fall_left": {
-					"animations": [
-						"fall_left"
-					],
+					"animations": ["fall_left"],
 					"transitions": [
-						{
-							"awaken_left": "query.is_angry"
-						}
+						{"awaken_left": "query.is_angry"}
 					],
 					"blend_transition": 0.5
 				},
 				"awaken_left": {
-					"animations": [
-						"awaken_left"
-					],
+					"animations": ["awaken_left"],
 					"transitions": [
-						{
-							"idle_left": "query.all_animations_finished"
-						}
+						{"idle_left": "query.all_animations_finished"}
 					],
 					"blend_transition": 1
 				},
 				"idle_left": {
-					"animations": [
-						"severed_left_idle"
-					]
+					"animations": ["severed_left_idle"]
 				}
 			}
 		},
@@ -356,38 +194,26 @@
 			"states": {
 				"default": {
 					"transitions": [
-						{
-							"fall_right": "query.skin_id==2&&query.variant==15"
-						}
+						{"fall_right": "query.skin_id==2&&query.variant==15"}
 					],
 					"blend_transition": 0.5
 				},
 				"fall_right": {
-					"animations": [
-						"fall_right"
-					],
+					"animations": ["fall_right"],
 					"transitions": [
-						{
-							"awaken_right": "query.is_angry"
-						}
+						{"awaken_right": "query.is_angry"}
 					],
 					"blend_transition": 0.5
 				},
 				"awaken_right": {
-					"animations": [
-						"awaken_right"
-					],
+					"animations": ["awaken_right"],
 					"transitions": [
-						{
-							"idle_right": "query.all_animations_finished"
-						}
+						{"idle_right": "query.all_animations_finished"}
 					],
 					"blend_transition": 1
 				},
 				"idle_right": {
-					"animations": [
-						"severed_right_idle"
-					]
+					"animations": ["severed_right_idle"]
 				}
 			}
 		},
@@ -396,31 +222,21 @@
 			"states": {
 				"default": {
 					"transitions": [
-						{
-							"severed_left_idle": "query.property('decayed:storm_phases')=='severed_left'"
-						}
+						{"severed_left_idle": "query.property('decayed:storm_phases')=='severed_left'"}
 					],
 					"blend_transition": 0.5
 				},
 				"severed_left_idle": {
-					"animations": [
-						"severed_left_idle"
-					],
+					"animations": ["severed_left_idle"],
 					"transitions": [
-						{
-							"severed_left_agitated": "query.health<900"
-						}
+						{"severed_left_agitated": "query.health<900"}
 					],
 					"blend_transition": 3
 				},
 				"severed_left_agitated": {
-					"animations": [
-						"severed_left_agitated"
-					],
+					"animations": ["severed_left_agitated"],
 					"transitions": [
-						{
-							"severed_left_idle": "query.health>=900"
-						}
+						{"severed_left_idle": "query.health>=900"}
 					],
 					"blend_transition": 2
 				}
@@ -431,31 +247,21 @@
 			"states": {
 				"default": {
 					"transitions": [
-						{
-							"severed_right_idle": "query.property('decayed:storm_phases')=='severed_right'"
-						}
+						{"severed_right_idle": "query.property('decayed:storm_phases')=='severed_right'"}
 					],
 					"blend_transition": 0.5
 				},
 				"severed_right_idle": {
-					"animations": [
-						"severed_right_idle"
-					],
+					"animations": ["severed_right_idle"],
 					"transitions": [
-						{
-							"severed_right_agitated": "query.health<900"
-						}
+						{"severed_right_agitated": "query.health<900"}
 					],
 					"blend_transition": 3
 				},
 				"severed_right_agitated": {
-					"animations": [
-						"severed_right_agitated"
-					],
+					"animations": ["severed_right_agitated"],
 					"transitions": [
-						{
-							"severed_right_idle": "query.health>=900"
-						}
+						{"severed_right_idle": "query.health>=900"}
 					],
 					"blend_transition": 2
 				}
@@ -466,30 +272,20 @@
 			"states": {
 				"default": {
 					"transitions": [
-						{
-							"devour_phase_idle": "query.property('decayed:storm_phases')=='phase_devour'"
-						}
+						{"devour_phase_idle": "query.property('decayed:storm_phases')=='phase_devour'"}
 					],
 					"blend_transition": 0.5
 				},
 				"devour_phase_idle": {
-					"animations": [
-						"devour_phase_idle"
-					],
+					"animations": ["devour_phase_idle"],
 					"transitions": [
-						{
-							"agitated": "query.health<900"
-						}
+						{"agitated": "query.health<900"}
 					]
 				},
 				"agitated": {
-					"animations": [
-						"agitated"
-					],
+					"animations": ["agitated"],
 					"transitions": [
-						{
-							"devour_phase_idle": "query.health>=900"
-						}
+						{"devour_phase_idle": "query.health>=900"}
 					],
 					"blend_transition": 2
 				}
