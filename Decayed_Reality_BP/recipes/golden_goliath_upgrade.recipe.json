@@ -1,0 +1,31 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:golden_goliath_upgrade"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"#O#",
+			"#E#",
+			"###"
+		],
+		"key": {
+			"O": {
+				"item": "minecraft:netherite_upgrade_smithing_template"
+			},
+			"#": {
+				"item": "minecraft:gilded_blackstone"
+			},
+			"E": {
+				"item": "minecraft:gold_block"
+			}
+		},
+		"result": {
+			"item": "decayed:golden_goliath_upgrade",
+			"count": 1
+		}
+	}
+}

@@ -1,0 +1,31 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:ender_defender_upgrade_dupe"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"#O#",
+			"#E#",
+			"###"
+		],
+		"key": {
+			"O": {
+				"item": "decayed:ender_defender_upgrade"
+			},
+			"#": {
+				"item": "minecraft:diamond"
+			},
+			"E": {
+				"item": "minecraft:ender_eye"
+			}
+		},
+		"result": {
+			"item": "decayed:ender_defender_upgrade",
+			"count": 2
+		}
+	}
+}

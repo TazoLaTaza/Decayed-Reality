@@ -29,8 +29,8 @@
 			"minecraft:selection_box": true,
 			"tag:plant": {},
 			"minecraft:flammable": {
-				"catch_chance_modifier": 10,
-				"destroy_chance_modifier": 20
+				"catch_chance_modifier": 0,
+				"destroy_chance_modifier": 0
 			}
 		},
 		"permutations": [

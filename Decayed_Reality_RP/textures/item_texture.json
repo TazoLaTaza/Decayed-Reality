@@ -78,6 +78,9 @@
 		"adamantium_leggings": {
 			"textures": "textures/items/adamantium_leggings"
 		},
+		"adamantium_upgrade": {
+			"textures": "textures/items/adamantium_upgrade"
+		},
 		"star_shield_boots": {
 			"textures": "textures/items/star_shield_boots"
 		},
@@ -86,6 +89,9 @@
 		},
 		"star_shield_leggings": {
 			"textures": "textures/items/star_shield_leggings"
+		},
+		"star_shield_upgrade": {
+			"textures": "textures/items/star_shield_upgrade"
 		},
 		"dragonsbane_boots": {
 			"textures": "textures/items/dragonsbane_boots"
@@ -96,6 +102,9 @@
 		"dragonsbane_leggings": {
 			"textures": "textures/items/dragonsbane_leggings"
 		},
+		"dragonsbane_upgrade": {
+			"textures": "textures/items/dragonsbane_upgrade"
+		},
 		"infinity_shield_boots": {
 			"textures": "textures/items/infinity_shield_boots"
 		},
@@ -104,6 +113,9 @@
 		},
 		"infinity_shield_leggings": {
 			"textures": "textures/items/infinity_shield_leggings"
+		},
+		"infinity_shield_upgrade": {
+			"textures": "textures/items/infinity_shield_upgrade"
 		},
 		"ender_defender_boots": {
 			"textures": "textures/items/ender_defender_boots"
@@ -114,6 +126,9 @@
 		"ender_defender_leggings": {
 			"textures": "textures/items/ender_defender_leggings"
 		},
+		"ender_defender_upgrade": {
+			"textures": "textures/items/ender_defender_upgrade"
+		},
 		"golden_goliath_boots": {
 			"textures": "textures/items/golden_goliath_boots"
 		},
@@ -122,6 +137,9 @@
 		},
 		"golden_goliath_leggings": {
 			"textures": "textures/items/golden_goliath_leggings"
+		},
+		"golden_goliath_upgrade": {
+			"textures": "textures/items/golden_goliath_upgrade"
 		},
 		"redstone_riot_boots": {
 			"textures": "textures/items/redstone_riot_boots"
@@ -132,6 +150,9 @@
 		"redstone_riot_leggings": {
 			"textures": "textures/items/redstone_riot_leggings"
 		},
+		"redstone_riot_upgrade": {
+			"textures": "textures/items/redstone_riot_upgrade"
+		},
 		"swordbreaker_boots": {
 			"textures": "textures/items/swordbreaker_boots"
 		},
@@ -140,6 +161,9 @@
 		},
 		"swordbreaker_leggings": {
 			"textures": "textures/items/swordbreaker_leggings"
+		},
+		"swordbreaker_upgrade": {
+			"textures": "textures/items/swordbreaker_upgrade"
 		},
 		"minecraftstorymode_powered_flint_and_steel": {
 			"textures": "textures/items/flint_and_steel_powered"

@@ -9,13 +9,10 @@
 		],
 		"ingredients": [
 			{
-				"item": "decayed:ellegards_relic"
+				"item": "minecraft:diamond_chestplate"
 			},
 			{
-				"item": "minecraft:iron_chestplate"
-			},
-			{
-				"item": "minecraft:gold_ingot"
+				"item": "decayed:golden_goliath_upgrade"
 			}
 		],
 		"result": {

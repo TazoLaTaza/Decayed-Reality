@@ -97,8 +97,8 @@
 				"seconds_to_destroy": 1
 			},
 			"minecraft:flammable": {
-				"catch_chance_modifier": 1,
-				"destroy_chance_modifier": 3
+				"catch_chance_modifier": 0,
+				"destroy_chance_modifier": 0
 			},
 			"minecraft:geometry": "minecraft:geometry.full_block",
 			"minecraft:light_dampening": 15,

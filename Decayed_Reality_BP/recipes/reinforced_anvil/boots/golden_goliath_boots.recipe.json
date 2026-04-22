@@ -9,13 +9,10 @@
 		],
 		"ingredients": [
 			{
-				"item": "decayed:ellegards_relic"
+				"item": "minecraft:diamond_boots"
 			},
 			{
-				"item": "minecraft:iron_boots"
-			},
-			{
-				"item": "minecraft:gold_ingot"
+				"item": "decayed:golden_goliath_upgrade"
 			}
 		],
 		"result": {

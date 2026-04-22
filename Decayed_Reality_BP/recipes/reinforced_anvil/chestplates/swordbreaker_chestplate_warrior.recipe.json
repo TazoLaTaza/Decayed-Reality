@@ -9,13 +9,10 @@
 		],
 		"ingredients": [
 			{
-				"item": "decayed:gabriels_relic"
+				"item": "minecraft:diamond=_chestplate"
 			},
 			{
-				"item": "minecraft:iron_chestplate"
-			},
-			{
-				"item": "minecraft:diamond_sword"
+				"item": "decayed:swordbreaker_upgrade"
 			}
 		],
 		"result": {

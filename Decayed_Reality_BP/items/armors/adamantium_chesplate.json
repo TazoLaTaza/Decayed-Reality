@@ -18,19 +18,19 @@
 			},
 			"minecraft:max_stack_size": 1,
 			"minecraft:durability": {
-				"max_durability": 272,
+				"max_durability": 15000,
 				"damage_chance": {
-					"min": 60,
-					"max": 100
+					"min": 0,
+					"max": 0
 				}
 			},
 			"minecraft:rarity": {
 				"minecraft:rarity": "rare"
 			},
 			"minecraft:icon": "adamantium_chestplate",
-			"minecraft:hover_text_color": "aqua",
+			"minecraft:hover_text_color": "yellow",
 			"minecraft:wearable": {
-				"protection": 7,
+				"protection": 10,
 				"slot": "slot.armor.chest"
 			},
 			"minecraft:enchantable": {

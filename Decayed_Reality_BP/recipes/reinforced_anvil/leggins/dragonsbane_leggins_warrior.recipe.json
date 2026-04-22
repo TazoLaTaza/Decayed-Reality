@@ -9,13 +9,10 @@
 		],
 		"ingredients": [
 			{
-				"item": "decayed:gabriels_relic"
+				"item": "minecraft:diamond_leggings"
 			},
 			{
-				"item": "minecraft:iron_leggings"
-			},
-			{
-				"item": "minecraft:diamond"
+				"item": "decayed:dragonsbane_upgrade"
 			}
 		],
 		"result": {

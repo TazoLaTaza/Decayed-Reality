@@ -9,13 +9,10 @@
 		],
 		"ingredients": [
 			{
-				"item": "decayed:magnus_relic"
+				"item": "minecraft:diamond_leggings"
 			},
 			{
-				"item": "minecraft:iron_leggings"
-			},
-			{
-				"item": "minecraft:shield"
+				"item": "decayed:infinity_shield_upgrade"
 			}
 		],
 		"result": {

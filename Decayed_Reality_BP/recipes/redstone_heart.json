@@ -8,16 +8,19 @@
 			"crafting_table"
 		],
 		"pattern": [
-			"###",
-			"#/#",
-			"###"
+			"CBC",
+			"BAB",
+			"CBC"
 		],
 		"key": {
-			"#": {
-				"item": "end_crystal"
+			"A": {
+				"item": "nether_star"
 			},
-			"/": {
+			"B": {
 				"item": "redstone_block"
+			},
+			"C": {
+				"item": "copper_block"
 			}
 		},
 		"result": {

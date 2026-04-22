@@ -9,13 +9,10 @@
 		],
 		"ingredients": [
 			{
-				"item": "decayed:sorens_relic"
+				"item": "minecraft:diamond_leggings"
 			},
 			{
-				"item": "minecraft:iron_leggings"
-			},
-			{
-				"item": "minecraft:blaze_powder"
+				"item": "decayed:star_shield_upgrade"
 			}
 		],
 		"result": {

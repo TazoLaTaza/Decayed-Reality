@@ -9,13 +9,10 @@
 		],
 		"ingredients": [
 			{
-				"item": "decayed:sorens_relic"
+				"item": "minecraft:diamond_boots"
 			},
 			{
-				"item": "minecraft:iron_boots"
-			},
-			{
-				"item": "minecraft:iron_ingot"
+				"item": "decayed:adamantium_upgrade"
 			}
 		],
 		"result": {

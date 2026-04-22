@@ -38,8 +38,8 @@
 			],
 			"minecraft:geometry": "minecraft:geometry.full_block",
 			"minecraft:flammable": {
-				"catch_chance_modifier": 15,
-				"destroy_chance_modifier": 20
+				"catch_chance_modifier": 0,
+				"destroy_chance_modifier": 0
 			},
 			"tag:plant": {},
 			"minecraft:loot": "loot_tables/blocks_unique_loot/flesh_block.json"
