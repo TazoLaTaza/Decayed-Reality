@@ -1052,7 +1052,7 @@
 			"bones": {
 				"procedural": {
 					"position": ["8*v.sx", "2*v.sy", 0],
-					"scale": ["1+(0.01*v.sx)", "1+(0.01*v.sy)", "1+(0.01*v.sz)"]
+					"scale": ["1+(0.01*v.sx)", "1+(0.01*v.sy)", "1+(0.011*v.sz)"]
 				},
 				"huge_tentacles": {
 					"position": [0, "1+(1.01*v.sy)", 0],
@@ -1154,28 +1154,28 @@
 					"scale": ["1+(2.2*v.sx)", "1+(2.2*v.sy)", "1+(2.2*v.sz)"]
 				},
 				"TendrilA": {
-					"position": ["15*v.sx", "-128-4*v.sy", "312+20*v.sz"],
+					"position": ["15*v.sx", "-8*v.sy", "25*v.sz"],
 					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"TendrilB": {
-					"position": ["15*v.sx", "4*v.sy2", "-300-30*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["15*v.sx", "98-5*v.sy", "14-25*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"TendrilC": {
-					"position": ["15*v.sx", "-128-4*v.sy", "-826+20*v.sz"],
+					"position": ["-89+15*v.sx", "-15*v.sy", "-708-25*v.sz"],
 					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"TendrilD": {
-					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["15*v.sx", "-8*v.sy", "25*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"TendrilE": {
 					"position": ["15*v.sx", "2*v.sy2", "-2*v.sz"],
 					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
 				},
 				"TendrilF": {
-					"position": ["-239+15*v.sx", "91+4*v.sy2", "-58-30*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["10*v.sx", "202-10*v.sy", "120-25*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"scale6": {
 					"rotation": [122.5, 0, 0],
@@ -1204,16 +1204,17 @@
 					"scale": 0.04
 				},
 				"TendrilF2": {
-					"position": ["-345+15*v.sx", "140+4*v.sy2", "843-30*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"rotation": [0, 20, 0],
+					"position": ["5*v.sx", "178-2*v.sy", "224+15*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"scale7": {
 					"position": [84, 17, 452],
 					"scale": 0.04
 				},
 				"TendrilA2": {
-					"position": ["15*v.sx", "4*v.sy2", "20*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["-134+15*v.sx", "-8*v.sy", "25*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"scale8": {
 					"rotation": [0, 0, 45],
@@ -1221,24 +1222,24 @@
 					"scale": 0.03
 				},
 				"TendrilB2": {
-					"position": ["-136+15*v.sx", "4*v.sy2", "-224-30*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["-87+5*v.sx", "151-45*v.sy", "221-25*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"scale9": {
 					"position": [-99, -77, 411],
 					"scale": 0.04
 				},
 				"TendrilC2": {
-					"position": ["15*v.sx", "4*v.sy2", "2*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["15*v.sx", "-8*v.sy", "25*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"scale10": {
 					"position": [-53, -76, -442],
 					"scale": 0.04
 				},
 				"TendrilD2": {
-					"position": ["15*v.sx", "-163+4*v.sy2", "20*v.sz"],
-					"scale": ["1+v.sx", "1+v.sy", "1+v.sz"]
+					"position": ["-1-(-6.2*v.sx)", "-2*v.sy", "-4*v.sz"],
+					"scale": ["1.2*v.sx", "1.2*v.sy", "1.2*v.sz"]
 				},
 				"scale11": {
 					"rotation": [177.13148, -28.39005, -373.22776],
@@ -1263,7 +1264,10 @@
 				},
 				"growth_procedural1": {
 					"position": ["21*v.sx", "25*v.sy", "18*v.sz"],
-					"scale": ["1+(2.2*v.sx)", "1+(2.2*v.sy)", "1+(2.2*v.sz)"]
+					"scale": ["6.9+(2.2*v.sx)", "6.2+(2.2*v.sy)", "1+(2.2*v.sz)"]
+				},
+				"offset282": {
+					"scale": [8.5, 1, 1]
 				}
 			},
 			"particle_effects": {
