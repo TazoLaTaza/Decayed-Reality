@@ -14,7 +14,7 @@
 			"minecraft:allow_off_hand": false,
 			"minecraft:icon": "formidibomb",
 			"minecraft:display_name": {
-				"value": "Formidibomb"
+				"value": "Formidibomb\n§cWill detonate seconds after crafting!"
 			},
 			"minecraft:item_visual": {
 				"geometry": {

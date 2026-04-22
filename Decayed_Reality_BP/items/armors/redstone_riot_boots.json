@@ -25,6 +25,7 @@
 				}
 			},
 			"minecraft:icon": "redstone_riot_boots",
+			"minecraft:hover_text_color": "aqua",
 			"minecraft:wearable": {
 				"protection": 7,
 				"slot": "slot.armor.feet"

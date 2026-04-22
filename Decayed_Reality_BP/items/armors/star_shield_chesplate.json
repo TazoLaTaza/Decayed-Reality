@@ -25,6 +25,7 @@
 				}
 			},
 			"minecraft:icon": "star_shield_chestplate",
+			"minecraft:hover_text_color": "aqua",
 			"minecraft:wearable": {
 				"protection": 7,
 				"slot": "slot.armor.chest"

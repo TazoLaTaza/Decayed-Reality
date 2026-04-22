@@ -28,6 +28,7 @@
 				"minecraft:rarity": "rare"
 			},
 			"minecraft:icon": "adamantium_chestplate",
+			"minecraft:hover_text_color": "aqua",
 			"minecraft:wearable": {
 				"protection": 7,
 				"slot": "slot.armor.chest"

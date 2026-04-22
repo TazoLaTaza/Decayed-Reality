@@ -1,7 +1,5 @@
 {
-  "format_version": "1.18",
-  "minecraft:loot_table": {
-    "pools": [
+  "pools": [
       {
         "rolls": 1,
         "entries": [
@@ -19,4 +17,3 @@
       }
     ]
   }
-}

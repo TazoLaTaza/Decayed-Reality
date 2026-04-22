@@ -10,6 +10,7 @@
 		"components": {
 			"minecraft:hand_equipped": false,
 			"minecraft:max_stack_size": 1,
+			"minecraft:hover_text_color": "light_purple",
 			"minecraft:glint": true,
 			"minecraft:use_modifiers": {
 				"movement_modifier": 1,
@@ -17,9 +18,6 @@
 			},
 			"minecraft:allow_off_hand": true,
 			"minecraft:icon": "decayed:enchanted_command_book",
-			"minecraft:display_name": {
-				"value": "§6Enchanted Command Book"
-			},
 			"minecraft:block_placer": {
 				"block": "decayed:enchanted_command_book_block"
 			},

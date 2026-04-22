@@ -25,6 +25,7 @@
 				}
 			},
 			"minecraft:icon": "redstone_riot_leggings",
+			"minecraft:hover_text_color": "aqua",
 			"minecraft:wearable": {
 				"protection": 7,
 				"slot": "slot.armor.legs"

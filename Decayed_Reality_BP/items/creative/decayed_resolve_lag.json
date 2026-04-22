@@ -12,7 +12,7 @@
 			"minecraft:glint": true,
 			"minecraft:icon": "decayed:resolve_lag",
 			"minecraft:display_name": {
-				"value": "Resolve Lag §6[Creative Mode]"
+				"value": "Resolve Lag §e[Creative Mode]"
 			}
 		}
 	}

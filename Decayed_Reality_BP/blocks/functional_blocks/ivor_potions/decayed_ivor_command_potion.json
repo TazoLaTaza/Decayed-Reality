@@ -29,17 +29,28 @@
 			},
 			"minecraft:geometry": "geometry.decayed_ivor_command_potion",
 			"minecraft:light_emission": 3,
-			"minecraft:collision_box": false,
-			"minecraft:selection_box": {
+			"minecraft:collision_box": {
 				"origin": [
-					-8,
+					-4,
 					0,
-					-8
+					-1
 				],
 				"size": [
-					16,
-					16,
-					16
+					9,
+					13,
+					2
+				]
+			},
+			"minecraft:selection_box": {
+				"origin": [
+					-4,
+					0,
+					-1
+				],
+				"size": [
+					9,
+					13,
+					2
 				]
 			},
 			"minecraft:destructible_by_explosion": {

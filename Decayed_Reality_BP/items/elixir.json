@@ -9,6 +9,7 @@
 		},
 		"components": {
 			"minecraft:max_stack_size": 1,
+			"minecraft:hover_text_color": "yellow",
 			"minecraft:icon": "minecraftstorymode_ivors_potion",
 			"minecraft:throwable": {
 				"do_swing_animation": true,

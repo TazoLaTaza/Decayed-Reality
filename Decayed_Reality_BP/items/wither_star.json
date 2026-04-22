@@ -6,11 +6,9 @@
 		},
 		"components": {
 			"minecraft:icon": "wither_storm_star",
+			"minecraft:hover_text_color": "light_purple",
 			"minecraft:max_stack_size": 1,
-			"minecraft:glint": false,
-			"minecraft:fuel": {
-				"duration": 100000
-			}
+			"minecraft:glint": false
 		}
 	}
 }

@@ -19,7 +19,7 @@
 			"minecraft:allow_off_hand": false,
 			"minecraft:icon": "architect_flint_and_steel",
 			"minecraft:display_name": {
-				"value": "Architect Flint and Steel"
+				"value": "§bArchitect Flint and Steel"
 			},
 			"minecraft:block_placer": {
 				"block": "decayed:architect_fire"

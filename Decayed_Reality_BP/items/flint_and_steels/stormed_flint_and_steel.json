@@ -19,7 +19,7 @@
 			"minecraft:allow_off_hand": false,
 			"minecraft:icon": "stormed_flint_and_steel",
 			"minecraft:display_name": {
-				"value": "Stormed Flint and Steel"
+				"value": "§bStormed Flint and Steel"
 			},
 			"minecraft:block_placer": {
 				"block": "decayed:stormed_fire"
