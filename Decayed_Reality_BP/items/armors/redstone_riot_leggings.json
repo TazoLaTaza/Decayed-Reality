@@ -18,7 +18,7 @@
 			},
 			"minecraft:max_stack_size": 1,
 			"minecraft:durability": {
-				"max_durability": 272,
+				"max_durability": 693,
 				"damage_chance": {
 					"min": 60,
 					"max": 100
@@ -27,11 +27,11 @@
 			"minecraft:icon": "redstone_riot_leggings",
 			"minecraft:hover_text_color": "yellow",
 			"minecraft:wearable": {
-				"protection": 7,
+				"protection": 8,
 				"slot": "slot.armor.legs"
 			},
 			"minecraft:enchantable": {
-				"value": 10,
+				"value": 20,
 				"slot": "armor_legs"
 			}
 		}
