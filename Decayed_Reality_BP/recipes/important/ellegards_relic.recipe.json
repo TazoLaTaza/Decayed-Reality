@@ -17,7 +17,7 @@
 				"item": "minecraft:copper_ingot"
 			},
 			"R": {
-				"item": "minecraft:redstone"
+				"item": "minecraft:redstone_block"
 			}
 		},
 		"result": {

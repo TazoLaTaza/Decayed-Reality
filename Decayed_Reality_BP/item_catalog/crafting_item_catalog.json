@@ -33,7 +33,8 @@
               "decayed:withered_planks",
               "decayed:withered_stone",
               "decayed:withered_tiles",
-              "decayed:chiseled_withered_tiles"
+              "decayed:chiseled_withered_tiles",
+              "decayed:pulse"
             ]
           },
           {
@@ -105,7 +106,8 @@
               "decayed:redstone_lamp_magenta", "decayed:redstone_lamp_orange",
               "decayed:redstone_lamp_pink", "decayed:redstone_lamp_purple",
               "decayed:redstone_lamp_red", "decayed:redstone_lamp_silver",
-              "decayed:redstone_lamp_white", "decayed:redstone_lamp_yellow"
+              "decayed:redstone_lamp_white", "decayed:redstone_lamp_yellow",
+              "decayed:party_lamp"
             ]
           },
           {
@@ -241,16 +243,6 @@
         "groups" : [
           {
             "group_identifier" : {
-              "icon" : "decayed:tp_storm",
-              "name" : "decayed:itemGroup.creative_items"
-            },
-            "items" : [
-              "decayed:tp_storm", "decayed:resolve_lag",
-              "decayed:place_storm_beacon"
-            ]
-          },
-          {
-            "group_identifier" : {
               "icon" : "decayed:ivor_command_potion",
               "name" : "decayed:itemGroup.block_potions"
             },
@@ -260,6 +252,15 @@
               "decayed:ivor_invisibility_potion", "decayed:ivor_poison_potion",
               "decayed:ivor_regeneration_potion",
               "decayed:ivor_slowfall_potion", "decayed:ivor_speed_potion"
+            ]
+          },
+          {
+            "group_identifier" : {
+              "icon" : "decayed:warrior_flint_and_steel",
+              "name" : "decayed:itemGroup.enchanted_steels"
+            },
+            "items" : [
+              "decayed:warrior_flint_and_steel", "decayed:architect_flint_and_steel", "decayed:engineer_flint_and_steel", "decayed:rogue_flint_and_steel", "decayed:stormed_flint_and_steel"
             ]
           }
         ]
@@ -286,17 +287,10 @@
               "name" : "decayed:itemGroup.relics"
             },
             "items" : [
-              "decayed:amulet", "decayed:ellegards_relic",
+              "decayed:amulet", "decayed:amulet_placed", "decayed:ellegards_relic",
               "decayed:gabriels_relic", "decayed:magnus_relic",
               "decayed:sorens_relic"
             ]
-          },
-          {
-            "group_identifier" : {
-              "icon" : "decayed:formidibomb",
-              "name" : "decayed:itemGroup.explosives"
-            },
-            "items" : [ "decayed:formidibomb", "decayed:super_tnt" ]
           },
           {
             "group_identifier" : {
@@ -304,8 +298,18 @@
               "name" : "decayed:itemGroup.admin_items"
             },
             "items" : [
-              "decayed:redstone_heart", "decayed:command_block",
-              "decayed:command_block_prototype", "decayed:marilla", "decayed:blueprint"
+              "decayed:command_block", "decayed:command_block_prototype", "decayed:enchanted_command_book",
+              "decayed:formidibomb", "decayed:super_tnt", "decayed:redstone_heart", "decayed:marilla", "decayed:blueprint"
+            ]
+          },
+          {
+            "group_identifier" : {
+              "icon" : "decayed:tp_storm",
+              "name" : "decayed:itemGroup.creative_items"
+            },
+            "items" : [
+              "decayed:tp_storm", "decayed:resolve_lag",
+              "decayed:place_storm_beacon"
             ]
           }
         ]

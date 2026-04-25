@@ -1,0 +1,31 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:redstone_riot_upgrade_dupe"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"#O#",
+			"#E#",
+			"###"
+		],
+		"key": {
+			"O": {
+				"item": "decayed:redstone_riot_upgrade"
+			},
+			"#": {
+				"item": "minecraft:diamond"
+			},
+			"E": {
+				"item": "minecraft:redstone_block"
+			}
+		},
+		"result": {
+			"item": "decayed:redstone_riot_upgrade",
+			"count": 2
+		}
+	}
+}

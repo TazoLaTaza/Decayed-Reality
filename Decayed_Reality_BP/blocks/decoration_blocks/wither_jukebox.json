@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:withered_jukebox",
 			"menu_category": {
-				"category": "nature"
+				"category": "items"
 			},
 			"traits": {
 				"minecraft:placement_direction": {

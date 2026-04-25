@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:ore_pile",
 			"menu_category": {
-				"category": "nature"
+				"category": "items"
 			}
 		},
 		"components": {

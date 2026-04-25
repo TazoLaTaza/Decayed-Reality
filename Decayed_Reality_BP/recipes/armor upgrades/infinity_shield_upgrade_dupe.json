@@ -1,0 +1,31 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:infinity_shield_upgrade_dupe"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"#O#",
+			"#E#",
+			"###"
+		],
+		"key": {
+			"O": {
+				"item": "decayed:infinity_shield_upgrade"
+			},
+			"#": {
+				"item": "minecraft:diamond"
+			},
+			"E": {
+				"item": "minecraft:emerald_block"
+			}
+		},
+		"result": {
+			"item": "decayed:infinity_shield_upgrade",
+			"count": 2
+		}
+	}
+}

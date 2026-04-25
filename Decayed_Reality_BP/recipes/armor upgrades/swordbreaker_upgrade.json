@@ -1,0 +1,31 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "decayed:swordbreaker_upgrade"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"#O#",
+			"#E#",
+			"###"
+		],
+		"key": {
+			"O": {
+				"item": "minecraft:netherite_upgrade_smithing_template"
+			},
+			"#": {
+				"item": "minecraft:lapis_block"
+			},
+			"E": {
+				"item": "minecraft:iron_block"
+			}
+		},
+		"result": {
+			"item": "decayed:swordbreaker_upgrade",
+			"count": 1
+		}
+	}
+}

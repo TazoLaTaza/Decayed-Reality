@@ -3,18 +3,11 @@
 	"animations": {
 		"animation.bomb_attachable.1st": {
 			"loop": true,
+			"animation_length": 0.5,
 			"bones": {
 				"root": {
-					"rotation": [
-						-42.25489,
-						-5.05904,
-						-65.54401
-					],
-					"position": [
-						0,
-						-64,
-						-46
-					]
+					"rotation": [-42.25489, -5.05904, -65.54401],
+					"position": [0, -64, -46]
 				}
 			}
 		},
@@ -22,11 +15,7 @@
 			"loop": true,
 			"bones": {
 				"root": {
-					"position": [
-						-6,
-						10.1,
-						-6.9
-					],
+					"position": [-6, 10.1, -6.9],
 					"scale": 0.6
 				}
 			}

@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:resolve_lag",
 			"menu_category": {
-				"category": "equipment"
+				"category": "items"
 			}
 		},
 		"components": {

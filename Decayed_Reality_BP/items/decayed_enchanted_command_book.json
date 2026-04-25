@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:enchanted_command_book",
 			"menu_category": {
-				"category": "equipment"
+				"category": "items"
 			}
 		},
 		"components": {

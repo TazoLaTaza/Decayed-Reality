@@ -9,8 +9,8 @@
 		],
 		"pattern": [
 			" # ",
-			"ELR",
-			" i "
+			"EiR",
+			" L"
 		],
 		"key": {
 			"#": {
@@ -26,7 +26,7 @@
 				"item": "minecraft:redstone"
 			},
 			"i": {
-				"item": "minecraft:iron_ingot"
+				"item": "minecraft:iron_block"
 			}
 		},
 		"result": {

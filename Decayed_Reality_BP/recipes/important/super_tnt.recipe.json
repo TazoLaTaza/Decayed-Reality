@@ -8,9 +8,9 @@
 			"crafting_table"
 		],
 		"pattern": [
-			" # ",
+			"B#B",
 			"DTU",
-			" V "
+			"BVB"
 		],
 		"key": {
 			"#": {
@@ -27,6 +27,9 @@
 			},
 			"V": {
 				"item": "decayed:gabriels_relic"
+			},
+			"B": {
+				"item": "minecraft:blaze_powder"
 			}
 		},
 		"result": {

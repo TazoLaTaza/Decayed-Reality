@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:tp_storm",
 			"menu_category": {
-				"category": "equipment"
+				"category": "items"
 			}
 		},
 		"components": {
