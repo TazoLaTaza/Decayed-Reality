@@ -248,7 +248,7 @@ if (!passesVerticalGate(pLoc, dLoc)) return "none";
   let isCritical = false;
   try { isCritical = dragon.hasTag("critical_health"); } catch {}
 
-  if (scale >= 400) isCritical = true;
+  if (scale >= 5400) isCritical = true;
 
   // --- AI INTEGRATION: Music Mood ---
   const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0; // 0=Aggressive, 1=Defensive, 2=Siege

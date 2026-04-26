@@ -716,15 +716,15 @@
 				"textures": {
 					"array.day": [
 						"texture.default",
-						"texture.wither_storm_day",
+						"texture.wither_storm_growth_day",
 						"texture.dead_wither_storm_day",
-						"texture.devour_wither_storm_day"
+						"texture.devour_wither_storm_growth_day"
 					],
 					"array.night": [
 						"texture.default",
-						"texture.wither_storm_night",
+						"texture.wither_storm_growth_night",
 						"texture.dead_wither_storm_night",
-						"texture.devour_wither_storm_night"
+						"texture.devour_wither_storm_growth_night"
 					]
 				}
 			},

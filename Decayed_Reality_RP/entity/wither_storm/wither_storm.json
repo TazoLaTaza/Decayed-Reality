@@ -32,10 +32,16 @@
         "dead_wither_storm_night": "textures/entity/wither_storm_body/dead_wither_storm_night",
         "devour_reactivate": "textures/entity/wither_storm_body/devour_wither_storm_reactivate",
         "devour_pulsate": "textures/entity/wither_storm_body/devour_wither_storm_pulsate",
+
         "devour_wither_storm_day": "textures/entity/wither_storm_body/devour_wither_storm_day",
         "devour_wither_storm_night": "textures/entity/wither_storm_body/devour_wither_storm_night",
         "devour_wither_storm_day_no_emissive": "textures/entity/wither_storm_body/devour_wither_storm_day_no_emissive",
         "devour_wither_storm_night_no_emissive": "textures/entity/wither_storm_body/devour_wither_storm_night_no_emissive",
+
+        "wither_storm_growth_day": "textures/entity/wither_storm_body/wither_storm_growth_day",
+        "wither_storm_growth_night": "textures/entity/wither_storm_body/wither_storm_growth_night",
+        "devour_wither_storm_growth_day": "textures/entity/wither_storm_body/devour_wither_storm_growth_day",
+        "devour_wither_storm_growth_night": "textures/entity/wither_storm_body/devour_wither_storm_growth_night",
         "vortex": "textures/entity/wither_storm_body/vortex",
 
         "wither_storm_head_emissive": "textures/entity/wither_storm_head/wither_storm_head_emissive",
@@ -787,6 +793,7 @@
         "storm_debris_procedural": "decayed:debris_ring",
         "decay_aura": "decayed:decay_aura",
                 "wind_aura": "decayed:wind_aura",
+                                "wind_huge": "decayed:wind_huge",
         "blood_aura": "decayed:blood_aura",
         "shockwave": "decayed:storm_shockwave",
         "fall_shockwave": "decayed:explosion_shockwave",
