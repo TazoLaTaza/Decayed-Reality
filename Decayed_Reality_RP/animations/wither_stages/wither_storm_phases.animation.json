@@ -1052,14 +1052,14 @@
 			"bones": {
 				"huge_tentacles": {
 					"position": [0, "1+(0.001*v.sy)", 0],
-					"scale": ["1+(0.0005*v.sx)", "1+(0.0005*v.sy)", "1+(0.0005*v.sz)"]
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
 				},
 				"vortex_debris": {
 					"position": [0, 0, 50],
 					"scale": ["1+(0.002*v.sx)", "1+(0.002*v.sy)", "1+(0.002*v.sz)"]
 				},
 				"phase_5.5": {
-					"position": [0, "1+(1.1*v.sy)", 0],
+					"position": [0, "1+(0.3*v.sy)", 0],
 					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
 				},
 				"growth_procedural2": {
