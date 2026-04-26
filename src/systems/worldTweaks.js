@@ -359,6 +359,42 @@ world.afterEvents.entitySpawn.subscribe(ev => {
 // 5) Piston + Stone Breaker (round-robin per player)
 // ============================================================
 let pistonScanIndex=0;
+// Maintain a lightweight index of placed pistons to avoid large volume scans.
+const PISTON_TYPES = new Set(["minecraft:piston","minecraft:sticky_piston"]);
+const PISTON_INDEX = new Map(); // dimId -> Set<"x|y|z"> 
+
+function pKey(pos){ return `${Math.floor(pos.x)}|${Math.floor(pos.y)}|${Math.floor(pos.z)}`; }
+function addPistonToIndex(dim, pos){ try{ const id = dim?.id || overworld.id; let s = PISTON_INDEX.get(id); if(!s){ s = new Set(); PISTON_INDEX.set(id,s); } s.add(pKey(pos)); }catch{} }
+function removePistonFromIndex(dim, pos){ try{ const id = dim?.id || overworld.id; const s = PISTON_INDEX.get(id); if(!s) return; s.delete(pKey(pos)); if(!s.size) PISTON_INDEX.delete(id); }catch{} }
+
+// Track piston placements/removals so the index stays up-to-date.
+try{
+  world.afterEvents.playerPlaceBlock.subscribe(ev => {
+    try{
+      const { block, dimension } = ev;
+      if(!block) return;
+      if(PISTON_TYPES.has(block.typeId)) addPistonToIndex(dimension, block.location ?? block);
+    }catch{}
+  });
+}catch{}
+try{
+  world.afterEvents.playerBreakBlock.subscribe(ev => {
+    try{
+      const { block, dimension } = ev;
+      if(!block) return;
+      if(PISTON_TYPES.has(block.typeId)) removePistonFromIndex(dimension, block.location ?? block);
+    }catch{}
+  });
+}catch{}
+try{
+  world.afterEvents.explosion.subscribe(ev => {
+    try{
+      const impacted = ev.getImpactedBlocks();
+      if(!impacted || !impacted.length) return;
+      for(const b of impacted){ try{ if(b && PISTON_TYPES.has(b.typeId) && ev.dimension) removePistonFromIndex(ev.dimension, b.location ?? b); }catch{} }
+    }catch{}
+  });
+}catch{}
 system.runInterval(() => {
   if(!on("enabled",true) || !on("piston_stone_breaker.enabled",true)) return;
 
@@ -371,22 +407,47 @@ system.runInterval(() => {
   const yr=clampInt("piston_stone_breaker.y_range",2,0,16);
   const view=p.location;
 
-  for(let x=-r;x<=r;x++) for(let y=-yr;y<=yr;y++) for(let z=-r;z<=r;z++){
-    const loc={x:Math.floor(view.x+x),y:Math.floor(view.y+y),z:Math.floor(view.z+z)};
-    const block=blockAt(overworld, loc);
-    if(!block || block.typeId!=="minecraft:stone") continue;
+  // Prefer indexed pistons near the player. Falls back to a small piston-only scan if index is empty.
+  const dimId = overworld.id;
+  const pistonSet = PISTON_INDEX.get(dimId);
 
-    // If any adjacent piston piece exists -> delete the stone block.
-    const nbs=[
-      {x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},
-      {x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}
-    ];
-    for(const o of nbs){
-      const nb=blockAt(overworld, {x:loc.x+o.x,y:loc.y+o.y,z:loc.z+o.z});
-      if(nb?.typeId==="minecraft:piston" || nb?.typeId==="minecraft:sticky_piston_arm_collision"){
-        try{ block.setType(BlockTypes.get("minecraft:air")); }catch{}
-        break;
+  const nearbyPistons = [];
+  if(pistonSet && pistonSet.size){
+    for(const k of pistonSet){
+      try{
+        const [sx,sy,sz] = k.split("|").map(Number);
+        const dx = Math.abs(view.x - sx);
+        const dy = Math.abs(view.y - sy);
+        const dz = Math.abs(view.z - sz);
+        if(dx <= r && dy <= yr && dz <= r) nearbyPistons.push({x:sx,y:sy,z:sz});
+      }catch{}
+    }
+  } else {
+    // Fallback: discover pistons in the player's area (only piston detection, cheaper than full stone scan)
+    for(let x=-r;x<=r;x++) for(let y=-yr;y<=yr;y++) for(let z=-r;z<=r;z++){
+      const loc={x:Math.floor(view.x+x),y:Math.floor(view.y+y),z:Math.floor(view.z+z)};
+      const b = blockAt(overworld, loc);
+      if(!b) continue;
+      if(PISTON_TYPES.has(b.typeId)){
+        nearbyPistons.push(loc);
+        addPistonToIndex(overworld, loc);
       }
+    }
+  }
+
+  if(!nearbyPistons.length) return;
+
+  const neighbors=[
+    {x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},
+    {x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}
+  ];
+
+  for(const pist of nearbyPistons){
+    for(const o of neighbors){
+      const stonePos = { x: pist.x + o.x, y: pist.y + o.y, z: pist.z + o.z };
+      const block = blockAt(overworld, stonePos);
+      if(!block || block.typeId !== "minecraft:stone") continue;
+      try{ block.setType(BlockTypes.get("minecraft:air")); }catch{}
     }
   }
 }, clampInt("piston_stone_breaker.interval",10,1,200));
