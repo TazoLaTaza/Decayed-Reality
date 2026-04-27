@@ -141,6 +141,16 @@
 					"effect": "storm_debris_vertex",
 					"locator": "command_block "
 				},
+				"1.0": [
+					{
+						"effect": "wind_huge",
+						"locator": "command_block "
+					},
+					{
+						"effect": "decay_aura",
+						"locator": "command_block "
+					}
+				],
 				"1.7917": {
 					"effect": "decay_aura",
 					"locator": "command_block "
@@ -149,6 +159,16 @@
 					"effect": "decay_aura",
 					"locator": "command_block "
 				},
+				"17.5": [
+					{
+						"effect": "wind_huge",
+						"locator": "command_block "
+					},
+					{
+						"effect": "decay_aura",
+						"locator": "command_block "
+					}
+				],
 				"21.4167": {
 					"effect": "decay_aura",
 					"locator": "command_block "
