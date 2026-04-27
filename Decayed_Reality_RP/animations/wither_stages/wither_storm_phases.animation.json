@@ -1194,22 +1194,6 @@
 					"position": [-84, -51, 0],
 					"scale": 0.05
 				}
-			},
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "wind_huge",
-						"locator": "command_block "
-					},
-					{
-						"effect": "decay_aura",
-						"locator": "command_block "
-					}
-				],
-				"1.75": {
-					"effect": "decay_aura",
-					"locator": "command_block "
-				}
 			}
 		},
 		"animation.wither_storm.phase_procedural_vfx": {

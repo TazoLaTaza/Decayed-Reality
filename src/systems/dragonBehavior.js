@@ -3,72 +3,98 @@ import "./severedOrbit.js";
 import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
 
-const STORM_REGEN_INTERVAL = 180;
-const STORM_REGEN_AMOUNT = 5;
+// --- Timing / housekeeping ---
+// How often the storm heals (ticks) and how much health it regains
+const STORM_REGEN_INTERVAL = 180; // ticks between regen steps (~9s)
+const STORM_REGEN_AMOUNT = 5; // health regained per regen step
 
-const TICK_INTERVAL = 1;
-const TARGET_REFRESH_TICKS = 20;
-const AMULET_SCAN_TICKS = 20;
+// Core loop ticks
+const TICK_INTERVAL = 1; // main AI tick interval
+const TARGET_REFRESH_TICKS = 120; // how often targets are recalculated
+const AMULET_SCAN_TICKS = 140; // how often player amulet scan runs
 
+// --- Sensing & grouping ---
+// Maximum distance the storm will 'sniff' for sound/events
 const SNIFF_RADIUS = 1500;
 const SNIFF_RADIUS_SQ = SNIFF_RADIUS * SNIFF_RADIUS;
+// Distance threshold to consider players part of the same group
 const GROUP_LINK_DISTANCE = 36;
 const GROUP_LINK_D2 = GROUP_LINK_DISTANCE * GROUP_LINK_DISTANCE;
 
-const ORBIT_TRIGGER_DISTANCE = 50;
-const PURSUE_STOP_DISTANCE = 30; 
-const DISENGAGE_DISTANCE = 10;
-const DISENGAGE_RELEASE_DISTANCE = 16;
-const DISENGAGE_TICKS = 80;
-const SNIFF_RADIUS_START = 72;
-const SNIFF_RADIUS_MIN = ORBIT_TRIGGER_DISTANCE + 4;
-const SNIFF_TIGHTEN_PER_TICK = 0.15; //test
-const SNIFF_ORBIT_SPEED = 0.71; //test
-const SNIFF_RADIAL_CORR = 0.065;
-const DISTRACT_AREA_RADIUS = 34;
-const SNIFF_PLAYER_AHEAD = 32;
+// Spatial thresholds
+const ORBIT_TRIGGER_DISTANCE = 50; // distance at which storm switches from approach to orbit
+const PURSUE_STOP_DISTANCE = 60; // when pursuing, stop/slow when within this (doubled per request)
+const DISENGAGE_DISTANCE = 10; // immediate distance to force an away maneuver
+const DISENGAGE_RELEASE_DISTANCE = 16; // distance to finish disengage
+const DISENGAGE_TICKS = 80; // ticks spent in disengage
+// sniff/orbit radius settings
+const SNIFF_RADIUS_START = 72; // initial sniff orbit radius
+const SNIFF_RADIUS_MIN = ORBIT_TRIGGER_DISTANCE + 4; // tightest sniff radius
+const SNIFF_TIGHTEN_PER_TICK = 0.15; // how quickly sniff radius tightens per tick
+const SNIFF_ORBIT_SPEED = 0.71; // angular speed around the anchor while sniffing
+const SNIFF_RADIAL_CORR = 0.065; // radial correction strength when off-radius
+const DISTRACT_AREA_RADIUS = 34; // hold-area radius for distractions
+const SNIFF_PLAYER_AHEAD = 32; // distance ahead of player to aim sniff anchor
 
-const ROAM_SPEED = 0.07;
-const APPROACH_SPEED = 0.30;
-const ORBIT_SPEED = 0.10;
-const PURSUE_SPEED = 0.26;
-const DISENGAGE_SPEED = 0.14;
+// --- Movement speeds (blocks/tick-ish) ---
+const ROAM_SPEED = 0.07; // slow wandering speed
+const APPROACH_SPEED = 0.30; // approach/approach-like speed
+const ORBIT_SPEED = 0.10; // nominal orbiting lateral speed
+const PURSUE_SPEED = 0.26; // base pursuit speed
+const DISENGAGE_SPEED = 0.14; // speed when fleeing/disengaging
 
+// Slow down when near players (makes storm more manageable close-up)
 const SLOWDOWN_NEAR_DISTANCE = 120;
-const MIN_NEAR_SPEED_SCALE = 0.62;
+const MIN_NEAR_SPEED_SCALE = 0.06; // minimum fraction of speed when very near
 
+// Orbit radius bounds and tightening speed
 const ORBIT_RADIUS_MAX = 30;
 const ORBIT_RADIUS_MIN = 20;
-const ORBIT_TIGHTEN_PER_TICK = 0.152;
+const ORBIT_TIGHTEN_PER_TICK = 0.152; // how quickly orbit radius tightens per tick
 
+// Vertical hover offsets depending on behavior
 const HOVER_APPROACH = 10;
 const HOVER_ORBIT = 12;
 const HOVER_PURSUE = 8;
 
-const BASE_TURN_SPEED = 0.45;
-const MOTION_LERP = 0.14;
-const VERTICAL_LERP = 0.14;
-const MAX_VERTICAL_STEP = 0.28;
+// Turning and smoothing
+const BASE_TURN_SPEED = 0.45; // default yaw step speed (degrees per tick)
+const MOTION_LERP = 0.14; // horizontal motion smoothing
+const VERTICAL_LERP = 0.14; // vertical motion smoothing
+const MAX_VERTICAL_STEP = 0.28; // max vertical velocity change per tick
 // Facing and orbit tuning
-const SNIFF_FACE_TURN_SPEED = 0.28; // slower yaw step when sniffing/orbiting
-const LOOK_AHEAD_DISTANCE = 8; // how far ahead to look along tangent
-const ORBIT_ANGLE_JITTER = 0.38; // radians of angular jitter for more organic circling
-const ORBIT_RADIUS_JITTER = 2.4; // blocks of radius jitter
+// Facing / orbit aesthetic tuning
+const SNIFF_FACE_TURN_SPEED = 0.28; // yaw speed to use while sniffing/orbiting (slower)
+const LOOK_AHEAD_DISTANCE = 8; // look-ahead distance along orbit tangent for facing
+const ORBIT_ANGLE_JITTER = 0.38; // tangent angle jitter magnitude for organic circling
+const ORBIT_RADIUS_JITTER = 2.4; // radius jitter (blocks) for organic circling
+// occasional 'pass through' behavior while sniffing/orbiting
+const SNIFF_PASS_CHANCE = 0.12; // chance per roll to initiate a short pass
+const SNIFF_PASS_COOLDOWN_MIN = 80; // min ticks between roll windows
+const SNIFF_PASS_COOLDOWN_MAX = 260; // added random jitter
+const SNIFF_PASS_DURATION_MIN = 36; // ticks a pass lasts (min)
+const SNIFF_PASS_DURATION_MAX = 80; // ticks a pass lasts (max)
 
-const DISTRACTION_ROLL_MIN = 120;
-const DISTRACTION_ROLL_JITTER = 220;
-const DISTRACTION_CHANCE = 0.06;
-const DISTRACTION_DURATION = 12 * 20;
-const DISTRACTION_FORCE_TICKS = 20 * 180;
+// Speed ramping and drift safety
+const SPEED_RAMP_FACTOR = 0.06; // how quickly the storm speed eases toward the target speed (0..1)
+const MAX_DRIFT_FACTOR = 3.5; // safety factor: max allowed multiple of orbit radius before correction
 
-const NOISE_CAP = 600;
-const NOISE_DECAY_PER_TICK = 0.04;
-const NOISE_TRIGGER_SCALE = 80;
-const NOISE_MIN_TO_TRIGGER = 4;
-const NOISE_TRIGGER_MIN_CHANCE = 0.03;
-const NOISE_TRIGGER_MAX_CHANCE = 0.65;
-const NOISE_CHASE_TICKS = 60 * 20;
-const NOISE_AFTER_TRIGGER_FACTOR = 0.45;
+// Distraction mechanics (random redirection toward other players/areas)
+const DISTRACTION_ROLL_MIN = 120; // minimum ticks between distraction roll windows
+const DISTRACTION_ROLL_JITTER = 220; // added random jitter to roll interval
+const DISTRACTION_CHANCE = 0.06; // chance to pick a distraction in roll window
+const DISTRACTION_DURATION = 12 * 20; // ticks the storm stays distracted
+const DISTRACTION_FORCE_TICKS = 20 * 180; // force distraction cooldown interval
+
+// --- Noise / audio sensing ---
+const NOISE_CAP = 600; // max stored noise value
+const NOISE_DECAY_PER_TICK = 0.01; // passive decay of noise each tick
+const NOISE_TRIGGER_SCALE = 80; // divisor used to compute trigger chance from noise
+const NOISE_MIN_TO_TRIGGER = 4; // minimum noise required to consider triggering
+const NOISE_TRIGGER_MIN_CHANCE = 0.03; // min trigger probability
+const NOISE_TRIGGER_MAX_CHANCE = 0.65; // max trigger probability
+const NOISE_CHASE_TICKS = 60 * 20; // length of noise-induced chase
+const NOISE_AFTER_TRIGGER_FACTOR = 0.45; // how much noise remains after triggering
 
 // Noise-based pursuit tuning
 const NOISE_PURSUIT_THRESHOLD = 400; // below -> always sniff; above -> pursue
@@ -76,13 +102,13 @@ const NOISE_PURSUIT_MAX_REF = 600; // noise value at which pursuit speed reaches
 const MAX_PURSUIT_SPEED = 0.45; // top speed when noise is very high
 
 const NOISE_GAIN_EXPLOSION = 38;
-const NOISE_GAIN_FIREWORK = 8;
+const NOISE_GAIN_FIREWORK = 88;
 const NOISE_GAIN_MOB_DEATH = 6;
 const NOISE_GAIN_PLAYER_DEATH = 18;
-const NOISE_GAIN_SCRIPTED = 20;
+const NOISE_GAIN_SCRIPTED = 4;
 
 // radius used by world events to add noise (smaller than full sniff radius)
-const NOISE_EVENT_RADIUS = 90;
+const NOISE_EVENT_RADIUS = 60;
 
 const ENABLE_AWARENESS_FOG = true;
 const AWARENESS_FOG_ID = "decayed:storm_awareness";
@@ -370,31 +396,7 @@ function pickAmuletTarget(dragon, playersInDim, groups) {
 
   const carriers = playersInDim.filter((p) => amuletPlayers.has(p.id));
   if (carriers.length) {
-    let bestCarrierGroup = null;
-    for (const g of groups) {
-      let hasCarrier = false;
-      for (const p of g.players) {
-        if (amuletPlayers.has(p.id)) {
-          hasCarrier = true;
-          break;
-        }
-      }
-      if (!hasCarrier) continue;
-
-      if (!bestCarrierGroup) {
-        bestCarrierGroup = g;
-        continue;
-      }
-
-      const d2 = distSqXZ(dragon.location, g.centroid);
-      const bestD2 = distSqXZ(dragon.location, bestCarrierGroup.centroid);
-      if (g.size > bestCarrierGroup.size || (g.size === bestCarrierGroup.size && d2 < bestD2)) {
-        bestCarrierGroup = g;
-      }
-    }
-
-    if (bestCarrierGroup) return asGroupTarget(bestCarrierGroup, "amulet_group", true);
-
+    // Prefer the nearest player carrying an amulet (ignore other groups)
     let nearestCarrier = null;
     let bestD2 = Infinity;
     for (const p of carriers) {
@@ -675,6 +677,13 @@ function getStormState(dragon) {
     debugForceUntil: 0,
     baseHoverY: dragon.location.y,
     mode: "roam",
+    smoothedSpeed: 0,
+    orbitPattern: null,
+    lastOrbitPatternTick: 0,
+    // sniff-pass scheduling/state: occasional short passes across the anchor/player
+    nextSniffPassRoll: system.currentTick + Math.floor(Math.random() * 140),
+    sniffPassUntil: 0,
+    sniffPassTarget: null,
   };
 
   stormStates.set(dragon.id, st);
@@ -742,14 +751,19 @@ function addNoiseAtLocation(dimension, location, amount, radius = NOISE_EVENT_RA
   for (const dragon of dragons) {
     if (!isManagedStormDragon(dragon)) continue;
     if (dragon.dimension.id !== dimension.id) continue;
-    if (distSqXZ(dragon.location, location) > radiusSq) continue;
-    addNoiseToStorm(dragon, amount);
+    const d2 = distSqXZ(dragon.location, location);
+    if (d2 > radiusSq) continue;
+    const dist = Math.sqrt(d2);
+    // attenuate noise by distance (linear falloff)
+    const scale = clamp(1 - dist / effectiveRadius, 0, 1);
+    const addAmt = amount * scale;
+    if (addAmt > 0) addNoiseToStorm(dragon, addAmt);
   }
 }
 
 function parseNoiseMessage(message) {
   const raw = String(message ?? "").trim();
-  if (!raw) return { amount: NOISE_GAIN_SCRIPTED, radius: SNIFF_RADIUS };
+  if (!raw) return { amount: NOISE_GAIN_SCRIPTED, radius: NOISE_EVENT_RADIUS };
 
   const parts = raw.split(/\s+/);
   const amount = Number(parts[0]);
@@ -757,7 +771,7 @@ function parseNoiseMessage(message) {
 
   return {
     amount: Number.isFinite(amount) ? amount : NOISE_GAIN_SCRIPTED,
-    radius: Number.isFinite(radius) ? clamp(radius, 20, SNIFF_RADIUS) : SNIFF_RADIUS,
+    radius: Number.isFinite(radius) ? clamp(radius, 20, SNIFF_RADIUS) : NOISE_EVENT_RADIUS,
   };
 }
 
@@ -866,7 +880,7 @@ function readStormDebug(sourceEntity) {
   }
 }
 
-function applyMovement(dragon, state, desired, desiredY, targetAnchor, turnSpeed) {
+function applyMovement(dragon, state, desired, desiredY, targetAnchor, turnSpeed, disableBias) {
   const loc = dragon.location;
   const rot = dragon.getRotation();
 
@@ -884,7 +898,8 @@ function applyMovement(dragon, state, desired, desiredY, targetAnchor, turnSpeed
 
   const baseYaw = yawToTarget(loc, lookPoint);
   const turnBoost = clamp(StormAI.alertness ?? 0, 0, 3) * 0.18;
-  const bias = StormAI.currentRotationBias ?? 0;
+  let bias = StormAI.currentRotationBias ?? 0;
+  if (disableBias) bias = 0; // allow caller to disable small left/right facing bias (used for pursue)
   const useTurn = (typeof turnSpeed === "number" ? turnSpeed : BASE_TURN_SPEED) + turnBoost;
   const newYaw = stepYaw(rot.y, baseYaw + bias, useTurn);
 
@@ -1002,6 +1017,10 @@ function updateStormMovement(dragon, state, target) {
           SNIFF_RADIUS_MIN + 4,
           SNIFF_RADIUS_START
         );
+        // pick an orbit pattern for more organic behavior: 'clockwise', 'diagonal', 'tight'
+        const pr = Math.random();
+        state.orbitPattern = pr < 0.6 ? "clockwise" : pr < 0.9 ? "diagonal" : "tight";
+        state.lastOrbitPatternTick = tick;
       }
 
       if (isDistractedArea) {
@@ -1025,23 +1044,68 @@ function updateStormMovement(dragon, state, target) {
       const rnx = rx / rLen;
       const rnz = rz / rLen;
 
-      const tx = -rnz * state.orbitDir;
-      const tz = rnx * state.orbitDir;
+      let tx = -rnz * state.orbitDir;
+      let tz = rnx * state.orbitDir;
+      // pattern adjustments (diagonal rotates tangent, tight increases radial pull)
+      let patternRadialStrength = 1;
+      if (state.orbitPattern === "diagonal") {
+        const sign = Math.random() < 0.5 ? 1 : -1;
+        const rp = rotate2(tx, tz, sign * Math.PI / 4);
+        tx = rp.x; tz = rp.z;
+      } else if (state.orbitPattern === "tight") {
+        patternRadialStrength = 1.6;
+      }
       tangent = { x: tx, z: tz };
 
       const radialErr = rLen - desiredRadius;
-      const radialCorr = clamp(-radialErr * SNIFF_RADIAL_CORR, -0.24, 0.24);
+      const radialCorr = clamp(-radialErr * SNIFF_RADIAL_CORR * patternRadialStrength, -0.24, 0.24);
 
       const sniffVec = normalize2(
         tx * SNIFF_ORBIT_SPEED + rnx * radialCorr + organic.x * 0.035,
         tz * SNIFF_ORBIT_SPEED + rnz * radialCorr + organic.z * 0.035
       );
 
-      desiredDir = sniffVec;
-      const farScale = clamp(rLen / Math.max(1, desiredRadius), 0.9, 1.35);
-      desiredSpeed = (isDistractedArea ? ROAM_SPEED * 1.2 : APPROACH_SPEED) * nearScale * farScale;
-      desiredY = anchor.y + HOVER_ORBIT + Math.sin(tick * 0.028 + state.seedB * 8) * 1.6;
-      state.orbitRadius = clamp(desiredRadius, ORBIT_RADIUS_MIN, ORBIT_RADIUS_MAX);
+      // sniff "pass through" behavior: occasionally make a short approach/cross toward the anchor/player
+      if (!state.nextSniffPassRoll) state.nextSniffPassRoll = tick + 20 + Math.floor(Math.random() * 120);
+
+      if (state.sniffPassUntil > tick && state.sniffPassTarget) {
+        const pdx = state.sniffPassTarget.x - loc.x;
+        const pdz = state.sniffPassTarget.z - loc.z;
+        const pDist = Math.hypot(pdx, pdz) || 1;
+        desiredDir = { x: pdx / pDist, z: pdz / pDist };
+        desiredSpeed = APPROACH_SPEED * nearScale * 1.12;
+        desiredY = (state.sniffPassTarget.y ?? anchor.y) + HOVER_PURSUE;
+        if (pDist < 3) state.sniffPassUntil = 0;
+      } else {
+        if (tick >= state.nextSniffPassRoll) {
+          state.nextSniffPassRoll =
+            tick + SNIFF_PASS_COOLDOWN_MIN + Math.floor(Math.random() * (SNIFF_PASS_COOLDOWN_MAX - SNIFF_PASS_COOLDOWN_MIN));
+          if (Math.random() < SNIFF_PASS_CHANCE) {
+            // pick a pass target near the player/anchor (small lateral offset)
+            if (target.entity?.isValid?.()) {
+              const p = target.entity;
+              const toP = normalize2(p.location.x - loc.x, p.location.z - loc.z);
+              const angleOff = (Math.random() - 0.5) * Math.PI * 0.45;
+              const ro = rotate2(toP.x, toP.z, angleOff);
+              state.sniffPassTarget = { x: p.location.x + ro.x * 2.5, y: p.location.y, z: p.location.z + ro.z * 2.5 };
+            } else {
+              const toA = normalize2(anchor.x - loc.x, anchor.z - loc.z);
+              const angleOff = (Math.random() - 0.5) * Math.PI * 0.45;
+              const ro = rotate2(toA.x, toA.z, angleOff);
+              state.sniffPassTarget = { x: anchor.x + ro.x * 2.5, y: anchor.y, z: anchor.z + ro.z * 2.5 };
+            }
+            state.sniffPassUntil =
+              tick + SNIFF_PASS_DURATION_MIN + Math.floor(Math.random() * (SNIFF_PASS_DURATION_MAX - SNIFF_PASS_DURATION_MIN + 1));
+          }
+        }
+
+        // normal sniff orbit behavior
+        desiredDir = sniffVec;
+        const farScale = clamp(rLen / Math.max(1, desiredRadius), 0.9, 1.35);
+        desiredSpeed = (isDistractedArea ? ROAM_SPEED * 1.2 : APPROACH_SPEED) * nearScale * farScale;
+        desiredY = anchor.y + HOVER_ORBIT + Math.sin(tick * 0.028 + state.seedB * 8) * 1.6;
+        state.orbitRadius = clamp(desiredRadius, ORBIT_RADIUS_MIN, ORBIT_RADIUS_MAX);
+      }
     } else {
       mode = "orbit";
 
@@ -1065,12 +1129,20 @@ function updateStormMovement(dragon, state, target) {
       const rnx = rx / rLen;
       const rnz = rz / rLen;
 
-      const tx = -rnz * state.orbitDir;
-      const tz = rnx * state.orbitDir;
+      let tx = -rnz * state.orbitDir;
+      let tz = rnx * state.orbitDir;
+      let patternRadialStrength2 = 1;
+      if (state.orbitPattern === "diagonal") {
+        const sign2 = Math.random() < 0.5 ? 1 : -1;
+        const rp2 = rotate2(tx, tz, sign2 * Math.PI / 4);
+        tx = rp2.x; tz = rp2.z;
+      } else if (state.orbitPattern === "tight") {
+        patternRadialStrength2 = 1.6;
+      }
       tangent = { x: tx, z: tz };
 
       const radialErr = rLen - state.orbitRadius;
-      const radialCorr = clamp(-radialErr * 0.07, -0.26, 0.26);
+      const radialCorr = clamp(-radialErr * 0.07 * patternRadialStrength2, -0.26, 0.26);
 
       const orbitVec = normalize2(
         tx * ORBIT_SPEED + rnx * radialCorr + organic.x * 0.05,
@@ -1095,26 +1167,63 @@ function updateStormMovement(dragon, state, target) {
     try {
       const tNoise = valueNoise2(loc.x * 0.03 + tick * 0.006, loc.z * 0.03 + tick * 0.006, state.seedA + 7);
       const jitterAngle = tNoise * ORBIT_ANGLE_JITTER;
-      const rotated = rotate2(tangent.x, tangent.z, jitterAngle);
-      const rv = normalize2(rotated.x, rotated.z);
 
       const rNoise = valueNoise2(loc.x * 0.05 + tick * 0.01, loc.z * 0.05 + tick * 0.01, state.seedB + 13);
       const radiusJ = rNoise * ORBIT_RADIUS_JITTER;
 
       const lookAhead = Math.max(LOOK_AHEAD_DISTANCE, Math.abs(radiusJ) + LOOK_AHEAD_DISTANCE);
-      lookTarget = { x: loc.x + rv.x * lookAhead, y: loc.y + 0.5, z: loc.z + rv.z * lookAhead };
+
+      // For diagonal orbit patterns or active sniff-passes, face the actual movement direction
+      let faceVec;
+      if (state.sniffPassUntil > tick || state.orbitPattern === "diagonal") {
+        faceVec = normalize2(desiredDir.x, desiredDir.z);
+      } else {
+        const rotated = rotate2(tangent.x, tangent.z, jitterAngle);
+        faceVec = normalize2(rotated.x, rotated.z);
+      }
+
+      lookTarget = { x: loc.x + faceVec.x * lookAhead, y: loc.y + 0.5, z: loc.z + faceVec.z * lookAhead };
       turnSpeed = SNIFF_FACE_TURN_SPEED;
     } catch {}
   }
 
+  // safety: prevent storm drifting too far from its anchor (restore/approach if it does)
+  if (anchor) {
+    const dxA = loc.x - anchor.x;
+    const dzA = loc.z - anchor.z;
+    const curR = Math.hypot(dxA, dzA) || 1;
+    const orbitRef = mode === "orbit" ? Math.max(1, state.orbitRadius) : Math.max(1, state.sniffRadius);
+    const allowed = orbitRef * MAX_DRIFT_FACTOR;
+    if (curR > allowed || curR > SNIFF_RADIUS * 0.8) {
+      desiredDir = normalize2(anchor.x - loc.x, anchor.z - loc.z);
+      desiredSpeed = APPROACH_SPEED * nearScale;
+    }
+  }
+
   const desired = normalize3(desiredDir.x, 0, desiredDir.z);
+
+  // progressive speed ramping (smooth increase/decrease)
+  const targetSpeed = desiredSpeed;
+  const smoothed = lerp(state.smoothedSpeed ?? targetSpeed, targetSpeed, SPEED_RAMP_FACTOR);
+  state.smoothedSpeed = smoothed;
+
+  // pursue: slower facing and disable small left/right bias
+  let disableBias = false;
+  if (mode === "pursue") {
+    turnSpeed = (typeof turnSpeed === "number" ? turnSpeed : BASE_TURN_SPEED) * 0.25;
+    disableBias = true;
+  }
+
+  const finalVel = { x: desired.x * state.smoothedSpeed, z: desired.z * state.smoothedSpeed };
+
   applyMovement(
     dragon,
     state,
-    { x: desired.x * desiredSpeed, z: desired.z * desiredSpeed },
+    finalVel,
     desiredY,
     lookTarget,
-    turnSpeed
+    turnSpeed,
+    disableBias
   );
 }
 
