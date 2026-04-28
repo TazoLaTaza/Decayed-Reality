@@ -42,6 +42,7 @@ import "./systems/worldTweaks";
 import "./systems/dragonBehavior";
 import "./systems/clusterSpawn";
 import "./systems/stormAI";
+import "./systems/dynamicFlightStorm";
 
 import { fixStormDistance } from "./respawn"
 
