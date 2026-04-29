@@ -24,7 +24,7 @@ const IGNORED = new Set([
 // Soft-slow pull:
 const BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
 const BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb", "minecraft:player"];
-const BEAM_PULL_SLOW_FACTOR = 0.3;
+const BEAM_PULL_SLOW_FACTOR = 0.6;
 function beamEntitySlowFactor(ent) {
   if (!ent) return 1;
   try {

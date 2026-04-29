@@ -13,16 +13,16 @@ const DEBUG_TICKS = 10;
 const SNIFF_RADIUS = 4200;
 const MERGE_RADIUS = 12;
 const MERGE_RADIUS_STRICT = 10;
-const MAX_NODES_TOTAL = 10;
+const MAX_NODES_TOTAL = 20;
 const NODE_TTL = 20 * 30;
 const LOST_TTL = NODE_TTL;
 const FIREWORK_TTL = NODE_TTL;
-const GLOBAL_NODE_THROTTLE_TICKS = 20 * 10;
+const GLOBAL_NODE_THROTTLE_TICKS = 20 * 10; //node cooldown
 const SNIFF_START_DISTANCE = 2000;
 const TRAVEL_START_DISTANCE = 2200;
-const CHASE_TRIGGER_DISTANCE = 50;
+const CHASE_TRIGGER_DISTANCE = 30;
 const CHASE_TRIGGER_NOISE = 200;
-const CHASE_MIN_TICKS = 20 * 15;
+const CHASE_MIN_TICKS = 20 * 20;
 const CHASE_TIMEOUT_TICKS = 20 * 60;
 const CHASE_RELEASE_DISTANCE = 120;
 const CHASE_RELEASE_NOISE = 110;
@@ -31,7 +31,7 @@ const CHASE_COOLDOWN_MIN_TICKS = 20 * 15;
 const CHASE_COOLDOWN_MAX_TICKS = 20 * 30;
 const PLAYER_NOISE_MAX = 600;
 const PLAYER_SCENT_MAX = 600;
-const NOISE_DECAY_PER_SECOND = 0.5;
+const NOISE_DECAY_PER_SECOND = 1.5;
 const NOISE_DECAY_PER_SAMPLE = (NOISE_DECAY_PER_SECOND * PLAYER_SAMPLE_TICKS) / 20;
 const GROUP_LINK_DISTANCE = 32;
 const SNAP_DISTANCE = 48;
@@ -70,19 +70,19 @@ const MIN_NEAR_SCALE = 0.78;
 const AMULET_SCAN_MIN_TICKS = 20;
 const AMULET_SCAN_MAX_TICKS = 40;
 const HIGH_NOISE_NODE_COOLDOWN_MIN = 20 * 40;
-const HIGH_NOISE_NODE_COOLDOWN_MAX = 20 * 80;
+const HIGH_NOISE_NODE_COOLDOWN_MAX = 20 * 80; //node cooldowns, higher> more time
 const DISTRACTION_MIN_TICKS = 20 * 15;
 const DISTRACTION_MAX_TICKS = 20 * 300;
-const DISTRACTION_COOLDOWN_MIN = 20 * 30;
-const DISTRACTION_COOLDOWN_MAX = 20 * 120;
+const DISTRACTION_COOLDOWN_MIN = 20 * 530;
+const DISTRACTION_COOLDOWN_MAX = 20 * 1120;
 const OVERLAY_TAG = "storm_debug_overlay";
 const FIREWORK_ID = "minecraft:fireworks_rocket";
 const AMULET_ID = "decayed:amulet";
 
 const SPEED = {
-  roam: 0.085,
-  sniff: 20.31,
-  chase: 0.152,
+  roam: 0.25,
+  sniff: 0.25,
+  chase: 0.352,
   travel: 0.13,
   fixated: 0.12,
   lost: 0.09,
@@ -92,7 +92,7 @@ const SPEED = {
 
 const TURN = {
   roam: 0.18,
-  sniff: 0.36,
+  sniff: 0.46,
   chase: 0.4,
   travel: 0.24,
   fixated: 0.34,

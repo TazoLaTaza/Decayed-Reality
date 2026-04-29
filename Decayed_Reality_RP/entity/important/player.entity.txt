@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.0",
+  "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
       "identifier": "minecraft:player",
@@ -27,7 +27,7 @@
       "geometry": {
         "default": "geometry.humanoid.custom",
         "cape": "geometry.cape",
-        "skybox_dome": "geometry.skybox"
+        "skybox_dome": "geometry.skybox_dome"
       },
       "scripts": {
         "scale": "0.9375",
@@ -52,7 +52,7 @@
         ],
         "animate": [
           "root",
-          "skybox_fades"
+          "player_skybox_fades"
         ],
         "variables": {
           "variable.fp_melee_spear_use_attachable_rotation_z": "public",
@@ -65,6 +65,10 @@
         "should_update_effects_offscreen": "1.0"
       },
       "animations": {
+        
+        "player_skybox_fades": "controller.animation.player_skybox_fades",
+        "fade_in": "animation.skybox.fade_in",
+				"fade_out": "animation.skybox.fade_out",
         "root": "controller.animation.player.root",
         "base_controller": "controller.animation.player.base",
         "hudplayer": "controller.animation.player.hudplayer",
@@ -136,14 +140,10 @@
         "third_person_melee_spear_use": "animation.humanoid.melee_spear_use",
         "third_person_melee_spear_hold": "animation.humanoid.melee_spear_hold",
         "third_person_melee_spear_attack": "animation.player.melee_spear_attack",
-        "third_person_melee_spear_controller": "controller.animation.player.melee_spear",
-
-        "skybox_fades": "controller.animation.skybox_fades",
-        "fade_in": "animation.skybox.fade_in",
-				"fade_out": "animation.skybox.fade_out"
+        "third_person_melee_spear_controller": "controller.animation.player.melee_spear"
       },
       "render_controllers": [
-          "controller.render.wither_storm_skyboxes",
+         "controller.render.player_skyboxes",
         {
           "controller.render.player.first_person_spectator": "variable.is_first_person && query.is_spectator"
         },

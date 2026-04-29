@@ -6,12 +6,30 @@
 				"textures": {
 					"array.phases": [
 						"texture.skybox_4.0", //phase 4
+						"texture.skybox_4.0", //phase 4.1
+					    "texture.skybox_4.0", //phase 4.2
+					    "texture.skybox_4.0", //phase 4.3
 			            "texture.skybox_4.5", //phase 4.4
+						"texture.skybox_4.5", //phase 4.5
 						"texture.skybox_5.0", //phase 5.0
+						"texture.skybox_5.0", //phase 5.1 
+						"texture.skybox_5.0", //phase 5.2 
+						"texture.skybox_5.3", //phase 5.3
+						"texture.skybox_5.3", //phase 5.4
 						"texture.skybox_5.5", //phase 5.5
 					    "texture.skybox_fake_death", //fake death, main body
+					    "texture.skybox_fake_death", //fake death, severed left
+					    "texture.skybox_fake_death", //fake death, severed right
 					    "texture.skybox_devour_1.0", //devour phase 1.0
-					    "texture.skybox_devour_7.0", //devour phase 7.0
+					    "texture.skybox_devour_1.0", //devour phase 2.0
+					    "texture.skybox_devour_1.0", //devour phase 3.0
+					    "texture.skybox_devour_1.0", //devour phase 4.0
+					    "texture.skybox_devour_1.0", //devour phase 5.0
+					    "texture.skybox_devour_7.0", //devour phase 6.0
+					    "texture.skybox_devour_7.0" //devour phase 7.0
+
+					],
+					"array.procedural": [
 						"texture.skybox_5.5_procedural" //phase 5.5 & procedural enabled
 					]
 				}
@@ -19,7 +37,7 @@
 			"geometry": "geometry.skybox_dome",
 			"part_visibility": [
 				{
-					"*": "query.variant>=1"
+					"*": "true"
 				}
 			],
 			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
@@ -29,7 +47,7 @@
 				}
 			],
 			"textures": [
-				"array.phases[query.variant]"
+				"( query.skin_id>=1 || (query.is_stunned&&query.skin_id==1) ) ? array.phases[query.variant]:array.procedural[query.variant]"
 			],
 			"overlay_color": {
 				"r": 1,

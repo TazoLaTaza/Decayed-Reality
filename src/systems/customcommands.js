@@ -116,3 +116,4 @@ system.afterEvents.scriptEventReceive.subscribe(async ev=>{
     p.sendMessage(`${status} §7(${groupName}:${alias}, ${ran} cmd${ran===1?"":"s"})`);
   }catch{}
 });
+

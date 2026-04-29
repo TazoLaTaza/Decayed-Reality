@@ -218,16 +218,16 @@
 				}
 			}
 		},
-		"controller.animation.skybox_fades": {
+		"controller.animation.storm_skybox_fades": {
 			"initial_state": "fade_in",
-			"states": {
+			"states": {		
 				"fade_in": {
 					"animations": [
 						"fade_in"
 					],
 					"transitions": [
 						{
-							"fade_out": "query.camera_distance_range_lerp(155,170)>0.002"
+							"fade_out": "query.all_animations_finished"
 						}
 					]
 				},
@@ -237,7 +237,42 @@
 					],
 					"transitions": [
 						{
-							"fade_in": "query.camera_distance_range_lerp(155,170)<0.001"
+							"fade_in": "query.all_animations_finished"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.player_skybox_fades": {
+			"initial_state": "fade_system",
+			"states": {
+			"fade_system": {
+					"transitions": [
+						{
+							"fade_in": "query.variant>1"
+						},
+						{
+							"fade_out": "query.variant<1"
+						}
+					]
+				},			
+				"fade_in": {
+					"animations": [
+						"fade_in"
+					],
+					"transitions": [
+						{
+							"fade_out": "query.variant<1"
+						}
+					]
+				},
+				"fade_out": {
+					"animations": [
+						"fade_out"
+					],
+					"transitions": [
+						{
+							"fade_in": "query.variant>1"
 						}
 					]
 				}

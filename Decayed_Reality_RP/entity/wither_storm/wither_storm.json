@@ -322,9 +322,6 @@
         ],
         "animate": [
           {
-            "skybox_fades": "query.skin_id>=1"
-          },
-          {
             "setup": "query.skin_id==0"
           },
           {
@@ -632,13 +629,13 @@
         "right_head": "animation.wither_storm.right_head",
         "left_head": "animation.wither_storm.left_head",
 
-        "skybox_fades": "controller.animation.skybox_fades",
+        "storm_skybox_fades": "controller.animation.storm_skybox_fades",
         "fade_in": "animation.skybox.fade_in",
 				"fade_out": "animation.skybox.fade_out"
       },
       "render_controllers": [
                 {
-          "controller.render.wither_storm_skyboxes": "query.skin_id==99"
+          "controller.render.wither_storm_skyboxes": "query.skin_id>=1"
         },
         {
           "controller.render.wither_storm_vortex": "( query.mark_variant>=1 && query.skin_id<=3 )"
