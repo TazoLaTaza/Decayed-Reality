@@ -635,7 +635,7 @@
       },
       "render_controllers": [
                 {
-          "controller.render.wither_storm_skyboxes": "query.skin_id>=1"
+          "controller.render.wither_storm_skyboxes": "query.skin_id>=99"
         },
         {
           "controller.render.wither_storm_vortex": "( query.mark_variant>=1 && query.skin_id<=3 )"
