@@ -1,6 +1,6 @@
 import { world, system } from "@minecraft/server";
 
-const SB=world.scoreboard,O_PP="ws_pp",O_PR="ws_pr";
+let SB; system.run(() => { SB = world.scoreboard; }); const O_PP="ws_pp",O_PR="ws_pr";
 const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}return o};
 const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 const sbSet=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
@@ -8,10 +8,10 @@ const sbSet=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}cat
 const MAX_SCALE=1073741823;
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h|0};
 
-const ok=e=>{try{return !!(e&&e.isValid&&e.isValid())}catch{return false}};
+const ok=e=>{try{return !!(e&&e.isValid&&e.isValid)}catch{return false}};
 const hasFamily=(e,f)=>{try{return e.getComponent("minecraft:type_family")?.hasTypeFamily(f)??false}catch{return false}};
 const d2=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;return dx*dx+dy*dy+dz*dz};
-const cmd=(e,s)=>{try{return e.runCommandAsync?e.runCommandAsync(s):e.runCommand(s)}catch{}};
+const cmd=(e,s)=>{try{return e.runCommand?e.runCommand(s):e.runCommand(s)}catch{}};
 const tell=(p,msg)=>cmd(p,`tellraw @s ${JSON.stringify({rawtext:[{text:msg}]})}`);
 
 const setActive=(storm,on)=>{try{storm.setProperty("decayed:proc_active",!!on)}catch{}};

@@ -1,7 +1,7 @@
 import { system, BlockPermutation, world } from "@minecraft/server";
 
 // Single global air permutation to reuse everywhere
-const AIR_PERM = BlockPermutation.resolve("minecraft:air");
+let AIR_PERM; system.run(() => { AIR_PERM = BlockPermutation.resolve("minecraft:air"); });
 
 const SKULL_ID = "minecraft:wither_skeleton_skull";
 const CORE_IDS = ["minecraft:command_block", "decayed:command_block"];

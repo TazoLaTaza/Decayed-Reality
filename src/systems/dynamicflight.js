@@ -8,7 +8,7 @@ const MAX_RADIUS=12;
 const OFFSETS=[];for(let dx=-MAX_RADIUS;dx<=MAX_RADIUS;dx++)for(let dz=-MAX_RADIUS;dz<=MAX_RADIUS;dz++)OFFSETS.push({dx,dz});
 const flightState=new Map(),altitudeCache=new Map();
 
-const SB=world.scoreboard;
+let SB; system.run(() => { SB = world.scoreboard; });
 const obj=n=>{try{return SB.getObjective(n)}catch{return null}};
 const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 
@@ -80,7 +80,7 @@ system.runInterval(()=>{
   const C=cfg(); if(!C.enabled||tick%C.tickInterval) return;
 
   for(const d of dragons){
-    if(!d?.isValid?.())continue;
+    if(!d?.isValid)continue;
     const dim=d.dimension;if(!dim||dim.id!=="minecraft:overworld")continue;
 
     let fam;try{fam=d.getComponent("minecraft:type_family");}catch{fam=null;}

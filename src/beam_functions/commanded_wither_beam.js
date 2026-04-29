@@ -7,7 +7,7 @@ const cfg={...DEF,cos:Math.cos((DEF.coneDeg*Math.PI)/180)};
 const BEAM_MIN=15,BEAM_MAX=39;
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n,clampi=(n,a,b)=>Math.floor(clamp(n,a,b));
-const ok=e=>e?.isValid?.();
+const ok=e=>e?.isValid;
 const hashId=id=>{let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
 const dirFromRot=r=>{const yaw=((r?.y??0)*Math.PI)/180,pitch=((r?.x??0)*Math.PI)/180,cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);return{x:-sy*cp,y:-sp,z:cy*cp};};
 const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;

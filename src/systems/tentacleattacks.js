@@ -279,7 +279,7 @@ function setTent(st, v, ev) {
       evSuccess = true;
     } catch {}
     try {
-      st.runCommandAsync?.(`event entity @s ${ev}`);
+      st.runCommand?.(`event entity @s ${ev}`);
       evSuccess = true;
     } catch {}
   }
@@ -295,7 +295,7 @@ function scheduleDisable(st) {
     } catch {}
   const h = system.runTimeout(() => {
     try {
-      if (st?.isValid?.()) {
+      if (st?.isValid) {
         let success = false;
         if (DISABLE_EV) {
           try {
@@ -303,7 +303,7 @@ function scheduleDisable(st) {
             success = true;
           } catch {}
           try {
-            st.runCommandAsync?.(`event entity @s ${DISABLE_EV}`);
+            st.runCommand?.(`event entity @s ${DISABLE_EV}`);
             success = true;
           } catch {}
         }
@@ -340,7 +340,7 @@ function pickShock(pLoc, c, r) {
 }
 function isSkin1(d) {
   try {
-    if (!d?.isValid?.() || d.typeId !== "minecraft:ender_dragon") return false;
+    if (!d?.isValid || d.typeId !== "minecraft:ender_dragon") return false;
     return (d.getComponent("minecraft:skin_id")?.value ?? 0) === 1;
   } catch {
     return false;
@@ -397,7 +397,7 @@ function spawnSmall(dim, loc) {
   if (!cfg.cmd_spawn_attack_tentacle) return;
   try {
     const t = dim.spawnEntity(TENT, loc);
-    if (t?.isValid?.())
+    if (t?.isValid)
       try {
         t.triggerEvent(cfg.cmd_attack_tentacle_event);
       } catch {}
@@ -410,7 +410,7 @@ function targetsFor(st) {
     dimId = st.dimension?.id;
   const pls = cache.players || [];
   for (const p of pls) {
-    if (!p?.isValid?.() || p.dimension?.id !== dimId) continue;
+    if (!p?.isValid || p.dimension?.id !== dimId) continue;
     const pl = p.location;
     if (!passY(pl.y, stLoc.y)) continue;
     const r2 = dist2xz(pl, stLoc);
@@ -429,7 +429,7 @@ function targetsFor(st) {
       });
     } catch {}
     for (const e of ents) {
-      if (!e?.isValid?.() || e.typeId === "item") continue;
+      if (!e?.isValid || e.typeId === "item") continue;
       const l = e.location;
       if (!passY(l.y, stLoc.y)) continue;
       const r2 = dist2xz(l, stLoc),
@@ -519,7 +519,7 @@ function underSlam(st, tick) {
   const s = st.location,
     dimId = st.dimension?.id;
   for (const p of pls) {
-    if (!p?.isValid?.() || p.dimension?.id !== dimId) continue;
+    if (!p?.isValid || p.dimension?.id !== dimId) continue;
     const l = p.location;
     if (abs(l.x - s.x) > UNDER_XZ || abs(l.z - s.z) > UNDER_XZ) continue;
     const dy = l.y - s.y;
@@ -561,11 +561,11 @@ system.runInterval(() => {
   // 1) underbody slam (dragon skin1 + late commanded)
   for (const d of dragons) if (isSkin1(d)) underSlam(d, tick);
   for (const w of cws)
-    if (w?.isValid?.() && getMark(w) > Math.max(23, cfg.cmd_min_mark - 1)) underSlam(w, tick);
+    if (w?.isValid && getMark(w) > Math.max(23, cfg.cmd_min_mark - 1)) underSlam(w, tick);
 
   // 2) commanded wither point tentacles (mark>=20 but config-backed)
   for (const w of cws) {
-    if (!w?.isValid?.()) continue;
+    if (!w?.isValid) continue;
     const mark = getMark(w);
     if (mark < cfg.cmd_min_mark) continue;
     if (mark < 30) continue;
@@ -590,7 +590,7 @@ system.runInterval(() => {
     let drillTarget = null, drill2 = 1e30, drillHit = null;
 
     for (const p of cache.players || []) {
-      if (!p?.isValid?.() || p.dimension?.id !== dimId) continue;
+      if (!p?.isValid || p.dimension?.id !== dimId) continue;
       const l = p.location,
         dy = l.y - wLoc.y;
       if (dy < -cfg.max_below_hard || dy > cfg.max_above) continue;
@@ -649,7 +649,7 @@ system.runInterval(() => {
     const bigPhases = [...dragons, ...cws];
     
     for (const st of bigPhases) {
-      if (!st?.isValid?.()) continue;
+      if (!st?.isValid) continue;
       
       // Skip if it's a dragon but not skin 1 (already handled above)
       if (st.typeId === "minecraft:ender_dragon" && !isSkin1(st)) continue;
@@ -665,7 +665,7 @@ system.runInterval(() => {
 
       // Check if any player is really close
       for (const p of pls) {
-        if (!p?.isValid?.() || p.dimension?.id !== dimId) continue;
+        if (!p?.isValid || p.dimension?.id !== dimId) continue;
         const pLoc = p.location;
         const dx = pLoc.x - stLoc.x;
         const dz = pLoc.z - stLoc.z;
@@ -683,7 +683,7 @@ system.runInterval(() => {
       // Spawn attack tentacle at storm location
       try {
         const t = st.dimension.spawnEntity(TENT, stLoc);
-        if (t?.isValid?.()) {
+        if (t?.isValid) {
           try {
             // Use a non-"small" event for big phase attacks
             t.triggerEvent("decayed:tentacle_attack_a1");

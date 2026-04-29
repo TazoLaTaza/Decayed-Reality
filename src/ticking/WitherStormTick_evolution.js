@@ -27,7 +27,7 @@ const rng=storm=>{
   r^=r<<13; r^=r>>>17; r^=r<<5; r|=0; sbSet(storm,O_PR,r); return (r>>>0)/4294967296;
 };
 const procAdd = (storm, pts) => {
-  if (!storm?.isValid?.() || pts <= 0) return;
+  if (!storm?.isValid || pts <= 0) return;
   if (!storm.hasTag?.("infinite_growth")) return;
 
   let x = storm.getProperty("decayed:proc_scale_x") ?? 0;
@@ -91,7 +91,7 @@ const fire=(e,ev)=>{if(!e||!ev) return;
   if(ev==="decayed:procedural_evolve_on") sbSet(e,O_PE,1);
   else if(ev==="decayed:procedural_evolve_off") sbSet(e,O_PE,0);
   try{e.triggerEvent(ev);return}catch{}
-  try{e.runCommandAsync?.(`event entity @s ${ev}`)}catch{}
+  try{e.runCommand?.(`event entity @s ${ev}`)}catch{}
 };
 
 const limitForEvent=(table,ev)=>{if(!ev) return 0;let best=0;for(const [l,e] of table) if(e===ev&&l>best) best=l;return best|0};
@@ -99,7 +99,7 @@ const idxFromGrowth=(table,g)=>{let i=-1;for(let k=0;k<table.length;k++) if(g>=t
 const triggerBetween=(e,table,fromIdx,toIdx)=>{for(let i=fromIdx+1;i<=toIdx;i++) fire(e,table[i][1])};
 
 function snapOnVariantChange(storm){
-  if(!storm?.isValid?.()||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) return;
+  if(!storm?.isValid||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) return;
   const s=skin(storm),v=variant(storm);
   if(s!==1&&sbGet(storm,O_PE)) fire(storm,"decayed:procedural_evolve_off");
   if(s===1){
@@ -139,7 +139,7 @@ export function consumeClustersForMainStorm(storms){
   if(!storms?.length) return;
   const consumed=new WeakSet();
   for(const storm of storms){
-    if(!storm?.isValid?.()||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) continue;
+    if(!storm?.isValid||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) continue;
     snapOnVariantChange(storm);
     const s=skin(storm);
     if(s!==1&&s!==3) continue;
@@ -149,7 +149,7 @@ export function consumeClustersForMainStorm(storms){
     let ds=[];
     try{ds=dim.getEntities({type:"minecraft:ender_dragon"})}catch{ds=[]}
     for(const d of ds){
-      if(!d?.isValid?.()||d.id===storm.id||skin(d)!==10) continue;
+      if(!d?.isValid||d.id===storm.id||skin(d)!==10) continue;
       if(hasFam(d,"main_wither_storm")) continue;
       const p=d.location;
       sources.push({x:p.x,y:p.y+1,z:p.z});
@@ -158,7 +158,7 @@ export function consumeClustersForMainStorm(storms){
       let cls=[];
       try{cls=dim.getEntities({type:"decayed:cluster",location:c,maxDistance:r+6})}catch{continue}
       for(const cl of cls){
-        if(!cl?.isValid?.()||consumed.has(cl)) continue;
+        if(!cl?.isValid||consumed.has(cl)) continue;
         const p=cl.location,dx=p.x-c.x,dy=p.y-c.y,dz=p.z-c.z;
         if(dx*dx+dy*dy+dz*dz>r2) continue;
         consumed.add(cl);
@@ -172,7 +172,7 @@ export function consumeClustersForMainStorm(storms){
 
 let passiveT=0;
 export function passiveEvolutionTick(mainStorm){
-  if(!mainStorm?.isValid?.()||mainStorm.typeId!=="minecraft:ender_dragon"||!hasFam(mainStorm,"main_wither_storm")) return;
+  if(!mainStorm?.isValid||mainStorm.typeId!=="minecraft:ender_dragon"||!hasFam(mainStorm,"main_wither_storm")) return;
   snapOnVariantChange(mainStorm);
   const s=skin(mainStorm);
   if(s!==1&&s!==3) return;
@@ -183,7 +183,7 @@ export function passiveEvolutionTick(mainStorm){
 }
 
 export function tickDevourDamageVortex(storm){
-  if(!storm?.isValid?.()||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) return;
+  if(!storm?.isValid||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) return;
   const s=skin(storm);
   const prevSkin=sbGet(storm,O_PS);
   if(prevSkin!==s){
@@ -210,7 +210,7 @@ export function tickDevourDamageVortex(storm){
 }
 
 export function feedStorm(storm,amount=1){
-  if(!storm?.isValid?.()) return;
+  if(!storm?.isValid) return;
   amount=Math.max(1,amount|0);
   snapOnVariantChange(storm);
   applyGrowth(storm,amount);

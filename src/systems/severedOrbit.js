@@ -20,7 +20,7 @@ const getSkinId = (entity) => {
 };
 
 const hasTag = (entity, tag) => {
-  if (!entity?.isValid?.() || !tag) return false;
+  if (!entity?.isValid || !tag) return false;
   try {
     const tags = entity.getTags?.() ?? [];
     for (let i = 0; i < tags.length; i++) if (tags[i] === tag) return true;
@@ -92,7 +92,7 @@ system.runInterval(() => {
   const facingEnt = cache.directionHelpers?.[0] ?? null;
 
   for (const dragon of dragons) {
-    if (!dragon?.isValid?.() || dragon.typeId !== "minecraft:ender_dragon") continue;
+    if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") continue;
     if (getSkinId(dragon) === 10) continue;
 
     const isRight = hasTag(dragon, "s_r");
@@ -101,7 +101,7 @@ system.runInterval(() => {
     if (hasTag(dragon, "devour") || hasTag(dragon, "splitted") || hasTag(dragon, "rage")) continue;
 
     const originEnt = isRight ? leftBase : rightBase;
-    if (!originEnt?.isValid?.()) continue;
+    if (!originEnt?.isValid) continue;
     if (originEnt.dimension.id !== dragon.dimension.id) continue;
 
     const state = getSideOrbitState(dragon);
@@ -113,7 +113,7 @@ system.runInterval(() => {
     let lateralZ = 0;
 
     try {
-      if (facingEnt?.isValid?.() && facingEnt.dimension.id === dragon.dimension.id) {
+      if (facingEnt?.isValid && facingEnt.dimension.id === dragon.dimension.id) {
         const face = facingEnt.location;
         const origin = originEnt.location;
         const vx = face.x - origin.x;
@@ -136,7 +136,7 @@ system.runInterval(() => {
     const smoothed = smoothSidePos(dragon, targetPos);
 
     try {
-      if (facingEnt?.isValid?.() && facingEnt.dimension.id === dragon.dimension.id) {
+      if (facingEnt?.isValid && facingEnt.dimension.id === dragon.dimension.id) {
         dragon.teleport(smoothed, { facingLocation: facingEnt.location, keepVelocity: false });
       } else {
         dragon.teleport(smoothed, { keepVelocity: false });

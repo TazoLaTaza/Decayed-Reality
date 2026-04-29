@@ -2,7 +2,7 @@ import { system, world } from "@minecraft/server";
 import { clusterHierarchy } from "./clusterData.js";
 import { cache } from "./cache.js";
 
-const overworld = world.getDimension("overworld");
+let overworld; system.run(() => { overworld = world.getDimension("overworld"); });
 const GROUP_BASE_CHANCE = 0.20;
 const GROUP_DRAGON_BONUS = 0.12;
 const GROUP_MARK_START = 15;
@@ -26,7 +26,7 @@ function recomputeGroupChance() {
   let chance = GROUP_BASE_CHANCE;
   try {
     const hasMainDragon = (cache.dragons || []).some(d => {
-      try { return d?.isValid?.() && d.typeId === "minecraft:ender_dragon" && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } catch { return false; }
+      try { return d?.isValid && d.typeId === "minecraft:ender_dragon" && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } catch { return false; }
     });
     if (hasMainDragon) chance += GROUP_DRAGON_BONUS;
   } catch {}
@@ -34,7 +34,7 @@ function recomputeGroupChance() {
   try {
     let maxMark = -999;
     for (const w of (cache.commandedWithers || [])) {
-      if (!w?.isValid?.()) continue;
+      if (!w?.isValid) continue;
       const m = w.getComponent("minecraft:mark_variant")?.value ?? 0;
       if (m > maxMark) maxMark = m;
     }
@@ -45,7 +45,7 @@ function recomputeGroupChance() {
 }
 
 function spawnClusterGroup(leader) {
-  if (!leader?.isValid?.()) return;
+  if (!leader?.isValid) return;
   try { leader.addTag("cluster_group_leader"); } catch {}
   const dim = leader.dimension, base = leader.location;
   const kids = randi(GROUP_MIN_CHILDREN, GROUP_MAX_CHILDREN);
@@ -56,7 +56,7 @@ function spawnClusterGroup(leader) {
     const off = { x: Math.cos(ang) * r, y: randf(-0.35, 0.35), z: Math.sin(ang) * r };
     let child;
     try { child = dim.spawnEntity("decayed:cluster", { x: base.x + off.x, y: base.y + off.y, z: base.z + off.z }); } catch { child = null; }
-    if (!child?.isValid?.()) continue;
+    if (!child?.isValid) continue;
     skipGroupRoll.add(child.id);
     try { child.addTag("cluster_child"); child.addTag("cluster_group_child"); } catch {}
     try { clusterHierarchy.set(child.id, { leader, offset: off }); } catch {}
@@ -83,7 +83,7 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   skipGroupRoll.delete(id);
 
   system.runTimeout(() => {
-    if (!entity?.isValid?.()) return;
+    if (!entity?.isValid) return;
     const pos = entity.location;
     const firstPos = { x: pos.x, y: pos.y - 2, z: pos.z };
     const secondPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 };

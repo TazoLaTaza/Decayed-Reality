@@ -3,7 +3,7 @@ import { cache } from "./cache";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
 
-const AIR = BlockPermutation.resolve("minecraft:air");
+let AIR; system.run(() => { AIR = BlockPermutation.resolve("minecraft:air"); });
 
 // -------- utils --------
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -278,7 +278,7 @@ system.runInterval(()=>{
   if(!ds.length) return;
 
   for(const e of ds){
-    if(!e||!e.isValid?.()) continue;
+    if(!e||!e.isValid) continue;
 
     // only main_wither_storm, skins 1 or 3 (same constraints) :contentReference[oaicite:6]{index=6}
     let fam=null;

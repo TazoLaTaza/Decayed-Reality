@@ -4,7 +4,7 @@ const DIMENSIONS = ["overworld", "nether", "the_end"].map(id => {
   try { return world.getDimension(id); } catch { return null; }
 }).filter(Boolean);
 
-export const overworld = world.getDimension("overworld");
+export let overworld; system.run(() => { overworld = world.getDimension("overworld"); });
 
 export const cache = {
   players: [],

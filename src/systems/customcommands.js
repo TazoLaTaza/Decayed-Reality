@@ -50,7 +50,7 @@ const GROUPS={
   }}
 };
 
-const ok=e=>!!e?.isValid?.();
+const ok=e=>!!e?.isValid;
 const isCreative=p=>{
   try{const gm=p.getGameMode?.();if(gm==="creative"||gm==="spectator")return true}catch{}
   try{const r=p.runCommand("testfor @s[m=creative]");if((r?.successCount??0)>0)return true}catch{}
@@ -70,11 +70,11 @@ const fmt=(s,p,args)=>{
 async function runOne(p,cmd){
   cmd=cmd.startsWith("/")?cmd.slice(1):cmd;
   try{
-    if(p.runCommandAsync) return await p.runCommandAsync(cmd);
+    if(p.runCommand) return await p.runCommand(cmd);
     return p.runCommand(cmd);
   }catch{}
   try{
-    if(p.dimension.runCommandAsync) return await p.dimension.runCommandAsync(cmd);
+    if(p.dimension.runCommand) return await p.dimension.runCommand(cmd);
     return p.dimension.runCommand(cmd);
   }catch{}
   return null;

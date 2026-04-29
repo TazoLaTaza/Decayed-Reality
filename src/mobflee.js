@@ -14,7 +14,7 @@ const FLEE_DISTANCE_MIN = 55;
 const FLEE_DISTANCE_MAX = 70;
 const OBSTACLE_CHECK_INTERVAL = 10;
 const DRAGON_VARIANT_IGNORE = new Set([0, 13, 14, 15]);
-const OVERWORLD = world.getDimension("overworld");
+let OVERWORLD; system.run(() => { OVERWORLD = world.getDimension("overworld"); });
 
 const FLYING_MOBS = new Set(["minecraft:phantom", "minecraft:bat", "minecraft:allay", "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"]);
 const IMMUNE_MOBS = new Set(["minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir", "minecraft:happy_ghast", "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"]);
@@ -26,7 +26,7 @@ let cachedThreats = [];
 let lastCacheTick = -1;
 let lastCleanupTick = -1;
 
-const isValid = e => { try { return !!e?.isValid?.(); } catch { return false; } };
+const isValid = e => { try { return !!e?.isValid; } catch { return false; } };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 function refreshThreatCaches() {

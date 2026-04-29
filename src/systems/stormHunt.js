@@ -215,7 +215,7 @@ function hasFamily(entity, family) {
 }
 
 function hasTag(entity, tag) {
-  if (!entity?.isValid?.() || !tag) return false;
+  if (!entity?.isValid || !tag) return false;
   try {
     const tags = entity.getTags?.() ?? [];
     for (let i = 0; i < tags.length; i++) if (tags[i] === tag) return true;
@@ -248,7 +248,7 @@ function isCreative(player) {
 }
 
 function isManagedStormDragon(dragon) {
-  if (!dragon?.isValid?.() || dragon.typeId !== "minecraft:ender_dragon") return false;
+  if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") return false;
   if (getSkinId(dragon) === 10) return false;
   if (hasTag(dragon, "s_l") || hasTag(dragon, "s_r")) return false;
   if (hasFamily(dragon, "main_wither_storm")) return true;
@@ -407,7 +407,7 @@ function playerHasAmulet(player, st) {
 }
 
 function isAmuletItemEntity(entity) {
-  if (!entity?.isValid?.() || entity.typeId !== "minecraft:item") return false;
+  if (!entity?.isValid || entity.typeId !== "minecraft:item") return false;
   try {
     return entity.getComponent("item")?.itemStack?.typeId === AMULET_ID;
   } catch {
@@ -416,12 +416,12 @@ function isAmuletItemEntity(entity) {
 }
 
 function resolveOwner(entity) {
-  if (!entity?.isValid?.()) return null;
+  if (!entity?.isValid) return null;
   if (entity.typeId === "minecraft:player") return entity;
   try {
     const proj = entity.getComponent("minecraft:projectile") ?? entity.getComponent("projectile");
     const owner = proj?.owner;
-    if (owner?.isValid?.() && owner.typeId === "minecraft:player") return owner;
+    if (owner?.isValid && owner.typeId === "minecraft:player") return owner;
   } catch {}
   return null;
 }
@@ -462,19 +462,19 @@ function reportNoiseDebug(dimension, location, amount, reason, player = null) {
   const msg = nearest
     ? `§7[StormNoise] ${signed} ${reason} -> ${nearest.state.alert.toFixed(2)} @ ${Math.floor(nearest.dist)}b`
     : `§7[StormNoise] ${signed} ${reason} -> no storm`;
-  if (player?.isValid?.() && player.typeId === "minecraft:player") {
+  if (player?.isValid && player.typeId === "minecraft:player") {
     try { player.sendMessage(msg); } catch {}
     return;
   }
   for (const p of cache.players || []) {
-    if (!p?.isValid?.() || p.dimension.id !== dimension.id) continue;
+    if (!p?.isValid || p.dimension.id !== dimension.id) continue;
     if (distSqXZ(p.location, location) > 120 * 120) continue;
     try { p.sendMessage(msg); } catch {}
   }
 }
 
 function pushPlayerNoise(player, loc, amount, reason, opts = {}) {
-  if (!player?.isValid?.()) return;
+  if (!player?.isValid) return;
   const st = getPlayerState(player);
   const now = system.currentTick;
   st.noise = clamp(st.noise + amount, 0, 220);
@@ -553,7 +553,7 @@ function parseNoiseMessage(message) {
 
 function findPlayerById(id, dimId = "") {
   for (const player of cache.players || []) {
-    if (!player?.isValid?.() || player.id !== id) continue;
+    if (!player?.isValid || player.id !== id) continue;
     if (dimId && player.dimension.id !== dimId) continue;
     return player;
   }
@@ -564,12 +564,12 @@ function findEntityForNode(node, dimensionId, anchor) {
   if (!node) return null;
   if (node.ownerId) {
     const player = findPlayerById(node.ownerId, dimensionId);
-    if (player?.isValid?.()) return player;
+    if (player?.isValid) return player;
   }
   let best = null;
   let bestD2 = SNAP_DISTANCE * SNAP_DISTANCE;
   for (const player of cache.players || []) {
-    if (!player?.isValid?.() || isSpectator(player) || player.dimension.id !== dimensionId) continue;
+    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dimensionId) continue;
     const d2 = distSqXZ(player.location, anchor);
     if (d2 > bestD2) continue;
     bestD2 = d2;
@@ -651,7 +651,7 @@ function computeOrganicVector(dragon, state, tick) {
 function nearestPlayerDistance(dragon) {
   let best = Infinity;
   for (const player of cache.players || []) {
-    if (!player?.isValid?.() || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
+    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
     const d2 = distSqXZ(dragon.location, player.location);
     if (d2 < best) best = d2;
   }
@@ -719,7 +719,7 @@ function markLost(dragon, state, anchor, ownerId, reason) {
 }
 
 function resolveDroppedAmuletTarget(dragon, state, now) {
-  if (now < state.nextAmuletScan && state.target?.kind === "amulet_item" && state.target.entity?.isValid?.()) return state.target;
+  if (now < state.nextAmuletScan && state.target?.kind === "amulet_item" && state.target.entity?.isValid) return state.target;
   state.nextAmuletScan = now + randInt(AMULET_SCAN_MIN_TICKS, AMULET_SCAN_MAX_TICKS);
   let bestItem = null;
   let bestD2 = Infinity;
@@ -763,7 +763,7 @@ function resolveAmuletHolderTarget(dragon) {
   let bestD2 = Infinity;
   let bestNoise = -1;
   for (const player of cache.players || []) {
-    if (!player?.isValid?.() || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
+    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
     const st = getPlayerState(player);
     if (!playerHasAmulet(player, st)) continue;
     const d2 = distSqXZ(dragon.location, player.location);
@@ -792,7 +792,7 @@ function resolveAmuletHolderTarget(dragon) {
 function resolveGroupTarget(dragon) {
   const members = [];
   for (const player of cache.players || []) {
-    if (!player?.isValid?.() || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
+    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
     const st = getPlayerState(player);
     members.push({ player, st, loc: player.location });
   }
@@ -849,7 +849,7 @@ function resolveNodeTarget(dragon, state, picked) {
   const node = picked.chosen.node;
   const anchor = { x: node.x, y: node.y, z: node.z };
   const entity = findEntityForNode(node, dragon.dimension.id, anchor);
-  const noise = entity?.isValid?.() && entity.typeId === "minecraft:player"
+  const noise = entity?.isValid && entity.typeId === "minecraft:player"
     ? Math.max(node.noise ?? 0, getPlayerState(entity).noise)
     : node.noise ?? 0;
   return {
@@ -883,14 +883,14 @@ function resolveLostTarget(state) {
 
 function resolveStormTarget(dragon, state) {
   const now = system.currentTick;
-  if (state.target?.entity?.isValid?.() && state.target.entity.typeId === "minecraft:player" && state.target.entity.dimension.id !== dragon.dimension.id) {
+  if (state.target?.entity?.isValid && state.target.entity.typeId === "minecraft:player" && state.target.entity.dimension.id !== dragon.dimension.id) {
     markLost(dragon, state, state.lastAnchor ?? state.target.anchor, state.target.entity.id, "nether_lost");
     state.target = null;
     state.nextTargetTick = 0;
   }
   const strongest = weightedNodePick(dragon, state);
   if (now < state.nextTargetTick && state.target) {
-    if (state.target.kind === "amulet_item" && !state.target.entity?.isValid?.()) state.nextTargetTick = 0;
+    if (state.target.kind === "amulet_item" && !state.target.entity?.isValid) state.nextTargetTick = 0;
     else {
       const strongChanged = strongest?.chosen?.node?.id && strongest.chosen.node.id !== state.targetNodeId;
       const currentWeight = state.target.weight ?? 0.1;
@@ -915,7 +915,7 @@ function resolveStormTarget(dragon, state) {
     state.nextTargetTick = now + TARGET_REFRESH_TICKS;
     return null;
   }
-  if (target.entity?.isValid?.() && target.entity.dimension.id !== dragon.dimension.id) {
+  if (target.entity?.isValid && target.entity.dimension.id !== dragon.dimension.id) {
     markLost(dragon, state, state.lastAnchor ?? target.anchor, target.entity.id, "nether_lost");
     target = resolveLostTarget(state);
   }
@@ -945,7 +945,7 @@ function debugTargetType(target) {
 }
 
 function readStormDebug(player, dump = false) {
-  if (!player?.isValid?.() || player.typeId !== "minecraft:player") return;
+  if (!player?.isValid || player.typeId !== "minecraft:player") return;
   const storms = getManagedStorms().filter((s) => s.dimension.id === player.dimension.id);
   if (!storms.length) {
     try { player.sendMessage("[StormDebug] no storms in this dimension"); } catch {}
@@ -992,7 +992,7 @@ function parseDebugDurationTicks(message, fallback = 20 * 20) {
 
 function getDebugStormCandidates(sourceEntity) {
   const storms = getManagedStorms();
-  if (!sourceEntity?.isValid?.()) return storms;
+  if (!sourceEntity?.isValid) return storms;
   const sameDim = storms.filter((s) => s.dimension.id === sourceEntity.dimension.id);
   if (sourceEntity.typeId !== "minecraft:player") return sameDim;
   let best = null;
@@ -1059,7 +1059,7 @@ function reconcileAwarenessFog(activeStorms) {
   if (system.currentTick % 20 !== 0) return;
   const shouldFog = new Set();
   for (const player of cache.players || []) {
-    if (!player?.isValid?.() || isSpectator(player)) continue;
+    if (!player?.isValid || isSpectator(player)) continue;
     for (const storm of activeStorms) {
       if (storm.dimensionId !== player.dimension.id) continue;
       if (distSqXZ(player.location, storm.location) <= AWARENESS_FOG_RADIUS_SQ) {
@@ -1069,13 +1069,13 @@ function reconcileAwarenessFog(activeStorms) {
     }
   }
   for (const player of cache.players || []) {
-    if (!player?.isValid?.()) continue;
+    if (!player?.isValid) continue;
     const should = shouldFog.has(player.id);
     const had = foggedPlayers.has(player.id);
     if (should && !had) {
-      try { player.runCommandAsync(`fog @s push ${AWARENESS_FOG_ID} ${AWARENESS_FOG_LAYER}`); } catch {}
+      try { player.runCommand(`fog @s push ${AWARENESS_FOG_ID} ${AWARENESS_FOG_LAYER}`); } catch {}
     } else if (!should && had) {
-      try { player.runCommandAsync(`fog @s pop ${AWARENESS_FOG_LAYER}`); } catch {}
+      try { player.runCommand(`fog @s pop ${AWARENESS_FOG_LAYER}`); } catch {}
     }
   }
   foggedPlayers.clear();
@@ -1208,10 +1208,10 @@ function updateStormMovement(dragon, state, target) {
   const nearT = nearest === Infinity ? 0 : clamp((SLOW_NEAR_DISTANCE - nearest) / SLOW_NEAR_DISTANCE, 0, 1);
   const nearScale = lerp(1, MIN_NEAR_SCALE, nearT);
   state.alert = clamp(state.alert - 0.002 + (target?.aggressive ? 0.003 : 0), 0, 1);
-  state.confidence = clamp(state.confidence - 0.0012 + (target?.entity?.isValid?.() ? 0.002 : 0), 0, 1);
+  state.confidence = clamp(state.confidence - 0.0012 + (target?.entity?.isValid ? 0.002 : 0), 0, 1);
   state.frustration = clamp(state.frustration + (state.netherLost ? 0.0018 : -0.0011), 0, 1);
   let anchor = target?.anchor ? copyLoc(target.anchor) : copyLoc(state.lastAnchor ?? loc);
-  if (target?.entity?.isValid?.() && target.entity.dimension.id === dragon.dimension.id && (target.kind === "amulet_player" || target.kind === "amulet_item" || target.kind === "player")) {
+  if (target?.entity?.isValid && target.entity.dimension.id === dragon.dimension.id && (target.kind === "amulet_player" || target.kind === "amulet_item" || target.kind === "player")) {
     anchor = copyLoc(target.entity.location);
   }
   const dx = anchor.x - loc.x;
@@ -1254,7 +1254,7 @@ function updateStormMovement(dragon, state, target) {
     return;
   }
   if (mode === "chase") {
-    const lead = target.entity?.isValid?.() && target.entity.dimension.id === dragon.dimension.id ? copyLoc(target.entity.location) : anchor;
+    const lead = target.entity?.isValid && target.entity.dimension.id === dragon.dimension.id ? copyLoc(target.entity.location) : anchor;
     const cx = lead.x - loc.x;
     const cz = lead.z - loc.z;
     const cLen = Math.hypot(cx, cz) || 1;
@@ -1374,7 +1374,7 @@ function samplePlayers() {
   const now = system.currentTick;
   const live = new Set();
   for (const player of cache.players || []) {
-    if (!player?.isValid?.() || isSpectator(player)) continue;
+    if (!player?.isValid || isSpectator(player)) continue;
     live.add(player.id);
     const st = getPlayerState(player);
     const loc = copyLoc(player.location);
@@ -1532,7 +1532,7 @@ system.runInterval(() => {
 
 system.runInterval(() => {
   for (const player of cache.players || []) {
-    if (!player?.isValid?.() || !hasTag(player, OVERLAY_TAG)) continue;
+    if (!player?.isValid || !hasTag(player, OVERLAY_TAG)) continue;
     const storms = getManagedStorms().filter((s) => s.dimension.id === player.dimension.id);
     if (!storms.length) {
       showActionbar(player, "WS no storm");
@@ -1564,9 +1564,9 @@ try {
   world.afterEvents.entityHitEntity.subscribe((ev) => {
     try {
       let source = ev.damagingEntity;
-      if (!source?.isValid?.()) return;
+      if (!source?.isValid) return;
       const owner = resolveOwner(source);
-      if (!owner?.isValid?.() || owner.typeId !== "minecraft:player") return;
+      if (!owner?.isValid || owner.typeId !== "minecraft:player") return;
       if (!eventReady(`hit:${owner.id}`, 4)) return;
       pushPlayerNoise(owner, ev.hitEntity?.location ?? owner.location, NOISE_GAIN.hit, "entity_hit", { ttl: 20 * 90 });
     } catch {}
@@ -1583,7 +1583,7 @@ try {
       }
       if (!loc) return;
       const owner = resolveOwner(ev.source);
-      if (owner?.isValid?.() && owner.typeId === "minecraft:player") {
+      if (owner?.isValid && owner.typeId === "minecraft:player") {
         pushPlayerNoise(owner, loc, NOISE_GAIN.explosion, "explosion", { ttl: 20 * 120, priority: 1.08 });
       } else {
         pushGlobalNoise(ev.dimension, loc, NOISE_GAIN.explosion, "explosion", { ttl: 20 * 120, priority: 1.08 });
@@ -1596,10 +1596,10 @@ try {
 try {
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     try {
-      if (!entity?.isValid?.()) return;
+      if (!entity?.isValid) return;
       if (entity.typeId === FIREWORK_ID) {
         const owner = resolveOwner(entity);
-        if (owner?.isValid?.() && owner.typeId === "minecraft:player") {
+        if (owner?.isValid && owner.typeId === "minecraft:player") {
           pushPlayerNoise(owner, entity.location, NOISE_GAIN.firework, "firework", { kind: "firework", ttl: FIREWORK_TTL, priority: 1.7, mergeRadius: 22 });
         } else {
           pushGlobalNoise(entity.dimension, entity.location, NOISE_GAIN.firework, "firework", { kind: "firework", ttl: FIREWORK_TTL, priority: 1.7, mergeRadius: 22 });
@@ -1629,13 +1629,13 @@ try {
     dieBus.subscribe((ev) => {
       try {
         const dead = ev.deadEntity;
-        if (!dead?.isValid?.()) return;
+        if (!dead?.isValid) return;
         const now = system.currentTick;
         const last = deathStamp.get(dead.id) ?? -99999;
         if (now - last < 20) return;
         deathStamp.set(dead.id, now);
         const killer = resolveOwner(ev.damageSource?.damagingEntity ?? ev.damageSource?.damagingProjectile ?? null);
-        if (killer?.isValid?.() && killer.typeId === "minecraft:player") {
+        if (killer?.isValid && killer.typeId === "minecraft:player") {
           pushPlayerNoise(killer, dead.location, dead.typeId === "minecraft:player" ? NOISE_GAIN.playerDeath : NOISE_GAIN.mobKill, dead.typeId === "minecraft:player" ? "player_kill" : "mob_kill", { ttl: 20 * 110, priority: 1.06 });
         }
         if (dead.typeId === "minecraft:player") {
@@ -1652,7 +1652,7 @@ try {
   world.afterEvents.entityHurt.subscribe((ev) => {
     try {
       const hurt = ev.hurtEntity;
-      if (!hurt?.isValid?.()) return;
+      if (!hurt?.isValid) return;
       const health = hurt.getComponent?.("minecraft:health");
       if (!health || health.currentValue > 0) return;
       const now = system.currentTick;
@@ -1690,21 +1690,21 @@ try {
       const ticks = parseDebugDurationTicks(ev.message);
       const mode = id === "decayed:storm_debug_sniff" ? "sniff" : id === "decayed:storm_debug_straight" ? "straight" : "distracted";
       const count = forceStormDebugMode(mode, ticks, ev.sourceEntity ?? null);
-      if (ev.sourceEntity?.isValid?.() && ev.sourceEntity.typeId === "minecraft:player") {
+      if (ev.sourceEntity?.isValid && ev.sourceEntity.typeId === "minecraft:player") {
         try { ev.sourceEntity.sendMessage(`[StormDebug] forced ${mode} on ${count} storm(s)`); } catch {}
       }
       return;
     }
     if (id === "decayed:storm_debug_clear") {
       const count = clearStormDebugMode(ev.sourceEntity ?? null);
-      if (ev.sourceEntity?.isValid?.() && ev.sourceEntity.typeId === "minecraft:player") {
+      if (ev.sourceEntity?.isValid && ev.sourceEntity.typeId === "minecraft:player") {
         try { ev.sourceEntity.sendMessage(`[StormDebug] cleared ${count} storm(s)`); } catch {}
       }
       return;
     }
     if (id === "decayed:storm_debug_overlay") {
       const player = ev.sourceEntity;
-      if (!player?.isValid?.() || player.typeId !== "minecraft:player") return;
+      if (!player?.isValid || player.typeId !== "minecraft:player") return;
       const cmd = String(ev.message ?? "").trim().toLowerCase();
       const enabled = hasTag(player, OVERLAY_TAG);
       try {
@@ -1727,14 +1727,14 @@ try {
       if (cmd === "on") noiseDebug.enabled = true;
       else if (cmd === "off") noiseDebug.enabled = false;
       else noiseDebug.enabled = !noiseDebug.enabled;
-      if (ev.sourceEntity?.isValid?.() && ev.sourceEntity.typeId === "minecraft:player") {
+      if (ev.sourceEntity?.isValid && ev.sourceEntity.typeId === "minecraft:player") {
         try { ev.sourceEntity.sendMessage(`§7[StormNoise] debug ${noiseDebug.enabled ? "ON" : "OFF"}`); } catch {}
       }
       return;
     }
     if (id === "decayed:storm_noise_read") {
       const player = ev.sourceEntity;
-      if (!player?.isValid?.() || player.typeId !== "minecraft:player") return;
+      if (!player?.isValid || player.typeId !== "minecraft:player") return;
       const self = getPlayerState(player);
       const near = nearestStormInfo(player.dimension, player.location);
       const selfMsg = `§7[StormNoise] you noise=${self.noise.toFixed(1)} scent=${self.scent.toFixed(1)} amulet=${self.heldAmulet ? "on" : "off"}`;
@@ -1749,10 +1749,10 @@ try {
     let amount = parsed.amount;
     if (id === "decayed:storm_noise_add") amount = Math.abs(amount);
     if (id === "decayed:storm_noise_sub") amount = -Math.abs(amount);
-    if (ev.sourceEntity?.isValid?.()) {
+    if (ev.sourceEntity?.isValid) {
       const owner = ev.sourceEntity.typeId === "minecraft:player" ? ev.sourceEntity : resolveOwner(ev.sourceEntity);
       if (amount > 0) {
-        if (owner?.isValid?.() && owner.typeId === "minecraft:player") {
+        if (owner?.isValid && owner.typeId === "minecraft:player") {
           pushPlayerNoise(owner, owner.location, amount, "script_event", { ttl: 20 * 90 });
         } else {
           pushGlobalNoise(ev.sourceEntity.dimension, ev.sourceEntity.location, amount, "script_event", { ttl: 20 * 90 });

@@ -11,7 +11,7 @@ const int=(k,def)=>{const v=Number(Config.get(P+k,def));return Number.isFinite(v
 const clampInt=(k,def,min,max)=>Math.min(max,Math.max(min,int(k,def)));
 
 // -------------------- small utils --------------------
-const ok=(e)=>!!e && e.isValid?.();
+const ok=(e)=>!!e && e.isValid;
 const floorPos=(p)=>({x:Math.floor(p.x),y:Math.floor(p.y),z:Math.floor(p.z)});
 const blockAt=(dim,pos)=>{try{return dim.getBlock(pos);}catch{return null;}};
 
@@ -158,7 +158,7 @@ system.runInterval(() => {
     if(isCmd) continue;
 
     try{ v.triggerEvent("instant_despawn"); }catch{}
-    try{ v.runCommandAsync("event entity @s instant_despawn"); }catch{}
+    try{ v.runCommand("event entity @s instant_despawn"); }catch{}
   }
 }, clampInt("command_block_visuals.interval",10,1,200));
 
@@ -190,7 +190,7 @@ system.runInterval(() => {
     for(const head of C.stormHeads){
       if(!ok(head) || !head.hasTag?.("distracted")) continue;
       try{ head.triggerEvent("not_distracted"); }catch{}
-      try{ head.runCommandAsync("event entity @s not_distracted"); }catch{}
+      try{ head.runCommand("event entity @s not_distracted"); }catch{}
     }
     return;
   }

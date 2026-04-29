@@ -8,7 +8,7 @@ const DIM_IDS=["overworld","nether","the_end"],DEG=Math.PI/180;
 const cfg={maxDistance:130,step:2,raycastBack:5,cmdPitch:15,cmdYOffset:4,cmdForward:0,cmdBack:0,cmdStep:3};
 
 const clamp=(n,a,b)=>n<a?a:n>b?b:n,clampi=(n,a,b)=>Math.floor(clamp(n,a,b));
-const isValid=e=>!!e?.isValid?.();
+const isValid=e=>!!e?.isValid;
 const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h>>>0;};
 const norm=v=>{const m=Math.hypot(v.x,v.y,v.z)||0;return m?{x:v.x/m,y:v.y/m,z:v.z/m}:{x:0,y:0,z:1};};
 const dirFromRot=r=>{const yaw=((r?.y??0)*DEG),pitch=((r?.x??0)*DEG),cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);return norm({x:-sy*cp,y:-sp,z:cy*cp});};

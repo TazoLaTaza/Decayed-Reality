@@ -40,7 +40,7 @@ function nearestMainStorm(fromEnt) {
   const dragons = cache.dragons || [];
   let best = null, bd = 1e30;
   for (const d of dragons) {
-    if (!d?.isValid?.() || d.typeId !== "minecraft:ender_dragon") continue;
+    if (!d?.isValid || d.typeId !== "minecraft:ender_dragon") continue;
     if (!hasFamily(d, "main_wither_storm")) continue;
     const a = fromEnt.location, b = d.location;
     const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
@@ -750,7 +750,7 @@ export const StormAI = {
 world.afterEvents.entityHurt.subscribe((ev) => {
   try {
     const { hurtEntity } = ev;
-    if (!hurtEntity?.isValid?.()) return;
+    if (!hurtEntity?.isValid) return;
 
     const tid = hurtEntity.typeId;
     const sid = StormAI.getSkinId(hurtEntity);
@@ -810,7 +810,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
     if (proj?.owner) damagingEntity = proj.owner;
 
     if (
-      damagingEntity?.isValid?.() &&
+      damagingEntity?.isValid &&
       (damagingEntity.typeId === "decayed:wither_storm" ||
         damagingEntity.typeId === "minecraft:ender_dragon" ||
         (damagingEntity.typeId === "decayed:commanded_wither" &&
@@ -857,7 +857,7 @@ system.runInterval(() => {
     const famEx = c.aura.excludeFamily;
 
     for (const w of withers) {
-      if (!w?.isValid?.()) continue;
+      if (!w?.isValid) continue;
 
       // Aura disabled if variant matches
       try {
@@ -881,7 +881,7 @@ system.runInterval(() => {
       }
 
       for (const e of ents) {
-        if (!e?.isValid?.() || e.id === w.id) continue;
+        if (!e?.isValid || e.id === w.id) continue;
         if (famEx && hasFamily(e, famEx)) continue;
         try {
           e.addEffect("wither", c.aura.duration, {
@@ -914,18 +914,18 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
     if (!ranZero && ticksElapsed >= 0) {
       ranZero = true;
 
-      dimension.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(() => {});
-      dimension.runCommandAsync("/tag @e[type=decayed:commanded_wither,c=1] add lefty").catch(() => {});
-      dimension.runCommandAsync("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_left").catch(() => {});
-      dimension.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(() => {});
+      dimension.runCommand("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(() => {});
+      dimension.runCommand("/tag @e[type=decayed:commanded_wither,c=1] add lefty").catch(() => {});
+      dimension.runCommand("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_left").catch(() => {});
+      dimension.runCommand("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(() => {});
     }
 
     // 1.3 seconds (26 ticks)
     if (!ranOnePointThree && ticksElapsed >= 26) {
       ranOnePointThree = true;
 
-      dimension.runCommandAsync("/tag @e remove lefty").catch(() => {});
-      dimension.runCommandAsync("/tag @e remove target").catch(() => {});
+      dimension.runCommand("/tag @e remove lefty").catch(() => {});
+      dimension.runCommand("/tag @e remove target").catch(() => {});
     }
 
     // Stop once all steps are done
@@ -955,18 +955,18 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
     if (!ranZero && ticksElapsed >= 0) {
       ranZero = true;
 
-      dimension.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(() => {});
-      dimension.runCommandAsync("/tag @e[type=decayed:commanded_wither,c=1] add righty").catch(() => {});
-      dimension.runCommandAsync("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_right").catch(() => {});
-      dimension.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(() => {});
+      dimension.runCommand("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(() => {});
+      dimension.runCommand("/tag @e[type=decayed:commanded_wither,c=1] add righty").catch(() => {});
+      dimension.runCommand("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_right").catch(() => {});
+      dimension.runCommand("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(() => {});
     }
 
     // 1.3 seconds (26 ticks)
     if (!ranOnePointThree && ticksElapsed >= 26) {
       ranOnePointThree = true;
 
-      dimension.runCommandAsync("/tag @e remove righty").catch(() => {});
-      dimension.runCommandAsync("/tag @e remove target").catch(() => {});
+      dimension.runCommand("/tag @e remove righty").catch(() => {});
+      dimension.runCommand("/tag @e remove target").catch(() => {});
     }
 
     // Stop once all steps are done

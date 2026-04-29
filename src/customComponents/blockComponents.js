@@ -25,7 +25,7 @@ const blockComponents = [
                 const cy = block.location.y;
                 const cz = block.location.z;
 
-                dim.runCommandAsync(
+                dim.runCommand(
                     `execute positioned ${cx} ${cy} ${cz} run function redstone_heart_function`
                 );
             }
@@ -59,7 +59,7 @@ const blockComponents = [
                     if (!cmd) return; // 
 
                     block.setType("minecraft:air");
-                    player.runCommandAsync(cmd);
+                    player.runCommand(cmd);
 
                 } catch (err) {
                     console.warn("Potion component error:", err);
@@ -104,12 +104,12 @@ const blockComponents = [
                     dim.spawnParticle("decayed:command_block_shockwave", { x, y, z });
 
                     // --- CAMERA SHAKE ---
-                    dim.runCommandAsync(
+                    dim.runCommand(
                         `camerashake add @a[r=10] 0.3 2 positional`
                     );
 
                     // --- SOUND ---
-                    dim.runCommandAsync(
+                    dim.runCommand(
                         `playsound block.command_block_death @a ${x} ${y} ${z} 1 1`
                     );
 
@@ -202,7 +202,7 @@ const blockComponents = [
 
                     // -------- RANDOM SOUND (3% chance per tick ≈ 1.5s average) --------
                     if (Math.random() < 0.03) {
-                        dim.runCommandAsync(
+                        dim.runCommand(
                             `playsound fire.fire @a ${x + 0.5} ${y + 0.7} ${z + 0.5} 1 1`
                         );
                     }
@@ -214,7 +214,7 @@ const blockComponents = [
         }
     }
 ];
-world.beforeEvents.worldInitialize.subscribe((data) => {
+system.beforeEvents.startup.subscribe((data) => {
     for (const comp of blockComponents) {
         data.blockComponentRegistry.registerCustomComponent(comp.id, comp.data);
     }

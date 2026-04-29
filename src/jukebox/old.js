@@ -78,7 +78,7 @@ export class jukeboxManager {
         if (bottomBlock?.hasTag("pumpkin")) {
             const oldJukeboxData = jukeboxManager.getJukebox(jukebox.location, jukebox.dimension.id);
             system.runTimeout(() => {
-                if (!jukebox.isValid())
+                if (!jukebox.isValid)
                     return;
                 let bottomBlock = undefined;
                 try {
@@ -103,7 +103,7 @@ export class jukeboxManager {
         }
     }
     static getAllJukeboxes() {
-        let data = world.getDynamicProperty("jukeboxes");
+        const data = world.getDynamicProperty("jukeboxes");
         if (data == undefined)
             data = {};
         return JSON.parse(data);

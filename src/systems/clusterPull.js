@@ -131,9 +131,9 @@ function isSheared(ent) {
 function getVortexSources(storms, commanded, heads) {
   const sources = [];
   
-  if (storms && storms.length) for (const s of storms) if (s?.isValid?.()) sources.push(s);
-  if (commanded && commanded.length) for (const c of commanded) if (c?.isValid?.()) sources.push(c);
-  if (heads && heads.length) for (const h of heads) if (h?.isValid?.()) sources.push(h);
+  if (storms && storms.length) for (const s of storms) if (s?.isValid) sources.push(s);
+  if (commanded && commanded.length) for (const c of commanded) if (c?.isValid) sources.push(c);
+  if (heads && heads.length) for (const h of heads) if (h?.isValid) sources.push(h);
 
   return sources.length > 0 ? sources : null;
 }
@@ -215,7 +215,7 @@ system.runInterval(() => {
           } catch { continue; }
 
           for (const item of items) {
-              if (!item?.isValid?.() || processedItems.has(item.id)) continue;
+              if (!item?.isValid || processedItems.has(item.id)) continue;
               processedItems.add(item.id);
 
               const iLoc = item.location;
@@ -255,7 +255,7 @@ system.runInterval(() => {
   }
 
   for (const c of clusters) {
-    if (!c?.isValid?.()) continue;
+    if (!c?.isValid) continue;
 
     if (CFG.REQUIRE_SHEARED && !isSheared(c)) continue;
 
@@ -264,7 +264,7 @@ system.runInterval(() => {
       const rel = clusterHierarchy?.get?.(c.id);
       if (rel) {
         const leader = rel.leader;
-        if (leader?.isValid?.()) {
+        if (leader?.isValid) {
           if (CFG.REQUIRE_SHEARED && !isSheared(leader)) continue;
           try {
             const l = leader.location, o = rel.offset;

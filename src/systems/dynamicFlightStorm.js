@@ -100,7 +100,7 @@ function debugLine(dragon, st) {
     if (!enabled) return;
     const msg = `DF active:${st.active ? "true" : "false"} gY:${st.groundY.toFixed(1)} tY:${st.targetY.toFixed(1)} cY:${dragon.location.y.toFixed(1)}`;
     for (const p of cache.players || []) {
-      if (!p?.isValid?.() || p.dimension.id !== dragon.dimension.id) continue;
+      if (!p?.isValid || p.dimension.id !== dragon.dimension.id) continue;
       const dx = p.location.x - dragon.location.x;
       const dz = p.location.z - dragon.location.z;
       if (dx * dx + dz * dz > 220 * 220) continue;
@@ -113,7 +113,7 @@ system.runInterval(() => {
   const now = system.currentTick;
   const seen = new Set();
   for (const dragon of cache.dragons || []) {
-    if (!dragon?.isValid?.() || dragon.typeId !== "minecraft:ender_dragon") continue;
+    if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") continue;
     if (!hasFamily(dragon, "main_wither_storm")) continue;
     if (getSkinId(dragon) === SKIN_EXCLUDE) continue;
     seen.add(dragon.id);

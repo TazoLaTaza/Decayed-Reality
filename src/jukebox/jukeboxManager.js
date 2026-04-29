@@ -265,7 +265,7 @@ export class jukeboxManager {
     static stopSoundInRadius(soundID, location, dimension, radius) {
         const players = this.getPlayersInRadius(location, dimension, 100);
         for (const player of players) {
-            if (player.isValid())
+            if (player.isValid)
                 player.runCommand(`stopsound @s  ${soundID}`);
         }
     }

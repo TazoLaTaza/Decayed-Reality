@@ -12,7 +12,7 @@ let ownerRef=null;
 let lastScan=-999999;
 
 function getPlayers(){ try{return world.getAllPlayers();}catch{return[];} }
-function isValid(e){ return e && e.isValid?.(); }
+function isValid(e){ return e && e.isValid; }
 
 function findOwnerOnline(){
   const players=getPlayers();

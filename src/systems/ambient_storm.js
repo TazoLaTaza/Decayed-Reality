@@ -82,7 +82,7 @@ function getNearestStormDragon(player, dragons) {
   let best = null;
 
   for (const d of dragons) {
-    if (!d || !d.isValid?.()) continue;
+    if (!d || !d.isValid) continue;
 
     let familyComp;
     try {
@@ -145,7 +145,7 @@ function randInt(min, max) {
 // ---------------- Main ambience logic per player ----------------
 
 function handleStormAmbienceForPlayer(player, tick, dragons) {
-  if (!player || !player.isValid?.()) return;
+  if (!player || !player.isValid) return;
   if (player.dimension.id !== "minecraft:overworld") return;
 
   const id = player.id;
@@ -168,7 +168,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
     // Always:
     if (shouldPlaySound(id, "closing_ambience", tick, T_CLOSING_AMBIENCE * durationMultiplier)) {
       try {
-        player.runCommandAsync("playsound mob.wither_storm.closing_ambience_no3d @s");
+        player.runCommand("playsound mob.wither_storm.closing_ambience_no3d @s");
       } catch {}
     }
 
@@ -176,14 +176,14 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
     if (group === "devour") {
       if (shouldPlaySound(id, "very_close_wind_devour", tick, T_VERY_CLOSE_WIND_DEVOUR * durationMultiplier)) {
         try {
-          player.runCommandAsync("playsound ambience.close_wind_very_close_devour_no3d @s");
+          player.runCommand("playsound ambience.close_wind_very_close_devour_no3d @s");
         } catch {}
       }
     } else {
       // classic or huge (or unknown -> treat as destroyer)
       if (shouldPlaySound(id, "very_close_wind_destroyer", tick, T_VERY_CLOSE_WIND_DESTROYER * durationMultiplier)) {
         try {
-          player.runCommandAsync("playsound ambience.close_wind_very_close_destroyer_no3d @s");
+          player.runCommand("playsound ambience.close_wind_very_close_destroyer_no3d @s");
         } catch {}
       }
     }
@@ -193,21 +193,21 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
   if (distSq > D_0_100_SQ && distSq <= D_0_150_SQ) {
     if (shouldPlaySound(id, "close_ambience", tick, T_CLOSE_AMBIENCE * durationMultiplier)) {
       try {
-        player.runCommandAsync("playsound mob.wither_storm.close_ambience_no3d @s");
+        player.runCommand("playsound mob.wither_storm.close_ambience_no3d @s");
       } catch {}
     }
 
     if (group === "devour") {
       if (shouldPlaySound(id, "close_wind_devour", tick, T_CLOSE_WIND_DEVOUR * durationMultiplier)) {
         try {
-          player.runCommandAsync("playsound ambience.close_wind_close_devour_no3d @s");
+          player.runCommand("playsound ambience.close_wind_close_devour_no3d @s");
         } catch {}
       }
     } else {
       // classic or huge
       if (shouldPlaySound(id, "close_wind_destroyer", tick, T_CLOSE_WIND_DESTROYER * durationMultiplier)) {
         try {
-          player.runCommandAsync("playsound ambience.close_wind_close_destroyer_no3d @s");
+          player.runCommand("playsound ambience.close_wind_close_destroyer_no3d @s");
         } catch {}
       }
     }
@@ -217,7 +217,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
   if (distSq > D_0_150_SQ && distSq <= D_0_200_SQ) {
     if (shouldPlaySound(id, "mid_wind", tick, T_MID_WIND * durationMultiplier)) {
       try {
-        player.runCommandAsync("playsound ambience.mid_wind_no3d @s");
+        player.runCommand("playsound ambience.mid_wind_no3d @s");
       } catch {}
     }
   }
@@ -226,7 +226,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
   if (distSq > D_0_200_SQ && distSq <= D_0_300_SQ) {
     if (shouldPlaySound(id, "far_ambience", tick, T_FAR_AMBIENCE * durationMultiplier)) {
       try {
-        player.runCommandAsync("playsound mob.wither_storm.far_ambience_no3d @s");
+        player.runCommand("playsound mob.wither_storm.far_ambience_no3d @s");
       } catch {}
     }
   }
@@ -235,7 +235,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
   if (distSq > D_0_200_SQ && distSq <= D_0_500_SQ) {
     if (shouldPlaySound(id, "far_wind", tick, T_FAR_WIND * durationMultiplier)) {
       try {
-        player.runCommandAsync("playsound ambience.far_wind_no3d @s");
+        player.runCommand("playsound ambience.far_wind_no3d @s");
       } catch {}
     }
   }
@@ -245,7 +245,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
     if (group === "devour") {
       if (shouldPlaySound(id, "devour_thunder", tick, T_DEVOUR_THUNDER * durationMultiplier)) {
         try {
-          player.runCommandAsync("playsound ambience.devour_thunder_no3d @s");
+          player.runCommand("playsound ambience.devour_thunder_no3d @s");
         } catch {}
       }
     }
@@ -254,7 +254,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
     if (group === "huge" || group === "devour") {
       if (shouldPlaySound(id, "storm_whispers", tick, T_STORM_WHISPERS * durationMultiplier)) {
         try {
-          player.runCommandAsync("playsound ambience.storm_whispers_no3d @s");
+          player.runCommand("playsound ambience.storm_whispers_no3d @s");
         } catch {}
       }
     }
@@ -277,7 +277,7 @@ function handleStormAmbienceForPlayer(player, tick, dragons) {
       // so here we can do a simple 50% chance to add some extra randomness.
       if (Math.random() < 0.5) {
         try {
-          player.runCommandAsync("playsound bowels.ambient @s");
+          player.runCommand("playsound bowels.ambient @s");
         } catch {}
       }
 
@@ -305,7 +305,7 @@ system.runInterval(() => {
 
   const alive = new Set();
   for (const player of players) {
-    if (!player?.isValid?.()) continue;
+    if (!player?.isValid) continue;
     alive.add(player.id);
     handleStormAmbienceForPlayer(player, tick, dragons);
   }

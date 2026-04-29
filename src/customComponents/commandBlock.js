@@ -58,7 +58,7 @@ function stormAllowsScan() {
 
   // At least one dragon alive → require tag
   for (const d of dragons) {
-    if (d?.isValid?.() && d.hasTag("cmd_scan")) {
+    if (d?.isValid && d.hasTag("cmd_scan")) {
       return true;
     }
   }
@@ -135,7 +135,7 @@ system.runInterval(() => {
   // group players by dimension id
   const playersByDim = new Map();
   for (const p of players) {
-    if (!p?.isValid?.()) continue;
+    if (!p?.isValid) continue;
     const id = p.dimension.id;
     if (!playersByDim.has(id)) playersByDim.set(id, []);
     playersByDim.get(id).push(p);

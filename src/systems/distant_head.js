@@ -59,7 +59,7 @@ const CFG={
 const headToStorm=new Map(),rotState=new Map(),posState=new Map(),idleState=new Map(),carrierRot=new Map();
 let run=-1,probe=-1;
 
-const ok=e=>{try{return typeof e?.isValid==="function"?e.isValid():!!e?.isValid}catch{return false}};
+const ok=e=>{try{return typeof e?.isValid==="function"?e.isValid:!!e?.isValid}catch{return false}};
 const d2=(a,b)=>{const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;return dx*dx+dy*dy+dz*dz};
 const wrap180=a=>{a%=360;if(a>180)a-=360;else if(a<-180)a+=360;return a};
 const clamp=(v,mi,ma)=>v<mi?mi:v>ma?ma:v;

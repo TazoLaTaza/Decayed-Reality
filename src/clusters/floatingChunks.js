@@ -3,7 +3,7 @@ import { cache } from "../systems/cache.js";
 import { createDisplayEntity } from "./displayEntity.js";
 import { clusterHierarchy } from "../systems/clusterData.js";
 
-const O = world.getDimension("overworld");
+let O; system.run(() => { O = world.getDimension("overworld"); });
 
 // ---- Tuning (kept small to avoid lag spikes) ----
 const SPAWN_RADIUS = 60;
@@ -73,7 +73,7 @@ function hasFamily(e, family) {
 }
 
 function isAlive(e) {
-  if (!e || !e.isValid?.()) return false;
+  if (!e || !e.isValid) return false;
   try {
     const hp = e.getComponent?.("minecraft:health");
     if (hp && hp.currentValue <= 0) return false;
@@ -146,7 +146,7 @@ function enqueueJob(dim, blockPos, spec) {
 function spawnWaveFor(sources, spec, allow) {
   if (!sources?.length) return;
   for (const s of sources) {
-    if (!s?.isValid?.()) continue;
+    if (!s?.isValid) continue;
     if (allow && !allow(s)) continue;
 
     const dim = s.dimension ?? O;

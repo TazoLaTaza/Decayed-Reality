@@ -32,13 +32,13 @@ function isUnderground(player) {
 }
 
 function applyTremor(player, intensity, underground) {
-  try { player.runCommandAsync(`camerashake add @s ${intensity} 3 positional`); } catch {}
+  try { player.runCommand(`camerashake add @s ${intensity} 3 positional`); } catch {}
   try {
     if (underground) {
-      player.runCommandAsync("playsound ambient.world.rumble @s ~ ~ ~ 1 1");
-      player.runCommandAsync("playsound bowels.ambient @s ~ ~ ~ 0.6 1");
+      player.runCommand("playsound ambient.world.rumble @s ~ ~ ~ 1 1");
+      player.runCommand("playsound bowels.ambient @s ~ ~ ~ 0.6 1");
     } else {
-      player.runCommandAsync("playsound ambient.world.rumble @s ~ ~ ~ 0.1 1.3");
+      player.runCommand("playsound ambient.world.rumble @s ~ ~ ~ 0.1 1.3");
     }
   } catch {}
   if (!underground) return;
@@ -57,17 +57,17 @@ function applyTremor(player, intensity, underground) {
 system.runInterval(() => {
   const alive = new Set();
   const players = world.getPlayers();
-  for (const p of players) if (p?.isValid?.()) alive.add(p.id);
+  for (const p of players) if (p?.isValid) alive.add(p.id);
   for (const id of tremorTimers.keys()) if (!alive.has(id)) tremorTimers.delete(id);
 
   const storm = (cache.dragons || []).find(d => {
-    try { return d?.isValid?.() && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } catch { return false; }
+    try { return d?.isValid && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } catch { return false; }
   });
   if (!storm) return;
 
   const s = storm.location;
   for (const p of players) {
-    if (!p?.isValid?.()) continue;
+    if (!p?.isValid) continue;
     const l = p.location;
     const dx = l.x - s.x, dy = l.y - s.y, dz = l.z - s.z;
     const d2 = dx * dx + dy * dy + dz * dz;

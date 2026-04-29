@@ -3,7 +3,7 @@ import { system, world } from "@minecraft/server";
 const BLOCK_CHECK_INTERVAL = 4;
 const PORTAL_DELAY = 80;
 const PORTAL_TARGET = { x: 100124.5, y: 270, z: 2.5 };
-const OVERWORLD = world.getDimension("overworld");
+let OVERWORLD; system.run(() => { OVERWORLD = world.getDimension("overworld"); });
 const INTERACT_COOLDOWN = 4;
 const BLUE_FIRE_COOLDOWN = 20;
 const portalCooldown = new Set();
@@ -39,7 +39,7 @@ function toggleLampState(block) {
 
 system.runInterval(() => {
   for (const player of world.getPlayers()) {
-    if (!player?.isValid?.()) continue;
+    if (!player?.isValid) continue;
     let block;
     try { block = player.dimension.getBlock(player.location); } catch { continue; }
     if (!block) continue;
@@ -68,7 +68,7 @@ system.runInterval(() => {
 }, BLOCK_CHECK_INTERVAL);
 
 world.afterEvents.itemStartUseOn.subscribe(({ source: player, block, itemStack }) => {
-  if (!player?.isValid?.() || !block || !itemStack) return;
+  if (!player?.isValid || !block || !itemStack) return;
 
   if (itemStack.typeId === "minecraft:flint_and_steel") {
     const primed = IGNITE_MAP.get(block.typeId);

@@ -23,7 +23,7 @@ const has=(k)=>Config.has?.(k)===true;
 // Notify player that config was saved (actionbar)
 function notifyPlayerSaved(player, text = "Config saved"){
   try{
-    player.runCommandAsync(`titleraw @s actionbar {"rawtext":[{"text":"§a${text}§r"}]}`);
+    player.runCommand(`titleraw @s actionbar {"rawtext":[{"text":"§a${text}§r"}]}`);
   }catch{}
 }
 

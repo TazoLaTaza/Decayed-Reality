@@ -76,7 +76,7 @@ function hasShearedComponentTrue(e){
 }
 
 function isWitherStormDragon(d){
-  if(!d||!d.isValid?.()||d.typeId!=="minecraft:ender_dragon") return false;
+  if(!d||!d.isValid||d.typeId!=="minecraft:ender_dragon") return false;
   try{
     const variant=d.getComponent("minecraft:variant")?.value??0;
     if(IGNORE_VARIANTS.has(variant)) return false;
@@ -109,10 +109,10 @@ function placePulse(dim,pos){
 
 function endermanHatredAttack(ent){
   const dim=ent.dimension,loc=ent.location;
-  try{ent.runCommandAsync("function enderman_hatred_attack");}catch{}
+  try{ent.runCommand("function enderman_hatred_attack");}catch{}
   try{dim.spawnParticle("decayed:enderman_halo",loc);}catch{}
   if(Math.random()<HATRED_HEAD_CHANCE){
-    try{ent.runCommandAsync("function enderman_hatred_attack_head");}catch{}
+    try{ent.runCommand("function enderman_hatred_attack_head");}catch{}
   }
 }
 
@@ -140,11 +140,11 @@ system.runInterval(()=>{
 
 system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity:entity})=>{
   if(id!==EVENT_ID) return;
-  if(!entity||!entity.isValid?.()) return;
+  if(!entity||!entity.isValid) return;
   if(!hasShearedComponentTrue(entity)) return;
 
   const storm=cachedStorm;
-  if(!storm||!storm.isValid?.()) return;
+  if(!storm||!storm.isValid) return;
 
   try{
     const nextOk=recentTPCooldown.get(storm.id)??0;
@@ -177,11 +177,11 @@ system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity:entity})=>{
     placePulse(dim,toPos);
 
     for(let k=1;k<=STICKY_TELEPORTS;k++){
-      system.runTimeout(()=>{try{if(entity&&entity.isValid?.()) entity.teleport(target);}catch{}},k*STICKY_STEP);
+      system.runTimeout(()=>{try{if(entity&&entity.isValid) entity.teleport(target);}catch{}},k*STICKY_STEP);
     }
 
     system.runTimeout(()=>{
-      if(!entity||!entity.isValid?.()) return;
+      if(!entity||!entity.isValid) return;
       endermanHatredAttack(entity);
     },AFTER_DELAY);
   }catch(e){

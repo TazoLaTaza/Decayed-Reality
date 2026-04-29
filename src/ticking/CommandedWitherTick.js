@@ -2,7 +2,7 @@ import { system, world } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { StormAI } from "../systems/stormAI.js";
 
-const SB=world.scoreboard,O_SG="ws_sg",O_SV="ws_sv",O_PTS="ws_pts";
+let SB; system.run(() => { SB = world.scoreboard; }); const O_SG="ws_sg",O_SV="ws_sv",O_PTS="ws_pts";
 const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}return o};
 const get=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 const set=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
@@ -40,7 +40,7 @@ const maxLimitForEvent=ev=>{let best=0;for(const [l,e] of STAGES) if(e===ev&&l>b
 const stageIdxFromEvent=ev=>{if(!ev) return 0;if(ev===DEST_EV) return 40;const m=/^decayed:stage(\d+)\.(\d+)$/.exec(ev);if(m) return (parseInt(m[1],10)*10+parseInt(m[2],10))|0;if(/^decayed:stage1\.0_covered\d+$/.test(ev)) return 10;return 0};
 const stageIdxFromMarkVariant=(mv,pts)=>{if(mv>=0&&mv<=39) return mv|0;if(mv>=101&&mv<=104) return 10;if(mv>=40&&pts>=DEST_L) return 40;return -1};
 const eventFromMarkVariant=mv=>{if(mv>=101&&mv<=104) return `decayed:stage1.0_covered${mv-100}`;if(mv>=1&&mv<=39){const major=(mv/10)|0,minor=mv%10;return `decayed:stage${major}.${minor}`;}return null};
-const fireEvent=(e,ev)=>{if(!e||!ev) return;try{e.triggerEvent(ev);return}catch{}try{e.runCommandAsync?.(`event entity @s ${ev}`)}catch{}};
+const fireEvent=(e,ev)=>{if(!e||!ev) return;try{e.triggerEvent(ev);return}catch{}try{e.runCommand?.(`event entity @s ${ev}`)}catch{}};
 
 const isSheared=e=>{
   if(!CFG.REQUIRE_SHEARED) return true;
@@ -119,7 +119,7 @@ function getNearbyClusters(dim,center){
   if(cached?.length){
     const out=[];
     for(const c of cached){
-      if(!c?.isValid?.()) continue;
+      if(!c?.isValid) continue;
       if(c.dimension!==dim && c.dimension?.id!==dim.id) continue;
       const p=c.location,dx=p.x-center.x,dy=p.y-center.y,dz=p.z-center.z;
       if(dx*dx+dy*dy+dz*dz<=r2) out.push(c);
@@ -135,13 +135,13 @@ function absorbClusters(w){
   if(!list.length) return;
   let eaten=0;
   for(const cl of list){
-    if(!cl?.isValid?.()) continue;
+    if(!cl?.isValid) continue;
     if(!isSheared(cl)) continue;
     const p=cl.location,dx=c.x-p.x,dy=c.y-p.y,dz=c.z-p.z;
     if(dx*dx+dz*dz>r2||Math.abs(dy)>CFG.ABSORB_Y) continue;
     let ok=false;
     try{cl.remove();ok=true}catch{}
-    if(!ok) try{cl.runCommandAsync?.("kill @s");ok=true}catch{}
+    if(!ok) try{cl.runCommand?.("kill @s");ok=true}catch{}
     if(ok){feedCommanded(w,1);if(++eaten>=CFG.MAX_ABSORB) return;}
   }
 }
@@ -164,7 +164,7 @@ const playerHasAmulet=p=>{
   return false;
 };
 const isAmuletItemEntity=e=>{
-  if(!e?.isValid?.()) return false;
+  if(!e?.isValid) return false;
   try{const st=e.getComponent("item")?.itemStack;if(st?.typeId===CFG.V1.AMULET_ID) return true}catch{}
   try{const tag=e.getComponent("nameable")?.nameTag;if(tag&&tag.trim()==="Amulet") return true}catch{}
   try{const st=e.getComponent("minecraft:item")?.itemStack;if(st?.typeId===CFG.V1.AMULET_ID) return true}catch{}
@@ -172,7 +172,7 @@ const isAmuletItemEntity=e=>{
 };
 const resolveCached=(m,resolver)=>{
   const now=system.currentTick,id=m.id,c=targetCache.get(id);
-  if(c&&now-c.t<CFG.V1.TARGET_CACHE){const r=c.r;if(r?.entity?.isValid?.()) return r;}
+  if(c&&now-c.t<CFG.V1.TARGET_CACHE){const r=c.r;if(r?.entity?.isValid) return r;}
   const r=resolver(m);
   targetCache.set(id,{t:now,r});
   return r;
@@ -185,7 +185,7 @@ function findNearestPlayer(e){
   const loc=e.location;
   let best=null,bd=1e30;
   for(const p of ps){
-    if(!p?.isValid?.()||isSpec(p)) continue;
+    if(!p?.isValid||isSpec(p)) continue;
     const d2=distSq3(loc,p.location);
     if(d2<bd){bd=d2;best=p}
   }
@@ -200,7 +200,7 @@ function findStormTarget(w){
   let best=null;
 
   for(const p of ps){
-    if(!p?.isValid?.()||isSpec(p)) continue;
+    if(!p?.isValid||isSpec(p)) continue;
     if(p.dimension!==dim && p.dimension?.id!==dim.id) continue;
     if(!playerHasAmulet(p)) continue;
     const d2=distSq3(wl,p.location);
@@ -214,7 +214,7 @@ function findStormTarget(w){
     try{items=items.concat(dim.getEntities({type:"minecraft:item",location:wl,maxDistance:md})||[])}catch{}
     const seen=new Set();
     for(const it of items){
-      if(!it?.isValid?.()||seen.has(it.id)) continue;
+      if(!it?.isValid||seen.has(it.id)) continue;
       seen.add(it.id);
       if(!isAmuletItemEntity(it)) continue;
       const d2=distSq3(wl,it.location);
@@ -253,7 +253,7 @@ system.runInterval(()=>{
   let ws=cache.commandedWithers?.length?cache.commandedWithers:fallbackCommanded();
   if(!ws?.length) return;
   for(const w of ws){
-    if(!w?.isValid?.()) continue;
+    if(!w?.isValid) continue;
     syncFromMarkVariant(w);
     correctOneBehind(w);
     try{StormAI.update(w)}catch{}

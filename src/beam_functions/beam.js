@@ -49,7 +49,7 @@ const targetedBlocks = new Map();
 const triggeredBeams = new Set();
 const beamActive=new Map(); // headId -> {e,until}
 function markBeamActive(h,tick){
-  if(!h||!h.isValid?.()) return;
+  if(!h||!h.isValid) return;
   const id=h.id,until=tick+20;
   const rec=beamActive.get(id);
   if(rec){rec.e=h;rec.until=until;}
@@ -59,8 +59,8 @@ function markBeamActive(h,tick){
 function cleanupBeamActive(tick){
   for(const [id,rec] of beamActive){
     const e=rec.e;
-    if(tick<rec.until&&e?.isValid?.()) continue;
-    try{ if(e?.isValid?.()) e.removeTag("ws_beam_active"); }catch{}
+    if(tick<rec.until&&e?.isValid) continue;
+    try{ if(e?.isValid) e.removeTag("ws_beam_active"); }catch{}
     beamActive.delete(id);
   }
 }
@@ -75,7 +75,7 @@ const getPullMap=hid=>{let m=pulledByHead.get(hid);if(!m){m=new Map();pulledByHe
 const cleanupPulled=(tick)=>{
   for(const [hid,m] of pulledByHead){
     for(const [eid,rec] of m){
-      if(tick<rec.until&&rec.e?.isValid?.()) continue;
+      if(tick<rec.until&&rec.e?.isValid) continue;
       m.delete(eid);
     }
     if(!m.size) pulledByHead.delete(hid);
@@ -179,7 +179,7 @@ function rayClosest(origin,dir,pos,minT,maxT,prevT=null){
 // helper: determine if a beam/head is disabled (sheared or explicitly disabled)
 function isBeamDisabled(head){
   try{
-    if(!head||!head.isValid?.()) return true;
+    if(!head||!head.isValid) return true;
     if(head.hasComponent && head.hasComponent("minecraft:is_sheared")) return true;
     if(head.hasTag && head.hasTag("disabled_beam")) return true;
   }catch{}
@@ -406,7 +406,7 @@ system.runInterval(() => {
   // Commanded Wither beam is handled by commanded_wither_beam.js (avoid double-processing)
   const stormHeads=[...(cache.stormHeads??[])];
   const ds=cache.dragons??[],dl=ds?.flat?ds.flat():[].concat(...ds);
-  for(const d of dl) if(d?.isValid?.()&&isSkin10Dragon(d)) stormHeads.push(d);
+  for(const d of dl) if(d?.isValid&&isSkin10Dragon(d)) stormHeads.push(d);
   if(!stormHeads.length) return;
 
   cleanupBeamActive(tick);
@@ -424,7 +424,7 @@ system.runInterval(() => {
     // We group heads by dimension to support multi-dimension vortices
     const headsByDim = new Map();
     for (const h of mainHeads) {
-        if (!h.isValid?.()) continue;
+        if (!h.isValid) continue;
         const dimId = h.dimension.id;
         if (!headsByDim.has(dimId)) headsByDim.set(dimId, []);
         headsByDim.get(dimId).push(h);
@@ -440,7 +440,7 @@ system.runInterval(() => {
         
         // Find dragon in THIS dimension
         if (cache.dragons) {
-            mainStorm = cache.dragons.find(d => d.isValid?.() && d.dimension.id === dimId);
+            mainStorm = cache.dragons.find(d => d.isValid && d.dimension.id === dimId);
         }
         
         if (mainStorm) {
@@ -474,7 +474,7 @@ system.runInterval(() => {
             
             // Focus on players in THIS dimension
             for(const p of players) {
-                if (!p || !p.isValid?.() || p.dimension.id !== dimId) continue;
+                if (!p || !p.isValid || p.dimension.id !== dimId) continue;
                 const pl = p.location;
                 const dx = pl.x - center.x;
                 const dz = pl.z - center.z;
@@ -505,7 +505,7 @@ system.runInterval(() => {
 
   // hard cleanup of sheared heads
   for (const head of stormHeads) {
-    if (!head?.isValid?.()) continue;
+    if (!head?.isValid) continue;
     if (head.hasComponent && head.hasComponent("minecraft:is_sheared")) {
       const id = head.id;
       try{ targetedBlocks.delete(id); }catch{}
@@ -519,7 +519,7 @@ system.runInterval(() => {
   // Build active beams list for player-centric processing (avoid per-beam player scans)
   const activeBeams = [];
   for (const head of stormHeads) {
-    if (!head || !head.isValid?.()) continue;
+    if (!head || !head.isValid) continue;
     try{
       // hard disable if sheared
       if (head.hasComponent && head.hasComponent("minecraft:is_sheared")) {
@@ -553,7 +553,7 @@ system.runInterval(() => {
     const MAX_ACTIVE = cfg.maxActiveBeamsPerPlayer || 4;
     const playersList = cachedPlayers || world.getAllPlayers();
     for (const p of playersList) {
-      if (!p || !p.isValid?.()) continue;
+      if (!p || !p.isValid) continue;
       // ignore creative & spectator players and flying players
       try {
         const gm = p.getGameMode?.();
@@ -571,7 +571,7 @@ system.runInterval(() => {
         const ploc = p.location; if(!ploc) continue;
 
         // filter to valid beams in this dimension
-        const validBeams = activeBeams.filter(b => b.dimId === pdim && b.head?.isValid?.() && !isBeamDisabled(b.head));
+        const validBeams = activeBeams.filter(b => b.dimId === pdim && b.head?.isValid && !isBeamDisabled(b.head));
         if (!validBeams.length) { ungluePlayer(p.id); continue; }
 
         let nearby = [];
@@ -645,7 +645,7 @@ system.runInterval(() => {
 
   // after building activeBeams and player-pass, continue per-head processing for world effects
   for (const head of stormHeads) {
-    if (!head || !head.isValid?.()) continue;
+    if (!head || !head.isValid) continue;
     const id = head.id;
 
     // deterministic staggering: keeps load spread, doesn't depend on array order
@@ -701,7 +701,7 @@ system.runInterval(() => {
         try{
           const maxD2 = cfg.maxDistance * cfg.maxDistance;
           for (const p of players) {
-            if (!p || !p.isValid?.() || p.dimension.id !== dim.id) continue;
+            if (!p || !p.isValid || p.dimension.id !== dim.id) continue;
             const pl = p.location; const dx = pl.x - rayOrigin.x, dz = pl.z - rayOrigin.z;
             if (dx*dx + dz*dz <= maxD2) { hasNearbyPlayer = true; break; }
           }
@@ -714,7 +714,7 @@ system.runInterval(() => {
       let didPull=false;const pulledTick=scheduled?new Set():null;
 
       for (const e of nearby) {
-        if (!e || !e.isValid?.()) continue;
+        if (!e || !e.isValid) continue;
 
         // skip obvious stuff
         try { if (e.hasComponent("projectile")) continue; } catch {}
@@ -755,7 +755,7 @@ system.runInterval(() => {
       if (m) {
         for (const [eid,rec] of m) {
           const e = rec.e;
-          if (!e?.isValid?.()) { m.delete(eid); continue; }
+          if (!e?.isValid) { m.delete(eid); continue; }
 
           // don't glue players (players handled in aggregated pass)
           if (e.typeId === "minecraft:player") { m.delete(eid); continue; }
@@ -806,7 +806,7 @@ system.runInterval(() => {
       if (hit && !triggeredBeams.has(id)) {
         triggeredBeams.add(id);
         for (const p of players) {
-          if (!p || !p.isValid?.()) continue;
+          if (!p || !p.isValid) continue;
           const pl = p.location, ddx = pl.x - beamLoc.x, ddy = pl.y - beamLoc.y, ddz = pl.z - beamLoc.z;
           if (ddx*ddx + ddy*ddy + ddz*ddz < cfg.soundRadiusSq) {
             try { p.playSound("mob.wither_storm.tractor_beam.activate", { location: beamLoc, volume: 1, pitch: 1 }); } catch {}

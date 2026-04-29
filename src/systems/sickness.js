@@ -9,7 +9,7 @@ const EV_IN="decayed:decay",EV_OUT="decayed:decay_out";
 const IGNORE_VARIANTS=new Set([0,13,14,15]);
 const inAura=new Map();
 
-const ok=e=>{try{return typeof e?.isValid==="function"?e.isValid():!!e?.isValid}catch{return false}};
+const ok=e=>{try{return typeof e?.isValid==="function"?e.isValid:!!e?.isValid}catch{return false}};
 const skin=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}};
 const variant=e=>{try{return e.getComponent("minecraft:variant")?.value??0}catch{return 0}};
 const hasFam=(e,f)=>{try{return !!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(f)}catch{return false}};
@@ -210,12 +210,12 @@ function getBeamHeadsByDim(){
     a.push(e);
   };
 
-  for(const h of (cache.stormHeads??[])) if(h?.isValid?.()&&h.typeId==="decayed:storm_head") push(h);
+  for(const h of (cache.stormHeads??[])) if(h?.isValid&&h.typeId==="decayed:storm_head") push(h);
 
   const ds=cache.dragons??[];
   const dl=ds?.flat?ds.flat():[].concat(...ds);
   for(const d of dl){
-    if(!d?.isValid?.()) continue;
+    if(!d?.isValid) continue;
     if(d.typeId==="minecraft:ender_dragon"&&getSkinId(d)===10) push(d);
   }
   return byDim;
@@ -238,7 +238,7 @@ system.runInterval(()=>{
     const ds=cache.dragons??[];
     const dl=ds?.flat?ds.flat():[].concat(...ds);
     for(const d of dl){
-      if(!d?.isValid?.()||d.dimension.id!==dimId) continue;
+      if(!d?.isValid||d.dimension.id!==dimId) continue;
       if(hasFamily(d,"main_wither_storm")){mainStorm=d;break;}
     }
     if(mainStorm){try{isRage=mainStorm.getDynamicProperty("rage_lite_active")===true}catch{}}
@@ -263,7 +263,7 @@ system.runInterval(()=>{
 
     let focus=null,c=0,ax=0,az=0;
     for(const p of players){
-      if(!p?.isValid?.()||p.dimension.id!==dimId) continue;
+      if(!p?.isValid||p.dimension.id!==dimId) continue;
       const pl=p.location,dx=pl.x-center.x,dz=pl.z-center.z;
       if(dx*dx+dz*dz<vRad*vRad){ax+=pl.x;az+=pl.z;c++;}
     }

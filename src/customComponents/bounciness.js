@@ -24,7 +24,7 @@ const bouncinessComponent = {
   }
 };
 
-world.beforeEvents.worldInitialize.subscribe(ev => {
+system.beforeEvents.startup.subscribe(ev => {
   ev.blockComponentRegistry.registerCustomComponent("nakerdev:bounciness", bouncinessComponent);
 });
 
@@ -32,7 +32,7 @@ system.runInterval(() => {
   const players = world.getPlayers();
   const tick = system.currentTick;
   for (const player of players) {
-    if (!player?.isValid?.()) continue;
+    if (!player?.isValid) continue;
     const loc = player.location;
     const dim = player.dimension;
 

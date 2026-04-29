@@ -2,7 +2,7 @@
 import { world, system } from "@minecraft/server";
 const interactionCooldown = new Map();
 // Subscribe to the "worldInitialize" event to register custom components
-world.beforeEvents.worldInitialize.subscribe(({ blockComponentRegistry }) => {
+system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     // Register a custom component named kai:on_interact for slab interaction 
     blockComponentRegistry.registerCustomComponent("kai:on_interact", {
         // Define the behavior when a player interacts with the slab
@@ -22,12 +22,12 @@ world.beforeEvents.worldInitialize.subscribe(({ blockComponentRegistry }) => {
             if (isPowered === false) {
                 // Set block to powered and play sound
                 block.setPermutation(currentPermutation.withState("block:powered", true));
-                player.runCommandAsync("playsound random.lever_click @a[r=8] ~~~ 1 0.6 1");
+                player.runCommand("playsound random.lever_click @a[r=8] ~~~ 1 0.6 1");
             }
             else if (isPowered === true) {
                 // Set block to unpowered and play sound
                 block.setPermutation(currentPermutation.withState("block:powered", false));
-                player.runCommandAsync("playsound random.lever_click @a[r=8] ~~~ 1 0.5 1");
+                player.runCommand("playsound random.lever_click @a[r=8] ~~~ 1 0.5 1");
             }
             // Add player to cooldown map and set a 0.1 second (2 tick) delay
             interactionCooldown.set(playerId, true);

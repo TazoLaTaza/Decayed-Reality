@@ -165,11 +165,11 @@ const nextDash=new Map();       // id -> tick
 
 const dashVal=t=>t==="forward"?"front":t==="left"?"left":t==="right"?"right":"none";
 const dashEvt=v=>v==="front"?"decayed:storm_dash_front":v==="left"?"decayed:storm_dash_left":v==="right"?"decayed:storm_dash_right":"decayed:storm_dash_none";
-const setDash=(w,prop,v)=>{if(!w?.isValid?.())return;try{w.setProperty(prop,v);return;}catch{}try{w.triggerEvent(dashEvt(v));}catch{}};
+const setDash=(w,prop,v)=>{if(!w?.isValid)return;try{w.setProperty(prop,v);return;}catch{}try{w.triggerEvent(dashEvt(v));}catch{}};
 const hasComp=(w,comp)=>{try{return !!w.getComponent(comp);}catch{return false;}};
 
 function pickDashType(w,c){
-  if(!w?.isValid?.())return null;
+  if(!w?.isValid)return null;
   const now=system.currentTick, id=w.id;
   const cached=senseCache.get(id);
   if(cached && now-cached.t<c.dash.senseReuse) return cached.res;
@@ -177,7 +177,7 @@ function pickDashType(w,c){
   let best=null,bestD=1e18;
   try{
     for(const e of w.dimension.getEntities({location:w.location,maxDistance:c.dash.senseRadius,excludeTypes:["decayed:commanded_wither"]})){
-      if(!e?.isValid?.()) continue;
+      if(!e?.isValid) continue;
       const isP=e.typeId==="minecraft:player";
       if(!isP){
         try{const fam=e.getComponent("minecraft:type_family"); if(!fam?.hasTypeFamily("mob")) continue;}catch{continue;}
@@ -230,7 +230,7 @@ function scheduleNext(w,c,aiAction){
 }
 
 function startDash(w,type,c,force=false){
-  if(!w?.isValid?.())return;
+  if(!w?.isValid)return;
   if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)) { setDash(w,c.dash.propName,"none"); return; }
   if(!force && c.dash.requireTargetEvent && !active.has(w.id)) return;
 
@@ -246,7 +246,7 @@ function startDash(w,type,c,force=false){
 // ---- script events (dash gating + skull) ----
 system.afterEvents.scriptEventReceive.subscribe(ev=>{
   const c=C(); if(!c.enabled) return;
-  const s=ev.sourceEntity; if(!s?.isValid?.()) return;
+  const s=ev.sourceEntity; if(!s?.isValid) return;
 
   if(ev.id==="decayed:wither_has_target" && s.typeId==="decayed:commanded_wither"){
     active.add(s.id);
@@ -306,7 +306,7 @@ system.runInterval(()=>{
   // update active dashes
   for(const [id,st] of dashState){
     const w=st.w;
-    if(!w?.isValid?.()){ dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
+    if(!w?.isValid){ dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
     if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
     const t=(now-st.st)/st.dur;
@@ -333,7 +333,7 @@ system.runInterval(()=>{
   // trigger new dashes
   const arr=cache.commandedWithers||[];
   for(const w of arr){
-    if(!w?.isValid?.()) continue;
+    if(!w?.isValid) continue;
     const id=w.id;
     if(dashState.has(id)) continue;
     if(c.dash.requireTargetEvent && !active.has(id)) continue;
@@ -366,7 +366,7 @@ system.runInterval(()=>{
 // ---- explosion fire ----
 world.beforeEvents.explosion.subscribe(({ source })=>{
   const c=C(); if(!c.enabled||!c.fire.enabled) return;
-  if(!source?.isValid?.()) return;
+  if(!source?.isValid) return;
 
   const dim=source.dimension, loc=source.location;
   if(!dim||!loc) return;

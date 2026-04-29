@@ -6,7 +6,7 @@ const FORMIDIBOMB_ID = "decayed:formidibomb";
 const PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
 const EXPLOSION_ENTITY_ID = "decayed:formidi_explosion";
 
-const AIR_PERM = BlockPermutation.resolve("minecraft:air");
+let AIR_PERM; system.run(() => { AIR_PERM = BlockPermutation.resolve("minecraft:air"); });
 
 // Default values (only used if config is not set)
 const DEF={
@@ -201,7 +201,7 @@ system.runInterval(() => {
   nextRunTick = now + interval;
 
   for (const player of world.getPlayers()) {
-    if (!player || !player.isValid?.()) continue;
+    if (!player || !player.isValid) continue;
     handlePlayerFormidibomb(player);
   }
 }, 1);

@@ -16,7 +16,8 @@ function s(e, t) { if (e.hasParticipant(t))
 function l(e, t) { return `[Bedrock Energistics Core API v${i}] ${e} ${t}`; }
 function f(e) { return l("ERROR", e); }
 import { system as m, world as u } from "@minecraft/server";
-var g = 428, d = 30, _ = 70, p = d + 5, y = u.getDimension("overworld"), b = new Map, h = new Map, k = new Map;
+var g = 428, d = 30, _ = 70, p = d + 5, y, b = new Map, h = new Map, k = new Map;
+system.run(() => { y = u.getDimension("overworld"); });
 function w(e) { return b.has(e) || h.has(e) || k.has(e); }
 function I(e, t) {
     if (w(e))
@@ -125,7 +126,7 @@ function T(e, t) {
     return s(n, a(e)) ?? 0;
 }
 function P(e, t, n) {
-    if (!e.isValid())
+    if (!e.isValid)
         throw new Error(f("trying to set machine storage but the block is not valid"));
     if (n < 0)
         throw new Error(f(`trying to set machine storage of type '${t}' to ${n.toString()} which is less than the minimum value (0)`));
@@ -656,7 +657,7 @@ var ot = { description: { id: "decayed:block_placer", persistentEntity: !0, ui: 
         c?.isAir && (te(i), P(e.block, "energy", o - 5), c.setType(r));
     }
 };
-q.beforeEvents.worldInitialize.subscribe((e => { e.blockComponentRegistry.registerCustomComponent("decayed:energy_conduit", ie), e.blockComponentRegistry.registerCustomComponent("decayed:fluid_conduit", re), e.blockComponentRegistry.registerCustomComponent("decayed:gas_conduit", oe), e.blockComponentRegistry.registerCustomComponent("decayed:multi_conduit", ae), e.blockComponentRegistry.registerCustomComponent("decayed:solar_panel", _e), e.blockComponentRegistry.registerCustomComponent("decayed:crusher", ve), e.blockComponentRegistry.registerCustomComponent("decayed:oil_extractor", Se), e.blockComponentRegistry.registerCustomComponent("decayed:oil_generator", ze), e.blockComponentRegistry.registerCustomComponent("decayed:atmospheric_condenser", Me), e.blockComponentRegistry.registerCustomComponent("decayed:powered_furnace", Ne), e.blockComponentRegistry.registerCustomComponent("decayed:coal_generator", Le), e.blockComponentRegistry.registerCustomComponent("decayed:centrifuge", He), e.blockComponentRegistry.registerCustomComponent("decayed:organic_generator", tt), e.blockComponentRegistry.registerCustomComponent("decayed:block_breaker", it), e.blockComponentRegistry.registerCustomComponent("decayed:block_placer", at); }));
+t.beforeEvents.startup.subscribe((e => { e.blockComponentRegistry.registerCustomComponent("decayed:energy_conduit", ie), e.blockComponentRegistry.registerCustomComponent("decayed:fluid_conduit", re), e.blockComponentRegistry.registerCustomComponent("decayed:gas_conduit", oe), e.blockComponentRegistry.registerCustomComponent("decayed:multi_conduit", ae), e.blockComponentRegistry.registerCustomComponent("decayed:solar_panel", _e), e.blockComponentRegistry.registerCustomComponent("decayed:crusher", ve), e.blockComponentRegistry.registerCustomComponent("decayed:oil_extractor", Se), e.blockComponentRegistry.registerCustomComponent("decayed:oil_generator", ze), e.blockComponentRegistry.registerCustomComponent("decayed:atmospheric_condenser", Me), e.blockComponentRegistry.registerCustomComponent("decayed:powered_furnace", Ne), e.blockComponentRegistry.registerCustomComponent("decayed:coal_generator", Le), e.blockComponentRegistry.registerCustomComponent("decayed:centrifuge", He), e.blockComponentRegistry.registerCustomComponent("decayed:organic_generator", tt), e.blockComponentRegistry.registerCustomComponent("decayed:block_breaker", it), e.blockComponentRegistry.registerCustomComponent("decayed:block_placer", at); }));
 import { ItemStack as ct, Player as st, world as lt } from "@minecraft/server";
 lt.afterEvents.entityHitEntity.subscribe((e => {
     if (!(e.damagingEntity instanceof st))
@@ -681,7 +682,7 @@ lt.afterEvents.entityHitEntity.subscribe((e => {
     O({ dimension: e.hitEntity.dimension, ...t }), e.hitEntity.dimension.setBlockType(t, "air"), e.hitEntity.remove();
 }));
 import { world as ft } from "@minecraft/server";
-ft.afterEvents.worldInitialize.subscribe((() => { M({ id: "oil", category: "fluid", color: "black", name: "oil" }), M({ id: "hydrogen", category: "gas", color: "pink", name: "hydrogen" }), M({ id: "carbon", category: "gas", color: "red", name: "carbon" }), M({ id: "nitrogen", category: "gas", color: "purple", name: "nitrogen" }), C(de), C(Ie), C(xe), C(Ee), C(Ce), C(Re), C(je), C(Xe), C(et), C(nt), C(ot); }));
+ft.afterEvents.worldLoad.subscribe((() => { M({ id: "oil", category: "fluid", color: "black", name: "oil" }), M({ id: "hydrogen", category: "gas", color: "pink", name: "hydrogen" }), M({ id: "carbon", category: "gas", color: "red", name: "carbon" }), M({ id: "nitrogen", category: "gas", color: "purple", name: "nitrogen" }), C(de), C(Ie), C(xe), C(Ee), C(Ce), C(Re), C(je), C(Xe), C(et), C(nt), C(ot); }));
 import { ItemStack as mt, world as ut } from "@minecraft/server";
 import { ActionFormData as gt } from "@minecraft/server-ui";
 var dt = "decayed:not_first_join", _t = [{ id: "networks", bullets: 3, icon: "textures/fluffyalien/energistics/ui/tutorial_book/networks_icon" }, { id: "conduits", bullets: 2, icon: "textures/fluffyalien/energistics/ui/tutorial_book/networks_icon" }, { id: "generators", bullets: 5, icon: "textures/fluffyalien/energistics/ui/tutorial_book/generic_icon" }, { id: "consumers", bullets: 3, icon: "textures/fluffyalien/energistics/ui/tutorial_book/generic_icon" }, { id: "atmosphericCondenser", bullets: 2, icon: "textures/fluffyalien/energistics/ui/tutorial_book/atmospheric_condenser_icon" }, { id: "blockBreaker", bullets: 2, icon: "textures/fluffyalien/energistics/ui/tutorial_book/block_breaker_icon" }, { id: "blockPlacer", bullets: 3, icon: "textures/fluffyalien/energistics/ui/tutorial_book/block_placer_icon" }, { id: "centrifuge", bullets: 3, icon: "textures/fluffyalien/energistics/ui/tutorial_book/centrifuge_icon" }, { id: "coalGenerator", bullets: 3, icon: "textures/fluffyalien/energistics/ui/tutorial_book/coal_generator_icon" }, { id: "crusher", bullets: 3, icon: "textures/fluffyalien/energistics/ui/tutorial_book/crusher_icon" }, { id: "oilExtractor", bullets: 2, icon: "textures/fluffyalien/energistics/ui/tutorial_book/oil_extractor_icon" }, { id: "oilGenerator", bullets: 1, icon: "textures/fluffyalien/energistics/ui/tutorial_book/oil_generator_icon" }, { id: "organicGenerator", bullets: 3, icon: "textures/fluffyalien/energistics/ui/tutorial_book/organic_generator_icon" }, { id: "solarPanel", bullets: 4, icon: "textures/fluffyalien/energistics/ui/tutorial_book/solar_panel_icon" }, { id: "poweredFurnace", bullets: 3, icon: "textures/fluffyalien/energistics/ui/tutorial_book/powered_furnace_icon" }];

@@ -1,200 +1,14640 @@
-import{system as Gn,world as mi}from"@minecraft/server";var iu=4,au=80,su={x:100124.5,y:270,z:2.5},cu=mi.getDimension("overworld"),lu=4,Ka=20,li=new Set,di=new Set,ui=new Set,du=new Map([["decayed:formidibomb","misc:primed_formidibomb"],["decayed:super_tnt","misc:primed_supertnt"]]),ja=new Set(["minecraftstorymode:redstone_lamp_blue","minecraftstorymode:redstone_lamp_green","minecraftstorymode:redstone_lamp_orange","minecraftstorymode:redstone_lamp_purple","minecraftstorymode:redstone_lamp_red","minecraftstorymode:redstone_lamp_yellow"]);function uu(e){try{e.setOnFire(Ka,!0)}catch{}}function mu(e){if(!ja.has(e.typeId))return;let t=e.permutation,r=t.getState("block:powered");if(typeof r=="boolean")try{e.setPermutation(t.withState("block:powered",!r)),e.dimension.playSound("random.lever_click",e.location,{pitch:1,volume:r?.5:.6})}catch{}}Gn.runInterval(()=>{for(let e of mi.getPlayers()){if(!e?.isValid?.())continue;let t;try{t=e.dimension.getBlock(e.location)}catch{continue}if(t){if(t.typeId==="decayed:sky_city_portal_x"&&!li.has(e.id)){li.add(e.id);try{e.addEffect("nausea",100,{amplifier:0,showParticles:!0})}catch{}Gn.runTimeout(()=>{try{e.teleport(su,{dimension:cu,keepVelocity:!1})}catch{}try{e.runCommand("camera @s fade time 0 5 1 color 1 1 1"),e.runCommand("title @a times 1 100 10"),e.runCommand("title @s title \xA76Entering \xA73\xA7lSky City\xA7r"),e.runCommand("title @s actionbar Tip: \xA72Don't \xA74Fall!\xA7r")}catch{}li.delete(e.id)},au)}t.typeId==="decayed:blue_fire_block"&&!di.has(e.id)&&(di.add(e.id),uu(e),Gn.runTimeout(()=>di.delete(e.id),Ka))}}},iu);mi.afterEvents.itemStartUseOn.subscribe(({source:e,block:t,itemStack:r})=>{if(!(!e?.isValid?.()||!t||!r)){if(r.typeId==="minecraft:flint_and_steel"){let n=du.get(t.typeId);if(n){let o=t.location;try{t.setType("minecraft:air"),t.dimension.spawnEntity(n,{x:o.x+.5,y:o.y,z:o.z+.5})}catch{}return}}!ja.has(t.typeId)||ui.has(e.id)||(ui.add(e.id),mu(t),Gn.runTimeout(()=>ui.delete(e.id),lu))}});import{system as Za,world as fu}from"@minecraft/server";var hu=4,_u=50,yu=600,Qa=.35,Ja=.15,es=.25,pu=-.2,gu=-.45,bu=100,vu=35,ts=55,xu=70,wu=10,ku=new Set([0,13,14,15]),nr=fu.getDimension("overworld"),Su=new Set(["minecraft:phantom","minecraft:bat","minecraft:allay","minecraft:vex","minecraft:parrot","minecraft:bee","minecraft:ghast"]),Iu=new Set(["minecraft:enderman","minecraft:armor_stand","decayed:thrown_elixir","minecraft:happy_ghast","minecraft:iron_golem","minecraft:wolf","minecraft:warden"]),Mu=new Set(["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:grass","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern","minecraft:snow_layer","minecraft:carpet","minecraft:dandelion","minecraft:poppy","minecraft:red_flower","minecraft:yellow_flower"]),qn=new Map,Yn=new Map,Sr=[],rs=-1,ns=-1,Kr=e=>{try{return!!e?.isValid?.()}catch{return!1}},Eu=(e,t,r)=>e<t?t:e>r?r:e;function Au(){Sr=[];try{for(let e of nr.getEntities({type:"minecraft:ender_dragon"})){if(!Kr(e))continue;let t=e.getComponent("minecraft:variant")?.value??0;ku.has(t)||Sr.push({entityRef:e,type:"dragon",variant:t,baseRadius:bu,radiusScale:3})}}catch{}try{for(let e of nr.getEntities({type:"decayed:commanded_wither"})){if(!Kr(e))continue;let t=e.getComponent("minecraft:mark_variant")?.value??0;Sr.push({entityRef:e,type:"wither",variant:t,baseRadius:vu,radiusScale:.5})}}catch{}}function Bu(){let e=new Set;for(let t of Sr)if(Kr(t.entityRef))try{let r=t.entityRef.location;for(let n of nr.getEntities({families:["mob"],location:r,maxDistance:t.baseRadius+t.variant*t.radiusScale+10}))n?.id&&e.add(n.id)}catch{}for(let t of qn.keys())e.has(t)||qn.delete(t);for(let t of Yn.keys())e.has(t)||Yn.delete(t)}function Tu(e,t){if(!Kr(e.entityRef))return;let r=e.entityRef.location,n=e.baseRadius+e.variant*e.radiusScale,o=n*n,i=ts+Math.random()*(xu-ts),a=e.type==="dragon"?(i+e.variant*2)*3:i+e.variant*.5,s=a*a,c=[];try{c=nr.getEntities({families:["mob"],location:r,maxDistance:n})}catch{return}for(let l of c)try{if(!Kr(l)||Iu.has(l.typeId))continue;let u=l.location,m=u.x-r.x,h=u.y-r.y,_=u.z-r.z,g=m*m+h*h+_*_;if(g>o||g>=s)continue;let b=1/Math.sqrt(g||1),p=m*b,v=_*b,y=qn.get(l.id);y||(y={x:(Math.random()-.5)*es,z:(Math.random()-.5)*es},qn.set(l.id,y)),p+=y.x+(Math.random()-.5)*Ja,v+=y.z+(Math.random()-.5)*Ja;let x=1/Math.sqrt(p*p+v*v||1);p*=x,v*=x;let w=Su.has(l.typeId),S=w?Eu(.12+(Math.random()-.5)*.05,0,.35):pu,M=l.id.charCodeAt(l.id.length-1)|0;if(!w&&(t+M)%wu===0)try{let $=u.x+p*.6,V=u.z+v*.6,R=nr.getBlock({x:$,y:u.y,z:V}),Z=nr.getBlock({x:$,y:u.y+1,z:V}),Y=nr.getBlock({x:Math.floor(u.x),y:Math.floor(u.y)-1,z:Math.floor(u.z)});R&&!Mu.has(R.typeId)&&Z?.typeId==="minecraft:air"&&(S=.5),(!Y||Y.typeId==="minecraft:air")&&(S=gu)}catch{}let C=Yn.get(l.id);if(!C||Math.abs(C.x-p)>.35||Math.abs(C.z-v)>.35){try{l.clearVelocity()}catch{}Yn.set(l.id,{x:p,z:v})}if(l.applyImpulse({x:p*Qa,y:S,z:v*Qa}),(t+M)%3===0){let $=Math.atan2(-p,v)*(180/Math.PI);l.setRotation({x:l.getRotation().x,y:$})}}catch{}}Za.runInterval(()=>{let e=Za.currentTick;e-rs>=_u&&(rs=e,Au()),e-ns>=yu&&(ns=e,Bu()),Sr.length&&Tu(Sr[0],e)},hu);import{system as Cu,world as Pu}from"@minecraft/server";import{system as Du,world as hi}from"@minecraft/server";var zu=["overworld","nether","the_end"].map(e=>{try{return hi.getDimension(e)}catch{return null}}).filter(Boolean),ge=hi.getDimension("overworld"),k={players:[],dragons:[],commandedWithers:[],stormHeads:[],s_r2:[],s_l2:[],directionHelpers:[]},fi=[["dragons",{type:"minecraft:ender_dragon"}],["commandedWithers",{type:"decayed:commanded_wither"}],["stormHeads",{type:"decayed:storm_head"}],["s_r2",{tags:["s_r2"]}],["s_l2",{tags:["s_l2"]}],["directionHelpers",{tags:["direction"]}]];Du.runInterval(()=>{try{k.players=hi.getPlayers()}catch{k.players=[]}let e=Object.fromEntries(fi.map(([t])=>[t,[]]));for(let t of zu)for(let[r,n]of fi)try{e[r].push(...t.getEntities(n))}catch{}for(let[t]of fi)k[t]=e[t]},20);var os=160,is=120,as=55,ss=28,Ru=380,Nu=290,Ou=180,$u=.09,Lu=.17,Fu=.28,cs=2.2,Vu=6,Hu=24,Uu=is*is,Wu=as*as,Gu=ss*ss,jr=new Map;function qu(e){try{let t=e.dimension,r=Math.floor(e.location.x),n=Math.floor(e.location.y),o=Math.floor(e.location.z);for(let i=1;i<=Hu;i++){let a=t.getBlock({x:r,y:n+i,z:o});if(a&&!a.isAir&&!a.isLiquid)return!0}}catch{}return!1}function Yu(e,t,r){try{e.runCommandAsync(`camerashake add @s ${t} 3 positional`)}catch{}try{r?(e.runCommandAsync("playsound ambient.world.rumble @s ~ ~ ~ 1 1"),e.runCommandAsync("playsound bowels.ambient @s ~ ~ ~ 0.6 1")):e.runCommandAsync("playsound ambient.world.rumble @s ~ ~ ~ 0.1 1.3")}catch{}if(r)for(let n=0;n<Vu;n++)try{let o=e.location;ge.spawnParticle("decayed:falling_ash",{x:o.x+(Math.random()-.5)*cs,y:o.y+1+Math.random()*1.4,z:o.z+(Math.random()-.5)*cs})}catch{}}Cu.runInterval(()=>{let e=new Set,t=Pu.getPlayers();for(let o of t)o?.isValid?.()&&e.add(o.id);for(let o of jr.keys())e.has(o)||jr.delete(o);let r=(k.dragons||[]).find(o=>{try{return o?.isValid?.()&&o.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm")}catch{return!1}});if(!r)return;let n=r.location;for(let o of t){if(!o?.isValid?.())continue;let i=o.location,a=i.x-n.x,s=i.y-n.y,c=i.z-n.z,l=a*a+s*s+c*c;if(l>Uu)continue;let u=Ru,m=$u;l<=Wu&&(u=Nu,m=Lu),l<=Gu&&(u=Ou,m=Fu);let h=o.id,_=(jr.get(h)??0)+os;_>=u?(Yu(o,m,qu(o)),jr.set(h,0)):jr.set(h,_)}},os);import{world as yi,system as _i,EquipmentSlot as pi,Player as ds}from"@minecraft/server";var Zr=class e{constructor(t){this.x=t.x,this.y=t.y,this.z=t.z}add(t){let r={x:this.x+t.x,y:this.y+t.y,z:this.z+t.z};return new e(r)}subtract(t){let r={x:this.x-t.x,y:this.y-t.y,z:this.z-t.z};return new e(r)}multiply(t){let r={x:this.x*t,y:this.y*t,z:this.z*t};return new e(r)}divide(t){if(t===0)throw new Error("Cannot divide by zero");let r={x:this.x/t,y:this.y/t,z:this.z/t};return new e(r)}magnitude(){return Math.sqrt(this.x**2+this.y**2+this.z**2)}normalize(){let t=this.magnitude();return t===0?new e({x:0,y:0,z:0}):this.divide(t)}dot(t){return this.x*t.x+this.y*t.y+this.z*t.z}cross(t){let r={x:this.y*t.z-this.z*t.y,y:this.z*t.x-this.x*t.z,z:this.x*t.y-this.y*t.x};return new e(r)}distanceTo(t){let r=this.x-t.x,n=this.y-t.y,o=this.z-t.z;return Math.sqrt(r*r+n*n+o*o)}toString(){return`Vec3(${this.x}, ${this.y}, ${this.z})`}static fromObject(t){let r={x:t.x||0,y:t.y||0,z:t.z||0};return new e(r)}};var us="decayed:amulet";yi.afterEvents.itemUse.subscribe(({source:e,itemStack:t})=>{if(e.isSneaking&&t.typeId===us){let r=e.getComponent("inventory").container,n=t.getDynamicProperty("decayed:swap"),o=t.getComponent("cooldown");if(o.getCooldownTicksRemaining(e)>0)return;switch(e.dimension.playSound("amulet.click",e.location,{pitch:2}),o.startCooldown(e),n){default:t.setDynamicProperty("decayed:swap",0);break;case 0:t.setDynamicProperty("decayed:swap",1);break;case 1:t.setDynamicProperty("decayed:swap",2);break;case 2:t.setDynamicProperty("decayed:swap",void 0);break}r.setItem(e.selectedSlotIndex,t);let i=t.getDynamicProperty("decayed:swap");i===void 0?i=0:i=i+1,e.setProperty("decayed:swap",i)}});function Xu(){let e="",t="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefjhijklmnopqrstuvwxyz0123456789",r=t.length;for(let n=0;n<32;n++)e+=t.charAt(Math.floor(Math.random()*r));return e}yi.beforeEvents.playerInteractWithEntity.subscribe(e=>{let{itemStack:t,player:r,target:n}=e,o=n.getComponent("type_family");if(!r.isSneaking&&t?.typeId==="decayed:amulet"){if(!o||n.typeId==="minecraft:ender_dragon"||n instanceof ds)return;let i=["command_block","wither_storm_head","inanimate"];for(let a of i)if(o.hasTypeFamily(a))return;if(e.cancel=!0,t.getDynamicProperty("decayed:amulet_type")){let a=t.getDynamicProperty("decayed:amulet_type"),s=r.dimension.getEntities().filter(c=>c!==n);_i.run(()=>{if(!n.getDynamicProperty(`decayed:cyan_target_${a}`)&&!n.getDynamicProperty(`decayed:red_target_${a}`)&&!n.getDynamicProperty(`decayed:white_target_${a}`)&&!n.getDynamicProperty(`decayed:green_target_${a}`))switch(r.playSound("beacon.deactivate",{volume:.3,pitch:2}),t.getDynamicProperty("decayed:swap")){default:s.forEach(c=>c.setDynamicProperty(`decayed:cyan_target_${a}`,void 0)),n.setDynamicProperty(`decayed:cyan_target_${a}`,!0);break;case 0:s.forEach(c=>c.setDynamicProperty(`decayed:red_target_${a}`,void 0)),n.setDynamicProperty(`decayed:red_target_${a}`,!0);break;case 1:s.forEach(c=>c.setDynamicProperty(`decayed:white_target_${a}`,void 0)),n.setDynamicProperty(`decayed:white_target_${a}`,!0);break;case 2:s.forEach(c=>c.setDynamicProperty(`decayed:green_target_${a}`,void 0)),n.setDynamicProperty(`decayed:green_target_${a}`,!0);break}else{r.playSound("amulet.click");let c=["cyan","red","white","green"];for(let l of c)n.setDynamicProperty(`decayed:${l}_target_${a}`,void 0)}})}else{let a=Xu();t.setDynamicProperty("decayed:amulet_type",a),_i.run(()=>{switch(t.getDynamicProperty("decayed:swap")){default:n.setDynamicProperty(`decayed:cyan_target_${a}`,!0);break;case 0:n.setDynamicProperty(`decayed:red_target_${a}`,!0);break;case 1:n.setDynamicProperty(`decayed:white_target_${a}`,!0);break;case 2:n.setDynamicProperty(`decayed:green_target_${a}`,!0);break}r.getComponent("equippable").setEquipment(pi.Mainhand,t)})}}else return});function ls(e,t){if(!t)return 0;let r=e.location,n=t.location,o=1/0,i=new Zr(r).distanceTo(n);return i<o&&(o=Math.floor(i)),o}function Ku(e,t,r,n){let o=t.location,i=t.getViewDirection(),a=e.getDynamicProperty("decayed:amulet_type"),s=t.getComponent("equippable").getEquipment(pi.Mainhand)?.getDynamicProperty("decayed:amulet_type");function c(p,v){if(!p)s===a&&t.resetProperty(`decayed:${v}_glare`);else{let y=p.location,x=new Zr({x:y.x-o.x,y:y.y-o.y,z:y.z-o.z}),w=x.magnitude();if(w===0)return;let S=x.dot(i)/w;s===a&&(S>0?t.setProperty(`decayed:${v}_glare`,S):t.resetProperty(`decayed:${v}_glare`))}}function l(p){let v=`decayed:${p}_target_${a}`;return n.find(y=>y.getDynamicProperty(v))}let u=[{entity:r,color:"blue"},{entity:l("cyan"),color:"cyan"},{entity:l("red"),color:"red"},{entity:l("white"),color:"white"},{entity:l("green"),color:"green"}];for(let{entity:p,color:v}of u)c(p,v);if(!t.isSneaking)return;let m={cyan:"\xA73",red:"\xA7c",white:"\xA77",green:"\xA7a"},h=["cyan","red","white","green"];function _(p,v){return p?p instanceof ds?p.name:`entity.${p.typeId.replace("minecraft:","")}.name`:v.charAt(0).toUpperCase()+v.slice(1)}let b=[{text:"\xA79"},{translate:r?"Wither Storm":"Blue"},{text:`: ${ls(t,r)}
-`}];for(let p of h){let v=l(p),y=_(v,p),x=ls(t,v);b.push({text:m[p]}),b.push({translate:y}),b.push({text:`: ${x}${p==="green"?"":`
-`}`})}t.onScreenDisplay.setActionBar({rawtext:b})}_i.runInterval(()=>{yi.getAllPlayers().forEach(t=>{let r=t.location,n=t.dimension.getEntities({location:r}),o=t.getComponent("equippable").getEquipment(pi.Mainhand),i=n.find(a=>a.typeId==="decayed:commanded_wither"||a.typeId==="minecraft:ender_dragon"&&a.getComponent("type_family")?.hasTypeFamily("wither_storm"));if(o?.typeId===us){Ku(o,t,i,n);let a=o.getDynamicProperty("decayed:swap");a===void 0?a=0:a=a+1,t.setProperty("decayed:swap",a)}})},1);import{BlockPermutation as ju,world as Zu}from"@minecraft/server";var Qu=ju.resolve("minecraft:air"),Ju="minecraft:wither_skeleton_skull",em=["minecraft:command_block","decayed:command_block"],tm="minecraft:soul_sand";function gi(e){return!!e&&em.includes(e.typeId)}function Qr(e){return!!e&&e.typeId===tm}function Ft(e){return!!e&&e.typeId===Ju}function Ze(e){if(e)try{e.setPermutation(Qu)}catch{}}function rm(e,t){if(!e||!e.dimension||!gi(e))return!1;let r=e.dimension,n=e.above(),o=e.below();if(!o||!Qr(o))return!1;let i=e.west(),a=e.east(),s=e.north(),c=e.south(),l=i?.above(),u=a?.above(),m=s?.above(),h=c?.above(),_=Ft(n),g=_&&Ft(l)&&Ft(u)&&Qr(i)&&Qr(a),b=_&&Ft(m)&&Ft(h)&&Qr(s)&&Qr(c);if(!g&&!b)return!1;let p=o.location,v;try{t.runCommand("execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1")}catch{}try{v=r.spawnEntity("decayed:commanded_wither",p)}catch(y){return console.error("Failed to spawn commanded wither:",y),!1}try{Ze(e),Ze(o),Ze(n),g&&(Ze(i),Ze(a),Ze(l),Ze(u)),b&&(Ze(s),Ze(c),Ze(m),Ze(h))}catch(y){console.error("Error clearing Wither Storm structure blocks:",y)}try{t&&t.dimension===r&&v.teleport(v.location,{facingLocation:t.location})}catch{}try{r.createExplosion(v.location,1)}catch{}return!0}function nm(e){let t=new Set;if(!e)return t;if(Ft(e)){let r=e.below();r&&t.add(r);let n=e.west()?.below();n&&t.add(n);let o=e.east()?.below();o&&t.add(o);let i=e.north()?.below();i&&t.add(i);let a=e.south()?.below();a&&t.add(a)}if(gi(e)){t.add(e);let r=e.above();if(Ft(r)){let n=r.below();n&&t.add(n)}}return t}Zu.afterEvents.playerPlaceBlock.subscribe(e=>{let{block:t,player:r}=e;try{if(!t||!(Ft(t)||gi(t)))return;let o=nm(t);for(let i of o)if(rm(i,r))return}catch(n){console.error("Error in Wither Storm multiblock handler:",n)}});import{system as ms,world as Et,BlockTypes as om}from"@minecraft/server";import"@minecraft/server-ui";Et.afterEvents.itemStartUseOn.subscribe(e=>{let t=e.itemStack,r=e.block,n=e.source.dimension;if(!(!r||!t)&&t.typeId==="decayed:ore_pile"&&r.typeId==="decayed:storymode_crafting_table"){let o=r.permutation.getState("minecraft:block_face"),i=r.location,a=n.getBlock(i);if(!a)return;a.setType(om.get("decayed:crafting_table_items"));let s=n.getBlock(i),c=s.permutation;if(o!==void 0)try{let l=c.withState("minecraft:block_face",o);s.setPermutation(l)}catch(l){console.warn("Could not apply facing:",o,l)}t.amount-=1}});Et.afterEvents.itemUse.subscribe(e=>{let{itemStack:t,source:r}=e;t.typeId=="decayed:tp_storm"&&(r.runCommand("tp @e[type=ender_dragon] @p"),r.runCommand("tp @e[type=decayed:storm_head] @p"),r.runCommand("tp @e[type=decayed:commanded_wither] @p"),r.runCommand("ride @e[type=decayed:storm_head] start_riding @e[type=ender_dragon,c=1]"))});Et.afterEvents.itemUse.subscribe(e=>{let{itemStack:t,source:r}=e;t.typeId=="decayed:resolve_lag"&&(r.runCommand("kill @e[type=item]"),r.runCommand("kill @e[family=block]"),r.runCommand("kill @e[type=decayed:cluster]"),r.runCommand("kill @e[family=projectile]"),r.runCommand("kill @e[type=falling_block]"),Et.sendMessage({rawtext:[{text:"\xA7a<!>\xA7r The lag has been fixed!"}]}))});Et.afterEvents.itemUse.subscribe(e=>{let{itemStack:t,source:r}=e;t.typeId=="decayed:place_storm_beacon"&&r.runCommand("summon decayed:powered_beacon")});var{afterEvents:im}=Et;im.itemCompleteUse.subscribe(e=>{let{itemStack:t,source:r}=e;t.typeId=="decayed:raw_storm_flesh"&&(r.addEffect("nausea",300,{amplifier:1}),r.addEffect("weakness",600,{amplifier:1}),r.addEffect("wither",100,{amplifier:1})),t.typeId=="decayed:withered_flesh"&&(r.addEffect("nausea",300,{amplifier:1}),r.addEffect("wither",100,{amplifier:1})),t.typeId=="decayed:raw_storm_flesh"&&(r.addEffect("nausea",300,{amplifier:1}),r.addEffect("weakness",600,{amplifier:1}),r.addEffect("wither",100,{amplifier:1})),t.typeId=="decayed:withered_human_eye"&&(r.addEffect("nausea",300,{amplifier:1}),r.addEffect("strength",600,{amplifier:1}),r.addEffect("wither",40,{amplifier:1})),t.typeId=="decayed:storm_tendril"&&(r.addEffect("nausea",100,{amplifier:1}),r.addEffect("speed",200,{amplifier:2}),r.addEffect("wither",100,{amplifier:1})),t.typeId=="decayed:decayed_queso"&&r.addEffect("wither",100,{amplifier:1}),t.typeId=="decayed:withered_spider_eye"&&(r.addEffect("nausea",100,{amplifier:1}),r.addEffect("poison",200,{amplifier:1}),r.addEffect("wither",100,{amplifier:1}))});Et.afterEvents.itemUse.subscribe(e=>{let{source:t,itemStack:r}=e;if(r?.typeId!=="decayed:command_block")return;let o=t.getEntitiesFromViewDirection({maxDistance:15}).find(a=>a.entity.id!==t.id)?.entity;!o||["decayed:storm_head","minecraft:ender_dragon","decayed:direction_helper","decayed:cluster"].includes(o.typeId)||(o.remove(),ms.runTimeout(()=>{t.runCommand("playsound block.command_block.disappear @a[r=15]"),t.runCommand("camera @a[r=15] fade time 0 0.5 1 color 255 255 255")}))});Et.afterEvents.itemStartUseOn.subscribe(e=>{let t=e.source,r=e.block,n=e.itemStack,o=r.location,i=r.dimension;e.cancel=!0,!(!r||!n)&&n.typeId==="decayed:command_block"&&r.typeId==="minecraft:tnt"&&(e.cancel=!0,t.runCommand("playsound block.command_block_resonates @a[r=32]"),t.runCommand("camera @a[r=30] fade time 0 0.5 1 color 255 255 255"),r.setType("decayed:super_tnt"))});Et.afterEvents.playerSpawn.subscribe(({initialSpawn:e})=>{e&&ms.runTimeout(()=>{console.info("Items.js LOADED SUCCESSULLY")},60)});import{world as bi,system as am}from"@minecraft/server";var Xn="decayed:command_block",Jr="decayed:command_block_visuals",en=new Map;function fs(e){return`${Math.floor(e.x)}|${Math.floor(e.y)}|${Math.floor(e.z)}`}function sm(e,t){try{let r=e.id,n=en.get(r);n||(n=new Map,en.set(r,n)),n.set(fs(t),{x:Math.floor(t.x),y:Math.floor(t.y),z:Math.floor(t.z)})}catch{}}function vi(e,t){try{let r=e.id,n=en.get(r);if(!n)return;n.delete(fs(t)),n.size||en.delete(r)}catch{}}function hs(e,t){return e.getEntities({type:Jr,location:{x:t.x+.5,y:t.y,z:t.z+.5},maxDistance:.6}).length>0}function cm(){let e=k.dragons||[];if(e.length===0)return!0;for(let t of e)if(t?.isValid?.()&&t.hasTag("cmd_scan"))return!0;return!1}bi.afterEvents.playerPlaceBlock.subscribe(e=>{let{block:t,dimension:r}=e;if(t.typeId!==Xn)return;let n=t.location;if(!hs(r,n))try{r.spawnEntity(Jr,{x:n.x+.5,y:n.y,z:n.z+.5}),sm(r,n)}catch{}});bi.afterEvents.playerBreakBlock.subscribe(e=>{let{block:t,dimension:r}=e;if(!t||t.typeId!==Xn)return;let n=t.location;vi(r,n);try{let o=r.getEntities({type:Jr,location:{x:n.x+.5,y:n.y,z:n.z+.5},maxDistance:.6});for(let i of o)try{i.triggerEvent?.("instant_despawn")}catch{}}catch{}});bi.afterEvents.explosion.subscribe(e=>{try{let t=e.getImpactedBlocks();if(!t||!t.length)return;for(let r of t)try{r&&r.typeId===Xn&&e.dimension&&vi(e.dimension,r.location??r)}catch{}}catch{}});am.runInterval(()=>{if(!cm())return;let e=k.players||[];if(!e.length)return;let t=new Map;for(let o of e){if(!o?.isValid?.())continue;let i=o.dimension.id;t.has(i)||t.set(i,[]),t.get(i).push(o)}let r=16,n=4;for(let[o,i]of t){let a=en.get(o);if(!a||!a.size)continue;let s=i[0].dimension;for(let c of a.values()){let l=!1;for(let m of i){let h=m.location,_=Math.abs(h.x-c.x),g=Math.abs(h.y-c.y),b=Math.abs(h.z-c.z);if(_<=r&&g<=n&&b<=r){l=!0;break}}if(!l)continue;let u;try{u=s.getBlock(c)}catch{continue}if(!u||u.typeId!==Xn){vi(s,c);try{let m=s.getEntities({type:Jr,location:{x:c.x+.5,y:c.y,z:c.z+.5},maxDistance:.6});for(let h of m)try{h.triggerEvent?.("instant_despawn")}catch{}}catch{}continue}if(!hs(s,c))try{s.spawnEntity(Jr,{x:c.x+.5,y:c.y,z:c.z+.5})}catch{}}}},20);import{world as fm}from"@minecraft/server";import{EquipmentSlot as lm,EntityEquippableComponent as dm,GameMode as um,system as or,ItemStack as xi,BlockInventoryComponent as mm}from"@minecraft/server";var oe;(function(e){e.C418="C418",e.Lena_Raine="Lena Raine",e.Samuel_Aberg="Samuel \xC5berg",e.Aaron_Cherof="Aaron Cherof",e.Antimo_and_Welles="Antimo & Welles"})(oe||(oe={}));var Kn={"minecraft:music_disc_13":{musicName:"13",artist:oe.C418,sound:{volume:1,id:"record.13",tickLength:3580}},"minecraft:music_disc_cat":{musicName:"cat",artist:oe.C418,sound:{volume:1,id:"record.cat",tickLength:3700}},"minecraft:music_disc_blocks":{musicName:"blocks",artist:oe.C418,sound:{volume:1,id:"record.blocks",tickLength:6960}},"minecraft:music_disc_chirp":{musicName:"chirp",artist:oe.C418,sound:{volume:1,id:"record.chirp",tickLength:3740}},"minecraft:music_disc_far":{musicName:"far",artist:oe.C418,sound:{volume:1,id:"record.far",tickLength:3540}},"minecraft:music_disc_mall":{musicName:"mall",artist:oe.C418,sound:{volume:1,id:"record.mall",tickLength:3980}},"minecraft:music_disc_mellohi":{musicName:"mellohi",artist:oe.C418,sound:{volume:1,id:"record.mellohi",tickLength:1980}},"minecraft:music_disc_stal":{musicName:"stal",artist:oe.C418,sound:{volume:1,id:"record.stal",tickLength:3060}},"minecraft:music_disc_strad":{musicName:"strad",artist:oe.C418,sound:{volume:1,id:"record.strad",tickLength:3800}},"minecraft:music_disc_ward":{musicName:"ward",artist:oe.C418,sound:{volume:1,id:"record.ward",tickLength:5080}},"minecraft:music_disc_11":{musicName:"11",artist:oe.C418,sound:{volume:1,id:"record.11",tickLength:1460}},"minecraft:music_disc_wait":{musicName:"wait",artist:oe.C418,sound:{volume:1,id:"record.wait",tickLength:4800}},"minecraft:music_disc_otherside":{musicName:"otherside",artist:oe.Lena_Raine,sound:{volume:1,id:"record.otherside",tickLength:3960}},"minecraft:music_disc_5":{musicName:"5",artist:oe.Samuel_Aberg,sound:{volume:1,id:"record.5",tickLength:3600}},"minecraft:music_disc_pigstep":{musicName:"Pigstep",artist:oe.Lena_Raine,sound:{volume:1,id:"record.pigstep",tickLength:3e3}},"minecraft:music_disc_relic":{musicName:"Relic",artist:oe.Aaron_Cherof,sound:{volume:1,id:"record.relic",tickLength:4400}},"minecraft:music_disc_creator":{musicName:"Creator",artist:oe.Lena_Raine,sound:{volume:1,id:"record.creator",tickLength:3560}},"minecraft:music_disc_creator_music_box":{musicName:"Creator (Music Box)",artist:oe.Lena_Raine,sound:{volume:1,id:"record.creator_music_box",tickLength:4400}},"minecraft:music_disc_precipice":{musicName:"Precipice",artist:oe.Aaron_Cherof,sound:{volume:1,id:"record.precipice",tickLength:4400}},"decayed:record_104_credits":{musicName:"104 Credits",artist:oe.Antimo_and_Welles,sound:{volume:.75,id:"record.104_credits",tickLength:3480}},"decayed:record_spider":{musicName:"Spiders!",artist:oe.Antimo_and_Welles,sound:{volume:.75,id:"record.spiders",tickLength:3060}},"decayed:record_order_of_the_stone":{musicName:"The Order Of The Stone",artist:oe.Antimo_and_Welles,sound:{volume:.75,id:"record.order_of_the_stone",tickLength:2820}},"decayed:record_endercon_dj":{musicName:"Endercon DJ",artist:oe.Antimo_and_Welles,sound:{volume:.75,id:"record.endercon_dj",tickLength:1720}},"decayed:record_ocelot_mob":{musicName:"Ocelot Mob",artist:oe.Antimo_and_Welles,sound:{volume:.75,id:"record.ocelot",tickLength:2480}},"decayed:record_command_block":{musicName:"Command Block",artist:oe.Antimo_and_Welles,sound:{volume:1,id:"record.command_block",tickLength:2360}},"decayed:record_chicken_farm":{musicName:"Automatic Chicken Farm",artist:oe.Antimo_and_Welles,sound:{volume:.75,id:"record.automatic_chicken_farm",tickLength:1420}},"decayed:record_witherstorm":{musicName:"Witherstorm Theme",artist:oe.Antimo_and_Welles,sound:{volume:.75,id:"music.commanded_born_theme",tickLength:3600}}};function _s(e,t){let r=t+1,n=Math.random()*(t-e)+e;return Math.round(n)}function tn(e,t){return Math.random()*(t-e)+e}var At;(function(e){e.Playing_Disc="moremusicdiscs:playing_disc",e.Vanilla_Disc_1="moremusicdiscs:vanilla_disc_1",e.Vanilla_Disc_2="moremusicdiscs:vanilla_disc_2",e.Custom_Disc_1="moremusicdiscs:custom_disc_1"})(At||(At={}));var wi=[At.Vanilla_Disc_1,At.Vanilla_Disc_2,At.Custom_Disc_1],Se;(function(e){e.Up="up",e.North="north",e.South="south",e.East="east",e.West="west"})(Se||(Se={}));var jn={},Ir=class e{static tick(t,r){let n=t.center();if(!this.getPlayersInRadius(n,r,40)[0])return;if(t.permutation.getState(At.Playing_Disc)){if(!jn[`${t.dimension.id}.${JSON.stringify(t.location)}`]){t.setPermutation(t.permutation.withState(At.Playing_Disc,!1));let s=this.getPlayingDisc(t.permutation);s&&this.stopSoundInRadius(s.data.sound.id,t.location,t.dimension,100)}return}let a=this.getPlayingDisc(t.permutation);if(a){let s=this.getOutputHopper(t);if(!s)return;let c=this.getInventory(s);if(!c||!c.container||c.container.emptySlotsCount<=0)return;let l=new xi(a.id,1);c.container.addItem(l),this.clearDisc(t)}else{let s=this.getConnectedHoppers(t,r);if(!s[0])return;let c=!1;for(let l of s){if(c)return;let u=this.getInventory(l);if(u&&u.container)for(let m=0;m<u.container.size;m++){if(c)return;let h=u.container.getItem(m);if(!h)continue;let _=Kn[h.typeId];_&&(this.playDisc(t,r,_,h.typeId),u.container.setItem(m,void 0),c=!0)}}}}static getInventory(t){return t.getComponent(mm.componentId)}static interactWithJukebox(t,r){let n=t.dimension,o=this.getPlayingDisc(t.permutation),i=t.center();if(o){this.stopSoundInRadius(o.data.sound.id,i,n,100);let a=new xi(o.id,1);this.spawnItemAnywhere(a,{x:i.x,y:i.y+.5,z:i.z},t.dimension).applyImpulse({x:tn(-.2,.2),y:.2,z:tn(-.2,.2)}),this.clearDisc(t),delete jn[`${t.dimension.id}.${JSON.stringify(t.location)}`]}else{let a=r.getComponent(dm.componentId).getEquipmentSlot(lm.Mainhand);if(!a)return;let s=a.getItem();if(!s)return;let c=Kn[s.typeId];if(!c)return;r.getGameMode()!=um.creative&&a.setItem(),this.playDisc(t,n,c,s.typeId)}}static getConnectedHoppers(t,r){let n=t.location,o=[],i=[Se.Up,Se.North,Se.South,Se.East,Se.West];for(let a of i){let s;switch(a){case Se.Up:s={x:0,y:1,z:0};break;case Se.North:s={x:0,y:0,z:-1};break;case Se.South:s={x:0,y:0,z:1};break;case Se.East:s={x:1,y:0,z:0};break;case Se.West:s={x:-1,y:0,z:0};break}let c;if(s==null)continue;try{c=r.getBlock({x:n.x+s.x,y:n.y+s.y,z:n.z+s.z})}catch{}if(!c||c.typeId!="minecraft:hopper")continue;let l;switch(c.permutation.getState("facing_direction")){case 0:l=Se.Up;break;case 3:l=Se.North;break;case 2:l=Se.South;break;case 4:l=Se.East;break;case 5:l=Se.West;break}l!=null&&l==a&&o.push(c)}return o}static getOutputHopper(t){let r;try{r=t.below(1)}catch{}if(r&&r.typeId=="minecraft:hopper")return r}static playDisc(t,r,n,o){let i=t.center(),a=t.location;jn[`${t.dimension.id}.${JSON.stringify(t.location)}`]=!0,r.playSound(n.sound.id,i,{volume:n.sound.volume}),this.setDisc(t,o),this.getPlayersInRadius(i,r,20).forEach(u=>{u.onScreenDisplay.setActionBar(`\xA7dNow Playing: ${n.musicName} - ${n.artist}`)}),this.playNotes(t.location,r,o);let s=!1,c=0,l=or.runInterval(()=>{if(c++,c*10>n.sound.tickLength){or.clearRun(l);return}let u;try{u=r.getBlock(a)}catch{}if(!u)return;if(u.typeId!=this.jukeboxID){s=!0,or.clearRun(l);return}let m=this.getPlayingDisc(u.permutation);if(!m){s=!0,or.clearRun(l);return}if(m.id!=o){s=!0,or.clearRun(l);return}},10);or.runTimeout(()=>{if(s)return;let u;try{u=r.getBlock(a)}catch{}if(!u||u.typeId!=this.jukeboxID)return;let m=this.getPlayingDisc(u.permutation);m&&m.id==o&&(u.setPermutation(u.permutation.withState(At.Playing_Disc,!1)),delete jn[`${t.dimension.id}.${JSON.stringify(t.location)}`],this.stopSoundInRadius(m.data.sound.id,i,r,100))},n.sound.tickLength)}static breakJukebox(t){let{block:r,dimension:n,player:o,destroyedBlockPermutation:i}=t,a=this.getPlayingDisc(t.destroyedBlockPermutation);if(!a)return;let s=new xi(a.id,1),c=r.center();this.spawnItemAnywhere(s,{x:c.x,y:c.y,z:c.z},r.dimension).applyImpulse({x:tn(-.2,.2),y:.2,z:tn(-.2,.2)}),this.stopSoundInRadius(a.data.sound.id,c,r.dimension,100)}static stopSoundInRadius(t,r,n,o){let i=this.getPlayersInRadius(r,n,100);for(let a of i)a.isValid()&&a.runCommand(`stopsound @s  ${t}`)}static getPlayingDisc(t){let r;for(let n of wi){let o=t.getState(n);if(o!="none"){r={id:o,data:Kn[o]};break}}return r}static getPlayersInRadius(t,r,n){let o=[];return o=r.getEntities({location:t,maxDistance:n,type:"minecraft:player"}),o}static spawnItemAnywhere(t,r,n){let o=n.spawnItem(t,{x:r.x,y:100,z:r.z});return o.teleport(r),o}static clearDisc(t){t.setPermutation(t.permutation.withState("moremusicdiscs:playing_disc",!1));for(let r of wi)t.setPermutation(t.permutation.withState(r,"none"))}static setDisc(t,r){for(let n of wi){t.setPermutation(t.permutation.withState("moremusicdiscs:playing_disc",!0));try{t.setPermutation(t.permutation.withState(n,r))}catch{}}}static playNotes(t,r,n){function o(){if(e.getPlayersInRadius(t,r,30)[0]!=null){let s;try{s=r.getBlock(t)}catch{}if(s==null||!s.permutation.getState(At.Playing_Disc)||s.typeId!=e.jukeboxID)return;let l=e.getPlayingDisc(s.permutation);if(!l||l.id!=n)return;let u=s.center();try{r.spawnParticle("minecraft:note_particle",{x:u.x,y:u.y+.6,z:u.z})}catch{}}let a=_s(10,20);or.runTimeout(()=>{o()},a)}o()}};Ir.jukeboxID="moremusicdiscs:jukebox";var Mr=new Map,hm=[{id:"moremusicdiscs:jukebox",data:{onPlayerInteract:e=>{Ir.interactWithJukebox(e.block,e.player)},onPlayerDestroy:e=>{Ir.breakJukebox(e)}}},{id:"decayed:redstone_heart",data:{onTick(e){let t=e.block,r=t.dimension,n=t.location.x,o=t.location.y,i=t.location.z;r.runCommandAsync(`execute positioned ${n} ${o} ${i} run function redstone_heart_function`)}}},{id:"decayed:potion",data:{onPlayerInteract(e){try{let{player:t,block:r}=e;if(!t||!r)return;let n=r.typeId,i={"decayed:ivor_command_potion":"give @s decayed:elixir","decayed:ivor_empty_potion":"give @s potion 1 0","decayed:ivor_instan_health_potion":"give @s potion 1 21","decayed:ivor_invisibility_potion":"give @s potion 1 7","decayed:ivor_poison_potion":"give @s potion 1 25","decayed:ivor_regeneration_potion":"give @s potion 1 28","decayed:ivor_slowfall_potion":"give @s potion 1 40","decayed:ivor_speed_potion":"give @s potion 1 14"}[n];if(!i)return;r.setType("minecraft:air"),t.runCommandAsync(i)}catch(t){console.warn("Potion component error:",t)}}}},{id:"decayed:fire",data:{onTick:e=>{e.block.dimension.getEntitiesAtBlockLocation(e.block.location).forEach(r=>{if(r.typeId==="minecraft:item"){let n=r.getComponent("item").itemStack.typeId;if(n.includes("ancient_debris")||n.includes("netherite"))return;r.remove();return}r.setOnFire(7)})}}},{id:"decayed:explosive_destroy",data:{onPlayerDestroy(e){try{let t=e.block,r=t.dimension,n=t.location.x+.5,o=t.location.y+.5,i=t.location.z+.5;r.spawnParticle("decayed:fbomb_smoke_spawn_small",{x:n,y:o,z:i}),r.spawnParticle("decayed:command_block_shockwave",{x:n,y:o,z:i}),r.runCommandAsync("camerashake add @a[r=10] 0.3 2 positional"),r.runCommandAsync(`playsound block.command_block_death @a ${n} ${o} ${i} 1 1`)}catch(t){console.warn("decayed:explosive_destroy error:",t)}}}},{id:"decayed:burned_storm_flesh",data:{onTick(e){try{let t=e.block,r=t.dimension,n=t.location.x,o=t.location.y,i=t.location.z,a=`${n},${o},${i}`,s=Mr.get(a)??0;s++,Mr.set(a,s),Math.random()<.03&&r.spawnParticle("decayed:burned_meat",{x:n+.5,y:o+.7,z:i+.5})}catch(t){console.warn("decayed:fire_behavior error:",t)}}}},{id:"decayed:fire_behavior",data:{onTick(e){try{let t=e.block,r=t.dimension,n=t.location.x,o=t.location.y,i=t.location.z,a=`${n},${o},${i}`,s=r.getBlock({x:n,y:o-1,z:i});if(!s||s.typeId==="minecraft:air"){Mr.delete(a),t.setType("minecraft:air");return}let c=Mr.get(a)??0;c++,Mr.set(a,c);let l=20+Math.floor(Math.random()*11);if(c>=l){Mr.delete(a),t.setType("minecraft:air");return}Math.random()<.1&&r.spawnParticle("decayed:fire_smoke",{x:n+.5,y:o+.7,z:i+.5}),Math.random()<.03&&r.runCommandAsync(`playsound fire.fire @a ${n+.5} ${o+.7} ${i+.5} 1 1`)}catch(t){console.warn("decayed:fire_behavior error:",t)}}}}];fm.beforeEvents.worldInitialize.subscribe(e=>{for(let t of hm)e.blockComponentRegistry.registerCustomComponent(t.id,t.data)});import{system as ys,world as ps}from"@minecraft/server";var _m="nakerdev:bounciness.noFallDamage",ym="nakerdev:bouncy",ki="nakerdev:bounciness_multiplier",pm=20,gm=3,bm={onEntityFallOn:({entity:e,block:t,fallDistance:r})=>{let n=t.permutation.getTags(),o=-1,i=2,a;for(let u of n)u.startsWith("nakerdev:bounciness_")?o=Number(u.split("_")[1]):u.startsWith("nakerdev:bounciness.reduction_")?i=Number(u.split("_")[1]):u.startsWith("nakerdev:bounciness.impulseLimit_")&&(a=Number(u.split("_")[1]));if(o<0||e.isSneaking)return;let s=e.getDynamicProperty(ki)??1,l=(a!==void 0?Math.min(a,r):r)*o/s/12;try{e.applyKnockback(0,0,0,l)}catch{}try{e.setDynamicProperty(ki,r<2?1:s*i)}catch{}}};ps.beforeEvents.worldInitialize.subscribe(e=>{e.blockComponentRegistry.registerCustomComponent("nakerdev:bounciness",bm)});ys.runInterval(()=>{let e=ps.getPlayers(),t=ys.currentTick;for(let r of e){if(!r?.isValid?.())continue;let n=r.location,o=r.dimension,i;try{i=o.getBlock({x:n.x,y:n.y-1,z:n.z})}catch{i=null}if(i?.isSolid&&!i.permutation.hasTag(ym))try{r.setDynamicProperty(ki,1)}catch{}let a=r.id?.charCodeAt?.(0)??0;if((t+a)%gm!==0)continue;let s;try{s=o.getBlockFromRay(n,{x:0,y:-1,z:0},{maxDistance:100})?.block}catch{s=null}try{r.triggerEvent(s?.permutation?.hasTag(_m)?"nakerdev:remove_fall_damage":"nakerdev:add_fall_damage")}catch{}}},pm);import{world as Em,Player as Am}from"@minecraft/server";import{ActionFormData as Te,ModalFormData as Q,MessageFormData as no}from"@minecraft/server-ui";import{system as gs,world as vm}from"@minecraft/server";var Ii="decayed:config_owner",Jn="dr_cfg",Qn="dr_cfgn:",Si=220,xm=60,lt=null,eo=!1,_e=null,bs=-999999;function wm(){try{return vm.getAllPlayers()}catch{return[]}}function rn(e){return e&&e.isValid?.()}function to(){let e=wm();for(let t of e)try{if(t.hasTag(Ii))return t}catch{}return null}function km(e){if(_e=to(),_e)return _e;if(e&&rn(e)){try{e.addTag(Ii)}catch{}return _e=e,lt=Mi(_e),_e}return null}function Mi(e){if(!rn(e))return{};let t=[];try{t=e.getTags()}catch{return{}}let r=0;for(let i of t)if(i.startsWith(Qn)){let a=Number(i.slice(Qn.length));Number.isFinite(a)&&a>0&&(r=a);break}let n=[];for(let i of t){if(!i.startsWith(Jn)||i.startsWith(Qn))continue;let a=i.indexOf(":");if(a<0)continue;let c=i.slice(0,a).slice(Jn.length),l=Number(c);Number.isFinite(l)&&n.push([l,i.slice(a+1)])}if(!n.length)return{};n.sort((i,a)=>i[0]-a[0]),r>0&&(n.length=Math.min(n.length,r));let o=n.map(i=>i[1]).join("");try{let i=JSON.parse(o);return i&&typeof i=="object"?i:{}}catch{return{}}}function Sm(e){let t=[];try{t=e.getTags()}catch{return}for(let r of t)if(r.startsWith(Jn))try{e.removeTag(r)}catch{}}function Im(e,t){if(!rn(e))return;let r="{}";try{r=JSON.stringify(t??{})}catch{r="{}"}Sm(e);let n=Math.min(xm,Math.ceil(r.length/Si));try{e.addTag(`${Qn}${n}`)}catch{}for(let o=0;o<n;o++){let i=r.slice(o*Si,(o+1)*Si);try{e.addTag(`${Jn}${o}:${i}`)}catch{}}}function Zn(){return lt||(_e=to(),lt=_e?Mi(_e):{},lt)}function Mm(){eo&&(_e=_e&&rn(_e)?_e:to(),_e&&(Im(_e,lt??{}),eo=!1))}gs.runInterval(()=>{let e=gs.currentTick;e-bs>40&&(bs=e,_e=_e&&rn(_e)?_e:to(),_e&&!lt&&(lt=Mi(_e))),Mm()},20);var d={ensureOwner:km,isOwner(e){try{return!!e?.hasTag?.(Ii)}catch{return!1}},get(e,t){let r=Zn();return Object.prototype.hasOwnProperty.call(r,e)?r[e]:t},has(e){let t=Zn();return Object.prototype.hasOwnProperty.call(t,e)},set(e,t){let r=Zn();r[e]=t,lt=r,eo=!0},resetPrefix(e){let t=Zn(),r=!1;for(let n of Object.keys(t))n.startsWith(e)&&(delete t[n],r=!0);r&&(lt=t,eo=!0)}};Em.afterEvents.itemUse.subscribe(e=>{let t=e.source,r=e.itemStack;!(t instanceof Am)||!r||r.typeId==="decayed:ivor_guide_book"&&(d.ensureOwner(t),an(t))});var A=e=>e,De=()=>"\xA78(Back returns to the previous page.)\xA7r",dt=e=>e?"\xA7aCUSTOM\xA7r":"\xA7fdefault\xA7r",f=(e,t)=>{let r=d.get(e,t),n=typeof r=="number"?r:Number(r);return Number.isFinite(n)?n:t},W=(e,t)=>Math.floor(f(e,t)),ut=e=>d.has?.(e)===!0;function on(e,t="Config saved"){try{e.runCommandAsync(`titleraw @s actionbar {"rawtext":[{"text":"\xA7a${t}\xA7r"}]}`)}catch{}}function an(e){new Te().title(`\xA76Decayed Reality V2\xA7r
-\xA7fGuide Book\xA7r`).body(`\xA7fWelcome!\xA7r
-This book explains Decayed Reality systems and lets you tune gameplay settings.
+// src/lightBlock.js
+import { system, world } from "@minecraft/server";
+var BLOCK_CHECK_INTERVAL = 4;
+var PORTAL_DELAY = 80;
+var PORTAL_TARGET = { x: 100124.5, y: 270, z: 2.5 };
+var OVERWORLD;
+system.run(() => {
+  OVERWORLD = world.getDimension("overworld");
+});
+var INTERACT_COOLDOWN = 4;
+var BLUE_FIRE_COOLDOWN = 20;
+var portalCooldown = /* @__PURE__ */ new Set();
+var blueFireCooldown = /* @__PURE__ */ new Set();
+var lampCooldown = /* @__PURE__ */ new Set();
+var IGNITE_MAP = /* @__PURE__ */ new Map([
+  ["decayed:formidibomb", "misc:primed_formidibomb"],
+  ["decayed:super_tnt", "misc:primed_supertnt"]
+]);
+var LAMP_IDS = /* @__PURE__ */ new Set([
+  "minecraftstorymode:redstone_lamp_blue",
+  "minecraftstorymode:redstone_lamp_green",
+  "minecraftstorymode:redstone_lamp_orange",
+  "minecraftstorymode:redstone_lamp_purple",
+  "minecraftstorymode:redstone_lamp_red",
+  "minecraftstorymode:redstone_lamp_yellow"
+]);
+function applyBlueFire(player) {
+  try {
+    player.setOnFire(BLUE_FIRE_COOLDOWN, true);
+  } catch {
+  }
+}
+function toggleLampState(block) {
+  if (!LAMP_IDS.has(block.typeId)) return;
+  const perm = block.permutation;
+  const powered = perm.getState("block:powered");
+  if (typeof powered !== "boolean") return;
+  try {
+    block.setPermutation(perm.withState("block:powered", !powered));
+    block.dimension.playSound("random.lever_click", block.location, { pitch: 1, volume: powered ? 0.5 : 0.6 });
+  } catch {
+  }
+}
+system.runInterval(() => {
+  for (const player of world.getPlayers()) {
+    if (!player?.isValid) continue;
+    let block;
+    try {
+      block = player.dimension.getBlock(player.location);
+    } catch {
+      continue;
+    }
+    if (!block) continue;
+    if (block.typeId === "decayed:sky_city_portal_x" && !portalCooldown.has(player.id)) {
+      portalCooldown.add(player.id);
+      try {
+        player.addEffect("nausea", 100, { amplifier: 0, showParticles: true });
+      } catch {
+      }
+      system.runTimeout(() => {
+        try {
+          player.teleport(PORTAL_TARGET, { dimension: OVERWORLD, keepVelocity: false });
+        } catch {
+        }
+        try {
+          player.runCommand("camera @s fade time 0 5 1 color 1 1 1");
+          player.runCommand("title @a times 1 100 10");
+          player.runCommand("title @s title \xA76Entering \xA73\xA7lSky City\xA7r");
+          player.runCommand("title @s actionbar Tip: \xA72Don't \xA74Fall!\xA7r");
+        } catch {
+        }
+        portalCooldown.delete(player.id);
+      }, PORTAL_DELAY);
+    }
+    if (block.typeId === "decayed:blue_fire_block" && !blueFireCooldown.has(player.id)) {
+      blueFireCooldown.add(player.id);
+      applyBlueFire(player);
+      system.runTimeout(() => blueFireCooldown.delete(player.id), BLUE_FIRE_COOLDOWN);
+    }
+  }
+}, BLOCK_CHECK_INTERVAL);
+world.afterEvents.itemStartUseOn.subscribe(({ source: player, block, itemStack }) => {
+  if (!player?.isValid || !block || !itemStack) return;
+  if (itemStack.typeId === "minecraft:flint_and_steel") {
+    const primed = IGNITE_MAP.get(block.typeId);
+    if (primed) {
+      const p = block.location;
+      try {
+        block.setType("minecraft:air");
+        block.dimension.spawnEntity(primed, { x: p.x + 0.5, y: p.y, z: p.z + 0.5 });
+      } catch {
+      }
+      return;
+    }
+  }
+  if (!LAMP_IDS.has(block.typeId) || lampCooldown.has(player.id)) return;
+  lampCooldown.add(player.id);
+  toggleLampState(block);
+  system.runTimeout(() => lampCooldown.delete(player.id), INTERACT_COOLDOWN);
+});
 
-\xA78Tip: Config values are overrides. If you never change something, code defaults are used.\xA7r
+// src/mobflee.js
+import { system as system2, world as world2 } from "@minecraft/server";
+var TICK_RATE = 4;
+var CACHE_TICKS = 50;
+var CLEANUP_TICKS = 600;
+var BASE_FLEE_STRENGTH = 0.35;
+var RANDOM_SWAY = 0.15;
+var RANDOM_OFFSET_STRENGTH = 0.25;
+var GRAVITY_FIX = -0.2;
+var FALL_SPEED = -0.45;
+var BASE_RADIUS_DRAGON = 100;
+var BASE_RADIUS_WITHER = 35;
+var FLEE_DISTANCE_MIN = 55;
+var FLEE_DISTANCE_MAX = 70;
+var OBSTACLE_CHECK_INTERVAL = 10;
+var DRAGON_VARIANT_IGNORE = /* @__PURE__ */ new Set([0, 13, 14, 15]);
+var OVERWORLD2;
+system2.run(() => {
+  OVERWORLD2 = world2.getDimension("overworld");
+});
+var FLYING_MOBS = /* @__PURE__ */ new Set(["minecraft:phantom", "minecraft:bat", "minecraft:allay", "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"]);
+var IMMUNE_MOBS = /* @__PURE__ */ new Set(["minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir", "minecraft:happy_ghast", "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"]);
+var NON_SOLID = /* @__PURE__ */ new Set(["minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:grass", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:snow_layer", "minecraft:carpet", "minecraft:dandelion", "minecraft:poppy", "minecraft:red_flower", "minecraft:yellow_flower"]);
+var fleeNoise = /* @__PURE__ */ new Map();
+var lastDir = /* @__PURE__ */ new Map();
+var cachedThreats = [];
+var lastCacheTick = -1;
+var lastCleanupTick = -1;
+var isValid = (e) => {
+  try {
+    return !!e?.isValid;
+  } catch {
+    return false;
+  }
+};
+var clamp = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+function refreshThreatCaches() {
+  cachedThreats = [];
+  try {
+    for (const d of OVERWORLD2.getEntities({ type: "minecraft:ender_dragon" })) {
+      if (!isValid(d)) continue;
+      const variant3 = d.getComponent("minecraft:variant")?.value ?? 0;
+      if (DRAGON_VARIANT_IGNORE.has(variant3)) continue;
+      cachedThreats.push({ entityRef: d, type: "dragon", variant: variant3, baseRadius: BASE_RADIUS_DRAGON, radiusScale: 3 });
+    }
+  } catch {
+  }
+  try {
+    for (const w of OVERWORLD2.getEntities({ type: "decayed:commanded_wither" })) {
+      if (!isValid(w)) continue;
+      const variant3 = w.getComponent("minecraft:mark_variant")?.value ?? 0;
+      cachedThreats.push({ entityRef: w, type: "wither", variant: variant3, baseRadius: BASE_RADIUS_WITHER, radiusScale: 0.5 });
+    }
+  } catch {
+  }
+}
+function cleanupMaps() {
+  const keep = /* @__PURE__ */ new Set();
+  for (const t of cachedThreats) {
+    if (!isValid(t.entityRef)) continue;
+    try {
+      const tl = t.entityRef.location;
+      for (const m of OVERWORLD2.getEntities({ families: ["mob"], location: tl, maxDistance: t.baseRadius + t.variant * t.radiusScale + 10 })) {
+        if (m?.id) keep.add(m.id);
+      }
+    } catch {
+    }
+  }
+  for (const id of fleeNoise.keys()) if (!keep.has(id)) fleeNoise.delete(id);
+  for (const id of lastDir.keys()) if (!keep.has(id)) lastDir.delete(id);
+}
+function processThreat(threat, tick3) {
+  if (!isValid(threat.entityRef)) return;
+  const threatLoc = threat.entityRef.location;
+  const threatRadius = threat.baseRadius + threat.variant * threat.radiusScale;
+  const threatRadiusSq = threatRadius * threatRadius;
+  const baseFlee = FLEE_DISTANCE_MIN + Math.random() * (FLEE_DISTANCE_MAX - FLEE_DISTANCE_MIN);
+  const fleeDistance = threat.type === "dragon" ? (baseFlee + threat.variant * 2) * 3 : baseFlee + threat.variant * 0.5;
+  const fleeDistanceSq = fleeDistance * fleeDistance;
+  let nearbyMobs = [];
+  try {
+    nearbyMobs = OVERWORLD2.getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius });
+  } catch {
+    return;
+  }
+  for (const mob of nearbyMobs) {
+    try {
+      if (!isValid(mob) || IMMUNE_MOBS.has(mob.typeId)) continue;
+      const mLoc = mob.location;
+      const dx = mLoc.x - threatLoc.x, dy = mLoc.y - threatLoc.y, dz = mLoc.z - threatLoc.z;
+      const distSq = dx * dx + dy * dy + dz * dz;
+      if (distSq > threatRadiusSq || distSq >= fleeDistanceSq) continue;
+      const invDist = 1 / Math.sqrt(distSq || 1);
+      let dirx = dx * invDist;
+      let dirz = dz * invDist;
+      let noise = fleeNoise.get(mob.id);
+      if (!noise) {
+        noise = { x: (Math.random() - 0.5) * RANDOM_OFFSET_STRENGTH, z: (Math.random() - 0.5) * RANDOM_OFFSET_STRENGTH };
+        fleeNoise.set(mob.id, noise);
+      }
+      dirx += noise.x + (Math.random() - 0.5) * RANDOM_SWAY;
+      dirz += noise.z + (Math.random() - 0.5) * RANDOM_SWAY;
+      const inv = 1 / Math.sqrt(dirx * dirx + dirz * dirz || 1);
+      dirx *= inv;
+      dirz *= inv;
+      const isFlying = FLYING_MOBS.has(mob.typeId);
+      let vertical = isFlying ? clamp(0.12 + (Math.random() - 0.5) * 0.05, 0, 0.35) : GRAVITY_FIX;
+      const hash4 = mob.id.charCodeAt(mob.id.length - 1) | 0;
+      if (!isFlying && (tick3 + hash4) % OBSTACLE_CHECK_INTERVAL === 0) {
+        try {
+          const fx = mLoc.x + dirx * 0.6, fz = mLoc.z + dirz * 0.6;
+          const front = OVERWORLD2.getBlock({ x: fx, y: mLoc.y, z: fz });
+          const above = OVERWORLD2.getBlock({ x: fx, y: mLoc.y + 1, z: fz });
+          const below = OVERWORLD2.getBlock({ x: Math.floor(mLoc.x), y: Math.floor(mLoc.y) - 1, z: Math.floor(mLoc.z) });
+          if (front && !NON_SOLID.has(front.typeId) && above?.typeId === "minecraft:air") vertical = 0.5;
+          if (!below || below.typeId === "minecraft:air") vertical = FALL_SPEED;
+        } catch {
+        }
+      }
+      const prev = lastDir.get(mob.id);
+      if (!prev || Math.abs(prev.x - dirx) > 0.35 || Math.abs(prev.z - dirz) > 0.35) {
+        try {
+          mob.clearVelocity();
+        } catch {
+        }
+        lastDir.set(mob.id, { x: dirx, z: dirz });
+      }
+      mob.applyImpulse({ x: dirx * BASE_FLEE_STRENGTH, y: vertical, z: dirz * BASE_FLEE_STRENGTH });
+      if ((tick3 + hash4) % 3 === 0) {
+        const yaw = Math.atan2(-dirx, dirz) * (180 / Math.PI);
+        mob.setRotation({ x: mob.getRotation().x, y: yaw });
+      }
+    } catch {
+    }
+  }
+}
+system2.runInterval(() => {
+  const tick3 = system2.currentTick;
+  if (tick3 - lastCacheTick >= CACHE_TICKS) {
+    lastCacheTick = tick3;
+    refreshThreatCaches();
+  }
+  if (tick3 - lastCleanupTick >= CLEANUP_TICKS) {
+    lastCleanupTick = tick3;
+    cleanupMaps();
+  }
+  if (!cachedThreats.length) return;
+  processThreat(cachedThreats[0], tick3);
+}, TICK_RATE);
 
-`+De()).button("\xA7fInfo / Lore\xA7r",A("textures/guide/info_lore")).button("\xA7fGameplay Basics\xA7r",A("textures/guide/gameplay")).button("\xA7eConfig / Tuning\xA7r",A("textures/guide/settings")).button("\xA7fCredits\xA7r",A("textures/guide/credits")).show(e).then(r=>{if(!r.canceled){if(r.selection===0)return Ei(e);if(r.selection===1)return Bm(e);if(r.selection===2)return ir(e);if(r.selection===3)return vs(e)}}).catch(()=>{})}function Ei(e){new Te().title(`\xA76Decayed Reality V2\xA7r
-\xA7fInfo\xA7r`).body(`\xA7fDecayed Reality\xA7r is a Minecraft Story Mode AU add-on by the Decayed Team, part of \xA7eBroken Secrets
+// src/shake.js
+import { system as system4, world as world4 } from "@minecraft/server";
 
-Expect lore, secrets, structures, and (of course) the Wither Storm!
+// src/systems/cache.js
+import { system as system3, world as world3 } from "@minecraft/server";
+var DIMENSIONS = ["overworld", "nether", "the_end"].map((id) => {
+  try {
+    return world3.getDimension(id);
+  } catch {
+    return null;
+  }
+}).filter(Boolean);
+var overworld;
+system3.run(() => {
+  overworld = world3.getDimension("overworld");
+});
+var cache = {
+  players: [],
+  dragons: [],
+  commandedWithers: [],
+  stormHeads: [],
+  s_r2: [],
+  s_l2: [],
+  directionHelpers: []
+};
+var ENTITY_QUERIES = [
+  ["dragons", { type: "minecraft:ender_dragon" }],
+  ["commandedWithers", { type: "decayed:commanded_wither" }],
+  ["stormHeads", { type: "decayed:storm_head" }],
+  ["s_r2", { tags: ["s_r2"] }],
+  ["s_l2", { tags: ["s_l2"] }],
+  ["directionHelpers", { tags: ["direction"] }]
+];
+system3.runInterval(() => {
+  try {
+    cache.players = world3.getPlayers();
+  } catch {
+    cache.players = [];
+  }
+  const next = Object.fromEntries(ENTITY_QUERIES.map(([k]) => [k, []]));
+  for (const dim of DIMENSIONS) {
+    for (const [key, query] of ENTITY_QUERIES) {
+      try {
+        next[key].push(...dim.getEntities(query));
+      } catch {
+      }
+    }
+  }
+  for (const [key] of ENTITY_QUERIES) cache[key] = next[key];
+}, 20);
 
-`+De()).button("\xA7fStructures\xA7r",A("textures/guide/decayed_structures")).button("\xA7fWither Storm\xA7r",A("textures/guide/decayed_ws")).button("\xA7fDecayed Team\xA7r",A("textures/guide/decayed_team")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===3)return an(e);if(r.selection===0)return Ai(e);if(r.selection===1)return zm(e);if(r.selection===2)return vs(e)}).catch(()=>{})}function Bm(e){new Te().title("\xA76Gameplay Basics\xA7r").body(`\xA7fThe Storm is an entity in constant evolution, actively adapting to your playstyle.\xA7r
-\xA77But how do you summon it?\xA7r
+// src/shake.js
+var TREMOR_INTERVAL = 160;
+var STORM_RADIUS = 120;
+var STAGE_MED = 55;
+var STAGE_VIOLENT = 28;
+var TIMER_SLOW = 380;
+var TIMER_MED = 290;
+var TIMER_VIOLENT = 180;
+var SHAKE_SLOW = 0.09;
+var SHAKE_MED = 0.17;
+var SHAKE_VIOLENT = 0.28;
+var PARTICLE_RADIUS = 2.2;
+var PARTICLES_PER_TICK = 6;
+var OVERHEAD_SCAN = 24;
+var r2Storm = STORM_RADIUS * STORM_RADIUS;
+var r2Med = STAGE_MED * STAGE_MED;
+var r2Violent = STAGE_VIOLENT * STAGE_VIOLENT;
+var tremorTimers = /* @__PURE__ */ new Map();
+function isUnderground(player) {
+  try {
+    const dim = player.dimension;
+    const px = Math.floor(player.location.x), py = Math.floor(player.location.y), pz = Math.floor(player.location.z);
+    for (let i3 = 1; i3 <= OVERHEAD_SCAN; i3++) {
+      const b3 = dim.getBlock({ x: px, y: py + i3, z: pz });
+      if (b3 && !b3.isAir && !b3.isLiquid) return true;
+    }
+  } catch {
+  }
+  return false;
+}
+function applyTremor(player, intensity, underground) {
+  try {
+    player.runCommand(`camerashake add @s ${intensity} 3 positional`);
+  } catch {
+  }
+  try {
+    if (underground) {
+      player.runCommand("playsound ambient.world.rumble @s ~ ~ ~ 1 1");
+      player.runCommand("playsound bowels.ambient @s ~ ~ ~ 0.6 1");
+    } else {
+      player.runCommand("playsound ambient.world.rumble @s ~ ~ ~ 0.1 1.3");
+    }
+  } catch {
+  }
+  if (!underground) return;
+  for (let i3 = 0; i3 < PARTICLES_PER_TICK; i3++) {
+    try {
+      const l = player.location;
+      overworld.spawnParticle("decayed:falling_ash", {
+        x: l.x + (Math.random() - 0.5) * PARTICLE_RADIUS,
+        y: l.y + 1 + Math.random() * 1.4,
+        z: l.z + (Math.random() - 0.5) * PARTICLE_RADIUS
+      });
+    } catch {
+    }
+  }
+}
+system4.runInterval(() => {
+  const alive = /* @__PURE__ */ new Set();
+  const players = world4.getPlayers();
+  for (const p of players) if (p?.isValid) alive.add(p.id);
+  for (const id of tremorTimers.keys()) if (!alive.has(id)) tremorTimers.delete(id);
+  const storm = (cache.dragons || []).find((d) => {
+    try {
+      return d?.isValid && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm");
+    } catch {
+      return false;
+    }
+  });
+  if (!storm) return;
+  const s = storm.location;
+  for (const p of players) {
+    if (!p?.isValid) continue;
+    const l = p.location;
+    const dx = l.x - s.x, dy = l.y - s.y, dz = l.z - s.z;
+    const d24 = dx * dx + dy * dy + dz * dz;
+    if (d24 > r2Storm) continue;
+    let timerMax = TIMER_SLOW;
+    let intensity = SHAKE_SLOW;
+    if (d24 <= r2Med) {
+      timerMax = TIMER_MED;
+      intensity = SHAKE_MED;
+    }
+    if (d24 <= r2Violent) {
+      timerMax = TIMER_VIOLENT;
+      intensity = SHAKE_VIOLENT;
+    }
+    const id = p.id;
+    const timer = (tremorTimers.get(id) ?? 0) + TREMOR_INTERVAL;
+    if (timer >= timerMax) {
+      applyTremor(p, intensity, isUnderground(p));
+      tremorTimers.set(id, 0);
+    } else tremorTimers.set(id, timer);
+  }
+}, TREMOR_INTERVAL);
 
-\xA7fIt resides in \xA76Endertown\xA7f, a structure located at the very beginning of the world.\xA7r
-\xA77More precisely, at coordinates \xA7eX: 0 \xA77and \xA7eZ: 0\xA77.\xA7r
+// src/amulet.js
+import { world as world5, system as system5, EquipmentSlot, Player } from "@minecraft/server";
 
-\xA7fAt first glance, Endertown is a peaceful village where calm reigns.\xA7r
-\xA7cHowever, your purpose lies in its destruction.\xA7r
+// src/utils/Vec3.js
+var Vec3 = class _Vec3 {
+  constructor(vector) {
+    this.x = vector.x;
+    this.y = vector.y;
+    this.z = vector.z;
+  }
+  // Add another vector to this vector
+  add(vec) {
+    const result = {
+      x: this.x + vec.x,
+      y: this.y + vec.y,
+      z: this.z + vec.z
+    };
+    return new _Vec3(result);
+  }
+  // Subtract another vector from this vector
+  subtract(vec) {
+    const result = {
+      x: this.x - vec.x,
+      y: this.y - vec.y,
+      z: this.z - vec.z
+    };
+    return new _Vec3(result);
+  }
+  // Multiply this vector by a scalar value
+  multiply(scalar) {
+    const result = {
+      x: this.x * scalar,
+      y: this.y * scalar,
+      z: this.z * scalar
+    };
+    return new _Vec3(result);
+  }
+  // Divide this vector by a scalar value
+  divide(scalar) {
+    if (scalar === 0) {
+      throw new Error("Cannot divide by zero");
+    }
+    const result = {
+      x: this.x / scalar,
+      y: this.y / scalar,
+      z: this.z / scalar
+    };
+    return new _Vec3(result);
+  }
+  // Calculate the magnitude (length) of the vector
+  magnitude() {
+    return Math.sqrt(this.x ** 2 + this.y ** 2 + this.z ** 2);
+  }
+  // Normalize the vector (make it unit length)
+  normalize() {
+    const length = this.magnitude();
+    if (length === 0) {
+      return new _Vec3({ x: 0, y: 0, z: 0 });
+    }
+    return this.divide(length);
+  }
+  // Calculate the dot product with another vector
+  dot(vec) {
+    return this.x * vec.x + this.y * vec.y + this.z * vec.z;
+  }
+  // Calculate the cross product with another vector
+  cross(vec) {
+    const result = {
+      x: this.y * vec.z - this.z * vec.y,
+      y: this.z * vec.x - this.x * vec.z,
+      z: this.x * vec.y - this.y * vec.x
+    };
+    return new _Vec3(result);
+  }
+  // Calculate the distance between this vector and another vector
+  distanceTo(vec) {
+    const dx = this.x - vec.x;
+    const dy = this.y - vec.y;
+    const dz = this.z - vec.z;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+  // Return a string representation of the vector
+  toString() {
+    return `Vec3(${this.x}, ${this.y}, ${this.z})`;
+  }
+  // Static method to create a Vec3 from another Vec3-like object
+  static fromObject(obj4) {
+    const result = {
+      x: obj4.x || 0,
+      y: obj4.y || 0,
+      z: obj4.z || 0
+    };
+    return new _Vec3(result);
+  }
+};
 
-\xA7fAt the center of the village stands a \xA7eyellow dome\xA7f.\xA7r
-\xA7fEnter it, descend into the basement, and activate the hidden lever.\xA7r
-\xA7fThis reveals the \xA76Wither's Totem\xA7f, the altar.\xA7r
-\xA7fThere, you must place the \xA7elast missing head\xA7f to begin the ritual.\xA7r
+// src/amulet.js
+var AMULET_ITEM = "decayed:amulet";
+world5.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+  if (source.isSneaking && itemStack.typeId === AMULET_ITEM) {
+    const equipment = source.getComponent("inventory").container;
+    const swap = itemStack.getDynamicProperty("decayed:swap");
+    const cooldown = itemStack.getComponent("cooldown");
+    if (cooldown.getCooldownTicksRemaining(source) > 0)
+      return;
+    source.dimension.playSound("amulet.click", source.location, { pitch: 2 });
+    cooldown.startCooldown(source);
+    switch (swap) {
+      default:
+        itemStack.setDynamicProperty("decayed:swap", 0);
+        break;
+      // red
+      case 0:
+        itemStack.setDynamicProperty("decayed:swap", 1);
+        break;
+      // white
+      case 1:
+        itemStack.setDynamicProperty("decayed:swap", 2);
+        break;
+      // green
+      case 2:
+        itemStack.setDynamicProperty("decayed:swap", void 0);
+        break;
+    }
+    equipment.setItem(source.selectedSlotIndex, itemStack);
+    let swapProperty = itemStack.getDynamicProperty("decayed:swap");
+    if (swapProperty === void 0)
+      swapProperty = 0;
+    else
+      swapProperty = swapProperty + 1;
+    source.setProperty("decayed:swap", swapProperty);
+  }
+});
+function makeId() {
+  let result = "";
+  const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefjhijklmnopqrstuvwxyz0123456789";
+  const charactersLength = characters.length;
+  for (let i3 = 0; i3 < 32; i3++) {
+    result += characters.charAt(Math.floor(Math.random() * charactersLength));
+  }
+  return result;
+}
+world5.beforeEvents.playerInteractWithEntity.subscribe((data) => {
+  const { itemStack, player, target } = data;
+  const family = target.getComponent("type_family");
+  if (!player.isSneaking && itemStack?.typeId === "decayed:amulet") {
+    if (!family || target.typeId === "minecraft:ender_dragon" || target instanceof Player)
+      return;
+    const families = [
+      "command_block",
+      "wither_storm_head",
+      "inanimate"
+    ];
+    for (const typeFamily of families) {
+      if (family.hasTypeFamily(typeFamily))
+        return;
+    }
+    data.cancel = true;
+    if (!itemStack.getDynamicProperty("decayed:amulet_type")) {
+      const random = makeId();
+      itemStack.setDynamicProperty("decayed:amulet_type", random);
+      system5.run(() => {
+        switch (itemStack.getDynamicProperty("decayed:swap")) {
+          default:
+            target.setDynamicProperty(`decayed:cyan_target_${random}`, true);
+            break;
+          // cyan
+          case 0:
+            target.setDynamicProperty(`decayed:red_target_${random}`, true);
+            break;
+          // red
+          case 1:
+            target.setDynamicProperty(`decayed:white_target_${random}`, true);
+            break;
+          // white
+          case 2:
+            target.setDynamicProperty(`decayed:green_target_${random}`, true);
+            break;
+        }
+        player.getComponent("equippable").setEquipment(EquipmentSlot.Mainhand, itemStack);
+      });
+    } else {
+      const random = itemStack.getDynamicProperty("decayed:amulet_type");
+      const entities = player.dimension.getEntities().filter((e) => e !== target);
+      system5.run(() => {
+        if (!target.getDynamicProperty(`decayed:cyan_target_${random}`) && !target.getDynamicProperty(`decayed:red_target_${random}`) && !target.getDynamicProperty(`decayed:white_target_${random}`) && !target.getDynamicProperty(`decayed:green_target_${random}`)) {
+          player.playSound("beacon.deactivate", { volume: 0.3, pitch: 2 });
+          switch (itemStack.getDynamicProperty("decayed:swap")) {
+            default:
+              {
+                entities.forEach((entity) => entity.setDynamicProperty(`decayed:cyan_target_${random}`, void 0));
+                target.setDynamicProperty(`decayed:cyan_target_${random}`, true);
+              }
+              ;
+              break;
+            // cyan
+            case 0:
+              {
+                entities.forEach((entity) => entity.setDynamicProperty(`decayed:red_target_${random}`, void 0));
+                target.setDynamicProperty(`decayed:red_target_${random}`, true);
+              }
+              ;
+              break;
+            // red
+            case 1:
+              {
+                entities.forEach((entity) => entity.setDynamicProperty(`decayed:white_target_${random}`, void 0));
+                target.setDynamicProperty(`decayed:white_target_${random}`, true);
+              }
+              ;
+              break;
+            // white
+            case 2:
+              {
+                entities.forEach((entity) => entity.setDynamicProperty(`decayed:green_target_${random}`, void 0));
+                target.setDynamicProperty(`decayed:green_target_${random}`, true);
+              }
+              ;
+              break;
+          }
+        } else {
+          player.playSound("amulet.click");
+          const colors = [
+            "cyan",
+            "red",
+            "white",
+            "green"
+          ];
+          for (const color of colors) {
+            target.setDynamicProperty(`decayed:${color}_target_${random}`, void 0);
+          }
+        }
+      });
+    }
+  } else
+    return;
+});
+function getNearestEntity(entity, target) {
+  if (!target)
+    return 0;
+  const eLoc = entity.location, tLoc = target.location;
+  let nearestDistance = Infinity;
+  const distance = new Vec3(eLoc).distanceTo(tLoc);
+  if (distance < nearestDistance) {
+    nearestDistance = Math.floor(distance);
+  }
+  return nearestDistance;
+}
+function amuletGlare(itemStack, player, storm, entities) {
+  const pLoc = player.location;
+  const viewDir = player.getViewDirection();
+  const random = itemStack.getDynamicProperty("decayed:amulet_type");
+  const equipment = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand)?.getDynamicProperty("decayed:amulet_type");
+  function glare(entity, color) {
+    if (!entity) {
+      if (equipment === random)
+        player.resetProperty(`decayed:${color}_glare`);
+    } else {
+      const eLoc = entity.location;
+      const direction = new Vec3({
+        x: eLoc.x - pLoc.x,
+        y: eLoc.y - pLoc.y,
+        z: eLoc.z - pLoc.z
+      });
+      const mag = direction.magnitude();
+      if (mag === 0)
+        return;
+      const dot3 = direction.dot(viewDir) / mag;
+      if (equipment === random) {
+        if (dot3 > 0)
+          player.setProperty(`decayed:${color}_glare`, dot3);
+        else
+          player.resetProperty(`decayed:${color}_glare`);
+      }
+    }
+  }
+  function getEntityByColor(color) {
+    const dynamicKey = `decayed:${color}_target_${random}`;
+    return entities.find((entity) => entity.getDynamicProperty(dynamicKey));
+  }
+  const glareCollection = [
+    { entity: storm, color: "blue" },
+    { entity: getEntityByColor("cyan"), color: "cyan" },
+    { entity: getEntityByColor("red"), color: "red" },
+    { entity: getEntityByColor("white"), color: "white" },
+    { entity: getEntityByColor("green"), color: "green" }
+  ];
+  for (const { entity, color } of glareCollection) {
+    glare(entity, color);
+  }
+  if (!player.isSneaking)
+    return;
+  const formatColors = {
+    cyan: "\xA73",
+    red: "\xA7c",
+    white: "\xA77",
+    green: "\xA7a"
+  };
+  const colorKeys = ["cyan", "red", "white", "green"];
+  function getDisplayName(entity, color) {
+    if (!entity)
+      return color.charAt(0).toUpperCase() + color.slice(1);
+    if (entity instanceof Player)
+      return entity.name;
+    return `entity.${entity.typeId.replace("minecraft:", "")}.name`;
+  }
+  const stormName = storm ? "Wither Storm" : "Blue";
+  const rawtext = [
+    { text: "\xA79" },
+    { translate: stormName },
+    { text: `: ${getNearestEntity(player, storm)}
+` }
+  ];
+  for (const color of colorKeys) {
+    const entity = getEntityByColor(color);
+    const name = getDisplayName(entity, color);
+    const distance = getNearestEntity(player, entity);
+    rawtext.push({ text: formatColors[color] });
+    rawtext.push({ translate: name });
+    rawtext.push({ text: `: ${distance}${color === "green" ? "" : "\n"}` });
+  }
+  player.onScreenDisplay.setActionBar({ rawtext });
+}
+system5.runInterval(() => {
+  const players = world5.getAllPlayers();
+  players.forEach((player) => {
+    const pLoc = player.location;
+    const entities = player.dimension.getEntities({ location: pLoc });
+    const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
+    const storm = entities.find((entity) => entity.typeId === "decayed:commanded_wither" || entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family")?.hasTypeFamily("wither_storm"));
+    if (itemStack?.typeId === AMULET_ITEM) {
+      amuletGlare(itemStack, player, storm, entities);
+      let swapProperty = itemStack.getDynamicProperty("decayed:swap");
+      if (swapProperty === void 0)
+        swapProperty = 0;
+      else
+        swapProperty = swapProperty + 1;
+      player.setProperty("decayed:swap", swapProperty);
+    }
+  });
+}, 1);
 
-\xA7fOnce summoned, you are given access to a \xA7dpink elixir\xA7f.\xA7r
-\xA7fThis is an \xA7eemergency item\xA7f capable of defeating the Storm at any moment.\xA7r
-\xA7fYou only need to aim it at the \xA76Command Block\xA7f.\xA7r
+// src/SpawningStructures.js
+import { system as system6, BlockPermutation, world as world6 } from "@minecraft/server";
+var AIR_PERM;
+system6.run(() => {
+  AIR_PERM = BlockPermutation.resolve("minecraft:air");
+});
+var SKULL_ID = "minecraft:wither_skeleton_skull";
+var CORE_IDS = ["minecraft:command_block", "decayed:command_block"];
+var SOUL_SAND_ID = "minecraft:soul_sand";
+function isCore(block) {
+  return !!block && CORE_IDS.includes(block.typeId);
+}
+function isSoulSand(block) {
+  return !!block && block.typeId === SOUL_SAND_ID;
+}
+function isSkull(block) {
+  return !!block && block.typeId === SKULL_ID;
+}
+function clearBlock(block) {
+  if (!block) return;
+  try {
+    block.setPermutation(AIR_PERM);
+  } catch {
+  }
+}
+function tryBuildStormAtCore(coreBlock, player) {
+  if (!coreBlock || !coreBlock.dimension) return false;
+  if (!isCore(coreBlock)) return false;
+  const dim = coreBlock.dimension;
+  const centerAbove = coreBlock.above();
+  const centerBelow = coreBlock.below();
+  if (!centerBelow) return false;
+  if (!isSoulSand(centerBelow)) return false;
+  const westBlock = coreBlock.west();
+  const eastBlock = coreBlock.east();
+  const northBlock = coreBlock.north();
+  const southBlock = coreBlock.south();
+  const westAbove = westBlock?.above();
+  const eastAbove = eastBlock?.above();
+  const northAbove = northBlock?.above();
+  const southAbove = southBlock?.above();
+  const centerAboveIsSkull = isSkull(centerAbove);
+  const eastWestValid = centerAboveIsSkull && isSkull(westAbove) && isSkull(eastAbove) && isSoulSand(westBlock) && isSoulSand(eastBlock);
+  const northSouthValid = centerAboveIsSkull && isSkull(northAbove) && isSkull(southAbove) && isSoulSand(northBlock) && isSoulSand(southBlock);
+  if (!eastWestValid && !northSouthValid) return false;
+  const spawnLoc = centerBelow.location;
+  let entity;
+  try {
+    player.runCommand(
+      "execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1"
+    );
+  } catch {
+  }
+  try {
+    entity = dim.spawnEntity("decayed:commanded_wither", spawnLoc);
+  } catch (e) {
+    console.error("Failed to spawn commanded wither:", e);
+    return false;
+  }
+  try {
+    clearBlock(coreBlock);
+    clearBlock(centerBelow);
+    clearBlock(centerAbove);
+    if (eastWestValid) {
+      clearBlock(westBlock);
+      clearBlock(eastBlock);
+      clearBlock(westAbove);
+      clearBlock(eastAbove);
+    }
+    if (northSouthValid) {
+      clearBlock(northBlock);
+      clearBlock(southBlock);
+      clearBlock(northAbove);
+      clearBlock(southAbove);
+    }
+  } catch (e) {
+    console.error("Error clearing Wither Storm structure blocks:", e);
+  }
+  try {
+    if (player && player.dimension === dim) {
+      entity.teleport(entity.location, { facingLocation: player.location });
+    }
+  } catch {
+  }
+  try {
+    dim.createExplosion(entity.location, 1);
+  } catch {
+  }
+  return true;
+}
+function getCandidateCoresFromPlacedBlock(block) {
+  const cores = /* @__PURE__ */ new Set();
+  if (!block) return cores;
+  if (isSkull(block)) {
+    const below = block.below();
+    if (below) cores.add(below);
+    const westBelow = block.west()?.below();
+    if (westBelow) cores.add(westBelow);
+    const eastBelow = block.east()?.below();
+    if (eastBelow) cores.add(eastBelow);
+    const northBelow = block.north()?.below();
+    if (northBelow) cores.add(northBelow);
+    const southBelow = block.south()?.below();
+    if (southBelow) cores.add(southBelow);
+  }
+  if (isCore(block)) {
+    cores.add(block);
+    const above = block.above();
+    if (isSkull(above)) {
+      const belowAbove = above.below();
+      if (belowAbove) cores.add(belowAbove);
+    }
+  }
+  return cores;
+}
+world6.afterEvents.playerPlaceBlock.subscribe((event) => {
+  const { block, player } = event;
+  try {
+    if (!block) return;
+    const isRelevant = isSkull(block) || isCore(block);
+    if (!isRelevant) return;
+    const cores = getCandidateCoresFromPlacedBlock(block);
+    for (const core of cores) {
+      if (tryBuildStormAtCore(core, player)) {
+        return;
+      }
+    }
+  } catch (e) {
+    console.error("Error in Wither Storm multiblock handler:", e);
+  }
+});
 
-\xA7cFailing to do so may allow the Storm to shield itself!\xA7r
-\xA7fIf that happens, you will be forced to search far more dangerous methods.\xA7r
+// src/customComponents/Items.js
+import { system as system7, world as world7, BlockTypes } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
+world7.afterEvents.itemStartUseOn.subscribe((event) => {
+  const item = event.itemStack;
+  const block = event.block;
+  const dimension = event.source.dimension;
+  if (!block || !item)
+    return;
+  if (item.typeId === "decayed:ore_pile" && block.typeId === "decayed:storymode_crafting_table") {
+    const facing = block.permutation.getState("minecraft:block_face");
+    const location = block.location;
+    const targetBlock = dimension.getBlock(location);
+    if (!targetBlock)
+      return;
+    targetBlock.setType(BlockTypes.get("decayed:crafting_table_items"));
+    const updatedBlock = dimension.getBlock(location);
+    const permutation = updatedBlock.permutation;
+    if (facing !== void 0) {
+      try {
+        const updated = permutation.withState("minecraft:block_face", facing);
+        updatedBlock.setPermutation(updated);
+      } catch (e) {
+        console.warn("Could not apply facing:", facing, e);
+      }
+    }
+    item.amount -= 1;
+  }
+});
+world7.afterEvents.itemUse.subscribe((event) => {
+  const { itemStack: item, source } = event;
+  if (item.typeId == "decayed:tp_storm") {
+    source.runCommand("tp @e[type=ender_dragon] @p");
+    source.runCommand("tp @e[type=decayed:storm_head] @p");
+    source.runCommand("tp @e[type=decayed:commanded_wither] @p");
+    source.runCommand("ride @e[type=decayed:storm_head] start_riding @e[type=ender_dragon,c=1]");
+  }
+});
+world7.afterEvents.itemUse.subscribe((event) => {
+  const { itemStack: item, source } = event;
+  if (item.typeId == "decayed:resolve_lag") {
+    source.runCommand("kill @e[type=item]");
+    source.runCommand("kill @e[family=block]");
+    source.runCommand("kill @e[type=decayed:cluster]");
+    source.runCommand("kill @e[family=projectile]");
+    source.runCommand("kill @e[type=falling_block]");
+    world7.sendMessage({ rawtext: [{ text: "\xA7a<!>\xA7r The lag has been fixed!" }] });
+  }
+});
+world7.afterEvents.itemUse.subscribe((event) => {
+  const { itemStack: item, source } = event;
+  if (item.typeId == "decayed:place_storm_beacon") {
+    source.runCommand("summon decayed:powered_beacon");
+  }
+});
+var { afterEvents } = world7;
+afterEvents.itemCompleteUse.subscribe((event) => {
+  const { itemStack: item, source } = event;
+  if (item.typeId == "decayed:raw_storm_flesh") {
+    source.addEffect("nausea", 15 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("weakness", 30 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("wither", 5 * 20, {
+      amplifier: 1
+    });
+  }
+  if (item.typeId == "decayed:withered_flesh") {
+    source.addEffect("nausea", 15 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("wither", 5 * 20, {
+      amplifier: 1
+    });
+  }
+  if (item.typeId == "decayed:raw_storm_flesh") {
+    source.addEffect("nausea", 15 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("weakness", 30 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("wither", 5 * 20, {
+      amplifier: 1
+    });
+  }
+  if (item.typeId == "decayed:withered_human_eye") {
+    source.addEffect("nausea", 15 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("strength", 30 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("wither", 2 * 20, {
+      amplifier: 1
+    });
+  }
+  if (item.typeId == "decayed:storm_tendril") {
+    source.addEffect("nausea", 5 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("speed", 10 * 20, {
+      amplifier: 2
+    });
+    source.addEffect("wither", 5 * 20, {
+      amplifier: 1
+    });
+  }
+  if (item.typeId == "decayed:decayed_queso") {
+    source.addEffect("wither", 5 * 20, {
+      amplifier: 1
+    });
+  }
+  if (item.typeId == "decayed:withered_spider_eye") {
+    source.addEffect("nausea", 5 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("poison", 10 * 20, {
+      amplifier: 1
+    });
+    source.addEffect("wither", 5 * 20, {
+      amplifier: 1
+    });
+  }
+});
+world7.afterEvents.itemUse.subscribe((event) => {
+  const { source: player, itemStack } = event;
+  if (itemStack?.typeId !== "decayed:command_block")
+    return;
+  const targets = player.getEntitiesFromViewDirection({
+    maxDistance: 15
+  });
+  const target = targets.find((t) => t.entity.id !== player.id)?.entity;
+  if (!target)
+    return;
+  const protectedEntities = [
+    "decayed:storm_head",
+    "minecraft:ender_dragon",
+    "decayed:direction_helper",
+    "decayed:cluster"
+  ];
+  if (protectedEntities.includes(target.typeId))
+    return;
+  target.remove();
+  system7.runTimeout(() => {
+    player.runCommand("playsound block.command_block.disappear @a[r=15]");
+    player.runCommand("camera @a[r=15] fade time 0 0.5 1 color 255 255 255");
+  });
+});
+world7.afterEvents.itemStartUseOn.subscribe((eventData) => {
+  const player = eventData.source;
+  const block = eventData.block;
+  const item = eventData.itemStack;
+  const blockPos = block.location;
+  const dimension = block.dimension;
+  eventData.cancel = true;
+  if (!block || !item) {
+    return;
+  }
+  if (item.typeId === "decayed:command_block" && block.typeId === "minecraft:tnt") {
+    eventData.cancel = true;
+    player.runCommand("playsound block.command_block_resonates @a[r=32]");
+    player.runCommand("camera @a[r=30] fade time 0 0.5 1 color 255 255 255");
+    block.setType("decayed:super_tnt");
+  }
+});
+world7.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
+  if (!initialSpawn)
+    return;
+  system7.runTimeout(() => {
+    console.info("Items.js LOADED SUCCESSULLY");
+  }, 60);
+});
 
-\xA7fThe \xA7eFirst method\xA7f involves explosives, but not just any kind.\xA7r
-\xA7fYou must craft a \xA76Super TNT\xA7f, empowered by relics of the \xA7eOrder of the Stone\xA7f.\xA7r
-\xA77A legendary group of heroes whose whereabouts are now unknown.\xA7r
+// src/customComponents/commandBlock.js
+import { world as world8, system as system8 } from "@minecraft/server";
+var BLOCK_ID = "decayed:command_block";
+var VISUAL_ID = "decayed:command_block_visuals";
+var CMD_INDEX = /* @__PURE__ */ new Map();
+function posKey(pos) {
+  return `${Math.floor(pos.x)}|${Math.floor(pos.y)}|${Math.floor(pos.z)}`;
+}
+function addToIndex(dimension, pos) {
+  try {
+    const dimId = dimension.id;
+    let m = CMD_INDEX.get(dimId);
+    if (!m) {
+      m = /* @__PURE__ */ new Map();
+      CMD_INDEX.set(dimId, m);
+    }
+    m.set(posKey(pos), { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) });
+  } catch {
+  }
+}
+function removeFromIndex(dimension, pos) {
+  try {
+    const dimId = dimension.id;
+    const m = CMD_INDEX.get(dimId);
+    if (!m) return;
+    m.delete(posKey(pos));
+    if (!m.size) CMD_INDEX.delete(dimId);
+  } catch {
+  }
+}
+function hasVisual(dimension, loc) {
+  return dimension.getEntities({
+    type: VISUAL_ID,
+    location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 },
+    maxDistance: 0.6
+  }).length > 0;
+}
+function stormAllowsScan() {
+  const dragons = cache.dragons || [];
+  if (dragons.length === 0) return true;
+  for (const d of dragons) {
+    if (d?.isValid && d.hasTag("cmd_scan")) {
+      return true;
+    }
+  }
+  return false;
+}
+world8.afterEvents.playerPlaceBlock.subscribe((ev) => {
+  const { block, dimension } = ev;
+  if (block.typeId !== BLOCK_ID) return;
+  const loc = block.location;
+  if (hasVisual(dimension, loc)) return;
+  try {
+    dimension.spawnEntity(VISUAL_ID, {
+      x: loc.x + 0.5,
+      y: loc.y,
+      z: loc.z + 0.5
+    });
+    addToIndex(dimension, loc);
+  } catch {
+  }
+});
+world8.afterEvents.playerBreakBlock.subscribe((ev) => {
+  const { block, dimension } = ev;
+  if (!block) return;
+  if (block.typeId !== BLOCK_ID) return;
+  const loc = block.location;
+  removeFromIndex(dimension, loc);
+  try {
+    const visuals = dimension.getEntities({ type: VISUAL_ID, location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 }, maxDistance: 0.6 });
+    for (const v of visuals) {
+      try {
+        v.triggerEvent?.("instant_despawn");
+      } catch {
+      }
+    }
+  } catch {
+  }
+});
+world8.afterEvents.explosion.subscribe((ev) => {
+  try {
+    const impacted = ev.getImpactedBlocks();
+    if (!impacted || !impacted.length) return;
+    for (const b3 of impacted) {
+      try {
+        if (b3 && b3.typeId === BLOCK_ID && ev.dimension) {
+          removeFromIndex(ev.dimension, b3.location ?? b3);
+        }
+      } catch {
+      }
+    }
+  } catch {
+  }
+});
+system8.runInterval(() => {
+  if (!stormAllowsScan()) return;
+  const players = cache.players || [];
+  if (!players.length) return;
+  const playersByDim = /* @__PURE__ */ new Map();
+  for (const p of players) {
+    if (!p?.isValid) continue;
+    const id = p.dimension.id;
+    if (!playersByDim.has(id)) playersByDim.set(id, []);
+    playersByDim.get(id).push(p);
+  }
+  const R2 = 16;
+  const RY = 4;
+  for (const [dimId, playersInDim] of playersByDim) {
+    const index = CMD_INDEX.get(dimId);
+    if (!index || !index.size) continue;
+    const dim = playersInDim[0].dimension;
+    for (const pos of index.values()) {
+      let near = false;
+      for (const pl of playersInDim) {
+        const l = pl.location;
+        const dx = Math.abs(l.x - pos.x);
+        const dy = Math.abs(l.y - pos.y);
+        const dz = Math.abs(l.z - pos.z);
+        if (dx <= R2 && dy <= RY && dz <= R2) {
+          near = true;
+          break;
+        }
+      }
+      if (!near) continue;
+      let block;
+      try {
+        block = dim.getBlock(pos);
+      } catch {
+        continue;
+      }
+      if (!block || block.typeId !== BLOCK_ID) {
+        removeFromIndex(dim, pos);
+        try {
+          const visuals = dim.getEntities({ type: VISUAL_ID, location: { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, maxDistance: 0.6 });
+          for (const v of visuals) try {
+            v.triggerEvent?.("instant_despawn");
+          } catch {
+          }
+        } catch {
+        }
+        continue;
+      }
+      if (hasVisual(dim, pos)) continue;
+      try {
+        dim.spawnEntity(VISUAL_ID, { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 });
+      } catch {
+      }
+    }
+  }
+}, 20);
 
-\xA7fAfter crafting the Super TNT, it must be upgraded once more.\xA7r
-\xA7fSurround it with gunpowder to create the \xA7cFormidibomb\xA7f.\xA7r
-\xA7cThis Dynamite will place itself automatically due to its instability.\xA7r
-\xA7cYou will have only \xA7e10 seconds\xA7c to escape the crafting site.\xA7r
+// src/customComponents/blockComponents.js
+import { EquipmentSlot as EquipmentSlot3, system as system10, world as world9 } from "@minecraft/server";
 
-\xA74The resulting explosion is catastrophic.\xA7r
-\xA7fPowerful enough to destroy the Storm itself.\xA7r
+// src/jukebox/jukeboxManager.js
+import { EquipmentSlot as EquipmentSlot2, EntityEquippableComponent, GameMode, system as system9, ItemStack, BlockInventoryComponent } from "@minecraft/server";
 
-\xA7fAs a \xA7esecond option\xA7f, there are \xA75Endermen\xA7f.\xA7r
-\xA7fMysterious beings that originate from the End.\xA7r
-\xA7fThey are capable of damaging the Storm's mass.\xA7r
-\xA7fThis allows it to be worn down slowly over time.\xA7r
+// src/jukebox/musicDiscs.js
+var artistNames;
+(function(artistNames2) {
+  artistNames2["C418"] = "C418";
+  artistNames2["Lena_Raine"] = "Lena Raine";
+  artistNames2["Samuel_Aberg"] = "Samuel \xC5berg";
+  artistNames2["Aaron_Cherof"] = "Aaron Cherof";
+  artistNames2["Antimo_and_Welles"] = "Antimo & Welles";
+})(artistNames || (artistNames = {}));
+var musicDiscs = {
+  "minecraft:music_disc_13": {
+    musicName: "13",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.13",
+      tickLength: 3580
+    }
+  },
+  "minecraft:music_disc_cat": {
+    musicName: "cat",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.cat",
+      tickLength: 3700
+    }
+  },
+  "minecraft:music_disc_blocks": {
+    musicName: "blocks",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.blocks",
+      tickLength: 6960
+    }
+  },
+  "minecraft:music_disc_chirp": {
+    musicName: "chirp",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.chirp",
+      tickLength: 3740
+    }
+  },
+  "minecraft:music_disc_far": {
+    musicName: "far",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.far",
+      tickLength: 3540
+    }
+  },
+  "minecraft:music_disc_mall": {
+    musicName: "mall",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.mall",
+      tickLength: 3980
+    }
+  },
+  "minecraft:music_disc_mellohi": {
+    musicName: "mellohi",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.mellohi",
+      tickLength: 1980
+    }
+  },
+  "minecraft:music_disc_stal": {
+    musicName: "stal",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.stal",
+      tickLength: 3060
+    }
+  },
+  "minecraft:music_disc_strad": {
+    musicName: "strad",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.strad",
+      tickLength: 3800
+    }
+  },
+  "minecraft:music_disc_ward": {
+    musicName: "ward",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.ward",
+      tickLength: 5080
+    }
+  },
+  "minecraft:music_disc_11": {
+    musicName: "11",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.11",
+      tickLength: 1460
+    }
+  },
+  "minecraft:music_disc_wait": {
+    musicName: "wait",
+    artist: artistNames.C418,
+    sound: {
+      volume: 1,
+      id: "record.wait",
+      tickLength: 4800
+    }
+  },
+  "minecraft:music_disc_otherside": {
+    musicName: "otherside",
+    artist: artistNames.Lena_Raine,
+    sound: {
+      volume: 1,
+      id: "record.otherside",
+      tickLength: 3960
+    }
+  },
+  "minecraft:music_disc_5": {
+    musicName: "5",
+    artist: artistNames.Samuel_Aberg,
+    sound: {
+      volume: 1,
+      id: "record.5",
+      tickLength: 3600
+    }
+  },
+  "minecraft:music_disc_pigstep": {
+    musicName: "Pigstep",
+    artist: artistNames.Lena_Raine,
+    sound: {
+      volume: 1,
+      id: "record.pigstep",
+      tickLength: 3e3
+    }
+  },
+  "minecraft:music_disc_relic": {
+    musicName: "Relic",
+    artist: artistNames.Aaron_Cherof,
+    sound: {
+      volume: 1,
+      id: "record.relic",
+      tickLength: 4400
+    }
+  },
+  "minecraft:music_disc_creator": {
+    musicName: "Creator",
+    artist: artistNames.Lena_Raine,
+    sound: {
+      volume: 1,
+      id: "record.creator",
+      tickLength: 3560
+    }
+  },
+  "minecraft:music_disc_creator_music_box": {
+    musicName: "Creator (Music Box)",
+    artist: artistNames.Lena_Raine,
+    sound: {
+      volume: 1,
+      id: "record.creator_music_box",
+      tickLength: 4400
+    }
+  },
+  "minecraft:music_disc_precipice": {
+    musicName: "Precipice",
+    artist: artistNames.Aaron_Cherof,
+    sound: {
+      volume: 1,
+      id: "record.precipice",
+      tickLength: 4400
+    }
+  },
+  "decayed:record_104_credits": {
+    musicName: "104 Credits",
+    artist: artistNames.Antimo_and_Welles,
+    sound: {
+      volume: 0.75,
+      id: "record.104_credits",
+      tickLength: 3480
+    }
+  },
+  "decayed:record_spider": {
+    musicName: "Spiders!",
+    artist: artistNames.Antimo_and_Welles,
+    sound: {
+      volume: 0.75,
+      id: "record.spiders",
+      tickLength: 3060
+    }
+  },
+  "decayed:record_order_of_the_stone": {
+    musicName: "The Order Of The Stone",
+    artist: artistNames.Antimo_and_Welles,
+    sound: {
+      volume: 0.75,
+      id: "record.order_of_the_stone",
+      tickLength: 2820
+    }
+  },
+  "decayed:record_endercon_dj": {
+    musicName: "Endercon DJ",
+    artist: artistNames.Antimo_and_Welles,
+    sound: {
+      volume: 0.75,
+      id: "record.endercon_dj",
+      tickLength: 1720
+    }
+  },
+  "decayed:record_ocelot_mob": {
+    musicName: "Ocelot Mob",
+    artist: artistNames.Antimo_and_Welles,
+    sound: {
+      volume: 0.75,
+      id: "record.ocelot",
+      tickLength: 2480
+    }
+  },
+  "decayed:record_command_block": {
+    musicName: "Command Block",
+    artist: artistNames.Antimo_and_Welles,
+    sound: {
+      volume: 1,
+      id: "record.command_block",
+      tickLength: 2360
+    }
+  },
+  "decayed:record_chicken_farm": {
+    musicName: "Automatic Chicken Farm",
+    artist: artistNames.Antimo_and_Welles,
+    sound: {
+      volume: 0.75,
+      id: "record.automatic_chicken_farm",
+      tickLength: 1420
+    }
+  },
+  "decayed:record_witherstorm": {
+    musicName: "Witherstorm Theme",
+    artist: artistNames.Antimo_and_Welles,
+    sound: {
+      volume: 0.75,
+      id: "music.commanded_born_theme",
+      tickLength: 3600
+    }
+  }
+};
 
-\xA77Finding them, however, may not be as simple as it sounds.\xA7r
+// src/utils/randomNumbers.js
+function randomWholeNum(min, max) {
+  const maxPlus1 = max + 1;
+  let result = Math.random() * (max - min) + min;
+  return Math.round(result);
+}
+function randomNum(min, max) {
+  return Math.random() * (max - min) + min;
+}
 
-\xA7eClusters and Evolution\xA7r
-\xA7fClusters are the Storm's fuel.\xA7r
-\xA7fThey are blocks absorbed by the \xA76Command Block\xA7f.\xA7r
-\xA7fThis process strengthens the Storm and accelerates its evolution.\xA7r
+// src/jukebox/jukeboxManager.js
+var JukeboxStates;
+(function(JukeboxStates2) {
+  JukeboxStates2["Playing_Disc"] = "moremusicdiscs:playing_disc";
+  JukeboxStates2["Vanilla_Disc_1"] = "moremusicdiscs:vanilla_disc_1";
+  JukeboxStates2["Vanilla_Disc_2"] = "moremusicdiscs:vanilla_disc_2";
+  JukeboxStates2["Custom_Disc_1"] = "moremusicdiscs:custom_disc_1";
+})(JukeboxStates || (JukeboxStates = {}));
+var states = [
+  JukeboxStates.Vanilla_Disc_1,
+  JukeboxStates.Vanilla_Disc_2,
+  JukeboxStates.Custom_Disc_1
+];
+var HopperLocations;
+(function(HopperLocations2) {
+  HopperLocations2["Up"] = "up";
+  HopperLocations2["North"] = "north";
+  HopperLocations2["South"] = "south";
+  HopperLocations2["East"] = "east";
+  HopperLocations2["West"] = "west";
+})(HopperLocations || (HopperLocations = {}));
+var playingJukeboxes = {};
+var jukeboxManager = class _jukeboxManager {
+  static tick(block, dimension) {
+    const center = block.center();
+    const players = this.getPlayersInRadius(center, dimension, 40);
+    if (!players[0])
+      return;
+    const isPlayingDisc = block.permutation.getState(JukeboxStates.Playing_Disc);
+    if (isPlayingDisc) {
+      if (!playingJukeboxes[`${block.dimension.id}.${JSON.stringify(block.location)}`]) {
+        block.setPermutation(block.permutation.withState(JukeboxStates.Playing_Disc, false));
+        const discData2 = this.getPlayingDisc(block.permutation);
+        if (discData2)
+          this.stopSoundInRadius(discData2.data.sound.id, block.location, block.dimension, 100);
+      }
+      return;
+    }
+    const discData = this.getPlayingDisc(block.permutation);
+    if (discData) {
+      const hopper = this.getOutputHopper(block);
+      if (!hopper)
+        return;
+      const inv = this.getInventory(hopper);
+      if (!inv)
+        return;
+      if (!inv.container)
+        return;
+      if (inv.container.emptySlotsCount <= 0)
+        return;
+      const item = new ItemStack(discData.id, 1);
+      inv.container.addItem(item);
+      this.clearDisc(block);
+    } else {
+      const hoppers = this.getConnectedHoppers(block, dimension);
+      if (!hoppers[0])
+        return;
+      let found = false;
+      for (const hopper of hoppers) {
+        if (found)
+          return;
+        const inv = this.getInventory(hopper);
+        if (!inv)
+          continue;
+        if (!inv.container)
+          continue;
+        for (let i3 = 0; i3 < inv.container.size; i3++) {
+          if (found)
+            return;
+          const item = inv.container.getItem(i3);
+          if (!item)
+            continue;
+          const disc = musicDiscs[item.typeId];
+          if (!disc)
+            continue;
+          this.playDisc(block, dimension, disc, item.typeId);
+          inv.container.setItem(i3, void 0);
+          found = true;
+        }
+      }
+    }
+  }
+  static getInventory(block) {
+    const inv = block.getComponent(BlockInventoryComponent.componentId);
+    return inv;
+  }
+  static interactWithJukebox(block, player) {
+    const dimension = block.dimension;
+    const disc = this.getPlayingDisc(block.permutation);
+    const center = block.center();
+    if (!disc) {
+      const mainhand = player.getComponent(EntityEquippableComponent.componentId).getEquipmentSlot(EquipmentSlot2.Mainhand);
+      if (!mainhand)
+        return;
+      const item = mainhand.getItem();
+      if (!item)
+        return;
+      const discdata = musicDiscs[item.typeId];
+      if (!discdata)
+        return;
+      if (player.getGameMode() != GameMode.creative)
+        mainhand.setItem();
+      this.playDisc(block, dimension, discdata, item.typeId);
+    } else {
+      this.stopSoundInRadius(disc.data.sound.id, center, dimension, 100);
+      const item = new ItemStack(disc.id, 1);
+      const itemEntity = this.spawnItemAnywhere(item, { x: center.x, y: center.y + 0.5, z: center.z }, block.dimension);
+      itemEntity.applyImpulse({ x: randomNum(-0.2, 0.2), y: 0.2, z: randomNum(-0.2, 0.2) });
+      this.clearDisc(block);
+      delete playingJukeboxes[`${block.dimension.id}.${JSON.stringify(block.location)}`];
+    }
+  }
+  static getConnectedHoppers(mainblock, dimension) {
+    const blockLoc = mainblock.location;
+    const hoppers = [];
+    const directions = [HopperLocations.Up, HopperLocations.North, HopperLocations.South, HopperLocations.East, HopperLocations.West];
+    for (const dir of directions) {
+      let loc = void 0;
+      switch (dir) {
+        case HopperLocations.Up:
+          loc = { x: 0, y: 1, z: 0 };
+          break;
+        case HopperLocations.North:
+          loc = { x: 0, y: 0, z: -1 };
+          break;
+        case HopperLocations.South:
+          loc = { x: 0, y: 0, z: 1 };
+          break;
+        case HopperLocations.East:
+          loc = { x: 1, y: 0, z: 0 };
+          break;
+        case HopperLocations.West:
+          loc = { x: -1, y: 0, z: 0 };
+          break;
+      }
+      let block = void 0;
+      if (loc == void 0)
+        continue;
+      try {
+        block = dimension.getBlock({ x: blockLoc.x + loc.x, y: blockLoc.y + loc.y, z: blockLoc.z + loc.z });
+      } catch {
+      }
+      if (!block)
+        continue;
+      if (block.typeId != "minecraft:hopper")
+        continue;
+      let connectedValue = void 0;
+      const facing = block.permutation.getState("facing_direction");
+      switch (facing) {
+        case 0:
+          connectedValue = HopperLocations.Up;
+          break;
+        case 3:
+          connectedValue = HopperLocations.North;
+          break;
+        case 2:
+          connectedValue = HopperLocations.South;
+          break;
+        case 4:
+          connectedValue = HopperLocations.East;
+          break;
+        case 5:
+          connectedValue = HopperLocations.West;
+          break;
+      }
+      if (connectedValue == void 0)
+        continue;
+      if (connectedValue != dir)
+        continue;
+      hoppers.push(block);
+    }
+    return hoppers;
+  }
+  static getOutputHopper(block) {
+    let hopper = void 0;
+    try {
+      hopper = block.below(1);
+    } catch {
+    }
+    if (!hopper)
+      return void 0;
+    if (hopper.typeId != "minecraft:hopper")
+      return void 0;
+    return hopper;
+  }
+  static playDisc(block, dimension, discdata, discName) {
+    const center = block.center();
+    const location = block.location;
+    playingJukeboxes[`${block.dimension.id}.${JSON.stringify(block.location)}`] = true;
+    dimension.playSound(discdata.sound.id, center, { volume: discdata.sound.volume });
+    this.setDisc(block, discName);
+    this.getPlayersInRadius(center, dimension, 20).forEach((player) => {
+      player.onScreenDisplay.setActionBar(`\xA7dNow Playing: ${discdata.musicName} - ${discdata.artist}`);
+    });
+    this.playNotes(block.location, dimension, discName);
+    let canceled = false;
+    let tick3 = 0;
+    const interval = system9.runInterval(() => {
+      tick3++;
+      if (tick3 * 10 > discdata.sound.tickLength) {
+        system9.clearRun(interval);
+        return;
+      }
+      let newBlock = void 0;
+      try {
+        newBlock = dimension.getBlock(location);
+      } catch {
+      }
+      if (!newBlock)
+        return;
+      if (newBlock.typeId != this.jukeboxID) {
+        canceled = true;
+        system9.clearRun(interval);
+        return;
+      }
+      const newdiscdata = this.getPlayingDisc(newBlock.permutation);
+      if (!newdiscdata) {
+        canceled = true;
+        system9.clearRun(interval);
+        return;
+      }
+      if (newdiscdata.id != discName) {
+        canceled = true;
+        system9.clearRun(interval);
+        return;
+      }
+    }, 10);
+    system9.runTimeout(() => {
+      if (canceled)
+        return;
+      let newBlock = void 0;
+      try {
+        newBlock = dimension.getBlock(location);
+      } catch {
+      }
+      if (!newBlock)
+        return;
+      if (newBlock.typeId != this.jukeboxID)
+        return;
+      const newdiscdata = this.getPlayingDisc(newBlock.permutation);
+      if (!newdiscdata)
+        return;
+      if (newdiscdata.id != discName)
+        return;
+      newBlock.setPermutation(newBlock.permutation.withState(JukeboxStates.Playing_Disc, false));
+      delete playingJukeboxes[`${block.dimension.id}.${JSON.stringify(block.location)}`];
+      this.stopSoundInRadius(newdiscdata.data.sound.id, center, dimension, 100);
+    }, discdata.sound.tickLength);
+  }
+  static breakJukebox(data) {
+    const { block, dimension, player, destroyedBlockPermutation } = data;
+    const playingDisc = this.getPlayingDisc(data.destroyedBlockPermutation);
+    if (!playingDisc)
+      return;
+    const item = new ItemStack(playingDisc.id, 1);
+    const center = block.center();
+    const itemEntity = this.spawnItemAnywhere(item, { x: center.x, y: center.y, z: center.z }, block.dimension);
+    itemEntity.applyImpulse({ x: randomNum(-0.2, 0.2), y: 0.2, z: randomNum(-0.2, 0.2) });
+    this.stopSoundInRadius(playingDisc.data.sound.id, center, block.dimension, 100);
+  }
+  static stopSoundInRadius(soundID, location, dimension, radius) {
+    const players = this.getPlayersInRadius(location, dimension, 100);
+    for (const player of players) {
+      if (player.isValid)
+        player.runCommand(`stopsound @s  ${soundID}`);
+    }
+  }
+  static getPlayingDisc(permutation) {
+    let disc = void 0;
+    for (const state of states) {
+      const data = permutation.getState(state);
+      if (data != "none") {
+        disc = { id: data, data: musicDiscs[data] };
+        break;
+      }
+    }
+    return disc;
+  }
+  static getPlayersInRadius(location, dimension, radius) {
+    let players = [];
+    players = dimension.getEntities({ location, maxDistance: radius, type: "minecraft:player" });
+    return players;
+  }
+  static spawnItemAnywhere(item, location, dimension) {
+    const itemEntity = dimension.spawnItem(item, { x: location.x, y: 100, z: location.z });
+    itemEntity.teleport(location);
+    return itemEntity;
+  }
+  static clearDisc(block) {
+    block.setPermutation(block.permutation.withState("moremusicdiscs:playing_disc", false));
+    for (const state of states) {
+      block.setPermutation(block.permutation.withState(state, "none"));
+    }
+  }
+  static setDisc(block, id) {
+    for (const state of states) {
+      block.setPermutation(block.permutation.withState("moremusicdiscs:playing_disc", true));
+      try {
+        block.setPermutation(block.permutation.withState(state, id));
+      } catch {
+      }
+    }
+  }
+  static playNotes(location, dimension, playingID) {
+    function tick3() {
+      const players = _jukeboxManager.getPlayersInRadius(location, dimension, 30);
+      if (players[0] != void 0) {
+        let block = void 0;
+        try {
+          block = dimension.getBlock(location);
+        } catch {
+        }
+        if (block == void 0)
+          return;
+        const isPlayingDisc = block.permutation.getState(JukeboxStates.Playing_Disc);
+        if (!isPlayingDisc)
+          return;
+        if (block.typeId != _jukeboxManager.jukeboxID)
+          return;
+        const playingDisc = _jukeboxManager.getPlayingDisc(block.permutation);
+        if (!playingDisc)
+          return;
+        if (playingDisc.id != playingID)
+          return;
+        const center = block.center();
+        try {
+          dimension.spawnParticle("minecraft:note_particle", { x: center.x, y: center.y + 0.6, z: center.z });
+        } catch {
+        }
+      }
+      let randomtick = randomWholeNum(10, 20);
+      system9.runTimeout(() => {
+        tick3();
+      }, randomtick);
+    }
+    tick3();
+  }
+};
+jukeboxManager.jukeboxID = "moremusicdiscs:jukebox";
 
-\xA7cLeft unchecked, this growth becomes devastating in the long term.\xA7r
+// src/customComponents/blockComponents.js
+var fireTimers = /* @__PURE__ */ new Map();
+var blockComponents = [
+  {
+    id: "moremusicdiscs:jukebox",
+    data: {
+      onPlayerInteract: (data) => {
+        jukeboxManager.interactWithJukebox(data.block, data.player);
+      },
+      onPlayerDestroy: (data) => {
+        jukeboxManager.breakJukebox(data);
+      }
+      //onPlace: data => { }
+    }
+  },
+  {
+    id: "decayed:redstone_heart",
+    data: {
+      onTick(event) {
+        const block = event.block;
+        const dim = block.dimension;
+        const cx = block.location.x;
+        const cy = block.location.y;
+        const cz = block.location.z;
+        dim.runCommand(
+          `execute positioned ${cx} ${cy} ${cz} run function redstone_heart_function`
+        );
+      }
+    }
+  },
+  {
+    id: "decayed:potion",
+    data: {
+      onPlayerInteract(event) {
+        try {
+          const { player, block } = event;
+          if (!player || !block) return;
+          const blockId = block.typeId;
+          const potionGiveCommands = {
+            "decayed:ivor_command_potion": "give @s decayed:elixir",
+            "decayed:ivor_empty_potion": "give @s potion 1 0",
+            // Water Bottle
+            // Vanilla-effect potions
+            "decayed:ivor_instan_health_potion": "give @s potion 1 21",
+            // Healing
+            "decayed:ivor_invisibility_potion": "give @s potion 1 7",
+            // Invisibility
+            "decayed:ivor_poison_potion": "give @s potion 1 25",
+            // Poison
+            "decayed:ivor_regeneration_potion": "give @s potion 1 28",
+            // Regeneration
+            "decayed:ivor_slowfall_potion": "give @s potion 1 40",
+            // Slow Falling
+            "decayed:ivor_speed_potion": "give @s potion 1 14"
+            // Swiftness
+          };
+          const cmd2 = potionGiveCommands[blockId];
+          if (!cmd2) return;
+          block.setType("minecraft:air");
+          player.runCommand(cmd2);
+        } catch (err) {
+          console.warn("Potion component error:", err);
+        }
+      }
+    }
+  },
+  {
+    id: "decayed:fire",
+    data: {
+      onTick: (data) => {
+        const entities = data.block.dimension.getEntitiesAtBlockLocation(data.block.location);
+        entities.forEach((entity) => {
+          if (entity.typeId === "minecraft:item") {
+            const itemId = entity.getComponent("item").itemStack.typeId;
+            if (itemId.includes("ancient_debris") || itemId.includes("netherite"))
+              return;
+            entity.remove();
+            return;
+          }
+          entity.setOnFire(7);
+        });
+      }
+    }
+  },
+  {
+    id: "decayed:explosive_destroy",
+    data: {
+      onPlayerDestroy(event) {
+        try {
+          const block = event.block;
+          const dim = block.dimension;
+          const x = block.location.x + 0.5;
+          const y = block.location.y + 0.5;
+          const z = block.location.z + 0.5;
+          dim.spawnParticle("decayed:fbomb_smoke_spawn_small", { x, y, z });
+          dim.spawnParticle("decayed:command_block_shockwave", { x, y, z });
+          dim.runCommand(
+            `camerashake add @a[r=10] 0.3 2 positional`
+          );
+          dim.runCommand(
+            `playsound block.command_block_death @a ${x} ${y} ${z} 1 1`
+          );
+        } catch (e) {
+          console.warn("decayed:explosive_destroy error:", e);
+        }
+      }
+    }
+  },
+  {
+    id: "decayed:burned_storm_flesh",
+    data: {
+      onTick(event) {
+        try {
+          const block = event.block;
+          const dim = block.dimension;
+          const x = block.location.x;
+          const y = block.location.y;
+          const z = block.location.z;
+          const key = `${x},${y},${z}`;
+          let timer = fireTimers.get(key) ?? 0;
+          timer++;
+          fireTimers.set(key, timer);
+          if (Math.random() < 0.03) {
+            dim.spawnParticle("decayed:burned_meat", {
+              x: x + 0.5,
+              y: y + 0.7,
+              z: z + 0.5
+            });
+          }
+        } catch (e) {
+          console.warn("decayed:fire_behavior error:", e);
+        }
+      }
+    }
+  },
+  {
+    id: "decayed:fire_behavior",
+    data: {
+      onTick(event) {
+        try {
+          const block = event.block;
+          const dim = block.dimension;
+          const x = block.location.x;
+          const y = block.location.y;
+          const z = block.location.z;
+          const key = `${x},${y},${z}`;
+          const below = dim.getBlock({ x, y: y - 1, z });
+          if (!below || below.typeId === "minecraft:air") {
+            fireTimers.delete(key);
+            block.setType("minecraft:air");
+            return;
+          }
+          let timer = fireTimers.get(key) ?? 0;
+          timer++;
+          fireTimers.set(key, timer);
+          const lifetime = 20 + Math.floor(Math.random() * 11);
+          if (timer >= lifetime) {
+            fireTimers.delete(key);
+            block.setType("minecraft:air");
+            return;
+          }
+          if (Math.random() < 0.1) {
+            dim.spawnParticle("decayed:fire_smoke", {
+              x: x + 0.5,
+              y: y + 0.7,
+              z: z + 0.5
+            });
+          }
+          if (Math.random() < 0.03) {
+            dim.runCommand(
+              `playsound fire.fire @a ${x + 0.5} ${y + 0.7} ${z + 0.5} 1 1`
+            );
+          }
+        } catch (e) {
+          console.warn("decayed:fire_behavior error:", e);
+        }
+      }
+    }
+  }
+];
+system10.beforeEvents.startup.subscribe((data) => {
+  for (const comp of blockComponents) {
+    data.blockComponentRegistry.registerCustomComponent(comp.id, comp.data);
+  }
+});
 
-`+De()).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{r.canceled||an(e)}).catch(()=>{})}function Ai(e){new Te().title("\xA76Structures\xA7r").body(`\xA7fTwo major structures:\xA7r
-\u2022 EnderTown
-\u2022 SkyCity
+// src/customComponents/bounciness.js
+import { system as system11, world as world10 } from "@minecraft/server";
+var NO_FALL_TAG = "nakerdev:bounciness.noFallDamage";
+var BOUNCY_TAG = "nakerdev:bouncy";
+var PROP = "nakerdev:bounciness_multiplier";
+var PLAYER_INTERVAL = 20;
+var RAY_CHECK_EVERY = 3;
+var bouncinessComponent = {
+  onEntityFallOn: ({ entity, block, fallDistance }) => {
+    const tags = block.permutation.getTags();
+    let b3 = -1, reduction = 2, limit;
+    for (const tag of tags) {
+      if (tag.startsWith("nakerdev:bounciness_")) b3 = Number(tag.split("_")[1]);
+      else if (tag.startsWith("nakerdev:bounciness.reduction_")) reduction = Number(tag.split("_")[1]);
+      else if (tag.startsWith("nakerdev:bounciness.impulseLimit_")) limit = Number(tag.split("_")[1]);
+    }
+    if (b3 < 0 || entity.isSneaking) return;
+    const multiplier = entity.getDynamicProperty(PROP) ?? 1;
+    const dist = limit !== void 0 ? Math.min(limit, fallDistance) : fallDistance;
+    const vertical = dist * b3 / multiplier / 12;
+    try {
+      entity.applyKnockback(0, 0, 0, vertical);
+    } catch {
+    }
+    try {
+      entity.setDynamicProperty(PROP, fallDistance < 2 ? 1 : multiplier * reduction);
+    } catch {
+    }
+  }
+};
+system11.beforeEvents.startup.subscribe((ev) => {
+  ev.blockComponentRegistry.registerCustomComponent("nakerdev:bounciness", bouncinessComponent);
+});
+system11.runInterval(() => {
+  const players = world10.getPlayers();
+  const tick3 = system11.currentTick;
+  for (const player of players) {
+    if (!player?.isValid) continue;
+    const loc = player.location;
+    const dim = player.dimension;
+    let below;
+    try {
+      below = dim.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z });
+    } catch {
+      below = null;
+    }
+    if (below?.isSolid && !below.permutation.hasTag(BOUNCY_TAG)) {
+      try {
+        player.setDynamicProperty(PROP, 1);
+      } catch {
+      }
+    }
+    const hash4 = player.id?.charCodeAt?.(0) ?? 0;
+    if ((tick3 + hash4) % RAY_CHECK_EVERY !== 0) continue;
+    let hit;
+    try {
+      hit = dim.getBlockFromRay(loc, { x: 0, y: -1, z: 0 }, { maxDistance: 100 })?.block;
+    } catch {
+      hit = null;
+    }
+    try {
+      player.triggerEvent(hit?.permutation?.hasTag(NO_FALL_TAG) ? "nakerdev:remove_fall_damage" : "nakerdev:add_fall_damage");
+    } catch {
+    }
+  }
+}, PLAYER_INTERVAL);
 
-`+De()).button("\xA7fEnderTown\xA7r",A("textures/guide/endertown")).button("\xA7fSkyCity\xA7r",A("textures/guide/skycity")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===2)return Ei(e);if(r.selection===0)return Tm(e);if(r.selection===1)return Dm(e)}).catch(()=>{})}function Tm(e){new no().title("\xA76EnderTown\xA7r").body(`\xA7fEnderTown is a civil settlement where peace reigns.\xA7r
-\xA7fShops, houses, hidden loot, and forgotten secrets lie within its streets.\xA7r
+// src/customComponents/guidebook.js
+import { world as world12, Player as Player2 } from "@minecraft/server";
+import { ActionFormData as ActionFormData2, ModalFormData, MessageFormData } from "@minecraft/server-ui";
 
-\xA77At first glance, it appears calm and untouched.\xA7r
-\xA7cBut beneath its silence, something waits.\xA7r
+// src/customComponents/config.js
+import { system as system12, world as world11 } from "@minecraft/server";
+var OWNER_TAG = "decayed:config_owner";
+var PREFIX = "dr_cfg";
+var META = "dr_cfgn:";
+var CHUNK = 220;
+var MAX_PARTS = 60;
+var mem = null;
+var dirty = false;
+var ownerRef = null;
+var lastScan = -999999;
+function getPlayers() {
+  try {
+    return world11.getAllPlayers();
+  } catch {
+    return [];
+  }
+}
+function isValid2(e) {
+  return e && e.isValid;
+}
+function findOwnerOnline() {
+  const players = getPlayers();
+  for (const p of players) {
+    try {
+      if (p.hasTag(OWNER_TAG)) return p;
+    } catch {
+    }
+  }
+  return null;
+}
+function ensureOwner(player) {
+  ownerRef = findOwnerOnline();
+  if (ownerRef) return ownerRef;
+  if (player && isValid2(player)) {
+    try {
+      player.addTag(OWNER_TAG);
+    } catch {
+    }
+    ownerRef = player;
+    mem = readConfigFromOwner(ownerRef);
+    return ownerRef;
+  }
+  return null;
+}
+function readConfigFromOwner(owner) {
+  if (!isValid2(owner)) return {};
+  let tags = [];
+  try {
+    tags = owner.getTags();
+  } catch {
+    return {};
+  }
+  let expected = 0;
+  for (const t of tags) {
+    if (t.startsWith(META)) {
+      const n3 = Number(t.slice(META.length));
+      if (Number.isFinite(n3) && n3 > 0) expected = n3;
+      break;
+    }
+  }
+  const parts = [];
+  for (const t of tags) {
+    if (!t.startsWith(PREFIX)) continue;
+    if (t.startsWith(META)) continue;
+    const sep = t.indexOf(":");
+    if (sep < 0) continue;
+    const head = t.slice(0, sep);
+    const idxStr = head.slice(PREFIX.length);
+    const idx = Number(idxStr);
+    if (!Number.isFinite(idx)) continue;
+    parts.push([idx, t.slice(sep + 1)]);
+  }
+  if (!parts.length) return {};
+  parts.sort((a, b3) => a[0] - b3[0]);
+  if (expected > 0) parts.length = Math.min(parts.length, expected);
+  const raw = parts.map((p) => p[1]).join("");
+  try {
+    const obj4 = JSON.parse(raw);
+    return obj4 && typeof obj4 === "object" ? obj4 : {};
+  } catch {
+    return {};
+  }
+}
+function clearOldTags(owner) {
+  let tags = [];
+  try {
+    tags = owner.getTags();
+  } catch {
+    return;
+  }
+  for (const t of tags) {
+    if (t.startsWith(PREFIX)) {
+      try {
+        owner.removeTag(t);
+      } catch {
+      }
+    }
+  }
+}
+function writeConfigToOwner(owner, obj4) {
+  if (!isValid2(owner)) return;
+  let raw = "{}";
+  try {
+    raw = JSON.stringify(obj4 ?? {});
+  } catch {
+    raw = "{}";
+  }
+  clearOldTags(owner);
+  const parts = Math.min(MAX_PARTS, Math.ceil(raw.length / CHUNK));
+  try {
+    owner.addTag(`${META}${parts}`);
+  } catch {
+  }
+  for (let i3 = 0; i3 < parts; i3++) {
+    const chunk = raw.slice(i3 * CHUNK, (i3 + 1) * CHUNK);
+    try {
+      owner.addTag(`${PREFIX}${i3}:${chunk}`);
+    } catch {
+    }
+  }
+}
+function load() {
+  if (mem) return mem;
+  ownerRef = findOwnerOnline();
+  mem = ownerRef ? readConfigFromOwner(ownerRef) : {};
+  return mem;
+}
+function trySave() {
+  if (!dirty) return;
+  ownerRef = ownerRef && isValid2(ownerRef) ? ownerRef : findOwnerOnline();
+  if (!ownerRef) return;
+  writeConfigToOwner(ownerRef, mem ?? {});
+  dirty = false;
+}
+system12.runInterval(() => {
+  const t = system12.currentTick;
+  if (t - lastScan > 40) {
+    lastScan = t;
+    ownerRef = ownerRef && isValid2(ownerRef) ? ownerRef : findOwnerOnline();
+    if (ownerRef && !mem) mem = readConfigFromOwner(ownerRef);
+  }
+  trySave();
+}, 20);
+var Config = {
+  ensureOwner,
+  // call this from guidebook when opening
+  isOwner(player) {
+    try {
+      return !!player?.hasTag?.(OWNER_TAG);
+    } catch {
+      return false;
+    }
+  },
+  get(k, f) {
+    const o = load();
+    return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : f;
+  },
+  has(k) {
+    const o = load();
+    return Object.prototype.hasOwnProperty.call(o, k);
+  },
+  set(k, v) {
+    const o = load();
+    o[k] = v;
+    mem = o;
+    dirty = true;
+  },
+  resetPrefix(prefix) {
+    const o = load();
+    let changed = false;
+    for (const k of Object.keys(o)) {
+      if (k.startsWith(prefix)) {
+        delete o[k];
+        changed = true;
+      }
+    }
+    if (changed) {
+      mem = o;
+      dirty = true;
+    }
+  }
+};
 
-\xA7fLocated around \xA7eX: 0 \xA7fand \xA7eZ: 0\xA7f.\xA7r`).button1("\xA7fClose\xA7r").button2("\xA7fBack\xA7r").show(e).then(t=>{!t.canceled&&t.selection===1&&Ai(e)}).catch(()=>{})}function Dm(e){new no().title("\xA76SkyCity\xA7r").body(`\xA7fA paradise beyond the clouds.\xA7r
-\xA77Reaching it requires preparation and rare materials.\xA7r
+// src/customComponents/guidebook.js
+world12.afterEvents.itemUse.subscribe((ev) => {
+  const p = ev.source, it = ev.itemStack;
+  if (!(p instanceof Player2) || !it) return;
+  if (it.typeId === "decayed:ivor_guide_book") {
+    Config.ensureOwner(p);
+    FormMain(p);
+  }
+});
+var icon = (p) => p;
+var backHint = () => "\xA78(Back returns to the previous page.)\xA7r";
+var boolMark = (c) => c ? "\xA7aCUSTOM\xA7r" : "\xA7fdefault\xA7r";
+var num = (k, d) => {
+  const v = Config.get(k, d), n3 = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n3) ? n3 : d;
+};
+var int = (k, d) => Math.floor(num(k, d));
+var has = (k) => Config.has?.(k) === true;
+function notifyPlayerSaved(player, text = "Config saved") {
+  try {
+    player.runCommand(`titleraw @s actionbar {"rawtext":[{"text":"\xA7a${text}\xA7r"}]}`);
+  } catch {
+  }
+}
+function FormMain(player) {
+  const form = new ActionFormData2().title("\xA76Decayed Reality V2\xA7r\n\xA7fGuide Book\xA7r").body(
+    "\xA7fWelcome!\xA7r\nThis book explains Decayed Reality systems and lets you tune gameplay settings.\n\n\xA78Tip: Config values are overrides. If you never change something, code defaults are used.\xA7r\n\n" + backHint()
+  ).button("\xA7fInfo / Lore\xA7r", icon("textures/guide/info_lore")).button("\xA7fGameplay Basics\xA7r", icon("textures/guide/gameplay")).button("\xA7eConfig / Tuning\xA7r", icon("textures/guide/settings")).button("\xA7fCredits\xA7r", icon("textures/guide/credits"));
+  form.show(player).then((r) => {
+    if (r.canceled) return;
+    if (r.selection === 0) return FormInfo(player);
+    if (r.selection === 1) return FormGameplay(player);
+    if (r.selection === 2) return FormConfigMain(player);
+    if (r.selection === 3) return FormCredits(player);
+  }).catch(() => {
+  });
+}
+function FormInfo(player) {
+  const form = new ActionFormData2().title("\xA76Decayed Reality V2\xA7r\n\xA7fInfo\xA7r").body(
+    "\xA7fDecayed Reality\xA7r is a Minecraft Story Mode AU add-on by the Decayed Team, part of \xA7eBroken Secrets\n\nExpect lore, secrets, structures, and (of course) the Wither Storm!\n\n" + backHint()
+  ).button("\xA7fStructures\xA7r", icon("textures/guide/decayed_structures")).button("\xA7fWither Storm\xA7r", icon("textures/guide/decayed_ws")).button("\xA7fDecayed Team\xA7r", icon("textures/guide/decayed_team")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 3) return FormMain(player);
+    if (r.selection === 0) return FormStructures(player);
+    if (r.selection === 1) return FormWS(player);
+    if (r.selection === 2) return FormCredits(player);
+  }).catch(() => {
+  });
+}
+function FormGameplay(player) {
+  const form = new ActionFormData2().title("\xA76Gameplay Basics\xA7r").body(
+    "\xA7fThe Storm is an entity in constant evolution, actively adapting to your playstyle.\xA7r\n\xA77But how do you summon it?\xA7r\n\n\xA7fIt resides in \xA76Endertown\xA7f, a structure located at the very beginning of the world.\xA7r\n\xA77More precisely, at coordinates \xA7eX: 0 \xA77and \xA7eZ: 0\xA77.\xA7r\n\n\xA7fAt first glance, Endertown is a peaceful village where calm reigns.\xA7r\n\xA7cHowever, your purpose lies in its destruction.\xA7r\n\n\xA7fAt the center of the village stands a \xA7eyellow dome\xA7f.\xA7r\n\xA7fEnter it, descend into the basement, and activate the hidden lever.\xA7r\n\xA7fThis reveals the \xA76Wither's Totem\xA7f, the altar.\xA7r\n\xA7fThere, you must place the \xA7elast missing head\xA7f to begin the ritual.\xA7r\n\n\xA7fOnce summoned, you are given access to a \xA7dpink elixir\xA7f.\xA7r\n\xA7fThis is an \xA7eemergency item\xA7f capable of defeating the Storm at any moment.\xA7r\n\xA7fYou only need to aim it at the \xA76Command Block\xA7f.\xA7r\n\n\xA7cFailing to do so may allow the Storm to shield itself!\xA7r\n\xA7fIf that happens, you will be forced to search far more dangerous methods.\xA7r\n\n\xA7fThe \xA7eFirst method\xA7f involves explosives, but not just any kind.\xA7r\n\xA7fYou must craft a \xA76Super TNT\xA7f, empowered by relics of the \xA7eOrder of the Stone\xA7f.\xA7r\n\xA77A legendary group of heroes whose whereabouts are now unknown.\xA7r\n\n\xA7fAfter crafting the Super TNT, it must be upgraded once more.\xA7r\n\xA7fSurround it with gunpowder to create the \xA7cFormidibomb\xA7f.\xA7r\n\xA7cThis Dynamite will place itself automatically due to its instability.\xA7r\n\xA7cYou will have only \xA7e10 seconds\xA7c to escape the crafting site.\xA7r\n\n\xA74The resulting explosion is catastrophic.\xA7r\n\xA7fPowerful enough to destroy the Storm itself.\xA7r\n\n\xA7fAs a \xA7esecond option\xA7f, there are \xA75Endermen\xA7f.\xA7r\n\xA7fMysterious beings that originate from the End.\xA7r\n\xA7fThey are capable of damaging the Storm's mass.\xA7r\n\xA7fThis allows it to be worn down slowly over time.\xA7r\n\n\xA77Finding them, however, may not be as simple as it sounds.\xA7r\n\n\xA7eClusters and Evolution\xA7r\n\xA7fClusters are the Storm's fuel.\xA7r\n\xA7fThey are blocks absorbed by the \xA76Command Block\xA7f.\xA7r\n\xA7fThis process strengthens the Storm and accelerates its evolution.\xA7r\n\n\xA7cLeft unchecked, this growth becomes devastating in the long term.\xA7r\n\n" + backHint()
+  ).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (!r.canceled) FormMain(player);
+  }).catch(() => {
+  });
+}
+function FormStructures(player) {
+  const form = new ActionFormData2().title("\xA76Structures\xA7r").body("\xA7fTwo major structures:\xA7r\n\u2022 EnderTown\n\u2022 SkyCity\n\n" + backHint()).button("\xA7fEnderTown\xA7r", icon("textures/guide/endertown")).button("\xA7fSkyCity\xA7r", icon("textures/guide/skycity")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 2) return FormInfo(player);
+    if (r.selection === 0) return FormEndertown(player);
+    if (r.selection === 1) return FormSkyCity(player);
+  }).catch(() => {
+  });
+}
+function FormEndertown(player) {
+  new MessageFormData().title("\xA76EnderTown\xA7r").body(
+    "\xA7fEnderTown is a civil settlement where peace reigns.\xA7r\n\xA7fShops, houses, hidden loot, and forgotten secrets lie within its streets.\xA7r\n\n\xA77At first glance, it appears calm and untouched.\xA7r\n\xA7cBut beneath its silence, something waits.\xA7r\n\n\xA7fLocated around \xA7eX: 0 \xA7fand \xA7eZ: 0\xA7f.\xA7r"
+  ).button1("\xA7fClose\xA7r").button2("\xA7fBack\xA7r").show(player).then((r) => {
+    if (!r.canceled && r.selection === 1) FormStructures(player);
+  }).catch(() => {
+  });
+}
+function FormSkyCity(player) {
+  new MessageFormData().title("\xA76SkyCity\xA7r").body(
+    "\xA7fA paradise beyond the clouds.\xA7r\n\xA77Reaching it requires preparation and rare materials.\xA7r\n\n\xA7fBuild a portal using \xA7fQuartz\xA7f and \xA76Gold\xA7f.\xA7r\n\xA7fIgnite it with an \xA7dEnchanted Flint and Steel\xA7f.\xA7r\n\xA77Crafted from \xA7bDiamond Blocks\xA77 and \xA7fFlint and Steel\xA77.\xA7r\n\n\xA78Coming in Version 3.\xA7r"
+  ).button1("\xA7fClose\xA7r").button2("\xA7fBack\xA7r").show(player).then((r) => {
+    if (!r.canceled && r.selection === 1) FormStructures(player);
+  }).catch(() => {
+  });
+}
+function FormWS(player) {
+  new MessageFormData().title("\xA76Wither Storm\xA7r").body(
+    "\xA7fThe Wither Storm is the central threat of \xA76Decayed Reality\xA7f.\xA7r\n\xA7fIt is not a normal creature, but a force that reshapes the world.\xA7r\n\n\xA7fIt begins as a \xA78Wither fused with a Command Block\xA7f.\xA7r\n\xA7fFrom there, it grows by consuming Blocks, Structures, and Mobs.\xA7r\n\n\xA7cAs it evolves, it becomes more aggressive and destructive.\xA7r\n\xA7fTentacles emerge, and powerful \xA7eTractor Beams\xA7f\xA7r\n\xA7fThese beams are capable of abducting mobs and players.\xA7r\n\n\xA77Ignoring it only hastens the world's decay.\xA7r"
+  ).button1("\xA7fClose\xA7r").button2("\xA7fBack\xA7r").show(player).then((r) => {
+    if (!r.canceled && r.selection === 1) FormInfo(player);
+  }).catch(() => {
+  });
+}
+function FormCredits(player) {
+  new MessageFormData().title("\xA76Decayed Team\xA7r").body(
+    "\xA7fWho is the Decayed Team?\xA7r\n\xA77We are a group of developers and friends dedicated to bringing\n\xA77Minecraft Story Mode inspired content to Minecraft Bedrock!\xA7r\n\n\xA7fOur projects primarily revolve around the \xA76Wither Storm\xA7f,\n\xA7fwith multiple Add-Ons exploring its behavior, evolution, and impact.\xA7r\n\n\xA7eDevelopment Team\xA7r\n\xA7fCreator: \xA7eTazo!\xA7r\n\xA7fLead Developers: \xA7eTazo! \xA7fand \xA7eArthurTheBg\xA7r\n\xA7fMusic Remixing: \xA7eKorkeus\xA7f, \xA77formerly Amulet\xA7r\n\xA7fCoders: \xA7eArthurTheBg\xA7f, \xA7eTazo!\xA7f, \xA7eRefracted\xA7f, \xA7eMakerAdam\xA7f, \xA7ePersom\xA7f, \xA7eSpud!\xA7r\n\xA7fModeling and Art: \xA7eDoofus\xA7f, \xA7easdfg1114\xA7f, \xA7eMarioBigFan\xA7f, \xA7eTainted\xA7f, \xA7eSpud!\xA7f, \xA7ewitherstorm 0.0\xA7f, \xA7eTazo!\xA7r\n\xA7fTexturing and Animation: \xA7eArthurTheBg\xA7f, \xA7eNeonCactus\xA7f, \xA7ePandaboii\xA7f, \xA7eTainted\xA7f, \xA7eSpud\xA7r\n\n\xA77Former Previous Members\xA7r\n\xA77XDTS23, BibiBoy, FireSG, Shagster\xA7r\n\n\xA7fWe have been developing since \xA7e2022\xA7f and we do not plan on stopping ;D\xA7r\n\n\xA7dJoin our Discord\xA7r\n\xA7fdiscord.gg/th5nJ2Q8Ve\xA7r\n\xA77News, community events, and development updates!\xA7r\n\n\xA78decayed-team.com\xA7r"
+  ).button1("\xA7fClose\xA7r").button2("\xA7fBack\xA7r").show(player).then((r) => {
+    if (!r.canceled && r.selection === 1) FormMain(player);
+  }).catch(() => {
+  });
+}
+function FormConfigMain(player) {
+  const form = new ActionFormData2().title("\xA7eConfig / Tuning\xA7r").body(
+    "These settings override script defaults.\nIf you reset, you go back to whatever the code's default currently is.\n\n" + backHint()
+  ).button("\xA7bBeam (Tractor Beam)\xA7r", icon("textures/guide/beam")).button("\xA7dCluster Pull (Vortex)\xA7r", icon("textures/guide/clusters")).button("\xA7cTentacles (Shockwaves)\xA7r", icon("textures/guide/tentacles")).button("\xA79Wither Storm Flight\xA7r", icon("textures/guide/storm_flight")).button("\xA7cWither Storm Behavior\xA7r", icon("textures/guide/storm_behavior")).button("\xA7dWither Storm Learning Ai\xA7r", icon("textures/guide/storm_learning")).button("\xA7bMechanics\xA7r", icon("textures/guide/mechanics")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled) return;
+    if (r.selection === 0) return FormBeamConfigHub(player);
+    if (r.selection === 1) return FormClusterPullHub(player);
+    if (r.selection === 2) return FormTentacleConfigHub(player);
+    if (r.selection === 3) return FormFlightConfigHub(player);
+    if (r.selection === 4) return FormWSBehaviorHub(player);
+    if (r.selection === 5) return FormStormLearningAIHub(player);
+    if (r.selection === 6) return FormMechanicsHub(player);
+    if (r.selection === 7) return FormMain(player);
+  }).catch(() => {
+  });
+}
+function FormMechanicsHub(player) {
+  const form = new ActionFormData2().title("\xA7bMechanics\xA7r").body(
+    "Gameplay mechanics that are not part of the Wither Storm brain itself.\n\n" + backHint()
+  ).button("\xA76Formidibomb\xA7r", icon("textures/guide/formidibomb")).button("\xA7aWorld Tweaks\xA7r", icon("textures/guide/world_tweaks")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 2) return FormConfigMain(player);
+    if (r.selection === 0) return FormFormidibombHub(player);
+    if (r.selection === 1) return FormWorldTweaksHub(player);
+  }).catch(() => {
+  });
+}
+function worldTweaksSummaryLines() {
+  const mark = (k) => boolMark(has(k)), onOff = (x) => x ? "\xA7aON\xA7r" : "\xA7cOFF\xA7r";
+  const en = Config.get("worldtweaks.enabled", true) !== false;
+  const cacheT = num("worldtweaks.cache_refresh", 20);
+  const cbEn = Config.get("worldtweaks.command_block_visuals.enabled", true) !== false;
+  const cbT = num("worldtweaks.command_block_visuals.interval", 10);
+  const btEn = Config.get("worldtweaks.build_target.enabled", true) !== false;
+  const btT = num("worldtweaks.build_target.interval", 10);
+  const btSpawn = num("worldtweaks.build_target.spawn_interval", 10);
+  const pbEn = Config.get("worldtweaks.powered_beacon.enabled", true) !== false;
+  const pbT = num("worldtweaks.powered_beacon.interval", 20);
+  const fdEn = Config.get("worldtweaks.flesh_deposit_impulse.enabled", true) !== false;
+  const fdLat = num("worldtweaks.flesh_deposit_impulse.lateral", 1.7);
+  const fdUp = num("worldtweaks.flesh_deposit_impulse.upward", 0.6);
+  const psbEn = Config.get("worldtweaks.piston_stone_breaker.enabled", true) !== false;
+  const psbT = num("worldtweaks.piston_stone_breaker.interval", 10);
+  const psbR = num("worldtweaks.piston_stone_breaker.radius", 4);
+  const psbY = num("worldtweaks.piston_stone_breaker.y_range", 2);
+  const jbEn = Config.get("worldtweaks.jukebox_replace.enabled", true) !== false;
+  const jbT = num("worldtweaks.jukebox_replace.interval", 20);
+  return [
+    `\xA7fEnabled\xA7r: ${onOff(en)}  ${mark("worldtweaks.enabled")}`,
+    `\xA7fCache refresh\xA7r: ${cacheT}t  ${mark("worldtweaks.cache_refresh")}`,
+    "",
+    `\xA7eCommand Block Visuals Cleanup\xA7r: ${onOff(cbEn)}  ${mark("worldtweaks.command_block_visuals.enabled")}`,
+    `  interval=${cbT}t  ${mark("worldtweaks.command_block_visuals.interval")}`,
+    "",
+    `\xA7eBuild Target + Build Spawns\xA7r: ${onOff(btEn)}  ${mark("worldtweaks.build_target.enabled")}`,
+    `  interval=${btT}t  ${mark("worldtweaks.build_target.interval")}`,
+    `  spawn_interval=${btSpawn}t  ${mark("worldtweaks.build_target.spawn_interval")}`,
+    "",
+    `\xA7ePowered Beacon Spawn\xA7r: ${onOff(pbEn)}  ${mark("worldtweaks.powered_beacon.enabled")}`,
+    `  interval=${pbT}t  ${mark("worldtweaks.powered_beacon.interval")}`,
+    "",
+    `\xA7eFlesh Deposit Impulse\xA7r: ${onOff(fdEn)}  ${mark("worldtweaks.flesh_deposit_impulse.enabled")}`,
+    `  lateral=${fdLat}  ${mark("worldtweaks.flesh_deposit_impulse.lateral")}`,
+    `  upward=${fdUp}  ${mark("worldtweaks.flesh_deposit_impulse.upward")}`,
+    "",
+    `\xA7ePiston Stone Breaker\xA7r: ${onOff(psbEn)}  ${mark("worldtweaks.piston_stone_breaker.enabled")}`,
+    `  interval=${psbT}t  ${mark("worldtweaks.piston_stone_breaker.interval")}`,
+    `  radius=${psbR}  ${mark("worldtweaks.piston_stone_breaker.radius")}`,
+    `  y_range=\xB1${psbY}  ${mark("worldtweaks.piston_stone_breaker.y_range")}`,
+    "",
+    `\xA7eJukebox Replace\xA7r: ${onOff(jbEn)}  ${mark("worldtweaks.jukebox_replace.enabled")}`,
+    `  interval=${jbT}t  ${mark("worldtweaks.jukebox_replace.interval")}`
+  ].join("\n");
+}
+function FormWorldTweaksHub(player) {
+  const form = new ActionFormData2().title("\xA7aWorld Tweaks\xA7r").body(
+    "World-side utilities & QoL mechanics.\n\n\xA7fCurrent values\xA7r\n" + worldTweaksSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7aEdit\xA7r", icon("textures/guide/edit")).button("\xA7cReset (World Tweaks)\xA7r", icon("textures/guide/reset")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 2) return FormMechanicsHub(player);
+    if (r.selection === 0) return FormWorldTweaksEdit(player);
+    if (r.selection === 1) {
+      Config.resetPrefix("worldtweaks.");
+      return FormWorldTweaksHub(player);
+    }
+  }).catch(() => {
+  });
+}
+function FormWorldTweaksEdit(player) {
+  new ModalFormData().title("\xA7aWorld Tweaks \u2014 Settings\xA7r").toggle("Enabled (master switch)", Config.get("worldtweaks.enabled", true) !== false).slider("Cache refresh interval (ticks)", 5, 200, 1, num("worldtweaks.cache_refresh", 20)).toggle("Command Block Visuals cleanup", Config.get("worldtweaks.command_block_visuals.enabled", true) !== false).slider("...interval (ticks)", 1, 200, 1, num("worldtweaks.command_block_visuals.interval", 10)).toggle("Build Target + Build Spawns", Config.get("worldtweaks.build_target.enabled", true) !== false).slider("...logic interval (ticks)", 1, 200, 1, num("worldtweaks.build_target.interval", 10)).slider("...spawn interval cap (ticks)", 1, 200, 1, num("worldtweaks.build_target.spawn_interval", 10)).toggle("Powered Beacon spawn", Config.get("worldtweaks.powered_beacon.enabled", true) !== false).slider("...interval (ticks)", 5, 200, 1, num("worldtweaks.powered_beacon.interval", 20)).toggle("Flesh deposit impulse", Config.get("worldtweaks.flesh_deposit_impulse.enabled", true) !== false).slider("...lateral strength", 0, 5, 0.1, num("worldtweaks.flesh_deposit_impulse.lateral", 1.7)).slider("...upward strength", 0, 5, 0.1, num("worldtweaks.flesh_deposit_impulse.upward", 0.6)).toggle("Piston stone breaker", Config.get("worldtweaks.piston_stone_breaker.enabled", true) !== false).slider("...interval (ticks)", 1, 200, 1, num("worldtweaks.piston_stone_breaker.interval", 10)).slider("...radius", 1, 16, 1, num("worldtweaks.piston_stone_breaker.radius", 4)).slider("...Y range (\xB1)", 0, 16, 1, num("worldtweaks.piston_stone_breaker.y_range", 2)).toggle("Replace minecraft:jukebox item", Config.get("worldtweaks.jukebox_replace.enabled", true) !== false).slider("...interval (ticks)", 5, 200, 1, num("worldtweaks.jukebox_replace.interval", 20)).show(player).then((r) => {
+    if (r.canceled) return FormWorldTweaksHub(player);
+    const v = r.formValues;
+    Config.set("worldtweaks.enabled", !!v[0]);
+    Config.set("worldtweaks.cache_refresh", Math.max(5, Math.floor(v[1])));
+    Config.set("worldtweaks.command_block_visuals.enabled", !!v[2]);
+    Config.set("worldtweaks.command_block_visuals.interval", Math.max(1, Math.floor(v[3])));
+    Config.set("worldtweaks.build_target.enabled", !!v[4]);
+    Config.set("worldtweaks.build_target.interval", Math.max(1, Math.floor(v[5])));
+    Config.set("worldtweaks.build_target.spawn_interval", Math.max(1, Math.floor(v[6])));
+    Config.set("worldtweaks.powered_beacon.enabled", !!v[7]);
+    Config.set("worldtweaks.powered_beacon.interval", Math.max(5, Math.floor(v[8])));
+    Config.set("worldtweaks.flesh_deposit_impulse.enabled", !!v[9]);
+    Config.set("worldtweaks.flesh_deposit_impulse.lateral", Number(v[10]) || 1.7);
+    Config.set("worldtweaks.flesh_deposit_impulse.upward", Number(v[11]) || 0.6);
+    Config.set("worldtweaks.piston_stone_breaker.enabled", !!v[12]);
+    Config.set("worldtweaks.piston_stone_breaker.interval", Math.max(1, Math.floor(v[13])));
+    Config.set("worldtweaks.piston_stone_breaker.radius", Math.max(1, Math.floor(v[14])));
+    Config.set("worldtweaks.piston_stone_breaker.y_range", Math.max(0, Math.floor(v[15])));
+    Config.set("worldtweaks.jukebox_replace.enabled", !!v[16]);
+    Config.set("worldtweaks.jukebox_replace.interval", Math.max(5, Math.floor(v[17])));
+    return FormWorldTweaksHub(player);
+  }).catch(() => {
+  });
+}
+function formidibombSummaryLines() {
+  const mark = (k) => boolMark(has(k)), onOff = (b3) => b3 ? "\xA7aON\xA7r" : "\xA7cOFF\xA7r";
+  const interval = int("formidibomb.check_interval", 20);
+  const radius = int("formidibomb.crafting_table_radius", 6);
+  const yr = int("formidibomb.crafting_table_y_range", 4);
+  const req = Config.get("formidibomb.survival.require_table", false) === true;
+  const rm = Config.get("formidibomb.survival.remove_table", true) !== false;
+  const boom = Config.get("formidibomb.non_survival.spawn_explosion_on_break", true) !== false;
+  const dmg = int("formidibomb.non_survival.durability_per_check", 1);
+  return [
+    `\xA7fCheck Interval\xA7r: ${interval}t  ${mark("formidibomb.check_interval")}`,
+    `\xA7fFind Crafting Table Radius\xA7r: ${radius}  ${mark("formidibomb.crafting_table_radius")}`,
+    `\xA7fFind Crafting Table Y Range\xA7r: \xB1${yr}  ${mark("formidibomb.crafting_table_y_range")}`,
+    "",
+    `\xA7eSurvival\xA7r  require_table=${onOff(req)}  ${mark("formidibomb.survival.require_table")}`,
+    `\xA7eSurvival\xA7r  remove_table=${onOff(rm)}  ${mark("formidibomb.survival.remove_table")}`,
+    "",
+    `\xA7bNon-Survival\xA7r  explosion_on_break=${onOff(boom)}  ${mark("formidibomb.non_survival.spawn_explosion_on_break")}`,
+    `\xA7bNon-Survival\xA7r  durability_per_check=${dmg}  ${mark("formidibomb.non_survival.durability_per_check")}`
+  ].join("\n");
+}
+function FormFormidibombHub(player) {
+  const form = new ActionFormData2().title("\xA76Formidibomb\xA7r").body(
+    "\xA7fWhat it does\xA7r\n\u2022 In Survival: primes a bomb near a crafting table (or at player, depending on config).\n\u2022 In non-survival: the item takes durability damage and can trigger an explosion entity on break.\n\n\xA7fCurrent values\xA7r\n" + formidibombSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7fEdit\xA7r", icon("textures/guide/edit")).button("\xA7cReset Formidibomb Overrides\xA7r", icon("textures/guide/reset")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 2) return FormMechanicsHub(player);
+    if (r.selection === 0) return FormFormidibombEdit(player);
+    if (r.selection === 1) {
+      Config.resetPrefix("formidibomb.");
+      return FormFormidibombHub(player);
+    }
+  }).catch(() => {
+  });
+}
+function FormFormidibombEdit(player) {
+  new ModalFormData().title("\xA76Formidibomb \u2014 Config\xA7r").slider("Check interval (ticks)", 1, 200, 1, num("formidibomb.check_interval", 20)).slider("Crafting table search radius", 1, 16, 1, num("formidibomb.crafting_table_radius", 6)).slider("Crafting table Y range (\xB1)", 0, 16, 1, num("formidibomb.crafting_table_y_range", 4)).toggle("Survival: require crafting table", Config.get("formidibomb.survival.require_table", false) === true).toggle("Survival: remove crafting table when used", Config.get("formidibomb.survival.remove_table", true) !== false).toggle("Non-survival: spawn explosion entity on break", Config.get("formidibomb.non_survival.spawn_explosion_on_break", true) !== false).slider("Non-survival: durability damage per check", 0, 10, 1, num("formidibomb.non_survival.durability_per_check", 1)).show(player).then((r) => {
+    if (r.canceled) return FormFormidibombHub(player);
+    const v = r.formValues;
+    Config.set("formidibomb.check_interval", Math.max(1, Math.floor(v[0])));
+    Config.set("formidibomb.crafting_table_radius", Math.max(1, Math.floor(v[1])));
+    Config.set("formidibomb.crafting_table_y_range", Math.max(0, Math.floor(v[2])));
+    Config.set("formidibomb.survival.require_table", !!v[3]);
+    Config.set("formidibomb.survival.remove_table", !!v[4]);
+    Config.set("formidibomb.non_survival.spawn_explosion_on_break", !!v[5]);
+    Config.set("formidibomb.non_survival.durability_per_check", Math.max(0, Math.floor(v[6])));
+    notifyPlayerSaved(player, "Formidibomb config saved");
+    FormFormidibombHub(player);
+  }).catch(() => FormFormidibombHub(player));
+}
+function beamSummaryLines() {
+  const DEF9 = { maxDistance: 60, tickInterval: 2, coneDeg: 15, shortTicks: 4, longTicks: 6, baseRadius: 1, soundRadius: 40, pullAgg: 0.7, pullDef: -0.8, pullSiege: 0.4, siegeRadius: 2 };
+  const read = (k, d) => Config.get(k, d), mark = (k) => boolMark(has(k));
+  return [
+    `\xA7fMax Distance\xA7r: ${read("beam.max_distance", DEF9.maxDistance)}  ${mark("beam.max_distance")}`,
+    `\xA7fTick Interval\xA7r: ${read("beam.tick_interval", DEF9.tickInterval)}  ${mark("beam.tick_interval")}`,
+    `\xA7fCone Angle\xA7r: ${read("beam.cone_deg", DEF9.coneDeg)}\xB0  ${mark("beam.cone_deg")}`,
+    `\xA7fBreak (single)\xA7r: ${read("beam.short_ticks", DEF9.shortTicks)} ticks  ${mark("beam.short_ticks")}`,
+    `\xA7fBreak (cluster)\xA7r: ${read("beam.long_ticks", DEF9.longTicks)} ticks  ${mark("beam.long_ticks")}`,
+    `\xA7fBase Destroy Radius\xA7r: ${read("beam.base_radius", DEF9.baseRadius)}  ${mark("beam.base_radius")}`,
+    `\xA7fSound Radius\xA7r: ${read("beam.sound_radius", DEF9.soundRadius)}  ${mark("beam.sound_radius")}`,
+    "",
+    `\xA7f(AI) Aggressive Pull\xA7r: ${read("beam.pull_aggressive", DEF9.pullAgg)}  ${mark("beam.pull_aggressive")}`,
+    `\xA7f(AI) Defensive Repulse\xA7r: ${read("beam.pull_defensive", DEF9.pullDef)}  ${mark("beam.pull_defensive")}`,
+    `\xA7f(AI) Siege Pull\xA7r: ${read("beam.pull_siege", DEF9.pullSiege)}  ${mark("beam.pull_siege")}`,
+    `\xA7f(AI) Siege Destroy Radius\xA7r: ${read("beam.siege_radius", DEF9.siegeRadius)}  ${mark("beam.siege_radius")}`
+  ].join("\n");
+}
+function clusterPullSummaryLines() {
+  const mark = (k) => boolMark(has(k)), f2 = (v) => Number(v).toFixed(2);
+  return [
+    `\xA7fMax Distance\xA7r: ${int("clusterPull.max_distance", 140)}  ${mark("clusterPull.max_distance")}`,
+    `\xA7fPull Base/Max\xA7r: ${f2(num("clusterPull.base_pull", 0.6))} / ${f2(num("clusterPull.max_pull", 0.8))}  ${mark("clusterPull.base_pull")}`,
+    `\xA7fBeam Pull\xA7r: ${f2(num("clusterPull.beam_pull", 0.09))}  ${mark("clusterPull.beam_pull")}`,
+    `\xA7fFar / Inner\xA7r: ${num("clusterPull.far_radius", 5)} / ${num("clusterPull.inner_radius", 2)}  ${mark("clusterPull.far_radius")}`,
+    `\xA7fCollapse R / Range\xA7r: ${num("clusterPull.collapse_radius", 3)} / ${int("clusterPull.collapse_range", 10)}  ${mark("clusterPull.collapse_radius")}`,
+    `\xA7fVertical Base\xA7r: ${f2(num("clusterPull.vertical_base", 0.05))}  ${mark("clusterPull.vertical_base")}`,
+    `\xA7fEvent Horizon\xA7r: ${num("clusterPull.event_horizon", 2.5).toFixed(1)}  ${mark("clusterPull.event_horizon")}`,
+    `\xA7fIntervals\xA7r: cache ${int("clusterPull.cache_interval", 8)}t  main ${int("clusterPull.main_interval", 3)}t  ${mark("clusterPull.cache_interval")}`
+  ].join("\n");
+}
+function tentacleSummaryLines() {
+  const mark = (k) => boolMark(has(k)), onOff = (b3) => b3 ? "\xA7aON\xA7r" : "\xA7cOFF\xA7r";
+  const enabled = Config.get("tentacles.enabled", true) !== false;
+  return [
+    `\xA7fEnabled\xA7r: ${onOff(enabled)}  ${mark("tentacles.enabled")}`,
+    `\xA7fCheck Interval\xA7r: ${int("tentacles.check_interval", 6)} ticks  ${mark("tentacles.check_interval")}`,
+    `\xA7fReset to 0 after\xA7r: ${num("tentacles.reset_seconds", 5).toFixed(1)}s  ${mark("tentacles.reset_seconds")}`,
+    `\xA7fA1/A2 Cooldown\xA7r: ${num("tentacles.cooldown_a12", 4).toFixed(1)}s  ${mark("tentacles.cooldown_a12")}`,
+    `\xA7fGlobal Cooldown\xA7r: ${num("tentacles.cooldown_global", 6).toFixed(1)}s  ${mark("tentacles.cooldown_global")}`,
+    `\xA7fB1/B2 Cooldown\xA7r: ${num("tentacles.cooldown_b", 15).toFixed(1)}s  ${mark("tentacles.cooldown_b")}`,
+    `\xA7fMax repeat streak\xA7r: ${int("tentacles.max_repeat_streak", 2)}  ${mark("tentacles.max_repeat_streak")}`,
+    "",
+    `\xA7fA center / radii\xA7r: cR ${num("tentacles.a_center_radius", 22)}  main ${num("tentacles.a_radius_main", 26)}  bottom ${num("tentacles.a_radius_bottom", 25)}`,
+    `\xA7fBelow bonus (A1/A2)\xA7r: +${num("tentacles.a_below_bonus", 14)}  ${mark("tentacles.a_below_bonus")}`,
+    `\xA7fB center / radius\xA7r: cR ${num("tentacles.b_center_radius", 28)}  r ${num("tentacles.b_radius", 90)}`,
+    `\xA7fVertical gate\xA7r: below ${num("tentacles.max_below", 110)} / above ${num("tentacles.max_above", 180)}`
+  ].join("\n");
+}
+function FormBeamConfigHub(player) {
+  const form = new ActionFormData2().title("\xA7bBeam (Tractor Beam)\xA7r").body(
+    "\xA7fWhat it does\xA7r\nPulls entities in a cone in front of the Storm Head / Commanded Wither.\nIt can also break blocks and convert them into floating chunks.\n\n\xA7fAI Modes\xA7r\n\u2022 Aggressive: stronger pull\n\u2022 Defensive: repulsor (push away)\n\u2022 Siege: bigger destruction radius\n\n\xA7fCurrent values\xA7r\n" + beamSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7fEdit: Basic\xA7r", icon("textures/guide/basic")).button("\xA7fEdit: Advanced (AI)\xA7r", icon("textures/guide/advanced")).button("\xA7cReset Beam Overrides\xA7r", icon("textures/guide/reset")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 3) return FormConfigMain(player);
+    if (r.selection === 0) return FormBeamBasic(player);
+    if (r.selection === 1) return FormBeamAdvanced(player);
+    if (r.selection === 2) {
+      Config.resetPrefix("beam.");
+      return FormBeamConfigHub(player);
+    }
+  }).catch(() => {
+  });
+}
+function FormBeamBasic(player) {
+  const DEF9 = { maxDistance: 60, tickInterval: 2, coneDeg: 15, shortTicks: 4, longTicks: 6, baseRadius: 1, soundRadius: 40 };
+  new ModalFormData().title("\xA7bBeam Config \u2014 Basic\xA7r").slider("Max Beam Distance (blocks)", 10, 140, 1, num("beam.max_distance", DEF9.maxDistance)).slider("Tick Interval (lower=faster, heavier)", 1, 10, 1, num("beam.tick_interval", DEF9.tickInterval)).slider("Cone Angle (degrees)", 5, 45, 1, num("beam.cone_deg", DEF9.coneDeg)).slider("Break Block After (single) ticks", 2, 10, 1, num("beam.short_ticks", DEF9.shortTicks)).slider("Break Cluster After ticks", 3, 18, 1, num("beam.long_ticks", DEF9.longTicks)).slider("Base Destroy Radius", 0, 3, 1, num("beam.base_radius", DEF9.baseRadius)).slider("Activation Sound Radius", 5, 120, 1, num("beam.sound_radius", DEF9.soundRadius)).show(player).then((r) => {
+    if (r.canceled) return FormBeamConfigHub(player);
+    const v = r.formValues;
+    Config.set("beam.max_distance", Math.floor(v[0]));
+    Config.set("beam.tick_interval", Math.floor(v[1]));
+    Config.set("beam.cone_deg", Math.floor(v[2]));
+    Config.set("beam.short_ticks", Math.floor(v[3]));
+    Config.set("beam.long_ticks", Math.floor(v[4]));
+    Config.set("beam.base_radius", Math.floor(v[5]));
+    Config.set("beam.sound_radius", Math.floor(v[6]));
+    FormBeamConfigHub(player);
+  }).catch(() => FormBeamConfigHub(player));
+}
+function FormBeamAdvanced(player) {
+  const DEF9 = { pullAgg: 0.7, pullDef: -0.8, pullSiege: 0.4, siegeRadius: 2 };
+  new ModalFormData().title("\xA7bBeam Config \u2014 Advanced (AI)\xA7r").slider("Aggressive Pull Strength", 0.1, 1.5, 0.05, num("beam.pull_aggressive", DEF9.pullAgg)).slider("Defensive Repulse Strength (negative pushes away)", -1.5, -0.1, 0.05, num("beam.pull_defensive", DEF9.pullDef)).slider("Siege Pull Strength", 0.1, 1.2, 0.05, num("beam.pull_siege", DEF9.pullSiege)).slider("Siege Destroy Radius", 1, 4, 1, num("beam.siege_radius", DEF9.siegeRadius)).show(player).then((r) => {
+    if (r.canceled) return FormBeamConfigHub(player);
+    const v = r.formValues;
+    Config.set("beam.pull_aggressive", Number(v[0]));
+    Config.set("beam.pull_defensive", Number(v[1]));
+    Config.set("beam.pull_siege", Number(v[2]));
+    Config.set("beam.siege_radius", Math.floor(v[3]));
+    FormBeamConfigHub(player);
+  }).catch(() => FormBeamConfigHub(player));
+}
+function FormClusterPullHub(player) {
+  const form = new ActionFormData2().title("\xA7dCluster Pull (Vortex)\xA7r").body(
+    "\xA7fWhat it does\xA7r\nPulls \xA7esheared clusters\xA7r into the storm core with a spiral + collapse.\nNear the core it switches to a singularity:\n\u2022 very close = eaten (remove)\n\u2022 close = hyper-gravity (hard collapse)\n\n\xA7fCurrent values\xA7r\n" + clusterPullSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7fEdit: Basic\xA7r", icon("textures/guide/basic")).button("\xA7fEdit: Advanced\xA7r", icon("textures/guide/advanced")).button("\xA7cReset ClusterPull Overrides\xA7r", icon("textures/guide/reset")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 3) return FormConfigMain(player);
+    if (r.selection === 0) return FormClusterPullBasic(player);
+    if (r.selection === 1) return FormClusterPullAdvanced(player);
+    if (r.selection === 2) {
+      Config.resetPrefix("clusterPull.");
+      return FormClusterPullHub(player);
+    }
+  }).catch(() => {
+  });
+}
+function FormClusterPullBasic(player) {
+  new ModalFormData().title("\xA7dCluster Pull \u2014 Basic\xA7r").slider("Max pull distance", 16, 400, 1, num("clusterPull.max_distance", 140)).slider("Base pull", 0.05, 3, 0.05, num("clusterPull.base_pull", 0.6)).slider("Max pull clamp", 0.05, 4, 0.05, num("clusterPull.max_pull", 0.8)).slider("Beam pull (tag: beam)", 0, 4, 0.01, num("clusterPull.beam_pull", 0.09)).slider("Dragon mult (skin 1/3)", 0.1, 10, 0.1, num("clusterPull.dragon_mult", 4)).slider("Default mult", 0.1, 10, 0.1, num("clusterPull.default_mult", 1)).slider("Cache interval (ticks)", 1, 80, 1, num("clusterPull.cache_interval", 8)).slider("Main interval (ticks)", 1, 20, 1, num("clusterPull.main_interval", 3)).slider("Event horizon dist (remove)", 0.5, 10, 0.1, num("clusterPull.event_horizon", 2.5)).show(player).then((r) => {
+    if (r.canceled) return FormClusterPullHub(player);
+    const v = r.formValues;
+    Config.set("clusterPull.max_distance", Math.floor(v[0]));
+    Config.set("clusterPull.base_pull", Number(v[1]));
+    Config.set("clusterPull.max_pull", Number(v[2]));
+    Config.set("clusterPull.beam_pull", Number(v[3]));
+    Config.set("clusterPull.dragon_mult", Number(v[4]));
+    Config.set("clusterPull.default_mult", Number(v[5]));
+    Config.set("clusterPull.cache_interval", Math.floor(v[6]));
+    Config.set("clusterPull.main_interval", Math.floor(v[7]));
+    Config.set("clusterPull.event_horizon", Number(v[8]));
+    FormClusterPullHub(player);
+  }).catch(() => FormClusterPullHub(player));
+}
+function FormClusterPullAdvanced(player) {
+  new ModalFormData().title("\xA7dCluster Pull \u2014 Advanced\xA7r").slider("Far radius (wide orbit)", 1, 60, 0.5, num("clusterPull.far_radius", 5)).slider("Inner radius", 0.5, 40, 0.5, num("clusterPull.inner_radius", 2)).slider("Collapse radius", 0.5, 40, 0.5, num("clusterPull.collapse_radius", 3)).slider("Collapse range", 1, 120, 1, num("clusterPull.collapse_range", 10)).slider("Vertical base", 0, 1, 0.01, num("clusterPull.vertical_base", 0.05)).slider("Vertical max UP", -2, 2, 0.01, num("clusterPull.vert_max_up", 0.05)).slider("Vertical max DOWN", -6, 1, 0.01, num("clusterPull.vert_max_down", -0.22)).slider("Vertical smoothing", 0, 1, 0.01, num("clusterPull.vert_smooth", 0.12)).slider("Hyper start (boost begins)", 1, 40, 0.5, num("clusterPull.hyper_start", 8)).slider("Hyper orbit-kill (straight in)", 0.5, 30, 0.5, num("clusterPull.hyper_orbit_kill", 5)).slider("Hyper pull mult", 0.1, 10, 0.1, num("clusterPull.hyper_pull_mult", 1.5)).slider("Hyper vertical mult", 0.1, 10, 0.1, num("clusterPull.hyper_vert_mult", 1.5)).slider("Hyper extra pull mult (very close)", 0.1, 12, 0.1, num("clusterPull.hyper_extra_pull_mult", 1.8)).show(player).then((r) => {
+    if (r.canceled) return FormClusterPullHub(player);
+    const v = r.formValues, maxUp = Number(v[5]);
+    let maxDown = Number(v[6]);
+    if (maxDown > maxUp) maxDown = maxUp - 0.01;
+    Config.set("clusterPull.far_radius", Number(v[0]));
+    Config.set("clusterPull.inner_radius", Number(v[1]));
+    Config.set("clusterPull.collapse_radius", Number(v[2]));
+    Config.set("clusterPull.collapse_range", Math.floor(v[3]));
+    Config.set("clusterPull.vertical_base", Number(v[4]));
+    Config.set("clusterPull.vert_max_up", maxUp);
+    Config.set("clusterPull.vert_max_down", maxDown);
+    Config.set("clusterPull.vert_smooth", Number(v[7]));
+    Config.set("clusterPull.hyper_start", Number(v[8]));
+    Config.set("clusterPull.hyper_orbit_kill", Number(v[9]));
+    Config.set("clusterPull.hyper_pull_mult", Number(v[10]));
+    Config.set("clusterPull.hyper_vert_mult", Number(v[11]));
+    Config.set("clusterPull.hyper_extra_pull_mult", Number(v[12]));
+    FormClusterPullHub(player);
+  }).catch(() => FormClusterPullHub(player));
+}
+function FormTentacleConfigHub(player) {
+  const form = new ActionFormData2().title("\xA7cTentacles (Shockwaves)\xA7r").body(
+    "\xA7fWhat it does\xA7r\nCreates rotating attack zones around the Wither Storm and triggers a tentacle shockwave when a player enters a zone.\n\n\xA7fRules\xA7r\n\u2022 After a trigger, the property resets to 0 after a few seconds.\n\u2022 A1/A2 are tuned to be easier when players are below the storm.\n\u2022 Variants 7\u201312 switch to B1/B2 (big zones) with a longer cooldown.\n\n\xA7fCurrent values\xA7r\n" + tentacleSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7fEdit: Basic\xA7r", icon("textures/guide/basic")).button("\xA7fEdit: Advanced (Areas)\xA7r", icon("textures/guide/advanced")).button("\xA7cReset Tentacle Overrides\xA7r", icon("textures/guide/reset")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 3) return FormConfigMain(player);
+    if (r.selection === 0) return FormTentacleBasic(player);
+    if (r.selection === 1) return FormTentacleAdvanced(player);
+    if (r.selection === 2) {
+      Config.resetPrefix("tentacles.");
+      return FormTentacleConfigHub(player);
+    }
+  }).catch(() => {
+  });
+}
+function FormTentacleBasic(player) {
+  const enabled = Config.get("tentacles.enabled", true) !== false;
+  new ModalFormData().title("\xA7cTentacles \u2014 Basic\xA7r").toggle("Enable tentacle attacks", enabled).slider("Check interval (ticks)", 1, 30, 1, num("tentacles.check_interval", 6)).slider("Reset-to-0 after (seconds)", 1, 12, 0.5, num("tentacles.reset_seconds", 5)).slider("A1/A2 cooldown (seconds)", 0.5, 12, 0.5, num("tentacles.cooldown_a12", 4)).slider("Global cooldown (seconds)", 1, 20, 0.5, num("tentacles.cooldown_global", 6)).slider("B1/B2 cooldown (seconds)", 5, 60, 1, num("tentacles.cooldown_b", 15)).slider("Max same-tentacle streak", 1, 6, 1, num("tentacles.max_repeat_streak", 2)).show(player).then((r) => {
+    if (r.canceled) return FormTentacleConfigHub(player);
+    const v = r.formValues;
+    Config.set("tentacles.enabled", v[0] === true);
+    Config.set("tentacles.check_interval", Math.floor(v[1]));
+    Config.set("tentacles.reset_seconds", Number(v[2]));
+    Config.set("tentacles.cooldown_a12", Number(v[3]));
+    Config.set("tentacles.cooldown_global", Number(v[4]));
+    Config.set("tentacles.cooldown_b", Number(v[5]));
+    Config.set("tentacles.max_repeat_streak", Math.floor(v[6]));
+    FormTentacleConfigHub(player);
+  }).catch(() => FormTentacleConfigHub(player));
+}
+function FormTentacleAdvanced(player) {
+  new ModalFormData().title("\xA7cTentacles \u2014 Advanced (Areas)\xA7r").slider("A center radius (blocks)", 1, 80, 1, num("tentacles.a_center_radius", 22)).slider("A radius (main) blocks", 1, 120, 1, num("tentacles.a_radius_main", 26)).slider("A radius (bottom) blocks", 1, 120, 1, num("tentacles.a_radius_bottom", 25)).slider("Below bonus (A1/A2)", 0, 80, 1, num("tentacles.a_below_bonus", 14)).slider("B center radius (blocks)", 1, 120, 1, num("tentacles.b_center_radius", 28)).slider("B radius (blocks)", 5, 200, 1, num("tentacles.b_radius", 90)).slider("Max below (vertical gate)", 0, 256, 1, num("tentacles.max_below", 110)).slider("Max above (vertical gate)", 0, 256, 1, num("tentacles.max_above", 180)).slider("Anchor offset deg (model fix)", 0, 360, 45, num("tentacles.anchor_offset_deg", 0)).show(player).then((r) => {
+    if (r.canceled) return FormTentacleConfigHub(player);
+    const v = r.formValues;
+    Config.set("tentacles.a_center_radius", Math.floor(v[0]));
+    Config.set("tentacles.a_radius_main", Math.floor(v[1]));
+    Config.set("tentacles.a_radius_bottom", Math.floor(v[2]));
+    Config.set("tentacles.a_below_bonus", Math.floor(v[3]));
+    Config.set("tentacles.b_center_radius", Math.floor(v[4]));
+    Config.set("tentacles.b_radius", Math.floor(v[5]));
+    Config.set("tentacles.max_below", Math.floor(v[6]));
+    Config.set("tentacles.max_above", Math.floor(v[7]));
+    Config.set("tentacles.anchor_offset_deg", Math.floor(v[8]) % 360);
+    FormTentacleConfigHub(player);
+  }).catch(() => FormTentacleConfigHub(player));
+}
+function flightSummaryLines() {
+  const mark = (k) => boolMark(has(k)), onOff = (b3) => b3 ? "\xA7aON\xA7r" : "\xA7cOFF\xA7r";
+  const enabled = Config.get("flight.enabled", true) !== false;
+  const aiEnabled = Config.get("flight.ai.enabled", true) !== false;
+  return [
+    `\xA7fEnabled\xA7r: ${onOff(enabled)}  ${mark("flight.enabled")}`,
+    `\xA7fTick Interval\xA7r: ${int("flight.tick_interval", 2)}  ${mark("flight.tick_interval")}`,
+    `\xA7fTerrain Scan Interval\xA7r: ${int("flight.terrain_scan_interval", 6)}  ${mark("flight.terrain_scan_interval")}`,
+    `\xA7fGround Scan Radius\xA7r: ${int("flight.ground_scan_radius", 8)}  ${mark("flight.ground_scan_radius")}`,
+    `\xA7fHover Period (ticks)\xA7r: ${int("flight.hover_period_ticks", 70)}  ${mark("flight.hover_period_ticks")}`,
+    `\xA7fHover Base Amp\xA7r: ${num("flight.hover_base_amp", 1.23).toFixed(2)}  ${mark("flight.hover_base_amp")}`,
+    `\xA7fHover Extra Amp\xA7r: ${num("flight.hover_extra_amp", 0.52).toFixed(2)}  ${mark("flight.hover_extra_amp")}`,
+    `\xA7fSide Sway Amp\xA7r: ${num("flight.side_sway_amp", 2).toFixed(2)}  ${mark("flight.side_sway_amp")}`,
+    "",
+    `\xA7fLift Near/Mid/Far\xA7r: ${num("flight.lift_near", 0.5).toFixed(2)} / ${num("flight.lift_mid", 0.3).toFixed(2)} / ${num("flight.lift_far", 0.1).toFixed(2)}`,
+    `\xA7fDrop Deep/Mid/Shallow\xA7r: ${num("flight.drop_deep", -0.5).toFixed(2)} / ${num("flight.drop_mid", -0.3).toFixed(2)} / ${num("flight.drop_shallow", -0.1).toFixed(2)}`,
+    `\xA7fHuge Bias\xA7r: ${num("flight.huge_bias", 0.25).toFixed(2)}  ${mark("flight.huge_bias")}`,
+    `\xA7fDevour Bias\xA7r: ${num("flight.devour_bias", 0.25).toFixed(2)}  ${mark("flight.devour_bias")}`,
+    "",
+    `\xA7fAI Biases Enabled\xA7r: ${onOff(aiEnabled)}  ${mark("flight.ai.enabled")}`,
+    `\xA7fAI Aggressive Bias\xA7r: ${num("flight.ai.aggressive_bias", -0.1).toFixed(2)}  ${mark("flight.ai.aggressive_bias")}`,
+    `\xA7fAI Defensive Bias\xA7r: ${num("flight.ai.defensive_bias", 0.08).toFixed(2)}  ${mark("flight.ai.defensive_bias")}`,
+    `\xA7fAI Siege Bias\xA7r: ${num("flight.ai.siege_bias", 0.04).toFixed(2)}  ${mark("flight.ai.siege_bias")}`
+  ].join("\n");
+}
+function FormFlightConfigHub(player) {
+  const form = new ActionFormData2().title("\xA79Movement / Flight\xA7r").body(
+    "\xA7fWhat it does\xA7r\nControls the Wither Storm's hovering/altitude adjustments and side sway.\n\n\xA78Performance tip: higher tick intervals + scan intervals = less lag.\xA7r\n\n\xA7fCurrent values\xA7r\n" + flightSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7fEdit: Basic\xA7r", icon("textures/guide/basic")).button("\xA7fEdit: Advanced (Movement)\xA7r", icon("textures/guide/advanced")).button("\xA7fEdit: AI Biases\xA7r", icon("textures/guide/ai_biases")).button("\xA7cReset Flight Overrides\xA7r", icon("textures/guide/reset")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 4) return FormConfigMain(player);
+    if (r.selection === 0) return FormFlightBasic(player);
+    if (r.selection === 1) return FormFlightAdvanced(player);
+    if (r.selection === 2) return FormFlightAI(player);
+    if (r.selection === 3) {
+      Config.resetPrefix("flight.");
+      return FormFlightConfigHub(player);
+    }
+  }).catch(() => {
+  });
+}
+function FormFlightBasic(player) {
+  const enabled = Config.get("flight.enabled", true) !== false;
+  new ModalFormData().title("\xA79Flight \u2014 Basic\xA7r").toggle("Enable dynamic flight", enabled).slider("Tick Interval (lower=faster, heavier)", 1, 40, 1, num("flight.tick_interval", 2)).slider("Terrain Scan Interval (ticks)", 1, 80, 1, num("flight.terrain_scan_interval", 6)).slider("Ground Scan Radius (blocks)", 1, 12, 1, num("flight.ground_scan_radius", 8)).slider("Hover Period (ticks)", 10, 800, 5, num("flight.hover_period_ticks", 70)).slider("Hover Base Amp", 0, 4, 0.05, num("flight.hover_base_amp", 1.23)).slider("Hover Extra Amp (bigger variants)", 0, 4, 0.05, num("flight.hover_extra_amp", 0.52)).slider("Side Sway Amp (devour variants)", 0, 10, 0.1, num("flight.side_sway_amp", 2)).show(player).then((r) => {
+    if (r.canceled) return FormFlightConfigHub(player);
+    const v = r.formValues;
+    Config.set("flight.enabled", !!v[0]);
+    Config.set("flight.tick_interval", Math.floor(v[1]));
+    Config.set("flight.terrain_scan_interval", Math.floor(v[2]));
+    Config.set("flight.ground_scan_radius", Math.floor(v[3]));
+    Config.set("flight.hover_period_ticks", Math.floor(v[4]));
+    Config.set("flight.hover_base_amp", Number(v[5]));
+    Config.set("flight.hover_extra_amp", Number(v[6]));
+    Config.set("flight.side_sway_amp", Number(v[7]));
+    FormFlightConfigHub(player);
+  }).catch(() => FormFlightConfigHub(player));
+}
+function FormFlightAdvanced(player) {
+  new ModalFormData().title("\xA79Flight \u2014 Advanced (Movement)\xA7r").slider("Lift Near (solid under -15)", 0, 2, 0.05, num("flight.lift_near", 0.5)).slider("Lift Mid (solid under -28)", 0, 2, 0.05, num("flight.lift_mid", 0.3)).slider("Lift Far (solid under -35)", 0, 2, 0.05, num("flight.lift_far", 0.1)).slider("Drop Deep (no solid under -55)", -2, 0, 0.05, num("flight.drop_deep", -0.5)).slider("Drop Mid (no solid under -48)", -2, 0, 0.05, num("flight.drop_mid", -0.3)).slider("Drop Shallow (else)", -2, 0, 0.05, num("flight.drop_shallow", -0.1)).slider("Huge Variant Bias (extra lift)", -2, 2, 0.05, num("flight.huge_bias", 0.25)).slider("Devour Variant Bias (extra lift)", -2, 2, 0.05, num("flight.devour_bias", 0.25)).show(player).then((r) => {
+    if (r.canceled) return FormFlightConfigHub(player);
+    const v = r.formValues;
+    Config.set("flight.lift_near", Number(v[0]));
+    Config.set("flight.lift_mid", Number(v[1]));
+    Config.set("flight.lift_far", Number(v[2]));
+    Config.set("flight.drop_deep", Number(v[3]));
+    Config.set("flight.drop_mid", Number(v[4]));
+    Config.set("flight.drop_shallow", Number(v[5]));
+    Config.set("flight.huge_bias", Number(v[6]));
+    Config.set("flight.devour_bias", Number(v[7]));
+    FormFlightConfigHub(player);
+  }).catch(() => FormFlightConfigHub(player));
+}
+function FormFlightAI(player) {
+  const aiEnabled = Config.get("flight.ai.enabled", true) !== false;
+  new ModalFormData().title("\xA79Flight \u2014 AI Biases\xA7r").toggle("Enable AI-based altitude bias", aiEnabled).slider("Aggressive Bias (add to Y delta)", -2, 2, 0.05, num("flight.ai.aggressive_bias", -0.1)).slider("Defensive Bias (add to Y delta)", -2, 2, 0.05, num("flight.ai.defensive_bias", 0.08)).slider("Siege Bias (add to Y delta)", -2, 2, 0.05, num("flight.ai.siege_bias", 0.04)).show(player).then((r) => {
+    if (r.canceled) return FormFlightConfigHub(player);
+    const v = r.formValues;
+    Config.set("flight.ai.enabled", !!v[0]);
+    Config.set("flight.ai.aggressive_bias", Number(v[1]));
+    Config.set("flight.ai.defensive_bias", Number(v[2]));
+    Config.set("flight.ai.siege_bias", Number(v[3]));
+    FormFlightConfigHub(player);
+  }).catch(() => FormFlightConfigHub(player));
+}
+function wsBehaviorSummaryLines() {
+  const mark = (k) => boolMark(has(k)), onOff = (x) => x ? "\xA7aON\xA7r" : "\xA7cOFF\xA7r";
+  return [
+    `\xA7fEnabled\xA7r: ${onOff(Config.get("stormBehavior.enabled", true) !== false)}  ${mark("stormBehavior.enabled")}`,
+    "",
+    `\xA7bSide Orbit\xA7r: ${onOff(Config.get("stormBehavior.side.enabled", true) !== false)}  ${mark("stormBehavior.side.enabled")}`,
+    `\xA7fSide Tick\xA7r: ${int("stormBehavior.side.tick_interval", 2)}  ${mark("stormBehavior.side.tick_interval")}`,
+    `\xA7fAmp X/Y/Z\xA7r: ${num("stormBehavior.side.amp_x", 10).toFixed(1)} / ${num("stormBehavior.side.amp_y", 3.5).toFixed(1)} / ${num("stormBehavior.side.amp_z", 10).toFixed(1)}`,
+    "",
+    `\xA7dWave\xA7r: ${onOff(Config.get("stormBehavior.wave.enabled", true) !== false)}  ${mark("stormBehavior.wave.enabled")}`,
+    `\xA7fStretch\xA7r: ${int("stormBehavior.wave.stretch", 6)}  ${mark("stormBehavior.wave.stretch")}`,
+    `\xA7fTimeScale\xA7r: ${num("stormBehavior.wave.time_scale", 0.5).toFixed(2)}  ${mark("stormBehavior.wave.time_scale")}`,
+    `\xA7fImmune (ticks)\xA7r: ${int("stormBehavior.wave.immune_ticks", 400)}  ${mark("stormBehavior.wave.immune_ticks")}`,
+    `\xA7fYaw Drift Scale\xA7r: ${num("stormBehavior.wave.yaw_drift_scale", 2e-4).toFixed(6)}  ${mark("stormBehavior.wave.yaw_drift_scale")}`,
+    "",
+    `\xA7cPursue/Roam\xA7r: ${onOff(Config.get("stormBehavior.pursue.enabled", true) !== false)}  ${mark("stormBehavior.pursue.enabled")}`,
+    `\xA7fTick\xA7r: ${int("stormBehavior.pursue.tick_interval", 2)}  ${mark("stormBehavior.pursue.tick_interval")}`,
+    `\xA7fStop/Max\xA7r: ${num("stormBehavior.pursue.stop_distance", 20).toFixed(1)} / ${num("stormBehavior.pursue.max_distance", 90).toFixed(1)}`,
+    `\xA7fRoam Radius/Speed\xA7r: ${num("stormBehavior.pursue.roam_radius", 64).toFixed(1)} / ${num("stormBehavior.pursue.roam_speed", 0.22).toFixed(2)}`,
+    `\xA7fMove/RotSpeed\xA7r: ${num("stormBehavior.pursue.move_amount", 0.36).toFixed(2)} / ${num("stormBehavior.pursue.rotation_speed", 0.7).toFixed(2)}`,
+    "",
+    `\xA76Stalk/Drill\xA7r: ${onOff(Config.get("stormBehavior.stalk.enabled", true) !== false)}  ${mark("stormBehavior.stalk.enabled")}`,
+    `\xA7fMax Check Dist\xA7r: ${num("stormBehavior.stalk.max_check_distance", 80).toFixed(0)}  ${mark("stormBehavior.stalk.max_check_distance")}`,
+    `\xA7fCooldown (ticks)\xA7r: ${int("stormBehavior.stalk.cooldown_ticks", 80)}  ${mark("stormBehavior.stalk.cooldown_ticks")}`,
+    `\xA7fExplosion Power\xA7r: ${num("stormBehavior.stalk.explosion_power", 4).toFixed(1)}  ${mark("stormBehavior.stalk.explosion_power")}`,
+    "",
+    `\xA7fStormAI Hooks\xA7r: ${onOff(Config.get("stormBehavior.ai.enabled", true) !== false)}  ${mark("stormBehavior.ai.enabled")}`,
+    `\xA7fBias Scale / Alertness Scale\xA7r: ${num("stormBehavior.ai.rotation_bias_scale", 1).toFixed(2)} / ${num("stormBehavior.ai.alertness_scale", 0.5).toFixed(2)}`
+  ].join("\n");
+}
+function FormWSBehaviorHub(player) {
+  const form = new ActionFormData2().title("\xA7cWither Storm Behavior\xA7r").body(
+    "Controls: severed side orbit, wave yaw drift, pursue/roam logic, stalking/drill taunts, and StormAI hooks.\n\n\xA7fCurrent values\xA7r\n" + wsBehaviorSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7fEdit: Global + Reset\xA7r", icon("textures/guide/edit")).button("\xA7bEdit: Side Orbit\xA7r", icon("textures/guide/edit")).button("\xA7dEdit: Wave\xA7r", icon("textures/guide/edit")).button("\xA7cEdit: Pursue / Roam\xA7r", icon("textures/guide/edit")).button("\xA76Edit: Stalk / Drill\xA7r", icon("textures/guide/edit")).button("\xA7cEdit: Combat / Dash\xA7r", icon("textures/guide/edit")).button("\xA7cEdit: Storm Destruction\xA7r", icon("textures/guide/edit")).button("\xA7fEdit: StormAI Hooks\xA7r", icon("textures/guide/edit")).button("\xA7fBack\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 7) return FormConfigMain(player);
+    if (r.selection === 0) return FormWSBehaviorGlobal(player);
+    if (r.selection === 1) return FormWSBehaviorSide(player);
+    if (r.selection === 2) return FormWSBehaviorWave(player);
+    if (r.selection === 3) return FormWSBehaviorPursue(player);
+    if (r.selection === 4) return FormWSBehaviorStalk(player);
+    if (r.selection === 5) return FormWSCombatHub(player);
+    if (r.selection === 6) return FormStormDestructionHub(player);
+    if (r.selection === 7) return FormWSBehaviorAI(player);
+  }).catch(() => {
+  });
+}
+function FormWSBehaviorGlobal(player) {
+  new ModalFormData().title("\xA7cWither Storm Behavior \u2014 Global\xA7r").toggle("Enable behavior system", Config.get("stormBehavior.enabled", true) !== false).toggle("Enable Side Orbit", Config.get("stormBehavior.side.enabled", true) !== false).toggle("Enable Wave", Config.get("stormBehavior.wave.enabled", true) !== false).toggle("Enable Pursue/Roam", Config.get("stormBehavior.pursue.enabled", true) !== false).toggle("Enable Stalk/Drill", Config.get("stormBehavior.stalk.enabled", true) !== false).toggle("Enable StormAI Hooks", Config.get("stormBehavior.ai.enabled", true) !== false).toggle("RESET ALL stormBehavior.* OVERRIDES (turn ON to reset)", false).show(player).then((r) => {
+    if (r.canceled) return FormWSBehaviorHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.enabled", !!v[0]);
+    Config.set("stormBehavior.side.enabled", !!v[1]);
+    Config.set("stormBehavior.wave.enabled", !!v[2]);
+    Config.set("stormBehavior.pursue.enabled", !!v[3]);
+    Config.set("stormBehavior.stalk.enabled", !!v[4]);
+    Config.set("stormBehavior.ai.enabled", !!v[5]);
+    if (v[6]) Config.resetPrefix("stormBehavior.");
+    FormWSBehaviorHub(player);
+  }).catch(() => FormWSBehaviorHub(player));
+}
+function FormWSBehaviorSide(player) {
+  new ModalFormData().title("\xA7bSide Orbit (s_l / s_r)\xA7r").slider("Tick Interval", 1, 80, 1, num("stormBehavior.side.tick_interval", 2)).slider("Amp X", 0, 40, 0.5, num("stormBehavior.side.amp_x", 10)).slider("Amp Y", 0, 20, 0.5, num("stormBehavior.side.amp_y", 3.5)).slider("Amp Z", 0, 40, 0.5, num("stormBehavior.side.amp_z", 10)).slider("FX Base", 1e-3, 0.03, 1e-3, num("stormBehavior.side.fx_base", 6e-3)).slider("FX Range", 0, 0.03, 1e-3, num("stormBehavior.side.fx_range", 6e-3)).slider("FY Base", 1e-3, 0.03, 1e-3, num("stormBehavior.side.fy_base", 4e-3)).slider("FY Range", 0, 0.03, 1e-3, num("stormBehavior.side.fy_range", 4e-3)).slider("FZ Base", 1e-3, 0.03, 1e-3, num("stormBehavior.side.fz_base", 6e-3)).slider("FZ Range", 0, 0.03, 1e-3, num("stormBehavior.side.fz_range", 6e-3)).show(player).then((r) => {
+    if (r.canceled) return FormWSBehaviorHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.side.tick_interval", Math.floor(v[0]));
+    Config.set("stormBehavior.side.amp_x", Number(v[1]));
+    Config.set("stormBehavior.side.amp_y", Number(v[2]));
+    Config.set("stormBehavior.side.amp_z", Number(v[3]));
+    Config.set("stormBehavior.side.fx_base", Number(v[4]));
+    Config.set("stormBehavior.side.fx_range", Number(v[5]));
+    Config.set("stormBehavior.side.fy_base", Number(v[6]));
+    Config.set("stormBehavior.side.fy_range", Number(v[7]));
+    Config.set("stormBehavior.side.fz_base", Number(v[8]));
+    Config.set("stormBehavior.side.fz_range", Number(v[9]));
+    FormWSBehaviorHub(player);
+  }).catch(() => FormWSBehaviorHub(player));
+}
+function FormWSBehaviorWave(player) {
+  new ModalFormData().title("\xA7dWave\xA7r").slider("Stretch", 1, 40, 1, num("stormBehavior.wave.stretch", 6)).slider("Time Scale", 0.05, 2, 0.05, num("stormBehavior.wave.time_scale", 0.5)).slider("Immune Seconds (after spawn)", 0, 120, 1, int("stormBehavior.wave.immune_ticks", 400) / 20).slider("Yaw Drift Scale", 0, 2e-3, 5e-5, num("stormBehavior.wave.yaw_drift_scale", 2e-4)).show(player).then((r) => {
+    if (r.canceled) return FormWSBehaviorHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.wave.stretch", Math.floor(v[0]));
+    Config.set("stormBehavior.wave.time_scale", Number(v[1]));
+    Config.set("stormBehavior.wave.immune_ticks", Math.floor(v[2]) * 20);
+    Config.set("stormBehavior.wave.yaw_drift_scale", Number(v[3]));
+    FormWSBehaviorHub(player);
+  }).catch(() => FormWSBehaviorHub(player));
+}
+function FormWSBehaviorPursue(player) {
+  new ModalFormData().title("\xA7cPursue / Roam\xA7r").slider("Tick Interval", 1, 80, 1, num("stormBehavior.pursue.tick_interval", 2)).slider("Target Cache (ticks)", 1, 200, 1, num("stormBehavior.pursue.target_cache_ticks", 20)).slider("Stop Distance (XZ)", 0, 140, 1, num("stormBehavior.pursue.stop_distance", 20)).slider("Max Distance", 10, 220, 1, num("stormBehavior.pursue.max_distance", 90)).slider("Move Amount", 0, 2, 0.01, num("stormBehavior.pursue.move_amount", 0.36)).slider("Rotation Speed (deg/step)", 0, 10, 0.1, num("stormBehavior.pursue.rotation_speed", 0.7)).slider("Roam Radius", 0, 160, 1, num("stormBehavior.pursue.roam_radius", 64)).slider("Roam Speed", 0, 2, 0.01, num("stormBehavior.pursue.roam_speed", 0.22)).slider("Roam Radial Corr", 0, 0.2, 5e-3, num("stormBehavior.pursue.roam_radial_corr", 0.03)).slider("Rage Stop Distance", 0, 400, 1, num("stormBehavior.pursue.rage_stop_distance", 100)).slider("Force Chase Distance", 0, 400, 1, num("stormBehavior.pursue.force_chase_distance", 120)).show(player).then((r) => {
+    if (r.canceled) return FormWSBehaviorHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.pursue.tick_interval", Math.floor(v[0]));
+    Config.set("stormBehavior.pursue.target_cache_ticks", Math.floor(v[1]));
+    Config.set("stormBehavior.pursue.stop_distance", Number(v[2]));
+    Config.set("stormBehavior.pursue.max_distance", Number(v[3]));
+    Config.set("stormBehavior.pursue.move_amount", Number(v[4]));
+    Config.set("stormBehavior.pursue.rotation_speed", Number(v[5]));
+    Config.set("stormBehavior.pursue.roam_radius", Number(v[6]));
+    Config.set("stormBehavior.pursue.roam_speed", Number(v[7]));
+    Config.set("stormBehavior.pursue.roam_radial_corr", Number(v[8]));
+    Config.set("stormBehavior.pursue.rage_stop_distance", Number(v[9]));
+    Config.set("stormBehavior.pursue.force_chase_distance", Number(v[10]));
+    FormWSBehaviorHub(player);
+  }).catch(() => FormWSBehaviorHub(player));
+}
+function FormWSBehaviorStalk(player) {
+  new ModalFormData().title("\xA76Stalk / Drill\xA7r").toggle("Enable stalking + drilling explosions", Config.get("stormBehavior.stalk.enabled", true) !== false).slider("Max Check Distance", 10, 160, 1, num("stormBehavior.stalk.max_check_distance", 80)).slider("Message Distance", 0, 160, 1, num("stormBehavior.stalk.message_distance", 60)).slider("Cooldown (ticks)", 0, 400, 1, num("stormBehavior.stalk.cooldown_ticks", 80)).slider("Explosion Power", 0, 10, 0.5, num("stormBehavior.stalk.explosion_power", 4)).toggle("Break blocks", Config.get("stormBehavior.stalk.breaks_blocks", true) !== false).toggle("Hold position while drilling", Config.get("stormBehavior.stalk.hold_while_drilling", true) !== false).slider("Stalk Turn Speed", 0.05, 2, 0.05, num("stormBehavior.stalk.turn_speed", 0.15)).show(player).then((r) => {
+    if (r.canceled) return FormWSBehaviorHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.stalk.enabled", !!v[0]);
+    Config.set("stormBehavior.stalk.max_check_distance", Number(v[1]));
+    Config.set("stormBehavior.stalk.message_distance", Number(v[2]));
+    Config.set("stormBehavior.stalk.cooldown_ticks", Math.floor(v[3]));
+    Config.set("stormBehavior.stalk.explosion_power", Number(v[4]));
+    Config.set("stormBehavior.stalk.breaks_blocks", !!v[5]);
+    Config.set("stormBehavior.stalk.hold_while_drilling", !!v[6]);
+    Config.set("stormBehavior.stalk.turn_speed", Number(v[7]));
+    FormWSBehaviorHub(player);
+  }).catch(() => FormWSBehaviorHub(player));
+}
+function FormWSBehaviorAI(player) {
+  new ModalFormData().title("\xA7fStormAI Hooks\xA7r").toggle("Use StormAI.rotationBias + alertness", Config.get("stormBehavior.ai.enabled", true) !== false).slider("Rotation Bias Scale", 0, 4, 0.05, num("stormBehavior.ai.rotation_bias_scale", 1)).slider("Alertness Scale", 0, 4, 0.05, num("stormBehavior.ai.alertness_scale", 0.5)).show(player).then((r) => {
+    if (r.canceled) return FormWSBehaviorHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.ai.enabled", !!v[0]);
+    Config.set("stormBehavior.ai.rotation_bias_scale", Number(v[1]));
+    Config.set("stormBehavior.ai.alertness_scale", Number(v[2]));
+    FormWSBehaviorHub(player);
+  }).catch(() => FormWSBehaviorHub(player));
+}
+function wsCombatSummaryLines() {
+  const mark = (k) => boolMark(has(k)), onOff = (x) => x ? "\xA7aON\xA7r" : "\xA7cOFF\xA7r";
+  return [
+    `\xA7fEnabled\xA7r: ${onOff(Config.get("stormBehavior.combat.enabled", true) !== false)}  ${mark("stormBehavior.combat.enabled")}`,
+    "",
+    `\xA7cDash\xA7r: ${onOff(Config.get("stormBehavior.combat.dash.enabled", true) !== false)}  ${mark("stormBehavior.combat.dash.enabled")}`,
+    `\xA77Tick\xA7r: ${int("stormBehavior.combat.dash.tick_interval", 4)}  ${mark("stormBehavior.combat.dash.tick_interval")}`,
+    `\xA77Delay Min/Max\xA7r: ${int("stormBehavior.combat.dash.delay_min", 20)} / ${int("stormBehavior.combat.dash.delay_max", 70)}`,
+    `\xA77Dur Min/Max\xA7r: ${int("stormBehavior.combat.dash.duration_min", 18)} / ${int("stormBehavior.combat.dash.duration_max", 28)}`,
+    `\xA77Fwd Dur Min/Max\xA7r: ${int("stormBehavior.combat.dash.forward_duration_min", 30)} / ${int("stormBehavior.combat.dash.forward_duration_max", 45)}`,
+    `\xA77Steps F/S\xA7r: ${num("stormBehavior.combat.dash.step_forward", 1.4).toFixed(2)} / ${num("stormBehavior.combat.dash.step_side", 1.6).toFixed(2)}`,
+    `\xA77Sense Radius / Reuse\xA7r: ${int("stormBehavior.combat.dash.sense_radius", 20)} / ${int("stormBehavior.combat.dash.sense_reuse_ticks", 10)}`,
+    "",
+    `\xA7dSkull Shoot\xA7r: ${onOff(Config.get("stormBehavior.combat.skull.enabled", true) !== false)}  ${mark("stormBehavior.combat.skull.enabled")}`,
+    `\xA77Speed\xA7r: ${num("stormBehavior.combat.skull.speed", 0.3).toFixed(2)}`,
+    "",
+    `\xA76Explosion Fire\xA7r: ${onOff(Config.get("stormBehavior.combat.fire.enabled", true) !== false)}  ${mark("stormBehavior.combat.fire.enabled")}`,
+    `\xA77Radius\xA7r: ${int("stormBehavior.combat.fire.radius", 6)}`
+  ].join("\n");
+}
+function FormWSCombatHub(player) {
+  const form = new ActionFormData2().title("\xA7cWither Storm Combat\xA7r").body(
+    "Dash logic (uses StormAI q_last_action), skull shooting, and explosion-fire replacement.\n\n\xA7fCurrent values\xA7r\n" + wsCombatSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7fEdit: Global + Reset\xA7r", icon("textures/guide/edit")).button("\xA7cEdit: Dash\xA7r", icon("textures/guide/edit")).button("\xA77Edit: Dash AI + StormAI Hooks\xA7r", icon("textures/guide/edit")).button("\xA7dEdit: Skull Shoot\xA7r", icon("textures/guide/edit")).button("\xA76Edit: Explosion Fire\xA7r", icon("textures/guide/edit")).button("\xA77Back\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 5) return FormWSBehaviorHub(player);
+    if (r.selection === 0) return FormWSCombatGlobal(player);
+    if (r.selection === 1) return FormWSCombatDash(player);
+    if (r.selection === 2) return FormWSCombatDashAI(player);
+    if (r.selection === 3) return FormWSCombatSkull(player);
+    if (r.selection === 4) return FormWSCombatFire(player);
+  }).catch(() => {
+  });
+}
+function FormWSCombatGlobal(player) {
+  new ModalFormData().title("\xA7cCombat \u2014 Global\xA7r").toggle("Enable combat system", Config.get("stormBehavior.combat.enabled", true) !== false).toggle("Enable Dash", Config.get("stormBehavior.combat.dash.enabled", true) !== false).toggle("Enable Skull Shoot", Config.get("stormBehavior.combat.skull.enabled", true) !== false).toggle("Enable Explosion Fire", Config.get("stormBehavior.combat.fire.enabled", true) !== false).toggle("RESET ALL stormBehavior.combat.* OVERRIDES (turn ON to reset)", false).show(player).then((r) => {
+    if (r.canceled) return FormWSCombatHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.combat.enabled", !!v[0]);
+    Config.set("stormBehavior.combat.dash.enabled", !!v[1]);
+    Config.set("stormBehavior.combat.skull.enabled", !!v[2]);
+    Config.set("stormBehavior.combat.fire.enabled", !!v[3]);
+    if (v[4]) Config.resetPrefix("stormBehavior.combat.");
+    FormWSCombatHub(player);
+  }).catch(() => FormWSCombatHub(player));
+}
+function FormWSCombatDash(player) {
+  new ModalFormData().title("\xA7cDash Settings\xA7r").slider("Dash Tick Interval", 1, 80, 1, num("stormBehavior.combat.dash.tick_interval", 4)).toggle("Require decayed:wither_has_target", Config.get("stormBehavior.combat.dash.require_target_event", true) !== false).toggle("Require gate component", Config.get("stormBehavior.combat.dash.require_gate_component", true) !== false).slider("Delay Min (ticks)", 0, 400, 1, num("stormBehavior.combat.dash.delay_min", 20)).slider("Delay Max (ticks)", 0, 800, 1, num("stormBehavior.combat.dash.delay_max", 70)).slider("Duration Min (ticks)", 1, 200, 1, num("stormBehavior.combat.dash.duration_min", 18)).slider("Duration Max (ticks)", 1, 300, 1, num("stormBehavior.combat.dash.duration_max", 28)).slider("Forward Dur Min", 1, 400, 1, num("stormBehavior.combat.dash.forward_duration_min", 30)).slider("Forward Dur Max", 1, 600, 1, num("stormBehavior.combat.dash.forward_duration_max", 45)).slider("Step Forward", 0, 4, 0.05, num("stormBehavior.combat.dash.step_forward", 1.4)).slider("Step Side", 0, 4, 0.05, num("stormBehavior.combat.dash.step_side", 1.6)).slider("Up Forward", 0, 1, 0.01, num("stormBehavior.combat.dash.up_forward", 0.2)).slider("Up Side", 0, 1, 0.01, num("stormBehavior.combat.dash.up_side", 0.2)).slider("Sense Radius", 1, 60, 1, num("stormBehavior.combat.dash.sense_radius", 20)).slider("Sense Reuse (ticks)", 0, 100, 1, num("stormBehavior.combat.dash.sense_reuse_ticks", 10)).slider("Forward Dot Threshold", -1, 1, 0.05, num("stormBehavior.combat.dash.forward_dot_threshold", 0.2)).slider("No-target Postpone (ticks)", 0, 200, 1, num("stormBehavior.combat.dash.no_target_postpone_ticks", 40)).show(player).then((r) => {
+    if (r.canceled) return FormWSCombatHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.combat.dash.tick_interval", Math.floor(v[0]));
+    Config.set("stormBehavior.combat.dash.require_target_event", !!v[1]);
+    Config.set("stormBehavior.combat.dash.require_gate_component", !!v[2]);
+    Config.set("stormBehavior.combat.dash.delay_min", Math.floor(v[3]));
+    Config.set("stormBehavior.combat.dash.delay_max", Math.floor(v[4]));
+    Config.set("stormBehavior.combat.dash.duration_min", Math.floor(v[5]));
+    Config.set("stormBehavior.combat.dash.duration_max", Math.floor(v[6]));
+    Config.set("stormBehavior.combat.dash.forward_duration_min", Math.floor(v[7]));
+    Config.set("stormBehavior.combat.dash.forward_duration_max", Math.floor(v[8]));
+    Config.set("stormBehavior.combat.dash.step_forward", Number(v[9]));
+    Config.set("stormBehavior.combat.dash.step_side", Number(v[10]));
+    Config.set("stormBehavior.combat.dash.up_forward", Number(v[11]));
+    Config.set("stormBehavior.combat.dash.up_side", Number(v[12]));
+    Config.set("stormBehavior.combat.dash.sense_radius", Math.floor(v[13]));
+    Config.set("stormBehavior.combat.dash.sense_reuse_ticks", Math.floor(v[14]));
+    Config.set("stormBehavior.combat.dash.forward_dot_threshold", Number(v[15]));
+    Config.set("stormBehavior.combat.dash.no_target_postpone_ticks", Math.floor(v[16]));
+    FormWSCombatHub(player);
+  }).catch(() => FormWSCombatHub(player));
+}
+function FormWSCombatDashAI(player) {
+  new ModalFormData().title("\xA77Dash AI + StormAI Hooks\xA7r").toggle("Enable AI logic (q_last_action)", Config.get("stormBehavior.combat.dash.ai.enabled", true) !== false).slider("Aggressive Delay Min", 0, 400, 1, num("stormBehavior.combat.dash.ai.aggressive_delay_min", 10)).slider("Aggressive Delay Max", 0, 800, 1, num("stormBehavior.combat.dash.ai.aggressive_delay_max", 40)).slider("Siege Delay Min", 0, 800, 1, num("stormBehavior.combat.dash.ai.siege_delay_min", 60)).slider("Siege Delay Max", 0, 1600, 1, num("stormBehavior.combat.dash.ai.siege_delay_max", 120)).slider("Aggressive Force Forward Chance", 0, 1, 0.05, num("stormBehavior.combat.dash.ai.aggressive_force_forward_chance", 0.8)).toggle("Defensive converts Forward->Side", Config.get("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side", true) !== false).slider("Siege Skip Chance", 0, 1, 0.05, num("stormBehavior.combat.dash.ai.siege_skip_chance", 0.8)).slider("Siege Skip Postpone (ticks)", 0, 200, 1, num("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks", 40)).slider("StormAI alertness -> cooldown speed", 0, 1, 0.05, num("stormBehavior.combat.dash.ai.alertness_delay_scale", 0)).slider("StormAI alertness -> dash distance", 0, 2, 0.05, num("stormBehavior.combat.dash.ai.alertness_step_scale", 0)).slider("StormAI rotation bias -> prefer side", 0, 1, 0.05, num("stormBehavior.combat.dash.ai.rotation_bias_side_strength", 0)).show(player).then((r) => {
+    if (r.canceled) return FormWSCombatHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.combat.dash.ai.enabled", !!v[0]);
+    Config.set("stormBehavior.combat.dash.ai.aggressive_delay_min", Math.floor(v[1]));
+    Config.set("stormBehavior.combat.dash.ai.aggressive_delay_max", Math.floor(v[2]));
+    Config.set("stormBehavior.combat.dash.ai.siege_delay_min", Math.floor(v[3]));
+    Config.set("stormBehavior.combat.dash.ai.siege_delay_max", Math.floor(v[4]));
+    Config.set("stormBehavior.combat.dash.ai.aggressive_force_forward_chance", Number(v[5]));
+    Config.set("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side", !!v[6]);
+    Config.set("stormBehavior.combat.dash.ai.siege_skip_chance", Number(v[7]));
+    Config.set("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks", Math.floor(v[8]));
+    Config.set("stormBehavior.combat.dash.ai.alertness_delay_scale", Number(v[9]));
+    Config.set("stormBehavior.combat.dash.ai.alertness_step_scale", Number(v[10]));
+    Config.set("stormBehavior.combat.dash.ai.rotation_bias_side_strength", Number(v[11]));
+    FormWSCombatHub(player);
+  }).catch(() => FormWSCombatHub(player));
+}
+function FormWSCombatSkull(player) {
+  new ModalFormData().title("\xA7dSkull Shoot\xA7r").toggle("Enable skull shooting", Config.get("stormBehavior.combat.skull.enabled", true) !== false).slider("Speed", 0, 2, 0.05, num("stormBehavior.combat.skull.speed", 0.3)).slider("Pitch Min (deg)", -90, 90, 1, num("stormBehavior.combat.skull.pitch_min_deg", 45)).slider("Pitch Max (deg)", -90, 90, 1, num("stormBehavior.combat.skull.pitch_max_deg", 90)).show(player).then((r) => {
+    if (r.canceled) return FormWSCombatHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.combat.skull.enabled", !!v[0]);
+    Config.set("stormBehavior.combat.skull.speed", Number(v[1]));
+    Config.set("stormBehavior.combat.skull.pitch_min_deg", Number(v[2]));
+    Config.set("stormBehavior.combat.skull.pitch_max_deg", Number(v[3]));
+    FormWSCombatHub(player);
+  }).catch(() => FormWSCombatHub(player));
+}
+function FormWSCombatFire(player) {
+  new ModalFormData().title("\xA76Explosion Fire\xA7r").toggle("Enable explosion fire replace", Config.get("stormBehavior.combat.fire.enabled", true) !== false).slider("Radius", 0, 16, 1, num("stormBehavior.combat.fire.radius", 6)).show(player).then((r) => {
+    if (r.canceled) return FormWSCombatHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.combat.fire.enabled", !!v[0]);
+    Config.set("stormBehavior.combat.fire.radius", Math.floor(v[1]));
+    FormWSCombatHub(player);
+  }).catch(() => FormWSCombatHub(player));
+}
+function stormDestructionSummaryLines() {
+  const mark = (k) => boolMark(has(k)), onOff = (x) => x ? "\xA7aON\xA7r" : "\xA7cOFF\xA7r";
+  return [
+    `\xA7fEnabled\xA7r: ${onOff(Config.get("stormBehavior.destruction.enabled", true) !== false)}  ${mark("stormBehavior.destruction.enabled")}`,
+    `\xA77Tick / ScanStep\xA7r: ${int("stormBehavior.destruction.tick_interval", 8)} / ${int("stormBehavior.destruction.scan_step", 2)}`,
+    `\xA77MaxRadius\xA7r: ${int("stormBehavior.destruction.max_radius", 28)}  ${mark("stormBehavior.destruction.max_radius")}`,
+    `\xA77Particle\xA7r: ${onOff(Config.get("stormBehavior.destruction.particle.enabled", true) !== false)}  chance=${num("stormBehavior.destruction.particle.chance", 0.25).toFixed(2)}`,
+    "",
+    `\xA7cClassic\xA7r r=${int("stormBehavior.destruction.groups.classic.radius", 14)} bites=${int("stormBehavior.destruction.groups.classic.max_bites", 4)} blob=${int("stormBehavior.destruction.groups.classic.blob_radius", 1)}`,
+    `\xA7cHuge\xA7r r=${int("stormBehavior.destruction.groups.huge.radius", 21)} bites=${int("stormBehavior.destruction.groups.huge.max_bites", 6)} blob=${int("stormBehavior.destruction.groups.huge.blob_radius", 2)}`,
+    `\xA7cDevour\xA7r r=${int("stormBehavior.destruction.groups.devour.radius", 28)} bites=${int("stormBehavior.destruction.groups.devour.max_bites", 3)} blob=${int("stormBehavior.destruction.groups.devour.blob_radius", 2)}`
+  ].join("\n");
+}
+function FormStormDestructionHub(player) {
+  const form = new ActionFormData2().title("\xA7cStorm Destruction\xA7r").body(
+    "Terrain destruction: circular mask bites + down-scan + blob tearing.\nUses StormAI q_last_action, and optionally StormAI.alertness scaling.\n\n\xA7fCurrent values\xA7r\n" + stormDestructionSummaryLines() + "\n\n" + backHint()
+  ).button("\xA7fEdit: Global + Reset\xA7r", icon("textures/guide/edit")).button("\xA7cEdit: Groups (Classic/Huge/Devour)\xA7r", icon("textures/guide/edit")).button("\xA77Edit: AI + StormAI Hooks\xA7r", icon("textures/guide/edit")).button("\xA76Edit: Filters + Perf\xA7r", icon("textures/guide/edit")).button("\xA77Back\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 4) return FormWSBehaviorHub(player);
+    if (r.selection === 0) return FormStormDestructionGlobal(player);
+    if (r.selection === 1) return FormStormDestructionGroups(player);
+    if (r.selection === 2) return FormStormDestructionAI(player);
+    if (r.selection === 3) return FormStormDestructionFilters(player);
+  }).catch(() => {
+  });
+}
+function FormStormDestructionGlobal(player) {
+  new ModalFormData().title("\xA7cStorm Destruction \u2014 Global\xA7r").toggle("Enable destruction", Config.get("stormBehavior.destruction.enabled", true) !== false).toggle("Overworld only", Config.get("stormBehavior.destruction.overworld_only", true) !== false).slider("Tick Interval", 1, 80, 1, num("stormBehavior.destruction.tick_interval", 8)).slider("Scan Step (Y)", 1, 16, 1, num("stormBehavior.destruction.scan_step", 2)).slider("Scan Start Offset (Y)", -64, 64, 1, num("stormBehavior.destruction.scan_start_offset", -10)).slider("Max Radius (mask)", 4, 64, 1, num("stormBehavior.destruction.max_radius", 28)).toggle("Particles", Config.get("stormBehavior.destruction.particle.enabled", true) !== false).slider("Particle chance", 0, 1, 0.05, num("stormBehavior.destruction.particle.chance", 0.25)).toggle("RESET stormBehavior.destruction.* OVERRIDES", false).show(player).then((r) => {
+    if (r.canceled) return FormStormDestructionHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.destruction.enabled", !!v[0]);
+    Config.set("stormBehavior.destruction.overworld_only", !!v[1]);
+    Config.set("stormBehavior.destruction.tick_interval", Math.floor(v[2]));
+    Config.set("stormBehavior.destruction.scan_step", Math.floor(v[3]));
+    Config.set("stormBehavior.destruction.scan_start_offset", Math.floor(v[4]));
+    Config.set("stormBehavior.destruction.max_radius", Math.floor(v[5]));
+    Config.set("stormBehavior.destruction.particle.enabled", !!v[6]);
+    Config.set("stormBehavior.destruction.particle.chance", Number(v[7]));
+    if (v[8]) Config.resetPrefix("stormBehavior.destruction.");
+    notifyPlayerSaved(player, "Destruction settings saved");
+    FormStormDestructionHub(player);
+  }).catch(() => FormStormDestructionHub(player));
+}
+function FormStormDestructionGroups(player) {
+  new ModalFormData().title("\xA7cGroups\xA7r").slider("Classic Radius", 4, 64, 1, num("stormBehavior.destruction.groups.classic.radius", 14)).slider("Classic Max Bites", 0, 40, 1, num("stormBehavior.destruction.groups.classic.max_bites", 4)).slider("Classic Blob Radius", 0, 6, 1, num("stormBehavior.destruction.groups.classic.blob_radius", 1)).slider("Huge Radius", 4, 64, 1, num("stormBehavior.destruction.groups.huge.radius", 21)).slider("Huge Max Bites", 0, 60, 1, num("stormBehavior.destruction.groups.huge.max_bites", 6)).slider("Huge Blob Radius", 0, 8, 1, num("stormBehavior.destruction.groups.huge.blob_radius", 2)).slider("Devour Radius", 4, 64, 1, num("stormBehavior.destruction.groups.devour.radius", 28)).slider("Devour Max Bites", 0, 60, 1, num("stormBehavior.destruction.groups.devour.max_bites", 3)).slider("Devour Blob Radius", 0, 10, 1, num("stormBehavior.destruction.groups.devour.blob_radius", 2)).show(player).then((r) => {
+    if (r.canceled) return FormStormDestructionHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.destruction.groups.classic.radius", Math.floor(v[0]));
+    Config.set("stormBehavior.destruction.groups.classic.max_bites", Math.floor(v[1]));
+    Config.set("stormBehavior.destruction.groups.classic.blob_radius", Math.floor(v[2]));
+    Config.set("stormBehavior.destruction.groups.huge.radius", Math.floor(v[3]));
+    Config.set("stormBehavior.destruction.groups.huge.max_bites", Math.floor(v[4]));
+    Config.set("stormBehavior.destruction.groups.huge.blob_radius", Math.floor(v[5]));
+    Config.set("stormBehavior.destruction.groups.devour.radius", Math.floor(v[6]));
+    Config.set("stormBehavior.destruction.groups.devour.max_bites", Math.floor(v[7]));
+    Config.set("stormBehavior.destruction.groups.devour.blob_radius", Math.floor(v[8]));
+    notifyPlayerSaved(player, "Destruction groups saved");
+    FormStormDestructionHub(player);
+  }).catch(() => FormStormDestructionHub(player));
+}
+function FormStormDestructionAI(player) {
+  new ModalFormData().title("\xA77AI + StormAI Hooks\xA7r").toggle("Enable AI modifiers (q_last_action)", Config.get("stormBehavior.destruction.ai.enabled", true) !== false).slider("Aggressive bites mult", 0, 3, 0.1, num("stormBehavior.destruction.ai.aggressive.bites_mult", 1.3)).slider("Defensive bites mult", 0, 3, 0.1, num("stormBehavior.destruction.ai.defensive.bites_mult", 0.5)).slider("Siege radius mult", 0, 3, 0.1, num("stormBehavior.destruction.ai.siege.radius_mult", 1.5)).slider("Siege bites mult", 0, 3, 0.1, num("stormBehavior.destruction.ai.siege.bites_mult", 1.5)).slider("Siege blob add", 0, 5, 1, num("stormBehavior.destruction.ai.siege.blob_add", 1)).toggle("Use StormAI.alertness scaling", Config.get("stormBehavior.destruction.ai.use_stormai", true) !== false).slider("Alertness -> radius scale", 0, 2, 0.05, num("stormBehavior.destruction.ai.alertness_radius_scale", 0)).slider("Alertness -> bites scale", 0, 4, 0.05, num("stormBehavior.destruction.ai.alertness_bites_scale", 0)).show(player).then((r) => {
+    if (r.canceled) return FormStormDestructionHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.destruction.ai.enabled", !!v[0]);
+    Config.set("stormBehavior.destruction.ai.aggressive.bites_mult", Number(v[1]));
+    Config.set("stormBehavior.destruction.ai.defensive.bites_mult", Number(v[2]));
+    Config.set("stormBehavior.destruction.ai.siege.radius_mult", Number(v[3]));
+    Config.set("stormBehavior.destruction.ai.siege.bites_mult", Number(v[4]));
+    Config.set("stormBehavior.destruction.ai.siege.blob_add", Math.floor(v[5]));
+    Config.set("stormBehavior.destruction.ai.use_stormai", !!v[6]);
+    Config.set("stormBehavior.destruction.ai.alertness_radius_scale", Number(v[7]));
+    Config.set("stormBehavior.destruction.ai.alertness_bites_scale", Number(v[8]));
+    notifyPlayerSaved(player, "Destruction AI saved");
+    FormStormDestructionHub(player);
+  }).catch(() => FormStormDestructionHub(player));
+}
+function FormStormDestructionFilters(player) {
+  new ModalFormData().title("\xA76Filters + Perf\xA7r").slider("Attempts per bite", 1, 80, 1, num("stormBehavior.destruction.attempts_per_bite", 20)).slider("Blob skip chance", 0, 1, 0.05, num("stormBehavior.destruction.blob_skip_chance", 0.25)).toggle("Eat obsidian", Config.get("stormBehavior.destruction.filters.eat_obsidian", false) !== false).toggle("Eat liquids", Config.get("stormBehavior.destruction.filters.eat_liquids", false) !== false).toggle("Eat bedrock", Config.get("stormBehavior.destruction.filters.eat_bedrock", false) !== false).toggle("Eat command blocks", Config.get("stormBehavior.destruction.filters.eat_command_blocks", false) !== false).toggle("Eat barrier", Config.get("stormBehavior.destruction.filters.eat_barrier", false) !== false).toggle("Eat structure blocks/void", Config.get("stormBehavior.destruction.filters.eat_structure_blocks", false) !== false).show(player).then((r) => {
+    if (r.canceled) return FormStormDestructionHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.destruction.attempts_per_bite", Math.floor(v[0]));
+    Config.set("stormBehavior.destruction.blob_skip_chance", Number(v[1]));
+    Config.set("stormBehavior.destruction.filters.eat_obsidian", !!v[2]);
+    Config.set("stormBehavior.destruction.filters.eat_liquids", !!v[3]);
+    Config.set("stormBehavior.destruction.filters.eat_bedrock", !!v[4]);
+    Config.set("stormBehavior.destruction.filters.eat_command_blocks", !!v[5]);
+    Config.set("stormBehavior.destruction.filters.eat_barrier", !!v[6]);
+    Config.set("stormBehavior.destruction.filters.eat_structure_blocks", !!v[7]);
+    notifyPlayerSaved(player, "Destruction filters saved");
+    FormStormDestructionHub(player);
+  }).catch(() => FormStormDestructionHub(player));
+}
+function stormLearningSummary() {
+  const onOff = (x) => x ? "\xA7aON\xA7r" : "\xA7cOFF\xA7r", mark = (k) => boolMark(has(k));
+  return [
+    `\xA7fEnabled\xA7r: ${onOff(Config.get("stormBehavior.stormAI.enabled", true) !== false)}  ${mark("stormBehavior.stormAI.enabled")}`,
+    `\xA77Decision interval\xA7r: ${int("stormBehavior.stormAI.decision_interval", 60)}  ${mark("stormBehavior.stormAI.decision_interval")}`,
+    `\xA77LR / Discount\xA7r: ${num("stormBehavior.stormAI.learning_rate", 0.2).toFixed(2)} / ${num("stormBehavior.stormAI.discount_factor", 0.9).toFixed(2)}`,
+    `\xA77Temp start/min\xA7r: ${num("stormBehavior.stormAI.start_temp", 2).toFixed(2)} / ${num("stormBehavior.stormAI.min_temp", 0.1).toFixed(2)}`,
+    `\xA77Cooling\xA7r: ${num("stormBehavior.stormAI.cooling_rate", 0.995).toFixed(4)}`,
+    "",
+    `\xA7dAura\xA7r: ${onOff(Config.get("stormBehavior.stormAI.commanded_aura.enabled", true) !== false)}  r=${num("stormBehavior.stormAI.commanded_aura.base_radius", 3).toFixed(1)}`
+  ].join("\n");
+}
+function FormStormLearningAIHub(player) {
+  const form = new ActionFormData2().title("\xA7dStorm Learning Ai\xA7r").body(
+    "Q-learning brain for the storm: decisions, rewards, skull steering, stuck fixes, and commanded wither aura.\n\n\xA7fCurrent values\xA7r\n" + stormLearningSummary() + "\n\n" + backHint()
+  ).button("\xA7fGlobal + Reset\xA7r", icon("textures/guide/edit")).button("\xA7bLearning Params\xA7r", icon("textures/guide/edit")).button("\xA7aRewards / Shaping\xA7r", icon("textures/guide/edit")).button("\xA75Skulls (Homing)\xA7r", icon("textures/guide/edit")).button("\xA76Stuck System\xA7r", icon("textures/guide/edit")).button("\xA72Commanded Wither Aura\xA7r", icon("textures/guide/edit")).button("\xA77Back\xA7r", icon("textures/guide/back"));
+  form.show(player).then((r) => {
+    if (r.canceled || r.selection === 6) return FormWSBehaviorHub(player);
+    if (r.selection === 0) return FormStormLearningAIGlobal(player);
+    if (r.selection === 1) return FormStormLearningAILearning(player);
+    if (r.selection === 2) return FormStormLearningAIRewards(player);
+    if (r.selection === 3) return FormStormLearningAISkulls(player);
+    if (r.selection === 4) return FormStormLearningAIStuck(player);
+    if (r.selection === 5) return FormStormLearningAIAura(player);
+  }).catch(() => {
+  });
+}
+function FormStormLearningAIGlobal(player) {
+  new ModalFormData().title("\xA7dStorm Learning Ai \u2014 Global\xA7r").toggle("Enable StormAI", Config.get("stormBehavior.stormAI.enabled", true) !== false).slider("Decision interval (ticks)", 1, 600, 1, num("stormBehavior.stormAI.decision_interval", 60)).slider("Stop distance (blocks)", 0, 200, 1, num("stormBehavior.stormAI.stop_distance", 50)).toggle("RESET stormBehavior.stormAI.* overrides", false).show(player).then((r) => {
+    if (r.canceled) return FormStormLearningAIHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.stormAI.enabled", !!v[0]);
+    Config.set("stormBehavior.stormAI.decision_interval", Math.floor(v[1]));
+    Config.set("stormBehavior.stormAI.stop_distance", Number(v[2]));
+    if (v[3]) Config.resetPrefix("stormBehavior.stormAI.");
+    FormStormLearningAIHub(player);
+  }).catch(() => FormStormLearningAIHub(player));
+}
+function FormStormLearningAILearning(player) {
+  new ModalFormData().title("\xA7bLearning Params\xA7r").slider("Learning rate (alpha)", 0, 1, 0.01, num("stormBehavior.stormAI.learning_rate", 0.2)).slider("Discount factor (gamma)", 0, 1, 0.01, num("stormBehavior.stormAI.discount_factor", 0.9)).slider("Start temperature", 0.01, 10, 0.01, num("stormBehavior.stormAI.start_temp", 2)).slider("Minimum temperature", 0.01, 5, 0.01, num("stormBehavior.stormAI.min_temp", 0.1)).slider("Cooling rate", 0.5, 0.99999, 1e-4, num("stormBehavior.stormAI.cooling_rate", 0.995)).show(player).then((r) => {
+    if (r.canceled) return FormStormLearningAIHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.stormAI.learning_rate", Number(v[0]));
+    Config.set("stormBehavior.stormAI.discount_factor", Number(v[1]));
+    Config.set("stormBehavior.stormAI.start_temp", Number(v[2]));
+    Config.set("stormBehavior.stormAI.min_temp", Number(v[3]));
+    Config.set("stormBehavior.stormAI.cooling_rate", Number(v[4]));
+    FormStormLearningAIHub(player);
+  }).catch(() => FormStormLearningAIHub(player));
+}
+function FormStormLearningAIRewards(player) {
+  new ModalFormData().title("\xA7aRewards / Shaping\xA7r").slider("Damage dealt mult", 0, 10, 0.1, num("stormBehavior.stormAI.reward.damage_dealt_mult", 3)).slider("Damage taken mult", 0, 10, 0.1, num("stormBehavior.stormAI.reward.damage_taken_mult", 1)).slider("Boredom start ticks", 0, 600, 5, num("stormBehavior.stormAI.reward.boredom_start_ticks", 100)).slider("Boredom penalty", -10, 0, 0.1, num("stormBehavior.stormAI.reward.boredom_penalty", -2)).slider("Frustration cap", 0, 50, 1, num("stormBehavior.stormAI.reward.frustration_cap", 20)).slider("Frustration rate", 1, 50, 1, num("stormBehavior.stormAI.reward.frustration_rate", 10)).slider("Hint: aggressive close", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_aggressive_close", 0.5)).slider("Hint: defensive survive", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_defensive_hurt_survive", 1)).slider("Hint: defensive coward", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_defensive_coward", -0.5)).slider("Hint: siege kite", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_siege_kite", 0.2)).show(player).then((r) => {
+    if (r.canceled) return FormStormLearningAIHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.stormAI.reward.damage_dealt_mult", Number(v[0]));
+    Config.set("stormBehavior.stormAI.reward.damage_taken_mult", Number(v[1]));
+    Config.set("stormBehavior.stormAI.reward.boredom_start_ticks", Math.floor(v[2]));
+    Config.set("stormBehavior.stormAI.reward.boredom_penalty", Number(v[3]));
+    Config.set("stormBehavior.stormAI.reward.frustration_cap", Number(v[4]));
+    Config.set("stormBehavior.stormAI.reward.frustration_rate", Number(v[5]));
+    Config.set("stormBehavior.stormAI.reward.hint_aggressive_close", Number(v[6]));
+    Config.set("stormBehavior.stormAI.reward.hint_defensive_hurt_survive", Number(v[7]));
+    Config.set("stormBehavior.stormAI.reward.hint_defensive_coward", Number(v[8]));
+    Config.set("stormBehavior.stormAI.reward.hint_siege_kite", Number(v[9]));
+    FormStormLearningAIHub(player);
+  }).catch(() => FormStormLearningAIHub(player));
+}
+function FormStormLearningAISkulls(player) {
+  new ModalFormData().title("\xA75Skulls (Homing)\xA7r").slider("Tick mod (lower = more CPU)", 1, 20, 1, num("stormBehavior.stormAI.skulls.tick_mod", 2)).slider("Search radius", 1, 200, 1, num("stormBehavior.stormAI.skulls.search_radius", 30)).slider("Base homing", 0, 1, 0.01, num("stormBehavior.stormAI.skulls.base_homing", 0.06)).slider("Siege homing", 0, 1, 0.01, num("stormBehavior.stormAI.skulls.siege_homing", 0.12)).show(player).then((r) => {
+    if (r.canceled) return FormStormLearningAIHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.stormAI.skulls.tick_mod", Math.floor(v[0]));
+    Config.set("stormBehavior.stormAI.skulls.search_radius", Number(v[1]));
+    Config.set("stormBehavior.stormAI.skulls.base_homing", Number(v[2]));
+    Config.set("stormBehavior.stormAI.skulls.siege_homing", Number(v[3]));
+    FormStormLearningAIHub(player);
+  }).catch(() => FormStormLearningAIHub(player));
+}
+function FormStormLearningAIStuck(player) {
+  new ModalFormData().title("\xA76Stuck System\xA7r").slider("Check interval (ticks)", 1, 600, 1, num("stormBehavior.stormAI.stuck.check_interval", 80)).slider("Min dist\xB2 (below => stuck)", 0, 100, 0.5, num("stormBehavior.stormAI.stuck.min_dist_sq", 4)).slider("Unstick explosion radius", 0, 10, 0.5, num("stormBehavior.stormAI.stuck.explosion_radius", 2)).show(player).then((r) => {
+    if (r.canceled) return FormStormLearningAIHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.stormAI.stuck.check_interval", Math.floor(v[0]));
+    Config.set("stormBehavior.stormAI.stuck.min_dist_sq", Number(v[1]));
+    Config.set("stormBehavior.stormAI.stuck.explosion_radius", Number(v[2]));
+    FormStormLearningAIHub(player);
+  }).catch(() => FormStormLearningAIHub(player));
+}
+function FormStormLearningAIAura(player) {
+  new ModalFormData().title("\xA72Commanded Wither Aura\xA7r").toggle("Enable aura", Config.get("stormBehavior.stormAI.commanded_aura.enabled", true) !== false).slider("Base radius", 0, 32, 0.5, num("stormBehavior.stormAI.commanded_aura.base_radius", 3)).slider("Tick interval", 1, 80, 1, num("stormBehavior.stormAI.commanded_aura.tick_interval", 10)).slider("Effect duration", 1, 200, 1, num("stormBehavior.stormAI.commanded_aura.effect_duration", 25)).slider("Amplifier (Wither I = 0)", 0, 4, 1, num("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0)).slider("Disable if variant == ", -1, 10, 1, num("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1)).slider("Mark start", 0, 50, 1, num("stormBehavior.stormAI.commanded_aura.mark_start", 15)).slider("Mark scale per variant", 0, 0.25, 0.01, num("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant", 0.05)).show(player).then((r) => {
+    if (r.canceled) return FormStormLearningAIHub(player);
+    const v = r.formValues;
+    Config.set("stormBehavior.stormAI.commanded_aura.enabled", !!v[0]);
+    Config.set("stormBehavior.stormAI.commanded_aura.base_radius", Number(v[1]));
+    Config.set("stormBehavior.stormAI.commanded_aura.tick_interval", Math.floor(v[2]));
+    Config.set("stormBehavior.stormAI.commanded_aura.effect_duration", Math.floor(v[3]));
+    Config.set("stormBehavior.stormAI.commanded_aura.effect_amplifier", Math.floor(v[4]));
+    Config.set("stormBehavior.stormAI.commanded_aura.disable_if_variant", Math.floor(v[5]));
+    Config.set("stormBehavior.stormAI.commanded_aura.mark_start", Math.floor(v[6]));
+    Config.set("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant", Number(v[7]));
+    FormStormLearningAIHub(player);
+  }).catch(() => FormStormLearningAIHub(player));
+}
 
-\xA7fBuild a portal using \xA7fQuartz\xA7f and \xA76Gold\xA7f.\xA7r
-\xA7fIgnite it with an \xA7dEnchanted Flint and Steel\xA7f.\xA7r
-\xA77Crafted from \xA7bDiamond Blocks\xA77 and \xA7fFlint and Steel\xA77.\xA7r
+// src/customComponents/onInteract.js
+import { world as world13, system as system13 } from "@minecraft/server";
+var interactionCooldown = /* @__PURE__ */ new Map();
+system13.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
+  blockComponentRegistry.registerCustomComponent("kai:on_interact", {
+    // Define the behavior when a player interacts with the slab
+    onPlayerInteract: (event) => {
+      const { block, player } = event;
+      const centerBlock = block.center();
+      const playerId = player?.id;
+      if (!playerId)
+        return;
+      if (interactionCooldown.has(playerId)) {
+        return;
+      }
+      const currentPermutation = block.permutation;
+      const isPowered = currentPermutation.getState("block:powered");
+      if (isPowered === false) {
+        block.setPermutation(currentPermutation.withState("block:powered", true));
+        player.runCommand("playsound random.lever_click @a[r=8] ~~~ 1 0.6 1");
+      } else if (isPowered === true) {
+        block.setPermutation(currentPermutation.withState("block:powered", false));
+        player.runCommand("playsound random.lever_click @a[r=8] ~~~ 1 0.5 1");
+      }
+      interactionCooldown.set(playerId, true);
+      system13.runTimeout(() => {
+        interactionCooldown.delete(playerId);
+      }, 2);
+    }
+  });
+});
 
-\xA78Coming in Version 3.\xA7r`).button1("\xA7fClose\xA7r").button2("\xA7fBack\xA7r").show(e).then(t=>{!t.canceled&&t.selection===1&&Ai(e)}).catch(()=>{})}function zm(e){new no().title("\xA76Wither Storm\xA7r").body(`\xA7fThe Wither Storm is the central threat of \xA76Decayed Reality\xA7f.\xA7r
-\xA7fIt is not a normal creature, but a force that reshapes the world.\xA7r
+// src/customComponents/itemTriggers.js
+import { world as world14, system as system14 } from "@minecraft/server";
+system14.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
+  const register = (id, data) => itemComponentRegistry.registerCustomComponent(id, data);
+  register("decayed_enchanted_command_book:trigger", {
+    onUse: ({ source }) => {
+      source?.sendMessage("The command book hums with power.");
+    }
+  });
+});
 
-\xA7fIt begins as a \xA78Wither fused with a Command Block\xA7f.\xA7r
-\xA7fFrom there, it grows by consuming Blocks, Structures, and Mobs.\xA7r
+// src/procedural/ws_proc_points.js
+import { world as world15, system as system15 } from "@minecraft/server";
+var SB;
+system15.run(() => {
+  SB = world15.scoreboard;
+});
+var O_PP = "ws_pp";
+var O_PR = "ws_pr";
+var obj = (n3) => {
+  let o = SB.getObjective(n3);
+  if (!o) try {
+    o = SB.addObjective(n3, n3);
+  } catch {
+  }
+  return o;
+};
+var sbGet = (e, n3) => {
+  const o = obj(n3);
+  if (!o || !e) return 0;
+  try {
+    return (o.getScore(e) ?? 0) | 0;
+  } catch {
+    return 0;
+  }
+};
+var sbSet = (e, n3, v) => {
+  const o = obj(n3);
+  if (!o || !e) return;
+  try {
+    o.setScore(e, v | 0);
+  } catch {
+  }
+};
+var MAX_SCALE = 1073741823;
+var hash = (s) => {
+  let h = 2166136261;
+  for (let i3 = 0; i3 < s.length; i3++) {
+    h ^= s.charCodeAt(i3);
+    h = Math.imul(h, 16777619);
+  }
+  return h | 0;
+};
+var ok = (e) => {
+  try {
+    return !!(e && e.isValid && e.isValid);
+  } catch {
+    return false;
+  }
+};
+var hasFamily = (e, f) => {
+  try {
+    return e.getComponent("minecraft:type_family")?.hasTypeFamily(f) ?? false;
+  } catch {
+    return false;
+  }
+};
+var d2 = (a, b3) => {
+  const dx = a.x - b3.x, dy = a.y - b3.y, dz = a.z - b3.z;
+  return dx * dx + dy * dy + dz * dz;
+};
+var cmd = (e, s) => {
+  try {
+    return e.runCommand ? e.runCommand(s) : e.runCommand(s);
+  } catch {
+  }
+};
+var tell = (p, msg) => cmd(p, `tellraw @s ${JSON.stringify({ rawtext: [{ text: msg }] })}`);
+var setActive = (storm, on2) => {
+  try {
+    storm.setProperty("decayed:proc_active", !!on2);
+  } catch {
+  }
+};
+function findStormNear(src, maxDist = 1e3) {
+  if (!ok(src)) return null;
+  const dim = src.dimension, pos = src.location;
+  if (!dim || !pos) return null;
+  const maxD = maxDist * maxDist;
+  let best = null, bestD = maxD;
+  let list = [];
+  try {
+    list = dim.getEntities({ type: "minecraft:ender_dragon", location: pos, maxDistance: maxDist });
+  } catch {
+  }
+  for (const e of list) {
+    if (!ok(e) || !hasFamily(e, "main_wither_storm")) continue;
+    const d = d2(pos, e.location);
+    if (d < bestD) {
+      bestD = d;
+      best = e;
+    }
+  }
+  return best;
+}
+function procReset(storm) {
+  if (!ok(storm)) return;
+  try {
+    storm.setProperty("decayed:proc_scale_x", 0);
+    storm.setProperty("decayed:proc_scale_y", 0);
+    storm.setProperty("decayed:proc_scale_z", 0);
+  } catch {
+  }
+  sbSet(storm, O_PP, 0);
+  sbSet(storm, O_PR, 0);
+  setActive(storm, false);
+}
+function procAdd(storm, pts) {
+  if (!ok(storm)) return;
+  pts |= 0;
+  if (pts <= 0) return;
+  let r = sbGet(storm, O_PR) | 0;
+  if (!r) {
+    r = hash(storm.id) ^ system15.currentTick | 0;
+    if (!r) r = 123456789;
+    sbSet(storm, O_PR, r);
+  }
+  let p = sbGet(storm, O_PP) | 0;
+  let x = 0, y = 0, z = 0;
+  try {
+    x = (storm.getProperty("decayed:proc_scale_x") ?? 0) | 0;
+    y = (storm.getProperty("decayed:proc_scale_y") ?? 0) | 0;
+    z = (storm.getProperty("decayed:proc_scale_z") ?? 0) | 0;
+  } catch {
+  }
+  for (let i3 = 0; i3 < pts; i3++) {
+    r ^= r << 13;
+    r ^= r >>> 17;
+    r ^= r << 5;
+    r |= 0;
+    const u = (r >>> 0) / 4294967296;
+    let mask = 0;
+    if (u < 0.55) mask = 1 << (r >>> 24) % 3;
+    else if (u < 0.9) {
+      const a = (r >>> 24) % 3, b3 = (r >>> 16) % 3;
+      mask = 1 << a | 1 << b3;
+      if (mask === 1 << a) mask |= 1 << (a + 1) % 3;
+    } else mask = 7;
+    if (mask & 1) x = Math.min(MAX_SCALE, x + 1);
+    if (mask & 2) y = Math.min(MAX_SCALE, y + 1);
+    if (mask & 4) z = Math.min(MAX_SCALE, z + 1);
+    p++;
+  }
+  sbSet(storm, O_PP, p);
+  sbSet(storm, O_PR, r);
+  try {
+    storm.setProperty("decayed:proc_scale_x", x);
+    storm.setProperty("decayed:proc_scale_y", y);
+    storm.setProperty("decayed:proc_scale_z", z);
+  } catch {
+  }
+  setActive(storm, true);
+}
+function procSet(storm, total) {
+  total |= 0;
+  if (total < 0) total = 0;
+  procReset(storm);
+  if (total > 0) procAdd(storm, total);
+}
+function runPointCmd(player, mode, amt) {
+  const storm = findStormNear(player, 9999);
+  if (!storm) {
+    tell(player, "\xA7cNo Wither Storm found nearby.");
+    return;
+  }
+  amt |= 0;
+  if (mode === "start") {
+    setActive(storm, true);
+    if (sbGet(storm, O_PP) === 0) procAdd(storm, 1);
+    tell(player, "\xA7aProc growth started.");
+    return;
+  }
+  if (mode === "reset") {
+    procSet(storm, 0);
+    tell(player, "\xA7aProc growth reset.");
+    return;
+  }
+  if (mode === "set") {
+    if (amt > 5e3) amt = 5e3;
+    procSet(storm, amt);
+    tell(player, `\xA7aProc points set to ${amt}.`);
+    return;
+  }
+  if (mode === "add") {
+    if (amt < 1) amt = 1;
+    if (amt > 99900) amt = 99900;
+    procAdd(storm, amt);
+    tell(player, `\xA7aAdded ${amt} proc point${amt === 1 ? "" : "s"}.`);
+    return;
+  }
+}
+function parseMsg(msg) {
+  msg = (msg ?? "").trim();
+  if (!msg) return { mode: "add", amt: 1 };
+  const a = msg.split(/\s+/g);
+  const m = (a[0] || "").toLowerCase();
+  const n3 = parseInt(a[1] || "1", 10);
+  if (m === "start") return { mode: "start", amt: 1 };
+  if (m === "reset" || m === "off" || m === "stop") return { mode: "reset", amt: 0 };
+  if (m === "set") return { mode: "set", amt: isNaN(n3) ? 0 : n3 };
+  if (m === "add") return { mode: "add", amt: isNaN(n3) ? 1 : n3 };
+  const k = parseInt(a[0], 10);
+  return { mode: "add", amt: isNaN(k) ? 1 : k };
+}
+function hookScriptEvents() {
+  let bus = null;
+  try {
+    bus = world15.afterEvents?.scriptEventReceive;
+  } catch {
+  }
+  if (!bus) try {
+    bus = world15.beforeEvents?.scriptEventReceive;
+  } catch {
+  }
+  if (!bus) try {
+    bus = system15.afterEvents?.scriptEventReceive;
+  } catch {
+  }
+  if (!bus) try {
+    bus = system15.beforeEvents?.scriptEventReceive;
+  } catch {
+  }
+  if (bus && typeof bus.subscribe === "function") {
+    bus.subscribe((ev) => {
+      if (ev.id !== "decayed_storm:procedural_growth") return;
+      const src = ev.sourceEntity;
+      if (!ok(src) || src.typeId !== "minecraft:player") return;
+      const { mode, amt } = parseMsg(ev.message);
+      runPointCmd(src, mode, amt);
+    });
+    return true;
+  }
+  return false;
+}
+function hookTagFallback() {
+  const PFX = "ws_proc_";
+  system15.runInterval(() => {
+    for (const p of world15.getPlayers()) {
+      let tags = [];
+      try {
+        tags = p.getTags();
+      } catch {
+      }
+      for (const t of tags) {
+        if (!t.startsWith(PFX)) continue;
+        let mode = null, amt = 0;
+        if (t === "ws_proc_start") {
+          mode = "start";
+          amt = 1;
+        } else if (t === "ws_proc_reset") {
+          mode = "reset";
+          amt = 0;
+        } else if (t.startsWith("ws_proc_add_")) {
+          mode = "add";
+          amt = parseInt(t.substring(12), 10);
+        } else if (t.startsWith("ws_proc_set_")) {
+          mode = "set";
+          amt = parseInt(t.substring(12), 10);
+        } else continue;
+        try {
+          p.removeTag(t);
+        } catch {
+        }
+        runPointCmd(p, mode, amt);
+      }
+    }
+  }, 2);
+}
+if (!hookScriptEvents()) hookTagFallback();
 
-\xA7cAs it evolves, it becomes more aggressive and destructive.\xA7r
-\xA7fTentacles emerge, and powerful \xA7eTractor Beams\xA7f\xA7r
-\xA7fThese beams are capable of abducting mobs and players.\xA7r
+// src/beam_functions/commanded_wither_beam.js
+import { system as system16, GameMode as GameMode2 } from "@minecraft/server";
+var DEF = { maxDistance: 130, tickInterval: 2, coneDeg: 15, pullMul: 1, raycastBack: 1, cmdMinMark: 10, cmdMaxMark: 999, cmdPitch: 15, cmdYOffset: 4, cmdForward: 0, cmdBack: 0, witherTicks: 60, witherAmp: 0, witherParticles: false, rayRadius: 1.35 };
+var cfg = { ...DEF, cos: Math.cos(DEF.coneDeg * Math.PI / 180) };
+var BEAM_MIN = 15;
+var BEAM_MAX = 39;
+var clamp2 = (n3, a, b3) => n3 < a ? a : n3 > b3 ? b3 : n3;
+var clampi = (n3, a, b3) => Math.floor(clamp2(n3, a, b3));
+var ok2 = (e) => e?.isValid;
+var hashId = (id) => {
+  let h = 2166136261;
+  for (let i3 = 0; i3 < id.length; i3++) {
+    h ^= id.charCodeAt(i3);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
+var dirFromRot = (r) => {
+  const yaw = (r?.y ?? 0) * Math.PI / 180, pitch = (r?.x ?? 0) * Math.PI / 180, cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  return { x: -sy * cp, y: -sp, z: cy * cp };
+};
+var dot = (a, b3) => a.x * b3.x + a.y * b3.y + a.z * b3.z;
+function reload() {
+  cfg.maxDistance = clampi(Config.get("beam.max_distance", cfg.maxDistance), 10, 140);
+  cfg.tickInterval = clampi(Config.get("beam.tick_interval", cfg.tickInterval), 1, 10);
+  cfg.coneDeg = clampi(Config.get("beam.cone_deg", cfg.coneDeg), 2, 60);
+  cfg.cos = Math.cos(cfg.coneDeg * Math.PI / 180);
+  cfg.pullMul = clamp2(Config.get("beam.pull_mul", cfg.pullMul), 0.05, 5);
+  cfg.raycastBack = clampi(Config.get("beam.raycast_back", cfg.raycastBack), 0, 16);
+  cfg.cmdMinMark = clampi(Config.get("beam.cmd_min_mark", cfg.cmdMinMark), 0, 999);
+  cfg.cmdMaxMark = clampi(Config.get("beam.cmd_max_mark", cfg.cmdMaxMark), 0, 999);
+  if (cfg.cmdMaxMark < cfg.cmdMinMark) cfg.cmdMaxMark = cfg.cmdMinMark;
+  cfg.cmdPitch = clamp2(Config.get("beam.cmd_pitch", cfg.cmdPitch), -89, 89);
+  cfg.cmdYOffset = clamp2(Config.get("beam.cmd_y_offset", cfg.cmdYOffset), -32, 32);
+  cfg.cmdForward = clamp2(Config.get("beam.cmd_forward", cfg.cmdForward), -32, 32);
+  cfg.cmdBack = clamp2(Config.get("beam.cmd_back", cfg.cmdBack), -32, 32);
+  cfg.witherTicks = clampi(Config.get("beam.cmd_wither_ticks", cfg.witherTicks), 1, 400);
+  cfg.witherAmp = clampi(Config.get("beam.cmd_wither_amp", cfg.witherAmp), 0, 5);
+  cfg.witherParticles = Config.get("beam.cmd_wither_particles", cfg.witherParticles) === true;
+  cfg.rayRadius = clamp2(Config.get("beam.cmd_ray_radius", cfg.rayRadius), 0.3, 4);
+}
+reload();
+system16.runInterval(reload, 40);
+var pulledBy = /* @__PURE__ */ new Map();
+var PULL_STICK = 12;
+function isImmunePlayer(p) {
+  if (!p || p.typeId !== "minecraft:player") return false;
+  try {
+    const gm = p.getGameMode?.();
+    return gm === GameMode2.creative || gm === GameMode2.spectator;
+  } catch {
+    return false;
+  }
+}
+function cmdAim(w) {
+  let yaw = 0;
+  try {
+    yaw = w.getRotation?.().y ?? 0;
+  } catch {
+    yaw = 0;
+  }
+  const dir = dirFromRot({ x: cfg.cmdPitch, y: yaw });
+  const o = w.location;
+  const from = { x: o.x + dir.x * cfg.cmdForward, y: o.y + cfg.cmdYOffset, z: o.z + dir.z * cfg.cmdForward };
+  const back = (cfg.cmdBack !== 0 ? cfg.cmdBack : cfg.raycastBack) || 0;
+  const origin = back ? { x: from.x - dir.x * back, y: from.y - dir.y * back, z: from.z - dir.z * back } : from;
+  return { from, dir, origin };
+}
+function rayBlockDist(dim, origin, dir, maxD) {
+  try {
+    const hit = dim.getBlockFromRay(origin, dir, { maxDistance: maxD, includeLiquidBlocks: false, includePassableBlocks: true });
+    if (hit?.block) {
+      const b3 = hit.block.location, cx = b3.x + 0.5, cy = b3.y + 0.5, cz = b3.z + 0.5;
+      return Math.min(maxD, Math.hypot(cx - origin.x, cy - origin.y, cz - origin.z));
+    }
+  } catch {
+  }
+  return maxD;
+}
+function rayEntity(dim, origin, dir, maxD, selfId) {
+  if (typeof dim.getEntitiesFromRay === "function") {
+    try {
+      const hits = dim.getEntitiesFromRay(origin, dir, { maxDistance: maxD });
+      if (hits?.length) {
+        for (const h of hits) {
+          const e = h?.entity;
+          if (!ok2(e) || e.id === selfId || e.typeId === "minecraft:player") continue;
+          if (e.typeId === "minecraft:ender_dragon" || e.typeId === "decayed:storm_head" || e.typeId === "decayed:commanded_wither" || e.typeId === "minecraft:display") continue;
+          return e;
+        }
+      }
+    } catch {
+    }
+  }
+  let best = null, bt = 1e9, r2 = cfg.rayRadius * cfg.rayRadius, ents = [];
+  try {
+    ents = dim.getEntities({ location: origin, maxDistance: maxD });
+  } catch {
+    return null;
+  }
+  for (const e of ents) {
+    if (!ok2(e) || e.id === selfId || e.typeId === "minecraft:player") continue;
+    if (e.typeId === "minecraft:ender_dragon" || e.typeId === "decayed:storm_head" || e.typeId === "decayed:commanded_wither" || e.typeId === "minecraft:display") continue;
+    const l = e.location, v = { x: l.x - origin.x, y: l.y - origin.y, z: l.z - origin.z };
+    const t = dot(v, dir);
+    if (t < 0.25 || t > maxD) continue;
+    const d24 = dot(v, v) - t * t;
+    if (d24 > r2 || t >= bt) continue;
+    bt = t;
+    best = e;
+  }
+  return best;
+}
+function pullByBeam(ent, headLoc, rayOrigin, dir, maxD, s, prevT) {
+  const l = ent.location, v = { x: l.x - rayOrigin.x, y: l.y - rayOrigin.y, z: l.z - rayOrigin.z };
+  let t = dot(v, dir);
+  if (prevT != null) t = 0.85 * t + 0.15 * prevT;
+  if (t < 1.2) t = 1.2;
+  else if (t > maxD) t = maxD;
+  const p = { x: rayOrigin.x + dir.x * t, y: rayOrigin.y + dir.y * t, z: rayOrigin.z + dir.z * t };
+  const px = p.x - l.x, py = p.y - l.y, pz = p.z - l.z, pd = Math.hypot(px, py, pz) || 1e-6;
+  const hx = headLoc.x - l.x, hy = headLoc.y - l.y, hz = headLoc.z - l.z, hd = Math.hypot(hx, hy, hz) || 1e-6;
+  const spring = 0.78, maxPerp = 1.35, yBoost = 1.65, reel = 0.36, headMul = 0.4, headLift = 1.45;
+  const perpSp = Math.min(maxPerp, pd * spring) * s;
+  const vx = px / pd * perpSp - dir.x * s * reel + hx / hd * s * headMul;
+  const vy = py / pd * perpSp * yBoost - dir.y * s * reel + hy / hd * s * headMul * headLift;
+  const vz = pz / pd * perpSp - dir.z * s * reel + hz / hd * s * headMul;
+  let cv = { x: 0, y: 0, z: 0 };
+  try {
+    cv = ent.getVelocity?.() ?? cv;
+  } catch {
+  }
+  const gain = 0.64;
+  let imp = { x: (vx - cv.x) * gain, y: (vy - cv.y) * gain, z: (vz - cv.z) * gain };
+  const maxI = 0.92, im = Math.hypot(imp.x, imp.y, imp.z) || 0;
+  if (im > maxI) {
+    const k = maxI / im;
+    imp.x *= k;
+    imp.y *= k;
+    imp.z *= k;
+  }
+  try {
+    ent.applyImpulse(imp);
+  } catch {
+  }
+  return t;
+}
+function tick() {
+  const withers = cache.commandedWithers || [];
+  if (!withers.length) return;
+  const tick3 = system16.currentTick;
+  for (const w of withers) {
+    if (!ok2(w) || w.hasTag?.("disabled_beam")) {
+      pulledBy.delete(w?.id);
+      continue;
+    }
+    let hp = 1e9;
+    try {
+      hp = w.getComponent("minecraft:health")?.currentValue ?? hp;
+    } catch {
+    }
+    ;
+    if (hp < 90) {
+      pulledBy.delete(w.id);
+      continue;
+    }
+    let mark = 0;
+    try {
+      mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
+    } catch {
+    }
+    const beamOn = mark >= BEAM_MIN && mark <= BEAM_MAX;
+    if (!beamOn) {
+      pulledBy.delete(w.id);
+      continue;
+    }
+    const pullOn = mark >= cfg.cmdMinMark && mark <= cfg.cmdMaxMark;
+    const dim = w.dimension;
+    const { from, dir, origin } = cmdAim(w);
+    const blockD = rayBlockDist(dim, origin, dir, cfg.maxDistance);
+    const target = rayEntity(dim, origin, dir, blockD, w.id);
+    if (target) {
+      try {
+        target.addEffect("wither", cfg.witherTicks, { amplifier: cfg.witherAmp, showParticles: cfg.witherParticles });
+      } catch {
+      }
+    }
+    if (!pullOn) continue;
+    const ti = cfg.tickInterval;
+    const scheduled = ti <= 1 || (tick3 + hashId(w.id) % ti) % ti === 0;
+    const m = pulledBy.get(w.id) || /* @__PURE__ */ new Map();
+    pulledBy.set(w.id, m);
+    let strength = 0.55 * cfg.pullMul;
+    try {
+      const ai = w.getDynamicProperty("q_last_action") ?? 0;
+      const fr = w.getDynamicProperty("storm_frustration") ?? 0;
+      if (ai === 1) strength *= 0.55;
+      else if (ai === 2) strength *= 0.9;
+      strength += fr * 0.02;
+    } catch {
+    }
+    if (strength < 0.05) strength = 0.05;
+    if (scheduled) {
+      let ents = [];
+      try {
+        ents = dim.getEntities({ location: origin, maxDistance: cfg.maxDistance });
+      } catch {
+        ents = [];
+      }
+      for (const e of ents) {
+        if (!ok2(e) || e.id === w.id) continue;
+        const tid = e.typeId;
+        if (tid === "minecraft:ender_dragon" || tid === "decayed:storm_head" || tid === "decayed:commanded_wither" || tid === "minecraft:enderman" || tid === "minecraft:display") continue;
+        if (tid === "minecraft:player") continue;
+        const l = e.location, dx = l.x - origin.x, dy = l.y - origin.y, dz = l.z - origin.z;
+        const mag = Math.hypot(dx, dy, dz);
+        if (!mag || mag > cfg.maxDistance) continue;
+        const c = (dx * dir.x + dy * dir.y + dz * dir.z) / mag;
+        if (c <= cfg.cos) continue;
+        const proj = c * mag, lat = Math.sqrt(Math.max(0, mag * mag - proj * proj));
+        const maxLat = Math.tan(cfg.coneDeg * Math.PI / 180) * mag + 0.6;
+        if (lat > maxLat) continue;
+        const rec = m.get(e.id);
+        const tNew = pullByBeam(e, from, origin, dir, cfg.maxDistance, strength, rec?.t ?? null);
+        m.set(e.id, { e, t: tNew, until: tick3 + PULL_STICK });
+      }
+    }
+    for (const [eid, rec] of m) {
+      if (tick3 >= rec.until || !ok2(rec.e) || rec.e.dimension.id !== dim.id) {
+        m.delete(eid);
+        continue;
+      }
+      if (rec.e.typeId === "minecraft:player" || isImmunePlayer(rec.e)) {
+        m.delete(eid);
+        continue;
+      }
+      rec.t = pullByBeam(rec.e, from, origin, dir, cfg.maxDistance, strength * 0.92, rec.t);
+      rec.until = tick3 + PULL_STICK;
+    }
+    if (!m.size) pulledBy.delete(w.id);
+  }
+}
+system16.runInterval(tick, 1);
 
-\xA77Ignoring it only hastens the world's decay.\xA7r`).button1("\xA7fClose\xA7r").button2("\xA7fBack\xA7r").show(e).then(t=>{!t.canceled&&t.selection===1&&Ei(e)}).catch(()=>{})}function vs(e){new no().title("\xA76Decayed Team\xA7r").body(`\xA7fWho is the Decayed Team?\xA7r
-\xA77We are a group of developers and friends dedicated to bringing
-\xA77Minecraft Story Mode inspired content to Minecraft Bedrock!\xA7r
+// src/beam_functions/beam.js
+import { world as world17, system as system19, GameMode as GameMode3 } from "@minecraft/server";
 
-\xA7fOur projects primarily revolve around the \xA76Wither Storm\xA7f,
-\xA7fwith multiple Add-Ons exploring its behavior, evolution, and impact.\xA7r
+// src/clusters/displayEntity.js
+import { system as system17 } from "@minecraft/server";
+function createDisplayEntity(dimension, location, itemTypeId) {
+  const displayEntity = dimension.spawnEntity("decayed:cluster", location);
+  system17.run(() => {
+    displayEntity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${itemTypeId}`);
+  });
+  return displayEntity;
+}
 
-\xA7eDevelopment Team\xA7r
-\xA7fCreator: \xA7eTazo!\xA7r
-\xA7fLead Developers: \xA7eTazo! \xA7fand \xA7eArthurTheBg\xA7r
-\xA7fMusic Remixing: \xA7eKorkeus\xA7f, \xA77formerly Amulet\xA7r
-\xA7fCoders: \xA7eArthurTheBg\xA7f, \xA7eTazo!\xA7f, \xA7eRefracted\xA7f, \xA7eMakerAdam\xA7f, \xA7ePersom\xA7f, \xA7eSpud!\xA7r
-\xA7fModeling and Art: \xA7eDoofus\xA7f, \xA7easdfg1114\xA7f, \xA7eMarioBigFan\xA7f, \xA7eTainted\xA7f, \xA7eSpud!\xA7f, \xA7ewitherstorm 0.0\xA7f, \xA7eTazo!\xA7r
-\xA7fTexturing and Animation: \xA7eArthurTheBg\xA7f, \xA7eNeonCactus\xA7f, \xA7ePandaboii\xA7f, \xA7eTainted\xA7f, \xA7eSpud\xA7r
+// src/systems/clusterData.js
+var clusterHierarchy = /* @__PURE__ */ new Map();
 
-\xA77Former Previous Members\xA7r
-\xA77XDTS23, BibiBoy, FireSG, Shagster\xA7r
+// src/systems/stormAI.js
+import { system as system18, world as world16, Player as Player3 } from "@minecraft/server";
+var num2 = (k, d) => {
+  const v = Config.get(k, d);
+  const n3 = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n3) ? n3 : d;
+};
+var int2 = (k, d) => Math.floor(num2(k, d));
+var bool = (k, d) => Config.get(k, d) !== false;
+var clamp3 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+function getFam(ent) {
+  try {
+    return ent.getComponent("minecraft:type_family");
+  } catch {
+    return null;
+  }
+}
+function hasFamily2(ent, f) {
+  const fam = getFam(ent);
+  try {
+    return !!fam?.hasTypeFamily?.(f);
+  } catch {
+    return false;
+  }
+}
+function entityHasSheared(ent) {
+  if (!ent) return false;
+  try {
+    const c = ent.getComponent("minecraft:is_sheared");
+    if (c && typeof c.value === "boolean") return c.value;
+    return !!c;
+  } catch {
+    return false;
+  }
+}
+function nearestMainStorm(fromEnt) {
+  const dragons = cache.dragons || [];
+  let best = null, bd = 1e30;
+  for (const d of dragons) {
+    if (!d?.isValid || d.typeId !== "minecraft:ender_dragon") continue;
+    if (!hasFamily2(d, "main_wither_storm")) continue;
+    const a = fromEnt.location, b3 = d.location;
+    const dx = a.x - b3.x, dy = a.y - b3.y, dz = a.z - b3.z;
+    const dist = dx * dx + dy * dy + dz * dz;
+    if (dist < bd) {
+      bd = dist;
+      best = d;
+    }
+  }
+  return best;
+}
+var StormAI = {
+  ACTION_AGGRESSIVE: 0,
+  ACTION_DEFENSIVE: 1,
+  ACTION_SIEGE: 2,
+  ACTIONS: [0, 1, 2],
+  currentRotationBias: 0,
+  alertness: 0,
+  sessionData: /* @__PURE__ */ new Map(),
+  // ---- internal config cache ----
+  _cfgTick: -9999,
+  _cfg: null,
+  _refreshCfg() {
+    const t = system18.currentTick;
+    if (this._cfg && t - this._cfgTick < 40) return this._cfg;
+    this._cfgTick = t;
+    const c = {
+      enabled: bool("stormBehavior.stormAI.enabled", true),
+      learningRate: clamp3(num2("stormBehavior.stormAI.learning_rate", 0.2), 0, 1),
+      discount: clamp3(num2("stormBehavior.stormAI.discount_factor", 0.9), 0, 1),
+      // Softmax (Boltzmann) Temperature
+      startTemp: Math.max(1e-3, num2("stormBehavior.stormAI.start_temp", 2)),
+      minTemp: Math.max(1e-3, num2("stormBehavior.stormAI.min_temp", 0.1)),
+      cooling: clamp3(
+        num2("stormBehavior.stormAI.cooling_rate", 0.995),
+        0.5,
+        0.99999
+      ),
+      decisionInterval: clamp3(
+        int2("stormBehavior.stormAI.decision_interval", 60),
+        1,
+        600
+      ),
+      // DEFAULT CHANGED: 50 -> 16 to prevent "avoiding" look
+      stopDistance: clamp3(num2("stormBehavior.stormAI.stop_distance", 16), 0, 200),
+      // skull steering
+      skullTickMod: clamp3(int2("stormBehavior.stormAI.skulls.tick_mod", 2), 1, 40),
+      skullSearchRadius: clamp3(
+        num2("stormBehavior.stormAI.skulls.search_radius", 30),
+        1,
+        256
+      ),
+      skullBaseHoming: clamp3(
+        num2("stormBehavior.stormAI.skulls.base_homing", 0.06),
+        0,
+        1
+      ),
+      skullSiegeHoming: clamp3(
+        num2("stormBehavior.stormAI.skulls.siege_homing", 0.12),
+        0,
+        1
+      ),
+      // stuck handling
+      stuckCheckInterval: clamp3(
+        int2("stormBehavior.stormAI.stuck.check_interval", 80),
+        1,
+        1200
+      ),
+      stuckMinDistSq: Math.max(
+        0,
+        num2("stormBehavior.stormAI.stuck.min_dist_sq", 4)
+      ),
+      unstickExplosionRadius: clamp3(
+        num2("stormBehavior.stormAI.stuck.explosion_radius", 2),
+        0,
+        10
+      ),
+      // rewards
+      reward: {
+        dmgDealtMult: num2("stormBehavior.stormAI.reward.damage_dealt_mult", 3),
+        dmgTakenMult: num2("stormBehavior.stormAI.reward.damage_taken_mult", 1),
+        boredomTick: num2("stormBehavior.stormAI.reward.boredom_start_ticks", 100),
+        boredomPenalty: num2("stormBehavior.stormAI.reward.boredom_penalty", -2),
+        frustrationCap: num2("stormBehavior.stormAI.reward.frustration_cap", 20),
+        frustrationRate: num2("stormBehavior.stormAI.reward.frustration_rate", 10),
+        hintAggressiveClose: num2(
+          "stormBehavior.stormAI.reward.hint_aggressive_close",
+          0.5
+        ),
+        hintDefensiveHurtSurvive: num2(
+          "stormBehavior.stormAI.reward.hint_defensive_hurt_survive",
+          1
+        ),
+        hintDefensiveCoward: num2(
+          "stormBehavior.stormAI.reward.hint_defensive_coward",
+          -0.5
+        ),
+        hintSiegeKite: num2("stormBehavior.stormAI.reward.hint_siege_kite", 0.2)
+      },
+      // commanded wither aura
+      aura: {
+        enabled: bool("stormBehavior.stormAI.commanded_aura.enabled", true),
+        baseRadius: clamp3(
+          num2("stormBehavior.stormAI.commanded_aura.base_radius", 3),
+          0,
+          64
+        ),
+        tickInterval: clamp3(
+          int2("stormBehavior.stormAI.commanded_aura.tick_interval", 10),
+          1,
+          200
+        ),
+        duration: clamp3(
+          int2("stormBehavior.stormAI.commanded_aura.effect_duration", 25),
+          1,
+          200
+        ),
+        amplifier: clamp3(
+          int2("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0),
+          0,
+          10
+        ),
+        // Wither I = 0
+        variantDisable: clamp3(
+          int2("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1),
+          -1,
+          99
+        ),
+        markStart: clamp3(
+          int2("stormBehavior.stormAI.commanded_aura.mark_start", 15),
+          0,
+          99
+        ),
+        markScale: clamp3(
+          num2(
+            "stormBehavior.stormAI.commanded_aura.mark_scale_per_variant",
+            0.05
+          ),
+          0,
+          1
+        ),
+        excludeFamily: String(
+          Config.get(
+            "stormBehavior.stormAI.commanded_aura.exclude_family",
+            "wither_storm"
+          ) ?? "wither_storm"
+        )
+      }
+    };
+    this._cfg = c;
+    return c;
+  },
+  // ----------------------------------------------------------------
+  // CORE LOGIC
+  // ----------------------------------------------------------------
+  update(storm) {
+    if (!storm) return;
+    const c = this._refreshCfg();
+    if (!c.enabled) {
+      if (system18.currentTick % 100 === 0) console.warn("[StormAI] AI Disabled in Config");
+      return;
+    }
+    try {
+      const tick3 = system18.currentTick;
+      this.checkStuck(storm, tick3);
+      this.updateSmartSkulls(storm);
+      if (tick3 % c.decisionInterval === 0) this.performLearningStep(storm);
+      this.applyCurrentAction(storm);
+    } catch {
+    }
+  },
+  // ----------------------------------------------------------------
+  // Q-LEARNING ENGINE (SARSA + SOFTMAX)
+  // ----------------------------------------------------------------
+  performLearningStep(storm) {
+    const c = this._cfg || this._refreshCfg();
+    const currentState = this.getEnvironmentState(storm);
+    const nextAction = this.chooseAction(storm, currentState);
+    const lastState = storm.getDynamicProperty("q_last_state");
+    const lastAction = storm.getDynamicProperty("q_last_action");
+    if (lastState !== void 0 && lastAction !== void 0) {
+      const reward = this.calculateReward(storm);
+      this.updateQTable(
+        storm,
+        lastState,
+        lastAction,
+        reward,
+        currentState,
+        nextAction
+      );
+    }
+    storm.setDynamicProperty("q_last_state", currentState);
+    storm.setDynamicProperty("q_last_action", nextAction);
+    this.resetSessionData(storm);
+  },
+  getEnvironmentState(storm) {
+    const hp = storm.getComponent("minecraft:health");
+    const hpPct = hp ? hp.currentValue / hp.effectiveMax : 1;
+    const s_hp = hpPct < 0.3 ? "CRIT" : hpPct < 0.7 ? "LOW" : "HIGH";
+    const nearestPlayer = this.getNearestPlayer(storm);
+    const distSq = nearestPlayer ? this.distSq(storm.location, nearestPlayer.location) : 9999;
+    const s_dist = distSq < 400 ? "CLOSE" : "FAR";
+    const frustration = storm.getDynamicProperty("storm_frustration") ?? 0;
+    const s_combat = frustration > 5 ? "RAGE" : "CALM";
+    const lastFed = storm.getDynamicProperty("last_fed_tick") ?? -9999;
+    const s_hunger = system18.currentTick - lastFed > 600 ? "HUNGRY" : "FED";
+    let s_vert = "LEVEL";
+    if (nearestPlayer) {
+      const dy = nearestPlayer.location.y - storm.location.y;
+      if (dy > 10) s_vert = "ABOVE";
+      else if (dy < -10) s_vert = "BELOW";
+    }
+    let nearbyCount = 0;
+    const players = cache.players || [];
+    for (const p of players) {
+      if (this.distSq(storm.location, p.location) < 4096) nearbyCount++;
+    }
+    const s_count = nearbyCount > 1 ? "SWARM" : "SOLO";
+    let s_los = "CLEAR";
+    if (nearestPlayer) {
+      const eyeLoc = {
+        x: storm.location.x,
+        y: storm.location.y + 5,
+        z: storm.location.z
+      };
+      const pLoc = {
+        x: nearestPlayer.location.x,
+        y: nearestPlayer.location.y + 1,
+        z: nearestPlayer.location.z
+      };
+      const dx = pLoc.x - eyeLoc.x, dy = pLoc.y - eyeLoc.y, dz = pLoc.z - eyeLoc.z;
+      const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (dist > 1) {
+        const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
+        const hit = storm.dimension.getBlockFromRay(eyeLoc, dir, {
+          maxDistance: dist,
+          includeLiquidBlocks: false,
+          includePassableBlocks: false
+        });
+        if (hit) s_los = "BLOCKED";
+      }
+    }
+    return `${s_hp}_${s_dist}_${s_combat}_${s_vert}_${s_count}_${s_los}_${s_hunger}`;
+  },
+  chooseAction(storm, state) {
+    const c = this._cfg || this._refreshCfg();
+    let temp = storm.getDynamicProperty("q_temp");
+    if (temp === void 0) temp = c.startTemp;
+    const qValues = this.ACTIONS.map((a) => this.getQValue(storm, state, a));
+    const maxQ = Math.max(...qValues);
+    const exps = qValues.map((q) => Math.exp((q - maxQ) / temp));
+    const sumExps = exps.reduce((a, b3) => a + b3, 0);
+    const probs = exps.map((e) => e / sumExps);
+    const rand2 = Math.random();
+    let cumulative = 0;
+    let chosenAction = this.ACTIONS[0];
+    for (let idx = 0; idx < this.ACTIONS.length; idx++) {
+      cumulative += probs[idx];
+      if (rand2 <= cumulative) {
+        chosenAction = this.ACTIONS[idx];
+        break;
+      }
+    }
+    const nextTemp = Math.max(c.minTemp, temp * c.cooling);
+    storm.setDynamicProperty("q_temp", nextTemp);
+    return chosenAction;
+  },
+  getQValue(storm, state, action) {
+    const key = `qtable_${state}_${action}`;
+    const val = storm.getDynamicProperty(key);
+    if (val !== void 0) return val;
+    return action === this.ACTION_AGGRESSIVE ? 10 : 0;
+  },
+  updateQTable(storm, state, action, reward, nextState, nextAction) {
+    const c = this._cfg || this._refreshCfg();
+    const currentQ = this.getQValue(storm, state, action);
+    const actualNextQ = this.getQValue(storm, nextState, nextAction);
+    const newQ = currentQ + c.learningRate * (reward + c.discount * actualNextQ - currentQ);
+    storm.setDynamicProperty(`qtable_${state}_${action}`, newQ);
+  },
+  calculateReward(storm) {
+    const data = this.sessionData.get(storm.id);
+    if (!data) return 0;
+    const c = this._cfg || this._refreshCfg();
+    const R2 = c.reward;
+    let reward = 0;
+    const lastAction = storm.getDynamicProperty("q_last_action");
+    const damageDealt = storm.getDynamicProperty("temp_damage_dealt") ?? 0;
+    reward += damageDealt * R2.dmgDealtMult;
+    const hp = storm.getComponent("minecraft:health");
+    let hpPct = 1;
+    let hpLost = 0;
+    if (hp) {
+      hpPct = hp.currentValue / hp.effectiveMax;
+      hpLost = data.startHP - hp.currentValue;
+      if (hpLost > 0) reward -= hpLost * R2.dmgTakenMult;
+    }
+    const lastHitTick = storm.getDynamicProperty("last_hit_tick") ?? 0;
+    const ticksSinceHit = system18.currentTick - lastHitTick;
+    let frustration = 0;
+    if (ticksSinceHit > R2.boredomTick) {
+      reward += R2.boredomPenalty;
+      frustration = Math.min(
+        R2.frustrationCap,
+        (ticksSinceHit - R2.boredomTick) / Math.max(1, R2.frustrationRate)
+      );
+    }
+    storm.setDynamicProperty("storm_frustration", frustration);
+    const nearest = this.getNearestPlayer(storm);
+    const currentDistSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+    const distImprovement = data.startDistSq - currentDistSq;
+    if (lastAction === this.ACTION_AGGRESSIVE) {
+      if (distImprovement > 25) reward += R2.hintAggressiveClose;
+    } else if (lastAction === this.ACTION_DEFENSIVE) {
+      if (hpPct < 0.5 && hpLost <= 0) reward += R2.hintDefensiveHurtSurvive;
+      if (hpPct > 0.8) reward += R2.hintDefensiveCoward;
+    } else if (lastAction === this.ACTION_SIEGE) {
+      if (distImprovement < -100) reward += R2.hintSiegeKite;
+    } else if (lastAction === this.ACTION_RAGE_LITE) {
+      const isHungry = system18.currentTick - (storm.getDynamicProperty("last_fed_tick") ?? -9999) > 600;
+      const frustration2 = storm.getDynamicProperty("storm_frustration") ?? 0;
+      if (frustration2 > 25 && isHungry) reward += 5;
+      else reward -= 2;
+    }
+    return reward;
+  },
+  resetSessionData(storm) {
+    const hp = storm.getComponent("minecraft:health");
+    const nearest = this.getNearestPlayer(storm);
+    const distSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+    this.sessionData.set(storm.id, {
+      startHP: hp ? hp.currentValue : 100,
+      startDistSq: distSq
+    });
+    storm.setDynamicProperty("temp_damage_dealt", 0);
+  },
+  // ----------------------------------------------------------------
+  // ACTION EXECUTION
+  // ----------------------------------------------------------------
+  applyCurrentAction(storm) {
+    const c = this._cfg || this._refreshCfg();
+    const action = storm.getDynamicProperty("q_last_action") ?? this.ACTION_AGGRESSIVE;
+    this.alertness = 0;
+    this.currentRotationBias = 0;
+    const nearest = this.getNearestPlayer(storm);
+    const distSq = nearest ? this.distSq(storm.location, nearest.location) : 99999;
+    const dist = Math.sqrt(distSq);
+    const STOP_DISTANCE = c.stopDistance;
+    if (action !== this.ACTION_RAGE_LITE) {
+      try {
+        storm.setDynamicProperty("rage_lite_active", false);
+      } catch {
+      }
+    }
+    try {
+      switch (action) {
+        case this.ACTION_AGGRESSIVE:
+          this.alertness = 3;
+          this.currentRotationBias = 0;
+          if (dist > STOP_DISTANCE)
+            storm.addEffect("speed", 25, {
+              amplifier: 1,
+              showParticles: false
+            });
+          else storm.removeEffect("speed");
+          storm.addEffect("strength", 25, {
+            amplifier: 1,
+            showParticles: false
+          });
+          break;
+        case this.ACTION_DEFENSIVE:
+          this.alertness = 2;
+          this.currentRotationBias = 25;
+          storm.addEffect("resistance", 25, {
+            amplifier: 1,
+            showParticles: true
+          });
+          storm.addEffect("regeneration", 25, {
+            amplifier: 4,
+            showParticles: true
+          });
+          break;
+        case this.ACTION_SIEGE:
+          this.alertness = 0.5;
+          this.currentRotationBias = 0;
+          if (system18.currentTick % 120 === 0) {
+            const target = nearest;
+            if (target) {
+              const sLoc = {
+                x: storm.location.x,
+                y: storm.location.y + 5,
+                z: storm.location.z
+              };
+              const pLoc = {
+                x: target.location.x,
+                y: target.location.y + 1,
+                z: target.location.z
+              };
+              const dx = pLoc.x - sLoc.x, dy = pLoc.y - sLoc.y, dz = pLoc.z - sLoc.z;
+              const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+              if (d > 1) {
+                const dir = { x: dx / d, y: dy / d, z: dz / d };
+                const hit = storm.dimension.getBlockFromRay(sLoc, dir, {
+                  maxDistance: d,
+                  includeLiquidBlocks: false,
+                  includePassableBlocks: false
+                });
+                if (hit?.block?.location) {
+                  const hLoc = hit.block.location;
+                  const hDx = hLoc.x - sLoc.x, hDy = hLoc.y - sLoc.y, hDz = hLoc.z - sLoc.z;
+                  const hitDist = Math.sqrt(hDx * hDx + hDy * hDy + hDz * hDz);
+                  if (hitDist < d - 2.5) {
+                    if (this.canExplode(storm)) {
+                      storm.dimension.createExplosion(hLoc, 5, {
+                        breaksBlocks: true,
+                        source: storm
+                      });
+                    }
+                  }
+                }
+              }
+            }
+          }
+          break;
+        case this.ACTION_RAGE_LITE:
+          this.alertness = 3.5;
+          this.currentRotationBias = 0;
+          try {
+            storm.setDynamicProperty("rage_lite_active", true);
+          } catch {
+          }
+          break;
+      }
+    } catch {
+    }
+  },
+  // ----------------------------------------------------------------
+  // SMART SKULLS
+  // ----------------------------------------------------------------
+  updateSmartSkulls(storm) {
+    const c = this._cfg || this._refreshCfg();
+    try {
+      if (system18.currentTick % c.skullTickMod !== 0) return;
+      const action = storm.getDynamicProperty("q_last_action") ?? 0;
+      let homingStr = c.skullBaseHoming;
+      if (action === this.ACTION_SIEGE) homingStr = c.skullSiegeHoming;
+      this.runSkullLogic(storm, homingStr, c.skullSearchRadius);
+    } catch {
+    }
+  },
+  runSkullLogic(storm, homingStrength, searchRadius) {
+    const skulls = storm.dimension.getEntities({
+      type: "minecraft:wither_skull",
+      location: storm.location,
+      maxDistance: searchRadius
+    });
+    if (!skulls.length) return;
+    const players = cache.players || [];
+    if (!players.length) return;
+    for (const skull of skulls) {
+      if (!skull) continue;
+      this.steerSkull(skull, players, homingStrength);
+    }
+  },
+  steerSkull(skull, players, strength) {
+    const skullPos = skull.location;
+    const skullVel = skull.getVelocity();
+    let nearest = null;
+    let minDistSq = 999999;
+    for (const p of players) {
+      const d24 = this.distSq(skullPos, p.location);
+      if (d24 < minDistSq) {
+        minDistSq = d24;
+        nearest = p;
+      }
+    }
+    if (nearest && minDistSq < 3600) {
+      const desired = this.norm(this.sub(nearest.location, skullPos));
+      const currentDir = this.norm(skullVel);
+      const steerX = (desired.x - currentDir.x) * strength;
+      const steerY = (desired.y - currentDir.y) * strength;
+      const steerZ = (desired.z - currentDir.z) * strength;
+      try {
+        const speed = Math.sqrt(
+          skullVel.x * skullVel.x + skullVel.y * skullVel.y + skullVel.z * skullVel.z
+        );
+        if (speed > 0.1) {
+          skull.applyImpulse({
+            x: steerX * speed * 0.5,
+            y: steerY * speed * 0.5,
+            z: steerZ * speed * 0.5
+          });
+        }
+      } catch {
+      }
+    }
+  },
+  // ----------------------------------------------------------------
+  // STUCK HANDLING
+  // ----------------------------------------------------------------
+  checkStuck(storm, tick3) {
+    const c = this._cfg || this._refreshCfg();
+    if (tick3 - (storm.lastPosTick || 0) < c.stuckCheckInterval * 2) return;
+    const lx = storm.getDynamicProperty("last_stuck_x") ?? storm.location.x;
+    const lz = storm.getDynamicProperty("last_stuck_z") ?? storm.location.z;
+    const dist = (storm.location.x - lx) ** 2 + (storm.location.z - lz) ** 2;
+    if (dist < c.stuckMinDistSq) this.unstick(storm);
+    storm.setDynamicProperty("last_stuck_x", storm.location.x);
+    storm.setDynamicProperty("last_stuck_z", storm.location.z);
+    storm.lastPosTick = tick3;
+  },
+  unstick(storm) {
+    const c = this._cfg || this._refreshCfg();
+    try {
+      if (this.canExplode(storm)) {
+        storm.dimension.createExplosion(
+          storm.location,
+          c.unstickExplosionRadius,
+          {
+            breaksBlocks: true,
+            source: storm
+          }
+        );
+      }
+    } catch {
+    }
+  },
+  // ----------------------------------------------------------------
+  // UTILS
+  // ----------------------------------------------------------------
+  distSq(a, b3) {
+    return (a.x - b3.x) ** 2 + (a.y - b3.y) ** 2 + (a.z - b3.z) ** 2;
+  },
+  sub(a, b3) {
+    return { x: a.x - b3.x, y: a.y - b3.y, z: a.z - b3.z };
+  },
+  norm(v) {
+    const l = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    return l === 0 ? { x: 0, y: 0, z: 0 } : { x: v.x / l, y: v.y / l, z: v.z / l };
+  },
+  // Returns numeric skin id if present, otherwise null
+  getSkinId(entity) {
+    try {
+      const comp = entity.getComponent("minecraft:skin_id");
+      if (!comp) return null;
+      const v = comp.value ?? comp;
+      return typeof v === "number" ? v : Number(v);
+    } catch {
+      return null;
+    }
+  },
+  // Determine whether this entity is allowed to create explosions.
+  canExplode(entity) {
+    try {
+      const tid = entity?.typeId ?? "";
+      if (tid === "minecraft:ender_dragon" || tid === "decayed:wither_storm") {
+        const sid = this.getSkinId(entity);
+        if (sid === 2) return false;
+      }
+      try {
+        if (tid === "decayed:commanded_wither") {
+          const mark = entity.getComponent("minecraft:mark_variant")?.value ?? 0;
+          if (!(mark > 15)) return false;
+        }
+      } catch {
+      }
+    } catch {
+    }
+    return true;
+  },
+  getNearestPlayer(entity) {
+    const players = cache.players || [];
+    if (!players.length) return null;
+    let nearest = null;
+    let min = 999999;
+    for (const p of players) {
+      const d = this.distSq(entity.location, p.location);
+      if (d < min) {
+        min = d;
+        nearest = p;
+      }
+    }
+    return nearest;
+  }
+};
+world16.afterEvents.entityHurt.subscribe((ev) => {
+  try {
+    const { hurtEntity } = ev;
+    if (!hurtEntity?.isValid) return;
+    const tid = hurtEntity.typeId;
+    const sid = StormAI.getSkinId(hurtEntity);
+    const isHeadDragon = tid === "minecraft:ender_dragon" && sid === 10;
+    const isStormHead2 = tid === "decayed:storm_head" || isHeadDragon;
+    let mainStorm = null;
+    if (isStormHead2) {
+      mainStorm = nearestMainStorm(hurtEntity) || (cache.commandedWithers || [])[0] || null;
+      if (mainStorm) {
+        let fr = mainStorm.getDynamicProperty("storm_frustration") ?? 0;
+        fr += 5;
+        mainStorm.setDynamicProperty("storm_frustration", Math.min(50, fr));
+        const ls = mainStorm.getDynamicProperty("q_last_state");
+        const la = mainStorm.getDynamicProperty("q_last_action");
+        if (ls !== void 0 && la !== void 0) {
+          const key = `qtable_${ls}_${la}`;
+          const q = mainStorm.getDynamicProperty(key) ?? 0;
+          mainStorm.setDynamicProperty(key, q - 5);
+        }
+        mainStorm.setDynamicProperty("last_hit_tick", system18.currentTick);
+      }
+      return;
+    }
+    if (tid === "decayed:wither_storm" || tid === "minecraft:ender_dragon" || tid === "decayed:commanded_wither" && entityHasSheared(hurtEntity)) {
+      mainStorm = hurtEntity;
+    }
+    if (mainStorm) mainStorm.setDynamicProperty("last_hit_tick", system18.currentTick);
+  } catch {
+  }
+});
+world16.afterEvents.entityHitEntity.subscribe((ev) => {
+  try {
+    let { damagingEntity, hitEntity } = ev;
+    if (!damagingEntity) return;
+    let proj = null;
+    try {
+      proj = damagingEntity.getComponent("minecraft:projectile");
+    } catch {
+    }
+    if (!proj) {
+      try {
+        proj = damagingEntity.getComponent("projectile");
+      } catch {
+      }
+    }
+    if (proj?.owner) damagingEntity = proj.owner;
+    if (damagingEntity?.isValid && (damagingEntity.typeId === "decayed:wither_storm" || damagingEntity.typeId === "minecraft:ender_dragon" || damagingEntity.typeId === "decayed:commanded_wither" && entityHasSheared(damagingEntity))) {
+      if (hitEntity?.typeId === "minecraft:player") {
+        let currentTotal = damagingEntity.getDynamicProperty("temp_damage_dealt") ?? 0;
+        damagingEntity.setDynamicProperty(
+          "temp_damage_dealt",
+          currentTotal + 1
+        );
+      }
+    }
+  } catch {
+  }
+});
+system18.runInterval(() => {
+  const c = StormAI._refreshCfg();
+  if (!c.enabled || !c.aura.enabled) return;
+  const tick3 = system18.currentTick;
+  if (tick3 % c.aura.tickInterval !== 0) return;
+  const dims = ["overworld", "nether", "the_end"];
+  for (const dn of dims) {
+    let dim;
+    try {
+      dim = world16.getDimension(dn);
+    } catch {
+      continue;
+    }
+    let withers = [];
+    try {
+      withers = dim.getEntities({ type: "decayed:commanded_wither" });
+    } catch {
+      withers = [];
+    }
+    if (!withers.length) continue;
+    const famEx = c.aura.excludeFamily;
+    for (const w of withers) {
+      if (!w?.isValid) continue;
+      try {
+        const v = w.getComponent("minecraft:variant")?.value ?? 0;
+        if (c.aura.variantDisable >= 0 && v === c.aura.variantDisable) continue;
+      } catch {
+      }
+      let radius = c.aura.baseRadius;
+      try {
+        const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
+        if (mark > c.aura.markStart)
+          radius *= 1 + (mark - c.aura.markStart) * c.aura.markScale;
+      } catch {
+      }
+      let ents = [];
+      try {
+        ents = dim.getEntities({ location: w.location, maxDistance: radius });
+      } catch {
+        ents = [];
+      }
+      for (const e of ents) {
+        if (!e?.isValid || e.id === w.id) continue;
+        if (famEx && hasFamily2(e, famEx)) continue;
+        try {
+          e.addEffect("wither", c.aura.duration, {
+            amplifier: c.aura.amplifier,
+            showParticles: false
+          });
+        } catch {
+        }
+      }
+    }
+  }
+}, 5);
+system18.afterEvents.scriptEventReceive.subscribe((event) => {
+  if (event.id !== "decayed:lefty") return;
+  const dimension = event.sourceEntity?.dimension ?? world16.getDimension("overworld");
+  let ticksElapsed = 0;
+  let ranZero = false;
+  let ranOnePointThree = false;
+  const intervalId = system18.runInterval(() => {
+    ticksElapsed++;
+    if (!ranZero && ticksElapsed >= 0) {
+      ranZero = true;
+      dimension.runCommand("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(() => {
+      });
+      dimension.runCommand("/tag @e[type=decayed:commanded_wither,c=1] add lefty").catch(() => {
+      });
+      dimension.runCommand("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_left").catch(() => {
+      });
+      dimension.runCommand("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(() => {
+      });
+    }
+    if (!ranOnePointThree && ticksElapsed >= 26) {
+      ranOnePointThree = true;
+      dimension.runCommand("/tag @e remove lefty").catch(() => {
+      });
+      dimension.runCommand("/tag @e remove target").catch(() => {
+      });
+    }
+    if (ranZero && ranOnePointThree) {
+      system18.clearRun(intervalId);
+    }
+  }, 1);
+});
+system18.afterEvents.scriptEventReceive.subscribe((event) => {
+  if (event.id !== "decayed:righty") return;
+  const dimension = event.sourceEntity?.dimension ?? world16.getDimension("overworld");
+  let ticksElapsed = 0;
+  let ranZero = false;
+  let ranOnePointThree = false;
+  const intervalId = system18.runInterval(() => {
+    ticksElapsed++;
+    if (!ranZero && ticksElapsed >= 0) {
+      ranZero = true;
+      dimension.runCommand("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(() => {
+      });
+      dimension.runCommand("/tag @e[type=decayed:commanded_wither,c=1] add righty").catch(() => {
+      });
+      dimension.runCommand("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_right").catch(() => {
+      });
+      dimension.runCommand("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(() => {
+      });
+    }
+    if (!ranOnePointThree && ticksElapsed >= 26) {
+      ranOnePointThree = true;
+      dimension.runCommand("/tag @e remove righty").catch(() => {
+      });
+      dimension.runCommand("/tag @e remove target").catch(() => {
+      });
+    }
+    if (ranZero && ranOnePointThree) {
+      system18.clearRun(intervalId);
+    }
+  }, 1);
+});
 
-\xA7fWe have been developing since \xA7e2022\xA7f and we do not plan on stopping ;D\xA7r
+// src/beam_functions/beam_loc.js
+var getSkinId = (e) => {
+  try {
+    return e.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var norm = (v) => {
+  const m = Math.hypot(v.x, v.y, v.z) || 0;
+  return !m || !Number.isFinite(m) ? { x: 0, y: 0, z: 1 } : { x: v.x / m, y: v.y / m, z: v.z / m };
+};
+var dirFromRot2 = (r) => {
+  const yaw = (r?.y ?? 0) * Math.PI / 180, pitch = (r?.x ?? 0) * Math.PI / 180, cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  return norm({ x: -sy * cp, y: -sp, z: cy * cp });
+};
+var rotFromDir = (d) => {
+  d = norm(d);
+  const yaw = Math.atan2(-d.x, d.z) * 180 / Math.PI;
+  const pitch = Math.asin(-Math.max(-1, Math.min(1, d.y))) * 180 / Math.PI;
+  return { x: pitch, y: yaw };
+};
+var OFF_STORM_HEAD = { x: 0, y: 0, z: 0 };
+var OFF_DRAGON10 = { x: 0, y: 0, z: 0 };
+var AIM_STORM_HEAD = { yaw: 0, pitch: 0 };
+var AIM_DRAGON10 = { yaw: 0, pitch: 10 };
+var isStormHead = (e) => e?.typeId === "decayed:storm_head";
+var isSkin10Dragon = (e) => e?.typeId === "minecraft:ender_dragon" && getSkinId(e) === 10;
+function getBeamLoc(e) {
+  const l = e.location;
+  if (isStormHead(e)) return { x: l.x + OFF_STORM_HEAD.x, y: l.y + OFF_STORM_HEAD.y, z: l.z + OFF_STORM_HEAD.z };
+  if (isSkin10Dragon(e)) return { x: l.x + OFF_DRAGON10.x, y: l.y + OFF_DRAGON10.y, z: l.z + OFF_DRAGON10.z };
+  return l;
+}
+function getBeamDir(e) {
+  let base = null;
+  if (isStormHead(e) || isSkin10Dragon(e)) {
+    try {
+      base = dirFromRot2(e.getRotation?.());
+    } catch {
+    }
+  }
+  if (!base) {
+    try {
+      base = norm(e.getViewDirection());
+    } catch {
+      base = { x: 0, y: 0, z: 1 };
+    }
+  }
+  const r = rotFromDir(base);
+  const a = isSkin10Dragon(e) ? AIM_DRAGON10 : AIM_STORM_HEAD;
+  return dirFromRot2({ x: r.x + (a?.pitch ?? 0), y: r.y + (a?.yaw ?? 0) });
+}
 
-\xA7dJoin our Discord\xA7r
-\xA7fdiscord.gg/th5nJ2Q8Ve\xA7r
-\xA77News, community events, and development updates!\xA7r
+// src/beam_functions/beam.js
+var DEF2 = {
+  shortTicks: 15,
+  longTicks: 20,
+  maxDistance: 130,
+  tickInterval: 2,
+  coneDeg: 9,
+  baseRadius: 0.5,
+  soundRadius: 40,
+  coneRadiusScale: 0.6,
+  pullMul: 0.9,
+  raycastBack: 5,
+  pullAggressive: 0.7,
+  pullDefensive: 0.5,
+  pullSiege: 0.4,
+  siegeRadius: 2,
+  cmdMinMark: 21,
+  cmdMaxMark: 999
+};
+var IGNORED = /* @__PURE__ */ new Set([
+  "minecraft:air",
+  "minecraft:water",
+  "minecraft:flowing_water",
+  "minecraft:lava",
+  "minecraft:flowing_lava",
+  "minecraft:fire",
+  "minecraft:bedrock",
+  "minecraft:barrier",
+  "minecraft:end_portal_frame"
+]);
+var BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
+var BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb"];
+var BEAM_PULL_SLOW_FACTOR = 0.2;
+function beamEntitySlowFactor(ent) {
+  if (!ent) return 1;
+  try {
+    for (const t of BEAM_PULL_SLOW_TAGS) if (t && ent.hasTag?.(t)) return BEAM_PULL_SLOW_FACTOR;
+    for (const ty of BEAM_PULL_SLOW_TYPES) if (ty && ent.typeId === ty) return BEAM_PULL_SLOW_FACTOR;
+  } catch {
+  }
+  return 1;
+}
+var MAX_PRECOMP_RADIUS = 8;
+var SPHERE_OFFSETS = [];
+for (let x = -MAX_PRECOMP_RADIUS; x <= MAX_PRECOMP_RADIUS; x++)
+  for (let y = -MAX_PRECOMP_RADIUS; y <= MAX_PRECOMP_RADIUS; y++)
+    for (let z = -MAX_PRECOMP_RADIUS; z <= MAX_PRECOMP_RADIUS; z++) {
+      const d24 = x * x + y * y + z * z;
+      if (d24 <= MAX_PRECOMP_RADIUS * MAX_PRECOMP_RADIUS) SPHERE_OFFSETS.push({ x, y, z, d2: d24 });
+    }
+SPHERE_OFFSETS.sort((a, b3) => a.d2 - b3.d2);
+var targetedBlocks = /* @__PURE__ */ new Map();
+var triggeredBeams = /* @__PURE__ */ new Set();
+var beamActive = /* @__PURE__ */ new Map();
+function markBeamActive(h, tick3) {
+  if (!h || !h.isValid) return;
+  const id = h.id, until = tick3 + 20;
+  const rec = beamActive.get(id);
+  if (rec) {
+    rec.e = h;
+    rec.until = until;
+  } else beamActive.set(id, { e: h, until });
+  try {
+    if (!h.hasTag?.("ws_beam_active")) h.addTag("ws_beam_active");
+  } catch {
+  }
+}
+function cleanupBeamActive(tick3) {
+  for (const [id, rec] of beamActive) {
+    const e = rec.e;
+    if (tick3 < rec.until && e?.isValid) continue;
+    try {
+      if (e?.isValid) e.removeTag("ws_beam_active");
+    } catch {
+    }
+    beamActive.delete(id);
+  }
+}
+var wasAllBlind = false;
+var PULL_STICK_TICKS = 15;
+var pulledByHead = /* @__PURE__ */ new Map();
+var getPullMap = (hid) => {
+  let m = pulledByHead.get(hid);
+  if (!m) {
+    m = /* @__PURE__ */ new Map();
+    pulledByHead.set(hid, m);
+  }
+  return m;
+};
+var cleanupPulled = (tick3) => {
+  for (const [hid, m] of pulledByHead) {
+    for (const [eid, rec] of m) {
+      if (tick3 < rec.until && rec.e?.isValid) continue;
+      m.delete(eid);
+    }
+    if (!m.size) pulledByHead.delete(hid);
+  }
+};
+var DEF_EXT = { maxClusterEntities: 1 };
+var cfg2 = {
+  shortTicks: DEF2.shortTicks,
+  longTicks: DEF2.longTicks,
+  maxDistance: DEF2.maxDistance,
+  tickInterval: DEF2.tickInterval,
+  coneDeg: DEF2.coneDeg,
+  cosThreshold: Math.cos(DEF2.coneDeg * Math.PI / 180),
+  baseRadius: DEF2.baseRadius,
+  soundRadius: DEF2.soundRadius,
+  soundRadiusSq: DEF2.soundRadius * DEF2.soundRadius,
+  coneRadiusScale: DEF2.coneRadiusScale,
+  pullMul: 1,
+  raycastBack: 3,
+  pullAggressive: DEF2.pullAggressive,
+  pullDefensive: DEF2.pullDefensive,
+  pullSiege: DEF2.pullSiege,
+  siegeRadius: DEF2.siegeRadius,
+  cmdMinMark: DEF2.cmdMinMark,
+  cmdMaxMark: DEF2.cmdMaxMark,
+  maxClusterEntities: DEF_EXT.maxClusterEntities,
+  // max beams that actively apply physics to a single player
+  maxActiveBeamsPerPlayer: 4
+};
+var clamp4 = (n3, a, b3) => n3 < a ? a : n3 > b3 ? b3 : n3;
+var clampInt = (n3, a, b3) => Math.floor(clamp4(n3, a, b3));
+var RESPAWN_IMMUNITY_TICKS = 40;
+var playerRespawnTick = /* @__PURE__ */ new Map();
+try {
+  if (world17 && world17.afterEvents && world17.afterEvents.playerSpawn && typeof world17.afterEvents.playerSpawn.subscribe === "function") {
+    world17.afterEvents.playerSpawn.subscribe((ev) => {
+      try {
+        playerRespawnTick.set(ev.player.id, system19.currentTick);
+      } catch {
+      }
+    });
+  }
+} catch {
+}
+var beamCaptured = /* @__PURE__ */ new Map();
+function reloadCfg() {
+  cfg2.maxDistance = clampInt(Config.get("beam.max_distance", DEF2.maxDistance), 10, 140);
+  cfg2.tickInterval = clampInt(Config.get("beam.tick_interval", DEF2.tickInterval), 1, 10);
+  cfg2.coneDeg = clampInt(Config.get("beam.cone_deg", DEF2.coneDeg), 5, 60);
+  cfg2.cosThreshold = Math.cos(cfg2.coneDeg * Math.PI / 180);
+  AIM_STORM_HEAD.pitch = clamp4(Config.get("beam.raycast_pitch_storm_head", AIM_STORM_HEAD.pitch), -89, 89);
+  AIM_STORM_HEAD.yaw = clamp4(Config.get("beam.raycast_yaw_storm_head", AIM_STORM_HEAD.yaw), -180, 180);
+  AIM_DRAGON10.pitch = clamp4(Config.get("beam.raycast_pitch_dragon10", AIM_DRAGON10.pitch), -89, 89);
+  AIM_DRAGON10.yaw = clamp4(Config.get("beam.raycast_yaw_dragon10", AIM_DRAGON10.yaw), -180, 180);
+  cfg2.shortTicks = clampInt(Config.get("beam.short_ticks", DEF2.shortTicks), 1, 40);
+  cfg2.longTicks = clampInt(Config.get("beam.long_ticks", DEF2.longTicks), 2, 80);
+  if (cfg2.longTicks <= cfg2.shortTicks) cfg2.longTicks = cfg2.shortTicks + 1;
+  cfg2.baseRadius = clampInt(Config.get("beam.base_radius", DEF2.baseRadius), 0, 6);
+  cfg2.coneRadiusScale = clamp4(Config.get("beam.cone_radius_scale", DEF2.coneRadiusScale), 0, 2);
+  cfg2.pullMul = clamp4(Config.get("beam.pull_mul", cfg2.pullMul ?? 1), 0.05, 5);
+  cfg2.raycastBack = clamp4(Config.get("beam.raycast_back", cfg2.raycastBack ?? 3), 0, 16);
+  cfg2.soundRadius = clampInt(Config.get("beam.sound_radius", DEF2.soundRadius), 1, 200);
+  cfg2.soundRadiusSq = cfg2.soundRadius * cfg2.soundRadius;
+  cfg2.pullAggressive = clamp4(Config.get("beam.pull_aggressive", DEF2.pullAggressive), 0.05, 2);
+  cfg2.pullDefensive = clamp4(Config.get("beam.pull_defensive", DEF2.pullDefensive), -2, -0.05);
+  cfg2.pullSiege = clamp4(Config.get("beam.pull_siege", DEF2.pullSiege), 0.05, 2);
+  cfg2.siegeRadius = clampInt(Config.get("beam.siege_radius", DEF2.siegeRadius), 1, 10);
+  cfg2.maxClusterEntities = clampInt(Config.get("beam.max_cluster_entities", DEF_EXT.maxClusterEntities), 1, 120);
+  cfg2.cmdMinMark = clampInt(Config.get("beam.cmd_min_mark", DEF2.cmdMinMark), 0, 999);
+  cfg2.cmdMaxMark = clampInt(Config.get("beam.cmd_max_mark", DEF2.cmdMaxMark), 0, 999);
+  if (cfg2.cmdMaxMark < cfg2.cmdMinMark) cfg2.cmdMaxMark = cfg2.cmdMinMark;
+}
+reloadCfg();
+system19.runInterval(reloadCfg, 40);
+var cachedPlayers = [];
+var PLAYER_CACHE_TICKS = 5;
+var lastPlayerCacheTick = 0;
+var isUnloaded = (e) => !!e && (e.name === "LocationInUnloadedChunkError" || (e.toString?.() ?? "").includes("LocationInUnloadedChunkError"));
+function hashId2(id) {
+  let h = 0;
+  for (let i3 = 0; i3 < id.length; i3++) h = h * 31 + id.charCodeAt(i3) | 0;
+  return h >>> 0;
+}
+var dot2 = (a, b3) => a.x * b3.x + a.y * b3.y + a.z * b3.z;
+function rayClosest(origin, dir, pos, minT, maxT, prevT = null) {
+  const v = { x: pos.x - origin.x, y: pos.y - origin.y, z: pos.z - origin.z };
+  let t = dot2(v, dir);
+  if (prevT != null) t = 0.85 * t + 0.15 * prevT;
+  if (t < minT) t = minT;
+  else if (t > maxT) t = maxT;
+  return { t, p: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t } };
+}
+function isBeamDisabled(head) {
+  try {
+    if (!head || !head.isValid) return true;
+    if (head.hasComponent && head.hasComponent("minecraft:is_sheared")) return true;
+    if (head.hasTag && head.hasTag("disabled_beam")) return true;
+  } catch {
+  }
+  return false;
+}
+function closestPointOnSegment(p, a, b3) {
+  const abx = b3.x - a.x, aby = b3.y - a.y, abz = b3.z - a.z;
+  const apx = p.x - a.x, apy = p.y - a.y, apz = p.z - a.z;
+  const abLenSq = abx * abx + aby * aby + abz * abz || 1e-6;
+  const dot3 = apx * abx + apy * aby + apz * abz;
+  const t = Math.max(0, Math.min(1, dot3 / abLenSq));
+  return { x: a.x + abx * t, y: a.y + aby * t, z: a.z + abz * t };
+}
+function hasLineOfSight(player, targetVec, dimension) {
+  try {
+    let origin;
+    if (typeof player.getHeadLocation === "function") {
+      origin = player.getHeadLocation();
+    } else {
+      const pl = player.location;
+      origin = { x: pl.x, y: pl.y + 1.6, z: pl.z };
+    }
+    const dx = targetVec.x - origin.x;
+    const dy = targetVec.y - origin.y;
+    const dz = targetVec.z - origin.z;
+    const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (length < 0.01) return true;
+    const stepSize = 0.5;
+    const steps = Math.floor(length / stepSize);
+    const dir = { x: dx / length, y: dy / length, z: dz / length };
+    let solidHits = 0;
+    for (let i3 = 1; i3 < steps; i3++) {
+      const px = origin.x + dir.x * (i3 * stepSize);
+      const py = origin.y + dir.y * (i3 * stepSize);
+      const pz = origin.z + dir.z * (i3 * stepSize);
+      const block = dimension.getBlock({ x: Math.floor(px), y: Math.floor(py), z: Math.floor(pz) });
+      if (!block) continue;
+      if (block.isSolid) {
+        solidHits++;
+        if (solidHits >= 3) {
+          return false;
+        }
+      } else {
+        solidHits = 0;
+      }
+    }
+    return true;
+  } catch {
+    return true;
+  }
+}
+function ungluePlayer(playerId) {
+  try {
+    for (const [hid, m] of pulledByHead) {
+      if (m && m.has(playerId)) {
+        m.delete(playerId);
+      }
+      if (m && !m.size) pulledByHead.delete(hid);
+    }
+  } catch {
+  }
+}
+function pullToRay(ent, rayOrigin, dir, headLoc, maxD, strength, prevT) {
+  const l = ent.location, c = rayClosest(rayOrigin, dir, l, 1.2, maxD, prevT);
+  let s = strength;
+  try {
+    s *= beamEntitySlowFactor(ent);
+  } catch {
+  }
+  const px = c.p.x - l.x, py = c.p.y - l.y, pz = c.p.z - l.z;
+  const pd = Math.hypot(px, py, pz) || 1e-6;
+  const hx = headLoc.x - l.x, hy = headLoc.y - l.y, hz = headLoc.z - l.z;
+  const hd = Math.hypot(hx, hy, hz) || 1e-6;
+  const isP = ent.typeId === "minecraft:player";
+  const spring = isP ? 0.82 : 0.45;
+  const maxPerp = isP ? 1.6 : 1;
+  const yBoost = isP ? 2.1 : 1.35;
+  const reel = isP ? 0.42 : 1.05;
+  const headMul = isP ? 0.36 : 0.55;
+  const headLift = isP ? 1.25 : 1.2;
+  const perpSp = Math.min(maxPerp, pd * spring) * s;
+  const vx = px / pd * perpSp - dir.x * s * reel + hx / hd * s * headMul;
+  const vy = py / pd * perpSp * yBoost - dir.y * s * reel + hy / hd * s * headMul * headLift;
+  const vz = pz / pd * perpSp - dir.z * s * reel + hz / hd * s * headMul;
+  let cv = { x: 0, y: 0, z: 0 };
+  try {
+    cv = ent.getVelocity?.() ?? cv;
+  } catch {
+  }
+  const gain = isP ? 0.52 : 0.55;
+  let imp = { x: (vx - cv.x) * gain, y: (vy - cv.y) * gain, z: (vz - cv.z) * gain };
+  const maxI = isP ? 0.55 : 0.85;
+  const im = Math.hypot(imp.x, imp.y, imp.z) || 0;
+  if (im > maxI) {
+    const k = maxI / im;
+    imp.x *= k;
+    imp.y *= k;
+    imp.z *= k;
+  }
+  try {
+    ent.applyImpulse(imp);
+  } catch {
+  }
+  return c.t;
+}
+function computePullImpulse(ent, rayOrigin, dir, headLoc, maxD, strength, prevT) {
+  const l = ent.location;
+  const c = rayClosest(rayOrigin, dir, l, 1.2, maxD, prevT);
+  let s = strength;
+  try {
+    s *= beamEntitySlowFactor(ent);
+  } catch {
+  }
+  const px = c.p.x - l.x, py = c.p.y - l.y, pz = c.p.z - l.z;
+  const pd = Math.hypot(px, py, pz) || 1e-6;
+  const hx = headLoc.x - l.x, hy = headLoc.y - l.y, hz = headLoc.z - l.z;
+  const hd = Math.hypot(hx, hy, hz) || 1e-6;
+  const isP = ent.typeId === "minecraft:player";
+  const spring = isP ? 0.28 : 0.78;
+  const maxPerp = isP ? 0.55 : 1.35;
+  const yBoost = isP ? 1.15 : 1.65;
+  const reel = isP ? 0.85 : 0.36;
+  const headMul = isP ? 0.55 : 0.4;
+  const headLift = isP ? 1.15 : 1.45;
+  const perpSp = Math.min(maxPerp, pd * spring) * s;
+  const vx = px / pd * perpSp - dir.x * s * reel + hx / hd * s * headMul;
+  const vy = py / pd * perpSp * yBoost - dir.y * s * reel + hy / hd * s * headMul * headLift;
+  const vz = pz / pd * perpSp - dir.z * s * reel + hz / hd * s * headMul;
+  let cv = { x: 0, y: 0, z: 0 };
+  try {
+    cv = ent.getVelocity?.() ?? cv;
+  } catch {
+  }
+  const gain = isP ? 0.25 : 0.64;
+  let imp = { x: (vx - cv.x) * gain, y: (vy - cv.y) * gain, z: (vz - cv.z) * gain };
+  const maxI = isP ? 1.35 : 1.6;
+  const im = Math.hypot(imp.x, imp.y, imp.z) || 0;
+  if (im > maxI) {
+    const k = maxI / im;
+    imp.x *= k;
+    imp.y *= k;
+    imp.z *= k;
+  }
+  return { imp, t: c.t };
+}
+function runVortex(dimension, center, vortexRate, vortexRadius, focusTarget = null) {
+  for (let i3 = 0; i3 < vortexRate; i3++) {
+    let bestCand = null;
+    let bestY = -999;
+    for (let k = 0; k < 2; k++) {
+      let tx, tz;
+      if (focusTarget && Math.random() < 0.5) {
+        const ang = Math.random() * Math.PI * 2;
+        const r = Math.random() * 8;
+        tx = focusTarget.x + Math.cos(ang) * r;
+        tz = focusTarget.z + Math.sin(ang) * r;
+      } else {
+        const ang = Math.random() * Math.PI * 2;
+        const r = Math.random() * Math.random() * vortexRadius;
+        tx = center.x + Math.cos(ang) * r;
+        tz = center.z + Math.sin(ang) * r;
+      }
+      const rayStart = { x: tx, y: center.y + 20, z: tz };
+      const rayDir = { x: 0, y: -1, z: 0 };
+      try {
+        const hit = dimension.getBlockFromRay(rayStart, rayDir, {
+          maxDistance: 60,
+          includeLiquidBlocks: false,
+          includePassableBlocks: false
+        });
+        if (hit && hit.block && !IGNORED.has(hit.block.typeId)) {
+          if (hit.block.location.y > bestY) {
+            bestY = hit.block.location.y;
+            bestCand = hit.block;
+          }
+        }
+      } catch {
+      }
+    }
+    if (bestCand) {
+      const blk = bestCand;
+      const typeId = blk.typeId;
+      const bLoc = blk.location;
+      try {
+        blk.setType("minecraft:air");
+        if (Math.random() < 0.15) {
+          createDisplayEntity(dimension, { x: bLoc.x + 0.5, y: bLoc.y + 0.5, z: bLoc.z + 0.5 }, typeId);
+        }
+      } catch {
+      }
+    }
+  }
+}
+system19.runInterval(() => {
+  const tick3 = system19.currentTick;
+  if (tick3 - lastPlayerCacheTick >= PLAYER_CACHE_TICKS) {
+    try {
+      cachedPlayers = world17.getAllPlayers();
+    } catch {
+      cachedPlayers = [];
+    }
+    lastPlayerCacheTick = tick3;
+  }
+  const players = cache.players || cachedPlayers || world17.getPlayers();
+  const stormHeads = [...cache.stormHeads ?? []];
+  const ds = cache.dragons ?? [], dl = ds?.flat ? ds.flat() : [].concat(...ds);
+  for (const d of dl) if (d?.isValid && isSkin10Dragon(d)) stormHeads.push(d);
+  if (!stormHeads.length) return;
+  cleanupBeamActive(tick3);
+  cleanupPulled(tick3);
+  if (tick3 % 200 === 0) {
+    if (targetedBlocks.size > 512) targetedBlocks.clear();
+    if (triggeredBeams.size > 512) triggeredBeams.clear();
+  }
+  const mainHeads = stormHeads.filter((h) => h.typeId === "decayed:storm_head");
+  if (mainHeads.length > 0) {
+    const headsByDim = /* @__PURE__ */ new Map();
+    for (const h of mainHeads) {
+      if (!h.isValid) continue;
+      const dimId = h.dimension.id;
+      if (!headsByDim.has(dimId)) headsByDim.set(dimId, []);
+      headsByDim.get(dimId).push(h);
+    }
+    for (const [dimId, heads] of headsByDim) {
+      const allBlind = heads.every((h) => h.hasComponent("minecraft:is_sheared"));
+      const dimension = heads[0].dimension;
+      let isRageLite = false;
+      let mainStorm = null;
+      if (cache.dragons) {
+        mainStorm = cache.dragons.find((d) => d.isValid && d.dimension.id === dimId);
+      }
+      if (mainStorm) {
+        try {
+          isRageLite = mainStorm.getDynamicProperty("rage_lite_active") === true;
+        } catch {
+        }
+      }
+      if (allBlind || isRageLite) {
+        if (allBlind && !wasAllBlind) {
+          wasAllBlind = true;
+          for (const p of world17.getAllPlayers()) {
+            try {
+              p.playSound("mob.wither_storm.evolve_important");
+            } catch {
+            }
+          }
+        } else if (!allBlind) {
+          wasAllBlind = false;
+        }
+        let center = mainStorm ? mainStorm.location : null;
+        if (!center) {
+          let sx = 0, sy = 0, sz = 0;
+          for (const h of heads) {
+            const l = h.location;
+            sx += l.x;
+            sy += l.y;
+            sz += l.z;
+          }
+          center = { x: sx / heads.length, y: sy / heads.length, z: sz / heads.length };
+        }
+        if (center) {
+          const vRate = allBlind ? 8 : 4;
+          const vRad = allBlind ? 40 : 30;
+          let focusTarget = null;
+          let pCount = 0;
+          let accX = 0, accZ = 0;
+          for (const p of players) {
+            if (!p || !p.isValid || p.dimension.id !== dimId) continue;
+            const pl = p.location;
+            const dx = pl.x - center.x;
+            const dz = pl.z - center.z;
+            if (dx * dx + dz * dz < vRad * vRad) {
+              accX += pl.x;
+              accZ += pl.z;
+              pCount++;
+            }
+          }
+          if (pCount > 0) {
+            focusTarget = { x: accX / pCount, y: center.y, z: accZ / pCount };
+          }
+          runVortex(dimension, center, vRate, vRad, focusTarget);
+        }
+      } else {
+        wasAllBlind = false;
+      }
+    }
+  }
+  let BEAM_THROTTLE = stormHeads.length > 3 ? 3 : 1;
+  if (stormHeads.length > 8) {
+    BEAM_THROTTLE = Math.max(BEAM_THROTTLE, 3);
+  }
+  for (const head of stormHeads) {
+    if (!head?.isValid) continue;
+    if (head.hasComponent && head.hasComponent("minecraft:is_sheared")) {
+      const id = head.id;
+      try {
+        targetedBlocks.delete(id);
+      } catch {
+      }
+      try {
+        triggeredBeams.delete(id);
+      } catch {
+      }
+      try {
+        beamActive.delete(id);
+      } catch {
+      }
+      try {
+        pulledByHead.delete(id);
+      } catch {
+      }
+      continue;
+    }
+  }
+  const activeBeams = [];
+  for (const head of stormHeads) {
+    if (!head || !head.isValid) continue;
+    try {
+      if (head.hasComponent && head.hasComponent("minecraft:is_sheared")) {
+        try {
+          targetedBlocks.delete(head.id);
+        } catch {
+        }
+        try {
+          triggeredBeams.delete(head.id);
+        } catch {
+        }
+        try {
+          pulledByHead.delete(head.id);
+        } catch {
+        }
+        continue;
+      }
+      const beamLoc = getBeamLoc(head);
+      const view = getBeamDir(head);
+      const dim = head.dimension;
+      const back = cfg2.raycastBack || 0;
+      const rayOrigin = back ? { x: beamLoc.x - view.x * back, y: beamLoc.y - view.y * back, z: beamLoc.z - view.z * back } : beamLoc;
+      let pullStrength = cfg2.pullAggressive;
+      const ai = head.getDynamicProperty("q_last_action") ?? 0;
+      const fr = head.getDynamicProperty("storm_frustration") ?? 0;
+      if (ai === 0) pullStrength = cfg2.pullAggressive;
+      else if (ai === 1) pullStrength = cfg2.pullDefensive;
+      else if (ai === 2) pullStrength = cfg2.pullSiege;
+      pullStrength += fr * 0.05;
+      pullStrength *= cfg2.pullMul;
+      const end = { x: rayOrigin.x + view.x * cfg2.maxDistance, y: rayOrigin.y + view.y * cfg2.maxDistance, z: rayOrigin.z + view.z * cfg2.maxDistance };
+      activeBeams.push({ id: head.id, head, origin: beamLoc, rayOrigin, view, start: rayOrigin, end, dimId: dim.id, pullStrength, radiusSq: cfg2.maxDistance * cfg2.maxDistance });
+    } catch {
+    }
+  }
+  const throttle = 1;
+  if (activeBeams.length > 0 && system19.currentTick % throttle === 0) {
+    const MAX_ACTIVE = cfg2.maxActiveBeamsPerPlayer || 4;
+    const playersList = cachedPlayers || world17.getAllPlayers();
+    for (const p of playersList) {
+      if (!p || !p.isValid) continue;
+      try {
+        const gm = p.getGameMode?.();
+        if (gm === GameMode3.creative) continue;
+        if (gm === GameMode3.spectator) continue;
+      } catch {
+      }
+      try {
+        if (p.isFlying) continue;
+      } catch {
+      }
+      try {
+        const spawnTick = playerRespawnTick.get(p.id);
+        if (spawnTick && system19.currentTick - spawnTick < RESPAWN_IMMUNITY_TICKS) continue;
+      } catch {
+      }
+      try {
+        const pdim = p.dimension?.id;
+        const ploc = p.location;
+        if (!ploc) continue;
+        const validBeams = activeBeams.filter((b3) => b3.dimId === pdim && b3.head?.isValid && !isBeamDisabled(b3.head));
+        if (!validBeams.length) {
+          ungluePlayer(p.id);
+          continue;
+        }
+        let nearby = [];
+        for (const b3 of validBeams) {
+          const closest = closestPointOnSegment(ploc, b3.start, b3.end);
+          const dx = ploc.x - closest.x, dy = ploc.y - closest.y, dz = ploc.z - closest.z;
+          const d24 = dx * dx + dy * dy + dz * dz;
+          const CAPTURE_RADIUS = 3;
+          const RELEASE_RADIUS = 5;
+          const existing = beamCaptured.get(p.id);
+          if (existing === b3.id) {
+            if (d24 > RELEASE_RADIUS * RELEASE_RADIUS) {
+              beamCaptured.delete(p.id);
+              continue;
+            }
+          } else {
+            if (d24 > CAPTURE_RADIUS * CAPTURE_RADIUS) continue;
+            beamCaptured.set(p.id, b3.id);
+          }
+          try {
+            const blk = p.dimension.getBlock(p.location);
+            if (blk && blk.typeId && blk.typeId !== "minecraft:air") continue;
+          } catch {
+          }
+          try {
+            if (!hasLineOfSight(p, closest, p.dimension)) continue;
+          } catch {
+          }
+          nearby.push({ beam: b3, d2: d24 });
+        }
+        if (!nearby.length) continue;
+        nearby.sort((a, b3) => a.d2 - b3.d2);
+        const slice = nearby.slice(0, MAX_ACTIVE);
+        let totalImp = { x: 0, y: 0, z: 0 };
+        let any = false;
+        for (const it of slice) {
+          const b3 = it.beam;
+          const m = getPullMap(b3.id);
+          const rec = m.get(p.id);
+          if (isBeamDisabled(b3.head)) {
+            ungluePlayer(p.id);
+            continue;
+          }
+          const res = computePullImpulse(p, b3.rayOrigin, b3.view, b3.origin, cfg2.maxDistance, b3.pullStrength, rec?.t ?? null);
+          if (!res) continue;
+          totalImp.x += res.imp.x;
+          totalImp.y += res.imp.y;
+          totalImp.z += res.imp.z;
+          m.set(p.id, { e: p, until: system19.currentTick + PULL_STICK_TICKS, t: res.t });
+          any = true;
+        }
+        if (any) {
+          try {
+            const mag = Math.hypot(totalImp.x, totalImp.y, totalImp.z) || 0;
+            const maxTotal = 1.2;
+            if (mag > maxTotal) {
+              const k = maxTotal / mag;
+              totalImp.x *= k;
+              totalImp.y *= k;
+              totalImp.z *= k;
+            }
+          } catch {
+          }
+          try {
+            p.applyImpulse(totalImp);
+          } catch {
+          }
+          for (const it of slice) markBeamActive(it.beam.head, system19.currentTick);
+        }
+      } catch {
+      }
+    }
+  }
+  for (const head of stormHeads) {
+    if (!head || !head.isValid) continue;
+    const id = head.id;
+    const ti = cfg2.tickInterval;
+    const baseScheduled = ti <= 1 || (tick3 + hashId2(id) % ti) % ti === 0;
+    const heavyScheduled = baseScheduled && tick3 % BEAM_THROTTLE === 0;
+    const scheduled = baseScheduled;
+    try {
+      const isCmd = head.typeId === "decayed:commanded_wither";
+      if (isCmd) {
+        let mark = 0;
+        try {
+          mark = head.getComponent("minecraft:mark_variant")?.value ?? 0;
+        } catch {
+        }
+        if (mark < cfg2.cmdMinMark || mark > cfg2.cmdMaxMark) {
+          targetedBlocks.delete(id);
+          triggeredBeams.delete(id);
+          continue;
+        }
+      }
+      if (head.hasComponent("minecraft:is_sheared") || isCmd && head.hasTag("disabled_beam")) {
+        targetedBlocks.delete(id);
+        triggeredBeams.delete(id);
+        continue;
+      }
+      const isD = isSkin10Dragon(head);
+      const beamLoc = getBeamLoc(head);
+      const view = getBeamDir(head);
+      const dim = head.dimension;
+      const back = cfg2.raycastBack || 0;
+      const rayOrigin = back ? { x: beamLoc.x - view.x * back, y: beamLoc.y - view.y * back, z: beamLoc.z - view.z * back } : beamLoc;
+      const ai = head.getDynamicProperty("q_last_action") ?? 0;
+      const fr = head.getDynamicProperty("storm_frustration") ?? 0;
+      let pullStrength = 0.4;
+      let destroyRadius = Math.max(3, cfg2.baseRadius);
+      if (ai === 0) pullStrength = cfg2.pullAggressive;
+      else if (ai === 1) pullStrength = cfg2.pullDefensive;
+      else if (ai === 2) {
+        pullStrength = cfg2.pullSiege;
+        destroyRadius = cfg2.siegeRadius;
+      }
+      pullStrength += fr * 0.05;
+      pullStrength *= cfg2.pullMul;
+      let nearby = [];
+      if (heavyScheduled) {
+        let hasNearbyPlayer = false;
+        try {
+          const maxD2 = cfg2.maxDistance * cfg2.maxDistance;
+          for (const p of players) {
+            if (!p || !p.isValid || p.dimension.id !== dim.id) continue;
+            const pl = p.location;
+            const dx = pl.x - rayOrigin.x, dz = pl.z - rayOrigin.z;
+            if (dx * dx + dz * dz <= maxD2) {
+              hasNearbyPlayer = true;
+              break;
+            }
+          }
+        } catch {
+        }
+        if (hasNearbyPlayer) {
+          try {
+            nearby = dim.getEntities({ location: rayOrigin, maxDistance: cfg2.maxDistance });
+          } catch {
+            nearby = [];
+          }
+        } else nearby = [];
+      } else nearby = [];
+      let didPull = false;
+      const pulledTick = scheduled ? /* @__PURE__ */ new Set() : null;
+      for (const e of nearby) {
+        if (!e || !e.isValid) continue;
+        try {
+          if (e.hasComponent("projectile")) continue;
+        } catch {
+        }
+        const tid = e.typeId;
+        if (tid === "minecraft:ender_dragon" || tid === "decayed:storm_head" || tid === "decayed:commanded_wither" || tid === "minecraft:enderman" || tid === "minecraft:falling_block" || tid === "minecraft:item" || tid === "minecraft:display") continue;
+        if (tid === "decayed:cluster") {
+          try {
+            if (!e.getComponent("minecraft:is_sheared")) continue;
+          } catch {
+            continue;
+          }
+        }
+        const el = e.location;
+        const dx = el.x - rayOrigin.x, dy = el.y - rayOrigin.y, dz = el.z - rayOrigin.z;
+        const mag = Math.hypot(dx, dy, dz);
+        if (!mag) continue;
+        const dot3 = (dx * view.x + dy * view.y + dz * view.z) / mag;
+        if (dot3 <= cfg2.cosThreshold) continue;
+        const proj = dot3 * mag;
+        const lateral = Math.sqrt(Math.max(0, mag * mag - proj * proj));
+        const maxLateral = cfg2.baseRadius + Math.tan(cfg2.coneDeg * Math.PI / 180) * mag * (cfg2.coneRadiusScale ?? 0.6);
+        if (lateral > maxLateral) continue;
+        if (tid === "minecraft:player") continue;
+        const m2 = getPullMap(id);
+        const rec = m2.get(e.id);
+        const newT = pullToRay(e, rayOrigin, view, beamLoc, cfg2.maxDistance, pullStrength, rec?.t ?? null);
+        m2.set(e.id, { e, until: tick3 + PULL_STICK_TICKS, t: newT });
+        pulledTick && pulledTick.add(e.id);
+        didPull = true;
+      }
+      if (didPull) markBeamActive(head, tick3);
+      const m = pulledByHead.get(id);
+      if (m) {
+        for (const [eid, rec] of m) {
+          const e = rec.e;
+          if (!e?.isValid) {
+            m.delete(eid);
+            continue;
+          }
+          if (e.typeId === "minecraft:player") {
+            m.delete(eid);
+            continue;
+          }
+          if (tick3 >= rec.until) {
+            m.delete(eid);
+            continue;
+          }
+          if (e.dimension.id !== dim.id) {
+            m.delete(eid);
+            continue;
+          }
+          const el = e.location;
+          const dx = el.x - rayOrigin.x;
+          const dy = el.y - rayOrigin.y;
+          const dz = el.z - rayOrigin.z;
+          const proj = dx * view.x + dy * view.y + dz * view.z;
+          if (proj < 0 || proj > cfg2.maxDistance) {
+            m.delete(eid);
+            continue;
+          }
+          const closest = {
+            x: rayOrigin.x + view.x * proj,
+            y: rayOrigin.y + view.y * proj,
+            z: rayOrigin.z + view.z * proj
+          };
+          const offX = el.x - closest.x;
+          const offY = el.y - closest.y;
+          const offZ = el.z - closest.z;
+          const distToBeam = Math.hypot(offX, offY, offZ);
+          if (distToBeam > 3) {
+            m.delete(eid);
+            continue;
+          }
+          rec.t = pullToRay(e, rayOrigin, view, beamLoc, cfg2.maxDistance, pullStrength * 0.6, rec.t);
+          rec.until = tick3 + PULL_STICK_TICKS;
+        }
+        if (!m.size) pulledByHead.delete(id);
+      }
+      if (!scheduled) continue;
+      let hit = null;
+      try {
+        hit = dim.getBlockFromRay(rayOrigin, view, { maxDistance: cfg2.maxDistance });
+      } catch (e) {
+        if (isUnloaded(e)) {
+          targetedBlocks.delete(id);
+          continue;
+        }
+      }
+      const block = hit?.block;
+      if (hit && !triggeredBeams.has(id)) {
+        triggeredBeams.add(id);
+        for (const p of players) {
+          if (!p || !p.isValid) continue;
+          const pl = p.location, ddx = pl.x - beamLoc.x, ddy = pl.y - beamLoc.y, ddz = pl.z - beamLoc.z;
+          if (ddx * ddx + ddy * ddy + ddz * ddz < cfg2.soundRadiusSq) {
+            try {
+              p.playSound("mob.wither_storm.tractor_beam.activate", { location: beamLoc, volume: 1, pitch: 1 });
+            } catch {
+            }
+          }
+        }
+        system19.runTimeout(() => triggeredBeams.delete(id), 80);
+      }
+      let blockPos = null;
+      if (block && !IGNORED.has(block.typeId)) {
+        try {
+          const l = block.location;
+          blockPos = { x: l.x, y: l.y, z: l.z };
+        } catch (e) {
+          if (isUnloaded(e)) {
+            targetedBlocks.delete(id);
+            continue;
+          }
+        }
+      }
+      if (!blockPos) {
+        targetedBlocks.delete(id);
+        continue;
+      }
+      const track = targetedBlocks.get(id);
+      let newDuration = 1, newOffsetIndex = 0;
+      if (ai === StormAI.ACTION_SIEGE || ai === StormAI.ACTION_AGGRESSIVE) newDuration = cfg2.shortTicks + 1;
+      if (track) {
+        const dx = track.pos.x - blockPos.x, dy = track.pos.y - blockPos.y, dz = track.pos.z - blockPos.z;
+        const d24 = dx * dx + dy * dy + dz * dz;
+        if (d24 <= 100 || ai === StormAI.ACTION_SIEGE) {
+          newDuration = Math.min(track.duration + 1, cfg2.longTicks + 5);
+          newOffsetIndex = track.offsetIndex;
+        }
+      }
+      targetedBlocks.set(id, { pos: blockPos, duration: newDuration, offsetIndex: newOffsetIndex });
+      const cur = targetedBlocks.get(id);
+      const duration = cur.duration;
+      let rate = 0;
+      if (ai === StormAI.ACTION_AGGRESSIVE) rate = 60;
+      else if (ai === StormAI.ACTION_DEFENSIVE) rate = 10;
+      else if (ai === StormAI.ACTION_SIEGE) rate = 120;
+      rate += fr * 10;
+      if (duration >= cfg2.shortTicks) {
+        let leader = null, leaderRel = null, processed = 0;
+        const actualR = ai === StormAI.ACTION_SIEGE ? destroyRadius + 2 : destroyRadius + 1;
+        const actualR2 = actualR * actualR;
+        let idx = cur.offsetIndex;
+        while (idx < SPHERE_OFFSETS.length && processed < rate) {
+          const off = SPHERE_OFFSETS[idx++];
+          if (off.d2 > actualR2) continue;
+          const tp = { x: blockPos.x + off.x, y: blockPos.y + off.y, z: blockPos.z + off.z };
+          try {
+            const blk = dim.getBlock(tp);
+            if (!blk || IGNORED.has(blk.typeId)) continue;
+            const typeId = blk.typeId;
+            blk.setType("minecraft:air");
+            if (processed < cfg2.maxClusterEntities) {
+              const ent = createDisplayEntity(dim, { x: tp.x + 0.5, y: tp.y + 0.5, z: tp.z + 0.5 }, typeId);
+              if (!leader) {
+                leader = ent;
+                leaderRel = { x: off.x, y: off.y, z: off.z };
+              } else if (ent?.id) {
+                ent.addTag("cluster_child");
+                clusterHierarchy.set(ent.id, { leader, offset: { x: off.x - leaderRel.x, y: off.y - leaderRel.y, z: off.z - leaderRel.z } });
+              }
+            }
+            processed++;
+          } catch (e) {
+            if (!isUnloaded(e)) {
+            }
+          }
+        }
+        cur.offsetIndex = idx;
+      } else if (duration === cfg2.shortTicks) {
+        try {
+          const blk = dim.getBlock(blockPos);
+          if (blk && !IGNORED.has(blk.typeId)) {
+            const typeId = blk.typeId;
+            blk.setType("minecraft:air");
+            createDisplayEntity(dim, { x: blockPos.x + 0.5, y: blockPos.y + 0.5, z: blockPos.z + 0.5 }, typeId);
+          }
+        } catch (e) {
+          if (isUnloaded(e)) targetedBlocks.delete(id);
+        }
+      }
+    } catch (e) {
+      if (isUnloaded(e)) {
+        targetedBlocks.delete(id);
+        triggeredBeams.delete(id);
+      }
+    }
+  }
+}, 1);
 
-\xA78decayed-team.com\xA7r`).button1("\xA7fClose\xA7r").button2("\xA7fBack\xA7r").show(e).then(t=>{!t.canceled&&t.selection===1&&an(e)}).catch(()=>{})}function ir(e){new Te().title("\xA7eConfig / Tuning\xA7r").body(`These settings override script defaults.
-If you reset, you go back to whatever the code's default currently is.
+// src/beam_functions/beam_debug.js
+import { world as world18, system as system20 } from "@minecraft/server";
+var LINE = "decayed:raycast";
+var HIT = "minecraft:basic_flame_particle";
+var DIM_IDS = ["overworld", "nether", "the_end"];
+var DEG = Math.PI / 180;
+var cfg3 = { maxDistance: 130, step: 2, raycastBack: 5, cmdPitch: 15, cmdYOffset: 4, cmdForward: 0, cmdBack: 0, cmdStep: 3 };
+var clamp5 = (n3, a, b3) => n3 < a ? a : n3 > b3 ? b3 : n3;
+var clampi2 = (n3, a, b3) => Math.floor(clamp5(n3, a, b3));
+var isValid3 = (e) => !!e?.isValid;
+var hash2 = (s) => {
+  let h = 0;
+  for (let i3 = 0; i3 < s.length; i3++) h = h * 31 + s.charCodeAt(i3) | 0;
+  return h >>> 0;
+};
+var norm2 = (v) => {
+  const m = Math.hypot(v.x, v.y, v.z) || 0;
+  return m ? { x: v.x / m, y: v.y / m, z: v.z / m } : { x: 0, y: 0, z: 1 };
+};
+var dirFromRot3 = (r) => {
+  const yaw = (r?.y ?? 0) * DEG, pitch = (r?.x ?? 0) * DEG, cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  return norm2({ x: -sy * cp, y: -sp, z: cy * cp });
+};
+function reload2() {
+  cfg3.maxDistance = clampi2(Config.get("beam.max_distance", cfg3.maxDistance), 10, 140);
+  cfg3.step = clampi2(Config.get("beam.debug_step", cfg3.step), 1, 12);
+  cfg3.raycastBack = clamp5(Config.get("beam.raycast_back", cfg3.raycastBack), 0, 16);
+  cfg3.cmdPitch = clamp5(Config.get("beam.cmd_pitch", cfg3.cmdPitch), -89, 89);
+  cfg3.cmdYOffset = clamp5(Config.get("beam.cmd_y_offset", cfg3.cmdYOffset), -32, 32);
+  cfg3.cmdForward = clamp5(Config.get("beam.cmd_forward", cfg3.cmdForward), -32, 32);
+  cfg3.cmdBack = clamp5(Config.get("beam.cmd_back", cfg3.cmdBack), -32, 32);
+  cfg3.cmdStep = clampi2(Config.get("beam.cmd_debug_step", cfg3.cmdStep), 1, 24);
+  AIM_STORM_HEAD.pitch = clamp5(Config.get("beam.raycast_pitch_storm_head", AIM_STORM_HEAD.pitch), -89, 89);
+  AIM_STORM_HEAD.yaw = clamp5(Config.get("beam.raycast_yaw_storm_head", AIM_STORM_HEAD.yaw), -180, 180);
+  AIM_DRAGON10.pitch = clamp5(Config.get("beam.raycast_pitch_dragon10", AIM_DRAGON10.pitch), -89, 89);
+  AIM_DRAGON10.yaw = clamp5(Config.get("beam.raycast_yaw_dragon10", AIM_DRAGON10.yaw), -180, 180);
+}
+reload2();
+system20.runInterval(reload2, 40);
+function drawLine(dim, start2, dir, dist, step) {
+  for (let d = 0; d <= dist; d += step) {
+    try {
+      dim.spawnParticle(LINE, { x: start2.x + dir.x * d, y: start2.y + dir.y * d, z: start2.z + dir.z * d });
+    } catch {
+    }
+  }
+}
+function cmdAim2(e) {
+  let yaw = 0;
+  try {
+    yaw = e.getRotation?.().y ?? 0;
+  } catch {
+    yaw = 0;
+  }
+  const dir = dirFromRot3({ x: cfg3.cmdPitch, y: yaw });
+  const o = e.location;
+  const from = { x: o.x + dir.x * cfg3.cmdForward, y: o.y + cfg3.cmdYOffset, z: o.z + dir.z * cfg3.cmdForward };
+  const back = (cfg3.cmdBack !== 0 ? cfg3.cmdBack : cfg3.raycastBack) || 0;
+  const start2 = back ? { x: from.x - dir.x * back, y: from.y - dir.y * back, z: from.z - dir.z * back } : from;
+  return { from, dir, start: start2 };
+}
+system20.runInterval(() => {
+  const tick3 = system20.currentTick;
+  for (const did of DIM_IDS) {
+    let dim = null;
+    try {
+      dim = world18.getDimension(did);
+    } catch {
+      continue;
+    }
+    let ents = [];
+    try {
+      ents = dim.getEntities({ tags: ["beam_debug"] });
+    } catch {
+      ents = [];
+    }
+    if (!ents?.length) continue;
+    for (const e of ents) {
+      if (!isValid3(e)) continue;
+      const tid = e.typeId;
+      if (tid !== "decayed:storm_head" && tid !== "decayed:commanded_wither" && tid !== "minecraft:ender_dragon") continue;
+      if (tick3 % 2 && hash2(e.id) + tick3 & 1) continue;
+      let start2, dir, step;
+      if (tid === "decayed:commanded_wither") {
+        const a = cmdAim2(e);
+        start2 = a.start;
+        dir = a.dir;
+        step = cfg3.cmdStep;
+      } else {
+        const from = getBeamLoc(e);
+        dir = getBeamDir(e);
+        const back = cfg3.raycastBack || 0;
+        start2 = back ? { x: from.x - dir.x * back, y: from.y - dir.y * back, z: from.z - dir.z * back } : from;
+        step = cfg3.step;
+      }
+      let hit = null;
+      try {
+        hit = dim.getBlockFromRay(start2, dir, { maxDistance: cfg3.maxDistance, includeLiquidBlocks: false, includePassableBlocks: false });
+      } catch {
+      }
+      let dist = cfg3.maxDistance;
+      try {
+        const b3 = hit?.block;
+        if (b3) {
+          const bl = b3.location;
+          dist = Math.min(cfg3.maxDistance, Math.hypot(bl.x + 0.5 - start2.x, bl.y + 0.5 - start2.y, bl.z + 0.5 - start2.z));
+          try {
+            dim.spawnParticle(HIT, { x: bl.x + 0.5, y: bl.y + 0.5, z: bl.z + 0.5 });
+          } catch {
+          }
+        }
+      } catch {
+      }
+      drawLine(dim, start2, dir, dist, step);
+    }
+  }
+}, 1);
 
-`+De()).button("\xA7bBeam (Tractor Beam)\xA7r",A("textures/guide/beam")).button("\xA7dCluster Pull (Vortex)\xA7r",A("textures/guide/clusters")).button("\xA7cTentacles (Shockwaves)\xA7r",A("textures/guide/tentacles")).button("\xA79Wither Storm Flight\xA7r",A("textures/guide/storm_flight")).button("\xA7cWither Storm Behavior\xA7r",A("textures/guide/storm_behavior")).button("\xA7dWither Storm Learning Ai\xA7r",A("textures/guide/storm_learning")).button("\xA7bMechanics\xA7r",A("textures/guide/mechanics")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(!r.canceled){if(r.selection===0)return Vt(e);if(r.selection===1)return Ht(e);if(r.selection===2)return Ut(e);if(r.selection===3)return Qe(e);if(r.selection===4)return he(e);if(r.selection===5)return be(e);if(r.selection===6)return Bi(e);if(r.selection===7)return an(e)}}).catch(()=>{})}function Bi(e){new Te().title("\xA7bMechanics\xA7r").body(`Gameplay mechanics that are not part of the Wither Storm brain itself.
+// src/clusters/floatingChunks.js
+import { world as world19, system as system21 } from "@minecraft/server";
+var O;
+system21.run(() => {
+  O = world19.getDimension("overworld");
+});
+var SPAWN_RADIUS = 60;
+var MAX_PRECOMP_RADIUS2 = 8;
+var OPS_PER_TICK = 28;
+var MAX_BLOCKS_PER_GROUP = 9999;
+var PICK_TRIES = 30;
+var VERTICAL_SCAN = 24;
+var DRAGON = { every: 300, groups: 3, clusterRadius: 5, maxEntities: 25 };
+var CMD = { every: 140, groups: 2, clusterRadius: 2, maxEntities: 10 };
+var IGNORED2 = /* @__PURE__ */ new Set([
+  "minecraft:air",
+  "minecraft:water",
+  "minecraft:flowing_water",
+  "minecraft:lava",
+  "minecraft:flowing_lava",
+  "minecraft:fire",
+  "minecraft:bedrock",
+  "minecraft:barrier",
+  "minecraft:end_portal_frame"
+]);
+var SPHERE_OFFSETS2 = [];
+for (let x = -MAX_PRECOMP_RADIUS2; x <= MAX_PRECOMP_RADIUS2; x++)
+  for (let y = -MAX_PRECOMP_RADIUS2; y <= MAX_PRECOMP_RADIUS2; y++)
+    for (let z = -MAX_PRECOMP_RADIUS2; z <= MAX_PRECOMP_RADIUS2; z++) {
+      const d24 = x * x + y * y + z * z;
+      if (d24 <= MAX_PRECOMP_RADIUS2 * MAX_PRECOMP_RADIUS2) SPHERE_OFFSETS2.push({ x, y, z, d2: d24 });
+    }
+SPHERE_OFFSETS2.sort((a, b3) => a.d2 - b3.d2);
+var clamp6 = (n3, a, b3) => n3 < a ? a : n3 > b3 ? b3 : n3;
+var rand = (a, b3) => a + Math.random() * (b3 - a);
+var isUnloaded2 = (e) => ("" + e).toLowerCase().includes("chunk") && ("" + e).toLowerCase().includes("loaded");
+function diskOffset(r) {
+  const a = Math.random() * Math.PI * 2;
+  const d = Math.sqrt(Math.random()) * r;
+  return { x: Math.cos(a) * d, z: Math.sin(a) * d };
+}
+function getSkinId2(e) {
+  try {
+    return e?.getComponent?.("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+}
+function getVariant(e) {
+  try {
+    return e?.getComponent?.("minecraft:variant")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+}
+function getMarkVariant(e) {
+  try {
+    const mv = e?.getComponent?.("minecraft:mark_variant")?.value;
+    if (mv !== void 0) return mv;
+  } catch {
+  }
+  return getVariant(e);
+}
+function hasFamily3(e, family) {
+  try {
+    const fam = e?.getComponent?.("minecraft:type_family");
+    return !!fam?.hasTypeFamily?.(family);
+  } catch {
+    return false;
+  }
+}
+function isAlive(e) {
+  if (!e || !e.isValid) return false;
+  try {
+    const hp = e.getComponent?.("minecraft:health");
+    if (hp && hp.currentValue <= 0) return false;
+  } catch {
+  }
+  return true;
+}
+function isDragonSpawnerSource(d) {
+  if (!isAlive(d)) return false;
+  if ((d.dimension?.id ?? "") !== "minecraft:overworld") return false;
+  if (!hasFamily3(d, "main_wither_storm")) return false;
+  if (getSkinId2(d) === 2) return false;
+  const v = getMarkVariant(d);
+  if (v === 13 || v === 14 || v === 15) return false;
+  return true;
+}
+function isCmdSpawnerSource(c) {
+  if (!isAlive(c)) return false;
+  if ((c.dimension?.id ?? "") !== "minecraft:overworld") return false;
+  if (getMarkVariant(c) <= 10) return false;
+  if (getVariant(c) === 1) return false;
+  return true;
+}
+function pickBlockNear(dim, center) {
+  for (let t = 0; t < PICK_TRIES; t++) {
+    const off = diskOffset(SPAWN_RADIUS);
+    const x = Math.floor(center.x + off.x);
+    const z = Math.floor(center.z + off.z);
+    const y0 = Math.floor(center.y + rand(-6, 6));
+    for (let i3 = 0; i3 <= VERTICAL_SCAN; i3++) {
+      const yDn = y0 - i3, yUp = y0 + i3;
+      try {
+        const b1 = dim.getBlock({ x, y: yDn, z });
+        if (b1 && !IGNORED2.has(b1.typeId)) return { x, y: yDn, z };
+      } catch (e) {
+        if (isUnloaded2(e)) break;
+      }
+      if (i3 === 0) continue;
+      try {
+        const b22 = dim.getBlock({ x, y: yUp, z });
+        if (b22 && !IGNORED2.has(b22.typeId)) return { x, y: yUp, z };
+      } catch (e) {
+        if (isUnloaded2(e)) break;
+      }
+    }
+  }
+  return null;
+}
+var jobs = [];
+function enqueueJob(dim, blockPos, spec) {
+  jobs.push({
+    dim,
+    blockPos,
+    radius: clamp6(spec.clusterRadius, 1, MAX_PRECOMP_RADIUS2),
+    maxEntities: spec.maxEntities,
+    idx: 0,
+    processed: 0,
+    spawned: 0,
+    leader: null,
+    leaderId: null,
+    leaderRel: null
+  });
+}
+function spawnWaveFor(sources, spec, allow) {
+  if (!sources?.length) return;
+  for (const s of sources) {
+    if (!s?.isValid) continue;
+    if (allow && !allow(s)) continue;
+    const dim = s.dimension ?? O;
+    const center = s.location;
+    if (!dim || !center) continue;
+    if ((dim.id ?? "") !== "minecraft:overworld") continue;
+    for (let g = 0; g < spec.groups; g++) {
+      const bp = pickBlockNear(dim, center);
+      if (bp) enqueueJob(dim, bp, spec);
+    }
+  }
+}
+var nextDragonWave = system21.currentTick + DRAGON.every;
+var nextCmdWave = system21.currentTick + CMD.every;
+system21.runInterval(() => {
+  const tick3 = system21.currentTick;
+  const dragonsAll = cache.dragons ?? [];
+  const cmdsAll = cache.commandedWithers ?? [];
+  const dragons = dragonsAll.filter(isDragonSpawnerSource);
+  const cmds = cmdsAll.filter(isCmdSpawnerSource);
+  if (dragons.length === 0 && cmds.length === 0) {
+    if (jobs.length) jobs.length = 0;
+    nextDragonWave = tick3 + DRAGON.every;
+    nextCmdWave = tick3 + CMD.every;
+    return;
+  }
+  if (tick3 >= nextDragonWave) {
+    nextDragonWave = tick3 + DRAGON.every;
+    spawnWaveFor(dragons, DRAGON);
+  }
+  if (tick3 >= nextCmdWave) {
+    nextCmdWave = tick3 + CMD.every;
+    spawnWaveFor(cmds, CMD);
+  }
+  if (jobs.length > 64) jobs.splice(0, jobs.length - 64);
+  if (clusterHierarchy.size > 8e3) clusterHierarchy.clear();
+  let opsLeft = OPS_PER_TICK;
+  for (let j = jobs.length - 1; j >= 0 && opsLeft > 0; j--) {
+    const job = jobs[j];
+    const dim = job.dim;
+    if (!dim) {
+      jobs.splice(j, 1);
+      continue;
+    }
+    const r2 = job.radius * job.radius;
+    let idx = job.idx;
+    while (idx < SPHERE_OFFSETS2.length && opsLeft > 0 && job.processed < MAX_BLOCKS_PER_GROUP) {
+      opsLeft--;
+      const off = SPHERE_OFFSETS2[idx++];
+      if (off.d2 > r2) continue;
+      const tp = { x: job.blockPos.x + off.x, y: job.blockPos.y + off.y, z: job.blockPos.z + off.z };
+      try {
+        const blk = dim.getBlock(tp);
+        if (!blk || IGNORED2.has(blk.typeId)) continue;
+        const typeId = blk.typeId;
+        blk.setType("minecraft:air");
+        if (job.spawned < job.maxEntities) {
+          const ent = createDisplayEntity(dim, { x: tp.x + 0.5, y: tp.y + 0.5, z: tp.z + 0.5 }, typeId);
+          if (ent?.id) {
+            if (!job.leader) {
+              job.leader = ent;
+              job.leaderId = ent.id;
+              job.leaderRel = { x: off.x, y: off.y, z: off.z };
+            } else {
+              ent.addTag("cluster_child");
+              clusterHierarchy.set(ent.id, {
+                leader: job.leader,
+                leaderId: job.leaderId,
+                offset: { x: off.x - job.leaderRel.x, y: off.y - job.leaderRel.y, z: off.z - job.leaderRel.z }
+              });
+            }
+            job.spawned++;
+          }
+        }
+        job.processed++;
+      } catch (e) {
+        if (isUnloaded2(e)) break;
+      }
+    }
+    job.idx = idx;
+    if (idx >= SPHERE_OFFSETS2.length || job.processed >= MAX_BLOCKS_PER_GROUP) {
+      if (!job.leader) {
+        try {
+          const blk = dim.getBlock(job.blockPos);
+          if (blk && !IGNORED2.has(blk.typeId)) {
+            const typeId = blk.typeId;
+            blk.setType("minecraft:air");
+            createDisplayEntity(dim, { x: job.blockPos.x + 0.5, y: job.blockPos.y + 0.5, z: job.blockPos.z + 0.5 }, typeId);
+          }
+        } catch {
+        }
+      }
+      jobs.splice(j, 1);
+    }
+  }
+}, 2);
 
-`+De()).button("\xA76Formidibomb\xA7r",A("textures/guide/formidibomb")).button("\xA7aWorld Tweaks\xA7r",A("textures/guide/world_tweaks")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===2)return ir(e);if(r.selection===0)return nn(e);if(r.selection===1)return ro(e)}).catch(()=>{})}function Cm(){let e=w=>dt(ut(w)),t=w=>w?"\xA7aON\xA7r":"\xA7cOFF\xA7r",r=d.get("worldtweaks.enabled",!0)!==!1,n=f("worldtweaks.cache_refresh",20),o=d.get("worldtweaks.command_block_visuals.enabled",!0)!==!1,i=f("worldtweaks.command_block_visuals.interval",10),a=d.get("worldtweaks.build_target.enabled",!0)!==!1,s=f("worldtweaks.build_target.interval",10),c=f("worldtweaks.build_target.spawn_interval",10),l=d.get("worldtweaks.powered_beacon.enabled",!0)!==!1,u=f("worldtweaks.powered_beacon.interval",20),m=d.get("worldtweaks.flesh_deposit_impulse.enabled",!0)!==!1,h=f("worldtweaks.flesh_deposit_impulse.lateral",1.7),_=f("worldtweaks.flesh_deposit_impulse.upward",.6),g=d.get("worldtweaks.piston_stone_breaker.enabled",!0)!==!1,b=f("worldtweaks.piston_stone_breaker.interval",10),p=f("worldtweaks.piston_stone_breaker.radius",4),v=f("worldtweaks.piston_stone_breaker.y_range",2),y=d.get("worldtweaks.jukebox_replace.enabled",!0)!==!1,x=f("worldtweaks.jukebox_replace.interval",20);return[`\xA7fEnabled\xA7r: ${t(r)}  ${e("worldtweaks.enabled")}`,`\xA7fCache refresh\xA7r: ${n}t  ${e("worldtweaks.cache_refresh")}`,"",`\xA7eCommand Block Visuals Cleanup\xA7r: ${t(o)}  ${e("worldtweaks.command_block_visuals.enabled")}`,`  interval=${i}t  ${e("worldtweaks.command_block_visuals.interval")}`,"",`\xA7eBuild Target + Build Spawns\xA7r: ${t(a)}  ${e("worldtweaks.build_target.enabled")}`,`  interval=${s}t  ${e("worldtweaks.build_target.interval")}`,`  spawn_interval=${c}t  ${e("worldtweaks.build_target.spawn_interval")}`,"",`\xA7ePowered Beacon Spawn\xA7r: ${t(l)}  ${e("worldtweaks.powered_beacon.enabled")}`,`  interval=${u}t  ${e("worldtweaks.powered_beacon.interval")}`,"",`\xA7eFlesh Deposit Impulse\xA7r: ${t(m)}  ${e("worldtweaks.flesh_deposit_impulse.enabled")}`,`  lateral=${h}  ${e("worldtweaks.flesh_deposit_impulse.lateral")}`,`  upward=${_}  ${e("worldtweaks.flesh_deposit_impulse.upward")}`,"",`\xA7ePiston Stone Breaker\xA7r: ${t(g)}  ${e("worldtweaks.piston_stone_breaker.enabled")}`,`  interval=${b}t  ${e("worldtweaks.piston_stone_breaker.interval")}`,`  radius=${p}  ${e("worldtweaks.piston_stone_breaker.radius")}`,`  y_range=\xB1${v}  ${e("worldtweaks.piston_stone_breaker.y_range")}`,"",`\xA7eJukebox Replace\xA7r: ${t(y)}  ${e("worldtweaks.jukebox_replace.enabled")}`,`  interval=${x}t  ${e("worldtweaks.jukebox_replace.interval")}`].join(`
-`)}function ro(e){new Te().title("\xA7aWorld Tweaks\xA7r").body(`World-side utilities & QoL mechanics.
+// src/falling_block/startFalling.js
+import { world as world21, system as system23, BlockPermutation as BlockPermutation3, ItemStack as ItemStack2 } from "@minecraft/server";
 
-\xA7fCurrent values\xA7r
-`+Cm()+`
+// src/falling_block/fallingBlocksList.js
+var fallingBlocks = [
+  // Each element in the list starts with { and ends with } and each one refers to a falling block. Don't forget to add a comma after each parameter and each element
+  {
+    identifier: "decayed:withered_sand_block",
+    entity: "decayed:withered_sand_block_entity",
+    item: "decayed:withered_sand_block",
+    particle: "custom:sand_block_particle",
+    sound: {
+      name: "dig.sand",
+      volume: 100,
+      pitch: 1
+    }
+  },
+  // ^^^ This is an example of a default falling block (like sand, gravel...)
+  {
+    identifier: "decayed:concrete_powder",
+    entity: "decayed:concrete_powder_entity",
+    item: "decayed:concrete_powder",
+    particle: "custom:concrete_powder_particle",
+    sound: "dig.gravel",
+    type: "concrete_powder",
+    inWaterBlock: "minecraft:white_concrete"
+  },
+  // ^^^ This is an example of a custom concrete powder
+  {
+    identifier: "decayed:withered_roots",
+    entity: "decayed:withered_roots_entity",
+    type: "layers",
+    maxLayers: 8,
+    layerState: "custom:layer_state",
+    layerProperty: "falling_block:layers"
+  }
+  // ^^^ This is an example of a custom layer block (like snow layers)
+  // ^^^ to add more falling blocks, put a comma after } and repeat
+];
 
-`+De()).button("\xA7aEdit\xA7r",A("textures/guide/edit")).button("\xA7cReset (World Tweaks)\xA7r",A("textures/guide/reset")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===2)return Bi(e);if(r.selection===0)return Pm(e);if(r.selection===1)return d.resetPrefix("worldtweaks."),ro(e)}).catch(()=>{})}function Pm(e){new Q().title("\xA7aWorld Tweaks \u2014 Settings\xA7r").toggle("Enabled (master switch)",d.get("worldtweaks.enabled",!0)!==!1).slider("Cache refresh interval (ticks)",5,200,1,f("worldtweaks.cache_refresh",20)).toggle("Command Block Visuals cleanup",d.get("worldtweaks.command_block_visuals.enabled",!0)!==!1).slider("...interval (ticks)",1,200,1,f("worldtweaks.command_block_visuals.interval",10)).toggle("Build Target + Build Spawns",d.get("worldtweaks.build_target.enabled",!0)!==!1).slider("...logic interval (ticks)",1,200,1,f("worldtweaks.build_target.interval",10)).slider("...spawn interval cap (ticks)",1,200,1,f("worldtweaks.build_target.spawn_interval",10)).toggle("Powered Beacon spawn",d.get("worldtweaks.powered_beacon.enabled",!0)!==!1).slider("...interval (ticks)",5,200,1,f("worldtweaks.powered_beacon.interval",20)).toggle("Flesh deposit impulse",d.get("worldtweaks.flesh_deposit_impulse.enabled",!0)!==!1).slider("...lateral strength",0,5,.1,f("worldtweaks.flesh_deposit_impulse.lateral",1.7)).slider("...upward strength",0,5,.1,f("worldtweaks.flesh_deposit_impulse.upward",.6)).toggle("Piston stone breaker",d.get("worldtweaks.piston_stone_breaker.enabled",!0)!==!1).slider("...interval (ticks)",1,200,1,f("worldtweaks.piston_stone_breaker.interval",10)).slider("...radius",1,16,1,f("worldtweaks.piston_stone_breaker.radius",4)).slider("...Y range (\xB1)",0,16,1,f("worldtweaks.piston_stone_breaker.y_range",2)).toggle("Replace minecraft:jukebox item",d.get("worldtweaks.jukebox_replace.enabled",!0)!==!1).slider("...interval (ticks)",5,200,1,f("worldtweaks.jukebox_replace.interval",20)).show(e).then(t=>{if(t.canceled)return ro(e);let r=t.formValues;return d.set("worldtweaks.enabled",!!r[0]),d.set("worldtweaks.cache_refresh",Math.max(5,Math.floor(r[1]))),d.set("worldtweaks.command_block_visuals.enabled",!!r[2]),d.set("worldtweaks.command_block_visuals.interval",Math.max(1,Math.floor(r[3]))),d.set("worldtweaks.build_target.enabled",!!r[4]),d.set("worldtweaks.build_target.interval",Math.max(1,Math.floor(r[5]))),d.set("worldtweaks.build_target.spawn_interval",Math.max(1,Math.floor(r[6]))),d.set("worldtweaks.powered_beacon.enabled",!!r[7]),d.set("worldtweaks.powered_beacon.interval",Math.max(5,Math.floor(r[8]))),d.set("worldtweaks.flesh_deposit_impulse.enabled",!!r[9]),d.set("worldtweaks.flesh_deposit_impulse.lateral",Number(r[10])||1.7),d.set("worldtweaks.flesh_deposit_impulse.upward",Number(r[11])||.6),d.set("worldtweaks.piston_stone_breaker.enabled",!!r[12]),d.set("worldtweaks.piston_stone_breaker.interval",Math.max(1,Math.floor(r[13]))),d.set("worldtweaks.piston_stone_breaker.radius",Math.max(1,Math.floor(r[14]))),d.set("worldtweaks.piston_stone_breaker.y_range",Math.max(0,Math.floor(r[15]))),d.set("worldtweaks.jukebox_replace.enabled",!!r[16]),d.set("worldtweaks.jukebox_replace.interval",Math.max(5,Math.floor(r[17]))),ro(e)}).catch(()=>{})}function Rm(){let e=l=>dt(ut(l)),t=l=>l?"\xA7aON\xA7r":"\xA7cOFF\xA7r",r=W("formidibomb.check_interval",20),n=W("formidibomb.crafting_table_radius",6),o=W("formidibomb.crafting_table_y_range",4),i=d.get("formidibomb.survival.require_table",!1)===!0,a=d.get("formidibomb.survival.remove_table",!0)!==!1,s=d.get("formidibomb.non_survival.spawn_explosion_on_break",!0)!==!1,c=W("formidibomb.non_survival.durability_per_check",1);return[`\xA7fCheck Interval\xA7r: ${r}t  ${e("formidibomb.check_interval")}`,`\xA7fFind Crafting Table Radius\xA7r: ${n}  ${e("formidibomb.crafting_table_radius")}`,`\xA7fFind Crafting Table Y Range\xA7r: \xB1${o}  ${e("formidibomb.crafting_table_y_range")}`,"",`\xA7eSurvival\xA7r  require_table=${t(i)}  ${e("formidibomb.survival.require_table")}`,`\xA7eSurvival\xA7r  remove_table=${t(a)}  ${e("formidibomb.survival.remove_table")}`,"",`\xA7bNon-Survival\xA7r  explosion_on_break=${t(s)}  ${e("formidibomb.non_survival.spawn_explosion_on_break")}`,`\xA7bNon-Survival\xA7r  durability_per_check=${c}  ${e("formidibomb.non_survival.durability_per_check")}`].join(`
-`)}function nn(e){new Te().title("\xA76Formidibomb\xA7r").body(`\xA7fWhat it does\xA7r
-\u2022 In Survival: primes a bomb near a crafting table (or at player, depending on config).
-\u2022 In non-survival: the item takes durability damage and can trigger an explosion entity on break.
+// src/falling_block/fallingBlock_function.js
+import { world as world20, system as system22, BlockPermutation as BlockPermutation2 } from "@minecraft/server";
+function checkBlocksToFall(block, fallingBlock, fallingEntity) {
+  if (!block) return;
+  try {
+    if (!block.hasTag("isFallingBlock") || !blockList.includes(block.below().typeId))
+      return;
+  } catch {
+    return;
+  }
+  if (block.typeId === `${fallingBlock}`) {
+    if (block.above().hasTag("isFallingBlock")) {
+      fallingBlocks.forEach((fallingBlockAbove) => {
+        forceBlocksToFall(block.above(), `${fallingBlockAbove.identifier}`, `${fallingBlockAbove.entity}`);
+      });
+    }
+    fallingBlocks.forEach((fBlock) => {
+      if (fBlock.identifier !== `${fallingBlock}`)
+        return;
+      if (fBlock.type !== "layers") {
+        block.setPermutation(BlockPermutation2.resolve("minecraft:air"));
+        block.dimension.spawnEntity(`${fallingEntity}`, { x: block.location.x + 0.5, y: block.location.y, z: block.location.z + 0.5 });
+      } else {
+        const layerState = block.permutation.getState(`${fBlock.layerState}`);
+        block.setPermutation(BlockPermutation2.resolve("minecraft:air"));
+        block.dimension.spawnEntity(`${fallingEntity}`, { x: block.location.x + 0.5, y: block.location.y, z: block.location.z + 0.5 }).setProperty(`${fBlock.layerProperty}`, layerState);
+      }
+    });
+  }
+}
+function checkBlocksAroundToFall(block, fallingBlock, fallingEntity) {
+  try {
+    checkBlocksToFall(block.above(), `${fallingBlock}`, `${fallingEntity}`);
+  } catch {
+  }
+  try {
+    checkBlocksToFall(block.north(), `${fallingBlock}`, `${fallingEntity}`);
+  } catch {
+  }
+  try {
+    checkBlocksToFall(block.south(), `${fallingBlock}`, `${fallingEntity}`);
+  } catch {
+  }
+  try {
+    checkBlocksToFall(block.east(), `${fallingBlock}`, `${fallingEntity}`);
+  } catch {
+  }
+  try {
+    checkBlocksToFall(block.west(), `${fallingBlock}`, `${fallingEntity}`);
+  } catch {
+  }
+}
+function forceBlocksToFall(block, fallingBlock, fallingEntity) {
+  system22.runTimeout(() => {
+    if (block.typeId !== `${fallingBlock}`)
+      return;
+    if (block.above().hasTag("isFallingBlock")) {
+      for (const fallingBlockAbove of fallingBlocks)
+        forceBlocksToFall(block.above(), `${fallingBlockAbove.identifier}`, `${fallingBlockAbove.entity}`);
+    }
+    fallingBlocks.forEach((fBlock) => {
+      if (fBlock.identifier !== `${fallingBlock}`)
+        return;
+      if (fBlock.type !== "layers") {
+        block.setPermutation(BlockPermutation2.resolve("minecraft:air"));
+        block.dimension.spawnEntity(`${fallingEntity}`, { x: block.location.x + 0.5, y: block.location.y, z: block.location.z + 0.5 });
+      } else {
+        const layerState = block.permutation.getState(`${fBlock.layerState}`);
+        block.setPermutation(BlockPermutation2.resolve("minecraft:air"));
+        block.dimension.spawnEntity(`${fallingEntity}`, { x: block.location.x + 0.5, y: block.location.y, z: block.location.z + 0.5 }).setProperty(`${fBlock.layerProperty}`, layerState);
+      }
+    });
+  }, 5);
+}
+function dropFallingEntity(entity, item) {
+  fallingBlocks.forEach((fallingBlock) => {
+    if (entity.typeId !== `${fallingBlock.entity}`)
+      return;
+    if (item !== void 0) {
+      entity.dimension.spawnItem(item, { x: entity.location.x, y: entity.location.y + 0.5, z: entity.location.z });
+    }
+    if (fallingBlock.particle !== void 0 && fallingBlock.particle !== "none") {
+      entity.dimension.spawnParticle(`${fallingBlock.particle}`, { x: entity.location.x, y: entity.location.y + 0.5, z: entity.location.z });
+    }
+    if (fallingBlock.sound !== "none" && fallingBlock.sound !== void 0) {
+      const name = fallingBlock.sound.name === void 0 ? `${fallingBlock.sound}` : `${fallingBlock.sound.name}`;
+      const volume = fallingBlock.sound.volume === void 0 ? 100 : `${fallingBlock.sound.volume}`;
+      const pitch = fallingBlock.sound.pitch === void 0 ? 1 : `${fallingBlock.sound.pitch}`;
+      entity.runCommand(`playsound ${name} @a ~~~ ${volume} ${pitch}`);
+    }
+    entity.remove();
+  });
+}
+var blockList = [
+  "minecraft:air",
+  "minecraft:water",
+  "minecraft:flowing_water",
+  "minecraft:lava",
+  "minecraft:flowing_lava",
+  "minecraft:fire",
+  "minecraft:vine",
+  "minecraft:glow_lichen",
+  "minecraft:deadbush",
+  "minecraft:short_grass",
+  "minecraft:tall_grass",
+  "minecraft:large_fern",
+  "minecraft:fern",
+  "minecraft:kelp",
+  "minecraft:seagrass",
+  "minecraft:warped_roots",
+  "minecraft:crimson_roots",
+  "minecraft:nether_sprouts"
+];
 
-\xA7fCurrent values\xA7r
-`+Rm()+`
+// src/falling_block/startFalling.js
+system23.beforeEvents.startup.subscribe((initEvent) => {
+  initEvent.blockComponentRegistry.registerCustomComponent("falling_block:custom_component", {
+    beforeOnPlayerPlace: (e) => {
+      const { block } = e;
+      if (block.typeId === "minecraft:water") {
+        system23.run(() => {
+          fallingBlocks.forEach((fallingBlock) => {
+            if (block.typeId !== `${fallingBlock.identifier}`)
+              return;
+            if (fallingBlock.type == "concrete_powder") {
+              if (fallingBlock.inWaterBlock !== void 0) {
+                block.setPermutation(BlockPermutation3.resolve(`${fallingBlock.inWaterBlock}`));
+              } else {
+                checkBlocksToFall(block, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+              }
+              return;
+            }
+          });
+        });
+      }
+      system23.run(() => {
+        fallingBlocks.forEach((fallingBlock) => {
+          if (block.typeId !== `${fallingBlock.identifier}`)
+            return;
+          if (fallingBlock.type == "layers" && block.below().typeId === block.typeId) {
+            const layerState = block.below().permutation.getState(`${fallingBlock.layerState}`);
+            if (layerState + 1 < fallingBlock.maxLayers) {
+              forceBlocksToFall(block, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+            }
+          } else {
+            checkBlocksToFall(block, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+          }
+        });
+      });
+    }
+  });
+});
+world21.afterEvents.playerBreakBlock.subscribe(({ player, block }) => {
+  if (block.above().hasTag("isFallingBlock")) {
+    for (const fallingBlock of fallingBlocks) {
+      checkBlocksToFall(block.above(), `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+    }
+  } else if (block.above(2).hasTag("isFallingBlock")) {
+    for (const fallingBlock of fallingBlocks) {
+      checkBlocksToFall(block.above(2), `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+    }
+  }
+});
+world21.afterEvents.explosion.subscribe((data) => {
+  data.getImpactedBlocks().forEach((block) => {
+    fallingBlocks.forEach((fallingBlock) => {
+      system23.run(() => {
+        checkBlocksAroundToFall(block, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+      });
+    });
+  });
+});
+world21.afterEvents.pistonActivate.subscribe(({ piston, block }) => {
+  const locations = piston.getAttachedBlocksLocations();
+  for (const loc of locations) {
+    const aBlock = block.dimension.getBlock({ x: loc.x, y: loc.y, z: loc.z });
+    system23.runTimeout(() => {
+      fallingBlocks.forEach((fallingBlock) => {
+        checkBlocksAroundToFall(aBlock, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+      });
+    }, 7);
+  }
+  const facingDirection = piston.block.permutation.getState("facing_direction");
+  system23.runTimeout(() => {
+    if (facingDirection == 1) {
+      const fBlock = piston.block.dimension.getBlock(piston.block.offset({ x: 0, y: 1, z: 0 }));
+      fallingBlocks.forEach((fallingBlock) => {
+        checkBlocksAroundToFall(fBlock, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+      });
+    }
+  }, 7);
+});
+system23.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: entity }) => {
+  if (id === "id:turnIntoBlock") {
+    if (!entity.isValid)
+      return;
+    const block = entity.dimension.getBlock(entity.location);
+    fallingBlocks.forEach((fallingBlock) => {
+      if (entity.typeId !== `${fallingBlock.entity}`)
+        return;
+      let item = void 0;
+      if (fallingBlock.item !== void 0 && `${fallingBlock.item}` !== "minecraft:air") {
+        item = new ItemStack2(`${fallingBlock.item}`);
+      }
+      if (fallingBlock.type == "concrete_powder") {
+        if (entity.isInWater) {
+          if (blockList.includes(block?.typeId)) {
+            block.setPermutation(BlockPermutation3.resolve(`${fallingBlock.inWaterBlock}`));
+            entity.remove();
+          } else {
+            dropFallingEntity(entity, item);
+          }
+        } else {
+          if (blockList.includes(block?.typeId)) {
+            block.setPermutation(BlockPermutation3.resolve(`${fallingBlock.identifier}`));
+            entity.remove();
+          } else {
+            dropFallingEntity(entity, item);
+          }
+        }
+      } else if (fallingBlock.type == "layers") {
+        const layerProperty = 1 + entity.getProperty(`${fallingBlock.layerProperty}`);
+        const layerState = 1 + block.permutation.getState(`${fallingBlock.layerState}`);
+        const sum = layerState + layerProperty;
+        let remaining = sum - 1 <= fallingBlock.maxLayers ? 0 : sum - fallingBlock.maxLayers;
+        remaining = remaining < 0 ? remaining * -1 : remaining;
+        if (block.typeId !== `${fallingBlock.identifier}` && blockList.includes(block?.typeId) || block.hasTag("minecraft:crop")) {
+          block.setPermutation(BlockPermutation3.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, layerProperty - 1));
+          entity.remove();
+        } else if (block.typeId === `${fallingBlock.identifier}`) {
+          if (sum - 1 < fallingBlock.maxLayers) {
+            block.setPermutation(block.permutation.withState(`${fallingBlock.layerState}`, sum - 1));
+            entity.remove();
+          } else {
+            const aboveBlock = block.dimension.getBlock(block.above());
+            block.setPermutation(block.permutation.withState(`${fallingBlock.layerState}`, fallingBlock.maxLayers - 1));
+            aboveBlock.setPermutation(BlockPermutation3.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, remaining <= 1 ? 0 : remaining - 1));
+            entity.remove();
+          }
+        } else {
+          dropFallingEntity(entity, item);
+        }
+        return;
+      } else {
+        if (blockList.includes(block?.typeId) || block.hasTag("minecraft:crop")) {
+          block.setPermutation(BlockPermutation3.resolve(`${fallingBlock.identifier}`));
+          entity.remove();
+        } else {
+          dropFallingEntity(entity, item);
+        }
+      }
+    });
+  }
+});
 
-`+De()).button("\xA7fEdit\xA7r",A("textures/guide/edit")).button("\xA7cReset Formidibomb Overrides\xA7r",A("textures/guide/reset")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===2)return Bi(e);if(r.selection===0)return Nm(e);if(r.selection===1)return d.resetPrefix("formidibomb."),nn(e)}).catch(()=>{})}function Nm(e){new Q().title("\xA76Formidibomb \u2014 Config\xA7r").slider("Check interval (ticks)",1,200,1,f("formidibomb.check_interval",20)).slider("Crafting table search radius",1,16,1,f("formidibomb.crafting_table_radius",6)).slider("Crafting table Y range (\xB1)",0,16,1,f("formidibomb.crafting_table_y_range",4)).toggle("Survival: require crafting table",d.get("formidibomb.survival.require_table",!1)===!0).toggle("Survival: remove crafting table when used",d.get("formidibomb.survival.remove_table",!0)!==!1).toggle("Non-survival: spawn explosion entity on break",d.get("formidibomb.non_survival.spawn_explosion_on_break",!0)!==!1).slider("Non-survival: durability damage per check",0,10,1,f("formidibomb.non_survival.durability_per_check",1)).show(e).then(t=>{if(t.canceled)return nn(e);let r=t.formValues;d.set("formidibomb.check_interval",Math.max(1,Math.floor(r[0]))),d.set("formidibomb.crafting_table_radius",Math.max(1,Math.floor(r[1]))),d.set("formidibomb.crafting_table_y_range",Math.max(0,Math.floor(r[2]))),d.set("formidibomb.survival.require_table",!!r[3]),d.set("formidibomb.survival.remove_table",!!r[4]),d.set("formidibomb.non_survival.spawn_explosion_on_break",!!r[5]),d.set("formidibomb.non_survival.durability_per_check",Math.max(0,Math.floor(r[6]))),on(e,"Formidibomb config saved"),nn(e)}).catch(()=>nn(e))}function Om(){let e={maxDistance:60,tickInterval:2,coneDeg:15,shortTicks:4,longTicks:6,baseRadius:1,soundRadius:40,pullAgg:.7,pullDef:-.8,pullSiege:.4,siegeRadius:2},t=(n,o)=>d.get(n,o),r=n=>dt(ut(n));return[`\xA7fMax Distance\xA7r: ${t("beam.max_distance",e.maxDistance)}  ${r("beam.max_distance")}`,`\xA7fTick Interval\xA7r: ${t("beam.tick_interval",e.tickInterval)}  ${r("beam.tick_interval")}`,`\xA7fCone Angle\xA7r: ${t("beam.cone_deg",e.coneDeg)}\xB0  ${r("beam.cone_deg")}`,`\xA7fBreak (single)\xA7r: ${t("beam.short_ticks",e.shortTicks)} ticks  ${r("beam.short_ticks")}`,`\xA7fBreak (cluster)\xA7r: ${t("beam.long_ticks",e.longTicks)} ticks  ${r("beam.long_ticks")}`,`\xA7fBase Destroy Radius\xA7r: ${t("beam.base_radius",e.baseRadius)}  ${r("beam.base_radius")}`,`\xA7fSound Radius\xA7r: ${t("beam.sound_radius",e.soundRadius)}  ${r("beam.sound_radius")}`,"",`\xA7f(AI) Aggressive Pull\xA7r: ${t("beam.pull_aggressive",e.pullAgg)}  ${r("beam.pull_aggressive")}`,`\xA7f(AI) Defensive Repulse\xA7r: ${t("beam.pull_defensive",e.pullDef)}  ${r("beam.pull_defensive")}`,`\xA7f(AI) Siege Pull\xA7r: ${t("beam.pull_siege",e.pullSiege)}  ${r("beam.pull_siege")}`,`\xA7f(AI) Siege Destroy Radius\xA7r: ${t("beam.siege_radius",e.siegeRadius)}  ${r("beam.siege_radius")}`].join(`
-`)}function $m(){let e=r=>dt(ut(r)),t=r=>Number(r).toFixed(2);return[`\xA7fMax Distance\xA7r: ${W("clusterPull.max_distance",140)}  ${e("clusterPull.max_distance")}`,`\xA7fPull Base/Max\xA7r: ${t(f("clusterPull.base_pull",.6))} / ${t(f("clusterPull.max_pull",.8))}  ${e("clusterPull.base_pull")}`,`\xA7fBeam Pull\xA7r: ${t(f("clusterPull.beam_pull",.09))}  ${e("clusterPull.beam_pull")}`,`\xA7fFar / Inner\xA7r: ${f("clusterPull.far_radius",5)} / ${f("clusterPull.inner_radius",2)}  ${e("clusterPull.far_radius")}`,`\xA7fCollapse R / Range\xA7r: ${f("clusterPull.collapse_radius",3)} / ${W("clusterPull.collapse_range",10)}  ${e("clusterPull.collapse_radius")}`,`\xA7fVertical Base\xA7r: ${t(f("clusterPull.vertical_base",.05))}  ${e("clusterPull.vertical_base")}`,`\xA7fEvent Horizon\xA7r: ${f("clusterPull.event_horizon",2.5).toFixed(1)}  ${e("clusterPull.event_horizon")}`,`\xA7fIntervals\xA7r: cache ${W("clusterPull.cache_interval",8)}t  main ${W("clusterPull.main_interval",3)}t  ${e("clusterPull.cache_interval")}`].join(`
-`)}function Lm(){let e=n=>dt(ut(n)),t=n=>n?"\xA7aON\xA7r":"\xA7cOFF\xA7r",r=d.get("tentacles.enabled",!0)!==!1;return[`\xA7fEnabled\xA7r: ${t(r)}  ${e("tentacles.enabled")}`,`\xA7fCheck Interval\xA7r: ${W("tentacles.check_interval",6)} ticks  ${e("tentacles.check_interval")}`,`\xA7fReset to 0 after\xA7r: ${f("tentacles.reset_seconds",5).toFixed(1)}s  ${e("tentacles.reset_seconds")}`,`\xA7fA1/A2 Cooldown\xA7r: ${f("tentacles.cooldown_a12",4).toFixed(1)}s  ${e("tentacles.cooldown_a12")}`,`\xA7fGlobal Cooldown\xA7r: ${f("tentacles.cooldown_global",6).toFixed(1)}s  ${e("tentacles.cooldown_global")}`,`\xA7fB1/B2 Cooldown\xA7r: ${f("tentacles.cooldown_b",15).toFixed(1)}s  ${e("tentacles.cooldown_b")}`,`\xA7fMax repeat streak\xA7r: ${W("tentacles.max_repeat_streak",2)}  ${e("tentacles.max_repeat_streak")}`,"",`\xA7fA center / radii\xA7r: cR ${f("tentacles.a_center_radius",22)}  main ${f("tentacles.a_radius_main",26)}  bottom ${f("tentacles.a_radius_bottom",25)}`,`\xA7fBelow bonus (A1/A2)\xA7r: +${f("tentacles.a_below_bonus",14)}  ${e("tentacles.a_below_bonus")}`,`\xA7fB center / radius\xA7r: cR ${f("tentacles.b_center_radius",28)}  r ${f("tentacles.b_radius",90)}`,`\xA7fVertical gate\xA7r: below ${f("tentacles.max_below",110)} / above ${f("tentacles.max_above",180)}`].join(`
-`)}function Vt(e){new Te().title("\xA7bBeam (Tractor Beam)\xA7r").body(`\xA7fWhat it does\xA7r
-Pulls entities in a cone in front of the Storm Head / Commanded Wither.
-It can also break blocks and convert them into floating chunks.
+// src/ticking/WitherStormTick_modular.js
+import { system as system26, world as world24 } from "@minecraft/server";
 
-\xA7fAI Modes\xA7r
-\u2022 Aggressive: stronger pull
-\u2022 Defensive: repulsor (push away)
-\u2022 Siege: bigger destruction radius
+// src/ticking/WitherStormTick_utils.js
+import { world as world22, system as system24 } from "@minecraft/server";
+var SB2;
+system24.run(() => {
+  SB2 = world22.scoreboard;
+});
+var obj2 = (n3) => {
+  let o = SB2.getObjective(n3);
+  if (!o) try {
+    o = SB2.addObjective(n3, n3);
+  } catch {
+  }
+  return o;
+};
+var sbGet2 = (e, n3) => {
+  const o = obj2(n3);
+  if (!o || !e) return 0;
+  try {
+    return (o.getScore(e) ?? 0) | 0;
+  } catch {
+    return 0;
+  }
+};
+var sbSet2 = (e, n3, v) => {
+  const o = obj2(n3);
+  if (!o || !e) return;
+  try {
+    o.setScore(e, v | 0);
+  } catch {
+  }
+};
+var norm3 = (v) => {
+  const l = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+  return l ? { x: v.x / l, y: v.y / l, z: v.z / l } : { x: 0, y: 0, z: 0 };
+};
+var add = (a, b3) => ({ x: a.x + b3.x, y: a.y + b3.y, z: a.z + b3.z });
+var scale = (v, s) => ({ x: v.x * s, y: v.y * s, z: v.z * s });
+function caretAxesFromForward(forwardDir) {
+  const f = norm3(forwardDir), pitch = -Math.asin(f.y), yaw = Math.atan2(f.x, f.z);
+  const forward = norm3({ x: Math.cos(pitch) * Math.sin(yaw), y: -Math.sin(pitch), z: Math.cos(pitch) * Math.cos(yaw) });
+  let right = norm3({ x: Math.sin(yaw - Math.PI / 2), y: 0, z: Math.cos(yaw - Math.PI / 2) });
+  if (Math.abs(right.x) < 1e-6 && Math.abs(right.y) < 1e-6 && Math.abs(right.z) < 1e-6) right = { x: 1, y: 0, z: 0 };
+  const up = norm3({ x: -Math.sin(pitch) * Math.sin(yaw), y: Math.cos(pitch), z: -Math.sin(pitch) * Math.cos(yaw) });
+  return { forward, right, up };
+}
 
-\xA7fCurrent values\xA7r
-`+Om()+`
+// src/ticking/WitherStormTick_evolution.js
+import { system as system25, world as world23 } from "@minecraft/server";
+var O_DG = "ws_dg";
+var O_DV = "ws_dv";
+var O_VG = "ws_vg";
+var O_VV = "ws_vv";
+var O_DL = "ws_dl";
+var O_PS = "ws_ps";
+var O_PP2 = "ws_pp";
+var O_PR2 = "ws_pr";
+var O_PE = "ws_pe";
+var DRAGON_STAGES = [[1662, "decayed:phase4.1"], [2646, "decayed:phase4.2"], [3718, "decayed:phase4.3"], [4390, "decayed:phase4.4"], [5750, "decayed:phase4.5"], [6520, "decayed:phase5"], [7558, "decayed:phase5.1"], [8574, "decayed:phase5.2"], [9838, "decayed:phase5.3"], [10696, "decayed:phase5.4"], [12304, "decayed:phase5.5"], [14e3, "decayed:procedural_evolve_on"], [15e3, "devour:debris_vortex_level1"], [15500, "devour:debris_vortex_level2"], [16e3, "devour:debris_vortex_level3"], [17e3, "devour:debris_vortex_level4"], [18e3, "devour:debris_vortex_level5"]];
+var PROC_EVOLVE_LIMIT = 15e3;
+var DEVOUR_STAGES = [[1120, "decayed:devour_phase2"], [2880, "decayed:devour_phase3"], [3840, "decayed:devour_phase4"], [5600, "decayed:devour_phase5"], [6400, "decayed:devour_phase6"], [8480, "decayed:devour_phase7"], [1e4, "decayed:procedural_evolve_on"]];
+var DRAGON_PASSIVE_INTERVAL = 1440;
+var DESTROYER_VMAP = { 1: "decayed:phase4", 2: "decayed:phase4.1", 3: "decayed:phase4.2", 4: "decayed:phase4.3", 5: "decayed:phase4.4", 6: "decayed:phase4.5", 7: "decayed:phase5", 8: "decayed:phase5.1", 9: "decayed:phase5.2", 10: "decayed:phase5.3", 11: "decayed:phase5.4", 12: "decayed:phase5.5" };
+var DEVOUR_VMAP = { 16: "decayed:devour_phase1", 17: "decayed:devour_phase2", 18: "decayed:devour_phase3", 19: "decayed:devour_phase4", 20: "decayed:devour_phase5", 21: "decayed:devour_phase6", 22: "decayed:devour_phase7" };
+var VORTEX_PCT = [0.1, 0.2, 0.3, 0.4, 0.5];
+var VORTEX_EV = ["devour:debris_vortex_level1", "devour:debris_vortex_level2", "devour:debris_vortex_level3", "devour:debris_vortex_level4", "devour:debris_vortex_level5"];
+var clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+var BASE = 1024;
+var BASE2 = BASE * BASE;
+var hash3 = (s) => {
+  let h = 2166136261;
+  for (let i3 = 0; i3 < s.length; i3++) {
+    h ^= s.charCodeAt(i3);
+    h = Math.imul(h, 16777619);
+  }
+  return h | 0;
+};
+var rng = (storm) => {
+  let r = sbGet2(storm, O_PR2) | 0;
+  if (!r) {
+    r = hash3(storm.id) ^ system25.currentTick ^ ((sbGet2(storm, O_PP2) | 0) + 1) * 1103515245 | 0;
+    if (!r) r = 123456789;
+    sbSet2(storm, O_PR2, r);
+  }
+  r ^= r << 13;
+  r ^= r >>> 17;
+  r ^= r << 5;
+  r |= 0;
+  sbSet2(storm, O_PR2, r);
+  return (r >>> 0) / 4294967296;
+};
+var procAdd2 = (storm, pts) => {
+  if (!storm?.isValid || pts <= 0) return;
+  if (!storm.hasTag?.("infinite_growth")) return;
+  let x = storm.getProperty("decayed:proc_scale_x") ?? 0;
+  let y = storm.getProperty("decayed:proc_scale_y") ?? 0;
+  let z = storm.getProperty("decayed:proc_scale_z") ?? 0;
+  let p = sbGet2(storm, O_PP2) ?? 0;
+  for (let i3 = 0; i3 < pts; i3++) {
+    const a = rng(storm);
+    const b3 = rng(storm);
+    const c = rng(storm);
+    let mode;
+    if (a < 0.55) mode = 1;
+    else if (a < 0.9) mode = 2;
+    else mode = 3;
+    let ax = Math.floor(b3 * 3);
+    let ay = Math.floor(c * 3);
+    if (mode === 1) {
+      if (ax === 0) x += 1;
+      else if (ax === 1) y += 1;
+      else z += 1;
+    } else if (mode === 2) {
+      if (ax === ay) ay = (ay + 1) % 3;
+      if (ax === 0) x += 1;
+      else if (ax === 1) y += 1;
+      else z += 1;
+      if (ay === 0) x += 1;
+      else if (ay === 1) y += 1;
+      else z += 1;
+    } else {
+      x += 1;
+      y += 1;
+      z += 1;
+    }
+    p++;
+  }
+  sbSet2(storm, O_PP2, p);
+  storm.setProperty("decayed:proc_scale_x", x);
+  storm.setProperty("decayed:proc_scale_y", y);
+  storm.setProperty("decayed:proc_scale_z", z);
+};
+var hasFam = (e, f) => {
+  try {
+    const c = e.getComponent("minecraft:type_family");
+    return !!c?.hasTypeFamily?.(f);
+  } catch {
+    return false;
+  }
+};
+var skin = (e) => {
+  try {
+    return e.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var variant = (e) => {
+  try {
+    return e.getComponent("minecraft:variant")?.value ?? e.getComponent("minecraft:mark_variant")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var fire = (e, ev) => {
+  if (!e || !ev) return;
+  if (ev === "decayed:procedural_evolve_on") sbSet2(e, O_PE, 1);
+  else if (ev === "decayed:procedural_evolve_off") sbSet2(e, O_PE, 0);
+  try {
+    e.triggerEvent(ev);
+    return;
+  } catch {
+  }
+  try {
+    e.runCommand?.(`event entity @s ${ev}`);
+  } catch {
+  }
+};
+var limitForEvent = (table, ev) => {
+  if (!ev) return 0;
+  let best = 0;
+  for (const [l, e] of table) if (e === ev && l > best) best = l;
+  return best | 0;
+};
+var idxFromGrowth = (table, g) => {
+  let i3 = -1;
+  for (let k = 0; k < table.length; k++) if (g >= table[k][0]) i3 = k;
+  else break;
+  return i3;
+};
+var triggerBetween = (e, table, fromIdx, toIdx) => {
+  for (let i3 = fromIdx + 1; i3 <= toIdx; i3++) fire(e, table[i3][1]);
+};
+function snapOnVariantChange(storm) {
+  if (!storm?.isValid || storm.typeId !== "minecraft:ender_dragon" || !hasFam(storm, "main_wither_storm")) return;
+  const s = skin(storm), v = variant(storm);
+  if (s !== 1 && sbGet2(storm, O_PE)) fire(storm, "decayed:procedural_evolve_off");
+  if (s === 1) {
+    const prev = sbGet2(storm, O_DV);
+    if (v !== prev) {
+      sbSet2(storm, O_DV, v);
+      const ev = DESTROYER_VMAP[v] ?? null;
+      sbSet2(storm, O_DG, limitForEvent(DRAGON_STAGES, ev));
+      if (sbGet2(storm, O_PE) && (sbGet2(storm, O_DG) | 0) < PROC_EVOLVE_LIMIT) fire(storm, "decayed:procedural_evolve_off");
+    }
+  } else if (s === 3) {
+    const prev = sbGet2(storm, O_VV);
+    if (v !== prev) {
+      sbSet2(storm, O_VV, v);
+      const ev = DEVOUR_VMAP[v] ?? null;
+      sbSet2(storm, O_VG, limitForEvent(DEVOUR_STAGES, ev));
+    }
+  }
+}
+function applyGrowth(storm, amount) {
+  if (amount > 0) try {
+    storm.setDynamicProperty("last_fed_tick", system25.currentTick);
+  } catch {
+  }
+  const s = skin(storm);
+  if (s === 1) {
+    const prev = sbGet2(storm, O_DG), next = prev + amount;
+    sbSet2(storm, O_DG, next);
+    const from = idxFromGrowth(DRAGON_STAGES, prev), to = idxFromGrowth(DRAGON_STAGES, next);
+    if (to > from) triggerBetween(storm, DRAGON_STAGES, from, to);
+  } else if (s === 3) {
+    const prev = sbGet2(storm, O_VG), next = prev + amount;
+    sbSet2(storm, O_VG, next);
+    const from = idxFromGrowth(DEVOUR_STAGES, prev), to = idxFromGrowth(DEVOUR_STAGES, next);
+    if (to > from) triggerBetween(storm, DEVOUR_STAGES, from, to);
+  }
+}
+var getAbsorbCenter = (storm) => {
+  const p = storm.location;
+  return { x: p.x, y: p.y + 1, z: p.z };
+};
+var getAbsorbRadius = () => 9;
+function consumeClustersForMainStorm(storms2) {
+  if (!storms2?.length) return;
+  const consumed = /* @__PURE__ */ new WeakSet();
+  for (const storm of storms2) {
+    if (!storm?.isValid || storm.typeId !== "minecraft:ender_dragon" || !hasFam(storm, "main_wither_storm")) continue;
+    snapOnVariantChange(storm);
+    const s = skin(storm);
+    if (s !== 1 && s !== 3) continue;
+    const dim = storm.dimension, r = getAbsorbRadius(), r2 = r * r;
+    const sources = [];
+    {
+      const c = getAbsorbCenter(storm);
+      sources.push(c);
+    }
+    let ds = [];
+    try {
+      ds = dim.getEntities({ type: "minecraft:ender_dragon" });
+    } catch {
+      ds = [];
+    }
+    for (const d of ds) {
+      if (!d?.isValid || d.id === storm.id || skin(d) !== 10) continue;
+      if (hasFam(d, "main_wither_storm")) continue;
+      const p = d.location;
+      sources.push({ x: p.x, y: p.y + 1, z: p.z });
+    }
+    for (const c of sources) {
+      let cls = [];
+      try {
+        cls = dim.getEntities({ type: "decayed:cluster", location: c, maxDistance: r + 6 });
+      } catch {
+        continue;
+      }
+      for (const cl of cls) {
+        if (!cl?.isValid || consumed.has(cl)) continue;
+        const p = cl.location, dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z;
+        if (dx * dx + dy * dy + dz * dz > r2) continue;
+        consumed.add(cl);
+        applyGrowth(storm, 1);
+        procAdd2(storm, 1);
+        try {
+          cl.remove();
+        } catch {
+        }
+      }
+    }
+  }
+}
+var passiveT = 0;
+function passiveEvolutionTick(mainStorm) {
+  if (!mainStorm?.isValid || mainStorm.typeId !== "minecraft:ender_dragon" || !hasFam(mainStorm, "main_wither_storm")) return;
+  snapOnVariantChange(mainStorm);
+  const s = skin(mainStorm);
+  if (s !== 1 && s !== 3) return;
+  passiveT++;
+  if (passiveT < DRAGON_PASSIVE_INTERVAL) return;
+  passiveT = 0;
+  applyGrowth(mainStorm, 2);
+}
+function tickDevourDamageVortex(storm) {
+  if (!storm?.isValid || storm.typeId !== "minecraft:ender_dragon" || !hasFam(storm, "main_wither_storm")) return;
+  const s = skin(storm);
+  const prevSkin = sbGet2(storm, O_PS);
+  if (prevSkin !== s) {
+    sbSet2(storm, O_PS, s);
+    sbSet2(storm, O_DL, 0);
+  }
+  let h;
+  try {
+    h = storm.getComponent("minecraft:health");
+  } catch {
+    return;
+  }
+  let cur = 0, max = 0;
+  try {
+    cur = h.currentValue ?? 0;
+  } catch {
+    cur = 0;
+  }
+  try {
+    max = h.effectiveMax ?? 0;
+  } catch {
+    max = 0;
+  }
+  if (!max) try {
+    max = h.defaultValue ?? 0;
+  } catch {
+    max = 0;
+  }
+  if (!max) max = 1e3;
+  const dmgPct = clamp01(1 - cur / max);
+  let lvl = sbGet2(storm, O_DL) | 0;
+  while (lvl < 5 && dmgPct >= VORTEX_PCT[lvl]) {
+    lvl++;
+    sbSet2(storm, O_DL, lvl);
+    try {
+      storm.addTag(`vortex:l${lvl}`);
+    } catch {
+    }
+    fire(storm, VORTEX_EV[lvl - 1]);
+  }
+}
 
-`+De()).button("\xA7fEdit: Basic\xA7r",A("textures/guide/basic")).button("\xA7fEdit: Advanced (AI)\xA7r",A("textures/guide/advanced")).button("\xA7cReset Beam Overrides\xA7r",A("textures/guide/reset")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===3)return ir(e);if(r.selection===0)return Fm(e);if(r.selection===1)return Vm(e);if(r.selection===2)return d.resetPrefix("beam."),Vt(e)}).catch(()=>{})}function Fm(e){let t={maxDistance:60,tickInterval:2,coneDeg:15,shortTicks:4,longTicks:6,baseRadius:1,soundRadius:40};new Q().title("\xA7bBeam Config \u2014 Basic\xA7r").slider("Max Beam Distance (blocks)",10,140,1,f("beam.max_distance",t.maxDistance)).slider("Tick Interval (lower=faster, heavier)",1,10,1,f("beam.tick_interval",t.tickInterval)).slider("Cone Angle (degrees)",5,45,1,f("beam.cone_deg",t.coneDeg)).slider("Break Block After (single) ticks",2,10,1,f("beam.short_ticks",t.shortTicks)).slider("Break Cluster After ticks",3,18,1,f("beam.long_ticks",t.longTicks)).slider("Base Destroy Radius",0,3,1,f("beam.base_radius",t.baseRadius)).slider("Activation Sound Radius",5,120,1,f("beam.sound_radius",t.soundRadius)).show(e).then(r=>{if(r.canceled)return Vt(e);let n=r.formValues;d.set("beam.max_distance",Math.floor(n[0])),d.set("beam.tick_interval",Math.floor(n[1])),d.set("beam.cone_deg",Math.floor(n[2])),d.set("beam.short_ticks",Math.floor(n[3])),d.set("beam.long_ticks",Math.floor(n[4])),d.set("beam.base_radius",Math.floor(n[5])),d.set("beam.sound_radius",Math.floor(n[6])),Vt(e)}).catch(()=>Vt(e))}function Vm(e){let t={pullAgg:.7,pullDef:-.8,pullSiege:.4,siegeRadius:2};new Q().title("\xA7bBeam Config \u2014 Advanced (AI)\xA7r").slider("Aggressive Pull Strength",.1,1.5,.05,f("beam.pull_aggressive",t.pullAgg)).slider("Defensive Repulse Strength (negative pushes away)",-1.5,-.1,.05,f("beam.pull_defensive",t.pullDef)).slider("Siege Pull Strength",.1,1.2,.05,f("beam.pull_siege",t.pullSiege)).slider("Siege Destroy Radius",1,4,1,f("beam.siege_radius",t.siegeRadius)).show(e).then(r=>{if(r.canceled)return Vt(e);let n=r.formValues;d.set("beam.pull_aggressive",Number(n[0])),d.set("beam.pull_defensive",Number(n[1])),d.set("beam.pull_siege",Number(n[2])),d.set("beam.siege_radius",Math.floor(n[3])),Vt(e)}).catch(()=>Vt(e))}function Ht(e){new Te().title("\xA7dCluster Pull (Vortex)\xA7r").body(`\xA7fWhat it does\xA7r
-Pulls \xA7esheared clusters\xA7r into the storm core with a spiral + collapse.
-Near the core it switches to a singularity:
-\u2022 very close = eaten (remove)
-\u2022 close = hyper-gravity (hard collapse)
+// src/ticking/WitherStormTick_modular.js
+var overworld2;
+system26.run(() => {
+  overworld2 = world24.getDimension("overworld");
+});
+var TICK_INTERVAL = 3;
+var EXPECTED = TICK_INTERVAL * 50;
+var LAG = EXPECTED + 25;
+var TEN_MIN = 10 * 60 * 1e3;
+var last = Date.now();
+var cachedMain = null;
+var hasFam2 = (e, f) => {
+  try {
+    const c = e.getComponent("minecraft:type_family");
+    return !!c?.hasTypeFamily?.(f);
+  } catch {
+    return false;
+  }
+};
+system26.runInterval(() => {
+  const now = Date.now(), dt = now - last;
+  last = now;
+  if (!cachedMain || !cachedMain.isValid) cachedMain = (cache.dragons || []).find((d) => hasFam2(d, "main_wither_storm")) || null;
+  const main = cachedMain;
+  if (main?.isValid) try {
+    StormAI.update(main);
+  } catch {
+  }
+  const storms2 = (() => {
+    try {
+      return (cache.dragons || []).filter((d) => d?.isValid && hasFam2(d, "main_wither_storm"));
+    } catch {
+      return [];
+    }
+  })();
+  consumeClustersForMainStorm(storms2);
+  if (main?.isValid) {
+    tickDevourDamageVortex(main);
+    passiveEvolutionTick(main);
+  }
+  try {
+    const splitted = (cache.dragons || []).filter((d) => d?.isValid && d.hasTag("splitted"));
+    const L = cache.s_l2 || [], R2 = cache.s_r2 || [], D = cache.directionHelpers || [];
+    for (const dr of splitted) {
+      const dim = dr.dimension, axes = caretAxesFromForward(dr.getViewDirection()), loc = dr.location;
+      const face = add(loc, scale(axes.forward, 500));
+      const l = add(loc, add(scale(axes.right, -25), scale(axes.up, -13)));
+      const r = add(loc, add(scale(axes.right, 25), scale(axes.up, -13)));
+      const d = add(loc, add(scale(axes.up, 90), scale(axes.forward, 50)));
+      for (const e of L) if (e?.isValid && e.dimension.id === dim.id) e.teleport(l, { facingLocation: face });
+      for (const e of R2) if (e?.isValid && e.dimension.id === dim.id) e.teleport(r, { facingLocation: face });
+      for (const e of D) if (e?.isValid && e.dimension.id === dim.id) e.teleport(d, { facingLocation: face });
+    }
+  } catch {
+  }
+}, TICK_INTERVAL);
 
-\xA7fCurrent values\xA7r
-`+$m()+`
+// src/ticking/CommandedWitherTick.js
+import { system as system27, world as world25 } from "@minecraft/server";
+var SB3;
+system27.run(() => {
+  SB3 = world25.scoreboard;
+});
+var O_SG = "ws_sg";
+var O_SV = "ws_sv";
+var O_PTS = "ws_pts";
+var obj3 = (n3) => {
+  let o = SB3.getObjective(n3);
+  if (!o) try {
+    o = SB3.addObjective(n3, n3);
+  } catch {
+  }
+  return o;
+};
+var get = (e, n3) => {
+  const o = obj3(n3);
+  if (!o || !e) return 0;
+  try {
+    return (o.getScore(e) ?? 0) | 0;
+  } catch {
+    return 0;
+  }
+};
+var set = (e, n3, v) => {
+  const o = obj3(n3);
+  if (!o || !e) return;
+  try {
+    o.setScore(e, v | 0);
+  } catch {
+  }
+};
+var CFG = { TICK: 2, SCAN_R: 10, ABSORB_R: 4, ABSORB_Y: 14, MAX_ABSORB: 20, REQUIRE_SHEARED: false, STRICT_SHEARED_VALUE: true, DESTROYER_PTS: 900, V1: { AMULET_ID: "decayed:amulet", ITEM_SCAN_D: 160, TARGET_CACHE: 20, MAX_D: 120, STOP_D: 20, MOVE: 1, HOVER_Y: 6, TURN: 0.04 } };
+var clamp7 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+var distSq3 = (a, b3) => {
+  const dx = a.x - b3.x, dy = a.y - b3.y, dz = a.z - b3.z;
+  return dx * dx + dy * dy + dz * dz;
+};
+var yawTo = (a, b3) => Math.atan2(-(b3.x - a.x), b3.z - a.z) * 180 / Math.PI;
+var yawDiff = (t, c) => (t - c + 540) % 360 - 180;
+var stepYaw = (c, t, s) => {
+  const d = yawDiff(t, c);
+  return (c + (Math.abs(d) < s ? d : Math.sign(d) * s) + 360) % 360;
+};
+var getMarkOnly = (e) => {
+  try {
+    return e.getComponent("minecraft:mark_variant")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var getMarkVariant2 = (e) => {
+  try {
+    return e.getComponent("minecraft:mark_variant")?.value ?? e.getComponent("minecraft:variant")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var isSpec = (p) => {
+  try {
+    return p.getGameMode?.() === "spectator";
+  } catch {
+    return false;
+  }
+};
+var STAGES_RAW = [
+  [2, "decayed:stage0.1"],
+  [4, "decayed:stage0.2"],
+  [6, "decayed:stage0.3"],
+  [8, "decayed:stage0.4"],
+  [12, "decayed:stage0.5"],
+  [18, "decayed:stage0.6"],
+  [20, "decayed:stage0.7"],
+  [22, "decayed:stage0.8"],
+  [24, "decayed:stage0.9"],
+  [30, "decayed:stage1.0"],
+  [52, "decayed:stage1.0_covered1"],
+  [53, "decayed:stage1.0_covered2"],
+  [54, "decayed:stage1.0_covered3"],
+  [55, "decayed:stage1.0_covered4"],
+  [57, "decayed:stage1.1"],
+  [62, "decayed:stage1.2"],
+  [74, "decayed:stage1.3"],
+  [84, "decayed:stage1.4"],
+  [99, "decayed:stage1.5"],
+  [150, "decayed:stage1.6"],
+  [157, "decayed:stage1.7"],
+  [171, "decayed:stage1.8"],
+  [179, "decayed:stage1.9"],
+  [193, "decayed:stage2.0"],
+  [200, "decayed:stage2.1"],
+  [206, "decayed:stage2.2"],
+  [211, "decayed:stage2.3"],
+  [216, "decayed:stage2.4"],
+  [220, "decayed:stage2.5"],
+  [224, "decayed:stage2.6"],
+  [229, "decayed:stage2.7"],
+  [233, "decayed:stage2.8"],
+  [237, "decayed:stage2.8"],
+  [241, "decayed:stage2.9"],
+  [246, "decayed:stage3.0"],
+  [249, "decayed:stage3.1"],
+  [302, "decayed:stage3.2"],
+  [352, "decayed:stage3.3"],
+  [420, "decayed:stage3.4"],
+  [476, "decayed:stage3.5"],
+  [532, "decayed:stage3.6"],
+  [588, "decayed:stage3.7"],
+  [642, "decayed:stage3.8"],
+  [698, "decayed:stage3.8"],
+  [738, "decayed:stage3.9"],
+  [CFG.DESTROYER_PTS, "decayed:destroyer_stage"]
+];
+var STAGES = [];
+for (const [l, ev] of STAGES_RAW) if (!STAGES.length || STAGES[STAGES.length - 1][1] !== ev) STAGES.push([l, ev]);
+var DEST_L = STAGES[STAGES.length - 1][0];
+var DEST_EV = STAGES[STAGES.length - 1][1];
+var lastEventFromGrowth = (g) => {
+  let last3 = null;
+  for (const [l, ev] of STAGES) {
+    if (g >= l) last3 = ev;
+    else break;
+  }
+  return last3;
+};
+var maxLimitForEvent = (ev) => {
+  let best = 0;
+  for (const [l, e] of STAGES) if (e === ev && l > best) best = l;
+  return best || 0;
+};
+var stageIdxFromEvent = (ev) => {
+  if (!ev) return 0;
+  if (ev === DEST_EV) return 40;
+  const m = /^decayed:stage(\d+)\.(\d+)$/.exec(ev);
+  if (m) return parseInt(m[1], 10) * 10 + parseInt(m[2], 10) | 0;
+  if (/^decayed:stage1\.0_covered\d+$/.test(ev)) return 10;
+  return 0;
+};
+var stageIdxFromMarkVariant = (mv, pts) => {
+  if (mv >= 0 && mv <= 39) return mv | 0;
+  if (mv >= 101 && mv <= 104) return 10;
+  if (mv >= 40 && pts >= DEST_L) return 40;
+  return -1;
+};
+var eventFromMarkVariant = (mv) => {
+  if (mv >= 101 && mv <= 104) return `decayed:stage1.0_covered${mv - 100}`;
+  if (mv >= 1 && mv <= 39) {
+    const major = mv / 10 | 0, minor = mv % 10;
+    return `decayed:stage${major}.${minor}`;
+  }
+  return null;
+};
+var fireEvent = (e, ev) => {
+  if (!e || !ev) return;
+  try {
+    e.triggerEvent(ev);
+    return;
+  } catch {
+  }
+  try {
+    e.runCommand?.(`event entity @s ${ev}`);
+  } catch {
+  }
+};
+var isSheared = (e) => {
+  if (!CFG.REQUIRE_SHEARED) return true;
+  let c = null;
+  try {
+    c = e.getComponent("minecraft:is_sheared");
+  } catch {
+  }
+  if (!c) return false;
+  if (typeof c.value === "boolean") return c.value === true;
+  if (typeof c.isSheared === "boolean") return c.isSheared === true;
+  return CFG.STRICT_SHEARED_VALUE ? false : true;
+};
+var mismatch = /* @__PURE__ */ new Map();
+var stageQ = /* @__PURE__ */ new Map();
+var qState = (id, sg) => {
+  let s = stageQ.get(id);
+  if (!s) {
+    s = { q: [], maxL: sg | 0 };
+    stageQ.set(id, s);
+  }
+  return s;
+};
+var qPush = (s, l, ev) => {
+  if (l <= s.maxL) return;
+  const q = s.q;
+  if (q.length && q[q.length - 1].ev === ev) {
+    s.maxL = l;
+    return;
+  }
+  q.push({ l, ev });
+  s.maxL = l;
+};
+var pumpStage = (w) => {
+  const s = stageQ.get(w.id);
+  if (!s) return;
+  const it = s.q.shift();
+  if (!it) {
+    stageQ.delete(w.id);
+    return;
+  }
+  if (it.ev === DEST_EV && get(w, O_PTS) < DEST_L) {
+    stageQ.delete(w.id);
+    return;
+  }
+  fireEvent(w, it.ev);
+  const sg = get(w, O_SG);
+  if (it.l > sg) set(w, O_SG, it.l);
+  const pts = get(w, O_PTS);
+  if (it.l > pts) set(w, O_PTS, it.l);
+  if (!s.q.length) stageQ.delete(w.id);
+};
+function syncFromMarkVariant(w) {
+  const mv = getMarkVariant2(w), prev = get(w, O_SV);
+  if (mv === prev) return;
+  set(w, O_SV, mv);
+  const pts = get(w, O_PTS);
+  if (mv >= 40 && pts < DEST_L) {
+    mismatch.delete(w.id);
+    return;
+  }
+  const ev = eventFromMarkVariant(mv);
+  if (!ev) {
+    mismatch.delete(w.id);
+    return;
+  }
+  const lim = maxLimitForEvent(ev);
+  const sg = get(w, O_SG);
+  if (lim > sg) set(w, O_SG, lim);
+  if (lim > pts) set(w, O_PTS, lim);
+  stageQ.delete(w.id);
+  mismatch.delete(w.id);
+}
+function correctOneBehind(w) {
+  const sg = get(w, O_SG), pts = get(w, O_PTS);
+  const expected = lastEventFromGrowth(sg);
+  if (!expected) {
+    mismatch.delete(w.id);
+    return;
+  }
+  const mv = getMarkVariant2(w);
+  const expectedIdx = stageIdxFromEvent(expected);
+  const visualIdx = stageIdxFromMarkVariant(mv, pts);
+  const diff = expectedIdx - visualIdx;
+  if (diff <= 0 || diff > 1) {
+    mismatch.delete(w.id);
+    return;
+  }
+  const t = (mismatch.get(w.id) ?? 0) + 1;
+  if (t >= 2) {
+    fireEvent(w, expected);
+    mismatch.delete(w.id);
+  } else mismatch.set(w.id, t);
+}
+function queueFromPts(w) {
+  let pts = get(w, O_PTS), sg = get(w, O_SG);
+  if (pts < sg) {
+    set(w, O_PTS, sg);
+    pts = sg;
+  }
+  const s = qState(w.id, sg);
+  for (const [l, ev] of STAGES) {
+    if (l <= sg) continue;
+    if (l <= pts) qPush(s, l, ev);
+    else break;
+  }
+  if (!s.q.length) stageQ.delete(w.id);
+}
+function feedCommanded(w, points = 1) {
+  points = Math.max(1, points | 0);
+  const prevPts = get(w, O_PTS), nextPts = prevPts + points;
+  set(w, O_PTS, nextPts);
+  if (prevPts < DEST_L && nextPts >= DEST_L) {
+    try {
+      w.dimension.spawnEntity("decayed:wither_storm", w.location);
+    } catch {
+    }
+  }
+  queueFromPts(w);
+}
+function getNearbyClusters(dim, center) {
+  const r = CFG.SCAN_R, r2 = r * r, cached = cache.shakingClusters;
+  if (cached?.length) {
+    const out = [];
+    for (const c of cached) {
+      if (!c?.isValid) continue;
+      if (c.dimension !== dim && c.dimension?.id !== dim.id) continue;
+      const p = c.location, dx = p.x - center.x, dy = p.y - center.y, dz = p.z - center.z;
+      if (dx * dx + dy * dy + dz * dz <= r2) out.push(c);
+    }
+    return out;
+  }
+  try {
+    return dim.getEntities({ type: "decayed:cluster", location: center, maxDistance: r });
+  } catch {
+    return [];
+  }
+}
+function absorbClusters(w) {
+  const dim = w.dimension, c = { x: w.location.x, y: w.location.y - 0.5, z: w.location.z }, r2 = CFG.ABSORB_R * CFG.ABSORB_R;
+  const list = getNearbyClusters(dim, c);
+  if (!list.length) return;
+  let eaten = 0;
+  for (const cl of list) {
+    if (!cl?.isValid) continue;
+    if (!isSheared(cl)) continue;
+    const p = cl.location, dx = c.x - p.x, dy = c.y - p.y, dz = c.z - p.z;
+    if (dx * dx + dz * dz > r2 || Math.abs(dy) > CFG.ABSORB_Y) continue;
+    let ok7 = false;
+    try {
+      cl.remove();
+      ok7 = true;
+    } catch {
+    }
+    if (!ok7) try {
+      cl.runCommand?.("kill @s");
+      ok7 = true;
+    } catch {
+    }
+    if (ok7) {
+      feedCommanded(w, 1);
+      if (++eaten >= CFG.MAX_ABSORB) return;
+    }
+  }
+}
+function fallbackCommanded() {
+  const out = [];
+  for (const id of ["overworld", "nether", "the_end"]) {
+    try {
+      out.push(...world25.getDimension(id).getEntities({ type: "decayed:commanded_wither" }));
+    } catch {
+    }
+  }
+  return out;
+}
+var targetCache = /* @__PURE__ */ new Map();
+var playerHasAmulet = (p) => {
+  try {
+    const inv = p.getComponent("inventory")?.container;
+    if (!inv) return false;
+    for (let i3 = 0, s = inv.size ?? 0; i3 < s; i3++) {
+      const it = inv.getItem(i3);
+      if (it?.typeId === CFG.V1.AMULET_ID) return true;
+    }
+  } catch {
+  }
+  return false;
+};
+var isAmuletItemEntity = (e) => {
+  if (!e?.isValid) return false;
+  try {
+    const st = e.getComponent("item")?.itemStack;
+    if (st?.typeId === CFG.V1.AMULET_ID) return true;
+  } catch {
+  }
+  try {
+    const tag = e.getComponent("nameable")?.nameTag;
+    if (tag && tag.trim() === "Amulet") return true;
+  } catch {
+  }
+  try {
+    const st = e.getComponent("minecraft:item")?.itemStack;
+    if (st?.typeId === CFG.V1.AMULET_ID) return true;
+  } catch {
+  }
+  return false;
+};
+var resolveCached = (m, resolver) => {
+  const now = system27.currentTick, id = m.id, c = targetCache.get(id);
+  if (c && now - c.t < CFG.V1.TARGET_CACHE) {
+    const r2 = c.r;
+    if (r2?.entity?.isValid) return r2;
+  }
+  const r = resolver(m);
+  targetCache.set(id, { t: now, r });
+  return r;
+};
+function findNearestPlayer(e) {
+  let ps = cache.players || [];
+  if (!ps.length) try {
+    ps = world25.getAllPlayers();
+  } catch {
+    ps = [];
+  }
+  if (!ps.length) return null;
+  const loc = e.location;
+  let best = null, bd = 1e30;
+  for (const p of ps) {
+    if (!p?.isValid || isSpec(p)) continue;
+    const d24 = distSq3(loc, p.location);
+    if (d24 < bd) {
+      bd = d24;
+      best = p;
+    }
+  }
+  return best ? { entity: best, distSq: bd } : null;
+}
+function findStormTarget(w) {
+  let ps = cache.players || [];
+  if (!ps.length) try {
+    ps = world25.getAllPlayers();
+  } catch {
+    ps = [];
+  }
+  const dim = w.dimension;
+  if (!dim) return null;
+  const wl = w.location;
+  let best = null;
+  for (const p of ps) {
+    if (!p?.isValid || isSpec(p)) continue;
+    if (p.dimension !== dim && p.dimension?.id !== dim.id) continue;
+    if (!playerHasAmulet(p)) continue;
+    const d24 = distSq3(wl, p.location);
+    if (!best || d24 < best.distSq) best = { entity: p, distSq: d24 };
+  }
+  if (!best) {
+    const md = CFG.V1.ITEM_SCAN_D;
+    let items = [];
+    try {
+      items = items.concat(dim.getEntities({ type: "item", location: wl, maxDistance: md }) || []);
+    } catch {
+    }
+    try {
+      items = items.concat(dim.getEntities({ type: "minecraft:item", location: wl, maxDistance: md }) || []);
+    } catch {
+    }
+    const seen = /* @__PURE__ */ new Set();
+    for (const it of items) {
+      if (!it?.isValid || seen.has(it.id)) continue;
+      seen.add(it.id);
+      if (!isAmuletItemEntity(it)) continue;
+      const d24 = distSq3(wl, it.location);
+      if (!best || d24 < best.distSq) best = { entity: it, distSq: d24 };
+    }
+  }
+  return best || findNearestPlayer(w);
+}
+function v1Move(w) {
+  const c = CFG.V1, info = resolveCached(w, findStormTarget);
+  if (!info) return;
+  const target = info.entity, m = w.location, t = target.location;
+  const rot = w.getRotation?.() ?? { x: 0, y: 0 };
+  const pitch = rot.x, curYaw = rot.y;
+  const dx = t.x - m.x, dz = t.z - m.z;
+  const distXZ = Math.sqrt(dx * dx + dz * dz);
+  if (distXZ < 0.01) return;
+  const faceYaw = yawTo(m, t);
+  const yaw = stepYaw(curYaw, faceYaw, clamp7(c.TURN * CFG.TICK * 45, 4, 28));
+  const dy = t.y + c.HOVER_Y - m.y;
+  const my = clamp7(dy * 0.05, -0.35, 0.35);
+  if (distXZ <= c.STOP_D) {
+    const my2 = clamp7(dy * 0.03, -0.18, 0.18);
+    try {
+      w.teleport({ x: m.x, y: m.y + my2, z: m.z }, { rotation: { x: pitch, y: yaw }, keepVelocity: false, checkForBlocks: false });
+    } catch {
+    }
+    return;
+  }
+  const ln = Math.hypot(dx, dz) || 1, vx = dx / ln, vz = dz / ln;
+  let sp = c.MOVE * CFG.TICK * clamp7((distXZ - c.STOP_D) / 28, 0.2, 1);
+  sp = Math.min(sp, Math.max(0, distXZ - c.STOP_D));
+  try {
+    w.teleport({ x: m.x + vx * sp, y: m.y + my, z: m.z + vz * sp }, { rotation: { x: pitch, y: yaw }, keepVelocity: false, checkForBlocks: false });
+  } catch {
+  }
+}
+system27.runInterval(() => {
+  let ws = cache.commandedWithers?.length ? cache.commandedWithers : fallbackCommanded();
+  if (!ws?.length) return;
+  for (const w of ws) {
+    if (!w?.isValid) continue;
+    syncFromMarkVariant(w);
+    correctOneBehind(w);
+    try {
+      StormAI.update(w);
+    } catch {
+    }
+    const mv = getMarkOnly(w);
+    if (mv > 38) {
+      targetCache.delete(w.id);
+    } else if (mv > 1) try {
+      v1Move(w);
+    } catch {
+    }
+    absorbClusters(w);
+    queueFromPts(w);
+    pumpStage(w);
+  }
+  if (targetCache.size > 256 && system27.currentTick % 200 === 0) targetCache.clear();
+}, CFG.TICK);
 
-`+De()).button("\xA7fEdit: Basic\xA7r",A("textures/guide/basic")).button("\xA7fEdit: Advanced\xA7r",A("textures/guide/advanced")).button("\xA7cReset ClusterPull Overrides\xA7r",A("textures/guide/reset")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===3)return ir(e);if(r.selection===0)return Hm(e);if(r.selection===1)return Um(e);if(r.selection===2)return d.resetPrefix("clusterPull."),Ht(e)}).catch(()=>{})}function Hm(e){new Q().title("\xA7dCluster Pull \u2014 Basic\xA7r").slider("Max pull distance",16,400,1,f("clusterPull.max_distance",140)).slider("Base pull",.05,3,.05,f("clusterPull.base_pull",.6)).slider("Max pull clamp",.05,4,.05,f("clusterPull.max_pull",.8)).slider("Beam pull (tag: beam)",0,4,.01,f("clusterPull.beam_pull",.09)).slider("Dragon mult (skin 1/3)",.1,10,.1,f("clusterPull.dragon_mult",4)).slider("Default mult",.1,10,.1,f("clusterPull.default_mult",1)).slider("Cache interval (ticks)",1,80,1,f("clusterPull.cache_interval",8)).slider("Main interval (ticks)",1,20,1,f("clusterPull.main_interval",3)).slider("Event horizon dist (remove)",.5,10,.1,f("clusterPull.event_horizon",2.5)).show(e).then(t=>{if(t.canceled)return Ht(e);let r=t.formValues;d.set("clusterPull.max_distance",Math.floor(r[0])),d.set("clusterPull.base_pull",Number(r[1])),d.set("clusterPull.max_pull",Number(r[2])),d.set("clusterPull.beam_pull",Number(r[3])),d.set("clusterPull.dragon_mult",Number(r[4])),d.set("clusterPull.default_mult",Number(r[5])),d.set("clusterPull.cache_interval",Math.floor(r[6])),d.set("clusterPull.main_interval",Math.floor(r[7])),d.set("clusterPull.event_horizon",Number(r[8])),Ht(e)}).catch(()=>Ht(e))}function Um(e){new Q().title("\xA7dCluster Pull \u2014 Advanced\xA7r").slider("Far radius (wide orbit)",1,60,.5,f("clusterPull.far_radius",5)).slider("Inner radius",.5,40,.5,f("clusterPull.inner_radius",2)).slider("Collapse radius",.5,40,.5,f("clusterPull.collapse_radius",3)).slider("Collapse range",1,120,1,f("clusterPull.collapse_range",10)).slider("Vertical base",0,1,.01,f("clusterPull.vertical_base",.05)).slider("Vertical max UP",-2,2,.01,f("clusterPull.vert_max_up",.05)).slider("Vertical max DOWN",-6,1,.01,f("clusterPull.vert_max_down",-.22)).slider("Vertical smoothing",0,1,.01,f("clusterPull.vert_smooth",.12)).slider("Hyper start (boost begins)",1,40,.5,f("clusterPull.hyper_start",8)).slider("Hyper orbit-kill (straight in)",.5,30,.5,f("clusterPull.hyper_orbit_kill",5)).slider("Hyper pull mult",.1,10,.1,f("clusterPull.hyper_pull_mult",1.5)).slider("Hyper vertical mult",.1,10,.1,f("clusterPull.hyper_vert_mult",1.5)).slider("Hyper extra pull mult (very close)",.1,12,.1,f("clusterPull.hyper_extra_pull_mult",1.8)).show(e).then(t=>{if(t.canceled)return Ht(e);let r=t.formValues,n=Number(r[5]),o=Number(r[6]);o>n&&(o=n-.01),d.set("clusterPull.far_radius",Number(r[0])),d.set("clusterPull.inner_radius",Number(r[1])),d.set("clusterPull.collapse_radius",Number(r[2])),d.set("clusterPull.collapse_range",Math.floor(r[3])),d.set("clusterPull.vertical_base",Number(r[4])),d.set("clusterPull.vert_max_up",n),d.set("clusterPull.vert_max_down",o),d.set("clusterPull.vert_smooth",Number(r[7])),d.set("clusterPull.hyper_start",Number(r[8])),d.set("clusterPull.hyper_orbit_kill",Number(r[9])),d.set("clusterPull.hyper_pull_mult",Number(r[10])),d.set("clusterPull.hyper_vert_mult",Number(r[11])),d.set("clusterPull.hyper_extra_pull_mult",Number(r[12])),Ht(e)}).catch(()=>Ht(e))}function Ut(e){new Te().title("\xA7cTentacles (Shockwaves)\xA7r").body(`\xA7fWhat it does\xA7r
-Creates rotating attack zones around the Wither Storm and triggers a tentacle shockwave when a player enters a zone.
+// src/systems/sickness.js
+import { world as world26, system as system28 } from "@minecraft/server";
+var R = 15;
+var INTERVAL = 10;
+var DUR = 200;
+var REFRESH = 80;
+var AMP = 2;
+var EFFECT = "minecraft:health_boost";
+var EV_IN = "decayed:decay";
+var EV_OUT = "decayed:decay_out";
+var IGNORE_VARIANTS = /* @__PURE__ */ new Set([0, 13, 14, 15]);
+var inAura = /* @__PURE__ */ new Map();
+var ok3 = (e) => {
+  try {
+    return typeof e?.isValid === "function" ? e.isValid : !!e?.isValid;
+  } catch {
+    return false;
+  }
+};
+var skin2 = (e) => {
+  try {
+    return e.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var variant2 = (e) => {
+  try {
+    return e.getComponent("minecraft:variant")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var hasFam3 = (e, f) => {
+  try {
+    return !!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(f);
+  } catch {
+    return false;
+  }
+};
+var living = (e) => {
+  try {
+    return !!e.getComponent("minecraft:health");
+  } catch {
+    return false;
+  }
+};
+function isStormDragon(d) {
+  if (!ok3(d) || d.typeId !== "minecraft:ender_dragon") return false;
+  const v = variant2(d);
+  if (IGNORE_VARIANTS.has(v)) return false;
+  const s = skin2(d);
+  if (s === 10) return false;
+  if (d.hasTag?.("s_l") || d.hasTag?.("s_r")) return true;
+  if (s === 1 || s === 3) return true;
+  return hasFam3(d, "main_wither_storm");
+}
+function storms() {
+  const out = [];
+  for (const d of cache.dragons || []) if (isStormDragon(d)) out.push(d);
+  for (const w of cache.commandedWithers || []) if (ok3(w)) out.push(w);
+  return out;
+}
+function applyIn(e) {
+  try {
+    e.addEffect(EFFECT, DUR, { amplifier: AMP, showParticles: false });
+  } catch {
+  }
+  try {
+    e.triggerEvent(EV_IN);
+  } catch {
+  }
+}
+function applyRefresh(e) {
+  try {
+    e.addEffect(EFFECT, DUR, { amplifier: AMP, showParticles: false });
+  } catch {
+  }
+}
+function applyOut(e) {
+  try {
+    e.removeEffect(EFFECT);
+  } catch {
+  }
+  try {
+    e.triggerEvent(EV_OUT);
+  } catch {
+  }
+}
+system28.runInterval(() => {
+  const ss = storms();
+  const now = system28.currentTick || 0;
+  if (!ss.length) {
+    for (const [id, st] of inAura) {
+      if (ok3(st.e)) applyOut(st.e);
+      inAura.delete(id);
+    }
+    return;
+  }
+  const stormIds = new Set(ss.map((s) => s.id));
+  const seen = /* @__PURE__ */ new Map();
+  for (const s of ss) {
+    if (!ok3(s)) continue;
+    const dim = s.dimension;
+    let list = [];
+    try {
+      list = dim.getEntities({ location: s.location, maxDistance: R, excludeTypes: ["minecraft:player"] });
+    } catch {
+      try {
+        list = dim.getEntities({ location: s.location, maxDistance: R });
+      } catch {
+        continue;
+      }
+    }
+    for (const e of list) {
+      if (!ok3(e)) continue;
+      if (e.typeId === "minecraft:player") continue;
+      if (stormIds.has(e.id)) continue;
+      if (!living(e)) continue;
+      seen.set(e.id, e);
+    }
+  }
+  for (const [id, e] of seen) {
+    const st = inAura.get(id);
+    if (!st) {
+      applyIn(e);
+      inAura.set(id, { e, next: now + REFRESH });
+    } else {
+      st.e = e;
+      if (now >= st.next) {
+        applyRefresh(e);
+        st.next = now + REFRESH;
+      }
+    }
+  }
+  for (const [id, st] of inAura) {
+    if (seen.has(id)) continue;
+    if (ok3(st.e)) applyOut(st.e);
+    inAura.delete(id);
+  }
+}, INTERVAL);
+var T = 0;
+system28.runInterval(() => T++, 1);
+var biteState = /* @__PURE__ */ new Map();
+var STOP_AFTER_NO_HIT = 16;
+var isStormAttacker = (a) => {
+  if (!ok3(a)) return false;
+  if (a.typeId === "decayed:storm_head") return true;
+  if (a.typeId === "decayed:commanded_wither") return true;
+  if (a.typeId === "minecraft:ender_dragon" && getSkinId3(a) === 10) return true;
+  return false;
+};
+var fireEvt = (e, name) => {
+  try {
+    e.triggerEvent(name);
+  } catch {
+  }
+};
+world26.afterEvents.entityHurt.subscribe((ev) => {
+  const v = ev.hurtEntity;
+  if (!ok3(v)) return;
+  if (hasFamily4(v, "wither_storm")) return;
+  const src = ev.damageSource;
+  if (!src) return;
+  if (String(src.cause) !== "wither") return;
+  const a = src.damagingEntity;
+  if (!isStormAttacker(a)) return;
+  let st = biteState.get(a.id);
+  if (!st) {
+    st = { e: a, active: false, lastHit: T };
+    biteState.set(a.id, st);
+  }
+  st.e = a;
+  st.lastHit = T;
+  if (!st.active) {
+    st.active = true;
+    fireEvt(a, "storm_bite");
+  }
+});
+system28.runInterval(() => {
+  for (const [id, st] of biteState) {
+    const e = st.e;
+    if (!ok3(e)) {
+      biteState.delete(id);
+      continue;
+    }
+    if (st.active && T - st.lastHit > STOP_AFTER_NO_HIT) {
+      st.active = false;
+      fireEvt(e, "storm_bite_off");
+    }
+  }
+}, 1);
+var IGNORED3 = /* @__PURE__ */ new Set(["minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", "minecraft:fire", "minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame"]);
+var clamp8 = (n3, a, b3) => n3 < a ? a : n3 > b3 ? b3 : n3;
+var clampInt2 = (n3, a, b3) => Math.floor(clamp8(n3, a, b3));
+var getSkinId3 = (e) => {
+  try {
+    return e.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var hasFamily4 = (e, f) => {
+  try {
+    return e.getComponent("minecraft:type_family")?.hasTypeFamily(f);
+  } catch {
+    return false;
+  }
+};
+var isSheared2 = (e) => {
+  try {
+    const c = e.getComponent?.("minecraft:is_sheared");
+    return !!c && (c.value === void 0 ? true : !!c.value);
+  } catch {
+    return false;
+  }
+};
+var DEF3 = { rate_blind: 8, rad_blind: 40, rate_rage: 4, rad_rage: 30, interval: 2, displayChance: 0.15, minHeads: 3 };
+var cfg4 = { rb: DEF3.rate_blind, ab: DEF3.rad_blind, rr: DEF3.rate_rage, ar: DEF3.rad_rage, iv: DEF3.interval, dc: DEF3.displayChance, mh: DEF3.minHeads };
+function reload3() {
+  cfg4.rb = clampInt2(Config.get("beam.vortex.rate_blind", DEF3.rate_blind), 0, 160);
+  cfg4.ab = clampInt2(Config.get("beam.vortex.rad_blind", DEF3.rad_blind), 4, 128);
+  cfg4.rr = clampInt2(Config.get("beam.vortex.rate_rage", DEF3.rate_rage), 0, 160);
+  cfg4.ar = clampInt2(Config.get("beam.vortex.rad_rage", DEF3.rad_rage), 4, 128);
+  cfg4.iv = clampInt2(Config.get("beam.vortex.interval", DEF3.interval), 1, 40);
+  cfg4.dc = clamp8(Config.get("beam.vortex.display_chance", DEF3.displayChance), 0, 1);
+  cfg4.mh = clampInt2(Config.get("beam.vortex.min_heads", DEF3.minHeads), 1, 12);
+}
+reload3();
+system28.runInterval(reload3, 40);
+var wasAllBlindByDim = /* @__PURE__ */ new Map();
+function runVortex2(dim, center, vRate, vRad, focus = null) {
+  for (let i3 = 0; i3 < vRate; i3++) {
+    let best = null, bestY = -999;
+    for (let k = 0; k < 2; k++) {
+      let tx, tz;
+      if (focus && Math.random() < 0.5) {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * 8;
+        tx = focus.x + Math.cos(a) * r;
+        tz = focus.z + Math.sin(a) * r;
+      } else {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * Math.random() * vRad;
+        tx = center.x + Math.cos(a) * r;
+        tz = center.z + Math.sin(a) * r;
+      }
+      try {
+        const hit = dim.getBlockFromRay({ x: tx, y: center.y + 20, z: tz }, { x: 0, y: -1, z: 0 }, { maxDistance: 60, includeLiquidBlocks: false, includePassableBlocks: false });
+        const b3 = hit?.block;
+        if (b3 && !IGNORED3.has(b3.typeId)) {
+          const y = b3.location.y;
+          if (y > bestY) {
+            bestY = y;
+            best = b3;
+          }
+        }
+      } catch {
+      }
+    }
+    if (!best) continue;
+    const l = best.location, tid = best.typeId;
+    try {
+      best.setType("minecraft:air");
+      if (cfg4.dc && Math.random() < cfg4.dc) createDisplayEntity(dim, { x: l.x + 0.5, y: l.y + 0.5, z: l.z + 0.5 }, tid);
+    } catch {
+    }
+  }
+}
+function getBeamHeadsByDim() {
+  const byDim = /* @__PURE__ */ new Map();
+  const push = (e) => {
+    const id = e.dimension.id;
+    let a = byDim.get(id);
+    if (!a) {
+      a = [];
+      byDim.set(id, a);
+    }
+    a.push(e);
+  };
+  for (const h of cache.stormHeads ?? []) if (h?.isValid && h.typeId === "decayed:storm_head") push(h);
+  const ds = cache.dragons ?? [];
+  const dl = ds?.flat ? ds.flat() : [].concat(...ds);
+  for (const d of dl) {
+    if (!d?.isValid) continue;
+    if (d.typeId === "minecraft:ender_dragon" && getSkinId3(d) === 10) push(d);
+  }
+  return byDim;
+}
+system28.runInterval(() => {
+  const tick3 = system28.currentTick;
+  if (cfg4.iv > 1 && tick3 % cfg4.iv) return;
+  const players = cache.players || world26.getPlayers();
+  const byDim = getBeamHeadsByDim();
+  if (!byDim.size) return;
+  for (const [dimId, heads] of byDim) {
+    if (heads.length < cfg4.mh) {
+      wasAllBlindByDim.delete(dimId);
+      continue;
+    }
+    const allBlind = heads.every(isSheared2);
+    let mainStorm = null, isRage = false;
+    const ds = cache.dragons ?? [];
+    const dl = ds?.flat ? ds.flat() : [].concat(...ds);
+    for (const d of dl) {
+      if (!d?.isValid || d.dimension.id !== dimId) continue;
+      if (hasFamily4(d, "main_wither_storm")) {
+        mainStorm = d;
+        break;
+      }
+    }
+    if (mainStorm) {
+      try {
+        isRage = mainStorm.getDynamicProperty("rage_lite_active") === true;
+      } catch {
+      }
+    }
+    if (!allBlind && !isRage) {
+      wasAllBlindByDim.delete(dimId);
+      continue;
+    }
+    const prev = wasAllBlindByDim.get(dimId) === true;
+    if (allBlind && !prev) {
+      wasAllBlindByDim.set(dimId, true);
+      for (const p of world26.getAllPlayers()) try {
+        p.playSound("mob.wither_storm.evolve_important");
+      } catch {
+      }
+    } else if (!allBlind && prev) wasAllBlindByDim.delete(dimId);
+    let center = mainStorm ? mainStorm.location : null;
+    if (!center) {
+      let sx = 0, sy = 0, sz = 0;
+      for (const h of heads) {
+        const l = h.location;
+        sx += l.x;
+        sy += l.y;
+        sz += l.z;
+      }
+      center = { x: sx / heads.length, y: sy / heads.length, z: sz / heads.length };
+    }
+    const vRate = allBlind ? cfg4.rb : cfg4.rr;
+    const vRad = allBlind ? cfg4.ab : cfg4.ar;
+    let focus = null, c = 0, ax = 0, az = 0;
+    for (const p of players) {
+      if (!p?.isValid || p.dimension.id !== dimId) continue;
+      const pl = p.location, dx = pl.x - center.x, dz = pl.z - center.z;
+      if (dx * dx + dz * dz < vRad * vRad) {
+        ax += pl.x;
+        az += pl.z;
+        c++;
+      }
+    }
+    if (c) focus = { x: ax / c, y: center.y, z: az / c };
+    runVortex2(heads[0].dimension, center, vRate, vRad, focus);
+  }
+}, 1);
 
-\xA7fRules\xA7r
-\u2022 After a trigger, the property resets to 0 after a few seconds.
-\u2022 A1/A2 are tuned to be easier when players are below the storm.
-\u2022 Variants 7\u201312 switch to B1/B2 (big zones) with a longer cooldown.
+// src/systems/customcommands.js
+import { system as system29 } from "@minecraft/server";
+var GROUPS = {
+  decayed: { creativeOnly: true, cmds: {
+    skybox_spawn: ["summon decayed:skybox"],
+    enderman_batch: ["summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~"],
+    give_all_blocks: ["give @s dirt"],
+    wither_beam_debug_on: ["tag @e[type=decayed:commanded_wither] add beam_debug"],
+    storm_head_debug_on: ["tag @e[family=wither_storm_head] add beam_debug"],
+    storm_head_debug_on_closest: ["tag @e[family=wither_storm_head,c=1] add beam_debug"],
+    storm_head_debug_off: ["tag @e[family=wither_storm_head] remove beam_debug"],
+    storm_head_spawn: ["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity"],
+    storm_head_spawn_devour: ["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity_devour"]
+  } },
+  decayed_storm: { creativeOnly: true, cmds: {
+    destroyer_spawn: ["summon ender_dragon ~ ~ ~ ~ ~ decayed:wither_storm_entity"],
+    play_dead_spawn: ["summon ender_dragon ~ ~ ~ ~ ~ decayed:play_dead"],
+    devour_spawn: ["summon ender_dragon ~ ~ ~ ~ ~ decayed:decayed:devour_phase1"],
+    phase4: ["event entity @e[family=main_wither_storm,c=1] decayed:phase4"],
+    phase4_1: ["event entity @e[family=main_wither_storm,c=1] decayed:phase4.1"],
+    phase4_2: ["event entity @e[family=main_wither_storm,c=1] decayed:phase4.2"],
+    phase4_3: ["event entity @e[family=main_wither_storm,c=1] decayed:phase4.3"],
+    phase4_4: ["event entity @e[family=main_wither_storm,c=1] decayed:phase4.4"],
+    phase4_5: ["event entity @e[family=main_wither_storm,c=1] decayed:phase4.5"],
+    phase5: ["event entity @e[family=main_wither_storm,c=1] decayed:phase5"],
+    phase5_1: ["event entity @e[family=main_wither_storm,c=1] decayed:phase5.1"],
+    phase5_2: ["event entity @e[family=main_wither_storm,c=1] decayed:phase5.2"],
+    phase5_3: ["event entity @e[family=main_wither_storm,c=1] decayed:phase5.3"],
+    phase5_4: ["event entity @e[family=main_wither_storm,c=1] decayed:phase5.4"],
+    phase5_5: ["event entity @e[family=main_wither_storm,c=1] decayed:phase5.5"],
+    procedural_on: ["event entity @e[family=main_wither_storm,c=1] decayed:procedural_evolve_on"],
+    procedural_off: ["event entity @e[family=main_wither_storm,c=1] decayed:procedural_evolve_off"],
+    play_dead: ["event entity @e[family=main_wither_storm,c=1] decayed:play_dead"],
+    devour_phase1: ["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase1"],
+    devour_phase2: ["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase2"],
+    devour_phase3: ["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase3"],
+    devour_phase4: ["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase4"],
+    devour_phase5: ["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase5"],
+    devour_phase6: ["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase6"],
+    devour_phase7: ["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase7"],
+    vortex_off: ["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level0"],
+    vortex_level1: ["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level1"],
+    vortex_level2: ["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level2"],
+    vortex_level3: ["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level3"],
+    vortex_level4: ["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level4"],
+    vortex_level5: ["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level5"]
+  } }
+};
+var ok4 = (e) => !!e?.isValid;
+var isCreative = (p) => {
+  try {
+    const gm = p.getGameMode?.();
+    if (gm === "creative" || gm === "spectator") return true;
+  } catch {
+  }
+  try {
+    const r = p.runCommand("testfor @s[m=creative]");
+    if ((r?.successCount ?? 0) > 0) return true;
+  } catch {
+  }
+  try {
+    const r = p.runCommand("testfor @s[m=spectator]");
+    return (r?.successCount ?? 0) > 0;
+  } catch {
+  }
+  return false;
+};
+var fmt = (s, p, args) => {
+  const a = args || [], loc = p.location;
+  return String(s).replaceAll("{args}", a.join(" ")).replaceAll("{args0}", a[0] ?? "").replaceAll("{player}", p.nameTag ?? p.name ?? "").replaceAll("{x}", (loc.x | 0) + "").replaceAll("{y}", (loc.y | 0) + "").replaceAll("{z}", (loc.z | 0) + "");
+};
+async function runOne(p, cmd2) {
+  cmd2 = cmd2.startsWith("/") ? cmd2.slice(1) : cmd2;
+  try {
+    if (p.runCommand) return await p.runCommand(cmd2);
+    return p.runCommand(cmd2);
+  } catch {
+  }
+  try {
+    if (p.dimension.runCommand) return await p.dimension.runCommand(cmd2);
+    return p.dimension.runCommand(cmd2);
+  } catch {
+  }
+  return null;
+}
+system29.afterEvents.scriptEventReceive.subscribe(async (ev) => {
+  const p = ev.sourceEntity;
+  if (!ok4(p) || p.typeId !== "minecraft:player") return;
+  const id = String(ev.id || "");
+  const msgStr = String(ev.message || "").trim();
+  const i3 = id.indexOf(":");
+  if (i3 <= 0) return;
+  const groupName = id.slice(0, i3).toLowerCase();
+  const alias = id.slice(i3 + 1).toLowerCase();
+  const group = GROUPS[groupName];
+  if (!group) return;
+  if (group.creativeOnly && !isCreative(p)) return;
+  const args = msgStr ? msgStr.split(/\s+/).filter(Boolean) : [];
+  const entry = group.cmds[alias];
+  if (!entry) {
+    try {
+      p.sendMessage(`\xA7cUnknown: \xA7f${groupName}:${alias}`);
+    } catch {
+    }
+    ;
+    return;
+  }
+  const list = Array.isArray(entry) ? entry : [entry];
+  let okAny = false, ran = 0;
+  for (const raw of list) {
+    const cmd2 = fmt(raw, p, args);
+    const res = await runOne(p, cmd2);
+    ran++;
+    if ((res?.successCount ?? 0) > 0) okAny = true;
+  }
+  try {
+    const status = okAny ? "\xA7aExecuted successfully" : "\xA7eExecuted (no output)";
+    p.sendMessage(`${status} \xA77(${groupName}:${alias}, ${ran} cmd${ran === 1 ? "" : "s"})`);
+  } catch {
+  }
+});
 
-\xA7fCurrent values\xA7r
-`+Lm()+`
+// src/systems/distant_head.js
+import { system as system30 } from "@minecraft/server";
+var SEATS = {
+  destroyer: [
+    /*0 CENTER*/
+    [-1.2, -1.5, 16],
+    /*1 LEFT  */
+    [-15, 5.5, 16.5],
+    /*2 RIGHT */
+    [8, 5.5, 24]
+  ],
+  huge_destroyer: [
+    /*0 CENTER*/
+    [-1.2, -0.5, 14],
+    /*1 LEFT  */
+    [-14, 6, 13.5],
+    /*2 RIGHT */
+    [9, 6.5, 15]
+  ],
+  devour: [
+    /*0 CENTER*/
+    [-1.4, 0, 12.5],
+    /*1 LEFT  */
+    [-13, 6, 11],
+    /*2 RIGHT */
+    [11, 7, 13]
+  ],
+  severed: [
+    /*0 CENTER*/
+    [-1.4, -7, 6],
+    /*1 LEFT  */
+    [-6, -7, 5],
+    /*2 RIGHT */
+    [3, -7, 5]
+  ]
+};
+var CFG2 = {
+  MAX_HEADS: 3,
+  ACQ_D2: 512 * 512,
+  KEEP_D2: 256 * 256,
+  HELP_D2: 180 * 180,
+  LOCK_YAW: 85,
+  LOCK_YAW_SEVERED: 22,
+  PITCH_CLAMP: 65,
+  PITCH_UP_SEVERED: -6,
+  PITCH_DOWN_SEVERED: 78,
+  IDLE_PITCH: 55,
+  IDLE_SWAY: 35,
+  IDLE_SWAY_SEVERED: 14,
+  IDLE_PERIOD: 160,
+  ROT_SMOOTH: 0.25,
+  // Head position smoothing
+  POS_SMOOTH_MAIN: 0.22,
+  // smooth when close
+  POS_SMOOTH_SIDE: 0.18,
+  // keep side smooth
+  POS_SNAP_D2: 36,
+  // snap if hard desync
+  POS_EPS_D2: 2e-4,
+  // ignore micro
+  MAIN_CATCHUP_DIST: 1.75,
+  // if target jumps >= this many blocks, snap (kills lag)
+  // Seat basis smoothing (reduces tiny carrier noise)
+  CARRIER_ROT_SMOOTH_MAIN: 0.35,
+  CARRIER_ROT_SMOOTH_SIDE: 0.1,
+  MAIN_YAW_SNAP_DEG: 14
+  // if main yaw delta >= this, snap basis (kills rotation lag)
+};
+var headToStorm = /* @__PURE__ */ new Map();
+var rotState = /* @__PURE__ */ new Map();
+var posState = /* @__PURE__ */ new Map();
+var idleState = /* @__PURE__ */ new Map();
+var carrierRot = /* @__PURE__ */ new Map();
+var run = -1;
+var probe = -1;
+var ok5 = (e) => {
+  try {
+    return typeof e?.isValid === "function" ? e.isValid : !!e?.isValid;
+  } catch {
+    return false;
+  }
+};
+var d22 = (a, b3) => {
+  const dx = a.x - b3.x, dy = a.y - b3.y, dz = a.z - b3.z;
+  return dx * dx + dy * dy + dz * dz;
+};
+var wrap180 = (a) => {
+  a %= 360;
+  if (a > 180) a -= 360;
+  else if (a < -180) a += 360;
+  return a;
+};
+var clamp9 = (v, mi, ma) => v < mi ? mi : v > ma ? ma : v;
+var lerp = (a, b3, t) => a + (b3 - a) * t;
+var lerpAng = (a, b3, t) => wrap180(a + wrap180(b3 - a) * t);
+var cross = (a, b3) => ({ x: a.y * b3.z - a.z * b3.y, y: a.z * b3.x - a.x * b3.z, z: a.x * b3.y - a.y * b3.x });
+var norm4 = (v) => {
+  const l = Math.hypot(v.x, v.y, v.z) || 1;
+  return { x: v.x / l, y: v.y / l, z: v.z / l };
+};
+function hasTag(e, t) {
+  if (!ok5(e) || !t) return false;
+  let a = [];
+  try {
+    a = e.getTags?.() ?? [];
+  } catch {
+    a = [];
+  }
+  for (let i3 = 0; i3 < a.length; i3++) if (a[i3] === t) return true;
+  return false;
+}
+function hasFamily5(e, f) {
+  try {
+    const c = e.getComponent("minecraft:type_family");
+    return !!c && c.hasTypeFamily(f);
+  } catch {
+    return false;
+  }
+}
+function basisFromRotation(rot) {
+  const yaw = rot.y * Math.PI / 180, pitch = rot.x * Math.PI / 180, cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const f = { x: -sy * cp, y: -sp, z: cy * cp };
+  const upRef = Math.abs(f.y) > 0.99 ? { x: 0, y: 0, z: 1 } : { x: 0, y: 1, z: 0 };
+  const r = norm4(cross(upRef, f)), u = norm4(cross(f, r));
+  return { f, u, l: { x: -r.x, y: -r.y, z: -r.z } };
+}
+function localToWorld(origin, rot, off) {
+  const b3 = basisFromRotation(rot);
+  return { x: origin.x + b3.l.x * off[0] + b3.u.x * off[1] + b3.f.x * off[2], y: origin.y + b3.l.y * off[0] + b3.u.y * off[1] + b3.f.y * off[2], z: origin.z + b3.l.z * off[0] + b3.u.z * off[1] + b3.f.z * off[2] };
+}
+function stormGroup(s) {
+  if (!ok5(s) || s.typeId !== "minecraft:ender_dragon") return "";
+  if (hasTag(s, "s_l")) return "s_l";
+  if (hasTag(s, "s_r")) return "s_r";
+  if (hasFamily5(s, "main_wither_storm")) return "main";
+  return "";
+}
+function phaseOf(s) {
+  if (hasTag(s, "s_l")) return "severed_left";
+  if (hasTag(s, "s_r")) return "severed_right";
+  try {
+    return s.getProperty("decayed:storm_phases");
+  } catch {
+    return "phase4";
+  }
+}
+var isSeveredPhase = (p) => p === "severed_left" || p === "severed_right";
+function seatSetFor(phase) {
+  if (phase === "phase5" || phase === "phase5_5") return SEATS.huge_destroyer;
+  if (phase === "phase_devour") return SEATS.devour;
+  if (phase === "severed_left" || phase === "severed_right") return SEATS.severed;
+  return SEATS.destroyer;
+}
+function nearestHelper(storm, isLeft) {
+  const list = isLeft ? cache.s_l2 || [] : cache.s_r2 || [];
+  let best = null, bd = Infinity;
+  for (const h of list) {
+    if (!ok5(h) || h.dimension.id !== storm.dimension.id) continue;
+    const dd = d22(h.location, storm.location);
+    if (dd < bd) {
+      bd = dd;
+      best = h;
+    }
+  }
+  if (best && bd <= CFG2.HELP_D2) return best;
+  let ents = [];
+  try {
+    ents = storm.dimension.getEntities({ type: "decayed:direction_helper", location: storm.location, maxDistance: 200 });
+  } catch {
+    return null;
+  }
+  const need = isLeft ? "s_l" : "s_r";
+  best = null;
+  bd = Infinity;
+  for (const e of ents) {
+    if (!ok5(e)) continue;
+    if (!hasTag(e, need) && e.nameTag !== need) continue;
+    const dd = d22(e.location, storm.location);
+    if (dd < bd) {
+      bd = dd;
+      best = e;
+    }
+  }
+  return best && bd <= CFG2.HELP_D2 ? best : null;
+}
+function anchorFor(storm, phase) {
+  const g = stormGroup(storm);
+  if (g === "s_l" || g === "s_r") return storm;
+  if (phase === "severed_left") return nearestHelper(storm, true) || storm;
+  if (phase === "severed_right") return nearestHelper(storm, false) || storm;
+  return storm;
+}
+function isMainHead(e) {
+  if (!ok5(e)) return false;
+  if (e.typeId === "decayed:storm_head") return true;
+  return hasTag(e, "dragon_head");
+}
+function isSideHead(e) {
+  if (!ok5(e) || e.typeId !== "minecraft:ender_dragon") return false;
+  return hasTag(e, "dragon_head_s_l") || hasTag(e, "dragon_head_s_r");
+}
+function headGroup(h) {
+  if (hasTag(h, "dragon_head_s_l")) return "s_l";
+  if (hasTag(h, "dragon_head_s_r")) return "s_r";
+  return "main";
+}
+function currentStorms() {
+  const out = [];
+  for (const d of cache.dragons || []) {
+    if (!ok5(d) || d.typeId !== "minecraft:ender_dragon") continue;
+    const g = stormGroup(d);
+    if (g) out.push(d);
+  }
+  return out;
+}
+function currentHeads() {
+  const out = [];
+  for (const h of cache.stormHeads || []) if (isMainHead(h)) out.push(h);
+  for (const d of cache.dragons || []) {
+    if (!ok5(d) || d.typeId !== "minecraft:ender_dragon") continue;
+    if (stormGroup(d)) continue;
+    if (isMainHead(d) || isSideHead(d)) out.push(d);
+  }
+  return out;
+}
+function bindHeads(heads, storms2) {
+  const stormsByGroup = { main: [], s_l: [], s_r: [] };
+  const stormsById = /* @__PURE__ */ new Map();
+  for (const s of storms2) {
+    stormsById.set(s.id, s);
+    stormsByGroup[stormGroup(s)]?.push(s);
+  }
+  const alive = new Set(heads.map((h) => h.id));
+  for (const hid of [...headToStorm.keys()]) {
+    if (!alive.has(hid)) {
+      headToStorm.delete(hid);
+      rotState.delete(hid);
+      posState.delete(hid);
+      idleState.delete(hid);
+    }
+  }
+  for (const h of heads) {
+    const g = headGroup(h), cands = stormsByGroup[g] || [];
+    let sid = headToStorm.get(h.id), s = sid ? stormsById.get(sid) : null;
+    if (s) {
+      if (stormGroup(s) !== g || h.dimension.id !== s.dimension.id || d22(h.location, s.location) > CFG2.KEEP_D2) s = null;
+    }
+    if (!s) {
+      let best = null, bd = Infinity;
+      for (const st of cands) {
+        if (h.dimension.id !== st.dimension.id) continue;
+        const dd = d22(h.location, st.location);
+        if (dd < bd) {
+          bd = dd;
+          best = st;
+        }
+      }
+      if (best && bd <= CFG2.ACQ_D2) headToStorm.set(h.id, best.id);
+      else headToStorm.delete(h.id);
+    }
+  }
+}
+function hashId3(id) {
+  let h = 2166136261;
+  for (let i3 = 0; i3 < id.length; i3++) {
+    h ^= id.charCodeAt(i3);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function smoothCarrierRot(sid, rot, side) {
+  let st = carrierRot.get(sid);
+  if (!st) {
+    st = { x: rot.x, y: rot.y };
+    carrierRot.set(sid, st);
+    return st;
+  }
+  const sm = side ? CFG2.CARRIER_ROT_SMOOTH_SIDE : CFG2.CARRIER_ROT_SMOOTH_MAIN;
+  if (!side) {
+    const dy = Math.abs(wrap180(rot.y - st.y));
+    if (dy >= CFG2.MAIN_YAW_SNAP_DEG) {
+      st.y = rot.y;
+      st.x = rot.x;
+      return st;
+    }
+  }
+  st.y = lerpAng(st.y, rot.y, sm);
+  st.x = lerp(st.x, rot.x, sm);
+  return st;
+}
+function smoothPos(hid, tgt, side) {
+  let st = posState.get(hid);
+  if (!st) {
+    st = { x: tgt.x, y: tgt.y, z: tgt.z };
+    posState.set(hid, st);
+    return { p: st, snap: true };
+  }
+  const dx = tgt.x - st.x, dy = tgt.y - st.y, dz = tgt.z - st.z;
+  const dd = dx * dx + dy * dy + dz * dz;
+  if (dd > CFG2.POS_SNAP_D2) {
+    st.x = tgt.x;
+    st.y = tgt.y;
+    st.z = tgt.z;
+    return { p: st, snap: true };
+  }
+  if (dd < CFG2.POS_EPS_D2) return { p: st, snap: false };
+  if (!side) {
+    const dist = Math.sqrt(dd);
+    if (dist >= CFG2.MAIN_CATCHUP_DIST) {
+      st.x = tgt.x;
+      st.y = tgt.y;
+      st.z = tgt.z;
+      return { p: st, snap: true };
+    }
+    let t2 = CFG2.POS_SMOOTH_MAIN;
+    const f = dist / CFG2.MAIN_CATCHUP_DIST;
+    t2 = t2 + (1 - t2) * (f * f);
+    st.x += dx * t2;
+    st.y += dy * t2;
+    st.z += dz * t2;
+    return { p: st, snap: false };
+  }
+  const t = CFG2.POS_SMOOTH_SIDE;
+  st.x += dx * t;
+  st.y += dy * t;
+  st.z += dz * t;
+  return { p: st, snap: false };
+}
+function computeRotation(hid, anchorYaw, isSevered, tick3, snap) {
+  const lock = isSevered ? CFG2.LOCK_YAW_SEVERED : CFG2.LOCK_YAW;
+  const amp = isSevered ? CFG2.IDLE_SWAY_SEVERED : CFG2.IDLE_SWAY;
+  let ist = idleState.get(hid);
+  if (!ist) {
+    ist = { y: 0, x: 0, ty: 0, tx: 0, until: 0 };
+    idleState.set(hid, ist);
+  }
+  if (tick3 >= ist.until) {
+    const h = hashId3(hid + "|" + tick3), r1 = (h & 65535) / 65535, r2 = (h >>> 16 & 65535) / 65535;
+    ist.ty = (r1 * 2 - 1) * amp * 0.55;
+    ist.tx = (r2 * 2 - 1) * (isSevered ? 2 : 2.8);
+    ist.until = tick3 + 50 + (h >>> 24 & 63);
+  }
+  ist.y = lerpAng(ist.y, ist.ty, 0.06);
+  ist.x = lerp(ist.x, ist.tx, 0.06);
+  const hs = hashId3(hid), p1 = CFG2.IDLE_PERIOD + (hs >>> 28 & 15) - 7, p2 = p1 * 0.63 | 0, p3 = p1 * 1.71 | 0;
+  const t1 = (tick3 + hs % p1) * Math.PI * 2 / p1, t2 = (tick3 + hs * 3 % p2) * Math.PI * 2 / p2, t3 = (tick3 + hs * 7 % p3) * Math.PI * 2 / p3;
+  let yawT = wrap180(anchorYaw + Math.sin(t1) * amp * 0.55 + Math.sin(t2) * amp * 0.25 + ist.y);
+  let pitchT = CFG2.IDLE_PITCH + Math.sin(t3) * (isSevered ? 1.1 : 1.7) + ist.x;
+  let dy = wrap180(yawT - anchorYaw);
+  dy = clamp9(dy, -lock, lock);
+  yawT = wrap180(anchorYaw + dy);
+  pitchT = isSevered ? clamp9(pitchT, CFG2.PITCH_UP_SEVERED, CFG2.PITCH_DOWN_SEVERED) : clamp9(pitchT, -CFG2.PITCH_CLAMP, CFG2.PITCH_CLAMP);
+  const st = rotState.get(hid) || { y: yawT, x: pitchT };
+  if (snap) {
+    st.y = yawT;
+    st.x = pitchT;
+    rotState.set(hid, st);
+    return { x: st.x, y: st.y };
+  }
+  st.y = lerpAng(st.y, yawT, CFG2.ROT_SMOOTH);
+  st.x = lerp(st.x, pitchT, CFG2.ROT_SMOOTH);
+  rotState.set(hid, st);
+  return { x: st.x, y: st.y };
+}
+function tick2() {
+  const storms2 = currentStorms();
+  if (!storms2.length) {
+    stop();
+    startProbe();
+    return;
+  }
+  const heads = currentHeads();
+  if (!heads.length) return;
+  bindHeads(heads, storms2);
+  const headsById = new Map(heads.map((h) => [h.id, h]));
+  const boundByStorm = /* @__PURE__ */ new Map();
+  for (const [hid, sid] of headToStorm) {
+    const h = headsById.get(hid);
+    if (!h) continue;
+    let a = boundByStorm.get(sid);
+    if (!a) boundByStorm.set(sid, a = []);
+    a.push(hid);
+  }
+  const now = system30.currentTick;
+  for (const s of storms2) {
+    const sid = s.id, phase = phaseOf(s), isSev = isSeveredPhase(phase);
+    const anchor = anchorFor(s, phase);
+    if (!ok5(anchor) || anchor.dimension.id !== s.dimension.id) continue;
+    let rawRot = { x: 0, y: 0 };
+    try {
+      rawRot = s.getRotation();
+    } catch {
+    }
+    const side = stormGroup(s) !== "main";
+    const seatRot = smoothCarrierRot(sid, rawRot, side);
+    const origin = anchor.location, anchorYaw = rawRot.y;
+    const bound = (boundByStorm.get(sid) || []).slice().sort();
+    if (!bound.length) continue;
+    const seats = seatSetFor(phase);
+    const useN = Math.min(CFG2.MAX_HEADS, seats.length, bound.length);
+    for (let i3 = 0; i3 < useN; i3++) {
+      const hid = bound[i3], h = headsById.get(hid);
+      if (!h || !ok5(h) || h.dimension.id !== s.dimension.id) continue;
+      const tgt = localToWorld(origin, seatRot, seats[i3]);
+      const sm = smoothPos(hid, tgt, side);
+      const rot = computeRotation(hid, anchorYaw, isSev, now, sm.snap);
+      try {
+        h.teleport(sm.p, { dimension: s.dimension, checkForBlocks: false, keepVelocity: false, rotation: rot });
+      } catch {
+      }
+    }
+  }
+}
+function start() {
+  if (run !== -1) return;
+  run = system30.runInterval(tick2, 1);
+}
+function stop() {
+  if (run === -1) return;
+  system30.clearRun(run);
+  run = -1;
+}
+function startProbe() {
+  if (probe !== -1) return;
+  probe = system30.runInterval(() => {
+    if (currentStorms().length) {
+      system30.clearRun(probe);
+      probe = -1;
+      start();
+    }
+  }, 1);
+}
+startProbe();
 
-`+De()).button("\xA7fEdit: Basic\xA7r",A("textures/guide/basic")).button("\xA7fEdit: Advanced (Areas)\xA7r",A("textures/guide/advanced")).button("\xA7cReset Tentacle Overrides\xA7r",A("textures/guide/reset")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===3)return ir(e);if(r.selection===0)return Wm(e);if(r.selection===1)return Gm(e);if(r.selection===2)return d.resetPrefix("tentacles."),Ut(e)}).catch(()=>{})}function Wm(e){let t=d.get("tentacles.enabled",!0)!==!1;new Q().title("\xA7cTentacles \u2014 Basic\xA7r").toggle("Enable tentacle attacks",t).slider("Check interval (ticks)",1,30,1,f("tentacles.check_interval",6)).slider("Reset-to-0 after (seconds)",1,12,.5,f("tentacles.reset_seconds",5)).slider("A1/A2 cooldown (seconds)",.5,12,.5,f("tentacles.cooldown_a12",4)).slider("Global cooldown (seconds)",1,20,.5,f("tentacles.cooldown_global",6)).slider("B1/B2 cooldown (seconds)",5,60,1,f("tentacles.cooldown_b",15)).slider("Max same-tentacle streak",1,6,1,f("tentacles.max_repeat_streak",2)).show(e).then(r=>{if(r.canceled)return Ut(e);let n=r.formValues;d.set("tentacles.enabled",n[0]===!0),d.set("tentacles.check_interval",Math.floor(n[1])),d.set("tentacles.reset_seconds",Number(n[2])),d.set("tentacles.cooldown_a12",Number(n[3])),d.set("tentacles.cooldown_global",Number(n[4])),d.set("tentacles.cooldown_b",Number(n[5])),d.set("tentacles.max_repeat_streak",Math.floor(n[6])),Ut(e)}).catch(()=>Ut(e))}function Gm(e){new Q().title("\xA7cTentacles \u2014 Advanced (Areas)\xA7r").slider("A center radius (blocks)",1,80,1,f("tentacles.a_center_radius",22)).slider("A radius (main) blocks",1,120,1,f("tentacles.a_radius_main",26)).slider("A radius (bottom) blocks",1,120,1,f("tentacles.a_radius_bottom",25)).slider("Below bonus (A1/A2)",0,80,1,f("tentacles.a_below_bonus",14)).slider("B center radius (blocks)",1,120,1,f("tentacles.b_center_radius",28)).slider("B radius (blocks)",5,200,1,f("tentacles.b_radius",90)).slider("Max below (vertical gate)",0,256,1,f("tentacles.max_below",110)).slider("Max above (vertical gate)",0,256,1,f("tentacles.max_above",180)).slider("Anchor offset deg (model fix)",0,360,45,f("tentacles.anchor_offset_deg",0)).show(e).then(t=>{if(t.canceled)return Ut(e);let r=t.formValues;d.set("tentacles.a_center_radius",Math.floor(r[0])),d.set("tentacles.a_radius_main",Math.floor(r[1])),d.set("tentacles.a_radius_bottom",Math.floor(r[2])),d.set("tentacles.a_below_bonus",Math.floor(r[3])),d.set("tentacles.b_center_radius",Math.floor(r[4])),d.set("tentacles.b_radius",Math.floor(r[5])),d.set("tentacles.max_below",Math.floor(r[6])),d.set("tentacles.max_above",Math.floor(r[7])),d.set("tentacles.anchor_offset_deg",Math.floor(r[8])%360),Ut(e)}).catch(()=>Ut(e))}function qm(){let e=o=>dt(ut(o)),t=o=>o?"\xA7aON\xA7r":"\xA7cOFF\xA7r",r=d.get("flight.enabled",!0)!==!1,n=d.get("flight.ai.enabled",!0)!==!1;return[`\xA7fEnabled\xA7r: ${t(r)}  ${e("flight.enabled")}`,`\xA7fTick Interval\xA7r: ${W("flight.tick_interval",2)}  ${e("flight.tick_interval")}`,`\xA7fTerrain Scan Interval\xA7r: ${W("flight.terrain_scan_interval",6)}  ${e("flight.terrain_scan_interval")}`,`\xA7fGround Scan Radius\xA7r: ${W("flight.ground_scan_radius",8)}  ${e("flight.ground_scan_radius")}`,`\xA7fHover Period (ticks)\xA7r: ${W("flight.hover_period_ticks",70)}  ${e("flight.hover_period_ticks")}`,`\xA7fHover Base Amp\xA7r: ${f("flight.hover_base_amp",1.23).toFixed(2)}  ${e("flight.hover_base_amp")}`,`\xA7fHover Extra Amp\xA7r: ${f("flight.hover_extra_amp",.52).toFixed(2)}  ${e("flight.hover_extra_amp")}`,`\xA7fSide Sway Amp\xA7r: ${f("flight.side_sway_amp",2).toFixed(2)}  ${e("flight.side_sway_amp")}`,"",`\xA7fLift Near/Mid/Far\xA7r: ${f("flight.lift_near",.5).toFixed(2)} / ${f("flight.lift_mid",.3).toFixed(2)} / ${f("flight.lift_far",.1).toFixed(2)}`,`\xA7fDrop Deep/Mid/Shallow\xA7r: ${f("flight.drop_deep",-.5).toFixed(2)} / ${f("flight.drop_mid",-.3).toFixed(2)} / ${f("flight.drop_shallow",-.1).toFixed(2)}`,`\xA7fHuge Bias\xA7r: ${f("flight.huge_bias",.25).toFixed(2)}  ${e("flight.huge_bias")}`,`\xA7fDevour Bias\xA7r: ${f("flight.devour_bias",.25).toFixed(2)}  ${e("flight.devour_bias")}`,"",`\xA7fAI Biases Enabled\xA7r: ${t(n)}  ${e("flight.ai.enabled")}`,`\xA7fAI Aggressive Bias\xA7r: ${f("flight.ai.aggressive_bias",-.1).toFixed(2)}  ${e("flight.ai.aggressive_bias")}`,`\xA7fAI Defensive Bias\xA7r: ${f("flight.ai.defensive_bias",.08).toFixed(2)}  ${e("flight.ai.defensive_bias")}`,`\xA7fAI Siege Bias\xA7r: ${f("flight.ai.siege_bias",.04).toFixed(2)}  ${e("flight.ai.siege_bias")}`].join(`
-`)}function Qe(e){new Te().title("\xA79Movement / Flight\xA7r").body(`\xA7fWhat it does\xA7r
-Controls the Wither Storm's hovering/altitude adjustments and side sway.
+// src/systems/tentacleattacks.js
+import { system as system31 } from "@minecraft/server";
+var PROP2 = "decayed:tentacle_attack";
+var SHOCK = "decayed:shockwave";
+var TENT = "decayed:attack_tentacle";
+var DISABLE_EV = "decayed:tentacle_attack_disable";
+var obsCache = /* @__PURE__ */ new Map();
+var nextOk = /* @__PURE__ */ new Map();
+var disH = /* @__PURE__ */ new Map();
+var rep = /* @__PURE__ */ new Map();
+var underOk = /* @__PURE__ */ new Map();
+var cmdOk = /* @__PURE__ */ new Map();
+var bigPhaseOk = /* @__PURE__ */ new Map();
+var abs = (n3) => n3 < 0 ? -n3 : n3;
+var clamp10 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+var sq = (n3) => n3 * n3;
+var num3 = (v, f) => {
+  const n3 = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n3) ? n3 : f;
+};
+var gN = (k, f, a = -1e9, b3 = 1e9) => clamp10(num3(Config.get(k, f), f), a, b3);
+var gI = (k, f, a = -1e9, b3 = 1e9) => Math.floor(gN(k, f, a, b3));
+var gB = (k, f) => {
+  const v = Config.get(k, f);
+  if (typeof v === "boolean") return v;
+  if (typeof v === "number") return v !== 0;
+  if (typeof v === "string") return v.toLowerCase() === "true";
+  return f;
+};
+var gS = (k, f) => {
+  const v = Config.get(k, f);
+  return typeof v === "string" && v.length ? v : f;
+};
+var DEF4 = {
+  check_interval: 6,
+  player_outer_radius: 60,
+  player_inner_radius: 15,
+  player_inner_below_radius: 2,
+  allow_mobs: false,
+  mob_outer_radius: 70,
+  mob_inner_radius: 18,
+  max_below_hard: 40,
+  max_above: 60,
+  below_bias_start: 4,
+  below_bias_strong: 10,
+  shockwave_ring_radius: 22,
+  // used as A-center radius (old feel)
+  reset_ticks: 20 * 4,
+  cooldown_a12: 20 * 4,
+  cooldown_a_other: 20 * 6,
+  cooldown_b: 20 * 15,
+  cooldown_cmd: 20 * 10,
+  max_repeat: 2,
+  near_player_nudge: 2.5,
+  cmd_max_y_offset: -1.2,
+  cmd_spawn_attack_tentacle: true,
+  cmd_attack_tentacle_event: "small",
+  cmd_min_mark: 20,
+  big_phase_attack_tentacle: true,
+  big_phase_close_radius: 46,
+  big_phase_tentacle_cooldown: 20 * 15,
+  a_variant_min: 1,
+  a_variant_max: 5,
+  b_variant_min: 7,
+  b_variant_max: 12,
+  siege_selfdefense_radius: 10,
+  expl_aggressive: 2,
+  expl_defensive: 4,
+  expl_siege: 3,
+  expl_breaks_blocks: true
+};
+var cfg5 = { ...DEF4, r2: {} };
+function reload4() {
+  cfg5.check_interval = gI(
+    "tentacles.check_interval",
+    DEF4.check_interval,
+    1,
+    80
+  );
+  cfg5.player_outer_radius = gN(
+    "tentacles.player_outer_radius",
+    DEF4.player_outer_radius,
+    8,
+    500
+  );
+  cfg5.player_inner_radius = gN(
+    "tentacles.player_inner_radius",
+    DEF4.player_inner_radius,
+    0,
+    200
+  );
+  cfg5.player_inner_below_radius = gN(
+    "tentacles.player_inner_below_radius",
+    DEF4.player_inner_below_radius,
+    0,
+    200
+  );
+  cfg5.allow_mobs = gB("tentacles.allow_mobs", DEF4.allow_mobs);
+  cfg5.mob_outer_radius = gN(
+    "tentacles.mob_outer_radius",
+    DEF4.mob_outer_radius,
+    4,
+    400
+  );
+  cfg5.mob_inner_radius = gN(
+    "tentacles.mob_inner_radius",
+    DEF4.mob_inner_radius,
+    0,
+    200
+  );
+  cfg5.max_below_hard = gN(
+    "tentacles.max_below_hard",
+    DEF4.max_below_hard,
+    8,
+    600
+  );
+  cfg5.max_above = gN("tentacles.max_above", DEF4.max_above, 8, 600);
+  cfg5.below_bias_start = gN(
+    "tentacles.below_bias_start",
+    DEF4.below_bias_start,
+    0,
+    200
+  );
+  cfg5.below_bias_strong = gN(
+    "tentacles.below_bias_strong",
+    DEF4.below_bias_strong,
+    0,
+    300
+  );
+  cfg5.shockwave_ring_radius = gN(
+    "tentacles.shockwave_ring_radius",
+    DEF4.shockwave_ring_radius,
+    2,
+    120
+  );
+  cfg5.reset_ticks = gI("tentacles.reset_ticks", DEF4.reset_ticks, 1, 4e3);
+  cfg5.cooldown_a12 = gI("tentacles.cooldown_a12", DEF4.cooldown_a12, 0, 4e3);
+  cfg5.cooldown_a_other = gI(
+    "tentacles.cooldown_a_other",
+    DEF4.cooldown_a_other,
+    0,
+    4e3
+  );
+  cfg5.cooldown_b = gI("tentacles.cooldown_b", DEF4.cooldown_b, 0, 8e3);
+  cfg5.cooldown_cmd = gI("tentacles.cooldown_cmd", DEF4.cooldown_cmd, 0, 8e3);
+  cfg5.max_repeat = gI("tentacles.max_repeat", DEF4.max_repeat, 1, 10);
+  cfg5.near_player_nudge = gN(
+    "tentacles.near_player_nudge",
+    DEF4.near_player_nudge,
+    0,
+    30
+  );
+  cfg5.cmd_max_y_offset = gN(
+    "tentacles.cmd_max_y_offset",
+    DEF4.cmd_max_y_offset,
+    -60,
+    20
+  );
+  cfg5.cmd_spawn_attack_tentacle = gB(
+    "tentacles.cmd_spawn_attack_tentacle",
+    DEF4.cmd_spawn_attack_tentacle
+  );
+  cfg5.cmd_attack_tentacle_event = gS(
+    "tentacles.cmd_attack_tentacle_event",
+    DEF4.cmd_attack_tentacle_event
+  );
+  cfg5.cmd_min_mark = gI("tentacles.cmd_min_mark", DEF4.cmd_min_mark, 0, 200);
+  cfg5.big_phase_attack_tentacle = gB(
+    "tentacles.big_phase_attack_tentacle",
+    DEF4.big_phase_attack_tentacle
+  );
+  cfg5.big_phase_close_radius = gN(
+    "tentacles.big_phase_close_radius",
+    DEF4.big_phase_close_radius,
+    2,
+    100
+  );
+  cfg5.big_phase_tentacle_cooldown = gI(
+    "tentacles.big_phase_tentacle_cooldown",
+    DEF4.big_phase_tentacle_cooldown,
+    20,
+    8e3
+  );
+  cfg5.a_variant_min = gI("tentacles.a_variant_min", DEF4.a_variant_min, 0, 100);
+  cfg5.a_variant_max = gI("tentacles.a_variant_max", DEF4.a_variant_max, 0, 100);
+  cfg5.b_variant_min = gI("tentacles.b_variant_min", DEF4.b_variant_min, 0, 100);
+  cfg5.b_variant_max = gI("tentacles.b_variant_max", DEF4.b_variant_max, 0, 100);
+  cfg5.siege_selfdefense_radius = gN(
+    "tentacles.siege_selfdefense_radius",
+    DEF4.siege_selfdefense_radius,
+    1,
+    80
+  );
+  cfg5.expl_aggressive = gI(
+    "tentacles.expl_aggressive",
+    DEF4.expl_aggressive,
+    0,
+    12
+  );
+  cfg5.expl_defensive = gI(
+    "tentacles.expl_defensive",
+    DEF4.expl_defensive,
+    0,
+    12
+  );
+  cfg5.expl_siege = gI("tentacles.expl_siege", DEF4.expl_siege, 0, 12);
+  cfg5.expl_breaks_blocks = gB(
+    "tentacles.expl_breaks_blocks",
+    DEF4.expl_breaks_blocks
+  );
+  cfg5.r2.po = sq(cfg5.player_outer_radius);
+  cfg5.r2.pi = sq(cfg5.player_inner_radius);
+  cfg5.r2.pib = sq(cfg5.player_inner_below_radius);
+  cfg5.r2.mo = sq(cfg5.mob_outer_radius);
+  cfg5.r2.mi = sq(cfg5.mob_inner_radius);
+  cfg5.r2.siege = sq(cfg5.siege_selfdefense_radius);
+}
+reload4();
+system31.runInterval(reload4, 40);
+var deg2rad = (d) => d * (Math.PI / 180);
+function getYaw(st) {
+  try {
+    const r = st.getRotation?.();
+    if (r && typeof r.y === "number") return deg2rad(r.y);
+  } catch {
+  }
+  try {
+    const v = st.getViewDirection();
+    const l = Math.hypot(v.x, v.z) || 1;
+    return Math.atan2(v.z / l, v.x / l);
+  } catch {
+  }
+  return 0;
+}
+function dirLocal(yaw, deg, off = 0) {
+  const fx = Math.cos(yaw), fz = Math.sin(yaw), rx = -fz, rz = fx;
+  const a = deg2rad((deg + off) % 360), c = Math.cos(a), s = Math.sin(a);
+  return { x: fx * c + rx * s, z: fz * c + rz * s };
+}
+function makeArea(stLoc, yaw, deg, cR, r, val, ev, off = 0) {
+  const d = dirLocal(yaw, deg, off);
+  return {
+    val,
+    ev,
+    c: { x: stLoc.x + d.x * cR, y: stLoc.y, z: stLoc.z + d.z * cR },
+    r,
+    r2: r * r
+  };
+}
+function dist2xz(a, b3) {
+  const dx = a.x - b3.x, dz = a.z - b3.z;
+  return dx * dx + dz * dz;
+}
+function passY(pY, sY) {
+  const dy = pY - sY;
+  return !(dy < -cfg5.max_below_hard || dy > cfg5.max_above);
+}
+function setTent(st, v, ev) {
+  let propSuccess = false;
+  let evSuccess = false;
+  try {
+    st.setProperty(PROP2, v);
+    propSuccess = true;
+  } catch {
+  }
+  if (ev) {
+    try {
+      st.triggerEvent(ev);
+      evSuccess = true;
+    } catch {
+    }
+    try {
+      st.runCommand?.(`event entity @s ${ev}`);
+      evSuccess = true;
+    } catch {
+    }
+  }
+  return propSuccess || evSuccess;
+}
+function scheduleDisable(st) {
+  const id = st.id, prev = disH.get(id);
+  if (prev !== void 0)
+    try {
+      system31.clearRun(prev);
+    } catch {
+    }
+  const h = system31.runTimeout(() => {
+    try {
+      if (st?.isValid) {
+        let success = false;
+        if (DISABLE_EV) {
+          try {
+            st.triggerEvent(DISABLE_EV);
+            success = true;
+          } catch {
+          }
+          try {
+            st.runCommand?.(`event entity @s ${DISABLE_EV}`);
+            success = true;
+          } catch {
+          }
+        }
+        try {
+          if (setTent(st, 0, null)) success = true;
+        } catch {
+        }
+      }
+    } catch {
+    }
+    disH.delete(id);
+  }, cfg5.reset_ticks);
+  disH.set(id, h);
+}
+function pickShock(pLoc, c, r) {
+  const dx = pLoc.x - c.x, dz = pLoc.z - c.z, d = Math.hypot(dx, dz);
+  const maxR = Math.max(0.5, r - 0.7);
+  let ux = 1, uz = 0, dist = d;
+  if (d > 1e-4) {
+    ux = dx / d;
+    uz = dz / d;
+  } else {
+    const a = Math.random() * Math.PI * 2;
+    ux = Math.cos(a);
+    uz = Math.sin(a);
+    dist = 0;
+  }
+  let desired = Math.min(maxR, Math.max(0.5, dist - cfg5.near_player_nudge));
+  if (desired < 0.75) desired = Math.min(0.75, maxR);
+  return { x: c.x + ux * desired, y: pLoc.y, z: c.z + uz * desired };
+}
+function isSkin1(d) {
+  try {
+    if (!d?.isValid || d.typeId !== "minecraft:ender_dragon") return false;
+    return (d.getComponent("minecraft:skin_id")?.value ?? 0) === 1;
+  } catch {
+    return false;
+  }
+}
+function getVar(d) {
+  try {
+    return d.getComponent("minecraft:variant")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+}
+function getMark(w) {
+  try {
+    return w.getComponent("minecraft:mark_variant")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+}
+function getHitResult(st, p) {
+  const k = `${st.id}_${p.id}`, now = system31.currentTick, c = obsCache.get(k);
+  if (c && now - c.t < 10 && !c.o) return null;
+  try {
+    const tp = p.location, s = { x: st.location.x, y: st.location.y + 2, z: st.location.z };
+    const dx = tp.x - s.x, dy = tp.y - s.y, dz = tp.z - s.z, dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (dist >= 1) {
+      const dir = { x: dx / dist, y: dy / dist, z: dz / dist };
+      const hit = st.dimension.getBlockFromRay(s, dir, {
+        maxDistance: dist,
+        includeLiquidBlocks: false,
+        includePassableBlocks: false
+      });
+      obsCache.set(k, { t: now, o: !!hit });
+      return hit;
+    }
+  } catch {
+  }
+  obsCache.set(k, { t: now, o: false });
+  return null;
+}
+function spawnSmall(dim, loc) {
+  if (!cfg5.cmd_spawn_attack_tentacle) return;
+  try {
+    const t = dim.spawnEntity(TENT, loc);
+    if (t?.isValid)
+      try {
+        t.triggerEvent(cfg5.cmd_attack_tentacle_event);
+      } catch {
+      }
+  } catch {
+  }
+}
+function targetsFor(st) {
+  const out = [], stLoc = st.location, dimId = st.dimension?.id;
+  const pls = cache.players || [];
+  for (const p of pls) {
+    if (!p?.isValid || p.dimension?.id !== dimId) continue;
+    const pl = p.location;
+    if (!passY(pl.y, stLoc.y)) continue;
+    const r2 = dist2xz(pl, stLoc);
+    const dy = pl.y - stLoc.y;
+    if (r2 > cfg5.r2.po) continue;
+    if (dy < -1 ? r2 < cfg5.r2.pib : r2 < cfg5.r2.pi) continue;
+    out.push({ e: p, loc: pl, isP: true, dy, r2 });
+  }
+  if (cfg5.allow_mobs) {
+    let ents = [];
+    try {
+      ents = st.dimension.getEntities({
+        location: stLoc,
+        maxDistance: cfg5.mob_outer_radius,
+        excludeTypes: ["minecraft:ender_dragon", SHOCK]
+      });
+    } catch {
+    }
+    for (const e of ents) {
+      if (!e?.isValid || e.typeId === "item") continue;
+      const l = e.location;
+      if (!passY(l.y, stLoc.y)) continue;
+      const r2 = dist2xz(l, stLoc), dy = l.y - stLoc.y;
+      if (r2 > cfg5.r2.mo) continue;
+      if (dy < -1 ? r2 < cfg5.r2.mi : r2 < cfg5.r2.mi) continue;
+      out.push({ e, loc: l, isP: false, dy, r2 });
+    }
+  }
+  return out;
+}
+var OFF = 0;
+var A_RADIUS_MAIN = 26;
+var A_RADIUS_BOTTOM = 25;
+var A_BELOW_BONUS = 14;
+var B_RADIUS = 90;
+var A_DEFS = [
+  { deg: 45, r: A_RADIUS_MAIN, val: 5, ev: "decayed:tentacle_attack_a5" },
+  { deg: 315, r: A_RADIUS_MAIN, val: 3, ev: "decayed:tentacle_attack_a3" },
+  { deg: 270, r: A_RADIUS_MAIN, val: 4, ev: "decayed:tentacle_attack_a4" },
+  { deg: 135, r: A_RADIUS_BOTTOM, val: 1, ev: "decayed:tentacle_attack_a1" },
+  { deg: 225, r: A_RADIUS_BOTTOM, val: 2, ev: "decayed:tentacle_attack_a2" }
+];
+var B_DEFS = [
+  { deg: 135, r: B_RADIUS, val: 6, ev: "decayed:tentacle_attack_b1" },
+  { deg: 225, r: B_RADIUS, val: 7, ev: "decayed:tentacle_attack_b2" }
+];
+var UNDER_XZ = 8;
+var UNDER_MIN_BELOW = 4;
+var UNDER_MAX_BELOW = 180;
+var UNDER_CD = 20 * 8;
+function drillObstruction(dim, startLoc, targetLoc, source) {
+  if (!dim || !startLoc || !targetLoc) return;
+  const dx = targetLoc.x - startLoc.x;
+  const dy = targetLoc.y - startLoc.y;
+  const dz = targetLoc.z - startLoc.z;
+  const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  if (dist < 0.1) return;
+  const ux = dx / dist, uy = dy / dist, uz = dz / dist;
+  const step = 1.5;
+  const count = Math.min(8, Math.floor(dist / step));
+  let currentX = startLoc.x;
+  let currentY = startLoc.y;
+  let currentZ = startLoc.z;
+  let i3 = 0;
+  const interval = system31.runInterval(() => {
+    if (i3 >= count) {
+      system31.clearRun(interval);
+      return;
+    }
+    currentX += ux * step;
+    currentY += uy * step;
+    currentZ += uz * step;
+    try {
+      dim.createExplosion({ x: currentX, y: currentY, z: currentZ }, 3, {
+        breaksBlocks: true,
+        source
+      });
+    } catch {
+    }
+    i3++;
+  }, 2);
+}
+function underSlam(st, tick3) {
+  const id = st.id, ok7 = underOk.get(id) || 0;
+  if (tick3 < ok7) return;
+  const pls = cache.players || [];
+  if (!pls.length) return;
+  const s = st.location, dimId = st.dimension?.id;
+  for (const p of pls) {
+    if (!p?.isValid || p.dimension?.id !== dimId) continue;
+    const l = p.location;
+    if (abs(l.x - s.x) > UNDER_XZ || abs(l.z - s.z) > UNDER_XZ) continue;
+    const dy = l.y - s.y;
+    if (dy > -UNDER_MIN_BELOW || dy < -UNDER_MAX_BELOW) continue;
+    const hit = getHitResult(st, p);
+    if (hit) {
+      if (hit.block) {
+        drillObstruction(st.dimension, hit.block.location, p.location, st);
+        underOk.set(id, tick3 + 40);
+        return;
+      }
+      continue;
+    }
+    const pos = { x: l.x, y: l.y, z: l.z };
+    try {
+      st.dimension.spawnEntity(TENT, pos);
+    } catch {
+    }
+    try {
+      st.dimension.createExplosion(pos, 2, { breaksBlocks: false, source: st });
+    } catch {
+    }
+    underOk.set(id, tick3 + UNDER_CD);
+    return;
+  }
+}
+system31.runInterval(() => {
+  const tick3 = system31.currentTick;
+  if (tick3 % 100 === 0) obsCache.clear();
+  const dragons = cache.dragons || [], cws = cache.commandedWithers || [], pls = cache.players || [];
+  if (!dragons.length && !cws.length || !pls.length) return;
+  if (tick3 % cfg5.check_interval !== 0) return;
+  for (const d of dragons) if (isSkin1(d)) underSlam(d, tick3);
+  for (const w of cws)
+    if (w?.isValid && getMark(w) > Math.max(23, cfg5.cmd_min_mark - 1)) underSlam(w, tick3);
+  for (const w of cws) {
+    if (!w?.isValid) continue;
+    const mark = getMark(w);
+    if (mark < cfg5.cmd_min_mark) continue;
+    if (mark < 30) continue;
+    const id = w.id, ok7 = cmdOk.get(id) || 0;
+    if (tick3 < ok7) continue;
+    const a = (w.getDynamicProperty("q_last_action") ?? 0) | 0;
+    const base = cfg5.cooldown_cmd;
+    const cd2 = a === 0 ? Math.max(20, Math.floor(base * 0.5)) : a === 1 ? base : Math.floor(base * 1.5);
+    const maxDist = a === 0 ? 15 : a === 1 ? 10 : cfg5.siege_selfdefense_radius;
+    const max2 = maxDist * maxDist;
+    const wLoc = w.location, dimId = w.dimension?.id;
+    let best = null, best2 = 1e30;
+    let drillTarget = null, drill2 = 1e30, drillHit = null;
+    for (const p of cache.players || []) {
+      if (!p?.isValid || p.dimension?.id !== dimId) continue;
+      const l = p.location, dy = l.y - wLoc.y;
+      if (dy < -cfg5.max_below_hard || dy > cfg5.max_above) continue;
+      const d24 = dist2xz(l, wLoc);
+      if (d24 > max2) continue;
+      const hit = getHitResult(w, p);
+      if (hit) {
+        if (d24 < drill2) {
+          drill2 = d24;
+          drillTarget = p;
+          drillHit = hit;
+        }
+      } else {
+        if (d24 < best2) {
+          best2 = d24;
+          best = p;
+        }
+      }
+    }
+    if (best) {
+      let pos = { ...best.location };
+      const maxY = wLoc.y + cfg5.cmd_max_y_offset;
+      if (pos.y > maxY) pos.y = maxY;
+      spawnSmall(w.dimension, pos);
+      try {
+        const pwr = a === 0 ? cfg5.expl_aggressive : a === 1 ? cfg5.expl_defensive : cfg5.expl_siege;
+        if (pwr > 0)
+          w.dimension.createExplosion(pos, pwr, {
+            breaksBlocks: cfg5.expl_breaks_blocks,
+            source: w
+          });
+      } catch {
+      }
+      cmdOk.set(id, tick3 + cd2);
+    } else if (drillHit && drillHit.block && drillTarget) {
+      drillObstruction(w.dimension, drillHit.block.location, drillTarget.location, w);
+      cmdOk.set(id, tick3 + 30);
+    }
+  }
+  if (cfg5.big_phase_attack_tentacle) {
+    const bigPhases = [...dragons, ...cws];
+    for (const st of bigPhases) {
+      if (!st?.isValid) continue;
+      if (st.typeId === "minecraft:ender_dragon" && !isSkin1(st)) continue;
+      if (st.typeId !== "minecraft:ender_dragon" && getMark(st) < cfg5.cmd_min_mark) continue;
+      const id = st.id;
+      const ok7 = bigPhaseOk.get(id) || 0;
+      if (tick3 < ok7) continue;
+      const stLoc = st.location;
+      const dimId = st.dimension?.id;
+      let foundClose = false;
+      for (const p of pls) {
+        if (!p?.isValid || p.dimension?.id !== dimId) continue;
+        const pLoc = p.location;
+        const dx = pLoc.x - stLoc.x;
+        const dz = pLoc.z - stLoc.z;
+        const d24 = dx * dx + dz * dz;
+        const closeRadius2 = cfg5.big_phase_close_radius * cfg5.big_phase_close_radius;
+        if (d24 < closeRadius2) {
+          foundClose = true;
+          break;
+        }
+      }
+      if (!foundClose) continue;
+      try {
+        const t = st.dimension.spawnEntity(TENT, stLoc);
+        if (t?.isValid) {
+          try {
+            t.triggerEvent("decayed:tentacle_attack_a1");
+          } catch {
+          }
+        }
+      } catch {
+      }
+      try {
+        st.dimension.createExplosion(stLoc, 3, { breaksBlocks: cfg5.expl_breaks_blocks, source: st });
+      } catch {
+      }
+      bigPhaseOk.set(id, tick3 + cfg5.big_phase_tentacle_cooldown);
+    }
+  }
+  for (const st of dragons) {
+    if (!isSkin1(st)) continue;
+    const v = getVar(st);
+    const isA = v >= cfg5.a_variant_min && v <= cfg5.a_variant_max, isB = v >= cfg5.b_variant_min && v <= cfg5.b_variant_max;
+    if (!isA && !isB) continue;
+    const id = st.id, stLoc = st.location, yaw = getYaw(st);
+    const ai = (st.getDynamicProperty("q_last_action") ?? 0) | 0, siege = ai === 2;
+    const cR_A = cfg5.shockwave_ring_radius;
+    const cR_B = cfg5.shockwave_ring_radius * 1.75;
+    const defs = isB ? B_DEFS : A_DEFS;
+    const areas = new Array(defs.length);
+    for (let k = 0; k < defs.length; k++) {
+      const d = defs[k];
+      areas[k] = makeArea(
+        stLoc,
+        yaw,
+        d.deg,
+        isB ? cR_B : cR_A,
+        d.r,
+        d.val,
+        d.ev,
+        OFF
+      );
+    }
+    const list = targetsFor(st);
+    let bestP = null, bestIdx = -1, bestScore = 1e30, altIdx = -1, altScore = 1e30;
+    let bestDrillHit = null;
+    let bestDrillScore = 1e30;
+    let bestDrillTarget = null;
+    const rs = rep.get(id) || { last: -1, streak: 0 };
+    for (const t of list) {
+      const e = t.e;
+      let hit = null;
+      if (t.isP) {
+        hit = getHitResult(st, e);
+      }
+      if (siege && t.r2 > cfg5.r2.siege) continue;
+      const isBelow = t.dy < -cfg5.below_bias_start, isBelowStrong = t.dy < -cfg5.below_bias_strong;
+      for (let a = 0; a < areas.length; a++) {
+        const ar = areas[a];
+        if (!isB) {
+          const isBottomTentacle = ar.val === 1 || ar.val === 2;
+          const isTopTentacle = ar.val === 3 || ar.val === 4 || ar.val === 5;
+          if (t.dy < -cfg5.below_bias_start && !isBottomTentacle) continue;
+          if (t.dy >= -cfg5.below_bias_start && !isTopTentacle) continue;
+        }
+        let per2 = nextOk.get(id);
+        if (!per2 || typeof per2.get !== "function") {
+          per2 = /* @__PURE__ */ new Map();
+          nextOk.set(id, per2);
+        }
+        if (tick3 < (per2.get(ar.val) || 0)) continue;
+        let r2 = ar.r2;
+        if (!isB && isBelow && (ar.val === 1 || ar.val === 2)) {
+          const rr = ar.r + (isBelowStrong ? A_BELOW_BONUS * 1.35 : A_BELOW_BONUS);
+          r2 = rr * rr;
+        }
+        const dx = t.loc.x - ar.c.x, dz = t.loc.z - ar.c.z, d24 = dx * dx + dz * dz;
+        if (d24 > r2) continue;
+        let score = d24 + t.r2 * 0.15;
+        if (!isB && isBelow && (ar.val === 1 || ar.val === 2))
+          score *= isBelowStrong ? 0.18 : 0.25;
+        if (hit) {
+          if (score < bestDrillScore) {
+            bestDrillScore = score;
+            bestDrillHit = hit;
+            bestDrillTarget = e;
+          }
+        } else {
+          if (score < bestScore) {
+            bestScore = score;
+            bestP = e;
+            bestIdx = a;
+          }
+          if (ar.val !== rs.last && score < altScore) {
+            altScore = score;
+            altIdx = a;
+          }
+        }
+      }
+    }
+    if ((!bestP || bestIdx < 0) && bestDrillHit && bestDrillHit.block && bestDrillTarget) {
+      drillObstruction(st.dimension, bestDrillHit.block.location, bestDrillTarget.location, st);
+      continue;
+    }
+    if (!bestP || bestIdx < 0) continue;
+    let idx = bestIdx, val = areas[idx].val;
+    if (rs.last === val && rs.streak >= cfg5.max_repeat) {
+      if (altIdx >= 0) {
+        idx = altIdx;
+        val = areas[idx].val;
+      } else {
+        let closestDiffIdx = -1;
+        let closestDiffScore = 1e30;
+        for (let a = 0; a < areas.length; a++) {
+          if (areas[a].val === rs.last) continue;
+          if (bestP) {
+            const ar = areas[a];
+            const dx = bestP.location.x - ar.c.x, dz = bestP.location.z - ar.c.z, d24 = dx * dx + dz * dz;
+            let score = d24 + dist2xz(bestP.location, st.location) * 0.15;
+            if (score < closestDiffScore) {
+              closestDiffScore = score;
+              closestDiffIdx = a;
+            }
+          }
+        }
+        if (closestDiffIdx >= 0) {
+          idx = closestDiffIdx;
+          val = areas[idx].val;
+        }
+      }
+    }
+    const area = areas[idx];
+    setTent(st, val, area.ev);
+    try {
+      const pos = pickShock(bestP.location, area.c, area.r);
+      st.dimension.spawnEntity(SHOCK, pos);
+      const pwr = ai === 0 ? cfg5.expl_aggressive : ai === 1 ? cfg5.expl_defensive : cfg5.expl_siege;
+      if (pwr > 0)
+        st.dimension.createExplosion(pos, pwr, {
+          breaksBlocks: cfg5.expl_breaks_blocks,
+          source: st
+        });
+    } catch {
+    }
+    scheduleDisable(st);
+    if (rs.last === val) rs.streak++;
+    else {
+      rs.last = val;
+      rs.streak = 1;
+    }
+    rep.set(id, rs);
+    let cd2 = isB ? cfg5.cooldown_b : val === 1 || val === 2 ? cfg5.cooldown_a12 : cfg5.cooldown_a_other;
+    let per = nextOk.get(id);
+    if (!per || typeof per.get !== "function") {
+      per = /* @__PURE__ */ new Map();
+      nextOk.set(id, per);
+    }
+    per.set(val, tick3 + cd2);
+  }
+}, 1);
 
-\xA78Performance tip: higher tick intervals + scan intervals = less lag.\xA7r
+// src/systems/formidibomb.js
+import { system as system32, world as world27, GameMode as GameMode4, BlockPermutation as BlockPermutation4 } from "@minecraft/server";
+var FORMIDIBOMB_ID = "decayed:formidibomb";
+var PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
+var EXPLOSION_ENTITY_ID = "decayed:formidi_explosion";
+var AIR_PERM2;
+system32.run(() => {
+  AIR_PERM2 = BlockPermutation4.resolve("minecraft:air");
+});
+var DEF5 = {
+  checkInterval: 20,
+  // ticks
+  radius: 6,
+  yRange: 4,
+  survivalRequireTable: true,
+  survivalRemoveTable: true,
+  nonSurvivalExplosionOnBreak: true,
+  nonSurvivalDurabilityPerCheck: 1
+};
+function itemDurabilityDecrease(itemStack, player, decreaseAmount = 1) {
+  try {
+    const enchantComp = itemStack.getComponent("enchantable");
+    const unbreakingLvl = enchantComp?.getEnchantment("unbreaking")?.level ?? 0;
+    const breakChance = 100 / (unbreakingLvl + 1);
+    const randomChance = Math.random() * 100;
+    if (breakChance < randomChance) return itemStack;
+    const durability = itemStack.getComponent("durability");
+    if (!durability) return itemStack;
+    try {
+      durability.damage += decreaseAmount;
+      return itemStack;
+    } catch {
+      try {
+        player.dimension.playSound("random.break", player.location);
+      } catch {
+      }
+      return null;
+    }
+  } catch {
+    return itemStack;
+  }
+}
+function getInvContainer(player) {
+  try {
+    return player.getComponent("inventory")?.container ?? null;
+  } catch {
+    return null;
+  }
+}
+function findNearestCraftingTable(player, radius, yRange) {
+  const dim = player.dimension;
+  if (!dim) return null;
+  const base = player.location;
+  const baseX = Math.floor(base.x);
+  const baseY = Math.floor(base.y);
+  const baseZ = Math.floor(base.z);
+  let best = null;
+  let bestDistSq = Infinity;
+  for (let dx = -radius; dx <= radius; dx++) {
+    for (let dy = -yRange; dy <= yRange; dy++) {
+      for (let dz = -radius; dz <= radius; dz++) {
+        const pos = { x: baseX + dx, y: baseY + dy, z: baseZ + dz };
+        let block;
+        try {
+          block = dim.getBlock(pos);
+        } catch {
+          continue;
+        }
+        if (!block) continue;
+        if (block.typeId !== "minecraft:crafting_table" && block.typeId !== "decayed:storymode_crafting_table") continue;
+        const distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq < bestDistSq) {
+          bestDistSq = distSq;
+          best = { block, location: block.location };
+        }
+      }
+    }
+  }
+  return best;
+}
+function isSurvivalMode(gm) {
+  return gm === GameMode4.survival || gm === GameMode4.Survival || // just in case your runtime exposes this
+  gm === "survival";
+}
+function handlePlayerFormidibomb(player) {
+  const dim = player.dimension;
+  if (!dim) return;
+  const radius = Math.max(1, Math.floor(Config.get("formidibomb.crafting_table_radius", DEF5.radius)));
+  const yRange = Math.max(0, Math.floor(Config.get("formidibomb.crafting_table_y_range", DEF5.yRange)));
+  const survivalRequireTable = Config.get("formidibomb.survival.require_table", DEF5.survivalRequireTable) === true;
+  const survivalRemoveTable = Config.get("formidibomb.survival.remove_table", DEF5.survivalRemoveTable) !== false;
+  const nonSurvivalExplosionOnBreak = Config.get("formidibomb.non_survival.spawn_explosion_on_break", DEF5.nonSurvivalExplosionOnBreak) !== false;
+  const nonSurvivalDurabilityPerCheck = Math.max(0, Math.floor(Config.get("formidibomb.non_survival.durability_per_check", DEF5.nonSurvivalDurabilityPerCheck)));
+  let gm;
+  try {
+    gm = player.getGameMode();
+  } catch {
+    gm = void 0;
+  }
+  const container = getInvContainer(player);
+  if (!container) return;
+  const survival = isSurvivalMode(gm);
+  const size = container.size ?? 0;
+  for (let i3 = 0; i3 < size; i3++) {
+    const item = container.getItem(i3);
+    if (!item) continue;
+    if (item.typeId !== FORMIDIBOMB_ID) continue;
+    if (survival) {
+      const tableInfo = findNearestCraftingTable(player, radius, yRange);
+      if (!tableInfo && survivalRequireTable) continue;
+      let spawnPos;
+      let tableBlock = null;
+      if (tableInfo) {
+        tableBlock = tableInfo.block;
+        const bLoc = tableInfo.location;
+        spawnPos = { x: bLoc.x + 0.5, y: bLoc.y, z: bLoc.z + 0.5 };
+      } else {
+        const loc = player.location;
+        spawnPos = {
+          x: Math.floor(loc.x) + 0.5,
+          y: Math.floor(loc.y),
+          z: Math.floor(loc.z) + 0.5
+        };
+      }
+      try {
+        dim.spawnEntity(PRIMED_FORMIDIBOMB_ID, spawnPos);
+      } catch {
+        continue;
+      }
+      if (tableBlock && survivalRemoveTable) {
+        try {
+          tableBlock.setPermutation(AIR_PERM2);
+        } catch {
+        }
+      }
+      if ((item.amount ?? 1) > 1) {
+        item.amount -= 1;
+        try {
+          container.setItem(i3, item);
+        } catch {
+        }
+      } else {
+        try {
+          container.setItem(i3, void 0);
+        } catch {
+          try {
+            container.setItem(i3, null);
+          } catch {
+          }
+        }
+      }
+      continue;
+    }
+    const updated = itemDurabilityDecrease(item, player, nonSurvivalDurabilityPerCheck);
+    if (!updated) {
+      if (nonSurvivalExplosionOnBreak) {
+        try {
+          dim.spawnEntity(EXPLOSION_ENTITY_ID, {
+            x: player.location.x,
+            y: player.location.y,
+            z: player.location.z
+          });
+        } catch {
+        }
+      }
+      try {
+        container.setItem(i3, void 0);
+      } catch {
+        try {
+          container.setItem(i3, null);
+        } catch {
+        }
+      }
+    } else {
+      try {
+        container.setItem(i3, updated);
+      } catch {
+      }
+    }
+  }
+}
+var nextRunTick = 0;
+system32.runInterval(() => {
+  const now = system32.currentTick;
+  const interval = Math.max(1, Math.floor(Config.get("formidibomb.check_interval", DEF5.checkInterval)));
+  if (now < nextRunTick) return;
+  nextRunTick = now + interval;
+  for (const player of world27.getPlayers()) {
+    if (!player || !player.isValid) continue;
+    handlePlayerFormidibomb(player);
+  }
+}, 1);
 
-\xA7fCurrent values\xA7r
-`+qm()+`
+// src/systems/destruction.js
+import { system as system33, BlockPermutation as BlockPermutation5 } from "@minecraft/server";
+var AIR;
+system33.run(() => {
+  AIR = BlockPermutation5.resolve("minecraft:air");
+});
+var clamp11 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+var n = (k, d) => {
+  const v = Config.get(k, d), x = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(x) ? x : d;
+};
+var i = (k, d) => Math.floor(n(k, d));
+var b = (k, d) => Config.get(k, d) !== false;
+var ri = (a, b3) => a + (Math.random() * (b3 - a + 1) | 0);
+var DEF6 = {
+  enabled: true,
+  overworldOnly: true,
+  tick: 6,
+  scanStep: 2,
+  scanStartOffset: -10,
+  worldMinY: -64,
+  maxRadius: 28,
+  attemptsPerBite: 20,
+  blobSkipChance: 0.25,
+  particle: {
+    enabled: true,
+    id: "decayed:storm_cluster_fake",
+    chance: 0.25
+  },
+  filters: {
+    eatObsidian: false,
+    eatLiquids: false,
+    eatBedrock: false,
+    eatCmdBlocks: false,
+    eatBarrier: false,
+    eatStructureBlocks: false
+  },
+  groups: {
+    classic: { radius: 14, maxBites: 4, columnHeight: 3, scanDepth: 40, blobRadius: 1 },
+    huge: { radius: 21, maxBites: 6, columnHeight: 3, scanDepth: 48, blobRadius: 2 },
+    devour: { radius: 28, maxBites: 8, columnHeight: 3, scanDepth: 56, blobRadius: 2 }
+  },
+  ai: {
+    enabled: true,
+    aggressive: { bitesMult: 1.3 },
+    defensive: { bitesMult: 0.5 },
+    siege: { radiusMult: 1.5, bitesMult: 1.5, blobAdd: 1 },
+    // optional StormAI exported vars
+    useStormAI: true,
+    alertnessRadiusScale: 0,
+    // 0 disables
+    alertnessBitesScale: 0
+    // 0 disables
+  }
+};
+var C = () => ({
+  enabled: b("stormBehavior.destruction.enabled", DEF6.enabled),
+  overworldOnly: b("stormBehavior.destruction.overworld_only", DEF6.overworldOnly),
+  tick: clamp11(i("stormBehavior.destruction.tick_interval", DEF6.tick), 1, 80),
+  scanStep: clamp11(i("stormBehavior.destruction.scan_step", DEF6.scanStep), 1, 16),
+  scanStartOffset: clamp11(i("stormBehavior.destruction.scan_start_offset", DEF6.scanStartOffset), -64, 64),
+  worldMinY: clamp11(i("stormBehavior.destruction.world_min_y", DEF6.worldMinY), -128, 0),
+  maxRadius: clamp11(i("stormBehavior.destruction.max_radius", DEF6.maxRadius), 4, 64),
+  attemptsPerBite: clamp11(i("stormBehavior.destruction.attempts_per_bite", DEF6.attemptsPerBite), 1, 80),
+  blobSkipChance: clamp11(n("stormBehavior.destruction.blob_skip_chance", DEF6.blobSkipChance), 0, 1),
+  particle: {
+    enabled: b("stormBehavior.destruction.particle.enabled", DEF6.particle.enabled),
+    id: String(Config.get("stormBehavior.destruction.particle.id", DEF6.particle.id) ?? DEF6.particle.id),
+    chance: clamp11(n("stormBehavior.destruction.particle.chance", DEF6.particle.chance), 0, 1)
+  },
+  filters: {
+    eatObsidian: b("stormBehavior.destruction.filters.eat_obsidian", DEF6.filters.eatObsidian),
+    eatLiquids: b("stormBehavior.destruction.filters.eat_liquids", DEF6.filters.eatLiquids),
+    eatBedrock: b("stormBehavior.destruction.filters.eat_bedrock", DEF6.filters.eatBedrock),
+    eatCmdBlocks: b("stormBehavior.destruction.filters.eat_command_blocks", DEF6.filters.eatCmdBlocks),
+    eatBarrier: b("stormBehavior.destruction.filters.eat_barrier", DEF6.filters.eatBarrier),
+    eatStructureBlocks: b("stormBehavior.destruction.filters.eat_structure_blocks", DEF6.filters.eatStructureBlocks)
+  },
+  groups: {
+    classic: {
+      radius: n("stormBehavior.destruction.groups.classic.radius", DEF6.groups.classic.radius),
+      maxBites: n("stormBehavior.destruction.groups.classic.max_bites", DEF6.groups.classic.maxBites),
+      columnHeight: n("stormBehavior.destruction.groups.classic.column_height", DEF6.groups.classic.columnHeight),
+      scanDepth: n("stormBehavior.destruction.groups.classic.scan_depth", DEF6.groups.classic.scanDepth),
+      blobRadius: n("stormBehavior.destruction.groups.classic.blob_radius", DEF6.groups.classic.blobRadius)
+    },
+    huge: {
+      radius: n("stormBehavior.destruction.groups.huge.radius", DEF6.groups.huge.radius),
+      maxBites: n("stormBehavior.destruction.groups.huge.max_bites", DEF6.groups.huge.maxBites),
+      columnHeight: n("stormBehavior.destruction.groups.huge.column_height", DEF6.groups.huge.columnHeight),
+      scanDepth: n("stormBehavior.destruction.groups.huge.scan_depth", DEF6.groups.huge.scanDepth),
+      blobRadius: n("stormBehavior.destruction.groups.huge.blob_radius", DEF6.groups.huge.blobRadius)
+    },
+    devour: {
+      radius: n("stormBehavior.destruction.groups.devour.radius", DEF6.groups.devour.radius),
+      maxBites: n("stormBehavior.destruction.groups.devour.max_bites", DEF6.groups.devour.maxBites),
+      columnHeight: n("stormBehavior.destruction.groups.devour.column_height", DEF6.groups.devour.columnHeight),
+      scanDepth: n("stormBehavior.destruction.groups.devour.scan_depth", DEF6.groups.devour.scanDepth),
+      blobRadius: n("stormBehavior.destruction.groups.devour.blob_radius", DEF6.groups.devour.blobRadius)
+    }
+  },
+  ai: {
+    enabled: b("stormBehavior.destruction.ai.enabled", DEF6.ai.enabled),
+    aggressive: { bitesMult: n("stormBehavior.destruction.ai.aggressive.bites_mult", DEF6.ai.aggressive.bitesMult) },
+    defensive: { bitesMult: n("stormBehavior.destruction.ai.defensive.bites_mult", DEF6.ai.defensive.bitesMult) },
+    siege: {
+      radiusMult: n("stormBehavior.destruction.ai.siege.radius_mult", DEF6.ai.siege.radiusMult),
+      bitesMult: n("stormBehavior.destruction.ai.siege.bites_mult", DEF6.ai.siege.bitesMult),
+      blobAdd: i("stormBehavior.destruction.ai.siege.blob_add", DEF6.ai.siege.blobAdd)
+    },
+    useStormAI: b("stormBehavior.destruction.ai.use_stormai", DEF6.ai.useStormAI),
+    alertnessRadiusScale: clamp11(n("stormBehavior.destruction.ai.alertness_radius_scale", DEF6.ai.alertnessRadiusScale), 0, 2),
+    alertnessBitesScale: clamp11(n("stormBehavior.destruction.ai.alertness_bites_scale", DEF6.ai.alertnessBitesScale), 0, 4)
+  }
+});
+var MASK_R = 0;
+var MASK = [];
+var buildMask = (r) => {
+  const out = [], r2 = r * r;
+  for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+    const d = dx * dx + dz * dz;
+    if (!d || d > r2) continue;
+    out.push({ dx, dz, d });
+  }
+  out.sort((a, b3) => a.d - b3.d);
+  return out;
+};
+var ensureMask = (r) => {
+  if (r === MASK_R && MASK.length) return;
+  MASK_R = r;
+  MASK = buildMask(r);
+};
+var getGroup = (e) => {
+  let s = 0, v = 0;
+  try {
+    s = e.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+  }
+  try {
+    v = e.getComponent("minecraft:variant")?.value ?? 0;
+  } catch {
+  }
+  if (s === 1 && v >= 1 && v <= 9) return "classic";
+  if (s === 1 && v >= 10 && v <= 12) return "huge";
+  if (s === 3 && v >= 16 && v <= 22) return "devour";
+  return null;
+};
+var canEat = (blk, f) => {
+  if (!blk) return false;
+  const id = blk.typeId;
+  if (id === "minecraft:air") return false;
+  if (!f.eatLiquids && (id === "minecraft:water" || id === "minecraft:lava")) return false;
+  if (!f.eatBedrock && id === "minecraft:bedrock") return false;
+  if (!f.eatCmdBlocks && (id === "minecraft:command_block" || id === "decayed:command_block")) return false;
+  if (!f.eatBarrier && id === "minecraft:barrier") return false;
+  if (!f.eatStructureBlocks && (id === "minecraft:structure_block" || id === "minecraft:structure_void")) return false;
+  if (!f.eatObsidian && id === "minecraft:obsidian") return false;
+  return true;
+};
+function processStorm(e, c) {
+  const dim = e.dimension;
+  if (!dim) return;
+  if (c.overworldOnly && dim.id !== "minecraft:overworld") return;
+  const g = getGroup(e);
+  if (!g) return;
+  const base = c.groups[g];
+  if (!base) return;
+  ensureMask(c.maxRadius);
+  if (!MASK.length) return;
+  const aiAction = e.getDynamicProperty("q_last_action") ?? 0;
+  let radius = base.radius, bites = base.maxBites, colH = base.columnHeight, depth = base.scanDepth, blob = base.blobRadius;
+  if (c.ai.enabled) {
+    if (aiAction === 2) {
+      radius *= c.ai.siege.radiusMult;
+      bites *= c.ai.siege.bitesMult;
+      blob += c.ai.siege.blobAdd;
+    } else if (aiAction === 0) {
+      bites *= c.ai.aggressive.bitesMult;
+    } else if (aiAction === 1) {
+      bites *= c.ai.defensive.bitesMult;
+    }
+    if (c.ai.useStormAI) {
+      const A = StormAI.alertness ?? 0;
+      if (c.ai.alertnessRadiusScale > 0) radius *= 1 + A * c.ai.alertnessRadiusScale;
+      if (c.ai.alertnessBitesScale > 0) bites *= 1 + A * c.ai.alertnessBitesScale;
+    }
+  }
+  radius = clamp11(radius, 1, c.maxRadius);
+  bites = Math.max(0, Math.floor(bites));
+  colH = Math.max(1, Math.floor(colH));
+  depth = Math.max(1, Math.floor(depth));
+  blob = Math.max(0, Math.floor(blob));
+  if (bites <= 0) return;
+  const loc = e.location;
+  const bx = Math.floor(loc.x), bz = Math.floor(loc.z);
+  const r2 = radius * radius;
+  let done = 0, tries = 0;
+  const maxTries = bites * c.attemptsPerBite;
+  while (done < bites && tries < maxTries) {
+    tries++;
+    const m = MASK[ri(0, MASK.length - 1)];
+    if (m.d > r2) continue;
+    const x = bx + m.dx, z = bz + m.dz;
+    const startY = Math.floor(loc.y + c.scanStartOffset);
+    const minY = Math.max(c.worldMinY, startY - depth);
+    for (let y = startY; y >= minY; y -= c.scanStep) {
+      let hit;
+      try {
+        hit = dim.getBlock({ x, y, z });
+      } catch {
+        continue;
+      }
+      if (!hit) continue;
+      if (hit.typeId === "minecraft:air") continue;
+      if (!canEat(hit, c.filters)) break;
+      for (let ox = -blob; ox <= blob; ox++) for (let oz = -blob; oz <= blob; oz++) {
+        if (ox * ox + oz * oz > blob * blob) continue;
+        if (Math.random() < c.blobSkipChance) continue;
+        const nx = x + ox, nz = z + oz;
+        const d = ri(1, colH);
+        for (let dy = 0; dy > -d; dy--) {
+          const ty = y + dy;
+          let t;
+          try {
+            t = dim.getBlock({ x: nx, y: ty, z: nz });
+          } catch {
+            continue;
+          }
+          if (!t || !canEat(t, c.filters)) continue;
+          try {
+            t.setPermutation(AIR);
+          } catch {
+          }
+          if (c.particle.enabled && c.particle.chance > 0 && Math.random() < c.particle.chance) {
+            try {
+              dim.spawnParticle(c.particle.id, { x: nx + 0.5, y: ty + 0.5, z: nz + 0.5 });
+            } catch {
+            }
+          }
+        }
+      }
+      done++;
+      break;
+    }
+  }
+}
+system33.runInterval(() => {
+  const c = C();
+  if (!c.enabled) return;
+  const ds = cache.dragons || [];
+  if (!ds.length) return;
+  for (const e of ds) {
+    if (!e || !e.isValid) continue;
+    let fam = null;
+    try {
+      fam = e.getComponent("minecraft:type_family");
+    } catch {
+    }
+    if (!fam || !fam.hasTypeFamily("main_wither_storm")) continue;
+    let skin3 = 0;
+    try {
+      skin3 = e.getComponent("minecraft:skin_id")?.value ?? 0;
+    } catch {
+    }
+    if (skin3 !== 1 && skin3 !== 3) continue;
+    try {
+      processStorm(e, c);
+    } catch {
+    }
+  }
+}, DEF6.tick);
 
-`+De()).button("\xA7fEdit: Basic\xA7r",A("textures/guide/basic")).button("\xA7fEdit: Advanced (Movement)\xA7r",A("textures/guide/advanced")).button("\xA7fEdit: AI Biases\xA7r",A("textures/guide/ai_biases")).button("\xA7cReset Flight Overrides\xA7r",A("textures/guide/reset")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===4)return ir(e);if(r.selection===0)return Ym(e);if(r.selection===1)return Xm(e);if(r.selection===2)return Km(e);if(r.selection===3)return d.resetPrefix("flight."),Qe(e)}).catch(()=>{})}function Ym(e){let t=d.get("flight.enabled",!0)!==!1;new Q().title("\xA79Flight \u2014 Basic\xA7r").toggle("Enable dynamic flight",t).slider("Tick Interval (lower=faster, heavier)",1,40,1,f("flight.tick_interval",2)).slider("Terrain Scan Interval (ticks)",1,80,1,f("flight.terrain_scan_interval",6)).slider("Ground Scan Radius (blocks)",1,12,1,f("flight.ground_scan_radius",8)).slider("Hover Period (ticks)",10,800,5,f("flight.hover_period_ticks",70)).slider("Hover Base Amp",0,4,.05,f("flight.hover_base_amp",1.23)).slider("Hover Extra Amp (bigger variants)",0,4,.05,f("flight.hover_extra_amp",.52)).slider("Side Sway Amp (devour variants)",0,10,.1,f("flight.side_sway_amp",2)).show(e).then(r=>{if(r.canceled)return Qe(e);let n=r.formValues;d.set("flight.enabled",!!n[0]),d.set("flight.tick_interval",Math.floor(n[1])),d.set("flight.terrain_scan_interval",Math.floor(n[2])),d.set("flight.ground_scan_radius",Math.floor(n[3])),d.set("flight.hover_period_ticks",Math.floor(n[4])),d.set("flight.hover_base_amp",Number(n[5])),d.set("flight.hover_extra_amp",Number(n[6])),d.set("flight.side_sway_amp",Number(n[7])),Qe(e)}).catch(()=>Qe(e))}function Xm(e){new Q().title("\xA79Flight \u2014 Advanced (Movement)\xA7r").slider("Lift Near (solid under -15)",0,2,.05,f("flight.lift_near",.5)).slider("Lift Mid (solid under -28)",0,2,.05,f("flight.lift_mid",.3)).slider("Lift Far (solid under -35)",0,2,.05,f("flight.lift_far",.1)).slider("Drop Deep (no solid under -55)",-2,0,.05,f("flight.drop_deep",-.5)).slider("Drop Mid (no solid under -48)",-2,0,.05,f("flight.drop_mid",-.3)).slider("Drop Shallow (else)",-2,0,.05,f("flight.drop_shallow",-.1)).slider("Huge Variant Bias (extra lift)",-2,2,.05,f("flight.huge_bias",.25)).slider("Devour Variant Bias (extra lift)",-2,2,.05,f("flight.devour_bias",.25)).show(e).then(t=>{if(t.canceled)return Qe(e);let r=t.formValues;d.set("flight.lift_near",Number(r[0])),d.set("flight.lift_mid",Number(r[1])),d.set("flight.lift_far",Number(r[2])),d.set("flight.drop_deep",Number(r[3])),d.set("flight.drop_mid",Number(r[4])),d.set("flight.drop_shallow",Number(r[5])),d.set("flight.huge_bias",Number(r[6])),d.set("flight.devour_bias",Number(r[7])),Qe(e)}).catch(()=>Qe(e))}function Km(e){let t=d.get("flight.ai.enabled",!0)!==!1;new Q().title("\xA79Flight \u2014 AI Biases\xA7r").toggle("Enable AI-based altitude bias",t).slider("Aggressive Bias (add to Y delta)",-2,2,.05,f("flight.ai.aggressive_bias",-.1)).slider("Defensive Bias (add to Y delta)",-2,2,.05,f("flight.ai.defensive_bias",.08)).slider("Siege Bias (add to Y delta)",-2,2,.05,f("flight.ai.siege_bias",.04)).show(e).then(r=>{if(r.canceled)return Qe(e);let n=r.formValues;d.set("flight.ai.enabled",!!n[0]),d.set("flight.ai.aggressive_bias",Number(n[1])),d.set("flight.ai.defensive_bias",Number(n[2])),d.set("flight.ai.siege_bias",Number(n[3])),Qe(e)}).catch(()=>Qe(e))}function jm(){let e=r=>dt(ut(r)),t=r=>r?"\xA7aON\xA7r":"\xA7cOFF\xA7r";return[`\xA7fEnabled\xA7r: ${t(d.get("stormBehavior.enabled",!0)!==!1)}  ${e("stormBehavior.enabled")}`,"",`\xA7bSide Orbit\xA7r: ${t(d.get("stormBehavior.side.enabled",!0)!==!1)}  ${e("stormBehavior.side.enabled")}`,`\xA7fSide Tick\xA7r: ${W("stormBehavior.side.tick_interval",2)}  ${e("stormBehavior.side.tick_interval")}`,`\xA7fAmp X/Y/Z\xA7r: ${f("stormBehavior.side.amp_x",10).toFixed(1)} / ${f("stormBehavior.side.amp_y",3.5).toFixed(1)} / ${f("stormBehavior.side.amp_z",10).toFixed(1)}`,"",`\xA7dWave\xA7r: ${t(d.get("stormBehavior.wave.enabled",!0)!==!1)}  ${e("stormBehavior.wave.enabled")}`,`\xA7fStretch\xA7r: ${W("stormBehavior.wave.stretch",6)}  ${e("stormBehavior.wave.stretch")}`,`\xA7fTimeScale\xA7r: ${f("stormBehavior.wave.time_scale",.5).toFixed(2)}  ${e("stormBehavior.wave.time_scale")}`,`\xA7fImmune (ticks)\xA7r: ${W("stormBehavior.wave.immune_ticks",400)}  ${e("stormBehavior.wave.immune_ticks")}`,`\xA7fYaw Drift Scale\xA7r: ${f("stormBehavior.wave.yaw_drift_scale",2e-4).toFixed(6)}  ${e("stormBehavior.wave.yaw_drift_scale")}`,"",`\xA7cPursue/Roam\xA7r: ${t(d.get("stormBehavior.pursue.enabled",!0)!==!1)}  ${e("stormBehavior.pursue.enabled")}`,`\xA7fTick\xA7r: ${W("stormBehavior.pursue.tick_interval",2)}  ${e("stormBehavior.pursue.tick_interval")}`,`\xA7fStop/Max\xA7r: ${f("stormBehavior.pursue.stop_distance",20).toFixed(1)} / ${f("stormBehavior.pursue.max_distance",90).toFixed(1)}`,`\xA7fRoam Radius/Speed\xA7r: ${f("stormBehavior.pursue.roam_radius",64).toFixed(1)} / ${f("stormBehavior.pursue.roam_speed",.22).toFixed(2)}`,`\xA7fMove/RotSpeed\xA7r: ${f("stormBehavior.pursue.move_amount",.36).toFixed(2)} / ${f("stormBehavior.pursue.rotation_speed",.7).toFixed(2)}`,"",`\xA76Stalk/Drill\xA7r: ${t(d.get("stormBehavior.stalk.enabled",!0)!==!1)}  ${e("stormBehavior.stalk.enabled")}`,`\xA7fMax Check Dist\xA7r: ${f("stormBehavior.stalk.max_check_distance",80).toFixed(0)}  ${e("stormBehavior.stalk.max_check_distance")}`,`\xA7fCooldown (ticks)\xA7r: ${W("stormBehavior.stalk.cooldown_ticks",80)}  ${e("stormBehavior.stalk.cooldown_ticks")}`,`\xA7fExplosion Power\xA7r: ${f("stormBehavior.stalk.explosion_power",4).toFixed(1)}  ${e("stormBehavior.stalk.explosion_power")}`,"",`\xA7fStormAI Hooks\xA7r: ${t(d.get("stormBehavior.ai.enabled",!0)!==!1)}  ${e("stormBehavior.ai.enabled")}`,`\xA7fBias Scale / Alertness Scale\xA7r: ${f("stormBehavior.ai.rotation_bias_scale",1).toFixed(2)} / ${f("stormBehavior.ai.alertness_scale",.5).toFixed(2)}`].join(`
-`)}function he(e){new Te().title("\xA7cWither Storm Behavior\xA7r").body(`Controls: severed side orbit, wave yaw drift, pursue/roam logic, stalking/drill taunts, and StormAI hooks.
+// src/systems/dynamicflight.js
+import { system as system34, world as world28 } from "@minecraft/server";
+var DEF7 = { enabled: true, tickInterval: 2, terrainScanInterval: 6, groundScanRadius: 8, hoverPeriodTicks: 70, hoverBaseAmp: 1.23, hoverExtraAmp: 0.52, sideSwayAmp: 2, liftNear: 0.5, liftMid: 0.3, liftFar: 0.1, dropDeep: -0.5, dropMid: -0.3, dropShallow: -0.1, hugeBias: 0.35, devourBias: 0.35, aiEnabled: true, aiAggressiveBias: -0.1, aiDefensiveBias: 0.08, aiSiegeBias: 0.04, procLiftPerPoint: 0, procLiftCap: 64 };
+var MAX_RADIUS = 12;
+var OFFSETS = [];
+for (let dx = -MAX_RADIUS; dx <= MAX_RADIUS; dx++) for (let dz = -MAX_RADIUS; dz <= MAX_RADIUS; dz++) OFFSETS.push({ dx, dz });
+var flightState = /* @__PURE__ */ new Map();
+var altitudeCache = /* @__PURE__ */ new Map();
+var SB4;
+system34.run(() => {
+  SB4 = world28.scoreboard;
+});
+var clamp12 = (v, min, max) => v < min ? min : v > max ? max : v;
+var asNum = (v, f) => {
+  const n3 = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n3) ? n3 : f;
+};
+var asInt = (v, f) => Math.floor(asNum(v, f));
+var cfg6 = () => ({
+  enabled: Config.get("flight.enabled", DEF7.enabled) !== false,
+  tickInterval: clamp12(asInt(Config.get("flight.tick_interval", DEF7.tickInterval), DEF7.tickInterval), 1, 40),
+  terrainScanInterval: clamp12(asInt(Config.get("flight.terrain_scan_interval", DEF7.terrainScanInterval), DEF7.terrainScanInterval), 1, 80),
+  groundScanRadius: clamp12(asInt(Config.get("flight.ground_scan_radius", DEF7.groundScanRadius), DEF7.groundScanRadius), 1, MAX_RADIUS),
+  hoverPeriodTicks: clamp12(asInt(Config.get("flight.hover_period_ticks", DEF7.hoverPeriodTicks), DEF7.hoverPeriodTicks), 10, 800),
+  hoverBaseAmp: asNum(Config.get("flight.hover_base_amp", DEF7.hoverBaseAmp), DEF7.hoverBaseAmp),
+  hoverExtraAmp: asNum(Config.get("flight.hover_extra_amp", DEF7.hoverExtraAmp), DEF7.hoverExtraAmp),
+  sideSwayAmp: asNum(Config.get("flight.side_sway_amp", DEF7.sideSwayAmp), DEF7.sideSwayAmp),
+  liftNear: asNum(Config.get("flight.lift_near", DEF7.liftNear), DEF7.liftNear),
+  liftMid: asNum(Config.get("flight.lift_mid", DEF7.liftMid), DEF7.liftMid),
+  liftFar: asNum(Config.get("flight.lift_far", DEF7.liftFar), DEF7.liftFar),
+  dropDeep: asNum(Config.get("flight.drop_deep", DEF7.dropDeep), DEF7.dropDeep),
+  dropMid: asNum(Config.get("flight.drop_mid", DEF7.dropMid), DEF7.dropMid),
+  dropShallow: asNum(Config.get("flight.drop_shallow", DEF7.dropShallow), DEF7.dropShallow),
+  hugeBias: asNum(Config.get("flight.huge_bias", DEF7.hugeBias), DEF7.hugeBias),
+  devourBias: asNum(Config.get("flight.devour_bias", DEF7.devourBias), DEF7.devourBias),
+  aiEnabled: Config.get("flight.ai.enabled", DEF7.aiEnabled) !== false,
+  aiAggressiveBias: asNum(Config.get("flight.ai.aggressive_bias", DEF7.aiAggressiveBias), DEF7.aiAggressiveBias),
+  aiDefensiveBias: asNum(Config.get("flight.ai.defensive_bias", DEF7.aiDefensiveBias), DEF7.aiDefensiveBias),
+  aiSiegeBias: asNum(Config.get("flight.ai.siege_bias", DEF7.aiSiegeBias), DEF7.aiSiegeBias),
+  procLiftPerPoint: asNum(Config.get("flight.proc_evolve_lift_per_point", DEF7.procLiftPerPoint), DEF7.procLiftPerPoint),
+  procLiftCap: asNum(Config.get("flight.proc_evolve_lift_cap", DEF7.procLiftCap), DEF7.procLiftCap)
+});
+function solidAt(d, center, yOff, r) {
+  const y = Math.floor(center.y + yOff), x0 = Math.floor(center.x), z0 = Math.floor(center.z);
+  for (const o of OFFSETS) {
+    if (Math.abs(o.dx) > r || Math.abs(o.dz) > r) continue;
+    let b3;
+    try {
+      b3 = d.getBlock({ x: x0 + o.dx, y, z: z0 + o.dz });
+    } catch {
+      continue;
+    }
+    const id = b3?.typeId;
+    if (id && id !== "minecraft:air" && id !== "minecraft:water" && id !== "minecraft:lava") return true;
+  }
+  return false;
+}
+function terrainDelta(dragon, dim, aiAction, C4) {
+  const loc = dragon.location, r = C4.groundScanRadius;
+  let dy = solidAt(dim, loc, -15, r) ? C4.liftNear : solidAt(dim, loc, -28, r) ? C4.liftMid : solidAt(dim, loc, -35, r) ? C4.liftFar : !solidAt(dim, loc, -55, r) ? C4.dropDeep : !solidAt(dim, loc, -48, r) ? C4.dropMid : C4.dropShallow;
+  let variant3 = 0;
+  try {
+    variant3 = dragon.getComponent("minecraft:variant")?.value ?? 0;
+  } catch {
+  }
+  if (variant3 >= 10 && variant3 <= 12) dy += C4.hugeBias;
+  else if (variant3 >= 16 && variant3 <= 22) dy += C4.devourBias;
+  if (C4.aiEnabled) {
+    if (aiAction === 0) dy += C4.aiAggressiveBias;
+    else if (aiAction === 1) dy += C4.aiDefensiveBias;
+    else if (aiAction === 2) dy += C4.aiSiegeBias;
+  }
+  return dy;
+}
+function hoverDelta(dragon, tick3, C4) {
+  const id = dragon.id;
+  let s = flightState.get(id);
+  if (!s) {
+    s = { lastSin: 0, lastSideOffset: 0 };
+    flightState.set(id, s);
+  }
+  const phase = tick3 % C4.hoverPeriodTicks / C4.hoverPeriodTicks, ang = phase * Math.PI * 2;
+  const sin = Math.sin(ang), sideSin = Math.sin(ang + Math.PI / 2);
+  let variant3 = 0;
+  try {
+    variant3 = dragon.getComponent("minecraft:variant")?.value ?? 0;
+  } catch {
+  }
+  let amp = C4.hoverBaseAmp;
+  if (variant3 > 8) amp += C4.hoverExtraAmp * Math.abs(sideSin);
+  const dY = (sin - s.lastSin) * amp;
+  s.lastSin = sin;
+  let dX = 0;
+  if (variant3 >= 16 && variant3 <= 22) {
+    const off = sideSin * C4.sideSwayAmp;
+    dX = off - s.lastSideOffset;
+    s.lastSideOffset = off;
+  } else s.lastSideOffset = 0;
+  return { dY, dX };
+}
+system34.runInterval(() => {
+  const tick3 = system34.currentTick, dragons = cache.dragons || [];
+  if (!dragons.length) {
+    if (flightState.size > 128) flightState.clear();
+    if (altitudeCache.size > 256) altitudeCache.clear();
+    return;
+  }
+  const C4 = cfg6();
+  if (!C4.enabled || tick3 % C4.tickInterval) return;
+  for (const d of dragons) {
+    if (!d?.isValid) continue;
+    const dim = d.dimension;
+    if (!dim || dim.id !== "minecraft:overworld") continue;
+    let fam;
+    try {
+      fam = d.getComponent("minecraft:type_family");
+    } catch {
+      fam = null;
+    }
+    if (!fam?.hasTypeFamily("main_wither_storm")) continue;
+    let skin3 = 0;
+    try {
+      skin3 = d.getComponent("minecraft:skin_id")?.value ?? 0;
+    } catch {
+    }
+    if (skin3 !== 1 && skin3 !== 3) continue;
+    const loc = d.location, id = d.id;
+    let aiAction = 0;
+    if (C4.aiEnabled) try {
+      aiAction = asInt(d.getDynamicProperty("q_last_action"), 0);
+    } catch {
+    }
+    let dy = 0;
+    const cached = altitudeCache.get(id);
+    if (!cached || tick3 - cached.tick >= C4.terrainScanInterval) {
+      try {
+        dy = terrainDelta(d, dim, aiAction, C4);
+      } catch {
+        dy = 0;
+      }
+      altitudeCache.set(id, { tick: tick3, deltaY: dy });
+    } else dy = cached.deltaY;
+    let hx = 0, hy = 0;
+    try {
+      const h = hoverDelta(d, tick3, C4);
+      hy = h.dY;
+      hx = h.dX;
+    } catch {
+    }
+    let heightBias = 0;
+    try {
+      const yScale = (d.getProperty("decayed:proc_scale_y") ?? 0) | 0;
+      if (yScale > 0) {
+        heightBias = yScale * 2e-5;
+        if (Number.isFinite(C4.procLiftCap) && C4.procLiftCap >= 0)
+          heightBias = Math.min(heightBias, C4.procLiftCap);
+      }
+    } catch {
+    }
+    const finalDY = dy + hy + heightBias, finalDX = hx;
+    if (finalDX === 0 && finalDY === 0) continue;
+    try {
+      d.teleport({ x: loc.x + finalDX, y: loc.y + finalDY, z: loc.z }, { dimension: dim, keepVelocity: true });
+    } catch {
+    }
+  }
+}, 1);
 
-\xA7fCurrent values\xA7r
-`+jm()+`
+// src/systems/music_themes.js
+import { system as system35, world as world29 } from "@minecraft/server";
+var CMD_ELLIPSE_A = 140;
+var CMD_ELLIPSE_B = 80;
+var STORM_NEAR_A = 170;
+var STORM_NEAR_B = 110;
+var STORM_FAR_A = 300;
+var STORM_FAR_B = 180;
+var CRITICAL_A = 230;
+var CRITICAL_B = 150;
+var TENSION_MIN_A = 1200;
+var TENSION_MIN_B = 900;
+var TENSION_MAX_A = 8600;
+var TENSION_MAX_B = 7800;
+var CHECK_INTERVAL = 40;
+var FAR_TENSION_INTERVAL_TICKS = 4600;
+var MUSIC_MAX_BELOW = 80;
+var MUSIC_MAX_ABOVE = 120;
+var playerInitialized = /* @__PURE__ */ new Set();
+var currentMode = /* @__PURE__ */ new Map();
+var lastTensionRollTick = /* @__PURE__ */ new Map();
+var commandedIntroPlayed = /* @__PURE__ */ new Set();
+var commandedIntroStartTick = /* @__PURE__ */ new Map();
+var COMMANDED_INTRO_DURATION_TICKS = 5300;
+function clamp13(v, min, max) {
+  return v < min ? min : v > max ? max : v;
+}
+function passesVerticalGate(pLoc, cLoc, maxBelow = MUSIC_MAX_BELOW, maxAbove = MUSIC_MAX_ABOVE) {
+  const dy = pLoc.y - cLoc.y;
+  if (dy < -maxBelow) return false;
+  if (dy > maxAbove) return false;
+  return true;
+}
+function isInsideEllipseXZ(pLoc, cLoc, a, b3) {
+  const dx = pLoc.x - cLoc.x;
+  const dz = pLoc.z - cLoc.z;
+  const val = dx * dx / (a * a) + dz * dz / (b3 * b3);
+  return val <= 1;
+}
+function ellipseValueXZ(pLoc, cLoc, a, b3) {
+  const dx = pLoc.x - cLoc.x;
+  const dz = pLoc.z - cLoc.z;
+  return dx * dx / (a * a) + dz * dz / (b3 * b3);
+}
+function isInsideAnnulusXZ(pLoc, cLoc, minA, minB, maxA, maxB) {
+  const vMax = ellipseValueXZ(pLoc, cLoc, maxA, maxB);
+  if (vMax > 1) return false;
+  return ellipseValueXZ(pLoc, cLoc, minA, minB) >= 1;
+}
+function stopMusic(player, fadeSeconds = 1) {
+  const fade = clamp13(fadeSeconds, 0, 10);
+  try {
+    player.runCommand(`music stop ${fade}`);
+  } catch {
+  }
+}
+function playMusic(player, track, volume = 1, fadeSeconds = 0, repeatMode = "play_once") {
+  const vol = clamp13(volume, 0, 1);
+  const fade = clamp13(fadeSeconds, 0, 10);
+  try {
+    player.runCommand(`music play ${track} ${vol} ${fade} ${repeatMode}`);
+  } catch {
+  }
+}
+var MAIN_TRACKS = Object.freeze({
+  commanded_intro: { track: "music.commanded_born_theme", fade: 0, loop: false },
+  commanded: { track: "music.commanded_loop_theme", fade: 0, loop: true },
+  classic_near: { track: "music.wither_storm_theme", fade: 4, loop: true },
+  classic_far: { track: "music.far_wither_storm_theme", fade: 3, loop: true },
+  extra_near: { track: "music.big_wither_storm_theme", fade: 4, loop: true },
+  extra_far: { track: "music.tension_far_blackhole", fade: 3, loop: true },
+  huge_near: { track: "music.huge_wither_storm_theme", fade: 2, loop: true },
+  huge_far: { track: "music.far_huge_wither_storm_theme", fade: 3, loop: true },
+  devour_near: { track: "music.devour_wither_storm_theme", fade: 3, loop: true },
+  devour_far: { track: "music.far_devour_wither_storm_theme", fade: 3, loop: true },
+  infinite_far: { track: "music.infinite_far_wither_storm_theme", fade: 3, loop: true },
+  critical: { track: "music.critical_storm_theme", fade: 3, loop: true }
+});
+var TENSION_TRACKS = Object.freeze({
+  blackhole: "music.tension_far_blackhole",
+  cave: "music.tension_far_cave",
+  night: "music.tension_far_night",
+  twisted: "music.tension_far_twisted_order",
+  rec_credits: "record.104_credits",
+  rec_oots: "record.order_of_the_stone",
+  rec_ocelot: "record.ocelot",
+  rec_cmd: "record.command_block"
+});
+function getTrackForMode(mode) {
+  const main = MAIN_TRACKS[mode];
+  if (main) return main;
+  if (!mode.startsWith("tension:")) return null;
+  const track = TENSION_TRACKS[mode.slice(8)];
+  return track ? { track, fade: 5, loop: false } : null;
+}
+function setModeForPlayer(player, id, nextMode) {
+  const prev = currentMode.get(id) ?? "none";
+  if (prev === "commanded_intro" && nextMode === "none") {
+    nextMode = "commanded";
+  }
+  if (prev === nextMode) return;
+  const prevInfo = getTrackForMode(prev);
+  const nextInfo = getTrackForMode(nextMode);
+  if (!prevInfo || !nextInfo || prevInfo.track !== nextInfo.track) {
+    stopMusic(player, prev === "none" ? 0 : 1);
+  }
+  if (nextMode !== "none") {
+    const info = getTrackForMode(nextMode);
+    if (info) {
+      playMusic(player, info.track, 1, info.fade, info.loop ? "loop" : "play_once");
+      currentMode.set(id, nextMode);
+      return;
+    }
+  }
+  currentMode.set(id, "none");
+}
+function isPlayerNearCommandedWither(player, withers) {
+  if (!withers || withers.length === 0) return false;
+  if (player.dimension.id !== "minecraft:overworld") return false;
+  const pLoc = player.location;
+  for (const w of withers) {
+    if (!w || !w.isValid) continue;
+    const wLoc = w.location;
+    if (!passesVerticalGate(pLoc, wLoc)) continue;
+    if (isInsideEllipseXZ(pLoc, wLoc, CMD_ELLIPSE_A, CMD_ELLIPSE_B)) {
+      return true;
+    }
+  }
+  return false;
+}
+function getStormGroupFromDragon(dragon) {
+  try {
+    let skin3 = 0, variant3 = 0;
+    try {
+      skin3 = dragon.getComponent("minecraft:skin_id")?.value ?? 0;
+    } catch {
+    }
+    try {
+      variant3 = dragon.getComponent("minecraft:variant")?.value ?? 0;
+    } catch {
+    }
+    if (skin3 === 1 && variant3 >= 1 && variant3 <= 5) return "classic";
+    if (skin3 === 1 && variant3 >= 6 && variant3 <= 10) return "extra";
+    if (skin3 === 1 && variant3 >= 11) return "huge";
+    if (skin3 === 3 && variant3 >= 16 && variant3 <= 22) return "devour";
+  } catch {
+    return null;
+  }
+  return null;
+}
+function getNearestStormDragon(player, dragons) {
+  if (!dragons || dragons.length === 0) return null;
+  if (player.dimension.id !== "minecraft:overworld") return null;
+  const pLoc = player.location;
+  let best = null;
+  for (const d of dragons) {
+    if (!d || !d.isValid) continue;
+    let familyComp;
+    try {
+      familyComp = d.getComponent("minecraft:type_family");
+    } catch {
+      familyComp = null;
+    }
+    if (!familyComp || !familyComp.hasTypeFamily("main_wither_storm")) continue;
+    const dLoc = d.location;
+    const dx = pLoc.x - dLoc.x;
+    const dz = pLoc.z - dLoc.z;
+    const distXZSq = dx * dx + dz * dz;
+    const group = getStormGroupFromDragon(d);
+    if (best === null || distXZSq < best.distXZSq) best = { dragon: d, distXZSq, group };
+  }
+  return best;
+}
+function resolveStormMode(player, dragons) {
+  const info = getNearestStormDragon(player, dragons);
+  if (!info) return "none";
+  const { dragon, group } = info;
+  let scale2 = 0;
+  try {
+    scale2 = dragon.getProperty("decayed:proc_scale_x") || 0;
+  } catch {
+  }
+  if (!dragon || !dragon.isValid) return "none";
+  const pLoc = player.location;
+  const dLoc = dragon.location;
+  if (!passesVerticalGate(pLoc, dLoc)) return "none";
+  let isCritical = false;
+  try {
+    isCritical = dragon.hasTag("critical_health");
+  } catch {
+  }
+  if (scale2 >= 5400) isCritical = true;
+  const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0;
+  if (aiAction === 1) {
+    try {
+      const hp = dragon.getComponent("minecraft:health");
+      if (hp && hp.currentValue / hp.effectiveMax < 0.6) {
+        isCritical = true;
+      }
+    } catch {
+    }
+  }
+  if (isCritical) {
+    if (isInsideEllipseXZ(pLoc, dLoc, CRITICAL_A, CRITICAL_B)) {
+      return "critical";
+    }
+  }
+  const nearVal = ellipseValueXZ(pLoc, dLoc, STORM_NEAR_A, STORM_NEAR_B);
+  const farVal = ellipseValueXZ(pLoc, dLoc, STORM_FAR_A * 2, STORM_FAR_B * 2);
+  if (farVal > 1) return "none";
+  let band = nearVal <= 1 ? "near" : "far";
+  if (aiAction === 2 && band === "near") {
+    band = "far";
+  }
+  if (band === "far") {
+    if (isCritical) return "infinite_far";
+    if (group === "classic" || group === "extra" || group === "huge" || group === "devour") {
+      return `${group}_${band}`;
+    }
+    return "infinite_far";
+  }
+  if (group === "classic" || group === "extra" || group === "huge" || group === "devour") {
+    return `${group}_${band}`;
+  }
+  return "none";
+}
+function getTensionInfo(player, dragons, withers) {
+  if (player.dimension.id !== "minecraft:overworld") {
+    return { inRing: false, stormGroup: null };
+  }
+  const pLoc = player.location;
+  let inRing = false;
+  let chosenGroup = null;
+  let bestDragonDistSq = Infinity;
+  if (withers && withers.length > 0) {
+    for (const w of withers) {
+      if (!w || !w.isValid) continue;
+      const wLoc = w.location;
+      if (isInsideAnnulusXZ(pLoc, wLoc, TENSION_MIN_A, TENSION_MIN_B, TENSION_MAX_A, TENSION_MAX_B)) inRing = true;
+    }
+  }
+  if (dragons && dragons.length > 0) {
+    for (const d of dragons) {
+      if (!d || !d.isValid) continue;
+      let familyComp;
+      try {
+        familyComp = d.getComponent("minecraft:type_family");
+      } catch {
+        familyComp = null;
+      }
+      if (!familyComp || !familyComp.hasTypeFamily("main_wither_storm")) continue;
+      const dLoc = d.location;
+      if (isInsideAnnulusXZ(pLoc, dLoc, TENSION_MIN_A, TENSION_MIN_B, TENSION_MAX_A, TENSION_MAX_B)) inRing = true;
+      const dx = pLoc.x - dLoc.x;
+      const dz = pLoc.z - dLoc.z;
+      const distXZSq = dx * dx + dz * dz;
+      if (distXZSq < bestDragonDistSq) {
+        bestDragonDistSq = distXZSq;
+        chosenGroup = getStormGroupFromDragon(d);
+      }
+    }
+  }
+  return { inRing, stormGroup: chosenGroup ?? null };
+}
+function pickWeighted(options) {
+  const total = options.reduce((sum, o) => sum + o.weight, 0);
+  if (total <= 0) return null;
+  let pick = Math.random() * total;
+  for (const o of options) {
+    if (pick < o.weight) return o.key;
+    pick -= o.weight;
+  }
+  return null;
+}
+function maybeStartTensionMode(playerId, stormGroup2, tick3) {
+  const last3 = lastTensionRollTick.get(playerId) ?? 0;
+  if (tick3 - last3 < FAR_TENSION_INTERVAL_TICKS) return null;
+  lastTensionRollTick.set(playerId, tick3);
+  if (Math.random() >= 0.4) return null;
+  let wBlackhole = 3;
+  let wCave = 3;
+  let wNight = 3;
+  let wTwisted = 3;
+  switch (stormGroup2) {
+    case "huge":
+      wBlackhole *= 2;
+      break;
+    case "devour":
+      wCave *= 2;
+      break;
+    case "classic":
+      wNight *= 2;
+      break;
+    default:
+      break;
+  }
+  const wLow = 1;
+  const options = [
+    { key: "blackhole", weight: wBlackhole },
+    { key: "cave", weight: wCave },
+    { key: "night", weight: wNight },
+    { key: "twisted", weight: wTwisted },
+    { key: "rec_credits", weight: wLow },
+    { key: "rec_oots", weight: wLow },
+    { key: "rec_ocelot", weight: wLow },
+    { key: "rec_cmd", weight: wLow }
+  ];
+  const chosen = pickWeighted(options);
+  return chosen ? `tension:${chosen}` : null;
+}
+system35.runInterval(() => {
+  const players = world29.getAllPlayers();
+  const withers = cache.commandedWithers || [];
+  const dragons = cache.dragons || [];
+  const tick3 = system35.currentTick;
+  if (!players.length) {
+    playerInitialized.clear();
+    currentMode.clear();
+    lastTensionRollTick.clear();
+    return;
+  }
+  const aliveIds = /* @__PURE__ */ new Set();
+  for (const player of players) {
+    if (!player || !player.isValid) continue;
+    const id = player.id;
+    aliveIds.add(id);
+    if (!playerInitialized.has(id)) {
+      playerInitialized.add(id);
+      currentMode.set(id, "none");
+      try {
+        commandedIntroPlayed.delete(id);
+      } catch {
+      }
+      try {
+        commandedIntroStartTick.delete(id);
+      } catch {
+      }
+      stopMusic(player, 0);
+    }
+    if (player.dimension.id !== "minecraft:overworld") {
+      if ((currentMode.get(id) ?? "none") !== "none") {
+        setModeForPlayer(player, id, "none");
+      }
+      continue;
+    }
+    const stormMode = resolveStormMode(player, dragons);
+    let desired = stormMode;
+    if (desired === "none") {
+      if (isPlayerNearCommandedWither(player, withers)) {
+        if (!commandedIntroPlayed.has(id)) {
+          desired = "commanded_intro";
+          commandedIntroPlayed.add(id);
+          commandedIntroStartTick.set(id, tick3);
+        } else {
+          const introStartTick = commandedIntroStartTick.get(id) ?? 0;
+          if (tick3 - introStartTick >= COMMANDED_INTRO_DURATION_TICKS) {
+            desired = "commanded";
+          } else {
+            desired = currentMode.get(id) ?? "commanded_intro";
+          }
+        }
+      }
+    }
+    if (desired === "none") {
+      const tInfo = getTensionInfo(player, dragons, withers);
+      const cur = currentMode.get(id) ?? "none";
+      if (cur.startsWith("tension:")) {
+        desired = tInfo.inRing ? cur : "none";
+      } else {
+        if (tInfo.inRing) {
+          const tensionMode = maybeStartTensionMode(id, tInfo.stormGroup, tick3);
+          if (tensionMode) desired = tensionMode;
+        }
+      }
+    }
+    setModeForPlayer(player, id, desired);
+  }
+  for (const id of currentMode.keys()) {
+    if (!aliveIds.has(id)) {
+      currentMode.delete(id);
+      playerInitialized.delete(id);
+      lastTensionRollTick.delete(id);
+      commandedIntroStartTick.delete(id);
+      try {
+        commandedIntroPlayed.delete(id);
+      } catch {
+      }
+    }
+  }
+}, CHECK_INTERVAL);
 
-`+De()).button("\xA7fEdit: Global + Reset\xA7r",A("textures/guide/edit")).button("\xA7bEdit: Side Orbit\xA7r",A("textures/guide/edit")).button("\xA7dEdit: Wave\xA7r",A("textures/guide/edit")).button("\xA7cEdit: Pursue / Roam\xA7r",A("textures/guide/edit")).button("\xA76Edit: Stalk / Drill\xA7r",A("textures/guide/edit")).button("\xA7cEdit: Combat / Dash\xA7r",A("textures/guide/edit")).button("\xA7cEdit: Storm Destruction\xA7r",A("textures/guide/edit")).button("\xA7fEdit: StormAI Hooks\xA7r",A("textures/guide/edit")).button("\xA7fBack\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===7)return ir(e);if(r.selection===0)return Zm(e);if(r.selection===1)return Qm(e);if(r.selection===2)return Jm(e);if(r.selection===3)return ef(e);if(r.selection===4)return tf(e);if(r.selection===5)return Be(e);if(r.selection===6)return Ue(e);if(r.selection===7)return rf(e)}).catch(()=>{})}function Zm(e){new Q().title("\xA7cWither Storm Behavior \u2014 Global\xA7r").toggle("Enable behavior system",d.get("stormBehavior.enabled",!0)!==!1).toggle("Enable Side Orbit",d.get("stormBehavior.side.enabled",!0)!==!1).toggle("Enable Wave",d.get("stormBehavior.wave.enabled",!0)!==!1).toggle("Enable Pursue/Roam",d.get("stormBehavior.pursue.enabled",!0)!==!1).toggle("Enable Stalk/Drill",d.get("stormBehavior.stalk.enabled",!0)!==!1).toggle("Enable StormAI Hooks",d.get("stormBehavior.ai.enabled",!0)!==!1).toggle("RESET ALL stormBehavior.* OVERRIDES (turn ON to reset)",!1).show(e).then(t=>{if(t.canceled)return he(e);let r=t.formValues;d.set("stormBehavior.enabled",!!r[0]),d.set("stormBehavior.side.enabled",!!r[1]),d.set("stormBehavior.wave.enabled",!!r[2]),d.set("stormBehavior.pursue.enabled",!!r[3]),d.set("stormBehavior.stalk.enabled",!!r[4]),d.set("stormBehavior.ai.enabled",!!r[5]),r[6]&&d.resetPrefix("stormBehavior."),he(e)}).catch(()=>he(e))}function Qm(e){new Q().title("\xA7bSide Orbit (s_l / s_r)\xA7r").slider("Tick Interval",1,80,1,f("stormBehavior.side.tick_interval",2)).slider("Amp X",0,40,.5,f("stormBehavior.side.amp_x",10)).slider("Amp Y",0,20,.5,f("stormBehavior.side.amp_y",3.5)).slider("Amp Z",0,40,.5,f("stormBehavior.side.amp_z",10)).slider("FX Base",.001,.03,.001,f("stormBehavior.side.fx_base",.006)).slider("FX Range",0,.03,.001,f("stormBehavior.side.fx_range",.006)).slider("FY Base",.001,.03,.001,f("stormBehavior.side.fy_base",.004)).slider("FY Range",0,.03,.001,f("stormBehavior.side.fy_range",.004)).slider("FZ Base",.001,.03,.001,f("stormBehavior.side.fz_base",.006)).slider("FZ Range",0,.03,.001,f("stormBehavior.side.fz_range",.006)).show(e).then(t=>{if(t.canceled)return he(e);let r=t.formValues;d.set("stormBehavior.side.tick_interval",Math.floor(r[0])),d.set("stormBehavior.side.amp_x",Number(r[1])),d.set("stormBehavior.side.amp_y",Number(r[2])),d.set("stormBehavior.side.amp_z",Number(r[3])),d.set("stormBehavior.side.fx_base",Number(r[4])),d.set("stormBehavior.side.fx_range",Number(r[5])),d.set("stormBehavior.side.fy_base",Number(r[6])),d.set("stormBehavior.side.fy_range",Number(r[7])),d.set("stormBehavior.side.fz_base",Number(r[8])),d.set("stormBehavior.side.fz_range",Number(r[9])),he(e)}).catch(()=>he(e))}function Jm(e){new Q().title("\xA7dWave\xA7r").slider("Stretch",1,40,1,f("stormBehavior.wave.stretch",6)).slider("Time Scale",.05,2,.05,f("stormBehavior.wave.time_scale",.5)).slider("Immune Seconds (after spawn)",0,120,1,W("stormBehavior.wave.immune_ticks",400)/20).slider("Yaw Drift Scale",0,.002,5e-5,f("stormBehavior.wave.yaw_drift_scale",2e-4)).show(e).then(t=>{if(t.canceled)return he(e);let r=t.formValues;d.set("stormBehavior.wave.stretch",Math.floor(r[0])),d.set("stormBehavior.wave.time_scale",Number(r[1])),d.set("stormBehavior.wave.immune_ticks",Math.floor(r[2])*20),d.set("stormBehavior.wave.yaw_drift_scale",Number(r[3])),he(e)}).catch(()=>he(e))}function ef(e){new Q().title("\xA7cPursue / Roam\xA7r").slider("Tick Interval",1,80,1,f("stormBehavior.pursue.tick_interval",2)).slider("Target Cache (ticks)",1,200,1,f("stormBehavior.pursue.target_cache_ticks",20)).slider("Stop Distance (XZ)",0,140,1,f("stormBehavior.pursue.stop_distance",20)).slider("Max Distance",10,220,1,f("stormBehavior.pursue.max_distance",90)).slider("Move Amount",0,2,.01,f("stormBehavior.pursue.move_amount",.36)).slider("Rotation Speed (deg/step)",0,10,.1,f("stormBehavior.pursue.rotation_speed",.7)).slider("Roam Radius",0,160,1,f("stormBehavior.pursue.roam_radius",64)).slider("Roam Speed",0,2,.01,f("stormBehavior.pursue.roam_speed",.22)).slider("Roam Radial Corr",0,.2,.005,f("stormBehavior.pursue.roam_radial_corr",.03)).slider("Rage Stop Distance",0,400,1,f("stormBehavior.pursue.rage_stop_distance",100)).slider("Force Chase Distance",0,400,1,f("stormBehavior.pursue.force_chase_distance",120)).show(e).then(t=>{if(t.canceled)return he(e);let r=t.formValues;d.set("stormBehavior.pursue.tick_interval",Math.floor(r[0])),d.set("stormBehavior.pursue.target_cache_ticks",Math.floor(r[1])),d.set("stormBehavior.pursue.stop_distance",Number(r[2])),d.set("stormBehavior.pursue.max_distance",Number(r[3])),d.set("stormBehavior.pursue.move_amount",Number(r[4])),d.set("stormBehavior.pursue.rotation_speed",Number(r[5])),d.set("stormBehavior.pursue.roam_radius",Number(r[6])),d.set("stormBehavior.pursue.roam_speed",Number(r[7])),d.set("stormBehavior.pursue.roam_radial_corr",Number(r[8])),d.set("stormBehavior.pursue.rage_stop_distance",Number(r[9])),d.set("stormBehavior.pursue.force_chase_distance",Number(r[10])),he(e)}).catch(()=>he(e))}function tf(e){new Q().title("\xA76Stalk / Drill\xA7r").toggle("Enable stalking + drilling explosions",d.get("stormBehavior.stalk.enabled",!0)!==!1).slider("Max Check Distance",10,160,1,f("stormBehavior.stalk.max_check_distance",80)).slider("Message Distance",0,160,1,f("stormBehavior.stalk.message_distance",60)).slider("Cooldown (ticks)",0,400,1,f("stormBehavior.stalk.cooldown_ticks",80)).slider("Explosion Power",0,10,.5,f("stormBehavior.stalk.explosion_power",4)).toggle("Break blocks",d.get("stormBehavior.stalk.breaks_blocks",!0)!==!1).toggle("Hold position while drilling",d.get("stormBehavior.stalk.hold_while_drilling",!0)!==!1).slider("Stalk Turn Speed",.05,2,.05,f("stormBehavior.stalk.turn_speed",.15)).show(e).then(t=>{if(t.canceled)return he(e);let r=t.formValues;d.set("stormBehavior.stalk.enabled",!!r[0]),d.set("stormBehavior.stalk.max_check_distance",Number(r[1])),d.set("stormBehavior.stalk.message_distance",Number(r[2])),d.set("stormBehavior.stalk.cooldown_ticks",Math.floor(r[3])),d.set("stormBehavior.stalk.explosion_power",Number(r[4])),d.set("stormBehavior.stalk.breaks_blocks",!!r[5]),d.set("stormBehavior.stalk.hold_while_drilling",!!r[6]),d.set("stormBehavior.stalk.turn_speed",Number(r[7])),he(e)}).catch(()=>he(e))}function rf(e){new Q().title("\xA7fStormAI Hooks\xA7r").toggle("Use StormAI.rotationBias + alertness",d.get("stormBehavior.ai.enabled",!0)!==!1).slider("Rotation Bias Scale",0,4,.05,f("stormBehavior.ai.rotation_bias_scale",1)).slider("Alertness Scale",0,4,.05,f("stormBehavior.ai.alertness_scale",.5)).show(e).then(t=>{if(t.canceled)return he(e);let r=t.formValues;d.set("stormBehavior.ai.enabled",!!r[0]),d.set("stormBehavior.ai.rotation_bias_scale",Number(r[1])),d.set("stormBehavior.ai.alertness_scale",Number(r[2])),he(e)}).catch(()=>he(e))}function nf(){let e=r=>dt(ut(r)),t=r=>r?"\xA7aON\xA7r":"\xA7cOFF\xA7r";return[`\xA7fEnabled\xA7r: ${t(d.get("stormBehavior.combat.enabled",!0)!==!1)}  ${e("stormBehavior.combat.enabled")}`,"",`\xA7cDash\xA7r: ${t(d.get("stormBehavior.combat.dash.enabled",!0)!==!1)}  ${e("stormBehavior.combat.dash.enabled")}`,`\xA77Tick\xA7r: ${W("stormBehavior.combat.dash.tick_interval",4)}  ${e("stormBehavior.combat.dash.tick_interval")}`,`\xA77Delay Min/Max\xA7r: ${W("stormBehavior.combat.dash.delay_min",20)} / ${W("stormBehavior.combat.dash.delay_max",70)}`,`\xA77Dur Min/Max\xA7r: ${W("stormBehavior.combat.dash.duration_min",18)} / ${W("stormBehavior.combat.dash.duration_max",28)}`,`\xA77Fwd Dur Min/Max\xA7r: ${W("stormBehavior.combat.dash.forward_duration_min",30)} / ${W("stormBehavior.combat.dash.forward_duration_max",45)}`,`\xA77Steps F/S\xA7r: ${f("stormBehavior.combat.dash.step_forward",1.4).toFixed(2)} / ${f("stormBehavior.combat.dash.step_side",1.6).toFixed(2)}`,`\xA77Sense Radius / Reuse\xA7r: ${W("stormBehavior.combat.dash.sense_radius",20)} / ${W("stormBehavior.combat.dash.sense_reuse_ticks",10)}`,"",`\xA7dSkull Shoot\xA7r: ${t(d.get("stormBehavior.combat.skull.enabled",!0)!==!1)}  ${e("stormBehavior.combat.skull.enabled")}`,`\xA77Speed\xA7r: ${f("stormBehavior.combat.skull.speed",.3).toFixed(2)}`,"",`\xA76Explosion Fire\xA7r: ${t(d.get("stormBehavior.combat.fire.enabled",!0)!==!1)}  ${e("stormBehavior.combat.fire.enabled")}`,`\xA77Radius\xA7r: ${W("stormBehavior.combat.fire.radius",6)}`].join(`
-`)}function Be(e){new Te().title("\xA7cWither Storm Combat\xA7r").body(`Dash logic (uses StormAI q_last_action), skull shooting, and explosion-fire replacement.
+// src/systems/ambient_storm.js
+import { system as system36, world as world30 } from "@minecraft/server";
+var CHECK_INTERVAL2 = 20;
+var D_0_100_SQ = 100 * 100;
+var D_0_150_SQ = 150 * 150;
+var D_0_200_SQ = 200 * 200;
+var D_0_300_SQ = 300 * 300;
+var D_0_500_SQ = 500 * 500;
+var D_0_700_SQ = 700 * 700;
+var D_0_1200_SQ = 1200 * 1200;
+var T_CLOSING_AMBIENCE = 18 * 20;
+var T_VERY_CLOSE_WIND_DESTROYER = 39 * 20;
+var T_VERY_CLOSE_WIND_DEVOUR = 29 * 20;
+var T_CLOSE_AMBIENCE = 15 * 20;
+var T_CLOSE_WIND_DESTROYER = 55 * 20;
+var T_CLOSE_WIND_DEVOUR = 55 * 20;
+var T_MID_WIND = 55 * 20;
+var T_FAR_AMBIENCE = 13 * 20;
+var T_FAR_WIND = 65 * 20;
+var T_DEVOUR_THUNDER = 9 * 20;
+var T_STORM_WHISPERS = 49 * 20;
+var BOWELS_BASE_MIN = 60 * 5;
+var BOWELS_BASE_MAX = 120 * 5;
+var playerSoundTicks = /* @__PURE__ */ new Map();
+var bowelsNextTick = /* @__PURE__ */ new Map();
+function getStormGroupFromDragon2(dragon) {
+  try {
+    const skin3 = dragon.getComponent("minecraft:skin_id")?.value ?? 0;
+    const variant3 = dragon.getComponent("minecraft:variant")?.value ?? 0;
+    if (skin3 === 1 && variant3 >= 1 && variant3 <= 9) return "classic";
+    if (skin3 === 1 && variant3 >= 10 && variant3 <= 12) return "huge";
+    if (skin3 === 3 && variant3 >= 16 && variant3 <= 22) return "devour";
+  } catch {
+    return null;
+  }
+  return null;
+}
+function getNearestStormDragon2(player, dragons) {
+  if (!dragons || dragons.length === 0) return null;
+  if (player.dimension.id !== "minecraft:overworld") return null;
+  const pLoc = player.location;
+  let best = null;
+  for (const d of dragons) {
+    if (!d || !d.isValid) continue;
+    let familyComp;
+    try {
+      familyComp = d.getComponent("minecraft:type_family");
+    } catch {
+      familyComp = null;
+    }
+    if (!familyComp || !familyComp.hasTypeFamily("main_wither_storm")) continue;
+    const dLoc = d.location;
+    const dx = pLoc.x - dLoc.x;
+    const dz = pLoc.z - dLoc.z;
+    const distSq = dx * dx + dz * dz;
+    const group = getStormGroupFromDragon2(d);
+    if (best === null || distSq < best.distSq) {
+      best = { dragon: d, distSq, group };
+    }
+  }
+  return best;
+}
+function shouldPlaySound(playerId, key, nowTick, durationTicks) {
+  let inner = playerSoundTicks.get(playerId);
+  if (!inner) {
+    inner = /* @__PURE__ */ new Map();
+    playerSoundTicks.set(playerId, inner);
+  }
+  if (!inner.has(key)) {
+    inner.set(key, nowTick);
+    return true;
+  }
+  const lastTick = inner.get(key);
+  if (nowTick - lastTick >= durationTicks) {
+    inner.set(key, nowTick);
+    return true;
+  }
+  return false;
+}
+function randInt(min, max) {
+  const r = Math.random();
+  return min + Math.floor(r * (max - min + 1));
+}
+function handleStormAmbienceForPlayer(player, tick3, dragons) {
+  if (!player || !player.isValid) return;
+  if (player.dimension.id !== "minecraft:overworld") return;
+  const id = player.id;
+  const info = getNearestStormDragon2(player, dragons);
+  if (!info) return;
+  const { dragon, distSq, group } = info;
+  const aiAction = dragon.getDynamicProperty("q_last_action") ?? 0;
+  let durationMultiplier = 1;
+  if (aiAction === 0) durationMultiplier = 0.6;
+  if (aiAction === 2) durationMultiplier = 0.8;
+  if (distSq <= D_0_100_SQ) {
+    if (shouldPlaySound(id, "closing_ambience", tick3, T_CLOSING_AMBIENCE * durationMultiplier)) {
+      try {
+        player.runCommand("playsound mob.wither_storm.closing_ambience_no3d @s");
+      } catch {
+      }
+    }
+    if (group === "devour") {
+      if (shouldPlaySound(id, "very_close_wind_devour", tick3, T_VERY_CLOSE_WIND_DEVOUR * durationMultiplier)) {
+        try {
+          player.runCommand("playsound ambience.close_wind_very_close_devour_no3d @s");
+        } catch {
+        }
+      }
+    } else {
+      if (shouldPlaySound(id, "very_close_wind_destroyer", tick3, T_VERY_CLOSE_WIND_DESTROYER * durationMultiplier)) {
+        try {
+          player.runCommand("playsound ambience.close_wind_very_close_destroyer_no3d @s");
+        } catch {
+        }
+      }
+    }
+  }
+  if (distSq > D_0_100_SQ && distSq <= D_0_150_SQ) {
+    if (shouldPlaySound(id, "close_ambience", tick3, T_CLOSE_AMBIENCE * durationMultiplier)) {
+      try {
+        player.runCommand("playsound mob.wither_storm.close_ambience_no3d @s");
+      } catch {
+      }
+    }
+    if (group === "devour") {
+      if (shouldPlaySound(id, "close_wind_devour", tick3, T_CLOSE_WIND_DEVOUR * durationMultiplier)) {
+        try {
+          player.runCommand("playsound ambience.close_wind_close_devour_no3d @s");
+        } catch {
+        }
+      }
+    } else {
+      if (shouldPlaySound(id, "close_wind_destroyer", tick3, T_CLOSE_WIND_DESTROYER * durationMultiplier)) {
+        try {
+          player.runCommand("playsound ambience.close_wind_close_destroyer_no3d @s");
+        } catch {
+        }
+      }
+    }
+  }
+  if (distSq > D_0_150_SQ && distSq <= D_0_200_SQ) {
+    if (shouldPlaySound(id, "mid_wind", tick3, T_MID_WIND * durationMultiplier)) {
+      try {
+        player.runCommand("playsound ambience.mid_wind_no3d @s");
+      } catch {
+      }
+    }
+  }
+  if (distSq > D_0_200_SQ && distSq <= D_0_300_SQ) {
+    if (shouldPlaySound(id, "far_ambience", tick3, T_FAR_AMBIENCE * durationMultiplier)) {
+      try {
+        player.runCommand("playsound mob.wither_storm.far_ambience_no3d @s");
+      } catch {
+      }
+    }
+  }
+  if (distSq > D_0_200_SQ && distSq <= D_0_500_SQ) {
+    if (shouldPlaySound(id, "far_wind", tick3, T_FAR_WIND * durationMultiplier)) {
+      try {
+        player.runCommand("playsound ambience.far_wind_no3d @s");
+      } catch {
+      }
+    }
+  }
+  if (distSq > D_0_300_SQ && distSq <= D_0_700_SQ) {
+    if (group === "devour") {
+      if (shouldPlaySound(id, "devour_thunder", tick3, T_DEVOUR_THUNDER * durationMultiplier)) {
+        try {
+          player.runCommand("playsound ambience.devour_thunder_no3d @s");
+        } catch {
+        }
+      }
+    }
+    if (group === "huge" || group === "devour") {
+      if (shouldPlaySound(id, "storm_whispers", tick3, T_STORM_WHISPERS * durationMultiplier)) {
+        try {
+          player.runCommand("playsound ambience.storm_whispers_no3d @s");
+        } catch {
+        }
+      }
+    }
+  }
+  if (distSq > D_0_300_SQ && distSq <= D_0_1200_SQ) {
+    const next = bowelsNextTick.get(id) ?? 0;
+    if (tick3 >= next) {
+      const closeToStorm = distSq <= D_0_500_SQ;
+      const minInterval = closeToStorm ? Math.floor(BOWELS_BASE_MIN / 2) : BOWELS_BASE_MIN;
+      const maxInterval = closeToStorm ? Math.floor(BOWELS_BASE_MAX / 2) : BOWELS_BASE_MAX;
+      if (Math.random() < 0.5) {
+        try {
+          player.runCommand("playsound bowels.ambient @s");
+        } catch {
+        }
+      }
+      const interval = randInt(minInterval, maxInterval);
+      bowelsNextTick.set(id, tick3 + interval);
+    }
+  } else {
+  }
+}
+system36.runInterval(() => {
+  const players = cache.players || [];
+  const dragons = cache.dragons || [];
+  const tick3 = system36.currentTick;
+  if (!players.length) {
+    playerSoundTicks.clear();
+    bowelsNextTick.clear();
+    return;
+  }
+  const alive = /* @__PURE__ */ new Set();
+  for (const player of players) {
+    if (!player?.isValid) continue;
+    alive.add(player.id);
+    handleStormAmbienceForPlayer(player, tick3, dragons);
+  }
+  for (const id of playerSoundTicks.keys()) if (!alive.has(id)) playerSoundTicks.delete(id);
+  for (const id of bowelsNextTick.keys()) if (!alive.has(id)) bowelsNextTick.delete(id);
+}, CHECK_INTERVAL2);
 
-\xA7fCurrent values\xA7r
-`+nf()+`
+// src/systems/clusterPull.js
+import { system as system37, world as world31 } from "@minecraft/server";
+var CFG3 = {
+  CLUSTER_CACHE_EVERY: 8,
+  VORTEX_EVERY: 3,
+  REQUIRE_SHEARED: true,
+  // If true: must read boolean value. If false: component presence counts as "sheared".
+  STRICT_SHEARED_VALUE: false,
+  MAX_DIST: 340,
+  PULL_BASE: 0.5,
+  PULL_MAX: 0.6,
+  BEAM_PULL: 1.4,
+  FAR_R: 4,
+  INNER_R: 3,
+  COLLAPSE_R: 2,
+  COLLAPSE_RANGE: 3,
+  COLLAPSE_START_OFFSET: 0,
+  DRAGON_RADIUS_MULT: 2,
+  WITHER_RADIUS_MULT: 1,
+  V_BASE: 15e-4,
+  V_UP: 0.02,
+  V_DOWN: -0.18,
+  SMOOTH_Y: 0.03,
+  DIRECT_PULL_HEIGHT: 8,
+  DIRECT_PULL_SPEED: 0.22,
+  DIRECT_PULL_Y_CLAMP: 0.15,
+  AVOID_BLOCKS: true,
+  AVOID_EVERY: 2,
+  AVOID_RAY_DIST: 1.6,
+  AVOID_SLOW_XZ: 0.22,
+  AVOID_LIFT: 0.12,
+  UNSTUCK_LIFT: 0.22,
+  UNSTUCK_SCAN: 3
+};
+CFG3.PULL_SLOW_TAGS = CFG3.PULL_SLOW_TAGS || ["no_suck_slow"];
+CFG3.PULL_SLOW_TYPES = CFG3.PULL_SLOW_TYPES || [];
+CFG3.PULL_SLOW_FACTOR = CFG3.PULL_SLOW_FACTOR ?? 0.28;
+function entitySlowFactor(ent) {
+  if (!ent) return 1;
+  try {
+    for (const t of CFG3.PULL_SLOW_TAGS || []) if (t && ent.hasTag?.(t)) return CFG3.PULL_SLOW_FACTOR;
+    for (const ty of CFG3.PULL_SLOW_TYPES || []) if (ty && ent.typeId === ty) return CFG3.PULL_SLOW_FACTOR;
+  } catch {
+  }
+  return 1;
+}
+var clamp14 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+var lerp2 = (a, b3, t) => a + (b3 - a) * t;
+var len3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+var norm32 = (x, y, z) => {
+  const L = len3(x, y, z);
+  return L ? { x: x / L, y: y / L, z: z / L, L } : { x: 0, y: 0, z: 0, L: 0 };
+};
+function pseudoAngleFromId(id) {
+  let h = 0;
+  for (let i3 = 0; i3 < id.length; i3++) h = h * 31 + id.charCodeAt(i3) | 0;
+  return (h >>> 0) / 4294967295 * Math.PI * 2;
+}
+var PASSABLE = /* @__PURE__ */ new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", "minecraft:fire", "minecraft:structure_void"]);
+var hash32 = (s) => {
+  let h = 0;
+  for (let i3 = 0; i3 < s.length; i3++) h = h * 31 + s.charCodeAt(i3) | 0;
+  return h >>> 0;
+};
+var isSolidAt = (dim, p) => {
+  try {
+    const b3 = dim.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) });
+    return !!b3 && !PASSABLE.has(b3.typeId);
+  } catch {
+    return false;
+  }
+};
+var raySolid = (dim, from, dir, dist) => {
+  try {
+    const hit = dim.getBlockFromRay(from, dir, { maxDistance: dist, includeLiquidBlocks: false, includePassableBlocks: false });
+    const b3 = hit?.block;
+    return !!b3 && !PASSABLE.has(b3.typeId);
+  } catch {
+    return false;
+  }
+};
+function avoidBlocks(dim, ent, pos, imp, dirTo, dist, heavy) {
+  if (!CFG3.AVOID_BLOCKS) return imp;
+  const tick3 = system37.currentTick;
+  const every = heavy ? Math.max(2, CFG3.AVOID_EVERY | 0) : 1;
+  if ((tick3 + (hash32(ent.id) & 3)) % every !== 0) return imp;
+  if (isSolidAt(dim, { x: pos.x, y: pos.y + 0.2, z: pos.z })) {
+    imp.y = Math.max(imp.y, CFG3.UNSTUCK_LIFT);
+    imp.x *= 0.65;
+    imp.z *= 0.65;
+    return imp;
+  }
+  const hx = imp.x, hz = imp.z, hl = Math.hypot(hx, hz);
+  if (hl < 0.02) return imp;
+  const f = { x: pos.x, y: pos.y + 0.6, z: pos.z };
+  const hdir = { x: hx / hl, y: 0, z: hz / hl };
+  const check = Math.min(2.6, Math.max(0.9, (CFG3.AVOID_RAY_DIST || 1.6) + hl * 6));
+  if (!raySolid(dim, f, hdir, check)) return imp;
+  imp.x *= CFG3.AVOID_SLOW_XZ;
+  imp.z *= CFG3.AVOID_SLOW_XZ;
+  imp.y = Math.max(imp.y, CFG3.AVOID_LIFT + Math.min(0.12, Math.abs(dirTo?.y || 0) * 0.06));
+  const a = pseudoAngleFromId(ent.id) + tick3 * 0.17;
+  imp.x += Math.cos(a) * 0.03;
+  imp.z += Math.sin(a) * 0.03;
+  return imp;
+}
+function isSheared3(ent) {
+  if (!ent) return false;
+  let c;
+  try {
+    c = ent.getComponent("minecraft:is_sheared");
+  } catch {
+    c = null;
+  }
+  if (!c) return false;
+  if (typeof c.value === "boolean") return c.value;
+  if (typeof c.isSheared === "boolean") return c.isSheared;
+  return CFG3.STRICT_SHEARED_VALUE ? false : true;
+}
+function getVortexSources(storms2, commanded, heads) {
+  const sources = [];
+  if (storms2 && storms2.length) {
+    for (const s of storms2) if (s?.isValid) sources.push(s);
+  }
+  if (commanded && commanded.length) {
+    for (const c of commanded) if (c?.isValid) sources.push(c);
+  }
+  if (heads && heads.length) {
+    for (const h of heads) if (h?.isValid) sources.push(h);
+  }
+  return sources.length > 0 ? sources : null;
+}
+var stMap = /* @__PURE__ */ new WeakMap();
+system37.runInterval(() => {
+  const dim = world31.getDimension("overworld");
+  try {
+    cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" });
+  } catch {
+    cache.shakingClusters = [];
+  }
+}, CFG3.CLUSTER_CACHE_EVERY);
+system37.runInterval(() => {
+  const dim = world31.getDimension("overworld");
+  if (!dim) return;
+  const storms2 = (cache.dragons || []).filter((d) => {
+    try {
+      return d?.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm");
+    } catch {
+      return false;
+    }
+  });
+  const commanded = cache.commandedWithers || [];
+  const sources = getVortexSources(storms2, commanded);
+  if (!sources) return;
+  const sourceData = sources.map((storm) => {
+    const sLoc = storm.location;
+    let stormMult = 1;
+    let vortexY = sLoc.y;
+    let radiusMult = 1;
+    try {
+      if (storm.typeId === "minecraft:ender_dragon") {
+        const skin3 = storm.getComponent("minecraft:skin_id")?.value ?? 0;
+        if (skin3 === 1 || skin3 === 3) stormMult = 4;
+        vortexY = sLoc.y + 1;
+        radiusMult = CFG3.DRAGON_RADIUS_MULT;
+      } else if (storm.typeId === "decayed:commanded_wither") {
+        stormMult = 2.5;
+        vortexY = sLoc.y - 0.5;
+        radiusMult = CFG3.WITHER_RADIUS_MULT;
+      }
+    } catch {
+    }
+    return { loc: sLoc, stormMult, vortexY, radiusMult, entity: storm };
+  });
+  if (system37.currentTick % 6 === 0) {
+    const players = cache.players || [];
+    const processedItems = /* @__PURE__ */ new Set();
+    for (const src of sourceData) {
+      let playerNear = false;
+      for (const p of players) {
+        const px = src.loc.x - p.location.x;
+        const py = src.loc.y - p.location.y;
+        const pz = src.loc.z - p.location.z;
+        if (px * px + py * py + pz * pz <= 25) {
+          playerNear = true;
+          break;
+        }
+      }
+      if (!playerNear) continue;
+      let items = [];
+      try {
+        items = dim.getEntities({
+          type: "minecraft:item",
+          location: src.loc,
+          maxDistance: 80
+        });
+      } catch {
+        continue;
+      }
+      for (const item of items) {
+        if (!item?.isValid || processedItems.has(item.id)) continue;
+        processedItems.add(item.id);
+        const iLoc = item.location;
+        const dx = src.loc.x - iLoc.x;
+        const dy = src.vortexY - iLoc.y;
+        const dz = src.loc.z - iLoc.z;
+        const distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq < 9) {
+          try {
+            item.remove();
+          } catch {
+          }
+          continue;
+        }
+        const dist = Math.sqrt(distSq);
+        const force = 0.6;
+        try {
+          item.applyImpulse({
+            x: dx / dist * force,
+            y: dy / dist * force,
+            z: dz / dist * force
+          });
+        } catch {
+        }
+      }
+    }
+  }
+  const clusters = cache.shakingClusters;
+  if (!clusters?.length) return;
+  const count = clusters.length;
+  let densityMultiplier = 1;
+  if (count > 20) {
+    const excess = Math.min(count, 100) - 20;
+    densityMultiplier += excess / 80;
+  }
+  for (const c of clusters) {
+    if (!c?.isValid) continue;
+    if (CFG3.REQUIRE_SHEARED && !isSheared3(c)) continue;
+    if (c.hasTag?.("cluster_child")) {
+      const rel = clusterHierarchy?.get?.(c.id);
+      if (rel) {
+        const leader = rel.leader;
+        if (leader?.isValid) {
+          if (CFG3.REQUIRE_SHEARED && !isSheared3(leader)) continue;
+          try {
+            const l = leader.location, o = rel.offset;
+            {
+              let tx = l.x + o.x, ty = l.y + o.y, tz = l.z + o.z;
+              for (let i3 = 0; i3 < (CFG3.UNSTUCK_SCAN | 0); i3++) {
+                if (!isSolidAt(dim, { x: tx, y: ty + 0.2, z: tz })) break;
+                ty += 1;
+              }
+              c.teleport({ x: tx, y: ty, z: tz }, { keepVelocity: false });
+            }
+            c.clearVelocity?.();
+          } catch {
+          }
+          continue;
+        }
+        try {
+          clusterHierarchy.delete(c.id);
+        } catch {
+        }
+        try {
+          c.removeTag("cluster_child");
+        } catch {
+        }
+      }
+    }
+    const p = c.location;
+    let bestSource = null;
+    let minDistSq = Infinity;
+    for (const src of sourceData) {
+      const dx = src.loc.x - p.x;
+      const dz = src.loc.z - p.z;
+      const d24 = dx * dx + dz * dz;
+      if (d24 < minDistSq) {
+        minDistSq = d24;
+        bestSource = src;
+      }
+    }
+    if (!bestSource) continue;
+    const { loc: sLoc, vortexY, radiusMult, stormMult: rawStormMult } = bestSource;
+    const finalStormMult = rawStormMult * densityMultiplier;
+    const collapseStart = (CFG3.FAR_R + CFG3.COLLAPSE_RANGE + CFG3.COLLAPSE_START_OFFSET) * radiusMult;
+    const rx = sLoc.x - p.x, ry = vortexY - p.y, rz = sLoc.z - p.z;
+    const full = norm32(rx, ry, rz);
+    const dist = full.L;
+    if (!dist || dist > CFG3.MAX_DIST) continue;
+    if (p.y > vortexY + CFG3.DIRECT_PULL_HEIGHT) {
+      const speed = CFG3.DIRECT_PULL_SPEED * finalStormMult;
+      let imp2 = {
+        x: full.x * speed,
+        y: clamp14(full.y * speed, -CFG3.DIRECT_PULL_Y_CLAMP, CFG3.DIRECT_PULL_Y_CLAMP),
+        z: full.z * speed
+      };
+      try {
+        const sf = entitySlowFactor(c) ?? 1;
+        if (sf !== 1) {
+          imp2.x *= sf;
+          imp2.y *= sf;
+          imp2.z *= sf;
+        }
+      } catch {
+      }
+      imp2 = avoidBlocks(dim, c, p, imp2, full, dist, count > 40);
+      try {
+        c.applyImpulse(imp2);
+      } catch {
+      }
+      continue;
+    }
+    let hx = rx, hz = rz;
+    let hL = len3(hx, 0, hz);
+    let st = stMap.get(c);
+    if (!st) {
+      st = { near: 0, must: false, vy: 0 };
+      stMap.set(c, st);
+    }
+    st.near = dist < 6 ? st.near + 1 : 0;
+    let rdx, rdz;
+    if (hL < 0.05) {
+      const a = pseudoAngleFromId(c.id) + system37.currentTick * 0.05;
+      rdx = Math.cos(a);
+      rdz = Math.sin(a);
+      hL = 1;
+    } else {
+      rdx = hx / hL;
+      rdz = hz / hL;
+    }
+    const tdx = -rdz, tdz = rdx;
+    let orbitW, radialW, pullMag, vScale;
+    if (dist > CFG3.FAR_R * radiusMult) {
+      orbitW = 1;
+      radialW = 0.35;
+      pullMag = CFG3.PULL_BASE * 0.7 * finalStormMult;
+      vScale = 0.2;
+    } else if (dist > CFG3.INNER_R * radiusMult) {
+      orbitW = 0.7;
+      radialW = 0.8;
+      pullMag = CFG3.PULL_BASE * 1 * finalStormMult;
+      vScale = 0.7;
+    } else {
+      orbitW = 0.1;
+      radialW = 1.1;
+      pullMag = CFG3.PULL_BASE * 1.3 * finalStormMult;
+      vScale = 1.4;
+    }
+    let collapse = 0;
+    if (dist < collapseStart) {
+      const t = clamp14((collapseStart - dist) / (collapseStart - CFG3.COLLAPSE_R * radiusMult), 0, 1);
+      collapse = t * t * (3 - 2 * t);
+    }
+    const boost = 0.9 * collapse;
+    radialW *= 1 + 1.8 * boost;
+    orbitW *= 1 - 0.85 * boost;
+    if (orbitW < 0) orbitW = 0;
+    if (st.near > 40) {
+      radialW *= 1.3;
+      orbitW *= 0.8;
+      vScale *= 1.25;
+    }
+    if (st.near > 80) {
+      radialW *= 1.7;
+      orbitW *= 0.4;
+      vScale *= 1.6;
+    }
+    pullMag = Math.min(pullMag, CFG3.PULL_MAX);
+    const mix = norm32(rdx * radialW + tdx * orbitW, 0, rdz * radialW + tdz * orbitW);
+    const dy = vortexY - p.y;
+    let vy = clamp14(dy * (CFG3.V_BASE * 1.2) * vScale, CFG3.V_DOWN, CFG3.V_UP);
+    let imp = { x: mix.x * pullMag, y: vy, z: mix.z * pullMag };
+    if (c.hasTag?.("beam")) {
+      let b3 = CFG3.BEAM_PULL * finalStormMult;
+      if (dist < CFG3.FAR_R) b3 *= 1.3;
+      b3 = Math.min(b3, CFG3.PULL_MAX * 1.6);
+      imp = { x: full.x * b3, y: clamp14(full.y * b3, CFG3.V_DOWN, CFG3.V_UP), z: full.z * b3 };
+    }
+    if (Math.abs(imp.x) < 0.01 && Math.abs(imp.z) < 0.01) {
+      const a = pseudoAngleFromId(c.id);
+      imp.x = Math.cos(a) * 0.08;
+      imp.z = Math.sin(a) * 0.08;
+      imp.y += 8e-3 * Math.sign(dy || full.y || 1);
+      st.must = true;
+    }
+    if (st.must) {
+      imp.x *= 1.15;
+      imp.z *= 1.15;
+      imp.y += 6e-3 * Math.sign(dy || full.y || 1);
+    }
+    if (dist < CFG3.COLLAPSE_R * 0.8) {
+      const minPull = Math.max(pullMag, 0.32 * finalStormMult);
+      imp.x = full.x * minPull;
+      imp.z = full.z * minPull;
+      imp.y = clamp14(dy * 0.18, CFG3.V_DOWN, CFG3.V_UP);
+    }
+    imp.y = clamp14(lerp2(st.vy ?? 0, imp.y, CFG3.SMOOTH_Y), CFG3.V_DOWN, CFG3.V_UP);
+    st.vy = imp.y;
+    try {
+      const sf = entitySlowFactor(c) ?? 1;
+      if (sf !== 1) {
+        imp.x *= sf;
+        imp.y *= sf;
+        imp.z *= sf;
+      }
+    } catch {
+    }
+    const before = c.location;
+    try {
+      c.applyImpulse(imp);
+    } catch {
+    }
+    const after = c.location;
+    st.must = Math.abs(after.x - before.x) + Math.abs(after.y - before.y) + Math.abs(after.z - before.z) < 1e-3;
+  }
+}, CFG3.VORTEX_EVERY);
 
-`+De()).button("\xA7fEdit: Global + Reset\xA7r",A("textures/guide/edit")).button("\xA7cEdit: Dash\xA7r",A("textures/guide/edit")).button("\xA77Edit: Dash AI + StormAI Hooks\xA7r",A("textures/guide/edit")).button("\xA7dEdit: Skull Shoot\xA7r",A("textures/guide/edit")).button("\xA76Edit: Explosion Fire\xA7r",A("textures/guide/edit")).button("\xA77Back\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===5)return he(e);if(r.selection===0)return of(e);if(r.selection===1)return af(e);if(r.selection===2)return sf(e);if(r.selection===3)return cf(e);if(r.selection===4)return lf(e)}).catch(()=>{})}function of(e){new Q().title("\xA7cCombat \u2014 Global\xA7r").toggle("Enable combat system",d.get("stormBehavior.combat.enabled",!0)!==!1).toggle("Enable Dash",d.get("stormBehavior.combat.dash.enabled",!0)!==!1).toggle("Enable Skull Shoot",d.get("stormBehavior.combat.skull.enabled",!0)!==!1).toggle("Enable Explosion Fire",d.get("stormBehavior.combat.fire.enabled",!0)!==!1).toggle("RESET ALL stormBehavior.combat.* OVERRIDES (turn ON to reset)",!1).show(e).then(t=>{if(t.canceled)return Be(e);let r=t.formValues;d.set("stormBehavior.combat.enabled",!!r[0]),d.set("stormBehavior.combat.dash.enabled",!!r[1]),d.set("stormBehavior.combat.skull.enabled",!!r[2]),d.set("stormBehavior.combat.fire.enabled",!!r[3]),r[4]&&d.resetPrefix("stormBehavior.combat."),Be(e)}).catch(()=>Be(e))}function af(e){new Q().title("\xA7cDash Settings\xA7r").slider("Dash Tick Interval",1,80,1,f("stormBehavior.combat.dash.tick_interval",4)).toggle("Require decayed:wither_has_target",d.get("stormBehavior.combat.dash.require_target_event",!0)!==!1).toggle("Require gate component",d.get("stormBehavior.combat.dash.require_gate_component",!0)!==!1).slider("Delay Min (ticks)",0,400,1,f("stormBehavior.combat.dash.delay_min",20)).slider("Delay Max (ticks)",0,800,1,f("stormBehavior.combat.dash.delay_max",70)).slider("Duration Min (ticks)",1,200,1,f("stormBehavior.combat.dash.duration_min",18)).slider("Duration Max (ticks)",1,300,1,f("stormBehavior.combat.dash.duration_max",28)).slider("Forward Dur Min",1,400,1,f("stormBehavior.combat.dash.forward_duration_min",30)).slider("Forward Dur Max",1,600,1,f("stormBehavior.combat.dash.forward_duration_max",45)).slider("Step Forward",0,4,.05,f("stormBehavior.combat.dash.step_forward",1.4)).slider("Step Side",0,4,.05,f("stormBehavior.combat.dash.step_side",1.6)).slider("Up Forward",0,1,.01,f("stormBehavior.combat.dash.up_forward",.2)).slider("Up Side",0,1,.01,f("stormBehavior.combat.dash.up_side",.2)).slider("Sense Radius",1,60,1,f("stormBehavior.combat.dash.sense_radius",20)).slider("Sense Reuse (ticks)",0,100,1,f("stormBehavior.combat.dash.sense_reuse_ticks",10)).slider("Forward Dot Threshold",-1,1,.05,f("stormBehavior.combat.dash.forward_dot_threshold",.2)).slider("No-target Postpone (ticks)",0,200,1,f("stormBehavior.combat.dash.no_target_postpone_ticks",40)).show(e).then(t=>{if(t.canceled)return Be(e);let r=t.formValues;d.set("stormBehavior.combat.dash.tick_interval",Math.floor(r[0])),d.set("stormBehavior.combat.dash.require_target_event",!!r[1]),d.set("stormBehavior.combat.dash.require_gate_component",!!r[2]),d.set("stormBehavior.combat.dash.delay_min",Math.floor(r[3])),d.set("stormBehavior.combat.dash.delay_max",Math.floor(r[4])),d.set("stormBehavior.combat.dash.duration_min",Math.floor(r[5])),d.set("stormBehavior.combat.dash.duration_max",Math.floor(r[6])),d.set("stormBehavior.combat.dash.forward_duration_min",Math.floor(r[7])),d.set("stormBehavior.combat.dash.forward_duration_max",Math.floor(r[8])),d.set("stormBehavior.combat.dash.step_forward",Number(r[9])),d.set("stormBehavior.combat.dash.step_side",Number(r[10])),d.set("stormBehavior.combat.dash.up_forward",Number(r[11])),d.set("stormBehavior.combat.dash.up_side",Number(r[12])),d.set("stormBehavior.combat.dash.sense_radius",Math.floor(r[13])),d.set("stormBehavior.combat.dash.sense_reuse_ticks",Math.floor(r[14])),d.set("stormBehavior.combat.dash.forward_dot_threshold",Number(r[15])),d.set("stormBehavior.combat.dash.no_target_postpone_ticks",Math.floor(r[16])),Be(e)}).catch(()=>Be(e))}function sf(e){new Q().title("\xA77Dash AI + StormAI Hooks\xA7r").toggle("Enable AI logic (q_last_action)",d.get("stormBehavior.combat.dash.ai.enabled",!0)!==!1).slider("Aggressive Delay Min",0,400,1,f("stormBehavior.combat.dash.ai.aggressive_delay_min",10)).slider("Aggressive Delay Max",0,800,1,f("stormBehavior.combat.dash.ai.aggressive_delay_max",40)).slider("Siege Delay Min",0,800,1,f("stormBehavior.combat.dash.ai.siege_delay_min",60)).slider("Siege Delay Max",0,1600,1,f("stormBehavior.combat.dash.ai.siege_delay_max",120)).slider("Aggressive Force Forward Chance",0,1,.05,f("stormBehavior.combat.dash.ai.aggressive_force_forward_chance",.8)).toggle("Defensive converts Forward->Side",d.get("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side",!0)!==!1).slider("Siege Skip Chance",0,1,.05,f("stormBehavior.combat.dash.ai.siege_skip_chance",.8)).slider("Siege Skip Postpone (ticks)",0,200,1,f("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks",40)).slider("StormAI alertness -> cooldown speed",0,1,.05,f("stormBehavior.combat.dash.ai.alertness_delay_scale",0)).slider("StormAI alertness -> dash distance",0,2,.05,f("stormBehavior.combat.dash.ai.alertness_step_scale",0)).slider("StormAI rotation bias -> prefer side",0,1,.05,f("stormBehavior.combat.dash.ai.rotation_bias_side_strength",0)).show(e).then(t=>{if(t.canceled)return Be(e);let r=t.formValues;d.set("stormBehavior.combat.dash.ai.enabled",!!r[0]),d.set("stormBehavior.combat.dash.ai.aggressive_delay_min",Math.floor(r[1])),d.set("stormBehavior.combat.dash.ai.aggressive_delay_max",Math.floor(r[2])),d.set("stormBehavior.combat.dash.ai.siege_delay_min",Math.floor(r[3])),d.set("stormBehavior.combat.dash.ai.siege_delay_max",Math.floor(r[4])),d.set("stormBehavior.combat.dash.ai.aggressive_force_forward_chance",Number(r[5])),d.set("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side",!!r[6]),d.set("stormBehavior.combat.dash.ai.siege_skip_chance",Number(r[7])),d.set("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks",Math.floor(r[8])),d.set("stormBehavior.combat.dash.ai.alertness_delay_scale",Number(r[9])),d.set("stormBehavior.combat.dash.ai.alertness_step_scale",Number(r[10])),d.set("stormBehavior.combat.dash.ai.rotation_bias_side_strength",Number(r[11])),Be(e)}).catch(()=>Be(e))}function cf(e){new Q().title("\xA7dSkull Shoot\xA7r").toggle("Enable skull shooting",d.get("stormBehavior.combat.skull.enabled",!0)!==!1).slider("Speed",0,2,.05,f("stormBehavior.combat.skull.speed",.3)).slider("Pitch Min (deg)",-90,90,1,f("stormBehavior.combat.skull.pitch_min_deg",45)).slider("Pitch Max (deg)",-90,90,1,f("stormBehavior.combat.skull.pitch_max_deg",90)).show(e).then(t=>{if(t.canceled)return Be(e);let r=t.formValues;d.set("stormBehavior.combat.skull.enabled",!!r[0]),d.set("stormBehavior.combat.skull.speed",Number(r[1])),d.set("stormBehavior.combat.skull.pitch_min_deg",Number(r[2])),d.set("stormBehavior.combat.skull.pitch_max_deg",Number(r[3])),Be(e)}).catch(()=>Be(e))}function lf(e){new Q().title("\xA76Explosion Fire\xA7r").toggle("Enable explosion fire replace",d.get("stormBehavior.combat.fire.enabled",!0)!==!1).slider("Radius",0,16,1,f("stormBehavior.combat.fire.radius",6)).show(e).then(t=>{if(t.canceled)return Be(e);let r=t.formValues;d.set("stormBehavior.combat.fire.enabled",!!r[0]),d.set("stormBehavior.combat.fire.radius",Math.floor(r[1])),Be(e)}).catch(()=>Be(e))}function df(){let e=r=>dt(ut(r)),t=r=>r?"\xA7aON\xA7r":"\xA7cOFF\xA7r";return[`\xA7fEnabled\xA7r: ${t(d.get("stormBehavior.destruction.enabled",!0)!==!1)}  ${e("stormBehavior.destruction.enabled")}`,`\xA77Tick / ScanStep\xA7r: ${W("stormBehavior.destruction.tick_interval",8)} / ${W("stormBehavior.destruction.scan_step",2)}`,`\xA77MaxRadius\xA7r: ${W("stormBehavior.destruction.max_radius",28)}  ${e("stormBehavior.destruction.max_radius")}`,`\xA77Particle\xA7r: ${t(d.get("stormBehavior.destruction.particle.enabled",!0)!==!1)}  chance=${f("stormBehavior.destruction.particle.chance",.25).toFixed(2)}`,"",`\xA7cClassic\xA7r r=${W("stormBehavior.destruction.groups.classic.radius",14)} bites=${W("stormBehavior.destruction.groups.classic.max_bites",4)} blob=${W("stormBehavior.destruction.groups.classic.blob_radius",1)}`,`\xA7cHuge\xA7r r=${W("stormBehavior.destruction.groups.huge.radius",21)} bites=${W("stormBehavior.destruction.groups.huge.max_bites",6)} blob=${W("stormBehavior.destruction.groups.huge.blob_radius",2)}`,`\xA7cDevour\xA7r r=${W("stormBehavior.destruction.groups.devour.radius",28)} bites=${W("stormBehavior.destruction.groups.devour.max_bites",3)} blob=${W("stormBehavior.destruction.groups.devour.blob_radius",2)}`].join(`
-`)}function Ue(e){new Te().title("\xA7cStorm Destruction\xA7r").body(`Terrain destruction: circular mask bites + down-scan + blob tearing.
-Uses StormAI q_last_action, and optionally StormAI.alertness scaling.
+// src/systems/WitherCombat.js
+import { system as system38, world as world32, BlockPermutation as BlockPermutation6 } from "@minecraft/server";
+var clamp15 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+var n2 = (k, d) => {
+  const v = Config.get(k, d), x = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(x) ? x : d;
+};
+var i2 = (k, d) => Math.floor(n2(k, d));
+var b2 = (k, d) => Config.get(k, d) !== false;
+var rI = (a, b3) => a + (Math.random() * (b3 - a + 1) | 0);
+var ease = (t) => t * t * (3 - 2 * t);
+var d23 = (A, B) => {
+  const x = A.x - B.x, y = A.y - B.y, z = A.z - B.z;
+  return x * x + y * y + z * z;
+};
+var DEF8 = {
+  enabled: true,
+  dash: {
+    enabled: true,
+    tick: 4,
+    requireTargetEvent: true,
+    requireGateComponent: true,
+    gateComponent: "minecraft:is_sheared",
+    propName: "decayed:dash",
+    delayMin: 40,
+    delayMax: 70,
+    durMin: 18,
+    durMax: 28,
+    fwdDurMin: 30,
+    fwdDurMax: 45,
+    stepF: 0.4,
+    stepS: 0.6,
+    upF: 0.2,
+    upS: 0.2,
+    senseReuse: 10,
+    senseRadius: 20,
+    dotThreshold: 0.2,
+    noTargetPostpone: 40,
+    ai: {
+      enabled: true,
+      agMin: 10,
+      agMax: 40,
+      siegeMin: 60,
+      siegeMax: 120,
+      agForceFChance: 0.8,
+      defForwardToSide: true,
+      siegeSkipChance: 0.8,
+      siegeSkipPostpone: 40,
+      alertnessDelayScale: 0.01,
+      // higher alertness -> faster cooldowns (0 disables)
+      alertnessStepScale: 0.01,
+      // higher alertness -> longer dash steps (0 disables)
+      rotationBiasSideStrength: 0
+      // >0 uses StormAI.currentRotationBias to prefer left/right
+    }
+  },
+  skull: {
+    enabled: true,
+    eventId: "decayed:wither_hurt_shoot_skull",
+    onlyFrom: "decayed:storm_head",
+    projectile: "decayed:flaming_wither_skull_tormented",
+    speed: 0.3,
+    pitchMin: 45,
+    pitchMax: 90,
+    variantChance: 0.08,
+    architect: "decayed:flaming_wither_skull_architect",
+    engineer: "decayed:flaming_wither_skull_engineer",
+    rogue: "decayed:flaming_wither_skull_rogue",
+    warrior: "decayed:flaming_wither_skull_warrior"
+  },
+  fire: {
+    enabled: true,
+    radius: 6,
+    replace: "fire",
+    tormented: "decayed:stormed_fire",
+    warrior: "decayed:warrior_fire",
+    rogue: "decayed:rogue_fire",
+    engineer: "decayed:enginner_fire",
+    architect: "decayed:architect_fire"
+  }
+};
+var C2 = () => ({
+  enabled: b2("stormBehavior.combat.enabled", DEF8.enabled),
+  dash: {
+    enabled: b2("stormBehavior.combat.dash.enabled", DEF8.dash.enabled),
+    tick: clamp15(i2("stormBehavior.combat.dash.tick_interval", DEF8.dash.tick), 1, 80),
+    requireTargetEvent: b2("stormBehavior.combat.dash.require_target_event", DEF8.dash.requireTargetEvent),
+    requireGateComponent: b2("stormBehavior.combat.dash.require_gate_component", DEF8.dash.requireGateComponent),
+    gateComponent: String(Config.get("stormBehavior.combat.dash.gate_component", DEF8.dash.gateComponent) ?? DEF8.dash.gateComponent),
+    propName: String(Config.get("stormBehavior.combat.dash.prop_name", DEF8.dash.propName) ?? DEF8.dash.propName),
+    delayMin: clamp15(i2("stormBehavior.combat.dash.delay_min", DEF8.dash.delayMin), 0, 9999),
+    delayMax: clamp15(i2("stormBehavior.combat.dash.delay_max", DEF8.dash.delayMax), 0, 9999),
+    durMin: clamp15(i2("stormBehavior.combat.dash.duration_min", DEF8.dash.durMin), 1, 999),
+    durMax: clamp15(i2("stormBehavior.combat.dash.duration_max", DEF8.dash.durMax), 1, 999),
+    fwdDurMin: clamp15(i2("stormBehavior.combat.dash.forward_duration_min", DEF8.dash.fwdDurMin), 1, 999),
+    fwdDurMax: clamp15(i2("stormBehavior.combat.dash.forward_duration_max", DEF8.dash.fwdDurMax), 1, 999),
+    stepF: n2("stormBehavior.combat.dash.step_forward", DEF8.dash.stepF),
+    stepS: n2("stormBehavior.combat.dash.step_side", DEF8.dash.stepS),
+    upF: n2("stormBehavior.combat.dash.up_forward", DEF8.dash.upF),
+    upS: n2("stormBehavior.combat.dash.up_side", DEF8.dash.upS),
+    senseReuse: clamp15(i2("stormBehavior.combat.dash.sense_reuse_ticks", DEF8.dash.senseReuse), 0, 200),
+    senseRadius: clamp15(i2("stormBehavior.combat.dash.sense_radius", DEF8.dash.senseRadius), 1, 80),
+    dotThreshold: clamp15(n2("stormBehavior.combat.dash.forward_dot_threshold", DEF8.dash.dotThreshold), -1, 1),
+    noTargetPostpone: clamp15(i2("stormBehavior.combat.dash.no_target_postpone_ticks", DEF8.dash.noTargetPostpone), 0, 9999),
+    ai: {
+      enabled: b2("stormBehavior.combat.dash.ai.enabled", DEF8.dash.ai.enabled),
+      agMin: clamp15(i2("stormBehavior.combat.dash.ai.aggressive_delay_min", DEF8.dash.ai.agMin), 0, 9999),
+      agMax: clamp15(i2("stormBehavior.combat.dash.ai.aggressive_delay_max", DEF8.dash.ai.agMax), 0, 9999),
+      siegeMin: clamp15(i2("stormBehavior.combat.dash.ai.siege_delay_min", DEF8.dash.ai.siegeMin), 0, 9999),
+      siegeMax: clamp15(i2("stormBehavior.combat.dash.ai.siege_delay_max", DEF8.dash.ai.siegeMax), 0, 9999),
+      agForceFChance: clamp15(n2("stormBehavior.combat.dash.ai.aggressive_force_forward_chance", DEF8.dash.ai.agForceFChance), 0, 1),
+      defForwardToSide: b2("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side", DEF8.dash.ai.defForwardToSide),
+      siegeSkipChance: clamp15(n2("stormBehavior.combat.dash.ai.siege_skip_chance", DEF8.dash.ai.siegeSkipChance), 0, 1),
+      siegeSkipPostpone: clamp15(i2("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks", DEF8.dash.ai.siegeSkipPostpone), 0, 9999),
+      alertnessDelayScale: clamp15(n2("stormBehavior.combat.dash.ai.alertness_delay_scale", DEF8.dash.ai.alertnessDelayScale), 0, 1),
+      alertnessStepScale: clamp15(n2("stormBehavior.combat.dash.ai.alertness_step_scale", DEF8.dash.ai.alertnessStepScale), 0, 2),
+      rotationBiasSideStrength: clamp15(n2("stormBehavior.combat.dash.ai.rotation_bias_side_strength", DEF8.dash.ai.rotationBiasSideStrength), 0, 1)
+    }
+  },
+  skull: {
+    enabled: b2("stormBehavior.combat.skull.enabled", DEF8.skull.enabled),
+    eventId: String(Config.get("stormBehavior.combat.skull.event_id", DEF8.skull.eventId) ?? DEF8.skull.eventId),
+    onlyFrom: String(Config.get("stormBehavior.combat.skull.only_from_type", DEF8.skull.onlyFrom) ?? DEF8.skull.onlyFrom),
+    projectile: String(Config.get("stormBehavior.combat.skull.projectile_id", DEF8.skull.projectile) ?? DEF8.skull.projectile),
+    speed: n2("stormBehavior.combat.skull.speed", DEF8.skull.speed),
+    pitchMin: clamp15(n2("stormBehavior.combat.skull.pitch_min_deg", DEF8.skull.pitchMin), -90, 90),
+    pitchMax: clamp15(n2("stormBehavior.combat.skull.pitch_max_deg", DEF8.skull.pitchMax), -90, 90),
+    variantChance: clamp15(n2("stormBehavior.combat.skull.variant_chance", DEF8.skull.variantChance), 0, 1),
+    architect: String(Config.get("stormBehavior.combat.skull.architect", DEF8.skull.architect) ?? DEF8.skull.architect),
+    engineer: String(Config.get("stormBehavior.combat.skull.engineer", DEF8.skull.engineer) ?? DEF8.skull.engineer),
+    rogue: String(Config.get("stormBehavior.combat.skull.rogue", DEF8.skull.rogue) ?? DEF8.skull.rogue),
+    warrior: String(Config.get("stormBehavior.combat.skull.warrior", DEF8.skull.warrior) ?? DEF8.skull.warrior)
+  },
+  fire: {
+    enabled: b2("stormBehavior.combat.fire.enabled", DEF8.fire.enabled),
+    radius: clamp15(i2("stormBehavior.combat.fire.radius", DEF8.fire.radius), 0, 32),
+    replace: String(Config.get("stormBehavior.combat.fire.replace_block", DEF8.fire.replace) ?? DEF8.fire.replace),
+    tormented: String(Config.get("stormBehavior.combat.fire.tormented", DEF8.fire.tormented) ?? DEF8.fire.tormented),
+    warrior: String(Config.get("stormBehavior.combat.fire.warrior", DEF8.fire.warrior) ?? DEF8.fire.warrior),
+    rogue: String(Config.get("stormBehavior.combat.fire.rogue", DEF8.fire.rogue) ?? DEF8.fire.rogue),
+    engineer: String(Config.get("stormBehavior.combat.fire.engineer", DEF8.fire.engineer) ?? DEF8.fire.engineer),
+    architect: String(Config.get("stormBehavior.combat.fire.architect", DEF8.fire.architect) ?? DEF8.fire.architect)
+  }
+});
+var dashState = /* @__PURE__ */ new Map();
+var active = /* @__PURE__ */ new Set();
+var senseCache = /* @__PURE__ */ new Map();
+var nextDash = /* @__PURE__ */ new Map();
+var dashVal = (t) => t === "forward" ? "front" : t === "left" ? "left" : t === "right" ? "right" : "none";
+var dashEvt = (v) => v === "front" ? "decayed:storm_dash_front" : v === "left" ? "decayed:storm_dash_left" : v === "right" ? "decayed:storm_dash_right" : "decayed:storm_dash_none";
+var setDash = (w, prop, v) => {
+  if (!w?.isValid) return;
+  try {
+    w.setProperty(prop, v);
+    return;
+  } catch {
+  }
+  try {
+    w.triggerEvent(dashEvt(v));
+  } catch {
+  }
+};
+var hasComp = (w, comp) => {
+  try {
+    return !!w.getComponent(comp);
+  } catch {
+    return false;
+  }
+};
+function pickDashType(w, c) {
+  if (!w?.isValid) return null;
+  const now = system38.currentTick, id = w.id;
+  const cached = senseCache.get(id);
+  if (cached && now - cached.t < c.dash.senseReuse) return cached.res;
+  let best = null, bestD = 1e18;
+  try {
+    for (const e of w.dimension.getEntities({ location: w.location, maxDistance: c.dash.senseRadius, excludeTypes: ["decayed:commanded_wither"] })) {
+      if (!e?.isValid) continue;
+      const isP = e.typeId === "minecraft:player";
+      if (!isP) {
+        try {
+          const fam = e.getComponent("minecraft:type_family");
+          if (!fam?.hasTypeFamily("mob")) continue;
+        } catch {
+          continue;
+        }
+      }
+      const dd = d23(e.location, w.location);
+      if (dd < bestD) {
+        bestD = dd;
+        best = e;
+      }
+    }
+  } catch {
+  }
+  if (!best) return null;
+  const view = w.getViewDirection();
+  const relX = best.location.x - w.location.x, relZ = best.location.z - w.location.z;
+  const dot3 = view.x * relX + view.z * relZ;
+  const cross2 = view.x * relZ - view.z * relX;
+  let type = "forward";
+  if (dot3 < c.dash.dotThreshold) type = cross2 > 0 ? "left" : "right";
+  if (c.dash.ai.enabled && c.dash.ai.rotationBiasSideStrength > 0 && type !== "forward") {
+    const bias = StormAI.currentRotationBias ?? 0;
+    if (bias !== 0 && Math.random() < c.dash.ai.rotationBiasSideStrength) type = bias > 0 ? "left" : "right";
+  }
+  const res = { type };
+  senseCache.set(id, { t: now, res });
+  return res;
+}
+function scheduleNext(w, c, aiAction) {
+  const now = system38.currentTick;
+  let mn = c.dash.delayMin, mx = c.dash.delayMax;
+  if (c.dash.ai.enabled) {
+    if (aiAction === 0) {
+      mn = c.dash.ai.agMin;
+      mx = c.dash.ai.agMax;
+    } else if (aiAction === 2) {
+      mn = c.dash.ai.siegeMin;
+      mx = c.dash.ai.siegeMax;
+    }
+    const A = StormAI.alertness ?? 0;
+    if (c.dash.ai.alertnessDelayScale > 0) {
+      const sc = clamp15(1 - A * c.dash.ai.alertnessDelayScale, 0.2, 3);
+      mn = Math.floor(mn * sc);
+      mx = Math.floor(mx * sc);
+      if (mx < mn) mx = mn;
+    }
+  }
+  const t = now + rI(mn, Math.max(mn, mx));
+  nextDash.set(w.id, t);
+  return t;
+}
+function startDash(w, type, c, force = false) {
+  if (!w?.isValid) return;
+  if (c.dash.requireGateComponent && !hasComp(w, c.dash.gateComponent)) {
+    setDash(w, c.dash.propName, "none");
+    return;
+  }
+  if (!force && c.dash.requireTargetEvent && !active.has(w.id)) return;
+  const fwd = type === "forward";
+  const mn = fwd ? c.dash.fwdDurMin : c.dash.durMin, mx = fwd ? c.dash.fwdDurMax : c.dash.durMax;
+  dashState.set(w.id, { w, st: system38.currentTick, dur: rI(mn, Math.max(mn, mx)), type });
+  setDash(w, c.dash.propName, dashVal(type));
+  const ai = w.getDynamicProperty("q_last_action") ?? 0;
+  scheduleNext(w, c, ai);
+}
+system38.afterEvents.scriptEventReceive.subscribe((ev) => {
+  const c = C2();
+  if (!c.enabled) return;
+  const s = ev.sourceEntity;
+  if (!s?.isValid) return;
+  if (ev.id === "decayed:wither_has_target" && s.typeId === "decayed:commanded_wither") {
+    active.add(s.id);
+    if (!nextDash.has(s.id)) scheduleNext(s, c, s.getDynamicProperty("q_last_action") ?? 0);
+    return;
+  }
+  if (ev.id === "decayed:wither_lost_target" && s.typeId === "decayed:commanded_wither") {
+    active.delete(s.id);
+    dashState.delete(s.id);
+    setDash(s, c.dash.propName, "none");
+    nextDash.set(s.id, system38.currentTick + 60);
+    return;
+  }
+  if (ev.id === "decayed:debug_dash" && s.typeId === "decayed:commanded_wither") {
+    if (c.dash.enabled) startDash(s, pickDashType(s, c)?.type || "forward", c, true);
+    return;
+  }
+  if (!c.skull.enabled || ev.id !== c.skull.eventId) return;
+  const isStormHead2 = s.typeId === c.skull.onlyFrom;
+  const isHeadDragon = s.typeId === "minecraft:ender_dragon" && StormAI.getSkinId(s) === 10;
+  if (!isStormHead2 && !isHeadDragon) return;
+  const dim = s.dimension;
+  if (!dim) return;
+  const ang = Math.random() * Math.PI * 2;
+  const pMin = Math.min(c.skull.pitchMin, c.skull.pitchMax), pMax = Math.max(c.skull.pitchMin, c.skull.pitchMax);
+  const pitch = pMin + Math.random() * (pMax - pMin);
+  let projId = c.skull.projectile;
+  if (Math.random() < c.skull.variantChance) {
+    const arr = [c.skull.architect, c.skull.engineer, c.skull.rogue, c.skull.warrior].filter(Boolean);
+    if (arr.length) projId = arr[Math.random() * arr.length | 0] || projId;
+  }
+  let srcLoc;
+  try {
+    srcLoc = s.getHeadLocation();
+  } catch {
+    srcLoc = s.location;
+  }
+  let skull;
+  try {
+    skull = dim.spawnEntity(projId, srcLoc);
+  } catch {
+    return;
+  }
+  const proj = skull.getComponent("projectile");
+  if (!proj) return;
+  proj.owner = s;
+  const sp = c.skull.speed;
+  try {
+    proj.shoot({ x: Math.cos(ang) * sp, y: -(pitch * Math.PI) / 180 * sp, z: Math.sin(ang) * sp });
+  } catch {
+  }
+});
+system38.runInterval(() => {
+  const c = C2();
+  if (!c.enabled || !c.dash.enabled) return;
+  const now = system38.currentTick;
+  if (c.dash.tick > 1 && now % c.dash.tick !== 0) return;
+  for (const [id, st] of dashState) {
+    const w = st.w;
+    if (!w?.isValid) {
+      dashState.delete(id);
+      active.delete(id);
+      nextDash.delete(id);
+      senseCache.delete(id);
+      continue;
+    }
+    if (c.dash.requireGateComponent && !hasComp(w, c.dash.gateComponent)) {
+      setDash(w, c.dash.propName, "none");
+      dashState.delete(id);
+      continue;
+    }
+    const t = (now - st.st) / st.dur;
+    if (t >= 1) {
+      setDash(w, c.dash.propName, "none");
+      dashState.delete(id);
+      continue;
+    }
+    const e = ease(t);
+    const f = w.getViewDirection(), loc = w.location;
+    const L = Math.hypot(f.x, f.z) || 1, fx = f.x / L, fz = f.z / L;
+    let dx = fx, dz = fz, up = c.dash.upF, step = c.dash.stepF;
+    if (st.type === "left") {
+      dx = -fz;
+      dz = fx;
+      up = c.dash.upS;
+      step = c.dash.stepS;
+    } else if (st.type === "right") {
+      dx = fz;
+      dz = -fx;
+      up = c.dash.upS;
+      step = c.dash.stepS;
+    }
+    if (c.dash.ai.enabled && c.dash.ai.alertnessStepScale > 0) {
+      const A = StormAI.alertness ?? 0;
+      step *= 1 + A * c.dash.ai.alertnessStepScale;
+    }
+    const sStep = step * e;
+    try {
+      w.teleport({ x: loc.x + dx * sStep, y: loc.y + up * e, z: loc.z + dz * sStep }, { keepVelocity: true });
+    } catch {
+    }
+  }
+  const arr = cache.commandedWithers || [];
+  for (const w of arr) {
+    if (!w?.isValid) continue;
+    const id = w.id;
+    if (dashState.has(id)) continue;
+    if (c.dash.requireTargetEvent && !active.has(id)) continue;
+    const ai = w.getDynamicProperty("q_last_action") ?? 0;
+    const next = nextDash.get(id);
+    if (next === void 0) {
+      scheduleNext(w, c, ai);
+      continue;
+    }
+    if (now < next) continue;
+    let choice = pickDashType(w, c);
+    if (!choice) {
+      nextDash.set(id, now + c.dash.noTargetPostpone);
+      continue;
+    }
+    if (c.dash.ai.enabled) {
+      if (ai === 0) {
+        if (Math.random() < c.dash.ai.agForceFChance) choice.type = "forward";
+      } else if (ai === 1) {
+        if (c.dash.ai.defForwardToSide && choice.type === "forward") choice.type = Math.random() < 0.5 ? "left" : "right";
+      } else if (ai === 2) {
+        if (Math.random() < c.dash.ai.siegeSkipChance) {
+          nextDash.set(id, now + c.dash.ai.siegeSkipPostpone);
+          continue;
+        }
+      }
+    }
+    startDash(w, choice.type, c, false);
+  }
+  if (senseCache.size > 256 && now % 200 === 0) senseCache.clear();
+}, 1);
+world32.beforeEvents.explosion.subscribe(({ source }) => {
+  const c = C2();
+  if (!c.enabled || !c.fire.enabled) return;
+  if (!source?.isValid) return;
+  const dim = source.dimension, loc = source.location;
+  if (!dim || !loc) return;
+  const id = source.typeId;
+  let fire2 = null;
+  if (id.endsWith("tormented")) fire2 = c.fire.tormented;
+  else if (id.endsWith("warrior")) fire2 = c.fire.warrior;
+  else if (id.endsWith("rogue")) fire2 = c.fire.rogue;
+  else if (id.endsWith("engineer")) fire2 = c.fire.engineer;
+  else if (id.endsWith("architect")) fire2 = c.fire.architect;
+  else return;
+  const ns = (x) => x.includes(":") ? x : `minecraft:${x}`;
+  const r = c.fire.radius, rep2 = ns(c.fire.replace), fireId = ns(fire2);
+  let perm = null;
+  try {
+    perm = BlockPermutation6.resolve(fireId);
+  } catch {
+    perm = null;
+  }
+  const bx = Math.floor(loc.x), by = Math.floor(loc.y), bz = Math.floor(loc.z);
+  const cmd2 = `fill ${bx - r} ${by - r} ${bz - r} ${bx + r} ${by + r} ${bz + r} ${fire2} replace ${c.fire.replace}`;
+  system38.run(() => {
+    try {
+      if (!perm) throw 0;
+      for (let x = bx - r; x <= bx + r; x++) for (let y = by - r; y <= by + r; y++) for (let z = bz - r; z <= bz + r; z++) {
+        const b3 = dim.getBlock({ x, y, z });
+        if (!b3 || b3.typeId !== rep2) continue;
+        b3.setPermutation(perm);
+      }
+    } catch {
+      try {
+        dim.runCommand(cmd2);
+      } catch {
+      }
+    }
+  });
+});
 
-\xA7fCurrent values\xA7r
-`+df()+`
+// src/systems/endermanStormTP.js
+import { system as system39 } from "@minecraft/server";
+var EVENT_ID = "enderman:tp";
+var PULSE_BLOCK = "decayed:pulse";
+var RANGE = 35;
+var VERTICAL_OFFSET = 0;
+var STICKY_TELEPORTS = 4;
+var STICKY_STEP = 10;
+var REMOVE_PULSE_DELAY = 20;
+var AFTER_DELAY = 40;
+var CRITICAL_HP = 400;
+var CRITICAL_TAG = "critical_health";
+var HEARTBEAT_HP_THRESHOLD = 900;
+var HEARTBEAT_EVENT = "decayed:pulse_heartbeat";
+var HEARTBEAT_CALM_EVENT = "decayed:pulse_heartbeat_calm";
+var IGNORE_VARIANTS2 = /* @__PURE__ */ new Set([0, 13, 14, 15]);
+var TP_COOLDOWN_TICKS = 2;
+var recentTPCooldown = /* @__PURE__ */ new Map();
+var FLESH_BLOCKS = [
+  "decayed:storm_flesh_a",
+  "decayed:storm_flesh_b",
+  "decayed:storm_flesh_c",
+  "decayed:storm_flesh_d",
+  "decayed:storm_flesh_e",
+  "decayed:storm_flesh_f",
+  "decayed:storm_flesh_g"
+];
+var HATRED_HEAD_CHANCE = 0.015;
+var irand = (r) => Math.floor(Math.random() * (r * 2 + 1)) - r;
+var floorBlockPos = (v) => ({ x: Math.floor(v.x), y: Math.floor(v.y), z: Math.floor(v.z) });
+var isAirLike = (id) => id === "minecraft:air" || id === "minecraft:cave_air" || id === "minecraft:void_air";
+var isFluid = (id) => id === "minecraft:water" || id === "minecraft:flowing_water" || id === "minecraft:lava" || id === "minecraft:flowing_lava";
+function findGroundY(dim, x, y, z, maxDrop = 96, minY = -64) {
+  let yy = Math.floor(y);
+  for (let i3 = 0; i3 <= maxDrop; i3++) {
+    const cy = yy - i3;
+    if (cy < minY) break;
+    let b3;
+    try {
+      b3 = dim.getBlock({ x, y: cy, z });
+    } catch {
+      b3 = null;
+    }
+    if (!b3) continue;
+    const id = b3.typeId;
+    if (!isAirLike(id) && !isFluid(id)) return cy;
+  }
+  return null;
+}
+function placeRandomFleshOnGround(dim, loc) {
+  const pick = FLESH_BLOCKS[Math.random() * FLESH_BLOCKS.length | 0];
+  const x = Math.floor(loc.x), z = Math.floor(loc.z);
+  const gy = findGroundY(dim, x, loc.y, z);
+  if (gy === null) return;
+  for (let up = 1; up <= 4; up++) {
+    const pos = { x, y: gy + up, z };
+    try {
+      const b3 = dim.getBlock(pos);
+      if (!b3) continue;
+      if (!isAirLike(b3.typeId)) continue;
+      b3.setType(pick);
+      return;
+    } catch {
+    }
+  }
+}
+function hasShearedComponentTrue(e) {
+  try {
+    const c = e.getComponent("minecraft:is_sheared");
+    if (!c) return false;
+    if (typeof c.value === "boolean") return c.value === true;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function isWitherStormDragon(d) {
+  if (!d || !d.isValid || d.typeId !== "minecraft:ender_dragon") return false;
+  try {
+    const variant3 = d.getComponent("minecraft:variant")?.value ?? 0;
+    if (IGNORE_VARIANTS2.has(variant3)) return false;
+    const skin3 = d.getComponent("minecraft:skin_id")?.value ?? 0;
+    if (skin3 !== 1 && skin3 !== 3) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function updateCriticalHealthTag(storm) {
+  try {
+    const hp = storm.getComponent("minecraft:health");
+    if (!hp) return;
+    const cur = hp.currentValue ?? hp.value ?? 0;
+    if (cur < CRITICAL_HP) {
+      if (!storm.hasTag(CRITICAL_TAG)) storm.addTag(CRITICAL_TAG);
+    } else {
+      if (storm.hasTag(CRITICAL_TAG)) storm.removeTag(CRITICAL_TAG);
+    }
+  } catch {
+  }
+}
+function removeBlockAfterDelay(dim, pos) {
+  system39.runTimeout(() => {
+    try {
+      const b3 = dim.getBlock(pos);
+      if (b3) b3.setType("minecraft:air");
+    } catch {
+    }
+  }, REMOVE_PULSE_DELAY);
+}
+function placePulse(dim, pos) {
+  try {
+    const b3 = dim.getBlock(pos);
+    if (b3) {
+      b3.setType(PULSE_BLOCK);
+      removeBlockAfterDelay(dim, pos);
+    }
+  } catch {
+  }
+}
+function endermanHatredAttack(ent) {
+  const dim = ent.dimension, loc = ent.location;
+  try {
+    ent.runCommand("function enderman_hatred_attack");
+  } catch {
+  }
+  try {
+    dim.spawnParticle("decayed:enderman_halo", loc);
+  } catch {
+  }
+  if (Math.random() < HATRED_HEAD_CHANCE) {
+    try {
+      ent.runCommand("function enderman_hatred_attack_head");
+    } catch {
+    }
+  }
+}
+var cachedStorm = null;
+system39.runInterval(() => {
+  const dragons = cache.dragons ?? [];
+  let found = null;
+  for (let i3 = 0; i3 < dragons.length; i3++) {
+    const d = dragons[i3];
+    if (isWitherStormDragon(d)) {
+      found = d;
+      break;
+    }
+  }
+  cachedStorm = found;
+  if (!cachedStorm) return;
+  updateCriticalHealthTag(cachedStorm);
+  try {
+    const hp = cachedStorm.getComponent("minecraft:health");
+    if (!hp) return;
+    const cur = hp.currentValue ?? hp.value ?? 0;
+    const dim = cachedStorm.dimension, stormloc = cachedStorm.location;
+    const witherStorms = dim.getEntities({ families: ["wither_storm"], location: stormloc, maxDistance: 200 });
+    const ev = cur < HEARTBEAT_HP_THRESHOLD ? HEARTBEAT_EVENT : HEARTBEAT_CALM_EVENT;
+    for (const e of witherStorms) {
+      try {
+        e.triggerEvent(ev);
+      } catch {
+      }
+    }
+  } catch {
+  }
+}, 20);
+system39.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: entity }) => {
+  if (id !== EVENT_ID) return;
+  if (!entity || !entity.isValid) return;
+  if (!hasShearedComponentTrue(entity)) return;
+  const storm = cachedStorm;
+  if (!storm || !storm.isValid) return;
+  try {
+    const nextOk2 = recentTPCooldown.get(storm.id) ?? 0;
+    if (system39.currentTick < nextOk2) return;
+    recentTPCooldown.set(storm.id, system39.currentTick + TP_COOLDOWN_TICKS);
+  } catch {
+  }
+  const aiAction = storm.getDynamicProperty("q_last_action") ?? 0;
+  const sLoc = storm.location;
+  const fromPos = floorBlockPos(entity.location);
+  const dim = entity.dimension;
+  let target;
+  if (aiAction === 0) {
+    const tightRange = RANGE / 2 | 0;
+    target = { x: sLoc.x + irand(tightRange), y: sLoc.y + irand(tightRange) + VERTICAL_OFFSET, z: sLoc.z + irand(tightRange) };
+  } else if (aiAction === 2) {
+    target = { x: sLoc.x + irand(RANGE), y: sLoc.y - Math.abs(irand(10)) - 10, z: sLoc.z + irand(RANGE) };
+  } else {
+    target = { x: sLoc.x + irand(RANGE), y: sLoc.y + irand(RANGE) + VERTICAL_OFFSET, z: sLoc.z + irand(RANGE) };
+  }
+  try {
+    entity.teleport(target);
+    placeRandomFleshOnGround(dim, entity.location);
+    const toPos = floorBlockPos(target);
+    placePulse(dim, toPos);
+    for (let k = 1; k <= STICKY_TELEPORTS; k++) {
+      system39.runTimeout(() => {
+        try {
+          if (entity && entity.isValid) entity.teleport(target);
+        } catch {
+        }
+      }, k * STICKY_STEP);
+    }
+    system39.runTimeout(() => {
+      if (!entity || !entity.isValid) return;
+      endermanHatredAttack(entity);
+    }, AFTER_DELAY);
+  } catch (e) {
+    console.error(`endermanStormTP failed: ${e}`);
+  }
+});
 
-`+De()).button("\xA7fEdit: Global + Reset\xA7r",A("textures/guide/edit")).button("\xA7cEdit: Groups (Classic/Huge/Devour)\xA7r",A("textures/guide/edit")).button("\xA77Edit: AI + StormAI Hooks\xA7r",A("textures/guide/edit")).button("\xA76Edit: Filters + Perf\xA7r",A("textures/guide/edit")).button("\xA77Back\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===4)return he(e);if(r.selection===0)return uf(e);if(r.selection===1)return mf(e);if(r.selection===2)return ff(e);if(r.selection===3)return hf(e)}).catch(()=>{})}function uf(e){new Q().title("\xA7cStorm Destruction \u2014 Global\xA7r").toggle("Enable destruction",d.get("stormBehavior.destruction.enabled",!0)!==!1).toggle("Overworld only",d.get("stormBehavior.destruction.overworld_only",!0)!==!1).slider("Tick Interval",1,80,1,f("stormBehavior.destruction.tick_interval",8)).slider("Scan Step (Y)",1,16,1,f("stormBehavior.destruction.scan_step",2)).slider("Scan Start Offset (Y)",-64,64,1,f("stormBehavior.destruction.scan_start_offset",-10)).slider("Max Radius (mask)",4,64,1,f("stormBehavior.destruction.max_radius",28)).toggle("Particles",d.get("stormBehavior.destruction.particle.enabled",!0)!==!1).slider("Particle chance",0,1,.05,f("stormBehavior.destruction.particle.chance",.25)).toggle("RESET stormBehavior.destruction.* OVERRIDES",!1).show(e).then(t=>{if(t.canceled)return Ue(e);let r=t.formValues;d.set("stormBehavior.destruction.enabled",!!r[0]),d.set("stormBehavior.destruction.overworld_only",!!r[1]),d.set("stormBehavior.destruction.tick_interval",Math.floor(r[2])),d.set("stormBehavior.destruction.scan_step",Math.floor(r[3])),d.set("stormBehavior.destruction.scan_start_offset",Math.floor(r[4])),d.set("stormBehavior.destruction.max_radius",Math.floor(r[5])),d.set("stormBehavior.destruction.particle.enabled",!!r[6]),d.set("stormBehavior.destruction.particle.chance",Number(r[7])),r[8]&&d.resetPrefix("stormBehavior.destruction."),on(e,"Destruction settings saved"),Ue(e)}).catch(()=>Ue(e))}function mf(e){new Q().title("\xA7cGroups\xA7r").slider("Classic Radius",4,64,1,f("stormBehavior.destruction.groups.classic.radius",14)).slider("Classic Max Bites",0,40,1,f("stormBehavior.destruction.groups.classic.max_bites",4)).slider("Classic Blob Radius",0,6,1,f("stormBehavior.destruction.groups.classic.blob_radius",1)).slider("Huge Radius",4,64,1,f("stormBehavior.destruction.groups.huge.radius",21)).slider("Huge Max Bites",0,60,1,f("stormBehavior.destruction.groups.huge.max_bites",6)).slider("Huge Blob Radius",0,8,1,f("stormBehavior.destruction.groups.huge.blob_radius",2)).slider("Devour Radius",4,64,1,f("stormBehavior.destruction.groups.devour.radius",28)).slider("Devour Max Bites",0,60,1,f("stormBehavior.destruction.groups.devour.max_bites",3)).slider("Devour Blob Radius",0,10,1,f("stormBehavior.destruction.groups.devour.blob_radius",2)).show(e).then(t=>{if(t.canceled)return Ue(e);let r=t.formValues;d.set("stormBehavior.destruction.groups.classic.radius",Math.floor(r[0])),d.set("stormBehavior.destruction.groups.classic.max_bites",Math.floor(r[1])),d.set("stormBehavior.destruction.groups.classic.blob_radius",Math.floor(r[2])),d.set("stormBehavior.destruction.groups.huge.radius",Math.floor(r[3])),d.set("stormBehavior.destruction.groups.huge.max_bites",Math.floor(r[4])),d.set("stormBehavior.destruction.groups.huge.blob_radius",Math.floor(r[5])),d.set("stormBehavior.destruction.groups.devour.radius",Math.floor(r[6])),d.set("stormBehavior.destruction.groups.devour.max_bites",Math.floor(r[7])),d.set("stormBehavior.destruction.groups.devour.blob_radius",Math.floor(r[8])),on(e,"Destruction groups saved"),Ue(e)}).catch(()=>Ue(e))}function ff(e){new Q().title("\xA77AI + StormAI Hooks\xA7r").toggle("Enable AI modifiers (q_last_action)",d.get("stormBehavior.destruction.ai.enabled",!0)!==!1).slider("Aggressive bites mult",0,3,.1,f("stormBehavior.destruction.ai.aggressive.bites_mult",1.3)).slider("Defensive bites mult",0,3,.1,f("stormBehavior.destruction.ai.defensive.bites_mult",.5)).slider("Siege radius mult",0,3,.1,f("stormBehavior.destruction.ai.siege.radius_mult",1.5)).slider("Siege bites mult",0,3,.1,f("stormBehavior.destruction.ai.siege.bites_mult",1.5)).slider("Siege blob add",0,5,1,f("stormBehavior.destruction.ai.siege.blob_add",1)).toggle("Use StormAI.alertness scaling",d.get("stormBehavior.destruction.ai.use_stormai",!0)!==!1).slider("Alertness -> radius scale",0,2,.05,f("stormBehavior.destruction.ai.alertness_radius_scale",0)).slider("Alertness -> bites scale",0,4,.05,f("stormBehavior.destruction.ai.alertness_bites_scale",0)).show(e).then(t=>{if(t.canceled)return Ue(e);let r=t.formValues;d.set("stormBehavior.destruction.ai.enabled",!!r[0]),d.set("stormBehavior.destruction.ai.aggressive.bites_mult",Number(r[1])),d.set("stormBehavior.destruction.ai.defensive.bites_mult",Number(r[2])),d.set("stormBehavior.destruction.ai.siege.radius_mult",Number(r[3])),d.set("stormBehavior.destruction.ai.siege.bites_mult",Number(r[4])),d.set("stormBehavior.destruction.ai.siege.blob_add",Math.floor(r[5])),d.set("stormBehavior.destruction.ai.use_stormai",!!r[6]),d.set("stormBehavior.destruction.ai.alertness_radius_scale",Number(r[7])),d.set("stormBehavior.destruction.ai.alertness_bites_scale",Number(r[8])),on(e,"Destruction AI saved"),Ue(e)}).catch(()=>Ue(e))}function hf(e){new Q().title("\xA76Filters + Perf\xA7r").slider("Attempts per bite",1,80,1,f("stormBehavior.destruction.attempts_per_bite",20)).slider("Blob skip chance",0,1,.05,f("stormBehavior.destruction.blob_skip_chance",.25)).toggle("Eat obsidian",d.get("stormBehavior.destruction.filters.eat_obsidian",!1)!==!1).toggle("Eat liquids",d.get("stormBehavior.destruction.filters.eat_liquids",!1)!==!1).toggle("Eat bedrock",d.get("stormBehavior.destruction.filters.eat_bedrock",!1)!==!1).toggle("Eat command blocks",d.get("stormBehavior.destruction.filters.eat_command_blocks",!1)!==!1).toggle("Eat barrier",d.get("stormBehavior.destruction.filters.eat_barrier",!1)!==!1).toggle("Eat structure blocks/void",d.get("stormBehavior.destruction.filters.eat_structure_blocks",!1)!==!1).show(e).then(t=>{if(t.canceled)return Ue(e);let r=t.formValues;d.set("stormBehavior.destruction.attempts_per_bite",Math.floor(r[0])),d.set("stormBehavior.destruction.blob_skip_chance",Number(r[1])),d.set("stormBehavior.destruction.filters.eat_obsidian",!!r[2]),d.set("stormBehavior.destruction.filters.eat_liquids",!!r[3]),d.set("stormBehavior.destruction.filters.eat_bedrock",!!r[4]),d.set("stormBehavior.destruction.filters.eat_command_blocks",!!r[5]),d.set("stormBehavior.destruction.filters.eat_barrier",!!r[6]),d.set("stormBehavior.destruction.filters.eat_structure_blocks",!!r[7]),on(e,"Destruction filters saved"),Ue(e)}).catch(()=>Ue(e))}function _f(){let e=r=>r?"\xA7aON\xA7r":"\xA7cOFF\xA7r",t=r=>dt(ut(r));return[`\xA7fEnabled\xA7r: ${e(d.get("stormBehavior.stormAI.enabled",!0)!==!1)}  ${t("stormBehavior.stormAI.enabled")}`,`\xA77Decision interval\xA7r: ${W("stormBehavior.stormAI.decision_interval",60)}  ${t("stormBehavior.stormAI.decision_interval")}`,`\xA77LR / Discount\xA7r: ${f("stormBehavior.stormAI.learning_rate",.2).toFixed(2)} / ${f("stormBehavior.stormAI.discount_factor",.9).toFixed(2)}`,`\xA77Temp start/min\xA7r: ${f("stormBehavior.stormAI.start_temp",2).toFixed(2)} / ${f("stormBehavior.stormAI.min_temp",.1).toFixed(2)}`,`\xA77Cooling\xA7r: ${f("stormBehavior.stormAI.cooling_rate",.995).toFixed(4)}`,"",`\xA7dAura\xA7r: ${e(d.get("stormBehavior.stormAI.commanded_aura.enabled",!0)!==!1)}  r=${f("stormBehavior.stormAI.commanded_aura.base_radius",3).toFixed(1)}`].join(`
-`)}function be(e){new Te().title("\xA7dStorm Learning Ai\xA7r").body(`Q-learning brain for the storm: decisions, rewards, skull steering, stuck fixes, and commanded wither aura.
+// src/systems/worldTweaks.js
+import { system as system40, world as world33, BlockTypes as BlockTypes2, ItemStack as ItemStack3 } from "@minecraft/server";
+var P = "worldtweaks.";
+var on = (k, def = true) => Config.get(P + k, def) !== false;
+var int3 = (k, def) => {
+  const v = Number(Config.get(P + k, def));
+  return Number.isFinite(v) ? Math.floor(v) : def;
+};
+var clampInt3 = (k, def, min, max) => Math.min(max, Math.max(min, int3(k, def)));
+var ok6 = (e) => !!e && e.isValid;
+var floorPos = (p) => ({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) });
+var blockAt = (dim, pos) => {
+  try {
+    return dim.getBlock(pos);
+  } catch {
+    return null;
+  }
+};
+function getScore(entity, objective) {
+  try {
+    const obj4 = world33.scoreboard.getObjective(objective);
+    if (!obj4 || !entity?.nameTag) return null;
+    const p = obj4.getParticipants().find((pp) => pp.displayName === entity.nameTag);
+    if (!p) return null;
+    const s = obj4.getScore(p);
+    return typeof s === "number" ? s : null;
+  } catch {
+    return null;
+  }
+}
+function hasItemAnywhere(entity, itemSet) {
+  try {
+    const inv = entity.getComponent?.("minecraft:inventory");
+    const c = inv?.container;
+    if (!c) return false;
+    for (let i3 = 0; i3 < c.size; i3++) {
+      const it = c.getItem(i3);
+      if (it && itemSet.has(it.typeId)) return true;
+    }
+  } catch {
+  }
+  return false;
+}
+var BUILD_ITEMS = /* @__PURE__ */ new Set([
+  "minecraft:oak_planks",
+  "minecraft:spruce_planks",
+  "minecraft:birch_planks",
+  "minecraft:jungle_planks",
+  "minecraft:acacia_planks",
+  "minecraft:dark_oak_planks",
+  "minecraft:mangrove_planks",
+  "minecraft:cherry_planks",
+  "minecraft:bamboo_planks",
+  "minecraft:crimson_planks",
+  "minecraft:warped_planks",
+  "minecraft:oak_log",
+  "minecraft:spruce_log",
+  "minecraft:birch_log",
+  "minecraft:jungle_log",
+  "minecraft:acacia_log",
+  "minecraft:dark_oak_log",
+  "minecraft:mangrove_log",
+  "minecraft:cherry_log",
+  "minecraft:bamboo_block",
+  "minecraft:crimson_stem",
+  "minecraft:warped_stem",
+  "minecraft:cobblestone",
+  "minecraft:stone",
+  "minecraft:stone_bricks",
+  "minecraft:deepslate",
+  "minecraft:cobbled_deepslate",
+  "minecraft:polished_deepslate",
+  "minecraft:deepslate_bricks",
+  "minecraft:bricks",
+  "minecraft:nether_bricks",
+  "minecraft:end_stone",
+  "minecraft:end_stone_bricks",
+  "minecraft:sandstone",
+  "minecraft:red_sandstone",
+  "minecraft:quartz_block",
+  "minecraft:white_concrete",
+  "minecraft:gray_concrete",
+  "minecraft:black_concrete",
+  "minecraft:red_concrete",
+  "minecraft:blue_concrete",
+  "minecraft:green_concrete",
+  "minecraft:yellow_concrete",
+  "minecraft:orange_concrete",
+  "minecraft:purple_concrete",
+  "minecraft:glass",
+  "minecraft:glass_pane",
+  "minecraft:iron_bars",
+  "minecraft:chest",
+  "minecraft:barrel",
+  "minecraft:crafting_table",
+  "minecraft:furnace",
+  "minecraft:blast_furnace",
+  "minecraft:smoker",
+  "minecraft:cartography_table",
+  "minecraft:fletching_table",
+  "minecraft:loom",
+  "minecraft:grindstone",
+  "minecraft:smithing_table",
+  "minecraft:stonecutter",
+  "minecraft:anvil"
+]);
+var BUILD_PATTERNS = /* @__PURE__ */ new Map([
+  [1, { dx: 0, dy: 1, dz: 0, tag: "decayed:beam" }],
+  [2, { dx: 1, dy: 1, dz: 0, tag: "decayed:beam" }],
+  [3, { dx: 0, dy: 2, dz: 0, tag: "decayed:beam" }],
+  [4, { dx: -1, dy: 1, dz: 1, tag: "decayed:beam" }],
+  [5, { dx: 1, dy: 1, dz: -1, tag: "decayed:beam" }],
+  [6, { dx: 2, dy: 2, dz: 1, tag: "decayed:beam" }],
+  [7, { dx: -2, dy: 2, dz: 2, tag: "decayed:beam" }],
+  [8, { dx: -2, dy: 1, dz: -1, tag: "decayed:beam" }],
+  [9, { dx: 0, dy: 0, dz: 0, tag: "decayed:beam_spread" }],
+  [10, { dx: 0, dy: 0, dz: 0, tag: "decayed:beam_spread" }]
+]);
+var C3 = { clusters: [], stormHeads: [], targets: [], cmdVisuals: [], items: [] };
+function refreshCaches() {
+  const master = on("enabled", true);
+  if (!master) {
+    C3.clusters = C3.stormHeads = C3.targets = C3.cmdVisuals = C3.items = [];
+    return;
+  }
+  const needBuild = on("build_target.enabled", true);
+  const needTargets = needBuild;
+  const needCmdVis = on("command_block_visuals.enabled", true);
+  const needItems = on("powered_beacon.enabled", true);
+  C3.clusters = needBuild ? cache.shakingClusters || [] : [];
+  C3.stormHeads = needBuild ? cache.stormHeads || [] : [];
+  try {
+    C3.targets = needTargets ? overworld.getEntities({ type: "misc:target" }) : [];
+  } catch {
+    C3.targets = [];
+  }
+  try {
+    C3.cmdVisuals = needCmdVis ? overworld.getEntities({ type: "decayed:command_block_visuals" }) : [];
+  } catch {
+    C3.cmdVisuals = [];
+  }
+  try {
+    C3.items = needItems ? overworld.getEntities({ type: "minecraft:item" }) : [];
+  } catch {
+    C3.items = [];
+  }
+}
+system40.runInterval(refreshCaches, clampInt3("cache_refresh", 20, 5, 200));
+system40.runInterval(() => {
+  if (!on("enabled", true) || !on("command_block_visuals.enabled", true)) return;
+  const visuals = C3.cmdVisuals;
+  if (!visuals.length) return;
+  for (const v of visuals) {
+    if (!ok6(v)) continue;
+    const pos = floorPos(v.location);
+    const block = blockAt(overworld, pos);
+    const isCmd = block && block.typeId === "decayed:command_block";
+    if (isCmd) continue;
+    try {
+      v.triggerEvent("instant_despawn");
+    } catch {
+    }
+    try {
+      v.runCommand("event entity @s instant_despawn");
+    } catch {
+    }
+  }
+}, clampInt3("command_block_visuals.interval", 10, 1, 200));
+var lastBuildSpawnTick = 0;
+system40.runInterval(() => {
+  if (!on("enabled", true) || !on("build_target.enabled", true)) return;
+  const clusters = C3.clusters, targets = C3.targets;
+  let needsTarget = false;
+  for (const c of clusters) {
+    if (ok6(c) && hasItemAnywhere(c, BUILD_ITEMS)) {
+      needsTarget = true;
+      break;
+    }
+  }
+  if (needsTarget && targets.length === 0) {
+    for (const c of clusters) {
+      if (!ok6(c) || !hasItemAnywhere(c, BUILD_ITEMS)) continue;
+      try {
+        overworld.spawnEntity("misc:target", c.location);
+      } catch {
+      }
+      break;
+    }
+  }
+  if (!needsTarget || C3.targets.length === 0) {
+    for (const head of C3.stormHeads) {
+      if (!ok6(head) || !head.hasTag?.("distracted")) continue;
+      try {
+        head.triggerEvent("not_distracted");
+      } catch {
+      }
+      try {
+        head.runCommand("event entity @s not_distracted");
+      } catch {
+      }
+    }
+    return;
+  }
+  const now = system40.currentTick;
+  const spawnEvery = clampInt3("build_target.spawn_interval", 10, 1, 200);
+  if (now - lastBuildSpawnTick < spawnEvery) return;
+  lastBuildSpawnTick = now;
+  for (const t of C3.targets) {
+    if (!ok6(t)) continue;
+    const build = getScore(t, "build");
+    if (!build) continue;
+    const def = BUILD_PATTERNS.get(build);
+    if (!def) continue;
+    try {
+      const pos = { x: t.location.x + def.dx, y: t.location.y + def.dy, z: t.location.z + def.dz };
+      const spawned = overworld.spawnEntity("decayed:cluster", pos);
+      if (ok6(spawned)) try {
+        spawned.addTag(def.tag);
+      } catch {
+      }
+    } catch {
+    }
+  }
+}, clampInt3("build_target.interval", 10, 1, 200));
+function checkBeaconPyramid(dim, beaconPos) {
+  const sizes = [3, 5, 7];
+  let failReason = "";
+  for (let layer = 0; layer < sizes.length; layer++) {
+    const size = sizes[layer], half = Math.floor(size / 2), y = beaconPos.y - 1 - layer;
+    let layerOk = true;
+    for (let dx = -half; dx <= half; dx++) {
+      for (let dz = -half; dz <= half; dz++) {
+        const checkPos = { x: beaconPos.x + dx, y, z: beaconPos.z + dz };
+        const b3 = blockAt(dim, checkPos);
+        if (!b3) {
+          failReason = `Layer ${layer} (${size}x${size}) at y=${y}: missing block at offset (${dx},${dz})`;
+          layerOk = false;
+          break;
+        }
+        if (b3.typeId !== "minecraft:iron_block") {
+          failReason = `Layer ${layer} (${size}x${size}) at y=${y}: found ${b3.typeId} at offset (${dx},${dz}) instead of iron_block`;
+          layerOk = false;
+          break;
+        }
+      }
+      if (!layerOk) break;
+    }
+    if (!layerOk) {
+      console.warn(`[BeaconPyramid] Validation failed: ${failReason}`);
+      return false;
+    }
+  }
+  return true;
+}
+system40.runInterval(() => {
+  if (!on("enabled", true) || !on("powered_beacon.enabled", true)) return;
+  const items = C3.items;
+  if (!items.length) return;
+  for (const itEnt of items) {
+    if (!ok6(itEnt)) continue;
+    const itemComp = itEnt.getComponent("minecraft:item");
+    if (!itemComp || itemComp.itemStack?.typeId !== "minecraft:wither_star") continue;
+    const pos = floorPos(itEnt.location);
+    const beaconPos = { x: pos.x, y: pos.y - 1, z: pos.z };
+    const beacon = blockAt(overworld, beaconPos);
+    if (!beacon) {
+      console.warn(`[PoweredBeacon] No beacon below wither star at ${JSON.stringify(beaconPos)}`);
+      continue;
+    }
+    if (beacon.typeId !== "minecraft:beacon") {
+      console.warn(`[PoweredBeacon] Block below wither star is ${beacon.typeId}, not beacon`);
+      continue;
+    }
+    if (!checkBeaconPyramid(overworld, beaconPos)) {
+      console.warn(`[PoweredBeacon] Beacon at ${JSON.stringify(beaconPos)} missing proper pyramid`);
+      continue;
+    }
+    const spawnPos = { x: beaconPos.x + 0.5, y: beaconPos.y + 1, z: beaconPos.z + 0.5 };
+    let already = false;
+    try {
+      already = overworld.getEntities({ type: "decayed:powered_beacon", location: spawnPos, maxDistance: 2 }).length > 0;
+    } catch {
+    }
+    if (!already) {
+      try {
+        overworld.spawnEntity("decayed:powered_beacon", spawnPos);
+        console.log(`[PoweredBeacon] Spawned at ${JSON.stringify(spawnPos)}`);
+      } catch (e) {
+        console.error(`[PoweredBeacon] Spawn error: ${e}`);
+      }
+    }
+  }
+}, clampInt3("powered_beacon.interval", 20, 5, 200));
+world33.afterEvents.entitySpawn.subscribe((ev) => {
+  const e = ev.entity;
+  if (!on("enabled", true) || !on("flesh_deposit_impulse.enabled", true)) return;
+  if (!ok6(e) || e.typeId !== "decayed:flesh_deposit") return;
+  system40.run(() => {
+    const ang = Math.random() * Math.PI * 2;
+    const latBase = Number(Config.get(P + "flesh_deposit_impulse.lateral", 1.7));
+    const upBase = Number(Config.get(P + "flesh_deposit_impulse.upward", 0.6));
+    const lateral = latBase * (0.7 + Math.random() * 0.6);
+    const upward = upBase * (0.8 + Math.random() * 0.4);
+    e.applyImpulse({
+      x: Math.cos(ang) * lateral,
+      y: upward,
+      z: Math.sin(ang) * lateral
+    });
+  });
+});
+var pistonScanIndex = 0;
+var PISTON_TYPES = /* @__PURE__ */ new Set(["minecraft:piston", "minecraft:sticky_piston"]);
+var PISTON_INDEX = /* @__PURE__ */ new Map();
+function pKey(pos) {
+  return `${Math.floor(pos.x)}|${Math.floor(pos.y)}|${Math.floor(pos.z)}`;
+}
+function addPistonToIndex(dim, pos) {
+  try {
+    const id = dim?.id || overworld.id;
+    let s = PISTON_INDEX.get(id);
+    if (!s) {
+      s = /* @__PURE__ */ new Set();
+      PISTON_INDEX.set(id, s);
+    }
+    s.add(pKey(pos));
+  } catch {
+  }
+}
+function removePistonFromIndex(dim, pos) {
+  try {
+    const id = dim?.id || overworld.id;
+    const s = PISTON_INDEX.get(id);
+    if (!s) return;
+    s.delete(pKey(pos));
+    if (!s.size) PISTON_INDEX.delete(id);
+  } catch {
+  }
+}
+try {
+  world33.afterEvents.playerPlaceBlock.subscribe((ev) => {
+    try {
+      const { block, dimension } = ev;
+      if (!block) return;
+      if (PISTON_TYPES.has(block.typeId)) addPistonToIndex(dimension, block.location ?? block);
+    } catch {
+    }
+  });
+} catch {
+}
+try {
+  world33.afterEvents.playerBreakBlock.subscribe((ev) => {
+    try {
+      const { block, dimension } = ev;
+      if (!block) return;
+      if (PISTON_TYPES.has(block.typeId)) removePistonFromIndex(dimension, block.location ?? block);
+    } catch {
+    }
+  });
+} catch {
+}
+try {
+  world33.afterEvents.explosion.subscribe((ev) => {
+    try {
+      const impacted = ev.getImpactedBlocks();
+      if (!impacted || !impacted.length) return;
+      for (const b3 of impacted) {
+        try {
+          if (b3 && PISTON_TYPES.has(b3.typeId) && ev.dimension) removePistonFromIndex(ev.dimension, b3.location ?? b3);
+        } catch {
+        }
+      }
+    } catch {
+    }
+  });
+} catch {
+}
+system40.runInterval(() => {
+  if (!on("enabled", true) || !on("piston_stone_breaker.enabled", true)) return;
+  const players = cache.players ?? [];
+  if (!players.length) return;
+  if (pistonScanIndex >= players.length) pistonScanIndex = 0;
+  const p = players[pistonScanIndex++];
+  if (!ok6(p)) return;
+  const r = clampInt3("piston_stone_breaker.radius", 4, 1, 16);
+  const yr = clampInt3("piston_stone_breaker.y_range", 2, 0, 16);
+  const view = p.location;
+  const dimId = overworld.id;
+  const pistonSet = PISTON_INDEX.get(dimId);
+  const nearbyPistons = [];
+  if (pistonSet && pistonSet.size) {
+    for (const k of pistonSet) {
+      try {
+        const [sx, sy, sz] = k.split("|").map(Number);
+        const dx = Math.abs(view.x - sx);
+        const dy = Math.abs(view.y - sy);
+        const dz = Math.abs(view.z - sz);
+        if (dx <= r && dy <= yr && dz <= r) nearbyPistons.push({ x: sx, y: sy, z: sz });
+      } catch {
+      }
+    }
+  } else {
+    for (let x = -r; x <= r; x++) for (let y = -yr; y <= yr; y++) for (let z = -r; z <= r; z++) {
+      const loc = { x: Math.floor(view.x + x), y: Math.floor(view.y + y), z: Math.floor(view.z + z) };
+      const b3 = blockAt(overworld, loc);
+      if (!b3) continue;
+      if (PISTON_TYPES.has(b3.typeId)) {
+        nearbyPistons.push(loc);
+        addPistonToIndex(overworld, loc);
+      }
+    }
+  }
+  if (!nearbyPistons.length) return;
+  const neighbors = [
+    { x: 1, y: 0, z: 0 },
+    { x: -1, y: 0, z: 0 },
+    { x: 0, y: 1, z: 0 },
+    { x: 0, y: -1, z: 0 },
+    { x: 0, y: 0, z: 1 },
+    { x: 0, y: 0, z: -1 }
+  ];
+  for (const pist of nearbyPistons) {
+    for (const o of neighbors) {
+      const stonePos = { x: pist.x + o.x, y: pist.y + o.y, z: pist.z + o.z };
+      const block = blockAt(overworld, stonePos);
+      if (!block || block.typeId !== "minecraft:stone") continue;
+      try {
+        block.setType(BlockTypes2.get("minecraft:air"));
+      } catch {
+      }
+    }
+  }
+}, clampInt3("piston_stone_breaker.interval", 10, 1, 200));
+system40.run(() => {
+  if (!on("enabled", true) || !on("jukebox_replace.enabled", true)) return;
+  try {
+    if (world33.getDynamicProperty("jukeboxes") === void 0) world33.setDynamicProperty("jukeboxes", JSON.stringify({}));
+  } catch {
+  }
+});
+system40.runInterval(() => {
+  if (!on("enabled", true) || !on("jukebox_replace.enabled", true)) return;
+  const players = cache.players;
+  if (!players?.length) return;
+  for (const p of players) {
+    if (!ok6(p)) continue;
+    const inv = p.getComponent("minecraft:inventory");
+    const c = inv?.container;
+    if (!c) continue;
+    for (let i3 = 0; i3 < c.size; i3++) {
+      const item = c.getItem(i3);
+      if (item && item.typeId === "minecraft:jukebox") {
+        const newItem = new ItemStack3("moremusicdiscs:jukebox", item.amount);
+        newItem.nameTag = "\xA7r\xA7fJukebox";
+        c.setItem(i3, newItem);
+      }
+    }
+  }
+}, clampInt3("jukebox_replace.interval", 20, 5, 200));
 
-\xA7fCurrent values\xA7r
-`+_f()+`
+// src/systems/severedOrbit.js
+import { system as system41 } from "@minecraft/server";
+var SIDE_TICK_INTERVAL = 1;
+var SIDE_AMP = { x: 26, y: 12, z: 25 };
+var SIDE_BIAS = -14;
+var SIDE_POS_SMOOTH = 0.18;
+var SIDE_POS_SNAP_D2 = 64;
+var SIDE_POS_EPS_D2 = 2e-4;
+var sideOrbitState = /* @__PURE__ */ new WeakMap();
+var sidePosState = /* @__PURE__ */ new WeakMap();
+var getSkinId4 = (entity) => {
+  try {
+    return entity.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+};
+var hasTag2 = (entity, tag) => {
+  if (!entity?.isValid || !tag) return false;
+  try {
+    const tags = entity.getTags?.() ?? [];
+    for (let i3 = 0; i3 < tags.length; i3++) if (tags[i3] === tag) return true;
+  } catch {
+  }
+  return false;
+};
+function hash01(str) {
+  let h = 0;
+  for (let i3 = 0; i3 < str.length; i3++) h = h * 31 + str.charCodeAt(i3) | 0;
+  return (h >>> 0) / 4294967295;
+}
+function getSideOrbitState(dragon) {
+  let st = sideOrbitState.get(dragon);
+  if (st) return st;
+  const r = hash01(`${dragon.id}_side`);
+  const r2 = hash01(`${dragon.id}_side2`);
+  const r3 = hash01(`${dragon.id}_side3`);
+  st = {
+    px: r * 10,
+    py: r2 * 10,
+    pz: r3 * 10,
+    fx: 18e-4 + r * 18e-4,
+    fy: 12e-4 + r2 * 12e-4,
+    fz: 18e-4 + r3 * 18e-4
+  };
+  sideOrbitState.set(dragon, st);
+  return st;
+}
+function smoothSidePos(dragon, target) {
+  let st = sidePosState.get(dragon);
+  if (!st) {
+    st = { x: target.x, y: target.y, z: target.z };
+    sidePosState.set(dragon, st);
+    return st;
+  }
+  const dx = target.x - st.x;
+  const dy = target.y - st.y;
+  const dz = target.z - st.z;
+  const d24 = dx * dx + dy * dy + dz * dz;
+  if (d24 > SIDE_POS_SNAP_D2) {
+    st.x = target.x;
+    st.y = target.y;
+    st.z = target.z;
+    return st;
+  }
+  if (d24 < SIDE_POS_EPS_D2) return st;
+  st.x += dx * SIDE_POS_SMOOTH;
+  st.y += dy * SIDE_POS_SMOOTH;
+  st.z += dz * SIDE_POS_SMOOTH;
+  return st;
+}
+system41.runInterval(() => {
+  const dragons = cache.dragons || [];
+  if (!dragons.length) return;
+  const rightBase = cache.s_r2?.[0] ?? null;
+  const leftBase = cache.s_l2?.[0] ?? null;
+  const facingEnt = cache.directionHelpers?.[0] ?? null;
+  for (const dragon of dragons) {
+    if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") continue;
+    if (getSkinId4(dragon) === 10) continue;
+    const isRight = hasTag2(dragon, "s_r");
+    const isLeft = hasTag2(dragon, "s_l");
+    if (!isRight && !isLeft) continue;
+    if (hasTag2(dragon, "devour") || hasTag2(dragon, "splitted") || hasTag2(dragon, "rage")) continue;
+    const originEnt = isRight ? leftBase : rightBase;
+    if (!originEnt?.isValid) continue;
+    if (originEnt.dimension.id !== dragon.dimension.id) continue;
+    const state = getSideOrbitState(dragon);
+    const ox = Math.sin(state.px) * SIDE_AMP.x;
+    const oy = Math.sin(state.py) * SIDE_AMP.y;
+    const oz = Math.sin(state.pz) * SIDE_AMP.z;
+    let lateralX = SIDE_BIAS * (isRight ? 1 : -1);
+    let lateralZ = 0;
+    try {
+      if (facingEnt?.isValid && facingEnt.dimension.id === dragon.dimension.id) {
+        const face = facingEnt.location;
+        const origin2 = originEnt.location;
+        const vx = face.x - origin2.x;
+        const vz = face.z - origin2.z;
+        const len = Math.hypot(vx, vz) || 1;
+        const nx = vx / len;
+        const nz = vz / len;
+        lateralX = -nz * SIDE_BIAS * (isRight ? 1 : -1);
+        lateralZ = nx * SIDE_BIAS * (isRight ? 1 : -1);
+      }
+    } catch {
+    }
+    const origin = originEnt.location;
+    const targetPos = {
+      x: origin.x + ox + lateralX,
+      y: origin.y + oy,
+      z: origin.z + oz + lateralZ
+    };
+    const smoothed = smoothSidePos(dragon, targetPos);
+    try {
+      if (facingEnt?.isValid && facingEnt.dimension.id === dragon.dimension.id) {
+        dragon.teleport(smoothed, { facingLocation: facingEnt.location, keepVelocity: false });
+      } else {
+        dragon.teleport(smoothed, { keepVelocity: false });
+      }
+    } catch {
+      sideOrbitState.delete(dragon);
+      sidePosState.delete(dragon);
+      continue;
+    }
+    state.px += state.fx;
+    state.py += state.fy;
+    state.pz += state.fz;
+  }
+}, SIDE_TICK_INTERVAL);
 
-`+De()).button("\xA7fGlobal + Reset\xA7r",A("textures/guide/edit")).button("\xA7bLearning Params\xA7r",A("textures/guide/edit")).button("\xA7aRewards / Shaping\xA7r",A("textures/guide/edit")).button("\xA75Skulls (Homing)\xA7r",A("textures/guide/edit")).button("\xA76Stuck System\xA7r",A("textures/guide/edit")).button("\xA72Commanded Wither Aura\xA7r",A("textures/guide/edit")).button("\xA77Back\xA7r",A("textures/guide/back")).show(e).then(r=>{if(r.canceled||r.selection===6)return he(e);if(r.selection===0)return yf(e);if(r.selection===1)return pf(e);if(r.selection===2)return gf(e);if(r.selection===3)return bf(e);if(r.selection===4)return vf(e);if(r.selection===5)return xf(e)}).catch(()=>{})}function yf(e){new Q().title("\xA7dStorm Learning Ai \u2014 Global\xA7r").toggle("Enable StormAI",d.get("stormBehavior.stormAI.enabled",!0)!==!1).slider("Decision interval (ticks)",1,600,1,f("stormBehavior.stormAI.decision_interval",60)).slider("Stop distance (blocks)",0,200,1,f("stormBehavior.stormAI.stop_distance",50)).toggle("RESET stormBehavior.stormAI.* overrides",!1).show(e).then(t=>{if(t.canceled)return be(e);let r=t.formValues;d.set("stormBehavior.stormAI.enabled",!!r[0]),d.set("stormBehavior.stormAI.decision_interval",Math.floor(r[1])),d.set("stormBehavior.stormAI.stop_distance",Number(r[2])),r[3]&&d.resetPrefix("stormBehavior.stormAI."),be(e)}).catch(()=>be(e))}function pf(e){new Q().title("\xA7bLearning Params\xA7r").slider("Learning rate (alpha)",0,1,.01,f("stormBehavior.stormAI.learning_rate",.2)).slider("Discount factor (gamma)",0,1,.01,f("stormBehavior.stormAI.discount_factor",.9)).slider("Start temperature",.01,10,.01,f("stormBehavior.stormAI.start_temp",2)).slider("Minimum temperature",.01,5,.01,f("stormBehavior.stormAI.min_temp",.1)).slider("Cooling rate",.5,.99999,1e-4,f("stormBehavior.stormAI.cooling_rate",.995)).show(e).then(t=>{if(t.canceled)return be(e);let r=t.formValues;d.set("stormBehavior.stormAI.learning_rate",Number(r[0])),d.set("stormBehavior.stormAI.discount_factor",Number(r[1])),d.set("stormBehavior.stormAI.start_temp",Number(r[2])),d.set("stormBehavior.stormAI.min_temp",Number(r[3])),d.set("stormBehavior.stormAI.cooling_rate",Number(r[4])),be(e)}).catch(()=>be(e))}function gf(e){new Q().title("\xA7aRewards / Shaping\xA7r").slider("Damage dealt mult",0,10,.1,f("stormBehavior.stormAI.reward.damage_dealt_mult",3)).slider("Damage taken mult",0,10,.1,f("stormBehavior.stormAI.reward.damage_taken_mult",1)).slider("Boredom start ticks",0,600,5,f("stormBehavior.stormAI.reward.boredom_start_ticks",100)).slider("Boredom penalty",-10,0,.1,f("stormBehavior.stormAI.reward.boredom_penalty",-2)).slider("Frustration cap",0,50,1,f("stormBehavior.stormAI.reward.frustration_cap",20)).slider("Frustration rate",1,50,1,f("stormBehavior.stormAI.reward.frustration_rate",10)).slider("Hint: aggressive close",-3,3,.1,f("stormBehavior.stormAI.reward.hint_aggressive_close",.5)).slider("Hint: defensive survive",-3,3,.1,f("stormBehavior.stormAI.reward.hint_defensive_hurt_survive",1)).slider("Hint: defensive coward",-3,3,.1,f("stormBehavior.stormAI.reward.hint_defensive_coward",-.5)).slider("Hint: siege kite",-3,3,.1,f("stormBehavior.stormAI.reward.hint_siege_kite",.2)).show(e).then(t=>{if(t.canceled)return be(e);let r=t.formValues;d.set("stormBehavior.stormAI.reward.damage_dealt_mult",Number(r[0])),d.set("stormBehavior.stormAI.reward.damage_taken_mult",Number(r[1])),d.set("stormBehavior.stormAI.reward.boredom_start_ticks",Math.floor(r[2])),d.set("stormBehavior.stormAI.reward.boredom_penalty",Number(r[3])),d.set("stormBehavior.stormAI.reward.frustration_cap",Number(r[4])),d.set("stormBehavior.stormAI.reward.frustration_rate",Number(r[5])),d.set("stormBehavior.stormAI.reward.hint_aggressive_close",Number(r[6])),d.set("stormBehavior.stormAI.reward.hint_defensive_hurt_survive",Number(r[7])),d.set("stormBehavior.stormAI.reward.hint_defensive_coward",Number(r[8])),d.set("stormBehavior.stormAI.reward.hint_siege_kite",Number(r[9])),be(e)}).catch(()=>be(e))}function bf(e){new Q().title("\xA75Skulls (Homing)\xA7r").slider("Tick mod (lower = more CPU)",1,20,1,f("stormBehavior.stormAI.skulls.tick_mod",2)).slider("Search radius",1,200,1,f("stormBehavior.stormAI.skulls.search_radius",30)).slider("Base homing",0,1,.01,f("stormBehavior.stormAI.skulls.base_homing",.06)).slider("Siege homing",0,1,.01,f("stormBehavior.stormAI.skulls.siege_homing",.12)).show(e).then(t=>{if(t.canceled)return be(e);let r=t.formValues;d.set("stormBehavior.stormAI.skulls.tick_mod",Math.floor(r[0])),d.set("stormBehavior.stormAI.skulls.search_radius",Number(r[1])),d.set("stormBehavior.stormAI.skulls.base_homing",Number(r[2])),d.set("stormBehavior.stormAI.skulls.siege_homing",Number(r[3])),be(e)}).catch(()=>be(e))}function vf(e){new Q().title("\xA76Stuck System\xA7r").slider("Check interval (ticks)",1,600,1,f("stormBehavior.stormAI.stuck.check_interval",80)).slider("Min dist\xB2 (below => stuck)",0,100,.5,f("stormBehavior.stormAI.stuck.min_dist_sq",4)).slider("Unstick explosion radius",0,10,.5,f("stormBehavior.stormAI.stuck.explosion_radius",2)).show(e).then(t=>{if(t.canceled)return be(e);let r=t.formValues;d.set("stormBehavior.stormAI.stuck.check_interval",Math.floor(r[0])),d.set("stormBehavior.stormAI.stuck.min_dist_sq",Number(r[1])),d.set("stormBehavior.stormAI.stuck.explosion_radius",Number(r[2])),be(e)}).catch(()=>be(e))}function xf(e){new Q().title("\xA72Commanded Wither Aura\xA7r").toggle("Enable aura",d.get("stormBehavior.stormAI.commanded_aura.enabled",!0)!==!1).slider("Base radius",0,32,.5,f("stormBehavior.stormAI.commanded_aura.base_radius",3)).slider("Tick interval",1,80,1,f("stormBehavior.stormAI.commanded_aura.tick_interval",10)).slider("Effect duration",1,200,1,f("stormBehavior.stormAI.commanded_aura.effect_duration",25)).slider("Amplifier (Wither I = 0)",0,4,1,f("stormBehavior.stormAI.commanded_aura.effect_amplifier",0)).slider("Disable if variant == ",-1,10,1,f("stormBehavior.stormAI.commanded_aura.disable_if_variant",1)).slider("Mark start",0,50,1,f("stormBehavior.stormAI.commanded_aura.mark_start",15)).slider("Mark scale per variant",0,.25,.01,f("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant",.05)).show(e).then(t=>{if(t.canceled)return be(e);let r=t.formValues;d.set("stormBehavior.stormAI.commanded_aura.enabled",!!r[0]),d.set("stormBehavior.stormAI.commanded_aura.base_radius",Number(r[1])),d.set("stormBehavior.stormAI.commanded_aura.tick_interval",Math.floor(r[2])),d.set("stormBehavior.stormAI.commanded_aura.effect_duration",Math.floor(r[3])),d.set("stormBehavior.stormAI.commanded_aura.effect_amplifier",Math.floor(r[4])),d.set("stormBehavior.stormAI.commanded_aura.disable_if_variant",Math.floor(r[5])),d.set("stormBehavior.stormAI.commanded_aura.mark_start",Math.floor(r[6])),d.set("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant",Number(r[7])),be(e)}).catch(()=>be(e))}import{world as wf,system as kf}from"@minecraft/server";var Ti=new Map;wf.beforeEvents.worldInitialize.subscribe(({blockComponentRegistry:e})=>{e.registerCustomComponent("kai:on_interact",{onPlayerInteract:t=>{let{block:r,player:n}=t,o=r.center(),i=n?.id;if(!i||Ti.has(i))return;let a=r.permutation,s=a.getState("block:powered");s===!1?(r.setPermutation(a.withState("block:powered",!0)),n.runCommandAsync("playsound random.lever_click @a[r=8] ~~~ 1 0.6 1")):s===!0&&(r.setPermutation(a.withState("block:powered",!1)),n.runCommandAsync("playsound random.lever_click @a[r=8] ~~~ 1 0.5 1")),Ti.set(i,!0),kf.runTimeout(()=>{Ti.delete(i)},2)}})});import{world as Sf}from"@minecraft/server";Sf.beforeEvents.worldInitialize.subscribe(({itemComponentRegistry:e})=>{((r,n)=>e.registerCustomComponent(r,n))("decayed_enchanted_command_book:trigger",{onUse:({source:r})=>{r?.sendMessage("The command book hums with power.")}})});import{world as io,system as ao}from"@minecraft/server";var xs=io.scoreboard,so="ws_pp",oo="ws_pr",ks=e=>{let t=xs.getObjective(e);if(!t)try{t=xs.addObjective(e,e)}catch{}return t},zi=(e,t)=>{let r=ks(t);if(!r||!e)return 0;try{return(r.getScore(e)??0)|0}catch{return 0}},cn=(e,t,r)=>{let n=ks(t);if(!(!n||!e))try{n.setScore(e,r|0)}catch{}},Di=1073741823,If=e=>{let t=2166136261;for(let r=0;r<e.length;r++)t^=e.charCodeAt(r),t=Math.imul(t,16777619);return t|0},ln=e=>{try{return!!(e&&e.isValid&&e.isValid())}catch{return!1}},Mf=(e,t)=>{try{return e.getComponent("minecraft:type_family")?.hasTypeFamily(t)??!1}catch{return!1}},Ef=(e,t)=>{let r=e.x-t.x,n=e.y-t.y,o=e.z-t.z;return r*r+n*n+o*o},Af=(e,t)=>{try{return e.runCommandAsync?e.runCommandAsync(t):e.runCommand(t)}catch{}},sn=(e,t)=>Af(e,`tellraw @s ${JSON.stringify({rawtext:[{text:t}]})}`),Pi=(e,t)=>{try{e.setProperty("decayed:proc_active",!!t)}catch{}};function Bf(e,t=1e3){if(!ln(e))return null;let r=e.dimension,n=e.location;if(!r||!n)return null;let o=t*t,i=null,a=o,s=[];try{s=r.getEntities({type:"minecraft:ender_dragon",location:n,maxDistance:t})}catch{}for(let c of s){if(!ln(c)||!Mf(c,"main_wither_storm"))continue;let l=Ef(n,c.location);l<a&&(a=l,i=c)}return i}function Tf(e){if(ln(e)){try{e.setProperty("decayed:proc_scale_x",0),e.setProperty("decayed:proc_scale_y",0),e.setProperty("decayed:proc_scale_z",0)}catch{}cn(e,so,0),cn(e,oo,0),Pi(e,!1)}}function Ci(e,t){if(!ln(e)||(t|=0,t<=0))return;let r=zi(e,oo)|0;r||(r=If(e.id)^ao.currentTick|0,r||(r=123456789),cn(e,oo,r));let n=zi(e,so)|0,o=0,i=0,a=0;try{o=(e.getProperty("decayed:proc_scale_x")??0)|0,i=(e.getProperty("decayed:proc_scale_y")??0)|0,a=(e.getProperty("decayed:proc_scale_z")??0)|0}catch{}for(let s=0;s<t;s++){r^=r<<13,r^=r>>>17,r^=r<<5,r|=0;let c=(r>>>0)/4294967296,l=0;if(c<.55)l=1<<(r>>>24)%3;else if(c<.9){let u=(r>>>24)%3,m=(r>>>16)%3;l=1<<u|1<<m,l===1<<u&&(l|=1<<(u+1)%3)}else l=7;l&1&&(o=Math.min(Di,o+1)),l&2&&(i=Math.min(Di,i+1)),l&4&&(a=Math.min(Di,a+1)),n++}cn(e,so,n),cn(e,oo,r);try{e.setProperty("decayed:proc_scale_x",o),e.setProperty("decayed:proc_scale_y",i),e.setProperty("decayed:proc_scale_z",a)}catch{}Pi(e,!0)}function ws(e,t){t|=0,t<0&&(t=0),Tf(e),t>0&&Ci(e,t)}function Ss(e,t,r){let n=Bf(e,9999);if(!n){sn(e,"\xA7cNo Wither Storm found nearby.");return}if(r|=0,t==="start"){Pi(n,!0),zi(n,so)===0&&Ci(n,1),sn(e,"\xA7aProc growth started.");return}if(t==="reset"){ws(n,0),sn(e,"\xA7aProc growth reset.");return}if(t==="set"){r>5e3&&(r=5e3),ws(n,r),sn(e,`\xA7aProc points set to ${r}.`);return}if(t==="add"){r<1&&(r=1),r>99900&&(r=99900),Ci(n,r),sn(e,`\xA7aAdded ${r} proc point${r===1?"":"s"}.`);return}}function Df(e){if(e=(e??"").trim(),!e)return{mode:"add",amt:1};let t=e.split(/\s+/g),r=(t[0]||"").toLowerCase(),n=parseInt(t[1]||"1",10);if(r==="start")return{mode:"start",amt:1};if(r==="reset"||r==="off"||r==="stop")return{mode:"reset",amt:0};if(r==="set")return{mode:"set",amt:isNaN(n)?0:n};if(r==="add")return{mode:"add",amt:isNaN(n)?1:n};let o=parseInt(t[0],10);return{mode:"add",amt:isNaN(o)?1:o}}function zf(){let e=null;try{e=io.afterEvents?.scriptEventReceive}catch{}if(!e)try{e=io.beforeEvents?.scriptEventReceive}catch{}if(!e)try{e=ao.afterEvents?.scriptEventReceive}catch{}if(!e)try{e=ao.beforeEvents?.scriptEventReceive}catch{}return e&&typeof e.subscribe=="function"?(e.subscribe(t=>{if(t.id!=="decayed_storm:procedural_growth")return;let r=t.sourceEntity;if(!ln(r)||r.typeId!=="minecraft:player")return;let{mode:n,amt:o}=Df(t.message);Ss(r,n,o)}),!0):!1}function Cf(){let e="ws_proc_";ao.runInterval(()=>{for(let t of io.getPlayers()){let r=[];try{r=t.getTags()}catch{}for(let n of r){if(!n.startsWith(e))continue;let o=null,i=0;if(n==="ws_proc_start")o="start",i=1;else if(n==="ws_proc_reset")o="reset",i=0;else if(n.startsWith("ws_proc_add_"))o="add",i=parseInt(n.substring(12),10);else if(n.startsWith("ws_proc_set_"))o="set",i=parseInt(n.substring(12),10);else continue;try{t.removeTag(n)}catch{}Ss(t,o,i)}}},2)}zf()||Cf();import{system as Ni,GameMode as Is}from"@minecraft/server";var Ms={maxDistance:130,tickInterval:2,coneDeg:15,pullMul:1,raycastBack:1,cmdMinMark:10,cmdMaxMark:999,cmdPitch:15,cmdYOffset:4,cmdForward:0,cmdBack:0,witherTicks:60,witherAmp:0,witherParticles:!1,rayRadius:1.35},P={...Ms,cos:Math.cos(Ms.coneDeg*Math.PI/180)},Pf=15,Rf=39,ar=(e,t,r)=>e<t?t:e>r?r:e,Wt=(e,t,r)=>Math.floor(ar(e,t,r)),dn=e=>e?.isValid?.(),Nf=e=>{let t=2166136261;for(let r=0;r<e.length;r++)t^=e.charCodeAt(r),t=Math.imul(t,16777619);return t>>>0},Of=e=>{let t=(e?.y??0)*Math.PI/180,r=(e?.x??0)*Math.PI/180,n=Math.cos(r),o=Math.sin(r),i=Math.cos(t);return{x:-Math.sin(t)*n,y:-o,z:i*n}},Ri=(e,t)=>e.x*t.x+e.y*t.y+e.z*t.z;function Bs(){P.maxDistance=Wt(d.get("beam.max_distance",P.maxDistance),10,140),P.tickInterval=Wt(d.get("beam.tick_interval",P.tickInterval),1,10),P.coneDeg=Wt(d.get("beam.cone_deg",P.coneDeg),2,60),P.cos=Math.cos(P.coneDeg*Math.PI/180),P.pullMul=ar(d.get("beam.pull_mul",P.pullMul),.05,5),P.raycastBack=Wt(d.get("beam.raycast_back",P.raycastBack),0,16),P.cmdMinMark=Wt(d.get("beam.cmd_min_mark",P.cmdMinMark),0,999),P.cmdMaxMark=Wt(d.get("beam.cmd_max_mark",P.cmdMaxMark),0,999),P.cmdMaxMark<P.cmdMinMark&&(P.cmdMaxMark=P.cmdMinMark),P.cmdPitch=ar(d.get("beam.cmd_pitch",P.cmdPitch),-89,89),P.cmdYOffset=ar(d.get("beam.cmd_y_offset",P.cmdYOffset),-32,32),P.cmdForward=ar(d.get("beam.cmd_forward",P.cmdForward),-32,32),P.cmdBack=ar(d.get("beam.cmd_back",P.cmdBack),-32,32),P.witherTicks=Wt(d.get("beam.cmd_wither_ticks",P.witherTicks),1,400),P.witherAmp=Wt(d.get("beam.cmd_wither_amp",P.witherAmp),0,5),P.witherParticles=d.get("beam.cmd_wither_particles",P.witherParticles)===!0,P.rayRadius=ar(d.get("beam.cmd_ray_radius",P.rayRadius),.3,4)}Bs();Ni.runInterval(Bs,40);var Er=new Map,Es=12;function $f(e){if(!e||e.typeId!=="minecraft:player")return!1;try{let t=e.getGameMode?.();return t===Is.creative||t===Is.spectator}catch{return!1}}function Lf(e){let t=0;try{t=e.getRotation?.().y??0}catch{t=0}let r=Of({x:P.cmdPitch,y:t}),n=e.location,o={x:n.x+r.x*P.cmdForward,y:n.y+P.cmdYOffset,z:n.z+r.z*P.cmdForward},i=(P.cmdBack!==0?P.cmdBack:P.raycastBack)||0,a=i?{x:o.x-r.x*i,y:o.y-r.y*i,z:o.z-r.z*i}:o;return{from:o,dir:r,origin:a}}function Ff(e,t,r,n){try{let o=e.getBlockFromRay(t,r,{maxDistance:n,includeLiquidBlocks:!1,includePassableBlocks:!0});if(o?.block){let i=o.block.location,a=i.x+.5,s=i.y+.5,c=i.z+.5;return Math.min(n,Math.hypot(a-t.x,s-t.y,c-t.z))}}catch{}return n}function Vf(e,t,r,n,o){if(typeof e.getEntitiesFromRay=="function")try{let l=e.getEntitiesFromRay(t,r,{maxDistance:n});if(l?.length)for(let u of l){let m=u?.entity;if(!(!dn(m)||m.id===o||m.typeId==="minecraft:player")&&!(m.typeId==="minecraft:ender_dragon"||m.typeId==="decayed:storm_head"||m.typeId==="decayed:commanded_wither"||m.typeId==="minecraft:display"))return m}}catch{}let i=null,a=1e9,s=P.rayRadius*P.rayRadius,c=[];try{c=e.getEntities({location:t,maxDistance:n})}catch{return null}for(let l of c){if(!dn(l)||l.id===o||l.typeId==="minecraft:player"||l.typeId==="minecraft:ender_dragon"||l.typeId==="decayed:storm_head"||l.typeId==="decayed:commanded_wither"||l.typeId==="minecraft:display")continue;let u=l.location,m={x:u.x-t.x,y:u.y-t.y,z:u.z-t.z},h=Ri(m,r);h<.25||h>n||Ri(m,m)-h*h>s||h>=a||(a=h,i=l)}return i}function As(e,t,r,n,o,i,a){let s=e.location,c={x:s.x-r.x,y:s.y-r.y,z:s.z-r.z},l=Ri(c,n);a!=null&&(l=.85*l+.15*a),l<1.2?l=1.2:l>o&&(l=o);let u={x:r.x+n.x*l,y:r.y+n.y*l,z:r.z+n.z*l},m=u.x-s.x,h=u.y-s.y,_=u.z-s.z,g=Math.hypot(m,h,_)||1e-6,b=t.x-s.x,p=t.y-s.y,v=t.z-s.z,y=Math.hypot(b,p,v)||1e-6,x=.78,w=1.35,S=1.65,M=.36,C=.4,$=1.45,V=Math.min(w,g*x)*i,R=m/g*V-n.x*i*M+b/y*i*C,Z=h/g*V*S-n.y*i*M+p/y*i*C*$,Y=_/g*V-n.z*i*M+v/y*i*C,q={x:0,y:0,z:0};try{q=e.getVelocity?.()??q}catch{}let ne=.64,D={x:(R-q.x)*ne,y:(Z-q.y)*ne,z:(Y-q.z)*ne},E=.92,F=Math.hypot(D.x,D.y,D.z)||0;if(F>E){let H=E/F;D.x*=H,D.y*=H,D.z*=H}try{e.applyImpulse(D)}catch{}return l}function Hf(){let e=k.commandedWithers||[];if(!e.length)return;let t=Ni.currentTick;for(let r of e){if(!dn(r)||r.hasTag?.("disabled_beam")){Er.delete(r?.id);continue}let n=1e9;try{n=r.getComponent("minecraft:health")?.currentValue??n}catch{}if(n<90){Er.delete(r.id);continue}let o=0;try{o=r.getComponent("minecraft:mark_variant")?.value??0}catch{}if(!(o>=Pf&&o<=Rf)){Er.delete(r.id);continue}let a=o>=P.cmdMinMark&&o<=P.cmdMaxMark,s=r.dimension,{from:c,dir:l,origin:u}=Lf(r),m=Ff(s,u,l,P.maxDistance),h=Vf(s,u,l,m,r.id);if(h)try{h.addEffect("wither",P.witherTicks,{amplifier:P.witherAmp,showParticles:P.witherParticles})}catch{}if(!a)continue;let _=P.tickInterval,g=_<=1||(t+Nf(r.id)%_)%_===0,b=Er.get(r.id)||new Map;Er.set(r.id,b);let p=.55*P.pullMul;try{let v=r.getDynamicProperty("q_last_action")??0,y=r.getDynamicProperty("storm_frustration")??0;v===1?p*=.55:v===2&&(p*=.9),p+=y*.02}catch{}if(p<.05&&(p=.05),g){let v=[];try{v=s.getEntities({location:u,maxDistance:P.maxDistance})}catch{v=[]}for(let y of v){if(!dn(y)||y.id===r.id)continue;let x=y.typeId;if(x==="minecraft:ender_dragon"||x==="decayed:storm_head"||x==="decayed:commanded_wither"||x==="minecraft:enderman"||x==="minecraft:display"||x==="minecraft:player")continue;let w=y.location,S=w.x-u.x,M=w.y-u.y,C=w.z-u.z,$=Math.hypot(S,M,C);if(!$||$>P.maxDistance)continue;let V=(S*l.x+M*l.y+C*l.z)/$;if(V<=P.cos)continue;let R=V*$,Z=Math.sqrt(Math.max(0,$*$-R*R)),Y=Math.tan(P.coneDeg*Math.PI/180)*$+.6;if(Z>Y)continue;let q=b.get(y.id),ne=As(y,c,u,l,P.maxDistance,p,q?.t??null);b.set(y.id,{e:y,t:ne,until:t+Es})}}for(let[v,y]of b){if(t>=y.until||!dn(y.e)||y.e.dimension.id!==s.id){b.delete(v);continue}if(y.e.typeId==="minecraft:player"||$f(y.e)){b.delete(v);continue}y.t=As(y.e,c,u,l,P.maxDistance,p*.92,y.t),y.until=t+Es}b.size||Er.delete(r.id)}}Ni.runInterval(Hf,1);import{world as Dt,system as Tt,GameMode as Rs}from"@minecraft/server";import{system as Uf}from"@minecraft/server";function Bt(e,t,r){let n=e.spawnEntity("decayed:cluster",t);return Uf.run(()=>{n.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${r}`)}),n}var Je=new Map;import{system as xe,world as un}from"@minecraft/server";var ue=(e,t)=>{let r=d.get(e,t),n=typeof r=="number"?r:Number(r);return Number.isFinite(n)?n:t},Gt=(e,t)=>Math.floor(ue(e,t)),Ts=(e,t)=>d.get(e,t)!==!1,ve=(e,t,r)=>e<t?t:e>r?r:e;function Wf(e){try{return e.getComponent("minecraft:type_family")}catch{return null}}function Ds(e,t){let r=Wf(e);try{return!!r?.hasTypeFamily?.(t)}catch{return!1}}function zs(e){if(!e)return!1;try{let t=e.getComponent("minecraft:is_sheared");return t&&typeof t.value=="boolean"?t.value:!!t}catch{return!1}}function Gf(e){let t=k.dragons||[],r=null,n=1e30;for(let o of t){if(!o?.isValid?.()||o.typeId!=="minecraft:ender_dragon"||!Ds(o,"main_wither_storm"))continue;let i=e.location,a=o.location,s=i.x-a.x,c=i.y-a.y,l=i.z-a.z,u=s*s+c*c+l*l;u<n&&(n=u,r=o)}return r}var de={ACTION_AGGRESSIVE:0,ACTION_DEFENSIVE:1,ACTION_SIEGE:2,ACTIONS:[0,1,2],currentRotationBias:0,alertness:0,sessionData:new Map,_cfgTick:-9999,_cfg:null,_refreshCfg(){let e=xe.currentTick;if(this._cfg&&e-this._cfgTick<40)return this._cfg;this._cfgTick=e;let t={enabled:Ts("stormBehavior.stormAI.enabled",!0),learningRate:ve(ue("stormBehavior.stormAI.learning_rate",.2),0,1),discount:ve(ue("stormBehavior.stormAI.discount_factor",.9),0,1),startTemp:Math.max(.001,ue("stormBehavior.stormAI.start_temp",2)),minTemp:Math.max(.001,ue("stormBehavior.stormAI.min_temp",.1)),cooling:ve(ue("stormBehavior.stormAI.cooling_rate",.995),.5,.99999),decisionInterval:ve(Gt("stormBehavior.stormAI.decision_interval",60),1,600),stopDistance:ve(ue("stormBehavior.stormAI.stop_distance",16),0,200),skullTickMod:ve(Gt("stormBehavior.stormAI.skulls.tick_mod",2),1,40),skullSearchRadius:ve(ue("stormBehavior.stormAI.skulls.search_radius",30),1,256),skullBaseHoming:ve(ue("stormBehavior.stormAI.skulls.base_homing",.06),0,1),skullSiegeHoming:ve(ue("stormBehavior.stormAI.skulls.siege_homing",.12),0,1),stuckCheckInterval:ve(Gt("stormBehavior.stormAI.stuck.check_interval",80),1,1200),stuckMinDistSq:Math.max(0,ue("stormBehavior.stormAI.stuck.min_dist_sq",4)),unstickExplosionRadius:ve(ue("stormBehavior.stormAI.stuck.explosion_radius",2),0,10),reward:{dmgDealtMult:ue("stormBehavior.stormAI.reward.damage_dealt_mult",3),dmgTakenMult:ue("stormBehavior.stormAI.reward.damage_taken_mult",1),boredomTick:ue("stormBehavior.stormAI.reward.boredom_start_ticks",100),boredomPenalty:ue("stormBehavior.stormAI.reward.boredom_penalty",-2),frustrationCap:ue("stormBehavior.stormAI.reward.frustration_cap",20),frustrationRate:ue("stormBehavior.stormAI.reward.frustration_rate",10),hintAggressiveClose:ue("stormBehavior.stormAI.reward.hint_aggressive_close",.5),hintDefensiveHurtSurvive:ue("stormBehavior.stormAI.reward.hint_defensive_hurt_survive",1),hintDefensiveCoward:ue("stormBehavior.stormAI.reward.hint_defensive_coward",-.5),hintSiegeKite:ue("stormBehavior.stormAI.reward.hint_siege_kite",.2)},aura:{enabled:Ts("stormBehavior.stormAI.commanded_aura.enabled",!0),baseRadius:ve(ue("stormBehavior.stormAI.commanded_aura.base_radius",3),0,64),tickInterval:ve(Gt("stormBehavior.stormAI.commanded_aura.tick_interval",10),1,200),duration:ve(Gt("stormBehavior.stormAI.commanded_aura.effect_duration",25),1,200),amplifier:ve(Gt("stormBehavior.stormAI.commanded_aura.effect_amplifier",0),0,10),variantDisable:ve(Gt("stormBehavior.stormAI.commanded_aura.disable_if_variant",1),-1,99),markStart:ve(Gt("stormBehavior.stormAI.commanded_aura.mark_start",15),0,99),markScale:ve(ue("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant",.05),0,1),excludeFamily:String(d.get("stormBehavior.stormAI.commanded_aura.exclude_family","wither_storm")??"wither_storm")}};return this._cfg=t,t},update(e){if(!e)return;let t=this._refreshCfg();if(!t.enabled){xe.currentTick%100===0&&console.warn("[StormAI] AI Disabled in Config");return}try{let r=xe.currentTick;this.checkStuck(e,r),this.updateSmartSkulls(e),r%t.decisionInterval===0&&this.performLearningStep(e),this.applyCurrentAction(e)}catch{}},performLearningStep(e){let t=this._cfg||this._refreshCfg(),r=this.getEnvironmentState(e),n=this.chooseAction(e,r),o=e.getDynamicProperty("q_last_state"),i=e.getDynamicProperty("q_last_action");if(o!==void 0&&i!==void 0){let a=this.calculateReward(e);this.updateQTable(e,o,i,a,r,n)}e.setDynamicProperty("q_last_state",r),e.setDynamicProperty("q_last_action",n),this.resetSessionData(e)},getEnvironmentState(e){let t=e.getComponent("minecraft:health"),r=t?t.currentValue/t.effectiveMax:1,n=r<.3?"CRIT":r<.7?"LOW":"HIGH",o=this.getNearestPlayer(e),a=(o?this.distSq(e.location,o.location):9999)<400?"CLOSE":"FAR",c=(e.getDynamicProperty("storm_frustration")??0)>5?"RAGE":"CALM",l=e.getDynamicProperty("last_fed_tick")??-9999,u=xe.currentTick-l>600?"HUNGRY":"FED",m="LEVEL";if(o){let p=o.location.y-e.location.y;p>10?m="ABOVE":p<-10&&(m="BELOW")}let h=0,_=k.players||[];for(let p of _)this.distSq(e.location,p.location)<4096&&h++;let g=h>1?"SWARM":"SOLO",b="CLEAR";if(o){let p={x:e.location.x,y:e.location.y+5,z:e.location.z},v={x:o.location.x,y:o.location.y+1,z:o.location.z},y=v.x-p.x,x=v.y-p.y,w=v.z-p.z,S=Math.sqrt(y*y+x*x+w*w);if(S>1){let M={x:y/S,y:x/S,z:w/S};e.dimension.getBlockFromRay(p,M,{maxDistance:S,includeLiquidBlocks:!1,includePassableBlocks:!1})&&(b="BLOCKED")}}return`${n}_${a}_${c}_${m}_${g}_${b}_${u}`},chooseAction(e,t){let r=this._cfg||this._refreshCfg(),n=e.getDynamicProperty("q_temp");n===void 0&&(n=r.startTemp);let o=this.ACTIONS.map(_=>this.getQValue(e,t,_)),i=Math.max(...o),a=o.map(_=>Math.exp((_-i)/n)),s=a.reduce((_,g)=>_+g,0),c=a.map(_=>_/s),l=Math.random(),u=0,m=this.ACTIONS[0];for(let _=0;_<this.ACTIONS.length;_++)if(u+=c[_],l<=u){m=this.ACTIONS[_];break}let h=Math.max(r.minTemp,n*r.cooling);return e.setDynamicProperty("q_temp",h),m},getQValue(e,t,r){let n=`qtable_${t}_${r}`,o=e.getDynamicProperty(n);return o!==void 0?o:r===this.ACTION_AGGRESSIVE?10:0},updateQTable(e,t,r,n,o,i){let a=this._cfg||this._refreshCfg(),s=this.getQValue(e,t,r),c=this.getQValue(e,o,i),l=s+a.learningRate*(n+a.discount*c-s);e.setDynamicProperty(`qtable_${t}_${r}`,l)},calculateReward(e){let t=this.sessionData.get(e.id);if(!t)return 0;let n=(this._cfg||this._refreshCfg()).reward,o=0,i=e.getDynamicProperty("q_last_action"),a=e.getDynamicProperty("temp_damage_dealt")??0;o+=a*n.dmgDealtMult;let s=e.getComponent("minecraft:health"),c=1,l=0;s&&(c=s.currentValue/s.effectiveMax,l=t.startHP-s.currentValue,l>0&&(o-=l*n.dmgTakenMult));let u=e.getDynamicProperty("last_hit_tick")??0,m=xe.currentTick-u,h=0;m>n.boredomTick&&(o+=n.boredomPenalty,h=Math.min(n.frustrationCap,(m-n.boredomTick)/Math.max(1,n.frustrationRate))),e.setDynamicProperty("storm_frustration",h);let _=this.getNearestPlayer(e),g=_?this.distSq(e.location,_.location):99999,b=t.startDistSq-g;if(i===this.ACTION_AGGRESSIVE)b>25&&(o+=n.hintAggressiveClose);else if(i===this.ACTION_DEFENSIVE)c<.5&&l<=0&&(o+=n.hintDefensiveHurtSurvive),c>.8&&(o+=n.hintDefensiveCoward);else if(i===this.ACTION_SIEGE)b<-100&&(o+=n.hintSiegeKite);else if(i===this.ACTION_RAGE_LITE){let p=xe.currentTick-(e.getDynamicProperty("last_fed_tick")??-9999)>600;(e.getDynamicProperty("storm_frustration")??0)>25&&p?o+=5:o-=2}return o},resetSessionData(e){let t=e.getComponent("minecraft:health"),r=this.getNearestPlayer(e),n=r?this.distSq(e.location,r.location):99999;this.sessionData.set(e.id,{startHP:t?t.currentValue:100,startDistSq:n}),e.setDynamicProperty("temp_damage_dealt",0)},applyCurrentAction(e){let t=this._cfg||this._refreshCfg(),r=e.getDynamicProperty("q_last_action")??this.ACTION_AGGRESSIVE;this.alertness=0,this.currentRotationBias=0;let n=this.getNearestPlayer(e),o=n?this.distSq(e.location,n.location):99999,i=Math.sqrt(o),a=t.stopDistance;if(r!==this.ACTION_RAGE_LITE)try{e.setDynamicProperty("rage_lite_active",!1)}catch{}try{switch(r){case this.ACTION_AGGRESSIVE:this.alertness=3,this.currentRotationBias=0,i>a?e.addEffect("speed",25,{amplifier:1,showParticles:!1}):e.removeEffect("speed"),e.addEffect("strength",25,{amplifier:1,showParticles:!1});break;case this.ACTION_DEFENSIVE:this.alertness=2,this.currentRotationBias=25,e.addEffect("resistance",25,{amplifier:1,showParticles:!0}),e.addEffect("regeneration",25,{amplifier:4,showParticles:!0});break;case this.ACTION_SIEGE:if(this.alertness=.5,this.currentRotationBias=0,xe.currentTick%120===0){let s=n;if(s){let c={x:e.location.x,y:e.location.y+5,z:e.location.z},l={x:s.location.x,y:s.location.y+1,z:s.location.z},u=l.x-c.x,m=l.y-c.y,h=l.z-c.z,_=Math.sqrt(u*u+m*m+h*h);if(_>1){let g={x:u/_,y:m/_,z:h/_},b=e.dimension.getBlockFromRay(c,g,{maxDistance:_,includeLiquidBlocks:!1,includePassableBlocks:!1});if(b?.block?.location){let p=b.block.location,v=p.x-c.x,y=p.y-c.y,x=p.z-c.z;Math.sqrt(v*v+y*y+x*x)<_-2.5&&this.canExplode(e)&&e.dimension.createExplosion(p,5,{breaksBlocks:!0,source:e})}}}}break;case this.ACTION_RAGE_LITE:this.alertness=3.5,this.currentRotationBias=0;try{e.setDynamicProperty("rage_lite_active",!0)}catch{}break}}catch{}},updateSmartSkulls(e){let t=this._cfg||this._refreshCfg();try{if(xe.currentTick%t.skullTickMod!==0)return;let r=e.getDynamicProperty("q_last_action")??0,n=t.skullBaseHoming;r===this.ACTION_SIEGE&&(n=t.skullSiegeHoming),this.runSkullLogic(e,n,t.skullSearchRadius)}catch{}},runSkullLogic(e,t,r){let n=e.dimension.getEntities({type:"minecraft:wither_skull",location:e.location,maxDistance:r});if(!n.length)return;let o=k.players||[];if(o.length)for(let i of n)i&&this.steerSkull(i,o,t)},steerSkull(e,t,r){let n=e.location,o=e.getVelocity(),i=null,a=999999;for(let s of t){let c=this.distSq(n,s.location);c<a&&(a=c,i=s)}if(i&&a<3600){let s=this.norm(this.sub(i.location,n)),c=this.norm(o),l=(s.x-c.x)*r,u=(s.y-c.y)*r,m=(s.z-c.z)*r;try{let h=Math.sqrt(o.x*o.x+o.y*o.y+o.z*o.z);h>.1&&e.applyImpulse({x:l*h*.5,y:u*h*.5,z:m*h*.5})}catch{}}},checkStuck(e,t){let r=this._cfg||this._refreshCfg();if(t-(e.lastPosTick||0)<r.stuckCheckInterval*2)return;let n=e.getDynamicProperty("last_stuck_x")??e.location.x,o=e.getDynamicProperty("last_stuck_z")??e.location.z;(e.location.x-n)**2+(e.location.z-o)**2<r.stuckMinDistSq&&this.unstick(e),e.setDynamicProperty("last_stuck_x",e.location.x),e.setDynamicProperty("last_stuck_z",e.location.z),e.lastPosTick=t},unstick(e){let t=this._cfg||this._refreshCfg();try{this.canExplode(e)&&e.dimension.createExplosion(e.location,t.unstickExplosionRadius,{breaksBlocks:!0,source:e})}catch{}},distSq(e,t){return(e.x-t.x)**2+(e.y-t.y)**2+(e.z-t.z)**2},sub(e,t){return{x:e.x-t.x,y:e.y-t.y,z:e.z-t.z}},norm(e){let t=Math.sqrt(e.x*e.x+e.y*e.y+e.z*e.z);return t===0?{x:0,y:0,z:0}:{x:e.x/t,y:e.y/t,z:e.z/t}},getSkinId(e){try{let t=e.getComponent("minecraft:skin_id");if(!t)return null;let r=t.value??t;return typeof r=="number"?r:Number(r)}catch{return null}},canExplode(e){try{let t=e?.typeId??"";if((t==="minecraft:ender_dragon"||t==="decayed:wither_storm")&&this.getSkinId(e)===2)return!1;try{if(t==="decayed:commanded_wither"&&!((e.getComponent("minecraft:mark_variant")?.value??0)>15))return!1}catch{}}catch{}return!0},getNearestPlayer(e){let t=k.players||[];if(!t.length)return null;let r=null,n=999999;for(let o of t){let i=this.distSq(e.location,o.location);i<n&&(n=i,r=o)}return r}};un.afterEvents.entityHurt.subscribe(e=>{try{let{hurtEntity:t}=e;if(!t?.isValid?.())return;let r=t.typeId,n=de.getSkinId(t),i=r==="decayed:storm_head"||r==="minecraft:ender_dragon"&&n===10,a=null;if(i){if(a=Gf(t)||(k.commandedWithers||[])[0]||null,a){let s=a.getDynamicProperty("storm_frustration")??0;s+=5,a.setDynamicProperty("storm_frustration",Math.min(50,s));let c=a.getDynamicProperty("q_last_state"),l=a.getDynamicProperty("q_last_action");if(c!==void 0&&l!==void 0){let u=`qtable_${c}_${l}`,m=a.getDynamicProperty(u)??0;a.setDynamicProperty(u,m-5)}a.setDynamicProperty("last_hit_tick",xe.currentTick)}return}(r==="decayed:wither_storm"||r==="minecraft:ender_dragon"||r==="decayed:commanded_wither"&&zs(t))&&(a=t),a&&a.setDynamicProperty("last_hit_tick",xe.currentTick)}catch{}});un.afterEvents.entityHitEntity.subscribe(e=>{try{let{damagingEntity:t,hitEntity:r}=e;if(!t)return;let n=null;try{n=t.getComponent("minecraft:projectile")}catch{}if(!n)try{n=t.getComponent("projectile")}catch{}if(n?.owner&&(t=n.owner),t?.isValid?.()&&(t.typeId==="decayed:wither_storm"||t.typeId==="minecraft:ender_dragon"||t.typeId==="decayed:commanded_wither"&&zs(t))&&r?.typeId==="minecraft:player"){let o=t.getDynamicProperty("temp_damage_dealt")??0;t.setDynamicProperty("temp_damage_dealt",o+1)}}catch{}});xe.runInterval(()=>{let e=de._refreshCfg();if(!e.enabled||!e.aura.enabled||xe.currentTick%e.aura.tickInterval!==0)return;let r=["overworld","nether","the_end"];for(let n of r){let o;try{o=un.getDimension(n)}catch{continue}let i=[];try{i=o.getEntities({type:"decayed:commanded_wither"})}catch{i=[]}if(!i.length)continue;let a=e.aura.excludeFamily;for(let s of i){if(!s?.isValid?.())continue;try{let u=s.getComponent("minecraft:variant")?.value??0;if(e.aura.variantDisable>=0&&u===e.aura.variantDisable)continue}catch{}let c=e.aura.baseRadius;try{let u=s.getComponent("minecraft:mark_variant")?.value??0;u>e.aura.markStart&&(c*=1+(u-e.aura.markStart)*e.aura.markScale)}catch{}let l=[];try{l=o.getEntities({location:s.location,maxDistance:c})}catch{l=[]}for(let u of l)if(!(!u?.isValid?.()||u.id===s.id)&&!(a&&Ds(u,a)))try{u.addEffect("wither",e.aura.duration,{amplifier:e.aura.amplifier,showParticles:!1})}catch{}}}},5);xe.afterEvents.scriptEventReceive.subscribe(e=>{if(e.id!=="decayed:lefty")return;let t=e.sourceEntity?.dimension??un.getDimension("overworld"),r=0,n=!1,o=!1,i=xe.runInterval(()=>{r++,!n&&r>=0&&(n=!0,t.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(()=>{}),t.runCommandAsync("/tag @e[type=decayed:commanded_wither,c=1] add lefty").catch(()=>{}),t.runCommandAsync("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_left").catch(()=>{}),t.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(()=>{})),!o&&r>=26&&(o=!0,t.runCommandAsync("/tag @e remove lefty").catch(()=>{}),t.runCommandAsync("/tag @e remove target").catch(()=>{})),n&&o&&xe.clearRun(i)},1)});xe.afterEvents.scriptEventReceive.subscribe(e=>{if(e.id!=="decayed:righty")return;let t=e.sourceEntity?.dimension??un.getDimension("overworld"),r=0,n=!1,o=!1,i=xe.runInterval(()=>{r++,!n&&r>=0&&(n=!0,t.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target").catch(()=>{}),t.runCommandAsync("/tag @e[type=decayed:commanded_wither,c=1] add righty").catch(()=>{}),t.runCommandAsync("/playanimation @e[type=decayed:commanded_wither,c=1] animation.commanded.glide_right").catch(()=>{}),t.runCommandAsync("/execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]").catch(()=>{})),!o&&r>=26&&(o=!0,t.runCommandAsync("/tag @e remove righty").catch(()=>{}),t.runCommandAsync("/tag @e remove target").catch(()=>{})),n&&o&&xe.clearRun(i)},1)});var qf=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}},Li=e=>{let t=Math.hypot(e.x,e.y,e.z)||0;return!t||!Number.isFinite(t)?{x:0,y:0,z:1}:{x:e.x/t,y:e.y/t,z:e.z/t}},Cs=e=>{let t=(e?.y??0)*Math.PI/180,r=(e?.x??0)*Math.PI/180,n=Math.cos(r),o=Math.sin(r),i=Math.cos(t),a=Math.sin(t);return Li({x:-a*n,y:-o,z:i*n})},Yf=e=>{e=Li(e);let t=Math.atan2(-e.x,e.z)*180/Math.PI;return{x:Math.asin(-Math.max(-1,Math.min(1,e.y)))*180/Math.PI,y:t}},Oi={x:0,y:0,z:0},$i={x:0,y:0,z:0},et={yaw:0,pitch:0},tt={yaw:0,pitch:10},Ps=e=>e?.typeId==="decayed:storm_head",Ar=e=>e?.typeId==="minecraft:ender_dragon"&&qf(e)===10;function mn(e){let t=e.location;return Ps(e)?{x:t.x+Oi.x,y:t.y+Oi.y,z:t.z+Oi.z}:Ar(e)?{x:t.x+$i.x,y:t.y+$i.y,z:t.z+$i.z}:t}function fn(e){let t=null;if(Ps(e)||Ar(e))try{t=Cs(e.getRotation?.())}catch{}if(!t)try{t=Li(e.getViewDirection())}catch{t={x:0,y:0,z:1}}let r=Yf(t),n=Ar(e)?tt:et;return Cs({x:r.x+(n?.pitch??0),y:r.y+(n?.yaw??0)})}var ee={shortTicks:15,longTicks:20,maxDistance:130,tickInterval:2,coneDeg:9,baseRadius:.5,soundRadius:40,coneRadiusScale:.6,pullMul:.9,raycastBack:5,pullAggressive:.7,pullDefensive:.5,pullSiege:.4,siegeRadius:2,cmdMinMark:21,cmdMaxMark:999},uo=new Set(["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"]),Xf=["no_suck_slow"],Kf=["decayed:primed_formidibomb"],Ns=.2;function Us(e){if(!e)return 1;try{for(let t of Xf)if(t&&e.hasTag?.(t))return Ns;for(let t of Kf)if(t&&e.typeId===t)return Ns}catch{}return 1}var qt=8,mo=[];for(let e=-qt;e<=qt;e++)for(let t=-qt;t<=qt;t++)for(let r=-qt;r<=qt;r++){let n=e*e+t*t+r*r;n<=qt*qt&&mo.push({x:e,y:t,z:r,d2:n})}mo.sort((e,t)=>e.d2-t.d2);var Fe=new Map,mt=new Set,_n=new Map;function Os(e,t){if(!e||!e.isValid?.())return;let r=e.id,n=t+20,o=_n.get(r);o?(o.e=e,o.until=n):_n.set(r,{e,until:n});try{e.hasTag?.("ws_beam_active")||e.addTag("ws_beam_active")}catch{}}function jf(e){for(let[t,r]of _n){let n=r.e;if(!(e<r.until&&n?.isValid?.())){try{n?.isValid?.()&&n.removeTag("ws_beam_active")}catch{}_n.delete(t)}}}var co=!1,Fi=15,ft=new Map,$s=e=>{let t=ft.get(e);return t||(t=new Map,ft.set(e,t)),t},Zf=e=>{for(let[t,r]of ft){for(let[n,o]of r)e<o.until&&o.e?.isValid?.()||r.delete(n);r.size||ft.delete(t)}},Ws={maxClusterEntities:1},B={shortTicks:ee.shortTicks,longTicks:ee.longTicks,maxDistance:ee.maxDistance,tickInterval:ee.tickInterval,coneDeg:ee.coneDeg,cosThreshold:Math.cos(ee.coneDeg*Math.PI/180),baseRadius:ee.baseRadius,soundRadius:ee.soundRadius,soundRadiusSq:ee.soundRadius*ee.soundRadius,coneRadiusScale:ee.coneRadiusScale,pullMul:1,raycastBack:3,pullAggressive:ee.pullAggressive,pullDefensive:ee.pullDefensive,pullSiege:ee.pullSiege,siegeRadius:ee.siegeRadius,cmdMinMark:ee.cmdMinMark,cmdMaxMark:ee.cmdMaxMark,maxClusterEntities:Ws.maxClusterEntities,maxActiveBeamsPerPlayer:4},nt=(e,t,r)=>e<t?t:e>r?r:e,rt=(e,t,r)=>Math.floor(nt(e,t,r)),Qf=40,Gs=new Map;try{Dt&&Dt.afterEvents&&Dt.afterEvents.playerSpawn&&typeof Dt.afterEvents.playerSpawn.subscribe=="function"&&Dt.afterEvents.playerSpawn.subscribe(e=>{try{Gs.set(e.player.id,Tt.currentTick)}catch{}})}catch{}var Vi=new Map;function qs(){B.maxDistance=rt(d.get("beam.max_distance",ee.maxDistance),10,140),B.tickInterval=rt(d.get("beam.tick_interval",ee.tickInterval),1,10),B.coneDeg=rt(d.get("beam.cone_deg",ee.coneDeg),5,60),B.cosThreshold=Math.cos(B.coneDeg*Math.PI/180),et.pitch=nt(d.get("beam.raycast_pitch_storm_head",et.pitch),-89,89),et.yaw=nt(d.get("beam.raycast_yaw_storm_head",et.yaw),-180,180),tt.pitch=nt(d.get("beam.raycast_pitch_dragon10",tt.pitch),-89,89),tt.yaw=nt(d.get("beam.raycast_yaw_dragon10",tt.yaw),-180,180),B.shortTicks=rt(d.get("beam.short_ticks",ee.shortTicks),1,40),B.longTicks=rt(d.get("beam.long_ticks",ee.longTicks),2,80),B.longTicks<=B.shortTicks&&(B.longTicks=B.shortTicks+1),B.baseRadius=rt(d.get("beam.base_radius",ee.baseRadius),0,6),B.coneRadiusScale=nt(d.get("beam.cone_radius_scale",ee.coneRadiusScale),0,2),B.pullMul=nt(d.get("beam.pull_mul",B.pullMul??1),.05,5),B.raycastBack=nt(d.get("beam.raycast_back",B.raycastBack??3),0,16),B.soundRadius=rt(d.get("beam.sound_radius",ee.soundRadius),1,200),B.soundRadiusSq=B.soundRadius*B.soundRadius,B.pullAggressive=nt(d.get("beam.pull_aggressive",ee.pullAggressive),.05,2),B.pullDefensive=nt(d.get("beam.pull_defensive",ee.pullDefensive),-2,-.05),B.pullSiege=nt(d.get("beam.pull_siege",ee.pullSiege),.05,2),B.siegeRadius=rt(d.get("beam.siege_radius",ee.siegeRadius),1,10),B.maxClusterEntities=rt(d.get("beam.max_cluster_entities",Ws.maxClusterEntities),1,120),B.cmdMinMark=rt(d.get("beam.cmd_min_mark",ee.cmdMinMark),0,999),B.cmdMaxMark=rt(d.get("beam.cmd_max_mark",ee.cmdMaxMark),0,999),B.cmdMaxMark<B.cmdMinMark&&(B.cmdMaxMark=B.cmdMinMark)}qs();Tt.runInterval(qs,40);var lo=[],Jf=5,Ls=0,hn=e=>!!e&&(e.name==="LocationInUnloadedChunkError"||(e.toString?.()??"").includes("LocationInUnloadedChunkError"));function eh(e){let t=0;for(let r=0;r<e.length;r++)t=t*31+e.charCodeAt(r)|0;return t>>>0}var th=(e,t)=>e.x*t.x+e.y*t.y+e.z*t.z;function Ys(e,t,r,n,o,i=null){let a={x:r.x-e.x,y:r.y-e.y,z:r.z-e.z},s=th(a,t);return i!=null&&(s=.85*s+.15*i),s<n?s=n:s>o&&(s=o),{t:s,p:{x:e.x+t.x*s,y:e.y+t.y*s,z:e.z+t.z*s}}}function Fs(e){try{if(!e||!e.isValid?.()||e.hasComponent&&e.hasComponent("minecraft:is_sheared")||e.hasTag&&e.hasTag("disabled_beam"))return!0}catch{}return!1}function rh(e,t,r){let n=r.x-t.x,o=r.y-t.y,i=r.z-t.z,a=e.x-t.x,s=e.y-t.y,c=e.z-t.z,l=n*n+o*o+i*i||1e-6,u=a*n+s*o+c*i,m=Math.max(0,Math.min(1,u/l));return{x:t.x+n*m,y:t.y+o*m,z:t.z+i*m}}function nh(e,t,r){try{let n;if(typeof e.getHeadLocation=="function")n=e.getHeadLocation();else{let h=e.location;n={x:h.x,y:h.y+1.6,z:h.z}}let o=t.x-n.x,i=t.y-n.y,a=t.z-n.z,s=Math.sqrt(o*o+i*i+a*a);if(s<.01)return!0;let c=.5,l=Math.floor(s/c),u={x:o/s,y:i/s,z:a/s},m=0;for(let h=1;h<l;h++){let _=n.x+u.x*(h*c),g=n.y+u.y*(h*c),b=n.z+u.z*(h*c),p=r.getBlock({x:Math.floor(_),y:Math.floor(g),z:Math.floor(b)});if(p)if(p.isSolid){if(m++,m>=3)return!1}else m=0}return!0}catch{return!0}}function Vs(e){try{for(let[t,r]of ft)r&&r.has(e)&&r.delete(e),r&&!r.size&&ft.delete(t)}catch{}}function Hs(e,t,r,n,o,i,a){let s=e.location,c=Ys(t,r,s,1.2,o,a),l=i;try{l*=Us(e)}catch{}let u=c.p.x-s.x,m=c.p.y-s.y,h=c.p.z-s.z,_=Math.hypot(u,m,h)||1e-6,g=n.x-s.x,b=n.y-s.y,p=n.z-s.z,v=Math.hypot(g,b,p)||1e-6,y=e.typeId==="minecraft:player",x=y?.82:.45,w=y?1.6:1,S=y?2.1:1.35,M=y?.42:1.05,C=y?.36:.55,$=y?1.25:1.2,V=Math.min(w,_*x)*l,R=u/_*V-r.x*l*M+g/v*l*C,Z=m/_*V*S-r.y*l*M+b/v*l*C*$,Y=h/_*V-r.z*l*M+p/v*l*C,q={x:0,y:0,z:0};try{q=e.getVelocity?.()??q}catch{}let ne=y?.52:.55,D={x:(R-q.x)*ne,y:(Z-q.y)*ne,z:(Y-q.z)*ne},E=y?.55:.85,F=Math.hypot(D.x,D.y,D.z)||0;if(F>E){let H=E/F;D.x*=H,D.y*=H,D.z*=H}try{e.applyImpulse(D)}catch{}return c.t}function oh(e,t,r,n,o,i,a){let s=e.location,c=Ys(t,r,s,1.2,o,a),l=i;try{l*=Us(e)}catch{}let u=c.p.x-s.x,m=c.p.y-s.y,h=c.p.z-s.z,_=Math.hypot(u,m,h)||1e-6,g=n.x-s.x,b=n.y-s.y,p=n.z-s.z,v=Math.hypot(g,b,p)||1e-6,y=e.typeId==="minecraft:player",x=y?.28:.78,w=y?.55:1.35,S=y?1.15:1.65,M=y?.85:.36,C=y?.55:.4,$=y?1.15:1.45,V=Math.min(w,_*x)*l,R=u/_*V-r.x*l*M+g/v*l*C,Z=m/_*V*S-r.y*l*M+b/v*l*C*$,Y=h/_*V-r.z*l*M+p/v*l*C,q={x:0,y:0,z:0};try{q=e.getVelocity?.()??q}catch{}let ne=y?.25:.64,D={x:(R-q.x)*ne,y:(Z-q.y)*ne,z:(Y-q.z)*ne},E=y?1.35:1.6,F=Math.hypot(D.x,D.y,D.z)||0;if(F>E){let H=E/F;D.x*=H,D.y*=H,D.z*=H}return{imp:D,t:c.t}}function ih(e,t,r,n,o=null){for(let i=0;i<r;i++){let a=null,s=-999;for(let c=0;c<2;c++){let l,u;if(o&&Math.random()<.5){let _=Math.random()*Math.PI*2,g=Math.random()*8;l=o.x+Math.cos(_)*g,u=o.z+Math.sin(_)*g}else{let _=Math.random()*Math.PI*2,g=Math.random()*Math.random()*n;l=t.x+Math.cos(_)*g,u=t.z+Math.sin(_)*g}let m={x:l,y:t.y+20,z:u},h={x:0,y:-1,z:0};try{let _=e.getBlockFromRay(m,h,{maxDistance:60,includeLiquidBlocks:!1,includePassableBlocks:!1});_&&_.block&&!uo.has(_.block.typeId)&&_.block.location.y>s&&(s=_.block.location.y,a=_.block)}catch{}}if(a){let c=a,l=c.typeId,u=c.location;try{c.setType("minecraft:air"),Math.random()<.15&&Bt(e,{x:u.x+.5,y:u.y+.5,z:u.z+.5},l)}catch{}}}}Tt.runInterval(()=>{let e=Tt.currentTick;if(e-Ls>=Jf){try{lo=Dt.getAllPlayers()}catch{lo=[]}Ls=e}let t=k.players||lo||Dt.getPlayers(),r=[...k.stormHeads??[]],n=k.dragons??[],o=n?.flat?n.flat():[].concat(...n);for(let l of o)l?.isValid?.()&&Ar(l)&&r.push(l);if(!r.length)return;jf(e),Zf(e),e%200===0&&(Fe.size>512&&Fe.clear(),mt.size>512&&mt.clear());let i=r.filter(l=>l.typeId==="decayed:storm_head");if(i.length>0){let l=new Map;for(let u of i){if(!u.isValid?.())continue;let m=u.dimension.id;l.has(m)||l.set(m,[]),l.get(m).push(u)}for(let[u,m]of l){let h=m.every(p=>p.hasComponent("minecraft:is_sheared")),_=m[0].dimension,g=!1,b=null;if(k.dragons&&(b=k.dragons.find(p=>p.isValid?.()&&p.dimension.id===u)),b)try{g=b.getDynamicProperty("rage_lite_active")===!0}catch{}if(h||g){if(h&&!co){co=!0;for(let v of Dt.getAllPlayers())try{v.playSound("mob.wither_storm.evolve_important")}catch{}}else h||(co=!1);let p=b?b.location:null;if(!p){let v=0,y=0,x=0;for(let w of m){let S=w.location;v+=S.x,y+=S.y,x+=S.z}p={x:v/m.length,y:y/m.length,z:x/m.length}}if(p){let v=h?8:4,y=h?40:30,x=null,w=0,S=0,M=0;for(let C of t){if(!C||!C.isValid?.()||C.dimension.id!==u)continue;let $=C.location,V=$.x-p.x,R=$.z-p.z;V*V+R*R<y*y&&(S+=$.x,M+=$.z,w++)}w>0&&(x={x:S/w,y:p.y,z:M/w}),ih(_,p,v,y,x)}}else co=!1}}let a=r.length>3?3:1;r.length>8&&(a=Math.max(a,3));for(let l of r)if(l?.isValid?.()&&l.hasComponent&&l.hasComponent("minecraft:is_sheared")){let u=l.id;try{Fe.delete(u)}catch{}try{mt.delete(u)}catch{}try{_n.delete(u)}catch{}try{ft.delete(u)}catch{}continue}let s=[];for(let l of r)if(!(!l||!l.isValid?.()))try{if(l.hasComponent&&l.hasComponent("minecraft:is_sheared")){try{Fe.delete(l.id)}catch{}try{mt.delete(l.id)}catch{}try{ft.delete(l.id)}catch{}continue}let u=mn(l),m=fn(l),h=l.dimension,_=B.raycastBack||0,g=_?{x:u.x-m.x*_,y:u.y-m.y*_,z:u.z-m.z*_}:u,b=B.pullAggressive,p=l.getDynamicProperty("q_last_action")??0,v=l.getDynamicProperty("storm_frustration")??0;p===0?b=B.pullAggressive:p===1?b=B.pullDefensive:p===2&&(b=B.pullSiege),b+=v*.05,b*=B.pullMul;let y={x:g.x+m.x*B.maxDistance,y:g.y+m.y*B.maxDistance,z:g.z+m.z*B.maxDistance};s.push({id:l.id,head:l,origin:u,rayOrigin:g,view:m,start:g,end:y,dimId:h.id,pullStrength:b,radiusSq:B.maxDistance*B.maxDistance})}catch{}if(s.length>0&&Tt.currentTick%1===0){let l=B.maxActiveBeamsPerPlayer||4,u=lo||Dt.getAllPlayers();for(let m of u)if(!(!m||!m.isValid?.())){try{let h=m.getGameMode?.();if(h===Rs.creative||h===Rs.spectator)continue}catch{}try{if(m.isFlying)continue}catch{}try{let h=Gs.get(m.id);if(h&&Tt.currentTick-h<Qf)continue}catch{}try{let h=m.dimension?.id,_=m.location;if(!_)continue;let g=s.filter(x=>x.dimId===h&&x.head?.isValid?.()&&!Fs(x.head));if(!g.length){Vs(m.id);continue}let b=[];for(let x of g){let w=rh(_,x.start,x.end),S=_.x-w.x,M=_.y-w.y,C=_.z-w.z,$=S*S+M*M+C*C,V=3,R=5;if(Vi.get(m.id)===x.id){if($>R*R){Vi.delete(m.id);continue}}else{if($>V*V)continue;Vi.set(m.id,x.id)}try{let Y=m.dimension.getBlock(m.location);if(Y&&Y.typeId&&Y.typeId!=="minecraft:air")continue}catch{}try{if(!nh(m,w,m.dimension))continue}catch{}b.push({beam:x,d2:$})}if(!b.length)continue;b.sort((x,w)=>x.d2-w.d2);let p=b.slice(0,l),v={x:0,y:0,z:0},y=!1;for(let x of p){let w=x.beam,S=$s(w.id),M=S.get(m.id);if(Fs(w.head)){Vs(m.id);continue}let C=oh(m,w.rayOrigin,w.view,w.origin,B.maxDistance,w.pullStrength,M?.t??null);C&&(v.x+=C.imp.x,v.y+=C.imp.y,v.z+=C.imp.z,S.set(m.id,{e:m,until:Tt.currentTick+Fi,t:C.t}),y=!0)}if(y){try{let x=Math.hypot(v.x,v.y,v.z)||0,w=1.2;if(x>w){let S=w/x;v.x*=S,v.y*=S,v.z*=S}}catch{}try{m.applyImpulse(v)}catch{}for(let x of p)Os(x.beam.head,Tt.currentTick)}}catch{}}}for(let l of r){if(!l||!l.isValid?.())continue;let u=l.id,m=B.tickInterval,h=m<=1||(e+eh(u)%m)%m===0,_=h&&e%a===0,g=h;try{let b=l.typeId==="decayed:commanded_wither";if(b){let z=0;try{z=l.getComponent("minecraft:mark_variant")?.value??0}catch{}if(z<B.cmdMinMark||z>B.cmdMaxMark){Fe.delete(u),mt.delete(u);continue}}if(l.hasComponent("minecraft:is_sheared")||b&&l.hasTag("disabled_beam")){Fe.delete(u),mt.delete(u);continue}let p=Ar(l),v=mn(l),y=fn(l),x=l.dimension,w=B.raycastBack||0,S=w?{x:v.x-y.x*w,y:v.y-y.y*w,z:v.z-y.z*w}:v,M=l.getDynamicProperty("q_last_action")??0,C=l.getDynamicProperty("storm_frustration")??0,$=.4,V=Math.max(3,B.baseRadius);M===0?$=B.pullAggressive:M===1?$=B.pullDefensive:M===2&&($=B.pullSiege,V=B.siegeRadius),$+=C*.05,$*=B.pullMul;let R=[];if(_){let z=!1;try{let N=B.maxDistance*B.maxDistance;for(let J of t){if(!J||!J.isValid?.()||J.dimension.id!==x.id)continue;let se=J.location,L=se.x-S.x,j=se.z-S.z;if(L*L+j*j<=N){z=!0;break}}}catch{}if(z)try{R=x.getEntities({location:S,maxDistance:B.maxDistance})}catch{R=[]}else R=[]}else R=[];let Z=!1,Y=g?new Set:null;for(let z of R){if(!z||!z.isValid?.())continue;try{if(z.hasComponent("projectile"))continue}catch{}let N=z.typeId;if(N==="minecraft:ender_dragon"||N==="decayed:storm_head"||N==="decayed:commanded_wither"||N==="minecraft:enderman"||N==="minecraft:falling_block"||N==="minecraft:item"||N==="minecraft:display")continue;if(N==="decayed:cluster")try{if(!z.getComponent("minecraft:is_sheared"))continue}catch{continue}let J=z.location,se=J.x-S.x,L=J.y-S.y,j=J.z-S.z,X=Math.hypot(se,L,j);if(!X)continue;let fe=(se*y.x+L*y.y+j*y.z)/X;if(fe<=B.cosThreshold)continue;let Ae=fe*X,Mt=Math.sqrt(Math.max(0,X*X-Ae*Ae)),je=B.baseRadius+Math.tan(B.coneDeg*Math.PI/180)*X*(B.coneRadiusScale??.6);if(Mt>je||N==="minecraft:player")continue;let rr=$s(u),Xa=rr.get(z.id),ou=Hs(z,S,y,v,B.maxDistance,$,Xa?.t??null);rr.set(z.id,{e:z,until:e+Fi,t:ou}),Y&&Y.add(z.id),Z=!0}Z&&Os(l,e);let q=ft.get(u);if(q){for(let[z,N]of q){let J=N.e;if(!J?.isValid?.()){q.delete(z);continue}if(J.typeId==="minecraft:player"){q.delete(z);continue}if(e>=N.until){q.delete(z);continue}if(J.dimension.id!==x.id){q.delete(z);continue}let se=J.location,L=se.x-S.x,j=se.y-S.y,X=se.z-S.z,fe=L*y.x+j*y.y+X*y.z;if(fe<0||fe>B.maxDistance){q.delete(z);continue}let Ae={x:S.x+y.x*fe,y:S.y+y.y*fe,z:S.z+y.z*fe},Mt=se.x-Ae.x,je=se.y-Ae.y,rr=se.z-Ae.z;if(Math.hypot(Mt,je,rr)>3){q.delete(z);continue}N.t=Hs(J,S,y,v,B.maxDistance,$*.6,N.t),N.until=e+Fi}q.size||ft.delete(u)}if(!g)continue;let ne=null;try{ne=x.getBlockFromRay(S,y,{maxDistance:B.maxDistance})}catch(z){if(hn(z)){Fe.delete(u);continue}}let D=ne?.block;if(ne&&!mt.has(u)){mt.add(u);for(let z of t){if(!z||!z.isValid?.())continue;let N=z.location,J=N.x-v.x,se=N.y-v.y,L=N.z-v.z;if(J*J+se*se+L*L<B.soundRadiusSq)try{z.playSound("mob.wither_storm.tractor_beam.activate",{location:v,volume:1,pitch:1})}catch{}}Tt.runTimeout(()=>mt.delete(u),80)}let E=null;if(D&&!uo.has(D.typeId))try{let z=D.location;E={x:z.x,y:z.y,z:z.z}}catch(z){if(hn(z)){Fe.delete(u);continue}}if(!E){Fe.delete(u);continue}let F=Fe.get(u),H=1,ye=0;if((M===de.ACTION_SIEGE||M===de.ACTION_AGGRESSIVE)&&(H=B.shortTicks+1),F){let z=F.pos.x-E.x,N=F.pos.y-E.y,J=F.pos.z-E.z;(z*z+N*N+J*J<=100||M===de.ACTION_SIEGE)&&(H=Math.min(F.duration+1,B.longTicks+5),ye=F.offsetIndex)}Fe.set(u,{pos:E,duration:H,offsetIndex:ye});let Ge=Fe.get(u),Le=Ge.duration,ae=0;if(M===de.ACTION_AGGRESSIVE?ae=60:M===de.ACTION_DEFENSIVE?ae=10:M===de.ACTION_SIEGE&&(ae=120),ae+=C*10,Le>=B.shortTicks){let z=null,N=null,J=0,se=M===de.ACTION_SIEGE?V+2:V+1,L=se*se,j=Ge.offsetIndex;for(;j<mo.length&&J<ae;){let X=mo[j++];if(X.d2>L)continue;let fe={x:E.x+X.x,y:E.y+X.y,z:E.z+X.z};try{let Ae=x.getBlock(fe);if(!Ae||uo.has(Ae.typeId))continue;let Mt=Ae.typeId;if(Ae.setType("minecraft:air"),J<B.maxClusterEntities){let je=Bt(x,{x:fe.x+.5,y:fe.y+.5,z:fe.z+.5},Mt);z?je?.id&&(je.addTag("cluster_child"),Je.set(je.id,{leader:z,offset:{x:X.x-N.x,y:X.y-N.y,z:X.z-N.z}})):(z=je,N={x:X.x,y:X.y,z:X.z})}J++}catch(Ae){hn(Ae)}}Ge.offsetIndex=j}else if(Le===B.shortTicks)try{let z=x.getBlock(E);if(z&&!uo.has(z.typeId)){let N=z.typeId;z.setType("minecraft:air"),Bt(x,{x:E.x+.5,y:E.y+.5,z:E.z+.5},N)}}catch(z){hn(z)&&Fe.delete(u)}}catch(b){hn(b)&&(Fe.delete(u),mt.delete(u))}}},1);import{world as ah,system as Ui}from"@minecraft/server";var sh="decayed:raycast",ch="minecraft:basic_flame_particle",lh=["overworld","nether","the_end"],Xs=Math.PI/180,ie={maxDistance:130,step:2,raycastBack:5,cmdPitch:15,cmdYOffset:4,cmdForward:0,cmdBack:0,cmdStep:3},ht=(e,t,r)=>e<t?t:e>r?r:e,Hi=(e,t,r)=>Math.floor(ht(e,t,r)),dh=e=>!!e?.isValid?.(),uh=e=>{let t=0;for(let r=0;r<e.length;r++)t=t*31+e.charCodeAt(r)|0;return t>>>0},mh=e=>{let t=Math.hypot(e.x,e.y,e.z)||0;return t?{x:e.x/t,y:e.y/t,z:e.z/t}:{x:0,y:0,z:1}},fh=e=>{let t=(e?.y??0)*Xs,r=(e?.x??0)*Xs,n=Math.cos(r),o=Math.sin(r),i=Math.cos(t),a=Math.sin(t);return mh({x:-a*n,y:-o,z:i*n})};function Ks(){ie.maxDistance=Hi(d.get("beam.max_distance",ie.maxDistance),10,140),ie.step=Hi(d.get("beam.debug_step",ie.step),1,12),ie.raycastBack=ht(d.get("beam.raycast_back",ie.raycastBack),0,16),ie.cmdPitch=ht(d.get("beam.cmd_pitch",ie.cmdPitch),-89,89),ie.cmdYOffset=ht(d.get("beam.cmd_y_offset",ie.cmdYOffset),-32,32),ie.cmdForward=ht(d.get("beam.cmd_forward",ie.cmdForward),-32,32),ie.cmdBack=ht(d.get("beam.cmd_back",ie.cmdBack),-32,32),ie.cmdStep=Hi(d.get("beam.cmd_debug_step",ie.cmdStep),1,24),et.pitch=ht(d.get("beam.raycast_pitch_storm_head",et.pitch),-89,89),et.yaw=ht(d.get("beam.raycast_yaw_storm_head",et.yaw),-180,180),tt.pitch=ht(d.get("beam.raycast_pitch_dragon10",tt.pitch),-89,89),tt.yaw=ht(d.get("beam.raycast_yaw_dragon10",tt.yaw),-180,180)}Ks();Ui.runInterval(Ks,40);function hh(e,t,r,n,o){for(let i=0;i<=n;i+=o)try{e.spawnParticle(sh,{x:t.x+r.x*i,y:t.y+r.y*i,z:t.z+r.z*i})}catch{}}function _h(e){let t=0;try{t=e.getRotation?.().y??0}catch{t=0}let r=fh({x:ie.cmdPitch,y:t}),n=e.location,o={x:n.x+r.x*ie.cmdForward,y:n.y+ie.cmdYOffset,z:n.z+r.z*ie.cmdForward},i=(ie.cmdBack!==0?ie.cmdBack:ie.raycastBack)||0,a=i?{x:o.x-r.x*i,y:o.y-r.y*i,z:o.z-r.z*i}:o;return{from:o,dir:r,start:a}}Ui.runInterval(()=>{let e=Ui.currentTick;for(let t of lh){let r=null;try{r=ah.getDimension(t)}catch{continue}let n=[];try{n=r.getEntities({tags:["beam_debug"]})}catch{n=[]}if(n?.length)for(let o of n){if(!dh(o))continue;let i=o.typeId;if(i!=="decayed:storm_head"&&i!=="decayed:commanded_wither"&&i!=="minecraft:ender_dragon"||e%2&&uh(o.id)+e&1)continue;let a,s,c;if(i==="decayed:commanded_wither"){let m=_h(o);a=m.start,s=m.dir,c=ie.cmdStep}else{let m=mn(o);s=fn(o);let h=ie.raycastBack||0;a=h?{x:m.x-s.x*h,y:m.y-s.y*h,z:m.z-s.z*h}:m,c=ie.step}let l=null;try{l=r.getBlockFromRay(a,s,{maxDistance:ie.maxDistance,includeLiquidBlocks:!1,includePassableBlocks:!1})}catch{}let u=ie.maxDistance;try{let m=l?.block;if(m){let h=m.location;u=Math.min(ie.maxDistance,Math.hypot(h.x+.5-a.x,h.y+.5-a.y,h.z+.5-a.z));try{r.spawnParticle(ch,{x:h.x+.5,y:h.y+.5,z:h.z+.5})}catch{}}}catch{}hh(r,a,s,u,c)}}},1);import{world as yh,system as _o}from"@minecraft/server";var ph=yh.getDimension("overworld"),gh=60,zt=8,bh=28,js=9999,vh=30,xh=24,fo={every:300,groups:3,clusterRadius:5,maxEntities:25},ho={every:140,groups:2,clusterRadius:2,maxEntities:10},yo=new Set(["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"]),yn=[];for(let e=-zt;e<=zt;e++)for(let t=-zt;t<=zt;t++)for(let r=-zt;r<=zt;r++){let n=e*e+t*t+r*r;n<=zt*zt&&yn.push({x:e,y:t,z:r,d2:n})}yn.sort((e,t)=>e.d2-t.d2);var wh=(e,t,r)=>e<t?t:e>r?r:e,kh=(e,t)=>e+Math.random()*(t-e),qi=e=>(""+e).toLowerCase().includes("chunk")&&(""+e).toLowerCase().includes("loaded");function Sh(e){let t=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*e;return{x:Math.cos(t)*r,z:Math.sin(t)*r}}function Ih(e){try{return e?.getComponent?.("minecraft:skin_id")?.value??0}catch{return 0}}function Qs(e){try{return e?.getComponent?.("minecraft:variant")?.value??0}catch{return 0}}function Js(e){try{let t=e?.getComponent?.("minecraft:mark_variant")?.value;if(t!==void 0)return t}catch{}return Qs(e)}function Mh(e,t){try{return!!e?.getComponent?.("minecraft:type_family")?.hasTypeFamily?.(t)}catch{return!1}}function ec(e){if(!e||!e.isValid?.())return!1;try{let t=e.getComponent?.("minecraft:health");if(t&&t.currentValue<=0)return!1}catch{}return!0}function Eh(e){if(!ec(e)||(e.dimension?.id??"")!=="minecraft:overworld"||!Mh(e,"main_wither_storm")||Ih(e)===2)return!1;let t=Js(e);return!(t===13||t===14||t===15)}function Ah(e){return!(!ec(e)||(e.dimension?.id??"")!=="minecraft:overworld"||Js(e)<=10||Qs(e)===1)}function Bh(e,t){for(let r=0;r<vh;r++){let n=Sh(gh),o=Math.floor(t.x+n.x),i=Math.floor(t.z+n.z),a=Math.floor(t.y+kh(-6,6));for(let s=0;s<=xh;s++){let c=a-s,l=a+s;try{let u=e.getBlock({x:o,y:c,z:i});if(u&&!yo.has(u.typeId))return{x:o,y:c,z:i}}catch(u){if(qi(u))break}if(s!==0)try{let u=e.getBlock({x:o,y:l,z:i});if(u&&!yo.has(u.typeId))return{x:o,y:l,z:i}}catch(u){if(qi(u))break}}}return null}var _t=[];function Th(e,t,r){_t.push({dim:e,blockPos:t,radius:wh(r.clusterRadius,1,zt),maxEntities:r.maxEntities,idx:0,processed:0,spawned:0,leader:null,leaderId:null,leaderRel:null})}function Zs(e,t,r){if(e?.length)for(let n of e){if(!n?.isValid?.()||r&&!r(n))continue;let o=n.dimension??ph,i=n.location;if(!(!o||!i)&&(o.id??"")==="minecraft:overworld")for(let a=0;a<t.groups;a++){let s=Bh(o,i);s&&Th(o,s,t)}}}var Wi=_o.currentTick+fo.every,Gi=_o.currentTick+ho.every;_o.runInterval(()=>{let e=_o.currentTick,t=k.dragons??[],r=k.commandedWithers??[],n=t.filter(Eh),o=r.filter(Ah);if(n.length===0&&o.length===0){_t.length&&(_t.length=0),Wi=e+fo.every,Gi=e+ho.every;return}e>=Wi&&(Wi=e+fo.every,Zs(n,fo)),e>=Gi&&(Gi=e+ho.every,Zs(o,ho)),_t.length>64&&_t.splice(0,_t.length-64),Je.size>8e3&&Je.clear();let i=bh;for(let a=_t.length-1;a>=0&&i>0;a--){let s=_t[a],c=s.dim;if(!c){_t.splice(a,1);continue}let l=s.radius*s.radius,u=s.idx;for(;u<yn.length&&i>0&&s.processed<js;){i--;let m=yn[u++];if(m.d2>l)continue;let h={x:s.blockPos.x+m.x,y:s.blockPos.y+m.y,z:s.blockPos.z+m.z};try{let _=c.getBlock(h);if(!_||yo.has(_.typeId))continue;let g=_.typeId;if(_.setType("minecraft:air"),s.spawned<s.maxEntities){let b=Bt(c,{x:h.x+.5,y:h.y+.5,z:h.z+.5},g);b?.id&&(s.leader?(b.addTag("cluster_child"),Je.set(b.id,{leader:s.leader,leaderId:s.leaderId,offset:{x:m.x-s.leaderRel.x,y:m.y-s.leaderRel.y,z:m.z-s.leaderRel.z}})):(s.leader=b,s.leaderId=b.id,s.leaderRel={x:m.x,y:m.y,z:m.z}),s.spawned++)}s.processed++}catch(_){if(qi(_))break}}if(s.idx=u,u>=yn.length||s.processed>=js){if(!s.leader)try{let m=c.getBlock(s.blockPos);if(m&&!yo.has(m.typeId)){let h=m.typeId;m.setType("minecraft:air"),Bt(c,{x:s.blockPos.x+.5,y:s.blockPos.y+.5,z:s.blockPos.z+.5},h)}}catch{}_t.splice(a,1)}}},2);import{world as vo,system as Dr,BlockPermutation as Tr,ItemStack as zh}from"@minecraft/server";var Re=[{identifier:"decayed:withered_sand_block",entity:"decayed:withered_sand_block_entity",item:"decayed:withered_sand_block",particle:"custom:sand_block_particle",sound:{name:"dig.sand",volume:100,pitch:1}},{identifier:"decayed:concrete_powder",entity:"decayed:concrete_powder_entity",item:"decayed:concrete_powder",particle:"custom:concrete_powder_particle",sound:"dig.gravel",type:"concrete_powder",inWaterBlock:"minecraft:white_concrete"},{identifier:"decayed:withered_roots",entity:"decayed:withered_roots_entity",type:"layers",maxLayers:8,layerState:"custom:layer_state",layerProperty:"falling_block:layers"}];import{system as Dh,BlockPermutation as po}from"@minecraft/server";function yt(e,t,r){if(e){try{if(!e.hasTag("isFallingBlock")||!Br.includes(e.below().typeId))return}catch{return}e.typeId===`${t}`&&(e.above().hasTag("isFallingBlock")&&Re.forEach(n=>{bo(e.above(),`${n.identifier}`,`${n.entity}`)}),Re.forEach(n=>{if(n.identifier===`${t}`)if(n.type!=="layers")e.setPermutation(po.resolve("minecraft:air")),e.dimension.spawnEntity(`${r}`,{x:e.location.x+.5,y:e.location.y,z:e.location.z+.5});else{let o=e.permutation.getState(`${n.layerState}`);e.setPermutation(po.resolve("minecraft:air")),e.dimension.spawnEntity(`${r}`,{x:e.location.x+.5,y:e.location.y,z:e.location.z+.5}).setProperty(`${n.layerProperty}`,o)}}))}}function go(e,t,r){try{yt(e.above(),`${t}`,`${r}`)}catch{}try{yt(e.north(),`${t}`,`${r}`)}catch{}try{yt(e.south(),`${t}`,`${r}`)}catch{}try{yt(e.east(),`${t}`,`${r}`)}catch{}try{yt(e.west(),`${t}`,`${r}`)}catch{}}function bo(e,t,r){Dh.runTimeout(()=>{if(e.typeId===`${t}`){if(e.above().hasTag("isFallingBlock"))for(let n of Re)bo(e.above(),`${n.identifier}`,`${n.entity}`);Re.forEach(n=>{if(n.identifier===`${t}`)if(n.type!=="layers")e.setPermutation(po.resolve("minecraft:air")),e.dimension.spawnEntity(`${r}`,{x:e.location.x+.5,y:e.location.y,z:e.location.z+.5});else{let o=e.permutation.getState(`${n.layerState}`);e.setPermutation(po.resolve("minecraft:air")),e.dimension.spawnEntity(`${r}`,{x:e.location.x+.5,y:e.location.y,z:e.location.z+.5}).setProperty(`${n.layerProperty}`,o)}})}},5)}function pn(e,t){Re.forEach(r=>{if(e.typeId===`${r.entity}`){if(t!==void 0&&e.dimension.spawnItem(t,{x:e.location.x,y:e.location.y+.5,z:e.location.z}),r.particle!==void 0&&r.particle!=="none"&&e.dimension.spawnParticle(`${r.particle}`,{x:e.location.x,y:e.location.y+.5,z:e.location.z}),r.sound!=="none"&&r.sound!==void 0){let n=r.sound.name===void 0?`${r.sound}`:`${r.sound.name}`,o=r.sound.volume===void 0?100:`${r.sound.volume}`,i=r.sound.pitch===void 0?1:`${r.sound.pitch}`;e.runCommandAsync(`playsound ${n} @a ~~~ ${o} ${i}`)}e.remove()}})}var Br=["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:vine","minecraft:glow_lichen","minecraft:deadbush","minecraft:short_grass","minecraft:tall_grass","minecraft:large_fern","minecraft:fern","minecraft:kelp","minecraft:seagrass","minecraft:warped_roots","minecraft:crimson_roots","minecraft:nether_sprouts"];vo.beforeEvents.worldInitialize.subscribe(e=>{e.blockComponentRegistry.registerCustomComponent("falling_block:custom_component",{beforeOnPlayerPlace:t=>{let{block:r}=t;r.typeId==="minecraft:water"&&Dr.run(()=>{Re.forEach(n=>{if(r.typeId===`${n.identifier}`&&n.type=="concrete_powder"){n.inWaterBlock!==void 0?r.setPermutation(Tr.resolve(`${n.inWaterBlock}`)):yt(r,`${n.identifier}`,`${n.entity}`);return}})}),Dr.run(()=>{Re.forEach(n=>{r.typeId===`${n.identifier}`&&(n.type=="layers"&&r.below().typeId===r.typeId?r.below().permutation.getState(`${n.layerState}`)+1<n.maxLayers&&bo(r,`${n.identifier}`,`${n.entity}`):yt(r,`${n.identifier}`,`${n.entity}`))})})}})});vo.afterEvents.playerBreakBlock.subscribe(({player:e,block:t})=>{if(t.above().hasTag("isFallingBlock"))for(let r of Re)yt(t.above(),`${r.identifier}`,`${r.entity}`);else if(t.above(2).hasTag("isFallingBlock"))for(let r of Re)yt(t.above(2),`${r.identifier}`,`${r.entity}`)});vo.afterEvents.explosion.subscribe(e=>{e.getImpactedBlocks().forEach(t=>{Re.forEach(r=>{Dr.run(()=>{go(t,`${r.identifier}`,`${r.entity}`)})})})});vo.afterEvents.pistonActivate.subscribe(({piston:e,block:t})=>{let r=e.getAttachedBlocksLocations();for(let o of r){let i=t.dimension.getBlock({x:o.x,y:o.y,z:o.z});Dr.runTimeout(()=>{Re.forEach(a=>{go(i,`${a.identifier}`,`${a.entity}`)})},7)}let n=e.block.permutation.getState("facing_direction");Dr.runTimeout(()=>{if(n==1){let o=e.block.dimension.getBlock(e.block.offset({x:0,y:1,z:0}));Re.forEach(i=>{go(o,`${i.identifier}`,`${i.entity}`)})}},7)});Dr.afterEvents.scriptEventReceive.subscribe(({id:e,message:t,sourceEntity:r})=>{if(e==="id:turnIntoBlock"){if(!r.isValid())return;let n=r.dimension.getBlock(r.location);Re.forEach(o=>{if(r.typeId!==`${o.entity}`)return;let i;if(o.item!==void 0&&`${o.item}`!="minecraft:air"&&(i=new zh(`${o.item}`)),o.type=="concrete_powder")r.isInWater?Br.includes(n?.typeId)?(n.setPermutation(Tr.resolve(`${o.inWaterBlock}`)),r.remove()):pn(r,i):Br.includes(n?.typeId)?(n.setPermutation(Tr.resolve(`${o.identifier}`)),r.remove()):pn(r,i);else if(o.type=="layers"){let a=1+r.getProperty(`${o.layerProperty}`),c=1+n.permutation.getState(`${o.layerState}`)+a,l=c-1<=o.maxLayers?0:c-o.maxLayers;if(l=l<0?l*-1:l,n.typeId!==`${o.identifier}`&&Br.includes(n?.typeId)||n.hasTag("minecraft:crop"))n.setPermutation(Tr.resolve(`${o.identifier}`).withState(`${o.layerState}`,a-1)),r.remove();else if(n.typeId===`${o.identifier}`)if(c-1<o.maxLayers)n.setPermutation(n.permutation.withState(`${o.layerState}`,c-1)),r.remove();else{let u=n.dimension.getBlock(n.above());n.setPermutation(n.permutation.withState(`${o.layerState}`,o.maxLayers-1)),u.setPermutation(Tr.resolve(`${o.identifier}`).withState(`${o.layerState}`,l<=1?0:l-1)),r.remove()}else pn(r,i);return}else Br.includes(n?.typeId)||n.hasTag("minecraft:crop")?(n.setPermutation(Tr.resolve(`${o.identifier}`)),r.remove()):pn(r,i)})}});import{system as qh,world as Yh}from"@minecraft/server";import{world as Ch}from"@minecraft/server";var tc=Ch.scoreboard,rc=e=>{let t=tc.getObjective(e);if(!t)try{t=tc.addObjective(e,e)}catch{}return t},We=(e,t)=>{let r=rc(t);if(!r||!e)return 0;try{return(r.getScore(e)??0)|0}catch{return 0}},Ne=(e,t,r)=>{let n=rc(t);if(!(!n||!e))try{n.setScore(e,r|0)}catch{}};var xo=e=>{let t=Math.sqrt(e.x*e.x+e.y*e.y+e.z*e.z);return t?{x:e.x/t,y:e.y/t,z:e.z/t}:{x:0,y:0,z:0}},Yt=(e,t)=>({x:e.x+t.x,y:e.y+t.y,z:e.z+t.z}),Xt=(e,t)=>({x:e.x*t,y:e.y*t,z:e.z*t});function nc(e){let t=xo(e),r=-Math.asin(t.y),n=Math.atan2(t.x,t.z),o=xo({x:Math.cos(r)*Math.sin(n),y:-Math.sin(r),z:Math.cos(r)*Math.cos(n)}),i=xo({x:Math.sin(n-Math.PI/2),y:0,z:Math.cos(n-Math.PI/2)});Math.abs(i.x)<1e-6&&Math.abs(i.y)<1e-6&&Math.abs(i.z)<1e-6&&(i={x:1,y:0,z:0});let a=xo({x:-Math.sin(r)*Math.sin(n),y:Math.cos(r),z:-Math.sin(r)*Math.cos(n)});return{forward:o,right:i,up:a}}import{system as dc}from"@minecraft/server";var Io="ws_dg",oc="ws_dv",Zi="ws_vg",ic="ws_vv",Yi="ws_dl",ac="ws_ps",Qi="ws_pp",Xi="ws_pr",Mo="ws_pe",ko=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"],[14e3,"decayed:procedural_evolve_on"],[15e3,"devour:debris_vortex_level1"],[15500,"devour:debris_vortex_level2"],[16e3,"devour:debris_vortex_level3"],[17e3,"devour:debris_vortex_level4"],[18e3,"devour:debris_vortex_level5"]],Ph=15e3,So=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"],[1e4,"decayed:procedural_evolve_on"]],Rh=1440,Nh={1:"decayed:phase4",2:"decayed:phase4.1",3:"decayed:phase4.2",4:"decayed:phase4.3",5:"decayed:phase4.4",6:"decayed:phase4.5",7:"decayed:phase5",8:"decayed:phase5.1",9:"decayed:phase5.2",10:"decayed:phase5.3",11:"decayed:phase5.4",12:"decayed:phase5.5"},Oh={16:"decayed:devour_phase1",17:"decayed:devour_phase2",18:"decayed:devour_phase3",19:"decayed:devour_phase4",20:"decayed:devour_phase5",21:"decayed:devour_phase6",22:"decayed:devour_phase7"},$h=[.1,.2,.3,.4,.5],Lh=["devour:debris_vortex_level1","devour:debris_vortex_level2","devour:debris_vortex_level3","devour:debris_vortex_level4","devour:debris_vortex_level5"],Fh=e=>e<0?0:e>1?1:e,sc=1024,Vv=sc*sc;var Vh=e=>{let t=2166136261;for(let r=0;r<e.length;r++)t^=e.charCodeAt(r),t=Math.imul(t,16777619);return t|0},Ki=e=>{let t=We(e,Xi)|0;return t||(t=Vh(e.id)^dc.currentTick^((We(e,Qi)|0)+1)*1103515245|0,t||(t=123456789),Ne(e,Xi,t)),t^=t<<13,t^=t>>>17,t^=t<<5,t|=0,Ne(e,Xi,t),(t>>>0)/4294967296},Hh=(e,t)=>{if(!e?.isValid?.()||t<=0||!e.hasTag?.("infinite_growth"))return;let r=e.getProperty("decayed:proc_scale_x")??0,n=e.getProperty("decayed:proc_scale_y")??0,o=e.getProperty("decayed:proc_scale_z")??0,i=We(e,Qi)??0;for(let a=0;a<t;a++){let s=Ki(e),c=Ki(e),l=Ki(e),u;s<.55?u=1:s<.9?u=2:u=3;let m=Math.floor(c*3),h=Math.floor(l*3);u===1?m===0?r+=1:m===1?n+=1:o+=1:u===2?(m===h&&(h=(h+1)%3),m===0?r+=1:m===1?n+=1:o+=1,h===0?r+=1:h===1?n+=1:o+=1):(r+=1,n+=1,o+=1),i++}Ne(e,Qi,i),e.setProperty("decayed:proc_scale_x",r),e.setProperty("decayed:proc_scale_y",n),e.setProperty("decayed:proc_scale_z",o)},gn=(e,t)=>{try{return!!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(t)}catch{return!1}},zr=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}},Uh=e=>{try{return e.getComponent("minecraft:variant")?.value??e.getComponent("minecraft:mark_variant")?.value??0}catch{return 0}};var Eo=(e,t)=>{if(!(!e||!t)){t==="decayed:procedural_evolve_on"?Ne(e,Mo,1):t==="decayed:procedural_evolve_off"&&Ne(e,Mo,0);try{e.triggerEvent(t);return}catch{}try{e.runCommandAsync?.(`event entity @s ${t}`)}catch{}}},cc=(e,t)=>{if(!t)return 0;let r=0;for(let[n,o]of e)o===t&&n>r&&(r=n);return r|0},wo=(e,t)=>{let r=-1;for(let n=0;n<e.length&&t>=e[n][0];n++)r=n;return r},lc=(e,t,r,n)=>{for(let o=r+1;o<=n;o++)Eo(e,t[o][1])};function uc(e){if(!e?.isValid?.()||e.typeId!=="minecraft:ender_dragon"||!gn(e,"main_wither_storm"))return;let t=zr(e),r=Uh(e);if(t!==1&&We(e,Mo)&&Eo(e,"decayed:procedural_evolve_off"),t===1){let n=We(e,oc);if(r!==n){Ne(e,oc,r);let o=Nh[r]??null;Ne(e,Io,cc(ko,o)),We(e,Mo)&&(We(e,Io)|0)<Ph&&Eo(e,"decayed:procedural_evolve_off")}}else if(t===3){let n=We(e,ic);if(r!==n){Ne(e,ic,r);let o=Oh[r]??null;Ne(e,Zi,cc(So,o))}}}function mc(e,t){if(t>0)try{e.setDynamicProperty("last_fed_tick",dc.currentTick)}catch{}let r=zr(e);if(r===1){let n=We(e,Io),o=n+t;Ne(e,Io,o);let i=wo(ko,n),a=wo(ko,o);a>i&&lc(e,ko,i,a)}else if(r===3){let n=We(e,Zi),o=n+t;Ne(e,Zi,o);let i=wo(So,n),a=wo(So,o);a>i&&lc(e,So,i,a)}}var Wh=e=>{let t=e.location;return{x:t.x,y:t.y+1,z:t.z}},Gh=()=>9;function fc(e){if(!e?.length)return;let t=new WeakSet;for(let r of e){if(!r?.isValid?.()||r.typeId!=="minecraft:ender_dragon"||!gn(r,"main_wither_storm"))continue;uc(r);let n=zr(r);if(n!==1&&n!==3)continue;let o=r.dimension,i=Gh(),a=i*i,s=[];{let l=Wh(r);s.push(l)}let c=[];try{c=o.getEntities({type:"minecraft:ender_dragon"})}catch{c=[]}for(let l of c){if(!l?.isValid?.()||l.id===r.id||zr(l)!==10||gn(l,"main_wither_storm"))continue;let u=l.location;s.push({x:u.x,y:u.y+1,z:u.z})}for(let l of s){let u=[];try{u=o.getEntities({type:"decayed:cluster",location:l,maxDistance:i+6})}catch{continue}for(let m of u){if(!m?.isValid?.()||t.has(m))continue;let h=m.location,_=h.x-l.x,g=h.y-l.y,b=h.z-l.z;if(!(_*_+g*g+b*b>a)){t.add(m),mc(r,1),Hh(r,1);try{m.remove()}catch{}}}}}}var ji=0;function hc(e){if(!e?.isValid?.()||e.typeId!=="minecraft:ender_dragon"||!gn(e,"main_wither_storm"))return;uc(e);let t=zr(e);t!==1&&t!==3||(ji++,!(ji<Rh)&&(ji=0,mc(e,2)))}function _c(e){if(!e?.isValid?.()||e.typeId!=="minecraft:ender_dragon"||!gn(e,"main_wither_storm"))return;let t=zr(e);We(e,ac)!==t&&(Ne(e,ac,t),Ne(e,Yi,0));let n;try{n=e.getComponent("minecraft:health")}catch{return}let o=0,i=0;try{o=n.currentValue??0}catch{o=0}try{i=n.effectiveMax??0}catch{i=0}if(!i)try{i=n.defaultValue??0}catch{i=0}i||(i=1e3);let a=Fh(1-o/i),s=We(e,Yi)|0;for(;s<5&&a>=$h[s];){s++,Ne(e,Yi,s);try{e.addTag(`vortex:l${s}`)}catch{}Eo(e,Lh[s-1])}}var Kv=Yh.getDimension("overworld"),gc=3,Xh=gc*50,jv=Xh+25,Zv=600*1e3,yc=Date.now(),Ao=null,pc=(e,t)=>{try{return!!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(t)}catch{return!1}};qh.runInterval(()=>{let e=Date.now(),t=e-yc;yc=e,(!Ao||!Ao.isValid?.())&&(Ao=(k.dragons||[]).find(o=>pc(o,"main_wither_storm"))||null);let r=Ao;if(r?.isValid?.())try{de.update(r)}catch{}let n=(()=>{try{return(k.dragons||[]).filter(o=>o?.isValid?.()&&pc(o,"main_wither_storm"))}catch{return[]}})();fc(n),r?.isValid?.()&&(_c(r),hc(r));try{let o=(k.dragons||[]).filter(c=>c?.isValid?.()&&c.hasTag("splitted")),i=k.s_l2||[],a=k.s_r2||[],s=k.directionHelpers||[];for(let c of o){let l=c.dimension,u=nc(c.getViewDirection()),m=c.location,h=Yt(m,Xt(u.forward,500)),_=Yt(m,Yt(Xt(u.right,-25),Xt(u.up,-13))),g=Yt(m,Yt(Xt(u.right,25),Xt(u.up,-13))),b=Yt(m,Yt(Xt(u.up,90),Xt(u.forward,50)));for(let p of i)p?.isValid?.()&&p.dimension.id===l.id&&p.teleport(_,{facingLocation:h});for(let p of a)p?.isValid?.()&&p.dimension.id===l.id&&p.teleport(g,{facingLocation:h});for(let p of s)p?.isValid?.()&&p.dimension.id===l.id&&p.teleport(b,{facingLocation:h})}}catch{}},gc);import{system as Ji,world as To}from"@minecraft/server";var bc=To.scoreboard,Cr="ws_sg",vc="ws_sv",pt="ws_pts",xc=e=>{let t=bc.getObjective(e);if(!t)try{t=bc.addObjective(e,e)}catch{}return t},it=(e,t)=>{let r=xc(t);if(!r||!e)return 0;try{return(r.getScore(e)??0)|0}catch{return 0}},sr=(e,t,r)=>{let n=xc(t);if(!(!n||!e))try{n.setScore(e,r|0)}catch{}},Ie={TICK:2,SCAN_R:10,ABSORB_R:4,ABSORB_Y:14,MAX_ABSORB:20,REQUIRE_SHEARED:!1,STRICT_SHEARED_VALUE:!0,DESTROYER_PTS:900,V1:{AMULET_ID:"decayed:amulet",ITEM_SCAN_D:160,TARGET_CACHE:20,MAX_D:120,STOP_D:20,MOVE:1,HOVER_Y:6,TURN:.04}},Bo=(e,t,r)=>e<t?t:e>r?r:e,ea=(e,t)=>{let r=e.x-t.x,n=e.y-t.y,o=e.z-t.z;return r*r+n*n+o*o},Kh=(e,t)=>Math.atan2(-(t.x-e.x),t.z-e.z)*180/Math.PI,jh=(e,t)=>(e-t+540)%360-180,Zh=(e,t,r)=>{let n=jh(t,e);return(e+(Math.abs(n)<r?n:Math.sign(n)*r)+360)%360},Qh=e=>{try{return e.getComponent("minecraft:mark_variant")?.value??0}catch{return 0}},wc=e=>{try{return e.getComponent("minecraft:mark_variant")?.value??e.getComponent("minecraft:variant")?.value??0}catch{return 0}},kc=e=>{try{return e.getGameMode?.()==="spectator"}catch{return!1}},Jh=[[2,"decayed:stage0.1"],[4,"decayed:stage0.2"],[6,"decayed:stage0.3"],[8,"decayed:stage0.4"],[12,"decayed:stage0.5"],[18,"decayed:stage0.6"],[20,"decayed:stage0.7"],[22,"decayed:stage0.8"],[24,"decayed:stage0.9"],[30,"decayed:stage1.0"],[52,"decayed:stage1.0_covered1"],[53,"decayed:stage1.0_covered2"],[54,"decayed:stage1.0_covered3"],[55,"decayed:stage1.0_covered4"],[57,"decayed:stage1.1"],[62,"decayed:stage1.2"],[74,"decayed:stage1.3"],[84,"decayed:stage1.4"],[99,"decayed:stage1.5"],[150,"decayed:stage1.6"],[157,"decayed:stage1.7"],[171,"decayed:stage1.8"],[179,"decayed:stage1.9"],[193,"decayed:stage2.0"],[200,"decayed:stage2.1"],[206,"decayed:stage2.2"],[211,"decayed:stage2.3"],[216,"decayed:stage2.4"],[220,"decayed:stage2.5"],[224,"decayed:stage2.6"],[229,"decayed:stage2.7"],[233,"decayed:stage2.8"],[237,"decayed:stage2.8"],[241,"decayed:stage2.9"],[246,"decayed:stage3.0"],[249,"decayed:stage3.1"],[302,"decayed:stage3.2"],[352,"decayed:stage3.3"],[420,"decayed:stage3.4"],[476,"decayed:stage3.5"],[532,"decayed:stage3.6"],[588,"decayed:stage3.7"],[642,"decayed:stage3.8"],[698,"decayed:stage3.8"],[738,"decayed:stage3.9"],[Ie.DESTROYER_PTS,"decayed:destroyer_stage"]],ot=[];for(let[e,t]of Jh)(!ot.length||ot[ot.length-1][1]!==t)&&ot.push([e,t]);var vn=ot[ot.length-1][0],Sc=ot[ot.length-1][1],e_=e=>{let t=null;for(let[r,n]of ot)if(e>=r)t=n;else break;return t},t_=e=>{let t=0;for(let[r,n]of ot)n===e&&r>t&&(t=r);return t||0},r_=e=>{if(!e)return 0;if(e===Sc)return 40;let t=/^decayed:stage(\d+)\.(\d+)$/.exec(e);return t?parseInt(t[1],10)*10+parseInt(t[2],10)|0:/^decayed:stage1\.0_covered\d+$/.test(e)?10:0},n_=(e,t)=>e>=0&&e<=39?e|0:e>=101&&e<=104?10:e>=40&&t>=vn?40:-1,o_=e=>{if(e>=101&&e<=104)return`decayed:stage1.0_covered${e-100}`;if(e>=1&&e<=39){let t=e/10|0,r=e%10;return`decayed:stage${t}.${r}`}return null},Ic=(e,t)=>{if(!(!e||!t)){try{e.triggerEvent(t);return}catch{}try{e.runCommandAsync?.(`event entity @s ${t}`)}catch{}}},i_=e=>{if(!Ie.REQUIRE_SHEARED)return!0;let t=null;try{t=e.getComponent("minecraft:is_sheared")}catch{}return t?typeof t.value=="boolean"?t.value===!0:typeof t.isSheared=="boolean"?t.isSheared===!0:!Ie.STRICT_SHEARED_VALUE:!1},Kt=new Map,jt=new Map,a_=(e,t)=>{let r=jt.get(e);return r||(r={q:[],maxL:t|0},jt.set(e,r)),r},s_=(e,t,r)=>{if(t<=e.maxL)return;let n=e.q;if(n.length&&n[n.length-1].ev===r){e.maxL=t;return}n.push({l:t,ev:r}),e.maxL=t},c_=e=>{let t=jt.get(e.id);if(!t)return;let r=t.q.shift();if(!r){jt.delete(e.id);return}if(r.ev===Sc&&it(e,pt)<vn){jt.delete(e.id);return}Ic(e,r.ev);let n=it(e,Cr);r.l>n&&sr(e,Cr,r.l);let o=it(e,pt);r.l>o&&sr(e,pt,r.l),t.q.length||jt.delete(e.id)};function l_(e){let t=wc(e),r=it(e,vc);if(t===r)return;sr(e,vc,t);let n=it(e,pt);if(t>=40&&n<vn){Kt.delete(e.id);return}let o=o_(t);if(!o){Kt.delete(e.id);return}let i=t_(o),a=it(e,Cr);i>a&&sr(e,Cr,i),i>n&&sr(e,pt,i),jt.delete(e.id),Kt.delete(e.id)}function d_(e){let t=it(e,Cr),r=it(e,pt),n=e_(t);if(!n){Kt.delete(e.id);return}let o=wc(e),i=r_(n),a=n_(o,r),s=i-a;if(s<=0||s>1){Kt.delete(e.id);return}let c=(Kt.get(e.id)??0)+1;c>=2?(Ic(e,n),Kt.delete(e.id)):Kt.set(e.id,c)}function Mc(e){let t=it(e,pt),r=it(e,Cr);t<r&&(sr(e,pt,r),t=r);let n=a_(e.id,r);for(let[o,i]of ot)if(!(o<=r))if(o<=t)s_(n,o,i);else break;n.q.length||jt.delete(e.id)}function u_(e,t=1){t=Math.max(1,t|0);let r=it(e,pt),n=r+t;if(sr(e,pt,n),r<vn&&n>=vn)try{e.dimension.spawnEntity("decayed:wither_storm",e.location)}catch{}Mc(e)}function m_(e,t){let r=Ie.SCAN_R,n=r*r,o=k.shakingClusters;if(o?.length){let i=[];for(let a of o){if(!a?.isValid?.()||a.dimension!==e&&a.dimension?.id!==e.id)continue;let s=a.location,c=s.x-t.x,l=s.y-t.y,u=s.z-t.z;c*c+l*l+u*u<=n&&i.push(a)}return i}try{return e.getEntities({type:"decayed:cluster",location:t,maxDistance:r})}catch{return[]}}function f_(e){let t=e.dimension,r={x:e.location.x,y:e.location.y-.5,z:e.location.z},n=Ie.ABSORB_R*Ie.ABSORB_R,o=m_(t,r);if(!o.length)return;let i=0;for(let a of o){if(!a?.isValid?.()||!i_(a))continue;let s=a.location,c=r.x-s.x,l=r.y-s.y,u=r.z-s.z;if(c*c+u*u>n||Math.abs(l)>Ie.ABSORB_Y)continue;let m=!1;try{a.remove(),m=!0}catch{}if(!m)try{a.runCommandAsync?.("kill @s"),m=!0}catch{}if(m&&(u_(e,1),++i>=Ie.MAX_ABSORB))return}}function h_(){let e=[];for(let t of["overworld","nether","the_end"])try{e.push(...To.getDimension(t).getEntities({type:"decayed:commanded_wither"}))}catch{}return e}var bn=new Map,__=e=>{try{let t=e.getComponent("inventory")?.container;if(!t)return!1;for(let r=0,n=t.size??0;r<n;r++)if(t.getItem(r)?.typeId===Ie.V1.AMULET_ID)return!0}catch{}return!1},y_=e=>{if(!e?.isValid?.())return!1;try{if(e.getComponent("item")?.itemStack?.typeId===Ie.V1.AMULET_ID)return!0}catch{}try{let t=e.getComponent("nameable")?.nameTag;if(t&&t.trim()==="Amulet")return!0}catch{}try{if(e.getComponent("minecraft:item")?.itemStack?.typeId===Ie.V1.AMULET_ID)return!0}catch{}return!1},p_=(e,t)=>{let r=Ji.currentTick,n=e.id,o=bn.get(n);if(o&&r-o.t<Ie.V1.TARGET_CACHE){let a=o.r;if(a?.entity?.isValid?.())return a}let i=t(e);return bn.set(n,{t:r,r:i}),i};function g_(e){let t=k.players||[];if(!t.length)try{t=To.getAllPlayers()}catch{t=[]}if(!t.length)return null;let r=e.location,n=null,o=1e30;for(let i of t){if(!i?.isValid?.()||kc(i))continue;let a=ea(r,i.location);a<o&&(o=a,n=i)}return n?{entity:n,distSq:o}:null}function b_(e){let t=k.players||[];if(!t.length)try{t=To.getAllPlayers()}catch{t=[]}let r=e.dimension;if(!r)return null;let n=e.location,o=null;for(let i of t){if(!i?.isValid?.()||kc(i)||i.dimension!==r&&i.dimension?.id!==r.id||!__(i))continue;let a=ea(n,i.location);(!o||a<o.distSq)&&(o={entity:i,distSq:a})}if(!o){let i=Ie.V1.ITEM_SCAN_D,a=[];try{a=a.concat(r.getEntities({type:"item",location:n,maxDistance:i})||[])}catch{}try{a=a.concat(r.getEntities({type:"minecraft:item",location:n,maxDistance:i})||[])}catch{}let s=new Set;for(let c of a){if(!c?.isValid?.()||s.has(c.id)||(s.add(c.id),!y_(c)))continue;let l=ea(n,c.location);(!o||l<o.distSq)&&(o={entity:c,distSq:l})}}return o||g_(e)}function v_(e){let t=Ie.V1,r=p_(e,b_);if(!r)return;let n=r.entity,o=e.location,i=n.location,a=e.getRotation?.()??{x:0,y:0},s=a.x,c=a.y,l=i.x-o.x,u=i.z-o.z,m=Math.sqrt(l*l+u*u);if(m<.01)return;let h=Kh(o,i),_=Zh(c,h,Bo(t.TURN*Ie.TICK*45,4,28)),g=i.y+t.HOVER_Y-o.y,b=Bo(g*.05,-.35,.35);if(m<=t.STOP_D){let w=Bo(g*.03,-.18,.18);try{e.teleport({x:o.x,y:o.y+w,z:o.z},{rotation:{x:s,y:_},keepVelocity:!1,checkForBlocks:!1})}catch{}return}let p=Math.hypot(l,u)||1,v=l/p,y=u/p,x=t.MOVE*Ie.TICK*Bo((m-t.STOP_D)/28,.2,1);x=Math.min(x,Math.max(0,m-t.STOP_D));try{e.teleport({x:o.x+v*x,y:o.y+b,z:o.z+y*x},{rotation:{x:s,y:_},keepVelocity:!1,checkForBlocks:!1})}catch{}}Ji.runInterval(()=>{let e=k.commandedWithers?.length?k.commandedWithers:h_();if(e?.length){for(let t of e){if(!t?.isValid?.())continue;l_(t),d_(t);try{de.update(t)}catch{}let r=Qh(t);if(r>38)bn.delete(t.id);else if(r>1)try{v_(t)}catch{}f_(t),Mc(t),c_(t)}bn.size>256&&Ji.currentTick%200===0&&bn.clear()}},Ie.TICK);import{world as ta,system as cr}from"@minecraft/server";var Ec=15,x_=10,Tc=200,Ac=80,Dc=2,ra="minecraft:health_boost",w_="decayed:decay",k_="decayed:decay_out",S_=new Set([0,13,14,15]),Pr=new Map,Ct=e=>{try{return typeof e?.isValid=="function"?e.isValid():!!e?.isValid}catch{return!1}},I_=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}},M_=e=>{try{return e.getComponent("minecraft:variant")?.value??0}catch{return 0}},E_=(e,t)=>{try{return!!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(t)}catch{return!1}},A_=e=>{try{return!!e.getComponent("minecraft:health")}catch{return!1}};function B_(e){if(!Ct(e)||e.typeId!=="minecraft:ender_dragon")return!1;let t=M_(e);if(S_.has(t))return!1;let r=I_(e);return r===10?!1:e.hasTag?.("s_l")||e.hasTag?.("s_r")||r===1||r===3?!0:E_(e,"main_wither_storm")}function T_(){let e=[];for(let t of k.dragons||[])B_(t)&&e.push(t);for(let t of k.commandedWithers||[])Ct(t)&&e.push(t);return e}function D_(e){try{e.addEffect(ra,Tc,{amplifier:Dc,showParticles:!1})}catch{}try{e.triggerEvent(w_)}catch{}}function z_(e){try{e.addEffect(ra,Tc,{amplifier:Dc,showParticles:!1})}catch{}}function Bc(e){try{e.removeEffect(ra)}catch{}try{e.triggerEvent(k_)}catch{}}cr.runInterval(()=>{let e=T_(),t=cr.currentTick||0;if(!e.length){for(let[o,i]of Pr)Ct(i.e)&&Bc(i.e),Pr.delete(o);return}let r=new Set(e.map(o=>o.id)),n=new Map;for(let o of e){if(!Ct(o))continue;let i=o.dimension,a=[];try{a=i.getEntities({location:o.location,maxDistance:Ec,excludeTypes:["minecraft:player"]})}catch{try{a=i.getEntities({location:o.location,maxDistance:Ec})}catch{continue}}for(let s of a)Ct(s)&&s.typeId!=="minecraft:player"&&(r.has(s.id)||A_(s)&&n.set(s.id,s))}for(let[o,i]of n){let a=Pr.get(o);a?(a.e=i,t>=a.next&&(z_(i),a.next=t+Ac)):(D_(i),Pr.set(o,{e:i,next:t+Ac}))}for(let[o,i]of Pr)n.has(o)||(Ct(i.e)&&Bc(i.e),Pr.delete(o))},x_);var Do=0;cr.runInterval(()=>Do++,1);var zo=new Map,C_=16,P_=e=>Ct(e)?e.typeId==="decayed:storm_head"||e.typeId==="decayed:commanded_wither"||e.typeId==="minecraft:ender_dragon"&&Pc(e)===10:!1,zc=(e,t)=>{try{e.triggerEvent(t)}catch{}};ta.afterEvents.entityHurt.subscribe(e=>{let t=e.hurtEntity;if(!Ct(t)||Rc(t,"wither_storm"))return;let r=e.damageSource;if(!r||String(r.cause)!=="wither")return;let n=r.damagingEntity;if(!P_(n))return;let o=zo.get(n.id);o||(o={e:n,active:!1,lastHit:Do},zo.set(n.id,o)),o.e=n,o.lastHit=Do,o.active||(o.active=!0,zc(n,"storm_bite"))});cr.runInterval(()=>{for(let[e,t]of zo){let r=t.e;if(!Ct(r)){zo.delete(e);continue}t.active&&Do-t.lastHit>C_&&(t.active=!1,zc(r,"storm_bite_off"))}},1);var R_=new Set(["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:end_portal_frame"]),Cc=(e,t,r)=>e<t?t:e>r?r:e,Rr=(e,t,r)=>Math.floor(Cc(e,t,r)),Pc=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}},Rc=(e,t)=>{try{return e.getComponent("minecraft:type_family")?.hasTypeFamily(t)}catch{return!1}},N_=e=>{try{let t=e.getComponent?.("minecraft:is_sheared");return!!t&&(t.value===void 0?!0:!!t.value)}catch{return!1}},Ve={rate_blind:8,rad_blind:40,rate_rage:4,rad_rage:30,interval:2,displayChance:.15,minHeads:3},ze={rb:Ve.rate_blind,ab:Ve.rad_blind,rr:Ve.rate_rage,ar:Ve.rad_rage,iv:Ve.interval,dc:Ve.displayChance,mh:Ve.minHeads};function Nc(){ze.rb=Rr(d.get("beam.vortex.rate_blind",Ve.rate_blind),0,160),ze.ab=Rr(d.get("beam.vortex.rad_blind",Ve.rad_blind),4,128),ze.rr=Rr(d.get("beam.vortex.rate_rage",Ve.rate_rage),0,160),ze.ar=Rr(d.get("beam.vortex.rad_rage",Ve.rad_rage),4,128),ze.iv=Rr(d.get("beam.vortex.interval",Ve.interval),1,40),ze.dc=Cc(d.get("beam.vortex.display_chance",Ve.displayChance),0,1),ze.mh=Rr(d.get("beam.vortex.min_heads",Ve.minHeads),1,12)}Nc();cr.runInterval(Nc,40);var xn=new Map;function O_(e,t,r,n,o=null){for(let i=0;i<r;i++){let a=null,s=-999;for(let u=0;u<2;u++){let m,h;if(o&&Math.random()<.5){let _=Math.random()*Math.PI*2,g=Math.random()*8;m=o.x+Math.cos(_)*g,h=o.z+Math.sin(_)*g}else{let _=Math.random()*Math.PI*2,g=Math.random()*Math.random()*n;m=t.x+Math.cos(_)*g,h=t.z+Math.sin(_)*g}try{let g=e.getBlockFromRay({x:m,y:t.y+20,z:h},{x:0,y:-1,z:0},{maxDistance:60,includeLiquidBlocks:!1,includePassableBlocks:!1})?.block;if(g&&!R_.has(g.typeId)){let b=g.location.y;b>s&&(s=b,a=g)}}catch{}}if(!a)continue;let c=a.location,l=a.typeId;try{a.setType("minecraft:air"),ze.dc&&Math.random()<ze.dc&&Bt(e,{x:c.x+.5,y:c.y+.5,z:c.z+.5},l)}catch{}}}function $_(){let e=new Map,t=o=>{let i=o.dimension.id,a=e.get(i);a||(a=[],e.set(i,a)),a.push(o)};for(let o of k.stormHeads??[])o?.isValid?.()&&o.typeId==="decayed:storm_head"&&t(o);let r=k.dragons??[],n=r?.flat?r.flat():[].concat(...r);for(let o of n)o?.isValid?.()&&o.typeId==="minecraft:ender_dragon"&&Pc(o)===10&&t(o);return e}cr.runInterval(()=>{let e=cr.currentTick;if(ze.iv>1&&e%ze.iv)return;let t=k.players||ta.getPlayers(),r=$_();if(r.size)for(let[n,o]of r){if(o.length<ze.mh){xn.delete(n);continue}let i=o.every(N_),a=null,s=!1,c=k.dragons??[],l=c?.flat?c.flat():[].concat(...c);for(let y of l)if(!(!y?.isValid?.()||y.dimension.id!==n)&&Rc(y,"main_wither_storm")){a=y;break}if(a)try{s=a.getDynamicProperty("rage_lite_active")===!0}catch{}if(!i&&!s){xn.delete(n);continue}let u=xn.get(n)===!0;if(i&&!u){xn.set(n,!0);for(let y of ta.getAllPlayers())try{y.playSound("mob.wither_storm.evolve_important")}catch{}}else!i&&u&&xn.delete(n);let m=a?a.location:null;if(!m){let y=0,x=0,w=0;for(let S of o){let M=S.location;y+=M.x,x+=M.y,w+=M.z}m={x:y/o.length,y:x/o.length,z:w/o.length}}let h=i?ze.rb:ze.rr,_=i?ze.ab:ze.ar,g=null,b=0,p=0,v=0;for(let y of t){if(!y?.isValid?.()||y.dimension.id!==n)continue;let x=y.location,w=x.x-m.x,S=x.z-m.z;w*w+S*S<_*_&&(p+=x.x,v+=x.z,b++)}b&&(g={x:p/b,y:m.y,z:v/b}),O_(o[0].dimension,m,h,_,g)}},1);import{system as L_}from"@minecraft/server";var F_={decayed:{creativeOnly:!0,cmds:{skybox_spawn:["summon decayed:skybox"],enderman_batch:["summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~","summon enderman ~ ~-3 ~"],give_all_blocks:["give @s dirt"],wither_beam_debug_on:["tag @e[type=decayed:commanded_wither] add beam_debug"],storm_head_debug_on:["tag @e[family=wither_storm_head] add beam_debug"],storm_head_debug_on_closest:["tag @e[family=wither_storm_head,c=1] add beam_debug"],storm_head_debug_off:["tag @e[family=wither_storm_head] remove beam_debug"],storm_head_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity"],storm_head_spawn_devour:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity_devour"]}},decayed_storm:{creativeOnly:!0,cmds:{destroyer_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:wither_storm_entity"],play_dead_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:play_dead"],devour_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:decayed:devour_phase1"],phase4:["event entity @e[family=main_wither_storm,c=1] decayed:phase4"],phase4_1:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.1"],phase4_2:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.2"],phase4_3:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.3"],phase4_4:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.4"],phase4_5:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.5"],phase5:["event entity @e[family=main_wither_storm,c=1] decayed:phase5"],phase5_1:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.1"],phase5_2:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.2"],phase5_3:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.3"],phase5_4:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.4"],phase5_5:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.5"],procedural_on:["event entity @e[family=main_wither_storm,c=1] decayed:procedural_evolve_on"],procedural_off:["event entity @e[family=main_wither_storm,c=1] decayed:procedural_evolve_off"],play_dead:["event entity @e[family=main_wither_storm,c=1] decayed:play_dead"],devour_phase1:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase1"],devour_phase2:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase2"],devour_phase3:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase3"],devour_phase4:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase4"],devour_phase5:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase5"],devour_phase6:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase6"],devour_phase7:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase7"],vortex_off:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level0"],vortex_level1:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level1"],vortex_level2:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level2"],vortex_level3:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level3"],vortex_level4:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level4"],vortex_level5:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level5"]}}},V_=e=>!!e?.isValid?.(),H_=e=>{try{let t=e.getGameMode?.();if(t==="creative"||t==="spectator")return!0}catch{}try{if((e.runCommand("testfor @s[m=creative]")?.successCount??0)>0)return!0}catch{}try{return(e.runCommand("testfor @s[m=spectator]")?.successCount??0)>0}catch{}return!1},U_=(e,t,r)=>{let n=r||[],o=t.location;return String(e).replaceAll("{args}",n.join(" ")).replaceAll("{args0}",n[0]??"").replaceAll("{player}",t.nameTag??t.name??"").replaceAll("{x}",(o.x|0)+"").replaceAll("{y}",(o.y|0)+"").replaceAll("{z}",(o.z|0)+"")};async function W_(e,t){t=t.startsWith("/")?t.slice(1):t;try{return e.runCommandAsync?await e.runCommandAsync(t):e.runCommand(t)}catch{}try{return e.dimension.runCommandAsync?await e.dimension.runCommandAsync(t):e.dimension.runCommand(t)}catch{}return null}L_.afterEvents.scriptEventReceive.subscribe(async e=>{let t=e.sourceEntity;if(!V_(t)||t.typeId!=="minecraft:player")return;let r=String(e.id||""),n=String(e.message||"").trim(),o=r.indexOf(":");if(o<=0)return;let i=r.slice(0,o).toLowerCase(),a=r.slice(o+1).toLowerCase(),s=F_[i];if(!s||s.creativeOnly&&!H_(t))return;let c=n?n.split(/\s+/).filter(Boolean):[],l=s.cmds[a];if(!l){try{t.sendMessage(`\xA7cUnknown: \xA7f${i}:${a}`)}catch{}return}let u=Array.isArray(l)?l:[l],m=!1,h=0;for(let _ of u){let g=U_(_,t,c),b=await W_(t,g);h++,(b?.successCount??0)>0&&(m=!0)}try{let _=m?"\xA7aExecuted successfully":"\xA7eExecuted (no output)";t.sendMessage(`${_} \xA77(${i}:${a}, ${h} cmd${h===1?"":"s"})`)}catch{}});import{system as kn}from"@minecraft/server";var Co={destroyer:[[-1.2,-1.5,16],[-15,5.5,16.5],[8,5.5,24]],huge_destroyer:[[-1.2,-.5,14],[-14,6,13.5],[9,6.5,15]],devour:[[-1.4,0,12.5],[-13,6,11],[11,7,13]],severed:[[-1.4,-7,6],[-6,-7,5],[3,-7,5]]},ce={MAX_HEADS:3,ACQ_D2:512*512,KEEP_D2:256*256,HELP_D2:32400,LOCK_YAW:85,LOCK_YAW_SEVERED:22,PITCH_CLAMP:65,PITCH_UP_SEVERED:-6,PITCH_DOWN_SEVERED:78,IDLE_PITCH:55,IDLE_SWAY:35,IDLE_SWAY_SEVERED:14,IDLE_PERIOD:160,ROT_SMOOTH:.25,POS_SMOOTH_MAIN:.22,POS_SMOOTH_SIDE:.18,POS_SNAP_D2:36,POS_EPS_D2:2e-4,MAIN_CATCHUP_DIST:1.75,CARRIER_ROT_SMOOTH_MAIN:.35,CARRIER_ROT_SMOOTH_SIDE:.1,MAIN_YAW_SNAP_DEG:14},Nr=new Map,Ro=new Map,oa=new Map,ia=new Map,Oc=new Map,wn=-1,Po=-1,gt=e=>{try{return typeof e?.isValid=="function"?e.isValid():!!e?.isValid}catch{return!1}},No=(e,t)=>{let r=e.x-t.x,n=e.y-t.y,o=e.z-t.z;return r*r+n*n+o*o},Or=e=>(e%=360,e>180?e-=360:e<-180&&(e+=360),e),na=(e,t,r)=>e<t?t:e>r?r:e,aa=(e,t,r)=>e+(t-e)*r,sa=(e,t,r)=>Or(e+Or(t-e)*r),$c=(e,t)=>({x:e.y*t.z-e.z*t.y,y:e.z*t.x-e.x*t.z,z:e.x*t.y-e.y*t.x}),Lc=e=>{let t=Math.hypot(e.x,e.y,e.z)||1;return{x:e.x/t,y:e.y/t,z:e.z/t}};function bt(e,t){if(!gt(e)||!t)return!1;let r=[];try{r=e.getTags?.()??[]}catch{r=[]}for(let n=0;n<r.length;n++)if(r[n]===t)return!0;return!1}function G_(e,t){try{let r=e.getComponent("minecraft:type_family");return!!r&&r.hasTypeFamily(t)}catch{return!1}}function q_(e){let t=e.y*Math.PI/180,r=e.x*Math.PI/180,n=Math.cos(r),o=Math.sin(r),i=Math.cos(t),s={x:-Math.sin(t)*n,y:-o,z:i*n},c=Math.abs(s.y)>.99?{x:0,y:0,z:1}:{x:0,y:1,z:0},l=Lc($c(c,s)),u=Lc($c(s,l));return{f:s,u,l:{x:-l.x,y:-l.y,z:-l.z}}}function Y_(e,t,r){let n=q_(t);return{x:e.x+n.l.x*r[0]+n.u.x*r[1]+n.f.x*r[2],y:e.y+n.l.y*r[0]+n.u.y*r[1]+n.f.y*r[2],z:e.z+n.l.z*r[0]+n.u.z*r[1]+n.f.z*r[2]}}function $r(e){return!gt(e)||e.typeId!=="minecraft:ender_dragon"?"":bt(e,"s_l")?"s_l":bt(e,"s_r")?"s_r":G_(e,"main_wither_storm")?"main":""}function X_(e){if(bt(e,"s_l"))return"severed_left";if(bt(e,"s_r"))return"severed_right";try{return e.getProperty("decayed:storm_phases")}catch{return"phase4"}}var K_=e=>e==="severed_left"||e==="severed_right";function j_(e){return e==="phase5"||e==="phase5_5"?Co.huge_destroyer:e==="phase_devour"?Co.devour:e==="severed_left"||e==="severed_right"?Co.severed:Co.destroyer}function Fc(e,t){let r=t?k.s_l2||[]:k.s_r2||[],n=null,o=1/0;for(let s of r){if(!gt(s)||s.dimension.id!==e.dimension.id)continue;let c=No(s.location,e.location);c<o&&(o=c,n=s)}if(n&&o<=ce.HELP_D2)return n;let i=[];try{i=e.dimension.getEntities({type:"decayed:direction_helper",location:e.location,maxDistance:200})}catch{return null}let a=t?"s_l":"s_r";n=null,o=1/0;for(let s of i){if(!gt(s)||!bt(s,a)&&s.nameTag!==a)continue;let c=No(s.location,e.location);c<o&&(o=c,n=s)}return n&&o<=ce.HELP_D2?n:null}function Z_(e,t){let r=$r(e);return r==="s_l"||r==="s_r"?e:t==="severed_left"?Fc(e,!0)||e:t==="severed_right"&&Fc(e,!1)||e}function Vc(e){return gt(e)?e.typeId==="decayed:storm_head"?!0:bt(e,"dragon_head"):!1}function Q_(e){return!gt(e)||e.typeId!=="minecraft:ender_dragon"?!1:bt(e,"dragon_head_s_l")||bt(e,"dragon_head_s_r")}function J_(e){return bt(e,"dragon_head_s_l")?"s_l":bt(e,"dragon_head_s_r")?"s_r":"main"}function Uc(){let e=[];for(let t of k.dragons||[]){if(!gt(t)||t.typeId!=="minecraft:ender_dragon")continue;$r(t)&&e.push(t)}return e}function ey(){let e=[];for(let t of k.stormHeads||[])Vc(t)&&e.push(t);for(let t of k.dragons||[])!gt(t)||t.typeId!=="minecraft:ender_dragon"||$r(t)||(Vc(t)||Q_(t))&&e.push(t);return e}function ty(e,t){let r={main:[],s_l:[],s_r:[]},n=new Map;for(let i of t)n.set(i.id,i),r[$r(i)]?.push(i);let o=new Set(e.map(i=>i.id));for(let i of[...Nr.keys()])o.has(i)||(Nr.delete(i),Ro.delete(i),oa.delete(i),ia.delete(i));for(let i of e){let a=J_(i),s=r[a]||[],c=Nr.get(i.id),l=c?n.get(c):null;if(l&&($r(l)!==a||i.dimension.id!==l.dimension.id||No(i.location,l.location)>ce.KEEP_D2)&&(l=null),!l){let u=null,m=1/0;for(let h of s){if(i.dimension.id!==h.dimension.id)continue;let _=No(i.location,h.location);_<m&&(m=_,u=h)}u&&m<=ce.ACQ_D2?Nr.set(i.id,u.id):Nr.delete(i.id)}}}function Hc(e){let t=2166136261;for(let r=0;r<e.length;r++)t^=e.charCodeAt(r),t=Math.imul(t,16777619);return t>>>0}function ry(e,t,r){let n=Oc.get(e);if(!n)return n={x:t.x,y:t.y},Oc.set(e,n),n;let o=r?ce.CARRIER_ROT_SMOOTH_SIDE:ce.CARRIER_ROT_SMOOTH_MAIN;return!r&&Math.abs(Or(t.y-n.y))>=ce.MAIN_YAW_SNAP_DEG?(n.y=t.y,n.x=t.x,n):(n.y=sa(n.y,t.y,o),n.x=aa(n.x,t.x,o),n)}function ny(e,t,r){let n=oa.get(e);if(!n)return n={x:t.x,y:t.y,z:t.z},oa.set(e,n),{p:n,snap:!0};let o=t.x-n.x,i=t.y-n.y,a=t.z-n.z,s=o*o+i*i+a*a;if(s>ce.POS_SNAP_D2)return n.x=t.x,n.y=t.y,n.z=t.z,{p:n,snap:!0};if(s<ce.POS_EPS_D2)return{p:n,snap:!1};if(!r){let l=Math.sqrt(s);if(l>=ce.MAIN_CATCHUP_DIST)return n.x=t.x,n.y=t.y,n.z=t.z,{p:n,snap:!0};let u=ce.POS_SMOOTH_MAIN,m=l/ce.MAIN_CATCHUP_DIST;return u=u+(1-u)*(m*m),n.x+=o*u,n.y+=i*u,n.z+=a*u,{p:n,snap:!1}}let c=ce.POS_SMOOTH_SIDE;return n.x+=o*c,n.y+=i*c,n.z+=a*c,{p:n,snap:!1}}function oy(e,t,r,n,o){let i=r?ce.LOCK_YAW_SEVERED:ce.LOCK_YAW,a=r?ce.IDLE_SWAY_SEVERED:ce.IDLE_SWAY,s=ia.get(e);if(s||(s={y:0,x:0,ty:0,tx:0,until:0},ia.set(e,s)),n>=s.until){let x=Hc(e+"|"+n),w=(x&65535)/65535,S=(x>>>16&65535)/65535;s.ty=(w*2-1)*a*.55,s.tx=(S*2-1)*(r?2:2.8),s.until=n+50+(x>>>24&63)}s.y=sa(s.y,s.ty,.06),s.x=aa(s.x,s.tx,.06);let c=Hc(e),l=ce.IDLE_PERIOD+(c>>>28&15)-7,u=l*.63|0,m=l*1.71|0,h=(n+c%l)*Math.PI*2/l,_=(n+c*3%u)*Math.PI*2/u,g=(n+c*7%m)*Math.PI*2/m,b=Or(t+Math.sin(h)*a*.55+Math.sin(_)*a*.25+s.y),p=ce.IDLE_PITCH+Math.sin(g)*(r?1.1:1.7)+s.x,v=Or(b-t);v=na(v,-i,i),b=Or(t+v),p=r?na(p,ce.PITCH_UP_SEVERED,ce.PITCH_DOWN_SEVERED):na(p,-ce.PITCH_CLAMP,ce.PITCH_CLAMP);let y=Ro.get(e)||{y:b,x:p};return o?(y.y=b,y.x=p,Ro.set(e,y),{x:y.x,y:y.y}):(y.y=sa(y.y,b,ce.ROT_SMOOTH),y.x=aa(y.x,p,ce.ROT_SMOOTH),Ro.set(e,y),{x:y.x,y:y.y})}function iy(){let e=Uc();if(!e.length){sy(),Wc();return}let t=ey();if(!t.length)return;ty(t,e);let r=new Map(t.map(i=>[i.id,i])),n=new Map;for(let[i,a]of Nr){if(!r.get(i))continue;let c=n.get(a);c||n.set(a,c=[]),c.push(i)}let o=kn.currentTick;for(let i of e){let a=i.id,s=X_(i),c=K_(s),l=Z_(i,s);if(!gt(l)||l.dimension.id!==i.dimension.id)continue;let u={x:0,y:0};try{u=i.getRotation()}catch{}let m=$r(i)!=="main",h=ry(a,u,m),_=l.location,g=u.y,b=(n.get(a)||[]).slice().sort();if(!b.length)continue;let p=j_(s),v=Math.min(ce.MAX_HEADS,p.length,b.length);for(let y=0;y<v;y++){let x=b[y],w=r.get(x);if(!w||!gt(w)||w.dimension.id!==i.dimension.id)continue;let S=Y_(_,h,p[y]),M=ny(x,S,m),C=oy(x,g,c,o,M.snap);try{w.teleport(M.p,{dimension:i.dimension,checkForBlocks:!1,keepVelocity:!1,rotation:C})}catch{}}}}function ay(){wn===-1&&(wn=kn.runInterval(iy,1))}function sy(){wn!==-1&&(kn.clearRun(wn),wn=-1)}function Wc(){Po===-1&&(Po=kn.runInterval(()=>{Uc().length&&(kn.clearRun(Po),Po=-1,ay())},1))}Wc();import{system as Zt}from"@minecraft/server";var cy="decayed:tentacle_attack",el="decayed:shockwave",pa="decayed:attack_tentacle",ca="decayed:tentacle_attack_disable",Lo=new Map,Oo=new Map,la=new Map,Gc=new Map,da=new Map,ua=new Map,qc=new Map,Yc=e=>e<0?-e:e,ly=(e,t,r)=>e<t?t:e>r?r:e,Lr=e=>e*e,dy=(e,t)=>{let r=typeof e=="number"?e:Number(e);return Number.isFinite(r)?r:t},Oe=(e,t,r=-1e9,n=1e9)=>ly(dy(d.get(e,t),t),r,n),Ce=(e,t,r=-1e9,n=1e9)=>Math.floor(Oe(e,t,r,n)),$o=(e,t)=>{let r=d.get(e,t);return typeof r=="boolean"?r:typeof r=="number"?r!==0:typeof r=="string"?r.toLowerCase()==="true":t},uy=(e,t)=>{let r=d.get(e,t);return typeof r=="string"&&r.length?r:t},K={check_interval:6,player_outer_radius:60,player_inner_radius:15,player_inner_below_radius:2,allow_mobs:!1,mob_outer_radius:70,mob_inner_radius:18,max_below_hard:40,max_above:60,below_bias_start:4,below_bias_strong:10,shockwave_ring_radius:22,reset_ticks:80,cooldown_a12:80,cooldown_a_other:120,cooldown_b:300,cooldown_cmd:200,max_repeat:2,near_player_nudge:2.5,cmd_max_y_offset:-1.2,cmd_spawn_attack_tentacle:!0,cmd_attack_tentacle_event:"small",cmd_min_mark:20,big_phase_attack_tentacle:!0,big_phase_close_radius:46,big_phase_tentacle_cooldown:300,a_variant_min:1,a_variant_max:5,b_variant_min:7,b_variant_max:12,siege_selfdefense_radius:10,expl_aggressive:2,expl_defensive:4,expl_siege:3,expl_breaks_blocks:!0},I={...K,r2:{}};function tl(){I.check_interval=Ce("tentacles.check_interval",K.check_interval,1,80),I.player_outer_radius=Oe("tentacles.player_outer_radius",K.player_outer_radius,8,500),I.player_inner_radius=Oe("tentacles.player_inner_radius",K.player_inner_radius,0,200),I.player_inner_below_radius=Oe("tentacles.player_inner_below_radius",K.player_inner_below_radius,0,200),I.allow_mobs=$o("tentacles.allow_mobs",K.allow_mobs),I.mob_outer_radius=Oe("tentacles.mob_outer_radius",K.mob_outer_radius,4,400),I.mob_inner_radius=Oe("tentacles.mob_inner_radius",K.mob_inner_radius,0,200),I.max_below_hard=Oe("tentacles.max_below_hard",K.max_below_hard,8,600),I.max_above=Oe("tentacles.max_above",K.max_above,8,600),I.below_bias_start=Oe("tentacles.below_bias_start",K.below_bias_start,0,200),I.below_bias_strong=Oe("tentacles.below_bias_strong",K.below_bias_strong,0,300),I.shockwave_ring_radius=Oe("tentacles.shockwave_ring_radius",K.shockwave_ring_radius,2,120),I.reset_ticks=Ce("tentacles.reset_ticks",K.reset_ticks,1,4e3),I.cooldown_a12=Ce("tentacles.cooldown_a12",K.cooldown_a12,0,4e3),I.cooldown_a_other=Ce("tentacles.cooldown_a_other",K.cooldown_a_other,0,4e3),I.cooldown_b=Ce("tentacles.cooldown_b",K.cooldown_b,0,8e3),I.cooldown_cmd=Ce("tentacles.cooldown_cmd",K.cooldown_cmd,0,8e3),I.max_repeat=Ce("tentacles.max_repeat",K.max_repeat,1,10),I.near_player_nudge=Oe("tentacles.near_player_nudge",K.near_player_nudge,0,30),I.cmd_max_y_offset=Oe("tentacles.cmd_max_y_offset",K.cmd_max_y_offset,-60,20),I.cmd_spawn_attack_tentacle=$o("tentacles.cmd_spawn_attack_tentacle",K.cmd_spawn_attack_tentacle),I.cmd_attack_tentacle_event=uy("tentacles.cmd_attack_tentacle_event",K.cmd_attack_tentacle_event),I.cmd_min_mark=Ce("tentacles.cmd_min_mark",K.cmd_min_mark,0,200),I.big_phase_attack_tentacle=$o("tentacles.big_phase_attack_tentacle",K.big_phase_attack_tentacle),I.big_phase_close_radius=Oe("tentacles.big_phase_close_radius",K.big_phase_close_radius,2,100),I.big_phase_tentacle_cooldown=Ce("tentacles.big_phase_tentacle_cooldown",K.big_phase_tentacle_cooldown,20,8e3),I.a_variant_min=Ce("tentacles.a_variant_min",K.a_variant_min,0,100),I.a_variant_max=Ce("tentacles.a_variant_max",K.a_variant_max,0,100),I.b_variant_min=Ce("tentacles.b_variant_min",K.b_variant_min,0,100),I.b_variant_max=Ce("tentacles.b_variant_max",K.b_variant_max,0,100),I.siege_selfdefense_radius=Oe("tentacles.siege_selfdefense_radius",K.siege_selfdefense_radius,1,80),I.expl_aggressive=Ce("tentacles.expl_aggressive",K.expl_aggressive,0,12),I.expl_defensive=Ce("tentacles.expl_defensive",K.expl_defensive,0,12),I.expl_siege=Ce("tentacles.expl_siege",K.expl_siege,0,12),I.expl_breaks_blocks=$o("tentacles.expl_breaks_blocks",K.expl_breaks_blocks),I.r2.po=Lr(I.player_outer_radius),I.r2.pi=Lr(I.player_inner_radius),I.r2.pib=Lr(I.player_inner_below_radius),I.r2.mo=Lr(I.mob_outer_radius),I.r2.mi=Lr(I.mob_inner_radius),I.r2.siege=Lr(I.siege_selfdefense_radius)}tl();Zt.runInterval(tl,40);var rl=e=>e*(Math.PI/180);function my(e){try{let t=e.getRotation?.();if(t&&typeof t.y=="number")return rl(t.y)}catch{}try{let t=e.getViewDirection(),r=Math.hypot(t.x,t.z)||1;return Math.atan2(t.z/r,t.x/r)}catch{}return 0}function fy(e,t,r=0){let n=Math.cos(e),o=Math.sin(e),i=-o,a=n,s=rl((t+r)%360),c=Math.cos(s),l=Math.sin(s);return{x:n*c+i*l,z:o*c+a*l}}function hy(e,t,r,n,o,i,a,s=0){let c=fy(t,r,s);return{val:i,ev:a,c:{x:e.x+c.x*n,y:e.y,z:e.z+c.z*n},r:o,r2:o*o}}function Fo(e,t){let r=e.x-t.x,n=e.z-t.z;return r*r+n*n}function Xc(e,t){let r=e-t;return!(r<-I.max_below_hard||r>I.max_above)}function nl(e,t,r){let n=!1,o=!1;try{e.setProperty(cy,t),n=!0}catch{}if(r){try{e.triggerEvent(r),o=!0}catch{}try{e.runCommandAsync?.(`event entity @s ${r}`),o=!0}catch{}}return n||o}function _y(e){let t=e.id,r=la.get(t);if(r!==void 0)try{Zt.clearRun(r)}catch{}let n=Zt.runTimeout(()=>{try{if(e?.isValid?.()){let o=!1;if(ca){try{e.triggerEvent(ca),o=!0}catch{}try{e.runCommandAsync?.(`event entity @s ${ca}`),o=!0}catch{}}try{nl(e,0,null)&&(o=!0)}catch{}}}catch{}la.delete(t)},I.reset_ticks);la.set(t,n)}function yy(e,t,r){let n=e.x-t.x,o=e.z-t.z,i=Math.hypot(n,o),a=Math.max(.5,r-.7),s=1,c=0,l=i;if(i>1e-4)s=n/i,c=o/i;else{let m=Math.random()*Math.PI*2;s=Math.cos(m),c=Math.sin(m),l=0}let u=Math.min(a,Math.max(.5,l-I.near_player_nudge));return u<.75&&(u=Math.min(.75,a)),{x:t.x+s*u,y:e.y,z:t.z+c*u}}function ma(e){try{return!e?.isValid?.()||e.typeId!=="minecraft:ender_dragon"?!1:(e.getComponent("minecraft:skin_id")?.value??0)===1}catch{return!1}}function py(e){try{return e.getComponent("minecraft:variant")?.value??0}catch{return 0}}function fa(e){try{return e.getComponent("minecraft:mark_variant")?.value??0}catch{return 0}}function _a(e,t){let r=`${e.id}_${t.id}`,n=Zt.currentTick,o=Lo.get(r);if(o&&n-o.t<10&&!o.o)return null;try{let i=t.location,a={x:e.location.x,y:e.location.y+2,z:e.location.z},s=i.x-a.x,c=i.y-a.y,l=i.z-a.z,u=Math.sqrt(s*s+c*c+l*l);if(u>=1){let m={x:s/u,y:c/u,z:l/u},h=e.dimension.getBlockFromRay(a,m,{maxDistance:u,includeLiquidBlocks:!1,includePassableBlocks:!1});return Lo.set(r,{t:n,o:!!h}),h}}catch{}return Lo.set(r,{t:n,o:!1}),null}function gy(e,t){if(I.cmd_spawn_attack_tentacle)try{let r=e.spawnEntity(pa,t);if(r?.isValid?.())try{r.triggerEvent(I.cmd_attack_tentacle_event)}catch{}}catch{}}function by(e){let t=[],r=e.location,n=e.dimension?.id,o=k.players||[];for(let i of o){if(!i?.isValid?.()||i.dimension?.id!==n)continue;let a=i.location;if(!Xc(a.y,r.y))continue;let s=Fo(a,r),c=a.y-r.y;s>I.r2.po||(c<-1?s<I.r2.pib:s<I.r2.pi)||t.push({e:i,loc:a,isP:!0,dy:c,r2:s})}if(I.allow_mobs){let i=[];try{i=e.dimension.getEntities({location:r,maxDistance:I.mob_outer_radius,excludeTypes:["minecraft:ender_dragon",el]})}catch{}for(let a of i){if(!a?.isValid?.()||a.typeId==="item")continue;let s=a.location;if(!Xc(s.y,r.y))continue;let c=Fo(s,r),l=s.y-r.y;c>I.r2.mo||(l<-1,!(c<I.r2.mi)&&t.push({e:a,loc:s,isP:!1,dy:l,r2:c}))}}return t}var vy=0,ha=26,Kc=25,jc=14,Zc=90,xy=[{deg:45,r:ha,val:5,ev:"decayed:tentacle_attack_a5"},{deg:315,r:ha,val:3,ev:"decayed:tentacle_attack_a3"},{deg:270,r:ha,val:4,ev:"decayed:tentacle_attack_a4"},{deg:135,r:Kc,val:1,ev:"decayed:tentacle_attack_a1"},{deg:225,r:Kc,val:2,ev:"decayed:tentacle_attack_a2"}],wy=[{deg:135,r:Zc,val:6,ev:"decayed:tentacle_attack_b1"},{deg:225,r:Zc,val:7,ev:"decayed:tentacle_attack_b2"}],Qc=8,ky=4,Sy=180,Iy=160;function ya(e,t,r,n){if(!e||!t||!r)return;let o=r.x-t.x,i=r.y-t.y,a=r.z-t.z,s=Math.sqrt(o*o+i*i+a*a);if(s<.1)return;let c=o/s,l=i/s,u=a/s,m=1.5,h=Math.min(8,Math.floor(s/m)),_=t.x,g=t.y,b=t.z,p=0,v=Zt.runInterval(()=>{if(p>=h){Zt.clearRun(v);return}_+=c*m,g+=l*m,b+=u*m;try{e.createExplosion({x:_,y:g,z:b},3,{breaksBlocks:!0,source:n})}catch{}p++},2)}function Jc(e,t){let r=e.id,n=da.get(r)||0;if(t<n)return;let o=k.players||[];if(!o.length)return;let i=e.location,a=e.dimension?.id;for(let s of o){if(!s?.isValid?.()||s.dimension?.id!==a)continue;let c=s.location;if(Yc(c.x-i.x)>Qc||Yc(c.z-i.z)>Qc)continue;let l=c.y-i.y;if(l>-ky||l<-Sy)continue;let u=_a(e,s);if(u){if(u.block){ya(e.dimension,u.block.location,s.location,e),da.set(r,t+40);return}continue}let m={x:c.x,y:c.y,z:c.z};try{e.dimension.spawnEntity(pa,m)}catch{}try{e.dimension.createExplosion(m,2,{breaksBlocks:!1,source:e})}catch{}da.set(r,t+Iy);return}}Zt.runInterval(()=>{let e=Zt.currentTick;e%100===0&&Lo.clear();let t=k.dragons||[],r=k.commandedWithers||[],n=k.players||[];if(!(!t.length&&!r.length||!n.length)&&e%I.check_interval===0){for(let o of t)ma(o)&&Jc(o,e);for(let o of r)o?.isValid?.()&&fa(o)>Math.max(23,I.cmd_min_mark-1)&&Jc(o,e);for(let o of r){if(!o?.isValid?.())continue;let i=fa(o);if(i<I.cmd_min_mark||i<30)continue;let a=o.id,s=ua.get(a)||0;if(e<s)continue;let c=(o.getDynamicProperty("q_last_action")??0)|0,l=I.cooldown_cmd,u=c===0?Math.max(20,Math.floor(l*.5)):c===1?l:Math.floor(l*1.5),m=c===0?15:c===1?10:I.siege_selfdefense_radius,h=m*m,_=o.location,g=o.dimension?.id,b=null,p=1e30,v=null,y=1e30,x=null;for(let w of k.players||[]){if(!w?.isValid?.()||w.dimension?.id!==g)continue;let S=w.location,M=S.y-_.y;if(M<-I.max_below_hard||M>I.max_above)continue;let C=Fo(S,_);if(C>h)continue;let $=_a(o,w);$?C<y&&(y=C,v=w,x=$):C<p&&(p=C,b=w)}if(b){let w={...b.location},S=_.y+I.cmd_max_y_offset;w.y>S&&(w.y=S),gy(o.dimension,w);try{let M=c===0?I.expl_aggressive:c===1?I.expl_defensive:I.expl_siege;M>0&&o.dimension.createExplosion(w,M,{breaksBlocks:I.expl_breaks_blocks,source:o})}catch{}ua.set(a,e+u)}else x&&x.block&&v&&(ya(o.dimension,x.block.location,v.location,o),ua.set(a,e+30))}if(I.big_phase_attack_tentacle){let o=[...t,...r];for(let i of o){if(!i?.isValid?.()||i.typeId==="minecraft:ender_dragon"&&!ma(i)||i.typeId!=="minecraft:ender_dragon"&&fa(i)<I.cmd_min_mark)continue;let a=i.id,s=qc.get(a)||0;if(e<s)continue;let c=i.location,l=i.dimension?.id,u=!1;for(let m of n){if(!m?.isValid?.()||m.dimension?.id!==l)continue;let h=m.location,_=h.x-c.x,g=h.z-c.z,b=_*_+g*g,p=I.big_phase_close_radius*I.big_phase_close_radius;if(b<p){u=!0;break}}if(u){try{let m=i.dimension.spawnEntity(pa,c);if(m?.isValid?.())try{m.triggerEvent("decayed:tentacle_attack_a1")}catch{}}catch{}try{i.dimension.createExplosion(c,3,{breaksBlocks:I.expl_breaks_blocks,source:i})}catch{}qc.set(a,e+I.big_phase_tentacle_cooldown)}}}for(let o of t){if(!ma(o))continue;let i=py(o),a=i>=I.a_variant_min&&i<=I.a_variant_max,s=i>=I.b_variant_min&&i<=I.b_variant_max;if(!a&&!s)continue;let c=o.id,l=o.location,u=my(o),m=(o.getDynamicProperty("q_last_action")??0)|0,h=m===2,_=I.shockwave_ring_radius,g=I.shockwave_ring_radius*1.75,b=s?wy:xy,p=new Array(b.length);for(let E=0;E<b.length;E++){let F=b[E];p[E]=hy(l,u,F.deg,s?g:_,F.r,F.val,F.ev,vy)}let v=by(o),y=null,x=-1,w=1e30,S=-1,M=1e30,C=null,$=1e30,V=null,R=Gc.get(c)||{last:-1,streak:0};for(let E of v){let F=E.e,H=null;if(E.isP&&(H=_a(o,F)),h&&E.r2>I.r2.siege)continue;let ye=E.dy<-I.below_bias_start,Ge=E.dy<-I.below_bias_strong;for(let Le=0;Le<p.length;Le++){let ae=p[Le];if(!s){let X=ae.val===1||ae.val===2,fe=ae.val===3||ae.val===4||ae.val===5;if(E.dy<-I.below_bias_start&&!X||E.dy>=-I.below_bias_start&&!fe)continue}let z=Oo.get(c);if((!z||typeof z.get!="function")&&(z=new Map,Oo.set(c,z)),e<(z.get(ae.val)||0))continue;let N=ae.r2;if(!s&&ye&&(ae.val===1||ae.val===2)){let X=ae.r+(Ge?jc*1.35:jc);N=X*X}let J=E.loc.x-ae.c.x,se=E.loc.z-ae.c.z,L=J*J+se*se;if(L>N)continue;let j=L+E.r2*.15;!s&&ye&&(ae.val===1||ae.val===2)&&(j*=Ge?.18:.25),H?j<$&&($=j,C=H,V=F):(j<w&&(w=j,y=F,x=Le),ae.val!==R.last&&j<M&&(M=j,S=Le))}}if((!y||x<0)&&C&&C.block&&V){ya(o.dimension,C.block.location,V.location,o);continue}if(!y||x<0)continue;let Z=x,Y=p[Z].val;if(R.last===Y&&R.streak>=I.max_repeat)if(S>=0)Z=S,Y=p[Z].val;else{let E=-1,F=1e30;for(let H=0;H<p.length;H++)if(p[H].val!==R.last&&y){let ye=p[H],Ge=y.location.x-ye.c.x,Le=y.location.z-ye.c.z,z=Ge*Ge+Le*Le+Fo(y.location,o.location)*.15;z<F&&(F=z,E=H)}E>=0&&(Z=E,Y=p[Z].val)}let q=p[Z];nl(o,Y,q.ev);try{let E=yy(y.location,q.c,q.r);o.dimension.spawnEntity(el,E);let F=m===0?I.expl_aggressive:m===1?I.expl_defensive:I.expl_siege;F>0&&o.dimension.createExplosion(E,F,{breaksBlocks:I.expl_breaks_blocks,source:o})}catch{}_y(o),R.last===Y?R.streak++:(R.last=Y,R.streak=1),Gc.set(c,R);let ne=s?I.cooldown_b:Y===1||Y===2?I.cooldown_a12:I.cooldown_a_other,D=Oo.get(c);(!D||typeof D.get!="function")&&(D=new Map,Oo.set(c,D)),D.set(Y,e+ne)}}},1);import{system as ol,world as My,GameMode as il,BlockPermutation as Ey}from"@minecraft/server";var Ay="decayed:formidibomb",By="decayed:primed_formidibomb",Ty="decayed:formidi_explosion",Dy=Ey.resolve("minecraft:air"),lr={checkInterval:20,radius:6,yRange:4,survivalRequireTable:!0,survivalRemoveTable:!0,nonSurvivalExplosionOnBreak:!0,nonSurvivalDurabilityPerCheck:1};function zy(e,t,r=1){try{let i=100/((e.getComponent("enchantable")?.getEnchantment("unbreaking")?.level??0)+1),a=Math.random()*100;if(i<a)return e;let s=e.getComponent("durability");if(!s)return e;try{return s.damage+=r,e}catch{try{t.dimension.playSound("random.break",t.location)}catch{}return null}}catch{return e}}function Cy(e){try{return e.getComponent("inventory")?.container??null}catch{return null}}function Py(e,t,r){let n=e.dimension;if(!n)return null;let o=e.location,i=Math.floor(o.x),a=Math.floor(o.y),s=Math.floor(o.z),c=null,l=1/0;for(let u=-t;u<=t;u++)for(let m=-r;m<=r;m++)for(let h=-t;h<=t;h++){let _={x:i+u,y:a+m,z:s+h},g;try{g=n.getBlock(_)}catch{continue}if(!g||g.typeId!=="minecraft:crafting_table"&&g.typeId!=="decayed:storymode_crafting_table")continue;let b=u*u+m*m+h*h;b<l&&(l=b,c={block:g,location:g.location})}return c}function Ry(e){return e===il.survival||e===il.Survival||e==="survival"}function Ny(e){let t=e.dimension;if(!t)return;let r=Math.max(1,Math.floor(d.get("formidibomb.crafting_table_radius",lr.radius))),n=Math.max(0,Math.floor(d.get("formidibomb.crafting_table_y_range",lr.yRange))),o=d.get("formidibomb.survival.require_table",lr.survivalRequireTable)===!0,i=d.get("formidibomb.survival.remove_table",lr.survivalRemoveTable)!==!1,a=d.get("formidibomb.non_survival.spawn_explosion_on_break",lr.nonSurvivalExplosionOnBreak)!==!1,s=Math.max(0,Math.floor(d.get("formidibomb.non_survival.durability_per_check",lr.nonSurvivalDurabilityPerCheck))),c;try{c=e.getGameMode()}catch{c=void 0}let l=Cy(e);if(!l)return;let u=Ry(c),m=l.size??0;for(let h=0;h<m;h++){let _=l.getItem(h);if(!_||_.typeId!==Ay)continue;if(u){let b=Py(e,r,n);if(!b&&o)continue;let p,v=null;if(b){v=b.block;let y=b.location;p={x:y.x+.5,y:y.y,z:y.z+.5}}else{let y=e.location;p={x:Math.floor(y.x)+.5,y:Math.floor(y.y),z:Math.floor(y.z)+.5}}try{t.spawnEntity(By,p)}catch{continue}if(v&&i)try{v.setPermutation(Dy)}catch{}if((_.amount??1)>1){_.amount-=1;try{l.setItem(h,_)}catch{}}else try{l.setItem(h,void 0)}catch{try{l.setItem(h,null)}catch{}}continue}let g=zy(_,e,s);if(g)try{l.setItem(h,g)}catch{}else{if(a)try{t.spawnEntity(Ty,{x:e.location.x,y:e.location.y,z:e.location.z})}catch{}try{l.setItem(h,void 0)}catch{try{l.setItem(h,null)}catch{}}}}}var al=0;ol.runInterval(()=>{let e=ol.currentTick,t=Math.max(1,Math.floor(d.get("formidibomb.check_interval",lr.checkInterval)));if(!(e<al)){al=e+t;for(let r of My.getPlayers())!r||!r.isValid?.()||Ny(r)}},1);import{system as Oy,BlockPermutation as $y}from"@minecraft/server";var Ly=$y.resolve("minecraft:air"),st=(e,t,r)=>e<t?t:e>r?r:e,me=(e,t)=>{let r=d.get(e,t),n=typeof r=="number"?r:Number(r);return Number.isFinite(n)?n:t},dr=(e,t)=>Math.floor(me(e,t)),at=(e,t)=>d.get(e,t)!==!1,sl=(e,t)=>e+(Math.random()*(t-e+1)|0),U={enabled:!0,overworldOnly:!0,tick:6,scanStep:2,scanStartOffset:-10,worldMinY:-64,maxRadius:28,attemptsPerBite:20,blobSkipChance:.25,particle:{enabled:!0,id:"decayed:storm_cluster_fake",chance:.25},filters:{eatObsidian:!1,eatLiquids:!1,eatBedrock:!1,eatCmdBlocks:!1,eatBarrier:!1,eatStructureBlocks:!1},groups:{classic:{radius:14,maxBites:4,columnHeight:3,scanDepth:40,blobRadius:1},huge:{radius:21,maxBites:6,columnHeight:3,scanDepth:48,blobRadius:2},devour:{radius:28,maxBites:8,columnHeight:3,scanDepth:56,blobRadius:2}},ai:{enabled:!0,aggressive:{bitesMult:1.3},defensive:{bitesMult:.5},siege:{radiusMult:1.5,bitesMult:1.5,blobAdd:1},useStormAI:!0,alertnessRadiusScale:0,alertnessBitesScale:0}},Fy=()=>({enabled:at("stormBehavior.destruction.enabled",U.enabled),overworldOnly:at("stormBehavior.destruction.overworld_only",U.overworldOnly),tick:st(dr("stormBehavior.destruction.tick_interval",U.tick),1,80),scanStep:st(dr("stormBehavior.destruction.scan_step",U.scanStep),1,16),scanStartOffset:st(dr("stormBehavior.destruction.scan_start_offset",U.scanStartOffset),-64,64),worldMinY:st(dr("stormBehavior.destruction.world_min_y",U.worldMinY),-128,0),maxRadius:st(dr("stormBehavior.destruction.max_radius",U.maxRadius),4,64),attemptsPerBite:st(dr("stormBehavior.destruction.attempts_per_bite",U.attemptsPerBite),1,80),blobSkipChance:st(me("stormBehavior.destruction.blob_skip_chance",U.blobSkipChance),0,1),particle:{enabled:at("stormBehavior.destruction.particle.enabled",U.particle.enabled),id:String(d.get("stormBehavior.destruction.particle.id",U.particle.id)??U.particle.id),chance:st(me("stormBehavior.destruction.particle.chance",U.particle.chance),0,1)},filters:{eatObsidian:at("stormBehavior.destruction.filters.eat_obsidian",U.filters.eatObsidian),eatLiquids:at("stormBehavior.destruction.filters.eat_liquids",U.filters.eatLiquids),eatBedrock:at("stormBehavior.destruction.filters.eat_bedrock",U.filters.eatBedrock),eatCmdBlocks:at("stormBehavior.destruction.filters.eat_command_blocks",U.filters.eatCmdBlocks),eatBarrier:at("stormBehavior.destruction.filters.eat_barrier",U.filters.eatBarrier),eatStructureBlocks:at("stormBehavior.destruction.filters.eat_structure_blocks",U.filters.eatStructureBlocks)},groups:{classic:{radius:me("stormBehavior.destruction.groups.classic.radius",U.groups.classic.radius),maxBites:me("stormBehavior.destruction.groups.classic.max_bites",U.groups.classic.maxBites),columnHeight:me("stormBehavior.destruction.groups.classic.column_height",U.groups.classic.columnHeight),scanDepth:me("stormBehavior.destruction.groups.classic.scan_depth",U.groups.classic.scanDepth),blobRadius:me("stormBehavior.destruction.groups.classic.blob_radius",U.groups.classic.blobRadius)},huge:{radius:me("stormBehavior.destruction.groups.huge.radius",U.groups.huge.radius),maxBites:me("stormBehavior.destruction.groups.huge.max_bites",U.groups.huge.maxBites),columnHeight:me("stormBehavior.destruction.groups.huge.column_height",U.groups.huge.columnHeight),scanDepth:me("stormBehavior.destruction.groups.huge.scan_depth",U.groups.huge.scanDepth),blobRadius:me("stormBehavior.destruction.groups.huge.blob_radius",U.groups.huge.blobRadius)},devour:{radius:me("stormBehavior.destruction.groups.devour.radius",U.groups.devour.radius),maxBites:me("stormBehavior.destruction.groups.devour.max_bites",U.groups.devour.maxBites),columnHeight:me("stormBehavior.destruction.groups.devour.column_height",U.groups.devour.columnHeight),scanDepth:me("stormBehavior.destruction.groups.devour.scan_depth",U.groups.devour.scanDepth),blobRadius:me("stormBehavior.destruction.groups.devour.blob_radius",U.groups.devour.blobRadius)}},ai:{enabled:at("stormBehavior.destruction.ai.enabled",U.ai.enabled),aggressive:{bitesMult:me("stormBehavior.destruction.ai.aggressive.bites_mult",U.ai.aggressive.bitesMult)},defensive:{bitesMult:me("stormBehavior.destruction.ai.defensive.bites_mult",U.ai.defensive.bitesMult)},siege:{radiusMult:me("stormBehavior.destruction.ai.siege.radius_mult",U.ai.siege.radiusMult),bitesMult:me("stormBehavior.destruction.ai.siege.bites_mult",U.ai.siege.bitesMult),blobAdd:dr("stormBehavior.destruction.ai.siege.blob_add",U.ai.siege.blobAdd)},useStormAI:at("stormBehavior.destruction.ai.use_stormai",U.ai.useStormAI),alertnessRadiusScale:st(me("stormBehavior.destruction.ai.alertness_radius_scale",U.ai.alertnessRadiusScale),0,2),alertnessBitesScale:st(me("stormBehavior.destruction.ai.alertness_bites_scale",U.ai.alertnessBitesScale),0,4)}}),cl=0,Sn=[],Vy=e=>{let t=[],r=e*e;for(let n=-e;n<=e;n++)for(let o=-e;o<=e;o++){let i=n*n+o*o;!i||i>r||t.push({dx:n,dz:o,d:i})}return t.sort((n,o)=>n.d-o.d),t},Hy=e=>{e===cl&&Sn.length||(cl=e,Sn=Vy(e))},Uy=e=>{let t=0,r=0;try{t=e.getComponent("minecraft:skin_id")?.value??0}catch{}try{r=e.getComponent("minecraft:variant")?.value??0}catch{}return t===1&&r>=1&&r<=9?"classic":t===1&&r>=10&&r<=12?"huge":t===3&&r>=16&&r<=22?"devour":null},ll=(e,t)=>{if(!e)return!1;let r=e.typeId;return!(r==="minecraft:air"||!t.eatLiquids&&(r==="minecraft:water"||r==="minecraft:lava")||!t.eatBedrock&&r==="minecraft:bedrock"||!t.eatCmdBlocks&&(r==="minecraft:command_block"||r==="decayed:command_block")||!t.eatBarrier&&r==="minecraft:barrier"||!t.eatStructureBlocks&&(r==="minecraft:structure_block"||r==="minecraft:structure_void")||!t.eatObsidian&&r==="minecraft:obsidian")};function Wy(e,t){let r=e.dimension;if(!r||t.overworldOnly&&r.id!=="minecraft:overworld")return;let n=Uy(e);if(!n)return;let o=t.groups[n];if(!o||(Hy(t.maxRadius),!Sn.length))return;let i=e.getDynamicProperty("q_last_action")??0,a=o.radius,s=o.maxBites,c=o.columnHeight,l=o.scanDepth,u=o.blobRadius;if(t.ai.enabled&&(i===2?(a*=t.ai.siege.radiusMult,s*=t.ai.siege.bitesMult,u+=t.ai.siege.blobAdd):i===0?s*=t.ai.aggressive.bitesMult:i===1&&(s*=t.ai.defensive.bitesMult),t.ai.useStormAI)){let y=de.alertness??0;t.ai.alertnessRadiusScale>0&&(a*=1+y*t.ai.alertnessRadiusScale),t.ai.alertnessBitesScale>0&&(s*=1+y*t.ai.alertnessBitesScale)}if(a=st(a,1,t.maxRadius),s=Math.max(0,Math.floor(s)),c=Math.max(1,Math.floor(c)),l=Math.max(1,Math.floor(l)),u=Math.max(0,Math.floor(u)),s<=0)return;let m=e.location,h=Math.floor(m.x),_=Math.floor(m.z),g=a*a,b=0,p=0,v=s*t.attemptsPerBite;for(;b<s&&p<v;){p++;let y=Sn[sl(0,Sn.length-1)];if(y.d>g)continue;let x=h+y.dx,w=_+y.dz,S=Math.floor(m.y+t.scanStartOffset),M=Math.max(t.worldMinY,S-l);for(let C=S;C>=M;C-=t.scanStep){let $;try{$=r.getBlock({x,y:C,z:w})}catch{continue}if($&&$.typeId!=="minecraft:air"){if(!ll($,t.filters))break;for(let V=-u;V<=u;V++)for(let R=-u;R<=u;R++){if(V*V+R*R>u*u||Math.random()<t.blobSkipChance)continue;let Z=x+V,Y=w+R,q=sl(1,c);for(let ne=0;ne>-q;ne--){let D=C+ne,E;try{E=r.getBlock({x:Z,y:D,z:Y})}catch{continue}if(!(!E||!ll(E,t.filters))){try{E.setPermutation(Ly)}catch{}if(t.particle.enabled&&t.particle.chance>0&&Math.random()<t.particle.chance)try{r.spawnParticle(t.particle.id,{x:Z+.5,y:D+.5,z:Y+.5})}catch{}}}}b++;break}}}}Oy.runInterval(()=>{let e=Fy();if(!e.enabled)return;let t=k.dragons||[];if(t.length)for(let r of t){if(!r||!r.isValid?.())continue;let n=null;try{n=r.getComponent("minecraft:type_family")}catch{}if(!n||!n.hasTypeFamily("main_wither_storm"))continue;let o=0;try{o=r.getComponent("minecraft:skin_id")?.value??0}catch{}if(!(o!==1&&o!==3))try{Wy(r,e)}catch{}}},U.tick);import{system as dl,world as Gy}from"@minecraft/server";var G={enabled:!0,tickInterval:2,terrainScanInterval:6,groundScanRadius:8,hoverPeriodTicks:70,hoverBaseAmp:1.23,hoverExtraAmp:.52,sideSwayAmp:2,liftNear:.5,liftMid:.3,liftFar:.1,dropDeep:-.5,dropMid:-.3,dropShallow:-.1,hugeBias:.35,devourBias:.35,aiEnabled:!0,aiAggressiveBias:-.1,aiDefensiveBias:.08,aiSiegeBias:.04,procLiftPerPoint:0,procLiftCap:64},Mn=12,ul=[];for(let e=-Mn;e<=Mn;e++)for(let t=-Mn;t<=Mn;t++)ul.push({dx:e,dz:t});var Uo=new Map,Vo=new Map,w1=Gy.scoreboard;var Ho=(e,t,r)=>e<t?t:e>r?r:e,Me=(e,t)=>{let r=typeof e=="number"?e:Number(e);return Number.isFinite(r)?r:t},En=(e,t)=>Math.floor(Me(e,t)),qy=()=>({enabled:d.get("flight.enabled",G.enabled)!==!1,tickInterval:Ho(En(d.get("flight.tick_interval",G.tickInterval),G.tickInterval),1,40),terrainScanInterval:Ho(En(d.get("flight.terrain_scan_interval",G.terrainScanInterval),G.terrainScanInterval),1,80),groundScanRadius:Ho(En(d.get("flight.ground_scan_radius",G.groundScanRadius),G.groundScanRadius),1,Mn),hoverPeriodTicks:Ho(En(d.get("flight.hover_period_ticks",G.hoverPeriodTicks),G.hoverPeriodTicks),10,800),hoverBaseAmp:Me(d.get("flight.hover_base_amp",G.hoverBaseAmp),G.hoverBaseAmp),hoverExtraAmp:Me(d.get("flight.hover_extra_amp",G.hoverExtraAmp),G.hoverExtraAmp),sideSwayAmp:Me(d.get("flight.side_sway_amp",G.sideSwayAmp),G.sideSwayAmp),liftNear:Me(d.get("flight.lift_near",G.liftNear),G.liftNear),liftMid:Me(d.get("flight.lift_mid",G.liftMid),G.liftMid),liftFar:Me(d.get("flight.lift_far",G.liftFar),G.liftFar),dropDeep:Me(d.get("flight.drop_deep",G.dropDeep),G.dropDeep),dropMid:Me(d.get("flight.drop_mid",G.dropMid),G.dropMid),dropShallow:Me(d.get("flight.drop_shallow",G.dropShallow),G.dropShallow),hugeBias:Me(d.get("flight.huge_bias",G.hugeBias),G.hugeBias),devourBias:Me(d.get("flight.devour_bias",G.devourBias),G.devourBias),aiEnabled:d.get("flight.ai.enabled",G.aiEnabled)!==!1,aiAggressiveBias:Me(d.get("flight.ai.aggressive_bias",G.aiAggressiveBias),G.aiAggressiveBias),aiDefensiveBias:Me(d.get("flight.ai.defensive_bias",G.aiDefensiveBias),G.aiDefensiveBias),aiSiegeBias:Me(d.get("flight.ai.siege_bias",G.aiSiegeBias),G.aiSiegeBias),procLiftPerPoint:Me(d.get("flight.proc_evolve_lift_per_point",G.procLiftPerPoint),G.procLiftPerPoint),procLiftCap:Me(d.get("flight.proc_evolve_lift_cap",G.procLiftCap),G.procLiftCap)});function In(e,t,r,n){let o=Math.floor(t.y+r),i=Math.floor(t.x),a=Math.floor(t.z);for(let s of ul){if(Math.abs(s.dx)>n||Math.abs(s.dz)>n)continue;let c;try{c=e.getBlock({x:i+s.dx,y:o,z:a+s.dz})}catch{continue}let l=c?.typeId;if(l&&l!=="minecraft:air"&&l!=="minecraft:water"&&l!=="minecraft:lava")return!0}return!1}function Yy(e,t,r,n){let o=e.location,i=n.groundScanRadius,a=In(t,o,-15,i)?n.liftNear:In(t,o,-28,i)?n.liftMid:In(t,o,-35,i)?n.liftFar:In(t,o,-55,i)?In(t,o,-48,i)?n.dropShallow:n.dropMid:n.dropDeep,s=0;try{s=e.getComponent("minecraft:variant")?.value??0}catch{}return s>=10&&s<=12?a+=n.hugeBias:s>=16&&s<=22&&(a+=n.devourBias),n.aiEnabled&&(r===0?a+=n.aiAggressiveBias:r===1?a+=n.aiDefensiveBias:r===2&&(a+=n.aiSiegeBias)),a}function Xy(e,t,r){let n=e.id,o=Uo.get(n);o||(o={lastSin:0,lastSideOffset:0},Uo.set(n,o));let i=t%r.hoverPeriodTicks/r.hoverPeriodTicks,a=i*Math.PI*2,s=Math.sin(a),c=Math.sin(a+Math.PI/2),l=0;try{l=e.getComponent("minecraft:variant")?.value??0}catch{}let u=r.hoverBaseAmp;l>8&&(u+=r.hoverExtraAmp*Math.abs(c));let m=(s-o.lastSin)*u;o.lastSin=s;let h=0;if(l>=16&&l<=22){let _=c*r.sideSwayAmp;h=_-o.lastSideOffset,o.lastSideOffset=_}else o.lastSideOffset=0;return{dY:m,dX:h}}dl.runInterval(()=>{let e=dl.currentTick,t=k.dragons||[];if(!t.length){Uo.size>128&&Uo.clear(),Vo.size>256&&Vo.clear();return}let r=qy();if(!(!r.enabled||e%r.tickInterval))for(let n of t){if(!n?.isValid?.())continue;let o=n.dimension;if(!o||o.id!=="minecraft:overworld")continue;let i;try{i=n.getComponent("minecraft:type_family")}catch{i=null}if(!i?.hasTypeFamily("main_wither_storm"))continue;let a=0;try{a=n.getComponent("minecraft:skin_id")?.value??0}catch{}if(a!==1&&a!==3)continue;let s=n.location,c=n.id,l=0;if(r.aiEnabled)try{l=En(n.getDynamicProperty("q_last_action"),0)}catch{}let u=0,m=Vo.get(c);if(!m||e-m.tick>=r.terrainScanInterval){try{u=Yy(n,o,l,r)}catch{u=0}Vo.set(c,{tick:e,deltaY:u})}else u=m.deltaY;let h=0,_=0;try{let v=Xy(n,e,r);_=v.dY,h=v.dX}catch{}let g=0;try{let v=(n.getProperty("decayed:proc_scale_y")??0)|0;v>0&&(g=v*2e-5,Number.isFinite(r.procLiftCap)&&r.procLiftCap>=0&&(g=Math.min(g,r.procLiftCap)))}catch{}let b=u+_+g,p=h;if(!(p===0&&b===0))try{n.teleport({x:s.x+p,y:s.y+b,z:s.z},{dimension:o,keepVelocity:!0})}catch{}}},1);import{system as ml,world as Ky}from"@minecraft/server";var jy=140,Zy=80,Qy=170,Jy=110,e0=300,t0=180,r0=230,n0=150,fl=1200,hl=900,_l=8600,yl=7800,o0=40,i0=4600,a0=80,s0=120,Wo=new Set,vt=new Map,Yo=new Map,Go=new Set,qo=new Map,c0=5300;function ba(e,t,r){return e<t?t:e>r?r:e}function bl(e,t,r=a0,n=s0){let o=e.y-t.y;return!(o<-r||o>n)}function vl(e,t,r,n){let o=e.x-t.x,i=e.z-t.z;return o*o/(r*r)+i*i/(n*n)<=1}function Xo(e,t,r,n){let o=e.x-t.x,i=e.z-t.z;return o*o/(r*r)+i*i/(n*n)}function pl(e,t,r,n,o,i){return Xo(e,t,o,i)>1?!1:Xo(e,t,r,n)>=1}function xl(e,t=1){let r=ba(t,0,10);try{e.runCommandAsync(`music stop ${r}`)}catch{}}function l0(e,t,r=1,n=0,o="play_once"){let i=ba(r,0,1),a=ba(n,0,10);try{e.runCommandAsync(`music play ${t} ${i} ${a} ${o}`)}catch{}}var d0=Object.freeze({commanded_intro:{track:"music.commanded_born_theme",fade:0,loop:!1},commanded:{track:"music.commanded_loop_theme",fade:0,loop:!0},classic_near:{track:"music.wither_storm_theme",fade:4,loop:!0},classic_far:{track:"music.far_wither_storm_theme",fade:3,loop:!0},extra_near:{track:"music.big_wither_storm_theme",fade:4,loop:!0},extra_far:{track:"music.tension_far_blackhole",fade:3,loop:!0},huge_near:{track:"music.huge_wither_storm_theme",fade:2,loop:!0},huge_far:{track:"music.far_huge_wither_storm_theme",fade:3,loop:!0},devour_near:{track:"music.devour_wither_storm_theme",fade:3,loop:!0},devour_far:{track:"music.far_devour_wither_storm_theme",fade:3,loop:!0},infinite_far:{track:"music.infinite_far_wither_storm_theme",fade:3,loop:!0},critical:{track:"music.critical_storm_theme",fade:3,loop:!0}}),u0=Object.freeze({blackhole:"music.tension_far_blackhole",cave:"music.tension_far_cave",night:"music.tension_far_night",twisted:"music.tension_far_twisted_order",rec_credits:"record.104_credits",rec_oots:"record.order_of_the_stone",rec_ocelot:"record.ocelot",rec_cmd:"record.command_block"});function ga(e){let t=d0[e];if(t)return t;if(!e.startsWith("tension:"))return null;let r=u0[e.slice(8)];return r?{track:r,fade:5,loop:!1}:null}function gl(e,t,r){let n=vt.get(t)??"none";if(n==="commanded_intro"&&r==="none"&&(r="commanded"),n===r)return;let o=ga(n),i=ga(r);if((!o||!i||o.track!==i.track)&&xl(e,n==="none"?0:1),r!=="none"){let a=ga(r);if(a){l0(e,a.track,1,a.fade,a.loop?"loop":"play_once"),vt.set(t,r);return}}vt.set(t,"none")}function m0(e,t){if(!t||t.length===0||e.dimension.id!=="minecraft:overworld")return!1;let r=e.location;for(let n of t){if(!n||!n.isValid?.())continue;let o=n.location;if(bl(r,o)&&vl(r,o,jy,Zy))return!0}return!1}function wl(e){try{let t=0,r=0;try{t=e.getComponent("minecraft:skin_id")?.value??0}catch{}try{r=e.getComponent("minecraft:variant")?.value??0}catch{}if(t===1&&r>=1&&r<=5)return"classic";if(t===1&&r>=6&&r<=10)return"extra";if(t===1&&r>=11)return"huge";if(t===3&&r>=16&&r<=22)return"devour"}catch{return null}return null}function f0(e,t){if(!t||t.length===0||e.dimension.id!=="minecraft:overworld")return null;let r=e.location,n=null;for(let o of t){if(!o||!o.isValid?.())continue;let i;try{i=o.getComponent("minecraft:type_family")}catch{i=null}if(!i||!i.hasTypeFamily("main_wither_storm"))continue;let a=o.location,s=r.x-a.x,c=r.z-a.z,l=s*s+c*c,u=wl(o);(n===null||l<n.distXZSq)&&(n={dragon:o,distXZSq:l,group:u})}return n}function h0(e,t){let r=f0(e,t);if(!r)return"none";let{dragon:n,group:o}=r,i=0;try{i=n.getProperty("decayed:proc_scale_x")||0}catch{}if(!n||!n.isValid?.())return"none";let a=e.location,s=n.location;if(!bl(a,s))return"none";let c=!1;try{c=n.hasTag("critical_health")}catch{}i>=5400&&(c=!0);let l=n.getDynamicProperty("q_last_action")??0;if(l===1)try{let _=n.getComponent("minecraft:health");_&&_.currentValue/_.effectiveMax<.6&&(c=!0)}catch{}if(c&&vl(a,s,r0,n0))return"critical";let u=Xo(a,s,Qy,Jy);if(Xo(a,s,e0*2,t0*2)>1)return"none";let h=u<=1?"near":"far";return l===2&&h==="near"&&(h="far"),h==="far"?c?"infinite_far":o==="classic"||o==="extra"||o==="huge"||o==="devour"?`${o}_${h}`:"infinite_far":o==="classic"||o==="extra"||o==="huge"||o==="devour"?`${o}_${h}`:"none"}function _0(e,t,r){if(e.dimension.id!=="minecraft:overworld")return{inRing:!1,stormGroup:null};let n=e.location,o=!1,i=null,a=1/0;if(r&&r.length>0)for(let s of r){if(!s||!s.isValid?.())continue;let c=s.location;pl(n,c,fl,hl,_l,yl)&&(o=!0)}if(t&&t.length>0)for(let s of t){if(!s||!s.isValid?.())continue;let c;try{c=s.getComponent("minecraft:type_family")}catch{c=null}if(!c||!c.hasTypeFamily("main_wither_storm"))continue;let l=s.location;pl(n,l,fl,hl,_l,yl)&&(o=!0);let u=n.x-l.x,m=n.z-l.z,h=u*u+m*m;h<a&&(a=h,i=wl(s))}return{inRing:o,stormGroup:i??null}}function y0(e){let t=e.reduce((n,o)=>n+o.weight,0);if(t<=0)return null;let r=Math.random()*t;for(let n of e){if(r<n.weight)return n.key;r-=n.weight}return null}function p0(e,t,r){let n=Yo.get(e)??0;if(r-n<i0||(Yo.set(e,r),Math.random()>=.4))return null;let o=3,i=3,a=3,s=3;switch(t){case"huge":o*=2;break;case"devour":i*=2;break;case"classic":a*=2;break;default:break}let c=1,u=y0([{key:"blackhole",weight:o},{key:"cave",weight:i},{key:"night",weight:a},{key:"twisted",weight:s},{key:"rec_credits",weight:c},{key:"rec_oots",weight:c},{key:"rec_ocelot",weight:c},{key:"rec_cmd",weight:c}]);return u?`tension:${u}`:null}ml.runInterval(()=>{let e=Ky.getAllPlayers(),t=k.commandedWithers||[],r=k.dragons||[],n=ml.currentTick;if(!e.length){Wo.clear(),vt.clear(),Yo.clear();return}let o=new Set;for(let i of e){if(!i||!i.isValid?.())continue;let a=i.id;if(o.add(a),!Wo.has(a)){Wo.add(a),vt.set(a,"none");try{Go.delete(a)}catch{}try{qo.delete(a)}catch{}xl(i,0)}if(i.dimension.id!=="minecraft:overworld"){(vt.get(a)??"none")!=="none"&&gl(i,a,"none");continue}let c=h0(i,r);if(c==="none"&&m0(i,t))if(!Go.has(a))c="commanded_intro",Go.add(a),qo.set(a,n);else{let l=qo.get(a)??0;n-l>=c0?c="commanded":c=vt.get(a)??"commanded_intro"}if(c==="none"){let l=_0(i,r,t),u=vt.get(a)??"none";if(u.startsWith("tension:"))c=l.inRing?u:"none";else if(l.inRing){let m=p0(a,l.stormGroup,n);m&&(c=m)}}gl(i,a,c)}for(let i of vt.keys())if(!o.has(i)){vt.delete(i),Wo.delete(i),Yo.delete(i),qo.delete(i);try{Go.delete(i)}catch{}}},o0);import{system as kl}from"@minecraft/server";var g0=20,Sl=1e4,Il=22500,va=4e4,xa=300*300,Ml=500*500,b0=700*700,v0=1200*1200,x0=360,w0=780,k0=580,S0=300,I0=1100,M0=1100,E0=1100,A0=260,B0=1300,T0=180,D0=980,El=300,Al=600,An=new Map,Bn=new Map;function z0(e){try{let t=e.getComponent("minecraft:skin_id")?.value??0,r=e.getComponent("minecraft:variant")?.value??0;if(t===1&&r>=1&&r<=9)return"classic";if(t===1&&r>=10&&r<=12)return"huge";if(t===3&&r>=16&&r<=22)return"devour"}catch{return null}return null}function C0(e,t){if(!t||t.length===0||e.dimension.id!=="minecraft:overworld")return null;let r=e.location,n=null;for(let o of t){if(!o||!o.isValid?.())continue;let i;try{i=o.getComponent("minecraft:type_family")}catch{i=null}if(!i||!i.hasTypeFamily("main_wither_storm"))continue;let a=o.location,s=r.x-a.x,c=r.z-a.z,l=s*s+c*c,u=z0(o);(n===null||l<n.distSq)&&(n={dragon:o,distSq:l,group:u})}return n}function ct(e,t,r,n){let o=An.get(e);if(o||(o=new Map,An.set(e,o)),!o.has(t))return o.set(t,r),!0;let i=o.get(t);return r-i>=n?(o.set(t,r),!0):!1}function P0(e,t){let r=Math.random();return e+Math.floor(r*(t-e+1))}function R0(e,t,r){if(!e||!e.isValid?.()||e.dimension.id!=="minecraft:overworld")return;let n=e.id,o=C0(e,r);if(!o)return;let{dragon:i,distSq:a,group:s}=o,c=i.getDynamicProperty("q_last_action")??0,l=1;if(c===0&&(l=.6),c===2&&(l=.8),a<=Sl){if(ct(n,"closing_ambience",t,x0*l))try{e.runCommandAsync("playsound mob.wither_storm.closing_ambience_no3d @s")}catch{}if(s==="devour"){if(ct(n,"very_close_wind_devour",t,k0*l))try{e.runCommandAsync("playsound ambience.close_wind_very_close_devour_no3d @s")}catch{}}else if(ct(n,"very_close_wind_destroyer",t,w0*l))try{e.runCommandAsync("playsound ambience.close_wind_very_close_destroyer_no3d @s")}catch{}}if(a>Sl&&a<=Il){if(ct(n,"close_ambience",t,S0*l))try{e.runCommandAsync("playsound mob.wither_storm.close_ambience_no3d @s")}catch{}if(s==="devour"){if(ct(n,"close_wind_devour",t,M0*l))try{e.runCommandAsync("playsound ambience.close_wind_close_devour_no3d @s")}catch{}}else if(ct(n,"close_wind_destroyer",t,I0*l))try{e.runCommandAsync("playsound ambience.close_wind_close_destroyer_no3d @s")}catch{}}if(a>Il&&a<=va&&ct(n,"mid_wind",t,E0*l))try{e.runCommandAsync("playsound ambience.mid_wind_no3d @s")}catch{}if(a>va&&a<=xa&&ct(n,"far_ambience",t,A0*l))try{e.runCommandAsync("playsound mob.wither_storm.far_ambience_no3d @s")}catch{}if(a>va&&a<=Ml&&ct(n,"far_wind",t,B0*l))try{e.runCommandAsync("playsound ambience.far_wind_no3d @s")}catch{}if(a>xa&&a<=b0){if(s==="devour"&&ct(n,"devour_thunder",t,T0*l))try{e.runCommandAsync("playsound ambience.devour_thunder_no3d @s")}catch{}if((s==="huge"||s==="devour")&&ct(n,"storm_whispers",t,D0*l))try{e.runCommandAsync("playsound ambience.storm_whispers_no3d @s")}catch{}}if(a>xa&&a<=v0){let u=Bn.get(n)??0;if(t>=u){let m=a<=Ml,h=m?Math.floor(El/2):El,_=m?Math.floor(Al/2):Al;if(Math.random()<.5)try{e.runCommandAsync("playsound bowels.ambient @s")}catch{}let g=P0(h,_);Bn.set(n,t+g)}}}kl.runInterval(()=>{let e=k.players||[],t=k.dragons||[],r=kl.currentTick;if(!e.length){An.clear(),Bn.clear();return}let n=new Set;for(let o of e)o?.isValid?.()&&(n.add(o.id),R0(o,r,t));for(let o of An.keys())n.has(o)||An.delete(o);for(let o of Bn.keys())n.has(o)||Bn.delete(o)},g0);import{system as Tn,world as Cl}from"@minecraft/server";var O={CLUSTER_CACHE_EVERY:8,VORTEX_EVERY:3,REQUIRE_SHEARED:!0,STRICT_SHEARED_VALUE:!1,MAX_DIST:340,PULL_BASE:.5,PULL_MAX:.6,BEAM_PULL:1.4,FAR_R:4,INNER_R:3,COLLAPSE_R:2,COLLAPSE_RANGE:3,COLLAPSE_START_OFFSET:0,DRAGON_RADIUS_MULT:2,WITHER_RADIUS_MULT:1,V_BASE:.0015,V_UP:.02,V_DOWN:-.18,SMOOTH_Y:.03,DIRECT_PULL_HEIGHT:8,DIRECT_PULL_SPEED:.22,DIRECT_PULL_Y_CLAMP:.15,AVOID_BLOCKS:!0,AVOID_EVERY:2,AVOID_RAY_DIST:1.6,AVOID_SLOW_XZ:.22,AVOID_LIFT:.12,UNSTUCK_LIFT:.22,UNSTUCK_SCAN:3};O.PULL_SLOW_TAGS=O.PULL_SLOW_TAGS||["no_suck_slow"];O.PULL_SLOW_TYPES=O.PULL_SLOW_TYPES||[];O.PULL_SLOW_FACTOR=O.PULL_SLOW_FACTOR??.28;function Bl(e){if(!e)return 1;try{for(let t of O.PULL_SLOW_TAGS||[])if(t&&e.hasTag?.(t))return O.PULL_SLOW_FACTOR;for(let t of O.PULL_SLOW_TYPES||[])if(t&&e.typeId===t)return O.PULL_SLOW_FACTOR}catch{}return 1}var Fr=(e,t,r)=>e<t?t:e>r?r:e,N0=(e,t,r)=>e+(t-e)*r,Pl=(e,t,r)=>Math.sqrt(e*e+t*t+r*r),Tl=(e,t,r)=>{let n=Pl(e,t,r);return n?{x:e/n,y:t/n,z:r/n,L:n}:{x:0,y:0,z:0,L:0}};function wa(e){let t=0;for(let r=0;r<e.length;r++)t=t*31+e.charCodeAt(r)|0;return(t>>>0)/4294967295*Math.PI*2}var Rl=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:structure_void"]),O0=e=>{let t=0;for(let r=0;r<e.length;r++)t=t*31+e.charCodeAt(r)|0;return t>>>0},Nl=(e,t)=>{try{let r=e.getBlock({x:Math.floor(t.x),y:Math.floor(t.y),z:Math.floor(t.z)});return!!r&&!Rl.has(r.typeId)}catch{return!1}},$0=(e,t,r,n)=>{try{let i=e.getBlockFromRay(t,r,{maxDistance:n,includeLiquidBlocks:!1,includePassableBlocks:!1})?.block;return!!i&&!Rl.has(i.typeId)}catch{return!1}};function L0(e,t,r,n,o,i,a){if(!O.AVOID_BLOCKS)return n;let s=Tn.currentTick,c=a?Math.max(2,O.AVOID_EVERY|0):1;if((s+(O0(t.id)&3))%c!==0)return n;if(Nl(e,{x:r.x,y:r.y+.2,z:r.z}))return n.y=Math.max(n.y,O.UNSTUCK_LIFT),n.x*=.65,n.z*=.65,n;let l=n.x,u=n.z,m=Math.hypot(l,u);if(m<.02)return n;let h={x:r.x,y:r.y+.6,z:r.z},_={x:l/m,y:0,z:u/m},g=Math.min(2.6,Math.max(.9,(O.AVOID_RAY_DIST||1.6)+m*6));if(!$0(e,h,_,g))return n;n.x*=O.AVOID_SLOW_XZ,n.z*=O.AVOID_SLOW_XZ,n.y=Math.max(n.y,O.AVOID_LIFT+Math.min(.12,Math.abs(o?.y||0)*.06));let b=wa(t.id)+s*.17;return n.x+=Math.cos(b)*.03,n.z+=Math.sin(b)*.03,n}function Dl(e){if(!e)return!1;let t;try{t=e.getComponent("minecraft:is_sheared")}catch{t=null}return t?typeof t.value=="boolean"?t.value:typeof t.isSheared=="boolean"?t.isSheared:!O.STRICT_SHEARED_VALUE:!1}function F0(e,t,r){let n=[];if(e&&e.length)for(let o of e)o?.isValid?.()&&n.push(o);if(t&&t.length)for(let o of t)o?.isValid?.()&&n.push(o);if(r&&r.length)for(let o of r)o?.isValid?.()&&n.push(o);return n.length>0?n:null}var zl=new WeakMap;Tn.runInterval(()=>{let e=Cl.getDimension("overworld");try{k.shakingClusters=e.getEntities({type:"decayed:cluster"})}catch{k.shakingClusters=[]}},O.CLUSTER_CACHE_EVERY);Tn.runInterval(()=>{let e=Cl.getDimension("overworld");if(!e)return;let t=(k.dragons||[]).filter(c=>{try{return c?.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm")}catch{return!1}}),r=k.commandedWithers||[],n=F0(t,r);if(!n)return;let o=n.map(c=>{let l=c.location,u=1,m=l.y,h=1;try{if(c.typeId==="minecraft:ender_dragon"){let _=c.getComponent("minecraft:skin_id")?.value??0;(_===1||_===3)&&(u=4),m=l.y+1,h=O.DRAGON_RADIUS_MULT}else c.typeId==="decayed:commanded_wither"&&(u=2.5,m=l.y-.5,h=O.WITHER_RADIUS_MULT)}catch{}return{loc:l,stormMult:u,vortexY:m,radiusMult:h,entity:c}});if(Tn.currentTick%6===0){let c=k.players||[],l=new Set;for(let u of o){let m=!1;for(let _ of c){let g=u.loc.x-_.location.x,b=u.loc.y-_.location.y,p=u.loc.z-_.location.z;if(g*g+b*b+p*p<=25){m=!0;break}}if(!m)continue;let h=[];try{h=e.getEntities({type:"minecraft:item",location:u.loc,maxDistance:80})}catch{continue}for(let _ of h){if(!_?.isValid?.()||l.has(_.id))continue;l.add(_.id);let g=_.location,b=u.loc.x-g.x,p=u.vortexY-g.y,v=u.loc.z-g.z,y=b*b+p*p+v*v;if(y<9){try{_.remove()}catch{}continue}let x=Math.sqrt(y),w=.6;try{_.applyImpulse({x:b/x*w,y:p/x*w,z:v/x*w})}catch{}}}}let i=k.shakingClusters;if(!i?.length)return;let a=i.length,s=1;if(a>20){let c=Math.min(a,100)-20;s+=c/80}for(let c of i){if(!c?.isValid?.()||O.REQUIRE_SHEARED&&!Dl(c))continue;if(c.hasTag?.("cluster_child")){let L=Je?.get?.(c.id);if(L){let j=L.leader;if(j?.isValid?.()){if(O.REQUIRE_SHEARED&&!Dl(j))continue;try{let X=j.location,fe=L.offset;{let Ae=X.x+fe.x,Mt=X.y+fe.y,je=X.z+fe.z;for(let rr=0;rr<(O.UNSTUCK_SCAN|0)&&Nl(e,{x:Ae,y:Mt+.2,z:je});rr++)Mt+=1;c.teleport({x:Ae,y:Mt,z:je},{keepVelocity:!1})}c.clearVelocity?.()}catch{}continue}try{Je.delete(c.id)}catch{}try{c.removeTag("cluster_child")}catch{}}}let l=c.location,u=null,m=1/0;for(let L of o){let j=L.loc.x-l.x,X=L.loc.z-l.z,fe=j*j+X*X;fe<m&&(m=fe,u=L)}if(!u)continue;let{loc:h,vortexY:_,radiusMult:g,stormMult:b}=u,p=b*s,v=(O.FAR_R+O.COLLAPSE_RANGE+O.COLLAPSE_START_OFFSET)*g,y=h.x-l.x,x=_-l.y,w=h.z-l.z,S=Tl(y,x,w),M=S.L;if(!M||M>O.MAX_DIST)continue;if(l.y>_+O.DIRECT_PULL_HEIGHT){let L=O.DIRECT_PULL_SPEED*p,j={x:S.x*L,y:Fr(S.y*L,-O.DIRECT_PULL_Y_CLAMP,O.DIRECT_PULL_Y_CLAMP),z:S.z*L};try{let X=Bl(c)??1;X!==1&&(j.x*=X,j.y*=X,j.z*=X)}catch{}j=L0(e,c,l,j,S,M,a>40);try{c.applyImpulse(j)}catch{}continue}let C=y,$=w,V=Pl(C,0,$),R=zl.get(c);R||(R={near:0,must:!1,vy:0},zl.set(c,R)),R.near=M<6?R.near+1:0;let Z,Y;if(V<.05){let L=wa(c.id)+Tn.currentTick*.05;Z=Math.cos(L),Y=Math.sin(L),V=1}else Z=C/V,Y=$/V;let q=-Y,ne=Z,D,E,F,H;M>O.FAR_R*g?(D=1,E=.35,F=O.PULL_BASE*.7*p,H=.2):M>O.INNER_R*g?(D=.7,E=.8,F=O.PULL_BASE*1*p,H=.7):(D=.1,E=1.1,F=O.PULL_BASE*1.3*p,H=1.4);let ye=0;if(M<v){let L=Fr((v-M)/(v-O.COLLAPSE_R*g),0,1);ye=L*L*(3-2*L)}let Ge=.9*ye;E*=1+1.8*Ge,D*=1-.85*Ge,D<0&&(D=0),R.near>40&&(E*=1.3,D*=.8,H*=1.25),R.near>80&&(E*=1.7,D*=.4,H*=1.6),F=Math.min(F,O.PULL_MAX);let Le=Tl(Z*E+q*D,0,Y*E+ne*D),ae=_-l.y,z=Fr(ae*(O.V_BASE*1.2)*H,O.V_DOWN,O.V_UP),N={x:Le.x*F,y:z,z:Le.z*F};if(c.hasTag?.("beam")){let L=O.BEAM_PULL*p;M<O.FAR_R&&(L*=1.3),L=Math.min(L,O.PULL_MAX*1.6),N={x:S.x*L,y:Fr(S.y*L,O.V_DOWN,O.V_UP),z:S.z*L}}if(Math.abs(N.x)<.01&&Math.abs(N.z)<.01){let L=wa(c.id);N.x=Math.cos(L)*.08,N.z=Math.sin(L)*.08,N.y+=.008*Math.sign(ae||S.y||1),R.must=!0}if(R.must&&(N.x*=1.15,N.z*=1.15,N.y+=.006*Math.sign(ae||S.y||1)),M<O.COLLAPSE_R*.8){let L=Math.max(F,.32*p);N.x=S.x*L,N.z=S.z*L,N.y=Fr(ae*.18,O.V_DOWN,O.V_UP)}N.y=Fr(N0(R.vy??0,N.y,O.SMOOTH_Y),O.V_DOWN,O.V_UP),R.vy=N.y;try{let L=Bl(c)??1;L!==1&&(N.x*=L,N.y*=L,N.z*=L)}catch{}let J=c.location;try{c.applyImpulse(N)}catch{}let se=c.location;R.must=Math.abs(se.x-J.x)+Math.abs(se.y-J.y)+Math.abs(se.z-J.z)<.001}},O.VORTEX_EVERY);import{system as Jt,world as V0,BlockPermutation as H0}from"@minecraft/server";var le=(e,t,r)=>e<t?t:e>r?r:e,$e=(e,t)=>{let r=d.get(e,t),n=typeof r=="number"?r:Number(r);return Number.isFinite(n)?n:t},Pe=(e,t)=>Math.floor($e(e,t)),Qt=(e,t)=>d.get(e,t)!==!1,Ol=(e,t)=>e+(Math.random()*(t-e+1)|0),U0=e=>e*e*(3-2*e),W0=(e,t)=>{let r=e.x-t.x,n=e.y-t.y,o=e.z-t.z;return r*r+n*n+o*o},T={enabled:!0,dash:{enabled:!0,tick:4,requireTargetEvent:!0,requireGateComponent:!0,gateComponent:"minecraft:is_sheared",propName:"decayed:dash",delayMin:40,delayMax:70,durMin:18,durMax:28,fwdDurMin:30,fwdDurMax:45,stepF:.4,stepS:.6,upF:.2,upS:.2,senseReuse:10,senseRadius:20,dotThreshold:.2,noTargetPostpone:40,ai:{enabled:!0,agMin:10,agMax:40,siegeMin:60,siegeMax:120,agForceFChance:.8,defForwardToSide:!0,siegeSkipChance:.8,siegeSkipPostpone:40,alertnessDelayScale:.01,alertnessStepScale:.01,rotationBiasSideStrength:0}},skull:{enabled:!0,eventId:"decayed:wither_hurt_shoot_skull",onlyFrom:"decayed:storm_head",projectile:"decayed:flaming_wither_skull_tormented",speed:.3,pitchMin:45,pitchMax:90,variantChance:.08,architect:"decayed:flaming_wither_skull_architect",engineer:"decayed:flaming_wither_skull_engineer",rogue:"decayed:flaming_wither_skull_rogue",warrior:"decayed:flaming_wither_skull_warrior"},fire:{enabled:!0,radius:6,replace:"fire",tormented:"decayed:stormed_fire",warrior:"decayed:warrior_fire",rogue:"decayed:rogue_fire",engineer:"decayed:enginner_fire",architect:"decayed:architect_fire"}},ka=()=>({enabled:Qt("stormBehavior.combat.enabled",T.enabled),dash:{enabled:Qt("stormBehavior.combat.dash.enabled",T.dash.enabled),tick:le(Pe("stormBehavior.combat.dash.tick_interval",T.dash.tick),1,80),requireTargetEvent:Qt("stormBehavior.combat.dash.require_target_event",T.dash.requireTargetEvent),requireGateComponent:Qt("stormBehavior.combat.dash.require_gate_component",T.dash.requireGateComponent),gateComponent:String(d.get("stormBehavior.combat.dash.gate_component",T.dash.gateComponent)??T.dash.gateComponent),propName:String(d.get("stormBehavior.combat.dash.prop_name",T.dash.propName)??T.dash.propName),delayMin:le(Pe("stormBehavior.combat.dash.delay_min",T.dash.delayMin),0,9999),delayMax:le(Pe("stormBehavior.combat.dash.delay_max",T.dash.delayMax),0,9999),durMin:le(Pe("stormBehavior.combat.dash.duration_min",T.dash.durMin),1,999),durMax:le(Pe("stormBehavior.combat.dash.duration_max",T.dash.durMax),1,999),fwdDurMin:le(Pe("stormBehavior.combat.dash.forward_duration_min",T.dash.fwdDurMin),1,999),fwdDurMax:le(Pe("stormBehavior.combat.dash.forward_duration_max",T.dash.fwdDurMax),1,999),stepF:$e("stormBehavior.combat.dash.step_forward",T.dash.stepF),stepS:$e("stormBehavior.combat.dash.step_side",T.dash.stepS),upF:$e("stormBehavior.combat.dash.up_forward",T.dash.upF),upS:$e("stormBehavior.combat.dash.up_side",T.dash.upS),senseReuse:le(Pe("stormBehavior.combat.dash.sense_reuse_ticks",T.dash.senseReuse),0,200),senseRadius:le(Pe("stormBehavior.combat.dash.sense_radius",T.dash.senseRadius),1,80),dotThreshold:le($e("stormBehavior.combat.dash.forward_dot_threshold",T.dash.dotThreshold),-1,1),noTargetPostpone:le(Pe("stormBehavior.combat.dash.no_target_postpone_ticks",T.dash.noTargetPostpone),0,9999),ai:{enabled:Qt("stormBehavior.combat.dash.ai.enabled",T.dash.ai.enabled),agMin:le(Pe("stormBehavior.combat.dash.ai.aggressive_delay_min",T.dash.ai.agMin),0,9999),agMax:le(Pe("stormBehavior.combat.dash.ai.aggressive_delay_max",T.dash.ai.agMax),0,9999),siegeMin:le(Pe("stormBehavior.combat.dash.ai.siege_delay_min",T.dash.ai.siegeMin),0,9999),siegeMax:le(Pe("stormBehavior.combat.dash.ai.siege_delay_max",T.dash.ai.siegeMax),0,9999),agForceFChance:le($e("stormBehavior.combat.dash.ai.aggressive_force_forward_chance",T.dash.ai.agForceFChance),0,1),defForwardToSide:Qt("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side",T.dash.ai.defForwardToSide),siegeSkipChance:le($e("stormBehavior.combat.dash.ai.siege_skip_chance",T.dash.ai.siegeSkipChance),0,1),siegeSkipPostpone:le(Pe("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks",T.dash.ai.siegeSkipPostpone),0,9999),alertnessDelayScale:le($e("stormBehavior.combat.dash.ai.alertness_delay_scale",T.dash.ai.alertnessDelayScale),0,1),alertnessStepScale:le($e("stormBehavior.combat.dash.ai.alertness_step_scale",T.dash.ai.alertnessStepScale),0,2),rotationBiasSideStrength:le($e("stormBehavior.combat.dash.ai.rotation_bias_side_strength",T.dash.ai.rotationBiasSideStrength),0,1)}},skull:{enabled:Qt("stormBehavior.combat.skull.enabled",T.skull.enabled),eventId:String(d.get("stormBehavior.combat.skull.event_id",T.skull.eventId)??T.skull.eventId),onlyFrom:String(d.get("stormBehavior.combat.skull.only_from_type",T.skull.onlyFrom)??T.skull.onlyFrom),projectile:String(d.get("stormBehavior.combat.skull.projectile_id",T.skull.projectile)??T.skull.projectile),speed:$e("stormBehavior.combat.skull.speed",T.skull.speed),pitchMin:le($e("stormBehavior.combat.skull.pitch_min_deg",T.skull.pitchMin),-90,90),pitchMax:le($e("stormBehavior.combat.skull.pitch_max_deg",T.skull.pitchMax),-90,90),variantChance:le($e("stormBehavior.combat.skull.variant_chance",T.skull.variantChance),0,1),architect:String(d.get("stormBehavior.combat.skull.architect",T.skull.architect)??T.skull.architect),engineer:String(d.get("stormBehavior.combat.skull.engineer",T.skull.engineer)??T.skull.engineer),rogue:String(d.get("stormBehavior.combat.skull.rogue",T.skull.rogue)??T.skull.rogue),warrior:String(d.get("stormBehavior.combat.skull.warrior",T.skull.warrior)??T.skull.warrior)},fire:{enabled:Qt("stormBehavior.combat.fire.enabled",T.fire.enabled),radius:le(Pe("stormBehavior.combat.fire.radius",T.fire.radius),0,32),replace:String(d.get("stormBehavior.combat.fire.replace_block",T.fire.replace)??T.fire.replace),tormented:String(d.get("stormBehavior.combat.fire.tormented",T.fire.tormented)??T.fire.tormented),warrior:String(d.get("stormBehavior.combat.fire.warrior",T.fire.warrior)??T.fire.warrior),rogue:String(d.get("stormBehavior.combat.fire.rogue",T.fire.rogue)??T.fire.rogue),engineer:String(d.get("stormBehavior.combat.fire.engineer",T.fire.engineer)??T.fire.engineer),architect:String(d.get("stormBehavior.combat.fire.architect",T.fire.architect)??T.fire.architect)}}),ur=new Map,zn=new Set,Dn=new Map,mr=new Map,G0=e=>e==="forward"?"front":e==="left"?"left":e==="right"?"right":"none",q0=e=>e==="front"?"decayed:storm_dash_front":e==="left"?"decayed:storm_dash_left":e==="right"?"decayed:storm_dash_right":"decayed:storm_dash_none",Cn=(e,t,r)=>{if(e?.isValid?.()){try{e.setProperty(t,r);return}catch{}try{e.triggerEvent(q0(r))}catch{}}},$l=(e,t)=>{try{return!!e.getComponent(t)}catch{return!1}};function Ll(e,t){if(!e?.isValid?.())return null;let r=Jt.currentTick,n=e.id,o=Dn.get(n);if(o&&r-o.t<t.dash.senseReuse)return o.res;let i=null,a=1e18;try{for(let g of e.dimension.getEntities({location:e.location,maxDistance:t.dash.senseRadius,excludeTypes:["decayed:commanded_wither"]})){if(!g?.isValid?.())continue;if(!(g.typeId==="minecraft:player"))try{if(!g.getComponent("minecraft:type_family")?.hasTypeFamily("mob"))continue}catch{continue}let p=W0(g.location,e.location);p<a&&(a=p,i=g)}}catch{}if(!i)return null;let s=e.getViewDirection(),c=i.location.x-e.location.x,l=i.location.z-e.location.z,u=s.x*c+s.z*l,m=s.x*l-s.z*c,h="forward";if(u<t.dash.dotThreshold&&(h=m>0?"left":"right"),t.dash.ai.enabled&&t.dash.ai.rotationBiasSideStrength>0&&h!=="forward"){let g=de.currentRotationBias??0;g!==0&&Math.random()<t.dash.ai.rotationBiasSideStrength&&(h=g>0?"left":"right")}let _={type:h};return Dn.set(n,{t:r,res:_}),_}function Sa(e,t,r){let n=Jt.currentTick,o=t.dash.delayMin,i=t.dash.delayMax;if(t.dash.ai.enabled){r===0?(o=t.dash.ai.agMin,i=t.dash.ai.agMax):r===2&&(o=t.dash.ai.siegeMin,i=t.dash.ai.siegeMax);let s=de.alertness??0;if(t.dash.ai.alertnessDelayScale>0){let c=le(1-s*t.dash.ai.alertnessDelayScale,.2,3);o=Math.floor(o*c),i=Math.floor(i*c),i<o&&(i=o)}}let a=n+Ol(o,Math.max(o,i));return mr.set(e.id,a),a}function Fl(e,t,r,n=!1){if(!e?.isValid?.())return;if(r.dash.requireGateComponent&&!$l(e,r.dash.gateComponent)){Cn(e,r.dash.propName,"none");return}if(!n&&r.dash.requireTargetEvent&&!zn.has(e.id))return;let o=t==="forward",i=o?r.dash.fwdDurMin:r.dash.durMin,a=o?r.dash.fwdDurMax:r.dash.durMax;ur.set(e.id,{w:e,st:Jt.currentTick,dur:Ol(i,Math.max(i,a)),type:t}),Cn(e,r.dash.propName,G0(t));let s=e.getDynamicProperty("q_last_action")??0;Sa(e,r,s)}Jt.afterEvents.scriptEventReceive.subscribe(e=>{let t=ka();if(!t.enabled)return;let r=e.sourceEntity;if(!r?.isValid?.())return;if(e.id==="decayed:wither_has_target"&&r.typeId==="decayed:commanded_wither"){zn.add(r.id),mr.has(r.id)||Sa(r,t,r.getDynamicProperty("q_last_action")??0);return}if(e.id==="decayed:wither_lost_target"&&r.typeId==="decayed:commanded_wither"){zn.delete(r.id),ur.delete(r.id),Cn(r,t.dash.propName,"none"),mr.set(r.id,Jt.currentTick+60);return}if(e.id==="decayed:debug_dash"&&r.typeId==="decayed:commanded_wither"){t.dash.enabled&&Fl(r,Ll(r,t)?.type||"forward",t,!0);return}if(!t.skull.enabled||e.id!==t.skull.eventId)return;let n=r.typeId===t.skull.onlyFrom,o=r.typeId==="minecraft:ender_dragon"&&de.getSkinId(r)===10;if(!n&&!o)return;let i=r.dimension;if(!i)return;let a=Math.random()*Math.PI*2,s=Math.min(t.skull.pitchMin,t.skull.pitchMax),c=Math.max(t.skull.pitchMin,t.skull.pitchMax),l=s+Math.random()*(c-s),u=t.skull.projectile;if(Math.random()<t.skull.variantChance){let b=[t.skull.architect,t.skull.engineer,t.skull.rogue,t.skull.warrior].filter(Boolean);b.length&&(u=b[Math.random()*b.length|0]||u)}let m;try{m=r.getHeadLocation()}catch{m=r.location}let h;try{h=i.spawnEntity(u,m)}catch{return}let _=h.getComponent("projectile");if(!_)return;_.owner=r;let g=t.skull.speed;try{_.shoot({x:Math.cos(a)*g,y:-(l*Math.PI)/180*g,z:Math.sin(a)*g})}catch{}});Jt.runInterval(()=>{let e=ka();if(!e.enabled||!e.dash.enabled)return;let t=Jt.currentTick;if(e.dash.tick>1&&t%e.dash.tick!==0)return;for(let[n,o]of ur){let i=o.w;if(!i?.isValid?.()){ur.delete(n),zn.delete(n),mr.delete(n),Dn.delete(n);continue}if(e.dash.requireGateComponent&&!$l(i,e.dash.gateComponent)){Cn(i,e.dash.propName,"none"),ur.delete(n);continue}let a=(t-o.st)/o.dur;if(a>=1){Cn(i,e.dash.propName,"none"),ur.delete(n);continue}let s=U0(a),c=i.getViewDirection(),l=i.location,u=Math.hypot(c.x,c.z)||1,m=c.x/u,h=c.z/u,_=m,g=h,b=e.dash.upF,p=e.dash.stepF;if(o.type==="left"?(_=-h,g=m,b=e.dash.upS,p=e.dash.stepS):o.type==="right"&&(_=h,g=-m,b=e.dash.upS,p=e.dash.stepS),e.dash.ai.enabled&&e.dash.ai.alertnessStepScale>0){let y=de.alertness??0;p*=1+y*e.dash.ai.alertnessStepScale}let v=p*s;try{i.teleport({x:l.x+_*v,y:l.y+b*s,z:l.z+g*v},{keepVelocity:!0})}catch{}}let r=k.commandedWithers||[];for(let n of r){if(!n?.isValid?.())continue;let o=n.id;if(ur.has(o)||e.dash.requireTargetEvent&&!zn.has(o))continue;let i=n.getDynamicProperty("q_last_action")??0,a=mr.get(o);if(a===void 0){Sa(n,e,i);continue}if(t<a)continue;let s=Ll(n,e);if(!s){mr.set(o,t+e.dash.noTargetPostpone);continue}if(e.dash.ai.enabled){if(i===0)Math.random()<e.dash.ai.agForceFChance&&(s.type="forward");else if(i===1)e.dash.ai.defForwardToSide&&s.type==="forward"&&(s.type=Math.random()<.5?"left":"right");else if(i===2&&Math.random()<e.dash.ai.siegeSkipChance){mr.set(o,t+e.dash.ai.siegeSkipPostpone);continue}}Fl(n,s.type,e,!1)}Dn.size>256&&t%200===0&&Dn.clear()},1);V0.beforeEvents.explosion.subscribe(({source:e})=>{let t=ka();if(!t.enabled||!t.fire.enabled||!e?.isValid?.())return;let r=e.dimension,n=e.location;if(!r||!n)return;let o=e.typeId,i=null;if(o.endsWith("tormented"))i=t.fire.tormented;else if(o.endsWith("warrior"))i=t.fire.warrior;else if(o.endsWith("rogue"))i=t.fire.rogue;else if(o.endsWith("engineer"))i=t.fire.engineer;else if(o.endsWith("architect"))i=t.fire.architect;else return;let a=b=>b.includes(":")?b:`minecraft:${b}`,s=t.fire.radius,c=a(t.fire.replace),l=a(i),u=null;try{u=H0.resolve(l)}catch{u=null}let m=Math.floor(n.x),h=Math.floor(n.y),_=Math.floor(n.z),g=`fill ${m-s} ${h-s} ${_-s} ${m+s} ${h+s} ${_+s} ${i} replace ${t.fire.replace}`;Jt.run(()=>{try{if(!u)throw 0;for(let b=m-s;b<=m+s;b++)for(let p=h-s;p<=h+s;p++)for(let v=_-s;v<=_+s;v++){let y=r.getBlock({x:b,y:p,z:v});!y||y.typeId!==c||y.setPermutation(u)}}catch{try{r.runCommand(g)}catch{}}})});import{system as hr}from"@minecraft/server";var Y0="enderman:tp",X0="decayed:pulse",Vr=35,Vl=0,K0=4,j0=10,Z0=20,Q0=40,J0=400,Ko="critical_health",ep=900,tp="decayed:pulse_heartbeat",rp="decayed:pulse_heartbeat_calm",np=new Set([0,13,14,15]),op=2,Hl=new Map,Ul=["decayed:storm_flesh_a","decayed:storm_flesh_b","decayed:storm_flesh_c","decayed:storm_flesh_d","decayed:storm_flesh_e","decayed:storm_flesh_f","decayed:storm_flesh_g"],ip=.015,Pt=e=>Math.floor(Math.random()*(e*2+1))-e,Wl=e=>({x:Math.floor(e.x),y:Math.floor(e.y),z:Math.floor(e.z)});var Gl=e=>e==="minecraft:air"||e==="minecraft:cave_air"||e==="minecraft:void_air",ap=e=>e==="minecraft:water"||e==="minecraft:flowing_water"||e==="minecraft:lava"||e==="minecraft:flowing_lava";function sp(e,t,r,n,o=96,i=-64){let a=Math.floor(r);for(let s=0;s<=o;s++){let c=a-s;if(c<i)break;let l;try{l=e.getBlock({x:t,y:c,z:n})}catch{l=null}if(!l)continue;let u=l.typeId;if(!Gl(u)&&!ap(u))return c}return null}function cp(e,t){let r=Ul[Math.random()*Ul.length|0],n=Math.floor(t.x),o=Math.floor(t.z),i=sp(e,n,t.y,o);if(i!==null)for(let a=1;a<=4;a++){let s={x:n,y:i+a,z:o};try{let c=e.getBlock(s);if(!c||!Gl(c.typeId))continue;c.setType(r);return}catch{}}}function lp(e){try{let t=e.getComponent("minecraft:is_sheared");return t?typeof t.value=="boolean"?t.value===!0:!0:!1}catch{return!1}}function dp(e){if(!e||!e.isValid?.()||e.typeId!=="minecraft:ender_dragon")return!1;try{let t=e.getComponent("minecraft:variant")?.value??0;if(np.has(t))return!1;let r=e.getComponent("minecraft:skin_id")?.value??0;return!(r!==1&&r!==3)}catch{return!1}}function up(e){try{let t=e.getComponent("minecraft:health");if(!t)return;(t.currentValue??t.value??0)<J0?e.hasTag(Ko)||e.addTag(Ko):e.hasTag(Ko)&&e.removeTag(Ko)}catch{}}function mp(e,t){hr.runTimeout(()=>{try{let r=e.getBlock(t);r&&r.setType("minecraft:air")}catch{}},Z0)}function fp(e,t){try{let r=e.getBlock(t);r&&(r.setType(X0),mp(e,t))}catch{}}function hp(e){let t=e.dimension,r=e.location;try{e.runCommandAsync("function enderman_hatred_attack")}catch{}try{t.spawnParticle("decayed:enderman_halo",r)}catch{}if(Math.random()<ip)try{e.runCommandAsync("function enderman_hatred_attack_head")}catch{}}var fr=null;hr.runInterval(()=>{let e=k.dragons??[],t=null;for(let r=0;r<e.length;r++){let n=e[r];if(dp(n)){t=n;break}}if(fr=t,!!fr){up(fr);try{let r=fr.getComponent("minecraft:health");if(!r)return;let n=r.currentValue??r.value??0,o=fr.dimension,i=fr.location,a=o.getEntities({families:["wither_storm"],location:i,maxDistance:200}),s=n<ep?tp:rp;for(let c of a)try{c.triggerEvent(s)}catch{}}catch{}}},20);hr.afterEvents.scriptEventReceive.subscribe(({id:e,sourceEntity:t})=>{if(e!==Y0||!t||!t.isValid?.()||!lp(t))return;let r=fr;if(!r||!r.isValid?.())return;try{let c=Hl.get(r.id)??0;if(hr.currentTick<c)return;Hl.set(r.id,hr.currentTick+op)}catch{}let n=r.getDynamicProperty("q_last_action")??0,o=r.location,i=Wl(t.location),a=t.dimension,s;if(n===0){let c=Vr/2|0;s={x:o.x+Pt(c),y:o.y+Pt(c)+Vl,z:o.z+Pt(c)}}else n===2?s={x:o.x+Pt(Vr),y:o.y-Math.abs(Pt(10))-10,z:o.z+Pt(Vr)}:s={x:o.x+Pt(Vr),y:o.y+Pt(Vr)+Vl,z:o.z+Pt(Vr)};try{t.teleport(s),cp(a,t.location);let c=Wl(s);fp(a,c);for(let l=1;l<=K0;l++)hr.runTimeout(()=>{try{t&&t.isValid?.()&&t.teleport(s)}catch{}},l*j0);hr.runTimeout(()=>{!t||!t.isValid?.()||hp(t)},Q0)}catch(c){console.error(`endermanStormTP failed: ${c}`)}});import{system as Nt,world as _r,BlockTypes as _p,ItemStack as yp}from"@minecraft/server";var jo="worldtweaks.",we=(e,t=!0)=>d.get(jo+e,t)!==!1;var pp=(e,t)=>{let r=Number(d.get(jo+e,t));return Number.isFinite(r)?Math.floor(r):t},Rt=(e,t,r,n)=>Math.min(n,Math.max(r,pp(e,t))),xt=e=>!!e&&e.isValid?.(),Kl=e=>({x:Math.floor(e.x),y:Math.floor(e.y),z:Math.floor(e.z)}),Pn=(e,t)=>{try{return e.getBlock(t)}catch{return null}};function gp(e,t){try{let r=_r.scoreboard.getObjective(t);if(!r||!e?.nameTag)return null;let n=r.getParticipants().find(i=>i.displayName===e.nameTag);if(!n)return null;let o=r.getScore(n);return typeof o=="number"?o:null}catch{return null}}function ql(e,t){try{let n=e.getComponent?.("minecraft:inventory")?.container;if(!n)return!1;for(let o=0;o<n.size;o++){let i=n.getItem(o);if(i&&t.has(i.typeId))return!0}}catch{}return!1}var Yl=new Set(["minecraft:oak_planks","minecraft:spruce_planks","minecraft:birch_planks","minecraft:jungle_planks","minecraft:acacia_planks","minecraft:dark_oak_planks","minecraft:mangrove_planks","minecraft:cherry_planks","minecraft:bamboo_planks","minecraft:crimson_planks","minecraft:warped_planks","minecraft:oak_log","minecraft:spruce_log","minecraft:birch_log","minecraft:jungle_log","minecraft:acacia_log","minecraft:dark_oak_log","minecraft:mangrove_log","minecraft:cherry_log","minecraft:bamboo_block","minecraft:crimson_stem","minecraft:warped_stem","minecraft:cobblestone","minecraft:stone","minecraft:stone_bricks","minecraft:deepslate","minecraft:cobbled_deepslate","minecraft:polished_deepslate","minecraft:deepslate_bricks","minecraft:bricks","minecraft:nether_bricks","minecraft:end_stone","minecraft:end_stone_bricks","minecraft:sandstone","minecraft:red_sandstone","minecraft:quartz_block","minecraft:white_concrete","minecraft:gray_concrete","minecraft:black_concrete","minecraft:red_concrete","minecraft:blue_concrete","minecraft:green_concrete","minecraft:yellow_concrete","minecraft:orange_concrete","minecraft:purple_concrete","minecraft:glass","minecraft:glass_pane","minecraft:iron_bars","minecraft:chest","minecraft:barrel","minecraft:crafting_table","minecraft:furnace","minecraft:blast_furnace","minecraft:smoker","minecraft:cartography_table","minecraft:fletching_table","minecraft:loom","minecraft:grindstone","minecraft:smithing_table","minecraft:stonecutter","minecraft:anvil"]),bp=new Map([[1,{dx:0,dy:1,dz:0,tag:"decayed:beam"}],[2,{dx:1,dy:1,dz:0,tag:"decayed:beam"}],[3,{dx:0,dy:2,dz:0,tag:"decayed:beam"}],[4,{dx:-1,dy:1,dz:1,tag:"decayed:beam"}],[5,{dx:1,dy:1,dz:-1,tag:"decayed:beam"}],[6,{dx:2,dy:2,dz:1,tag:"decayed:beam"}],[7,{dx:-2,dy:2,dz:2,tag:"decayed:beam"}],[8,{dx:-2,dy:1,dz:-1,tag:"decayed:beam"}],[9,{dx:0,dy:0,dz:0,tag:"decayed:beam_spread"}],[10,{dx:0,dy:0,dz:0,tag:"decayed:beam_spread"}]]),pe={clusters:[],stormHeads:[],targets:[],cmdVisuals:[],items:[]};function vp(){if(!we("enabled",!0)){pe.clusters=pe.stormHeads=pe.targets=pe.cmdVisuals=pe.items=[];return}let t=we("build_target.enabled",!0),r=t,n=we("command_block_visuals.enabled",!0),o=we("powered_beacon.enabled",!0);pe.clusters=t?k.shakingClusters||[]:[],pe.stormHeads=t?k.stormHeads||[]:[];try{pe.targets=r?ge.getEntities({type:"misc:target"}):[]}catch{pe.targets=[]}try{pe.cmdVisuals=n?ge.getEntities({type:"decayed:command_block_visuals"}):[]}catch{pe.cmdVisuals=[]}try{pe.items=o?ge.getEntities({type:"minecraft:item"}):[]}catch{pe.items=[]}}Nt.runInterval(vp,Rt("cache_refresh",20,5,200));Nt.runInterval(()=>{if(!we("enabled",!0)||!we("command_block_visuals.enabled",!0))return;let e=pe.cmdVisuals;if(e.length)for(let t of e){if(!xt(t))continue;let r=Kl(t.location),n=Pn(ge,r);if(!(n&&n.typeId==="decayed:command_block")){try{t.triggerEvent("instant_despawn")}catch{}try{t.runCommandAsync("event entity @s instant_despawn")}catch{}}}},Rt("command_block_visuals.interval",10,1,200));var Xl=0;Nt.runInterval(()=>{if(!we("enabled",!0)||!we("build_target.enabled",!0))return;let e=pe.clusters,t=pe.targets,r=!1;for(let i of e)if(xt(i)&&ql(i,Yl)){r=!0;break}if(r&&t.length===0){for(let i of e)if(!(!xt(i)||!ql(i,Yl))){try{ge.spawnEntity("misc:target",i.location)}catch{}break}}if(!r||pe.targets.length===0){for(let i of pe.stormHeads)if(!(!xt(i)||!i.hasTag?.("distracted"))){try{i.triggerEvent("not_distracted")}catch{}try{i.runCommandAsync("event entity @s not_distracted")}catch{}}return}let n=Nt.currentTick,o=Rt("build_target.spawn_interval",10,1,200);if(!(n-Xl<o)){Xl=n;for(let i of pe.targets){if(!xt(i))continue;let a=gp(i,"build");if(!a)continue;let s=bp.get(a);if(s)try{let c={x:i.location.x+s.dx,y:i.location.y+s.dy,z:i.location.z+s.dz},l=ge.spawnEntity("decayed:cluster",c);if(xt(l))try{l.addTag(s.tag)}catch{}}catch{}}}},Rt("build_target.interval",10,1,200));function xp(e,t){let r=[3,5,7],n="";for(let o=0;o<r.length;o++){let i=r[o],a=Math.floor(i/2),s=t.y-1-o,c=!0;for(let l=-a;l<=a;l++){for(let u=-a;u<=a;u++){let m={x:t.x+l,y:s,z:t.z+u},h=Pn(e,m);if(!h){n=`Layer ${o} (${i}x${i}) at y=${s}: missing block at offset (${l},${u})`,c=!1;break}if(h.typeId!=="minecraft:iron_block"){n=`Layer ${o} (${i}x${i}) at y=${s}: found ${h.typeId} at offset (${l},${u}) instead of iron_block`,c=!1;break}}if(!c)break}if(!c)return console.warn(`[BeaconPyramid] Validation failed: ${n}`),!1}return!0}Nt.runInterval(()=>{if(!we("enabled",!0)||!we("powered_beacon.enabled",!0))return;let e=pe.items;if(e.length)for(let t of e){if(!xt(t))continue;let r=t.getComponent("minecraft:item");if(!r||r.itemStack?.typeId!=="minecraft:wither_star")continue;let n=Kl(t.location),o={x:n.x,y:n.y-1,z:n.z},i=Pn(ge,o);if(!i){console.warn(`[PoweredBeacon] No beacon below wither star at ${JSON.stringify(o)}`);continue}if(i.typeId!=="minecraft:beacon"){console.warn(`[PoweredBeacon] Block below wither star is ${i.typeId}, not beacon`);continue}if(!xp(ge,o)){console.warn(`[PoweredBeacon] Beacon at ${JSON.stringify(o)} missing proper pyramid`);continue}let a={x:o.x+.5,y:o.y+1,z:o.z+.5},s=!1;try{s=ge.getEntities({type:"decayed:powered_beacon",location:a,maxDistance:2}).length>0}catch{}if(!s)try{ge.spawnEntity("decayed:powered_beacon",a),console.log(`[PoweredBeacon] Spawned at ${JSON.stringify(a)}`)}catch(c){console.error(`[PoweredBeacon] Spawn error: ${c}`)}}},Rt("powered_beacon.interval",20,5,200));_r.afterEvents.entitySpawn.subscribe(e=>{let t=e.entity;!we("enabled",!0)||!we("flesh_deposit_impulse.enabled",!0)||!xt(t)||t.typeId!=="decayed:flesh_deposit"||Nt.run(()=>{let r=Math.random()*Math.PI*2,n=Number(d.get(jo+"flesh_deposit_impulse.lateral",1.7)),o=Number(d.get(jo+"flesh_deposit_impulse.upward",.6)),i=n*(.7+Math.random()*.6),a=o*(.8+Math.random()*.4);t.applyImpulse({x:Math.cos(r)*i,y:a,z:Math.sin(r)*i})})});var Ia=0,Zo=new Set(["minecraft:piston","minecraft:sticky_piston"]),Rn=new Map;function jl(e){return`${Math.floor(e.x)}|${Math.floor(e.y)}|${Math.floor(e.z)}`}function Zl(e,t){try{let r=e?.id||ge.id,n=Rn.get(r);n||(n=new Set,Rn.set(r,n)),n.add(jl(t))}catch{}}function Ql(e,t){try{let r=e?.id||ge.id,n=Rn.get(r);if(!n)return;n.delete(jl(t)),n.size||Rn.delete(r)}catch{}}try{_r.afterEvents.playerPlaceBlock.subscribe(e=>{try{let{block:t,dimension:r}=e;if(!t)return;Zo.has(t.typeId)&&Zl(r,t.location??t)}catch{}})}catch{}try{_r.afterEvents.playerBreakBlock.subscribe(e=>{try{let{block:t,dimension:r}=e;if(!t)return;Zo.has(t.typeId)&&Ql(r,t.location??t)}catch{}})}catch{}try{_r.afterEvents.explosion.subscribe(e=>{try{let t=e.getImpactedBlocks();if(!t||!t.length)return;for(let r of t)try{r&&Zo.has(r.typeId)&&e.dimension&&Ql(e.dimension,r.location??r)}catch{}}catch{}})}catch{}Nt.runInterval(()=>{if(!we("enabled",!0)||!we("piston_stone_breaker.enabled",!0))return;let e=k.players??[];if(!e.length)return;Ia>=e.length&&(Ia=0);let t=e[Ia++];if(!xt(t))return;let r=Rt("piston_stone_breaker.radius",4,1,16),n=Rt("piston_stone_breaker.y_range",2,0,16),o=t.location,i=ge.id,a=Rn.get(i),s=[];if(a&&a.size)for(let l of a)try{let[u,m,h]=l.split("|").map(Number),_=Math.abs(o.x-u),g=Math.abs(o.y-m),b=Math.abs(o.z-h);_<=r&&g<=n&&b<=r&&s.push({x:u,y:m,z:h})}catch{}else for(let l=-r;l<=r;l++)for(let u=-n;u<=n;u++)for(let m=-r;m<=r;m++){let h={x:Math.floor(o.x+l),y:Math.floor(o.y+u),z:Math.floor(o.z+m)},_=Pn(ge,h);_&&Zo.has(_.typeId)&&(s.push(h),Zl(ge,h))}if(!s.length)return;let c=[{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}];for(let l of s)for(let u of c){let m={x:l.x+u.x,y:l.y+u.y,z:l.z+u.z},h=Pn(ge,m);if(!(!h||h.typeId!=="minecraft:stone"))try{h.setType(_p.get("minecraft:air"))}catch{}}},Rt("piston_stone_breaker.interval",10,1,200));Nt.run(()=>{if(!(!we("enabled",!0)||!we("jukebox_replace.enabled",!0)))try{_r.getDynamicProperty("jukeboxes")===void 0&&_r.setDynamicProperty("jukeboxes",JSON.stringify({}))}catch{}});Nt.runInterval(()=>{if(!we("enabled",!0)||!we("jukebox_replace.enabled",!0))return;let e=k.players;if(e?.length)for(let t of e){if(!xt(t))continue;let n=t.getComponent("minecraft:inventory")?.container;if(n)for(let o=0;o<n.size;o++){let i=n.getItem(o);if(i&&i.typeId==="minecraft:jukebox"){let a=new yp("moremusicdiscs:jukebox",i.amount);a.nameTag="\xA7r\xA7fJukebox",n.setItem(o,a)}}}},Rt("jukebox_replace.interval",20,5,200));import{system as wp}from"@minecraft/server";var kp=1,Ma={x:26,y:12,z:25},Ea=-14,Aa=.18,Sp=64,Ip=2e-4,Ta=new WeakMap,Da=new WeakMap,Mp=e=>{try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}},Nn=(e,t)=>{if(!e?.isValid?.()||!t)return!1;try{let r=e.getTags?.()??[];for(let n=0;n<r.length;n++)if(r[n]===t)return!0}catch{}return!1};function Ba(e){let t=0;for(let r=0;r<e.length;r++)t=t*31+e.charCodeAt(r)|0;return(t>>>0)/4294967295}function Ep(e){let t=Ta.get(e);if(t)return t;let r=Ba(`${e.id}_side`),n=Ba(`${e.id}_side2`),o=Ba(`${e.id}_side3`);return t={px:r*10,py:n*10,pz:o*10,fx:.0018+r*.0018,fy:.0012+n*.0012,fz:.0018+o*.0018},Ta.set(e,t),t}function Ap(e,t){let r=Da.get(e);if(!r)return r={x:t.x,y:t.y,z:t.z},Da.set(e,r),r;let n=t.x-r.x,o=t.y-r.y,i=t.z-r.z,a=n*n+o*o+i*i;return a>Sp?(r.x=t.x,r.y=t.y,r.z=t.z,r):(a<Ip||(r.x+=n*Aa,r.y+=o*Aa,r.z+=i*Aa),r)}wp.runInterval(()=>{let e=k.dragons||[];if(!e.length)return;let t=k.s_r2?.[0]??null,r=k.s_l2?.[0]??null,n=k.directionHelpers?.[0]??null;for(let o of e){if(!o?.isValid?.()||o.typeId!=="minecraft:ender_dragon"||Mp(o)===10)continue;let i=Nn(o,"s_r"),a=Nn(o,"s_l");if(!i&&!a||Nn(o,"devour")||Nn(o,"splitted")||Nn(o,"rage"))continue;let s=i?r:t;if(!s?.isValid?.()||s.dimension.id!==o.dimension.id)continue;let c=Ep(o),l=Math.sin(c.px)*Ma.x,u=Math.sin(c.py)*Ma.y,m=Math.sin(c.pz)*Ma.z,h=Ea*(i?1:-1),_=0;try{if(n?.isValid?.()&&n.dimension.id===o.dimension.id){let v=n.location,y=s.location,x=v.x-y.x,w=v.z-y.z,S=Math.hypot(x,w)||1,M=x/S;h=-(w/S)*Ea*(i?1:-1),_=M*Ea*(i?1:-1)}}catch{}let g=s.location,b={x:g.x+l+h,y:g.y+u,z:g.z+m+_},p=Ap(o,b);try{n?.isValid?.()&&n.dimension.id===o.dimension.id?o.teleport(p,{facingLocation:n.location,keepVelocity:!1}):o.teleport(p,{keepVelocity:!1})}catch{Ta.delete(o),Da.delete(o);continue}c.px+=c.fx,c.py+=c.fy,c.pz+=c.fz}},kp);import{system as re,world as br}from"@minecraft/server";var Jl=Math.PI*2,Hr=(e,t,r)=>e<t?t:e>r?r:e,za={motionStyleIntensity:1,verticalBreathAmp:2.8,horizontalSwayAmp:.24,wobbleSpeed:.021,randomOffsetStrength:.1,randomOffsetLerp:.06};function ed(e,t,r=za){let n={motionStyleIntensity:Hr(Number(r.motionStyleIntensity??1),.2,3),verticalBreathAmp:Hr(Number(r.verticalBreathAmp??2.8),0,12),horizontalSwayAmp:Hr(Number(r.horizontalSwayAmp??.24),0,2),wobbleSpeed:Hr(Number(r.wobbleSpeed??.021),.001,.2),randomOffsetStrength:Hr(Number(r.randomOffsetStrength??.1),0,2),randomOffsetLerp:Hr(Number(r.randomOffsetLerp??.06),.005,1)},o=n.motionStyleIntensity,i=t*n.wobbleSpeed,a=e.seedA*Jl,s=e.seedB*Jl,c=Math.sin(i+a)*n.verticalBreathAmp*o,l=Math.cos(i*1.13+a*.7)*n.horizontalSwayAmp*o,u=Math.sin(i*.97+s*.8)*n.horizontalSwayAmp*o,m=Math.sin(i*.73+s*.5)*n.randomOffsetStrength*o,h=Math.cos(i*.67+a*.5)*n.randomOffsetStrength*o;return e.randOffsetX=(e.randOffsetX??0)+(m-(e.randOffsetX??0))*n.randomOffsetLerp,e.randOffsetZ=(e.randOffsetZ??0)+(h-(e.randOffsetZ??0))*n.randomOffsetLerp,{vertical:c,swayX:l,swayZ:u,randomX:e.randOffsetX??0,randomZ:e.randOffsetZ??0}}var Bp=180,Tp=5,Dp=1,td=8,zp=10,Cp=20,Pp=10,Fn=4200,xd=16,ri=10,It=600,Pa=It,rd=It,nd=2e3,ti=2200,Rp=50,Wr=200,Np=240,$a=1200,Op=120,$p=110,Lp=120,od=300,id=600,ad=32,sd=48,Fp=14,Vp=120,ni=280,oi=140,wd=520,Hp=.42,Up=.3,Qo=.028,Wp=100,Ra=42,cd=160,Gp=.78,kd=20,Sd=40,Id=400,Md=800,qp=300,Yp=20*300,Xp=600,Kp=2400,On="storm_debug_overlay",jp="decayed:storm_awareness",ld="decayed_storm_awareness",dd=180,Zp=dd*dd,Qp="minecraft:fireworks_rocket",Ed="decayed:amulet",wt={roam:.085,sniff:.21,chase:.152,travel:.13,fixated:.12,lost:.09,disengage:.112,distracted:.096},kt={roam:.18,sniff:.26,chase:.4,travel:.24,fixated:.34,lost:.24,disengage:.3,distracted:.2},Ot={roam:.045,sniff:.062,chase:.082,travel:.056,fixated:.072,lost:.052,disengage:.07,distracted:.05},Ee={ambient:.45,break:4,place:3,hit:5,explosion:22,firework:28,mobKill:8,playerDeath:26,manual:10},Jp={...za,motionStyleIntensity:1,verticalBreathAmp:.2,horizontalSwayAmp:.8,wobbleSpeed:.021,randomOffsetStrength:.095,randomOffsetLerp:.06},ud={yawJitterStrength:.8,yawJitterFrequency:.006},$n=new Map,ii=new Map,Xe=new Map,yr=new Map,Ln=new Map,Ca=new Set,Ur={enabled:!1},eg=0,te=(e,t,r)=>e<t?t:e>r?r:e,pr=(e,t,r)=>e+(t-e)*r,Ye=(e,t)=>e+Math.floor(Math.random()*(t-e+1));function He(e){return{x:e.x,y:e.y,z:e.z}}function ke(e,t){let r=e.x-t.x,n=e.z-t.z;return r*r+n*n}function La(e,t){let r=e.x-t.x,n=e.y-t.y,o=e.z-t.z;return r*r+n*n+o*o}function Jo(e){let t=0;for(let r=0;r<e.length;r++)t=t*31+e.charCodeAt(r)|0;return(t>>>0)/4294967295}function md(e){let t=te(e,0,1);return t*t*(3-2*t)}function qe(e,t){let r=Math.hypot(e,t)||1;return{x:e/r,z:t/r}}function Ad(e,t,r){let n=Math.cos(r),o=Math.sin(r);return{x:e*n-t*o,z:e*o+t*n}}function tg(e,t){return Math.atan2(-(t.x-e.x),t.z-e.z)*180/Math.PI}function rg(e,t){return(e-t+540)%360-180}function fd(e,t,r){let n=rg(t,e);return(e+(Math.abs(n)<r?n:Math.sign(n)*r)+360)%360}function ei(e,t,r){let n=e*374761393+t*668265263+r*2147483647|0;return n=(n^n>>13)*1274126177,((n^n>>16)>>>0)/4294967295}function hd(e,t,r){let n=Math.floor(e),o=Math.floor(t),i=n+1,a=o+1,s=md(e-n),c=md(t-o),l=ei(n,o,r),u=ei(i,o,r),m=ei(n,a,r),h=ei(i,a,r);return pr(pr(l,u,s),pr(m,h,s),c)*2-1}function Bd(e){return typeof e=="string"?e:e?.id??""}function ng(e,t){try{return!!e?.getComponent("minecraft:type_family")?.hasTypeFamily?.(t)}catch{return!1}}function Vn(e,t){if(!e?.isValid?.()||!t)return!1;try{let r=e.getTags?.()??[];for(let n=0;n<r.length;n++)if(r[n]===t)return!0}catch{}return!1}function og(e){try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}}function Gr(e){try{return e.getGameMode?.()==="spectator"}catch{return!1}}function ig(e){try{return e.getGameMode?.()==="creative"}catch{return!1}}function ag(e){if(!e?.isValid?.()||e.typeId!=="minecraft:ender_dragon"||og(e)===10||Vn(e,"s_l")||Vn(e,"s_r"))return!1;if(ng(e,"main_wither_storm"))return!0;try{let t=e.getComponent("minecraft:variant")?.value;return![0,13,14,15].includes(t)}catch{return!1}}function sg(e){let t=Bd(e);if(!t)return null;let r=Xe.get(t);return r||(r=[],Xe.set(t,r)),r}function cg(e){return e==="firework"||e==="amulet"||e==="lost"?e:"scent"}function Hn(e,t){let r=te(1-(t-e.lastTick)/Math.max(1,e.ttl),0,1);return e.strength*r*e.priority*(1+(e.count-1)*.15)}function St(e,t,r={}){let n=sg(e);if(!n||!t)return null;let o=re.currentTick,i=r.kind??"scent",a=cg(i),s=r.mergeRadius??xd,c=null,l=s*s;for(let g of n){if(g.cls!==a||a!=="scent"&&r.entityId&&g.entityId&&g.entityId!==r.entityId)continue;let b=ke(g,t);b>l||(l=b,c=g)}let u=Math.max(.1,r.strength??1),m=Math.max(0,r.scent??u*.6),h=Math.max(0,r.noise??u*.5);if(c){let g=r.blend??.35;return c.x=pr(c.x,t.x,g),c.y=pr(c.y,t.y,g),c.z=pr(c.z,t.z,g),c.strength=te(c.strength+u*.85,0,320),c.scent=te(c.scent+m*.75,0,320),c.noise=te(c.noise+h*.75,0,320),c.priority=Math.max(c.priority,r.priority??1),c.reason=r.reason??c.reason,c.ttl=Math.max(c.ttl,r.ttl??c.ttl),c.lastTick=o,c.count=Math.min(99,c.count+(r.count??1)),c.ownerId&&r.ownerId&&c.ownerId!==r.ownerId?c.ownerId="":c.ownerId||(c.ownerId=r.ownerId??""),c.entityId&&r.entityId&&c.entityId!==r.entityId?c.entityId="":c.entityId||(c.entityId=r.entityId??""),c}let _={id:`storm_node_${++eg}`,dimId:Bd(e),x:t.x,y:t.y,z:t.z,kind:i,cls:a,ownerId:r.ownerId??"",entityId:r.entityId??"",reason:r.reason??i,strength:u,scent:m,noise:h,priority:r.priority??1,count:r.count??1,bornTick:o,lastTick:o,ttl:r.ttl??It};return n.push(_),lg(),_}function lg(){let e=re.currentTick,t=[];for(let[n,o]of Xe)for(let i of o)t.push({dimId:n,node:i});if(t.length<=ri)return;t.sort((n,o)=>{let i=Hn(n.node,e),a=Hn(o.node,e);return i!==a?i-a:n.node.bornTick-o.node.bornTick});let r=new Set;for(let n=0;n<t.length-ri;n++)r.add(t[n].node.id);for(let[n,o]of Xe){for(let i=o.length-1;i>=0;i--)r.has(o[i].id)&&o.splice(i,1);o.length||Xe.delete(n)}}function qr(e){let t=ii.get(e.id);return t||(t={loc:He(e.location),dimId:e.dimension.id,noise:0,scent:0,heldAmulet:!1,hasAmuletAnywhere:!1,nextAmuletInventoryScan:0,nextRoamNodeTick:0,highNoiseNodeCooldownUntil:0,lastStormDistance:1/0,lastTick:re.currentTick},ii.set(e.id,t),t)}function dg(e){try{let t=e.getComponent("inventory")?.container;if(!t)return!1;for(let r=0;r<t.size;r++)if(t.getItem(r)?.typeId===Ed)return!0}catch{}return!1}function Td(e,t){let r=re.currentTick;return r>=t.nextAmuletInventoryScan&&(t.hasAmuletAnywhere=dg(e),t.nextAmuletInventoryScan=r+Ye(kd,Sd)),t.heldAmulet=t.hasAmuletAnywhere,t.hasAmuletAnywhere}function Dd(e){if(!e?.isValid?.()||e.typeId!=="minecraft:item")return!1;try{return e.getComponent("item")?.itemStack?.typeId===Ed}catch{return!1}}function Un(e){if(!e?.isValid?.())return null;if(e.typeId==="minecraft:player")return e;try{let r=(e.getComponent("minecraft:projectile")??e.getComponent("projectile"))?.owner;if(r?.isValid?.()&&r.typeId==="minecraft:player")return r}catch{}return null}function ug(e,t){let r=re.currentTick,n=Ln.get(e)??-99999;return r-n<t?!1:(Ln.set(e,r),!0)}function vr(){let e=[];for(let t of k.dragons||[])ag(t)&&e.push(t);return e}function Fa(e,t){let r=null,n=1/0;for(let o of vr()){if(o.dimension.id!==e.id)continue;let i=ke(o.location,t);i<n&&(n=i,r=o)}return r?{dragon:r,dist:Math.sqrt(n),state:Yr(r)}:null}function zd(e,t,r,n,o=null){if(!Ur.enabled||!e||!t)return;let i=Fa(e,t),a=r>=0?`+${r.toFixed(1)}`:r.toFixed(1),s=i?`\xA77[StormNoise] ${a} ${n} -> ${i.state.alert.toFixed(2)} @ ${Math.floor(i.dist)}b`:`\xA77[StormNoise] ${a} ${n} -> no storm`;if(o?.isValid?.()&&o.typeId==="minecraft:player"){try{o.sendMessage(s)}catch{}return}for(let c of k.players||[])if(!(!c?.isValid?.()||c.dimension.id!==e.id)&&!(ke(c.location,t)>14400))try{c.sendMessage(s)}catch{}}function xr(e,t,r,n,o={}){if(!e?.isValid?.())return;let i=qr(e),a=re.currentTick;i.noise=te(i.noise+r,0,220),i.scent=te(i.scent+r*.2,0,220),St(e.dimension,t??e.location,{kind:o.kind??"scent",reason:n,ownerId:e.id,entityId:e.id,strength:r*1.1+i.noise*.45+2,scent:r*.65+i.scent*.2,noise:r+i.noise*.25,priority:o.priority??1,ttl:o.ttl??It,mergeRadius:o.mergeRadius}),i.noise>=Wr&&a>=i.highNoiseNodeCooldownUntil&&(St(e.dimension,t??e.location,{kind:"scent",reason:"high_noise_pulse",ownerId:e.id,entityId:e.id,strength:130+i.noise*.35,scent:90+i.scent*.4,noise:i.noise,priority:2.5,ttl:It,mergeRadius:8}),i.highNoiseNodeCooldownUntil=a+Ye(Id,Md)),zd(e.dimension,t??e.location,r,n,e)}function gr(e,t,r,n,o={}){!e||!t||(St(e,t,{kind:o.kind??"scent",reason:n,strength:r*1.15,scent:r*.75,noise:r,priority:o.priority??1,ttl:o.ttl??It,mergeRadius:o.mergeRadius}),zd(e,t,r,n))}function Cd(e,t,r,n=140){if(!e||!t)return;let o=Xe.get(e.id)??[],i=te(n,20,Fn),a=i*i;for(let s of o){let c=ke(s,t);if(c>a)continue;let l=te(1-Math.sqrt(c)/i,0,1);s.strength=te(s.strength+r*.25*l,0,320),s.noise=te(s.noise+r*.35*l,0,320),s.lastTick=re.currentTick}}function mg(e){let t=String(e??"").trim();if(!t)return{amount:Ee.manual,radius:140};let r=t.split(/\s+/),n=Number(r[0]),o=Number(r[1]);return{amount:Number.isFinite(n)?n:Ee.manual,radius:Number.isFinite(o)?te(o,20,Fn):140}}function Pd(e,t=""){for(let r of k.players||[])if(!(!r?.isValid?.()||r.id!==e)&&!(t&&r.dimension.id!==t))return r;return null}function fg(e,t,r){if(!e)return null;if(e.ownerId){let i=Pd(e.ownerId,t);if(i?.isValid?.())return i}let n=null,o=sd*sd;for(let i of k.players||[]){if(!i?.isValid?.()||Gr(i)||i.dimension.id!==t)continue;let a=ke(i.location,r);a>o||(o=a,n=i)}return n}function Yr(e){let t=$n.get(e.id);if(t)return t;let r=e.getRotation();return t={seedA:Jo(`${e.id}_a`),seedB:Jo(`${e.id}_b`),motionX:0,motionY:0,motionZ:0,randOffsetX:0,randOffsetZ:0,lastYaw:r?.y??0,mode:"roam",modeReason:"init",sniffRadius:ni,orbitRadius:ni,orbitState:"TIGHTENING",orbitDir:Jo(`${e.id}_orbit`)>.5?1:-1,orbitAngle:Jo(`${e.id}_orbit_angle`)*Math.PI*2,orbitCenterKey:"",lastSniffNodeDist:1/0,sniffDriftTicks:0,nextOrbitFlip:0,pauseUntil:0,nextPauseTick:0,nextTargetTick:0,nextAmuletScan:0,target:null,targetNodeId:"",targetWhy:"",targetNoise:0,strongestNode:null,strongestNodeScore:0,confidence:.2,alert:.15,frustration:0,chaseActive:!1,chaseStartTick:0,chaseUntil:0,chaseLowNoiseTicks:0,chaseCooldownUntil:0,forcedCalmUntil:0,distractionUntil:0,distractionCooldownUntil:0,nextDistractionRoll:0,amuletActive:!1,netherLost:!1,lostUntil:0,lostAnchor:null,lostOwnerId:"",lostReason:"",lastAnchor:He(e.location),debugMode:"",debugUntil:0},$n.set(e.id,t),t}function hg(e,t,r){let n=e.location,o=r*.005,i=hd(n.x*.017+o+t.seedA*11,n.z*.017,t.seedA),a=hd(n.x*.017,n.z*.017+o+t.seedB*13,t.seedB),s=Math.sin(o*3.7+t.seedA*Math.PI*2)*.55,c=Math.cos(o*3.1+t.seedB*Math.PI*2)*.55;return qe(i+s,a+c)}function _g(e){let t=1/0;for(let r of k.players||[]){if(!r?.isValid?.()||Gr(r)||r.dimension.id!==e.dimension.id)continue;let n=ke(e.location,r.location);n<t&&(t=n)}return t===1/0?1/0:Math.sqrt(t)}function er(e,t){let r=te(Number(de.currentRotationBias??0),-35,35);if(!r)return e;let n=t==="travel"?.25:t==="chase"||t==="fixated"?.12:.06,o=Ad(e.x,e.z,r*n*Math.PI/180);return qe(o.x,o.z)}function yg(e,t){let r=re.currentTick,n=Xe.get(e.dimension.id)??[];if(!n.length)return null;let o=[];for(let s of n){if(s.kind==="amulet")continue;let c=r-s.lastTick;if(c>s.ttl)continue;let l=ke(e.location,s);if(l>Fn*Fn)continue;let u=Math.sqrt(l),m=te(1-c/Math.max(1,s.ttl),0,1),h=t.targetNodeId&&t.targetNodeId===s.id?1.3:1,_=s.ownerId&&Pd(s.ownerId,e.dimension.id)?1.1:1,g=s.kind==="firework"?1.18:s.kind==="lost"?.88:1,b=Hn(s,r)*m*h*_*g/(u+1);if(b<=.1)continue;let p={node:s,weight:b,dist:u};o.push(p)}if(!o.length)return null;o.sort((s,c)=>c.weight-s.weight);let i=o[0],a=t.targetNodeId?o.find(s=>s.node.id===t.targetNodeId):null;return a&&a.weight>=i.weight*.82?{chosen:a,strongest:o[0]}:{chosen:i,strongest:i}}function _d(e,t,r,n,o){r&&(t.netherLost=!0,t.lostUntil=re.currentTick+Pa,t.lostAnchor=He(r),t.lostOwnerId=n??"",t.lostReason=o,St(e.dimension,r,{kind:"lost",reason:o,ownerId:n,entityId:n,strength:18+t.alert*20+t.confidence*10,scent:10,noise:8,priority:1.15,ttl:Pa,mergeRadius:26}))}function pg(e,t,r){if(r<t.nextAmuletScan&&t.target?.kind==="amulet_item"&&t.target.entity?.isValid?.())return t.target;t.nextAmuletScan=r+Ye(kd,Sd);let n=null,o=1/0;try{let i=e.dimension.getEntities({type:"minecraft:item",location:e.location,maxDistance:Math.min(Fn,4096)});for(let a of i){if(!Dd(a))continue;let s=ke(e.location,a.location);s>o||(o=s,n=a)}}catch{}return n?(St(e.dimension,n.location,{kind:"amulet",reason:"amulet_drop",entityId:n.id,strength:120,scent:100,noise:220,priority:3,ttl:It,mergeRadius:18}),{kind:"amulet_item",targetType:"AMULET_ITEM",reason:"amulet_override_drop",why:"dropped amulet override",anchor:He(n.location),entity:n,entityId:n.id,aggressive:!0,noise:Wr}):null}function gg(e){let t=null,r=1/0,n=-1;for(let o of k.players||[]){if(!o?.isValid?.()||Gr(o)||o.dimension.id!==e.dimension.id)continue;let i=qr(o);if(!Td(o,i))continue;let a=ke(e.location,o.location),s=i.noise;(a<r-1||Math.abs(a-r)<=16&&s>n)&&(t={player:o,st:i},r=a,n=s)}return t?{kind:"amulet_player",targetType:"AMULET_PLAYER",reason:"amulet_override_holder",why:"closest inventory amulet holder",anchor:He(t.player.location),entity:t.player,ownerId:t.player.id,entityId:t.player.id,aggressive:!0,noise:Math.max(Wr,t.st.noise)}:null}function bg(e){let t=[];for(let i of k.players||[]){if(!i?.isValid?.()||Gr(i)||i.dimension.id!==e.dimension.id)continue;let a=qr(i);t.push({player:i,st:a,loc:i.location})}if(!t.length)return null;let r=new Array(t.length).fill(!1),n=ad*ad,o=null;for(let i=0;i<t.length;i++){if(r[i])continue;r[i]=!0;let a=[i],s=0,c=0,l=0,u=0,m=0;for(;a.length;){let b=a.pop(),p=t[b];s++,c+=p.loc.x,l+=p.loc.y,u+=p.loc.z,m=Math.max(m,p.st.noise);for(let v=0;v<t.length;v++)r[v]||ke(p.loc,t[v].loc)>n||(r[v]=!0,a.push(v))}let h={x:c/s,y:l/s,z:u/s},_=Math.sqrt(ke(e.location,h)),g=s*s/(_+1);(!o||g>o.score||g===o.score&&_<o.dist)&&(o={centroid:h,dist:_,score:g,size:s,noise:m})}return o?{kind:"group",targetType:"GROUP",reason:"largest_closest_group",why:`cluster size=${o.size} score=${o.score.toFixed(3)}`,anchor:o.centroid,aggressive:o.noise>=Wr,noise:o.noise,groupSize:o.size}:null}function vg(e,t,r){if(!r?.chosen)return null;let n=r.chosen.node,o={x:n.x,y:n.y,z:n.z},i=fg(n,e.dimension.id,o),a=i?.isValid?.()&&i.typeId==="minecraft:player"?Math.max(n.noise??0,qr(i).noise):n.noise??0;return{kind:i?"player":"node",targetType:i?"NODE_PLAYER":"NODE",reason:n.reason,why:`strongest node ${n.reason}`,anchor:i?He(i.location):o,entity:i,ownerId:n.ownerId,entityId:i?.id??n.entityId,node:n,aggressive:!1,noise:a,weight:r.chosen.weight}}function yd(e){return!e.netherLost||!e.lostAnchor||re.currentTick>e.lostUntil?null:{kind:"lost",targetType:"NODE",reason:e.lostReason||"lost_target",why:"target changed dimension",anchor:He(e.lostAnchor),aggressive:!1,noise:0}}function xg(e,t){let r=re.currentTick;t.target?.entity?.isValid?.()&&t.target.entity.typeId==="minecraft:player"&&t.target.entity.dimension.id!==e.dimension.id&&(_d(e,t,t.lastAnchor??t.target.anchor,t.target.entity.id,"nether_lost"),t.target=null,t.nextTargetTick=0);let n=yg(e,t);if(r<t.nextTargetTick&&t.target)if(t.target.kind==="amulet_item"&&!t.target.entity?.isValid?.())t.nextTargetTick=0;else{let i=n?.chosen?.node?.id&&n.chosen.node.id!==t.targetNodeId,a=t.target.weight??.1;if(!(!t.amuletActive&&i&&n.chosen.weight>a*1.2))return t.target}t.strongestNode=n?.strongest?.node??null,t.strongestNodeScore=n?.strongest?.weight??0;let o=pg(e,t,r);return o||(o=gg(e)),t.amuletActive=!!o,o||(o=bg(e)),o||(o=yd(t)),o||(o=vg(e,t,n)),o?(o.entity?.isValid?.()&&o.entity.dimension.id!==e.dimension.id&&(_d(e,t,t.lastAnchor??o.anchor,o.entity.id,"nether_lost"),o=yd(t)),t.amuletActive=o?.kind==="amulet_item"||o?.kind==="amulet_player",t.netherLost=o.kind==="lost",t.target=o,t.targetNoise=o.noise??0,t.targetNodeId=o.node?.id??"",t.targetWhy=o.why??o.reason,t.lastAnchor=He(o.anchor),t.nextTargetTick=r+td,o):(t.amuletActive=!1,t.target=null,t.targetNodeId="",t.targetWhy="none",t.targetNoise=0,t.nextTargetTick=r+td,null)}function Na(e){return(Xe.get(e)??[]).length}function Rd(e){return e?`${e.reason}@${Math.floor(e.strength)} age=${Math.floor((re.currentTick-e.lastTick)/20)}s`:"none"}function Oa(e){return e?e.targetType??e.kind?.toUpperCase?.()??"NODE":"NONE"}function pd(e,t=!1){if(!e?.isValid?.()||e.typeId!=="minecraft:player")return;let r=vr().filter(m=>m.dimension.id===e.dimension.id);if(!r.length){try{e.sendMessage("[StormDebug] no storms in this dimension")}catch{}return}r.sort((m,h)=>ke(m.location,e.location)-ke(h.location,e.location));let n=r[0],o=Yr(n),i=o.target,a=i?.anchor?`${Math.floor(i.anchor.x)} ${Math.floor(i.anchor.y)} ${Math.floor(i.anchor.z)}`:"none",s=i?.anchor?Math.floor(Math.sqrt(La(n.location,i.anchor))):-1,c=re.currentTick,l=o.mode==="chase"?Math.max(0,Math.min(o.chaseUntil-c,o.chaseStartTick+$a-c)):0;if(!t){try{e.sendMessage(`[StormDebug] ${n.id.slice(0,8)} mode=${o.mode} target=${Oa(i)} dist=${s} noise=${Math.floor(o.targetNoise)} amulet=${o.amuletActive?"true":"false"} nodes=${Na(n.dimension.id)}`)}catch{}return}let u=[`[StormDebug] ${n.id.slice(0,8)}`,`mode=${o.mode} target=${Oa(i)} why=${o.targetWhy||"none"}`,`target_pos=${a} dist=${s}`,`noise=${Math.floor(o.targetNoise)} amulet=${o.amuletActive?"true":"false"} nodes=${Na(n.dimension.id)}`,`orbit=${Math.floor(o.orbitRadius)} min=${oi} state=${o.orbitState}`,`chase_remaining=${Math.max(0,Math.floor(l/20))}s cooldown=${Math.max(0,Math.floor((o.chaseCooldownUntil-c)/20))}s`,`strongest=${Rd(o.strongestNode)} mode_reason=${o.modeReason||"none"}`];for(let m of u)try{e.sendMessage(m)}catch{}}function wg(e,t=400){let r=String(e??"").trim();if(!r)return t;let n=Number(r.split(/\s+/)[0]);return Number.isFinite(n)?te(Math.floor(n*20),20,20*300):t}function Nd(e){let t=vr();if(!e?.isValid?.())return t;let r=t.filter(i=>i.dimension.id===e.dimension.id);if(e.typeId!=="minecraft:player")return r;let n=null,o=1/0;for(let i of r){let a=ke(i.location,e.location);a<o&&(o=a,n=i)}return n?[n]:[]}function kg(e,t,r=null){let n=Nd(r),o=re.currentTick+t;for(let i of n){let a=Yr(i);a.debugMode=e,a.debugUntil=o}return n.length}function Sg(e=null){let t=Nd(e);for(let r of t){let n=Yr(r);n.debugMode="",n.debugUntil=0}return t.length}function Ig(e,t){let r=t.target,n=r?.anchor?Math.floor(Math.sqrt(La(e.location,r.anchor))):-1,o=[`M:${t.mode.toUpperCase()}`,`T:${Oa(r)}`,`D:${n>=0?n:"--"}`,`N:${Math.floor(t.targetNoise)}`,`A:${t.amuletActive?"true":"false"}`,`Nodes:${Na(e.dimension.id)}`];if(t.mode==="sniff"&&o.push(`R:${Math.floor(t.orbitRadius)}/${oi} ${t.orbitState}`),t.mode==="chase"){let i=re.currentTick,a=Math.max(0,Math.min(t.chaseUntil-i,t.chaseStartTick+$a-i));o.push(`Chase:${Math.floor(a/20)}s`)}return o.push(`Why:${t.modeReason||"none"}`),o.join(" | ")}function gd(e,t){try{e.onScreenDisplay?.setActionBar?.(t)}catch{}}function bd(e){if(re.currentTick%20!==0)return;let t=new Set;for(let r of k.players||[])if(!(!r?.isValid?.()||Gr(r))){for(let n of e)if(n.dimensionId===r.dimension.id&&ke(r.location,n.location)<=Zp){t.add(r.id);break}}for(let r of k.players||[]){if(!r?.isValid?.())continue;let n=t.has(r.id),o=Ca.has(r.id);if(n&&!o)try{r.runCommandAsync(`fog @s push ${jp} ${ld}`)}catch{}else if(!n&&o)try{r.runCommandAsync(`fog @s pop ${ld}`)}catch{}}Ca.clear();for(let r of t)Ca.add(r)}function $t(e,t,r,n,o,i,a){let s=e.location,c=e.getRotation(),l=r.x*n,u=r.z*n,m=te(1-i,.72,.965);t.motionX=t.motionX*m+l*(1-m),t.motionZ=t.motionZ*m+u*(1-m);let h=te((o-s.y)*.08,-.32,.32);t.motionY+=(h-t.motionY)*.1;let g=Math.hypot(t.motionX,t.motionZ)>.012?qe(t.motionX,t.motionZ):null,b=te(Number(de.alertness??0),0,4)*.05,p=t.lastYaw??c.y??0;if(g){let v={x:s.x+g.x*8,y:s.y+.5,z:s.z+g.z*8},y=Math.sin(re.currentTick*ud.yawJitterFrequency+t.seedA*Math.PI*2)*ud.yawJitterStrength;p=fd(p,tg(s,v)+y,a+b),t.lastYaw=p}else t.lastYaw=fd(p,t.lastYaw??p,Math.max(.02,a*.72)),p=t.lastYaw;try{e.teleport({x:s.x+t.motionX,y:s.y+t.motionY,z:s.z+t.motionZ},{rotation:{x:c.x,y:p},keepVelocity:!1})}catch{}}function vd(e,t,r=!1){let n=te(Math.max(ni,t*.22),ni,wd);e.sniffRadius=n,e.orbitRadius=n,e.orbitState="TIGHTENING",r&&(e.orbitAngle=Math.random()*Math.PI*2),e.sniffDriftTicks=0,e.lastSniffNodeDist=1/0}function Mg(e,t,r){let n=re.currentTick,o=e.debugUntil>re.currentTick?e.debugMode:"";if(o==="sniff")return{mode:"sniff",reason:"forced_sniff"};if(o==="straight")return{mode:r>ti?"travel":"chase",reason:"forced_straight"};if(o==="distracted")return{mode:"distracted",reason:"forced_distracted"};if(!t)return e.chaseActive=!1,{mode:"roam",reason:"no_target"};if(t.kind==="lost")return e.chaseActive=!1,{mode:"lost",reason:"lost_target"};let i=t.noise??e.targetNoise??0,a=i>=Wr||r<=Rp;!e.amuletActive&&n>=e.distractionCooldownUntil&&n>=e.nextDistractionRoll&&(e.nextDistractionRoll=n+Ye(160,400),Math.random()<.075&&(e.distractionUntil=n+Ye(qp,Yp),e.distractionCooldownUntil=e.distractionUntil+Ye(Xp,Kp)));let s=n<e.chaseCooldownUntil||n<e.forcedCalmUntil;return a&&!s&&(e.chaseActive||(e.chaseActive=!0,e.chaseStartTick=n),e.chaseUntil=Math.max(e.chaseUntil,n+Np),e.chaseLowNoiseTicks=0),e.chaseActive?n-e.chaseStartTick>=$a?(e.chaseActive=!1,e.chaseLowNoiseTicks=0,e.chaseCooldownUntil=n+Ye(od,id),e.forcedCalmUntil=e.chaseCooldownUntil,{mode:"sniff",reason:"chase_timeout_cooldown"}):!e.amuletActive&&n<e.distractionUntil&&!a&&n>=e.chaseUntil?(e.chaseActive=!1,{mode:"distracted",reason:"chase_distraction"}):(i<=$p&&r>Op?e.chaseLowNoiseTicks++:e.chaseLowNoiseTicks=0,n<e.chaseUntil||e.chaseLowNoiseTicks<Lp?{mode:"chase",reason:a?"priority_chase_trigger":"chase_hysteresis"}:(e.chaseActive=!1,e.chaseCooldownUntil=n+Ye(od,id),e.forcedCalmUntil=e.chaseCooldownUntil,{mode:"sniff",reason:"chase_release_low_noise"})):!e.amuletActive&&n<e.distractionUntil?{mode:"distracted",reason:"random_distraction"}:n<e.forcedCalmUntil&&!e.amuletActive?{mode:"sniff",reason:"post_chase_cooldown"}:e.amuletActive&&r<=Ra?{mode:"fixated",reason:"amulet_fixated"}:r>ti||e.mode==="travel"&&r>nd?{mode:"travel",reason:r>ti?"distance_gt_2200":"travel_hysteresis_gt_2000"}:r<=nd?{mode:"sniff",reason:"distance_lte_2000"}:{mode:"sniff",reason:"default_sniff"}}function Eg(e,t,r){let n=re.currentTick,o=e.location,i=hg(e,t,n),a=ed(t,n,Jp),s=1+te(t.alert+Number(de.alertness??0)*.12,0,1.2)*.12,c=_g(e),l=c===1/0?0:te((cd-c)/cd,0,1),u=pr(1,Gp,l);t.alert=te(t.alert-.002+(r?.aggressive?.003:0),0,1),t.confidence=te(t.confidence-.0012+(r?.entity?.isValid?.()?.002:0),0,1),t.frustration=te(t.frustration+(t.netherLost?.0018:-.0011),0,1);let m=r?.anchor?He(r.anchor):He(t.lastAnchor??o);r?.entity?.isValid?.()&&r.entity.dimension.id===e.dimension.id&&(r.kind==="amulet_player"||r.kind==="amulet_item"||r.kind==="player")&&(m=He(r.entity.location));let h=m.x-o.x,_=m.z-o.z,g=Math.hypot(h,_)||1,b=Mg(t,r,g),p=b.mode,v=t.mode;t.mode=p,t.modeReason=b.reason,t.lastAnchor=He(m),n>=t.nextOrbitFlip&&(t.nextOrbitFlip=n+260+Math.floor(Math.random()*280),Math.random()<.24&&(t.orbitDir*=-1));let y=qe(i.x+a.swayX*.5+a.randomX,i.z+a.swayZ*.5+a.randomZ),x=wt.roam*u,w=m.y+14+a.vertical;if(!r){y=er(y,p),$t(e,t,y,x,w,Ot.roam,kt.roam);return}let S={x:h/g,z:_/g},M=n<t.pauseUntil?.82:1,C=n<t.forcedCalmUntil?.82:1;if(g<Fp&&p!=="travel"){let D=qe(-S.x+i.x*.26+a.swayX*.4,-S.z+i.z*.26+a.swayZ*.4);$t(e,t,D,wt.disengage,m.y+16,Ot.disengage,kt.disengage);return}if(p==="travel"){let D=Math.sin(n*.03+t.seedA*12)*.18,E=Ad(S.x,S.z,D);y=qe(E.x+i.x*.08+a.swayX*.35+a.randomX,E.z+i.z*.08+a.swayZ*.35+a.randomZ),y=er(y,p),x=(wt.travel+te((g-ti)/1800,0,.04))*s*u,w=m.y+16+a.vertical*.7,$t(e,t,y,x*M*C,w,Ot.travel,kt.travel);return}if(p==="chase"){let D=r.entity?.isValid?.()&&r.entity.dimension.id===e.dimension.id?He(r.entity.location):m,E=D.x-o.x,F=D.z-o.z,H=Math.hypot(E,F)||1;y=qe(E/H+i.x*.04+a.swayX*.25+a.randomX*.5,F/H+i.z*.04+a.swayZ*.25+a.randomZ*.5),y=er(y,p),x=(r.aggressive?wt.fixated:wt.chase)+t.confidence*.022+t.alert*.016,w=D.y+11+a.vertical*.48,t.confidence=te(t.confidence+.004,0,1),t.frustration=te(t.frustration-.006,0,1),$t(e,t,y,x*u*s*C,w,Ot.chase,r.aggressive?kt.fixated:kt.chase);return}if(p==="fixated"){if(g>Ra+8){y=qe(S.x+i.x*.035+a.swayX*.28,S.z+i.z*.035+a.swayZ*.28),y=er(y,p),x=(wt.fixated+t.alert*.03)*u,w=m.y+9+a.vertical*.34,$t(e,t,y,x*s,w,Ot.fixated,kt.fixated);return}t.orbitAngle+=Qo*.72*t.orbitDir;let D=Ra+Math.sin(n*.02+t.seedA*6)*2.4,E={x:m.x+Math.cos(t.orbitAngle)*D,y:m.y,z:m.z+Math.sin(t.orbitAngle)*D},F=E.x-o.x,H=E.z-o.z,ye=Math.hypot(F,H)||1;y=qe(F/ye+i.x*.03+a.swayX*.2,H/ye+i.z*.03+a.swayZ*.2),y=er(y,p),x=wt.fixated*.8*u,w=m.y+10+a.vertical*.3,$t(e,t,y,x*M,w,Ot.fixated,kt.fixated);return}if(p==="distracted"){t.orbitState="HOLD",t.orbitRadius=te(Math.max(160,t.orbitRadius),160,wd),t.orbitAngle+=Qo*.58*t.orbitDir;let D=t.orbitRadius*.86,E={x:m.x+Math.cos(t.orbitAngle)*D,y:m.y,z:m.z+Math.sin(t.orbitAngle)*D},F=E.x-o.x,H=E.z-o.z,ye=Math.hypot(F,H)||1;y=qe(F/ye+i.x*.12+a.swayX*.6+a.randomX,H/ye+i.z*.12+a.swayZ*.6+a.randomZ),y=er(y,p),w=m.y+13+a.vertical*.62,$t(e,t,y,wt.distracted*u,w,Ot.distracted,kt.distracted);return}if(p==="lost"){t.orbitAngle+=Qo*.68*t.orbitDir;let D=Vp+Math.sin(n*.018+t.seedA*4)*12,E={x:m.x+Math.cos(t.orbitAngle)*D,y:m.y,z:m.z+Math.sin(t.orbitAngle)*D},F=E.x-o.x,H=E.z-o.z,ye=Math.hypot(F,H)||1;y=qe(F/ye+i.x*.06+a.swayX*.3,H/ye+i.z*.06+a.swayZ*.3),y=er(y,p),x=wt.lost*M,w=m.y+12+a.vertical*.56,$t(e,t,y,x,w,Ot.lost,kt.lost);return}let $=r.node?.id?`node:${r.node.id}`:`${r.kind}:${Math.floor(m.x/10)}:${Math.floor(m.z/10)}`;($!==t.orbitCenterKey||v!=="sniff")&&(t.orbitCenterKey=$,vd(t,g,!0)),t.orbitState==="TIGHTENING"?(t.orbitRadius=Math.max(oi,t.orbitRadius-Hp),t.orbitRadius<=oi+.5&&(t.orbitState="EXPANDING")):t.orbitState==="EXPANDING"?(t.orbitRadius=Math.min(t.sniffRadius,t.orbitRadius+Up),t.orbitRadius>=t.sniffRadius-.5&&(t.orbitState="TIGHTENING")):t.orbitState="TIGHTENING",t.orbitAngle+=Qo*t.orbitDir;let V={x:m.x+Math.cos(t.orbitAngle)*t.orbitRadius,y:m.y,z:m.z+Math.sin(t.orbitAngle)*t.orbitRadius},R=Math.sqrt(ke(o,m));R>t.lastSniffNodeDist+.6?t.sniffDriftTicks++:t.sniffDriftTicks=Math.max(0,t.sniffDriftTicks-2),t.lastSniffNodeDist=R;let Z=V;t.sniffDriftTicks>Wp&&(t.sniffDriftTicks=0,vd(t,g,!0),Z=m);let Y=Z.x-o.x,q=Z.z-o.z,ne=Math.hypot(Y,q)||1;y=qe(Y/ne+i.x*.035+a.swayX*.22+a.randomX*.8,q/ne+i.z*.035+a.swayZ*.22+a.randomZ*.8),y=er(y,p),x=wt.sniff*u*te(ne/Math.max(1,t.orbitRadius),.86,1.24),w=m.y+12+a.vertical*.54,$t(e,t,y,x*M*s*C,w,Ot.sniff,kt.sniff)}function Ag(){let e=re.currentTick,t=new Set;for(let r of k.players||[]){if(!r?.isValid?.()||Gr(r))continue;t.add(r.id);let n=qr(r),o=He(r.location);n.dimId&&n.dimId!==r.dimension.id&&n.loc&&St(n.dimId,n.loc,{kind:"lost",reason:"dimension_shift",ownerId:r.id,entityId:r.id,strength:Math.max(12,n.noise*.7+8),scent:6,noise:n.noise*.45,priority:1.08,ttl:Pa,mergeRadius:24});let i=Math.sqrt(La(n.loc,o)),a=ig(r),s=Td(r,n);n.noise=Math.max(0,n.noise*.955-.05),n.scent=te(n.scent*.94+.85+Math.min(i*.15,2.8),0,220);let l=Fa(r.dimension,o)?.dist??1/0;n.lastStormDistance=l;let u=Ye(300,600);if(a?u=Ye(40,80):l<150?u=100:l>1200?u=900:l>500&&(u=Ye(360,720)),e>=n.nextRoamNodeTick){let m=a?1.2:te(l/55,8,26),h=(Math.random()*2-1)*m,_=(Math.random()*2-1)*m,g={x:o.x+h,y:o.y,z:o.z+_},b=Ee.ambient+Math.min(i*.2,4)+n.noise*.12+(s?5:0);St(r.dimension,g,{kind:"scent",reason:a?"creative_probe":s?"amulet_scent":"ambient_scent",ownerId:r.id,entityId:r.id,strength:b,scent:b+n.scent*.25,noise:n.noise*.2,priority:s?1.3:a?1.15:1,ttl:It,mergeRadius:a?10:xd}),n.nextRoamNodeTick=e+u}n.noise>=Wr&&e>=n.highNoiseNodeCooldownUntil&&(St(r.dimension,o,{kind:"scent",reason:"high_noise_pulse",ownerId:r.id,entityId:r.id,strength:130+n.noise*.35,scent:90+n.scent*.45,noise:n.noise,priority:2.4,ttl:It,mergeRadius:8}),n.highNoiseNodeCooldownUntil=e+Ye(Id,Md)),n.loc=o,n.dimId=r.dimension.id,n.lastTick=e}for(let r of ii.keys())t.has(r)||ii.delete(r)}function Bg(){let e=re.currentTick,t=[];for(let[r,n]of Xe){for(let o=n.length-1;o>=0;o--){let i=n[o],a=i.kind==="firework"?.9:i.kind==="lost"?.93:i.kind==="amulet"?.95:.94;i.strength*=a,i.scent*=i.kind==="firework"?.9:.95,i.noise*=.92,(e-i.lastTick>i.ttl||i.strength<.45)&&n.splice(o,1)}for(let o of n)t.push({dimId:r,node:o});n.length||Xe.delete(r)}if(t.length>ri){let r=t.length-ri;t.sort((o,i)=>{let a=Hn(o.node,e),s=Hn(i.node,e);return a!==s?a-s:o.node.bornTick-i.node.bornTick});let n=new Set;for(let o=0;o<r;o++)n.add(t[o].node.id);for(let[o,i]of Xe){for(let a=i.length-1;a>=0;a--)n.has(i[a].id)&&i.splice(a,1);i.length||Xe.delete(o)}}if(yr.size>256&&e%200===0){let r=e-200;for(let[n,o]of yr)o<r&&yr.delete(n)}if(Ln.size>512&&e%200===0){let r=e-120;for(let[n,o]of Ln)o<r&&Ln.delete(n)}}re.runInterval(()=>{Ag()},zp);re.runInterval(()=>{Bg()},Cp);re.runInterval(()=>{let e=vr();if(!e.length){$n.clear(),bd([]);return}let t=new Set,r=[];for(let n of e){t.add(n.id);let o=Yr(n),i=xg(n,o);Eg(n,o,i),(o.mode==="travel"||o.mode==="chase"||o.mode==="fixated"||o.mode==="lost"||o.mode==="distracted")&&r.push({dimensionId:n.dimension.id,location:n.location})}for(let n of $n.keys())t.has(n)||$n.delete(n);bd(r)},Dp);re.runInterval(()=>{for(let e of vr())try{let t=e.getComponent("minecraft:health");if(!t)continue;let r=t.currentValue,n=t.defaultValue;if(r<=0||r>=n)continue;t.setCurrentValue(Math.min(n,r+Tp))}catch{}},Bp);re.runInterval(()=>{for(let e of k.players||[]){if(!e?.isValid?.()||!Vn(e,On))continue;let t=vr().filter(n=>n.dimension.id===e.dimension.id);if(!t.length){gd(e,"WS no storm");continue}t.sort((n,o)=>ke(n.location,e.location)-ke(o.location,e.location));let r=t[0];gd(e,Ig(r,Yr(r)))}},Pp);try{br.afterEvents.playerBreakBlock.subscribe(e=>{try{xr(e.player,e.block?.location??e.player.location,Ee.break,"break_block",{ttl:1800})}catch{}})}catch{}try{br.afterEvents.playerPlaceBlock.subscribe(e=>{try{xr(e.player,e.block?.location??e.player.location,Ee.place,"place_block",{ttl:1600})}catch{}})}catch{}try{br.afterEvents.entityHitEntity.subscribe(e=>{try{let t=e.damagingEntity;if(!t?.isValid?.())return;let r=Un(t);if(!r?.isValid?.()||r.typeId!=="minecraft:player"||!ug(`hit:${r.id}`,4))return;xr(r,e.hitEntity?.location??r.location,Ee.hit,"entity_hit",{ttl:1800})}catch{}})}catch{}try{br.afterEvents.explosion.subscribe(e=>{try{let t=e.source?.location;if(!t){let n=e.getImpactedBlocks?.()?.[0];t=n?.location??n}if(!t)return;let r=Un(e.source);r?.isValid?.()&&r.typeId==="minecraft:player"?xr(r,t,Ee.explosion,"explosion",{ttl:2400,priority:1.08}):gr(e.dimension,t,Ee.explosion,"explosion",{ttl:2400,priority:1.08}),Cd(e.dimension,t,Ee.explosion,180)}catch{}})}catch{}try{br.afterEvents.entitySpawn.subscribe(({entity:e})=>{try{if(!e?.isValid?.())return;if(e.typeId===Qp){let t=Un(e);t?.isValid?.()&&t.typeId==="minecraft:player"?xr(t,e.location,Ee.firework,"firework",{kind:"firework",ttl:rd,priority:1.7,mergeRadius:22}):gr(e.dimension,e.location,Ee.firework,"firework",{kind:"firework",ttl:rd,priority:1.7,mergeRadius:22});return}Dd(e)&&St(e.dimension,e.location,{kind:"amulet",reason:"amulet_drop",entityId:e.id,strength:34,scent:18,noise:10,priority:1.85,ttl:It,mergeRadius:24})}catch{}})}catch{}try{let e=br.afterEvents?.entityDie;e?.subscribe&&e.subscribe(t=>{try{let r=t.deadEntity;if(!r?.isValid?.())return;let n=re.currentTick,o=yr.get(r.id)??-99999;if(n-o<20)return;yr.set(r.id,n);let i=Un(t.damageSource?.damagingEntity??t.damageSource?.damagingProjectile??null);i?.isValid?.()&&i.typeId==="minecraft:player"&&xr(i,r.location,r.typeId==="minecraft:player"?Ee.playerDeath:Ee.mobKill,r.typeId==="minecraft:player"?"player_kill":"mob_kill",{ttl:2200,priority:1.06}),r.typeId==="minecraft:player"?gr(r.dimension,r.location,Ee.playerDeath,"player_death",{ttl:2400,priority:1.1}):gr(r.dimension,r.location,Ee.mobKill,"mob_death",{ttl:1600})}catch{}})}catch{}try{br.afterEvents.entityHurt.subscribe(e=>{try{let t=e.hurtEntity;if(!t?.isValid?.())return;let r=t.getComponent?.("minecraft:health");if(!r||r.currentValue>0)return;let n=re.currentTick,o=yr.get(t.id)??-99999;if(n-o<20)return;yr.set(t.id,n),t.typeId==="minecraft:player"?gr(t.dimension,t.location,Ee.playerDeath,"player_death_fallback",{ttl:2400,priority:1.1}):gr(t.dimension,t.location,Ee.mobKill,"mob_death_fallback",{ttl:1600})}catch{}})}catch{}try{re.afterEvents.scriptEventReceive.subscribe(e=>{let t=String(e.id??"");if(t!=="decayed:storm_noise"&&t!=="decayed:storm_noise_add"&&t!=="decayed:storm_noise_sub"&&t!=="decayed:storm_noise_debug"&&t!=="decayed:storm_noise_read"&&t!=="decayed:storm_debug_sniff"&&t!=="decayed:storm_debug_straight"&&t!=="decayed:storm_debug_distracted"&&t!=="decayed:storm_debug_clear"&&t!=="decayed:storm_debug_read"&&t!=="decayed:storm_debug_state"&&t!=="decayed:storm_debug_dump"&&t!=="decayed:storm_debug_overlay")return;if(t==="decayed:storm_debug_sniff"||t==="decayed:storm_debug_straight"||t==="decayed:storm_debug_distracted"){let o=wg(e.message),i=t==="decayed:storm_debug_sniff"?"sniff":t==="decayed:storm_debug_straight"?"straight":"distracted",a=kg(i,o,e.sourceEntity??null);if(e.sourceEntity?.isValid?.()&&e.sourceEntity.typeId==="minecraft:player")try{e.sourceEntity.sendMessage(`[StormDebug] forced ${i} on ${a} storm(s)`)}catch{}return}if(t==="decayed:storm_debug_clear"){let o=Sg(e.sourceEntity??null);if(e.sourceEntity?.isValid?.()&&e.sourceEntity.typeId==="minecraft:player")try{e.sourceEntity.sendMessage(`[StormDebug] cleared ${o} storm(s)`)}catch{}return}if(t==="decayed:storm_debug_overlay"){let o=e.sourceEntity;if(!o?.isValid?.()||o.typeId!=="minecraft:player")return;let i=String(e.message??"").trim().toLowerCase(),a=Vn(o,On);try{i==="on"||!i&&!a||i==="toggle"&&!a?o.addTag(On):(i==="off"||i==="toggle")&&o.removeTag(On)}catch{}try{o.sendMessage(`[StormDebug] overlay ${Vn(o,On)?"ON":"OFF"}`)}catch{}return}if(t==="decayed:storm_debug_read"){pd(e.sourceEntity,!1);return}if(t==="decayed:storm_debug_state"||t==="decayed:storm_debug_dump"){pd(e.sourceEntity,!0);return}if(t==="decayed:storm_noise_debug"){let o=String(e.message??"").trim().toLowerCase();if(o==="on"?Ur.enabled=!0:o==="off"?Ur.enabled=!1:Ur.enabled=!Ur.enabled,e.sourceEntity?.isValid?.()&&e.sourceEntity.typeId==="minecraft:player")try{e.sourceEntity.sendMessage(`\xA77[StormNoise] debug ${Ur.enabled?"ON":"OFF"}`)}catch{}return}if(t==="decayed:storm_noise_read"){let o=e.sourceEntity;if(!o?.isValid?.()||o.typeId!=="minecraft:player")return;let i=qr(o),a=Fa(o.dimension,o.location),s=`\xA77[StormNoise] you noise=${i.noise.toFixed(1)} scent=${i.scent.toFixed(1)} amulet=${i.heldAmulet?"on":"off"}`,c=a?`\xA77[StormNoise] storm mode=${a.state.mode} alert=${a.state.alert.toFixed(2)} strongest=${Rd(a.state.strongestNode)}`:"\xA77[StormNoise] no storm nearby";try{o.sendMessage(s)}catch{}try{o.sendMessage(c)}catch{}return}let r=mg(e.message),n=r.amount;if(t==="decayed:storm_noise_add"&&(n=Math.abs(n)),t==="decayed:storm_noise_sub"&&(n=-Math.abs(n)),e.sourceEntity?.isValid?.()){let o=e.sourceEntity.typeId==="minecraft:player"?e.sourceEntity:Un(e.sourceEntity);n>0&&(o?.isValid?.()&&o.typeId==="minecraft:player"?xr(o,o.location,n,"script_event",{ttl:1800}):gr(e.sourceEntity.dimension,e.sourceEntity.location,n,"script_event",{ttl:1800})),Cd(e.sourceEntity.dimension,e.sourceEntity.location,n,r.radius);return}for(let o of vr())St(o.dimension,o.location,{kind:"scent",reason:"global_script_event",strength:Math.abs(n),scent:Math.abs(n)*.65,noise:Math.abs(n),ttl:1800})})}catch{}import{system as Fd,world as Vd}from"@minecraft/server";var Od=Vd.getDimension("overworld"),Hd=.2,Tg=.12,$d=15,Dg=.015,zg=.8,Cg=3,Pg=7,Rg=.8,Ng=1.8,Og=20,Ld=new Set(["minecraft:water","minecraft:flowing_water","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:air","minecraft:end_portal_frame"]),Ha=new Set,Ud=Hd,$g=(e,t,r)=>e<t?t:e>r?r:e,Lg=(e,t)=>e+Math.floor(Math.random()*(t-e+1)),Va=(e,t)=>e+Math.random()*(t-e);function Wd(){let e=Hd;try{(k.dragons||[]).some(r=>{try{return r?.isValid?.()&&r.typeId==="minecraft:ender_dragon"&&r.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm")}catch{return!1}})&&(e+=Tg)}catch{}try{let t=-999;for(let r of k.commandedWithers||[]){if(!r?.isValid?.())continue;let n=r.getComponent("minecraft:mark_variant")?.value??0;n>t&&(t=n)}t>=$d&&(e+=(t-$d)*Dg)}catch{}Ud=$g(e,0,zg)}function Fg(e){if(!e?.isValid?.())return;try{e.addTag("cluster_group_leader")}catch{}let t=e.dimension,r=e.location,n=Lg(Cg,Pg);for(let o=0;o<n;o++){let i=Math.PI*2*(o/n)+Va(-.35,.35),a=Va(Rg,Ng),s={x:Math.cos(i)*a,y:Va(-.35,.35),z:Math.sin(i)*a},c;try{c=t.spawnEntity("decayed:cluster",{x:r.x+s.x,y:r.y+s.y,z:r.z+s.z})}catch{c=null}if(c?.isValid?.()){Ha.add(c.id);try{c.addTag("cluster_child"),c.addTag("cluster_group_child")}catch{}try{Je.set(c.id,{leader:e,offset:s})}catch{}}}}Fd.runInterval(Wd,Og);Wd();Vd.afterEvents.entitySpawn.subscribe(({entity:e})=>{if(e?.typeId!=="decayed:cluster")return;let t=e.id,r=(()=>{try{return e.hasTag("cluster_child")}catch{return!1}})(),n=(()=>{try{return e.hasTag("beam")&&e.hasTag("sm")}catch{return!1}})();if(!r)try{e.runCommand(`spreadplayers ~ ~ 1 ${n?3:5} @s`)}catch{}if(!r&&!Ha.has(t)&&Math.random()<Ud)try{Fg(e)}catch{}Ha.delete(t),Fd.runTimeout(()=>{if(!e?.isValid?.())return;let o=e.location,i={x:o.x,y:o.y-2,z:o.z},a={x:o.x+1,y:o.y-2,z:o.z-1},s=null,c=null;try{s=Od.getBlock(i)}catch{}try{c=Od.getBlock(a)}catch{}let l=null,u=null;if(s&&!Ld.has(s.typeId)){l=s.typeId;try{s.setType("minecraft:air")}catch{}}if(Math.random()<.3&&c&&!Ld.has(c.typeId)){u=c.typeId;try{c.setType("minecraft:air")}catch{}}try{l&&e.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${l}`),u&&e.runCommand(`replaceitem entity @s slot.weapon.offhand 0 ${u}`)}catch{}},1)});import{system as Gd}from"@minecraft/server";var Vg=2,Hg=80,Xr=5,Ua=10,Ug=20,Wg=2,Gg="storm_dynamicflight_debug",qd=.14,Yd=0,qg=.015,Yg=.4,Xg=.12,Wn=new Map,Xd=(e,t,r)=>e<t?t:e>r?r:e;function Kg(e,t){try{return!!e?.getComponent("minecraft:type_family")?.hasTypeFamily?.(t)}catch{return!1}}function jg(e){try{return e.getComponent("minecraft:skin_id")?.value??0}catch{return 0}}function Zg(e){try{return e.getComponent("minecraft:variant")?.value??0}catch{return 0}}function Qg(e){let t=e?.typeId??"";return!(!t||t==="minecraft:air"||t==="minecraft:water"||t==="minecraft:flowing_water"||t==="minecraft:lava"||t==="minecraft:flowing_lava")}function Jg(e){let t=e.dimension,r=e.location,n=Math.floor(r.x),o=Math.floor(r.z),i=Math.floor(r.y),a=Math.max(t.heightRange?.min??-64,i-96),s=a,c=!1;for(let l=-Xr;l<=Xr;l++)for(let u=-Xr;u<=Xr;u++)if(!(l*l+u*u>Xr*Xr))for(let m=i;m>=a;m--){let h;try{h=t.getBlock({x:n+l,y:m,z:o+u})}catch{continue}if(Qg(h)){m>s&&(s=m),c=!0;break}}return c?s:Math.floor(r.y)-Ua}function eb(e){let t=Wn.get(e.id);return t||(t={lastScanTick:-99999,groundY:Math.floor(e.location.y)-Ua,targetY:e.location.y,impulseY:0,active:!1},Wn.set(e.id,t),t)}function Kd(e,t){try{let r=e.getTags?.()??[],n=!1;for(let i=0;i<r.length;i++)r[i]===Gg&&(n=!0);if(!n)return;let o=`DF active:${t.active?"true":"false"} gY:${t.groundY.toFixed(1)} tY:${t.targetY.toFixed(1)} cY:${e.location.y.toFixed(1)}`;for(let i of k.players||[]){if(!i?.isValid?.()||i.dimension.id!==e.dimension.id)continue;let a=i.location.x-e.location.x,s=i.location.z-e.location.z;if(!(a*a+s*s>48400))try{i.onScreenDisplay?.setActionBar?.(o)}catch{}}}catch{}}Gd.runInterval(()=>{let e=Gd.currentTick,t=new Set;for(let r of k.dragons||[]){if(!r?.isValid?.()||r.typeId!=="minecraft:ender_dragon"||!Kg(r,"main_wither_storm")||jg(r)===Wg)continue;t.add(r.id);let n=eb(r);e-n.lastScanTick>=Hg&&(n.groundY=Jg(r),n.lastScanTick=e);let o=Zg(r);n.targetY=n.groundY+(o>20?Ug:Ua);let i=n.targetY-r.location.y;if(n.active=Math.abs(i)>Xg,!n.active){n.impulseY*=.7,Kd(r,n);continue}let a=Xd(i*qg,Yd,qd);n.impulseY=tb(n.impulseY,a,Yg),n.impulseY=Xd(n.impulseY,Yd,qd);try{r.applyImpulse({x:0,y:n.impulseY,z:0})}catch{}Kd(r,n)}if(Wn.size>256||e%400===0)for(let r of Wn.keys())t.has(r)||Wn.delete(r)},Vg);function tb(e,t,r){return e+(t-e)*r}import{system as ai}from"@minecraft/server";async function si(e,t,r){let n=t.getEntities({type:"minecraft:ender_dragon",families:["wither_storm_body"]}).filter(c=>{let l=c.getComponent("minecraft:variant")?.value??0;return[14,15].includes(l)}),o=t.getEntities({type:"minecraft:ender_dragon",families:["main_wither_storm"]}),i=e.camera;if(!o[0])return;for(let c of n)c.kill(),c.remove();let a=o.length,s=0;for(let c of o){let{location:l}=c;if(s++,r){let u=c.hasComponent("minecraft:is_stunned"),m=c.getProperty("decayed:proc_scale_x"),h=c.getProperty("decayed:proc_scale_y"),_=c.getProperty("decayed:proc_scale_z"),g=c.getComponent("minecraft:skin_id")?.value,b=c.getComponent("minecraft:variant")?.value??1,p=c.getComponent("minecraft:mark_variant")?.value??0,v=c.dimension.spawnEntity("minecraft:ender_dragon",l);c.kill(),c.remove();let y=g===1?"wither_storm_entity_respawn":g===2?"play_dead":"devour_phase1";v.triggerEvent(`decayed:${y}`);let x="decayed:phase"+((b-1)/10+4+(b>6?.4:0));b!==1&&b<13&&v.triggerEvent(x),b>16&&(x="decayed:respawn_devour_phase"+(b-15),v.triggerEvent(x)),v.triggerEvent(`devour:debris_vortex_level${p}`),u&&(v.triggerEvent("decayed:procedural_evolve_on"),v.setProperty("decayed:proc_scale_x",m),v.setProperty("decayed:proc_scale_y",h),v.setProperty("decayed:proc_scale_z",_)),await ai.waitTicks(3)}if(i.setCamera("minecraft:free",{location:l}),a===s){let u=0,m=ai.runInterval(()=>{i.clear(),u>40&&ai.clearRun(m),u++},1)}else{await ai.waitTicks(1);continue}}}import{system as wr,world as Ke}from"@minecraft/server";var rb=50,nb=20,ob=2,ib=1120,ab="function lag",jd=Date.now(),Wa=0,Ga=0;wr.runInterval(async()=>{let e=Date.now(),t=e-jd-rb;if(jd=e,Ga){Ga--;return}if(t>=nb){if(++Wa<ob)return}else{Wa=0;return}Wa=0,Ga=ib;try{await Ke.getDimension("overworld").runCommandAsync(ab)}catch{}},1);Ke.afterEvents.playerSpawn.subscribe(({player:e,initialSpawn:t})=>{t&&(si(e,e.dimension,!0),wr.runTimeout(()=>{console.info("Main.js systems loaded successfully")},60))});Ke.afterEvents.playerDimensionChange.subscribe(({player:e,toDimension:t})=>si(e,t));wr.afterEvents.scriptEventReceive.subscribe(({sourceEntity:e,id:t})=>{!e||t!=="test:playerjoin"||si(e,e.dimension,!0)});function Jd(e){for(let t of Ke.getPlayers())t.sendMessage(`\xA75[Endertown]\xA7f ${e}`)}var kr=Ke.getDimension("overworld"),Lt={x:0,y:45,z:0},eu=4,sb=6,cb={x:238,y:65,z:-290},lb=20,db=600,ub=40,Zd=[[0,0],[0,-64],[0,-128],[0,-192],[0,-256],[0,-294],[64,0],[64,-64],[64,-128],[64,-192],[64,-256],[64,-294],[128,0],[128,-64],[128,-128],[128,-192],[128,-256],[129,-294],[192,0],[192,-64],[192,-128],[192,-192],[192,-256],[192,-294],[256,0],[256,-64],[256,-128],[256,-192],[256,-256],[256,-294],[320,0],[320,64],[320,-128],[320,-192],[320,-256],[320,-294]],qa=[],ci=0,Ya=!1,Qd=null;function tr(e){console.info(`[Endertown] ${e}`)}function tu(){return kr.getEntities({type:"misc:endertown_trigger"}).length>0}function ru(){return Ke.getDynamicProperty("endertown_generated")===!0}function mb(){Ke.setDynamicProperty("endertown_generated",!0)}function fb(){return Ke.getDynamicProperty("endertown_cleanup_done")===!0}function hb(){Ke.setDynamicProperty("endertown_cleanup_done",!0)}function _b(){return ru()||tu()}function yb(){return Ke.getDynamicProperty("endertown_players_teleported")===!0}function pb(){let e=Ke.getPlayers();if(e.length!==0){for(let t of e)t.teleport(cb,{dimension:kr});Ke.setDynamicProperty("endertown_players_teleported",!0),tr("Players teleported to Endertown")}}function gb(e,t,r,n){if(kr.runCommandAsync(`tickingarea add circle ${t} ${r} ${n} ${eu} ${e}`),qa.push(e),tr(`Ticking area '${e}' created at ${t} ${r} ${n}`),qa.length>sb){let o=qa.shift();kr.runCommandAsync(`tickingarea remove ${o}`),tr(`Old ticking area '${o}' removed`)}}function nu(){if(ci>=Zd.length){tr("All ticking areas processed");return}let[e,t]=Zd[ci];gb(`endertown_${ci}`,Lt.x+e,Lt.y,Lt.z+t),ci++,wr.runTimeout(nu,lb)}function bb(){Ya||ru()||(Ya=!0,tr("Attempting Endertown setup..."),Jd("generating... Please wait."),kr.runCommandAsync(`tickingarea add circle ${Lt.x} ${Lt.y} ${Lt.z} ${eu} endertown_init`),wr.runTimeout(()=>{tu()||(kr.runCommandAsync(`summon misc:endertown_trigger ${Lt.x} ${Lt.y} ${Lt.z}`),tr("Endertown trigger summoned")),nu(),mb(),Ya=!1},ub))}Qd=wr.runInterval(()=>{if(_b()){yb()||(Jd("fully loaded! Teleporting to the entrance..."),pb()),fb()||(kr.runCommandAsync("tickingarea remove_all"),hb(),tr("All ticking areas removed (one-time cleanup)")),wr.clearRun(Qd),tr("Endertown ready. Retry loop stopped.");return}bb()},db);
+// src/systems/stormHunt.js
+import { system as system42, world as world34 } from "@minecraft/server";
+
+// src/systems/stormHuntFlight.js
+var TAU = Math.PI * 2;
+var clamp16 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+var FLIGHT_STYLE_DEFAULTS = {
+  motionStyleIntensity: 1,
+  verticalBreathAmp: 2.8,
+  horizontalSwayAmp: 0.24,
+  wobbleSpeed: 0.021,
+  randomOffsetStrength: 0.1,
+  randomOffsetLerp: 0.06
+};
+function sampleFlightOffsets(state, tick3, style = FLIGHT_STYLE_DEFAULTS) {
+  const s = {
+    motionStyleIntensity: clamp16(Number(style.motionStyleIntensity ?? 1), 0.2, 3),
+    verticalBreathAmp: clamp16(Number(style.verticalBreathAmp ?? 2.8), 0, 12),
+    horizontalSwayAmp: clamp16(Number(style.horizontalSwayAmp ?? 0.24), 0, 2),
+    wobbleSpeed: clamp16(Number(style.wobbleSpeed ?? 0.021), 1e-3, 0.2),
+    randomOffsetStrength: clamp16(Number(style.randomOffsetStrength ?? 0.1), 0, 2),
+    randomOffsetLerp: clamp16(Number(style.randomOffsetLerp ?? 0.06), 5e-3, 1)
+  };
+  const intensity = s.motionStyleIntensity;
+  const t = tick3 * s.wobbleSpeed;
+  const phaseA = state.seedA * TAU;
+  const phaseB = state.seedB * TAU;
+  const breath = Math.sin(t + phaseA) * s.verticalBreathAmp * intensity;
+  const swayX = Math.cos(t * 1.13 + phaseA * 0.7) * s.horizontalSwayAmp * intensity;
+  const swayZ = Math.sin(t * 0.97 + phaseB * 0.8) * s.horizontalSwayAmp * intensity;
+  const targetRX = Math.sin(t * 0.73 + phaseB * 0.5) * s.randomOffsetStrength * intensity;
+  const targetRZ = Math.cos(t * 0.67 + phaseA * 0.5) * s.randomOffsetStrength * intensity;
+  state.randOffsetX = (state.randOffsetX ?? 0) + (targetRX - (state.randOffsetX ?? 0)) * s.randomOffsetLerp;
+  state.randOffsetZ = (state.randOffsetZ ?? 0) + (targetRZ - (state.randOffsetZ ?? 0)) * s.randomOffsetLerp;
+  return {
+    vertical: breath,
+    swayX,
+    swayZ,
+    randomX: state.randOffsetX ?? 0,
+    randomZ: state.randOffsetZ ?? 0
+  };
+}
+
+// src/systems/stormHunt.js
+var STORM_REGEN_TICKS = 180;
+var STORM_REGEN_AMOUNT = 5;
+var TICK_INTERVAL2 = 1;
+var TARGET_REFRESH_TICKS = 8;
+var PLAYER_SAMPLE_TICKS = 10;
+var NODE_DECAY_TICKS = 20;
+var DEBUG_TICKS = 10;
+var SNIFF_RADIUS = 4200;
+var MERGE_RADIUS = 16;
+var MAX_NODES_TOTAL = 10;
+var NODE_TTL = 20 * 30;
+var LOST_TTL = NODE_TTL;
+var FIREWORK_TTL = NODE_TTL;
+var SNIFF_START_DISTANCE = 2e3;
+var TRAVEL_START_DISTANCE = 2200;
+var CHASE_TRIGGER_DISTANCE = 50;
+var CHASE_TRIGGER_NOISE = 200;
+var CHASE_MIN_TICKS = 20 * 12;
+var CHASE_TIMEOUT_TICKS = 20 * 60;
+var CHASE_RELEASE_DISTANCE = 120;
+var CHASE_RELEASE_NOISE = 110;
+var CHASE_RELEASE_TICKS = 20 * 6;
+var CHASE_COOLDOWN_MIN_TICKS = 20 * 15;
+var CHASE_COOLDOWN_MAX_TICKS = 20 * 30;
+var GROUP_LINK_DISTANCE = 32;
+var SNAP_DISTANCE = 48;
+var DISENGAGE_DISTANCE = 14;
+var LOST_RADIUS = 120;
+var SNIFF_RADIUS_START = 280;
+var SNIFF_RADIUS_MIN = 140;
+var SNIFF_RADIUS_CAP = 520;
+var SNIFF_TIGHTEN_RATE = 0.42;
+var SNIFF_EXPAND_RATE = 0.3;
+var SNIFF_ORBIT_SPEED = 0.028;
+var SNIFF_DRIFT_FAIL_TICKS = 20 * 5;
+var FIXATED_RADIUS = 42;
+var SLOW_NEAR_DISTANCE = 160;
+var MIN_NEAR_SCALE = 0.78;
+var AMULET_SCAN_MIN_TICKS = 20;
+var AMULET_SCAN_MAX_TICKS = 40;
+var HIGH_NOISE_NODE_COOLDOWN_MIN = 20 * 20;
+var HIGH_NOISE_NODE_COOLDOWN_MAX = 20 * 40;
+var DISTRACTION_MIN_TICKS = 20 * 15;
+var DISTRACTION_MAX_TICKS = 20 * 300;
+var DISTRACTION_COOLDOWN_MIN = 20 * 30;
+var DISTRACTION_COOLDOWN_MAX = 20 * 120;
+var OVERLAY_TAG = "storm_debug_overlay";
+var AWARENESS_FOG_ID = "decayed:storm_awareness";
+var AWARENESS_FOG_LAYER = "decayed_storm_awareness";
+var AWARENESS_FOG_RADIUS = 180;
+var AWARENESS_FOG_RADIUS_SQ = AWARENESS_FOG_RADIUS * AWARENESS_FOG_RADIUS;
+var FIREWORK_ID = "minecraft:fireworks_rocket";
+var AMULET_ID = "decayed:amulet";
+var SPEED = {
+  roam: 0.085,
+  sniff: 0.21,
+  chase: 0.152,
+  travel: 0.13,
+  fixated: 0.12,
+  lost: 0.09,
+  disengage: 0.112,
+  distracted: 0.096
+};
+var TURN = {
+  roam: 0.18,
+  sniff: 0.26,
+  chase: 0.4,
+  travel: 0.24,
+  fixated: 0.34,
+  lost: 0.24,
+  disengage: 0.3,
+  distracted: 0.2
+};
+var ACCEL = {
+  roam: 0.045,
+  sniff: 0.062,
+  chase: 0.082,
+  travel: 0.056,
+  fixated: 0.072,
+  lost: 0.052,
+  disengage: 0.07,
+  distracted: 0.05
+};
+var NOISE_GAIN = {
+  ambient: 0.45,
+  break: 4,
+  place: 3,
+  hit: 5,
+  explosion: 22,
+  firework: 28,
+  mobKill: 8,
+  playerDeath: 26,
+  manual: 10
+};
+var MOTION_STYLE = {
+  ...FLIGHT_STYLE_DEFAULTS,
+  motionStyleIntensity: 1,
+  verticalBreathAmp: 0.2,
+  horizontalSwayAmp: 0.8,
+  wobbleSpeed: 0.021,
+  randomOffsetStrength: 0.095,
+  randomOffsetLerp: 0.06
+};
+var YAW_STYLE = {
+  yawJitterStrength: 0.8,
+  yawJitterFrequency: 6e-3
+};
+var stormStates = /* @__PURE__ */ new Map();
+var playerStates = /* @__PURE__ */ new Map();
+var scentPools = /* @__PURE__ */ new Map();
+var deathStamp = /* @__PURE__ */ new Map();
+var eventStamp = /* @__PURE__ */ new Map();
+var foggedPlayers = /* @__PURE__ */ new Set();
+var noiseDebug = { enabled: false };
+var nodeSeq = 0;
+var clamp17 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+var lerp3 = (a, b3, t) => a + (b3 - a) * t;
+var randInt2 = (a, b3) => a + Math.floor(Math.random() * (b3 - a + 1));
+function copyLoc(loc) {
+  return { x: loc.x, y: loc.y, z: loc.z };
+}
+function distSqXZ(a, b3) {
+  const dx = a.x - b3.x;
+  const dz = a.z - b3.z;
+  return dx * dx + dz * dz;
+}
+function distSq32(a, b3) {
+  const dx = a.x - b3.x;
+  const dy = a.y - b3.y;
+  const dz = a.z - b3.z;
+  return dx * dx + dy * dy + dz * dz;
+}
+function hash012(str) {
+  let h = 0;
+  for (let i3 = 0; i3 < str.length; i3++) h = h * 31 + str.charCodeAt(i3) | 0;
+  return (h >>> 0) / 4294967295;
+}
+function smoothstep(t) {
+  const v = clamp17(t, 0, 1);
+  return v * v * (3 - 2 * v);
+}
+function normalize2(x, z) {
+  const len = Math.hypot(x, z) || 1;
+  return { x: x / len, z: z / len };
+}
+function rotate2(x, z, ang) {
+  const c = Math.cos(ang);
+  const s = Math.sin(ang);
+  return { x: x * c - z * s, z: x * s + z * c };
+}
+function yawToTarget(from, to) {
+  return Math.atan2(-(to.x - from.x), to.z - from.z) * 180 / Math.PI;
+}
+function wrapYawDiff(targetYaw, currentYaw) {
+  return (targetYaw - currentYaw + 540) % 360 - 180;
+}
+function stepYaw2(currentYaw, targetYaw, stepDeg) {
+  const diff = wrapYawDiff(targetYaw, currentYaw);
+  return (currentYaw + (Math.abs(diff) < stepDeg ? diff : Math.sign(diff) * stepDeg) + 360) % 360;
+}
+function hash22(ix, iz, seed) {
+  let h = ix * 374761393 + iz * 668265263 + seed * 2147483647 | 0;
+  h = (h ^ h >> 13) * 1274126177;
+  return ((h ^ h >> 16) >>> 0) / 4294967295;
+}
+function valueNoise2(x, z, seed) {
+  const x0 = Math.floor(x);
+  const z0 = Math.floor(z);
+  const x1 = x0 + 1;
+  const z1 = z0 + 1;
+  const tx = smoothstep(x - x0);
+  const tz = smoothstep(z - z0);
+  const n00 = hash22(x0, z0, seed);
+  const n10 = hash22(x1, z0, seed);
+  const n01 = hash22(x0, z1, seed);
+  const n11 = hash22(x1, z1, seed);
+  return lerp3(lerp3(n00, n10, tx), lerp3(n01, n11, tx), tz) * 2 - 1;
+}
+function dimIdOf(dim) {
+  return typeof dim === "string" ? dim : dim?.id ?? "";
+}
+function hasFamily6(entity, family) {
+  try {
+    return !!entity?.getComponent("minecraft:type_family")?.hasTypeFamily?.(family);
+  } catch {
+    return false;
+  }
+}
+function hasTag3(entity, tag) {
+  if (!entity?.isValid || !tag) return false;
+  try {
+    const tags = entity.getTags?.() ?? [];
+    for (let i3 = 0; i3 < tags.length; i3++) if (tags[i3] === tag) return true;
+  } catch {
+  }
+  return false;
+}
+function getSkinId5(entity) {
+  try {
+    return entity.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+}
+function isSpectator(player) {
+  try {
+    return player.getGameMode?.() === "spectator";
+  } catch {
+    return false;
+  }
+}
+function isCreative2(player) {
+  try {
+    return player.getGameMode?.() === "creative";
+  } catch {
+    return false;
+  }
+}
+function isManagedStormDragon(dragon) {
+  if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") return false;
+  if (getSkinId5(dragon) === 10) return false;
+  if (hasTag3(dragon, "s_l") || hasTag3(dragon, "s_r")) return false;
+  if (hasFamily6(dragon, "main_wither_storm")) return true;
+  try {
+    const variant3 = dragon.getComponent("minecraft:variant")?.value;
+    return ![0, 13, 14, 15].includes(variant3);
+  } catch {
+    return false;
+  }
+}
+function poolFor(dim) {
+  const dimId = dimIdOf(dim);
+  if (!dimId) return null;
+  let pool = scentPools.get(dimId);
+  if (!pool) {
+    pool = [];
+    scentPools.set(dimId, pool);
+  }
+  return pool;
+}
+function nodeClass(kind) {
+  return kind === "firework" || kind === "amulet" || kind === "lost" ? kind : "scent";
+}
+function nodeBaseScore(node, now) {
+  const freshness = clamp17(1 - (now - node.lastTick) / Math.max(1, node.ttl), 0, 1);
+  return node.strength * freshness * node.priority * (1 + (node.count - 1) * 0.15);
+}
+function addNode(dim, loc, opts = {}) {
+  const pool = poolFor(dim);
+  if (!pool || !loc) return null;
+  const now = system42.currentTick;
+  const kind = opts.kind ?? "scent";
+  const cls = nodeClass(kind);
+  const mergeR = opts.mergeRadius ?? MERGE_RADIUS;
+  let best = null;
+  let bestD2 = mergeR * mergeR;
+  for (const node2 of pool) {
+    if (node2.cls !== cls) continue;
+    if (cls !== "scent" && opts.entityId && node2.entityId && node2.entityId !== opts.entityId) continue;
+    const d24 = distSqXZ(node2, loc);
+    if (d24 > bestD2) continue;
+    bestD2 = d24;
+    best = node2;
+  }
+  const strength = Math.max(0.1, opts.strength ?? 1);
+  const scent = Math.max(0, opts.scent ?? strength * 0.6);
+  const noise = Math.max(0, opts.noise ?? strength * 0.5);
+  if (best) {
+    const blend = opts.blend ?? 0.35;
+    best.x = lerp3(best.x, loc.x, blend);
+    best.y = lerp3(best.y, loc.y, blend);
+    best.z = lerp3(best.z, loc.z, blend);
+    best.strength = clamp17(best.strength + strength * 0.85, 0, 320);
+    best.scent = clamp17(best.scent + scent * 0.75, 0, 320);
+    best.noise = clamp17(best.noise + noise * 0.75, 0, 320);
+    best.priority = Math.max(best.priority, opts.priority ?? 1);
+    best.reason = opts.reason ?? best.reason;
+    best.ttl = Math.max(best.ttl, opts.ttl ?? best.ttl);
+    best.lastTick = now;
+    best.count = Math.min(99, best.count + (opts.count ?? 1));
+    if (best.ownerId && opts.ownerId && best.ownerId !== opts.ownerId) best.ownerId = "";
+    else if (!best.ownerId) best.ownerId = opts.ownerId ?? "";
+    if (best.entityId && opts.entityId && best.entityId !== opts.entityId) best.entityId = "";
+    else if (!best.entityId) best.entityId = opts.entityId ?? "";
+    return best;
+  }
+  const node = {
+    id: `storm_node_${++nodeSeq}`,
+    dimId: dimIdOf(dim),
+    x: loc.x,
+    y: loc.y,
+    z: loc.z,
+    kind,
+    cls,
+    ownerId: opts.ownerId ?? "",
+    entityId: opts.entityId ?? "",
+    reason: opts.reason ?? kind,
+    strength,
+    scent,
+    noise,
+    priority: opts.priority ?? 1,
+    count: opts.count ?? 1,
+    bornTick: now,
+    lastTick: now,
+    ttl: opts.ttl ?? NODE_TTL
+  };
+  pool.push(node);
+  enforceNodeBudget();
+  return node;
+}
+function enforceNodeBudget() {
+  const now = system42.currentTick;
+  const all = [];
+  for (const [dimId, pool] of scentPools) {
+    for (const node of pool) all.push({ dimId, node });
+  }
+  if (all.length <= MAX_NODES_TOTAL) return;
+  all.sort((a, b3) => {
+    const sa = nodeBaseScore(a.node, now);
+    const sb = nodeBaseScore(b3.node, now);
+    if (sa !== sb) return sa - sb;
+    return a.node.bornTick - b3.node.bornTick;
+  });
+  const removeIds = /* @__PURE__ */ new Set();
+  for (let i3 = 0; i3 < all.length - MAX_NODES_TOTAL; i3++) removeIds.add(all[i3].node.id);
+  for (const [dimId, pool] of scentPools) {
+    for (let i3 = pool.length - 1; i3 >= 0; i3--) if (removeIds.has(pool[i3].id)) pool.splice(i3, 1);
+    if (!pool.length) scentPools.delete(dimId);
+  }
+}
+function getPlayerState(player) {
+  let st = playerStates.get(player.id);
+  if (st) return st;
+  st = {
+    loc: copyLoc(player.location),
+    dimId: player.dimension.id,
+    noise: 0,
+    scent: 0,
+    heldAmulet: false,
+    hasAmuletAnywhere: false,
+    nextAmuletInventoryScan: 0,
+    nextRoamNodeTick: 0,
+    highNoiseNodeCooldownUntil: 0,
+    lastStormDistance: Infinity,
+    lastTick: system42.currentTick
+  };
+  playerStates.set(player.id, st);
+  return st;
+}
+function scanPlayerInventoryForAmulet(player) {
+  try {
+    const inv = player.getComponent("inventory")?.container;
+    if (!inv) return false;
+    for (let i3 = 0; i3 < inv.size; i3++) {
+      if (inv.getItem(i3)?.typeId === AMULET_ID) return true;
+    }
+  } catch {
+  }
+  return false;
+}
+function playerHasAmulet2(player, st) {
+  const now = system42.currentTick;
+  if (now >= st.nextAmuletInventoryScan) {
+    st.hasAmuletAnywhere = scanPlayerInventoryForAmulet(player);
+    st.nextAmuletInventoryScan = now + randInt2(AMULET_SCAN_MIN_TICKS, AMULET_SCAN_MAX_TICKS);
+  }
+  st.heldAmulet = st.hasAmuletAnywhere;
+  return st.hasAmuletAnywhere;
+}
+function isAmuletItemEntity2(entity) {
+  if (!entity?.isValid || entity.typeId !== "minecraft:item") return false;
+  try {
+    return entity.getComponent("item")?.itemStack?.typeId === AMULET_ID;
+  } catch {
+    return false;
+  }
+}
+function resolveOwner(entity) {
+  if (!entity?.isValid) return null;
+  if (entity.typeId === "minecraft:player") return entity;
+  try {
+    const proj = entity.getComponent("minecraft:projectile") ?? entity.getComponent("projectile");
+    const owner = proj?.owner;
+    if (owner?.isValid && owner.typeId === "minecraft:player") return owner;
+  } catch {
+  }
+  return null;
+}
+function eventReady(key, gap) {
+  const now = system42.currentTick;
+  const last3 = eventStamp.get(key) ?? -99999;
+  if (now - last3 < gap) return false;
+  eventStamp.set(key, now);
+  return true;
+}
+function getManagedStorms() {
+  const out = [];
+  for (const dragon of cache.dragons || []) if (isManagedStormDragon(dragon)) out.push(dragon);
+  return out;
+}
+function nearestStormInfo(dimension, location) {
+  let best = null;
+  let bestD2 = Infinity;
+  for (const dragon of getManagedStorms()) {
+    if (dragon.dimension.id !== dimension.id) continue;
+    const d24 = distSqXZ(dragon.location, location);
+    if (d24 < bestD2) {
+      bestD2 = d24;
+      best = dragon;
+    }
+  }
+  if (!best) return null;
+  return { dragon: best, dist: Math.sqrt(bestD2), state: getStormState(best) };
+}
+function reportNoiseDebug(dimension, location, amount, reason, player = null) {
+  if (!noiseDebug.enabled || !dimension || !location) return;
+  const nearest = nearestStormInfo(dimension, location);
+  const signed = amount >= 0 ? `+${amount.toFixed(1)}` : amount.toFixed(1);
+  const msg = nearest ? `\xA77[StormNoise] ${signed} ${reason} -> ${nearest.state.alert.toFixed(2)} @ ${Math.floor(nearest.dist)}b` : `\xA77[StormNoise] ${signed} ${reason} -> no storm`;
+  if (player?.isValid && player.typeId === "minecraft:player") {
+    try {
+      player.sendMessage(msg);
+    } catch {
+    }
+    return;
+  }
+  for (const p of cache.players || []) {
+    if (!p?.isValid || p.dimension.id !== dimension.id) continue;
+    if (distSqXZ(p.location, location) > 120 * 120) continue;
+    try {
+      p.sendMessage(msg);
+    } catch {
+    }
+  }
+}
+function pushPlayerNoise(player, loc, amount, reason, opts = {}) {
+  if (!player?.isValid) return;
+  const st = getPlayerState(player);
+  const now = system42.currentTick;
+  st.noise = clamp17(st.noise + amount, 0, 220);
+  st.scent = clamp17(st.scent + amount * 0.2, 0, 220);
+  addNode(player.dimension, loc ?? player.location, {
+    kind: opts.kind ?? "scent",
+    reason,
+    ownerId: player.id,
+    entityId: player.id,
+    strength: amount * 1.1 + st.noise * 0.45 + 2,
+    scent: amount * 0.65 + st.scent * 0.2,
+    noise: amount + st.noise * 0.25,
+    priority: opts.priority ?? 1,
+    ttl: opts.ttl ?? NODE_TTL,
+    mergeRadius: opts.mergeRadius
+  });
+  if (st.noise >= CHASE_TRIGGER_NOISE && now >= st.highNoiseNodeCooldownUntil) {
+    addNode(player.dimension, loc ?? player.location, {
+      kind: "scent",
+      reason: "high_noise_pulse",
+      ownerId: player.id,
+      entityId: player.id,
+      strength: 130 + st.noise * 0.35,
+      scent: 90 + st.scent * 0.4,
+      noise: st.noise,
+      priority: 2.5,
+      ttl: NODE_TTL,
+      mergeRadius: 8
+    });
+    st.highNoiseNodeCooldownUntil = now + randInt2(HIGH_NOISE_NODE_COOLDOWN_MIN, HIGH_NOISE_NODE_COOLDOWN_MAX);
+  }
+  reportNoiseDebug(player.dimension, loc ?? player.location, amount, reason, player);
+}
+function pushGlobalNoise(dimension, loc, amount, reason, opts = {}) {
+  if (!dimension || !loc) return;
+  addNode(dimension, loc, {
+    kind: opts.kind ?? "scent",
+    reason,
+    strength: amount * 1.15,
+    scent: amount * 0.75,
+    noise: amount,
+    priority: opts.priority ?? 1,
+    ttl: opts.ttl ?? NODE_TTL,
+    mergeRadius: opts.mergeRadius
+  });
+  reportNoiseDebug(dimension, loc, amount, reason);
+}
+function addNoiseAtLocation(dimension, location, amount, radius = 140) {
+  if (!dimension || !location) return;
+  const pool = scentPools.get(dimension.id) ?? [];
+  const r = clamp17(radius, 20, SNIFF_RADIUS);
+  const rr = r * r;
+  for (const node of pool) {
+    const d24 = distSqXZ(node, location);
+    if (d24 > rr) continue;
+    const falloff = clamp17(1 - Math.sqrt(d24) / r, 0, 1);
+    node.strength = clamp17(node.strength + amount * 0.25 * falloff, 0, 320);
+    node.noise = clamp17(node.noise + amount * 0.35 * falloff, 0, 320);
+    node.lastTick = system42.currentTick;
+  }
+}
+function parseNoiseMessage(message) {
+  const raw = String(message ?? "").trim();
+  if (!raw) return { amount: NOISE_GAIN.manual, radius: 140 };
+  const parts = raw.split(/\s+/);
+  const amount = Number(parts[0]);
+  const radius = Number(parts[1]);
+  return {
+    amount: Number.isFinite(amount) ? amount : NOISE_GAIN.manual,
+    radius: Number.isFinite(radius) ? clamp17(radius, 20, SNIFF_RADIUS) : 140
+  };
+}
+function findPlayerById(id, dimId = "") {
+  for (const player of cache.players || []) {
+    if (!player?.isValid || player.id !== id) continue;
+    if (dimId && player.dimension.id !== dimId) continue;
+    return player;
+  }
+  return null;
+}
+function findEntityForNode(node, dimensionId, anchor) {
+  if (!node) return null;
+  if (node.ownerId) {
+    const player = findPlayerById(node.ownerId, dimensionId);
+    if (player?.isValid) return player;
+  }
+  let best = null;
+  let bestD2 = SNAP_DISTANCE * SNAP_DISTANCE;
+  for (const player of cache.players || []) {
+    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dimensionId) continue;
+    const d24 = distSqXZ(player.location, anchor);
+    if (d24 > bestD2) continue;
+    bestD2 = d24;
+    best = player;
+  }
+  return best;
+}
+function getStormState(dragon) {
+  let st = stormStates.get(dragon.id);
+  if (st) return st;
+  const rot = dragon.getRotation();
+  st = {
+    seedA: hash012(`${dragon.id}_a`),
+    seedB: hash012(`${dragon.id}_b`),
+    motionX: 0,
+    motionY: 0,
+    motionZ: 0,
+    randOffsetX: 0,
+    randOffsetZ: 0,
+    lastYaw: rot?.y ?? 0,
+    mode: "roam",
+    modeReason: "init",
+    sniffRadius: SNIFF_RADIUS_START,
+    orbitRadius: SNIFF_RADIUS_START,
+    orbitState: "TIGHTENING",
+    orbitDir: hash012(`${dragon.id}_orbit`) > 0.5 ? 1 : -1,
+    orbitAngle: hash012(`${dragon.id}_orbit_angle`) * Math.PI * 2,
+    orbitCenterKey: "",
+    lastSniffNodeDist: Infinity,
+    sniffDriftTicks: 0,
+    nextOrbitFlip: 0,
+    pauseUntil: 0,
+    nextPauseTick: 0,
+    nextTargetTick: 0,
+    nextAmuletScan: 0,
+    target: null,
+    targetNodeId: "",
+    targetWhy: "",
+    targetNoise: 0,
+    strongestNode: null,
+    strongestNodeScore: 0,
+    confidence: 0.2,
+    alert: 0.15,
+    frustration: 0,
+    chaseActive: false,
+    chaseStartTick: 0,
+    chaseUntil: 0,
+    chaseLowNoiseTicks: 0,
+    chaseCooldownUntil: 0,
+    forcedCalmUntil: 0,
+    distractionUntil: 0,
+    distractionCooldownUntil: 0,
+    nextDistractionRoll: 0,
+    amuletActive: false,
+    netherLost: false,
+    lostUntil: 0,
+    lostAnchor: null,
+    lostOwnerId: "",
+    lostReason: "",
+    lastAnchor: copyLoc(dragon.location),
+    debugMode: "",
+    debugUntil: 0
+  };
+  stormStates.set(dragon.id, st);
+  return st;
+}
+function computeOrganicVector(dragon, state, tick3) {
+  const p = dragon.location;
+  const t = tick3 * 5e-3;
+  const n1 = valueNoise2(p.x * 0.017 + t + state.seedA * 11, p.z * 0.017, state.seedA);
+  const n22 = valueNoise2(p.x * 0.017, p.z * 0.017 + t + state.seedB * 13, state.seedB);
+  const waveX = Math.sin(t * 3.7 + state.seedA * Math.PI * 2) * 0.55;
+  const waveZ = Math.cos(t * 3.1 + state.seedB * Math.PI * 2) * 0.55;
+  return normalize2(n1 + waveX, n22 + waveZ);
+}
+function nearestPlayerDistance(dragon) {
+  let best = Infinity;
+  for (const player of cache.players || []) {
+    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
+    const d24 = distSqXZ(dragon.location, player.location);
+    if (d24 < best) best = d24;
+  }
+  return best === Infinity ? Infinity : Math.sqrt(best);
+}
+function applyStormAiBias(dir, mode) {
+  const bias = clamp17(Number(StormAI.currentRotationBias ?? 0), -35, 35);
+  if (!bias) return dir;
+  const scale2 = mode === "travel" ? 0.25 : mode === "chase" || mode === "fixated" ? 0.12 : 0.06;
+  const r = rotate2(dir.x, dir.z, bias * scale2 * Math.PI / 180);
+  return normalize2(r.x, r.z);
+}
+function weightedNodePick(dragon, state) {
+  const now = system42.currentTick;
+  const pool = scentPools.get(dragon.dimension.id) ?? [];
+  if (!pool.length) return null;
+  const candidates = [];
+  for (const node of pool) {
+    if (node.kind === "amulet") continue;
+    const age = now - node.lastTick;
+    if (age > node.ttl) continue;
+    const d24 = distSqXZ(dragon.location, node);
+    if (d24 > SNIFF_RADIUS * SNIFF_RADIUS) continue;
+    const dist = Math.sqrt(d24);
+    const freshness = clamp17(1 - age / Math.max(1, node.ttl), 0, 1);
+    const continuity = state.targetNodeId && state.targetNodeId === node.id ? 1.3 : 1;
+    const ownerBoost = node.ownerId && findPlayerById(node.ownerId, dragon.dimension.id) ? 1.1 : 1;
+    const kindBoost = node.kind === "firework" ? 1.18 : node.kind === "lost" ? 0.88 : 1;
+    const weight = nodeBaseScore(node, now) * freshness * continuity * ownerBoost * kindBoost / (dist + 1);
+    if (weight <= 0.1) continue;
+    const cand = { node, weight, dist };
+    candidates.push(cand);
+  }
+  if (!candidates.length) return null;
+  candidates.sort((a, b3) => b3.weight - a.weight);
+  const best = candidates[0];
+  const current = state.targetNodeId ? candidates.find((c) => c.node.id === state.targetNodeId) : null;
+  if (current && current.weight >= best.weight * 0.82) {
+    return { chosen: current, strongest: candidates[0] };
+  }
+  return { chosen: best, strongest: best };
+}
+function markLost(dragon, state, anchor, ownerId, reason) {
+  if (!anchor) return;
+  state.netherLost = true;
+  state.lostUntil = system42.currentTick + LOST_TTL;
+  state.lostAnchor = copyLoc(anchor);
+  state.lostOwnerId = ownerId ?? "";
+  state.lostReason = reason;
+  addNode(dragon.dimension, anchor, {
+    kind: "lost",
+    reason,
+    ownerId,
+    entityId: ownerId,
+    strength: 18 + state.alert * 20 + state.confidence * 10,
+    scent: 10,
+    noise: 8,
+    priority: 1.15,
+    ttl: LOST_TTL,
+    mergeRadius: 26
+  });
+}
+function resolveDroppedAmuletTarget(dragon, state, now) {
+  if (now < state.nextAmuletScan && state.target?.kind === "amulet_item" && state.target.entity?.isValid) return state.target;
+  state.nextAmuletScan = now + randInt2(AMULET_SCAN_MIN_TICKS, AMULET_SCAN_MAX_TICKS);
+  let bestItem = null;
+  let bestD2 = Infinity;
+  try {
+    const items = dragon.dimension.getEntities({ type: "minecraft:item", location: dragon.location, maxDistance: Math.min(SNIFF_RADIUS, 4096) });
+    for (const item of items) {
+      if (!isAmuletItemEntity2(item)) continue;
+      const d24 = distSqXZ(dragon.location, item.location);
+      if (d24 > bestD2) continue;
+      bestD2 = d24;
+      bestItem = item;
+    }
+  } catch {
+  }
+  if (!bestItem) return null;
+  addNode(dragon.dimension, bestItem.location, {
+    kind: "amulet",
+    reason: "amulet_drop",
+    entityId: bestItem.id,
+    strength: 120,
+    scent: 100,
+    noise: 220,
+    priority: 3,
+    ttl: NODE_TTL,
+    mergeRadius: 18
+  });
+  return {
+    kind: "amulet_item",
+    targetType: "AMULET_ITEM",
+    reason: "amulet_override_drop",
+    why: "dropped amulet override",
+    anchor: copyLoc(bestItem.location),
+    entity: bestItem,
+    entityId: bestItem.id,
+    aggressive: true,
+    noise: CHASE_TRIGGER_NOISE
+  };
+}
+function resolveAmuletHolderTarget(dragon) {
+  let best = null;
+  let bestD2 = Infinity;
+  let bestNoise = -1;
+  for (const player of cache.players || []) {
+    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
+    const st = getPlayerState(player);
+    if (!playerHasAmulet2(player, st)) continue;
+    const d24 = distSqXZ(dragon.location, player.location);
+    const noise = st.noise;
+    if (d24 < bestD2 - 1 || Math.abs(d24 - bestD2) <= 16 && noise > bestNoise) {
+      best = { player, st };
+      bestD2 = d24;
+      bestNoise = noise;
+    }
+  }
+  if (!best) return null;
+  return {
+    kind: "amulet_player",
+    targetType: "AMULET_PLAYER",
+    reason: "amulet_override_holder",
+    why: "closest inventory amulet holder",
+    anchor: copyLoc(best.player.location),
+    entity: best.player,
+    ownerId: best.player.id,
+    entityId: best.player.id,
+    aggressive: true,
+    noise: Math.max(CHASE_TRIGGER_NOISE, best.st.noise)
+  };
+}
+function resolveGroupTarget(dragon) {
+  const members = [];
+  for (const player of cache.players || []) {
+    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
+    const st = getPlayerState(player);
+    members.push({ player, st, loc: player.location });
+  }
+  if (!members.length) return null;
+  const used = new Array(members.length).fill(false);
+  const maxLinkSq = GROUP_LINK_DISTANCE * GROUP_LINK_DISTANCE;
+  let best = null;
+  for (let i3 = 0; i3 < members.length; i3++) {
+    if (used[i3]) continue;
+    used[i3] = true;
+    const queue = [i3];
+    let count = 0;
+    let sx = 0;
+    let sy = 0;
+    let sz = 0;
+    let groupNoise = 0;
+    while (queue.length) {
+      const idx = queue.pop();
+      const m = members[idx];
+      count++;
+      sx += m.loc.x;
+      sy += m.loc.y;
+      sz += m.loc.z;
+      groupNoise = Math.max(groupNoise, m.st.noise);
+      for (let j = 0; j < members.length; j++) {
+        if (used[j]) continue;
+        if (distSqXZ(m.loc, members[j].loc) > maxLinkSq) continue;
+        used[j] = true;
+        queue.push(j);
+      }
+    }
+    const centroid = { x: sx / count, y: sy / count, z: sz / count };
+    const dist = Math.sqrt(distSqXZ(dragon.location, centroid));
+    const score = count * count / (dist + 1);
+    if (!best || score > best.score || score === best.score && dist < best.dist) {
+      best = { centroid, dist, score, size: count, noise: groupNoise };
+    }
+  }
+  if (!best) return null;
+  return {
+    kind: "group",
+    targetType: "GROUP",
+    reason: "largest_closest_group",
+    why: `cluster size=${best.size} score=${best.score.toFixed(3)}`,
+    anchor: best.centroid,
+    aggressive: best.noise >= CHASE_TRIGGER_NOISE,
+    noise: best.noise,
+    groupSize: best.size
+  };
+}
+function resolveNodeTarget(dragon, state, picked) {
+  if (!picked?.chosen) return null;
+  const node = picked.chosen.node;
+  const anchor = { x: node.x, y: node.y, z: node.z };
+  const entity = findEntityForNode(node, dragon.dimension.id, anchor);
+  const noise = entity?.isValid && entity.typeId === "minecraft:player" ? Math.max(node.noise ?? 0, getPlayerState(entity).noise) : node.noise ?? 0;
+  return {
+    kind: entity ? "player" : "node",
+    targetType: entity ? "NODE_PLAYER" : "NODE",
+    reason: node.reason,
+    why: `strongest node ${node.reason}`,
+    anchor: entity ? copyLoc(entity.location) : anchor,
+    entity,
+    ownerId: node.ownerId,
+    entityId: entity?.id ?? node.entityId,
+    node,
+    aggressive: false,
+    noise,
+    weight: picked.chosen.weight
+  };
+}
+function resolveLostTarget(state) {
+  if (!state.netherLost || !state.lostAnchor || system42.currentTick > state.lostUntil) return null;
+  return {
+    kind: "lost",
+    targetType: "NODE",
+    reason: state.lostReason || "lost_target",
+    why: "target changed dimension",
+    anchor: copyLoc(state.lostAnchor),
+    aggressive: false,
+    noise: 0
+  };
+}
+function resolveStormTarget(dragon, state) {
+  const now = system42.currentTick;
+  if (state.target?.entity?.isValid && state.target.entity.typeId === "minecraft:player" && state.target.entity.dimension.id !== dragon.dimension.id) {
+    markLost(dragon, state, state.lastAnchor ?? state.target.anchor, state.target.entity.id, "nether_lost");
+    state.target = null;
+    state.nextTargetTick = 0;
+  }
+  const strongest = weightedNodePick(dragon, state);
+  if (now < state.nextTargetTick && state.target) {
+    if (state.target.kind === "amulet_item" && !state.target.entity?.isValid) state.nextTargetTick = 0;
+    else {
+      const strongChanged = strongest?.chosen?.node?.id && strongest.chosen.node.id !== state.targetNodeId;
+      const currentWeight = state.target.weight ?? 0.1;
+      const canBreakLock = !state.amuletActive && strongChanged && strongest.chosen.weight > currentWeight * 1.2;
+      if (!canBreakLock) return state.target;
+    }
+  }
+  state.strongestNode = strongest?.strongest?.node ?? null;
+  state.strongestNodeScore = strongest?.strongest?.weight ?? 0;
+  let target = resolveDroppedAmuletTarget(dragon, state, now);
+  if (!target) target = resolveAmuletHolderTarget(dragon);
+  state.amuletActive = !!target;
+  if (!target) target = resolveGroupTarget(dragon);
+  if (!target) target = resolveLostTarget(state);
+  if (!target) target = resolveNodeTarget(dragon, state, strongest);
+  if (!target) {
+    state.amuletActive = false;
+    state.target = null;
+    state.targetNodeId = "";
+    state.targetWhy = "none";
+    state.targetNoise = 0;
+    state.nextTargetTick = now + TARGET_REFRESH_TICKS;
+    return null;
+  }
+  if (target.entity?.isValid && target.entity.dimension.id !== dragon.dimension.id) {
+    markLost(dragon, state, state.lastAnchor ?? target.anchor, target.entity.id, "nether_lost");
+    target = resolveLostTarget(state);
+  }
+  state.amuletActive = target?.kind === "amulet_item" || target?.kind === "amulet_player";
+  state.netherLost = target.kind === "lost";
+  state.target = target;
+  state.targetNoise = target.noise ?? 0;
+  state.targetNodeId = target.node?.id ?? "";
+  state.targetWhy = target.why ?? target.reason;
+  state.lastAnchor = copyLoc(target.anchor);
+  state.nextTargetTick = now + TARGET_REFRESH_TICKS;
+  return target;
+}
+function nearestTrackedNodeCount(dimId) {
+  return (scentPools.get(dimId) ?? []).length;
+}
+function describeNode(node) {
+  if (!node) return "none";
+  return `${node.reason}@${Math.floor(node.strength)} age=${Math.floor((system42.currentTick - node.lastTick) / 20)}s`;
+}
+function debugTargetType(target) {
+  if (!target) return "NONE";
+  return target.targetType ?? target.kind?.toUpperCase?.() ?? "NODE";
+}
+function readStormDebug(player, dump = false) {
+  if (!player?.isValid || player.typeId !== "minecraft:player") return;
+  const storms2 = getManagedStorms().filter((s) => s.dimension.id === player.dimension.id);
+  if (!storms2.length) {
+    try {
+      player.sendMessage("[StormDebug] no storms in this dimension");
+    } catch {
+    }
+    return;
+  }
+  storms2.sort((a, b3) => distSqXZ(a.location, player.location) - distSqXZ(b3.location, player.location));
+  const storm = storms2[0];
+  const st = getStormState(storm);
+  const target = st.target;
+  const pos = target?.anchor ? `${Math.floor(target.anchor.x)} ${Math.floor(target.anchor.y)} ${Math.floor(target.anchor.z)}` : "none";
+  const dist = target?.anchor ? Math.floor(Math.sqrt(distSq32(storm.location, target.anchor))) : -1;
+  const now = system42.currentTick;
+  const chaseRemain = st.mode === "chase" ? Math.max(0, Math.min(st.chaseUntil - now, st.chaseStartTick + CHASE_TIMEOUT_TICKS - now)) : 0;
+  if (!dump) {
+    try {
+      player.sendMessage(
+        `[StormDebug] ${storm.id.slice(0, 8)} mode=${st.mode} target=${debugTargetType(target)} dist=${dist} noise=${Math.floor(st.targetNoise)} amulet=${st.amuletActive ? "true" : "false"} nodes=${nearestTrackedNodeCount(storm.dimension.id)}`
+      );
+    } catch {
+    }
+    return;
+  }
+  const lines = [
+    `[StormDebug] ${storm.id.slice(0, 8)}`,
+    `mode=${st.mode} target=${debugTargetType(target)} why=${st.targetWhy || "none"}`,
+    `target_pos=${pos} dist=${dist}`,
+    `noise=${Math.floor(st.targetNoise)} amulet=${st.amuletActive ? "true" : "false"} nodes=${nearestTrackedNodeCount(storm.dimension.id)}`,
+    `orbit=${Math.floor(st.orbitRadius)} min=${SNIFF_RADIUS_MIN} state=${st.orbitState}`,
+    `chase_remaining=${Math.max(0, Math.floor(chaseRemain / 20))}s cooldown=${Math.max(0, Math.floor((st.chaseCooldownUntil - now) / 20))}s`,
+    `strongest=${describeNode(st.strongestNode)} mode_reason=${st.modeReason || "none"}`
+  ];
+  for (const line of lines) {
+    try {
+      player.sendMessage(line);
+    } catch {
+    }
+  }
+}
+function parseDebugDurationTicks(message, fallback = 20 * 20) {
+  const raw = String(message ?? "").trim();
+  if (!raw) return fallback;
+  const sec = Number(raw.split(/\s+/)[0]);
+  return Number.isFinite(sec) ? clamp17(Math.floor(sec * 20), 20, 20 * 300) : fallback;
+}
+function getDebugStormCandidates(sourceEntity) {
+  const storms2 = getManagedStorms();
+  if (!sourceEntity?.isValid) return storms2;
+  const sameDim = storms2.filter((s) => s.dimension.id === sourceEntity.dimension.id);
+  if (sourceEntity.typeId !== "minecraft:player") return sameDim;
+  let best = null;
+  let bestD2 = Infinity;
+  for (const storm of sameDim) {
+    const d24 = distSqXZ(storm.location, sourceEntity.location);
+    if (d24 < bestD2) {
+      bestD2 = d24;
+      best = storm;
+    }
+  }
+  return best ? [best] : [];
+}
+function forceStormDebugMode(mode, ticks, sourceEntity = null) {
+  const storms2 = getDebugStormCandidates(sourceEntity);
+  const until = system42.currentTick + ticks;
+  for (const storm of storms2) {
+    const st = getStormState(storm);
+    st.debugMode = mode;
+    st.debugUntil = until;
+  }
+  return storms2.length;
+}
+function clearStormDebugMode(sourceEntity = null) {
+  const storms2 = getDebugStormCandidates(sourceEntity);
+  for (const storm of storms2) {
+    const st = getStormState(storm);
+    st.debugMode = "";
+    st.debugUntil = 0;
+  }
+  return storms2.length;
+}
+function overlayLine(storm, st) {
+  const target = st.target;
+  const dist = target?.anchor ? Math.floor(Math.sqrt(distSq32(storm.location, target.anchor))) : -1;
+  const parts = [
+    `M:${st.mode.toUpperCase()}`,
+    `T:${debugTargetType(target)}`,
+    `D:${dist >= 0 ? dist : "--"}`,
+    `N:${Math.floor(st.targetNoise)}`,
+    `A:${st.amuletActive ? "true" : "false"}`,
+    `Nodes:${nearestTrackedNodeCount(storm.dimension.id)}`
+  ];
+  if (st.mode === "sniff") parts.push(`R:${Math.floor(st.orbitRadius)}/${SNIFF_RADIUS_MIN} ${st.orbitState}`);
+  if (st.mode === "chase") {
+    const now = system42.currentTick;
+    const remain = Math.max(0, Math.min(st.chaseUntil - now, st.chaseStartTick + CHASE_TIMEOUT_TICKS - now));
+    parts.push(`Chase:${Math.floor(remain / 20)}s`);
+  }
+  parts.push(`Why:${st.modeReason || "none"}`);
+  return parts.join(" | ");
+}
+function showActionbar(player, text) {
+  try {
+    player.onScreenDisplay?.setActionBar?.(text);
+  } catch {
+  }
+}
+function reconcileAwarenessFog(activeStorms) {
+  if (system42.currentTick % 20 !== 0) return;
+  const shouldFog = /* @__PURE__ */ new Set();
+  for (const player of cache.players || []) {
+    if (!player?.isValid || isSpectator(player)) continue;
+    for (const storm of activeStorms) {
+      if (storm.dimensionId !== player.dimension.id) continue;
+      if (distSqXZ(player.location, storm.location) <= AWARENESS_FOG_RADIUS_SQ) {
+        shouldFog.add(player.id);
+        break;
+      }
+    }
+  }
+  for (const player of cache.players || []) {
+    if (!player?.isValid) continue;
+    const should = shouldFog.has(player.id);
+    const had = foggedPlayers.has(player.id);
+    if (should && !had) {
+      try {
+        player.runCommand(`fog @s push ${AWARENESS_FOG_ID} ${AWARENESS_FOG_LAYER}`);
+      } catch {
+      }
+    } else if (!should && had) {
+      try {
+        player.runCommand(`fog @s pop ${AWARENESS_FOG_LAYER}`);
+      } catch {
+      }
+    }
+  }
+  foggedPlayers.clear();
+  for (const id of shouldFog) foggedPlayers.add(id);
+}
+function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
+  const loc = dragon.location;
+  const rot = dragon.getRotation();
+  const targetVx = dir.x * speed;
+  const targetVz = dir.z * speed;
+  const inertia = clamp17(1 - accel, 0.72, 0.965);
+  state.motionX = state.motionX * inertia + targetVx * (1 - inertia);
+  state.motionZ = state.motionZ * inertia + targetVz * (1 - inertia);
+  const yTarget = clamp17((desiredY - loc.y) * 0.08, -0.32, 0.32);
+  state.motionY += (yTarget - state.motionY) * 0.1;
+  const moveMag = Math.hypot(state.motionX, state.motionZ);
+  const face = moveMag > 0.012 ? normalize2(state.motionX, state.motionZ) : null;
+  const aiTurn = clamp17(Number(StormAI.alertness ?? 0), 0, 4) * 0.05;
+  let yaw = state.lastYaw ?? rot.y ?? 0;
+  if (face) {
+    const look = { x: loc.x + face.x * 8, y: loc.y + 0.5, z: loc.z + face.z * 8 };
+    const jitter = Math.sin(system42.currentTick * YAW_STYLE.yawJitterFrequency + state.seedA * Math.PI * 2) * YAW_STYLE.yawJitterStrength;
+    yaw = stepYaw2(yaw, yawToTarget(loc, look) + jitter, turnSpeed + aiTurn);
+    state.lastYaw = yaw;
+  } else {
+    state.lastYaw = stepYaw2(yaw, state.lastYaw ?? yaw, Math.max(0.02, turnSpeed * 0.72));
+    yaw = state.lastYaw;
+  }
+  try {
+    dragon.teleport(
+      { x: loc.x + state.motionX, y: loc.y + state.motionY, z: loc.z + state.motionZ },
+      { rotation: { x: rot.x, y: yaw }, keepVelocity: false }
+    );
+  } catch {
+  }
+}
+function resetSniffOrbit(state, dist, forceAngle = false) {
+  const large = clamp17(Math.max(SNIFF_RADIUS_START, dist * 0.22), SNIFF_RADIUS_START, SNIFF_RADIUS_CAP);
+  state.sniffRadius = large;
+  state.orbitRadius = large;
+  state.orbitState = "TIGHTENING";
+  if (forceAngle) state.orbitAngle = Math.random() * Math.PI * 2;
+  state.sniffDriftTicks = 0;
+  state.lastSniffNodeDist = Infinity;
+}
+function decideMode(state, target, dist) {
+  const now = system42.currentTick;
+  const forced = state.debugUntil > system42.currentTick ? state.debugMode : "";
+  if (forced === "sniff") return { mode: "sniff", reason: "forced_sniff" };
+  if (forced === "straight") return { mode: dist > TRAVEL_START_DISTANCE ? "travel" : "chase", reason: "forced_straight" };
+  if (forced === "distracted") return { mode: "distracted", reason: "forced_distracted" };
+  if (!target) {
+    state.chaseActive = false;
+    return { mode: "roam", reason: "no_target" };
+  }
+  if (target.kind === "lost") {
+    state.chaseActive = false;
+    return { mode: "lost", reason: "lost_target" };
+  }
+  const noise = target.noise ?? state.targetNoise ?? 0;
+  const chaseTrigger = noise >= CHASE_TRIGGER_NOISE || dist <= CHASE_TRIGGER_DISTANCE;
+  if (!state.amuletActive && now >= state.distractionCooldownUntil && now >= state.nextDistractionRoll) {
+    state.nextDistractionRoll = now + randInt2(20 * 8, 20 * 20);
+    if (Math.random() < 0.075) {
+      state.distractionUntil = now + randInt2(DISTRACTION_MIN_TICKS, DISTRACTION_MAX_TICKS);
+      state.distractionCooldownUntil = state.distractionUntil + randInt2(DISTRACTION_COOLDOWN_MIN, DISTRACTION_COOLDOWN_MAX);
+    }
+  }
+  const chaseBlocked = now < state.chaseCooldownUntil || now < state.forcedCalmUntil;
+  if (chaseTrigger && !chaseBlocked) {
+    if (!state.chaseActive) {
+      state.chaseActive = true;
+      state.chaseStartTick = now;
+    }
+    state.chaseUntil = Math.max(state.chaseUntil, now + CHASE_MIN_TICKS);
+    state.chaseLowNoiseTicks = 0;
+  }
+  if (state.chaseActive) {
+    const chaseElapsed = now - state.chaseStartTick;
+    if (chaseElapsed >= CHASE_TIMEOUT_TICKS) {
+      state.chaseActive = false;
+      state.chaseLowNoiseTicks = 0;
+      state.chaseCooldownUntil = now + randInt2(CHASE_COOLDOWN_MIN_TICKS, CHASE_COOLDOWN_MAX_TICKS);
+      state.forcedCalmUntil = state.chaseCooldownUntil;
+      return { mode: "sniff", reason: "chase_timeout_cooldown" };
+    }
+    if (!state.amuletActive && now < state.distractionUntil && !chaseTrigger && now >= state.chaseUntil) {
+      state.chaseActive = false;
+      return { mode: "distracted", reason: "chase_distraction" };
+    }
+    if (noise <= CHASE_RELEASE_NOISE && dist > CHASE_RELEASE_DISTANCE) state.chaseLowNoiseTicks++;
+    else state.chaseLowNoiseTicks = 0;
+    if (now < state.chaseUntil || state.chaseLowNoiseTicks < CHASE_RELEASE_TICKS) {
+      return { mode: "chase", reason: chaseTrigger ? "priority_chase_trigger" : "chase_hysteresis" };
+    }
+    state.chaseActive = false;
+    state.chaseCooldownUntil = now + randInt2(CHASE_COOLDOWN_MIN_TICKS, CHASE_COOLDOWN_MAX_TICKS);
+    state.forcedCalmUntil = state.chaseCooldownUntil;
+    return { mode: "sniff", reason: "chase_release_low_noise" };
+  }
+  if (!state.amuletActive && now < state.distractionUntil) {
+    return { mode: "distracted", reason: "random_distraction" };
+  }
+  if (now < state.forcedCalmUntil && !state.amuletActive) {
+    return { mode: "sniff", reason: "post_chase_cooldown" };
+  }
+  if (state.amuletActive && dist <= FIXATED_RADIUS) {
+    return { mode: "fixated", reason: "amulet_fixated" };
+  }
+  const travelAllowed = dist > TRAVEL_START_DISTANCE || state.mode === "travel" && dist > SNIFF_START_DISTANCE;
+  if (travelAllowed) {
+    return {
+      mode: "travel",
+      reason: dist > TRAVEL_START_DISTANCE ? "distance_gt_2200" : "travel_hysteresis_gt_2000"
+    };
+  }
+  if (dist <= SNIFF_START_DISTANCE) return { mode: "sniff", reason: "distance_lte_2000" };
+  return { mode: "sniff", reason: "default_sniff" };
+}
+function updateStormMovement(dragon, state, target) {
+  const tick3 = system42.currentTick;
+  const loc = dragon.location;
+  const organic = computeOrganicVector(dragon, state, tick3);
+  const flight = sampleFlightOffsets(state, tick3, MOTION_STYLE);
+  const alertBoost = 1 + clamp17(state.alert + Number(StormAI.alertness ?? 0) * 0.12, 0, 1.2) * 0.12;
+  const nearest = nearestPlayerDistance(dragon);
+  const nearT = nearest === Infinity ? 0 : clamp17((SLOW_NEAR_DISTANCE - nearest) / SLOW_NEAR_DISTANCE, 0, 1);
+  const nearScale = lerp3(1, MIN_NEAR_SCALE, nearT);
+  state.alert = clamp17(state.alert - 2e-3 + (target?.aggressive ? 3e-3 : 0), 0, 1);
+  state.confidence = clamp17(state.confidence - 12e-4 + (target?.entity?.isValid ? 2e-3 : 0), 0, 1);
+  state.frustration = clamp17(state.frustration + (state.netherLost ? 18e-4 : -11e-4), 0, 1);
+  let anchor = target?.anchor ? copyLoc(target.anchor) : copyLoc(state.lastAnchor ?? loc);
+  if (target?.entity?.isValid && target.entity.dimension.id === dragon.dimension.id && (target.kind === "amulet_player" || target.kind === "amulet_item" || target.kind === "player")) {
+    anchor = copyLoc(target.entity.location);
+  }
+  const dx = anchor.x - loc.x;
+  const dz = anchor.z - loc.z;
+  const dist = Math.hypot(dx, dz) || 1;
+  const modeDecision = decideMode(state, target, dist);
+  const mode = modeDecision.mode;
+  const prevMode = state.mode;
+  state.mode = mode;
+  state.modeReason = modeDecision.reason;
+  state.lastAnchor = copyLoc(anchor);
+  if (tick3 >= state.nextOrbitFlip) {
+    state.nextOrbitFlip = tick3 + 260 + Math.floor(Math.random() * 280);
+    if (Math.random() < 0.24) state.orbitDir *= -1;
+  }
+  let dir = normalize2(organic.x + flight.swayX * 0.5 + flight.randomX, organic.z + flight.swayZ * 0.5 + flight.randomZ);
+  let speed = SPEED.roam * nearScale;
+  let desiredY = anchor.y + 14 + flight.vertical;
+  if (!target) {
+    dir = applyStormAiBias(dir, mode);
+    applyMovement(dragon, state, dir, speed, desiredY, ACCEL.roam, TURN.roam);
+    return;
+  }
+  const toTarget = { x: dx / dist, z: dz / dist };
+  const pauseScale = tick3 < state.pauseUntil ? 0.82 : 1;
+  const calmScale = tick3 < state.forcedCalmUntil ? 0.82 : 1;
+  if (dist < DISENGAGE_DISTANCE && mode !== "travel") {
+    const away = normalize2(-toTarget.x + organic.x * 0.26 + flight.swayX * 0.4, -toTarget.z + organic.z * 0.26 + flight.swayZ * 0.4);
+    applyMovement(dragon, state, away, SPEED.disengage, anchor.y + 16, ACCEL.disengage, TURN.disengage);
+    return;
+  }
+  if (mode === "travel") {
+    const sweep = Math.sin(tick3 * 0.03 + state.seedA * 12) * 0.18;
+    const wave = rotate2(toTarget.x, toTarget.z, sweep);
+    dir = normalize2(wave.x + organic.x * 0.08 + flight.swayX * 0.35 + flight.randomX, wave.z + organic.z * 0.08 + flight.swayZ * 0.35 + flight.randomZ);
+    dir = applyStormAiBias(dir, mode);
+    speed = (SPEED.travel + clamp17((dist - TRAVEL_START_DISTANCE) / 1800, 0, 0.04)) * alertBoost * nearScale;
+    desiredY = anchor.y + 16 + flight.vertical * 0.7;
+    applyMovement(dragon, state, dir, speed * pauseScale * calmScale, desiredY, ACCEL.travel, TURN.travel);
+    return;
+  }
+  if (mode === "chase") {
+    const lead = target.entity?.isValid && target.entity.dimension.id === dragon.dimension.id ? copyLoc(target.entity.location) : anchor;
+    const cx = lead.x - loc.x;
+    const cz = lead.z - loc.z;
+    const cLen = Math.hypot(cx, cz) || 1;
+    dir = normalize2(cx / cLen + organic.x * 0.04 + flight.swayX * 0.25 + flight.randomX * 0.5, cz / cLen + organic.z * 0.04 + flight.swayZ * 0.25 + flight.randomZ * 0.5);
+    dir = applyStormAiBias(dir, mode);
+    speed = (target.aggressive ? SPEED.fixated : SPEED.chase) + state.confidence * 0.022 + state.alert * 0.016;
+    desiredY = lead.y + 11 + flight.vertical * 0.48;
+    state.confidence = clamp17(state.confidence + 4e-3, 0, 1);
+    state.frustration = clamp17(state.frustration - 6e-3, 0, 1);
+    applyMovement(dragon, state, dir, speed * nearScale * alertBoost * calmScale, desiredY, ACCEL.chase, target.aggressive ? TURN.fixated : TURN.chase);
+    return;
+  }
+  if (mode === "fixated") {
+    if (dist > FIXATED_RADIUS + 8) {
+      dir = normalize2(toTarget.x + organic.x * 0.035 + flight.swayX * 0.28, toTarget.z + organic.z * 0.035 + flight.swayZ * 0.28);
+      dir = applyStormAiBias(dir, mode);
+      speed = (SPEED.fixated + state.alert * 0.03) * nearScale;
+      desiredY = anchor.y + 9 + flight.vertical * 0.34;
+      applyMovement(dragon, state, dir, speed * alertBoost, desiredY, ACCEL.fixated, TURN.fixated);
+      return;
+    }
+    state.orbitAngle += SNIFF_ORBIT_SPEED * 0.72 * state.orbitDir;
+    const ring = FIXATED_RADIUS + Math.sin(tick3 * 0.02 + state.seedA * 6) * 2.4;
+    const orbitTarget2 = {
+      x: anchor.x + Math.cos(state.orbitAngle) * ring,
+      y: anchor.y,
+      z: anchor.z + Math.sin(state.orbitAngle) * ring
+    };
+    const tx2 = orbitTarget2.x - loc.x;
+    const tz2 = orbitTarget2.z - loc.z;
+    const tLen2 = Math.hypot(tx2, tz2) || 1;
+    dir = normalize2(tx2 / tLen2 + organic.x * 0.03 + flight.swayX * 0.2, tz2 / tLen2 + organic.z * 0.03 + flight.swayZ * 0.2);
+    dir = applyStormAiBias(dir, mode);
+    speed = SPEED.fixated * 0.8 * nearScale;
+    desiredY = anchor.y + 10 + flight.vertical * 0.3;
+    applyMovement(dragon, state, dir, speed * pauseScale, desiredY, ACCEL.fixated, TURN.fixated);
+    return;
+  }
+  if (mode === "distracted") {
+    state.orbitState = "HOLD";
+    state.orbitRadius = clamp17(Math.max(160, state.orbitRadius), 160, SNIFF_RADIUS_CAP);
+    state.orbitAngle += SNIFF_ORBIT_SPEED * 0.58 * state.orbitDir;
+    const driftRadius = state.orbitRadius * 0.86;
+    const orbitTarget2 = {
+      x: anchor.x + Math.cos(state.orbitAngle) * driftRadius,
+      y: anchor.y,
+      z: anchor.z + Math.sin(state.orbitAngle) * driftRadius
+    };
+    const tx2 = orbitTarget2.x - loc.x;
+    const tz2 = orbitTarget2.z - loc.z;
+    const tLen2 = Math.hypot(tx2, tz2) || 1;
+    dir = normalize2(tx2 / tLen2 + organic.x * 0.12 + flight.swayX * 0.6 + flight.randomX, tz2 / tLen2 + organic.z * 0.12 + flight.swayZ * 0.6 + flight.randomZ);
+    dir = applyStormAiBias(dir, mode);
+    desiredY = anchor.y + 13 + flight.vertical * 0.62;
+    applyMovement(dragon, state, dir, SPEED.distracted * nearScale, desiredY, ACCEL.distracted, TURN.distracted);
+    return;
+  }
+  if (mode === "lost") {
+    state.orbitAngle += SNIFF_ORBIT_SPEED * 0.68 * state.orbitDir;
+    const ring = LOST_RADIUS + Math.sin(tick3 * 0.018 + state.seedA * 4) * 12;
+    const orbitTarget2 = {
+      x: anchor.x + Math.cos(state.orbitAngle) * ring,
+      y: anchor.y,
+      z: anchor.z + Math.sin(state.orbitAngle) * ring
+    };
+    const tx2 = orbitTarget2.x - loc.x;
+    const tz2 = orbitTarget2.z - loc.z;
+    const tLen2 = Math.hypot(tx2, tz2) || 1;
+    dir = normalize2(tx2 / tLen2 + organic.x * 0.06 + flight.swayX * 0.3, tz2 / tLen2 + organic.z * 0.06 + flight.swayZ * 0.3);
+    dir = applyStormAiBias(dir, mode);
+    speed = SPEED.lost * pauseScale;
+    desiredY = anchor.y + 12 + flight.vertical * 0.56;
+    applyMovement(dragon, state, dir, speed, desiredY, ACCEL.lost, TURN.lost);
+    return;
+  }
+  const centerKey = target.node?.id ? `node:${target.node.id}` : `${target.kind}:${Math.floor(anchor.x / 10)}:${Math.floor(anchor.z / 10)}`;
+  if (centerKey !== state.orbitCenterKey || prevMode !== "sniff") {
+    state.orbitCenterKey = centerKey;
+    resetSniffOrbit(state, dist, true);
+  }
+  if (state.orbitState === "TIGHTENING") {
+    state.orbitRadius = Math.max(SNIFF_RADIUS_MIN, state.orbitRadius - SNIFF_TIGHTEN_RATE);
+    if (state.orbitRadius <= SNIFF_RADIUS_MIN + 0.5) state.orbitState = "EXPANDING";
+  } else if (state.orbitState === "EXPANDING") {
+    state.orbitRadius = Math.min(state.sniffRadius, state.orbitRadius + SNIFF_EXPAND_RATE);
+    if (state.orbitRadius >= state.sniffRadius - 0.5) state.orbitState = "TIGHTENING";
+  } else {
+    state.orbitState = "TIGHTENING";
+  }
+  state.orbitAngle += SNIFF_ORBIT_SPEED * state.orbitDir;
+  const orbitTarget = {
+    x: anchor.x + Math.cos(state.orbitAngle) * state.orbitRadius,
+    y: anchor.y,
+    z: anchor.z + Math.sin(state.orbitAngle) * state.orbitRadius
+  };
+  const nodeDist = Math.sqrt(distSqXZ(loc, anchor));
+  if (nodeDist > state.lastSniffNodeDist + 0.6) state.sniffDriftTicks++;
+  else state.sniffDriftTicks = Math.max(0, state.sniffDriftTicks - 2);
+  state.lastSniffNodeDist = nodeDist;
+  let sniffTarget = orbitTarget;
+  if (state.sniffDriftTicks > SNIFF_DRIFT_FAIL_TICKS) {
+    state.sniffDriftTicks = 0;
+    resetSniffOrbit(state, dist, true);
+    sniffTarget = anchor;
+  }
+  const tx = sniffTarget.x - loc.x;
+  const tz = sniffTarget.z - loc.z;
+  const tLen = Math.hypot(tx, tz) || 1;
+  dir = normalize2(tx / tLen + organic.x * 0.035 + flight.swayX * 0.22 + flight.randomX * 0.8, tz / tLen + organic.z * 0.035 + flight.swayZ * 0.22 + flight.randomZ * 0.8);
+  dir = applyStormAiBias(dir, mode);
+  speed = SPEED.sniff * nearScale * clamp17(tLen / Math.max(1, state.orbitRadius), 0.86, 1.24);
+  desiredY = anchor.y + 12 + flight.vertical * 0.54;
+  applyMovement(dragon, state, dir, speed * pauseScale * alertBoost * calmScale, desiredY, ACCEL.sniff, TURN.sniff);
+}
+function samplePlayers() {
+  const now = system42.currentTick;
+  const live = /* @__PURE__ */ new Set();
+  for (const player of cache.players || []) {
+    if (!player?.isValid || isSpectator(player)) continue;
+    live.add(player.id);
+    const st = getPlayerState(player);
+    const loc = copyLoc(player.location);
+    if (st.dimId && st.dimId !== player.dimension.id && st.loc) {
+      addNode(st.dimId, st.loc, {
+        kind: "lost",
+        reason: "dimension_shift",
+        ownerId: player.id,
+        entityId: player.id,
+        strength: Math.max(12, st.noise * 0.7 + 8),
+        scent: 6,
+        noise: st.noise * 0.45,
+        priority: 1.08,
+        ttl: LOST_TTL,
+        mergeRadius: 24
+      });
+    }
+    const moved = Math.sqrt(distSq32(st.loc, loc));
+    const creative = isCreative2(player);
+    const hasAmulet = playerHasAmulet2(player, st);
+    st.noise = Math.max(0, st.noise * 0.955 - 0.05);
+    st.scent = clamp17(st.scent * 0.94 + 0.85 + Math.min(moved * 0.15, 2.8), 0, 220);
+    const nearest = nearestStormInfo(player.dimension, loc);
+    const stormDist = nearest?.dist ?? Infinity;
+    st.lastStormDistance = stormDist;
+    let gap = randInt2(20 * 15, 20 * 30);
+    if (creative) gap = randInt2(20 * 2, 20 * 4);
+    else if (stormDist < 150) gap = 20 * 5;
+    else if (stormDist > 1200) gap = 20 * 45;
+    else if (stormDist > 500) gap = randInt2(20 * 18, 20 * 36);
+    if (now >= st.nextRoamNodeTick) {
+      const precision = creative ? 1.2 : clamp17(stormDist / 55, 8, 26);
+      const jitterX = (Math.random() * 2 - 1) * precision;
+      const jitterZ = (Math.random() * 2 - 1) * precision;
+      const nodeLoc = { x: loc.x + jitterX, y: loc.y, z: loc.z + jitterZ };
+      const strength = NOISE_GAIN.ambient + Math.min(moved * 0.2, 4) + st.noise * 0.12 + (hasAmulet ? 5 : 0);
+      addNode(player.dimension, nodeLoc, {
+        kind: "scent",
+        reason: creative ? "creative_probe" : hasAmulet ? "amulet_scent" : "ambient_scent",
+        ownerId: player.id,
+        entityId: player.id,
+        strength,
+        scent: strength + st.scent * 0.25,
+        noise: st.noise * 0.2,
+        priority: hasAmulet ? 1.3 : creative ? 1.15 : 1,
+        ttl: NODE_TTL,
+        mergeRadius: creative ? 10 : MERGE_RADIUS
+      });
+      st.nextRoamNodeTick = now + gap;
+    }
+    if (st.noise >= CHASE_TRIGGER_NOISE && now >= st.highNoiseNodeCooldownUntil) {
+      addNode(player.dimension, loc, {
+        kind: "scent",
+        reason: "high_noise_pulse",
+        ownerId: player.id,
+        entityId: player.id,
+        strength: 130 + st.noise * 0.35,
+        scent: 90 + st.scent * 0.45,
+        noise: st.noise,
+        priority: 2.4,
+        ttl: NODE_TTL,
+        mergeRadius: 8
+      });
+      st.highNoiseNodeCooldownUntil = now + randInt2(HIGH_NOISE_NODE_COOLDOWN_MIN, HIGH_NOISE_NODE_COOLDOWN_MAX);
+    }
+    st.loc = loc;
+    st.dimId = player.dimension.id;
+    st.lastTick = now;
+  }
+  for (const id of playerStates.keys()) if (!live.has(id)) playerStates.delete(id);
+}
+function decayPools() {
+  const now = system42.currentTick;
+  const allNodes = [];
+  for (const [dimId, pool] of scentPools) {
+    for (let i3 = pool.length - 1; i3 >= 0; i3--) {
+      const node = pool[i3];
+      const k = node.kind === "firework" ? 0.9 : node.kind === "lost" ? 0.93 : node.kind === "amulet" ? 0.95 : 0.94;
+      node.strength *= k;
+      node.scent *= node.kind === "firework" ? 0.9 : 0.95;
+      node.noise *= 0.92;
+      if (now - node.lastTick > node.ttl || node.strength < 0.45) pool.splice(i3, 1);
+    }
+    for (const node of pool) allNodes.push({ dimId, node });
+    if (!pool.length) scentPools.delete(dimId);
+  }
+  if (allNodes.length > MAX_NODES_TOTAL) {
+    const overflow = allNodes.length - MAX_NODES_TOTAL;
+    allNodes.sort((a, b3) => {
+      const sa = nodeBaseScore(a.node, now);
+      const sb = nodeBaseScore(b3.node, now);
+      if (sa !== sb) return sa - sb;
+      return a.node.bornTick - b3.node.bornTick;
+    });
+    const removeIds = /* @__PURE__ */ new Set();
+    for (let i3 = 0; i3 < overflow; i3++) removeIds.add(allNodes[i3].node.id);
+    for (const [dimId, pool] of scentPools) {
+      for (let i3 = pool.length - 1; i3 >= 0; i3--) if (removeIds.has(pool[i3].id)) pool.splice(i3, 1);
+      if (!pool.length) scentPools.delete(dimId);
+    }
+  }
+  if (deathStamp.size > 256 && now % 200 === 0) {
+    const cutoff = now - 200;
+    for (const [k, t] of deathStamp) if (t < cutoff) deathStamp.delete(k);
+  }
+  if (eventStamp.size > 512 && now % 200 === 0) {
+    const cutoff = now - 120;
+    for (const [k, t] of eventStamp) if (t < cutoff) eventStamp.delete(k);
+  }
+}
+system42.runInterval(() => {
+  samplePlayers();
+}, PLAYER_SAMPLE_TICKS);
+system42.runInterval(() => {
+  decayPools();
+}, NODE_DECAY_TICKS);
+system42.runInterval(() => {
+  const dragons = getManagedStorms();
+  if (!dragons.length) {
+    stormStates.clear();
+    reconcileAwarenessFog([]);
+    return;
+  }
+  const alive = /* @__PURE__ */ new Set();
+  const active2 = [];
+  for (const dragon of dragons) {
+    alive.add(dragon.id);
+    const st = getStormState(dragon);
+    const target = resolveStormTarget(dragon, st);
+    updateStormMovement(dragon, st, target);
+    if (st.mode === "travel" || st.mode === "chase" || st.mode === "fixated" || st.mode === "lost" || st.mode === "distracted") {
+      active2.push({ dimensionId: dragon.dimension.id, location: dragon.location });
+    }
+  }
+  for (const id of stormStates.keys()) if (!alive.has(id)) stormStates.delete(id);
+  reconcileAwarenessFog(active2);
+}, TICK_INTERVAL2);
+system42.runInterval(() => {
+  for (const dragon of getManagedStorms()) {
+    try {
+      const health = dragon.getComponent("minecraft:health");
+      if (!health) continue;
+      const cur = health.currentValue;
+      const max = health.defaultValue;
+      if (cur <= 0 || cur >= max) continue;
+      health.setCurrentValue(Math.min(max, cur + STORM_REGEN_AMOUNT));
+    } catch {
+    }
+  }
+}, STORM_REGEN_TICKS);
+system42.runInterval(() => {
+  for (const player of cache.players || []) {
+    if (!player?.isValid || !hasTag3(player, OVERLAY_TAG)) continue;
+    const storms2 = getManagedStorms().filter((s) => s.dimension.id === player.dimension.id);
+    if (!storms2.length) {
+      showActionbar(player, "WS no storm");
+      continue;
+    }
+    storms2.sort((a, b3) => distSqXZ(a.location, player.location) - distSqXZ(b3.location, player.location));
+    const storm = storms2[0];
+    showActionbar(player, overlayLine(storm, getStormState(storm)));
+  }
+}, DEBUG_TICKS);
+try {
+  world34.afterEvents.playerBreakBlock.subscribe((ev) => {
+    try {
+      pushPlayerNoise(ev.player, ev.block?.location ?? ev.player.location, NOISE_GAIN.break, "break_block", { ttl: 20 * 90 });
+    } catch {
+    }
+  });
+} catch {
+}
+try {
+  world34.afterEvents.playerPlaceBlock.subscribe((ev) => {
+    try {
+      pushPlayerNoise(ev.player, ev.block?.location ?? ev.player.location, NOISE_GAIN.place, "place_block", { ttl: 20 * 80 });
+    } catch {
+    }
+  });
+} catch {
+}
+try {
+  world34.afterEvents.entityHitEntity.subscribe((ev) => {
+    try {
+      let source = ev.damagingEntity;
+      if (!source?.isValid) return;
+      const owner = resolveOwner(source);
+      if (!owner?.isValid || owner.typeId !== "minecraft:player") return;
+      if (!eventReady(`hit:${owner.id}`, 4)) return;
+      pushPlayerNoise(owner, ev.hitEntity?.location ?? owner.location, NOISE_GAIN.hit, "entity_hit", { ttl: 20 * 90 });
+    } catch {
+    }
+  });
+} catch {
+}
+try {
+  world34.afterEvents.explosion.subscribe((ev) => {
+    try {
+      let loc = ev.source?.location;
+      if (!loc) {
+        const first = ev.getImpactedBlocks?.()?.[0];
+        loc = first?.location ?? first;
+      }
+      if (!loc) return;
+      const owner = resolveOwner(ev.source);
+      if (owner?.isValid && owner.typeId === "minecraft:player") {
+        pushPlayerNoise(owner, loc, NOISE_GAIN.explosion, "explosion", { ttl: 20 * 120, priority: 1.08 });
+      } else {
+        pushGlobalNoise(ev.dimension, loc, NOISE_GAIN.explosion, "explosion", { ttl: 20 * 120, priority: 1.08 });
+      }
+      addNoiseAtLocation(ev.dimension, loc, NOISE_GAIN.explosion, 180);
+    } catch {
+    }
+  });
+} catch {
+}
+try {
+  world34.afterEvents.entitySpawn.subscribe(({ entity }) => {
+    try {
+      if (!entity?.isValid) return;
+      if (entity.typeId === FIREWORK_ID) {
+        const owner = resolveOwner(entity);
+        if (owner?.isValid && owner.typeId === "minecraft:player") {
+          pushPlayerNoise(owner, entity.location, NOISE_GAIN.firework, "firework", { kind: "firework", ttl: FIREWORK_TTL, priority: 1.7, mergeRadius: 22 });
+        } else {
+          pushGlobalNoise(entity.dimension, entity.location, NOISE_GAIN.firework, "firework", { kind: "firework", ttl: FIREWORK_TTL, priority: 1.7, mergeRadius: 22 });
+        }
+        return;
+      }
+      if (isAmuletItemEntity2(entity)) {
+        addNode(entity.dimension, entity.location, {
+          kind: "amulet",
+          reason: "amulet_drop",
+          entityId: entity.id,
+          strength: 34,
+          scent: 18,
+          noise: 10,
+          priority: 1.85,
+          ttl: NODE_TTL,
+          mergeRadius: 24
+        });
+      }
+    } catch {
+    }
+  });
+} catch {
+}
+try {
+  const dieBus = world34.afterEvents?.entityDie;
+  if (dieBus?.subscribe) {
+    dieBus.subscribe((ev) => {
+      try {
+        const dead = ev.deadEntity;
+        if (!dead?.isValid) return;
+        const now = system42.currentTick;
+        const last3 = deathStamp.get(dead.id) ?? -99999;
+        if (now - last3 < 20) return;
+        deathStamp.set(dead.id, now);
+        const killer = resolveOwner(ev.damageSource?.damagingEntity ?? ev.damageSource?.damagingProjectile ?? null);
+        if (killer?.isValid && killer.typeId === "minecraft:player") {
+          pushPlayerNoise(killer, dead.location, dead.typeId === "minecraft:player" ? NOISE_GAIN.playerDeath : NOISE_GAIN.mobKill, dead.typeId === "minecraft:player" ? "player_kill" : "mob_kill", { ttl: 20 * 110, priority: 1.06 });
+        }
+        if (dead.typeId === "minecraft:player") {
+          pushGlobalNoise(dead.dimension, dead.location, NOISE_GAIN.playerDeath, "player_death", { ttl: 20 * 120, priority: 1.1 });
+        } else {
+          pushGlobalNoise(dead.dimension, dead.location, NOISE_GAIN.mobKill, "mob_death", { ttl: 20 * 80 });
+        }
+      } catch {
+      }
+    });
+  }
+} catch {
+}
+try {
+  world34.afterEvents.entityHurt.subscribe((ev) => {
+    try {
+      const hurt = ev.hurtEntity;
+      if (!hurt?.isValid) return;
+      const health = hurt.getComponent?.("minecraft:health");
+      if (!health || health.currentValue > 0) return;
+      const now = system42.currentTick;
+      const last3 = deathStamp.get(hurt.id) ?? -99999;
+      if (now - last3 < 20) return;
+      deathStamp.set(hurt.id, now);
+      if (hurt.typeId === "minecraft:player") {
+        pushGlobalNoise(hurt.dimension, hurt.location, NOISE_GAIN.playerDeath, "player_death_fallback", { ttl: 20 * 120, priority: 1.1 });
+      } else {
+        pushGlobalNoise(hurt.dimension, hurt.location, NOISE_GAIN.mobKill, "mob_death_fallback", { ttl: 20 * 80 });
+      }
+    } catch {
+    }
+  });
+} catch {
+}
+try {
+  system42.afterEvents.scriptEventReceive.subscribe((ev) => {
+    const id = String(ev.id ?? "");
+    if (id !== "decayed:storm_noise" && id !== "decayed:storm_noise_add" && id !== "decayed:storm_noise_sub" && id !== "decayed:storm_noise_debug" && id !== "decayed:storm_noise_read" && id !== "decayed:storm_debug_sniff" && id !== "decayed:storm_debug_straight" && id !== "decayed:storm_debug_distracted" && id !== "decayed:storm_debug_clear" && id !== "decayed:storm_debug_read" && id !== "decayed:storm_debug_state" && id !== "decayed:storm_debug_dump" && id !== "decayed:storm_debug_overlay") return;
+    if (id === "decayed:storm_debug_sniff" || id === "decayed:storm_debug_straight" || id === "decayed:storm_debug_distracted") {
+      const ticks = parseDebugDurationTicks(ev.message);
+      const mode = id === "decayed:storm_debug_sniff" ? "sniff" : id === "decayed:storm_debug_straight" ? "straight" : "distracted";
+      const count = forceStormDebugMode(mode, ticks, ev.sourceEntity ?? null);
+      if (ev.sourceEntity?.isValid && ev.sourceEntity.typeId === "minecraft:player") {
+        try {
+          ev.sourceEntity.sendMessage(`[StormDebug] forced ${mode} on ${count} storm(s)`);
+        } catch {
+        }
+      }
+      return;
+    }
+    if (id === "decayed:storm_debug_clear") {
+      const count = clearStormDebugMode(ev.sourceEntity ?? null);
+      if (ev.sourceEntity?.isValid && ev.sourceEntity.typeId === "minecraft:player") {
+        try {
+          ev.sourceEntity.sendMessage(`[StormDebug] cleared ${count} storm(s)`);
+        } catch {
+        }
+      }
+      return;
+    }
+    if (id === "decayed:storm_debug_overlay") {
+      const player = ev.sourceEntity;
+      if (!player?.isValid || player.typeId !== "minecraft:player") return;
+      const cmd2 = String(ev.message ?? "").trim().toLowerCase();
+      const enabled = hasTag3(player, OVERLAY_TAG);
+      try {
+        if (cmd2 === "on" || !cmd2 && !enabled || cmd2 === "toggle" && !enabled) player.addTag(OVERLAY_TAG);
+        else if (cmd2 === "off" || cmd2 === "toggle") player.removeTag(OVERLAY_TAG);
+      } catch {
+      }
+      try {
+        player.sendMessage(`[StormDebug] overlay ${hasTag3(player, OVERLAY_TAG) ? "ON" : "OFF"}`);
+      } catch {
+      }
+      return;
+    }
+    if (id === "decayed:storm_debug_read") {
+      readStormDebug(ev.sourceEntity, false);
+      return;
+    }
+    if (id === "decayed:storm_debug_state" || id === "decayed:storm_debug_dump") {
+      readStormDebug(ev.sourceEntity, true);
+      return;
+    }
+    if (id === "decayed:storm_noise_debug") {
+      const cmd2 = String(ev.message ?? "").trim().toLowerCase();
+      if (cmd2 === "on") noiseDebug.enabled = true;
+      else if (cmd2 === "off") noiseDebug.enabled = false;
+      else noiseDebug.enabled = !noiseDebug.enabled;
+      if (ev.sourceEntity?.isValid && ev.sourceEntity.typeId === "minecraft:player") {
+        try {
+          ev.sourceEntity.sendMessage(`\xA77[StormNoise] debug ${noiseDebug.enabled ? "ON" : "OFF"}`);
+        } catch {
+        }
+      }
+      return;
+    }
+    if (id === "decayed:storm_noise_read") {
+      const player = ev.sourceEntity;
+      if (!player?.isValid || player.typeId !== "minecraft:player") return;
+      const self = getPlayerState(player);
+      const near = nearestStormInfo(player.dimension, player.location);
+      const selfMsg = `\xA77[StormNoise] you noise=${self.noise.toFixed(1)} scent=${self.scent.toFixed(1)} amulet=${self.heldAmulet ? "on" : "off"}`;
+      const nearMsg = near ? `\xA77[StormNoise] storm mode=${near.state.mode} alert=${near.state.alert.toFixed(2)} strongest=${describeNode(near.state.strongestNode)}` : "\xA77[StormNoise] no storm nearby";
+      try {
+        player.sendMessage(selfMsg);
+      } catch {
+      }
+      try {
+        player.sendMessage(nearMsg);
+      } catch {
+      }
+      return;
+    }
+    const parsed = parseNoiseMessage(ev.message);
+    let amount = parsed.amount;
+    if (id === "decayed:storm_noise_add") amount = Math.abs(amount);
+    if (id === "decayed:storm_noise_sub") amount = -Math.abs(amount);
+    if (ev.sourceEntity?.isValid) {
+      const owner = ev.sourceEntity.typeId === "minecraft:player" ? ev.sourceEntity : resolveOwner(ev.sourceEntity);
+      if (amount > 0) {
+        if (owner?.isValid && owner.typeId === "minecraft:player") {
+          pushPlayerNoise(owner, owner.location, amount, "script_event", { ttl: 20 * 90 });
+        } else {
+          pushGlobalNoise(ev.sourceEntity.dimension, ev.sourceEntity.location, amount, "script_event", { ttl: 20 * 90 });
+        }
+      }
+      addNoiseAtLocation(ev.sourceEntity.dimension, ev.sourceEntity.location, amount, parsed.radius);
+      return;
+    }
+    for (const dragon of getManagedStorms()) {
+      addNode(dragon.dimension, dragon.location, {
+        kind: "scent",
+        reason: "global_script_event",
+        strength: Math.abs(amount),
+        scent: Math.abs(amount) * 0.65,
+        noise: Math.abs(amount),
+        ttl: 20 * 90
+      });
+    }
+  });
+} catch {
+}
+
+// src/systems/clusterSpawn.js
+import { system as system43, world as world35 } from "@minecraft/server";
+var overworld3;
+system43.run(() => {
+  overworld3 = world35.getDimension("overworld");
+});
+var GROUP_BASE_CHANCE = 0.2;
+var GROUP_DRAGON_BONUS = 0.12;
+var GROUP_MARK_START = 15;
+var GROUP_MARK_STEP = 0.015;
+var GROUP_MAX_CHANCE = 0.8;
+var GROUP_MIN_CHILDREN = 3;
+var GROUP_MAX_CHILDREN = 7;
+var GROUP_RADIUS_MIN = 0.8;
+var GROUP_RADIUS_MAX = 1.8;
+var GROUP_CHANCE_REFRESH = 20;
+var IGNORED_BLOCKS = /* @__PURE__ */ new Set(["minecraft:water", "minecraft:flowing_water", "minecraft:fire", "minecraft:bedrock", "minecraft:barrier", "minecraft:air", "minecraft:end_portal_frame"]);
+var skipGroupRoll = /* @__PURE__ */ new Set();
+var groupChance = GROUP_BASE_CHANCE;
+var clamp18 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+var randi = (a, b3) => a + Math.floor(Math.random() * (b3 - a + 1));
+var randf = (a, b3) => a + Math.random() * (b3 - a);
+function recomputeGroupChance() {
+  let chance = GROUP_BASE_CHANCE;
+  try {
+    const hasMainDragon = (cache.dragons || []).some((d) => {
+      try {
+        return d?.isValid && d.typeId === "minecraft:ender_dragon" && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm");
+      } catch {
+        return false;
+      }
+    });
+    if (hasMainDragon) chance += GROUP_DRAGON_BONUS;
+  } catch {
+  }
+  try {
+    let maxMark = -999;
+    for (const w of cache.commandedWithers || []) {
+      if (!w?.isValid) continue;
+      const m = w.getComponent("minecraft:mark_variant")?.value ?? 0;
+      if (m > maxMark) maxMark = m;
+    }
+    if (maxMark >= GROUP_MARK_START) chance += (maxMark - GROUP_MARK_START) * GROUP_MARK_STEP;
+  } catch {
+  }
+  groupChance = clamp18(chance, 0, GROUP_MAX_CHANCE);
+}
+function spawnClusterGroup(leader) {
+  if (!leader?.isValid) return;
+  try {
+    leader.addTag("cluster_group_leader");
+  } catch {
+  }
+  const dim = leader.dimension, base = leader.location;
+  const kids = randi(GROUP_MIN_CHILDREN, GROUP_MAX_CHILDREN);
+  for (let i3 = 0; i3 < kids; i3++) {
+    const ang = Math.PI * 2 * (i3 / kids) + randf(-0.35, 0.35);
+    const r = randf(GROUP_RADIUS_MIN, GROUP_RADIUS_MAX);
+    const off = { x: Math.cos(ang) * r, y: randf(-0.35, 0.35), z: Math.sin(ang) * r };
+    let child;
+    try {
+      child = dim.spawnEntity("decayed:cluster", { x: base.x + off.x, y: base.y + off.y, z: base.z + off.z });
+    } catch {
+      child = null;
+    }
+    if (!child?.isValid) continue;
+    skipGroupRoll.add(child.id);
+    try {
+      child.addTag("cluster_child");
+      child.addTag("cluster_group_child");
+    } catch {
+    }
+    try {
+      clusterHierarchy.set(child.id, { leader, offset: off });
+    } catch {
+    }
+  }
+}
+system43.runInterval(recomputeGroupChance, GROUP_CHANCE_REFRESH);
+recomputeGroupChance();
+world35.afterEvents.entitySpawn.subscribe(({ entity }) => {
+  if (entity?.typeId !== "decayed:cluster") return;
+  const id = entity.id;
+  const isChild = (() => {
+    try {
+      return entity.hasTag("cluster_child");
+    } catch {
+      return false;
+    }
+  })();
+  const isBeam = (() => {
+    try {
+      return entity.hasTag("beam") && entity.hasTag("sm");
+    } catch {
+      return false;
+    }
+  })();
+  if (!isChild) {
+    try {
+      entity.runCommand(`spreadplayers ~ ~ ${isBeam ? 1 : 1} ${isBeam ? 3 : 5} @s`);
+    } catch {
+    }
+  }
+  if (!isChild && !skipGroupRoll.has(id) && Math.random() < groupChance) {
+    try {
+      spawnClusterGroup(entity);
+    } catch {
+    }
+  }
+  skipGroupRoll.delete(id);
+  system43.runTimeout(() => {
+    if (!entity?.isValid) return;
+    const pos = entity.location;
+    const firstPos = { x: pos.x, y: pos.y - 2, z: pos.z };
+    const secondPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 };
+    let firstBlock = null, secondBlock = null;
+    try {
+      firstBlock = overworld3.getBlock(firstPos);
+    } catch {
+    }
+    try {
+      secondBlock = overworld3.getBlock(secondPos);
+    } catch {
+    }
+    let mainId = null, offId = null;
+    if (firstBlock && !IGNORED_BLOCKS.has(firstBlock.typeId)) {
+      mainId = firstBlock.typeId;
+      try {
+        firstBlock.setType("minecraft:air");
+      } catch {
+      }
+    }
+    if (Math.random() < 0.3 && secondBlock && !IGNORED_BLOCKS.has(secondBlock.typeId)) {
+      offId = secondBlock.typeId;
+      try {
+        secondBlock.setType("minecraft:air");
+      } catch {
+      }
+    }
+    try {
+      if (mainId) entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${mainId}`);
+      if (offId) entity.runCommand(`replaceitem entity @s slot.weapon.offhand 0 ${offId}`);
+    } catch {
+    }
+  }, 1);
+});
+
+// src/systems/dynamicFlightStorm.js
+import { system as system44 } from "@minecraft/server";
+var TICK_INTERVAL3 = 2;
+var GROUND_SCAN_TICKS = 80;
+var GROUND_RADIUS = 5;
+var BASE_HEIGHT = 10;
+var HIGH_HEIGHT = 20;
+var SKIN_EXCLUDE = 2;
+var DEBUG_TAG = "storm_dynamicflight_debug";
+var MAX_UP_IMPULSE = 0.14;
+var MAX_DOWN_IMPULSE = 0;
+var IMPULSE_GAIN = 0.015;
+var IMPULSE_DAMP = 0.4;
+var MIN_DELTA = 0.12;
+var states2 = /* @__PURE__ */ new Map();
+var clamp19 = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
+function hasFamily7(entity, family) {
+  try {
+    return !!entity?.getComponent("minecraft:type_family")?.hasTypeFamily?.(family);
+  } catch {
+    return false;
+  }
+}
+function getSkinId6(entity) {
+  try {
+    return entity.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+}
+function getVariant2(entity) {
+  try {
+    return entity.getComponent("minecraft:variant")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+}
+function isSolidGround(block) {
+  const id = block?.typeId ?? "";
+  if (!id || id === "minecraft:air" || id === "minecraft:water" || id === "minecraft:flowing_water" || id === "minecraft:lava" || id === "minecraft:flowing_lava") return false;
+  return true;
+}
+function scanGroundY(dragon) {
+  const dim = dragon.dimension;
+  const base = dragon.location;
+  const x0 = Math.floor(base.x);
+  const z0 = Math.floor(base.z);
+  const yTop = Math.floor(base.y);
+  const yMin = Math.max(dim.heightRange?.min ?? -64, yTop - 96);
+  let bestY = yMin;
+  let found = false;
+  for (let dx = -GROUND_RADIUS; dx <= GROUND_RADIUS; dx++) {
+    for (let dz = -GROUND_RADIUS; dz <= GROUND_RADIUS; dz++) {
+      if (dx * dx + dz * dz > GROUND_RADIUS * GROUND_RADIUS) continue;
+      for (let y = yTop; y >= yMin; y--) {
+        let b3;
+        try {
+          b3 = dim.getBlock({ x: x0 + dx, y, z: z0 + dz });
+        } catch {
+          continue;
+        }
+        if (!isSolidGround(b3)) continue;
+        if (y > bestY) bestY = y;
+        found = true;
+        break;
+      }
+    }
+  }
+  return found ? bestY : Math.floor(base.y) - BASE_HEIGHT;
+}
+function getState(dragon) {
+  let st = states2.get(dragon.id);
+  if (st) return st;
+  st = {
+    lastScanTick: -99999,
+    groundY: Math.floor(dragon.location.y) - BASE_HEIGHT,
+    targetY: dragon.location.y,
+    impulseY: 0,
+    active: false
+  };
+  states2.set(dragon.id, st);
+  return st;
+}
+function debugLine(dragon, st) {
+  try {
+    const tags = dragon.getTags?.() ?? [];
+    let enabled = false;
+    for (let i3 = 0; i3 < tags.length; i3++) if (tags[i3] === DEBUG_TAG) enabled = true;
+    if (!enabled) return;
+    const msg = `DF active:${st.active ? "true" : "false"} gY:${st.groundY.toFixed(1)} tY:${st.targetY.toFixed(1)} cY:${dragon.location.y.toFixed(1)}`;
+    for (const p of cache.players || []) {
+      if (!p?.isValid || p.dimension.id !== dragon.dimension.id) continue;
+      const dx = p.location.x - dragon.location.x;
+      const dz = p.location.z - dragon.location.z;
+      if (dx * dx + dz * dz > 220 * 220) continue;
+      try {
+        p.onScreenDisplay?.setActionBar?.(msg);
+      } catch {
+      }
+    }
+  } catch {
+  }
+}
+system44.runInterval(() => {
+  const now = system44.currentTick;
+  const seen = /* @__PURE__ */ new Set();
+  for (const dragon of cache.dragons || []) {
+    if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") continue;
+    if (!hasFamily7(dragon, "main_wither_storm")) continue;
+    if (getSkinId6(dragon) === SKIN_EXCLUDE) continue;
+    seen.add(dragon.id);
+    const st = getState(dragon);
+    if (now - st.lastScanTick >= GROUND_SCAN_TICKS) {
+      st.groundY = scanGroundY(dragon);
+      st.lastScanTick = now;
+    }
+    const variant3 = getVariant2(dragon);
+    st.targetY = st.groundY + (variant3 > 20 ? HIGH_HEIGHT : BASE_HEIGHT);
+    const dy = st.targetY - dragon.location.y;
+    st.active = Math.abs(dy) > MIN_DELTA;
+    if (!st.active) {
+      st.impulseY *= 0.7;
+      debugLine(dragon, st);
+      continue;
+    }
+    const desired = clamp19(dy * IMPULSE_GAIN, MAX_DOWN_IMPULSE, MAX_UP_IMPULSE);
+    st.impulseY = lerp4(st.impulseY, desired, IMPULSE_DAMP);
+    st.impulseY = clamp19(st.impulseY, MAX_DOWN_IMPULSE, MAX_UP_IMPULSE);
+    try {
+      dragon.applyImpulse({ x: 0, y: st.impulseY, z: 0 });
+    } catch {
+    }
+    debugLine(dragon, st);
+  }
+  if (states2.size > 256 || now % 400 === 0) {
+    for (const id of states2.keys()) if (!seen.has(id)) states2.delete(id);
+  }
+}, TICK_INTERVAL3);
+function lerp4(a, b3, t) {
+  return a + (b3 - a) * t;
+}
+
+// src/systems/witherShotEnchantment.js
+import { world as world37, system as system46 } from "@minecraft/server";
+
+// ../mirage-framework/dist/template/enchantment/EnchantmentLib.js
+import { world as world36, system as system45, EquipmentSlot as EquipmentSlot4, GameMode as GameMode5 } from "@minecraft/server";
+import { ActionFormData as ActionFormData3 } from "@minecraft/server-ui";
+var EnchantmentManager = class {
+  constructor() {
+    this.registry = /* @__PURE__ */ new Map();
+    this.uiCooldowns = /* @__PURE__ */ new Map();
+    this.namespace = null;
+    this.hitboxEntities = /* @__PURE__ */ new Map();
+    this.initEvents();
+  }
+  /**
+   * Registers a new custom enchantment.
+   * Auto-detects addon namespace from the first enchantment ID (e.g. 'decayed:wither_shot' -> 'decayed').
+   */
+  register(id, config) {
+    if (!this.namespace && id.includes(":")) {
+      this.namespace = id.split(":")[0];
+    }
+    this.registry.set(id, {
+      id,
+      name: config.name,
+      bookId: config.bookId || `${id}_book`,
+      maxLevel: config.maxLevel || 1,
+      appliesTo: config.appliesTo || [],
+      entityHitEntity: config.entityHitEntity,
+      playerBreakBlock: config.playerBreakBlock,
+      onHurt: config.onHurt,
+      projectileHitBlock: config.projectileHitBlock,
+      onTick: config.onTick,
+      costPerLevel: config.costPerLevel || ((lvl) => lvl * 3),
+      _costMultiplier: config.costMultiplier || 3
+    });
+  }
+  get dummyEntityType() {
+    return this.namespace ? `${this.namespace}:enchant_dummy` : null;
+  }
+  /**
+   * Helper to find enchant ID from book item ID.
+   */
+  getEnchantFromBook(itemStack) {
+    if (!itemStack)
+      return null;
+    for (const [id, config] of this.registry) {
+      if (config.bookId === itemStack.typeId) {
+        return id;
+      }
+    }
+    return null;
+  }
+  initEvents() {
+    system45.runInterval(() => this.manageVisuals(), 5);
+    system45.runInterval(() => this.manageDummies(), 10);
+    world36.afterEvents.playerInteractWithEntity.subscribe((ev) => {
+      const { player, target } = ev;
+      if (target.typeId !== this.dummyEntityType)
+        return;
+      const now = Date.now();
+      if (this.uiCooldowns.has(player.id) && now - this.uiCooldowns.get(player.id) < 1e3) {
+        return;
+      }
+      this.uiCooldowns.set(player.id, now);
+      world36.setDynamicProperty("mirage:shared_registry", JSON.stringify({}));
+      player.runCommand(`scriptevent mirage:broadcast_enchants`);
+      system45.runTimeout(() => {
+        this.openEnchantmentUI(player);
+      }, 3);
+    });
+    system45.afterEvents.scriptEventReceive.subscribe((ev) => {
+      if (ev.id === "mirage:broadcast_enchants") {
+        let shared = {};
+        try {
+          const data = world36.getDynamicProperty("mirage:shared_registry");
+          if (data)
+            shared = JSON.parse(data);
+        } catch (e) {
+        }
+        for (const [id, config] of this.registry) {
+          shared[id] = {
+            id: config.id,
+            name: config.name,
+            maxLevel: config.maxLevel,
+            appliesTo: config.appliesTo,
+            _costMultiplier: config._costMultiplier
+          };
+        }
+        world36.setDynamicProperty("mirage:shared_registry", JSON.stringify(shared));
+      }
+      if (ev.id === "mirage:apply_enchant") {
+        try {
+          const data = JSON.parse(ev.message);
+          if (this.registry.has(data.enchantId)) {
+            const player = ev.sourceEntity;
+            if (!player)
+              return;
+            const inventory = player.getComponent("minecraft:inventory").container;
+            const item = inventory.getItem(data.slot);
+            if (!item || item.typeId !== data.itemTypeId)
+              return;
+            if (player.getGameMode() !== GameMode5.Creative) {
+              player.addLevels(-data.cost);
+            }
+            this.applyEnchantment(item, data.enchantId, data.level);
+            inventory.setItem(data.slot, item);
+            player.dimension.spawnParticle("minecraft:enchanting_table_particle", player.location);
+            player.playSound("random.levelup");
+            const enchantName = this.registry.get(data.enchantId).name;
+            player.sendMessage(`\xA7aSuccessfully enchanted with ${enchantName} ${data.level}!`);
+          }
+        } catch (e) {
+        }
+      }
+    });
+    world36.afterEvents.playerInteractWithBlock.subscribe((ev) => {
+      const { player, block } = ev;
+      if (!player.isSneaking)
+        return;
+      if (this.registry.size === 0)
+        return;
+      if (!block.typeId.includes("anvil"))
+        return;
+      const now = Date.now();
+      if (this.uiCooldowns.has(player.id) && now - this.uiCooldowns.get(player.id) < 1e3)
+        return;
+      const equippable = player.getComponent("minecraft:equippable");
+      const itemStack = equippable?.getEquipment(EquipmentSlot4.Mainhand);
+      const enchantId = this.getEnchantFromBook(itemStack);
+      if (enchantId) {
+        this.uiCooldowns.set(player.id, now);
+        player.dimension.spawnParticle("minecraft:villager_happy", {
+          x: block.location.x + 0.5,
+          y: block.location.y + 1,
+          z: block.location.z + 0.5
+        });
+        player.playSound("random.anvil_use");
+        this.openAnvilBookApplyUI(player, itemStack, enchantId);
+      }
+    });
+    world36.afterEvents.playerPlaceBlock.subscribe((ev) => {
+      const { block, player } = ev;
+      if (block.typeId === "minecraft:enchanting_table") {
+        player.sendMessage("\xA7d[Enchantment] \xA7eInteract with the table to access Custom Enchantments!");
+      } else if (block.typeId.includes("anvil")) {
+        player.sendMessage("\xA7d[Anvil] \xA7eSneak + Interact with a Custom Book to combine!");
+      }
+    });
+    world36.afterEvents.entityHitEntity.subscribe((ev) => {
+      const { damagingEntity, hitEntity } = ev;
+      if (!damagingEntity || !damagingEntity.isValid || !damagingEntity.getComponent("minecraft:equippable"))
+        return;
+      const equippable = damagingEntity.getComponent("minecraft:equippable");
+      const mainHand = equippable.getEquipment("Mainhand");
+      if (mainHand) {
+        this.triggerEnchants(mainHand, "entityHitEntity", ev);
+      }
+    });
+    world36.afterEvents.playerBreakBlock.subscribe((ev) => {
+      const { player, itemStack } = ev;
+      if (itemStack) {
+        this.triggerEnchants(itemStack, "playerBreakBlock", ev);
+      }
+    });
+    world36.afterEvents.entityHurt.subscribe((ev) => {
+      const { hurtEntity } = ev;
+      if (!hurtEntity || !hurtEntity.isValid || !hurtEntity.getComponent("minecraft:equippable"))
+        return;
+      const equippable = hurtEntity.getComponent("minecraft:equippable");
+      const armorSlots = ["Head", "Chest", "Legs", "Feet"];
+      for (const slot of armorSlots) {
+        const item = equippable.getEquipment(slot);
+        if (item)
+          this.triggerEnchants(item, "onHurt", ev);
+      }
+    });
+    world36.afterEvents.projectileHitBlock.subscribe((ev) => {
+      const { source } = ev;
+      if (!source || !source.isValid || !source.getComponent("minecraft:equippable"))
+        return;
+      const equippable = source.getComponent("minecraft:equippable");
+      const mainHand = equippable.getEquipment("Mainhand");
+      if (mainHand)
+        this.triggerEnchants(mainHand, "projectileHitBlock", ev);
+    });
+  }
+  /**
+   * Triggers registered callbacks for an item's enchants.
+   */
+  triggerEnchants(itemStack, triggerType, eventData) {
+    const enchants = this.getEnchantments(itemStack);
+    for (const [id, level] of Object.entries(enchants)) {
+      const config = this.registry.get(id);
+      if (config && config[triggerType]) {
+        config[triggerType](eventData, level);
+      }
+    }
+  }
+  // --- Dummy Entity Management ---
+  /**
+   * For each player, checks if they're near an enchanting table.
+   * Spawns/maintains a dummy entity on top of it for interaction.
+   */
+  manageDummies() {
+    if (!this.namespace || this.registry.size === 0)
+      return;
+    const activePlayers = /* @__PURE__ */ new Set();
+    for (const player of world36.getAllPlayers()) {
+      if (!player.isValid)
+        continue;
+      activePlayers.add(player.id);
+      this.updateHitboxDummy(player);
+    }
+    for (const [pid, entity] of this.hitboxEntities) {
+      if (!activePlayers.has(pid)) {
+        try {
+          if (entity?.isValid)
+            entity.remove();
+        } catch {
+        }
+        this.hitboxEntities.delete(pid);
+      }
+    }
+  }
+  updateHitboxDummy(player) {
+    const existing = this.hitboxEntities.get(player.id);
+    if (!player.isSneaking) {
+      if (existing?.isValid) {
+        try {
+          existing.remove();
+        } catch {
+        }
+      }
+      this.hitboxEntities.delete(player.id);
+      return;
+    }
+    const loc = player.location;
+    const dim = player.dimension;
+    let tablePos = null;
+    const R2 = 4;
+    outer: for (let dx = -R2; dx <= R2; dx++) {
+      for (let dz = -R2; dz <= R2; dz++) {
+        for (let dy = -2; dy <= 2; dy++) {
+          try {
+            const block = dim.getBlock({
+              x: Math.floor(loc.x) + dx,
+              y: Math.floor(loc.y) + dy,
+              z: Math.floor(loc.z) + dz
+            });
+            if (block?.typeId === "minecraft:enchanting_table") {
+              tablePos = block.location;
+              break outer;
+            }
+          } catch {
+          }
+        }
+      }
+    }
+    if (tablePos) {
+      if (existing?.isValid) {
+        const ep = existing.location;
+        if (Math.abs(ep.x - (tablePos.x + 0.5)) > 0.5 || Math.abs(ep.z - (tablePos.z + 0.5)) > 0.5 || Math.abs(ep.y - tablePos.y) > 0.5) {
+          try {
+            existing.teleport({
+              x: tablePos.x + 0.5,
+              y: tablePos.y,
+              z: tablePos.z + 0.5
+            });
+          } catch {
+          }
+        }
+      } else {
+        try {
+          const entity = dim.spawnEntity(this.dummyEntityType, {
+            x: tablePos.x + 0.5,
+            y: tablePos.y,
+            z: tablePos.z + 0.5
+          });
+          this.hitboxEntities.set(player.id, entity);
+        } catch (e) {
+        }
+      }
+    } else {
+      if (existing?.isValid) {
+        try {
+          existing.remove();
+        } catch {
+        }
+      }
+      this.hitboxEntities.delete(player.id);
+    }
+  }
+  // --- Enchanting Table UI ---
+  async openEnchantmentUI(player) {
+    const inventory = player.getComponent("minecraft:inventory").container;
+    let sharedRegistry = /* @__PURE__ */ new Map();
+    try {
+      const data = world36.getDynamicProperty("mirage:shared_registry");
+      if (data) {
+        const parsed = JSON.parse(data);
+        for (const key in parsed) {
+          sharedRegistry.set(key, parsed[key]);
+        }
+      }
+    } catch (e) {
+    }
+    if (sharedRegistry.size === 0) {
+      sharedRegistry = this.registry;
+    }
+    const candidates = [];
+    for (let i3 = 0; i3 < inventory.size; i3++) {
+      const item = inventory.getItem(i3);
+      if (!item)
+        continue;
+      if (this.hasAnyApplicableEnchant(item, player, sharedRegistry)) {
+        candidates.push({ slot: i3, item, source: "inv" });
+      }
+    }
+    if (candidates.length === 0) {
+      player.sendMessage("\xA7cNo enchantable items in your inventory. (" + sharedRegistry.size + " enchants registered)");
+      return;
+    }
+    const itemForm = new ActionFormData3().title("Custom Enchanting").body(`\xA77Select an item to enchant
+\xA77XP Level: ${player.level}`);
+    candidates.forEach((c) => {
+      const label = c.item.nameTag || c.item.typeId.split(":")[1];
+      itemForm.button(`${label}
+\xA78Slot ${c.slot}`);
+    });
+    system45.runTimeout(async () => {
+      try {
+        const itemResp = await itemForm.show(player);
+        if (itemResp.canceled)
+          return;
+        const chosen = candidates[itemResp.selection];
+        const validEnchants = [];
+        const currentEnchants = this.getEnchantments(chosen.item);
+        for (const [id, config] of sharedRegistry) {
+          const isCompatible = config.appliesTo.some((type) => chosen.item.typeId.includes(type));
+          if (!isCompatible)
+            continue;
+          const currentLevel = currentEnchants[id] || 0;
+          if (currentLevel >= config.maxLevel && player.getGameMode() !== GameMode5.Creative)
+            continue;
+          const nextLevel = currentLevel + 1;
+          const cost = config._costMultiplier ? nextLevel * config._costMultiplier : typeof config.costPerLevel === "function" ? config.costPerLevel(nextLevel) : config.costPerLevel;
+          validEnchants.push({ config, nextLevel, cost });
+        }
+        if (validEnchants.length === 0) {
+          player.sendMessage("\xA7cNo available enchantments for this item (or maxed out).");
+          return;
+        }
+        const enchForm = new ActionFormData3().title("Select Enchantment").body(`\xA77Item: ${chosen.item.typeId.split(":")[1]}
+\xA77Available Enchants:`);
+        validEnchants.forEach(({ config, nextLevel, cost }) => {
+          enchForm.button(`\xA7d${config.name} ${nextLevel}
+\xA72Cost: ${cost} levels`);
+        });
+        const enchResp = await enchForm.show(player);
+        if (enchResp.canceled)
+          return;
+        const selected = validEnchants[enchResp.selection];
+        if (player.getGameMode() !== GameMode5.Creative && player.level < selected.cost) {
+          player.sendMessage("\xA7cNot enough experience levels!");
+          return;
+        }
+        const applyData = {
+          enchantId: selected.config.id,
+          level: selected.nextLevel,
+          cost: selected.cost,
+          slot: chosen.slot,
+          itemTypeId: chosen.item.typeId
+        };
+        player.runCommand(`scriptevent mirage:apply_enchant ${JSON.stringify(applyData)}`);
+      } catch (e) {
+      }
+    });
+  }
+  /**
+   * Returns true if the item can receive at least one registered enchant.
+   */
+  hasAnyApplicableEnchant(item, player, customRegistry = null) {
+    const currentEnchants = this.getEnchantments(item);
+    const reg = customRegistry || this.registry;
+    for (const [id, config] of reg) {
+      const isCompatible = config.appliesTo.some((type) => item.typeId.includes(type));
+      if (!isCompatible)
+        continue;
+      const currentLevel = currentEnchants[id] || 0;
+      if (currentLevel < config.maxLevel || player?.getGameMode() === GameMode5.Creative)
+        return true;
+    }
+    return false;
+  }
+  applyEnchantmentTransaction(player, itemStack, selection) {
+    const { config, nextLevel, cost } = selection;
+    if (player.level < cost && player.getGameMode() !== GameMode5.Creative) {
+      player.sendMessage(`\xA7cNot enough XP! Need ${cost} levels.`);
+      player.playSound("note.bass");
+      return;
+    }
+    const newItem = this.applyEnchantment(itemStack, config.id, nextLevel);
+    const equippable = player.getComponent("minecraft:equippable");
+    equippable.setEquipment("Mainhand", newItem);
+    if (player.getGameMode() !== GameMode5.Creative) {
+      player.addLevels(-cost);
+    }
+    player.dimension.playSound("random.levelup", player.location);
+    player.sendMessage(`\xA7aEnchanted with ${config.name} ${this.toRoman(nextLevel)}!`);
+  }
+  // --- Anvil UI ---
+  async openAnvilBookApplyUI(player, bookStack, enchantId) {
+    const config = this.registry.get(enchantId);
+    if (!config)
+      return;
+    const inventory = player.getComponent("minecraft:inventory").container;
+    const validTargets = [];
+    for (let i3 = 0; i3 < inventory.size; i3++) {
+      const item = inventory.getItem(i3);
+      if (!item)
+        continue;
+      const isCompatible = config.appliesTo.some((type) => item.typeId.includes(type));
+      const currentEnchants = this.getEnchantments(item);
+      const currentLevel = currentEnchants[enchantId] || 0;
+      if (isCompatible && (currentLevel < config.maxLevel || player.getGameMode() === GameMode5.Creative)) {
+        validTargets.push({
+          slot: i3,
+          item,
+          nextLevel: currentLevel + 1,
+          cost: typeof config.costPerLevel === "function" ? config.costPerLevel(currentLevel + 1) : config.costPerLevel
+        });
+      }
+    }
+    if (validTargets.length === 0) {
+      player.sendMessage(`\xA7cNo compatible items for ${config.name} found in your inventory.`);
+      return;
+    }
+    const form = new ActionFormData3().title(`Combine: ${config.name}`).body(`\xA77Select an item to apply the enchantment to:`);
+    validTargets.forEach((t) => {
+      const color = player.level >= t.cost ? "\xA72" : "\xA7c";
+      const itemName = t.item.nameTag || t.item.typeId.split(":")[1];
+      form.button(`${itemName} (Slot ${t.slot})
+${color}Cost: ${t.cost} Lvl`);
+    });
+    const response = await form.show(player);
+    if (response.canceled)
+      return;
+    const selection = validTargets[response.selection];
+    const currentInvItem = inventory.getItem(selection.slot);
+    const currentHandItem = player.getComponent("minecraft:equippable").getEquipment("Mainhand");
+    if (!currentHandItem || currentHandItem.typeId !== bookStack.typeId || !currentInvItem || currentInvItem.typeId !== selection.item.typeId) {
+      player.sendMessage("\xA7cInventory changed. Transaction cancelled.");
+      return;
+    }
+    if (player.level < selection.cost && player.getGameMode() !== GameMode5.Creative) {
+      player.sendMessage(`\xA7cNot enough XP! Need ${selection.cost} levels.`);
+      player.playSound("note.bass");
+      return;
+    }
+    const newItem = this.applyEnchantment(currentInvItem, config.id, selection.nextLevel);
+    inventory.setItem(selection.slot, newItem);
+    if (currentHandItem.amount > 1) {
+      currentHandItem.amount--;
+      player.getComponent("minecraft:equippable").setEquipment("Mainhand", currentHandItem);
+    } else {
+      player.getComponent("minecraft:equippable").setEquipment("Mainhand");
+    }
+    if (player.getGameMode() !== GameMode5.Creative) {
+      player.addLevels(-selection.cost);
+    }
+    player.playSound("random.anvil_use");
+    player.dimension.spawnParticle("minecraft:villager_happy", player.location);
+    player.sendMessage(`\xA7aSuccessfully combined ${config.name} with your item!`);
+  }
+  // --- Helper Methods ---
+  applyEnchantment(itemStack, id, level) {
+    const config = this.registry.get(id);
+    if (!config)
+      return itemStack;
+    const enchants = this.getEnchantments(itemStack);
+    enchants[id] = level;
+    itemStack.setDynamicProperty("mirage:enchants", JSON.stringify(enchants));
+    const currentLore = itemStack.getLore() || [];
+    const newLoreLine = `\xA77${config.name} ${this.toRoman(level)}`;
+    const cleanLore = currentLore.filter((line) => !line.includes(`\xA77${config.name}`));
+    cleanLore.unshift(newLoreLine);
+    itemStack.setLore(cleanLore);
+    this.updateGlint(itemStack);
+    return itemStack;
+  }
+  /**
+   * Toggles the dummy glint based on context.
+   */
+  updateGlint(itemStack, shouldHaveGlint = true) {
+    const enchantable = itemStack.getComponent("minecraft:enchantable");
+    if (!enchantable)
+      return;
+    const hasDummy = itemStack.getDynamicProperty("mirage:dummy_glint");
+    const currentVanillas = enchantable.getEnchantments();
+    if (shouldHaveGlint) {
+      if (currentVanillas.length === 0) {
+        try {
+          enchantable.addEnchantment({ type: "unbreaking", level: 0 });
+          itemStack.setDynamicProperty("mirage:dummy_glint", true);
+        } catch (e) {
+          try {
+            enchantable.addEnchantment({ type: "unbreaking", level: 1 });
+            itemStack.setDynamicProperty("mirage:dummy_glint", true);
+          } catch (e2) {
+          }
+        }
+      }
+    } else {
+      if (hasDummy) {
+        const unbreaking = enchantable.getEnchantment("unbreaking");
+        if (unbreaking && currentVanillas.length === 1) {
+          enchantable.removeAllEnchantments();
+          itemStack.setDynamicProperty("mirage:dummy_glint", void 0);
+        }
+      }
+    }
+  }
+  /**
+   * Scans players to toggle glint state.
+   */
+  manageVisuals() {
+    for (const player of world36.getAllPlayers()) {
+      const cursorComp = player.getComponent("minecraft:cursor_inventory");
+      if (cursorComp && cursorComp.item) {
+        const item = cursorComp.item;
+        if (this.hasCustomEnchants(item) && item.getDynamicProperty("mirage:dummy_glint")) {
+          this.updateGlint(item, false);
+          cursorComp.item = item;
+        }
+      }
+      const invComp = player.getComponent("minecraft:inventory");
+      if (invComp && invComp.container) {
+        const container = invComp.container;
+        for (let i3 = 0; i3 < container.size; i3++) {
+          const item = container.getItem(i3);
+          if (item && this.hasCustomEnchants(item) && !item.getDynamicProperty("mirage:dummy_glint")) {
+            this.updateGlint(item, true);
+            if (item.getDynamicProperty("mirage:dummy_glint")) {
+              container.setItem(i3, item);
+            }
+          }
+        }
+      }
+      const equipComp = player.getComponent("minecraft:equippable");
+      if (equipComp) {
+        const slots = ["Mainhand", "Offhand", "Head", "Chest", "Legs", "Feet"];
+        for (const slot of slots) {
+          const item = equipComp.getEquipment(slot);
+          if (item && this.hasCustomEnchants(item) && !item.getDynamicProperty("mirage:dummy_glint")) {
+            this.updateGlint(item, true);
+            if (item.getDynamicProperty("mirage:dummy_glint")) {
+              equipComp.setEquipment(slot, item);
+            }
+          }
+        }
+      }
+    }
+  }
+  hasCustomEnchants(item) {
+    return !!item.getDynamicProperty("mirage:enchants");
+  }
+  getEnchantments(itemStack) {
+    if (!itemStack)
+      return {};
+    const data = itemStack.getDynamicProperty("mirage:enchants");
+    if (!data)
+      return {};
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      return {};
+    }
+  }
+  toRoman(num4) {
+    const roman = { M: 1e3, CM: 900, D: 500, CD: 400, C: 100, XC: 90, L: 50, XL: 40, X: 10, IX: 9, V: 5, IV: 4, I: 1 };
+    let str = "";
+    for (let i3 of Object.keys(roman)) {
+      let q = Math.floor(num4 / roman[i3]);
+      num4 -= q * roman[i3];
+      str += i3.repeat(q);
+    }
+    return str;
+  }
+};
+var enchantmentManager = new EnchantmentManager();
+
+// src/systems/witherShotEnchantment.js
+enchantmentManager.register("decayed:wither_shot", {
+  name: "Wither Shot",
+  appliesTo: ["bow"],
+  maxLevel: 1
+});
+world37.afterEvents.entitySpawn.subscribe((ev) => {
+  const { entity } = ev;
+  if (entity.typeId === "minecraft:arrow") {
+    const players = entity.dimension.getPlayers({ location: entity.location, maxDistance: 3 });
+    if (players.length > 0) {
+      const player = players[0];
+      try {
+        const equippable = player.getComponent("minecraft:equippable");
+        const mainHand = equippable?.getEquipment("Mainhand");
+        if (mainHand && mainHand.typeId.includes("bow")) {
+          const enchants = enchantmentManager.getEnchantments(mainHand);
+          if (enchants["decayed:wither_shot"]) {
+            entity.addTag("wither_shot");
+          }
+        }
+      } catch (e) {
+      }
+    }
+  }
+});
+function handleWitherShotImpact(projectile, source) {
+  if (!projectile.isValid) return;
+  if (!projectile.hasTag("wither_shot")) return;
+  const dim = projectile.dimension;
+  const loc = projectile.location;
+  try {
+    dim.playSound("random.explode", loc);
+    try {
+      dim.spawnParticle("decayed:skull_smoke", loc);
+    } catch (e) {
+    }
+    try {
+      dim.spawnParticle("decayed:explosion_flash", loc);
+    } catch (e) {
+    }
+    try {
+      dim.spawnParticle("decayed:fire_fog", loc);
+    } catch (e) {
+    }
+    try {
+      dim.spawnParticle("decayed:explosion_sparks", loc);
+    } catch (e) {
+    }
+    try {
+      dim.spawnParticle("decayed:falling_sparks", loc);
+    } catch (e) {
+    }
+    try {
+      dim.spawnParticle("decayed:skull_explosion", loc);
+    } catch (e) {
+    }
+    dim.createExplosion(loc, 1.5, {
+      causesFire: true,
+      breaksBlocks: true,
+      source
+    });
+    const nearby = dim.getEntities({ location: loc, maxDistance: 3.5 });
+    for (const entity of nearby) {
+      if (entity.id !== source?.id) {
+        try {
+          entity.addEffect("wither", 60, { amplifier: 1 });
+        } catch (e) {
+        }
+      }
+    }
+  } catch (e) {
+  }
+}
+world37.afterEvents.projectileHitBlock.subscribe((ev) => {
+  handleWitherShotImpact(ev.projectile, ev.source);
+});
+world37.afterEvents.projectileHitEntity.subscribe((ev) => {
+  handleWitherShotImpact(ev.projectile, ev.source);
+});
+
+// src/respawn.ts
+import { system as system47 } from "@minecraft/server";
+async function fixStormDistance(player, dimension, shouldRespawn) {
+  const stormSevereds = dimension.getEntities({ type: "minecraft:ender_dragon", families: ["wither_storm_body"] }).filter((e) => {
+    const variant3 = e.getComponent("minecraft:variant")?.value ?? 0;
+    return [14, 15].includes(variant3);
+  });
+  const storms2 = dimension.getEntities({ type: "minecraft:ender_dragon", families: ["main_wither_storm"] });
+  const camera = player.camera;
+  if (!storms2[0]) return;
+  for (const entity of stormSevereds) {
+    entity.kill();
+    entity.remove();
+  }
+  const preLength = storms2.length;
+  let length = 0;
+  for (const entity of storms2) {
+    const { location } = entity;
+    length++;
+    if (!!shouldRespawn) {
+      const isProcActive = entity.hasComponent("minecraft:is_stunned");
+      const procScaleX = entity.getProperty("decayed:proc_scale_x"), procScaleY = entity.getProperty("decayed:proc_scale_y"), procScaleZ = entity.getProperty("decayed:proc_scale_z");
+      const skinId = entity.getComponent("minecraft:skin_id")?.value;
+      const variant3 = entity.getComponent("minecraft:variant")?.value ?? 1;
+      const markVariant = entity.getComponent("minecraft:mark_variant")?.value ?? 0;
+      const newStorm = entity.dimension.spawnEntity("minecraft:ender_dragon", location);
+      entity.kill();
+      entity.remove();
+      const eventId = skinId === 1 ? "wither_storm_entity_respawn" : skinId === 2 ? "play_dead" : "devour_phase1";
+      newStorm.triggerEvent(`decayed:${eventId}`);
+      let newEventId = "decayed:phase" + ((variant3 - 1) / 10 + 4 + (variant3 > 6 ? 0.4 : 0));
+      if (variant3 !== 1 && variant3 < 13) {
+        newStorm.triggerEvent(newEventId);
+      }
+      if (variant3 > 16) {
+        newEventId = "decayed:respawn_devour_phase" + (variant3 - 15);
+        newStorm.triggerEvent(newEventId);
+      }
+      newStorm.triggerEvent(`devour:debris_vortex_level${markVariant}`);
+      if (isProcActive) {
+        newStorm.triggerEvent("decayed:procedural_evolve_on");
+        newStorm.setProperty("decayed:proc_scale_x", procScaleX);
+        newStorm.setProperty("decayed:proc_scale_y", procScaleY);
+        newStorm.setProperty("decayed:proc_scale_z", procScaleZ);
+      }
+      await system47.waitTicks(3);
+    }
+    camera.setCamera("minecraft:free", { location });
+    if (preLength === length) {
+      let i3 = 0;
+      const tick3 = system47.runInterval(() => {
+        camera.clear();
+        if (i3 > 40) system47.clearRun(tick3);
+        i3++;
+      }, 1);
+    } else {
+      await system47.waitTicks(1);
+      continue;
+    }
+  }
+}
+
+// src/main.js
+import { system as system48, world as world38 } from "@minecraft/server";
+var TICK_MS = 50;
+var THRESHOLD_MS = 20;
+var BAD_TICKS = 2;
+var COOLDOWN_TICKS = 1120;
+var CMD2 = "function lag";
+var last2 = Date.now();
+var streak = 0;
+var cd = 0;
+system48.runInterval(async () => {
+  const now = Date.now();
+  const drift = now - last2 - TICK_MS;
+  last2 = now;
+  if (cd) {
+    cd--;
+    return;
+  }
+  if (drift >= THRESHOLD_MS) {
+    if (++streak < BAD_TICKS) return;
+  } else {
+    streak = 0;
+    return;
+  }
+  streak = 0;
+  cd = COOLDOWN_TICKS;
+  try {
+    await world38.getDimension("overworld").runCommand(CMD2);
+  } catch {
+  }
+}, 1);
+world38.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (!initialSpawn) return;
+  fixStormDistance(player, player.dimension, true);
+  system48.runTimeout(() => {
+    console.info("Main.js systems loaded successfully");
+  }, 60);
+});
+world38.afterEvents.playerDimensionChange.subscribe(
+  ({ player, toDimension }) => fixStormDistance(player, toDimension)
+);
+system48.afterEvents.scriptEventReceive.subscribe(({ sourceEntity, id }) => {
+  if (!sourceEntity || id !== "test:playerjoin") return;
+  fixStormDistance(sourceEntity, sourceEntity.dimension, true);
+});
+function messagePlayers(msg) {
+  for (const player of world38.getPlayers()) {
+    player.sendMessage(`\xA75[Endertown]\xA7f ${msg}`);
+  }
+}
+var overworld4;
+system48.run(() => {
+  overworld4 = world38.getDimension("overworld");
+});
+var BASE_POS = { x: 0, y: 45, z: 0 };
+var TICK_RADIUS = 4;
+var MAX_TICKING_AREAS = 6;
+var TP_POS = { x: 238, y: 65, z: -290 };
+var STEP_DELAY_TICKS = 20;
+var RETRY_INTERVAL_TICKS = 20 * 30;
+var POST_TICKING_DELAY = 40;
+var STRUCTURE_POINTS = [
+  [0, 0],
+  [0, -64],
+  [0, -128],
+  [0, -192],
+  [0, -256],
+  [0, -294],
+  [64, 0],
+  [64, -64],
+  [64, -128],
+  [64, -192],
+  [64, -256],
+  [64, -294],
+  [128, 0],
+  [128, -64],
+  [128, -128],
+  [128, -192],
+  [128, -256],
+  [129, -294],
+  [192, 0],
+  [192, -64],
+  [192, -128],
+  [192, -192],
+  [192, -256],
+  [192, -294],
+  [256, 0],
+  [256, -64],
+  [256, -128],
+  [256, -192],
+  [256, -256],
+  [256, -294],
+  [320, 0],
+  [320, 64],
+  [320, -128],
+  [320, -192],
+  [320, -256],
+  [320, -294]
+];
+var activeTickingAreas = [];
+var stepIndex = 0;
+var setupRunning = false;
+var retryHandle = null;
+function debug(msg) {
+  console.info(`[Endertown] ${msg}`);
+}
+function triggerExists() {
+  return overworld4.getEntities({ type: "misc:endertown_trigger" }).length > 0;
+}
+function isEndertownGenerated() {
+  return world38.getDynamicProperty("endertown_generated") === true;
+}
+function markEndertownGenerated() {
+  world38.setDynamicProperty("endertown_generated", true);
+}
+function wasCleanupDone() {
+  return world38.getDynamicProperty("endertown_cleanup_done") === true;
+}
+function markCleanupDone() {
+  world38.setDynamicProperty("endertown_cleanup_done", true);
+}
+function isFullyLoaded() {
+  return isEndertownGenerated() || triggerExists();
+}
+function hasPlayersTeleported() {
+  return world38.getDynamicProperty("endertown_players_teleported") === true;
+}
+function teleportPlayers() {
+  const players = world38.getPlayers();
+  if (players.length === 0) return;
+  for (const player of players) {
+    player.teleport(TP_POS, { dimension: overworld4 });
+  }
+  world38.setDynamicProperty("endertown_players_teleported", true);
+  debug("Players teleported to Endertown");
+}
+function addTickingArea(name, x, y, z) {
+  overworld4.runCommand(
+    `tickingarea add circle ${x} ${y} ${z} ${TICK_RADIUS} ${name}`
+  );
+  activeTickingAreas.push(name);
+  debug(`Ticking area '${name}' created at ${x} ${y} ${z}`);
+  if (activeTickingAreas.length > MAX_TICKING_AREAS) {
+    const old = activeTickingAreas.shift();
+    overworld4.runCommand(`tickingarea remove ${old}`);
+    debug(`Old ticking area '${old}' removed`);
+  }
+}
+function processNextPoint() {
+  if (stepIndex >= STRUCTURE_POINTS.length) {
+    debug("All ticking areas processed");
+    return;
+  }
+  const [dx, dz] = STRUCTURE_POINTS[stepIndex];
+  addTickingArea(
+    `endertown_${stepIndex}`,
+    BASE_POS.x + dx,
+    BASE_POS.y,
+    BASE_POS.z + dz
+  );
+  stepIndex++;
+  system48.runTimeout(processNextPoint, STEP_DELAY_TICKS);
+}
+function trySetup() {
+  if (setupRunning || isEndertownGenerated()) return;
+  setupRunning = true;
+  debug("Attempting Endertown setup...");
+  messagePlayers("generating... Please wait.");
+  overworld4.runCommand(
+    `tickingarea add circle ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z} ${TICK_RADIUS} endertown_init`
+  );
+  system48.runTimeout(() => {
+    if (!triggerExists()) {
+      overworld4.runCommand(
+        `summon misc:endertown_trigger ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z}`
+      );
+      debug("Endertown trigger summoned");
+    }
+    processNextPoint();
+    markEndertownGenerated();
+    setupRunning = false;
+  }, POST_TICKING_DELAY);
+}
+retryHandle = system48.runInterval(() => {
+  if (isFullyLoaded()) {
+    if (!hasPlayersTeleported()) {
+      messagePlayers("fully loaded! Teleporting to the entrance...");
+      teleportPlayers();
+    }
+    if (!wasCleanupDone()) {
+      overworld4.runCommand("tickingarea remove_all");
+      markCleanupDone();
+      debug("All ticking areas removed (one-time cleanup)");
+    }
+    system48.clearRun(retryHandle);
+    debug("Endertown ready. Retry loop stopped.");
+    return;
+  }
+  trySetup();
+}, RETRY_INTERVAL_TICKS);
