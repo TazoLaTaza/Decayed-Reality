@@ -1,45 +1,31 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
-		"animation.skybox.move": {
+		"animation.skybox.fade_in": {
 			"loop": true,
-			"animation_length": 30.5833,
+			"animation_length": 192.375,
 			"bones": {
 				"skybox": {
+					"rotation": [0, "-query.body_y_rotation+0", 0],
 					"scale": {
 						"0.0": {
-							"post": [
-								2000,
-								2000,
-								2000
-							],
+							"post": [2000, 2000, 2000],
 							"lerp_mode": "catmullrom"
 						},
-						"4.125": [
-							200,
-							200,
-							200
-						]
+						"4.125": ["10*query.client_max_render_distance", "10*query.client_max_render_distance", "10*query.client_max_render_distance"]
 					}
 				}
 			}
 		},
-		"animation.skybox.exit": {
+		"animation.skybox.fade_out": {
 			"loop": true,
-			"animation_length": 30.5833,
+			"animation_length": 195.4,
 			"bones": {
 				"skybox": {
+					"rotation": [0, "-query.body_y_rotation+0", 0],
 					"scale": {
-						"0.0": [
-							1,
-							1,
-							1
-						],
-						"3.5": [
-							2000,
-							2000,
-							2000
-						]
+						"0.0": ["10*query.client_max_render_distance", "10*query.client_max_render_distance", "10*query.client_max_render_distance"],
+						"3.5": [2000, 2000, 2000]
 					}
 				}
 			}

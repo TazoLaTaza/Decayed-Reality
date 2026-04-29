@@ -217,6 +217,66 @@
 					]
 				}
 			}
+		},
+		"controller.animation.storm_skybox_fades": {
+			"initial_state": "fade_in",
+			"states": {		
+				"fade_in": {
+					"animations": [
+						"fade_in"
+					],
+					"transitions": [
+						{
+							"fade_out": "query.all_animations_finished"
+						}
+					]
+				},
+				"fade_out": {
+					"animations": [
+						"fade_out"
+					],
+					"transitions": [
+						{
+							"fade_in": "query.all_animations_finished"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.player_skybox_fades": {
+			"initial_state": "fade_system",
+			"states": {
+			"fade_system": {
+					"transitions": [
+						{
+							"fade_in": "query.variant>1"
+						},
+						{
+							"fade_out": "query.variant<1"
+						}
+					]
+				},			
+				"fade_in": {
+					"animations": [
+						"fade_in"
+					],
+					"transitions": [
+						{
+							"fade_out": "query.variant<1"
+						}
+					]
+				},
+				"fade_out": {
+					"animations": [
+						"fade_out"
+					],
+					"transitions": [
+						{
+							"fade_in": "query.variant>1"
+						}
+					]
+				}
+			}
 		}
 	}
 }

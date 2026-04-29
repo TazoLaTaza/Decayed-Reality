@@ -1,6 +1,73 @@
 {
 	"format_version": "1.10.0",
 	"render_controllers": {
+		"controller.render.wither_storm_skyboxes": {
+			"arrays": {
+				"textures": {
+					"array.phases": [
+						"texture.skybox_4.0", //phase 4
+						"texture.skybox_4.0", //phase 4.1
+					    "texture.skybox_4.0", //phase 4.2
+					    "texture.skybox_4.0", //phase 4.3
+			            "texture.skybox_4.5", //phase 4.4
+						"texture.skybox_4.5", //phase 4.5
+						"texture.skybox_5.0", //phase 5.0
+						"texture.skybox_5.0", //phase 5.1 
+						"texture.skybox_5.0", //phase 5.2 
+						"texture.skybox_5.3", //phase 5.3
+						"texture.skybox_5.3", //phase 5.4
+						"texture.skybox_5.5", //phase 5.5
+					    "texture.skybox_fake_death", //fake death, main body
+					    "texture.skybox_fake_death", //fake death, severed left
+					    "texture.skybox_fake_death", //fake death, severed right
+					    "texture.skybox_devour_1.0", //devour phase 1.0
+					    "texture.skybox_devour_1.0", //devour phase 2.0
+					    "texture.skybox_devour_1.0", //devour phase 3.0
+					    "texture.skybox_devour_1.0", //devour phase 4.0
+					    "texture.skybox_devour_1.0", //devour phase 5.0
+					    "texture.skybox_devour_7.0", //devour phase 6.0
+					    "texture.skybox_devour_7.0" //devour phase 7.0
+
+					],
+					"array.procedural": [
+						"texture.skybox_5.5_procedural" //phase 5.5 & procedural enabled
+					]
+				}
+			},
+			"geometry": "geometry.skybox_dome",
+			"part_visibility": [
+				{
+					"*": "true"
+				}
+			],
+			"light_color_multiplier": "query.hurt_time > 0 ? 0.1 : (1 + (0.5 * query.death_ticks))",
+			"materials": [
+				{
+					"*": "material.skybox"
+				}
+			],
+			"textures": [
+				"( query.skin_id>=1 || (query.is_stunned&&query.skin_id==1) ) ? array.phases[query.variant]:array.procedural[query.variant]"
+			],
+			"overlay_color": {
+				"r": 1,
+				"g": 0.5,
+				"b": 1,
+				"a": "query.hurt_time>0?0.1:(0.01+(4.7*query.death_ticks))"
+			},
+			"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
 		"controller.render.wither_storm_phases": {
 			"arrays": {
 				"geometries": {
@@ -379,7 +446,7 @@
 				}
 			],
 			"textures": [
-				"(query.time_of_day<=0.24||query.time_of_day>=0.76)?texture.head_night:texture.head_day"
+				"(query.time_of_day<=0.24||query.time_of_day>=0.76) ? texture.head_night : texture.head_day"
 			],
 			"overlay_color": {
 				"r": 1,
@@ -424,7 +491,7 @@
 				}
 			],
 			"textures": [
-				"(query.time_of_day<=0.24||query.time_of_day>=0.76)?texture.head_night:texture.head_day"
+				"(query.time_of_day<=0.24||query.time_of_day>=0.76) ? texture.head_night : texture.head_day"
 			],
 			"overlay_color": {
 				"r": 1,
