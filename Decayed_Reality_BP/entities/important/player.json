@@ -60,17 +60,22 @@
 					],
 					"client_sync": true,
 					"default": 0.0
-				}
-			},
-			"animations": {
-				"sickness": "animation.player.sickness"
-			},
-			"scripts": {
-				"animate": [
-					{
-						"sickness": "query.mark_variant==1"
-					}
-				]
+				},
+				 "decayed:storm_skybox": {
+          "type": "enum",
+          "client_sync": true,
+          "default": "phase4",
+          "values": [
+            "phase4",
+            "phase4_extras",
+            "phase5",
+            "phase5_5",
+            "dead_body_center",
+            "severed_left",
+            "severed_right",
+            "phase_devour"
+          ]
+        },
 			}
 		},
 		"component_groups": {

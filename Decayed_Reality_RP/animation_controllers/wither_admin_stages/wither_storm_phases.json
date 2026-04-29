@@ -217,6 +217,31 @@
 					]
 				}
 			}
+		},
+		"controller.animation.skybox_fades": {
+			"initial_state": "fade_in",
+			"states": {
+				"fade_in": {
+					"animations": [
+						"fade_in"
+					],
+					"transitions": [
+						{
+							"fade_out": "query.camera_distance_range_lerp(155,170)>0.002"
+						}
+					]
+				},
+				"fade_out": {
+					"animations": [
+						"fade_out"
+					],
+					"transitions": [
+						{
+							"fade_in": "query.camera_distance_range_lerp(155,170)<0.001"
+						}
+					]
+				}
+			}
 		}
 	}
 }
