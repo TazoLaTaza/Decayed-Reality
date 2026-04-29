@@ -35,22 +35,12 @@
 					"inanimate"
 				]
 			},
-			"minecraft:despawn": {
-				"despawn_from_inactivity": true,
-				"min_range_inactivity_timer": 20
-			},
 			"minecraft:physics": {
 				"has_collision": false,
 				"has_gravity": false
 			},
 			"minecraft:on_death": {
 				"event": "decayed:death"
-			},
-			"minecraft:conditional_bandwidth_optimization": {
-				"conditional_values": [],
-				"default_values": {
-					"max_optimized_distance": 10
-				}
 			}
 		},
 		"events": {
