@@ -81,7 +81,7 @@ const AMULET_ID = "decayed:amulet";
 
 const SPEED = {
   roam: 0.085,
-  sniff: 0.31,
+  sniff: 20.31,
   chase: 0.152,
   travel: 0.13,
   fixated: 0.12,
