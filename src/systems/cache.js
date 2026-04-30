@@ -1,22 +1,8 @@
 import { system, world } from "@minecraft/server";
+import { overworld as getOverworld, dimensions as getDimensions } from "../core/world.js";
 
-let DIMENSIONS = null;
-function getDimensions() {
-  if (!DIMENSIONS || DIMENSIONS.length === 0) {
-    DIMENSIONS = ["overworld", "nether", "the_end"].map(id => {
-      try { return world.getDimension(id); } catch { return null; }
-    }).filter(Boolean);
-  }
-  return DIMENSIONS;
-}
-
-let _overworld = null;
-export function getOverworld() {
-  if (!_overworld) try { _overworld = world.getDimension("overworld"); } catch {}
-  return _overworld;
-}
-// Keep backward compat — re-export as a getter
-export { _overworld as overworld };
+// Re-export for backward compat
+export { getOverworld };
 
 export const cache = {
   players: [],
@@ -51,4 +37,3 @@ system.runInterval(() => {
 
   for (const [key] of ENTITY_QUERIES) cache[key] = next[key];
 }, 20);
-

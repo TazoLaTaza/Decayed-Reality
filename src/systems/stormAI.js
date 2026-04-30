@@ -1,6 +1,7 @@
 import { system, world, Player } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { Config } from "../customComponents/config.js";
+import { overworld as getOverworld } from "../core/world.js";
 
 const num = (k, d) => {
   const v = Config.get(k, d);
@@ -901,7 +902,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
 
   const dimension =
     event.sourceEntity?.dimension ??
-    world.getDimension("overworld");
+    getOverworld();
 
   let ticksElapsed = 0;
   let ranZero = false;
@@ -942,7 +943,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
 
   const dimension =
     event.sourceEntity?.dimension ??
-    world.getDimension("overworld");
+    getOverworld();
 
   let ticksElapsed = 0;
   let ranZero = false;

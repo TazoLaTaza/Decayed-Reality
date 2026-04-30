@@ -1,9 +1,8 @@
 
 import { system, world, BlockTypes, ItemStack } from "@minecraft/server";
-import { getOverworld, cache } from "./cache";
+import { cache } from "./cache";
 import { Config } from "../customComponents/config";
-const overworld = { get id() { return getOverworld()?.id; } };
-const ow = () => getOverworld();
+import { overworld as ow } from "../core/world.js";
 
 // -------------------- config helpers --------------------
 const P="worldtweaks.";
@@ -366,8 +365,8 @@ const PISTON_TYPES = new Set(["minecraft:piston","minecraft:sticky_piston"]);
 const PISTON_INDEX = new Map(); // dimId -> Set<"x|y|z"> 
 
 function pKey(pos){ return `${Math.floor(pos.x)}|${Math.floor(pos.y)}|${Math.floor(pos.z)}`; }
-function addPistonToIndex(dim, pos){ try{ const id = dim?.id || overworld.id; let s = PISTON_INDEX.get(id); if(!s){ s = new Set(); PISTON_INDEX.set(id,s); } s.add(pKey(pos)); }catch{} }
-function removePistonFromIndex(dim, pos){ try{ const id = dim?.id || overworld.id; const s = PISTON_INDEX.get(id); if(!s) return; s.delete(pKey(pos)); if(!s.size) PISTON_INDEX.delete(id); }catch{} }
+function addPistonToIndex(dim, pos){ try{ const id = dim?.id || ow()?.id; let s = PISTON_INDEX.get(id); if(!s){ s = new Set(); PISTON_INDEX.set(id,s); } s.add(pKey(pos)); }catch{} }
+function removePistonFromIndex(dim, pos){ try{ const id = dim?.id || ow()?.id; const s = PISTON_INDEX.get(id); if(!s) return; s.delete(pKey(pos)); if(!s.size) PISTON_INDEX.delete(id); }catch{} }
 
 // Track piston placements/removals so the index stays up-to-date.
 try{
@@ -410,7 +409,7 @@ system.runInterval(() => {
   const view=p.location;
 
   // Prefer indexed pistons near the player. Falls back to a small piston-only scan if index is empty.
-  const dimId = overworld.id;
+  const dimId = ow()?.id;
   const pistonSet = PISTON_INDEX.get(dimId);
 
   const nearbyPistons = [];

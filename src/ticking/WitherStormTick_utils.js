@@ -1,11 +1,8 @@
 import { world, system } from "@minecraft/server";
-let SB;
-const getSB = () => { if (!SB) try { SB = world.scoreboard; } catch {} return SB; };
-const obj=n=>{const sb=getSB();if(!sb)return null;let o=sb.getObjective(n);if(!o)try{o=sb.addObjective(n,n)}catch{}return o};
-export const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
-export const sbSet=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
-export const sbAdd=(e,n,d)=>sbSet(e,n,sbGet(e,n)+(d|0));
-export const sbObj=obj;
+import { sbGet, sbSet, sbAdd, sbObj } from "../core/world.js";
+
+// Re-export for other files that import from here
+export { sbGet, sbSet, sbAdd, sbObj };
 
 export const norm=v=>{const l=Math.sqrt(v.x*v.x+v.y*v.y+v.z*v.z);return l?{x:v.x/l,y:v.y/l,z:v.z/l}:{x:0,y:0,z:0}};
 export const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});

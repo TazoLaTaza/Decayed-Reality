@@ -1,0 +1,67 @@
+/**
+ * core/world.js — Centralized World Access Layer
+ * 
+ * Single source of truth for lazy-initialized world resources.
+ * All scoreboard and dimension lookups go through here.
+ * Every getter is safe to call at any time — returns null/0 if
+ * the world isn't ready yet, then caches on first success.
+ */
+import { world } from "@minecraft/server";
+
+// ─── Scoreboard ──────────────────────────────────────────
+let _sb = null;
+
+/** Lazily resolve and cache the world scoreboard. */
+export function scoreboard() {
+  if (!_sb) try { _sb = world.scoreboard; } catch {}
+  return _sb;
+}
+
+/** Get or create a scoreboard objective by name. */
+export function sbObj(name) {
+  const sb = scoreboard();
+  if (!sb) return null;
+  let o = sb.getObjective(name);
+  if (!o) try { o = sb.addObjective(name, name); } catch {}
+  return o;
+}
+
+/** Read a score. Returns 0 on any failure. */
+export function sbGet(entity, name) {
+  const o = sbObj(name);
+  if (!o || !entity) return 0;
+  try { return (o.getScore(entity) ?? 0) | 0; } catch { return 0; }
+}
+
+/** Write a score. Silently fails if unavailable. */
+export function sbSet(entity, name, value) {
+  const o = sbObj(name);
+  if (!o || !entity) return;
+  try { o.setScore(entity, value | 0); } catch {}
+}
+
+/** Increment a score by delta. */
+export function sbAdd(entity, name, delta) {
+  sbSet(entity, name, sbGet(entity, name) + (delta | 0));
+}
+
+// ─── Dimensions ──────────────────────────────────────────
+let _dims = null;
+
+/** Lazily resolve all three dimensions. */
+export function dimensions() {
+  if (!_dims || !_dims.length) {
+    _dims = ["overworld", "nether", "the_end"].map(id => {
+      try { return world.getDimension(id); } catch { return null; }
+    }).filter(Boolean);
+  }
+  return _dims;
+}
+
+let _ow = null;
+
+/** Lazily resolve the overworld dimension. */
+export function overworld() {
+  if (!_ow) try { _ow = world.getDimension("overworld"); } catch {}
+  return _ow;
+}

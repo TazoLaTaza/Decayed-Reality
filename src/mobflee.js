@@ -1,4 +1,5 @@
 import { system, world } from "@minecraft/server";
+import { overworld as getOW } from "./core/world.js";
 
 const TICK_RATE = 4;
 const CACHE_TICKS = 50;
@@ -14,7 +15,6 @@ const FLEE_DISTANCE_MIN = 55;
 const FLEE_DISTANCE_MAX = 70;
 const OBSTACLE_CHECK_INTERVAL = 10;
 const DRAGON_VARIANT_IGNORE = new Set([0, 13, 14, 15]);
-let OVERWORLD; system.run(() => { OVERWORLD = world.getDimension("overworld"); });
 
 const FLYING_MOBS = new Set(["minecraft:phantom", "minecraft:bat", "minecraft:allay", "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"]);
 const IMMUNE_MOBS = new Set(["minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir", "minecraft:happy_ghast", "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"]);
@@ -32,7 +32,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 function refreshThreatCaches() {
   cachedThreats = [];
   try {
-    for (const d of OVERWORLD.getEntities({ type: "minecraft:ender_dragon" })) {
+    for (const d of getOW().getEntities({ type: "minecraft:ender_dragon" })) {
       if (!isValid(d)) continue;
       const variant = d.getComponent("minecraft:variant")?.value ?? 0;
       if (DRAGON_VARIANT_IGNORE.has(variant)) continue;
@@ -40,7 +40,7 @@ function refreshThreatCaches() {
     }
   } catch {}
   try {
-    for (const w of OVERWORLD.getEntities({ type: "decayed:commanded_wither" })) {
+    for (const w of getOW().getEntities({ type: "decayed:commanded_wither" })) {
       if (!isValid(w)) continue;
       const variant = w.getComponent("minecraft:mark_variant")?.value ?? 0;
       cachedThreats.push({ entityRef: w, type: "wither", variant, baseRadius: BASE_RADIUS_WITHER, radiusScale: 0.5 });
@@ -54,7 +54,7 @@ function cleanupMaps() {
     if (!isValid(t.entityRef)) continue;
     try {
       const tl = t.entityRef.location;
-      for (const m of OVERWORLD.getEntities({ families: ["mob"], location: tl, maxDistance: t.baseRadius + (t.variant * t.radiusScale) + 10 })) {
+      for (const m of getOW().getEntities({ families: ["mob"], location: tl, maxDistance: t.baseRadius + (t.variant * t.radiusScale) + 10 })) {
         if (m?.id) keep.add(m.id);
       }
     } catch {}
@@ -74,7 +74,7 @@ function processThreat(threat, tick) {
   const fleeDistanceSq = fleeDistance * fleeDistance;
 
   let nearbyMobs = [];
-  try { nearbyMobs = OVERWORLD.getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius }); } catch { return; }
+  try { nearbyMobs = getOW().getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius }); } catch { return; }
 
   for (const mob of nearbyMobs) {
     try {
@@ -106,9 +106,9 @@ function processThreat(threat, tick) {
       if (!isFlying && ((tick + hash) % OBSTACLE_CHECK_INTERVAL === 0)) {
         try {
           const fx = mLoc.x + dirx * 0.6, fz = mLoc.z + dirz * 0.6;
-          const front = OVERWORLD.getBlock({ x: fx, y: mLoc.y, z: fz });
-          const above = OVERWORLD.getBlock({ x: fx, y: mLoc.y + 1, z: fz });
-          const below = OVERWORLD.getBlock({ x: Math.floor(mLoc.x), y: Math.floor(mLoc.y) - 1, z: Math.floor(mLoc.z) });
+          const front = getOW().getBlock({ x: fx, y: mLoc.y, z: fz });
+          const above = getOW().getBlock({ x: fx, y: mLoc.y + 1, z: fz });
+          const below = getOW().getBlock({ x: Math.floor(mLoc.x), y: Math.floor(mLoc.y) - 1, z: Math.floor(mLoc.z) });
           if (front && !NON_SOLID.has(front.typeId) && above?.typeId === "minecraft:air") vertical = 0.5;
           if (!below || below.typeId === "minecraft:air") vertical = FALL_SPEED;
         } catch {}

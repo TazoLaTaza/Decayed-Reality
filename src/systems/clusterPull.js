@@ -2,6 +2,7 @@
 // Leaders use applyImpulse; children stay glued to leader+offset.
 
 import { system, world } from "@minecraft/server";
+import { overworld as getOW } from "../core/world.js";
 import { cache } from "./cache";
 import { clusterHierarchy } from "./clusterData.js";
 
@@ -142,14 +143,14 @@ const stMap = new WeakMap(); // per cluster state: { near, must, vy }
 
 // Cache clusters
 system.runInterval(() => {
-  const dim = world.getDimension("overworld");
+  const dim = getOW() ?? world.getDimension("overworld");
   try { cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" }); }
   catch { cache.shakingClusters = []; }
 }, CFG.CLUSTER_CACHE_EVERY);
 
 // Vortex
 system.runInterval(() => {
-  const dim = world.getDimension("overworld");
+  const dim = getOW() ?? world.getDimension("overworld");
   if (!dim) return;
 
   // OPTIMIZATION: Use centralized cache instead of API calls

@@ -1,9 +1,9 @@
 import { system, world } from "@minecraft/server";
+import { overworld as getOW } from "./core/world.js";
 
 const BLOCK_CHECK_INTERVAL = 4;
 const PORTAL_DELAY = 80;
 const PORTAL_TARGET = { x: 100124.5, y: 270, z: 2.5 };
-let OVERWORLD; system.run(() => { OVERWORLD = world.getDimension("overworld"); });
 const INTERACT_COOLDOWN = 4;
 const BLUE_FIRE_COOLDOWN = 20;
 const portalCooldown = new Set();
@@ -48,7 +48,7 @@ system.runInterval(() => {
       portalCooldown.add(player.id);
       try { player.addEffect("nausea", 100, { amplifier: 0, showParticles: true }); } catch {}
       system.runTimeout(() => {
-        try { player.teleport(PORTAL_TARGET, { dimension: OVERWORLD, keepVelocity: false }); } catch {}
+        try { player.teleport(PORTAL_TARGET, { dimension: getOW(), keepVelocity: false }); } catch {}
         try {
           player.runCommand("camera @s fade time 0 5 1 color 1 1 1");
           player.runCommand("title @a times 1 100 10");

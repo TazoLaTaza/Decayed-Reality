@@ -1,18 +1,13 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache";
 import { Config } from "../customComponents/config.js";
+import { sbGet } from "../core/world.js";
 
 const DEF={enabled:true,tickInterval:2,terrainScanInterval:6,groundScanRadius:8,hoverPeriodTicks:70,hoverBaseAmp:1.23,hoverExtraAmp:0.52,sideSwayAmp:2,liftNear:0.5,liftMid:0.3,liftFar:0.1,dropDeep:-0.5,dropMid:-0.3,dropShallow:-0.1,hugeBias:0.35,devourBias:0.35,aiEnabled:true,aiAggressiveBias:-0.1,aiDefensiveBias:0.08,aiSiegeBias:0.04,procLiftPerPoint:0.0,procLiftCap:64};
 
 const MAX_RADIUS=12;
 const OFFSETS=[];for(let dx=-MAX_RADIUS;dx<=MAX_RADIUS;dx++)for(let dz=-MAX_RADIUS;dz<=MAX_RADIUS;dz++)OFFSETS.push({dx,dz});
 const flightState=new Map(),altitudeCache=new Map();
-
-let SB;
-const getSB = () => { if (!SB) try { SB = world.scoreboard; } catch {} return SB; };
-const obj=n=>{try{return getSB()?.getObjective(n)}catch{return null}};
-const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
-
 const clamp=(v,min,max)=>v<min?min:v>max?max:v;
 const asNum=(v,f)=>{const n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:f;};
 const asInt=(v,f)=>Math.floor(asNum(v,f));

@@ -1,13 +1,11 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { StormAI } from "../systems/stormAI.js";
+import { sbGet, sbSet, sbObj } from "../core/world.js";
 
-let SB;
-const getSB = () => { if (!SB) try { SB = world.scoreboard; } catch {} return SB; };
 const O_SG="ws_sg",O_SV="ws_sv",O_PTS="ws_pts";
-const obj=n=>{const sb=getSB();if(!sb)return null;let o=sb.getObjective(n);if(!o)try{o=sb.addObjective(n,n)}catch{}return o};
-const get=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
-const set=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
+const get = sbGet;
+const set = sbSet;
 
 const CFG={TICK:2,SCAN_R:10,ABSORB_R:4,ABSORB_Y:14,MAX_ABSORB:20,REQUIRE_SHEARED:false,STRICT_SHEARED_VALUE:true,DESTROYER_PTS:900,V1:{AMULET_ID:"decayed:amulet",ITEM_SCAN_D:160,TARGET_CACHE:20,MAX_D:120,STOP_D:20,MOVE:1,HOVER_Y:6,TURN:0.04}};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;

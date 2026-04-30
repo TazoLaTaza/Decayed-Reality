@@ -1,11 +1,7 @@
 import { world, system } from "@minecraft/server";
+import { sbGet, sbSet, sbObj } from "../core/world.js";
 
-let SB;
-const getSB = () => { if (!SB) try { SB = world.scoreboard; } catch {} return SB; };
 const O_PP="ws_pp",O_PR="ws_pr";
-const obj=n=>{const sb=getSB();if(!sb)return null;let o=sb.getObjective(n);if(!o)try{o=sb.addObjective(n,n)}catch{}return o};
-const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
-const sbSet=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
 
 const MAX_SCALE=1073741823;
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h|0};

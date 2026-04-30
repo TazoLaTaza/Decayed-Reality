@@ -1,4 +1,5 @@
 import { world, system } from "@minecraft/server";
+import { overworld as getOW } from "./core/world.js";
 // --- Configuration ---
 const rotationSpeed = 0.005; // Increment in radians per tick (internal angle update)
 const rotationSpeedDegrees = rotationSpeed * (180 / Math.PI); // For rotation update in degrees
@@ -9,7 +10,7 @@ const MAX_ERROR_THRESHOLD = 0.5; // If error is very large, assume external move
 const rotatingState = new Map();
 // Run every tick; limit to entities of type "minecraft:wither_storm" with tag "rotating"
 system.runInterval(() => {
-    const dimension = world.getDimension("overworld");
+    const dimension = getOW() ?? world.getDimension("overworld");
     // Query only entities that are armor stands and tagged "rotating"
 const entities = [
     ...dimension.getEntities({ type: "decayed:storm_head" })

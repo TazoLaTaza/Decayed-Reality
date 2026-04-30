@@ -2,8 +2,7 @@ import { world, system } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { createDisplayEntity } from "./displayEntity.js";
 import { clusterHierarchy } from "../systems/clusterData.js";
-
-let O; system.run(() => { O = world.getDimension("overworld"); });
+import { overworld as getOW } from "../core/world.js";
 
 // ---- Tuning (kept small to avoid lag spikes) ----
 const SPAWN_RADIUS = 60;
@@ -149,7 +148,7 @@ function spawnWaveFor(sources, spec, allow) {
     if (!s?.isValid) continue;
     if (allow && !allow(s)) continue;
 
-    const dim = s.dimension ?? O;
+    const dim = s.dimension ?? getOW();
     const center = s.location;
     if (!dim || !center) continue;
     // Safety: this system steals blocks. Never run outside overworld.

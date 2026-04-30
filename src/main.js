@@ -50,6 +50,7 @@ import { fixStormDistance } from "./respawn"
 //////////////////////////////////// misc. main.js systems////////////////////////////////////
 
 import { system, world } from "@minecraft/server";
+import { overworld as getOverworld } from "./core/world.js";
 
 
 const TICK_MS = 50, THRESHOLD_MS = 20, BAD_TICKS = 2, COOLDOWN_TICKS = 1120;
@@ -65,7 +66,7 @@ system.runInterval(async () => {
   if (drift >= THRESHOLD_MS) { if (++streak < BAD_TICKS) return; }
   else { streak = 0; return; }
   streak = 0; cd = COOLDOWN_TICKS;
-  try { await world.getDimension("overworld").runCommand(CMD); } catch { }
+  try { await getOverworld()?.runCommandAsync(CMD); } catch { }
 }, 1);
 
 
@@ -93,7 +94,7 @@ function messagePlayers(msg) {
   }
 }
 
-let overworld; system.run(() => { overworld = world.getDimension("overworld"); });
+
 
 // =======================================================
 // CONFIG
@@ -137,7 +138,7 @@ function debug(msg) {
 // STATUS CHECKS
 // =======================================================
 function triggerExists() {
-  return overworld.getEntities({ type: "misc:endertown_trigger" }).length > 0;
+  return (getOverworld()?.getEntities({ type: "misc:endertown_trigger" }) ?? []).length > 0;
 }
 function isEndertownGenerated() {
   return world.getDynamicProperty("endertown_generated") === true;
@@ -169,7 +170,7 @@ function teleportPlayers() {
   if (players.length === 0) return;
 
   for (const player of players) {
-    player.teleport(TP_POS, { dimension: overworld });
+    player.teleport(TP_POS, { dimension: getOverworld() });
   }
 
   world.setDynamicProperty("endertown_players_teleported", true);
@@ -180,7 +181,7 @@ function teleportPlayers() {
 // TICKING AREA
 // =======================================================
 function addTickingArea(name, x, y, z) {
-  overworld.runCommand(
+  getOverworld()?.runCommand(
     `tickingarea add circle ${x} ${y} ${z} ${TICK_RADIUS} ${name}`
   );
 
@@ -189,7 +190,7 @@ function addTickingArea(name, x, y, z) {
 
   if (activeTickingAreas.length > MAX_TICKING_AREAS) {
     const old = activeTickingAreas.shift();
-    overworld.runCommand(`tickingarea remove ${old}`);
+    getOverworld()?.runCommand(`tickingarea remove ${old}`);
     debug(`Old ticking area '${old}' removed`);
   }
 }
@@ -226,13 +227,13 @@ function trySetup() {
   debug("Attempting Endertown setup...");
   messagePlayers("generating... Please wait.");
 
-  overworld.runCommand(
+  getOverworld()?.runCommand(
     `tickingarea add circle ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z} ${TICK_RADIUS} endertown_init`
   );
 
   system.runTimeout(() => {
     if (!triggerExists()) {
-      overworld.runCommand(
+      getOverworld()?.runCommand(
         `summon misc:endertown_trigger ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z}`
       );
       debug("Endertown trigger summoned");
@@ -259,7 +260,7 @@ retryHandle = system.runInterval(() => {
     }
 
     if (!wasCleanupDone()) {
-      overworld.runCommand("tickingarea remove_all");
+      getOverworld()?.runCommand("tickingarea remove_all");
       markCleanupDone();
       debug("All ticking areas removed (one-time cleanup)");
     }

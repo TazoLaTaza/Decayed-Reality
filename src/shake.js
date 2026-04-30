@@ -1,5 +1,6 @@
 import { system, world } from "@minecraft/server";
-import { cache, getOverworld } from "./systems/cache.js";
+import { cache } from "./systems/cache.js";
+import { overworld as getOverworld } from "./core/world.js";
 
 const TREMOR_INTERVAL = 160;
 const STORM_RADIUS = 120;
