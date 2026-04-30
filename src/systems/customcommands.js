@@ -1,125 +1,322 @@
-import { system, CommandPermissionLevel, CustomCommandParamType } from "@minecraft/server";
+import { system, world, CommandPermissionLevel, CustomCommandParamType } from "@minecraft/server";
+import { cache } from "./cache.js";
 
-const GROUPS={
-  decayed:{creativeOnly:true,cmds:{
-    skybox_spawn:["summon decayed:skybox"],
-    enderman_batch:["summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~", "summon enderman ~ ~-3 ~"],
-    give_all_blocks:["give @s dirt"],
-   wither_beam_debug_on:["tag @e[type=decayed:commanded_wither] add beam_debug"],
-   storm_head_debug_on:["tag @e[family=wither_storm_head] add beam_debug"],
-     storm_head_debug_on_closest:["tag @e[family=wither_storm_head,c=1] add beam_debug"],
-   storm_head_debug_off:["tag @e[family=wither_storm_head] remove beam_debug"],
+function getNearestStorm(loc) {
+    const withers = cache.commandedWithers || [];
+    const dragons = cache.dragons || [];
+    
+    // Wither Storm is an ender_dragon under the hood, filter them
+    const validStorms = [...withers];
+    for (const d of dragons) {
+        if (!d || !d.isValid) continue;
+        try {
+            const fam = d.getComponent("minecraft:type_family");
+            if (fam && (fam.hasTypeFamily("main_wither_storm") || fam.hasTypeFamily("wither_storm"))) {
+                validStorms.push(d);
+            }
+        } catch {}
+    }
 
-   storm_head_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity"],
-   storm_head_spawn_devour:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity_devour"]
-  }},
-  decayed_storm:{creativeOnly:true,cmds:{
-    destroyer_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:wither_storm_entity"],
-    play_dead_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:play_dead"],
-    devour_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:decayed:devour_phase1"],
+    if (validStorms.length === 0) return null;
 
-    phase4:["event entity @e[family=main_wither_storm,c=1] decayed:phase4"],
-    phase4_1:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.1"],
-    phase4_2:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.2"],
-    phase4_3:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.3"],
-    phase4_4:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.4"],
-    phase4_5:["event entity @e[family=main_wither_storm,c=1] decayed:phase4.5"],   
-    phase5:["event entity @e[family=main_wither_storm,c=1] decayed:phase5"],   
-    phase5_1:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.1"],  
-    phase5_2:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.2"],
-    phase5_3:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.3"],
-    phase5_4:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.4"],
-    phase5_5:["event entity @e[family=main_wither_storm,c=1] decayed:phase5.5"],
-    procedural_on:["event entity @e[family=main_wither_storm,c=1] decayed:procedural_evolve_on"],
-    procedural_off:["event entity @e[family=main_wither_storm,c=1] decayed:procedural_evolve_off"],
-    play_dead:["event entity @e[family=main_wither_storm,c=1] decayed:play_dead"],
-    devour_phase1:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase1"],
-    devour_phase2:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase2"],
-    devour_phase3:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase3"],
-    devour_phase4:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase4"],
-    devour_phase5:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase5"],
-    devour_phase6:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase6"],
-    devour_phase7:["event entity @e[family=main_wither_storm,c=1] decayed:devour_phase7"],
-    vortex_off:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level0"],
-    vortex_level1:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level1"],
-    vortex_level2:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level2"],
-    vortex_level3:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level3"],
-    vortex_level4:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level4"],
-    vortex_level5:["event entity @e[family=main_wither_storm,c=1] devour:debris_vortex_level5"]
-  }}
-};
-
-const ok=e=>!!e?.isValid;
-
-const fmt=(s,p,args)=>{
-  const a=args||[],loc=p.location;
-  return String(s)
-    .replaceAll("{args}",a.join(" "))
-    .replaceAll("{args0}",a[0]??"")
-    .replaceAll("{player}",p.nameTag??p.name??"")
-    .replaceAll("{x}",(loc.x|0)+"").replaceAll("{y}",(loc.y|0)+"").replaceAll("{z}",(loc.z|0)+"")
-};
-
-async function runOne(p,cmd){
-  cmd=cmd.startsWith("/")?cmd.slice(1):cmd;
-  try{
-    if(p.runCommandAsync) return await p.runCommandAsync(cmd);
-    return p.runCommand(cmd);
-  }catch{}
-  try{
-    if(p.dimension.runCommandAsync) return await p.dimension.runCommandAsync(cmd);
-    return p.dimension.runCommand(cmd);
-  }catch{}
-  return null;
+    let nearest = null;
+    let minD2 = Infinity;
+    for (const storm of validStorms) {
+        if (!storm?.isValid) continue;
+        const dx = storm.location.x - loc.x;
+        const dy = storm.location.y - loc.y;
+        const dz = storm.location.z - loc.z;
+        const d2 = dx*dx + dy*dy + dz*dz;
+        if (d2 < minD2) {
+            minD2 = d2;
+            nearest = storm;
+        }
+    }
+    return nearest;
 }
 
-// Register Custom Commands
+// Map phase numbers to event names
+const PHASE_EVENTS = {
+    "1": "decayed:devour_phase1",
+    "2": "decayed:devour_phase2",
+    "3": "decayed:devour_phase3",
+    "4": "decayed:phase4",
+    "5": "decayed:phase5",
+    "6": "decayed:devour_phase6",
+    "7": "decayed:devour_phase7"
+};
+
+// Map vortex levels
+const VORTEX_EVENTS = {
+    "0": "devour:debris_vortex_level0",
+    "1": "devour:debris_vortex_level1",
+    "2": "devour:debris_vortex_level2",
+    "3": "devour:debris_vortex_level3",
+    "4": "devour:debris_vortex_level4",
+    "5": "devour:debris_vortex_level5"
+};
+
 system.beforeEvents.startup.subscribe((event) => {
     const registry = event.customCommandRegistry;
 
-    for (const groupName in GROUPS) {
-        const group = GROUPS[groupName];
+    const drConfig = {
+        name: "decayed:decayedreality",
+        description: "Advanced Decayed Reality Wither Storm Controls",
+        permissionLevel: CommandPermissionLevel.Any, // As requested
+        mandatoryParameters: [
+            { name: "action", type: CustomCommandParamType.String }
+        ],
+        optionalParameters: [
+            { name: "arg1", type: CustomCommandParamType.String },
+            { name: "arg2", type: CustomCommandParamType.String }
+        ]
+    };
 
-        const config = {
-            name: `decayed:${groupName}`, // Registered as /decayed and /decayed_storm
-            description: `Run commands from the ${groupName} group`,
-            permissionLevel: group.creativeOnly ? CommandPermissionLevel.GameDirectors : CommandPermissionLevel.Any,
-            mandatoryParameters: [
-                { name: "alias", type: CustomCommandParamType.String }
-            ],
-            optionalParameters: [
-                { name: "args", type: CustomCommandParamType.String }
-            ]
-        };
+    registry.registerCommand(drConfig, (origin, action, arg1, arg2) => {
+        const player = origin.sourceEntity;
+        if (!player || player.typeId !== "minecraft:player") return { status: 1, message: "Players only" };
+        
+        const loc = player.location;
+        const dim = player.dimension;
+        const actionLower = action.toLowerCase();
 
-        registry.registerCommand(config, async (origin, alias, argsStr) => {
-            const p = origin.sourceEntity;
-            if (!ok(p) || p.typeId !== "minecraft:player") return { status: 1, message: "Only players can run this command" };
-
-            const args = argsStr ? argsStr.split(/\s+/).filter(Boolean) : [];
-            const entry = group.cmds[alias];
-
-            if (!entry) {
-                try { p.sendMessage(`§cUnknown alias: §f${alias} §cin group §f${groupName}`); } catch {}
-                return { status: 1, message: "Unknown alias" };
-            }
-
-            const list = Array.isArray(entry) ? entry : [entry];
-            let okAny = false, ran = 0;
-
-            for (const raw of list) {
-                const cmd = fmt(raw, p, args);
-                const res = await runOne(p, cmd);
-                ran++;
-                if ((res?.successCount ?? 0) > 0) okAny = true;
-            }
-
+        // -------------------------------------
+        // 1. SPAWN COMMANDS
+        // -------------------------------------
+        if (actionLower === "spawn") {
+            const phase = arg1 || "1";
+            
             try {
-                const status = okAny ? "§aExecuted successfully" : "§eExecuted (no output)";
-                p.sendMessage(`${status} §7(${groupName}:${alias}, ${ran} cmd${ran === 1 ? "" : "s"})`);
-            } catch {}
+                const storm = dim.spawnEntity("decayed:commanded_wither", {x: loc.x, y: loc.y + 10, z: loc.z});
+                if (PHASE_EVENTS[phase]) {
+                    storm.triggerEvent(PHASE_EVENTS[phase]);
+                    player.sendMessage(`§aSpawned Wither Storm at Phase ${phase}`);
+                } else {
+                    player.sendMessage(`§eSpawned Wither Storm (Unknown phase: ${phase})`);
+                }
+            } catch (e) {
+                player.sendMessage(`§cFailed to spawn: ${e}`);
+            }
+            return { status: 0, message: "Spawn executed" };
+        }
 
-            return { status: 0, message: "Executed commands" };
-        });
-    }
+        // -------------------------------------
+        // 2. KILL ALL COMMANDS
+        // -------------------------------------
+        if (actionLower === "killall") {
+            const storms = cache.commandedWithers || [];
+            let count = 0;
+            for (const storm of storms) {
+                if (storm?.isValid) {
+                    try { storm.remove(); count++; } catch {}
+                }
+            }
+            // Also grab heads
+            const heads = cache.stormHeads || [];
+            for (const head of heads) {
+                if (head?.isValid) {
+                    try { head.remove(); count++; } catch {}
+                }
+            }
+            player.sendMessage(`§aRemoved ${count} Wither Storm entities.`);
+            return { status: 0, message: "Killall executed" };
+        }
+
+        // -------------------------------------
+        // 3. PHASE / EVOLVE COMMANDS
+        // -------------------------------------
+        if (actionLower === "phase") {
+            const storm = getNearestStorm(loc);
+            if (!storm) {
+                player.sendMessage("§cNo Wither Storm found nearby.");
+                return { status: 1 };
+            }
+            if (!arg1 || !PHASE_EVENTS[arg1]) {
+                player.sendMessage("§cInvalid phase. Use: /dr phase <1-7>");
+                return { status: 1 };
+            }
+            try {
+                storm.triggerEvent(PHASE_EVENTS[arg1]);
+                player.sendMessage(`§aSet nearest Wither Storm to Phase ${arg1}`);
+            } catch {}
+            return { status: 0 };
+        }
+
+        if (actionLower === "evolve") {
+            const storm = getNearestStorm(loc);
+            if (!storm) { player.sendMessage("§cNo Wither Storm found nearby."); return { status: 1 }; }
+            
+            // Native trigger for next phase event based on internal system limits
+            // This forces the procedural mass to spike and jump to the next threshold
+            try {
+                const currentMass = storm.getDynamicProperty("decayed:mass") ?? 0;
+                storm.setDynamicProperty("decayed:mass", currentMass + 1500); 
+                player.sendMessage(`§aForced mass injection. Evolution should trigger momentarily.`);
+            } catch {}
+            return { status: 0 };
+        }
+
+        if (actionLower === "mass") {
+            const storm = getNearestStorm(loc);
+            if (!storm) { player.sendMessage("§cNo Wither Storm found nearby."); return { status: 1 }; }
+            
+            const massValue = parseInt(arg1);
+            if (isNaN(massValue)) {
+                player.sendMessage("§cInvalid mass value. Use: /decayedreality mass <number>");
+                return { status: 1 };
+            }
+            
+            try {
+                storm.setDynamicProperty("decayed:mass", massValue); 
+                player.sendMessage(`§aSet nearest Wither Storm mass to ${massValue}.`);
+            } catch {}
+            return { status: 0 };
+        }
+
+        if (actionLower === "pause" || actionLower === "resume") {
+            const storm = getNearestStorm(loc);
+            if (!storm) { player.sendMessage("§cNo Wither Storm found nearby."); return { status: 1 }; }
+            const ev = actionLower === "pause" ? "decayed:procedural_evolve_off" : "decayed:procedural_evolve_on";
+            try {
+                storm.triggerEvent(ev);
+                player.sendMessage(`§aProcedural evolution ${actionLower}d for nearest storm.`);
+            } catch {}
+            return { status: 0 };
+        }
+
+        // -------------------------------------
+        // 4. VORTEX OVERRIDE
+        // -------------------------------------
+        if (actionLower === "vortex") {
+            const storm = getNearestStorm(loc);
+            if (!storm) { player.sendMessage("§cNo Wither Storm found nearby."); return { status: 1 }; }
+            if (!arg1 || !VORTEX_EVENTS[arg1]) {
+                player.sendMessage("§cInvalid vortex level. Use: /dr vortex <0-5>");
+                return { status: 1 };
+            }
+            try {
+                storm.triggerEvent(VORTEX_EVENTS[arg1]);
+                player.sendMessage(`§aSet debris vortex level to ${arg1}`);
+            } catch {}
+            return { status: 0 };
+        }
+
+        // -------------------------------------
+        // 5. TARGET COMMANDS
+        // -------------------------------------
+        if (actionLower === "target") {
+            const storm = getNearestStorm(loc);
+            if (!storm) { player.sendMessage("§cNo Wither Storm found nearby."); return { status: 1 }; }
+            
+            if (arg1) {
+                // If the player provided a name, try to tag them so the storm prioritizes them
+                player.dimension.runCommand(`tag "${arg1}" add storm_target`);
+                player.sendMessage(`§aSet ${arg1} as priority target for storms.`);
+            } else {
+                player.dimension.runCommand(`tag @s add storm_target`);
+                player.sendMessage(`§aSet yourself as priority target.`);
+            }
+            return { status: 0 };
+        }
+        
+        if (actionLower === "cleartarget") {
+            player.dimension.runCommand(`tag @a remove storm_target`);
+            player.sendMessage(`§aCleared all priority targets.`);
+            return { status: 0 };
+        }
+
+        // -------------------------------------
+        // 6. DEBUG COMMAND
+        // -------------------------------------
+        if (actionLower === "debug") {
+            const storm = getNearestStorm(loc);
+            if (!storm) { player.sendMessage("§cNo Wither Storm found nearby."); return { status: 1 }; }
+            
+            const mark = storm.getComponent("minecraft:mark_variant")?.value ?? 0;
+            const mass = storm.getDynamicProperty("decayed:mass") ?? 0;
+            const state = storm.getDynamicProperty("q_last_action") ?? 0;
+            const stateName = state === 0 ? "Aggressive" : state === 1 ? "Defensive" : "Siege";
+
+            player.sendMessage(`§d--- Wither Storm Debug ---`);
+            player.sendMessage(`§7ID: §f${storm.id}`);
+            player.sendMessage(`§7Variant/Phase: §f${mark}`);
+            player.sendMessage(`§7Mass: §f${mass}`);
+            player.sendMessage(`§7AI State: §f${stateName}`);
+            player.sendMessage(`§7Location: §f${Math.floor(storm.location.x)}, ${Math.floor(storm.location.y)}, ${Math.floor(storm.location.z)}`);
+            return { status: 0 };
+        }
+
+        // -------------------------------------
+        // 7. HELP COMMAND
+        // -------------------------------------
+        if (actionLower === "help") {
+            player.sendMessage(`§d--- Wither Storm Commands Help ---`);
+            player.sendMessage(`§e/decayedreality spawn [1-7]§7: Spawn a storm at a specific phase.`);
+            player.sendMessage(`§e/decayedreality killall§7: Safely despawn all storms and heads.`);
+            player.sendMessage(`§e/decayedreality phase <1-7>§7: Instantly force the nearest storm to a phase.`);
+            player.sendMessage(`§e/decayedreality evolve§7: Force an immediate natural procedural evolution.`);
+            player.sendMessage(`§e/decayedreality mass <number>§7: Set the exact procedural mass of the nearest storm.`);
+            player.sendMessage(`§e/decayedreality pause/resume§7: Freeze/unfreeze procedural growth.`);
+            player.sendMessage(`§e/decayedreality target [player]§7: Force storms to prioritize a player (or yourself).`);
+            player.sendMessage(`§e/decayedreality cleartarget§7: Reset targeting priority.`);
+            player.sendMessage(`§e/decayedreality vortex <0-5>§7: Override the debris vortex level.`);
+            player.sendMessage(`§e/decayedreality debug§7: Print nearest storm stats to chat.`);
+            return { status: 0 };
+        }
+
+        // -------------------------------------
+        // UNKNOWN COMMAND
+        // -------------------------------------
+        player.sendMessage(`§cUnknown action: ${action}`);
+        player.sendMessage(`§7Available: help, spawn, killall, phase, evolve, mass, pause, resume, vortex, target, cleartarget, debug`);
+        return { status: 1 };
+    });
+
+    // -------------------------------------
+    // EASTER EGG COMMAND
+    // -------------------------------------
+    const fukConfig = {
+        name: "decayed:fuk",
+        description: "it's so sad that steves jobs died of ligma",
+        permissionLevel: CommandPermissionLevel.Any
+    };
+
+    registry.registerCommand(fukConfig, (origin) => {
+        const player = origin.sourceEntity;
+        if (!player || player.typeId !== "minecraft:player") return { status: 1 };
+        
+        const loc = player.location;
+        const storm = getNearestStorm(loc);
+        if (!storm) {
+            player.sendMessage("§cNo Wither Storm found nearby to witness this moment.");
+            return { status: 1 };
+        }
+
+        const pName = player.nameTag || player.name;
+
+        // 1. Initial blue text from the player
+        world.sendMessage(`§b<${pName}> it's so sad that steve jobs died of ligma`);
+
+        // 2. Wait 40 ticks (2 seconds)
+        system.runTimeout(() => {
+            // Wither storm asks in purple text
+            world.sendMessage(`§5<Wither Storm> who the hell is steve jobs`);
+            
+            // 3. Wait 40 ticks
+            system.runTimeout(() => {
+                if (!player || !player.isValid) return;
+                world.sendMessage(`§a<${pName}> §fligma balls`);
+                
+                // 4. Wait 10 ticks and kill
+                system.runTimeout(() => {
+                    // Use dimension runCommand to ensure all parts of the wither storm die instantly
+                    try { player.dimension.runCommand("kill @e[family=main_wither_storm]"); } catch {}
+                    try { player.dimension.runCommand("kill @e[family=wither_storm_head]"); } catch {}
+                    world.sendMessage(`§e* The Wither Storm was annihilated by ligma *`);
+                }, 10);
+            }, 40);
+        }, 40);
+
+        return { status: 0, message: "Easter egg triggered" };
+    });
 });
