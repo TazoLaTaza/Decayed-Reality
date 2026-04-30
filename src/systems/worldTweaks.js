@@ -1,7 +1,9 @@
 
 import { system, world, BlockTypes, ItemStack } from "@minecraft/server";
-import { overworld, cache } from "./cache";
+import { getOverworld, cache } from "./cache";
 import { Config } from "../customComponents/config";
+const overworld = { get id() { return getOverworld()?.id; } };
+const ow = () => getOverworld();
 
 // -------------------- config helpers --------------------
 const P="worldtweaks.";
@@ -135,9 +137,9 @@ function refreshCaches(){
   C.clusters  = needBuild ? (cache.shakingClusters || []) : [];
   C.stormHeads= needBuild ? (cache.stormHeads || []) : [];
 
-  try{ C.targets   = needTargets ? overworld.getEntities({type:"misc:target"}) : []; }catch{ C.targets=[]; }
-  try{ C.cmdVisuals= needCmdVis ? overworld.getEntities({type:"decayed:command_block_visuals"}) : []; }catch{ C.cmdVisuals=[]; }
-  try{ C.items     = needItems ? overworld.getEntities({type:"minecraft:item"}) : []; }catch{ C.items=[]; }
+  try{ C.targets   = needTargets ? ow().getEntities({type:"misc:target"}) : []; }catch{ C.targets=[]; }
+  try{ C.cmdVisuals= needCmdVis ? ow().getEntities({type:"decayed:command_block_visuals"}) : []; }catch{ C.cmdVisuals=[]; }
+  try{ C.items     = needItems ? ow().getEntities({type:"minecraft:item"}) : []; }catch{ C.items=[]; }
 }
 
 system.runInterval(refreshCaches, clampInt("cache_refresh",20,5,200));
@@ -153,7 +155,7 @@ system.runInterval(() => {
   for(const v of visuals){
     if(!ok(v)) continue;
     const pos=floorPos(v.location);
-    const block=blockAt(overworld,pos);
+    const block=blockAt(ow(),pos);
     const isCmd=block && block.typeId==="decayed:command_block";
     if(isCmd) continue;
 
@@ -180,7 +182,7 @@ system.runInterval(() => {
   if(needsTarget && targets.length===0){
     for(const c of clusters){
       if(!ok(c) || !hasItemAnywhere(c,BUILD_ITEMS)) continue;
-      try{ overworld.spawnEntity("misc:target", c.location); }catch{}
+      try{ ow().spawnEntity("misc:target", c.location); }catch{}
       break;
     }
   }
@@ -209,7 +211,7 @@ system.runInterval(() => {
 
     try{
       const pos={ x:t.location.x+def.dx, y:t.location.y+def.dy, z:t.location.z+def.dz };
-      const spawned=overworld.spawnEntity("decayed:cluster", pos);
+      const spawned=ow().spawnEntity("decayed:cluster", pos);
       if(ok(spawned)) try{ spawned.addTag(def.tag); }catch{}
     }catch{}
   }
@@ -270,7 +272,7 @@ system.runInterval(() => {
 
     const pos=floorPos(itEnt.location);
     const beaconPos={x:pos.x,y:pos.y-1,z:pos.z};
-    const beacon=blockAt(overworld, beaconPos);
+    const beacon=blockAt(ow(), beaconPos);
     
     // Debug: check if beacon exists
     if(!beacon){
@@ -283,17 +285,17 @@ system.runInterval(() => {
     }
     
     // Debug: check pyramid
-    if(!checkBeaconPyramid(overworld, beaconPos)){
+    if(!checkBeaconPyramid(ow(), beaconPos)){
       console.warn(`[PoweredBeacon] Beacon at ${JSON.stringify(beaconPos)} missing proper pyramid`);
       continue;
     }
 
     const spawnPos={x:beaconPos.x+0.5,y:beaconPos.y+1,z:beaconPos.z+0.5};
     let already=false;
-    try{ already = overworld.getEntities({type:"decayed:powered_beacon",location:spawnPos,maxDistance:2}).length>0; }catch{}
+    try{ already = ow().getEntities({type:"decayed:powered_beacon",location:spawnPos,maxDistance:2}).length>0; }catch{}
     if(!already) {
       try{ 
-        overworld.spawnEntity("decayed:powered_beacon", spawnPos);
+        ow().spawnEntity("decayed:powered_beacon", spawnPos);
         console.log(`[PoweredBeacon] Spawned at ${JSON.stringify(spawnPos)}`);
       }catch(e){ console.error(`[PoweredBeacon] Spawn error: ${e}`); }
     }
@@ -426,11 +428,11 @@ system.runInterval(() => {
     // Fallback: discover pistons in the player's area (only piston detection, cheaper than full stone scan)
     for(let x=-r;x<=r;x++) for(let y=-yr;y<=yr;y++) for(let z=-r;z<=r;z++){
       const loc={x:Math.floor(view.x+x),y:Math.floor(view.y+y),z:Math.floor(view.z+z)};
-      const b = blockAt(overworld, loc);
+      const b = blockAt(ow(), loc);
       if(!b) continue;
       if(PISTON_TYPES.has(b.typeId)){
         nearbyPistons.push(loc);
-        addPistonToIndex(overworld, loc);
+        addPistonToIndex(ow(), loc);
       }
     }
   }
@@ -445,7 +447,7 @@ system.runInterval(() => {
   for(const pist of nearbyPistons){
     for(const o of neighbors){
       const stonePos = { x: pist.x + o.x, y: pist.y + o.y, z: pist.z + o.z };
-      const block = blockAt(overworld, stonePos);
+      const block = blockAt(ow(), stonePos);
       if(!block || block.typeId !== "minecraft:stone") continue;
       try{ block.setType(BlockTypes.get("minecraft:air")); }catch{}
     }

@@ -1,5 +1,5 @@
 import { system, world } from "@minecraft/server";
-import { cache, overworld } from "./systems/cache.js";
+import { cache, getOverworld } from "./systems/cache.js";
 
 const TREMOR_INTERVAL = 160;
 const STORM_RADIUS = 120;
@@ -45,7 +45,7 @@ function applyTremor(player, intensity, underground) {
   for (let i = 0; i < PARTICLES_PER_TICK; i++) {
     try {
       const l = player.location;
-      overworld.spawnParticle("decayed:falling_ash", {
+      getOverworld()?.spawnParticle("decayed:falling_ash", {
         x: l.x + (Math.random() - 0.5) * PARTICLE_RADIUS,
         y: l.y + 1 + Math.random() * 1.4,
         z: l.z + (Math.random() - 0.5) * PARTICLE_RADIUS
