@@ -4,7 +4,8 @@ import { StormAI } from "../systems/stormAI.js";
 import { add,scale,caretAxesFromForward } from "./WitherStormTick_utils.js";
 import { consumeClustersForMainStorm,passiveEvolutionTick,tickDevourDamageVortex } from "./WitherStormTick_evolution.js";
 
-let overworld; system.run(() => { overworld = world.getDimension("overworld"); });
+let overworld;
+const getOW = () => { if (!overworld) try { overworld = world.getDimension("overworld"); } catch {} return overworld; };
 const TICK_INTERVAL=3;
 const EXPECTED=TICK_INTERVAL*50,LAG=EXPECTED+25,TEN_MIN=10*60*1000;
 let last=Date.now(),cachedMain=null;

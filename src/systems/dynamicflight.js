@@ -8,8 +8,9 @@ const MAX_RADIUS=12;
 const OFFSETS=[];for(let dx=-MAX_RADIUS;dx<=MAX_RADIUS;dx++)for(let dz=-MAX_RADIUS;dz<=MAX_RADIUS;dz++)OFFSETS.push({dx,dz});
 const flightState=new Map(),altitudeCache=new Map();
 
-let SB; system.run(() => { SB = world.scoreboard; });
-const obj=n=>{try{return SB.getObjective(n)}catch{return null}};
+let SB;
+const getSB = () => { if (!SB) try { SB = world.scoreboard; } catch {} return SB; };
+const obj=n=>{try{return getSB()?.getObjective(n)}catch{return null}};
 const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 
 const clamp=(v,min,max)=>v<min?min:v>max?max:v;

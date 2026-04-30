@@ -254,17 +254,20 @@ import { system as system4, world as world4 } from "@minecraft/server";
 
 // src/systems/cache.js
 import { system as system3, world as world3 } from "@minecraft/server";
-var DIMENSIONS = ["overworld", "nether", "the_end"].map((id) => {
-  try {
-    return world3.getDimension(id);
-  } catch {
-    return null;
+var DIMENSIONS = null;
+function getDimensions() {
+  if (!DIMENSIONS || DIMENSIONS.length === 0) {
+    DIMENSIONS = ["overworld", "nether", "the_end"].map((id) => {
+      try {
+        return world3.getDimension(id);
+      } catch {
+        return null;
+      }
+    }).filter(Boolean);
   }
-}).filter(Boolean);
-var overworld;
-system3.run(() => {
-  overworld = world3.getDimension("overworld");
-});
+  return DIMENSIONS;
+}
+var _overworld = null;
 var cache = {
   players: [],
   dragons: [],
@@ -272,7 +275,8 @@ var cache = {
   stormHeads: [],
   s_r2: [],
   s_l2: [],
-  directionHelpers: []
+  directionHelpers: [],
+  shakingClusters: []
 };
 var ENTITY_QUERIES = [
   ["dragons", { type: "minecraft:ender_dragon" }],
@@ -288,8 +292,9 @@ system3.runInterval(() => {
   } catch {
     cache.players = [];
   }
+  const dims = getDimensions();
   const next = Object.fromEntries(ENTITY_QUERIES.map(([k]) => [k, []]));
-  for (const dim of DIMENSIONS) {
+  for (const dim of dims) {
     for (const [key, query] of ENTITY_QUERIES) {
       try {
         next[key].push(...dim.getEntities(query));
@@ -348,7 +353,7 @@ function applyTremor(player, intensity, underground) {
   for (let i3 = 0; i3 < PARTICLES_PER_TICK; i3++) {
     try {
       const l = player.location;
-      overworld.spawnParticle("decayed:falling_ash", {
+      _overworld.spawnParticle("decayed:falling_ash", {
         x: l.x + (Math.random() - 0.5) * PARTICLE_RADIUS,
         y: l.y + 1 + Math.random() * 1.4,
         z: l.z + (Math.random() - 0.5) * PARTICLE_RADIUS
@@ -3271,15 +3276,21 @@ system14.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
 // src/procedural/ws_proc_points.js
 import { world as world15, system as system15 } from "@minecraft/server";
 var SB;
-system15.run(() => {
-  SB = world15.scoreboard;
-});
+var getSB = () => {
+  if (!SB) try {
+    SB = world15.scoreboard;
+  } catch {
+  }
+  return SB;
+};
 var O_PP = "ws_pp";
 var O_PR = "ws_pr";
 var obj = (n3) => {
-  let o = SB.getObjective(n3);
+  const sb = getSB();
+  if (!sb) return null;
+  let o = sb.getObjective(n3);
   if (!o) try {
-    o = SB.addObjective(n3, n3);
+    o = sb.addObjective(n3, n3);
   } catch {
   }
   return o;
@@ -4686,8 +4697,8 @@ var IGNORED = /* @__PURE__ */ new Set([
   "minecraft:end_portal_frame"
 ]);
 var BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
-var BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb"];
-var BEAM_PULL_SLOW_FACTOR = 0.2;
+var BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb", "minecraft:player"];
+var BEAM_PULL_SLOW_FACTOR = 0.6;
 function beamEntitySlowFactor(ent) {
   if (!ent) return 1;
   try {
@@ -6214,13 +6225,19 @@ import { system as system26, world as world24 } from "@minecraft/server";
 // src/ticking/WitherStormTick_utils.js
 import { world as world22, system as system24 } from "@minecraft/server";
 var SB2;
-system24.run(() => {
-  SB2 = world22.scoreboard;
-});
+var getSB2 = () => {
+  if (!SB2) try {
+    SB2 = world22.scoreboard;
+  } catch {
+  }
+  return SB2;
+};
 var obj2 = (n3) => {
-  let o = SB2.getObjective(n3);
+  const sb = getSB2();
+  if (!sb) return null;
+  let o = sb.getObjective(n3);
   if (!o) try {
-    o = SB2.addObjective(n3, n3);
+    o = sb.addObjective(n3, n3);
   } catch {
   }
   return o;
@@ -6541,10 +6558,6 @@ function tickDevourDamageVortex(storm) {
 }
 
 // src/ticking/WitherStormTick_modular.js
-var overworld2;
-system26.run(() => {
-  overworld2 = world24.getDimension("overworld");
-});
 var TICK_INTERVAL = 3;
 var EXPECTED = TICK_INTERVAL * 50;
 var LAG = EXPECTED + 25;
@@ -6600,16 +6613,22 @@ system26.runInterval(() => {
 // src/ticking/CommandedWitherTick.js
 import { system as system27, world as world25 } from "@minecraft/server";
 var SB3;
-system27.run(() => {
-  SB3 = world25.scoreboard;
-});
+var getSB3 = () => {
+  if (!SB3) try {
+    SB3 = world25.scoreboard;
+  } catch {
+  }
+  return SB3;
+};
 var O_SG = "ws_sg";
 var O_SV = "ws_sv";
 var O_PTS = "ws_pts";
 var obj3 = (n3) => {
-  let o = SB3.getObjective(n3);
+  const sb = getSB3();
+  if (!sb) return null;
+  let o = sb.getObjective(n3);
   if (!o) try {
-    o = SB3.addObjective(n3, n3);
+    o = sb.addObjective(n3, n3);
   } catch {
   }
   return o;
@@ -9231,10 +9250,6 @@ var OFFSETS = [];
 for (let dx = -MAX_RADIUS; dx <= MAX_RADIUS; dx++) for (let dz = -MAX_RADIUS; dz <= MAX_RADIUS; dz++) OFFSETS.push({ dx, dz });
 var flightState = /* @__PURE__ */ new Map();
 var altitudeCache = /* @__PURE__ */ new Map();
-var SB4;
-system34.run(() => {
-  SB4 = world28.scoreboard;
-});
 var clamp12 = (v, min, max) => v < min ? min : v > max ? max : v;
 var asNum = (v, f) => {
   const n3 = typeof v === "number" ? v : Number(v);
@@ -11192,17 +11207,17 @@ function refreshCaches() {
   C3.clusters = needBuild ? cache.shakingClusters || [] : [];
   C3.stormHeads = needBuild ? cache.stormHeads || [] : [];
   try {
-    C3.targets = needTargets ? overworld.getEntities({ type: "misc:target" }) : [];
+    C3.targets = needTargets ? _overworld.getEntities({ type: "misc:target" }) : [];
   } catch {
     C3.targets = [];
   }
   try {
-    C3.cmdVisuals = needCmdVis ? overworld.getEntities({ type: "decayed:command_block_visuals" }) : [];
+    C3.cmdVisuals = needCmdVis ? _overworld.getEntities({ type: "decayed:command_block_visuals" }) : [];
   } catch {
     C3.cmdVisuals = [];
   }
   try {
-    C3.items = needItems ? overworld.getEntities({ type: "minecraft:item" }) : [];
+    C3.items = needItems ? _overworld.getEntities({ type: "minecraft:item" }) : [];
   } catch {
     C3.items = [];
   }
@@ -11215,7 +11230,7 @@ system40.runInterval(() => {
   for (const v of visuals) {
     if (!ok6(v)) continue;
     const pos = floorPos(v.location);
-    const block = blockAt(overworld, pos);
+    const block = blockAt(_overworld, pos);
     const isCmd = block && block.typeId === "decayed:command_block";
     if (isCmd) continue;
     try {
@@ -11243,7 +11258,7 @@ system40.runInterval(() => {
     for (const c of clusters) {
       if (!ok6(c) || !hasItemAnywhere(c, BUILD_ITEMS)) continue;
       try {
-        overworld.spawnEntity("misc:target", c.location);
+        _overworld.spawnEntity("misc:target", c.location);
       } catch {
       }
       break;
@@ -11275,7 +11290,7 @@ system40.runInterval(() => {
     if (!def) continue;
     try {
       const pos = { x: t.location.x + def.dx, y: t.location.y + def.dy, z: t.location.z + def.dz };
-      const spawned = overworld.spawnEntity("decayed:cluster", pos);
+      const spawned = _overworld.spawnEntity("decayed:cluster", pos);
       if (ok6(spawned)) try {
         spawned.addTag(def.tag);
       } catch {
@@ -11324,7 +11339,7 @@ system40.runInterval(() => {
     if (!itemComp || itemComp.itemStack?.typeId !== "minecraft:wither_star") continue;
     const pos = floorPos(itEnt.location);
     const beaconPos = { x: pos.x, y: pos.y - 1, z: pos.z };
-    const beacon = blockAt(overworld, beaconPos);
+    const beacon = blockAt(_overworld, beaconPos);
     if (!beacon) {
       console.warn(`[PoweredBeacon] No beacon below wither star at ${JSON.stringify(beaconPos)}`);
       continue;
@@ -11333,19 +11348,19 @@ system40.runInterval(() => {
       console.warn(`[PoweredBeacon] Block below wither star is ${beacon.typeId}, not beacon`);
       continue;
     }
-    if (!checkBeaconPyramid(overworld, beaconPos)) {
+    if (!checkBeaconPyramid(_overworld, beaconPos)) {
       console.warn(`[PoweredBeacon] Beacon at ${JSON.stringify(beaconPos)} missing proper pyramid`);
       continue;
     }
     const spawnPos = { x: beaconPos.x + 0.5, y: beaconPos.y + 1, z: beaconPos.z + 0.5 };
     let already = false;
     try {
-      already = overworld.getEntities({ type: "decayed:powered_beacon", location: spawnPos, maxDistance: 2 }).length > 0;
+      already = _overworld.getEntities({ type: "decayed:powered_beacon", location: spawnPos, maxDistance: 2 }).length > 0;
     } catch {
     }
     if (!already) {
       try {
-        overworld.spawnEntity("decayed:powered_beacon", spawnPos);
+        _overworld.spawnEntity("decayed:powered_beacon", spawnPos);
         console.log(`[PoweredBeacon] Spawned at ${JSON.stringify(spawnPos)}`);
       } catch (e) {
         console.error(`[PoweredBeacon] Spawn error: ${e}`);
@@ -11378,7 +11393,7 @@ function pKey(pos) {
 }
 function addPistonToIndex(dim, pos) {
   try {
-    const id = dim?.id || overworld.id;
+    const id = dim?.id || _overworld.id;
     let s = PISTON_INDEX.get(id);
     if (!s) {
       s = /* @__PURE__ */ new Set();
@@ -11390,7 +11405,7 @@ function addPistonToIndex(dim, pos) {
 }
 function removePistonFromIndex(dim, pos) {
   try {
-    const id = dim?.id || overworld.id;
+    const id = dim?.id || _overworld.id;
     const s = PISTON_INDEX.get(id);
     if (!s) return;
     s.delete(pKey(pos));
@@ -11446,7 +11461,7 @@ system40.runInterval(() => {
   const r = clampInt3("piston_stone_breaker.radius", 4, 1, 16);
   const yr = clampInt3("piston_stone_breaker.y_range", 2, 0, 16);
   const view = p.location;
-  const dimId = overworld.id;
+  const dimId = _overworld.id;
   const pistonSet = PISTON_INDEX.get(dimId);
   const nearbyPistons = [];
   if (pistonSet && pistonSet.size) {
@@ -11463,11 +11478,11 @@ system40.runInterval(() => {
   } else {
     for (let x = -r; x <= r; x++) for (let y = -yr; y <= yr; y++) for (let z = -r; z <= r; z++) {
       const loc = { x: Math.floor(view.x + x), y: Math.floor(view.y + y), z: Math.floor(view.z + z) };
-      const b3 = blockAt(overworld, loc);
+      const b3 = blockAt(_overworld, loc);
       if (!b3) continue;
       if (PISTON_TYPES.has(b3.typeId)) {
         nearbyPistons.push(loc);
-        addPistonToIndex(overworld, loc);
+        addPistonToIndex(_overworld, loc);
       }
     }
   }
@@ -11483,7 +11498,7 @@ system40.runInterval(() => {
   for (const pist of nearbyPistons) {
     for (const o of neighbors) {
       const stonePos = { x: pist.x + o.x, y: pist.y + o.y, z: pist.z + o.z };
-      const block = blockAt(overworld, stonePos);
+      const block = blockAt(_overworld, stonePos);
       if (!block || block.typeId !== "minecraft:stone") continue;
       try {
         block.setType(BlockTypes2.get("minecraft:air"));
@@ -13416,9 +13431,9 @@ try {
 
 // src/systems/clusterSpawn.js
 import { system as system43, world as world35 } from "@minecraft/server";
-var overworld3;
+var overworld;
 system43.run(() => {
-  overworld3 = world35.getDimension("overworld");
+  overworld = world35.getDimension("overworld");
 });
 var GROUP_BASE_CHANCE = 0.2;
 var GROUP_DRAGON_BONUS = 0.12;
@@ -13531,11 +13546,11 @@ world35.afterEvents.entitySpawn.subscribe(({ entity }) => {
     const secondPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 };
     let firstBlock = null, secondBlock = null;
     try {
-      firstBlock = overworld3.getBlock(firstPos);
+      firstBlock = overworld.getBlock(firstPos);
     } catch {
     }
     try {
-      secondBlock = overworld3.getBlock(secondPos);
+      secondBlock = overworld.getBlock(secondPos);
     } catch {
     }
     let mainId = null, offId = null;
@@ -14488,9 +14503,9 @@ function messagePlayers(msg) {
     player.sendMessage(`\xA75[Endertown]\xA7f ${msg}`);
   }
 }
-var overworld4;
+var overworld2;
 system48.run(() => {
-  overworld4 = world38.getDimension("overworld");
+  overworld2 = world38.getDimension("overworld");
 });
 var BASE_POS = { x: 0, y: 45, z: 0 };
 var TICK_RADIUS = 4;
@@ -14545,7 +14560,7 @@ function debug(msg) {
   console.info(`[Endertown] ${msg}`);
 }
 function triggerExists() {
-  return overworld4.getEntities({ type: "misc:endertown_trigger" }).length > 0;
+  return overworld2.getEntities({ type: "misc:endertown_trigger" }).length > 0;
 }
 function isEndertownGenerated() {
   return world38.getDynamicProperty("endertown_generated") === true;
@@ -14569,20 +14584,20 @@ function teleportPlayers() {
   const players = world38.getPlayers();
   if (players.length === 0) return;
   for (const player of players) {
-    player.teleport(TP_POS, { dimension: overworld4 });
+    player.teleport(TP_POS, { dimension: overworld2 });
   }
   world38.setDynamicProperty("endertown_players_teleported", true);
   debug("Players teleported to Endertown");
 }
 function addTickingArea(name, x, y, z) {
-  overworld4.runCommand(
+  overworld2.runCommand(
     `tickingarea add circle ${x} ${y} ${z} ${TICK_RADIUS} ${name}`
   );
   activeTickingAreas.push(name);
   debug(`Ticking area '${name}' created at ${x} ${y} ${z}`);
   if (activeTickingAreas.length > MAX_TICKING_AREAS) {
     const old = activeTickingAreas.shift();
-    overworld4.runCommand(`tickingarea remove ${old}`);
+    overworld2.runCommand(`tickingarea remove ${old}`);
     debug(`Old ticking area '${old}' removed`);
   }
 }
@@ -14606,12 +14621,12 @@ function trySetup() {
   setupRunning = true;
   debug("Attempting Endertown setup...");
   messagePlayers("generating... Please wait.");
-  overworld4.runCommand(
+  overworld2.runCommand(
     `tickingarea add circle ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z} ${TICK_RADIUS} endertown_init`
   );
   system48.runTimeout(() => {
     if (!triggerExists()) {
-      overworld4.runCommand(
+      overworld2.runCommand(
         `summon misc:endertown_trigger ${BASE_POS.x} ${BASE_POS.y} ${BASE_POS.z}`
       );
       debug("Endertown trigger summoned");
@@ -14628,7 +14643,7 @@ retryHandle = system48.runInterval(() => {
       teleportPlayers();
     }
     if (!wasCleanupDone()) {
-      overworld4.runCommand("tickingarea remove_all");
+      overworld2.runCommand("tickingarea remove_all");
       markCleanupDone();
       debug("All ticking areas removed (one-time cleanup)");
     }

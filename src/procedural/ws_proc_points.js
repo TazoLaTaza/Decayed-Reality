@@ -1,7 +1,9 @@
 import { world, system } from "@minecraft/server";
 
-let SB; system.run(() => { SB = world.scoreboard; }); const O_PP="ws_pp",O_PR="ws_pr";
-const obj=n=>{let o=SB.getObjective(n);if(!o)try{o=SB.addObjective(n,n)}catch{}return o};
+let SB;
+const getSB = () => { if (!SB) try { SB = world.scoreboard; } catch {} return SB; };
+const O_PP="ws_pp",O_PR="ws_pr";
+const obj=n=>{const sb=getSB();if(!sb)return null;let o=sb.getObjective(n);if(!o)try{o=sb.addObjective(n,n)}catch{}return o};
 const sbGet=(e,n)=>{const o=obj(n);if(!o||!e) return 0;try{return (o.getScore(e)??0)|0}catch{return 0}};
 const sbSet=(e,n,v)=>{const o=obj(n);if(!o||!e) return;try{o.setScore(e,v|0)}catch{}};
 

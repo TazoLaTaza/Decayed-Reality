@@ -1,10 +1,22 @@
 import { system, world } from "@minecraft/server";
 
-const DIMENSIONS = ["overworld", "nether", "the_end"].map(id => {
-  try { return world.getDimension(id); } catch { return null; }
-}).filter(Boolean);
+let DIMENSIONS = null;
+function getDimensions() {
+  if (!DIMENSIONS || DIMENSIONS.length === 0) {
+    DIMENSIONS = ["overworld", "nether", "the_end"].map(id => {
+      try { return world.getDimension(id); } catch { return null; }
+    }).filter(Boolean);
+  }
+  return DIMENSIONS;
+}
 
-export let overworld; system.run(() => { overworld = world.getDimension("overworld"); });
+let _overworld = null;
+export function getOverworld() {
+  if (!_overworld) try { _overworld = world.getDimension("overworld"); } catch {}
+  return _overworld;
+}
+// Keep backward compat — re-export as a getter
+export { _overworld as overworld };
 
 export const cache = {
   players: [],
@@ -13,7 +25,8 @@ export const cache = {
   stormHeads: [],
   s_r2: [],
   s_l2: [],
-  directionHelpers: []
+  directionHelpers: [],
+  shakingClusters: []
 };
 
 const ENTITY_QUERIES = [
@@ -28,8 +41,9 @@ const ENTITY_QUERIES = [
 system.runInterval(() => {
   try { cache.players = world.getPlayers(); } catch { cache.players = []; }
 
+  const dims = getDimensions();
   const next = Object.fromEntries(ENTITY_QUERIES.map(([k]) => [k, []]));
-  for (const dim of DIMENSIONS) {
+  for (const dim of dims) {
     for (const [key, query] of ENTITY_QUERIES) {
       try { next[key].push(...dim.getEntities(query)); } catch {}
     }
@@ -37,3 +51,4 @@ system.runInterval(() => {
 
   for (const [key] of ENTITY_QUERIES) cache[key] = next[key];
 }, 20);
+
