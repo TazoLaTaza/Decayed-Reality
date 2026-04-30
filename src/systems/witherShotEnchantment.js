@@ -8,6 +8,9 @@ enchantmentManager.register("decayed:wither_shot", {
     maxLevel: 1
 });
 
+// Track arrows that have the wither_shot enchantment
+const witherShotIds = new Set();
+
 // Hook when a projectile is spawned
 world.afterEvents.entitySpawn.subscribe((ev) => {
     const { entity } = ev;
@@ -28,7 +31,10 @@ world.afterEvents.entitySpawn.subscribe((ev) => {
                     // If the bow has Wither Shot
                     if (enchants["decayed:wither_shot"]) {
                         // We add a tag so we can track it and apply effects
-                        entity.addTag("wither_shot");
+                        try {
+                            entity.addTag("wither_shot");
+                            witherShotIds.add(entity.id);
+                        } catch {}
                     }
                 }
             } catch (e) {
@@ -39,11 +45,43 @@ world.afterEvents.entitySpawn.subscribe((ev) => {
 });
 
 // Hook projectile impact logic
-function handleWitherShotImpact(projectile, source) {
-    if (!projectile.isValid) return;
-    if (!projectile.hasTag("wither_shot")) return;
-    const dim = projectile.dimension;
-    const loc = projectile.location;
+function handleWitherShotImpact(ev) {
+    let isWitherShot = false;
+    let projId = null;
+
+    try {
+        if (ev.projectile) {
+            projId = ev.projectile.id;
+            if (ev.projectile.isValid && ev.projectile.hasTag("wither_shot")) {
+                isWitherShot = true;
+            } else if (witherShotIds.has(projId)) {
+                isWitherShot = true;
+            }
+        }
+    } catch {}
+
+    // Fallback: If projectile is immediately destroyed on hit, check if the shooter currently holds a wither_shot bow
+    if (!isWitherShot && ev.source && ev.source.typeId === "minecraft:player") {
+        try {
+            const equippable = ev.source.getComponent("minecraft:equippable");
+            const mainHand = equippable?.getEquipment("Mainhand");
+            if (mainHand && mainHand.typeId.includes("bow")) {
+                const enchants = enchantmentManager.getEnchantments(mainHand);
+                if (enchants["decayed:wither_shot"]) {
+                    isWitherShot = true;
+                }
+            }
+        } catch {}
+    }
+
+    if (!isWitherShot) return;
+
+    // Cleanup memory
+    if (projId) witherShotIds.delete(projId);
+    if (witherShotIds.size > 200) witherShotIds.clear();
+
+    const dim = ev.dimension;
+    const loc = ev.location;
 
     try {
         // 1. Play wither explosion sound
@@ -61,13 +99,13 @@ function handleWitherShotImpact(projectile, source) {
         dim.createExplosion(loc, 1.5, { 
             causesFire: true, 
             breaksBlocks: true, 
-            source: source 
+            source: ev.source 
         });
 
         // 4. Apply Wither to nearby entities
         const nearby = dim.getEntities({ location: loc, maxDistance: 3.5 });
         for (const entity of nearby) {
-            if (entity.id !== source?.id) { 
+            if (entity.id !== ev.source?.id) { 
                 try {
                     entity.addEffect("wither", 60, { amplifier: 1 }); // 3 seconds
                 } catch(e) {}
@@ -79,9 +117,9 @@ function handleWitherShotImpact(projectile, source) {
 }
 
 world.afterEvents.projectileHitBlock.subscribe((ev) => {
-    handleWitherShotImpact(ev.projectile, ev.source);
+    handleWitherShotImpact(ev);
 });
 
 world.afterEvents.projectileHitEntity.subscribe((ev) => {
-    handleWitherShotImpact(ev.projectile, ev.source);
+    handleWitherShotImpact(ev);
 });

@@ -1079,3 +1079,4 @@ tile.decayed:decayed.name=pebble
 
 nothing=
 if you see this, you're cooked.
+item.decayed:wither_shot_book=§5Enchanted Book§r\n§7Wither Shot I

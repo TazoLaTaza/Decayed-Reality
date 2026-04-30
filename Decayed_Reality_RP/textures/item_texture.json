@@ -52,14 +52,14 @@
 				"textures/items/decayed_white_pumpkin"
 			]
 		},
-				"decayed:human_spawn_egg": {
+		"decayed:human_spawn_egg": {
 			"textures": [
 				"textures/items/human_spawn_egg"
 			]
 		},
 		"minecraftstorymode_tall_armor_stand_placer": {
 			"textures": "textures/items/tallarmor_stand"
-		}, 
+		},
 		"minecraftstorymode_blueprint": {
 			"textures": "textures/items/obj_blueprintA"
 		},
@@ -362,6 +362,9 @@
 		},
 		"minecraftstorymode_ore_pile": {
 			"textures": "textures/items/ore_pile"
+		},
+		"enchanted_book_wither_shot": {
+			"textures": "textures/items/book_enchanted"
 		}
 	}
 }
