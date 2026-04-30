@@ -1,4 +1,4 @@
-import { system } from "@minecraft/server";
+import { system, CommandPermissionLevel, CustomCommandParamType } from "@minecraft/server";
 
 const GROUPS={
   decayed:{creativeOnly:true,cmds:{
@@ -14,7 +14,6 @@ const GROUPS={
    storm_head_spawn_devour:["summon ender_dragon ~ ~ ~ ~ ~ decayed:storm_head_entity_devour"]
   }},
   decayed_storm:{creativeOnly:true,cmds:{
-
     destroyer_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:wither_storm_entity"],
     play_dead_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:play_dead"],
     devour_spawn:["summon ender_dragon ~ ~ ~ ~ ~ decayed:decayed:devour_phase1"],
@@ -51,12 +50,6 @@ const GROUPS={
 };
 
 const ok=e=>!!e?.isValid;
-const isCreative=p=>{
-  try{const gm=p.getGameMode?.();if(gm==="creative"||gm==="spectator")return true}catch{}
-  try{const r=p.runCommand("testfor @s[m=creative]");if((r?.successCount??0)>0)return true}catch{}
-  try{const r=p.runCommand("testfor @s[m=spectator]");return (r?.successCount??0)>0}catch{}
-  return false
-};
 
 const fmt=(s,p,args)=>{
   const a=args||[],loc=p.location;
@@ -70,50 +63,63 @@ const fmt=(s,p,args)=>{
 async function runOne(p,cmd){
   cmd=cmd.startsWith("/")?cmd.slice(1):cmd;
   try{
-    if(p.runCommand) return await p.runCommand(cmd);
+    if(p.runCommandAsync) return await p.runCommandAsync(cmd);
     return p.runCommand(cmd);
   }catch{}
   try{
-    if(p.dimension.runCommand) return await p.dimension.runCommand(cmd);
+    if(p.dimension.runCommandAsync) return await p.dimension.runCommandAsync(cmd);
     return p.dimension.runCommand(cmd);
   }catch{}
   return null;
 }
 
-system.afterEvents.scriptEventReceive.subscribe(async ev=>{
-  const p=ev.sourceEntity;
-  if(!ok(p)||p.typeId!=="minecraft:player") return;
+// Register Custom Commands
+system.beforeEvents.startup.subscribe((event) => {
+    const registry = event.customCommandRegistry;
 
-  const id=String(ev.id||"");
-  const msgStr=String(ev.message||"").trim();
+    for (const groupName in GROUPS) {
+        const group = GROUPS[groupName];
 
-  const i=id.indexOf(":");
-  if(i<=0) return;
+        const config = {
+            name: `decayed:${groupName}`, // Registered as /decayed and /decayed_storm
+            description: `Run commands from the ${groupName} group`,
+            permissionLevel: group.creativeOnly ? CommandPermissionLevel.GameDirectors : CommandPermissionLevel.Any,
+            mandatoryParameters: [
+                { name: "alias", type: CustomCommandParamType.String }
+            ],
+            optionalParameters: [
+                { name: "args", type: CustomCommandParamType.String }
+            ]
+        };
 
-  const groupName=id.slice(0,i).toLowerCase();
-  const alias=id.slice(i+1).toLowerCase();
-  const group=GROUPS[groupName];
-  if(!group) return;
+        registry.registerCommand(config, async (origin, alias, argsStr) => {
+            const p = origin.sourceEntity;
+            if (!ok(p) || p.typeId !== "minecraft:player") return { status: 1, message: "Only players can run this command" };
 
-  if(group.creativeOnly&&!isCreative(p)) return;
+            const args = argsStr ? argsStr.split(/\s+/).filter(Boolean) : [];
+            const entry = group.cmds[alias];
 
-  const args=msgStr?msgStr.split(/\s+/).filter(Boolean):[];
-  const entry=group.cmds[alias];
-  if(!entry){try{p.sendMessage(`§cUnknown: §f${groupName}:${alias}`)}catch{};return;}
+            if (!entry) {
+                try { p.sendMessage(`§cUnknown alias: §f${alias} §cin group §f${groupName}`); } catch {}
+                return { status: 1, message: "Unknown alias" };
+            }
 
-  const list=Array.isArray(entry)?entry:[entry];
-  let okAny=false,ran=0;
+            const list = Array.isArray(entry) ? entry : [entry];
+            let okAny = false, ran = 0;
 
-  for(const raw of list){
-    const cmd=fmt(raw,p,args);
-    const res=await runOne(p,cmd);
-    ran++;
-    if((res?.successCount??0)>0) okAny=true;
-  }
+            for (const raw of list) {
+                const cmd = fmt(raw, p, args);
+                const res = await runOne(p, cmd);
+                ran++;
+                if ((res?.successCount ?? 0) > 0) okAny = true;
+            }
 
-  try{
-    const status=okAny?"§aExecuted successfully":"§eExecuted (no output)";
-    p.sendMessage(`${status} §7(${groupName}:${alias}, ${ran} cmd${ran===1?"":"s"})`);
-  }catch{}
+            try {
+                const status = okAny ? "§aExecuted successfully" : "§eExecuted (no output)";
+                p.sendMessage(`${status} §7(${groupName}:${alias}, ${ran} cmd${ran === 1 ? "" : "s"})`);
+            } catch {}
+
+            return { status: 0, message: "Executed commands" };
+        });
+    }
 });
-
