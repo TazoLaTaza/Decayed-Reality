@@ -368,30 +368,30 @@ function FormWorldTweaksHub(player){
 function FormWorldTweaksEdit(player){
   new ModalFormData()
     .title("§aWorld Tweaks — Settings§r")
-    .toggle("Enabled (master switch)", Config.get("worldtweaks.enabled",true)!==false)
-    .slider("Cache refresh interval (ticks)", 5, 200, 1, num("worldtweaks.cache_refresh",20))
+    .toggle("Enabled (master switch)", { defaultValue: Config.get("worldtweaks.enabled",true)!==false })
+    .slider("Cache refresh interval (ticks)", 5, 200, { valueStep: 1, defaultValue: num("worldtweaks.cache_refresh",20) })
 
-    .toggle("Command Block Visuals cleanup", Config.get("worldtweaks.command_block_visuals.enabled",true)!==false)
-    .slider("...interval (ticks)", 1, 200, 1, num("worldtweaks.command_block_visuals.interval",10))
+    .toggle("Command Block Visuals cleanup", { defaultValue: Config.get("worldtweaks.command_block_visuals.enabled",true)!==false })
+    .slider("...interval (ticks)", 1, 200, { valueStep: 1, defaultValue: num("worldtweaks.command_block_visuals.interval",10) })
 
-    .toggle("Build Target + Build Spawns", Config.get("worldtweaks.build_target.enabled",true)!==false)
-    .slider("...logic interval (ticks)", 1, 200, 1, num("worldtweaks.build_target.interval",10))
-    .slider("...spawn interval cap (ticks)", 1, 200, 1, num("worldtweaks.build_target.spawn_interval",10))
+    .toggle("Build Target + Build Spawns", { defaultValue: Config.get("worldtweaks.build_target.enabled",true)!==false })
+    .slider("...logic interval (ticks)", 1, 200, { valueStep: 1, defaultValue: num("worldtweaks.build_target.interval",10) })
+    .slider("...spawn interval cap (ticks)", 1, 200, { valueStep: 1, defaultValue: num("worldtweaks.build_target.spawn_interval",10) })
 
-    .toggle("Powered Beacon spawn", Config.get("worldtweaks.powered_beacon.enabled",true)!==false)
-    .slider("...interval (ticks)", 5, 200, 1, num("worldtweaks.powered_beacon.interval",20))
+    .toggle("Powered Beacon spawn", { defaultValue: Config.get("worldtweaks.powered_beacon.enabled",true)!==false })
+    .slider("...interval (ticks)", 5, 200, { valueStep: 1, defaultValue: num("worldtweaks.powered_beacon.interval",20) })
 
-    .toggle("Flesh deposit impulse", Config.get("worldtweaks.flesh_deposit_impulse.enabled",true)!==false)
-    .slider("...lateral strength", 0, 5, 0.1, num("worldtweaks.flesh_deposit_impulse.lateral",1.7))
-    .slider("...upward strength", 0, 5, 0.1, num("worldtweaks.flesh_deposit_impulse.upward",0.6))
+    .toggle("Flesh deposit impulse", { defaultValue: Config.get("worldtweaks.flesh_deposit_impulse.enabled",true)!==false })
+    .slider("...lateral strength", 0, 5, { valueStep: 0.1, defaultValue: num("worldtweaks.flesh_deposit_impulse.lateral",1.7) })
+    .slider("...upward strength", 0, 5, { valueStep: 0.1, defaultValue: num("worldtweaks.flesh_deposit_impulse.upward",0.6) })
 
-    .toggle("Piston stone breaker", Config.get("worldtweaks.piston_stone_breaker.enabled",true)!==false)
-    .slider("...interval (ticks)", 1, 200, 1, num("worldtweaks.piston_stone_breaker.interval",10))
-    .slider("...radius", 1, 16, 1, num("worldtweaks.piston_stone_breaker.radius",4))
-    .slider("...Y range (±)", 0, 16, 1, num("worldtweaks.piston_stone_breaker.y_range",2))
+    .toggle("Piston stone breaker", { defaultValue: Config.get("worldtweaks.piston_stone_breaker.enabled",true)!==false })
+    .slider("...interval (ticks)", 1, 200, { valueStep: 1, defaultValue: num("worldtweaks.piston_stone_breaker.interval",10) })
+    .slider("...radius", 1, 16, { valueStep: 1, defaultValue: num("worldtweaks.piston_stone_breaker.radius",4) })
+    .slider("...Y range (±)", 0, 16, { valueStep: 1, defaultValue: num("worldtweaks.piston_stone_breaker.y_range",2) })
 
-    .toggle("Replace minecraft:jukebox item", Config.get("worldtweaks.jukebox_replace.enabled",true)!==false)
-    .slider("...interval (ticks)", 5, 200, 1, num("worldtweaks.jukebox_replace.interval",20))
+    .toggle("Replace minecraft:jukebox item", { defaultValue: Config.get("worldtweaks.jukebox_replace.enabled",true)!==false })
+    .slider("...interval (ticks)", 5, 200, { valueStep: 1, defaultValue: num("worldtweaks.jukebox_replace.interval",20) })
 
     .show(player).then(r=>{
       if(r.canceled) return FormWorldTweaksHub(player);
@@ -470,13 +470,13 @@ function FormFormidibombHub(player){
 function FormFormidibombEdit(player){
   // Sliders are clamped in the script; these are just UI ranges.
   new ModalFormData().title("§6Formidibomb — Config§r")
-    .slider("Check interval (ticks)",1,200,1,num("formidibomb.check_interval",20))
-    .slider("Crafting table search radius",1,16,1,num("formidibomb.crafting_table_radius",6))
-    .slider("Crafting table Y range (±)",0,16,1,num("formidibomb.crafting_table_y_range",4))
-    .toggle("Survival: require crafting table",Config.get("formidibomb.survival.require_table",false)===true)
-    .toggle("Survival: remove crafting table when used",Config.get("formidibomb.survival.remove_table",true)!==false)
-    .toggle("Non-survival: spawn explosion entity on break",Config.get("formidibomb.non_survival.spawn_explosion_on_break",true)!==false)
-    .slider("Non-survival: durability damage per check",0,10,1,num("formidibomb.non_survival.durability_per_check",1))
+    .slider("Check interval (ticks)", 1, 200, { valueStep: 1, defaultValue: num("formidibomb.check_interval",20) })
+    .slider("Crafting table search radius", 1, 16, { valueStep: 1, defaultValue: num("formidibomb.crafting_table_radius",6) })
+    .slider("Crafting table Y range (±)", 0, 16, { valueStep: 1, defaultValue: num("formidibomb.crafting_table_y_range",4) })
+    .toggle("Survival: require crafting table", { defaultValue: Config.get("formidibomb.survival.require_table",false)===true })
+    .toggle("Survival: remove crafting table when used", { defaultValue: Config.get("formidibomb.survival.remove_table",true)!==false })
+    .toggle("Non-survival: spawn explosion entity on break", { defaultValue: Config.get("formidibomb.non_survival.spawn_explosion_on_break",true)!==false })
+    .slider("Non-survival: durability damage per check", 0, 10, { valueStep: 1, defaultValue: num("formidibomb.non_survival.durability_per_check",1) })
     .show(player).then(r=>{
       if(r.canceled) return FormFormidibombHub(player);
       const v=r.formValues;
@@ -568,13 +568,13 @@ function FormBeamConfigHub(player){
 function FormBeamBasic(player){
   const DEF={maxDistance:60,tickInterval:2,coneDeg:15,shortTicks:4,longTicks:6,baseRadius:1,soundRadius:40};
   new ModalFormData().title("§bBeam Config — Basic§r")
-    .slider("Max Beam Distance (blocks)",10,140,1,num("beam.max_distance",DEF.maxDistance))
-    .slider("Tick Interval (lower=faster, heavier)",1,10,1,num("beam.tick_interval",DEF.tickInterval))
-    .slider("Cone Angle (degrees)",5,45,1,num("beam.cone_deg",DEF.coneDeg))
-    .slider("Break Block After (single) ticks",2,10,1,num("beam.short_ticks",DEF.shortTicks))
-    .slider("Break Cluster After ticks",3,18,1,num("beam.long_ticks",DEF.longTicks))
-    .slider("Base Destroy Radius",0,3,1,num("beam.base_radius",DEF.baseRadius))
-    .slider("Activation Sound Radius",5,120,1,num("beam.sound_radius",DEF.soundRadius))
+    .slider("Max Beam Distance (blocks)", 10, 140, { valueStep: 1, defaultValue: num("beam.max_distance",DEF.maxDistance) })
+    .slider("Tick Interval (lower=faster, heavier)", 1, 10, { valueStep: 1, defaultValue: num("beam.tick_interval",DEF.tickInterval) })
+    .slider("Cone Angle (degrees)", 5, 45, { valueStep: 1, defaultValue: num("beam.cone_deg",DEF.coneDeg) })
+    .slider("Break Block After (single) ticks", 2, 10, { valueStep: 1, defaultValue: num("beam.short_ticks",DEF.shortTicks) })
+    .slider("Break Cluster After ticks", 3, 18, { valueStep: 1, defaultValue: num("beam.long_ticks",DEF.longTicks) })
+    .slider("Base Destroy Radius", 0, 3, { valueStep: 1, defaultValue: num("beam.base_radius",DEF.baseRadius) })
+    .slider("Activation Sound Radius", 5, 120, { valueStep: 1, defaultValue: num("beam.sound_radius",DEF.soundRadius) })
     .show(player).then(r=>{
       if(r.canceled)return FormBeamConfigHub(player);
       const v=r.formValues;
@@ -592,10 +592,10 @@ function FormBeamBasic(player){
 function FormBeamAdvanced(player){
   const DEF={pullAgg:0.7,pullDef:-0.8,pullSiege:0.4,siegeRadius:2};
   new ModalFormData().title("§bBeam Config — Advanced (AI)§r")
-    .slider("Aggressive Pull Strength",0.1,1.5,0.05,num("beam.pull_aggressive",DEF.pullAgg))
-    .slider("Defensive Repulse Strength (negative pushes away)",-1.5,-0.1,0.05,num("beam.pull_defensive",DEF.pullDef))
-    .slider("Siege Pull Strength",0.1,1.2,0.05,num("beam.pull_siege",DEF.pullSiege))
-    .slider("Siege Destroy Radius",1,4,1,num("beam.siege_radius",DEF.siegeRadius))
+    .slider("Aggressive Pull Strength", 0.1, 1.5, { valueStep: 0.05, defaultValue: num("beam.pull_aggressive",DEF.pullAgg) })
+    .slider("Defensive Repulse Strength (negative pushes away)", -1.5, -0.1, { valueStep: 0.05, defaultValue: num("beam.pull_defensive",DEF.pullDef) })
+    .slider("Siege Pull Strength", 0.1, 1.2, { valueStep: 0.05, defaultValue: num("beam.pull_siege",DEF.pullSiege) })
+    .slider("Siege Destroy Radius", 1, 4, { valueStep: 1, defaultValue: num("beam.siege_radius",DEF.siegeRadius) })
     .show(player).then(r=>{
       if(r.canceled)return FormBeamConfigHub(player);
       const v=r.formValues;
@@ -626,15 +626,15 @@ function FormClusterPullHub(player){
 
 function FormClusterPullBasic(player){
   new ModalFormData().title("§dCluster Pull — Basic§r")
-    .slider("Max pull distance",16,400,1,num("clusterPull.max_distance",140))
-    .slider("Base pull",0.05,3.0,0.05,num("clusterPull.base_pull",0.6))
-    .slider("Max pull clamp",0.05,4.0,0.05,num("clusterPull.max_pull",0.8))
-    .slider("Beam pull (tag: beam)",0.0,4.0,0.01,num("clusterPull.beam_pull",0.09))
-    .slider("Dragon mult (skin 1/3)",0.1,10.0,0.1,num("clusterPull.dragon_mult",4.0))
-    .slider("Default mult",0.1,10.0,0.1,num("clusterPull.default_mult",1.0))
-    .slider("Cache interval (ticks)",1,80,1,num("clusterPull.cache_interval",8))
-    .slider("Main interval (ticks)",1,20,1,num("clusterPull.main_interval",3))
-    .slider("Event horizon dist (remove)",0.5,10.0,0.1,num("clusterPull.event_horizon",2.5))
+    .slider("Max pull distance", 16, 400, { valueStep: 1, defaultValue: num("clusterPull.max_distance",140) })
+    .slider("Base pull", 0.05, 3.0, { valueStep: 0.05, defaultValue: num("clusterPull.base_pull",0.6) })
+    .slider("Max pull clamp", 0.05, 4.0, { valueStep: 0.05, defaultValue: num("clusterPull.max_pull",0.8) })
+    .slider("Beam pull (tag: beam)", 0.0, 4.0, { valueStep: 0.01, defaultValue: num("clusterPull.beam_pull",0.09) })
+    .slider("Dragon mult (skin 1/3)", 0.1, 10.0, { valueStep: 0.1, defaultValue: num("clusterPull.dragon_mult",4.0) })
+    .slider("Default mult", 0.1, 10.0, { valueStep: 0.1, defaultValue: num("clusterPull.default_mult",1.0) })
+    .slider("Cache interval (ticks)", 1, 80, { valueStep: 1, defaultValue: num("clusterPull.cache_interval",8) })
+    .slider("Main interval (ticks)", 1, 20, { valueStep: 1, defaultValue: num("clusterPull.main_interval",3) })
+    .slider("Event horizon dist (remove)", 0.5, 10.0, { valueStep: 0.1, defaultValue: num("clusterPull.event_horizon",2.5) })
     .show(player).then(r=>{
       if(r.canceled)return FormClusterPullHub(player);
       const v=r.formValues;
@@ -653,19 +653,19 @@ function FormClusterPullBasic(player){
 
 function FormClusterPullAdvanced(player){
   new ModalFormData().title("§dCluster Pull — Advanced§r")
-    .slider("Far radius (wide orbit)",1,60,0.5,num("clusterPull.far_radius",5))
-    .slider("Inner radius",0.5,40,0.5,num("clusterPull.inner_radius",2))
-    .slider("Collapse radius",0.5,40,0.5,num("clusterPull.collapse_radius",3))
-    .slider("Collapse range",1,120,1,num("clusterPull.collapse_range",10))
-    .slider("Vertical base",0.0,1.0,0.01,num("clusterPull.vertical_base",0.05))
-    .slider("Vertical max UP",-2.0,2.0,0.01,num("clusterPull.vert_max_up",0.05))
-    .slider("Vertical max DOWN",-6.0,1.0,0.01,num("clusterPull.vert_max_down",-0.22))
-    .slider("Vertical smoothing",0.0,1.0,0.01,num("clusterPull.vert_smooth",0.12))
-    .slider("Hyper start (boost begins)",1.0,40.0,0.5,num("clusterPull.hyper_start",8))
-    .slider("Hyper orbit-kill (straight in)",0.5,30.0,0.5,num("clusterPull.hyper_orbit_kill",5))
-    .slider("Hyper pull mult",0.1,10.0,0.1,num("clusterPull.hyper_pull_mult",1.5))
-    .slider("Hyper vertical mult",0.1,10.0,0.1,num("clusterPull.hyper_vert_mult",1.5))
-    .slider("Hyper extra pull mult (very close)",0.1,12.0,0.1,num("clusterPull.hyper_extra_pull_mult",1.8))
+    .slider("Far radius (wide orbit)", 1, 60, { valueStep: 0.5, defaultValue: num("clusterPull.far_radius",5) })
+    .slider("Inner radius", 0.5, 40, { valueStep: 0.5, defaultValue: num("clusterPull.inner_radius",2) })
+    .slider("Collapse radius", 0.5, 40, { valueStep: 0.5, defaultValue: num("clusterPull.collapse_radius",3) })
+    .slider("Collapse range", 1, 120, { valueStep: 1, defaultValue: num("clusterPull.collapse_range",10) })
+    .slider("Vertical base", 0.0, 1.0, { valueStep: 0.01, defaultValue: num("clusterPull.vertical_base",0.05) })
+    .slider("Vertical max UP", -2.0, 2.0, { valueStep: 0.01, defaultValue: num("clusterPull.vert_max_up",0.05) })
+    .slider("Vertical max DOWN", -6.0, 1.0, { valueStep: 0.01, defaultValue: num("clusterPull.vert_max_down",-0.22) })
+    .slider("Vertical smoothing", 0.0, 1.0, { valueStep: 0.01, defaultValue: num("clusterPull.vert_smooth",0.12) })
+    .slider("Hyper start (boost begins)", 1.0, 40.0, { valueStep: 0.5, defaultValue: num("clusterPull.hyper_start",8) })
+    .slider("Hyper orbit-kill (straight in)", 0.5, 30.0, { valueStep: 0.5, defaultValue: num("clusterPull.hyper_orbit_kill",5) })
+    .slider("Hyper pull mult", 0.1, 10.0, { valueStep: 0.1, defaultValue: num("clusterPull.hyper_pull_mult",1.5) })
+    .slider("Hyper vertical mult", 0.1, 10.0, { valueStep: 0.1, defaultValue: num("clusterPull.hyper_vert_mult",1.5) })
+    .slider("Hyper extra pull mult (very close)", 0.1, 12.0, { valueStep: 0.1, defaultValue: num("clusterPull.hyper_extra_pull_mult",1.8) })
     .show(player).then(r=>{
       if(r.canceled)return FormClusterPullHub(player);
       const v=r.formValues,maxUp=Number(v[5]);
@@ -708,13 +708,13 @@ function FormTentacleConfigHub(player){
 function FormTentacleBasic(player){
   const enabled=Config.get("tentacles.enabled",true)!==false;
   new ModalFormData().title("§cTentacles — Basic§r")
-    .toggle("Enable tentacle attacks",enabled)
-    .slider("Check interval (ticks)",1,30,1,num("tentacles.check_interval",6))
-    .slider("Reset-to-0 after (seconds)",1,12,0.5,num("tentacles.reset_seconds",5))
-    .slider("A1/A2 cooldown (seconds)",0.5,12,0.5,num("tentacles.cooldown_a12",4))
-    .slider("Global cooldown (seconds)",1,20,0.5,num("tentacles.cooldown_global",6))
-    .slider("B1/B2 cooldown (seconds)",5,60,1,num("tentacles.cooldown_b",15))
-    .slider("Max same-tentacle streak",1,6,1,num("tentacles.max_repeat_streak",2))
+    .toggle("Enable tentacle attacks", { defaultValue: enabled })
+    .slider("Check interval (ticks)", 1, 30, { valueStep: 1, defaultValue: num("tentacles.check_interval",6) })
+    .slider("Reset-to-0 after (seconds)", 1, 12, { valueStep: 0.5, defaultValue: num("tentacles.reset_seconds",5) })
+    .slider("A1/A2 cooldown (seconds)", 0.5, 12, { valueStep: 0.5, defaultValue: num("tentacles.cooldown_a12",4) })
+    .slider("Global cooldown (seconds)", 1, 20, { valueStep: 0.5, defaultValue: num("tentacles.cooldown_global",6) })
+    .slider("B1/B2 cooldown (seconds)", 5, 60, { valueStep: 1, defaultValue: num("tentacles.cooldown_b",15) })
+    .slider("Max same-tentacle streak", 1, 6, { valueStep: 1, defaultValue: num("tentacles.max_repeat_streak",2) })
     .show(player).then(r=>{
       if(r.canceled)return FormTentacleConfigHub(player);
       const v=r.formValues;
@@ -731,15 +731,15 @@ function FormTentacleBasic(player){
 
 function FormTentacleAdvanced(player){
   new ModalFormData().title("§cTentacles — Advanced (Areas)§r")
-    .slider("A center radius (blocks)",1,80,1,num("tentacles.a_center_radius",22))
-    .slider("A radius (main) blocks",1,120,1,num("tentacles.a_radius_main",26))
-    .slider("A radius (bottom) blocks",1,120,1,num("tentacles.a_radius_bottom",25))
-    .slider("Below bonus (A1/A2)",0,80,1,num("tentacles.a_below_bonus",14))
-    .slider("B center radius (blocks)",1,120,1,num("tentacles.b_center_radius",28))
-    .slider("B radius (blocks)",5,200,1,num("tentacles.b_radius",90))
-    .slider("Max below (vertical gate)",0,256,1,num("tentacles.max_below",110))
-    .slider("Max above (vertical gate)",0,256,1,num("tentacles.max_above",180))
-    .slider("Anchor offset deg (model fix)",0,360,45,num("tentacles.anchor_offset_deg",0))
+    .slider("A center radius (blocks)", 1, 80, { valueStep: 1, defaultValue: num("tentacles.a_center_radius",22) })
+    .slider("A radius (main) blocks", 1, 120, { valueStep: 1, defaultValue: num("tentacles.a_radius_main",26) })
+    .slider("A radius (bottom) blocks", 1, 120, { valueStep: 1, defaultValue: num("tentacles.a_radius_bottom",25) })
+    .slider("Below bonus (A1/A2)", 0, 80, { valueStep: 1, defaultValue: num("tentacles.a_below_bonus",14) })
+    .slider("B center radius (blocks)", 1, 120, { valueStep: 1, defaultValue: num("tentacles.b_center_radius",28) })
+    .slider("B radius (blocks)", 5, 200, { valueStep: 1, defaultValue: num("tentacles.b_radius",90) })
+    .slider("Max below (vertical gate)", 0, 256, { valueStep: 1, defaultValue: num("tentacles.max_below",110) })
+    .slider("Max above (vertical gate)", 0, 256, { valueStep: 1, defaultValue: num("tentacles.max_above",180) })
+    .slider("Anchor offset deg (model fix)", 0, 360, { valueStep: 45, defaultValue: num("tentacles.anchor_offset_deg",0) })
     .show(player).then(r=>{
       if(r.canceled)return FormTentacleConfigHub(player);
       const v=r.formValues;
@@ -808,14 +808,14 @@ function FormFlightBasic(player){
   const enabled=Config.get("flight.enabled",true)!==false;
 
   new ModalFormData().title("§9Flight — Basic§r")
-    .toggle("Enable dynamic flight",enabled)
-    .slider("Tick Interval (lower=faster, heavier)",1,40,1,num("flight.tick_interval",2))
-    .slider("Terrain Scan Interval (ticks)",1,80,1,num("flight.terrain_scan_interval",6))
-    .slider("Ground Scan Radius (blocks)",1,12,1,num("flight.ground_scan_radius",8))
-    .slider("Hover Period (ticks)",10,800,5,num("flight.hover_period_ticks",70))
-    .slider("Hover Base Amp",0,4,0.05,num("flight.hover_base_amp",1.23))
-    .slider("Hover Extra Amp (bigger variants)",0,4,0.05,num("flight.hover_extra_amp",0.52))
-    .slider("Side Sway Amp (devour variants)",0,10,0.1,num("flight.side_sway_amp",2.0))
+    .toggle("Enable dynamic flight", { defaultValue: enabled })
+    .slider("Tick Interval (lower=faster, heavier)", 1, 40, { valueStep: 1, defaultValue: num("flight.tick_interval",2) })
+    .slider("Terrain Scan Interval (ticks)", 1, 80, { valueStep: 1, defaultValue: num("flight.terrain_scan_interval",6) })
+    .slider("Ground Scan Radius (blocks)", 1, 12, { valueStep: 1, defaultValue: num("flight.ground_scan_radius",8) })
+    .slider("Hover Period (ticks)", 10, 800, { valueStep: 5, defaultValue: num("flight.hover_period_ticks",70) })
+    .slider("Hover Base Amp", 0, 4, { valueStep: 0.05, defaultValue: num("flight.hover_base_amp",1.23) })
+    .slider("Hover Extra Amp (bigger variants)", 0, 4, { valueStep: 0.05, defaultValue: num("flight.hover_extra_amp",0.52) })
+    .slider("Side Sway Amp (devour variants)", 0, 10, { valueStep: 0.1, defaultValue: num("flight.side_sway_amp",2.0) })
     .show(player).then(r=>{
       if(r.canceled)return FormFlightConfigHub(player);
       const v=r.formValues;
@@ -833,14 +833,14 @@ function FormFlightBasic(player){
 
 function FormFlightAdvanced(player){
   new ModalFormData().title("§9Flight — Advanced (Movement)§r")
-    .slider("Lift Near (solid under -15)",0,2,0.05,num("flight.lift_near",0.5))
-    .slider("Lift Mid (solid under -28)",0,2,0.05,num("flight.lift_mid",0.3))
-    .slider("Lift Far (solid under -35)",0,2,0.05,num("flight.lift_far",0.1))
-    .slider("Drop Deep (no solid under -55)",-2,0,0.05,num("flight.drop_deep",-0.5))
-    .slider("Drop Mid (no solid under -48)",-2,0,0.05,num("flight.drop_mid",-0.3))
-    .slider("Drop Shallow (else)",-2,0,0.05,num("flight.drop_shallow",-0.1))
-    .slider("Huge Variant Bias (extra lift)",-2,2,0.05,num("flight.huge_bias",0.25))
-    .slider("Devour Variant Bias (extra lift)",-2,2,0.05,num("flight.devour_bias",0.25))
+    .slider("Lift Near (solid under -15)", 0, 2, { valueStep: 0.05, defaultValue: num("flight.lift_near",0.5) })
+    .slider("Lift Mid (solid under -28)", 0, 2, { valueStep: 0.05, defaultValue: num("flight.lift_mid",0.3) })
+    .slider("Lift Far (solid under -35)", 0, 2, { valueStep: 0.05, defaultValue: num("flight.lift_far",0.1) })
+    .slider("Drop Deep (no solid under -55)", -2, 0, { valueStep: 0.05, defaultValue: num("flight.drop_deep",-0.5) })
+    .slider("Drop Mid (no solid under -48)", -2, 0, { valueStep: 0.05, defaultValue: num("flight.drop_mid",-0.3) })
+    .slider("Drop Shallow (else)", -2, 0, { valueStep: 0.05, defaultValue: num("flight.drop_shallow",-0.1) })
+    .slider("Huge Variant Bias (extra lift)", -2, 2, { valueStep: 0.05, defaultValue: num("flight.huge_bias",0.25) })
+    .slider("Devour Variant Bias (extra lift)", -2, 2, { valueStep: 0.05, defaultValue: num("flight.devour_bias",0.25) })
     .show(player).then(r=>{
       if(r.canceled)return FormFlightConfigHub(player);
       const v=r.formValues;
@@ -860,10 +860,10 @@ function FormFlightAI(player){
   const aiEnabled=Config.get("flight.ai.enabled",true)!==false;
 
   new ModalFormData().title("§9Flight — AI Biases§r")
-    .toggle("Enable AI-based altitude bias",aiEnabled)
-    .slider("Aggressive Bias (add to Y delta)",-2,2,0.05,num("flight.ai.aggressive_bias",-0.1))
-    .slider("Defensive Bias (add to Y delta)",-2,2,0.05,num("flight.ai.defensive_bias",0.08))
-    .slider("Siege Bias (add to Y delta)",-2,2,0.05,num("flight.ai.siege_bias",0.04))
+    .toggle("Enable AI-based altitude bias", { defaultValue: aiEnabled })
+    .slider("Aggressive Bias (add to Y delta)", -2, 2, { valueStep: 0.05, defaultValue: num("flight.ai.aggressive_bias",-0.1) })
+    .slider("Defensive Bias (add to Y delta)", -2, 2, { valueStep: 0.05, defaultValue: num("flight.ai.defensive_bias",0.08) })
+    .slider("Siege Bias (add to Y delta)", -2, 2, { valueStep: 0.05, defaultValue: num("flight.ai.siege_bias",0.04) })
     .show(player).then(r=>{
       if(r.canceled)return FormFlightConfigHub(player);
       const v=r.formValues;
@@ -938,13 +938,13 @@ function FormWSBehaviorHub(player){
 
 function FormWSBehaviorGlobal(player){
   new ModalFormData().title("§cWither Storm Behavior — Global§r")
-    .toggle("Enable behavior system",Config.get("stormBehavior.enabled",true)!==false)
-    .toggle("Enable Side Orbit",Config.get("stormBehavior.side.enabled",true)!==false)
-    .toggle("Enable Wave",Config.get("stormBehavior.wave.enabled",true)!==false)
-    .toggle("Enable Pursue/Roam",Config.get("stormBehavior.pursue.enabled",true)!==false)
-    .toggle("Enable Stalk/Drill",Config.get("stormBehavior.stalk.enabled",true)!==false)
-    .toggle("Enable StormAI Hooks",Config.get("stormBehavior.ai.enabled",true)!==false)
-    .toggle("RESET ALL stormBehavior.* OVERRIDES (turn ON to reset)",false)
+    .toggle("Enable behavior system", { defaultValue: Config.get("stormBehavior.enabled",true)!==false })
+    .toggle("Enable Side Orbit", { defaultValue: Config.get("stormBehavior.side.enabled",true)!==false })
+    .toggle("Enable Wave", { defaultValue: Config.get("stormBehavior.wave.enabled",true)!==false })
+    .toggle("Enable Pursue/Roam", { defaultValue: Config.get("stormBehavior.pursue.enabled",true)!==false })
+    .toggle("Enable Stalk/Drill", { defaultValue: Config.get("stormBehavior.stalk.enabled",true)!==false })
+    .toggle("Enable StormAI Hooks", { defaultValue: Config.get("stormBehavior.ai.enabled",true)!==false })
+    .toggle("RESET ALL stormBehavior.* OVERRIDES (turn ON to reset)", { defaultValue: false })
     .show(player).then(r=>{
       if(r.canceled)return FormWSBehaviorHub(player);
       const v=r.formValues;
@@ -961,16 +961,16 @@ function FormWSBehaviorGlobal(player){
 
 function FormWSBehaviorSide(player){
   new ModalFormData().title("§bSide Orbit (s_l / s_r)§r")
-    .slider("Tick Interval",1,80,1,num("stormBehavior.side.tick_interval",2))
-    .slider("Amp X",0,40,0.5,num("stormBehavior.side.amp_x",10))
-    .slider("Amp Y",0,20,0.5,num("stormBehavior.side.amp_y",3.5))
-    .slider("Amp Z",0,40,0.5,num("stormBehavior.side.amp_z",10))
-    .slider("FX Base",0.001,0.03,0.001,num("stormBehavior.side.fx_base",0.006))
-    .slider("FX Range",0.0,0.03,0.001,num("stormBehavior.side.fx_range",0.006))
-    .slider("FY Base",0.001,0.03,0.001,num("stormBehavior.side.fy_base",0.004))
-    .slider("FY Range",0.0,0.03,0.001,num("stormBehavior.side.fy_range",0.004))
-    .slider("FZ Base",0.001,0.03,0.001,num("stormBehavior.side.fz_base",0.006))
-    .slider("FZ Range",0.0,0.03,0.001,num("stormBehavior.side.fz_range",0.006))
+    .slider("Tick Interval", 1, 80, { valueStep: 1, defaultValue: num("stormBehavior.side.tick_interval",2) })
+    .slider("Amp X", 0, 40, { valueStep: 0.5, defaultValue: num("stormBehavior.side.amp_x",10) })
+    .slider("Amp Y", 0, 20, { valueStep: 0.5, defaultValue: num("stormBehavior.side.amp_y",3.5) })
+    .slider("Amp Z", 0, 40, { valueStep: 0.5, defaultValue: num("stormBehavior.side.amp_z",10) })
+    .slider("FX Base", 0.001, 0.03, { valueStep: 0.001, defaultValue: num("stormBehavior.side.fx_base",0.006) })
+    .slider("FX Range", 0.0, 0.03, { valueStep: 0.001, defaultValue: num("stormBehavior.side.fx_range",0.006) })
+    .slider("FY Base", 0.001, 0.03, { valueStep: 0.001, defaultValue: num("stormBehavior.side.fy_base",0.004) })
+    .slider("FY Range", 0.0, 0.03, { valueStep: 0.001, defaultValue: num("stormBehavior.side.fy_range",0.004) })
+    .slider("FZ Base", 0.001, 0.03, { valueStep: 0.001, defaultValue: num("stormBehavior.side.fz_base",0.006) })
+    .slider("FZ Range", 0.0, 0.03, { valueStep: 0.001, defaultValue: num("stormBehavior.side.fz_range",0.006) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSBehaviorHub(player);
       const v=r.formValues;
@@ -990,10 +990,10 @@ function FormWSBehaviorSide(player){
 
 function FormWSBehaviorWave(player){
   new ModalFormData().title("§dWave§r")
-    .slider("Stretch",1,40,1,num("stormBehavior.wave.stretch",6))
-    .slider("Time Scale",0.05,2.0,0.05,num("stormBehavior.wave.time_scale",0.5))
-    .slider("Immune Seconds (after spawn)",0,120,1,int("stormBehavior.wave.immune_ticks",400)/20)
-    .slider("Yaw Drift Scale",0.0,0.002,0.00005,num("stormBehavior.wave.yaw_drift_scale",0.0002))
+    .slider("Stretch", 1, 40, { valueStep: 1, defaultValue: num("stormBehavior.wave.stretch",6) })
+    .slider("Time Scale", 0.05, 2.0, { valueStep: 0.05, defaultValue: num("stormBehavior.wave.time_scale",0.5) })
+    .slider("Immune Seconds (after spawn)", 0, 120, { valueStep: 1, defaultValue: int("stormBehavior.wave.immune_ticks",400)/20 })
+    .slider("Yaw Drift Scale", 0.0, 0.002, { valueStep: 0.00005, defaultValue: num("stormBehavior.wave.yaw_drift_scale",0.0002) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSBehaviorHub(player);
       const v=r.formValues;
@@ -1007,17 +1007,17 @@ function FormWSBehaviorWave(player){
 
 function FormWSBehaviorPursue(player){
   new ModalFormData().title("§cPursue / Roam§r")
-    .slider("Tick Interval",1,80,1,num("stormBehavior.pursue.tick_interval",2))
-    .slider("Target Cache (ticks)",1,200,1,num("stormBehavior.pursue.target_cache_ticks",20))
-    .slider("Stop Distance (XZ)",0,140,1,num("stormBehavior.pursue.stop_distance",20))
-    .slider("Max Distance",10,220,1,num("stormBehavior.pursue.max_distance",90))
-    .slider("Move Amount",0.0,2.0,0.01,num("stormBehavior.pursue.move_amount",0.36))
-    .slider("Rotation Speed (deg/step)",0.0,10.0,0.1,num("stormBehavior.pursue.rotation_speed",0.7))
-    .slider("Roam Radius",0,160,1,num("stormBehavior.pursue.roam_radius",64))
-    .slider("Roam Speed",0.0,2.0,0.01,num("stormBehavior.pursue.roam_speed",0.22))
-    .slider("Roam Radial Corr",0.0,0.2,0.005,num("stormBehavior.pursue.roam_radial_corr",0.03))
-    .slider("Rage Stop Distance",0,400,1,num("stormBehavior.pursue.rage_stop_distance",100))
-    .slider("Force Chase Distance",0,400,1,num("stormBehavior.pursue.force_chase_distance",120))
+    .slider("Tick Interval", 1, 80, { valueStep: 1, defaultValue: num("stormBehavior.pursue.tick_interval",2) })
+    .slider("Target Cache (ticks)", 1, 200, { valueStep: 1, defaultValue: num("stormBehavior.pursue.target_cache_ticks",20) })
+    .slider("Stop Distance (XZ)", 0, 140, { valueStep: 1, defaultValue: num("stormBehavior.pursue.stop_distance",20) })
+    .slider("Max Distance", 10, 220, { valueStep: 1, defaultValue: num("stormBehavior.pursue.max_distance",90) })
+    .slider("Move Amount", 0.0, 2.0, { valueStep: 0.01, defaultValue: num("stormBehavior.pursue.move_amount",0.36) })
+    .slider("Rotation Speed (deg/step)", 0.0, 10.0, { valueStep: 0.1, defaultValue: num("stormBehavior.pursue.rotation_speed",0.7) })
+    .slider("Roam Radius", 0, 160, { valueStep: 1, defaultValue: num("stormBehavior.pursue.roam_radius",64) })
+    .slider("Roam Speed", 0.0, 2.0, { valueStep: 0.01, defaultValue: num("stormBehavior.pursue.roam_speed",0.22) })
+    .slider("Roam Radial Corr", 0.0, 0.2, { valueStep: 0.005, defaultValue: num("stormBehavior.pursue.roam_radial_corr",0.03) })
+    .slider("Rage Stop Distance", 0, 400, { valueStep: 1, defaultValue: num("stormBehavior.pursue.rage_stop_distance",100) })
+    .slider("Force Chase Distance", 0, 400, { valueStep: 1, defaultValue: num("stormBehavior.pursue.force_chase_distance",120) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSBehaviorHub(player);
       const v=r.formValues;
@@ -1038,14 +1038,14 @@ function FormWSBehaviorPursue(player){
 
 function FormWSBehaviorStalk(player){
   new ModalFormData().title("§6Stalk / Drill§r")
-    .toggle("Enable stalking + drilling explosions",Config.get("stormBehavior.stalk.enabled",true)!==false)
-    .slider("Max Check Distance",10,160,1,num("stormBehavior.stalk.max_check_distance",80))
-    .slider("Message Distance",0,160,1,num("stormBehavior.stalk.message_distance",60))
-    .slider("Cooldown (ticks)",0,400,1,num("stormBehavior.stalk.cooldown_ticks",80))
-    .slider("Explosion Power",0,10,0.5,num("stormBehavior.stalk.explosion_power",4))
-    .toggle("Break blocks",Config.get("stormBehavior.stalk.breaks_blocks",true)!==false)
-    .toggle("Hold position while drilling",Config.get("stormBehavior.stalk.hold_while_drilling",true)!==false)
-    .slider("Stalk Turn Speed",0.05,2.0,0.05,num("stormBehavior.stalk.turn_speed",0.15))
+    .toggle("Enable stalking + drilling explosions", { defaultValue: Config.get("stormBehavior.stalk.enabled",true)!==false })
+    .slider("Max Check Distance", 10, 160, { valueStep: 1, defaultValue: num("stormBehavior.stalk.max_check_distance",80) })
+    .slider("Message Distance", 0, 160, { valueStep: 1, defaultValue: num("stormBehavior.stalk.message_distance",60) })
+    .slider("Cooldown (ticks)", 0, 400, { valueStep: 1, defaultValue: num("stormBehavior.stalk.cooldown_ticks",80) })
+    .slider("Explosion Power", 0, 10, { valueStep: 0.5, defaultValue: num("stormBehavior.stalk.explosion_power",4) })
+    .toggle("Break blocks", { defaultValue: Config.get("stormBehavior.stalk.breaks_blocks",true)!==false })
+    .toggle("Hold position while drilling", { defaultValue: Config.get("stormBehavior.stalk.hold_while_drilling",true)!==false })
+    .slider("Stalk Turn Speed", 0.05, 2.0, { valueStep: 0.05, defaultValue: num("stormBehavior.stalk.turn_speed",0.15) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSBehaviorHub(player);
       const v=r.formValues;
@@ -1063,9 +1063,9 @@ function FormWSBehaviorStalk(player){
 
 function FormWSBehaviorAI(player){
   new ModalFormData().title("§fStormAI Hooks§r")
-    .toggle("Use StormAI.rotationBias + alertness",Config.get("stormBehavior.ai.enabled",true)!==false)
-    .slider("Rotation Bias Scale",0,4,0.05,num("stormBehavior.ai.rotation_bias_scale",1))
-    .slider("Alertness Scale",0,4,0.05,num("stormBehavior.ai.alertness_scale",0.5))
+    .toggle("Use StormAI.rotationBias + alertness", { defaultValue: Config.get("stormBehavior.ai.enabled",true)!==false })
+    .slider("Rotation Bias Scale", 0, 4, { valueStep: 0.05, defaultValue: num("stormBehavior.ai.rotation_bias_scale",1) })
+    .slider("Alertness Scale", 0, 4, { valueStep: 0.05, defaultValue: num("stormBehavior.ai.alertness_scale",0.5) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSBehaviorHub(player);
       const v=r.formValues;
@@ -1122,11 +1122,11 @@ function FormWSCombatHub(player){
 
 function FormWSCombatGlobal(player){
   new ModalFormData().title("§cCombat — Global§r")
-    .toggle("Enable combat system",Config.get("stormBehavior.combat.enabled",true)!==false)
-    .toggle("Enable Dash",Config.get("stormBehavior.combat.dash.enabled",true)!==false)
-    .toggle("Enable Skull Shoot",Config.get("stormBehavior.combat.skull.enabled",true)!==false)
-    .toggle("Enable Explosion Fire",Config.get("stormBehavior.combat.fire.enabled",true)!==false)
-    .toggle("RESET ALL stormBehavior.combat.* OVERRIDES (turn ON to reset)",false)
+    .toggle("Enable combat system", { defaultValue: Config.get("stormBehavior.combat.enabled",true)!==false })
+    .toggle("Enable Dash", { defaultValue: Config.get("stormBehavior.combat.dash.enabled",true)!==false })
+    .toggle("Enable Skull Shoot", { defaultValue: Config.get("stormBehavior.combat.skull.enabled",true)!==false })
+    .toggle("Enable Explosion Fire", { defaultValue: Config.get("stormBehavior.combat.fire.enabled",true)!==false })
+    .toggle("RESET ALL stormBehavior.combat.* OVERRIDES (turn ON to reset)", { defaultValue: false })
     .show(player).then(r=>{
       if(r.canceled)return FormWSCombatHub(player);
       const v=r.formValues;
@@ -1141,23 +1141,23 @@ function FormWSCombatGlobal(player){
 
 function FormWSCombatDash(player){
   new ModalFormData().title("§cDash Settings§r")
-    .slider("Dash Tick Interval",1,80,1,num("stormBehavior.combat.dash.tick_interval",4))
-    .toggle("Require decayed:wither_has_target",Config.get("stormBehavior.combat.dash.require_target_event",true)!==false)
-    .toggle("Require gate component",Config.get("stormBehavior.combat.dash.require_gate_component",true)!==false)
-    .slider("Delay Min (ticks)",0,400,1,num("stormBehavior.combat.dash.delay_min",20))
-    .slider("Delay Max (ticks)",0,800,1,num("stormBehavior.combat.dash.delay_max",70))
-    .slider("Duration Min (ticks)",1,200,1,num("stormBehavior.combat.dash.duration_min",18))
-    .slider("Duration Max (ticks)",1,300,1,num("stormBehavior.combat.dash.duration_max",28))
-    .slider("Forward Dur Min",1,400,1,num("stormBehavior.combat.dash.forward_duration_min",30))
-    .slider("Forward Dur Max",1,600,1,num("stormBehavior.combat.dash.forward_duration_max",45))
-    .slider("Step Forward",0.0,4.0,0.05,num("stormBehavior.combat.dash.step_forward",1.4))
-    .slider("Step Side",0.0,4.0,0.05,num("stormBehavior.combat.dash.step_side",1.6))
-    .slider("Up Forward",0.0,1.0,0.01,num("stormBehavior.combat.dash.up_forward",0.2))
-    .slider("Up Side",0.0,1.0,0.01,num("stormBehavior.combat.dash.up_side",0.2))
-    .slider("Sense Radius",1,60,1,num("stormBehavior.combat.dash.sense_radius",20))
-    .slider("Sense Reuse (ticks)",0,100,1,num("stormBehavior.combat.dash.sense_reuse_ticks",10))
-    .slider("Forward Dot Threshold",-1.0,1.0,0.05,num("stormBehavior.combat.dash.forward_dot_threshold",0.2))
-    .slider("No-target Postpone (ticks)",0,200,1,num("stormBehavior.combat.dash.no_target_postpone_ticks",40))
+    .slider("Dash Tick Interval", 1, 80, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.tick_interval",4) })
+    .toggle("Require decayed:wither_has_target", { defaultValue: Config.get("stormBehavior.combat.dash.require_target_event",true)!==false })
+    .toggle("Require gate component", { defaultValue: Config.get("stormBehavior.combat.dash.require_gate_component",true)!==false })
+    .slider("Delay Min (ticks)", 0, 400, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.delay_min",20) })
+    .slider("Delay Max (ticks)", 0, 800, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.delay_max",70) })
+    .slider("Duration Min (ticks)", 1, 200, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.duration_min",18) })
+    .slider("Duration Max (ticks)", 1, 300, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.duration_max",28) })
+    .slider("Forward Dur Min", 1, 400, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.forward_duration_min",30) })
+    .slider("Forward Dur Max", 1, 600, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.forward_duration_max",45) })
+    .slider("Step Forward", 0.0, 4.0, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.dash.step_forward",1.4) })
+    .slider("Step Side", 0.0, 4.0, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.dash.step_side",1.6) })
+    .slider("Up Forward", 0.0, 1.0, { valueStep: 0.01, defaultValue: num("stormBehavior.combat.dash.up_forward",0.2) })
+    .slider("Up Side", 0.0, 1.0, { valueStep: 0.01, defaultValue: num("stormBehavior.combat.dash.up_side",0.2) })
+    .slider("Sense Radius", 1, 60, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.sense_radius",20) })
+    .slider("Sense Reuse (ticks)", 0, 100, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.sense_reuse_ticks",10) })
+    .slider("Forward Dot Threshold", -1.0, 1.0, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.dash.forward_dot_threshold",0.2) })
+    .slider("No-target Postpone (ticks)", 0, 200, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.no_target_postpone_ticks",40) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSCombatHub(player);
       const v=r.formValues;
@@ -1184,18 +1184,18 @@ function FormWSCombatDash(player){
 
 function FormWSCombatDashAI(player){
   new ModalFormData().title("§7Dash AI + StormAI Hooks§r")
-    .toggle("Enable AI logic (q_last_action)",Config.get("stormBehavior.combat.dash.ai.enabled",true)!==false)
-    .slider("Aggressive Delay Min",0,400,1,num("stormBehavior.combat.dash.ai.aggressive_delay_min",10))
-    .slider("Aggressive Delay Max",0,800,1,num("stormBehavior.combat.dash.ai.aggressive_delay_max",40))
-    .slider("Siege Delay Min",0,800,1,num("stormBehavior.combat.dash.ai.siege_delay_min",60))
-    .slider("Siege Delay Max",0,1600,1,num("stormBehavior.combat.dash.ai.siege_delay_max",120))
-    .slider("Aggressive Force Forward Chance",0,1,0.05,num("stormBehavior.combat.dash.ai.aggressive_force_forward_chance",0.8))
-    .toggle("Defensive converts Forward->Side",Config.get("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side",true)!==false)
-    .slider("Siege Skip Chance",0,1,0.05,num("stormBehavior.combat.dash.ai.siege_skip_chance",0.8))
-    .slider("Siege Skip Postpone (ticks)",0,200,1,num("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks",40))
-    .slider("StormAI alertness -> cooldown speed",0,1,0.05,num("stormBehavior.combat.dash.ai.alertness_delay_scale",0.0))
-    .slider("StormAI alertness -> dash distance",0,2,0.05,num("stormBehavior.combat.dash.ai.alertness_step_scale",0.0))
-    .slider("StormAI rotation bias -> prefer side",0,1,0.05,num("stormBehavior.combat.dash.ai.rotation_bias_side_strength",0.0))
+    .toggle("Enable AI logic (q_last_action)", { defaultValue: Config.get("stormBehavior.combat.dash.ai.enabled",true)!==false })
+    .slider("Aggressive Delay Min", 0, 400, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.ai.aggressive_delay_min",10) })
+    .slider("Aggressive Delay Max", 0, 800, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.ai.aggressive_delay_max",40) })
+    .slider("Siege Delay Min", 0, 800, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.ai.siege_delay_min",60) })
+    .slider("Siege Delay Max", 0, 1600, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.ai.siege_delay_max",120) })
+    .slider("Aggressive Force Forward Chance", 0, 1, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.dash.ai.aggressive_force_forward_chance",0.8) })
+    .toggle("Defensive converts Forward->Side", { defaultValue: Config.get("stormBehavior.combat.dash.ai.defensive_convert_forward_to_side",true)!==false })
+    .slider("Siege Skip Chance", 0, 1, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.dash.ai.siege_skip_chance",0.8) })
+    .slider("Siege Skip Postpone (ticks)", 0, 200, { valueStep: 1, defaultValue: num("stormBehavior.combat.dash.ai.siege_skip_postpone_ticks",40) })
+    .slider("StormAI alertness -> cooldown speed", 0, 1, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.dash.ai.alertness_delay_scale",0.0) })
+    .slider("StormAI alertness -> dash distance", 0, 2, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.dash.ai.alertness_step_scale",0.0) })
+    .slider("StormAI rotation bias -> prefer side", 0, 1, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.dash.ai.rotation_bias_side_strength",0.0) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSCombatHub(player);
       const v=r.formValues;
@@ -1217,10 +1217,10 @@ function FormWSCombatDashAI(player){
 
 function FormWSCombatSkull(player){
   new ModalFormData().title("§dSkull Shoot§r")
-    .toggle("Enable skull shooting",Config.get("stormBehavior.combat.skull.enabled",true)!==false)
-    .slider("Speed",0.0,2.0,0.05,num("stormBehavior.combat.skull.speed",0.3))
-    .slider("Pitch Min (deg)",-90,90,1,num("stormBehavior.combat.skull.pitch_min_deg",45))
-    .slider("Pitch Max (deg)",-90,90,1,num("stormBehavior.combat.skull.pitch_max_deg",90))
+    .toggle("Enable skull shooting", { defaultValue: Config.get("stormBehavior.combat.skull.enabled",true)!==false })
+    .slider("Speed", 0.0, 2.0, { valueStep: 0.05, defaultValue: num("stormBehavior.combat.skull.speed",0.3) })
+    .slider("Pitch Min (deg)", -90, 90, { valueStep: 1, defaultValue: num("stormBehavior.combat.skull.pitch_min_deg",45) })
+    .slider("Pitch Max (deg)", -90, 90, { valueStep: 1, defaultValue: num("stormBehavior.combat.skull.pitch_max_deg",90) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSCombatHub(player);
       const v=r.formValues;
@@ -1234,8 +1234,8 @@ function FormWSCombatSkull(player){
 
 function FormWSCombatFire(player){
   new ModalFormData().title("§6Explosion Fire§r")
-    .toggle("Enable explosion fire replace",Config.get("stormBehavior.combat.fire.enabled",true)!==false)
-    .slider("Radius",0,16,1,num("stormBehavior.combat.fire.radius",6))
+    .toggle("Enable explosion fire replace", { defaultValue: Config.get("stormBehavior.combat.fire.enabled",true)!==false })
+    .slider("Radius", 0, 16, { valueStep: 1, defaultValue: num("stormBehavior.combat.fire.radius",6) })
     .show(player).then(r=>{
       if(r.canceled)return FormWSCombatHub(player);
       const v=r.formValues;
@@ -1281,15 +1281,15 @@ function FormStormDestructionHub(player){
 
 function FormStormDestructionGlobal(player){
   new ModalFormData().title("§cStorm Destruction — Global§r")
-    .toggle("Enable destruction",Config.get("stormBehavior.destruction.enabled",true)!==false)
-    .toggle("Overworld only",Config.get("stormBehavior.destruction.overworld_only",true)!==false)
-    .slider("Tick Interval",1,80,1,num("stormBehavior.destruction.tick_interval",8))
-    .slider("Scan Step (Y)",1,16,1,num("stormBehavior.destruction.scan_step",2))
-    .slider("Scan Start Offset (Y)",-64,64,1,num("stormBehavior.destruction.scan_start_offset",-10))
-    .slider("Max Radius (mask)",4,64,1,num("stormBehavior.destruction.max_radius",28))
-    .toggle("Particles",Config.get("stormBehavior.destruction.particle.enabled",true)!==false)
-    .slider("Particle chance",0,1,0.05,num("stormBehavior.destruction.particle.chance",0.25))
-    .toggle("RESET stormBehavior.destruction.* OVERRIDES",false)
+    .toggle("Enable destruction", { defaultValue: Config.get("stormBehavior.destruction.enabled",true)!==false })
+    .toggle("Overworld only", { defaultValue: Config.get("stormBehavior.destruction.overworld_only",true)!==false })
+    .slider("Tick Interval", 1, 80, { valueStep: 1, defaultValue: num("stormBehavior.destruction.tick_interval",8) })
+    .slider("Scan Step (Y)", 1, 16, { valueStep: 1, defaultValue: num("stormBehavior.destruction.scan_step",2) })
+    .slider("Scan Start Offset (Y)", -64, 64, { valueStep: 1, defaultValue: num("stormBehavior.destruction.scan_start_offset",-10) })
+    .slider("Max Radius (mask)", 4, 64, { valueStep: 1, defaultValue: num("stormBehavior.destruction.max_radius",28) })
+    .toggle("Particles", { defaultValue: Config.get("stormBehavior.destruction.particle.enabled",true)!==false })
+    .slider("Particle chance", 0, 1, { valueStep: 0.05, defaultValue: num("stormBehavior.destruction.particle.chance",0.25) })
+    .toggle("RESET stormBehavior.destruction.* OVERRIDES", { defaultValue: false })
     .show(player).then(r=>{
       if(r.canceled)return FormStormDestructionHub(player);
       const v=r.formValues;
@@ -1309,15 +1309,15 @@ function FormStormDestructionGlobal(player){
 
 function FormStormDestructionGroups(player){
   new ModalFormData().title("§cGroups§r")
-    .slider("Classic Radius",4,64,1,num("stormBehavior.destruction.groups.classic.radius",14))
-    .slider("Classic Max Bites",0,40,1,num("stormBehavior.destruction.groups.classic.max_bites",4))
-    .slider("Classic Blob Radius",0,6,1,num("stormBehavior.destruction.groups.classic.blob_radius",1))
-    .slider("Huge Radius",4,64,1,num("stormBehavior.destruction.groups.huge.radius",21))
-    .slider("Huge Max Bites",0,60,1,num("stormBehavior.destruction.groups.huge.max_bites",6))
-    .slider("Huge Blob Radius",0,8,1,num("stormBehavior.destruction.groups.huge.blob_radius",2))
-    .slider("Devour Radius",4,64,1,num("stormBehavior.destruction.groups.devour.radius",28))
-    .slider("Devour Max Bites",0,60,1,num("stormBehavior.destruction.groups.devour.max_bites",3))
-    .slider("Devour Blob Radius",0,10,1,num("stormBehavior.destruction.groups.devour.blob_radius",2))
+    .slider("Classic Radius", 4, 64, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.classic.radius",14) })
+    .slider("Classic Max Bites", 0, 40, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.classic.max_bites",4) })
+    .slider("Classic Blob Radius", 0, 6, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.classic.blob_radius",1) })
+    .slider("Huge Radius", 4, 64, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.huge.radius",21) })
+    .slider("Huge Max Bites", 0, 60, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.huge.max_bites",6) })
+    .slider("Huge Blob Radius", 0, 8, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.huge.blob_radius",2) })
+    .slider("Devour Radius", 4, 64, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.devour.radius",28) })
+    .slider("Devour Max Bites", 0, 60, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.devour.max_bites",3) })
+    .slider("Devour Blob Radius", 0, 10, { valueStep: 1, defaultValue: num("stormBehavior.destruction.groups.devour.blob_radius",2) })
     .show(player).then(r=>{
       if(r.canceled)return FormStormDestructionHub(player);
       const v=r.formValues;
@@ -1337,15 +1337,15 @@ function FormStormDestructionGroups(player){
 
 function FormStormDestructionAI(player){
   new ModalFormData().title("§7AI + StormAI Hooks§r")
-    .toggle("Enable AI modifiers (q_last_action)",Config.get("stormBehavior.destruction.ai.enabled",true)!==false)
-    .slider("Aggressive bites mult",0,3,0.1,num("stormBehavior.destruction.ai.aggressive.bites_mult",1.3))
-    .slider("Defensive bites mult",0,3,0.1,num("stormBehavior.destruction.ai.defensive.bites_mult",0.5))
-    .slider("Siege radius mult",0,3,0.1,num("stormBehavior.destruction.ai.siege.radius_mult",1.5))
-    .slider("Siege bites mult",0,3,0.1,num("stormBehavior.destruction.ai.siege.bites_mult",1.5))
-    .slider("Siege blob add",0,5,1,num("stormBehavior.destruction.ai.siege.blob_add",1))
-    .toggle("Use StormAI.alertness scaling",Config.get("stormBehavior.destruction.ai.use_stormai",true)!==false)
-    .slider("Alertness -> radius scale",0,2,0.05,num("stormBehavior.destruction.ai.alertness_radius_scale",0.0))
-    .slider("Alertness -> bites scale",0,4,0.05,num("stormBehavior.destruction.ai.alertness_bites_scale",0.0))
+    .toggle("Enable AI modifiers (q_last_action)", { defaultValue: Config.get("stormBehavior.destruction.ai.enabled",true)!==false })
+    .slider("Aggressive bites mult", 0, 3, { valueStep: 0.1, defaultValue: num("stormBehavior.destruction.ai.aggressive.bites_mult",1.3) })
+    .slider("Defensive bites mult", 0, 3, { valueStep: 0.1, defaultValue: num("stormBehavior.destruction.ai.defensive.bites_mult",0.5) })
+    .slider("Siege radius mult", 0, 3, { valueStep: 0.1, defaultValue: num("stormBehavior.destruction.ai.siege.radius_mult",1.5) })
+    .slider("Siege bites mult", 0, 3, { valueStep: 0.1, defaultValue: num("stormBehavior.destruction.ai.siege.bites_mult",1.5) })
+    .slider("Siege blob add", 0, 5, { valueStep: 1, defaultValue: num("stormBehavior.destruction.ai.siege.blob_add",1) })
+    .toggle("Use StormAI.alertness scaling", { defaultValue: Config.get("stormBehavior.destruction.ai.use_stormai",true)!==false })
+    .slider("Alertness -> radius scale", 0, 2, { valueStep: 0.05, defaultValue: num("stormBehavior.destruction.ai.alertness_radius_scale",0.0) })
+    .slider("Alertness -> bites scale", 0, 4, { valueStep: 0.05, defaultValue: num("stormBehavior.destruction.ai.alertness_bites_scale",0.0) })
     .show(player).then(r=>{
       if(r.canceled)return FormStormDestructionHub(player);
       const v=r.formValues;
@@ -1365,14 +1365,14 @@ function FormStormDestructionAI(player){
 
 function FormStormDestructionFilters(player){
   new ModalFormData().title("§6Filters + Perf§r")
-    .slider("Attempts per bite",1,80,1,num("stormBehavior.destruction.attempts_per_bite",20))
-    .slider("Blob skip chance",0,1,0.05,num("stormBehavior.destruction.blob_skip_chance",0.25))
-    .toggle("Eat obsidian",Config.get("stormBehavior.destruction.filters.eat_obsidian",false)!==false)
-    .toggle("Eat liquids",Config.get("stormBehavior.destruction.filters.eat_liquids",false)!==false)
-    .toggle("Eat bedrock",Config.get("stormBehavior.destruction.filters.eat_bedrock",false)!==false)
-    .toggle("Eat command blocks",Config.get("stormBehavior.destruction.filters.eat_command_blocks",false)!==false)
-    .toggle("Eat barrier",Config.get("stormBehavior.destruction.filters.eat_barrier",false)!==false)
-    .toggle("Eat structure blocks/void",Config.get("stormBehavior.destruction.filters.eat_structure_blocks",false)!==false)
+    .slider("Attempts per bite", 1, 80, { valueStep: 1, defaultValue: num("stormBehavior.destruction.attempts_per_bite",20) })
+    .slider("Blob skip chance", 0, 1, { valueStep: 0.05, defaultValue: num("stormBehavior.destruction.blob_skip_chance",0.25) })
+    .toggle("Eat obsidian", { defaultValue: Config.get("stormBehavior.destruction.filters.eat_obsidian",false)!==false })
+    .toggle("Eat liquids", { defaultValue: Config.get("stormBehavior.destruction.filters.eat_liquids",false)!==false })
+    .toggle("Eat bedrock", { defaultValue: Config.get("stormBehavior.destruction.filters.eat_bedrock",false)!==false })
+    .toggle("Eat command blocks", { defaultValue: Config.get("stormBehavior.destruction.filters.eat_command_blocks",false)!==false })
+    .toggle("Eat barrier", { defaultValue: Config.get("stormBehavior.destruction.filters.eat_barrier",false)!==false })
+    .toggle("Eat structure blocks/void", { defaultValue: Config.get("stormBehavior.destruction.filters.eat_structure_blocks",false)!==false })
     .show(player).then(r=>{
       if(r.canceled)return FormStormDestructionHub(player);
       const v=r.formValues;
@@ -1431,10 +1431,10 @@ function FormStormLearningAIHub(player){
 
 function FormStormLearningAIGlobal(player){
   new ModalFormData().title("§dStorm Learning Ai — Global§r")
-    .toggle("Enable StormAI", Config.get("stormBehavior.stormAI.enabled", true) !== false)
-    .slider("Decision interval (ticks)", 1, 600, 1, num("stormBehavior.stormAI.decision_interval", 60))
-    .slider("Stop distance (blocks)", 0, 200, 1, num("stormBehavior.stormAI.stop_distance", 50))
-    .toggle("RESET stormBehavior.stormAI.* overrides", false)
+    .toggle("Enable StormAI", { defaultValue: Config.get("stormBehavior.stormAI.enabled", true) !== false })
+    .slider("Decision interval (ticks)", 1, 600, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.decision_interval", 60) })
+    .slider("Stop distance (blocks)", 0, 200, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.stop_distance", 50) })
+    .toggle("RESET stormBehavior.stormAI.* overrides", { defaultValue: false })
     .show(player).then(r=>{
       if(r.canceled) return FormStormLearningAIHub(player);
       const v=r.formValues;
@@ -1448,11 +1448,11 @@ function FormStormLearningAIGlobal(player){
 
 function FormStormLearningAILearning(player){
   new ModalFormData().title("§bLearning Params§r")
-    .slider("Learning rate (alpha)", 0, 1, 0.01, num("stormBehavior.stormAI.learning_rate", 0.2))
-    .slider("Discount factor (gamma)", 0, 1, 0.01, num("stormBehavior.stormAI.discount_factor", 0.9))
-    .slider("Start temperature", 0.01, 10, 0.01, num("stormBehavior.stormAI.start_temp", 2.0))
-    .slider("Minimum temperature", 0.01, 5, 0.01, num("stormBehavior.stormAI.min_temp", 0.1))
-    .slider("Cooling rate", 0.5, 0.99999, 0.0001, num("stormBehavior.stormAI.cooling_rate", 0.995))
+    .slider("Learning rate (alpha)", 0, 1, { valueStep: 0.01, defaultValue: num("stormBehavior.stormAI.learning_rate", 0.2) })
+    .slider("Discount factor (gamma)", 0, 1, { valueStep: 0.01, defaultValue: num("stormBehavior.stormAI.discount_factor", 0.9) })
+    .slider("Start temperature", 0.01, 10, { valueStep: 0.01, defaultValue: num("stormBehavior.stormAI.start_temp", 2.0) })
+    .slider("Minimum temperature", 0.01, 5, { valueStep: 0.01, defaultValue: num("stormBehavior.stormAI.min_temp", 0.1) })
+    .slider("Cooling rate", 0.5, 0.99999, { valueStep: 0.0001, defaultValue: num("stormBehavior.stormAI.cooling_rate", 0.995) })
     .show(player).then(r=>{
       if(r.canceled) return FormStormLearningAIHub(player);
       const v=r.formValues;
@@ -1467,16 +1467,16 @@ function FormStormLearningAILearning(player){
 
 function FormStormLearningAIRewards(player){
   new ModalFormData().title("§aRewards / Shaping§r")
-    .slider("Damage dealt mult", 0, 10, 0.1, num("stormBehavior.stormAI.reward.damage_dealt_mult", 3.0))
-    .slider("Damage taken mult", 0, 10, 0.1, num("stormBehavior.stormAI.reward.damage_taken_mult", 1.0))
-    .slider("Boredom start ticks", 0, 600, 5, num("stormBehavior.stormAI.reward.boredom_start_ticks", 100))
-    .slider("Boredom penalty", -10, 0, 0.1, num("stormBehavior.stormAI.reward.boredom_penalty", -2.0))
-    .slider("Frustration cap", 0, 50, 1, num("stormBehavior.stormAI.reward.frustration_cap", 20))
-    .slider("Frustration rate", 1, 50, 1, num("stormBehavior.stormAI.reward.frustration_rate", 10))
-    .slider("Hint: aggressive close", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_aggressive_close", 0.5))
-    .slider("Hint: defensive survive", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_defensive_hurt_survive", 1.0))
-    .slider("Hint: defensive coward", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_defensive_coward", -0.5))
-    .slider("Hint: siege kite", -3, 3, 0.1, num("stormBehavior.stormAI.reward.hint_siege_kite", 0.2))
+    .slider("Damage dealt mult", 0, 10, { valueStep: 0.1, defaultValue: num("stormBehavior.stormAI.reward.damage_dealt_mult", 3.0) })
+    .slider("Damage taken mult", 0, 10, { valueStep: 0.1, defaultValue: num("stormBehavior.stormAI.reward.damage_taken_mult", 1.0) })
+    .slider("Boredom start ticks", 0, 600, { valueStep: 5, defaultValue: num("stormBehavior.stormAI.reward.boredom_start_ticks", 100) })
+    .slider("Boredom penalty", -10, 0, { valueStep: 0.1, defaultValue: num("stormBehavior.stormAI.reward.boredom_penalty", -2.0) })
+    .slider("Frustration cap", 0, 50, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.reward.frustration_cap", 20) })
+    .slider("Frustration rate", 1, 50, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.reward.frustration_rate", 10) })
+    .slider("Hint: aggressive close", -3, 3, { valueStep: 0.1, defaultValue: num("stormBehavior.stormAI.reward.hint_aggressive_close", 0.5) })
+    .slider("Hint: defensive survive", -3, 3, { valueStep: 0.1, defaultValue: num("stormBehavior.stormAI.reward.hint_defensive_hurt_survive", 1.0) })
+    .slider("Hint: defensive coward", -3, 3, { valueStep: 0.1, defaultValue: num("stormBehavior.stormAI.reward.hint_defensive_coward", -0.5) })
+    .slider("Hint: siege kite", -3, 3, { valueStep: 0.1, defaultValue: num("stormBehavior.stormAI.reward.hint_siege_kite", 0.2) })
     .show(player).then(r=>{
       if(r.canceled) return FormStormLearningAIHub(player);
       const v=r.formValues;
@@ -1496,10 +1496,10 @@ function FormStormLearningAIRewards(player){
 
 function FormStormLearningAISkulls(player){
   new ModalFormData().title("§5Skulls (Homing)§r")
-    .slider("Tick mod (lower = more CPU)", 1, 20, 1, num("stormBehavior.stormAI.skulls.tick_mod", 2))
-    .slider("Search radius", 1, 200, 1, num("stormBehavior.stormAI.skulls.search_radius", 30))
-    .slider("Base homing", 0, 1, 0.01, num("stormBehavior.stormAI.skulls.base_homing", 0.06))
-    .slider("Siege homing", 0, 1, 0.01, num("stormBehavior.stormAI.skulls.siege_homing", 0.12))
+    .slider("Tick mod (lower = more CPU)", 1, 20, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.skulls.tick_mod", 2) })
+    .slider("Search radius", 1, 200, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.skulls.search_radius", 30) })
+    .slider("Base homing", 0, 1, { valueStep: 0.01, defaultValue: num("stormBehavior.stormAI.skulls.base_homing", 0.06) })
+    .slider("Siege homing", 0, 1, { valueStep: 0.01, defaultValue: num("stormBehavior.stormAI.skulls.siege_homing", 0.12) })
     .show(player).then(r=>{
       if(r.canceled) return FormStormLearningAIHub(player);
       const v=r.formValues;
@@ -1513,9 +1513,9 @@ function FormStormLearningAISkulls(player){
 
 function FormStormLearningAIStuck(player){
   new ModalFormData().title("§6Stuck System§r")
-    .slider("Check interval (ticks)", 1, 600, 1, num("stormBehavior.stormAI.stuck.check_interval", 80))
-    .slider("Min dist² (below => stuck)", 0, 100, 0.5, num("stormBehavior.stormAI.stuck.min_dist_sq", 4.0))
-    .slider("Unstick explosion radius", 0, 10, 0.5, num("stormBehavior.stormAI.stuck.explosion_radius", 2))
+    .slider("Check interval (ticks)", 1, 600, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.stuck.check_interval", 80) })
+    .slider("Min dist² (below => stuck)", 0, 100, { valueStep: 0.5, defaultValue: num("stormBehavior.stormAI.stuck.min_dist_sq", 4.0) })
+    .slider("Unstick explosion radius", 0, 10, { valueStep: 0.5, defaultValue: num("stormBehavior.stormAI.stuck.explosion_radius", 2) })
     .show(player).then(r=>{
       if(r.canceled) return FormStormLearningAIHub(player);
       const v=r.formValues;
@@ -1528,14 +1528,14 @@ function FormStormLearningAIStuck(player){
 
 function FormStormLearningAIAura(player){
   new ModalFormData().title("§2Commanded Wither Aura§r")
-    .toggle("Enable aura", Config.get("stormBehavior.stormAI.commanded_aura.enabled", true) !== false)
-    .slider("Base radius", 0, 32, 0.5, num("stormBehavior.stormAI.commanded_aura.base_radius", 3))
-    .slider("Tick interval", 1, 80, 1, num("stormBehavior.stormAI.commanded_aura.tick_interval", 10))
-    .slider("Effect duration", 1, 200, 1, num("stormBehavior.stormAI.commanded_aura.effect_duration", 25))
-    .slider("Amplifier (Wither I = 0)", 0, 4, 1, num("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0))
-    .slider("Disable if variant == ", -1, 10, 1, num("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1))
-    .slider("Mark start", 0, 50, 1, num("stormBehavior.stormAI.commanded_aura.mark_start", 15))
-    .slider("Mark scale per variant", 0, 0.25, 0.01, num("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant", 0.05))
+    .toggle("Enable aura", { defaultValue: Config.get("stormBehavior.stormAI.commanded_aura.enabled", true) !== false })
+    .slider("Base radius", 0, 32, { valueStep: 0.5, defaultValue: num("stormBehavior.stormAI.commanded_aura.base_radius", 3) })
+    .slider("Tick interval", 1, 80, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.commanded_aura.tick_interval", 10) })
+    .slider("Effect duration", 1, 200, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.commanded_aura.effect_duration", 25) })
+    .slider("Amplifier (Wither I = 0)", 0, 4, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.commanded_aura.effect_amplifier", 0) })
+    .slider("Disable if variant == ", -1, 10, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.commanded_aura.disable_if_variant", 1) })
+    .slider("Mark start", 0, 50, { valueStep: 1, defaultValue: num("stormBehavior.stormAI.commanded_aura.mark_start", 15) })
+    .slider("Mark scale per variant", 0, 0.25, { valueStep: 0.01, defaultValue: num("stormBehavior.stormAI.commanded_aura.mark_scale_per_variant", 0.05) })
     .show(player).then(r=>{
       if(r.canceled) return FormStormLearningAIHub(player);
       const v=r.formValues;
