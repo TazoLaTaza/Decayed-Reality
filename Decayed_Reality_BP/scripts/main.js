@@ -157,7 +157,48 @@ world2.afterEvents.itemStartUseOn.subscribe(({ source: player, block, itemStack 
 });
 
 // src/mobflee.js
+import { system as system3, world as world4 } from "@minecraft/server";
+
+// src/systems/cache.js
 import { system as system2, world as world3 } from "@minecraft/server";
+var cache = {
+  players: [],
+  dragons: [],
+  commandedWithers: [],
+  stormHeads: [],
+  s_r2: [],
+  s_l2: [],
+  directionHelpers: [],
+  shakingClusters: []
+};
+var ENTITY_QUERIES = [
+  ["dragons", { type: "minecraft:ender_dragon" }],
+  ["commandedWithers", { type: "decayed:commanded_wither" }],
+  ["stormHeads", { type: "decayed:storm_head" }],
+  ["s_r2", { tags: ["s_r2"] }],
+  ["s_l2", { tags: ["s_l2"] }],
+  ["directionHelpers", { tags: ["direction"] }]
+];
+system2.runInterval(() => {
+  try {
+    cache.players = world3.getPlayers();
+  } catch {
+    cache.players = [];
+  }
+  const dims = dimensions();
+  const next = Object.fromEntries(ENTITY_QUERIES.map(([k]) => [k, []]));
+  for (const dim of dims) {
+    for (const [key, query] of ENTITY_QUERIES) {
+      try {
+        next[key].push(...dim.getEntities(query));
+      } catch {
+      }
+    }
+  }
+  for (const [key] of ENTITY_QUERIES) cache[key] = next[key];
+}, 20);
+
+// src/mobflee.js
 var TICK_RATE = 4;
 var CACHE_TICKS = 50;
 var CLEANUP_TICKS = 600;
@@ -165,12 +206,11 @@ var BASE_FLEE_STRENGTH = 0.35;
 var RANDOM_SWAY = 0.15;
 var RANDOM_OFFSET_STRENGTH = 0.25;
 var GRAVITY_FIX = -0.2;
-var FALL_SPEED = -0.45;
 var BASE_RADIUS_DRAGON = 100;
 var BASE_RADIUS_WITHER = 35;
 var FLEE_DISTANCE_MIN = 55;
 var FLEE_DISTANCE_MAX = 70;
-var OBSTACLE_CHECK_INTERVAL = 10;
+var OBSTACLE_CHECK_INTERVAL = 20;
 var DRAGON_VARIANT_IGNORE = /* @__PURE__ */ new Set([0, 13, 14, 15]);
 var FLYING_MOBS = /* @__PURE__ */ new Set(["minecraft:phantom", "minecraft:bat", "minecraft:allay", "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"]);
 var IMMUNE_MOBS = /* @__PURE__ */ new Set(["minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir", "minecraft:happy_ghast", "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"]);
@@ -180,6 +220,7 @@ var lastDir = /* @__PURE__ */ new Map();
 var cachedThreats = [];
 var lastCacheTick = -1;
 var lastCleanupTick = -1;
+var threatIndex = 0;
 var isValid = (e) => {
   try {
     return !!e?.isValid;
@@ -191,7 +232,7 @@ var clamp = (v, a, b3) => v < a ? a : v > b3 ? b3 : v;
 function refreshThreatCaches() {
   cachedThreats = [];
   try {
-    for (const d of overworld().getEntities({ type: "minecraft:ender_dragon" })) {
+    for (const d of cache.dragons || []) {
       if (!isValid(d)) continue;
       const variant3 = d.getComponent("minecraft:variant")?.value ?? 0;
       if (DRAGON_VARIANT_IGNORE.has(variant3)) continue;
@@ -200,7 +241,7 @@ function refreshThreatCaches() {
   } catch {
   }
   try {
-    for (const w of overworld().getEntities({ type: "decayed:commanded_wither" })) {
+    for (const w of cache.commandedWithers || []) {
       if (!isValid(w)) continue;
       const variant3 = w.getComponent("minecraft:mark_variant")?.value ?? 0;
       cachedThreats.push({ entityRef: w, type: "wither", variant: variant3, baseRadius: BASE_RADIUS_WITHER, radiusScale: 0.5 });
@@ -209,19 +250,8 @@ function refreshThreatCaches() {
   }
 }
 function cleanupMaps() {
-  const keep = /* @__PURE__ */ new Set();
-  for (const t of cachedThreats) {
-    if (!isValid(t.entityRef)) continue;
-    try {
-      const tl = t.entityRef.location;
-      for (const m of overworld().getEntities({ families: ["mob"], location: tl, maxDistance: t.baseRadius + t.variant * t.radiusScale + 10 })) {
-        if (m?.id) keep.add(m.id);
-      }
-    } catch {
-    }
-  }
-  for (const id of fleeNoise.keys()) if (!keep.has(id)) fleeNoise.delete(id);
-  for (const id of lastDir.keys()) if (!keep.has(id)) lastDir.delete(id);
+  if (fleeNoise.size > 200) fleeNoise.clear();
+  if (lastDir.size > 200) lastDir.clear();
 }
 function processThreat(threat, tick3) {
   if (!isValid(threat.entityRef)) return;
@@ -264,10 +294,7 @@ function processThreat(threat, tick3) {
         try {
           const fx = mLoc.x + dirx * 0.6, fz = mLoc.z + dirz * 0.6;
           const front = overworld().getBlock({ x: fx, y: mLoc.y, z: fz });
-          const above = overworld().getBlock({ x: fx, y: mLoc.y + 1, z: fz });
-          const below = overworld().getBlock({ x: Math.floor(mLoc.x), y: Math.floor(mLoc.y) - 1, z: Math.floor(mLoc.z) });
-          if (front && !NON_SOLID.has(front.typeId) && above?.typeId === "minecraft:air") vertical = 0.5;
-          if (!below || below.typeId === "minecraft:air") vertical = FALL_SPEED;
+          if (front && !NON_SOLID.has(front.typeId)) vertical = 0.5;
         } catch {
         }
       }
@@ -288,8 +315,8 @@ function processThreat(threat, tick3) {
     }
   }
 }
-system2.runInterval(() => {
-  const tick3 = system2.currentTick;
+system3.runInterval(() => {
+  const tick3 = system3.currentTick;
   if (tick3 - lastCacheTick >= CACHE_TICKS) {
     lastCacheTick = tick3;
     refreshThreatCaches();
@@ -299,52 +326,13 @@ system2.runInterval(() => {
     cleanupMaps();
   }
   if (!cachedThreats.length) return;
-  processThreat(cachedThreats[0], tick3);
+  threatIndex = threatIndex % cachedThreats.length;
+  processThreat(cachedThreats[threatIndex], tick3);
+  threatIndex++;
 }, TICK_RATE);
 
 // src/shake.js
 import { system as system4, world as world5 } from "@minecraft/server";
-
-// src/systems/cache.js
-import { system as system3, world as world4 } from "@minecraft/server";
-var cache = {
-  players: [],
-  dragons: [],
-  commandedWithers: [],
-  stormHeads: [],
-  s_r2: [],
-  s_l2: [],
-  directionHelpers: [],
-  shakingClusters: []
-};
-var ENTITY_QUERIES = [
-  ["dragons", { type: "minecraft:ender_dragon" }],
-  ["commandedWithers", { type: "decayed:commanded_wither" }],
-  ["stormHeads", { type: "decayed:storm_head" }],
-  ["s_r2", { tags: ["s_r2"] }],
-  ["s_l2", { tags: ["s_l2"] }],
-  ["directionHelpers", { tags: ["direction"] }]
-];
-system3.runInterval(() => {
-  try {
-    cache.players = world4.getPlayers();
-  } catch {
-    cache.players = [];
-  }
-  const dims = dimensions();
-  const next = Object.fromEntries(ENTITY_QUERIES.map(([k]) => [k, []]));
-  for (const dim of dims) {
-    for (const [key, query] of ENTITY_QUERIES) {
-      try {
-        next[key].push(...dim.getEntities(query));
-      } catch {
-      }
-    }
-  }
-  for (const [key] of ENTITY_QUERIES) cache[key] = next[key];
-}, 20);
-
-// src/shake.js
 var TREMOR_INTERVAL = 160;
 var STORM_RADIUS = 120;
 var STAGE_MED = 55;
@@ -623,7 +611,7 @@ world6.beforeEvents.playerInteractWithEntity.subscribe((data) => {
       });
     } else {
       const random = itemStack.getDynamicProperty("decayed:amulet_type");
-      const entities = player.dimension.getEntities().filter((e) => e !== target);
+      const entities = player.dimension.getEntities({ location: player.location, maxDistance: 200 }).filter((e) => e !== target);
       system5.run(() => {
         if (!target.getDynamicProperty(`decayed:cyan_target_${random}`) && !target.getDynamicProperty(`decayed:red_target_${random}`) && !target.getDynamicProperty(`decayed:white_target_${random}`) && !target.getDynamicProperty(`decayed:green_target_${random}`)) {
           player.playSound("beacon.deactivate", { volume: 0.3, pitch: 2 });
@@ -767,7 +755,7 @@ system5.runInterval(() => {
   const players = world6.getAllPlayers();
   players.forEach((player) => {
     const pLoc = player.location;
-    const entities = player.dimension.getEntities({ location: pLoc });
+    const entities = player.dimension.getEntities({ location: pLoc, maxDistance: 200 });
     const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
     const storm = entities.find((entity) => entity.typeId === "decayed:commanded_wither" || entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family")?.hasTypeFamily("wither_storm"));
     if (itemStack?.typeId === AMULET_ITEM) {
@@ -9105,15 +9093,18 @@ function processStorm(e, c) {
   const r2 = radius * radius;
   let done = 0, tries = 0;
   const maxTries = bites * c.attemptsPerBite;
-  while (done < bites && tries < maxTries) {
+  const BLOCK_OPS_BUDGET = 80;
+  let blockOps = 0;
+  while (done < bites && tries < maxTries && blockOps < BLOCK_OPS_BUDGET) {
     tries++;
     const m = MASK[ri(0, MASK.length - 1)];
     if (m.d > r2) continue;
     const x = bx + m.dx, z = bz + m.dz;
     const startY = Math.floor(loc.y + c.scanStartOffset);
     const minY = Math.max(c.worldMinY, startY - depth);
-    for (let y = startY; y >= minY; y -= c.scanStep) {
+    for (let y = startY; y >= minY && blockOps < BLOCK_OPS_BUDGET; y -= c.scanStep) {
       let hit;
+      blockOps++;
       try {
         hit = dim.getBlock({ x, y, z });
       } catch {
@@ -9122,16 +9113,48 @@ function processStorm(e, c) {
       if (!hit) continue;
       if (hit.typeId === "minecraft:air") continue;
       if (!canEat(hit, c.filters)) break;
-      for (let ox = -blob; ox <= blob; ox++) for (let oz = -blob; oz <= blob; oz++) {
-        if (ox * ox + oz * oz > blob * blob) continue;
-        if (Math.random() < c.blobSkipChance) continue;
-        const nx = x + ox, nz = z + oz;
+      if (blob > 0) {
+        const d = ri(1, colH);
+        const from = { x: x - blob, y: y - d + 1, z: z - blob };
+        const to = { x: x + blob, y, z: z + blob };
+        try {
+          dim.fillBlocks(from, to, AIR);
+        } catch {
+          for (let ox = -blob; ox <= blob; ox++) for (let oz = -blob; oz <= blob; oz++) {
+            if (ox * ox + oz * oz > blob * blob) continue;
+            if (Math.random() < c.blobSkipChance) continue;
+            const nx = x + ox, nz = z + oz;
+            for (let dy = 0; dy > -d; dy--) {
+              const ty = y + dy;
+              let t;
+              blockOps++;
+              try {
+                t = dim.getBlock({ x: nx, y: ty, z: nz });
+              } catch {
+                continue;
+              }
+              if (!t || !canEat(t, c.filters)) continue;
+              try {
+                t.setPermutation(AIR);
+              } catch {
+              }
+            }
+          }
+        }
+        if (c.particle.enabled && c.particle.chance > 0 && Math.random() < c.particle.chance) {
+          try {
+            dim.spawnParticle(c.particle.id, { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
+          } catch {
+          }
+        }
+      } else {
         const d = ri(1, colH);
         for (let dy = 0; dy > -d; dy--) {
           const ty = y + dy;
           let t;
+          blockOps++;
           try {
-            t = dim.getBlock({ x: nx, y: ty, z: nz });
+            t = dim.getBlock({ x, y: ty, z });
           } catch {
             continue;
           }
@@ -9142,7 +9165,7 @@ function processStorm(e, c) {
           }
           if (c.particle.enabled && c.particle.chance > 0 && Math.random() < c.particle.chance) {
             try {
-              dim.spawnParticle(c.particle.id, { x: nx + 0.5, y: ty + 0.5, z: nz + 0.5 });
+              dim.spawnParticle(c.particle.id, { x: x + 0.5, y: ty + 0.5, z: z + 0.5 });
             } catch {
             }
           }

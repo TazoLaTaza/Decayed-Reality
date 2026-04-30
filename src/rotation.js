@@ -1,5 +1,5 @@
 import { world, system } from "@minecraft/server";
-import { overworld as getOW } from "./core/world.js";
+import { cache } from "./systems/cache.js";
 // --- Configuration ---
 const rotationSpeed = 0.005; // Increment in radians per tick (internal angle update)
 const rotationSpeedDegrees = rotationSpeed * (180 / Math.PI); // For rotation update in degrees
@@ -8,13 +8,10 @@ const DRIFT_THRESHOLD = 0.05; // Error threshold above which to perform teleport
 const MAX_ERROR_THRESHOLD = 0.5; // If error is very large, assume external movement & reinit
 // --- Cache state per entity (keyed by entity.id) ---
 const rotatingState = new Map();
-// Run every tick; limit to entities of type "minecraft:wither_storm" with tag "rotating"
+// Run every tick; limit to entities of type "decayed:storm_head"
 system.runInterval(() => {
-    const dimension = getOW() ?? world.getDimension("overworld");
-    // Query only entities that are armor stands and tagged "rotating"
-const entities = [
-    ...dimension.getEntities({ type: "decayed:storm_head" })
-];
+    // ⚡ Use centralized cache instead of getEntities every tick
+    const entities = cache.stormHeads || [];
     for (const entity of entities) {
         // Retrieve or initialize state for this entity.
         let state = rotatingState.get(entity.id);

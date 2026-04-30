@@ -87,7 +87,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
         }
         else {
             const random = itemStack.getDynamicProperty("decayed:amulet_type");
-            const entities = player.dimension.getEntities().filter(e => e !== target);
+            const entities = player.dimension.getEntities({ location: player.location, maxDistance: 200 }).filter(e => e !== target);
             system.run(() => {
                 if (!target.getDynamicProperty(`decayed:cyan_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:red_target_${random}`) &&
@@ -237,7 +237,7 @@ system.runInterval(() => {
     players.forEach(player => {
         //glare
         const pLoc = player.location;
-        const entities = player.dimension.getEntities({ location: pLoc });
+        const entities = player.dimension.getEntities({ location: pLoc, maxDistance: 200 });
         const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
         const storm = entities.find(entity => entity.typeId === "decayed:commanded_wither" ||
             (entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family")?.hasTypeFamily("wither_storm")));

@@ -190,11 +190,11 @@ function processStorm(e,c){
   if(!MASK.length) return;
 
   // ---- StormAI system (keep q_last_action) ----
-  const aiAction = e.getDynamicProperty("q_last_action") ?? 0; // 0/1/2 :contentReference[oaicite:2]{index=2}
+  const aiAction = e.getDynamicProperty("q_last_action") ?? 0;
 
   let radius=base.radius, bites=base.maxBites, colH=base.columnHeight, depth=base.scanDepth, blob=base.blobRadius;
 
-  // AI modifiers (same idea you had, but config-driven) :contentReference[oaicite:3]{index=3}
+  // AI modifiers (same idea you had, but config-driven)
   if(c.ai.enabled){
     if(aiAction===2){ radius*=c.ai.siege.radiusMult; bites*=c.ai.siege.bitesMult; blob+=c.ai.siege.blobAdd; }
     else if(aiAction===0){ bites*=c.ai.aggressive.bitesMult; }
@@ -221,9 +221,13 @@ function processStorm(e,c){
   const r2=radius*radius;
 
   let done=0, tries=0;
-  const maxTries=bites*c.attemptsPerBite; // same safety pattern :contentReference[oaicite:4]{index=4}
+  const maxTries=bites*c.attemptsPerBite;
 
-  while(done<bites && tries<maxTries){
+  // ⚡ Budget: cap getBlock calls per storm per tick to prevent frame spikes
+  const BLOCK_OPS_BUDGET = 80;
+  let blockOps = 0;
+
+  while(done<bites && tries<maxTries && blockOps<BLOCK_OPS_BUDGET){
     tries++;
     const m=MASK[ri(0,MASK.length-1)];
     if(m.d>r2) continue;
@@ -233,32 +237,52 @@ function processStorm(e,c){
     const startY=Math.floor(loc.y + c.scanStartOffset);
     const minY=Math.max(c.worldMinY, startY - depth);
 
-    for(let y=startY; y>=minY; y-=c.scanStep){
+    for(let y=startY; y>=minY && blockOps<BLOCK_OPS_BUDGET; y-=c.scanStep){
       let hit;
+      blockOps++;
       try{hit=dim.getBlock({x,y,z});}catch{continue;}
       if(!hit) continue;
 
       if(hit.typeId==="minecraft:air") continue;
       if(!canEat(hit,c.filters)) break;
 
-      // horizontal blob tear + small randomness (same vibe) :contentReference[oaicite:5]{index=5}
-      for(let ox=-blob; ox<=blob; ox++) for(let oz=-blob; oz<=blob; oz++){
-        if(ox*ox+oz*oz>blob*blob) continue;
-        if(Math.random()<c.blobSkipChance) continue;
-
-        const nx=x+ox, nz=z+oz;
+      // ⚡ Blob clearing: use fillBlocks when blob > 0 to batch-clear
+      if(blob>0){
         const d=ri(1,colH);
-
+        const from={x:x-blob,y:y-d+1,z:z-blob};
+        const to={x:x+blob,y:y,z:z+blob};
+        try{dim.fillBlocks(from,to,AIR);}catch{
+          // Fallback: individual setPermutation if fillBlocks fails
+          for(let ox=-blob; ox<=blob; ox++) for(let oz=-blob; oz<=blob; oz++){
+            if(ox*ox+oz*oz>blob*blob) continue;
+            if(Math.random()<c.blobSkipChance) continue;
+            const nx=x+ox, nz=z+oz;
+            for(let dy=0; dy>-d; dy--){
+              const ty=y+dy;
+              let t;
+              blockOps++;
+              try{t=dim.getBlock({x:nx,y:ty,z:nz});}catch{continue;}
+              if(!t||!canEat(t,c.filters)) continue;
+              try{t.setPermutation(AIR);}catch{}
+            }
+          }
+        }
+        // ⚡ Particle spawning (limited)
+        if(c.particle.enabled && c.particle.chance>0 && Math.random()<c.particle.chance){
+          try{dim.spawnParticle(c.particle.id,{x:x+0.5,y:y+0.5,z:z+0.5});}catch{}
+        }
+      } else {
+        // No blob — single column clear
+        const d=ri(1,colH);
         for(let dy=0; dy>-d; dy--){
           const ty=y+dy;
           let t;
-          try{t=dim.getBlock({x:nx,y:ty,z:nz});}catch{continue;}
+          blockOps++;
+          try{t=dim.getBlock({x,y:ty,z});}catch{continue;}
           if(!t||!canEat(t,c.filters)) continue;
-
           try{t.setPermutation(AIR);}catch{}
-
           if(c.particle.enabled && c.particle.chance>0 && Math.random()<c.particle.chance){
-            try{dim.spawnParticle(c.particle.id,{x:nx+0.5,y:ty+0.5,z:nz+0.5});}catch{}
+            try{dim.spawnParticle(c.particle.id,{x:x+0.5,y:ty+0.5,z:z+0.5});}catch{}
           }
         }
       }
