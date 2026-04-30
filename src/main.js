@@ -73,7 +73,9 @@ system.runInterval(async () => {
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
-  fixStormDistance(player, player.dimension, true)
+
+  const stormRespawn = player.dimension.getPlayers().length > 1 ? false : true;
+  fixStormDistance(player, player.dimension, stormRespawn)
   system.runTimeout(() => {
     console.info("Main.js systems loaded successfully");
   }, 60);
