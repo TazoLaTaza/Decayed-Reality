@@ -22,7 +22,7 @@ const SNIFF_START_DISTANCE = 2000;
 const TRAVEL_START_DISTANCE = 2200;
 const CHASE_TRIGGER_DISTANCE = 50;
 const CHASE_TRIGGER_NOISE = 200;
-const CHASE_MIN_TICKS = 20 * 12;
+const CHASE_MIN_TICKS = 20 * 25;
 const CHASE_TIMEOUT_TICKS = 20 * 60;
 const CHASE_RELEASE_DISTANCE = 120;
 const CHASE_RELEASE_NOISE = 110;
@@ -31,7 +31,7 @@ const CHASE_COOLDOWN_MIN_TICKS = 20 * 15;
 const CHASE_COOLDOWN_MAX_TICKS = 20 * 30;
 const CHASE_REACH_DISTANCE = 62;
 const CHASE_REACH_ROAM_TICKS = 20 * 10;
-const CHASE_ROAM_RADIUS_MIN = 18;
+const CHASE_ROAM_RADIUS_MIN = 15;
 const CHASE_ROAM_RADIUS_MAX = 45;
 const CHASE_ROAM_DIR_FLIP_TICKS = 20 * 6;
 
@@ -59,10 +59,21 @@ const DISTRACTION_MIN_TICKS = 20 * 15;
 const DISTRACTION_MAX_TICKS = 20 * 300;
 const DISTRACTION_COOLDOWN_MIN = 20 * 430;
 const DISTRACTION_COOLDOWN_MAX = 20 * 1120;
-
-const DISTRACT_ROAM_RADIUS_MIN = 52;
-const DISTRACT_ROAM_RADIUS_MAX = 210;
-const DISTRACT_ROAM_WANDER_MAX = 36;
+const DISTRACT_ROAM_RADIUS_MIN = 10;
+const DISTRACT_ROAM_RADIUS_MAX = 30;
+const DISTRACT_ROAM_WANDER_MAX = 8;
+const SNIFF_RADIUS_INIT_MIN = 70;
+const SNIFF_RADIUS_INIT_MAX = 140;
+const SNIFF_RADIUS_TARGET_MIN = 10;
+const SNIFF_RADIUS_TARGET_MAX = 25;
+const SNIFF_COLLAPSE_MIN = 0.08;
+const SNIFF_COLLAPSE_MAX = 0.25;
+const SNIFF_FLIP_MIN_TICKS = 60;
+const SNIFF_FLIP_MAX_TICKS = 160;
+const SNIFF_NOISE_INTERVAL = 8;
+const SNIFF_REACHED_DIST = 15;
+const SNIFF_UPDATE_INTERVAL = 2;
+const MAX_STORMS_PER_TICK = 6;
 const OVERSHOOT_THRESHOLD = 8;
 const OVERSHOOT_CORRECT_TICKS = 28;
 
@@ -76,13 +87,13 @@ const AMULET_ID = "decayed:amulet";
 
 const SPEED = {
   roam: 0.185,
-  sniff: 0.14,
-  chase: 0.252,
+  sniff: 0.21,
+  chase: 0.272,
   travel: 0.43,
   fixated: 0.22,
   lost: 0.19,
   disengage: 0.112,
-  distracted: 0.1,
+  distracted: 0.2,
 };
 
 const TURN = {
@@ -98,8 +109,8 @@ const TURN = {
 
 const ACCEL = {
   roam: 0.045,
-  sniff: 0.062,
-  chase: 0.082,
+  sniff: 0.092,
+  chase: 0.132,
   travel: 0.056,
   fixated: 0.072,
   lost: 0.052,
@@ -142,10 +153,12 @@ const eventStamp = new Map();
 const foggedPlayers = new Set();
 const noiseDebug = { enabled: false };
 let nodeSeq = 0;
+let stormProcessCursor = 0;
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const randRange = (a, b) => a + Math.random() * (b - a);
 
 function copyLoc(loc) {
   return { x: loc.x, y: loc.y, z: loc.z };
@@ -264,14 +277,19 @@ function isCreative(player) {
   }
 }
 
+function isTargetablePlayer(player, dimId = "") {
+  return !!player?.isValid && player.typeId === "minecraft:player" && !isSpectator(player) && (!dimId || player.dimension.id === dimId);
+}
+
 function isManagedStormDragon(dragon) {
   if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") return false;
-  if (getSkinId(dragon) === 10) return false;
+  const skin = getSkinId(dragon);
+  if (skin === 2 || skin === 10) return false;
   if (hasTag(dragon, "s_l") || hasTag(dragon, "s_r")) return false;
   if (hasFamily(dragon, "main_wither_storm")) return true;
   try {
     const variant = dragon.getComponent("minecraft:variant")?.value;
-    return variant !== 0;
+    return ![0, 13, 14, 15].includes(variant);
   } catch {
     return false;
   }
@@ -581,12 +599,12 @@ function findEntityForNode(node, dimensionId, anchor) {
   if (!node) return null;
   if (node.ownerId) {
     const player = findPlayerById(node.ownerId, dimensionId);
-    if (player?.isValid) return player;
+    if (isTargetablePlayer(player, dimensionId)) return player;
   }
   let best = null;
   let bestD2 = SNAP_DISTANCE * SNAP_DISTANCE;
   for (const player of cache.players || []) {
-    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dimensionId) continue;
+    if (!isTargetablePlayer(player, dimensionId)) continue;
     const d2 = distSqXZ(player.location, anchor);
     if (d2 > bestD2) continue;
     bestD2 = d2;
@@ -615,6 +633,19 @@ function getStormState(dragon) {
     orbitState: "TIGHTENING",
     orbitDir: hash01(`${dragon.id}_orbit`) > 0.5 ? 1 : -1,
     orbitAngle: hash01(`${dragon.id}_orbit_angle`) * Math.PI * 2,
+    sniffAngle: hash01(`${dragon.id}_sniff_angle`) * Math.PI * 2,
+    sniffRadius: SNIFF_RADIUS_INIT_MIN + hash01(`${dragon.id}_sniff_r`) * (SNIFF_RADIUS_INIT_MAX - SNIFF_RADIUS_INIT_MIN),
+    sniffRadiusTarget: SNIFF_RADIUS_TARGET_MIN + hash01(`${dragon.id}_sniff_rt`) * (SNIFF_RADIUS_TARGET_MAX - SNIFF_RADIUS_TARGET_MIN),
+    sniffCollapseSpeed: SNIFF_COLLAPSE_MIN + hash01(`${dragon.id}_sniff_cs`) * (SNIFF_COLLAPSE_MAX - SNIFF_COLLAPSE_MIN),
+    sniffDir: hash01(`${dragon.id}_sniff_dir`) > 0.5 ? 1 : -1,
+    sniffSeed: hash01(`${dragon.id}_sniff_seed`),
+    sniffStartTick: 0,
+    sniffFlipTick: 0,
+    sniffNoiseTick: -99999,
+    sniffNoiseX: 0,
+    sniffNoiseZ: 0,
+    sniffMoveX: 0,
+    sniffMoveZ: 0,
     orbitCenterKey: "",
     lastSniffNodeDist: Infinity,
     sniffDriftTicks: 0,
@@ -667,13 +698,12 @@ function getStormState(dragon) {
 }
 
 function computeOrganicVector(dragon, state, tick) {
-  const p = dragon.location;
   const t = tick * 0.005;
-  const n1 = valueNoise2(p.x * 0.017 + t + state.seedA * 11, p.z * 0.017, state.seedA);
-  const n2 = valueNoise2(p.x * 0.017, p.z * 0.017 + t + state.seedB * 13, state.seedB);
   const waveX = Math.sin(t * 3.7 + state.seedA * Math.PI * 2) * 0.55;
   const waveZ = Math.cos(t * 3.1 + state.seedB * Math.PI * 2) * 0.55;
-  return normalize2(n1 + waveX, n2 + waveZ);
+  const waveX2 = Math.sin(t * 1.8 + state.seedB * Math.PI * 2) * 0.35;
+  const waveZ2 = Math.cos(t * 2.2 + state.seedA * Math.PI * 2) * 0.35;
+  return normalize2(waveX + waveX2, waveZ + waveZ2);
 }
 
 function nearestPlayerDistance(dragon) {
@@ -706,8 +736,7 @@ function updateOvershootCorrection(state, dist, tick) {
 }
 
 function computeFlowDir(loc, state, tick, scale = 0.0115) {
-  const n = valueNoise2(loc.x * scale + tick * 0.004 + state.seedA * 9, loc.z * scale + tick * 0.004 + state.seedB * 7, state.seedA);
-  const ang = n * Math.PI * 1.8 + Math.sin(tick * 0.003 + state.seedB * 11) * 0.45;
+  const ang = Math.sin((loc.x + loc.z) * scale + tick * 0.004 + state.seedA * 9) * Math.PI * 0.95 + Math.sin(tick * 0.003 + state.seedB * 11) * 0.45;
   return { x: Math.cos(ang), z: Math.sin(ang) };
 }
 
@@ -719,7 +748,7 @@ function computeOrganicPathDir(loc, anchor, toTarget, dist, state, tick, organic
   const side = normalize2(-toTarget.z, toTarget.x);
   const midX = (loc.x + anchor.x) * 0.5;
   const midZ = (loc.z + anchor.z) * 0.5;
-  const midNoise = valueNoise2(midX * 0.015 + tick * 0.003 + state.seedB * 4, midZ * 0.015 + tick * 0.003 + state.seedA * 5, state.seedB);
+  const midNoise = Math.sin((midX + midZ) * 0.015 + tick * 0.003 + state.seedB * 4);
   const midShift = clamp(dist * 0.18, 5, 44) * midNoise;
   const midTarget = { x: midX + side.x * midShift, z: midZ + side.z * midShift };
   const midDir = normalize2(midTarget.x - loc.x, midTarget.z - loc.z);
@@ -848,7 +877,7 @@ function resolveAmuletHolderTarget(dragon) {
   let bestD2 = Infinity;
   let bestNoise = -1;
   for (const player of cache.players || []) {
-    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
+    if (!isTargetablePlayer(player, dragon.dimension.id)) continue;
     const st = getPlayerState(player);
     if (!playerHasAmulet(player, st)) continue;
     const d2 = distSqXZ(dragon.location, player.location);
@@ -877,7 +906,7 @@ function resolveAmuletHolderTarget(dragon) {
 function resolveGroupTarget(dragon) {
   const members = [];
   for (const player of cache.players || []) {
-    if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
+    if (!isTargetablePlayer(player, dragon.dimension.id)) continue;
     const st = getPlayerState(player);
     members.push({ player, st, loc: player.location });
   }
@@ -970,6 +999,10 @@ function resolveStormTarget(dragon, state) {
   const now = system.currentTick;
   if (state.target?.entity?.isValid && state.target.entity.typeId === "minecraft:player" && state.target.entity.dimension.id !== dragon.dimension.id) {
     markLost(dragon, state, state.lastAnchor ?? state.target.anchor, state.target.entity.id, "nether_lost");
+    state.target = null;
+    state.nextTargetTick = 0;
+  }
+  if (state.target?.entity?.isValid && state.target.entity.typeId === "minecraft:player" && isSpectator(state.target.entity)) {
     state.target = null;
     state.nextTargetTick = 0;
   }
@@ -1199,14 +1232,28 @@ function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
   } catch {}
 }
 
-function resetSniffOrbit(state, dist, forceAngle = false) {
-  const large = clamp(Math.max(SNIFF_RADIUS_START, dist * 0.22), SNIFF_RADIUS_START, SNIFF_RADIUS_CAP);
-  state.sniffRadius = large;
-  state.orbitRadius = large;
-  state.orbitState = "TIGHTENING";
-  if (forceAngle) state.orbitAngle = Math.random() * Math.PI * 2;
+function resetSniffOrbit(state, tick, forceAngle = false) {
+  state.sniffRadius = randRange(SNIFF_RADIUS_INIT_MIN, SNIFF_RADIUS_INIT_MAX);
+  state.sniffRadiusTarget = randRange(SNIFF_RADIUS_TARGET_MIN, SNIFF_RADIUS_TARGET_MAX);
+  state.sniffCollapseSpeed = randRange(SNIFF_COLLAPSE_MIN, SNIFF_COLLAPSE_MAX);
+  if (forceAngle) state.sniffAngle = randRange(0, Math.PI * 2);
+  state.sniffDir = Math.random() < 0.5 ? -1 : 1;
+  state.sniffStartTick = tick;
+  state.sniffFlipTick = tick + randInt(60, 120);
+  state.sniffNoiseTick = -99999;
+  state.sniffNoiseX = 0;
+  state.sniffNoiseZ = 0;
   state.sniffDriftTicks = 0;
   state.lastSniffNodeDist = Infinity;
+}
+
+function updateSniffNoise(state, anchor, tick) {
+  if (tick - state.sniffNoiseTick < SNIFF_NOISE_INTERVAL) return;
+  const n1 = valueNoise2(anchor.x * 0.019 + tick * 0.002 + state.sniffSeed * 7, anchor.z * 0.019 + tick * 0.002 + state.seedA * 5, state.seedA);
+  const n2 = valueNoise2(anchor.x * 0.019 + tick * 0.002 + state.seedB * 5, anchor.z * 0.019 + tick * 0.002 + state.sniffSeed * 9, state.seedB);
+  state.sniffNoiseX = n1 * 7;
+  state.sniffNoiseZ = n2 * 7;
+  state.sniffNoiseTick = tick;
 }
 
 function decideMode(state, target, dist) {
@@ -1319,7 +1366,8 @@ function updateStormMovement(dragon, state, target) {
     }
     state.lastDistToAnchor = dist;
   } else {
-    updateOvershootCorrection(state, dist, tick);
+    if (mode !== "sniff") updateOvershootCorrection(state, dist, tick);
+    else state.lastDistToAnchor = dist;
   }
   if (tick >= state.nextOrbitFlip) {
     state.nextOrbitFlip = tick + 260 + Math.floor(Math.random() * 280);
@@ -1364,13 +1412,13 @@ function updateStormMovement(dragon, state, target) {
     }
     if (state.chaseRoamActive) {
       if (tick % CHASE_ROAM_DIR_FLIP_TICKS === 0) {
-        const flipNoise = valueNoise2(lead.x * 0.03 + tick * 0.002 + state.chaseRoamSeed * 13, lead.z * 0.03 + tick * 0.002 + state.seedB * 9, state.seedA);
+        const flipNoise = Math.sin((lead.x + lead.z) * 0.03 + tick * 0.002 + state.chaseRoamSeed * 13);
         if (flipNoise > 0.42) state.orbitDir *= -1;
       }
       state.chaseRoamAngle += (0.063 + Math.sin(tick * 0.014 + state.seedA * 5) * 0.012) * state.orbitDir;
       const targetRoamR = clamp(
         28
-          + valueNoise2(lead.x * 0.018 + tick * 0.003 + state.chaseRoamSeed * 17, lead.z * 0.018 + tick * 0.003 + state.seedA * 7, state.seedB) * 11
+          + Math.sin((lead.x + lead.z) * 0.018 + tick * 0.003 + state.chaseRoamSeed * 17) * 11
           + Math.sin(tick * 0.01 + state.chaseRoamSeed * 19) * 8,
         CHASE_ROAM_RADIUS_MIN,
         CHASE_ROAM_RADIUS_MAX
@@ -1386,12 +1434,25 @@ function updateStormMovement(dragon, state, target) {
       const rdx = roamTarget.x - loc.x;
       const rdz = roamTarget.z - loc.z;
       const rLen = Math.hypot(rdx, rdz) || 1;
-      const roamTo = { x: rdx / rLen, z: rdz / rLen };
-      dir = computeOrganicPathDir(loc, roamTarget, roamTo, rLen, state, tick, organic, flight, mode, 0.26, 0.45, 0.26);
+      const roamToX = rdx / rLen;
+      const roamToZ = rdz / rLen;
+      const tangent = { x: -roamToZ * state.orbitDir, z: roamToX * state.orbitDir };
+      const lunge = Math.sin(tick * 0.08 + state.chaseRoamSeed * 15) > 0.82 ? 0.44 : 0.14;
+      dir = normalize2(
+        roamToX * 0.85 + tangent.x * 0.78 + (cx / cLen) * lunge + organic.x * 0.08 + flight.swayX * 0.2 + flight.randomX * 0.35,
+        roamToZ * 0.85 + tangent.z * 0.78 + (cz / cLen) * lunge + organic.z * 0.08 + flight.swayZ * 0.2 + flight.randomZ * 0.35
+      );
       desiredY = lead.y + 10 + flight.vertical * 0.48;
       speed = (target.aggressive ? SPEED.fixated : SPEED.chase) + state.confidence * 0.022 + state.alert * 0.016 + 0.006;
     } else {
-      dir = computeOrganicPathDir(loc, lead, { x: cx / cLen, z: cz / cLen }, cLen, state, tick, organic, flight, mode, 0.3, 0.5, 0.12);
+      const chaseToX = cx / cLen;
+      const chaseToZ = cz / cLen;
+      const side = { x: -chaseToZ, z: chaseToX };
+      const bend = Math.sin(tick * 0.018 + state.seedA * 11) * 0.28;
+      dir = normalize2(
+        chaseToX * 0.9 + side.x * bend + organic.x * 0.08 + flight.swayX * 0.22 + flight.randomX * 0.3,
+        chaseToZ * 0.9 + side.z * bend + organic.z * 0.08 + flight.swayZ * 0.22 + flight.randomZ * 0.3
+      );
       desiredY = lead.y + 11 + flight.vertical * 0.48;
       speed = (target.aggressive ? SPEED.fixated : SPEED.chase) + state.confidence * 0.022 + state.alert * 0.016;
     }
@@ -1403,7 +1464,12 @@ function updateStormMovement(dragon, state, target) {
   }
   if (mode === "fixated") {
     if (dist > FIXATED_RADIUS + 8) {
-      dir = computeOrganicPathDir(loc, anchor, toTarget, dist, state, tick, organic, flight, mode, 0.28, 0.2, 0.14);
+      const side = { x: -toTarget.z, z: toTarget.x };
+      const bend = Math.sin(tick * 0.02 + state.seedB * 7) * 0.2;
+      dir = normalize2(
+        toTarget.x * 0.9 + side.x * bend + organic.x * 0.06 + flight.swayX * 0.18,
+        toTarget.z * 0.9 + side.z * bend + organic.z * 0.06 + flight.swayZ * 0.18
+      );
       dir = applyStormAiBias(dir, mode);
       speed = (SPEED.fixated + state.alert * 0.03) * nearScale;
       desiredY = anchor.y + 9 + flight.vertical * 0.34;
@@ -1429,33 +1495,38 @@ function updateStormMovement(dragon, state, target) {
   }
   if (mode === "distracted") {
     const wobbleSeed = state.distractRoamWobbleSeed || state.seedB;
-    if (tick % (80 + ((state.seedA * 1000) | 0) % 40) === 0 && valueNoise2(anchor.x * 0.014 + tick * 0.004 + wobbleSeed * 13, anchor.z * 0.014 + tick * 0.004 + state.seedA * 9, state.seedB) > 0.45) {
+    if (tick % (80 + ((state.seedA * 1000) | 0) % 40) === 0 && Math.sin((anchor.x + anchor.z) * 0.014 + tick * 0.004 + wobbleSeed * 13) > 0.45) {
       state.distractRoamDir *= -1;
     }
     const radiusTarget = clamp(
-      112
-        + valueNoise2(anchor.x * 0.012 + tick * 0.003 + wobbleSeed * 9, anchor.z * 0.012 + tick * 0.003 + state.seedA * 11, state.seedA) * 46
-        + Math.sin(tick * 0.01 + wobbleSeed * 19) * 24,
+      18
+        + Math.sin((anchor.x + anchor.z) * 0.018 + tick * 0.004 + wobbleSeed * 9) * 8
+        + Math.sin(tick * 0.02 + wobbleSeed * 19) * 6,
       DISTRACT_ROAM_RADIUS_MIN,
       DISTRACT_ROAM_RADIUS_MAX
     );
-    state.distractRoamRadius = lerp(state.distractRoamRadius || radiusTarget, radiusTarget, 0.085);
+    state.distractRoamRadius = lerp(state.distractRoamRadius || radiusTarget, radiusTarget, 0.12);
     state.distractRoamAngle += (SNIFF_ORBIT_SPEED * (1.9 + Math.abs(Math.sin(tick * 0.01 + wobbleSeed * 31)) * 0.9)) * state.distractRoamDir;
-    const wanderX = valueNoise2(anchor.x * 0.02 + tick * 0.004 + wobbleSeed * 7, anchor.z * 0.02 + tick * 0.004 + state.seedA * 5, state.seedB) * DISTRACT_ROAM_WANDER_MAX;
-    const wanderZ = valueNoise2(anchor.x * 0.02 + tick * 0.004 + wobbleSeed * 5, anchor.z * 0.02 + tick * 0.004 + state.seedB * 7, state.seedA) * DISTRACT_ROAM_WANDER_MAX;
+    const wanderX = Math.sin((anchor.x + tick) * 0.022 + wobbleSeed * 7) * DISTRACT_ROAM_WANDER_MAX;
+    const wanderZ = Math.cos((anchor.z + tick) * 0.022 + wobbleSeed * 5) * DISTRACT_ROAM_WANDER_MAX;
     const a = state.distractRoamAngle;
-    const overshoot = 1 + Math.sin(tick * 0.03 + wobbleSeed * 23) * 0.22;
+    const overshoot = 1 + Math.sin(tick * 0.05 + wobbleSeed * 23) * 0.34;
     const driftRadius = clamp(state.distractRoamRadius * overshoot, DISTRACT_ROAM_RADIUS_MIN, DISTRACT_ROAM_RADIUS_MAX);
     const orbitTarget = {
-      x: anchor.x + wanderX + Math.cos(a) * driftRadius + Math.sin(a * 2.25 + wobbleSeed * 17) * driftRadius * 0.26,
+      x: anchor.x + wanderX + Math.cos(a) * driftRadius + Math.sin(a * 2.3 + wobbleSeed * 17) * driftRadius * 0.32,
       y: anchor.y,
-      z: anchor.z + wanderZ + Math.sin(a * state.distractRoamDir) * driftRadius * 0.74 + Math.cos(a * 1.7 + wobbleSeed * 13) * driftRadius * 0.3,
+      z: anchor.z + wanderZ + Math.sin(a * state.distractRoamDir) * driftRadius * 0.72 + Math.cos(a * 1.65 + wobbleSeed * 13) * driftRadius * 0.34,
     };
     const tx = orbitTarget.x - loc.x;
     const tz = orbitTarget.z - loc.z;
     const tLen = Math.hypot(tx, tz) || 1;
-    const driftTo = { x: tx / tLen, z: tz / tLen };
-    dir = computeOrganicPathDir(loc, orbitTarget, driftTo, tLen, state, tick, organic, flight, mode, 0.64, 1, 0.08);
+    const driftX = tx / tLen;
+    const driftZ = tz / tLen;
+    const tangent = { x: -driftZ * state.distractRoamDir, z: driftX * state.distractRoamDir };
+    dir = normalize2(
+      driftX * 0.84 + tangent.x * 0.82 + organic.x * 0.14 + flight.swayX * 0.48 + flight.randomX * 0.7,
+      driftZ * 0.84 + tangent.z * 0.82 + organic.z * 0.14 + flight.swayZ * 0.48 + flight.randomZ * 0.7
+    );
     dir = applyStormAiBias(dir, mode);
     desiredY = anchor.y + 13 + flight.vertical * 0.62;
     applyMovement(dragon, state, dir, SPEED.distracted * nearScale, desiredY, ACCEL.distracted, TURN.distracted);
@@ -1482,40 +1553,59 @@ function updateStormMovement(dragon, state, target) {
   const centerKey = target.node?.id ? `node:${target.node.id}` : `${target.kind}:${Math.floor(anchor.x / 10)}:${Math.floor(anchor.z / 10)}`;
   if (centerKey !== state.orbitCenterKey || prevMode !== "sniff") {
     state.orbitCenterKey = centerKey;
-    resetSniffOrbit(state, dist, true);
+    resetSniffOrbit(state, tick, true);
   }
-  if (state.orbitState === "TIGHTENING") {
-    state.orbitRadius = Math.max(SNIFF_RADIUS_MIN, state.orbitRadius - SNIFF_TIGHTEN_RATE);
-    if (state.orbitRadius <= SNIFF_RADIUS_MIN + 0.5) state.orbitState = "EXPANDING";
-  } else if (state.orbitState === "EXPANDING") {
-    state.orbitRadius = Math.min(state.sniffRadius, state.orbitRadius + SNIFF_EXPAND_RATE);
-    if (state.orbitRadius >= state.sniffRadius - 0.5) state.orbitState = "TIGHTENING";
-  } else {
-    state.orbitState = "TIGHTENING";
+  if (tick % SNIFF_UPDATE_INTERVAL !== 0 && (state.sniffMoveX || state.sniffMoveZ)) {
+    dir = applyStormAiBias(normalize2(state.sniffMoveX, state.sniffMoveZ), mode);
+    speed = SPEED.sniff * nearScale;
+    desiredY = anchor.y + flight.vertical * 0.42;
+    applyMovement(dragon, state, dir, speed * pauseScale * alertBoost * calmScale, desiredY, ACCEL.sniff, TURN.sniff);
+    return;
   }
-  state.orbitAngle += SNIFF_ORBIT_SPEED * state.orbitDir;
-  const orbitTarget = {
-    x: anchor.x + Math.cos(state.orbitAngle) * state.orbitRadius,
-    y: anchor.y,
-    z: anchor.z + Math.sin(state.orbitAngle) * state.orbitRadius,
-  };
-  const nodeDist = Math.sqrt(distSqXZ(loc, anchor));
-  if (nodeDist > state.lastSniffNodeDist + 0.6) state.sniffDriftTicks++;
-  else state.sniffDriftTicks = Math.max(0, state.sniffDriftTicks - 2);
-  state.lastSniffNodeDist = nodeDist;
-  let sniffTarget = orbitTarget;
-  if (state.sniffDriftTicks > SNIFF_DRIFT_FAIL_TICKS) {
-    state.sniffDriftTicks = 0;
-    resetSniffOrbit(state, dist, true);
-    sniffTarget = anchor;
+  if (tick >= state.sniffFlipTick) {
+    if (Math.random() < 0.4) state.sniffDir *= -1;
+    else state.sniffRadiusTarget = randRange(SNIFF_RADIUS_TARGET_MIN, SNIFF_RADIUS_TARGET_MAX);
+    state.sniffFlipTick = tick + randInt(SNIFF_FLIP_MIN_TICKS, SNIFF_FLIP_MAX_TICKS);
   }
-  const tx = sniffTarget.x - loc.x;
-  const tz = sniffTarget.z - loc.z;
-  const tLen = Math.hypot(tx, tz) || 1;
-  dir = normalize2(tx / tLen + organic.x * 0.035 + flight.swayX * 0.22 + flight.randomX * 0.8, tz / tLen + organic.z * 0.035 + flight.swayZ * 0.22 + flight.randomZ * 0.8);
+  state.sniffRadius = Math.max(state.sniffRadiusTarget, state.sniffRadius - state.sniffCollapseSpeed);
+  const angSpeed = clamp(0.48 / Math.max(8, state.sniffRadius), 0.012, 0.06);
+  state.sniffAngle += state.sniffDir * angSpeed;
+  const a = state.sniffAngle;
+  const ca = Math.cos(a);
+  const sa = Math.sin(a);
+  const wobY = Math.sin(a * 0.6 + state.sniffSeed * Math.PI * 2) * 3;
+  updateSniffNoise(state, anchor, tick);
+  const forward = toTarget;
+  const right = { x: -forward.z, z: forward.x };
+  const orbitX = right.x * ca * state.sniffRadius + forward.x * sa * state.sniffRadius;
+  const orbitZ = right.z * ca * state.sniffRadius + forward.z * sa * state.sniffRadius;
+  const orbitXPos = anchor.x + orbitX + state.sniffNoiseX;
+  const orbitZPos = anchor.z + orbitZ + state.sniffNoiseZ;
+  const tox = orbitXPos - loc.x;
+  const toz = orbitZPos - loc.z;
+  const toLenSq = tox * tox + toz * toz;
+  const invTo = toLenSq > 0.0001 ? 1 / Math.sqrt(toLenSq) : 1;
+  const toOrbitX = tox * invTo;
+  const toOrbitZ = toz * invTo;
+  const tangent = { x: -toOrbitZ * state.sniffDir, z: toOrbitX * state.sniffDir };
+  const noiseLenSq = state.sniffNoiseX * state.sniffNoiseX + state.sniffNoiseZ * state.sniffNoiseZ;
+  const noiseInv = noiseLenSq > 0.0001 ? 1 / Math.sqrt(noiseLenSq) : 1;
+  const noiseX = state.sniffNoiseX * noiseInv;
+  const noiseZ = state.sniffNoiseZ * noiseInv;
+  const directW = state.sniffRadius < 25 ? clamp((25 - state.sniffRadius) / 15, 0.08, 0.55) : 0.06;
+  dir = normalize2(
+    toOrbitX * 0.85 + tangent.x * 0.9 + noiseX * 0.5 + forward.x * directW + flight.swayX * 0.12 + flight.randomX * 0.25,
+    toOrbitZ * 0.85 + tangent.z * 0.9 + noiseZ * 0.5 + forward.z * directW + flight.swayZ * 0.12 + flight.randomZ * 0.25
+  );
+  state.sniffMoveX = dir.x;
+  state.sniffMoveZ = dir.z;
+  const targetDistSq = distSqXZ(loc, anchor);
+  if (state.sniffRadius <= state.sniffRadiusTarget + 2 && targetDistSq < SNIFF_REACHED_DIST * SNIFF_REACHED_DIST) {
+    resetSniffOrbit(state, tick, false);
+  }
   dir = applyStormAiBias(dir, mode);
-  speed = SPEED.sniff * nearScale * clamp(tLen / Math.max(1, state.orbitRadius), 0.86, 1.24);
-  desiredY = anchor.y + 12 + flight.vertical * 0.54;
+  speed = SPEED.sniff * nearScale * clamp(0.9 + state.sniffRadius / 140, 0.9, 1.32);
+  desiredY = anchor.y + wobY + flight.vertical * 0.42;
   applyMovement(dragon, state, dir, speed * pauseScale * alertBoost * calmScale, desiredY, ACCEL.sniff, TURN.sniff);
 }
 
@@ -1648,12 +1738,21 @@ system.runInterval(() => {
   const dragons = getManagedStorms();
   if (!dragons.length) {
     stormStates.clear();
+    stormProcessCursor = 0;
     reconcileAwarenessFog([]);
     return;
   }
   const alive = new Set();
   const active = [];
-  for (const dragon of dragons) {
+  for (const dragon of dragons) alive.add(dragon.id);
+  if (stormProcessCursor >= dragons.length) stormProcessCursor = 0;
+  const budget = Math.min(MAX_STORMS_PER_TICK, dragons.length);
+  for (let i = 0; i < budget; i++) {
+    const dragon = dragons[(stormProcessCursor + i) % dragons.length];
+    if (!dragon?.isValid) {
+      stormStates.delete(dragon?.id);
+      continue;
+    }
     alive.add(dragon.id);
     const st = getStormState(dragon);
     const target = resolveStormTarget(dragon, st);
@@ -1662,6 +1761,7 @@ system.runInterval(() => {
       active.push({ dimensionId: dragon.dimension.id, location: dragon.location });
     }
   }
+  stormProcessCursor = (stormProcessCursor + budget) % dragons.length;
   for (const id of stormStates.keys()) if (!alive.has(id)) stormStates.delete(id);
   reconcileAwarenessFog(active);
 }, TICK_INTERVAL);
