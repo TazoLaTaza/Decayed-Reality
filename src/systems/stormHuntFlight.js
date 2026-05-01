@@ -4,8 +4,8 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export const FLIGHT_STYLE_DEFAULTS = {
   motionStyleIntensity: 1,
-  verticalBreathAmp: 2.8,
-  horizontalSwayAmp: 0.24,
+  verticalBreathAmp: 1.8,
+  horizontalSwayAmp: 0.54,
   wobbleSpeed: 0.021,
   randomOffsetStrength: 0.1,
   randomOffsetLerp: 0.06,

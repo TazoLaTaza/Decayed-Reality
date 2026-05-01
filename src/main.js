@@ -32,7 +32,6 @@ import "./systems/distant_head";
 import "./systems/tentacleattacks";
 import "./systems/formidibomb";
 import "./systems/destruction";
-import "./systems/dynamicflight";
 import "./systems/music_themes";
 import "./systems/ambient_storm";
 import "./systems/clusterPull";
@@ -42,7 +41,7 @@ import "./systems/worldTweaks";
 import "./systems/dragonBehavior";
 import "./systems/clusterSpawn";
 import "./systems/stormAI";
-import "./systems/dynamicFlightStorm";
+import "./systems/StormDynamicFlight";
 import "./systems/witherShotEnchantment";
 
 import { fixStormDistance } from "./respawn"
