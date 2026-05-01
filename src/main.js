@@ -42,7 +42,7 @@ import "./systems/dragonBehavior";
 import "./systems/clusterSpawn";
 import "./systems/stormAI";
 import "./systems/StormDynamicFlight";
-import "./systems/witherShotEnchantment";
+//import "./systems/witherShotEnchantment";
 
 import { fixStormDistance } from "./respawn"
 

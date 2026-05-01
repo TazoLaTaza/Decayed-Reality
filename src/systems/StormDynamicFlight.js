@@ -5,7 +5,7 @@ import { Config } from "../customComponents/config.js";
 const DEF={
   enabled:true,
   tickInterval:2,
-  terrainScanInterval:18,
+  terrainScanInterval:30,
   configRefreshInterval:20,
   fallbackRefreshInterval:40,
   cleanupInterval:200,
@@ -32,7 +32,7 @@ const DEF={
   maxFallSpeed:0.115,
   impulseDamping:0.36,
   minDelta:0.08,
-  emergencyTeleportEnabled:true,
+  emergencyTeleportEnabled:false,
   emergencyTeleportDelta:22,
   emergencyTeleportCooldown:80
 };
@@ -263,11 +263,18 @@ function applyFlight(e,s,c,tick){
 
   s.targetY=s.groundY+targetClearance+hoverY;
   const dy=s.targetY-loc.y;
+  const clearance=loc.y-s.groundY;
+  const hardCeiling=targetClearance*5;
 
   let impulse=dy>=0?dy*c.liftStrength:dy*c.dropStrength;
 
   if(s.clearance<c.nearGroundThreshold) impulse+=c.nearGroundLift;
   if((loc.y-s.targetY)>c.lowCeilingThreshold) impulse+=c.lowCeilingLift;
+  if(clearance>hardCeiling){
+    const excess=clearance-hardCeiling;
+    impulse-=clamp(excess*0.012,0,0.18);
+    s.impulseY=lerp(s.impulseY, clamp(impulse,-c.maxFallSpeed,c.maxClimbSpeed), 0.18);
+  }
 
   const maxUp=Math.max(0.001,c.maxClimbSpeed);
   const maxDown=Math.max(0.001,c.maxFallSpeed);
@@ -279,11 +286,6 @@ function applyFlight(e,s,c,tick){
   if(Math.abs(dy)<c.minDelta&&Math.abs(s.impulseY)<0.002&&Math.abs(sideImpulse)<0.002) return;
 
   try{e.applyImpulse({x:sideImpulse,y:s.impulseY,z:0});}catch{}
-
-  if(c.emergencyTeleportEnabled&&Math.abs(dy)>=c.emergencyTeleportDelta&&tick-s.emergencyTick>=c.emergencyTeleportCooldown){
-    s.emergencyTick=tick;
-    try{e.teleport({x:loc.x,y:s.targetY,z:loc.z},{dimension:e.dimension,keepVelocity:true});}catch{}
-  }
 }
 
 function cleanupStates(tick,c,seen){

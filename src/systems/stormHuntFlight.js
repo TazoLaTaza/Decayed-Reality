@@ -3,10 +3,10 @@ const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export const FLIGHT_STYLE_DEFAULTS = {
-  motionStyleIntensity: 1,
-  verticalBreathAmp: 1.8,
-  horizontalSwayAmp: 0.54,
-  wobbleSpeed: 0.021,
+  motionStyleIntensity: 2,
+  verticalBreathAmp: 2.8,
+  horizontalSwayAmp: 0.244,
+  wobbleSpeed: 0.051,
   randomOffsetStrength: 0.1,
   randomOffsetLerp: 0.06,
 };
