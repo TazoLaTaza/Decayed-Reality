@@ -1,5 +1,5 @@
 import { system, world } from "@minecraft/server";
-import { overworld as getOW } from "./core/world.js";
+
 import { cache } from "./systems/cache.js";
 
 const TICK_RATE = 4;
@@ -69,7 +69,8 @@ function processThreat(threat, tick) {
   const fleeDistanceSq = fleeDistance * fleeDistance;
 
   let nearbyMobs = [];
-  try { nearbyMobs = getOW().getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius }); } catch { return; }
+  const dim = threat.entityRef.dimension;
+  try { nearbyMobs = dim.getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius }); } catch { return; }
 
   for (const mob of nearbyMobs) {
     try {
@@ -101,7 +102,7 @@ function processThreat(threat, tick) {
       if (!isFlying && ((tick + hash) % OBSTACLE_CHECK_INTERVAL === 0)) {
         try {
           const fx = mLoc.x + dirx * 0.6, fz = mLoc.z + dirz * 0.6;
-          const front = getOW().getBlock({ x: fx, y: mLoc.y, z: fz });
+          const front = dim.getBlock({ x: fx, y: mLoc.y, z: fz });
           if (front && !NON_SOLID.has(front.typeId)) vertical = 0.5;
         } catch {}
       }

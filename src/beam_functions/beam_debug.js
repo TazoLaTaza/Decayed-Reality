@@ -48,8 +48,16 @@ function cmdAim(e){
 
 system.runInterval(()=>{
   const tick=system.currentTick;
-  for(const did of DIM_IDS){
-    let dim=null;try{dim=world.getDimension(did);}catch{continue;}
+  // Discover loaded dims from players — works with any mod's custom dimensions
+  const seen=new Set();
+  const activeDims=[];
+  try{
+    for(const p of world.getAllPlayers()){
+      try{const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);activeDims.push(d);}}catch{}
+    }
+  }catch{}
+  for(const dim of activeDims){
+    if(!dim) continue;
     let ents=[];try{ents=dim.getEntities({tags:["beam_debug"]});}catch{ents=[];}
     if(!ents?.length) continue;
 

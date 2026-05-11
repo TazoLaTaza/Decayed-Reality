@@ -214,10 +214,22 @@ function collectFallback(tick,c){
   if(tick-fallback.tick<c.fallbackRefreshInterval&&fallback.list.length) return fallback.list;
   fallback.tick=tick;
   const out=[];
-  const dims=["overworld","nether","the_end"];
+  // Discover loaded dimensions dynamically from players — works with any mod's custom dims
+  const seen=new Set();
+  const dims=[];
+  try{
+    for(const p of world.getAllPlayers()){
+      try{const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);}}catch{}
+    }
+  }catch{}
+  // Fallback if no players yet
+  if(!dims.length){
+    for(const id of ["overworld","nether","the_end"]){
+      try{const d=world.getDimension(id);if(d){dims.push(d);}}catch{}
+    }
+  }
   for(let i=0;i<dims.length;i++){
-    let dim;
-    try{dim=world.getDimension(dims[i]);}catch{continue;}
+    const dim=dims[i];
     let dragons=[];
     try{dragons=dim.getEntities({type:"minecraft:ender_dragon"});}catch{dragons=[];}
     for(let j=0;j<dragons.length;j++){

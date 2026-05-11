@@ -148,8 +148,21 @@ function absorbClusters(w){
 
 function fallbackCommanded(){
   const out=[];
-  for(const id of ["overworld","nether","the_end"]){
-    try{out.push(...world.getDimension(id).getEntities({type:"decayed:commanded_wither"}))}catch{}
+  // Discover dims dynamically from players — works with any mod's custom dimensions
+  const seen=new Set();
+  const dims=[];
+  try{
+    for(const p of world.getAllPlayers()){
+      try{const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);}}catch{}
+    }
+  }catch{}
+  if(!dims.length){
+    for(const id of ["overworld","nether","the_end"]){
+      try{const d=world.getDimension(id);if(d) dims.push(d);}catch{}
+    }
+  }
+  for(const dim of dims){
+    try{out.push(...dim.getEntities({type:"decayed:commanded_wither"}))}catch{}
   }
   return out;
 }

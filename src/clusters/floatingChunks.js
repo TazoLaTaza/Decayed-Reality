@@ -2,7 +2,7 @@ import { world, system } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { createDisplayEntity } from "./displayEntity.js";
 import { clusterHierarchy } from "../systems/clusterData.js";
-import { overworld as getOW } from "../core/world.js";
+
 
 // ---- Tuning (kept small to avoid lag spikes) ----
 const SPAWN_RADIUS = 60;
@@ -85,7 +85,7 @@ function isAlive(e) {
 // - 14/15: severed left/right (s_l / s_r)
 function isDragonSpawnerSource(d) {
   if (!isAlive(d)) return false;
-  if ((d.dimension?.id ?? "") !== "minecraft:overworld") return false;
+
   if (!hasFamily(d, "main_wither_storm")) return false;
   if (getSkinId(d) === 2) return false;
 
@@ -96,7 +96,7 @@ function isDragonSpawnerSource(d) {
 
 function isCmdSpawnerSource(c) {
   if (!isAlive(c)) return false;
-  if ((c.dimension?.id ?? "") !== "minecraft:overworld") return false;
+
   // User requirement: only start spawning once mark_variant > 10
   if (getMarkVariant(c) <= 10) return false;
 
@@ -148,11 +148,9 @@ function spawnWaveFor(sources, spec, allow) {
     if (!s?.isValid) continue;
     if (allow && !allow(s)) continue;
 
-    const dim = s.dimension ?? getOW();
+    const dim = s.dimension;
     const center = s.location;
     if (!dim || !center) continue;
-    // Safety: this system steals blocks. Never run outside overworld.
-    if ((dim.id ?? "") !== "minecraft:overworld") continue;
 
     for (let g = 0; g < spec.groups; g++) {
       const bp = pickBlockNear(dim, center);

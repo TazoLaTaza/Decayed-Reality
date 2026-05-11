@@ -46,16 +46,32 @@ export function sbAdd(entity, name, delta) {
 }
 
 // ─── Dimensions ──────────────────────────────────────────
-let _dims = null;
 
-/** Lazily resolve all three dimensions. */
+/**
+ * Returns all loaded dimensions: the three vanilla ones plus any custom
+ * dimensions discovered dynamically from where players currently are.
+ * Works with ANY mod's custom dimensions — no hardcoded custom IDs needed.
+ */
 export function dimensions() {
-  if (!_dims || !_dims.length) {
-    _dims = ["overworld", "nether", "the_end"].map(id => {
-      try { return world.getDimension(id); } catch { return null; }
-    }).filter(Boolean);
+  const seen = new Set();
+  const dims = [];
+  // Always include vanilla three
+  for (const id of ["overworld", "nether", "the_end"]) {
+    try {
+      const d = world.getDimension(id);
+      if (d) { seen.add(d.id); dims.push(d); }
+    } catch {}
   }
-  return _dims;
+  // Discover any custom dimensions dynamically from players
+  try {
+    for (const p of world.getAllPlayers()) {
+      try {
+        const d = p.dimension;
+        if (d && !seen.has(d.id)) { seen.add(d.id); dims.push(d); }
+      } catch {}
+    }
+  } catch {}
+  return dims;
 }
 
 let _ow = null;

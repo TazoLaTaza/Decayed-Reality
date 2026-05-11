@@ -839,58 +839,47 @@ system.runInterval(() => {
   const tick = system.currentTick;
   if (tick % c.aura.tickInterval !== 0) return;
 
-  const dims = ["overworld", "nether", "the_end"];
-  for (const dn of dims) {
-    let dim;
+  // Use cached withers — their .dimension is whatever dim they're in (vanilla or custom)
+  const withers = cache.commandedWithers || [];
+  if (!withers.length) return;
+
+  const famEx = c.aura.excludeFamily;
+
+  for (const w of withers) {
+    if (!w?.isValid) continue;
+
+    // Aura disabled if variant matches
     try {
-      dim = world.getDimension(dn);
-    } catch {
-      continue;
-    }
-    let withers = [];
+      const v = w.getComponent("minecraft:variant")?.value ?? 0;
+      if (c.aura.variantDisable >= 0 && v === c.aura.variantDisable) continue;
+    } catch { }
+
+    // radius scaling by mark_variant (> markStart => +scale each)
+    let radius = c.aura.baseRadius;
     try {
-      withers = dim.getEntities({ type: "decayed:commanded_wither" });
+      const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
+      if (mark > c.aura.markStart)
+        radius *= 1 + (mark - c.aura.markStart) * c.aura.markScale;
+    } catch { }
+
+    // Use the wither's own dimension — works in any dim
+    const dim = w.dimension;
+    let ents = [];
+    try {
+      ents = dim.getEntities({ location: w.location, maxDistance: radius });
     } catch {
-      withers = [];
+      ents = [];
     }
-    if (!withers.length) continue;
 
-    const famEx = c.aura.excludeFamily;
-
-    for (const w of withers) {
-      if (!w?.isValid) continue;
-
-      // Aura disabled if variant matches
+    for (const e of ents) {
+      if (!e?.isValid || e.id === w.id) continue;
+      if (famEx && hasFamily(e, famEx)) continue;
       try {
-        const v = w.getComponent("minecraft:variant")?.value ?? 0;
-        if (c.aura.variantDisable >= 0 && v === c.aura.variantDisable) continue;
+        e.addEffect("wither", c.aura.duration, {
+          amplifier: c.aura.amplifier,
+          showParticles: false,
+        });
       } catch { }
-
-      // radius scaling by mark_variant (> markStart => +scale each)
-      let radius = c.aura.baseRadius;
-      try {
-        const mark = w.getComponent("minecraft:mark_variant")?.value ?? 0;
-        if (mark > c.aura.markStart)
-          radius *= 1 + (mark - c.aura.markStart) * c.aura.markScale;
-      } catch { }
-
-      let ents = [];
-      try {
-        ents = dim.getEntities({ location: w.location, maxDistance: radius });
-      } catch {
-        ents = [];
-      }
-
-      for (const e of ents) {
-        if (!e?.isValid || e.id === w.id) continue;
-        if (famEx && hasFamily(e, famEx)) continue;
-        try {
-          e.addEffect("wither", c.aura.duration, {
-            amplifier: c.aura.amplifier,
-            showParticles: false,
-          });
-        } catch { }
-      }
     }
   }
 }, 5);

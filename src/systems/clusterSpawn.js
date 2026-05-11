@@ -1,7 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { clusterHierarchy } from "./clusterData.js";
 import { cache } from "./cache.js";
-import { overworld as getOW } from "../core/world.js";
+
 const GROUP_BASE_CHANCE = 0.20;
 const GROUP_DRAGON_BONUS = 0.12;
 const GROUP_MARK_START = 15;
@@ -88,8 +88,8 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     const secondPos = { x: pos.x + 1, y: pos.y - 2, z: pos.z - 1 };
 
     let firstBlock = null, secondBlock = null;
-    try { firstBlock = getOW().getBlock(firstPos); } catch {}
-    try { secondBlock = getOW().getBlock(secondPos); } catch {}
+    try { firstBlock = entity.dimension.getBlock(firstPos); } catch {}
+    try { secondBlock = entity.dimension.getBlock(secondPos); } catch {}
 
     let mainId = null, offId = null;
     if (firstBlock && !IGNORED_BLOCKS.has(firstBlock.typeId)) {

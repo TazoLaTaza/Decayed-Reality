@@ -2,7 +2,7 @@
 // Leaders use applyImpulse; children stay glued to leader+offset.
 
 import { system, world } from "@minecraft/server";
-import { overworld as getOW } from "../core/world.js";
+import { dimensions as getDimensions } from "../core/world.js";
 import { cache } from "./cache";
 import { clusterHierarchy } from "./clusterData.js";
 
@@ -141,17 +141,18 @@ function getVortexSources(storms, commanded, heads) {
 
 const stMap = new WeakMap(); // per cluster state: { near, must, vy }
 
-// Cache clusters
+// Cache clusters — scan all loaded dimensions, not just overworld
 system.runInterval(() => {
-  const dim = getOW() ?? world.getDimension("overworld");
-  try { cache.shakingClusters = dim.getEntities({ type: "decayed:cluster" }); }
-  catch { cache.shakingClusters = []; }
+  const dims = getDimensions();
+  const all = [];
+  for (const dim of dims) {
+    try { all.push(...dim.getEntities({ type: "decayed:cluster" })); } catch {}
+  }
+  cache.shakingClusters = all;
 }, CFG.CLUSTER_CACHE_EVERY);
 
 // Vortex
 system.runInterval(() => {
-  const dim = getOW() ?? world.getDimension("overworld");
-  if (!dim) return;
 
   // OPTIMIZATION: Use centralized cache instead of API calls
   const storms = (cache.dragons || []).filter(d => {
@@ -208,7 +209,7 @@ system.runInterval(() => {
           
           let items = [];
           try {
-              items = dim.getEntities({ 
+              items = src.entity.dimension.getEntities({ 
                   type: "minecraft:item", 
                   location: src.loc, 
                   maxDistance: 80 
@@ -272,7 +273,7 @@ system.runInterval(() => {
             {
             let tx=l.x+o.x,ty=l.y+o.y,tz=l.z+o.z;
             for(let i=0;i<(CFG.UNSTUCK_SCAN|0);i++){
-              if(!isSolidAt(dim,{x:tx,y:ty+0.2,z:tz})) break;
+              if(!isSolidAt(c.dimension,{x:tx,y:ty+0.2,z:tz})) break;
               ty+=1;
             }
             c.teleport({ x: tx, y: ty, z: tz }, { keepVelocity: false });
@@ -335,7 +336,7 @@ system.runInterval(() => {
         }
       } catch {}
 
-  imp=avoidBlocks(dim,c,p,imp,full,dist,count>40);
+  imp=avoidBlocks(c.dimension,c,p,imp,full,dist,count>40);
     try { c.applyImpulse(imp); } catch {}
       continue;
     }
