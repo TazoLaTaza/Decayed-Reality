@@ -9,31 +9,7 @@
 					"scale": 0
 				},
 				"debris_rings": {
-					"position": {
-						"249.7083": {
-							"pre": [0, 0, 992],
-							"post": [0, 0, 992],
-							"lerp_mode": "catmullrom"
-						},
-						"262.7083": {
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"267.2917": [0, 0, 0]
-					},
-					"scale": {
-						"0.0": [0, 0, 0],
-						"250.5417": {
-							"pre": [0, 0, 0],
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"261.0417": {
-							"post": [1, 1, 1],
-							"lerp_mode": "catmullrom"
-						},
-						"267.7083": [1, 1, 1]
-					}
+					"scale": 1
 				},
 				"debris_blood": {
 					"scale": {
@@ -41,34 +17,7 @@
 						"244.4167": [0, 0, 0]
 					}
 				},
-				"secundary_debris": {
-					"scale": {
-						"0.0": [0, 0, 0],
-						"254.7917": {
-							"pre": [0, 0, 0],
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"262.7917": {
-							"post": [1, 1, 1],
-							"lerp_mode": "catmullrom"
-						},
-						"268.6667": [1, 1, 1]
-					}
-				},
 				"devour_phase3": {
-					"scale": 0
-				},
-				"debris_aroundE": {
-					"scale": 0
-				},
-				"debris_aroundC": {
-					"scale": 0
-				},
-				"debris_aroundB": {
-					"scale": 0
-				},
-				"debris_aroundA": {
 					"scale": 0
 				},
 				"devour_phase4": {
@@ -88,6 +37,30 @@
 				},
 				"debris_aroundG": {
 					"scale": 0
+				},
+				"devour_phase1": {
+					"scale": 1
+				},
+				"extra_mass": {
+					"scale": 1
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 753]
+				},
+				"debris_ringA": {
+					"position": [0, 0, 199]
+				},
+				"debris_ringB": {
+					"position": [0, 0, -95]
+				},
+				"debris_ring_bottom": {
+					"scale": 0
+				},
+				"cluster_rings": {
+					"scale": 0
 				}
 			}
 		},
@@ -102,7 +75,7 @@
 					"position": [-225, -388, 0]
 				},
 				"devour_phase1": {
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase2": {
 					"scale": 1
@@ -142,6 +115,30 @@
 				},
 				"debris_aroundG": {
 					"scale": 0
+				},
+				"extra_mass": {
+					"scale": 1
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"debris_rings": {
+					"scale": 1
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 753]
+				},
+				"debris_ringA": {
+					"position": [0, 0, 199]
+				},
+				"debris_ringB": {
+					"position": [0, 0, -95]
+				},
+				"debris_ring_bottom": {
+					"scale": 0
+				},
+				"cluster_rings": {
+					"scale": 0
 				}
 			}
 		},
@@ -158,10 +155,10 @@
 					"position": [-173, -163, -365]
 				},
 				"devour_phase1": {
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase2": {
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase3": {
 					"scale": 1
@@ -194,6 +191,30 @@
 					"scale": 0
 				},
 				"debris_aroundG": {
+					"scale": 0
+				},
+				"extra_mass": {
+					"scale": 1
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"debris_rings": {
+					"scale": 1
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 585]
+				},
+				"debris_ringA": {
+					"position": [0, 0, 199]
+				},
+				"debris_ringB": {
+					"position": [0, 0, -95]
+				},
+				"debris_ring_bottom": {
+					"scale": 0
+				},
+				"cluster_rings": {
 					"scale": 0
 				}
 			}
@@ -220,13 +241,13 @@
 					"position": [149, -279, 67]
 				},
 				"devour_phase1": {
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase2": {
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase3": {
-					"scale": 1
+					"scale": 0
 				},
 				"debris_aroundE": {
 					"position": [44, 0, 0]
@@ -257,6 +278,30 @@
 				},
 				"debris_aroundG": {
 					"scale": 0
+				},
+				"extra_mass": {
+					"scale": 0
+				},
+				"devour_phase0": {
+					"scale": 1
+				},
+				"debris_rings": {
+					"scale": 1
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 371]
+				},
+				"debris_ringA": {
+					"position": [0, 0, 199]
+				},
+				"debris_ringB": {
+					"position": [0, 0, -95]
+				},
+				"debris_ring_bottom": {
+					"scale": 0
+				},
+				"cluster_rings": {
+					"scale": 0
 				}
 			}
 		},
@@ -264,7 +309,7 @@
 			"loop": true,
 			"bones": {
 				"cluster_rings": {
-					"scale": 1.1
+					"scale": 0
 				},
 				"small_cluster_ringB": {
 					"position": [0, -149, 0]
@@ -291,13 +336,13 @@
 					"position": [149, -279, 67]
 				},
 				"devour_phase1": {
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase2": {
 					"scale": 0
 				},
 				"devour_phase3": {
-					"scale": 1
+					"scale": 0
 				},
 				"debris_aroundE": {
 					"position": [44, 0, 0]
@@ -312,8 +357,7 @@
 					"position": [0, 250, 0]
 				},
 				"devour_phase4": {
-					"position": [114, 0, 0],
-					"scale": 1
+					"scale": 0
 				},
 				"debris_aroundF": {
 					"scale": 0
@@ -326,6 +370,21 @@
 				},
 				"debris_aroundG": {
 					"scale": 0
+				},
+				"devour_phase5": {
+					"scale": 1
+				},
+				"extra_mass": {
+					"scale": 0
+				},
+				"devour_phase0": {
+					"scale": 1
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 222]
+				},
+				"debris_blood": {
+					"scale": 0
 				}
 			}
 		},
@@ -334,7 +393,7 @@
 			"bones": {
 				"cluster_rings": {
 					"position": [0, 0, 73],
-					"scale": 1.2
+					"scale": 0
 				},
 				"small_cluster_ringB": {
 					"position": [-178, -356, 0]
@@ -361,13 +420,13 @@
 					"position": [149, -279, 67]
 				},
 				"devour_phase1": {
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase2": {
 					"scale": 0
 				},
 				"devour_phase3": {
-					"scale": 1
+					"scale": 0
 				},
 				"top_debris": {
 					"position": [0, 0, -96]
@@ -385,8 +444,7 @@
 					"position": [0, 250, 0]
 				},
 				"devour_phase4": {
-					"position": [114, 0, 0],
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase7": {
 					"scale": 0
@@ -396,6 +454,21 @@
 				},
 				"acurrate_growth2": {
 					"position": [0, 0, 117]
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 1
+				},
+				"extra_mass": {
+					"scale": 0
+				},
+				"devour_phase0": {
+					"scale": 1
+				},
+				"debris_blood": {
+					"scale": 0
 				}
 			}
 		},
@@ -404,7 +477,7 @@
 			"bones": {
 				"cluster_rings": {
 					"position": [0, 0, 73],
-					"scale": 1.2
+					"scale": 0
 				},
 				"small_cluster_ringB": {
 					"position": [-178, -356, 0]
@@ -431,14 +504,13 @@
 					"position": [149, -279, 67]
 				},
 				"devour_phase1": {
-					"scale": 1
+					"scale": 0
 				},
 				"devour_phase2": {
 					"scale": 0
 				},
 				"devour_phase3": {
-					"position": [0, -172, 0],
-					"scale": [1, 1.3475, 1.7]
+					"scale": 0
 				},
 				"top_debris": {
 					"position": [0, 326, -96]
@@ -456,11 +528,28 @@
 					"position": [0, 250, 0]
 				},
 				"devour_phase4": {
-					"position": [114, 0, 0],
-					"scale": 1
+					"scale": 0
 				},
 				"debris_aroundG": {
 					"position": [-976, 0, 0]
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 1
+				},
+				"extra_mass": {
+					"scale": 0
+				},
+				"devour_phase0": {
+					"scale": 1
+				},
+				"debris_blood": {
+					"scale": 0
 				}
 			}
 		},
