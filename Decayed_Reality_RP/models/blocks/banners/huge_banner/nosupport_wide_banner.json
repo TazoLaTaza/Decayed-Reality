@@ -1,114 +1,114 @@
 {
-	"format_version": "1.12.0",
-	"minecraft:geometry": [
-		{
-			"description": {
-				"identifier": "geometry.wide_banner_nosupport",
-				"texture_width": 96,
-				"texture_height": 96,
-				"visible_bounds_width": 5,
-				"visible_bounds_height": 14,
-				"visible_bounds_offset": [
-					0,
-					-3,
-					0
-				]
-			},
-			"bones": [
-				{
-					"name": "bone",
-					"pivot": [
-						0,
-						0,
-						1
-					]
-				},
-				{
-					"name": "bb_main2",
-					"parent": "bone",
-					"pivot": [
-						0,
-						0,
-						1
-					],
-					"cubes": [
-						{
-							"origin": [
-								-10,
-								0,
-								7
-							],
-							"size": [
-								30,
-								16,
-								1
-							],
-							"uv": {
-								"north": {
-									"uv": [
-										0,
-										0
-									],
-									"uv_size": [
-										72.5,
-										36.5
-									]
-								},
-								"east": {
-									"uv": [
-										0,
-										0
-									],
-									"uv_size": [
-										2.5,
-										36.5
-									]
-								},
-								"south": {
-									"uv": [
-										0,
-										0
-									],
-									"uv_size": [
-										72.5,
-										36.5
-									]
-								},
-								"west": {
-									"uv": [
-										70,
-										0
-									],
-									"uv_size": [
-										2.5,
-										36.5
-									]
-								},
-								"up": {
-									"uv": [
-										72.5,
-										2.5
-									],
-									"uv_size": [
-										-72.5,
-										-2.5
-									]
-								},
-								"down": {
-									"uv": [
-										72.5,
-										36.5
-									],
-									"uv_size": [
-										-72.5,
-										-2.5
-									]
-								}
-							}
-						}
-					]
-				}
-			]
-		}
-	]
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.wide_banner_nosupport",
+        "texture_width": 96,
+        "texture_height": 96,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 14,
+        "visible_bounds_offset": [
+          0,
+          -3,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "bone",
+          "pivot": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "bb_main2",
+          "parent": "bone",
+          "pivot": [
+            0,
+            0,
+            1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -9.99,
+                0,
+                6.993
+              ],
+              "size": [
+                29.97,
+                15.984,
+                0.999
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    72.5,
+                    36.5
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2.5,
+                    36.5
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    72.5,
+                    36.5
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    70,
+                    0
+                  ],
+                  "uv_size": [
+                    2.5,
+                    36.5
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    72.5,
+                    2.5
+                  ],
+                  "uv_size": [
+                    -72.5,
+                    -2.5
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    72.5,
+                    36.5
+                  ],
+                  "uv_size": [
+                    -72.5,
+                    -2.5
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

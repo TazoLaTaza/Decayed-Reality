@@ -1,5 +1,5 @@
 import { world, system } from "@minecraft/server";
-import { enchantmentManager } from "mirage-framework/template/enchantment/EnchantmentLib";
+import { enchantmentManager } from "../EnchantmentLib";
 
 // Register the enchantment
 enchantmentManager.register("decayed:wither_shot", {

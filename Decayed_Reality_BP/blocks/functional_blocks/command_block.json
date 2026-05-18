@@ -9,7 +9,6 @@
 		},
 		"components": {
 			"minecraft:custom_components": [
-				"decayed:command_block",
 				"decayed:explosive_destroy"
 			],
 			"minecraft:tick": {

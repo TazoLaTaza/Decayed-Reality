@@ -39,11 +39,11 @@
 						"0.8333": {
 							"pre": [0.9, 0.9, 0],
 							"post": [0.9, 0.9, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.5417": {
 							"post": [1, 1, 1],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"2.2917": [1, 1, 1]
 					}
@@ -190,11 +190,11 @@
 					"rotation": {
 						"0.0": {
 							"post": [-72.5, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.875": {
 							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"2.9583": [0, 0, 0]
 					}
@@ -204,15 +204,15 @@
 						"0.0417": {
 							"pre": [-7.42548, 0.91012, 7.44503],
 							"post": [-7.42548, 0.91012, 7.44503],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.0833": {
 							"post": [-24.34463, -1.64021, -10.83973],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.9167": {
 							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"3.0": [0, 0, 0]
 					},
@@ -236,11 +236,11 @@
 					"rotation": {
 						"0.0": {
 							"post": [-67.5, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.875": {
 							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"2.9583": [0, 0, 0]
 					}
@@ -250,19 +250,19 @@
 						"0.0417": {
 							"pre": [-7.42548, -0.91012, -7.44503],
 							"post": [-7.42548, -0.91012, -7.44503],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.0833": {
 							"post": [-24.34463, 1.64021, 10.83973],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.5417": {
 							"post": [-6.25084, 2.26944, 14.02167],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.9167": {
 							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"3.0": [0, 0, 0]
 					}

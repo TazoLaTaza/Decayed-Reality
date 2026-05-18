@@ -16,11 +16,11 @@
 						"0.6": {
 							"pre": [0, 0, 0],
 							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"0.9": {
 							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						}
 					}
 				}
@@ -51,15 +51,15 @@
 					"position": {
 						"0.0": {
 							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"0.375": {
 							"post": [0, 13, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"3.25": {
 							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"4.2917": [0, 0, 0],
 						"17.0833": [0, 7, 0]
