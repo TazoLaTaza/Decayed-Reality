@@ -286,30 +286,14 @@
 					"blend_transition": 0.5,
 					"transitions": [
 						{
-							"eat1": "math.random_integer(0,1)==0&&query.is_using_item"
-						},
-						{
-							"eat2": "math.random_integer(0,1)==1&&query.is_using_item"
+							"eat2": "query.is_using_item"
 						},
 						{
 							"locomotion": "!query.is_using_item"
 						}
 					]
 				},
-				"eat1": {
-					"animations": [
-						"human_eat1"
-					],
-					"blend_transition": 0.3,
-					"transitions": [
-						{
-							"eat_select": "query.is_using_item"
-						},
-						{
-							"locomotion": "!query.is_using_item"
-						}
-					]
-				},
+
 				"eat2": {
 					"animations": [
 						"human_eat2"

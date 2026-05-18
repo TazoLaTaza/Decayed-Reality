@@ -151,7 +151,7 @@
 				"human_jump": "animation.human_jump",
 				"human_land": "animation.human_land",
 				"human_scared": "animation.human.scared",
-				"human_eat1": "animation.human.eat",
+
 				"human_eat2": "animation.human.eat2",
 				"human_blink": "animation.human_blink",
 				"human_idle1": "animation.human.idle_anim_1",

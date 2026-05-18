@@ -11,7 +11,8 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "esbuild": "^0.27.3"
+    "esbuild": "^0.27.3",
+    "prismarine-nbt": "^2.8.0"
   },
   "dependencies": {
     "mirage-framework": "file:../mirage-framework"

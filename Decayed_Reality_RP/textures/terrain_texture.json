@@ -41,862 +41,862 @@
 			"textures": "textures/blocks/withered_wood"
 		},
 		"withered_log": {
-			"textures": ["textures/blocks/decayed_blocks/withered_log"]
+			"textures": "textures/blocks/decayed_blocks/withered_log"
 		},
 		"decayed_banners_tall_banner_4": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_4"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_4"
 		},
 		"decayed_banners_tall_banner_1": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_1"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_1"
 		},
 		"decayed_banners_tall_banner_2": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_2"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_2"
 		},
 		"decayed_banners_tall_banner_6": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_6"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_6"
 		},
 		"decayed_banners_tall_banner_7": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_7"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_7"
 		},
 		"decayed_banners_tall_banner_5": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_5"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_5"
 		},
 		"decayed_banners_tall_banner_3": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_3"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_3"
 		},
 		"decayed_banners_smalll_banner_1": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_1"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_1"
 		},
 		"decayed_banners_tall_banner_8": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_8"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_8"
 		},
 		"decayed_banners_tall_banner_10": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_10"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_10"
 		},
 		"decayed_banners_tall_banner_15": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_15"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_15"
 		},
 		"decayed_banners_tall_banner_16": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_16"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_16"
 		},
 		"decayed_banners_tall_banner_12": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_12"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_12"
 		},
 		"decayed_banners_tall_banner_9": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_9"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_9"
 		},
 		"decayed_banners_tall_banner_13": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_13"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_13"
 		},
 		"decayed_banners_tall_banner_14": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_14"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_14"
 		},
 		"decayed_banners_tall_banner_18": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_18"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_18"
 		},
 		"decayed_banners_tall_banner_19": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_19"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_19"
 		},
 		"decayed_banners_tall_banner_21": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_21"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_21"
 		},
 		"decayed_banners_tall_banner_17": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_17"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_17"
 		},
 		"decayed_banners_tall_banner_22": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_22"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_22"
 		},
 		"decayed_banners_tall_banner_20": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_20"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_20"
 		},
 		"decayed_banners_tall_banner_24": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_24"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_24"
 		},
 		"decayed_banners_tall_banner_23": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_23"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_23"
 		},
 		"decayed_banners_tall_banner_25": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_25"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_25"
 		},
 		"decayed_banners_tall_banner_27": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_27"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_27"
 		},
 		"decayed_banners_tall_banner_31": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_31"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_31"
 		},
 		"decayed_banners_tall_banner_28": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_28"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_28"
 		},
 		"decayed_banners_tall_banner_26": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_26"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_26"
 		},
 		"decayed_banners_tall_banner_30": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_30"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_30"
 		},
 		"decayed_banners_tall_banner_29": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_29"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_29"
 		},
 		"decayed_banners_tall_banner_32": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_32"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_32"
 		},
 		"decayed_banners_tall_banner_35": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_35"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_35"
 		},
 		"decayed_banners_tall_banner_34": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_34"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_34"
 		},
 		"decayed_banners_tall_banner_36": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_36"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_36"
 		},
 		"decayed_banners_tall_banner_40": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_40"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_40"
 		},
 		"decayed_banners_tall_banner_33": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_33"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_33"
 		},
 		"decayed_banners_tall_banner_38": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_38"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_38"
 		},
 		"decayed_banners_tall_banner_37": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_37"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_37"
 		},
 		"decayed_banners_tall_banner_39": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_39"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_39"
 		},
 		"decayed_banners_tall_banner_41": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_41"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_41"
 		},
 		"decayed_banners_tall_banner_42": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_42"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_42"
 		},
 		"decayed_banners_tall_banner_43": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_43"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_43"
 		},
 		"decayed_banners_tall_banner_44": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_44"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_44"
 		},
 		"decayed_banners_tall_banner_45": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_45"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_45"
 		},
 		"decayed_banners_tall_banner_46": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_46"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_46"
 		},
 		"decayed_banners_huge_banner_1": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_1"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_1"
 		},
 		"decayed_banners_tall_banner_47": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_47"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_47"
 		},
 		"decayed_banners_tall_banner_51": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_51"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_51"
 		},
 		"decayed_banners_tall_banner_50": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_50"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_50"
 		},
 		"decayed_banners_tall_banner_53": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_53"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_53"
 		},
 		"decayed_banners_tall_banner_49": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_49"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_49"
 		},
 		"decayed_banners_tall_banner_55": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_55"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_55"
 		},
 		"decayed_banners_tall_banner_48": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_48"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_48"
 		},
 		"decayed_banners_tall_banner_52": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_52"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_52"
 		},
 		"decayed_banners_tall_banner_54": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_54"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_54"
 		},
 		"decayed_banners_tall_banner_56": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_56"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_56"
 		},
 		"decayed_banners_tall_banner_58": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_58"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_58"
 		},
 		"decayed_banners_tall_banner_61": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_61"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_61"
 		},
 		"decayed_banners_tall_banner_59": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_59"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_59"
 		},
 		"decayed_banners_tall_banner_63": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_63"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_63"
 		},
 		"decayed_banners_tall_banner_57": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_57"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_57"
 		},
 		"decayed_banners_tall_banner_62": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_62"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_62"
 		},
 		"decayed_banners_tall_banner_60": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_60"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_60"
 		},
 		"decayed_banners_tall_banner_65": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_65"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_65"
 		},
 		"decayed_banners_tall_banner_67": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_67"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_67"
 		},
 		"decayed_banners_tall_banner_66": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_66"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_66"
 		},
 		"decayed_banners_tall_banner_68": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_68"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_68"
 		},
 		"decayed_banners_tall_banner_69": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_69"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_69"
 		},
 		"decayed_banners_tall_banner_71": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_71"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_71"
 		},
 		"decayed_banners_tall_banner_64": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_64"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_64"
 		},
 		"decayed_banners_tall_banner_72": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_72"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_72"
 		},
 		"decayed_banners_tall_banner_74": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_74"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_74"
 		},
 		"decayed_banners_tall_banner_78": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_78"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_78"
 		},
 		"decayed_banners_tall_banner_75": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_75"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_75"
 		},
 		"decayed_banners_tall_banner_79": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_79"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_79"
 		},
 		"decayed_banners_tall_banner_77": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_77"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_77"
 		},
 		"decayed_banners_tall_banner_73": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_73"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_73"
 		},
 		"decayed_banners_tall_banner_76": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_76"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_76"
 		},
 		"decayed_banners_tall_banner_80": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_80"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_80"
 		},
 		"decayed_banners_tall_banner_81": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_81"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_81"
 		},
 		"decayed_banners_tall_banner_82": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_82"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_82"
 		},
 		"decayed_banners_tall_banner_83": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_83"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_83"
 		},
 		"decayed_banners_tall_banner_84": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_84"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_84"
 		},
 		"decayed_banners_tall_banner_87": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_87"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_87"
 		},
 		"decayed_banners_tall_banner_88": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_88"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_88"
 		},
 		"decayed_banners_tall_banner_86": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_86"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_86"
 		},
 		"decayed_banners_tall_banner_85": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_85"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_85"
 		},
 		"decayed_banners_tall_banner_94": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_94"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_94"
 		},
 		"decayed_banners_tall_banner_92": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_92"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_92"
 		},
 		"decayed_banners_tall_banner_90": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_90"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_90"
 		},
 		"decayed_banners_tall_banner_89": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_89"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_89"
 		},
 		"decayed_banners_tall_banner_93": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_93"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_93"
 		},
 		"decayed_banners_tall_banner_96": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_96"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_96"
 		},
 		"decayed_banners_tall_banner_91": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_91"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_91"
 		},
 		"decayed_banners_tall_banner_95": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_95"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_95"
 		},
 		"decayed_banners_tall_banner_99": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_99"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_99"
 		},
 		"decayed_banners_tall_banner_100": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_100"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_100"
 		},
 		"decayed_banners_tall_banner_97": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_97"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_97"
 		},
 		"decayed_banners_tall_banner_98": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_98"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_98"
 		},
 		"decayed_banners_tall_banner_104": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_104"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_104"
 		},
 		"decayed_banners_tall_banner_101": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_101"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_101"
 		},
 		"decayed_banners_tall_banner_102": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_102"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_102"
 		},
 		"decayed_banners_tall_banner_103": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_103"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_103"
 		},
 		"decayed_banners_tall_banner_108": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_108"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_108"
 		},
 		"decayed_banners_tall_banner_109": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_108"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_108"
 		},
 		"decayed_banners_tall_banner_70": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_113"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_113"
 		},
 		"decayed_banners_tall_banner_113": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_113"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_113"
 		},
 		"decayed_banners_tall_banner_11": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_113"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_113"
 		},
 		"decayed_banners_tall_banner_106": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_106"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_106"
 		},
 		"decayed_banners_tall_banner_105": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_105"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_105"
 		},
 		"decayed_banners_tall_banner_110": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_110"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_110"
 		},
 		"decayed_banners_tall_banner_107": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_107"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_107"
 		},
 		"decayed_banners_tall_banner_111": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_111"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_111"
 		},
 		"decayed_banners_tall_banner_114": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_114"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_114"
 		},
 		"decayed_banners_tall_banner_115": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_115"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_115"
 		},
 		"decayed_banners_tall_banner_116": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_116"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_116"
 		},
 		"decayed_banners_tall_banner_112": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_112"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_112"
 		},
 		"decayed_banners_wide_banner_1": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_1"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_1"
 		},
 		"decayed_banners_tall_banner_118": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_118"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_118"
 		},
 		"decayed_banners_tall_banner_119": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_119"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_119"
 		},
 		"decayed_banners_tall_banner_117": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_117"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_117"
 		},
 		"decayed_banners_tall_banner_120": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_120"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_120"
 		},
 		"decayed_banners_tall_banner_121": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_121"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_121"
 		},
 		"decayed_banners_tall_banner_122": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_122"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_122"
 		},
 		"decayed_banners_tall_banner_124": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_124"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_124"
 		},
 		"decayed_banners_tall_banner_125": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_125"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_125"
 		},
 		"decayed_banners_tall_banner_126": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_126"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_126"
 		},
 		"decayed_banners_tall_banner_127": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_127"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_127"
 		},
 		"decayed_banners_tall_banner_128": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_128"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_128"
 		},
 		"decayed_banners_tall_banner_123": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_123"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_123"
 		},
 		"decayed_banners_tall_banner_132": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_132"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_132"
 		},
 		"decayed_banners_tall_banner_131": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_131"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_131"
 		},
 		"decayed_banners_tall_banner_130": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_130"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_130"
 		},
 		"decayed_banners_tall_banner_133": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_133"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_133"
 		},
 		"decayed_banners_tall_banner_129": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_129"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_129"
 		},
 		"decayed_banners_tall_banner_134": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_134"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_134"
 		},
 		"decayed_banners_tall_banner_136": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_136"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_136"
 		},
 		"decayed_banners_tall_banner_135": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_135"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_135"
 		},
 		"decayed_banners_smalll_banner_2": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_2"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_2"
 		},
 		"decayed_banners_smalll_banner_4": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_4"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_4"
 		},
 		"decayed_banners_smalll_banner_3": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_3"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_3"
 		},
 		"decayed_banners_smalll_banner_8": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_8"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_8"
 		},
 		"decayed_banners_smalll_banner_5": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_5"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_5"
 		},
 		"decayed_banners_smalll_banner_7": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_7"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_7"
 		},
 		"decayed_banners_smalll_banner_9": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_9"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_9"
 		},
 		"decayed_banners_smalll_banner_6": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_6"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_6"
 		},
 		"decayed_banners_smalll_banner_10": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_10"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_10"
 		},
 		"decayed_banners_smalll_banner_11": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_11"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_11"
 		},
 		"decayed_banners_smalll_banner_12": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_12"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_12"
 		},
 		"decayed_banners_smalll_banner_14": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_14"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_14"
 		},
 		"decayed_banners_smalll_banner_16": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_16"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_16"
 		},
 		"decayed_banners_smalll_banner_15": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_15"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_15"
 		},
 		"decayed_banners_smalll_banner_13": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_13"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_13"
 		},
 		"decayed_banners_tall_banner_137": {
-			"textures": ["textures/blocks/banners/decayed_banners_tall_banner_137"]
+			"textures": "textures/blocks/banners/decayed_banners_tall_banner_137"
 		},
 		"decayed_banners_smalll_banner_17": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_17"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_17"
 		},
 		"decayed_banners_smalll_banner_19": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_19"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_19"
 		},
 		"decayed_banners_smalll_banner_22": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_22"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_22"
 		},
 		"decayed_banners_smalll_banner_23": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_23"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_23"
 		},
 		"decayed_banners_smalll_banner_20": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_20"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_20"
 		},
 		"decayed_banners_smalll_banner_24": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_24"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_24"
 		},
 		"decayed_banners_smalll_banner_21": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_21"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_21"
 		},
 		"decayed_banners_smalll_banner_18": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_18"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_18"
 		},
 		"decayed_banners_smalll_banner_28": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_28"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_28"
 		},
 		"decayed_banners_smalll_banner_30": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_30"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_30"
 		},
 		"decayed_banners_smalll_banner_26": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_26"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_26"
 		},
 		"decayed_banners_smalll_banner_31": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_31"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_31"
 		},
 		"decayed_banners_smalll_banner_27": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_27"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_27"
 		},
 		"decayed_banners_smalll_banner_25": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_25"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_25"
 		},
 		"decayed_banners_smalll_banner_29": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_29"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_29"
 		},
 		"decayed_banners_smalll_banner_32": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_32"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_32"
 		},
 		"decayed_banners_huge_banner_32": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_29"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_29"
 		},
 		"decayed_banners_smalll_banner_35": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_35"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_35"
 		},
 		"decayed_banners_smalll_banner_36": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_36"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_36"
 		},
 		"decayed_banners_smalll_banner_34": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_34"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_34"
 		},
 		"decayed_banners_smalll_banner_37": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_37"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_37"
 		},
 		"decayed_banners_smalll_banner_33": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_33"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_33"
 		},
 		"decayed_banners_smalll_banner_39": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_39"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_39"
 		},
 		"decayed_banners_smalll_banner_40": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_40"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_40"
 		},
 		"decayed_banners_smalll_banner_38": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_38"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_38"
 		},
 		"decayed_banners_smalll_banner_45": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_45"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_45"
 		},
 		"decayed_banners_smalll_banner_48": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_48"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_48"
 		},
 		"decayed_banners_smalll_banner_41": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_41"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_41"
 		},
 		"decayed_banners_smalll_banner_44": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_44"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_44"
 		},
 		"decayed_banners_smalll_banner_47": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_47"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_47"
 		},
 		"decayed_banners_smalll_banner_42": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_42"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_42"
 		},
 		"decayed_banners_smalll_banner_43": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_43"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_43"
 		},
 		"decayed_banners_smalll_banner_46": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_46"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_46"
 		},
 		"decayed_banners_smalll_banner_51": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_51"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_51"
 		},
 		"decayed_banners_smalll_banner_49": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_49"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_49"
 		},
 		"decayed_banners_smalll_banner_53": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_53"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_53"
 		},
 		"decayed_banners_smalll_banner_52": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_52"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_52"
 		},
 		"decayed_banners_smalll_banner_55": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_55"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_55"
 		},
 		"decayed_banners_smalll_banner_56": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_56"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_56"
 		},
 		"decayed_banners_smalll_banner_50": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_50"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_50"
 		},
 		"decayed_banners_smalll_banner_54": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_54"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_54"
 		},
 		"decayed_banners_smalll_banner_57": {
-			"textures": ["textures/blocks/banners/decayed_banners_smalll_banner_57"]
+			"textures": "textures/blocks/banners/decayed_banners_smalll_banner_57"
 		},
 		"decayed_banners_wide_banner_4": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_4"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_4"
 		},
 		"decayed_banners_wide_banner_6": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_6"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_6"
 		},
 		"decayed_banners_wide_banner_8": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_8"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_8"
 		},
 		"decayed_banners_wide_banner_5": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_5"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_5"
 		},
 		"decayed_banners_wide_banner_2": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_2"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_2"
 		},
 		"decayed_banners_wide_banner_7": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_7"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_7"
 		},
 		"decayed_banners_wide_banner_3": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_3"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_3"
 		},
 		"decayed_banners_wide_banner_13": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_13"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_13"
 		},
 		"decayed_banners_wide_banner_9": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_9"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_9"
 		},
 		"decayed_banners_wide_banner_11": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_11"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_11"
 		},
 		"decayed_banners_wide_banner_16": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_16"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_16"
 		},
 		"decayed_banners_wide_banner_10": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_10"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_10"
 		},
 		"decayed_banners_wide_banner_12": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_12"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_12"
 		},
 		"decayed_banners_wide_banner_14": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_14"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_14"
 		},
 		"decayed_banners_wide_banner_15": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_15"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_15"
 		},
 		"decayed_banners_wide_banner_19": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_19"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_19"
 		},
 		"decayed_banners_wide_banner_20": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_20"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_20"
 		},
 		"decayed_banners_wide_banner_17": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_17"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_17"
 		},
 		"decayed_banners_wide_banner_18": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_18"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_18"
 		},
 		"decayed_banners_wide_banner_22": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_22"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_22"
 		},
 		"decayed_banners_wide_banner_21": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_21"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_21"
 		},
 		"decayed_banners_wide_banner_23": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_23"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_23"
 		},
 		"decayed_banners_wide_banner_24": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_24"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_24"
 		},
 		"decayed_banners_wide_banner_27": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_27"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_27"
 		},
 		"decayed_banners_wide_banner_25": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_25"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_25"
 		},
 		"decayed_banners_huge_banner_3": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_3"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_3"
 		},
 		"decayed_banners_wide_banner_29": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_29"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_29"
 		},
 		"decayed_banners_wide_banner_28": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_28"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_28"
 		},
 		"decayed_banners_wide_banner_26": {
-			"textures": ["textures/blocks/banners/decayed_banners_wide_banner_26"]
+			"textures": "textures/blocks/banners/decayed_banners_wide_banner_26"
 		},
 		"decayed_banners_huge_banner_2": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_2"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_2"
 		},
 		"decayed_banners_huge_banner_4": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_4"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_4"
 		},
 		"decayed_banners_huge_banner_10": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_10"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_10"
 		},
 		"decayed_banners_huge_banner_6": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_6"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_6"
 		},
 		"decayed_banners_huge_banner_12": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_12"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_12"
 		},
 		"decayed_banners_huge_banner_11": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_11"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_11"
 		},
 		"decayed_banners_huge_banner_7": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_7"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_7"
 		},
 		"decayed_banners_huge_banner_8": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_8"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_8"
 		},
 		"decayed_banners_huge_banner_9": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_9"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_9"
 		},
 		"decayed_banners_huge_banner_5": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_5"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_5"
 		},
 		"decayed_banners_huge_banner_13": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_13"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_13"
 		},
 		"decayed_banners_huge_banner_14": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_14"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_14"
 		},
 		"decayed_banners_huge_banner_16": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_16"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_16"
 		},
 		"decayed_banners_huge_banner_19": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_19"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_19"
 		},
 		"decayed_banners_huge_banner_20": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_20"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_20"
 		},
 		"decayed_banners_huge_banner_18": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_18"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_18"
 		},
 		"decayed_banners_huge_banner_15": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_15"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_15"
 		},
 		"decayed_banners_huge_banner_17": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_17"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_17"
 		},
 		"decayed_banners_huge_banner_24": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_24"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_24"
 		},
 		"decayed_banners_huge_banner_26": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_26"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_26"
 		},
 		"decayed_banners_huge_banner_27": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_27"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_27"
 		},
 		"decayed_banners_huge_banner_21": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_21"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_21"
 		},
 		"decayed_banners_huge_banner_28": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_28"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_28"
 		},
 		"decayed_banners_huge_banner_23": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_23"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_23"
 		},
 		"decayed_banners_huge_banner_22": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_22"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_22"
 		},
 		"decayed_banners_huge_banner_25": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_25"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_25"
 		},
 		"decayed_banners_huge_banner_30": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_30"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_30"
 		},
 		"decayed_banners_huge_banner_29": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_29"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_29"
 		},
 		"decayed_banners_huge_banner_34": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_34"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_34"
 		},
 		"decayed_banners_huge_banner_37": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_37"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_37"
 		},
 		"decayed_banners_huge_banner_35": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_35"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_35"
 		},
 		"decayed_banners_huge_banner_31": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_31"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_31"
 		},
 		"decayed_banners_huge_banner_36": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_36"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_36"
 		},
 		"decayed_banners_huge_banner_33": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_33"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_33"
 		},
 		"decayed_banners_huge_banner_39": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_39"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_39"
 		},
 		"decayed_banners_huge_banner_42": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_42"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_42"
 		},
 		"decayed_banners_huge_banner_40": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_40"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_40"
 		},
 		"decayed_banners_huge_banner_43": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_43"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_43"
 		},
 		"decayed_banners_huge_banner_41": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_41"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_41"
 		},
 		"decayed_banners_huge_banner_38": {
-			"textures": ["textures/blocks/banners/decayed_banners_huge_banner_38"]
+			"textures": "textures/blocks/banners/decayed_banners_huge_banner_38"
 		},
 		"decayed_storm_blood": {
-			"textures": ["textures/blocks/decayed_storm_blood"]
+			"textures": "textures/blocks/decayed_storm_blood"
 		},
 		"burned_storm_flesh": {
-			"textures": ["textures/blocks/decayed_burned_storm_flesh"]
+			"textures": "textures/blocks/decayed_burned_storm_flesh"
 		},
 		"decayed_marilla": {
-			"textures": ["textures/blocks/decayed_marilla"]
+			"textures": "textures/blocks/decayed_marilla"
 		},
 		"party_lamp_off": {
-			"textures": ["textures/blocks/decayed_party_lamp_off"]
+			"textures": "textures/blocks/decayed_party_lamp_off"
 		},
 		"party_lamp_on": {
-			"textures": ["textures/blocks/endertown_party_lamp_on"]
+			"textures": "textures/blocks/endertown_party_lamp_on"
 		},
 		"ani_decayed_pulsating_storm_blood": {
-			"textures": ["textures/blocks/decayed_pulsating_storm_blood"]
+			"textures": "textures/blocks/decayed_pulsating_storm_blood"
 		},
 		"floor_confetti_a": {
-			"textures": ["textures/blocks/endertown_floor_confetti_a"]
+			"textures": "textures/blocks/endertown_floor_confetti_a"
 		},
 		"floor_confetti_b": {
-			"textures": ["textures/blocks/endertown_floor_confetti_b"]
+			"textures": "textures/blocks/endertown_floor_confetti_b"
 		},
 		"floor_confetti_c": {
-			"textures": ["textures/blocks/endertown_floor_confetti_c"]
+			"textures": "textures/blocks/endertown_floor_confetti_c"
 		},
 		"newspaper_a": {
-			"textures": ["textures/blocks/endertown_newspaper"]
+			"textures": "textures/blocks/endertown_newspaper"
 		},
 		"newspaper_b": {
-			"textures": ["textures/blocks/endertown_newspaper"]
+			"textures": "textures/blocks/endertown_newspaper"
 		},
 		"newspaper_c": {
-			"textures": ["textures/blocks/endertown_newspaper"]
+			"textures": "textures/blocks/endertown_newspaper"
 		},
 		"newspaper_d": {
-			"textures": ["textures/blocks/endertown_newspaper"]
+			"textures": "textures/blocks/endertown_newspaper"
 		},
 		"newspaper_e": {
-			"textures": ["textures/blocks/endertown_newspaper"]
+			"textures": "textures/blocks/endertown_newspaper"
 		},
 		"newspaper_f": {
-			"textures": ["textures/blocks/endertown_newspaper"]
+			"textures": "textures/blocks/endertown_newspaper"
 		},
 		"missing_poster_a": {
-			"textures": ["textures/blocks/structures/missing_poster_a"]
+			"textures": "textures/blocks/structures/missing_poster_a"
 		},
 		"missing_poster_b": {
-			"textures": ["textures/blocks/structures/missing_poster_b"]
+			"textures": "textures/blocks/structures/missing_poster_b"
 		},
 		"missing_poster_c": {
-			"textures": ["textures/blocks/structures/missing_poster_c"]
+			"textures": "textures/blocks/structures/missing_poster_c"
 		},
 		"stacked_papers": {
-			"textures": ["textures/blocks/endertown_newspaper"]
+			"textures": "textures/blocks/endertown_newspaper"
 		},
 		"witherjukebox_side": {
 			"textures": "textures/blocks/decayed_blocks/witherjukebox_side"
@@ -911,46 +911,7 @@
 			"textures": "textures/blocks/amulet"
 		},
 		"sidewalk": {
-			"textures": {
-				"variations": [
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (1)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (2)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (3)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (4)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (5)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (6)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (7)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (8)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/stone_bricks/block (9)",
-						"weight": 1
-					}
-				]
-			}
+			"textures": "textures/blocks/variation/stone_bricks/block (1)"
 		},
 		"grass_top": {
 			"textures": {
@@ -1505,118 +1466,118 @@
 			"textures": "textures/entity/entity_blocks/obj_bombF"
 		},
 		"wither_storm_death_block1": {
-			"textures": ["textures/blocks/decayed_blocks/wither_storm_death_block1"]
+			"textures": "textures/blocks/decayed_blocks/wither_storm_death_block1"
 		},
 		"enchantment_book": {
-			"textures": ["textures/blocks/important_blocks/enchantment_book"]
+			"textures": "textures/blocks/important_blocks/enchantment_book"
 		},
 		"wither_storm_death_block2": {
-			"textures": ["textures/blocks/decayed_blocks/wither_storm_death_block2"]
+			"textures": "textures/blocks/decayed_blocks/wither_storm_death_block2"
 		},
 		"wither_storm_death_block3": {
-			"textures": ["textures/blocks/decayed_blocks/wither_storm_death_block3"]
+			"textures": "textures/blocks/decayed_blocks/wither_storm_death_block3"
 		},
 		"wither_storm_death_block4": {
-			"textures": ["textures/blocks/decayed_blocks/wither_storm_death_block4"]
+			"textures": "textures/blocks/decayed_blocks/wither_storm_death_block4"
 		},
 		"concentrated_decay": {
-			"textures": ["textures/blocks/liquids/concentrated_decay"]
+			"textures": "textures/blocks/liquids/concentrated_decay"
 		},
 		"stormed_stomach_acid": {
-			"textures": ["textures/blocks/liquids/stormed_stomach_acid"]
+			"textures": "textures/blocks/liquids/stormed_stomach_acid"
 		},
 		"stormed_blood": {
-			"textures": ["textures/blocks/liquids/stormed_blood"]
+			"textures": "textures/blocks/liquids/stormed_blood"
 		},
 		"storm_flesh_a": {
-			"textures": ["textures/blocks/decayed_blocks/storm_flesh_a"]
+			"textures": "textures/blocks/decayed_blocks/storm_flesh_a"
 		},
 		"storm_flesh_b": {
-			"textures": ["textures/blocks/decayed_blocks/storm_flesh_b"]
+			"textures": "textures/blocks/decayed_blocks/storm_flesh_b"
 		},
 		"storm_flesh_c": {
-			"textures": ["textures/blocks/decayed_blocks/storm_flesh_c"]
+			"textures": "textures/blocks/decayed_blocks/storm_flesh_c"
 		},
 		"storm_flesh_d": {
-			"textures": ["textures/blocks/decayed_blocks/storm_flesh_d"]
+			"textures": "textures/blocks/decayed_blocks/storm_flesh_d"
 		},
 		"storm_flesh_e": {
-			"textures": ["textures/blocks/decayed_blocks/storm_flesh_e"]
+			"textures": "textures/blocks/decayed_blocks/storm_flesh_e"
 		},
 		"storm_flesh_f": {
-			"textures": ["textures/blocks/decayed_blocks/storm_flesh_f"]
+			"textures": "textures/blocks/decayed_blocks/storm_flesh_f"
 		},
 		"storm_flesh_g": {
-			"textures": ["textures/blocks/decayed_blocks/storm_flesh_g"]
+			"textures": "textures/blocks/decayed_blocks/storm_flesh_g"
 		},
 		"withered_planks": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_planks"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_planks"
 		},
 		"withered_stone": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stone"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stone"
 		},
 		"withered_sand_block": {
-			"textures": ["textures/blocks/decayed_blocks/withered_sand_block"]
+			"textures": "textures/blocks/decayed_blocks/withered_sand_block"
 		},
 		"withered_tiles": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_tiles"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_tiles"
 		},
 		"withered_cobblestone": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_cobblestone"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_cobblestone"
 		},
 		"chiseled_withered_tiles": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_chiseled_withered_tiles"]
+			"textures": "textures/blocks/decayed_blocks/decayed_chiseled_withered_tiles"
 		},
 		"decayed_ivor_command_potion": {
-			"textures": ["textures/blocks/storymode/decayed_ivor_command_potion"]
+			"textures": "textures/blocks/storymode/decayed_ivor_command_potion"
 		},
 		"decayed_ivor_slowfall_potion": {
-			"textures": ["textures/blocks/storymode/decayed_ivor_slowfall_potion"]
+			"textures": "textures/blocks/storymode/decayed_ivor_slowfall_potion"
 		},
 		"decayed_ivor_instan_health_potion": {
-			"textures": ["textures/blocks/storymode/decayed_ivor_instan_health_potion"]
+			"textures": "textures/blocks/storymode/decayed_ivor_instan_health_potion"
 		},
 		"decayed_ivor_invisibility_potion": {
-			"textures": ["textures/blocks/storymode/decayed_ivor_invisibility_potion"]
+			"textures": "textures/blocks/storymode/decayed_ivor_invisibility_potion"
 		},
 		"decayed_ivor_empty_potion": {
-			"textures": ["textures/blocks/storymode/decayed_ivor_empty_potion"]
+			"textures": "textures/blocks/storymode/decayed_ivor_empty_potion"
 		},
 		"decayed_ivor_regeneration_potion": {
-			"textures": ["textures/blocks/storymode/decayed_ivor_regeneration_potion"]
+			"textures": "textures/blocks/storymode/decayed_ivor_regeneration_potion"
 		},
 		"decayed_ivor_speed_potion": {
-			"textures": ["textures/blocks/storymode/decayed_ivor_speed_potion"]
+			"textures": "textures/blocks/storymode/decayed_ivor_speed_potion"
 		},
 		"decayed_ivor_poison_potion": {
-			"textures": ["textures/blocks/storymode/decayed_ivor_poison_potion"]
+			"textures": "textures/blocks/storymode/decayed_ivor_poison_potion"
 		},
 		"withered_mushroom": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_mushroom"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_mushroom"
 		},
 		"withered_leaves": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_leaves"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_leaves"
 		},
 		"withered_roots": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_roots"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_roots"
 		},
 		"withered_mushroom_model": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_mushroom_model"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_mushroom_model"
 		},
 		"withering_root_patch": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withering_root_patch"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withering_root_patch"
 		},
 		"withered_vine": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_vine"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_vine"
 		},
 		"withered_bush_bottom": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_bush"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_bush"
 		},
 		"withered_bush_top": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_bush"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_bush"
 		},
 		"withered_bush_middle": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_bush"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_bush"
 		},
 		"withered_bone_block_up": {
 			"textures": "textures/blocks/decayed_blocks/withered_bone_block_top"
@@ -1625,13 +1586,13 @@
 			"textures": "textures/blocks/decayed_blocks/decayed_withered_grass_up"
 		},
 		"withered_dirt": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_dirt"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_dirt"
 		},
 		"rotted_vine": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_rotted_vine"]
+			"textures": "textures/blocks/decayed_blocks/decayed_rotted_vine"
 		},
 		"storm_flesh_blood": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_storm_flesh_blood"]
+			"textures": "textures/blocks/decayed_blocks/decayed_storm_flesh_blood"
 		},
 		"withered_grass_down": {
 			"textures": "textures/blocks/decayed_blocks/decayed_withered_grass_down"
@@ -1654,97 +1615,97 @@
 			"textures": "textures/blocks/decayed_blocks/decayed_withered_grass_side"
 		},
 		"solidified_storm_blood": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_solidified_storm_blood"]
+			"textures": "textures/blocks/decayed_blocks/decayed_solidified_storm_blood"
 		},
 		"withered_stalagmitea_bottom": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stalagmitea_bottom"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_bottom"
 		},
 		"withered_stalagmitea_middle": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stalagmitea_middle"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_middle"
 		},
 		"misc_fake_redstone_block": {
-			"textures": ["textures/blocks/storymode/misc_fake_redstone_block"]
+			"textures": "textures/blocks/storymode/misc_fake_redstone_block"
 		},
 		"misc_fake_emerald_block": {
-			"textures": ["textures/blocks/storymode/misc_fake_emerald_block"]
+			"textures": "textures/blocks/storymode/misc_fake_emerald_block"
 		},
 		"misc_fake_diamond_block": {
-			"textures": ["textures/blocks/storymode/misc_fake_diamond_block"]
+			"textures": "textures/blocks/storymode/misc_fake_diamond_block"
 		},
 		"misc_fake_gold_block": {
-			"textures": ["textures/blocks/storymode/misc_fake_gold_block"]
+			"textures": "textures/blocks/storymode/misc_fake_gold_block"
 		},
 		"misc_fake_lapis_block": {
-			"textures": ["textures/blocks/storymode/misc_fake_lapis_block"]
+			"textures": "textures/blocks/storymode/misc_fake_lapis_block"
 		},
 		"misc_fake_iron_block": {
-			"textures": ["textures/blocks/storymode/misc_fake_iron_block"]
+			"textures": "textures/blocks/storymode/misc_fake_iron_block"
 		},
 		"bloody_storm_flesh": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_bloody_storm_flesh"]
+			"textures": "textures/blocks/decayed_blocks/decayed_bloody_storm_flesh"
 		},
 		"withered_stalagmitea_top": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stalagmitea_top"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_top"
 		},
 		"withered_stalagmiteb_top": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_top"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_top"
 		},
 		"withered_dust": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_dust_b"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_dust_b"
 		},
 		"withered_stalagmiteb_bottom": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_bottom"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_bottom"
 		},
 		"withered_stalagmiteb_middle": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_middle"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_middle"
 		},
 		"withered_dust_c": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_dust_c"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_dust_c"
 		},
 		"withered_dust_d": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_dust_d"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_dust_d"
 		},
 		"house_painting_a": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_a"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_a"
 		},
 		"house_painting_c": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_c"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_c"
 		},
 		"house_painting_storm": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_storm"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_storm"
 		},
 		"house_painting_b": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_b"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_b"
 		},
 		"house_painting_d": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_d"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_d"
 		},
 		"house_painting_command": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_command"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_command"
 		},
 		"house_painting_e": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_e"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_e"
 		},
 		"house_painting_g": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_g"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_g"
 		},
 		"house_painting_h": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_h"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_h"
 		},
 		"house_painting_j": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_j"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_j"
 		},
 		"house_painting_i": {
-			"textures": ["textures/blocks/storymode/storymode_house_painting_i"]
+			"textures": "textures/blocks/storymode/storymode_house_painting_i"
 		},
 		"meat_pillar_bottom": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_meat_pillar"]
+			"textures": "textures/blocks/decayed_blocks/decayed_meat_pillar"
 		},
 		"meat_pillar_middle": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_meat_pillar"]
+			"textures": "textures/blocks/decayed_blocks/decayed_meat_pillar"
 		},
 		"meat_pillar_top": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_meat_pillar"]
+			"textures": "textures/blocks/decayed_blocks/decayed_meat_pillar"
 		},
 		"runic_withered_brick_side": {
 			"textures": "textures/blocks/decayed_blocks/decayed_runic_withered_brick_side"
@@ -1756,103 +1717,103 @@
 			"textures": "textures/blocks/decayed_blocks/decayed_runic_withered_brick_down"
 		},
 		"decayed_withered_plank_stair": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_plank_stair"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_plank_stair"
 		},
 		"decayed_twisted_withered_mushroom": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_twisted_withered_mushroon"]
+			"textures": "textures/blocks/decayed_blocks/decayed_twisted_withered_mushroon"
 		},
 		"decayed_withered_stone_slab": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stone_slab"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stone_slab"
 		},
 		"decayed_withered_cobblestone_slab": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_cobblestone_slab"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_cobblestone_slab"
 		},
 		"decayed_withered_plank_slab": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_plank_slab"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_plank_slab"
 		},
 		"decayed_withered_cobblestone_stair": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_cobblestone_stair"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_cobblestone_stair"
 		},
 		"decayed_withered_stone_stair": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stone_stair"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stone_stair"
 		},
 		"decayed_withered_tiles_stair": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_tiles_stairs"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_tiles_stairs"
 		},
 		"decayed_withered_tiles_slab": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_tiles_slab"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_tiles_slab"
 		},
 		"decayed_withered_stalagmiteb_verybottom": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_verybottom"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_verybottom"
 		},
 		"decayed_withered_stalagmitea_verybottom": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_withered_stalagmitea_verybottom"]
+			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_verybottom"
 		},
 		"mcsm_window1": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window1"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window1"
 		},
 		"mcsm_window2": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window2"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window2"
 		},
 		"mcsm_window5": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window5"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window5"
 		},
 		"mcsm_window3": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window3"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window3"
 		},
 		"mcsm_window7": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window7"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window7"
 		},
 		"mcsm_window4": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window4"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window4"
 		},
 		"mcsm_window9": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window9"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window9"
 		},
 		"mcsm_window6": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window6"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window6"
 		},
 		"mcsm_window8": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window8"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window8"
 		},
 		"mcsm_window10": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window10"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window10"
 		},
 		"mcsm_window11": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window11"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window11"
 		},
 		"mcsm_window1_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window1_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window1_on"
 		},
 		"mcsm_window4_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window4_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window4_on"
 		},
 		"mcsm_window6_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window6_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window6_on"
 		},
 		"mcsm_window2_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window2_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window2_on"
 		},
 		"mcsm_window5_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window5_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window5_on"
 		},
 		"mcsm_window3_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window3_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window3_on"
 		},
 		"mcsm_window7_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window7_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window7_on"
 		},
 		"mcsm_window8_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window8_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window8_on"
 		},
 		"mcsm_window10_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window10_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window10_on"
 		},
 		"mcsm_window11_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window11_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window11_on"
 		},
 		"mcsm_window9_on": {
-			"textures": ["textures/blocks/storymode/decayed_mcsm_window9_on"]
+			"textures": "textures/blocks/storymode/decayed_mcsm_window9_on"
 		},
 		"wither_slime": {
 			"textures": "textures/blocks/decayed_blocks/obj_blockSlimeWitherA"
@@ -1861,7 +1822,7 @@
 			"textures": "textures/blocks/obj_tntSuperA"
 		},
 		"storymode_chest": {
-			"textures": ["textures/blocks/decayed_storymode_chest"]
+			"textures": "textures/blocks/decayed_storymode_chest"
 		},
 		"command_block_prototype_up": {
 			"textures": "textures/blocks/decayed_command_block_prototype_up"
@@ -1873,124 +1834,124 @@
 			"textures": "textures/blocks/decayed_command_block_prototype_side"
 		},
 		"storymode_crafting_table": {
-			"textures": ["textures/blocks/decayed_storymode_crafting_table"]
+			"textures": "textures/blocks/decayed_storymode_crafting_table"
 		},
 		"command_block": {
-			"textures": ["textures/blocks/important_blocks/command_block_block"]
+			"textures": "textures/blocks/important_blocks/command_block_block"
 		},
 		"storymode_furnace": {
-			"textures": ["textures/blocks/decayed_storymode_furnace"]
+			"textures": "textures/blocks/decayed_storymode_furnace"
 		},
 		"storymode_enchanting_table": {
-			"textures": ["textures/blocks/decayed_storymode_enchanting_table"]
+			"textures": "textures/blocks/decayed_storymode_enchanting_table"
 		},
 		"enchanted_command_book_block": {
-			"textures": ["textures/blocks/decayed_enchanted_command_book_block"]
+			"textures": "textures/blocks/decayed_enchanted_command_book_block"
 		},
 		"order_ruined_map_a1": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_a1"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_a1"
 		},
 		"order_ruined_map_a3": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_a3"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_a3"
 		},
 		"order_ruined_map_a2": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_a2"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_a2"
 		},
 		"order_ruined_map_b1": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_b1"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_b1"
 		},
 		"order_ruined_map_a6": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_a6"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_a6"
 		},
 		"order_ruined_map_b2": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_b2"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_b2"
 		},
 		"order_ruined_map_a4": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_a4"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_a4"
 		},
 		"order_ruined_map_a5": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_a5"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_a5"
 		},
 		"order_ruined_map_b4": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_b4"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_b4"
 		},
 		"order_ruined_map_b3": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_b3"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_b3"
 		},
 		"order_ruined_map_b5": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_b5"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_b5"
 		},
 		"order_ruined_map_c1": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_c1"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_c1"
 		},
 		"order_ruined_map_c4": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_c4"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_c4"
 		},
 		"order_ruined_map_b6": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_b6"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_b6"
 		},
 		"order_ruined_map_c2": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_c2"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_c2"
 		},
 		"order_ruined_map_c3": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_c3"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_c3"
 		},
 		"order_ruined_map_c6": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_c6"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_c6"
 		},
 		"order_ruined_map_c5": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_c5"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_c5"
 		},
 		"order_ruined_map_d1": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_d1"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_d1"
 		},
 		"order_ruined_map_d3": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_d3"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_d3"
 		},
 		"order_ruined_map_d5": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_d5"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_d5"
 		},
 		"order_ruined_map_d4": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_d4"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_d4"
 		},
 		"order_ruined_map_d2": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_d2"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_d2"
 		},
 		"order_ruined_map_d6": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_d6"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_d6"
 		},
 		"order_ruined_map_e1": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_e1"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_e1"
 		},
 		"order_ruined_map_e2": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_e2"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_e2"
 		},
 		"order_ruined_map_e3": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_e3"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_e3"
 		},
 		"order_ruined_map_e4": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_e4"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_e4"
 		},
 		"order_ruined_map_e6": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_e6"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_e6"
 		},
 		"order_ruined_map_e5": {
-			"textures": ["textures/blocks/structures/minecraftstorymode_order_ruined_map_e5"]
+			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_e5"
 		},
 		"bleeding_storm_flesh_block_a": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_a"]
+			"textures": "textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_a"
 		},
 		"bleeding_storm_flesh_block_d": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_d"]
+			"textures": "textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_d"
 		},
 		"bleeding_storm_flesh_block_c": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_c"]
+			"textures": "textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_c"
 		},
 		"bleeding_storm_flesh_block_b": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_b"]
+			"textures": "textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_b"
 		},
 		"hardened_storm_flesh": {
-			"textures": ["textures/blocks/decayed_blocks/decayed_hardened_storm_flesh"]
+			"textures": "textures/blocks/decayed_blocks/decayed_hardened_storm_flesh"
 		},
 		"classic_gravel": {
 			"textures": {
@@ -3171,50 +3132,7 @@
 			}
 		},
 		"asphalt": {
-			"textures": {
-				"variations": [
-					{
-						"path": "textures/blocks/variation/asphalt/block (1)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (2)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (3)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (4)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (5)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (6)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (7)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (8)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (9)",
-						"weight": 1
-					},
-					{
-						"path": "textures/blocks/variation/asphalt/block (10)",
-						"weight": 1
-					}
-				]
-			}
+			"textures": "textures/blocks/variation/asphalt/block (1)"
 		},
 		"greenish_stone_bricks": {
 			"textures": {
@@ -3627,16 +3545,16 @@
 			}
 		},
 		"decayed_storymode_bookshelf_a": {
-			"textures": ["textures/blocks/storymode/decayed_storymode_bookshelf_a"]
+			"textures": "textures/blocks/storymode/decayed_storymode_bookshelf_a"
 		},
 		"decayed_storymode_bookshelf_b": {
-			"textures": ["textures/blocks/storymode/decayed_storymode_bookshelf_b"]
+			"textures": "textures/blocks/storymode/decayed_storymode_bookshelf_b"
 		},
 		"decayed_storymode_bookshelf_c": {
-			"textures": ["textures/blocks/storymode/decayed_storymode_bookshelf_c"]
+			"textures": "textures/blocks/storymode/decayed_storymode_bookshelf_c"
 		},
 		"decayed_storymode_bookshelf_d": {
-			"textures": ["textures/blocks/storymode/decayed_storymode_bookshelf_d"]
+			"textures": "textures/blocks/storymode/decayed_storymode_bookshelf_d"
 		},
 		"withered_compressed_sand": {
 			"textures": {
@@ -3659,15 +3577,15 @@
 					},
 					{
 						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (5)",
-						"weight": 0
+						"weight": 0.05
 					},
 					{
 						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (6)",
-						"weight": 0
+						"weight": 0.05
 					},
 					{
 						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (7)",
-						"weight": 0
+						"weight": 0.05
 					},
 					{
 						"path": "textures/blocks/variation/withered_compressed_sand/withered_compressed_sand (8)",

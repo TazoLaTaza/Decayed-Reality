@@ -1,8 +1,6 @@
 {
 	"format_version": "1.21.10",
-	"decayed:story_mode_window_test": {
-		"sound": "glass"
-	},
+
 	"decayed:dining_room_stairs": {
 		"sound": "wood"
 	},
