@@ -7,7 +7,7 @@ export const fallingBlocks = [
     {
         identifier: "decayed:withered_sand_block",
         entity: "decayed:withered_sand_block_entity",
-        item: "decayed:withered_sand_block",
+        item: "decayed:_block",
         particle: "custom:sand_block_particle",
         sound: {
             name: "dig.sand",

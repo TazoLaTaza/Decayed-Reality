@@ -1,0 +1,8 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "withered_log",
+		"metalness_emissive_roughness": "withered_log_mer",
+		"heightmap": "withered_log_height"
+	}
+}

@@ -164,7 +164,8 @@
 					"scale": 1.2
 				},
 				"Tentacle3": {
-					"position": [0, -109, 48]
+					"rotation": [183.0544, 44.5476, -14.2032],
+					"position": [11, -170, 51]
 				},
 				"Tentacle4": {
 					"position": [0, -113, -39]
@@ -175,9 +176,6 @@
 					"scale": 1.2
 				},
 				"skM0_witherstormStageC_tentaclesLeft": {
-					"scale": 0
-				},
-				"skM0_witherstormStageC_tentaclesLower": {
 					"scale": 0
 				},
 				"skM0_witherstormStageC_tentaclesRight": {
@@ -212,6 +210,24 @@
 				},
 				"phase_5.5": {
 					"scale": 0
+				},
+				"Tentacle_4": {
+					"scale": 0.6
+				},
+				"Tentacle_5": {
+					"scale": 0.7
+				},
+				"Tentacle_6": {
+					"scale": 0
+				},
+				"Tentacle_3": {
+					"scale": 0.6
+				},
+				"Tentacle_2": {
+					"scale": 0
+				},
+				"Tentacle_1": {
+					"scale": 0
 				}
 			}
 		},
@@ -219,31 +235,35 @@
 			"loop": true,
 			"bones": {
 				"Tentacle1": {
-					"position": [0, 75, 0],
-					"scale": 1.3
+					"rotation": [297.0712, 16.9254, 13.282],
+					"position": [0, 49, 25],
+					"scale": [1.5, 1.2, 1.2]
 				},
 				"Tentacle3": {
-					"position": [0, -156, 52]
+					"rotation": [215.8856, 76.4953, -62.4243],
+					"position": [11, -238, -23]
 				},
 				"Tentacle4": {
-					"position": [0, -150, -53]
+					"rotation": [271.1832, 29.6877, -160.1714],
+					"position": [56, -263, 62],
+					"scale": [1, 1, 1.3]
 				},
 				"Tentacle6": {
-					"rotation": [0, 0, 45],
-					"position": [-116, -76, 20],
-					"scale": 1.3
+					"rotation": [-31.86004, 12.49553, 20.98266],
+					"position": [-78, -40, 13],
+					"scale": [1.8, 1.2, 1.2]
 				},
 				"skM0_witherstormStageC_tentaclesLeft": {
 					"scale": 0
 				},
 				"Tentacle_4": {
-					"scale": 0
+					"scale": 0.8
 				},
 				"Tentacle_5": {
-					"scale": 0
+					"scale": 0.8
 				},
 				"Tentacle_6": {
-					"position": [-98, 104, 0]
+					"position": [-33, 76, 0]
 				},
 				"Tentacle_2": {
 					"scale": 0
@@ -313,6 +333,12 @@
 				},
 				"TendrilE2": {
 					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle_3": {
+					"scale": 0.8
 				}
 			}
 		},
@@ -320,37 +346,31 @@
 			"loop": true,
 			"bones": {
 				"Tentacle1": {
-					"rotation": [287.5, 27.5, 0],
-					"position": [0, 84, 0],
-					"scale": [1.8, 1.4, 1.4]
+					"rotation": [299.2855, 23.916, 16.7882],
+					"position": [0, 49, 25],
+					"scale": [2, 1.4, 1.4]
 				},
 				"Tentacle5": {
 					"scale": 0
 				},
 				"Tentacle3": {
-					"rotation": [175.94758, 107.41551, -114.06776],
-					"position": [0, -156, 52]
+					"scale": 0
 				},
 				"Tentacle4": {
 					"rotation": [-16.55065, 25.81837, -160.8478],
-					"position": [114, -202, 31]
+					"position": [114, -202, 31],
+					"scale": 0
 				},
 				"Tentacle6": {
-					"rotation": [-118.73424, 34.85033, 49.99666],
-					"position": [-78, -19, 20],
-					"scale": [1.7, 1.4, 1.4]
+					"rotation": [-29.84644, 29.91743, 23.59066],
+					"position": [-78, -40, 13],
+					"scale": [2, 1.4, 1.4]
 				},
 				"skM0_witherstormStageC_tentaclesLeft": {
 					"scale": 0
 				},
 				"Tentacle_5": {
-					"scale": 0
-				},
-				"Tentacle_2": {
-					"scale": 0
-				},
-				"Tentacle_1": {
-					"scale": 0
+					"scale": 1
 				},
 				"skM0_witherstormStageC_tentaclesRight": {
 					"scale": 0
@@ -402,6 +422,9 @@
 				},
 				"TendrilE2": {
 					"scale": 0
+				},
+				"Tentacle_4": {
+					"scale": 1
 				}
 			}
 		},
@@ -435,12 +458,6 @@
 				"phase_4.5": {
 					"scale": 0
 				},
-				"growthA": {
-					"position": [0, -23, 102]
-				},
-				"growthB": {
-					"position": [0, 11, 100]
-				},
 				"phase_5.2": {
 					"scale": 0
 				},
@@ -453,8 +470,8 @@
 				"phase_5.5": {
 					"scale": 0
 				},
-				"phase_5.1": {
-					"position": [98, 0, -159]
+				"phase_5.0": {
+					"scale": 0
 				}
 			}
 		},
@@ -535,15 +552,6 @@
 				"phase_4.5": {
 					"scale": 0
 				},
-				"growthA": {
-					"position": [0, -31, 85]
-				},
-				"growthB": {
-					"position": [0, -3, -61]
-				},
-				"growthC": {
-					"position": [0, 94, 0]
-				},
 				"phase_5.3": {
 					"scale": 0
 				},
@@ -554,7 +562,10 @@
 					"scale": 0
 				},
 				"phase_5.1": {
-					"position": [156, 0, 0]
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
 				}
 			}
 		},
@@ -588,23 +599,19 @@
 				"phase_4.5": {
 					"scale": 0
 				},
-				"growthA": {
-					"position": [182, 122, -648]
-				},
-				"growthB": {
-					"position": [97, 244, -171]
-				},
-				"growthC": {
-					"position": [87, 158, 331]
-				},
-				"phase_5.3": {
-					"position": [0, 16, 0],
-					"scale": [1, 1.4275, 1]
-				},
 				"phase_5.4": {
 					"scale": 0
 				},
 				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
 					"scale": 0
 				}
 			}
@@ -642,16 +649,16 @@
 				"phase_5.1": {
 					"scale": 0
 				},
-				"growthA": {
-					"position": [0, 0, 48]
-				},
-				"growthB": {
-					"position": [0, 102, -26]
-				},
 				"phase_5.3": {
 					"scale": 0
 				},
 				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.2": {
 					"scale": 0
 				}
 			}
@@ -686,26 +693,20 @@
 				"phase_4.5": {
 					"scale": 0
 				},
-				"phase_5.0": {
-					"position": [264, 492.575, 0],
-					"scale": [1, 1.245, 1]
-				},
-				"growthA": {
-					"position": [351.925, 411.275, 537.2],
-					"scale": [1.5, 1.6, 1.0475]
-				},
-				"growthB": {
-					"position": [51.75, -299, 315],
-					"scale": [1.5825, 1.4, 1]
-				},
-				"phase_5.3": {
-					"scale": 0
-				},
 				"phase_5.4": {
 					"scale": 0
 				},
-				"growthC": {
-					"scale": [1.69, 1, 1]
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
 				}
 			}
 		},

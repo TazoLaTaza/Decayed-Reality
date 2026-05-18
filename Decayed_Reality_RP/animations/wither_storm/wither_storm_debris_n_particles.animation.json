@@ -203,21 +203,6 @@
 					"rotation": [0, "math.round(query.anim_time*75)*-1.4", 0],
 					"position": [0, -92, 103]
 				},
-				"debris_bloodD": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
-				},
-				"debris_bloodE": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.4"]
-				},
-				"debris_bloodC": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.7"]
-				},
-				"debris_bloodB": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.7"]
-				},
-				"debris_bloodA": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.5"]
-				},
 				"main_debris": {
 					"rotation": [0, 0, "math.round(query.anim_time*75)*1.7"]
 				},
@@ -241,27 +226,6 @@
 					"position": [0, 319.3, 0],
 					"scale": 1.5
 				},
-				"small_cluster_ringA": {
-					"rotation": [0, "math.round(query.anim_time*75)*1", 0]
-				},
-				"small_cluster_ringB": {
-					"rotation": [0, "math.round(query.anim_time*75)*1", 0]
-				},
-				"small_cluster_ringC": {
-					"rotation": [0, "math.round(query.anim_time*75)*1.2", 0]
-				},
-				"small_cluster_ringD": {
-					"rotation": [0, "math.round(query.anim_time*75)*1.5", 0]
-				},
-				"small_cluster_ringE": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.3", 0]
-				},
-				"medium_cluster_rings": {
-					"rotation": [0, "math.round(query.anim_time*75)*1", 0]
-				},
-				"large_cluster_ring": {
-					"rotation": [0, "math.round(query.anim_time*75)*-0.8", 0]
-				},
 				"undefined": {
 					"rotation": [0, "math.round(query.anim_time*75)*-0.8", 0]
 				},
@@ -284,26 +248,14 @@
 					"rotation": [0, "math.round(query.anim_time*75)*1.5", 0]
 				},
 				"severed_debris": {
-					"rotation": [35, "math.round(query.anim_time*75)*1.5", 0]
+					"rotation": [0, "-query.anim_time * 110", 0],
+					"position": ["-math.cos(query.anim_time * 90) * 32", 0, "-math.sin(query.anim_time * 90) * 32"]
 				},
 				"severed_debris2": {
 					"rotation": [-25, "math.round(query.anim_time*75)*-1.5", 0]
 				},
 				"debris_devour": {
 					"rotation": ["math.cos(query.life_time*114.6)*2.5", 0, "math.cos(query.life_time*114.6)*2.5"]
-				},
-				"debris_ringB": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"]
-				},
-				"debris_ringA": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
-				},
-				"debris_ringC": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*-1.3"]
-				},
-				"debris_ringD": {
-					"rotation": [0, 0, "math.round(query.anim_time*75)*1.3"],
-					"position": [0, 0, 350]
 				},
 				"debris_left": {
 					"rotation": [0, 0, "math.round(query.anim_time*75)*1.7"],
@@ -331,12 +283,17 @@
 					"rotation": [0, "math.round(query.anim_time*75)*-1.2", 0],
 					"position": [0, -92, 103]
 				},
-				"debris_aroundF": {
-					"rotation": [0, "math.round(query.anim_time*75)*-1.4", 0],
-					"position": [0, -92, 103]
+				"debris_ringA": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*0.6"]
 				},
-				"debris_aroundG": {
-					"rotation": [0, "math.round(query.anim_time*115)*-2", 0]
+				"debris_ringC": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*-0.8"]
+				},
+				"debris_ringD": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*0.8"]
+				},
+				"debris_ringB": {
+					"rotation": [0, 0, "math.round(query.anim_time*75)*-0.6"]
 				}
 			}
 		},

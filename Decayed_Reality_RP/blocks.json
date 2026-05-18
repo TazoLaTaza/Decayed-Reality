@@ -1,1521 +1,1593 @@
 {
-    "decayed:marilla": {
-        "sound": "metal"
-    },
-    "decayed_banners:huge_banner_1": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_10": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_11": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_12": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_13": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_14": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_15": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_16": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_17": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_18": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_19": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_2": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_20": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_21": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_22": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_23": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_24": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_25": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_26": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_27": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_28": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_29": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_3": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_30": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_31": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_32": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_33": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_34": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_35": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_36": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_37": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_38": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_39": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_4": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_40": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_41": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_42": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_43": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_5": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_6": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_7": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_8": {
-        "sound": "cloth"
-    },
-    "decayed_banners:huge_banner_9": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_1": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_10": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_11": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_12": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_13": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_14": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_15": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_16": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_17": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_18": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_19": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_2": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_20": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_21": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_22": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_23": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_24": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_25": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_26": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_27": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_28": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_29": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_3": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_30": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_31": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_32": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_33": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_34": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_35": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_36": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_37": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_38": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_39": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_4": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_40": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_41": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_42": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_43": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_44": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_45": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_46": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_47": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_48": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_49": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_5": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_50": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_51": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_52": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_53": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_54": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_55": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_56": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_57": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_6": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_7": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_8": {
-        "sound": "cloth"
-    },
-    "decayed_banners:smalll_banner_9": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_1": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_10": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_100": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_101": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_102": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_103": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_104": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_105": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_106": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_107": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_108": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_109": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_11": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_110": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_111": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_112": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_113": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_114": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_115": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_116": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_117": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_118": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_119": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_12": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_120": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_121": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_122": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_123": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_124": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_125": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_126": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_127": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_128": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_129": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_13": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_130": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_131": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_132": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_133": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_134": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_135": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_136": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_137": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_14": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_15": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_16": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_17": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_18": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_19": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_2": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_20": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_21": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_22": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_23": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_24": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_25": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_26": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_27": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_28": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_29": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_3": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_30": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_31": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_32": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_33": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_34": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_35": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_36": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_37": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_38": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_39": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_4": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_40": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_41": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_42": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_43": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_44": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_45": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_46": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_47": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_48": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_49": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_5": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_50": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_51": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_52": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_53": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_54": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_55": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_56": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_57": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_58": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_59": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_6": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_60": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_61": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_62": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_63": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_64": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_65": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_66": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_67": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_68": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_69": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_7": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_70": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_71": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_72": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_73": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_74": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_75": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_76": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_77": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_78": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_79": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_8": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_80": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_81": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_82": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_83": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_84": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_85": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_86": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_87": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_88": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_89": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_9": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_90": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_91": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_92": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_93": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_94": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_95": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_96": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_97": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_98": {
-        "sound": "cloth"
-    },
-    "decayed_banners:tall_banner_99": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_1": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_10": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_11": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_12": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_13": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_14": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_15": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_16": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_17": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_18": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_19": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_2": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_20": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_21": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_22": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_23": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_24": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_25": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_26": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_27": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_28": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_29": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_3": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_4": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_5": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_6": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_7": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_8": {
-        "sound": "cloth"
-    },
-    "decayed_banners:wide_banner_9": {
-        "sound": "cloth"
-    },
-    "decayed:classic_andesite": {
-        "sound": "stone"
-    },
-    "decayed:classic_cobblestone": {
-        "sound": "stone"
-    },
-    "decayed:classic_endstone": {
-        "sound": "stone"
-    },
-    "decayed:classic_gravel": {
-        "sound": "stone"
-    },
-    "decayed:classic_quartz": {
-        "sound": "stone"
-    },
-    "decayed:classic_sandstone": {
-        "sound": "sand"
-    },
-    "decayed:classic_stone": {
-        "sound": "stone"
-    },
-    "decayed:classic_stone_bricks": {
-        "sound": "stone"
-    },
-    "decayed:bleeding_storm_flesh": {
-        "sound": "slime"
-    },
-    "decayed:burned_storm_flesh": {
-        "sound": "slime"
-    },
-    "decayed:chiseled_withered_tiles": {
-        "sound": "stone"
-    },
-    "decayed:hardened_storm_flesh": {
-        "sound": "slime"
-    },
-    "decayed:meat_pillar_bottom": {
-        "sound": "sculk_shrieker"
-    },
-    "decayed:meat_pillar_middle": {
-        "sound": "sculk_shrieker"
-    },
-    "decayed:meat_pillar_top": {
-        "sound": "sculk_shrieker"
-    },
-    "decayed:pulse": {
-        "sound": "slime"
-    },
-    "decayed:rotted_vine": {
-        "sound": "grass"
-    },
-    "decayed:runic_withered_brick": {
-        "sound": "stone"
-    },
-    "decayed:storm_flesh_a": {
-        "sound": "slime"
-    },
-    "decayed:storm_flesh_b": {
-        "sound": "slime"
-    },
-    "decayed:storm_flesh_c": {
-        "sound": "slime"
-    },
-    "decayed:storm_flesh_d": {
-        "sound": "slime"
-    },
-    "decayed:storm_flesh_e": {
-        "sound": "slime"
-    },
-    "decayed:storm_flesh_f": {
-        "sound": "slime"
-    },
-    "decayed:storm_flesh_g": {
-        "sound": "slime"
-    },
-    "decayed:twisted_withered_mushroom": {
-        "sound": "grass"
-    },
-    "decayed:withered_bone_block": {
-        "sound": "stone"
-    },
-    "decayed:withered_bush_bottom": {
-        "sound": "grass"
-    },
-    "decayed:withered_bush_middle": {
-        "sound": "grass"
-    },
-    "decayed:withered_bush_top": {
-        "sound": "grass"
-    },
-    "decayed:withered_cobblestone": {
-        "sound": "stone"
-    },
-    "decayed:withered_compressed_cobblestone": {
-        "sound": "stone"
-    },
-    "decayed:withered_compressed_sand": {
-        "sound": "sand"
-    },
-    "decayed:withered_compressed_wood": {
-        "sound": "stone"
-    },
-    "decayed:withered_dirt": {
-        "sound": "gravel"
-    },
-    "decayed:withered_dust": {
-        "sound": "stone"
-    },
-    "decayed:withered_grass": {
-        "sound": "grass"
-    },
-    "decayed:withered_leaves": {
-        "sound": "grass"
-    },
-    "decayed:withered_mushroom": {
-        "sound": "grass"
-    },
-    "decayed:withered_mushroom_model": {
-        "sound": "grass"
-    },
-    "decayed:withered_planks": {
-        "sound": "wood"
-    },
-    "decayed:withered_stalagmite": {
-        "sound": "stone"
-    },
-    "decayed:withered_stone": {
-        "sound": "stone"
-    },
-    "decayed:withered_tiles": {
-        "sound": "stone"
-    },
-    "decayed:withered_vine": {
-        "sound": "grass"
-    },
-    "decayed:withering_root_patch": {
-        "sound": "slime"
-    },
-    "decayed:wither_slime": {
-        "sound": "slime"
-    },
-    "decayed:floor_confetti_a": {
-        "sound": "cloth"
-    },
-    "decayed:floor_confetti_b": {
-        "sound": "cloth"
-    },
-    "decayed:floor_confetti_c": {
-        "sound": "cloth"
-    },
-    "moremusicdiscs:jukebox": {
-        "sound": "wood"
-    },
-    "decayed:missing_poster_a": {
-        "sound": "cloth"
-    },
-    "decayed:missing_poster_b": {
-        "sound": "cloth"
-    },
-    "decayed:missing_poster_c": {
-        "sound": "cloth"
-    },
-    "decayed:newspaper_a": {
-        "sound": "cloth"
-    },
-    "decayed:newspaper_b": {
-        "sound": "cloth"
-    },
-    "decayed:newspaper_c": {
-        "sound": "cloth"
-    },
-    "decayed:newspaper_d": {
-        "sound": "cloth"
-    },
-    "decayed:newspaper_e": {
-        "sound": "cloth"
-    },
-    "decayed:newspaper_f": {
-        "sound": "cloth"
-    },
-    "decayed:stacked_papers_a": {
-        "sound": "cloth"
-    },
-    "decayed:stacked_papers_b": {
-        "sound": "cloth"
-    },
-    "decayed:stacked_papers_c": {
-        "sound": "cloth"
-    },
-    "decayed:withered_jukebox": {
-        "sound": "wood"
-    },
-    "decayed:fake_diamond_block": {
-        "sound": "stone"
-    },
-    "decayed:fake_emerald_block": {
-        "sound": "stone"
-    },
-    "decayed:fake_gold_block": {
-        "sound": "stone"
-    },
-    "decayed:fake_iron_block": {
-        "sound": "stone"
-    },
-    "decayed:fake_lapis_block": {
-        "sound": "stone"
-    },
-    "decayed:fake_redstone_block": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_a1": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_a2": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_a3": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_a4": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_a5": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_a6": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_b1": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_b2": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_b3": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_b4": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_b5": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_b6": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_c1": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_c2": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_c3": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_c4": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_c5": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_c6": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_d1": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_d2": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_d3": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_d4": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_d5": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_d6": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_e1": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_e2": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_e3": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_e4": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_e5": {
-        "sound": "stone"
-    },
-    "decayed:order_ruined_map_e6": {
-        "sound": "stone"
-    },
-    "decayed:house_painting_a": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_b": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_c": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_command": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_d": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_e": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_g": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_h": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_i": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_j": {
-        "sound": "wood"
-    },
-    "decayed:house_painting_storm": {
-        "sound": "wood"
-    },
-    "decayed:mcsm_window_1": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_10": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_11": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_2": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_3": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_4": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_5": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_6": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_7": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_8": {
-        "sound": "glass"
-    },
-    "decayed:mcsm_window_9": {
-        "sound": "glass"
-    },
-    "decayed:amulet_placed": {
-        "sound": "stone"
-    },
-    "decayed:command_block": {
-        "sound": "metal"
-    },
-    "decayed:command_block_prototype": {
-        "sound": "stone"
-    },
-    "decayed:crafting_table_items": {
-        "sound": "stone"
-    },
-    "decayed:enchanted_command_book_block": {
-        "sound": "cloth"
-    },
-    "decayed:redstone_heart": {
-        "sound": "glass"
-    },
-    "decayed:storymode_anvil": {
-        "sound": "anvil"
-    },
-    "decayed:storymode_bookshelf_a": {
-        "sound": "wood"
-    },
-    "decayed:storymode_bookshelf_b": {
-        "sound": "wood"
-    },
-    "decayed:storymode_bookshelf_c": {
-        "sound": "wood"
-    },
-    "decayed:storymode_bookshelf_d": {
-        "sound": "wood"
-    },
-    "decayed:storymode_chest": {
-        "sound": "wood"
-    },
-    "decayed:storymode_crafting_table": {
-        "sound": "wood"
-    },
-    "decayed:storymode_enchanting_table": {
-        "sound": "stone"
-    },
-    "decayed:storymode_furnace": {
-        "sound": "stone"
-    },
-    "decayed:super_tnt": {
-        "sound": "grass"
-    },
-    "decayed:withered_roots": {
-        "sound": "slime"
-    },
-    "decayed:withered_sand_block": {
-        "sound": "sand"
-    },
-    "decayed:ivor_command_potion": {
-        "sound": "glass"
-    },
-    "decayed:ivor_empty_potion": {
-        "sound": "glass"
-    },
-    "decayed:ivor_instan_health_potion": {
-        "sound": "glass"
-    },
-    "decayed:ivor_invisibility_potion": {
-        "sound": "glass"
-    },
-    "decayed:ivor_poison_potion": {
-        "sound": "glass"
-    },
-    "decayed:ivor_regeneration_potion": {
-        "sound": "glass"
-    },
-    "decayed:ivor_slowfall_potion": {
-        "sound": "glass"
-    },
-    "decayed:ivor_speed_potion": {
-        "sound": "glass"
-    },
-    "decayed:party_lamp": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_black": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_blue": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_brown": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_cyan": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_gray": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_green": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_light_blue": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_lime": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_magenta": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_orange": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_pink": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_purple": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_red": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_silver": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_white": {
-        "sound": "glass"
-    },
-    "decayed:redstone_lamp_yellow": {
-        "sound": "glass"
-    },
-    "decayed:architect_fire": {
-        "sound": "glass"
-    },
-    "decayed:enginner_fire": {
-        "sound": "glass"
-    },
-    "decayed:rogue_fire": {
-        "sound": "glass"
-    },
-    "decayed:stormed_fire": {
-        "sound": "glass"
-    },
-    "decayed:warrior_fire": {
-        "sound": "glass"
-    },
-    "decayed:asphalt": {
-        "sound": "stone"
-    },
-    "decayed:blueish_smooth_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:brown_bricks": {
-        "sound": "stone"
-    },
-    "decayed:brown_concrete_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:cooled_cube": {
-        "sound": "stone"
-    },
-    "decayed:cyan_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:dark_chiseled_quartz": {
-        "sound": "stone"
-    },
-    "decayed:dark_cobblestone": {
-        "sound": "stone"
-    },
-    "decayed:dark_cyan_smooth_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:dark_gray_smooth_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:dark_gray_stone_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:dark_gray_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:dark_green_smooth_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:dark_green_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:dark_quartz": {
-        "sound": "stone"
-    },
-    "decayed:dark_quartz_line": {
-        "sound": "stone"
-    },
-    "decayed:dark_red_smooth_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:dark_red_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:dark_sandstone_wall_pattern": {
-        "sound": "sand"
-    },
-    "decayed:dining_room_floor": {
-        "sound": "stone"
-    },
-    "decayed:dining_room_planks": {
-        "sound": "wood"
-    },
-    "decayed:grayish_smooth_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:gray_bricks": {
-        "sound": "stone"
-    },
-    "decayed:greenish_stone_bricks": {
-        "sound": "stone"
-    },
-    "decayed:green_bricks": {
-        "sound": "stone"
-    },
-    "decayed:green_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:lightblue_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:lightgray_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:light_cyan_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:light_gray_bricks": {
-        "sound": "stone"
-    },
-    "decayed:light_gray_polished_andesite_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:light_gray_smooth_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:light_sandstone_wall_pattern": {
-        "sound": "sand"
-    },
-    "decayed:light_tan_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:moss_covered_stone": {
-        "sound": "stone"
-    },
-    "decayed:orangeish_stone": {
-        "sound": "stone"
-    },
-    "decayed:orangeish_stone_bricks": {
-        "sound": "stone"
-    },
-    "decayed:order_hall_dark_quartz": {
-        "sound": "stone"
-    },
-    "decayed:polished_andesite_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:pyramid_beacon_planks": {
-        "sound": "wood"
-    },
-    "decayed:pyramid_beacon_stone": {
-        "sound": "stone"
-    },
-    "decayed:red_bricks": {
-        "sound": "stone"
-    },
-    "decayed:red_gravel": {
-        "sound": "stone"
-    },
-    "decayed:shingles_snowyvillage_a": {
-        "sound": "stone"
-    },
-    "decayed:shingles_town_fair_a": {
-        "sound": "stone"
-    },
-    "decayed:shingles_town_fair_c": {
-        "sound": "stone"
-    },
-    "decayed:shingles_town_fair_e": {
-        "sound": "stone"
-    },
-    "decayed:shingles_town_fair_f": {
-        "sound": "stone"
-    },
-    "decayed:sidewalk": {
-        "sound": "stone"
-    },
-    "decayed:smooth_grayish_cyan_andesite_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:snowy_village_planks": {
-        "sound": "wood"
-    },
-    "decayed:stone_marble_a": {
-        "sound": "stone"
-    },
-    "decayed:stone_marble_b": {
-        "sound": "stone"
-    },
-    "decayed:tan_polished_andesite_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:tan_stone_bricks": {
-        "sound": "stone"
-    },
-    "decayed:town_fair_bricks_b": {
-        "sound": "stone"
-    },
-    "decayed:town_fair_bricks_c": {
-        "sound": "stone"
-    },
-    "decayed:town_fair_bricks_d": {
-        "sound": "stone"
-    },
-    "decayed:town_fair_bricks_e": {
-        "sound": "stone"
-    },
-    "decayed:town_fair_cobblestone": {
-        "sound": "stone"
-    },
-    "decayed:town_fair_gravel": {
-        "sound": "stone"
-    },
-    "decayed:town_fair_stone_bricks_a": {
-        "sound": "stone"
-    },
-    "decayed:town_fair_stone_bricks_b": {
-        "sound": "stone"
-    },
-    "decayed:white_bricks": {
-        "sound": "stone"
-    },
-    "decayed:white_smooth_double_slab": {
-        "sound": "wood"
-    },
-    "decayed:white_wall_pattern": {
-        "sound": "stone"
-    },
-    "decayed:yellowish_stone": {
-        "sound": "stone"
-    },
-    "decayed:yellow_bricks": {
-        "sound": "stone"
-    },
-    "decayed:yellow_wall_pattern": {
-        "sound": "stone"
-    },
-    "format_version": "1.21.10"
+	"format_version": "1.21.10",
+	"decayed:story_mode_window_test": {
+		"sound": "glass"
+	},
+	"decayed:dining_room_stairs": {
+		"sound": "wood"
+	},
+	"decayed:dark_quartz_slab": {
+		"sound": "stone"
+	},
+	"decayed:dark_quartz_stairs": {
+		"sound": "stone"
+	},
+	"decayed:endertown_sidewalk_slab": {
+		"sound": "stone"
+	},
+	"decayed:endertown_asphalt_slab": {
+		"sound": "stone"
+	},
+	"decayed:endertown_asphalt_stairs": {
+		"sound": "stone"
+	},
+	"decayed:dark_cobblestone_slab": {
+		"sound": "stone"
+	},
+	"decayed:dark_cobblestone_stairs": {
+		"sound": "stone"
+	},
+	"decayed:endertown_sidewalk_stairs": {
+		"sound": "stone"
+	},
+	"decayed:withered_dust_block": {
+		"sound": "stone"
+	},
+	"decayed:withered_wood": {
+		"sound": "wood"
+	},
+	"decayed:withered_log": {
+		"sound": "wood"
+	},
+	"decayed:chiseled_withered_tile_slab": {
+		"sound": "stone"
+	},
+	"decayed:chiseled_withered_tile_stairs": {
+		"sound": "stone"
+	},
+	"decayed:withered_tile_slab": {
+		"sound": "stone"
+	},
+	"decayed:withered_tile_stairs": {
+		"sound": "stone"
+	},
+	"decayed:withered_stone_slab": {
+		"sound": "stone"
+	},
+	"decayed:withered_stone_stair": {
+		"sound": "stone"
+	},
+	"decayed:withered_cobblestone_slab": {
+		"sound": "stone"
+	},
+	"decayed:withered_cobblestone_stairs": {
+		"sound": "stone"
+	},
+	"decayed:withered_plank_fence": {
+		"sound": "wood"
+	},
+	"decayed:withered_plank_slab": {
+		"sound": "wood"
+	},
+	"decayed:withered_wood_stairs": {
+		"sound": "wood"
+	},
+	"decayed:marilla": {
+		"sound": "metal"
+	},
+	"decayed_banners:huge_banner_1": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_10": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_11": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_12": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_13": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_14": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_15": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_16": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_17": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_18": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_19": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_2": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_20": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_21": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_22": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_23": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_24": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_25": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_26": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_27": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_28": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_29": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_3": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_30": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_31": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_32": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_33": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_34": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_35": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_36": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_37": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_38": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_39": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_4": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_40": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_41": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_42": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_43": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_5": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_6": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_7": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_8": {
+		"sound": "cloth"
+	},
+	"decayed_banners:huge_banner_9": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_1": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_10": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_11": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_12": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_13": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_14": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_15": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_16": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_17": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_18": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_19": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_2": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_20": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_21": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_22": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_23": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_24": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_25": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_26": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_27": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_28": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_29": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_3": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_30": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_31": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_32": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_33": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_34": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_35": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_36": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_37": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_38": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_39": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_4": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_40": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_41": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_42": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_43": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_44": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_45": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_46": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_47": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_48": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_49": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_5": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_50": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_51": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_52": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_53": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_54": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_55": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_56": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_57": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_6": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_7": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_8": {
+		"sound": "cloth"
+	},
+	"decayed_banners:smalll_banner_9": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_1": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_10": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_100": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_101": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_102": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_103": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_104": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_105": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_106": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_107": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_108": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_109": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_11": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_110": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_111": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_112": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_113": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_114": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_115": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_116": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_117": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_118": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_119": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_12": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_120": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_121": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_122": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_123": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_124": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_125": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_126": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_127": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_128": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_129": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_13": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_130": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_131": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_132": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_133": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_134": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_135": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_136": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_137": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_14": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_15": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_16": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_17": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_18": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_19": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_2": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_20": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_21": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_22": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_23": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_24": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_25": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_26": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_27": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_28": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_29": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_3": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_30": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_31": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_32": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_33": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_34": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_35": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_36": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_37": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_38": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_39": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_4": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_40": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_41": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_42": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_43": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_44": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_45": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_46": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_47": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_48": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_49": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_5": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_50": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_51": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_52": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_53": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_54": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_55": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_56": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_57": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_58": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_59": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_6": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_60": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_61": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_62": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_63": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_64": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_65": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_66": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_67": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_68": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_69": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_7": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_70": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_71": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_72": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_73": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_74": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_75": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_76": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_77": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_78": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_79": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_8": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_80": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_81": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_82": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_83": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_84": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_85": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_86": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_87": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_88": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_89": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_9": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_90": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_91": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_92": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_93": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_94": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_95": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_96": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_97": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_98": {
+		"sound": "cloth"
+	},
+	"decayed_banners:tall_banner_99": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_1": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_10": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_11": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_12": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_13": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_14": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_15": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_16": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_17": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_18": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_19": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_2": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_20": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_21": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_22": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_23": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_24": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_25": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_26": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_27": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_28": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_29": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_3": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_4": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_5": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_6": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_7": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_8": {
+		"sound": "cloth"
+	},
+	"decayed_banners:wide_banner_9": {
+		"sound": "cloth"
+	},
+	"decayed:classic_andesite": {
+		"sound": "stone"
+	},
+	"decayed:classic_cobblestone": {
+		"sound": "stone"
+	},
+	"decayed:classic_endstone": {
+		"sound": "stone"
+	},
+	"decayed:classic_gravel": {
+		"sound": "stone"
+	},
+	"decayed:classic_quartz": {
+		"sound": "stone"
+	},
+	"decayed:classic_sandstone": {
+		"sound": "sand"
+	},
+	"decayed:classic_stone": {
+		"sound": "stone"
+	},
+	"decayed:classic_stone_bricks": {
+		"sound": "stone"
+	},
+	"decayed:bleeding_storm_flesh": {
+		"sound": "slime"
+	},
+	"decayed:burned_storm_flesh": {
+		"sound": "slime"
+	},
+	"decayed:chiseled_withered_tiles": {
+		"sound": "stone"
+	},
+	"decayed:hardened_storm_flesh": {
+		"sound": "slime"
+	},
+	"decayed:meat_pillar_bottom": {
+		"sound": "sculk_shrieker"
+	},
+	"decayed:meat_pillar_middle": {
+		"sound": "sculk_shrieker"
+	},
+	"decayed:meat_pillar_top": {
+		"sound": "sculk_shrieker"
+	},
+	"decayed:pulse": {
+		"sound": "slime"
+	},
+	"decayed:rotted_vine": {
+		"sound": "grass"
+	},
+	"decayed:runic_withered_brick": {
+		"sound": "stone"
+	},
+	"decayed:storm_flesh_a": {
+		"sound": "slime"
+	},
+	"decayed:storm_flesh_b": {
+		"sound": "slime"
+	},
+	"decayed:storm_flesh_c": {
+		"sound": "slime"
+	},
+	"decayed:storm_flesh_d": {
+		"sound": "slime"
+	},
+	"decayed:storm_flesh_e": {
+		"sound": "slime"
+	},
+	"decayed:storm_flesh_f": {
+		"sound": "slime"
+	},
+	"decayed:storm_flesh_g": {
+		"sound": "slime"
+	},
+	"decayed:twisted_withered_mushroom": {
+		"sound": "grass"
+	},
+	"decayed:withered_bone_block": {
+		"sound": "stone"
+	},
+	"decayed:withered_bush_bottom": {
+		"sound": "grass"
+	},
+	"decayed:withered_bush_middle": {
+		"sound": "grass"
+	},
+	"decayed:withered_bush_top": {
+		"sound": "grass"
+	},
+	"decayed:withered_cobblestone": {
+		"sound": "stone"
+	},
+	"decayed:withered_compressed_cobblestone": {
+		"sound": "stone"
+	},
+	"decayed:withered_compressed_sand": {
+		"sound": "sand"
+	},
+	"decayed:withered_compressed_wood": {
+		"sound": "stone"
+	},
+	"decayed:withered_dirt": {
+		"sound": "gravel"
+	},
+	"decayed:withered_dust": {
+		"sound": "stone"
+	},
+	"decayed:withered_grass": {
+		"sound": "grass"
+	},
+	"decayed:withered_leaves": {
+		"sound": "grass"
+	},
+	"decayed:withered_mushroom": {
+		"sound": "grass"
+	},
+	"decayed:withered_mushroom_model": {
+		"sound": "grass"
+	},
+	"decayed:withered_planks": {
+		"sound": "wood"
+	},
+	"decayed:withered_stalagmite": {
+		"sound": "stone"
+	},
+	"decayed:withered_stone": {
+		"sound": "stone"
+	},
+	"decayed:withered_tiles": {
+		"sound": "stone"
+	},
+	"decayed:withered_vine": {
+		"sound": "grass"
+	},
+	"decayed:withering_root_patch": {
+		"sound": "slime"
+	},
+	"decayed:wither_slime": {
+		"sound": "slime"
+	},
+	"decayed:floor_confetti_a": {
+		"sound": "cloth"
+	},
+	"decayed:floor_confetti_b": {
+		"sound": "cloth"
+	},
+	"decayed:floor_confetti_c": {
+		"sound": "cloth"
+	},
+	"moremusicdiscs:jukebox": {
+		"sound": "wood"
+	},
+	"decayed:missing_poster_a": {
+		"sound": "cloth"
+	},
+	"decayed:missing_poster_b": {
+		"sound": "cloth"
+	},
+	"decayed:missing_poster_c": {
+		"sound": "cloth"
+	},
+	"decayed:newspaper_a": {
+		"sound": "cloth"
+	},
+	"decayed:newspaper_b": {
+		"sound": "cloth"
+	},
+	"decayed:newspaper_c": {
+		"sound": "cloth"
+	},
+	"decayed:newspaper_d": {
+		"sound": "cloth"
+	},
+	"decayed:newspaper_e": {
+		"sound": "cloth"
+	},
+	"decayed:newspaper_f": {
+		"sound": "cloth"
+	},
+	"decayed:stacked_papers_a": {
+		"sound": "cloth"
+	},
+	"decayed:stacked_papers_b": {
+		"sound": "cloth"
+	},
+	"decayed:stacked_papers_c": {
+		"sound": "cloth"
+	},
+	"decayed:withered_jukebox": {
+		"sound": "wood"
+	},
+	"decayed:fake_diamond_block": {
+		"sound": "stone"
+	},
+	"decayed:fake_emerald_block": {
+		"sound": "stone"
+	},
+	"decayed:fake_gold_block": {
+		"sound": "stone"
+	},
+	"decayed:fake_iron_block": {
+		"sound": "stone"
+	},
+	"decayed:fake_lapis_block": {
+		"sound": "stone"
+	},
+	"decayed:fake_redstone_block": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_a1": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_a2": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_a3": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_a4": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_a5": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_a6": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_b1": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_b2": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_b3": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_b4": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_b5": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_b6": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_c1": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_c2": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_c3": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_c4": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_c5": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_c6": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_d1": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_d2": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_d3": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_d4": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_d5": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_d6": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_e1": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_e2": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_e3": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_e4": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_e5": {
+		"sound": "stone"
+	},
+	"decayed:order_ruined_map_e6": {
+		"sound": "stone"
+	},
+	"decayed:house_painting_a": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_b": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_c": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_command": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_d": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_e": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_g": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_h": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_i": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_j": {
+		"sound": "wood"
+	},
+	"decayed:house_painting_storm": {
+		"sound": "wood"
+	},
+	"decayed:mcsm_window_1": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_10": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_11": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_2": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_3": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_4": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_5": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_6": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_7": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_8": {
+		"sound": "glass"
+	},
+	"decayed:mcsm_window_9": {
+		"sound": "glass"
+	},
+	"decayed:amulet_placed": {
+		"sound": "stone"
+	},
+	"decayed:command_block": {
+		"sound": "metal"
+	},
+	"decayed:command_block_prototype": {
+		"sound": "stone"
+	},
+	"decayed:crafting_table_items": {
+		"sound": "stone"
+	},
+	"decayed:enchanted_command_book_block": {
+		"sound": "cloth"
+	},
+	"decayed:redstone_heart": {
+		"sound": "glass"
+	},
+	"decayed:storymode_anvil": {
+		"sound": "anvil"
+	},
+	"decayed:storymode_bookshelf_a": {
+		"sound": "wood"
+	},
+	"decayed:storymode_bookshelf_b": {
+		"sound": "wood"
+	},
+	"decayed:storymode_bookshelf_c": {
+		"sound": "wood"
+	},
+	"decayed:storymode_bookshelf_d": {
+		"sound": "wood"
+	},
+	"decayed:storymode_chest": {
+		"sound": "wood"
+	},
+	"decayed:storymode_crafting_table": {
+		"sound": "wood"
+	},
+	"decayed:storymode_enchanting_table": {
+		"sound": "stone"
+	},
+	"decayed:storymode_furnace": {
+		"sound": "stone"
+	},
+	"decayed:super_tnt": {
+		"sound": "grass"
+	},
+	"decayed:withered_roots": {
+		"sound": "slime"
+	},
+	"decayed:withered_sand_block": {
+		"sound": "sand"
+	},
+	"decayed:ivor_command_potion": {
+		"sound": "glass"
+	},
+	"decayed:ivor_empty_potion": {
+		"sound": "glass"
+	},
+	"decayed:ivor_instan_health_potion": {
+		"sound": "glass"
+	},
+	"decayed:ivor_invisibility_potion": {
+		"sound": "glass"
+	},
+	"decayed:ivor_poison_potion": {
+		"sound": "glass"
+	},
+	"decayed:ivor_regeneration_potion": {
+		"sound": "glass"
+	},
+	"decayed:ivor_slowfall_potion": {
+		"sound": "glass"
+	},
+	"decayed:ivor_speed_potion": {
+		"sound": "glass"
+	},
+	"decayed:party_lamp": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_black": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_blue": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_brown": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_cyan": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_gray": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_green": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_light_blue": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_lime": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_magenta": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_orange": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_pink": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_purple": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_red": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_silver": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_white": {
+		"sound": "glass"
+	},
+	"decayed:redstone_lamp_yellow": {
+		"sound": "glass"
+	},
+	"decayed:architect_fire": {
+		"sound": "glass"
+	},
+	"decayed:enginner_fire": {
+		"sound": "glass"
+	},
+	"decayed:rogue_fire": {
+		"sound": "glass"
+	},
+	"decayed:stormed_fire": {
+		"sound": "glass"
+	},
+	"decayed:warrior_fire": {
+		"sound": "glass"
+	},
+	"decayed:asphalt": {
+		"sound": "stone"
+	},
+	"decayed:blueish_smooth_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:brown_bricks": {
+		"sound": "stone"
+	},
+	"decayed:brown_concrete_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:cooled_cube": {
+		"sound": "stone"
+	},
+	"decayed:cyan_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:dark_chiseled_quartz": {
+		"sound": "stone"
+	},
+	"decayed:dark_cobblestone": {
+		"sound": "stone"
+	},
+	"decayed:dark_cyan_smooth_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:dark_gray_smooth_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:dark_gray_stone_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:dark_gray_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:dark_green_smooth_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:dark_green_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:dark_quartz": {
+		"sound": "stone"
+	},
+	"decayed:dark_quartz_line": {
+		"sound": "stone"
+	},
+	"decayed:dark_red_smooth_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:dark_red_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:dark_sandstone_wall_pattern": {
+		"sound": "sand"
+	},
+	"decayed:dining_room_floor": {
+		"sound": "stone"
+	},
+	"decayed:dining_room_planks": {
+		"sound": "wood"
+	},
+	"decayed:grayish_smooth_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:gray_bricks": {
+		"sound": "stone"
+	},
+	"decayed:greenish_stone_bricks": {
+		"sound": "stone"
+	},
+	"decayed:green_bricks": {
+		"sound": "stone"
+	},
+	"decayed:green_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:lightblue_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:lightgray_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:light_cyan_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:light_gray_bricks": {
+		"sound": "stone"
+	},
+	"decayed:light_gray_polished_andesite_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:light_gray_smooth_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:light_sandstone_wall_pattern": {
+		"sound": "sand"
+	},
+	"decayed:light_tan_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:moss_covered_stone": {
+		"sound": "stone"
+	},
+	"decayed:orangeish_stone": {
+		"sound": "stone"
+	},
+	"decayed:orangeish_stone_bricks": {
+		"sound": "stone"
+	},
+	"decayed:order_hall_dark_quartz": {
+		"sound": "stone"
+	},
+	"decayed:polished_andesite_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:pyramid_beacon_planks": {
+		"sound": "wood"
+	},
+	"decayed:pyramid_beacon_stone": {
+		"sound": "stone"
+	},
+	"decayed:red_bricks": {
+		"sound": "stone"
+	},
+	"decayed:red_gravel": {
+		"sound": "stone"
+	},
+	"decayed:shingles_snowyvillage_a": {
+		"sound": "stone"
+	},
+	"decayed:shingles_town_fair_a": {
+		"sound": "stone"
+	},
+	"decayed:shingles_town_fair_c": {
+		"sound": "stone"
+	},
+	"decayed:shingles_town_fair_e": {
+		"sound": "stone"
+	},
+	"decayed:shingles_town_fair_f": {
+		"sound": "stone"
+	},
+	"decayed:sidewalk": {
+		"sound": "stone"
+	},
+	"decayed:smooth_grayish_cyan_andesite_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:snowy_village_planks": {
+		"sound": "wood"
+	},
+	"decayed:stone_marble_a": {
+		"sound": "stone"
+	},
+	"decayed:stone_marble_b": {
+		"sound": "stone"
+	},
+	"decayed:tan_polished_andesite_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:tan_stone_bricks": {
+		"sound": "stone"
+	},
+	"decayed:town_fair_bricks_b": {
+		"sound": "stone"
+	},
+	"decayed:town_fair_bricks_c": {
+		"sound": "stone"
+	},
+	"decayed:town_fair_bricks_d": {
+		"sound": "stone"
+	},
+	"decayed:town_fair_bricks_e": {
+		"sound": "stone"
+	},
+	"decayed:town_fair_cobblestone": {
+		"sound": "stone"
+	},
+	"decayed:town_fair_gravel": {
+		"sound": "stone"
+	},
+	"decayed:town_fair_stone_bricks_a": {
+		"sound": "stone"
+	},
+	"decayed:town_fair_stone_bricks_b": {
+		"sound": "stone"
+	},
+	"decayed:white_bricks": {
+		"sound": "stone"
+	},
+	"decayed:white_smooth_double_slab": {
+		"sound": "wood"
+	},
+	"decayed:white_wall_pattern": {
+		"sound": "stone"
+	},
+	"decayed:yellowish_stone": {
+		"sound": "stone"
+	},
+	"decayed:yellow_bricks": {
+		"sound": "stone"
+	},
+	"decayed:yellow_wall_pattern": {
+		"sound": "stone"
+	}
 }

@@ -20,10 +20,11 @@
 				"seconds_to_destroy": 1
 			},
 			"minecraft:destructible_by_explosion": true,
-			"minecraft:friction": 0.6,
+			"minecraft:friction": 0.1,
 			"minecraft:geometry": "minecraft:geometry.full_block",
 			"minecraft:map_color": "#0E0209",
-			"minecraft:light_dampening": 15,
+			"minecraft:light_emission": 7,
+			"minecraft:light_dampening": 14,
 			"minecraft:loot": "loot_tables/blocks_unique_loot/flesh_block.json",
 			"minecraft:collision_box": true,
 			"minecraft:selection_box": true,
@@ -39,7 +40,10 @@
 				"components": {
 					"minecraft:material_instances": {
 						"*": {
-							"texture": "bleeding_storm_flesh_block_a"
+							"texture": "bleeding_storm_flesh_block_a",
+							"render_method": "alpha_test",
+							"ambient_occlusion": false,
+							"face_dimming": false
 						}
 					}
 				}
@@ -49,7 +53,10 @@
 				"components": {
 					"minecraft:material_instances": {
 						"*": {
-							"texture": "bleeding_storm_flesh_block_b"
+							"texture": "bleeding_storm_flesh_block_b",
+							"render_method": "alpha_test",
+							"ambient_occlusion": false,
+							"face_dimming": false
 						}
 					}
 				}
@@ -59,7 +66,10 @@
 				"components": {
 					"minecraft:material_instances": {
 						"*": {
-							"texture": "bleeding_storm_flesh_block_c"
+							"texture": "bleeding_storm_flesh_block_c",
+							"render_method": "alpha_test",
+							"ambient_occlusion": false,
+							"face_dimming": false
 						}
 					}
 				}
@@ -69,7 +79,10 @@
 				"components": {
 					"minecraft:material_instances": {
 						"*": {
-							"texture": "bleeding_storm_flesh_block_d"
+							"texture": "bleeding_storm_flesh_block_d",
+							"render_method": "alpha_test",
+							"ambient_occlusion": false,
+							"face_dimming": false
 						}
 					}
 				}

@@ -98,10 +98,13 @@
 				"seconds_to_destroy": 0.3
 			},
 			"minecraft:geometry": "minecraft:geometry.cross",
+			"minecraft:light_emission": 5,
 			"minecraft:material_instances": {
 				"*": {
 					"texture": "withered_mushroom",
-					"render_method": "alpha_test_single_sided"
+					"ambient_occlusion": 0.0,
+					"render_method": "alpha_test_single_sided",
+					"face_dimming": false
 				}
 			},
 			"minecraft:collision_box": false

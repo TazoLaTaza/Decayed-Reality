@@ -9,7 +9,8 @@
 		},
 		"components": {
 			"minecraft:display_name": "Pulse Block",
-			"minecraft:light_emission": 2,
+			"minecraft:light_emission": 5,
+			"minecraft:light_dampening": 1,
 			"minecraft:geometry": "minecraft:geometry.full_block",
 			"minecraft:map_color": "#BDE6FF",
 			"minecraft:material_instances": {

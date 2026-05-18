@@ -22,8 +22,8 @@
 			"minecraft:destructible_by_explosion": false,
 			"minecraft:friction": 0.4,
 			"minecraft:map_color": "#926F16",
-			"minecraft:light_dampening": 15,
-			"minecraft:light_emission": 3,
+			"minecraft:light_dampening": 14,
+			"minecraft:light_emission": 5,
 			"minecraft:collision_box": true,
 			"minecraft:selection_box": true,
 			"minecraft:material_instances": {
