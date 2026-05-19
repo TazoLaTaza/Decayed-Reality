@@ -4,9 +4,6 @@
 	"padding": 8,
 	"num_mip_levels": 4,
 	"texture_data": {
-		"story_mode_window_test": {
-			"textures": "textures/blocks/story_mode_window_test"
-		},
 		"dining_room_stairs": {
 			"textures": "textures/blocks/dining_room_stairs"
 		},
@@ -911,7 +908,7 @@
 			"textures": "textures/blocks/amulet"
 		},
 		"sidewalk": {
-			"textures": { 
+			"textures": {
 				"variations": [
 					{
 						"path": "textures/blocks/variation/stone_bricks/block (1)",
@@ -949,7 +946,6 @@
 						"path": "textures/blocks/variation/stone_bricks/block (9)",
 						"weight": 1
 					}
-					
 				]
 			}
 		},

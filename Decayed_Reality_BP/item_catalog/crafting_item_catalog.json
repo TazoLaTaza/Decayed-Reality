@@ -59,20 +59,6 @@
         "groups" : [
           {
             "group_identifier" : {
-              "icon" : "decayed:mcsm_window_1",
-              "name" : "decayed:itemGroup.windows"
-            },
-            "items" : [
-              "decayed:mcsm_window_1", "decayed:mcsm_window_2",
-              "decayed:mcsm_window_3", "decayed:mcsm_window_4",
-              "decayed:mcsm_window_5", "decayed:mcsm_window_6",
-              "decayed:mcsm_window_7", "decayed:mcsm_window_8",
-              "decayed:mcsm_window_9", "decayed:mcsm_window_10",
-              "decayed:mcsm_window_11"
-            ]
-          },
-          {
-            "group_identifier" : {
               "icon" : "decayed:storymode_chest",
               "name" : "decayed:itemGroup.storymode.blocks"
             },

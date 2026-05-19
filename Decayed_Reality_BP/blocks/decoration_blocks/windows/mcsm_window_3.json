@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.21.80",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:mcsm_window_3",
@@ -10,41 +10,35 @@
 				]
 			},
 			"menu_category": {
-				"category": "construction"
+				"category": "construction",
+				"group": "minecraft:itemGroup.name.glass"
 			}
 		},
 		"components": {
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": true,
 			"minecraft:destructible_by_mining": {
-				"seconds_to_destroy": 1
+				"seconds_to_destroy": 0.3
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 0
+			},
+			"minecraft:geometry": {
+				"identifier": "geometry.mcsm_window_3",
+				"culling": "decayed:culling.mcsm_window_3"
 			},
 			"minecraft:material_instances": {
 				"*": {
-					"render_method": "blend"
+					"texture": "mcsm_window3",
+					"render_method": "blend_to_opaque"
 				}
 			},
-			"minecraft:destructible_by_explosion": true,
-			"minecraft:friction": 0.4,
-			"minecraft:map_color": "#414141",
-			"minecraft:loot": "loot_tables/empty.json",
-			"minecraft:geometry": "minecraft:geometry.full_block",
+			"minecraft:map_color": "#edf9ff",
 			"minecraft:light_dampening": 15,
-			"minecraft:collision_box": true,
+			"minecraft:light_emission": 0,
 			"minecraft:custom_components": [
 				"kai:on_interact"
-			],
-			"minecraft:selection_box": {
-				"origin": [
-					-8,
-					0,
-					-8
-				],
-				"size": [
-					16,
-					16,
-					16
-				]
-			},
-			"tag:stone": {}
+			]
 		},
 		"permutations": [
 			{
@@ -52,8 +46,10 @@
 				"components": {
 					"minecraft:material_instances": {
 						"*": {
-							"render_method": "blend",
-							"texture": "mcsm_window3"
+							"render_method": "blend_to_opaque",
+							"texture": "mcsm_window3",
+							"ambient_occlusion": true,
+							"face_dimming": true
 						}
 					}
 				}
@@ -66,6 +62,7 @@
 						"*": {
 							"render_method": "opaque",
 							"texture": "mcsm_window3_on",
+							"ambient_occlusion": false,
 							"face_dimming": false
 						}
 					}

@@ -67,7 +67,9 @@
 					"minecraft:material_instances": {
 						"*": {
 							"texture": "redstone_lamp_brown_on",
-							"render_method": "blend"
+							"render_method": "blend",
+							"ambient_occlusion": false,
+							"face_dimming": false
 						}
 					},
 					"minecraft:light_emission": 14
