@@ -1,11 +1,8 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.21.110",
 	"minecraft:block": {
 		"description": {
-			"identifier": "decayed:floor_confetti_c",
-			"menu_category": {
-				"category": "construction"
-			}
+			"identifier": "decayed:floor_confetti"
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {
@@ -35,13 +32,13 @@
 					16
 				]
 			},
+			"minecraft:geometry": "geometry.floor_confetti",
 			"minecraft:material_instances": {
 				"*": {
-					"texture": "floor_confetti_c",
+					"texture": "floor_confetti",
 					"render_method": "alpha_test"
 				}
-			},
-			"minecraft:geometry": "geometry.floor_confetti"
+			}
 		},
 		"permutations": []
 	}

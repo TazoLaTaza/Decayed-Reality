@@ -1,61 +1,43 @@
 {
-	"resource_pack_name": "New Project",
-	"texture_name": "atlas.items",
 	"texture_data": {
+		"stone_pebbles_placer": {
+			"textures": "textures/items/stone_pebbles_placer"
+		},
+		"confetti": {
+			"textures": ["textures/items/confetti"]
+		},
 		"formidibomb": {
-			"textures": [
-				"textures/blocks/important_blocks/bombf_side"
-			]
+			"textures": ["textures/blocks/important_blocks/bombf_side"]
 		},
 		"decayed_rotten_ellegard_leggins": {
-			"textures": [
-				"textures/items/decayed_rotten_ellegard_leggins"
-			]
+			"textures": ["textures/items/decayed_rotten_ellegard_leggins"]
 		},
 		"decayed_ellegard_leggins": {
-			"textures": [
-				"textures/items/decayed_ellegard_leggins"
-			]
+			"textures": ["textures/items/decayed_ellegard_leggins"]
 		},
 		"decayed_rotten_ellegard_chestplate": {
-			"textures": [
-				"textures/items/decayed_rotten_ellegard_chestplate"
-			]
+			"textures": ["textures/items/decayed_rotten_ellegard_chestplate"]
 		},
 		"decayed_ellegard_chestplate": {
-			"textures": [
-				"textures/items/decayed_ellegard_chestplate"
-			]
+			"textures": ["textures/items/decayed_ellegard_chestplate"]
 		},
 		"decayed_magnus_chestplate": {
-			"textures": [
-				"textures/items/decayed_magnus_chestplate"
-			]
+			"textures": ["textures/items/decayed_magnus_chestplate"]
 		},
 		"decayed_rotten_magnus_leggins": {
-			"textures": [
-				"textures/items/decayed_rotten_magnus_leggins"
-			]
+			"textures": ["textures/items/decayed_rotten_magnus_leggins"]
 		},
 		"decayed_magnus_leggins": {
-			"textures": [
-				"textures/items/decayed_magnus_leggins"
-			]
+			"textures": ["textures/items/decayed_magnus_leggins"]
 		},
 		"decayed_rotten_magnus_chestplate": {
-			"textures": [
-				"textures/items/decayed_rotten_magnus_chestplate"
-			]
+			"textures": ["textures/items/decayed_rotten_magnus_chestplate"]
 		},
 		"decayed_white_pumpkin": {
-			"textures": [
-				"textures/items/decayed_white_pumpkin"
-			]
+			"textures": ["textures/items/decayed_white_pumpkin"]
 		},
 		"decayed:human_spawn_egg": {
-			"textures": [
-				"textures/items/human_spawn_egg"
-			]
+			"textures": ["textures/items/human_spawn_egg"]
 		},
 		"minecraftstorymode_tall_armor_stand_placer": {
 			"textures": "textures/items/tallarmor_stand"
@@ -366,5 +348,7 @@
 		"enchanted_book_wither_shot": {
 			"textures": "textures/items/book_enchanted"
 		}
-	}
+	},
+	"resource_pack_name": "New Project",
+	"texture_name": "atlas.items"
 }

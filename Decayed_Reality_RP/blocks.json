@@ -1,5 +1,8 @@
 {
 	"format_version": "1.21.10",
+	"decayed:stone_pebbles": {
+		"sound": "stone"
+	},
 	"decayed:dining_room_stairs": {
 		"sound": "wood"
 	},
@@ -25,9 +28,6 @@
 		"sound": "stone"
 	},
 	"decayed:endertown_sidewalk_stairs": {
-		"sound": "stone"
-	},
-	"decayed:withered_dust_block": {
 		"sound": "stone"
 	},
 	"decayed:withered_wood": {
@@ -1011,13 +1011,7 @@
 	"decayed:wither_slime": {
 		"sound": "slime"
 	},
-	"decayed:floor_confetti_a": {
-		"sound": "cloth"
-	},
-	"decayed:floor_confetti_b": {
-		"sound": "cloth"
-	},
-	"decayed:floor_confetti_c": {
+	"decayed:floor_confetti": {
 		"sound": "cloth"
 	},
 	"moremusicdiscs:jukebox": {
