@@ -4,6 +4,10 @@ import "./shake";
 import "./amulet";
 import "./SpawningStructures";
 
+// Bowels dimension (must be early — registers during startup event)
+import "./systems/bowelsDimension";
+import "./systems/bowelsPortal";
+
 // blocks
 import "./customComponents/Items";
 import "./customComponents/commandBlock";
