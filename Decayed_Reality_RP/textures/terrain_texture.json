@@ -4,6 +4,44 @@
 	"padding": 8,
 	"num_mip_levels": 4,
 	"texture_data": {
+		"stone_pebbles": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/variation/stone_pebbles/stone_pebble1",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/stone_pebbles/stone_pebble2",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/stone_pebbles/stone_pebble3",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/stone_pebbles/stone_pebble4",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/stone_pebbles/stone_pebble5",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/stone_pebbles/stone_pebble6",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/stone_pebbles/stone_pebble7",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/stone_pebbles/stone_pebble8",
+						"weight": 5
+					}
+				]
+			}
+		},
 		"dining_room_stairs": {
 			"textures": "textures/blocks/dining_room_stairs"
 		},
@@ -30,9 +68,6 @@
 		},
 		"endertown_sidewalk_stairs": {
 			"textures": "textures/blocks/endertown_sidewalk_stairs"
-		},
-		"withered_dust_block": {
-			"textures": "textures/blocks/withered_dust_block"
 		},
 		"withered_wood": {
 			"textures": "textures/blocks/withered_wood"
@@ -856,14 +891,39 @@
 		"ani_decayed_pulsating_storm_blood": {
 			"textures": "textures/blocks/decayed_pulsating_storm_blood"
 		},
-		"floor_confetti_a": {
-			"textures": "textures/blocks/endertown_floor_confetti_a"
-		},
-		"floor_confetti_b": {
-			"textures": "textures/blocks/endertown_floor_confetti_b"
-		},
-		"floor_confetti_c": {
-			"textures": "textures/blocks/endertown_floor_confetti_c"
+		"floor_confetti": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/variation/floor_confetti/floor_confetti1",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/floor_confetti/floor_confetti2",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/floor_confetti/floor_confetti3",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/floor_confetti/floor_confetti4",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/floor_confetti/floor_confetti5",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/floor_confetti/floor_confetti6",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/floor_confetti/floor_confetti7",
+						"weight": 1
+					}
+				]
+			}
 		},
 		"newspaper_a": {
 			"textures": "textures/blocks/endertown_newspaper"

@@ -1,0 +1,20 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:confetti",
+			"menu_category": {
+				"category": "construction"
+			}
+		},
+		"components": {
+			"minecraft:block_placer": {
+				"block": "decayed:floor_confetti"
+			},
+			"minecraft:display_name": {
+				"value": "Confetti"
+			},
+			"minecraft:icon": "confetti"
+		}
+	}
+}

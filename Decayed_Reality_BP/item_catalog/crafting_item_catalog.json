@@ -104,14 +104,12 @@
             "items" : [
               "decayed:storymode_bookshelf_a", "decayed:storymode_bookshelf_b",
               "decayed:storymode_bookshelf_c", "decayed:storymode_bookshelf_d",
-              "decayed:floor_confetti_a", "decayed:floor_confetti_b",
-              "decayed:floor_confetti_c",
-              "decayed:newspaper_a", "decayed:newspaper_b",
+              "decayed:confetti", "decayed:newspaper_a", "decayed:newspaper_b",
               "decayed:newspaper_c", "decayed:newspaper_d",
           "decayed:newspaper_e", "decayed:newspaper_f",
                     "decayed:stacked_papers_a", "decayed:stacked_papers_b",
                               "decayed:stacked_papers_c", "decayed:missing_poster_a",
-                                        "decayed:missing_poster_b", "decayed:missing_poster_c"
+                                        "decayed:missing_poster_b", "decayed:missing_poster_c", "decayed:stone_pebbles_placer"
             ]
           },
           {

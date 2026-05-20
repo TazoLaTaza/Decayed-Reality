@@ -1,0 +1,20 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:stone_pebbles_placer",
+			"menu_category": {
+				"category": "construction"
+			}
+		},
+		"components": {
+			"minecraft:block_placer": {
+				"block": "decayed:stone_pebbles"
+			},
+			"minecraft:display_name": {
+				"value": "Stone Pebbles"
+			},
+			"minecraft:icon": "stone_pebbles_placer"
+		}
+	}
+}
