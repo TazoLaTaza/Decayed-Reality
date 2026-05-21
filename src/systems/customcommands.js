@@ -1,6 +1,5 @@
 import { system, world, CommandPermissionLevel, CustomCommandParamType } from "@minecraft/server";
 import { cache } from "./cache.js";
-import { tryGenerateBowels, getBowelsSpawn } from "./bowelsGenerator.js";
 
 function getNearestStorm(loc) {
     const withers = cache.commandedWithers || [];
@@ -248,83 +247,7 @@ system.beforeEvents.startup.subscribe((event) => {
         }
 
         // -------------------------------------
-        // 7. BOWELS COMMAND
-        // -------------------------------------
-        if (actionLower === "bowels") {
-            const sub = (arg1 || "enter").toLowerCase();
-
-            if (sub === "enter") {
-                const bowelsDim = world.getDimension("decayed:bowels");
-                player.sendMessage("§5[Bowels]§f Entering the bowels of the storm...");
-
-                // Save return position
-                player.setDynamicProperty("bowels_return_x", loc.x);
-                player.setDynamicProperty("bowels_return_y", loc.y);
-                player.setDynamicProperty("bowels_return_z", loc.z);
-                player.setDynamicProperty("bowels_return_dim", dim.id);
-
-                try {
-                    player.runCommand("camera @s fade time 0.5 3 0.5 color 255 20 147");
-                    player.runCommand("title @s times 1 60 10");
-                    player.runCommand("title @s title §4§lEntering the Bowels§r");
-                } catch {}
-
-                tryGenerateBowels(bowelsDim).then(() => {
-                    system.runTimeout(() => {
-                        try {
-                            const spawn = getBowelsSpawn();
-                            player.teleport(spawn, { dimension: bowelsDim, keepVelocity: false });
-                            system.runTimeout(() => {
-                                try { player.runCommand("fog @s push decayed:bowels_fog bowels_fog_layer"); } catch {}
-                                try { player.runCommand("playsound bowels.ambient @s ~ ~ ~ 1.0 1.0"); } catch {}
-                            }, 10);
-                        } catch (e) {
-                            player.sendMessage(`§c[Bowels] Teleport failed: ${e}`);
-                        }
-                    }, 15);
-                });
-                return { status: 0 };
-            }
-
-            if (sub === "exit") {
-                const retX = player.getDynamicProperty("bowels_return_x");
-                const retY = player.getDynamicProperty("bowels_return_y");
-                const retZ = player.getDynamicProperty("bowels_return_z");
-                const retDim = player.getDynamicProperty("bowels_return_dim");
-
-                try { player.runCommand("fog @s remove bowels_fog_layer"); } catch {}
-                try {
-                    player.runCommand("camera @s fade time 0.5 2 0.5 color 20 0 40");
-                    player.runCommand("title @s times 1 40 10");
-                    player.runCommand("title @s title §d§lEscaping the Storm§r");
-                } catch {}
-
-                const targetDim = retDim ? world.getDimension(retDim) : world.getDimension("minecraft:overworld");
-                const targetPos = (retX != null) ? { x: retX, y: retY, z: retZ } : { x: 0, y: 70, z: 0 };
-
-                system.runTimeout(() => {
-                    try {
-                        player.teleport(targetPos, { dimension: targetDim, keepVelocity: false });
-                        player.sendMessage("§5[Bowels]§a You escaped the storm.");
-                    } catch (e) {
-                        player.sendMessage(`§c[Bowels] Exit failed: ${e}`);
-                    }
-                }, 15);
-                return { status: 0 };
-            }
-
-            if (sub === "reset") {
-                world.setDynamicProperty("bowels_generated", undefined);
-                player.sendMessage("§5[Bowels]§e Arena generation flag reset. It will regenerate on next entry.");
-                return { status: 0 };
-            }
-
-            player.sendMessage("§cUsage: /decayedreality bowels [enter|exit|reset]");
-            return { status: 1 };
-        }
-
-        // -------------------------------------
-        // 8. HELP COMMAND
+        // 7. HELP COMMAND
         // -------------------------------------
         if (actionLower === "help") {
             player.sendMessage(`§d--- Wither Storm Commands Help ---`);
@@ -337,7 +260,6 @@ system.beforeEvents.startup.subscribe((event) => {
             player.sendMessage(`§e/decayedreality target [player]§7: Force storms to prioritize a player (or yourself).`);
             player.sendMessage(`§e/decayedreality cleartarget§7: Reset targeting priority.`);
             player.sendMessage(`§e/decayedreality vortex <0-5>§7: Override the debris vortex level.`);
-            player.sendMessage(`§e/decayedreality bowels [enter|exit|reset]§7: Enter/exit the bowels dimension.`);
             player.sendMessage(`§e/decayedreality debug§7: Print nearest storm stats to chat.`);
             return { status: 0 };
         }
@@ -346,7 +268,7 @@ system.beforeEvents.startup.subscribe((event) => {
         // UNKNOWN COMMAND
         // -------------------------------------
         player.sendMessage(`§cUnknown action: ${action}`);
-        player.sendMessage(`§7Available: help, spawn, killall, phase, evolve, mass, pause, resume, vortex, target, cleartarget, bowels, debug`);
+        player.sendMessage(`§7Available: help, spawn, killall, phase, evolve, mass, pause, resume, vortex, target, cleartarget, debug`);
         return { status: 1 };
     });
 

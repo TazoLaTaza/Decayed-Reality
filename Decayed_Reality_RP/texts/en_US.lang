@@ -1075,6 +1075,8 @@ tile.decayed:decayed.name=pebble
 
 nothing=
 ## if you see this, you're cooked.
+item.decayed:wither_shot_book=§5Enchanted Book§r\n§7Wither Shot I
+item.decayed:wither_shot_book=§5Enchanted Book§r\n§7Wither Shot I
 tile.decayed:withered_wood_stairs.name=Withered Plank Stairs
 tile.decayed:withered_plank_slab.name=Withered Plank Slab
 tile.decayed:withered_plank_slab.name=Withered Plank Slab
@@ -1098,6 +1100,10 @@ tile.decayed:endertown_asphalt_slab.name=EnderTown Asphalt Slab
 tile.decayed:endertown_sidewalk_slab.name=EnderTown Sidewalk Slab
 tile.decayed:dark_quartz_stairs.name=Dark Quartz Stairs
 tile.decayed:dark_quartz_slab.name=Dark Quartz Slab
+<<<<<<< HEAD
 tile.decayed:dining_room_stairs.name=Dining Room Floor Stairs
 item.decayed:wither_shot_book=§5Enchanted Book§r\n§7Wither Shot I
 tile.decayed:storymode_bookshelf.name=StoryMode Bookshelf
+=======
+tile.decayed:dining_room_stairs.name=Dining Room Floor Stairs
+>>>>>>> parent of 782114a (testing bowels(demo))
