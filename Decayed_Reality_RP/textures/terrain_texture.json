@@ -4,6 +4,28 @@
 	"padding": 8,
 	"num_mip_levels": 4,
 	"texture_data": {
+		"storymode_bookshelf": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/storymode/storymode_bookshelf/decayed_storymode_bookshelf_a",
+						"weight": 2
+					},
+					{
+						"path": "textures/blocks/storymode/storymode_bookshelf/decayed_storymode_bookshelf_b",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/storymode/storymode_bookshelf/decayed_storymode_bookshelf_c",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/storymode/storymode_bookshelf/decayed_storymode_bookshelf_d",
+						"weight": 1
+					}
+				]
+			}
+		},
 		"stone_pebbles": {
 			"textures": {
 				"variations": [
@@ -3674,18 +3696,6 @@
 					}
 				]
 			}
-		},
-		"decayed_storymode_bookshelf_a": {
-			"textures": "textures/blocks/storymode/decayed_storymode_bookshelf_a"
-		},
-		"decayed_storymode_bookshelf_b": {
-			"textures": "textures/blocks/storymode/decayed_storymode_bookshelf_b"
-		},
-		"decayed_storymode_bookshelf_c": {
-			"textures": "textures/blocks/storymode/decayed_storymode_bookshelf_c"
-		},
-		"decayed_storymode_bookshelf_d": {
-			"textures": "textures/blocks/storymode/decayed_storymode_bookshelf_d"
 		},
 		"withered_compressed_sand": {
 			"textures": {

@@ -98,12 +98,11 @@
           },
           {
             "group_identifier" : {
-              "icon" : "decayed:storymode_bookshelf_a",
+              "icon" : "decayed:storymode_bookshelf",
               "name" : "decayed:itemGroup.decoration"
             },
             "items" : [
-              "decayed:storymode_bookshelf_a", "decayed:storymode_bookshelf_b",
-              "decayed:storymode_bookshelf_c", "decayed:storymode_bookshelf_d",
+              "decayed:storymode_bookshelf",
               "decayed:confetti", "decayed:newspaper_a", "decayed:newspaper_b",
               "decayed:newspaper_c", "decayed:newspaper_d",
           "decayed:newspaper_e", "decayed:newspaper_f",

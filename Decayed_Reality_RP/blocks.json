@@ -1,5 +1,8 @@
 {
 	"format_version": "1.21.10",
+	"decayed:storymode_bookshelf": {
+		"sound": "wood"
+	},
 	"decayed:stone_pebbles": {
 		"sound": "stone"
 	},
@@ -1250,18 +1253,6 @@
 	},
 	"decayed:storymode_anvil": {
 		"sound": "anvil"
-	},
-	"decayed:storymode_bookshelf_a": {
-		"sound": "wood"
-	},
-	"decayed:storymode_bookshelf_b": {
-		"sound": "wood"
-	},
-	"decayed:storymode_bookshelf_c": {
-		"sound": "wood"
-	},
-	"decayed:storymode_bookshelf_d": {
-		"sound": "wood"
 	},
 	"decayed:storymode_chest": {
 		"sound": "wood"

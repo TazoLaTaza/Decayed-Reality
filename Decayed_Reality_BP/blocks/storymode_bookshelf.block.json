@@ -1,0 +1,30 @@
+{
+	"format_version": "1.21.110",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:storymode_bookshelf",
+			"menu_category": {
+				"category": "construction"
+			}
+		},
+		"components": {
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": true,
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 2
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 15
+			},
+			"minecraft:geometry": "geometry.storymode_bookshelf",
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "storymode_bookshelf",
+					"render_method": "opaque"
+				}
+			},
+			"minecraft:map_color": "#d69855",
+			"tag:minecraft:is_axe_item_destructible": {}
+		}
+	}
+}
