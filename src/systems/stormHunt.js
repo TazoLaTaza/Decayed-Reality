@@ -5,7 +5,7 @@ import { FLIGHT_STYLE_DEFAULTS, sampleFlightOffsets } from "./stormHuntFlight.js
 
 const STORM_REGEN_TICKS = 180;
 const STORM_REGEN_AMOUNT = 5;
-const TICK_INTERVAL = 1;
+const TICK_INTERVAL = 2;
 const TARGET_REFRESH_TICKS = 8;
 const PLAYER_SAMPLE_TICKS = 10;
 const NODE_DECAY_TICKS = 20;
@@ -154,6 +154,8 @@ const foggedPlayers = new Set();
 const noiseDebug = { enabled: false };
 let nodeSeq = 0;
 let stormProcessCursor = 0;
+let _managedStormsCache = [];
+let _managedStormsTick = -1;
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -470,8 +472,12 @@ function eventReady(key, gap) {
 }
 
 function getManagedStorms() {
+  const tick = system.currentTick;
+  if (tick === _managedStormsTick) return _managedStormsCache;
   const out = [];
   for (const dragon of cache.dragons || []) if (isManagedStormDragon(dragon)) out.push(dragon);
+  _managedStormsCache = out;
+  _managedStormsTick = tick;
   return out;
 }
 
@@ -838,7 +844,7 @@ function resolveDroppedAmuletTarget(dragon, state, now) {
   let bestItem = null;
   let bestD2 = Infinity;
   try {
-    const items = dragon.dimension.getEntities({ type: "minecraft:item", location: dragon.location, maxDistance: Math.min(SNIFF_RADIUS, 4096) });
+    const items = dragon.dimension.getEntities({ type: "minecraft:item", location: dragon.location, maxDistance: 256 });
     for (const item of items) {
       if (!isAmuletItemEntity(item)) continue;
       const d2 = distSqXZ(dragon.location, item.location);
@@ -1735,6 +1741,7 @@ system.runInterval(() => {
 }, NODE_DECAY_TICKS);
 
 system.runInterval(() => {
+  if (!cache.players?.length) return;
   const dragons = getManagedStorms();
   if (!dragons.length) {
     stormStates.clear();

@@ -162,6 +162,15 @@ const dashState=new Map();      // id -> {w,st,dur,type}
 const active=new Set();         // has target (scriptevent)
 const senseCache=new Map();     // id -> {t,res}
 const nextDash=new Map();       // id -> tick
+let _cachedCombatCfg = null;
+let _combatCfgTick = -1;
+const CC = () => {
+  const tick = system.currentTick;
+  if (_cachedCombatCfg && tick - _combatCfgTick < 40) return _cachedCombatCfg;
+  _cachedCombatCfg = C();
+  _combatCfgTick = tick;
+  return _cachedCombatCfg;
+};
 
 const dashVal=t=>t==="forward"?"front":t==="left"?"left":t==="right"?"right":"none";
 const dashEvt=v=>v==="front"?"decayed:storm_dash_front":v==="left"?"decayed:storm_dash_left":v==="right"?"decayed:storm_dash_right":"decayed:storm_dash_none";
@@ -245,7 +254,7 @@ function startDash(w,type,c,force=false){
 
 // ---- script events (dash gating + skull) ----
 system.afterEvents.scriptEventReceive.subscribe(ev=>{
-  const c=C(); if(!c.enabled) return;
+  const c=CC(); if(!c.enabled) return;
   const s=ev.sourceEntity; if(!s?.isValid) return;
 
   if(ev.id==="decayed:wither_has_target" && s.typeId==="decayed:commanded_wither"){
@@ -297,7 +306,8 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
 
 // ---- dash loop (dynamic tick interval via modulo gate) ----
 system.runInterval(()=>{
-  const c=C();
+  if (!(cache.commandedWithers?.length)) return;
+  const c=CC();
   if(!c.enabled || !c.dash.enabled) return;
 
   const now=system.currentTick;
@@ -365,7 +375,7 @@ system.runInterval(()=>{
 
 // ---- explosion fire ----
 world.beforeEvents.explosion.subscribe(({ source })=>{
-  const c=C(); if(!c.enabled||!c.fire.enabled) return;
+  const c=CC(); if(!c.enabled||!c.fire.enabled) return;
   if(!source?.isValid) return;
 
   const dim=source.dimension, loc=source.location;

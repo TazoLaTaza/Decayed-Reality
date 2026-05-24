@@ -222,6 +222,9 @@ export const StormAI = {
     try {
       const tick = system.currentTick;
 
+      // Cache nearest player for this update cycle to avoid redundant iterations
+      this._cachedNearestPlayer = this.getNearestPlayer(storm);
+
       // core always-on helpers
       this.checkStuck(storm, tick);
       this.updateSmartSkulls(storm);
@@ -231,6 +234,8 @@ export const StormAI = {
 
       // execution
       this.applyCurrentAction(storm);
+
+      this._cachedNearestPlayer = null;
     } catch { }
   },
 
@@ -268,7 +273,7 @@ export const StormAI = {
     const hpPct = hp ? hp.currentValue / hp.effectiveMax : 1;
     const s_hp = hpPct < 0.3 ? "CRIT" : hpPct < 0.7 ? "LOW" : "HIGH";
 
-    const nearestPlayer = this.getNearestPlayer(storm);
+    const nearestPlayer = this._cachedNearestPlayer ?? this.getNearestPlayer(storm);
     const distSq = nearestPlayer
       ? this.distSq(storm.location, nearestPlayer.location)
       : 9999;
@@ -416,7 +421,7 @@ export const StormAI = {
     storm.setDynamicProperty("storm_frustration", frustration);
 
     // Shaping rewards
-    const nearest = this.getNearestPlayer(storm);
+    const nearest = this._cachedNearestPlayer ?? this.getNearestPlayer(storm);
     const currentDistSq = nearest
       ? this.distSq(storm.location, nearest.location)
       : 99999;
@@ -442,7 +447,7 @@ export const StormAI = {
 
   resetSessionData(storm) {
     const hp = storm.getComponent("minecraft:health");
-    const nearest = this.getNearestPlayer(storm);
+    const nearest = this._cachedNearestPlayer ?? this.getNearestPlayer(storm);
     const distSq = nearest
       ? this.distSq(storm.location, nearest.location)
       : 99999;
@@ -460,6 +465,8 @@ export const StormAI = {
   // ----------------------------------------------------------------
   applyCurrentAction(storm) {
     const c = this._cfg || this._refreshCfg();
+    const tick = system.currentTick;
+    const shouldRefreshEffects = tick % 20 === 0;
     // Default to AGGRESSIVE if undefined
     const action =
       storm.getDynamicProperty("q_last_action") ?? this.ACTION_AGGRESSIVE;
@@ -467,7 +474,7 @@ export const StormAI = {
     this.alertness = 0;
     this.currentRotationBias = 0;
 
-    const nearest = this.getNearestPlayer(storm);
+    const nearest = this._cachedNearestPlayer ?? this.getNearestPlayer(storm);
     const distSq = nearest
       ? this.distSq(storm.location, nearest.location)
       : 99999;
@@ -484,29 +491,33 @@ export const StormAI = {
         case this.ACTION_AGGRESSIVE:
           this.alertness = 3.0;
           this.currentRotationBias = 0;
-          if (dist > STOP_DISTANCE)
-            storm.addEffect("speed", 25, {
+          if (shouldRefreshEffects) {
+            if (dist > STOP_DISTANCE)
+              storm.addEffect("speed", 40, {
+                amplifier: 1,
+                showParticles: false,
+              });
+            else storm.removeEffect("speed");
+            storm.addEffect("strength", 40, {
               amplifier: 1,
               showParticles: false,
             });
-          else storm.removeEffect("speed");
-          storm.addEffect("strength", 25, {
-            amplifier: 1,
-            showParticles: false,
-          });
+          }
           break;
 
         case this.ACTION_DEFENSIVE:
           this.alertness = 2.0;
           this.currentRotationBias = 25.0;
-          storm.addEffect("resistance", 25, {
-            amplifier: 1,
-            showParticles: true,
-          });
-          storm.addEffect("regeneration", 25, {
-            amplifier: 4,
-            showParticles: true,
-          });
+          if (shouldRefreshEffects) {
+            storm.addEffect("resistance", 40, {
+              amplifier: 1,
+              showParticles: true,
+            });
+            storm.addEffect("regeneration", 40, {
+              amplifier: 4,
+              showParticles: true,
+            });
+          }
           break;
 
         case this.ACTION_SIEGE:
