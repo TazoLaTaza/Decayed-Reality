@@ -36,7 +36,8 @@
 			"minecraft:material_instances": {
 				"*": {
 					"texture": "floor_confetti",
-					"render_method": "alpha_test"
+					"render_method": "alpha_test",
+					"isotropic": true
 				}
 			}
 		},

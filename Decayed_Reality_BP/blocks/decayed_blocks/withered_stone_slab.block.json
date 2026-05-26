@@ -21,7 +21,7 @@
 				"explosion_resistance": 30
 			},
 			"minecraft:geometry": {
-				"identifier": "geometry.withered_stone_slab",
+				"identifier": "geometry.slab_model",
 				"bone_visibility": {
 					"top": "q.block_state('minecraft:vertical_half') == 'top'",
 					"bottom": "q.block_state('minecraft:vertical_half') == 'bottom'"

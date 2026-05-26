@@ -1098,11 +1098,12 @@ tile.decayed:endertown_asphalt_slab.name=EnderTown Asphalt Slab
 tile.decayed:endertown_sidewalk_slab.name=EnderTown Sidewalk Slab
 tile.decayed:dark_quartz_stairs.name=Dark Quartz Stairs
 tile.decayed:dark_quartz_slab.name=Dark Quartz Slab
-<<<<<<< HEAD
 tile.decayed:dining_room_stairs.name=Dining Room Floor Stairs
-tile.decayed:storymode_bookshelf.name=StoryMode Bookshelf
-=======
-tile.decayed:dining_room_stairs.name=Dining Room Floor Stairs
->>>>>>> parent of 782114a (testing bowels(demo))
-
+tile.decayed:sussy_blocka.name=Sussy Blocka
+tile.decayed:withered_sandstone.name=Withered Sandstone
+tile.decayed:withered_sandstone_stairs.name=Withered Sandstone Stairs
+tile.decayed:withered_sandstone_slab.name=Withered Sandstone Slab
+tile.decayed:smooth_withered_sandstone.name=Smooth Withered Sandstone
+tile.decayed:smooth_withered_sandstone_slab.name=Smooth Withered Sandstone Slab
+tile.decayed:smooth_withered_sandstone_stairs.name=Smooth Withered Sandstone Stairs
 item.decayed:wither_shot_book=§5Enchanted Book§r\n§7Wither Shot I

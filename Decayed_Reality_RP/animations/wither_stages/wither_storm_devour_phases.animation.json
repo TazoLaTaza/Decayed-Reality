@@ -55,12 +55,6 @@
 				},
 				"debris_ringB": {
 					"position": [0, 0, -95]
-				},
-				"debris_ring_bottom": {
-					"scale": 0
-				},
-				"cluster_rings": {
-					"scale": 0
 				}
 			}
 		},

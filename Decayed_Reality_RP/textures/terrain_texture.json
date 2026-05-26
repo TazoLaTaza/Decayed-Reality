@@ -4,6 +4,18 @@
 	"padding": 8,
 	"num_mip_levels": 4,
 	"texture_data": {
+		"withered_sandstone_top": {
+			"textures": "textures/blocks/decayed_blocks/withered_sandstone_top"
+		},
+		"withered_sandstone_side": {
+			"textures": "textures/blocks/decayed_blocks/withered_sandstone_side"
+		},
+		"withered_sandstone_bottom": {
+			"textures": "textures/blocks/decayed_blocks/withered_sandstone_bottom"
+		},
+		"sussy_blocka": {
+			"textures": "textures/blocks/sussy_blocka"
+		},
 		"storymode_bookshelf": {
 			"textures": {
 				"variations": [

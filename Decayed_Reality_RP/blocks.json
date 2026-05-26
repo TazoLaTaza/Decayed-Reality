@@ -1,5 +1,11 @@
 {
 	"format_version": "1.21.10",
+	"decayed:withered_sandstone": {
+		"sound": "stone"
+	},
+	"decayed:sussy_blocka": {
+		"sound": "tuff"
+	},
 	"decayed:storymode_bookshelf": {
 		"sound": "wood"
 	},

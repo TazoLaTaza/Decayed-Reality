@@ -33,7 +33,7 @@
 				"explosion_resistance": 30
 			},
 			"minecraft:geometry": {
-				"identifier": "geometry.withered_tile_stairs",
+				"identifier": "geometry.stair_model",
 				"uv_lock": true,
 				"bone_visibility": {
 					"regular": "q.block_state('minecraft:vertical_half') == 'bottom'",

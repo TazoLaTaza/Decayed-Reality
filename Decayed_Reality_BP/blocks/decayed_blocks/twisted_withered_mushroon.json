@@ -104,14 +104,14 @@
 			"minecraft:collision_box": false,
 			"minecraft:selection_box": {
 				"origin": [
-					-8,
+					-4,
 					0,
-					-8
+					-4
 				],
 				"size": [
+					7,
 					16,
-					16,
-					16
+					7
 				]
 			},
 			"minecraft:destructible_by_explosion": true,

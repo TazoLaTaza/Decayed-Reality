@@ -33,24 +33,24 @@
 				"origin": [
 					-4,
 					0,
-					-1
+					0
 				],
 				"size": [
 					9,
 					13,
-					2
+					1
 				]
 			},
 			"minecraft:selection_box": {
 				"origin": [
 					-4,
 					0,
-					-1
+					0
 				],
 				"size": [
 					9,
 					13,
-					2
+					1
 				]
 			},
 			"minecraft:destructible_by_explosion": {

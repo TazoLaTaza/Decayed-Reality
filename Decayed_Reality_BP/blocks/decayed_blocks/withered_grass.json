@@ -77,7 +77,15 @@
 			},
 			"minecraft:material_instances": {
 				"*": {
+					"texture": "withered_grass_side",
+					"render_method": "opaque"
+				},
+				"up": {
 					"texture": "withered_grass_up",
+					"render_method": "opaque"
+				},
+				"down": {
+					"texture": "withered_grass_down",
 					"render_method": "opaque"
 				}
 			},

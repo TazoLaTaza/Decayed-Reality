@@ -4,8 +4,7 @@
 		"description": {
 			"identifier": "decayed:chiseled_withered_tile_slab",
 			"menu_category": {
-				"category": "construction",
-				"group": "minecraft:itemGroup.name.slab"
+				"category": "construction"
 			},
 			"traits": {
 				"minecraft:placement_position": {
@@ -21,7 +20,7 @@
 				"explosion_resistance": 30
 			},
 			"minecraft:geometry": {
-				"identifier": "geometry.chiseled_withered_tile_slab",
+				"identifier": "geometry.slab_model",
 				"bone_visibility": {
 					"top": "q.block_state('minecraft:vertical_half') == 'top'",
 					"bottom": "q.block_state('minecraft:vertical_half') == 'bottom'"

@@ -107,7 +107,30 @@
 					"face_dimming": false
 				}
 			},
-			"minecraft:collision_box": false
+			"minecraft:selection_box": {
+				"origin": [
+					-4,
+					0,
+					-4
+				],
+				"size": [
+					7,
+					7,
+					7
+				]
+			},
+			"minecraft:collision_box": {
+				"origin": [
+					-4,
+					0,
+					-4
+				],
+				"size": [
+					0,
+					0,
+					0
+				]
+			}
 		}
 	}
 }
