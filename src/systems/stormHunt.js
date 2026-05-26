@@ -844,7 +844,7 @@ function resolveDroppedAmuletTarget(dragon, state, now) {
   let bestItem = null;
   let bestD2 = Infinity;
   try {
-    const items = dragon.dimension.getEntities({ type: "minecraft:item", location: dragon.location, maxDistance: 256 });
+    const items = dragon.dimension.getEntities({ type: "minecraft:item", location: dragon.location, maxDistance: Math.min(SNIFF_RADIUS, 4096) });
     for (const item of items) {
       if (!isAmuletItemEntity(item)) continue;
       const d2 = distSqXZ(dragon.location, item.location);
