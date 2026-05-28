@@ -14,6 +14,9 @@
             "geometry": {
                 "default": "geometry.storymode_chestplate"
             },
+            "scripts": {
+                "parent_setup": "v.chest_layer_visible = false;"
+            },
             "render_controllers": [
                 "controller.render.armor"
             ]

@@ -1071,7 +1071,6 @@ item.decayed:swordbreaker_leggings=Swordbreaker Leggings
 item.decayed:swordbreaker_upgrade=Swordbreaker Upgrade
 item.decayed:tall_armor_stand_placer=Tall Armor Stand Placer
 item.decayed:wither_star=Wither Star
-tile.decayed:decayed.name=pebble
 
 nothing=
 ## if you see this, you're cooked.
@@ -1099,6 +1098,7 @@ tile.decayed:endertown_sidewalk_slab.name=EnderTown Sidewalk Slab
 tile.decayed:dark_quartz_stairs.name=Dark Quartz Stairs
 tile.decayed:dark_quartz_slab.name=Dark Quartz Slab
 tile.decayed:dining_room_stairs.name=Dining Room Floor Stairs
+tile.decayed:storymode_bookshelf.name=StoryMode Bookshelf
 tile.decayed:sussy_blocka.name=Sussy Blocka
 tile.decayed:withered_sandstone.name=Withered Sandstone
 tile.decayed:withered_sandstone_stairs.name=Withered Sandstone Stairs
@@ -1106,4 +1106,18 @@ tile.decayed:withered_sandstone_slab.name=Withered Sandstone Slab
 tile.decayed:smooth_withered_sandstone.name=Smooth Withered Sandstone
 tile.decayed:smooth_withered_sandstone_slab.name=Smooth Withered Sandstone Slab
 tile.decayed:smooth_withered_sandstone_stairs.name=Smooth Withered Sandstone Stairs
+tile.decayed:withered_cobblestone_wall.name=Withered Cobblestone Wall
+tile.decayed:withered_sandstone_wall.name=Withered Sandstone Wall
+tile.decayed:withered_tile_wall.name=Withered Tile Wall
+tile.decayed:chiseled_withered_tile_wall.name=Chiseled Withered Tile Wall
+tile.decayed:withered_gravel.name=Withered Gravel
+tile.decayed:withered_clay.name=Withered Clay
+tile.decayed:withered_moss_block.name=Withered Moss Block
+tile.decayed:withered_moss_carpet.name=Withered Moss Carpet
+tile.decayed:withered_mud.name=Withered Mud
+tile.decayed:withered_mushroom_block.name=Withered Mushroom Block
+item.decayed:withered_clay_ball=Withered Clay Ball
+tile.decayed:tainted_window.name=Tainted Window
 item.decayed:wither_shot_book=§5Enchanted Book§r\n§7Wither Shot I
+
+item.decayed:withered_brick=Withered Brick

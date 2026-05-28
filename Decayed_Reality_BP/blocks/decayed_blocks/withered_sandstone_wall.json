@@ -2,7 +2,7 @@
   "format_version": "1.26.0",
   "minecraft:block": {
     "description": {
-      "identifier": "sb:wall",
+      "identifier": "decayed:withered_sandstone_wall",
       "traits": {
         "minecraft:connection": {
           "enabled_states": [
@@ -11,7 +11,6 @@
         }
       },
       "menu_category": {
-        "group": "minecraft:itemGroup.name.walls",
         "category": "construction"
       },
       "states": {
@@ -51,7 +50,7 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "stone",
+          "texture": "withered_sandstone_side",
           "render_method": "opaque"
         }
       },
@@ -68,7 +67,7 @@
       },
       "minecraft:movable": {
         "movement_type": "push_pull",
-        "sticky": "same"
+        "sticky": "none"
       },
       "minecraft:item_visual": {
         "geometry": {
@@ -76,12 +75,15 @@
         },
         "material_instances": {
           "*": {
-            "texture": "stone",
+            "texture": "withered_sandstone_side",
             "render_method": "opaque"
           }
         }
       },
-      "tag:block:wall": {}
+      "tag:block:wall": {},
+      "minecraft:support": {
+        "shape": "fence"
+      }
     },
     "permutations": [
       {

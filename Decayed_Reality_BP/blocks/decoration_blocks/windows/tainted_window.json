@@ -1,0 +1,41 @@
+{
+	"format_version": "1.21.80",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:tainted_window",
+			"states": {
+				"block:powered": [
+					false,
+					true
+				]
+			},
+			"menu_category": {
+				"category": "construction",
+				"group": "minecraft:itemGroup.name.glass"
+			}
+		},
+		"components": {
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": true,
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 0.3
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 0
+			},
+			"minecraft:geometry": {
+				"identifier": "geometry.tainted_window",
+				"culling": "decayed:culling.tainted_window"
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "decayed_tainted_window",
+					"render_method": "blend_to_opaque"
+				}
+			},
+			"minecraft:map_color": "#edf9ff",
+			"minecraft:light_dampening": 15,
+			"minecraft:light_emission": 0
+		}
+	}
+}

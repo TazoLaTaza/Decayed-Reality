@@ -14,16 +14,16 @@
 				{
 					"name": "wither_storm",
 					"pivot": [0, 0, 0],
-					"rotation": [0, 180, 0],
-					"locators": {
-						"devour_glow": [-0.797, 510.4728, -513.6]
-					}
+					"rotation": [0, 180, 0]
 				},
 				{
 					"name": "storm_devour_body",
 					"parent": "wither_storm",
 					"pivot": [-24, 1, 88],
-					"rotation": [0, 180, 0]
+					"rotation": [0, 180, 0],
+					"locators": {
+						"devour_glow": [-0.797, 510.4728, 513.6]
+					}
 				},
 				{
 					"name": "body",

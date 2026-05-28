@@ -76,6 +76,44 @@
 				]
 			}
 		},
+		"obsidian_pebbles": {
+			"textures": {
+				"variations": [
+					{
+						"path": "textures/blocks/variation/obsidian_pebbles/obsidian_pebble1",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/obsidian_pebbles/obsidian_pebble2",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/obsidian_pebbles/obsidian_pebble3",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/obsidian_pebbles/obsidian_pebble4",
+						"weight": 1
+					},
+					{
+						"path": "textures/blocks/variation/obsidian_pebbles/obsidian_pebble5",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/obsidian_pebbles/obsidian_pebble6",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/obsidian_pebbles/obsidian_pebble7",
+						"weight": 5
+					},
+					{
+						"path": "textures/blocks/variation/obsidian_pebbles/obsidian_pebble8",
+						"weight": 5
+					}
+				]
+			}
+		},
 		"dining_room_stairs": {
 			"textures": "textures/blocks/dining_room_stairs"
 		},
@@ -1846,38 +1884,32 @@
 		"runic_withered_brick_down": {
 			"textures": "textures/blocks/decayed_blocks/decayed_runic_withered_brick_down"
 		},
-		"decayed_withered_plank_stair": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_plank_stair"
-		},
 		"decayed_twisted_withered_mushroom": {
 			"textures": "textures/blocks/decayed_blocks/decayed_twisted_withered_mushroon"
-		},
-		"decayed_withered_stone_slab": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stone_slab"
-		},
-		"decayed_withered_cobblestone_slab": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_cobblestone_slab"
-		},
-		"decayed_withered_plank_slab": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_plank_slab"
-		},
-		"decayed_withered_cobblestone_stair": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_cobblestone_stair"
-		},
-		"decayed_withered_stone_stair": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stone_stair"
-		},
-		"decayed_withered_tiles_stair": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_tiles_stairs"
-		},
-		"decayed_withered_tiles_slab": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_tiles_slab"
 		},
 		"decayed_withered_stalagmiteb_verybottom": {
 			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_verybottom"
 		},
 		"decayed_withered_stalagmitea_verybottom": {
 			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_verybottom"
+		},
+		"decayed_tainted_window": {
+			"textures": "textures/blocks/decayed_blocks/decayed_tainted_window"
+		},
+		"withered_gravel": {
+			"textures": "textures/blocks/decayed_blocks/withered_gravel"
+		},
+		"withered_clay": {
+			"textures": "textures/blocks/decayed_blocks/withered_clay"
+		},
+		"withered_mud": {
+			"textures": "textures/blocks/decayed_blocks/withered_mud"
+		},
+		"withered_moss_block": {
+			"textures": "textures/blocks/decayed_blocks/withered_moss_block"
+		},
+		"withered_mushroom_block": {
+			"textures": "textures/blocks/decayed_blocks/withered_mushroom_block"
 		},
 		"mcsm_window1": {
 			"textures": "textures/blocks/storymode/decayed_mcsm_window1"

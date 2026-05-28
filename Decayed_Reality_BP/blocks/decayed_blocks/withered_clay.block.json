@@ -1,0 +1,30 @@
+{
+	"format_version": "1.21.100",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:withered_clay",
+			"menu_category": {
+				"category": "nature"
+			}
+		},
+		"components": {
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": true,
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 0.9
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 0.6
+			},
+			"minecraft:geometry": "minecraft:geometry.full_block",
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "withered_clay",
+					"render_method": "opaque"
+				}
+			},
+			"minecraft:map_color": "#ffffff",
+			"tag:minecraft:is_shovel_item_destructible": {}
+		}
+	}
+}

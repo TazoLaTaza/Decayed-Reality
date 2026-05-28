@@ -1,0 +1,35 @@
+{
+	"format_version": "1.21.100",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:withered_mushroom_block",
+			"menu_category": {
+				"category": "nature",
+				"group": "minecraft:itemGroup.name.mushroom"
+			}
+		},
+		"components": {
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": true,
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 0.3
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 0.2
+			},
+			"minecraft:geometry": "minecraft:geometry.full_block",
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "withered_mushroom_block",
+					"render_method": "alpha_test",
+					"face_dimming": false,
+					"ambient_occlusion": false
+				}
+			},
+			"minecraft:light_emission": 5,
+			"minecraft:map_color": "#d317ff",
+			"tag:minecraft:is_axe_item_destructible": {},
+			"minecraft:loot": "loot_tables/blocks/withered_mushroom_block.json"
+		}
+	}
+}

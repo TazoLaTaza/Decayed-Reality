@@ -1,5 +1,8 @@
 {
 	"format_version": "1.21.10",
+	"decayed:tainted_window": {
+		"sound": "glass"
+	},
 	"decayed:withered_sandstone": {
 		"sound": "stone"
 	},
@@ -10,6 +13,9 @@
 		"sound": "wood"
 	},
 	"decayed:stone_pebbles": {
+		"sound": "stone"
+	},
+	"decayed:obsidian_pebbles": {
 		"sound": "stone"
 	},
 	"decayed:dining_room_stairs": {
@@ -1019,6 +1025,24 @@
 	},
 	"decayed:wither_slime": {
 		"sound": "slime"
+	},
+		"decayed:withered_mushroom_block": {
+		"sound": "stem"
+	},
+	"decayed:withered_mud": {
+		"sound": "honey_block"
+	},
+	"decayed:withered_moss_carpet": {
+		"sound": "moss_carpet"
+	},
+	"decayed:withered_moss_block": {
+		"sound": "moss_block"
+	},
+	"decayed:withered_clay": {
+		"sound": "gravel"
+	},
+	"decayed:withered_gravel": {
+		"sound": "gravel"
 	},
 	"decayed:floor_confetti": {
 		"sound": "cloth"

@@ -14,9 +14,9 @@
       "geometry": {
         "default": "geometry.decayed_ellegard_chestplate"
       },
-      "scripts": {
-        "parent_setup": "variable.legs_layer_visible = 0.0;"
-      },
+       "scripts": {
+                "parent_setup": "v.chest_layer_visible = false;"
+            },
       "render_controllers": [
         "controller.render.armor"
       ]
