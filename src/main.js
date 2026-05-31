@@ -27,7 +27,7 @@ import "./ticking/CommandedWitherTick";
 
 import "./systems/cache";
 import "./systems/sickness";
-import "./systems/customcommands";
+import "./commands/registry";
 import "./systems/distant_head";
 import "./systems/tentacleattacks";
 import "./systems/formidibomb";
@@ -41,6 +41,7 @@ import "./systems/worldTweaks";
 import "./systems/dragonBehavior";
 import "./systems/clusterSpawn";
 import "./systems/stormAI";
+import "./systems/stormHunt";
 import "./systems/StormDynamicFlight";
 //import "./systems/witherShotEnchantment";
 
