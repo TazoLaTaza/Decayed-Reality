@@ -35,7 +35,6 @@
 					{
 						"liquid_type": "water",
 						"can_contain_liquid": true,
-						"on_liquid_touches": "blocking"
 						"on_liquid_touches": "broken"
 					}
 				]
