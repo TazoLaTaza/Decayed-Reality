@@ -55,6 +55,18 @@
 				},
 				"debris_ringB": {
 					"position": [0, 0, -95]
+				},
+				"group": {
+					"position": [0, 56, 0]
+				},
+				"node_2_selection": {
+					"position": [0, 276, 0]
+				},
+				"mesh.0010": {
+					"position": [0, 87, 0]
+				},
+				"mesh.0011": {
+					"position": [0, 156, 0]
 				}
 			}
 		},

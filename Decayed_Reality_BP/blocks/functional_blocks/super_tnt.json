@@ -9,6 +9,8 @@
 		},
 		"components": {
 			"minecraft:geometry": "geometry.super_tnt",
+			"minecraft:light_emission": 5,
+			"minecraft:light_dampening": 14,
 			"minecraft:material_instances": {
 				"*": {
 					"texture": "super_tnt",

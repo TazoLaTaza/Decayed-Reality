@@ -97,6 +97,33 @@ function playMusic(player, track, volume = 1, fadeSeconds = 0, repeatMode = "pla
   } catch {}
 }
 
+export function forceStormMusic(players, track, volume = 1, fadeSeconds = 0, repeatMode = "play_once") {
+  let count = 0;
+  for (const player of players) {
+    if (!player?.isValid) continue;
+    playMusic(player, track, volume, fadeSeconds, repeatMode);
+    currentMode.set(player.id, `forced:${track}`);
+    count++;
+  }
+  return count;
+}
+
+export function stopStormMusic(players, fadeSeconds = 1) {
+  let count = 0;
+  for (const player of players) {
+    if (!player?.isValid) continue;
+    stopMusic(player, fadeSeconds);
+    currentMode.set(player.id, "none");
+    count++;
+  }
+  return count;
+}
+
+export function getStormMusicDebug(player = null) {
+  if (player?.isValid) return currentMode.get(player.id) ?? "none";
+  return `players=${currentMode.size}`;
+}
+
 // ---------------------- MODE -> TRACK ----------------------
 
 const MAIN_TRACKS = Object.freeze({

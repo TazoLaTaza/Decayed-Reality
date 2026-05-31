@@ -9,13 +9,11 @@
 					"/tickingarea add circle ~30 ~ ~-80 4 formidibomb_crater",
 					"/tickingarea add circle ~70 ~ ~-80 4 formidibomb_crater",
 					"/tickingarea add circle ~30 ~ ~-10 4 formidibomb_crater",
-					"/tickingarea add circle ~70 ~ ~-10 4 formidibomb_crater",
-					"/playsound block.formidibomb.explode @a[r=100]"
+					"/tickingarea add circle ~70 ~ ~-10 4 formidibomb_crater"
 				],
 				"23.1": [
-					"/stopsound @a",
-					
 					"/event entity @e[family=formidable,family=!devour,r=200] decayed:play_dead",
+					"/playsound block.formidibomb.explode @a[r=300]",
 					"/playsound block.bomb_ringing.aftermath @a[r=100]",
 					"/playsound block.bomb_fire.aftermath @a[r=100]",
 					"/playsound block.bomb_ambience.aftermath @a[r=100]",
@@ -26,7 +24,7 @@
 					"/particle decayed:fbomb_smoke ~~~",
 					"/particle decayed:fbomb_blast ~~~",
 					"/playsound ambience.shellshock @a[r=150]",
-				    "/damage @e[family=main_wither_storm,family=!formidable] 3000 entity_attack entity @p"
+				    "/damage @e[family=main_wither_storm,family=!formidable, r=200] 3000 entity_attack entity @p"
 				],
 				"24.8": [
 					"/tickingarea remove_all"

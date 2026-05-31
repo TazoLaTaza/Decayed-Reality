@@ -134,6 +134,14 @@ export const Config={
     const o=load();
     o[k]=v; mem=o; dirty=true;
   },
+  reload(){
+    mem=null;
+    ownerRef=null;
+    dirty=false;
+    return load();
+  },
+  keys(){ return Object.keys(load()); },
+  entries(){ return Object.entries(load()); },
   resetPrefix(prefix){
     const o=load(); let changed=false;
     for(const k of Object.keys(o)){

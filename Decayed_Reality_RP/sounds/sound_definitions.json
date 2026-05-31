@@ -1826,10 +1826,11 @@
 		},
 		"block.formidibomb.explode": {
 			"category": "block",
-			"min_distance": 30,
-			"max_distance": 100,
 			"sounds": [
-				"sounds/bomb/formidibomb_explode"
+				{
+				"name": "sounds/bomb/formidibomb_explode",
+				"is3D": false
+				}
 			],
 			 "subtitle": "Formidibomb Explosion"
 		},

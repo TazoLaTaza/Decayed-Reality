@@ -1,7 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { StormAI } from "./stormAI.js";
-import { FLIGHT_STYLE_DEFAULTS, sampleFlightOffsets } from "./stormHuntFlight.js";
+import { FLIGHT_STYLE_DEFAULTS, resolveTerrainFlight, sampleFlightOffsets } from "./stormHuntFlight.js";
 
 const STORM_REGEN_TICKS = 180;
 const STORM_REGEN_AMOUNT = 5;
@@ -45,7 +45,7 @@ const SNIFF_RADIUS_MIN = 140;
 const SNIFF_RADIUS_CAP = 520;
 const SNIFF_TIGHTEN_RATE = 0.42;
 const SNIFF_EXPAND_RATE = 0.3;
-const SNIFF_ORBIT_SPEED = 0.028;
+const SNIFF_ORBIT_SPEED = 0.078;
 const SNIFF_DRIFT_FAIL_TICKS = 20 * 5;
 const FIXATED_RADIUS = 42;
 const SLOW_NEAR_DISTANCE = 160;
@@ -77,6 +77,21 @@ const MAX_STORMS_PER_TICK = 6;
 const OVERSHOOT_THRESHOLD = 8;
 const OVERSHOOT_CORRECT_TICKS = 28;
 
+const HUNT_RUNTIME_DEFAULTS = Object.freeze({
+  enabled: true,
+  huntRadius: SNIFF_RADIUS,
+  searchDistance: SNIFF_RADIUS,
+  targetTimeout: TARGET_REFRESH_TICKS,
+  searchInterval: PLAYER_SAMPLE_TICKS,
+  maxChaseDistance: TRAVEL_START_DISTANCE,
+  targetSwitchChance: 0.15,
+  verticalTolerance: 80,
+  mode: "aggressive",
+  forcedPlayerId: "",
+});
+const HUNT_RUNTIME = { ...HUNT_RUNTIME_DEFAULTS };
+let huntSampleTick = -1;
+
 const OVERLAY_TAG = "storm_debug_overlay";
 const AWARENESS_FOG_ID = "decayed:storm_awareness";
 const AWARENESS_FOG_LAYER = "decayed_storm_awareness";
@@ -86,20 +101,20 @@ const FIREWORK_ID = "minecraft:fireworks_rocket";
 const AMULET_ID = "decayed:amulet";
 
 const SPEED = {
-  roam: 0.185,
-  sniff: 0.21,
-  chase: 0.272,
-  travel: 0.43,
-  fixated: 0.22,
-  lost: 0.19,
-  disengage: 0.112,
-  distracted: 0.2,
+  roam: 0.385,
+  sniff: 0.41,
+  chase: 0.472,
+  travel: 0.63,
+  fixated: 0.32,
+  lost: 0.59,
+  disengage: 0.312,
+  distracted: 0.4,
 };
 
 const TURN = {
   roam: 0.18,
-  sniff: 0.26,
-  chase: 0.4,
+  sniff: 0.56,
+  chase: 0.6,
   travel: 0.24,
   fixated: 0.34,
   lost: 0.24,
@@ -789,13 +804,15 @@ function weightedNodePick(dragon, state) {
   const now = system.currentTick;
   const pool = scentPools.get(dragon.dimension.id) ?? [];
   if (!pool.length) return null;
+  const huntRadiusSq = Math.max(1, HUNT_RUNTIME.huntRadius) ** 2;
   const candidates = [];
   for (const node of pool) {
     if (node.kind === "amulet") continue;
     const age = now - node.lastTick;
     if (age > node.ttl) continue;
     const d2 = distSqXZ(dragon.location, node);
-    if (d2 > SNIFF_RADIUS * SNIFF_RADIUS) continue;
+    if (d2 > huntRadiusSq) continue;
+    if (Math.abs((node.y ?? dragon.location.y) - dragon.location.y) > HUNT_RUNTIME.verticalTolerance) continue;
     const dist = Math.sqrt(d2);
     const freshness = clamp(1 - age / Math.max(1, node.ttl), 0, 1);
     const continuity = state.targetNodeId && state.targetNodeId === node.id ? 1.3 : 1;
@@ -843,7 +860,7 @@ function resolveDroppedAmuletTarget(dragon, state, now) {
   let bestItem = null;
   let bestD2 = Infinity;
   try {
-    const items = dragon.dimension.getEntities({ type: "minecraft:item", location: dragon.location, maxDistance: Math.min(SNIFF_RADIUS, 4096) });
+    const items = dragon.dimension.getEntities({ type: "minecraft:item", location: dragon.location, maxDistance: Math.min(HUNT_RUNTIME.searchDistance, 4096) });
     for (const item of items) {
       if (!isAmuletItemEntity(item)) continue;
       const d2 = distSqXZ(dragon.location, item.location);
@@ -1000,8 +1017,49 @@ function resolveLostTarget(state) {
   };
 }
 
+function resolveForcedPlayerTarget(dragon) {
+  const forcedId = HUNT_RUNTIME.forcedPlayerId;
+  if (!forcedId) return null;
+  const player = findPlayerById(forcedId, dragon.dimension.id);
+  if (!isTargetablePlayer(player, dragon.dimension.id)) return null;
+  const st = getPlayerState(player);
+  return {
+    kind: "player",
+    targetType: "FORCED_PLAYER",
+    reason: "forced_player",
+    why: "command override",
+    anchor: copyLoc(player.location),
+    entity: player,
+    ownerId: player.id,
+    entityId: player.id,
+    aggressive: st.noise >= CHASE_TRIGGER_NOISE,
+    noise: Math.max(st.noise, CHASE_TRIGGER_NOISE),
+  };
+}
+
 function resolveStormTarget(dragon, state) {
   const now = system.currentTick;
+  if (!HUNT_RUNTIME.enabled) {
+    state.target = null;
+    state.targetNodeId = "";
+    state.targetWhy = "hunt_disabled";
+    state.targetNoise = 0;
+    return null;
+  }
+  const forcedTarget = resolveForcedPlayerTarget(dragon);
+  if (forcedTarget) {
+    state.strongestNode = null;
+    state.strongestNodeScore = 0;
+    state.amuletActive = false;
+    state.netherLost = false;
+    state.target = forcedTarget;
+    state.targetNoise = forcedTarget.noise ?? 0;
+    state.targetNodeId = "";
+    state.targetWhy = forcedTarget.why ?? forcedTarget.reason;
+    state.lastAnchor = copyLoc(forcedTarget.anchor);
+    state.nextTargetTick = now + Math.max(1, HUNT_RUNTIME.targetTimeout);
+    return forcedTarget;
+  }
   if (state.target?.entity?.isValid && state.target.entity.typeId === "minecraft:player" && state.target.entity.dimension.id !== dragon.dimension.id) {
     markLost(dragon, state, state.lastAnchor ?? state.target.anchor, state.target.entity.id, "nether_lost");
     state.target = null;
@@ -1017,7 +1075,9 @@ function resolveStormTarget(dragon, state) {
     else {
       const strongChanged = strongest?.chosen?.node?.id && strongest.chosen.node.id !== state.targetNodeId;
       const currentWeight = state.target.weight ?? 0.1;
-      const canBreakLock = !state.amuletActive && strongChanged && strongest.chosen.weight > currentWeight * 1.2;
+      const profile = getHuntModeProfile();
+      const switchChance = clamp(HUNT_RUNTIME.targetSwitchChance * profile.switchChance, 0, 1);
+      const canBreakLock = !state.amuletActive && strongChanged && (strongest.chosen.weight > currentWeight * 1.2 || Math.random() < switchChance);
       if (!canBreakLock) return state.target;
     }
   }
@@ -1035,7 +1095,7 @@ function resolveStormTarget(dragon, state) {
     state.targetNodeId = "";
     state.targetWhy = "none";
     state.targetNoise = 0;
-    state.nextTargetTick = now + TARGET_REFRESH_TICKS;
+    state.nextTargetTick = now + Math.max(1, HUNT_RUNTIME.targetTimeout);
     return null;
   }
   if (target.entity?.isValid && target.entity.dimension.id !== dragon.dimension.id) {
@@ -1049,7 +1109,7 @@ function resolveStormTarget(dragon, state) {
   state.targetNodeId = target.node?.id ?? "";
   state.targetWhy = target.why ?? target.reason;
   state.lastAnchor = copyLoc(target.anchor);
-  state.nextTargetTick = now + TARGET_REFRESH_TICKS;
+  state.nextTargetTick = now + Math.max(1, HUNT_RUNTIME.targetTimeout);
   return target;
 }
 
@@ -1067,16 +1127,175 @@ function debugTargetType(target) {
   return target.targetType ?? target.kind?.toUpperCase?.() ?? "NODE";
 }
 
-function readStormDebug(player, dump = false) {
-  if (!player?.isValid || player.typeId !== "minecraft:player") return;
+function describeStormAiMode(storm) {
+  const action = storm?.getDynamicProperty?.("q_last_action");
+  if (action === 0) return "aggressive";
+  if (action === 1) return "defensive";
+  if (action === 2) return "siege";
+  return "none";
+}
+
+function nearestManagedStormForPlayer(player) {
+  if (!player?.isValid || player.typeId !== "minecraft:player") return null;
   const storms = getManagedStorms().filter((s) => s.dimension.id === player.dimension.id);
-  if (!storms.length) {
+  if (!storms.length) return null;
+  storms.sort((a, b) => distSqXZ(a.location, player.location) - distSqXZ(b.location, player.location));
+  return storms[0] ?? null;
+}
+
+function buildStormHuntSnapshot(storm) {
+  if (!storm?.isValid) return null;
+  const st = getStormState(storm);
+  const target = st.target;
+  const mode = st.mode;
+  const aiMode = describeStormAiMode(storm);
+  const targetPos = target?.anchor ? copyLoc(target.anchor) : null;
+  const targetDist = targetPos ? Math.sqrt(distSq3(storm.location, targetPos)) : -1;
+  return {
+    storm,
+    state: st,
+    target,
+    mode,
+    aiMode,
+    stormPos: copyLoc(storm.location),
+    targetPos,
+    targetDist,
+    huntRuntime: { ...HUNT_RUNTIME },
+    chaseRemaining: mode === "chase" ? Math.max(0, Math.min(st.chaseUntil - system.currentTick, st.chaseStartTick + CHASE_TIMEOUT_TICKS - system.currentTick)) : 0,
+  };
+}
+
+export function getStormHuntSnapshot(source = null) {
+  const storm = source?.isValid && source.typeId !== "minecraft:player" ? source : nearestManagedStormForPlayer(source) ?? (getManagedStorms()[0] ?? null);
+  return storm ? buildStormHuntSnapshot(storm) : null;
+}
+
+export function scanStormHuntTargets(source = null) {
+  const snapshot = getStormHuntSnapshot(source);
+  if (!snapshot) return null;
+  const storm = snapshot.storm;
+  const dimId = storm.dimension.id;
+  const loc = storm.location;
+  const profile = getHuntModeProfile();
+  const players = [];
+  for (const player of cache.players || []) {
+    const valid = isTargetablePlayer(player, dimId);
+    const st = player?.isValid ? getPlayerState(player) : null;
+    const dist = player?.isValid ? Math.sqrt(distSq3(loc, player.location)) : Infinity;
+    const noise = st?.noise ?? 0;
+    const hasAmulet = st ? playerHasAmulet(player, st) : false;
+    const reasons = [];
+    if (!player?.isValid) reasons.push("invalid");
+    else {
+      if (player.dimension.id !== dimId) reasons.push("wrong_dimension");
+      if (isSpectator(player)) reasons.push("spectator");
+      if (dist > HUNT_RUNTIME.searchDistance) reasons.push("outside_search_distance");
+      if (Math.abs(player.location.y - loc.y) > HUNT_RUNTIME.verticalTolerance) reasons.push("outside_vertical_tolerance");
+      if (!reasons.length) reasons.push(valid ? "accepted" : "rejected");
+    }
+    players.push({
+      id: player?.id ?? "unknown",
+      name: player?.name ?? "unknown",
+      distance: Number.isFinite(dist) ? Math.floor(dist) : -1,
+      noise: Math.floor(noise),
+      amulet: hasAmulet,
+      valid,
+      accepted: valid && reasons.length === 1 && reasons[0] === "accepted",
+      reasons,
+    });
+  }
+  const nodes = [];
+  const pool = scentPools.get(dimId) ?? [];
+  for (const node of pool) {
+    const dist = Math.sqrt(distSqXZ(loc, node));
+    const vertical = Math.abs((node.y ?? loc.y) - loc.y);
+    const reasons = [];
+    if (node.kind === "amulet") reasons.push("amulet_node");
+    if (dist > HUNT_RUNTIME.huntRadius) reasons.push("outside_hunt_radius");
+    if (vertical > HUNT_RUNTIME.verticalTolerance) reasons.push("outside_vertical_tolerance");
+    if (node.kind === "lost" && snapshot.state.netherLost) reasons.push("lost_target");
+    nodes.push({
+      id: node.id,
+      kind: node.kind,
+      reason: node.reason,
+      distance: Math.floor(dist),
+      vertical: Math.floor(vertical),
+      noise: Math.floor(node.noise ?? 0),
+      strength: Math.floor(node.strength ?? 0),
+      accepted: !reasons.length || reasons.includes("lost_target"),
+      reasons,
+    });
+  }
+  nodes.sort((a, b) => a.distance - b.distance);
+  return {
+    snapshot,
+    profile,
+    players,
+    nodes,
+  };
+}
+
+export function setStormHuntSetting(key, value) {
+  const k = String(key ?? "").trim();
+  if (!k) return false;
+  const boolish = (v) => v === true || v === "true" || v === "on" || v === 1 || v === "1";
+  const num = (v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+  if (k === "enabled") HUNT_RUNTIME.enabled = boolish(value);
+  else if (k === "hunt_radius") { const n = num(value); if (n === null) return false; HUNT_RUNTIME.huntRadius = Math.max(1, n); }
+  else if (k === "search_distance") { const n = num(value); if (n === null) return false; HUNT_RUNTIME.searchDistance = Math.max(1, n); }
+  else if (k === "target_timeout") { const n = num(value); if (n === null) return false; HUNT_RUNTIME.targetTimeout = Math.max(1, Math.floor(n)); }
+  else if (k === "search_interval") { const n = num(value); if (n === null) return false; HUNT_RUNTIME.searchInterval = Math.max(1, Math.floor(n)); }
+  else if (k === "max_chase_distance") { const n = num(value); if (n === null) return false; HUNT_RUNTIME.maxChaseDistance = Math.max(1, n); }
+  else if (k === "target_switch_chance") { const n = num(value); if (n === null) return false; HUNT_RUNTIME.targetSwitchChance = clamp(n, 0, 1); }
+  else if (k === "vertical_tolerance") { const n = num(value); if (n === null) return false; HUNT_RUNTIME.verticalTolerance = Math.max(0, n); }
+  else if (k === "mode") {
+    const mode = String(value ?? "").toLowerCase();
+    if (!["aggressive", "defensive", "siege"].includes(mode)) return false;
+    HUNT_RUNTIME.mode = mode;
+  } else if (k === "forced_player") {
+    HUNT_RUNTIME.forcedPlayerId = String(value ?? "").trim();
+  } else return false;
+  return true;
+}
+
+export function forceStormHuntAcquire() {
+  let count = 0;
+  for (const storm of getManagedStorms()) {
+    if (!storm?.isValid) continue;
+    const st = getStormState(storm);
+    st.nextTargetTick = 0;
+    st.target = null;
+    st.targetNodeId = "";
+    st.targetWhy = "force_acquire";
+    st.targetNoise = 0;
+    count++;
+  }
+  return count;
+}
+
+export function resetStormHuntRuntime() {
+  Object.assign(HUNT_RUNTIME, HUNT_RUNTIME_DEFAULTS);
+  stormStates.clear();
+  playerStates.clear();
+  scentPools.clear();
+  deathStamp.clear();
+  eventStamp.clear();
+  foggedPlayers.clear();
+  huntSampleTick = -1;
+}
+
+export function readStormDebug(player, dump = false) {
+  if (!player?.isValid || player.typeId !== "minecraft:player") return;
+  const storm = nearestManagedStormForPlayer(player);
+  if (!storm) {
     try { player.sendMessage("[StormDebug] no storms in this dimension"); } catch {}
     return;
   }
-  storms.sort((a, b) => distSqXZ(a.location, player.location) - distSqXZ(b.location, player.location));
-  const storm = storms[0];
-  const st = getStormState(storm);
+  const snap = buildStormHuntSnapshot(storm);
+  const st = snap.state;
   const target = st.target;
   const pos = target?.anchor ? `${Math.floor(target.anchor.x)} ${Math.floor(target.anchor.y)} ${Math.floor(target.anchor.z)}` : "none";
   const dist = target?.anchor ? Math.floor(Math.sqrt(distSq3(storm.location, target.anchor))) : -1;
@@ -1086,21 +1305,23 @@ function readStormDebug(player, dump = false) {
     : 0;
   if (!dump) {
     try {
-      player.sendMessage(
-        `[StormDebug] ${storm.id.slice(0, 8)} mode=${st.mode} target=${debugTargetType(target)} dist=${dist} noise=${Math.floor(st.targetNoise)} amulet=${st.amuletActive ? "true" : "false"} nodes=${nearestTrackedNodeCount(storm.dimension.id)}`
-      );
+      player.sendMessage(`[StormDebug] ${storm.id.slice(0, 8)} mode=${st.mode} ai=${describeStormAiMode(storm)} target=${debugTargetType(target)} dist=${dist} noise=${Math.floor(st.targetNoise)} amulet=${st.amuletActive ? "true" : "false"} nodes=${nearestTrackedNodeCount(storm.dimension.id)}`);
     } catch {}
     return;
   }
   const lines = [
     `[StormDebug] ${storm.id.slice(0, 8)}`,
-    `mode=${st.mode} target=${debugTargetType(target)} why=${st.targetWhy || "none"}`,
+    `mode=${st.mode} ai=${describeStormAiMode(storm)} target=${debugTargetType(target)} why=${st.targetWhy || "none"}`,
+    `storm_pos=${Math.floor(storm.location.x)} ${Math.floor(storm.location.y)} ${Math.floor(storm.location.z)}`,
     `target_pos=${pos} dist=${dist}`,
     `noise=${Math.floor(st.targetNoise)} amulet=${st.amuletActive ? "true" : "false"} nodes=${nearestTrackedNodeCount(storm.dimension.id)}`,
     `orbit=${Math.floor(st.orbitRadius)} min=${SNIFF_RADIUS_MIN} state=${st.orbitState}`,
     `chase_remaining=${Math.max(0, Math.floor(chaseRemain / 20))}s cooldown=${Math.max(0, Math.floor((st.chaseCooldownUntil - now) / 20))}s`,
     `strongest=${describeNode(st.strongestNode)} mode_reason=${st.modeReason || "none"}`,
+    `hunt=${HUNT_RUNTIME.enabled ? "on" : "off"} mode=${HUNT_RUNTIME.mode} radius=${Math.floor(HUNT_RUNTIME.huntRadius)} search=${Math.floor(HUNT_RUNTIME.searchDistance)} timeout=${Math.floor(HUNT_RUNTIME.targetTimeout)} interval=${Math.floor(HUNT_RUNTIME.searchInterval)}`,
   ];
+  const fd = st.flightDebug ?? st.flight?.debug;
+  if (fd) lines.push(`flight_ground=${Math.floor(fd.groundY)} clearance=${Math.floor(fd.actualClearance)}/${Math.floor(fd.clearance)} desired_y=${Math.floor(fd.y ?? fd.targetY)} profile=${fd.profile || "none"} emergency=${fd.emergency ? "true" : "false"}`);
   for (const line of lines) {
     try { player.sendMessage(line); } catch {}
   }
@@ -1130,7 +1351,7 @@ function getDebugStormCandidates(sourceEntity) {
   return best ? [best] : [];
 }
 
-function forceStormDebugMode(mode, ticks, sourceEntity = null) {
+export function forceStormDebugMode(mode, ticks, sourceEntity = null) {
   const storms = getDebugStormCandidates(sourceEntity);
   const until = system.currentTick + ticks;
   for (const storm of storms) {
@@ -1141,7 +1362,7 @@ function forceStormDebugMode(mode, ticks, sourceEntity = null) {
   return storms.length;
 }
 
-function clearStormDebugMode(sourceEntity = null) {
+export function clearStormDebugMode(sourceEntity = null) {
   const storms = getDebugStormCandidates(sourceEntity);
   for (const storm of storms) {
     const st = getStormState(storm);
@@ -1149,6 +1370,15 @@ function clearStormDebugMode(sourceEntity = null) {
     st.debugUntil = 0;
   }
   return storms.length;
+}
+
+export function setStormDebugOverlay(player, enabled = true) {
+  if (!player?.isValid || player.typeId !== "minecraft:player") return false;
+  try {
+    if (enabled) player.addTag(OVERLAY_TAG);
+    else player.removeTag(OVERLAY_TAG);
+  } catch {}
+  return hasTag(player, OVERLAY_TAG);
 }
 
 function overlayLine(storm, st) {
@@ -1169,6 +1399,8 @@ function overlayLine(storm, st) {
     parts.push(`Chase:${Math.floor(remain / 20)}s`);
     if (st.chaseRoamActive) parts.push(`Roam:${Math.floor(st.chaseRoamRadius)}`);
   }
+  const fd = st.flightDebug ?? st.flight?.debug;
+  if (fd) parts.push(`Y:${Math.floor(fd.actualClearance)}/${Math.floor(fd.clearance)} G:${Math.floor(fd.groundY)}${fd.emergency ? " !" : ""}`);
   parts.push(`Why:${st.modeReason || "none"}`);
   return parts.join(" | ");
 }
@@ -1209,13 +1441,27 @@ function reconcileAwarenessFog(activeStorms) {
 function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
   const loc = dragon.location;
   const rot = dragon.getRotation();
+  const terrainFlight = resolveTerrainFlight(dragon, state, {
+    tick: system.currentTick,
+    mode: state.mode,
+    target: state.target,
+    anchor: state.lastAnchor,
+    distance: state.flightTargetDistance,
+    dir,
+  });
+  if (terrainFlight) {
+    desiredY = terrainFlight.y;
+    state.flightDebug = terrainFlight;
+  }
   const targetVx = dir.x * speed;
   const targetVz = dir.z * speed;
   const inertia = clamp(1 - accel, 0.72, 0.965);
   state.motionX = state.motionX * inertia + targetVx * (1 - inertia);
   state.motionZ = state.motionZ * inertia + targetVz * (1 - inertia);
-  const yTarget = clamp((desiredY - loc.y) * 0.08, -0.32, 0.32);
-  state.motionY += (yTarget - state.motionY) * 0.1;
+  const maxUp = terrainFlight?.climbSpeed ?? 0.32;
+  const maxDown = terrainFlight?.fallSpeed ?? 0.32;
+  const yTarget = clamp((desiredY - loc.y) * (terrainFlight?.emergency ? 0.18 : 0.08), -maxDown, maxUp);
+  state.motionY += (yTarget - state.motionY) * (terrainFlight?.emergency ? 0.24 : 0.1);
   const moveMag = Math.hypot(state.motionX, state.motionZ);
   const face = moveMag > 0.012 ? normalize2(state.motionX, state.motionZ) : null;
   const aiTurn = clamp(Number(StormAI.alertness ?? 0), 0, 4) * 0.05;
@@ -1230,8 +1476,9 @@ function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
     yaw = state.lastYaw;
   }
   try {
+    const nextY = terrainFlight?.teleportY !== null && terrainFlight?.teleportY !== undefined ? terrainFlight.teleportY : loc.y + state.motionY;
     dragon.teleport(
-      { x: loc.x + state.motionX, y: loc.y + state.motionY, z: loc.z + state.motionZ },
+      { x: loc.x + state.motionX + (terrainFlight?.swayX ?? 0) * 0.04, y: nextY, z: loc.z + state.motionZ + (terrainFlight?.swayZ ?? 0) * 0.04 },
       { rotation: { x: rot.x, y: yaw }, keepVelocity: false }
     );
   } catch {}
@@ -1261,12 +1508,22 @@ function updateSniffNoise(state, anchor, tick) {
   state.sniffNoiseTick = tick;
 }
 
+function getHuntModeProfile() {
+  if (HUNT_RUNTIME.mode === "defensive") return { chaseNoise: 1.22, chaseDistance: 0.88, switchChance: 0.75, radius: 0.92 };
+  if (HUNT_RUNTIME.mode === "siege") return { chaseNoise: 1.06, chaseDistance: 0.98, switchChance: 0.9, radius: 1.08 };
+  return { chaseNoise: 0.9, chaseDistance: 1.05, switchChance: 1.15, radius: 1.02 };
+}
+
 function decideMode(state, target, dist) {
   const now = system.currentTick;
   const forced = state.debugUntil > system.currentTick ? state.debugMode : "";
   if (forced === "sniff") return { mode: "sniff", reason: "forced_sniff" };
   if (forced === "straight") return { mode: dist > TRAVEL_START_DISTANCE ? "travel" : "chase", reason: "forced_straight" };
   if (forced === "distracted") return { mode: "distracted", reason: "forced_distracted" };
+  if (!HUNT_RUNTIME.enabled) {
+    state.chaseActive = false;
+    return { mode: "roam", reason: "hunt_disabled" };
+  }
   if (!target) {
     state.chaseActive = false;
     return { mode: "roam", reason: "no_target" };
@@ -1276,7 +1533,8 @@ function decideMode(state, target, dist) {
     return { mode: "lost", reason: "lost_target" };
   }
   const noise = target.noise ?? state.targetNoise ?? 0;
-  const chaseTrigger = noise >= CHASE_TRIGGER_NOISE || dist <= CHASE_TRIGGER_DISTANCE;
+  const profile = getHuntModeProfile();
+  const chaseTrigger = noise >= CHASE_TRIGGER_NOISE * profile.chaseNoise || dist <= CHASE_TRIGGER_DISTANCE * profile.chaseDistance;
   if (!state.amuletActive && now >= state.distractionCooldownUntil && now >= state.nextDistractionRoll) {
     state.nextDistractionRoll = now + randInt(20 * 8, 20 * 20);
     if (Math.random() < 0.075) {
@@ -1325,6 +1583,9 @@ function decideMode(state, target, dist) {
   if (state.amuletActive && dist <= FIXATED_RADIUS) {
     return { mode: "fixated", reason: "amulet_fixated" };
   }
+  if (dist > HUNT_RUNTIME.maxChaseDistance * profile.radius && target.kind !== "amulet_item" && target.kind !== "amulet_player") {
+    return { mode: "travel", reason: "target_beyond_max_chase_distance" };
+  }
   const travelAllowed = dist > TRAVEL_START_DISTANCE || (state.mode === "travel" && dist > SNIFF_START_DISTANCE);
   if (travelAllowed) {
     return {
@@ -1355,6 +1616,7 @@ function updateStormMovement(dragon, state, target) {
   const dx = anchor.x - loc.x;
   const dz = anchor.z - loc.z;
   const dist = Math.hypot(dx, dz) || 1;
+  state.flightTargetDistance = target ? dist : Infinity;
   const modeDecision = decideMode(state, target, dist);
   const mode = modeDecision.mode;
   const prevMode = state.mode;
@@ -1732,8 +1994,10 @@ function decayPools() {
 }
 
 system.runInterval(() => {
+  if (huntSampleTick >= 0 && system.currentTick - huntSampleTick < HUNT_RUNTIME.searchInterval) return;
+  huntSampleTick = system.currentTick;
   samplePlayers();
-}, PLAYER_SAMPLE_TICKS);
+}, 1);
 
 system.runInterval(() => {
   decayPools();
@@ -1741,6 +2005,10 @@ system.runInterval(() => {
 
 system.runInterval(() => {
   if (!cache.players?.length) return;
+  if (!HUNT_RUNTIME.enabled) {
+    reconcileAwarenessFog([]);
+    return;
+  }
   const dragons = getManagedStorms();
   if (!dragons.length) {
     stormStates.clear();
@@ -1967,10 +2235,8 @@ try {
       if (!player?.isValid || player.typeId !== "minecraft:player") return;
       const cmd = String(ev.message ?? "").trim().toLowerCase();
       const enabled = hasTag(player, OVERLAY_TAG);
-      try {
-        if (cmd === "on" || (!cmd && !enabled) || cmd === "toggle" && !enabled) player.addTag(OVERLAY_TAG);
-        else if (cmd === "off" || cmd === "toggle") player.removeTag(OVERLAY_TAG);
-      } catch {}
+      if (cmd === "on" || (!cmd && !enabled) || cmd === "toggle" && !enabled) setStormDebugOverlay(player, true);
+      else if (cmd === "off" || cmd === "toggle") setStormDebugOverlay(player, false);
       try { player.sendMessage(`[StormDebug] overlay ${hasTag(player, OVERLAY_TAG) ? "ON" : "OFF"}`); } catch {}
       return;
     }
