@@ -41,12 +41,14 @@ const MAX_SCAN_RADIUS=12;
 const LIQUID_OR_AIR=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava"]);
 const OFFSETS=[];
 for(let dx=-MAX_SCAN_RADIUS;dx<=MAX_SCAN_RADIUS;dx++)for(let dz=-MAX_SCAN_RADIUS;dz<=MAX_SCAN_RADIUS;dz++){const r2=dx*dx+dz*dz;if(r2<=MAX_SCAN_RADIUS*MAX_SCAN_RADIUS)OFFSETS.push({dx,dz,r2});}
+OFFSETS.sort((a,b)=>a.r2-b.r2);
 
 const states=new Map();
 const fallback={tick:-99999,list:[]};
 let cfgTick=-99999,cfgMemo=null;
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
 const asNum=(v,d)=>{const n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:d;};
 const asInt=(v,d)=>Math.floor(asNum(v,d));
 
@@ -177,7 +179,7 @@ function queryGroundY(e,c){
   let bestY=yMin,found=false;
   for(let i=0;i<OFFSETS.length;i++){
     const o=OFFSETS[i];
-    if(o.r2>r2) continue;
+    if(o.r2>r2) break;
     for(let y=yTop;y>=yMin;y--){
       let b;
       try{b=dim.getBlock({x:x0+o.dx,y,z:z0+o.dz});}catch{continue;}

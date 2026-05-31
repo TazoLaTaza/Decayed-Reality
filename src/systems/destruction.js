@@ -129,6 +129,16 @@ const C=()=>({
   }
 });
 
+let _cachedDestrCfg = null;
+let _destrCfgTick = -1;
+const CC = () => {
+  const tick = system.currentTick;
+  if (_cachedDestrCfg && tick - _destrCfgTick < 40) return _cachedDestrCfg;
+  _cachedDestrCfg = C();
+  _destrCfgTick = tick;
+  return _cachedDestrCfg;
+};
+
 // -------- mask cache (rebuild only if maxRadius changes) --------
 let MASK_R=0, MASK=[];
 const buildMask=(r)=>{
@@ -295,7 +305,7 @@ function processStorm(e,c){
 
 // -------- main loop --------
 system.runInterval(()=>{
-  const c=C();
+  const c=CC();
   if(!c.enabled) return;
 
   const ds=cache.dragons||[];

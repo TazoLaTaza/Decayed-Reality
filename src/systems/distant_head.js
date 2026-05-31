@@ -331,10 +331,10 @@ function tick(){
   }
 }
 
-function start(){if(run!==-1) return;run=system.runInterval(tick,1);}
+function start(){if(run!==-1) return;run=system.runInterval(tick,2);}
 function stop(){if(run===-1) return;system.clearRun(run);run=-1;}
 function startProbe(){
   if(probe!==-1) return;
-  probe=system.runInterval(()=>{if(currentStorms().length){system.clearRun(probe);probe=-1;start();}},1);
+  probe=system.runInterval(()=>{if(currentStorms().length){system.clearRun(probe);probe=-1;start();}},10);
 }
 startProbe();

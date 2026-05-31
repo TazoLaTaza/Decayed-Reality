@@ -86,8 +86,7 @@ system.runInterval(()=>{
 
 /////////////heads vbite detect/////////////
 
-let T=0;
-system.runInterval(()=>T++,1);
+
 
 // attackerId -> {e,active,lastHit}
 const biteState=new Map();
@@ -117,12 +116,12 @@ world.afterEvents.entityHurt.subscribe(ev=>{
 
   let st=biteState.get(a.id);
   if(!st){
-    st={e:a,active:false,lastHit:T};
+    st={e:a,active:false,lastHit:system.currentTick};
     biteState.set(a.id,st);
   }
 
   st.e=a;
-  st.lastHit=T;
+  st.lastHit=system.currentTick;
 
   if(!st.active){
     st.active=true;
@@ -140,7 +139,7 @@ system.runInterval(()=>{
     }
 
     // turn off quickly once hits stop
-    if(st.active && (T - st.lastHit) > STOP_AFTER_NO_HIT){
+    if(st.active && (system.currentTick - st.lastHit) > STOP_AFTER_NO_HIT){
       st.active=false;
       fireEvt(e,"storm_bite_off");
     }
@@ -213,7 +212,7 @@ function getBeamHeadsByDim(){
   for(const h of (cache.stormHeads??[])) if(h?.isValid&&h.typeId==="decayed:storm_head") push(h);
 
   const ds=cache.dragons??[];
-  const dl=ds?.flat?ds.flat():[].concat(...ds);
+  const dl=ds;
   for(const d of dl){
     if(!d?.isValid) continue;
     if(d.typeId==="minecraft:ender_dragon"&&getSkinId(d)===10) push(d);
@@ -236,7 +235,7 @@ system.runInterval(()=>{
 
     let mainStorm=null,isRage=false;
     const ds=cache.dragons??[];
-    const dl=ds?.flat?ds.flat():[].concat(...ds);
+    const dl=ds;
     for(const d of dl){
       if(!d?.isValid||d.dimension.id!==dimId) continue;
       if(hasFamily(d,"main_wither_storm")){mainStorm=d;break;}

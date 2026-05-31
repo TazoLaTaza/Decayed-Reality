@@ -589,7 +589,7 @@ system.runInterval(() => {
     let best = null, best2 = 1e30;
     let drillTarget = null, drill2 = 1e30, drillHit = null;
 
-    for (const p of cache.players || []) {
+    for (const p of pls) {
       if (!p?.isValid || p.dimension?.id !== dimId) continue;
       const l = p.location,
         dy = l.y - wLoc.y;
@@ -646,9 +646,9 @@ system.runInterval(() => {
   }
   // 2.5) Big Phase Attack Tentacles (Dragon or Wither Storm - close proximity)
   if (cfg.big_phase_attack_tentacle) {
-    const bigPhases = [...dragons, ...cws];
-    
-    for (const st of bigPhases) {
+    const _bigSrcs = [dragons, cws];
+    for (let _bi = 0; _bi < _bigSrcs.length; _bi++) {
+    for (const st of _bigSrcs[_bi]) {
       if (!st?.isValid) continue;
       
       // Skip if it's a dragon but not skin 1 (already handled above)
@@ -698,7 +698,7 @@ system.runInterval(() => {
 
       bigPhaseOk.set(id, tick + cfg.big_phase_tentacle_cooldown);
     }
-  }
+  }}
   // 3) dragon A/B area tentacles
   for (const st of dragons) {
     if (!isSkin1(st)) continue;

@@ -634,7 +634,6 @@ function getStormState(dragon) {
     lastYaw: rot?.y ?? 0,
     mode: "roam",
     modeReason: "init",
-    sniffRadius: SNIFF_RADIUS_START,
     orbitRadius: SNIFF_RADIUS_START,
     orbitState: "TIGHTENING",
     orbitDir: hash01(`${dragon.id}_orbit`) > 0.5 ? 1 : -1,

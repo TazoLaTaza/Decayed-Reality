@@ -28,10 +28,13 @@ system.runInterval(() => {
   try { cache.players = world.getPlayers(); } catch { cache.players = []; }
 
   const dims = getDimensions();
-  const next = Object.fromEntries(ENTITY_QUERIES.map(([k]) => [k, []]));
+  const next = { dragons: [], commandedWithers: [], stormHeads: [], s_r2: [], s_l2: [], directionHelpers: [] };
   for (const dim of dims) {
     for (const [key, query] of ENTITY_QUERIES) {
-      try { next[key].push(...dim.getEntities(query)); } catch {}
+      try {
+        const results = dim.getEntities(query);
+        for (const e of results) next[key].push(e);
+      } catch {}
     }
   }
 

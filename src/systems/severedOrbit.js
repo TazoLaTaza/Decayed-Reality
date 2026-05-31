@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache";
 
-const SIDE_TICK_INTERVAL = 1;
+const SIDE_TICK_INTERVAL = 2;
 const SIDE_AMP = { x: 26, y: 12, z: 25 };
 const SIDE_BIAS = -14;
 const SIDE_POS_SMOOTH = 0.18;

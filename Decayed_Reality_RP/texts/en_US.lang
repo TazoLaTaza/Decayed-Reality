@@ -1118,6 +1118,6 @@ tile.decayed:withered_mud.name=Withered Mud
 tile.decayed:withered_mushroom_block.name=Withered Mushroom Block
 item.decayed:withered_clay_ball=Withered Clay Ball
 tile.decayed:tainted_window.name=Tainted Window
-item.decayed:wither_shot_book=§5Enchanted Book§r\n§7Wither Shot I
 
 item.decayed:withered_brick=Withered Brick
+item.decayed:wither_shot_book=§5Enchanted Book§r\n§7Wither Shot I
