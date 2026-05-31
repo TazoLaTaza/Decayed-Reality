@@ -49,7 +49,8 @@
 				"ambience_aftermath": "block.bomb_ambience.aftermath",
 				"formidibomb_spawn": "block.formidibomb.spawn",
 				"formidibomb_loop": "block.formidibomb.loop",
-				"formidibomb_loopintense": "block.formidibomb.loopintense"
+				"formidibomb_loopintense": "block.formidibomb.loopintense",
+				"formidibomb_explode": "block.formidibomb.explode"
 			},
 			"geometry": {
 				"default": "geometry.primed_formidibomb",

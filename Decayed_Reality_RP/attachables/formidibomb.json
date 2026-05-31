@@ -50,10 +50,6 @@
 			},
 			"sound_effects": {
 				"fuse": "block.bomb_fuse.loop",
-				"ringing_aftermath": "block.bomb_ringing.aftermath",
-				"fire": "block.bomb_fire.aftermath",
-				"ambience_aftermath": "block.bomb_ambience.aftermath",
-				"formidibomb_explode": "block.formidibomb.explode",
 				"formidibomb_spawn": "block.formidibomb.spawn",
 				"formidibomb_loop": "block.formidibomb.loop",
 				"formidibomb_loopintense": "block.formidibomb.loopintense"

@@ -45,7 +45,8 @@
 				"fuse": "block.bomb_fuse.loop",
 				"ringing_aftermath": "block.bomb_ringing.aftermath",
 				"fire": "block.bomb_fire.aftermath",
-				"ambience_aftermath": "block.bomb_ambience.aftermath"
+				"ambience_aftermath": "block.bomb_ambience.aftermath",
+				"formidibomb_explode": "block.formidibomb.explode"
 			},
 			"geometry": {
 				"default": "geometry.super_tnt_primed"
