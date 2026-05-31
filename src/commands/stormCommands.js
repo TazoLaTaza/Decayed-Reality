@@ -61,7 +61,7 @@ function setPhase(ctx, value, form, scope, entityArg) {
   const id = Math.floor(Number(value));
   const map = form === "devour" ? DEVOUR_PHASE_EVENTS : DESTROYER_PHASE_EVENTS;
   const ev = map[id];
-  if (!ev) return fail(form === "devour" ? "§cInvalid devour phase. Use 1-7." : "§cInvalid destroyer phase. Use 4, 4_1, 4_2... -4_5, 5_1, 5_2... , -5_5.");
+  if (!ev) return fail(form === "devour" ? "§cInvalid devour phase. Use 1-7." : "§cInvalid destroyer phase. Use 4, 4_1, 4_2... -4_5, 5, 5_1, 5_2... , -5_5.");
   const storms = stormSet(ctx, scope, entityArg);
   if (!storms) return fail("§cNo valid Wither Storm found.");
   return ok(`§aChanged ${fireMany(storms, ev)} storm(s) to ${form} phase ${id}.`);
