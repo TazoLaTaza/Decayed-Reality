@@ -1,16 +1,15 @@
 import { ADMIN, commandGroup, entityParam, enumParam, floatParam, locParam, playerParam } from "./common.js";
-import { applyEvent, fail, getEntityInfo, getHeads, normalizeMany, ok, removeEntity, selectStorms, setEntityHealth, sourcePlayer } from "../systems/commandHelpers.js";
+import { applyEvent, fail, getEntityInfo, getHeads, isMainStorm, normalizeMany, ok, removeEntity, selectStorms, setEntityHealth, sourcePlayer } from "../systems/commandHelpers.js";
 
 const STORM_ACTIONS = ["spawn", "despawn", "kill", "phase", "devour", "destroyer", "growth", "health", "tp", "target", "head", "vortex", "info", "procedural_evolve", "procedural_pause", "procedural_resume"];
 const SCOPES = ["nearest", "all", "selected"];
 const FORMS = ["devour", "destroyer"];
 const HEAD_ACTIONS = ["spawn", "remove", "assign", "target"];
 const DESTROYER_PHASE_EVENTS = Object.freeze({
-  4: "decayed:phase4", 5: "decayed:phase5",
-  41: "decayed:phase4.1", 42: "decayed:phase4.2", 43: "decayed:phase4.3", 44: "decayed:phase4.4", 45: "decayed:phase4.5",
-  51: "decayed:phase5.1", 52: "decayed:phase5.2", 53: "decayed:phase5.3", 54: "decayed:phase5.4", 55: "decayed:phase5.5",
+  "4": "decayed:phase4", "4.1": "decayed:phase4.1", "4.2": "decayed:phase4.2", "4.3": "decayed:phase4.3", "4.4": "decayed:phase4.4", "4.5": "decayed:phase4.5",
+  "5": "decayed:phase5", "5.1": "decayed:phase5.1", "5.2": "decayed:phase5.2", "5.3": "decayed:phase5.3", "5.4": "decayed:phase5.4", "5.5": "decayed:phase5.5",
 });
-const DEVOUR_PHASE_EVENTS = Object.freeze({ 1: "decayed:devour_phase1", 2: "decayed:devour_phase2", 3: "decayed:devour_phase3", 4: "decayed:devour_phase4", 5: "decayed:devour_phase5", 6: "decayed:devour_phase6", 7: "decayed:devour_phase7" });
+const DEVOUR_PHASE_EVENTS = Object.freeze({ "1": "decayed:devour_phase1", "2": "decayed:devour_phase2", "3": "decayed:devour_phase3", "4": "decayed:devour_phase4", "5": "decayed:devour_phase5", "6": "decayed:devour_phase6", "7": "decayed:devour_phase7" });
 const VORTEX_EVENTS = Object.freeze({ 0: "devour:debris_vortex_level0", 1: "devour:debris_vortex_level1", 2: "devour:debris_vortex_level2", 3: "devour:debris_vortex_level3", 4: "devour:debris_vortex_level4", 5: "devour:debris_vortex_level5" });
 
 function fireMany(storms, ev) {
@@ -28,6 +27,25 @@ function stormSet(ctx, scope = "nearest", entityArg = null) {
   return storms.length ? storms : null;
 }
 
+function mainStormSet(ctx, scope = "nearest", entityArg = null) {
+  const storms = stormSet(ctx, scope, entityArg);
+  const mains = storms?.filter(isMainStorm) ?? [];
+  return mains.length ? mains : null;
+}
+
+function phaseToken(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+  const n = Number(text);
+  return Number.isFinite(n) ? String(n) : text;
+}
+
+function phaseEvent(form, value) {
+  const key = phaseToken(value);
+  const map = form === "devour" ? DEVOUR_PHASE_EVENTS : DESTROYER_PHASE_EVENTS;
+  return map[key] ?? map[String(Number(key))] ?? null;
+}
+
 function spawnStorm(ctx, phase = 4, form = "destroyer") {
   const p = sourcePlayer(ctx.origin), src = p ?? ctx.origin?.sourceEntity;
   if (!src?.dimension) return fail("§cSpawn needs an entity or player origin.");
@@ -39,11 +57,9 @@ function spawnStorm(ctx, phase = 4, form = "destroyer") {
   } catch {
     try { storm = src.dimension.spawnEntity("decayed:wither_storm", { x: loc.x, y: loc.y + 10, z: loc.z }); } catch (e) { return fail(`§cSpawn failed: ${String(e?.message ?? e)}`); }
   }
-  const map = form === "devour" ? DEVOUR_PHASE_EVENTS : DESTROYER_PHASE_EVENTS;
-  const id = Math.floor(Number(phase || (form === "devour" ? 1 : 4)));
-  const ev = map[id] ?? map[form === "devour" ? 1 : 4];
+  const ev = phaseEvent(form, phase) ?? phaseEvent(form, form === "devour" ? "1" : "4");
   applyEvent(storm, ev);
-  return ok(`§aSpawned Wither Storm ${storm.id.slice(0, 8)} as ${form} phase ${id}.`);
+  return ok(`§aSpawned Wither Storm ${storm.id.slice(0, 8)} as ${form} phase ${phaseToken(phase) || (form === "devour" ? "1" : "4")}.`);
 }
 
 function setTarget(ctx, players) {
@@ -58,11 +74,10 @@ function setTarget(ctx, players) {
 
 function setPhase(ctx, value, form, scope, entityArg) {
   if (form !== "devour" && form !== "destroyer") return fail("§cPhase requires a form: /decayed:witherstorm phase <id> <devour|destroyer>");
-  const id = Math.floor(Number(value));
-  const map = form === "devour" ? DEVOUR_PHASE_EVENTS : DESTROYER_PHASE_EVENTS;
-  const ev = map[id];
-  if (!ev) return fail(form === "devour" ? "§cInvalid devour phase. Use 1-7." : "§cInvalid destroyer phase. Use 4, 4_1, 4_2... -4_5, 5, 5_1, 5_2... , -5_5.");
-  const storms = stormSet(ctx, scope, entityArg);
+  const id = phaseToken(value);
+  const ev = phaseEvent(form, id);
+  if (!ev) return fail(form === "devour" ? "§cInvalid devour phase. Use 1-7." : "§cInvalid destroyer phase. Use 4, 4.1, 4.2... 4.5, 5, 5.1... 5.5.");
+  const storms = mainStormSet(ctx, scope, entityArg);
   if (!storms) return fail("§cNo valid Wither Storm found.");
   return ok(`§aChanged ${fireMany(storms, ev)} storm(s) to ${form} phase ${id}.`);
 }
@@ -118,8 +133,11 @@ const witherStorm = {
       if (ctx.args.scope === "all") for (const h of getHeads()) if (removeEntity(h)) n++;
       return ok(`§aRemoved ${n} storm entity(s).`);
     }},
+    phase: { description: "Set a storm phase", run: (ctx) => setPhase(ctx, ctx.args.value, ctx.args.mode === "devour" ? "devour" : "destroyer", "nearest", ctx.args.entity) },
     setphase: { description: "Set a storm phase", run: (ctx) => setPhase(ctx, ctx.args.value, ctx.args.mode === "devour" ? "devour" : "destroyer", "nearest", ctx.args.entity) },
+    devour: { description: "Set a devour phase", run: (ctx) => setPhase(ctx, ctx.args.value, "devour", ctx.args.scope, ctx.args.entity) },
     setphasedevour: { description: "Set a devour phase", run: (ctx) => setPhase(ctx, ctx.args.value, "devour", ctx.args.scope, ctx.args.entity) },
+    destroyer: { description: "Set a destroyer phase", run: (ctx) => setPhase(ctx, ctx.args.value, "destroyer", ctx.args.scope, ctx.args.entity) },
     setphasedestroyer: { description: "Set a destroyer phase", run: (ctx) => setPhase(ctx, ctx.args.value, "destroyer", ctx.args.scope, ctx.args.entity) },
     setproceduralgrowth: { description: "Set procedural growth mass", run: (ctx) => {
       const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
