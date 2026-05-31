@@ -36,6 +36,13 @@ function mainStormSet(ctx, scope = "nearest", entityArg = null) {
 function phaseToken(value) {
   const text = String(value ?? "").trim();
   if (!text) return "";
+  if (/^\d+_\d+$/.test(text)) return text.replace("_", ".");
+  if (/^\d+$/.test(text)) {
+    const n = Number(text);
+    if (n >= 41 && n <= 45) return `4.${n - 40}`;
+    if (n >= 51 && n <= 55) return `5.${n - 50}`;
+    return String(n);
+  }
   const n = Number(text);
   return Number.isFinite(n) ? String(n) : text;
 }
@@ -133,12 +140,8 @@ const witherStorm = {
       if (ctx.args.scope === "all") for (const h of getHeads()) if (removeEntity(h)) n++;
       return ok(`§aRemoved ${n} storm entity(s).`);
     }},
-    phase: { description: "Set a storm phase", run: (ctx) => setPhase(ctx, ctx.args.value, ctx.args.mode === "devour" ? "devour" : "destroyer", "nearest", ctx.args.entity) },
-    setphase: { description: "Set a storm phase", run: (ctx) => setPhase(ctx, ctx.args.value, ctx.args.mode === "devour" ? "devour" : "destroyer", "nearest", ctx.args.entity) },
-    devour: { description: "Set a devour phase", run: (ctx) => setPhase(ctx, ctx.args.value, "devour", ctx.args.scope, ctx.args.entity) },
-    setphasedevour: { description: "Set a devour phase", run: (ctx) => setPhase(ctx, ctx.args.value, "devour", ctx.args.scope, ctx.args.entity) },
-    destroyer: { description: "Set a destroyer phase", run: (ctx) => setPhase(ctx, ctx.args.value, "destroyer", ctx.args.scope, ctx.args.entity) },
-    setphasedestroyer: { description: "Set a destroyer phase", run: (ctx) => setPhase(ctx, ctx.args.value, "destroyer", ctx.args.scope, ctx.args.entity) },
+    setdestroyerphase: { description: "Set a destroyer phase", run: (ctx) => setPhase(ctx, ctx.args.value, "destroyer", ctx.args.scope, ctx.args.entity) },
+    setdevourphase: { description: "Set a devour phase", run: (ctx) => setPhase(ctx, ctx.args.value, "devour", ctx.args.scope, ctx.args.entity) },
     setproceduralgrowth: { description: "Set procedural growth mass", run: (ctx) => {
       const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
       if (!storms) return fail("§cNo valid Wither Storm found.");
