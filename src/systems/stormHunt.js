@@ -113,7 +113,7 @@ const SPEED = {
 
 const TURN = {
   roam: 0.18,
-  sniff: 0.36,
+  sniff: 0.56,
   chase: 0.6,
   travel: 0.24,
   fixated: 0.34,

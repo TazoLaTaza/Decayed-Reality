@@ -43,6 +43,18 @@ function normalizeArgValue(value) {
   return value;
 }
 
+function normalizeRawArgs(rawArgs) {
+  if (Array.isArray(rawArgs)) return rawArgs;
+  if (typeof rawArgs === "string") return [rawArgs];
+  if (rawArgs && typeof rawArgs === "object") {
+    if (typeof rawArgs.length === "number" && rawArgs.length >= 0) {
+      try { return Array.from(rawArgs); } catch {}
+    }
+    return [rawArgs];
+  }
+  return [];
+}
+
 function runtimeParam(param) {
   const out = {
     name: String(param?.name ?? "").trim(),
@@ -130,7 +142,7 @@ function registerHelpCommands(registry) {
       mandatoryParameters: [],
       optionalParameters: runtimeParams(helpParams),
     }, (origin, rawArgs) => {
-      const args = rawArgs.length === 1 && Array.isArray(rawArgs[0]) ? rawArgs[0] : rawArgs;
+      const args = normalizeRawArgs(rawArgs);
       system.run(() => {
         try {
           const res = run(origin, args);
@@ -163,7 +175,7 @@ function registerGroup(registry, group) {
   };
   try {
     registry.registerCommand(customCommand, (origin, rawArgs) => {
-      const args = rawArgs.length === 1 && Array.isArray(rawArgs[0]) ? rawArgs[0] : rawArgs;
+      const args = normalizeRawArgs(rawArgs);
       system.run(() => {
         try {
           const actionName = String(normalizeArgValue(args[0]) ?? "").trim();
