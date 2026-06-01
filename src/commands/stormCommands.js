@@ -53,20 +53,16 @@ function phaseEvent(form, value) {
   return map[key] ?? map[String(Number(key))] ?? null;
 }
 
-function spawnStorm(ctx, phase = 4, form = "destroyer") {
+function spawnStorm(ctx) {
   const p = sourcePlayer(ctx.origin), src = p ?? ctx.origin?.sourceEntity;
   if (!src?.dimension) return fail("§cSpawn needs an entity or player origin.");
-  let storm = null;
   const loc = src.location;
   try {
-    storm = src.dimension.spawnEntity("minecraft:ender_dragon", { x: loc.x, y: loc.y + 10, z: loc.z });
-    applyEvent(storm, "decayed:wither_storm_entity");
-  } catch {
-    try { storm = src.dimension.spawnEntity("decayed:wither_storm", { x: loc.x, y: loc.y + 10, z: loc.z }); } catch (e) { return fail(`§cSpawn failed: ${String(e?.message ?? e)}`); }
+    const storm = src.dimension.spawnEntity("decayed:wither_storm", { x: loc.x, y: loc.y + 10, z: loc.z });
+    return ok(`§aSpawned Wither Storm ${storm.id.slice(0, 8)}.`);
+  } catch (e) {
+    return fail(`§cSpawn failed: ${String(e?.message ?? e)}`);
   }
-  const ev = phaseEvent(form, phase) ?? phaseEvent(form, form === "devour" ? "1" : "4");
-  applyEvent(storm, ev);
-  return ok(`§aSpawned Wither Storm ${storm.id.slice(0, 8)} as ${form} phase ${phaseToken(phase) || (form === "devour" ? "1" : "4")}.`);
 }
 
 function setTarget(ctx, players) {
@@ -123,7 +119,7 @@ const witherStorm = {
     entityParam("entity", true),
   ],
   commands: {
-    spawn: { description: "Spawn a Wither Storm", run: (ctx) => spawnStorm(ctx, ctx.args.value ?? 4, ctx.args.mode === "devour" ? "devour" : "destroyer") },
+    spawn: { description: "Spawn a Wither Storm", run: (ctx) => spawnStorm(ctx) },
     despawn: { description: "Remove Wither Storms", run: (ctx) => {
       const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
       if (!storms) return fail("§cNo valid Wither Storm found.");

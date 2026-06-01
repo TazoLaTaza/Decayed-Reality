@@ -22,6 +22,7 @@ const GROUPS = [
 const GROUP_LOOKUP = new Map();
 const ENUM_VALUES = new Map();
 const NORMALIZED_GROUPS = GROUPS.map(normalizeGroup).filter(Boolean);
+const TRACE_COMMAND_ARGS = true;
 
 function normalizeGroup(def) {
   const group = String(def?.group ?? def?.name ?? "").trim();
@@ -43,12 +44,37 @@ function normalizeArgValue(value) {
   return value;
 }
 
+function normalizeNumericArgValue(value) {
+  const v = normalizeArgValue(value);
+  if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
+  if (typeof v === "string") {
+    const n = Number(v.trim());
+    return Number.isFinite(n) ? n : undefined;
+  }
+  if (v && typeof v === "object") {
+    for (const key of ["value", "amount", "count", "number", "num", "rawValue"]) {
+      const n = normalizeNumericArgValue(v[key]);
+      if (n !== undefined) return n;
+    }
+    if (Array.isArray(v) && v.length === 1) return normalizeNumericArgValue(v[0]);
+  }
+  return undefined;
+}
+
+function unwrapRawArgs(rawArgs) {
+  return Array.isArray(rawArgs) && rawArgs.length === 1 && Array.isArray(rawArgs[0]) ? rawArgs[0] : rawArgs;
+}
+
 function normalizeRawArgs(rawArgs) {
-  if (Array.isArray(rawArgs)) return rawArgs;
+  if (Array.isArray(rawArgs)) return unwrapRawArgs(rawArgs);
   if (typeof rawArgs === "string") return [rawArgs];
   if (rawArgs && typeof rawArgs === "object") {
+    for (const key of ["args", "values", "parameters", "rawArgs"]) {
+      const nested = rawArgs[key];
+      if (Array.isArray(nested)) return unwrapRawArgs(nested);
+    }
     if (typeof rawArgs.length === "number" && rawArgs.length >= 0) {
-      try { return Array.from(rawArgs); } catch {}
+      try { return unwrapRawArgs(Array.from(rawArgs)); } catch {}
     }
     return [rawArgs];
   }
@@ -103,12 +129,49 @@ function registerEnums(registry) {
 }
 
 function buildArgsMap(params, rawArgs) {
+  const values = normalizeRawArgs(rawArgs);
+  const named = rawArgs && typeof rawArgs === "object" && !Array.isArray(rawArgs) ? rawArgs : null;
   const out = {};
   for (let i = 0; i < params.length; i++) {
-    const key = String(params[i]?.argName ?? params[i]?.displayName ?? params[i]?.name ?? "").trim();
-    if (key) out[key] = normalizeArgValue(rawArgs[i]);
+    const param = params[i];
+    const key = String(param?.argName ?? param?.displayName ?? param?.name ?? "").trim();
+    if (!key) continue;
+    let value = values[i];
+    if (value === undefined && named) {
+      const alt = String(param?.name ?? "").trim();
+      value = named[key] ?? (alt && alt !== key ? named[alt] : undefined);
+    }
+    if ((param?.type === CustomCommandParamType.Float || param?.type === CustomCommandParamType.Integer)) {
+      const n = normalizeNumericArgValue(value);
+      if (n !== undefined) value = n;
+    }
+    out[key] = normalizeArgValue(value);
   }
   return out;
+}
+
+function summarizeCommandValue(value, depth = 0) {
+  if (value == null) return value;
+  const type = Array.isArray(value) ? "array" : typeof value;
+  if (type !== "object" && type !== "array") return { type, value };
+  if (depth > 1) return { type };
+  if (Array.isArray(value)) return { type, length: value.length, values: value.slice(0, 4).map((v) => summarizeCommandValue(v, depth + 1)) };
+  const out = { type: value?.constructor?.name ?? "object" };
+  for (const key of Object.keys(value).slice(0, 6)) out[key] = summarizeCommandValue(value[key], depth + 1);
+  return out;
+}
+
+function traceCommandArgs(group, actionName, rawArgs, args, ctxArgs) {
+  if (!TRACE_COMMAND_ARGS) return;
+  const numericKeys = group.parameters.filter((p) => p.type === CustomCommandParamType.Float || p.type === CustomCommandParamType.Integer).map((p) => String(p?.argName ?? p?.displayName ?? p?.name ?? "").trim()).filter(Boolean);
+  if (!numericKeys.length) return;
+  try {
+    const paramTypes = group.parameters.map((p) => `${String(p?.argName ?? p?.displayName ?? p?.name ?? "").trim()}:${String(p?.type ?? "").trim()}`).filter((s) => s && !s.startsWith(":")).join(",");
+    const numericPayload = Object.fromEntries(numericKeys.map((key) => [key, ctxArgs?.[key]]));
+    console.warn(`[Commands] ${group.group}.${actionName || "unknown"} params=[${paramTypes}] numeric=${JSON.stringify(summarizeCommandValue(numericPayload))} raw=${JSON.stringify(summarizeCommandValue(rawArgs))} args=${JSON.stringify(summarizeCommandValue(args))} mapped=${JSON.stringify(summarizeCommandValue(ctxArgs))}`);
+  } catch (e) {
+    console.warn(`[Commands] ${group.group}.${actionName || "unknown"} trace failed: ${String(e?.message ?? e)}`);
+  }
 }
 
 function groupHelp(group) {
@@ -141,7 +204,7 @@ function registerHelpCommands(registry) {
       cheatsRequired: false,
       mandatoryParameters: [],
       optionalParameters: runtimeParams(helpParams),
-    }, (origin, rawArgs) => {
+    }, (origin, ...rawArgs) => {
       const args = normalizeRawArgs(rawArgs);
       system.run(() => {
         try {
@@ -174,7 +237,7 @@ function registerGroup(registry, group) {
     optionalParameters: runtimeParams(group.parameters.filter((p) => p.optional)),
   };
   try {
-    registry.registerCommand(customCommand, (origin, rawArgs) => {
+    registry.registerCommand(customCommand, (origin, ...rawArgs) => {
       const args = normalizeRawArgs(rawArgs);
       system.run(() => {
         try {
@@ -184,18 +247,20 @@ function registerGroup(registry, group) {
             reply(origin, `§cUnknown ${group.group} action: ${actionName}`);
             return;
           }
+          const ctxArgs = buildArgsMap(group.parameters, args.slice(1));
           const ctx = {
             origin,
             group,
             action: actionName,
             rawArgs: args.slice(1),
-            args: buildArgsMap(group.parameters, args.slice(1)),
+            args: ctxArgs,
             source: sourcePlayer(origin) ?? origin?.sourceEntity ?? null,
             reply: (msg) => reply(origin, msg),
             ok,
             fail,
             groupName: group.group,
           };
+          traceCommandArgs(group, actionName, rawArgs, args, ctxArgs);
           const res = action.run(ctx);
           if (typeof res === "string") reply(origin, res);
           else if (res?.message) reply(origin, res.message);
