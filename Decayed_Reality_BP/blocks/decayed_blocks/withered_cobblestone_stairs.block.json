@@ -4,8 +4,7 @@
 		"description": {
 			"identifier": "decayed:withered_cobblestone_stairs",
 			"menu_category": {
-				"category": "construction",
-				"group": "minecraft:itemGroup.name.stairs"
+				"category": "construction"
 			},
 			"traits": {
 				"minecraft:placement_position": {

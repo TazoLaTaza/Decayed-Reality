@@ -13,7 +13,6 @@
               "decayed:bleeding_storm_flesh",
               "decayed:burned_storm_flesh",
               "decayed:hardened_storm_flesh",
-              "decayed:runic_withered_brick",
               "decayed:storm_flesh_a",
               "decayed:storm_flesh_b",
               "decayed:storm_flesh_c",
@@ -23,15 +22,11 @@
               "decayed:storm_flesh_g",
               "decayed:wither_slime",
               "decayed:withered_bone_block",
-              "decayed:withered_cobblestone",
-              "decayed:withered_compressed_cobblestone",
               "decayed:withered_compressed_sand",
               "decayed:withered_dirt",
               "decayed:withered_sand_block",
               "decayed:withered_grass",
               "decayed:withered_stone",
-              "decayed:withered_tiles",
-              "decayed:chiseled_withered_tiles",
               "decayed:pulse"
             ]
           },
@@ -189,6 +184,48 @@
               "decayed:white_wall_pattern",
               "decayed:yellow_bricks",
               "decayed:yellow_wall_pattern"
+            ]
+          },
+          {
+            "group_identifier" : {
+              "icon" : "decayed:chiseled_withered_tile_wall",
+              "name" : "decayed:itemGroup.withered_wall"
+            },
+            "items" : [
+              "decayed:chiseled_withered_tile_wall",  
+              "decayed:withered_cobblestone_wall",
+              "decayed:withered_sandstone_wall", 
+              "decayed:withered_tile_wall"
+            ]
+          },
+          {
+            "group_identifier" : {
+              "icon" : "decayed:chiseled_withered_tile_stairs",
+              "name" : "decayed:itemGroup.withered_stairs"
+            },
+            "items" : [
+              "decayed:chiseled_withered_tile_stairs", 
+              "decayed:smooth_withered_sandstone_stairs", 
+              "decayed:withered_cobblestone_stairs",
+              "decayed:withered_sandstone_stairs", 
+              "decayed:withered_stone_stair",
+              "decayed:withered_tile_stairs",
+              "decayed:withered_wood_stairs"
+            ]
+          },
+          {
+            "group_identifier" : {
+              "icon" : "decayed:chiseled_withered_tile_slab",
+              "name" : "decayed:itemGroup.withered_slabs"
+            },
+            "items" : [
+              "decayed:chiseled_withered_tile_slab", 
+              "decayed:smooth_withered_sandstone_slab", 
+              "decayed:withered_cobblestone_slab",
+              "decayed:withered_plank_slab", 
+              "decayed:withered_sandstone_slab", 
+              "decayed:withered_stone_slab",
+              "decayed:withered_tile_slab"
             ]
           }
         ]

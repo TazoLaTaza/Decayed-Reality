@@ -12,19 +12,20 @@
 					"/tickingarea add circle ~70 ~ ~-10 4 formidibomb_crater"
 				],
 				"23.1": [
-					"/event entity @e[family=formidable,family=!devour,r=200] decayed:play_dead",
-					"/playsound block.formidibomb.explode @a[r=300]",
-					"/playsound block.bomb_ringing.aftermath @a[r=100]",
-					"/playsound block.bomb_fire.aftermath @a[r=100]",
-					"/playsound block.bomb_ambience.aftermath @a[r=100]",
+					"/stopsound @a",
+					"/event entity @e[family=formidable,family=!devour,r=100] decayed:play_dead",
+					"/playsound block.formidibomb.explode @a",
+					"/playsound block.bomb_ringing.aftermath @a[r=255]",
+					"/playsound block.bomb_fire.aftermath @a[r=255]",
+					"/playsound block.bomb_ambience.aftermath @a[r=255]",
 					"/camerashake add @a[r=255] 0.3 5 positional",
 					"/camera @a[r=255] fade time 0 7 5 color 255 255 255",
 					"/structure load supertnt_crater ~-25 ~-15 ~-25",
 					"/particle decayed:spawn_shockwave ~~~",
 					"/particle decayed:fbomb_smoke ~~~",
 					"/particle decayed:fbomb_blast ~~~",
-					"/playsound ambience.shellshock @a[r=150]",
-				    "/damage @e[family=main_wither_storm,family=!formidable, r=200] 3000 entity_attack entity @p"
+					"/playsound ambience.shellshock @a[r=255]",
+				    "/damage @e[family=main_wither_storm,family=!formidable, r=100] 3000 entity_attack entity @p"
 				],
 				"24.8": [
 					"/tickingarea remove_all"
