@@ -28,7 +28,6 @@
 				}
 			},
 			"minecraft:geometry": "geometry.decayed_ivor_invisibility_potion",
-			"minecraft:light_emission": 3,
 			"minecraft:collision_box": {
 				"origin": [
 					-4,

@@ -200,7 +200,7 @@ export const musicDiscs = {
         musicName: "The Order Of The Stone",
         artist: artistNames.Antimo_and_Welles,
         sound: {
-            volume: 0.75,
+            volume: 1,
             id: "record.order_of_the_stone",
             tickLength: 2820
         }

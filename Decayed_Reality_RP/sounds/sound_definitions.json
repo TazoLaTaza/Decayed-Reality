@@ -133,43 +133,78 @@
 		"record.command_block": {
 			"category": "music",
 			"sounds": [
-				"sounds/music/records/Command Block [Minecraft Story Mode 102 OST] [TubeRipper.cc]"
+				{
+					"name": "sounds/music/records/Command Block [Minecraft Story Mode 102 OST] [TubeRipper.cc]",
+					"stream": true,
+					"volume": 1,
+					"is3D": true
+				}
 			]
 		},
 		"record.automatic_chicken_farm": {
 			"category": "music",
 			"sounds": [
-				"sounds/music/records/Automatic Chicken Farm [Minecraft Story Mode 101 OST]"
+				{
+					"name": "sounds/music/records/Automatic Chicken Farm [Minecraft Story Mode 101 OST]",
+					"stream": true,
+					"volume": 1,
+					"is3D": true
+				}
 			]
 		},
 		"record.104_credits": {
 			"category": "music",
 			"sounds": [
-				"sounds/music/records/104 Credits [Minecraft Story Mode 104 OST] [TubeRipper.cc]"
+				{
+					"name": "sounds/music/records/104 Credits [Minecraft Story Mode 104 OST] [TubeRipper.cc]",
+					"stream": true,
+					"volume": 1,
+					"is3D": true
+				}
 			]
 		},
 		"record.endercon_dj": {
 			"category": "music",
 			"sounds": [
-				"sounds/music/records/Endercon DJ [Minecraft Story Mode 101 OST] [TubeRipper.cc]"
+				{
+					"name": "sounds/music/records/Endercon DJ [Minecraft Story Mode 101 OST] [TubeRipper.cc]",
+					"stream": true,
+					"volume": 1,
+					"is3D": true
+				}
 			]
 		},
 		"record.ocelot": {
 			"category": "music",
 			"sounds": [
-				"sounds/music/records/Ocelot Mob [Minecraft Story Mode 101 OST] [TubeRipper.cc]"
+				{
+					"name": "sounds/music/records/Ocelot Mob [Minecraft Story Mode 101 OST] [TubeRipper.cc]",
+					"stream": true,
+					"volume": 1,
+					"is3D": true
+				}
 			]
 		},
 		"record.order_of_the_stone": {
 			"category": "music",
 			"sounds": [
-				"sounds/music/records/Order of the Stone [Minecraft Story Mode 101 OST] [TubeRipper.cc]"
+				{
+					"name": "sounds/music/records/Order of the Stone [Minecraft Story Mode 101 OST] [TubeRipper.cc]",
+					"stream": true,
+					"volume": 1,
+					"is3D": true
+				}
 			]
 		},
 		"record.spiders": {
 			"category": "music",
 			"sounds": [
-				"sounds/music/records/Spiders! [Minecraft Story Mode 101 OST] [TubeRipper.cc]"
+				{
+					"name": "sounds/music/records/Spiders! [Minecraft Story Mode 101 OST] [TubeRipper.cc]",
+					"stream": true,
+					"volume": 1,
+					"is3D": true
+				}
 			]
 		},
 		/// STORM THEMES

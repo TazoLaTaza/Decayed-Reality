@@ -262,47 +262,6 @@
         "groups" : [
           {
             "group_identifier" : {
-              "icon" : "decayed:redstone_lamp_green",
-              "name" : "decayed:itemGroup.redstone.lamps"
-            },
-            "items" : [
-              "decayed:redstone_lamp_black", "decayed:redstone_lamp_blue",
-              "decayed:redstone_lamp_brown", "decayed:redstone_lamp_cyan",
-              "decayed:redstone_lamp_gray", "decayed:redstone_lamp_green",
-              "decayed:redstone_lamp_light_blue", "decayed:redstone_lamp_lime",
-              "decayed:redstone_lamp_magenta", "decayed:redstone_lamp_orange",
-              "decayed:redstone_lamp_pink", "decayed:redstone_lamp_purple",
-              "decayed:redstone_lamp_red", "decayed:redstone_lamp_silver",
-              "decayed:redstone_lamp_white", "decayed:redstone_lamp_yellow",
-              "decayed:party_lamp"
-            ]
-          },
-          {
-            "group_identifier" : {
-              "icon" : "decayed:wither_star",
-              "name" : "decayed:itemGroup.withered_items"
-            },
-            "items" : [
-              "decayed:wither_star", "decayed:command_star",
-              "decayed:raw_storm_flesh", "decayed:storm_tendril",
-              "decayed:withered_bone", "decayed:withered_dust",
-              "decayed:withered_flesh", "decayed:withered_human_eye",
-              "decayed:withered_spider_eye"
-            ]
-          },
-          {
-            "group_identifier" : {
-              "icon" : "decayed:amulet",
-              "name" : "decayed:itemGroup.relics"
-            },
-            "items" : [
-              "decayed:amulet", "decayed:amulet_placed", "decayed:ellegards_relic",
-              "decayed:gabriels_relic", "decayed:magnus_relic",
-              "decayed:sorens_relic"
-            ]
-          },
-          {
-            "group_identifier" : {
               "icon" : "decayed:command_block",
               "name" : "decayed:itemGroup.admin_items"
             },
@@ -319,6 +278,48 @@
             "items" : [
               "decayed:tp_storm", "decayed:resolve_lag",
               "decayed:place_storm_beacon"
+            ]
+          },
+          {
+            "group_identifier" : {
+              "icon" : "decayed:redstone_lamp_white",
+              "name" : "decayed:itemGroup.redstone.lamps"
+            },
+            "items" : [
+              "decayed:redstone_lamp_white", "decayed:redstone_lamp_silver",
+              "decayed:redstone_lamp_gray", "decayed:redstone_lamp_black",
+              "decayed:redstone_lamp_brown", "decayed:redstone_lamp_red",
+              "decayed:redstone_lamp_orange", "decayed:redstone_lamp_yellow",
+              "decayed:redstone_lamp_lime", "decayed:redstone_lamp_green",
+              "decayed:redstone_lamp_cyan", "decayed:redstone_lamp_light_blue", 
+              "decayed:redstone_lamp_blue", "decayed:redstone_lamp_purple",
+              "decayed:redstone_lamp_magenta", "decayed:redstone_lamp_pink", 
+              "decayed:party_lamp"
+            ]
+          },
+          {
+            "group_identifier" : {
+              "icon" : "decayed:amulet",
+              "name" : "decayed:itemGroup.relics"
+            },
+            "items" : [
+              "decayed:amulet", "decayed:amulet_placed", "decayed:ellegards_relic",
+              "decayed:gabriels_relic", "decayed:magnus_relic",
+              "decayed:sorens_relic"
+            ]
+          },
+          {
+            "group_identifier" : {
+              "icon" : "decayed:wither_star",
+              "name" : "decayed:itemGroup.withered_items"
+            },
+            "items" : [
+              "decayed:wither_star", "decayed:command_star",
+              "decayed:raw_storm_flesh", "decayed:storm_tendril",
+              "decayed:withered_bone", "decayed:withered_dust",
+              "decayed:withered_flesh", "decayed:withered_human_eye",
+              "decayed:withered_spider_eye", "decayed:withered_clay_ball",
+              "decayed:withered_brick"
             ]
           }
         ]

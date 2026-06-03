@@ -3,9 +3,6 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:sussy_blocka",
-			"menu_category": {
-				"category": "construction"
-			},
 			"traits": {
 				"minecraft:placement_direction": {
 					"enabled_states": ["minecraft:cardinal_direction"]

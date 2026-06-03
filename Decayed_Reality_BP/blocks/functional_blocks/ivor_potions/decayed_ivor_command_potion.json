@@ -24,7 +24,9 @@
 			"minecraft:material_instances": {
 				"*": {
 					"texture": "decayed_ivor_command_potion",
-					"render_method": "blend"
+					"render_method": "alpha_test",
+					"ambient_occlusion": false,
+					"face_dimming": false
 				}
 			},
 			"minecraft:geometry": "geometry.decayed_ivor_command_potion",
