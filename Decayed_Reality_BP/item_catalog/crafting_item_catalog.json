@@ -1,18 +1,23 @@
 {
-  "format_version" : "1.21.60", "minecraft:crafting_items_catalog" : {
-    "categories" : [
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
       {
-        "category_name" : "nature",
-        "groups" : [
+        "category_name": "nature",
+        "groups": [
           {
-            "group_identifier" : {
-              "icon" : "decayed:bleeding_storm_flesh",
-              "name" : "decayed:itemGroup.basic_withered"
+            "group_identifier": {
+              "icon": "decayed:bleeding_storm_flesh",
+              "name": "decayed:itemGroup.basic_withered"
             },
-            "items" : [
+            "items": [
               "decayed:bleeding_storm_flesh",
               "decayed:burned_storm_flesh",
               "decayed:hardened_storm_flesh",
+              "decayed:meat_pillar_bottom",
+              "decayed:meat_pillar_middle",
+              "decayed:meat_pillar_top",
+              "decayed:pulse",
               "decayed:storm_flesh_a",
               "decayed:storm_flesh_b",
               "decayed:storm_flesh_c",
@@ -22,99 +27,127 @@
               "decayed:storm_flesh_g",
               "decayed:wither_slime",
               "decayed:withered_bone_block",
+              "decayed:withered_clay",
               "decayed:withered_compressed_sand",
               "decayed:withered_dirt",
-              "decayed:withered_sand_block",
               "decayed:withered_grass",
+              "decayed:withered_gravel",
+              "decayed:withered_log",
+              "decayed:withered_moss_block",
+              "decayed:withered_moss_carpet",
+              "decayed:withered_mud",
+              "decayed:withered_sand_block",
               "decayed:withered_stone",
-              "decayed:pulse"
+              "decayed:withered_wood"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:twisted_withered_mushroom",
-              "name" : "decayed:itemGroup.withered_plants"
+            "group_identifier": {
+              "icon": "decayed:twisted_withered_mushroom",
+              "name": "decayed:itemGroup.withered_plants"
             },
-            "items" : [
-              "decayed:twisted_withered_mushroom", "decayed:withered_mushroom",
-              "decayed:withered_mushroom_model", "decayed:withered_leaves",
-              "decayed:withered_bush_bottom", "decayed:withered_bush_middle",
-              "decayed:withered_bush_top", "decayed:withered_vines",
-              "decayed:root_placer", "decayed:withered_roots",
-              "decayed:meat_pillar_bottom",
-              "decayed:meat_pillar_middle", "decayed:meat_pillar_top"
+            "items": [
+              "decayed:root_placer",
+              "decayed:twisted_withered_mushroom",
+              "decayed:withered_bush_bottom",
+              "decayed:withered_bush_middle",
+              "decayed:withered_bush_top",
+              "decayed:withered_leaves",
+              "decayed:withered_mushroom_model",
+              "decayed:withered_mushroom",
+              "decayed:withered_roots",
+              "decayed:withered_vines"
             ]
           }
         ]
       },
       {
-        "category_name" : "construction",
-        "groups" : [
+        "category_name": "construction",
+        "groups": [
           {
-            "group_identifier" : {
-              "icon" : "decayed:storymode_chest",
-              "name" : "decayed:itemGroup.storymode.blocks"
+            "group_identifier": {
+              "icon": "decayed:storymode_chest",
+              "name": "decayed:itemGroup.storymode.blocks"
             },
-            "items" : [
-              "decayed:storymode_furnace", "decayed:storymode_anvil",
-              "decayed:storymode_chest", "decayed:storymode_crafting_table",
-              "decayed:storymode_enchanting_table", "decayed:classic_endstone", "decayed:classic_andesite",
-              "decayed:classic_cobblestone", "decayed:classic_gravel",
-              "decayed:classic_quartz", "decayed:classic_sandstone",
-              "decayed:classic_stone_bricks", "decayed:classic_stone"
+            "items": [
+              "decayed:storymode_furnace",
+              "decayed:storymode_anvil",
+              "decayed:storymode_chest",
+              "decayed:storymode_crafting_table",
+              "decayed:storymode_enchanting_table",
+              "decayed:classic_endstone",
+              "decayed:classic_andesite",
+              "decayed:classic_cobblestone",
+              "decayed:classic_gravel",
+              "decayed:classic_quartz",
+              "decayed:classic_sandstone",
+              "decayed:classic_stone_bricks",
+              "decayed:classic_stone"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:fake_diamond_block",
-              "name" : "decayed:itemGroup.fake.blocks"
+            "group_identifier": {
+              "icon": "decayed:fake_diamond_block",
+              "name": "decayed:itemGroup.fake.blocks"
             },
-            "items" : [
-              "decayed:fake_diamond_block", "decayed:fake_emerald_block",
-              "decayed:fake_gold_block", "decayed:fake_lapis_block",
-              "decayed:fake_iron_block", "decayed:fake_redstone_block"
+            "items": [
+              "decayed:fake_diamond_block",
+              "decayed:fake_emerald_block",
+              "decayed:fake_gold_block",
+              "decayed:fake_lapis_block",
+              "decayed:fake_iron_block",
+              "decayed:fake_redstone_block"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:storymode_bookshelf",
-              "name" : "decayed:itemGroup.decoration"
+            "group_identifier": {
+              "icon": "decayed:storymode_bookshelf",
+              "name": "decayed:itemGroup.decoration"
             },
-            "items" : [
+            "items": [
               "decayed:storymode_bookshelf",
-              "decayed:confetti", "decayed:newspaper_a", "decayed:newspaper_b",
-              "decayed:newspaper_c", "decayed:newspaper_d",
-          "decayed:newspaper_e", "decayed:newspaper_f",
-                    "decayed:stacked_papers_a", "decayed:stacked_papers_b",
-                              "decayed:stacked_papers_c", "decayed:missing_poster_a",
-                                        "decayed:missing_poster_b", "decayed:missing_poster_c", "decayed:stone_pebbles_placer", "decayed:obsidian_pebbles_placer"
+              "decayed:confetti",
+              "decayed:newspaper_a",
+              "decayed:newspaper_b",
+              "decayed:newspaper_c",
+              "decayed:newspaper_d",
+              "decayed:newspaper_e",
+              "decayed:newspaper_f",
+              "decayed:stacked_papers_a",
+              "decayed:stacked_papers_b",
+              "decayed:stacked_papers_c",
+              "decayed:missing_poster_a",
+              "decayed:missing_poster_b",
+              "decayed:missing_poster_c",
+              "decayed:stone_pebbles_placer",
+              "decayed:obsidian_pebbles_placer"
             ]
           },
-            {
-        "group_identifier": {
-          "icon": "decayed:house_painting_a",
-          "name": "decayed:itemGroup.paintings"
-        },
-        "items": [
-          "decayed:house_painting_a",
-          "decayed:house_painting_b",
-          "decayed:house_painting_c",
-          "decayed:house_painting_command",
-          "decayed:house_painting_d",
-          "decayed:house_painting_e",
-          "decayed:house_painting_g",
-          "decayed:house_painting_h",
-          "decayed:house_painting_i",
-          "decayed:house_painting_j",
-          "decayed:house_painting_storm"
-        ]
-      },
           {
-            "group_identifier" : {
-              "icon" : "decayed:green_wall_pattern",
-              "name" : "decayed:itemGroup.enderTown"
+            "group_identifier": {
+              "icon": "decayed:house_painting_a",
+              "name": "decayed:itemGroup.paintings"
             },
-            "items" : [
+            "items": [
+              "decayed:house_painting_a",
+              "decayed:house_painting_b",
+              "decayed:house_painting_c",
+              "decayed:house_painting_command",
+              "decayed:house_painting_d",
+              "decayed:house_painting_e",
+              "decayed:house_painting_g",
+              "decayed:house_painting_h",
+              "decayed:house_painting_i",
+              "decayed:house_painting_j",
+              "decayed:house_painting_storm"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "decayed:green_wall_pattern",
+              "name": "decayed:itemGroup.enderTown"
+            },
+            "items": [
               "decayed:asphalt",
               "decayed:blueish_smooth_double_slab",
               "decayed:brown_bricks",
@@ -129,30 +162,29 @@
               "decayed:dark_gray_wall_pattern",
               "decayed:dark_green_smooth_double_slab",
               "decayed:dark_green_wall_pattern",
-              "decayed:dark_quartz",
               "decayed:dark_quartz_line",
+              "decayed:dark_quartz",
               "decayed:dark_red_smooth_double_slab",
               "decayed:dark_red_wall_pattern",
               "decayed:dark_sandstone_wall_pattern",
               "decayed:dining_room_floor",
               "decayed:dining_room_planks",
-              "decayed:yellowish_stone",
-              "decayed:grayish_smooth_double_slab",
               "decayed:gray_bricks",
-              "decayed:greenish_stone_bricks",
+              "decayed:grayish_smooth_double_slab",
               "decayed:green_bricks",
               "decayed:green_wall_pattern",
-              "decayed:lightblue_wall_pattern",
-              "decayed:lightgray_wall_pattern",
+              "decayed:greenish_stone_bricks",
               "decayed:light_cyan_wall_pattern",
               "decayed:light_gray_bricks",
               "decayed:light_gray_polished_andesite_wall_pattern",
               "decayed:light_gray_smooth_double_slab",
               "decayed:light_sandstone_wall_pattern",
               "decayed:light_tan_wall_pattern",
+              "decayed:lightblue_wall_pattern",
+              "decayed:lightgray_wall_pattern",
               "decayed:moss_covered_stone",
-              "decayed:orangeish_stone",
               "decayed:orangeish_stone_bricks",
+              "decayed:orangeish_stone",
               "decayed:order_hall_dark_quartz",
               "decayed:polished_andesite_wall_pattern",
               "decayed:pyramid_beacon_planks",
@@ -183,47 +215,65 @@
               "decayed:white_smooth_double_slab",
               "decayed:white_wall_pattern",
               "decayed:yellow_bricks",
-              "decayed:yellow_wall_pattern"
+              "decayed:yellow_wall_pattern",
+              "decayed:yellowish_stone"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:chiseled_withered_tile_wall",
-              "name" : "decayed:itemGroup.withered_wall"
+            "group_identifier": {
+              "icon": "decayed:withered_tiles",
+              "name": "decayed:itemGroup.withered_construction"
             },
-            "items" : [
-              "decayed:chiseled_withered_tile_wall",  
+            "items": [
+              "decayed:withered_tiles",
+              "decayed:chiseled_withered_tiles",
+              "decayed:runic_withered_brick",
+              "decayed:withered_sandstone",
+              "decayed:smooth_withered_sandstone",
+              "decayed:withered_cobblestone",
+              "decayed:withered_compressed_cobblestone",
+              "decayed:withered_compressed_wood",
+              "decayed:withered_planks"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "decayed:chiseled_withered_tile_wall",
+              "name": "decayed:itemGroup.withered_wall"
+            },
+            "items": [
+              "decayed:chiseled_withered_tile_wall",
               "decayed:withered_cobblestone_wall",
-              "decayed:withered_sandstone_wall", 
+              "decayed:withered_sandstone_wall",
               "decayed:withered_tile_wall"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:chiseled_withered_tile_stairs",
-              "name" : "decayed:itemGroup.withered_stairs"
+            "group_identifier": {
+              "icon": "decayed:chiseled_withered_tile_stairs",
+              "name": "decayed:itemGroup.withered_stairs"
             },
-            "items" : [
-              "decayed:chiseled_withered_tile_stairs", 
-              "decayed:smooth_withered_sandstone_stairs", 
+            "items": [
+              "decayed:chiseled_withered_tile_stairs",
+              "decayed:smooth_withered_sandstone_stairs",
               "decayed:withered_cobblestone_stairs",
-              "decayed:withered_sandstone_stairs", 
+              "decayed:withered_sandstone_stairs",
               "decayed:withered_stone_stair",
               "decayed:withered_tile_stairs",
               "decayed:withered_wood_stairs"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:chiseled_withered_tile_slab",
-              "name" : "decayed:itemGroup.withered_slabs"
+            "group_identifier": {
+              "icon": "decayed:chiseled_withered_tile_slab",
+              "name": "decayed:itemGroup.withered_slabs"
             },
-            "items" : [
-              "decayed:chiseled_withered_tile_slab", 
-              "decayed:smooth_withered_sandstone_slab", 
+            "items": [
+              "decayed:chiseled_withered_tile_slab",
+              "decayed:smooth_withered_sandstone_slab",
               "decayed:withered_cobblestone_slab",
-              "decayed:withered_plank_slab", 
-              "decayed:withered_sandstone_slab", 
+              "decayed:withered_plank_slab",
+              "decayed:withered_sandstone_slab",
               "decayed:withered_stone_slab",
               "decayed:withered_tile_slab"
             ]
@@ -231,95 +281,125 @@
         ]
       },
       {
-        "category_name" : "equipment",
-        "groups" : [
+        "category_name": "equipment",
+        "groups": [
           {
-            "group_identifier" : {
-              "icon" : "decayed:ivor_command_potion",
-              "name" : "decayed:itemGroup.block_potions"
+            "group_identifier": {
+              "icon": "decayed:ivor_command_potion",
+              "name": "decayed:itemGroup.block_potions"
             },
-            "items" : [
-              "decayed:ivor_command_potion", "decayed:ivor_empty_potion",
+            "items": [
+              "decayed:ivor_command_potion",
+              "decayed:ivor_empty_potion",
               "decayed:ivor_instan_health_potion",
-              "decayed:ivor_invisibility_potion", "decayed:ivor_poison_potion",
+              "decayed:ivor_invisibility_potion",
+              "decayed:ivor_poison_potion",
               "decayed:ivor_regeneration_potion",
-              "decayed:ivor_slowfall_potion", "decayed:ivor_speed_potion"
+              "decayed:ivor_slowfall_potion",
+              "decayed:ivor_speed_potion"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:warrior_flint_and_steel",
-              "name" : "decayed:itemGroup.enchanted_steels"
+            "group_identifier": {
+              "icon": "decayed:warrior_flint_and_steel",
+              "name": "decayed:itemGroup.enchanted_steels"
             },
-            "items" : [
-              "decayed:warrior_flint_and_steel", "decayed:architect_flint_and_steel", "decayed:engineer_flint_and_steel", "decayed:rogue_flint_and_steel", "decayed:stormed_flint_and_steel"
+            "items": [
+              "decayed:warrior_flint_and_steel",
+              "decayed:architect_flint_and_steel",
+              "decayed:engineer_flint_and_steel",
+              "decayed:rogue_flint_and_steel",
+              "decayed:stormed_flint_and_steel"
             ]
           }
         ]
       },
       {
-        "category_name" : "items",
-        "groups" : [
+        "category_name": "items",
+        "groups": [
           {
-            "group_identifier" : {
-              "icon" : "decayed:command_block",
-              "name" : "decayed:itemGroup.admin_items"
+            "group_identifier": {
+              "icon": "decayed:command_block",
+              "name": "decayed:itemGroup.admin_items"
             },
-            "items" : [
-              "decayed:command_block", "decayed:command_block_prototype", "decayed:enchanted_command_book",
-              "decayed:formidibomb", "decayed:super_tnt", "decayed:redstone_heart", "decayed:marilla", "decayed:blueprint"
+            "items": [
+              "decayed:command_block",
+              "decayed:command_block_prototype",
+              "decayed:enchanted_command_book",
+              "decayed:formidibomb",
+              "decayed:super_tnt",
+              "decayed:redstone_heart",
+              "decayed:marilla",
+              "decayed:blueprint"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:tp_storm",
-              "name" : "decayed:itemGroup.creative_items"
+            "group_identifier": {
+              "icon": "decayed:tp_storm",
+              "name": "decayed:itemGroup.creative_items"
             },
-            "items" : [
-              "decayed:tp_storm", "decayed:resolve_lag",
+            "items": [
+              "decayed:tp_storm",
+              "decayed:resolve_lag",
               "decayed:place_storm_beacon"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:redstone_lamp_white",
-              "name" : "decayed:itemGroup.redstone.lamps"
+            "group_identifier": {
+              "icon": "decayed:redstone_lamp_white",
+              "name": "decayed:itemGroup.redstone.lamps"
             },
-            "items" : [
-              "decayed:redstone_lamp_white", "decayed:redstone_lamp_silver",
-              "decayed:redstone_lamp_gray", "decayed:redstone_lamp_black",
-              "decayed:redstone_lamp_brown", "decayed:redstone_lamp_red",
-              "decayed:redstone_lamp_orange", "decayed:redstone_lamp_yellow",
-              "decayed:redstone_lamp_lime", "decayed:redstone_lamp_green",
-              "decayed:redstone_lamp_cyan", "decayed:redstone_lamp_light_blue", 
-              "decayed:redstone_lamp_blue", "decayed:redstone_lamp_purple",
-              "decayed:redstone_lamp_magenta", "decayed:redstone_lamp_pink", 
+            "items": [
+              "decayed:redstone_lamp_white",
+              "decayed:redstone_lamp_silver",
+              "decayed:redstone_lamp_gray",
+              "decayed:redstone_lamp_black",
+              "decayed:redstone_lamp_brown",
+              "decayed:redstone_lamp_red",
+              "decayed:redstone_lamp_orange",
+              "decayed:redstone_lamp_yellow",
+              "decayed:redstone_lamp_lime",
+              "decayed:redstone_lamp_green",
+              "decayed:redstone_lamp_cyan",
+              "decayed:redstone_lamp_light_blue",
+              "decayed:redstone_lamp_blue",
+              "decayed:redstone_lamp_purple",
+              "decayed:redstone_lamp_magenta",
+              "decayed:redstone_lamp_pink",
               "decayed:party_lamp"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:amulet",
-              "name" : "decayed:itemGroup.relics"
+            "group_identifier": {
+              "icon": "decayed:amulet",
+              "name": "decayed:itemGroup.relics"
             },
-            "items" : [
-              "decayed:amulet", "decayed:amulet_placed", "decayed:ellegards_relic",
-              "decayed:gabriels_relic", "decayed:magnus_relic",
+            "items": [
+              "decayed:amulet",
+              "decayed:amulet_placed",
+              "decayed:ellegards_relic",
+              "decayed:gabriels_relic",
+              "decayed:magnus_relic",
               "decayed:sorens_relic"
             ]
           },
           {
-            "group_identifier" : {
-              "icon" : "decayed:wither_star",
-              "name" : "decayed:itemGroup.withered_items"
+            "group_identifier": {
+              "icon": "decayed:wither_star",
+              "name": "decayed:itemGroup.withered_items"
             },
-            "items" : [
-              "decayed:wither_star", "decayed:command_star",
-              "decayed:raw_storm_flesh", "decayed:storm_tendril",
-              "decayed:withered_bone", "decayed:withered_dust",
-              "decayed:withered_flesh", "decayed:withered_human_eye",
-              "decayed:withered_spider_eye", "decayed:withered_clay_ball",
-              "decayed:withered_brick"
+            "items": [
+              "decayed:command_star",
+              "decayed:raw_storm_flesh",
+              "decayed:storm_tendril",
+              "decayed:wither_star",
+              "decayed:withered_bone",
+              "decayed:withered_brick",
+              "decayed:withered_clay_ball",
+              "decayed:withered_dust",
+              "decayed:withered_flesh",
+              "decayed:withered_human_eye",
+              "decayed:withered_spider_eye"
             ]
           }
         ]

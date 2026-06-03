@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:runic_withered_brick",
 			"menu_category": {
-				"category": "nature"
+				"category": "construction"
 			}
 		},
 		"components": {
