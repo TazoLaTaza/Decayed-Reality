@@ -28,8 +28,7 @@
 			},
 			"minecraft:light_emission": 5,
 			"minecraft:map_color": "#d317ff",
-			"tag:minecraft:is_axe_item_destructible": {},
-			"minecraft:loot": "loot_tables/blocks/withered_mushroom_block.json"
+			"tag:minecraft:is_axe_item_destructible": {}
 		}
 	}
 }
