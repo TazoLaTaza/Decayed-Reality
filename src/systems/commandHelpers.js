@@ -1,5 +1,6 @@
 ﻿import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, GameMode, world } from "@minecraft/server";
 import { cache } from "./cache.js";
+import { dimensions } from "../core/world.js";
 
 export const NS = "decayed";
 export const S = CustomCommandStatus.Success, F = CustomCommandStatus.Failure;
@@ -20,6 +21,16 @@ export const anyPerm = CommandPermissionLevel.Any;
 export function sourcePlayer(origin) {
   const e = origin?.sourceEntity;
   return e?.isValid && e.typeId === "minecraft:player" ? e : null;
+}
+
+export function resolveCommandOrigin(origin) {
+  const player = sourcePlayer(origin);
+  if (player?.dimension && player?.location) return { entity: player, dimension: player.dimension, location: player.location };
+  const entity = origin?.sourceEntity;
+  if (entity?.isValid && entity.dimension && entity.location) return { entity, dimension: entity.dimension, location: entity.location };
+  const block = origin?.sourceBlock;
+  if (block?.dimension && block?.location) return { block, dimension: block.dimension, location: block.location };
+  return null;
 }
 
 export function reply(origin, msg) {
@@ -60,16 +71,38 @@ export function dist2(a, b) {
 
 export function getStorms(dim = null) {
   const out = [];
-  for (const e of [...(cache.commandedWithers || []), ...(cache.dragons || [])]) {
-    if (!isStorm(e)) continue;
-    if (dim && e.dimension.id !== dim.id) continue;
-    if (!out.some(x => x.id === e.id)) out.push(e);
+  const seen = new Set();
+  const dims = dim ? [dim] : dimensions();
+  for (const d of dims) {
+    if (!d?.id) continue;
+    try {
+      for (const e of d.getEntities({ type: "minecraft:ender_dragon" })) {
+        if (!isStorm(e) || seen.has(e.id)) continue;
+        seen.add(e.id);
+        out.push(e);
+      }
+    } catch {}
+    for (const type of ["decayed:commanded_wither", "decayed:wither_storm", "decayed:storm_head"]) {
+      try {
+        for (const e of d.getEntities({ type })) {
+          if (!isStorm(e) || seen.has(e.id)) continue;
+          seen.add(e.id);
+          out.push(e);
+        }
+      } catch {}
+    }
   }
   return out;
 }
 
 export function getHeads(dim = null) {
-  return (cache.stormHeads || []).filter(e => e?.isValid && (!dim || e.dimension.id === dim.id));
+  const out = [];
+  const dims = dim ? [dim] : dimensions();
+  for (const d of dims) {
+    if (!d?.id) continue;
+    try { out.push(...d.getEntities({ type: "decayed:storm_head" }).filter(e => e?.isValid)); } catch {}
+  }
+  return out;
 }
 
 export function getClusters(dim = null) {
@@ -86,15 +119,26 @@ export function getClusters(dim = null) {
 }
 
 export function selectStorms(origin, selector = "nearest", entityArg = null) {
-  const src = sourcePlayer(origin) ?? origin?.sourceEntity ?? null;
+  const src = resolveCommandOrigin(origin);
   const dim = src?.dimension ?? null;
   if (selector === "selected" || selector === "targeted") {
     const picked = normalizeMany(entityArg).filter(isStorm);
     if (picked.length) return picked;
     return [];
   }
-  const storms = selector === "all" ? getStorms(null) : getStorms(dim);
-  if (selector === "all") return storms;
+  if (selector === "all") {
+    const storms = getStorms(null);
+    if (dim) storms.push(...getStorms(dim));
+    const out = [];
+    const seen = new Set();
+    for (const storm of storms) {
+      if (!storm?.isValid || seen.has(storm.id)) continue;
+      seen.add(storm.id);
+      out.push(storm);
+    }
+    return out;
+  }
+  const storms = getStorms(dim);
   const loc = src?.location ?? { x: 0, y: 0, z: 0 };
   let best = null, bd = Infinity;
   for (const storm of storms) {

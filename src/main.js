@@ -6,6 +6,7 @@ import "./SpawningStructures";
 
 // blocks
 import "./customComponents/Items";
+import "./customComponents/customwalls";
 import "./customComponents/commandBlock";
 import "./customComponents/blockComponents";
 import "./customComponents/bounciness";

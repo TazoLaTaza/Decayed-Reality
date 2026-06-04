@@ -22,7 +22,7 @@
 				"minecraft:explode": {
 					"fuse_length": 24,
 					"fuse_lit": true,
-					"power": 15,
+					"power": 5,
 					"causes_fire": true
 				}
 			},
@@ -135,7 +135,6 @@
 				"value": 9999
 			},
 			"minecraft:tick_world": {
-				"distance_to_players": 128,
 				"never_despawn": true,
 				"radius": 2
 			},

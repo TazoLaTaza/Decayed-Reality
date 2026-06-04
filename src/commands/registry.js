@@ -29,11 +29,12 @@ function normalizeGroup(def) {
   if (!group) return null;
   const name = String(def?.command ?? group).trim();
   const description = String(def?.description ?? `${group} commands`).trim();
+  const defaultAction = typeof def?.defaultAction === "string" ? def.defaultAction.trim() : "";
   const permissionLevel = def?.permissionLevel;
   const cheatsRequired = def?.cheatsRequired !== false;
   const parameters = Array.isArray(def?.parameters) ? def.parameters.filter(Boolean) : [];
   const commands = def?.commands && typeof def.commands === "object" ? def.commands : {};
-  return { ...def, group, name, description, permissionLevel, cheatsRequired, parameters, commands };
+  return { ...def, group, name, description, defaultAction, permissionLevel, cheatsRequired, parameters, commands };
 }
 
 function normalizeArgValue(value) {
@@ -87,6 +88,7 @@ function runtimeParam(param) {
     type: param?.type,
   };
   if (param?.optional) out.optional = true;
+  if (param?.numeric) out.numeric = param.numeric;
   if (param?.type === CustomCommandParamType.Enum && typeof param?.enumName === "string" && param.enumName.trim()) {
     out.enumName = String(param.enumName).trim();
   }
@@ -141,9 +143,10 @@ function buildArgsMap(params, rawArgs) {
       const alt = String(param?.name ?? "").trim();
       value = named[key] ?? (alt && alt !== key ? named[alt] : undefined);
     }
-    if ((param?.type === CustomCommandParamType.Float || param?.type === CustomCommandParamType.Integer)) {
+    if (param?.numeric || param?.type === CustomCommandParamType.Float || param?.type === CustomCommandParamType.Integer) {
       const n = normalizeNumericArgValue(value);
       if (n !== undefined) value = n;
+      if ((param?.numeric === "int" || param?.type === CustomCommandParamType.Integer) && typeof value === "number") value = Math.trunc(value);
     }
     out[key] = normalizeArgValue(value);
   }
@@ -163,7 +166,7 @@ function summarizeCommandValue(value, depth = 0) {
 
 function traceCommandArgs(group, actionName, rawArgs, args, ctxArgs) {
   if (!TRACE_COMMAND_ARGS) return;
-  const numericKeys = group.parameters.filter((p) => p.type === CustomCommandParamType.Float || p.type === CustomCommandParamType.Integer).map((p) => String(p?.argName ?? p?.displayName ?? p?.name ?? "").trim()).filter(Boolean);
+  const numericKeys = group.parameters.filter((p) => p.numeric || p.type === CustomCommandParamType.Float || p.type === CustomCommandParamType.Integer).map((p) => String(p?.argName ?? p?.displayName ?? p?.name ?? "").trim()).filter(Boolean);
   if (!numericKeys.length) return;
   try {
     const paramTypes = group.parameters.map((p) => `${String(p?.argName ?? p?.displayName ?? p?.name ?? "").trim()}:${String(p?.type ?? "").trim()}`).filter((s) => s && !s.startsWith(":")).join(",");
@@ -226,22 +229,24 @@ function registerGroup(registry, group) {
   if (!actions.length) return;
   GROUP_LOOKUP.set(group.group, group);
   const actionEnum = `decayed:${group.group}_action`;
-  const actionParam = { argName: "action", name: actionEnum, type: CustomCommandParamType.Enum, enumName: actionEnum };
-  const mandatoryParams = [actionParam, ...group.parameters.filter((p) => !p.optional)];
+  const hasDefaultAction = typeof group.defaultAction === "string" && group.defaultAction.trim();
+  const actionParam = { argName: "action", name: actionEnum, type: CustomCommandParamType.Enum, enumName: actionEnum, optional: !!hasDefaultAction };
+  const mandatoryParams = hasDefaultAction ? group.parameters.filter((p) => !p.optional) : [actionParam, ...group.parameters.filter((p) => !p.optional)];
+  const optionalParams = hasDefaultAction ? [actionParam, ...group.parameters.filter((p) => p.optional)] : group.parameters.filter((p) => p.optional);
   const customCommand = {
     name: `${NS}:${group.name}`,
     description: group.description,
     permissionLevel: group.permissionLevel ?? ANY,
     cheatsRequired: group.cheatsRequired !== false,
     mandatoryParameters: runtimeParams(mandatoryParams),
-    optionalParameters: runtimeParams(group.parameters.filter((p) => p.optional)),
+    optionalParameters: runtimeParams(optionalParams),
   };
   try {
     registry.registerCommand(customCommand, (origin, ...rawArgs) => {
       const args = normalizeRawArgs(rawArgs);
       system.run(() => {
         try {
-          const actionName = String(normalizeArgValue(args[0]) ?? "").trim();
+          const actionName = String(normalizeArgValue(args[0]) ?? "").trim() || hasDefaultAction || "";
           const action = group.commands[actionName];
           if (!action) {
             reply(origin, `§cUnknown ${group.group} action: ${actionName}`);

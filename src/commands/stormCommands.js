@@ -1,5 +1,5 @@
 import { ADMIN, commandGroup, entityParam, enumParam, floatParam, locParam, playerParam } from "./common.js";
-import { applyEvent, fail, getEntityInfo, getHeads, isMainStorm, normalizeMany, ok, removeEntity, selectStorms, setEntityHealth, sourcePlayer } from "../systems/commandHelpers.js";
+import { applyEvent, fail, getEntityInfo, getHeads, isMainStorm, normalizeMany, ok, removeEntity, resolveCommandOrigin, selectStorms, setEntityHealth } from "../systems/commandHelpers.js";
 
 const STORM_ACTIONS = ["spawn", "despawn", "kill", "phase", "devour", "destroyer", "growth", "health", "tp", "target", "head", "vortex", "info", "procedural_evolve", "procedural_pause", "procedural_resume"];
 const SCOPES = ["nearest", "all", "selected"];
@@ -54,11 +54,11 @@ function phaseEvent(form, value) {
 }
 
 function spawnStorm(ctx) {
-  const p = sourcePlayer(ctx.origin), src = p ?? ctx.origin?.sourceEntity;
-  if (!src?.dimension) return fail("§cSpawn needs an entity or player origin.");
+  const src = resolveCommandOrigin(ctx.origin);
+  if (!src?.dimension || !src?.location) return fail("§cSpawn needs an entity, block, or player origin.");
   const loc = src.location;
   try {
-    const storm = src.dimension.spawnEntity("decayed:wither_storm", { x: loc.x, y: loc.y + 10, z: loc.z });
+    const storm = src.dimension.spawnEntity("decayed:wither_storm", { x: loc.x, y: loc.y, z: loc.z });
     return ok(`§aSpawned Wither Storm ${storm.id.slice(0, 8)}.`);
   } catch (e) {
     return fail(`§cSpawn failed: ${String(e?.message ?? e)}`);
@@ -67,7 +67,7 @@ function spawnStorm(ctx) {
 
 function setTarget(ctx, players) {
   const targets = normalizeMany(players);
-  const dim = sourcePlayer(ctx.origin)?.dimension ?? ctx.origin?.sourceEntity?.dimension;
+  const dim = resolveCommandOrigin(ctx.origin)?.dimension;
   if (!targets.length) return fail("§cNo valid player target was selected.");
   try { dim?.runCommand?.("tag @a remove storm_target"); } catch {}
   let n = 0;
@@ -87,7 +87,9 @@ function setPhase(ctx, value, form, scope, entityArg) {
 
 function stormHead(ctx, args) {
   const [action, value, scope = "nearest", playerArg, locArg] = args;
-  const p = sourcePlayer(ctx.origin), dim = p?.dimension ?? ctx.origin?.sourceEntity?.dimension;
+  const src = resolveCommandOrigin(ctx.origin);
+  const p = src?.entity?.typeId === "minecraft:player" ? src.entity : null;
+  const dim = src?.dimension;
   if (!dim) return fail("§cStorm head command needs a world origin.");
   if (action === "spawn") {
     const loc = locArg ?? p?.location;
@@ -108,6 +110,7 @@ function stormHead(ctx, args) {
 
 const witherStorm = {
   group: "witherstorm",
+  defaultAction: "spawn",
   description: "Wither Storm admin controls",
   permissionLevel: ADMIN,
   parameters: [
@@ -158,13 +161,18 @@ const witherStorm = {
     tp: { description: "Teleport storm(s)", run: (ctx) => {
       const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
       if (!storms) return fail("§cNo valid Wither Storm found.");
-      const loc = ctx.args.location ?? sourcePlayer(ctx.origin)?.location;
+      const src = resolveCommandOrigin(ctx.origin);
+      const loc = ctx.args.location ?? src?.location;
       if (!loc) return fail("§cTeleport requires a location or player origin.");
       let n = 0;
-      for (const s of storms) try { s.teleport(loc, { dimension: sourcePlayer(ctx.origin)?.dimension ?? s.dimension }); n++; } catch {}
+      for (const s of storms) try { s.teleport(loc, { dimension: src?.dimension ?? s.dimension }); n++; } catch {}
       return ok(`§aTeleported ${n} storm(s).`);
     }},
-    target: { description: "Mark player target", run: (ctx) => setTarget(ctx, ctx.args.player || (sourcePlayer(ctx.origin) ? [sourcePlayer(ctx.origin)] : [])) },
+    target: { description: "Mark player target", run: (ctx) => {
+      const src = resolveCommandOrigin(ctx.origin);
+      const player = src?.entity?.typeId === "minecraft:player" ? src.entity : null;
+      return setTarget(ctx, ctx.args.player || (player ? [player] : []));
+    } },
     head: { description: "Storm head controls", run: (ctx) => stormHead(ctx, ["spawn", ctx.args.value, ctx.args.scope, ctx.args.player, ctx.args.location]) },
     vortex: { description: "Set debris vortex level", run: (ctx) => {
       const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
