@@ -1,5 +1,6 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache.js";
+import { dimensions } from "../core/world.js";
 import { StormAI } from "./stormAI.js";
 import { FLIGHT_STYLE_DEFAULTS, resolveTerrainFlight, sampleFlightOffsets } from "./stormHuntFlight.js";
 
@@ -95,7 +96,7 @@ let huntSampleTick = -1;
 const OVERLAY_TAG = "storm_debug_overlay";
 const AWARENESS_FOG_ID = "decayed:storm_awareness";
 const AWARENESS_FOG_LAYER = "decayed_storm_awareness";
-const AWARENESS_FOG_RADIUS = 180;
+const AWARENESS_FOG_RADIUS = 18;
 const AWARENESS_FOG_RADIUS_SQ = AWARENESS_FOG_RADIUS * AWARENESS_FOG_RADIUS;
 const FIREWORK_ID = "minecraft:fireworks_rocket";
 const AMULET_ID = "decayed:amulet";
@@ -300,16 +301,9 @@ function isTargetablePlayer(player, dimId = "") {
 
 function isManagedStormDragon(dragon) {
   if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") return false;
-  const skin = getSkinId(dragon);
-  if (skin === 2 || skin === 10) return false;
-  if (hasTag(dragon, "s_l") || hasTag(dragon, "s_r")) return false;
-  if (hasFamily(dragon, "main_wither_storm")) return true;
-  try {
-    const variant = dragon.getComponent("minecraft:variant")?.value;
-    return ![0, 13, 14, 15].includes(variant);
-  } catch {
-    return false;
-  }
+  if (!hasFamily(dragon, "main_wither_storm")) return false;
+  if (getSkinId(dragon) === 2) return false;
+  return !hasTag(dragon, "s_l") && !hasTag(dragon, "s_r");
 }
 
 function poolFor(dim) {
@@ -486,11 +480,26 @@ function eventReady(key, gap) {
   return true;
 }
 
+function scanManagedStorms() {
+  const out = [];
+  const seen = new Set();
+  for (const dim of dimensions()) {
+    if (!dim?.id) continue;
+    try {
+      for (const dragon of dim.getEntities({ type: "minecraft:ender_dragon" })) {
+        if (!isManagedStormDragon(dragon) || seen.has(dragon.id)) continue;
+        seen.add(dragon.id);
+        out.push(dragon);
+      }
+    } catch {}
+  }
+  return out;
+}
+
 function getManagedStorms() {
   const tick = system.currentTick;
   if (tick === _managedStormsTick) return _managedStormsCache;
-  const out = [];
-  for (const dragon of cache.dragons || []) if (isManagedStormDragon(dragon)) out.push(dragon);
+  const out = scanManagedStorms();
   _managedStormsCache = out;
   _managedStormsTick = tick;
   return out;

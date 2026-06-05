@@ -1,5 +1,8 @@
+import { CustomCommandParamType } from "@minecraft/server";
 import { ADMIN, commandGroup, entityParam, enumParam, floatParam, locParam, playerParam } from "./common.js";
-import { applyEvent, fail, getEntityInfo, getHeads, isMainStorm, normalizeMany, ok, removeEntity, resolveCommandOrigin, selectStorms, setEntityHealth } from "../systems/commandHelpers.js";
+import { sbGet } from "../core/world.js";
+import { setProceduralGrowth as setProceduralGrowthPoints } from "../procedural/ws_proc_points.js";
+import { applyEvent, fail, getEntityInfo, getHeads, getStorms, isMainStorm, normalizeMany, ok, removeEntity, resolveCommandOrigin, selectStorms, setEntityHealth } from "../systems/commandHelpers.js";
 
 const STORM_ACTIONS = ["spawn", "despawn", "kill", "phase", "devour", "destroyer", "growth", "health", "tp", "target", "head", "vortex", "info", "procedural_evolve", "procedural_pause", "procedural_resume"];
 const SCOPES = ["nearest", "all", "selected"];
@@ -10,6 +13,13 @@ const DESTROYER_PHASE_EVENTS = Object.freeze({
   "5": "decayed:phase5", "5.1": "decayed:phase5.1", "5.2": "decayed:phase5.2", "5.3": "decayed:phase5.3", "5.4": "decayed:phase5.4", "5.5": "decayed:phase5.5",
 });
 const DEVOUR_PHASE_EVENTS = Object.freeze({ "1": "decayed:devour_phase1", "2": "decayed:devour_phase2", "3": "decayed:devour_phase3", "4": "decayed:devour_phase4", "5": "decayed:devour_phase5", "6": "decayed:devour_phase6", "7": "decayed:devour_phase7" });
+const DESTROYER_PHASE_ALIASES = Object.freeze({
+  phase4: "4", phase4_1: "4.1", phase4_2: "4.2", phase4_3: "4.3", phase4_4: "4.4", phase4_5: "4.5",
+  phase5: "5", phase5_1: "5.1", phase5_2: "5.2", phase5_3: "5.3", phase5_4: "5.4", phase5_5: "5.5",
+});
+const DEVOUR_PHASE_ALIASES = Object.freeze({ phase1: "1", phase2: "2", phase3: "3", phase4: "4", phase5: "5", phase6: "6", phase7: "7" });
+const GROWTH_ACTIONS = ["addprocedural100", "addprocedural500", "addprocedural1000", "removeprocedural100", "removeprocedural500", "removeprocedural1000"];
+const GROWTH_ACTION_PARAM = Object.freeze({ argName: "value", name: "decayed:storm_growth_action", type: CustomCommandParamType.Enum, enumName: "decayed:storm_growth_action", values: GROWTH_ACTIONS, optional: true });
 const VORTEX_EVENTS = Object.freeze({ 0: "devour:debris_vortex_level0", 1: "devour:debris_vortex_level1", 2: "devour:debris_vortex_level2", 3: "devour:debris_vortex_level3", 4: "devour:debris_vortex_level4", 5: "devour:debris_vortex_level5" });
 
 function fireMany(storms, ev) {
@@ -22,35 +32,105 @@ function targetScope(scope) {
   return scope === "all" || scope === "selected" ? scope : "nearest";
 }
 
+function numericPhaseValue(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : NaN;
+  if (typeof value === "string") {
+    const text = value.trim();
+    if (!text) return NaN;
+    const phaseMatch = text.match(/^phase\s*([0-9]+(?:\.[0-9]+)?)$/i);
+    const raw = phaseMatch?.[1] ?? text;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : NaN;
+  }
+  if (value && typeof value === "object") {
+    for (const key of ["value", "number", "num", "amount", "count", "rawValue", "text", "name", "id"]) {
+      const n = numericPhaseValue(value[key]);
+      if (Number.isFinite(n)) return n;
+    }
+  }
+  return NaN;
+}
+
+function normalizedPhaseToken(value) {
+  const n = numericPhaseValue(value);
+  if (Number.isFinite(n)) {
+    const rounded = Math.round(n * 10) / 10;
+    if (Math.abs(rounded - Math.round(rounded)) < 1e-6) return String(Math.round(rounded));
+    return rounded.toFixed(1).replace(/\.0$/, "");
+  }
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+  const phaseMatch = text.match(/^phase\s*([0-9]+(?:\.[0-9]+)?)$/i);
+  return phaseMatch?.[1] ?? text;
+}
+
 function stormSet(ctx, scope = "nearest", entityArg = null) {
   const storms = selectStorms(ctx.origin, targetScope(scope), entityArg);
   return storms.length ? storms : null;
 }
 
 function mainStormSet(ctx, scope = "nearest", entityArg = null) {
-  const storms = stormSet(ctx, scope, entityArg);
-  const mains = storms?.filter(isMainStorm) ?? [];
-  return mains.length ? mains : null;
+  if (scope === "selected" || scope === "targeted") {
+    const mains = normalizeMany(entityArg).filter(isMainStorm);
+    return mains.length ? mains : null;
+  }
+  if (scope === "all") {
+    const mains = getStorms(null).filter(isMainStorm);
+    return mains.length ? mains : null;
+  }
+  const src = resolveCommandOrigin(ctx.origin);
+  const loc = src?.location ?? { x: 0, y: 0, z: 0 };
+  let best = null, bd = Infinity;
+  for (const storm of getStorms(null)) {
+    if (!isMainStorm(storm)) continue;
+    const d = (storm.location.x - loc.x) ** 2 + (storm.location.y - loc.y) ** 2 + (storm.location.z - loc.z) ** 2;
+    if (d < bd) { bd = d; best = storm; }
+  }
+  return best ? [best] : null;
 }
 
 function phaseToken(value) {
   const text = String(value ?? "").trim();
   if (!text) return "";
+  const alias = text.toLowerCase().replace(/\s+/g, "");
+  if (alias in DESTROYER_PHASE_ALIASES) return DESTROYER_PHASE_ALIASES[alias];
+  if (alias in DEVOUR_PHASE_ALIASES) return DEVOUR_PHASE_ALIASES[alias];
   if (/^\d+_\d+$/.test(text)) return text.replace("_", ".");
-  if (/^\d+$/.test(text)) {
-    const n = Number(text);
-    if (n >= 41 && n <= 45) return `4.${n - 40}`;
-    if (n >= 51 && n <= 55) return `5.${n - 50}`;
-    return String(n);
+  const n = numericPhaseValue(value);
+  if (Number.isFinite(n)) {
+    const rounded = Math.round(n * 10) / 10;
+    if (Math.abs(rounded - Math.round(rounded)) < 1e-6) return String(Math.round(rounded));
+    if (rounded >= 4 && rounded <= 5.5) return rounded.toFixed(1).replace(/\.0$/, "");
+    return String(rounded);
   }
-  const n = Number(text);
-  return Number.isFinite(n) ? String(n) : text;
+  if (/^\d+$/.test(text)) {
+    const int = Number(text);
+    if (int >= 41 && int <= 45) return `4.${int - 40}`;
+    if (int >= 51 && int <= 55) return `5.${int - 50}`;
+    return String(int);
+  }
+  return text;
 }
 
 function phaseEvent(form, value) {
   const key = phaseToken(value);
   const map = form === "devour" ? DEVOUR_PHASE_EVENTS : DESTROYER_PHASE_EVENTS;
-  return map[key] ?? map[String(Number(key))] ?? null;
+  if (map[key]) return map[key];
+  const alias = String(value ?? "").trim().toLowerCase().replace(/\s+/g, "").replace(/\./g, "_");
+  const aliasKey = form === "devour" ? DEVOUR_PHASE_ALIASES[alias] : DESTROYER_PHASE_ALIASES[alias];
+  if (aliasKey && map[aliasKey]) return map[aliasKey];
+  const n = numericPhaseValue(value);
+  if (Number.isFinite(n)) {
+    const rounded = Math.round(n * 10) / 10;
+    const roundedKey = Math.abs(rounded - Math.round(rounded)) < 1e-6 ? String(Math.round(rounded)) : rounded.toFixed(1).replace(/\.0$/, "");
+    if (map[roundedKey]) return map[roundedKey];
+    if (rounded >= 4 && rounded <= 5.5) {
+      const fallbackKey = rounded.toFixed(1).replace(/\.0$/, "");
+      if (map[fallbackKey]) return map[fallbackKey];
+    }
+  }
+  const fallback = normalizedPhaseToken(value);
+  return map[fallback] ?? map[String(Number(fallback))] ?? null;
 }
 
 function spawnStorm(ctx) {
@@ -79,10 +159,38 @@ function setPhase(ctx, value, form, scope, entityArg) {
   if (form !== "devour" && form !== "destroyer") return fail("§cPhase requires a form: /decayed:witherstorm phase <id> <devour|destroyer>");
   const id = phaseToken(value);
   const ev = phaseEvent(form, id);
-  if (!ev) return fail(form === "devour" ? "§cInvalid devour phase. Use 1-7." : "§cInvalid destroyer phase. Use 4, 4.1, 4.2... 4.5, 5, 5.1... 5.5.");
+  if (!ev) return fail(form === "devour" ? "§cInvalid devour phase. Use 1-7 or phase1-phase7." : "§cInvalid destroyer phase. Use 4, 4.1, 4.2... 4.5, 5, 5.1... 5.5 or phase4-phase5.5.");
   const storms = mainStormSet(ctx, scope, entityArg);
   if (!storms) return fail("§cNo valid Wither Storm found.");
   return ok(`§aChanged ${fireMany(storms, ev)} storm(s) to ${form} phase ${id}.`);
+}
+
+function growthDelta(value) {
+  const key = String(value ?? "").trim().toLowerCase().replace(/\s+/g, "");
+  const m = key.match(/^(add|remove)(?:procedural)?(\d+)$/);
+  if (!m) return NaN;
+  const amount = Number(m[2]);
+  if (!Number.isFinite(amount) || amount <= 0) return NaN;
+  return m[1] === "add" ? amount : -amount;
+}
+
+function setProceduralGrowth(ctx, value, scope, entityArg) {
+  const storms = stormSet(ctx, scope, entityArg);
+  if (!storms) return fail("§cNo valid Wither Storm found.");
+  const action = String(value ?? "addprocedural100").trim().toLowerCase().replace(/\s+/g, "");
+  const delta = growthDelta(action || "addprocedural100");
+  if (!Number.isFinite(delta)) return fail("§cUse addprocedural100, addprocedural500, addprocedural1000, removeprocedural100, removeprocedural500, or removeprocedural1000.");
+  let n = 0;
+  for (const s of storms) {
+    try {
+      const current = sbGet(s, "ws_pp") | 0;
+      const next = Math.max(0, current + delta);
+      setProceduralGrowthPoints(s, next, true);
+      n++;
+    } catch {}
+  }
+  const label = delta > 0 ? `+${delta}` : `${delta}`;
+  return ok(`§aAdjusted procedural growth by ${label} on ${n} storm(s).`);
 }
 
 function stormHead(ctx, args) {
@@ -114,7 +222,7 @@ const witherStorm = {
   description: "Wither Storm admin controls",
   permissionLevel: ADMIN,
   parameters: [
-    floatParam("value", true),
+    GROWTH_ACTION_PARAM,
     enumParam("mode", "decayed:storm_form", FORMS, true),
     enumParam("scope", "decayed:storm_scope", SCOPES, true),
     playerParam("player", true),
@@ -141,14 +249,7 @@ const witherStorm = {
     }},
     setdestroyerphase: { description: "Set a destroyer phase", run: (ctx) => setPhase(ctx, ctx.args.value, "destroyer", ctx.args.scope, ctx.args.entity) },
     setdevourphase: { description: "Set a devour phase", run: (ctx) => setPhase(ctx, ctx.args.value, "devour", ctx.args.scope, ctx.args.entity) },
-    setproceduralgrowth: { description: "Set procedural growth mass", run: (ctx) => {
-      const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
-      if (!storms) return fail("§cNo valid Wither Storm found.");
-      const amount = Number(ctx.args.value);
-      if (!Number.isFinite(amount)) return fail("§cGrowth requires a number.");
-      for (const s of storms) try { s.setDynamicProperty("decayed:mass", amount); } catch {}
-      return ok(`§aSet growth mass to ${amount} on ${storms.length} storm(s).`);
-    }},
+    setproceduralgrowth: { description: "Adjust procedural growth mass", run: (ctx) => setProceduralGrowth(ctx, ctx.args.value, ctx.args.scope, ctx.args.entity) },
     sethealth: { description: "Set storm health", run: (ctx) => {
       const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
       if (!storms) return fail("§cNo valid Wither Storm found.");
