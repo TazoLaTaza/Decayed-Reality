@@ -34,6 +34,7 @@ import "./systems/tentacleattacks";
 import "./systems/formidibomb";
 import "./systems/destruction";
 import "./systems/music_themes";
+import "./systems/portal_break";
 import "./systems/ambient_storm";
 import "./systems/clusterPull";
 import "./systems/WitherCombat";

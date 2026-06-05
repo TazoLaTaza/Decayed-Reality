@@ -1,0 +1,33 @@
+{
+	"format_version": "1.21.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "misc:tentacle_break_portal",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/wither_storm_body/devour_wither_storm_day_no_emissive"
+			},
+			"geometry": {
+				"default": "geometry.tentacle.break_portal"
+			},
+			"render_controllers": [
+				"controller.render.default"
+			],
+			"animations": {
+				"break_portal": "animation.break_portal"
+			},
+			"sound_effects": {
+				"spawn": "wither.head.beam_regen",
+				"shake": "block.cluster_consume",
+				"portal": "portal.travel"
+			},
+			"scripts": {
+				"animate": [
+					"break_portal"
+				]
+			}
+		}
+	}
+}

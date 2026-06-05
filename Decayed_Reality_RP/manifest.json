@@ -1,29 +1,61 @@
 {
 	"format_version": 2,
 	"metadata": {
-		"authors": ["Decayed Team & Broken Secrets Team"],
+		"authors": [
+			"Decayed Team & Broken Secrets Team"
+		],
 		"license": "MIT",
 		"url": "https://www.decayed-team.com",
 		"product_type": "addon",
 		"generated_with": {
-			"bridge": ["2.7.50"],
-			"dash": ["0.11.7"],
-			"blockbench_block_wizard": ["1.7.0"],
-			"blockbench_item_wizard": ["1.2.4"]
+			"bridge": [
+				"2.7.50"
+			],
+			"dash": [
+				"0.11.7"
+			],
+			"blockbench_block_wizard": [
+				"1.7.0"
+			],
+			"blockbench_item_wizard": [
+				"1.2.4"
+			]
 		}
 	},
 	"header": {
 		"name": "Decayed Reality: V2.2 - Re-Write RP",
 		"description": "A Reimagined Version of the Wither Storm, Aiming for Accuracy and cool new features!",
-		"min_engine_version": [1, 21, 80],
+		"min_engine_version": [
+			1,
+			21,
+			80
+		],
 		"uuid": "dcadee6d-f4eb-47d8-83ac-9aad5ad5de2f",
-		"version": [2, 2, 0]
+		"version": [
+			2,
+			2,
+			0
+		]
 	},
 	"modules": [
 		{
 			"type": "resources",
 			"uuid": "c2e00ad7-2f44-45a5-a007-2a6389218b87",
-			"version": [2, 2, 0]
+			"version": [
+				2,
+				2,
+				0
+			]
+		}
+	],
+	"dependencies": [
+		{
+			"uuid": "d9c8e5b0-1a2b-4c3d-9e4f-5a6b7c8d9e0f",
+			"version": [
+				2,
+				1,
+				1
+			]
 		}
 	]
 }
