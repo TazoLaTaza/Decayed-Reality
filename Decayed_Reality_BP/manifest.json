@@ -1,38 +1,66 @@
 {
 	"format_version": 2,
 	"metadata": {
-		"authors": ["Decayed Team & Broken Secrets Team"],
+		"authors": [
+			"Decayed Team & Broken Secrets Team"
+		],
 		"license": "MIT",
 		"url": "https://www.decayed-team.com",
 		"product_type": "addon",
 		"generated_with": {
-			"bridge": ["2.7.50"],
-			"dash": ["0.11.7"],
-			"blockbench_block_wizard": ["1.7.0"],
-			"blockbench_item_wizard": ["1.2.4"]
+			"bridge": [
+				"2.7.50"
+			],
+			"dash": [
+				"0.11.7"
+			],
+			"blockbench_block_wizard": [
+				"1.7.0"
+			],
+			"blockbench_item_wizard": [
+				"1.2.4"
+			]
 		}
 	},
 	"header": {
 		"name": "Decayed Reality: V2.2 - Re-Write BP",
 		"description": "A Reimagined Version of the Wither Storm, Aiming for Accuracy and cool new features!",
-		"min_engine_version": [1, 21, 80],
+		"min_engine_version": [
+			1,
+			21,
+			80
+		],
 		"uuid": "d9c8e5b0-1a2b-4c3d-9e4f-5a6b7c8d9e0f",
-		"version": [2, 2, 1]
+		"version": [
+			2,
+			2,
+			1
+		]
 	},
 	"modules": [
 		{
 			"type": "data",
 			"uuid": "751ada7a-765e-4f81-8670-7bfc3de1635e",
-			"version": [2, 2, 1]
+			"version": [
+				2,
+				2,
+				1
+			]
 		},
 		{
 			"type": "script",
 			"uuid": "39c11c86-6592-40fa-a5c2-96ae5d34a713",
 			"entry": "scripts/main.js",
-			"version": [2, 2, 1]
+			"version": [
+				2,
+				2,
+				1
+			]
 		}
 	],
-	"capabilities": ["script_eval"],
+	"capabilities": [
+		"script_eval"
+	],
 	"dependencies": [
 		{
 			"module_name": "@minecraft/server",
