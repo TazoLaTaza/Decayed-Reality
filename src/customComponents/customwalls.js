@@ -1,185 +1,336 @@
+
 import { world, system } from "@minecraft/server";
-import { cache } from "../systems/cache.js";
 
-const BLOCK_ID  = "decayed:command_block";
-const VISUAL_ID = "decayed:command_block_visuals";
+const WALL_TAG = "block:wall";
 
-// index of known command blocks per-dimension to avoid scanning volumes
-const CMD_INDEX = new Map(); // dimId -> Map<key, {x,y,z}>
+const STATES = {
+  connectionNorth: "minecraft:connection_north",
+  connectionSouth: "minecraft:connection_south",
+  connectionEast: "minecraft:connection_east",
+  connectionWest: "minecraft:connection_west",
 
-function posKey(pos) {
-  return `${Math.floor(pos.x)}|${Math.floor(pos.y)}|${Math.floor(pos.z)}`;
-}
+  center: "connection:wall_center_above",
+  north: "connection:wall_north_above",
+  south: "connection:wall_south_above",
+  east: "connection:wall_east_above",
+  west: "connection:wall_west_above"
+};
 
-function addToIndex(dimension, pos) {
+const CARDINALS = [
+  { name: "north", state: STATES.connectionNorth, x: 0, y: 0, z: -1 },
+  { name: "south", state: STATES.connectionSouth, x: 0, y: 0, z: 1 },
+  { name: "east", state: STATES.connectionEast, x: 1, y: 0, z: 0 },
+  { name: "west", state: STATES.connectionWest, x: -1, y: 0, z: 0 }
+];
+
+function getBlockSafe(dimension, x, y, z) {
   try {
-    const dimId = dimension.id;
-    let m = CMD_INDEX.get(dimId);
-    if (!m) {
-      m = new Map();
-      CMD_INDEX.set(dimId, m);
-    }
-    m.set(posKey(pos), { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) });
-  } catch {}
+    return dimension.getBlock({ x, y, z });
+  } catch {
+    return undefined;
+  }
 }
 
-function removeFromIndex(dimension, pos) {
+function getId(block) {
   try {
-    const dimId = dimension.id;
-    const m = CMD_INDEX.get(dimId);
-    if (!m) return;
-    m.delete(posKey(pos));
-    if (!m.size) CMD_INDEX.delete(dimId);
-  } catch {}
+    return String(block?.typeId ?? "").toLowerCase();
+  } catch {
+    return "";
+  }
 }
 
-/* -------------------------------------------------- */
-/* helpers                                            */
-/* -------------------------------------------------- */
-
-function hasVisual(dimension, loc) {
-  return dimension.getEntities({
-    type: VISUAL_ID,
-    location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 },
-    maxDistance: 0.6
-  }).length > 0;
+function isCustomWall(block) {
+  try {
+    return block?.hasTag?.(WALL_TAG) ?? false;
+  } catch {
+    return false;
+  }
 }
 
-/**
- * Scan rules:
- * - No dragon alive  -> allow scan
- * - Dragon alive     -> allow ONLY if at least one has tag "cmd_scan"
- */
-function stormAllowsScan() {
-  const dragons = cache.dragons || [];
+function isAir(block) {
+  try {
+    return !block || block.isAir;
+  } catch {
+    return true;
+  }
+}
 
-  // No dragon alive anywhere → free scan
-  if (dragons.length === 0) return true;
+function isLiquid(block) {
+  try {
+    return !!block?.isLiquid;
+  } catch {
+    return false;
+  }
+}
 
-  // At least one dragon alive → require tag
-  for (const d of dragons) {
-    if (d?.isValid && d.hasTag("cmd_scan")) {
-      return true;
+function isNonAir(block) {
+  return !!block && !isAir(block);
+}
+
+function isFence(block) {
+  const id = getId(block);
+  return id.includes("fence");
+}
+
+function isWallOrStairs(block) {
+  const id = getId(block);
+  return id.includes("wall") || id.includes("stairs") || id.includes("glass_pane") || id.includes("iron_bars");
+}
+
+function isClearlyNonFullBlock(block) {
+  const id = getId(block);
+
+  if (!id) return true;
+
+  return (
+    id.includes("slab") ||
+    id.includes("pane") ||
+    id.includes("door") ||
+    id.includes("trapdoor") ||
+    id.includes("button") ||
+    id.includes("pressure_plate") ||
+    id.includes("torch") ||
+    id.includes("lantern") ||
+    id.includes("chain") ||
+    id.includes("ladder") ||
+    id.includes("vine") ||
+    id.includes("rail") ||
+    id.includes("carpet") ||
+    id.includes("sapling") ||
+    id.includes("flower") ||
+    id.includes("tallgrass") ||
+    id.includes("grass") ||
+    id.includes("fern") ||
+    id.includes("deadbush") ||
+    id.includes("crop") ||
+    id.includes("seagrass") ||
+    id.includes("kelp") ||
+    id.includes("candle") ||
+    id.includes("skull") ||
+    id.includes("head") ||
+    id.includes("banner") ||
+    id.includes("sign") ||
+    id.includes("cake") ||
+    id.includes("bed") ||
+    id.includes("scaffolding") ||
+    id.includes("pointed_dripstone") ||
+    id.includes("amethyst_cluster") ||
+    id.includes("rod") ||
+    id.includes("lever")
+  );
+}
+
+function isConnectable(block) {
+  try {
+    if (!block) return false;
+    if (isAir(block)) return false;
+    if (isLiquid(block)) return false;
+
+    // blacklist prioritaire
+    if (isFence(block)) return false;
+
+    // whitelist prioritaire
+    if (isWallOrStairs(block)) return true;
+
+    // blocks "pas pleins" connus
+    if (isClearlyNonFullBlock(block)) return false;
+
+    // si Bedrock le considère solide, on accepte
+    try {
+      if (block.isSolid) return true;
+    } catch {}
+
+    // fallback permissif : non-air + non-liquid + pas blacklisté + pas non-full connu
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function computeConnectionStates(block) {
+  const result = {
+    north: false,
+    south: false,
+    east: false,
+    west: false
+  };
+
+  if (!isCustomWall(block)) return result;
+
+  const { x, y, z } = block.location;
+  const dimension = block.dimension;
+
+  for (const dir of CARDINALS) {
+    const neighbor = getBlockSafe(
+      dimension,
+      x + dir.x,
+      y + dir.y,
+      z + dir.z
+    );
+
+    result[dir.name] = isConnectable(neighbor);
+  }
+
+  return result;
+}
+
+function computeAboveStates(block) {
+  const result = {
+    center: false,
+    north: false,
+    south: false,
+    east: false,
+    west: false
+  };
+
+  if (!isCustomWall(block)) return result;
+
+  const { x, y, z } = block.location;
+  const dimension = block.dimension;
+
+  const above = getBlockSafe(dimension, x, y + 1, z);
+
+  if (!isNonAir(above)) {
+    return result;
+  }
+
+  result.center = true;
+
+  for (const dir of CARDINALS) {
+    const sideOfAbove = getBlockSafe(
+      dimension,
+      x + dir.x,
+      y + 1,
+      z + dir.z
+    );
+
+    if (isNonAir(sideOfAbove)) {
+      result[dir.name] = true;
     }
   }
 
-  return false;
+  return result;
 }
 
-/* -------------------------------------------------- */
-/* place block -> spawn visuals immediately           */
-/* -------------------------------------------------- */
-
-world.afterEvents.playerPlaceBlock.subscribe(ev => {
-  const { block, dimension } = ev;
-  if (block.typeId !== BLOCK_ID) return;
-
-  const loc = block.location;
-  if (hasVisual(dimension, loc)) return;
+function updateWallStates(block) {
+  if (!isCustomWall(block)) return;
 
   try {
-    dimension.spawnEntity(VISUAL_ID, {
-      x: loc.x + 0.5,
-      y: loc.y,
-      z: loc.z + 0.5
-    });
-    // remember this command block so we don't scan the whole volume later
-    addToIndex(dimension, loc);
-  } catch {}
-});
+    const connectionValues = computeConnectionStates(block);
+    const aboveValues = computeAboveStates(block);
 
-// keep index in sync when blocks are removed by players
-world.afterEvents.playerBreakBlock.subscribe(ev => {
-  const { block, dimension } = ev;
+    let perm = block.permutation;
+    let changed = false;
+
+    for (const dir of CARDINALS) {
+      const current = perm.getState(dir.state);
+      const next = connectionValues[dir.name];
+
+      if (current !== next) {
+        perm = perm.withState(dir.state, next);
+        changed = true;
+      }
+    }
+
+    const currentCenter = perm.getState(STATES.center);
+    const nextCenter = aboveValues.center;
+
+    if (currentCenter !== nextCenter) {
+      perm = perm.withState(STATES.center, nextCenter);
+      changed = true;
+    }
+
+    for (const dir of CARDINALS) {
+      const stateId = STATES[dir.name];
+      const current = perm.getState(stateId);
+      const next = aboveValues[dir.name];
+
+      if (current !== next) {
+        perm = perm.withState(stateId, next);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      block.setPermutation(perm);
+    }
+  } catch {}
+}
+
+function updateRelevantWalls(block) {
   if (!block) return;
-  if (block.typeId !== BLOCK_ID) return;
 
-  const loc = block.location;
-  removeFromIndex(dimension, loc);
+  const { dimension } = block;
+  const { x, y, z } = block.location;
 
-  // despawn visuals at this location if any
-  try {
-    const visuals = dimension.getEntities({ type: VISUAL_ID, location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 }, maxDistance: 0.6 });
-    for (const v of visuals) {
-      try { v.triggerEvent?.("instant_despawn"); } catch {}
+  const targets = [
+    getBlockSafe(dimension, x, y, z),
+
+    getBlockSafe(dimension, x, y - 1, z),
+    getBlockSafe(dimension, x, y + 1, z),
+
+    getBlockSafe(dimension, x, y, z - 1),
+    getBlockSafe(dimension, x, y, z + 1),
+    getBlockSafe(dimension, x - 1, y, z),
+    getBlockSafe(dimension, x + 1, y, z),
+
+    getBlockSafe(dimension, x, y - 1, z - 1),
+    getBlockSafe(dimension, x, y - 1, z + 1),
+    getBlockSafe(dimension, x - 1, y - 1, z),
+    getBlockSafe(dimension, x + 1, y - 1, z),
+
+    getBlockSafe(dimension, x, y + 1, z - 1),
+    getBlockSafe(dimension, x, y + 1, z + 1),
+    getBlockSafe(dimension, x - 1, y + 1, z),
+    getBlockSafe(dimension, x + 1, y + 1, z)
+  ];
+
+  for (const b of targets) {
+    if (isCustomWall(b)) {
+      updateWallStates(b);
     }
-  } catch {}
+  }
+}
+
+world.afterEvents.playerPlaceBlock.subscribe((ev) => {
+  system.run(() => {
+    try {
+      updateRelevantWalls(ev.block);
+    } catch {}
+  });
 });
 
-// handle explosions (remove impacted command blocks from index)
-world.afterEvents.explosion.subscribe(ev => {
-  try {
-    const impacted = ev.getImpactedBlocks();
-    if (!impacted || !impacted.length) return;
-    for (const b of impacted) {
-      try {
-        if (b && b.typeId === BLOCK_ID && ev.dimension) {
-          removeFromIndex(ev.dimension, b.location ?? b);
+world.afterEvents.playerBreakBlock.subscribe((ev) => {
+  system.run(() => {
+    try {
+      const { dimension, block } = ev;
+      const { x, y, z } = block.location;
+
+      const targets = [
+        getBlockSafe(dimension, x, y - 1, z),
+        getBlockSafe(dimension, x, y + 1, z),
+
+        getBlockSafe(dimension, x, y, z - 1),
+        getBlockSafe(dimension, x, y, z + 1),
+        getBlockSafe(dimension, x - 1, y, z),
+        getBlockSafe(dimension, x + 1, y, z),
+
+        getBlockSafe(dimension, x, y - 1, z - 1),
+        getBlockSafe(dimension, x, y - 1, z + 1),
+        getBlockSafe(dimension, x - 1, y - 1, z),
+        getBlockSafe(dimension, x + 1, y - 1, z),
+
+        getBlockSafe(dimension, x, y + 1, z - 1),
+        getBlockSafe(dimension, x, y + 1, z + 1),
+        getBlockSafe(dimension, x - 1, y + 1, z),
+        getBlockSafe(dimension, x + 1, y + 1, z)
+      ];
+
+      for (const b of targets) {
+        if (isCustomWall(b)) {
+          updateWallStates(b);
         }
-      } catch {}
-    }
-  } catch {}
+      }
+    } catch {}
+  });
 });
-
-/* -------------------------------------------------- */
-/* periodic visual scan                               */
-/* -------------------------------------------------- */
-
-system.runInterval(() => {
-  // Gatekeeper
-  if (!stormAllowsScan()) return;
-
-  const players = cache.players || [];
-  if (!players.length) return;
-
-  // group players by dimension id
-  const playersByDim = new Map();
-  for (const p of players) {
-    if (!p?.isValid) continue;
-    const id = p.dimension.id;
-    if (!playersByDim.has(id)) playersByDim.set(id, []);
-    playersByDim.get(id).push(p);
-  }
-
-  const R = 16;
-  const RY = 4;
-
-  // For each dimension that has players, iterate known command blocks in that dimension
-  for (const [dimId, playersInDim] of playersByDim) {
-    const index = CMD_INDEX.get(dimId);
-    if (!index || !index.size) continue;
-
-    const dim = playersInDim[0].dimension;
-
-    for (const pos of index.values()) {
-      // cheap bounding-box check against players to avoid unnecessary getBlock calls
-      let near = false;
-      for (const pl of playersInDim) {
-        const l = pl.location;
-        const dx = Math.abs(l.x - pos.x);
-        const dy = Math.abs(l.y - pos.y);
-        const dz = Math.abs(l.z - pos.z);
-        if (dx <= R && dy <= RY && dz <= R) { near = true; break; }
-      }
-      if (!near) continue;
-
-      let block;
-      try { block = dim.getBlock(pos); } catch { continue; }
-      if (!block || block.typeId !== BLOCK_ID) {
-        // block no longer exists — remove from index and despawn any visuals
-        removeFromIndex(dim, pos);
-        try {
-          const visuals = dim.getEntities({ type: VISUAL_ID, location: { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, maxDistance: 0.6 });
-          for (const v of visuals) try { v.triggerEvent?.("instant_despawn"); } catch {}
-        } catch {}
-        continue;
-      }
-
-      if (hasVisual(dim, pos)) continue;
-
-      try {
-        dim.spawnEntity(VISUAL_ID, { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 });
-      } catch {}
-    }
-  }
-}, 20);

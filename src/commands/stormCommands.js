@@ -1,12 +1,12 @@
 import { CustomCommandParamType } from "@minecraft/server";
 import { ADMIN, commandGroup, entityParam, enumParam, floatParam, locParam, playerParam } from "./common.js";
 import { sbGet } from "../core/world.js";
-import { setProceduralGrowth as setProceduralGrowthPoints } from "../procedural/ws_proc_points.js";
+import { addProceduralGrowth as procAddGrowth, resetProceduralGrowth as procResetGrowth, setProceduralGrowth as procSetGrowth } from "../procedural/ws_proc_points.js";
 import { applyEvent, fail, getEntityInfo, getHeads, getStorms, isMainStorm, normalizeMany, ok, removeEntity, resolveCommandOrigin, selectStorms, setEntityHealth } from "../systems/commandHelpers.js";
 
 const STORM_ACTIONS = ["spawn", "despawn", "kill", "phase", "devour", "destroyer", "growth", "health", "tp", "target", "head", "vortex", "info", "procedural_evolve", "procedural_pause", "procedural_resume"];
 const SCOPES = ["nearest", "all", "selected"];
-const FORMS = ["devour", "destroyer"];
+const FORMS = ["catalyst", "destroyer", "devour"];
 const HEAD_ACTIONS = ["spawn", "remove", "assign", "target"];
 const DESTROYER_PHASE_EVENTS = Object.freeze({
   "4": "decayed:phase4", "4.1": "decayed:phase4.1", "4.2": "decayed:phase4.2", "4.3": "decayed:phase4.3", "4.4": "decayed:phase4.4", "4.5": "decayed:phase4.5",
@@ -185,7 +185,7 @@ function setProceduralGrowth(ctx, value, scope, entityArg) {
     try {
       const current = sbGet(s, "ws_pp") | 0;
       const next = Math.max(0, current + delta);
-      setProceduralGrowthPoints(s, next, true);
+      procSetGrowth(s, next, true);
       n++;
     } catch {}
   }
@@ -216,6 +216,94 @@ function stormHead(ctx, args) {
   return fail("§cUsage: /decayed:stormhead <spawn|remove|assign|target> ...");
 }
 
+function spawnStormV2(ctx) {
+  const src = resolveCommandOrigin(ctx.origin);
+  if (!src?.dimension || !src?.location) return fail("\u00A7cSpawn needs an entity, block, or player origin.");
+  const loc = src.location;
+  const form = String(ctx.args.mode ?? "destroyer").trim().toLowerCase();
+  const typeId = form === "catalyst" ? "decayed:commanded_wither" : form === "devour" ? "minecraft:ender_dragon" : "decayed:wither_storm";
+  try {
+    const storm = src.dimension.spawnEntity(typeId, { x: loc.x, y: loc.y, z: loc.z });
+    if (form === "devour") applyEvent(storm, "decayed:devour_phase1");
+    return ok(`\u00A7aSpawned ${form} storm ${storm.id.slice(0, 8)}.`);
+  } catch (e) {
+    return fail(`\u00A7cSpawn failed: ${String(e?.message ?? e)}`);
+  }
+}
+
+function setProceduralGrowthV2(ctx, value, scope, entityArg) {
+  const storms = stormSet(ctx, scope, entityArg);
+  if (!storms) return fail("\u00A7cNo valid Wither Storm found.");
+  const key = String(value ?? "addprocedural100").trim().toLowerCase().replace(/\s+/g, "");
+  const m = key.match(/^(add|remove)(?:procedural)?(\d+)$/);
+  if (!m) return fail("\u00A7cUse addprocedural100, addprocedural500, addprocedural1000, removeprocedural100, removeprocedural500, or removeprocedural1000.");
+  const amount = Number(m[2]);
+  if (!Number.isFinite(amount) || amount <= 0) return fail("\u00A7cUse addprocedural100, addprocedural500, addprocedural1000, removeprocedural100, removeprocedural500, or removeprocedural1000.");
+  let n = 0;
+  for (const s of storms) {
+    try {
+      const current = sbGet(s, "ws_pp") | 0;
+      if (m[1] === "add") procAddGrowth(s, amount, true);
+      else {
+        const next = Math.max(0, current - amount);
+        if (next <= 0) procResetGrowth(s);
+        else procSetGrowth(s, next, true);
+      }
+      n++;
+    } catch {}
+  }
+  const sign = m[1] === "add" ? "+" : "-";
+  return ok(`\u00A7aAdjusted procedural growth by ${sign}${amount} on ${n} storm(s).`);
+}
+
+function commandedSetV2(ctx, scope = "nearest", entityArg = null) {
+  const selected = normalizeMany(entityArg).filter(e => e?.typeId === "decayed:commanded_wither");
+  if (scope === "selected" || scope === "targeted") return selected.length ? selected : null;
+  if (scope === "all") {
+    const all = getStorms(null).filter(e => e?.typeId === "decayed:commanded_wither");
+    return all.length ? all : null;
+  }
+  const src = resolveCommandOrigin(ctx.origin);
+  const loc = src?.location ?? { x: 0, y: 0, z: 0 };
+  let best = null, bd = Infinity;
+  for (const storm of getStorms(src?.dimension ?? null)) {
+    if (storm?.typeId !== "decayed:commanded_wither") continue;
+    const d = (storm.location.x - loc.x) ** 2 + (storm.location.y - loc.y) ** 2 + (storm.location.z - loc.z) ** 2;
+    if (d < bd) { bd = d; best = storm; }
+  }
+  return best ? [best] : null;
+}
+
+function catalystPhaseTokenV2(value) {
+  const n = numericPhaseValue(value);
+  if (Number.isFinite(n)) {
+    const rounded = Math.round(n * 10) / 10;
+    if (rounded < 0 || rounded > 4) return "";
+    if (rounded === 0) return "0";
+    if (Math.abs(rounded - 4) < 1e-6) return "4.0";
+    return rounded.toFixed(1);
+  }
+  const text = String(value ?? "").trim().toLowerCase().replace(/\s+/g, "");
+  if (text === "phase0") return "0";
+  if (/^phase([0-4](?:\.[0-9])?)$/.test(text)) return text.slice(5);
+  return "";
+}
+
+function catalystPhaseEventV2(value) {
+  const key = catalystPhaseTokenV2(value);
+  return key ? `decayed:stage${key}` : null;
+}
+
+function setCatalystPhaseV2(ctx, value, scope, entityArg) {
+  const storms = commandedSetV2(ctx, scope, entityArg);
+  if (!storms) return fail("\u00A7cNo valid commanded wither found.");
+  const ev = catalystPhaseEventV2(value);
+  if (!ev) return fail("\u00A7cInvalid catalyst phase. Use 0, 0.1-3.9, or 4.0.");
+  let n = 0;
+  for (const s of storms) if (applyEvent(s, ev)) n++;
+  return ok(`\u00A7aChanged ${n} commanded wither(s) to catalyst phase ${catalystPhaseTokenV2(value)}.`);
+}
+
 const witherStorm = {
   group: "witherstorm",
   defaultAction: "spawn",
@@ -230,7 +318,7 @@ const witherStorm = {
     entityParam("entity", true),
   ],
   commands: {
-    spawn: { description: "Spawn a Wither Storm", run: (ctx) => spawnStorm(ctx) },
+    spawn: { description: "Spawn a Wither Storm", run: (ctx) => spawnStormV2(ctx) },
     despawn: { description: "Remove Wither Storms", run: (ctx) => {
       const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
       if (!storms) return fail("§cNo valid Wither Storm found.");
@@ -249,7 +337,8 @@ const witherStorm = {
     }},
     setdestroyerphase: { description: "Set a destroyer phase", run: (ctx) => setPhase(ctx, ctx.args.value, "destroyer", ctx.args.scope, ctx.args.entity) },
     setdevourphase: { description: "Set a devour phase", run: (ctx) => setPhase(ctx, ctx.args.value, "devour", ctx.args.scope, ctx.args.entity) },
-    setproceduralgrowth: { description: "Adjust procedural growth mass", run: (ctx) => setProceduralGrowth(ctx, ctx.args.value, ctx.args.scope, ctx.args.entity) },
+    setcatalystphase: { description: "Set a catalyst phase", run: (ctx) => setCatalystPhaseV2(ctx, ctx.args.value, ctx.args.scope, ctx.args.entity) },
+    setproceduralgrowth: { description: "Adjust procedural growth mass", run: (ctx) => setProceduralGrowthV2(ctx, ctx.args.value, ctx.args.scope, ctx.args.entity) },
     sethealth: { description: "Set storm health", run: (ctx) => {
       const storms = stormSet(ctx, ctx.args.scope, ctx.args.entity);
       if (!storms) return fail("§cNo valid Wither Storm found.");

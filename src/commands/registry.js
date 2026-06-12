@@ -22,7 +22,7 @@ const GROUPS = [
 const GROUP_LOOKUP = new Map();
 const ENUM_VALUES = new Map();
 const NORMALIZED_GROUPS = GROUPS.map(normalizeGroup).filter(Boolean);
-const TRACE_COMMAND_ARGS = true;
+const TRACE_COMMAND_ARGS = false;
 
 function normalizeGroup(def) {
   const group = String(def?.group ?? def?.name ?? "").trim();
@@ -178,15 +178,15 @@ function traceCommandArgs(group, actionName, rawArgs, args, ctxArgs) {
 }
 
 function groupHelp(group) {
-  const lines = [`§6${group.group}§r - ${group.description}`];
-  for (const [actionName, action] of Object.entries(group.commands)) lines.push(`§e/${NS}:${group.name} ${actionName}§7 - ${action.description ?? "No description"}`);
+  const lines = [`\u00A76${group.group}\u00A7r - ${group.description}`];
+  for (const [actionName, action] of Object.entries(group.commands)) lines.push(`\u00A7e/${NS}:${group.name} ${actionName}\u00A77 - ${action.description ?? "No description"}`);
   return lines;
 }
 
 function allHelpLines() {
-  const lines = ["§6Decayed Reality commands"];
-  for (const group of NORMALIZED_GROUPS) lines.push(`§e${group.group}§7 - ${group.description}`);
-  lines.push("§7Use §e/decayed:stormhelp <group>§7 for details.");
+  const lines = ["\u00A76Decayed Reality commands"];
+  for (const group of NORMALIZED_GROUPS) lines.push(`\u00A7e${group.group}\u00A77 - ${group.description}`);
+  lines.push("\u00A77Use \u00A7e/decayed:stormhelp <group>\u00A77 for details.");
   return lines;
 }
 
@@ -196,7 +196,7 @@ function registerHelpCommands(registry) {
     const groupName = String(normalizeArgValue(args?.[0]) ?? "").trim();
     if (!groupName) return ok(allHelpLines().join("\n"));
     const group = GROUP_LOOKUP.get(groupName);
-    if (!group) return fail(`§cUnknown command group: ${groupName}`);
+    if (!group) return fail(`\u00A7cUnknown command group: ${groupName}`);
     return ok(groupHelp(group).join("\n"));
   };
   try {
@@ -214,10 +214,10 @@ function registerHelpCommands(registry) {
           const res = run(origin, args);
           if (res?.message) reply(origin, res.message);
         } catch (e) {
-          reply(origin, `§cstormhelp failed: ${String(e?.message ?? e)}`);
+          reply(origin, `\u00A7cstormhelp failed: ${String(e?.message ?? e)}`);
         }
       });
-      return ok("§7Running stormhelp...");
+      return ok("\u00A77Running stormhelp...");
     });
   } catch (e) {
     console.warn(`[Commands] failed to register stormhelp: ${String(e?.message ?? e)}`);
@@ -249,7 +249,7 @@ function registerGroup(registry, group) {
           const actionName = String(normalizeArgValue(args[0]) ?? "").trim() || hasDefaultAction || "";
           const action = group.commands[actionName];
           if (!action) {
-            reply(origin, `§cUnknown ${group.group} action: ${actionName}`);
+            reply(origin, `\u00A7cUnknown ${group.group} action: ${actionName}`);
             return;
           }
           const ctxArgs = buildArgsMap(group.parameters, args.slice(1));
@@ -270,10 +270,10 @@ function registerGroup(registry, group) {
           if (typeof res === "string") reply(origin, res);
           else if (res?.message) reply(origin, res.message);
         } catch (e) {
-          reply(origin, `§c${group.group} failed: ${String(e?.message ?? e)}`);
+          reply(origin, `\u00A7c${group.group} failed: ${String(e?.message ?? e)}`);
         }
       });
-      return ok(`§7Running ${group.group}...`);
+      return ok(`\u00A77Running ${group.group}...`);
     });
   } catch (e) {
     console.warn(`[Commands] failed to register group ${group.group}: ${String(e?.message ?? e)}`);

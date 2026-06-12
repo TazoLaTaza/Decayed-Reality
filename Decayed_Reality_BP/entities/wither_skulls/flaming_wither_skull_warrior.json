@@ -91,10 +91,15 @@
 				"catch_fire": true
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
-			},
+"minecraft:despawn": {
+	"despawn_from_chance": true,
+	"despawn_from_distance": {
+	},
+	"despawn_from_inactivity": true,
+	"despawn_from_simulation_edge": true,
+	"min_range_inactivity_timer": 30,
+	"min_range_random_chance": 800
+},
 			"minecraft:conditional_bandwidth_optimization": {
 				"default_values": {
 					"max_optimized_distance": 80,

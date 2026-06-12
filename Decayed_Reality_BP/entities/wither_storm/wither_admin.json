@@ -620,6 +620,15 @@
           "width": 2,
           "height": 2.5
         }
+      },
+      "decayed:stage4.0_cg": {
+        "minecraft:mark_variant": {
+          "value": 40
+        },
+        "minecraft:collision_box": {
+          "width": 2,
+          "height": 2.5
+        }
       }
     },
     "components": {
@@ -1638,6 +1647,24 @@
       "decayed:stage3.9": {
         "add": {
           "component_groups": ["decayed:stage3.9_cg"]
+        },
+        "remove": {
+          "component_groups": [
+            "decayed:agressive_wither_mode",
+            "decayed:wither_movement",
+            "decayed:wither_stormed_movement"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s add command_block_covered",
+            "tag @s remove command_block_exposed"
+          ]
+        }
+      },
+      "decayed:stage4.0": {
+        "add": {
+          "component_groups": ["decayed:stage4.0_cg"]
         },
         "remove": {
           "component_groups": [
