@@ -443,7 +443,7 @@ function maybeStartTensionMode(playerId, stormGroup, tick) {
 // ---------------------- MAIN LOOP ----------------------
 
 system.runInterval(() => {
-  const players = world.getAllPlayers();
+  const players = cache.players || [];
   const withers = cache.commandedWithers || [];
   const dragons = cache.dragons || [];
   const tick = system.currentTick;

@@ -1,5 +1,5 @@
 import { system, world } from "@minecraft/server";
-import { overworld as getOverworld, dimensions as getDimensions } from "../core/world.js";
+import { overworld as getOverworld, playerDimensions as getDimensions } from "../core/world.js";
 
 // Re-export for backward compat
 export { getOverworld };

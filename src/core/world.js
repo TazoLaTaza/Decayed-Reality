@@ -6,7 +6,7 @@
  * Every getter is safe to call at any time — returns null/0 if
  * the world isn't ready yet, then caches on first success.
  */
-import { world } from "@minecraft/server";
+import { world, system } from "@minecraft/server";
 
 // ─── Scoreboard ──────────────────────────────────────────
 let _sb = null;
@@ -52,7 +52,13 @@ export function sbAdd(entity, name, delta) {
  * dimensions discovered dynamically from where players currently are.
  * Works with ANY mod's custom dimensions — no hardcoded custom IDs needed.
  */
+let _dimsCache = null;
+let _dimsCacheTick = -1;
+
 export function dimensions() {
+  const tick = system.currentTick;
+  if (_dimsCache && tick - _dimsCacheTick < 40) return _dimsCache;
+  
   const seen = new Set();
   const dims = [];
   // Always include vanilla three
@@ -71,6 +77,32 @@ export function dimensions() {
       } catch {}
     }
   } catch {}
+  
+  _dimsCache = dims;
+  _dimsCacheTick = tick;
+  return dims;
+}
+
+let _playerDimsCache = null;
+let _playerDimsCacheTick = -1;
+
+export function playerDimensions() {
+  const tick = system.currentTick;
+  if (_playerDimsCache && tick - _playerDimsCacheTick < 20) return _playerDimsCache;
+  
+  const seen = new Set();
+  const dims = [];
+  try {
+    for (const p of world.getAllPlayers()) {
+      try {
+        const d = p.dimension;
+        if (d && !seen.has(d.id)) { seen.add(d.id); dims.push(d); }
+      } catch {}
+    }
+  } catch {}
+  
+  _playerDimsCache = dims;
+  _playerDimsCacheTick = tick;
   return dims;
 }
 

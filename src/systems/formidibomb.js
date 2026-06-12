@@ -1,6 +1,7 @@
 // systems/formidibomb.js
 import { system, world, GameMode, BlockPermutation } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
+import { cache } from "./cache.js";
 
 const FORMIDIBOMB_ID = "decayed:formidibomb";
 const PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
@@ -200,8 +201,8 @@ system.runInterval(() => {
   if (now < nextRunTick) return;
   nextRunTick = now + interval;
 
-  for (const player of world.getPlayers()) {
+  for (const player of cache.players || []) {
     if (!player || !player.isValid) continue;
     handlePlayerFormidibomb(player);
   }
-}, 1);
+}, 10);

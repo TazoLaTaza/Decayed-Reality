@@ -2006,7 +2006,7 @@ system.runInterval(() => {
   if (huntSampleTick >= 0 && system.currentTick - huntSampleTick < HUNT_RUNTIME.searchInterval) return;
   huntSampleTick = system.currentTick;
   samplePlayers();
-}, 1);
+}, PLAYER_SAMPLE_TICKS);
 
 system.runInterval(() => {
   decayPools();
@@ -2037,6 +2037,9 @@ system.runInterval(() => {
       continue;
     }
     alive.add(dragon.id);
+    // Distance-based LOD: skip every other tick for distant storms
+    const npd = nearestPlayerDistance(dragon);
+    if (npd > 2000 && system.currentTick % 4 !== 0) continue;
     const st = getStormState(dragon);
     const target = resolveStormTarget(dragon, st);
     updateStormMovement(dragon, st, target);
