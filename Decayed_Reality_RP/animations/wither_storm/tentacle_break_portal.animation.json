@@ -1776,14 +1776,37 @@
 				}
 			},
 			"sound_effects": {
-				"0.0": {
-					"effect": "spawn"
-				},
+				"0.0": [
+					{
+						"effect": "spawn"
+					},
+					{
+						"effect": "whoosh"
+					}
+				],
 				"0.0417": {
 					"effect": "portal"
 				},
-				"7.75": {
+				"2.75": {
+					"effect": "whoosh"
+				},
+				"3.375": {
+					"effect": "growl"
+				},
+				"5.0": {
+					"effect": "riser"
+				},
+				"6.25": {
+					"effect": "spawn"
+				},
+				"6.8333": {
 					"effect": "shake"
+				},
+				"7.7083": {
+					"effect": "whoosh"
+				},
+				"8.2083": {
+					"effect": "break"
 				}
 			}
 		}

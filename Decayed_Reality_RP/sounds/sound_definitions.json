@@ -2065,6 +2065,43 @@
 				}
 			],
 			 "subtitle": "Amulet glares"
+		},
+		"block.portal_stress": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/misc/portal_break_stress",
+					"pitch": 1,
+					"volume": 1,
+					"is3D": false
+				}
+			],
+			 "subtitle": "Portal breaking"
+		},
+		"block.portal_break": {
+			"category": "block",
+			"min_distance": 30,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/misc/portal_break_crack",
+					"pitch": 1,
+					"volume": 1,
+					"is3D": false
+				}
+			],
+			 "subtitle": "Portal shattering"
+		},
+		"music.multi_riser": {
+			"category": "music",
+			"sounds": [
+				{
+					"name": "sounds/risers/multi_riser_A",
+					"stream": true
+				}
+			]
 		}
 	}
 }

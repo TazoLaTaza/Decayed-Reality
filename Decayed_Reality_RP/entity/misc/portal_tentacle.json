@@ -19,8 +19,12 @@
 				"break_portal": "animation.break_portal"
 			},
 			"sound_effects": {
-				"spawn": "wither.head.beam_regen",
-				"shake": "block.cluster_consume",
+				"spawn": "mob.wither_storm_head.roar",
+				"whoosh": "wither.tentacle_hit",
+				"growl": "mob.wither_storm_head.growl",
+				"riser": "music.multi_riser",
+				"shake": "block.portal_stress",
+				"break": "block.portal_break",
 				"portal": "portal.travel"
 			},
 			"scripts": {
