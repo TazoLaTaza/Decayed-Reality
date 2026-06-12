@@ -1381,19 +1381,19 @@
 		"sound": "glass"
 	},
 	"decayed:architect_fire": {
-		"sound": "glass"
+		"sound": "fire"
 	},
 	"decayed:enginner_fire": {
-		"sound": "glass"
+		"sound": "fire"
 	},
 	"decayed:rogue_fire": {
-		"sound": "glass"
+		"sound": "fire"
 	},
 	"decayed:stormed_fire": {
-		"sound": "glass"
+		"sound": "fire"
 	},
 	"decayed:warrior_fire": {
-		"sound": "glass"
+		"sound": "fire"
 	},
 	"decayed:asphalt": {
 		"sound": "stone"
