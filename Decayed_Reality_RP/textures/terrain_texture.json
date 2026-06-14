@@ -13,6 +13,9 @@
 		"withered_sandstone_bottom": {
 			"textures": "textures/blocks/decayed_blocks/withered_sandstone_bottom"
 		},
+		"air": {
+			"textures": "textures/entity/cape_invisible"
+		},
 		"sussy_blocka": {
 			"textures": "textures/blocks/sussy_blocka"
 		},

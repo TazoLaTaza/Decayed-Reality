@@ -1,4 +1,40 @@
 {
+	"block_sounds": {
+		"fire": {
+			"volume": 1,
+			"pitch": 1,
+			"events": {
+				"default": "",
+				"item.use.on": {
+					"sound": "",
+					"pitch": 0.8
+				},
+				"break": {
+					"sound": "random.fizz",
+					"volume": 1,
+					"pitch": 2
+				},
+				"hit": {
+					"sound": "",
+					"volume": 0.25,
+					"pitch": 0.5
+				},
+				"place": {
+					"sound": "fire.ignite",
+					"volume": 1,
+					"pitch": 0.8
+				},
+				"power.on": {
+					"sound": "",
+					"pitch": 0.6
+				},
+				"power.off": {
+					"sound": "",
+					"pitch": 0.5
+				}
+			}
+		}
+	},
 	"entity_sounds": {
 		"entities": {
 			"decayed:storm_head": {

@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.21.80",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:architect_fire"
@@ -23,6 +23,9 @@
 					10
 				],
 				"looping": true
+			},
+			"minecraft:destruction_particles": {
+				"texture": "air"
 			},
 			"minecraft:custom_components": [
 				"decayed:fire",
