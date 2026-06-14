@@ -132,9 +132,9 @@ system.runInterval(()=>{
     if(!hp) return;
     const cur=hp.currentValue??hp.value??0;
     const dim=cachedStorm.dimension,stormloc=cachedStorm.location;
-    const witherStorms=dim.getEntities({families:["wither_storm"],location:stormloc,maxDistance:200});
     const ev=cur<HEARTBEAT_HP_THRESHOLD?HEARTBEAT_EVENT:HEARTBEAT_CALM_EVENT;
-    for(const e of witherStorms){try{e.triggerEvent(ev);}catch{}}
+    for(const e of cache.dragons||[]){if(e?.isValid&&e.dimension?.id===dim.id)try{e.triggerEvent(ev);}catch{}}
+    for(const e of cache.commandedWithers||[]){if(e?.isValid&&e.dimension?.id===dim.id)try{e.triggerEvent(ev);}catch{}}
   }catch{}
 },20);
 

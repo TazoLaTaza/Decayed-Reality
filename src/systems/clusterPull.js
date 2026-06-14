@@ -2,7 +2,7 @@
 // Leaders use applyImpulse; children stay glued to leader+offset.
 
 import { system, world } from "@minecraft/server";
-import { dimensions as getDimensions } from "../core/world.js";
+import { playerDimensions as getDimensions } from "../core/world.js";
 import { cache } from "./cache";
 import { clusterHierarchy } from "./clusterData.js";
 
@@ -146,7 +146,7 @@ system.runInterval(() => {
   const dims = getDimensions();
   const all = [];
   for (const dim of dims) {
-    try { all.push(...dim.getEntities({ type: "decayed:cluster" })); } catch {}
+    try { for (const e of dim.getEntities({ type: "decayed:cluster" })) all.push(e); } catch {}
   }
   cache.shakingClusters = all;
 }, CFG.CLUSTER_CACHE_EVERY);
@@ -155,17 +155,19 @@ system.runInterval(() => {
 system.runInterval(() => {
 
   // OPTIMIZATION: Use centralized cache instead of API calls
-  const storms = (cache.dragons || []).filter(d => {
-      try { return d?.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } 
-      catch { return false; }
-  });
+  const storms = [];
+  for (const d of cache.dragons || []) {
+    try { if (d?.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm")) storms.push(d); }
+    catch {}
+  }
   const commanded = cache.commandedWithers || [];
 
   const sources = getVortexSources(storms, commanded);
   if (!sources) return;
 
   // Pre-calculate source data to avoid property access in the tight loop
-  const sourceData = sources.map(storm => {
+  const sourceData = [];
+  for (const storm of sources) {
       const sLoc = storm.location;
       let stormMult = 1;
       let vortexY = sLoc.y;
@@ -184,8 +186,8 @@ system.runInterval(() => {
         }
       } catch {}
       
-      return { loc: sLoc, stormMult, vortexY, radiusMult, entity: storm };
-  });
+      sourceData.push({ loc: sLoc, stormMult, vortexY, radiusMult, entity: storm });
+  }
 
   // --- ITEM SUCTION (Anti-Lag) ---
   // Throttled to every 6 ticks (approx 3 times/sec) to save performance

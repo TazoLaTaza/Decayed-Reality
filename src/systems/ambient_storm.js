@@ -70,17 +70,14 @@ function getStormGroupFromDragon(dragon) {
 }
 
 /**
- * Returns the nearest main Wither Storm dragon to this player (horizontal distance only):
- *   - null if none
- *   - { dragon, distSq, group } where group is "classic" | "huge" | "devour" | null
+ * Pre-filters the dragons list into valid main_wither_storm entries once,
+ * avoiding redundant getComponent calls per player.
+ * Returns an array of { dragon, group, location } objects.
  */
-function getNearestStormDragon(player, dragons) {
-  if (!dragons || dragons.length === 0) return null;
-  if (player.dimension.id !== "minecraft:overworld") return null;
+function preFilterStormDragons(dragons) {
+  if (!dragons || dragons.length === 0) return [];
 
-  const pLoc = player.location;
-  let best = null;
-
+  const result = [];
   for (const d of dragons) {
     if (!d || !d.isValid) continue;
 
@@ -92,15 +89,32 @@ function getNearestStormDragon(player, dragons) {
     }
     if (!familyComp || !familyComp.hasTypeFamily("main_wither_storm")) continue;
 
-    const dLoc = d.location;
+    result.push({ dragon: d, group: getStormGroupFromDragon(d), location: d.location });
+  }
+  return result;
+}
+
+/**
+ * Returns the nearest main Wither Storm dragon to this player (horizontal distance only):
+ *   - null if none
+ *   - { dragon, distSq, group } where group is "classic" | "huge" | "devour" | null
+ * Accepts a pre-filtered list from preFilterStormDragons.
+ */
+function getNearestStormDragon(player, stormDragons) {
+  if (stormDragons.length === 0) return null;
+  if (player.dimension.id !== "minecraft:overworld") return null;
+
+  const pLoc = player.location;
+  let best = null;
+
+  for (const entry of stormDragons) {
+    const dLoc = entry.location;
     const dx = pLoc.x - dLoc.x;
     const dz = pLoc.z - dLoc.z;
     const distSq = dx * dx + dz * dz;
 
-    const group = getStormGroupFromDragon(d);
-
     if (best === null || distSq < best.distSq) {
-      best = { dragon: d, distSq, group };
+      best = { dragon: entry.dragon, distSq, group: entry.group };
     }
   }
 
@@ -303,11 +317,14 @@ system.runInterval(() => {
     return;
   }
 
+  // Pre-filter valid storm dragons once instead of per-player
+  const stormDragons = preFilterStormDragons(dragons);
+
   const alive = new Set();
   for (const player of players) {
     if (!player?.isValid) continue;
     alive.add(player.id);
-    handleStormAmbienceForPlayer(player, tick, dragons);
+    handleStormAmbienceForPlayer(player, tick, stormDragons);
   }
   for (const id of playerSoundTicks.keys()) if (!alive.has(id)) playerSoundTicks.delete(id);
   for (const id of bowelsNextTick.keys()) if (!alive.has(id)) bowelsNextTick.delete(id);

@@ -664,13 +664,13 @@ system.runInterval(() => {
       let foundClose = false;
 
       // Check if any player is really close
+      const closeRadius2 = cfg.big_phase_close_radius * cfg.big_phase_close_radius;
       for (const p of pls) {
         if (!p?.isValid || p.dimension?.id !== dimId) continue;
         const pLoc = p.location;
         const dx = pLoc.x - stLoc.x;
         const dz = pLoc.z - stLoc.z;
         const d2 = dx * dx + dz * dz;
-        const closeRadius2 = cfg.big_phase_close_radius * cfg.big_phase_close_radius;
 
         if (d2 < closeRadius2) {
           foundClose = true;
@@ -902,4 +902,4 @@ system.runInterval(() => {
     }
     per.set(val, tick + cd);
   }
-}, 1);
+}, 2);
