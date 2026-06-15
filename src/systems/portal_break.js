@@ -54,7 +54,6 @@ system.runInterval(() => {
             p.runCommand("camerashake add @s 1 0.65 positional");
             d.setBlockType(b, "minecraft:air");
             t.runCommand("fill ~2 ~4 ~2 ~-1 ~2 ~-1 air replace obsidian");
-            d.playSound("mob.wither_storm_head.hurt", t.location, { volume: 0.5 });
         }, 165);
     }
 }, 300);

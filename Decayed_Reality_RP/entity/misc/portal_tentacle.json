@@ -25,7 +25,9 @@
 				"riser": "music.multi_riser",
 				"shake": "block.portal_stress",
 				"break": "block.portal_break",
-				"portal": "portal.travel"
+				"portal": "portal.travel",
+				"metal_whoosh": "ambience.wither_storm_whoosh_warn",
+				"scream": "mob.wither_storm_head.hurt"
 			},
 			"scripts": {
 				"animate": [
