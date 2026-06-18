@@ -1,0 +1,63 @@
+{
+	"format_version": "1.10.0",
+	"particle_effect": {
+		"description": {
+			"identifier": "decayed:storm_eye_glow",
+			"basic_render_parameters": {
+				"material": "particles_add",
+				"texture": "textures/particle/particles"
+			}
+		},
+		"components": {
+			"minecraft:emitter_local_space": {
+				"position": true,
+				"rotation": true
+			},
+			"minecraft:emitter_rate_instant": {
+				"num_particles": 1
+			},
+			"minecraft:emitter_lifetime_once": {
+				"active_time": 1
+			},
+			"minecraft:emitter_shape_point": {},
+			"minecraft:particle_lifetime_expression": {
+				"max_lifetime": "math.random(10,15)"
+			},
+			"minecraft:particle_initial_speed": 0,
+			"minecraft:particle_motion_dynamic": {},
+			"minecraft:particle_appearance_billboard": {
+				"size": [
+					1.2,
+					1.2
+				],
+				"facing_camera_mode": "emitter_transform_xy",
+				"uv": {
+					"texture_width": 128,
+					"texture_height": 128,
+					"uv": [
+						77,
+						21
+					],
+					"uv_size": [
+						32,
+						32
+					]
+				}
+			},
+			"minecraft:particle_appearance_tinting": {
+				"color": {
+					"interpolant": "v.particle_age / v.particle_lifetime",
+					"gradient": {
+						"0.0": "#00FFFFFF",
+						"0.06": "#30FB00FF",
+						"0.33": "#30FB00FF",
+						"0.41": "#14FFFFFF",
+						"0.5": "#30FB00FF",
+						"0.99": "#29D06DE6",
+						"1.0": "#00000000"
+					}
+				}
+			}
+		}
+	}
+}

@@ -5,9 +5,9 @@
 			"identifier": "decayed:storm_head",
 			"materials": {
 				"default": "entity_emissive_alpha",
-				"hurt": "entity_alphatest",
+				"hurt": "entity_emissive_alpha",
 				"beam": "tractor_beam",
-								"wither_storm_head_emissive": "entity_emissive_alpha",
+				"wither_storm_head_emissive": "entity_emissive_alpha",
 				"wither_storm_head": "storm_body_far"
 			},
 			"textures": {

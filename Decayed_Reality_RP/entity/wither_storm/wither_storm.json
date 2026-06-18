@@ -18,7 +18,7 @@
 
         "wither_storm_head_emissive": "entity_emissive_alpha",
         "wither_storm_head": "storm_body_far",
-        "hurt": "entity_alphatest",
+        "hurt": "entity_emissive_alpha",
         "beam": "tractor_beam",
 
         "skybox": "skybox_large"

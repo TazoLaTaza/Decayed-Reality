@@ -23,8 +23,8 @@
 		}
 	},
 	"header": {
-		"name": "Decayed Reality: V2.2 - Re-Write",
-		"description": "A Reimagined Version of the Wither Storm, Aiming for Accuracy and cool new features!",
+		"name": "Decayed Reality: V2.5 - Boundless (BP)",
+		"description": "A reimagining of the Wither Storm experience, inspired by Minecraft: Story Mode that introduces new mechanics, systems, and progression along with never before seen content that tells a new story of its own.\n Proudly developed by Decayed Team alongside the Broken Secrets Team.",
 		"min_engine_version": [
 			1,
 			21,
@@ -33,8 +33,8 @@
 		"uuid": "d9c8e5b0-1a2b-4c3d-9e4f-5a6b7c8d9e0f",
 		"version": [
 			2,
-			2,
-			1
+			5,
+			0
 		]
 	},
 	"modules": [
@@ -43,8 +43,8 @@
 			"uuid": "751ada7a-765e-4f81-8670-7bfc3de1635e",
 			"version": [
 				2,
-				2,
-				1
+				5,
+				0
 			]
 		},
 		{
@@ -53,8 +53,8 @@
 			"entry": "scripts/main.js",
 			"version": [
 				2,
-				2,
-				1
+				5,
+				0
 			]
 		}
 	],
@@ -66,7 +66,7 @@
 			"uuid": "dcadee6d-f4eb-47d8-83ac-9aad5ad5de2f",
 			"version": [
 				2,
-				2,
+				5,
 				0
 			]
 		},

@@ -23,8 +23,8 @@
 		}
 	},
 	"header": {
-		"name": "Decayed Reality: V2.2 - Re-Write",
-		"description": "A Reimagined Version of the Wither Storm, Aiming for Accuracy and cool new features!",
+		"name": "Decayed Reality: V2.5 - Boundless (RP)",
+		"description": "A reimagining of the Wither Storm experience, inspired by Minecraft: Story Mode that introduces new mechanics, systems, and progression along with never before seen content that tells a new story of its own.\n Proudly developed by Decayed Team alongside the Broken Secrets Team.",
 		"min_engine_version": [
 			1,
 			21,
@@ -33,7 +33,7 @@
 		"uuid": "dcadee6d-f4eb-47d8-83ac-9aad5ad5de2f",
 		"version": [
 			2,
-			2,
+			5,
 			0
 		]
 	},
@@ -43,18 +43,41 @@
 			"uuid": "c2e00ad7-2f44-45a5-a007-2a6389218b87",
 			"version": [
 				2,
-				2,
+				5,
 				0
 			]
 		}
 	],
+    "subpacks": [
+        {
+            "folder_name": "legacy",
+            "name": "Legacy Style (2023)",
+            "memory_performance_tier": 0
+        },
+		{
+            "folder_name": "story_mode",
+            "name": "Story Mode Style",
+            "memory_performance_tier": 0
+        },
+		{
+            "folder_name": "default",
+            "name": "Default",
+            "memory_performance_tier": 0
+        }
+    ],
+    "settings": [
+        {
+            "type": "label",
+            "text": "These settings can change how the resource pack renders and alters the look of Decayed Reality. More controls can be found in the behavior pack. If you intend to use marketplace content or custom resources, it is recommended to disable all custom options."
+        }
+      ],
 	"dependencies": [
 		{
 			"uuid": "d9c8e5b0-1a2b-4c3d-9e4f-5a6b7c8d9e0f",
 			"version": [
 				2,
-				2,
-				1
+				5,
+				0
 			]
 		}
 	]
