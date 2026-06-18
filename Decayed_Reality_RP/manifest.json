@@ -23,7 +23,7 @@
 		}
 	},
 	"header": {
-		"name": "Decayed Reality: V2.2 - Re-Write RP",
+		"name": "Decayed Reality: V2.2 - Re-Write",
 		"description": "A Reimagined Version of the Wither Storm, Aiming for Accuracy and cool new features!",
 		"min_engine_version": [
 			1,
@@ -45,16 +45,6 @@
 				2,
 				2,
 				0
-			]
-		}
-	],
-	"dependencies": [
-		{
-			"uuid": "d9c8e5b0-1a2b-4c3d-9e4f-5a6b7c8d9e0f",
-			"version": [
-				2,
-				1,
-				1
 			]
 		}
 	]
