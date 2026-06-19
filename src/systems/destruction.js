@@ -233,7 +233,7 @@ function processStorm(e,c){
   let done=0, tries=0;
   const maxTries=bites*c.attemptsPerBite;
 
-  // ⚡ Budget: cap getBlock calls per storm per tick to prevent frame spikes
+  // Budget: cap getBlock calls per storm per tick to prevent frame spikes
   const BLOCK_OPS_BUDGET = 80;
   let blockOps = 0;
 
@@ -256,7 +256,7 @@ function processStorm(e,c){
       if(hit.typeId==="minecraft:air") continue;
       if(!canEat(hit,c.filters)) break;
 
-      // ⚡ Blob clearing: use fillBlocks when blob > 0 to batch-clear
+      // Blob clearing: use fillBlocks when blob > 0 to batch-clear
       if(blob>0){
         const d=ri(1,colH);
         const from={x:x-blob,y:y-d+1,z:z-blob};
@@ -277,7 +277,7 @@ function processStorm(e,c){
             }
           }
         }
-        // ⚡ Particle spawning (limited)
+        // Particle spawning (limited)
         if(c.particle.enabled && c.particle.chance>0 && Math.random()<c.particle.chance){
           try{dim.spawnParticle(c.particle.id,{x:x+0.5,y:y+0.5,z:z+0.5});}catch{}
         }
