@@ -26,7 +26,7 @@ const lastDir = new Map();
 let cachedThreats = [];
 let lastCacheTick = -1;
 let lastCleanupTick = -1;
-//Round robin: emotes are too AI
+//round robin
 let threatIndex = 0;
 
 const isValid = e => { try { return !!e?.isValid; } catch { return false; } };
@@ -128,7 +128,7 @@ system.runInterval(() => {
   if (tick - lastCleanupTick >= CLEANUP_TICKS) { lastCleanupTick = tick; cleanupMaps(); }
   if (!cachedThreats.length) return;
 
-  //Round robin: emotes are too AI
+  //round robin
   threatIndex = threatIndex % cachedThreats.length;
   processThreat(cachedThreats[threatIndex], tick);
   threatIndex++;
