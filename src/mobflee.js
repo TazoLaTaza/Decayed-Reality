@@ -14,7 +14,7 @@ const BASE_RADIUS_DRAGON = 100;
 const BASE_RADIUS_WITHER = 35;
 const FLEE_DISTANCE_MIN = 55;
 const FLEE_DISTANCE_MAX = 70;
-const OBSTACLE_CHECK_INTERVAL = 20; // ⚡ Was 10 — doubled to halve block probes
+const OBSTACLE_CHECK_INTERVAL = 20; // Was 10 — doubled to halve block probes
 const DRAGON_VARIANT_IGNORE = new Set([0, 13, 14, 15]);
 
 const FLYING_MOBS = new Set(["minecraft:phantom", "minecraft:bat", "minecraft:allay", "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"]);
@@ -26,13 +26,13 @@ const lastDir = new Map();
 let cachedThreats = [];
 let lastCacheTick = -1;
 let lastCleanupTick = -1;
-// ⚡ Round-robin: process one threat per tick instead of all at once
+//round robin
 let threatIndex = 0;
 
 const isValid = e => { try { return !!e?.isValid; } catch { return false; } };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-// ⚡ Use centralized cache instead of own getEntities calls
+// Use centralized cache instead of own getEntities calls
 function refreshThreatCaches() {
   cachedThreats = [];
   try {
@@ -53,7 +53,7 @@ function refreshThreatCaches() {
 }
 
 function cleanupMaps() {
-  // ⚡ Simple size-based cleanup — no entity queries needed
+  // Simple size-based cleanup — no entity queries needed
   if (fleeNoise.size > 200) fleeNoise.clear();
   if (lastDir.size > 200) lastDir.clear();
 }
@@ -128,7 +128,7 @@ system.runInterval(() => {
   if (tick - lastCleanupTick >= CLEANUP_TICKS) { lastCleanupTick = tick; cleanupMaps(); }
   if (!cachedThreats.length) return;
 
-  // ⚡ Round-robin: process ONE threat per tick instead of always [0]
+  //round robin
   threatIndex = threatIndex % cachedThreats.length;
   processThreat(cachedThreats[threatIndex], tick);
   threatIndex++;

@@ -10,7 +10,7 @@ const MAX_ERROR_THRESHOLD = 0.5; // If error is very large, assume external move
 const rotatingState = new Map();
 // Run every tick; limit to entities of type "decayed:storm_head"
 system.runInterval(() => {
-    // ⚡ Use centralized cache instead of getEntities every tick
+    // Use centralized cache instead of getEntities every tick
     const entities = cache.stormHeads || [];
     for (const entity of entities) {
         // Retrieve or initialize state for this entity.
