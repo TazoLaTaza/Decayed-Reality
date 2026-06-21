@@ -300,7 +300,7 @@ function isTargetablePlayer(player, dimId = "") {
 }
 
 function isManagedStormDragon(dragon) {
-  if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") return false;
+  if (!dragon?.isValid || (dragon.typeId !== "minecraft:ender_dragon" && dragon.typeId !== "decayed:wither_storm_entity")) return false;
   if (!hasFamily(dragon, "main_wither_storm")) return false;
   if (getSkinId(dragon) === 2) return false;
   return !hasTag(dragon, "s_l") && !hasTag(dragon, "s_r");
@@ -486,10 +486,12 @@ function scanManagedStorms() {
   for (const dim of dimensions()) {
     if (!dim?.id) continue;
     try {
-      for (const dragon of dim.getEntities({ type: "minecraft:ender_dragon" })) {
-        if (!isManagedStormDragon(dragon) || seen.has(dragon.id)) continue;
-        seen.add(dragon.id);
-        out.push(dragon);
+      for (const type of ["minecraft:ender_dragon", "decayed:wither_storm_entity"]) {
+        for (const dragon of dim.getEntities({ type })) {
+          if (!isManagedStormDragon(dragon) || seen.has(dragon.id)) continue;
+          seen.add(dragon.id);
+          out.push(dragon);
+        }
       }
     } catch {}
   }

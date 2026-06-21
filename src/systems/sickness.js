@@ -16,7 +16,7 @@ const hasFam=(e,f)=>{try{return !!e.getComponent("minecraft:type_family")?.hasTy
 const living=e=>{try{return !!e.getComponent("minecraft:health")}catch{return false}};
 
 function isStormDragon(d){
-  if(!ok(d)||d.typeId!=="minecraft:ender_dragon") return false;
+  if(!ok(d)||(d.typeId!=="minecraft:ender_dragon"&&d.typeId!=="decayed:wither_storm_entity")) return false;
   const v=variant(d); if(IGNORE_VARIANTS.has(v)) return false;
   const s=skin(d); if(s===10) return false;
   if(d.hasTag?.("s_l")||d.hasTag?.("s_r")) return true;
@@ -98,7 +98,7 @@ const isStormAttacker=a=>{
   if(!ok(a)) return false;
   if(a.typeId==="decayed:storm_head") return true;
   if(a.typeId==="decayed:commanded_wither") return true;
-  if(a.typeId==="minecraft:ender_dragon"&&getSkinId(a)===10) return true;
+  if((a.typeId==="minecraft:ender_dragon"||a.typeId==="decayed:wither_storm_entity")&&getSkinId(a)===10) return true;
   return false;
 };
 
@@ -215,7 +215,7 @@ function getBeamHeadsByDim(){
   const dl=ds;
   for(const d of dl){
     if(!d?.isValid) continue;
-    if(d.typeId==="minecraft:ender_dragon"&&getSkinId(d)===10) push(d);
+    if((d.typeId==="minecraft:ender_dragon"||d.typeId==="decayed:wither_storm_entity")&&getSkinId(d)===10) push(d);
   }
   return byDim;
 }

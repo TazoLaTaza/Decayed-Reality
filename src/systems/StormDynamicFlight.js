@@ -199,7 +199,7 @@ function collectFromCache(){
   for(let i=0;i<dragons.length;i++){
     const e=dragons[i];
     if(!isValidEntity(e)||used.has(e.id)) continue;
-    if(e.typeId!=="minecraft:ender_dragon") continue;
+    if(e.typeId!=="minecraft:ender_dragon"&&e.typeId!=="decayed:wither_storm_entity") continue;
     if(!hasFamily(e,"main_wither_storm")) continue;
     out.push(e); used.add(e.id);
   }
@@ -233,7 +233,7 @@ function collectFallback(tick,c){
   for(let i=0;i<dims.length;i++){
     const dim=dims[i];
     let dragons=[];
-    try{dragons=dim.getEntities({type:"minecraft:ender_dragon"});}catch{dragons=[];}
+    try{dragons=[...dim.getEntities({type:"minecraft:ender_dragon"}),...dim.getEntities({type:"decayed:wither_storm_entity"})];}catch{dragons=[];}
     for(let j=0;j<dragons.length;j++){
       const e=dragons[j];
       if(!isValidEntity(e)||!hasFamily(e,"main_wither_storm")) continue;

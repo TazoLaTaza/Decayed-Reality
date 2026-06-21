@@ -24,7 +24,7 @@ system.runInterval(()=>{
   if(main?.isValid){tickDevourDamageVortex(main);passiveEvolutionTick(main)}
 
   try{
-    const splitted=(cache.dragons||[]).filter(d=>d?.isValid&&d.hasTag("splitted"));
+    const splitted=(cache.dragons||[]).filter(d=>d?.isValid&&d.hasTag?.("splitted"));
     const L=cache.s_l2||[],R=cache.s_r2||[],D=cache.directionHelpers||[];
     for(const dr of splitted){
       const dim=dr.dimension,axes=caretAxesFromForward(dr.getViewDirection()),loc=dr.location;

@@ -51,6 +51,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
         itemStack?.typeId === "decayed:amulet") {
         if (!family ||
             target.typeId === "minecraft:ender_dragon" ||
+            target.typeId === "decayed:wither_storm_entity" ||
             target instanceof Player)
             return;
         const families = [
@@ -240,7 +241,7 @@ system.runInterval(() => {
         const entities = player.dimension.getEntities({ location: pLoc, maxDistance: 200 });
         const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
         const storm = entities.find(entity => entity.typeId === "decayed:commanded_wither" ||
-            (entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family")?.hasTypeFamily("wither_storm")));
+            ((entity.typeId === "minecraft:ender_dragon" || entity.typeId === "decayed:wither_storm_entity") && entity.getComponent("type_family")?.hasTypeFamily("wither_storm")));
         //amulet glare
         if (itemStack?.typeId === AMULET_ITEM) {
             amuletGlare(itemStack, player, storm, entities);

@@ -71,7 +71,7 @@ function rayEntity(dim,origin,dir,maxD,selfId){
         for(const h of hits){
           const e=h?.entity;
           if(!ok(e)||e.id===selfId||e.typeId==="minecraft:player") continue;
-          if(e.typeId==="minecraft:ender_dragon"||e.typeId==="decayed:storm_head"||e.typeId==="decayed:commanded_wither"||e.typeId==="minecraft:display") continue;
+          if(e.typeId==="minecraft:ender_dragon"||e.typeId==="decayed:wither_storm_entity"||e.typeId==="decayed:storm_head"||e.typeId==="decayed:commanded_wither"||e.typeId==="minecraft:display") continue;
           return e;
         }
       }
@@ -81,7 +81,7 @@ function rayEntity(dim,origin,dir,maxD,selfId){
   try{ents=dim.getEntities({location:origin,maxDistance:maxD});}catch{return null;}
   for(const e of ents){
     if(!ok(e)||e.id===selfId||e.typeId==="minecraft:player") continue;
-    if(e.typeId==="minecraft:ender_dragon"||e.typeId==="decayed:storm_head"||e.typeId==="decayed:commanded_wither"||e.typeId==="minecraft:display") continue;
+    if(e.typeId==="minecraft:ender_dragon"||e.typeId==="decayed:wither_storm_entity"||e.typeId==="decayed:storm_head"||e.typeId==="decayed:commanded_wither"||e.typeId==="minecraft:display") continue;
     const l=e.location,v={x:l.x-origin.x,y:l.y-origin.y,z:l.z-origin.z};
     const t=dot(v,dir);
     if(t<0.25||t>maxD) continue;
@@ -165,7 +165,7 @@ function tick(){
       for(const e of ents){
         if(!ok(e)||e.id===w.id) continue;
         const tid=e.typeId;
-        if(tid==="minecraft:ender_dragon"||tid==="decayed:storm_head"||tid==="decayed:commanded_wither"||tid==="minecraft:enderman"||tid==="minecraft:display") continue;
+        if(tid==="minecraft:ender_dragon"||tid==="decayed:wither_storm_entity"||tid==="decayed:storm_head"||tid==="decayed:commanded_wither"||tid==="minecraft:enderman"||tid==="minecraft:display") continue;
         if(tid==="minecraft:player") continue;
 
         const l=e.location,dx=l.x-origin.x,dy=l.y-origin.y,dz=l.z-origin.z;

@@ -174,7 +174,7 @@ system.runInterval(() => {
       let radiusMult = 1;
 
       try {
-        if (storm.typeId === "minecraft:ender_dragon") {
+        if (storm.typeId === "minecraft:ender_dragon" || storm.typeId === "decayed:wither_storm_entity") {
           const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
           if (skin === 1 || skin === 3) stormMult = 4.0;
           vortexY = sLoc.y + 1;

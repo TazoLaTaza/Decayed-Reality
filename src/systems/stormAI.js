@@ -41,7 +41,7 @@ function nearestMainStorm(fromEnt) {
   const dragons = cache.dragons || [];
   let best = null, bd = 1e30;
   for (const d of dragons) {
-    if (!d?.isValid || d.typeId !== "minecraft:ender_dragon") continue;
+    if (!d?.isValid || (d.typeId !== "minecraft:ender_dragon" && d.typeId !== "decayed:wither_storm_entity")) continue;
     if (!hasFamily(d, "main_wither_storm")) continue;
     const a = fromEnt.location, b = d.location;
     const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
@@ -722,7 +722,7 @@ export const StormAI = {
   canExplode(entity) {
     try {
       const tid = entity?.typeId ?? "";
-      if (tid === "minecraft:ender_dragon" || tid === "decayed:wither_storm") {
+      if (tid === "minecraft:ender_dragon" || tid === "decayed:wither_storm_entity" || tid === "decayed:wither_storm") {
         const sid = this.getSkinId(entity);
         if (sid === 2) return false;
       }
@@ -767,7 +767,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
     const tid = hurtEntity.typeId;
     const sid = StormAI.getSkinId(hurtEntity);
 
-    const isHeadDragon = (tid === "minecraft:ender_dragon" && sid === 10);
+    const isHeadDragon = ((tid === "minecraft:ender_dragon" || tid === "decayed:wither_storm_entity") && sid === 10);
     const isStormHead = (tid === "decayed:storm_head" || isHeadDragon);
 
     let mainStorm = null;
@@ -794,6 +794,7 @@ world.afterEvents.entityHurt.subscribe((ev) => {
     if (
       tid === "decayed:wither_storm" ||
       tid === "minecraft:ender_dragon" ||
+      tid === "decayed:wither_storm_entity" ||
       (tid === "decayed:commanded_wither" && entityHasSheared(hurtEntity))
     ) {
       mainStorm = hurtEntity;
@@ -825,6 +826,7 @@ world.afterEvents.entityHitEntity.subscribe((ev) => {
       damagingEntity?.isValid &&
       (damagingEntity.typeId === "decayed:wither_storm" ||
         damagingEntity.typeId === "minecraft:ender_dragon" ||
+        damagingEntity.typeId === "decayed:wither_storm_entity" ||
         (damagingEntity.typeId === "decayed:commanded_wither" &&
           entityHasSheared(damagingEntity)))
     ) {

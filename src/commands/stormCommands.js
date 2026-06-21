@@ -221,10 +221,17 @@ function spawnStormV2(ctx) {
   if (!src?.dimension || !src?.location) return fail("\u00A7cSpawn needs an entity, block, or player origin.");
   const loc = src.location;
   const form = String(ctx.args.mode ?? "destroyer").trim().toLowerCase();
-  const typeId = form === "catalyst" ? "decayed:commanded_wither" : form === "devour" ? "minecraft:ender_dragon" : "decayed:wither_storm";
+  let typeId = form === "catalyst" ? "decayed:commanded_wither" : form === "devour" ? "minecraft:ender_dragon" : "decayed:wither_storm";
   try {
-    const storm = src.dimension.spawnEntity(typeId, { x: loc.x, y: loc.y, z: loc.z });
-    if (form === "devour") applyEvent(storm, "decayed:devour_phase1");
+    let storm = src.dimension.spawnEntity(typeId, { x: loc.x, y: loc.y, z: loc.z });
+    if (form === "devour") {
+      const hasDecayedFamily = !!storm.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm");
+      if (!hasDecayedFamily) {
+        storm.remove();
+        storm = src.dimension.spawnEntity("decayed:wither_storm_entity", { x: loc.x, y: loc.y, z: loc.z });
+      }
+      applyEvent(storm, "decayed:devour_phase1");
+    }
     return ok(`\u00A7aSpawned ${form} storm ${storm.id.slice(0, 8)}.`);
   } catch (e) {
     return fail(`\u00A7cSpawn failed: ${String(e?.message ?? e)}`);

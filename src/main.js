@@ -103,3 +103,61 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
   if (ow) tryGenerateEndertown(ow);
 });
 
+import { analyzeEnderDragon } from "./systems/commandHelpers";
+
+// Dynamic Wither Storm Spawn Interceptor & Compatibility Layer
+world.afterEvents.entitySpawn.subscribe(ev => {
+  const entity = ev.entity;
+  if (!entity || !entity.isValid) return;
+
+  // Intercept the spawn dummy
+  if (entity.typeId === "decayed:wither_storm") {
+    const loc = entity.location;
+    const dim = entity.dimension;
+    
+    let activeStorm = null;
+    try {
+      const testDragon = dim.spawnEntity("minecraft:ender_dragon", loc);
+      const hasDecayedFamily = !!testDragon.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm");
+      if (hasDecayedFamily) {
+        activeStorm = testDragon;
+      } else {
+        testDragon.remove();
+        activeStorm = dim.spawnEntity("decayed:wither_storm_entity", loc);
+      }
+    } catch (e) {
+      console.warn("[DynamicSpawn] Ender Dragon spawn failed, falling back to custom entity: " + e);
+      try {
+        activeStorm = dim.spawnEntity("decayed:wither_storm_entity", loc);
+      } catch (err) {
+        console.error("[DynamicSpawn] Fallback failed: " + err);
+      }
+    }
+    
+    if (activeStorm) {
+      try {
+        activeStorm.triggerEvent("decayed:wither_storm_entity");
+      } catch (e) {
+        console.warn("[DynamicSpawn] Failed to trigger start event: " + e);
+      }
+    }
+    
+    try {
+      entity.remove();
+    } catch {}
+    return;
+  }
+
+  // Monitor any Ender Dragon or Custom Storm Entity spawned to analyze its properties/addon
+  if (entity.typeId === "minecraft:ender_dragon" || entity.typeId === "decayed:wither_storm_entity") {
+    system.runTimeout(() => {
+      if (!entity.isValid) return;
+      const info = analyzeEnderDragon(entity);
+      if (info) {
+        console.warn(`[DragonTracker] Dragon/Storm spawned: addon=${info.addon}, role=${info.role}, families=[${info.families.join(",")}], properties=${JSON.stringify(info.properties)}`);
+      }
+    }, 5);
+  }
+});
+
+

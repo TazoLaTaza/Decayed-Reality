@@ -719,7 +719,7 @@ system.runInterval(() => {
         // skip obvious stuff
         try { if (e.hasComponent("projectile")) continue; } catch {}
         const tid = e.typeId;
-        if (tid === "minecraft:ender_dragon" || tid === "decayed:storm_head" || tid === "decayed:commanded_wither" || tid === "minecraft:enderman" ||   tid === "minecraft:falling_block" || tid === "minecraft:item" || tid === "minecraft:display") continue;
+        if (tid === "minecraft:ender_dragon" || tid === "decayed:wither_storm_entity" || tid === "decayed:storm_head" || tid === "decayed:commanded_wither" || tid === "minecraft:enderman" ||   tid === "minecraft:falling_block" || tid === "minecraft:item" || tid === "minecraft:display") continue;
         if (tid === "decayed:cluster") {
           try { if (!e.getComponent("minecraft:is_sheared")) continue; } catch { continue; }
         }
