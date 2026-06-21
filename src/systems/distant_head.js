@@ -89,7 +89,7 @@ function localToWorld(origin,rot,off){
 }
 
 function stormGroup(s){
-  if(!ok(s)||(s.typeId!=="minecraft:ender_dragon"&&s.typeId!=="decayed:wither_storm_entity")) return "";
+  if(!ok(s)||s.typeId!=="minecraft:ender_dragon") return "";
   if(hasTag(s,"s_l")) return "s_l";
   if(hasTag(s,"s_r")) return "s_r";
   if(hasFamily(s,"main_wither_storm")) return "main";
@@ -146,7 +146,7 @@ function isMainHead(e){
   return hasTag(e,"dragon_head");
 }
 function isSideHead(e){
-  if(!ok(e)||(e.typeId!=="minecraft:ender_dragon"&&e.typeId!=="decayed:wither_storm_entity")) return false;
+  if(!ok(e)||e.typeId!=="minecraft:ender_dragon") return false;
   return hasTag(e,"dragon_head_s_l")||hasTag(e,"dragon_head_s_r");
 }
 function headGroup(h){
@@ -158,7 +158,7 @@ function headGroup(h){
 function currentStorms(){
   const out=[];
   for(const d of cache.dragons||[]){
-    if(!ok(d)||(d.typeId!=="minecraft:ender_dragon"&&d.typeId!=="decayed:wither_storm_entity")) continue;
+    if(!ok(d)||d.typeId!=="minecraft:ender_dragon") continue;
     const g=stormGroup(d);
     if(g) out.push(d);
   }
@@ -168,7 +168,7 @@ function currentHeads(){
   const out=[];
   for(const h of cache.stormHeads||[]) if(isMainHead(h)) out.push(h);
   for(const d of cache.dragons||[]){
-    if(!ok(d)||(d.typeId!=="minecraft:ender_dragon"&&d.typeId!=="decayed:wither_storm_entity")) continue;
+    if(!ok(d)||d.typeId!=="minecraft:ender_dragon") continue;
     if(stormGroup(d)) continue;
     if(isMainHead(d)||isSideHead(d)) out.push(d);
   }

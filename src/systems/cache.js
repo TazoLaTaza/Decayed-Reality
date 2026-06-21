@@ -16,8 +16,7 @@ export const cache = {
 };
 
 const ENTITY_QUERIES = [
-  ["dragons_dragon", { type: "minecraft:ender_dragon" }],
-  ["dragons_custom", { type: "decayed:wither_storm_entity" }],
+  ["dragons", { type: "minecraft:ender_dragon" }],
   ["commandedWithers", { type: "decayed:commanded_wither" }],
   ["stormHeads", { type: "decayed:storm_head" }],
   ["s_r2", { tags: ["s_r2"] }],
@@ -29,16 +28,7 @@ system.runInterval(() => {
   try { cache.players = world.getPlayers(); } catch { cache.players = []; }
 
   const dims = getDimensions();
-  const next = {
-    dragons_dragon: [],
-    dragons_custom: [],
-    commandedWithers: [],
-    stormHeads: [],
-    s_r2: [],
-    s_l2: [],
-    directionHelpers: []
-  };
-
+  const next = { dragons: [], commandedWithers: [], stormHeads: [], s_r2: [], s_l2: [], directionHelpers: [] };
   for (const dim of dims) {
     for (const [key, query] of ENTITY_QUERIES) {
       try {
@@ -48,10 +38,5 @@ system.runInterval(() => {
     }
   }
 
-  cache.dragons = [...next.dragons_dragon, ...next.dragons_custom];
-  cache.commandedWithers = next.commandedWithers;
-  cache.stormHeads = next.stormHeads;
-  cache.s_r2 = next.s_r2;
-  cache.s_l2 = next.s_l2;
-  cache.directionHelpers = next.directionHelpers;
+  for (const [key] of ENTITY_QUERIES) cache[key] = next[key];
 }, 20);

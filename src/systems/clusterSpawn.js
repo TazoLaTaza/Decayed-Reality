@@ -25,7 +25,7 @@ function recomputeGroupChance() {
   let chance = GROUP_BASE_CHANCE;
   try {
     const hasMainDragon = (cache.dragons || []).some(d => {
-      try { return d?.isValid && (d.typeId === "minecraft:ender_dragon" || d.typeId === "decayed:wither_storm_entity") && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } catch { return false; }
+      try { return d?.isValid && d.typeId === "minecraft:ender_dragon" && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } catch { return false; }
     });
     if (hasMainDragon) chance += GROUP_DRAGON_BONUS;
   } catch {}

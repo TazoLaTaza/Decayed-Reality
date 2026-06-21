@@ -64,7 +64,7 @@ system.runInterval(()=>{
     for(const e of ents){
       if(!isValid(e)) continue;
       const tid=e.typeId;
-      if(tid!=="decayed:storm_head"&&tid!=="decayed:commanded_wither"&&tid!=="minecraft:ender_dragon"&&tid!=="decayed:wither_storm_entity") continue;
+      if(tid!=="decayed:storm_head"&&tid!=="decayed:commanded_wither"&&tid!=="minecraft:ender_dragon") continue;
       if(tick%2&&((hash(e.id)+tick)&1)) continue;
 
       let start,dir,step;

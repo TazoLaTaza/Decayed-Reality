@@ -7,16 +7,15 @@ import { fallingBlocks } from './fallingBlocksList.js';
 export function checkBlocksToFall(block, fallingBlock, fallingEntity) {
     if (!block) return;
     try {
-        if (!block.permutation.hasTag("isFallingBlock") || !blockList.includes(block.below()?.typeId))
+        if (!block.hasTag("isFallingBlock") || !blockList.includes(block.below().typeId))
             return;
     } catch {
         return; // Unloaded chunk or invalid block
     }
     if (block.typeId === `${fallingBlock}`) {
-        if (block.above()?.permutation?.hasTag("isFallingBlock")) {
+        if (block.above().hasTag("isFallingBlock")) {
             fallingBlocks.forEach((fallingBlockAbove) => {
-                const above = block.above();
-                if (above) forceBlocksToFall(above, `${fallingBlockAbove.identifier}`, `${fallingBlockAbove.entity}`);
+                forceBlocksToFall(block.above(), `${fallingBlockAbove.identifier}`, `${fallingBlockAbove.entity}`);
             });
         }
         fallingBlocks.forEach((fBlock) => {
@@ -35,21 +34,19 @@ export function checkBlocksToFall(block, fallingBlock, fallingEntity) {
     }
 }
 export function checkBlocksAroundToFall(block, fallingBlock, fallingEntity) {
-    try { const above = block.above(); if (above) checkBlocksToFall(above, `${fallingBlock}`, `${fallingEntity}`); } catch {}
-    try { const north = block.north(); if (north) checkBlocksToFall(north, `${fallingBlock}`, `${fallingEntity}`); } catch {}
-    try { const south = block.south(); if (south) checkBlocksToFall(south, `${fallingBlock}`, `${fallingEntity}`); } catch {}
-    try { const east = block.east(); if (east) checkBlocksToFall(east, `${fallingBlock}`, `${fallingEntity}`); } catch {}
-    try { const west = block.west(); if (west) checkBlocksToFall(west, `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.above(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.north(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.south(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.east(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
+    try { checkBlocksToFall(block.west(), `${fallingBlock}`, `${fallingEntity}`); } catch {}
 }
 export function forceBlocksToFall(block, fallingBlock, fallingEntity) {
     system.runTimeout(() => {
         if (block.typeId !== `${fallingBlock}`)
             return;
-        if (block.above()?.permutation?.hasTag("isFallingBlock")) {
-            for (const fallingBlockAbove of fallingBlocks) {
-                const above = block.above();
-                if (above) forceBlocksToFall(above, `${fallingBlockAbove.identifier}`, `${fallingBlockAbove.entity}`);
-            }
+        if (block.above().hasTag("isFallingBlock")) {
+            for (const fallingBlockAbove of fallingBlocks)
+                forceBlocksToFall(block.above(), `${fallingBlockAbove.identifier}`, `${fallingBlockAbove.entity}`);
         }
         fallingBlocks.forEach((fBlock) => {
             if (fBlock.identifier !== `${fallingBlock}`)

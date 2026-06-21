@@ -56,12 +56,11 @@ function stormAllowsScan() {
   // No dragon alive anywhere → free scan
   if (dragons.length === 0) return true;
 
+  // At least one dragon alive → require tag
   for (const d of dragons) {
-    try {
-      if (d?.isValid && d.hasTag?.("cmd_scan")) {
-        return true;
-      }
-    } catch {}
+    if (d?.isValid && d.hasTag("cmd_scan")) {
+      return true;
+    }
   }
 
   return false;

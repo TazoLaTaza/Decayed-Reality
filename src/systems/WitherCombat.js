@@ -277,7 +277,7 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
   // skull shoot
   if(!c.skull.enabled||ev.id!==c.skull.eventId) return;
   const isStormHead=s.typeId===c.skull.onlyFrom;
-  const isHeadDragon=(s.typeId==="minecraft:ender_dragon"||s.typeId==="decayed:wither_storm_entity")&&StormAI.getSkinId(s)===10;
+  const isHeadDragon=s.typeId==="minecraft:ender_dragon"&&StormAI.getSkinId(s)===10;
   if(!isStormHead&&!isHeadDragon) return;
 
   const dim=s.dimension; if(!dim) return;

@@ -45,16 +45,14 @@ system.beforeEvents.startup.subscribe(initEvent => {
     });
 });
 world.afterEvents.playerBreakBlock.subscribe(({ player, block }) => {
-    const above = block.above();
-    const above2 = block.above(2);
-    if (above?.permutation?.hasTag("isFallingBlock")) {
+    if (block.above().hasTag("isFallingBlock")) {
         for (const fallingBlock of fallingBlocks) {
-            checkBlocksToFall(above, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+            checkBlocksToFall(block.above(), `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
         }
     }
-    else if (above2?.permutation?.hasTag("isFallingBlock")) {
+    else if (block.above(2).hasTag("isFallingBlock")) {
         for (const fallingBlock of fallingBlocks) {
-            checkBlocksToFall(above2, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
+            checkBlocksToFall(block.above(2), `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
         }
     }
 });
@@ -125,7 +123,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: en
                 const sum = layerState + layerProperty;
                 let remaining = (sum - 1 <= fallingBlock.maxLayers) ? 0 : (sum - fallingBlock.maxLayers);
                 remaining = (remaining < 0) ? remaining * -1 : remaining;
-                if (block.typeId !== `${fallingBlock.identifier}` && blockList.includes(block?.typeId) || block.permutation.hasTag("minecraft:crop")) {
+                if (block.typeId !== `${fallingBlock.identifier}` && blockList.includes(block?.typeId) || block.hasTag("minecraft:crop")) {
                     block.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, layerProperty - 1));
                     entity.remove();
                 }
@@ -147,7 +145,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: en
                 return;
             } // layers
             else {
-                if (blockList.includes(block?.typeId) || block.permutation.hasTag("minecraft:crop")) {
+                if (blockList.includes(block?.typeId) || block.hasTag("minecraft:crop")) {
                     block.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`));
                     entity.remove();
                 }

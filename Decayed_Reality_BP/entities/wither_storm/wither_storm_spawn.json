@@ -10,7 +10,13 @@
 		"component_groups": {},
 		"components": {},
 		"events": {
-			"minecraft:entity_spawned": {}
+			"minecraft:entity_spawned": {
+				"queue_command": {
+					"command": [
+						"summon ender_dragon ~~~ facing @p decayed:wither_storm_entity"
+					]
+				}
+			}
 		}
 	}
 }

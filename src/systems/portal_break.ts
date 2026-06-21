@@ -22,7 +22,7 @@ world.afterEvents.playerDimensionChange.subscribe(({ player: p, fromDimension: f
     p.setDynamicProperty(DP, false);
 });
 // added this because funny
-world.afterEvents.entityHurt.subscribe((event) => { const entity = event.hurtEntity; const player = event.damageSource.damagingEntity; if (!player || !player.isValid || !player.hasTag("skyexplodingchicken") || player.typeId !== "minecraft:player" || entity.typeId !== "minecraft:chicken") return; entity.dimension.createExplosion(entity.location, 8) })
+world.afterEvents.entityHurt.subscribe((event) => { const entity = event.hurtEntity; const player = event.damageSource.damagingEntity; if (!player.hasTag("skyexplodingchicken") || player.typeId !== "minecraft:player" || entity.typeId !== "minecraft:chicken") return; entity.dimension.createExplosion(entity.location, 8) })
 world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
     if (e.typeId == "minecraft:player")
         e.setDynamicProperty(DP, false);

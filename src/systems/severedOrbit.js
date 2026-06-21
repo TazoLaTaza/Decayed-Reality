@@ -92,7 +92,7 @@ system.runInterval(() => {
   const facingEnt = cache.directionHelpers?.[0] ?? null;
 
   for (const dragon of dragons) {
-    if (!dragon?.isValid || (dragon.typeId !== "minecraft:ender_dragon" && dragon.typeId !== "decayed:wither_storm_entity")) continue;
+    if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") continue;
     if (getSkinId(dragon) === 10) continue;
 
     const isRight = hasTag(dragon, "s_r");

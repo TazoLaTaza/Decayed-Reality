@@ -6,7 +6,6 @@ const PROP = "decayed:tentacle_attack",
   SHOCK = "decayed:shockwave",
   TENT = "decayed:attack_tentacle",
   DISABLE_EV = "decayed:tentacle_attack_disable";
-const isDragonType = (tid) => tid === "minecraft:ender_dragon" || tid === "decayed:wither_storm_entity";
 const obsCache = new Map(),
   nextOk = new Map(),
   disH = new Map(),
@@ -341,7 +340,7 @@ function pickShock(pLoc, c, r) {
 }
 function isSkin1(d) {
   try {
-    if (!d?.isValid || !isDragonType(d.typeId)) return false;
+    if (!d?.isValid || d.typeId !== "minecraft:ender_dragon") return false;
     return (d.getComponent("minecraft:skin_id")?.value ?? 0) === 1;
   } catch {
     return false;
@@ -426,7 +425,7 @@ function targetsFor(st) {
       ents = st.dimension.getEntities({
         location: stLoc,
         maxDistance: cfg.mob_outer_radius,
-        excludeTypes: ["minecraft:ender_dragon", "decayed:wither_storm_entity", SHOCK],
+        excludeTypes: ["minecraft:ender_dragon", SHOCK],
       });
     } catch {}
     for (const e of ents) {
@@ -653,8 +652,8 @@ system.runInterval(() => {
       if (!st?.isValid) continue;
       
       // Skip if it's a dragon but not skin 1 (already handled above)
-      if (isDragonType(st.typeId) && !isSkin1(st)) continue;
-      if (!isDragonType(st.typeId) && getMark(st) < cfg.cmd_min_mark) continue;
+      if (st.typeId === "minecraft:ender_dragon" && !isSkin1(st)) continue;
+      if (st.typeId !== "minecraft:ender_dragon" && getMark(st) < cfg.cmd_min_mark) continue;
       
       const id = st.id;
       const ok = bigPhaseOk.get(id) || 0;

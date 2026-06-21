@@ -18,7 +18,7 @@ function findStormNear(src, maxDist = 1000) {
   const maxD = maxDist * maxDist;
   let best = null, bestD = maxD;
   let list = [];
-  try { list = [...dim.getEntities({ type: "minecraft:ender_dragon", location: pos, maxDistance: maxDist }), ...dim.getEntities({ type: "decayed:wither_storm_entity", location: pos, maxDistance: maxDist })]; } catch {}
+  try { list = dim.getEntities({ type: "minecraft:ender_dragon", location: pos, maxDistance: maxDist }); } catch {}
   for (const e of list) {
     if (!ok(e) || !hasFamily(e, "main_wither_storm")) continue;
     const d = d2(pos, e.location);

@@ -10,7 +10,7 @@ export const AIM_STORM_HEAD={yaw:0,pitch:0};
 export const AIM_DRAGON10={yaw:0,pitch:10};
 
 export const isStormHead=e=>e?.typeId==="decayed:storm_head";
-export const isSkin10Dragon=e=>(e?.typeId==="minecraft:ender_dragon"||e?.typeId==="decayed:wither_storm_entity")&&getSkinId(e)===10;
+export const isSkin10Dragon=e=>e?.typeId==="minecraft:ender_dragon"&&getSkinId(e)===10;
 
 export function getBeamLoc(e){
   const l=e.location;

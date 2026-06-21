@@ -76,7 +76,7 @@ function hasShearedComponentTrue(e){
 }
 
 function isWitherStormDragon(d){
-  if(!d||!d.isValid||(d.typeId!=="minecraft:ender_dragon"&&d.typeId!=="decayed:wither_storm_entity")) return false;
+  if(!d||!d.isValid||d.typeId!=="minecraft:ender_dragon") return false;
   try{
     const variant=d.getComponent("minecraft:variant")?.value??0;
     if(IGNORE_VARIANTS.has(variant)) return false;

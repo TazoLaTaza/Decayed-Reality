@@ -2,17 +2,12 @@ import { system } from "@minecraft/server"
 import type { Player, Dimension } from "@minecraft/server"
 
 export async function fixStormDistance(player: Player, dimension: Dimension, shouldRespawn?: boolean): Promise<void> {
-    const stormSevereds = [
-        ...dimension.getEntities({ type: "minecraft:ender_dragon", families: ["wither_storm_body"] }),
-        ...dimension.getEntities({ type: "decayed:wither_storm_entity", families: ["wither_storm_body"] })
-    ].filter(e => {
+    const stormSevereds = dimension.getEntities({ type: "minecraft:ender_dragon", families: ["wither_storm_body"] })
+        .filter(e => {
             const variant = e.getComponent("minecraft:variant")?.value ?? 0
             return [14, 15].includes(variant)
         })
-    const storms = [
-        ...dimension.getEntities({ type: "minecraft:ender_dragon", families: ["main_wither_storm"] }),
-        ...dimension.getEntities({ type: "decayed:wither_storm_entity", families: ["main_wither_storm"] })
-    ]
+    const storms = dimension.getEntities({ type: "minecraft:ender_dragon", families: ["main_wither_storm"] })
     const camera = player.camera
 
     if (!storms[0]) return
@@ -38,7 +33,7 @@ export async function fixStormDistance(player: Player, dimension: Dimension, sho
             const skinId = entity.getComponent("minecraft:skin_id")?.value as 1 | 2 | 3 // destroyer or devour identity value
             const variant = entity.getComponent("minecraft:variant")?.value ?? 1 // stage value
             const markVariant = entity.getComponent("minecraft:mark_variant")?.value ?? 0 // vortex value
-            const newStorm = entity.dimension.spawnEntity(entity.typeId, location)
+            const newStorm = entity.dimension.spawnEntity("minecraft:ender_dragon", location)
             entity.kill()
             entity.remove()
 

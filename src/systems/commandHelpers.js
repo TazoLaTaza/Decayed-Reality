@@ -1,4 +1,4 @@
-import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, GameMode, world } from "@minecraft/server";
+﻿import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, GameMode, world } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { dimensions } from "../core/world.js";
 
@@ -54,18 +54,14 @@ export function hasFamily(e, family) {
   try { return !!e?.getComponent?.("minecraft:type_family")?.hasTypeFamily?.(family); } catch { return false; }
 }
 
-export function isDragonType(typeId) {
-  return typeId === "minecraft:ender_dragon" || typeId === "decayed:wither_storm_entity";
-}
-
 export function isMainStorm(e) {
-  return !!e?.isValid && isDragonType(e.typeId) && hasFamily(e, "main_wither_storm");
+  return !!e?.isValid && e.typeId === "minecraft:ender_dragon" && hasFamily(e, "main_wither_storm");
 }
 
 export function isStorm(e) {
   if (!e?.isValid) return false;
   if (e.typeId === "decayed:commanded_wither" || e.typeId === "decayed:wither_storm" || e.typeId === "decayed:storm_head") return true;
-  return isDragonType(e.typeId) && (hasFamily(e, "main_wither_storm") || hasFamily(e, "wither_storm"));
+  return e.typeId === "minecraft:ender_dragon" && (hasFamily(e, "main_wither_storm") || hasFamily(e, "wither_storm"));
 }
 
 export function dist2(a, b) {
@@ -79,15 +75,13 @@ export function getStorms(dim = null) {
   const dims = dim ? [dim] : dimensions();
   for (const d of dims) {
     if (!d?.id) continue;
-    for (const type of ["minecraft:ender_dragon", "decayed:wither_storm_entity"]) {
-      try {
-        for (const e of d.getEntities({ type })) {
-          if (!isStorm(e) || seen.has(e.id)) continue;
-          seen.add(e.id);
-          out.push(e);
-        }
-      } catch {}
-    }
+    try {
+      for (const e of d.getEntities({ type: "minecraft:ender_dragon" })) {
+        if (!isStorm(e) || seen.has(e.id)) continue;
+        seen.add(e.id);
+        out.push(e);
+      }
+    } catch {}
     for (const type of ["decayed:commanded_wither", "decayed:wither_storm", "decayed:storm_head"]) {
       try {
         for (const e of d.getEntities({ type })) {
@@ -179,94 +173,6 @@ export function setEntityHealth(entity, amount) {
   } catch { return false; }
 }
 
-export function analyzeEnderDragon(entity) {
-  if (!entity || !entity.isValid) return null;
-  if (entity.typeId !== "minecraft:ender_dragon" && entity.typeId !== "decayed:wither_storm_entity") return null;
-
-  const families = [];
-  const familyComp = entity.getComponent("minecraft:type_family");
-  if (familyComp) {
-    const knownFamilies = [
-      "dragon", "mob", "wither_storm", "wither_storm_body", "main_wither_storm", 
-      "wither_storm_head", "wither", "undead", "cluster_absorb", "wither_storm_entity", 
-      "formidable", "dark_sky"
-    ];
-    for (const fam of knownFamilies) {
-      try {
-        if (familyComp.hasTypeFamily(fam)) {
-          families.push(fam);
-        }
-      } catch {}
-    }
-  }
-
-  const properties = {};
-  const knownProperties = [
-    // Decayed Reality properties
-    "decayed:storm_phases", "decayed:storm_cycles", "decayed:tentacle_attack",
-    "decayed:proc_scale_x", "decayed:proc_scale_y", "decayed:proc_scale_z", "decayed:proc_active",
-    // Crackers Wither Storm Mod Bedrock Port properties
-    "witherstormmod:dragon_or_storm", "witherstormmod:symbiont_ready", "witherstormmod:has_target",
-    "witherstormmod:has_beam", "witherstormmod:consumed_objects", "witherstormmod:has_risen",
-    "witherstormmod:death", "witherstormmod:is_bowels_ready"
-  ];
-  for (const prop of knownProperties) {
-    try {
-      const val = entity.getProperty(prop);
-      if (val !== undefined && val !== null) {
-        properties[prop] = val;
-      }
-    } catch {}
-  }
-
-  let skinId = undefined;
-  try { skinId = entity.getComponent("minecraft:skin_id")?.value; } catch {}
-  let variant = undefined;
-  try { variant = entity.getComponent("minecraft:variant")?.value ?? entity.getComponent("minecraft:mark_variant")?.value; } catch {}
-
-  let addon = "vanilla";
-  let role = "dragon";
-
-  if (families.includes("main_wither_storm") || properties["decayed:storm_phases"] !== undefined || entity.typeId === "decayed:wither_storm_entity") {
-    addon = "decayed";
-    if (families.includes("wither_storm_head") || skinId === 10) {
-      role = "head";
-    } else if (families.includes("wither_storm_body") || properties["decayed:storm_phases"] !== undefined) {
-      role = "body";
-    }
-  } else if (
-    families.includes("wither_storm_entity") || 
-    properties["witherstormmod:dragon_or_storm"] !== undefined ||
-    (families.includes("wither_storm") && !families.includes("main_wither_storm"))
-  ) {
-    addon = "crackers";
-    const status = properties["witherstormmod:dragon_or_storm"];
-    if (status === "head" || families.includes("wither_storm_head")) {
-      role = "head";
-    } else if (status === "storm" || families.includes("wither_storm_body")) {
-      role = "body";
-    } else if (status === "dead_body") {
-      role = "dead_body";
-    } else if (status === "dragon") {
-      role = "dragon";
-    }
-  } else if (families.includes("dragon")) {
-    addon = "vanilla";
-    role = "dragon";
-  }
-
-  return {
-    id: entity.id,
-    typeId: entity.typeId,
-    addon,
-    role,
-    families,
-    properties,
-    skinId,
-    variant
-  };
-}
-
 export function getEntityInfo(e) {
   if (!e?.isValid) return "invalid";
   let hp = "?", mark = "?", skin = "?", action = "?", mass = "?";
@@ -276,14 +182,5 @@ export function getEntityInfo(e) {
   try { action = e.getDynamicProperty("q_last_action") ?? "?"; } catch {}
   try { mass = e.getDynamicProperty("decayed:mass") ?? "?"; } catch {}
   const p = e.location;
-
-  let extra = "";
-  if (isDragonType(e.typeId)) {
-    const analysis = analyzeEnderDragon(e);
-    if (analysis) {
-      extra = ` [addon=${analysis.addon} role=${analysis.role} fams=${analysis.families.join(",")} props=${JSON.stringify(analysis.properties)}]`;
-    }
-  }
-
-  return `${e.id.slice(0, 8)} ${e.typeId} hp=${hp} skin=${skin} mark=${mark} ai=${action} mass=${mass}${extra} @ ${Math.floor(p.x)} ${Math.floor(p.y)} ${Math.floor(p.z)}`;
+  return `${e.id.slice(0, 8)} ${e.typeId} hp=${hp} skin=${skin} mark=${mark} ai=${action} mass=${mass} @ ${Math.floor(p.x)} ${Math.floor(p.y)} ${Math.floor(p.z)}`;
 }
