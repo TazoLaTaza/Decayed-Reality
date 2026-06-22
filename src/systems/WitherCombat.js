@@ -18,38 +18,38 @@ const DEF={
 
   dash:{
     enabled:true,
-    tick:4,
+    tick:1,
 
-    requireTargetEvent:true,
+    requireTargetEvent:false,
     requireGateComponent:true,
     gateComponent:"minecraft:is_sheared",
 
     propName:"decayed:dash",
 
-    delayMin:40,delayMax:70,
-    durMin:18,durMax:28,
-    fwdDurMin:30,fwdDurMax:45,
+    delayMin:8,delayMax:20,
+    durMin:14,durMax:22,
+    fwdDurMin:16,fwdDurMax:28,
 
-    stepF:0.4,stepS:0.6,
-    upF:0.2, upS:0.2,
+    stepF:0.9,stepS:1.15,
+    upF:0.08, upS:0.1,
 
-    senseReuse:10,
-    senseRadius:20,
-    dotThreshold:0.2,
-    noTargetPostpone:40,
+    senseReuse:4,
+    senseRadius:28,
+    dotThreshold:0.05,
+    noTargetPostpone:16,
 
     ai:{
       enabled:true,
-      agMin:10,agMax:40,
-      siegeMin:60,siegeMax:120,
-      agForceFChance:0.8,
+      agMin:6,agMax:18,
+      siegeMin:12,siegeMax:32,
+      agForceFChance:0.95,
       defForwardToSide:true,
-      siegeSkipChance:0.8,
-      siegeSkipPostpone:40,
+      siegeSkipChance:0.25,
+      siegeSkipPostpone:20,
 
-      alertnessDelayScale:0.01,     // higher alertness -> faster cooldowns (0 disables)
-      alertnessStepScale:0.01,      // higher alertness -> longer dash steps (0 disables)
-      rotationBiasSideStrength:0.0 // >0 uses StormAI.currentRotationBias to prefer left/right
+      alertnessDelayScale:0.02,     // higher alertness -> faster cooldowns (0 disables)
+      alertnessStepScale:0.05,      // higher alertness -> longer dash steps (0 disables)
+      rotationBiasSideStrength:0.25 // >0 uses StormAI.currentRotationBias to prefer left/right
     }
   },
 
@@ -157,6 +157,38 @@ const C=()=>({
   }
 });
 
+function applyDashRush(c){
+  const d=c?.dash;
+  if(!d) return c;
+  const scale=v=>Math.max(1,Math.floor(v));
+  d.delayMin=scale(d.delayMin*0.7);
+  d.delayMax=Math.max(d.delayMin,scale(d.delayMax*0.7));
+  d.durMin=scale(d.durMin*0.9);
+  d.durMax=Math.max(d.durMin,scale(d.durMax*0.9));
+  d.fwdDurMin=scale(d.fwdDurMin*0.9);
+  d.fwdDurMax=Math.max(d.fwdDurMin,scale(d.fwdDurMax*0.9));
+  d.stepF*=0.85;
+  d.stepS*=0.85;
+  d.upF*=0.8;
+  d.upS*=0.8;
+  d.senseReuse=Math.max(0,Math.floor(d.senseReuse*0.85));
+  d.senseRadius=Math.min(80,Math.floor(d.senseRadius*1.1));
+  d.noTargetPostpone=Math.max(0,Math.floor(d.noTargetPostpone*1.25));
+  if(d.ai){
+    d.ai.agMin=scale(d.ai.agMin*0.8);
+    d.ai.agMax=Math.max(d.ai.agMin,scale(d.ai.agMax*0.8));
+    d.ai.siegeMin=scale(d.ai.siegeMin*0.8);
+    d.ai.siegeMax=Math.max(d.ai.siegeMin,scale(d.ai.siegeMax*0.8));
+    d.ai.siegeSkipChance=clamp(d.ai.siegeSkipChance*0.85,0,1);
+    d.ai.siegeSkipPostpone=Math.max(0,Math.floor(d.ai.siegeSkipPostpone*1.15));
+    d.ai.alertnessDelayScale=clamp(d.ai.alertnessDelayScale*0.9,0,1);
+    d.ai.alertnessStepScale=clamp(d.ai.alertnessStepScale*0.8,0,2);
+    d.ai.rotationBiasSideStrength=clamp(Math.max(d.ai.rotationBiasSideStrength,0.15),0,1);
+    d.ai.agForceFChance=clamp(Math.max(d.ai.agForceFChance,0.95),0,1);
+  }
+  return c;
+}
+
 // ---- dash state ----
 const dashState=new Map();      // id -> {w,st,dur,type}
 const active=new Set();         // has target (scriptevent)
@@ -167,15 +199,17 @@ let _combatCfgTick = -1;
 const CC = () => {
   const tick = system.currentTick;
   if (_cachedCombatCfg && tick - _combatCfgTick < 40) return _cachedCombatCfg;
-  _cachedCombatCfg = C();
+  _cachedCombatCfg = applyDashRush(C());
   _combatCfgTick = tick;
   return _cachedCombatCfg;
 };
 
 const dashVal=t=>t==="forward"?"front":t==="left"?"left":t==="right"?"right":"none";
 const dashEvt=v=>v==="front"?"decayed:storm_dash_front":v==="left"?"decayed:storm_dash_left":v==="right"?"decayed:storm_dash_right":"decayed:storm_dash_none";
+const dashAnim=t=>t==="forward"?"animation.wither_admin.glide_forward":t==="left"?"animation.wither_admin.glide_left":t==="right"?"animation.wither_admin.glide_right":"";
 const setDash=(w,prop,v)=>{if(!w?.isValid)return;try{w.setProperty(prop,v);return;}catch{}try{w.triggerEvent(dashEvt(v));}catch{}};
 const hasComp=(w,comp)=>{try{return !!w.getComponent(comp);}catch{return false;}};
+const playDashAnim=(w,type)=>{if(!w?.isValid) return;const anim=dashAnim(type);if(!anim) return;const cmd=`playanimation @s ${anim}`;try{w.runCommandAsync?.(cmd)?.catch(()=>{});}catch{try{w.runCommand?.(cmd)}catch{}}};
 
 function pickDashType(w,c){
   if(!w?.isValid)return null;
@@ -233,6 +267,11 @@ function scheduleNext(w,c,aiAction){
     }
   }
 
+  const activeMul=active.has(w.id)?0.95:1.15;
+  mn=Math.max(1,Math.floor(mn*activeMul));
+  mx=Math.max(mn,Math.floor(mx*activeMul));
+  mn=Math.max(1,Math.floor(mn*0.8));
+  mx=Math.max(mn,Math.floor(mx*0.8));
   const t=now+rI(mn,Math.max(mn,mx));
   nextDash.set(w.id,t);
   return t;
@@ -241,12 +280,12 @@ function scheduleNext(w,c,aiAction){
 function startDash(w,type,c,force=false){
   if(!w?.isValid)return;
   if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)) { setDash(w,c.dash.propName,"none"); return; }
-  if(!force && c.dash.requireTargetEvent && !active.has(w.id)) return;
 
   const fwd=type==="forward";
   const mn=fwd?c.dash.fwdDurMin:c.dash.durMin, mx=fwd?c.dash.fwdDurMax:c.dash.durMax;
   dashState.set(w.id,{w,st:system.currentTick,dur:rI(mn,Math.max(mn,mx)),type});
   setDash(w,c.dash.propName,dashVal(type));
+  playDashAnim(w,type);
 
   const ai=w.getDynamicProperty("q_last_action")??0; // StormAI system
   scheduleNext(w,c,ai);
@@ -319,10 +358,10 @@ system.runInterval(()=>{
     if(!w?.isValid){ dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
     if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
-    const t=(now-st.st)/st.dur;
-    if(t>=1){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
+  const t=(now-st.st)/st.dur;
+  if(t>=1){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
-    const e=ease(t);
+  const e=ease(t);
     const f=w.getViewDirection(), loc=w.location;
     const L=Math.hypot(f.x,f.z)||1, fx=f.x/L, fz=f.z/L;
 
@@ -337,7 +376,7 @@ system.runInterval(()=>{
     }
 
     const sStep=step*e;
-    try{ w.teleport({x:loc.x+dx*sStep,y:loc.y+up*e,z:loc.z+dz*sStep},{keepVelocity:true}); }catch{}
+    try{ w.teleport({x:loc.x+dx*sStep,y:loc.y+up*e,z:loc.z+dz*sStep},{keepVelocity:false}); }catch{}
   }
 
   // trigger new dashes
@@ -346,8 +385,6 @@ system.runInterval(()=>{
     if(!w?.isValid) continue;
     const id=w.id;
     if(dashState.has(id)) continue;
-    if(c.dash.requireTargetEvent && !active.has(id)) continue;
-
     const ai=w.getDynamicProperty("q_last_action")??0; // StormAI system
 
     const next=nextDash.get(id);

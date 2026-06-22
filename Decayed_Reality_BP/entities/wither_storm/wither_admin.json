@@ -1219,6 +1219,7 @@
         },
         "queue_command": {
           "command": [
+             "summon ender_dragon ~~~~~ decayed:storm_head_entity_commanded",
             "tag @s add command_block_covered",
             "tag @s remove command_block_exposed"
           ]
@@ -1447,6 +1448,7 @@
       "decayed:stage2.8": {
         "add": {
           "component_groups": [
+            
             "decayed:stage2.8_cg",
             "decayed:wither_stormed_movement"
           ]
@@ -1459,6 +1461,7 @@
         },
         "queue_command": {
           "command": [
+                                                 "summon ender_dragon ~~~~~ decayed:storm_head_entity_commanded",
             "tag @s add command_block_covered",
             "tag @s remove command_block_exposed"
           ]
@@ -1495,6 +1498,7 @@
         },
         "queue_command": {
           "command": [
+            "summon ender_dragon ~~~~~ decayed:storm_head_entity_commanded",
             "tag @s add command_block_covered",
             "tag @s remove command_block_exposed"
           ]
@@ -1568,6 +1572,7 @@
         "queue_command": {
           "command": [
             "tag @s add command_block_covered",
+            "event entity @e[family=wither_storm_head,r=5] commanded_head_scaleB",
             "tag @s remove command_block_exposed"
           ]
         }
@@ -1640,6 +1645,7 @@
         "queue_command": {
           "command": [
             "tag @s add command_block_covered",
+            "event entity @e[family=wither_storm_head,r=5] commanded_head_scaleC",
             "tag @s remove command_block_exposed"
           ]
         }
@@ -1682,7 +1688,7 @@
       },
       "decayed:destroyer_stage": {
         "queue_command": {
-          "command": ["camerashake add @a 0.4 50 positional"]
+          "command": ["camerashake add @a 0.4 50 positional", "kill @e[family=wither_storm_head,r=64]"]
         }
       },
       "decayed:command_wither_despawn": {

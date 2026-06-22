@@ -164,6 +164,21 @@
           "value": 0.8
         }
       },
+       "commanded_head_scaleA": {
+        "minecraft:scale": {
+          "value": 0.4
+        }
+      },
+       "commanded_head_scaleB": {
+        "minecraft:scale": {
+          "value": 0.4
+        }
+      },
+       "commanded_head_scaleC": {
+        "minecraft:scale": {
+          "value": 0.4
+        }
+      },
       "left_head": {
         "minecraft:is_baby": {}
       },
@@ -1402,6 +1417,17 @@
       "decayed:storm_head_entity": {
         "add": {
           "component_groups": ["head_active", "storm_head_entity"]
+        },
+        "remove": {
+          "component_groups": ["head_inactive"]
+        },
+        "queue_command": {
+          "command": ["tag @s add dragon_head"]
+        }
+      },
+      "decayed:storm_head_entity_commanded": {
+        "add": {
+          "component_groups": ["head_active", "storm_head_entity", "commanded_head_scaleA"]
         },
         "remove": {
           "component_groups": ["head_inactive"]
@@ -2784,6 +2810,21 @@
       "devour_head_skin": {
         "add": {
           "component_groups": ["devour_head_skin"]
+        }
+      },
+      "commanded_head_scaleA": {
+        "add": {
+          "component_groups": ["commanded_head_scaleA"]
+        }
+      },
+      "commanded_head_scaleB": {
+        "add": {
+          "component_groups": ["commanded_head_scaleB"]
+        }
+      },
+      "commanded_head_scaleC": {
+        "add": {
+          "component_groups": ["commanded_head_scaleC"]
         }
       },
       "reset_head_skin": {

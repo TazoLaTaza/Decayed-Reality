@@ -15,8 +15,8 @@ const CFG = {
   STRICT_SHEARED_VALUE: false,
 
   MAX_DIST: 340,
-  PULL_BASE: 0.5,
-  PULL_MAX: 0.6,
+  PULL_BASE: 0.6,
+  PULL_MAX: 0.7,
   BEAM_PULL: 1.4,
 
   FAR_R: 4,
@@ -26,10 +26,10 @@ const CFG = {
   COLLAPSE_START_OFFSET: 0,
   
   DRAGON_RADIUS_MULT: 2,
-  WITHER_RADIUS_MULT: 1.0,
+  WITHER_RADIUS_MULT: 1.2,
   
   V_BASE: 0.0015,
-  V_UP: 0.02,
+  V_UP: 0.16,
   V_DOWN: -0.18,
 
   SMOOTH_Y: 0.03,
@@ -37,11 +37,23 @@ const CFG = {
   DIRECT_PULL_HEIGHT: 8,
   DIRECT_PULL_SPEED: 0.22,
   DIRECT_PULL_Y_CLAMP: 0.15,
+  DIRECT_APPROACH_RADIUS: 9,
+  DIRECT_APPROACH_SPEED: 0.62,
+  DIRECT_APPROACH_MAX_STEP: 1.85,
+  DIRECT_APPROACH_MIN_STEP: 0.24,
+  DIRECT_APPROACH_Y: 1.4,
+  DIRECT_APPROACH_Y_RATE: 1.294,
+  DIRECT_APPROACH_Y_MAX: 0.85,
+  VELOCITY_DAMPING: 0.5,
+  TERRAIN_LIFT: 0.2,
+  TERRAIN_STEP_LIMIT: 3.5,
+  AVOID_LOOKAHEAD: 1.8,
+  AVOID_SMOOTH: 0.52,
 
   AVOID_BLOCKS: true,
   AVOID_EVERY: 2,
   AVOID_RAY_DIST: 1.6,
-  AVOID_SLOW_XZ: 0.22,
+  AVOID_SLOW_XZ: 0.42,
   AVOID_LIFT: 0.12,
   UNSTUCK_LIFT: 0.22,
   UNSTUCK_SCAN: 3,
@@ -103,17 +115,54 @@ function avoidBlocks(dim,ent,pos,imp,dirTo,dist,heavy){
   const hx=imp.x,hz=imp.z,hl=Math.hypot(hx,hz);
   if(hl<0.02) return imp;
 
-  const f={x:pos.x,y:pos.y+0.6,z:pos.z};
+  const f={x:pos.x+((hx/hl)||0)*CFG.AVOID_LOOKAHEAD,y:pos.y+0.6,z:pos.z+((hz/hl)||0)*CFG.AVOID_LOOKAHEAD};
   const hdir={x:hx/hl,y:0,z:hz/hl};
-  const check=Math.min(2.6,Math.max(0.9,(CFG.AVOID_RAY_DIST||1.6)+(hl*6)));
+  const check=Math.min(4.2,Math.max(1.8,(CFG.AVOID_RAY_DIST||1.6)+CFG.AVOID_LOOKAHEAD+(hl*4)));
   if(!raySolid(dim,f,hdir,check)) return imp;
 
-  imp.x*=CFG.AVOID_SLOW_XZ;imp.z*=CFG.AVOID_SLOW_XZ;
-  imp.y=Math.max(imp.y,CFG.AVOID_LIFT+Math.min(0.12,Math.abs((dirTo?.y||0))*0.06));
+  const avoid = clamp(0.65 - Math.min(0.34, check * 0.08), 0.28, 0.65);
+  imp.x*=avoid;imp.z*=avoid;
+  imp.y=Math.max(imp.y,CFG.AVOID_LIFT+Math.min(0.2,Math.abs((dirTo?.y||0))*0.12));
 
   const a=pseudoAngleFromId(ent.id)+tick*0.17;
-  imp.x+=Math.cos(a)*0.03;imp.z+=Math.sin(a)*0.03;
+  imp.x+=Math.cos(a)*0.02;imp.z+=Math.sin(a)*0.02;
   return imp;
+}
+
+function getVelocity(ent){
+  try{
+    const v=ent.getVelocity?.();
+    if(v) return {x:Number(v.x)||0,y:Number(v.y)||0,z:Number(v.z)||0};
+  }catch{}
+  return {x:0,y:0,z:0};
+}
+
+function clearVelocity(ent){
+  try{ent.clearVelocity?.();}catch{}
+}
+
+function teleportNoVelocity(ent,pos){
+  try{ent.teleport(pos,{keepVelocity:false});}catch{}
+  clearVelocity(ent);
+}
+
+function stepBlocked(dim,from,to){
+  const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z;
+  const dist=len3(dx,dy,dz);
+  if(!dist) return false;
+  const dir={x:dx/dist,y:dy/dist,z:dz/dist};
+  const rayDist=Math.min(CFG.TERRAIN_STEP_LIMIT,dist+0.35);
+  if(raySolid(dim,{x:from.x,y:from.y+0.25,z:from.z},dir,rayDist)) return true;
+  return isSolidAt(dim,to)||isSolidAt(dim,{x:to.x,y:to.y+1,z:to.z});
+}
+
+function liftClearStep(dim,from,target){
+  const out={x:target.x,y:target.y,z:target.z};
+  for(let i=0;i<4;i++){
+    if(!stepBlocked(dim,from,out)) return out;
+    out.y+=1;
+  }
+  return out;
 }
 
 function isSheared(ent) {
@@ -172,21 +221,27 @@ system.runInterval(() => {
       let stormMult = 1;
       let vortexY = sLoc.y;
       let radiusMult = 1;
+      let pullMult = 1;
+      let liftMult = 1;
 
       try {
         if (storm.typeId === "minecraft:ender_dragon") {
           const skin = storm.getComponent("minecraft:skin_id")?.value ?? 0;
           if (skin === 1 || skin === 3) stormMult = 4.0;
+          pullMult = 1.05;
+          liftMult = 1.08;
           vortexY = sLoc.y + 1;
           radiusMult = CFG.DRAGON_RADIUS_MULT;
         } else if (storm.typeId === "decayed:commanded_wither") {
           stormMult = 2.5;
+          pullMult = 1.45;
+          liftMult = 1.35;
           vortexY = sLoc.y - 0.5;
           radiusMult = CFG.WITHER_RADIUS_MULT;
         }
       } catch {}
       
-      sourceData.push({ loc: sLoc, stormMult, vortexY, radiusMult, entity: storm });
+      sourceData.push({ loc: sLoc, stormMult, vortexY, radiusMult, pullMult, liftMult, entity: storm });
   }
 
   // --- ITEM SUCTION (Anti-Lag) ---
@@ -307,8 +362,10 @@ system.runInterval(() => {
 
     if (!bestSource) continue;
     
-    const { loc: sLoc, vortexY, radiusMult, stormMult: rawStormMult } = bestSource;
+    const { loc: sLoc, vortexY, radiusMult, stormMult: rawStormMult, pullMult, liftMult } = bestSource;
     const finalStormMult = rawStormMult * densityMultiplier;
+    const finalPullMult = pullMult || 1;
+    const finalLiftMult = liftMult || 1;
     
     const collapseStart = (CFG.FAR_R + CFG.COLLAPSE_RANGE + CFG.COLLAPSE_START_OFFSET) * radiusMult;
 
@@ -316,6 +373,39 @@ system.runInterval(() => {
     const full = norm3(rx, ry, rz);
     const dist = full.L;
     if (!dist || dist > CFG.MAX_DIST) continue;
+    let st = stMap.get(c);
+    if (!st) { st = { near: 0, must: false, vy: 0 }; stMap.set(c, st); }
+    st.near = dist < 6 ? (st.near + 1) : 0;
+    const closeRange = CFG.DIRECT_APPROACH_RADIUS * radiusMult;
+    const directApproach = dist <= closeRange || st.near >= 18;
+
+    if (directApproach) {
+      const step = clamp(dist * CFG.DIRECT_APPROACH_SPEED * finalStormMult * finalPullMult, CFG.DIRECT_APPROACH_MIN_STEP, CFG.DIRECT_APPROACH_MAX_STEP * finalPullMult);
+      const dyToStorm = (sLoc.y + CFG.DIRECT_APPROACH_Y * finalLiftMult) - p.y;
+      const target = {
+        x: p.x + (rx / dist) * step,
+        y: p.y + clamp(dyToStorm * CFG.DIRECT_APPROACH_Y_RATE, -0.2, CFG.DIRECT_APPROACH_Y_MAX * finalLiftMult),
+        z: p.z + (rz / dist) * step
+      };
+      const safe = liftClearStep(c.dimension, p, target);
+      if (stepBlocked(c.dimension, p, safe) || dist <= 2.4) {
+        teleportNoVelocity(c, safe);
+        st.vy = 0;
+        st.must = false;
+        continue;
+      }
+      const vel = getVelocity(c);
+      let imp = {
+        x: (safe.x - p.x) * 0.72 - vel.x * CFG.VELOCITY_DAMPING,
+        y: clamp((safe.y - p.y) * 1.02 - vel.y * CFG.VELOCITY_DAMPING, -0.08, 0.82),
+        z: (safe.z - p.z) * 0.72 - vel.z * CFG.VELOCITY_DAMPING
+      };
+      imp = avoidBlocks(c.dimension,c,p,imp,{x:rx/dist,y:ry/dist,z:rz/dist},dist,count>40);
+      try { c.applyImpulse(imp); } catch {}
+      st.vy = imp.y;
+      st.must = true;
+      continue;
+    }
 
     // ================= DIRECT TOP PULL =================
 
@@ -346,10 +436,6 @@ system.runInterval(() => {
     let hx = rx, hz = rz;
     let hL = len3(hx, 0, hz);
 
-    let st = stMap.get(c);
-    if (!st) { st = { near: 0, must: false, vy: 0 }; stMap.set(c, st); }
-    st.near = dist < 6 ? (st.near + 1) : 0;
-
     let rdx, rdz;
     if (hL < 0.05) {
       const a = pseudoAngleFromId(c.id) + system.currentTick * 0.05;
@@ -359,9 +445,9 @@ system.runInterval(() => {
     const tdx = -rdz, tdz = rdx;
 
     let orbitW, radialW, pullMag, vScale;
-    if (dist > CFG.FAR_R * radiusMult) { orbitW = 1.0; radialW = 0.35; pullMag = CFG.PULL_BASE * 0.70 * finalStormMult; vScale = 0.20; }
-    else if (dist > CFG.INNER_R * radiusMult) { orbitW = 0.7; radialW = 0.80; pullMag = CFG.PULL_BASE * 1.00 * finalStormMult; vScale = 0.70; }
-    else { orbitW = 0.1; radialW = 1.10; pullMag = CFG.PULL_BASE * 1.30 * finalStormMult; vScale = 1.40; }
+    if (dist > CFG.FAR_R * radiusMult) { orbitW = 1.0; radialW = 0.35; pullMag = CFG.PULL_BASE * 0.70 * finalStormMult * finalPullMult; vScale = 0.20 * finalLiftMult; }
+    else if (dist > CFG.INNER_R * radiusMult) { orbitW = 0.7; radialW = 0.80; pullMag = CFG.PULL_BASE * 1.00 * finalStormMult * finalPullMult; vScale = 0.70 * finalLiftMult; }
+    else { orbitW = 0.1; radialW = 1.10; pullMag = CFG.PULL_BASE * 1.30 * finalStormMult * finalPullMult; vScale = 1.40 * finalLiftMult; }
 
     let collapse = 0;
     if (dist < collapseStart) {
@@ -382,7 +468,7 @@ system.runInterval(() => {
     const mix = norm3(rdx * radialW + tdx * orbitW, 0, rdz * radialW + tdz * orbitW);
 
     const dy = vortexY - p.y;
-    let vy = clamp(dy * (CFG.V_BASE * 1.2) * vScale, CFG.V_DOWN, CFG.V_UP);
+    let vy = clamp(dy * (CFG.V_BASE * 3.1) * vScale, CFG.V_DOWN, CFG.V_UP);
 
     let imp = { x: mix.x * pullMag, y: vy, z: mix.z * pullMag };
 
@@ -410,10 +496,20 @@ system.runInterval(() => {
       const minPull = Math.max(pullMag, 0.32 * finalStormMult);
       imp.x = full.x * minPull;
       imp.z = full.z * minPull;
-      imp.y = clamp(dy * 0.18, CFG.V_DOWN, CFG.V_UP);
+      imp.y = clamp(dy * 0.42, CFG.V_DOWN, CFG.V_UP);
     }
 
-    imp.y = clamp(lerp(st.vy ?? 0, imp.y, CFG.SMOOTH_Y), CFG.V_DOWN, CFG.V_UP);
+    const vel = getVelocity(c);
+    imp = {
+      x: imp.x - vel.x * CFG.VELOCITY_DAMPING,
+      y: clamp(lerp(st.vy ?? 0, imp.y - vel.y * CFG.VELOCITY_DAMPING, CFG.SMOOTH_Y), CFG.V_DOWN, CFG.V_UP),
+      z: imp.z - vel.z * CFG.VELOCITY_DAMPING
+    };
+    if (stepBlocked(c.dimension, p, { x: p.x + imp.x * 2, y: p.y + imp.y * 2, z: p.z + imp.z * 2 })) {
+      imp.y = Math.max(imp.y, CFG.TERRAIN_LIFT);
+      imp.x *= 0.4;
+      imp.z *= 0.4;
+    }
     st.vy = imp.y;
 
     try {
@@ -424,6 +520,13 @@ system.runInterval(() => {
     const before = c.location;
     try { c.applyImpulse(imp); } catch {}
     const after = c.location;
+    if (stepBlocked(c.dimension, before, after) || isSolidAt(c.dimension, { x: after.x, y: after.y - 0.4, z: after.z })) {
+      const rescue = liftClearStep(c.dimension, after, { x: after.x, y: after.y + 1, z: after.z });
+      teleportNoVelocity(c, rescue);
+      st.vy = 0;
+      st.must = false;
+      continue;
+    }
     st.must = (Math.abs(after.x - before.x) + Math.abs(after.y - before.y) + Math.abs(after.z - before.z)) < 0.001;
   }
 }, CFG.VORTEX_EVERY);

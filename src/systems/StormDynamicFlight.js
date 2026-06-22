@@ -13,7 +13,10 @@ const DEF={
   groundScanDepth:96,
   hoverAmplitude:0.9,
   hoverPeriodTicks:90,
-  sideSwayAmplitude:0.45,
+  sideSwayAmplitude:10.45,
+  idleSwayAmplitude:10.12,
+  idleSwayVerticalAmplitude:10.08,
+  idleSwayPeriodTicks:240,
   desiredClearance:13,
   desiredClearanceHuge:19,
   desiredClearanceDevour:23,
@@ -49,8 +52,11 @@ let cfgTick=-99999,cfgMemo=null;
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
+const TAU=Math.PI*2;
 const asNum=(v,d)=>{const n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:d;};
 const asInt=(v,d)=>Math.floor(asNum(v,d));
+const cfgNum=(keys,d)=>{for(const k of keys){const v=Config.get(k,undefined);if(v!==undefined)return asNum(v,d);}return d;};
+const cfgInt=(keys,d)=>{for(const k of keys){const v=Config.get(k,undefined);if(v!==undefined)return asInt(v,d);}return d;};
 
 function readCfg(){
   const tick=system.currentTick;
@@ -58,26 +64,29 @@ function readCfg(){
   cfgTick=tick;
   cfgMemo={
     enabled:Config.get("flight.enabled",DEF.enabled)!==false,
-    tickInterval:clamp(asInt(Config.get("flight.tick_interval",DEF.tickInterval),DEF.tickInterval),1,40),
-    terrainScanInterval:clamp(asInt(Config.get("flight.terrain_scan_interval",DEF.terrainScanInterval),DEF.terrainScanInterval),1,240),
-    configRefreshInterval:clamp(asInt(Config.get("flight.config_refresh_interval",DEF.configRefreshInterval),DEF.configRefreshInterval),5,200),
-    fallbackRefreshInterval:clamp(asInt(Config.get("flight.fallback_refresh_interval",DEF.fallbackRefreshInterval),DEF.fallbackRefreshInterval),10,400),
-    cleanupInterval:clamp(asInt(Config.get("flight.cleanup_interval",DEF.cleanupInterval),DEF.cleanupInterval),40,1200),
-    groundScanRadius:clamp(asInt(Config.get("flight.ground_scan_radius",DEF.groundScanRadius),DEF.groundScanRadius),1,MAX_SCAN_RADIUS),
-    groundScanDepth:clamp(asInt(Config.get("flight.ground_scan_depth",DEF.groundScanDepth),DEF.groundScanDepth),16,192),
-    hoverAmplitude:asNum(Config.get("flight.hover_amplitude",DEF.hoverAmplitude),DEF.hoverAmplitude),
-    hoverPeriodTicks:clamp(asInt(Config.get("flight.hover_period_ticks",DEF.hoverPeriodTicks),DEF.hoverPeriodTicks),20,600),
-    sideSwayAmplitude:asNum(Config.get("flight.side_sway_amplitude",DEF.sideSwayAmplitude),DEF.sideSwayAmplitude),
-    desiredClearance:asNum(Config.get("flight.desired_clearance",DEF.desiredClearance),DEF.desiredClearance),
-    desiredClearanceHuge:asNum(Config.get("flight.desired_clearance_huge",DEF.desiredClearanceHuge),DEF.desiredClearanceHuge),
-    desiredClearanceDevour:asNum(Config.get("flight.desired_clearance_devour",DEF.desiredClearanceDevour),DEF.desiredClearanceDevour),
-    desiredClearanceCommanded:asNum(Config.get("flight.desired_clearance_commanded",DEF.desiredClearanceCommanded),DEF.desiredClearanceCommanded),
-    liftStrength:asNum(Config.get("flight.lift_strength",DEF.liftStrength),DEF.liftStrength),
-    dropStrength:asNum(Config.get("flight.drop_strength",DEF.dropStrength),DEF.dropStrength),
-    nearGroundLift:asNum(Config.get("flight.near_ground_lift",DEF.nearGroundLift),DEF.nearGroundLift),
-    nearGroundThreshold:asNum(Config.get("flight.near_ground_threshold",DEF.nearGroundThreshold),DEF.nearGroundThreshold),
-    lowCeilingLift:asNum(Config.get("flight.low_ceiling_lift",DEF.lowCeilingLift),DEF.lowCeilingLift),
-    lowCeilingThreshold:asNum(Config.get("flight.low_ceiling_threshold",DEF.lowCeilingThreshold),DEF.lowCeilingThreshold),
+    tickInterval:clamp(cfgInt(["flight.tick_interval"],DEF.tickInterval),1,40),
+    terrainScanInterval:clamp(cfgInt(["flight.terrain_scan_interval"],DEF.terrainScanInterval),1,240),
+    configRefreshInterval:clamp(cfgInt(["flight.config_refresh_interval"],DEF.configRefreshInterval),5,200),
+    fallbackRefreshInterval:clamp(cfgInt(["flight.fallback_refresh_interval"],DEF.fallbackRefreshInterval),10,400),
+    cleanupInterval:clamp(cfgInt(["flight.cleanup_interval"],DEF.cleanupInterval),40,1200),
+    groundScanRadius:clamp(cfgInt(["flight.ground_scan_radius"],DEF.groundScanRadius),1,MAX_SCAN_RADIUS),
+    groundScanDepth:clamp(cfgInt(["flight.ground_scan_depth"],DEF.groundScanDepth),16,192),
+    hoverAmplitude:cfgNum(["flight.hover_amplitude","flight.hover_base_amp"],DEF.hoverAmplitude),
+    hoverPeriodTicks:clamp(cfgInt(["flight.hover_period_ticks"],DEF.hoverPeriodTicks),20,600),
+    sideSwayAmplitude:cfgNum(["flight.side_sway_amplitude","flight.side_sway_amp"],DEF.sideSwayAmplitude),
+    idleSwayAmplitude:cfgNum(["flight.idle_sway_amplitude","flight.idle_sway_amp"],DEF.idleSwayAmplitude),
+    idleSwayVerticalAmplitude:cfgNum(["flight.idle_sway_vertical_amplitude","flight.idle_sway_vertical_amp"],DEF.idleSwayVerticalAmplitude),
+    idleSwayPeriodTicks:clamp(cfgInt(["flight.idle_sway_period_ticks"],DEF.idleSwayPeriodTicks),40,1200),
+    desiredClearance:cfgNum(["flight.desired_clearance"],DEF.desiredClearance),
+    desiredClearanceHuge:cfgNum(["flight.desired_clearance_huge"],DEF.desiredClearanceHuge),
+    desiredClearanceDevour:cfgNum(["flight.desired_clearance_devour"],DEF.desiredClearanceDevour),
+    desiredClearanceCommanded:cfgNum(["flight.desired_clearance_commanded"],DEF.desiredClearanceCommanded),
+    liftStrength:cfgNum(["flight.lift_strength","flight.lift_near"],DEF.liftStrength),
+    dropStrength:cfgNum(["flight.drop_strength","flight.drop_shallow"],DEF.dropStrength),
+    nearGroundLift:cfgNum(["flight.near_ground_lift","flight.lift_mid"],DEF.nearGroundLift),
+    nearGroundThreshold:cfgNum(["flight.near_ground_threshold"],DEF.nearGroundThreshold),
+    lowCeilingLift:cfgNum(["flight.low_ceiling_lift","flight.lift_far"],DEF.lowCeilingLift),
+    lowCeilingThreshold:cfgNum(["flight.low_ceiling_threshold"],DEF.lowCeilingThreshold),
     aiEnabled:Config.get("flight.ai.enabled",DEF.aiEnabled)!==false,
     aiAggressiveMul:asNum(Config.get("flight.ai.aggressive_mul",DEF.aiAggressiveMul),DEF.aiAggressiveMul),
     aiDefensiveMul:asNum(Config.get("flight.ai.defensive_mul",DEF.aiDefensiveMul),DEF.aiDefensiveMul),
@@ -115,6 +124,13 @@ function hasTag(e,tag){
   try{return !!e.hasTag?.(tag);}catch{return false;}
 }
 
+function yawBasis(e){
+  let y=0;
+  try{y=e.getRotation?.().y??0;}catch{}
+  const r=y*Math.PI/180,fx=Math.sin(r),fz=Math.cos(r);
+  return {fx,fz,sx:-fz,sz:fx};
+}
+
 function isSolid(block){
   const id=block?.typeId;
   return !!id&&!LIQUID_OR_AIR.has(id);
@@ -135,7 +151,10 @@ function getState(e,tick){
     clearance:0,
     impulseY:0,
     emergencyTick:-99999,
-    phaseOffset
+    phaseOffset,
+    swayX:0,
+    swayY:0,
+    swayZ:0
   };
   states.set(e.id,s);
   return s;
@@ -151,6 +170,13 @@ function detectPhase(e){
   if(skin===3||variant>=16||hasTag(e,"devour")||hasTag(e,"devour_storm")) return "devour";
   if((skin===1&&variant>=10)||hasTag(e,"huge")||hasTag(e,"huge_storm")) return "huge";
   return "normal";
+}
+
+function isWitherStormBody(e){
+  if(!isValidEntity(e)) return false;
+  if(e.typeId==="decayed:wither_storm") return true;
+  if(e.typeId!=="minecraft:ender_dragon") return false;
+  return hasFamily(e,"main_wither_storm");
 }
 
 function getClearanceByPhase(phase,c){
@@ -195,18 +221,11 @@ function queryGroundY(e,c){
 function collectFromCache(){
   const out=[];
   const used=new Set();
-  const dragons=cache?.dragons||[];
-  for(let i=0;i<dragons.length;i++){
-    const e=dragons[i];
+  const groups=[cache?.dragons||[],cache?.commandedWithers||[]];
+  for(let g=0;g<groups.length;g++) for(let i=0;i<groups[g].length;i++){
+    const e=groups[g][i];
     if(!isValidEntity(e)||used.has(e.id)) continue;
-    if(e.typeId!=="minecraft:ender_dragon") continue;
-    if(!hasFamily(e,"main_wither_storm")) continue;
-    out.push(e); used.add(e.id);
-  }
-  const commanded=cache?.commandedWithers||[];
-  for(let i=0;i<commanded.length;i++){
-    const e=commanded[i];
-    if(!isValidEntity(e)||used.has(e.id)) continue;
+    if(!isWitherStormBody(e)&&e.typeId!=="decayed:commanded_wither") continue;
     out.push(e); used.add(e.id);
   }
   return out;
@@ -232,16 +251,16 @@ function collectFallback(tick,c){
   }
   for(let i=0;i<dims.length;i++){
     const dim=dims[i];
-    let dragons=[];
-    try{dragons=dim.getEntities({type:"minecraft:ender_dragon"});}catch{dragons=[];}
-    for(let j=0;j<dragons.length;j++){
-      const e=dragons[j];
-      if(!isValidEntity(e)||!hasFamily(e,"main_wither_storm")) continue;
+    let storms=[];
+    try{
+      storms=dim.getEntities({type:"minecraft:ender_dragon"});
+      storms.push(...dim.getEntities({type:"decayed:commanded_wither"}));
+    }catch{storms=[];}
+    for(let j=0;j<storms.length;j++){
+      const e=storms[j];
+      if(!isWitherStormBody(e)&&e.typeId!=="decayed:commanded_wither") continue;
       out.push(e);
     }
-    let commanded=[];
-    try{commanded=dim.getEntities({type:"decayed:commanded_wither"});}catch{commanded=[];}
-    for(let j=0;j<commanded.length;j++) if(isValidEntity(commanded[j])) out.push(commanded[j]);
   }
   fallback.list=out;
   return out;
@@ -265,6 +284,8 @@ function applyFlight(e,s,c,tick){
   }
 
   const phase=detectPhase(e);
+  const witherStormBody=isWitherStormBody(e);
+  if(phase==="commanded"&&!witherStormBody&&e.typeId!=="decayed:commanded_wither") return;
   const aiMul=getActionMul(e,c);
   const clearanceBase=getClearanceByPhase(phase,c);
   const targetClearance=clearanceBase*aiMul;
@@ -297,9 +318,28 @@ function applyFlight(e,s,c,tick){
   s.impulseY=clamp(s.impulseY,-maxDown,maxUp);
 
   const sideImpulse=(Math.abs(side)<0.0001)?0:side*0.015;
-  if(Math.abs(dy)<c.minDelta&&Math.abs(s.impulseY)<0.002&&Math.abs(sideImpulse)<0.002) return;
+  if(witherStormBody){
+    const b=yawBasis(e);
+    const swayT=((tick+s.phaseOffset)/Math.max(1,c.idleSwayPeriodTicks))*TAU;
+    const swayX=Math.sin(swayT+s.phaseOffset*0.17)*c.idleSwayAmplitude;
+    const swayZ=Math.cos(swayT*1.13+s.phaseOffset*0.31)*c.idleSwayAmplitude;
+    const swayY=Math.sin(swayT*0.82+s.phaseOffset*0.23)*c.idleSwayVerticalAmplitude;
+    s.swayX=lerp(s.swayX,swayX,0.04);
+    s.swayY=lerp(s.swayY,swayY,0.04);
+    s.swayZ=lerp(s.swayZ,swayZ,0.04);
+    const idleX=(b.sx*s.swayX+b.fx*s.swayZ)*0.02;
+    const idleZ=(b.sz*s.swayX+b.fz*s.swayZ)*0.02;
+    const idleY=s.swayY*0.02;
+    if(Math.abs(s.impulseY+idleY)<0.002&&Math.abs(idleX)+Math.abs(sideImpulse)<0.002&&Math.abs(idleZ)<0.002) return;
+    try{e.applyImpulse({x:idleX,y:s.impulseY+idleY,z:idleZ});}catch{}
+    return;
+  }
+  const b=yawBasis(e);
+  const sideX=b.sx*sideImpulse;
+  const sideZ=b.sz*sideImpulse;
+  if(Math.abs(dy)<c.minDelta&&Math.abs(s.impulseY)<0.002&&Math.abs(sideX)+Math.abs(sideZ)<0.002) return;
 
-  try{e.applyImpulse({x:sideImpulse,y:s.impulseY,z:0});}catch{}
+  try{e.applyImpulse({x:sideX,y:s.impulseY,z:sideZ});}catch{}
 }
 
 function cleanupStates(tick,c,seen){

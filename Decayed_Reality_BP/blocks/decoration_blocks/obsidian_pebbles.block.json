@@ -16,11 +16,12 @@
 				"size": [16, 2, 16]
 			},
 			"minecraft:destructible_by_mining": {
-				"seconds_to_destroy": 1
+				"seconds_to_destroy": 10
 			},
 			"minecraft:destructible_by_explosion": {
 				"explosion_resistance": 3
 			},
+			"minecraft:loot": "loot_tables/blocks/pebble_obsidian.json",
 			"minecraft:geometry": "geometry.stone_pebbles",
 			"minecraft:material_instances": {
 				"*": {

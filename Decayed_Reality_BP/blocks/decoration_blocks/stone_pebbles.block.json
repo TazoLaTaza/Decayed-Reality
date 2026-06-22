@@ -29,6 +29,7 @@
 				}
 			},
 			"minecraft:map_color": "#6f6f6f",
+			"minecraft:loot": "loot_tables/blocks/pebble_cobblestone.json",
 			"tag:minecraft:is_pickaxe_item_destructible": {},
 			"minecraft:liquid_detection": {
 				"detection_rules": [

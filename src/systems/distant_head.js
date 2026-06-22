@@ -1,6 +1,7 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache.js";
 
+const TAU=Math.PI*2;
 const SEATS={
   destroyer:[
     /*0 CENTER*/[-1.2,-1.5,16.0],
@@ -251,20 +252,28 @@ function smoothPos(hid,tgt,side){
   return {p:st,snap:false};
 }
 
+function idleSway(hid,tick,isSevered){
+  let st=idleState.get(hid);
+  if(!st){
+    const h=hashId(hid);
+    st={x:0,y:0,a:((h&65535)/65535)*TAU,b:(((h>>>16)&65535)/65535)*TAU,c:(((h>>>8)&65535)/65535)*TAU,d:(((h>>>24)&65535)/65535)*TAU};
+    idleState.set(hid,st);
+  }
+  const speed=isSevered?0.012:0.0095;
+  const t=tick*speed;
+  const ay=isSevered?1.2:2.6;
+  const ax=isSevered?0.85:2.15;
+  const ny=(Math.sin(t+st.a)*0.62)+(Math.sin(t*1.71+st.b)*0.26)+(Math.sin(t*2.37+st.c)*0.12);
+  const nx=(Math.cos(t*0.83+st.b)*0.5)+(Math.sin(t*1.29+st.d)*0.34)+(Math.cos(t*2.11+st.a)*0.16);
+  st.y=lerp(st.y,ny*ay,0.03);
+  st.x=lerp(st.x,nx*ax,0.03);
+  return st;
+}
+
 function computeRotation(hid,anchorYaw,isSevered,tick,snap){
   const lock=isSevered?CFG.LOCK_YAW_SEVERED:CFG.LOCK_YAW;
   const amp=isSevered?CFG.IDLE_SWAY_SEVERED:CFG.IDLE_SWAY;
-
-  let ist=idleState.get(hid);
-  if(!ist){ist={y:0,x:0,ty:0,tx:0,until:0};idleState.set(hid,ist);}
-  if(tick>=ist.until){
-    const h=hashId(hid+"|"+tick),r1=(h&65535)/65535,r2=((h>>>16)&65535)/65535;
-    ist.ty=(r1*2-1)*amp*0.55;
-    ist.tx=(r2*2-1)*(isSevered?2.0:2.8);
-    ist.until=tick+50+((h>>>24)&63);
-  }
-  ist.y=lerpAng(ist.y,ist.ty,0.06);
-  ist.x=lerp(ist.x,ist.tx,0.06);
+  const ist=idleSway(hid,tick,isSevered);
 
   const hs=hashId(hid),p1=CFG.IDLE_PERIOD+((hs>>>28)&15)-7,p2=(p1*0.63)|0,p3=(p1*1.71)|0;
   const t1=(tick+(hs%p1))*Math.PI*2/p1,t2=(tick+((hs*3)%p2))*Math.PI*2/p2,t3=(tick+((hs*7)%p3))*Math.PI*2/p3;
@@ -331,10 +340,10 @@ function tick(){
   }
 }
 
-function start(){if(run!==-1) return;run=system.runInterval(tick,2);}
+function start(){if(run!==-1) return;run=system.runInterval(tick,1);}
 function stop(){if(run===-1) return;system.clearRun(run);run=-1;}
 function startProbe(){
   if(probe!==-1) return;
-  probe=system.runInterval(()=>{if(currentStorms().length){system.clearRun(probe);probe=-1;start();}},10);
+  probe=system.runInterval(()=>{if(currentStorms().length){system.clearRun(probe);probe=-1;start();}},1);
 }
 startProbe();

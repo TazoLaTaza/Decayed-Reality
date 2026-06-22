@@ -2,7 +2,7 @@ import { system, GameMode } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { Config } from "../customComponents/config.js";
 
-const DEF={maxDistance:130,tickInterval:2,coneDeg:15,pullMul:1.0,raycastBack:1,cmdMinMark:10,cmdMaxMark:999,cmdPitch:15,cmdYOffset:4,cmdForward:0,cmdBack:0,witherTicks:60,witherAmp:0,witherParticles:false,rayRadius:1.35};
+const DEF={maxDistance:130,tickInterval:2,coneDeg:15,pullMul:1.0,raycastBack:1,cmdMinMark:10,cmdMaxMark:18,cmdPitch:15,cmdYOffset:4,cmdForward:0,cmdBack:0,witherTicks:60,witherAmp:0,witherParticles:false,rayRadius:1.35};
 const cfg={...DEF,cos:Math.cos((DEF.coneDeg*Math.PI)/180)};
 const BEAM_MIN=15,BEAM_MAX=39;
 
