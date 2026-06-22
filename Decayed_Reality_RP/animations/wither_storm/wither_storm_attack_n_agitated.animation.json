@@ -3210,7 +3210,21 @@
 						"locator": "cool_effect"
 					},
 					{
+						"effect": "obsidian_break",
+						"locator": "cool_effect"
+					}
+				],
+				"1.4167": [
+					{
 						"effect": "cool_effect",
+						"locator": "cool_effect"
+					},
+					{
+						"effect": "cool_effect",
+						"locator": "cool_effect"
+					},
+					{
+						"effect": "obsidian_break",
 						"locator": "cool_effect"
 					}
 				]
@@ -3706,10 +3720,26 @@
 				}
 			},
 			"particle_effects": {
-				"0.0": {
-					"effect": "cool_effect",
-					"locator": "cool_effect"
-				}
+				"0.0": [
+					{
+						"effect": "obsidian_break",
+						"locator": "cool_effect"
+					},
+					{
+						"effect": "cool_effect",
+						"locator": "cool_effect"
+					}
+				],
+				"2.0833": [
+					{
+						"effect": "obsidian_break",
+						"locator": "cool_effect"
+					},
+					{
+						"effect": "cool_effect",
+						"locator": "cool_effect"
+					}
+				]
 			}
 		},
 		"animation.wither_storm.agitated": {

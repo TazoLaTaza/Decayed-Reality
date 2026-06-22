@@ -29,6 +29,10 @@
 				"metal_whoosh": "ambience.wither_storm_whoosh_warn",
 				"scream": "mob.wither_storm_head.hurt"
 			},
+			"particle_effects": {
+				"obsidian_break": "decayed:debris_break",
+				"cool_effect": "decayed:tentacle_decay"
+			},
 			"scripts": {
 				"animate": [
 					"break_portal"

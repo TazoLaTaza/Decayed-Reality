@@ -371,11 +371,6 @@ export function resolveTerrainFlight(entity, state, opts = {}) {
   fs.lastX = loc.x; fs.lastY = loc.y; fs.lastZ = loc.z;
   const emergency = tick < fs.emergencyUntil || fs.stuckTicks > 80;
   let y = emergency ? Math.max(fs.desiredY, fs.groundY + solved.clearance + cfg.emergencyClearance) : fs.desiredY;
-  let teleportY = null;
-  if (emergency && cfg.emergencyTeleport && loc.y < fs.groundY + 3 && tick - fs.lastTeleportTick >= cfg.emergencyTeleportCooldown) {
-    teleportY = fs.groundY + solved.clearance + cfg.emergencyClearance;
-    fs.lastTeleportTick = tick;
-  }
   const side = sideOf(dir);
   const sideWave = Math.sin((tick + fs.seed * 631) * TAU / (cfg.hoverPeriod * phaseMul * 1.7)) * cfg.swayAmplitude;
   fs.debug = { groundY: fs.groundY, targetY: y, clearance: solved.clearance, actualClearance: fs.clearance, phase: solved.phase, profile: solved.profile, emergency };
@@ -388,7 +383,6 @@ export function resolveTerrainFlight(entity, state, opts = {}) {
     phase: solved.phase,
     profile: solved.profile,
     emergency,
-    teleportY,
     climbSpeed: emergency ? cfg.emergencyLiftSpeed : cfg.climbSpeed,
     fallSpeed: cfg.fallSpeed,
     swayX: side.x * sideWave,
@@ -401,10 +395,6 @@ export function stepTerrainImpulse(entity, state, opts = {}) {
   const flight = resolveTerrainFlight(entity, state, opts);
   if (!flight || !valid(entity)) return null;
   const loc = entity.location;
-  if (flight.teleportY !== null) {
-    try { entity.teleport({ x: loc.x, y: flight.teleportY, z: loc.z }, { keepVelocity: false }); } catch {}
-    return flight;
-  }
   const fs = ensureFlightState(state, entity, tick);
   const dy = flight.y - loc.y;
   const lift = dy >= 0 ? 0.055 : 0.036;

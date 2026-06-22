@@ -1458,15 +1458,17 @@ function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
     distance: state.flightTargetDistance,
     dir,
   });
-  if (terrainFlight) {
-    desiredY = terrainFlight.y;
-    state.flightDebug = terrainFlight;
-  }
+  const wobble = state.flightWobble ?? { vertical: 0, swayX: 0, swayZ: 0, randomX: 0, randomZ: 0 };
+  const phaseMul = terrainFlight?.phase === "devour" ? 1.35 : terrainFlight?.phase === "huge" ? 1.18 : terrainFlight?.phase === "commanded" ? 1.08 : 1;
+  if (terrainFlight) state.flightDebug = terrainFlight;
+  desiredY = terrainFlight ? terrainFlight.y + wobble.vertical * 0.42 * phaseMul : desiredY;
   const targetVx = dir.x * speed;
   const targetVz = dir.z * speed;
   const inertia = clamp(1 - accel, 0.72, 0.965);
-  state.motionX = state.motionX * inertia + targetVx * (1 - inertia);
-  state.motionZ = state.motionZ * inertia + targetVz * (1 - inertia);
+  const driftX = (terrainFlight?.swayX ?? 0) * 0.04 + wobble.swayX * 0.012 + wobble.randomX * 0.01;
+  const driftZ = (terrainFlight?.swayZ ?? 0) * 0.04 + wobble.swayZ * 0.012 + wobble.randomZ * 0.01;
+  state.motionX = state.motionX * inertia + (targetVx + driftX) * (1 - inertia);
+  state.motionZ = state.motionZ * inertia + (targetVz + driftZ) * (1 - inertia);
   const maxUp = terrainFlight?.climbSpeed ?? 0.32;
   const maxDown = terrainFlight?.fallSpeed ?? 0.32;
   const yTarget = clamp((desiredY - loc.y) * (terrainFlight?.emergency ? 0.18 : 0.08), -maxDown, maxUp);
@@ -1485,11 +1487,28 @@ function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
     yaw = state.lastYaw;
   }
   try {
-    const nextY = terrainFlight?.teleportY !== null && terrainFlight?.teleportY !== undefined ? terrainFlight.teleportY : loc.y + state.motionY;
-    dragon.teleport(
-      { x: loc.x + state.motionX + (terrainFlight?.swayX ?? 0) * 0.04, y: nextY, z: loc.z + state.motionZ + (terrainFlight?.swayZ ?? 0) * 0.04 },
-      { rotation: { x: rot.x, y: yaw }, keepVelocity: false }
-    );
+    const cv = dragon.getVelocity?.() ?? { x: 0, y: 0, z: 0 };
+    const impulse = {
+      x: (state.motionX - cv.x) * 0.52,
+      y: (state.motionY - cv.y) * 0.46,
+      z: (state.motionZ - cv.z) * 0.52
+    };
+    const im = Math.hypot(impulse.x, impulse.y, impulse.z) || 0;
+    if (im > 0.001) {
+      const cap = terrainFlight?.emergency ? 0.9 : 0.58;
+      if (im > cap) {
+        const k = cap / im;
+        impulse.x *= k;
+        impulse.y *= k;
+        impulse.z *= k;
+      }
+      if (state.lastImpulseScale === undefined || Math.abs(state.lastImpulseScale - im) > 0.25) {
+        try { dragon.clearVelocity?.(); } catch {}
+      }
+      state.lastImpulseScale = im;
+      dragon.applyImpulse(impulse);
+    }
+    try { dragon.setRotation?.({ x: rot.x, y: yaw }); } catch {}
   } catch {}
 }
 
@@ -1611,6 +1630,7 @@ function updateStormMovement(dragon, state, target) {
   const loc = dragon.location;
   const organic = computeOrganicVector(dragon, state, tick);
   const flight = sampleFlightOffsets(state, tick, MOTION_STYLE);
+  state.flightWobble = flight;
   const alertBoost = 1 + clamp(state.alert + Number(StormAI.alertness ?? 0) * 0.12, 0, 1.2) * 0.12;
   const nearest = nearestPlayerDistance(dragon);
   const nearT = nearest === Infinity ? 0 : clamp((SLOW_NEAR_DISTANCE - nearest) / SLOW_NEAR_DISTANCE, 0, 1);
