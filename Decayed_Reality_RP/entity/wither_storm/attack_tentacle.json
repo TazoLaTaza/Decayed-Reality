@@ -30,6 +30,7 @@
 				"whack": "wither.tentacle_whack"
 			},
 			"particle_effects": {
+								"obsidian_break": "decayed:debris_break",
 				"cool_effect": "decayed:tentacle_decay"
 			},
 			"render_controllers": [
