@@ -1,10 +1,11 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { Config } from "../customComponents/config.js";
+import { isCommandedWitherBody, isMainStormBody, isSideStormBody } from "./stormMotionOwnership.js";
 
 const DEF={
   enabled:true,
-  tickInterval:2,
+  tickInterval:1,
   terrainScanInterval:30,
   configRefreshInterval:20,
   fallbackRefreshInterval:40,
@@ -154,7 +155,7 @@ function getState(e,tick){
     phaseOffset,
     swayX:0,
     swayY:0,
-    swayZ:0
+    swayZ:0,
   };
   states.set(e.id,s);
   return s;
@@ -276,6 +277,7 @@ function applyFlight(e,s,c,tick){
   if(!isValidEntity(e)) return;
   const loc=e.location;
   if(!loc) return;
+  if (!isMainStormBody(e) && !isCommandedWitherBody(e) && !isSideStormBody(e)) return;
 
   if(tick>=s.nextScanTick){
     const g=queryGroundY(e,c);
@@ -284,8 +286,6 @@ function applyFlight(e,s,c,tick){
   }
 
   const phase=detectPhase(e);
-  const witherStormBody=isWitherStormBody(e);
-  if(phase==="commanded"&&!witherStormBody&&e.typeId!=="decayed:commanded_wither") return;
   const aiMul=getActionMul(e,c);
   const clearanceBase=getClearanceByPhase(phase,c);
   const targetClearance=clearanceBase*aiMul;
@@ -294,7 +294,6 @@ function applyFlight(e,s,c,tick){
   const omega=(Math.PI*2)/c.hoverPeriodTicks;
   const t=tick+s.phaseOffset;
   const hoverY=Math.sin(t*omega)*c.hoverAmplitude;
-  const side=(phase==="devour"||phase==="commanded")?Math.sin((t*omega)+1.57079632679)*c.sideSwayAmplitude:0;
 
   s.targetY=s.groundY+targetClearance+hoverY;
   const dy=s.targetY-loc.y;
@@ -317,29 +316,15 @@ function applyFlight(e,s,c,tick){
   s.impulseY+=((impulse-s.impulseY)*c.impulseDamping);
   s.impulseY=clamp(s.impulseY,-maxDown,maxUp);
 
-  const sideImpulse=(Math.abs(side)<0.0001)?0:side*0.015;
-  if(witherStormBody){
-    const b=yawBasis(e);
-    const swayT=((tick+s.phaseOffset)/Math.max(1,c.idleSwayPeriodTicks))*TAU;
-    const swayX=Math.sin(swayT+s.phaseOffset*0.17)*c.idleSwayAmplitude;
-    const swayZ=Math.cos(swayT*1.13+s.phaseOffset*0.31)*c.idleSwayAmplitude;
-    const swayY=Math.sin(swayT*0.82+s.phaseOffset*0.23)*c.idleSwayVerticalAmplitude;
-    s.swayX=lerp(s.swayX,swayX,0.04);
-    s.swayY=lerp(s.swayY,swayY,0.04);
-    s.swayZ=lerp(s.swayZ,swayZ,0.04);
-    const idleX=(b.sx*s.swayX+b.fx*s.swayZ)*0.02;
-    const idleZ=(b.sz*s.swayX+b.fz*s.swayZ)*0.02;
-    const idleY=s.swayY*0.02;
-    if(Math.abs(s.impulseY+idleY)<0.002&&Math.abs(idleX)+Math.abs(sideImpulse)<0.002&&Math.abs(idleZ)<0.002) return;
-    try{e.applyImpulse({x:idleX,y:s.impulseY+idleY,z:idleZ});}catch{}
-    return;
-  }
-  const b=yawBasis(e);
-  const sideX=b.sx*sideImpulse;
-  const sideZ=b.sz*sideImpulse;
-  if(Math.abs(dy)<c.minDelta&&Math.abs(s.impulseY)<0.002&&Math.abs(sideX)+Math.abs(sideZ)<0.002) return;
-
-  try{e.applyImpulse({x:sideX,y:s.impulseY,z:sideZ});}catch{}
+  const swayT=((tick+s.phaseOffset)/Math.max(1,c.idleSwayPeriodTicks))*TAU;
+  const swayX=Math.sin(swayT+s.phaseOffset*0.17)*c.idleSwayAmplitude;
+  const swayZ=Math.cos(swayT*1.13+s.phaseOffset*0.31)*c.idleSwayAmplitude;
+  const swayY=Math.sin(swayT*0.82+s.phaseOffset*0.23)*c.idleSwayVerticalAmplitude;
+  s.swayX=lerp(s.swayX,swayX,0.04);
+  s.swayY=lerp(s.swayY,swayY,0.04);
+  s.swayZ=lerp(s.swayZ,swayZ,0.04);
+  s.debug={groundY:s.groundY,targetY:s.targetY,clearance:s.clearance,actualClearance:s.clearance,phase,profile:"sampled",aiMul,emergency:false,sampled:true};
+  return {groundY:s.groundY,targetY:s.targetY,clearance:s.clearance,actualClearance:s.clearance,phase,profile:"sampled",aiMul,emergency:false,climbSpeed:c.maxClimbSpeed,fallSpeed:c.maxFallSpeed,swayX:s.swayX,swayZ:s.swayZ};
 }
 
 function cleanupStates(tick,c,seen){

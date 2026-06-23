@@ -3,10 +3,11 @@ import { cache } from "./cache.js";
 import { dimensions } from "../core/world.js";
 import { StormAI } from "./stormAI.js";
 import { FLIGHT_STYLE_DEFAULTS, resolveTerrainFlight, sampleFlightOffsets } from "./stormHuntFlight.js";
+import { STORM_MOTION_OWNER, claimStormMotionOwner, isMainStormBody } from "./stormMotionOwnership.js";
 
 const STORM_REGEN_TICKS = 180;
 const STORM_REGEN_AMOUNT = 5;
-const TICK_INTERVAL = 2;
+const TICK_INTERVAL = 1;
 const TARGET_REFRESH_TICKS = 8;
 const PLAYER_SAMPLE_TICKS = 10;
 const NODE_DECAY_TICKS = 20;
@@ -74,7 +75,6 @@ const SNIFF_FLIP_MAX_TICKS = 160;
 const SNIFF_NOISE_INTERVAL = 8;
 const SNIFF_REACHED_DIST = 15;
 const SNIFF_UPDATE_INTERVAL = 2;
-const MAX_STORMS_PER_TICK = 6;
 const OVERSHOOT_THRESHOLD = 8;
 const OVERSHOOT_CORRECT_TICKS = 28;
 
@@ -169,7 +169,6 @@ const eventStamp = new Map();
 const foggedPlayers = new Set();
 const noiseDebug = { enabled: false };
 let nodeSeq = 0;
-let stormProcessCursor = 0;
 let _managedStormsCache = [];
 let _managedStormsTick = -1;
 
@@ -300,10 +299,7 @@ function isTargetablePlayer(player, dimId = "") {
 }
 
 function isManagedStormDragon(dragon) {
-  if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") return false;
-  if (!hasFamily(dragon, "main_wither_storm")) return false;
-  if (getSkinId(dragon) === 2) return false;
-  return !hasTag(dragon, "s_l") && !hasTag(dragon, "s_r");
+  return isMainStormBody(dragon);
 }
 
 function poolFor(dim) {
@@ -653,6 +649,7 @@ function getStormState(dragon) {
     motionX: 0,
     motionY: 0,
     motionZ: 0,
+    motionOwner: "",
     randOffsetX: 0,
     randOffsetZ: 0,
     lastYaw: rot?.y ?? 0,
@@ -1450,8 +1447,11 @@ function reconcileAwarenessFog(activeStorms) {
 function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
   const loc = dragon.location;
   const rot = dragon.getRotation();
+  const tick = system.currentTick;
+  if (!claimStormMotionOwner(dragon, STORM_MOTION_OWNER.HUNT, tick)) return;
+  state.motionOwner = STORM_MOTION_OWNER.HUNT;
   const terrainFlight = resolveTerrainFlight(dragon, state, {
-    tick: system.currentTick,
+    tick,
     mode: state.mode,
     target: state.target,
     anchor: state.lastAnchor,
@@ -1496,16 +1496,12 @@ function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
     const im = Math.hypot(impulse.x, impulse.y, impulse.z) || 0;
     if (im > 0.001) {
       const cap = terrainFlight?.emergency ? 0.9 : 0.58;
-      if (im > cap) {
+    if (im > cap) {
         const k = cap / im;
         impulse.x *= k;
         impulse.y *= k;
         impulse.z *= k;
       }
-      if (state.lastImpulseScale === undefined || Math.abs(state.lastImpulseScale - im) > 0.25) {
-        try { dragon.clearVelocity?.(); } catch {}
-      }
-      state.lastImpulseScale = im;
       dragon.applyImpulse(impulse);
     }
     try { dragon.setRotation?.({ x: rot.x, y: yaw }); } catch {}
@@ -2041,25 +2037,18 @@ system.runInterval(() => {
   const dragons = getManagedStorms();
   if (!dragons.length) {
     stormStates.clear();
-    stormProcessCursor = 0;
     reconcileAwarenessFog([]);
     return;
   }
   const alive = new Set();
   const active = [];
   for (const dragon of dragons) alive.add(dragon.id);
-  if (stormProcessCursor >= dragons.length) stormProcessCursor = 0;
-  const budget = Math.min(MAX_STORMS_PER_TICK, dragons.length);
-  for (let i = 0; i < budget; i++) {
-    const dragon = dragons[(stormProcessCursor + i) % dragons.length];
+  for (const dragon of dragons) {
     if (!dragon?.isValid) {
       stormStates.delete(dragon?.id);
       continue;
     }
     alive.add(dragon.id);
-    // Distance-based LOD: skip every other tick for distant storms
-    const npd = nearestPlayerDistance(dragon);
-    if (npd > 2000 && system.currentTick % 4 !== 0) continue;
     const st = getStormState(dragon);
     const target = resolveStormTarget(dragon, st);
     updateStormMovement(dragon, st, target);
@@ -2067,7 +2056,6 @@ system.runInterval(() => {
       active.push({ dimensionId: dragon.dimension.id, location: dragon.location });
     }
   }
-  stormProcessCursor = (stormProcessCursor + budget) % dragons.length;
   for (const id of stormStates.keys()) if (!alive.has(id)) stormStates.delete(id);
   reconcileAwarenessFog(active);
 }, TICK_INTERVAL);

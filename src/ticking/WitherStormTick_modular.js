@@ -23,20 +23,6 @@ system.runInterval(()=>{
 
   if(main?.isValid){tickDevourDamageVortex(main);passiveEvolutionTick(main)}
 
-  try{
-    const splitted=(cache.dragons||[]).filter(d=>d?.isValid&&d.hasTag("splitted"));
-    const L=cache.s_l2||[],R=cache.s_r2||[],D=cache.directionHelpers||[];
-    for(const dr of splitted){
-      const dim=dr.dimension,axes=caretAxesFromForward(dr.getViewDirection()),loc=dr.location;
-      const face=add(loc,scale(axes.forward,500));
-      const l=add(loc,add(scale(axes.right,-25),scale(axes.up,-13)));
-      const r=add(loc,add(scale(axes.right,25),scale(axes.up,-13)));
-      const d=add(loc,add(scale(axes.up,90),scale(axes.forward,50)));
-      for(const e of L) if(e?.isValid&&e.dimension.id===dim.id) e.teleport(l,{facingLocation:face});
-      for(const e of R) if(e?.isValid&&e.dimension.id===dim.id) e.teleport(r,{facingLocation:face});
-      for(const e of D) if(e?.isValid&&e.dimension.id===dim.id) e.teleport(d,{facingLocation:face});
-    }
-  }catch{}
 },TICK_INTERVAL);
 
 export { feedStorm } from "./WitherStormTick_evolution.js";

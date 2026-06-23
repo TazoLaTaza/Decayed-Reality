@@ -1,7 +1,8 @@
 import { system } from "@minecraft/server";
 import { cache } from "./cache";
+import { STORM_MOTION_OWNER, claimStormMotionOwner, isSideStormBody } from "./stormMotionOwnership.js";
 
-const SIDE_TICK_INTERVAL = 2;
+const SIDE_TICK_INTERVAL = 1;
 const SIDE_AMP = { x: 26, y: 12, z: 25 };
 const SIDE_BIAS = -14;
 const SIDE_POS_SMOOTH = 0.18;
@@ -94,6 +95,7 @@ system.runInterval(() => {
   for (const dragon of dragons) {
     if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") continue;
     if (getSkinId(dragon) === 10) continue;
+    if (!isSideStormBody(dragon)) continue;
 
     const isRight = hasTag(dragon, "s_r");
     const isLeft = hasTag(dragon, "s_l");
@@ -134,6 +136,7 @@ system.runInterval(() => {
     };
 
     const smoothed = smoothSidePos(dragon, targetPos);
+    if (!claimStormMotionOwner(dragon, STORM_MOTION_OWNER.SIDE, system.currentTick)) continue;
 
     try {
       if (facingEnt?.isValid && facingEnt.dimension.id === dragon.dimension.id) {
