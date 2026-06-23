@@ -1,5 +1,4 @@
-import { system } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { system, world } from "@minecraft/server";
 
 const TAU=Math.PI*2;
 const SEATS={
@@ -47,14 +46,11 @@ const CFG={
   // Head position smoothing
   POS_SMOOTH_MAIN:0.22,     // smooth when close
   POS_SMOOTH_SIDE:0.18,     // keep side smooth
-  POS_SNAP_D2:36,           // snap if hard desync
   POS_EPS_D2:0.0002,        // ignore micro
-  MAIN_CATCHUP_DIST:1.75,   // if target jumps >= this many blocks, snap (kills lag)
 
   // Seat basis smoothing (reduces tiny carrier noise)
   CARRIER_ROT_SMOOTH_MAIN:0.35,
   CARRIER_ROT_SMOOTH_SIDE:0.10,
-  MAIN_YAW_SNAP_DEG:14      // if main yaw delta >= this, snap basis (kills rotation lag)
 };
 
 const headToStorm=new Map(),rotState=new Map(),posState=new Map(),idleState=new Map(),carrierRot=new Map();
@@ -76,6 +72,18 @@ function hasTag(e,t){
   return false;
 }
 function hasFamily(e,f){try{const c=e.getComponent("minecraft:type_family");return !!c&&c.hasTypeFamily(f)}catch{return false}}
+function loadedDims(){
+  const out=[],seen=new Set();
+  for(const id of ["overworld","nether","the_end"]){
+    try{const d=world.getDimension(id);if(d&&!seen.has(d.id)){seen.add(d.id);out.push(d)}}catch{}
+  }
+  try{
+    for(const p of world.getAllPlayers()){
+      try{const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);out.push(d)}}catch{}
+    }
+  }catch{}
+  return out;
+}
 
 function basisFromRotation(rot){
   const yaw=rot.y*Math.PI/180,pitch=rot.x*Math.PI/180,cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
@@ -111,19 +119,10 @@ function seatSetFor(phase){
 }
 
 function nearestHelper(storm,isLeft){
-  const list=isLeft?(cache.s_l2||[]):(cache.s_r2||[]);
-  let best=null,bd=Infinity;
-  for(const h of list){
-    if(!ok(h)||h.dimension.id!==storm.dimension.id) continue;
-    const dd=d2(h.location,storm.location);
-    if(dd<bd){bd=dd;best=h;}
-  }
-  if(best&&bd<=CFG.HELP_D2) return best;
-
   let ents=[];
-  try{ents=storm.dimension.getEntities({type:"decayed:direction_helper",location:storm.location,maxDistance:200});}catch{return null}
+  try{ents=storm.dimension.getEntities({type:"decayed:direction_helper",location:storm.location,maxDistance:240});}catch{return null}
   const need=isLeft?"s_l":"s_r";
-  best=null;bd=Infinity;
+  let best=null,bd=Infinity;
   for(const e of ents){
     if(!ok(e)) continue;
     if(!hasTag(e,need) && e.nameTag!==need) continue;
@@ -158,20 +157,28 @@ function headGroup(h){
 
 function currentStorms(){
   const out=[];
-  for(const d of cache.dragons||[]){
-    if(!ok(d)||d.typeId!=="minecraft:ender_dragon") continue;
-    const g=stormGroup(d);
-    if(g) out.push(d);
+  for(const dim of loadedDims()){
+    try{
+      for(const d of dim.getEntities({type:"minecraft:ender_dragon"})){
+        if(!ok(d)||d.typeId!=="minecraft:ender_dragon") continue;
+        const g=stormGroup(d);
+        if(g) out.push(d);
+      }
+    }catch{}
   }
   return out;
 }
 function currentHeads(){
   const out=[];
-  for(const h of cache.stormHeads||[]) if(isMainHead(h)) out.push(h);
-  for(const d of cache.dragons||[]){
-    if(!ok(d)||d.typeId!=="minecraft:ender_dragon") continue;
-    if(stormGroup(d)) continue;
-    if(isMainHead(d)||isSideHead(d)) out.push(d);
+  for(const dim of loadedDims()){
+    try{
+      for(const h of dim.getEntities({type:"decayed:storm_head"})) if(isMainHead(h)) out.push(h);
+      for(const d of dim.getEntities({type:"minecraft:ender_dragon"})){
+        if(!ok(d)||d.typeId!=="minecraft:ender_dragon") continue;
+        if(stormGroup(d)) continue;
+        if(isMainHead(d)||isSideHead(d)) out.push(d);
+      }
+    }catch{}
   }
   return out;
 }
@@ -219,10 +226,6 @@ function smoothCarrierRot(sid,rot,side){
   let st=carrierRot.get(sid);
   if(!st){st={x:rot.x,y:rot.y};carrierRot.set(sid,st);return st;}
   const sm=side?CFG.CARRIER_ROT_SMOOTH_SIDE:CFG.CARRIER_ROT_SMOOTH_MAIN;
-  if(!side){
-    const dy=Math.abs(wrap180(rot.y-st.y));
-    if(dy>=CFG.MAIN_YAW_SNAP_DEG){st.y=rot.y;st.x=rot.x;return st;}
-  }
   st.y=lerpAng(st.y,rot.y,sm);
   st.x=lerp(st.x,rot.x,sm);
   return st;
@@ -234,20 +237,12 @@ function smoothPos(hid,tgt,side){
 
   const dx=tgt.x-st.x,dy=tgt.y-st.y,dz=tgt.z-st.z;
   const dd=dx*dx+dy*dy+dz*dz;
-  if(dd>CFG.POS_SNAP_D2){st.x=tgt.x;st.y=tgt.y;st.z=tgt.z;return {p:st,snap:true};}
   if(dd<CFG.POS_EPS_D2) return {p:st,snap:false};
 
-  if(!side){
-    const dist=Math.sqrt(dd);
-    if(dist>=CFG.MAIN_CATCHUP_DIST){st.x=tgt.x;st.y=tgt.y;st.z=tgt.z;return {p:st,snap:true};}
-    let t=CFG.POS_SMOOTH_MAIN;
-    const f=dist/CFG.MAIN_CATCHUP_DIST;
-    t=t+(1-t)*(f*f);
-    st.x+=dx*t;st.y+=dy*t;st.z+=dz*t;
-    return {p:st,snap:false};
-  }
-
-  const t=CFG.POS_SMOOTH_SIDE;
+  const dist=Math.sqrt(dd);
+  const t=side
+    ? clamp(CFG.POS_SMOOTH_SIDE + Math.min(dist * 0.012, 0.16), CFG.POS_SMOOTH_SIDE, 0.34)
+    : clamp(CFG.POS_SMOOTH_MAIN + Math.min(dist * 0.016, 0.2), CFG.POS_SMOOTH_MAIN, 0.46);
   st.x+=dx*t;st.y+=dy*t;st.z+=dz*t;
   return {p:st,snap:false};
 }

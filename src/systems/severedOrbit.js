@@ -1,12 +1,10 @@
-import { system } from "@minecraft/server";
-import { cache } from "./cache";
+import { system, world } from "@minecraft/server";
 import { STORM_MOTION_OWNER, claimStormMotionOwner, isSideStormBody } from "./stormMotionOwnership.js";
 
 const SIDE_TICK_INTERVAL = 1;
 const SIDE_AMP = { x: 26, y: 12, z: 25 };
 const SIDE_BIAS = -14;
 const SIDE_POS_SMOOTH = 0.18;
-const SIDE_POS_SNAP_D2 = 64;
 const SIDE_POS_EPS_D2 = 0.0002;
 
 const sideOrbitState = new WeakMap();
@@ -33,6 +31,32 @@ function hash01(str) {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
   return (h >>> 0) / 0xffffffff;
+}
+
+function loadedDims() {
+  const out = [];
+  const seen = new Set();
+  for (const id of ["overworld", "nether", "the_end"]) {
+    try {
+      const d = world.getDimension(id);
+      if (d && !seen.has(d.id)) {
+        seen.add(d.id);
+        out.push(d);
+      }
+    } catch {}
+  }
+  try {
+    for (const p of world.getAllPlayers()) {
+      try {
+        const d = p.dimension;
+        if (d && !seen.has(d.id)) {
+          seen.add(d.id);
+          out.push(d);
+        }
+      } catch {}
+    }
+  } catch {}
+  return out;
 }
 
 function getSideOrbitState(dragon) {
@@ -69,30 +93,39 @@ function smoothSidePos(dragon, target) {
   const dz = target.z - st.z;
   const d2 = dx * dx + dy * dy + dz * dz;
 
-  if (d2 > SIDE_POS_SNAP_D2) {
-    st.x = target.x;
-    st.y = target.y;
-    st.z = target.z;
-    return st;
-  }
-
   if (d2 < SIDE_POS_EPS_D2) return st;
 
-  st.x += dx * SIDE_POS_SMOOTH;
-  st.y += dy * SIDE_POS_SMOOTH;
-  st.z += dz * SIDE_POS_SMOOTH;
+  const dist = Math.sqrt(d2);
+  const t = clamp(SIDE_POS_SMOOTH + Math.min(dist * 0.01, 0.12), SIDE_POS_SMOOTH, 0.3);
+  st.x += dx * t;
+  st.y += dy * t;
+  st.z += dz * t;
   return st;
 }
 
 system.runInterval(() => {
-  const dragons = cache.dragons || [];
-  if (!dragons.length) return;
+  const dims = loadedDims();
+  if (!dims.length) return;
 
-  const rightBase = cache.s_r2?.[0] ?? null;
-  const leftBase = cache.s_l2?.[0] ?? null;
-  const facingEnt = cache.directionHelpers?.[0] ?? null;
+  for (const dim of dims) {
+    let rightBase = null;
+    let leftBase = null;
+    let facingEnt = null;
+    try {
+      rightBase = dim.getEntities({ tags: ["s_r2"] })?.[0] ?? null;
+      leftBase = dim.getEntities({ tags: ["s_l2"] })?.[0] ?? null;
+      facingEnt = dim.getEntities({ tags: ["direction"] })?.[0] ?? null;
+    } catch {}
+    if (!rightBase && !leftBase) continue;
 
-  for (const dragon of dragons) {
+    let dragons = [];
+    try {
+      dragons = dim.getEntities({ type: "minecraft:ender_dragon" }) || [];
+    } catch {
+      dragons = [];
+    }
+
+    for (const dragon of dragons) {
     if (!dragon?.isValid || dragon.typeId !== "minecraft:ender_dragon") continue;
     if (getSkinId(dragon) === 10) continue;
     if (!isSideStormBody(dragon)) continue;
@@ -153,5 +186,6 @@ system.runInterval(() => {
     state.px += state.fx;
     state.py += state.fy;
     state.pz += state.fz;
+    }
   }
 }, SIDE_TICK_INTERVAL);

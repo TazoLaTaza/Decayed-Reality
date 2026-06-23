@@ -298,6 +298,10 @@ function isTargetablePlayer(player, dimId = "") {
   return !!player?.isValid && player.typeId === "minecraft:player" && !isSpectator(player) && (!dimId || player.dimension.id === dimId);
 }
 
+function livePlayers() {
+  try { return world.getPlayers() || []; } catch { return cache.players || []; }
+}
+
 function isManagedStormDragon(dragon) {
   return isMainStormBody(dragon);
 }
@@ -613,7 +617,7 @@ function parseNoiseMessage(message) {
 }
 
 function findPlayerById(id, dimId = "") {
-  for (const player of cache.players || []) {
+  for (const player of livePlayers()) {
     if (!player?.isValid || player.id !== id) continue;
     if (dimId && player.dimension.id !== dimId) continue;
     return player;
@@ -629,7 +633,7 @@ function findEntityForNode(node, dimensionId, anchor) {
   }
   let best = null;
   let bestD2 = SNAP_DISTANCE * SNAP_DISTANCE;
-  for (const player of cache.players || []) {
+  for (const player of livePlayers()) {
     if (!isTargetablePlayer(player, dimensionId)) continue;
     const d2 = distSqXZ(player.location, anchor);
     if (d2 > bestD2) continue;
@@ -734,7 +738,7 @@ function computeOrganicVector(dragon, state, tick) {
 
 function nearestPlayerDistance(dragon) {
   let best = Infinity;
-  for (const player of cache.players || []) {
+  for (const player of livePlayers()) {
     if (!player?.isValid || isSpectator(player) || player.dimension.id !== dragon.dimension.id) continue;
     const d2 = distSqXZ(dragon.location, player.location);
     if (d2 < best) best = d2;
@@ -904,7 +908,7 @@ function resolveAmuletHolderTarget(dragon) {
   let best = null;
   let bestD2 = Infinity;
   let bestNoise = -1;
-  for (const player of cache.players || []) {
+  for (const player of livePlayers()) {
     if (!isTargetablePlayer(player, dragon.dimension.id)) continue;
     const st = getPlayerState(player);
     if (!playerHasAmulet(player, st)) continue;
@@ -933,7 +937,7 @@ function resolveAmuletHolderTarget(dragon) {
 
 function resolveGroupTarget(dragon) {
   const members = [];
-  for (const player of cache.players || []) {
+  for (const player of livePlayers()) {
     if (!isTargetablePlayer(player, dragon.dimension.id)) continue;
     const st = getPlayerState(player);
     members.push({ player, st, loc: player.location });
@@ -1904,7 +1908,7 @@ function updateStormMovement(dragon, state, target) {
 function samplePlayers() {
   const now = system.currentTick;
   const live = new Set();
-  for (const player of cache.players || []) {
+  for (const player of livePlayers()) {
     if (!player?.isValid || isSpectator(player)) continue;
     live.add(player.id);
     const st = getPlayerState(player);
@@ -2029,7 +2033,8 @@ system.runInterval(() => {
 }, NODE_DECAY_TICKS);
 
 system.runInterval(() => {
-  if (!cache.players?.length) return;
+  const players = livePlayers();
+  if (!players.length) return;
   if (!HUNT_RUNTIME.enabled) {
     reconcileAwarenessFog([]);
     return;
