@@ -103,11 +103,11 @@ const AMULET_ID = "decayed:amulet";
 
 const SPEED = {
   roam: 0.385,
-  sniff: 0.41,
-  chase: 0.472,
+  sniff: 0.23,
+  chase: 0.322,
   travel: 0.63,
   fixated: 0.32,
-  lost: 0.59,
+  lost: 0.39,
   disengage: 0.312,
   distracted: 0.4,
 };
@@ -1491,24 +1491,15 @@ function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
     yaw = state.lastYaw;
   }
   try {
-    const cv = dragon.getVelocity?.() ?? { x: 0, y: 0, z: 0 };
-    const impulse = {
-      x: (state.motionX - cv.x) * 0.52,
-      y: (state.motionY - cv.y) * 0.46,
-      z: (state.motionZ - cv.z) * 0.52
-    };
-    const im = Math.hypot(impulse.x, impulse.y, impulse.z) || 0;
-    if (im > 0.001) {
-      const cap = terrainFlight?.emergency ? 0.9 : 0.58;
-    if (im > cap) {
-        const k = cap / im;
-        impulse.x *= k;
-        impulse.y *= k;
-        impulse.z *= k;
-      }
-      dragon.applyImpulse(impulse);
-    }
-    try { dragon.setRotation?.({ x: rot.x, y: yaw }); } catch {}
+    const nextY = terrainFlight?.teleportY !== null && terrainFlight?.teleportY !== undefined ? terrainFlight.teleportY : loc.y + state.motionY;
+    dragon.teleport(
+      {
+        x: loc.x + state.motionX + (terrainFlight?.swayX ?? 0) * 0.04,
+        y: nextY,
+        z: loc.z + state.motionZ + (terrainFlight?.swayZ ?? 0) * 0.04,
+      },
+      { rotation: { x: rot.x, y: yaw }, keepVelocity: false }
+    );
   } catch {}
 }
 
