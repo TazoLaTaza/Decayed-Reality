@@ -14,10 +14,10 @@ const DEF={
   groundScanDepth:96,
   hoverAmplitude:0.9,
   hoverPeriodTicks:90,
-  sideSwayAmplitude:20.45,
-  idleSwayAmplitude:10.12,
-  idleSwayVerticalAmplitude:10.08,
-  idleSwayPeriodTicks:60,
+  sideSwayAmplitude:34.45,
+  idleSwayAmplitude:18.12,
+  idleSwayVerticalAmplitude:22.08,
+  idleSwayPeriodTicks:32,
   desiredClearance:13,
   desiredClearanceHuge:19,
   desiredClearanceDevour:23,
@@ -54,6 +54,7 @@ let cfgTick=-99999,cfgMemo=null;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
 const TAU=Math.PI*2;
+const hash01=(str)=>{let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return(h>>>0)/0xffffffff;};
 const asNum=(v,d)=>{const n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:d;};
 const asInt=(v,d)=>Math.floor(asNum(v,d));
 const cfgNum=(keys,d)=>{for(const k of keys){const v=Config.get(k,undefined);if(v!==undefined)return asNum(v,d);}return d;};
@@ -156,6 +157,8 @@ function getState(e,tick){
     swayX:0,
     swayY:0,
     swayZ:0,
+    wobbleA:hash01(`${e.id}_wobbleA`)*TAU,
+    wobbleB:hash01(`${e.id}_wobbleB`)*TAU,
   };
   states.set(e.id,s);
   return s;
@@ -292,8 +295,9 @@ function applyFlight(e,s,c,tick){
   s.clearance=loc.y-s.groundY;
 
   const omega=(Math.PI*2)/c.hoverPeriodTicks;
-  const t=tick+s.phaseOffset;
-  const hoverY=Math.sin(t*omega)*c.hoverAmplitude;
+  const wobble=1+Math.sin(tick*0.027+s.wobbleA)*0.2+Math.sin(tick*0.011+s.wobbleB)*0.1;
+  const t=(tick+s.phaseOffset)*wobble;
+  const hoverY=(Math.sin(t*omega)*0.64+Math.sin(t*omega*2.61+s.wobbleA)*0.36)*c.hoverAmplitude;
 
   s.targetY=s.groundY+targetClearance+hoverY;
   const dy=s.targetY-loc.y;
@@ -317,14 +321,14 @@ function applyFlight(e,s,c,tick){
   s.impulseY=clamp(s.impulseY,-maxDown,maxUp);
 
   const swayT=((tick+s.phaseOffset)/Math.max(1,c.idleSwayPeriodTicks))*TAU;
-  const swayX=Math.sin(swayT+s.phaseOffset*0.17)*c.idleSwayAmplitude;
-  const swayZ=Math.cos(swayT*1.13+s.phaseOffset*0.31)*c.idleSwayAmplitude;
-  const swayY=Math.sin(swayT*0.82+s.phaseOffset*0.23)*c.idleSwayVerticalAmplitude;
-  s.swayX=lerp(s.swayX,swayX,0.04);
-  s.swayY=lerp(s.swayY,swayY,0.04);
-  s.swayZ=lerp(s.swayZ,swayZ,0.04);
+  const swayX=((Math.sin(swayT+s.phaseOffset*0.17)*0.54)+(Math.sin(swayT*1.93+s.wobbleA)*0.46))*c.idleSwayAmplitude;
+  const swayZ=((Math.cos(swayT*1.13+s.phaseOffset*0.31)*0.5)+(Math.sin(swayT*2.47+s.wobbleB)*0.5))*c.idleSwayAmplitude;
+  const swayY=((Math.sin(swayT*2.31+s.phaseOffset*0.23)*0.58)+(Math.cos(swayT*2.89+s.wobbleA)*0.42))*c.idleSwayVerticalAmplitude;
+  s.swayX=lerp(s.swayX,swayX,0.09);
+  s.swayY=lerp(s.swayY,swayY,0.09);
+  s.swayZ=lerp(s.swayZ,swayZ,0.09);
   s.debug={groundY:s.groundY,targetY:s.targetY,clearance:s.clearance,actualClearance:s.clearance,phase,profile:"sampled",aiMul,emergency:false,sampled:true};
-  return {groundY:s.groundY,targetY:s.targetY,clearance:s.clearance,actualClearance:s.clearance,phase,profile:"sampled",aiMul,emergency:false,climbSpeed:c.maxClimbSpeed,fallSpeed:c.maxFallSpeed,swayX:s.swayX,swayZ:s.swayZ};
+  return {groundY:s.groundY,targetY:s.targetY,clearance:s.clearance,actualClearance:s.clearance,phase,profile:"sampled",aiMul,emergency:false,climbSpeed:c.maxClimbSpeed,fallSpeed:c.maxFallSpeed,swayX:s.swayX,swayY:s.swayY,swayZ:s.swayZ};
 }
 
 function cleanupStates(tick,c,seen){

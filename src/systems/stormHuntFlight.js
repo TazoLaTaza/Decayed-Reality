@@ -30,11 +30,11 @@ const LOOK_POINTS = [
 
 export const FLIGHT_STYLE_DEFAULTS = {
   motionStyleIntensity: 1,
-  verticalBreathAmp: 1.1,
-  horizontalSwayAmp: 0.42,
-  wobbleSpeed: 0.018,
-  randomOffsetStrength: 0.12,
-  randomOffsetLerp: 0.045,
+  verticalBreathAmp: 1.75,
+  horizontalSwayAmp: 0.72,
+  wobbleSpeed: 0.032,
+  randomOffsetStrength: 0.18,
+  randomOffsetLerp: 0.08,
 };
 
 export const TERRAIN_FLIGHT_DEFAULTS = {
@@ -318,21 +318,22 @@ function targetDistance(entity, opts) {
 export function sampleFlightOffsets(state, tick, style = FLIGHT_STYLE_DEFAULTS) {
   const s = {
     motionStyleIntensity: clamp(num(style.motionStyleIntensity, 1), 0.1, 4),
-    verticalBreathAmp: clamp(num(style.verticalBreathAmp, 1.1), 0, 12),
-    horizontalSwayAmp: clamp(num(style.horizontalSwayAmp, 0.42), 0, 4),
-    wobbleSpeed: clamp(num(style.wobbleSpeed, 0.018), 0.001, 0.2),
-    randomOffsetStrength: clamp(num(style.randomOffsetStrength, 0.12), 0, 3),
-    randomOffsetLerp: clamp(num(style.randomOffsetLerp, 0.045), 0.002, 1),
+    verticalBreathAmp: clamp(num(style.verticalBreathAmp, 1.75), 0, 16),
+    horizontalSwayAmp: clamp(num(style.horizontalSwayAmp, 0.72), 0, 6),
+    wobbleSpeed: clamp(num(style.wobbleSpeed, 0.032), 0.001, 0.25),
+    randomOffsetStrength: clamp(num(style.randomOffsetStrength, 0.18), 0, 5),
+    randomOffsetLerp: clamp(num(style.randomOffsetLerp, 0.08), 0.002, 1),
   };
-  const t = tick * s.wobbleSpeed;
+  const wobble = 1 + Math.sin(tick * 0.013 + (state.seedA ?? state.flight?.seed ?? 0.37) * TAU) * 0.18 + Math.sin(tick * 0.007 + (state.seedB ?? state.flight?.seed ?? 0.71) * TAU) * 0.08;
+  const t = tick * s.wobbleSpeed * wobble;
   const phaseA = (state.seedA ?? state.flight?.seed ?? 0.37) * TAU;
   const phaseB = (state.seedB ?? state.flight?.seed ?? 0.71) * TAU;
   const intensity = s.motionStyleIntensity;
-  const vertical = Math.sin(t + phaseA) * s.verticalBreathAmp * intensity;
-  const swayX = Math.cos(t * 0.86 + phaseA * 0.7) * s.horizontalSwayAmp * intensity;
-  const swayZ = Math.sin(t * 0.78 + phaseB * 0.8) * s.horizontalSwayAmp * intensity;
-  const targetRX = Math.sin(t * 0.43 + phaseB * 0.5) * s.randomOffsetStrength * intensity;
-  const targetRZ = Math.cos(t * 0.39 + phaseA * 0.5) * s.randomOffsetStrength * intensity;
+  const vertical = (Math.sin(t + phaseA) * 0.7 + Math.sin(t * 2.21 + phaseB) * 0.3) * s.verticalBreathAmp * intensity;
+  const swayX = (Math.cos(t * 0.93 + phaseA * 0.7) * 0.6 + Math.sin(t * 2.07 + phaseB * 0.35) * 0.4) * s.horizontalSwayAmp * intensity;
+  const swayZ = (Math.sin(t * 0.87 + phaseB * 0.8) * 0.58 + Math.cos(t * 1.89 + phaseA * 0.42) * 0.42) * s.horizontalSwayAmp * intensity;
+  const targetRX = Math.sin(t * 0.61 + phaseB * 0.5) * s.randomOffsetStrength * intensity;
+  const targetRZ = Math.cos(t * 0.57 + phaseA * 0.5) * s.randomOffsetStrength * intensity;
   state.randOffsetX = (state.randOffsetX ?? 0) + (targetRX - (state.randOffsetX ?? 0)) * s.randomOffsetLerp;
   state.randOffsetZ = (state.randOffsetZ ?? 0) + (targetRZ - (state.randOffsetZ ?? 0)) * s.randomOffsetLerp;
   return { vertical, swayX, swayZ, randomX: state.randOffsetX ?? 0, randomZ: state.randOffsetZ ?? 0 };
