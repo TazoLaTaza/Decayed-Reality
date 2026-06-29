@@ -18,13 +18,14 @@ const DEF={
   idleSwayAmplitude:18.12,
   idleSwayVerticalAmplitude:22.08,
   idleSwayPeriodTicks:32,
+  minClearance:4,
   desiredClearance:13,
   desiredClearanceHuge:19,
   desiredClearanceDevour:23,
   desiredClearanceCommanded:16,
   liftStrength:0.028,
   dropStrength:0.024,
-  nearGroundLift:0.08,
+  nearGroundLift:0.12,
   nearGroundThreshold:8,
   lowCeilingLift:0.03,
   lowCeilingThreshold:6,
@@ -42,7 +43,7 @@ const DEF={
 };
 
 const MAX_SCAN_RADIUS=12;
-const LIQUID_OR_AIR=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava"]);
+const LIQUID_OR_AIR=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air" ]);
 const OFFSETS=[];
 for(let dx=-MAX_SCAN_RADIUS;dx<=MAX_SCAN_RADIUS;dx++)for(let dz=-MAX_SCAN_RADIUS;dz<=MAX_SCAN_RADIUS;dz++){const r2=dx*dx+dz*dz;if(r2<=MAX_SCAN_RADIUS*MAX_SCAN_RADIUS)OFFSETS.push({dx,dz,r2});}
 OFFSETS.sort((a,b)=>a.r2-b.r2);
@@ -79,6 +80,7 @@ function readCfg(){
     idleSwayAmplitude:cfgNum(["flight.idle_sway_amplitude","flight.idle_sway_amp"],DEF.idleSwayAmplitude),
     idleSwayVerticalAmplitude:cfgNum(["flight.idle_sway_vertical_amplitude","flight.idle_sway_vertical_amp"],DEF.idleSwayVerticalAmplitude),
     idleSwayPeriodTicks:clamp(cfgInt(["flight.idle_sway_period_ticks"],DEF.idleSwayPeriodTicks),40,1200),
+    minClearance:cfgNum(["flight.min_clearance"],DEF.minClearance),
     desiredClearance:cfgNum(["flight.desired_clearance"],DEF.desiredClearance),
     desiredClearanceHuge:cfgNum(["flight.desired_clearance_huge"],DEF.desiredClearanceHuge),
     desiredClearanceDevour:cfgNum(["flight.desired_clearance_devour"],DEF.desiredClearanceDevour),
@@ -291,7 +293,7 @@ function applyFlight(e,s,c,tick){
   const phase=detectPhase(e);
   const aiMul=getActionMul(e,c);
   const clearanceBase=getClearanceByPhase(phase,c);
-  const targetClearance=clearanceBase*aiMul;
+  const targetClearance=Math.max(c.minClearance,clearanceBase*aiMul);
   s.clearance=loc.y-s.groundY;
 
   const omega=(Math.PI*2)/c.hoverPeriodTicks;
