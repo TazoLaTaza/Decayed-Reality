@@ -1,6 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { StormAI } from "../systems/stormAI.js";
+import { STORM_MOTION_OWNER, claimStormMotionOwner } from "../systems/stormMotionOwnership.js";
 import { sbGet, sbSet, sbObj } from "../core/world.js";
 
 const O_SG="ws_sg",O_SV="ws_sv",O_PTS="ws_pts";
@@ -241,6 +242,7 @@ function findStormTarget(w){
 function v1Move(w){
   const c=CFG.V1,info=resolveCached(w,findStormTarget);
   if(!info) return;
+  if(!claimStormMotionOwner(w,STORM_MOTION_OWNER.COMMANDED,system.currentTick)) return;
   const target=info.entity,m=w.location,t=target.location;
   const rot=w.getRotation?.()??{x:0,y:0};
   const pitch=rot.x,curYaw=rot.y;

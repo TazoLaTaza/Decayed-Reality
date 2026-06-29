@@ -1,7 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { cache } from "./cache.js";
 import { Config } from "../customComponents/config.js";
-import { isCommandedWitherBody, isMainStormBody, isSideStormBody } from "./stormMotionOwnership.js";
+import { STORM_MOTION_OWNER, claimStormMotionOwner, isCommandedWitherBody, isMainStormBody, isSideStormBody } from "./stormMotionOwnership.js";
 
 const DEF={
   enabled:true,
@@ -37,6 +37,11 @@ const DEF={
   maxFallSpeed:0.115,
   impulseDamping:0.36,
   minDelta:0.08,
+  idleTeleportEvery:4,
+  idleVerticalStep:0.026,
+  idleHorizontalStep:0.018,
+  idleWobbleStep:0.012,
+  idleLerp:0.18,
   emergencyTeleportEnabled:false,
   emergencyTeleportDelta:22,
   emergencyTeleportCooldown:80
@@ -99,6 +104,11 @@ function readCfg(){
     maxFallSpeed:asNum(Config.get("flight.max_fall_speed",DEF.maxFallSpeed),DEF.maxFallSpeed),
     impulseDamping:clamp(asNum(Config.get("flight.impulse_damping",DEF.impulseDamping),DEF.impulseDamping),0.02,0.95),
     minDelta:asNum(Config.get("flight.min_delta",DEF.minDelta),DEF.minDelta),
+    idleTeleportEvery:clamp(asInt(Config.get("flight.idle_teleport_every",DEF.idleTeleportEvery),DEF.idleTeleportEvery),2,20),
+    idleVerticalStep:clamp(asNum(Config.get("flight.idle_vertical_step",DEF.idleVerticalStep),DEF.idleVerticalStep),0,0.16),
+    idleHorizontalStep:clamp(asNum(Config.get("flight.idle_horizontal_step",DEF.idleHorizontalStep),DEF.idleHorizontalStep),0,0.12),
+    idleWobbleStep:clamp(asNum(Config.get("flight.idle_wobble_step",DEF.idleWobbleStep),DEF.idleWobbleStep),0,0.08),
+    idleLerp:clamp(asNum(Config.get("flight.idle_lerp",DEF.idleLerp),DEF.idleLerp),0.02,0.8),
     emergencyTeleportEnabled:Config.get("flight.emergency_teleport.enabled",DEF.emergencyTeleportEnabled)!==false,
     emergencyTeleportDelta:asNum(Config.get("flight.emergency_teleport.delta",DEF.emergencyTeleportDelta),DEF.emergencyTeleportDelta),
     emergencyTeleportCooldown:clamp(asInt(Config.get("flight.emergency_teleport.cooldown",DEF.emergencyTeleportCooldown),DEF.emergencyTeleportCooldown),10,600)
@@ -159,6 +169,9 @@ function getState(e,tick){
     swayX:0,
     swayY:0,
     swayZ:0,
+    idleX:0,
+    idleY:0,
+    idleZ:0,
     wobbleA:hash01(`${e.id}_wobbleA`)*TAU,
     wobbleB:hash01(`${e.id}_wobbleB`)*TAU,
   };
@@ -176,6 +189,10 @@ function detectPhase(e){
   if(skin===3||variant>=16||hasTag(e,"devour")||hasTag(e,"devour_storm")) return "devour";
   if((skin===1&&variant>=10)||hasTag(e,"huge")||hasTag(e,"huge_storm")) return "huge";
   return "normal";
+}
+
+function variantOf(e){
+  try{return e.getComponent("minecraft:variant")?.value??0;}catch{return 0;}
 }
 
 function isWitherStormBody(e){
@@ -330,7 +347,31 @@ function applyFlight(e,s,c,tick){
   s.swayY=lerp(s.swayY,swayY,0.09);
   s.swayZ=lerp(s.swayZ,swayZ,0.09);
   s.debug={groundY:s.groundY,targetY:s.targetY,clearance:s.clearance,actualClearance:s.clearance,phase,profile:"sampled",aiMul,emergency:false,sampled:true};
+  applyIdleTeleport(e,s,c,tick,phase);
   return {groundY:s.groundY,targetY:s.targetY,clearance:s.clearance,actualClearance:s.clearance,phase,profile:"sampled",aiMul,emergency:false,climbSpeed:c.maxClimbSpeed,fallSpeed:c.maxFallSpeed,swayX:s.swayX,swayY:s.swayY,swayZ:s.swayZ};
+}
+
+function applyIdleTeleport(e,s,c,tick,phase){
+  if(tick%c.idleTeleportEvery!==0) return;
+  if(!claimStormMotionOwner(e,STORM_MOTION_OWNER.DYNAMIC,tick)) return;
+  const loc=e.location,rot=e.getRotation?.()??{x:0,y:0};
+  const variant=variantOf(e);
+  const horizontal=e.typeId==="minecraft:ender_dragon"&&variant>=10&&variant<16;
+  const big=phase==="huge"?1.18:phase==="devour"?1.35:phase==="commanded"?0.72:1;
+  const t=tick+s.phaseOffset;
+  const yWave=Math.sin(t*0.018+s.wobbleA)*0.62+Math.sin(t*0.007+s.wobbleB)*0.38;
+  const xWave=horizontal?(Math.sin(t*0.011+s.wobbleB)*0.7+Math.cos(t*0.004+s.wobbleA)*0.3):0;
+  const zWave=horizontal?(Math.cos(t*0.01+s.wobbleA)*0.64+Math.sin(t*0.005+s.wobbleB)*0.36):0;
+  const wobX=(Math.sin(t*0.043+s.wobbleA)*0.5+Math.sin(t*0.019+s.wobbleB)*0.5)*c.idleWobbleStep;
+  const wobZ=(Math.cos(t*0.039+s.wobbleB)*0.5+Math.cos(t*0.017+s.wobbleA)*0.5)*c.idleWobbleStep;
+  const targetX=(xWave*c.idleHorizontalStep+wobX)*big;
+  const targetY=yWave*c.idleVerticalStep*big;
+  const targetZ=(zWave*c.idleHorizontalStep+wobZ)*big;
+  s.idleX=lerp(s.idleX,targetX,c.idleLerp);
+  s.idleY=lerp(s.idleY,targetY,c.idleLerp);
+  s.idleZ=lerp(s.idleZ,targetZ,c.idleLerp);
+  if(Math.abs(s.idleX)+Math.abs(s.idleY)+Math.abs(s.idleZ)<0.001) return;
+  try{e.teleport({x:loc.x+s.idleX,y:loc.y+s.idleY,z:loc.z+s.idleZ},{rotation:{x:rot.x,y:rot.y},keepVelocity:false,checkForBlocks:false});}catch{}
 }
 
 function cleanupStates(tick,c,seen){

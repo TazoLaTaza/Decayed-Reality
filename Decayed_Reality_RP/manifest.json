@@ -30,7 +30,7 @@
 			21,
 			80
 		],
-		"uuid": "dcadee6d-f4eb-47d8-83ac-9aad5ad5de2f",
+		"uuid": "87e131a3-a3b1-42b3-938a-53d93b0dc159",
 		"version": [
 			2,
 			5,
@@ -73,7 +73,7 @@
       ],
 	"dependencies": [
 		{
-			"uuid": "d9c8e5b0-1a2b-4c3d-9e4f-5a6b7c8d9e0f",
+			"uuid": "514bf7b1-01e4-49ca-af26-84fe1426a72c",
 			"version": [
 				2,
 				5,

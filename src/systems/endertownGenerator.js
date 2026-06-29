@@ -1,117 +1,203 @@
-import { system, world } from "@minecraft/server";
-import { overworld as getOverworld } from "../core/world.js";
+import { StructureAnimationMode, StructureRotation, system, world } from "@minecraft/server";
+import { MessageFormData } from "@minecraft/server-ui";
 
-// =============================================================================
-// Endertown Instant Generation System
-// Uses system.runJob() generator pattern (same as Gaia Dimension / Twilight Forest)
-// Replaces the old sequential ticking-area pipeline with direct structure placement.
-// =============================================================================
+const GENERATED_PROP="endertown_generated";
+const BASE_Y=45;
+const ANIMATION_SECONDS=2;
+const ANIMATION_TICKS=ANIMATION_SECONDS*20;
+const LAUNCH_INTERVAL_TICKS=16;
+const ENTRANCE={x:238,y:65,z:-290};
 
-const BASE = { x: 0, y: 45, z: 0 };
-const TP_POS = { x: 238, y: 65, z: -290 };
-const ROTATION = "270_degrees";
+const X_OFFSETS=[0,64,128,192,256,320];
+const Z_OFFSETS=[0,-64,-128,-192,-256,-294];
+const COLS=["a","b","c","d","e","f"];
 
-// Pre-calculated structure grid: 6 rows × 6 columns = 36 pieces
-const X_OFFSETS = [0, 64, 128, 192, 256, 320];
-const Z_OFFSETS = [0, -64, -128, -192, -256, -294];
-const COLS = ["a", "b", "c", "d", "e", "f"];
+const STRUCTURE_GRID=[];
 
-const STRUCTURE_GRID = [];
-for (let row = 0; row < 6; row++) {
-  for (let col = 0; col < 6; col++) {
+for(let xIndex=0;xIndex<X_OFFSETS.length;xIndex++){
+  for(let zIndex=0;zIndex<COLS.length;zIndex++){
     STRUCTURE_GRID.push({
-      name: `mystructure:endertown${row + 1}${COLS[col]}`,
-      x: BASE.x + X_OFFSETS[row],
-      y: BASE.y,
-      z: BASE.z + Z_OFFSETS[col],
+      id:`mystructure:endertown${xIndex+1}${COLS[zIndex]}`,
+      location:{
+        x:X_OFFSETS[xIndex],
+        y:BASE_Y,
+        z:Z_OFFSETS[zIndex]
+      }
     });
   }
 }
 
-// =============================================================================
-// State
-// =============================================================================
-function isGenerated() {
-  return world.getDynamicProperty("endertown_generated") === true;
-}
+let generating=false;
+let index=0;
+let activeDimension;
 
-function markGenerated() {
-  world.setDynamicProperty("endertown_generated", true);
-}
+const players=()=>{try{return world.getAllPlayers()}catch{return[]}};
 
-// =============================================================================
-// Generator: places all 36 structure pieces, yielding between each
-// =============================================================================
-function* placeAllStructures(dimension) {
-  for (const piece of STRUCTURE_GRID) {
-    try {
-      world.structureManager.place(
-        piece.name,
-        dimension,
-        { x: piece.x, y: piece.y, z: piece.z },
-        {
-          rotation: ROTATION,
-          includeEntities: true,
-          waterlogged: false,
-        }
-      );
-    } catch (e) {
-      // Fallback to runCommand if structureManager fails
-      try {
-        dimension.runCommand(
-          `structure load ${piece.name.replace("mystructure:", "")} ${piece.x} ${piece.y} ${piece.z} ${ROTATION}`
-        );
-      } catch (e2) {
-        console.warn(`[Endertown] Failed to place ${piece.name}: ${e2}`);
+const sendAll=message=>{
+  for(const player of players()){
+    try{player.sendMessage(message)}catch{}
+  }
+};
+
+const reset=()=>{
+  generating=false;
+  index=0;
+  activeDimension=undefined;
+};
+
+const fail=(message,detail)=>{
+  reset();
+  if(detail)console.error(`[Endertown] ${detail}`);
+  sendAll(message);
+};
+
+const validateStructures=()=>{
+  try{
+    const ids=new Set(world.structureManager.getPackStructureIds());
+    const missing=STRUCTURE_GRID.filter(piece=>!ids.has(piece.id));
+
+    for(const piece of missing){
+      console.error(`[Endertown] Missing required structure: ${piece.id}`);
+    }
+
+    return missing;
+  }catch(error){
+    console.error(`[Endertown] Could not validate structures: ${error}`);
+    return null;
+  }
+};
+
+const showTeleportPrompt=(player,dimension)=>{
+  const form=new MessageFormData()
+    .title("§5Endertown")
+    .body("§fEndertown has been generated.\n\n§7Would you like to teleport to the entrance?")
+    .button1("Stay here")
+    .button2("§aTeleport");
+
+  try{
+    form.show(player).then(result=>{
+      if(result.canceled||result.selection!==1)return;
+
+      try{
+        if(!player.isValid)return;
+
+        player.teleport(ENTRANCE,{
+          dimension,
+          keepVelocity:false,
+          checkForBlocks:false
+        });
+      }catch(error){
+        console.error(`[Endertown] Teleport failed for ${player.name}: ${error}`);
       }
-    }
-    yield; // yield after each piece — engine spreads work across ticks
+    }).catch(error=>{
+      console.warn(`[Endertown] Teleport prompt failed for ${player.name}: ${error}`);
+    });
+  }catch(error){
+    console.warn(`[Endertown] Could not open teleport prompt for ${player.name}: ${error}`);
   }
-}
+};
 
-// =============================================================================
-// Main generator: orchestrates placement + post-gen cleanup
-// =============================================================================
-function* generateEndertown(dimension) {
-  console.info("[Endertown] Starting instant generation via runJob...");
+const complete=()=>{
+  if(!generating)return;
 
-  // Notify players
-  for (const player of world.getPlayers()) {
-    player.sendMessage("§5[Endertown]§f Generating... This will be quick!");
-  }
-  yield;
+  const dimension=activeDimension;
 
-  // Place all 36 structure pieces
-  yield* placeAllStructures(dimension);
-
-  // Mark as complete
-  markGenerated();
-
-  // Small delay before teleport to let structures settle
-  yield;
-  yield;
-
-  // Teleport players
-  for (const player of world.getPlayers()) {
-    try {
-      player.teleport(TP_POS, { dimension });
-      player.sendMessage("§5[Endertown]§a Generation complete! Welcome to Endertown.");
-    } catch (e) {
-      console.warn(`[Endertown] Failed to teleport ${player.name}: ${e}`);
-    }
+  try{
+    world.setDynamicProperty(GENERATED_PROP,true);
+  }catch(error){
+    fail(
+      "§5[Endertown] §cGeneration failed. Check the server log.",
+      `Could not save generated state: ${error}`
+    );
+    return;
   }
 
-  console.info("[Endertown] All 36 structure pieces placed successfully.");
-}
+  reset();
 
-// =============================================================================
-// Public entry point
-// =============================================================================
-let generating = false;
+  console.info("[Endertown] Generation completed successfully: 36/36 structures.");
+  sendAll("§5[Endertown] §aEndertown generated successfully! §7(36/36 sections placed)");
 
-export function tryGenerateEndertown(dimension) {
-  if (isGenerated() || generating) return;
-  generating = true;
+  system.run(()=>{
+    for(const player of players())showTeleportPrompt(player,dimension);
+  });
+};
 
-  system.runJob(generateEndertown(dimension ?? getOverworld()));
+const placeNext=()=>{
+  if(!generating)return;
+
+  const piece=STRUCTURE_GRID[index];
+
+  if(!piece||!activeDimension){
+    fail(
+      "§5[Endertown] §cGeneration failed. Check the server log.",
+      "Generation state became invalid."
+    );
+    return;
+  }
+
+  try{
+    world.structureManager.place(piece.id,activeDimension,piece.location,{
+      rotation:StructureRotation.Rotate270,
+      includeEntities:true,
+      waterlogged:false,
+      animationMode:StructureAnimationMode.Blocks,
+      animationSeconds:ANIMATION_SECONDS
+    });
+  }catch(error){
+    fail(
+      "§5[Endertown] §cGeneration failed. Check the server log.",
+      `Failed ${piece.id} at (${piece.location.x}, ${piece.location.y}, ${piece.location.z}): ${error}`
+    );
+    return;
+  }
+
+  index++;
+
+  if(index<STRUCTURE_GRID.length){
+    system.runTimeout(placeNext,LAUNCH_INTERVAL_TICKS);
+    return;
+  }
+
+  system.runTimeout(complete,ANIMATION_TICKS);
+};
+
+export function tryGenerateEndertown(dimension){
+  if(generating)return;
+
+  try{
+    if(world.getDynamicProperty(GENERATED_PROP)===true)return;
+  }catch(error){
+    fail(
+      "§5[Endertown] §cGeneration failed. Check the server log.",
+      `Could not read generated state: ${error}`
+    );
+    return;
+  }
+
+  if(!dimension||dimension.id!=="minecraft:overworld"){
+    fail(
+      "§5[Endertown] §cGeneration failed: Overworld unavailable.",
+      "No valid Overworld dimension was supplied."
+    );
+    return;
+  }
+
+  const missing=validateStructures();
+
+  if(missing===null){
+    fail("§5[Endertown] §cCould not inspect pack structures.");
+    return;
+  }
+
+  if(missing.length){
+    sendAll(`§5[Endertown] §cGeneration failed: ${missing.length}/36 structures are missing.`);
+    return;
+  }
+
+  generating=true;
+  index=0;
+  activeDimension=dimension;
+
+  console.info("[Endertown] Starting 30-second animated generation.");
+  system.run(placeNext);
 }

@@ -161,6 +161,13 @@ const YAW_STYLE = {
   yawJitterFrequency: 0.006,
 };
 
+const IDLE_DRIFT_STYLE = {
+  verticalStep: 0.026,
+  horizontalStep: 0.018,
+  wobbleStep: 0.012,
+  lerp: 0.18,
+};
+
 const stormStates = new Map();
 const playerStates = new Map();
 const scentPools = new Map();
@@ -273,6 +280,14 @@ function hasTag(entity, tag) {
 function getSkinId(entity) {
   try {
     return entity.getComponent("minecraft:skin_id")?.value ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+function getVariant(entity) {
+  try {
+    return entity.getComponent("minecraft:variant")?.value ?? 0;
   } catch {
     return 0;
   }
@@ -653,6 +668,9 @@ function getStormState(dragon) {
     motionX: 0,
     motionY: 0,
     motionZ: 0,
+    idleX: 0,
+    idleY: 0,
+    idleZ: 0,
     motionOwner: "",
     randOffsetX: 0,
     randOffsetZ: 0,
@@ -734,6 +752,24 @@ function computeOrganicVector(dragon, state, tick) {
   const waveX2 = Math.sin(t * 1.8 + state.seedB * Math.PI * 2) * 0.35;
   const waveZ2 = Math.cos(t * 2.2 + state.seedA * Math.PI * 2) * 0.35;
   return normalize2(waveX + waveX2, waveZ + waveZ2);
+}
+
+function sampleIdleDrift(dragon, state, tick, phase = "normal") {
+  const s = IDLE_DRIFT_STYLE;
+  const variant = getVariant(dragon);
+  const horizontal = variant >= 10 && variant < 16;
+  const big = phase === "devour" ? 1.35 : phase === "huge" ? 1.18 : phase === "commanded" ? 0.72 : 1;
+  const phaseA = state.seedA * Math.PI * 2;
+  const phaseB = state.seedB * Math.PI * 2;
+  const yWave = Math.sin(tick * 0.018 + phaseA) * 0.62 + Math.sin(tick * 0.007 + phaseB) * 0.38;
+  const xWave = horizontal ? Math.sin(tick * 0.011 + phaseB) * 0.7 + Math.cos(tick * 0.004 + phaseA) * 0.3 : 0;
+  const zWave = horizontal ? Math.cos(tick * 0.01 + phaseA) * 0.64 + Math.sin(tick * 0.005 + phaseB) * 0.36 : 0;
+  const wobX = (Math.sin(tick * 0.043 + phaseA) * 0.5 + Math.sin(tick * 0.019 + phaseB) * 0.5) * s.wobbleStep;
+  const wobZ = (Math.cos(tick * 0.039 + phaseB) * 0.5 + Math.cos(tick * 0.017 + phaseA) * 0.5) * s.wobbleStep;
+  state.idleX = lerp(state.idleX, (xWave * s.horizontalStep + wobX) * big, s.lerp);
+  state.idleY = lerp(state.idleY, yWave * s.verticalStep * big, s.lerp);
+  state.idleZ = lerp(state.idleZ, (zWave * s.horizontalStep + wobZ) * big, s.lerp);
+  return { x: state.idleX, y: state.idleY, z: state.idleZ };
 }
 
 function nearestPlayerDistance(dragon) {
@@ -1492,11 +1528,12 @@ function applyMovement(dragon, state, dir, speed, desiredY, accel, turnSpeed) {
   }
   try {
     const nextY = terrainFlight?.teleportY !== null && terrainFlight?.teleportY !== undefined ? terrainFlight.teleportY : loc.y + state.motionY;
+    const idle = sampleIdleDrift(dragon, state, tick, terrainFlight?.phase ?? "normal");
     dragon.teleport(
       {
-        x: loc.x + state.motionX + (terrainFlight?.swayX ?? 0) * 0.04,
-        y: nextY,
-        z: loc.z + state.motionZ + (terrainFlight?.swayZ ?? 0) * 0.04,
+        x: loc.x + state.motionX + (terrainFlight?.swayX ?? 0) * 0.04 + idle.x,
+        y: nextY + idle.y,
+        z: loc.z + state.motionZ + (terrainFlight?.swayZ ?? 0) * 0.04 + idle.z,
       },
       { rotation: { x: rot.x, y: yaw }, keepVelocity: false }
     );
