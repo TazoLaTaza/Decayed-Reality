@@ -29,12 +29,8 @@
 							"post": [5, 41, 25.675],
 							"lerp_mode": "catmullrom"
 						},
-						"0.1667": {
-							"post": [5, 41, 18.95],
-							"lerp_mode": "catmullrom"
-						},
-						"0.5833": {
-							"post": [5, 41, 5.03],
+						"0.7917": {
+							"post": [5, 41, 10.72],
 							"lerp_mode": "catmullrom"
 						},
 						"8.375": {
@@ -6503,10 +6499,6 @@
 						"locator": "portal"
 					}
 				],
-				"4.0": {
-					"effect": "cool_effect",
-					"locator": "portal"
-				},
 				"6.3333": [
 					{
 						"effect": "obsidian_break",

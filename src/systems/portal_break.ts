@@ -8,8 +8,8 @@ import {
 const DP = "n:a39ff56c-3488-4ac6-b8c8-85f1eddbda2e";
 const PEBBLE_ID = "decayed:obsidian_pebbles";
 const PEBBLE_RADIUS = 6;
-const PEBBLE_CHANCE = 0.34;
-const PEBBLE_LIMIT = 26;
+const PEBBLE_CHANCE = 0.64;
+const PEBBLE_LIMIT = 16;
 const REPLACEABLE = new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:water", "minecraft:flowing_water"]);
 const SUPPORT_BLOCK_SKIP = new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:portal"]);
 const DIRS = ["north", "south", "east", "west"];
