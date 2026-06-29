@@ -4,51 +4,58 @@ import { Config } from "../customComponents/config.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner, isCommandedWitherBody, isMainStormBody, isSideStormBody } from "./stormMotionOwnership.js";
 
 const DEF={
-  enabled:true,
-  tickInterval:1,
-  terrainScanInterval:30,
-  configRefreshInterval:20,
-  fallbackRefreshInterval:40,
-  cleanupInterval:200,
-  groundScanRadius:5,
-  groundScanDepth:96,
-  hoverAmplitude:0.9,
-  hoverPeriodTicks:90,
-  sideSwayAmplitude:34.45,
-  idleSwayAmplitude:18.12,
-  idleSwayVerticalAmplitude:22.08,
-  idleSwayPeriodTicks:32,
-  minClearance:4,
-  desiredClearance:13,
-  desiredClearanceHuge:19,
-  desiredClearanceDevour:23,
-  desiredClearanceCommanded:16,
-  liftStrength:0.028,
-  dropStrength:0.024,
-  nearGroundLift:0.12,
-  nearGroundThreshold:8,
-  lowCeilingLift:0.03,
-  lowCeilingThreshold:6,
-  aiEnabled:true,
-  aiAggressiveMul:1.18,
-  aiDefensiveMul:0.82,
-  aiSiegeMul:1.06,
-  maxClimbSpeed:0.135,
-  maxFallSpeed:0.115,
-  impulseDamping:0.36,
-  minDelta:0.08,
-  idleTeleportEvery:4,
-  idleVerticalStep:0.026,
-  idleHorizontalStep:0.018,
-  idleWobbleStep:0.012,
-  idleLerp:0.18,
-  emergencyTeleportEnabled:false,
-  emergencyTeleportDelta:22,
-  emergencyTeleportCooldown:80
+  enabled:true, // Master switch for this secondary storm flight/drift helper.
+  tickInterval:2, // Runs this logic every N ticks; higher is cheaper but choppier.
+  terrainScanInterval:30, // How often ground height is re-sampled under the storm.
+  configRefreshInterval:20, // How often Config values are re-read.
+  fallbackRefreshInterval:40, // How often fallback entity discovery refreshes if cache is empty.
+  cleanupInterval:200, // How long stale per-entity state can sit before cleanup.
+  groundScanRadius:5, // Horizontal radius used to find the highest nearby ground.
+  groundScanDepth:16, // Blocks below the storm scanned for terrain.
+  hoverAmplitude:0.9, // Extra vertical breathing around the chosen clearance.
+  hoverPeriodTicks:90, // Time for one slow hover wave.
+
+  sideSwayAmplitude:0.45, // Side-body visual sway amount.
+  idleSwayAmplitude:0.12, // Stored horizontal idle sway used for debug/secondary motion.
+  idleSwayVerticalAmplitude:0.08, // Stored vertical idle sway used for debug/secondary motion.
+  idleSwayPeriodTicks:32, // Speed of the stored idle sway waves.
+
+  minClearance:4, // Lowest allowed target height above sampled terrain.
+  desiredClearance:13, // Normal storm target height above terrain.
+  desiredClearanceHuge:35, // Huge/destroyer storm target height above terrain.
+  desiredClearanceDevour:30, // Devour variant target height above terrain.
+  desiredClearanceCommanded:5, // Commanded wither target height above terrain.
+
+  liftStrength:0.014, // Upward correction toward terrain clearance
+  dropStrength:0.024, // Downward correction when the storm is too high.
+
+  nearGroundLift:0.06, // Extra lift when below the near-ground threshold.
+  nearGroundThreshold:8, // Clearance where near-ground lift begins.
+  lowCeilingLift:0.012, // Small lift bias when target height is far below current height.
+  lowCeilingThreshold:6, // Difference needed before low-ceiling lift applies.
+
+  aiEnabled:true, // Allows q_last_action to alter clearance.
+  aiAggressiveMul:1.18, // Clearance multiplier for aggressive AI action.
+  aiDefensiveMul:0.82, // Clearance multiplier for defensive AI action.
+  aiSiegeMul:1.06, // Clearance multiplier for siege AI action.
+
+  maxClimbSpeed:0.07, // Max upward terrain correction per tick.
+  maxFallSpeed:0.115, // Max downward terrain correction per tick.
+  impulseDamping:0.22, // Smoothing for vertical correction; lower feels heavier.
+  minDelta:0.08, // Minimum meaningful terrain delta/debug threshold.
+
+  idleTeleportEvery:1, // Applies idle teleport every N ticks; 1 is smoothest.
+  idleVerticalStep:0.03, // Up/down idle teleport amount; raise this to notice breathing more.
+  idleHorizontalStep:0.054, // Phase 5.2+ horizontal drift amount
+  idleWobbleStep:0.02, // Small random-feeling wobble added to idle drift.
+  idleLerp:0.5, // How quickly idle teleport reaches its wave target.
+  emergencyTeleportEnabled:false, // Reserved hard snap switch keep off for heavy motion.
+  emergencyTeleportDelta:22, // Reserved hard snap distance if emergency teleport is enabled.
+  emergencyTeleportCooldown:80 // Reserved cooldown between hard snaps.
 };
 
-const MAX_SCAN_RADIUS=12;
-const LIQUID_OR_AIR=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air" ]);
+const MAX_SCAN_RADIUS=6;
+const AIR_BLOCKS=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air" ]);
 const OFFSETS=[];
 for(let dx=-MAX_SCAN_RADIUS;dx<=MAX_SCAN_RADIUS;dx++)for(let dz=-MAX_SCAN_RADIUS;dz<=MAX_SCAN_RADIUS;dz++){const r2=dx*dx+dz*dz;if(r2<=MAX_SCAN_RADIUS*MAX_SCAN_RADIUS)OFFSETS.push({dx,dz,r2});}
 OFFSETS.sort((a,b)=>a.r2-b.r2);
@@ -104,8 +111,8 @@ function readCfg(){
     maxFallSpeed:asNum(Config.get("flight.max_fall_speed",DEF.maxFallSpeed),DEF.maxFallSpeed),
     impulseDamping:clamp(asNum(Config.get("flight.impulse_damping",DEF.impulseDamping),DEF.impulseDamping),0.02,0.95),
     minDelta:asNum(Config.get("flight.min_delta",DEF.minDelta),DEF.minDelta),
-    idleTeleportEvery:clamp(asInt(Config.get("flight.idle_teleport_every",DEF.idleTeleportEvery),DEF.idleTeleportEvery),2,20),
-    idleVerticalStep:clamp(asNum(Config.get("flight.idle_vertical_step",DEF.idleVerticalStep),DEF.idleVerticalStep),0,0.16),
+    idleTeleportEvery:clamp(asInt(Config.get("flight.idle_teleport_every",DEF.idleTeleportEvery),DEF.idleTeleportEvery),1,20),
+    idleVerticalStep:clamp(asNum(Config.get("flight.idle_vertical_step",DEF.idleVerticalStep),DEF.idleVerticalStep),0,1.2),
     idleHorizontalStep:clamp(asNum(Config.get("flight.idle_horizontal_step",DEF.idleHorizontalStep),DEF.idleHorizontalStep),0,0.12),
     idleWobbleStep:clamp(asNum(Config.get("flight.idle_wobble_step",DEF.idleWobbleStep),DEF.idleWobbleStep),0,0.08),
     idleLerp:clamp(asNum(Config.get("flight.idle_lerp",DEF.idleLerp),DEF.idleLerp),0.02,0.8),
@@ -147,7 +154,7 @@ function yawBasis(e){
 
 function isSolid(block){
   const id=block?.typeId;
-  return !!id&&!LIQUID_OR_AIR.has(id);
+  return !!id&&!AIR_BLOCKS.has(id);
 }
 
 function getState(e,tick){

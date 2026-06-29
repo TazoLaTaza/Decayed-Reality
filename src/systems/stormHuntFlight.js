@@ -1,12 +1,8 @@
 const TAU = Math.PI * 2;
-const AIR_OR_LIQUID = new Set([
+const PASSABLE_FOR_TERRAIN = new Set([
   "minecraft:air",
   "minecraft:cave_air",
-  "minecraft:void_air",
-  "minecraft:water",
-  "minecraft:flowing_water",
-  "minecraft:lava",
-  "minecraft:flowing_lava",
+  "minecraft:void_air"
 ]);
 
 const MAX_PATTERN_RADIUS = 18;
@@ -56,16 +52,16 @@ export const TERRAIN_FLIGHT_DEFAULTS = {
   scanDepth: 176,
   scanUp: 96,
   scanInterval: 6,
-  targetLerpRise: 0.18,
+  targetLerpRise: 0.1,
   targetLerpFall: 0.12,
   groundLerp: 0.28,
   hoverAmplitude: 0.85,
   hoverPeriod: 112,
   swayAmplitude: 0.32,
-  climbSpeed: 0.34,
+  climbSpeed: 0.16,
   fallSpeed: 0.24,
-  emergencyClearance: 14,
-  emergencyLiftSpeed: 0.86,
+  emergencyClearance: 10,
+  emergencyLiftSpeed: 0.28,
   emergencyTeleport: false,
   emergencyTeleportCooldown: 80,
 };
@@ -176,7 +172,7 @@ function mergeConfig(cfg = {}) {
 
 function solid(block) {
   const id = block?.typeId;
-  return !!id && !AIR_OR_LIQUID.has(id);
+  return !!id && !PASSABLE_FOR_TERRAIN.has(id);
 }
 
 function cacheKey(dim, x, z, top, depth) {

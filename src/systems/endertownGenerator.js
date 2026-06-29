@@ -11,7 +11,9 @@ const ENTRANCE={x:238,y:65,z:-290};
 const X_OFFSETS=[0,64,128,192,256,320];
 const Z_OFFSETS=[0,-64,-128,-192,-256,-294];
 const COLS=["a","b","c","d","e","f"];
-
+const FORM_DELAY_TICKS=60;
+const FORM_RETRY_TICKS=40;
+const FORM_MAX_RETRIES=5;
 const STRUCTURE_GRID=[];
 
 for(let xIndex=0;xIndex<X_OFFSETS.length;xIndex++){
@@ -67,20 +69,40 @@ const validateStructures=()=>{
   }
 };
 
-const showTeleportPrompt=(player,dimension)=>{
+const showTeleportPrompt=(player,dimension,retry=0)=>{
+  if(!player?.isValid)return;
+
   const form=new MessageFormData()
     .title("§5Endertown")
     .body("§fEndertown has been generated.\n\n§7Would you like to teleport to the entrance?")
-    .button1("Stay here")
+    .button1("§fStay here")
     .button2("§aTeleport");
 
   try{
     form.show(player).then(result=>{
-      if(result.canceled||result.selection!==1)return;
+      if(!player.isValid)return;
+
+      if(result.canceled||result.selection===undefined){
+        const reason=result.cancelationReason??"Unknown";
+
+        console.warn(
+          `[Endertown] Teleport form canceled for ${player.name}: ${reason} `+
+          `(attempt ${retry+1}/${FORM_MAX_RETRIES+1})`
+        );
+
+        if(reason==="UserBusy"&&retry<FORM_MAX_RETRIES){
+          system.runTimeout(
+            ()=>showTeleportPrompt(player,dimension,retry+1),
+            FORM_RETRY_TICKS
+          );
+        }
+
+        return;
+      }
+
+      if(result.selection!==1)return;
 
       try{
-        if(!player.isValid)return;
-
         player.teleport(ENTRANCE,{
           dimension,
           keepVelocity:false,
@@ -90,10 +112,10 @@ const showTeleportPrompt=(player,dimension)=>{
         console.error(`[Endertown] Teleport failed for ${player.name}: ${error}`);
       }
     }).catch(error=>{
-      console.warn(`[Endertown] Teleport prompt failed for ${player.name}: ${error}`);
+      console.error(`[Endertown] Teleport form failed for ${player.name}: ${error}`);
     });
   }catch(error){
-    console.warn(`[Endertown] Could not open teleport prompt for ${player.name}: ${error}`);
+    console.error(`[Endertown] Could not open teleport form for ${player.name}: ${error}`);
   }
 };
 
@@ -117,9 +139,11 @@ const complete=()=>{
   console.info("[Endertown] Generation completed successfully: 36/36 structures.");
   sendAll("§5[Endertown] §aEndertown generated successfully! §7(36/36 sections placed)");
 
-  system.run(()=>{
-    for(const player of players())showTeleportPrompt(player,dimension);
-  });
+system.runTimeout(()=>{
+  for(const player of players()){
+    showTeleportPrompt(player,dimension);
+  }
+},FORM_DELAY_TICKS);
 };
 
 const placeNext=()=>{

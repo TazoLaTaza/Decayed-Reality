@@ -103,8 +103,8 @@ const AMULET_ID = "decayed:amulet";
 
 const SPEED = {
   roam: 0.385,
-  sniff: 0.23,
-  chase: 0.272,
+  sniff: 0.17,
+  chase: 0.222,
   travel: 0.63,
   fixated: 0.32,
   lost: 0.39,
@@ -162,10 +162,10 @@ const YAW_STYLE = {
 };
 
 const IDLE_DRIFT_STYLE = {
-  verticalStep: 0.026,
-  horizontalStep: 0.018,
-  wobbleStep: 0.012,
-  lerp: 0.18,
+  verticalStep: 0.16,
+  horizontalStep: 0.034,
+  wobbleStep: 0.02,
+  lerp: 1.4,
 };
 
 const stormStates = new Map();
@@ -301,6 +301,10 @@ function isSpectator(player) {
   }
 }
 
+function isSpectatorPlayer(entity) {
+  return entity?.isValid && entity.typeId === "minecraft:player" && isSpectator(entity);
+}
+
 function isCreative(player) {
   try {
     return player.getGameMode?.() === "creative";
@@ -422,6 +426,17 @@ function enforceNodeBudget() {
   for (let i = 0; i < all.length - MAX_NODES_TOTAL; i++) removeIds.add(all[i].node.id);
   for (const [dimId, pool] of scentPools) {
     for (let i = pool.length - 1; i >= 0; i--) if (removeIds.has(pool[i].id)) pool.splice(i, 1);
+    if (!pool.length) scentPools.delete(dimId);
+  }
+}
+
+function removePlayerOwnedNodes(ids) {
+  if (!ids?.size) return;
+  for (const [dimId, pool] of scentPools) {
+    for (let i = pool.length - 1; i >= 0; i--) {
+      const n = pool[i];
+      if (ids.has(n.ownerId) || ids.has(n.entityId)) pool.splice(i, 1);
+    }
     if (!pool.length) scentPools.delete(dimId);
   }
 }
@@ -554,7 +569,7 @@ function reportNoiseDebug(dimension, location, amount, reason, player = null) {
 }
 
 function pushPlayerNoise(player, loc, amount, reason, opts = {}) {
-  if (!player?.isValid) return;
+  if (!player?.isValid || isSpectator(player)) return;
   const st = getPlayerState(player);
   const now = system.currentTick;
   st.noise = clamp(st.noise + amount, 0, 220);
@@ -633,8 +648,7 @@ function parseNoiseMessage(message) {
 
 function findPlayerById(id, dimId = "") {
   for (const player of livePlayers()) {
-    if (!player?.isValid || player.id !== id) continue;
-    if (dimId && player.dimension.id !== dimId) continue;
+    if (!isTargetablePlayer(player, dimId) || player.id !== id) continue;
     return player;
   }
   return null;
@@ -1106,12 +1120,12 @@ function resolveStormTarget(dragon, state) {
     state.nextTargetTick = now + Math.max(1, HUNT_RUNTIME.targetTimeout);
     return forcedTarget;
   }
-  if (state.target?.entity?.isValid && state.target.entity.typeId === "minecraft:player" && state.target.entity.dimension.id !== dragon.dimension.id) {
-    markLost(dragon, state, state.lastAnchor ?? state.target.anchor, state.target.entity.id, "nether_lost");
+  if (isSpectatorPlayer(state.target?.entity)) {
     state.target = null;
     state.nextTargetTick = 0;
   }
-  if (state.target?.entity?.isValid && state.target.entity.typeId === "minecraft:player" && isSpectator(state.target.entity)) {
+  if (state.target?.entity?.isValid && state.target.entity.typeId === "minecraft:player" && state.target.entity.dimension.id !== dragon.dimension.id) {
+    markLost(dragon, state, state.lastAnchor ?? state.target.anchor, state.target.entity.id, "nether_lost");
     state.target = null;
     state.nextTargetTick = 0;
   }
@@ -1147,6 +1161,15 @@ function resolveStormTarget(dragon, state) {
   if (target.entity?.isValid && target.entity.dimension.id !== dragon.dimension.id) {
     markLost(dragon, state, state.lastAnchor ?? target.anchor, target.entity.id, "nether_lost");
     target = resolveLostTarget(state);
+  }
+  if (isSpectatorPlayer(target?.entity)) {
+    state.amuletActive = false;
+    state.target = null;
+    state.targetNodeId = "";
+    state.targetWhy = "spectator_ignored";
+    state.targetNoise = 0;
+    state.nextTargetTick = now + Math.max(1, HUNT_RUNTIME.targetTimeout);
+    return null;
   }
   state.amuletActive = target?.kind === "amulet_item" || target?.kind === "amulet_player";
   state.netherLost = target.kind === "lost";
@@ -1936,8 +1959,13 @@ function updateStormMovement(dragon, state, target) {
 function samplePlayers() {
   const now = system.currentTick;
   const live = new Set();
+  const spectators = new Set();
   for (const player of livePlayers()) {
-    if (!player?.isValid || isSpectator(player)) continue;
+    if (!player?.isValid) continue;
+    if (isSpectator(player)) {
+      spectators.add(player.id);
+      continue;
+    }
     live.add(player.id);
     const st = getPlayerState(player);
     const loc = copyLoc(player.location);
@@ -2007,6 +2035,7 @@ function samplePlayers() {
     st.dimId = player.dimension.id;
     st.lastTick = now;
   }
+  removePlayerOwnedNodes(spectators);
   for (const id of playerStates.keys()) if (!live.has(id)) playerStates.delete(id);
 }
 
@@ -2165,6 +2194,7 @@ try {
       if (!loc) return;
       const owner = resolveOwner(ev.source);
       if (owner?.isValid && owner.typeId === "minecraft:player") {
+        if (isSpectator(owner)) return;
         pushPlayerNoise(owner, loc, NOISE_GAIN.explosion, "explosion", { ttl: 20 * 120, priority: 1.08 });
       } else {
         pushGlobalNoise(ev.dimension, loc, NOISE_GAIN.explosion, "explosion", { ttl: 20 * 120, priority: 1.08 });
@@ -2217,8 +2247,10 @@ try {
         deathStamp.set(dead.id, now);
         const killer = resolveOwner(ev.damageSource?.damagingEntity ?? ev.damageSource?.damagingProjectile ?? null);
         if (killer?.isValid && killer.typeId === "minecraft:player") {
+          if (isSpectator(killer)) return;
           pushPlayerNoise(killer, dead.location, dead.typeId === "minecraft:player" ? NOISE_GAIN.playerDeath : NOISE_GAIN.mobKill, dead.typeId === "minecraft:player" ? "player_kill" : "mob_kill", { ttl: 20 * 110, priority: 1.06 });
         }
+        if (isSpectatorPlayer(dead)) return;
         if (dead.typeId === "minecraft:player") {
           pushGlobalNoise(dead.dimension, dead.location, NOISE_GAIN.playerDeath, "player_death", { ttl: 20 * 120, priority: 1.1 });
         } else {
@@ -2234,6 +2266,7 @@ try {
     try {
       const hurt = ev.hurtEntity;
       if (!hurt?.isValid) return;
+      if (isSpectatorPlayer(hurt)) return;
       const health = hurt.getComponent?.("minecraft:health");
       if (!health || health.currentValue > 0) return;
       const now = system.currentTick;
@@ -2329,6 +2362,7 @@ try {
     if (id === "decayed:storm_noise_add") amount = Math.abs(amount);
     if (id === "decayed:storm_noise_sub") amount = -Math.abs(amount);
     if (ev.sourceEntity?.isValid) {
+      if (isSpectatorPlayer(ev.sourceEntity)) return;
       const owner = ev.sourceEntity.typeId === "minecraft:player" ? ev.sourceEntity : resolveOwner(ev.sourceEntity);
       if (amount > 0) {
         if (owner?.isValid && owner.typeId === "minecraft:player") {
