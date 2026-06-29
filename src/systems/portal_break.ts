@@ -10,7 +10,8 @@ const PEBBLE_ID = "decayed:obsidian_pebbles";
 const PEBBLE_RADIUS = 6;
 const PEBBLE_CHANCE = 0.64;
 const PEBBLE_LIMIT = 16;
-const REPLACEABLE = new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:water", "minecraft:flowing_water"]);
+const REPLACEABLE = new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air"]);
+const LIQUID_BLOCKS = new Set(["minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava"]);
 const SUPPORT_BLOCK_SKIP = new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:portal"]);
 const DIRS = ["north", "south", "east", "west"];
 
@@ -94,7 +95,7 @@ function scatterObsidianPebbles(dim: Dimension, center: Vector3) {
             for (let y = cy + 4; y >= cy - 5; y--) {
                 const base = dim.getBlock({ x, y, z }),
                     top = dim.getBlock({ x, y: y + 1, z });
-                if (!base || !top || SUPPORT_BLOCK_SKIP.has(base.typeId) || !REPLACEABLE.has(top.typeId)) continue;
+                if (!base || !top || SUPPORT_BLOCK_SKIP.has(base.typeId) || LIQUID_BLOCKS.has(base.typeId) || !REPLACEABLE.has(top.typeId)) continue;
                 try {
                     top.setPermutation(BlockPermutation.resolve(PEBBLE_ID, { "minecraft:cardinal_direction": DIRS[(Math.random() * DIRS.length) | 0] }));
                     placed++;

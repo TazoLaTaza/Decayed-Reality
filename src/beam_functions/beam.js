@@ -23,13 +23,15 @@ const IGNORED = new Set([
 
 // Soft-slow pull:
 const BEAM_PULL_SLOW_TAGS = ["no_suck_slow"];
-const BEAM_PULL_SLOW_TYPES = ["decayed:primed_formidibomb", "minecraft:player"];
-const BEAM_PULL_SLOW_FACTOR = 0.6;
+const BEAM_PULL_PLAYER_SLOW_FACTOR = 0.8;
+const BEAM_PULL_BOMB_SLOW_TYPES = ["decayed:primed_formidibomb"];
+const BEAM_PULL_BOMB_SLOW_FACTOR = 0.6;
 function beamEntitySlowFactor(ent) {
   if (!ent) return 1;
   try {
-    for (const t of BEAM_PULL_SLOW_TAGS) if (t && ent.hasTag?.(t)) return BEAM_PULL_SLOW_FACTOR;
-    for (const ty of BEAM_PULL_SLOW_TYPES) if (ty && ent.typeId === ty) return BEAM_PULL_SLOW_FACTOR;
+    if (ent.typeId === "minecraft:player") return BEAM_PULL_PLAYER_SLOW_FACTOR;
+    for (const t of BEAM_PULL_SLOW_TAGS) if (t && ent.hasTag?.(t)) return BEAM_PULL_PLAYER_SLOW_FACTOR;
+    for (const ty of BEAM_PULL_BOMB_SLOW_TYPES) if (ty && ent.typeId === ty) return BEAM_PULL_BOMB_SLOW_FACTOR;
   } catch {}
   return 1;
 }
@@ -47,6 +49,7 @@ SPHERE_OFFSETS.sort((a,b)=>a.d2-b.d2);
 // headId -> { pos, duration, offsetIndex }
 const targetedBlocks = new Map();
 const triggeredBeams = new Set();
+const tractorSoundCooldown = new Map();
 const beamActive=new Map(); // headId -> {e,until}
 function markBeamActive(h,tick){
   if(!h||!h.isValid) return;
@@ -63,6 +66,13 @@ function cleanupBeamActive(tick){
     try{ if(e?.isValid) e.removeTag("ws_beam_active"); }catch{}
     beamActive.delete(id);
   }
+}
+
+function canPlayTractorSound(player, tick){
+  const last = tractorSoundCooldown.get(player.id) ?? -99999;
+  if (tick - last < 40) return false;
+  tractorSoundCooldown.set(player.id, tick);
+  return true;
 }
 
 
@@ -416,6 +426,7 @@ system.runInterval(() => {
   if (tick % 200 === 0) {
     if (targetedBlocks.size > 512) targetedBlocks.clear();
     if (triggeredBeams.size > 512) triggeredBeams.clear();
+    for (const [id, last] of tractorSoundCooldown) if (tick - last > 200) tractorSoundCooldown.delete(id);
   }
 
   // --- GLOBAL VORTEX CHECK ---
@@ -809,6 +820,7 @@ system.runInterval(() => {
           if (!p || !p.isValid) continue;
           const pl = p.location, ddx = pl.x - beamLoc.x, ddy = pl.y - beamLoc.y, ddz = pl.z - beamLoc.z;
           if (ddx*ddx + ddy*ddy + ddz*ddz < cfg.soundRadiusSq) {
+            if (!canPlayTractorSound(p, tick)) continue;
             try { p.playSound("mob.wither_storm.tractor_beam.activate", { location: beamLoc, volume: 1, pitch: 1 }); } catch {}
           }
         }
