@@ -2,7 +2,7 @@ import { system, world, EntityDamageCause, BlockVolume } from "@minecraft/server
 import {
     Block,
     Dimension,
-    BlockPermutation, VanillaEntityIdentifier, Vector3
+    BlockPermutation, Vector3
 } from "@minecraft/server"
 
 const DP = "n:a39ff56c-3488-4ac6-b8c8-85f1eddbda2e";
@@ -47,7 +47,7 @@ system.runInterval(() => {
         const bL = d.getBlock(b) as Block
         const a = bL.permutation.getState("portal_axis"),
             t = d.spawnEntity(
-                "misc:tentacle_break_portal" as VanillaEntityIdentifier,
+                "misc:tentacle_break_portal",
                 a == "z"
                     ? { x: b.x - 1, y: b.y - 1, z: b.z + 0.5 }
                     : { x: b.x, y: b.y - 1, z: b.z + 1 }
