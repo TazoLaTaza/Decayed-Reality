@@ -562,7 +562,11 @@ function tick() {
         }
     }
 }
-
+world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+    if (entity.typeId != "minecraft:ender_dragon") return
+    if (entity.getComponent("minecraft:skin_id")?.value != 10) return
+    entity.nameTag = "Wither Storm Head"
+})
 function start() {
     if (run !== -1) return;
     run = system.runInterval(tick, 1);
