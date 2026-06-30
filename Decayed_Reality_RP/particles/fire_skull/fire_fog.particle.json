@@ -19,7 +19,13 @@
 		"events": {
 			"decayed:skull_smoke": {
 				"particle_effect": {
-					"effect": "decayed:skull_smoke",
+					"effect": "decayed:skull_smoke_fire",
+					"type": "emitter"
+				}
+			},
+			"decayed:fog_remains": {
+				"particle_effect": {
+					"effect": "decayed:fire_fog_remains",
 					"type": "emitter"
 				}
 			}
@@ -32,7 +38,7 @@
 				"active_time": 1
 			},
 			"minecraft:emitter_lifetime_events": {
-				"creation_event": "decayed:skull_smoke"
+				"creation_event": ["decayed:skull_smoke", "decayed:fog_remains"]
 			},
 			"minecraft:emitter_shape_disc": {
 				"offset": [0, 5, 0],

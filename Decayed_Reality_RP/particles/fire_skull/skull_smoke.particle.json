@@ -2,9 +2,9 @@
 	"format_version": "1.10.0",
 	"particle_effect": {
 		"description": {
-			"identifier": "decayed:skull_smoke",
+			"identifier": "decayed:skull_smoke_fire",
 			"basic_render_parameters": {
-				"material": "particles_alpha",
+				"material": "particles_blend",
 				"texture": "textures/particle/campfire_smoke"
 			}
 		},
@@ -19,15 +19,15 @@
 		"components": {
 			"minecraft:emitter_rate_steady": {
 				"spawn_rate": 2,
-				"max_particles": 25
+				"max_particles": 30
 			},
 			"minecraft:emitter_lifetime_once": {
-				"active_time": 25
+				"active_time": 45
 			},
 			"minecraft:emitter_shape_disc": {
 				"offset": [0, 1, 0],
-				"radius": 23,
-				"direction": ["math.random(-0.5,0.5)", "math.random(0.5,3.5)", "math.random(-0.5,0.5)"]
+				"radius": 20,
+				"direction": ["math.random(-0.5,0.5)", "math.random(2.5,5.5)", "math.random(-0.5,0.5)"]
 			},
 			"minecraft:particle_lifetime_expression": {
 				"max_lifetime": "math.random(10,12)"
@@ -38,7 +38,7 @@
 				"linear_drag_coefficient": "math.random(0.2,0.5)"
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["30*variable.emitter_random_2/3", "30*variable.emitter_random_2/3"],
+				"size": ["25*variable.emitter_random_2/3", "25*variable.emitter_random_2/3"],
 				"facing_camera_mode": "lookat_xyz",
 				"uv": {
 					"texture_width": 1,
@@ -54,12 +54,13 @@
 			},
 			"minecraft:particle_appearance_tinting": {
 				"color": {
-					"interpolant": "v.particle_age / v.particle_lifetime",
+					"interpolant": "(0.008*query.distance_from_camera) * (v.particle_age / v.particle_lifetime)",
 					"gradient": {
-						"0.0": "#FFFFC900",
-						"0.05": "#A3FF9400",
-						"0.3": "#52C31D1D",
-						"1.0": "#59383636"
+						"0.0": "#00FF4800",
+						"0.14": "#30FF8817",
+						"0.27": "#4DFE9708",
+						"0.68": "#40C31D1D",
+						"0.87": "#F5383636"
 					}
 				}
 			}

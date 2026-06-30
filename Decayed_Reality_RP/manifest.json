@@ -48,21 +48,24 @@
 			]
 		}
 	],
+	  "capabilities": [
+    "pbr"
+  ],
     "subpacks": [
         {
             "folder_name": "legacy",
             "name": "Legacy Style (2023)",
-            "memory_performance_tier": 0
+"memory_tier": 0
         },
 		{
             "folder_name": "story_mode",
             "name": "Story Mode Style",
-            "memory_performance_tier": 0
+"memory_tier": 0
         },
 		{
             "folder_name": "default",
             "name": "Default",
-            "memory_performance_tier": 0
+"memory_tier": 0
         }
     ],
     "settings": [
