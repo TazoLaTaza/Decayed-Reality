@@ -11,16 +11,17 @@
 		"components": {
 			"minecraft:emitter_local_space": {
 				"position": true,
-				"rotation": true
+				"rotation": false,
+				"velocity": true
 			},
 			"minecraft:emitter_rate_steady": {
 				"spawn_rate": 4,
 				"max_particles": 100
 			},
-			"minecraft:emitter_lifetime_looping": {
-				"active_time": 3.5
+			"minecraft:emitter_lifetime_once": {
+				"active_time": 8.5
 			},
-			"minecraft:emitter_shape_disc": {
+			"minecraft:emitter_shape_sphere": {
 				"radius": 2,
 				"direction": "outwards"
 			},
@@ -29,10 +30,12 @@
 			},
 			"minecraft:particle_initial_speed": 1,
 			"minecraft:particle_motion_dynamic": {
-				"linear_acceleration": ["math.random(1,-1)", "math.random(3,-1)", "math.random(1,-1)"]
+				"linear_acceleration": ["math.random(1,-1)", "math.random(3,-1)", "math.random(1,-1)"],
+				"linear_drag_coefficient": 1,
+				"rotation_acceleration": 1
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": ["0.5*variable.particle_random_2", "0.5*variable.particle_random_2"],
+				"size": ["0.3*variable.particle_random_2", "0.3*variable.particle_random_2"],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 16,

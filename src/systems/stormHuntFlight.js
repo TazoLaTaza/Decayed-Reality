@@ -34,7 +34,7 @@ export const FLIGHT_STYLE_DEFAULTS = {
 };
 
 export const TERRAIN_FLIGHT_DEFAULTS = {
-  minClearance: 21,
+  minClearance: 31,
   closeDistance: 70,
   midDistance: 280,
   farDistance: 1200,
@@ -46,7 +46,7 @@ export const TERRAIN_FLIGHT_DEFAULTS = {
   defensiveBonus: 7,
   aggressiveBonus: -2,
   commandedBonus: 4,
-  hugeBonus: 10,
+  hugeBonus: 30,
   devourBonus: 16,
   scanRadius: 7,
   scanDepth: 176,

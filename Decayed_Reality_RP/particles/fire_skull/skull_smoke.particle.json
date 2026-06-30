@@ -18,8 +18,8 @@
 		},
 		"components": {
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 2,
-				"max_particles": 30
+				"spawn_rate": 1,
+				"max_particles": 10
 			},
 			"minecraft:emitter_lifetime_once": {
 				"active_time": 45
@@ -57,10 +57,10 @@
 					"interpolant": "(0.008*query.distance_from_camera) * (v.particle_age / v.particle_lifetime)",
 					"gradient": {
 						"0.0": "#00FF4800",
-						"0.14": "#30FF8817",
+						"0.14": "#30FFE517",
 						"0.27": "#4DFE9708",
-						"0.68": "#40C31D1D",
-						"0.87": "#F5383636"
+						"0.48": "#40C31D1D",
+						"0.8": "#F5383636"
 					}
 				}
 			}

@@ -7,19 +7,19 @@ const TAU = Math.PI * 2;
 const SEATS = {
     destroyer: [
         /*0 CENTER*/
-        [-1.2, -1.5, 16.0],
+        [-2.2, -1.5, 15.0],
         /*1 LEFT  */
-        [-15.0, 5.5, 16.5],
+        [-15.0, 5.5, 14.5],
         /*2 RIGHT */
-        [8.0, 5.5, 24.0],
+        [8.0, 5.5, 22.0],
     ],
     huge_destroyer: [
         /*0 CENTER*/
         [-1.2, -0.5, 14.0],
         /*1 LEFT  */
-        [-14.0, 6.0, 13.5],
+        [-14.0, 6.0,  13.5],
         /*2 RIGHT */
-        [9.0, 6.5, 15.0],
+        [9.0, 6.5, 20.0],
     ],
     devour: [
         /*0 CENTER*/
@@ -63,12 +63,19 @@ const CFG = {
 
     ROT_SMOOTH: 0.25,
 
-    POS_SMOOTH_MAIN: 0.22,
-    POS_SMOOTH_SIDE: 0.18,
+    // Position interpolation stays smooth, but no longer visibly trails the body.
+    POS_SMOOTH_MAIN: 0.52,
+    POS_SMOOTH_SIDE: 0.48,
+    POS_TURN_BOOST: 0.018,
+    POS_MAX_MAIN: 0.84,
+    POS_MAX_SIDE: 0.80,
     POS_EPS_D2: 0.0002,
 
-    CARRIER_ROT_SMOOTH_MAIN: 0.35,
-    CARRIER_ROT_SMOOTH_SIDE: 0.10,
+    // The seat transform must track the body more tightly than the head idle motion.
+    CARRIER_ROT_SMOOTH_MAIN: 0.68,
+    CARRIER_ROT_SMOOTH_SIDE: 0.62,
+    CARRIER_ROT_CATCHUP: 0.018,
+    CARRIER_ROT_MAX: 0.92,
 };
 
 const headToStorm = new Map(),
@@ -420,23 +427,38 @@ function smoothCarrierRot(sid, rot, side) {
     if (!st) {
         st = {
             x: rot.x,
-            y: rot.y
+            y: rot.y,
+            turn: 0
         };
         carrierRot.set(sid, st);
         return st;
     }
 
-    const sm = side ?
+    const base = side ?
         CFG.CARRIER_ROT_SMOOTH_SIDE :
         CFG.CARRIER_ROT_SMOOTH_MAIN;
 
+    // Catch large body turns nearly immediately, while retaining interpolation
+    // during slow flight and idle motion.
+    const turn = Math.max(
+        Math.abs(wrap180(rot.y - st.y)),
+        Math.abs(rot.x - st.x)
+    );
+
+    const sm = clamp(
+        base + turn * CFG.CARRIER_ROT_CATCHUP,
+        base,
+        CFG.CARRIER_ROT_MAX
+    );
+
     st.y = lerpAng(st.y, rot.y, sm);
     st.x = lerp(st.x, rot.x, sm);
+    st.turn = turn;
 
     return st;
 }
 
-function smoothPos(hid, tgt, side) {
+function smoothPos(hid, tgt, side, turn = 0) {
     let st = posState.get(hid);
 
     if (!st) {
@@ -468,18 +490,23 @@ function smoothPos(hid, tgt, side) {
     }
 
     const dist = Math.sqrt(dd);
+    const base = side ?
+        CFG.POS_SMOOTH_SIDE :
+        CFG.POS_SMOOTH_MAIN;
 
-    const t = side ?
-        clamp(
-            CFG.POS_SMOOTH_SIDE + Math.min(dist * 0.012, 0.16),
-            CFG.POS_SMOOTH_SIDE,
-            0.34
-        ) :
-        clamp(
-            CFG.POS_SMOOTH_MAIN + Math.min(dist * 0.016, 0.2),
-            CFG.POS_SMOOTH_MAIN,
-            0.46
-        );
+    const max = side ?
+        CFG.POS_MAX_SIDE :
+        CFG.POS_MAX_MAIN;
+
+    // Seat movement caused by a rotation needs extra response; otherwise the
+    // head lags behind the body even when its own interpolation is smooth.
+    const t = clamp(
+        base +
+        Math.min(dist * (side ? 0.016 : 0.018), side ? 0.12 : 0.14) +
+        Math.min(turn * CFG.POS_TURN_BOOST, side ? 0.18 : 0.20),
+        base,
+        max
+    );
 
     st.x += dx * t;
     st.y += dy * t;
@@ -697,7 +724,7 @@ function tick() {
             if (!h || !ok(h) || h.dimension.id !== s.dimension.id) continue;
 
             const tgt = localToWorld(origin, seatRot, seats[i]);
-            const sm = smoothPos(hid, tgt, side);
+            const sm = smoothPos(hid, tgt, side, seatRot.turn);
 
             const rot = computeRotation(
                 hid,
@@ -711,10 +738,9 @@ function tick() {
                 h.teleport(sm.p, {
                     dimension: s.dimension,
                     checkForBlocks: false,
-                    keepVelocity: false
+                    keepVelocity: false,
+                    rotation: rot
                 });
-
-                h.setRotation(rot)
             } catch {}
         }
     }

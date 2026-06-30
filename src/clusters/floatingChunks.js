@@ -1,4 +1,4 @@
-import { world, system } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import { cache } from "../systems/cache.js";
 import { createDisplayEntity } from "./displayEntity.js";
 import { clusterHierarchy } from "../systems/clusterData.js";
@@ -23,6 +23,18 @@ const IGNORED = new Set([
   "minecraft:lava", "minecraft:flowing_lava", "minecraft:fire",
   "minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame",
 ]);
+
+const GROUP_ITEM_RADIUS = 5;
+const SINGLE_ITEM_RADIUS = 2;
+
+function clearItemsForCluster(dim, center, clusterCount) {
+  const radius = clusterCount > 1 ? GROUP_ITEM_RADIUS : SINGLE_ITEM_RADIUS;
+  let items;
+  try { items = dim.getEntities({ type: "minecraft:item", location: center, maxDistance: radius }); } catch { return; }
+  for (const item of items) {
+    try { if (item?.isValid) item.remove(); } catch {}
+  }
+}
 
 // ---- Precomputed sphere offsets (center-out) ----
 const SPHERE_OFFSETS = [];
@@ -249,17 +261,29 @@ system.runInterval(() => {
 
     job.idx = idx;
 
-    // Done: if no leader got created, fallback to single-block steal
+    // Finish once per generation job. A multi-entity job clears items once at radius 5;
+    // a genuine single-cluster job uses radius 2.
     if (idx >= SPHERE_OFFSETS.length || job.processed >= MAX_BLOCKS_PER_GROUP) {
       if (!job.leader) {
         try {
           const blk = dim.getBlock(job.blockPos);
           if (blk && !IGNORED.has(blk.typeId)) {
             const typeId = blk.typeId;
+            const pos = { x: job.blockPos.x + 0.5, y: job.blockPos.y + 0.5, z: job.blockPos.z + 0.5 };
             blk.setType("minecraft:air");
-            createDisplayEntity(dim, { x: job.blockPos.x + 0.5, y: job.blockPos.y + 0.5, z: job.blockPos.z + 0.5 }, typeId);
+            const ent = createDisplayEntity(dim, pos, typeId);
+            if (ent?.id) {
+              job.leader = ent;
+              job.leaderId = ent.id;
+              job.spawned = 1;
+            }
           }
         } catch {}
+      }
+      if (job.spawned > 0) {
+        let cleanupCenter = { x: job.blockPos.x + 0.5, y: job.blockPos.y + 0.5, z: job.blockPos.z + 0.5 };
+        try { if (job.leader?.isValid) cleanupCenter = job.leader.location; } catch {}
+        clearItemsForCluster(dim, cleanupCenter, job.spawned);
       }
       jobs.splice(j, 1);
     }

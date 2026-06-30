@@ -32,6 +32,16 @@ const CFG = {
   V_UP: 0.16,
   V_DOWN: -0.18,
 
+  // Vertical controller: clusters orbit slightly below the source instead of
+  // accumulating upward momentum until they overshoot it.
+  ORBIT_Y_OFFSET: 3.5,
+  ORBIT_Y_DEADBAND: 0.55,
+  ORBIT_Y_GAIN: 0.045,
+  ORBIT_Y_MAX_SPEED: 0.10,
+  DIRECT_Y_GAIN: 0.24,
+  DIRECT_Y_MAX_SPEED: 0.16,
+  Y_MAX_ACCEL: 0.10,
+
   SMOOTH_Y: 0.03,
 
   DIRECT_PULL_HEIGHT: 8,
@@ -41,22 +51,30 @@ const CFG = {
   DIRECT_APPROACH_SPEED: 0.62,
   DIRECT_APPROACH_MAX_STEP: 1.85,
   DIRECT_APPROACH_MIN_STEP: 0.24,
-  DIRECT_APPROACH_Y: 1.4,
-  DIRECT_APPROACH_Y_RATE: 1.294,
-  DIRECT_APPROACH_Y_MAX: 0.85,
+  DIRECT_APPROACH_Y: 0.4,
+  DIRECT_APPROACH_Y_RATE: 1.0,
+  DIRECT_APPROACH_Y_MAX: 0.24,
   VELOCITY_DAMPING: 0.5,
-  TERRAIN_LIFT: 0.2,
+  TERRAIN_LIFT: 0.08,
   TERRAIN_STEP_LIMIT: 3.5,
-  AVOID_LOOKAHEAD: 1.8,
-  AVOID_SMOOTH: 0.52,
+  TERRAIN_STEP_UP: 0.5,
+  AVOID_LOOKAHEAD: 1.9,
+  AVOID_SMOOTH: 0.22,
+  AVOID_DECAY: 0.14,
+  AVOID_HOLD_TICKS: 9,
+  AVOID_PROBE_TICKS: 9,
+  AVOID_HEAVY_PROBE_TICKS: 15,
+  AVOID_STEER: 0.18,
+  AVOID_BRAKE: 0.38,
 
   AVOID_BLOCKS: true,
-  AVOID_EVERY: 2,
-  AVOID_RAY_DIST: 1.6,
-  AVOID_SLOW_XZ: 0.42,
-  AVOID_LIFT: 0.12,
-  UNSTUCK_LIFT: 0.22,
-  UNSTUCK_SCAN: 3,
+  AVOID_RAY_DIST: 1.5,
+  AVOID_LIFT: 0.06,
+  AVOID_MAX_LIFT: 0.12,
+  UNSTUCK_LIFT: 0.08,
+  UNSTUCK_SCAN: 0,
+  CHILD_SYNC_EPS: 0.035,
+  CHILD_SYNC_MAX_TICKS: 12,
 };
 
 // Soft-slow pull: tags/types listed here will be pulled at reduced strength
@@ -81,6 +99,11 @@ const norm3 = (x, y, z) => {
   const L = len3(x, y, z);
   return L ? { x: x / L, y: y / L, z: z / L, L } : { x: 0, y: 0, z: 0, L: 0 };
 };
+const yControl=(currentY,targetY,currentVelocity,gain,maxSpeed,maxAccel,deadband=0)=>{
+  const error=targetY-currentY;
+  const desired=Math.abs(error)<=deadband?0:clamp(error*gain,-maxSpeed,maxSpeed);
+  return clamp(desired-currentVelocity,-maxAccel,maxAccel);
+};
 
 function pseudoAngleFromId(id) {
   let h = 0;
@@ -100,33 +123,46 @@ const raySolid=(dim,from,dir,dist)=>{
     return !!b&&!PASSABLE.has(b.typeId);
   }catch{return false;}
 };
-function avoidBlocks(dim,ent,pos,imp,dirTo,dist,heavy){
+function avoidBlocks(dim,ent,pos,imp,heavy,st){
   if(!CFG.AVOID_BLOCKS) return imp;
   const tick=system.currentTick;
-  const every=heavy?Math.max(2,CFG.AVOID_EVERY|0):1;
-  if(((tick+(hash32(ent.id)&3))%every)!==0) return imp;
+  const avoid=st.avoid||(st.avoid={x:0,y:0,z:0,tx:0,ty:0,tz:0,side:(hash32(ent.id)&1)?1:-1,nextProbe:tick+(hash32(ent.id)%7),holdUntil:0,blockedProbes:0});
+  const hx=imp.x,hz=imp.z,hl=Math.hypot(hx,hz);
 
-  if(isSolidAt(dim,{x:pos.x,y:pos.y+0.2,z:pos.z})){
-    imp.y=Math.max(imp.y,CFG.UNSTUCK_LIFT);
-    imp.x*=0.65;imp.z*=0.65;
-    return imp;
+  if(tick>=avoid.nextProbe){
+    avoid.nextProbe=tick+(heavy?CFG.AVOID_HEAVY_PROBE_TICKS:CFG.AVOID_PROBE_TICKS);
+    let blocked=isSolidAt(dim,{x:pos.x,y:pos.y+0.2,z:pos.z});
+    let embedded=blocked;
+    let hdir=null;
+    if(!blocked&&hl>=0.02){
+      hdir={x:hx/hl,y:0,z:hz/hl};
+      const from={x:pos.x+hdir.x*CFG.AVOID_LOOKAHEAD,y:pos.y+0.6,z:pos.z+hdir.z*CFG.AVOID_LOOKAHEAD};
+      const check=Math.min(3.5,Math.max(1.6,CFG.AVOID_RAY_DIST+CFG.AVOID_LOOKAHEAD+hl*3));
+      blocked=raySolid(dim,from,hdir,check);
+    }
+    if(blocked){
+      avoid.blockedProbes++;
+      if(avoid.blockedProbes>=3){avoid.side=-avoid.side;avoid.blockedProbes=0;}
+      if(!hdir){
+        const a=pseudoAngleFromId(ent.id);
+        hdir={x:Math.cos(a),y:0,z:Math.sin(a)};
+      }
+      const steer=clamp(hl*1.25,0.06,CFG.AVOID_STEER),sideX=-hdir.z*avoid.side,sideZ=hdir.x*avoid.side;
+      avoid.tx=sideX*steer-imp.x*CFG.AVOID_BRAKE;
+      avoid.tz=sideZ*steer-imp.z*CFG.AVOID_BRAKE;
+      avoid.ty=embedded?CFG.UNSTUCK_LIFT:Math.min(CFG.AVOID_MAX_LIFT,CFG.AVOID_LIFT+Math.abs(imp.y)*0.35);
+      avoid.holdUntil=tick+CFG.AVOID_HOLD_TICKS;
+    }else if(tick>=avoid.holdUntil){
+      avoid.blockedProbes=0;
+      avoid.tx=0;avoid.ty=0;avoid.tz=0;
+    }
   }
 
-  const hx=imp.x,hz=imp.z,hl=Math.hypot(hx,hz);
-  if(hl<0.02) return imp;
-
-  const f={x:pos.x+((hx/hl)||0)*CFG.AVOID_LOOKAHEAD,y:pos.y+0.6,z:pos.z+((hz/hl)||0)*CFG.AVOID_LOOKAHEAD};
-  const hdir={x:hx/hl,y:0,z:hz/hl};
-  const check=Math.min(4.2,Math.max(1.8,(CFG.AVOID_RAY_DIST||1.6)+CFG.AVOID_LOOKAHEAD+(hl*4)));
-  if(!raySolid(dim,f,hdir,check)) return imp;
-
-  const avoid = clamp(0.65 - Math.min(0.34, check * 0.08), 0.28, 0.65);
-  imp.x*=avoid;imp.z*=avoid;
-  imp.y=Math.max(imp.y,CFG.AVOID_LIFT+Math.min(0.2,Math.abs((dirTo?.y||0))*0.12));
-
-  const a=pseudoAngleFromId(ent.id)+tick*0.17;
-  imp.x+=Math.cos(a)*0.02;imp.z+=Math.sin(a)*0.02;
-  return imp;
+  const response=tick<avoid.holdUntil?CFG.AVOID_SMOOTH:CFG.AVOID_DECAY;
+  avoid.x=lerp(avoid.x,avoid.tx,response);
+  avoid.y=lerp(avoid.y,avoid.ty,response);
+  avoid.z=lerp(avoid.z,avoid.tz,response);
+  return {x:imp.x+avoid.x,y:imp.y+avoid.y,z:imp.z+avoid.z};
 }
 
 function getVelocity(ent){
@@ -157,12 +193,11 @@ function stepBlocked(dim,from,to){
 }
 
 function liftClearStep(dim,from,target){
-  const out={x:target.x,y:target.y,z:target.z};
-  for(let i=0;i<4;i++){
+  for(let lift=0;lift<=CFG.TERRAIN_STEP_UP;lift+=0.25){
+    const out={x:target.x,y:target.y+lift,z:target.z};
     if(!stepBlocked(dim,from,out)) return out;
-    out.y+=1;
   }
-  return out;
+  return null;
 }
 
 function isSheared(ent) {
@@ -326,16 +361,18 @@ system.runInterval(() => {
         if (leader?.isValid) {
           if (CFG.REQUIRE_SHEARED && !isSheared(leader)) continue;
           try {
-            const l = leader.location, o = rel.offset;
-            {
-            let tx=l.x+o.x,ty=l.y+o.y,tz=l.z+o.z;
-            for(let i=0;i<(CFG.UNSTUCK_SCAN|0);i++){
-              if(!isSolidAt(c.dimension,{x:tx,y:ty+0.2,z:tz})) break;
-              ty+=1;
+            const l=leader.location,o=rel.offset;
+            const tx=l.x+o.x,ty=l.y+o.y,tz=l.z+o.z;
+            const last=rel.lastSync;
+            const moved=!last||(tx-last.x)*(tx-last.x)+(ty-last.y)*(ty-last.y)+(tz-last.z)*(tz-last.z)>=CFG.CHILD_SYNC_EPS*CFG.CHILD_SYNC_EPS;
+            if(moved||system.currentTick-(rel.lastSyncTick??0)>=CFG.CHILD_SYNC_MAX_TICKS){
+              // Children must preserve the group shape. Raising each child to escape
+              // terrain turns a single bad collision into a vertical staircase.
+              c.teleport({x:tx,y:ty,z:tz},{keepVelocity:false});
+              c.clearVelocity?.();
+              rel.lastSync={x:tx,y:ty,z:tz};
+              rel.lastSyncTick=system.currentTick;
             }
-            c.teleport({ x: tx, y: ty, z: tz }, { keepVelocity: false });
-          }
-            c.clearVelocity?.();
           } catch {}
           continue;
         }
@@ -388,48 +425,51 @@ system.runInterval(() => {
         z: p.z + (rz / dist) * step
       };
       const safe = liftClearStep(c.dimension, p, target);
-      if (stepBlocked(c.dimension, p, safe) || dist <= 2.4) {
-        teleportNoVelocity(c, safe);
-        st.vy = 0;
-        st.must = false;
+      const vel = getVelocity(c);
+      if (!safe) {
+        let imp={
+          x:(target.x-p.x)*0.18-vel.x*CFG.VELOCITY_DAMPING,
+          y:yControl(p.y,p.y+CFG.TERRAIN_LIFT,vel.y,0.35,0.08,CFG.Y_MAX_ACCEL),
+          z:(target.z-p.z)*0.18-vel.z*CFG.VELOCITY_DAMPING
+        };
+        imp=avoidBlocks(c.dimension,c,p,imp,count>40,st);
+        imp.y=clamp(imp.y,-CFG.Y_MAX_ACCEL,CFG.Y_MAX_ACCEL);
+        try{c.applyImpulse(imp)}catch{}
+        st.vy=imp.y;
+        st.must=false;
         continue;
       }
-      const vel = getVelocity(c);
       let imp = {
-        x: (safe.x - p.x) * 0.72 - vel.x * CFG.VELOCITY_DAMPING,
-        y: clamp((safe.y - p.y) * 1.02 - vel.y * CFG.VELOCITY_DAMPING, -0.08, 0.82),
-        z: (safe.z - p.z) * 0.72 - vel.z * CFG.VELOCITY_DAMPING
+        x:(safe.x-p.x)*0.72-vel.x*CFG.VELOCITY_DAMPING,
+        y:yControl(p.y,safe.y,vel.y,CFG.DIRECT_Y_GAIN,CFG.DIRECT_Y_MAX_SPEED,CFG.Y_MAX_ACCEL),
+        z:(safe.z-p.z)*0.72-vel.z*CFG.VELOCITY_DAMPING
       };
-      imp = avoidBlocks(c.dimension,c,p,imp,{x:rx/dist,y:ry/dist,z:rz/dist},dist,count>40);
-      try { c.applyImpulse(imp); } catch {}
-      st.vy = imp.y;
-      st.must = true;
+      imp=avoidBlocks(c.dimension,c,p,imp,count>40,st);
+      imp.y=clamp(imp.y,-CFG.Y_MAX_ACCEL,CFG.Y_MAX_ACCEL);
+      try{c.applyImpulse(imp)}catch{}
+      st.vy=imp.y;
+      st.must=true;
       continue;
     }
 
     // ================= DIRECT TOP PULL =================
 
     if (p.y > vortexY + CFG.DIRECT_PULL_HEIGHT) {
-      const speed = CFG.DIRECT_PULL_SPEED * finalStormMult;
-
-      let imp = {
-        x: full.x * speed,
-        y: clamp(full.y * speed, -CFG.DIRECT_PULL_Y_CLAMP, CFG.DIRECT_PULL_Y_CLAMP),
-        z: full.z * speed
+      const speed=CFG.DIRECT_PULL_SPEED*finalStormMult;
+      const vel=getVelocity(c);
+      let imp={
+        x:full.x*speed-vel.x*0.28,
+        y:yControl(p.y,vortexY,vel.y,CFG.DIRECT_Y_GAIN,CFG.DIRECT_Y_MAX_SPEED,CFG.Y_MAX_ACCEL),
+        z:full.z*speed-vel.z*0.28
       };
-
-      // Slow-factor compatibility
-      try {
-        const sf = entitySlowFactor(c) ?? 1;
-        if (sf !== 1) {
-          imp.x *= sf;
-          imp.y *= sf;
-          imp.z *= sf;
-        }
-      } catch {}
-
-  imp=avoidBlocks(c.dimension,c,p,imp,full,dist,count>40);
-    try { c.applyImpulse(imp); } catch {}
+      try{
+        const sf=entitySlowFactor(c)??1;
+        if(sf!==1){imp.x*=sf;imp.y*=sf;imp.z*=sf;}
+      }catch{}
+      imp=avoidBlocks(c.dimension,c,p,imp,count>40,st);
+      imp.y=clamp(imp.y,-CFG.Y_MAX_ACCEL,CFG.Y_MAX_ACCEL);
+      try{c.applyImpulse(imp)}catch{}
+      st.vy=imp.y;
       continue;
     }
 
@@ -467,66 +507,54 @@ system.runInterval(() => {
 
     const mix = norm3(rdx * radialW + tdx * orbitW, 0, rdz * radialW + tdz * orbitW);
 
-    const dy = vortexY - p.y;
-    let vy = clamp(dy * (CFG.V_BASE * 3.1) * vScale, CFG.V_DOWN, CFG.V_UP);
-
-    let imp = { x: mix.x * pullMag, y: vy, z: mix.z * pullMag };
-
-    if (c.hasTag?.("beam")) {
-      let b = CFG.BEAM_PULL * finalStormMult;
-      if (dist < CFG.FAR_R) b *= 1.3;
-      b = Math.min(b, CFG.PULL_MAX * 1.6);
-      imp = { x: full.x * b, y: clamp(full.y * b, CFG.V_DOWN, CFG.V_UP), z: full.z * b };
-    }
-
-    if (Math.abs(imp.x) < 0.01 && Math.abs(imp.z) < 0.01) {
-      const a = pseudoAngleFromId(c.id);
-      imp.x = Math.cos(a) * 0.08;
-      imp.z = Math.sin(a) * 0.08;
-      imp.y += 0.008 * Math.sign(dy || full.y || 1);
-      st.must = true;
-    }
-
-    if (st.must) {
-      imp.x *= 1.15; imp.z *= 1.15;
-      imp.y += 0.006 * Math.sign(dy || full.y || 1);
-    }
-
-    if (dist < CFG.COLLAPSE_R * 0.8) {
-      const minPull = Math.max(pullMag, 0.32 * finalStormMult);
-      imp.x = full.x * minPull;
-      imp.z = full.z * minPull;
-      imp.y = clamp(dy * 0.42, CFG.V_DOWN, CFG.V_UP);
-    }
-
-    const vel = getVelocity(c);
-    imp = {
-      x: imp.x - vel.x * CFG.VELOCITY_DAMPING,
-      y: clamp(lerp(st.vy ?? 0, imp.y - vel.y * CFG.VELOCITY_DAMPING, CFG.SMOOTH_Y), CFG.V_DOWN, CFG.V_UP),
-      z: imp.z - vel.z * CFG.VELOCITY_DAMPING
+    const orbitY=vortexY-CFG.ORBIT_Y_OFFSET;
+    const dy=orbitY-p.y;
+    const vel=getVelocity(c);
+    let imp={
+      x:mix.x*pullMag-vel.x*CFG.VELOCITY_DAMPING,
+      y:yControl(p.y,orbitY,vel.y,CFG.ORBIT_Y_GAIN,CFG.ORBIT_Y_MAX_SPEED,CFG.Y_MAX_ACCEL,CFG.ORBIT_Y_DEADBAND),
+      z:mix.z*pullMag-vel.z*CFG.VELOCITY_DAMPING
     };
-    if (stepBlocked(c.dimension, p, { x: p.x + imp.x * 2, y: p.y + imp.y * 2, z: p.z + imp.z * 2 })) {
-      imp.y = Math.max(imp.y, CFG.TERRAIN_LIFT);
-      imp.x *= 0.4;
-      imp.z *= 0.4;
+
+    if(c.hasTag?.("beam")){
+      let b=CFG.BEAM_PULL*finalStormMult;
+      if(dist<CFG.FAR_R) b*=1.3;
+      b=Math.min(b,CFG.PULL_MAX*1.6);
+      imp={
+        x:full.x*b-vel.x*CFG.VELOCITY_DAMPING,
+        y:yControl(p.y,vortexY,vel.y,CFG.DIRECT_Y_GAIN,CFG.DIRECT_Y_MAX_SPEED,CFG.Y_MAX_ACCEL),
+        z:full.z*b-vel.z*CFG.VELOCITY_DAMPING
+      };
     }
-    st.vy = imp.y;
+
+    if(Math.abs(imp.x)<0.01&&Math.abs(imp.z)<0.01){
+      const a=pseudoAngleFromId(c.id);
+      imp.x=Math.cos(a)*0.08;
+      imp.z=Math.sin(a)*0.08;
+      st.must=true;
+    }
+
+    if(st.must){imp.x*=1.15;imp.z*=1.15;}
+
+    if(dist<CFG.COLLAPSE_R*0.8){
+      const minPull=Math.max(pullMag,0.32*finalStormMult);
+      imp.x=full.x*minPull-vel.x*CFG.VELOCITY_DAMPING;
+      imp.z=full.z*minPull-vel.z*CFG.VELOCITY_DAMPING;
+      imp.y=yControl(p.y,vortexY,vel.y,CFG.DIRECT_Y_GAIN,CFG.DIRECT_Y_MAX_SPEED,CFG.Y_MAX_ACCEL);
+    }
+
+    imp=avoidBlocks(c.dimension,c,p,imp,count>40,st);
+    imp.y=clamp(imp.y,-CFG.Y_MAX_ACCEL,CFG.Y_MAX_ACCEL);
+    st.vy=imp.y;
 
     try {
       const sf = entitySlowFactor(c) ?? 1;
       if (sf !== 1) { imp.x *= sf; imp.y *= sf; imp.z *= sf; }
     } catch {}
 
-    const before = c.location;
     try { c.applyImpulse(imp); } catch {}
-    const after = c.location;
-    if (stepBlocked(c.dimension, before, after) || isSolidAt(c.dimension, { x: after.x, y: after.y - 0.4, z: after.z })) {
-      const rescue = liftClearStep(c.dimension, after, { x: after.x, y: after.y + 1, z: after.z });
-      teleportNoVelocity(c, rescue);
-      st.vy = 0;
-      st.must = false;
-      continue;
-    }
-    st.must = (Math.abs(after.x - before.x) + Math.abs(after.y - before.y) + Math.abs(after.z - before.z)) < 0.001;
+    const wanted=Math.abs(imp.x)+Math.abs(imp.y)+Math.abs(imp.z);
+    const current=Math.abs(vel.x)+Math.abs(vel.y)+Math.abs(vel.z);
+    st.must=wanted>0.035&&current<0.025;
   }
 }, CFG.VORTEX_EVERY);

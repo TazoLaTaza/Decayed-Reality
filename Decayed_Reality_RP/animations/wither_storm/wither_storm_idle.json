@@ -24128,7 +24128,8 @@
 							"post": [0, 0, -15],
 							"lerp_mode": "catmullrom"
 						}
-					}
+					},
+					"position": [0, -24, 0]
 				},
 				"Big_Left2": {
 					"rotation": {
@@ -24435,8 +24436,12 @@
 							"post": [0, 0, -2.5],
 							"lerp_mode": "catmullrom"
 						},
-						"7.0": {
+						"4.7083": {
 							"post": [0, 0, -7.5],
+							"lerp_mode": "catmullrom"
+						},
+						"6.5833": {
+							"post": [0, 0, -2.5],
 							"lerp_mode": "catmullrom"
 						}
 					}
@@ -24459,7 +24464,7 @@
 							"post": [0, -2.5, -2.5],
 							"lerp_mode": "catmullrom"
 						},
-						"7.0": {
+						"6.375": {
 							"post": [0, 0, -12.5],
 							"lerp_mode": "catmullrom"
 						}
@@ -24804,6 +24809,9 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				},
+				"StageC_tentaclesLeft": {
+					"rotation": [20, 0, 0]
 				}
 			}
 		},

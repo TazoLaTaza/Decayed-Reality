@@ -5,44 +5,6 @@
 			"animation_length": 15,
 			"bones": {
 				"root": {
-					"rotation": {
-						"0.0": {
-							"post": [90, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"0.5833": {
-							"post": [90, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"8.4167": {
-							"post": [90, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"8.7083": {
-							"post": [90, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"10.2083": [90, 0, 0]
-					},
-					"position": {
-						"0.0": {
-							"post": [5, 41, 25.675],
-							"lerp_mode": "catmullrom"
-						},
-						"0.7917": {
-							"post": [5, 41, 10.72],
-							"lerp_mode": "catmullrom"
-						},
-						"8.375": {
-							"post": [5, 41, 5.03],
-							"lerp_mode": "catmullrom"
-						},
-						"8.7083": {
-							"post": [5, 41, 7],
-							"lerp_mode": "catmullrom"
-						},
-						"10.2083": [5, 41, 7]
-					},
 					"scale": {
 						"0.0": {
 							"post": [0, 0, 0],
@@ -56,11 +18,7 @@
 							"post": [0.8, 0.8, 0.8],
 							"lerp_mode": "catmullrom"
 						},
-						"8.7083": {
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"10.2083": [0, 0, 0]
+						"8.6667": [0, 0, 0]
 					}
 				},
 				"bone": {
@@ -6422,6 +6380,46 @@
 							"lerp_mode": "catmullrom"
 						},
 						"10.2083": [0, 0, 0]
+					}
+				},
+				"tentacle": {
+					"rotation": {
+						"0.0": {
+							"post": [90, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.5833": {
+							"post": [90, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"8.4167": {
+							"post": [90, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"8.7083": {
+							"post": [90, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"10.2083": [90, 0, 0]
+					},
+					"position": {
+						"0.0": {
+							"post": [5, 41, 25.675],
+							"lerp_mode": "catmullrom"
+						},
+						"0.7917": {
+							"post": [5, 41, 10.72],
+							"lerp_mode": "catmullrom"
+						},
+						"8.375": {
+							"post": [5, 41, 5.03],
+							"lerp_mode": "catmullrom"
+						},
+						"8.7083": {
+							"post": [5, 41, 7],
+							"lerp_mode": "catmullrom"
+						},
+						"10.2083": [5, 41, 7]
 					}
 				}
 			},
