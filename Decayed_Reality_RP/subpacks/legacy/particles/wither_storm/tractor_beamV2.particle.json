@@ -39,15 +39,7 @@
 				}
 			},
 			"minecraft:particle_appearance_tinting": {
-				"color": {
-					"interpolant": "v.particle_age / v.particle_lifetime",
-					"gradient": {
-						"0.0": "#00EAB5FF",
-						"0.1": "#80E2A3FF",
-						"0.63": "#B58E3FFF",
-						"1.0": "#00EAB5FF"
-					}
-				}
+				"color": [0.2902, 0.20784, 0.62353, 1]
 			}
 		}
 	}

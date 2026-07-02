@@ -1,0 +1,1112 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.wither_storm.phase4.1": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLeft": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLower": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesRight": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_4.1": {
+					"position": [0, -8, 0],
+					"scale": 1
+				}
+			}
+		},
+		"animation.wither_storm.phase4.2": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLeft": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLower": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesRight": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase4.3": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLeft": {
+					"scale": 1
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"StageC_tentaclesRight": {
+					"scale": 0
+				},
+				"StageC_tentaclesLeft": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase4.4": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLeft": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesRight": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"TendrilF": {
+					"scale": 0
+				},
+				"TendrilA": {
+					"scale": 0
+				},
+				"TendrilB": {
+					"scale": 0
+				},
+				"TendrilC": {
+					"position": [-98, 104, 0]
+				},
+				"TendrilE": {
+					"scale": 0
+				},
+				"TendrilF2": {
+					"scale": 0
+				},
+				"TendrilA2": {
+					"scale": 0
+				},
+				"TendrilB2": {
+					"scale": 0
+				},
+				"TendrilC2": {
+					"position": [-98, 104, 0]
+				},
+				"TendrilE2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase4.5": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"TendrilF": {
+					"scale": 0
+				},
+				"TendrilB": {
+					"scale": 0
+				},
+				"TendrilE": {
+					"scale": 0
+				},
+				"TendrilF2": {
+					"scale": 0
+				},
+				"TendrilB2": {
+					"scale": 0
+				},
+				"TendrilE2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase5.1": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase5.4": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase5.5": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 1
+				}
+			}
+		},
+		"animation.wither_storm.phase6.0": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [244, 492.575, 0],
+					"scale": [1, 1.845, 2]
+				},
+				"growthA": {
+					"position": [225.925, 558.275, -970.8],
+					"scale": [1.5, 1.6, 1.0475]
+				},
+				"growthB": {
+					"position": [51.75, 572, -39],
+					"scale": [1.5825, 1.4, 1]
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase6.1": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLower": {
+					"rotation": [15, 0, 0],
+					"scale": [1.2, 1.1, 1]
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [244, 582.575, 0],
+					"scale": [1, 1.845, 2]
+				},
+				"growthA": {
+					"position": [225.925, 616.275, -936.8],
+					"scale": [1.7, 1.8, 1.0475]
+				},
+				"growthB": {
+					"position": [51.75, 648, 768],
+					"scale": [1.5825, 1.4, 1]
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase6.2": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLower": {
+					"rotation": [27.5, 0, 0],
+					"position": [-51, 52, 0],
+					"scale": [1.2, 1.1, 1]
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [244, 635.575, 0],
+					"scale": [1.6775, 2.245, 2]
+				},
+				"growthA": {
+					"position": [225.925, 610.275, -1030.8],
+					"scale": [1.5, 1.6, 1.0475]
+				},
+				"growthB": {
+					"position": [51.75, 572, 1073],
+					"scale": [1.5825, 1.4, 1]
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase6.3": {
+			"loop": true,
+			"bones": {
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLower": {
+					"rotation": [27.5, 0, 0],
+					"position": [-51, 52, 0],
+					"scale": [1.2, 1.1, 1]
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [244, 635.575, 0],
+					"scale": [1.6775, 2.245, 2]
+				},
+				"growthA": {
+					"position": [225.925, 610.275, -1030.8],
+					"scale": [1.5, 1.6, 1.0475]
+				},
+				"growthB": {
+					"position": [51.75, 572, 1073],
+					"scale": [1.5825, 1.4, 1]
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase6.4": {
+			"loop": true,
+			"bones": {
+				"Tentacle6": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLower": {
+					"rotation": [27.5, 0, 0],
+					"position": [-51, 52, 0],
+					"scale": [1.2, 1.1, 1]
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [244, 635.575, 0],
+					"scale": [1.6775, 2.245, 2]
+				},
+				"growthA": {
+					"position": [225.925, 610.275, -1030.8],
+					"scale": [1.5, 1.6, 1.0475]
+				},
+				"growthB": {
+					"position": [51.75, 572, 1073],
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"growthC": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"position": [0, 251, -69],
+					"scale": [1.5, 1.3075, 1.6]
+				}
+			}
+		},
+		"animation.wither_storm.phase6.5": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLower": {
+					"rotation": [27.5, 0, 0],
+					"position": [-51, 52, 0],
+					"scale": [1.2, 1.2, 1]
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [344, 635.575, 0],
+					"scale": [1.6775, 2.245, 2]
+				},
+				"growthA": {
+					"position": [225.925, 610.275, -1030.8],
+					"scale": [1.5, 1.6, 1.0475]
+				},
+				"growthB": {
+					"position": [489.75, 1140, 457],
+					"scale": [4, 2.2, 2.3]
+				},
+				"phase_5.2": {
+					"position": [515, 486, 86],
+					"scale": [1, 1, 2.3]
+				},
+				"growthC": {
+					"position": [0, 609, 289],
+					"scale": [1, 2.14, 1]
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"position": [0, 371, -69],
+					"scale": [1.5, 1.3075, 1.6]
+				}
+			}
+		},
+		"animation.wither_storm.phase_procedural_vfx": {
+			"loop": true,
+			"animation_length": 1.2083,
+			"particle_effects": {
+				"0.0": {
+					"effect": "storm_debris_procedural",
+					"locator": "debris_ring"
+				}
+			}
+		},
+		"animation.wither_storm.phase_procedural": {
+			"loop": true,
+			"animation_length": 15.125,
+			"bones": {
+				"huge_tentacles": {
+					"position": [0, "1+(0.001*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.0007*v.sy)", "1+(0.001*v.sz)"]
+				},
+				"vortex_debris": {
+					"position": [0, 0, 50],
+					"scale": ["1+(0.002*v.sx)", "1+(0.002*v.sy)", "1+(0.002*v.sz)"]
+				},
+				"phase_5.5": {
+					"position": [0, "1+(0.3*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+				},
+				"growth_procedural2": {
+					"position": ["-1-(-1*v.sx)", "1.4*v.sy", "269-2*v.sz"],
+					"scale": ["1+(0.07*v.sx)", "1+(0.05*v.sy)", "1+(0.10*v.sz)"]
+				},
+				"scale6": {
+					"position": [-85, 129, -111],
+					"scale": 0.05
+				},
+				"scale2": {
+					"position": [42, -52, -123],
+					"scale": 0.05
+				},
+				"scale3": {
+					"position": [-13, -93, 51],
+					"scale": 0.05
+				},
+				"scale4": {
+					"position": [-4, -44, -67],
+					"scale": 0.05
+				},
+				"scale5": {
+					"position": [-84, -51, 0],
+					"scale": 0.05
+				},
+				"growth_procedural1": {
+					"position": ["1*v.sx", "1.7*v.sy", "-204+2*v.sz"],
+					"scale": ["1+(0.07*v.sx)", "1+(0.05*v.sy)", "1+(0.10*v.sz)"]
+				},
+				"offset2": {
+					"position": [-1, 1, 1],
+					"scale": [1, "1+(0.0003*v.sy)", 1]
+				},
+				"tendrils_left": {
+					"position": [0, -10, 0]
+				},
+				"Tendril_left_proc2": {
+					"position": [0, 51, -153]
+				},
+				"Tendril_left_proc3": {
+					"position": [119, -7, -113]
+				},
+				"Tendril_left_proc4": {
+					"position": [-48, -32, -15]
+				},
+				"Tendril_left_proc": {
+					"position": [-356, 18, -180]
+				},
+				"tendrils_right": {
+					"position": [0, -10, 0]
+				},
+				"Tendril_right_proc2": {
+					"position": [-8, 9, -54]
+				},
+				"growth_procedural3": {
+					"position": ["1*v.sx", "1.8*v.sy", 0],
+					"scale": ["1+(0.05*v.sx)", "1+(0.05*v.sy)", "1+(0.08*v.sz)"]
+				},
+				"Procedural_Growth_Middle5": {
+					"position": [7, 0, 0]
+				},
+				"Procedural_Growth_Right5": {
+					"position": [-8, 0, 0]
+				},
+				"Tendril_left_proc5": {
+					"position": [132, -9, 12]
+				},
+				"scale7": {
+					"position": [42, -52, -123],
+					"scale": 0.05
+				},
+				"Tendril_left_proc6": {
+					"position": [-159, -1, -146]
+				},
+				"scale8": {
+					"position": [-85, 129, -111],
+					"scale": 0.05
+				},
+				"scale9": {
+					"position": [-4, -44, -67],
+					"scale": 0.05
+				},
+				"Tendril_left_proc8": {
+					"position": [17, 7, 0]
+				},
+				"scale10": {
+					"position": [-13, -93, 51],
+					"scale": 0.05
+				},
+				"Tendril_right_proc3": {
+					"position": [0, -25, -7]
+				},
+				"scale11": {
+					"position": [-84, -51, 0],
+					"scale": 0.05
+				},
+				"Tendril_right_proc4": {
+					"position": [119, -6, -25]
+				},
+				"scale12": {
+					"position": [-84, -51, 0],
+					"scale": 0.05
+				},
+				"Tendril_right_proc5": {
+					"position": [84, -10, 41]
+				},
+				"scale13": {
+					"position": [-84, -51, 0],
+					"scale": 0.05
+				},
+				"Tendril_right_proc6": {
+					"rotation": [-120.2315, -51.2382, 8.1821],
+					"position": [-176, -1, -9]
+				},
+				"scale14": {
+					"position": [-84, -51, 0],
+					"scale": 0.05
+				},
+				"Tendril_right_proc7": {
+					"rotation": [202.3044, -4.9562, 0.6892],
+					"position": [-213, 24, 75]
+				},
+				"scale15": {
+					"position": [-84, -51, 0],
+					"scale": 0.05
+				},
+				"Tendril_right_proc8": {
+					"position": [22, -10, -7]
+				},
+				"scale16": {
+					"position": [-84, -51, 0],
+					"scale": 0.05
+				},
+				"devour_phase5": {
+					"position": [0, "1+(0.3*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+				},
+				"devour_phase6": {
+					"position": [0, "1+(0.3*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+				},
+				"devour_phase7": {
+					"position": [0, "1+(0.3*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+				}
+			}
+		},
+		"animation.wither_storm.phase5.3": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase5.2": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase5.0": {
+			"loop": true,
+			"bones": {
+				"Tentacle1": {
+					"scale": 0
+				},
+				"Tentacle5": {
+					"scale": 0
+				},
+				"Tentacle3": {
+					"scale": 0
+				},
+				"Tentacle4": {
+					"scale": 0
+				},
+				"Tentacle6": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.phase4.0": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLeft": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesLower": {
+					"scale": 0
+				},
+				"skM0_witherstormStageC_tentaclesRight": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.1": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				}
+			}
+		}
+	}
+}
