@@ -1,0 +1,80 @@
+import { GameMode, Player } from "@minecraft/server";
+import type { Entity } from "@minecraft/server";
+import { isSkin10Dragon } from "./beam_loc";
+
+export const MOD_ID="decayed" as const;
+
+export const EXCLUDED_TYPES=new Set<string>([
+  "minecraft:wither",
+  "minecraft:falling_block",
+  "minecraft:item",
+  "minecraft:armor_stand",
+  "decayed:storm_head",
+  "decayed:commanded_wither",
+  "decayed:wither_storm",
+  "decayed:cluster",
+  "decayed:firework_bundle",
+  "misc:beam",
+  "misc:crystal",
+  "misc:raycast"
+]);
+
+export const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch{return false}};
+export const hasComponent=(e:Entity,id:string):boolean=>{try{return !!e.hasComponent(id as never)}catch{return false}};
+export const hasFamily=(e:Entity,family:string):boolean=>{try{return !!e.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
+export const getBoolProperty=(e:Entity,id:string,fallback=true):boolean=>{try{const v=e.getProperty(id);return typeof v==="boolean"?v:fallback}catch{return fallback}};
+
+export const creativeOrSpectator=(player:Player):boolean=>{
+  try{
+    const gm=player.getGameMode();
+    return gm===GameMode.Creative||gm===GameMode.Spectator||String(gm).toLowerCase().includes("creative")||String(gm).toLowerCase().includes("spectator");
+  }catch{return false}
+};
+
+export const isBeamSource=(e:Entity):boolean=>{
+  if(!valid(e))return false;
+
+  if(e.typeId==="decayed:storm_head"){
+    if(hasComponent(e,"minecraft:is_sheared"))return false;
+    if(e.hasTag("disabled_beam"))return false;
+    if(!getBoolProperty(e,`${MOD_ID}:has_beam`,true))return false;
+    if(!getBoolProperty(e,`${MOD_ID}:has_target`,true))return false;
+    return true;
+  }
+
+  if(e.typeId==="minecraft:ender_dragon"){
+    if(!isSkin10Dragon(e))return false;
+    if(e.hasTag("disabled_beam"))return false;
+    return true;
+  }
+
+  if(e.typeId==="decayed:commanded_wither"){
+    if(e.hasTag("disabled_beam"))return false;
+    if(!getBoolProperty(e,`${MOD_ID}:has_beam`,true))return false;
+    return true;
+  }
+
+  return false;
+};
+
+export const shouldSkipTarget=(source:Entity,target:Entity):boolean=>{
+  if(!valid(target)||target.id===source.id)return true;
+  const type=target.typeId;
+
+  if(EXCLUDED_TYPES.has(type))return true;
+  if(type==="minecraft:ender_dragon")return true;
+  if(hasFamily(target,"wither_storm")||hasFamily(target,"main_wither_storm"))return true;
+  if(hasComponent(target,"projectile"))return true;
+
+  if(target instanceof Player){
+    if(creativeOrSpectator(target))return true;
+    try{if(source.hasTag("symbiont"))return true}catch{}
+  }
+
+  try{
+    const item=target.getComponent("item")?.itemStack;
+    if(item?.hasTag(`${MOD_ID}:command_block_tool`))return true;
+  }catch{}
+
+  return false;
+};

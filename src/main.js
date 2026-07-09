@@ -17,9 +17,7 @@ import "./customComponents/itemTriggers";
 // split systems
 import "./procedural/ws_proc_points";
 
-import "./beam_functions/commanded_wither_beam";
 import "./beam_functions/beam";
-import "./beam_functions/beam_debug";
 
 import "./clusters/floatingChunks";
 import "./falling_block/startFalling";
