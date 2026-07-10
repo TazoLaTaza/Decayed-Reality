@@ -3,22 +3,47 @@ import { mag, sub } from "./beam_math";
 
 const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch{return false}};
 const targetLoc=(target:Entity|Vector3):Vector3=>"typeId" in target?target.location:target;
+const clamp=(v:number,min:number,max:number):number=>v<min?min:v>max?max:v;
+
+const impulseTo=(entity:Entity,target:Entity|Vector3,strength:number,strengthY?:number):Vector3|undefined=>{
+  const eLoc=entity.location,tLoc=targetLoc(target);
+  const direction=sub(tLoc,eLoc);
+  const length=mag(direction);
+  if(!length||!Number.isFinite(length))return undefined;
+
+  direction.x/=length;direction.y/=length;direction.z/=length;
+  return{
+    x:direction.x*strength,
+    y:strengthY??direction.y*strength*1.2,
+    z:direction.z*strength
+  };
+};
 
 export const pullEntityWithVelocity=(entity:Entity,target:Entity|Vector3,strength:number,strengthY?:number,keepVelocity=false):void=>{
   if(!valid(entity))return;
   if("typeId" in target&&!valid(target))return;
   if(!keepVelocity){try{entity.clearVelocity()}catch{}}
 
-  const eLoc=entity.location,tLoc=targetLoc(target);
-  const direction=sub(tLoc,eLoc);
-  const length=mag(direction);
-  if(!length||!Number.isFinite(length))return;
+  const impulse=impulseTo(entity,target,strength,strengthY);
+  if(!impulse)return;
 
-  direction.x/=length;direction.y/=length;direction.z/=length;
+  try{entity.applyImpulse(impulse)}catch{}
+};
+
+export const pullEntitySmooth=(entity:Entity,target:Entity|Vector3,strength:number,strengthY?:number,maxImpulse=0.18,velocityDamp=0.45):void=>{
+  if(!valid(entity))return;
+  if("typeId" in target&&!valid(target))return;
+
+  const desired=impulseTo(entity,target,strength,strengthY);
+  if(!desired)return;
+
+  let velocity:Vector3={x:0,y:0,z:0};
+  try{velocity=entity.getVelocity()}catch{}
+
   const impulse={
-    x:direction.x*strength,
-    y:strengthY??direction.y*strength*1.2,
-    z:direction.z*strength
+    x:clamp(desired.x-velocity.x*velocityDamp,-maxImpulse,maxImpulse),
+    y:clamp(desired.y-velocity.y*(velocityDamp*0.65),-maxImpulse,maxImpulse),
+    z:clamp(desired.z-velocity.z*velocityDamp,-maxImpulse,maxImpulse)
   };
 
   try{entity.applyImpulse(impulse)}catch{}

@@ -14,11 +14,15 @@ import "./customComponents/guidebook";
 import "./customComponents/onInteract";
 import "./customComponents/itemTriggers";
 
-// split systems
 import "./procedural/ws_proc_points";
 
+// beam functions
 import "./beam_functions/beam";
+import "./beam_functions/beam_visualizer";
+import "./beam_functions/beam_ground_clusters";
 
+
+// split systems
 import "./clusters/floatingChunks";
 import "./falling_block/startFalling";
 import "./ticking/WitherStormTick_modular";

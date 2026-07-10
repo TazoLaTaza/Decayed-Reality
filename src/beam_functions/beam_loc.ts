@@ -6,7 +6,7 @@ export const OFF_STORM_HEAD:Vector3={x:0,y:0,z:0};
 export const OFF_DRAGON10:Vector3={x:0,y:0,z:0};
 
 export const AIM_STORM_HEAD:BeamAim={yaw:0,pitch:0};
-export const AIM_DRAGON10:BeamAim={yaw:0,pitch:10};
+export const AIM_DRAGON10:BeamAim={yaw:0,pitch:-1};
 
 export const getSkinId=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:skin_id")?.value??0)}catch{return 0}};
 export const isStormHead=(entity:Entity):boolean=>entity.typeId==="decayed:storm_head";
