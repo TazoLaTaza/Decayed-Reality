@@ -16,7 +16,7 @@ const VIS={
   ringEvery:24,
   ringPoints:18,
   tag:"decayed:beam_visualizer",
-  actionbar:true,
+  actionbar:false,
   particles:{
     center:"minecraft:endrod",
     ring:"minecraft:villager_happy",

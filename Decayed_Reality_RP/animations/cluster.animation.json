@@ -1,78 +1,11 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
-		"animation.stormblock.absorb": {
-			"animation_length": 2,
-			"bones": {
-				"root": {
-					"rotation": {
-						"0.0": [0, 0, 0],
-						"0.2": ["math.cos(query.life_time*3000)*10", "math.sin(query.life_time*3000)*10", "math.cos(query.life_time*3000)*10"],
-						"0.3": [0, 0, 0]
-					},
-					"position": {
-						"0.0": [0, -16, 0],
-						"0.3": [0, -16, 0],
-						"0.6": {
-							"pre": [0, 0, 0],
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"0.9": {
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						}
-					}
-				}
-			},
-			"sound_effects": {
-				"0.0": {
-					"effect": "cluster"
-				}
-			}
-		},
-		"animation.cluster_spawn2": {
-			"animation_length": 7.6,
-			"sound_effects": {
-				"0.0": {
-					"effect": "cluster_death"
-				}
-			}
-		},
 		"animation.cluster_always": {
 			"loop": true,
 			"bones": {
 				"root": {
 					"rotation": ["-query.target_x_rotation ||v.x_dir", 0, "query.target_y_rotation ||  v.z_dir"]
-				}
-			}
-		},
-		"animation.cluster_spin": {
-			"loop": true,
-			"animation_length": 224.9167,
-			"bones": {
-				"root": {
-					"rotation": ["-query.anim_time*25*((6.5)/3+0.3)", 0, "query.anim_time*20*((6.5-q.mark_variant)/3+0.3)"],
-					"position": {
-						"0.0": {
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"0.375": {
-							"post": [0, 13, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"3.25": {
-							"post": [0, 0, 0],
-							"lerp_mode": "catmullrom"
-						},
-						"4.2917": [0, 0, 0],
-						"17.0833": [0, 7, 0]
-					},
-					"scale": {
-						"8.625": [1, 1, 1],
-						"16.9167": [0, 0, 0]
-					}
 				}
 			}
 		},
@@ -127,6 +60,122 @@
 					"scale": {
 						"0.0": [1, 1, 1],
 						"0.2": [0, 0, 0]
+					}
+				}
+			}
+		},
+		"animation.cluster_spin1": {
+			"loop": true,
+			"animation_length": 224.9167,
+			"bones": {
+				"root": {
+					"rotation": ["-query.anim_time*25*((6.5)/3+0.3)", 0, "query.anim_time*20*((6.5-q.mark_variant)/3+0.3)"],
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.375": {
+							"post": [0, 13, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"3.25": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"4.2917": [0, 0, 0],
+						"17.0833": [0, 7, 0]
+					},
+					"scale": {
+						"8.625": [1, 1, 1],
+						"16.9167": [0, 0, 0]
+					}
+				}
+			}
+		},
+		"animation.cluster_spin2": {
+			"loop": true,
+			"animation_length": 224.9167,
+			"bones": {
+				"root": {
+					"rotation": ["-query.anim_time*-45*((2.5)/3+0.2)", 0, "query.anim_time*-30*((2.5-q.mark_variant)/3+0.3)"],
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.375": {
+							"post": [0, 13, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"3.25": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"4.2917": [0, 0, 0],
+						"17.0833": [0, 7, 0]
+					},
+					"scale": {
+						"8.625": [1, 1, 1],
+						"16.9167": [0, 0, 0]
+					}
+				}
+			}
+		},
+		"animation.cluster_spin3": {
+			"loop": true,
+			"animation_length": 224.9167,
+			"bones": {
+				"root": {
+					"rotation": ["-query.anim_time*35*((7.5)/3+0.3)", 0, "query.anim_time*40*((6.5-q.mark_variant)/3+0.6)"],
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.375": {
+							"post": [0, 13, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"3.25": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"4.2917": [0, 0, 0],
+						"17.0833": [0, 7, 0]
+					},
+					"scale": {
+						"8.625": [1, 1, 1],
+						"16.9167": [0, 0, 0]
+					}
+				}
+			}
+		},
+		"animation.cluster_spin4": {
+			"loop": true,
+			"animation_length": 224.9167,
+			"bones": {
+				"root": {
+					"rotation": ["-query.anim_time*55*((4.5)/2-0.3)", 0, "query.anim_time*30*((6.5-q.mark_variant)/3+0.6)"],
+					"position": {
+						"0.0": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"0.375": {
+							"post": [0, 13, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"3.25": {
+							"post": [0, 0, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"4.2917": [0, 0, 0],
+						"17.0833": [0, 7, 0]
+					},
+					"scale": {
+						"8.625": [1, 1, 1],
+						"16.9167": [0, 0, 0]
 					}
 				}
 			}

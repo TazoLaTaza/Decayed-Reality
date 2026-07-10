@@ -15,7 +15,10 @@
 			},
 			"animations": {
 				"shake_and_idle_c": "controller.animation.cluster_locomotion",
-				"idle": "animation.cluster_spin",
+				"idle1": "animation.cluster_spin1",
+				"idle2": "animation.cluster_spin2",
+				"idle3": "animation.cluster_spin3",
+				"idle4": "animation.cluster_spin4",
 				"death": "animation.cluster_death",
 				"shake": "animation.cluster_spawn",
 				"always": "animation.cluster_always"

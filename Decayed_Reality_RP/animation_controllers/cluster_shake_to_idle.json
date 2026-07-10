@@ -1,46 +1,73 @@
 {
-	"format_version": "1.10.0",
-	"animation_controllers": {
-		"controller.animation.cluster_locomotion": {
-			"initial_state": "default",
-			"states": {
-				"default": {
-					"transitions": [
-						{
-							"shake": "query.is_alive"
-						},
-						{
-							"death": "!query.is_alive"
-						}
-					]
-				},
-				"shake": {
-					"animations": [
-						"shake"
-					],
-					"transitions": [
-						{
-							"idle": "q.any_animation_finished"
-						}
-					],
-					"blend_transition": 0.4
-				},
-				"idle": {
-					"animations": [
-						"idle"
-					],
-					"transitions": [
-						{
-							"death": "!query.is_alive"
-						}
-					]
-				},
-				"death": {
-					"animations": [
-						"death"
-					]
-				}
-			}
-		}
-	}
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.cluster_locomotion": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "shake": "query.is_alive"
+            },
+            {
+              "death": "!query.is_alive"
+            }
+          ]
+        },
+        "shake": {
+          "animations": ["shake"],
+          "transitions": [
+            {
+              "idle1": "q.any_animation_finished&&math.random_integer(1,4)==1"
+            },
+            {
+              "idle2": "q.any_animation_finished&&math.random_integer(1,4)==2"
+            },
+            {
+              "idle3": "q.any_animation_finished&&math.random_integer(1,4)==3"
+            },
+            {
+              "idle4": "q.any_animation_finished&&math.random_integer(1,4)==4"
+            }
+          ],
+          "blend_transition": 0.4
+        },
+        "idle1": {
+          "animations": ["idle1"],
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            }
+          ]
+        },
+        "idle2": {
+          "animations": ["idle2"],
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            }
+          ]
+        },
+        "idle3": {
+          "animations": ["idle3"],
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            }
+          ]
+        },
+        "idle4": {
+          "animations": ["idle4"],
+          "transitions": [
+            {
+              "death": "!query.is_alive"
+            }
+          ]
+        },
+        "death": {
+          "animations": ["death"]
+        }
+      }
+    }
+  }
 }

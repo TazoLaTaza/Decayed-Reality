@@ -937,6 +937,9 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				},
+				"eye_reparing": {
+					"scale": 0
 				}
 			},
 			"sound_effects": {

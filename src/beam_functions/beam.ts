@@ -3,7 +3,7 @@ import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache_bridge";
 import { getBeamDir, getBeamLoc, norm } from "./beam_loc";
 import { adjustAngle, calculateAngle, clamp, dist, dot } from "./beam_math";
-import { creativeOrSpectator, isBeamSource, shouldSkipTarget, valid } from "./beam_filters";
+import { isBeamSource, isSurvival, shouldSkipTarget, valid } from "./beam_filters";
 import { cleanupAbsorbed, entityMap, markAbsorbed } from "./beam_state";
 import { pullEntitySmooth, pullEntityWithVelocity } from "./beam_pull";
 import { captureTractorBeamLock, isTractorBeamEscapeCooling, updateTractorBeamLocks } from "./tractor_beam_lock";
@@ -169,7 +169,7 @@ const pullTarget=(source:BeamSourceData,target:Entity,activeIds:Set<string>):voi
   const pullSource=activeSource.entity;
   const point=beamPullPoint(activeSource);
 
-  if(target instanceof Player&&creativeOrSpectator(target))return;
+  if(target instanceof Player&&!isSurvival(target))return;
   if(isTractorBeamEscapeCooling(target))return;
 
   // The lock stores the target in beam-local coordinates. Once captured, the

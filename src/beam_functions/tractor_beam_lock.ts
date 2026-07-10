@@ -2,7 +2,7 @@ import { Player, system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { getBeamDir, getBeamLoc, norm } from "./beam_loc";
 import { clamp, dist, dot } from "./beam_math";
-import { getBoolProperty, valid } from "./beam_filters";
+import { canTractorPullTarget, getBoolProperty, isSurvival, valid } from "./beam_filters";
 import { markAbsorbed, releaseAbsorbed } from "./beam_state";
 
 /**
@@ -22,11 +22,19 @@ export const TRACTOR_LOCK_CFG={
   playerSpring:0.07,
   playerDamping:0.24,
   playerMaxImpulse:0.26,
-  manualEscapeInput:0.28,
-  manualEscapeTicks:40,
+  manualEscapeInput:0.78,
+  manualEscapeTicks:80,
   manualPullScale:0.58,
   teleportEscapeDistance:15,
   escapeCooldownTicks:35,
+  feedbackEnabled:true,
+  actionbarEnabled:true,
+  actionbarText:"Move:touch_virtual_joystick_left: or jump:tip_virtual_button_fly_up: to escape",
+  feedbackIntervalTicks:8,
+  cameraShakeEnabled:true,
+  cameraShakeBaseIntensity:0.025,
+  cameraShakeEscapeIntensity:0.11,
+  cameraShakeDuration:2.45,
   maxInitialRadial:14,
   lockTag:"decayed:tractor_locked",
   lockSourceProperty:"decayed:tractor_lock_source"
@@ -43,6 +51,7 @@ type LockState={
   endUp:number;
   manualTicks:number;
   lastLocation:Vector3;
+  lastFeedbackTick:number;
 };
 
 const locks=new Map<string,LockState>();
@@ -86,6 +95,20 @@ const playerOverrides=(player:Player):boolean=>{
   try{return player.isJumping}catch{return false}
 };
 
+
+const feedbackPlayer=(player:Player,manualTicks:number,lastTick:number):number=>{
+  if(!TRACTOR_LOCK_CFG.feedbackEnabled||system.currentTick-lastTick<TRACTOR_LOCK_CFG.feedbackIntervalTicks)return lastTick;
+  const progress=clamp(manualTicks/Math.max(1,TRACTOR_LOCK_CFG.manualEscapeTicks),0,1);
+  if(TRACTOR_LOCK_CFG.actionbarEnabled){
+    try{player.onScreenDisplay.setActionBar(TRACTOR_LOCK_CFG.actionbarText)}catch{}
+  }
+  if(TRACTOR_LOCK_CFG.cameraShakeEnabled){
+    const intensity=TRACTOR_LOCK_CFG.cameraShakeBaseIntensity+(TRACTOR_LOCK_CFG.cameraShakeEscapeIntensity-TRACTOR_LOCK_CFG.cameraShakeBaseIntensity)*progress;
+    try{player.runCommand(`camerashake add @s ${intensity.toFixed(3)} ${TRACTOR_LOCK_CFG.cameraShakeDuration} positional`)}catch{}
+  }
+  return system.currentTick;
+};
+
 const setLockMetadata=(entity:Entity,source:Entity,locked:boolean):void=>{
   try{
     if(locked){
@@ -104,12 +127,13 @@ const release=(id:string,cooldown:boolean):void=>{
   locks.delete(id);
   setLockMetadata(state.entity,state.source,false);
   releaseAbsorbed(state.entity);
+  if(state.entity instanceof Player)try{state.entity.runCommand("camerashake stop @s")}catch{}
   if(cooldown)escapeCooldowns.set(id,system.currentTick+TRACTOR_LOCK_CFG.escapeCooldownTicks);
 };
 
 /** Returns true when the target is now controlled by the persistent lock. */
 export const captureTractorBeamLock=(entity:Entity,source:Entity,origin:Vector3,dirRaw:Vector3,endPoint:Vector3):boolean=>{
-  if(!TRACTOR_LOCK_CFG.enabled||!valid(entity)||!sourceCanHold(source))return false;
+  if(!TRACTOR_LOCK_CFG.enabled||!valid(entity)||!sourceCanHold(source)||!canTractorPullTarget(entity))return false;
   const cooldown=escapeCooldowns.get(entity.id)??0;
   if(system.currentTick<cooldown)return false;
   escapeCooldowns.delete(entity.id);
@@ -133,7 +157,8 @@ export const captureTractorBeamLock=(entity:Entity,source:Entity,origin:Vector3,
     endRight:dot(endRelative,right),
     endUp:dot(endRelative,up),
     manualTicks:0,
-    lastLocation:{...entity.location}
+    lastLocation:{...entity.location},
+    lastFeedbackTick:0
   });
   setLockMetadata(entity,source,true);
   return true;
@@ -164,8 +189,10 @@ export const updateTractorBeamLocks=(activeIds:Set<string>):void=>{
 
     let manual=false;
     if(entity instanceof Player){
+      if(!isSurvival(entity)){release(id,false);continue}
       manual=playerOverrides(entity);
       state.manualTicks=manual?state.manualTicks+1:Math.max(0,state.manualTicks-1);
+      state.lastFeedbackTick=feedbackPlayer(entity,state.manualTicks,state.lastFeedbackTick);
       if(state.manualTicks>=TRACTOR_LOCK_CFG.manualEscapeTicks){release(id,true);continue}
     }
 

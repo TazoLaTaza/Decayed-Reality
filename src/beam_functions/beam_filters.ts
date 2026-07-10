@@ -12,7 +12,6 @@ export const EXCLUDED_TYPES=new Set<string>([
   "decayed:storm_head",
   "decayed:commanded_wither",
   "decayed:wither_storm",
-  "decayed:cluster",
   "decayed:firework_bundle",
   "misc:beam",
   "misc:crystal",
@@ -24,12 +23,14 @@ export const hasComponent=(e:Entity,id:string):boolean=>{try{return !!e.hasCompo
 export const hasFamily=(e:Entity,family:string):boolean=>{try{return !!e.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
 export const getBoolProperty=(e:Entity,id:string,fallback=true):boolean=>{try{const v=e.getProperty(id);return typeof v==="boolean"?v:fallback}catch{return fallback}};
 
-export const creativeOrSpectator=(player:Player):boolean=>{
+export const isSurvival=(player:Player):boolean=>{
   try{
     const gm=player.getGameMode();
-    return gm===GameMode.Creative||gm===GameMode.Spectator||String(gm).toLowerCase().includes("creative")||String(gm).toLowerCase().includes("spectator");
+    return gm===GameMode.Survival||String(gm).toLowerCase().includes("survival");
   }catch{return false}
 };
+
+export const creativeOrSpectator=(player:Player):boolean=>!isSurvival(player);
 
 export const isBeamSource=(e:Entity):boolean=>{
   if(!valid(e))return false;
@@ -44,6 +45,7 @@ export const isBeamSource=(e:Entity):boolean=>{
 
   if(e.typeId==="minecraft:ender_dragon"){
     if(!isSkin10Dragon(e))return false;
+      if(hasComponent(e,"minecraft:is_sheared"))return false;
     if(e.hasTag("disabled_beam"))return false;
     return true;
   }
@@ -57,11 +59,18 @@ export const isBeamSource=(e:Entity):boolean=>{
   return false;
 };
 
+export const canTractorPullTarget=(target:Entity):boolean=>{
+  if(!valid(target))return false;
+  if(target instanceof Player)return isSurvival(target);
+  if(target.typeId==="decayed:cluster")return hasComponent(target,"minecraft:is_sheared");
+  return true;
+};
+
 export const shouldSkipTarget=(source:Entity,target:Entity):boolean=>{
   if(!valid(target)||target.id===source.id)return true;
   const type=target.typeId;
 
-  if(EXCLUDED_TYPES.has(type))return true;
+  if(EXCLUDED_TYPES.has(type)||!canTractorPullTarget(target))return true;
   if(type==="minecraft:ender_dragon")return true;
   if(hasFamily(target,"wither_storm")||hasFamily(target,"main_wither_storm"))return true;
   if(hasComponent(target,"projectile"))return true;
