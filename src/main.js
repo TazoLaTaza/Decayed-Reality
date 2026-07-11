@@ -21,6 +21,11 @@ import "./beam_functions/beam";
 import "./beam_functions/beam_visualizer";
 import "./beam_functions/beam_ground_clusters";
 
+// world mechanics
+import "./world_mechanics/storm_related_scripts";
+import "./world_mechanics/music_themes";
+import "./world_mechanics/worldTweaks";
+
 
 // split systems
 import "./clusters/index";
@@ -28,18 +33,15 @@ import "./falling_block/startFalling";
 import "./ticking/WitherStormTick_modular";
 import "./ticking/CommandedWitherTick";
 
-import "./systems/sickness";
 import "./commands/registry";
 import "./systems/distant_head";
 import "./systems/tentacleattacks";
 import "./systems/formidibomb";
 import "./systems/destruction";
-import "./systems/music_themes";
 import "./systems/portal_break";
 import "./systems/ambient_storm";
 import "./systems/WitherCombat";
 import "./systems/endermanStormTP";
-import "./systems/worldTweaks";
 import "./systems/dragonBehavior";
 import "./systems/stormAI";
 import "./systems/stormHunt";

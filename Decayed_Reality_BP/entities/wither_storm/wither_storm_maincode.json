@@ -232,27 +232,6 @@
       "biting": {
         "minecraft:is_saddled": {}
       },
-      "bite": {
-        "minecraft:area_attack": {
-          "damage_per_tick": 10,
-          "damage_range": 5,
-          "play_attack_sound": false,
-          "damage_cooldown": 2,
-          "entity_filter": [
-            {
-              "any_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "operator": "!=",
-                  "value": "inanimate"
-                }
-              ]
-            }
-          ],
-          "cause": "wither"
-        }
-      },
       "head_active": {
         "minecraft:tick_world": {
           "never_despawn": true,
@@ -440,31 +419,31 @@
                       "test": "has_equipment",
                       "subject": "other",
                       "domain": "hand",
-                      "value": "diamond_sword"
+                      "value": "decayed:ultimate_sword"
                     },
                     {
                       "test": "has_equipment",
                       "subject": "other",
                       "domain": "hand",
-                      "value": "diamond_pickaxe"
+                      "value": "decayed:ultimate_pickaxe"
                     },
                     {
                       "test": "has_equipment",
                       "subject": "other",
                       "domain": "hand",
-                      "value": "diamond_axe"
+                      "value": "decayed:ultimate_axe"
                     },
                     {
                       "test": "has_equipment",
                       "subject": "other",
                       "domain": "hand",
-                      "value": "diamond_hoe"
+                      "value": "decayed:ultimate_hoe"
                     },
                     {
                       "test": "has_equipment",
                       "subject": "other",
                       "domain": "hand",
-                      "value": "diamond_shovel"
+                      "value": "decayed:ultimate_shovel"
                     }
                   ]
                 },
@@ -478,10 +457,11 @@
           "value": 1
         },
         "minecraft:target_nearby_sensor": {
-          "inside_range": 9,
-          "outside_range": 13.1,
+          "inside_range": 6,
+          "outside_range": 15,
+          "must_see": false,
           "on_inside_range": {
-            "event": "bite"
+            "event": "biting"
           },
           "on_outside_range": {
             "event": "shoot"
@@ -1502,22 +1482,29 @@
           "component_groups": ["head_inactive"]
         }
       },
+
       "shoot": {
         "remove": {
-          "component_groups": ["bite"]
+          "component_groups": ["biting"]
         },
         "add": {
           "component_groups": ["shoot"]
         }
       },
-      "bite": {
+      "biting": {
         "remove": {
           "component_groups": ["shoot"]
         },
         "add": {
-          "component_groups": ["bite"]
+          "component_groups": ["biting"]
         }
       },
+      "biting_stop": {
+        "remove": {
+          "component_groups": ["biting"]
+        }
+      },
+
       "head_active": {
         "remove": {
           "component_groups": ["head_inactive"]
@@ -2870,16 +2857,6 @@
       "hivemind_hurt": {
         "queue_command": {
           "command": ["damage @e[family=wither_storm] 2 anvil @p"]
-        }
-      },
-      "storm_bite": {
-        "add": {
-          "component_groups": ["biting"]
-        }
-      },
-      "storm_bite_off": {
-        "remove": {
-          "component_groups": ["biting"]
         }
       }
     }

@@ -1,13 +1,14 @@
 {
-	"format_version": "1.20.80",
+	"format_version": "1.12.0",
 	"minecraft:client_entity": {
 		"description": {
 			"identifier": "decayed:cluster",
 			"materials": {
-				"default": "entity_alphatest"
+				"default": "cluster"
 			},
 			"textures": {
 				"default": "textures/entity/air",
+				"cluster_darkening": "textures/entity/cluster_darkening",
 				"misc": "textures/entity/cluster_hitbox"
 			},
 			"geometry": {
@@ -33,12 +34,14 @@
 			},
 			"scripts": {
 				"initialize": [
+				    "v.darkdist = 0;",
 					"v.x_rot = 0; v.z_rot = 0; v.rot_rate = 20;",
 					"v.x_prev_pos = q.position(0); v.y_prev_pos = q.position(1); v.z_prev_pos = q.position(2);",
 					"v.x_speed = 0; v.y_speed = 0; v.z_speed = 0; v.deceleration_rate = 0.05;",
 					"v.x_dir = 0; v.z_dir = 0;"
 				],
 				"pre_animation": [
+      "v.darkdist = math.lerp(v.darkdist, math.min(math.max(q.property('decayed:stormdist'), 0), 39), 0.35);",
 					"variable.death_effect_duration = 20;",
 					"variable.death_alpha = (1.0 - (math.floor(query.life_time * 20) + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"v.y_delta = Math.abs(q.position(1) - v.y_prev_pos); v.y_prev_pos = q.position(1);",

@@ -2,6 +2,7 @@ import { startCacheSystem } from "./cache";
 import { startClusterDataCleanup } from "./clusterData";
 import { startClusterLifecycle } from "./clusterSpawn";
 import { startClusterPullSystem } from "./clusterPull";
+import { startClusterDarknessSystem } from "./clusterDarkness";
 import { startTerrainClusterJobs } from "./floatingChunks";
 
 export { summonBeamCluster, summonStormCluster, summonStormGluedCluster, getPendingClusterJobCount } from "./floatingChunks";
@@ -17,6 +18,7 @@ export const startClusterSystem=():void=>{
   startClusterDataCleanup();
   startClusterLifecycle();
   startClusterPullSystem();
+  startClusterDarknessSystem();
   startTerrainClusterJobs();
 };
 

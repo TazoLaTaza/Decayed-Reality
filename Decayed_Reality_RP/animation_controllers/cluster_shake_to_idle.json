@@ -7,7 +7,19 @@
         "default": {
           "transitions": [
             {
-              "shake": "query.is_alive"
+              "shake": "!query.is_moving"
+            },
+            {
+              "idle1": "query.is_moving&&math.random_integer(1,4)==1"
+            },
+            {
+              "idle2": "query.is_moving&&math.random_integer(1,4)==2"
+            },
+            {
+              "idle3": "query.is_moving&&math.random_integer(1,4)==3"
+            },
+            {
+              "idle4": "query.is_moving&&math.random_integer(1,4)==4"
             },
             {
               "death": "!query.is_alive"

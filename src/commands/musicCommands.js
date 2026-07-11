@@ -1,7 +1,7 @@
 import { world } from "@minecraft/server";
 import { ADMIN, commandGroup, enumParam, floatParam, playerParam } from "./common.js";
 import { fail, normalizeMany, ok, sourcePlayer } from "../systems/commandHelpers.js";
-import { forceStormMusic, getStormMusicDebug, stopStormMusic } from "../systems/music_themes.js";
+import { forceStormMusic, getStormMusicDebug, stopStormMusic } from "../world_mechanics/music_themes.js";
 
 const TRACKS = ["classic_near", "classic_far", "huge_near", "huge_far", "devour_near", "devour_far", "critical", "commanded", "blackhole", "cave", "night", "twisted"];
 const TRACK_ID = Object.freeze({

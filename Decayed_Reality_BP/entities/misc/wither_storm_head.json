@@ -272,8 +272,8 @@
 					"value": 1
 				},
 				"minecraft:target_nearby_sensor": {
-					"inside_range": 4,
-					"outside_range": 4.1,
+					"inside_range": 5,
+					"outside_range": 10.1,
 					"on_inside_range": {
 						"event": "bite"
 					},

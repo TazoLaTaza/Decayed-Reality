@@ -4,23 +4,27 @@
 		"animation.cluster_always": {
 			"loop": true,
 			"bones": {
-				"root": {
+				"cluster": {
 					"rotation": ["-query.target_x_rotation ||v.x_dir", 0, "query.target_y_rotation ||  v.z_dir"]
 				}
 			}
 		},
 		"animation.cluster_spawn": {
-			"loop": "hold_on_last_frame",
-			"animation_length": 4.1,
+			"animation_length": 4.2,
 			"bones": {
-				"root": {
+				"cluster": {
 					"rotation": {
 						"3.6": [0, "math.sin(query.life_time*2000)*10", "-math.cos(query.life_time*2000)*10"],
-						"4.0": [0, 0, 0]
+						"3.9": [0, 0, 0]
 					},
 					"position": {
 						"0.0": [0, -3, 0],
-						"3.9": [0, -3, 0]
+						"3.9": {
+							"pre": [0, -3, 0],
+							"post": [0, -3, 0],
+							"lerp_mode": "catmullrom"
+						},
+						"4.1": [0, 0, 0]
 					}
 				}
 			},
@@ -52,14 +56,17 @@
 		"animation.cluster_death": {
 			"animation_length": 7.6,
 			"bones": {
-				"root": {
+				"cluster": {
 					"position": {
 						"0.0": [0, 0, 0],
-						"0.3": [0, 15, 0]
+						"0.2": [0, 2, 0]
 					},
 					"scale": {
-						"0.0": [1, 1, 1],
-						"0.2": [0, 0, 0]
+						"0.0": {
+							"post": [1, 1, 1],
+							"lerp_mode": "catmullrom"
+						},
+						"0.3": [0, 0, 0]
 					}
 				}
 			}
@@ -68,7 +75,7 @@
 			"loop": true,
 			"animation_length": 224.9167,
 			"bones": {
-				"root": {
+				"cluster": {
 					"rotation": {
 						"0.0": [0, 0, 0],
 						"2.8333": ["-query.anim_time*25*((6.5)/3+0.3)", 0, "query.anim_time*20*((6.5-q.mark_variant)/3+0.3)"]
@@ -93,10 +100,10 @@
 			"loop": true,
 			"animation_length": 224.9167,
 			"bones": {
-				"root": {
+				"cluster": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"3.2917": ["-query.anim_time*-45*((2.5)/3+0.2)", 0, "query.anim_time*-30*((2.5-q.mark_variant)/3+0.3)"]
+						"2.8333": ["-query.anim_time*25*((6.5)/3+0.3)", 0, "query.anim_time*20*((6.5-q.mark_variant)/3+0.3)"]
 					},
 					"position": {
 						"3.25": {
@@ -118,10 +125,10 @@
 			"loop": true,
 			"animation_length": 224.9167,
 			"bones": {
-				"root": {
+				"cluster": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"2.9583": ["-query.anim_time*35*((7.5)/3+0.3)", 0, "query.anim_time*40*((6.5-q.mark_variant)/3+0.6)"]
+						"2.8333": ["-query.anim_time*25*((6.5)/3+0.3)", 0, "query.anim_time*20*((6.5-q.mark_variant)/3+0.3)"]
 					},
 					"position": {
 						"3.25": {
@@ -143,10 +150,10 @@
 			"loop": true,
 			"animation_length": 224.9167,
 			"bones": {
-				"root": {
+				"cluster": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"2.75": ["-query.anim_time*55*((4.5)/2-0.3)", 0, "query.anim_time*30*((6.5-q.mark_variant)/3+0.6)"]
+						"2.8333": ["-query.anim_time*25*((6.5)/3+0.3)", 0, "query.anim_time*20*((6.5-q.mark_variant)/3+0.3)"]
 					},
 					"position": {
 						"3.25": {

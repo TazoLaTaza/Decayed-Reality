@@ -5,20 +5,26 @@
 			"identifier": "decayed:cluster",
 			"is_spawnable": false,
 			"is_summonable": true,
-			"is_experimental": false
-		},
-		"component_groups": {
-			"despawn": {
-				"minecraft:instant_despawn": {}
+			"is_experimental": false,
+			"properties": {
+				"decayed:stormdist": {
+					"type": "float",
+					"client_sync": true,
+					"range": [
+						0.0,
+						40.0
+					],
+					"default": 0.0
+				}
 			}
 		},
 		"components": {
 			"minecraft:collision_box": {
-				"height": 1,
-				"width": 1
+				"height": 0.01,
+				"width": 0.01
 			},
 			"minecraft:health": {
-				"value": 20
+				"value": 1
 			},
 			"minecraft:type_family": {
 				"family": [
@@ -35,18 +41,6 @@
 			"minecraft:physics": {
 				"has_collision": false,
 				"has_gravity": false
-			},
-			"minecraft:on_death": {
-				"event": "decayed:death"
-			}
-		},
-		"events": {
-			"decayed:death": {
-				"add": {
-					"component_groups": [
-						"despawn"
-					]
-				}
 			}
 		}
 	}

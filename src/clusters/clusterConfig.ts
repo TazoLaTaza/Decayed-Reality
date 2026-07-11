@@ -41,7 +41,7 @@ export const SPAWN_CONFIG={
   shapeProbeRadius:4,
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
-  dragon:{interval:20,intervalVariance:35,staggerMin:8,staggerMax:24,groups:2,singles:4,radius:5,minMembers:8,maxMembers:22},
+  dragon:{interval:20,intervalVariance:35,staggerMin:8,staggerMax:24,groups:5,singles:4,radius:5,minMembers:8,maxMembers:22},
   commanded:{interval:135,intervalVariance:35,staggerMin:6,staggerMax:18,groups:2,singles:1,radius:3,minMembers:4,maxMembers:10},
   beam:{radius:3,minMembers:4,maxMembers:10}
 } as const;
@@ -102,7 +102,7 @@ export type ClusterPullConfig={
 
 const defaults:ClusterPullConfig={
   maxDistance:180,
-  basePull:0.9,
+  basePull:1.2,
   maxPull:1.86,
   beamPull:0.14,
   farRadius:34,
@@ -112,19 +112,19 @@ const defaults:ClusterPullConfig={
 
   orbitYOffset:3.5,
 
-  verticalGain:0.035,
-  verticalMaxUp:0.3,
+  verticalGain:0.020,
+  verticalMaxUp:0.2,
   verticalMaxDown:-0.12,
   verticalSmoothing:0.2,
   verticalDeadband:0.55,
-  verticalMaxAcceleration:0.08,
+  verticalMaxAcceleration:0.05,
 
   directRadius:6,
   directPullHeight:4,
   directPullSpeed:2.72,
   directPullDamping:0.0,
 
-  velocityDamping:0.1,
+  velocityDamping:0.0,
   avoidLookahead:2,
   avoidLift:0.06,
   avoidSteer:0.16,
@@ -136,7 +136,7 @@ const defaults:ClusterPullConfig={
   laneRadius:4,
   separationRadius:4,
   separationStrength:0.085,
-  vortexImpulseLimit:0.17,
+  vortexImpulseLimit:0.37,
   beamImpulseLimit:0.1,
   fastPullRadius:12,
   fastPullSpeed:0.92,

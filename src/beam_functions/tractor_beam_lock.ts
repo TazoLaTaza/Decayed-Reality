@@ -27,6 +27,8 @@ export const TRACTOR_LOCK_CFG={
   manualPullScale:0.58,
   teleportEscapeDistance:15,
   escapeCooldownTicks:35,
+  clusterReleaseDistance:8.5,
+  clusterReleaseCooldownTicks:80,
   feedbackEnabled:true,
   actionbarEnabled:true,
   actionbarText:"Move:touch_virtual_joystick_left: or jump:tip_virtual_button_fly_up: to escape",
@@ -121,14 +123,15 @@ const setLockMetadata=(entity:Entity,source:Entity,locked:boolean):void=>{
   }catch{}
 };
 
-const release=(id:string,cooldown:boolean):void=>{
+const release=(id:string,cooldown:boolean|number):void=>{
   const state=locks.get(id);
   if(!state)return;
   locks.delete(id);
   setLockMetadata(state.entity,state.source,false);
   releaseAbsorbed(state.entity);
   if(state.entity instanceof Player)try{state.entity.runCommand("camerashake stop @s")}catch{}
-  if(cooldown)escapeCooldowns.set(id,system.currentTick+TRACTOR_LOCK_CFG.escapeCooldownTicks);
+  const cooldownTicks=typeof cooldown==="number"?Math.max(0,cooldown):cooldown?TRACTOR_LOCK_CFG.escapeCooldownTicks:0;
+  if(cooldownTicks>0)escapeCooldowns.set(id,system.currentTick+cooldownTicks);
 };
 
 /** Returns true when the target is now controlled by the persistent lock. */
@@ -198,6 +201,14 @@ export const updateTractorBeamLocks=(activeIds:Set<string>):void=>{
 
     let origin:Vector3,dir:Vector3;
     try{origin=getHeadPoint(source);dir=norm(getBeamDir(source))}catch{release(id,false);continue}
+
+    // Clusters only need the persistent lock while travelling through the beam.
+    // Near the head, release them so the cluster pull system can complete absorption.
+    if(entity.typeId==="decayed:cluster"&&dist(current,origin)<=TRACTOR_LOCK_CFG.clusterReleaseDistance){
+      release(id,TRACTOR_LOCK_CFG.clusterReleaseCooldownTicks);
+      continue;
+    }
+
     const [right,up]=basisFor(dir);
 
     state.axial=approach(state.axial,state.endForward,TRACTOR_LOCK_CFG.reelSpeed);

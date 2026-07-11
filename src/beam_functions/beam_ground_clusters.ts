@@ -6,6 +6,7 @@ import { isBeamSource, valid } from "./beam_filters";
 import { captureTractorBeamLock } from "./tractor_beam_lock";
 import { createClusterFromBlock } from "../clusters/displayEntity";
 import { LIFECYCLE_CONFIG } from "../clusters/clusterConfig";
+import { setClusterPullOwner } from "../clusters/clusterData";
 
 export type GroundClusterPattern="point"|"cross"|"ring"|"disk"|"scatter";
 export type GroundClusterBlockMode="sampled"|"fixed";
@@ -29,8 +30,7 @@ export const GROUND_CLUSTER_CFG={
   radius:2,
   maxClusters:2,
   surfaceScan:4,
-  spawnHeight:2,
-  bindToTractorLock:true,
+  bindToTractorLock:false,
   tags:["beam_ground_cluster","beam","sm","non_absorb"] as string[]
 };
 
@@ -108,11 +108,13 @@ const findSurface=(dimension:Dimension,x:number,z:number,startY:number):Block|un
 };
 
 const spawnOne=(source:Entity,block:Block,origin:Vector3,dir:Vector3):Entity|undefined=>{
-  const spawnLoc={x:block.location.x,y:block.location.y+GROUND_CLUSTER_CFG.spawnHeight,z:block.location.z};
   const blockLocation={...block.location};
-  const cluster=createClusterFromBlock(block,spawnLoc);
+  // Use the canonical block-center location from createClusterFromBlock. Passing
+  // integer X/Z and a custom +2 Y offset caused the visible half-block drift.
+  const cluster=createClusterFromBlock(block);
   if(!cluster)return undefined;
 
+  setClusterPullOwner(cluster,"beam",source.id);
   for(const tag of GROUND_CLUSTER_CFG.tags)try{if(!cluster.hasTag(tag))cluster.addTag(tag)}catch{}
   try{cluster.setDynamicProperty("headId",source.id)}catch{}
   try{cluster.setDynamicProperty("headAbsorbId",source.id)}catch{}

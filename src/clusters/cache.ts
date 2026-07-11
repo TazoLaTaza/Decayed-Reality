@@ -7,10 +7,18 @@ import { isBeamSource } from "../beam_functions/beam_filters";
 
 export { getOverworld };
 
+export type StormGroup="classic"|"extra"|"huge"|"devour";
+export type StormDragonData={entity:Entity;skinId:number;variant:number;group:StormGroup|null;isMainStorm:boolean;isHead:boolean;isAuraSource:boolean};
+
 export type DecayedCache={
   players:Player[];
   dimensions:Dimension[];
   dragons:Entity[];
+  stormDragonData:StormDragonData[];
+  stormDragonDataById:Map<string,StormDragonData>;
+  mainStormDragons:Entity[];
+  stormHeadDragons:Entity[];
+  auraStormDragons:Entity[];
   commandedWithers:Entity[];
   stormHeads:Entity[];
   s_r2:Entity[];
@@ -24,22 +32,57 @@ export type DecayedCache={
 };
 
 export const cache:DecayedCache={
-  players:[],dimensions:[],dragons:[],commandedWithers:[],stormHeads:[],s_r2:[],s_l2:[],directionHelpers:[],
-  shakingClusters:[],clusterEntities:[],clusterLikeEntities:[],vortexSources:[],beamSources:[]
+  players:[],dimensions:[],dragons:[],stormDragonData:[],stormDragonDataById:new Map(),mainStormDragons:[],stormHeadDragons:[],auraStormDragons:[],
+  commandedWithers:[],stormHeads:[],s_r2:[],s_l2:[],directionHelpers:[],shakingClusters:[],clusterEntities:[],clusterLikeEntities:[],vortexSources:[],beamSources:[]
 };
 
+const IGNORED_AURA_VARIANTS=new Set([0,13,14,15]);
+
+/** Queries one entity selection across every currently active player dimension. */
 const query=(dimensions:Dimension[],options:Parameters<Dimension["getEntities"]>[0]):Entity[]=>{
   const out:Entity[]=[];
   for(const dimension of dimensions)try{out.push(...dimension.getEntities(options))}catch{}
   return out;
 };
 
+/** Refreshes the player and active-dimension snapshots shared by every subsystem. */
 const refreshDimensionsAndPlayers=():Dimension[]=>{
   try{cache.players=world.getAllPlayers()}catch{cache.players=[]}
   try{cache.dimensions=playerDimensions()}catch{cache.dimensions=[]}
   return cache.dimensions;
 };
 
+/** Reads a numeric entity component only once during a core cache refresh. */
+const componentValue=(entity:Entity,id:"minecraft:skin_id"|"minecraft:variant"):number=>{
+  try{return entity.getComponent(id)?.value??0}catch{return 0}
+};
+
+/** Tests a type family only once while classifying a cached dragon. */
+const hasFamily=(entity:Entity,family:string):boolean=>{
+  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}
+};
+
+/** Converts cached skin/variant values into the music and mechanics phase group. */
+const resolveStormGroup=(skinId:number,variant:number):StormGroup|null=>{
+  if(skinId===1&&variant>=1&&variant<=5)return "classic";
+  if(skinId===1&&variant>=6&&variant<=10)return "extra";
+  if(skinId===1&&variant>=11)return "huge";
+  if(skinId===3&&variant>=16&&variant<=22)return "devour";
+  return null;
+};
+
+/** Classifies each dragon once so consumers never reread skin, variant, or family components. */
+const classifyDragon=(entity:Entity):StormDragonData=>{
+  const skinId=componentValue(entity,"minecraft:skin_id"),variant=componentValue(entity,"minecraft:variant");
+  const isMainStorm=hasFamily(entity,"main_wither_storm");
+  const isHead=skinId===10&&(isMainStorm||hasFamily(entity,"wither_storm_head"));
+  let sideBody=false;
+  try{sideBody=entity.hasTag("s_l")||entity.hasTag("s_r")}catch{}
+  const isAuraSource=!isHead&&!IGNORED_AURA_VARIANTS.has(variant)&&(sideBody||skinId===1||skinId===3||isMainStorm);
+  return{entity,skinId,variant,group:resolveStormGroup(skinId,variant),isMainStorm,isHead,isAuraSource};
+};
+
+/** Refreshes core entities and all derived storm classifications in one pass. */
 const refreshCore=():void=>{
   const dimensions=refreshDimensionsAndPlayers();
   cache.dragons=query(dimensions,{type:"minecraft:ender_dragon"});
@@ -48,15 +91,32 @@ const refreshCore=():void=>{
   cache.s_r2=query(dimensions,{tags:["s_r2"]});
   cache.s_l2=query(dimensions,{tags:["s_l2"]});
   cache.directionHelpers=query(dimensions,{tags:["direction"]});
-  cache.vortexSources=[...cache.dragons.filter(isActiveMainStorm),...cache.commandedWithers.filter(isActiveCommandedStorm)];
+
+  cache.stormDragonData=[];
+  cache.stormDragonDataById=new Map();
+  cache.mainStormDragons=[];
+  cache.stormHeadDragons=[];
+  cache.auraStormDragons=[];
+
+  for(const dragon of cache.dragons){
+    const data=classifyDragon(dragon);
+    cache.stormDragonData.push(data);
+    cache.stormDragonDataById.set(dragon.id,data);
+    if(data.isMainStorm)cache.mainStormDragons.push(dragon);
+    if(data.isHead)cache.stormHeadDragons.push(dragon);
+    if(data.isAuraSource)cache.auraStormDragons.push(dragon);
+  }
+
+  cache.vortexSources=[...cache.mainStormDragons.filter(isActiveMainStorm),...cache.commandedWithers.filter(isActiveCommandedStorm)];
   const seen=new Set<string>();
   cache.beamSources=[];
-  for(const source of [...cache.stormHeads,...cache.dragons,...cache.commandedWithers]){
+  for(const source of [...cache.stormHeads,...cache.stormHeadDragons,...cache.commandedWithers]){
     if(seen.has(source.id)||!isBeamSource(source))continue;
     seen.add(source.id);cache.beamSources.push(source);
   }
 };
 
+/** Refreshes cluster collections at their independently configurable cadence. */
 const refreshClusters=():void=>{
   const dimensions=refreshDimensionsAndPlayers();
   const clusters=query(dimensions,{type:CLUSTER_ENTITY_TYPE});
@@ -68,14 +128,18 @@ const refreshClusters=():void=>{
 };
 
 let started=false,nextCoreTick=0,nextClusterTick=0;
+
+/** Advances the core and cluster caches only when their next refresh tick is reached. */
 const tickCache=():void=>{
   const tick=system.currentTick;
   if(tick>=nextCoreTick){nextCoreTick=tick+20;refreshCore()}
-  if(tick>=nextClusterTick){const interval=getClusterPullConfig().cacheInterval;nextClusterTick=tick+interval;refreshClusters()}
+  if(tick>=nextClusterTick){nextClusterTick=tick+getClusterPullConfig().cacheInterval;refreshClusters()}
 };
 
+/** Starts the single centralized cache scheduler exactly once. */
 export const startCacheSystem=():void=>{
-  if(started)return;started=true;
+  if(started)return;
+  started=true;
   tickCache();
   system.runInterval(tickCache,1);
 };
