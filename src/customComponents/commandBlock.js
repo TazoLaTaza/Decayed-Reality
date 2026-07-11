@@ -1,5 +1,5 @@
 import { world, system } from "@minecraft/server";
-import { cache } from "../systems/cache.js";
+import { cache } from "../clusters/cache";
 
 const BLOCK_ID  = "decayed:command_block";
 const VISUAL_ID = "decayed:command_block_visuals";

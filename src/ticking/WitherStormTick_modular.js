@@ -1,5 +1,5 @@
 import { system, world } from "@minecraft/server";
-import { cache } from "../systems/cache.js";
+import { cache } from "../clusters/cache";
 import { StormAI } from "../systems/stormAI.js";
 import { add,scale,caretAxesFromForward } from "./WitherStormTick_utils.js";
 import { consumeClustersForMainStorm,passiveEvolutionTick,tickDevourDamageVortex } from "./WitherStormTick_evolution.js";

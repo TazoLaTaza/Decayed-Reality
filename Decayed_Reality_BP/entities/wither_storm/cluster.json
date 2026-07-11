@@ -10,29 +10,26 @@
 		"component_groups": {
 			"despawn": {
 				"minecraft:instant_despawn": {}
-			},
-			"ready": {
-				"minecraft:is_sheared": {}
 			}
 		},
 		"components": {
 			"minecraft:collision_box": {
-				"height": 0.001,
-				"width": 0.001
+				"height": 1,
+				"width": 1
 			},
 			"minecraft:health": {
 				"value": 20
 			},
-			"minecraft:timer": {
-				"looping": false,
-				"time": 4,
-				"time_down_event": {
-					"event": "cluster:ready"
-				}
-			},
 			"minecraft:type_family": {
 				"family": [
 					"inanimate"
+				]
+			},
+			"minecraft:equippable": {
+				"slots": [
+					{
+						"slot": 0
+					}
 				]
 			},
 			"minecraft:physics": {
@@ -48,13 +45,6 @@
 				"add": {
 					"component_groups": [
 						"despawn"
-					]
-				}
-			},
-			"cluster:ready": {
-				"add": {
-					"component_groups": [
-						"ready"
 					]
 				}
 			}

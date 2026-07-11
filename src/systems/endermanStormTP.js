@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 
 const EVENT_ID="enderman:tp";
 const PULSE_BLOCK="decayed:pulse";

@@ -1,5 +1,5 @@
 import { world, system } from "@minecraft/server";
-import { cache } from "./systems/cache.js";
+import { cache } from "./clusters/cache";
 // --- Configuration ---
 const rotationSpeed = 0.005; // Increment in radians per tick (internal angle update)
 const rotationSpeedDegrees = rotationSpeed * (180 / Math.PI); // For rotation update in degrees

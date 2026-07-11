@@ -1,8 +1,10 @@
 import { system, world } from "@minecraft/server";
-import { cache } from "../systems/cache.js";
+import { cache } from "../clusters/cache";
 import { StormAI } from "../systems/stormAI.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner } from "../systems/stormMotionOwnership.js";
 import { sbGet, sbSet, sbObj } from "../core/world.js";
+import { consumeClusterGroup } from "../clusters/clusterData";
+import { isActiveCommandedStorm } from "../clusters/clusterUtils";
 
 const O_SG="ws_sg",O_SV="ws_sv",O_PTS="ws_pts";
 const get = sbGet;
@@ -131,19 +133,18 @@ function getNearbyClusters(dim,center){
 }
 
 function absorbClusters(w){
+  if(!isActiveCommandedStorm(w)) return;
   const dim=w.dimension,c={x:w.location.x,y:w.location.y-0.5,z:w.location.z},r2=CFG.ABSORB_R*CFG.ABSORB_R;
   const list=getNearbyClusters(dim,c);
   if(!list.length) return;
   let eaten=0;
   for(const cl of list){
     if(!cl?.isValid) continue;
-    if(!isSheared(cl)) continue;
+    if(!cl.hasTag?.("cluster_pullable")) continue;
     const p=cl.location,dx=c.x-p.x,dy=c.y-p.y,dz=c.z-p.z;
     if(dx*dx+dz*dz>r2||Math.abs(dy)>CFG.ABSORB_Y) continue;
-    let ok=false;
-    try{cl.remove();ok=true}catch{}
-    if(!ok) try{cl.runCommand?.("kill @s");ok=true}catch{}
-    if(ok){feedCommanded(w,1);if(++eaten>=CFG.MAX_ABSORB) return;}
+    const represented=consumeClusterGroup(cl);
+    if(represented){feedCommanded(w,represented);eaten+=represented;if(eaten>=CFG.MAX_ABSORB) return;}
   }
 }
 

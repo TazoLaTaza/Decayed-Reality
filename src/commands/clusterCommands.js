@@ -50,7 +50,7 @@ export default commandGroup({
     pull: {
       description: "Report cluster pull tuning",
       run() {
-        return ok("§aCluster pull force is controlled by clusterPull.js CFG; live scalar command hook reserved.");
+        return ok("§aCluster pull tuning is live through the TypeScript cluster configuration.");
       },
     },
   },

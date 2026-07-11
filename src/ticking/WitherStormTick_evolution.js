@@ -1,5 +1,7 @@
 import { system, world } from "@minecraft/server";
 import { sbGet,sbSet,sbAdd } from "./WitherStormTick_utils.js";
+import { consumeClusterGroup } from "../clusters/clusterData";
+import { isActiveMainStorm } from "../clusters/clusterUtils";
 
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv";
 const O_DL="ws_dl",O_PS="ws_ps";
@@ -139,7 +141,7 @@ export function consumeClustersForMainStorm(storms){
   if(!storms?.length) return;
   const consumed=new WeakSet();
   for(const storm of storms){
-    if(!storm?.isValid||storm.typeId!=="minecraft:ender_dragon"||!hasFam(storm,"main_wither_storm")) continue;
+    if(!isActiveMainStorm(storm)) continue;
     snapOnVariantChange(storm);
     const s=skin(storm);
     if(s!==1&&s!==3) continue;
@@ -158,13 +160,14 @@ export function consumeClustersForMainStorm(storms){
       let cls=[];
       try{cls=dim.getEntities({type:"decayed:cluster",location:c,maxDistance:r+6})}catch{continue}
       for(const cl of cls){
-        if(!cl?.isValid||consumed.has(cl)) continue;
+        if(!cl?.isValid||consumed.has(cl)||!cl.hasTag?.("cluster_pullable")) continue;
         const p=cl.location,dx=p.x-c.x,dy=p.y-c.y,dz=p.z-c.z;
         if(dx*dx+dy*dy+dz*dz>r2) continue;
         consumed.add(cl);
-        applyGrowth(storm,1);
-        procAdd(storm,1);
-        try{cl.remove()}catch{}
+        const represented=consumeClusterGroup(cl);
+        if(!represented) continue;
+        applyGrowth(storm,represented);
+        procAdd(storm,represented);
       }
     }
   }

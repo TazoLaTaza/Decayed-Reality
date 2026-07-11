@@ -1,5 +1,5 @@
 import { system, world } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 import { Config } from "../customComponents/config.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner, isCommandedWitherBody, isMainStormBody, isSideStormBody } from "./stormMotionOwnership.js";
 

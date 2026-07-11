@@ -17,7 +17,7 @@ export const BEAM_CFG={
   stormMaxDistance:256,
   commandedMaxDistance:128,
   stormRadius:2.25,
-  stormEndRadius:15.25,
+  stormEndRadius:11.25,
   commandedRadius:5.5,
   commandedEndRadius:5.5,
   stormPull:0.3,

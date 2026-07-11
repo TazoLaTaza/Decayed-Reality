@@ -1,5 +1,5 @@
 import { system, world } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 import { dimensions } from "../core/world.js";
 import { StormAI } from "./stormAI.js";
 import { FLIGHT_STYLE_DEFAULTS, resolveTerrainFlight, sampleFlightOffsets } from "./stormHuntFlight.js";

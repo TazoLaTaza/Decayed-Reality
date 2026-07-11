@@ -1,5 +1,5 @@
 import { system, world } from "@minecraft/server";
-import { cache } from "./cache";
+import { cache } from "../clusters/cache";
 import { StormAI } from "./stormAI.js";
 
 const CHECK_INTERVAL = 20; // ~1s

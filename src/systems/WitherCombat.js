@@ -1,5 +1,5 @@
 import { system, world, BlockPermutation } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
 

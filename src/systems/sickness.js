@@ -1,7 +1,7 @@
 import { world, system } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 import { Config } from "../customComponents/config.js";
-import { createDisplayEntity } from "../clusters/displayEntity.js";
+import { createClusterFromBlock } from "../clusters/displayEntity";
 
 const R=15,INTERVAL=10,DUR=200,REFRESH=80,AMP=2;
 const EFFECT="minecraft:health_boost";
@@ -193,10 +193,10 @@ function runVortex(dim,center,vRate,vRad,focus=null){
       }catch{}
     }
     if(!best) continue;
-    const l=best.location,tid=best.typeId;
     try{
-      best.setType("minecraft:air");
-      if(cfg.dc&&Math.random()<cfg.dc) createDisplayEntity(dim,{x:l.x+0.5,y:l.y+0.5,z:l.z+0.5},tid);
+      if(cfg.dc&&Math.random()<cfg.dc){
+        if(!createClusterFromBlock(best))best.setType("minecraft:air");
+      }else best.setType("minecraft:air");
     }catch{}
   }
 }

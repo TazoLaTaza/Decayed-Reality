@@ -1,6 +1,6 @@
 
-import { system, world, BlockTypes, ItemStack } from "@minecraft/server";
-import { cache } from "./cache";
+import { system, world, BlockTypes, EquipmentSlot, ItemStack } from "@minecraft/server";
+import { cache } from "../clusters/cache";
 import { Config } from "../customComponents/config";
 import { overworld as ow } from "../core/world.js";
 
@@ -28,6 +28,12 @@ function getScore(entity, objective){
 }
 
 function hasItemAnywhere(entity, itemSet){
+  try{
+    const stored=entity.getDynamicProperty?.("decayed:cluster_block");
+    if(typeof stored==="string"&&itemSet.has(stored)) return true;
+    const equipped=entity.getComponent?.("minecraft:equippable")?.getEquipment?.(EquipmentSlot.Mainhand);
+    if(equipped&&itemSet.has(equipped.typeId)) return true;
+  }catch{}
   try{
     const inv=entity.getComponent?.("minecraft:inventory");
     const c=inv?.container; if(!c) return false;

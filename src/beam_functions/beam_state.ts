@@ -24,6 +24,7 @@ export const markAbsorbed=(entity:Entity,source:Entity,activeIds:Set<string>):vo
 export const releaseAbsorbed=(entity:Entity|undefined|null):void=>{
   if(!entity)return;
   try{entity.setDynamicProperty("headAbsorbId",undefined)}catch{}
+  try{if(entity.hasTag("absorbed"))entity.removeTag("absorbed")}catch{}
   if(entity instanceof Player)setBeamed(entity,false);
   try{entityMap.delete(entity)}catch{}
 };

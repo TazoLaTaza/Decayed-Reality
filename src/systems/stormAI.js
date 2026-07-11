@@ -1,5 +1,5 @@
 import { system, world, Player } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 import { Config } from "../customComponents/config.js";
 import { overworld as getOverworld } from "../core/world.js";
 

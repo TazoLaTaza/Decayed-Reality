@@ -23,12 +23,11 @@ import "./beam_functions/beam_ground_clusters";
 
 
 // split systems
-import "./clusters/floatingChunks";
+import "./clusters/index";
 import "./falling_block/startFalling";
 import "./ticking/WitherStormTick_modular";
 import "./ticking/CommandedWitherTick";
 
-import "./systems/cache";
 import "./systems/sickness";
 import "./commands/registry";
 import "./systems/distant_head";
@@ -38,12 +37,10 @@ import "./systems/destruction";
 import "./systems/music_themes";
 import "./systems/portal_break";
 import "./systems/ambient_storm";
-import "./systems/clusterPull";
 import "./systems/WitherCombat";
 import "./systems/endermanStormTP";
 import "./systems/worldTweaks";
 import "./systems/dragonBehavior";
-import "./systems/clusterSpawn";
 import "./systems/stormAI";
 import "./systems/stormHunt";
 import "./systems/StormDynamicFlight";

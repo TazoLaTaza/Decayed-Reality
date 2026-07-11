@@ -1,7 +1,7 @@
 // systems/formidibomb.js
 import { system, world, GameMode, BlockPermutation } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 
 const FORMIDIBOMB_ID = "decayed:formidibomb";
 const PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";

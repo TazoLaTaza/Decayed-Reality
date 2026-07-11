@@ -1,5 +1,5 @@
   import { system } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 import { Config } from "../customComponents/config.js";
 
 const PROP = "decayed:tentacle_attack",

@@ -4,6 +4,8 @@ import { cache } from "./cache_bridge";
 import { getBeamDir, getBeamLoc, norm } from "./beam_loc";
 import { isBeamSource, valid } from "./beam_filters";
 import { captureTractorBeamLock } from "./tractor_beam_lock";
+import { createClusterFromBlock } from "../clusters/displayEntity";
+import { LIFECYCLE_CONFIG } from "../clusters/clusterConfig";
 
 export type GroundClusterPattern="point"|"cross"|"ring"|"disk"|"scatter";
 export type GroundClusterBlockMode="sampled"|"fixed";
@@ -17,24 +19,19 @@ export type GroundClusterBlockMode="sampled"|"fixed";
  */
 export const GROUND_CLUSTER_CFG={
   enabled:true,
-  requireSourceTag:true,
+  requireSourceTag:false,
   sourceTag:"decayed:beam_ground_clusters",
-  interval:2,
+  interval:7,
   cooldownMin:32,
   cooldownMax:52,
   maxDistance:256,
   pattern:"disk" as GroundClusterPattern,
   radius:2,
-  maxClusters:7,
-  surfaceScan:6,
-  clusterEntityType:"decayed:cluster",
-  blockMode:"sampled" as GroundClusterBlockMode,
-  fixedBlockType:"minecraft:stone",
+  maxClusters:2,
+  surfaceScan:4,
   spawnHeight:2,
-  settleDelayTicks:2,
-  removeSourceBlocks:false,
   bindToTractorLock:true,
-  tags:["beam_ground_cluster","beam","sm","non_absorb","cluster_child"] as string[]
+  tags:["beam_ground_cluster","beam","sm","non_absorb"] as string[]
 };
 
 const nextSpawnTick=new Map<string,number>();
@@ -110,32 +107,24 @@ const findSurface=(dimension:Dimension,x:number,z:number,startY:number):Block|un
   return undefined;
 };
 
-const setClusterBlock=(cluster:Entity,typeId:string):void=>{
-  try{cluster.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`)}catch{}
-};
-
 const spawnOne=(source:Entity,block:Block,origin:Vector3,dir:Vector3):Entity|undefined=>{
-  const typeId=GROUND_CLUSTER_CFG.blockMode==="fixed"?GROUND_CLUSTER_CFG.fixedBlockType:block.typeId;
   const spawnLoc={x:block.location.x,y:block.location.y+GROUND_CLUSTER_CFG.spawnHeight,z:block.location.z};
-  let cluster:Entity;
-  try{cluster=source.dimension.spawnEntity(GROUND_CLUSTER_CFG.clusterEntityType,spawnLoc)}catch{return undefined}
+  const blockLocation={...block.location};
+  const cluster=createClusterFromBlock(block,spawnLoc);
+  if(!cluster)return undefined;
 
   for(const tag of GROUND_CLUSTER_CFG.tags)try{if(!cluster.hasTag(tag))cluster.addTag(tag)}catch{}
   try{cluster.setDynamicProperty("headId",source.id)}catch{}
   try{cluster.setDynamicProperty("headAbsorbId",source.id)}catch{}
-  try{cluster.setDynamicProperty("targetBlockX",block.location.x);cluster.setDynamicProperty("targetBlockY",block.location.y);cluster.setDynamicProperty("targetBlockZ",block.location.z)}catch{}
+  try{cluster.setDynamicProperty("targetBlockX",blockLocation.x);cluster.setDynamicProperty("targetBlockY",blockLocation.y);cluster.setDynamicProperty("targetBlockZ",blockLocation.z)}catch{}
 
   system.runTimeout(()=>{
     if(!valid(cluster)||!valid(source))return;
-    // Reposition after Decayed's generic cluster-spawn handler/spread logic has run.
-    try{cluster.teleport(spawnLoc,{keepVelocity:false})}catch{}
-    setClusterBlock(cluster,typeId);
-    if(GROUND_CLUSTER_CFG.removeSourceBlocks)try{block.setType("minecraft:air")}catch{}
     if(GROUND_CLUSTER_CFG.bindToTractorLock){
       const endPoint=getBeamLoc(source);
       captureTractorBeamLock(cluster,source,origin,dir,endPoint);
     }
-  },GROUND_CLUSTER_CFG.settleDelayTicks);
+  },LIFECYCLE_CONFIG.activationTicks+LIFECYCLE_CONFIG.tickInterval);
   return cluster;
 };
 

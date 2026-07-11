@@ -1,5 +1,5 @@
 ﻿import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, GameMode, world } from "@minecraft/server";
-import { cache } from "./cache.js";
+import { cache } from "../clusters/cache";
 import { dimensions } from "../core/world.js";
 
 export const NS = "decayed";
@@ -109,9 +109,7 @@ export function getClusters(dim = null) {
   const cached = cache.shakingClusters || [];
   if (cached.length) return cached.filter(e => e?.isValid && (!dim || e.dimension.id === dim.id));
   const out = [];
-  for (const d of ["overworld", "nether", "the_end"]) {
-    let dimension;
-    try { dimension = world.getDimension(d); } catch { continue; }
+  for (const dimension of (dim ? [dim] : dimensions())) {
     if (dim && dimension.id !== dim.id) continue;
     try { out.push(...dimension.getEntities({ type: "decayed:cluster" })); } catch {}
   }

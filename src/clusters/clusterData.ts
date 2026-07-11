@@ -1,0 +1,306 @@
+import { system, world } from "@minecraft/server";
+import type { Entity, Vector3 } from "@minecraft/server";
+import { CLUSTER_DYNAMIC, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig";
+import { validEntity } from "./clusterUtils";
+
+export type ClusterPullMode="vortex"|"beam";
+export type ClusterPullOwner={mode:ClusterPullMode;sourceId?:string};
+
+export type GluedClusterRecord={
+  child:Entity;
+  leader:Entity;
+  leaderId:string;
+  offset:Vector3;
+  lastSync?:Vector3;
+  lastSyncTick?:number;
+};
+
+export type ClusterState={
+  leader:Entity;
+  createdTick:number;
+  activationTick:number;
+  activated:boolean;
+  lastPullTick:number;
+  falling:boolean;
+  fallSpeed:number;
+};
+
+export type ClusterMember={entity:Entity;offset:Vector3};
+
+export const clusterHierarchy=new Map<string,GluedClusterRecord>();
+
+const clusterStates=new Map<string,ClusterState>();
+const groupChildren=new Map<string,Set<string>>();
+const consumedGroups=new Map<string,number>();
+const ZERO:Vector3={x:0,y:0,z:0};
+
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+const setTag=(entity:Entity,tag:string,value:boolean):void=>{try{
+  if(value&&!entity.hasTag(tag))entity.addTag(tag);
+  else if(!value&&entity.hasTag(tag))entity.removeTag(tag);
+}catch{}};
+const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch{}};
+
+const clearRelationProperties=(entity:Entity):void=>{
+  setDynamic(entity,CLUSTER_DYNAMIC.leaderId,undefined);
+  setDynamic(entity,CLUSTER_DYNAMIC.offsetX,undefined);
+  setDynamic(entity,CLUSTER_DYNAMIC.offsetY,undefined);
+  setDynamic(entity,CLUSTER_DYNAMIC.offsetZ,undefined);
+};
+
+const persistRelation=(child:Entity,leaderId:string,offset:Vector3):void=>{
+  setDynamic(child,CLUSTER_DYNAMIC.leaderId,leaderId);
+  setDynamic(child,CLUSTER_DYNAMIC.offsetX,offset.x);
+  setDynamic(child,CLUSTER_DYNAMIC.offsetY,offset.y);
+  setDynamic(child,CLUSTER_DYNAMIC.offsetZ,offset.z);
+};
+
+const applyPullOwner=(entity:Entity,owner:ClusterPullOwner|undefined):void=>{
+  setDynamic(entity,CLUSTER_DYNAMIC.pullMode,owner?.mode);
+  setDynamic(entity,CLUSTER_DYNAMIC.sourceId,owner?.sourceId);
+  const beam=owner?.mode==="beam";
+  setTag(entity,CLUSTER_TAGS.beamOwned,beam);
+  setTag(entity,CLUSTER_TAGS.vortexOwned,!!owner&&!beam);
+  setTag(entity,"beam",beam);
+};
+
+const removeChildIndex=(childId:string,leaderId?:string):void=>{
+  const resolvedLeaderId=leaderId??clusterHierarchy.get(childId)?.leaderId;
+  clusterHierarchy.delete(childId);
+  if(!resolvedLeaderId)return;
+  const children=groupChildren.get(resolvedLeaderId);
+  children?.delete(childId);
+  if(!children?.size)groupChildren.delete(resolvedLeaderId);
+};
+
+const indexChild=(record:GluedClusterRecord):void=>{
+  clusterHierarchy.set(record.child.id,record);
+  let children=groupChildren.get(record.leaderId);
+  if(!children){children=new Set<string>();groupChildren.set(record.leaderId,children)}
+  children.add(record.child.id);
+};
+
+const removeEntitySafe=(entity:Entity):boolean=>{
+  if(!validEntity(entity))return false;
+  try{entity.remove();return true}catch{}
+  try{entity.triggerEvent("decayed:death");return true}catch{}
+  try{entity.runCommand("kill @s");return true}catch{}
+  return false;
+};
+
+/** Restores a persisted child-to-leader relationship after a script reload. */
+export const recoverGluedChild=(child:Entity):GluedClusterRecord|undefined=>{
+  if(!validEntity(child))return undefined;
+  let leaderId:unknown,x:unknown,y:unknown,z:unknown;
+  try{
+    leaderId=child.getDynamicProperty(CLUSTER_DYNAMIC.leaderId);
+    x=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetX);
+    y=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetY);
+    z=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetZ);
+  }catch{return undefined}
+  if(typeof leaderId!=="string"||!leaderId||leaderId===child.id||typeof x!=="number"||typeof y!=="number"||typeof z!=="number"||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return undefined;
+  let leader:Entity|undefined;
+  try{leader=world.getEntity(leaderId)}catch{}
+  if(!validEntity(leader)||leader.dimension.id!==child.dimension.id)return undefined;
+  return registerGluedChild(leader,child,{x,y,z});
+};
+
+/** Detaches an invalid glued child and promotes it to a normal managed cluster. */
+export const detachGluedChild=(child:Entity):void=>{
+  const previous=clusterHierarchy.get(child.id);
+  removeChildIndex(child.id,previous?.leaderId);
+  if(!validEntity(child))return;
+  clearRelationProperties(child);
+  setTag(child,CLUSTER_TAGS.child,false);
+  setTag(child,CLUSTER_TAGS.groupChild,false);
+  setTag(child,CLUSTER_TAGS.leader,false);
+  setTag(child,CLUSTER_TAGS.managed,true);
+  primeClusterState(child);
+};
+
+/** Resolves any glued child to the single leader that owns physics for its group. */
+export const resolveClusterLeader=(entity:Entity):Entity|undefined=>{
+  if(!validEntity(entity))return undefined;
+  const relation=clusterHierarchy.get(entity.id);
+  if(relation&&validEntity(relation.leader))return relation.leader;
+  const isChild=!!relation||hasTag(entity,CLUSTER_TAGS.child)||hasTag(entity,CLUSTER_TAGS.groupChild);
+  if(!isChild)return entity;
+  const recovered=recoverGluedChild(entity);
+  if(recovered)return recovered.leader;
+  detachGluedChild(entity);
+  return entity;
+};
+
+/** Returns the persistent pull owner; legacy beam-tagged clusters are treated as beam-owned. */
+export const getClusterPullOwner=(entity:Entity):ClusterPullOwner=>{
+  const leader=resolveClusterLeader(entity)??entity;
+  let mode:unknown,sourceId:unknown;
+  try{mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)}catch{}
+  const resolvedMode:ClusterPullMode=mode==="beam"||hasTag(leader,CLUSTER_TAGS.beamOwned)||hasTag(leader,"beam")?"beam":"vortex";
+  return{mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};
+};
+
+/** Assigns one exclusive pull owner to a cluster group and persists it on every member. */
+export const setClusterPullOwner=(entity:Entity,mode:ClusterPullMode,sourceId?:string):void=>{
+  const leader=resolveClusterLeader(entity)??entity;
+  const owner:ClusterPullOwner={mode,sourceId};
+  for(const member of getClusterMembers(leader))applyPullOwner(member.entity,owner);
+};
+
+/** Creates or refreshes the runtime lifecycle state for a cluster leader. */
+export const primeClusterState=(entity:Entity,activationTick=system.currentTick):ClusterState|undefined=>{
+  const leader=resolveClusterLeader(entity);
+  if(!leader)return undefined;
+  let state=clusterStates.get(leader.id);
+  const tick=system.currentTick;
+  if(!state){
+    const activated=hasTag(leader,CLUSTER_TAGS.pullable);
+    state={leader,createdTick:tick,activationTick:Math.max(tick,activationTick),activated,lastPullTick:tick,falling:hasTag(leader,CLUSTER_TAGS.falling),fallSpeed:0};
+    clusterStates.set(leader.id,state);
+  }else{state.leader=leader;state.activationTick=Math.max(state.activationTick,activationTick)}
+  setTag(leader,CLUSTER_TAGS.managed,true);
+  return state;
+};
+
+/** Returns lifecycle state for the resolved leader. */
+export const getClusterState=(entity:Entity):ClusterState|undefined=>{
+  const leader=resolveClusterLeader(entity);
+  if(!leader)return undefined;
+  return clusterStates.get(leader.id)??primeClusterState(leader);
+};
+
+/** Returns the rigid member list and stored offsets for a glued group. */
+export const getClusterMembers=(entity:Entity):ClusterMember[]=>{
+  const leader=resolveClusterLeader(entity);
+  if(!leader)return[];
+  const members:ClusterMember[]=[{entity:leader,offset:{...ZERO}}];
+  const childIds=groupChildren.get(leader.id);
+  if(!childIds?.size)return members;
+  for(const childId of [...childIds]){
+    const relation=clusterHierarchy.get(childId);
+    if(!relation){childIds.delete(childId);continue}
+    const child=relation.child;
+    if(!validEntity(child)){removeChildIndex(childId,leader.id);continue}
+    if(!validEntity(relation.leader)||relation.leader.id!==leader.id){
+      const recovered=recoverGluedChild(child);
+      if(!recovered||recovered.leader.id!==leader.id)continue;
+      members.push({entity:child,offset:{...recovered.offset}});
+      continue;
+    }
+    members.push({entity:child,offset:{...relation.offset}});
+  }
+  if(!childIds.size)groupChildren.delete(leader.id);
+  return members;
+};
+
+/** Marks a cluster as ready for storm pulling. */
+export const markClusterActivated=(entity:Entity):ClusterState|undefined=>{
+  const state=getClusterState(entity);
+  if(!state)return undefined;
+  state.activated=true;state.lastPullTick=system.currentTick;
+  for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.pullable,true);
+  return state;
+};
+
+/** Refreshes pull activity without bypassing the required pullable-tag activation gate. */
+export const markClusterPulled=(entity:Entity):ClusterState|undefined=>{
+  const state=getClusterState(entity);
+  if(!state||!state.activated||!hasTag(state.leader,CLUSTER_TAGS.pullable))return undefined;
+  state.lastPullTick=system.currentTick;state.falling=false;state.fallSpeed=0;
+  for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.falling,false);
+  return state;
+};
+
+/** Starts gravity fallback after a cluster has not been pulled recently. */
+export const beginClusterFall=(entity:Entity):ClusterState|undefined=>{
+  const state=getClusterState(entity);
+  if(!state)return undefined;
+  state.falling=true;state.fallSpeed=0;
+  for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.falling,true);
+  return state;
+};
+
+/** Registers one child under a rigid leader and copies ownership/lifecycle metadata. */
+export const registerGluedChild=(leader:Entity,child:Entity,offset:Vector3):GluedClusterRecord|undefined=>{
+  if(!validEntity(leader)||!validEntity(child)||leader.id===child.id||leader.dimension.id!==child.dimension.id)return undefined;
+  const root=resolveClusterLeader(leader);
+  if(!root||root.id===child.id)return undefined;
+  clusterStates.delete(child.id);removeChildIndex(child.id);
+  const record:GluedClusterRecord={child,leader:root,leaderId:root.id,offset:{x:offset.x,y:offset.y,z:offset.z},lastSync:{...child.location},lastSyncTick:system.currentTick};
+  indexChild(record);persistRelation(child,root.id,record.offset);
+  setDynamic(root,CLUSTER_DYNAMIC.leaderId,root.id);
+  setDynamic(root,CLUSTER_DYNAMIC.offsetX,0);setDynamic(root,CLUSTER_DYNAMIC.offsetY,0);setDynamic(root,CLUSTER_DYNAMIC.offsetZ,0);
+  setTag(root,CLUSTER_TAGS.managed,true);setTag(root,CLUSTER_TAGS.leader,true);
+  setTag(child,CLUSTER_TAGS.managed,true);setTag(child,CLUSTER_TAGS.child,true);setTag(child,CLUSTER_TAGS.groupChild,true);setTag(child,CLUSTER_TAGS.leader,false);
+  if(hasTag(root,CLUSTER_TAGS.pullable))setTag(child,CLUSTER_TAGS.pullable,true);
+  if(hasTag(root,CLUSTER_TAGS.falling))setTag(child,CLUSTER_TAGS.falling,true);
+  applyPullOwner(child,getClusterPullOwner(root));
+  primeClusterState(root);
+  return record;
+};
+
+/** Teleports children to their rigid offsets only when correction is actually needed. */
+export const syncGluedChildren=(entity:Entity):number=>{
+  const leader=resolveClusterLeader(entity);
+  if(!leader)return 0;
+  const location=leader.location,minDistanceSq=LIFECYCLE_CONFIG.childSyncDistance**2,tick=system.currentTick;
+  let synced=0;
+  for(const member of getClusterMembers(leader)){
+    if(member.entity.id===leader.id)continue;
+    const relation=clusterHierarchy.get(member.entity.id);
+    if(!relation)continue;
+    const target={x:location.x+member.offset.x,y:location.y+member.offset.y,z:location.z+member.offset.z};
+    const last=relation.lastSync,movedSq=last?(target.x-last.x)**2+(target.y-last.y)**2+(target.z-last.z)**2:Infinity;
+    if(movedSq<minDistanceSq&&tick-(relation.lastSyncTick??0)<LIFECYCLE_CONFIG.childSyncMaxTicks)continue;
+    try{
+      member.entity.teleport(target,{keepVelocity:false});member.entity.clearVelocity();
+      relation.lastSync=target;relation.lastSyncTick=tick;synced++;
+    }catch{}
+  }
+  return synced;
+};
+
+/** Removes hierarchy metadata without deleting the entities. */
+export const forgetClusterGroup=(entity:Entity):void=>{
+  const leader=resolveClusterLeader(entity);
+  if(!leader)return;
+  const members=getClusterMembers(leader);
+  for(const member of members){
+    if(member.entity.id!==leader.id){
+      removeChildIndex(member.entity.id,leader.id);clearRelationProperties(member.entity);
+      setTag(member.entity,CLUSTER_TAGS.child,false);setTag(member.entity,CLUSTER_TAGS.groupChild,false);
+    }
+    setTag(member.entity,CLUSTER_TAGS.leader,false);setTag(member.entity,CLUSTER_TAGS.falling,false);
+    applyPullOwner(member.entity,undefined);
+  }
+  clearRelationProperties(leader);groupChildren.delete(leader.id);clusterStates.delete(leader.id);
+};
+
+/** Atomically consumes a full glued group so no orphaned children remain. */
+export const consumeClusterGroup=(entity:Entity):number=>{
+  const leader=resolveClusterLeader(entity);
+  if(!leader||consumedGroups.has(leader.id))return 0;
+  const members=getClusterMembers(leader).filter(member=>validEntity(member.entity));
+  if(!members.length)return 0;
+  consumedGroups.set(leader.id,system.currentTick);forgetClusterGroup(leader);
+  for(const member of members)removeEntitySafe(member.entity);
+  return members.length;
+};
+
+/** Prunes invalid hierarchy, lifecycle and consumption records. */
+export const cleanupClusterData=():void=>{
+  for(const [childId,relation] of [...clusterHierarchy]){
+    if(!validEntity(relation.child)){removeChildIndex(childId,relation.leaderId);continue}
+    if(!validEntity(relation.leader))detachGluedChild(relation.child);
+  }
+  for(const [leaderId,state] of clusterStates)if(!validEntity(state.leader)){clusterStates.delete(leaderId);groupChildren.delete(leaderId)}
+  const expiry=system.currentTick-Math.max(20,LIFECYCLE_CONFIG.cleanupInterval*4);
+  for(const [leaderId,tick] of consumedGroups)if(tick<=expiry)consumedGroups.delete(leaderId);
+};
+
+let cleanupStarted=false;
+/** Starts periodic hierarchy cleanup once. */
+export const startClusterDataCleanup=():void=>{
+  if(cleanupStarted)return;cleanupStarted=true;
+  system.runInterval(cleanupClusterData,LIFECYCLE_CONFIG.cleanupInterval);
+};

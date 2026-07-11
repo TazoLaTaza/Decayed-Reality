@@ -59,7 +59,8 @@
 				"animate": [
 					"shake_and_idle_c",
 					"always"
-				]
+				],
+				"should_update_bones_and_effects_offscreen": true
 			},
 			"render_controllers": [
 				"controller.render.cluster"

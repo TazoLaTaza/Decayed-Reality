@@ -62,7 +62,9 @@ export const isBeamSource=(e:Entity):boolean=>{
 export const canTractorPullTarget=(target:Entity):boolean=>{
   if(!valid(target))return false;
   if(target instanceof Player)return isSurvival(target);
-  if(target.typeId==="decayed:cluster")return hasComponent(target,"minecraft:is_sheared");
+  if(target.typeId==="decayed:cluster"){
+    try{return target.hasTag("cluster_pullable")&&!target.hasTag("cluster_child")&&!target.hasTag("cluster_glued_child")}catch{return false}
+  }
   return true;
 };
 

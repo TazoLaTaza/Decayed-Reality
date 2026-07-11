@@ -1,6 +1,6 @@
 import { system, world } from "@minecraft/server";
 
-import { cache } from "./systems/cache.js";
+import { cache } from "./clusters/cache";
 
 const TICK_RATE = 4;
 const CACHE_TICKS = 50;

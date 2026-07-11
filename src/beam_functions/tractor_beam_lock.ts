@@ -15,7 +15,7 @@ import { markAbsorbed, releaseAbsorbed } from "./beam_state";
 export const TRACTOR_LOCK_CFG={
   enabled:true,
   reelSpeed:0.34,
-  radialCentering:0.085,
+  radialCentering:0.105,
   entitySpring:0.095,
   entityDamping:0.38,
   entityMaxImpulse:0.46,

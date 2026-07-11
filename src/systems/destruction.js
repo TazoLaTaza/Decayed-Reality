@@ -1,5 +1,5 @@
 import { system, BlockPermutation } from "@minecraft/server";
-import { cache } from "./cache";
+import { cache } from "../clusters/cache";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
 
@@ -14,7 +14,7 @@ const ri=(a,b)=>a+((Math.random()*(b-a+1))|0);
 
 // -------- defaults --------
 const DEF={
-  enabled:true,
+  enabled:false,
   overworldOnly:true,
 
   tick:6,
