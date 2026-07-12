@@ -27,7 +27,7 @@ export const CLUSTER_DYNAMIC={
 } as const;
 
 export const SPAWN_CONFIG={
-  radius:60,
+  radius:90,
   minimumRadius:5,
   distanceBias:1.8,
   operationsPerTick:24,
@@ -41,7 +41,7 @@ export const SPAWN_CONFIG={
   shapeProbeRadius:4,
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
-  dragon:{interval:20,intervalVariance:35,staggerMin:8,staggerMax:24,groups:5,singles:4,radius:5,minMembers:8,maxMembers:22},
+  dragon:{interval:20,intervalVariance:35,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:8,maxMembers:22},
   commanded:{interval:135,intervalVariance:35,staggerMin:6,staggerMax:18,groups:2,singles:1,radius:3,minMembers:4,maxMembers:10},
   beam:{radius:3,minMembers:4,maxMembers:10}
 } as const;

@@ -415,6 +415,31 @@
                     }
                   ],
                   "any_of": [
+                    
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "decayed:ultimate_sword" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "decayed:ultimate_pickaxe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "decayed:ultimate_axe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "decayed:ultimate_hoe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "decayed:ultimate_shovel" },
+
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:diamond_sword" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:diamond_pickaxe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:diamond_axe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:diamond_hoe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:diamond_shovel" },
+
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:iron_sword" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:iron_pickaxe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:iron_axe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:iron_hoe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:iron_shovel" },
+
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:netherite_sword" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:netherite_pickaxe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:netherite_axe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:netherite_hoe" },
+  { "test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:netherite_shovel" },
+
                     {
                       "test": "has_equipment",
                       "subject": "other",

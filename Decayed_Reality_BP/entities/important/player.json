@@ -51,7 +51,7 @@
           "triggers": [
             {
               "cause": "fall",
-              "deals_damage": false
+              "deals_damage": "no"
             }
           ]
         }
@@ -209,10 +209,6 @@
         "allow_name_tag_renaming": false
       },
       "minecraft:physics": {},
-      "minecraft:pushable": {
-        "is_pushable": false,
-        "is_pushable_by_piston": true
-      },
       "minecraft:insomnia": {
         "days_until_insomnia": 3
       },
