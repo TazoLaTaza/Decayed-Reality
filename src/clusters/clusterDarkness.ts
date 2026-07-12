@@ -16,7 +16,7 @@ const EPSILON=0.05;
 // a small radius compensation so the last 13 blocks before the visible storm darken.
 const BODY_COMPENSATION=10;
 const COMMANDED_COMPENSATION=5;
-const HEAD_COMPENSATION=5;
+const HEAD_COMPENSATION=8;
 const BEAM_COMPENSATION=0;
 
 // Vortex sources are visually huge. Reducing Y influence prevents a cluster that is
@@ -51,10 +51,19 @@ const collectSources=():{bodies:Source[];heads:Source[];beams:Source[];all:Sourc
     addSource(bodyMap,{entity,location:entity.location,compensation,yWeight:BODY_Y_WEIGHT,kind:"body"});
   }
 
-  for(const entity of cache.stormHeads??[]){
-    if(!validEntity(entity))continue;
-    addSource(headMap,{entity,location:entity.location,compensation:HEAD_COMPENSATION,yWeight:HEAD_Y_WEIGHT,kind:"head"});
-  }
+  const addHeadSource=(entity:Entity):void=>{
+    if(!validEntity(entity))return;
+    addSource(headMap,{
+      entity,
+      location:entity.location,
+      compensation:HEAD_COMPENSATION,
+      yWeight:HEAD_Y_WEIGHT,
+      kind:"head"
+    });
+  };
+
+  for(const entity of cache.stormHeads??[])addHeadSource(entity);
+  for(const entity of cache.stormHeadDragons??[])addHeadSource(entity);
 
   for(const entity of cache.beamSources??[]){
     if(!validEntity(entity))continue;

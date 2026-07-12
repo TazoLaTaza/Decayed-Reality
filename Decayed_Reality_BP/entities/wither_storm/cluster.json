@@ -1,3 +1,4 @@
+
 {
 	"format_version": "1.20.80",
 	"minecraft:entity": {
@@ -6,7 +7,7 @@
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
-			"properties": {
+						"properties": {
 				"decayed:stormdist": {
 					"type": "float",
 					"client_sync": true,
@@ -16,6 +17,11 @@
 					],
 					"default": 0.0
 				}
+			}
+		},
+		"component_groups": {
+			"despawn": {
+				"minecraft:instant_despawn": {}
 			}
 		},
 		"components": {
@@ -38,9 +44,19 @@
 					}
 				]
 			},
+			"minecraft:on_death": "decayed:cluster_death",
 			"minecraft:physics": {
 				"has_collision": false,
 				"has_gravity": false
+			}
+		},
+		"events": {
+			"decayed:despawn": {
+				"add": {
+					"component_groups": [
+						"despawn"
+					]
+				}
 			}
 		}
 	}
