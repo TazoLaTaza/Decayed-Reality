@@ -8,13 +8,6 @@
 				"cluster": {
 					"rotation": ["-query.target_x_rotation ||v.x_dir", 0, "query.target_y_rotation ||  v.z_dir"]
 				}
-			},
-			"particle_effects": {
-				"0.0": {
-					"effect": "cluster_trail",
-					"locator": "locator",
-					"pre_effect_script": "variable.dig_particle_texture_coordinate = query.surface_particle_texture_coordinate; variable.dig_particle_texture_size = query.surface_particle_texture_size; variable.dig_particle_color = query.surface_particle_color;"
-				}
 			}
 		},
 		"animation.cluster_death": {
