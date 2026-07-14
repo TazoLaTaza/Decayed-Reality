@@ -1,13 +1,13 @@
 
 {
-	"format_version": "1.20.80",
+	"format_version": "1.21.30",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "decayed:cluster",
 			"is_spawnable": false,
 			"is_summonable": true,
 			"is_experimental": false,
-						"properties": {
+			"properties": {
 				"decayed:stormdist": {
 					"type": "float",
 					"client_sync": true,
@@ -16,12 +16,18 @@
 						40.0
 					],
 					"default": 0.0
+				},
+               "decayed:pullable": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
 				}
 			}
 		},
 		"component_groups": {
-			"despawn": {
-				"minecraft:instant_despawn": {}
+			"decayed:despawn": {
+				"minecraft:instant_despawn": {
+				}
 			}
 		},
 		"components": {
@@ -44,17 +50,19 @@
 					}
 				]
 			},
-			"minecraft:on_death": "decayed:cluster_death",
 			"minecraft:physics": {
 				"has_collision": false,
 				"has_gravity": false
+			},
+			"minecraft:on_death": {
+				"event": "decayed:death"
 			}
 		},
 		"events": {
-			"decayed:despawn": {
+			"decayed:death": {
 				"add": {
 					"component_groups": [
-						"despawn"
+						"decayed:despawn"
 					]
 				}
 			}

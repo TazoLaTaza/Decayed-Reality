@@ -88,7 +88,12 @@
           "type": "bool",
           "default": false,
           "client_sync": true
-        }
+        },
+        "decayed:has_beam": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				}
       }
     },
     "components": {
@@ -783,6 +788,7 @@
           "priority": 3
         },
         "minecraft:shooter": {
+          
           "def": "minecraft:dragon_fireball"
         }
       },
@@ -2118,12 +2124,6 @@
       "decayed:play_dead_revive_awaken": {
         "add": {
           "component_groups": ["decayed:play_dead_revive_awaken"]
-        },
-        "queue_command": {
-          "command": [
-            "event entity @e[has_property={decayed:storm_phases=\"severed_left\"}] decayed:play_dead_revive_rise",
-            "event entity @e[has_property={decayed:storm_phases=\"severed_right\"}] decayed:play_dead_revive_rise"
-          ]
         }
       },
       "decayed:play_dead_severed_left": {

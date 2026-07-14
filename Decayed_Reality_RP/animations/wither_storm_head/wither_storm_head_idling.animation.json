@@ -938,7 +938,10 @@
 						}
 					}
 				},
-				"eye_reparing": {
+				"eye_reparing_A": {
+					"scale": 0
+				},
+				"eye_reparing_B": {
 					"scale": 0
 				}
 			},

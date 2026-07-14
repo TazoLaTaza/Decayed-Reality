@@ -35,17 +35,39 @@ export const GROUND_CLUSTER_CFG={
 };
 
 const nextSpawnTick=new Map<string,number>();
-const ignoredBlocks=new Set(["minecraft:air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier"]);
+const ignoredBlocks=new Set([  "minecraft:air","minecraft:cave_air","minecraft:void_air",
+  "minecraft:water","minecraft:flowing_water",
+  "minecraft:lava","minecraft:flowing_lava",
+  "minecraft:fire","minecraft:bedrock","minecraft:barrier",
+  "minecraft:end_portal_frame","minecraft:structure_void", 
+  "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
+
+  "minecraft:vines","minecraft:weeping_vines","minecraft:twisting_vines","minecraft:cave_vines","minecraft:cave_vines_plant",
+
+  "minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid","minecraft:allium",
+  "minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip","minecraft:white_tulip",
+  "minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower","minecraft:lily_of_the_valley",
+  "minecraft:wither_rose","minecraft:sunflower","minecraft:lilac","minecraft:rose_bush","minecraft:peony",
+
+  "minecraft:red_mushroom","minecraft:brown_mushroom","minecraft:red_mushroom_block","minecraft:brown_mushroom_block","minecraft:mushroom_stem",
+
+  "minecraft:sugar_cane","minecraft:bamboo","minecraft:cactus","minecraft:kelp","minecraft:seagrass","minecraft:tall_seagrass",
+  "minecraft:nether_sprouts","minecraft:crimson_roots","minecraft:warped_roots","minecraft:chorus_flower","minecraft:chorus_plant",
+
+  "minecraft:oak_sapling","minecraft:spruce_sapling","minecraft:birch_sapling","minecraft:jungle_sapling",
+  "minecraft:acacia_sapling","minecraft:dark_oak_sapling","minecraft:mangrove_propagule","minecraft:cherry_sapling",
+
+  "minecraft:dead_bush","minecraft:spore_blossom","minecraft:hanging_roots",  "minecraft:tube_coral","minecraft:brain_coral","minecraft:bubble_coral","minecraft:fire_coral","minecraft:horn_coral",
+  "minecraft:dead_tube_coral","minecraft:dead_brain_coral","minecraft:dead_bubble_coral","minecraft:dead_fire_coral","minecraft:dead_horn_coral",
+  "minecraft:tube_coral_fan","minecraft:brain_coral_fan","minecraft:bubble_coral_fan","minecraft:fire_coral_fan","minecraft:horn_coral_fan",
+  "minecraft:dead_tube_coral_fan","minecraft:dead_brain_coral_fan","minecraft:dead_bubble_coral_fan","minecraft:dead_fire_coral_fan","minecraft:dead_horn_coral_fan",
+
+  "minecraft:light_block_0","minecraft:light_block_1","minecraft:light_block_2","minecraft:light_block_3",
+  "minecraft:light_block_4","minecraft:light_block_5","minecraft:light_block_6","minecraft:light_block_7",
+  "minecraft:light_block_8","minecraft:light_block_9","minecraft:light_block_10","minecraft:light_block_11",
+  "minecraft:light_block_12","minecraft:light_block_13","minecraft:light_block_14","minecraft:light_block_15"]);
 const key=(x:number,z:number):string=>`${x}|${z}`;
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
-
-const getHeadPoint=(entity:Entity):Vector3=>{
-  try{
-    const fn=(entity as unknown as {getHeadLocation?:()=>Vector3}).getHeadLocation;
-    if(typeof fn==="function")return fn.call(entity);
-  }catch{}
-  return getBeamLoc(entity);
-};
 
 const sourceEnabled=(source:Entity):boolean=>{
   if(!GROUND_CLUSTER_CFG.enabled||!isBeamSource(source))return false;
@@ -135,7 +157,7 @@ export const summonGroundClusters=(source:Entity):number=>{
   if(!sourceEnabled(source))return 0;
   let origin:Vector3,dir:Vector3,hit:ReturnType<Dimension["getBlockFromRay"]>;
   try{
-    origin=getHeadPoint(source);dir=norm(getBeamDir(source));
+    origin=getBeamLoc(source);dir=norm(getBeamDir(source));
     hit=source.dimension.getBlockFromRay(origin,dir,{maxDistance:GROUND_CLUSTER_CFG.maxDistance,includeLiquidBlocks:false,includePassableBlocks:false});
   }catch{return 0}
   if(!hit?.block)return 0;

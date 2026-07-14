@@ -45,7 +45,19 @@ const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+rando
 
 const terrainAt=(dimension:Dimension,x:number,y:number,z:number):Block|undefined=>{try{return dimension.getBlock({x,y,z})}catch{return undefined}};
 
-/** Chooses how large an automatic group should be for the storm's current phase. */
+
+const nearestActiveStorm=(source:Entity):Entity|undefined=>{
+  const p=source.location,dimensionId=source.dimension.id;
+  let best:Entity|undefined,bestDistance=Infinity;
+  for(const storm of cache.vortexSources??[]){
+    if(!validSource(storm,"vortex")||storm.dimension.id!==dimensionId)continue;
+    const s=storm.location,d2=(s.x-p.x)**2+(s.y-p.y)**2+(s.z-p.z)**2;
+    if(d2<bestDistance){bestDistance=d2;best=storm}
+  }
+  return best;
+};
+
+
 const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   const main=isActiveMainStorm(source);
   const phase=main?getComponentValue(source,"minecraft:variant",1):normalizeCommandedStage(getComponentValue(source,"minecraft:mark_variant",0));
@@ -56,13 +68,12 @@ const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   return Math.max(spec.minMembers,Math.min(spec.maxMembers,spec.minMembers+Math.floor(Math.random()*(high-spec.minMembers+1))));
 };
 
-/** Samples a disk with configurable center bias; values above 1 favor terrain near the storm. */
+/** makes a disk lmao**/
 const diskOffset=(radius:number,minimumRadius=0,bias=0.5):{x:number;z:number}=>{
   const angle=Math.random()*Math.PI*2,span=Math.max(0,radius-minimumRadius),distance=minimumRadius+Math.pow(Math.random(),bias)*span;
   return{x:Math.cos(angle)*distance,z:Math.sin(angle)*distance};
 };
 
-/** Finds a loaded terrain block, optionally preferring the inner storm footprint over the outer ring. */
 const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,prioritizeNear=false,minimumRadius=0):Block|undefined=>{
   for(let attempt=0;attempt<SPAWN_CONFIG.pickAttempts;attempt++){
     const offset=diskOffset(radius,minimumRadius,prioritizeNear?SPAWN_CONFIG.distanceBias:0.5);
@@ -83,7 +94,7 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pri
   return undefined;
 };
 
-/** Resolves a terrain anchor where the active beam intersects the world. */
+
 const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
   const dimension=source.dimension,origin=getBeamLoc(source),direction=getBeamDir(source);
   try{
@@ -94,7 +105,6 @@ const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
   return pickTerrainBlockNear(dimension,fallback,10);
 };
 
-/** Reserves all source blocks for one queued extraction job to prevent duplicate claims. */
 const reserveShape=(dimension:Dimension,center:Vector3,offsets:ClusterShapeOffset[]):string[]|undefined=>{
   const keys=offsets.map(offset=>reservationKey(dimension,center.x+offset.x,center.y+offset.y,center.z+offset.z));
   if(keys.some(key=>reservedBlocks.has(key)))return undefined;
@@ -116,14 +126,14 @@ const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:num
   return true;
 };
 
-/** Queues one normal body-vortex cluster directly from a valid Wither Storm entity. */
+
 export const summonStormCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(source,"vortex"))return false;
   const block=options.center?pickTerrainBlockNear(source.dimension,options.center,4):pickTerrainBlockNear(source.dimension,source.location,SPAWN_CONFIG.radius,true,SPAWN_CONFIG.minimumRadius);
   return !!block&&enqueueAtBlock(source,"vortex",block,1,1);
 };
 
-/** Queues one connected 3D glued cluster directly from a valid Wither Storm entity. */
+
 export const summonStormGluedCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(source,"vortex"))return false;
   const block=options.center?pickTerrainBlockNear(source.dimension,options.center,4):pickTerrainBlockNear(source.dimension,source.location,SPAWN_CONFIG.radius,true,SPAWN_CONFIG.minimumRadius);
@@ -132,14 +142,16 @@ export const summonStormGluedCluster=(source:Entity,options:ClusterSummonOptions
   return !!block&&enqueueAtBlock(source,"vortex",block,members,radius);
 };
 
-/** Queues a beam-owned single or glued cluster; it will never fall back to the body vortex. */
+/** Uses a beam only to choose terrain; movement ownership always belongs to the storm body vortex. */
 export const summonBeamCluster=(beamSource:Entity,glued=true,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(beamSource,"beam"))return false;
+  const storm=nearestActiveStorm(beamSource);
+  if(!storm)return false;
   const block=options.center?pickTerrainBlockNear(beamSource.dimension,options.center,4):pickBeamTerrainBlock(beamSource);
   if(!block)return false;
   const members=glued?clamp(Math.floor(options.members??SPAWN_CONFIG.beam.minMembers),2,SPAWN_CONFIG.beam.maxMembers):1;
   const radius=glued?clamp(Math.floor(options.radius??SPAWN_CONFIG.beam.radius),2,SPAWN_CONFIG.shapeProbeRadius):1;
-  return enqueueAtBlock(beamSource,"beam",block,members,radius);
+  return enqueueAtBlock(storm,"vortex",block,members,radius);
 };
 
 /** Finds a spaced terrain anchor while retaining the near-storm sampling bias. */

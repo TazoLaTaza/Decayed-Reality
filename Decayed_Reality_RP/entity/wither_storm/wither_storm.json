@@ -104,43 +104,46 @@
         "beam": "geometry.wither_storm_head.beam",
         "skybox_dome": "geometry.skybox_dome"
       },
-"scripts":{
-"initialize":[
-  "v.sx=1.0;",
-  "v.sy=1.0;",
-  "v.sz=1.0;",
+      "scripts": {
+        "initialize": [
+          "v.sx=1.0;",
+          "v.sy=1.0;",
+          "v.sz=1.0;",
 
-  "v.sx2=1.0;",
-  "v.sy2=1.0;",
-  "v.sz2=1.0;",
+          "v.sx2=1.0;",
+          "v.sy2=1.0;",
+          "v.sz2=1.0;",
 
-  "v.sx3=1.0;",
-  "v.sy3=1.0;",
-  "v.sz3=1.0;"
-],
+          "v.sx3=1.0;",
+          "v.sy3=1.0;",
+          "v.sz3=1.0;"
+        ],
 
-"pre_animation":[
-  "v.proc = query.is_stunned;",
+        "pre_animation": [
+          "v.proc = query.is_stunned;",
 
-  "v.x = q.property('decayed:proc_scale_x') * v.proc;",
-  "v.y = q.property('decayed:proc_scale_y') * v.proc;",
-  "v.z = q.property('decayed:proc_scale_z') * v.proc;",
+          "v.x = q.property('decayed:proc_scale_x') * v.proc;",
+          "v.y = q.property('decayed:proc_scale_y') * v.proc;",
+          "v.z = q.property('decayed:proc_scale_z') * v.proc;",
 
-  "v.tx = 1.0 + v.x * 0.1;",
-  "v.ty = 1.0 + v.y * 0.1;",
-  "v.tz = 1.0 + v.z * 0.1;",
+          "v.tx = 1.0 + v.x * 0.1;",
+          "v.ty = 1.0 + v.y * 0.1;",
+          "v.tz = 1.0 + v.z * 0.1;",
 
-  "v.sx = v.proc ? v.tx : v.sx;",
-  "v.sy = v.proc ? v.ty : v.sy;",
-  "v.sz = v.proc ? v.tz : v.sz;",
+          "v.sx = v.proc ? v.tx : v.sx;",
+          "v.sy = v.proc ? v.ty : v.sy;",
+          "v.sz = v.proc ? v.tz : v.sz;",
 
-  "v.sx2 = v.proc ? v.tx : v.sx2;",
-  "v.sy2 = v.proc ? v.ty : v.sy2;",
-  "v.sz2 = v.proc ? v.tz : v.sz2;",
+          "v.sx2 = v.proc ? v.tx : v.sx2;",
+          "v.sy2 = v.proc ? v.ty : v.sy2;",
+          "v.sz2 = v.proc ? v.tz : v.sz2;",
 
-  "v.sx3 = v.proc ? v.tx : v.sx3;",
-  "v.sy3 = v.proc ? v.ty : v.sy3;",
-  "v.sz3 = v.proc ? v.tz : v.sz3;",
+          "v.sx3 = v.proc ? v.tx : v.sx3;",
+          "v.sy3 = v.proc ? v.ty : v.sy3;",
+          "v.sz3 = v.proc ? v.tz : v.sz3;",
+
+          "variable.tractor_beam = query.property('decayed:has_beam') == 1;",
+          
           "variable.tentacle_mode = query.property('decayed:tentacle_attack');",
           "variable.flap_time = query.wing_flap_position * 360.0;",
           "variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",
@@ -424,9 +427,11 @@
             "phase_procedural_idle": "query.is_stunned"
           },
 
-
           {
             "activate_c": "query.skin_id==10"
+          },
+          {
+            "c_tractor_beam_enable_n_disable": "query.skin_id==10"
           },
           {
             "c_tractor_beam_sfx": "query.skin_id==10"
@@ -536,8 +541,6 @@
         "far_spawn_devour": "animation.wither_storm.far_spawn_devour",
         "far_particles": "animation.wither_storm.far_particles",
         "agitated": "animation.wither_storm.agitated",
-        "agitated_head": "animation.wither_storm.agitated_head",
-        "agitated_head2": "animation.wither_storm.agitated_head2",
         "severed_left_agitated": "animation.wither_storm.severed_left_agitated",
         "severed_right_agitated": "animation.wither_storm.severed_right_agitated",
         "big_left_tentacle_attack": "animation.wither_storm.big_tentacle_attack_left",
@@ -577,6 +580,9 @@
         "damage_state8": "animation.wither_storm.damage_stateH",
 
         "c_tractor_beam_sfx": "controller.animation.wither_storm.tractor_beam.sfx",
+        "c_tractor_beam_enable_n_disable": "controller.animation.wither_storm.tractor_beam.enable_n_disable",
+        "tractor_beam_on": "animation.wither_storm.tractor_beam_on",
+        "tractor_beam_off": "animation.wither_storm.tractor_beam_off",
         "look_at_target": "animation.wither_storm.look_at_target",
         "tractor_beam_sfx": "animation.wither_storm.tractor_beam.sfx",
         "inactive": "animation.wither_storm.head_inactive",
@@ -598,12 +604,13 @@
         "shake": "animation.wither_storm_head.shake",
         "hurt": "animation.wither_storm_head.hurt",
         "hurt2": "animation.wither_storm_head.hurt2",
+        "repair": "animation.wither_storm_head.repair",
         "growl": "animation.wither_storm_head.growl",
         "charge_shoot": "animation.commanded_wither.charge_shoot",
         "growl2": "animation.wither_storm_head.growl2",
         "roar": "animation.wither_storm_head.roar",
         "roar2": "animation.wither_storm_head.roar2",
-        "roar3": "animation.wither_storm_head.roar3",
+        "roar3": "animation.wither_storm_head.roar3", 
         "roar4": "animation.wither_storm_head.roar4",
         "roar5": "animation.wither_storm_head.roar5",
         "roar6": "animation.wither_storm_head.roar6",
@@ -631,10 +638,10 @@
 
         "storm_skybox_fades": "controller.animation.storm_skybox_fades",
         "fade_in": "animation.skybox.fade_in",
-				"fade_out": "animation.skybox.fade_out"
+        "fade_out": "animation.skybox.fade_out"
       },
       "render_controllers": [
-                {
+        {
           "controller.render.wither_storm_skyboxes": "query.skin_id>=99"
         },
         {
@@ -812,8 +819,8 @@
         "storm_debris_vertex": "decayed:storm_debris_vertex",
         "storm_debris_procedural": "decayed:debris_ring",
         "decay_aura": "decayed:decay_aura",
-                "wind_aura": "decayed:wind_aura",
-                                "wind_huge": "decayed:wind_huge",
+        "wind_aura": "decayed:wind_aura",
+        "wind_huge": "decayed:wind_huge",
         "blood_aura": "decayed:blood_aura",
         "shockwave": "decayed:storm_shockwave",
         "fall_shockwave": "decayed:explosion_shockwave",

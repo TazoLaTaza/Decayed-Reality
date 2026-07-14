@@ -1,6 +1,6 @@
 import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { CLUSTER_DYNAMIC, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig";
+import { CLUSTER_DYNAMIC, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig";
 import { validEntity } from "./clusterUtils";
 
 export type ClusterPullMode="vortex"|"beam";
@@ -40,6 +40,12 @@ const setTag=(entity:Entity,tag:string,value:boolean):void=>{try{
   else if(!value&&entity.hasTag(tag))entity.removeTag(tag);
 }catch{}};
 const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch{}};
+
+/** Returns the client-synchronized pull activation property. */
+export const isClusterPullable=(entity:Entity):boolean=>{try{return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true}catch{return false}};
+
+/** Updates the pull activation property without creating a legacy tag. */
+const setClusterPullable=(entity:Entity,value:boolean):void=>{try{entity.setProperty(CLUSTER_PROPERTIES.pullable,value)}catch{}};
 
 const clearRelationProperties=(entity:Entity):void=>{
   setDynamic(entity,CLUSTER_DYNAMIC.leaderId,undefined);
@@ -136,7 +142,7 @@ export const getClusterPullOwner=(entity:Entity):ClusterPullOwner=>{
   const leader=resolveClusterLeader(entity)??entity;
   let mode:unknown,sourceId:unknown;
   try{mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)}catch{}
-  const resolvedMode:ClusterPullMode=mode==="beam"||hasTag(leader,CLUSTER_TAGS.beamOwned)||hasTag(leader,"beam")?"beam":"vortex";
+  const resolvedMode:ClusterPullMode=mode==="vortex"?"vortex":mode==="beam"||hasTag(leader,CLUSTER_TAGS.beamOwned)||hasTag(leader,"beam")?"beam":"vortex";
   return{mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};
 };
 
@@ -154,7 +160,7 @@ export const primeClusterState=(entity:Entity,activationTick=system.currentTick)
   let state=clusterStates.get(leader.id);
   const tick=system.currentTick;
   if(!state){
-    const activated=hasTag(leader,CLUSTER_TAGS.pullable);
+    const activated=isClusterPullable(leader);
     state={leader,createdTick:tick,activationTick:Math.max(tick,activationTick),activated,lastPullTick:tick,falling:hasTag(leader,CLUSTER_TAGS.falling),fallSpeed:0};
     clusterStates.set(leader.id,state);
   }else{state.leader=leader;state.activationTick=Math.max(state.activationTick,activationTick)}
@@ -198,14 +204,14 @@ export const markClusterActivated=(entity:Entity):ClusterState|undefined=>{
   const state=getClusterState(entity);
   if(!state)return undefined;
   state.activated=true;state.lastPullTick=system.currentTick;
-  for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.pullable,true);
+  for(const member of getClusterMembers(state.leader))setClusterPullable(member.entity,true);
   return state;
 };
 
-/** Refreshes pull activity without bypassing the required pullable-tag activation gate. */
+/** Refreshes pull activity without bypassing the required pullable-property activation gate. */
 export const markClusterPulled=(entity:Entity):ClusterState|undefined=>{
   const state=getClusterState(entity);
-  if(!state||!state.activated||!hasTag(state.leader,CLUSTER_TAGS.pullable))return undefined;
+  if(!state||!state.activated||!isClusterPullable(state.leader))return undefined;
   state.lastPullTick=system.currentTick;state.falling=false;state.fallSpeed=0;
   for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.falling,false);
   return state;
@@ -232,7 +238,7 @@ export const registerGluedChild=(leader:Entity,child:Entity,offset:Vector3):Glue
   setDynamic(root,CLUSTER_DYNAMIC.offsetX,0);setDynamic(root,CLUSTER_DYNAMIC.offsetY,0);setDynamic(root,CLUSTER_DYNAMIC.offsetZ,0);
   setTag(root,CLUSTER_TAGS.managed,true);setTag(root,CLUSTER_TAGS.leader,true);
   setTag(child,CLUSTER_TAGS.managed,true);setTag(child,CLUSTER_TAGS.child,true);setTag(child,CLUSTER_TAGS.groupChild,true);setTag(child,CLUSTER_TAGS.leader,false);
-  if(hasTag(root,CLUSTER_TAGS.pullable))setTag(child,CLUSTER_TAGS.pullable,true);
+  if(isClusterPullable(root))setClusterPullable(child,true);
   if(hasTag(root,CLUSTER_TAGS.falling))setTag(child,CLUSTER_TAGS.falling,true);
   applyPullOwner(child,getClusterPullOwner(root));
   primeClusterState(root);

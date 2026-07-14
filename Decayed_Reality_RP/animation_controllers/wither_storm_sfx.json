@@ -31,6 +31,41 @@
 				}
 			}
 		},
+		"controller.animation.wither_storm.tractor_beam.enable_n_disable": {
+			"initial_state": "tractor_beam_chooser",
+			"states": {
+				"tractor_beam_chooser": {
+					"transitions": [
+						{
+							"tractor_beam_on": "variable.tractor_beam"
+						},
+						{
+							"tractor_beam_off": "!variable.tractor_beam"
+						}
+					]
+				},				
+				"tractor_beam_on": {
+					"animations": [
+						"tractor_beam_on"
+					],
+					"transitions": [
+						{
+							"tractor_beam_off": "!variable.tractor_beam"
+						}
+					]
+				},
+				"tractor_beam_off": {
+					"animations": [
+						"tractor_beam_off"
+					],
+					"transitions": [
+						{
+							"tractor_beam_on": "variable.tractor_beam"
+						}
+					]
+				}
+			}
+		},
 		"controller.animation.wither_storm.tractor_beam.sfx": {
 			"initial_state": "default",
 			"states": {

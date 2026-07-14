@@ -1,13 +1,11 @@
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache";
-import { CLUSTER_ENTITY_TYPE, CLUSTER_TAGS, LIFECYCLE_CONFIG, getClusterPullConfig } from "./clusterConfig";
-import { clamp, hashAngle, isActiveCommandedStorm, isActiveMainStorm, isSolidBlock, lerp, normalize, validEntity } from "./clusterUtils";
-import { consumeClusterGroup, getClusterMembers, getClusterPullOwner, markClusterPulled, resolveClusterLeader } from "./clusterData";
-import { getBeamLoc } from "../beam_functions/beam_loc";
-import { isTractorBeamLocked } from "../beam_functions/tractor_beam_lock";
+import { CLUSTER_DYNAMIC, CLUSTER_ENTITY_TYPE, LIFECYCLE_CONFIG, VORTEX_VISUAL_CONFIG, getClusterPullConfig } from "./clusterConfig";
+import { clamp, getComponentValue, hashAngle, isActiveCommandedStorm, isActiveMainStorm, isSolidBlock, lerp, normalize, normalizeCommandedStage, validEntity } from "./clusterUtils";
+import { consumeClusterGroup, getClusterMembers, isClusterPullable, markClusterPulled, resolveClusterLeader, setClusterPullOwner } from "./clusterData";
 
-type SourceData={entity:Entity;id:string;dimensionId:string;location:Vector3;vortexY:number;radiusMultiplier:number;pullMultiplier:number;strengthMultiplier:number;beam:boolean};
+type SourceData={entity:Entity;id:string;dimensionId:string;location:Vector3;vortexY:number;radiusMultiplier:number;pullMultiplier:number;progress:number;intensity:number};
 type AvoidanceState={nextProbe:number;holdUntil:number;side:number;x:number;y:number;z:number;targetX:number;targetY:number;targetZ:number;lastSeen:number};
 type MotionState={strength:number;sourceKey:string;nearTicks:number;mustPull:boolean;lastSeen:number};
 type SpatialGrid=Map<string,Entity[]>;
@@ -19,48 +17,54 @@ let started=false,lastCleanup=0;
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
 const velocityOf=(entity:Entity):Vector3=>{try{return entity.getVelocity()}catch{return{x:0,y:0,z:0}}};
 
-/** Builds body-vortex sources using the source multipliers from the previous Decayed Reality pull system. */
+/** Converts current storm growth into a stable 0..1 intensity value. */
+const stormProgress=(entity:Entity):number=>{
+  if(isActiveMainStorm(entity)){
+    const skin=getComponentValue(entity,"minecraft:skin_id"),variant=getComponentValue(entity,"minecraft:variant");
+    return skin===3?0.78+clamp((variant-16)/6,0,1)*0.22:clamp((variant-1)/11,0,1)*0.78;
+  }
+  const stage=normalizeCommandedStage(getComponentValue(entity,"minecraft:mark_variant"));
+  return clamp((stage-11)/29,0,1);
+};
+
+/** Builds active body-vortex sources only. Heads and tractor beams are deliberately excluded. */
 const bodySources=():SourceData[]=>{
   const out:SourceData[]=[];
   for(const entity of cache.vortexSources??[]){
     if(!validEntity(entity))continue;
-    const location=entity.location;
-    if(isActiveMainStorm(entity))out.push({entity,id:entity.id,dimensionId:entity.dimension.id,location,vortexY:location.y+1,radiusMultiplier:2,pullMultiplier:1.05,strengthMultiplier:4,beam:false});
-    else if(isActiveCommandedStorm(entity))out.push({entity,id:entity.id,dimensionId:entity.dimension.id,location,vortexY:location.y-0.5,radiusMultiplier:1.2,pullMultiplier:1.45,strengthMultiplier:2.5,beam:false});
+    const location=entity.location,progress=stormProgress(entity),intensity=0.65+progress*0.75;
+    if(isActiveMainStorm(entity))out.push({entity,id:entity.id,dimensionId:entity.dimension.id,location,vortexY:location.y+1,radiusMultiplier:1.55+progress*0.65,pullMultiplier:0.9+progress*0.25,progress,intensity});
+    else if(isActiveCommandedStorm(entity))out.push({entity,id:entity.id,dimensionId:entity.dimension.id,location,vortexY:location.y-0.5,radiusMultiplier:1+progress*0.35,pullMultiplier:0.95+progress*0.35,progress,intensity});
   }
   return out;
 };
 
-/** Builds tractor-beam sources. Beam-owned clusters never resolve a body vortex. */
-const beamSources=():SourceData[]=>{
-  const out:SourceData[]=[];
-  for(const entity of cache.beamSources??[])if(validEntity(entity)){
-    const location=getBeamLoc(entity);
-    out.push({entity,id:entity.id,dimensionId:entity.dimension.id,location,vortexY:location.y,radiusMultiplier:1,pullMultiplier:1,strengthMultiplier:1,beam:true});
-  }
-  return out;
-};
-
-const nearest=(entity:Entity,sources:SourceData[],horizontal=false):SourceData|undefined=>{
+/** Selects the nearest active storm center in the entity's dimension. */
+const nearestStorm=(entity:Entity,sources:SourceData[]):SourceData|undefined=>{
   const position=entity.location,dimensionId=entity.dimension.id;
   let best:SourceData|undefined,bestDistance=Infinity;
   for(const source of sources){
     if(source.dimensionId!==dimensionId)continue;
-    const dx=source.location.x-position.x,dy=horizontal?0:source.vortexY-position.y,dz=source.location.z-position.z,distance=dx*dx+dy*dy+dz*dz;
-    if(distance<bestDistance){bestDistance=distance;best=source}
+    const dx=source.location.x-position.x,dy=source.vortexY-position.y,dz=source.location.z-position.z,d2=dx*dx+dy*dy+dz*dz;
+    if(d2<bestDistance){bestDistance=d2;best=source}
   }
   return best;
 };
 
-/** Uses one exclusive owner. A missing linked beam stops pulling instead of switching beams or falling back to the vortex. */
-const sourceFor=(entity:Entity,bodies:SourceData[],beams:SourceData[],bodyById:Map<string,SourceData>,beamById:Map<string,SourceData>):SourceData|undefined=>{
-  const owner=getClusterPullOwner(entity);
-  if(owner.mode==="beam"){
-    if(owner.sourceId){const linked=beamById.get(owner.sourceId);return linked?.dimensionId===entity.dimension.id?linked:undefined}
-    return nearest(entity,beams);
-  }
-  const linked=owner.sourceId?bodyById.get(owner.sourceId):undefined;
-  return linked?.dimensionId===entity.dimension.id?linked:nearest(entity,bodies,true);
+/** Reuses an assigned storm center when possible, otherwise falls back to the nearest active storm. */
+const sourceFor=(entity:Entity,sources:SourceData[],byId:Map<string,SourceData>):SourceData|undefined=>{
+  let sourceId:unknown;
+  try{sourceId=entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)}catch{}
+  const linked=typeof sourceId==="string"?byId.get(sourceId):undefined;
+  return linked?.dimensionId===entity.dimension.id?linked:nearestStorm(entity,sources);
+};
+
+/** Migrates legacy beam-owned clusters to explicit vortex ownership once a storm takes control. */
+const ensureVortexOwner=(entity:Entity,source:SourceData):void=>{
+  if(entity.typeId!==CLUSTER_ENTITY_TYPE)return;
+  let mode:unknown,sourceId:unknown;
+  try{mode=entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)}catch{}
+  if(mode!=="vortex"||sourceId!==source.id)setClusterPullOwner(entity,"vortex",source.id);
 };
 
 const cellKey=(entity:Entity,location:Vector3,size:number):string=>`${entity.dimension.id}|${Math.floor(location.x/size)}|${Math.floor(location.y/size)}|${Math.floor(location.z/size)}`;
@@ -68,21 +72,17 @@ const cellKey=(entity:Entity,location:Vector3,size:number):string=>`${entity.dim
 /** Indexes leaders into a compact 3D grid for near-linear separation checks. */
 const buildSpatialGrid=(leaders:Entity[],size:number):SpatialGrid=>{
   const grid:SpatialGrid=new Map();
-  for(const leader of leaders){
-    const key=cellKey(leader,leader.location,size),bucket=grid.get(key);
-    if(bucket)bucket.push(leader);else grid.set(key,[leader]);
-  }
+  for(const leader of leaders){const key=cellKey(leader,leader.location,size),bucket=grid.get(key);if(bucket)bucket.push(leader);else grid.set(key,[leader])}
   return grid;
 };
 
-/** Keeps independent leaders and glued formations from converging into one point. */
+/** Keeps independent leaders and glued formations from collapsing into one point. */
 const separationFor=(entity:Entity,grid:SpatialGrid,radius:number,strength:number):Vector3=>{
   if(strength<=0)return{x:0,y:0,z:0};
   const position=entity.location,size=radius,cx=Math.floor(position.x/size),cy=Math.floor(position.y/size),cz=Math.floor(position.z/size);
   let x=0,y=0,z=0;
   for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++)for(let oz=-1;oz<=1;oz++){
-    const bucket=grid.get(`${entity.dimension.id}|${cx+ox}|${cy+oy}|${cz+oz}`);
-    if(!bucket)continue;
+    const bucket=grid.get(`${entity.dimension.id}|${cx+ox}|${cy+oy}|${cz+oz}`);if(!bucket)continue;
     for(const other of bucket){
       if(other.id===entity.id||!validEntity(other))continue;
       let dx=position.x-other.location.x,dy=position.y-other.location.y,dz=position.z-other.location.z,distance=Math.hypot(dx,dy,dz);
@@ -95,20 +95,17 @@ const separationFor=(entity:Entity,grid:SpatialGrid,radius:number,strength:numbe
   return{x,y,z};
 };
 
-/** Probes representative group members so avoidance protects the complete glued silhouette. */
+/** Probes representative members so avoidance protects the complete glued silhouette. */
 const groupBlocked=(leader:Entity,direction:Vector3,distance:number):boolean=>{
   const base=leader.location,members=getClusterMembers(leader).slice(0,LIFECYCLE_CONFIG.collisionProbeMembers);
   for(const member of members){
     const origin={x:base.x+member.offset.x,y:base.y+member.offset.y+0.35,z:base.z+member.offset.z};
-    try{
-      const hit=leader.dimension.getBlockFromRay(origin,direction,{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false});
-      if(hit?.block&&isSolidBlock(hit.block))return true;
-    }catch{}
+    try{const hit=leader.dimension.getBlockFromRay(origin,direction,{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false});if(hit?.block&&isSolidBlock(hit.block))return true}catch{}
   }
   return false;
 };
 
-/** Smooths the side-step response used by the old pull system without lifting children independently. */
+/** Smooths terrain side-stepping without moving glued children independently. */
 const avoidTerrain=(entity:Entity,impulse:Vector3,config:ReturnType<typeof getClusterPullConfig>):Vector3=>{
   const tick=system.currentTick;
   let state=avoidance.get(entity.id);
@@ -119,12 +116,8 @@ const avoidTerrain=(entity:Entity,impulse:Vector3,config:ReturnType<typeof getCl
     state.nextProbe=tick+9;
     let blocked=false,dir={x:0,y:0,z:0};
     if(horizontal>0.01){dir={x:impulse.x/horizontal,y:0,z:impulse.z/horizontal};blocked=groupBlocked(entity,dir,config.avoidLookahead)}
-    if(blocked){
-      state.targetX=-dir.z*config.avoidSteer*state.side-impulse.x*0.38;
-      state.targetY=config.avoidLift;
-      state.targetZ=dir.x*config.avoidSteer*state.side-impulse.z*0.38;
-      state.holdUntil=tick+9;
-    }else if(tick>=state.holdUntil){state.targetX=0;state.targetY=0;state.targetZ=0}
+    if(blocked){state.targetX=-dir.z*config.avoidSteer*state.side-impulse.x*0.38;state.targetY=config.avoidLift;state.targetZ=dir.x*config.avoidSteer*state.side-impulse.z*0.38;state.holdUntil=tick+9}
+    else if(tick>=state.holdUntil){state.targetX=0;state.targetY=0;state.targetZ=0}
   }
   const smoothing=tick<state.holdUntil?0.22:0.14;
   state.x=lerp(state.x,state.targetX,smoothing);state.y=lerp(state.y,state.targetY,smoothing);state.z=lerp(state.z,state.targetZ,smoothing);
@@ -133,15 +126,14 @@ const avoidTerrain=(entity:Entity,impulse:Vector3,config:ReturnType<typeof getCl
 
 const slowFactor=(entity:Entity):number=>hasTag(entity,"no_suck_slow")?0.28:1;
 
-/** Converts a target vertical speed into a bounded acceleration, preventing Y-axis overshoot. */
+/** Converts a target vertical speed into bounded acceleration to prevent Y spikes. */
 const verticalControl=(currentY:number,targetY:number,currentVelocity:number,config:ReturnType<typeof getClusterPullConfig>,deadband=0):number=>{
-  const error=targetY-currentY;
-  const desired=Math.abs(error)<=deadband?0:clamp(error*config.verticalGain,config.verticalMaxDown,config.verticalMaxUp);
+  const error=targetY-currentY,desired=Math.abs(error)<=deadband?0:clamp(error*config.verticalGain,config.verticalMaxDown,config.verticalMaxUp);
   return clamp(desired-currentVelocity,-config.verticalMaxAcceleration,config.verticalMaxAcceleration);
 };
 
 const motionState=(entity:Entity,source:SourceData):MotionState=>{
-  const sourceKey=`${source.beam?"beam":"vortex"}:${source.id}`;
+  const sourceKey=`vortex:${source.id}`;
   let state=motion.get(entity.id);
   if(!state||state.sourceKey!==sourceKey){state={strength:0,sourceKey,nearTicks:0,mustPull:false,lastSeen:system.currentTick};motion.set(entity.id,state)}
   state.lastSeen=system.currentTick;
@@ -154,74 +146,54 @@ const rampStrength=(state:MotionState,target:number,acceleration:number,decelera
   return state.strength;
 };
 
-/** Applies one bounded impulse after rigid-group avoidance and anti-clumping correction. */
-const applyImpulse=(entity:Entity,impulse:Vector3,source:SourceData,config:ReturnType<typeof getClusterPullConfig>):void=>{
+/** Produces deterministic X/Y sine motion; opposite hashes orbit in opposite directions. */
+const oscillationFor=(entity:Entity,source:SourceData,distance:number,fastBoundary:number,config:ReturnType<typeof getClusterPullConfig>):{x:number;y:number}=>{
+  const phase=system.currentTick*config.oscillationSpeed+hashAngle(entity.id+source.id),sign=hashAngle(entity.id)<Math.PI?1:-1;
+  const coreFade=clamp((distance-config.eventHorizon)/Math.max(1,fastBoundary-config.eventHorizon),0,1);
+  const rangeScale=clamp(distance/Math.max(1,config.maxDistance*0.45),0.35,1);
+  const strength=config.oscillationStrength*source.intensity*coreFade*rangeScale;
+  return{x:Math.sin(phase)*strength*sign,y:Math.cos(phase)*strength*config.verticalOscillationScale*sign};
+};
+
+/** Applies one bounded vortex impulse after terrain avoidance and anti-clumping correction. */
+const applyImpulse=(entity:Entity,impulse:Vector3,config:ReturnType<typeof getClusterPullConfig>):void=>{
   const factor=slowFactor(entity);
   impulse={x:impulse.x*factor,y:impulse.y*factor,z:impulse.z*factor};
   impulse=avoidTerrain(entity,impulse,config);
-  const limit=source.beam?config.beamImpulseLimit:config.vortexImpulseLimit;
   const horizontal=Math.hypot(impulse.x,impulse.z);
-  if(horizontal>limit){const scale=limit/horizontal;impulse.x*=scale;impulse.z*=scale}
+  if(horizontal>config.vortexImpulseLimit){const scale=config.vortexImpulseLimit/horizontal;impulse.x*=scale;impulse.z*=scale}
   impulse.y=clamp(impulse.y,-config.verticalMaxAcceleration,config.verticalMaxAcceleration);
   try{entity.applyImpulse(impulse)}catch{}
   if(entity.typeId===CLUSTER_ENTITY_TYPE)markClusterPulled(entity);
 };
 
-/** Direct beam fallback used only when the beam system has not yet captured the cluster lock. */
-const applyBeamPull=(entity:Entity,source:SourceData,separation:Vector3,config:ReturnType<typeof getClusterPullConfig>,state:MotionState):void=>{
-  const position=entity.location,velocity=velocityOf(entity),delta={x:source.location.x-position.x,y:source.vortexY-position.y,z:source.location.z-position.z};
-  const distance=Math.hypot(delta.x,delta.y,delta.z);
-  if(!distance)return;
-  const direction=normalize(delta),speed=rampStrength(state,config.beamPull*source.pullMultiplier,config.fastPullAcceleration);
-  const impulse={
-    x:direction.x*speed-velocity.x*config.velocityDamping+separation.x*0.25,
-    y:verticalControl(position.y,source.vortexY,velocity.y,config)+separation.y*0.15,
-    z:direction.z*speed-velocity.z*config.velocityDamping+separation.z*0.25
-  };
-  applyImpulse(entity,impulse,source,config);
-};
-
-/** Recreates the previous far/inner/collapse spiral blend while retaining the remake's safety systems. */
-const applyVortexPull=(entity:Entity,source:SourceData,separation:Vector3,config:ReturnType<typeof getClusterPullConfig>,state:MotionState):void=>{
-  const position=entity.location,velocity=velocityOf(entity);
-  const center={x:source.location.x,y:source.vortexY,z:source.location.z};
-  const centerDelta={x:center.x-position.x,y:center.y-position.y,z:center.z-position.z};
-  const distance=Math.hypot(centerDelta.x,centerDelta.y,centerDelta.z);
+/** Recreates the old far/middle/inner spiral and adds stage-scaled X/Y oscillation. */
+const applyVortexPull=(entity:Entity,source:SourceData,separation:Vector3,config:ReturnType<typeof getClusterPullConfig>,state:MotionState,sizeFactor:number):void=>{
+  const position=entity.location,velocity=velocityOf(entity),center={x:source.location.x,y:source.vortexY,z:source.location.z};
+  const centerDelta={x:center.x-position.x,y:center.y-position.y,z:center.z-position.z},distance=Math.hypot(centerDelta.x,centerDelta.y,centerDelta.z);
   if(!distance)return;
 
-  const fastBoundary=config.fastPullRadius*source.radiusMultiplier;
-  const farBoundary=config.farRadius*source.radiusMultiplier;
-  const innerBoundary=config.innerRadius*source.radiusMultiplier;
-  const collapseBoundary=config.collapseRadius*source.radiusMultiplier;
-  const collapseStart=(config.farRadius+config.collapseRange)*source.radiusMultiplier;
+  const fastBoundary=config.fastPullRadius*source.radiusMultiplier,farBoundary=config.farRadius*source.radiusMultiplier,innerBoundary=config.innerRadius*source.radiusMultiplier;
+  const collapseBoundary=config.collapseRadius*source.radiusMultiplier,collapseStart=(config.farRadius+config.collapseRange)*source.radiusMultiplier;
+  const wave=oscillationFor(entity,source,distance,fastBoundary,config);
   state.nearTicks=distance<fastBoundary?state.nearTicks+1:0;
 
   if(position.y>source.vortexY+config.directPullHeight&&distance>fastBoundary){
-    const direction=normalize(centerDelta);
-    const targetSpeed=Math.min(config.fastPullSpeed*0.8,config.directPullSpeed*source.strengthMultiplier*source.pullMultiplier);
+    const direction=normalize(centerDelta),targetSpeed=Math.min(config.maxPull,config.directPullSpeed*source.intensity*source.pullMultiplier)*sizeFactor;
     const speed=rampStrength(state,targetSpeed,config.pullAcceleration);
-    applyImpulse(entity,{
-      x:direction.x*speed-velocity.x*config.directPullDamping+separation.x*0.35,
-      y:verticalControl(position.y,source.vortexY,velocity.y,config)+separation.y*0.2,
-      z:direction.z*speed-velocity.z*config.directPullDamping+separation.z*0.35
-    },source,config);
+    applyImpulse(entity,{x:direction.x*speed-velocity.x*config.directPullDamping+separation.x*0.35+wave.x,y:verticalControl(position.y,source.vortexY,velocity.y,config)+separation.y*0.2+wave.y,z:direction.z*speed-velocity.z*config.directPullDamping+separation.z*0.35},config);
     return;
   }
 
   if(distance<=fastBoundary||state.nearTicks>=18){
-    const direction=normalize(centerDelta),targetSpeed=config.fastPullSpeed*source.pullMultiplier;
-    if(state.strength<targetSpeed)state.strength=Math.min(targetSpeed,state.strength+config.fastPullAcceleration);
-    else state.strength=targetSpeed;
-    applyImpulse(entity,{
-      x:direction.x*state.strength-velocity.x*config.velocityDamping+separation.x*0.22,
-      y:verticalControl(position.y,source.vortexY,velocity.y,config)+separation.y*0.12,
-      z:direction.z*state.strength-velocity.z*config.velocityDamping+separation.z*0.22
-    },source,config);
+    const direction=normalize(centerDelta),core=1-clamp(distance/Math.max(1,fastBoundary),0,1);
+    const targetSpeed=config.fastPullSpeed*source.intensity*source.pullMultiplier*(1+core*config.coreSpeedBoost)*sizeFactor;
+    const speed=rampStrength(state,targetSpeed,config.fastPullAcceleration,0);
+    applyImpulse(entity,{x:direction.x*speed-velocity.x*config.velocityDamping+separation.x*0.22+wave.x*0.2,y:verticalControl(position.y,source.vortexY,velocity.y,config)+separation.y*0.12+wave.y*0.2,z:direction.z*speed-velocity.z*config.velocityDamping+separation.z*0.22},config);
     return;
   }
 
-  const laneFade=clamp((distance-fastBoundary)/Math.max(1,farBoundary-fastBoundary),0,1);
-  const laneAngle=hashAngle(entity.id+source.id),lane=config.laneRadius*laneFade;
+  const laneFade=clamp((distance-fastBoundary)/Math.max(1,farBoundary-fastBoundary),0,1),laneAngle=hashAngle(entity.id+source.id),lane=config.laneRadius*laneFade;
   const laneTarget={x:center.x+Math.cos(laneAngle)*lane,y:center.y,z:center.z+Math.sin(laneAngle)*lane};
   const rx=laneTarget.x-position.x,rz=laneTarget.z-position.z,horizontalDistance=Math.hypot(rx,rz);
   const radial=horizontalDistance>0.05?{x:rx/horizontalDistance,y:0,z:rz/horizontalDistance}:{x:Math.cos(laneAngle),y:0,z:Math.sin(laneAngle)};
@@ -233,77 +205,80 @@ const applyVortexPull=(entity:Entity,source:SourceData,separation:Vector3,config
   else{orbitWeight=0.1;radialWeight=1.1;speedScale=1.3}
 
   if(distance<collapseStart){
-    const denominator=Math.max(0.001,collapseStart-collapseBoundary);
-    const t=clamp((collapseStart-distance)/denominator,0,1),collapse=t*t*(3-2*t),boost=collapse*0.9;
-    radialWeight*=1+1.8*boost;
-    orbitWeight=Math.max(0,orbitWeight*(1-0.85*boost));
+    const denominator=Math.max(0.001,collapseStart-collapseBoundary),t=clamp((collapseStart-distance)/denominator,0,1),collapse=t*t*(3-2*t),boost=collapse*0.9;
+    radialWeight*=1+1.8*boost;orbitWeight=Math.max(0,orbitWeight*(1-0.85*boost));
   }
 
   const direction=normalize({x:radial.x*radialWeight+tangent.x*orbitWeight,y:0,z:radial.z*radialWeight+tangent.z*orbitWeight});
-  const targetSpeed=Math.min(config.maxPull,config.basePull*speedScale*source.strengthMultiplier*source.pullMultiplier);
-  const speed=rampStrength(state,targetSpeed,config.pullAcceleration);
-  const pullBoost=state.mustPull?1.15:1;
-  const orbitY=source.vortexY-config.orbitYOffset;
-  const impulse={
-    x:direction.x*speed*pullBoost-velocity.x*config.velocityDamping+separation.x,
-    y:verticalControl(position.y,orbitY,velocity.y,config,config.verticalDeadband)+separation.y,
-    z:direction.z*speed*pullBoost-velocity.z*config.velocityDamping+separation.z
-  };
-  applyImpulse(entity,impulse,source,config);
+  const targetSpeed=Math.min(config.maxPull,config.basePull*speedScale*source.intensity*source.pullMultiplier)*sizeFactor;
+  const speed=rampStrength(state,targetSpeed,config.pullAcceleration),pullBoost=state.mustPull?1.15:1,orbitY=source.vortexY-config.orbitYOffset;
+  const impulse={x:direction.x*speed*pullBoost-velocity.x*config.velocityDamping+separation.x+wave.x,y:verticalControl(position.y,orbitY,velocity.y,config,config.verticalDeadband)+separation.y+wave.y,z:direction.z*speed*pullBoost-velocity.z*config.velocityDamping+separation.z};
+  applyImpulse(entity,impulse,config);
   const desired=Math.abs(direction.x*speed)+Math.abs(direction.z*speed),current=Math.abs(velocity.x)+Math.abs(velocity.z);
   state.mustPull=desired>0.035&&current<0.025;
 };
 
-/** Applies ownership-aware pulling and consumes the complete glued group at the event horizon. */
-const applyPull=(entity:Entity,source:SourceData,separation:Vector3):void=>{
+/** Applies pull only while an active storm center exists and the cluster is inside its stage-scaled radius. */
+const applyPull=(entity:Entity,source:SourceData,separation:Vector3,groupSize=1):number|undefined=>{
   const config=getClusterPullConfig(),position=entity.location;
   const dx=source.location.x-position.x,dy=source.vortexY-position.y,dz=source.location.z-position.z,distance=Math.hypot(dx,dy,dz);
-  if(!distance||distance>config.maxDistance)return;
-  if(entity.typeId!==CLUSTER_ENTITY_TYPE&&distance<=config.eventHorizon){try{entity.remove()}catch{}return}
-  if(entity.typeId===CLUSTER_ENTITY_TYPE&&distance<=config.eventHorizon){consumeClusterGroup(entity);return}
-  const state=motionState(entity,source);
-  if(source.beam)applyBeamPull(entity,source,separation,config,state);
-  else applyVortexPull(entity,source,separation,config,state);
+  const activeRadius=config.minimumPullRadius+(config.maxDistance-config.minimumPullRadius)*Math.pow(source.progress,0.72);
+  if(!distance||distance>activeRadius)return undefined;
+  if(entity.typeId!==CLUSTER_ENTITY_TYPE&&distance<=config.eventHorizon){try{entity.remove()}catch{}return undefined}
+  if(entity.typeId===CLUSTER_ENTITY_TYPE&&distance<=config.eventHorizon){consumeClusterGroup(entity);return undefined}
+  ensureVortexOwner(entity,source);
+  const sizeFactor=1/Math.sqrt(1+Math.max(0,groupSize-1)*config.groupMassInfluence);
+  applyVortexPull(entity,source,separation,config,motionState(entity,source),sizeFactor);
+  return distance;
 };
 
-/** Collects unique tagged leaders so glued groups are simulated exactly once. */
+/** Adds a budgeted circular debris trail and slight deterministic rotation. */
+const updateVisuals=(leader:Entity,source:SourceData,distance:number,config:ReturnType<typeof getClusterPullConfig>,trailBudget:{value:number}):void=>{
+  const tick=system.currentTick,hash=Math.floor(hashAngle(leader.id)*1000),phase=hashAngle(leader.id+source.id)+tick*config.oscillationSpeed*0.75;
+  if(trailBudget.value>0&&distance<=config.trailDistance&&(tick+hash)%config.trailInterval===0){
+    const p=leader.location,r=config.trailRadius*(0.8+source.progress*0.35);
+    try{leader.dimension.spawnParticle(VORTEX_VISUAL_CONFIG.particle,{x:p.x+Math.cos(phase)*r,y:p.y+0.45+Math.sin(phase*1.7)*r*0.25,z:p.z+Math.sin(phase)*r});trailBudget.value--}catch{}
+  }
+  if((tick+hash)%config.rotationInterval!==0)return;
+  const members=getClusterMembers(leader).slice(0,config.rotationMemberLimit);
+  for(let index=0;index<members.length;index++)try{
+    const memberPhase=phase+index*0.73;
+    members[index].entity.setRotation({x:Math.sin(memberPhase*0.7)*config.rotationTilt,y:(tick*config.rotationSpeed*source.intensity+memberPhase*57.2958)%360});
+  }catch{}
+};
+
+/** Collects unique pullable leaders so glued groups are simulated exactly once. */
 const collectLeaders=():Entity[]=>{
   const leaders:Entity[]=[],seen=new Set<string>();
   for(const candidate of cache.clusterEntities??[]){
-    if(!validEntity(candidate)||!hasTag(candidate,CLUSTER_TAGS.pullable))continue;
+    if(!validEntity(candidate)||!isClusterPullable(candidate))continue;
     const leader=resolveClusterLeader(candidate);
-    if(!leader||seen.has(leader.id)||!hasTag(leader,CLUSTER_TAGS.pullable))continue;
+    if(!leader||seen.has(leader.id)||!isClusterPullable(leader))continue;
     seen.add(leader.id);leaders.push(leader);
   }
   return leaders;
 };
 
-/** Runs the old-style spiral with strict beam ownership and the remake's rigid-group protections. */
+/** Runs storm-center-only vortex motion; tractor beams never participate in cluster attraction. */
 const tickVortex=():void=>{
   const config=getClusterPullConfig();
   if(system.currentTick%config.moveInterval!==0)return;
-  const bodies=bodySources(),beams=beamSources();
-  if(!bodies.length&&!beams.length)return;
-  const bodyById=new Map(bodies.map(source=>[source.id,source])),beamById=new Map(beams.map(source=>[source.id,source]));
-  const leaders=collectLeaders(),grid=buildSpatialGrid(leaders,config.separationRadius);
+  const sources=bodySources();
+  if(!sources.length)return;
+  const byId=new Map(sources.map(source=>[source.id,source])),leaders=collectLeaders(),grid=buildSpatialGrid(leaders,config.separationRadius),trailBudget={value:config.trailBudget};
 
   for(const leader of leaders){
-    const separation=separationFor(leader,grid,config.separationRadius,config.separationStrength);
-    if(isTractorBeamLocked(leader)){
-      try{leader.applyImpulse({x:separation.x*0.35,y:separation.y*0.2,z:separation.z*0.35})}catch{}
-      markClusterPulled(leader);
-      continue;
-    }
-    const source=sourceFor(leader,bodies,beams,bodyById,beamById);
-    if(source)applyPull(leader,source,separation);
+    const source=sourceFor(leader,sources,byId);if(!source)continue;
+    const members=getClusterMembers(leader),separation=separationFor(leader,grid,config.separationRadius,config.separationStrength);
+    const distance=applyPull(leader,source,separation,members.length);
+    if(distance!==undefined&&validEntity(leader))updateVisuals(leader,source,distance,config,trailBudget);
   }
 
   const processed=new Set(leaders.map(entity=>entity.id));
   for(const candidate of cache.clusterLikeEntities??[]){
     if(!validEntity(candidate)||candidate.typeId===CLUSTER_ENTITY_TYPE||processed.has(candidate.id))continue;
     processed.add(candidate.id);
-    const source=nearest(candidate,bodies,true);
-    if(source)applyPull(candidate,source,{x:0,y:0,z:0});
+    const source=nearestStorm(candidate,sources);if(source)applyPull(candidate,source,{x:0,y:0,z:0});
   }
 
   if(system.currentTick-lastCleanup>=200){
@@ -313,7 +288,7 @@ const tickVortex=():void=>{
   }
 };
 
-/** Starts the cluster pull system once. */
+/** Starts the storm vortex system once. */
 export const startClusterPullSystem=():void=>{
   if(started)return;started=true;
   system.runInterval(tickVortex,1);

@@ -5,7 +5,7 @@ import { CLUSTER_ENTITY_TYPE, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterCo
 import { claimBlockForEntity } from "./displayEntity";
 import { findClusterGroundContact, getStoredBlockType, restoreClusterGroup } from "./blockConversion";
 import { isValidTerrainBlock, validEntity } from "./clusterUtils";
-import { beginClusterFall, getClusterState, markClusterActivated, resolveClusterLeader, syncGluedChildren } from "./clusterData";
+import { beginClusterFall, getClusterState, isClusterPullable, markClusterActivated, resolveClusterLeader, syncGluedChildren } from "./clusterData";
 
 let started=false;
 
@@ -35,7 +35,7 @@ const claimExternalCluster=(entity:Entity):void=>{
   try{entity.remove()}catch{}
 };
 
-const ready=(entity:Entity):boolean=>hasTag(entity,CLUSTER_TAGS.pullable);
+const ready=(entity:Entity):boolean=>isClusterPullable(entity);
 
 const fallCluster=(leader:Entity):void=>{
   const state=getClusterState(leader);

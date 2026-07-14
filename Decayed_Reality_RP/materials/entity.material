@@ -52,11 +52,12 @@
       ],
       "+states": [
         "Blending",
-        "DisableDepthWrite",
-        "DisableCulling"
+        "DisableDepthWrite"
       ],
       "blendSrc": "SourceAlpha",
-      "blendDst": "OneMinusSrcAlpha"
+      "blendDst": "OneMinusSrcAlpha",
+
+      "msaaSupport": "Both"
     },
     "storm_heartbeat:entity_nocull": {
       "+defines": ["USE_COLOR_MASK", "USE_EMISSIVE"],

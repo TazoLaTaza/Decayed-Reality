@@ -2,26 +2,29 @@ import { Player, system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { getBeamDir, getBeamLoc, norm } from "./beam_loc";
 import { clamp, dist, dot } from "./beam_math";
-import { canTractorPullTarget, getBoolProperty, isSurvival, valid } from "./beam_filters";
+import { canTractorPullTarget, isBeamSource, isSurvival, valid } from "./beam_filters";
 import { markAbsorbed, releaseAbsorbed } from "./beam_state";
 
 /**
- * Persistent tractor-beam binding.
+ * CWSBP-style persistent source binding.
  *
- * A target is stored in beam-local coordinates: forward distance plus two radial
- * offsets. When the source turns, those coordinates are rebuilt from the new
- * beam direction, so the target follows the rotating beam instead of falling out.
+ * CWSBP continuously pulls toward the live storm-head entity rather than toward
+ * a point captured in world space. This implementation keeps that behavior while
+ * retaining Decayed Reality's escape feedback and cooldown handling.
  */
 export const TRACTOR_LOCK_CFG={
   enabled:true,
-  reelSpeed:0.34,
-  radialCentering:0.105,
-  entitySpring:0.095,
-  entityDamping:0.38,
-  entityMaxImpulse:0.46,
-  playerSpring:0.07,
-  playerDamping:0.24,
-  playerMaxImpulse:0.26,
+  entityPullSpeed:0.3,
+  entityNearPullSpeed:0.2,
+  entityNearDistance:4,
+  entityMaxImpulse:0.55,
+  playerSpring:0.085,
+  playerDamping:0.23,
+  playerMaxImpulse:0.29,
+  sourceFollowEntity:0.9,
+  sourceFollowPlayer:0.55,
+  sourceTeleportReleaseDistance:12,
+  clearEntityVelocity:true,
   manualEscapeInput:0.78,
   manualEscapeTicks:80,
   manualPullScale:0.58,
@@ -37,7 +40,6 @@ export const TRACTOR_LOCK_CFG={
   cameraShakeBaseIntensity:0.025,
   cameraShakeEscapeIntensity:0.11,
   cameraShakeDuration:2.45,
-  maxInitialRadial:14,
   lockTag:"decayed:tractor_locked",
   lockSourceProperty:"decayed:tractor_lock_source"
 };
@@ -45,14 +47,11 @@ export const TRACTOR_LOCK_CFG={
 type LockState={
   entity:Entity;
   source:Entity;
-  axial:number;
-  radialRight:number;
-  radialUp:number;
-  endForward:number;
-  endRight:number;
-  endUp:number;
+  pullForward:number;
+  pullWorldY:number;
   manualTicks:number;
   lastLocation:Vector3;
+  lastOrigin:Vector3;
   lastFeedbackTick:number;
 };
 
@@ -61,49 +60,20 @@ const escapeCooldowns=new Map<string,number>();
 
 const sub=(a:Vector3,b:Vector3):Vector3=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
 const add=(a:Vector3,b:Vector3):Vector3=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});
-const mul=(v:Vector3,s:number):Vector3=>({x:v.x*s,y:v.y*s,z:v.z*s});
-const mag=(v:Vector3):number=>Math.hypot(v.x,v.y,v.z);
-const cross=(a:Vector3,b:Vector3):Vector3=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
-const approach=(value:number,target:number,step:number):number=>value<target?Math.min(target,value+step):Math.max(target,value-step);
+const mul=(vector:Vector3,scale:number):Vector3=>({x:vector.x*scale,y:vector.y*scale,z:vector.z*scale});
+const mag=(vector:Vector3):number=>Math.hypot(vector.x,vector.y,vector.z);
 
-const getHeadPoint=(entity:Entity):Vector3=>{
-  try{
-    const fn=(entity as unknown as {getHeadLocation?:()=>Vector3}).getHeadLocation;
-    if(typeof fn==="function")return fn.call(entity);
-  }catch{}
-  return getBeamLoc(entity);
-};
-
-const basisFor=(dir:Vector3):[Vector3,Vector3]=>{
-  const reference=Math.abs(dir.y)>0.92?{x:1,y:0,z:0}:{x:0,y:1,z:0};
-  const right=norm(cross(dir,reference));
-  return[right,norm(cross(right,dir))];
-};
-
-const sourceCanHold=(source:Entity):boolean=>{
-  if(!valid(source))return false;
-  try{if(source.hasTag("disabled_beam"))return false}catch{}
-  if(source.typeId==="decayed:storm_head"||source.typeId==="decayed:commanded_wither"){
-    if(!getBoolProperty(source,"decayed:has_beam",true))return false;
-  }
-  return true;
-};
+const sourceCanHold=(source:Entity):boolean=>isBeamSource(source);
 
 const playerOverrides=(player:Player):boolean=>{
-  try{
-    const move=player.inputInfo.getMovementVector();
-    if(Math.hypot(move.x,move.y)>=TRACTOR_LOCK_CFG.manualEscapeInput)return true;
-  }catch{}
+  try{const move=player.inputInfo.getMovementVector();if(Math.hypot(move.x,move.y)>=TRACTOR_LOCK_CFG.manualEscapeInput)return true}catch{}
   try{return player.isJumping}catch{return false}
 };
-
 
 const feedbackPlayer=(player:Player,manualTicks:number,lastTick:number):number=>{
   if(!TRACTOR_LOCK_CFG.feedbackEnabled||system.currentTick-lastTick<TRACTOR_LOCK_CFG.feedbackIntervalTicks)return lastTick;
   const progress=clamp(manualTicks/Math.max(1,TRACTOR_LOCK_CFG.manualEscapeTicks),0,1);
-  if(TRACTOR_LOCK_CFG.actionbarEnabled){
-    try{player.onScreenDisplay.setActionBar(TRACTOR_LOCK_CFG.actionbarText)}catch{}
-  }
+  if(TRACTOR_LOCK_CFG.actionbarEnabled)try{player.onScreenDisplay.setActionBar(TRACTOR_LOCK_CFG.actionbarText)}catch{}
   if(TRACTOR_LOCK_CFG.cameraShakeEnabled){
     const intensity=TRACTOR_LOCK_CFG.cameraShakeBaseIntensity+(TRACTOR_LOCK_CFG.cameraShakeEscapeIntensity-TRACTOR_LOCK_CFG.cameraShakeBaseIntensity)*progress;
     try{player.runCommand(`camerashake add @s ${intensity.toFixed(3)} ${TRACTOR_LOCK_CFG.cameraShakeDuration} positional`)}catch{}
@@ -130,37 +100,44 @@ const release=(id:string,cooldown:boolean|number):void=>{
   setLockMetadata(state.entity,state.source,false);
   releaseAbsorbed(state.entity);
   if(state.entity instanceof Player)try{state.entity.runCommand("camerashake stop @s")}catch{}
-  const cooldownTicks=typeof cooldown==="number"?Math.max(0,cooldown):cooldown?TRACTOR_LOCK_CFG.escapeCooldownTicks:0;
-  if(cooldownTicks>0)escapeCooldowns.set(id,system.currentTick+cooldownTicks);
+  const ticks=typeof cooldown==="number"?Math.max(0,cooldown):cooldown?TRACTOR_LOCK_CFG.escapeCooldownTicks:0;
+  if(ticks>0)escapeCooldowns.set(id,system.currentTick+ticks);
 };
 
-/** Returns true when the target is now controlled by the persistent lock. */
-export const captureTractorBeamLock=(entity:Entity,source:Entity,origin:Vector3,dirRaw:Vector3,endPoint:Vector3):boolean=>{
+/** Derives beam.ts's forward and world-Y pull offsets without retaining a stale point. */
+const pullOffsets=(origin:Vector3,direction:Vector3,endPoint:Vector3):{forward:number;worldY:number}=>{
+  const delta=sub(endPoint,origin),horizontalSq=direction.x*direction.x+direction.z*direction.z;
+  const forward=horizontalSq>0.0001?(delta.x*direction.x+delta.z*direction.z)/horizontalSq:dot(delta,direction);
+  return{forward,worldY:delta.y-direction.y*forward};
+};
+
+const livePullPoint=(state:LockState,origin:Vector3,direction:Vector3):Vector3=>{
+  const point=add(origin,mul(direction,state.pullForward));
+  point.y+=state.pullWorldY;
+  return point;
+};
+
+/** Captures a target and binds it to the source entity, not a world-space anchor. */
+export const captureTractorBeamLock=(entity:Entity,source:Entity,originRaw:Vector3,dirRaw:Vector3,endPoint:Vector3):boolean=>{
   if(!TRACTOR_LOCK_CFG.enabled||!valid(entity)||!sourceCanHold(source)||!canTractorPullTarget(entity))return false;
   const cooldown=escapeCooldowns.get(entity.id)??0;
   if(system.currentTick<cooldown)return false;
   escapeCooldowns.delete(entity.id);
 
   const existing=locks.get(entity.id);
-  if(existing&&valid(existing.source))return true;
+  if(existing&&sourceCanHold(existing.source))return true;
+  if(existing)release(entity.id,false);
 
-  const dir=norm(dirRaw),[right,up]=basisFor(dir);
-  const relative=sub(entity.location,origin);
-  const endRelative=sub(endPoint,origin);
-  const radialRight=clamp(dot(relative,right),-TRACTOR_LOCK_CFG.maxInitialRadial,TRACTOR_LOCK_CFG.maxInitialRadial);
-  const radialUp=clamp(dot(relative,up),-TRACTOR_LOCK_CFG.maxInitialRadial,TRACTOR_LOCK_CFG.maxInitialRadial);
-
+  let origin=originRaw,direction=norm(dirRaw);
+  try{origin=getBeamLoc(source);direction=norm(getBeamDir(source))}catch{}
+  const offsets=pullOffsets(origin,direction,endPoint);
   locks.set(entity.id,{
-    entity,
-    source,
-    axial:Math.max(0,dot(relative,dir)),
-    radialRight,
-    radialUp,
-    endForward:dot(endRelative,dir),
-    endRight:dot(endRelative,right),
-    endUp:dot(endRelative,up),
+    entity,source,
+    pullForward:offsets.forward,
+    pullWorldY:offsets.worldY,
     manualTicks:0,
     lastLocation:{...entity.location},
+    lastOrigin:{...origin},
     lastFeedbackTick:0
   });
   setLockMetadata(entity,source,true);
@@ -169,19 +146,16 @@ export const captureTractorBeamLock=(entity:Entity,source:Entity,origin:Vector3,
 
 export const isTractorBeamLocked=(entity:Entity):boolean=>locks.has(entity.id);
 export const isTractorBeamEscapeCooling=(entity:Entity):boolean=>(escapeCooldowns.get(entity.id)??0)>system.currentTick;
-
-/** Manual/script release. A cooldown prevents immediate recapture by the same beam. */
 export const releaseTractorBeamLock=(entity:Entity,cooldown=true):void=>release(entity.id,cooldown);
 
-/**
- * Updates every existing lock and adds locked targets to beam.ts's active set.
- * Call this immediately before cleanupAbsorbed(activeIds).
- */
+/** Releases every target held by one head. */
+export const releaseTractorBeamLocksForSource=(source:Entity):void=>{
+  for(const [id,state] of locks)if(state.source.id===source.id)release(id,false);
+};
+
+/** Pulls every lock toward the source's current head location every tick. */
 export const updateTractorBeamLocks=(activeIds:Set<string>):void=>{
-  if(!TRACTOR_LOCK_CFG.enabled){
-    for(const id of [...locks.keys()])release(id,false);
-    return;
-  }
+  if(!TRACTOR_LOCK_CFG.enabled){for(const id of [...locks.keys()])release(id,false);return}
 
   for(const [id,state] of locks){
     const {entity,source}=state;
@@ -199,37 +173,49 @@ export const updateTractorBeamLocks=(activeIds:Set<string>):void=>{
       if(state.manualTicks>=TRACTOR_LOCK_CFG.manualEscapeTicks){release(id,true);continue}
     }
 
-    let origin:Vector3,dir:Vector3;
-    try{origin=getHeadPoint(source);dir=norm(getBeamDir(source))}catch{release(id,false);continue}
+    let origin:Vector3,direction:Vector3;
+    try{origin=getBeamLoc(source);direction=norm(getBeamDir(source))}catch{release(id,false);continue}
+    const sourceDelta=sub(origin,state.lastOrigin),sourceStep=mag(sourceDelta);
+    if(sourceStep>TRACTOR_LOCK_CFG.sourceTeleportReleaseDistance){release(id,false);continue}
 
-    // Clusters only need the persistent lock while travelling through the beam.
-    // Near the head, release them so the cluster pull system can complete absorption.
     if(entity.typeId==="decayed:cluster"&&dist(current,origin)<=TRACTOR_LOCK_CFG.clusterReleaseDistance){
       release(id,TRACTOR_LOCK_CFG.clusterReleaseCooldownTicks);
       continue;
     }
 
-    const [right,up]=basisFor(dir);
+    const target=livePullPoint(state,origin,direction),error=sub(target,current),errorLength=mag(error);
+    if(errorLength<=0.001){state.lastLocation={...current};state.lastOrigin={...origin};markAbsorbed(entity,source,activeIds);continue}
 
-    state.axial=approach(state.axial,state.endForward,TRACTOR_LOCK_CFG.reelSpeed);
-    state.radialRight+=(state.endRight-state.radialRight)*TRACTOR_LOCK_CFG.radialCentering;
-    state.radialUp+=(state.endUp-state.radialUp)*TRACTOR_LOCK_CFG.radialCentering;
-
-    const anchor=add(origin,add(mul(dir,state.axial),add(mul(right,state.radialRight),mul(up,state.radialUp))));
-    const error=sub(anchor,current);
     let velocity:Vector3={x:0,y:0,z:0};
     try{velocity=entity.getVelocity()}catch{}
+    const player=entity instanceof Player,follow=player?TRACTOR_LOCK_CFG.sourceFollowPlayer:TRACTOR_LOCK_CFG.sourceFollowEntity;
+    let impulse:Vector3;
 
-    const player=entity instanceof Player;
-    const spring=player?TRACTOR_LOCK_CFG.playerSpring:TRACTOR_LOCK_CFG.entitySpring;
-    const damping=player?TRACTOR_LOCK_CFG.playerDamping:TRACTOR_LOCK_CFG.entityDamping;
-    const maxImpulse=(player?TRACTOR_LOCK_CFG.playerMaxImpulse:TRACTOR_LOCK_CFG.entityMaxImpulse)*(manual?TRACTOR_LOCK_CFG.manualPullScale:1);
-    const impulse={x:error.x*spring-velocity.x*damping,y:error.y*spring-velocity.y*damping,z:error.z*spring-velocity.z*damping};
-    const length=mag(impulse);
-    if(length>maxImpulse&&length>0){const scale=maxImpulse/length;impulse.x*=scale;impulse.y*=scale;impulse.z*=scale}
+    if(player){
+      const maxImpulse=TRACTOR_LOCK_CFG.playerMaxImpulse*(manual?TRACTOR_LOCK_CFG.manualPullScale:1);
+      impulse={
+        x:error.x*TRACTOR_LOCK_CFG.playerSpring-velocity.x*TRACTOR_LOCK_CFG.playerDamping+sourceDelta.x*follow,
+        y:error.y*TRACTOR_LOCK_CFG.playerSpring-velocity.y*TRACTOR_LOCK_CFG.playerDamping+sourceDelta.y*follow,
+        z:error.z*TRACTOR_LOCK_CFG.playerSpring-velocity.z*TRACTOR_LOCK_CFG.playerDamping+sourceDelta.z*follow
+      };
+      const length=mag(impulse);
+      if(length>maxImpulse){const scale=maxImpulse/length;impulse=mul(impulse,scale)}
+    }else{
+      if(TRACTOR_LOCK_CFG.clearEntityVelocity)try{entity.clearVelocity()}catch{}
+      const speed=Math.min(TRACTOR_LOCK_CFG.entityMaxImpulse,errorLength<=TRACTOR_LOCK_CFG.entityNearDistance?TRACTOR_LOCK_CFG.entityNearPullSpeed:TRACTOR_LOCK_CFG.entityPullSpeed);
+      const directionToTarget=mul(error,1/errorLength);
+      impulse={
+        x:directionToTarget.x*speed+sourceDelta.x*follow,
+        y:directionToTarget.y*speed+sourceDelta.y*follow,
+        z:directionToTarget.z*speed+sourceDelta.z*follow
+      };
+      const length=mag(impulse);
+      if(length>TRACTOR_LOCK_CFG.entityMaxImpulse){const scale=TRACTOR_LOCK_CFG.entityMaxImpulse/length;impulse=mul(impulse,scale)}
+    }
 
     try{entity.applyImpulse(impulse)}catch{}
     state.lastLocation={...current};
+    state.lastOrigin={...origin};
     markAbsorbed(entity,source,activeIds);
   }
 

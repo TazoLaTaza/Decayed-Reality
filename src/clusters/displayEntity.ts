@@ -1,6 +1,6 @@
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
-import { CLUSTER_ENTITY_TYPE, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig";
+import { CLUSTER_ENTITY_TYPE, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig";
 import { primeClusterState } from "./clusterData";
 import { setStoredBlockData } from "./blockConversion";
 
@@ -20,6 +20,7 @@ const equipBlock=(entity:Entity,typeId:string,itemStack?:ItemStack):void=>{
 
 export const configureDisplayEntity=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:BlockStateData):Entity=>{
   try{if(!entity.hasTag(CLUSTER_TAGS.managed))entity.addTag(CLUSTER_TAGS.managed)}catch{}
+  try{entity.setProperty(CLUSTER_PROPERTIES.pullable,false)}catch{}
   setStoredBlockData(entity,typeId,states);
   equipBlock(entity,typeId,itemStack);
   primeClusterState(entity,system.currentTick+LIFECYCLE_CONFIG.activationTicks);

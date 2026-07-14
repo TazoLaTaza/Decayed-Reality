@@ -29,10 +29,39 @@ export const isActiveCommandedStorm=(entity:Entity|undefined|null):boolean=>{
   return normalizeCommandedStage(getComponentValue(entity,"minecraft:mark_variant"))>10;
 };
 
-const ignoredTerrain=new Set([
-  "minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water",
-  "minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier",
-  "minecraft:end_portal_frame","minecraft:structure_void"
+
+const ignoredTerrain = new Set([
+  "minecraft:air","minecraft:cave_air","minecraft:void_air",
+  "minecraft:water","minecraft:flowing_water",
+  "minecraft:lava","minecraft:flowing_lava",
+  "minecraft:fire","minecraft:bedrock","minecraft:barrier",
+  "minecraft:end_portal_frame","minecraft:structure_void", 
+  "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
+
+  "minecraft:vines","minecraft:weeping_vines","minecraft:twisting_vines","minecraft:cave_vines","minecraft:cave_vines_plant",
+
+  "minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid","minecraft:allium",
+  "minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip","minecraft:white_tulip",
+  "minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower","minecraft:lily_of_the_valley",
+  "minecraft:wither_rose","minecraft:sunflower","minecraft:lilac","minecraft:rose_bush","minecraft:peony",
+
+  "minecraft:red_mushroom","minecraft:brown_mushroom","minecraft:red_mushroom_block","minecraft:brown_mushroom_block","minecraft:mushroom_stem",
+
+  "minecraft:sugar_cane","minecraft:bamboo","minecraft:cactus","minecraft:kelp","minecraft:seagrass","minecraft:tall_seagrass",
+  "minecraft:nether_sprouts","minecraft:crimson_roots","minecraft:warped_roots","minecraft:chorus_flower","minecraft:chorus_plant",
+
+  "minecraft:oak_sapling","minecraft:spruce_sapling","minecraft:birch_sapling","minecraft:jungle_sapling",
+  "minecraft:acacia_sapling","minecraft:dark_oak_sapling","minecraft:mangrove_propagule","minecraft:cherry_sapling",
+
+  "minecraft:dead_bush","minecraft:spore_blossom","minecraft:hanging_roots",  "minecraft:tube_coral","minecraft:brain_coral","minecraft:bubble_coral","minecraft:fire_coral","minecraft:horn_coral",
+  "minecraft:dead_tube_coral","minecraft:dead_brain_coral","minecraft:dead_bubble_coral","minecraft:dead_fire_coral","minecraft:dead_horn_coral",
+  "minecraft:tube_coral_fan","minecraft:brain_coral_fan","minecraft:bubble_coral_fan","minecraft:fire_coral_fan","minecraft:horn_coral_fan",
+  "minecraft:dead_tube_coral_fan","minecraft:dead_brain_coral_fan","minecraft:dead_bubble_coral_fan","minecraft:dead_fire_coral_fan","minecraft:dead_horn_coral_fan",
+
+  "minecraft:light_block_0","minecraft:light_block_1","minecraft:light_block_2","minecraft:light_block_3",
+  "minecraft:light_block_4","minecraft:light_block_5","minecraft:light_block_6","minecraft:light_block_7",
+  "minecraft:light_block_8","minecraft:light_block_9","minecraft:light_block_10","minecraft:light_block_11",
+  "minecraft:light_block_12","minecraft:light_block_13","minecraft:light_block_14","minecraft:light_block_15"
 ]);
 const replaceable=new Set([
   "minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water",

@@ -1,8 +1,10 @@
 import { GameMode, Player } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { isSkin10Dragon } from "./beam_loc";
+import { CLUSTER_PROPERTIES } from "../clusters/clusterConfig";
 
 export const MOD_ID="decayed" as const;
+export const STORM_HEAD_BEAM_PROPERTY=`${MOD_ID}:has_beam` as const;
 
 export const EXCLUDED_TYPES=new Set<string>([
   "minecraft:wither",
@@ -38,21 +40,22 @@ export const isBeamSource=(e:Entity):boolean=>{
   if(e.typeId==="decayed:storm_head"){
     if(hasComponent(e,"minecraft:is_sheared"))return false;
     if(e.hasTag("disabled_beam"))return false;
-    if(!getBoolProperty(e,`${MOD_ID}:has_beam`,true))return false;
+    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,true))return false;
     if(!getBoolProperty(e,`${MOD_ID}:has_target`,true))return false;
     return true;
   }
 
   if(e.typeId==="minecraft:ender_dragon"){
     if(!isSkin10Dragon(e))return false;
-      if(hasComponent(e,"minecraft:is_sheared"))return false;
+    if(hasComponent(e,"minecraft:is_sheared"))return false;
     if(e.hasTag("disabled_beam"))return false;
+    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,true))return false;
     return true;
   }
 
   if(e.typeId==="decayed:commanded_wither"){
     if(e.hasTag("disabled_beam"))return false;
-    if(!getBoolProperty(e,`${MOD_ID}:has_beam`,true))return false;
+    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,true))return false;
     return true;
   }
 
@@ -63,7 +66,7 @@ export const canTractorPullTarget=(target:Entity):boolean=>{
   if(!valid(target))return false;
   if(target instanceof Player)return isSurvival(target);
   if(target.typeId==="decayed:cluster"){
-    try{return target.hasTag("cluster_pullable")&&!target.hasTag("cluster_child")&&!target.hasTag("cluster_glued_child")}catch{return false}
+    try{return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag("cluster_child")&&!target.hasTag("cluster_glued_child")}catch{return false}
   }
   return true;
 };

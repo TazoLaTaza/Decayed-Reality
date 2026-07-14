@@ -5,7 +5,6 @@ export const CLUSTER_ENTITY_TYPE="decayed:cluster" as const;
 export const CLUSTER_LIKE_TYPES=["minecraft:slime","minecraft:magma_cube"] as const;
 
 export const CLUSTER_TAGS={
-  pullable:"cluster_pullable",
   managed:"cluster_managed",
   child:"cluster_child",
   leader:"cluster_group_leader",
@@ -13,6 +12,10 @@ export const CLUSTER_TAGS={
   falling:"cluster_falling",
   beamOwned:"cluster_pull_beam",
   vortexOwned:"cluster_pull_vortex"
+} as const;
+
+export const CLUSTER_PROPERTIES={
+  pullable:"decayed:pullable"
 } as const;
 
 export const CLUSTER_DYNAMIC={
@@ -61,11 +64,13 @@ export const LIFECYCLE_CONFIG={
   collisionProbeMembers:12
 } as const;
 
+export const VORTEX_VISUAL_CONFIG={particle:"decayed:cluster_leftovers"} as const;
+
 export type ClusterPullConfig={
   maxDistance:number;
+  minimumPullRadius:number;
   basePull:number;
   maxPull:number;
-  beamPull:number;
   farRadius:number;
   innerRadius:number;
   collapseRadius:number;
@@ -93,55 +98,74 @@ export type ClusterPullConfig={
   separationRadius:number;
   separationStrength:number;
   vortexImpulseLimit:number;
-  beamImpulseLimit:number;
   fastPullRadius:number;
   fastPullSpeed:number;
   pullAcceleration:number;
   fastPullAcceleration:number;
+  oscillationStrength:number;
+  oscillationSpeed:number;
+  verticalOscillationScale:number;
+  coreSpeedBoost:number;
+  groupMassInfluence:number;
+  trailInterval:number;
+  trailRadius:number;
+  trailDistance:number;
+  trailBudget:number;
+  rotationInterval:number;
+  rotationSpeed:number;
+  rotationTilt:number;
+  rotationMemberLimit:number;
 };
 
 const defaults:ClusterPullConfig={
   maxDistance:180,
-  basePull:1.2,
-  maxPull:1.86,
-  beamPull:0.14,
+  minimumPullRadius:72,
+  basePull:0.42,
+  maxPull:0.9,
   farRadius:34,
   innerRadius:12,
   collapseRadius:6,
   collapseRange:12,
-
   orbitYOffset:3.5,
-
-  verticalGain:0.020,
-  verticalMaxUp:0.2,
+  verticalGain:0.02,
+  verticalMaxUp:0.18,
   verticalMaxDown:-0.12,
   verticalSmoothing:0.2,
   verticalDeadband:0.55,
-  verticalMaxAcceleration:0.05,
-
+  verticalMaxAcceleration:0.06,
   directRadius:6,
   directPullHeight:4,
-  directPullSpeed:2.72,
-  directPullDamping:0.0,
-
-  velocityDamping:0.0,
+  directPullSpeed:0.72,
+  directPullDamping:0.1,
+  velocityDamping:0.12,
   avoidLookahead:2,
   avoidLift:0.06,
   avoidSteer:0.16,
   moveInterval:2,
   cacheInterval:8,
   eventHorizon:6.75,
-
   rampTicks:70,
   laneRadius:4,
   separationRadius:4,
   separationStrength:0.085,
-  vortexImpulseLimit:0.37,
-  beamImpulseLimit:0.1,
+  vortexImpulseLimit:0.24,
   fastPullRadius:12,
   fastPullSpeed:0.92,
-  pullAcceleration:0.065,
-  fastPullAcceleration:0.09
+  pullAcceleration:0.04,
+  fastPullAcceleration:0.075,
+  oscillationStrength:0.055,
+  oscillationSpeed:0.12,
+  verticalOscillationScale:0.55,
+  coreSpeedBoost:0.75,
+  groupMassInfluence:0.025,
+  trailInterval:80,
+  trailRadius:0.7,
+  trailDistance:80,
+  trailBudget:2,
+  rotationInterval:4,
+  rotationSpeed:0.75,
+  rotationTilt:8,
+  rotationMemberLimit:6
 };
 
 let cached={...defaults},nextRefresh=0;
@@ -150,15 +174,15 @@ const value=(key:string,fallback:number,min:number,max:number):number=>{
   return Number.isFinite(raw)?Math.min(max,Math.max(min,raw)):fallback;
 };
 
-/** Returns the cached cluster pull configuration, refreshed once per second. */
+/** Returns cached vortex tuning. Beam-specific pull values were intentionally removed. */
 export const getClusterPullConfig=():ClusterPullConfig=>{
   if(system.currentTick<nextRefresh)return cached;
   nextRefresh=system.currentTick+20;
   cached={
-    maxDistance:value("max_distance",defaults.maxDistance,16,400),
+    maxDistance:value("max_distance",defaults.maxDistance,24,400),
+    minimumPullRadius:value("minimum_pull_radius",defaults.minimumPullRadius,12,240),
     basePull:value("base_pull",defaults.basePull,0.02,2),
     maxPull:value("max_pull",defaults.maxPull,0.05,3),
-    beamPull:value("beam_pull",defaults.beamPull,0.02,3),
     farRadius:value("far_radius",defaults.farRadius,4,120),
     innerRadius:value("inner_radius",defaults.innerRadius,1,60),
     collapseRadius:value("collapse_radius",defaults.collapseRadius,0.5,30),
@@ -180,17 +204,30 @@ export const getClusterPullConfig=():ClusterPullConfig=>{
     avoidSteer:value("avoid_steer",defaults.avoidSteer,0,0.8),
     moveInterval:Math.floor(value("main_interval",defaults.moveInterval,1,20)),
     cacheInterval:Math.floor(value("cache_interval",defaults.cacheInterval,1,80)),
-    eventHorizon:value("event_horizon",defaults.eventHorizon,0.5,10),
+    eventHorizon:value("event_horizon",defaults.eventHorizon,0.5,14),
     rampTicks:Math.floor(value("ramp_ticks",defaults.rampTicks,1,400)),
     laneRadius:value("lane_radius",defaults.laneRadius,0,12),
     separationRadius:value("separation_radius",defaults.separationRadius,0.5,12),
     separationStrength:value("separation_strength",defaults.separationStrength,0,0.5),
     vortexImpulseLimit:value("vortex_impulse_limit",defaults.vortexImpulseLimit,0.02,1),
-    beamImpulseLimit:value("beam_impulse_limit",defaults.beamImpulseLimit,0.02,1),
     fastPullRadius:value("fast_pull_radius",defaults.fastPullRadius,2,48),
     fastPullSpeed:value("fast_pull_speed",defaults.fastPullSpeed,0.1,2),
     pullAcceleration:value("pull_acceleration",defaults.pullAcceleration,0.005,0.4),
-    fastPullAcceleration:value("fast_pull_acceleration",defaults.fastPullAcceleration,0.01,0.8)
+    fastPullAcceleration:value("fast_pull_acceleration",defaults.fastPullAcceleration,0.01,0.8),
+    oscillationStrength:value("oscillation_strength",defaults.oscillationStrength,0,0.3),
+    oscillationSpeed:value("oscillation_speed",defaults.oscillationSpeed,0.01,1),
+    verticalOscillationScale:value("vertical_oscillation_scale",defaults.verticalOscillationScale,0,1),
+    coreSpeedBoost:value("core_speed_boost",defaults.coreSpeedBoost,0,2),
+    groupMassInfluence:value("group_mass_influence",defaults.groupMassInfluence,0,0.15),
+    trailInterval:Math.floor(value("trail_interval",defaults.trailInterval,4,200)),
+    trailRadius:value("trail_radius",defaults.trailRadius,0,4),
+    trailDistance:value("trail_distance",defaults.trailDistance,8,240),
+    trailBudget:Math.floor(value("trail_budget",defaults.trailBudget,0,32)),
+    rotationInterval:Math.floor(value("rotation_interval",defaults.rotationInterval,1,40)),
+    rotationSpeed:value("rotation_speed",defaults.rotationSpeed,0,6),
+    rotationTilt:value("rotation_tilt",defaults.rotationTilt,0,30),
+    rotationMemberLimit:Math.floor(value("rotation_member_limit",defaults.rotationMemberLimit,1,24))
   };
+  if(cached.minimumPullRadius>cached.maxDistance)cached.minimumPullRadius=cached.maxDistance;
   return cached;
 };
