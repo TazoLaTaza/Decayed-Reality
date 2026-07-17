@@ -2,7 +2,6 @@
 	"format_version": "1.16.100",
 	"minecraft:texture_set": {
 		"color": "decayed_bleeding_storm_flesh_block_a",
-		"metalness_emissive_roughness": "decayed_bleeding_storm_flesh_block_a_mer",
-		"heightmap": "decayed_bleeding_storm_flesh_block_a_height"
+		"metalness_emissive_roughness": "decayed_bleeding_storm_flesh_block_a_mer"
 	}
 }

@@ -2,7 +2,6 @@
 	"format_version": "1.16.100",
 	"minecraft:texture_set": {
 		"color": "decayed_chiseled_withered_tiles",
-		"metalness_emissive_roughness": "decayed_chiseled_withered_tiles_mer",
-		"heightmap": "decayed_chiseled_withered_tiles_height"
+		"metalness_emissive_roughness": "decayed_chiseled_withered_tiles_mer"
 	}
 }

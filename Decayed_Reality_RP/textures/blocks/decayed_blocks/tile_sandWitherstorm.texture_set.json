@@ -2,7 +2,6 @@
 	"format_version": "1.16.100",
 	"minecraft:texture_set": {
 		"color": "tile_sandWitherstorm",
-		"metalness_emissive_roughness": "tile_sandWitherstorm_mer",
-		"heightmap": "tile_sandWitherstorm_height"
+		"metalness_emissive_roughness": "tile_sandWitherstorm_mer"
 	}
 }

@@ -26,29 +26,16 @@
 				"max_lifetime": "math.random(1,8)"
 			},
 			"minecraft:particle_motion_parametric": {
-				"relative_position": [
-					"math.cos(v.particle_random_1*360)*0.2*(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime",
-					"math.sin(v.particle_random_1*360)*0.2*(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime",
-					"-(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime*v.particle_lifetime"
-				]
+				"relative_position": ["math.cos(v.particle_random_1*360)*0.2*(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime", "math.sin(v.particle_random_1*360)*0.2*(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime", "-(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime*v.particle_lifetime"]
 			},
 			"minecraft:particle_appearance_billboard": {
-				"size": [
-					"0.1*v.particle_random_3",
-					"0.1*v.particle_random_3"
-				],
+				"size": ["0.185*v.particle_random_3", "0.185*v.particle_random_3"],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 16,
 					"texture_height": 16,
-					"uv": [
-						0,
-						0
-					],
-					"uv_size": [
-						16,
-						16
-					]
+					"uv": [0, 0],
+					"uv_size": [16, 16]
 				}
 			},
 			"minecraft:particle_appearance_tinting": {
@@ -56,8 +43,8 @@
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
 						"0.0": "#00EAB5FF",
-						"0.1": "#69A3ACFF",
-						"0.63": "#915001FF",
+						"0.1": "#B35933FA",
+						"0.63": "#B35933FA",
 						"1.0": "#00EAB5FF"
 					}
 				}
