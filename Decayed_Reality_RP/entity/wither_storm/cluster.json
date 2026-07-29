@@ -37,8 +37,7 @@
 				"cluster_spawn_big": "block.big_cluster"
 			},
 			"particle_effects": {
-				"cluster_break": "decayed:cluster_break",
-				"cluster_trail": "decayed:cluster_leftovers"
+				"cluster_break": "decayed:cluster_break"
 			},
 			"scripts": {
 				"initialize": [
