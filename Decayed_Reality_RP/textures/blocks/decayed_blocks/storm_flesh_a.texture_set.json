@@ -1,7 +1,6 @@
 {
 	"format_version": "1.16.100",
 	"minecraft:texture_set": {
-		"color": "storm_flesh_a",
-		"heightmap": "storm_flesh_a_height"
+		"color": "storm_flesh_a"
 	}
 }
