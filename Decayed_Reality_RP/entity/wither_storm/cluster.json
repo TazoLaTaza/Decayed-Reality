@@ -36,9 +36,6 @@
 				"cluster_spawn": "block.cluster",
 				"cluster_spawn_big": "block.big_cluster"
 			},
-			"particle_effects": {
-				"cluster_break": "decayed:cluster_break"
-			},
 			"scripts": {
 				"initialize": [
 				    "v.pullable = query.property('decayed:pullable') == 1;",
