@@ -1,83 +1,68 @@
 {
-	"format_version": "1.12.0",
-	"minecraft:client_entity": {
-		"description": {
-			"identifier": "decayed:cluster",
-			"materials": {
-				"default": "cluster"
-			},
-			"textures": {
-				"default": "textures/entity/air",
-				"cluster_darkening": "textures/entity/cluster_darkening",
-				"misc": "textures/entity/cluster_hitbox"
-			},
-			"geometry": {
-				"default": "geometry.cluster"
-			},
-			"animations": {
-				"shake_and_idle_c": "controller.animation.cluster_locomotion",
+  "format_version": "1.12.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:cluster",
+      "materials": {
+        "default": "cluster"
+      },
+      "textures": {
+        "default": "textures/entity/air",
+        "cluster_darkening": "textures/entity/cluster_darkening",
+        "misc": "textures/entity/cluster_hitbox"
+      },
+      "geometry": {
+        "default": "geometry.cluster"
+      },
+      "animations": {
+        "shake_and_idle_c": "controller.animation.cluster_locomotion",
 
+        "shake1": "animation.cluster_shake1",
 
-				"shake1": "animation.cluster_shake1",
-				
-				"shake2": "animation.cluster_shake2",
-				
-				"shake3": "animation.cluster_shake3",
-				
-				"shake4": "animation.cluster_shake4",
-				"idle1": "animation.cluster_spin1",
-				"idle2": "animation.cluster_spin2",
-				"idle3": "animation.cluster_spin3",
-				"idle4": "animation.cluster_spin4",
-		    	"death": "animation.cluster_death",
-				"always": "animation.cluster_always"
-			},
-			"sound_effects": {
-				"cluster_spawn": "block.cluster",
-				"cluster_spawn_big": "block.big_cluster"
-			},
-			"particle_effects": {
-				"cluster_break": "decayed:cluster_break",
-				"cluster_trail": "decayed:cluster_leftovers"
-			},
-			"scripts": {
-				"initialize": [
-				    "v.pullable = query.property('decayed:pullable') == 1;",
-				    "v.darkdist = 0;",
-					"v.x_rot = 0; v.z_rot = 0; v.rot_rate = 20;",
-					"v.x_prev_pos = q.position(0); v.y_prev_pos = q.position(1); v.z_prev_pos = q.position(2);",
-					"v.x_speed = 0; v.y_speed = 0; v.z_speed = 0; v.deceleration_rate = 0.05;",
-					"v.x_dir = 0; v.z_dir = 0;"
-				],
-				"pre_animation": [
-                 "v.darkdist = math.lerp(v.darkdist, math.min(math.max(q.property('decayed:stormdist'), 0), 39), 0.35);",
-					"variable.death_effect_duration = 20;",
-					"variable.death_alpha = (1.0 - (math.floor(query.life_time * 20) + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
-					"v.y_delta = Math.abs(q.position(1) - v.y_prev_pos); v.y_prev_pos = q.position(1);",
-					"v.y_lerped = Math.lerp(v.y_speed, 0, v.deceleration_rate/2);",
-					"v.y_speed = v.y_lerped > v.y_delta/7.5 ? v.y_lerped : v.y_delta/7.5;",
-					"v.z_delta = q.position(2) - v.z_prev_pos; v.z_prev_pos = q.position(2);",
-					"v.z_dir = Math.abs(v.z_delta) > 0.01 ? v.z_delta : v.z_dir;",
-					"v.z_lerped = Math.lerp(v.z_speed, 0, v.deceleration_rate);",
-					"v.z_speed = Math.abs(v.z_lerped) > Math.abs(v.z_delta) ? v.z_lerped : v.z_delta; v.z_speed = v.z_speed + v.z_dir * v.y_speed;",
-					"v.z_rot = v.z_rot + v.z_speed * v.rot_rate;",
-					"v.x_delta = q.position(0) - v.x_prev_pos; v.x_prev_pos = q.position(0);",
-					"v.x_dir = Math.abs(v.x_delta) > 0.01 ? v.x_delta : v.x_dir;",
-					"v.x_lerped = Math.lerp(v.x_speed, 0, v.deceleration_rate);",
-					"v.x_speed = Math.abs(v.x_lerped) > Math.abs(v.x_delta) ? v.x_lerped : v.x_delta; v.x_speed = v.x_speed + v.x_dir * v.y_speed;",
-					"v.x_rot = v.x_rot + v.x_speed * v.rot_rate;"
-				],
-				"scale": "2.7",
-				"animate": [
-					"shake_and_idle_c",
-					"always"
-				],
-				"should_update_bones_and_effects_offscreen": true
-			},
-			"render_controllers": [
-				"controller.render.cluster"
-			],
-			"enable_attachables": true
-		}
-	}
+        "shake2": "animation.cluster_shake2",
+
+        "shake3": "animation.cluster_shake3",
+
+        "shake4": "animation.cluster_shake4",
+        "idle1": "animation.cluster_spin1",
+        "idle2": "animation.cluster_spin2",
+        "idle3": "animation.cluster_spin3",
+        "idle4": "animation.cluster_spin4",
+        "death": "animation.cluster_death",
+        "always": "animation.cluster_always"
+      },
+      "sound_effects": {
+        "cluster_spawn": "block.cluster",
+        "cluster_spawn_big": "block.big_cluster"
+      },
+      "scripts": {
+        "initialize": [
+          "v.pullable = query.property('decayed:pullable') == 1;",
+          "v.darkdist = 0;",
+"v.roll_x = 0; v.roll_z = 0;",
+"v.move_x = 0; v.move_y = 0; v.move_z = 0;",
+"v.vertical_axis = 45.0 + math.floor(math.random(0.0, 4.0)) * 90.0;",
+"v.roll_rate = 45.0; v.vertical_roll_rate = 60.0; v.move_smoothing = 0.35;"
+        ],
+        "pre_animation": [
+          "v.darkdist = math.lerp(v.darkdist, math.min(math.max(q.property('decayed:stormdist'), 0), 39), 0.35);",
+          "variable.death_effect_duration = 20;",
+          "variable.death_alpha = (1.0 - (math.floor(query.life_time * 20) + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
+        "v.raw_dx = q.position_delta(0); v.raw_dy = q.position_delta(1); v.raw_dz = q.position_delta(2);",
+"v.dx = math.abs(v.raw_dx) > 3.0 ? 0.0 : v.raw_dx; v.dy = math.abs(v.raw_dy) > 3.0 ? 0.0 : v.raw_dy; v.dz = math.abs(v.raw_dz) > 3.0 ? 0.0 : v.raw_dz;",
+"v.move_x = math.lerp(v.move_x, v.dx, v.move_smoothing); v.move_y = math.lerp(v.move_y, v.dy, v.move_smoothing); v.move_z = math.lerp(v.move_z, v.dz, v.move_smoothing);",
+"v.move_x = math.abs(v.move_x) < 0.0005 ? 0.0 : v.move_x; v.move_y = math.abs(v.move_y) < 0.0005 ? 0.0 : v.move_y; v.move_z = math.abs(v.move_z) < 0.0005 ? 0.0 : v.move_z;",
+"v.vertical_roll_x = math.cos(v.vertical_axis) * v.move_y * v.vertical_roll_rate;",
+"v.vertical_roll_z = math.sin(v.vertical_axis) * v.move_y * v.vertical_roll_rate;",
+"v.roll_x = math.mod(v.roll_x - v.move_z * v.roll_rate + v.vertical_roll_x, 360.0);",
+"v.roll_z = math.mod(v.roll_z + v.move_x * v.roll_rate + v.vertical_roll_z, 360.0);"
+        ],
+        "scale": "2.7",
+        "animate": ["shake_and_idle_c", "always"],
+        "should_update_bones_and_effects_offscreen": true
+      },
+      "render_controllers": ["controller.render.cluster"],
+      "enable_attachables": true
+    }
+  }
 }

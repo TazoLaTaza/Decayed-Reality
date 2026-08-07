@@ -64,7 +64,6 @@ export const LIFECYCLE_CONFIG={
   collisionProbeMembers:12
 } as const;
 
-export const VORTEX_VISUAL_CONFIG={particle:"decayed:cluster_leftovers"} as const;
 
 export type ClusterPullConfig={
   maxDistance:number;
