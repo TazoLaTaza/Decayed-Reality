@@ -1,0 +1,20 @@
+{
+	"format_version": "1.10.0",
+	"animations": {
+		"animation.beam.sound": {
+			"timeline": {
+				"0": [
+					"/playsound mob.wither_storm.tractor_beam @s[has_property={decayed:is_on_beam=true}] ~ ~ ~ 0.75"
+				],
+				"5": [
+					"/playsound mob.wither_storm.tractor_beam2 @s[has_property={decayed:is_on_beam=true}] ~ ~ ~ 0.75"
+				],
+				"9": [
+					"/playsound mob.wither_storm.tractor_beam3 @s[has_property={decayed:is_on_beam=true}] ~ ~ ~ 0.75"
+				]
+			},
+			"loop": true,
+			"animation_length": 11.1
+		}
+	}
+}

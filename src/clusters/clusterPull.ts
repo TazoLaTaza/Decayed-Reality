@@ -499,6 +499,7 @@ applyImpulse(entity,{
   if (distance <= fastBoundary || state.nearTicks >= 18) {
     const direction = normalize(centerDelta),
       core = 1 - clamp(distance / Math.max(1, fastBoundary), 0, 1);
+    const damping = config.velocityDamping * (1 + core * 1.75);
     const targetSpeed =
       config.fastPullSpeed *
       source.intensity *
@@ -516,7 +517,7 @@ applyImpulse(entity,{
       {
         x:
           direction.x * speed -
-          velocity.x * config.velocityDamping +
+          velocity.x * damping +
           separation.x * 0.22 +
           wave.x * 0.2,
         y:
@@ -525,7 +526,7 @@ applyImpulse(entity,{
           wave.y * 0.2,
         z:
           direction.z * speed -
-          velocity.z * config.velocityDamping +
+          velocity.z * damping +
           separation.z * 0.22 +
           wave.z * 0.2,
       },

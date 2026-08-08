@@ -1,6 +1,18 @@
 {
 	"format_version": "1.10.0",
 	"animation_controllers": {
+				"controller.animation.skybox": {
+			"states": {
+				"default": {
+					"animations": [
+						"scale",
+						{
+							"exit": "query.is_sheared"
+						}
+					]
+				}
+			}
+		},
 		"controller.animation.primed_formidibomb.is_floating": {
 			"initial_state": "main",
 			"states": {

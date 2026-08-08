@@ -1,0 +1,50 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+				"controller.render.skybox": {
+			"arrays": {
+				"textures": {
+					"Array.sky": [
+						"Texture.phase5.25",
+						"Texture.phase5.5",
+						"Texture.disabled"
+					]
+				}
+			},
+			"geometry": "geometry.default",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"array.sky[query.variant]"
+			],
+			"part_visibility": [
+				{
+					"*": "query.distance_from_camera <= 12"
+				}
+			],
+			"light_color_multiplier": "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? query.property('decayed:alpha') < 0.156 && query.variant != 3 ? 1.0 : 0.2 : query.variant != 3 ? 1.15 : 1.0",
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"is_hurt_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			},
+			"overlay_color": {
+				"r": 0.5333333,
+				"g": 0.6784314,
+				"b": 0.9843137,
+				"a": "query.property('decayed:alpha')"
+			},
+			"filter_lighting": true
+		}
+	}
+}

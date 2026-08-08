@@ -1,6 +1,24 @@
 {
 	"format_version": "1.10.0",
 	"animation_controllers": {
+		"controller.animation.player.beamed": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"beamed": "query.property('decayed:is_beamed')"
+						}
+					]
+				},
+				"beamed": {
+					"transitions": [
+						{
+							"default": "!query.property('decayed:is_beamed')"
+						}
+					]
+				}
+			}
+		},
 		"controller.animation.wither_storm.playdead": {
 			"initial_state": "default",
 			"states": {

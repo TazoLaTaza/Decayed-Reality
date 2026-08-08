@@ -6,7 +6,7 @@ import { Config } from "../customComponents/config.js";
 world.afterEvents.itemUse.subscribe((ev) => {
   const p = ev.source, it = ev.itemStack;
   if (!(p instanceof Player) || !it) return;
-  if (it.typeId === "decayed:ivor_guide_book") {
+  if (it.typeId === "decayed:unused_guidebook") {
     Config.ensureOwner(p); // <-- owner = the first player to open the book
     FormMain(p);
   }

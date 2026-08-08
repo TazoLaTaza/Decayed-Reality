@@ -19,9 +19,7 @@
         "wither_storm_head_emissive": "entity_emissive_alpha",
         "wither_storm_head": "storm_body_far",
         "hurt": "entity_emissive_alpha",
-        "beam": "tractor_beam",
-
-        "skybox": "skybox_large"
+        "beam": "tractor_beam"
       },
       "textures": {
         "default": "textures/entity/dragon/dragon",
@@ -52,17 +50,7 @@
         "head_day": "textures/entity/wither_storm_head/wither_storm_head_day",
         "hurt_day": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_day",
         "hurt_night": "textures/entity/wither_storm_head/wither_storm_head_hurt_overlay_night",
-        "beam": "textures/entity/wither_storm_head/beam",
-
-        "skybox_4.0": "textures/environment/overworld_cubemap/sunset_mcsm",
-        "skybox_4.5": "textures/environment/overworld_cubemap/sunset_mcsm",
-        "skybox_5.0": "textures/environment/overworld_cubemap/sunset_mcsm",
-        "skybox_5.3": "textures/environment/overworld_cubemap/sunset_mcsm",
-        "skybox_5.5": "textures/environment/overworld_cubemap/sunset_mcsm",
-        "skybox_5.5_procedural": "textures/environment/overworld_cubemap/sunset_mcsm",
-        "skybox_fake_death": "textures/environment/overworld_cubemap/sunset_mcsm",
-        "skybox_devour_1.0": "textures/environment/overworld_cubemap/sunset_mcsm",
-        "skybox_devour_7.0": "textures/environment/overworld_cubemap/sunset_mcsm"
+        "beam": "textures/entity/wither_storm_head/beam"
       },
       "geometry": {
         "default": "geometry.dragon",
@@ -101,8 +89,7 @@
         "far_beams": "geometry.wither_storm_head.far_beams",
 
         "wither_storm_head": "geometry.wither_storm_head",
-        "beam": "geometry.wither_storm_head.beam",
-        "skybox_dome": "geometry.skybox_dome"
+        "beam": "geometry.wither_storm_head.beam"
       },
       "scripts": {
         "initialize": [
@@ -634,16 +621,9 @@
         "spawn_c": "controller.animation.wither_storm.spawn",
         "head_scale": "animation.wither_storm.head_scale",
         "right_head": "animation.wither_storm.right_head",
-        "left_head": "animation.wither_storm.left_head",
-
-        "storm_skybox_fades": "controller.animation.storm_skybox_fades",
-        "fade_in": "animation.skybox.fade_in",
-        "fade_out": "animation.skybox.fade_out"
+        "left_head": "animation.wither_storm.left_head"
       },
       "render_controllers": [
-        {
-          "controller.render.wither_storm_skyboxes": "query.skin_id>=99"
-        },
         {
           "controller.render.wither_storm_vortex": "( query.mark_variant>=1 && query.skin_id<=3 )"
         },

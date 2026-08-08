@@ -36,6 +36,12 @@ const claimExternalCluster=(entity:Entity):void=>{
 };
 
 const ready=(entity:Entity):boolean=>isClusterPullable(entity);
+const stopped=(entity:Entity):boolean=>{
+  let velocity={x:0,y:0,z:0};
+  try{velocity=entity.getVelocity()}catch{}
+  const limit=LIFECYCLE_CONFIG.stalledSpeed*LIFECYCLE_CONFIG.stalledSpeed;
+  return velocity.x*velocity.x+velocity.y*velocity.y+velocity.z*velocity.z<=limit;
+};
 
 const fallCluster=(leader:Entity):void=>{
   const state=getClusterState(leader);
@@ -70,7 +76,7 @@ const tickLifecycle=():void=>{
     if(!state)continue;
     if(!state.activated&&tick>=state.activationTick)markClusterActivated(leader);
     if(!ready(leader)||!state.activated||!getStoredBlockType(leader))continue;
-    if(!state.falling&&tick-state.lastPullTick>=LIFECYCLE_CONFIG.inactiveTicks)beginClusterFall(leader);
+    if(!state.falling&&(tick-state.lastPullTick>=LIFECYCLE_CONFIG.inactiveTicks||(tick-state.lastPullTick>=LIFECYCLE_CONFIG.tickInterval&&stopped(leader))))beginClusterFall(leader);
     if(state.falling)fallCluster(leader);
   }
 };

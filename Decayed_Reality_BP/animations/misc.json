@@ -1,6 +1,16 @@
 {
 	"format_version": "1.8.0",
 	"animations": {
+		"animation.wither_storm.rotate": {
+			"timeline": {
+				"15": [
+					"/tp ~~~ ~10~"
+				]
+			},
+			"loop": true,
+			"animation_length": 15.5
+		},
+
 		"animation.poweredbeacon.develop": {
 			"animation_length": 10,
 			"loop": false,

@@ -1,0 +1,22 @@
+{
+    "format_version": "1.21.30",
+    "minecraft:fog_settings": {
+        "description": {
+            "identifier": "witherstormmod:distant_fog"
+        },
+        "distance": {
+            "air": {
+                "fog_start": 0.84,
+                "fog_end": 0.86,
+                "fog_color": "#0b0513",
+                "render_distance_type": "render"
+            },
+            "weather": {
+                "fog_start": 0.92,
+                "fog_end": 1,
+                "fog_color": "#0b0513",
+                "render_distance_type": "render"
+            }
+        }
+    }
+}
