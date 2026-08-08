@@ -1,566 +1,516 @@
 {
-	"format_version": "1.12.0",
-	"minecraft:entity": {
-		"description": {
-			"identifier": "decayed:storm_head",
-			"is_spawnable": false,
-			"is_summonable": true,
-			"is_experimental": false
-		},
-		"component_groups": {
-			"despawn": {
-				"minecraft:instant_despawn": {}
-			},
-			"small_head": {
-				"minecraft:scale": {
-					"value": 0.8
-				}
-			},
-			"regenerate": {
-				"minecraft:spell_effects": {
-					"add_effects": [
-						{
-							"effect": "regeneration",
-							"amplifier": 10,
-							"visible": false,
-							"ambient": false,
-							"duration": 9999
-						}
-					],
-					"remove_effects": [
-						"fatal_poison",
-						"levitation",
-						"poison",
-						"wither"
-					]
-				}
-			},
-			"shot": {
-				"minecraft:is_sheared": {},
-				"minecraft:timer": {
-					"looping": false,
-					"time": [
-						60,
-						160
-					],
-					"time_down_event": {
-						"event": "regenerate_beam"
-					}
-				}
-			},
-			"shoot": {
-				"minecraft:behavior.ranged_attack": {
-					"priority": 7,
-					"attack_radius": 120,
-					"burst_interval": 26,
-					"attack_interval_min": 10,
-					"attack_interval_max": 15,
-					"attack_radius_min": 6,
-					"charge_shoot_trigger": 1.1,
-					"charge_charged_trigger": 1
-				},
-				"minecraft:shooter": {
-					"def": "decayed:flaming_wither_skull"
-				}
-			},
-			"bite": {
-				"minecraft:behavior.delayed_attack": {
-					"priority": 4,
-					"speed_multiplier": 1,
-					"attack_duration": 1,
-					"hit_delay_pct": 0.1,
-					"reach_multiplier": 8,
-					"attack_once": false,
-					"max_dist": 15
-				},
-				"minecraft:attack": {
-					"damage": 10,
-					"effect_name": "wither",
-					"effect_duration": 3
-				}
-			},
-			"head_active": {
-				"minecraft:spell_effects": {
-					"add_effects": {
-						"effect": "regeneration",
-						"duration": 10,
-						"amplifier": 255,
-						"visible": false
-					}
-				},
-				"minecraft:behavior.nearest_attackable_target": {
-					"priority": 4,
-					"within_radius": 50,
-					"attack_interval": 10,
-					"must_see": true,
-					"entity_types": [
-						{
-							"filters": {
-								"all_of": [
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "wither_storm"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "fish"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "squid"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "inanimate"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "phantom"
-									},
-									{
-										"any_of": [
-											{
-												"test": "has_equipment",
-												"subject": "other",
-												"domain": "hand",
-												"operator": "!=",
-												"value": "shield"
-											},
-											{
-												"test": "is_sneaking",
-												"subject": "other",
-												"operator": "!=",
-												"value": true
-											},
-											{
-												"test": "is_underwater",
-												"subject": "target",
-												"operator": "!=",
-												"value": true
-											}
-										]
-									}
-								]
-							},
-							"max_dist": 64,
-							"priority": 1
-						}
-					],
-					"reselect_targets": false
-				},
-				"minecraft:follow_range": {
-					"value": 192,
-					"max": 192
-				},
-				"minecraft:damage_sensor": {
-					"triggers": [
-						{
-							"on_damage": {
-								"filters": {
-									"test": "is_family",
-									"subject": "other",
-									"value": "wither_storm_body"
-								}
-							},
-							"deals_damage": false
-						},
-						{
-							"on_damage": {
-								"filters": {
-									"test": "is_family",
-									"subject": "other",
-									"value": "dragon"
-								}
-							},
-							"deals_damage": false
-						},
-						{
-							"cause": "wither",
-							"deals_damage": false
-						},
-						{
-							"cause": "entity_explosion",
-							"on_damage": {
-								"filters": {
-									"test": "has_component",
-									"operator": "!=",
-									"value": "minecraft:is_sheared"
-								},
-								"event": "attacked"
-							},
-							"deals_damage": false
-						},
-						{
-							"on_damage": {
-								"filters": {
-									"any_of": [
-										{
-											"test": "has_component",
-											"value": "minecraft:is_sheared"
-										},
-										{
-											"all_of": [
-												{
-													"test": "has_damage",
-													"operator": "!=",
-													"value": "projectile"
-												},
-												{
-													"test": "has_damage",
-													"operator": "!=",
-													"value": "attack"
-												}
-											]
-										}
-									]
-								}
-							},
-							"deals_damage": false
-						},
-						{
-							"cause": "projectile",
-							"on_damage": {
-								"filters": {
-									"test": "is_family",
-									"subject": "other",
-									"operator": "!=",
-									"value": "wither_storm"
-								},
-								"event": "shot"
-							},
-							"deals_damage": true
-						},
-						{
-							"on_damage": {
-								"filters": {
-									"all_of": [
-										{
-											"test": "has_component",
-											"operator": "!=",
-											"value": "minecraft:is_sheared"
-										},
-										{
-											"test": "has_damage",
-											"operator": "!=",
-											"value": "projectile"
-										},
-										{
-											"test": "is_family",
-											"subject": "other",
-											"operator": "!=",
-											"value": "wither_storm"
-										}
-									]
-								},
-								"event": "attacked"
-							},
-							"deals_damage": true
-						}
-					]
-				},
-				"minecraft:knockback_resistance": {
-					"value": 1
-				},
-				"minecraft:target_nearby_sensor": {
-					"inside_range": 5,
-					"outside_range": 10.1,
-					"on_inside_range": {
-						"event": "bite"
-					},
-					"on_outside_range": {
-						"event": "shoot"
-					}
-				},
-				"minecraft:breathable": {
-					"breathes_air": true,
-					"breathes_solids": true,
-					"breathes_lava": true,
-					"breathes_water": true
-				},
-				"minecraft:movement.basic": {
-					"max_turn": 0.1
-				},
-				"minecraft:behavior.look_at_target": {
-					"priority": 4,
-					"probability": 1,
-					"look_time": [
-						9,
-						10
-					],
-					"angle_of_view_horizontal": 40
-				}
-			},
-			"head_inactive": {
-				"minecraft:is_chested": {}
-			},
-			"distracted": {
-				"minecraft:behavior.nearest_attackable_target": {
-					"priority": 3,
-					"within_radius": 192,
-					"attack_interval": 2,
-					"must_see": false,
-					"entity_types": [
-						{
-							"filters": {
-								"all_of": [
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "==",
-										"value": "target"
-									}
-								]
-							},
-							"max_dist": 192,
-							"priority": 1
-						}
-					],
-					"reselect_targets": false
-				}
-			}
-		},
-		"components": {
-			"minecraft:tick_world": {
-				"never_despawn": true
-			},
-			"minecraft:health": {
-				"value": 1000,
-				"max": 1000
-			},
-			"minecraft:custom_hit_test": {
-				"hitboxes": [
-					{
-						"width": 6.25,
-						"height": 6.25,
-						"pivot": [
-							0,
-							1,
-							0
-						]
-					}
-				]
-			},
-			"minecraft:collision_box": {
-				"width": 2,
-				"height": 3
-			},
-			"minecraft:nameable": {
-				"always_show": false,
-				"allow_name_tag_renaming": true
-			},
-			"minecraft:movement": {
-				"value": 0
-			},
-			"minecraft:fire_immune": {},
-			"minecraft:navigation.float": {},
-			"minecraft:type_family": {
-				"family": [
-					"wither_storm",
-					"wither_storm_head",
-					"rideable_head",
-					"wither"
-				]
-			},
-			"minecraft:persistent": {},
-			"minecraft:physics": {
-				"has_gravity": false,
-				"has_collision": false
-			},
-			"minecraft:pushable": {
-				"is_pushable": false,
-				"is_pushable_by_piston": false
-			},
-			"minecraft:conditional_bandwidth_optimization": {},
-			"minecraft:on_death": {
-				"event": "death",
-				"target": "self"
-			}
-		},
-		"events": {
-			"minecraft:entity_spawned": {
-				"add": {
-					"component_groups": [
-						"head_active"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"head_inactive"
-					]
-				}
-			},
-			"small_head": {
-				"add": {
-					"component_groups": [
-						"small_head",
-						"head_active"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"head_inactive"
-					]
-				}
-			},
-			"shoot": {
-				"remove": {
-					"component_groups": [
-						"bite"
-					]
-				},
-				"add": {
-					"component_groups": [
-						"shoot"
-					]
-				}
-			},
-			"bite": {
-				"remove": {
-					"component_groups": [
-						"shoot"
-					]
-				},
-				"add": {
-					"component_groups": [
-						"bite"
-					]
-				}
-			},
-			"head_active": {
-				"remove": {
-					"component_groups": [
-						"head_inactive"
-					]
-				},
-				"add": {
-					"component_groups": [
-						"head_active"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add active"
-					]
-				}
-			},
-			"head_inactive": {
-				"remove": {
-					"component_groups": [
-						"head_active"
-					]
-				},
-				"add": {
-					"component_groups": [
-						"head_inactive"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s remove active"
-					]
-				}
-			},
-			"minecraft:effect": {
-				"add": {
-					"component_groups": [
-						"regenerate"
-					]
-				}
-			},
-			"shot": {
-				"add": {
-					"component_groups": [
-						"shot"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"scriptevent decayed:wither_hurt_shoot_skull",
-						"execute as @s[tag=bm1] at @s run tag @e[family=wither_storm_body] add head_break1",
-						"execute as @s[tag=bm2] at @s run tag @e[family=wither_storm_body] add head_break2",
-						"execute as @s[tag=bm3] at @s run tag @e[family=wither_storm_body] add head_break3"
-					]
-				}
-			},
-			"attacked": {
-				"filters": {
-					"test": "has_component",
-					"operator": "!=",
-					"value": "minecraft:is_sheared"
-				},
-				"add": {
-					"component_groups": [
-						"shot"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"scriptevent decayed:wither_hurt_shoot_skull",
-						"stopsound @a mob.wither_storm.tractorbeam",
-						"camerashake add @a[r=15] 0.015 1 rotational"
-					]
-				}
-			},
-			"regenerate_beam": {
-				"sequence": [
-					{
-						"remove": {
-							"component_groups": [
-								"shot"
-							]
-						},
-						"queue_command": {
-							"command": "playsound wither.head.beam_regen @a[r=40]"
-						}
-					}
-				]
-			},
-			"death": {
-				"add": {
-					"component_groups": [
-						"despawn"
-					]
-				}
-			},
-			"distracted": {
-				"add": {
-					"component_groups": [
-						"distracted"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s add distracted"
-					]
-				}
-			},
-			"not_distracted": {
-				"remove": {
-					"component_groups": [
-						"distracted"
-					]
-				},
-				"add": {
-					"component_groups": [
-						"head_active"
-					]
-				},
-				"queue_command": {
-					"command": [
-						"tag @s remove distracted"
-					]
-				}
-			}
-		}
-	}
+  "format_version": "1.12.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "decayed:storm_head",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "despawn": {
+        "minecraft:instant_despawn": {}
+      },
+      "small_head": {
+        "minecraft:scale": {
+          "value": 0.8
+        }
+      },
+      "regenerate": {
+        "minecraft:spell_effects": {
+          "add_effects": [
+            {
+              "effect": "regeneration",
+              "amplifier": 10,
+              "visible": false,
+              "ambient": false,
+              "duration": 9999
+            }
+          ],
+          "remove_effects": ["fatal_poison", "levitation", "poison", "wither"]
+        }
+      },
+      "shot": {
+        "minecraft:is_sheared": {},
+        "minecraft:timer": {
+          "looping": false,
+          "time": [60, 160],
+          "time_down_event": {
+            "event": "regenerate_beam"
+          }
+        }
+      },
+      "shoot": {
+        "minecraft:behavior.ranged_attack": {
+          "priority": 7,
+          "attack_radius": 120,
+          "burst_interval": 26,
+          "attack_interval_min": 10,
+          "attack_interval_max": 15,
+          "attack_radius_min": 6,
+          "charge_shoot_trigger": 1.1,
+          "charge_charged_trigger": 1
+        },
+        "minecraft:shooter": {
+          "def": "decayed:flaming_wither_skull"
+        }
+      },
+      "bite": {
+        "minecraft:behavior.delayed_attack": {
+          "priority": 4,
+          "speed_multiplier": 1,
+          "attack_duration": 1,
+          "hit_delay_pct": 0.1,
+          "reach_multiplier": 8,
+          "attack_once": false,
+          "max_dist": 15
+        },
+        "minecraft:attack": {
+          "damage": 10,
+          "effect_name": "wither",
+          "effect_duration": 3
+        }
+      },
+      "head_active": {
+        "minecraft:spell_effects": {
+          "add_effects": {
+            "effect": "regeneration",
+            "duration": 10,
+            "amplifier": 255,
+            "visible": false
+          }
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 4,
+          "within_radius": 50,
+          "attack_interval": 10,
+          "must_see": true,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wither_storm"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "fish"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "squid"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "dark_sky"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "dark_sky_ambient"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "inanimate"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "phantom"
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "test": "has_equipment",
+                        "subject": "other",
+                        "domain": "hand",
+                        "operator": "!=",
+                        "value": "shield"
+                      },
+                      {
+                        "test": "is_sneaking",
+                        "subject": "other",
+                        "operator": "!=",
+                        "value": true
+                      },
+                      {
+                        "test": "is_underwater",
+                        "subject": "target",
+                        "operator": "!=",
+                        "value": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              "max_dist": 64,
+              "priority": 1
+            }
+          ],
+          "reselect_targets": false
+        },
+        "minecraft:follow_range": {
+          "value": 192,
+          "max": 192
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "on_damage": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "wither_storm_body"
+                }
+              },
+              "deals_damage": false
+            },
+            {
+              "on_damage": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "dragon"
+                }
+              },
+              "deals_damage": false
+            },
+            {
+              "cause": "wither",
+              "deals_damage": false
+            },
+            {
+              "cause": "entity_explosion",
+              "on_damage": {
+                "filters": {
+                  "test": "has_component",
+                  "operator": "!=",
+                  "value": "minecraft:is_sheared"
+                },
+                "event": "attacked"
+              },
+              "deals_damage": false
+            },
+            {
+              "on_damage": {
+                "filters": {
+                  "any_of": [
+                    {
+                      "test": "has_component",
+                      "value": "minecraft:is_sheared"
+                    },
+                    {
+                      "all_of": [
+                        {
+                          "test": "has_damage",
+                          "operator": "!=",
+                          "value": "projectile"
+                        },
+                        {
+                          "test": "has_damage",
+                          "operator": "!=",
+                          "value": "attack"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "deals_damage": false
+            },
+            {
+              "cause": "projectile",
+              "on_damage": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "wither_storm"
+                },
+                "event": "shot"
+              },
+              "deals_damage": true
+            },
+            {
+              "on_damage": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "has_component",
+                      "operator": "!=",
+                      "value": "minecraft:is_sheared"
+                    },
+                    {
+                      "test": "has_damage",
+                      "operator": "!=",
+                      "value": "projectile"
+                    },
+                    {
+                      "test": "is_family",
+                      "subject": "other",
+                      "operator": "!=",
+                      "value": "wither_storm"
+                    }
+                  ]
+                },
+                "event": "attacked"
+              },
+              "deals_damage": true
+            }
+          ]
+        },
+        "minecraft:knockback_resistance": {
+          "value": 1
+        },
+        "minecraft:target_nearby_sensor": {
+          "inside_range": 5,
+          "outside_range": 10.1,
+          "on_inside_range": {
+            "event": "bite"
+          },
+          "on_outside_range": {
+            "event": "shoot"
+          }
+        },
+        "minecraft:breathable": {
+          "breathes_air": true,
+          "breathes_solids": true,
+          "breathes_lava": true,
+          "breathes_water": true
+        },
+        "minecraft:movement.basic": {
+          "max_turn": 0.1
+        },
+        "minecraft:behavior.look_at_target": {
+          "priority": 4,
+          "probability": 1,
+          "look_time": [9, 10],
+          "angle_of_view_horizontal": 40
+        }
+      },
+      "head_inactive": {
+        "minecraft:is_chested": {}
+      },
+      "distracted": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "within_radius": 192,
+          "attack_interval": 2,
+          "must_see": false,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "==",
+                    "value": "target"
+                  }
+                ]
+              },
+              "max_dist": 192,
+              "priority": 1
+            }
+          ],
+          "reselect_targets": false
+        }
+      }
+    },
+    "components": {
+      "minecraft:tick_world": {
+        "never_despawn": true
+      },
+      "minecraft:health": {
+        "value": 1000,
+        "max": 1000
+      },
+      "minecraft:custom_hit_test": {
+        "hitboxes": [
+          {
+            "width": 6.25,
+            "height": 6.25,
+            "pivot": [0, 1, 0]
+          }
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 2,
+        "height": 3
+      },
+      "minecraft:nameable": {
+        "always_show": false,
+        "allow_name_tag_renaming": true
+      },
+      "minecraft:movement": {
+        "value": 0
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:navigation.float": {},
+      "minecraft:type_family": {
+        "family": [
+          "wither_storm",
+          "dark_sky_ambient",
+          "dark_sky",
+          "wither_storm_head",
+          "rideable_head",
+          "wither"
+        ]
+      },
+      "minecraft:persistent": {},
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:on_death": {
+        "event": "death",
+        "target": "self"
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": ["head_active"]
+        },
+        "remove": {
+          "component_groups": ["head_inactive"]
+        }
+      },
+      "small_head": {
+        "add": {
+          "component_groups": ["small_head", "head_active"]
+        },
+        "remove": {
+          "component_groups": ["head_inactive"]
+        }
+      },
+      "shoot": {
+        "remove": {
+          "component_groups": ["bite"]
+        },
+        "add": {
+          "component_groups": ["shoot"]
+        }
+      },
+      "bite": {
+        "remove": {
+          "component_groups": ["shoot"]
+        },
+        "add": {
+          "component_groups": ["bite"]
+        }
+      },
+      "head_active": {
+        "remove": {
+          "component_groups": ["head_inactive"]
+        },
+        "add": {
+          "component_groups": ["head_active"]
+        },
+        "queue_command": {
+          "command": ["tag @s add active"]
+        }
+      },
+      "head_inactive": {
+        "remove": {
+          "component_groups": ["head_active"]
+        },
+        "add": {
+          "component_groups": ["head_inactive"]
+        },
+        "queue_command": {
+          "command": ["tag @s remove active"]
+        }
+      },
+      "minecraft:effect": {
+        "add": {
+          "component_groups": ["regenerate"]
+        }
+      },
+      "shot": {
+        "add": {
+          "component_groups": ["shot"]
+        },
+        "queue_command": {
+          "command": [
+            "scriptevent decayed:wither_hurt_shoot_skull",
+            "execute as @s[tag=bm1] at @s run tag @e[family=wither_storm_body] add head_break1",
+            "execute as @s[tag=bm2] at @s run tag @e[family=wither_storm_body] add head_break2",
+            "execute as @s[tag=bm3] at @s run tag @e[family=wither_storm_body] add head_break3"
+          ]
+        }
+      },
+      "attacked": {
+        "filters": {
+          "test": "has_component",
+          "operator": "!=",
+          "value": "minecraft:is_sheared"
+        },
+        "add": {
+          "component_groups": ["shot"]
+        },
+        "queue_command": {
+          "command": [
+            "scriptevent decayed:wither_hurt_shoot_skull",
+            "stopsound @a mob.wither_storm.tractorbeam",
+            "camerashake add @a[r=15] 0.015 1 rotational"
+          ]
+        }
+      },
+      "regenerate_beam": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": ["shot"]
+            },
+            "queue_command": {
+              "command": "playsound wither.head.beam_regen @a[r=40]"
+            }
+          }
+        ]
+      },
+      "death": {
+        "add": {
+          "component_groups": ["despawn"]
+        }
+      },
+      "distracted": {
+        "add": {
+          "component_groups": ["distracted"]
+        },
+        "queue_command": {
+          "command": ["tag @s add distracted"]
+        }
+      },
+      "not_distracted": {
+        "remove": {
+          "component_groups": ["distracted"]
+        },
+        "add": {
+          "component_groups": ["head_active"]
+        },
+        "queue_command": {
+          "command": ["tag @s remove distracted"]
+        }
+      }
+    }
+  }
 }
