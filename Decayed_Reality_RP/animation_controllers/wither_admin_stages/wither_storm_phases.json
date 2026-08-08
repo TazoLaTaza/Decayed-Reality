@@ -249,10 +249,10 @@
 			"fade_system": {
 					"transitions": [
 						{
-							"fade_in": "query.variant>1"
+							"fade_in": "query.property('decayed:storm_skybox') > 0"
 						},
 						{
-							"fade_out": "query.variant<1"
+							"fade_out": "query.property('decayed:storm_skybox') < 1"
 						}
 					]
 				},			
@@ -262,7 +262,7 @@
 					],
 					"transitions": [
 						{
-							"fade_out": "query.variant<1"
+							"fade_out": "query.property('decayed:storm_skybox') < 1"
 						}
 					]
 				},
@@ -272,7 +272,7 @@
 					],
 					"transitions": [
 						{
-							"fade_in": "query.variant>1"
+							"fade_in": "query.property('decayed:storm_skybox') > 0"
 						}
 					]
 				}

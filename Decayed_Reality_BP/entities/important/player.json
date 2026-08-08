@@ -21,6 +21,12 @@
     "range": [8, 76],
     "client_sync": true
 },
+"decayed:storm_skybox": {
+  "type": "int",
+  "default": 0,
+  "range": [0, 9],
+  "client_sync": true
+},
         				"decayed:is_on_beam": {
 					"type": "bool",
 					"default": false,

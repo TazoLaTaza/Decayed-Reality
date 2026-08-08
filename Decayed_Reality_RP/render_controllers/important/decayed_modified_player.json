@@ -29,9 +29,9 @@
 					"*": "material.skybox"
 				}
 			],
-			"textures": [
-				"array.skybox[query.variant]"
-			],
+"textures": [
+  "array.skybox[math.max(query.property('decayed:storm_skybox') - 1, 0)]"
+],
 			"is_hurt_color": {
 				"r": 0,
 				"g": 0,

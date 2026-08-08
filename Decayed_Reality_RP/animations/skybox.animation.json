@@ -12,7 +12,7 @@
 							"post": [2000, 2000, 2000],
 							"lerp_mode": "catmullrom"
 						},
-						"4.125": ["10*query.client_max_render_distance", "10*query.client_max_render_distance", "10*query.client_max_render_distance"]
+						"4.125": ["10*query.property('decayed:render_distance')", "10*query.property('decayed:render_distance')", "10*query.property('decayed:render_distance')"]
 					}
 				}
 			}
@@ -24,7 +24,7 @@
 				"skybox": {
 					"rotation": [0, "-query.body_y_rotation+0", 0],
 					"scale": {
-						"0.0": ["10*query.client_max_render_distance", "10*query.client_max_render_distance", "10*query.client_max_render_distance"],
+						"0.0": ["10*query.property('decayed:render_distance')", "10*query.property('decayed:render_distance')", "10*query.property('decayed:render_distance')"],
 						"3.5": [2000, 2000, 2000]
 					}
 				}
