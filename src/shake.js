@@ -66,10 +66,24 @@ system.runInterval(() => {
   });
   if (!storm) return;
 
-  const s = storm.location;
+  let s;
+  try {
+    if (!storm.isValid) return;
+    const p = storm.location;
+    s = { x: p.x, y: p.y, z: p.z };
+  } catch {
+    return;
+  }
   for (const p of players) {
     if (!p?.isValid) continue;
-    const l = p.location;
+    let l;
+    try {
+      if (!p.isValid) continue;
+      const q = p.location;
+      l = { x: q.x, y: q.y, z: q.z };
+    } catch {
+      continue;
+    }
     const dx = l.x - s.x, dy = l.y - s.y, dz = l.z - s.z;
     const d2 = dx * dx + dy * dy + dz * dz;
     if (d2 > r2Storm) continue;

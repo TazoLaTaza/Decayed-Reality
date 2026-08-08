@@ -117,7 +117,14 @@ const collectStormEntries=(dragons:StormDragonData[]):StormEntry[]=>{
   for(const data of dragons){
     const dragon=data.entity;
     if(!data.isMainStorm||!valid(dragon))continue;
-    entries.push({dragon,location:dragon.location,group:data.group});
+    let location:Vector3;
+    try{
+      if(!valid(dragon))continue;
+      location={...dragon.location};
+    }catch{
+      continue;
+    }
+    entries.push({dragon,location,group:data.group});
   }
   return entries;
 };
