@@ -9,6 +9,7 @@ const SIDE_POS_EPS_D2 = 0.0002;
 
 const sideOrbitState = new WeakMap();
 const sidePosState = new WeakMap();
+const clamp=(value,min,max)=>value<min?min:value>max?max:value;
 
 const getSkinId = (entity) => {
   try {
