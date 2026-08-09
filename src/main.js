@@ -20,7 +20,6 @@ import "./procedural/ws_proc_points";
 import "./world_mechanics/storm_related_scripts";
 import "./world_mechanics/music_themes";
 import "./world_mechanics/worldTweaks";
-import "./systems/Phase5TentacleBreaker";
 // split systems
 import "./clusters/index";
 import "./storm_head/index";

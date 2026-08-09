@@ -30,26 +30,24 @@ export const CLUSTER_DYNAMIC={
 } as const;
 
 export const SPAWN_CONFIG={
-  // Autonomous body generation = minecraft:ender_dragon + main_wither_storm, skin 1/3 only.
-  // These values do not limit beam terrain extraction.
-  radius:20,
-  surfaceRadius:20,
-  surfaceCheckInterval:1,
-  minimumRadius:1,
-  bodyCenterBias:1.6,
+  radius:35,
+  surfaceRadius:35,
+  surfaceCheckInterval:4,
+  minimumRadius:10,
+  bodyCenterBias:3.0,
   bodySpawnChance:0.9,
   operationsPerTick:24,
   queueLimit:48,
   scheduledLimit:96,
   scheduledPerTick:3,
   pickAttempts:30,
-  verticalScan:32,
+  verticalScan:82,
   jobTickInterval:2,
   shapeCandidateLimit:72,
   shapeProbeRadius:4,
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
-  body:{interval:20,intervalVariance:35,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:8,maxMembers:22},
+  body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:4,singles:3,radius:5,minMembers:8,maxMembers:22},
   beam:{radius:4,minMembers:6,maxMembers:14}
 } as const;
 
