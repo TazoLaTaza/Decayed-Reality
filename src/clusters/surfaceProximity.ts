@@ -9,9 +9,13 @@ const AXES:readonly Vector3[]=[
 ];
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
-const blockDistance=(origin:Vector3,block:Block):number=>{
-  const center={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5};
-  return Math.hypot(center.x-origin.x,center.y-origin.y,center.z-origin.z);
+const axisDistance=(origin:Vector3,block:Block,direction:Vector3):number=>{
+  if(direction.x>0)return Math.max(0,block.x-origin.x);
+  if(direction.x<0)return Math.max(0,origin.x-(block.x+1));
+  if(direction.y>0)return Math.max(0,block.y-origin.y);
+  if(direction.y<0)return Math.max(0,origin.y-(block.y+1));
+  if(direction.z>0)return Math.max(0,block.z-origin.z);
+  return Math.max(0,origin.z-(block.z+1));
 };
 
 /** Finds the nearest solid, non-liquid surface on the six world axes around an entity. */
@@ -21,7 +25,7 @@ export const findNearestAxisSurface=(entity:Entity,maxDistance:number):AxisSurfa
   for(const direction of AXES)try{
     const hit=entity.dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false});
     const block=hit?.block;if(!block||block.isAir||block.isLiquid)continue;
-    const distance=blockDistance(origin,block);
+    const distance=axisDistance(origin,block,direction);
     if(distance<=maxDistance&&(!nearest||distance<nearest.distance))nearest={block,direction,distance};
   }catch{}
   return nearest;
