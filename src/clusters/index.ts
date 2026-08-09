@@ -4,8 +4,10 @@ import { startClusterLifecycle } from "./clusterSpawn";
 import { startClusterPullSystem } from "./clusterPull";
 import { startClusterDarknessSystem } from "./clusterDarkness";
 import { startTerrainClusterJobs } from "./floatingChunks";
+import { startStormDeathScatterSystem } from "./stormDeathScatter";
 
 export { summonBeamCluster, summonStormCluster, summonStormGluedCluster, getPendingClusterJobCount } from "./floatingChunks";
+export { launchStormDeathCluster, getStormDeathScatterState, STORM_DEATH_SCATTER_CONFIG } from "./stormDeathScatter";
 export type { ClusterSummonOptions } from "./floatingChunks";
 export type { ClusterPullMode, ClusterPullOwner } from "./clusterData";
 
@@ -20,6 +22,7 @@ export const startClusterSystem=():void=>{
   startClusterPullSystem();
   startClusterDarknessSystem();
   startTerrainClusterJobs();
+  startStormDeathScatterSystem();
 };
 
 startClusterSystem();
