@@ -16,8 +16,41 @@ const valid = (entity) => {
   }
 };
 
+const componentNumber = (entity, id) => {
+  try {
+    const value = entity.getComponent(id)?.value;
+    return typeof value === "number" ? value : Number(value) || 0;
+  } catch {
+    return 0;
+  }
+};
+
+const propertyString = (entity, id) => {
+  try {
+    const value = entity.getProperty(id);
+    return typeof value === "string" ? value : "";
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * Recognizes the two detached Wither Storm bodies without depending on their helper tags.
+ * The old movement code only trusted s_l/s_r; those tags are not guaranteed during every
+ * severed transition, while variants 14/15 and decayed:storm_phases are authoritative.
+ */
+export const isSeveredStormBody = (entity) => {
+  if (!valid(entity) || entity.typeId !== "minecraft:ender_dragon") return false;
+  if (hasTag(entity, "s_l") || hasTag(entity, "s_r")) return true;
+  const variant = componentNumber(entity, "minecraft:variant");
+  if (variant === 14 || variant === 15) return true;
+  const phase = propertyString(entity, "decayed:storm_phases");
+  return phase === "severed_left" || phase === "severed_right";
+};
+
 export const isMainStormBody = (entity) => {
   if (!valid(entity) || entity.typeId !== "minecraft:ender_dragon") return false;
+  if (isSeveredStormBody(entity)) return false;
   try {
     const fam = entity.getComponent("minecraft:type_family");
     if (!fam?.hasTypeFamily?.("main_wither_storm")) return false;
@@ -28,13 +61,10 @@ export const isMainStormBody = (entity) => {
     const skin = entity.getComponent("minecraft:skin_id")?.value ?? 0;
     if (Number(skin) === 2) return false;
   } catch {}
-  return !hasTag(entity, "s_l") && !hasTag(entity, "s_r");
+  return true;
 };
 
-export const isSideStormBody = (entity) => {
-  if (!valid(entity) || entity.typeId !== "minecraft:ender_dragon") return false;
-  return hasTag(entity, "s_l") || hasTag(entity, "s_r");
-};
+export const isSideStormBody = (entity) => isSeveredStormBody(entity);
 
 export const isCommandedWitherBody = (entity) => valid(entity) && entity.typeId === "decayed:commanded_wither";
 
