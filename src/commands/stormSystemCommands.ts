@@ -4,6 +4,7 @@ import { cache } from "../clusters/cache";
 import { SPAWN_CONFIG } from "../clusters/clusterConfig";
 import { summonStormGluedCluster } from "../clusters/floatingChunks";
 import { findNearestAxisSurface } from "../clusters/surfaceProximity";
+import { getComponentValue, isBodyClusterStorm } from "../clusters/clusterUtils";
 import { normalizeMany, sourcePlayer } from "../systems/commandHelpers.js";
 import { getBeamForceMode, setBeamForceMode } from "../storm_head/availability";
 import { releaseBeamLocksForSource } from "../storm_head/beamController";
@@ -52,9 +53,12 @@ const execute=(origin:unknown,actionRaw:unknown,valueRaw:unknown,targetRaw:unkno
     if(!player)return failure("§cCluster test requires a player origin.");const source=nearest(player,collectBeamSources().map(data=>data.entity));if(!source)return failure("§cNo active beam source found.");const count=summonGroundClusters(source);return success(`§aSpawned ${count} beam cluster(s) from ${source.id.slice(0,8)}.`);
   }
   if(action==="bodyclusters"){
-    if(!player)return failure("§cBody cluster test requires a player origin.");const source=nearest(player,cache.vortexSources??[]);if(!source)return failure("§cNo active storm body found in this dimension.");
-    const surface=findNearestAxisSurface(source,SPAWN_CONFIG.surfaceRadius);if(!surface)return failure(`§cBody cluster gate closed: no axis surface within ${SPAWN_CONFIG.surfaceRadius} blocks.`);
-    const queued=summonStormGluedCluster(source);return queued?success(`§aQueued body cluster for ${source.id.slice(0,8)}. Nearest axis surface: ${surface.distance.toFixed(1)} blocks.`):failure(`§cBody cluster was rejected after surface detection (${surface.distance.toFixed(1)} blocks).`);
+    if(!player)return failure("§cBody cluster test requires a player origin.");const source=nearest(player,cache.mainStormDragons??[]);if(!source)return failure("§cNo main Wither Storm dragon found in this dimension.");
+    const skin=getComponentValue(source,"minecraft:skin_id",-1),variant=getComponentValue(source,"minecraft:variant",-1);
+    if(skin===2)return failure(`§eBody clusters disabled: dragon ${source.id.slice(0,8)} is Play Dead (skin=2, variant=${variant}).`);
+    if(!isBodyClusterStorm(source))return failure(`§cDragon is not eligible for body clusters (skin=${skin}, variant=${variant}, type=${source.typeId}).`);
+    const surface=findNearestAxisSurface(source,SPAWN_CONFIG.surfaceRadius);if(!surface)return failure(`§cBody gate closed for skin=${skin}, variant=${variant}: no ±X/±Y/±Z surface within ${SPAWN_CONFIG.surfaceRadius} blocks.`);
+    const queued=summonStormGluedCluster(source);return queued?success(`§aQueued body cluster. skin=${skin}, variant=${variant}, nearest axis surface=${surface.distance.toFixed(1)} blocks.`):failure(`§cBody cluster rejected after passing eligibility/surface checks. skin=${skin}, variant=${variant}, surface=${surface.distance.toFixed(1)}.`);
   }
   if(action==="reset"){
     clearHeadOverrides();for(const source of beamCandidates())releaseBeamLocksForSource(source);resetStormHeadRuntimeError();return success("§aStorm head/beam developer state reset.");
