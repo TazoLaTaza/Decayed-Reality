@@ -8,7 +8,7 @@ import { CLUSTER_TAGS, SPAWN_CONFIG } from "./clusterConfig";
 import { createTerrainClusterShape } from "./clusterShape";
 import type { ClusterShapeOffset } from "./clusterShape";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity";
-import { clamp, getComponentValue, isActiveCommandedStorm, isActiveMainStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, normalizeCommandedStage, validEntity } from "./clusterUtils";
+import { clamp, getComponentValue, isBodyClusterStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, validEntity } from "./clusterUtils";
 import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc";
 import { isBeamSource } from "../beam_functions/beam_filters";
 import { BEAM_CFG } from "../storm_head/config";
@@ -43,14 +43,14 @@ const reservedBlocks=new Set<string>();
 let cursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
-const activeVortexSource=(source:Entity):boolean=>isActiveMainStorm(source)||isActiveCommandedStorm(source);
+const activeBodySource=(source:Entity):boolean=>isBodyClusterStorm(source);
 const nearSurface=(source:Entity):boolean=>{
   const cached=surfaceStates.get(source.id);if(cached&&system.currentTick<cached.nextTick)return cached.near;
   const near=hasAxisSurfaceWithin(source,SPAWN_CONFIG.surfaceRadius);
   surfaceStates.set(source.id,{near,nextTick:system.currentTick+SPAWN_CONFIG.surfaceCheckInterval});
   return near;
 };
-const validSource=(source:Entity,mode:ClusterPullMode):boolean=>mode==="beam"?validEntity(source)&&isBeamSource(source):activeVortexSource(source)&&nearSurface(source);
+const validSource=(source:Entity,mode:ClusterPullMode):boolean=>mode==="beam"?validEntity(source)&&isBeamSource(source):activeBodySource(source)&&nearSurface(source);
 const withinBodyRadius=(source:Entity,point:Vector3):boolean=>pointWithinRadius(source.location,point,SPAWN_CONFIG.surfaceRadius);
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(Math.max(min,max)-min+1));
 const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+randomInt(-spec.intervalVariance,spec.intervalVariance));
@@ -58,10 +58,9 @@ const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+rando
 const terrainAt=(dimension:Dimension,x:number,y:number,z:number):Block|undefined=>{try{return dimension.getBlock({x,y,z})}catch{return undefined}};
 
 const memberLimit=(source:Entity,spec:WaveSpec):number=>{
-  const main=isActiveMainStorm(source);
-  const phase=main?getComponentValue(source,"minecraft:variant",1):normalizeCommandedStage(getComponentValue(source,"minecraft:mark_variant",0));
-  const progress=main?clamp(phase>=16?(phase-16)/6:(phase-1)/11,0,1):clamp((phase-11)/29,0,1);
-  const groupChance=(main?0.68:0.48)+progress*(main?0.22:0.2);
+  const skin=getComponentValue(source,"minecraft:skin_id",1),phase=getComponentValue(source,"minecraft:variant",1);
+  const progress=skin===3?clamp((phase-16)/6,0,1):clamp((phase-1)/11,0,1);
+  const groupChance=0.68+progress*0.22;
   if(Math.random()>groupChance)return 1;
   const high=Math.round(spec.minMembers+(spec.maxMembers-spec.minMembers)*progress);
   return Math.max(spec.minMembers,Math.min(spec.maxMembers,spec.minMembers+Math.floor(Math.random()*(high-spec.minMembers+1))));
@@ -136,8 +135,8 @@ export const summonStormCluster=(source:Entity,options:ClusterSummonOptions={}):
 export const summonStormGluedCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(source,"vortex"))return false;
   const block=options.center?pickTerrainBlockNear(source.dimension,options.center,4):pickTerrainBlockNear(source.dimension,source.location,SPAWN_CONFIG.radius,true,SPAWN_CONFIG.minimumRadius);
-  const members=clamp(Math.floor(options.members??SPAWN_CONFIG.dragon.minMembers),2,SPAWN_CONFIG.dragon.maxMembers);
-  const radius=clamp(Math.floor(options.radius??SPAWN_CONFIG.dragon.radius),2,SPAWN_CONFIG.shapeProbeRadius);
+  const members=clamp(Math.floor(options.members??SPAWN_CONFIG.body.minMembers),2,SPAWN_CONFIG.body.maxMembers);
+  const radius=clamp(Math.floor(options.radius??SPAWN_CONFIG.body.radius),2,SPAWN_CONFIG.shapeProbeRadius);
   return !!block&&enqueueAtBlock(source,"vortex",block,members,radius);
 };
 
@@ -242,15 +241,15 @@ const processOperation=(job:ClusterJob):boolean=>{
   return job.index>=job.offsets.length;
 };
 
-/** Starts randomized storm schedules and removes timers for storms that no longer exist. */
+/** Starts randomized autonomous body schedules and removes timers for inactive bodies. */
 const scheduleWaves=():void=>{
-  const tick=system.currentTick,sources=(cache.vortexSources??[]).filter(source=>activeVortexSource(source));
+  const tick=system.currentTick,sources=(cache.mainStormDragons??[]).filter(source=>activeBodySource(source));
   if(!sources.length){nextWaveTick.clear();surfaceStates.clear();return}
   const activeIds=new Set<string>();
   for(const source of sources){
     activeIds.add(source.id);
     if(!nearSurface(source))continue;
-    const spec:WaveSpec=isActiveMainStorm(source)?SPAWN_CONFIG.dragon:SPAWN_CONFIG.commanded;
+    const spec:WaveSpec=SPAWN_CONFIG.body;
     let next=nextWaveTick.get(source.id);
     if(next===undefined){nextWaveTick.set(source.id,tick+randomWaveInterval(spec));continue}
     if(tick<next)continue;
