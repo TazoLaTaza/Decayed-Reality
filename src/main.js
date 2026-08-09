@@ -37,6 +37,7 @@ import "./commands/registry";
 import "./systems/vortexDissolve";
 import "./systems/skybox";
 import "./systems/distant_head";
+import "./systems/severedOrbit";
 import "./systems/tentacleattacks";
 import "./systems/formidibomb";
 import "./systems/destruction";
