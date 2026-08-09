@@ -1,0 +1,43 @@
+import { system } from "@minecraft/server";
+import type { Entity } from "@minecraft/server";
+import { Config } from "../customComponents/config";
+import type { BeamForceMode } from "./config";
+import { OUTAGE_CFG } from "./config";
+import { beamForceModes, outageStates } from "./state";
+import { currentHeads, isSkin10Dragon } from "./source";
+import { randomInt } from "./math";
+
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const setProperty=(entity:Entity,value:boolean):void=>{try{entity.setProperty("decayed:has_beam" as never,value)}catch{}};
+const numberConfig=(key:string,fallback:number,min:number,max:number):number=>{const raw=Number(Config.get(`beam.headState.${key}`,fallback));return Number.isFinite(raw)?Math.min(max,Math.max(min,raw)):fallback};
+const boolConfig=(key:string,fallback:boolean):boolean=>Config.get(`beam.headState.${key}`,fallback)!==false;
+
+const config=()=>{
+  const firstMin=Math.floor(numberConfig("first_outage_min_ticks",OUTAGE_CFG.firstMin,20,72000)),intervalMin=Math.floor(numberConfig("outage_interval_min_ticks",OUTAGE_CFG.intervalMin,20,72000)),durationMin=Math.floor(numberConfig("outage_duration_min_ticks",OUTAGE_CFG.durationMin,1,1200));
+  return{
+    enabled:boolConfig("random_outages",OUTAGE_CFG.enabled),
+    firstMin,firstMax:Math.floor(numberConfig("first_outage_max_ticks",OUTAGE_CFG.firstMax,firstMin,72000)),
+    intervalMin,intervalMax:Math.floor(numberConfig("outage_interval_max_ticks",OUTAGE_CFG.intervalMax,intervalMin,72000)),
+    durationMin,durationMax:Math.floor(numberConfig("outage_duration_max_ticks",OUTAGE_CFG.durationMax,durationMin,1200))
+  };
+};
+
+export const setBeamForceMode=(source:Entity,mode:BeamForceMode):void=>{if(!valid(source))return;if(mode==="auto")beamForceModes.delete(source.id);else beamForceModes.set(source.id,mode)};
+export const getBeamForceMode=(source:Entity):BeamForceMode=>beamForceModes.get(source.id)??"auto";
+
+export const tickBeamAvailability=():void=>{
+  if(system.currentTick%OUTAGE_CFG.tickInterval!==0)return;
+  const cfg=config(),tick=system.currentTick,alive=new Set<string>();
+  for(const head of currentHeads()){
+    if(!valid(head)||!isSkin10Dragon(head))continue;
+    alive.add(head.id);
+    const forced=getBeamForceMode(head);
+    if(forced!=="auto"){setProperty(head,forced==="on");continue}
+    let state=outageStates.get(head.id);
+    if(!state){state={entity:head,nextOutage:tick+randomInt(cfg.firstMin,cfg.firstMax),disabledUntil:0,lastSeen:tick};outageStates.set(head.id,state)}
+    state.entity=head;state.lastSeen=tick;
+    if(cfg.enabled&&tick>=state.nextOutage&&tick>=state.disabledUntil){state.disabledUntil=tick+randomInt(cfg.durationMin,cfg.durationMax);state.nextOutage=state.disabledUntil+randomInt(cfg.intervalMin,cfg.intervalMax)}
+    setProperty(head,!cfg.enabled||tick>=state.disabledUntil);
+  }
+  for(const [id,state] of outageStates)if(!alive.has(id)){if(valid(state.entity))setProperty(state.entity,false);outageStates.delete(id)}
+};
