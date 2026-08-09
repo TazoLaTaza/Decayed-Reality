@@ -9,9 +9,9 @@ export const STORM_HEAD_BEAM_DEFAULTS={
   tickInterval:5,
   randomOutages:true,
   firstOutageMinTicks:100,
-  firstOutageMaxTicks:340,
-  outageIntervalMinTicks:800,
-  outageIntervalMaxTicks:1200,
+  firstOutageMaxTicks:640,
+  outageIntervalMinTicks:2800,
+  outageIntervalMaxTicks:4200,
   outageDurationMinTicks:200,
   outageDurationMaxTicks:340
 } as const;

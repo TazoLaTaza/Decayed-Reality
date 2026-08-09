@@ -4,7 +4,7 @@ import { cache } from "../clusters/cache.js";
 import { getSkyboxEnabled, getStormFogEnabled, getSkyboxRenderDistance } from "../customComponents/guidebook.js";
 
 const UPDATE_INTERVAL=2;
-const FOG_MAX_DISTANCE=380;
+const FOG_MAX_DISTANCE=290;
 const SKY_AMBIENT_DISTANCE=300;
 const ALPHA_STEP=0.02;
 const DARK_SKY_ALPHA_THRESHOLD=0.251;
@@ -118,15 +118,12 @@ const getStormForPlayer=(player:Player):StormRef|undefined=>{
 };
 
 /**
- * Skybox phase contract:
- * 1-3  -> phase4 (day/night)
- * 4    -> phase4.3 (day; phase4 night remains through this phase)
- * 5-6  -> phase4.3 day only
- * 7-8  -> phase5 day (phase5.1 intentionally reuses phase5)
- * 9-11 -> phase5.2 day (phase5.3/5.4 intentionally reuse phase5.2)
- * 12   -> phase5.5 day
- * skin2 -> dead body day/night
- * skin3 -> devour day/night
+ * Skybox phases:
+ * 1-3  -> phase4 (4.0/4.1/4.2, day/night)
+ * 4-6  -> phase4.3 (4.3/4.4/4.5; phase4 night remains through this band)
+ * 7-8  -> phase5 (5.0/5.1)
+ * 9-11 -> phase5.2 (5.2/5.3/5.4)
+ * 12   -> phase5.5
  */
 export const resolveSkyboxMode=(storm:StormRef):SkyboxMode|undefined=>{
   if(storm.commanded)return undefined;
@@ -134,8 +131,7 @@ export const resolveSkyboxMode=(storm:StormRef):SkyboxMode|undefined=>{
   if(storm.skin===3)return "devour";
   const v=storm.variant;
   if(v>=1&&v<=3)return "phase4";
-  if(v===4)return "phase4_3";
-  if(v===5||v===6)return "phase4_late";
+  if(v>=4&&v<=6)return "phase4_3";
   if(v===7||v===8)return "phase5";
   if(v>=9&&v<=11)return "phase5_2";
   if(v===12||storm.procedural)return "phase5_5";
@@ -285,7 +281,7 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
   return{entity:skybox,alpha:next};
 };
 
-const darkSkyEligible=(mode:SkyboxMode):boolean=>mode==="phase5"||mode==="phase5_2"||mode==="phase5_5"||mode==="deadbody"||mode==="devour";
+const darkSkyEligible=(mode:SkyboxMode):boolean=>mode==="phase4_3"||mode==="phase5"||mode==="phase5_2"||mode==="phase5_5"||mode==="deadbody"||mode==="devour";
 
 /** Pulse the CWSBP-style dark-sky entities only in the same late visual bands as before. */
 const pulseAmbientSky=(player:Player,mode:SkyboxMode|undefined,alpha:number,stormDistance:number,skyboxEnabled:boolean):void=>{
@@ -362,7 +358,7 @@ const cleanupOwnedSkyboxes=(dimension:Dimension,playerId:string):void=>{
   try{for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch{}}catch{}
 };
 
-/** Periodic duplicate cleanup catches leftovers after script reloads without putting a query on the hot path. */
+
 const cleanupDuplicates=():void=>{
   if(system.currentTick-lastDuplicateCleanup<40)return;
   lastDuplicateCleanup=system.currentTick;
