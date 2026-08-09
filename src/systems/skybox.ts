@@ -22,7 +22,7 @@ const DEBUG=false;
 
 export const STORM_FOG={
   commanded:"decayed:phase4_fog",
-  phase4Day:"decayed:phase4fog",
+  phase4Day:"decayed:phase4_fog",
   phase4Night:"decayed:phase4fog_night",
   phase43Day:"decayed:phase4_3fog_day",
   phase5Day:"decayed:phase5fog_day",
