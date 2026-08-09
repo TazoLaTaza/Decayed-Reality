@@ -38,7 +38,7 @@ export const getStormSystemHealth=(route:"/"|"/health"="/health"):StormSystemHea
   lastError:metrics.lastError
 });
 
-/** Bedrock has no embedded HTTP listener; this is the root/health route adapter for hosts and commands. */
+
 export const getStormSystemRoute=(path:string):StormSystemHealth|undefined=>path==="/"?getStormSystemHealth("/"):path==="/health"?getStormSystemHealth("/health"):undefined;
 
 export const formatStormSystemHealth=(health=getStormSystemHealth()):string=>`§7[StormSystem] ${health.status} v${health.version} tick=${health.tick} storms=${health.storms} heads=${health.heads} sources=${health.beamSources} locks=${health.locks} clusters=${health.clusterLocks}${health.lastError?` error=${health.lastError}`:""}`;
