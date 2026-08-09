@@ -4,39 +4,63 @@
     "controller.render.skybox": {
       "arrays": {
         "textures": {
-          "Array.sky_day": [
+          "Array.sky": [
             "Texture.phase4_skybox_day",
+            "Texture.phase4_skybox_night",
+
+            "Texture.phase4_3_skybox_day",
+            "Texture.phase4_skybox_night",
+
             "Texture.phase4_3_skybox_day",
             "Texture.phase4_3_skybox_day",
+
             "Texture.phase5_skybox_day",
+            "Texture.phase5_skybox_day",
+
             "Texture.phase5_2_skybox_day",
+            "Texture.phase5_2_skybox_day",
+
             "Texture.phase5_5_skybox_day",
+            "Texture.phase5_5_skybox_day",
+
             "Texture.deadbody_skybox_day",
-            "Texture.devour_skybox_day",
-            "Texture.disabled"
-          ],
-          "Array.sky_night": [
-            "Texture.phase4_skybox_night",
-            "Texture.phase4_skybox_night",
-            "Texture.phase4_3_skybox_day",
-            "Texture.phase5_skybox_day",
-            "Texture.phase5_2_skybox_day",
-            "Texture.phase5_5_skybox_day",
             "Texture.deadbody_skybox_night",
+
+            "Texture.devour_skybox_day",
             "Texture.devour_skybox_night",
+
+            "Texture.disabled",
             "Texture.disabled"
           ]
         }
       },
       "geometry": "geometry.default",
-      "materials": [{"*": "material.default"}],
-      "textures": [
-        "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? array.sky_night[query.variant] : array.sky_day[query.variant]"
+      "materials": [
+        {
+          "*": "material.default"
+        }
       ],
-      "part_visibility": [{"*": "query.distance_from_camera <= 12"}],
-      "light_color_multiplier": "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? query.property('decayed:alpha') < 0.156 && query.variant != 8 ? 1.0 : 0.2 : query.variant != 8 ? 1.15 : 1.0",
-      "on_fire_color": {"r": 0, "g": 0, "b": 0, "a": 0},
-      "is_hurt_color": {"r": 0, "g": 0, "b": 0, "a": 0},
+      "textures": [
+        "Array.sky[(query.variant * 2) + ((query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? 1 : 0)]"
+      ],
+      "part_visibility": [
+        {
+          "*": "query.distance_from_camera <= 12"
+        }
+      ],
+      "light_color_multiplier": "(query.time_of_day <= 0.24 || query.time_of_day >= 0.76) ? (query.property('decayed:alpha') < 0.156 && query.variant != 8 ? 1.0 : 0.2) : (query.variant != 8 ? 1.15 : 1.0)",
+      "on_fire_color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 0
+      },
+      "is_hurt_color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 0
+      },
       "overlay_color": {
         "r": 0.5333333,
         "g": 0.6784314,

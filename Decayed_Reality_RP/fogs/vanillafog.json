@@ -2,19 +2,19 @@
     "format_version": "1.21.30",
     "minecraft:fog_settings": {
         "description": {
-            "identifier": "decayed:phase4fog"
+            "identifier": "decayed:vanillafog"
         },
         "distance": {
             "air": {
-                "fog_start": 0.84,
-                "fog_end": 0.86,
-                "fog_color": "#78758f",
+                "fog_start": 0.64,
+                "fog_end": 0.66,
+                "fog_color": "#bed6ff",
                 "render_distance_type": "render"
             },
             "weather": {
-                "fog_start": 0.92,
+                "fog_start": 0.62,
                 "fog_end": 1,
-                "fog_color": "#78758f",
+                "fog_color": "#bed6ff",
                 "render_distance_type": "render"
             }
         }

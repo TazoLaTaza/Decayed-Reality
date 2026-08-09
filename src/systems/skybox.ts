@@ -4,8 +4,7 @@ import { cache } from "../clusters/cache.js";
 import { getSkyboxEnabled, getStormFogEnabled, getSkyboxRenderDistance } from "../customComponents/guidebook.js";
 
 const UPDATE_INTERVAL=2;
-const FOG_MAX_DISTANCE=330;
-const LATE_FOG_DISTANCE=256;
+const FOG_MAX_DISTANCE=380;
 const SKY_AMBIENT_DISTANCE=300;
 const ALPHA_STEP=0.02;
 const DARK_SKY_ALPHA_THRESHOLD=0.251;
@@ -21,7 +20,19 @@ const DARK_SKY_EVENT="dark_sky_ambient";
 const SKY_AMBIENT_ENTITY="misc:sky_ambient";
 const DEBUG=false;
 
-export const STORM_FOG={phase4:"decayed:phase4fog",phase525:"decayed:phase5.25fog",phase55:"decayed:phase5.5fog"} as const;
+export const STORM_FOG={
+  commanded:"decayed:phase4_fog",
+  phase4Day:"decayed:phase4fog",
+  phase4Night:"decayed:phase4fog_night",
+  phase43Day:"decayed:phase4_3fog_day",
+  phase5Day:"decayed:phase5fog_day",
+  phase52Day:"decayed:phase5_2fog_day",
+  phase55Day:"decayed:phase5_5fog_day",
+  deadbodyDay:"decayed:deadbodyfog_day",
+  deadbodyNight:"decayed:deadbodyfog_night",
+  devourDay:"decayed:devourfog_day",
+  devourNight:"decayed:devourfog_night"
+} as const;
 
 export type SkyboxMode="phase4"|"phase4_3"|"phase4_late"|"phase5"|"phase5_2"|"phase5_5"|"deadbody"|"devour";
 type StormRef={location:Vector3;variant:number;skin:number;commanded:boolean;procedural:boolean};
@@ -130,12 +141,35 @@ export const resolveSkyboxMode=(storm:StormRef):SkyboxMode|undefined=>{
   return undefined;
 };
 
-/** Fog behavior remains compatible with the existing Decayed/CWSBP fog assets. */
-export const resolveFogId=(storm:StormRef,stormDistance:number):string|undefined=>{
+/**
+ * Converts server time to the same normalized clock used by the RP skybox controller.
+ * The +6000 shift aligns server ticks (0=sunrise) with query.time_of_day (0=midnight).
+ */
+const isSkyboxNight=():boolean=>{
+  try{
+    const normalized=((world.getTimeOfDay()+6000)%24000)/24000;
+    return normalized<=0.24||normalized>=0.76;
+  }catch{return false}
+};
+
+/**
+ * Resolves fog from the exact skybox visual band, so fog and sky texture cannot drift apart.
+ * Modes without a night sky intentionally keep their day fog at night as well.
+ */
+export const resolveFogId=(storm:StormRef,stormDistance:number,night:boolean,mode:SkyboxMode|undefined=resolveSkyboxMode(storm)):string|undefined=>{
   if(stormDistance>FOG_MAX_DISTANCE)return undefined;
-  if(storm.commanded)return STORM_FOG.phase4;
-  if(storm.procedural||storm.skin===2||storm.skin===3||storm.variant>=13)return stormDistance<LATE_FOG_DISTANCE?STORM_FOG.phase55:STORM_FOG.phase525;
-  return storm.variant>=7&&storm.variant<=12?STORM_FOG.phase525:STORM_FOG.phase4;
+  if(storm.commanded)return STORM_FOG.commanded;
+  if(!mode)return undefined;
+  switch(mode){
+    case "phase4":return night?STORM_FOG.phase4Night:STORM_FOG.phase4Day;
+    case "phase4_3":return night?STORM_FOG.phase4Night:STORM_FOG.phase43Day;
+    case "phase4_late":return STORM_FOG.phase43Day;
+    case "phase5":return STORM_FOG.phase5Day;
+    case "phase5_2":return STORM_FOG.phase52Day;
+    case "phase5_5":return STORM_FOG.phase55Day;
+    case "deadbody":return night?STORM_FOG.deadbodyNight:STORM_FOG.deadbodyDay;
+    case "devour":return night?STORM_FOG.devourNight:STORM_FOG.devourDay;
+  }
 };
 
 /** CWSBP distance curve, capped to the alpha range used by Decayed's skybox material. */
@@ -278,7 +312,7 @@ const clearLegacyFog=():void=>{
 /** Old player-rendered dome stays hard-disabled; the standalone entity owns all storm skyboxes now. */
 const clearPlayerDome=(player:Player):void=>{try{if(player.getProperty(PLAYER_DOME_STATE as never)!==0)player.setProperty(PLAYER_DOME_STATE as never,0 as never)}catch{}};
 
-const updatePlayer=(player:Player):void=>{
+const updatePlayer=(player:Player,night:boolean):void=>{
   if(!valid(player))return;
   clearPlayerDome(player);
 
@@ -292,7 +326,7 @@ const updatePlayer=(player:Player):void=>{
   const mode=stormDistance<=FOG_MAX_DISTANCE?resolveSkyboxMode(storm):undefined;
   const synced=syncSkybox(player,mode,stormDistance,skyboxEnabled);
   pulseAmbientSky(player,mode,synced.alpha,stormDistance,skyboxEnabled);
-  applyFog(player,getStormFogEnabled(player)?resolveFogId(storm,stormDistance):undefined);
+  applyFog(player,getStormFogEnabled(player)?resolveFogId(storm,stormDistance,night,mode):undefined);
 };
 
 const cleanupOwnedSkyboxes=(dimension:Dimension,playerId:string):void=>{
@@ -328,11 +362,11 @@ world.afterEvents.entityDie.subscribe(({deadEntity})=>{
 
 system.runInterval(()=>{
   clearLegacyFog();cleanupDuplicates();
-  const alive=new Set<string>();
+  const alive=new Set<string>(),night=isSkyboxNight();
   for(const player of cache.players??[]){
     if(!valid(player))continue;
     alive.add(player.id);
-    try{updatePlayer(player)}catch(error){if(DEBUG)console.warn(`[Decayed Skybox] update failed for ${player.name}: ${String(error)}`)}
+    try{updatePlayer(player,night)}catch(error){if(DEBUG)console.warn(`[Decayed Skybox] update failed for ${player.name}: ${String(error)}`)}
   }
   for(const id of [...fogState.keys()])if(!alive.has(id))fogState.delete(id);
   for(const id of [...skyboxModeState.keys()])if(!alive.has(id))skyboxModeState.delete(id);
