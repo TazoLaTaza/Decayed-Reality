@@ -12,14 +12,16 @@ Head transforms resolve before beam origin/direction are sampled. This removes t
 
 - `idle`: slow deterministic roaming around the shared carrier yaw.
 - `tracking`: structures, fireworks, or a developer target.
-- `attack`: the nearest entity currently owned by that head's tractor beam.
+- `attack`: a CWS-style pre-lock target, promoted to the live entity owned by that head's tractor beam after capture.
 - `auto`: attack > tracking > idle.
 
-All modes reuse one persistent rotation state, so changing modes does not snap the head.
+All modes reuse persistent position/rotation state, so changing modes does not snap the head.
 
 ## Movement model
 
-The storm body's translation is carried directly into the head state. Relative seat rotation uses a slow half-life filter and the residual seat position uses a smaller half-life filter. Position and look both use the same smoothed carrier frame.
+The storm body's translation is carried directly into the head state. Relative seat rotation uses a slow half-life filter and residual seat position uses a smaller half-life filter. Position and look both use the same smoothed carrier frame.
+
+Idle, tracking and attack have small local seat offsets that are reached through the same position filter, giving each behavior a distinct movement posture without introducing a second movement system.
 
 This intentionally keeps CWSMBP's slow target tracking (`~0.04` equivalent for normal targets) without copying its direct head-position teleport behavior blindly.
 
@@ -42,7 +44,7 @@ Targets are owned by one source at a time. Beam geometry is the Decayed Reality 
 
 `/decayed:stormsystem headmode auto|idle|tracking|attack`
 
-`/decayed:stormsystem target <entity>`
+`/decayed:stormsystem target` uses the entity under the player's crosshair. The optional entity-selector argument can also be used by tooling when an explicit target is needed.
 
 `/decayed:stormsystem beam auto|on|off|release`
 
@@ -63,3 +65,7 @@ A dedicated alias also exists:
 `scriptevent decayed:storm_system_health health`
 
 External dedicated-server tooling can bridge these route objects or ScriptEvents to HTTP if required without putting an HTTP listener inside gameplay code.
+
+## Runtime validation
+
+The system is intended to remain a draft until tested inside Bedrock. Validate at minimum: idle/tracking/attack transitions, pre-lock acquisition, beam disable/re-enable, multiple competing beam sources, player manual escape, beam-created cluster pickup/absorption, severed head binding, phase4 -> phase5 -> devour seat changes, and `stormsystem status` after sustained combat.
