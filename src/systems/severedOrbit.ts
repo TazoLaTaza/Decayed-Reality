@@ -6,53 +6,53 @@ import { STORM_MOTION_OWNER, claimStormMotionOwner, isSeveredStormBody } from ".
 /**
  * Smooth paired roaming for the two severed Wither Storm bodies.
  *
- * Both pieces share a slowly-changing orbital formation around the central Storm, but occupy
- * separate lanes. Small per-piece offsets keep them feeling alive without constantly crossing
- * one another. Movement uses damped velocity and damped rotation instead of snapping toward
- * freshly-randomized targets.
+ * The severeds now circle the central Storm in opposite directions while remaining in distinct
+ * radial/vertical lanes. Their shared formation changes radius, height and speed very slowly,
+ * while each body has its own damped velocity and rotation. The lanes prevent the opposite
+ * orbits from repeatedly crossing through the exact same space.
  */
 const TICK_INTERVAL=1;
 const MAX_RADIUS=230;
 const SOFT_RADIUS=205;
-const SAFE_RETURN_RADIUS=150;
+const SAFE_RETURN_RADIUS=148;
 
-const FORMATION_RADIUS_MIN=96;
-const FORMATION_RADIUS_MAX=164;
-const FORMATION_HEIGHT_MIN=-10;
-const FORMATION_HEIGHT_MAX=34;
-const FORMATION_TARGET_MIN_TICKS=220;
-const FORMATION_TARGET_MAX_TICKS=420;
-const FORMATION_RADIUS_SMOOTH=0.0075;
-const FORMATION_HEIGHT_SMOOTH=0.006;
-const FORMATION_SPEED_SMOOTH=0.012;
-const ANGULAR_SPEED_MIN=0.0011;
-const ANGULAR_SPEED_MAX=0.00235;
+const FORMATION_RADIUS_MIN=104;
+const FORMATION_RADIUS_MAX=158;
+const FORMATION_HEIGHT_MIN=-8;
+const FORMATION_HEIGHT_MAX=30;
+const FORMATION_TARGET_MIN_TICKS=240;
+const FORMATION_TARGET_MAX_TICKS=460;
+const FORMATION_RADIUS_SMOOTH=0.0065;
+const FORMATION_HEIGHT_SMOOTH=0.0055;
+const FORMATION_SPEED_SMOOTH=0.01;
+const ANGULAR_SPEED_MIN=0.00115;
+const ANGULAR_SPEED_MAX=0.0023;
 
-const LANE_RADIUS_OFFSET=20;
-const LANE_ANGLE_OFFSET=0.14;
-const LANE_HEIGHT_OFFSET=7;
-const SEPARATION_RADIUS=42;
-const SEPARATION_STRENGTH=0.11;
+// Opposite directions use different concentric/vertical lanes so matching azimuths do not mean collisions.
+const LANE_RADIUS_OFFSET=30;
+const LANE_HEIGHT_OFFSET=10;
+const LANE_SPEED_ASYMMETRY=0.07;
+const SEPARATION_RADIUS=58;
+const SEPARATION_STRENGTH=0.13;
 
 const NORMAL_SPEED_MIN=0.18;
 const NORMAL_SPEED_MAX=0.48;
-const RETURN_SPEED=0.66;
-const MOVE_ACCEL=0.045;
-const RETURN_ACCEL=0.085;
+const RETURN_SPEED=0.64;
+const MOVE_ACCEL=0.042;
+const RETURN_ACCEL=0.075;
 const CENTER_FOLLOW=0.92;
 const MAX_CENTER_CARRY=1.05;
 
-const MAX_YAW_STEP=2.4;
-const MAX_PITCH_STEP=1.15;
-const ROTATION_SMOOTH=0.085;
-const MAX_PITCH=26;
+const MAX_YAW_STEP=2.25;
+const MAX_PITCH_STEP=1.05;
+const ROTATION_SMOOTH=0.078;
+const MAX_PITCH=25;
 const TAU=Math.PI*2;
 const RAD_TO_DEG=180/Math.PI;
 
 interface FormationState{
   seed:number;
-  angle:number;
-  direction:1|-1;
+  phaseBase:number;
   radius:number;
   targetRadius:number;
   height:number;
@@ -60,8 +60,6 @@ interface FormationState{
   angularSpeed:number;
   targetAngularSpeed:number;
   nextRetargetTick:number;
-  wobbleA:number;
-  wobbleB:number;
   lastCenter?:Vector3;
   centerDelta:Vector3;
   lastUpdateTick:number;
@@ -71,6 +69,9 @@ interface FormationState{
 interface SeveredState{
   seed:number;
   lane:1|-1;
+  orbitDirection:1|-1;
+  orbitAngle:number;
+  orbitInitialized:boolean;
   velocity:Vector3;
   yaw:number;
   pitch:number;
@@ -119,6 +120,7 @@ const randomFormation=(state:FormationState):number=>{
   return state.seed/0x100000000;
 };
 
+/** Left and right pieces get permanent opposite lanes and therefore permanent opposite orbit directions. */
 const laneOf=(entity:Entity):1|-1=>{
   const variant=componentNumber(entity,"minecraft:variant"),phase=propertyString(entity,"decayed:storm_phases");
   if(variant===14||phase==="severed_left"||hasTag(entity,"s_l"))return -1;
@@ -129,12 +131,15 @@ const laneOf=(entity:Entity):1|-1=>{
 const stateFor=(entity:Entity,tick:number):SeveredState=>{
   let state=states.get(entity.id);
   if(state){state.lastSeenTick=tick;return state}
-  const seed=hash(entity.id||"severed")||1,first=seed/0xffffffff;
+  const seed=hash(entity.id||"severed")||1,first=seed/0xffffffff,lane=laneOf(entity);
   let yaw=0,pitch=0;
   try{const rotation=entity.getRotation();yaw=rotation.y;pitch=rotation.x}catch{}
   state={
     seed,
-    lane:laneOf(entity),
+    lane,
+    orbitDirection:lane,
+    orbitAngle:0,
+    orbitInitialized:false,
     velocity:{x:0,y:0,z:0},
     yaw,
     pitch,
@@ -190,8 +195,7 @@ const formationFor=(anchor:Entity,tick:number):FormationState=>{
   const angularSpeed=ANGULAR_SPEED_MIN+(((seed>>>16)&0xffff)/0xffff)*(ANGULAR_SPEED_MAX-ANGULAR_SPEED_MIN);
   state={
     seed,
-    angle:first*TAU,
-    direction:(seed&1)?1:-1,
+    phaseBase:first*TAU,
     radius,
     targetRadius:radius,
     height,
@@ -199,8 +203,6 @@ const formationFor=(anchor:Entity,tick:number):FormationState=>{
     angularSpeed,
     targetAngularSpeed:angularSpeed,
     nextRetargetTick:tick+FORMATION_TARGET_MIN_TICKS,
-    wobbleA:first*TAU,
-    wobbleB:((seed>>>10)&0xffff)/0xffff*TAU,
     centerDelta:{x:0,y:0,z:0},
     lastUpdateTick:-1,
     lastSeenTick:tick
@@ -209,7 +211,7 @@ const formationFor=(anchor:Entity,tick:number):FormationState=>{
   return state;
 };
 
-/** Retargets the shared orbit without teleporting its target; radius, height and speed ease into the new values. */
+/** Retargets the shared orbit envelope; no instantaneous direction changes are allowed. */
 const updateFormation=(anchor:Entity,state:FormationState,tick:number):void=>{
   if(state.lastUpdateTick===tick)return;
   state.lastUpdateTick=tick;state.lastSeenTick=tick;
@@ -230,27 +232,37 @@ const updateFormation=(anchor:Entity,state:FormationState,tick:number):void=>{
     state.targetHeight=FORMATION_HEIGHT_MIN+randomFormation(state)*(FORMATION_HEIGHT_MAX-FORMATION_HEIGHT_MIN);
     state.targetAngularSpeed=ANGULAR_SPEED_MIN+randomFormation(state)*(ANGULAR_SPEED_MAX-ANGULAR_SPEED_MIN);
     state.nextRetargetTick=tick+Math.round(FORMATION_TARGET_MIN_TICKS+randomFormation(state)*(FORMATION_TARGET_MAX_TICKS-FORMATION_TARGET_MIN_TICKS));
-    if(randomFormation(state)<0.06)state.direction=state.direction===1?-1:1;
   }
 
   state.radius=lerp(state.radius,state.targetRadius,FORMATION_RADIUS_SMOOTH);
   state.height=lerp(state.height,state.targetHeight,FORMATION_HEIGHT_SMOOTH);
   state.angularSpeed=lerp(state.angularSpeed,state.targetAngularSpeed,FORMATION_SPEED_SMOOTH);
-  state.angle+=state.angularSpeed*state.direction;
 };
 
-/** Separate concentric lanes make the severeds travel in parallel instead of independently cutting across the orbit. */
+/**
+ * Opposing orbit target. Left and right advance with opposite signs and unequal angular speed,
+ * while concentric radius + vertical offsets make true path intersections uncommon.
+ */
 const targetPosition=(center:Vector3,formation:FormationState,state:SeveredState,tick:number):Vector3=>{
-  const lane=state.lane;
-  const baseAngle=formation.angle+lane*LANE_ANGLE_OFFSET;
-  const radialWobble=Math.sin(tick*0.009+state.wobbleA)*5.5+Math.sin(tick*0.0043+state.wobbleB)*2.5;
-  const tangentWobble=Math.sin(tick*0.0065+state.wobbleB)*4.5;
-  const verticalWobble=Math.sin(tick*0.007+state.wobbleA)*5.5+Math.sin(tick*0.0031+state.wobbleB)*2.5;
-  const radius=clamp(formation.radius+lane*LANE_RADIUS_OFFSET+radialWobble,68,190);
-  const angle=baseAngle+tangentWobble/Math.max(radius,1);
+  if(!state.orbitInitialized){
+    state.orbitAngle=formation.phaseBase+(state.lane===1?Math.PI:0);
+    state.orbitInitialized=true;
+  }
+
+  const speedFactor=1+state.lane*LANE_SPEED_ASYMMETRY;
+  state.orbitAngle+=formation.angularSpeed*speedFactor*state.orbitDirection;
+  if(state.orbitAngle>TAU)state.orbitAngle-=TAU;
+  else if(state.orbitAngle<0)state.orbitAngle+=TAU;
+
+  const radialWobble=Math.sin(tick*0.0075+state.wobbleA)*4.2+Math.sin(tick*0.0034+state.wobbleB)*2.1;
+  const tangentWobble=Math.sin(tick*0.0052+state.wobbleB)*3.2;
+  const verticalWobble=Math.sin(tick*0.0062+state.wobbleA)*4.8+Math.sin(tick*0.0028+state.wobbleB)*2.2;
+  const radius=clamp(formation.radius+state.lane*LANE_RADIUS_OFFSET+radialWobble,66,194);
+  const angle=state.orbitAngle+tangentWobble/Math.max(radius,1);
+
   return{
     x:center.x+Math.cos(angle)*radius,
-    y:center.y+formation.height+lane*LANE_HEIGHT_OFFSET+verticalWobble,
+    y:center.y+formation.height+state.lane*LANE_HEIGHT_OFFSET+verticalWobble,
     z:center.z+Math.sin(angle)*radius
   };
 };
@@ -278,7 +290,7 @@ const separationVelocity=(entity:Entity,location:Vector3,peers:Entity[]):Vector3
     const dx=location.x-other.x,dy=location.y-other.y,dz=location.z-other.z,d=Math.hypot(dx,dy,dz);
     if(d>=SEPARATION_RADIUS||d<0.001)continue;
     const strength=(1-d/SEPARATION_RADIUS)*SEPARATION_STRENGTH;
-    x+=dx/d*strength;y+=dy/d*strength*0.45;z+=dz/d*strength;
+    x+=dx/d*strength;y+=dy/d*strength*0.55;z+=dz/d*strength;
   }
   return{x,y,z};
 };
@@ -307,11 +319,11 @@ const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:En
   const state=stateFor(entity,tick),centerDistance=distance(location,center);
   let target=targetPosition(center,formation,state,tick);
 
-  // Smoothly blend the target toward a safe inner lane as the piece approaches the leash.
+  // Smoothly blend the target toward the same orbital lane as the piece approaches the leash.
   const returnBlend=smoothstep(SOFT_RADIUS,MAX_RADIUS,centerDistance);
   if(returnBlend>0){
     const dx=target.x-center.x,dz=target.z-center.z,len=Math.hypot(dx,dz)||1;
-    const safeRadius=SAFE_RETURN_RADIUS+state.lane*LANE_RADIUS_OFFSET*0.65;
+    const safeRadius=SAFE_RETURN_RADIUS+state.lane*LANE_RADIUS_OFFSET*0.62;
     const safe={
       x:center.x+dx/len*safeRadius,
       y:center.y+clamp(formation.height+state.lane*LANE_HEIGHT_OFFSET,-18,36),
@@ -329,13 +341,12 @@ const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:En
   const wantedSpeed=lerp(normalSpeed,RETURN_SPEED,returnBlend);
   const desired=normalizeTo(location,target,wantedSpeed);
 
-  // Carry most of the parent's motion so the pair follows the Storm without having to chase its old position.
   const centerCarry=limitVector(formation.centerDelta,MAX_CENTER_CARRY);
   desired.x+=centerCarry.x*CENTER_FOLLOW;
   desired.y+=centerCarry.y*CENTER_FOLLOW;
   desired.z+=centerCarry.z*CENTER_FOLLOW;
 
-  // Last-resort local avoidance. The lane system normally keeps this near zero.
+  // Secondary avoidance only; the separated orbit lanes should normally keep this contribution tiny.
   const separation=separationVelocity(entity,location,peers);
   desired.x+=separation.x;desired.y+=separation.y;desired.z+=separation.z;
 
@@ -352,7 +363,7 @@ const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:En
     z:location.z+state.velocity.z
   },center,state);
 
-  // Rotation follows the smoothed motion vector rather than snapping to a facingLocation every tick.
+  // Rotation follows the damped travel vector, so turning around opposite arcs stays gradual.
   let lookX=state.velocity.x,lookY=state.velocity.y,lookZ=state.velocity.z;
   if(Math.hypot(lookX,lookY,lookZ)<0.025){lookX=target.x-next.x;lookY=target.y-next.y;lookZ=target.z-next.z}
   const horizontal=Math.hypot(lookX,lookZ);
@@ -387,7 +398,6 @@ system.runInterval(()=>{
   const anchors=dragons.filter(anchorCandidate);
   if(!anchors.length){cleanup(tick);return}
 
-  // Group severeds by their nearest parent so both members share one formation clock and direction.
   const groups=new Map<string,AnchorGroup>();
   for(const severed of dragons){
     if(!valid(severed)||!activeSevered(severed))continue;
