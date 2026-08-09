@@ -68,7 +68,7 @@ const beginDeathDissolve=(entity:Entity):void=>{
   deathDissolving.add(entity);
 
   const start=currentValue(entity);
-  if(start>=MAX_VALUE)return;
+  if(start>=MAX_VALUE){deathDissolving.delete(entity);return}
 
   for(let value=start+1;value<=MAX_VALUE;value++){
     const delay=(value-start-1)*STEP_INTERVAL;
@@ -92,6 +92,13 @@ export const updateVortexDissolve=(storm:Entity):void=>{
   stepToward(storm,target);
 };
 
+// Health-change fires as the body reaches zero HP, before relying on the later death callback/cache state.
+world.afterEvents.entityHealthChanged.subscribe(({entity,newValue})=>{
+  if(newValue>0)return;
+  try{beginDeathDissolve(entity)}catch{}
+});
+
+// Keep entityDie as a fallback for kill paths that do not produce a normal health transition.
 world.afterEvents.entityDie.subscribe(({deadEntity})=>{
   try{beginDeathDissolve(deadEntity)}catch{}
 });
