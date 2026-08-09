@@ -53,13 +53,15 @@ const collectBeamSources=(dimension?:Dimension|null):Entity[]=>{
   return out;
 };
 
-const getTargetPoint=(entity:Entity):Vector3=>{
-  if(entity.typeId==="minecraft:ender_dragon")return entity.location;
+const entityLocation=(entity:Entity):Vector3|undefined=>{try{return entity.location}catch{return undefined}};
+
+const getTargetPoint=(entity:Entity):Vector3|undefined=>{
+  if(entity.typeId==="minecraft:ender_dragon")return entityLocation(entity);
   try{
     const getHead=(entity as unknown as {getHeadLocation?:()=>Vector3}).getHeadLocation;
     if(typeof getHead==="function")return getHead.call(entity);
   }catch{}
-  return entity.location;
+  return entityLocation(entity);
 };
 
 export const makeBeamSourceData=(source:Entity):BeamSourceData|null=>{
@@ -106,7 +108,9 @@ export const getBeamHits=(source:BeamSourceData):Entity[]=>{
   const maxDistance=maxRayDistance(source),hits:Hit[]=[];
   for(const target of nearby){
     if(shouldSkipTarget(source.entity,target))continue;
-    const position=getTargetPoint(target),delta={x:position.x-source.loc.x,y:position.y-source.loc.y,z:position.z-source.loc.z};
+    const position=getTargetPoint(target);
+    if(!position)continue;
+    const delta={x:position.x-source.loc.x,y:position.y-source.loc.y,z:position.z-source.loc.z};
     const t=dot(delta,source.dir);
     if(t<0||t>maxDistance)continue;
     const closest={x:source.loc.x+source.dir.x*t,y:source.loc.y+source.dir.y*t,z:source.loc.z+source.dir.z*t};
@@ -119,8 +123,9 @@ export const getBeamHits=(source:BeamSourceData):Entity[]=>{
 
 const rotateCommandedToward=(source:Entity,target:Entity):void=>{
   if(!BEAM_CFG.rotateCommanded||source.typeId!=="decayed:commanded_wither"||target.typeId==="decayed:cluster")return;
-  if(dist(source.location,target.location)>=BEAM_CFG.commandedRotateDistance)return;
-  try{const angle=calculateAngle(source.location,target.location);source.setRotation({x:45,y:adjustAngle(source.getRotation(),angle,0.22)})}catch{}
+  const sourceLoc=entityLocation(source),targetLoc=entityLocation(target);
+  if(!sourceLoc||!targetLoc||dist(sourceLoc,targetLoc)>=BEAM_CFG.commandedRotateDistance)return;
+  try{const angle=calculateAngle(sourceLoc,targetLoc);source.setRotation({x:45,y:adjustAngle(source.getRotation(),angle,0.22)})}catch{}
 };
 
 export const beamPullPoint=(source:BeamSourceData):Vector3=>{

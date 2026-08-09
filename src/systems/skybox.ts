@@ -7,7 +7,7 @@ const UPDATE_INTERVAL=2;
 const FOG_MAX_DISTANCE=330;
 const LATE_FOG_DISTANCE=256;
 const SKY_AMBIENT_DISTANCE=300;
-const ALPHA_STEP=0.02; // CWSBP uses ~0.01/tick; this system updates every 2 ticks.
+const ALPHA_STEP=0.02;
 const DARK_SKY_ALPHA_THRESHOLD=0.251;
 const AMBIENT_LIFETIME=3;
 
@@ -21,19 +21,20 @@ const DARK_SKY_EVENT="dark_sky_ambient";
 const SKY_AMBIENT_ENTITY="misc:sky_ambient";
 const DEBUG=false;
 
-export const STORM_FOG={
-  phase4:"decayed:phase4fog",
-  phase525:"decayed:phase5.25fog",
-  phase55:"decayed:phase5.5fog"
-} as const;
+export const STORM_FOG={phase4:"decayed:phase4fog",phase525:"decayed:phase5.25fog",phase55:"decayed:phase5.5fog"} as const;
 
-type SkyboxMode="phase5.25"|"phase5.5";
+export type SkyboxMode="phase4"|"phase4_3"|"phase4_late"|"phase5"|"phase5_2"|"phase5_5"|"deadbody"|"devour";
 type StormRef={location:Vector3;variant:number;skin:number;commanded:boolean;procedural:boolean};
+type SkyboxSync={entity?:Entity;alpha:number};
+
+const SKYBOX_VARIANT:Record<SkyboxMode,number>={phase4:0,phase4_3:1,phase4_late:2,phase5:3,phase5_2:4,phase5_5:5,deadbody:6,devour:7};
+const SKYBOX_EVENT:Record<SkyboxMode,string>={phase4:"sky_phase4",phase4_3:"sky_phase4_3",phase4_late:"sky_phase4_late",phase5:"sky_phase5",phase5_2:"sky_phase5_2",phase5_5:"sky_phase5_5",deadbody:"sky_deadbody",devour:"sky_devour"};
 
 const fogState=new Map<string,string>();
 const skyboxModeState=new Map<string,SkyboxMode|"none">();
+const trackedSkyboxes=new Map<string,Entity>();
 const warnedFogIds=new Set<string>();
-let lastLegacyCleanup=-1;
+let lastLegacyCleanup=-1,lastDuplicateCleanup=-1;
 
 const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch{return false}};
 const copy=(v:Vector3):Vector3=>({x:v.x,y:v.y,z:v.z});
@@ -46,15 +47,17 @@ const propertyNumber=(entity:Entity,id:string,fallback:number):number=>{try{cons
 const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
 
-/** Only the real Storm body may drive skybox/fog state. */
+/** Only the actual body can drive skybox/fog state. Heads and side bodies are excluded. */
 const isMainStormBody=(entity:Entity):boolean=>{
   if(!valid(entity))return false;
   try{
     if(entity.typeId!=="minecraft:ender_dragon"||!hasFamily(entity,"main_wither_storm"))return false;
     if(hasTag(entity,"s_l")||hasTag(entity,"s_r"))return false;
-    const skin=componentValue(entity,"minecraft:skin_id",0),variant=componentValue(entity,"minecraft:variant",0);
-    if(skin===10)return false;
-    return variant>0&&(skin===1||skin===2||skin===3);
+    const data=cache.stormDragonDataById?.get(entity.id);
+    if(data?.isHead)return false;
+    const skin=data?.skinId??componentValue(entity,"minecraft:skin_id",0);
+    const variant=data?.variant??componentValue(entity,"minecraft:variant",0);
+    return skin!==10&&variant>0&&(skin===1||skin===2||skin===3);
   }catch{return false}
 };
 
@@ -65,14 +68,18 @@ const isProceduralEntity=(entity:Entity,variant:number):boolean=>{
   return false;
 };
 
-/** Copies all volatile entity data now; no later code retains the Storm entity handle. */
+/** Snapshot volatile entity data once; phase replacement/removal cannot invalidate later location reads. */
 const snapshot=(entity:Entity,commanded:boolean):StormRef|undefined=>{
   if(!valid(entity))return undefined;
   try{
     const location=copy(entity.location);
-    const variant=componentValue(entity,commanded?"minecraft:mark_variant":"minecraft:variant",0);
-    const skin=componentValue(entity,"minecraft:skin_id",0);
-    return{location,variant,skin,commanded,procedural:!commanded&&isProceduralEntity(entity,variant)};
+    if(commanded){
+      return{location,variant:componentValue(entity,"minecraft:mark_variant",0),skin:componentValue(entity,"minecraft:skin_id",0),commanded:true,procedural:false};
+    }
+    const data=cache.stormDragonDataById?.get(entity.id);
+    const variant=data?.variant??componentValue(entity,"minecraft:variant",0);
+    const skin=data?.skinId??componentValue(entity,"minecraft:skin_id",0);
+    return{location,variant,skin,commanded:false,procedural:isProceduralEntity(entity,variant)};
   }catch{return undefined}
 };
 
@@ -94,17 +101,36 @@ const nearestSnapshot=(player:Player,entities:Entity[],filter?:(entity:Entity)=>
 };
 
 const getStormForPlayer=(player:Player):StormRef|undefined=>{
-  const body=nearestSnapshot(player,cache.dragons??[],isMainStormBody);
+  const body=nearestSnapshot(player,cache.mainStormDragons??[],isMainStormBody);
   return body??nearestSnapshot(player,cache.commandedWithers??[]);
 };
 
-/** Decayed 5.0-5.5 (variants 7-12) intentionally use CWSBP's phase5.25 sky. */
+/**
+ * Skybox phase contract:
+ * 1-3  -> phase4 (day/night)
+ * 4    -> phase4.3 (day; phase4 night remains through this phase)
+ * 5-6  -> phase4.3 day only
+ * 7-8  -> phase5 day (phase5.1 intentionally reuses phase5)
+ * 9-11 -> phase5.2 day (phase5.3/5.4 intentionally reuse phase5.2)
+ * 12   -> phase5.5 day
+ * skin2 -> dead body day/night
+ * skin3 -> devour day/night
+ */
 export const resolveSkyboxMode=(storm:StormRef):SkyboxMode|undefined=>{
   if(storm.commanded)return undefined;
-  if(storm.procedural||storm.skin===2||storm.skin===3||storm.variant>=13)return "phase5.5";
-  return storm.variant>=7&&storm.variant<=12?"phase5.25":undefined;
+  if(storm.skin===2)return "deadbody";
+  if(storm.skin===3)return "devour";
+  const v=storm.variant;
+  if(v>=1&&v<=3)return "phase4";
+  if(v===4)return "phase4_3";
+  if(v===5||v===6)return "phase4_late";
+  if(v===7||v===8)return "phase5";
+  if(v>=9&&v<=11)return "phase5_2";
+  if(v===12||storm.procedural)return "phase5_5";
+  return undefined;
 };
 
+/** Fog behavior remains compatible with the existing Decayed/CWSBP fog assets. */
 export const resolveFogId=(storm:StormRef,stormDistance:number):string|undefined=>{
   if(stormDistance>FOG_MAX_DISTANCE)return undefined;
   if(storm.commanded)return STORM_FOG.phase4;
@@ -112,17 +138,14 @@ export const resolveFogId=(storm:StormRef,stormDistance:number):string|undefined
   return storm.variant>=7&&storm.variant<=12?STORM_FOG.phase525:STORM_FOG.phase4;
 };
 
-/** CWSBP getDistance(): normalized distance raised to the eighth power. */
+/** CWSBP distance curve, capped to the alpha range used by Decayed's skybox material. */
 const distanceAlpha=(stormDistance:number):number=>clamp(Math.pow(clamp(stormDistance/FOG_MAX_DISTANCE,0,1),8),0,0.75);
 
-/** CWSBP's progression floor, adapted to Decayed phases instead of consumed_objects. */
+/** Preserve the previous visual intensity bands while swapping to the new phase textures. */
 const targetAlpha=(mode:SkyboxMode,stormDistance:number):number=>{
-  const phaseFloor=mode==="phase5.25"?0.25:0;
+  if(mode==="phase4"||mode==="phase4_3"||mode==="phase4_late")return 0.75;
+  const phaseFloor=mode==="phase5"||mode==="phase5_2"?0.25:0;
   return clamp(Math.max(phaseFloor,distanceAlpha(stormDistance)),0,0.75);
-};
-
-const ownedSkyboxes=(player:Player):Entity[]=>{
-  try{return player.dimension.getEntities({type:SKYBOX_ENTITY}).filter(entity=>{try{return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===player.id}catch{return false}})}catch{return[]}
 };
 
 const removeEntity=(entity:Entity|undefined):void=>{
@@ -135,36 +158,56 @@ const setEntityProperty=(entity:Entity,id:string,value:number):void=>{
   try{if(entity.getProperty(id as never)!==value)entity.setProperty(id as never,value as never)}catch{}
 };
 
-/** Reconciles the render-controller variant after spawn or a phase transition. */
-const setSkyboxMode=(entity:Entity,mode:SkyboxMode,force=false):void=>{
-  if(!valid(entity))return;
-  const expected=mode==="phase5.5"?1:0;
-  const current=componentValue(entity,"minecraft:variant",-999);
-  if(!force&&current===expected)return;
-  try{entity.triggerEvent(mode)}catch{}
+const ownerMatches=(entity:Entity,playerId:string):boolean=>{try{return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId}catch{return false}};
+
+/** Recover a tracked dome once, instead of querying all skybox entities every two ticks. */
+const getOwnedSkybox=(player:Player):Entity|undefined=>{
+  const tracked=trackedSkyboxes.get(player.id);
+  if(valid(tracked)){
+    try{if(tracked.dimension.id===player.dimension.id&&ownerMatches(tracked,player.id))return tracked}catch{}
+  }
+  trackedSkyboxes.delete(player.id);
+  try{
+    const owned=player.dimension.getEntities({type:SKYBOX_ENTITY}).filter(entity=>ownerMatches(entity,player.id));
+    const first=owned[0];
+    if(valid(first))trackedSkyboxes.set(player.id,first);
+    for(const duplicate of owned.slice(1))removeEntity(duplicate);
+    return valid(first)?first:undefined;
+  }catch{return undefined}
 };
 
-type SkyboxSync={entity?:Entity;alpha:number};
+const removeOwnedSkybox=(player:Player):void=>{
+  const tracked=trackedSkyboxes.get(player.id);
+  if(valid(tracked))removeEntity(tracked);
+  trackedSkyboxes.delete(player.id);
+  // Recovery cleanup for a stale/untracked entity from a reload.
+  try{for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity)}catch{}
+};
+
+/** Reconcile render-controller variant only when the actual phase band changes. */
+const setSkyboxMode=(entity:Entity,mode:SkyboxMode,force=false):void=>{
+  if(!valid(entity))return;
+  const expected=SKYBOX_VARIANT[mode],current=componentValue(entity,"minecraft:variant",-999);
+  if(!force&&current===expected)return;
+  try{entity.triggerEvent(SKYBOX_EVENT[mode])}catch{}
+};
 
 const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,enabled:boolean):SkyboxSync=>{
-  const skyboxes=ownedSkyboxes(player);
   if(!mode||!enabled){
-    for(const skybox of skyboxes)removeEntity(skybox);
+    removeOwnedSkybox(player);
     skyboxModeState.set(player.id,"none");
-    return{alpha:mode?targetAlpha(mode,stormDistance):0.75};
+    return{alpha:0.75};
   }
-
-  let skybox=skyboxes[0];
-  for(const duplicate of skyboxes.slice(1))removeEntity(duplicate);
 
   let playerLocation:Vector3;
   try{playerLocation=copy(player.location)}catch{return{alpha:targetAlpha(mode,stormDistance)}}
 
+  let skybox=getOwnedSkybox(player);
   if(!valid(skybox)){
     try{
-      // Important: apply the phase event at spawn, just like CWSBP, so the first rendered frame has the right texture.
-      skybox=player.dimension.spawnEntity(SKYBOX_ENTITY,{x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{spawnEvent:mode});
+      skybox=player.dimension.spawnEntity(SKYBOX_ENTITY,{x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{spawnEvent:SKYBOX_EVENT[mode]});
       skybox.setDynamicProperty(SKYBOX_OWNER_DP,player.id);
+      trackedSkyboxes.set(player.id,skybox);
       setSkyboxMode(skybox,mode,true);
       setEntityProperty(skybox,"decayed:alpha",0.75);
     }catch(error){
@@ -179,7 +222,6 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
 
   const wanted=targetAlpha(mode,stormDistance),current=propertyNumber(skybox,"decayed:alpha",0.75),next=approach(current,wanted,ALPHA_STEP);
   setEntityProperty(skybox,"decayed:alpha",next);
-
   try{skybox.teleport({x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{keepVelocity:false})}catch{}
 
   if(skyboxModeState.get(player.id)!==mode){
@@ -189,12 +231,11 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
   return{entity:skybox,alpha:next};
 };
 
-/**
- * CWSBP uses misc:dark_sky_ambient. Decayed's equivalent is misc:dark_sky
- * spawned with the dark_sky_ambient event. Far-edge ambience uses misc:sky_ambient.
- */
+const darkSkyEligible=(mode:SkyboxMode):boolean=>mode==="phase5"||mode==="phase5_2"||mode==="phase5_5"||mode==="deadbody"||mode==="devour";
+
+/** Pulse the CWSBP-style dark-sky entities only in the same late visual bands as before. */
 const pulseAmbientSky=(player:Player,mode:SkyboxMode|undefined,alpha:number,stormDistance:number,skyboxEnabled:boolean):void=>{
-  if(!mode||stormDistance>FOG_MAX_DISTANCE)return;
+  if(!mode||!darkSkyEligible(mode)||stormDistance>FOG_MAX_DISTANCE)return;
   if(skyboxEnabled&&alpha>DARK_SKY_ALPHA_THRESHOLD)return;
 
   let location:Vector3,dimension:Dimension;
@@ -234,7 +275,7 @@ const clearLegacyFog=():void=>{
   for(const player of cache.players??[]){if(!player?.isValid)continue;try{player.runCommand(`fog @s remove ${LEGACY_AWARENESS_LAYER}`)}catch{}}
 };
 
-/** Legacy player dome is explicitly disabled; RP patch also prevents its render controller from drawing at state 0. */
+/** Old player-rendered dome stays hard-disabled; the standalone entity owns all storm skyboxes now. */
 const clearPlayerDome=(player:Player):void=>{try{if(player.getProperty(PLAYER_DOME_STATE as never)!==0)player.setProperty(PLAYER_DOME_STATE as never,0 as never)}catch{}};
 
 const updatePlayer=(player:Player):void=>{
@@ -242,18 +283,36 @@ const updatePlayer=(player:Player):void=>{
   clearPlayerDome(player);
 
   const storm=getStormForPlayer(player);
-  if(!storm){syncSkybox(player,undefined,Infinity,getSkyboxEnabled(player));applyFog(player,undefined);return}
+  if(!storm){removeOwnedSkybox(player);applyFog(player,undefined);return}
 
   let playerLocation:Vector3;
   try{playerLocation=copy(player.location)}catch{return}
-  const stormDistance=distance(playerLocation,storm.location),mode=resolveSkyboxMode(storm),skyboxEnabled=getSkyboxEnabled(player);
+  const stormDistance=distance(playerLocation,storm.location),skyboxEnabled=getSkyboxEnabled(player);
+  // The dome's lifetime is explicitly bound to the same 330-block visual radius as fog/dark-sky.
+  const mode=stormDistance<=FOG_MAX_DISTANCE?resolveSkyboxMode(storm):undefined;
   const synced=syncSkybox(player,mode,stormDistance,skyboxEnabled);
   pulseAmbientSky(player,mode,synced.alpha,stormDistance,skyboxEnabled);
   applyFog(player,getStormFogEnabled(player)?resolveFogId(storm,stormDistance):undefined);
 };
 
 const cleanupOwnedSkyboxes=(dimension:Dimension,playerId:string):void=>{
-  try{for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId)removeEntity(entity)}catch{}}catch{}
+  trackedSkyboxes.delete(playerId);
+  try{for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch{}}catch{}
+};
+
+/** Periodic duplicate cleanup catches leftovers after script reloads without putting a query on the hot path. */
+const cleanupDuplicates=():void=>{
+  if(system.currentTick-lastDuplicateCleanup<40)return;
+  lastDuplicateCleanup=system.currentTick;
+  for(const player of cache.players??[]){
+    if(!valid(player))continue;
+    try{
+      const owned=player.dimension.getEntities({type:SKYBOX_ENTITY}).filter(entity=>ownerMatches(entity,player.id));
+      const tracked=trackedSkyboxes.get(player.id),keep=valid(tracked)&&owned.some(entity=>entity.id===tracked.id)?tracked:owned[0];
+      if(valid(keep))trackedSkyboxes.set(player.id,keep);
+      for(const entity of owned)if(!keep||entity.id!==keep.id)removeEntity(entity);
+    }catch{}
+  }
 };
 
 world.afterEvents.playerDimensionChange.subscribe(({player,fromDimension})=>{
@@ -268,7 +327,7 @@ world.afterEvents.entityDie.subscribe(({deadEntity})=>{
 });
 
 system.runInterval(()=>{
-  clearLegacyFog();
+  clearLegacyFog();cleanupDuplicates();
   const alive=new Set<string>();
   for(const player of cache.players??[]){
     if(!valid(player))continue;
@@ -277,4 +336,5 @@ system.runInterval(()=>{
   }
   for(const id of [...fogState.keys()])if(!alive.has(id))fogState.delete(id);
   for(const id of [...skyboxModeState.keys()])if(!alive.has(id))skyboxModeState.delete(id);
+  for(const id of [...trackedSkyboxes.keys()])if(!alive.has(id))trackedSkyboxes.delete(id);
 },UPDATE_INTERVAL);

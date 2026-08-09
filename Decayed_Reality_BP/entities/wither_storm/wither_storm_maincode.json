@@ -39,6 +39,15 @@
         ]
       },
       "properties": {
+        	"decayed:vortex_dissolve": {
+					"type": "int",
+					"default": 1,
+					"range": [
+						1,
+						9
+					],
+					"client_sync": true
+				},
         "decayed:storm_phases": {
           "type": "enum",
           "client_sync": true,

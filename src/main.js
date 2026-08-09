@@ -34,6 +34,7 @@ import "./ticking/WitherStormTick_modular";
 import "./ticking/CommandedWitherTick";
 
 import "./commands/registry";
+import "./systems/vortexDissolve";
 import "./systems/skybox";
 import "./systems/distant_head";
 import "./systems/tentacleattacks";

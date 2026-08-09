@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:skybox",
+      "materials": {
+        "default": "skybox_large"
+      },
+      "textures": {
+        "disabled": "textures/environment/skyboxes/vanilla_skybox",
+        "phase4_skybox_day": "textures/environment/skyboxes/phase4_skybox_day",
+        "phase4_skybox_night": "textures/environment/skyboxes/phase4_skybox_night",
+        "phase4_3_skybox_day": "textures/environment/skyboxes/phase4.3_skybox_day",
+        "phase5_skybox_day": "textures/environment/skyboxes/phase5_skybox_day",
+        "phase5_2_skybox_day": "textures/environment/skyboxes/phase5.2_skybox_day",
+        "phase5_5_skybox_day": "textures/environment/skyboxes/phase5.5_skybox_day",
+        "deadbody_skybox_day": "textures/environment/skyboxes/deadbody_skybox_day",
+        "deadbody_skybox_night": "textures/environment/skyboxes/deadbody_skybox_night",
+        "devour_skybox_day": "textures/environment/skyboxes/devour_skybox_day",
+        "devour_skybox_night": "textures/environment/skyboxes/devour_skybox_night"
+      },
+      "geometry": {
+        "default": "geometry.skybox"
+      },
+      "animations": {
+        "move_c": "controller.animation.skybox",
+        "scale": "animation.skybox.scale",
+        "exit": "animation.skybox.exit"
+      },
+      "scripts": {
+        "animate": [
+          "move_c"
+        ],
+        "should_update_bones_and_effects_offscreen": true
+      },
+      "render_controllers": [
+        "controller.render.skybox"
+      ]
+    }
+  }
+}

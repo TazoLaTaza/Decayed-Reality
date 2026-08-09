@@ -2,11 +2,13 @@ import type { Entity, Vector3 } from "@minecraft/server";
 import { mag, sub } from "./beam_math";
 
 const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch{return false}};
-const targetLoc=(target:Entity|Vector3):Vector3=>"typeId" in target?target.location:target;
+const entityLoc=(entity:Entity):Vector3|undefined=>{try{return entity.location}catch{return undefined}};
+const targetLoc=(target:Entity|Vector3):Vector3|undefined=>"typeId" in target?entityLoc(target):target;
 const clamp=(v:number,min:number,max:number):number=>v<min?min:v>max?max:v;
 
 const impulseTo=(entity:Entity,target:Entity|Vector3,strength:number,strengthY?:number):Vector3|undefined=>{
-  const eLoc=entity.location,tLoc=targetLoc(target);
+  const eLoc=entityLoc(entity),tLoc=targetLoc(target);
+  if(!eLoc||!tLoc)return undefined;
   const direction=sub(tLoc,eLoc);
   const length=mag(direction);
   if(!length||!Number.isFinite(length))return undefined;

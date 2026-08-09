@@ -42,7 +42,15 @@
         "wither_storm_growth_night": "textures/entity/wither_storm_body/wither_storm_growth_night",
         "devour_wither_storm_growth_day": "textures/entity/wither_storm_body/devour_wither_storm_growth_day",
         "devour_wither_storm_growth_night": "textures/entity/wither_storm_body/devour_wither_storm_growth_night",
-        "vortex": "textures/entity/wither_storm_body/vortex",
+        "vortex_1": "textures/entity/wither_storm_body/vortex_1",
+        "vortex_2": "textures/entity/wither_storm_body/vortex_2",
+        "vortex_3": "textures/entity/wither_storm_body/vortex_3",
+        "vortex_4": "textures/entity/wither_storm_body/vortex_4",
+        "vortex_5": "textures/entity/wither_storm_body/vortex_5",
+        "vortex_6": "textures/entity/wither_storm_body/vortex_6",
+        "vortex_7": "textures/entity/wither_storm_body/vortex_7",
+        "vortex_8": "textures/entity/wither_storm_body/vortex_8",
+        "vortex_9": "textures/entity/wither_storm_body/vortex_9",
 
         "wither_storm_head_emissive": "textures/entity/wither_storm_head/wither_storm_head_emissive",
         "wither_storm_head_emissive_devour": "textures/entity/wither_storm_head/wither_storm_head_emissive_devour",
@@ -130,7 +138,7 @@
           "v.sz3 = v.proc ? v.tz : v.sz3;",
 
           "variable.tractor_beam = query.property('decayed:has_beam') == 1;",
-          
+
           "variable.tentacle_mode = query.property('decayed:tentacle_attack');",
           "variable.flap_time = query.wing_flap_position * 360.0;",
           "variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",
@@ -597,7 +605,7 @@
         "growl2": "animation.wither_storm_head.growl2",
         "roar": "animation.wither_storm_head.roar",
         "roar2": "animation.wither_storm_head.roar2",
-        "roar3": "animation.wither_storm_head.roar3", 
+        "roar3": "animation.wither_storm_head.roar3",
         "roar4": "animation.wither_storm_head.roar4",
         "roar5": "animation.wither_storm_head.roar5",
         "roar6": "animation.wither_storm_head.roar6",

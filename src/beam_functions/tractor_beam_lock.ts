@@ -62,6 +62,7 @@ const sub=(a:Vector3,b:Vector3):Vector3=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
 const add=(a:Vector3,b:Vector3):Vector3=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});
 const mul=(vector:Vector3,scale:number):Vector3=>({x:vector.x*scale,y:vector.y*scale,z:vector.z*scale});
 const mag=(vector:Vector3):number=>Math.hypot(vector.x,vector.y,vector.z);
+const entityLocation=(entity:Entity):Vector3|undefined=>{try{return entity.location}catch{return undefined}};
 
 const sourceCanHold=(source:Entity):boolean=>isBeamSource(source);
 
@@ -131,12 +132,14 @@ export const captureTractorBeamLock=(entity:Entity,source:Entity,originRaw:Vecto
   let origin=originRaw,direction=norm(dirRaw);
   try{origin=getBeamLoc(source);direction=norm(getBeamDir(source))}catch{}
   const offsets=pullOffsets(origin,direction,endPoint);
+  const lastLocation=entityLocation(entity);
+  if(!lastLocation)return false;
   locks.set(entity.id,{
     entity,source,
     pullForward:offsets.forward,
     pullWorldY:offsets.worldY,
     manualTicks:0,
-    lastLocation:{...entity.location},
+    lastLocation:{...lastLocation},
     lastOrigin:{...origin},
     lastFeedbackTick:0
   });
@@ -161,7 +164,8 @@ export const updateTractorBeamLocks=(activeIds:Set<string>):void=>{
     const {entity,source}=state;
     if(!valid(entity)||!sourceCanHold(source)||entity.dimension.id!==source.dimension.id){release(id,false);continue}
 
-    const current=entity.location;
+    const current=entityLocation(entity);
+    if(!current){release(id,false);continue}
     if(dist(current,state.lastLocation)>TRACTOR_LOCK_CFG.teleportEscapeDistance){release(id,true);continue}
 
     let manual=false;

@@ -22,9 +22,15 @@
       }
     },
     "component_groups": {
-      "phase5.5": {"minecraft:variant": {"value": 1}},
-      "phase5.25": {"minecraft:variant": {"value": 0}},
-      "disable": {"minecraft:variant": {"value": 2}},
+      "sky_phase4": {"minecraft:variant": {"value": 0}},
+      "sky_phase4_3": {"minecraft:variant": {"value": 1}},
+      "sky_phase4_late": {"minecraft:variant": {"value": 2}},
+      "sky_phase5": {"minecraft:variant": {"value": 3}},
+      "sky_phase5_2": {"minecraft:variant": {"value": 4}},
+      "sky_phase5_5": {"minecraft:variant": {"value": 5}},
+      "sky_deadbody": {"minecraft:variant": {"value": 6}},
+      "sky_devour": {"minecraft:variant": {"value": 7}},
+      "sky_disabled": {"minecraft:variant": {"value": 8}},
       "despawn": {"minecraft:instant_despawn": {}},
       "exit": {
         "minecraft:is_sheared": {},
@@ -39,28 +45,50 @@
       "minecraft:type_family": {"family": ["skybox", "inanimate"]},
       "minecraft:damage_sensor": {"triggers": {"cause": "all", "deals_damage": "no"}},
       "minecraft:collision_box": {"height": 0, "width": 0},
-      "minecraft:custom_hit_test": {
-        "hitboxes": [{"width": 0, "height": 0, "pivot": [0, -64, 0]}]
-      },
+      "minecraft:custom_hit_test": {"hitboxes": [{"width": 0, "height": 0, "pivot": [0, -64, 0]}]},
       "minecraft:health": {"value": 1, "max": 1, "min": 1},
       "minecraft:physics": {"has_collision": false, "has_gravity": false}
     },
     "events": {
-      "phase5.5": {
-        "remove": {"component_groups": ["phase5.25", "disable", "exit"]},
-        "add": {"component_groups": ["phase5.5"]}
+      "sky_phase4": {
+        "remove": {"component_groups": ["sky_phase4_3", "sky_phase4_late", "sky_phase5", "sky_phase5_2", "sky_phase5_5", "sky_deadbody", "sky_devour", "sky_disabled", "exit"]},
+        "add": {"component_groups": ["sky_phase4"]}
       },
-      "phase5.25": {
-        "remove": {"component_groups": ["phase5.5", "disable", "exit"]},
-        "add": {"component_groups": ["phase5.25"]}
+      "sky_phase4_3": {
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_late", "sky_phase5", "sky_phase5_2", "sky_phase5_5", "sky_deadbody", "sky_devour", "sky_disabled", "exit"]},
+        "add": {"component_groups": ["sky_phase4_3"]}
+      },
+      "sky_phase4_late": {
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_3", "sky_phase5", "sky_phase5_2", "sky_phase5_5", "sky_deadbody", "sky_devour", "sky_disabled", "exit"]},
+        "add": {"component_groups": ["sky_phase4_late"]}
+      },
+      "sky_phase5": {
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_3", "sky_phase4_late", "sky_phase5_2", "sky_phase5_5", "sky_deadbody", "sky_devour", "sky_disabled", "exit"]},
+        "add": {"component_groups": ["sky_phase5"]}
+      },
+      "sky_phase5_2": {
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_3", "sky_phase4_late", "sky_phase5", "sky_phase5_5", "sky_deadbody", "sky_devour", "sky_disabled", "exit"]},
+        "add": {"component_groups": ["sky_phase5_2"]}
+      },
+      "sky_phase5_5": {
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_3", "sky_phase4_late", "sky_phase5", "sky_phase5_2", "sky_deadbody", "sky_devour", "sky_disabled", "exit"]},
+        "add": {"component_groups": ["sky_phase5_5"]}
+      },
+      "sky_deadbody": {
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_3", "sky_phase4_late", "sky_phase5", "sky_phase5_2", "sky_phase5_5", "sky_devour", "sky_disabled", "exit"]},
+        "add": {"component_groups": ["sky_deadbody"]}
+      },
+      "sky_devour": {
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_3", "sky_phase4_late", "sky_phase5", "sky_phase5_2", "sky_phase5_5", "sky_deadbody", "sky_disabled", "exit"]},
+        "add": {"component_groups": ["sky_devour"]}
       },
       "disable": {
-        "remove": {"component_groups": ["phase5.5", "phase5.25", "exit"]},
-        "add": {"component_groups": ["disable"]}
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_3", "sky_phase4_late", "sky_phase5", "sky_phase5_2", "sky_phase5_5", "sky_deadbody", "sky_devour", "exit"]},
+        "add": {"component_groups": ["sky_disabled"]}
       },
       "despawn": {"add": {"component_groups": ["despawn"]}},
       "exit": {
-        "remove": {"component_groups": ["phase5.5", "phase5.25", "disable"]},
+        "remove": {"component_groups": ["sky_phase4", "sky_phase4_3", "sky_phase4_late", "sky_phase5", "sky_phase5_2", "sky_phase5_5", "sky_deadbody", "sky_devour", "sky_disabled"]},
         "add": {"component_groups": ["exit"]}
       }
     }
