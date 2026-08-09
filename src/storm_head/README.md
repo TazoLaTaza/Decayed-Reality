@@ -37,7 +37,9 @@ Targets are owned by one source at a time. Beam geometry is the Decayed Reality 
 
 ## Terrain cluster generation
 
-Autonomous storm-body terrain generation is a local mechanic only. The owning storm must have a solid, non-liquid surface within 20 blocks on one of the six world axes (`±X`, `±Y`, `±Z`), and every body-generated terrain member must remain inside the true 20-block body radius.
+Autonomous body terrain generation belongs only to the actual Wither Storm body: `minecraft:ender_dragon` with the `main_wither_storm` family. Destroyer/body phases use skin `1`, Devour uses skin `3`, and Play Dead skin `2` is explicitly excluded from autonomous terrain generation. `decayed:commanded_wither` is not an autonomous body-cluster source.
+
+The eligible dragon must have a solid, non-liquid surface within 20 blocks on one of the six world axes (`±X`, `±Y`, `±Z`), and every body-generated terrain member must remain inside the true 20-block body radius.
 
 Body generation tuning lives in `src/clusters/clusterConfig.ts`. The main controls are:
 
@@ -46,9 +48,9 @@ Body generation tuning lives in `src/clusters/clusterConfig.ts`. The main contro
 - `minimumRadius`: closest horizontal sampling distance from the storm center.
 - `bodyCenterBias`: radial density curve. Values above `1` increasingly favor the center; values below `1` favor the outer edge.
 - `bodySpawnChance`: chance each configured group/single survives a scheduled body wave.
-- `dragon` / `commanded`: interval, group/single counts, group radius, and member counts for each storm body type.
+- `body`: interval, group/single counts, group radius, and member counts for the main dragon body.
 
-The default body distribution is now center-weighted with `minimumRadius = 1`, `bodyCenterBias = 1.6`, and `bodySpawnChance = 0.9`. Queued vortex jobs are cancelled if their source leaves the valid local surface/radius zone before extraction completes.
+The default body distribution is center-weighted with `minimumRadius = 1`, `bodyCenterBias = 1.6`, and `bodySpawnChance = 0.9`. Queued body jobs are cancelled if their source stops being an eligible skin 1/3 main dragon or leaves the valid local surface/radius zone before extraction completes.
 
 Beam terrain extraction is independent from the body radius. If the active beam reaches terrain anywhere inside that beam source's own configured range, it may generate terrain clusters there. Storm heads therefore retain their full beam terrain reach instead of being constrained to the local 20-block body-generation zone.
 
@@ -72,7 +74,7 @@ The compatibility `summonBeamCluster()` API follows the same ownership rule: its
 
 `/decayed:stormsystem clusters`
 
-`/decayed:stormsystem bodyclusters` tests the nearest autonomous storm body. It reports when the 20-block six-axis surface gate is closed, otherwise it queues one glued body cluster group.
+`/decayed:stormsystem bodyclusters` tests the nearest cached `main_wither_storm` dragon. It reports skin/variant, explicitly reports Play Dead skin `2`, reports when the 20-block six-axis surface gate is closed, and otherwise queues one glued body cluster group.
 
 `/decayed:stormsystem reset`
 
@@ -92,4 +94,4 @@ External dedicated-server tooling can bridge these route objects or ScriptEvents
 
 ## Runtime validation
 
-The system is intended to remain a draft until tested inside Bedrock. Validate at minimum: idle/tracking/attack transitions, pre-lock acquisition, beam disable/re-enable, multiple competing beam sources, player manual escape, full-range beam terrain extraction, glued beam-group pickup/absorption, direct body cluster suppression beyond 20 blocks, center-weighted body spawn density, six-axis surface detection, `stormsystem bodyclusters`, the 6-root beam burst, severed head binding, phase4 -> phase5 -> devour seat changes, and `stormsystem status` after sustained combat.
+The system is intended to remain a draft until tested inside Bedrock. Validate at minimum: idle/tracking/attack transitions, pre-lock acquisition, beam disable/re-enable, multiple competing beam sources, player manual escape, full-range beam terrain extraction, glued beam-group pickup/absorption, skin 1/3 dragon-only autonomous body generation, skin 2 body suppression, direct body cluster suppression beyond 20 blocks, center-weighted body spawn density, six-axis surface detection, `stormsystem bodyclusters`, the 6-root beam burst, severed head binding, phase4 -> phase5 -> devour seat changes, and `stormsystem status` after sustained combat.
