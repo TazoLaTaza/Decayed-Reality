@@ -1,5 +1,5 @@
 //THIS ENTIRE SCRIPT WAS MADE BY FLUFFYALIEN
-//FLUFFTALIEN, IF YOU SEE DECAYED INSTEAD OF YOUR NAMESPACE IT'S BECAUSE I NEEDED TO REPLACE IT FOR MULTIPLE PURPOSES (maily to be compatible)
+//FLUFFTALIEN, IF YOU SEE DECAYED INSTEAD OF YOUR NAMESPACE IT'S BECAUSE I NEEDED TO REPLACE IT FOR MULTIPLE PURPOSES (mainly to be compatible)
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 import { ItemTypes as e, system as t } from "@minecraft/server";
 import { world as n } from "@minecraft/server";
