@@ -30,11 +30,11 @@ export const CLUSTER_DYNAMIC={
 } as const;
 
 export const SPAWN_CONFIG={
-  radius:40,
-  surfaceRadius:40,
+  radius:20,
+  surfaceRadius:20,
   surfaceCheckInterval:1,
   minimumRadius:5,
-  distanceBias:1.8,
+  bodyOuterBias:0.38,
   operationsPerTick:24,
   queueLimit:48,
   scheduledLimit:96,
