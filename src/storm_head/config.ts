@@ -12,6 +12,12 @@ export const HEAD_SEATS={
   severed:[[-1.4,3,7],[-6,2.4,7],[3,2,5]]
 } as const;
 
+export const HEAD_MODE_OFFSET={
+  idle:[0,0,0] as const,
+  tracking:[0,-0.08,0.55] as const,
+  attack:[0,-0.22,1.25] as const
+};
+
 export const HEAD_CFG={
   maxHeads:3,
   acquireDistance:512,
