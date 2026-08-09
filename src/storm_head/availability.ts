@@ -22,7 +22,11 @@ const config=()=>{
   };
 };
 
-export const setBeamForceMode=(source:Entity,mode:BeamForceMode):void=>{if(!valid(source))return;if(mode==="auto")beamForceModes.delete(source.id);else beamForceModes.set(source.id,mode)};
+export const setBeamForceMode=(source:Entity,mode:BeamForceMode):void=>{
+  if(!valid(source))return;
+  if(mode==="auto"){beamForceModes.delete(source.id);setProperty(source,true);return}
+  beamForceModes.set(source.id,mode);setProperty(source,mode==="on");
+};
 export const getBeamForceMode=(source:Entity):BeamForceMode=>beamForceModes.get(source.id)??"auto";
 
 export const tickBeamAvailability=():void=>{
