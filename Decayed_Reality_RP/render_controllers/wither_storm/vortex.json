@@ -40,7 +40,9 @@
           "vortex5": "query.mark_variant>=5"
         }
       ],
-      "textures": ["array.vortex[query.property('decayed:vortex_dissolve')]"],
+      "textures": [
+        "Array.vortex[math.clamp(query.property('decayed:vortex_dissolve') - 1, 0, 8)]"
+      ],
       "is_hurt_color": {
         "r": 0,
         "g": 0,
