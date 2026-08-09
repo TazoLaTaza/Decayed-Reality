@@ -116,7 +116,8 @@ export const GROUND_BEAM_CFG={
   cooldownMax:36,
   maxDistance:196,
   radius:3,
-  maxClusters:4,
+  baseClusters:4,
+  outputMultiplier:1.5,
   surfaceScan:4
 } as const;
 
