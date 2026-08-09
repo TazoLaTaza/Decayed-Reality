@@ -52,6 +52,7 @@ const nearSurface=(source:Entity):boolean=>{
 };
 const validSource=(source:Entity,mode:ClusterPullMode):boolean=>mode==="beam"?validEntity(source)&&isBeamSource(source):activeBodySource(source)&&nearSurface(source);
 const withinBodyRadius=(source:Entity,point:Vector3):boolean=>pointWithinRadius(source.location,point,SPAWN_CONFIG.surfaceRadius);
+const withinBodyBlock=(source:Entity,block:Block):boolean=>withinBodyRadius(source,{x:block.x+0.5,y:block.y+0.5,z:block.z+0.5});
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(Math.max(min,max)-min+1));
 const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+randomInt(-spec.intervalVariance,spec.intervalVariance));
 
@@ -72,7 +73,7 @@ const diskOffset=(radius:number,minimumRadius=0,bias=0.5):{x:number;z:number}=>{
   return{x:Math.cos(angle)*distance,z:Math.sin(angle)*distance};
 };
 
-const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,preferCenter=false,minimumRadius=0):Block|undefined=>{
+const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,preferCenter=false,minimumRadius=0,accept?:(block:Block)=>boolean):Block|undefined=>{
   for(let attempt=0;attempt<SPAWN_CONFIG.pickAttempts;attempt++){
     const offset=diskOffset(radius,minimumRadius,preferCenter?SPAWN_CONFIG.bodyCenterBias:0.5);
     const x=Math.floor(origin.x+offset.x),z=Math.floor(origin.z+offset.z),y0=Math.floor(origin.y+(Math.random()*12-6));
@@ -81,7 +82,7 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pre
       const ys=step===0?[y0]:[y0-step,y0+step];
       for(const y of ys){
         const block=terrainAt(dimension,x,y,z);
-        if(!block||!isValidTerrainBlock(block)||reservedBlocks.has(reservationKey(dimension,x,y,z)))continue;
+        if(!block||!isValidTerrainBlock(block)||reservedBlocks.has(reservationKey(dimension,x,y,z))||(accept&&!accept(block)))continue;
         const above=terrainAt(dimension,x,y+1,z);
         if(block.typeId.includes("leaves")||(above&&isReplaceableBlock(above)))return block;
         fallback??=block;
@@ -91,6 +92,9 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pre
   }
   return undefined;
 };
+
+const pickBodyTerrainBlock=(source:Entity,origin=source.location,radius=SPAWN_CONFIG.radius,preferCenter=true,minimumRadius=SPAWN_CONFIG.minimumRadius):Block|undefined=>
+  pickTerrainBlockNear(source.dimension,origin,radius,preferCenter,minimumRadius,block=>withinBodyBlock(source,block));
 
 const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
   const dimension=source.dimension,origin=getBeamLoc(source),direction=getBeamDir(source);
@@ -114,7 +118,7 @@ const reserveShape=(dimension:Dimension,center:Vector3,offsets:ClusterShapeOffse
 const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:number,radius:number):boolean=>{
   if(jobs.length>=SPAWN_CONFIG.queueLimit||!validSource(source,mode))return false;
   const center={x:block.x,y:block.y,z:block.z};
-  if(mode==="vortex"&&!withinBodyRadius(source,{x:center.x+0.5,y:center.y+0.5,z:center.z+0.5}))return false;
+  if(mode==="vortex"&&!withinBodyBlock(source,block))return false;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.id.length*2654435761)|0;
   const requested=Math.max(1,Math.floor(members));
   const rawOffsets=requested===1?[{x:0,y:0,z:0,d2:0}]:createTerrainClusterShape(block.dimension,center,requested,radius,seed);
@@ -128,13 +132,13 @@ const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:num
 
 export const summonStormCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(source,"vortex"))return false;
-  const block=options.center?pickTerrainBlockNear(source.dimension,options.center,4):pickTerrainBlockNear(source.dimension,source.location,SPAWN_CONFIG.radius,true,SPAWN_CONFIG.minimumRadius);
+  const block=options.center?pickBodyTerrainBlock(source,options.center,4,false,0):pickBodyTerrainBlock(source);
   return !!block&&enqueueAtBlock(source,"vortex",block,1,1);
 };
 
 export const summonStormGluedCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(source,"vortex"))return false;
-  const block=options.center?pickTerrainBlockNear(source.dimension,options.center,4):pickTerrainBlockNear(source.dimension,source.location,SPAWN_CONFIG.radius,true,SPAWN_CONFIG.minimumRadius);
+  const block=options.center?pickBodyTerrainBlock(source,options.center,4,false,0):pickBodyTerrainBlock(source);
   const members=clamp(Math.floor(options.members??SPAWN_CONFIG.body.minMembers),2,SPAWN_CONFIG.body.maxMembers);
   const radius=clamp(Math.floor(options.radius??SPAWN_CONFIG.body.radius),2,SPAWN_CONFIG.shapeProbeRadius);
   return !!block&&enqueueAtBlock(source,"vortex",block,members,radius);
@@ -154,8 +158,8 @@ export const summonBeamCluster=(beamSource:Entity,glued=true,options:ClusterSumm
 const pickSpacedBlock=(source:Entity,selected:Vector3[],spacingSq:number):Block|undefined=>{
   let fallback:Block|undefined;
   for(let attempt=0;attempt<6;attempt++){
-    const candidate=pickTerrainBlockNear(source.dimension,source.location,SPAWN_CONFIG.radius,true,SPAWN_CONFIG.minimumRadius);
-    if(!candidate||!withinBodyRadius(source,{x:candidate.x+0.5,y:candidate.y+0.5,z:candidate.z+0.5}))continue;
+    const candidate=pickBodyTerrainBlock(source);
+    if(!candidate)continue;
     fallback??=candidate;
     if(selected.every(other=>(other.x-candidate.x)**2+(other.z-candidate.z)**2>=spacingSq))return candidate;
   }
