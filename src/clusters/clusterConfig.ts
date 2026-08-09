@@ -30,11 +30,13 @@ export const CLUSTER_DYNAMIC={
 } as const;
 
 export const SPAWN_CONFIG={
+  // Autonomous storm-body cluster generation. These do not limit beam terrain extraction.
   radius:20,
   surfaceRadius:20,
   surfaceCheckInterval:1,
-  minimumRadius:5,
-  bodyOuterBias:0.38,
+  minimumRadius:1,
+  bodyCenterBias:1.6,
+  bodySpawnChance:0.9,
   operationsPerTick:24,
   queueLimit:48,
   scheduledLimit:96,
