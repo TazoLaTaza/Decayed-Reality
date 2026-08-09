@@ -1,0 +1,27 @@
+name: Storm System Branch Check
+
+on:
+  push:
+    branches:
+      - rewrite/storm-head-beam-v25
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install standalone esbuild
+        run: npm install --global esbuild@0.27.3
+      - name: Bundle-check Decayed Reality
+        run: >-
+          esbuild src/main.js
+          --bundle
+          --format=esm
+          --target=es2020
+          --outfile=/tmp/decayed-reality-check.js
+          --external:@minecraft/server
+          --external:@minecraft/server-ui
+          --external:mirage-framework
