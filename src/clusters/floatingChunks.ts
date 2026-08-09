@@ -36,6 +36,7 @@ const jobs:ClusterJob[]=[];
 const scheduledSpawns:ScheduledSpawn[]=[];
 const nextWaveTick=new Map<string,number>();
 const reservedBlocks=new Set<string>();
+const NON_BEAM_SPAWN_RATE=0.6;
 let cursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
@@ -174,6 +175,7 @@ const scheduleWave=(source:Entity,spec:WaveSpec):void=>{
   for(let index=0;index<spec.groups;index++)kinds.push("group");
   for(let index=0;index<spec.singles;index++)kinds.push("single");
   for(let index=kinds.length-1;index>0;index--){const swap=randomInt(0,index);[kinds[index],kinds[swap]]=[kinds[swap],kinds[index]]}
+  for(let index=kinds.length-1;index>=0;index--)if(Math.random()>NON_BEAM_SPAWN_RATE)kinds.splice(index,1);
   kinds.length=Math.min(kinds.length,available);
   const batch:SpawnBatch={source,sourceId:source.id,spec,selected:[],remaining:kinds.length};
   let readyTick=system.currentTick+randomInt(0,spec.staggerMax);
