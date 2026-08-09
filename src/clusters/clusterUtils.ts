@@ -14,10 +14,18 @@ export const getComponentValue=(entity:Entity,id:string,fallback=0):number=>{try
 }catch{return fallback}};
 
 const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??0}catch{return 0}};
+const livingMainStormDragon=(entity:Entity|undefined|null):entity is Entity=>!!entity&&validEntity(entity)&&entity.typeId==="minecraft:ender_dragon"&&health(entity)>0&&hasFamily(entity,"main_wither_storm");
+
+/** True only for the actual active Wither Storm body. Skin 2 is Play Dead and never generates body terrain clusters. */
+export const isBodyClusterStorm=(entity:Entity|undefined|null):boolean=>{
+  if(!livingMainStormDragon(entity))return false;
+  const skin=getComponentValue(entity,"minecraft:skin_id",-1);
+  return skin===1||skin===3;
+};
 
 export const isActiveMainStorm=(entity:Entity|undefined|null):boolean=>{
-  if(!validEntity(entity)||entity.typeId!=="minecraft:ender_dragon"||health(entity)<=0||!hasFamily(entity,"main_wither_storm"))return false;
-  const skin=getComponentValue(entity,"minecraft:skin_id"),variant=getComponentValue(entity,"minecraft:variant");
+  if(!isBodyClusterStorm(entity))return false;
+  const skin=getComponentValue(entity!,"minecraft:skin_id"),variant=getComponentValue(entity!,"minecraft:variant");
   return(skin===1&&variant>=1&&variant<=12)||(skin===3&&variant>=16&&variant<=22);
 };
 
@@ -29,35 +37,27 @@ export const isActiveCommandedStorm=(entity:Entity|undefined|null):boolean=>{
   return normalizeCommandedStage(getComponentValue(entity,"minecraft:mark_variant"))>10;
 };
 
-
-const ignoredTerrain = new Set([
+const ignoredTerrain=new Set([
   "minecraft:air","minecraft:cave_air","minecraft:void_air",
   "minecraft:water","minecraft:flowing_water",
   "minecraft:lava","minecraft:flowing_lava",
   "minecraft:fire","minecraft:bedrock","minecraft:barrier",
-  "minecraft:end_portal_frame","minecraft:structure_void", 
+  "minecraft:end_portal_frame","minecraft:structure_void",
   "minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern",
-
   "minecraft:vines","minecraft:weeping_vines","minecraft:twisting_vines","minecraft:cave_vines","minecraft:cave_vines_plant",
-
   "minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid","minecraft:allium",
   "minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip","minecraft:white_tulip",
   "minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower","minecraft:lily_of_the_valley",
   "minecraft:wither_rose","minecraft:sunflower","minecraft:lilac","minecraft:rose_bush","minecraft:peony",
-
   "minecraft:red_mushroom","minecraft:brown_mushroom","minecraft:red_mushroom_block","minecraft:brown_mushroom_block","minecraft:mushroom_stem",
-
   "minecraft:sugar_cane","minecraft:bamboo","minecraft:cactus","minecraft:kelp","minecraft:seagrass","minecraft:tall_seagrass",
   "minecraft:nether_sprouts","minecraft:crimson_roots","minecraft:warped_roots","minecraft:chorus_flower","minecraft:chorus_plant",
-
   "minecraft:oak_sapling","minecraft:spruce_sapling","minecraft:birch_sapling","minecraft:jungle_sapling",
   "minecraft:acacia_sapling","minecraft:dark_oak_sapling","minecraft:mangrove_propagule","minecraft:cherry_sapling",
-
-  "minecraft:dead_bush","minecraft:spore_blossom","minecraft:hanging_roots",  "minecraft:tube_coral","minecraft:brain_coral","minecraft:bubble_coral","minecraft:fire_coral","minecraft:horn_coral",
+  "minecraft:dead_bush","minecraft:spore_blossom","minecraft:hanging_roots","minecraft:tube_coral","minecraft:brain_coral","minecraft:bubble_coral","minecraft:fire_coral","minecraft:horn_coral",
   "minecraft:dead_tube_coral","minecraft:dead_brain_coral","minecraft:dead_bubble_coral","minecraft:dead_fire_coral","minecraft:dead_horn_coral",
   "minecraft:tube_coral_fan","minecraft:brain_coral_fan","minecraft:bubble_coral_fan","minecraft:fire_coral_fan","minecraft:horn_coral_fan",
   "minecraft:dead_tube_coral_fan","minecraft:dead_brain_coral_fan","minecraft:dead_bubble_coral_fan","minecraft:dead_fire_coral_fan","minecraft:dead_horn_coral_fan",
-
   "minecraft:light_block_0","minecraft:light_block_1","minecraft:light_block_2","minecraft:light_block_3",
   "minecraft:light_block_4","minecraft:light_block_5","minecraft:light_block_6","minecraft:light_block_7",
   "minecraft:light_block_8","minecraft:light_block_9","minecraft:light_block_10","minecraft:light_block_11",
