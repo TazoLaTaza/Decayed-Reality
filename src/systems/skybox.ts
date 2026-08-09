@@ -37,12 +37,13 @@ export const STORM_FOG={
 export type SkyboxMode="phase4"|"phase4_3"|"phase4_late"|"phase5"|"phase5_2"|"phase5_5"|"deadbody"|"devour";
 type StormRef={location:Vector3;variant:number;skin:number;commanded:boolean;procedural:boolean};
 type SkyboxSync={entity?:Entity;alpha:number};
+type SkyboxModeState=SkyboxMode|"none"|"exiting";
 
 const SKYBOX_VARIANT:Record<SkyboxMode,number>={phase4:0,phase4_3:1,phase4_late:2,phase5:3,phase5_2:4,phase5_5:5,deadbody:6,devour:7};
 const SKYBOX_EVENT:Record<SkyboxMode,string>={phase4:"sky_phase4",phase4_3:"sky_phase4_3",phase4_late:"sky_phase4_late",phase5:"sky_phase5",phase5_2:"sky_phase5_2",phase5_5:"sky_phase5_5",deadbody:"sky_deadbody",devour:"sky_devour"};
 
 const fogState=new Map<string,string>();
-const skyboxModeState=new Map<string,SkyboxMode|"none">();
+const skyboxModeState=new Map<string,SkyboxModeState>();
 const trackedSkyboxes=new Map<string,Entity>();
 const warnedFogIds=new Set<string>();
 let lastLegacyCleanup=-1,lastDuplicateCleanup=-1;
@@ -172,15 +173,9 @@ export const resolveFogId=(storm:StormRef,stormDistance:number,night:boolean,mod
   }
 };
 
-/** CWSBP distance curve, capped to the alpha range used by Decayed's skybox material. */
+/** CWSBP distance curve: the blue transition overlay is strongest at the edge and disappears near the Storm. */
 const distanceAlpha=(stormDistance:number):number=>clamp(Math.pow(clamp(stormDistance/FOG_MAX_DISTANCE,0,1),8),0,0.75);
-
-/** Preserve the previous visual intensity bands while swapping to the new phase textures. */
-const targetAlpha=(mode:SkyboxMode,stormDistance:number):number=>{
-  if(mode==="phase4"||mode==="phase4_3"||mode==="phase4_late")return 0.75;
-  const phaseFloor=mode==="phase5"||mode==="phase5_2"?0.25:0;
-  return clamp(Math.max(phaseFloor,distanceAlpha(stormDistance)),0,0.75);
-};
+const targetAlpha=(stormDistance:number):number=>distanceAlpha(stormDistance);
 
 const removeEntity=(entity:Entity|undefined):void=>{
   if(!valid(entity))return;
@@ -214,8 +209,32 @@ const removeOwnedSkybox=(player:Player):void=>{
   const tracked=trackedSkyboxes.get(player.id);
   if(valid(tracked))removeEntity(tracked);
   trackedSkyboxes.delete(player.id);
-  // Recovery cleanup for a stale/untracked entity from a reload.
   try{for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity)}catch{}
+};
+
+/** Starts animation.skybox.exit once and keeps the expanding dome centered on its owner until its entity timer despawns it. */
+const exitOwnedSkybox=(player:Player):void=>{
+  const skybox=getOwnedSkybox(player);
+  if(!valid(skybox)){skyboxModeState.set(player.id,"none");return}
+
+  if(skyboxModeState.get(player.id)!=="exiting"){
+    try{
+      skybox.triggerEvent("exit");
+      skyboxModeState.set(player.id,"exiting");
+      if(DEBUG)console.info(`[Decayed Skybox] ${player.name} -> exit`);
+    }catch{
+      removeOwnedSkybox(player);
+      skyboxModeState.set(player.id,"none");
+      return;
+    }
+  }
+
+  const current=propertyNumber(skybox,"decayed:alpha",0.75);
+  setEntityProperty(skybox,"decayed:alpha",approach(current,0.75,ALPHA_STEP));
+  try{
+    const location=player.location;
+    skybox.teleport({x:location.x,y:location.y+1,z:location.z},{keepVelocity:false});
+  }catch{}
 };
 
 /** Reconcile render-controller variant only when the actual phase band changes. */
@@ -234,7 +253,7 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
   }
 
   let playerLocation:Vector3;
-  try{playerLocation=copy(player.location)}catch{return{alpha:targetAlpha(mode,stormDistance)}}
+  try{playerLocation=copy(player.location)}catch{return{alpha:targetAlpha(stormDistance)}}
 
   let skybox=getOwnedSkybox(player);
   if(!valid(skybox)){
@@ -246,15 +265,16 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
       setEntityProperty(skybox,"decayed:alpha",0.75);
     }catch(error){
       if(DEBUG)console.warn(`[Decayed Skybox] spawn failed for ${player.name}: ${String(error)}`);
-      return{alpha:targetAlpha(mode,stormDistance)};
+      return{alpha:targetAlpha(stormDistance)};
     }
   }
 
-  if(!valid(skybox))return{alpha:targetAlpha(mode,stormDistance)};
-  setSkyboxMode(skybox,mode);
+  if(!valid(skybox))return{alpha:targetAlpha(stormDistance)};
+  const wasExiting=skyboxModeState.get(player.id)==="exiting";
+  setSkyboxMode(skybox,mode,wasExiting);
   setEntityProperty(skybox,"decayed:render_distance",getSkyboxRenderDistance(player));
 
-  const wanted=targetAlpha(mode,stormDistance),current=propertyNumber(skybox,"decayed:alpha",0.75),next=approach(current,wanted,ALPHA_STEP);
+  const wanted=targetAlpha(stormDistance),current=propertyNumber(skybox,"decayed:alpha",0.75),next=approach(current,wanted,ALPHA_STEP);
   setEntityProperty(skybox,"decayed:alpha",next);
   try{skybox.teleport({x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{keepVelocity:false})}catch{}
 
@@ -317,16 +337,24 @@ const updatePlayer=(player:Player,night:boolean):void=>{
   clearPlayerDome(player);
 
   const storm=getStormForPlayer(player);
-  if(!storm){removeOwnedSkybox(player);applyFog(player,undefined);return}
+  if(!storm){removeOwnedSkybox(player);skyboxModeState.set(player.id,"none");applyFog(player,undefined);return}
 
   let playerLocation:Vector3;
   try{playerLocation=copy(player.location)}catch{return}
-  const stormDistance=distance(playerLocation,storm.location),skyboxEnabled=getSkyboxEnabled(player);
-  // The dome's lifetime is explicitly bound to the same 330-block visual radius as fog/dark-sky.
-  const mode=stormDistance<=FOG_MAX_DISTANCE?resolveSkyboxMode(storm):undefined;
-  const synced=syncSkybox(player,mode,stormDistance,skyboxEnabled);
-  pulseAmbientSky(player,mode,synced.alpha,stormDistance,skyboxEnabled);
-  applyFog(player,getStormFogEnabled(player)?resolveFogId(storm,stormDistance,night,mode):undefined);
+  const stormDistance=distance(playerLocation,storm.location),skyboxEnabled=getSkyboxEnabled(player),resolvedMode=resolveSkyboxMode(storm);
+  const insideRenderZone=stormDistance<=FOG_MAX_DISTANCE;
+
+  // Crossing out of the Storm's visual radius now expands the existing dome with animation.skybox.exit instead of deleting it instantly.
+  if(!insideRenderZone){
+    if(skyboxEnabled&&resolvedMode)exitOwnedSkybox(player);
+    else{removeOwnedSkybox(player);skyboxModeState.set(player.id,"none")}
+    applyFog(player,undefined);
+    return;
+  }
+
+  const synced=syncSkybox(player,resolvedMode,stormDistance,skyboxEnabled);
+  pulseAmbientSky(player,resolvedMode,synced.alpha,stormDistance,skyboxEnabled);
+  applyFog(player,getStormFogEnabled(player)?resolveFogId(storm,stormDistance,night,resolvedMode):undefined);
 };
 
 const cleanupOwnedSkyboxes=(dimension:Dimension,playerId:string):void=>{
