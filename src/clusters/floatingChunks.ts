@@ -128,7 +128,8 @@ const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:num
   if(mode==="vortex"&&!withinBodyRadius(source,{x:center.x+0.5,y:center.y+0.5,z:center.z+0.5}))return false;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.id.length*2654435761)|0;
   const requested=Math.max(1,Math.floor(members));
-  const offsets=requested===1?[{x:0,y:0,z:0,d2:0}]:createTerrainClusterShape(block.dimension,center,requested,radius,seed);
+  const rawOffsets=requested===1?[{x:0,y:0,z:0,d2:0}]:createTerrainClusterShape(block.dimension,center,requested,radius,seed);
+  const offsets=mode==="vortex"?rawOffsets.filter(offset=>withinBodyRadius(source,{x:center.x+offset.x+0.5,y:center.y+offset.y+0.5,z:center.z+offset.z+0.5})):rawOffsets;
   if(!offsets.length)return false;
   const reservationKeys=reserveShape(block.dimension,center,offsets);
   if(!reservationKeys)return false;
@@ -237,6 +238,7 @@ const processOperation=(job:ClusterJob):boolean=>{
   const block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
   if(!block||!isValidTerrainBlock(block))return job.index>=job.offsets.length;
   const location={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5};
+  if(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,location))return job.index>=job.offsets.length;
   let entity:Entity|undefined;
   try{entity=createClusterFromBlock(block,location)}catch(error){if(isChunkError(error))return true}
   if(!entity)return job.index>=job.offsets.length;
