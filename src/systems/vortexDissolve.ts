@@ -1,12 +1,14 @@
-import { system } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
+import { isSeveredStormBody } from "./stormMotionOwnership.js";
 
 const PROPERTY="decayed:vortex_dissolve";
 const MIN_VALUE=1;
 const MAX_VALUE=9;
-const STEP_INTERVAL=10; // 0.5 s at 20 TPS; eight steps = ~4 seconds from 1 -> 9.
+const STEP_INTERVAL=10; // 0.5 s at 20 TPS; 1 -> 9 completes in about four seconds.
 
+const deathDissolving=new WeakSet<Entity>();
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
 const clamp=(v:number,min:number,max:number):number=>v<min?min:v>max?max:v;
 
@@ -17,10 +19,12 @@ const healthValue=(entity:Entity):number|undefined=>{
   }catch{return undefined}
 };
 
-const skinId=(entity:Entity):number=>{
-  // The entity list itself comes from the centralized cache. Read skin directly so fake-death
-  // begins dissolving immediately instead of waiting up to one cache refresh for classification.
-  try{return entity.getComponent("minecraft:skin_id")?.value??cache.stormDragonDataById?.get(entity.id)?.skinId??0}catch{return cache.stormDragonDataById?.get(entity.id)?.skinId??0}
+const componentValue=(entity:Entity,id:"minecraft:skin_id"|"minecraft:variant"):number=>{
+  try{return Number(entity.getComponent(id)?.value??0)}catch{return 0}
+};
+
+const hasFamily=(entity:Entity,family:string):boolean=>{
+  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}
 };
 
 const currentValue=(entity:Entity):number=>{
@@ -35,40 +39,65 @@ const setValue=(entity:Entity,value:number):void=>{
   try{entity.setProperty(PROPERTY as never,clamp(Math.round(value),MIN_VALUE,MAX_VALUE) as never)}catch{}
 };
 
-/** Only the actual cached Storm body is eligible; cached head dragons are explicitly rejected. */
+/** Only the central rendered Storm body owns the debris vortex. Heads and severed bodies never dissolve it. */
 const eligible=(entity:Entity):boolean=>{
-  if(!valid(entity))return false;
+  if(!valid(entity)||entity.typeId!=="minecraft:ender_dragon"||isSeveredStormBody(entity))return false;
   const data=cache.stormDragonDataById?.get(entity.id);
-  if(data?.isHead)return false;
-  try{
-    if(entity.typeId!=="minecraft:ender_dragon")return false;
-    if(data&&!data.isMainStorm)return false;
-    if(!data){
-      const family=entity.getComponent("minecraft:type_family");
-      if(!family?.hasTypeFamily("main_wither_storm"))return false;
-    }
-    const skin=skinId(entity);
-    return skin===1||skin===2||skin===3;
-  }catch{return false}
+  if(data?.isHead||componentValue(entity,"minecraft:skin_id")===10)return false;
+  if(data&&!data.isMainStorm&&!hasFamily(entity,"main_wither_storm"))return false;
+  if(!data&&!hasFamily(entity,"main_wither_storm"))return false;
+  const skin=componentValue(entity,"minecraft:skin_id");
+  return skin===1||skin===2||skin===3;
+};
+
+/** Move a living/fake-dead Storm one opacity texture at a time. */
+const stepToward=(entity:Entity,target:number):void=>{
+  const current=currentValue(entity);
+  if(current===target)return;
+  setValue(entity,current<target?current+1:current-1);
 };
 
 /**
- * Moves one integer level every 10 ticks.
- * - HP < 1 or fake death (skin 2): 1 -> 9 in ~4 seconds.
- * - Recovered/normal state: 9 -> 1 with the same smooth cadence.
+ * Death can remove a Storm from the centralized cache before all fade steps finish.
+ * Capture the dying entity once and schedule the remaining property levels directly on it;
+ * the Ender Dragon's existing ten-second death animation keeps the rendered body around long
+ * enough for vortex_1 -> vortex_9 to complete.
  */
-export const updateVortexDissolve=(storm:Entity):void=>{
-  if(!eligible(storm))return;
-  const health=healthValue(storm);
-  if(health===undefined)return;
-  const target=health<100||skinId(storm)===2?MAX_VALUE:MIN_VALUE;
-  const current=currentValue(storm);
-  if(current===target)return;
-  setValue(storm,current<target?current+1:current-1);
+const beginDeathDissolve=(entity:Entity):void=>{
+  if(!eligible(entity)||deathDissolving.has(entity))return;
+  deathDissolving.add(entity);
+
+  const start=currentValue(entity);
+  if(start>=MAX_VALUE)return;
+
+  for(let value=start+1;value<=MAX_VALUE;value++){
+    const delay=(value-start-1)*STEP_INTERVAL;
+    system.runTimeout(()=>{
+      if(valid(entity))setValue(entity,value);
+      if(value===MAX_VALUE)deathDissolving.delete(entity);
+    },delay);
+  }
 };
 
+/**
+ * Normal alive Storm: property returns to 1 (fully visible).
+ * Fake-dead center (skin 2): fades to 9 and reverses after revival.
+ * Actually killed Storm: starts a dedicated scheduled dissolve so cache removal cannot interrupt it.
+ */
+export const updateVortexDissolve=(storm:Entity):void=>{
+  if(!eligible(storm)||deathDissolving.has(storm))return;
+  const health=healthValue(storm);
+  if(health!==undefined&&health<=0){beginDeathDissolve(storm);return}
+  const target=componentValue(storm,"minecraft:skin_id")===2?MAX_VALUE:MIN_VALUE;
+  stepToward(storm,target);
+};
+
+world.afterEvents.entityDie.subscribe(({deadEntity})=>{
+  try{beginDeathDissolve(deadEntity)}catch{}
+});
+
 system.runInterval(()=>{
-  for(const storm of cache.mainStormDragons??[]){
+  for(const storm of cache.dragons??[]){
     try{updateVortexDissolve(storm)}catch{}
   }
 },STEP_INTERVAL);
