@@ -1,0 +1,64 @@
+import type { Entity, Vector2, Vector3 } from "@minecraft/server";
+import type { BeamForceMode, HeadMode } from "./config";
+
+export type CarrierState={rotation:Vector2;lastAnchor?:Vector3;lastSeen:number};
+export type IdleState={pitch:number;yaw:number;targetPitch:number;targetYaw:number;nextLook:number;a:number;b:number;c:number};
+export type HeadState={
+  entity:Entity;
+  stormId?:string;
+  position:Vector3;
+  rotation:Vector2;
+  idle:IdleState;
+  mode:Exclude<HeadMode,"auto">;
+  lastSeen:number;
+};
+export type BeamLock={
+  entity:Entity;
+  source:Entity;
+  beamT:number;
+  capturedTick:number;
+  lastHitTick:number;
+  lastLocation:Vector3;
+  lastSource:Vector3;
+  manualTicks:number;
+  lastFeedbackTick:number;
+};
+export type OutageState={entity:Entity;nextOutage:number;disabledUntil:number;lastSeen:number};
+export type RuntimeMetrics={
+  startedTick:number;
+  lastTick:number;
+  tickCount:number;
+  headCount:number;
+  sourceCount:number;
+  lockCount:number;
+  clusterLockCount:number;
+  lastError?:string;
+};
+
+export const headBindings=new Map<string,string>();
+export const carrierStates=new Map<string,CarrierState>();
+export const headStates=new Map<string,HeadState>();
+export const headModeOverrides=new Map<string,HeadMode>();
+export const explicitHeadTargets=new Map<string,Entity>();
+export const attackTargets=new Map<string,Entity>();
+export const beamLocks=new Map<string,BeamLock>();
+export const escapeCooldowns=new Map<string,number>();
+export const beamForceModes=new Map<string,BeamForceMode>();
+export const outageStates=new Map<string,OutageState>();
+
+export const metrics:RuntimeMetrics={startedTick:0,lastTick:0,tickCount:0,headCount:0,sourceCount:0,lockCount:0,clusterLockCount:0};
+
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+
+export const clearHeadRuntime=(id:string):void=>{
+  headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);attackTargets.delete(id);
+};
+
+export const pruneRuntimeState=(tick:number):void=>{
+  for(const [id,state] of headStates)if(!valid(state.entity)||tick-state.lastSeen>80)clearHeadRuntime(id);
+  for(const [id,state] of carrierStates)if(tick-state.lastSeen>80)carrierStates.delete(id);
+  for(const [id,target] of explicitHeadTargets)if(!valid(target))explicitHeadTargets.delete(id);
+  for(const [id,target] of attackTargets)if(!valid(target))attackTargets.delete(id);
+  for(const [id,state] of outageStates)if(!valid(state.entity)||tick-state.lastSeen>80)outageStates.delete(id);
+  for(const [id,until] of escapeCooldowns)if(tick>=until)escapeCooldowns.delete(id);
+};
