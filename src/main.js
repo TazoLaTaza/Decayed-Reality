@@ -16,19 +16,14 @@ import "./customComponents/itemTriggers";
 
 import "./procedural/ws_proc_points";
 
-// beam functions
-import "./beam_functions/beam";
-import "./beam_functions/beam_visualizer";
-import "./beam_functions/beam_ground_clusters";
-
 // world mechanics
 import "./world_mechanics/storm_related_scripts";
 import "./world_mechanics/music_themes";
 import "./world_mechanics/worldTweaks";
 
-
 // split systems
 import "./clusters/index";
+import "./storm_head/index";
 import "./falling_block/startFalling";
 import "./ticking/WitherStormTick_modular";
 import "./ticking/CommandedWitherTick";
@@ -36,7 +31,6 @@ import "./ticking/CommandedWitherTick";
 import "./commands/registry";
 import "./systems/vortexDissolve";
 import "./systems/skybox";
-import "./systems/distant_head";
 import "./systems/severedOrbit";
 import "./systems/tentacleattacks";
 import "./systems/formidibomb";
@@ -58,7 +52,6 @@ import { fixStormDistance } from "./respawn"
 import { system, world } from "@minecraft/server";
 import { overworld as getOverworld } from "./core/world.js";
 
-
 const TICK_MS = 50, THRESHOLD_MS = 20, BAD_TICKS = 2, COOLDOWN_TICKS = 1120;
 const CMD = "function lag";
 
@@ -74,8 +67,6 @@ system.runInterval(async () => {
   streak = 0; cd = COOLDOWN_TICKS;
   try { await getOverworld()?.runCommandAsync(CMD); } catch { }
 }, 1);
-
-
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
@@ -94,7 +85,6 @@ system.afterEvents.scriptEventReceive.subscribe(({sourceEntity, id})=> {
   fixStormDistance(sourceEntity, sourceEntity.dimension, true);
 })
 
-
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
 // Refactored: uses system.runJob() generator pattern (same as Gaia Dimension / Twilight Forest)
 // See src/systems/endertownGenerator.js for the implementation.
@@ -106,4 +96,3 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
   const ow = getOverworld();
   if (ow) tryGenerateEndertown(ow);
 });
-
