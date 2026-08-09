@@ -1,6 +1,9 @@
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, system } from "@minecraft/server";
 import type { Entity, Player } from "@minecraft/server";
 import { cache } from "../clusters/cache";
+import { SPAWN_CONFIG } from "../clusters/clusterConfig";
+import { summonStormGluedCluster } from "../clusters/floatingChunks";
+import { findNearestAxisSurface } from "../clusters/surfaceProximity";
 import { normalizeMany, sourcePlayer } from "../systems/commandHelpers.js";
 import { getBeamForceMode, setBeamForceMode } from "../storm_head/availability";
 import { releaseBeamLocksForSource } from "../storm_head/beamController";
@@ -13,7 +16,7 @@ import { resetStormHeadRuntimeError } from "../storm_head/runtime";
 import { collectBeamSources, currentHeads } from "../storm_head/source";
 
 const ACTION_ENUM="decayed:stormsystem_action";
-const ACTIONS=["status","root","debug","headmode","target","beam","clusters","reset"];
+const ACTIONS=["status","root","debug","headmode","target","beam","clusters","bodyclusters","reset"];
 const success=(message:string)=>({status:CustomCommandStatus.Success,message});
 const failure=(message:string)=>({status:CustomCommandStatus.Failure,message});
 const distanceSq=(a:{x:number;y:number;z:number},b:{x:number;y:number;z:number}):number=>(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2;
@@ -47,6 +50,11 @@ const execute=(origin:unknown,actionRaw:unknown,valueRaw:unknown,targetRaw:unkno
   }
   if(action==="clusters"){
     if(!player)return failure("§cCluster test requires a player origin.");const source=nearest(player,collectBeamSources().map(data=>data.entity));if(!source)return failure("§cNo active beam source found.");const count=summonGroundClusters(source);return success(`§aSpawned ${count} beam cluster(s) from ${source.id.slice(0,8)}.`);
+  }
+  if(action==="bodyclusters"){
+    if(!player)return failure("§cBody cluster test requires a player origin.");const source=nearest(player,cache.vortexSources??[]);if(!source)return failure("§cNo active storm body found in this dimension.");
+    const surface=findNearestAxisSurface(source,SPAWN_CONFIG.surfaceRadius);if(!surface)return failure(`§cBody cluster gate closed: no axis surface within ${SPAWN_CONFIG.surfaceRadius} blocks.`);
+    const queued=summonStormGluedCluster(source);return queued?success(`§aQueued body cluster for ${source.id.slice(0,8)}. Nearest axis surface: ${surface.distance.toFixed(1)} blocks.`):failure(`§cBody cluster was rejected after surface detection (${surface.distance.toFixed(1)} blocks).`);
   }
   if(action==="reset"){
     clearHeadOverrides();for(const source of beamCandidates())releaseBeamLocksForSource(source);resetStormHeadRuntimeError();return success("§aStorm head/beam developer state reset.");
