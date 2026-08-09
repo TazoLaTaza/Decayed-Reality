@@ -1,5 +1,6 @@
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, system } from "@minecraft/server";
 import type { Entity, Player } from "@minecraft/server";
+import { cache } from "../clusters/cache";
 import { normalizeMany, sourcePlayer } from "../systems/commandHelpers.js";
 import { getBeamForceMode, setBeamForceMode } from "../storm_head/availability";
 import { releaseBeamLocksForSource } from "../storm_head/beamController";
@@ -16,8 +17,11 @@ const ACTIONS=["status","root","debug","headmode","target","beam","clusters","re
 const success=(message:string)=>({status:CustomCommandStatus.Success,message});
 const failure=(message:string)=>({status:CustomCommandStatus.Failure,message});
 const distanceSq=(a:{x:number;y:number;z:number},b:{x:number;y:number;z:number}):number=>(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2;
-const nearest=<T extends Entity>(player:Player,entities:T[]):T|undefined=>{let best:T|undefined,bestD=Infinity;for(const entity of entities){if(entity.dimension.id!==player.dimension.id)continue;const d=distanceSq(player.location,entity.location);if(d<bestD){best=entity;bestD=d}}return best};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const nearest=<T extends Entity>(player:Player,entities:T[]):T|undefined=>{let best:T|undefined,bestD=Infinity;for(const entity of entities){if(!valid(entity)||entity.dimension.id!==player.dimension.id)continue;const d=distanceSq(player.location,entity.location);if(d<bestD){best=entity;bestD=d}}return best};
 const reply=(origin:unknown,message:string):void=>{const player=sourcePlayer(origin as never);try{player?.sendMessage(message)}catch{}};
+const beamCandidates=():Entity[]=>{const out:Entity[]=[],seen=new Set<string>();for(const entity of [...currentHeads(),...(cache.commandedWithers??[])])if(valid(entity)&&!seen.has(entity.id)){seen.add(entity.id);out.push(entity)}return out};
+const lookedAt=(player:Player):Entity|undefined=>{try{return player.getEntitiesFromViewDirection({maxDistance:128})?.find(hit=>valid(hit.entity))?.entity}catch{return undefined}};
 
 const execute=(origin:unknown,actionRaw:unknown,valueRaw:unknown,targetRaw:unknown)=>{
   const action=String(actionRaw??"").trim().toLowerCase(),value=String(valueRaw??"").trim().toLowerCase(),player=sourcePlayer(origin as never);
@@ -32,19 +36,20 @@ const execute=(origin:unknown,actionRaw:unknown,valueRaw:unknown,targetRaw:unkno
     const mode=(value||"auto") as HeadMode;if(!["auto","idle","tracking","attack"].includes(mode))return failure("§cMode must be auto, idle, tracking, or attack.");setHeadMode(head,mode);return success(`§aHead ${head.id.slice(0,8)} mode = ${mode}.`);
   }
   if(action==="target"){
-    if(!player)return failure("§cTarget requires a player origin.");const head=nearest(player,currentHeads());if(!head)return failure("§cNo storm head found.");const target=normalizeMany(targetRaw)[0] as Entity|undefined;setHeadTarget(head,target);
+    if(!player)return failure("§cTarget requires a player origin.");const head=nearest(player,currentHeads());if(!head)return failure("§cNo storm head found.");
+    const selected=normalizeMany(targetRaw)[0] as Entity|undefined,target=valid(selected)?selected:lookedAt(player);setHeadTarget(head,target);
     return success(target?`§aHead ${head.id.slice(0,8)} target = ${target.typeId} ${target.id.slice(0,8)}.`:`§aCleared target for head ${head.id.slice(0,8)}.`);
   }
   if(action==="beam"){
-    if(!player)return failure("§cBeam control requires a player origin.");const source=nearest(player,collectBeamSources().map(data=>data.entity));if(!source)return failure("§cNo beam source found.");const mode=value||"auto";
+    if(!player)return failure("§cBeam control requires a player origin.");const source=nearest(player,beamCandidates());if(!source)return failure("§cNo beam source found.");const mode=value||"auto";
     if(mode==="release"){releaseBeamLocksForSource(source);return success(`§aReleased locks for ${source.id.slice(0,8)}.`)}
     if(!["auto","on","off"].includes(mode))return failure("§cBeam mode must be auto, on, off, or release.");setBeamForceMode(source,mode as BeamForceMode);return success(`§aBeam ${source.id.slice(0,8)} = ${getBeamForceMode(source)}.`);
   }
   if(action==="clusters"){
-    if(!player)return failure("§cCluster test requires a player origin.");const source=nearest(player,collectBeamSources().map(data=>data.entity));if(!source)return failure("§cNo beam source found.");const count=summonGroundClusters(source);return success(`§aSpawned ${count} beam cluster(s) from ${source.id.slice(0,8)}.`);
+    if(!player)return failure("§cCluster test requires a player origin.");const source=nearest(player,collectBeamSources().map(data=>data.entity));if(!source)return failure("§cNo active beam source found.");const count=summonGroundClusters(source);return success(`§aSpawned ${count} beam cluster(s) from ${source.id.slice(0,8)}.`);
   }
   if(action==="reset"){
-    clearHeadOverrides();for(const source of collectBeamSources())releaseBeamLocksForSource(source.entity);resetStormHeadRuntimeError();return success("§aStorm head/beam developer state reset.");
+    clearHeadOverrides();for(const source of beamCandidates())releaseBeamLocksForSource(source);resetStormHeadRuntimeError();return success("§aStorm head/beam developer state reset.");
   }
   return failure("§cUnknown stormsystem action.");
 };
