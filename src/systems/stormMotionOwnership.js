@@ -7,6 +7,13 @@ export const STORM_MOTION_OWNER = Object.freeze({
   DYNAMIC: "dynamic",
 });
 
+const MOTION_PRIORITY=Object.freeze({
+  [STORM_MOTION_OWNER.DYNAMIC]:0,
+  [STORM_MOTION_OWNER.COMMANDED]:1,
+  [STORM_MOTION_OWNER.HUNT]:2,
+  [STORM_MOTION_OWNER.SIDE]:3,
+});
+
 const valid = (entity) => {
   try {
     const v = entity?.isValid;
@@ -76,10 +83,19 @@ export const isSideStormBody = (entity) => {
 
 export const isCommandedWitherBody = (entity) => valid(entity) && entity.typeId === "decayed:commanded_wither";
 
+/**
+ * Dedicated movement systems beat generic flight in the same tick. If a lower-priority owner
+ * already moved first, a higher-priority system may still claim afterward and place the final
+ * position; lower-priority systems can never overwrite a dedicated claim later in that tick.
+ */
 export const claimStormMotionOwner = (entity, owner, tick = 0) => {
   if (!valid(entity) || !owner) return false;
   const prev = claims.get(entity);
-  if (prev && prev.tick === tick && prev.owner !== owner) return false;
+  if (prev && prev.tick === tick && prev.owner !== owner) {
+    const previousPriority=MOTION_PRIORITY[prev.owner]??0;
+    const requestedPriority=MOTION_PRIORITY[owner]??0;
+    if(requestedPriority<=previousPriority)return false;
+  }
   claims.set(entity, { owner, tick });
   return true;
 };
