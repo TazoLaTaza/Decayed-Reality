@@ -6,10 +6,10 @@ import { STORM_MOTION_OWNER, claimStormMotionOwner, isSeveredStormBody } from ".
 /**
  * Smooth paired roaming for the two severed Wither Storm bodies.
  *
- * The severeds now circle the central Storm in opposite directions while remaining in distinct
+ * The severeds circle the central Storm in opposite directions while remaining in distinct
  * radial/vertical lanes. Their shared formation changes radius, height and speed very slowly,
- * while each body has its own damped velocity and rotation. The lanes prevent the opposite
- * orbits from repeatedly crossing through the exact same space.
+ * while each body has its own damped velocity and heavily damped rotation. The lanes prevent
+ * the opposite orbits from repeatedly crossing through the exact same space.
  */
 const TICK_INTERVAL=1;
 const MAX_RADIUS=230;
@@ -43,10 +43,16 @@ const RETURN_ACCEL=0.075;
 const CENTER_FOLLOW=0.92;
 const MAX_CENTER_CARRY=1.05;
 
-const MAX_YAW_STEP=2.25;
-const MAX_PITCH_STEP=1.05;
-const ROTATION_SMOOTH=0.078;
-const MAX_PITCH=25;
+// Rotation deliberately lags behind movement. Direction is filtered first, then angular velocity accelerates toward it.
+const LOOK_VECTOR_SMOOTH=0.022;
+const YAW_RESPONSE=0.018;
+const PITCH_RESPONSE=0.015;
+const YAW_VELOCITY_SMOOTH=0.055;
+const PITCH_VELOCITY_SMOOTH=0.045;
+const MAX_YAW_SPEED=0.58;
+const MAX_PITCH_SPEED=0.26;
+const ROTATION_DEADBAND=0.12;
+const MAX_PITCH=23;
 const TAU=Math.PI*2;
 const RAD_TO_DEG=180/Math.PI;
 
@@ -73,8 +79,11 @@ interface SeveredState{
   orbitAngle:number;
   orbitInitialized:boolean;
   velocity:Vector3;
+  lookVector:Vector3;
   yaw:number;
   pitch:number;
+  yawVelocity:number;
+  pitchVelocity:number;
   wobbleA:number;
   wobbleB:number;
   lastSeenTick:number;
@@ -128,6 +137,11 @@ const laneOf=(entity:Entity):1|-1=>{
   return(hash(entity.id)&1)?1:-1;
 };
 
+const lookFromRotation=(yaw:number,pitch:number):Vector3=>{
+  const yr=yaw/ RAD_TO_DEG,pr=pitch/RAD_TO_DEG,cp=Math.cos(pr);
+  return{x:-Math.sin(yr)*cp,y:-Math.sin(pr),z:Math.cos(yr)*cp};
+};
+
 const stateFor=(entity:Entity,tick:number):SeveredState=>{
   let state=states.get(entity.id);
   if(state){state.lastSeenTick=tick;return state}
@@ -141,8 +155,11 @@ const stateFor=(entity:Entity,tick:number):SeveredState=>{
     orbitAngle:0,
     orbitInitialized:false,
     velocity:{x:0,y:0,z:0},
+    lookVector:lookFromRotation(yaw,pitch),
     yaw,
     pitch,
+    yawVelocity:0,
+    pitchVelocity:0,
     wobbleA:first*TAU,
     wobbleB:((seed>>>8)&0xffff)/0xffff*TAU,
     lastSeenTick:tick
@@ -274,6 +291,13 @@ const limitVector=(v:Vector3,max:number):Vector3=>{
   return{x:v.x*scale,y:v.y*scale,z:v.z*scale};
 };
 
+const normalize=(v:Vector3):Vector3=>{
+  const length=Math.hypot(v.x,v.y,v.z);
+  if(length<0.0001)return{x:0,y:0,z:1};
+  const scale=1/length;
+  return{x:v.x*scale,y:v.y*scale,z:v.z*scale};
+};
+
 const normalizeTo=(from:Vector3,to:Vector3,length:number):Vector3=>{
   const x=to.x-from.x,y=to.y-from.y,z=to.z-from.z,d=Math.hypot(x,y,z);
   if(d<0.0001)return{x:0,y:0,z:0};
@@ -296,8 +320,40 @@ const separationVelocity=(entity:Entity,location:Vector3,peers:Entity[]):Vector3
 };
 
 const wrapDelta=(from:number,to:number):number=>((to-from+540)%360)-180;
-const smoothAngle=(current:number,target:number,smoothing:number,maxStep:number):number=>current+clamp(wrapDelta(current,target)*smoothing,-maxStep,maxStep);
-const smoothLinear=(current:number,target:number,smoothing:number,maxStep:number):number=>current+clamp((target-current)*smoothing,-maxStep,maxStep);
+
+/**
+ * Filters the movement direction itself before converting it to yaw/pitch. This prevents a
+ * return correction, separation impulse, or target adjustment from instantly changing facing.
+ */
+const updateRotation=(state:SeveredState,target:Vector3,next:Vector3):void=>{
+  let raw={x:state.velocity.x,y:state.velocity.y,z:state.velocity.z};
+  if(Math.hypot(raw.x,raw.y,raw.z)<0.025)raw={x:target.x-next.x,y:target.y-next.y,z:target.z-next.z};
+  const wantedLook=normalize(raw);
+
+  state.lookVector=normalize({
+    x:lerp(state.lookVector.x,wantedLook.x,LOOK_VECTOR_SMOOTH),
+    y:lerp(state.lookVector.y,wantedLook.y,LOOK_VECTOR_SMOOTH),
+    z:lerp(state.lookVector.z,wantedLook.z,LOOK_VECTOR_SMOOTH)
+  });
+
+  const horizontal=Math.hypot(state.lookVector.x,state.lookVector.z);
+  if(horizontal<0.001)return;
+
+  const wantedYaw=Math.atan2(-state.lookVector.x,state.lookVector.z)*RAD_TO_DEG;
+  const wantedPitch=clamp(-Math.atan2(state.lookVector.y,horizontal)*RAD_TO_DEG,-MAX_PITCH,MAX_PITCH);
+  const yawError=wrapDelta(state.yaw,wantedYaw),pitchError=wantedPitch-state.pitch;
+
+  const wantedYawVelocity=Math.abs(yawError)<=ROTATION_DEADBAND?0:clamp(yawError*YAW_RESPONSE,-MAX_YAW_SPEED,MAX_YAW_SPEED);
+  const wantedPitchVelocity=Math.abs(pitchError)<=ROTATION_DEADBAND?0:clamp(pitchError*PITCH_RESPONSE,-MAX_PITCH_SPEED,MAX_PITCH_SPEED);
+
+  state.yawVelocity=lerp(state.yawVelocity,wantedYawVelocity,YAW_VELOCITY_SMOOTH);
+  state.pitchVelocity=lerp(state.pitchVelocity,wantedPitchVelocity,PITCH_VELOCITY_SMOOTH);
+  if(Math.abs(yawError)<=ROTATION_DEADBAND)state.yawVelocity*=0.86;
+  if(Math.abs(pitchError)<=ROTATION_DEADBAND)state.pitchVelocity*=0.84;
+
+  state.yaw+=state.yawVelocity;
+  state.pitch=clamp(state.pitch+state.pitchVelocity,-MAX_PITCH,MAX_PITCH);
+};
 
 /** Emergency-only radius clamp; normal returning begins 25 blocks earlier and should prevent visible snapping. */
 const clampToRadius=(position:Vector3,center:Vector3,state:SeveredState):Vector3=>{
@@ -363,16 +419,7 @@ const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:En
     z:location.z+state.velocity.z
   },center,state);
 
-  // Rotation follows the damped travel vector, so turning around opposite arcs stays gradual.
-  let lookX=state.velocity.x,lookY=state.velocity.y,lookZ=state.velocity.z;
-  if(Math.hypot(lookX,lookY,lookZ)<0.025){lookX=target.x-next.x;lookY=target.y-next.y;lookZ=target.z-next.z}
-  const horizontal=Math.hypot(lookX,lookZ);
-  if(horizontal>0.001){
-    const wantedYaw=Math.atan2(-lookX,lookZ)*RAD_TO_DEG;
-    const wantedPitch=clamp(-Math.atan2(lookY,horizontal)*RAD_TO_DEG,-MAX_PITCH,MAX_PITCH);
-    state.yaw=smoothAngle(state.yaw,wantedYaw,ROTATION_SMOOTH,MAX_YAW_STEP);
-    state.pitch=smoothLinear(state.pitch,wantedPitch,ROTATION_SMOOTH,MAX_PITCH_STEP);
-  }
+  updateRotation(state,target,next);
 
   try{
     entity.teleport(next,{
