@@ -64,7 +64,15 @@ export const isMainStormBody = (entity) => {
   return true;
 };
 
-export const isSideStormBody = (entity) => isSeveredStormBody(entity);
+/** Only awakened severed bodies participate in active movement; play-dead pieces stay still. */
+export const isSideStormBody = (entity) => {
+  if (!isSeveredStormBody(entity)) return false;
+  if (propertyString(entity, "decayed:storm_cycles") === "severed") return true;
+  const phase = propertyString(entity, "decayed:storm_phases");
+  const skin = componentNumber(entity, "minecraft:skin_id");
+  const variant = componentNumber(entity, "minecraft:variant");
+  return skin === 3 && (variant === 14 || variant === 15) && (phase === "severed_left" || phase === "severed_right");
+};
 
 export const isCommandedWitherBody = (entity) => valid(entity) && entity.typeId === "decayed:commanded_wither";
 
