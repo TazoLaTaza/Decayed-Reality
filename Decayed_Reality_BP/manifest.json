@@ -50,7 +50,7 @@
 		{
 			"type": "script",
 			"uuid": "39c11c86-6592-40fa-a5c2-96ae5d34a713",
-			"entry": "scripts/main.js",
+			"entry": "scripts/runtime.js",
 			"version": [
 				2,
 				5,
@@ -68,7 +68,6 @@
 				2,
 				5,
 				0
-			]
 		},
 		{
 			"module_name": "@minecraft/server",
