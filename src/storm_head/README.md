@@ -34,6 +34,14 @@ Targets are owned by one source at a time. Beam geometry is the Decayed Reality 
 - clusters: shrinking longitudinal `beamT` on the live ray, then bounded alignment to `origin + direction * beamT`.
 - beam-created clusters use the canonical `createClusterFromBlock` lifecycle.
 
+## Terrain cluster generation
+
+Direct storm-body cluster groups are enabled only while the owning storm has a solid, non-liquid surface within 40 blocks on one of the six world axes (`±X`, `±Y`, `±Z`). Their terrain anchors are also constrained to a true 40-block radius around the storm, and queued body jobs are cancelled if the storm leaves that radius before extraction completes.
+
+Beam terrain extraction uses the same 40-block owning-storm boundary. A head may keep a longer tractor-beam targeting range, but it cannot use that range to create terrain clusters outside the local storm surface zone.
+
+Nearby beam extraction is weighted more heavily than body extraction by raising each beam burst from a base budget of 4 clusters to `4 × 1.5 = 6` clusters. The 1.5 multiplier is explicit in `GROUND_BEAM_CFG` so this tuning can be changed independently from the normal beam physics.
+
 ## Developer controls
 
 `/decayed:stormsystem status`
@@ -68,4 +76,4 @@ External dedicated-server tooling can bridge these route objects or ScriptEvents
 
 ## Runtime validation
 
-The system is intended to remain a draft until tested inside Bedrock. Validate at minimum: idle/tracking/attack transitions, pre-lock acquisition, beam disable/re-enable, multiple competing beam sources, player manual escape, beam-created cluster pickup/absorption, severed head binding, phase4 -> phase5 -> devour seat changes, and `stormsystem status` after sustained combat.
+The system is intended to remain a draft until tested inside Bedrock. Validate at minimum: idle/tracking/attack transitions, pre-lock acquisition, beam disable/re-enable, multiple competing beam sources, player manual escape, beam-created cluster pickup/absorption, direct body cluster suppression above/beyond 40 blocks, six-axis surface detection, the 6-cluster beam burst near terrain, severed head binding, phase4 -> phase5 -> devour seat changes, and `stormsystem status` after sustained combat.
