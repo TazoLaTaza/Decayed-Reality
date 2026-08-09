@@ -48,7 +48,7 @@ export const SPAWN_CONFIG={
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
   body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:4,singles:3,radius:5,minMembers:8,maxMembers:22},
-  beam:{radius:4,minMembers:6,maxMembers:14}
+  beam:{radius:4,minMembers:2,maxMembers:8}
 } as const;
 
 export const LIFECYCLE_CONFIG={
@@ -132,13 +132,13 @@ const defaults:ClusterPullConfig={
   verticalMaxUp:0.18,
   verticalMaxDown:-0.12,
   verticalSmoothing:0.2,
-  verticalDeadband:0.55,
+  verticalDeadband:0.35,
   verticalMaxAcceleration:0.06,
-  directRadius:6,
-  directPullHeight:4,
+  directRadius:4,
+  directPullHeight:3,
   directPullSpeed:1.5,
-  directPullDamping:0.16,
-  velocityDamping:0.18,
+  directPullDamping:0.06,
+  velocityDamping:0.07,
   avoidLookahead:2,
   avoidLift:0.06,
   avoidSteer:0.16,

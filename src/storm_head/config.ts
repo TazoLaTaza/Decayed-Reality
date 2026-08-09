@@ -59,7 +59,7 @@ export const BEAM_CFG={
   commandedEndRadius:5.5,
   releaseRadiusScale:1.35,
   lockGraceTicks:10,
-  entitySpeed:0.30,
+  entitySpeed:0.40,
   entityNearSpeed:0.18,
   entityNearDistance:4,
   entityMaxImpulse:0.30,
@@ -77,7 +77,7 @@ export const BEAM_CFG={
   sourceFollowMaxImpulse:0.035,
   clusterSpring:0.12,
   clusterDamping:0.55,
-  clusterMaxImpulse:0.18,
+  clusterMaxImpulse:0.24,
   clusterBeamShrinkFar:0.34,
   clusterBeamShrinkNear:0.82,
   clusterNearDistance:42,
@@ -117,7 +117,7 @@ export const GROUND_BEAM_CFG={
   maxDistance:196,
   radius:3,
   baseClusters:4,
-  outputMultiplier:1.5,
+  outputMultiplier:1,
   surfaceScan:4
 } as const;
 
