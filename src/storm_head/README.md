@@ -1,0 +1,65 @@
+# Decayed Reality v2.5 — Storm Head / Tractor Beam Runtime
+
+This folder is the single runtime owner for Wither Storm head motion and tractor beams.
+
+## Tick order
+
+`availability -> heads -> beam -> ground clusters -> debug`
+
+Head transforms resolve before beam origin/direction are sampled. This removes the one-tick transform mismatch that occurs when the beam follows an older head pose.
+
+## Head modes
+
+- `idle`: slow deterministic roaming around the shared carrier yaw.
+- `tracking`: structures, fireworks, or a developer target.
+- `attack`: the nearest entity currently owned by that head's tractor beam.
+- `auto`: attack > tracking > idle.
+
+All modes reuse one persistent rotation state, so changing modes does not snap the head.
+
+## Movement model
+
+The storm body's translation is carried directly into the head state. Relative seat rotation uses a slow half-life filter and the residual seat position uses a smaller half-life filter. Position and look both use the same smoothed carrier frame.
+
+This intentionally keeps CWSMBP's slow target tracking (`~0.04` equivalent for normal targets) without copying its direct head-position teleport behavior blindly.
+
+## Beam model
+
+Targets are owned by one source at a time. Beam geometry is the Decayed Reality widening cone, but lock ownership and pulling follow the live head every tick.
+
+- normal entities: bounded velocity-feedback pull; no `sourceDelta * 0.9` feed-forward.
+- players: spring/damping controller plus manual escape.
+- clusters: shrinking longitudinal `beamT` on the live ray, then bounded alignment to `origin + direction * beamT`.
+- beam-created clusters use the canonical `createClusterFromBlock` lifecycle.
+
+## Developer controls
+
+`/decayed:stormsystem status`
+
+`/decayed:stormsystem root`
+
+`/decayed:stormsystem debug on|off`
+
+`/decayed:stormsystem headmode auto|idle|tracking|attack`
+
+`/decayed:stormsystem target <entity>`
+
+`/decayed:stormsystem beam auto|on|off|release`
+
+`/decayed:stormsystem clusters`
+
+`/decayed:stormsystem reset`
+
+## Health endpoints
+
+Bedrock Script API does not host an HTTP server, so `/` and `/health` are exposed as in-process route adapters via `getStormSystemRoute()` and as ScriptEvent health checks:
+
+`scriptevent decayed:storm_system health`
+
+`scriptevent decayed:storm_system root`
+
+A dedicated alias also exists:
+
+`scriptevent decayed:storm_system_health health`
+
+External dedicated-server tooling can bridge these route objects or ScriptEvents to HTTP if required without putting an HTTP listener inside gameplay code.
