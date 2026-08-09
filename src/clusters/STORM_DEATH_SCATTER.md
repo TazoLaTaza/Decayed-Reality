@@ -4,44 +4,56 @@
 
 The `Main-Development` CWSBP implementation is split between `BP/src/entities/WitherStorm.ts` and `BP/src/entities/BlockCluster.ts`.
 
-CWSBP does not calculate the debris flight inside the storm controller itself. Instead:
+CWSBP separates debris emission from debris motion:
 
-1. While the Wither Storm is in its death state, `WitherStorm.ts` rolls `Math.random() < 0.4` and spawns a `witherstormmod:falling_block` root. The death path also gives that spawn a 40% chance to use its `big_cluster` event.
-2. While the storm is Playing Dead and still descending above the ground threshold, the same controller rolls `Math.random() < 0.3` and spawns a normal `falling_block` root.
-3. `BlockCluster.ts` listens for those spawned falling blocks. For the wither-themed variants it chooses a tainted block payload and calls `applyImpulse()` with independently randomized X/Z values and a positive Y value. The normal horizontal range is approximately `-8..8`, the reduced late-stage range is `-6.5..6.5`, and Y is `1..2`.
-4. The result is not a targeted projectile. Each root receives an independent randomized launch vector, so repeated spawns naturally fill all directions around the dying/falling body.
+1. During the storm death state, `WitherStorm.ts` rolls `Math.random() < 0.4` and emits one temporary falling-block root. A death root also has a 40% chance to use the larger `big_cluster` event.
+2. While the storm is Playing Dead and descending above its landing threshold, the controller rolls `Math.random() < 0.3` and emits a normal falling-block root.
+3. `BlockCluster.ts` assigns the visible wither/tainted payload and launches each root with independent X/Z impulse plus positive Y impulse.
+4. Normal horizontal impulse is approximately `-8..8`; the reduced late-stage/Devour-style range is `-6.5..6.5`; Y is `1..2`.
 
-The CWSBP temporary `falling_block` entity is implementation-specific and is intentionally not copied into Decayed Reality.
+Because X and Z are independently randomized, repeated roots naturally scatter around the entire body rather than following one target direction.
 
-## Decayed Reality adaptation
+## Decayed Reality mapping
 
-`src/clusters/stormDeathScatter.ts` recreates the same emitter/scatter model using only the existing `decayed:cluster` framework.
+`src/clusters/stormDeathScatter.ts` recreates that emitter/scatter model with the existing `decayed:cluster` system only. No new debris entity definition is introduced.
 
-### Triggering
+### Body identity and triggers
 
-- Play Dead is detected from the real `minecraft:ender_dragon` main body changing to `minecraft:skin_id = 2`.
-- Play Dead emission uses the CWSBP 30% per-tick roll and stops once the body reaches the equivalent ~8-block downward terrain threshold. A bounded maximum transition window prevents an already-landed dormant storm from producing debris forever.
-- Final death uses `world.afterEvents.entityDie` for the real `main_wither_storm` dragon and starts a detached death emitter at its last body position. This lets the CWS-style debris shower continue after Bedrock invalidates/removes the dead dragon entity.
-- Skin-10 storm heads are explicitly rejected as body identities.
+Only the real composite body is accepted:
 
-### Cluster payload
+- entity type: `minecraft:ender_dragon`
+- family: `main_wither_storm`
+- skin 10 heads are rejected
 
-Every spawned root is `decayed:cluster` through `createDisplayEntity()`. The wither-themed palette reuses blocks already shipped by Decayed Reality:
+Play Dead is detected from skin `2`. The system also listens to `world.afterEvents.dataDrivenEntityTrigger`, so data-driven Play Dead/death events can start the emitter directly instead of relying only on a cached skin transition.
 
-- `decayed:wither_storm_death_block1`
-- `decayed:wither_storm_death_block2`
-- `decayed:wither_storm_death_block3`
-- `decayed:wither_storm_death_block4`
-- `decayed:witherstorm_flesh_black`
-- `decayed:witherstorm_flesh_dark_purple`
-- `decayed:withered_dust_block`
-- `decayed:withered_bone_block`
+Final death has two entry paths:
 
-No new debris/falling-block entity is created.
+- the entity definition's `decayed:death` data-driven event
+- `world.afterEvents.entityDie` as a fallback
+
+The last known body dimension/location/skin is retained so the death shower can continue after the dragon becomes invalid.
+
+### Visible payload
+
+The first implementation used several legacy names that were not reliable live block definitions for the held-item cluster renderer. The palette now uses actual Decayed block identifiers:
+
+- `decayed:storm_flesh_a`
+- `decayed:storm_flesh_b`
+- `decayed:storm_flesh_c`
+- `decayed:storm_flesh_d`
+- `decayed:storm_flesh_e`
+- `decayed:storm_flesh_f`
+- `decayed:storm_flesh_g`
+- `decayed:burned_storm_flesh`
+- `decayed:bleeding_storm_flesh`
+- `decayed:hardened_storm_flesh`
+
+Every root/member is created through `createDisplayEntity()` in the TypeScript implementation, so stored block data, held-item rendering, cluster tags, and lifecycle metadata remain consistent with the rest of the cluster framework.
 
 ### Directional scattering
 
-The launch vector deliberately preserves CWSBP's component-style randomization rather than aiming at a target:
+The launch vector intentionally preserves CWSBP's component-style randomization:
 
 - X: random `-horizontalImpulse..horizontalImpulse`
 - Z: random `-horizontalImpulse..horizontalImpulse`
@@ -49,63 +61,64 @@ The launch vector deliberately preserves CWSBP's component-style randomization r
 - normal body horizontal impulse: `8`
 - Devour-style body horizontal impulse: `6.5`
 
-A very small horizontal result is rerolled into a random radial vector so a generated Decayed cluster never appears stationary at the body center. This is the only intentional correction to the CWS random-vector behavior.
+A near-zero horizontal result is converted to a random radial direction so a generated cluster never appears stationary inside the body.
 
 ### Big clusters / glued groups
 
-CWSBP's death path has a 40% `big_cluster` roll. Decayed maps that directly onto its existing glued-group system:
+CWSBP's 40% `big_cluster` death roll maps onto the existing Decayed rigid hierarchy:
 
-1. Create one `decayed:cluster` leader.
-2. Create 2–5 additional `decayed:cluster` members from the same wither-themed palette.
-3. Attach them to the leader with `registerGluedChild()` and integer offsets.
-4. Apply the launch impulse only to the leader.
-5. Existing `syncGluedChildren()` logic keeps the group rigid during flight/fall.
+1. create one `decayed:cluster` leader
+2. create additional `decayed:cluster` members
+3. attach them with the existing leader/child offset metadata (`registerGluedChild()` in TypeScript)
+4. apply physics only to the leader
+5. allow normal cluster hierarchy recovery/synchronization to keep the group rigid
 
-This avoids separate physics controllers for every block and keeps group ownership identical to beam/body-created glued clusters.
+No separate big-cluster entity exists.
 
 ### Lifecycle handoff
 
-Fresh scatter clusters begin with the normal Decayed delayed/pullable state, preventing the active vortex system from immediately undoing the outward launch. After a short scatter delay, `markClusterActivated()` + `beginClusterFall()` hand the root to the existing cluster lifecycle.
+The scatter system owns only the initial launch. After the ejection window, the normal cluster framework remains authoritative for pullability, falling, child synchronization, terrain contact, restoration, and cleanup.
 
-From that point the normal system handles:
+Play Dead skin 2 is not an active body-vortex source, and a dead body no longer exists as a vortex source, so scatter debris is not immediately sucked back into the source that emitted it.
 
-- downward acceleration,
-- horizontal damping,
-- glued-child synchronization,
-- terrain contact,
-- whole-group placement/restoration,
-- entity cleanup.
+## Packaged-runtime bridge
 
-This is important: the scatter system only owns the initial ejection. It does not duplicate Decayed's cluster falling, placement, or hierarchy code.
+The Bedrock manifest executes `Decayed_Reality_BP/scripts/main.js`, which is the generated esbuild artifact. The initial scatter implementation was added to `src/` after that generated bundle had last been rebuilt, so the checked-in pack could not execute the new module at all.
 
-## Tuning
+To make the feature work immediately on the branch without hand-editing the large minified bundle:
 
-The CWS parity values are centralized in `STORM_DEATH_SCATTER_CONFIG` inside `stormDeathScatter.ts`:
+- manifest entry is now `scripts/runtime.js`
+- `scripts/runtime.js` imports the existing generated `main.js`
+- it then imports `scripts/stormDeathScatter.runtime.js`
+- the runtime adapter uses the same `decayed:cluster` entity, block-data dynamic properties, managed/group tags, and launch rules
+- both the TypeScript implementation and runtime adapter share the global guard `__decayedStormDeathScatterV25`
 
-- `playDeadChance`
-- `deathChance`
-- `deathGroupChance`
-- `playDeadMaxTicks`
-- `deathBurstTicks`
-- `playDeadMinGroundDistance`
-- `spawnSpread`
-- `horizontalImpulse`
-- `devourHorizontalImpulse`
-- `verticalImpulseMin` / `verticalImpulseMax`
-- `settleDelayTicks`
-- `groupMinMembers` / `groupMaxMembers`
-- `maxLiveEmitters`
+After a normal `npm run build`, `src/clusters/stormDeathScatter.ts` becomes part of generated `main.js`. Since `main.js` is imported first, the TypeScript system takes the guard and the compatibility runtime adapter becomes a no-op. This prevents duplicate emitters while keeping the checked-in branch runnable before a local rebuild.
 
-The emitter is started by `src/clusters/index.ts` alongside the cache, lifecycle, pull, darkness, and terrain-cluster subsystems.
+## CWS parity tuning
 
-## Runtime checks
+`STORM_DEATH_SCATTER_CONFIG` keeps the main CWS-derived values together:
 
-Because the repository currently has no successful TypeScript/Bedrock CI result for this feature branch, validate these cases in-game before merge:
+- `playDeadChance = 0.30`
+- `deathChance = 0.40`
+- `deathGroupChance = 0.40`
+- `playDeadMinGroundDistance = 8`
+- `horizontalImpulse = 8`
+- `devourHorizontalImpulse = 6.5`
+- `verticalImpulseMin = 1`
+- `verticalImpulseMax = 2`
 
-1. Transition a skin-1 or skin-3 main dragon into Play Dead and confirm many wither-themed clusters eject in randomized directions while it descends.
-2. Confirm Play Dead scattering stops near the ground instead of continuing throughout the full dormant state.
-3. Kill a main storm dragon and confirm the 40%-per-tick death shower continues from the last body position.
-4. Confirm some death roots are glued multi-block groups and move as one rigid object.
-5. Confirm scatter debris is not instantly pulled back toward the Play Dead/dead storm.
-6. Confirm the ejected clusters eventually enter the existing fall/restoration lifecycle.
-7. Confirm killing a skin-10 head does not trigger a body death scatter.
+The Decayed-specific bounded emitter durations and group-member limits are also centralized there.
+
+## Runtime validation
+
+Before merge, verify in Bedrock:
+
+1. Pack startup logs `[StormDeathScatter] packaged runtime bridge active` when using the current checked-in generated bundle.
+2. Transition the main dragon to Play Dead skin 2 while it is more than ~8 blocks above terrain; visible flesh clusters should begin scattering immediately over the descent window.
+3. Confirm Play Dead scattering stops near the landing threshold.
+4. Kill the main storm body; the death shower should continue from its last position after removal.
+5. Confirm some death roots are multi-block glued formations.
+6. Confirm every visible payload is one of the real `storm_flesh_*`/flesh variants rather than an invisible held item.
+7. Confirm skin-10 heads never start the body scatter.
+8. Run a normal `npm run build`; the generated `main.js` should contain the TypeScript scatter system and the compatibility adapter should remain inactive because of the shared guard.
