@@ -4,43 +4,101 @@ import { cache } from "../clusters/cache.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner, isSeveredStormBody } from "./stormMotionOwnership.js";
 
 /**
- * Free-roaming behaviour for the two severed Wither Storm bodies.
+ * Smooth paired roaming for the two severed Wither Storm bodies.
  *
- * The previous implementation depended on s_l2/s_r2/direction helper entities and only
- * oscillated a few blocks around those helpers. This version follows the actual central
- * Storm body and lets each severed piece independently investigate an orbital volume.
+ * The severeds circle the central Storm in opposite directions while remaining in distinct
+ * radial/vertical lanes. Their shared formation changes radius, height and speed very slowly,
+ * while each body has its own damped velocity and heavily damped rotation. The lanes prevent
+ * the opposite orbits from repeatedly crossing through the exact same space.
  */
 const TICK_INTERVAL=1;
 const MAX_RADIUS=230;
 const SOFT_RADIUS=205;
-const MIN_ROAM_RADIUS=58;
-const MAX_ROAM_RADIUS=190;
-const MAX_HEIGHT_OFFSET=64;
-const MIN_HEIGHT_OFFSET=-34;
-const TARGET_MIN_TICKS=70;
-const TARGET_MAX_TICKS=190;
-const NORMAL_SPEED_MIN=0.72;
-const NORMAL_SPEED_MAX=1.35;
-const RETURN_SPEED=2.35;
-const TARGET_REACHED=13;
-const CENTER_FOLLOW_BIAS=0.35;
+const SAFE_RETURN_RADIUS=148;
+
+const FORMATION_RADIUS_MIN=104;
+const FORMATION_RADIUS_MAX=158;
+const FORMATION_HEIGHT_MIN=-8;
+const FORMATION_HEIGHT_MAX=30;
+const FORMATION_TARGET_MIN_TICKS=240;
+const FORMATION_TARGET_MAX_TICKS=460;
+const FORMATION_RADIUS_SMOOTH=0.0065;
+const FORMATION_HEIGHT_SMOOTH=0.0055;
+const FORMATION_SPEED_SMOOTH=0.01;
+const ANGULAR_SPEED_MIN=0.00115;
+const ANGULAR_SPEED_MAX=0.0023;
+
+// Opposite directions use different concentric/vertical lanes so matching azimuths do not mean collisions.
+const LANE_RADIUS_OFFSET=30;
+const LANE_HEIGHT_OFFSET=10;
+const LANE_SPEED_ASYMMETRY=0.07;
+const SEPARATION_RADIUS=88;
+const SEPARATION_STRENGTH=0.13;
+
+const NORMAL_SPEED_MIN=0.18;
+const NORMAL_SPEED_MAX=0.48;
+const RETURN_SPEED=0.64;
+const MOVE_ACCEL=0.042;
+const RETURN_ACCEL=0.075;
+const CENTER_FOLLOW=0.92;
+const MAX_CENTER_CARRY=1.05;
+
+// Rotation deliberately lags behind movement. Direction is filtered first, then angular velocity accelerates toward it.
+const LOOK_VECTOR_SMOOTH=0.022;
+const YAW_RESPONSE=0.018;
+const PITCH_RESPONSE=0.015;
+const YAW_VELOCITY_SMOOTH=0.055;
+const PITCH_VELOCITY_SMOOTH=0.045;
+const MAX_YAW_SPEED=0.58;
+const MAX_PITCH_SPEED=0.26;
+const ROTATION_DEADBAND=0.12;
+const MAX_PITCH=23;
 const TAU=Math.PI*2;
+const RAD_TO_DEG=180/Math.PI;
+
+interface FormationState{
+  seed:number;
+  phaseBase:number;
+  radius:number;
+  targetRadius:number;
+  height:number;
+  targetHeight:number;
+  angularSpeed:number;
+  targetAngularSpeed:number;
+  nextRetargetTick:number;
+  lastCenter?:Vector3;
+  centerDelta:Vector3;
+  lastUpdateTick:number;
+  lastSeenTick:number;
+}
 
 interface SeveredState{
   seed:number;
-  angle:number;
-  radius:number;
-  height:number;
+  lane:1|-1;
   orbitDirection:1|-1;
-  speed:number;
-  nextTargetTick:number;
+  orbitAngle:number;
+  orbitInitialized:boolean;
+  velocity:Vector3;
+  lookVector:Vector3;
+  yaw:number;
+  pitch:number;
+  yawVelocity:number;
+  pitchVelocity:number;
   wobbleA:number;
   wobbleB:number;
-  lastCenter?:Vector3;
+  lastSeenTick:number;
 }
 
-const states=new WeakMap<Entity,SeveredState>();
+interface AnchorGroup{
+  anchor:Entity;
+  severeds:Entity[];
+}
+
+const formations=new Map<string,FormationState>();
+const states=new Map<string,SeveredState>();
 const clamp=(value:number,min:number,max:number):number=>value<min?min:value>max?max:value;
+const lerp=(a:number,b:number,t:number):number=>a+(b-a)*t;
+const smoothstep=(a:number,b:number,v:number):number=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 const distance=(a:Vector3,b:Vector3):number=>Math.sqrt(distSq(a,b));
@@ -57,9 +115,8 @@ const hasFamily=(entity:Entity,family:string):boolean=>{
   try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}
 };
 
-const health=(entity:Entity):number=>{
-  try{return entity.getComponent("minecraft:health")?.currentValue??1}catch{return 1}
-};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??1}catch{return 1}};
 
 const hash=(text:string):number=>{
   let h=2166136261;
@@ -67,30 +124,47 @@ const hash=(text:string):number=>{
   return h>>>0;
 };
 
-const random=(state:SeveredState):number=>{
+const randomFormation=(state:FormationState):number=>{
   state.seed=(Math.imul(state.seed,1664525)+1013904223)>>>0;
   return state.seed/0x100000000;
 };
 
-const makeState=(entity:Entity):SeveredState=>{
-  const seed=hash(entity.id||"severed")||1;
-  const first=seed/0xffffffff;
-  return{
-    seed,
-    angle:first*TAU,
-    radius:95+first*70,
-    height:-8+first*36,
-    orbitDirection:(seed&1)?1:-1,
-    speed:0.9,
-    nextTargetTick:0,
-    wobbleA:first*TAU,
-    wobbleB:((seed>>>8)&0xffff)/0xffff*TAU
-  };
+/** Left and right pieces get permanent opposite lanes and therefore permanent opposite orbit directions. */
+const laneOf=(entity:Entity):1|-1=>{
+  const variant=componentNumber(entity,"minecraft:variant"),phase=propertyString(entity,"decayed:storm_phases");
+  if(variant===14||phase==="severed_left"||hasTag(entity,"s_l"))return -1;
+  if(variant===15||phase==="severed_right"||hasTag(entity,"s_r"))return 1;
+  return(hash(entity.id)&1)?1:-1;
 };
 
-const stateFor=(entity:Entity):SeveredState=>{
-  let state=states.get(entity);
-  if(!state){state=makeState(entity);states.set(entity,state)}
+const lookFromRotation=(yaw:number,pitch:number):Vector3=>{
+  const yr=yaw/ RAD_TO_DEG,pr=pitch/RAD_TO_DEG,cp=Math.cos(pr);
+  return{x:-Math.sin(yr)*cp,y:-Math.sin(pr),z:Math.cos(yr)*cp};
+};
+
+const stateFor=(entity:Entity,tick:number):SeveredState=>{
+  let state=states.get(entity.id);
+  if(state){state.lastSeenTick=tick;return state}
+  const seed=hash(entity.id||"severed")||1,first=seed/0xffffffff,lane=laneOf(entity);
+  let yaw=0,pitch=0;
+  try{const rotation=entity.getRotation();yaw=rotation.y;pitch=rotation.x}catch{}
+  state={
+    seed,
+    lane,
+    orbitDirection:lane,
+    orbitAngle:0,
+    orbitInitialized:false,
+    velocity:{x:0,y:0,z:0},
+    lookVector:lookFromRotation(yaw,pitch),
+    yaw,
+    pitch,
+    yawVelocity:0,
+    pitchVelocity:0,
+    wobbleA:first*TAU,
+    wobbleB:((seed>>>8)&0xffff)/0xffff*TAU,
+    lastSeenTick:tick
+  };
+  states.set(entity.id,state);
   return state;
 };
 
@@ -99,13 +173,12 @@ const activeSevered=(entity:Entity):boolean=>{
   if(!isSeveredStormBody(entity)||componentNumber(entity,"minecraft:skin_id")===10)return false;
   const cycle=propertyString(entity,"decayed:storm_cycles");
   if(cycle==="severed")return true;
-  // Fallback for older worlds/entities whose cycle property did not sync but whose phase did.
   const phase=propertyString(entity,"decayed:storm_phases");
   const skin=componentNumber(entity,"minecraft:skin_id"),variant=componentNumber(entity,"minecraft:variant");
   return skin===3&&(variant===14||variant===15)&&(phase==="severed_left"||phase==="severed_right");
 };
 
-/** The anchor can be the active body or the phase-13 dead center; only detached pieces/heads are rejected. */
+/** The anchor can be the active body or the phase-13 dead center; detached pieces and heads are rejected. */
 const anchorCandidate=(entity:Entity):boolean=>{
   if(!valid(entity)||entity.typeId!=="minecraft:ender_dragon"||isSeveredStormBody(entity))return false;
   const data=cache.stormDragonDataById?.get(entity.id);
@@ -130,87 +203,237 @@ const nearestAnchor=(severed:Entity,anchors:Entity[]):Entity|undefined=>{
   return best;
 };
 
-/** Pick another point in the orbital volume instead of following a rigid circle. */
-const chooseTarget=(state:SeveredState,tick:number):void=>{
-  const turn=(0.42+random(state)*1.05)*state.orbitDirection;
-  state.angle+=turn;
-  state.radius=MIN_ROAM_RADIUS+random(state)*(MAX_ROAM_RADIUS-MIN_ROAM_RADIUS);
-  state.height=MIN_HEIGHT_OFFSET+random(state)*(MAX_HEIGHT_OFFSET-MIN_HEIGHT_OFFSET);
-  state.speed=NORMAL_SPEED_MIN+random(state)*(NORMAL_SPEED_MAX-NORMAL_SPEED_MIN);
-  state.nextTargetTick=tick+Math.round(TARGET_MIN_TICKS+random(state)*(TARGET_MAX_TICKS-TARGET_MIN_TICKS));
-  if(random(state)<0.12)state.orbitDirection=state.orbitDirection===1?-1:1;
-};
-
-const targetPosition=(center:Vector3,state:SeveredState,tick:number):Vector3=>{
-  const wobbleX=Math.sin(tick*0.021+state.wobbleA)*9+Math.sin(tick*0.008+state.wobbleB)*6;
-  const wobbleZ=Math.cos(tick*0.018+state.wobbleB)*9+Math.cos(tick*0.006+state.wobbleA)*5;
-  const wobbleY=Math.sin(tick*0.014+state.wobbleA)*8;
-  return{
-    x:center.x+Math.cos(state.angle)*state.radius+wobbleX,
-    y:center.y+state.height+wobbleY,
-    z:center.z+Math.sin(state.angle)*state.radius+wobbleZ
+const formationFor=(anchor:Entity,tick:number):FormationState=>{
+  let state=formations.get(anchor.id);
+  if(state){state.lastSeenTick=tick;return state}
+  const seed=hash(`${anchor.id}_severed_formation`)||1,first=seed/0xffffffff;
+  const radius=FORMATION_RADIUS_MIN+first*(FORMATION_RADIUS_MAX-FORMATION_RADIUS_MIN);
+  const height=FORMATION_HEIGHT_MIN+(((seed>>>8)&0xffff)/0xffff)*(FORMATION_HEIGHT_MAX-FORMATION_HEIGHT_MIN);
+  const angularSpeed=ANGULAR_SPEED_MIN+(((seed>>>16)&0xffff)/0xffff)*(ANGULAR_SPEED_MAX-ANGULAR_SPEED_MIN);
+  state={
+    seed,
+    phaseBase:first*TAU,
+    radius,
+    targetRadius:radius,
+    height,
+    targetHeight:height,
+    angularSpeed,
+    targetAngularSpeed:angularSpeed,
+    nextRetargetTick:tick+FORMATION_TARGET_MIN_TICKS,
+    centerDelta:{x:0,y:0,z:0},
+    lastUpdateTick:-1,
+    lastSeenTick:tick
   };
+  formations.set(anchor.id,state);
+  return state;
 };
 
-const stepToward=(from:Vector3,to:Vector3,maxStep:number):Vector3=>{
-  const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z;
-  const d=Math.hypot(dx,dy,dz);
-  if(d<=maxStep||d<0.0001)return{x:to.x,y:to.y,z:to.z};
-  const scale=maxStep/d;
-  return{x:from.x+dx*scale,y:from.y+dy*scale,z:from.z+dz*scale};
-};
+/** Retargets the shared orbit envelope; no instantaneous direction changes are allowed. */
+const updateFormation=(anchor:Entity,state:FormationState,tick:number):void=>{
+  if(state.lastUpdateTick===tick)return;
+  state.lastUpdateTick=tick;state.lastSeenTick=tick;
 
-/** Hard safety clamp: even a fast-moving anchor cannot leave a severed body beyond 230 blocks. */
-const clampToRadius=(position:Vector3,center:Vector3):Vector3=>{
-  const dx=position.x-center.x,dy=position.y-center.y,dz=position.z-center.z;
-  const d=Math.hypot(dx,dy,dz);
-  if(d<=MAX_RADIUS||d<0.0001)return position;
-  const scale=(MAX_RADIUS-1)/d;
-  return{x:center.x+dx*scale,y:center.y+dy*scale,z:center.z+dz*scale};
-};
-
-const moveSevered=(entity:Entity,anchor:Entity,tick:number):void=>{
-  let location:Vector3,center:Vector3;
-  try{location=entity.location;center=anchor.location}catch{return}
-  const state=stateFor(entity),centerDistance=distance(location,center);
-
-  if(tick>=state.nextTargetTick)chooseTarget(state,tick);
-  let target=targetPosition(center,state,tick);
-
-  // When it strays near the leash, stop investigating and return toward a comfortable orbit.
-  let speed=state.speed;
-  if(centerDistance>SOFT_RADIUS){
-    const safeRadius=145;
-    target={
-      x:center.x+Math.cos(state.angle)*safeRadius,
-      y:center.y+clamp(state.height,-20,38),
-      z:center.z+Math.sin(state.angle)*safeRadius
-    };
-    speed=RETURN_SPEED;
-    state.nextTargetTick=Math.min(state.nextTargetTick,tick+35);
-  }else if(distance(location,target)<TARGET_REACHED){
-    chooseTarget(state,tick);
-    target=targetPosition(center,state,tick);
-  }
-
-  // Compensate for the parent Storm moving between ticks so the severed pieces feel attached to its flock.
+  let center:Vector3;
+  try{center=anchor.location}catch{return}
   if(state.lastCenter){
-    target.x+=(center.x-state.lastCenter.x)*CENTER_FOLLOW_BIAS;
-    target.y+=(center.y-state.lastCenter.y)*CENTER_FOLLOW_BIAS;
-    target.z+=(center.z-state.lastCenter.z)*CENTER_FOLLOW_BIAS;
-  }
+    state.centerDelta={
+      x:center.x-state.lastCenter.x,
+      y:center.y-state.lastCenter.y,
+      z:center.z-state.lastCenter.z
+    };
+  }else state.centerDelta={x:0,y:0,z:0};
   state.lastCenter={x:center.x,y:center.y,z:center.z};
 
-  if(!claimStormMotionOwner(entity,STORM_MOTION_OWNER.SIDE,tick))return;
-  const next=clampToRadius(stepToward(location,target,speed),center);
+  if(tick>=state.nextRetargetTick){
+    state.targetRadius=FORMATION_RADIUS_MIN+randomFormation(state)*(FORMATION_RADIUS_MAX-FORMATION_RADIUS_MIN);
+    state.targetHeight=FORMATION_HEIGHT_MIN+randomFormation(state)*(FORMATION_HEIGHT_MAX-FORMATION_HEIGHT_MIN);
+    state.targetAngularSpeed=ANGULAR_SPEED_MIN+randomFormation(state)*(ANGULAR_SPEED_MAX-ANGULAR_SPEED_MIN);
+    state.nextRetargetTick=tick+Math.round(FORMATION_TARGET_MIN_TICKS+randomFormation(state)*(FORMATION_TARGET_MAX_TICKS-FORMATION_TARGET_MIN_TICKS));
+  }
 
-  // Face slightly ahead of the movement vector; this gives the bodies visible yaw/pitch while roaming.
-  const face={
-    x:next.x+(target.x-next.x)*0.75,
-    y:next.y+(target.y-next.y)*0.35,
-    z:next.z+(target.z-next.z)*0.75
+  state.radius=lerp(state.radius,state.targetRadius,FORMATION_RADIUS_SMOOTH);
+  state.height=lerp(state.height,state.targetHeight,FORMATION_HEIGHT_SMOOTH);
+  state.angularSpeed=lerp(state.angularSpeed,state.targetAngularSpeed,FORMATION_SPEED_SMOOTH);
+};
+
+/**
+ * Opposing orbit target. Left and right advance with opposite signs and unequal angular speed,
+ * while concentric radius + vertical offsets make true path intersections uncommon.
+ */
+const targetPosition=(center:Vector3,formation:FormationState,state:SeveredState,tick:number):Vector3=>{
+  if(!state.orbitInitialized){
+    state.orbitAngle=formation.phaseBase+(state.lane===1?Math.PI:0);
+    state.orbitInitialized=true;
+  }
+
+  const speedFactor=1+state.lane*LANE_SPEED_ASYMMETRY;
+  state.orbitAngle+=formation.angularSpeed*speedFactor*state.orbitDirection;
+  if(state.orbitAngle>TAU)state.orbitAngle-=TAU;
+  else if(state.orbitAngle<0)state.orbitAngle+=TAU;
+
+  const radialWobble=Math.sin(tick*0.0075+state.wobbleA)*4.2+Math.sin(tick*0.0034+state.wobbleB)*2.1;
+  const tangentWobble=Math.sin(tick*0.0052+state.wobbleB)*3.2;
+  const verticalWobble=Math.sin(tick*0.0062+state.wobbleA)*4.8+Math.sin(tick*0.0028+state.wobbleB)*2.2;
+  const radius=clamp(formation.radius+state.lane*LANE_RADIUS_OFFSET+radialWobble,66,194);
+  const angle=state.orbitAngle+tangentWobble/Math.max(radius,1);
+
+  return{
+    x:center.x+Math.cos(angle)*radius,
+    y:center.y+formation.height+state.lane*LANE_HEIGHT_OFFSET+verticalWobble,
+    z:center.z+Math.sin(angle)*radius
   };
-  try{entity.teleport(next,{facingLocation:face,keepVelocity:false,checkForBlocks:false})}catch{}
+};
+
+const limitVector=(v:Vector3,max:number):Vector3=>{
+  const length=Math.hypot(v.x,v.y,v.z);
+  if(length<=max||length<0.0001)return v;
+  const scale=max/length;
+  return{x:v.x*scale,y:v.y*scale,z:v.z*scale};
+};
+
+const normalize=(v:Vector3):Vector3=>{
+  const length=Math.hypot(v.x,v.y,v.z);
+  if(length<0.0001)return{x:0,y:0,z:1};
+  const scale=1/length;
+  return{x:v.x*scale,y:v.y*scale,z:v.z*scale};
+};
+
+const normalizeTo=(from:Vector3,to:Vector3,length:number):Vector3=>{
+  const x=to.x-from.x,y=to.y-from.y,z=to.z-from.z,d=Math.hypot(x,y,z);
+  if(d<0.0001)return{x:0,y:0,z:0};
+  const scale=length/d;
+  return{x:x*scale,y:y*scale,z:z*scale};
+};
+
+const separationVelocity=(entity:Entity,location:Vector3,peers:Entity[]):Vector3=>{
+  let x=0,y=0,z=0;
+  for(const peer of peers){
+    if(peer.id===entity.id||!valid(peer))continue;
+    let other:Vector3;
+    try{other=peer.location}catch{continue}
+    const dx=location.x-other.x,dy=location.y-other.y,dz=location.z-other.z,d=Math.hypot(dx,dy,dz);
+    if(d>=SEPARATION_RADIUS||d<0.001)continue;
+    const strength=(1-d/SEPARATION_RADIUS)*SEPARATION_STRENGTH;
+    x+=dx/d*strength;y+=dy/d*strength*0.55;z+=dz/d*strength;
+  }
+  return{x,y,z};
+};
+
+const wrapDelta=(from:number,to:number):number=>((to-from+540)%360)-180;
+
+/**
+ * Filters the movement direction itself before converting it to yaw/pitch. This prevents a
+ * return correction, separation impulse, or target adjustment from instantly changing facing.
+ */
+const updateRotation=(state:SeveredState,target:Vector3,next:Vector3):void=>{
+  let raw={x:state.velocity.x,y:state.velocity.y,z:state.velocity.z};
+  if(Math.hypot(raw.x,raw.y,raw.z)<0.025)raw={x:target.x-next.x,y:target.y-next.y,z:target.z-next.z};
+  const wantedLook=normalize(raw);
+
+  state.lookVector=normalize({
+    x:lerp(state.lookVector.x,wantedLook.x,LOOK_VECTOR_SMOOTH),
+    y:lerp(state.lookVector.y,wantedLook.y,LOOK_VECTOR_SMOOTH),
+    z:lerp(state.lookVector.z,wantedLook.z,LOOK_VECTOR_SMOOTH)
+  });
+
+  const horizontal=Math.hypot(state.lookVector.x,state.lookVector.z);
+  if(horizontal<0.001)return;
+
+  const wantedYaw=Math.atan2(-state.lookVector.x,state.lookVector.z)*RAD_TO_DEG;
+  const wantedPitch=clamp(-Math.atan2(state.lookVector.y,horizontal)*RAD_TO_DEG,-MAX_PITCH,MAX_PITCH);
+  const yawError=wrapDelta(state.yaw,wantedYaw),pitchError=wantedPitch-state.pitch;
+
+  const wantedYawVelocity=Math.abs(yawError)<=ROTATION_DEADBAND?0:clamp(yawError*YAW_RESPONSE,-MAX_YAW_SPEED,MAX_YAW_SPEED);
+  const wantedPitchVelocity=Math.abs(pitchError)<=ROTATION_DEADBAND?0:clamp(pitchError*PITCH_RESPONSE,-MAX_PITCH_SPEED,MAX_PITCH_SPEED);
+
+  state.yawVelocity=lerp(state.yawVelocity,wantedYawVelocity,YAW_VELOCITY_SMOOTH);
+  state.pitchVelocity=lerp(state.pitchVelocity,wantedPitchVelocity,PITCH_VELOCITY_SMOOTH);
+  if(Math.abs(yawError)<=ROTATION_DEADBAND)state.yawVelocity*=0.86;
+  if(Math.abs(pitchError)<=ROTATION_DEADBAND)state.pitchVelocity*=0.84;
+
+  state.yaw+=state.yawVelocity;
+  state.pitch=clamp(state.pitch+state.pitchVelocity,-MAX_PITCH,MAX_PITCH);
+};
+
+/** Emergency-only radius clamp; normal returning begins 25 blocks earlier and should prevent visible snapping. */
+const clampToRadius=(position:Vector3,center:Vector3,state:SeveredState):Vector3=>{
+  const dx=position.x-center.x,dy=position.y-center.y,dz=position.z-center.z,d=Math.hypot(dx,dy,dz);
+  if(d<=MAX_RADIUS||d<0.0001)return position;
+  const nx=dx/d,ny=dy/d,nz=dz/d,scale=MAX_RADIUS-1;
+  const outward=state.velocity.x*nx+state.velocity.y*ny+state.velocity.z*nz;
+  if(outward>0){
+    state.velocity.x-=nx*outward;
+    state.velocity.y-=ny*outward;
+    state.velocity.z-=nz*outward;
+  }
+  return{x:center.x+nx*scale,y:center.y+ny*scale,z:center.z+nz*scale};
+};
+
+const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:Entity[],tick:number):void=>{
+  let location:Vector3,center:Vector3;
+  try{location=entity.location;center=anchor.location}catch{return}
+  const state=stateFor(entity,tick),centerDistance=distance(location,center);
+  let target=targetPosition(center,formation,state,tick);
+
+  // Smoothly blend the target toward the same orbital lane as the piece approaches the leash.
+  const returnBlend=smoothstep(SOFT_RADIUS,MAX_RADIUS,centerDistance);
+  if(returnBlend>0){
+    const dx=target.x-center.x,dz=target.z-center.z,len=Math.hypot(dx,dz)||1;
+    const safeRadius=SAFE_RETURN_RADIUS+state.lane*LANE_RADIUS_OFFSET*0.62;
+    const safe={
+      x:center.x+dx/len*safeRadius,
+      y:center.y+clamp(formation.height+state.lane*LANE_HEIGHT_OFFSET,-18,36),
+      z:center.z+dz/len*safeRadius
+    };
+    target={
+      x:lerp(target.x,safe.x,returnBlend),
+      y:lerp(target.y,safe.y,returnBlend),
+      z:lerp(target.z,safe.z,returnBlend)
+    };
+  }
+
+  const targetDistance=distance(location,target);
+  const normalSpeed=clamp(NORMAL_SPEED_MIN+targetDistance*0.006,NORMAL_SPEED_MIN,NORMAL_SPEED_MAX);
+  const wantedSpeed=lerp(normalSpeed,RETURN_SPEED,returnBlend);
+  const desired=normalizeTo(location,target,wantedSpeed);
+
+  const centerCarry=limitVector(formation.centerDelta,MAX_CENTER_CARRY);
+  desired.x+=centerCarry.x*CENTER_FOLLOW;
+  desired.y+=centerCarry.y*CENTER_FOLLOW;
+  desired.z+=centerCarry.z*CENTER_FOLLOW;
+
+  // Secondary avoidance only; the separated orbit lanes should normally keep this contribution tiny.
+  const separation=separationVelocity(entity,location,peers);
+  desired.x+=separation.x;desired.y+=separation.y;desired.z+=separation.z;
+
+  const accel=lerp(MOVE_ACCEL,RETURN_ACCEL,returnBlend);
+  state.velocity.x=lerp(state.velocity.x,desired.x,accel);
+  state.velocity.y=lerp(state.velocity.y,desired.y,accel);
+  state.velocity.z=lerp(state.velocity.z,desired.z,accel);
+  state.velocity=limitVector(state.velocity,RETURN_SPEED+MAX_CENTER_CARRY*CENTER_FOLLOW);
+
+  if(!claimStormMotionOwner(entity,STORM_MOTION_OWNER.SIDE,tick))return;
+  const next=clampToRadius({
+    x:location.x+state.velocity.x,
+    y:location.y+state.velocity.y,
+    z:location.z+state.velocity.z
+  },center,state);
+
+  updateRotation(state,target,next);
+
+  try{
+    entity.teleport(next,{
+      rotation:{x:state.pitch,y:state.yaw},
+      keepVelocity:false,
+      checkForBlocks:false
+    });
+  }catch{}
+};
+
+const cleanup=(tick:number):void=>{
+  if(tick%200!==0)return;
+  for(const [id,state] of states)if(tick-state.lastSeenTick>400)states.delete(id);
+  for(const [id,state] of formations)if(tick-state.lastSeenTick>400)formations.delete(id);
 };
 
 system.runInterval(()=>{
@@ -218,14 +441,25 @@ system.runInterval(()=>{
   if(tick%TICK_INTERVAL!==0)return;
 
   const dragons=cache.dragons??[];
-  if(!dragons.length)return;
+  if(!dragons.length){cleanup(tick);return}
   const anchors=dragons.filter(anchorCandidate);
-  if(!anchors.length)return;
+  if(!anchors.length){cleanup(tick);return}
 
+  const groups=new Map<string,AnchorGroup>();
   for(const severed of dragons){
     if(!valid(severed)||!activeSevered(severed))continue;
     const anchor=nearestAnchor(severed,anchors);
     if(!anchor)continue;
-    moveSevered(severed,anchor,tick);
+    let group=groups.get(anchor.id);
+    if(!group){group={anchor,severeds:[]};groups.set(anchor.id,group)}
+    group.severeds.push(severed);
   }
+
+  for(const group of groups.values()){
+    const formation=formationFor(group.anchor,tick);
+    updateFormation(group.anchor,formation,tick);
+    for(const severed of group.severeds)moveSevered(severed,group.anchor,formation,group.severeds,tick);
+  }
+
+  cleanup(tick);
 },1);
