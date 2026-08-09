@@ -11,6 +11,7 @@ import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity";
 import { clamp, getComponentValue, isActiveCommandedStorm, isActiveMainStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, normalizeCommandedStage, validEntity } from "./clusterUtils";
 import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc";
 import { isBeamSource } from "../beam_functions/beam_filters";
+import { BEAM_CFG } from "../storm_head/config";
 
 type WaveSpec={interval:number;intervalVariance:number;staggerMin:number;staggerMax:number;groups:number;singles:number;radius:number;minMembers:number;maxMembers:number};
 type SpawnKind="group"|"single";
@@ -57,17 +58,6 @@ const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+rando
 
 const terrainAt=(dimension:Dimension,x:number,y:number,z:number):Block|undefined=>{try{return dimension.getBlock({x,y,z})}catch{return undefined}};
 
-const nearestActiveStorm=(source:Entity):Entity|undefined=>{
-  const p=source.location,dimensionId=source.dimension.id;
-  let best:Entity|undefined,bestDistance=Infinity;
-  for(const storm of cache.vortexSources??[]){
-    if(!validSource(storm,"vortex")||storm.dimension.id!==dimensionId)continue;
-    const s=storm.location,d2=(s.x-p.x)**2+(s.y-p.y)**2+(s.z-p.z)**2;
-    if(d2<bestDistance){bestDistance=d2;best=storm}
-  }
-  return best;
-};
-
 const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   const main=isActiveMainStorm(source);
   const phase=main?getComponentValue(source,"minecraft:variant",1):normalizeCommandedStage(getComponentValue(source,"minecraft:mark_variant",0));
@@ -78,15 +68,15 @@ const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   return Math.max(spec.minMembers,Math.min(spec.maxMembers,spec.minMembers+Math.floor(Math.random()*(high-spec.minMembers+1))));
 };
 
-/** makes a disk lmao**/
+/** Returns a random horizontal offset. Bias values below one favor the outer edge of the radius. */
 const diskOffset=(radius:number,minimumRadius=0,bias=0.5):{x:number;z:number}=>{
   const angle=Math.random()*Math.PI*2,span=Math.max(0,radius-minimumRadius),distance=minimumRadius+Math.pow(Math.random(),bias)*span;
   return{x:Math.cos(angle)*distance,z:Math.sin(angle)*distance};
 };
 
-const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,prioritizeNear=false,minimumRadius=0):Block|undefined=>{
+const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,preferOuter=false,minimumRadius=0):Block|undefined=>{
   for(let attempt=0;attempt<SPAWN_CONFIG.pickAttempts;attempt++){
-    const offset=diskOffset(radius,minimumRadius,prioritizeNear?SPAWN_CONFIG.distanceBias:0.5);
+    const offset=diskOffset(radius,minimumRadius,preferOuter?SPAWN_CONFIG.bodyOuterBias:0.5);
     const x=Math.floor(origin.x+offset.x),z=Math.floor(origin.z+offset.z),y0=Math.floor(origin.y+(Math.random()*12-6));
     let fallback:Block|undefined;
     for(let step=0;step<=SPAWN_CONFIG.verticalScan;step++){
@@ -106,11 +96,12 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pri
 
 const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
   const dimension=source.dimension,origin=getBeamLoc(source),direction=getBeamDir(source);
+  const maxDistance=source.typeId==="decayed:commanded_wither"?BEAM_CFG.commandedMaxDistance:BEAM_CFG.stormMaxDistance;
   try{
-    const hit=dimension.getBlockFromRay(origin,direction,{maxDistance:96,includeLiquidBlocks:false,includePassableBlocks:false})?.block;
+    const hit=dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false})?.block;
     if(hit&&isValidTerrainBlock(hit)&&!reservedBlocks.has(reservationKey(dimension,hit.x,hit.y,hit.z)))return hit;
   }catch{}
-  const fallback={x:origin.x+direction.x*24,y:origin.y+direction.y*24,z:origin.z+direction.z*24};
+  const fallback={x:origin.x+direction.x*Math.min(24,maxDistance),y:origin.y+direction.y*Math.min(24,maxDistance),z:origin.z+direction.z*Math.min(24,maxDistance)};
   return pickTerrainBlockNear(dimension,fallback,10);
 };
 
@@ -151,19 +142,17 @@ export const summonStormGluedCluster=(source:Entity,options:ClusterSummonOptions
   return !!block&&enqueueAtBlock(source,"vortex",block,members,radius);
 };
 
-/** Uses a beam only to choose terrain; movement ownership always belongs to the storm body vortex. */
+/** Queues terrain selected by the beam as a beam-owned single or rigid glued cluster group. */
 export const summonBeamCluster=(beamSource:Entity,glued=true,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(beamSource,"beam"))return false;
-  const storm=nearestActiveStorm(beamSource);
-  if(!storm)return false;
   const block=options.center?pickTerrainBlockNear(beamSource.dimension,options.center,4):pickBeamTerrainBlock(beamSource);
   if(!block)return false;
   const members=glued?clamp(Math.floor(options.members??SPAWN_CONFIG.beam.minMembers),2,SPAWN_CONFIG.beam.maxMembers):1;
   const radius=glued?clamp(Math.floor(options.radius??SPAWN_CONFIG.beam.radius),2,SPAWN_CONFIG.shapeProbeRadius):1;
-  return enqueueAtBlock(storm,"vortex",block,members,radius);
+  return enqueueAtBlock(beamSource,"beam",block,members,radius);
 };
 
-/** Finds a spaced terrain anchor while retaining the near-storm sampling bias. */
+/** Finds a spaced terrain anchor while retaining the outer-ring storm sampling bias. */
 const pickSpacedBlock=(source:Entity,selected:Vector3[],spacingSq:number):Block|undefined=>{
   let fallback:Block|undefined;
   for(let attempt=0;attempt<6;attempt++){
