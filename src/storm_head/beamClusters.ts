@@ -3,10 +3,11 @@ import type { Block, Entity } from "@minecraft/server";
 import { createClusterFromBlock } from "../clusters/displayEntity";
 import { LIFECYCLE_CONFIG, SPAWN_CONFIG } from "../clusters/clusterConfig";
 import { setClusterPullOwner } from "../clusters/clusterData";
-import { hasAxisSurfaceWithin, pointWithinRadius } from "../clusters/surfaceProximity";
+import { pointWithinRadius } from "../clusters/surfaceProximity";
 import { GROUND_BEAM_CFG } from "./config";
 import { captureBeamLock } from "./beamController";
 import { collectBeamSources, currentStormBodies } from "./source";
+import { headBindings } from "./state";
 import type { BeamSourceData } from "./source";
 
 const nextSpawn=new Map<string,number>();
@@ -19,6 +20,8 @@ const clusterBudget=():number=>Math.max(1,Math.round(GROUND_BEAM_CFG.baseCluster
 const ownerFor=(source:BeamSourceData):Entity|undefined=>{
   if(source.kind==="commanded")return source.entity;
   const bodies=currentStormBodies().filter(storm=>valid(storm)&&storm.dimension.id===source.entity.dimension.id);
+  const boundId=headBindings.get(source.entity.id),bound=boundId?bodies.find(storm=>storm.id===boundId):undefined;
+  if(bound)return bound;
   let best:Entity|undefined,bestDistance=Infinity;
   for(const storm of bodies){const p=storm.location,q=source.entity.location,d2=(p.x-q.x)**2+(p.y-q.y)**2+(p.z-q.z)**2;if(d2<bestDistance){bestDistance=d2;best=storm}}
   return best;
@@ -53,7 +56,7 @@ const spawnOne=(source:BeamSourceData,block:Block):Entity|undefined=>{
 
 export const summonGroundClusters=(sourceEntity:Entity):number=>{
   const source=collectBeamSources().find(data=>data.entity.id===sourceEntity.id);if(!source)return 0;
-  const owner=ownerFor(source);if(!owner||!hasAxisSurfaceWithin(owner,SPAWN_CONFIG.surfaceRadius))return 0;
+  const owner=ownerFor(source);if(!owner)return 0;
   let hit:ReturnType<typeof source.entity.dimension.getBlockFromRay>;
   try{hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})}catch{return 0}
   if(!hit?.block)return 0;
