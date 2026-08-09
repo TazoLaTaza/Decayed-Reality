@@ -52,6 +52,7 @@
 				],
 				"is_dangerous": true,
 				"inertia": 1,
+				
 				"should_bounce": true,
 				"liquid_inertia": 1,
 				"reflect_on_hurt": true,
