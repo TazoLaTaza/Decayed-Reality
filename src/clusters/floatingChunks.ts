@@ -7,6 +7,7 @@ import { createClusterFromBlock } from "./displayEntity";
 import { CLUSTER_TAGS, SPAWN_CONFIG } from "./clusterConfig";
 import { createTerrainClusterShape } from "./clusterShape";
 import type { ClusterShapeOffset } from "./clusterShape";
+import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity";
 import { clamp, getComponentValue, isActiveCommandedStorm, isActiveMainStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, normalizeCommandedStage, validEntity } from "./clusterUtils";
 import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc";
 import { isBeamSource } from "../beam_functions/beam_filters";
@@ -31,21 +32,30 @@ type ClusterJob={
 
 type SpawnBatch={source:Entity;sourceId:string;spec:WaveSpec;selected:Vector3[];remaining:number};
 type ScheduledSpawn={batch:SpawnBatch;kind:SpawnKind;readyTick:number};
+type SurfaceState={nextTick:number;near:boolean};
 
 const jobs:ClusterJob[]=[];
 const scheduledSpawns:ScheduledSpawn[]=[];
 const nextWaveTick=new Map<string,number>();
+const surfaceStates=new Map<string,SurfaceState>();
 const reservedBlocks=new Set<string>();
 const NON_BEAM_SPAWN_RATE=0.6;
 let cursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
-const validSource=(source:Entity,mode:ClusterPullMode):boolean=>mode==="beam"?validEntity(source)&&isBeamSource(source):isActiveMainStorm(source)||isActiveCommandedStorm(source);
+const activeVortexSource=(source:Entity):boolean=>isActiveMainStorm(source)||isActiveCommandedStorm(source);
+const nearSurface=(source:Entity):boolean=>{
+  const cached=surfaceStates.get(source.id);if(cached&&system.currentTick<cached.nextTick)return cached.near;
+  const near=hasAxisSurfaceWithin(source,SPAWN_CONFIG.surfaceRadius);
+  surfaceStates.set(source.id,{near,nextTick:system.currentTick+SPAWN_CONFIG.surfaceCheckInterval});
+  return near;
+};
+const validSource=(source:Entity,mode:ClusterPullMode):boolean=>mode==="beam"?validEntity(source)&&isBeamSource(source):activeVortexSource(source)&&nearSurface(source);
+const withinBodyRadius=(source:Entity,point:Vector3):boolean=>pointWithinRadius(source.location,point,SPAWN_CONFIG.surfaceRadius);
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(Math.max(min,max)-min+1));
 const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+randomInt(-spec.intervalVariance,spec.intervalVariance));
 
 const terrainAt=(dimension:Dimension,x:number,y:number,z:number):Block|undefined=>{try{return dimension.getBlock({x,y,z})}catch{return undefined}};
-
 
 const nearestActiveStorm=(source:Entity):Entity|undefined=>{
   const p=source.location,dimensionId=source.dimension.id;
@@ -57,7 +67,6 @@ const nearestActiveStorm=(source:Entity):Entity|undefined=>{
   }
   return best;
 };
-
 
 const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   const main=isActiveMainStorm(source);
@@ -95,7 +104,6 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pri
   return undefined;
 };
 
-
 const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
   const dimension=source.dimension,origin=getBeamLoc(source),direction=getBeamDir(source);
   try{
@@ -117,6 +125,7 @@ const reserveShape=(dimension:Dimension,center:Vector3,offsets:ClusterShapeOffse
 const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:number,radius:number):boolean=>{
   if(jobs.length>=SPAWN_CONFIG.queueLimit||!validSource(source,mode))return false;
   const center={x:block.x,y:block.y,z:block.z};
+  if(mode==="vortex"&&!withinBodyRadius(source,{x:center.x+0.5,y:center.y+0.5,z:center.z+0.5}))return false;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.id.length*2654435761)|0;
   const requested=Math.max(1,Math.floor(members));
   const offsets=requested===1?[{x:0,y:0,z:0,d2:0}]:createTerrainClusterShape(block.dimension,center,requested,radius,seed);
@@ -127,13 +136,11 @@ const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:num
   return true;
 };
 
-
 export const summonStormCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(source,"vortex"))return false;
   const block=options.center?pickTerrainBlockNear(source.dimension,options.center,4):pickTerrainBlockNear(source.dimension,source.location,SPAWN_CONFIG.radius,true,SPAWN_CONFIG.minimumRadius);
   return !!block&&enqueueAtBlock(source,"vortex",block,1,1);
 };
-
 
 export const summonStormGluedCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
   if(!validSource(source,"vortex"))return false;
@@ -160,7 +167,7 @@ const pickSpacedBlock=(source:Entity,selected:Vector3[],spacingSq:number):Block|
   let fallback:Block|undefined;
   for(let attempt=0;attempt<6;attempt++){
     const candidate=pickTerrainBlockNear(source.dimension,source.location,SPAWN_CONFIG.radius,true,SPAWN_CONFIG.minimumRadius);
-    if(!candidate)continue;
+    if(!candidate||!withinBodyRadius(source,{x:candidate.x+0.5,y:candidate.y+0.5,z:candidate.z+0.5}))continue;
     fallback??=candidate;
     if(selected.every(other=>(other.x-candidate.x)**2+(other.z-candidate.z)**2>=spacingSq))return candidate;
   }
@@ -247,11 +254,12 @@ const processOperation=(job:ClusterJob):boolean=>{
 
 /** Starts randomized storm schedules and removes timers for storms that no longer exist. */
 const scheduleWaves=():void=>{
-  const tick=system.currentTick,sources=(cache.vortexSources??[]).filter(source=>validSource(source,"vortex"));
-  if(!sources.length){nextWaveTick.clear();return}
+  const tick=system.currentTick,sources=(cache.vortexSources??[]).filter(source=>activeVortexSource(source));
+  if(!sources.length){nextWaveTick.clear();surfaceStates.clear();return}
   const activeIds=new Set<string>();
   for(const source of sources){
     activeIds.add(source.id);
+    if(!nearSurface(source))continue;
     const spec:WaveSpec=isActiveMainStorm(source)?SPAWN_CONFIG.dragon:SPAWN_CONFIG.commanded;
     let next=nextWaveTick.get(source.id);
     if(next===undefined){nextWaveTick.set(source.id,tick+randomWaveInterval(spec));continue}
@@ -260,6 +268,7 @@ const scheduleWaves=():void=>{
     scheduleWave(source,spec);
   }
   for(const id of nextWaveTick.keys())if(!activeIds.has(id))nextWaveTick.delete(id);
+  for(const id of surfaceStates.keys())if(!activeIds.has(id))surfaceStates.delete(id);
 };
 
 /** Processes schedules and extraction jobs under fixed per-tick budgets. */
@@ -267,8 +276,8 @@ const processJobs=():void=>{
   scheduleWaves();
   processScheduledSpawns();
   for(let index=jobs.length-1;index>=0;index--){
-    const job=jobs[index];
-    if(job.source.id!==job.sourceId||!validSource(job.source,job.sourceMode))finishJob(index);
+    const job=jobs[index],center={x:job.center.x+0.5,y:job.center.y+0.5,z:job.center.z+0.5};
+    if(job.source.id!==job.sourceId||!validSource(job.source,job.sourceMode)||(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,center)))finishJob(index);
   }
   let operations=SPAWN_CONFIG.operationsPerTick;
   while(operations-->0&&jobs.length){
