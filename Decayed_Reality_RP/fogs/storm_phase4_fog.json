@@ -14,7 +14,7 @@
             "weather": {
                 "fog_start": 0.62,
                 "fog_end": 1,
-                "fog_color": "#4f4d5f",
+                "fog_color": "#78758f",
                 "render_distance_type": "render"
             }
         }
