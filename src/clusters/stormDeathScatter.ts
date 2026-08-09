@@ -7,13 +7,11 @@ import { getComponentValue, hasFamily, validEntity } from "./clusterUtils";
 
 /**
  * CWSBP parity notes:
- * - Play Dead emits one falling-block root with a 30% roll while the body is descending.
+ * - Play Dead emits one debris root with a 30% roll while the body is descending.
  * - Death emits one root with a 40% roll, and 40% of those roots use the larger cluster event.
- * - CWSBP launches each spawned root with random X/Z impulse and +Y impulse.
+ * - Each root receives independent randomized X/Z launch impulse plus positive Y impulse.
  *
- * Decayed keeps those probabilities/impulse ranges, but the payload is always the existing
- * decayed:cluster entity. Larger death debris is represented with the existing glued-child
- * hierarchy instead of introducing CWSBP's temporary falling_block entity.
+ * Decayed uses the existing decayed:cluster entity for every root/member. No new debris entity exists.
  */
 export const STORM_DEATH_SCATTER_CONFIG={
   tickInterval:1,
@@ -34,15 +32,18 @@ export const STORM_DEATH_SCATTER_CONFIG={
   maxLiveEmitters:12
 } as const;
 
+/** Real, item-renderable flesh blocks shipped by Decayed Reality. */
 const WITHER_BLOCKS=[
-  "decayed:wither_storm_death_block1",
-  "decayed:wither_storm_death_block2",
-  "decayed:wither_storm_death_block3",
-  "decayed:wither_storm_death_block4",
-  "decayed:witherstorm_flesh_black",
-  "decayed:witherstorm_flesh_dark_purple",
-  "decayed:withered_dust_block",
-  "decayed:withered_bone_block"
+  "decayed:storm_flesh_a",
+  "decayed:storm_flesh_b",
+  "decayed:storm_flesh_c",
+  "decayed:storm_flesh_d",
+  "decayed:storm_flesh_e",
+  "decayed:storm_flesh_f",
+  "decayed:storm_flesh_g",
+  "decayed:burned_storm_flesh",
+  "decayed:bleeding_storm_flesh",
+  "decayed:hardened_storm_flesh"
 ] as const;
 
 const GROUP_OFFSETS:readonly Vector3[]=[
@@ -52,12 +53,16 @@ const GROUP_OFFSETS:readonly Vector3[]=[
 
 type PlayDeadEmitter={storm:Entity;remaining:number};
 type DeathEmitter={dimension:Dimension;location:Vector3;remaining:number;horizontalImpulse:number};
+type KnownBody={dimension:Dimension;location:Vector3;skin:number};
 
 const previousSkin=new Map<string,number>();
+const knownBodies=new Map<string,KnownBody>();
 const playDeadEmitters=new Map<string,PlayDeadEmitter>();
 const deathEmitters=new Map<string,DeathEmitter>();
 let started=false;
 
+const GLOBAL_GUARD="__decayedStormDeathScatterV25";
+const globalState=globalThis as typeof globalThis&Record<string,unknown>;
 const random=(min:number,max:number):number=>min+Math.random()*(max-min);
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
 const randomBlock=():string=>WITHER_BLOCKS[Math.floor(Math.random()*WITHER_BLOCKS.length)];
@@ -67,12 +72,11 @@ const shuffle=<T>(values:readonly T[]):T[]=>{
   return out;
 };
 
-/** Identifies the composite storm's actual body without requiring it to still be alive. */
+/** Identifies the composite storm's actual dragon body without requiring it to still be alive. */
 const isMainStormBodyIdentity=(entity:Entity):boolean=>{
   try{
     if(entity.typeId!=="minecraft:ender_dragon")return false;
-    const cached=cache.stormDragonDataById?.get(entity.id);
-    const skin=cached?.skinId??getComponentValue(entity,"minecraft:skin_id",-1);
+    const cached=cache.stormDragonDataById?.get(entity.id),skin=cached?.skinId??getComponentValue(entity,"minecraft:skin_id",-1);
     return skin!==10&&(cached?.isMainStorm===true||hasFamily(entity,"main_wither_storm"));
   }catch{return false}
 };
@@ -134,29 +138,35 @@ export const launchStormDeathCluster=(dimension:Dimension,origin:Vector3,horizon
 };
 
 const startPlayDeadEmitter=(storm:Entity):void=>{
+  if(!isMainStormBodyIdentity(storm)||getComponentValue(storm,"minecraft:skin_id",-1)!==2)return;
   if(playDeadEmitters.size>=STORM_DEATH_SCATTER_CONFIG.maxLiveEmitters&&!playDeadEmitters.has(storm.id))return;
   playDeadEmitters.set(storm.id,{storm,remaining:STORM_DEATH_SCATTER_CONFIG.playDeadMaxTicks});
 };
 
 const startDeathEmitter=(entity:Entity):void=>{
   if(deathEmitters.size>=STORM_DEATH_SCATTER_CONFIG.maxLiveEmitters&&!deathEmitters.has(entity.id))return;
-  let dimension:Dimension,location:Vector3;try{dimension=entity.dimension;location={...entity.location}}catch{return}
-  const skin=getComponentValue(entity,"minecraft:skin_id",1),horizontal=skin===3?STORM_DEATH_SCATTER_CONFIG.devourHorizontalImpulse:STORM_DEATH_SCATTER_CONFIG.horizontalImpulse;
+  const known=knownBodies.get(entity.id);
+  let dimension:Dimension|undefined,location:Vector3|undefined,skin=1;
+  try{dimension=entity.dimension;location={...entity.location};skin=getComponentValue(entity,"minecraft:skin_id",known?.skin??1)}catch{}
+  dimension??=known?.dimension;location??=known?.location;skin=known?.skin??skin;
+  if(!dimension||!location)return;
+  const horizontal=skin===3?STORM_DEATH_SCATTER_CONFIG.devourHorizontalImpulse:STORM_DEATH_SCATTER_CONFIG.horizontalImpulse;
   deathEmitters.set(entity.id,{dimension,location,remaining:STORM_DEATH_SCATTER_CONFIG.deathBurstTicks,horizontalImpulse:horizontal});
 };
 
-/** Watches the main dragon for the skin 1/3 -> skin 2 Play Dead transition. */
+/** Tracks live bodies and detects skin 1/3 -> skin 2 even when the cache first sees Play Dead after the transition tick. */
 const discoverPlayDeadTransitions=():void=>{
   const seen=new Set<string>();
   for(const storm of cache.mainStormDragons??[]){
-    if(!validEntity(storm))continue;
+    if(!validEntity(storm)||!isMainStormBodyIdentity(storm))continue;
     seen.add(storm.id);
     const skin=getComponentValue(storm,"minecraft:skin_id",-1),before=previousSkin.get(storm.id);
-    if(skin===2&&before!==2)startPlayDeadEmitter(storm);
+    try{knownBodies.set(storm.id,{dimension:storm.dimension,location:{...storm.location},skin})}catch{}
+    if(skin===2&&(before!==2||!playDeadEmitters.has(storm.id)))startPlayDeadEmitter(storm);
     previousSkin.set(storm.id,skin);
     if(skin!==2)playDeadEmitters.delete(storm.id);
   }
-  for(const id of [...previousSkin.keys()])if(!seen.has(id)){previousSkin.delete(id);playDeadEmitters.delete(id)}
+  for(const id of [...previousSkin.keys()])if(!seen.has(id))previousSkin.delete(id);
 };
 
 /** Emits CWSBP-equivalent Play Dead debris only while the skin-2 body is still above its landing threshold. */
@@ -164,6 +174,7 @@ const tickPlayDeadEmitters=():void=>{
   for(const [id,state] of [...playDeadEmitters]){
     const storm=state.storm;
     if(!validEntity(storm)||getComponentValue(storm,"minecraft:skin_id",-1)!==2||state.remaining--<=0){playDeadEmitters.delete(id);continue}
+    try{knownBodies.set(id,{dimension:storm.dimension,location:{...storm.location},skin:2})}catch{}
     const distance=groundDistance(storm);
     if(distance!==undefined&&distance<STORM_DEATH_SCATTER_CONFIG.playDeadMinGroundDistance){playDeadEmitters.delete(id);continue}
     if(Math.random()<STORM_DEATH_SCATTER_CONFIG.playDeadChance)launchStormDeathCluster(storm.dimension,storm.location,STORM_DEATH_SCATTER_CONFIG.horizontalImpulse,false);
@@ -173,23 +184,26 @@ const tickPlayDeadEmitters=():void=>{
 /** Continues a bounded CWSBP-style 40%-per-tick death shower after the dragon entity itself dies. */
 const tickDeathEmitters=():void=>{
   for(const [id,state] of [...deathEmitters]){
-    if(state.remaining--<=0){deathEmitters.delete(id);continue}
+    if(state.remaining--<=0){deathEmitters.delete(id);knownBodies.delete(id);continue}
     if(Math.random()>=STORM_DEATH_SCATTER_CONFIG.deathChance)continue;
-    const grouped=Math.random()<STORM_DEATH_SCATTER_CONFIG.deathGroupChance;
-    launchStormDeathCluster(state.dimension,state.location,state.horizontalImpulse,grouped);
+    launchStormDeathCluster(state.dimension,state.location,state.horizontalImpulse,Math.random()<STORM_DEATH_SCATTER_CONFIG.deathGroupChance);
   }
 };
 
-const tickScatter=():void=>{
-  discoverPlayDeadTransitions();
-  tickPlayDeadEmitters();
-  tickDeathEmitters();
-};
+const tickScatter=():void=>{discoverPlayDeadTransitions();tickPlayDeadEmitters();tickDeathEmitters()};
 
 /** Starts CWSBP-style Play Dead/death debris using Decayed's existing cluster entity and lifecycle only. */
 export const startStormDeathScatterSystem=():void=>{
-  if(started)return;started=true;
-  world.afterEvents.entityDie.subscribe(({deadEntity})=>{if(isMainStormBodyIdentity(deadEntity))startDeathEmitter(deadEntity)});
+  if(started||globalState[GLOBAL_GUARD]===true)return;started=true;globalState[GLOBAL_GUARD]=true;
+  world.afterEvents.entityDie.subscribe(({deadEntity})=>{
+    if(isMainStormBodyIdentity(deadEntity)||knownBodies.has(deadEntity.id))startDeathEmitter(deadEntity);
+  });
+  try{world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity,eventId})=>{
+    if(!isMainStormBodyIdentity(entity))return;
+    const id=eventId.toLowerCase();
+    if(id.includes("play_dead"))system.run(()=>{if(validEntity(entity))startPlayDeadEmitter(entity)});
+    if(id==="decayed:death"||id.endsWith(":death"))system.run(()=>startDeathEmitter(entity));
+  })}catch{}
   system.runInterval(tickScatter,STORM_DEATH_SCATTER_CONFIG.tickInterval);
 };
 
