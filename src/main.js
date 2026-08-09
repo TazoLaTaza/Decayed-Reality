@@ -29,6 +29,7 @@ import "./ticking/WitherStormTick_modular";
 import "./ticking/CommandedWitherTick";
 
 import "./commands/registry";
+import "./commands/stormSystemCommands";
 import "./systems/vortexDissolve";
 import "./systems/skybox";
 import "./systems/severedOrbit";
