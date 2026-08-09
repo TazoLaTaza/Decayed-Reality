@@ -40,7 +40,6 @@ const scheduledSpawns:ScheduledSpawn[]=[];
 const nextWaveTick=new Map<string,number>();
 const surfaceStates=new Map<string,SurfaceState>();
 const reservedBlocks=new Set<string>();
-const NON_BEAM_SPAWN_RATE=0.6;
 let cursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
@@ -68,15 +67,15 @@ const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   return Math.max(spec.minMembers,Math.min(spec.maxMembers,spec.minMembers+Math.floor(Math.random()*(high-spec.minMembers+1))));
 };
 
-/** Returns a random horizontal offset. Bias values below one favor the outer edge of the radius. */
+/** Returns a random horizontal offset. Bias values above one favor the center of the radius. */
 const diskOffset=(radius:number,minimumRadius=0,bias=0.5):{x:number;z:number}=>{
   const angle=Math.random()*Math.PI*2,span=Math.max(0,radius-minimumRadius),distance=minimumRadius+Math.pow(Math.random(),bias)*span;
   return{x:Math.cos(angle)*distance,z:Math.sin(angle)*distance};
 };
 
-const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,preferOuter=false,minimumRadius=0):Block|undefined=>{
+const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,preferCenter=false,minimumRadius=0):Block|undefined=>{
   for(let attempt=0;attempt<SPAWN_CONFIG.pickAttempts;attempt++){
-    const offset=diskOffset(radius,minimumRadius,preferOuter?SPAWN_CONFIG.bodyOuterBias:0.5);
+    const offset=diskOffset(radius,minimumRadius,preferCenter?SPAWN_CONFIG.bodyCenterBias:0.5);
     const x=Math.floor(origin.x+offset.x),z=Math.floor(origin.z+offset.z),y0=Math.floor(origin.y+(Math.random()*12-6));
     let fallback:Block|undefined;
     for(let step=0;step<=SPAWN_CONFIG.verticalScan;step++){
@@ -152,7 +151,7 @@ export const summonBeamCluster=(beamSource:Entity,glued=true,options:ClusterSumm
   return enqueueAtBlock(beamSource,"beam",block,members,radius);
 };
 
-/** Finds a spaced terrain anchor while retaining the outer-ring storm sampling bias. */
+/** Finds a spaced terrain anchor while retaining the center-weighted storm sampling bias. */
 const pickSpacedBlock=(source:Entity,selected:Vector3[],spacingSq:number):Block|undefined=>{
   let fallback:Block|undefined;
   for(let attempt=0;attempt<6;attempt++){
@@ -172,7 +171,7 @@ const scheduleWave=(source:Entity,spec:WaveSpec):void=>{
   for(let index=0;index<spec.groups;index++)kinds.push("group");
   for(let index=0;index<spec.singles;index++)kinds.push("single");
   for(let index=kinds.length-1;index>0;index--){const swap=randomInt(0,index);[kinds[index],kinds[swap]]=[kinds[swap],kinds[index]]}
-  for(let index=kinds.length-1;index>=0;index--)if(Math.random()>NON_BEAM_SPAWN_RATE)kinds.splice(index,1);
+  for(let index=kinds.length-1;index>=0;index--)if(Math.random()>SPAWN_CONFIG.bodySpawnChance)kinds.splice(index,1);
   kinds.length=Math.min(kinds.length,available);
   const batch:SpawnBatch={source,sourceId:source.id,spec,selected:[],remaining:kinds.length};
   let readyTick=system.currentTick+randomInt(0,spec.staggerMax);
