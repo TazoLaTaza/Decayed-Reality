@@ -1,0 +1,29 @@
+{
+  "format_version":"1.12.0",
+  "minecraft:client_entity":{
+    "description":{
+      "identifier":"decayed:falling_block",
+      "materials":{
+        "default":"cluster"
+      },
+      "textures":{
+        "default":"textures/entity/air",
+        "cluster_darkening":"textures/entity/cluster_darkening"
+      },
+      "geometry":{
+        "default":"geometry.cluster"
+      },
+      "animations":{
+        "rotate":"animation.storm_falling_block.rotate"
+      },
+      "scripts":{
+        "initialize":["v.darkdist = 0;"],
+        "animate":["rotate"],
+        "scale":"query.mark_variant == 5 ? 3.8 : 2.7",
+        "should_update_bones_and_effects_offscreen":true
+      },
+      "render_controllers":["controller.render.cluster"],
+      "enable_attachables":true
+    }
+  }
+}
