@@ -42,34 +42,18 @@ const WITHER_BLOCKS=[
 type PlayDeadEmitter={storm:Entity;remaining:number};
 type DeathEmitter={storm?:Entity;dimension:Dimension;location:Vector3;remaining:number;speedScale:number};
 type KnownBody={dimension:Dimension;location:Vector3;skin:number};
-type DisplayDebris={
-  entity:Entity;
-  blockType:string;
-  placeOnLand:boolean;
-  position:Vector3;
-  velocity:Vector3;
-  age:number;
-  lifetime:number;
-  rotation:Vector3;
-  spin:Vector3;
-};
+type DisplayDebris={entity:Entity;blockType:string;placeOnLand:boolean;position:Vector3;velocity:Vector3;age:number;lifetime:number;rotation:Vector3;spin:Vector3};
 
-const previousSkin=new Map<string,number>();
-const knownBodies=new Map<string,KnownBody>();
-const playDeadEmitters=new Map<string,PlayDeadEmitter>();
-const deathEmitters=new Map<string,DeathEmitter>();
-const displayDebris=new Map<string,DisplayDebris>();
+const previousSkin=new Map<string,number>(),knownBodies=new Map<string,KnownBody>(),playDeadEmitters=new Map<string,PlayDeadEmitter>(),deathEmitters=new Map<string,DeathEmitter>(),displayDebris=new Map<string,DisplayDebris>();
 let started=false;
 
-const GLOBAL_GUARD="__decayedStormDeathScatterV25";
-const PACKAGED_GUARD="__decayedStormDeathScatterPackagedV26";
+const GLOBAL_GUARD="__decayedStormDeathScatterV25",PACKAGED_GUARD="__decayedStormDeathScatterPackagedV26";
 const globalState=globalThis as typeof globalThis&Record<string,unknown>;
 const random=(min:number,max:number):number=>min+Math.random()*(max-min);
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
 const randomBlock=():string=>WITHER_BLOCKS[Math.floor(Math.random()*WITHER_BLOCKS.length)];
 const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??Infinity}catch{return Infinity}};
 
-/** Identifies only the real main Wither Storm dragon body, never skin-10 heads. */
 const isMainStormBodyIdentity=(entity:Entity):boolean=>{
   try{
     if(entity.typeId!=="minecraft:ender_dragon")return false;
@@ -93,82 +77,54 @@ const groundDistance=(storm:Entity,maxDistance=160):number|undefined=>{
   }catch{return undefined}
 };
 
-const scatterLocation=(origin:Vector3):Vector3=>({
-  x:origin.x+random(-STORM_DEATH_SCATTER_CONFIG.spawnSpread,STORM_DEATH_SCATTER_CONFIG.spawnSpread),
-  y:origin.y+random(-1.25,2.25),
-  z:origin.z+random(-STORM_DEATH_SCATTER_CONFIG.spawnSpread,STORM_DEATH_SCATTER_CONFIG.spawnSpread)
-});
+const scatterLocation=(origin:Vector3):Vector3=>({x:origin.x+random(-STORM_DEATH_SCATTER_CONFIG.spawnSpread,STORM_DEATH_SCATTER_CONFIG.spawnSpread),y:origin.y+random(-1.25,2.25),z:origin.z+random(-STORM_DEATH_SCATTER_CONFIG.spawnSpread,STORM_DEATH_SCATTER_CONFIG.spawnSpread)});
+const scatterVelocity=(speedScale:number):Vector3=>{const angle=Math.random()*Math.PI*2,speed=random(STORM_DEATH_SCATTER_CONFIG.horizontalSpeedMin,STORM_DEATH_SCATTER_CONFIG.horizontalSpeedMax)*speedScale;return{x:Math.cos(angle)*speed,y:random(STORM_DEATH_SCATTER_CONFIG.verticalSpeedMin,STORM_DEATH_SCATTER_CONFIG.verticalSpeedMax),z:Math.sin(angle)*speed}};
 
-/** Small initial Y velocity plus immediate scripted gravity prevents the old upward-float behavior. */
-const scatterVelocity=(speedScale:number):Vector3=>{
-  const angle=Math.random()*Math.PI*2,speed=random(STORM_DEATH_SCATTER_CONFIG.horizontalSpeedMin,STORM_DEATH_SCATTER_CONFIG.horizontalSpeedMax)*speedScale;
-  return{x:Math.cos(angle)*speed,y:random(STORM_DEATH_SCATTER_CONFIG.verticalSpeedMin,STORM_DEATH_SCATTER_CONFIG.verticalSpeedMax),z:Math.sin(angle)*speed};
-};
+const removeDebris=(state:DisplayDebris):void=>{displayDebris.delete(state.entity.id);try{if(validEntity(state.entity))state.entity.remove()}catch{}};
+const solid=(block:Block|undefined):block is Block=>{try{return !!block&&!block.isAir&&!block.isLiquid}catch{return false}};
 
-const removeDebris=(state:DisplayDebris):void=>{
-  displayDebris.delete(state.entity.id);
-  try{if(validEntity(state.entity))state.entity.remove()}catch{}
-};
-
-const solidBlockAt=(entity:Entity,position:Vector3):Block|undefined=>{
-  try{
-    const block=entity.dimension.getBlock({x:Math.floor(position.x),y:Math.floor(position.y),z:Math.floor(position.z)});
-    return block&&!block.isAir&&!block.isLiquid?block:undefined;
-  }catch{return undefined}
+/** Sweeps from previous to next position so fast debris cannot tunnel through a one-block landing surface. */
+const collisionBlock=(entity:Entity,from:Vector3,to:Vector3):Block|undefined=>{
+  const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,length=Math.hypot(dx,dy,dz);
+  if(length>0.001)try{
+    const hit=entity.dimension.getBlockFromRay(from,{x:dx/length,y:dy/length,z:dz/length},{maxDistance:length+0.15,includeLiquidBlocks:false,includePassableBlocks:false})?.block;
+    if(solid(hit))return hit;
+  }catch{}
+  try{const block=entity.dimension.getBlock({x:Math.floor(to.x),y:Math.floor(to.y),z:Math.floor(to.z)});return solid(block)?block:undefined}catch{return undefined}
 };
 
 /** Places the exact rendered death-flesh payload above the collision surface without overwriting solids. */
 const placeDeathBlock=(state:DisplayDebris,hit:Block):boolean=>{
   if(!state.placeOnLand)return false;
-  const dimension=state.entity.dimension,candidates=[
-    {x:hit.x,y:hit.y+1,z:hit.z},
-    {x:Math.floor(state.position.x),y:Math.floor(state.position.y),z:Math.floor(state.position.z)}
-  ];
-  for(const location of candidates)try{
-    const target=dimension.getBlock(location);
-    if(!isReplaceableBlock(target))continue;
-    target.setType(state.blockType);
-    return true;
-  }catch{}
+  const dimension=state.entity.dimension,candidates=[{x:hit.x,y:hit.y+1,z:hit.z},{x:Math.floor(state.position.x),y:Math.floor(state.position.y),z:Math.floor(state.position.z)}];
+  for(const location of candidates)try{const target=dimension.getBlock(location);if(!isReplaceableBlock(target))continue;target.setType(state.blockType);return true}catch{}
   return false;
 };
 
-/** Spawns one existing decayed:cluster strictly as a renderer and registers custom ballistic motion. */
 export const launchStormDeathCluster=(dimension:Dimension,origin:Vector3,speedScale=1,placeOnLand=false):Entity|undefined=>{
   if(displayDebris.size>=STORM_DEATH_SCATTER_CONFIG.maxDisplayDebris)return undefined;
-  const blockType=randomBlock();
-  let entity:Entity;
+  const blockType=randomBlock();let entity:Entity;
   try{entity=createDisplayOnlyEntity(dimension,scatterLocation(origin),blockType)}catch{return undefined}
   try{entity.addTag("storm_death_scatter");entity.addTag("non_absorb");entity.addTag(CLUSTER_TAGS.displayOnly);entity.setProperty(CLUSTER_PROPERTIES.pullable,false)}catch{}
-  const position={...entity.location},state:DisplayDebris={
-    entity,blockType,placeOnLand,position,velocity:scatterVelocity(speedScale),age:0,
-    lifetime:randomInt(STORM_DEATH_SCATTER_CONFIG.lifetimeMin,STORM_DEATH_SCATTER_CONFIG.lifetimeMax),
-    rotation:{x:random(-35,35),y:random(0,360),z:0},spin:{x:random(-5,5),y:random(-12,12),z:0}
-  };
-  displayDebris.set(entity.id,state);
+  const position={...entity.location};
+  displayDebris.set(entity.id,{entity,blockType,placeOnLand,position,velocity:scatterVelocity(speedScale),age:0,lifetime:randomInt(STORM_DEATH_SCATTER_CONFIG.lifetimeMin,STORM_DEATH_SCATTER_CONFIG.lifetimeMax),rotation:{x:random(-35,35),y:random(0,360),z:0},spin:{x:random(-5,5),y:random(-12,12),z:0}});
   return entity;
 };
 
-/** Fully owns display debris motion. Death debris deposits its flesh block on terrain contact. */
 const tickDisplayDebris=():void=>{
   for(const state of [...displayDebris.values()]){
     const entity=state.entity;if(!validEntity(entity)){displayDebris.delete(entity.id);continue}
     if(++state.age>=state.lifetime){removeDebris(state);continue}
-    state.velocity.x*=STORM_DEATH_SCATTER_CONFIG.horizontalDrag;
-    state.velocity.z*=STORM_DEATH_SCATTER_CONFIG.horizontalDrag;
-    state.velocity.y-=STORM_DEATH_SCATTER_CONFIG.gravity;
-    const next={x:state.position.x+state.velocity.x,y:state.position.y+state.velocity.y,z:state.position.z+state.velocity.z},hit=solidBlockAt(entity,next);
-    if(state.age>2&&hit){placeDeathBlock(state,hit);removeDebris(state);continue}
-    state.position=next;
-    state.rotation.x+=state.spin.x;state.rotation.y+=state.spin.y;
+    state.velocity.x*=STORM_DEATH_SCATTER_CONFIG.horizontalDrag;state.velocity.z*=STORM_DEATH_SCATTER_CONFIG.horizontalDrag;state.velocity.y-=STORM_DEATH_SCATTER_CONFIG.gravity;
+    const next={x:state.position.x+state.velocity.x,y:state.position.y+state.velocity.y,z:state.position.z+state.velocity.z},hit=state.age>2?collisionBlock(entity,state.position,next):undefined;
+    if(hit){placeDeathBlock(state,hit);removeDebris(state);continue}
+    state.position=next;state.rotation.x+=state.spin.x;state.rotation.y+=state.spin.y;
     try{
-      entity.clearVelocity();
-      entity.setProperty(CLUSTER_PROPERTIES.pullable,false);
+      entity.clearVelocity();entity.setProperty(CLUSTER_PROPERTIES.pullable,false);
       if(entity.hasTag(CLUSTER_TAGS.falling))entity.removeTag(CLUSTER_TAGS.falling);
       if(entity.hasTag(CLUSTER_TAGS.beamOwned))entity.removeTag(CLUSTER_TAGS.beamOwned);
       if(entity.hasTag(CLUSTER_TAGS.vortexOwned))entity.removeTag(CLUSTER_TAGS.vortexOwned);
-      entity.teleport(next,{keepVelocity:false});
-      entity.setRotation({x:state.rotation.x,y:state.rotation.y});
+      entity.teleport(next,{keepVelocity:false});entity.setRotation({x:state.rotation.x,y:state.rotation.y});
     }catch{removeDebris(state)}
   }
 };
@@ -179,13 +135,10 @@ const startPlayDeadEmitter=(storm:Entity):void=>{
   playDeadEmitters.set(storm.id,{storm,remaining:STORM_DEATH_SCATTER_CONFIG.playDeadMaxTicks});
 };
 
-/** Starts once per body. Later health/death callbacks only refresh its last valid body reference/location. */
 const startDeathEmitter=(entity:Entity,reason="death"):void=>{
-  const known=knownBodies.get(entity.id),existing=deathEmitters.get(entity.id);
-  let dimension:Dimension|undefined,location:Vector3|undefined,skin=known?.skin??1;
+  const known=knownBodies.get(entity.id),existing=deathEmitters.get(entity.id);let dimension:Dimension|undefined,location:Vector3|undefined,skin=known?.skin??1;
   try{dimension=entity.dimension;location={...entity.location};skin=getComponentValue(entity,"minecraft:skin_id",skin)}catch{}
-  dimension??=known?.dimension;location??=known?.location;
-  if(!dimension||!location)return;
+  dimension??=known?.dimension;location??=known?.location;if(!dimension||!location)return;
   if(existing){existing.storm=validEntity(entity)?entity:existing.storm;existing.dimension=dimension;existing.location=location;return}
   if(deathEmitters.size>=STORM_DEATH_SCATTER_CONFIG.maxLiveEmitters)return;
   const speedScale=skin===3?STORM_DEATH_SCATTER_CONFIG.devourSpeedScale:1;
@@ -194,7 +147,6 @@ const startDeathEmitter=(entity:Entity,reason="death"):void=>{
   for(let i=0;i<STORM_DEATH_SCATTER_CONFIG.deathInitialBurst;i++)launchStormDeathCluster(dimension,location,speedScale,true);
 };
 
-/** Tracks live bodies, Play Dead transitions, and a polling fallback for critical/dead health. */
 const discoverStormTransitions=():void=>{
   const seen=new Set<string>();
   for(const storm of cache.mainStormDragons??[]){
@@ -204,8 +156,7 @@ const discoverStormTransitions=():void=>{
     try{knownBodies.set(storm.id,{dimension:storm.dimension,location:{...storm.location},skin})}catch{}
     if(skin!==2&&currentHealth<=STORM_DEATH_SCATTER_CONFIG.deathHealthThreshold)startDeathEmitter(storm,"health_poll");
     if(skin===2&&(before!==2||!playDeadEmitters.has(storm.id)))startPlayDeadEmitter(storm);
-    previousSkin.set(storm.id,skin);
-    if(skin!==2)playDeadEmitters.delete(storm.id);
+    previousSkin.set(storm.id,skin);if(skin!==2)playDeadEmitters.delete(storm.id);
   }
   for(const id of [...previousSkin.keys()])if(!seen.has(id))previousSkin.delete(id);
 };
@@ -215,14 +166,12 @@ const tickPlayDeadEmitters=():void=>{
     const storm=state.storm;
     if(!validEntity(storm)||getComponentValue(storm,"minecraft:skin_id",-1)!==2||state.remaining--<=0){playDeadEmitters.delete(id);continue}
     try{knownBodies.set(id,{dimension:storm.dimension,location:{...storm.location},skin:2})}catch{}
-    const distance=groundDistance(storm);
-    if(distance!==undefined&&distance<STORM_DEATH_SCATTER_CONFIG.playDeadMinGroundDistance){playDeadEmitters.delete(id);continue}
+    const distance=groundDistance(storm);if(distance!==undefined&&distance<STORM_DEATH_SCATTER_CONFIG.playDeadMinGroundDistance){playDeadEmitters.delete(id);continue}
     if(Math.random()>=STORM_DEATH_SCATTER_CONFIG.playDeadChance)continue;
     for(let root=0;root<STORM_DEATH_SCATTER_CONFIG.playDeadBurst;root++)launchStormDeathCluster(storm.dimension,storm.location,1,false);
   }
 };
 
-/** Death roots continuously spawn and deposit their represented flesh block when they land. */
 const tickDeathEmitters=():void=>{
   for(const [id,state] of [...deathEmitters]){
     if(state.remaining--<=0){deathEmitters.delete(id);knownBodies.delete(id);continue}
@@ -236,12 +185,10 @@ const tickScatter=():void=>{discoverStormTransitions();tickPlayDeadEmitters();ti
 export const startStormDeathScatterSystem=():void=>{
   if(started||globalState[GLOBAL_GUARD]===true)return;
   started=true;globalState[GLOBAL_GUARD]=true;globalState[PACKAGED_GUARD]=true;
-  // Health changes are the strongest death trigger: they fire before entity invalidation and catch fatal damage that skips a polling tick.
   try{world.afterEvents.entityHealthChanged.subscribe(({entity,newValue})=>{if(isDeathHealthState(entity,newValue))startDeathEmitter(entity,"health_changed")})}catch{}
   world.afterEvents.entityDie.subscribe(({deadEntity})=>{if(isKnownBody(deadEntity))startDeathEmitter(deadEntity,"entity_die")});
   try{world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity,eventId})=>{
-    if(!isKnownBody(entity))return;
-    const id=eventId.toLowerCase();
+    if(!isKnownBody(entity))return;const id=eventId.toLowerCase();
     if(id.includes("play_dead"))system.run(()=>{if(validEntity(entity))startPlayDeadEmitter(entity)});
     if(id==="decayed:death"||id.endsWith(":death"))startDeathEmitter(entity,"data_driven_death");
   })}catch{}
