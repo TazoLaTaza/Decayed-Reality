@@ -11,6 +11,7 @@ export const EXCLUDED_TYPES=new Set<string>([
   "minecraft:falling_block",
   "minecraft:item",
   "minecraft:armor_stand",
+  "decayed:falling_block",
   "decayed:storm_head",
   "decayed:commanded_wither",
   "decayed:skybox",
