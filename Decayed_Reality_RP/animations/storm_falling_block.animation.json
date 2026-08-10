@@ -1,0 +1,13 @@
+{
+  "format_version":"1.8.0",
+  "animations":{
+    "animation.storm_falling_block.rotate":{
+      "loop":true,
+      "bones":{
+        "cluster":{
+          "rotation":["query.life_time * 95","query.life_time * 135","query.life_time * 110"]
+        }
+      }
+    }
+  }
+}
