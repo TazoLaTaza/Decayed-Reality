@@ -1,7 +1,7 @@
 import { system, world } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
 import { overworld as getOverworld, playerDimensions } from "../core/world.js";
-import { CLUSTER_ENTITY_TYPE, CLUSTER_LIKE_TYPES, getClusterPullConfig } from "./clusterConfig";
+import { CLUSTER_ENTITY_TYPE, CLUSTER_LIKE_TYPES, CLUSTER_TAGS, getClusterPullConfig } from "./clusterConfig";
 import { isActiveCommandedStorm, isActiveMainStorm } from "./clusterUtils";
 import { isBeamSource } from "../beam_functions/beam_filters";
 
@@ -62,6 +62,8 @@ const hasFamily=(entity:Entity,family:string):boolean=>{
   try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}
 };
 
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+
 /** Converts cached skin/variant values into the music and mechanics phase group. */
 const resolveStormGroup=(skinId:number,variant:number):StormGroup|null=>{
   if(skinId===1&&variant>=1&&variant<=5)return "classic";
@@ -116,10 +118,10 @@ const refreshCore=():void=>{
   }
 };
 
-/** Refreshes cluster collections at their independently configurable cadence. */
+/** Refreshes normal cluster collections while excluding renderer-only storm debris. */
 const refreshClusters=():void=>{
   const dimensions=refreshDimensionsAndPlayers();
-  const clusters=query(dimensions,{type:CLUSTER_ENTITY_TYPE});
+  const clusters=query(dimensions,{type:CLUSTER_ENTITY_TYPE}).filter(entity=>!hasTag(entity,CLUSTER_TAGS.displayOnly));
   const clusterLike:Entity[]=[...clusters];
   for(const type of CLUSTER_LIKE_TYPES)clusterLike.push(...query(dimensions,{type}));
   cache.clusterEntities=clusters;
