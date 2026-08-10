@@ -46,7 +46,7 @@
 			"minecraft:despawn": {
 				"despawn_from_chance": false,
 				"despawn_from_distance": {
-					"min_distance": 92
+					"min_distance": 32
 				},
 				"despawn_from_inactivity": false
 			},

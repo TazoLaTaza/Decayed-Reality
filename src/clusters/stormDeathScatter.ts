@@ -11,14 +11,13 @@ import { getComponentValue, hasFamily, validEntity } from "./clusterUtils";
  */
 export const STORM_DEATH_SCATTER_CONFIG={
   tickInterval:1,
-  playDeadChance:0.7,
-  playDeadBurst:25,
-  playDeadMaxTicks:120,
-  playDeadMinGroundDistance:18,
-  deathHealthThreshold:5,
+  playDeadChance:0.6,
+  playDeadBurst:3,
+  playDeadMaxTicks:60,
+  playDeadMinGroundDistance:8,
   deathBurstTicks:140,
-  deathRootsPerTick:2,
-  deathInitialBurst:28,
+  deathRootsPerTick:16,
+  deathInitialBurst:8,
   spawnSpread:3.5,
   horizontalSpeedMin:0.48,
   horizontalSpeedMax:1.05,
@@ -26,7 +25,7 @@ export const STORM_DEATH_SCATTER_CONFIG={
   verticalSpeedMin:-0.05,
   verticalSpeedMax:0.35,
   gravity:0.065,
-  horizontalDrag:1.985,
+  horizontalDrag:0.985,
   lifetimeMin:38,
   lifetimeMax:54,
   maxDisplayDebris:180,
@@ -57,7 +56,6 @@ const globalState=globalThis as typeof globalThis&Record<string,unknown>;
 const random=(min:number,max:number):number=>min+Math.random()*(max-min);
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
 const randomBlock=():string=>WITHER_BLOCKS[Math.floor(Math.random()*WITHER_BLOCKS.length)];
-const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??Infinity}catch{return Infinity}};
 
 /** Identifies only the real main Wither Storm dragon body, never skin-10 heads. */
 const isMainStormBodyIdentity=(entity:Entity):boolean=>{
@@ -163,10 +161,8 @@ const discoverPlayDeadTransitions=():void=>{
   for(const storm of cache.mainStormDragons??[]){
     if(!validEntity(storm)||!isMainStormBodyIdentity(storm))continue;
     seen.add(storm.id);
-    const skin=getComponentValue(storm,"minecraft:skin_id",-1),before=previousSkin.get(storm.id),currentHealth=health(storm);
+    const skin=getComponentValue(storm,"minecraft:skin_id",-1),before=previousSkin.get(storm.id);
     try{knownBodies.set(storm.id,{dimension:storm.dimension,location:{...storm.location},skin})}catch{}
-    // Pre-death fallback: begin the flesh shower before Bedrock invalidates the body.
-    if(skin!==2&&currentHealth<STORM_DEATH_SCATTER_CONFIG.deathHealthThreshold)startDeathEmitter(storm);
     if(skin===2&&(before!==2||!playDeadEmitters.has(storm.id)))startPlayDeadEmitter(storm);
     previousSkin.set(storm.id,skin);
     if(skin!==2)playDeadEmitters.delete(storm.id);
