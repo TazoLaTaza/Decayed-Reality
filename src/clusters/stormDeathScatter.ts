@@ -144,12 +144,13 @@ const startPlayDeadEmitter=(storm:Entity):void=>{
 };
 
 const startDeathEmitter=(entity:Entity):void=>{
-  if(deathEmitters.size>=STORM_DEATH_SCATTER_CONFIG.maxLiveEmitters&&!deathEmitters.has(entity.id))return;
-  const known=knownBodies.get(entity.id);
+  const known=knownBodies.get(entity.id),existing=deathEmitters.get(entity.id);
   let dimension:Dimension|undefined,location:Vector3|undefined,skin=known?.skin??1;
   try{dimension=entity.dimension;location={...entity.location};skin=getComponentValue(entity,"minecraft:skin_id",skin)}catch{}
   dimension??=known?.dimension;location??=known?.location;
   if(!dimension||!location)return;
+  if(existing){existing.storm=validEntity(entity)?entity:existing.storm;existing.dimension=dimension;existing.location=location;return}
+  if(deathEmitters.size>=STORM_DEATH_SCATTER_CONFIG.maxLiveEmitters)return;
   const speedScale=skin===3?STORM_DEATH_SCATTER_CONFIG.devourSpeedScale:1;
   deathEmitters.set(entity.id,{storm:validEntity(entity)?entity:undefined,dimension,location,remaining:STORM_DEATH_SCATTER_CONFIG.deathBurstTicks,speedScale});
   for(let i=0;i<STORM_DEATH_SCATTER_CONFIG.deathInitialBurst;i++)launchStormDeathCluster(dimension,location,speedScale);
@@ -200,7 +201,7 @@ export const startStormDeathScatterSystem=():void=>{
     if(!isMainStormBodyIdentity(entity)&&!knownBodies.has(entity.id))return;
     const id=eventId.toLowerCase();
     if(id.includes("play_dead"))system.run(()=>{if(validEntity(entity))startPlayDeadEmitter(entity)});
-    if(id==="decayed:death"||id.endsWith(":death"))system.run(()=>startDeathEmitter(entity));
+    if(id==="decayed:death"||id.endsWith(":death"))startDeathEmitter(entity);
   })}catch{}
   system.runInterval(tickScatter,STORM_DEATH_SCATTER_CONFIG.tickInterval);
 };
