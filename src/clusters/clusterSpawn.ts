@@ -28,7 +28,7 @@ const targetBlock=(entity:Entity):Block|undefined=>{
 };
 
 const claimExternalCluster=(entity:Entity):void=>{
-  if(!validEntity(entity)||entity.typeId!==CLUSTER_ENTITY_TYPE||hasTag(entity,CLUSTER_TAGS.managed))return;
+  if(!validEntity(entity)||entity.typeId!==CLUSTER_ENTITY_TYPE||hasTag(entity,CLUSTER_TAGS.managed)||hasTag(entity,CLUSTER_TAGS.displayOnly))return;
   const block=targetBlock(entity);
   if(block&&claimBlockForEntity(entity,block))return;
   if(getStoredBlockType(entity))return;
@@ -67,7 +67,7 @@ const fallCluster=(leader:Entity):void=>{
 const tickLifecycle=():void=>{
   const tick=system.currentTick,processed=new Set<string>();
   for(const cluster of cache.clusterEntities??[]){
-    if(!validEntity(cluster))continue;
+    if(!validEntity(cluster)||hasTag(cluster,CLUSTER_TAGS.displayOnly))continue;
     const leader=resolveClusterLeader(cluster);
     if(!leader||processed.has(leader.id))continue;
     processed.add(leader.id);
