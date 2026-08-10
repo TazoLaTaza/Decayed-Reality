@@ -11,7 +11,8 @@ export const CLUSTER_TAGS={
   groupChild:"cluster_group_child",
   falling:"cluster_falling",
   beamOwned:"cluster_pull_beam",
-  vortexOwned:"cluster_pull_vortex"
+  vortexOwned:"cluster_pull_vortex",
+  displayOnly:"cluster_display_only"
 } as const;
 
 export const CLUSTER_PROPERTIES={
