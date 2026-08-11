@@ -40,7 +40,11 @@
       "blendSrc": "One",
       "blendDst": "One"
     },
-
+    "blend_two:entity_alphablend": {
+      "blendSrc": "DestColor",
+      "blendDst": "SourceColor",
+      "-defines": ["FANCY"]
+    },
     "particles_glass:particles_base": {
       "+defines": [ "ENABLE_FOG" ],
       "+states": [ "Blending" ]

@@ -8,10 +8,10 @@ export const STORM_DEATH_SCATTER_CONFIG={
   entityType:"decayed:falling_block",
   tickInterval:1,
   playDeadChance:0.30,
-  playDeadBurst:5,
-  playDeadInitialBurst:5,
+  playDeadBurst:3,
+  playDeadInitialBurst:15,
   playDeadDurationTicks:80,
-  playDeadMinGroundDistance:8,
+  playDeadMinGroundDistance:10,
   lowHealthThreshold:500,
   lowHealthChance:0.25,
   lowHealthBurst:3,
@@ -19,7 +19,7 @@ export const STORM_DEATH_SCATTER_CONFIG={
   deathBurstTicks:140,
   deathChance:0.40,
   deathBurst:5,
-  deathInitialBurst:20,
+  deathInitialBurst:4,
   deathBigChance:0.40,
   severedDeathBurstTicks:100,
   severedDeathChance:0.40,
@@ -41,7 +41,7 @@ export const STORM_DEATH_SCATTER_CONFIG={
 } as const;
 
 /** Script-editable developer switches. Devour emission can also be toggled with `scriptevent decayed:storm_falling_blocks devour on|off|toggle`. */
-export const STORM_FALLING_BLOCK_DEV={devourEnabled:true,log:false};
+export const STORM_FALLING_BLOCK_DEV={devourEnabled:false,log:false};
 
 const BLOCK_PROPERTY="decayed:storm_falling_block_type";
 const CONFIGURED_TAG="storm_falling_configured";

@@ -4,7 +4,7 @@
 		"description": {
 			"identifier": "decayed:skull_smoke_fire",
 			"basic_render_parameters": {
-				"material": "particles_blend",
+				"material": "blend_two",
 				"texture": "textures/particle/campfire_smoke"
 			}
 		},
@@ -54,7 +54,7 @@
 			},
 			"minecraft:particle_appearance_tinting": {
 				"color": {
-					"interpolant": "(0.008*query.distance_from_camera) * (v.particle_age / v.particle_lifetime)",
+					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
 						"0.0": "#00FF4800",
 						"0.14": "#30FFE517",

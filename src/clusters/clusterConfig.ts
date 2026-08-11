@@ -48,7 +48,7 @@ export const SPAWN_CONFIG={
   shapeProbeRadius:4,
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
-  body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:4,singles:3,radius:5,minMembers:8,maxMembers:22},
+  body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:3,maxMembers:22},
   beam:{radius:4,minMembers:2,maxMembers:8}
 } as const;
 
@@ -145,7 +145,7 @@ const defaults:ClusterPullConfig={
   avoidSteer:0.16,
   moveInterval:2,
   cacheInterval:8,
-  eventHorizon:9,
+  eventHorizon:5,
   rampTicks:70,
   laneRadius:4,
   separationRadius:4,
