@@ -100,8 +100,8 @@ export const refreshStormFallingBlockPayloads=():readonly string[]=>{
   const found:string[]=[];
   try{
     for(const blockType of BlockTypes.getAll()){
-      const id=blockType.id;
-      if(!id.startsWith("decayed:")||(!id.includes("withered")&&!id.includes("storm_flesh")))continue;
+      const id=blockType.id,isFlesh=id.includes("flesh"),isWithered=id.includes("withered");
+      if(!id.startsWith("decayed:")||isFlesh===isWithered)continue;
       try{new ItemStack(id);found.push(id)}catch{}
     }
   }catch{}
@@ -110,7 +110,7 @@ export const refreshStormFallingBlockPayloads=():readonly string[]=>{
 };
 
 const payloads=():string[]=>payloadPool??[...refreshStormFallingBlockPayloads()];
-const fleshPayloads=():string[]=>{const found=payloads().filter(id=>id.includes("storm_flesh"));return found.length?found:["decayed:storm_flesh_a"]};
+const fleshPayloads=():string[]=>{const found=payloads().filter(id=>id.includes("flesh")&&!id.includes("withered"));return found.length?found:["decayed:storm_flesh_a"]};
 const randomPayload=(mode:PayloadMode="mixed"):string=>{const blocks=mode==="flesh"?fleshPayloads():payloads();return blocks[Math.floor(Math.random()*blocks.length)]??"decayed:storm_flesh_a"};
 
 const rememberBody=(entity:Entity,currentHealth=health(entity)):KnownBody|undefined=>{
