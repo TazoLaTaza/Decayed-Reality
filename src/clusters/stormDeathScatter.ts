@@ -1,4 +1,4 @@
-import { BlockTypes, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache";
 import { getComponentValue, hasFamily, isReplaceableBlock, validEntity } from "./clusterUtils";
@@ -43,6 +43,76 @@ export const STORM_DEATH_SCATTER_CONFIG={
 /** Script-editable developer switches. Devour emission can also be toggled with `scriptevent decayed:storm_falling_blocks devour on|off|toggle`. */
 export const STORM_FALLING_BLOCK_DEV={devourEnabled:false,log:false};
 
+export const STORM_FLESH_BLOCK_IDS=[
+  "decayed:bleeding_storm_flesh",
+  "decayed:burned_storm_flesh",
+  "decayed:hardened_storm_flesh",
+  "decayed:storm_flesh_a",
+  "decayed:storm_flesh_b",
+  "decayed:storm_flesh_c",
+  "decayed:storm_flesh_d",
+  "decayed:storm_flesh_e",
+  "decayed:storm_flesh_f",
+  "decayed:storm_flesh_g"
+] as const;
+
+export const STORM_WITHERED_BLOCK_IDS=[
+  "decayed:withered_bone_block",
+  "decayed:withered_dirt",
+  "decayed:withered_tiles",
+  "decayed:withered_stone",
+  "decayed:withered_planks",
+  "decayed:withered_leaves",
+  "decayed:withered_grass",
+  "decayed:withered_bush_top",
+  "decayed:withered_bush_middle",
+  "decayed:withered_bush_bottom",
+  "decayed:withered_mud",
+  "decayed:withered_log",
+  "decayed:withered_clay",
+  "decayed:withered_wood",
+  "decayed:withered_cobblestone",
+  "decayed:withered_vine",
+  "decayed:withered_gravel",
+  "decayed:runic_withered_brick",
+  "decayed:withered_sandstone",
+  "decayed:withered_sandstone_slab",
+  "decayed:withered_sandstone_stairs",
+  "decayed:withered_sandstone_wall",
+  "decayed:smooth_withered_sandstone",
+  "decayed:smooth_withered_sandstone_slab",
+  "decayed:smooth_withered_sandstone_stairs",
+  "decayed:withered_mushroom",
+  "decayed:withered_mushroom_model",
+  "decayed:withered_mushroom_block",
+  "decayed:twisted_withered_mushroom",
+  "decayed:withered_compressed_sand",
+  "decayed:withered_compressed_wood",
+  "decayed:withered_compressed_cobblestone",
+  "decayed:withered_dust",
+  "decayed:withered_moss_block",
+  "decayed:withered_moss_carpet",
+  "decayed:withered_stalagmite",
+  "decayed:withered_stone_slab",
+  "decayed:withered_stone_stair",
+  "decayed:withered_plank_slab",
+  "decayed:withered_plank_fence",
+  "decayed:withered_wood_stairs",
+  "decayed:withered_tile_slab",
+  "decayed:withered_tile_stairs",
+  "decayed:withered_tile_wall",
+  "decayed:chiseled_withered_tiles",
+  "decayed:chiseled_withered_tile_slab",
+  "decayed:chiseled_withered_tile_stairs",
+  "decayed:chiseled_withered_tile_wall",
+  "decayed:withered_cobblestone_slab",
+  "decayed:withered_cobblestone_stairs",
+  "decayed:withered_cobblestone_wall",
+  "decayed:withered_jukebox",
+  "decayed:withered_roots",
+  "decayed:withered_sand_block"
+] as const;
+
 const BLOCK_PROPERTY="decayed:storm_falling_block_type";
 const CONFIGURED_TAG="storm_falling_configured";
 const LANDED_TAG="storm_falling_landed";
@@ -64,7 +134,7 @@ const knownSevereds=new Map<string,KnownSevered>();
 const playDeadEmitters=new Map<string,number>();
 const deathEmitters=new Map<string,DeathEmitter>();
 const liveFallingBlocks=new Map<string,Entity>();
-let payloadPool:string[]|undefined,started=false,lastPruneTick=0;
+let payloadPool:string[]=[...STORM_FLESH_BLOCK_IDS,...STORM_WITHERED_BLOCK_IDS],started=false,lastPruneTick=0;
 
 const random=(min:number,max:number):number=>min+Math.random()*(max-min);
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
@@ -95,23 +165,9 @@ const isKnownSevered=(entity:Entity):boolean=>knownSevereds.has(entity.id)||isSe
 const isPlayDead=(entity:Entity,skin=getComponentValue(entity,"minecraft:skin_id",-1)):boolean=>stringProperty(entity,"decayed:storm_cycles")==="play_dead"||skin===2;
 const isDevour=(entity:Entity,skin=getComponentValue(entity,"minecraft:skin_id",-1)):boolean=>stringProperty(entity,"decayed:storm_cycles")==="devour"||stringProperty(entity,"decayed:storm_phases")==="phase_devour"||skin===3;
 
-/** Uses the blocks actually registered by Decayed Reality, so future withered/storm-flesh blocks join automatically. */
-export const refreshStormFallingBlockPayloads=():readonly string[]=>{
-  const found:string[]=[];
-  try{
-    for(const blockType of BlockTypes.getAll()){
-      const id=blockType.id,isFlesh=id.includes("flesh"),isWithered=id.includes("withered");
-      if(!id.startsWith("decayed:")||isFlesh===isWithered)continue;
-      try{new ItemStack(id);found.push(id)}catch{}
-    }
-  }catch{}
-  payloadPool=found.length?found:["decayed:storm_flesh_a"];
-  return payloadPool;
-};
-
-const payloads=():string[]=>payloadPool??[...refreshStormFallingBlockPayloads()];
-const fleshPayloads=():string[]=>{const found=payloads().filter(id=>id.includes("flesh")&&!id.includes("withered"));return found.length?found:["decayed:storm_flesh_a"]};
-const randomPayload=(mode:PayloadMode="mixed"):string=>{const blocks=mode==="flesh"?fleshPayloads():payloads();return blocks[Math.floor(Math.random()*blocks.length)]??"decayed:storm_flesh_a"};
+export const refreshStormFallingBlockPayloads=():readonly string[]=>(payloadPool=[...STORM_FLESH_BLOCK_IDS,...STORM_WITHERED_BLOCK_IDS]);
+const payloads=():string[]=>payloadPool;
+const randomPayload=(mode:PayloadMode="mixed"):string=>{const blocks=mode==="flesh"?STORM_FLESH_BLOCK_IDS:payloadPool;return blocks[Math.floor(Math.random()*blocks.length)]};
 
 const rememberBody=(entity:Entity,currentHealth=health(entity)):KnownBody|undefined=>{
   if(!isMainStormBodyIdentity(entity)&&!knownBodies.has(entity.id))return undefined;
@@ -161,7 +217,9 @@ const configureFallingBlock=(entity:Entity,forcedBlockType?:string):void=>{
   const stored=String(entity.getDynamicProperty(BLOCK_PROPERTY)??""),blockType=forcedBlockType||stored||randomPayload();
   if(forcedBlockType||!stored){
     try{entity.setDynamicProperty(BLOCK_PROPERTY,blockType)}catch{}
-    try{entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))}catch{try{entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`)}catch{}}
+    let equipped=false;
+    try{equipped=entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true}catch{}
+    if(!equipped)system.run(()=>{try{if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`)}catch{}});
   }
   liveFallingBlocks.set(entity.id,entity);
   if(configured)return;
