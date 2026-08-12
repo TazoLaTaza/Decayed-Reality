@@ -14,8 +14,6 @@ import "./customComponents/guidebook";
 import "./customComponents/onInteract";
 import "./customComponents/itemTriggers";
 
-import "./procedural/ws_proc_points";
-
 // world mechanics
 import "./world_mechanics/storm_related_scripts";
 import "./world_mechanics/music_themes";
@@ -24,8 +22,7 @@ import "./world_mechanics/worldTweaks";
 import "./clusters/index";
 import "./storm_head/index";
 import "./falling_block/startFalling";
-import "./ticking/WitherStormTick_modular";
-import "./ticking/CommandedWitherTick";
+import "./ticking/index";
 
 import "./commands/registry";
 import "./commands/stormSystemCommands";
