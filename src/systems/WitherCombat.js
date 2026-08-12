@@ -54,7 +54,7 @@ const DEF={
   },
 
   skull:{
-    enabled:true,
+    enabled:false,
     eventId:"decayed:wither_hurt_shoot_skull",
     onlyFrom:"decayed:storm_head",
     projectile:"decayed:flaming_wither_skull_tormented",

@@ -172,7 +172,6 @@ class StormAIController{
       const tick=system.currentTick;
       this._cachedNearestPlayer=this.getNearestPlayer(storm);
       this.checkStuck(storm,tick);
-      this.updateSmartSkulls(storm);
       if(tick%config.decisionInterval===0)this.performLearningStep(storm);
       this.applyCurrentAction(storm);
     }catch{}
