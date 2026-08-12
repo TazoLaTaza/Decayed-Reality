@@ -4,7 +4,7 @@ import { isActiveMainStorm } from "../clusters/clusterUtils";
 import { StormAI } from "../systems/stormAI.js";
 import { registerTickTask, runtimeLog } from "./TickBus";
 import { getTickingConfig } from "./TickingConfig";
-import { cleanupEvolutionState, consumeClustersForMainStorm, passiveEvolutionTick, tickDevourDamageVortex } from "./WitherStormTick_evolution";
+import { cleanupEvolutionState, consumeClustersForMainStorm, passiveEvolutionTick, syncProceduralEvolutionState, tickDevourDamageVortex } from "./WitherStormTick_evolution";
 
 let unregister:(()=>void)|undefined;
 const collectMainStorms=():Entity[]=>{
@@ -16,6 +16,7 @@ const collectMainStorms=():Entity[]=>{
 export const startMainStormTick=():void=>{
   if(unregister)return;
   unregister=registerTickTask({id:"main-wither-storm",interval:()=>getTickingConfig().mainInterval,run:({tick})=>{
+    for(const storm of cache.mainStormDragons??[])syncProceduralEvolutionState(storm);
     const storms=collectMainStorms(),activeIds=new Set<string>();
     for(const storm of storms){
       activeIds.add(storm.id);
