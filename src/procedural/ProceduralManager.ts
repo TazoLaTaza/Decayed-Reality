@@ -45,6 +45,7 @@ const numberConfig=(key:string,fallback:number,min:number,max:number):number=>{
 };
 const boolConfig=(key:string,fallback:boolean):boolean=>Config.get(key,fallback)!==false;
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
 const distanceSquared=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 const safeNumber=(value:unknown,fallback=0):number=>typeof value==="number"&&Number.isFinite(value)?value:fallback;
 const safeProperty=(entity:Entity,key:string,fallback=0):number=>{try{return safeNumber(entity.getProperty(key),fallback)}catch{return fallback}};
@@ -141,10 +142,12 @@ const addScale=(storm:Entity,points:number):void=>{
 
 const tierFor=(level:number,base:number):number=>level<=0?0:Math.max(0,Math.floor(Math.log2(1+level/base)));
 const pressureFor=(level:number,base:number):number=>level<=0?0:Math.log2(1+level/base);
+const runtimeActive=(storm:Entity):boolean=>isActiveMainStorm(storm)&&hasTag(storm,"infinite_growth");
 
 export const getProceduralState=(storm:Entity):ProceduralState=>{
   const cfg=getProceduralConfig(),level=readLevel(storm);
-  return{level,tier:tierFor(level,cfg.tierBase),pressure:pressureFor(level,cfg.tierBase),scaleX:safeProperty(storm,"decayed:proc_scale_x"),scaleY:safeProperty(storm,"decayed:proc_scale_y"),scaleZ:safeProperty(storm,"decayed:proc_scale_z"),active:(()=>{try{const value=storm.getProperty("decayed:proc_active");return typeof value==="boolean"?value:level>0}catch{return level>0}})()};
+  let propertyActive=false;try{propertyActive=storm.getProperty("decayed:proc_active")===true}catch{}
+  return{level,tier:tierFor(level,cfg.tierBase),pressure:pressureFor(level,cfg.tierBase),scaleX:safeProperty(storm,"decayed:proc_scale_x"),scaleY:safeProperty(storm,"decayed:proc_scale_y"),scaleZ:safeProperty(storm,"decayed:proc_scale_z"),active:runtimeActive(storm)&&propertyActive};
 };
 
 const emitLevel=(storm:Entity,previousLevel:number,previousTier:number):void=>{
@@ -161,12 +164,12 @@ export const addProceduralGrowth=(storm:Entity,points=1,bypassTag=false):number=
   if(!valid(storm))return 0;
   const amount=Math.max(0,Math.floor(points));
   if(!amount)return readLevel(storm);
-  if(!bypassTag)try{if(!storm.hasTag("infinite_growth"))return readLevel(storm)}catch{return readLevel(storm)}
+  if(!bypassTag&&!hasTag(storm,"infinite_growth"))return readLevel(storm);
   const before=getProceduralState(storm);
   const next=Math.min(Number.MAX_SAFE_INTEGER,before.level+amount);
   addScale(storm,amount);
   writeLevel(storm,next);
-  setProperty(storm,"decayed:proc_active",true);
+  if(hasTag(storm,"infinite_growth"))setProperty(storm,"decayed:proc_active",true);
   emitLevel(storm,before.level,before.tier);
   return next;
 };
@@ -209,6 +212,14 @@ const transition=(storm:Entity,state:ConsequenceState,key:"weather"|"destruction
   const kind:keyof typeof kindMap=key;
   emitStormTrigger({storm,kind:kindMap[kind],level,intensity,active});
   runtimeLog("Procedural","info","consequence changed",{storm:storm.id,consequence:key,active,level,intensity});
+};
+
+const deactivateConsequences=(storm:Entity,state:ConsequenceState,level:number):void=>{
+  transition(storm,state,"weather",false,level,0);
+  transition(storm,state,"destruction",false,level,0);
+  transition(storm,state,"difficulty",false,level,0);
+  setDynamic(storm,"decayed:procedural_destruction",undefined);
+  setDynamic(storm,"decayed:procedural_destruction_scale",undefined);
 };
 
 const applyWeather=(storm:Entity,level:number,pressure:number,cfg:ProceduralConfig,state:ConsequenceState,tick:number):void=>{
@@ -256,9 +267,10 @@ const applyEnvironment=(storm:Entity,level:number,pressure:number,cfg:Procedural
 };
 
 export const tickProceduralStorm=(storm:Entity,tick=system.currentTick):void=>{
-  if(!isActiveMainStorm(storm))return;
+  if(!valid(storm))return;
   const cfg=getProceduralConfig(),level=readLevel(storm),tier=tierFor(level,cfg.tierBase),pressure=pressureFor(level,cfg.tierBase),state=consequenceState(storm.id);
   setDynamic(storm,"decayed:procedural_tier",tier);setDynamic(storm,"decayed:procedural_pressure",pressure);
+  if(!runtimeActive(storm)){deactivateConsequences(storm,state,level);return}
   applyWeather(storm,level,pressure,cfg,state,tick);
   applyDestruction(storm,level,pressure,cfg,state);
   applyDifficulty(storm,level,pressure,cfg,state,tick);
@@ -292,10 +304,10 @@ const tell=(player:Player,text:string):void=>{try{player.sendMessage(text)}catch
 const executeCommand=(player:Player,command:ProceduralCommand):void=>{
   const storm=findStormNear(player);
   if(!storm){tell(player,"§cNo Wither Storm found nearby.");return}
-  if(command.mode==="start"){setProperty(storm,"decayed:proc_active",true);if(readLevel(storm)===0)addProceduralGrowth(storm,1,true);tell(player,"§aProcedural growth started.");return}
+  if(command.mode==="start"){setProperty(storm,"decayed:proc_active",hasTag(storm,"infinite_growth"));if(readLevel(storm)===0)addProceduralGrowth(storm,1,true);tell(player,hasTag(storm,"infinite_growth")?"§aProcedural growth started.":"§eProcedural level prepared, but the current Storm phase is not procedural-enabled.");return}
   if(command.mode==="reset"){resetProceduralGrowth(storm);tell(player,"§aProcedural growth reset.");return}
   if(command.mode==="set"){const level=setProceduralGrowth(storm,command.amount,true);tell(player,`§aProcedural level set to ${level}.`);return}
-  if(command.mode==="status"){const state=getProceduralState(storm);tell(player,`§bProcedural level ${state.level} | tier ${state.tier} | pressure ${state.pressure.toFixed(2)}`);return}
+  if(command.mode==="status"){const state=getProceduralState(storm);tell(player,`§bProcedural level ${state.level} | tier ${state.tier} | pressure ${state.pressure.toFixed(2)} | active ${state.active?"yes":"no"}`);return}
   const level=addProceduralGrowth(storm,command.amount,true);tell(player,`§aAdded ${command.amount} procedural point${command.amount===1?"":"s"}. Level: ${level}.`);
 };
 
@@ -312,9 +324,9 @@ export const startProceduralManager=():void=>{
   startScriptEvents();
   if(unregisterTick)return;
   unregisterTick=registerTickTask({id:"procedural-manager",interval:()=>getProceduralConfig().tickInterval,run:({tick})=>{
-    const active=new Set<string>();
-    for(const storm of cache.dragons??[]){if(!isActiveMainStorm(storm))continue;active.add(storm.id);tickProceduralStorm(storm,tick)}
-    for(const id of [...consequenceStates.keys()])if(!active.has(id))consequenceStates.delete(id);
+    const present=new Set<string>();
+    for(const storm of cache.mainStormDragons??[]){if(!valid(storm))continue;present.add(storm.id);tickProceduralStorm(storm,tick)}
+    for(const id of [...consequenceStates.keys()])if(!present.has(id))consequenceStates.delete(id);
   }});
 };
 
