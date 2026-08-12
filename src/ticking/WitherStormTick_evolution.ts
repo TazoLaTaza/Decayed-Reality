@@ -8,11 +8,12 @@ import { sbGet, sbSet } from "./WitherStormTick_utils";
 import { getTickingConfig } from "./TickingConfig";
 
 export type EvolutionStage=readonly [limit:number,event:string];
+type ProceduralPhase="destroyer"|"devour";
 
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv",O_DL="ws_dl",O_PS="ws_ps",O_PE="ws_pe";
 const DRAGON_STAGES:readonly EvolutionStage[]=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"],[14000,"decayed:procedural_evolve_on"],[15000,"devour:debris_vortex_level1"],[15500,"devour:debris_vortex_level2"],[16000,"devour:debris_vortex_level3"],[17000,"devour:debris_vortex_level4"],[18000,"devour:debris_vortex_level5"]];
 const DEVOUR_STAGES:readonly EvolutionStage[]=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"],[10000,"decayed:procedural_evolve_on"]];
-const PROC_EVOLVE_LIMIT=15000;
+const PROCEDURAL_UNLOCK:Record<ProceduralPhase,number>={destroyer:14000,devour:10000};
 const DESTROYER_VARIANTS:Record<number,string>={1:"decayed:phase4",2:"decayed:phase4.1",3:"decayed:phase4.2",4:"decayed:phase4.3",5:"decayed:phase4.4",6:"decayed:phase4.5",7:"decayed:phase5",8:"decayed:phase5.1",9:"decayed:phase5.2",10:"decayed:phase5.3",11:"decayed:phase5.4",12:"decayed:phase5.5"};
 const DEVOUR_VARIANTS:Record<number,string>={16:"decayed:devour_phase1",17:"decayed:devour_phase2",18:"decayed:devour_phase3",19:"decayed:devour_phase4",20:"decayed:devour_phase5",21:"decayed:devour_phase6",22:"decayed:devour_phase7"};
 const VORTEX_PERCENTAGES=[0.10,0.20,0.30,0.40,0.50] as const;
@@ -21,8 +22,10 @@ const passiveNext=new Map<string,number>();
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
 const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
 const skin=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:skin_id")?.value??0)}catch{return 0}};
 const variant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0)}catch{return 0}};
+const stringProperty=(entity:Entity,id:string):string=>{try{const value=entity.getProperty(id);return typeof value==="string"?value:""}catch{return""}};
 const clamp01=(value:number):number=>Math.max(0,Math.min(1,value));
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 
@@ -36,17 +39,33 @@ const limitForEvent=(table:readonly EvolutionStage[],event:string|undefined):num
 const indexFromGrowth=(table:readonly EvolutionStage[],growth:number):number=>{let index=-1;for(let i=0;i<table.length;i++){if(growth>=table[i][0])index=i;else break}return index};
 const triggerBetween=(entity:Entity,table:readonly EvolutionStage[],from:number,to:number):void=>{for(let i=from+1;i<=to;i++)fire(entity,table[i][1])};
 
+const proceduralPhase=(storm:Entity,currentSkin=skin(storm),currentVariant=variant(storm)):ProceduralPhase|undefined=>{
+  const cycle=stringProperty(storm,"decayed:storm_cycles"),phase=stringProperty(storm,"decayed:storm_phases");
+  if(currentSkin===1&&currentVariant===12&&cycle==="destroyer"&&phase==="phase5_5")return"destroyer";
+  if(currentSkin===3&&currentVariant===22&&cycle==="devour"&&phase==="phase_devour")return"devour";
+  return undefined;
+};
+
+export const syncProceduralEvolutionState=(storm:Entity):void=>{
+  if(!valid(storm))return;
+  const currentSkin=skin(storm),currentVariant=variant(storm),mode=proceduralPhase(storm,currentSkin,currentVariant),active=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
+  if(!mode){if(active)fire(storm,"decayed:procedural_evolve_off");return}
+  const growth=mode==="destroyer"?sbGet(storm,O_DG):sbGet(storm,O_VG),shouldBeActive=growth>=PROCEDURAL_UNLOCK[mode];
+  if(shouldBeActive&&!active)fire(storm,"decayed:procedural_evolve_on");
+  else if(!shouldBeActive&&active)fire(storm,"decayed:procedural_evolve_off");
+};
+
 const snapOnVariantChange=(storm:Entity):void=>{
-  if(!isActiveMainStorm(storm))return;
+  if(!valid(storm))return;
   const currentSkin=skin(storm),currentVariant=variant(storm);
-  if(currentSkin!==1&&sbGet(storm,O_PE))fire(storm,"decayed:procedural_evolve_off");
+  syncProceduralEvolutionState(storm);
+  if(!isActiveMainStorm(storm))return;
   if(currentSkin===1){
     const previous=sbGet(storm,O_DV);
     if(currentVariant===previous)return;
     sbSet(storm,O_DV,currentVariant);
-    const event=DESTROYER_VARIANTS[currentVariant];
-    sbSet(storm,O_DG,limitForEvent(DRAGON_STAGES,event));
-    if(sbGet(storm,O_PE)&&sbGet(storm,O_DG)<PROC_EVOLVE_LIMIT)fire(storm,"decayed:procedural_evolve_off");
+    sbSet(storm,O_DG,limitForEvent(DRAGON_STAGES,DESTROYER_VARIANTS[currentVariant]));
+    syncProceduralEvolutionState(storm);
     return;
   }
   if(currentSkin===3){
@@ -54,6 +73,7 @@ const snapOnVariantChange=(storm:Entity):void=>{
     if(currentVariant===previous)return;
     sbSet(storm,O_VV,currentVariant);
     sbSet(storm,O_VG,limitForEvent(DEVOUR_STAGES,DEVOUR_VARIANTS[currentVariant]));
+    syncProceduralEvolutionState(storm);
   }
 };
 
@@ -66,6 +86,7 @@ const applyGrowth=(storm:Entity,amount:number):void=>{
   sbSet(storm,key,next);
   const from=indexFromGrowth(table,previous),to=indexFromGrowth(table,next);
   if(to>from)triggerBetween(storm,table,from,to);
+  syncProceduralEvolutionState(storm);
 };
 
 export const getAbsorbCenter=(storm:Entity):Vector3=>({x:storm.location.x,y:storm.location.y+1,z:storm.location.z});
