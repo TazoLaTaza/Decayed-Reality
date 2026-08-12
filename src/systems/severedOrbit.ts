@@ -12,11 +12,11 @@ import { STORM_MOTION_OWNER, claimStormMotionOwner, isSeveredStormBody } from ".
  * the opposite orbits from repeatedly crossing through the exact same space.
  */
 const TICK_INTERVAL=1;
-const MAX_RADIUS=230;
-const SOFT_RADIUS=205;
+const MAX_RADIUS=160;
+const SOFT_RADIUS=105;
 const SAFE_RETURN_RADIUS=148;
 
-const FORMATION_RADIUS_MIN=104;
+const FORMATION_RADIUS_MIN=14;
 const FORMATION_RADIUS_MAX=158;
 const FORMATION_HEIGHT_MIN=-8;
 const FORMATION_HEIGHT_MAX=30;
@@ -32,12 +32,12 @@ const ANGULAR_SPEED_MAX=0.0023;
 const LANE_RADIUS_OFFSET=30;
 const LANE_HEIGHT_OFFSET=10;
 const LANE_SPEED_ASYMMETRY=0.07;
-const SEPARATION_RADIUS=88;
+const SEPARATION_RADIUS=38;
 const SEPARATION_STRENGTH=0.13;
 
-const NORMAL_SPEED_MIN=0.18;
-const NORMAL_SPEED_MAX=0.48;
-const RETURN_SPEED=0.64;
+const NORMAL_SPEED_MIN=0.08;
+const NORMAL_SPEED_MAX=0.28;
+const RETURN_SPEED=0.24;
 const MOVE_ACCEL=0.042;
 const RETURN_ACCEL=0.075;
 const CENTER_FOLLOW=0.92;

@@ -1,12 +1,6 @@
 import { ItemStack, Player, system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
-/**
- * Decayed Reality v2.5 guidebook.
- *
- * The old guidebook UI is intentionally not reused here. This file owns the
- * player-facing skybox/fog preferences and the one-time guidebook grant.
- */
 
 export const GUIDEBOOK_ID="decayed:ivor_guide_book" as const;
 const GUIDEBOOK_RECEIVED_TAG="decayed:ivor_guide_book_received";
