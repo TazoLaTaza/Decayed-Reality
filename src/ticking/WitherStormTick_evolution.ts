@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache";
-import { consumeClusterGroup } from "../clusters/clusterData";
+import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData";
 import { isActiveMainStorm } from "../clusters/clusterUtils";
 import { addProceduralGrowth } from "../procedural";
 import { sbGet, sbSet } from "./WitherStormTick_utils";
@@ -90,8 +90,7 @@ export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
     if(currentSkin!==1&&currentSkin!==3)continue;
     const sources=collectAbsorbSources(storm);
     for(const cluster of cache.shakingClusters){
-      if(!valid(cluster)||consumed.has(cluster.id)||cluster.dimension.id!==storm.dimension.id)continue;
-      try{if(!cluster.hasTag("cluster_pullable"))continue}catch{continue}
+      if(!valid(cluster)||consumed.has(cluster.id)||cluster.dimension.id!==storm.dimension.id||!isClusterPullable(cluster))continue;
       let inside=false;
       for(const source of sources)if(distSq(cluster.location,source)<=radiusSq){inside=true;break}
       if(!inside)continue;
