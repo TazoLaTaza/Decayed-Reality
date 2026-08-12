@@ -1,7 +1,7 @@
 import { GameMode, Player, system } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache";
-import { consumeClusterGroup } from "../clusters/clusterData";
+import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData";
 import { isActiveCommandedStorm } from "../clusters/clusterUtils";
 import { StormAI } from "../systems/stormAI.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner } from "../systems/stormMotionOwnership.js";
@@ -101,7 +101,7 @@ const absorbClusters=(wither:Entity):void=>{
   const center={x:wither.location.x,y:wither.location.y-0.5,z:wither.location.z},radiusSquared=CFG.absorbRadius*CFG.absorbRadius;
   let eaten=0;
   for(const cluster of nearbyClusters(wither.dimension,center)){
-    try{if(!cluster.hasTag("cluster_pullable"))continue}catch{continue}
+    if(!isClusterPullable(cluster))continue;
     const p=cluster.location,x=center.x-p.x,y=center.y-p.y,z=center.z-p.z;
     if(x*x+z*z>radiusSquared||Math.abs(y)>CFG.absorbY)continue;
     const represented=consumeClusterGroup(cluster);
