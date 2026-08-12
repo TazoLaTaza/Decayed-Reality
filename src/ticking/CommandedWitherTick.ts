@@ -2,7 +2,6 @@ import { GameMode, Player, system } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache";
 import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData";
-import { isActiveCommandedStorm } from "../clusters/clusterUtils";
 import { StormAI } from "../systems/stormAI.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner } from "../systems/stormMotionOwnership.js";
 import { sbGet, sbSet } from "../core/world.js";
@@ -97,7 +96,7 @@ const nearbyClusters=(dimension:Dimension,center:Vector3):Entity[]=>{
 };
 
 const absorbClusters=(wither:Entity):void=>{
-  if(!isActiveCommandedStorm(wither))return;
+  if(!valid(wither))return;
   const center={x:wither.location.x,y:wither.location.y-0.5,z:wither.location.z},radiusSquared=CFG.absorbRadius*CFG.absorbRadius;
   let eaten=0;
   for(const cluster of nearbyClusters(wither.dimension,center)){
