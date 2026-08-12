@@ -98,9 +98,7 @@ const showAbout=async(player:Player):Promise<void>=>{
     .title("§6Ivor's Guide Book§r")
     .body(
       "§fStorm Visuals§r\n\n"+
-      "The custom skybox follows the active Wither Storm phase for this player only. "+
-      "Storm fog uses the CWSBP-style phase bands, adapted to Decayed Reality's finer evolution ladder.\n\n"+
-      "§eImportant:§r Decayed phase 5.0 through 5.5 is treated as the CWSBP 5.25 fog band."
+      "The custom skybox follows the active Wither Storm phase for this player only. "
     )
     .button("§fBack§r","textures/guide/back");
   try{await form.show(player)}catch{}
@@ -156,7 +154,7 @@ export const showGuidebook=async(player:Player):Promise<void>=>{
     .title("§6Decayed Reality v2.5§r\n§fIvor's Guide Book§r")
     .body(
       "Configure the Wither Storm's client-side skybox and phase fog.\n\n"+
-      "§7These preferences are stored per player, so one player cannot change another player's visuals.§r"
+      "§7These preferences are stored per player.§r"
     )
     .button("§5Skybox & Storm Fog§r","textures/guide/settings")
     .button("§fHow phase visuals work§r","textures/guide/info_lore")
