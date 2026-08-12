@@ -3,7 +3,7 @@ import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache";
 import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData";
 import { isActiveMainStorm } from "../clusters/clusterUtils";
-import { addProceduralGrowth } from "../procedural";
+import { addProceduralGrowth, resetProceduralGrowth } from "../procedural";
 import { sbGet, sbSet } from "./WitherStormTick_utils";
 import { getTickingConfig } from "./TickingConfig";
 
@@ -11,6 +11,7 @@ export type EvolutionStage=readonly [limit:number,event:string];
 type ProceduralPhase="destroyer"|"devour";
 
 const O_DG="ws_dg",O_DV="ws_dv",O_VG="ws_vg",O_VV="ws_vv",O_DL="ws_dl",O_PS="ws_ps",O_PE="ws_pe";
+const PROCEDURAL_FORM_DP="decayed:procedural_form";
 const DRAGON_STAGES:readonly EvolutionStage[]=[[1662,"decayed:phase4.1"],[2646,"decayed:phase4.2"],[3718,"decayed:phase4.3"],[4390,"decayed:phase4.4"],[5750,"decayed:phase4.5"],[6520,"decayed:phase5"],[7558,"decayed:phase5.1"],[8574,"decayed:phase5.2"],[9838,"decayed:phase5.3"],[10696,"decayed:phase5.4"],[12304,"decayed:phase5.5"],[14000,"decayed:procedural_evolve_on"],[15000,"devour:debris_vortex_level1"],[15500,"devour:debris_vortex_level2"],[16000,"devour:debris_vortex_level3"],[17000,"devour:debris_vortex_level4"],[18000,"devour:debris_vortex_level5"]];
 const DEVOUR_STAGES:readonly EvolutionStage[]=[[1120,"decayed:devour_phase2"],[2880,"decayed:devour_phase3"],[3840,"decayed:devour_phase4"],[5600,"decayed:devour_phase5"],[6400,"decayed:devour_phase6"],[8480,"decayed:devour_phase7"],[10000,"decayed:procedural_evolve_on"]];
 const PROCEDURAL_UNLOCK:Record<ProceduralPhase,number>={destroyer:14000,devour:10000};
@@ -26,6 +27,8 @@ const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}
 const skin=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:skin_id")?.value??0)}catch{return 0}};
 const variant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0)}catch{return 0}};
 const stringProperty=(entity:Entity,id:string):string=>{try{const value=entity.getProperty(id);return typeof value==="string"?value:""}catch{return""}};
+const dynamicString=(entity:Entity,id:string):string=>{try{const value=entity.getDynamicProperty(id);return typeof value==="string"?value:""}catch{return""}};
+const setDynamicString=(entity:Entity,id:string,value:string):void=>{try{entity.setDynamicProperty(id,value)}catch{}};
 const setProperty=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id,value as never)}catch{}};
 const clamp01=(value:number):number=>Math.max(0,Math.min(1,value));
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
@@ -39,6 +42,16 @@ const fire=(entity:Entity,event:string):void=>{
 const limitForEvent=(table:readonly EvolutionStage[],event:string|undefined):number=>{if(!event)return 0;let best=0;for(const [limit,id] of table)if(id===event&&limit>best)best=limit;return best};
 const indexFromGrowth=(table:readonly EvolutionStage[],growth:number):number=>{let index=-1;for(let i=0;i<table.length;i++){if(growth>=table[i][0])index=i;else break}return index};
 const triggerBetween=(entity:Entity,table:readonly EvolutionStage[],from:number,to:number):void=>{for(let i=from+1;i<=to;i++)fire(entity,table[i][1])};
+const majorForm=(currentSkin:number):ProceduralPhase|undefined=>currentSkin===1?"destroyer":currentSkin===3?"devour":undefined;
+
+const syncProceduralForm=(storm:Entity,currentSkin=skin(storm)):void=>{
+  const current=majorForm(currentSkin);if(!current)return;
+  const previous=dynamicString(storm,PROCEDURAL_FORM_DP) as ProceduralPhase|"";
+  if(!previous){setDynamicString(storm,PROCEDURAL_FORM_DP,current);return}
+  if(previous===current)return;
+  resetProceduralGrowth(storm);
+  setDynamicString(storm,PROCEDURAL_FORM_DP,current);
+};
 
 const proceduralPhase=(storm:Entity,currentSkin=skin(storm),currentVariant=variant(storm)):ProceduralPhase|undefined=>{
   const cycle=stringProperty(storm,"decayed:storm_cycles"),phase=stringProperty(storm,"decayed:storm_phases");
@@ -49,7 +62,9 @@ const proceduralPhase=(storm:Entity,currentSkin=skin(storm),currentVariant=varia
 
 export const syncProceduralEvolutionState=(storm:Entity):void=>{
   if(!valid(storm))return;
-  const currentSkin=skin(storm),currentVariant=variant(storm),mode=proceduralPhase(storm,currentSkin,currentVariant),active=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
+  const currentSkin=skin(storm),currentVariant=variant(storm);
+  syncProceduralForm(storm,currentSkin);
+  const mode=proceduralPhase(storm,currentSkin,currentVariant),active=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
   if(!mode){setProperty(storm,"decayed:proc_active",false);if(active)fire(storm,"decayed:procedural_evolve_off");return}
   const growth=mode==="destroyer"?sbGet(storm,O_DG):sbGet(storm,O_VG),shouldBeActive=growth>=PROCEDURAL_UNLOCK[mode];
   setProperty(storm,"decayed:proc_active",shouldBeActive);
