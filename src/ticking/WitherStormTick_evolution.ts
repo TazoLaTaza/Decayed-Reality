@@ -26,6 +26,7 @@ const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}
 const skin=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:skin_id")?.value??0)}catch{return 0}};
 const variant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0)}catch{return 0}};
 const stringProperty=(entity:Entity,id:string):string=>{try{const value=entity.getProperty(id);return typeof value==="string"?value:""}catch{return""}};
+const setProperty=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id,value as never)}catch{}};
 const clamp01=(value:number):number=>Math.max(0,Math.min(1,value));
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 
@@ -49,8 +50,9 @@ const proceduralPhase=(storm:Entity,currentSkin=skin(storm),currentVariant=varia
 export const syncProceduralEvolutionState=(storm:Entity):void=>{
   if(!valid(storm))return;
   const currentSkin=skin(storm),currentVariant=variant(storm),mode=proceduralPhase(storm,currentSkin,currentVariant),active=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
-  if(!mode){if(active)fire(storm,"decayed:procedural_evolve_off");return}
+  if(!mode){setProperty(storm,"decayed:proc_active",false);if(active)fire(storm,"decayed:procedural_evolve_off");return}
   const growth=mode==="destroyer"?sbGet(storm,O_DG):sbGet(storm,O_VG),shouldBeActive=growth>=PROCEDURAL_UNLOCK[mode];
+  setProperty(storm,"decayed:proc_active",shouldBeActive);
   if(shouldBeActive&&!active)fire(storm,"decayed:procedural_evolve_on");
   else if(!shouldBeActive&&active)fire(storm,"decayed:procedural_evolve_off");
 };
