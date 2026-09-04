@@ -1,6 +1,5 @@
-import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Block, Entity } from "@minecraft/server";
 import { cache } from "./cache.js";
@@ -11,6 +10,8 @@ import { isValidTerrainBlock, validEntity } from "./clusterUtils.js";
 import { beginClusterFall, getClusterState, isClusterPullable, markClusterActivated, resolveClusterLeader, syncGluedChildren } from "./clusterData.js";
 
 let started=false;
+const pendingExternalClaims=new Map<string,Entity>();
+const EXTERNAL_CLAIMS_PER_TICK=8;
 
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/clusterSpawn","return entity.hasTag(tag) at source line 13",error);return false}};
 
@@ -36,6 +37,15 @@ const claimExternalCluster=(entity:Entity):void=>{
   if(block&&claimBlockForEntity(entity,block))return;
   if(getStoredBlockType(entity))return;
   try{entity.remove()}catch(error){reportCaughtError("clusters/clusterSpawn","entity.remove() at source line 36",error);}
+};
+
+const tickExternalClaims=():void=>{
+  let processed=0;
+  for(const [id,entity] of pendingExternalClaims){
+    pendingExternalClaims.delete(id);
+    try{claimExternalCluster(entity)}catch(error){reportCaughtError("clusters/clusterSpawn","claim queued external cluster",error,{cooldownTicks:100})}
+    if(++processed>=EXTERNAL_CLAIMS_PER_TICK)break;
+  }
 };
 
 const ready=(entity:Entity):boolean=>isClusterPullable(entity);
@@ -68,6 +78,7 @@ const fallCluster=(leader:Entity):void=>{
 };
 
 const tickLifecycle=():void=>{
+  tickExternalClaims();
   const tick=system.currentTick,processed=new Set<string>();
   for(const cluster of cache.clusterEntities??[]){
     if(!validEntity(cluster)||hasTag(cluster,CLUSTER_TAGS.displayOnly))continue;
@@ -87,7 +98,9 @@ const tickLifecycle=():void=>{
 export const startClusterLifecycle=():void=>{
   if(started)return;started=true;
   world.afterEvents.entitySpawn.subscribe(({entity})=>{
-    if(entity?.typeId===CLUSTER_ENTITY_TYPE)deferNextTick("clusters/clusterSpawn","gameplay",()=>claimExternalCluster(entity));
+    // Entity-spawn callbacks can arrive before the creator has marked the cluster as
+    // managed. Queue the validation without allocating one scheduler task per member.
+    if(entity?.typeId===CLUSTER_ENTITY_TYPE)pendingExternalClaims.set(entity.id,entity);
   });
   scheduleInterval("clusters/clusterSpawn","gameplay",tickLifecycle,LIFECYCLE_CONFIG.tickInterval,75);
 };

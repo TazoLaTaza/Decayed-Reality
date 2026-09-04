@@ -7,6 +7,22 @@ import { fallingBlocks } from './fallingBlocksList.js';
  * There is no need to change anything here
  * the changes are only in the >>> fallingBlocksList.js <<< file
 */
+const fallingByIdentifier=new Map(fallingBlocks.map(entry=>[String(entry.identifier),entry] as const));
+const fallingByEntity=new Map(fallingBlocks.map(entry=>[String(entry.entity),entry] as const));
+type FallingDefinition=(typeof fallingBlocks)[number];
+
+const makeBlockFall=(block:Block,definition:FallingDefinition,fallingEntity:string):void=>{
+    const location={...block.location};
+    if(definition.type!=="layers"){
+        block.setPermutation(BlockPermutation.resolve("minecraft:air"));
+        block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5});
+        return;
+    }
+    const layerState=block.permutation.getState(definition.layerState as never);
+    block.setPermutation(BlockPermutation.resolve("minecraft:air"));
+    if(layerState!==undefined&&definition.layerProperty)block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5}).setProperty(definition.layerProperty,layerState);
+};
+
 export function checkBlocksToFall(block:Block|undefined,fallingBlock:string,fallingEntity:string):void {
     if (!block) return;
     try {
@@ -19,23 +35,11 @@ export function checkBlocksToFall(block:Block|undefined,fallingBlock:string,fall
     if (block.typeId === `${fallingBlock}`) {
         const above=block.above();
         if(above?.hasTag("isFallingBlock")){
-            fallingBlocks.forEach((fallingBlockAbove) => {
-                forceBlocksToFall(above,fallingBlockAbove.identifier,fallingBlockAbove.entity);
-            });
+            const aboveDefinition=fallingByIdentifier.get(above.typeId);
+            if(aboveDefinition)forceBlocksToFall(above,String(aboveDefinition.identifier),String(aboveDefinition.entity));
         }
-        fallingBlocks.forEach((fBlock) => {
-            if (fBlock.identifier !== `${fallingBlock}`)
-                return;
-            if (fBlock.type !== "layers") {
-                block.setPermutation(BlockPermutation.resolve("minecraft:air"));
-                block.dimension.spawnEntity(`${fallingEntity}`, { x: block.location.x + 0.5, y: block.location.y, z: block.location.z + 0.5 });
-            }
-            else {
-                const layerState=block.permutation.getState(fBlock.layerState as never);
-                block.setPermutation(BlockPermutation.resolve("minecraft:air"));
-                if(layerState!==undefined&&fBlock.layerProperty)block.dimension.spawnEntity(fallingEntity,{x:block.location.x+0.5,y:block.location.y,z:block.location.z+0.5}).setProperty(fBlock.layerProperty,layerState);
-            }
-        });
+        const definition=fallingByIdentifier.get(fallingBlock);
+        if(definition)makeBlockFall(block,definition,fallingEntity);
     }
 }
 export function checkBlocksAroundToFall(block:Block,fallingBlock:string,fallingEntity:string):void {
@@ -51,32 +55,22 @@ export function forceBlocksToFall(block:Block,fallingBlock:string,fallingEntity:
             return;
         const above=block.above();
         if(above?.hasTag("isFallingBlock")){
-            for(const fallingBlockAbove of fallingBlocks)forceBlocksToFall(above,fallingBlockAbove.identifier,fallingBlockAbove.entity);
+            const aboveDefinition=fallingByIdentifier.get(above.typeId);
+            if(aboveDefinition)forceBlocksToFall(above,String(aboveDefinition.identifier),String(aboveDefinition.entity));
         }
-        fallingBlocks.forEach((fBlock) => {
-            if (fBlock.identifier !== `${fallingBlock}`)
-                return;
-            if (fBlock.type !== "layers") {
-                block.setPermutation(BlockPermutation.resolve("minecraft:air"));
-                block.dimension.spawnEntity(`${fallingEntity}`, { x: block.location.x + 0.5, y: block.location.y, z: block.location.z + 0.5 });
-            }
-            else {
-                const layerState=block.permutation.getState(fBlock.layerState as never);
-                block.setPermutation(BlockPermutation.resolve("minecraft:air"));
-                if(layerState!==undefined&&fBlock.layerProperty)block.dimension.spawnEntity(fallingEntity,{x:block.location.x+0.5,y:block.location.y,z:block.location.z+0.5}).setProperty(fBlock.layerProperty,layerState);
-            }
-        });
+        const definition=fallingByIdentifier.get(fallingBlock);
+        if(definition)makeBlockFall(block,definition,fallingEntity);
     }, 5);
 }
 export function dropFallingEntity(entity:Entity,item?:ItemStack):void {
-    fallingBlocks.forEach((fallingBlock) => {
-        if (entity.typeId !== `${fallingBlock.entity}`)
-            return;
+    const fallingBlock=fallingByEntity.get(entity.typeId);if(!fallingBlock)return;
+    try{
+        const location={...entity.location},dimension=entity.dimension;
         if (item !== undefined) {
-            entity.dimension.spawnItem(item, { x: entity.location.x, y: entity.location.y + 0.5, z: entity.location.z });
+            dimension.spawnItem(item, { x: location.x, y: location.y + 0.5, z: location.z });
         }
         if (fallingBlock.particle !== undefined && fallingBlock.particle !== "none") {
-            entity.dimension.spawnParticle(`${fallingBlock.particle}`, { x: entity.location.x, y: entity.location.y + 0.5, z: entity.location.z });
+            dimension.spawnParticle(`${fallingBlock.particle}`, { x: location.x, y: location.y + 0.5, z: location.z });
         }
         if (fallingBlock.sound !== "none" && fallingBlock.sound !== undefined) {
             const name=typeof fallingBlock.sound==="string"?fallingBlock.sound:fallingBlock.sound.name;
@@ -85,7 +79,7 @@ export function dropFallingEntity(entity:Entity,item?:ItemStack):void {
             entity.runCommand(`playsound ${name} @a ~~~ ${volume} ${pitch}`);
         }
         entity.remove();
-    });
+    }catch(error){reportCaughtError("falling_block/fallingBlock_function","drop falling entity",error,{cooldownTicks:40,details:{entityId:entity.id}})}
 }
 export const blockList = [
     "minecraft:air",

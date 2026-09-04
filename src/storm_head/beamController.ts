@@ -12,6 +12,8 @@ import type { BeamSourceData } from "./source.js";
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamController","return !!entity?.isValid at source line 11",error);return false}};
 const setBool=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id as never,value)}catch(error){reportCaughtError("storm_head/beamController","entity.setProperty(id as never,value) at source line 12",error);}};
 let sourceScanCursor=0;
+const ACQUISITION_CANDIDATE_LIMIT=64;
+const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:item","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:commanded_wither","decayed:wither_storm","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
 
 export const beamRadiusAt=(source:BeamSourceData,t:number):number=>{
   const d=clamp(t,0,source.maxDistance);return source.maxDistance<=0?source.radius:source.radius+(source.endRadius-source.radius)*(d/source.maxDistance);
@@ -25,7 +27,7 @@ const insideBeam=(source:BeamSourceData,entity:Entity,radiusScale=1):{inside:boo
 };
 
 export const getBeamHits=(source:BeamSourceData):{entity:Entity;t:number}[]=>{
-  let entities:Entity[]=[];try{entities=source.entity.dimension.getEntities({location:source.origin,maxDistance:source.maxDistance,excludeTypes:["misc:raycast"]})}catch(error){reportCaughtError("storm_head/beamController","entities=source.entity.dimension.getEntities({location:source.origin,maxDistance:source.maxDistance,excludeTypes:[\"misc:raycast\"]}) at source line 26",error);return[]}
+  let entities:Entity[]=[];try{entities=source.entity.dimension.getEntities({location:source.origin,maxDistance:source.maxDistance,closest:ACQUISITION_CANDIDATE_LIMIT,excludeFamilies:["wither_storm","main_wither_storm"],excludeTypes:ACQUISITION_EXCLUDED_TYPES,excludeTags:["decayed:tractor_locked"]})}catch(error){reportCaughtError("storm_head/beamController","query bounded beam candidates",error);return[]}
   const hits:{entity:Entity;t:number}[]=[];
   for(const entity of entities){if(!canBeamTarget(source.entity,entity))continue;const hit=insideBeam(source,entity);if(hit.inside)hits.push({entity,t:hit.t})}
   hits.sort((a,b)=>a.t-b.t);return hits;
@@ -55,7 +57,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   if(!valid(entity)||!valid(source)||!canBeamTarget(source,entity)||isBeamEscapeCooling(entity))return false;
   const sourceData=makeBeamSource(source);if(!sourceData)return false;
   const existing=beamLocks.get(entity.id);
-  if(existing&&valid(existing.source)){existing.lastHitTick=system.currentTick;return existing.source.id===source.id}
+  if(existing&&valid(existing.source)){if(existing.source.id===source.id)existing.lastHitTick=system.currentTick;return existing.source.id===source.id}
   if(existing)releaseLock(entity.id);
   const o=origin??sourceData.origin,d=normalize(direction??sourceData.direction),point=endPoint??targetPoint(entity),t=clamp(closestRayT(point,o,d),0,sourceData.maxDistance),location={...entity.location};
   const state:BeamLock={entity,source,beamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
@@ -117,8 +119,11 @@ const rotateCommanded=(source:Entity,target:Entity):void=>{
 };
 
 const updateAttackTarget=(state:BeamLock):void=>{
-  if(!valid(state.source)||!valid(state.entity))return;const current=attackTargets.get(state.source.id);
-  if(!valid(current)||dist(state.entity.location,state.source.location)<dist(current.location,state.source.location))attackTargets.set(state.source.id,state.entity);
+  if(!valid(state.source)||!valid(state.entity))return;const current=attackTargets.get(state.source.id),currentLock=current?beamLocks.get(current.id):undefined;
+  // Keep the same aim target while its lock is alive. Re-selecting the nearest lock
+  // every tick made the rendered head snap between nearby mobs.
+  if(valid(current)&&currentLock?.source.id===state.source.id)return;
+  attackTargets.set(state.source.id,state.entity);
 };
 
 const refreshHits=(sources:BeamSourceData[]):void=>{
@@ -134,19 +139,22 @@ const refreshHits=(sources:BeamSourceData[]):void=>{
 
 /** Advances existing locks every tick without performing a radius query per beam source. */
 export const tickBeamLocks=():void=>{
-  const sources=collectBeamSources(),byId=new Map(sources.map(source=>[source.entity.id,source]));attackTargets.clear();
+  const sources=collectBeamSources(),byId=new Map(sources.map(source=>[source.entity.id,source]));
   for(const [id,state] of [...beamLocks]){
-    const source=byId.get(state.source.id),entity=state.entity;if(!source||!valid(entity)||entity.dimension.id!==source.entity.dimension.id){releaseLock(id);continue}
-    if(system.currentTick-state.lastHitTick>BEAM_CFG.lockGraceTicks){const held=insideBeam(source,entity,BEAM_CFG.releaseRadiusScale);if(!held.inside){releaseLock(id);continue}}
-    const current=entity.location;if(dist(current,state.lastLocation)>BEAM_CFG.teleportEscapeDistance){releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
-    const sourceDelta=sub(source.origin,state.lastSource);if(mag(sourceDelta)>BEAM_CFG.sourceTeleportReleaseDistance){releaseLock(id);continue}
-    let alive=true;
-    if(entity instanceof Player)alive=applyPlayerPull(entity,state,source.origin,sourceDelta);
-    else if(entity.typeId==="decayed:cluster")alive=applyClusterPull(entity,state,source);
-    else applyEntityPull(entity,source.origin);
-    if(!alive){if(valid(entity)&&entity.typeId==="decayed:cluster")releaseLock(id,BEAM_CFG.clusterReleaseCooldownTicks);else releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
-    rotateCommanded(source.entity,entity);updateAttackTarget(state);state.lastLocation={...current};state.lastSource={...source.origin};
+    try{
+      const source=byId.get(state.source.id),entity=state.entity;if(!source||!valid(entity)||entity.dimension.id!==source.entity.dimension.id){releaseLock(id);continue}
+      if(system.currentTick-state.lastHitTick>BEAM_CFG.lockGraceTicks){const held=insideBeam(source,entity,BEAM_CFG.releaseRadiusScale);if(!held.inside){releaseLock(id);continue}}
+      const current=entity.location;if(dist(current,state.lastLocation)>BEAM_CFG.teleportEscapeDistance){releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
+      const sourceDelta=sub(source.origin,state.lastSource);if(mag(sourceDelta)>BEAM_CFG.sourceTeleportReleaseDistance){releaseLock(id);continue}
+      let alive=true;
+      if(entity instanceof Player)alive=applyPlayerPull(entity,state,source.origin,sourceDelta);
+      else if(entity.typeId==="decayed:cluster")alive=applyClusterPull(entity,state,source);
+      else applyEntityPull(entity,source.origin);
+      if(!alive){if(valid(entity)&&entity.typeId==="decayed:cluster")releaseLock(id,BEAM_CFG.clusterReleaseCooldownTicks);else releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
+      rotateCommanded(source.entity,entity);updateAttackTarget(state);state.lastLocation={...current};state.lastSource={...source.origin};
+    }catch(error){reportCaughtError("storm_head/beamController","advance beam lock",error,{cooldownTicks:40,details:{entityId:id,sourceId:state.source.id}});releaseLock(id)}
   }
+  for(const [sourceId,target] of attackTargets){const lock=beamLocks.get(target.id);if(!valid(target)||!lock||lock.source.id!==sourceId)attackTargets.delete(sourceId)}
   for(const [id,until] of escapeCooldowns)if(system.currentTick>=until)escapeCooldowns.delete(id);
 };
 

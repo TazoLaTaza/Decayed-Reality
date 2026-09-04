@@ -1,4 +1,3 @@
-import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Block, Entity } from "@minecraft/server";
@@ -8,11 +7,17 @@ import { createClusterFromBlock } from "../clusters/displayEntity.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
 import { GROUND_BEAM_CFG } from "./config.js";
 import { captureBeamLock } from "./beamController.js";
-import { collectBeamSources } from "./source.js";
+import { collectBeamSources, makeBeamSource } from "./source.js";
 import type { BeamSourceData } from "./source.js";
 
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
+type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number};
+type SpawnJob={source:Entity;base:{x:number;y:number;z:number};offsets:{x:number;z:number}[];index:number;spawned:number};
+const pendingCaptures=new Map<string,PendingCapture>();
+const spawnJobs=new Map<string,SpawnJob>();
+const CAPTURES_PER_TICK=4,MISS_RETRY_TICKS=12;
+let sourceCursor=0;
 const ignored=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:structure_void","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern","minecraft:vines","minecraft:weeping_vines","minecraft:twisting_vines","minecraft:cave_vines","minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid","minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip","minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower","minecraft:lily_of_the_valley","minecraft:wither_rose","minecraft:sugar_cane","minecraft:bamboo","minecraft:kelp","minecraft:seagrass"]);
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamClusters","return !!entity?.isValid at source line 15",error);return false}};
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
@@ -31,10 +36,18 @@ const findSurface=(source:BeamSourceData,x:number,z:number,startY:number):Block|
   return undefined;
 };
 
-const captureWhenActive=(cluster:Entity,source:Entity,attempt=0):void=>{
-  if(!valid(cluster)||!valid(source))return;
-  if(captureBeamLock(cluster,source))return;
-  if(attempt<3)deferTimeout("storm_head/beamClusters","gameplay",()=>captureWhenActive(cluster,source,attempt+1),4);
+const queueCapture=(cluster:Entity,source:Entity):void=>{
+  pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+LIFECYCLE_CONFIG.activationTicks+LIFECYCLE_CONFIG.tickInterval+1,attempts:0});
+};
+const tickPendingCaptures=():void=>{
+  let processed=0;
+  for(const [id,pending] of pendingCaptures){
+    if(system.currentTick<pending.dueTick)continue;
+    if(++processed>CAPTURES_PER_TICK)break;
+    if(!valid(pending.cluster)||!valid(pending.source)){pendingCaptures.delete(id);continue}
+    if(captureBeamLock(pending.cluster,pending.source)){pendingCaptures.delete(id);continue}
+    pending.attempts++;if(pending.attempts>=4)pendingCaptures.delete(id);else pending.dueTick=system.currentTick+4;
+  }
 };
 
 const decorate=(cluster:Entity,source:Entity):void=>{
@@ -45,7 +58,9 @@ const decorate=(cluster:Entity,source:Entity):void=>{
 /** Creates either one canonical cluster or a rigid glued group rooted at one beam-owned leader. */
 const spawnCluster=(source:BeamSourceData,block:Block):Entity|undefined=>{
   const grouped=Math.random()<GLUED_CHANCE;
-  const requested=grouped?randomInt(SPAWN_CONFIG.beam.minMembers,SPAWN_CONFIG.beam.maxMembers):1;
+  // One automatic job is already sliced across ticks; cap each glued shape as well
+  // so a single spawn step cannot create eight entities in one watchdog frame.
+  const requested=grouped?randomInt(SPAWN_CONFIG.beam.minMembers,Math.min(4,SPAWN_CONFIG.beam.maxMembers)):1;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.entity.id.length*2654435761)|0;
   const shape=grouped?createTerrainClusterShape(block.dimension,block.location,requested,SPAWN_CONFIG.beam.radius,seed):[{x:0,y:0,z:0,d2:0}];
   if(!shape.length)return undefined;
@@ -60,16 +75,40 @@ const spawnCluster=(source:BeamSourceData,block:Block):Entity|undefined=>{
   }
   if(!leader)return undefined;
   setClusterPullOwner(leader,"beam",source.entity.id);
-  deferTimeout("storm_head/beamClusters","gameplay",()=>captureWhenActive(leader!,source.entity),LIFECYCLE_CONFIG.activationTicks+LIFECYCLE_CONFIG.tickInterval+1);
+  queueCapture(leader,source.entity);
   return leader;
 };
 
-export const summonGroundClusters=(sourceEntity:Entity):number=>{
-  const source=collectBeamSources().find(data=>data.entity.id===sourceEntity.id);if(!source)return 0;
+const groundHit=(source:BeamSourceData):{x:number;y:number;z:number}|undefined=>{
   let hit:ReturnType<typeof source.entity.dimension.getBlockFromRay>;
-  try{hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})}catch(error){reportCaughtError("storm_head/beamClusters","hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDista at source line 68",error);return 0}
-  if(!hit?.block)return 0;
-  const base=hit.block.location;let count=0;
+  try{hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})}catch(error){reportCaughtError("storm_head/beamClusters","raycast beam terrain",error);return undefined}
+  return hit?.block?{...hit.block.location}:undefined;
+};
+const finishJob=(id:string,job:SpawnJob):void=>{
+  spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax):MISS_RETRY_TICKS));
+};
+const processJob=(id:string,job:SpawnJob):void=>{
+  const source=makeBeamSource(job.source);if(!source){finishJob(id,job);return}
+  const offset=job.offsets[job.index++],block=findSurface(source,job.base.x+offset.x,job.base.z+offset.z,job.base.y);
+  if(block&&spawnCluster(source,block))job.spawned++;
+  if(job.index>=job.offsets.length)finishJob(id,job);
+};
+const startOneDueJob=(sources:BeamSourceData[]):void=>{
+  if(!sources.length){sourceCursor=0;return}
+  for(let checked=0;checked<sources.length;checked++){
+    const source=sources[(sourceCursor+checked)%sources.length],id=source.entity.id;
+    if(spawnJobs.has(id)||system.currentTick<(nextSpawn.get(id)??0))continue;
+    sourceCursor=(sourceCursor+checked+1)%sources.length;
+    const base=groundHit(source);if(!base){nextSpawn.set(id,system.currentTick+MISS_RETRY_TICKS);return}
+    spawnJobs.set(id,{source:source.entity,base,offsets:offsets(),index:0,spawned:0});return;
+  }
+  sourceCursor=(sourceCursor+1)%sources.length;
+};
+
+/** Immediate developer-command entry point. Automatic generation uses sliced jobs. */
+export const summonGroundClusters=(sourceEntity:Entity):number=>{
+  const source=makeBeamSource(sourceEntity);if(!source)return 0;
+  const base=groundHit(source);if(!base)return 0;let count=0;
   for(const offset of offsets()){
     const block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y);
     if(block&&spawnCluster(source,block))count++;
@@ -78,8 +117,11 @@ export const summonGroundClusters=(sourceEntity:Entity):number=>{
 };
 
 export const tickBeamClusters=():void=>{
-  if(!GROUND_BEAM_CFG.enabled||system.currentTick%GROUND_BEAM_CFG.interval!==0)return;
+  tickPendingCaptures();if(!GROUND_BEAM_CFG.enabled)return;
   const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id));
-  for(const source of sources){const next=nextSpawn.get(source.entity.id)??0;if(system.currentTick<next)continue;const spawned=summonGroundClusters(source.entity);if(spawned)nextSpawn.set(source.entity.id,system.currentTick+randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax))}
-  for(const id of [...nextSpawn.keys()])if(!alive.has(id))nextSpawn.delete(id);
+  for(const id of [...nextSpawn.keys()])if(!alive.has(id)){nextSpawn.delete(id);spawnJobs.delete(id)}
+  for(const [id,job] of spawnJobs){if(!alive.has(id)||!valid(job.source)){spawnJobs.delete(id);continue}processJob(id,job);return}
+  startOneDueJob(sources);
 };
+
+export const getBeamClusterWorkload=()=>({jobs:spawnJobs.size,pendingCaptures:pendingCaptures.size,nextSources:nextSpawn.size});

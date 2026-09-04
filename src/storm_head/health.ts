@@ -1,7 +1,9 @@
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
+import { getSchedulerHealth } from "../core/Scheduler.js";
 import { getBeamLockCount, getClusterBeamLockCount } from "./beamController.js";
+import { getBeamClusterWorkload } from "./beamClusters.js";
 import { metrics } from "./state.js";
 import { collectBeamSources, currentHeads, currentStormBodies } from "./source.js";
 
@@ -19,10 +21,14 @@ export type StormSystemHealth={
   locks:number;
   clusterLocks:number;
   cachedClusters:number;
+  clusterJobs:number;
+  pendingClusterCaptures:number;
+  schedulerPressure:number;
+  schedulerTickMs:number;
   lastError?:string;
 };
 
-export const getStormSystemHealth=(route:"/"|"/health"="/health"):StormSystemHealth=>({
+export const getStormSystemHealth=(route:"/"|"/health"="/health"):StormSystemHealth=>{const workload=getBeamClusterWorkload(),scheduler=getSchedulerHealth();return{
   status:metrics.lastError?"degraded":"ok",
   system:"decayed:storm_head_beam",
   version:"2.5",
@@ -36,13 +42,17 @@ export const getStormSystemHealth=(route:"/"|"/health"="/health"):StormSystemHea
   locks:getBeamLockCount(),
   clusterLocks:getClusterBeamLockCount(),
   cachedClusters:cache.clusterEntities?.length??0,
+  clusterJobs:workload.jobs,
+  pendingClusterCaptures:workload.pendingCaptures,
+  schedulerPressure:scheduler.pressure,
+  schedulerTickMs:scheduler.lastTickDurationMs,
   lastError:metrics.lastError
-});
+}};
 
 
 export const getStormSystemRoute=(path:string):StormSystemHealth|undefined=>path==="/"?getStormSystemHealth("/"):path==="/health"?getStormSystemHealth("/health"):undefined;
 
-export const formatStormSystemHealth=(health=getStormSystemHealth()):string=>`§7[StormSystem] ${health.status} v${health.version} tick=${health.tick} storms=${health.storms} heads=${health.heads} sources=${health.beamSources} locks=${health.locks} clusters=${health.clusterLocks}${health.lastError?` error=${health.lastError}`:""}`;
+export const formatStormSystemHealth=(health=getStormSystemHealth()):string=>`§7[StormSystem] ${health.status} v${health.version} tick=${health.tick} storms=${health.storms} heads=${health.heads} sources=${health.beamSources} locks=${health.locks} clusters=${health.clusterLocks} jobs=${health.clusterJobs}/${health.pendingClusterCaptures} scheduler=${health.schedulerTickMs.toFixed(2)}ms p${health.schedulerPressure}${health.lastError?` error=${health.lastError}`:""}`;
 
 const reply=(source:unknown,text:string):void=>{
   const entity=source as {sendMessage?:(message:string)=>void;runCommand?:(command:string)=>unknown}|undefined;

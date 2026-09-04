@@ -22,7 +22,7 @@ const bindHeads=(heads:Entity[],storms:Entity[]):void=>{
   for(const id of [...headBindings.keys()])if(!live.has(id)){headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);headAimTargets.delete(id);attackTargets.delete(id)}
   // Once acquired, a live head belongs to the same carrier until either entity disappears.
   // Rebinding based on distance made delayed head ticks jump between nearby Storm bodies.
-  for(const head of heads){const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}
+  for(const head of heads)try{if(!valid(head))continue;const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&valid(bound)&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(!valid(storm)||storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}catch(error){reportCaughtError("storm_head/headController","bind head to carrier",error,{cooldownTicks:40,details:{headId:head.id}})}
 };
 
 const carrierFor=(storm:Entity,anchor:Entity,side:boolean,tick:number):{rotation:Vector2;delta:Vector3}=>{
@@ -65,7 +65,13 @@ const desiredMode=(head:Entity,storm:Entity):{mode:Exclude<HeadMode,"auto">;targ
 };
 
 const aimTarget=(headPos:Vector3,point:Vector3,anchorYaw:number,severed:boolean):Vector2=>{const raw=lookRotation(headPos,point),yawLimit=severed?HEAD_CFG.severedYawLimit:HEAD_CFG.yawLimit;return{x:clamp(raw.x,severed?HEAD_CFG.severedPitchMin:HEAD_CFG.pitchMin,severed?HEAD_CFG.severedPitchMax:HEAD_CFG.pitchMax),y:wrap180(anchorYaw+clamp(wrap180(raw.y-anchorYaw),-yawLimit,yawLimit))}};
-const updateRotation=(state:HeadState,mode:Exclude<HeadMode,"auto">,target:Vector2,fast=false):Vector2=>{const halfLife=mode==="idle"?HEAD_CFG.idleLookHalfLife:fast?HEAD_CFG.fastAttackLookHalfLife:mode==="attack"?HEAD_CFG.attackLookHalfLife:HEAD_CFG.trackingLookHalfLife,alpha=halfLifeAlpha(halfLife);state.rotation.y=lerpAngle(state.rotation.y,target.y,alpha);state.rotation.x=lerp(state.rotation.x,target.x,alpha);state.mode=mode;return state.rotation};
+const updateRotation=(state:HeadState,mode:Exclude<HeadMode,"auto">,target:Vector2,fast=false):Vector2=>{
+  const halfLife=mode==="idle"?HEAD_CFG.idleLookHalfLife:fast?HEAD_CFG.fastAttackLookHalfLife:mode==="attack"?HEAD_CFG.attackLookHalfLife:HEAD_CFG.trackingLookHalfLife,alpha=halfLifeAlpha(halfLife);
+  const desiredYaw=lerpAngle(state.rotation.y,target.y,alpha),desiredPitch=lerp(state.rotation.x,target.x,alpha);
+  const yawLimit=fast?HEAD_CFG.fastMaxYawStep:HEAD_CFG.maxYawStep,pitchLimit=fast?HEAD_CFG.fastMaxPitchStep:HEAD_CFG.maxPitchStep;
+  state.rotation.y=wrap180(state.rotation.y+clamp(wrap180(desiredYaw-state.rotation.y),-yawLimit,yawLimit));
+  state.rotation.x+=clamp(desiredPitch-state.rotation.x,-pitchLimit,pitchLimit);state.mode=mode;return state.rotation;
+};
 const carryPosition=(state:HeadState,delta:Vector3):void=>{state.position.x+=delta.x;state.position.y+=delta.y;state.position.z+=delta.z};
 const updatePosition=(state:HeadState,target:Vector3,side:boolean):Vector3=>{const d2=distSq(state.position,target);if(d2>=HEAD_CFG.positionSnapDistance**2){state.position={...target};return state.position}const alpha=halfLifeAlpha(side?HEAD_CFG.positionHalfLifeSide:HEAD_CFG.positionHalfLifeMain);state.position.x=lerp(state.position.x,target.x,alpha);state.position.y=lerp(state.position.y,target.y,alpha);state.position.z=lerp(state.position.z,target.z,alpha);return state.position};
 const seatForMode=(seat:readonly [number,number,number],mode:Exclude<HeadMode,"auto">):readonly [number,number,number]=>{const offset=HEAD_MODE_OFFSET[mode];return[seat[0]+offset[0],seat[1]+offset[1],seat[2]+offset[2]] as const};
@@ -98,19 +104,22 @@ export const setHeadMode=(head:Entity,mode:HeadMode):void=>{if(valid(head))headM
 export const setHeadTarget=(head:Entity,target?:Entity):void=>{if(!valid(head))return;if(valid(target))explicitHeadTargets.set(head.id,target);else explicitHeadTargets.delete(head.id)};
 export const clearHeadOverrides=():void=>{headModeOverrides.clear();explicitHeadTargets.clear();headAimTargets.clear()};
 
-export const tickHeadController=():void=>{
-  const storms=currentStormBodies(),heads=currentHeads(),tick=system.currentTick;if(!storms.length||!heads.length)return;bindHeads(heads,storms);
+export const tickHeadController=():number=>{
+  const storms=currentStormBodies(),heads=currentHeads(),tick=system.currentTick;if(!storms.length||!heads.length)return 0;bindHeads(heads,storms);
   const headsById=new Map(heads.map(head=>[head.id,head])),byStorm=new Map<string,string[]>(),reserved=new Set<string>();for(const [headId,stormId] of headBindings){if(!headsById.has(headId))continue;const list=byStorm.get(stormId)??[];list.push(headId);byStorm.set(stormId,list)}
-  for(const storm of storms){
+  for(const storm of storms)try{
+    if(!valid(storm))continue;
     const phase=phaseOf(storm),severed=isSeveredPhase(phase),anchor=anchorFor(storm,phase);if(!valid(anchor)||anchor.dimension.id!==storm.dimension.id)continue;
     const side=stormGroup(storm)!=="main",carrier=carrierFor(storm,anchor,side,tick),ids=byStorm.get(storm.id)??[],seats=seatsFor(phase),assignments=stableSeats(storm,anchor,carrier.rotation,ids,headsById,seats);
-    for(const {head,seatIndex} of assignments){
+    for(const {head,seatIndex} of assignments)try{
+      if(!valid(head))continue;
       const locked=attackTargets.get(head.id);if(valid(locked))reserved.add(locked.id);else refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
       const resolved=desiredMode(head,storm),seat=localToWorld(anchor.location,carrier.rotation,seatForMode(seats[seatIndex],resolved.mode));let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,seat,tick);headStates.set(head.id,state)}
       state.entity=head;state.stormId=storm.id;state.seatIndex=seatIndex;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),desired=resolved.target?.point?aimTarget(position,resolved.target.point,carrier.rotation.y,severed):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
-      try{head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation})}catch(error){reportCaughtError("storm_head/headController","head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation}) at source line 85",error);}
-    }
-  }
+      head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation});
+    }catch(error){reportCaughtError("storm_head/headController","update mounted head transform",error,{cooldownTicks:40,details:{headId:head.id,seatIndex}})}
+  }catch(error){reportCaughtError("storm_head/headController","update storm head carrier",error,{cooldownTicks:40,details:{stormId:storm.id}})}
+  return heads.length;
 };
 
 try{world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity.typeId!=="minecraft:ender_dragon")return;try{if(entity.getComponent("minecraft:skin_id")?.value===10)entity.nameTag="Wither Storm Head"}catch(error){reportCaughtError("storm_head/headController","if(entity.getComponent(\"minecraft:skin_id\")?.value===10)entity.nameTag=\"Wither Storm Head\" at source line 90",error);}})}catch(error){reportCaughtError("storm_head/headController","world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity.typeId!==\"minecraft:ender_dragon\")return;try{if(entity.getComponent(\"minecraf at source line 90",error);}

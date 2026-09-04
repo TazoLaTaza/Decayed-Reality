@@ -14,8 +14,10 @@ export const HEAD_SEATS={
 
 export const HEAD_MODE_OFFSET={
   idle:[0,0,0] as const,
-  tracking:[0,-0.08,0.55] as const,
-  attack:[0,-0.22,1.25] as const
+  // Aim state must never move a mounted head away from its physical seat. The
+  // former forward offsets visibly snapped whenever a beam target changed.
+  tracking:[0,0,0] as const,
+  attack:[0,0,0] as const
 };
 
 export const HEAD_CFG={
@@ -32,6 +34,10 @@ export const HEAD_CFG={
   trackingLookHalfLife:17,
   attackLookHalfLife:11,
   fastAttackLookHalfLife:1.7,
+  maxYawStep:7,
+  fastMaxYawStep:11,
+  maxPitchStep:5,
+  fastMaxPitchStep:8,
   yawLimit:85,
   severedYawLimit:34,
   pitchMin:-78,

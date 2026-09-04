@@ -2,7 +2,7 @@
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
-import { system, world, BlockPermutation } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
@@ -433,20 +433,11 @@ world.beforeEvents.explosion.subscribe(({ source })=>{
 
   const ns=x=>x.includes(":")?x:`minecraft:${x}`;
   const r=c.fire.radius,rep=ns(c.fire.replace),fireId=ns(fire);
-  let perm=null;
-  try{perm=BlockPermutation.resolve(fireId)}catch(error){reportCaughtError("systems/WitherCombat","perm=BlockPermutation.resolve(fireId) at source line 434",error);perm=null}
 
   const bx=Math.floor(loc.x),by=Math.floor(loc.y),bz=Math.floor(loc.z);
-  const cmd=`fill ${bx-r} ${by-r} ${bz-r} ${bx+r} ${by+r} ${bz+r} ${fire} replace ${c.fire.replace}`;
+  const cmd=`fill ${bx-r} ${by-r} ${bz-r} ${bx+r} ${by+r} ${bz+r} ${fireId} replace ${rep}`;
 
-  deferNextTick("systems/WitherCombat","gameplay",()=>{try{
-    if(!perm) throw 0;
-    for(let x=bx-r;x<=bx+r;x++)for(let y=by-r;y<=by+r;y++)for(let z=bz-r;z<=bz+r;z++){
-      const b=dim.getBlock({x,y,z});
-      if(!b||b.typeId!==rep) continue;
-      b.setPermutation(perm);
-    }
-  }catch(error){reportCaughtError("systems/WitherCombat","if(!perm) throw 0; for(let x=bx-r;x<=bx+r;x++)for(let y=by-r;y<=by+r;y++)for(let z=bz-r;z<=bz+r;z++){ const b=dim.getBlock({x,y,z}); if(!b|| at source line 446",error);
-    try{dim.runCommand(cmd)}catch(error){reportCaughtError("systems/WitherCombat","dim.runCommand(cmd) at source line 447",error);}
-  }});
+  // A radius-six cube is 2,197 block API calls. Let the native fill command perform
+  // the same replacement atomically instead of monopolizing one script tick.
+  deferNextTick("systems/WitherCombat","gameplay",()=>{try{dim.runCommand(cmd)}catch(error){reportCaughtError("systems/WitherCombat","apply projectile fire fill",error,{cooldownTicks:40})}});
 });

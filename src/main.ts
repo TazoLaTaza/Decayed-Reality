@@ -1,5 +1,5 @@
 import { reportCaughtError } from "./core/diagnostics.js";
-import { getSchedulerHealth, scheduleInterval, scheduleTimeout } from "./core/Scheduler.js";
+import { scheduleTimeout } from "./core/Scheduler.js";
 import "./lightBlock.js";
 import "./mobflee.js";
 import "./shake.js";
@@ -51,18 +51,6 @@ import { fixStormDistance } from "./respawn.js"
 
 import { Player, system, world } from "@minecraft/server";
 import { overworld as getOverworld } from "./core/world.js";
-
-const LAG_COMMAND_COOLDOWN_TICKS=1120;
-const CMD = "function lag";
-let nextLagCommandTick=0;
-
-scheduleInterval("main/lag-recovery","critical",() => {
-  const health=getSchedulerHealth(),tick=system.currentTick;
-  if(health.pressure<2||tick<nextLagCommandTick)return;
-  const dimension=getOverworld();if(!dimension)return;
-  nextLagCommandTick=tick+LAG_COMMAND_COOLDOWN_TICKS;
-  try{dimension.runCommand(CMD)}catch(error){reportCaughtError("main","run lag recovery function",error,{level:"error",cooldownTicks:100})}
-},20,130);
 
 const repairStormDistance=(player:Player,dimension:Parameters<typeof fixStormDistance>[1],shouldRespawn?:boolean):void=>{
   void fixStormDistance(player,dimension,shouldRespawn).catch(error=>reportCaughtError("main","repair storm distance",error,{level:"error",cooldownTicks:40}));

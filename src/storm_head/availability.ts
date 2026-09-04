@@ -9,7 +9,7 @@ import { currentHeads, isSkin10Dragon } from "./source.js";
 import { randomInt } from "./math.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/availability","return !!entity?.isValid at source line 10",error);return false}};
-const setProperty=(entity:Entity,value:boolean):void=>{try{entity.setProperty("decayed:has_beam" as never,value)}catch(error){reportCaughtError("storm_head/availability","entity.setProperty(\"decayed:has_beam\" as never,value) at source line 11",error);}};
+const setProperty=(entity:Entity,value:boolean):boolean=>{try{entity.setProperty("decayed:has_beam" as never,value);return true}catch(error){reportCaughtError("storm_head/availability","apply beam availability property",error);return false}};
 const numberConfig=(key:string,fallback:number,min:number,max:number):number=>{const raw=Number(Config.get(`beam.headState.${key}`,fallback));return Number.isFinite(raw)?Math.min(max,Math.max(min,raw)):fallback};
 const boolConfig=(key:string,fallback:boolean):boolean=>Config.get(`beam.headState.${key}`,fallback)!==false;
 
@@ -31,18 +31,22 @@ export const setBeamForceMode=(source:Entity,mode:BeamForceMode):void=>{
 export const getBeamForceMode=(source:Entity):BeamForceMode=>beamForceModes.get(source.id)??"auto";
 
 export const tickBeamAvailability=():void=>{
-  if(system.currentTick%OUTAGE_CFG.tickInterval!==0)return;
   const cfg=config(),tick=system.currentTick,alive=new Set<string>();
   for(const head of currentHeads()){
     if(!valid(head)||!isSkin10Dragon(head))continue;
     alive.add(head.id);
     const forced=getBeamForceMode(head);
-    if(forced!=="auto"){setProperty(head,forced==="on");continue}
+    if(forced!=="auto"){
+      const enabled=forced==="on";let state=outageStates.get(head.id);
+      if(!state){state={entity:head,nextOutage:tick+cfg.firstMin,disabledUntil:0,lastSeen:tick};outageStates.set(head.id,state)}
+      state.entity=head;state.lastSeen=tick;if(state.applied!==enabled&&setProperty(head,enabled))state.applied=enabled;continue;
+    }
     let state=outageStates.get(head.id);
     if(!state){state={entity:head,nextOutage:tick+randomInt(cfg.firstMin,cfg.firstMax),disabledUntil:0,lastSeen:tick};outageStates.set(head.id,state)}
     state.entity=head;state.lastSeen=tick;
     if(cfg.enabled&&tick>=state.nextOutage&&tick>=state.disabledUntil){state.disabledUntil=tick+randomInt(cfg.durationMin,cfg.durationMax);state.nextOutage=state.disabledUntil+randomInt(cfg.intervalMin,cfg.intervalMax)}
-    setProperty(head,!cfg.enabled||tick>=state.disabledUntil);
+    const enabled=!cfg.enabled||tick>=state.disabledUntil;
+    if(state.applied!==enabled&&setProperty(head,enabled))state.applied=enabled;
   }
   for(const [id,state] of outageStates)if(!alive.has(id)){if(valid(state.entity))setProperty(state.entity,false);outageStates.delete(id)}
 };
