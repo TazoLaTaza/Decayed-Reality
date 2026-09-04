@@ -1,7 +1,8 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
 import { reportCaughtError } from "./core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
-import { system, world } from "@minecraft/server";
+import { scheduleInterval } from "./core/Scheduler.js";
+import { world } from "@minecraft/server";
+import type { Block, Player } from "@minecraft/server";
 import { overworld as getOW } from "./core/world.js";
 
 const BLOCK_CHECK_INTERVAL = 4;
@@ -9,11 +10,11 @@ const PORTAL_DELAY = 80;
 const PORTAL_TARGET = { x: 100124.5, y: 270, z: 2.5 };
 const INTERACT_COOLDOWN = 4;
 const BLUE_FIRE_COOLDOWN = 20;
-const portalCooldown = new Set();
-const blueFireCooldown = new Set();
-const lampCooldown = new Set();
+const portalCooldown=new Set<string>();
+const blueFireCooldown=new Set<string>();
+const lampCooldown=new Set<string>();
 
-const IGNITE_MAP = new Map([
+const IGNITE_MAP=new Map<string,string>([
   ["decayed:formidibomb", "misc:primed_formidibomb"],
   ["decayed:super_tnt", "misc:primed_supertnt"]
 ]);
@@ -27,15 +28,15 @@ const LAMP_IDS = new Set([
   "minecraftstorymode:redstone_lamp_yellow"
 ]);
 
-function applyBlueFire(player) { try { player.setOnFire(BLUE_FIRE_COOLDOWN, true); } catch(error){reportCaughtError("lightBlock","player.setOnFire(BLUE_FIRE_COOLDOWN, true); at source line 28",error);} }
+function applyBlueFire(player:Player):void{try{player.setOnFire(BLUE_FIRE_COOLDOWN,true)}catch(error){reportCaughtError("lightBlock","ignite player in blue fire",error)}}
 
-function toggleLampState(block) {
+function toggleLampState(block:Block):void {
   if (!LAMP_IDS.has(block.typeId)) return;
   const perm = block.permutation;
-  const powered = perm.getState("block:powered");
+  const powered=perm.getState("block:powered" as never);
   if (typeof powered !== "boolean") return;
   try {
-    block.setPermutation(perm.withState("block:powered", !powered));
+    block.setPermutation(perm.withState("block:powered" as never,!powered as never));
     block.dimension.playSound("random.lever_click", block.location, { pitch: 1, volume: powered ? 0.5 : 0.6 });
   } catch(error){reportCaughtError("lightBlock","block.setPermutation(perm.withState(\"block:powered\", !powered)); block.dimension.playSound(\"random.lever_click\", block.location, { pitch: 1, at source line 38",error);}
 }
@@ -50,8 +51,8 @@ scheduleInterval("lightBlock","visual",() => {
     if (block.typeId === "decayed:sky_city_portal_x" && !portalCooldown.has(player.id)) {
       portalCooldown.add(player.id);
       try { player.addEffect("nausea", 100, { amplifier: 0, showParticles: true }); } catch(error){reportCaughtError("lightBlock","player.addEffect(\"nausea\", 100, { amplifier: 0, showParticles: true }); at source line 50",error);}
-      system.runTimeout(() => {
-        try { player.teleport(PORTAL_TARGET, { dimension: getOW(), keepVelocity: false }); } catch(error){reportCaughtError("lightBlock","player.teleport(PORTAL_TARGET, { dimension: getOW(), keepVelocity: false }); at source line 52",error);}
+      deferTimeout("lightBlock","gameplay",() => {
+        try{const destination=getOW();if(!destination)throw new Error("Overworld is unavailable");player.teleport(PORTAL_TARGET,{dimension:destination,keepVelocity:false})}catch(error){reportCaughtError("lightBlock","teleport through Sky City portal",error,{level:"error"})}
         try {
           player.runCommand("camera @s fade time 0 5 1 color 1 1 1");
           player.runCommand("title @a times 1 100 10");
@@ -65,7 +66,7 @@ scheduleInterval("lightBlock","visual",() => {
     if (block.typeId === "decayed:blue_fire_block" && !blueFireCooldown.has(player.id)) {
       blueFireCooldown.add(player.id);
       applyBlueFire(player);
-      system.runTimeout(() => blueFireCooldown.delete(player.id), BLUE_FIRE_COOLDOWN);
+      deferTimeout("lightBlock","gameplay",()=>{blueFireCooldown.delete(player.id)},BLUE_FIRE_COOLDOWN);
     }
   }
 }, BLOCK_CHECK_INTERVAL);
@@ -88,5 +89,5 @@ world.afterEvents.itemStartUseOn.subscribe(({ source: player, block, itemStack }
   if (!LAMP_IDS.has(block.typeId) || lampCooldown.has(player.id)) return;
   lampCooldown.add(player.id);
   toggleLampState(block);
-  system.runTimeout(() => lampCooldown.delete(player.id), INTERACT_COOLDOWN);
+  deferTimeout("lightBlock","gameplay",()=>{lampCooldown.delete(player.id)},INTERACT_COOLDOWN);
 });

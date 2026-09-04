@@ -1,7 +1,7 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "./core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
-import { system, world } from "@minecraft/server";
+import { scheduleInterval } from "./core/Scheduler.js";
+import { world } from "@minecraft/server";
+import type { Player, Vector3 } from "@minecraft/server";
 import { cache } from "./clusters/cache.js";
 import { overworld as getOverworld } from "./core/world.js";
 
@@ -21,9 +21,9 @@ const OVERHEAD_SCAN = 24;
 const r2Storm = STORM_RADIUS * STORM_RADIUS;
 const r2Med = STAGE_MED * STAGE_MED;
 const r2Violent = STAGE_VIOLENT * STAGE_VIOLENT;
-const tremorTimers = new Map();
+const tremorTimers=new Map<string,number>();
 
-function isUnderground(player) {
+function isUnderground(player:Player):boolean {
   try {
     const dim = player.dimension;
     const px = Math.floor(player.location.x), py = Math.floor(player.location.y), pz = Math.floor(player.location.z);
@@ -35,7 +35,7 @@ function isUnderground(player) {
   return false;
 }
 
-function applyTremor(player, intensity, underground) {
+function applyTremor(player:Player,intensity:number,underground:boolean):void {
   try { player.runCommand(`camerashake add @s ${intensity} 3 positional`); } catch(error){reportCaughtError("shake","player.runCommand(`camerashake add @s ${intensity} 3 positional`); at source line 37",error);}
   try {
     if (underground) {
@@ -59,7 +59,7 @@ function applyTremor(player, intensity, underground) {
 }
 
 scheduleInterval("shake","visual",() => {
-  const alive = new Set();
+  const alive=new Set<string>();
   const players = world.getPlayers();
   for (const p of players) if (p?.isValid) alive.add(p.id);
   for (const id of tremorTimers.keys()) if (!alive.has(id)) tremorTimers.delete(id);
@@ -69,7 +69,7 @@ scheduleInterval("shake","visual",() => {
   });
   if (!storm) return;
 
-  let s;
+  let s:Vector3;
   try {
     if (!storm.isValid) return;
     const p = storm.location;
@@ -79,7 +79,7 @@ scheduleInterval("shake","visual",() => {
   }
   for (const p of players) {
     if (!p?.isValid) continue;
-    let l;
+    let l:Vector3;
     try {
       if (!p.isValid) continue;
       const q = p.location;

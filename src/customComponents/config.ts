@@ -1,155 +1,174 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
-// config.js — Decayed Reality (persistent via OWNER PLAYER tags, v1.19.0-safe)
 import { system, world } from "@minecraft/server";
+import type { Player } from "@minecraft/server";
+import { reportCaughtError } from "../core/diagnostics.js";
+import { scheduleInterval } from "../core/Scheduler.js";
 
-const OWNER_TAG="decayed:config_owner";
-const PREFIX="dr_cfg";     
-const META="dr_cfgn:";   
-const CHUNK=220;          
-const MAX_PARTS=60;      
+type ConfigValue=unknown;
+type ConfigRecord=Record<string,ConfigValue>;
+type SlotName="a"|"b";
+interface ConfigEnvelope{version:2;revision:number;checksum:string;payload:string;}
+interface StoreKeys{slots:Record<SlotName,string>;head:string;}
+export interface ConfigDiagnostics{loaded:boolean;dirty:boolean;revision:number;activeSlot:SlotName|null;keys:number;lastSaveError:string|null;legacyMigrated:boolean;}
 
-let mem=null, dirty=false;
-let ownerRef=null;
-let lastScan=-999999;
+const LEGACY_OWNER_TAG="decayed:config_owner",LEGACY_PREFIX="dr_cfg",LEGACY_META="dr_cfgn:";
+const SLOT_KEYS:Record<SlotName,string>={a:"decayed:config_store_a",b:"decayed:config_store_b"};
+const HEAD_KEY="decayed:config_store_head",MAX_SERIALIZED_LENGTH=30_000;
+const STORE_KEYS:StoreKeys={slots:SLOT_KEYS,head:HEAD_KEY};
+let mem:ConfigRecord={},loaded=false,dirty=false,revision=0,activeSlot:SlotName|null=null,lastSaveError:string|null=null,legacyMigrated=false,lastLegacyScan=-999999;
 
-function getPlayers(){ try{return world.getAllPlayers();}catch(error){reportCaughtError("customComponents/config","return world.getAllPlayers(); at source line 15",error);return[];} }
-function isValid(e){ return e && e.isValid; }
-
-function findOwnerOnline(){
-  const players=getPlayers();
-  for(const p of players){
-    try{ if(p.hasTag(OWNER_TAG)) return p; }catch(error){reportCaughtError("customComponents/config","if(p.hasTag(OWNER_TAG)) return p; at source line 21",error);}
+const validPlayer=(player:Player|undefined|null):player is Player=>{try{return !!player?.isValid}catch{return false}};
+const playerHasTag=(player:Player|undefined|null,tag:string):player is Player=>{try{return validPlayer(player)&&player.hasTag(tag)}catch(error){reportCaughtError("Config","inspect legacy configuration candidate",error,{cooldownTicks:200});return false}};
+const hash=(text:string):string=>{let value=2166136261;for(let i=0;i<text.length;i++){value^=text.charCodeAt(i);value=Math.imul(value,16777619)}return(value>>>0).toString(16).padStart(8,"0")};
+const parseRecord=(payload:string):ConfigRecord|null=>{
+  try{const parsed:unknown=JSON.parse(payload);return parsed!==null&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed as ConfigRecord:null}catch{return null}
+};
+const assertJsonSafe=(value:unknown,path:string,seen:WeakSet<object>):void=>{
+  if(value===null||typeof value==="string"||typeof value==="boolean")return;
+  if(typeof value==="number"){
+    if(!Number.isFinite(value))throw new TypeError(`${path} must be a finite number`);
+    return;
   }
-  return null;
-}
-
-function ensureOwner(player){
-  ownerRef=findOwnerOnline();
-  if(ownerRef) return ownerRef;
-  if(player && isValid(player)){
-    try{ player.addTag(OWNER_TAG); }catch(error){reportCaughtError("customComponents/config","player.addTag(OWNER_TAG); at source line 30",error);}
-    ownerRef=player;
-    // load from this new owner (likely empty)
-    mem = readConfigFromOwner(ownerRef);
-    return ownerRef;
-  }
-  return null;
-}
-
-function readConfigFromOwner(owner){
-  if(!isValid(owner)) return {};
-  let tags=[];
-  try{ tags=owner.getTags(); }catch(error){reportCaughtError("customComponents/config","tags=owner.getTags(); at source line 42",error); return {}; }
-
-  // meta count (optional)
-  let expected=0;
-  for(const t of tags){
-    if(t.startsWith(META)){
-      const n=Number(t.slice(META.length));
-      if(Number.isFinite(n) && n>0) expected=n;
-      break;
-    }
-  }
-
-  const parts=[];
-  for(const t of tags){
-    if(!t.startsWith(PREFIX)) continue;
-    if(t.startsWith(META)) continue;
-    const sep=t.indexOf(":");
-    if(sep<0) continue;
-    const head=t.slice(0,sep); // dr_cfg12
-    const idxStr=head.slice(PREFIX.length);
-    const idx=Number(idxStr);
-    if(!Number.isFinite(idx)) continue;
-    parts.push([idx,t.slice(sep+1)]);
-  }
-  if(!parts.length) return {};
-
-  parts.sort((a,b)=>a[0]-b[0]);
-  if(expected>0) parts.length=Math.min(parts.length, expected);
-
-  const raw=parts.map(p=>p[1]).join("");
+  if(typeof value!=="object")throw new TypeError(`${path} contains unsupported ${typeof value}`);
+  if(seen.has(value))throw new TypeError(`${path} contains a circular reference`);
+  seen.add(value);
   try{
-    const obj=JSON.parse(raw);
-    return (obj && typeof obj==="object") ? obj : {};
-  }catch(error){reportCaughtError("customComponents/config","const obj=JSON.parse(raw); return (obj && typeof obj===\"object\") ? obj : {}; at source line 75",error); return {}; }
-}
+    if(Array.isArray(value)){
+      for(let index=0;index<value.length;index++){
+        if(!Object.prototype.hasOwnProperty.call(value,index))throw new TypeError(`${path}[${index}] is an array hole`);
+        assertJsonSafe(value[index],`${path}[${index}]`,seen);
+      }
+      return;
+    }
+    const prototype=Object.getPrototypeOf(value);
+    if(prototype!==Object.prototype&&prototype!==null)throw new TypeError(`${path} must be a plain object or array`);
+    for(const [key,entry]of Object.entries(value))assertJsonSafe(entry,`${path}.${key}`,seen);
+  }finally{seen.delete(value)}
+};
+const readEnvelope=(slot:SlotName,keys:StoreKeys=STORE_KEYS):ConfigEnvelope|null=>{
+  try{
+    const raw=world.getDynamicProperty(keys.slots[slot]);if(typeof raw!=="string")return null;
+    const parsed:unknown=JSON.parse(raw);
+    if(!parsed||typeof parsed!=="object")return null;
+    const value=parsed as Partial<ConfigEnvelope>;
+    if(value.version!==2||!Number.isSafeInteger(value.revision)||Number(value.revision)<0||typeof value.payload!=="string"||typeof value.checksum!=="string")return null;
+    if(hash(value.payload)!==value.checksum||!parseRecord(value.payload))return null;
+    return value as ConfigEnvelope;
+  }catch(error){reportCaughtError("Config",`read persistent slot ${slot}`,error,{cooldownTicks:200});return null}
+};
+const selectEnvelope=(keys:StoreKeys=STORE_KEYS):{slot:SlotName;envelope:ConfigEnvelope}|undefined=>{
+  const requested=world.getDynamicProperty(keys.head),a=readEnvelope("a",keys),b=readEnvelope("b",keys);
+  const candidates:Array<{slot:SlotName;envelope:ConfigEnvelope}>=[];
+  if(a)candidates.push({slot:"a",envelope:a});if(b)candidates.push({slot:"b",envelope:b});
+  candidates.sort((left,right)=>right.envelope.revision-left.envelope.revision);
+  return(typeof requested==="string"?candidates.find(candidate=>candidate.slot===requested):undefined)??candidates[0];
+};
+const writeEnvelope=(slot:SlotName,revisionValue:number,payload:string,keys:StoreKeys=STORE_KEYS):void=>{
+  const envelope:ConfigEnvelope={version:2,revision:revisionValue,checksum:hash(payload),payload};
+  world.setDynamicProperty(keys.slots[slot],JSON.stringify(envelope));
+  const verified=readEnvelope(slot,keys);if(!verified||verified.revision!==revisionValue)throw new Error(`verification failed for configuration slot ${slot}`);
+  world.setDynamicProperty(keys.head,slot);
+};
+const initialize=():boolean=>{
+  if(loaded)return true;
+  try{
+    const selected=selectEnvelope();
+    if(selected){mem=parseRecord(selected.envelope.payload)??{};revision=selected.envelope.revision;activeSlot=selected.slot}else{mem={};revision=0;activeSlot=null}
+    loaded=true;dirty=false;lastSaveError=null;return true;
+  }catch(error){lastSaveError=String(error);reportCaughtError("Config","initialize world configuration",error,{level:"error",cooldownTicks:100});return false}
+};
+const serializeRecord=(record:ConfigRecord):string=>{
+  assertJsonSafe(record,"configuration",new WeakSet());
+  const payload=JSON.stringify(record);
+  if(payload.length>MAX_SERIALIZED_LENGTH)throw new RangeError(`configuration is ${payload.length} characters; limit is ${MAX_SERIALIZED_LENGTH}`);
+  return payload;
+};
+const save=():boolean=>{
+  if(!loaded||!dirty)return loaded;
+  try{
+    if(revision>=Number.MAX_SAFE_INTEGER)throw new RangeError("configuration revision exhausted the safe integer range");
+    const payload=serializeRecord(mem),nextSlot:SlotName=activeSlot==="a"?"b":"a",nextRevision=revision+1;
+    writeEnvelope(nextSlot,nextRevision,payload);
+    activeSlot=nextSlot;revision=nextRevision;dirty=false;lastSaveError=null;return true;
+  }catch(error){lastSaveError=String(error);reportCaughtError("Config","save world configuration",error,{level:"error",cooldownTicks:100});return false}
+};
+const getPlayers=():Player[]=>{try{return world.getAllPlayers()}catch{return[]}};
+const readLegacy=(owner:Player):ConfigRecord|null=>{
+  try{
+    const tags=owner.getTags();let expected=0;
+    for(const tag of tags)if(tag.startsWith(LEGACY_META)){const value=Number(tag.slice(LEGACY_META.length));if(Number.isInteger(value)&&value>0)expected=value;break}
+    const parts:Array<[number,string]>=[];
+    for(const tag of tags){
+      if(!tag.startsWith(LEGACY_PREFIX)||tag.startsWith(LEGACY_META))continue;
+      const separator=tag.indexOf(":");if(separator<0)continue;
+      const index=Number(tag.slice(LEGACY_PREFIX.length,separator));if(Number.isInteger(index)&&index>=0)parts.push([index,tag.slice(separator+1)]);
+    }
+    if(parts.length===0)return null;
+    parts.sort((left,right)=>left[0]-right[0]);
+    if(expected>0&&(parts.length<expected||parts.slice(0,expected).some(([index],position)=>index!==position)))throw new Error(`legacy configuration is missing one or more of ${expected} chunks`);
+    const payload=parts.slice(0,expected||parts.length).map(([,part])=>part).join("");
+    const parsed=parseRecord(payload);if(!parsed)throw new Error("legacy configuration JSON is invalid");return parsed;
+  }catch(error){reportCaughtError("Config","migrate legacy player-tag configuration",error,{level:"error",cooldownTicks:200});return null}
+};
+const findLegacyOwner=():Player|undefined=>{
+  for(const player of getPlayers())try{if(player.hasTag(LEGACY_OWNER_TAG))return player}catch(error){reportCaughtError("Config","inspect legacy configuration owner",error)}
+  return undefined;
+};
+const migrateLegacy=(candidate?:Player):boolean=>{
+  if(legacyMigrated||!initialize())return legacyMigrated;
+  const owner=playerHasTag(candidate,LEGACY_OWNER_TAG)?candidate:findLegacyOwner();
+  if(!owner)return false;
+  legacyMigrated=true;
+  if(revision>0||Object.keys(mem).length>0)return true;
+  const legacy=readLegacy(owner);if(!legacy)return true;
+  mem=legacy;dirty=true;
+  if(save())console.info("[DecayedReality:Config] Migrated legacy player-tag configuration to transactional world storage");
+  return true;
+};
 
-function clearOldTags(owner){
-  let tags=[];
-  try{ tags=owner.getTags(); }catch(error){reportCaughtError("customComponents/config","tags=owner.getTags(); at source line 80",error); return; }
-  for(const t of tags){
-    if(t.startsWith(PREFIX)) { try{ owner.removeTag(t); }catch(error){reportCaughtError("customComponents/config","owner.removeTag(t); at source line 82",error);} }
-  }
-}
-
-function writeConfigToOwner(owner, obj){
-  if(!isValid(owner)) return;
-  let raw="{}";
-  try{ raw=JSON.stringify(obj??{}); }catch(error){reportCaughtError("customComponents/config","raw=JSON.stringify(obj??{}); at source line 89",error); raw="{}"; }
-
-  clearOldTags(owner);
-
-  const parts=Math.min(MAX_PARTS, Math.ceil(raw.length/CHUNK));
-  try{ owner.addTag(`${META}${parts}`); }catch(error){reportCaughtError("customComponents/config","owner.addTag(`${META}${parts}`); at source line 94",error);}
-
-  for(let i=0;i<parts;i++){
-    const chunk=raw.slice(i*CHUNK,(i+1)*CHUNK);
-    try{ owner.addTag(`${PREFIX}${i}:${chunk}`); }catch(error){reportCaughtError("customComponents/config","owner.addTag(`${PREFIX}${i}:${chunk}`); at source line 98",error);}
-  }
-}
-
-function load(){
-  if(mem) return mem;
-
-
-  ownerRef=findOwnerOnline();
-  mem = ownerRef ? readConfigFromOwner(ownerRef) : {};
-  return mem;
-}
-
-function trySave(){
-  if(!dirty) return;
-  ownerRef = (ownerRef && isValid(ownerRef)) ? ownerRef : findOwnerOnline();
-  if(!ownerRef) return; // owner offline -> wait
-  writeConfigToOwner(ownerRef, mem ?? {});
-  dirty=false;
-}
-
+try{world.afterEvents.worldLoad.subscribe(()=>{initialize();migrateLegacy()})}catch(error){reportCaughtError("Config","subscribe to worldLoad",error,{level:"error"})}
 scheduleInterval("customComponents/config","critical",()=>{
-  const t=system.currentTick;
-  if(t-lastScan>40){
-    lastScan=t;
-    ownerRef = (ownerRef && isValid(ownerRef)) ? ownerRef : findOwnerOnline();
-    if(ownerRef && !mem) mem = readConfigFromOwner(ownerRef);
-  }
-  trySave();
-},20);
+  if(!initialize())return;
+  if(system.currentTick-lastLegacyScan>=40&&!legacyMigrated){lastLegacyScan=system.currentTick;migrateLegacy()}
+  save();
+},20,140);
 
 export const Config={
-  ensureOwner, // call this from guidebook when opening
-  isOwner(player){ try{return !!player?.hasTag?.(OWNER_TAG);}catch(error){reportCaughtError("customComponents/config","return !!player?.hasTag?.(OWNER_TAG); at source line 131",error);return false;} },
-  get(k,f){ const o=load(); return Object.prototype.hasOwnProperty.call(o,k)?o[k]:f; },
-  has(k){ const o=load(); return Object.prototype.hasOwnProperty.call(o,k); },
-  set(k,v){
-    const o=load();
-    o[k]=v; mem=o; dirty=true;
+  ensureOwner(player:Player):Player|null{initialize();migrateLegacy(player);return validPlayer(player)?player:null},
+  isOwner(player:Player|undefined|null):boolean{try{return !!player?.hasTag(LEGACY_OWNER_TAG)}catch{return false}},
+  isLoaded():boolean{return loaded},
+  get<T>(key:string,fallback:T):T{if(!loaded&&!initialize())return fallback;return Object.prototype.hasOwnProperty.call(mem,key)?mem[key] as T:fallback},
+  has(key:string):boolean{return (loaded||initialize())&&Object.prototype.hasOwnProperty.call(mem,key)},
+  set(key:string,value:ConfigValue):boolean{
+    if(typeof key!=="string"||!key.trim()){reportCaughtError("Config","set configuration value",new TypeError("configuration key must be non-empty"));return false}
+    if(["__proto__","prototype","constructor"].includes(key)){reportCaughtError("Config",`set ${key}`,new TypeError("reserved configuration key"));return false}
+    if(!loaded&&!initialize())return false;
+    try{const next={...mem,[key]:value};serializeRecord(next);mem=next;dirty=true;return true}catch(error){reportCaughtError("Config",`set ${key}`,error,{level:"error"});return false}
   },
-  reload(){
-    mem=null;
-    ownerRef=null;
-    dirty=false;
-    return load();
+  delete(key:string):boolean{if(!loaded&&!initialize())return false;if(!Object.prototype.hasOwnProperty.call(mem,key))return true;const next={...mem};delete next[key];mem=next;dirty=true;return true},
+  flush():boolean{return save()},
+  reload():ConfigRecord{
+    if(dirty&&!save())return mem;
+    loaded=false;mem={};revision=0;activeSlot=null;initialize();return mem;
   },
-  keys(){ return Object.keys(load()); },
-  entries(){ return Object.entries(load()); },
-  resetPrefix(prefix){
-    const o=load(); let changed=false;
-    for(const k of Object.keys(o)){
-      if(k.startsWith(prefix)){ delete o[k]; changed=true; }
-    }
-    if(changed){ mem=o; dirty=true; }
+  keys():string[]{return loaded||initialize()?Object.keys(mem):[]},
+  entries():Array<[string,ConfigValue]>{return loaded||initialize()?Object.entries(mem):[]},
+  resetPrefix(prefix:string):boolean{
+    if(!loaded&&!initialize())return false;let changed=false;const next={...mem};
+    for(const key of Object.keys(next))if(key.startsWith(prefix)){delete next[key];changed=true}
+    if(changed){mem=next;dirty=true}return changed;
+  },
+  diagnostics():ConfigDiagnostics{return{loaded,dirty,revision,activeSlot,keys:Object.keys(mem).length,lastSaveError,legacyMigrated}}
+};
+
+/** Exercises the transactional codec against isolated world properties. */
+export const testConfigTransactionFallback=():boolean=>{
+  const keys:StoreKeys={slots:{a:"decayed:test_config_a",b:"decayed:test_config_b"},head:"decayed:test_config_head"};
+  try{
+    const first=JSON.stringify({probe:"first"}),second=JSON.stringify({probe:"second"});
+    writeEnvelope("a",1,first,keys);writeEnvelope("b",2,second,keys);
+    world.setDynamicProperty(keys.slots.b,"{corrupt");
+    const selected=selectEnvelope(keys);return selected?.slot==="a"&&parseRecord(selected.envelope.payload)?.probe==="first";
+  }finally{
+    world.setDynamicProperty(keys.slots.a,undefined);world.setDynamicProperty(keys.slots.b,undefined);world.setDynamicProperty(keys.head,undefined);
   }
 };

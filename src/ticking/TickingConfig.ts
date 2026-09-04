@@ -12,7 +12,7 @@ export const getTickingConfig=():TickingConfig=>{
     mainInterval:Math.floor(numberValue("ticking.main_interval",3,1,40)),
     commandedInterval:Math.floor(numberValue("ticking.commanded_interval",2,1,40)),
     passiveEvolutionInterval:Math.floor(numberValue("ticking.passive_evolution_interval",1440,20,72000)),
-    stormAIEnabled:Config.get("ticking.storm_ai_enabled",true)!==false
+    stormAIEnabled:Config.get<boolean>("ticking.storm_ai_enabled",true)!==false
   };
   return cached;
 };

@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
@@ -221,7 +222,7 @@ const configureFallingBlock=(entity:Entity,forcedBlockType?:string):void=>{
     try{entity.setDynamicProperty(BLOCK_PROPERTY,blockType)}catch(error){reportCaughtError("clusters/stormDeathScatter","entity.setDynamicProperty(BLOCK_PROPERTY,blockType) at source line 220",error);}
     let equipped=false;
     try{equipped=entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true}catch(error){reportCaughtError("clusters/stormDeathScatter","equipped=entity.getComponent(\"minecraft:equippable\")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true at source line 222",error);}
-    if(!equipped)system.run(()=>{try{if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`)}catch(error){reportCaughtError("clusters/stormDeathScatter","if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`) at source line 223",error);}});
+    if(!equipped)deferNextTick("clusters/stormDeathScatter","gameplay",()=>{try{if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`)}catch(error){reportCaughtError("clusters/stormDeathScatter","if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`) at source line 223",error);}});
   }
   liveFallingBlocks.set(entity.id,entity);
   if(configured)return;
@@ -406,7 +407,7 @@ export const startStormDeathScatterSystem=():void=>{
     if(id===LAND_EVENT&&sourceEntity?.typeId===STORM_DEATH_SCATTER_CONFIG.entityType){landFallingBlock(sourceEntity);return}
     if(id===DEV_EVENT)handleDeveloperEvent(message);
   });
-  scheduleInterval("clusters/stormDeathScatter","visual",()=>{pruneFallingBlocks();tickLiveStorms();tickSevereds();tickDeathEmitters()},STORM_DEATH_SCATTER_CONFIG.tickInterval);
+  scheduleInterval("clusters/stormDeathScatter","gameplay",()=>{pruneFallingBlocks();tickLiveStorms();tickSevereds();tickDeathEmitters()},STORM_DEATH_SCATTER_CONFIG.tickInterval,65);
 };
 
 export const getStormDeathScatterState=()=>({

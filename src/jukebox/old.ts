@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { world, EquipmentSlot, GameMode, system, ItemStack } from '@minecraft/server';
 import { musicDiscs } from '../jukebox/musicDiscs.js';
@@ -15,7 +16,7 @@ export class jukeboxManager {
             const jukeboxData = jukeboxManager.getJukebox(block.location, block.dimension.id);
             if (heldItem.hasItem() && jukeboxData.playing_disc == "nothing") {
                 if (musicDiscs.hasOwnProperty(heldItem?.typeId)) {
-                    system.runTimeout(() => {
+                    deferTimeout("jukebox/old","gameplay",() => {
                         const heldItem = equippable.getEquipmentSlot(EquipmentSlot.Mainhand);
                         if (heldItem.hasItem()) {
                             const sound = musicDiscs[heldItem.typeId].sound;
@@ -39,7 +40,7 @@ export class jukeboxManager {
                                     playerInRadius.onScreenDisplay.setActionBar("§dNow playing: " + musicdata.artist + " - " + musicdata.musicName);
                                 });
                             }
-                            if (player.getGameMode() != GameMode.creative)
+                            if(player.getGameMode()!==GameMode.Creative)
                                 equippable.getEquipmentSlot(EquipmentSlot.Mainhand).setItem(undefined);
                         }
                     });
@@ -52,7 +53,7 @@ export class jukeboxManager {
                     playing_disc: "nothing",
                     playingID: jukeboxData.playingID
                 });
-                system.runTimeout(() => {
+                deferTimeout("jukebox/old","gameplay",() => {
                     block.dimension.spawnItem(itemStack, {
                         x: block.location.x + 0.5,
                         y: block.location.y + 1,
@@ -79,7 +80,7 @@ export class jukeboxManager {
         catch(error){reportCaughtError("jukebox/old","bottomBlock = jukebox.below(1); at source line 77",error); }
         if (bottomBlock?.hasTag("pumpkin")) {
             const oldJukeboxData = jukeboxManager.getJukebox(jukebox.location, jukebox.dimension.id);
-            system.runTimeout(() => {
+            deferTimeout("jukebox/old","gameplay",() => {
                 if (!jukebox.isValid)
                     return;
                 let bottomBlock = undefined;
@@ -155,7 +156,7 @@ export class jukeboxManager {
                 });
             }
             catch(error){reportCaughtError("jukebox/old","dimension.spawnParticle(\"minecraft:note_particle\", { x: location.x + 0.5, y: location.y + 1.1, z: location.z + 0.5 }); at source line 155",error); }
-            system.runTimeout(() => {
+            deferTimeout("jukebox/old","gameplay",() => {
                 tick();
             }, randomtick);
         }

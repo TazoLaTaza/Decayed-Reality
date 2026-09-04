@@ -1,11 +1,9 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-export function randomWholeNum(min, max) {
-    const maxPlus1 = max + 1;
+export function randomWholeNum(min:number,max:number):number {
     let result = Math.random() * (max - min) + min;
     //return a random whole number
     return Math.round(result);
 }
-export function randomNum(min, max) {
+export function randomNum(min:number,max:number):number {
     //return a random number
     return Math.random() * (max - min) + min;
 }

@@ -1,20 +1,20 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
-import { world, system } from "@minecraft/server";
+import { scheduleInterval } from "../core/Scheduler.js";
+import { world } from "@minecraft/server";
+import type { Dimension, Player, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 
 const BLOCK_ID  = "decayed:command_block";
 const VISUAL_ID = "decayed:command_block_visuals";
 
 // index of known command blocks per-dimension to avoid scanning volumes
-const CMD_INDEX = new Map(); // dimId -> Map<key, {x,y,z}>
+const CMD_INDEX=new Map<string,Map<string,Vector3>>();
 
-function posKey(pos) {
+function posKey(pos:Vector3):string {
   return `${Math.floor(pos.x)}|${Math.floor(pos.y)}|${Math.floor(pos.z)}`;
 }
 
-function addToIndex(dimension, pos) {
+function addToIndex(dimension:Dimension,pos:Vector3):void {
   try {
     const dimId = dimension.id;
     let m = CMD_INDEX.get(dimId);
@@ -26,7 +26,7 @@ function addToIndex(dimension, pos) {
   } catch(error){reportCaughtError("customComponents/commandBlock","const dimId = dimension.id; let m = CMD_INDEX.get(dimId); if (!m) { m = new Map(); CMD_INDEX.set(dimId, m); } m.set(posKey(pos), { x: Math.f at source line 24",error);}
 }
 
-function removeFromIndex(dimension, pos) {
+function removeFromIndex(dimension:Dimension,pos:Vector3):void {
   try {
     const dimId = dimension.id;
     const m = CMD_INDEX.get(dimId);
@@ -40,12 +40,9 @@ function removeFromIndex(dimension, pos) {
 /* helpers                                            */
 /* -------------------------------------------------- */
 
-function hasVisual(dimension, loc) {
-  return dimension.getEntities({
-    type: VISUAL_ID,
-    location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 },
-    maxDistance: 0.6
-  }).length > 0;
+function hasVisual(dimension:Dimension,loc:Vector3):boolean {
+  try{return dimension.getEntities({type:VISUAL_ID,location:{x:loc.x+0.5,y:loc.y,z:loc.z+0.5},maxDistance:0.6}).length>0}
+  catch(error){reportCaughtError("customComponents/commandBlock","query command-block visuals",error);return false}
 }
 
 /**
@@ -53,7 +50,7 @@ function hasVisual(dimension, loc) {
  * - No dragon alive  -> allow scan
  * - Dragon alive     -> allow ONLY if at least one has tag "cmd_scan"
  */
-function stormAllowsScan() {
+function stormAllowsScan():boolean {
   const dragons = cache.dragons || [];
 
   // No dragon alive anywhere → free scan
@@ -61,9 +58,7 @@ function stormAllowsScan() {
 
   // At least one dragon alive → require tag
   for (const d of dragons) {
-    if (d?.isValid && d.hasTag("cmd_scan")) {
-      return true;
-    }
+    try{if(d?.isValid&&d.hasTag("cmd_scan"))return true}catch(error){reportCaughtError("customComponents/commandBlock","inspect storm scan tag",error)}
   }
 
   return false;
@@ -93,9 +88,8 @@ world.afterEvents.playerPlaceBlock.subscribe(ev => {
 
 // keep index in sync when blocks are removed by players
 world.afterEvents.playerBreakBlock.subscribe(ev => {
-  const { block, dimension } = ev;
-  if (!block) return;
-  if (block.typeId !== BLOCK_ID) return;
+  const{block,dimension,brokenBlockPermutation}=ev;
+  if(brokenBlockPermutation.type.id!==BLOCK_ID)return;
 
   const loc = block.location;
   removeFromIndex(dimension, loc);
@@ -116,8 +110,8 @@ world.afterEvents.explosion.subscribe(ev => {
     if (!impacted || !impacted.length) return;
     for (const b of impacted) {
       try {
-        if (b && b.typeId === BLOCK_ID && ev.dimension) {
-          removeFromIndex(ev.dimension, b.location ?? b);
+        if(b&&b.typeId===BLOCK_ID){
+          removeFromIndex(ev.dimension,b.location);
         }
       } catch(error){reportCaughtError("customComponents/commandBlock","if (b && b.typeId === BLOCK_ID && ev.dimension) { removeFromIndex(ev.dimension, b.location ?? b); } at source line 120",error);}
     }
@@ -136,12 +130,11 @@ scheduleInterval("customComponents/commandBlock","gameplay",() => {
   if (!players.length) return;
 
   // group players by dimension id
-  const playersByDim = new Map();
+  const playersByDim=new Map<string,Player[]>();
   for (const p of players) {
     if (!p?.isValid) continue;
     const id = p.dimension.id;
-    if (!playersByDim.has(id)) playersByDim.set(id, []);
-    playersByDim.get(id).push(p);
+    const list=playersByDim.get(id);if(list)list.push(p);else playersByDim.set(id,[p]);
   }
 
   const R = 16;

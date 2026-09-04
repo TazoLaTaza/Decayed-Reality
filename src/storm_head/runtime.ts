@@ -29,5 +29,5 @@ const tick=():void=>{
 
 export const resetStormHeadRuntimeError=():void=>{metrics.lastError=undefined};
 export const startStormHeadRuntime=():void=>{
-  if(started)return;started=true;metrics.startedTick=system.currentTick;scheduleInterval("storm_head/runtime","visual",tick,1);
+  if(started)return;started=true;metrics.startedTick=system.currentTick;scheduleInterval("storm_head/runtime","gameplay",tick,1,75);
 };

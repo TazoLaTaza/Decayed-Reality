@@ -1,10 +1,10 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-import { world } from "@minecraft/server";
+import { Player, world } from "@minecraft/server";
+import type { CustomCommandOrigin } from "@minecraft/server";
 import { ADMIN, commandGroup, enumParam, floatParam, playerParam } from "./common.js";
 import { fail, normalizeMany, ok, sourcePlayer } from "../systems/commandHelpers.js";
 import { forceStormMusic, getStormMusicDebug, stopStormMusic } from "../world_mechanics/music_themes.js";
 
-const TRACKS = ["classic_near", "classic_far", "huge_near", "huge_far", "devour_near", "devour_far", "critical", "commanded", "blackhole", "cave", "night", "twisted"];
+const TRACKS=["classic_near","classic_far","huge_near","huge_far","devour_near","devour_far","critical","commanded","blackhole","cave","night","twisted"] as const;
 const TRACK_ID = Object.freeze({
   classic_near: "music.wither_storm_theme",
   classic_far: "music.far_wither_storm_theme",
@@ -20,8 +20,9 @@ const TRACK_ID = Object.freeze({
   twisted: "music.tension_far_twisted_order",
 });
 
-function targets(origin, selector) {
-  const picked = normalizeMany(selector);
+type TrackName=keyof typeof TRACK_ID;
+function targets(origin:CustomCommandOrigin,selector:unknown):Player[] {
+  const picked=normalizeMany(selector).filter((entity:unknown):entity is Player=>entity instanceof Player);
   if (picked.length) return picked;
   const p = sourcePlayer(origin);
   return p ? [p] : world.getPlayers();
@@ -41,7 +42,7 @@ export default commandGroup({
       description: "Force a storm music track",
       run(ctx) {
         const track = String(ctx.args.track ?? "classic_near");
-        const id = TRACK_ID[track];
+        const id=TRACK_ID[track as TrackName];
         if (!id) return fail("§cUnknown storm music track.");
         const ps = targets(ctx.origin, ctx.args.players);
         const volume = Math.max(0, Math.min(1, Number(ctx.args.volume ?? 1)));

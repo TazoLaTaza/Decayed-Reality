@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Block, Entity } from "@minecraft/server";
@@ -33,7 +34,7 @@ const findSurface=(source:BeamSourceData,x:number,z:number,startY:number):Block|
 const captureWhenActive=(cluster:Entity,source:Entity,attempt=0):void=>{
   if(!valid(cluster)||!valid(source))return;
   if(captureBeamLock(cluster,source))return;
-  if(attempt<3)system.runTimeout(()=>captureWhenActive(cluster,source,attempt+1),4);
+  if(attempt<3)deferTimeout("storm_head/beamClusters","gameplay",()=>captureWhenActive(cluster,source,attempt+1),4);
 };
 
 const decorate=(cluster:Entity,source:Entity):void=>{
@@ -59,7 +60,7 @@ const spawnCluster=(source:BeamSourceData,block:Block):Entity|undefined=>{
   }
   if(!leader)return undefined;
   setClusterPullOwner(leader,"beam",source.entity.id);
-  system.runTimeout(()=>captureWhenActive(leader!,source.entity),LIFECYCLE_CONFIG.activationTicks+LIFECYCLE_CONFIG.tickInterval+1);
+  deferTimeout("storm_head/beamClusters","gameplay",()=>captureWhenActive(leader!,source.entity),LIFECYCLE_CONFIG.activationTicks+LIFECYCLE_CONFIG.tickInterval+1);
   return leader;
 };
 

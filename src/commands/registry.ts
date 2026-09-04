@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system, CustomCommandParamType } from "@minecraft/server";
 import { ANY, NS } from "./common.js";
@@ -128,7 +129,7 @@ function collectEnums() {
 
 function registerEnums(registry) {
   for (const [name, values] of ENUM_VALUES) {
-    try { registry.registerEnum(name, [...values]); } catch (e) { console.warn(`[Commands] enum ${name} failed: ${String(e?.message ?? e)}`); }
+    try{registry.registerEnum(name,[...values])}catch(error){reportCaughtError("commands/registry",`register enum ${name}`,error,{level:"error"})}
   }
 }
 
@@ -211,7 +212,7 @@ function registerHelpCommands(registry) {
       optionalParameters: runtimeParams(helpParams),
     }, (origin, ...rawArgs) => {
       const args = normalizeRawArgs(rawArgs);
-      system.run(() => {
+      deferNextTick("commands/registry","gameplay",() => {
         try {
           const res = run(origin, args);
           if (res?.message) reply(origin, res.message);
@@ -246,7 +247,7 @@ function registerGroup(registry, group) {
   try {
     registry.registerCommand(customCommand, (origin, ...rawArgs) => {
       const args = normalizeRawArgs(rawArgs);
-      system.run(() => {
+      deferNextTick("commands/registry","gameplay",() => {
         try {
           const actionName = String(normalizeArgValue(args[0]) ?? "").trim() || hasDefaultAction || "";
           const action = group.commands[actionName];

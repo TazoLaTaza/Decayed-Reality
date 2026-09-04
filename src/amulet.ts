@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { world, system, EquipmentSlot, Player } from "@minecraft/server";
 import { Vec3 } from "./utils/Vec3.js";
@@ -68,7 +69,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
         if (!itemStack.getDynamicProperty("decayed:amulet_type")) {
             const random = makeId();
             itemStack.setDynamicProperty("decayed:amulet_type", random);
-            system.run(() => {
+            deferNextTick("amulet","gameplay",() => {
                 //player.playSound("amulet.bind")
                 switch (itemStack.getDynamicProperty("decayed:swap")) {
                     default:
@@ -90,7 +91,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
         else {
             const random = itemStack.getDynamicProperty("decayed:amulet_type");
             const entities = player.dimension.getEntities({ location: player.location, maxDistance: 200 }).filter(e => e !== target);
-            system.run(() => {
+            deferNextTick("amulet","gameplay",() => {
                 if (!target.getDynamicProperty(`decayed:cyan_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:red_target_${random}`) &&
                     !target.getDynamicProperty(`decayed:white_target_${random}`) &&

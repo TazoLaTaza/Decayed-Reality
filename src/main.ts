@@ -1,6 +1,5 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "./core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
+import { getSchedulerHealth, scheduleInterval, scheduleTimeout } from "./core/Scheduler.js";
 import "./lightBlock.js";
 import "./mobflee.js";
 import "./shake.js";
@@ -43,51 +42,51 @@ import "./systems/dragonBehavior.js";
 import "./systems/stormAI.js";
 import "./systems/stormHunt.js";
 import "./systems/StormDynamicFlight.js";
+import "./testing/RuntimeRegressionTests.js";
 //import "./systems/witherShotEnchantment.js";
 
 import { fixStormDistance } from "./respawn.js"
 
 //////////////////////////////////// misc. main.js systems////////////////////////////////////
 
-import { system, world } from "@minecraft/server";
+import { Player, system, world } from "@minecraft/server";
 import { overworld as getOverworld } from "./core/world.js";
 
-const TICK_MS = 50, THRESHOLD_MS = 20, BAD_TICKS = 2, COOLDOWN_TICKS = 1120;
+const LAG_COMMAND_COOLDOWN_TICKS=1120;
 const CMD = "function lag";
+let nextLagCommandTick=0;
 
-let last = Date.now(), streak = 0, cd = 0;
+scheduleInterval("main/lag-recovery","critical",() => {
+  const health=getSchedulerHealth(),tick=system.currentTick;
+  if(health.pressure<2||tick<nextLagCommandTick)return;
+  const dimension=getOverworld();if(!dimension)return;
+  nextLagCommandTick=tick+LAG_COMMAND_COOLDOWN_TICKS;
+  try{dimension.runCommand(CMD)}catch(error){reportCaughtError("main","run lag recovery function",error,{level:"error",cooldownTicks:100})}
+},20,130);
 
-scheduleInterval("main","gameplay",async () => {
-  const now = Date.now();
-  const drift = (now - last) - TICK_MS;
-  last = now;
-  if (cd) { cd--; return; }
-  if (drift >= THRESHOLD_MS) { if (++streak < BAD_TICKS) return; }
-  else { streak = 0; return; }
-  streak = 0; cd = COOLDOWN_TICKS;
-  try { await getOverworld()?.runCommandAsync(CMD); } catch(error){reportCaughtError("main","await getOverworld()?.runCommandAsync(CMD); at source line 66",error); }
-}, 1);
+const repairStormDistance=(player:Player,dimension:Parameters<typeof fixStormDistance>[1],shouldRespawn?:boolean):void=>{
+  void fixStormDistance(player,dimension,shouldRespawn).catch(error=>reportCaughtError("main","repair storm distance",error,{level:"error",cooldownTicks:40}));
+};
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
 
   const stormRespawn = player.dimension.getPlayers().length > 1 ? false : true;
-  fixStormDistance(player, player.dimension, stormRespawn)
-  system.runTimeout(() => {
+  repairStormDistance(player, player.dimension, stormRespawn)
+  scheduleTimeout("main/load-message","background",() => {
     console.info("Main.js systems loaded successfully");
   }, 60);
 });
 world.afterEvents.playerDimensionChange.subscribe(({ player, toDimension }) =>
-  fixStormDistance(player, toDimension)
+  repairStormDistance(player, toDimension)
 );
 system.afterEvents.scriptEventReceive.subscribe(({sourceEntity, id})=> {
-  if (!sourceEntity || id !== "test:playerjoin") return;
-  fixStormDistance(sourceEntity, sourceEntity.dimension, true);
+  if (!(sourceEntity instanceof Player) || id !== "test:playerjoin") return;
+  repairStormDistance(sourceEntity, sourceEntity.dimension, true);
 })
 
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
-// Refactored: uses system.runJob() generator pattern (same as Gaia Dimension / Twilight Forest)
-// See src/systems/endertownGenerator.js for the implementation.
+// Endertown generation is split into centrally budgeted scheduler slices.
 import { tryGenerateEndertown } from "./systems/endertownGenerator.js";
 
 // One-shot Endertown generation on first player join

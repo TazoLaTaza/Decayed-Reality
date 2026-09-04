@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 
 import { world, system } from "@minecraft/server";
@@ -295,7 +296,7 @@ function updateRelevantWalls(block) {
 }
 
 world.afterEvents.playerPlaceBlock.subscribe((ev) => {
-  system.run(() => {
+  deferNextTick("customComponents/customwalls","gameplay",() => {
     try {
       updateRelevantWalls(ev.block);
     } catch(error){reportCaughtError("customComponents/customwalls","updateRelevantWalls(ev.block); at source line 299",error);}
@@ -303,7 +304,7 @@ world.afterEvents.playerPlaceBlock.subscribe((ev) => {
 });
 
 world.afterEvents.playerBreakBlock.subscribe((ev) => {
-  system.run(() => {
+  deferNextTick("customComponents/customwalls","gameplay",() => {
     try {
       const { dimension, block } = ev;
       const { x, y, z } = block.location;

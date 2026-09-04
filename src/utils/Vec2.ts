@@ -1,5 +1,19 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-export const Vector3 = {
+import type { Vector3 as MinecraftVector3 } from "@minecraft/server";
+
+interface VectorMath{
+    fromYawPitch(yaw:number,pitch:number):MinecraftVector3;
+    add(vec1:MinecraftVector3,vec2:MinecraftVector3):MinecraftVector3;
+    subtract(vec1:MinecraftVector3,vec2:MinecraftVector3):MinecraftVector3;
+    multiply(vec:MinecraftVector3,scalar:number):MinecraftVector3;
+    divide(vec:MinecraftVector3,scalar:number):MinecraftVector3;
+    magnitude(vec:MinecraftVector3):number;
+    normalize(vec:MinecraftVector3):MinecraftVector3;
+    dot(vec1:MinecraftVector3,vec2:MinecraftVector3):number;
+    cross(vec1:MinecraftVector3,vec2:MinecraftVector3):MinecraftVector3;
+    distance(vec1:MinecraftVector3,vec2:MinecraftVector3):number;
+    equals(vec1:MinecraftVector3,vec2:MinecraftVector3,tolerance?:number):boolean;
+}
+export const Vector3:VectorMath = {
     // Create a vector from yaw and pitch (in degrees)
     fromYawPitch(yaw, pitch) {
         const radYaw = (yaw * Math.PI) / 180;

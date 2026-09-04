@@ -3,7 +3,7 @@ import type { Entity } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 import { getSchedulerDiagnostics, getSchedulerHealth, registerScheduledTask, startScheduler, stopScheduler } from "../core/Scheduler.js";
 import type { ScheduledInterval, SchedulerContext, SchedulerLane, SchedulerTaskDiagnostics } from "../core/Scheduler.js";
-import { logDiagnostic, setDiagnosticLevel } from "../core/diagnostics.js";
+import { logDiagnostic, reportCaughtError, setDiagnosticLevel } from "../core/diagnostics.js";
 
 export type RuntimeLogLevel="debug"|"info"|"warn"|"error";
 export type StormTriggerKind="procedural_weather"|"procedural_destruction"|"procedural_difficulty"|"procedural_reset";
@@ -27,7 +27,7 @@ const levels:Record<RuntimeLogLevel,number>={debug:0,info:1,warn:2,error:3};
 const refreshLogging=():void=>{
   if(system.currentTick<logRefreshTick)return;
   logRefreshTick=system.currentTick+40;
-  logEnabled=Config.get("runtime.debug.enabled",false)===true;
+  logEnabled=Config.get<boolean>("runtime.debug.enabled",false)===true;
   const raw=String(Config.get("runtime.debug.level","warn")??"warn").toLowerCase() as RuntimeLogLevel;
   logLevel=raw in levels?raw:"warn";
   setDiagnosticLevel(logEnabled?logLevel:"warn");
@@ -53,7 +53,7 @@ export const onStormTrigger=(handler:StormTriggerHandler):(()=>void)=>{stormHand
 export const emitStormTrigger=(event:Omit<StormTriggerEvent,"tick">):void=>{
   const payload:StormTriggerEvent={...event,tick:system.currentTick};
   for(const handler of [...stormHandlers]){
-    try{handler(payload)}catch(error){logDiagnostic("TickBus","error","storm trigger handler failed",{kind:event.kind,error:String(error)})}
+    try{handler(payload)}catch(error){reportCaughtError("TickBus","storm trigger handler",error,{level:"error",details:{kind:event.kind}})}
   }
 };
 
@@ -64,10 +64,14 @@ const startDebugEvents=():void=>{
     if(event.id!=="decayed:runtime_debug")return;
     const source=event.sourceEntity as unknown as {sendMessage?:(message:string)=>void}|undefined;
     if(!source?.sendMessage)return;
-    const diagnostics=getSchedulerDiagnostics(),health=getSchedulerHealth();
-    source.sendMessage(`§bRuntime tasks: ${diagnostics.length} | pressure=${health.pressure.toFixed(2)} | tick=${health.lastTickDurationMs}ms | deferred=${health.deferredLastTick}`);
-    source.sendMessage(`§7Budgets used: critical=${health.laneDurationMs.critical}ms gameplay=${health.laneDurationMs.gameplay}ms visual=${health.laneDurationMs.visual}ms background=${health.laneDurationMs.background}ms`);
-    for(const task of diagnostics)source.sendMessage(`§7${task.id} §f${task.lane} next=${Math.max(0,task.nextTick-system.currentTick)} runs=${task.runs} errors=${task.errors} deferred=${task.deferrals} avg=${task.averageDurationMs.toFixed(2)}ms max=${task.maxDurationMs}ms`);
+    try{
+      const diagnostics=getSchedulerDiagnostics(),health=getSchedulerHealth();
+      source.sendMessage(`§bRuntime tasks: ${diagnostics.length} | pressure=${health.pressure} | tick=${health.lastTickDurationMs.toFixed(2)}ms | deferred=${health.deferredLastTick} | quarantined=${health.quarantinedTasks}`);
+      source.sendMessage(`§7Budgets: critical=${health.laneDurationMs.critical.toFixed(2)} gameplay=${health.laneDurationMs.gameplay.toFixed(2)} visual=${health.laneDurationMs.visual.toFixed(2)} background=${health.laneDurationMs.background.toFixed(2)} ms`);
+      const noteworthy=diagnostics.filter(task=>task.errors>0||task.suspended||task.running).sort((a,b)=>Number(b.suspended)-Number(a.suspended)||b.errors-a.errors).slice(0,10);
+      for(const task of noteworthy)source.sendMessage(`§7${task.id} §f${task.lane}${task.suspended?" §cQUARANTINED":""} runs=${task.runs} errors=${task.errors} avg=${task.averageDurationMs.toFixed(2)}ms async=${task.lastAsyncDurationTicks}t`);
+      if(diagnostics.length>noteworthy.length)source.sendMessage(`§8Showing ${noteworthy.length} noteworthy tasks. Full details remain in scheduler diagnostics.`);
+    }catch(error){reportCaughtError("TickBus","send runtime debug report",error,{level:"error",cooldownTicks:40})}
   });
 };
 

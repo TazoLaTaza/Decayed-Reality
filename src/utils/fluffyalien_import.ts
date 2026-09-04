@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 //THIS ENTIRE SCRIPT WAS MADE BY FLUFFYALIEN
 //FLUFFTALIEN, IF YOU SEE DECAYED INSTEAD OF YOUR NAMESPACE IT'S BECAUSE I NEEDED TO REPLACE IT FOR MULTIPLE PURPOSES (mainly to be compatible)
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -18,7 +19,7 @@ function l(e, t) { return `[Bedrock Energistics Core API v${i}] ${e} ${t}`; }
 function f(e) { return l("ERROR", e); }
 import { system as m, world as u } from "@minecraft/server";
 var g = 428, d = 30, _ = 70, p = d + 5, y, b = new Map, h = new Map, k = new Map;
-system.run(() => { y = u.getDimension("overworld"); });
+deferNextTick("utils/fluffyalien_import","gameplay",() => { y = u.getDimension("overworld"); });
 function w(e) { return b.has(e) || h.has(e) || k.has(e); }
 function I(e, t) {
     if (w(e))
@@ -255,7 +256,7 @@ function te(e, t = 1) {
     const n = e.amount - t;
     n <= 0 ? e.setItem() : e.amount = n;
 }
-function ne(e, t, n = 1) { e.getGameMode() !== ee.creative && te(t, n); }
+function ne(e, t, n = 1) { e.getGameMode() !== ee.Creative && te(t, n); }
 var ie = {
     onTick({ block: e }) { X(e, D, (e => e.hasTag("decayed:io.energy"))); }, onPlayerInteract(e) {
         const t = e.player, n = W(t, "equippable").getEquipmentSlot(L.Mainhand);
@@ -320,11 +321,11 @@ var ie = {
                         break;
                     e.block.setPermutation(e.block.permutation.withState("decayed:gas", !0)), $(e.block), ne(t, n);
             }
-    }, onPlayerDestroy(e) {
-        if (e.player.getGameMode() === G.creative)
+    }, onPlayerBreak(e) {
+        if (e.player.getGameMode() === G.Creative)
             return;
         const t = e.block.center();
-        e.destroyedBlockPermutation.getState("decayed:energy") && e.dimension.spawnItem(new U("decayed:energy_conduit"), t), e.destroyedBlockPermutation.getState("decayed:fluid") && e.dimension.spawnItem(new U("decayed:fluid_conduit"), t), e.destroyedBlockPermutation.getState("decayed:gas") && e.dimension.spawnItem(new U("decayed:gas_conduit"), t);
+        e.brokenBlockPermutation.getState("decayed:energy") && e.dimension.spawnItem(new U("decayed:energy_conduit"), t), e.brokenBlockPermutation.getState("decayed:fluid") && e.dimension.spawnItem(new U("decayed:fluid_conduit"), t), e.brokenBlockPermutation.getState("decayed:gas") && e.dimension.spawnItem(new U("decayed:gas_conduit"), t);
     }
 };
 function ce(e, t, n) { return Math.min(Math.max(e, t), n); }

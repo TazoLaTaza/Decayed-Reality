@@ -1,16 +1,17 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-import { EquipmentSlot, system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
+import type { BlockCustomComponent } from "@minecraft/server";
 import { jukeboxManager } from "../jukebox/jukeboxManager.js";
-const fireTimers = new Map();
-const blockComponents = [
+import { reportCaughtError } from "../core/diagnostics.js";
+const fireTimers=new Map<string,number>();
+const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
     {
         id: "moremusicdiscs:jukebox",
         data: {
             onPlayerInteract: data => {
                 jukeboxManager.interactWithJukebox(data.block, data.player);
             },
-            onPlayerDestroy: data => {
-                jukeboxManager.breakJukebox(data);
+            onPlayerBreak:data=>{
+                jukeboxManager.breakJukebox({...data,destroyedBlockPermutation:data.brokenBlockPermutation});
             }
             //onPlace: data => { }
         }
@@ -41,7 +42,7 @@ const blockComponents = [
                     if (!player || !block) return;
 
                     const blockId = block.typeId;
-                    const potionGiveCommands = {
+                    const potionGiveCommands:Record<string,string> = {
 
                         "decayed:ivor_command_potion": "give @s decayed:elixir",
 
@@ -63,7 +64,7 @@ const blockComponents = [
                     player.runCommand(cmd);
 
                 } catch (err) {
-                    console.warn("Potion component error:", err);
+                    reportCaughtError("customComponents/blockComponents","dispense Ivor potion",err,{level:"error"});
                 }
             }
         }
@@ -76,7 +77,8 @@ const blockComponents = [
                 const entities = data.block.dimension.getEntitiesAtBlockLocation(data.block.location);
                 entities.forEach(entity => {
                     if (entity.typeId === "minecraft:item") {
-                        const itemId = entity.getComponent("item").itemStack.typeId;
+                        const item=entity.getComponent("minecraft:item");if(!item)return;
+                        const itemId=item.itemStack.typeId;
                         if (itemId.includes("ancient_debris") ||
                             itemId.includes("netherite"))
                             return; // Items that can't be removed by fire
@@ -91,7 +93,7 @@ const blockComponents = [
     {
         id: "decayed:explosive_destroy",
         data: {
-            onPlayerDestroy(event) {
+            onPlayerBreak(event) {
                 try {
                     const block = event.block;
                     const dim = block.dimension;
@@ -115,7 +117,7 @@ const blockComponents = [
                     );
 
                 } catch (e) {
-                    console.warn("decayed:explosive_destroy error:", e);
+                    reportCaughtError("customComponents/blockComponents","run explosive-destroy component",e,{level:"error"});
                 }
             }
         }
@@ -150,7 +152,7 @@ const blockComponents = [
                     }
 
                 } catch (e) {
-                    console.warn("decayed:fire_behavior error:", e);
+                    reportCaughtError("customComponents/blockComponents","tick burned-storm-flesh component",e,{level:"error"});
                 }
             }
         }
@@ -209,7 +211,7 @@ const blockComponents = [
                     }
 
                 } catch (e) {
-                    console.warn("decayed:fire_behavior error:", e);
+                    reportCaughtError("customComponents/blockComponents","tick fire-behavior component",e,{level:"error"});
                 }
             }
         }

@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
 import { reportCaughtError } from "./core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { world, system, ItemStack, Player, EquipmentSlot, GameMode } from "@minecraft/server";
@@ -91,7 +92,7 @@ class EnchantmentManager {
             world.setDynamicProperty("mirage:shared_registry", JSON.stringify({}));
             player.runCommand(`scriptevent mirage:broadcast_enchants`);
 
-            system.runTimeout(() => {
+            deferTimeout("EnchantmentLib","gameplay",() => {
                 this.openEnchantmentUI(player);
             }, 3);
         });
@@ -187,7 +188,7 @@ class EnchantmentManager {
             if (!damagingEntity || !damagingEntity.isValid || !damagingEntity.getComponent("minecraft:equippable")) return;
 
             const equippable = damagingEntity.getComponent("minecraft:equippable");
-            const mainHand = equippable.getEquipment("Mainhand");
+            const mainHand=equippable.getEquipment(EquipmentSlot.Mainhand);
 
             if (mainHand) {
                 this.triggerEnchants(mainHand, 'entityHitEntity', ev);
@@ -217,7 +218,7 @@ class EnchantmentManager {
             const { source } = ev;
             if (!source || !source.isValid || !source.getComponent('minecraft:equippable')) return;
             const equippable = source.getComponent('minecraft:equippable');
-            const mainHand = equippable.getEquipment('Mainhand');
+            const mainHand=equippable.getEquipment(EquipmentSlot.Mainhand);
             if (mainHand) this.triggerEnchants(mainHand, 'projectileHitBlock', ev);
         });
     }
@@ -459,7 +460,7 @@ class EnchantmentManager {
             itemForm.button(`${label}\n§8Slot ${c.slot}`);
         });
 
-        system.runTimeout(async () => {
+        deferTimeout("EnchantmentLib","gameplay",async () => {
             try {
                 const itemResp = await itemForm.show(player);
                 if (itemResp.canceled) return;
@@ -607,7 +608,7 @@ class EnchantmentManager {
         const selection = validTargets[response.selection];
 
         const currentInvItem = inventory.getItem(selection.slot);
-        const currentHandItem = player.getComponent("minecraft:equippable").getEquipment("Mainhand");
+        const currentHandItem=player.getComponent("minecraft:equippable").getEquipment(EquipmentSlot.Mainhand);
 
         if (!currentHandItem || currentHandItem.typeId !== bookStack.typeId || !currentInvItem || currentInvItem.typeId !== selection.item.typeId) {
             player.sendMessage("§cInventory changed. Transaction cancelled.");

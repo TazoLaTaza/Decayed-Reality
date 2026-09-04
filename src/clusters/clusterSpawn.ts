@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -86,7 +87,7 @@ const tickLifecycle=():void=>{
 export const startClusterLifecycle=():void=>{
   if(started)return;started=true;
   world.afterEvents.entitySpawn.subscribe(({entity})=>{
-    if(entity?.typeId===CLUSTER_ENTITY_TYPE)system.run(()=>claimExternalCluster(entity));
+    if(entity?.typeId===CLUSTER_ENTITY_TYPE)deferNextTick("clusters/clusterSpawn","gameplay",()=>claimExternalCluster(entity));
   });
-  scheduleInterval("clusters/clusterSpawn","visual",tickLifecycle,LIFECYCLE_CONFIG.tickInterval);
+  scheduleInterval("clusters/clusterSpawn","gameplay",tickLifecycle,LIFECYCLE_CONFIG.tickInterval,75);
 };

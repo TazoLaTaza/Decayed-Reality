@@ -1,117 +1,87 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { system, world } from "@minecraft/server";
+import type { Dimension, Entity, Scoreboard, ScoreboardIdentity, ScoreboardObjective } from "@minecraft/server";
 import { reportCaughtError } from "./diagnostics.js";
-/**
- * core/world.js — Centralized World Access Layer
- * 
- * Single source of truth for lazy-initialized world resources.
- * All scoreboard and dimension lookups go through here.
- * Every getter is safe to call at any time — returns null/0 if
- * the world isn't ready yet, then caches on first success.
- */
-import { world, system } from "@minecraft/server";
 
-// ─── Scoreboard ──────────────────────────────────────────
-let _sb = null;
+type ScoreParticipant=Entity|ScoreboardIdentity|string;
 
-/** Lazily resolve and cache the world scoreboard. */
-export function scoreboard() {
-  if (!_sb) try { _sb = world.scoreboard; } catch(error){reportCaughtError("core/world","_sb = world.scoreboard; at source line 16",error);}
-  return _sb;
-}
+let scoreboardCache:Scoreboard|null=null;
+let dimensionCache:Dimension[]=[];
+let dimensionCacheTick=-1;
+let playerDimensionCache:Dimension[]=[];
+let playerDimensionCacheTick=-1;
+let overworldCache:Dimension|null=null;
 
-/** Get or create a scoreboard objective by name. */
-export function sbObj(name) {
-  const sb = scoreboard();
-  if (!sb) return null;
-  let o = sb.getObjective(name);
-  if (!o) try { o = sb.addObjective(name, name); } catch(error){reportCaughtError("core/world","o = sb.addObjective(name, name); at source line 25",error);}
-  return o;
-}
+const currentTick=():number=>{try{return system.currentTick}catch{return-1}};
 
-/** Read a score. Returns 0 on any failure. */
-export function sbGet(entity, name) {
-  const o = sbObj(name);
-  if (!o || !entity) return 0;
-  try { return (o.getScore(entity) ?? 0) | 0; } catch(error){reportCaughtError("core/world","return (o.getScore(entity) ?? 0) | 0; at source line 33",error); return 0; }
-}
+/** Lazily resolves the world scoreboard without touching it during early execution. */
+export const scoreboard=():Scoreboard|null=>{
+  if(scoreboardCache)return scoreboardCache;
+  try{scoreboardCache=world.scoreboard;return scoreboardCache}
+  catch(error){reportCaughtError("core/world","resolve scoreboard",error,{cooldownTicks:200});return null}
+};
 
-/** Write a score. Silently fails if unavailable. */
-export function sbSet(entity, name, value) {
-  const o = sbObj(name);
-  if (!o || !entity) return;
-  try { o.setScore(entity, value | 0); } catch(error){reportCaughtError("core/world","o.setScore(entity, value | 0); at source line 40",error);}
-}
+/** Gets or creates a scoreboard objective. Invalid or empty names are rejected. */
+export const sbObj=(name:string):ScoreboardObjective|null=>{
+  if(typeof name!=="string"||!name.trim())return null;
+  const board=scoreboard();if(!board)return null;
+  try{return board.getObjective(name)??board.addObjective(name,name)}
+  catch(error){reportCaughtError("core/world",`resolve scoreboard objective ${name}`,error,{cooldownTicks:200});return null}
+};
 
-/** Increment a score by delta. */
-export function sbAdd(entity, name, delta) {
-  sbSet(entity, name, sbGet(entity, name) + (delta | 0));
-}
+/** Reads an integer score. Missing objectives, participants, and API failures yield zero. */
+export const sbGet=(participant:ScoreParticipant|null|undefined,name:string):number=>{
+  const objective=sbObj(name);if(!objective||!participant)return 0;
+  try{const value=objective.getScore(participant);return Number.isFinite(value)?Math.trunc(value??0):0}
+  catch(error){reportCaughtError("core/world",`read scoreboard objective ${name}`,error,{cooldownTicks:200});return 0}
+};
 
-// ─── Dimensions ──────────────────────────────────────────
+/** Writes a finite integer score and reports API failures. */
+export const sbSet=(participant:ScoreParticipant|null|undefined,name:string,value:number):boolean=>{
+  const objective=sbObj(name);if(!objective||!participant||!Number.isFinite(value))return false;
+  try{objective.setScore(participant,Math.trunc(value));return true}
+  catch(error){reportCaughtError("core/world",`write scoreboard objective ${name}`,error,{cooldownTicks:200});return false}
+};
 
-/**
- * Returns all loaded dimensions: the three vanilla ones plus any custom
- * dimensions discovered dynamically from where players currently are.
- * Works with ANY mod's custom dimensions — no hardcoded custom IDs needed.
- */
-let _dimsCache = null;
-let _dimsCacheTick = -1;
+export const sbAdd=(participant:ScoreParticipant|null|undefined,name:string,delta:number):boolean=>{
+  if(!Number.isFinite(delta))return false;
+  return sbSet(participant,name,sbGet(participant,name)+Math.trunc(delta));
+};
 
-export function dimensions() {
-  const tick = system.currentTick;
-  if (_dimsCache && tick - _dimsCacheTick < 40) return _dimsCache;
-  
-  const seen = new Set();
-  const dims = [];
-  // Always include vanilla three
-  for (const id of ["overworld", "nether", "the_end"]) {
-    try {
-      const d = world.getDimension(id);
-      if (d) { seen.add(d.id); dims.push(d); }
-    } catch(error){reportCaughtError("core/world","const d = world.getDimension(id); if (d) { seen.add(d.id); dims.push(d); } at source line 69",error);}
+const addDimension=(output:Dimension[],seen:Set<string>,dimension:Dimension):void=>{
+  if(seen.has(dimension.id))return;seen.add(dimension.id);output.push(dimension);
+};
+
+/** Returns the three vanilla dimensions plus custom dimensions occupied by players. */
+export const dimensions=():Dimension[]=>{
+  const tick=currentTick();
+  if(tick>=0&&dimensionCacheTick>=0&&tick-dimensionCacheTick<40)return dimensionCache;
+  const seen=new Set<string>(),discovered:Dimension[]=[];
+  for(const id of ["overworld","nether","the_end"] as const){
+    try{addDimension(discovered,seen,world.getDimension(id))}
+    catch(error){reportCaughtError("core/world",`resolve dimension ${id}`,error,{cooldownTicks:200})}
   }
-  // Discover any custom dimensions dynamically from players
-  try {
-    for (const p of world.getAllPlayers()) {
-      try {
-        const d = p.dimension;
-        if (d && !seen.has(d.id)) { seen.add(d.id); dims.push(d); }
-      } catch(error){reportCaughtError("core/world","const d = p.dimension; if (d && !seen.has(d.id)) { seen.add(d.id); dims.push(d); } at source line 77",error);}
-    }
-  } catch(error){reportCaughtError("core/world","for (const p of world.getAllPlayers()) { try { const d = p.dimension; if (d && !seen.has(d.id)) { seen.add(d.id); dims.push(d); } } catch {} at source line 79",error);}
-  
-  _dimsCache = dims;
-  _dimsCacheTick = tick;
-  return dims;
-}
+  try{
+    for(const player of world.getAllPlayers())try{addDimension(discovered,seen,player.dimension)}
+    catch(error){reportCaughtError("core/world","inspect player dimension",error,{cooldownTicks:200})}
+  }catch(error){reportCaughtError("core/world","enumerate players for dimensions",error,{cooldownTicks:200})}
+  if(discovered.length===0&&dimensionCache.length>0)return dimensionCache;
+  dimensionCache=discovered;dimensionCacheTick=tick;return dimensionCache;
+};
 
-let _playerDimsCache = null;
-let _playerDimsCacheTick = -1;
+/** Returns only dimensions currently occupied by players. */
+export const playerDimensions=():Dimension[]=>{
+  const tick=currentTick();
+  if(tick>=0&&playerDimensionCacheTick>=0&&tick-playerDimensionCacheTick<20)return playerDimensionCache;
+  const seen=new Set<string>(),discovered:Dimension[]=[];
+  try{
+    for(const player of world.getAllPlayers())try{addDimension(discovered,seen,player.dimension)}
+    catch(error){reportCaughtError("core/world","inspect occupied player dimension",error,{cooldownTicks:200})}
+  }catch(error){reportCaughtError("core/world","enumerate occupied dimensions",error,{cooldownTicks:200})}
+  playerDimensionCache=discovered;playerDimensionCacheTick=tick;return playerDimensionCache;
+};
 
-export function playerDimensions() {
-  const tick = system.currentTick;
-  if (_playerDimsCache && tick - _playerDimsCacheTick < 20) return _playerDimsCache;
-  
-  const seen = new Set();
-  const dims = [];
-  try {
-    for (const p of world.getAllPlayers()) {
-      try {
-        const d = p.dimension;
-        if (d && !seen.has(d.id)) { seen.add(d.id); dims.push(d); }
-      } catch(error){reportCaughtError("core/world","const d = p.dimension; if (d && !seen.has(d.id)) { seen.add(d.id); dims.push(d); } at source line 100",error);}
-    }
-  } catch(error){reportCaughtError("core/world","for (const p of world.getAllPlayers()) { try { const d = p.dimension; if (d && !seen.has(d.id)) { seen.add(d.id); dims.push(d); } } catch {} at source line 102",error);}
-  
-  _playerDimsCache = dims;
-  _playerDimsCacheTick = tick;
-  return dims;
-}
-
-let _ow = null;
-
-/** Lazily resolve the overworld dimension. */
-export function overworld() {
-  if (!_ow) try { _ow = world.getDimension("overworld"); } catch(error){reportCaughtError("core/world","_ow = world.getDimension(\"overworld\"); at source line 113",error);}
-  return _ow;
-}
+export const overworld=():Dimension|null=>{
+  if(overworldCache)return overworldCache;
+  try{overworldCache=world.getDimension("overworld");return overworldCache}
+  catch(error){reportCaughtError("core/world","resolve overworld",error,{cooldownTicks:200});return null}
+};

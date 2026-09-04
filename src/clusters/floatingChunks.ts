@@ -285,7 +285,7 @@ const processJobs=():void=>{
 /** Starts the terrain-cluster summoning queue once. */
 export const startTerrainClusterJobs=():void=>{
   if(started)return;started=true;
-  scheduleInterval("clusters/floatingChunks","visual",processJobs,SPAWN_CONFIG.jobTickInterval);
+  scheduleInterval("clusters/floatingChunks","gameplay",processJobs,SPAWN_CONFIG.jobTickInterval,70);
 };
 
 /** Returns extraction jobs plus delayed spawn entries waiting to become jobs. */

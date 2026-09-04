@@ -1,6 +1,7 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-import { reportCaughtError } from "../core/diagnostics.js";
-import { StructureAnimationMode, StructureRotation, system, world } from "@minecraft/server";
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
+import { logDiagnostic, reportCaughtError } from "../core/diagnostics.js";
+import { StructureAnimationMode, StructureRotation, world } from "@minecraft/server";
+import type { Dimension, Player, Vector3 } from "@minecraft/server";
 import { MessageFormData } from "@minecraft/server-ui";
 
 const GENERATED_PROP="endertown_generated";
@@ -16,7 +17,8 @@ const COLS=["a","b","c","d","e","f"];
 const FORM_DELAY_TICKS=60;
 const FORM_RETRY_TICKS=40;
 const FORM_MAX_RETRIES=5;
-const STRUCTURE_GRID=[];
+interface StructurePiece{id:string;location:Vector3;}
+const STRUCTURE_GRID:StructurePiece[]=[];
 
 for(let xIndex=0;xIndex<X_OFFSETS.length;xIndex++){
   for(let zIndex=0;zIndex<COLS.length;zIndex++){
@@ -33,45 +35,45 @@ for(let xIndex=0;xIndex<X_OFFSETS.length;xIndex++){
 
 let generating=false;
 let index=0;
-let activeDimension;
+let activeDimension:Dimension|undefined;
 
-const players=()=>{try{return world.getAllPlayers()}catch(error){reportCaughtError("systems/endertownGenerator","return world.getAllPlayers() at source line 36",error);return[]}};
+const players=():Player[]=>{try{return world.getAllPlayers()}catch(error){reportCaughtError("systems/endertownGenerator","enumerate players",error);return[]}};
 
-const sendAll=message=>{
+const sendAll=(message:string):void=>{
   for(const player of players()){
     try{player.sendMessage(message)}catch(error){reportCaughtError("systems/endertownGenerator","player.sendMessage(message) at source line 40",error);}
   }
 };
 
-const reset=()=>{
+const reset=():void=>{
   generating=false;
   index=0;
   activeDimension=undefined;
 };
 
-const fail=(message,detail)=>{
+const fail=(message:string,detail?:string):void=>{
   reset();
-  if(detail)console.error(`[Endertown] ${detail}`);
+  if(detail)logDiagnostic("Endertown","error",detail);
   sendAll(message);
 };
 
-const validateStructures=()=>{
+const validateStructures=():StructurePiece[]|null=>{
   try{
     const ids=new Set(world.structureManager.getPackStructureIds());
     const missing=STRUCTURE_GRID.filter(piece=>!ids.has(piece.id));
 
     for(const piece of missing){
-      console.error(`[Endertown] Missing required structure: ${piece.id}`);
+      logDiagnostic("Endertown","error","missing required structure",{id:piece.id});
     }
 
     return missing;
   }catch(error){
-    console.error(`[Endertown] Could not validate structures: ${error}`);
+    reportCaughtError("Endertown","validate required structures",error,{level:"error"});
     return null;
   }
 };
 
-const showTeleportPrompt=(player,dimension,retry=0)=>{
+const showTeleportPrompt=(player:Player,dimension:Dimension,retry=0):void=>{
   if(!player?.isValid)return;
 
   const form=new MessageFormData()
@@ -87,13 +89,10 @@ const showTeleportPrompt=(player,dimension,retry=0)=>{
       if(result.canceled||result.selection===undefined){
         const reason=result.cancelationReason??"Unknown";
 
-        console.warn(
-          `[Endertown] Teleport form canceled for ${player.name}: ${reason} `+
-          `(attempt ${retry+1}/${FORM_MAX_RETRIES+1})`
-        );
+        logDiagnostic("Endertown","warn","teleport prompt canceled",{player:player.name,reason,attempt:retry+1,maxAttempts:FORM_MAX_RETRIES+1});
 
         if(reason==="UserBusy"&&retry<FORM_MAX_RETRIES){
-          system.runTimeout(
+          deferTimeout("systems/endertownGenerator","gameplay",
             ()=>showTeleportPrompt(player,dimension,retry+1),
             FORM_RETRY_TICKS
           );
@@ -111,20 +110,21 @@ const showTeleportPrompt=(player,dimension,retry=0)=>{
           checkForBlocks:false
         });
       }catch(error){
-        console.error(`[Endertown] Teleport failed for ${player.name}: ${error}`);
+        reportCaughtError("Endertown",`teleport player ${player.name}`,error,{level:"error"});
       }
     }).catch(error=>{
-      console.error(`[Endertown] Teleport form failed for ${player.name}: ${error}`);
+      reportCaughtError("Endertown",`show teleport form for ${player.name}`,error,{level:"error"});
     });
   }catch(error){
-    console.error(`[Endertown] Could not open teleport form for ${player.name}: ${error}`);
+    reportCaughtError("Endertown",`open teleport form for ${player.name}`,error,{level:"error"});
   }
 };
 
-const complete=()=>{
+const complete=():void=>{
   if(!generating)return;
 
   const dimension=activeDimension;
+  if(!dimension){fail("§5[Endertown] §cGeneration state was lost.","Active dimension disappeared before completion.");return}
 
   try{
     world.setDynamicProperty(GENERATED_PROP,true);
@@ -141,14 +141,14 @@ const complete=()=>{
   console.info("[Endertown] Generation completed successfully: 36/36 structures.");
   sendAll("§5[Endertown] §aEndertown generated successfully! §7(36/36 sections placed)");
 
-system.runTimeout(()=>{
+deferTimeout("systems/endertownGenerator","gameplay",()=>{
   for(const player of players()){
     showTeleportPrompt(player,dimension);
   }
 },FORM_DELAY_TICKS);
 };
 
-const placeNext=()=>{
+const placeNext=():void=>{
   if(!generating)return;
 
   const piece=STRUCTURE_GRID[index];
@@ -180,14 +180,14 @@ const placeNext=()=>{
   index++;
 
   if(index<STRUCTURE_GRID.length){
-    system.runTimeout(placeNext,LAUNCH_INTERVAL_TICKS);
+    deferTimeout("systems/endertownGenerator","gameplay",placeNext,LAUNCH_INTERVAL_TICKS);
     return;
   }
 
-  system.runTimeout(complete,ANIMATION_TICKS);
+  deferTimeout("systems/endertownGenerator","gameplay",complete,ANIMATION_TICKS);
 };
 
-export function tryGenerateEndertown(dimension){
+export function tryGenerateEndertown(dimension:Dimension|null|undefined):void{
   if(generating)return;
 
   try{
@@ -225,5 +225,5 @@ export function tryGenerateEndertown(dimension){
   activeDimension=dimension;
 
   console.info("[Endertown] Starting 30-second animated generation.");
-  system.run(placeNext);
+  deferNextTick("systems/endertownGenerator","gameplay",placeNext);
 }

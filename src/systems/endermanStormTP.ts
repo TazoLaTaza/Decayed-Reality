@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -100,7 +101,7 @@ function updateCriticalHealthTag(storm){
 }
 
 function removeBlockAfterDelay(dim,pos){
-  system.runTimeout(()=>{try{const b=dim.getBlock(pos);if(b) b.setType("minecraft:air");}catch(error){reportCaughtError("systems/endermanStormTP","const b=dim.getBlock(pos);if(b) b.setType(\"minecraft:air\"); at source line 101",error);}},REMOVE_PULSE_DELAY);
+  deferTimeout("systems/endermanStormTP","gameplay",()=>{try{const b=dim.getBlock(pos);if(b) b.setType("minecraft:air");}catch(error){reportCaughtError("systems/endermanStormTP","const b=dim.getBlock(pos);if(b) b.setType(\"minecraft:air\"); at source line 101",error);}},REMOVE_PULSE_DELAY);
 }
 
 function placePulse(dim,pos){
@@ -180,10 +181,10 @@ system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity:entity})=>{
     placePulse(dim,toPos);
 
     for(let k=1;k<=STICKY_TELEPORTS;k++){
-      system.runTimeout(()=>{try{if(entity&&entity.isValid) entity.teleport(target);}catch(error){reportCaughtError("systems/endermanStormTP","if(entity&&entity.isValid) entity.teleport(target); at source line 181",error);}},k*STICKY_STEP);
+      deferTimeout("systems/endermanStormTP","gameplay",()=>{try{if(entity&&entity.isValid) entity.teleport(target);}catch(error){reportCaughtError("systems/endermanStormTP","if(entity&&entity.isValid) entity.teleport(target); at source line 181",error);}},k*STICKY_STEP);
     }
 
-    system.runTimeout(()=>{
+    deferTimeout("systems/endermanStormTP","gameplay",()=>{
       if(!entity||!entity.isValid) return;
       endermanHatredAttack(entity);
     },AFTER_DELAY);

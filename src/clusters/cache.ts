@@ -1,8 +1,8 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
-import { overworld as getOverworld, playerDimensions } from "../core/world.js";
+import { dimensions as discoverDimensions, overworld as getOverworld } from "../core/world.js";
 import { CLUSTER_ENTITY_TYPE, CLUSTER_LIKE_TYPES, CLUSTER_TAGS, getClusterPullConfig } from "./clusterConfig.js";
 import { isActiveCommandedStorm, isActiveMainStorm } from "./clusterUtils.js";
 import { isBeamSource } from "../beam_functions/beam_filters.js";
@@ -47,10 +47,10 @@ const query=(dimensions:Dimension[],options:Parameters<Dimension["getEntities"]>
   return out;
 };
 
-/** Refreshes the player and active-dimension snapshots shared by every subsystem. */
+/** Refreshes players and every vanilla/custom dimension currently discoverable. */
 const refreshDimensionsAndPlayers=():Dimension[]=>{
   try{cache.players=world.getAllPlayers()}catch(error){reportCaughtError("clusters/cache","cache.players=world.getAllPlayers() at source line 51",error);cache.players=[]}
-  try{cache.dimensions=playerDimensions()}catch(error){reportCaughtError("clusters/cache","cache.dimensions=playerDimensions() at source line 52",error);cache.dimensions=[]}
+  try{cache.dimensions=discoverDimensions()}catch(error){reportCaughtError("clusters/cache","cache.dimensions=discoverDimensions()",error);cache.dimensions=[]}
   return cache.dimensions;
 };
 
@@ -134,9 +134,12 @@ const refreshClusters=():void=>{
 let started=false,nextCoreTick=0,nextClusterTick=0;
 
 /** Advances the core and cluster caches only when their next refresh tick is reached. */
-const tickCache=():void=>{
+const tickCoreCache=():void=>{
   const tick=system.currentTick;
   if(tick>=nextCoreTick){nextCoreTick=tick+20;refreshCore()}
+};
+const tickClusterCache=():void=>{
+  const tick=system.currentTick;
   if(tick>=nextClusterTick){nextClusterTick=tick+getClusterPullConfig().cacheInterval;refreshClusters()}
 };
 
@@ -144,6 +147,17 @@ const tickCache=():void=>{
 export const startCacheSystem=():void=>{
   if(started)return;
   started=true;
-  tickCache();
-  scheduleInterval("clusters/cache","visual",tickCache,1);
+  // No world-state access occurs in root/early execution. The core snapshot runs
+  // before the storm tasks that consume it; the larger cluster query is gameplay work.
+  scheduleInterval("clusters/cache/core","critical",tickCoreCache,1,200);
+  scheduleInterval("clusters/cache/clusters","gameplay",tickClusterCache,1,100);
 };
+
+export const getCacheDiagnostics=()=>({
+  players:cache.players.length,
+  dimensions:cache.dimensions.map(dimension=>dimension.id),
+  dragons:cache.dragons.length,
+  clusters:cache.clusterEntities.length,
+  nextCoreTick,
+  nextClusterTick
+});

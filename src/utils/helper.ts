@@ -1,20 +1,21 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-import { ItemStack, Direction } from '@minecraft/server';
-export function decrementStack(player) {
-    if (player.getGameMode() == 'creative')
+import { ItemStack, Direction, GameMode } from '@minecraft/server';
+import type { Block, Dimension, Player, Vector3 } from '@minecraft/server';
+export function decrementStack(player:Player):void {
+    if(player.getGameMode()===GameMode.Creative)
         return;
-    let item = player.getComponent('inventory').container.getItem(player.selectedSlotIndex);
-    let inventory = player.getComponent('inventory').container;
+    const inventory=player.getComponent('minecraft:inventory')?.container;
+    const item=inventory?.getItem(player.selectedSlotIndex);
+    if(!inventory||!item)return;
     if (item.amount == 1)
         inventory.setItem(player.selectedSlotIndex, undefined);
     else
         inventory.setItem(player.selectedSlotIndex, new ItemStack(item.typeId, item.amount - 1));
 }
-export function updateLiquidBlock(dimension, location) {
+export function updateLiquidBlock(dimension:Dimension,location:Vector3):void {
     dimension.setBlockType(location, 'minecraft:bedrock');
     dimension.setBlockType(location, 'minecraft:air');
 }
-export function updateIfAir(dimension, block, blockLocation) {
+export function updateIfAir(dimension:Dimension,block:Block,blockLocation:Vector3):void {
     if (block.typeId == 'minecraft:air')
         updateLiquidBlock(dimension, blockLocation);
 }
@@ -26,7 +27,7 @@ export const DirectionType = {
         Direction.East
     ]
 };
-export function getOppositeDirection(direction) {
+export function getOppositeDirection(direction:Direction):Direction|undefined {
     switch (direction) {
         case Direction.Up:
             return Direction.Down;
@@ -44,7 +45,7 @@ export function getOppositeDirection(direction) {
             break;
     }
 }
-export function doesBlockBlockMovement(block) {
+export function doesBlockBlockMovement(block:Block):boolean {
     return (block.typeId != 'minecraft:cobweb' &&
         block.typeId != 'minecraft:bamboo_sapling' &&
         !block.isLiquid &&

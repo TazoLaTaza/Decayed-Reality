@@ -1,4 +1,3 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { system } from "@minecraft/server";
 import { ADMIN, commandGroup } from "./common.js";
 import { fail, getStorms, ok, sourcePlayer } from "../systems/commandHelpers.js";

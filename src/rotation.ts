@@ -1,4 +1,3 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { world, system } from "@minecraft/server";
 import { cache } from "./clusters/cache.js";

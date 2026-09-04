@@ -310,5 +310,5 @@ let cleanupStarted=false;
 /** Starts periodic hierarchy cleanup once. */
 export const startClusterDataCleanup=():void=>{
   if(cleanupStarted)return;cleanupStarted=true;
-  scheduleInterval("clusters/clusterData","visual",cleanupClusterData,LIFECYCLE_CONFIG.cleanupInterval);
+  scheduleInterval("clusters/clusterData","background",cleanupClusterData,LIFECYCLE_CONFIG.cleanupInterval,80);
 };

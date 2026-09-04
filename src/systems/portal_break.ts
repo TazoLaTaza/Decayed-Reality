@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world, EntityDamageCause, BlockVolume, BlockPermutation } from "@minecraft/server";
@@ -56,7 +57,7 @@ scheduleInterval("systems/portal_break","gameplay",()=>{
     let tentacleLocation:Vector3;
     try{tentacleLocation={...tentacle.location}}catch(error){reportCaughtError("systems/portal_break","tentacleLocation={...tentacle.location} at source line 56",error);continue}
 
-    system.runTimeout(()=>{
+    deferTimeout("systems/portal_break","gameplay",()=>{
       try{if(player.isValid)player.runCommand("camerashake add @s 1 0.65 positional")}catch(error){reportCaughtError("systems/portal_break","if(player.isValid)player.runCommand(\"camerashake add @s 1 0.65 positional\") at source line 59",error);}
       try{dimension.setBlockType(portal,"minecraft:air")}catch(error){reportCaughtError("systems/portal_break","dimension.setBlockType(portal,\"minecraft:air\") at source line 60",error);}
       try{

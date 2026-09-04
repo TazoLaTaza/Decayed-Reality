@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { ItemStack, Player, system, world } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
@@ -119,5 +120,5 @@ export const showGuidebook=async(player:Player):Promise<void>=>{
   if(response.selection===0)return void showSkyboxSettings(player);if(response.selection===1)return void showProceduralSettings(player);if(response.selection===2)return void showRuntimeSettings(player);if(response.selection===3)return void showAbout(player);if(response.selection===4)return void showResetRuntime(player);if(response.selection===5)return void showResetVisuals(player);
 };
 
-world.afterEvents.itemUse.subscribe(({source,itemStack})=>{if(!(source instanceof Player)||itemStack?.typeId!==GUIDEBOOK_ID)return;system.run(()=>void showGuidebook(source))});
-world.afterEvents.playerSpawn.subscribe(({player,initialSpawn})=>{if(initialSpawn)system.runTimeout(()=>ensureGuidebook(player),5)});
+world.afterEvents.itemUse.subscribe(({source,itemStack})=>{if(!(source instanceof Player)||itemStack?.typeId!==GUIDEBOOK_ID)return;deferNextTick("customComponents/guidebook","gameplay",()=>void showGuidebook(source))});
+world.afterEvents.playerSpawn.subscribe(({player,initialSpawn})=>{if(initialSpawn)deferTimeout("customComponents/guidebook","gameplay",()=>ensureGuidebook(player),5)});

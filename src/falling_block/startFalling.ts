@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { world, system, BlockPermutation, ItemStack } from '@minecraft/server';
 import { fallingBlocks } from './fallingBlocksList.js';
 import { checkBlocksToFall, forceBlocksToFall, checkBlocksAroundToFall, dropFallingEntity, blockList } from './fallingBlock_function.js';
@@ -11,7 +12,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
         beforeOnPlayerPlace: e => {
             const { block } = e;
             if (block.typeId === "minecraft:water") {
-                system.run(() => {
+                deferNextTick("falling_block/startFalling","gameplay",() => {
                     fallingBlocks.forEach((fallingBlock) => {
                         if (block.typeId !== `${fallingBlock.identifier}`)
                             return;
@@ -27,7 +28,7 @@ system.beforeEvents.startup.subscribe(initEvent => {
                     });
                 });
             }
-            system.run(() => {
+            deferNextTick("falling_block/startFalling","gameplay",() => {
                 fallingBlocks.forEach((fallingBlock) => {
                     if (block.typeId !== `${fallingBlock.identifier}`)
                         return;
@@ -60,7 +61,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ player, block }) => {
 world.afterEvents.explosion.subscribe((data) => {
     data.getImpactedBlocks().forEach((block) => {
         fallingBlocks.forEach((fallingBlock) => {
-            system.run(() => {
+            deferNextTick("falling_block/startFalling","gameplay",() => {
                 checkBlocksAroundToFall(block, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
             });
         });
@@ -70,14 +71,14 @@ world.afterEvents.pistonActivate.subscribe(({ piston, block }) => {
     const locations = piston.getAttachedBlocksLocations();
     for (const loc of locations) {
         const aBlock = block.dimension.getBlock({ x: loc.x, y: loc.y, z: loc.z });
-        system.runTimeout(() => {
+        deferTimeout("falling_block/startFalling","gameplay",() => {
             fallingBlocks.forEach((fallingBlock) => {
                 checkBlocksAroundToFall(aBlock, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
             });
         }, 7);
     }
     const facingDirection = piston.block.permutation.getState("facing_direction");
-    system.runTimeout(() => {
+    deferTimeout("falling_block/startFalling","gameplay",() => {
         if (facingDirection == 1) {
             const fBlock = piston.block.dimension.getBlock(piston.block.offset({ x: 0, y: 1, z: 0 }));
             fallingBlocks.forEach((fallingBlock) => {

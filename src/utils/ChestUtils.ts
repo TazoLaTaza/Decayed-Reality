@@ -1,84 +1,69 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import type { Block, Entity, EntityInventoryComponent } from "@minecraft/server";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
-import { system } from "@minecraft/server";
-export class ChestUtils {
-    constructor(chest_entity) {
-        this.chest_entity = chest_entity;
-        this.maxOpen = 5;
-        this.maxClose = -1;
-        this.interval = 0;
-        this.cooldown = 1;
+
+const getOpenState=(block:Block):number|undefined=>block.permutation.getState("custom:open" as never) as number|undefined;
+const withOpenState=(block:Block,value:number)=>block.permutation.withState("custom:open" as never,value as never);
+
+export class ChestUtils{
+  private readonly maxOpen=5;
+  private readonly maxClose=-1;
+  private readonly cooldown=1;
+  private interval:number|undefined;
+
+  constructor(private readonly chestEntity:Entity){}
+
+  open():void{
+    if(!this.chestEntity.isValid||!this.chestEntity.hasTag("custom_open"))return;
+    const chest=this.getChest(this.chestEntity);if(!chest)return;
+    const{dimension,location}=this.chestEntity;
+    if(chest.hasTag("custom_chest")){
+      if(this.interval!==undefined)clearScheduledRun(this.interval);
+      dimension.playSound("random.chestopen",location);this.chestEntity.setDynamicProperty("isOpen",true);
+      let handle=0;
+      handle=scheduleInterval("utils/ChestUtils","gameplay",()=>{
+        try{
+          if(!this.chestEntity.isValid){clearScheduledRun(handle);return}
+          const current=getOpenState(chest);
+          if(typeof current!=="number"){clearScheduledRun(handle);throw new TypeError("custom:open block state is not numeric")}
+          const next=Math.min(this.maxOpen,current+1);chest.setPermutation(withOpenState(chest,next));
+          if(next>=this.maxOpen){clearScheduledRun(handle);if(this.interval===handle)this.interval=undefined}
+        }catch(error){clearScheduledRun(handle);if(this.interval===handle)this.interval=undefined;throw error}
+      },this.cooldown);
+      this.interval=handle;return;
     }
-    open() {
-        const { chest_entity, maxOpen, cooldown } = this;
-        const { dimension, location } = chest_entity;
-        if (chest_entity.hasTag('custom_open')) {
-            const chest = this.getChest(chest_entity);
-            if (chest.hasTag('custom_chest')) {
-                dimension.playSound('random.chestopen', location);
-                chest_entity.setDynamicProperty('isOpen', true);
-                this.interval = scheduleInterval("utils/ChestUtils","gameplay",() => {
-                    const chestState = chest.permutation.getState('custom:open');
-                    const nextChestState = chest.permutation.withState('custom:open', chestState + 1);
-                    chest.setPermutation(nextChestState);
-                    if ((chestState + 1) >= maxOpen)
-                        clearScheduledRun(this.interval);
-                }, cooldown);
-            }
-            else {
-                dimension.playSound('block.barrel.open', location);
-                chest_entity.setDynamicProperty('isOpen', true);
-                const openBarrel = chest.permutation.withState('custom:open', 1);
-                chest.setPermutation(openBarrel);
-            }
-        }
+    dimension.playSound("block.barrel.open",location);this.chestEntity.setDynamicProperty("isOpen",true);
+    chest.setPermutation(withOpenState(chest,1));
+  }
+
+  close():void{
+    if(!this.chestEntity.isValid||this.chestEntity.hasTag("custom_open"))return;
+    const chest=this.getChest(this.chestEntity);if(!chest)return;
+    const{dimension,location}=this.chestEntity,current=getOpenState(chest);
+    if(typeof current!=="number")return;
+    if(chest.hasTag("custom_chest")){
+      const next=current-1;if(next<=this.maxClose)return;
+      chest.setPermutation(withOpenState(chest,next));
+      if(this.chestEntity.getDynamicProperty("isOpen")===true){this.chestEntity.setDynamicProperty("isOpen",false);dimension.playSound("random.chestclosed",location)}
+      return;
     }
-    close() {
-        const { chest_entity, maxClose } = this;
-        const { dimension, location } = chest_entity;
-        if (chest_entity.hasTag('custom_open'))
-            return;
-        const chest = this.getChest(chest_entity);
-        const chestState = chest?.permutation.getState('custom:open');
-        const nextChestState = chest?.permutation.withState('custom:open', chestState - 1);
-        if (chest?.hasTag('custom_chest')) {
-            if ((chestState - 1) <= maxClose)
-                return;
-            chest?.setPermutation(nextChestState);
-            if (chest_entity.getDynamicProperty('isOpen')) {
-                chest_entity.setDynamicProperty('isOpen', false);
-                dimension.playSound('random.chestclosed', location);
-            }
-        }
-        else {
-            if (chest_entity.getDynamicProperty('isOpen')) {
-                chest_entity.setDynamicProperty('isOpen', false);
-                const closedBarrel = chest.permutation.withState('custom:open', 0);
-                chest.setPermutation(closedBarrel);
-                dimension.playSound('block.barrel.close', location);
-            }
-        }
+    if(this.chestEntity.getDynamicProperty("isOpen")===true){this.chestEntity.setDynamicProperty("isOpen",false);chest.setPermutation(withOpenState(chest,0));dimension.playSound("block.barrel.close",location)}
+  }
+
+  drop():void{
+    if(!this.chestEntity.isValid||this.getChest(this.chestEntity))return;
+    const{dimension,location}=this.chestEntity;
+    const inventory=this.chestEntity.getComponent("minecraft:inventory") as EntityInventoryComponent|undefined;
+    const container=inventory?.container;if(!container)return;
+    for(let index=0;index<container.size;index++){
+      const item=container.getItem(index);if(!item)continue;
+      dimension.spawnItem(item,location);container.setItem(index,undefined);
     }
-    drop() {
-        const { chest_entity } = this;
-        const { dimension, location } = chest_entity;
-        const chest = this.getChest(chest_entity);
-        if (chest)
-            return;
-        const inv = chest_entity.getComponent('inventory').container;
-        for (let i = 0; i < inv?.size; i++) {
-            const item = inv?.getItem(i);
-            if (item) {
-                dimension.spawnItem(item, location);
-                inv?.setItem(i, undefined);
-            }
-        }
-        chest_entity.remove();
-    }
-    getChest(entity) {
-        const { location, dimension } = entity;
-        const chest = dimension.getBlock(location);
-        if (chest?.hasTag('custom_chest') || chest?.hasTag('custom_barrel'))
-            return chest;
-    }
+    this.chestEntity.remove();
+  }
+
+  private getChest(entity:Entity):Block|undefined{
+    if(!entity.isValid)return undefined;
+    const chest=entity.dimension.getBlock(entity.location);
+    return chest&&(chest.hasTag("custom_chest")||chest.hasTag("custom_barrel"))?chest:undefined;
+  }
 }

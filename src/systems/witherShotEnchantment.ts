@@ -1,6 +1,6 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "../core/diagnostics.js";
-import { world, system } from "@minecraft/server";
+import { EquipmentSlot, world } from "@minecraft/server";
+import type { ProjectileHitBlockAfterEvent, ProjectileHitEntityAfterEvent } from "@minecraft/server";
 import { enchantmentManager } from "../EnchantmentLib.js";
 
 // Register the enchantment
@@ -11,7 +11,7 @@ enchantmentManager.register("decayed:wither_shot", {
 });
 
 // Track arrows that have the wither_shot enchantment
-const witherShotIds = new Set();
+const witherShotIds=new Set<string>();
 
 // Hook when a projectile is spawned
 world.afterEvents.entitySpawn.subscribe((ev) => {
@@ -25,7 +25,7 @@ world.afterEvents.entitySpawn.subscribe((ev) => {
             const player = players[0];
             try {
                 const equippable = player.getComponent("minecraft:equippable");
-                const mainHand = equippable?.getEquipment("Mainhand");
+                const mainHand=equippable?.getEquipment(EquipmentSlot.Mainhand);
                 
                 // If they shot a bow
                 if (mainHand && mainHand.typeId.includes("bow")) {
@@ -47,9 +47,9 @@ world.afterEvents.entitySpawn.subscribe((ev) => {
 });
 
 // Hook projectile impact logic
-function handleWitherShotImpact(ev) {
+function handleWitherShotImpact(ev:ProjectileHitBlockAfterEvent|ProjectileHitEntityAfterEvent):void {
     let isWitherShot = false;
-    let projId = null;
+    let projId:string|null=null;
 
     try {
         if (ev.projectile) {
@@ -66,7 +66,7 @@ function handleWitherShotImpact(ev) {
     if (!isWitherShot && ev.source && ev.source.typeId === "minecraft:player") {
         try {
             const equippable = ev.source.getComponent("minecraft:equippable");
-            const mainHand = equippable?.getEquipment("Mainhand");
+            const mainHand=equippable?.getEquipment(EquipmentSlot.Mainhand);
             if (mainHand && mainHand.typeId.includes("bow")) {
                 const enchants = enchantmentManager.getEnchantments(mainHand);
                 if (enchants["decayed:wither_shot"]) {

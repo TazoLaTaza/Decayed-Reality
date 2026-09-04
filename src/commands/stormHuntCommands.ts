@@ -1,5 +1,7 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { Player, system } from "@minecraft/server";
+import type { Entity, Vector3 } from "@minecraft/server";
 import { ADMIN, commandGroup, enumParam, playerParam, stringParam } from "./common.js";
+import type { CommandContext } from "./common.js";
 import { cache } from "../clusters/cache.js";
 import { fail, normalizeMany, ok, sourcePlayer } from "../systems/commandHelpers.js";
 import { forceStormHuntAcquire, getStormHuntSnapshot, readStormDebug, resetStormHuntRuntime, scanStormHuntTargets, setStormHuntSetting } from "../systems/stormHunt.js";
@@ -8,28 +10,29 @@ const CHOICES = ["nearest", "random", "player", "aggressive", "defensive", "sieg
 const TARGET_CHOICES = ["nearest", "random", "player"];
 const MODE_CHOICES = ["aggressive", "defensive", "siege"];
 
-function currentStorm(ctx) {
+function currentStorm(ctx:CommandContext):ReturnType<typeof getStormHuntSnapshot> {
   return getStormHuntSnapshot(ctx.source ?? sourcePlayer(ctx.origin) ?? null);
 }
 
-function fmtPos(pos) {
+function fmtPos(pos:Vector3|null|undefined):string {
   return pos ? `${Math.floor(pos.x)} ${Math.floor(pos.y)} ${Math.floor(pos.z)}` : "none";
 }
 
-function fmtTarget(target) {
+function fmtTarget(target:{targetType?:string;kind?:string;entity?:Entity;entityId?:string;reason?:string}|null|undefined):string {
   if (!target) return "none";
-  return `${target.targetType ?? target.kind ?? "target"}:${target.entity?.name ?? target.entityId ?? target.reason ?? "unknown"}`;
+  const entityName=target.entity instanceof Player?target.entity.name:target.entity?.nameTag;
+  return `${target.targetType ?? target.kind ?? "target"}:${entityName||target.entityId||target.reason||"unknown"}`;
 }
 
-function chooseRandomPlayer(snapshot) {
+function chooseRandomPlayer(snapshot:NonNullable<ReturnType<typeof getStormHuntSnapshot>>):Player|null {
   const scan = scanStormHuntTargets(snapshot?.storm ?? null);
-  const accepted = new Set((scan?.players ?? []).filter((p) => p.accepted).map((p) => p.id));
+  const accepted=new Set((scan?.players??[]).filter(player=>player.valid).map(player=>player.id));
   const candidates = (cache.players || []).filter((p) => p?.isValid && accepted.has(p.id) && p.typeId === "minecraft:player");
   if (!candidates.length) return null;
   return candidates[Math.floor(Math.random() * candidates.length)] ?? null;
 }
 
-function setForcedPlayer(player) {
+function setForcedPlayer(player:Player|null):boolean {
   return setStormHuntSetting("forced_player", player?.id ?? "");
 }
 
@@ -66,7 +69,7 @@ export default commandGroup({
         if (!snap) return fail("§cNo valid storm found.");
         return ok([
           `§7[StormHunt] storm=${snap.storm.id.slice(0, 8)} mode=${snap.mode} ai=${snap.aiMode} enabled=${snap.huntRuntime.enabled ? "true" : "false"}`,
-          `§7target=${fmtTarget(snap.target)} dist=${snap.targetDist < 0 ? "none" : Math.floor(snap.targetDist)} chase=${Math.floor(snap.chaseRemaining / 20)}s`,
+          `§7target=${fmtTarget(snap.target)} dist=${snap.targetDist < 0 ? "none" : Math.floor(snap.targetDist)} lock=${Math.max(0,Math.floor((snap.state.targetLockUntil-system.currentTick)/20))}s`,
           `§7storm_pos=${fmtPos(snap.stormPos)} target_pos=${fmtPos(snap.targetPos)}`,
         ].join("\n"));
       },
@@ -90,8 +93,8 @@ export default commandGroup({
           forceStormHuntAcquire();
           return ok(`§aStorm hunt forced to random player ${player.name}.`);
         }
-        const picked = normalizeMany(ctx.args.player)[0] ?? null;
-        if (!picked?.isValid) return fail("§cPick a valid player.");
+        const picked=normalizeMany(ctx.args.player).find((entity:unknown):entity is Player=>entity instanceof Player&&entity.isValid)??null;
+        if(!picked)return fail("§cPick a valid player.");
         setForcedPlayer(picked);
         forceStormHuntAcquire();
         return ok(`§aStorm hunt forced to player ${picked.name}.`);
@@ -149,8 +152,8 @@ export default commandGroup({
     forceplayer: {
       description: "Force a specific player target",
       run(ctx) {
-        const picked = normalizeMany(ctx.args.player)[0] ?? null;
-        if (!picked?.isValid) return fail("§cPick a valid player.");
+        const picked=normalizeMany(ctx.args.player).find((entity:unknown):entity is Player=>entity instanceof Player&&entity.isValid)??null;
+        if(!picked)return fail("§cPick a valid player.");
         setForcedPlayer(picked);
         forceStormHuntAcquire();
         return ok(`§aStorm hunt forced to player ${picked.name}.`);
@@ -185,10 +188,10 @@ export default commandGroup({
           `§7players=${data.players.length} nodes=${data.nodes.length} radius=${Math.floor(data.snapshot.huntRuntime.huntRadius)} search=${Math.floor(data.snapshot.huntRuntime.searchDistance)}`,
         ];
         for (const player of data.players.slice(0, 12)) {
-          lines.push(`§7P ${player.name} d=${player.distance} noise=${player.noise} amulet=${player.amulet ? "y" : "n"} ${player.accepted ? "accept" : player.reasons.join(",")}`);
+          lines.push(`§7P ${player.name} d=${player.distance} noise=${player.noise} amulet=${player.amulet ? "y" : "n"} ${player.valid ? "accept" : "reject"}`);
         }
         for (const node of data.nodes.slice(0, 12)) {
-          lines.push(`§7N ${node.kind} d=${node.distance} v=${node.vertical} noise=${node.noise} ${node.accepted ? "accept" : node.reasons.join(",")}`);
+          lines.push(`§7N ${node.kind} d=${node.distance} noise=${node.noise} strength=${node.strength} age=${node.age}s why=${node.reason}`);
         }
         return ok(lines.join("\n"));
       },

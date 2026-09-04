@@ -1,9 +1,9 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "./core/diagnostics.js";
-import { system, BlockPermutation, world } from "@minecraft/server";
+import { BlockPermutation, world } from "@minecraft/server";
+import type { Block, Entity, Player } from "@minecraft/server";
 
-// Single global air permutation to reuse everywhere
-let AIR_PERM; system.run(() => { AIR_PERM = BlockPermutation.resolve("minecraft:air"); });
+let airPermutationCache:BlockPermutation|undefined;
+const airPermutation=():BlockPermutation=>airPermutationCache??=BlockPermutation.resolve("minecraft:air");
 
 const SKULL_ID = "minecraft:wither_skeleton_skull";
 const CORE_IDS = ["minecraft:command_block", "decayed:command_block"];
@@ -12,31 +12,31 @@ const SOUL_SAND_ID = "minecraft:soul_sand";
 /**
  * Returns true if the given block is a core block (center of the T).
  */
-function isCore(block) {
+function isCore(block:Block|undefined|null):block is Block {
   return !!block && CORE_IDS.includes(block.typeId);
 }
 
 /**
  * Returns true if the given block is soul sand (base/arms).
  */
-function isSoulSand(block) {
+function isSoulSand(block:Block|undefined|null):block is Block {
   return !!block && block.typeId === SOUL_SAND_ID;
 }
 
 /**
  * Returns true if the given block is a wither skeleton skull.
  */
-function isSkull(block) {
+function isSkull(block:Block|undefined|null):block is Block {
   return !!block && block.typeId === SKULL_ID;
 }
 
 /**
  * Clears a block safely to air.
  */
-function clearBlock(block) {
+function clearBlock(block:Block|undefined|null):void {
   if (!block) return;
   try {
-    block.setPermutation(AIR_PERM);
+    block.setPermutation(airPermutation());
   } catch(error){reportCaughtError("SpawningStructures","block.setPermutation(AIR_PERM); at source line 38",error);}
 }
 
@@ -50,7 +50,7 @@ function clearBlock(block) {
  * @param {import("@minecraft/server").Player} player
  * @returns {boolean} true if a Wither Storm was spawned
  */
-function tryBuildStormAtCore(coreBlock, player) {
+function tryBuildStormAtCore(coreBlock:Block,player:Player):boolean {
   if (!coreBlock || !coreBlock.dimension) return false;
   if (!isCore(coreBlock)) return false;
 
@@ -96,7 +96,7 @@ function tryBuildStormAtCore(coreBlock, player) {
 
   // We have a valid structure → spawn commanded wither
   const spawnLoc = centerBelow.location;
-  let entity;
+  let entity:Entity;
     try {
     player.runCommand(
       "execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1"
@@ -105,7 +105,7 @@ function tryBuildStormAtCore(coreBlock, player) {
   try {
     entity = dim.spawnEntity("decayed:commanded_wither", spawnLoc);
   } catch (e) {
-    console.error("Failed to spawn commanded wither:", e);
+    reportCaughtError("SpawningStructures","spawn commanded wither",e,{level:"error"});
     return false;
   }
 
@@ -130,7 +130,7 @@ function tryBuildStormAtCore(coreBlock, player) {
       clearBlock(southAbove);
     }
   } catch (e) {
-    console.error("Error clearing Wither Storm structure blocks:", e);
+    reportCaughtError("SpawningStructures","clear completed storm structure",e,{level:"error"});
   }
 
   // Face the summoner
@@ -151,8 +151,8 @@ function tryBuildStormAtCore(coreBlock, player) {
 /**
  * Gathers possible core blocks to test for Wither Storm multiblock.
  */
-function getCandidateCoresFromPlacedBlock(block) {
-  const cores = new Set();
+function getCandidateCoresFromPlacedBlock(block:Block):Set<Block> {
+  const cores=new Set<Block>();
   if (!block) return cores;
 
   // If player placed a skull → check below and around
@@ -204,6 +204,6 @@ world.afterEvents.playerPlaceBlock.subscribe((event) => {
       }
     }
   } catch (e) {
-    console.error("Error in Wither Storm multiblock handler:", e);
+    reportCaughtError("SpawningStructures","handle placed Wither Storm structure",e,{level:"error"});
   }
 });

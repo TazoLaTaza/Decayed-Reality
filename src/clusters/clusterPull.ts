@@ -775,5 +775,5 @@ const tickVortex = (): void => {
 export const startClusterPullSystem = (): void => {
   if (started) return;
   started = true;
-  scheduleInterval("clusters/clusterPull","visual",tickVortex, 1);
+  scheduleInterval("clusters/clusterPull","gameplay",tickVortex,1,85);
 };

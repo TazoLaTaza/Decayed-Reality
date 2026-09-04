@@ -1,12 +1,10 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-export var artistNames;
-(function (artistNames) {
-    artistNames["C418"] = "C418";
-    artistNames["Lena_Raine"] = "Lena Raine";
-    artistNames["Samuel_Aberg"] = "Samuel Åberg";
-    artistNames["Aaron_Cherof"] = "Aaron Cherof";
-    artistNames["Antimo_and_Welles"] = "Antimo & Welles";
-})(artistNames || (artistNames = {}));
+export enum artistNames {
+    C418="C418",
+    Lena_Raine="Lena Raine",
+    Samuel_Aberg="Samuel Åberg",
+    Aaron_Cherof="Aaron Cherof",
+    Antimo_and_Welles="Antimo & Welles"
+}
 export const musicDiscs = {
     "minecraft:music_disc_13": {
         musicName: "13",

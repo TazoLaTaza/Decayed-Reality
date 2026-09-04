@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, system } from "@minecraft/server";
 import type { Entity, Player } from "@minecraft/server";
@@ -78,8 +79,8 @@ system.beforeEvents.startup.subscribe(event=>{
       mandatoryParameters:[{name:ACTION_ENUM,type:CustomCommandParamType.Enum}],
       optionalParameters:[{name:"value",type:CustomCommandParamType.String},{name:"target",type:CustomCommandParamType.EntitySelector}]
     },(origin,...args)=>{
-      system.run(()=>{try{const result=execute(origin,args[0],args[1],args[2]);if(result.message)reply(origin,result.message)}catch(error){reportCaughtError("commands/stormSystemCommands","const result=execute(origin,args[0],args[1],args[2]);if(result.message)reply(origin,result.message) at source line 80",error);reply(origin,`§cstormsystem failed: ${String((error as {message?:unknown})?.message??error)}`)}});
+      deferNextTick("commands/stormSystemCommands","gameplay",()=>{try{const result=execute(origin,args[0],args[1],args[2]);if(result.message)reply(origin,result.message)}catch(error){reportCaughtError("commands/stormSystemCommands","const result=execute(origin,args[0],args[1],args[2]);if(result.message)reply(origin,result.message) at source line 80",error);reply(origin,`§cstormsystem failed: ${String((error as {message?:unknown})?.message??error)}`)}});
       return success("§7Running stormsystem...");
     });
-  }catch(error){console.warn(`[StormSystem] command registration failed: ${String((error as {message?:unknown})?.message??error)}`)}
+  }catch(error){reportCaughtError("commands/stormSystemCommands","register stormsystem command",error,{level:"error"})}
 });

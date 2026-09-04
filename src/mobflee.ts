@@ -1,7 +1,7 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "./core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
-import { system, world } from "@minecraft/server";
+import { scheduleInterval } from "./core/Scheduler.js";
+import { system } from "@minecraft/server";
+import type { Entity, VectorXZ } from "@minecraft/server";
 
 import { cache } from "./clusters/cache.js";
 
@@ -24,19 +24,20 @@ const FLYING_MOBS = new Set(["minecraft:phantom", "minecraft:bat", "minecraft:al
 const IMMUNE_MOBS = new Set(["minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir", "minecraft:happy_ghast", "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"]);
 const NON_SOLID = new Set(["minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:grass", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:snow_layer", "minecraft:carpet", "minecraft:dandelion", "minecraft:poppy", "minecraft:red_flower", "minecraft:yellow_flower"]);
 
-const fleeNoise = new Map();
-const lastDir = new Map();
-let cachedThreats = [];
+interface Threat{entityRef:Entity;type:"dragon"|"wither";variant:number;baseRadius:number;radiusScale:number;}
+const fleeNoise=new Map<string,VectorXZ>();
+const lastDir=new Map<string,VectorXZ>();
+let cachedThreats:Threat[]=[];
 let lastCacheTick = -1;
 let lastCleanupTick = -1;
 //round robin
 let threatIndex = 0;
 
-const isValid = e => { try { return !!e?.isValid; } catch(error){reportCaughtError("mobflee","return !!e?.isValid; at source line 33",error); return false; } };
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const isValid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("mobflee","validate entity reference",error);return false}};
+const clamp=(value:number,min:number,max:number):number=>value<min?min:value>max?max:value;
 
 // Use centralized cache instead of own getEntities calls
-function refreshThreatCaches() {
+function refreshThreatCaches():void {
   cachedThreats = [];
   try {
     for (const d of (cache.dragons || [])) {
@@ -55,13 +56,13 @@ function refreshThreatCaches() {
   } catch(error){reportCaughtError("mobflee","for (const w of (cache.commandedWithers || [])) { if (!isValid(w)) continue; const variant = w.getComponent(\"minecraft:mark_variant\")?.value at source line 53",error);}
 }
 
-function cleanupMaps() {
+function cleanupMaps():void {
   // Simple size-based cleanup — no entity queries needed
   if (fleeNoise.size > 200) fleeNoise.clear();
   if (lastDir.size > 200) lastDir.clear();
 }
 
-function processThreat(threat, tick) {
+function processThreat(threat:Threat,tick:number):void {
   if (!isValid(threat.entityRef)) return;
   const threatLoc = threat.entityRef.location;
   const threatRadius = threat.baseRadius + (threat.variant * threat.radiusScale);
@@ -71,7 +72,7 @@ function processThreat(threat, tick) {
   const fleeDistance = threat.type === "dragon" ? (baseFlee + threat.variant * 2) * 3 : baseFlee + threat.variant * 0.5;
   const fleeDistanceSq = fleeDistance * fleeDistance;
 
-  let nearbyMobs = [];
+  let nearbyMobs:Entity[]=[];
   const dim = threat.entityRef.dimension;
   try { nearbyMobs = dim.getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius }); } catch(error){reportCaughtError("mobflee","nearbyMobs = dim.getEntities({ families: [\"mob\"], location: threatLoc, maxDistance: threatRadius }); at source line 74",error); return; }
 

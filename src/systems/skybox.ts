@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { Player, system, world } from "@minecraft/server";
@@ -300,7 +301,7 @@ const pulseAmbientSky=(player:Player,mode:SkyboxMode|undefined,alpha:number,stor
       :dimension.spawnEntity(DARK_SKY_ENTITY,pos,{spawnEvent:DARK_SKY_EVENT});
   }catch(error){reportCaughtError("systems/skybox","ambient=stormDistance>SKY_AMBIENT_DISTANCE ?dimension.spawnEntity(SKY_AMBIENT_ENTITY,pos) :dimension.spawnEntity(DARK_SKY_ENTITY,pos,{spawnE at source line 300",error);return}
 
-  system.runTimeout(()=>{
+  deferTimeout("systems/skybox","gameplay",()=>{
     if(!valid(ambient))return;
     try{ambient.remove()}catch(error){reportCaughtError("systems/skybox","ambient.remove() at source line 304",error);try{ambient.triggerEvent("despawn")}catch(error){reportCaughtError("systems/skybox","ambient.triggerEvent(\"despawn\") at source line 304",error);}}
   },AMBIENT_LIFETIME);
@@ -392,7 +393,7 @@ scheduleInterval("systems/skybox","visual",()=>{
   for(const player of cache.players??[]){
     if(!valid(player))continue;
     alive.add(player.id);
-    try{updatePlayer(player,night)}catch(error){if(DEBUG)console.warn(`[Decayed Skybox] update failed for ${player.name}: ${String(error)}`)}
+    try{updatePlayer(player,night)}catch(error){reportCaughtError("systems/skybox",`update player ${player.name} skybox`,error,{level:DEBUG?"error":"warn",cooldownTicks:100})}
   }
   for(const id of [...fogState.keys()])if(!alive.has(id))fogState.delete(id);
   for(const id of [...skyboxModeState.keys()])if(!alive.has(id))skyboxModeState.delete(id);

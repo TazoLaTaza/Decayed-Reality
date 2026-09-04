@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EquipmentSlot, EntityEquippableComponent, GameMode, system, ItemStack, BlockInventoryComponent } from '@minecraft/server';
@@ -104,7 +105,7 @@ export class jukeboxManager {
             const discdata = musicDiscs[item.typeId];
             if (!discdata)
                 return;
-            if (player.getGameMode() != GameMode.creative)
+            if(player.getGameMode()!==GameMode.Creative)
                 mainhand.setItem();
             this.playDisc(block, dimension, discdata, item.typeId);
         }
@@ -232,7 +233,7 @@ export class jukeboxManager {
                 return;
             }
         }, 10);
-        system.runTimeout(() => {
+        deferTimeout("jukebox/jukeboxManager","gameplay",() => {
             if (canceled)
                 return;
             let newBlock = undefined;
@@ -336,7 +337,7 @@ export class jukeboxManager {
                 catch(error){reportCaughtError("jukebox/jukeboxManager","dimension.spawnParticle(\"minecraft:note_particle\", { x: center.x, y: center.y + 0.6, z: center.z }); at source line 334",error); }
             }
             let randomtick = randomWholeNum(10, 20);
-            system.runTimeout(() => {
+            deferTimeout("jukebox/jukeboxManager","gameplay",() => {
                 tick();
             }, randomtick);
         }

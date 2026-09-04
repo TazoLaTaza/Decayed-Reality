@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world, BlockPermutation } from "@minecraft/server";
@@ -212,7 +213,7 @@ const dashEvt=v=>v==="front"?"decayed:storm_dash_front":v==="left"?"decayed:stor
 const dashAnim=t=>t==="forward"?"animation.wither_admin.glide_forward":t==="left"?"animation.wither_admin.glide_left":t==="right"?"animation.wither_admin.glide_right":"";
 const setDash=(w,prop,v)=>{if(!w?.isValid)return;try{w.setProperty(prop,v);return;}catch(error){reportCaughtError("systems/WitherCombat","w.setProperty(prop,v);return; at source line 211",error);}try{w.triggerEvent(dashEvt(v));}catch(error){reportCaughtError("systems/WitherCombat","w.triggerEvent(dashEvt(v)); at source line 211",error);}};
 const hasComp=(w,comp)=>{try{return !!w.getComponent(comp);}catch(error){reportCaughtError("systems/WitherCombat","return !!w.getComponent(comp); at source line 212",error);return false;}};
-const playDashAnim=(w,type)=>{if(!w?.isValid) return;const anim=dashAnim(type);if(!anim) return;const cmd=`playanimation @s ${anim}`;try{w.runCommandAsync?.(cmd)?.catch(()=>{});}catch(error){reportCaughtError("systems/WitherCombat","w.runCommandAsync?.(cmd)?.catch(()=>{}); at source line 213",error);try{w.runCommand?.(cmd)}catch(error){reportCaughtError("systems/WitherCombat","w.runCommand?.(cmd) at source line 213",error);}}};
+const playDashAnim=(w,type)=>{if(!w?.isValid)return;const anim=dashAnim(type);if(!anim)return;const cmd=`playanimation @s ${anim}`;try{w.runCommand(cmd)}catch(error){reportCaughtError("systems/WitherCombat","play dash animation",error)}};
 
 function pickDashType(w,c){
   if(!w?.isValid)return null;
@@ -438,7 +439,7 @@ world.beforeEvents.explosion.subscribe(({ source })=>{
   const bx=Math.floor(loc.x),by=Math.floor(loc.y),bz=Math.floor(loc.z);
   const cmd=`fill ${bx-r} ${by-r} ${bz-r} ${bx+r} ${by+r} ${bz+r} ${fire} replace ${c.fire.replace}`;
 
-  system.run(()=>{try{
+  deferNextTick("systems/WitherCombat","gameplay",()=>{try{
     if(!perm) throw 0;
     for(let x=bx-r;x<=bx+r;x++)for(let y=by-r;y<=by+r;y++)for(let z=bz-r;z<=bz+r;z++){
       const b=dim.getBlock({x,y,z});

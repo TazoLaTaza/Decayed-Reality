@@ -1,4 +1,3 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "../core/diagnostics.js";
 import { ADMIN, commandGroup, floatParam } from "./common.js";
 import { fail, getClusters, ok, removeEntity, sourcePlayer } from "../systems/commandHelpers.js";
@@ -20,6 +19,7 @@ export default commandGroup({
         const n = Math.max(1, Math.min(64, Math.floor(Number(ctx.args.count || 1))));
         let made = 0;
         const base = p?.location ?? ctx.origin?.sourceEntity?.location;
+        if(!base)return fail("§cCluster command needs an entity location.");
         for (let i = 0; i < n; i++) {
           try {
             dim.spawnEntity("decayed:cluster", { x: base.x + (Math.random() - 0.5) * 6, y: base.y + 2 + Math.random() * 4, z: base.z + (Math.random() - 0.5) * 6 });

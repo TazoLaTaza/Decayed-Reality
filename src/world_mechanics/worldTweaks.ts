@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
@@ -103,6 +104,7 @@ const refreshLocalCache=():void=>{
   }
 
   const dimension=getOverworld();
+  if(!dimension){localCache.clusters=[];localCache.stormHeads=[];localCache.targets=[];localCache.commandVisuals=[];localCache.items=[];return}
   const needsBuild=enabled("build_target.enabled",true);
   localCache.clusters=needsBuild?[...(cache.shakingClusters??[])]:[];
   localCache.stormHeads=needsBuild?[...(cache.stormHeads??[])]:[];
@@ -116,6 +118,7 @@ const refreshLocalCache=():void=>{
 const cleanupCommandBlockVisuals=():void=>{
   if(!enabled("enabled",true)||!enabled("command_block_visuals.enabled",true))return;
   const dimension=getOverworld();
+  if(!dimension)return;
   for(const visual of localCache.commandVisuals){
     if(!valid(visual))continue;
     const block=getBlockSafe(dimension,floorPosition(visual.location));
@@ -128,6 +131,7 @@ const cleanupCommandBlockVisuals=():void=>{
 const tickBuildTargets=():void=>{
   if(!enabled("enabled",true)||!enabled("build_target.enabled",true))return;
   const dimension=getOverworld(),clusters=localCache.clusters;
+  if(!dimension)return;
   const needsTarget=clusters.some(cluster=>valid(cluster)&&hasItemAnywhere(cluster,BUILD_ITEMS));
 
   if(needsTarget&&!localCache.targets.length){
@@ -176,6 +180,7 @@ const hasCompleteBeaconPyramid=(dimension:Dimension,beaconPosition:Vector3):bool
 const tickPoweredBeacons=():void=>{
   if(!enabled("enabled",true)||!enabled("powered_beacon.enabled",true))return;
   const dimension=getOverworld();
+  if(!dimension)return;
   for(const itemEntity of localCache.items){
     if(!valid(itemEntity))continue;
     let typeId="";
@@ -190,7 +195,7 @@ const tickPoweredBeacons=():void=>{
     try{
       if(!dimension.getEntities({type:"decayed:powered_beacon",location:spawnPosition,maxDistance:2}).length)
         dimension.spawnEntity("decayed:powered_beacon",spawnPosition);
-    }catch(error){console.warn(`[PoweredBeacon] ${String(error)}`)}
+    }catch(error){reportCaughtError("world_mechanics/worldTweaks","spawn powered beacon",error,{level:"error",cooldownTicks:100})}
   }
 };
 
@@ -291,7 +296,7 @@ const replaceJukeboxItems=():void=>{
 
 world.afterEvents.entitySpawn.subscribe(({entity})=>{
   if(!enabled("enabled",true)||!enabled("flesh_deposit_impulse.enabled",true)||entity.typeId!=="decayed:flesh_deposit")return;
-  system.run(()=>launchFleshDeposit(entity));
+  deferNextTick("world_mechanics/worldTweaks","gameplay",()=>launchFleshDeposit(entity));
 });
 
 world.afterEvents.playerPlaceBlock.subscribe(({block,dimension})=>{
@@ -308,7 +313,7 @@ world.afterEvents.explosion.subscribe(event=>{
   }catch(error){reportCaughtError("world_mechanics/worldTweaks","for(const block of event.getImpactedBlocks())if(PISTON_TYPES.has(block.typeId))unindexPiston(event.dimension,block.location); at source line 307",error);}
 });
 
-system.run(()=>{
+deferNextTick("world_mechanics/worldTweaks","gameplay",()=>{
   refreshLocalCache();
   if(!enabled("enabled",true)||!enabled("jukebox_replace.enabled",true))return;
   try{if(world.getDynamicProperty("jukeboxes")===undefined)world.setDynamicProperty("jukeboxes",JSON.stringify({}))}catch(error){reportCaughtError("world_mechanics/worldTweaks","if(world.getDynamicProperty(\"jukeboxes\")===undefined)world.setDynamicProperty(\"jukeboxes\",JSON.stringify({})) at source line 313",error);}

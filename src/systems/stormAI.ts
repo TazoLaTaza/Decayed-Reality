@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -495,7 +496,7 @@ const beginSideGlide=(dimension:Dimension,side:"lefty"|"righty"):void=>{
   if(wither)try{dimension.playSound("block.cluster_consume",wither.location,{volume:1,pitch:0.9})}catch(error){reportCaughtError("systems/stormAI","dimension.playSound(\"block.cluster_consume\",wither.location,{volume:1,pitch:0.9}) at source line 494",error);}
   else runCommandSafe(dimension,"execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]");
 
-  system.runTimeout(()=>{
+  deferTimeout("systems/stormAI","gameplay",()=>{
     runCommandSafe(dimension,`tag @e[tag=${side}] remove ${side}`);
     runCommandSafe(dimension,"tag @e[tag=target] remove target");
   },26);

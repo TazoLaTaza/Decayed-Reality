@@ -1,11 +1,12 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "../core/diagnostics.js";
 import { ADMIN, commandGroup, entityParam, enumParam, floatParam } from "./common.js";
 import { fail, ok, selectStorms } from "../systems/commandHelpers.js";
 import { StormAI } from "../systems/stormAI.js";
 
-const MODES = ["aggressive", "defensive", "siege", "passive"];
-const ACTION_ID = { aggressive: 0, defensive: 1, siege: 2, passive: 1 };
+const MODES=["aggressive","defensive","siege","passive"] as const;
+type StormMode=typeof MODES[number];
+const ACTION_ID:Record<StormMode,number>={aggressive:0,defensive:1,siege:2,passive:1};
+const isStormMode=(value:string):value is StormMode=>(MODES as readonly string[]).includes(value);
 
 export default commandGroup({
   group: "stormai",
@@ -38,8 +39,8 @@ export default commandGroup({
       run(ctx) {
         const mode = String(ctx.args.mode ?? "").trim().toLowerCase();
         const target = String(ctx.args.target ?? "nearest").trim().toLowerCase();
-        if (!MODES.includes(mode)) return fail("§cMode must be aggressive, defensive, siege, or passive.");
-        const storms = selectStorms(ctx.origin, target || "nearest", ctx.args.entity);
+        if(!isStormMode(mode))return fail("§cMode must be aggressive, defensive, siege, or passive.");
+        const storms=selectStorms(ctx.origin,target||"nearest",ctx.args.entity as never);
         if (!storms.length) return fail("§cNo valid storm found.");
         let n = 0;
         for (const s of storms) try { s.setDynamicProperty("q_last_action", ACTION_ID[mode]); n++; } catch(error){reportCaughtError("commands/stormAICommands","s.setDynamicProperty(\"q_last_action\", ACTION_ID[mode]); n++; at source line 43",error);}

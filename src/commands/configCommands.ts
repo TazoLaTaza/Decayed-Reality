@@ -1,16 +1,15 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "../core/diagnostics.js";
 import { ADMIN, commandGroup, stringParam } from "./common.js";
 import { Config } from "../customComponents/config.js";
 
-function formatValue(value) {
+function formatValue(value:unknown):string {
   if (value === undefined) return "undefined";
   if (typeof value === "string") return JSON.stringify(value);
   if (typeof value === "number" || typeof value === "boolean") return String(value);
   try { return JSON.stringify(value); } catch(error){reportCaughtError("commands/configCommands","return JSON.stringify(value); at source line 8",error); return String(value); }
 }
 
-function parseValue(raw, current) {
+function parseValue(raw:unknown,current:unknown):unknown {
   const text = String(raw ?? "").trim();
   if (typeof current === "boolean") return /^(1|true|on|yes)$/i.test(text);
   if (typeof current === "number") {

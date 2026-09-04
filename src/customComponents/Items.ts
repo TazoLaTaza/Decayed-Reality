@@ -1,6 +1,7 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { system, world, BlockTypes } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { reportCaughtError } from "../core/diagnostics.js";
 //wtf am i looking at - Persom
 world.afterEvents.itemStartUseOn.subscribe(event => {
     const item = event.itemStack;
@@ -16,9 +17,12 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
         if (!targetBlock)
             return;
         // Step 1: Set the new block type
-        targetBlock.setType(BlockTypes.get("decayed:crafting_table_items"));
+        const upgradedType=BlockTypes.get("decayed:crafting_table_items");
+        if(!upgradedType){reportCaughtError("customComponents/Items","resolve decayed:crafting_table_items",new Error("custom block type is not registered"),{level:"error"});return}
+        targetBlock.setType(upgradedType);
         // Step 2: Get the new block and its default permutation
         const updatedBlock = dimension.getBlock(location);
+        if(!updatedBlock)return;
         const permutation = updatedBlock.permutation;
         // Step 3: Apply the old facing direction
         if (facing !== undefined) {
@@ -161,7 +165,7 @@ world.afterEvents.itemUse.subscribe(event => {
     // Remove the target entity
     target.remove();
     // Run visual/audio effects shortly after
-    system.runTimeout(() => {
+    deferTimeout("customComponents/Items","gameplay",() => {
         player.runCommand("playsound block.command_block.disappear @a[r=15]");
         player.runCommand("camera @a[r=15] fade time 0 0.5 1 color 255 255 255");
     });
@@ -172,13 +176,11 @@ world.afterEvents.itemStartUseOn.subscribe(eventData => {
     const item = eventData.itemStack;
     const blockPos = block.location; // Get the block"s location
     const dimension = block.dimension;
-    eventData.cancel = true;
     if (!block || !item) {
         return;
     }
     // Check if the item used is Flint and Steel AND the block is a Gold Block
     if (item.typeId === "decayed:command_block" && block.typeId === "minecraft:tnt") {
-        eventData.cancel = true;
         player.runCommand("playsound block.command_block_resonates @a[r=32]");
         player.runCommand("camera @a[r=30] fade time 0 0.5 1 color 255 255 255");
         // Remove the block (replace it with air)
@@ -188,7 +190,7 @@ world.afterEvents.itemStartUseOn.subscribe(eventData => {
 world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
     if (!initialSpawn)
         return;
-    system.runTimeout(() => {
+    deferTimeout("customComponents/Items","gameplay",() => {
         console.info("Items.js LOADED SUCCESSULLY");
     }, 60);
 });

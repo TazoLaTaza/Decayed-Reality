@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
   import { system } from "@minecraft/server";
@@ -296,7 +297,7 @@ function scheduleDisable(st) {
     try {
       clearScheduledRun(prev);
     } catch(error){reportCaughtError("systems/tentacleattacks","clearScheduledRun(prev); at source line 296",error);}
-  const h = system.runTimeout(() => {
+  const h = deferTimeout("systems/tentacleattacks","gameplay",() => {
     try {
       if (st?.isValid) {
         let success = false;

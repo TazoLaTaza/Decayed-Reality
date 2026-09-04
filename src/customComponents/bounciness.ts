@@ -1,7 +1,7 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
+import type { BlockCustomComponent } from "@minecraft/server";
 
 const NO_FALL_TAG = "nakerdev:bounciness.noFallDamage";
 const BOUNCY_TAG = "nakerdev:bouncy";
@@ -9,20 +9,22 @@ const PROP = "nakerdev:bounciness_multiplier";
 const PLAYER_INTERVAL = 20;
 const RAY_CHECK_EVERY = 3;
 
-const bouncinessComponent = {
-  onEntityFallOn: ({ entity, block, fallDistance }) => {
-    const tags = block.permutation.getTags();
-    let b = -1, reduction = 2, limit;
+const bouncinessComponent:BlockCustomComponent={
+  onEntityFallOn:({entity,block,fallDistance})=>{
+    if(!entity)return;
+    const tags=block.permutation.getTags();
+    let b=-1,reduction=2,limit:number|undefined;
     for (const tag of tags) {
       if (tag.startsWith("nakerdev:bounciness_")) b = Number(tag.split("_")[1]);
       else if (tag.startsWith("nakerdev:bounciness.reduction_")) reduction = Number(tag.split("_")[1]);
       else if (tag.startsWith("nakerdev:bounciness.impulseLimit_")) limit = Number(tag.split("_")[1]);
     }
     if (b < 0 || entity.isSneaking) return;
-    const multiplier = entity.getDynamicProperty(PROP) ?? 1;
+    const storedMultiplier=entity.getDynamicProperty(PROP);
+    const multiplier=typeof storedMultiplier==="number"&&Number.isFinite(storedMultiplier)&&storedMultiplier>0?storedMultiplier:1;
     const dist = limit !== undefined ? Math.min(limit, fallDistance) : fallDistance;
     const vertical = (dist * b) / multiplier / 12;
-    try { entity.applyKnockback(0, 0, 0, vertical); } catch(error){reportCaughtError("customComponents/bounciness","entity.applyKnockback(0, 0, 0, vertical); at source line 23",error);}
+    try{entity.applyKnockback({x:0,z:0},vertical)}catch(error){reportCaughtError("customComponents/bounciness","apply bounce knockback",error)}
     try { entity.setDynamicProperty(PROP, fallDistance < 2 ? 1 : multiplier * reduction); } catch(error){reportCaughtError("customComponents/bounciness","entity.setDynamicProperty(PROP, fallDistance < 2 ? 1 : multiplier * reduction); at source line 24",error);}
   }
 };
@@ -41,7 +43,7 @@ scheduleInterval("customComponents/bounciness","gameplay",() => {
 
     let below;
     try { below = dim.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z }); } catch(error){reportCaughtError("customComponents/bounciness","below = dim.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z }); at source line 41",error); below = null; }
-    if (below?.isSolid && !below.permutation.hasTag(BOUNCY_TAG)) {
+    if(below&&!below.isAir&&!below.isLiquid&&!below.permutation.hasTag(BOUNCY_TAG)){
       try { player.setDynamicProperty(PROP, 1); } catch(error){reportCaughtError("customComponents/bounciness","player.setDynamicProperty(PROP, 1); at source line 43",error);}
     }
 

@@ -1,4 +1,3 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 /* Remove comments if you prefer
  * For your block to work, add the "isFallingBlock" tag to the block's JSON file
  * and then add it to this list. example >>> "tag:isFallingBlock": {} <<<

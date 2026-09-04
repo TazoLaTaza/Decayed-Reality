@@ -1,3 +1,4 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -74,7 +75,7 @@ const beginDeathDissolve=(entity:Entity):void=>{
 
   for(let value=start+1;value<=MAX_VALUE;value++){
     const delay=(value-start-1)*STEP_INTERVAL;
-    system.runTimeout(()=>{
+    deferTimeout("systems/vortexDissolve","gameplay",()=>{
       if(valid(entity))setValue(entity,value);
       if(value===MAX_VALUE)deathDissolving.delete(entity);
     },delay);

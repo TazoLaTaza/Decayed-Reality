@@ -1,8 +1,8 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { scheduleInterval } from "../core/Scheduler.js";
 // systems/formidibomb.js
-import { system, world, GameMode, BlockPermutation } from "@minecraft/server";
+import { system, GameMode, BlockPermutation } from "@minecraft/server";
+import type { Block, Container, ItemStack, Player, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 import { cache } from "../clusters/cache.js";
 
@@ -10,7 +10,8 @@ const FORMIDIBOMB_ID = "decayed:formidibomb";
 const PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
 const EXPLOSION_ENTITY_ID = "decayed:formidi_explosion";
 
-let AIR_PERM; system.run(() => { AIR_PERM = BlockPermutation.resolve("minecraft:air"); });
+let airPermutationCache:BlockPermutation|undefined;
+const airPermutation=():BlockPermutation=>airPermutationCache??=BlockPermutation.resolve("minecraft:air");
 
 // Default values (only used if config is not set)
 const DEF={
@@ -24,7 +25,7 @@ const DEF={
 };
 
 // ---------------- durability helper ----------------
-function itemDurabilityDecrease(itemStack, player, decreaseAmount = 1) {
+function itemDurabilityDecrease(itemStack:ItemStack,player:Player,decreaseAmount=1):ItemStack|null {
   try {
     const enchantComp = itemStack.getComponent("enchantable");
     const unbreakingLvl = enchantComp?.getEnchantment("unbreaking")?.level ?? 0;
@@ -49,7 +50,7 @@ function itemDurabilityDecrease(itemStack, player, decreaseAmount = 1) {
 }
 
 // ---------------- inventory helpers ----------------
-function getInvContainer(player) {
+function getInvContainer(player:Player):Container|null {
   try {
     return player.getComponent("inventory")?.container ?? null;
   } catch(error){reportCaughtError("systems/formidibomb","return player.getComponent(\"inventory\")?.container ?? null; at source line 53",error);
@@ -57,7 +58,8 @@ function getInvContainer(player) {
   }
 }
 
-function findNearestCraftingTable(player, radius, yRange) {
+interface CraftingTableMatch{block:Block;location:Vector3;}
+function findNearestCraftingTable(player:Player,radius:number,yRange:number):CraftingTableMatch|null {
   const dim = player.dimension;
   if (!dim) return null;
 
@@ -66,7 +68,7 @@ function findNearestCraftingTable(player, radius, yRange) {
   const baseY = Math.floor(base.y);
   const baseZ = Math.floor(base.z);
 
-  let best = null;
+  let best:CraftingTableMatch|null=null;
   let bestDistSq = Infinity;
 
   for (let dx = -radius; dx <= radius; dx++) {
@@ -89,15 +91,10 @@ function findNearestCraftingTable(player, radius, yRange) {
   return best;
 }
 
-function isSurvivalMode(gm) {
-  // Works with enum OR string
-  return (
-    gm === GameMode.survival ||
-    gm === GameMode.Survival ||   // just in case your runtime exposes this
-    gm === "survival"
-  );
+function isSurvivalMode(gm:GameMode|undefined):boolean {
+  return gm===GameMode.Survival;
 }
-function handlePlayerFormidibomb(player) {
+function handlePlayerFormidibomb(player:Player):void {
   const dim = player.dimension;
   if (!dim) return;
 
@@ -109,7 +106,7 @@ function handlePlayerFormidibomb(player) {
   const nonSurvivalExplosionOnBreak = Config.get("formidibomb.non_survival.spawn_explosion_on_break", DEF.nonSurvivalExplosionOnBreak) !== false;
   const nonSurvivalDurabilityPerCheck = Math.max(0, Math.floor(Config.get("formidibomb.non_survival.durability_per_check", DEF.nonSurvivalDurabilityPerCheck)));
 
-  let gm;
+  let gm:GameMode|undefined;
   try { gm = player.getGameMode(); } catch(error){reportCaughtError("systems/formidibomb","gm = player.getGameMode(); at source line 111",error); gm = undefined; }
 
   const container = getInvContainer(player);
@@ -159,7 +156,7 @@ if (survival) {
 
   // Remove crafting table ONLY if we found one and removal is enabled
   if (tableBlock && survivalRemoveTable) {
-    try { tableBlock.setPermutation(AIR_PERM); } catch(error){reportCaughtError("systems/formidibomb","tableBlock.setPermutation(AIR_PERM); at source line 160",error);}
+    try{tableBlock.setPermutation(airPermutation())}catch(error){reportCaughtError("systems/formidibomb","remove consumed crafting table",error)}
   }
 
   // Consume one item from the stack (safer than deleting the whole slot)
@@ -168,7 +165,7 @@ if (survival) {
     try { container.setItem(i, item); } catch(error){reportCaughtError("systems/formidibomb","container.setItem(i, item); at source line 166",error);}
   } else {
     try { container.setItem(i, undefined); }
-    catch(error){reportCaughtError("systems/formidibomb","container.setItem(i, undefined); at source line 169",error); try { container.setItem(i, null); } catch(error){reportCaughtError("systems/formidibomb","container.setItem(i, null); at source line 169",error);} }
+    catch(error){reportCaughtError("systems/formidibomb","consume final Formidibomb item",error,{level:"error"})}
   }
 
   continue;
@@ -189,7 +186,7 @@ if (survival) {
       }
 
       try { container.setItem(i, undefined); }
-      catch(error){reportCaughtError("systems/formidibomb","container.setItem(i, undefined); at source line 190",error); try { container.setItem(i, null); } catch(error){reportCaughtError("systems/formidibomb","container.setItem(i, null); at source line 190",error);} }
+      catch(error){reportCaughtError("systems/formidibomb","remove broken Formidibomb item",error,{level:"error"})}
     } else {
       try { container.setItem(i, updated); } catch(error){reportCaughtError("systems/formidibomb","container.setItem(i, updated); at source line 192",error);}
     }
