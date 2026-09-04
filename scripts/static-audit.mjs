@@ -11,7 +11,7 @@ const visit=async directory=>{
 };
 await visit(root);
 for(const file of files){
-  const source=await readFile(file,"utf8"),relative=file.slice(root.length+1);
+  const source=await readFile(file,"utf8"),relative=file.slice(root.length+1).replaceAll("\\","/");
   if(/runCommandAsync/.test(source))failures.push(`${relative}: removed runCommandAsync API`);
   if(relative!=="core/Scheduler.ts"&&/system\.run(?:Timeout|Interval)?\s*\(/.test(source))failures.push(`${relative}: untracked system.run* call`);
   if(/\bonPlayerDestroy\s*[:(]/.test(source))failures.push(`${relative}: removed onPlayerDestroy custom-component callback`);
