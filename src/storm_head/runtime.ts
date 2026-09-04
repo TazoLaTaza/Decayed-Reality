@@ -1,8 +1,8 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { registerScheduledTask } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import { tickBeamAvailability } from "./availability.js";
-import { getBeamLockCount, getClusterBeamLockCount, tickBeamController } from "./beamController.js";
+import { getBeamLockCount, getClusterBeamLockCount, tickBeamAcquisition, tickBeamLocks } from "./beamController.js";
 import { tickBeamClusters } from "./beamClusters.js";
 import { DEBUG_CFG } from "./config.js";
 import { tickStormSystemDebug } from "./debug.js";
@@ -14,20 +14,21 @@ let started=false;
 
 const run=(name:string,fn:()=>void):void=>{try{fn()}catch(error){reportCaughtError("storm_head/runtime","fn() at source line 14",error);metrics.lastError=`${name}: ${String((error as {message?:unknown})?.message??error)}`}};
 
-const tick=():void=>{
-  const now=system.currentTick;
-  metrics.lastTick=now;metrics.tickCount++;
-  run("availability",tickBeamAvailability);
-  // Head transforms always resolve before the beam samples origin/direction.
-  run("heads",tickHeadController);
-  run("beam",tickBeamController);
-  run("groundClusters",tickBeamClusters);
-  if(now%DEBUG_CFG.tickInterval===0)run("debug",tickStormSystemDebug);
-  if(now%40===0)run("cleanup",()=>pruneRuntimeState(now));
-  metrics.headCount=currentHeads().length;metrics.sourceCount=collectBeamSources().length;metrics.lockCount=getBeamLockCount();metrics.clusterLockCount=getClusterBeamLockCount();
+const stage=(id:string,lane:"critical"|"gameplay"|"visual"|"background",priority:number,interval:number,fn:()=>void):void=>{
+  registerScheduledTask({id:`storm-head:${id}`,scope:`storm_head/${id}`,lane,priority,interval,run:()=>run(id,fn)});
 };
 
 export const resetStormHeadRuntimeError=():void=>{metrics.lastError=undefined};
 export const startStormHeadRuntime=():void=>{
-  if(started)return;started=true;metrics.startedTick=system.currentTick;scheduleInterval("storm_head/runtime","gameplay",tick,1,75);
+  if(started)return;started=true;metrics.startedTick=system.currentTick;
+  // Movement runs before head transforms. Expensive beam acquisition is isolated so it
+  // cannot starve the Storm's pursuit or the heads' stable physical seats.
+  stage("heads","critical",80,1,()=>{metrics.lastTick=system.currentTick;metrics.tickCount++;tickHeadController();metrics.headCount=currentHeads().length});
+  stage("beam-locks","gameplay",90,1,()=>{tickBeamLocks();metrics.lockCount=getBeamLockCount();metrics.clusterLockCount=getClusterBeamLockCount()});
+  stage("beam-acquire","gameplay",30,2,()=>tickBeamAcquisition(1));
+  stage("availability","background",70,1,tickBeamAvailability);
+  stage("ground-clusters","background",40,1,tickBeamClusters);
+  stage("debug","visual",20,DEBUG_CFG.tickInterval,tickStormSystemDebug);
+  stage("metrics","background",15,10,()=>{metrics.sourceCount=collectBeamSources().length});
+  stage("cleanup","background",10,40,()=>pruneRuntimeState(system.currentTick));
 };

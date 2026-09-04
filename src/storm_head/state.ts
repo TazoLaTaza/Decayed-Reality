@@ -4,7 +4,7 @@ import type { BeamForceMode, HeadMode } from "./config.js";
 
 export type CarrierState={rotation:Vector2;lastAnchor?:Vector3;lastSeen:number};
 export type IdleState={pitch:number;yaw:number;targetPitch:number;targetYaw:number;nextLook:number;a:number;b:number;c:number};
-export type HeadState={entity:Entity;stormId?:string;position:Vector3;rotation:Vector2;idle:IdleState;mode:Exclude<HeadMode,"auto">;lastSeen:number};
+export type HeadState={entity:Entity;stormId?:string;seatIndex?:number;position:Vector3;rotation:Vector2;idle:IdleState;mode:Exclude<HeadMode,"auto">;lastSeen:number};
 export type BeamLock={entity:Entity;source:Entity;beamT:number;capturedTick:number;lastHitTick:number;lastLocation:Vector3;lastSource:Vector3;manualTicks:number;lastFeedbackTick:number};
 export type OutageState={entity:Entity;nextOutage:number;disabledUntil:number;lastSeen:number};
 export type RuntimeMetrics={startedTick:number;lastTick:number;tickCount:number;headCount:number;sourceCount:number;lockCount:number;clusterLockCount:number;lastError?:string};

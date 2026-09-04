@@ -58,7 +58,7 @@ export const BEAM_CFG={
   commandedRadius:5.5,
   commandedEndRadius:5.5,
   releaseRadiusScale:1.35,
-  lockGraceTicks:10,
+  lockGraceTicks:30,
   entitySpeed:0.40,
   entityNearSpeed:0.18,
   entityNearDistance:4,

@@ -8,7 +8,7 @@ import type { HeadMode, SeatSet, StormGroup } from "./config.js";
 import { clamp, distSq, halfLifeAlpha, hash, lerp, lerpAngle, localToWorld, lookRotation, randomInt, wrap180 } from "./math.js";
 import { attackTargets, carrierStates, explicitHeadTargets, headAimTargets, headBindings, headModeOverrides, headStates } from "./state.js";
 import type { HeadState, IdleState } from "./state.js";
-import { anchorFor, canBeamTarget, currentHeads, currentStormBodies, headGroup, isBeamSource, isSeveredPhase, phaseOf, stormGroup, targetPoint } from "./source.js";
+import { anchorFor, canBeamTarget, currentHeads, currentStormBodies, hasTag, headGroup, isBeamSource, isSeveredPhase, phaseOf, stormGroup, targetPoint } from "./source.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/headController","return !!entity?.isValid at source line 12",error);return false}};
 const seatsFor=(phase:string):SeatSet=>phase==="phase5"||phase==="phase5_5"?HEAD_SEATS.hugeDestroyer:phase==="phase_devour"?HEAD_SEATS.devour:isSeveredPhase(phase)?HEAD_SEATS.severed:HEAD_SEATS.destroyer;
@@ -20,7 +20,9 @@ const bindHeads=(heads:Entity[],storms:Entity[]):void=>{
   for(const storm of storms){const group=stormGroup(storm);if(!group)continue;grouped[group].push(storm);byId.set(storm.id,storm)}
   const live=new Set(heads.map(head=>head.id));
   for(const id of [...headBindings.keys()])if(!live.has(id)){headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);headAimTargets.delete(id);attackTargets.delete(id)}
-  for(const head of heads){const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id&&distSq(bound.location,head.location)<=HEAD_CFG.keepDistance**2)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}
+  // Once acquired, a live head belongs to the same carrier until either entity disappears.
+  // Rebinding based on distance made delayed head ticks jump between nearby Storm bodies.
+  for(const head of heads){const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}
 };
 
 const carrierFor=(storm:Entity,anchor:Entity,side:boolean,tick:number):{rotation:Vector2;delta:Vector3}=>{
@@ -68,6 +70,30 @@ const carryPosition=(state:HeadState,delta:Vector3):void=>{state.position.x+=del
 const updatePosition=(state:HeadState,target:Vector3,side:boolean):Vector3=>{const d2=distSq(state.position,target);if(d2>=HEAD_CFG.positionSnapDistance**2){state.position={...target};return state.position}const alpha=halfLifeAlpha(side?HEAD_CFG.positionHalfLifeSide:HEAD_CFG.positionHalfLifeMain);state.position.x=lerp(state.position.x,target.x,alpha);state.position.y=lerp(state.position.y,target.y,alpha);state.position.z=lerp(state.position.z,target.z,alpha);return state.position};
 const seatForMode=(seat:readonly [number,number,number],mode:Exclude<HeadMode,"auto">):readonly [number,number,number]=>{const offset=HEAD_MODE_OFFSET[mode];return[seat[0]+offset[0],seat[1]+offset[1],seat[2]+offset[2]] as const};
 
+type AssignedSeat={head:Entity;seatIndex:number};
+const taggedSeat=(head:Entity):number|undefined=>hasTag(head,"bm1")?0:hasTag(head,"bm2")?1:hasTag(head,"bm3")?2:undefined;
+const stableSeats=(storm:Entity,anchor:Entity,rotation:Vector2,ids:string[],headsById:Map<string,Entity>,seats:SeatSet):AssignedSeat[]=>{
+  const limit=Math.min(HEAD_CFG.maxHeads,seats.length),free=new Set<number>();for(let i=0;i<limit;i++)free.add(i);
+  const assigned:AssignedSeat[]=[],pending:Entity[]=[],heads:Entity[]=[];
+  for(const id of ids.slice().sort()){
+    const head=headsById.get(id);if(valid(head)&&head.dimension.id===storm.dimension.id)heads.push(head);
+  }
+  // bm1/bm2/bm3 are the entity definition's authoritative head identities.
+  for(const head of heads){const index=taggedSeat(head);if(index!==undefined&&free.delete(index))assigned.push({head,seatIndex:index});else pending.push(head)}
+  for(let i=pending.length-1;i>=0;i--){
+    const head=pending[i];
+    const state=headStates.get(head.id),index=state?.stormId===storm.id?state.seatIndex:undefined;
+    if(index!==undefined&&Number.isInteger(index)&&free.delete(index)){assigned.push({head,seatIndex:index});pending.splice(i,1)}
+  }
+  // Existing assignments win. New/rebound heads claim the nearest unoccupied physical seat.
+  while(pending.length&&free.size){
+    let bestHead=0,bestSeat=-1,bestDistance=Infinity;
+    for(let h=0;h<pending.length;h++)for(const seatIndex of free){const point=localToWorld(anchor.location,rotation,seats[seatIndex]),distance=distSq(pending[h].location,point);if(distance<bestDistance||(distance===bestDistance&&(pending[h].id<pending[bestHead].id||(pending[h].id===pending[bestHead].id&&seatIndex<bestSeat)))){bestHead=h;bestSeat=seatIndex;bestDistance=distance}}
+    const [head]=pending.splice(bestHead,1);free.delete(bestSeat);assigned.push({head,seatIndex:bestSeat});
+  }
+  return assigned.sort((a,b)=>a.seatIndex-b.seatIndex);
+};
+
 export const setHeadMode=(head:Entity,mode:HeadMode):void=>{if(valid(head))headModeOverrides.set(head.id,mode)};
 export const setHeadTarget=(head:Entity,target?:Entity):void=>{if(!valid(head))return;if(valid(target))explicitHeadTargets.set(head.id,target);else explicitHeadTargets.delete(head.id)};
 export const clearHeadOverrides=():void=>{headModeOverrides.clear();explicitHeadTargets.clear();headAimTargets.clear()};
@@ -77,12 +103,11 @@ export const tickHeadController=():void=>{
   const headsById=new Map(heads.map(head=>[head.id,head])),byStorm=new Map<string,string[]>(),reserved=new Set<string>();for(const [headId,stormId] of headBindings){if(!headsById.has(headId))continue;const list=byStorm.get(stormId)??[];list.push(headId);byStorm.set(stormId,list)}
   for(const storm of storms){
     const phase=phaseOf(storm),severed=isSeveredPhase(phase),anchor=anchorFor(storm,phase);if(!valid(anchor)||anchor.dimension.id!==storm.dimension.id)continue;
-    const side=stormGroup(storm)!=="main",carrier=carrierFor(storm,anchor,side,tick),ids=(byStorm.get(storm.id)??[]).slice().sort(),seats=seatsFor(phase),count=Math.min(HEAD_CFG.maxHeads,ids.length,seats.length);
-    for(let index=0;index<count;index++){
-      const head=headsById.get(ids[index]);if(!valid(head)||head.dimension.id!==storm.dimension.id)continue;
+    const side=stormGroup(storm)!=="main",carrier=carrierFor(storm,anchor,side,tick),ids=byStorm.get(storm.id)??[],seats=seatsFor(phase),assignments=stableSeats(storm,anchor,carrier.rotation,ids,headsById,seats);
+    for(const {head,seatIndex} of assignments){
       const locked=attackTargets.get(head.id);if(valid(locked))reserved.add(locked.id);else refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
-      const resolved=desiredMode(head,storm),seat=localToWorld(anchor.location,carrier.rotation,seatForMode(seats[index],resolved.mode));let state=headStates.get(head.id);if(!state){state=makeHeadState(head,seat,tick);headStates.set(head.id,state)}
-      state.entity=head;state.stormId=storm.id;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),desired=resolved.target?.point?aimTarget(position,resolved.target.point,carrier.rotation.y,severed):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
+      const resolved=desiredMode(head,storm),seat=localToWorld(anchor.location,carrier.rotation,seatForMode(seats[seatIndex],resolved.mode));let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,seat,tick);headStates.set(head.id,state)}
+      state.entity=head;state.stormId=storm.id;state.seatIndex=seatIndex;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),desired=resolved.target?.point?aimTarget(position,resolved.target.point,carrier.rotation.y,severed):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
       try{head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation})}catch(error){reportCaughtError("storm_head/headController","head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation}) at source line 85",error);}
     }
   }

@@ -11,6 +11,7 @@ import type { BeamSourceData } from "./source.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamController","return !!entity?.isValid at source line 11",error);return false}};
 const setBool=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id as never,value)}catch(error){reportCaughtError("storm_head/beamController","entity.setProperty(id as never,value) at source line 12",error);}};
+let sourceScanCursor=0;
 
 export const beamRadiusAt=(source:BeamSourceData,t:number):number=>{
   const d=clamp(t,0,source.maxDistance);return source.maxDistance<=0?source.radius:source.radius+(source.endRadius-source.radius)*(d/source.maxDistance);
@@ -131,8 +132,9 @@ const refreshHits=(sources:BeamSourceData[]):void=>{
   }
 };
 
-export const tickBeamController=():void=>{
-  const sources=collectBeamSources(),byId=new Map(sources.map(source=>[source.entity.id,source]));attackTargets.clear();refreshHits(sources);
+/** Advances existing locks every tick without performing a radius query per beam source. */
+export const tickBeamLocks=():void=>{
+  const sources=collectBeamSources(),byId=new Map(sources.map(source=>[source.entity.id,source]));attackTargets.clear();
   for(const [id,state] of [...beamLocks]){
     const source=byId.get(state.source.id),entity=state.entity;if(!source||!valid(entity)||entity.dimension.id!==source.entity.dimension.id){releaseLock(id);continue}
     if(system.currentTick-state.lastHitTick>BEAM_CFG.lockGraceTicks){const held=insideBeam(source,entity,BEAM_CFG.releaseRadiusScale);if(!held.inside){releaseLock(id);continue}}
@@ -147,6 +149,17 @@ export const tickBeamController=():void=>{
   }
   for(const [id,until] of escapeCooldowns)if(system.currentTick>=until)escapeCooldowns.delete(id);
 };
+
+/** Scans a bounded number of sources so acquisition cost is distributed across ticks. */
+export const tickBeamAcquisition=(maxSources=1):void=>{
+  const sources=collectBeamSources();if(!sources.length){sourceScanCursor=0;return}
+  const count=Math.min(sources.length,Math.max(1,Math.floor(maxSources)));
+  const selected:BeamSourceData[]=[];for(let i=0;i<count;i++)selected.push(sources[(sourceScanCursor+i)%sources.length]);
+  sourceScanCursor=(sourceScanCursor+count)%sources.length;refreshHits(selected);
+};
+
+/** Compatibility entry point for commands/tests that explicitly request a full controller tick. */
+export const tickBeamController=():void=>{tickBeamAcquisition(Number.MAX_SAFE_INTEGER);tickBeamLocks()};
 
 export const getBeamLockCount=():number=>beamLocks.size;
 export const getClusterBeamLockCount=():number=>{let count=0;for(const state of beamLocks.values())if(state.entity.typeId==="decayed:cluster")count++;return count};
