@@ -68,6 +68,7 @@ export const BEAM_CFG={
   entitySpeed:0.40,
   entityNearSpeed:0.18,
   entityNearDistance:4,
+  entityAbsorbDistance:3.5,
   entityMaxImpulse:0.30,
   entityVelocityDamping:0.72,
   playerSpring:0.0255,

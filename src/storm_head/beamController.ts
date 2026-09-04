@@ -42,9 +42,14 @@ const setLockMetadata=(entity:Entity,source:Entity,locked:boolean):void=>{
 };
 
 const releaseLock=(id:string,cooldown=0):void=>{
-  const state=beamLocks.get(id);if(!state)return;beamLocks.delete(id);setLockMetadata(state.entity,state.source,false);
-  if(state.entity instanceof Player)try{state.entity.runCommand("camerashake stop @s")}catch(error){reportCaughtError("storm_head/beamController","state.entity.runCommand(\"camerashake stop @s\") at source line 42",error);}
-  if(valid(state.entity)&&state.entity.typeId==="decayed:cluster")try{setClusterPullOwner(state.entity,"vortex",undefined)}catch(error){reportCaughtError("storm_head/beamController","setClusterPullOwner(state.entity,\"vortex\",undefined) at source line 43",error);}
+  const state=beamLocks.get(id);if(!state)return;beamLocks.delete(id);
+  // A successful absorption invalidates the entity before the lock is released.
+  // Never touch metadata on that stale handle.
+  if(valid(state.entity)){
+    setLockMetadata(state.entity,state.source,false);
+    if(state.entity instanceof Player)try{state.entity.runCommand("camerashake stop @s")}catch(error){reportCaughtError("storm_head/beamController","stop player beam camerashake",error);}
+    if(state.entity.typeId==="decayed:cluster")try{setClusterPullOwner(state.entity,"vortex",undefined)}catch(error){reportCaughtError("storm_head/beamController","clear released cluster beam owner",error);}
+  }
   if(cooldown>0)escapeCooldowns.set(id,system.currentTick+cooldown);
 };
 
@@ -90,12 +95,17 @@ const applyPlayerPull=(player:Player,state:BeamLock,target:Vector3,sourceDelta:V
   try{player.applyImpulse(impulse)}catch(error){reportCaughtError("storm_head/beamController","player.applyImpulse(impulse) at source line 86",error);}return true;
 };
 
-const applyEntityPull=(entity:Entity,target:Vector3):void=>{
+const applyEntityPull=(entity:Entity,target:Vector3):boolean=>{
   let velocity:Vector3={x:0,y:0,z:0};try{velocity=entity.getVelocity()}catch(error){reportCaughtError("storm_head/beamController","velocity=entity.getVelocity() at source line 90",error);}
-  const error=sub(target,entity.location),length=mag(error);if(length<0.001)return;
+  const error=sub(target,entity.location),length=mag(error);
+  if(length<=BEAM_CFG.entityAbsorbDistance){
+    try{entity.remove();return false}catch(error){reportCaughtError("storm_head/beamController","consume captured non-player entity",error,{cooldownTicks:40,details:{entityId:entity.id,typeId:entity.typeId}});return true}
+  }
+  if(length<0.001)return true;
   const direction=mul(error,1/length),speed=length<=BEAM_CFG.entityNearDistance?BEAM_CFG.entityNearSpeed:BEAM_CFG.entitySpeed;
   const desired=mul(direction,speed),impulse=clampMagnitude({x:desired.x-velocity.x*BEAM_CFG.entityVelocityDamping,y:desired.y-velocity.y*BEAM_CFG.entityVelocityDamping,z:desired.z-velocity.z*BEAM_CFG.entityVelocityDamping},BEAM_CFG.entityMaxImpulse);
   try{entity.applyImpulse(impulse)}catch(error){reportCaughtError("storm_head/beamController","entity.applyImpulse(impulse) at source line 94",error);}
+  return true;
 };
 
 const applyClusterPull=(cluster:Entity,state:BeamLock,source:BeamSourceData):boolean=>{
@@ -149,7 +159,7 @@ export const tickBeamLocks=():void=>{
       let alive=true;
       if(entity instanceof Player)alive=applyPlayerPull(entity,state,source.origin,sourceDelta);
       else if(entity.typeId==="decayed:cluster")alive=applyClusterPull(entity,state,source);
-      else applyEntityPull(entity,source.origin);
+      else alive=applyEntityPull(entity,source.origin);
       if(!alive){if(valid(entity)&&entity.typeId==="decayed:cluster")releaseLock(id,BEAM_CFG.clusterReleaseCooldownTicks);else releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
       rotateCommanded(source.entity,entity);updateAttackTarget(state);state.lastLocation={...current};state.lastSource={...source.origin};
     }catch(error){reportCaughtError("storm_head/beamController","advance beam lock",error,{cooldownTicks:40,details:{entityId:id,sourceId:state.source.id}});releaseLock(id)}
