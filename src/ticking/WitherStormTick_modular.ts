@@ -1,10 +1,10 @@
 import type { Entity } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import { isActiveMainStorm } from "../clusters/clusterUtils";
+import { cache } from "../clusters/cache.js";
+import { isActiveMainStorm } from "../clusters/clusterUtils.js";
 import { StormAI } from "../systems/stormAI.js";
-import { registerTickTask, runtimeLog } from "./TickBus";
-import { getTickingConfig } from "./TickingConfig";
-import { cleanupEvolutionState, consumeClustersForMainStorm, passiveEvolutionTick, syncProceduralEvolutionState, tickDevourDamageVortex } from "./WitherStormTick_evolution";
+import { registerTickTask, runtimeLog } from "./TickBus.js";
+import { getTickingConfig } from "./TickingConfig.js";
+import { cleanupEvolutionState, consumeClustersForMainStorm, passiveEvolutionTick, syncProceduralEvolutionState, tickDevourDamageVortex } from "./WitherStormTick_evolution.js";
 
 let unregister:(()=>void)|undefined;
 const collectMainStorms=():Entity[]=>{
@@ -15,7 +15,7 @@ const collectMainStorms=():Entity[]=>{
 
 export const startMainStormTick=():void=>{
   if(unregister)return;
-  unregister=registerTickTask({id:"main-wither-storm",interval:()=>getTickingConfig().mainInterval,run:({tick})=>{
+  unregister=registerTickTask({id:"main-wither-storm",scope:"MainTick",lane:"critical",priority:100,interval:()=>getTickingConfig().mainInterval,run:({tick})=>{
     for(const storm of cache.mainStormDragons??[])syncProceduralEvolutionState(storm);
     const storms=collectMainStorms(),activeIds=new Set<string>();
     for(const storm of storms){
@@ -30,4 +30,4 @@ export const startMainStormTick=():void=>{
 };
 
 export const stopMainStormTick=():void=>{unregister?.();unregister=undefined};
-export { feedStorm } from "./WitherStormTick_evolution";
+export { feedStorm } from "./WitherStormTick_evolution.js";

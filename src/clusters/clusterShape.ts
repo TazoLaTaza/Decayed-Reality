@@ -1,6 +1,7 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Dimension, Vector3 } from "@minecraft/server";
-import { SPAWN_CONFIG } from "./clusterConfig";
-import { clamp, isChunkError, isValidTerrainBlock } from "./clusterUtils";
+import { SPAWN_CONFIG } from "./clusterConfig.js";
+import { clamp, isChunkError, isValidTerrainBlock } from "./clusterUtils.js";
 
 export type ClusterShapeOffset={x:number;y:number;z:number;d2:number};
 type ShapeProfile={axisX:number;axisY:number;axisZ:number;biasX:number;biasZ:number;surfaceBias:number;compactness:number};
@@ -18,7 +19,7 @@ export const seededRandom=(seed:number):(()=>number)=>()=>{
 
 const key=(x:number,y:number,z:number):string=>`${x}|${y}|${z}`;
 const blockAt=(dimension:Dimension,center:Vector3,offset:Vector3):Block|undefined=>{
-  try{return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z})}catch(error){if(isChunkError(error))return undefined}
+  try{return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z})}catch(error){reportCaughtError("clusters/clusterShape","return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z}) at source line 21",error);if(isChunkError(error))return undefined}
   return undefined;
 };
 

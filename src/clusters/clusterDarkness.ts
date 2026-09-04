@@ -1,10 +1,12 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { Config } from "../customComponents/config";
-import { cache } from "./cache";
-import { getClusterMembers, getClusterPullOwner, isClusterPullable, resolveClusterLeader } from "./clusterData";
-import { validEntity } from "./clusterUtils";
-import { getBeamLoc, isSkin10Dragon } from "../beam_functions/beam_loc";
+import { Config } from "../customComponents/config.js";
+import { cache } from "./cache.js";
+import { getClusterMembers, getClusterPullOwner, isClusterPullable, resolveClusterLeader } from "./clusterData.js";
+import { validEntity } from "./clusterUtils.js";
+import { getBeamLoc, isSkin10Dragon } from "../beam_functions/beam_loc.js";
 
 type DarknessPointConfig={offset:Vector3;scaleXZ:number;scaleY:number;compensation:number};
 type DarknessConfig={distance:number;maxFrame:number;updateInterval:number;epsilon:number;body:[DarknessPointConfig,DarknessPointConfig];commanded:DarknessPointConfig;head:DarknessPointConfig;beam:DarknessPointConfig};
@@ -73,7 +75,7 @@ export const getClusterDarknessConfig=():DarknessConfig=>{
 
 const rotateOffset=(entity:Entity,offset:Vector3):Vector3=>{
   let yaw=0;
-  try{yaw=entity.getRotation().y*Math.PI/180}catch{}
+  try{yaw=entity.getRotation().y*Math.PI/180}catch(error){reportCaughtError("clusters/clusterDarkness","yaw=entity.getRotation().y*Math.PI/180 at source line 77",error);}
   const sin=Math.sin(yaw),cos=Math.cos(yaw),base=entity.location;
   return{
     x:base.x+offset.x*cos-offset.z*sin,
@@ -110,7 +112,7 @@ const collectSources=(config:DarknessConfig):{vortex:Source[];beam:Source[];byId
   for(const entity of cache.beamSources??[]){
     if(!validEntity(entity))continue;
     let location:Vector3;
-    try{location=getBeamLoc(entity)}catch{location=entity.location}
+    try{location=getBeamLoc(entity)}catch(error){reportCaughtError("clusters/clusterDarkness","location=getBeamLoc(entity) at source line 114",error);location=entity.location}
     const source:Source={entity,kind:"beam",points:[buildPoint(entity,config.beam,location)]};
     add(beam,source);
   }
@@ -182,7 +184,7 @@ const tickDarkness=():void=>{
       if(!validEntity(entity)||!isClusterPullable(entity))continue;
       const previous=values.get(entity.id);
       if(previous!==undefined&&Math.abs(previous-value)<config.epsilon)continue;
-      try{entity.setProperty(PROPERTY,value);values.set(entity.id,value)}catch{}
+      try{entity.setProperty(PROPERTY,value);values.set(entity.id,value)}catch(error){reportCaughtError("clusters/clusterDarkness","entity.setProperty(PROPERTY,value);values.set(entity.id,value) at source line 186",error);}
     }
   }
 
@@ -192,5 +194,5 @@ const tickDarkness=():void=>{
 /** Starts the cached cluster-darkness updater once. */
 export const startClusterDarknessSystem=():void=>{
   if(started)return;started=true;
-  system.runInterval(tickDarkness,1);
+  scheduleInterval("clusters/clusterDarkness","visual",tickDarkness,1);
 };

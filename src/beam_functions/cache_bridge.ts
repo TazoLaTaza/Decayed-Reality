@@ -1,4 +1,4 @@
-import { cache as rawCache } from "../clusters/cache";
+import { cache as rawCache } from "../clusters/cache.js";
 import type { Dimension, Entity } from "@minecraft/server";
 
 export type DecayedCache={

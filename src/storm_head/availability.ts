@@ -1,14 +1,15 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
-import { Config } from "../customComponents/config";
-import type { BeamForceMode } from "./config";
-import { OUTAGE_CFG } from "./config";
-import { beamForceModes, outageStates } from "./state";
-import { currentHeads, isSkin10Dragon } from "./source";
-import { randomInt } from "./math";
+import { Config } from "../customComponents/config.js";
+import type { BeamForceMode } from "./config.js";
+import { OUTAGE_CFG } from "./config.js";
+import { beamForceModes, outageStates } from "./state.js";
+import { currentHeads, isSkin10Dragon } from "./source.js";
+import { randomInt } from "./math.js";
 
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
-const setProperty=(entity:Entity,value:boolean):void=>{try{entity.setProperty("decayed:has_beam" as never,value)}catch{}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/availability","return !!entity?.isValid at source line 10",error);return false}};
+const setProperty=(entity:Entity,value:boolean):void=>{try{entity.setProperty("decayed:has_beam" as never,value)}catch(error){reportCaughtError("storm_head/availability","entity.setProperty(\"decayed:has_beam\" as never,value) at source line 11",error);}};
 const numberConfig=(key:string,fallback:number,min:number,max:number):number=>{const raw=Number(Config.get(`beam.headState.${key}`,fallback));return Number.isFinite(raw)?Math.min(max,Math.max(min,raw)):fallback};
 const boolConfig=(key:string,fallback:boolean):boolean=>Config.get(`beam.headState.${key}`,fallback)!==false;
 

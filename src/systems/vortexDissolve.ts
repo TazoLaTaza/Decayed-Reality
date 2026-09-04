@@ -1,3 +1,5 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -9,34 +11,34 @@ const MAX_VALUE=9;
 const STEP_INTERVAL=10; // 0.5 s at 20 TPS; 1 -> 9 completes in about four seconds.
 
 const deathDissolving=new WeakSet<Entity>();
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("systems/vortexDissolve","return !!entity?.isValid at source line 13",error);return false}};
 const clamp=(v:number,min:number,max:number):number=>v<min?min:v>max?max:v;
 
 const healthValue=(entity:Entity):number|undefined=>{
   try{
     const health=entity.getComponent("minecraft:health");
     return typeof health?.currentValue==="number"?health.currentValue:undefined;
-  }catch{return undefined}
+  }catch(error){reportCaughtError("systems/vortexDissolve","const health=entity.getComponent(\"minecraft:health\"); return typeof health?.currentValue===\"number\"?health.currentValue:undefined; at source line 20",error);return undefined}
 };
 
 const componentValue=(entity:Entity,id:"minecraft:skin_id"|"minecraft:variant"):number=>{
-  try{return Number(entity.getComponent(id)?.value??0)}catch{return 0}
+  try{return Number(entity.getComponent(id)?.value??0)}catch(error){reportCaughtError("systems/vortexDissolve","return Number(entity.getComponent(id)?.value??0) at source line 24",error);return 0}
 };
 
 const hasFamily=(entity:Entity,family:string):boolean=>{
-  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}
+  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("systems/vortexDissolve","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 28",error);return false}
 };
 
 const currentValue=(entity:Entity):number=>{
   try{
     const value=entity.getProperty(PROPERTY as never);
     return typeof value==="number"&&Number.isFinite(value)?clamp(Math.round(value),MIN_VALUE,MAX_VALUE):MIN_VALUE;
-  }catch{return MIN_VALUE}
+  }catch(error){reportCaughtError("systems/vortexDissolve","const value=entity.getProperty(PROPERTY as never); return typeof value===\"number\"&&Number.isFinite(value)?clamp(Math.round(value),MIN_VALUE, at source line 35",error);return MIN_VALUE}
 };
 
 const setValue=(entity:Entity,value:number):void=>{
   if(!valid(entity))return;
-  try{entity.setProperty(PROPERTY as never,clamp(Math.round(value),MIN_VALUE,MAX_VALUE) as never)}catch{}
+  try{entity.setProperty(PROPERTY as never,clamp(Math.round(value),MIN_VALUE,MAX_VALUE) as never)}catch(error){reportCaughtError("systems/vortexDissolve","entity.setProperty(PROPERTY as never,clamp(Math.round(value),MIN_VALUE,MAX_VALUE) as never) at source line 40",error);}
 };
 
 /** Only the central rendered Storm body owns the debris vortex. Heads and severed bodies never dissolve it. */
@@ -95,16 +97,16 @@ export const updateVortexDissolve=(storm:Entity):void=>{
 // Health-change fires as the body reaches zero HP, before relying on the later death callback/cache state.
 world.afterEvents.entityHealthChanged.subscribe(({entity,newValue})=>{
   if(newValue>0)return;
-  try{beginDeathDissolve(entity)}catch{}
+  try{beginDeathDissolve(entity)}catch(error){reportCaughtError("systems/vortexDissolve","beginDeathDissolve(entity) at source line 99",error);}
 });
 
 // Keep entityDie as a fallback for kill paths that do not produce a normal health transition.
 world.afterEvents.entityDie.subscribe(({deadEntity})=>{
-  try{beginDeathDissolve(deadEntity)}catch{}
+  try{beginDeathDissolve(deadEntity)}catch(error){reportCaughtError("systems/vortexDissolve","beginDeathDissolve(deadEntity) at source line 104",error);}
 });
 
-system.runInterval(()=>{
+scheduleInterval("systems/vortexDissolve","visual",()=>{
   for(const storm of cache.dragons??[]){
-    try{updateVortexDissolve(storm)}catch{}
+    try{updateVortexDissolve(storm)}catch(error){reportCaughtError("systems/vortexDissolve","updateVortexDissolve(storm) at source line 109",error);}
   }
 },STEP_INTERVAL);

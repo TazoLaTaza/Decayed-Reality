@@ -5,17 +5,11 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
-    "allowJs": true,
-    "checkJs": false,
+    "allowJs": false,
     "skipLibCheck": true,
     "isolatedModules": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": [
-    "src/procedural/**/*.ts",
-    "src/ticking/**/*.ts",
-    "src/systems/destruction.ts",
-    "src/customComponents/guidebook.ts"
-  ]
+  "include": ["src/**/*.ts"]
 }

@@ -1,9 +1,10 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { BlockPermutation, BlockVolume, system } from "@minecraft/server";
 import type { Block, Entity } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import { isActiveMainStorm } from "../clusters/clusterUtils";
+import { cache } from "../clusters/cache.js";
+import { isActiveMainStorm } from "../clusters/clusterUtils.js";
 import { Config } from "../customComponents/config.js";
-import { onStormTrigger, registerTickTask } from "../ticking/TickBus";
+import { onStormTrigger, registerTickTask } from "../ticking/TickBus.js";
 import { StormAI } from "./stormAI.js";
 
 type StormGroup="classic"|"huge"|"devour";
@@ -36,11 +37,11 @@ const getConfig=():DestructionConfig=>{
 
 const buildMask=(radius:number):MaskPoint[]=>{const out:MaskPoint[]=[],r2=radius*radius;for(let x=-radius;x<=radius;x++)for(let z=-radius;z<=radius;z++){const distanceSquared=x*x+z*z;if(!distanceSquared||distanceSquared>r2)continue;out.push({dx:x,dz:z,distanceSquared})}out.sort((a,b)=>a.distanceSquared-b.distanceSquared);return out};
 const ensureMask=(radius:number):void=>{if(radius===maskRadius&&mask.length)return;maskRadius=radius;mask=buildMask(radius)};
-const groupFor=(entity:Entity):StormGroup|undefined=>{let skin=0,variant=0;try{skin=Number(entity.getComponent("minecraft:skin_id")?.value??0);variant=Number(entity.getComponent("minecraft:variant")?.value??0)}catch{}if(skin===1&&variant>=1&&variant<=9)return"classic";if(skin===1&&variant>=10&&variant<=12)return"huge";if(skin===3&&variant>=16&&variant<=22)return"devour";return undefined};
+const groupFor=(entity:Entity):StormGroup|undefined=>{let skin=0,variant=0;try{skin=Number(entity.getComponent("minecraft:skin_id")?.value??0);variant=Number(entity.getComponent("minecraft:variant")?.value??0)}catch(error){reportCaughtError("systems/destruction","skin=Number(entity.getComponent(\"minecraft:skin_id\")?.value??0);variant=Number(entity.getComponent(\"minecraft:variant\")?.value??0) at source line 39",error);}if(skin===1&&variant>=1&&variant<=9)return"classic";if(skin===1&&variant>=10&&variant<=12)return"huge";if(skin===3&&variant>=16&&variant<=22)return"devour";return undefined};
 const excludedTypes=(filters:DestructionConfig["filters"]):string[]=>{const out:string[]=[];if(!filters.eatLiquids)out.push("minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava");if(!filters.eatBedrock)out.push("minecraft:bedrock");if(!filters.eatCmdBlocks)out.push("minecraft:command_block","minecraft:chain_command_block","minecraft:repeating_command_block","decayed:command_block");if(!filters.eatBarrier)out.push("minecraft:barrier");if(!filters.eatStructureBlocks)out.push("minecraft:structure_block","minecraft:structure_void");if(!filters.eatObsidian)out.push("minecraft:obsidian");return out};
 const canEat=(block:Block|undefined,filters:DestructionConfig["filters"]):boolean=>{if(!block)return false;const id=block.typeId;if(id==="minecraft:air")return false;if(!filters.eatLiquids&&(id==="minecraft:water"||id==="minecraft:flowing_water"||id==="minecraft:lava"||id==="minecraft:flowing_lava"))return false;if(!filters.eatBedrock&&id==="minecraft:bedrock")return false;if(!filters.eatCmdBlocks&&(id==="minecraft:command_block"||id==="minecraft:chain_command_block"||id==="minecraft:repeating_command_block"||id==="decayed:command_block"))return false;if(!filters.eatBarrier&&id==="minecraft:barrier")return false;if(!filters.eatStructureBlocks&&(id==="minecraft:structure_block"||id==="minecraft:structure_void"))return false;if(!filters.eatObsidian&&id==="minecraft:obsidian")return false;return true};
-const proceduralScale=(entity:Entity):number=>{const value=proceduralOverrides.get(entity.id);if(value?.enabled)return value.scale;try{const scale=entity.getDynamicProperty("decayed:procedural_destruction_scale");return typeof scale==="number"&&Number.isFinite(scale)?clamp(scale,0.25,8):1}catch{return 1}};
-const proceduralEnabled=(entity:Entity):boolean=>{const value=proceduralOverrides.get(entity.id);if(value)return value.enabled;try{return entity.getDynamicProperty("decayed:procedural_destruction")===true}catch{return false}};
+const proceduralScale=(entity:Entity):number=>{const value=proceduralOverrides.get(entity.id);if(value?.enabled)return value.scale;try{const scale=entity.getDynamicProperty("decayed:procedural_destruction_scale");return typeof scale==="number"&&Number.isFinite(scale)?clamp(scale,0.25,8):1}catch(error){reportCaughtError("systems/destruction","const scale=entity.getDynamicProperty(\"decayed:procedural_destruction_scale\");return typeof scale===\"number\"&&Number.isFinite(scale)?clamp(s at source line 42",error);return 1}};
+const proceduralEnabled=(entity:Entity):boolean=>{const value=proceduralOverrides.get(entity.id);if(value)return value.enabled;try{return entity.getDynamicProperty("decayed:procedural_destruction")===true}catch(error){reportCaughtError("systems/destruction","return entity.getDynamicProperty(\"decayed:procedural_destruction\")===true at source line 43",error);return false}};
 
 const processStorm=(entity:Entity,config:DestructionConfig):void=>{
   if(config.overworldOnly&&entity.dimension.id!=="minecraft:overworld")return;
@@ -52,23 +53,23 @@ const processStorm=(entity:Entity,config:DestructionConfig):void=>{
   if(config.ai.enabled){if(aiAction===2){radius*=config.ai.siege.radiusMult;bites*=config.ai.siege.bitesMult;blob+=config.ai.siege.blobAdd}else if(aiAction===0)bites*=config.ai.aggressive.bitesMult;else if(aiAction===1)bites*=config.ai.defensive.bitesMult;if(config.ai.useStormAI){const alertness=Number(StormAI.alertness??0);if(config.ai.alertnessRadiusScale>0)radius*=1+alertness*config.ai.alertnessRadiusScale;if(config.ai.alertnessBitesScale>0)bites*=1+alertness*config.ai.alertnessBitesScale}}
   radius=clamp(radius*procScale,1,config.maxRadius);bites=Math.max(0,Math.floor(bites*procScale));columnHeight=Math.max(1,Math.floor(columnHeight));depth=Math.max(1,Math.floor(depth));blob=Math.max(0,Math.floor(blob+(procScale>=1.75?1:0)));if(!bites)return;
   const location=entity.location,baseX=Math.floor(location.x),baseZ=Math.floor(location.z),radiusSquared=radius*radius,maxTries=bites*config.attemptsPerBite,exclude=excludedTypes(config.filters);
-  let done=0,tries=0,blockOps=0,air:BlockPermutation;try{air=BlockPermutation.resolve("minecraft:air")}catch{return}
+  let done=0,tries=0,blockOps=0,air:BlockPermutation;try{air=BlockPermutation.resolve("minecraft:air")}catch(error){reportCaughtError("systems/destruction","air=BlockPermutation.resolve(\"minecraft:air\") at source line 55",error);return}
   while(done<bites&&tries<maxTries&&blockOps<80){
     tries++;const point=mask[randomInt(0,mask.length-1)];if(point.distanceSquared>radiusSquared)continue;
     const x=baseX+point.dx,z=baseZ+point.dz,startY=Math.floor(location.y+config.scanStartOffset),minY=Math.max(config.worldMinY,startY-depth);
     for(let y=startY;y>=minY&&blockOps<80;y-=config.scanStep){
-      blockOps++;let hit:Block|undefined;try{hit=entity.dimension.getBlock({x,y,z})}catch{continue}if(!hit||hit.typeId==="minecraft:air")continue;if(!canEat(hit,config.filters))break;
+      blockOps++;let hit:Block|undefined;try{hit=entity.dimension.getBlock({x,y,z})}catch(error){reportCaughtError("systems/destruction","hit=entity.dimension.getBlock({x,y,z}) at source line 60",error);continue}if(!hit||hit.typeId==="minecraft:air")continue;if(!canEat(hit,config.filters))break;
       const amount=randomInt(1,columnHeight);
       if(blob>0){
-        try{entity.dimension.fillBlocks(new BlockVolume({x:x-blob,y:y-amount+1,z:z-blob},{x:x+blob,y,z:z+blob}),air,{blockFilter:{excludeTypes:exclude},ignoreChunkBoundErrors:true})}catch{
-          for(let ox=-blob;ox<=blob;ox++)for(let oz=-blob;oz<=blob;oz++){if(ox*ox+oz*oz>blob*blob||Math.random()<config.blobSkipChance)continue;for(let dy=0;dy>-amount&&blockOps<80;dy--){blockOps++;let target:Block|undefined;try{target=entity.dimension.getBlock({x:x+ox,y:y+dy,z:z+oz})}catch{continue}if(target&&canEat(target,config.filters))try{target.setPermutation(air)}catch{}}}
+        try{entity.dimension.fillBlocks(new BlockVolume({x:x-blob,y:y-amount+1,z:z-blob},{x:x+blob,y,z:z+blob}),air,{blockFilter:{excludeTypes:exclude},ignoreChunkBoundErrors:true})}catch(error){reportCaughtError("systems/destruction","entity.dimension.fillBlocks(new BlockVolume({x:x-blob,y:y-amount+1,z:z-blob},{x:x+blob,y,z:z+blob}),air,{blockFilter:{excludeTypes:exclude}, at source line 63",error);
+          for(let ox=-blob;ox<=blob;ox++)for(let oz=-blob;oz<=blob;oz++){if(ox*ox+oz*oz>blob*blob||Math.random()<config.blobSkipChance)continue;for(let dy=0;dy>-amount&&blockOps<80;dy--){blockOps++;let target:Block|undefined;try{target=entity.dimension.getBlock({x:x+ox,y:y+dy,z:z+oz})}catch(error){reportCaughtError("systems/destruction","target=entity.dimension.getBlock({x:x+ox,y:y+dy,z:z+oz}) at source line 64",error);continue}if(target&&canEat(target,config.filters))try{target.setPermutation(air)}catch(error){reportCaughtError("systems/destruction","target.setPermutation(air) at source line 64",error);}}}
         }
-      }else for(let dy=0;dy>-amount&&blockOps<80;dy--){blockOps++;let target:Block|undefined;try{target=entity.dimension.getBlock({x,y:y+dy,z})}catch{continue}if(target&&canEat(target,config.filters))try{target.setPermutation(air)}catch{}}
-      if(config.particle.enabled&&Math.random()<config.particle.chance)try{entity.dimension.spawnParticle(config.particle.id,{x:x+0.5,y:y+0.5,z:z+0.5})}catch{}
+      }else for(let dy=0;dy>-amount&&blockOps<80;dy--){blockOps++;let target:Block|undefined;try{target=entity.dimension.getBlock({x,y:y+dy,z})}catch(error){reportCaughtError("systems/destruction","target=entity.dimension.getBlock({x,y:y+dy,z}) at source line 66",error);continue}if(target&&canEat(target,config.filters))try{target.setPermutation(air)}catch(error){reportCaughtError("systems/destruction","target.setPermutation(air) at source line 66",error);}}
+      if(config.particle.enabled&&Math.random()<config.particle.chance)try{entity.dimension.spawnParticle(config.particle.id,{x:x+0.5,y:y+0.5,z:z+0.5})}catch(error){reportCaughtError("systems/destruction","entity.dimension.spawnParticle(config.particle.id,{x:x+0.5,y:y+0.5,z:z+0.5}) at source line 67",error);}
       done++;break;
     }
   }
 };
 
 onStormTrigger(event=>{if(event.kind!=="procedural_destruction"&&event.kind!=="procedural_reset")return;if(event.kind==="procedural_reset"){proceduralOverrides.delete(event.storm.id);return}proceduralOverrides.set(event.storm.id,{enabled:event.active,scale:clamp(event.intensity,0.25,8)});if(!event.active)proceduralOverrides.delete(event.storm.id)});
-registerTickTask({id:"storm-destruction",interval:()=>getConfig().tick,run:()=>{const config=getConfig(),active=new Set<string>();for(const entity of cache.dragons??[]){if(!isActiveMainStorm(entity))continue;active.add(entity.id);if(!config.enabled&&!proceduralEnabled(entity))continue;try{processStorm(entity,config)}catch{}}for(const id of [...proceduralOverrides.keys()])if(!active.has(id))proceduralOverrides.delete(id)}});
+registerTickTask({id:"storm-destruction",scope:"Destruction",lane:"gameplay",priority:70,interval:()=>getConfig().tick,run:()=>{const config=getConfig(),active=new Set<string>();for(const entity of cache.dragons??[]){if(!isActiveMainStorm(entity))continue;active.add(entity.id);if(!config.enabled&&!proceduralEnabled(entity))continue;try{processStorm(entity,config)}catch(error){reportCaughtError("systems/destruction","processStorm(entity,config) at source line 74",error);}}for(const id of [...proceduralOverrides.keys()])if(!active.has(id))proceduralOverrides.delete(id)}});

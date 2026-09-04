@@ -1,10 +1,11 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { Player, WeatherType, system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import { isActiveMainStorm } from "../clusters/clusterUtils";
+import { cache } from "../clusters/cache.js";
+import { isActiveMainStorm } from "../clusters/clusterUtils.js";
 import { Config } from "../customComponents/config.js";
 import { sbGet, sbSet } from "../core/world.js";
-import { emitStormTrigger, registerTickTask, runtimeLog } from "../ticking/TickBus";
+import { emitStormTrigger, registerTickTask, runtimeLog } from "../ticking/TickBus.js";
 
 export type ProceduralCommandMode="start"|"reset"|"set"|"add"|"status";
 export type ProceduralConsequence="weather"|"destruction"|"difficulty";
@@ -44,13 +45,13 @@ const numberConfig=(key:string,fallback:number,min:number,max:number):number=>{
   return Number.isFinite(raw)?clamp(raw,min,max):fallback;
 };
 const boolConfig=(key:string,fallback:boolean):boolean=>Config.get(key,fallback)!==false;
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("procedural/ProceduralManager","return !!entity?.isValid at source line 47",error);return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("procedural/ProceduralManager","return entity.hasTag(tag) at source line 48",error);return false}};
 const distanceSquared=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 const safeNumber=(value:unknown,fallback=0):number=>typeof value==="number"&&Number.isFinite(value)?value:fallback;
-const safeProperty=(entity:Entity,key:string,fallback=0):number=>{try{return safeNumber(entity.getProperty(key),fallback)}catch{return fallback}};
-const setProperty=(entity:Entity,key:string,value:number|boolean):void=>{try{entity.setProperty(key,value as never)}catch{}};
-const setDynamic=(entity:Entity,key:string,value:number|boolean|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch{}};
+const safeProperty=(entity:Entity,key:string,fallback=0):number=>{try{return safeNumber(entity.getProperty(key),fallback)}catch(error){reportCaughtError("procedural/ProceduralManager","return safeNumber(entity.getProperty(key),fallback) at source line 51",error);return fallback}};
+const setProperty=(entity:Entity,key:string,value:number|boolean):void=>{try{entity.setProperty(key,value as never)}catch(error){reportCaughtError("procedural/ProceduralManager","entity.setProperty(key,value as never) at source line 52",error);}};
+const setDynamic=(entity:Entity,key:string,value:number|boolean|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch(error){reportCaughtError("procedural/ProceduralManager","entity.setDynamicProperty(key,value) at source line 53",error);}};
 
 export const getProceduralConfig=():ProceduralConfig=>{
   if(configCache&&system.currentTick<configRefreshTick)return configCache;
@@ -99,7 +100,7 @@ const readLevel=(storm:Entity):number=>{
   try{
     const value=storm.getDynamicProperty(LEVEL_DP);
     if(typeof value==="number"&&Number.isFinite(value)&&value>=0)return Math.floor(value);
-  }catch{}
+  }catch(error){reportCaughtError("procedural/ProceduralManager","const value=storm.getDynamicProperty(LEVEL_DP); if(typeof value===\"number\"&&Number.isFinite(value)&&value>=0)return Math.floor(value); at source line 102",error);}
   return Math.max(0,sbGet(storm,O_PP));
 };
 
@@ -146,7 +147,7 @@ const runtimeActive=(storm:Entity):boolean=>isActiveMainStorm(storm)&&hasTag(sto
 
 export const getProceduralState=(storm:Entity):ProceduralState=>{
   const cfg=getProceduralConfig(),level=readLevel(storm);
-  let propertyActive=false;try{propertyActive=storm.getProperty("decayed:proc_active")===true}catch{}
+  let propertyActive=false;try{propertyActive=storm.getProperty("decayed:proc_active")===true}catch(error){reportCaughtError("procedural/ProceduralManager","propertyActive=storm.getProperty(\"decayed:proc_active\")===true at source line 149",error);}
   return{level,tier:tierFor(level,cfg.tierBase),pressure:pressureFor(level,cfg.tierBase),scaleX:safeProperty(storm,"decayed:proc_scale_x"),scaleY:safeProperty(storm,"decayed:proc_scale_y"),scaleZ:safeProperty(storm,"decayed:proc_scale_z"),active:runtimeActive(storm)&&propertyActive};
 };
 
@@ -248,11 +249,11 @@ const applyDifficulty=(storm:Entity,level:number,pressure:number,cfg:ProceduralC
   state.nextDifficulty=tick+cfg.difficulty.refresh;
   const amplifier=clamp(Math.floor(localPressure),0,cfg.difficulty.maxAmplifier);
   let mobs:Entity[]=[];
-  try{mobs=storm.dimension.getEntities({families:["monster"],excludeFamilies:["wither_storm","main_wither_storm"],location:storm.location,maxDistance:cfg.difficulty.radius,closest:cfg.difficulty.maxEntities})}catch{return}
+  try{mobs=storm.dimension.getEntities({families:["monster"],excludeFamilies:["wither_storm","main_wither_storm"],location:storm.location,maxDistance:cfg.difficulty.radius,closest:cfg.difficulty.maxEntities})}catch(error){reportCaughtError("procedural/ProceduralManager","mobs=storm.dimension.getEntities({families:[\"monster\"],excludeFamilies:[\"wither_storm\",\"main_wither_storm\"],location:storm.location,maxDista at source line 251",error);return}
   for(const mob of mobs){
     if(!valid(mob))continue;
-    try{mob.addEffect("strength",cfg.difficulty.effectTicks,{amplifier,showParticles:false})}catch{}
-    if(amplifier>0)try{mob.addEffect("resistance",cfg.difficulty.effectTicks,{amplifier:Math.min(2,amplifier-1),showParticles:false})}catch{}
+    try{mob.addEffect("strength",cfg.difficulty.effectTicks,{amplifier,showParticles:false})}catch(error){reportCaughtError("procedural/ProceduralManager","mob.addEffect(\"strength\",cfg.difficulty.effectTicks,{amplifier,showParticles:false}) at source line 254",error);}
+    if(amplifier>0)try{mob.addEffect("resistance",cfg.difficulty.effectTicks,{amplifier:Math.min(2,amplifier-1),showParticles:false})}catch(error){reportCaughtError("procedural/ProceduralManager","mob.addEffect(\"resistance\",cfg.difficulty.effectTicks,{amplifier:Math.min(2,amplifier-1),showParticles:false}) at source line 255",error);}
   }
 };
 
@@ -262,7 +263,7 @@ const applyEnvironment=(storm:Entity,level:number,pressure:number,cfg:Procedural
   const chance=clamp(cfg.environment.rumbleChance*(1+pressure*0.15),0,0.8);
   for(const player of playersNear(storm,cfg.environment.radius)){
     if(Math.random()>chance)continue;
-    try{player.playSound("ambient.world.rumble",{volume:clamp(0.08+pressure*0.025,0.08,0.35),pitch:clamp(0.75-pressure*0.025,0.45,0.75)})}catch{}
+    try{player.playSound("ambient.world.rumble",{volume:clamp(0.08+pressure*0.025,0.08,0.35),pitch:clamp(0.75-pressure*0.025,0.45,0.75)})}catch(error){reportCaughtError("procedural/ProceduralManager","player.playSound(\"ambient.world.rumble\",{volume:clamp(0.08+pressure*0.025,0.08,0.35),pitch:clamp(0.75-pressure*0.025,0.45,0.75)}) at source line 265",error);}
   }
 };
 
@@ -300,7 +301,7 @@ const findStormNear=(player:Player,maxDistance=9999):Entity|undefined=>{
   return best;
 };
 
-const tell=(player:Player,text:string):void=>{try{player.sendMessage(text)}catch{}};
+const tell=(player:Player,text:string):void=>{try{player.sendMessage(text)}catch(error){reportCaughtError("procedural/ProceduralManager","player.sendMessage(text) at source line 303",error);}};
 const executeCommand=(player:Player,command:ProceduralCommand):void=>{
   const storm=findStormNear(player);
   if(!storm){tell(player,"§cNo Wither Storm found nearby.");return}
@@ -323,7 +324,7 @@ const startScriptEvents=():void=>{
 export const startProceduralManager=():void=>{
   startScriptEvents();
   if(unregisterTick)return;
-  unregisterTick=registerTickTask({id:"procedural-manager",interval:()=>getProceduralConfig().tickInterval,run:({tick})=>{
+  unregisterTick=registerTickTask({id:"procedural-manager",scope:"Procedural",lane:"gameplay",priority:80,interval:()=>getProceduralConfig().tickInterval,run:({tick})=>{
     const present=new Set<string>();
     for(const storm of cache.mainStormDragons??[]){if(!valid(storm))continue;present.add(storm.id);tickProceduralStorm(storm,tick)}
     for(const id of [...consequenceStates.keys()])if(!present.has(id))consequenceStates.delete(id);

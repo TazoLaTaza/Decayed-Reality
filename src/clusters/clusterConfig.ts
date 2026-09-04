@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import { Config } from "../customComponents/config";
+import { Config } from "../customComponents/config.js";
 
 export const CLUSTER_ENTITY_TYPE="decayed:cluster" as const;
 export const CLUSTER_LIKE_TYPES=["minecraft:slime","minecraft:magma_cube"] as const;

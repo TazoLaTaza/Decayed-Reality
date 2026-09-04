@@ -1,6 +1,6 @@
 import type { Entity } from "@minecraft/server";
-import { OUTAGE_CFG } from "../storm_head/config";
-import { getBeamForceMode, setBeamForceMode, tickBeamAvailability } from "../storm_head/availability";
+import { OUTAGE_CFG } from "../storm_head/config.js";
+import { getBeamForceMode, setBeamForceMode, tickBeamAvailability } from "../storm_head/availability.js";
 
 export const STORM_HEAD_BEAM_DEFAULTS=OUTAGE_CFG;
 export const setStormHeadBeamEnabled=(entity:Entity,value:boolean):void=>setBeamForceMode(entity,value?"on":"off");

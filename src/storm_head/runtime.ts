@@ -1,16 +1,18 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
-import { tickBeamAvailability } from "./availability";
-import { getBeamLockCount, getClusterBeamLockCount, tickBeamController } from "./beamController";
-import { tickBeamClusters } from "./beamClusters";
-import { DEBUG_CFG } from "./config";
-import { tickStormSystemDebug } from "./debug";
-import { tickHeadController } from "./headController";
-import { metrics, pruneRuntimeState } from "./state";
-import { collectBeamSources, currentHeads } from "./source";
+import { tickBeamAvailability } from "./availability.js";
+import { getBeamLockCount, getClusterBeamLockCount, tickBeamController } from "./beamController.js";
+import { tickBeamClusters } from "./beamClusters.js";
+import { DEBUG_CFG } from "./config.js";
+import { tickStormSystemDebug } from "./debug.js";
+import { tickHeadController } from "./headController.js";
+import { metrics, pruneRuntimeState } from "./state.js";
+import { collectBeamSources, currentHeads } from "./source.js";
 
 let started=false;
 
-const run=(name:string,fn:()=>void):void=>{try{fn()}catch(error){metrics.lastError=`${name}: ${String((error as {message?:unknown})?.message??error)}`}};
+const run=(name:string,fn:()=>void):void=>{try{fn()}catch(error){reportCaughtError("storm_head/runtime","fn() at source line 14",error);metrics.lastError=`${name}: ${String((error as {message?:unknown})?.message??error)}`}};
 
 const tick=():void=>{
   const now=system.currentTick;
@@ -27,5 +29,5 @@ const tick=():void=>{
 
 export const resetStormHeadRuntimeError=():void=>{metrics.lastError=undefined};
 export const startStormHeadRuntime=():void=>{
-  if(started)return;started=true;metrics.startedTick=system.currentTick;system.runInterval(tick,1);
+  if(started)return;started=true;metrics.startedTick=system.currentTick;scheduleInterval("storm_head/runtime","visual",tick,1);
 };

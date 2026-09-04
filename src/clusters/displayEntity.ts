@@ -1,26 +1,27 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
-import { CLUSTER_ENTITY_TYPE, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig";
-import { primeClusterState } from "./clusterData";
-import { setStoredBlockData } from "./blockConversion";
+import { CLUSTER_ENTITY_TYPE, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig.js";
+import { primeClusterState } from "./clusterData.js";
+import { setStoredBlockData } from "./blockConversion.js";
 
 export type BlockStateData=Record<string,boolean|number|string>;
 
-const valid=(entity:Entity):boolean=>{try{return entity.isValid}catch{return false}};
+const valid=(entity:Entity):boolean=>{try{return entity.isValid}catch(error){reportCaughtError("clusters/displayEntity","return entity.isValid at source line 9",error);return false}};
 
 const equipBlock=(entity:Entity,typeId:string,itemStack?:ItemStack):void=>{
   let stack=itemStack;
-  if(!stack)try{stack=new ItemStack(typeId)}catch{}
+  if(!stack)try{stack=new ItemStack(typeId)}catch(error){reportCaughtError("clusters/displayEntity","stack=new ItemStack(typeId) at source line 13",error);}
   if(stack)try{
     const equippable=entity.getComponent("minecraft:equippable");
     if(equippable?.setEquipment(EquipmentSlot.Mainhand,stack))return;
-  }catch{}
-  system.run(()=>{try{if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`)}catch{}});
+  }catch(error){reportCaughtError("clusters/displayEntity","const equippable=entity.getComponent(\"minecraft:equippable\"); if(equippable?.setEquipment(EquipmentSlot.Mainhand,stack))return; at source line 17",error);}
+  system.run(()=>{try{if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`)}catch(error){reportCaughtError("clusters/displayEntity","if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`) at source line 18",error);}});
 };
 
 const configureVisual=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:BlockStateData):Entity=>{
-  try{if(!entity.hasTag(CLUSTER_TAGS.managed))entity.addTag(CLUSTER_TAGS.managed)}catch{}
-  try{entity.setProperty(CLUSTER_PROPERTIES.pullable,false)}catch{}
+  try{if(!entity.hasTag(CLUSTER_TAGS.managed))entity.addTag(CLUSTER_TAGS.managed)}catch(error){reportCaughtError("clusters/displayEntity","if(!entity.hasTag(CLUSTER_TAGS.managed))entity.addTag(CLUSTER_TAGS.managed) at source line 22",error);}
+  try{entity.setProperty(CLUSTER_PROPERTIES.pullable,false)}catch(error){reportCaughtError("clusters/displayEntity","entity.setProperty(CLUSTER_PROPERTIES.pullable,false) at source line 23",error);}
   setStoredBlockData(entity,typeId,states);
   equipBlock(entity,typeId,itemStack);
   return entity;
@@ -35,7 +36,7 @@ export const configureDisplayEntity=(entity:Entity,typeId:string,itemStack?:Item
 /** Creates a cluster-rendered block that is never enrolled into cluster pull/fall/restoration mechanics. */
 export const configureDisplayOnlyEntity=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:BlockStateData):Entity=>{
   configureVisual(entity,typeId,itemStack,states);
-  try{if(!entity.hasTag(CLUSTER_TAGS.displayOnly))entity.addTag(CLUSTER_TAGS.displayOnly)}catch{}
+  try{if(!entity.hasTag(CLUSTER_TAGS.displayOnly))entity.addTag(CLUSTER_TAGS.displayOnly)}catch(error){reportCaughtError("clusters/displayEntity","if(!entity.hasTag(CLUSTER_TAGS.displayOnly))entity.addTag(CLUSTER_TAGS.displayOnly) at source line 38",error);}
   return entity;
 };
 
@@ -53,11 +54,11 @@ export const claimBlockForEntity=(entity:Entity,block:Block):boolean=>{
   if(!valid(entity)||!block?.isValid)return false;
   const typeId=block.typeId;
   let states:BlockStateData|undefined,itemStack:ItemStack|undefined;
-  try{states=block.permutation.getAllStates() as BlockStateData}catch{}
-  try{itemStack=block.permutation.getItemStack(1)}catch{}
+  try{states=block.permutation.getAllStates() as BlockStateData}catch(error){reportCaughtError("clusters/displayEntity","states=block.permutation.getAllStates() as BlockStateData at source line 56",error);}
+  try{itemStack=block.permutation.getItemStack(1)}catch(error){reportCaughtError("clusters/displayEntity","itemStack=block.permutation.getItemStack(1) at source line 57",error);}
   configureDisplayEntity(entity,typeId,itemStack,states);
-  try{block.setType("minecraft:air");return true}catch{
-    try{entity.remove()}catch{}
+  try{block.setType("minecraft:air");return true}catch(error){reportCaughtError("clusters/displayEntity","block.setType(\"minecraft:air\");return true at source line 59",error);
+    try{entity.remove()}catch(error){reportCaughtError("clusters/displayEntity","entity.remove() at source line 60",error);}
     return false;
   }
 };
@@ -65,6 +66,6 @@ export const claimBlockForEntity=(entity:Entity,block:Block):boolean=>{
 export const createClusterFromBlock=(block:Block,location:Vector3={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5}):Entity|undefined=>{
   if(!block?.isValid)return undefined;
   let entity:Entity;
-  try{entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location)}catch{return undefined}
+  try{entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location)}catch(error){reportCaughtError("clusters/displayEntity","entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location) at source line 68",error);return undefined}
   return claimBlockForEntity(entity,block)?entity:undefined;
 };

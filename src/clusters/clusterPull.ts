@@ -1,12 +1,14 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { cache } from "./cache";
+import { cache } from "./cache.js";
 import {
   CLUSTER_DYNAMIC,
   CLUSTER_ENTITY_TYPE,
   LIFECYCLE_CONFIG,
   getClusterPullConfig,
-} from "./clusterConfig";
+} from "./clusterConfig.js";
 import {
   clamp,
   getComponentValue,
@@ -18,7 +20,7 @@ import {
   normalize,
   normalizeCommandedStage,
   validEntity,
-} from "./clusterUtils";
+} from "./clusterUtils.js";
 import {
   consumeClusterGroup,
   getClusterMembers,
@@ -26,7 +28,7 @@ import {
   markClusterPulled,
   resolveClusterLeader,
   setClusterPullOwner,
-} from "./clusterData";
+} from "./clusterData.js";
 
 type SourceData = {
   entity: Entity;
@@ -68,14 +70,14 @@ let started = false,
 const hasTag = (entity: Entity, tag: string): boolean => {
   try {
     return entity.hasTag(tag);
-  } catch {
+  } catch(error){reportCaughtError("clusters/clusterPull","return entity.hasTag(tag); at source line 72",error);
     return false;
   }
 };
 const velocityOf = (entity: Entity): Vector3 => {
   try {
     return entity.getVelocity();
-  } catch {
+  } catch(error){reportCaughtError("clusters/clusterPull","return entity.getVelocity(); at source line 79",error);
     return { x: 0, y: 0, z: 0 };
   }
 };
@@ -163,7 +165,7 @@ const sourceFor = (
   let sourceId: unknown;
   try {
     sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId);
-  } catch {}
+  } catch(error){reportCaughtError("clusters/clusterPull","sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 167",error);}
   const linked = typeof sourceId === "string" ? byId.get(sourceId) : undefined;
   return linked?.dimensionId === entity.dimension.id
     ? linked
@@ -177,7 +179,7 @@ const ensureVortexOwner = (entity: Entity, source: SourceData): void => {
   try {
     mode = entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);
     sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId);
-  } catch {}
+  } catch(error){reportCaughtError("clusters/clusterPull","mode = entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode); sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 181",error);}
   if (mode !== "vortex" || sourceId !== source.id)
     setClusterPullOwner(entity, "vortex", source.id);
 };
@@ -267,7 +269,7 @@ const groupBlocked = (
         includePassableBlocks: false,
       });
       if (hit?.block && isSolidBlock(hit.block)) return true;
-    } catch {}
+    } catch(error){reportCaughtError("clusters/clusterPull","const hit = leader.dimension.getBlockFromRay(origin, direction, { maxDistance: distance, includeLiquidBlocks: false, includePassableBlocks:  at source line 271",error);}
   }
   return false;
 };
@@ -444,7 +446,7 @@ const applyImpulse = (
   );
   try {
     entity.applyImpulse(impulse);
-  } catch {}
+  } catch(error){reportCaughtError("clusters/clusterPull","entity.applyImpulse(impulse); at source line 448",error);}
   if (entity.typeId === CLUSTER_ENTITY_TYPE) markClusterPulled(entity);
 };
 
@@ -645,7 +647,7 @@ const applyPull = (
   ) {
     try {
       entity.remove();
-    } catch {}
+    } catch(error){reportCaughtError("clusters/clusterPull","entity.remove(); at source line 649",error);}
     return undefined;
   }
   if (
@@ -704,7 +706,7 @@ const updateVisuals = (
             memberPhase * 57.2958) %
           360,
       });
-    } catch {}
+    } catch(error){reportCaughtError("clusters/clusterPull","const memberPhase = phase + index * 0.73; members[index].entity.setRotation({ x: Math.sin(memberPhase * 0.7) * config.rotationTilt, y: (tick at source line 708",error);}
 };
 
 /** Collects unique pullable leaders so glued groups are simulated exactly once. */
@@ -773,5 +775,5 @@ const tickVortex = (): void => {
 export const startClusterPullSystem = (): void => {
   if (started) return;
   started = true;
-  system.runInterval(tickVortex, 1);
+  scheduleInterval("clusters/clusterPull","visual",tickVortex, 1);
 };

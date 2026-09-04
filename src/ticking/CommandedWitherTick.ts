@@ -1,12 +1,13 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { GameMode, Player, system } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData";
+import { cache } from "../clusters/cache.js";
+import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData.js";
 import { StormAI } from "../systems/stormAI.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner } from "../systems/stormMotionOwnership.js";
 import { sbGet, sbSet } from "../core/world.js";
-import { registerTickTask, runtimeLog } from "./TickBus";
-import { getTickingConfig } from "./TickingConfig";
+import { registerTickTask, runtimeLog } from "./TickBus.js";
+import { getTickingConfig } from "./TickingConfig.js";
 
 export type CommandedStage=readonly [limit:number,event:string];
 type StageQueueItem={limit:number;event:string};
@@ -23,16 +24,16 @@ const DESTROYER_LIMIT=STAGES[STAGES.length-1][0],DESTROYER_EVENT=STAGES[STAGES.l
 const mismatch=new Map<string,number>(),stageQueues=new Map<string,StageQueueState>(),targetCache=new Map<string,TargetCacheRecord>();
 let unregister:(()=>void)|undefined;
 
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("ticking/CommandedWitherTick","return !!entity?.isValid at source line 26",error);return false}};
 const clamp=(value:number,min:number,max:number):number=>Math.max(min,Math.min(max,value));
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 const yawTo=(a:Vector3,b:Vector3):number=>Math.atan2(-(b.x-a.x),b.z-a.z)*180/Math.PI;
 const yawDiff=(target:number,current:number):number=>((target-current+540)%360)-180;
 const stepYaw=(current:number,target:number,step:number):number=>{const difference=yawDiff(target,current);return(current+(Math.abs(difference)<step?difference:Math.sign(difference)*step)+360)%360};
-const markOnly=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:mark_variant")?.value??0)}catch{return 0}};
-const markVariant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:mark_variant")?.value??entity.getComponent("minecraft:variant")?.value??0)}catch{return 0}};
-const spectator=(player:Player):boolean=>{try{return player.getGameMode()===GameMode.Spectator}catch{return false}};
-const fireEvent=(entity:Entity,event:string):void=>{try{entity.triggerEvent(event);return}catch{}try{entity.runCommand(`event entity @s ${event}`)}catch{}};
+const markOnly=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:mark_variant")?.value??0)}catch(error){reportCaughtError("ticking/CommandedWitherTick","return Number(entity.getComponent(\"minecraft:mark_variant\")?.value??0) at source line 32",error);return 0}};
+const markVariant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:mark_variant")?.value??entity.getComponent("minecraft:variant")?.value??0)}catch(error){reportCaughtError("ticking/CommandedWitherTick","return Number(entity.getComponent(\"minecraft:mark_variant\")?.value??entity.getComponent(\"minecraft:variant\")?.value??0) at source line 33",error);return 0}};
+const spectator=(player:Player):boolean=>{try{return player.getGameMode()===GameMode.Spectator}catch(error){reportCaughtError("ticking/CommandedWitherTick","return player.getGameMode()===GameMode.Spectator at source line 34",error);return false}};
+const fireEvent=(entity:Entity,event:string):void=>{try{entity.triggerEvent(event);return}catch(error){reportCaughtError("ticking/CommandedWitherTick","entity.triggerEvent(event);return at source line 35",error);}try{entity.runCommand(`event entity @s ${event}`)}catch(error){reportCaughtError("ticking/CommandedWitherTick","entity.runCommand(`event entity @s ${event}`) at source line 35",error);}};
 
 const lastEventFromGrowth=(growth:number):string|undefined=>{let last:string|undefined;for(const [limit,event] of STAGES){if(growth>=limit)last=event;else break}return last};
 const maxLimitForEvent=(event:string):number=>{let best=0;for(const [limit,id] of STAGES)if(id===event&&limit>best)best=limit;return best};
@@ -82,7 +83,7 @@ const queueFromPoints=(wither:Entity):void=>{
 export const feedCommandedWither=(wither:Entity,points=1):void=>{
   const amount=Math.max(1,Math.floor(points)),previous=sbGet(wither,O_PTS),next=previous+amount;
   sbSet(wither,O_PTS,next);
-  if(previous<DESTROYER_LIMIT&&next>=DESTROYER_LIMIT)try{wither.dimension.spawnEntity("decayed:wither_storm",wither.location)}catch{}
+  if(previous<DESTROYER_LIMIT&&next>=DESTROYER_LIMIT)try{wither.dimension.spawnEntity("decayed:wither_storm",wither.location)}catch(error){reportCaughtError("ticking/CommandedWitherTick","wither.dimension.spawnEntity(\"decayed:wither_storm\",wither.location) at source line 85",error);}
   queueFromPoints(wither);
 };
 
@@ -111,13 +112,13 @@ const absorbClusters=(wither:Entity):void=>{
 };
 
 const playerHasAmulet=(player:Player):boolean=>{
-  try{const container=player.getComponent("minecraft:inventory")?.container;if(!container)return false;for(let i=0;i<container.size;i++)if(container.getItem(i)?.typeId===CFG.amuletId)return true}catch{}
+  try{const container=player.getComponent("minecraft:inventory")?.container;if(!container)return false;for(let i=0;i<container.size;i++)if(container.getItem(i)?.typeId===CFG.amuletId)return true}catch(error){reportCaughtError("ticking/CommandedWitherTick","const container=player.getComponent(\"minecraft:inventory\")?.container;if(!container)return false;for(let i=0;i<container.size;i++)if(contain at source line 114",error);}
   return false;
 };
 const isAmuletEntity=(entity:Entity):boolean=>{
   if(!valid(entity))return false;
-  try{if(entity.getComponent("minecraft:item")?.itemStack?.typeId===CFG.amuletId)return true}catch{}
-  try{if(entity.nameTag?.trim()==="Amulet")return true}catch{}
+  try{if(entity.getComponent("minecraft:item")?.itemStack?.typeId===CFG.amuletId)return true}catch(error){reportCaughtError("ticking/CommandedWitherTick","if(entity.getComponent(\"minecraft:item\")?.itemStack?.typeId===CFG.amuletId)return true at source line 119",error);}
+  try{if(entity.nameTag?.trim()==="Amulet")return true}catch(error){reportCaughtError("ticking/CommandedWitherTick","if(entity.nameTag?.trim()===\"Amulet\")return true at source line 120",error);}
   return false;
 };
 const nearestPlayer=(wither:Entity):TargetInfo|null=>{
@@ -138,7 +139,7 @@ const findTarget=(wither:Entity):TargetInfo|null=>{
   }
   if(!best){
     let items:Entity[]=[];
-    try{items=wither.dimension.getEntities({type:"minecraft:item",location:wither.location,maxDistance:CFG.itemScanDistance})}catch{}
+    try{items=wither.dimension.getEntities({type:"minecraft:item",location:wither.location,maxDistance:CFG.itemScanDistance})}catch(error){reportCaughtError("ticking/CommandedWitherTick","items=wither.dimension.getEntities({type:\"minecraft:item\",location:wither.location,maxDistance:CFG.itemScanDistance}) at source line 141",error);}
     for(const item of items){if(!isAmuletEntity(item))continue;const distanceSquared=distSq(wither.location,item.location);if(!best||distanceSquared<best.distanceSquared)best={entity:item,distanceSquared}}
   }
   return best??nearestPlayer(wither);
@@ -154,10 +155,10 @@ const moveV1=(wither:Entity):void=>{
   const target=info.entity,from=wither.location,to=target.location,rotation=wither.getRotation(),dx=to.x-from.x,dz=to.z-from.z,distanceXZ=Math.hypot(dx,dz);
   if(distanceXZ<0.01)return;
   const yaw=stepYaw(rotation.y,yawTo(from,to),clamp(CFG.turn*getTickingConfig().commandedInterval*45,4,28)),dy=to.y+CFG.hoverY-from.y,moveY=clamp(dy*0.05,-0.35,0.35);
-  if(distanceXZ<=CFG.stopDistance){try{wither.teleport({x:from.x,y:from.y+clamp(dy*0.03,-0.18,0.18),z:from.z},{rotation:{x:rotation.x,y:yaw},keepVelocity:false,checkForBlocks:false})}catch{}return}
+  if(distanceXZ<=CFG.stopDistance){try{wither.teleport({x:from.x,y:from.y+clamp(dy*0.03,-0.18,0.18),z:from.z},{rotation:{x:rotation.x,y:yaw},keepVelocity:false,checkForBlocks:false})}catch(error){reportCaughtError("ticking/CommandedWitherTick","wither.teleport({x:from.x,y:from.y+clamp(dy*0.03,-0.18,0.18),z:from.z},{rotation:{x:rotation.x,y:yaw},keepVelocity:false,checkForBlocks:fals at source line 157",error);}return}
   const inv=1/(distanceXZ||1),vx=dx*inv,vz=dz*inv;
   let speed=CFG.move*getTickingConfig().commandedInterval*clamp((distanceXZ-CFG.stopDistance)/28,0.2,1);speed=Math.min(speed,Math.max(0,distanceXZ-CFG.stopDistance));
-  try{wither.teleport({x:from.x+vx*speed,y:from.y+moveY,z:from.z+vz*speed},{rotation:{x:rotation.x,y:yaw},keepVelocity:false,checkForBlocks:false})}catch{}
+  try{wither.teleport({x:from.x+vx*speed,y:from.y+moveY,z:from.z+vz*speed},{rotation:{x:rotation.x,y:yaw},keepVelocity:false,checkForBlocks:false})}catch(error){reportCaughtError("ticking/CommandedWitherTick","wither.teleport({x:from.x+vx*speed,y:from.y+moveY,z:from.z+vz*speed},{rotation:{x:rotation.x,y:yaw},keepVelocity:false,checkForBlocks:false} at source line 160",error);}
 };
 
 const cleanup=(active:Set<string>):void=>{
@@ -168,7 +169,7 @@ const cleanup=(active:Set<string>):void=>{
 
 export const startCommandedWitherTick=():void=>{
   if(unregister)return;
-  unregister=registerTickTask({id:"commanded-wither",interval:()=>getTickingConfig().commandedInterval,run:()=>{
+  unregister=registerTickTask({id:"commanded-wither",scope:"CommandedTick",lane:"critical",priority:90,interval:()=>getTickingConfig().commandedInterval,run:()=>{
     const active=new Set<string>();
     for(const wither of cache.commandedWithers??[]){
       if(!valid(wither))continue;

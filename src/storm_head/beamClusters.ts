@@ -1,18 +1,19 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Block, Entity } from "@minecraft/server";
-import { LIFECYCLE_CONFIG, SPAWN_CONFIG } from "../clusters/clusterConfig";
-import { registerGluedChild, setClusterPullOwner } from "../clusters/clusterData";
-import { createClusterFromBlock } from "../clusters/displayEntity";
-import { createTerrainClusterShape } from "../clusters/clusterShape";
-import { GROUND_BEAM_CFG } from "./config";
-import { captureBeamLock } from "./beamController";
-import { collectBeamSources } from "./source";
-import type { BeamSourceData } from "./source";
+import { LIFECYCLE_CONFIG, SPAWN_CONFIG } from "../clusters/clusterConfig.js";
+import { registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
+import { createClusterFromBlock } from "../clusters/displayEntity.js";
+import { createTerrainClusterShape } from "../clusters/clusterShape.js";
+import { GROUND_BEAM_CFG } from "./config.js";
+import { captureBeamLock } from "./beamController.js";
+import { collectBeamSources } from "./source.js";
+import type { BeamSourceData } from "./source.js";
 
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
 const ignored=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:structure_void","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern","minecraft:vines","minecraft:weeping_vines","minecraft:twisting_vines","minecraft:cave_vines","minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid","minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip","minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower","minecraft:lily_of_the_valley","minecraft:wither_rose","minecraft:sugar_cane","minecraft:bamboo","minecraft:kelp","minecraft:seagrass"]);
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamClusters","return !!entity?.isValid at source line 15",error);return false}};
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
 const solid=(block:Block|undefined):block is Block=>!!block&&!block.isAir&&!block.isLiquid&&!ignored.has(block.typeId);
 const clusterBudget=():number=>Math.max(1,Math.round(GROUND_BEAM_CFG.baseClusters*GROUND_BEAM_CFG.outputMultiplier));
@@ -25,7 +26,7 @@ const offsets=():{x:number;z:number}[]=>{
 };
 
 const findSurface=(source:BeamSourceData,x:number,z:number,startY:number):Block|undefined=>{
-  for(let y=startY+GROUND_BEAM_CFG.surfaceScan;y>=startY-GROUND_BEAM_CFG.surfaceScan;y--)try{const block=source.entity.dimension.getBlock({x,y,z});if(solid(block))return block}catch{}
+  for(let y=startY+GROUND_BEAM_CFG.surfaceScan;y>=startY-GROUND_BEAM_CFG.surfaceScan;y--)try{const block=source.entity.dimension.getBlock({x,y,z});if(solid(block))return block}catch(error){reportCaughtError("storm_head/beamClusters","const block=source.entity.dimension.getBlock({x,y,z});if(solid(block))return block at source line 28",error);}
   return undefined;
 };
 
@@ -36,8 +37,8 @@ const captureWhenActive=(cluster:Entity,source:Entity,attempt=0):void=>{
 };
 
 const decorate=(cluster:Entity,source:Entity):void=>{
-  for(const tag of ["beam_ground_cluster","beam","sm","non_absorb"])try{if(!cluster.hasTag(tag))cluster.addTag(tag)}catch{}
-  try{cluster.setDynamicProperty("headId",source.id);cluster.setDynamicProperty("headAbsorbId",source.id)}catch{}
+  for(const tag of ["beam_ground_cluster","beam","sm","non_absorb"])try{if(!cluster.hasTag(tag))cluster.addTag(tag)}catch(error){reportCaughtError("storm_head/beamClusters","if(!cluster.hasTag(tag))cluster.addTag(tag) at source line 39",error);}
+  try{cluster.setDynamicProperty("headId",source.id);cluster.setDynamicProperty("headAbsorbId",source.id)}catch(error){reportCaughtError("storm_head/beamClusters","cluster.setDynamicProperty(\"headId\",source.id);cluster.setDynamicProperty(\"headAbsorbId\",source.id) at source line 40",error);}
 };
 
 /** Creates either one canonical cluster or a rigid glued group rooted at one beam-owned leader. */
@@ -49,7 +50,7 @@ const spawnCluster=(source:BeamSourceData,block:Block):Entity|undefined=>{
   if(!shape.length)return undefined;
   let leader:Entity|undefined,root:{x:number;y:number;z:number}|undefined;
   for(const offset of shape){
-    let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch{}
+    let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
     if(!solid(terrain))continue;
     const cluster=createClusterFromBlock(terrain);if(!cluster)continue;
     if(!leader){leader=cluster;root=offset;setClusterPullOwner(cluster,"beam",source.entity.id)}
@@ -65,7 +66,7 @@ const spawnCluster=(source:BeamSourceData,block:Block):Entity|undefined=>{
 export const summonGroundClusters=(sourceEntity:Entity):number=>{
   const source=collectBeamSources().find(data=>data.entity.id===sourceEntity.id);if(!source)return 0;
   let hit:ReturnType<typeof source.entity.dimension.getBlockFromRay>;
-  try{hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})}catch{return 0}
+  try{hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})}catch(error){reportCaughtError("storm_head/beamClusters","hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDista at source line 68",error);return 0}
   if(!hit?.block)return 0;
   const base=hit.block.location;let count=0;
   for(const offset of offsets()){

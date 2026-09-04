@@ -1,11 +1,12 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData";
-import { isActiveMainStorm } from "../clusters/clusterUtils";
-import { addProceduralGrowth, resetProceduralGrowth } from "../procedural";
-import { sbGet, sbSet } from "./WitherStormTick_utils";
-import { getTickingConfig } from "./TickingConfig";
+import { cache } from "../clusters/cache.js";
+import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData.js";
+import { isActiveMainStorm } from "../clusters/clusterUtils.js";
+import { addProceduralGrowth, resetProceduralGrowth } from "../procedural/index.js";
+import { sbGet, sbSet } from "./WitherStormTick_utils.js";
+import { getTickingConfig } from "./TickingConfig.js";
 
 export type EvolutionStage=readonly [limit:number,event:string];
 type ProceduralPhase="destroyer"|"devour";
@@ -21,23 +22,23 @@ const VORTEX_PERCENTAGES=[0.10,0.20,0.30,0.40,0.50] as const;
 const VORTEX_EVENTS=["devour:debris_vortex_level1","devour:debris_vortex_level2","devour:debris_vortex_level3","devour:debris_vortex_level4","devour:debris_vortex_level5"] as const;
 const passiveNext=new Map<string,number>();
 
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
-const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
-const skin=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:skin_id")?.value??0)}catch{return 0}};
-const variant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0)}catch{return 0}};
-const stringProperty=(entity:Entity,id:string):string=>{try{const value=entity.getProperty(id);return typeof value==="string"?value:""}catch{return""}};
-const dynamicString=(entity:Entity,id:string):string=>{try{const value=entity.getDynamicProperty(id);return typeof value==="string"?value:""}catch{return""}};
-const setDynamicString=(entity:Entity,id:string,value:string):void=>{try{entity.setDynamicProperty(id,value)}catch{}};
-const setProperty=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id,value as never)}catch{}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return !!entity?.isValid at source line 24",error);return false}};
+const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 25",error);return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return entity.hasTag(tag) at source line 26",error);return false}};
+const skin=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:skin_id")?.value??0)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return Number(entity.getComponent(\"minecraft:skin_id\")?.value??0) at source line 27",error);return 0}};
+const variant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return Number(entity.getComponent(\"minecraft:variant\")?.value??entity.getComponent(\"minecraft:mark_variant\")?.value??0) at source line 28",error);return 0}};
+const stringProperty=(entity:Entity,id:string):string=>{try{const value=entity.getProperty(id);return typeof value==="string"?value:""}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","const value=entity.getProperty(id);return typeof value===\"string\"?value:\"\" at source line 29",error);return""}};
+const dynamicString=(entity:Entity,id:string):string=>{try{const value=entity.getDynamicProperty(id);return typeof value==="string"?value:""}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","const value=entity.getDynamicProperty(id);return typeof value===\"string\"?value:\"\" at source line 30",error);return""}};
+const setDynamicString=(entity:Entity,id:string,value:string):void=>{try{entity.setDynamicProperty(id,value)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.setDynamicProperty(id,value) at source line 31",error);}};
+const setProperty=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id,value as never)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.setProperty(id,value as never) at source line 32",error);}};
 const clamp01=(value:number):number=>Math.max(0,Math.min(1,value));
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 
 const fire=(entity:Entity,event:string):void=>{
   if(event==="decayed:procedural_evolve_on")sbSet(entity,O_PE,1);
   else if(event==="decayed:procedural_evolve_off")sbSet(entity,O_PE,0);
-  try{entity.triggerEvent(event);return}catch{}
-  try{entity.runCommand(`event entity @s ${event}`)}catch{}
+  try{entity.triggerEvent(event);return}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.triggerEvent(event);return at source line 39",error);}
+  try{entity.runCommand(`event entity @s ${event}`)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.runCommand(`event entity @s ${event}`) at source line 40",error);}
 };
 const limitForEvent=(table:readonly EvolutionStage[],event:string|undefined):number=>{if(!event)return 0;let best=0;for(const [limit,id] of table)if(id===event&&limit>best)best=limit;return best};
 const indexFromGrowth=(table:readonly EvolutionStage[],growth:number):number=>{let index=-1;for(let i=0;i<table.length;i++){if(growth>=table[i][0])index=i;else break}return index};
@@ -96,7 +97,7 @@ const snapOnVariantChange=(storm:Entity):void=>{
 
 const applyGrowth=(storm:Entity,amount:number):void=>{
   if(amount<=0)return;
-  try{storm.setDynamicProperty("last_fed_tick",system.currentTick)}catch{}
+  try{storm.setDynamicProperty("last_fed_tick",system.currentTick)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","storm.setDynamicProperty(\"last_fed_tick\",system.currentTick) at source line 99",error);}
   const currentSkin=skin(storm),key=currentSkin===1?O_DG:currentSkin===3?O_VG:undefined,table=currentSkin===1?DRAGON_STAGES:currentSkin===3?DEVOUR_STAGES:undefined;
   if(!key||!table)return;
   const previous=sbGet(storm,key),next=previous+amount;
@@ -157,7 +158,7 @@ export const tickDevourDamageVortex=(storm:Entity):void=>{
   const currentSkin=skin(storm),previousSkin=sbGet(storm,O_PS);
   if(previousSkin!==currentSkin){sbSet(storm,O_PS,currentSkin);sbSet(storm,O_DL,0)}
   let health;
-  try{health=storm.getComponent("minecraft:health")}catch{return}
+  try{health=storm.getComponent("minecraft:health")}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","health=storm.getComponent(\"minecraft:health\") at source line 160",error);return}
   if(!health)return;
   const current=Number(health.currentValue??0),maximum=Number(health.effectiveMax??health.defaultValue??1000)||1000;
   const damage=clamp01(1-current/maximum);
@@ -165,7 +166,7 @@ export const tickDevourDamageVortex=(storm:Entity):void=>{
   while(level<5&&damage>=VORTEX_PERCENTAGES[level]){
     level++;
     sbSet(storm,O_DL,level);
-    try{storm.addTag(`vortex:l${level}`)}catch{}
+    try{storm.addTag(`vortex:l${level}`)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","storm.addTag(`vortex:l${level}`) at source line 168",error);}
     fire(storm,VORTEX_EVENTS[level-1]);
   }
 };

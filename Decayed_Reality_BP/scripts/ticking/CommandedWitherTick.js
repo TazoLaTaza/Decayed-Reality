@@ -1,0 +1,365 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { GameMode, system } from "@minecraft/server";
+import { cache } from "../clusters/cache.js";
+import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData.js";
+import { StormAI } from "../systems/stormAI.js";
+import { STORM_MOTION_OWNER, claimStormMotionOwner } from "../systems/stormMotionOwnership.js";
+import { sbGet, sbSet } from "../core/world.js";
+import { registerTickTask, runtimeLog } from "./TickBus.js";
+import { getTickingConfig } from "./TickingConfig.js";
+const O_SG = "ws_sg", O_SV = "ws_sv", O_PTS = "ws_pts";
+const CFG = { scanRadius: 10, absorbRadius: 4, absorbY: 14, maxAbsorb: 20, destroyerPoints: 900, amuletId: "decayed:amulet", itemScanDistance: 160, targetCacheTicks: 20, stopDistance: 20, move: 1, hoverY: 6, turn: 0.04 };
+const STAGES_RAW = [[2, "decayed:stage0.1"], [4, "decayed:stage0.2"], [6, "decayed:stage0.3"], [8, "decayed:stage0.4"], [12, "decayed:stage0.5"], [18, "decayed:stage0.6"], [20, "decayed:stage0.7"], [22, "decayed:stage0.8"], [24, "decayed:stage0.9"], [30, "decayed:stage1.0"], [52, "decayed:stage1.0_covered1"], [53, "decayed:stage1.0_covered2"], [54, "decayed:stage1.0_covered3"], [55, "decayed:stage1.0_covered4"], [57, "decayed:stage1.1"], [62, "decayed:stage1.2"], [74, "decayed:stage1.3"], [84, "decayed:stage1.4"], [99, "decayed:stage1.5"], [150, "decayed:stage1.6"], [157, "decayed:stage1.7"], [171, "decayed:stage1.8"], [179, "decayed:stage1.9"], [193, "decayed:stage2.0"], [200, "decayed:stage2.1"], [206, "decayed:stage2.2"], [211, "decayed:stage2.3"], [216, "decayed:stage2.4"], [220, "decayed:stage2.5"], [224, "decayed:stage2.6"], [229, "decayed:stage2.7"], [233, "decayed:stage2.8"], [237, "decayed:stage2.8"], [241, "decayed:stage2.9"], [246, "decayed:stage3.0"], [249, "decayed:stage3.1"], [302, "decayed:stage3.2"], [352, "decayed:stage3.3"], [420, "decayed:stage3.4"], [476, "decayed:stage3.5"], [532, "decayed:stage3.6"], [588, "decayed:stage3.7"], [642, "decayed:stage3.8"], [698, "decayed:stage3.8"], [738, "decayed:stage3.9"], [CFG.destroyerPoints, "decayed:destroyer_stage"]];
+const STAGES = [];
+for (const stage of STAGES_RAW)
+    if (!STAGES.length || STAGES[STAGES.length - 1][1] !== stage[1])
+        STAGES.push(stage);
+const DESTROYER_LIMIT = STAGES[STAGES.length - 1][0], DESTROYER_EVENT = STAGES[STAGES.length - 1][1];
+const mismatch = new Map(), stageQueues = new Map(), targetCache = new Map();
+let unregister;
+const valid = (entity) => { try {
+    return !!entity?.isValid;
+}
+catch (error) {
+    reportCaughtError("ticking/CommandedWitherTick", "return !!entity?.isValid at source line 26", error);
+    return false;
+} };
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const distSq = (a, b) => { const x = a.x - b.x, y = a.y - b.y, z = a.z - b.z; return x * x + y * y + z * z; };
+const yawTo = (a, b) => Math.atan2(-(b.x - a.x), b.z - a.z) * 180 / Math.PI;
+const yawDiff = (target, current) => ((target - current + 540) % 360) - 180;
+const stepYaw = (current, target, step) => { const difference = yawDiff(target, current); return (current + (Math.abs(difference) < step ? difference : Math.sign(difference) * step) + 360) % 360; };
+const markOnly = (entity) => { try {
+    return Number(entity.getComponent("minecraft:mark_variant")?.value ?? 0);
+}
+catch (error) {
+    reportCaughtError("ticking/CommandedWitherTick", "return Number(entity.getComponent(\"minecraft:mark_variant\")?.value??0) at source line 32", error);
+    return 0;
+} };
+const markVariant = (entity) => { try {
+    return Number(entity.getComponent("minecraft:mark_variant")?.value ?? entity.getComponent("minecraft:variant")?.value ?? 0);
+}
+catch (error) {
+    reportCaughtError("ticking/CommandedWitherTick", "return Number(entity.getComponent(\"minecraft:mark_variant\")?.value??entity.getComponent(\"minecraft:variant\")?.value??0) at source line 33", error);
+    return 0;
+} };
+const spectator = (player) => { try {
+    return player.getGameMode() === GameMode.Spectator;
+}
+catch (error) {
+    reportCaughtError("ticking/CommandedWitherTick", "return player.getGameMode()===GameMode.Spectator at source line 34", error);
+    return false;
+} };
+const fireEvent = (entity, event) => { try {
+    entity.triggerEvent(event);
+    return;
+}
+catch (error) {
+    reportCaughtError("ticking/CommandedWitherTick", "entity.triggerEvent(event);return at source line 35", error);
+} try {
+    entity.runCommand(`event entity @s ${event}`);
+}
+catch (error) {
+    reportCaughtError("ticking/CommandedWitherTick", "entity.runCommand(`event entity @s ${event}`) at source line 35", error);
+} };
+const lastEventFromGrowth = (growth) => { let last; for (const [limit, event] of STAGES) {
+    if (growth >= limit)
+        last = event;
+    else
+        break;
+} return last; };
+const maxLimitForEvent = (event) => { let best = 0; for (const [limit, id] of STAGES)
+    if (id === event && limit > best)
+        best = limit; return best; };
+const stageIndexFromEvent = (event) => { if (!event)
+    return 0; if (event === DESTROYER_EVENT)
+    return 40; const match = /^decayed:stage(\d+)\.(\d+)$/.exec(event); if (match)
+    return Number.parseInt(match[1], 10) * 10 + Number.parseInt(match[2], 10); if (/^decayed:stage1\.0_covered\d+$/.test(event))
+    return 10; return 0; };
+const stageIndexFromVariant = (value, points) => { if (value >= 0 && value <= 39)
+    return value | 0; if (value >= 101 && value <= 104)
+    return 10; if (value >= 40 && points >= DESTROYER_LIMIT)
+    return 40; return -1; };
+const eventFromVariant = (value) => { if (value >= 101 && value <= 104)
+    return `decayed:stage1.0_covered${value - 100}`; if (value >= 1 && value <= 39)
+    return `decayed:stage${(value / 10) | 0}.${value % 10}`; return undefined; };
+const queueState = (id, growth) => { let state = stageQueues.get(id); if (!state) {
+    state = { queue: [], maxLimit: growth | 0 };
+    stageQueues.set(id, state);
+} return state; };
+const queuePush = (state, limit, event) => { if (limit <= state.maxLimit)
+    return; if (state.queue.length && state.queue[state.queue.length - 1].event === event) {
+    state.maxLimit = limit;
+    return;
+} state.queue.push({ limit, event }); state.maxLimit = limit; };
+const pumpStage = (wither) => {
+    const state = stageQueues.get(wither.id);
+    if (!state)
+        return;
+    const item = state.queue.shift();
+    if (!item) {
+        stageQueues.delete(wither.id);
+        return;
+    }
+    if (item.event === DESTROYER_EVENT && sbGet(wither, O_PTS) < DESTROYER_LIMIT) {
+        stageQueues.delete(wither.id);
+        return;
+    }
+    fireEvent(wither, item.event);
+    if (item.limit > sbGet(wither, O_SG))
+        sbSet(wither, O_SG, item.limit);
+    if (item.limit > sbGet(wither, O_PTS))
+        sbSet(wither, O_PTS, item.limit);
+    if (!state.queue.length)
+        stageQueues.delete(wither.id);
+};
+const syncFromVariant = (wither) => {
+    const value = markVariant(wither), previous = sbGet(wither, O_SV);
+    if (value === previous)
+        return;
+    sbSet(wither, O_SV, value);
+    const points = sbGet(wither, O_PTS);
+    if (value >= 40 && points < DESTROYER_LIMIT) {
+        mismatch.delete(wither.id);
+        return;
+    }
+    const event = eventFromVariant(value);
+    if (!event) {
+        mismatch.delete(wither.id);
+        return;
+    }
+    const limit = maxLimitForEvent(event);
+    if (limit > sbGet(wither, O_SG))
+        sbSet(wither, O_SG, limit);
+    if (limit > points)
+        sbSet(wither, O_PTS, limit);
+    stageQueues.delete(wither.id);
+    mismatch.delete(wither.id);
+};
+const correctOneBehind = (wither) => {
+    const growth = sbGet(wither, O_SG), points = sbGet(wither, O_PTS), expected = lastEventFromGrowth(growth);
+    if (!expected) {
+        mismatch.delete(wither.id);
+        return;
+    }
+    const difference = stageIndexFromEvent(expected) - stageIndexFromVariant(markVariant(wither), points);
+    if (difference <= 0 || difference > 1) {
+        mismatch.delete(wither.id);
+        return;
+    }
+    const count = (mismatch.get(wither.id) ?? 0) + 1;
+    if (count >= 2) {
+        fireEvent(wither, expected);
+        mismatch.delete(wither.id);
+    }
+    else
+        mismatch.set(wither.id, count);
+};
+const queueFromPoints = (wither) => {
+    let points = sbGet(wither, O_PTS), growth = sbGet(wither, O_SG);
+    if (points < growth) {
+        sbSet(wither, O_PTS, growth);
+        points = growth;
+    }
+    const state = queueState(wither.id, growth);
+    for (const [limit, event] of STAGES) {
+        if (limit <= growth)
+            continue;
+        if (limit <= points)
+            queuePush(state, limit, event);
+        else
+            break;
+    }
+    if (!state.queue.length)
+        stageQueues.delete(wither.id);
+};
+export const feedCommandedWither = (wither, points = 1) => {
+    const amount = Math.max(1, Math.floor(points)), previous = sbGet(wither, O_PTS), next = previous + amount;
+    sbSet(wither, O_PTS, next);
+    if (previous < DESTROYER_LIMIT && next >= DESTROYER_LIMIT)
+        try {
+            wither.dimension.spawnEntity("decayed:wither_storm", wither.location);
+        }
+        catch (error) {
+            reportCaughtError("ticking/CommandedWitherTick", "wither.dimension.spawnEntity(\"decayed:wither_storm\",wither.location) at source line 85", error);
+        }
+    queueFromPoints(wither);
+};
+const nearbyClusters = (dimension, center) => {
+    const radiusSquared = CFG.scanRadius * CFG.scanRadius, out = [];
+    for (const cluster of cache.shakingClusters ?? []) {
+        if (!valid(cluster) || cluster.dimension.id !== dimension.id)
+            continue;
+        if (distSq(cluster.location, center) <= radiusSquared)
+            out.push(cluster);
+    }
+    return out;
+};
+const absorbClusters = (wither) => {
+    if (!valid(wither))
+        return;
+    const center = { x: wither.location.x, y: wither.location.y - 0.5, z: wither.location.z }, radiusSquared = CFG.absorbRadius * CFG.absorbRadius;
+    let eaten = 0;
+    for (const cluster of nearbyClusters(wither.dimension, center)) {
+        if (!isClusterPullable(cluster))
+            continue;
+        const p = cluster.location, x = center.x - p.x, y = center.y - p.y, z = center.z - p.z;
+        if (x * x + z * z > radiusSquared || Math.abs(y) > CFG.absorbY)
+            continue;
+        const represented = consumeClusterGroup(cluster);
+        if (!represented)
+            continue;
+        feedCommandedWither(wither, represented);
+        eaten += represented;
+        if (eaten >= CFG.maxAbsorb)
+            return;
+    }
+};
+const playerHasAmulet = (player) => {
+    try {
+        const container = player.getComponent("minecraft:inventory")?.container;
+        if (!container)
+            return false;
+        for (let i = 0; i < container.size; i++)
+            if (container.getItem(i)?.typeId === CFG.amuletId)
+                return true;
+    }
+    catch (error) {
+        reportCaughtError("ticking/CommandedWitherTick", "const container=player.getComponent(\"minecraft:inventory\")?.container;if(!container)return false;for(let i=0;i<container.size;i++)if(contain at source line 114", error);
+    }
+    return false;
+};
+const isAmuletEntity = (entity) => {
+    if (!valid(entity))
+        return false;
+    try {
+        if (entity.getComponent("minecraft:item")?.itemStack?.typeId === CFG.amuletId)
+            return true;
+    }
+    catch (error) {
+        reportCaughtError("ticking/CommandedWitherTick", "if(entity.getComponent(\"minecraft:item\")?.itemStack?.typeId===CFG.amuletId)return true at source line 119", error);
+    }
+    try {
+        if (entity.nameTag?.trim() === "Amulet")
+            return true;
+    }
+    catch (error) {
+        reportCaughtError("ticking/CommandedWitherTick", "if(entity.nameTag?.trim()===\"Amulet\")return true at source line 120", error);
+    }
+    return false;
+};
+const nearestPlayer = (wither) => {
+    let best = null;
+    for (const player of cache.players ?? []) {
+        if (!player?.isValid || spectator(player) || player.dimension.id !== wither.dimension.id)
+            continue;
+        const distanceSquared = distSq(wither.location, player.location);
+        if (!best || distanceSquared < best.distanceSquared)
+            best = { entity: player, distanceSquared };
+    }
+    return best;
+};
+const findTarget = (wither) => {
+    let best = null;
+    for (const player of cache.players ?? []) {
+        if (!player?.isValid || spectator(player) || player.dimension.id !== wither.dimension.id || !playerHasAmulet(player))
+            continue;
+        const distanceSquared = distSq(wither.location, player.location);
+        if (!best || distanceSquared < best.distanceSquared)
+            best = { entity: player, distanceSquared };
+    }
+    if (!best) {
+        let items = [];
+        try {
+            items = wither.dimension.getEntities({ type: "minecraft:item", location: wither.location, maxDistance: CFG.itemScanDistance });
+        }
+        catch (error) {
+            reportCaughtError("ticking/CommandedWitherTick", "items=wither.dimension.getEntities({type:\"minecraft:item\",location:wither.location,maxDistance:CFG.itemScanDistance}) at source line 141", error);
+        }
+        for (const item of items) {
+            if (!isAmuletEntity(item))
+                continue;
+            const distanceSquared = distSq(wither.location, item.location);
+            if (!best || distanceSquared < best.distanceSquared)
+                best = { entity: item, distanceSquared };
+        }
+    }
+    return best ?? nearestPlayer(wither);
+};
+const cachedTarget = (wither) => {
+    const record = targetCache.get(wither.id);
+    if (record && system.currentTick - record.tick < CFG.targetCacheTicks && record.target && valid(record.target.entity))
+        return record.target;
+    const target = findTarget(wither);
+    targetCache.set(wither.id, { tick: system.currentTick, target });
+    return target;
+};
+const moveV1 = (wither) => {
+    const info = cachedTarget(wither);
+    if (!info || !claimStormMotionOwner(wither, STORM_MOTION_OWNER.COMMANDED, system.currentTick))
+        return;
+    const target = info.entity, from = wither.location, to = target.location, rotation = wither.getRotation(), dx = to.x - from.x, dz = to.z - from.z, distanceXZ = Math.hypot(dx, dz);
+    if (distanceXZ < 0.01)
+        return;
+    const yaw = stepYaw(rotation.y, yawTo(from, to), clamp(CFG.turn * getTickingConfig().commandedInterval * 45, 4, 28)), dy = to.y + CFG.hoverY - from.y, moveY = clamp(dy * 0.05, -0.35, 0.35);
+    if (distanceXZ <= CFG.stopDistance) {
+        try {
+            wither.teleport({ x: from.x, y: from.y + clamp(dy * 0.03, -0.18, 0.18), z: from.z }, { rotation: { x: rotation.x, y: yaw }, keepVelocity: false, checkForBlocks: false });
+        }
+        catch (error) {
+            reportCaughtError("ticking/CommandedWitherTick", "wither.teleport({x:from.x,y:from.y+clamp(dy*0.03,-0.18,0.18),z:from.z},{rotation:{x:rotation.x,y:yaw},keepVelocity:false,checkForBlocks:fals at source line 157", error);
+        }
+        return;
+    }
+    const inv = 1 / (distanceXZ || 1), vx = dx * inv, vz = dz * inv;
+    let speed = CFG.move * getTickingConfig().commandedInterval * clamp((distanceXZ - CFG.stopDistance) / 28, 0.2, 1);
+    speed = Math.min(speed, Math.max(0, distanceXZ - CFG.stopDistance));
+    try {
+        wither.teleport({ x: from.x + vx * speed, y: from.y + moveY, z: from.z + vz * speed }, { rotation: { x: rotation.x, y: yaw }, keepVelocity: false, checkForBlocks: false });
+    }
+    catch (error) {
+        reportCaughtError("ticking/CommandedWitherTick", "wither.teleport({x:from.x+vx*speed,y:from.y+moveY,z:from.z+vz*speed},{rotation:{x:rotation.x,y:yaw},keepVelocity:false,checkForBlocks:false} at source line 160", error);
+    }
+};
+const cleanup = (active) => {
+    for (const id of [...targetCache.keys()])
+        if (!active.has(id))
+            targetCache.delete(id);
+    for (const id of [...mismatch.keys()])
+        if (!active.has(id))
+            mismatch.delete(id);
+    for (const id of [...stageQueues.keys()])
+        if (!active.has(id))
+            stageQueues.delete(id);
+};
+export const startCommandedWitherTick = () => {
+    if (unregister)
+        return;
+    unregister = registerTickTask({ id: "commanded-wither", scope: "CommandedTick", lane: "critical", priority: 90, interval: () => getTickingConfig().commandedInterval, run: () => {
+            const active = new Set();
+            for (const wither of cache.commandedWithers ?? []) {
+                if (!valid(wither))
+                    continue;
+                active.add(wither.id);
+                syncFromVariant(wither);
+                correctOneBehind(wither);
+                if (getTickingConfig().stormAIEnabled)
+                    try {
+                        StormAI.update(wither);
+                    }
+                    catch (error) {
+                        runtimeLog("CommandedTick", "warn", "StormAI update failed", { storm: wither.id, error: String(error) });
+                    }
+                const value = markOnly(wither);
+                if (value > 38)
+                    targetCache.delete(wither.id);
+                else if (value > 1)
+                    moveV1(wither);
+                absorbClusters(wither);
+                queueFromPoints(wither);
+                pumpStage(wither);
+            }
+            cleanup(active);
+        } });
+};
+export const stopCommandedWitherTick = () => { unregister?.(); unregister = undefined; };

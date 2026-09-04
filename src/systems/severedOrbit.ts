@@ -1,3 +1,5 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -99,24 +101,24 @@ const states=new Map<string,SeveredState>();
 const clamp=(value:number,min:number,max:number):number=>value<min?min:value>max?max:value;
 const lerp=(a:number,b:number,t:number):number=>a+(b-a)*t;
 const smoothstep=(a:number,b:number,v:number):number=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("systems/severedOrbit","return !!entity?.isValid at source line 103",error);return false}};
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 const distance=(a:Vector3,b:Vector3):number=>Math.sqrt(distSq(a,b));
 
 const componentNumber=(entity:Entity,id:"minecraft:skin_id"|"minecraft:variant"):number=>{
-  try{return Number(entity.getComponent(id)?.value??0)}catch{return 0}
+  try{return Number(entity.getComponent(id)?.value??0)}catch(error){reportCaughtError("systems/severedOrbit","return Number(entity.getComponent(id)?.value??0) at source line 108",error);return 0}
 };
 
 const propertyString=(entity:Entity,id:string):string=>{
-  try{const value=entity.getProperty(id as never);return typeof value==="string"?value:""}catch{return""}
+  try{const value=entity.getProperty(id as never);return typeof value==="string"?value:""}catch(error){reportCaughtError("systems/severedOrbit","const value=entity.getProperty(id as never);return typeof value===\"string\"?value:\"\" at source line 112",error);return""}
 };
 
 const hasFamily=(entity:Entity,family:string):boolean=>{
-  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}
+  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("systems/severedOrbit","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 116",error);return false}
 };
 
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
-const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??1}catch{return 1}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("systems/severedOrbit","return entity.hasTag(tag) at source line 119",error);return false}};
+const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??1}catch(error){reportCaughtError("systems/severedOrbit","return entity.getComponent(\"minecraft:health\")?.currentValue??1 at source line 120",error);return 1}};
 
 const hash=(text:string):number=>{
   let h=2166136261;
@@ -147,7 +149,7 @@ const stateFor=(entity:Entity,tick:number):SeveredState=>{
   if(state){state.lastSeenTick=tick;return state}
   const seed=hash(entity.id||"severed")||1,first=seed/0xffffffff,lane=laneOf(entity);
   let yaw=0,pitch=0;
-  try{const rotation=entity.getRotation();yaw=rotation.y;pitch=rotation.x}catch{}
+  try{const rotation=entity.getRotation();yaw=rotation.y;pitch=rotation.x}catch(error){reportCaughtError("systems/severedOrbit","const rotation=entity.getRotation();yaw=rotation.y;pitch=rotation.x at source line 151",error);}
   state={
     seed,
     lane,
@@ -191,14 +193,14 @@ const anchorCandidate=(entity:Entity):boolean=>{
 const nearestAnchor=(severed:Entity,anchors:Entity[]):Entity|undefined=>{
   let best:Entity|undefined,bestD2=Infinity;
   let location:Vector3,dimensionId:string;
-  try{location=severed.location;dimensionId=severed.dimension.id}catch{return undefined}
+  try{location=severed.location;dimensionId=severed.dimension.id}catch(error){reportCaughtError("systems/severedOrbit","location=severed.location;dimensionId=severed.dimension.id at source line 195",error);return undefined}
   for(const anchor of anchors){
     if(!anchorCandidate(anchor))continue;
     try{
       if(anchor.dimension.id!==dimensionId)continue;
       const d2=distSq(location,anchor.location);
       if(d2<bestD2){bestD2=d2;best=anchor}
-    }catch{}
+    }catch(error){reportCaughtError("systems/severedOrbit","if(anchor.dimension.id!==dimensionId)continue; const d2=distSq(location,anchor.location); if(d2<bestD2){bestD2=d2;best=anchor} at source line 202",error);}
   }
   return best;
 };
@@ -234,7 +236,7 @@ const updateFormation=(anchor:Entity,state:FormationState,tick:number):void=>{
   state.lastUpdateTick=tick;state.lastSeenTick=tick;
 
   let center:Vector3;
-  try{center=anchor.location}catch{return}
+  try{center=anchor.location}catch(error){reportCaughtError("systems/severedOrbit","center=anchor.location at source line 238",error);return}
   if(state.lastCenter){
     state.centerDelta={
       x:center.x-state.lastCenter.x,
@@ -310,7 +312,7 @@ const separationVelocity=(entity:Entity,location:Vector3,peers:Entity[]):Vector3
   for(const peer of peers){
     if(peer.id===entity.id||!valid(peer))continue;
     let other:Vector3;
-    try{other=peer.location}catch{continue}
+    try{other=peer.location}catch(error){reportCaughtError("systems/severedOrbit","other=peer.location at source line 314",error);continue}
     const dx=location.x-other.x,dy=location.y-other.y,dz=location.z-other.z,d=Math.hypot(dx,dy,dz);
     if(d>=SEPARATION_RADIUS||d<0.001)continue;
     const strength=(1-d/SEPARATION_RADIUS)*SEPARATION_STRENGTH;
@@ -371,7 +373,7 @@ const clampToRadius=(position:Vector3,center:Vector3,state:SeveredState):Vector3
 
 const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:Entity[],tick:number):void=>{
   let location:Vector3,center:Vector3;
-  try{location=entity.location;center=anchor.location}catch{return}
+  try{location=entity.location;center=anchor.location}catch(error){reportCaughtError("systems/severedOrbit","location=entity.location;center=anchor.location at source line 375",error);return}
   const state=stateFor(entity,tick),centerDistance=distance(location,center);
   let target=targetPosition(center,formation,state,tick);
 
@@ -427,7 +429,7 @@ const moveSevered=(entity:Entity,anchor:Entity,formation:FormationState,peers:En
       keepVelocity:false,
       checkForBlocks:false
     });
-  }catch{}
+  }catch(error){reportCaughtError("systems/severedOrbit","entity.teleport(next,{ rotation:{x:state.pitch,y:state.yaw}, keepVelocity:false, checkForBlocks:false }); at source line 431",error);}
 };
 
 const cleanup=(tick:number):void=>{
@@ -436,7 +438,7 @@ const cleanup=(tick:number):void=>{
   for(const [id,state] of formations)if(tick-state.lastSeenTick>400)formations.delete(id);
 };
 
-system.runInterval(()=>{
+scheduleInterval("systems/severedOrbit","gameplay",()=>{
   const tick=system.currentTick;
   if(tick%TICK_INTERVAL!==0)return;
 

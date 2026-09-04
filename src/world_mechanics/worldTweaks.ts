@@ -1,7 +1,9 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import type { Block, Dimension, Entity, Player, Vector3 } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import { Config } from "../customComponents/config";
+import { cache } from "../clusters/cache.js";
+import { Config } from "../customComponents/config.js";
 import { overworld as getOverworld } from "../core/world.js";
 
 type BuildPattern={dx:number;dy:number;dz:number;tag:string};
@@ -53,13 +55,13 @@ const configInt=(key:string,fallback:number):number=>{
 const boundedInt=(key:string,fallback:number,min:number,max:number):number=>Math.min(max,Math.max(min,configInt(key,fallback)));
 
 /** Returns true only while an entity reference can safely be used. */
-const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch(error){reportCaughtError("world_mechanics/worldTweaks","return !!entity?.isValid at source line 57",error);return false}};
 
 /** Converts a floating-point location into block coordinates. */
 const floorPosition=(position:Vector3):Vector3=>({x:Math.floor(position.x),y:Math.floor(position.y),z:Math.floor(position.z)});
 
 /** Reads one block without propagating unloaded-chunk or boundary errors. */
-const getBlockSafe=(dimension:Dimension,position:Vector3):Block|null=>{try{return dimension.getBlock(position)??null}catch{return null}};
+const getBlockSafe=(dimension:Dimension,position:Vector3):Block|null=>{try{return dimension.getBlock(position)??null}catch(error){reportCaughtError("world_mechanics/worldTweaks","return dimension.getBlock(position)??null at source line 63",error);return null}};
 
 /** Reads a scoreboard value by the entity's displayed participant name. */
 const getScore=(entity:Entity,objectiveId:string):number|null=>{
@@ -70,7 +72,7 @@ const getScore=(entity:Entity,objectiveId:string):number|null=>{
     if(!participant)return null;
     const score=objective.getScore(participant);
     return typeof score==="number"?score:null;
-  }catch{return null}
+  }catch(error){reportCaughtError("world_mechanics/worldTweaks","const objective=world.scoreboard.getObjective(objectiveId); if(!objective||!entity.nameTag)return null; const participant=objective.getParti at source line 74",error);return null}
 };
 
 /** Checks a cluster's stored block, held equipment, and inventory for any build item. */
@@ -80,7 +82,7 @@ const hasItemAnywhere=(entity:Entity,itemSet:ReadonlySet<string>):boolean=>{
     if(typeof stored==="string"&&itemSet.has(stored))return true;
     const equipped=entity.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
     if(equipped&&itemSet.has(equipped.typeId))return true;
-  }catch{}
+  }catch(error){reportCaughtError("world_mechanics/worldTweaks","const stored=entity.getDynamicProperty(\"decayed:cluster_block\"); if(typeof stored===\"string\"&&itemSet.has(stored))return true; const equippe at source line 84",error);}
 
   try{
     const container=entity.getComponent("minecraft:inventory")?.container;
@@ -89,7 +91,7 @@ const hasItemAnywhere=(entity:Entity,itemSet:ReadonlySet<string>):boolean=>{
       const item=container.getItem(slot);
       if(item&&itemSet.has(item.typeId))return true;
     }
-  }catch{}
+  }catch(error){reportCaughtError("world_mechanics/worldTweaks","const container=entity.getComponent(\"minecraft:inventory\")?.container; if(!container)return false; for(let slot=0;slot<container.size;slot++ at source line 93",error);}
   return false;
 };
 
@@ -105,9 +107,9 @@ const refreshLocalCache=():void=>{
   localCache.clusters=needsBuild?[...(cache.shakingClusters??[])]:[];
   localCache.stormHeads=needsBuild?[...(cache.stormHeads??[])]:[];
 
-  try{localCache.targets=needsBuild?dimension.getEntities({type:"misc:target"}):[]}catch{localCache.targets=[]}
-  try{localCache.commandVisuals=enabled("command_block_visuals.enabled",true)?dimension.getEntities({type:"decayed:command_block_visuals"}):[]}catch{localCache.commandVisuals=[]}
-  try{localCache.items=enabled("powered_beacon.enabled",true)?dimension.getEntities({type:"minecraft:item"}):[]}catch{localCache.items=[]}
+  try{localCache.targets=needsBuild?dimension.getEntities({type:"misc:target"}):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.targets=needsBuild?dimension.getEntities({type:\"misc:target\"}):[] at source line 109",error);localCache.targets=[]}
+  try{localCache.commandVisuals=enabled("command_block_visuals.enabled",true)?dimension.getEntities({type:"decayed:command_block_visuals"}):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.commandVisuals=enabled(\"command_block_visuals.enabled\",true)?dimension.getEntities({type:\"decayed:command_block_visuals\"}):[] at source line 110",error);localCache.commandVisuals=[]}
+  try{localCache.items=enabled("powered_beacon.enabled",true)?dimension.getEntities({type:"minecraft:item"}):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.items=enabled(\"powered_beacon.enabled\",true)?dimension.getEntities({type:\"minecraft:item\"}):[] at source line 111",error);localCache.items=[]}
 };
 
 /** Removes command-block visual entities whose backing custom block no longer exists. */
@@ -118,7 +120,7 @@ const cleanupCommandBlockVisuals=():void=>{
     if(!valid(visual))continue;
     const block=getBlockSafe(dimension,floorPosition(visual.location));
     if(block?.typeId==="decayed:command_block")continue;
-    try{visual.triggerEvent("instant_despawn")}catch{try{visual.runCommand("event entity @s instant_despawn")}catch{}}
+    try{visual.triggerEvent("instant_despawn")}catch(error){reportCaughtError("world_mechanics/worldTweaks","visual.triggerEvent(\"instant_despawn\") at source line 122",error);try{visual.runCommand("event entity @s instant_despawn")}catch(error){reportCaughtError("world_mechanics/worldTweaks","visual.runCommand(\"event entity @s instant_despawn\") at source line 122",error);}}
   }
 };
 
@@ -130,13 +132,13 @@ const tickBuildTargets=():void=>{
 
   if(needsTarget&&!localCache.targets.length){
     const source=clusters.find(cluster=>valid(cluster)&&hasItemAnywhere(cluster,BUILD_ITEMS));
-    if(source)try{dimension.spawnEntity("misc:target",source.location)}catch{}
+    if(source)try{dimension.spawnEntity("misc:target",source.location)}catch(error){reportCaughtError("world_mechanics/worldTweaks","dimension.spawnEntity(\"misc:target\",source.location) at source line 134",error);}
   }
 
   if(!needsTarget||!localCache.targets.length){
     for(const head of localCache.stormHeads){
       if(!valid(head))continue;
-      try{if(head.hasTag("distracted"))head.triggerEvent("not_distracted")}catch{}
+      try{if(head.hasTag("distracted"))head.triggerEvent("not_distracted")}catch(error){reportCaughtError("world_mechanics/worldTweaks","if(head.hasTag(\"distracted\"))head.triggerEvent(\"not_distracted\") at source line 140",error);}
     }
     return;
   }
@@ -154,7 +156,7 @@ const tickBuildTargets=():void=>{
         x:target.location.x+pattern.dx,y:target.location.y+pattern.dy,z:target.location.z+pattern.dz
       });
       if(valid(spawned))spawned.addTag(pattern.tag);
-    }catch{}
+    }catch(error){reportCaughtError("world_mechanics/worldTweaks","const spawned=dimension.spawnEntity(\"decayed:cluster\",{ x:target.location.x+pattern.dx,y:target.location.y+pattern.dy,z:target.location.z+pa at source line 158",error);}
   }
 };
 
@@ -177,7 +179,7 @@ const tickPoweredBeacons=():void=>{
   for(const itemEntity of localCache.items){
     if(!valid(itemEntity))continue;
     let typeId="";
-    try{typeId=itemEntity.getComponent("minecraft:item")?.itemStack.typeId??""}catch{}
+    try{typeId=itemEntity.getComponent("minecraft:item")?.itemStack.typeId??""}catch(error){reportCaughtError("world_mechanics/worldTweaks","typeId=itemEntity.getComponent(\"minecraft:item\")?.itemStack.typeId??\"\" at source line 181",error);}
     if(typeId!=="minecraft:wither_star")continue;
 
     const itemPosition=floorPosition(itemEntity.location);
@@ -200,7 +202,7 @@ const launchFleshDeposit=(entity:Entity):void=>{
   const upwardBase=Number(Config.get(PREFIX+"flesh_deposit_impulse.upward",0.6));
   const lateral=(Number.isFinite(lateralBase)?lateralBase:1.7)*(0.7+Math.random()*0.6);
   const upward=(Number.isFinite(upwardBase)?upwardBase:0.6)*(0.8+Math.random()*0.4);
-  try{entity.applyImpulse({x:Math.cos(angle)*lateral,y:upward,z:Math.sin(angle)*lateral})}catch{}
+  try{entity.applyImpulse({x:Math.cos(angle)*lateral,y:upward,z:Math.sin(angle)*lateral})}catch(error){reportCaughtError("world_mechanics/worldTweaks","entity.applyImpulse({x:Math.cos(angle)*lateral,y:upward,z:Math.sin(angle)*lateral}) at source line 204",error);}
 };
 
 /** Encodes one piston block position for the lightweight per-dimension index. */
@@ -212,7 +214,7 @@ const indexPiston=(dimension:Dimension,position:Vector3):void=>{
     let positions=PISTON_INDEX.get(dimension.id);
     if(!positions){positions=new Set<string>();PISTON_INDEX.set(dimension.id,positions)}
     positions.add(pistonKey(position));
-  }catch{}
+  }catch(error){reportCaughtError("world_mechanics/worldTweaks","let positions=PISTON_INDEX.get(dimension.id); if(!positions){positions=new Set<string>();PISTON_INDEX.set(dimension.id,positions)} positions at source line 216",error);}
 };
 
 /** Removes one piston position and drops empty dimension indexes. */
@@ -222,7 +224,7 @@ const unindexPiston=(dimension:Dimension,position:Vector3):void=>{
     if(!positions)return;
     positions.delete(pistonKey(position));
     if(!positions.size)PISTON_INDEX.delete(dimension.id);
-  }catch{}
+  }catch(error){reportCaughtError("world_mechanics/worldTweaks","const positions=PISTON_INDEX.get(dimension.id); if(!positions)return; positions.delete(pistonKey(position)); if(!positions.size)PISTON_INDEX at source line 226",error);}
 };
 
 /** Discovers existing pistons near a player and seeds the index when required. */
@@ -266,7 +268,7 @@ const tickPistonStoneBreaker=():void=>{
 
   for(const piston of pistons)for(const offset of PISTON_NEIGHBORS){
     const block=getBlockSafe(dimension,{x:piston.x+offset.x,y:piston.y+offset.y,z:piston.z+offset.z});
-    if(block?.typeId==="minecraft:stone")try{block.setType("minecraft:air")}catch{}
+    if(block?.typeId==="minecraft:stone")try{block.setType("minecraft:air")}catch(error){reportCaughtError("world_mechanics/worldTweaks","block.setType(\"minecraft:air\") at source line 270",error);}
   }
 };
 
@@ -303,18 +305,18 @@ world.afterEvents.playerBreakBlock.subscribe(({block,dimension,brokenBlockPermut
 world.afterEvents.explosion.subscribe(event=>{
   try{
     for(const block of event.getImpactedBlocks())if(PISTON_TYPES.has(block.typeId))unindexPiston(event.dimension,block.location);
-  }catch{}
+  }catch(error){reportCaughtError("world_mechanics/worldTweaks","for(const block of event.getImpactedBlocks())if(PISTON_TYPES.has(block.typeId))unindexPiston(event.dimension,block.location); at source line 307",error);}
 });
 
 system.run(()=>{
   refreshLocalCache();
   if(!enabled("enabled",true)||!enabled("jukebox_replace.enabled",true))return;
-  try{if(world.getDynamicProperty("jukeboxes")===undefined)world.setDynamicProperty("jukeboxes",JSON.stringify({}))}catch{}
+  try{if(world.getDynamicProperty("jukeboxes")===undefined)world.setDynamicProperty("jukeboxes",JSON.stringify({}))}catch(error){reportCaughtError("world_mechanics/worldTweaks","if(world.getDynamicProperty(\"jukeboxes\")===undefined)world.setDynamicProperty(\"jukeboxes\",JSON.stringify({})) at source line 313",error);}
 });
 
-system.runInterval(refreshLocalCache,boundedInt("cache_refresh",20,5,200));
-system.runInterval(cleanupCommandBlockVisuals,boundedInt("command_block_visuals.interval",10,1,200));
-system.runInterval(tickBuildTargets,boundedInt("build_target.interval",10,1,200));
-system.runInterval(tickPoweredBeacons,boundedInt("powered_beacon.interval",20,5,200));
-system.runInterval(tickPistonStoneBreaker,boundedInt("piston_stone_breaker.interval",10,1,200));
-system.runInterval(replaceJukeboxItems,boundedInt("jukebox_replace.interval",20,5,200));
+scheduleInterval("world_mechanics/worldTweaks","gameplay",refreshLocalCache,boundedInt("cache_refresh",20,5,200));
+scheduleInterval("world_mechanics/worldTweaks","gameplay",cleanupCommandBlockVisuals,boundedInt("command_block_visuals.interval",10,1,200));
+scheduleInterval("world_mechanics/worldTweaks","gameplay",tickBuildTargets,boundedInt("build_target.interval",10,1,200));
+scheduleInterval("world_mechanics/worldTweaks","gameplay",tickPoweredBeacons,boundedInt("powered_beacon.interval",20,5,200));
+scheduleInterval("world_mechanics/worldTweaks","gameplay",tickPistonStoneBreaker,boundedInt("piston_stone_breaker.interval",10,1,200));
+scheduleInterval("world_mechanics/worldTweaks","gameplay",replaceJukeboxItems,boundedInt("jukebox_replace.interval",20,5,200));

@@ -1,3 +1,4 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Dimension, Entity, Player, Vector3 } from "@minecraft/server";
 import type { RouteKind } from "./stormRoutePlanner.js";
@@ -21,7 +22,7 @@ export type StormDebugParticleFrame={
 
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 const visible=(point:Vector3,viewers:readonly Player[],radius:number):boolean=>{const r2=radius*radius;for(const p of viewers)if(p?.isValid&&distSq(point,p.location)<=r2)return true;return false};
-const spawn=(dimension:Dimension,id:string,point:Vector3):void=>{try{dimension.spawnParticle(id,point)}catch{}};
+const spawn=(dimension:Dimension,id:string,point:Vector3):void=>{try{dimension.spawnParticle(id,point)}catch(error){reportCaughtError("systems/stormHuntDebug","dimension.spawnParticle(id,point) at source line 24",error);}};
 const marker=(dimension:Dimension,id:string,point:Vector3,viewers:readonly Player[],radius:number,lift:number):void=>{
   const p={x:point.x,y:point.y+lift,z:point.z};if(!visible(p,viewers,radius))return;
   spawn(dimension,id,p);spawn(dimension,id,{x:p.x,y:p.y+1.25,z:p.z});
@@ -67,6 +68,6 @@ export const renderStormDebugParticles=(frame:StormDebugParticleFrame):void=>{
 };
 
 export const setStormDebugParticles=(player:Player,enabled=true):boolean=>{
-  try{enabled?player.addTag(STORM_DEBUG_PARTICLE_TAG):player.removeTag(STORM_DEBUG_PARTICLE_TAG)}catch{}
-  try{return player.hasTag(STORM_DEBUG_PARTICLE_TAG)}catch{return false}
+  try{enabled?player.addTag(STORM_DEBUG_PARTICLE_TAG):player.removeTag(STORM_DEBUG_PARTICLE_TAG)}catch(error){reportCaughtError("systems/stormHuntDebug","enabled?player.addTag(STORM_DEBUG_PARTICLE_TAG):player.removeTag(STORM_DEBUG_PARTICLE_TAG) at source line 70",error);}
+  try{return player.hasTag(STORM_DEBUG_PARTICLE_TAG)}catch(error){reportCaughtError("systems/stormHuntDebug","return player.hasTag(STORM_DEBUG_PARTICLE_TAG) at source line 71",error);return false}
 };

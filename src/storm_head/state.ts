@@ -1,5 +1,6 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
-import type { BeamForceMode, HeadMode } from "./config";
+import type { BeamForceMode, HeadMode } from "./config.js";
 
 export type CarrierState={rotation:Vector2;lastAnchor?:Vector3;lastSeen:number};
 export type IdleState={pitch:number;yaw:number;targetPitch:number;targetYaw:number;nextLook:number;a:number;b:number;c:number};
@@ -23,7 +24,7 @@ export const beamForceModes=new Map<string,BeamForceMode>();
 export const outageStates=new Map<string,OutageState>();
 
 export const metrics:RuntimeMetrics={startedTick:0,lastTick:0,tickCount:0,headCount:0,sourceCount:0,lockCount:0,clusterLockCount:0};
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/state","return !!entity?.isValid at source line 26",error);return false}};
 
 export const clearHeadRuntime=(id:string):void=>{headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);headAimTargets.delete(id);attackTargets.delete(id)};
 export const pruneRuntimeState=(tick:number):void=>{

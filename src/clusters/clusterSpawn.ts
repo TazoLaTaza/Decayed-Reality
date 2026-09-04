@@ -1,15 +1,17 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Block, Entity } from "@minecraft/server";
-import { cache } from "./cache";
-import { CLUSTER_ENTITY_TYPE, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig";
-import { claimBlockForEntity } from "./displayEntity";
-import { findClusterGroundContact, getStoredBlockType, restoreClusterGroup } from "./blockConversion";
-import { isValidTerrainBlock, validEntity } from "./clusterUtils";
-import { beginClusterFall, getClusterState, isClusterPullable, markClusterActivated, resolveClusterLeader, syncGluedChildren } from "./clusterData";
+import { cache } from "./cache.js";
+import { CLUSTER_ENTITY_TYPE, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig.js";
+import { claimBlockForEntity } from "./displayEntity.js";
+import { findClusterGroundContact, getStoredBlockType, restoreClusterGroup } from "./blockConversion.js";
+import { isValidTerrainBlock, validEntity } from "./clusterUtils.js";
+import { beginClusterFall, getClusterState, isClusterPullable, markClusterActivated, resolveClusterLeader, syncGluedChildren } from "./clusterData.js";
 
 let started=false;
 
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/clusterSpawn","return entity.hasTag(tag) at source line 13",error);return false}};
 
 const targetBlock=(entity:Entity):Block|undefined=>{
   try{
@@ -18,12 +20,12 @@ const targetBlock=(entity:Entity):Block|undefined=>{
       const block=entity.dimension.getBlock({x:Math.floor(x),y:Math.floor(y),z:Math.floor(z)});
       if(isValidTerrainBlock(block))return block;
     }
-  }catch{}
+  }catch(error){reportCaughtError("clusters/clusterSpawn","const x=entity.getDynamicProperty(\"targetBlockX\"),y=entity.getDynamicProperty(\"targetBlockY\"),z=entity.getDynamicProperty(\"targetBlockZ\"); i at source line 22",error);}
   const location=entity.location,x=Math.floor(location.x),z=Math.floor(location.z),startY=Math.floor(location.y);
   for(let depth=0;depth<=10;depth++)try{
     const block=entity.dimension.getBlock({x,y:startY-depth,z});
     if(isValidTerrainBlock(block))return block;
-  }catch{}
+  }catch(error){reportCaughtError("clusters/clusterSpawn","const block=entity.dimension.getBlock({x,y:startY-depth,z}); if(isValidTerrainBlock(block))return block; at source line 27",error);}
   return undefined;
 };
 
@@ -32,13 +34,13 @@ const claimExternalCluster=(entity:Entity):void=>{
   const block=targetBlock(entity);
   if(block&&claimBlockForEntity(entity,block))return;
   if(getStoredBlockType(entity))return;
-  try{entity.remove()}catch{}
+  try{entity.remove()}catch(error){reportCaughtError("clusters/clusterSpawn","entity.remove() at source line 36",error);}
 };
 
 const ready=(entity:Entity):boolean=>isClusterPullable(entity);
 const stopped=(entity:Entity):boolean=>{
   let velocity={x:0,y:0,z:0};
-  try{velocity=entity.getVelocity()}catch{}
+  try{velocity=entity.getVelocity()}catch(error){reportCaughtError("clusters/clusterSpawn","velocity=entity.getVelocity() at source line 42",error);}
   const limit=LIFECYCLE_CONFIG.stalledSpeed*LIFECYCLE_CONFIG.stalledSpeed;
   return velocity.x*velocity.x+velocity.y*velocity.y+velocity.z*velocity.z<=limit;
 };
@@ -49,11 +51,11 @@ const fallCluster=(leader:Entity):void=>{
   const contact=findClusterGroundContact(leader);
   if(contact){
     if(restoreClusterGroup(leader,contact)>0)return;
-    try{leader.applyImpulse({x:(Math.random()-0.5)*0.025,y:0.08,z:(Math.random()-0.5)*0.025})}catch{}
+    try{leader.applyImpulse({x:(Math.random()-0.5)*0.025,y:0.08,z:(Math.random()-0.5)*0.025})}catch(error){reportCaughtError("clusters/clusterSpawn","leader.applyImpulse({x:(Math.random()-0.5)*0.025,y:0.08,z:(Math.random()-0.5)*0.025}) at source line 53",error);}
     return;
   }
   let velocity={x:0,y:0,z:0};
-  try{velocity=leader.getVelocity()}catch{}
+  try{velocity=leader.getVelocity()}catch(error){reportCaughtError("clusters/clusterSpawn","velocity=leader.getVelocity() at source line 57",error);}
   state.fallSpeed=Math.min(LIFECYCLE_CONFIG.maxFallSpeed,Math.max(LIFECYCLE_CONFIG.fallSpeed,state.fallSpeed+LIFECYCLE_CONFIG.fallAcceleration));
   const desired=-state.fallSpeed;
   const impulse={
@@ -61,7 +63,7 @@ const fallCluster=(leader:Entity):void=>{
     y:Math.max(-LIFECYCLE_CONFIG.fallAcceleration,Math.min(LIFECYCLE_CONFIG.fallAcceleration,desired-velocity.y*0.72)),
     z:-velocity.z*0.18
   };
-  try{leader.applyImpulse(impulse)}catch{}
+  try{leader.applyImpulse(impulse)}catch(error){reportCaughtError("clusters/clusterSpawn","leader.applyImpulse(impulse) at source line 65",error);}
 };
 
 const tickLifecycle=():void=>{
@@ -86,5 +88,5 @@ export const startClusterLifecycle=():void=>{
   world.afterEvents.entitySpawn.subscribe(({entity})=>{
     if(entity?.typeId===CLUSTER_ENTITY_TYPE)system.run(()=>claimExternalCluster(entity));
   });
-  system.runInterval(tickLifecycle,LIFECYCLE_CONFIG.tickInterval);
+  scheduleInterval("clusters/clusterSpawn","visual",tickLifecycle,LIFECYCLE_CONFIG.tickInterval);
 };

@@ -1,17 +1,19 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
-import { cache } from "./cache";
-import { registerGluedChild, setClusterPullOwner } from "./clusterData";
-import type { ClusterPullMode } from "./clusterData";
-import { createClusterFromBlock } from "./displayEntity";
-import { CLUSTER_TAGS, SPAWN_CONFIG } from "./clusterConfig";
-import { createTerrainClusterShape } from "./clusterShape";
-import type { ClusterShapeOffset } from "./clusterShape";
-import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity";
-import { clamp, getComponentValue, isBodyClusterStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, validEntity } from "./clusterUtils";
-import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc";
-import { isBeamSource } from "../beam_functions/beam_filters";
-import { BEAM_CFG } from "../storm_head/config";
+import { cache } from "./cache.js";
+import { registerGluedChild, setClusterPullOwner } from "./clusterData.js";
+import type { ClusterPullMode } from "./clusterData.js";
+import { createClusterFromBlock } from "./displayEntity.js";
+import { CLUSTER_TAGS, SPAWN_CONFIG } from "./clusterConfig.js";
+import { createTerrainClusterShape } from "./clusterShape.js";
+import type { ClusterShapeOffset } from "./clusterShape.js";
+import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
+import { clamp, getComponentValue, isBodyClusterStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, validEntity } from "./clusterUtils.js";
+import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc.js";
+import { isBeamSource } from "../beam_functions/beam_filters.js";
+import { BEAM_CFG } from "../storm_head/config.js";
 
 type WaveSpec={interval:number;intervalVariance:number;staggerMin:number;staggerMax:number;groups:number;singles:number;radius:number;minMembers:number;maxMembers:number};
 type SpawnKind="group"|"single";
@@ -56,7 +58,7 @@ const withinBodyBlock=(source:Entity,block:Block):boolean=>withinBodyRadius(sour
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(Math.max(min,max)-min+1));
 const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+randomInt(-spec.intervalVariance,spec.intervalVariance));
 
-const terrainAt=(dimension:Dimension,x:number,y:number,z:number):Block|undefined=>{try{return dimension.getBlock({x,y,z})}catch{return undefined}};
+const terrainAt=(dimension:Dimension,x:number,y:number,z:number):Block|undefined=>{try{return dimension.getBlock({x,y,z})}catch(error){reportCaughtError("clusters/floatingChunks","return dimension.getBlock({x,y,z}) at source line 60",error);return undefined}};
 
 const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   const skin=getComponentValue(source,"minecraft:skin_id",1),phase=getComponentValue(source,"minecraft:variant",1);
@@ -93,7 +95,7 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pre
   return undefined;
 };
 
-const pickBodyTerrainBlock=(source:Entity,origin=source.location,radius=SPAWN_CONFIG.radius,preferCenter=true,minimumRadius=SPAWN_CONFIG.minimumRadius):Block|undefined=>
+const pickBodyTerrainBlock=(source:Entity,origin:Vector3=source.location,radius:number=SPAWN_CONFIG.radius,preferCenter:boolean=true,minimumRadius:number=SPAWN_CONFIG.minimumRadius):Block|undefined=>
   pickTerrainBlockNear(source.dimension,origin,radius,preferCenter,minimumRadius,block=>withinBodyBlock(source,block));
 
 const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
@@ -102,7 +104,7 @@ const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
   try{
     const hit=dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false})?.block;
     if(hit&&isValidTerrainBlock(hit)&&!reservedBlocks.has(reservationKey(dimension,hit.x,hit.y,hit.z)))return hit;
-  }catch{}
+  }catch(error){reportCaughtError("clusters/floatingChunks","const hit=dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false})?.block; if(hit&&is at source line 106",error);}
   const fallback={x:origin.x+direction.x*Math.min(24,maxDistance),y:origin.y+direction.y*Math.min(24,maxDistance),z:origin.z+direction.z*Math.min(24,maxDistance)};
   return pickTerrainBlockNear(dimension,fallback,10);
 };
@@ -211,8 +213,8 @@ const clearNearbyItems=(job:ClusterJob):void=>{
   const radius=job.spawned>1?SPAWN_CONFIG.itemCleanupGroupRadius:SPAWN_CONFIG.itemCleanupSingleRadius;
   const location=job.leader&&validEntity(job.leader)?job.leader.location:{x:job.center.x+0.5,y:job.center.y+0.5,z:job.center.z+0.5};
   let items:Entity[]=[];
-  try{items=job.dimension.getEntities({type:"minecraft:item",location,maxDistance:radius})}catch{}
-  for(const item of items.slice(0,48))try{if(item.isValid)item.remove()}catch{}
+  try{items=job.dimension.getEntities({type:"minecraft:item",location,maxDistance:radius})}catch(error){reportCaughtError("clusters/floatingChunks","items=job.dimension.getEntities({type:\"minecraft:item\",location,maxDistance:radius}) at source line 215",error);}
+  for(const item of items.slice(0,48))try{if(item.isValid)item.remove()}catch(error){reportCaughtError("clusters/floatingChunks","if(item.isValid)item.remove() at source line 216",error);}
 };
 
 /** Finalizes a job and releases all of its reserved source blocks. */
@@ -231,12 +233,12 @@ const processOperation=(job:ClusterJob):boolean=>{
   const location={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5};
   if(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,location))return job.index>=job.offsets.length;
   let entity:Entity|undefined;
-  try{entity=createClusterFromBlock(block,location)}catch(error){if(isChunkError(error))return true}
+  try{entity=createClusterFromBlock(block,location)}catch(error){reportCaughtError("clusters/floatingChunks","entity=createClusterFromBlock(block,location) at source line 235",error);if(isChunkError(error))return true}
   if(!entity)return job.index>=job.offsets.length;
   if(!job.leader){
     job.leader=entity;job.leaderOffset=offset;
     setClusterPullOwner(entity,job.sourceMode,job.sourceId);
-    if(job.offsets.length>1)try{entity.addTag(CLUSTER_TAGS.leader)}catch{}
+    if(job.offsets.length>1)try{entity.addTag(CLUSTER_TAGS.leader)}catch(error){reportCaughtError("clusters/floatingChunks","entity.addTag(CLUSTER_TAGS.leader) at source line 240",error);}
   }else{
     const root=job.leaderOffset!;
     registerGluedChild(job.leader,entity,{x:offset.x-root.x,y:offset.y-root.y,z:offset.z-root.z});
@@ -283,7 +285,7 @@ const processJobs=():void=>{
 /** Starts the terrain-cluster summoning queue once. */
 export const startTerrainClusterJobs=():void=>{
   if(started)return;started=true;
-  system.runInterval(processJobs,SPAWN_CONFIG.jobTickInterval);
+  scheduleInterval("clusters/floatingChunks","visual",processJobs,SPAWN_CONFIG.jobTickInterval);
 };
 
 /** Returns extraction jobs plus delayed spawn entries waiting to become jobs. */

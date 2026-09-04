@@ -4,7 +4,7 @@
   "description": "Hii! this is a W.I.P",
   "main": "index.js",
   "scripts": {
-    "build": "node generate_enchants.js && esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
+    "build": "node generate_enchants.js && esbuild src/main.ts --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
     "typecheck": "npx --yes --package typescript@5.8.3 tsc --noEmit",
     "watch": "node watch.js"
   },

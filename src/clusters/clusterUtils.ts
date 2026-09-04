@@ -1,3 +1,4 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Entity, Vector3 } from "@minecraft/server";
 
 export const clamp=(value:number,min:number,max:number):number=>value<min?min:value>max?max:value;
@@ -6,14 +7,14 @@ export const distanceSquared=(a:Vector3,b:Vector3):number=>(a.x-b.x)**2+(a.y-b.y
 export const magnitude=(vector:Vector3):number=>Math.hypot(vector.x,vector.y,vector.z);
 export const normalize=(vector:Vector3):Vector3=>{const length=magnitude(vector);return length?{x:vector.x/length,y:vector.y/length,z:vector.z/length}:{x:0,y:0,z:0}};
 
-export const validEntity=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
-export const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
+export const validEntity=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("clusters/clusterUtils","return !!entity?.isValid at source line 9",error);return false}};
+export const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("clusters/clusterUtils","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 10",error);return false}};
 export const getComponentValue=(entity:Entity,id:string,fallback=0):number=>{try{
   const value=(entity as unknown as {getComponent:(componentId:string)=>{value?:number}|undefined}).getComponent(id)?.value;
   return typeof value==="number"?value:fallback;
-}catch{return fallback}};
+}catch(error){reportCaughtError("clusters/clusterUtils","const value=(entity as unknown as {getComponent:(componentId:string)=>{value?:number}|undefined}).getComponent(id)?.value; return typeof val at source line 14",error);return fallback}};
 
-const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??0}catch{return 0}};
+const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??0}catch(error){reportCaughtError("clusters/clusterUtils","return entity.getComponent(\"minecraft:health\")?.currentValue??0 at source line 16",error);return 0}};
 const livingMainStormDragon=(entity:Entity|undefined|null):entity is Entity=>!!entity&&validEntity(entity)&&entity.typeId==="minecraft:ender_dragon"&&health(entity)>0&&hasFamily(entity,"main_wither_storm");
 
 /** True only for the actual active Wither Storm body. Skin 2 is Play Dead and never generates body terrain clusters. */
@@ -33,7 +34,7 @@ export const normalizeCommandedStage=(mark:number):number=>mark>=101&&mark<=104?
 
 export const isActiveCommandedStorm=(entity:Entity|undefined|null):boolean=>{
   if(!validEntity(entity)||entity.typeId!=="decayed:commanded_wither"||health(entity)<=1)return false;
-  try{if(entity.hasComponent("minecraft:explode"))return false}catch{}
+  try{if(entity.hasComponent("minecraft:explode"))return false}catch(error){reportCaughtError("clusters/clusterUtils","if(entity.hasComponent(\"minecraft:explode\"))return false at source line 36",error);}
   return normalizeCommandedStage(getComponentValue(entity,"minecraft:mark_variant"))>10;
 };
 
@@ -68,8 +69,8 @@ const replaceable=new Set([
   "minecraft:lava","minecraft:flowing_lava"
 ]);
 
-export const isValidTerrainBlock=(block:Block|undefined):block is Block=>{try{return !!block?.isValid&&!ignoredTerrain.has(block.typeId)}catch{return false}};
-export const isReplaceableBlock=(block:Block|undefined):block is Block=>{try{return !!block?.isValid&&replaceable.has(block.typeId)}catch{return false}};
+export const isValidTerrainBlock=(block:Block|undefined):block is Block=>{try{return !!block?.isValid&&!ignoredTerrain.has(block.typeId)}catch(error){reportCaughtError("clusters/clusterUtils","return !!block?.isValid&&!ignoredTerrain.has(block.typeId) at source line 71",error);return false}};
+export const isReplaceableBlock=(block:Block|undefined):block is Block=>{try{return !!block?.isValid&&replaceable.has(block.typeId)}catch(error){reportCaughtError("clusters/clusterUtils","return !!block?.isValid&&replaceable.has(block.typeId) at source line 72",error);return false}};
 export const isSolidBlock=(block:Block|undefined):block is Block=>!!block&&!isReplaceableBlock(block);
 
 export const uniformDiskOffset=(radius:number):{x:number;z:number}=>{

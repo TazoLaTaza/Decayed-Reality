@@ -1,5 +1,6 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { cache } from "../clusters/cache";
+import { cache } from "../clusters/cache.js";
 import { isStormHuntEligible } from "./stormHuntEligibility.js";
 
 const TAU=Math.PI*2;
@@ -14,7 +15,8 @@ type FlightState={seed:number;nextScan:number;groundY:number;aheadY:number;leftY
 export type FlightCarrierState={seedA?:number;seedB?:number;randOffsetX?:number;randOffsetZ?:number;flight?:FlightState};
 export type TerrainFlight={y:number;groundY:number;targetY:number;clearance:number;actualClearance:number;phase:Phase;profile:Profile;emergency:boolean;climbSpeed:number;fallSpeed:number;swayX:number;swayZ:number;steerX:number;steerZ:number};
 
-export const FLIGHT_STYLE_DEFAULTS={motionStyleIntensity:1,verticalBreathAmp:1.3,horizontalSwayAmp:0.7,wobbleSpeed:0.026,randomOffsetStrength:0.12,randomOffsetLerp:0.055} as const;
+export interface FlightStyle{motionStyleIntensity:number;verticalBreathAmp:number;horizontalSwayAmp:number;wobbleSpeed:number;randomOffsetStrength:number;randomOffsetLerp:number;}
+export const FLIGHT_STYLE_DEFAULTS:Readonly<FlightStyle>={motionStyleIntensity:1,verticalBreathAmp:1.3,horizontalSwayAmp:0.7,wobbleSpeed:0.026,randomOffsetStrength:0.12,randomOffsetLerp:0.055};
 export const TERRAIN_FLIGHT_DEFAULTS={
   minClearance:28,closeDistance:90,midDistance:360,farDistance:1400,closeClearance:10,midClearance:17,farClearance:25,roamClearance:24,
   aggressiveBonus:-2,defensiveBonus:6,siegeBonus:5,hugeBonus:28,devourBonus:15,scanRadius:9,lookAhead:3.2,scanUp:44,scanDepth:220,scanInterval:7,
@@ -25,7 +27,7 @@ export const TERRAIN_FLIGHT_DEFAULTS={
 type TerrainConfig=typeof TERRAIN_FLIGHT_DEFAULTS;
 type ResolveOptions={tick?:number;mode?:string;distance?:number;anchor?:Vector3;dir?:{x:number;z:number};config?:Partial<TerrainConfig>};
 
-const valid=(e:Entity):boolean=>{try{return !!e?.isValid}catch{return false}};
+const valid=(e:Entity):boolean=>{try{return !!e?.isValid}catch(error){reportCaughtError("systems/stormHuntFlight","return !!e?.isValid at source line 28",error);return false}};
 const phaseOf=(e:Entity):Phase=>{
   const data=cache.stormDragonDataById?.get(e.id);
   if(data?.skinId===3||data?.group==="devour")return"devour";
@@ -34,7 +36,7 @@ const phaseOf=(e:Entity):Phase=>{
 };
 const profileOf=(e:Entity,mode:string):Profile=>{
   if(mode==="chase"||mode==="investigate")return"aggressive";
-  try{const a=Number(e.getDynamicProperty("q_last_action")??-1);return a===0?"aggressive":a===1?"defensive":a===2?"siege":"neutral"}catch{return"neutral"}
+  try{const a=Number(e.getDynamicProperty("q_last_action")??-1);return a===0?"aggressive":a===1?"defensive":a===2?"siege":"neutral"}catch(error){reportCaughtError("systems/stormHuntFlight","const a=Number(e.getDynamicProperty(\"q_last_action\")??-1);return a===0?\"aggressive\":a===1?\"defensive\":a===2?\"siege\":\"neutral\" at source line 37",error);return"neutral"}
 };
 const configOf=(cfg?:Partial<TerrainConfig>):TerrainConfig=>({...TERRAIN_FLIGHT_DEFAULTS,...cfg});
 
@@ -49,13 +51,13 @@ const rayGround=(e:Entity,x:number,z:number,top:number,depth:number):number|null
   try{
     const hit=e.dimension.getBlockFromRay({x,y:top,z},{x:0,y:-1,z:0},{maxDistance:depth,includeLiquidBlocks:false,includePassableBlocks:false});
     return hit?.block?.location?.y??null;
-  }catch{return null}
+  }catch(error){reportCaughtError("systems/stormHuntFlight","const hit=e.dimension.getBlockFromRay({x,y:top,z},{x:0,y:-1,z:0},{maxDistance:depth,includeLiquidBlocks:false,includePassableBlocks:false}); at source line 52",error);return null}
 };
 
 /** Uses a handful of engine raycasts instead of hundreds of per-column getBlock calls. */
 const sampleTerrain=(e:Entity,fs:FlightState,c:TerrainConfig,d:{x:number;z:number}):{ground:number;ahead:number;left:number;right:number}|null=>{
   const loc=e.location,s=side(d);
-  let maxY=320,minY=-64;try{const r=e.dimension.heightRange;maxY=r.max;minY=r.min}catch{}
+  let maxY=320,minY=-64;try{const r=e.dimension.heightRange;maxY=r.max;minY=r.min}catch(error){reportCaughtError("systems/stormHuntFlight","const r=e.dimension.heightRange;maxY=r.max;minY=r.min at source line 58",error);}
   const top=Math.min(maxY-2,Math.max(loc.y+c.scanUp,fs.groundY+c.scanUp));
   const depth=Math.min(top-minY,c.scanDepth+c.scanUp);
   const r=c.scanRadius,L=c.lookAhead;
@@ -84,7 +86,7 @@ const clearanceFor=(mode:string,dist:number,c:TerrainConfig,phase:Phase,profile:
   return Math.max(c.minClearance,base);
 };
 
-export const sampleFlightOffsets=(state:FlightCarrierState,tick:number,style:Partial<typeof FLIGHT_STYLE_DEFAULTS>=FLIGHT_STYLE_DEFAULTS)=>{
+export const sampleFlightOffsets=(state:FlightCarrierState,tick:number,style:Partial<FlightStyle>=FLIGHT_STYLE_DEFAULTS)=>{
   const s={...FLIGHT_STYLE_DEFAULTS,...style},a=(state.seedA??0.37)*TAU,b=(state.seedB??0.71)*TAU;
   const t=tick*s.wobbleSpeed*(1+Math.sin(tick*0.013+a)*0.14),I=s.motionStyleIntensity;
   const vertical=(Math.sin(t+a)*0.72+Math.sin(t*2.17+b)*0.28)*s.verticalBreathAmp*I;
@@ -108,7 +110,7 @@ export const resolveTerrainFlight=(e:Entity,state:FlightCarrierState,opts:Resolv
   fs.desiredY=lerp(fs.desiredY,raw,raw>fs.desiredY?c.targetRise:c.targetFall);
   const actual=loc.y-fs.groundY,moved=Math.abs(loc.x-fs.lastX)+Math.abs(loc.y-fs.lastY)+Math.abs(loc.z-fs.lastZ);
   fs.stuck=moved<0.055?fs.stuck+1:0;fs.lastX=loc.x;fs.lastY=loc.y;fs.lastZ=loc.z;
-  let blocked=false;try{const b=e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)});blocked=!!b&&!b.isAir&&!b.isLiquid}catch{}
+  let blocked=false;try{const b=e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)});blocked=!!b&&!b.isAir&&!b.isLiquid}catch(error){reportCaughtError("systems/stormHuntFlight","const b=e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)});blocked=!!b&&!b.isAir&&!b.isLiquid at source line 111",error);}
   const emergency=blocked||actual<Math.min(8,clearance*0.42)||fs.stuck>70;
   const y=emergency?Math.max(fs.desiredY,fs.groundY+clearance+c.emergencyClearance):fs.desiredY,sw=Math.sin((tick+fs.seed*613)*TAU/(c.hoverPeriod*phaseMul*1.7))*c.swayAmplitude,s=side(d);
   const terrainBias=clamp((fs.rightY-fs.leftY)/22,-1,1)*clamp(Math.max(0,fs.aheadY-fs.groundY)/12,0,1)*0.34;
@@ -118,6 +120,6 @@ export const resolveTerrainFlight=(e:Entity,state:FlightCarrierState,opts:Resolv
 export const stepTerrainImpulse=(e:Entity,state:FlightCarrierState,opts:ResolveOptions={}):TerrainFlight|null=>{
   const f=resolveTerrainFlight(e,state,opts);if(!f)return null;
   const dy=f.y-e.location.y,iy=clamp(dy*0.05,-f.fallSpeed,f.climbSpeed);
-  try{e.applyImpulse({x:f.swayX*0.018,y:iy,z:f.swayZ*0.018})}catch{}
+  try{e.applyImpulse({x:f.swayX*0.018,y:iy,z:f.swayZ*0.018})}catch(error){reportCaughtError("systems/stormHuntFlight","e.applyImpulse({x:f.swayX*0.018,y:iy,z:f.swayZ*0.018}) at source line 121",error);}
   return f;
 };

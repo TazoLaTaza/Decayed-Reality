@@ -1,18 +1,18 @@
-import { startCacheSystem } from "./cache";
-import { startClusterDataCleanup } from "./clusterData";
-import { startClusterLifecycle } from "./clusterSpawn";
-import { startClusterPullSystem } from "./clusterPull";
-import { startClusterDarknessSystem } from "./clusterDarkness";
-import { startTerrainClusterJobs } from "./floatingChunks";
-import { startStormDeathScatterSystem } from "./stormDeathScatter";
+import { startCacheSystem } from "./cache.js";
+import { startClusterDataCleanup } from "./clusterData.js";
+import { startClusterLifecycle } from "./clusterSpawn.js";
+import { startClusterPullSystem } from "./clusterPull.js";
+import { startClusterDarknessSystem } from "./clusterDarkness.js";
+import { startTerrainClusterJobs } from "./floatingChunks.js";
+import { startStormDeathScatterSystem } from "./stormDeathScatter.js";
 
-export { summonBeamCluster, summonStormCluster, summonStormGluedCluster, getPendingClusterJobCount } from "./floatingChunks";
+export { summonBeamCluster, summonStormCluster, summonStormGluedCluster, getPendingClusterJobCount } from "./floatingChunks.js";
 export {
   launchStormDeathCluster,spawnStormFallingBlock,getStormDeathScatterState,refreshStormFallingBlockPayloads,
   setStormFallingDevourEnabled,STORM_DEATH_SCATTER_CONFIG,STORM_FALLING_BLOCK_DEV
-} from "./stormDeathScatter";
-export type { ClusterSummonOptions } from "./floatingChunks";
-export type { ClusterPullMode, ClusterPullOwner } from "./clusterData";
+} from "./stormDeathScatter.js";
+export type { ClusterSummonOptions } from "./floatingChunks.js";
+export type { ClusterPullMode, ClusterPullOwner } from "./clusterData.js";
 
 let started=false;
 

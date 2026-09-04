@@ -1,9 +1,11 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
 import { overworld as getOverworld, playerDimensions } from "../core/world.js";
-import { CLUSTER_ENTITY_TYPE, CLUSTER_LIKE_TYPES, CLUSTER_TAGS, getClusterPullConfig } from "./clusterConfig";
-import { isActiveCommandedStorm, isActiveMainStorm } from "./clusterUtils";
-import { isBeamSource } from "../beam_functions/beam_filters";
+import { CLUSTER_ENTITY_TYPE, CLUSTER_LIKE_TYPES, CLUSTER_TAGS, getClusterPullConfig } from "./clusterConfig.js";
+import { isActiveCommandedStorm, isActiveMainStorm } from "./clusterUtils.js";
+import { isBeamSource } from "../beam_functions/beam_filters.js";
 
 export { getOverworld };
 
@@ -41,28 +43,28 @@ const IGNORED_AURA_VARIANTS=new Set([0,13,14,15]);
 /** Queries one entity selection across every currently active player dimension. */
 const query=(dimensions:Dimension[],options:Parameters<Dimension["getEntities"]>[0]):Entity[]=>{
   const out:Entity[]=[];
-  for(const dimension of dimensions)try{out.push(...dimension.getEntities(options))}catch{}
+  for(const dimension of dimensions)try{out.push(...dimension.getEntities(options))}catch(error){reportCaughtError("clusters/cache","out.push(...dimension.getEntities(options)) at source line 45",error);}
   return out;
 };
 
 /** Refreshes the player and active-dimension snapshots shared by every subsystem. */
 const refreshDimensionsAndPlayers=():Dimension[]=>{
-  try{cache.players=world.getAllPlayers()}catch{cache.players=[]}
-  try{cache.dimensions=playerDimensions()}catch{cache.dimensions=[]}
+  try{cache.players=world.getAllPlayers()}catch(error){reportCaughtError("clusters/cache","cache.players=world.getAllPlayers() at source line 51",error);cache.players=[]}
+  try{cache.dimensions=playerDimensions()}catch(error){reportCaughtError("clusters/cache","cache.dimensions=playerDimensions() at source line 52",error);cache.dimensions=[]}
   return cache.dimensions;
 };
 
 /** Reads a numeric entity component only once during a core cache refresh. */
 const componentValue=(entity:Entity,id:"minecraft:skin_id"|"minecraft:variant"):number=>{
-  try{return entity.getComponent(id)?.value??0}catch{return 0}
+  try{return entity.getComponent(id)?.value??0}catch(error){reportCaughtError("clusters/cache","return entity.getComponent(id)?.value??0 at source line 58",error);return 0}
 };
 
 /** Tests a type family only once while classifying a cached dragon. */
 const hasFamily=(entity:Entity,family:string):boolean=>{
-  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}
+  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("clusters/cache","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 63",error);return false}
 };
 
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/cache","return entity.hasTag(tag) at source line 66",error);return false}};
 
 /** Converts cached skin/variant values into the music and mechanics phase group. */
 const resolveStormGroup=(skinId:number,variant:number):StormGroup|null=>{
@@ -79,7 +81,7 @@ const classifyDragon=(entity:Entity):StormDragonData=>{
   const isMainStorm=hasFamily(entity,"main_wither_storm");
   const isHead=skinId===10&&(isMainStorm||hasFamily(entity,"wither_storm_head"));
   let sideBody=false;
-  try{sideBody=entity.hasTag("s_l")||entity.hasTag("s_r")}catch{}
+  try{sideBody=entity.hasTag("s_l")||entity.hasTag("s_r")}catch(error){reportCaughtError("clusters/cache","sideBody=entity.hasTag(\"s_l\")||entity.hasTag(\"s_r\") at source line 83",error);}
   const isAuraSource=!isHead&&!IGNORED_AURA_VARIANTS.has(variant)&&(sideBody||skinId===1||skinId===3||isMainStorm);
   return{entity,skinId,variant,group:resolveStormGroup(skinId,variant),isMainStorm,isHead,isAuraSource};
 };
@@ -143,5 +145,5 @@ export const startCacheSystem=():void=>{
   if(started)return;
   started=true;
   tickCache();
-  system.runInterval(tickCache,1);
+  scheduleInterval("clusters/cache","visual",tickCache,1);
 };

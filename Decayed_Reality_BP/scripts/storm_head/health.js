@@ -1,0 +1,54 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { system } from "@minecraft/server";
+import { cache } from "../clusters/cache.js";
+import { getBeamLockCount, getClusterBeamLockCount } from "./beamController.js";
+import { metrics } from "./state.js";
+import { collectBeamSources, currentHeads, currentStormBodies } from "./source.js";
+export const getStormSystemHealth = (route = "/health") => ({
+    status: metrics.lastError ? "degraded" : "ok",
+    system: "decayed:storm_head_beam",
+    version: "2.5",
+    route,
+    tick: system.currentTick,
+    startedTick: metrics.startedTick,
+    ticks: metrics.tickCount,
+    storms: currentStormBodies().length,
+    heads: currentHeads().length,
+    beamSources: collectBeamSources().length,
+    locks: getBeamLockCount(),
+    clusterLocks: getClusterBeamLockCount(),
+    cachedClusters: cache.clusterEntities?.length ?? 0,
+    lastError: metrics.lastError
+});
+export const getStormSystemRoute = (path) => path === "/" ? getStormSystemHealth("/") : path === "/health" ? getStormSystemHealth("/health") : undefined;
+export const formatStormSystemHealth = (health = getStormSystemHealth()) => `§7[StormSystem] ${health.status} v${health.version} tick=${health.tick} storms=${health.storms} heads=${health.heads} sources=${health.beamSources} locks=${health.locks} clusters=${health.clusterLocks}${health.lastError ? ` error=${health.lastError}` : ""}`;
+const reply = (source, text) => {
+    const entity = source;
+    try {
+        if (typeof entity?.sendMessage === "function") {
+            entity.sendMessage(text);
+            return;
+        }
+    }
+    catch (error) {
+        reportCaughtError("storm_head/health", "if(typeof entity?.sendMessage===\"function\"){entity.sendMessage(text);return} at source line 48", error);
+    }
+    try {
+        entity?.runCommand?.(`tellraw @s {"rawtext":[{"text":${JSON.stringify(text)}}]}`);
+    }
+    catch (error) {
+        reportCaughtError("storm_head/health", "entity?.runCommand?.(`tellraw @s {\"rawtext\":[{\"text\":${JSON.stringify(text)}}]}`) at source line 49", error);
+    }
+};
+try {
+    system.afterEvents.scriptEventReceive.subscribe(event => {
+        if (event.id !== "decayed:storm_system" && event.id !== "decayed:storm_system_health")
+            return;
+        const message = String(event.message ?? "health").trim().toLowerCase(), path = message === "root" || message === "/" ? "/" : "/health", health = getStormSystemRoute(path);
+        if (health)
+            reply(event.sourceEntity, formatStormSystemHealth(health));
+    });
+}
+catch (error) {
+    reportCaughtError("storm_head/health", "system.afterEvents.scriptEventReceive.subscribe(event=>{ if(event.id!==\"decayed:storm_system\"&&event.id!==\"decayed:storm_system_health\")retu at source line 56", error);
+}

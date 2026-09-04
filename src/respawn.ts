@@ -1,3 +1,4 @@
+import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { system } from "@minecraft/server"
 import type { Player, Dimension } from "@minecraft/server"
 
@@ -62,10 +63,10 @@ export async function fixStormDistance(player: Player, dimension: Dimension, sho
         camera.setCamera("minecraft:free", { location })
         if (preLength === length) {
             let i = 0
-            const tick = system.runInterval(() => {
+            const tick = scheduleInterval("respawn","critical",() => {
                 camera.clear()
 
-                if (i > 40) system.clearRun(tick)
+                if (i > 40) clearScheduledRun(tick)
                 i++
             }, 1)
         } else { await system.waitTicks(1); continue }

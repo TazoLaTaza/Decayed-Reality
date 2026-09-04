@@ -1,8 +1,9 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import { getBeamLockCount, getClusterBeamLockCount } from "./beamController";
-import { metrics } from "./state";
-import { collectBeamSources, currentHeads, currentStormBodies } from "./source";
+import { cache } from "../clusters/cache.js";
+import { getBeamLockCount, getClusterBeamLockCount } from "./beamController.js";
+import { metrics } from "./state.js";
+import { collectBeamSources, currentHeads, currentStormBodies } from "./source.js";
 
 export type StormSystemHealth={
   status:"ok"|"degraded";
@@ -45,12 +46,12 @@ export const formatStormSystemHealth=(health=getStormSystemHealth()):string=>`§
 
 const reply=(source:unknown,text:string):void=>{
   const entity=source as {sendMessage?:(message:string)=>void;runCommand?:(command:string)=>unknown}|undefined;
-  try{if(typeof entity?.sendMessage==="function"){entity.sendMessage(text);return}}catch{}
-  try{entity?.runCommand?.(`tellraw @s {"rawtext":[{"text":${JSON.stringify(text)}}]}`)}catch{}
+  try{if(typeof entity?.sendMessage==="function"){entity.sendMessage(text);return}}catch(error){reportCaughtError("storm_head/health","if(typeof entity?.sendMessage===\"function\"){entity.sendMessage(text);return} at source line 48",error);}
+  try{entity?.runCommand?.(`tellraw @s {"rawtext":[{"text":${JSON.stringify(text)}}]}`)}catch(error){reportCaughtError("storm_head/health","entity?.runCommand?.(`tellraw @s {\"rawtext\":[{\"text\":${JSON.stringify(text)}}]}`) at source line 49",error);}
 };
 
 try{system.afterEvents.scriptEventReceive.subscribe(event=>{
   if(event.id!=="decayed:storm_system"&&event.id!=="decayed:storm_system_health")return;
   const message=String(event.message??"health").trim().toLowerCase(),path=message==="root"||message==="/"?"/":"/health",health=getStormSystemRoute(path);
   if(health)reply(event.sourceEntity,formatStormSystemHealth(health));
-})}catch{}
+})}catch(error){reportCaughtError("storm_head/health","system.afterEvents.scriptEventReceive.subscribe(event=>{ if(event.id!==\"decayed:storm_system\"&&event.id!==\"decayed:storm_system_health\")retu at source line 56",error);}

@@ -1,8 +1,10 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EntityDamageCause, system, world } from "@minecraft/server";
 import type { Block, Dimension, Entity, Player, Vector3 } from "@minecraft/server";
-import { cache } from "../clusters/cache";
+import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
-import { createClusterFromBlock } from "../clusters/displayEntity";
+import { createClusterFromBlock } from "../clusters/displayEntity.js";
 
 type AuraState={entity:Entity;nextRefresh:number};
 type BiteState={head:Entity;active:boolean;lastTargetTick:number;nextDamageTick:number};
@@ -58,7 +60,7 @@ let vortexConfig:VortexConfig={...VORTEX_DEFAULTS};
 const allBlindByDimension=new Map<string,boolean>();
 
 
-const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return !!entity?.isValid at source line 62",error);return false}};
 
 
 const clamp=(value:number,min:number,max:number):number=>value<min?min:value>max?max:value;
@@ -73,16 +75,16 @@ const configNumber=(key:string,fallback:number,min:number,max:number):number=>{
 };
 
 /** Reads an entity's skin id without allowing component errors to escape. */
-const getSkinId=(entity:Entity):number=>{try{return entity.getComponent("minecraft:skin_id")?.value??0}catch{return 0}};
+const getSkinId=(entity:Entity):number=>{try{return entity.getComponent("minecraft:skin_id")?.value??0}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return entity.getComponent(\"minecraft:skin_id\")?.value??0 at source line 77",error);return 0}};
 
 /** Reads an entity's variant without allowing component errors to escape. */
-const getVariant=(entity:Entity):number=>{try{return entity.getComponent("minecraft:variant")?.value??0}catch{return 0}};
+const getVariant=(entity:Entity):number=>{try{return entity.getComponent("minecraft:variant")?.value??0}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return entity.getComponent(\"minecraft:variant\")?.value??0 at source line 80",error);return 0}};
 
 /** Tests an entity family safely. */
-const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
+const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 83",error);return false}};
 
 /** Treats only entities with a health component as damageable. */
-const isDamageable=(entity:Entity):boolean=>{try{return !!entity.getComponent("minecraft:health")}catch{return false}};
+const isDamageable=(entity:Entity):boolean=>{try{return !!entity.getComponent("minecraft:health")}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return !!entity.getComponent(\"minecraft:health\") at source line 86",error);return false}};
 
 /** Detects the is_sheared marker used by blinded beam heads. */
 const isSheared=(entity:Entity):boolean=>{
@@ -92,13 +94,13 @@ const isSheared=(entity:Entity):boolean=>{
     if(typeof component.value==="boolean")return component.value;
     if(typeof component.isSheared==="boolean")return component.isSheared;
     return true;
-  }catch{return false}
+  }catch(error){reportCaughtError("world_mechanics/storm_related_scripts","const component=entity.getComponent(\"minecraft:is_sheared\") as unknown as {value?:boolean;isSheared?:boolean}|undefined; if(!component)retur at source line 96",error);return false}
 };
 
 /** Fires an entity event with a command fallback for legacy entity definitions. */
 const triggerEntityEvent=(entity:Entity,eventId:string):void=>{
-  try{entity.triggerEvent(eventId);return}catch{}
-  try{entity.runCommand(`event entity @s ${eventId}`)}catch{}
+  try{entity.triggerEvent(eventId);return}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.triggerEvent(eventId);return at source line 101",error);}
+  try{entity.runCommand(`event entity @s ${eventId}`)}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.runCommand(`event entity @s ${eventId}`) at source line 102",error);}
 };
 
 /** Identifies body storms that spread the decay aura while excluding skin-10 head entities. */
@@ -106,7 +108,7 @@ const isAuraStormDragon=(dragon:Entity):boolean=>{
   if(!valid(dragon)||dragon.typeId!=="minecraft:ender_dragon")return false;
   const variant=getVariant(dragon),skin=getSkinId(dragon);
   if(IGNORED_STORM_VARIANTS.has(variant)||skin===10)return false;
-  try{if(dragon.hasTag("s_l")||dragon.hasTag("s_r"))return true}catch{}
+  try{if(dragon.hasTag("s_l")||dragon.hasTag("s_r"))return true}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","if(dragon.hasTag(\"s_l\")||dragon.hasTag(\"s_r\"))return true at source line 110",error);}
   return skin===1||skin===3||hasFamily(dragon,"main_wither_storm");
 };
 
@@ -120,16 +122,16 @@ const collectAuraSources=():Entity[]=>{
 
 /** Applies the aura effect and one-time entry event. */
 const applyAuraEnter=(entity:Entity):void=>{
-  try{entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false})}catch{}
+  try{entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false}) at source line 124",error);}
   triggerEntityEvent(entity,AURA_ENTER_EVENT);
 };
 
 /** Refreshes the aura effect without replaying its entry event. */
-const refreshAura=(entity:Entity):void=>{try{entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false})}catch{}};
+const refreshAura=(entity:Entity):void=>{try{entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false}) at source line 129",error);}};
 
 /** Removes the aura effect and fires its exit event. */
 const applyAuraExit=(entity:Entity):void=>{
-  try{entity.removeEffect(AURA_EFFECT)}catch{}
+  try{entity.removeEffect(AURA_EFFECT)}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.removeEffect(AURA_EFFECT) at source line 133",error);}
   triggerEntityEvent(entity,AURA_EXIT_EVENT);
 };
 
@@ -145,7 +147,7 @@ const tickDecayAura=():void=>{
   const seen=new Map<string,Entity>();
   for(const source of sources){
     let nearby:Entity[]=[];
-    try{nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:["minecraft:player"]})}catch{continue}
+    try{nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:["minecraft:player"]})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:[\"minecraft:player\"]}) at source line 149",error);continue}
     for(const entity of nearby){
       if(!valid(entity)||sourceIds.has(entity.id)||!isDamageable(entity))continue;
       seen.set(entity.id,entity);
@@ -192,7 +194,7 @@ const getBiteTargets=(head:Entity):Entity[]=>{
       maxDistance:biteConfig.radius,
       excludeFamilies:["wither_storm"]
     }).filter(entity=>valid(entity)&&entity.id!==head.id&&isDamageable(entity));
-  }catch{return[]}
+  }catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return head.dimension.getEntities({ location:head.location, maxDistance:biteConfig.radius, excludeFamilies:[\"wither_storm\"] }).filter(entity at source line 196",error);return[]}
 };
 
 /** Applies repository-matching wither damage to every current bite target. */
@@ -200,7 +202,7 @@ const damageBiteTargets=(head:Entity,targets:Entity[]):void=>{
   if(biteConfig.damage<=0)return;
   for(const target of targets){
     if(!valid(target)||hasFamily(target,"wither_storm"))continue;
-    try{target.applyDamage(biteConfig.damage,{cause:EntityDamageCause.wither,damagingEntity:head})}catch{}
+    try{target.applyDamage(biteConfig.damage,{cause:EntityDamageCause.wither,damagingEntity:head})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","target.applyDamage(biteConfig.damage,{cause:EntityDamageCause.wither,damagingEntity:head}) at source line 204",error);}
   }
 };
 
@@ -293,7 +295,7 @@ const runVortex=(dimension:Dimension,center:Vector3,rate:number,radius:number,fo
       try{
         const block=dimension.getBlockFromRay({x,y:center.y+20,z},{x:0,y:-1,z:0},{maxDistance:60,includeLiquidBlocks:false,includePassableBlocks:false})?.block;
         if(block&&!IGNORED_VORTEX_BLOCKS.has(block.typeId)&&block.location.y>bestY){best=block;bestY=block.location.y}
-      }catch{}
+      }catch(error){reportCaughtError("world_mechanics/storm_related_scripts","const block=dimension.getBlockFromRay({x,y:center.y+20,z},{x:0,y:-1,z:0},{maxDistance:60,includeLiquidBlocks:false,includePassableBlocks:fal at source line 297",error);}
     }
 
     if(!best)continue;
@@ -301,7 +303,7 @@ const runVortex=(dimension:Dimension,center:Vector3,rate:number,radius:number,fo
       if(vortexConfig.displayChance>0&&Math.random()<vortexConfig.displayChance){
         if(!createClusterFromBlock(best))best.setType("minecraft:air");
       }else best.setType("minecraft:air");
-    }catch{}
+    }catch(error){reportCaughtError("world_mechanics/storm_related_scripts","if(vortexConfig.displayChance>0&&Math.random()<vortexConfig.displayChance){ if(!createClusterFromBlock(best))best.setType(\"minecraft:air\");  at source line 305",error);}
   }
 };
 
@@ -360,13 +362,13 @@ const tickVortexSystem=():void=>{
     const allBlind=heads.every(isSheared);
     const mainStorm=getMainStormInDimension(dimensionId);
     let rage=false;
-    try{rage=mainStorm?.getDynamicProperty("rage_lite_active")===true}catch{}
+    try{rage=mainStorm?.getDynamicProperty("rage_lite_active")===true}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","rage=mainStorm?.getDynamicProperty(\"rage_lite_active\")===true at source line 364",error);}
     if(!allBlind&&!rage){allBlindByDimension.delete(dimensionId);continue}
 
     const previouslyBlind=allBlindByDimension.get(dimensionId)===true;
     if(allBlind&&!previouslyBlind){
       allBlindByDimension.set(dimensionId,true);
-      for(const player of players)if(valid(player))try{player.playSound("mob.wither_storm.evolve_important")}catch{}
+      for(const player of players)if(valid(player))try{player.playSound("mob.wither_storm.evolve_important")}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","player.playSound(\"mob.wither_storm.evolve_important\") at source line 370",error);}
     }else if(!allBlind&&previouslyBlind)allBlindByDimension.delete(dimensionId);
 
     const center=mainStorm?.location??averageHeadLocation(heads);
@@ -378,8 +380,8 @@ const tickVortexSystem=():void=>{
 
 reloadBiteConfig();
 reloadVortexConfig();
-system.runInterval(reloadBiteConfig,20);
-system.runInterval(reloadVortexConfig,40);
-system.runInterval(tickDecayAura,AURA_INTERVAL);
-system.runInterval(tickBiteSystem,1);
-system.runInterval(tickVortexSystem,1);
+scheduleInterval("world_mechanics/storm_related_scripts","gameplay",reloadBiteConfig,20);
+scheduleInterval("world_mechanics/storm_related_scripts","gameplay",reloadVortexConfig,40);
+scheduleInterval("world_mechanics/storm_related_scripts","gameplay",tickDecayAura,AURA_INTERVAL);
+scheduleInterval("world_mechanics/storm_related_scripts","gameplay",tickBiteSystem,1);
+scheduleInterval("world_mechanics/storm_related_scripts","gameplay",tickVortexSystem,1);
