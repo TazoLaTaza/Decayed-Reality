@@ -465,6 +465,9 @@
             "head_scale": "query.skin_id==10"
           },
           {
+            "beam_length": "query.skin_id==10"
+          },
+          {
             "left_head": "query.skin_id==10 && query.is_baby"
           },
           {
@@ -628,6 +631,7 @@
         "shoot_c": "controller.animation.wither_storm.shooting",
         "spawn_c": "controller.animation.wither_storm.spawn",
         "head_scale": "animation.wither_storm.head_scale",
+        "beam_length": "animation.wither_storm.beam_length",
         "right_head": "animation.wither_storm.right_head",
         "left_head": "animation.wither_storm.left_head"
       },

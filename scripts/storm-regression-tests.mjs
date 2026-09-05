@@ -73,7 +73,7 @@ const setup=()=>{
   api.cache.stormDragonDataById=new Map();
   api.errors.length=0;api.spawned.length=0;api.children.clear();api.owners.clear();
   const dim=dimension(),head=new api.Entity('head','minecraft:ender_dragon',{x:0,y:80,z:0}),storm=new api.Entity('storm','minecraft:ender_dragon',{x:0,y:80,z:-15});
-  head.dimension=storm.dimension=dim;head.components['minecraft:skin_id']={value:10};head.addTag('bm1');
+  head.dimension=storm.dimension=dim;head.components['minecraft:skin_id']={value:10};head.setProperty('decayed:beam_distance',196);head.addTag('bm1');
   storm.families.add('main_wither_storm');storm.components={'minecraft:health':{currentValue:100},'minecraft:skin_id':{value:1},'minecraft:variant':{value:8}};
   api.cache.dragons=[storm,head];api.cache.stormHeadDragons=[head];
   return {dim,head,storm};
@@ -190,6 +190,13 @@ await test('beam jobs follow live underwater terrain contact instead of a frozen
   const random=Math.random;Math.random=()=>.99;try{api.tickBeamClusters();hit=second;head.setRotation(api.beamAimRotation(head,head.location,{x:4.5,y:63.5,z:64.5}));api.system.currentTick++;api.tickBeamClusters()}finally{Math.random=random}
   assert.equal(api.spawned.at(-1)?.typeId,'minecraft:deepslate');assert.equal(first.typeId,'minecraft:stone');assert.equal(water.typeId,'minecraft:water');
 });
+await test('beam visual distance reuses same-tick contact and smooths terrain changes',()=>{
+  api.system.currentTick+=100;const {head,dim}=setup(),nearBlock=block(dim,'minecraft:stone',0,80,40);dim.ray=()=>({block:nearBlock});
+  const source=api.makeBeamSource(head),before=dim.rays;api.tickBeamVisualLength();const first=head.getProperty('decayed:beam_distance');
+  assert.ok(first>40&&first<42);assert.equal(dim.rays,before+1);api.getBeamTerrainContact(source);assert.equal(dim.rays,before+1,'same-tick contact was raycast twice');
+  api.system.currentTick++;dim.ray=()=>undefined;api.tickBeamVisualLength();const extended=head.getProperty('decayed:beam_distance'),expected=first+(api.BEAM_CFG.stormMaxDistance-first)*api.BEAM_VISUAL_CFG.extendAlpha;near(extended,expected);
+  api.system.currentTick++;dim.ray=()=>({block:nearBlock});api.tickBeamVisualLength();const shortened=head.getProperty('decayed:beam_distance'),contact=api.getBeamTerrainContact(api.makeBeamSource(head)).distance;near(shortened,extended+(contact-extended)*api.BEAM_VISUAL_CFG.shrinkAlpha);assert.ok(shortened<extended);
+});
 await test('fresh storms read missing evolution scores without identity errors; writes still bootstrap scores',()=>{
   setup();api.objectives.clear();api.scoreboardReads.length=0;
   const fresh=new api.Entity('new-storm','minecraft:ender_dragon');
@@ -208,14 +215,15 @@ await test('unexpected scoreboard failures still produce actionable diagnostics'
   try{assert.equal(api.sbGet({id:'existing',isValid:true},'ws_pe'),0);assert.ok(api.errors.some(e=>e[1]==='read scoreboard objective ws_pe'&&e[2].message==='scoreboard storage unavailable'))}
   finally{api.scoreboardFailure.error=undefined}
 });
-await test('near and far beam absorption finish in approximately half the original time',()=>{
+await test('cluster beam absorption uses half radius and exactly five-percent slower travel',()=>{
+  near(api.BEAM_CFG.clusterAbsorbDistance,4.25);near(api.BEAM_CFG.clusterBeamShrinkFar,.68*.95);near(api.BEAM_CFG.clusterBeamShrinkNear,1.64*.95);
   for(const distance of [20,60,160]){
     const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'speed-cluster','decayed:cluster',api.pointOnRay(source.origin,source.direction,distance));
-    let oldT=distance,oldTicks=0;
-    while(oldT>8.5){oldT-=.34+(.82-.34)*(1-Math.min(1,oldT/42));oldTicks++}
+    let expectedT=distance,expectedTicks=0;
+    while(expectedT>api.BEAM_CFG.clusterAbsorbDistance){const nearFactor=1-Math.min(1,expectedT/api.BEAM_CFG.clusterNearDistance);expectedT=Math.max(0,expectedT-(api.BEAM_CFG.clusterBeamShrinkFar+(api.BEAM_CFG.clusterBeamShrinkNear-api.BEAM_CFG.clusterBeamShrinkFar)*nearFactor));expectedTicks++}
     assert.ok(api.captureBeamLock(cluster,head));let ticks=0;
-    while(cluster.isValid&&ticks<oldTicks){api.system.currentTick++;api.tickBeamLocks();ticks++}
-    assert.equal(cluster.isValid,false);assert.ok(Math.abs(ticks-oldTicks/2)<=2,`distance ${distance}: ${ticks} ticks versus old ${oldTicks}`);
+    while(cluster.isValid&&ticks<=expectedTicks+1){api.system.currentTick++;api.tickBeamLocks();ticks++}
+    assert.equal(cluster.isValid,false);assert.equal(ticks,expectedTicks,`distance ${distance}: ${ticks} ticks versus expected ${expectedTicks}`);
   }
 });
 await test('vortex drive, ramp and acceleration ceilings double without changing intervals or compounding cached values',()=>{

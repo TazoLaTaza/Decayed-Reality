@@ -80,10 +80,10 @@ export const BEAM_CFG={
   sourceTeleportReleaseDistance:12,
   sourceFollowPlayer:0.045,
   sourceFollowMaxImpulse:0.035,
-  clusterBeamShrinkFar:0.68,
-  clusterBeamShrinkNear:1.64,
+  clusterBeamShrinkFar:0.646,
+  clusterBeamShrinkNear:1.558,
   clusterNearDistance:42,
-  clusterAbsorbDistance:8.5,
+  clusterAbsorbDistance:4.25,
   clusterReleaseCooldownTicks:80,
   commandedRotateDistance:7,
   commandedRotateAlpha:0.16,
@@ -109,6 +109,14 @@ export const OUTAGE_CFG={
   intervalMax:4200,
   durationMin:200,
   durationMax:340
+} as const;
+
+export const BEAM_VISUAL_CFG={
+  interval:2,
+  minDistance:3,
+  shrinkAlpha:0.55,
+  extendAlpha:0.28,
+  syncEpsilon:0.25
 } as const;
 
 export const GROUND_BEAM_CFG={

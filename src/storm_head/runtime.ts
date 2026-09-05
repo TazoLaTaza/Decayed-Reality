@@ -3,8 +3,8 @@ import { registerScheduledTask } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import { tickBeamAvailability } from "./availability.js";
 import { getBeamLockCount, getClusterBeamLockCount, tickBeamAcquisition, tickBeamLocks } from "./beamController.js";
-import { tickBeamClusters } from "./beamClusters.js";
-import { DEBUG_CFG, GROUND_BEAM_CFG, OUTAGE_CFG } from "./config.js";
+import { tickBeamClusters, tickBeamVisualLength } from "./beamClusters.js";
+import { BEAM_VISUAL_CFG, DEBUG_CFG, GROUND_BEAM_CFG, OUTAGE_CFG } from "./config.js";
 import { tickStormSystemDebug } from "./debug.js";
 import { tickHeadController } from "./headController.js";
 import { metrics, pruneRuntimeState } from "./state.js";
@@ -30,6 +30,7 @@ export const startStormHeadRuntime=():void=>{
   // background work, and therefore cannot be starved while the scheduler is pressured.
   stage("availability","gameplay",95,OUTAGE_CFG.tickInterval,2,tickBeamAvailability);
   stage("beam-locks","gameplay",90,1,1,()=>{tickBeamLocks();metrics.lockCount=getBeamLockCount();metrics.clusterLockCount=getClusterBeamLockCount()});
+  stage("beam-length","visual",55,BEAM_VISUAL_CFG.interval,1,tickBeamVisualLength);
   stage("beam-acquire","gameplay",30,2,2,()=>tickBeamAcquisition(1));
   stage("ground-clusters","background",40,GROUND_BEAM_CFG.interval,1,tickBeamClusters);
   stage("structure-targets","background",35,STRUCTURE_SCAN_INTERVAL,3,tickHeadStructureTargets);

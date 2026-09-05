@@ -102,7 +102,13 @@
 					"type": "bool",
 					"default": false,
 					"client_sync": true
-				}
+				},
+        "decayed:beam_distance": {
+          "type": "float",
+          "default": 196.0,
+          "range": [0.0, 196.0],
+          "client_sync": true
+        }
       }
     },
     "components": {
