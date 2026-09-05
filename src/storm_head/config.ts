@@ -59,7 +59,7 @@ export const HEAD_CFG={
 export const BEAM_CFG={
   stormMaxDistance:196,
   commandedMaxDistance:128,
-  stormRadius:2.25,
+  stormRadius:1.25,
   stormEndRadius:11.25,
   commandedRadius:5.5,
   commandedEndRadius:5.5,
@@ -100,8 +100,8 @@ export const BEAM_AIM={
   stormHead:{yaw:0,pitch:0},
   dragon10:{yaw:0,pitch:-1},
   commanded:{yaw:0,pitch:0},
-  stormOffset:{x:0,y:0,z:0} as Vector3,
-  dragon10Offset:{x:0,y:0,z:0} as Vector3,
+  stormOffset:{x:0,y:3,z:0} as Vector3,
+  dragon10Offset:{x:0,y:3,z:0} as Vector3,
   commandedOffset:{x:0,y:0,z:0} as Vector3
 } as const;
 

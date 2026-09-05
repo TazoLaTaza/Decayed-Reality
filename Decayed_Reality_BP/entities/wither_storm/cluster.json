@@ -54,7 +54,8 @@
 				"has_collision": false,
 				"has_gravity": false
 			},
-		    "minecraft:conditional_bandwidth_optimization": {},
+		    
+			"minecraft:conditional_bandwidth_optimization": {},
 			"minecraft:on_death": {
 				"event": "decayed:death"
 			}
