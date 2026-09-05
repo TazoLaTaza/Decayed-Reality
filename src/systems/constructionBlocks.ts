@@ -8,7 +8,7 @@ export const constructionWeight=(typeId:string):number=>{
   if(furnishings.has(id))return 3;
   if(metals.has(id)||/^(?:waxed_)?(?:(?:exposed|weathered|oxidized)_)?(?:cut_)?copper(?:_block|_grate|_bulb)?$/.test(id))return 2.5;
   if(/(?:^|_)(?:door|trapdoor|glass|glass_pane|stained_glass|stained_glass_pane)$/.test(id))return 2.6;
-  if(/(?:^|_)(?:planks|log|log2|wood|stem|hyphae)$/.test(id)||id.startsWith("stripped_"))return 2.4;
+  if(/(?:^|_)planks$/.test(id)||id.startsWith("stripped_"))return 2.4;
   if(/(?:^|_)(?:stairs|slab|slab\d|double_slab|fence|fence_gate|wall)$/.test(id))return 1.8;
   if(/(?:^|_)(?:bricks|brick_block|tiles)$/.test(id)||/^(?:mossy_)?cobblestone$/.test(id)||id==="stonebrick"||id==="nether_brick")return 1.9;
   if(id.startsWith("polished_")||id.startsWith("chiseled_")||/^(?:cut|smooth)_(?:red_)?sandstone$/.test(id)||id==="smooth_stone")return 1.6;

@@ -95,8 +95,8 @@ await test('lane budgets still defer work and timeouts retain their delay',()=>{
   finally{dispose.forEach(fn=>fn());api.clearScheduledRun(handle);api.setSchedulerPressureForTesting(0)}
 });
 await test('construction classification includes stairs, metals and crafted blocks; excludes terrain and protected blocks',()=>{
-  for(const id of ['oak_planks','brick_block','glass','glass_pane','white_concrete','stone_bricks','stonebrick','oak_door','dark_oak_fence','oak_stairs','stone_brick_stairs','stone_block_slab2','iron_block','gold_block','netherite_block','waxed_oxidized_copper','crafting_table','chiseled_bookshelf','red_bed','polished_deepslate','copper_grate','purpur_block','oak_log','log','log2','oak_wood','crimson_stem','warped_hyphae','terracotta','red_terracotta','red_glazed_terracotta','hardened_clay','stained_hardened_clay'])assert.ok(api.constructionWeight('minecraft:'+id)>0,id);
-  for(const id of ['air','water','lava','stone','deepslate','dirt','grass_block','sand','gravel','oak_leaves','bedrock','command_block','barrier','coal_ore','torchflower'])assert.equal(api.constructionWeight('minecraft:'+id),0,id);
+  for(const id of ['oak_planks','brick_block','glass','glass_pane','white_concrete','stone_bricks','stonebrick','oak_door','dark_oak_fence','oak_stairs','stone_brick_stairs','stone_block_slab2','iron_block','gold_block','netherite_block','waxed_oxidized_copper','crafting_table','chiseled_bookshelf','red_bed','polished_deepslate','copper_grate','purpur_block','stripped_oak_log','stripped_crimson_stem','terracotta','red_terracotta','red_glazed_terracotta','hardened_clay','stained_hardened_clay'])assert.ok(api.constructionWeight('minecraft:'+id)>0,id);
+  for(const id of ['air','water','lava','stone','deepslate','dirt','grass_block','sand','gravel','oak_leaves','oak_log','log','log2','oak_wood','crimson_stem','warped_hyphae','bedrock','command_block','barrier','coal_ore','torchflower'])assert.equal(api.constructionWeight('minecraft:'+id),0,id);
   assert.equal(api.constructionWeight('decayed:air_stairs'),0);
 });
 await test('beam aim compensates the emitter height and dragon pitch offset',()=>{
@@ -125,7 +125,7 @@ await test('captured clusters remain on a rotating/translating beam past grace a
   for(let i=0;i<500&&cluster.isValid;i++){
     api.system.currentTick++;head.rotation.y=i<40?i:90+(i-40)*.2;head.location.x+=.05;api.tickBeamLocks();
     if(!cluster.isValid)break;assert.ok(api.isBeamLocked(cluster),'lock released on head turn');const state=api.beamLocks.get(cluster.id),source=api.makeBeamSource(head);
-    assert.ok(state.beamT<previous);previous=state.beamT;near(api.dist(cluster.location,api.pointOnRay(source.origin,source.direction,state.beamT)),0);near(child.location.x-cluster.location.x,1);
+    assert.ok(state.beamT<previous);previous=state.beamT;const radial=api.dist(cluster.location,api.pointOnRay(source.origin,source.direction,state.beamT));assert.ok(radial<=api.beamRadiusAt(source,state.beamT)*.73+.02,'spiral escaped beam tunnel');if(i>2)assert.ok(radial>.05,'cluster collapsed onto beam axis');near(child.location.x-cluster.location.x,1);
     assert.equal(api.attackTargets.has(head.id),false,'head chased its own cluster');
   }
   assert.equal(cluster.isValid,false,'cluster stalled at absorption boundary');assert.equal(child.isValid,false);assert.equal(api.beamLocks.size,0);
@@ -177,6 +177,18 @@ await test('beam creation samples the actual thin wall hit and leaves natural ne
   const random=Math.random;Math.random=()=>.99;
   try{assert.ok(api.summonGroundClusters(head)>0)}finally{Math.random=random}
   assert.equal(api.spawned[0].typeId,'minecraft:glass');assert.equal(dirt.typeId,'minecraft:dirt');
+});
+await test('artificial block locks stay exact and clear when that block becomes a cluster',()=>{
+  const {head,dim}=setup();api.tickHeadController();const state=api.headStates.get(head.id),wall=block(dim,'minecraft:glass',0,64,60),neighbor=block(dim,'minecraft:brick_block',2,64,60);head.setRotation(api.beamAimRotation(head,head.location,{x:.5,y:64.5,z:60.5}));dim.ray=()=>({block:wall});
+  api.scanHeadStructure(state,api.system.currentTick);assert.deepEqual(api.getHeadStructureBlock(head),{x:0,y:64,z:60});api.system.currentTick+=api.STRUCTURE_SCAN_INTERVAL;api.scanHeadStructure(state,api.system.currentTick);assert.deepEqual(api.getHeadStructureBlock(head),{x:0,y:64,z:60});assert.equal(neighbor.typeId,'minecraft:brick_block');
+  const random=Math.random;Math.random=()=>.99;try{api.tickBeamClusters();api.system.currentTick++;api.tickBeamClusters();for(let i=0;i<3;i++){api.system.currentTick++;api.tickBeamClusters()}}finally{Math.random=random}
+  assert.equal(wall.typeId,'minecraft:air');assert.equal(api.getHeadStructureTarget(head),undefined);assert.equal(neighbor.typeId,'minecraft:brick_block');
+});
+await test('beam jobs follow live underwater terrain contact instead of a frozen starting point',()=>{
+  api.system.currentTick+=100;
+  const {head,dim}=setup(),first=block(dim,'minecraft:stone',0,64,60),second=block(dim,'minecraft:deepslate',4,63,64),water=block(dim,'minecraft:water',4,64,64);water.isLiquid=true;let hit=first;dim.ray=()=>({block:hit});head.setRotation(api.beamAimRotation(head,head.location,{x:.5,y:64.5,z:60.5}));
+  const random=Math.random;Math.random=()=>.99;try{api.tickBeamClusters();hit=second;head.setRotation(api.beamAimRotation(head,head.location,{x:4.5,y:63.5,z:64.5}));api.system.currentTick++;api.tickBeamClusters()}finally{Math.random=random}
+  assert.equal(api.spawned.at(-1)?.typeId,'minecraft:deepslate');assert.equal(first.typeId,'minecraft:stone');assert.equal(water.typeId,'minecraft:water');
 });
 await test('fresh storms read missing evolution scores without identity errors; writes still bootstrap scores',()=>{
   setup();api.objectives.clear();api.scoreboardReads.length=0;
@@ -230,10 +242,10 @@ await test('flight altitude remains inside dimension limits even during an emerg
   const floor=block(dim,'minecraft:stone',0,117,0);dim.ray=()=>({block:floor});
   const state={};for(let tick=0;tick<100;tick++){const f=api.resolveTerrainFlight(storm,state,{tick,mode:'roam'});assert.ok(f.y<=112);assert.ok(f.targetY<=112);assert.ok(Number.isFinite(f.y))}
 });
-await test('a nearby log beside a terrain impact is accepted with only eight neighbor probes',()=>{
+await test('natural logs are ignored while nearby stripped construction is found within eight probes',()=>{
   const {head,dim}=setup();api.tickHeadController();const state=api.headStates.get(head.id),ground=block(dim,'minecraft:dirt',0,63,60);
-  block(dim,'minecraft:oak_log',2,64,60);dim.ray=()=>({block:ground});const before=dim.reads;
-  api.scanHeadStructure(state,api.system.currentTick);assert.deepEqual(api.getHeadStructureTarget(head),{x:2.5,y:64.5,z:60.5});assert.ok(dim.reads-before<=api.STRUCTURE_NEIGHBOR_PROBES);
+  block(dim,'minecraft:oak_log',2,64,60);block(dim,'minecraft:stripped_oak_log',-2,64,60);dim.ray=()=>({block:ground});const before=dim.reads;
+  api.scanHeadStructure(state,api.system.currentTick);assert.deepEqual(api.getHeadStructureTarget(head),{x:-1.5,y:64.5,z:60.5});assert.ok(dim.reads-before<=api.STRUCTURE_NEIGHBOR_PROBES);
 });
 await test('geometric raycasts discover a small build from cruising height without an active beam',()=>{
   const {head,storm,dim}=setup();head.location.y=storm.location.y=117;api.tickHeadController();head.setProperty('decayed:has_beam',false);

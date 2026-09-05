@@ -3,7 +3,7 @@ import { Player, system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { consumeClusterGroup, markClusterPulled, setClusterPullOwner, syncGluedChildren } from "../clusters/clusterData.js";
 import { BEAM_CFG } from "./config.js";
-import { clamp, clampMagnitude, closestRayT, dist, lerp, mag, mul, normalize, pointOnRay, sub, wrap180 } from "./math.js";
+import { add, clamp, clampMagnitude, closestRayT, cross, dist, dot, lerp, mag, mul, normalize, pointOnRay, sub, wrap180 } from "./math.js";
 import { attackTargets, beamLocks, escapeCooldowns } from "./state.js";
 import type { BeamLock } from "./state.js";
 import { canBeamTarget, collectBeamSources, isSurvival, makeBeamSource, targetPoint } from "./source.js";
@@ -12,7 +12,7 @@ import type { BeamSourceData } from "./source.js";
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamController","return !!entity?.isValid at source line 11",error);return false}};
 const setBool=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id as never,value)}catch(error){reportCaughtError("storm_head/beamController","entity.setProperty(id as never,value) at source line 12",error);}};
 let sourceScanCursor=0;
-const ACQUISITION_CANDIDATE_LIMIT=64;
+const ACQUISITION_CANDIDATE_LIMIT=64,ORBIT_COS=Math.cos(0.22),ORBIT_SIN=Math.sin(0.22);
 const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:item","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:commanded_wither","decayed:wither_storm","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
 
 export const beamRadiusAt=(source:BeamSourceData,t:number):number=>{
@@ -85,6 +85,7 @@ const feedbackPlayer=(player:Player,state:BeamLock):void=>{
 };
 
 const sourceFollow=(sourceDelta:Vector3):Vector3=>clampMagnitude(mul(sourceDelta,BEAM_CFG.sourceFollowPlayer),BEAM_CFG.sourceFollowMaxImpulse);
+const orbitBasis=(direction:Vector3):{u:Vector3;v:Vector3}=>{const ref=Math.abs(direction.y)>.92?{x:1,y:0,z:0}:{x:0,y:1,z:0},u=normalize(cross(ref,direction));return{u,v:normalize(cross(direction,u))}};
 
 const applyPlayerPull=(player:Player,state:BeamLock,target:Vector3,sourceDelta:Vector3):boolean=>{
   if(!isSurvival(player))return false;
@@ -112,11 +113,14 @@ const applyEntityPull=(entity:Entity,target:Vector3):boolean=>{
 const applyClusterPull=(cluster:Entity,state:BeamLock,source:BeamSourceData):boolean=>{
   const dt=clamp(system.currentTick-state.lastMoveTick,0,4),near=1-clamp(state.beamT/BEAM_CFG.clusterNearDistance,0,1);
   state.beamT=Math.max(0,state.beamT-lerp(BEAM_CFG.clusterBeamShrinkFar,BEAM_CFG.clusterBeamShrinkNear,near)*dt);
-  const target=pointOnRay(source.origin,source.direction,state.beamT);
-  // Beam-local distance follows CWS's constraint approach; physics cannot lag behind a rotating ray.
-  cluster.teleport(target,{checkForBlocks:false,keepVelocity:false});cluster.clearVelocity();
   if(state.beamT<=BEAM_CFG.clusterAbsorbDistance){consumeClusterGroup(cluster);return false}
-  markClusterPulled(cluster);syncGluedChildren(cluster);
+  const axis=pointOnRay(source.origin,source.direction,state.beamT),basis=orbitBasis(source.direction),radial=sub(cluster.location,pointOnRay(source.origin,source.direction,closestRayT(cluster.location,source.origin,source.direction)));
+  if(state.orbitX===undefined||state.orbitY===undefined){const r=mag(radial);state.orbitX=r>.05?dot(radial,basis.u)/r:1;state.orbitY=r>.05?dot(radial,basis.v)/r:0;state.orbitRadius=Math.max(.25,Math.min(beamRadiusAt(source,state.beamT)*.65,r||.6));state.orbitSign=((cluster.id.length+source.entity.id.length)&1)?1:-1}
+  for(let i=0;i<dt;i++){const x:number=state.orbitX!,y:number=state.orbitY!,sign=state.orbitSign??1;state.orbitX=x*ORBIT_COS-y*ORBIT_SIN*sign;state.orbitY=x*ORBIT_SIN*sign+y*ORBIT_COS}
+  const radiusLimit=beamRadiusAt(source,state.beamT)*.72,tighten=clamp((state.beamT-BEAM_CFG.clusterAbsorbDistance)/Math.max(1,BEAM_CFG.clusterNearDistance-BEAM_CFG.clusterAbsorbDistance),.12,1),wanted=Math.max(.12,radiusLimit*tighten);
+  state.orbitRadius=Math.min(radiusLimit*.98,lerp(state.orbitRadius??wanted,wanted,Math.min(1,.16*Math.max(1,dt))));
+  const target=add(axis,add(mul(basis.u,state.orbitX!*state.orbitRadius),mul(basis.v,state.orbitY!*state.orbitRadius)));
+  cluster.teleport(target,{checkForBlocks:false,keepVelocity:false});cluster.clearVelocity();markClusterPulled(cluster);syncGluedChildren(cluster);
   return true;
 };
 

@@ -11,11 +11,12 @@ import { beamRadiusAt, captureBeamLock } from "./beamController.js";
 import { closestRayT, dist, pointOnRay } from "./math.js";
 import { collectBeamSources, makeBeamSource } from "./source.js";
 import type { BeamSourceData } from "./source.js";
+import { acknowledgeHeadStructureConversion, recordHeadStructureContact } from "./structureTargets.js";
 
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
 type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number};
-type SpawnJob={source:Entity;base:{x:number;y:number;z:number};construction:boolean;offsets:{x:number;z:number}[];index:number;spawned:number};
+type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>};
 const pendingCaptures=new Map<string,PendingCapture>();
 const spawnJobs=new Map<string,SpawnJob>();
 const CAPTURES_PER_TICK=4,MISS_RETRY_TICKS=12;
@@ -76,7 +77,8 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false):En
   for(const offset of shape){
     let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
     if(!solid(terrain)||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
-    const cluster=createClusterFromBlock(terrain);if(!cluster)continue;
+    const leaf=/_leaves$/.test(terrain.typeId),cluster=createClusterFromBlock(terrain);if(!cluster)continue;
+    if(leaf)try{cluster.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("storm_head/beamClusters","tag beam leaf debris",error,{cooldownTicks:100})}
     if(!leader){leader=cluster;root=offset;setClusterPullOwner(cluster,"beam",source.entity.id)}
     else if(root)registerGluedChild(leader,cluster,{x:offset.x-root.x,y:offset.y-root.y,z:offset.z-root.z});
     decorate(cluster,source.entity);
@@ -101,8 +103,15 @@ const finishJob=(id:string,job:SpawnJob):void=>{
 };
 const processJob=(id:string,job:SpawnJob):void=>{
   const source=makeBeamSource(job.source);if(!source){finishJob(id,job);return}
-  const offset=job.offsets[job.index++],block=findSurface(source,job.base.x+offset.x,job.base.z+offset.z,job.base.y,job.construction);
-  if(block&&onBeamPath(source,block)&&spawnCluster(source,block,job.construction))job.spawned++;
+  const base=groundHit(source),offset=job.offsets[job.index++];
+  if(base){
+    recordHeadStructureContact(job.source,base.location);
+    const construction=constructionWeight(base.typeId)>0,block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y,construction);
+    if(block&&onBeamPath(source,block)){
+      const key=`${block.x}|${block.y}|${block.z}`;
+      if(!job.visited.has(key)){job.visited.add(key);const location={...block.location};if(spawnCluster(source,block,construction)){job.spawned++;acknowledgeHeadStructureConversion(job.source,location)}}
+    }
+  }
   if(job.index>=job.offsets.length)finishJob(id,job);
 };
 const startOneDueJob=(sources:BeamSourceData[]):void=>{
@@ -112,7 +121,8 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
     if(spawnJobs.has(id)||system.currentTick<(nextSpawn.get(id)??0))continue;
     sourceCursor=(sourceCursor+checked+1)%sources.length;
     const base=groundHit(source);if(!base){nextSpawn.set(id,system.currentTick+MISS_RETRY_TICKS);return}
-    spawnJobs.set(id,{source:source.entity,base:{...base.location},construction:constructionWeight(base.typeId)>0,offsets:offsets(),index:0,spawned:0});return;
+    recordHeadStructureContact(source.entity,base.location);
+    spawnJobs.set(id,{source:source.entity,offsets:offsets(),index:0,spawned:0,visited:new Set<string>()});return;
   }
   sourceCursor=(sourceCursor+1)%sources.length;
 };

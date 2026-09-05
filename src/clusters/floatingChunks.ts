@@ -3,14 +3,14 @@ import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache.js";
-import { registerGluedChild, setClusterPullOwner } from "./clusterData.js";
+import { consumeClusterGroup, markClusterActivated, registerGluedChild, setClusterPullOwner } from "./clusterData.js";
 import type { ClusterPullMode } from "./clusterData.js";
 import { createClusterFromBlock } from "./displayEntity.js";
 import { CLUSTER_TAGS, SPAWN_CONFIG } from "./clusterConfig.js";
 import { createTerrainClusterShape } from "./clusterShape.js";
 import type { ClusterShapeOffset } from "./clusterShape.js";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
-import { clamp, getComponentValue, isBodyClusterStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, validEntity } from "./clusterUtils.js";
+import { clamp, getComponentValue, isActiveCommandedStorm, isBodyClusterStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, validEntity } from "./clusterUtils.js";
 import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc.js";
 import { isBeamSource } from "../beam_functions/beam_filters.js";
 import { BEAM_CFG } from "../storm_head/config.js";
@@ -36,16 +36,26 @@ type ClusterJob={
 type SpawnBatch={source:Entity;sourceId:string;spec:WaveSpec;selected:Vector3[];remaining:number};
 type ScheduledSpawn={batch:SpawnBatch;kind:SpawnKind;readyTick:number};
 type SurfaceState={nextTick:number;near:boolean};
+type LeafJob={source:Entity;sourceId:string;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];reservationKeys:string[];index:number;leader?:Entity;leaderOffset?:ClusterShapeOffset;spawned:number};
+type LeafGroupState={leader:Entity;source:Entity;sourceId:string;born:number};
+
+export const LEAF_ABSORPTION_CONFIG={scanInterval:8,scanRays:3,maxDiscoveryRaysPerTick:6,minRadius:20,maxRadius:92,maxGroupsPerStorm:12,maxQueuedGroups:24,membersMin:3,membersMax:6,operationsPerTick:4,timeoutTicks:1200} as const;
+const LEAF_OFFSETS:ClusterShapeOffset[]=[{x:0,y:0,z:0,d2:0},{x:1,y:0,z:0,d2:1},{x:-1,y:0,z:0,d2:1},{x:0,y:0,z:1,d2:1},{x:0,y:0,z:-1,d2:1},{x:1,y:1,z:0,d2:2},{x:-1,y:1,z:0,d2:2},{x:0,y:1,z:1,d2:2},{x:0,y:1,z:-1,d2:2},{x:1,y:0,z:1,d2:2},{x:-1,y:0,z:-1,d2:2},{x:1,y:-1,z:0,d2:2},{x:0,y:-1,z:1,d2:2}];
+const GOLDEN_ANGLE=Math.PI*(3-Math.sqrt(5));
 
 const jobs:ClusterJob[]=[];
+const leafJobs:LeafJob[]=[];
+const leafGroups=new Map<string,LeafGroupState>();
+const leafScanState=new Map<string,{nextTick:number;cursor:number}>();
 const scheduledSpawns:ScheduledSpawn[]=[];
 const nextWaveTick=new Map<string,number>();
 const surfaceStates=new Map<string,SurfaceState>();
 const reservedBlocks=new Set<string>();
-let cursor=0,started=false;
+let cursor=0,leafCursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
 const activeBodySource=(source:Entity):boolean=>isBodyClusterStorm(source);
+const activeLeafSource=(source:Entity):boolean=>isBodyClusterStorm(source)||isActiveCommandedStorm(source);
 const nearSurface=(source:Entity):boolean=>{
   const cached=surfaceStates.get(source.id);if(cached&&system.currentTick<cached.nextTick)return cached.near;
   const near=hasAxisSurfaceWithin(source,SPAWN_CONFIG.surfaceRadius);
@@ -247,6 +257,54 @@ const processOperation=(job:ClusterJob):boolean=>{
   return job.index>=job.offsets.length;
 };
 
+const isLeafBlock=(block:Block|undefined):block is Block=>!!block&&/_leaves$/.test(block.typeId);
+const activeLeafGroups=(sourceId:string):number=>{let count=0;for(const group of leafGroups.values())if(group.sourceId===sourceId&&validEntity(group.leader))count++;for(const job of leafJobs)if(job.sourceId===sourceId)count++;return count};
+const leafOffsets=(members:number):ClusterShapeOffset[]=>LEAF_OFFSETS.slice(0,Math.max(1,Math.min(LEAF_OFFSETS.length,members)));
+const enqueueLeafGroup=(source:Entity,block:Block):boolean=>{
+  if(leafJobs.length>=LEAF_ABSORPTION_CONFIG.maxQueuedGroups||activeLeafGroups(source.id)>=LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm)return false;
+  const members=randomInt(LEAF_ABSORPTION_CONFIG.membersMin,LEAF_ABSORPTION_CONFIG.membersMax),offsets=leafOffsets(members),center={x:block.x,y:block.y,z:block.z},reservationKeys=reserveShape(block.dimension,center,offsets);
+  if(!reservationKeys)return false;leafJobs.push({source,sourceId:source.id,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0});return true;
+};
+const discoverLeaves=():void=>{
+  const tick=system.currentTick,sources=(cache.vortexSources??[]).filter(source=>activeLeafSource(source)),alive=new Set(sources.map(source=>source.id));let rayBudget=LEAF_ABSORPTION_CONFIG.maxDiscoveryRaysPerTick;
+  for(const source of sources){
+    let state=leafScanState.get(source.id);if(!state){state={nextTick:tick+(source.id.length%LEAF_ABSORPTION_CONFIG.scanInterval),cursor:0};leafScanState.set(source.id,state)}
+    if(rayBudget<=0)break;
+    if(tick<state.nextTick||activeLeafGroups(source.id)>=LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm)continue;state.nextTick=tick+LEAF_ABSORPTION_CONFIG.scanInterval;
+    const range=source.dimension.heightRange,span=LEAF_ABSORPTION_CONFIG.maxRadius-LEAF_ABSORPTION_CONFIG.minRadius;
+    for(let ray=0;ray<LEAF_ABSORPTION_CONFIG.scanRays&&rayBudget>0&&activeLeafGroups(source.id)<LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm;ray++){
+      rayBudget--;const n=state.cursor++,fraction=((n*0.61803398875)%1),radius=LEAF_ABSORPTION_CONFIG.minRadius+Math.sqrt(fraction)*span,angle=n*GOLDEN_ANGLE+(source.id.length%31)*.17;
+      const origin={x:source.location.x+Math.cos(angle)*radius,y:Math.min(range.max-1,source.location.y+48),z:source.location.z+Math.sin(angle)*radius};
+      if(origin.y<range.min||!source.dimension.isChunkLoaded(origin))continue;
+      try{const hit=source.dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:Math.min(192,origin.y-range.min),includeLiquidBlocks:false,includePassableBlocks:true})?.block;if(isLeafBlock(hit))enqueueLeafGroup(source,hit)}
+      catch(error){reportCaughtError("clusters/floatingChunks","discover leaf canopy",error,{cooldownTicks:100,details:{stormId:source.id}})}
+    }
+  }
+  for(const id of [...leafScanState.keys()])if(!alive.has(id))leafScanState.delete(id);
+};
+const finishLeafJob=(index:number):void=>{const [job]=leafJobs.splice(index,1);if(job)for(const key of job.reservationKeys)reservedBlocks.delete(key);if(leafCursor>=leafJobs.length)leafCursor=0};
+const processLeafOperation=(job:LeafJob):boolean=>{
+  if(job.index>=job.offsets.length)return true;const offset=job.offsets[job.index++],block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
+  if(!isLeafBlock(block))return job.index>=job.offsets.length;
+  let entity:Entity|undefined;try{entity=createClusterFromBlock(block,{x:block.x+.5,y:block.y+.5,z:block.z+.5})}catch(error){reportCaughtError("clusters/floatingChunks","convert leaf debris",error,{cooldownTicks:40});return true}
+  if(!entity)return job.index>=job.offsets.length;try{entity.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("clusters/floatingChunks","tag leaf debris",error,{cooldownTicks:100})}
+  if(!job.leader){job.leader=entity;job.leaderOffset=offset;setClusterPullOwner(entity,"vortex",job.sourceId);markClusterActivated(entity);leafGroups.set(entity.id,{leader:entity,source:job.source,sourceId:job.sourceId,born:system.currentTick})}
+  else{const root=job.leaderOffset!;registerGluedChild(job.leader,entity,{x:offset.x-root.x,y:offset.y-root.y,z:offset.z-root.z})}
+  job.spawned++;return job.index>=job.offsets.length;
+};
+const cleanupLeafGroups=():void=>{
+  for(const [id,group] of [...leafGroups]){
+    if(!validEntity(group.leader)){leafGroups.delete(id);continue}
+    if(!validEntity(group.source)||group.source.dimension.id!==group.leader.dimension.id||system.currentTick-group.born>LEAF_ABSORPTION_CONFIG.timeoutTicks){consumeClusterGroup(group.leader);leafGroups.delete(id)}
+  }
+};
+const processLeafJobs=():number=>{
+  discoverLeaves();cleanupLeafGroups();let operations=LEAF_ABSORPTION_CONFIG.operationsPerTick;
+  for(let index=leafJobs.length-1;index>=0;index--){const job=leafJobs[index];if(job.source.id!==job.sourceId||!activeLeafSource(job.source)||job.dimension.id!==job.source.dimension.id)finishLeafJob(index)}
+  while(operations>0&&leafJobs.length){if(leafCursor>=leafJobs.length)leafCursor=0;operations--;if(processLeafOperation(leafJobs[leafCursor]))finishLeafJob(leafCursor);else leafCursor++}
+  return LEAF_ABSORPTION_CONFIG.operationsPerTick-operations;
+};
+
 /** Starts randomized autonomous body schedules and removes timers for inactive bodies. */
 const scheduleWaves=():void=>{
   const tick=system.currentTick,sources=(cache.mainStormDragons??[]).filter(source=>activeBodySource(source));
@@ -270,11 +328,12 @@ const scheduleWaves=():void=>{
 const processJobs=():void=>{
   scheduleWaves();
   processScheduledSpawns();
+  const leafOperations=processLeafJobs();
   for(let index=jobs.length-1;index>=0;index--){
     const job=jobs[index],center={x:job.center.x+0.5,y:job.center.y+0.5,z:job.center.z+0.5};
     if(job.source.id!==job.sourceId||!validSource(job.source,job.sourceMode)||(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,center)))finishJob(index);
   }
-  let operations=SPAWN_CONFIG.operationsPerTick;
+  let operations=Math.max(0,SPAWN_CONFIG.operationsPerTick-leafOperations);
   while(operations-->0&&jobs.length){
     if(cursor>=jobs.length)cursor=0;
     if(processOperation(jobs[cursor]))finishJob(cursor);
@@ -289,4 +348,5 @@ export const startTerrainClusterJobs=():void=>{
 };
 
 /** Returns extraction jobs plus delayed spawn entries waiting to become jobs. */
-export const getPendingClusterJobCount=():number=>jobs.length+scheduledSpawns.length;
+export const getPendingClusterJobCount=():number=>jobs.length+leafJobs.length+scheduledSpawns.length;
+export const getLeafAbsorptionWorkload=()=>({jobs:leafJobs.length,groups:leafGroups.size,trackedStorms:leafScanState.size});

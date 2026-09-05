@@ -57,8 +57,8 @@ export const HEAD_CFG={
 export const BEAM_CFG={
   stormMaxDistance:196,
   commandedMaxDistance:128,
-  stormRadius:1.25,
-  stormEndRadius:11.25,
+  stormRadius:1,
+  stormEndRadius:10.25,
   commandedRadius:5.5,
   commandedEndRadius:5.5,
   releaseRadiusScale:1.35,
@@ -95,8 +95,8 @@ export const BEAM_AIM={
   stormHead:{yaw:0,pitch:0},
   dragon10:{yaw:0,pitch:-1},
   commanded:{yaw:0,pitch:0},
-  stormOffset:{x:0,y:3,z:0} as Vector3,
-  dragon10Offset:{x:0,y:3,z:0} as Vector3,
+  stormOffset:{x:0,y:1,z:0} as Vector3,
+  dragon10Offset:{x:0,y:1,z:0} as Vector3,
   commandedOffset:{x:0,y:0,z:0} as Vector3
 } as const;
 
@@ -113,14 +113,14 @@ export const OUTAGE_CFG={
 
 export const GROUND_BEAM_CFG={
   enabled:true,
-  interval:5,
-  cooldownMin:22,
-  cooldownMax:36,
+  interval:1,
+  cooldownMin:8,
+  cooldownMax:14,
   maxDistance:196,
   radius:3,
   baseClusters:4,
-  outputMultiplier:0.7,
-  surfaceScan:4
+  outputMultiplier:0.75,
+  surfaceScan:6
 } as const;
 
 export const DEBUG_CFG={

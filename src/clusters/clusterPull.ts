@@ -480,7 +480,9 @@ const applyVortexPull = (
   const wave = oscillationFor(entity, source, distance, fastBoundary, config);
   state.nearTicks = distance < fastBoundary ? state.nearTicks + 1 : 0;
 
+  const leafDebris=hasTag(entity,"decayed:leaf_debris");
   if (
+    !leafDebris&&
     position.y > source.vortexY + config.directPullHeight &&
     distance > fastBoundary
   ) {
@@ -499,7 +501,7 @@ applyImpulse(entity,{
     return;
   }
 
-  if (distance <= fastBoundary || state.nearTicks >= 18) {
+  if (!leafDebris&&(distance <= fastBoundary || state.nearTicks >= 18)) {
     const direction = normalize(centerDelta),
       core = 1 - clamp(distance / Math.max(1, fastBoundary), 0, 1);
     const damping = config.velocityDamping * (1 + core * 1.75);
@@ -560,7 +562,11 @@ applyImpulse(entity,{
   const tangent = { x: -radial.z, y: 0, z: radial.x };
 
   let orbitWeight: number, radialWeight: number, speedScale: number;
-  if (distance > farBoundary) {
+  if(leafDebris){
+    if(distance>farBoundary){orbitWeight=1.2;radialWeight=.38;speedScale=.82}
+    else if(distance>innerBoundary){orbitWeight=.92;radialWeight=.82;speedScale=1.05}
+    else{orbitWeight=.34;radialWeight=1.35;speedScale=1.35}
+  }else if (distance > farBoundary) {
     orbitWeight = 1;
     radialWeight = 0.35;
     speedScale = 0.7;
@@ -580,7 +586,7 @@ applyImpulse(entity,{
       collapse = t * t * (3 - 2 * t),
       boost = collapse * 0.9;
     radialWeight *= 1 + 1.8 * boost;
-    orbitWeight = Math.max(0, orbitWeight * (1 - 0.85 * boost));
+    orbitWeight = Math.max(leafDebris ? .14 : 0, orbitWeight * (1 - 0.85 * boost));
   }
 
   const direction = normalize({
