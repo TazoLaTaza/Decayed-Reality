@@ -12,7 +12,8 @@ export const CLUSTER_TAGS={
   falling:"cluster_falling",
   beamOwned:"cluster_pull_beam",
   vortexOwned:"cluster_pull_vortex",
-  displayOnly:"cluster_display_only"
+  displayOnly:"cluster_display_only",
+  terrain:"terrain_clusters"
 } as const;
 
 export const CLUSTER_PROPERTIES={
@@ -27,7 +28,8 @@ export const CLUSTER_DYNAMIC={
   offsetY:"decayed:cluster_offset_y",
   offsetZ:"decayed:cluster_offset_z",
   pullMode:"decayed:cluster_pull_mode",
-  sourceId:"decayed:cluster_source_id"
+  sourceId:"decayed:cluster_source_id",
+  terrainVariant:"decayed:terrain_variant"
 } as const;
 
 export const SPAWN_CONFIG={
@@ -50,6 +52,21 @@ export const SPAWN_CONFIG={
   itemCleanupGroupRadius:5,
   body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:3,maxMembers:22},
   beam:{radius:4,minMembers:2,maxMembers:8}
+} as const;
+
+export const TERRAIN_CLUSTER_CONFIG={
+  spawnChance:0.32,
+  variants:3,
+  radius:6,
+  minMembers:10,
+  maxMembers:18,
+  beamMembers:4,
+  spawnBudgetPerTick:1,
+  destructionRadius:6,
+  destructionBlocksPerTick:6,
+  destructionProbesPerTick:24,
+  destructionMaxBlocks:36,
+  destructionQueueLimit:16
 } as const;
 
 export const LIFECYCLE_CONFIG={

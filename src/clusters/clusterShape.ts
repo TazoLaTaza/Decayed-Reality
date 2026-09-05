@@ -37,9 +37,10 @@ const makeProfile=(random:()=>number,radius:number):ShapeProfile=>{
   };
 };
 
-const exposedFaces=(dimension:Dimension,center:Vector3,offset:Vector3):number=>{
+type TerrainPredicate=(block:Block|undefined)=>boolean;
+const exposedFaces=(dimension:Dimension,center:Vector3,offset:Vector3,accept:TerrainPredicate):number=>{
   let exposed=0;
-  for(const direction of CARDINALS)if(!isValidTerrainBlock(blockAt(dimension,center,{x:offset.x+direction.x,y:offset.y+direction.y,z:offset.z+direction.z})))exposed++;
+  for(const direction of CARDINALS)if(!accept(blockAt(dimension,center,{x:offset.x+direction.x,y:offset.y+direction.y,z:offset.z+direction.z})))exposed++;
   return exposed;
 };
 
@@ -50,11 +51,11 @@ const selectedContacts=(candidate:ClusterShapeOffset,selected:Set<string>):numbe
 };
 
 /** Scores candidates toward compact surface chunks while retaining irregular 3D silhouettes. */
-const scoreCandidate=(dimension:Dimension,center:Vector3,candidate:ClusterShapeOffset,selected:Set<string>,profile:ShapeProfile,random:()=>number):number=>{
+const scoreCandidate=(dimension:Dimension,center:Vector3,candidate:ClusterShapeOffset,selected:Set<string>,profile:ShapeProfile,random:()=>number,accept:TerrainPredicate):number=>{
   const nx=(candidate.x-profile.biasX)/profile.axisX,ny=candidate.y/profile.axisY,nz=(candidate.z-profile.biasZ)/profile.axisZ;
   const ellipsoid=nx*nx+ny*ny+nz*nz;
   if(ellipsoid>1.12)return-Infinity;
-  const contacts=selectedContacts(candidate,selected),exposure=exposedFaces(dimension,center,candidate);
+  const contacts=selectedContacts(candidate,selected),exposure=exposedFaces(dimension,center,candidate,accept);
   const deepPenalty=candidate.y<0?Math.abs(candidate.y)*0.12:0;
   const depthReward=candidate.y<0?Math.abs(candidate.y)*0.22:0;
   const surfaceReward=candidate.y>=0?profile.surfaceBias*0.22:0;
@@ -68,9 +69,9 @@ const scoreCandidate=(dimension:Dimension,center:Vector3,candidate:ClusterShapeO
  * Downward growth is tightly limited so formations resemble terrain torn from the surface,
  * not roots or tree branches extending underground.
  */
-export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,members:number,radius:number,seed:number):ClusterShapeOffset[]=>{
+export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,members:number,radius:number,seed:number,accept:TerrainPredicate=isValidTerrainBlock):ClusterShapeOffset[]=>{
   const limit=Math.max(1,Math.floor(members)),r=Math.max(1,Math.floor(radius)),random=seededRandom(seed);
-  if(!isValidTerrainBlock(blockAt(dimension,center,{x:0,y:0,z:0})))return[];
+  if(!accept(blockAt(dimension,center,{x:0,y:0,z:0})))return[];
   const profile=makeProfile(random,r),selected=new Set<string>([key(0,0,0)]);
   const offsets:ClusterShapeOffset[]=[{x:0,y:0,z:0,d2:0}];
   let attempts=0;
@@ -83,11 +84,11 @@ export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,membe
       const d2=x*x+y*y+z*z;
       if(d2>SPAWN_CONFIG.shapeProbeRadius**2&&d2>r*r*2.1)continue;
       const block=blockAt(dimension,center,{x,y,z});
-      if(isValidTerrainBlock(block))candidates.set(id,{x,y,z,d2});
+      if(accept(block))candidates.set(id,{x,y,z,d2});
     }
     if(!candidates.size)break;
     const ranked=[...candidates.values()]
-      .map(candidate=>({candidate,score:scoreCandidate(dimension,center,candidate,selected,profile,random)}))
+      .map(candidate=>({candidate,score:scoreCandidate(dimension,center,candidate,selected,profile,random,accept)}))
       .filter(entry=>Number.isFinite(entry.score))
       .sort((a,b)=>b.score-a.score)
       .slice(0,Math.min(8,candidates.size));

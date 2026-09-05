@@ -373,7 +373,7 @@
 			"bones": {
 				"big_beam": {
 					"position": [0, 0, "-3.9 * (1.0 - math.clamp(query.property('decayed:beam_distance') / 409.90625, 0.00732, 0.47816))"],
-					"scale": [0.2, 0.2, "math.clamp(query.property('decayed:beam_distance') / 409.90625, 0.00732, 0.47816)"]
+					"scale": [0.3, 0.3, "math.clamp(query.property('decayed:beam_distance') / 409.90625, 0.00732, 0.47816)"]
 				}
 			}
 		},

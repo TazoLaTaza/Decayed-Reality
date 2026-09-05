@@ -2,7 +2,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { CLUSTER_DYNAMIC, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig.js";
+import { CLUSTER_DYNAMIC, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG, TERRAIN_CLUSTER_CONFIG } from "./clusterConfig.js";
 import { validEntity } from "./clusterUtils.js";
 
 export type ClusterPullMode="vortex"|"beam";
@@ -35,6 +35,14 @@ const clusterStates=new Map<string,ClusterState>();
 const groupChildren=new Map<string,Set<string>>();
 const consumedGroups=new Map<string,number>();
 const ZERO:Vector3={x:0,y:0,z:0};
+let terrainSpawnTick=-1,terrainSpawns=0;
+
+/** Enforces one shared terrain-cluster spawn budget across body and beam producers. */
+export const claimTerrainClusterSpawnBudget=():boolean=>{
+  if(terrainSpawnTick!==system.currentTick){terrainSpawnTick=system.currentTick;terrainSpawns=0}
+  if(terrainSpawns>=TERRAIN_CLUSTER_CONFIG.spawnBudgetPerTick)return false;
+  terrainSpawns++;return true;
+};
 
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/clusterData","return entity.hasTag(tag) at source line 38",error);return false}};
 const setTag=(entity:Entity,tag:string,value:boolean):void=>{try{
@@ -199,6 +207,20 @@ export const getClusterMembers=(entity:Entity):ClusterMember[]=>{
   }
   if(!childIds.size)groupChildren.delete(leader.id);
   return members;
+};
+
+/** Marks one rigid leader as the visual/mechanical terrain-cluster subtype. */
+export const markTerrainCluster=(entity:Entity,variant:number):Entity|undefined=>{
+  const leader=resolveClusterLeader(entity);if(!leader)return undefined;
+  const visualVariant=Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant)));
+  setTag(leader,CLUSTER_TAGS.terrain,true);
+  for(let index=0;index<TERRAIN_CLUSTER_CONFIG.variants;index++)setTag(leader,`terrain_cluster_variant_${index}`,index===visualVariant);
+  setDynamic(leader,CLUSTER_DYNAMIC.terrainVariant,visualVariant);
+  return leader;
+};
+
+export const isTerrainCluster=(entity:Entity):boolean=>{
+  const leader=resolveClusterLeader(entity);return !!leader&&hasTag(leader,CLUSTER_TAGS.terrain);
 };
 
 /** Marks a cluster as ready for storm pulling. */

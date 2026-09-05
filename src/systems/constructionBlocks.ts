@@ -17,3 +17,19 @@ export const constructionWeight=(typeId:string):number=>{
   if(id==="dark_prismarine"||id==="prismarine_bricks"||id.startsWith("purpur_"))return 1.4;
   return 0;
 };
+
+const naturalTerrain=new Set([
+  "dirt","grass_block","podzol","mycelium","coarse_dirt","rooted_dirt","mud","packed_mud","clay",
+  "stone","granite","diorite","andesite","deepslate","tuff","calcite","dripstone_block",
+  "sand","red_sand","gravel","sandstone","red_sandstone",
+  "netherrack","soul_sand","soul_soil","basalt","smooth_basalt","blackstone","end_stone",
+  "snow","snow_layer","snow_block","ice","packed_ice","blue_ice","frosted_ice","obsidian",
+  "moss_block","moss_carpet","sculk","sculk_catalyst","sculk_vein"
+]);
+
+/** True only for natural terrain/environment sources used by large terrain clusters. */
+export const isTerrainClusterSourceBlock=(typeId:string):boolean=>{
+  const id=typeId.startsWith("minecraft:")?typeId.slice(10):typeId;
+  if(!id||id.includes(":")||constructionWeight(typeId)>0)return false;
+  return naturalTerrain.has(id)||/(?:_leaves|_log|_wood|_ore)$/.test(id);
+};

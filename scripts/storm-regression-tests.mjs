@@ -42,7 +42,10 @@ const mocks={
     export const resolveClusterLeader=e=>e.isValid?e:undefined,isClusterPullable=e=>e.getProperty('decayed:pullable')===true;
     export const getClusterMembers=e=>[{entity:e,offset:{x:0,y:0,z:0}},...(children.get(e.id)??[])];
     export const setClusterPullOwner=(e,mode,id)=>{owners.set(e.id,{mode,id});e.setDynamicProperty('decayed:cluster_pull_mode',mode);e.setDynamicProperty('decayed:cluster_source_id',id)};
+    export const markClusterActivated=e=>{e.setProperty('decayed:pullable',true);e.lastPull=system.currentTick};
     export const markClusterPulled=e=>{e.lastPull=system.currentTick};
+    export const claimTerrainClusterSpawnBudget=()=>true;
+    export const markTerrainCluster=(e,variant)=>{e.addTag('terrain_clusters');e.setProperty('decayed:terrain_cluster',true);e.setProperty('decayed:terrain_variant',variant);return e};
     export const syncGluedChildren=e=>{for(const c of children.get(e.id)??[])c.entity.teleport({x:e.location.x+c.offset.x,y:e.location.y+c.offset.y,z:e.location.z+c.offset.z},{keepVelocity:false})};
     export const consumeClusterGroup=e=>{for(const m of getClusterMembers(e))m.entity.remove()};
     export const registerGluedChild=(root,entity,offset)=>children.set(root.id,[...(children.get(root.id)??[]),{entity,offset}]);
@@ -98,6 +101,10 @@ await test('construction classification includes stairs, metals and crafted bloc
   for(const id of ['oak_planks','brick_block','glass','glass_pane','white_concrete','stone_bricks','stonebrick','oak_door','dark_oak_fence','oak_stairs','stone_brick_stairs','stone_block_slab2','iron_block','gold_block','netherite_block','waxed_oxidized_copper','crafting_table','chiseled_bookshelf','red_bed','polished_deepslate','copper_grate','purpur_block','stripped_oak_log','stripped_crimson_stem','terracotta','red_terracotta','red_glazed_terracotta','hardened_clay','stained_hardened_clay'])assert.ok(api.constructionWeight('minecraft:'+id)>0,id);
   for(const id of ['air','water','lava','stone','deepslate','dirt','grass_block','sand','gravel','oak_leaves','oak_log','log','log2','oak_wood','crimson_stem','warped_hyphae','bedrock','command_block','barrier','coal_ore','torchflower'])assert.equal(api.constructionWeight('minecraft:'+id),0,id);
   assert.equal(api.constructionWeight('decayed:air_stairs'),0);
+});
+await test('terrain cluster sources include natural terrain and leaves but exclude construction materials',()=>{
+  for(const id of ['dirt','grass_block','stone','sand','gravel','deepslate','netherrack','mud','clay','snow','packed_ice','oak_log','oak_wood','oak_leaves','coal_ore'])assert.equal(api.isTerrainClusterSourceBlock('minecraft:'+id),true,id);
+  for(const id of ['oak_planks','brick_block','stone_bricks','cobblestone','white_concrete','terracotta','glass','oak_door','oak_trapdoor','oak_fence','stone_brick_wall','oak_stairs','stone_slab','redstone_wire','iron_block','crafting_table','stripped_oak_log'])assert.equal(api.isTerrainClusterSourceBlock('minecraft:'+id),false,id);
 });
 await test('beam aim compensates the emitter height and dragon pitch offset',()=>{
   const {head}=setup();
