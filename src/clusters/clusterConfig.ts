@@ -230,6 +230,7 @@ export const getClusterPullConfig=():ClusterPullConfig=>{
     rotationTilt:value("rotation_tilt",defaults.rotationTilt,0,30),
     rotationMemberLimit:Math.floor(value("rotation_member_limit",defaults.rotationMemberLimit,1,24))
   };
+  for(const key of ["basePull","maxPull","directPullSpeed","fastPullSpeed","pullAcceleration","fastPullAcceleration","vortexImpulseLimit","verticalGain","verticalMaxUp","verticalMaxDown","verticalMaxAcceleration"] as const)cached[key]*=2;
   if(cached.minimumPullRadius>cached.maxDistance)cached.minimumPullRadius=cached.maxDistance;
   return cached;
 };

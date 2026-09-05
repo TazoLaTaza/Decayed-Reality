@@ -1,5 +1,5 @@
-import { system, world } from "@minecraft/server";
-import type { Dimension, Entity, Scoreboard, ScoreboardIdentity, ScoreboardObjective } from "@minecraft/server";
+import { Entity, system, world } from "@minecraft/server";
+import type { Dimension, Scoreboard, ScoreboardIdentity, ScoreboardObjective } from "@minecraft/server";
 import { reportCaughtError } from "./diagnostics.js";
 
 type ScoreParticipant=Entity|ScoreboardIdentity|string;
@@ -30,8 +30,17 @@ export const sbObj=(name:string):ScoreboardObjective|null=>{
 
 /** Reads an integer score. Missing objectives, participants, and API failures yield zero. */
 export const sbGet=(participant:ScoreParticipant|null|undefined,name:string):number=>{
-  const objective=sbObj(name);if(!objective||!participant)return 0;
-  try{const value=objective.getScore(participant);return Number.isFinite(value)?Math.trunc(value??0):0}
+  if(!participant)return 0;
+  try{
+    if(participant instanceof Entity){
+      if(!participant.isValid)return 0;
+      const identity=participant.scoreboardIdentity;if(!identity)return 0;
+      participant=identity;
+    }
+    if(typeof participant!=="string"&&!participant.isValid)return 0;
+    const objective=sbObj(name);if(!objective)return 0;
+    const value=objective.getScore(participant);return Number.isFinite(value)?Math.trunc(value??0):0;
+  }
   catch(error){reportCaughtError("core/world",`read scoreboard objective ${name}`,error,{cooldownTicks:200});return 0}
 };
 

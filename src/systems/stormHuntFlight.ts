@@ -18,13 +18,13 @@ export type TerrainFlight={y:number;groundY:number;targetY:number;clearance:numb
 export interface FlightStyle{motionStyleIntensity:number;verticalBreathAmp:number;horizontalSwayAmp:number;wobbleSpeed:number;randomOffsetStrength:number;randomOffsetLerp:number;}
 export const FLIGHT_STYLE_DEFAULTS:Readonly<FlightStyle>={motionStyleIntensity:1,verticalBreathAmp:1.3,horizontalSwayAmp:0.7,wobbleSpeed:0.026,randomOffsetStrength:0.12,randomOffsetLerp:0.055};
 export const TERRAIN_FLIGHT_DEFAULTS={
-  minClearance:28,closeDistance:90,midDistance:360,farDistance:1400,closeClearance:10,midClearance:17,farClearance:25,roamClearance:24,
+  minClearance:28,closeDistance:90,midDistance:360,farDistance:1400,closeClearance:48,midClearance:54,farClearance:62,roamClearance:54,
   aggressiveBonus:-2,defensiveBonus:6,siegeBonus:5,hugeBonus:28,devourBonus:15,scanRadius:9,lookAhead:3.2,scanUp:44,scanDepth:220,scanInterval:7,
   groundLerp:0.25,targetRise:0.11,targetFall:0.09,hoverAmplitude:0.9,hoverPeriod:118,swayAmplitude:0.55,climbSpeed:0.19,fallSpeed:0.25,
-  emergencyClearance:12,emergencyLiftSpeed:0.34
+  emergencyClearance:12,emergencyLiftSpeed:0.34,dipDepth:22,dipPeriod:2400,dipDuration:800
 } as const;
 
-type TerrainConfig=typeof TERRAIN_FLIGHT_DEFAULTS;
+type TerrainConfig={readonly [K in keyof typeof TERRAIN_FLIGHT_DEFAULTS]:number};
 type ResolveOptions={tick?:number;mode?:string;distance?:number;anchor?:Vector3;dir?:{x:number;z:number};config?:Partial<TerrainConfig>};
 
 const valid=(e:Entity):boolean=>{try{return !!e?.isValid}catch(error){reportCaughtError("systems/stormHuntFlight","return !!e?.isValid at source line 28",error);return false}};
@@ -104,15 +104,18 @@ export const resolveTerrainFlight=(e:Entity,state:FlightCarrierState,opts:Resolv
   const tick=opts.tick??0,c=configOf(opts.config),loc=e.location,d=opts.dir?norm(opts.dir.x,opts.dir.z):norm((opts.anchor?.x??loc.x)-loc.x,(opts.anchor?.z??loc.z+1)-loc.z),fs=flightState(state,e,tick);
   if(tick>=fs.nextScan){const sample=sampleTerrain(e,fs,c,d);if(sample){fs.groundY=lerp(fs.groundY,sample.ground,c.groundLerp);fs.aheadY=sample.ahead;fs.leftY=sample.left;fs.rightY=sample.right}fs.nextScan=tick+c.scanInterval}
   const dist=Number.isFinite(opts.distance)?Math.max(0,opts.distance!):opts.anchor?Math.hypot(opts.anchor.x-loc.x,opts.anchor.z-loc.z):Infinity;
-  const mode=opts.mode??"roam",phase=phaseOf(e),profile=profileOf(e,mode),clearance=clearanceFor(mode,dist,c,phase,profile);
+  const mode=opts.mode??"roam",phase=phaseOf(e),profile=profileOf(e,mode);
+  const cycle=(tick+fs.seed*c.dipPeriod)%c.dipPeriod,dip=cycle<c.dipDuration?Math.sin(Math.PI*cycle/c.dipDuration)**2*c.dipDepth:0;
+  const clearance=Math.max(c.minClearance,clearanceFor(mode,dist,c,phase,profile)-dip);
   const phaseMul=phase==="devour"?1.55:phase==="huge"?1.3:1,hover=Math.sin((tick+fs.seed*991)*TAU/(c.hoverPeriod*phaseMul))*c.hoverAmplitude*phaseMul;
-  const aheadLift=Math.max(0,fs.aheadY-fs.groundY)*0.68,raw=fs.groundY+clearance+aheadLift+hover;
+  const range=e.dimension.heightRange,ceiling=range.max-16,floor=range.min+8;
+  const aheadLift=Math.max(0,fs.aheadY-fs.groundY)*0.68,raw=clamp(fs.groundY+clearance+aheadLift+hover,floor,ceiling);
   fs.desiredY=lerp(fs.desiredY,raw,raw>fs.desiredY?c.targetRise:c.targetFall);
   const actual=loc.y-fs.groundY,moved=Math.abs(loc.x-fs.lastX)+Math.abs(loc.y-fs.lastY)+Math.abs(loc.z-fs.lastZ);
   fs.stuck=moved<0.055?fs.stuck+1:0;fs.lastX=loc.x;fs.lastY=loc.y;fs.lastZ=loc.z;
   let blocked=false;try{const b=e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)});blocked=!!b&&!b.isAir&&!b.isLiquid}catch(error){reportCaughtError("systems/stormHuntFlight","const b=e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)});blocked=!!b&&!b.isAir&&!b.isLiquid at source line 111",error);}
   const emergency=blocked||actual<Math.min(8,clearance*0.42)||fs.stuck>70;
-  const y=emergency?Math.max(fs.desiredY,fs.groundY+clearance+c.emergencyClearance):fs.desiredY,sw=Math.sin((tick+fs.seed*613)*TAU/(c.hoverPeriod*phaseMul*1.7))*c.swayAmplitude,s=side(d);
+  const y=clamp(emergency?Math.max(fs.desiredY,fs.groundY+clearance+c.emergencyClearance):fs.desiredY,floor,ceiling),sw=Math.sin((tick+fs.seed*613)*TAU/(c.hoverPeriod*phaseMul*1.7))*c.swayAmplitude,s=side(d);
   const terrainBias=clamp((fs.rightY-fs.leftY)/22,-1,1)*clamp(Math.max(0,fs.aheadY-fs.groundY)/12,0,1)*0.34;
   return fs.debug={y,groundY:fs.groundY,targetY:raw,clearance,actualClearance:actual,phase,profile,emergency,climbSpeed:emergency?c.emergencyLiftSpeed:c.climbSpeed,fallSpeed:c.fallSpeed,swayX:s.x*sw,swayZ:s.z*sw,steerX:s.x*terrainBias,steerZ:s.z*terrainBias};
 };

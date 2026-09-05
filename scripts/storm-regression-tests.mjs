@@ -9,7 +9,13 @@ const mocks={
     export const cache={dragons:[],stormHeads:[],stormHeadDragons:[],commandedWithers:[],vortexSources:[],clusterEntities:[],clusterLikeEntities:[]};
     let next=0;
     export const system={currentTick:0,runInterval:fn=>{const id=++next;native.set(id,fn);return id},clearRun:id=>native.delete(id)};
-    export const world={afterEvents:{entitySpawn:{subscribe(){}}}};
+    export const scoreboardReads=[],scoreboardFailure={error:undefined},objectives=new Map();
+    export const world={afterEvents:{entitySpawn:{subscribe(){}}},scoreboard:{
+      getObjective:name=>objectives.get(name),addObjective(name){
+        const scores=new Map(),objective={getScore(p){scoreboardReads.push(p);if(scoreboardFailure.error)throw scoreboardFailure.error;if(p instanceof Entity&&!p.scoreboardIdentity)throw new Error("Failed to resolve identity for ''.");return scores.get(typeof p==='string'?p:p.id)},setScore(p,n){if(p instanceof Entity){p.scoreboardIdentity??={id:p.id,isValid:true};p=p.scoreboardIdentity}scores.set(typeof p==='string'?p:p.id,n)}};
+        objectives.set(name,objective);return objective;
+      }
+    }};
     export const GameMode={Survival:'survival',Creative:'creative'};
     export class Entity{
       constructor(id,typeId='decayed:cluster',location={x:0,y:64,z:80}){this.id=id;this.typeId=typeId;this.location={...location};this.rotation={x:0,y:0};this.tags=new Set();this.props=new Map([['decayed:has_beam',true],['decayed:pullable',true]]);this.dynamic=new Map();this.velocity={x:0,y:0,z:0};this.isValid=true;this.families=new Set();this.components={};this.impulses=0}
@@ -46,7 +52,7 @@ const mocks={
     export const createClusterFromBlock=b=>{const e=new Entity('spawn:'+spawned.length,'decayed:cluster',b.location);e.dimension=b.dimension;spawned.push({entity:e,typeId:b.typeId,point:{...b.location}});b.typeId='minecraft:air';b.isAir=true;return e};
   `
 };
-const modules=["core/Scheduler","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","clusters/clusterPull"];
+const modules=["core/Scheduler","core/world","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","systems/stormHuntFlight","clusters/clusterPull","clusters/clusterConfig"];
 const bundle=await build({stdin:{contents:modules.map(p=>`export * from './src/${p}.ts';`).join('\n')+`\nexport * from '@minecraft/server';`,resolveDir:resolve('.')},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"bedrock-test-host",setup(b){
   b.onResolve({filter:/.*/},args=>{const path=resolve(args.resolveDir,args.path).replaceAll('\\','/'),key=Object.keys(mocks).find(k=>args.path===k||path.endsWith('/'+k));return key?{path:key,namespace:"mock"}:undefined});
   b.onLoad({filter:/.*/,namespace:"mock"},args=>({contents:mocks[args.path],loader:"js"}));
@@ -64,6 +70,7 @@ const block=(dim,typeId,x=0,y=64,z=60)=>{const b={dimension:dim,typeId,location:
 const setup=()=>{
   for(const key of ['beamLocks','attackTargets','headStates','headBindings','carrierStates','headAimTargets','headModeOverrides','explicitHeadTargets','escapeCooldowns'])api[key].clear();
   for(const key of Object.keys(api.cache))api.cache[key]=[];
+  api.cache.stormDragonDataById=new Map();
   api.errors.length=0;api.spawned.length=0;api.children.clear();api.owners.clear();
   const dim=dimension(),head=new api.Entity('head','minecraft:ender_dragon',{x:0,y:80,z:0}),storm=new api.Entity('storm','minecraft:ender_dragon',{x:0,y:80,z:-15});
   head.dimension=storm.dimension=dim;head.components['minecraft:skin_id']={value:10};head.addTag('bm1');
@@ -88,8 +95,8 @@ await test('lane budgets still defer work and timeouts retain their delay',()=>{
   finally{dispose.forEach(fn=>fn());api.clearScheduledRun(handle);api.setSchedulerPressureForTesting(0)}
 });
 await test('construction classification includes stairs, metals and crafted blocks; excludes terrain and protected blocks',()=>{
-  for(const id of ['oak_planks','brick_block','glass','glass_pane','white_concrete','stone_bricks','stonebrick','oak_door','dark_oak_fence','oak_stairs','stone_brick_stairs','stone_block_slab2','iron_block','gold_block','netherite_block','waxed_oxidized_copper','crafting_table','chiseled_bookshelf','red_bed','polished_deepslate','copper_grate','purpur_block'])assert.ok(api.constructionWeight('minecraft:'+id)>0,id);
-  for(const id of ['air','water','lava','stone','deepslate','dirt','grass_block','sand','oak_leaves','oak_log','bedrock','command_block','barrier','coal_ore','torchflower','hardened_clay'])assert.equal(api.constructionWeight('minecraft:'+id),0,id);
+  for(const id of ['oak_planks','brick_block','glass','glass_pane','white_concrete','stone_bricks','stonebrick','oak_door','dark_oak_fence','oak_stairs','stone_brick_stairs','stone_block_slab2','iron_block','gold_block','netherite_block','waxed_oxidized_copper','crafting_table','chiseled_bookshelf','red_bed','polished_deepslate','copper_grate','purpur_block','oak_log','log','log2','oak_wood','crimson_stem','warped_hyphae','terracotta','red_terracotta','red_glazed_terracotta','hardened_clay','stained_hardened_clay'])assert.ok(api.constructionWeight('minecraft:'+id)>0,id);
+  for(const id of ['air','water','lava','stone','deepslate','dirt','grass_block','sand','gravel','oak_leaves','bedrock','command_block','barrier','coal_ore','torchflower'])assert.equal(api.constructionWeight('minecraft:'+id),0,id);
   assert.equal(api.constructionWeight('decayed:air_stairs'),0);
 });
 await test('beam aim compensates the emitter height and dragon pitch offset',()=>{
@@ -156,11 +163,12 @@ await test('structure targeting beats ordinary mobs while explicit targets still
   state.structure={dimensionId:dim.id,point:{x:80,y:60,z:50},expires:api.system.currentTick+100,nextCheck:999999,cursor:0};api.attackTargets.set(head.id,mob);api.tickHeadController();assert.equal(state.mode,'tracking');assert.ok(state.angularVelocity.y<0);
   api.setHeadTarget(head,mob);for(let i=0;i<12;i++)api.tickHeadController();assert.ok(state.angularVelocity.y>0);
 });
-await test('roof discoveries require line of sight and multiple heads share a fixed scan allowance',()=>{
+await test('one roof block is sufficient even with the beam off; heads share a fixed scan allowance',()=>{
   const {head,dim}=setup();api.tickHeadController();const state=api.headStates.get(head.id),roof=block(dim,'minecraft:brick_block');let roofReturned=false;
   dim.ray=(origin,direction)=>{if(direction.y===-1){roofReturned=true;return {block:roof}}return undefined};
+  head.setProperty('decayed:has_beam',false);head.addTag('disabled_beam');
   state.structure={dimensionId:dim.id,expires:0,nextCheck:0,cursor:1};api.scanHeadStructure(state,api.system.currentTick);
-  assert.ok(roofReturned);assert.equal(api.getHeadStructureTarget(head),undefined,'unverified roof became a target');
+  assert.ok(roofReturned);assert.deepEqual(api.getHeadStructureTarget(head),{x:.5,y:64.5,z:60.5});
   for(let i=0;i<8;i++){const extra=putEntity(dim,'head'+i,'minecraft:ender_dragon',head.location);extra.components['minecraft:skin_id']={value:10};api.headStates.set(extra.id,{...state,entity:extra,structure:undefined})}
   const before=dim.rays;api.system.currentTick+=21;api.tickHeadStructureTargets();assert.ok(dim.rays-before<=api.STRUCTURE_RAYS_PER_STEP);
 });
@@ -169,6 +177,81 @@ await test('beam creation samples the actual thin wall hit and leaves natural ne
   const random=Math.random;Math.random=()=>.99;
   try{assert.ok(api.summonGroundClusters(head)>0)}finally{Math.random=random}
   assert.equal(api.spawned[0].typeId,'minecraft:glass');assert.equal(dirt.typeId,'minecraft:dirt');
+});
+await test('fresh storms read missing evolution scores without identity errors; writes still bootstrap scores',()=>{
+  setup();api.objectives.clear();api.scoreboardReads.length=0;
+  const fresh=new api.Entity('new-storm','minecraft:ender_dragon');
+  const objective=api.world.scoreboard.addObjective('ws_pe');assert.throws(()=>objective.getScore(fresh),/Failed to resolve identity/);
+  api.scoreboardReads.length=0;
+  assert.equal(api.sbGet(fresh,'ws_pe'),0);assert.equal(api.sbGet(fresh,'ws_ps'),0);assert.equal(api.scoreboardReads.length,0);assert.equal(api.errors.length,0);
+  assert.equal(api.sbSet(fresh,'ws_ps',3),true);assert.equal(api.sbGet(fresh,'ws_ps'),3);assert.equal(api.sbGet(fresh,'ws_pe'),0);
+  assert.equal(api.sbAdd(fresh,'ws_pe',1),true);assert.equal(api.sbGet(fresh,'ws_pe'),1);
+  assert.equal(api.sbGet(fresh.scoreboardIdentity,'ws_ps'),3);assert.ok(api.scoreboardReads.every(p=>!(p instanceof api.Entity)));
+  fresh.isValid=false;api.scoreboardReads.length=0;assert.equal(api.sbGet(fresh,'ws_ps'),0);assert.equal(api.scoreboardReads.length,0);
+  assert.equal(api.sbGet({...fresh.scoreboardIdentity,isValid:false},'ws_ps'),0);assert.equal(api.sbGet(null,'ws_pe'),0);
+  assert.equal(api.sbSet('fake-player','ws_pe',7),true);assert.equal(api.sbGet('fake-player','ws_pe'),7);
+});
+await test('unexpected scoreboard failures still produce actionable diagnostics',()=>{
+  setup();api.scoreboardFailure.error=new Error('scoreboard storage unavailable');
+  try{assert.equal(api.sbGet({id:'existing',isValid:true},'ws_pe'),0);assert.ok(api.errors.some(e=>e[1]==='read scoreboard objective ws_pe'&&e[2].message==='scoreboard storage unavailable'))}
+  finally{api.scoreboardFailure.error=undefined}
+});
+await test('near and far beam absorption finish in approximately half the original time',()=>{
+  for(const distance of [20,60,160]){
+    const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'speed-cluster','decayed:cluster',api.pointOnRay(source.origin,source.direction,distance));
+    let oldT=distance,oldTicks=0;
+    while(oldT>8.5){oldT-=.34+(.82-.34)*(1-Math.min(1,oldT/42));oldTicks++}
+    assert.ok(api.captureBeamLock(cluster,head));let ticks=0;
+    while(cluster.isValid&&ticks<oldTicks){api.system.currentTick++;api.tickBeamLocks();ticks++}
+    assert.equal(cluster.isValid,false);assert.ok(Math.abs(ticks-oldTicks/2)<=2,`distance ${distance}: ${ticks} ticks versus old ${oldTicks}`);
+  }
+});
+await test('vortex drive, ramp and acceleration ceilings double without changing intervals or compounding cached values',()=>{
+  api.system.currentTick+=21;const cfg=api.getClusterPullConfig();
+  for(const [key,value] of Object.entries({basePull:.58,maxPull:1.25,directPullSpeed:1.5,fastPullSpeed:2,pullAcceleration:.08,fastPullAcceleration:.12,vortexImpulseLimit:.34,verticalGain:.02,verticalMaxUp:.18,verticalMaxDown:-.12,verticalMaxAcceleration:.06}))near(cfg[key],value*2);
+  assert.equal(cfg.moveInterval,2);assert.equal(cfg.velocityDamping,.07);assert.equal(api.getClusterPullConfig(),cfg);
+  api.system.currentTick+=21;assert.deepEqual(api.getClusterPullConfig(),cfg);
+});
+await test('cruise stays higher for most of a flight cycle but still makes smooth lower passes',()=>{
+  const {storm,dim}=setup(),ground=block(dim,'minecraft:stone',0,63,0),state={};let vertical=0,min=Infinity,high=0,count=0;
+  dim.ray=()=>({block:ground});
+  for(let tick=0;tick<4800;tick++){
+    const f=api.resolveTerrainFlight(storm,state,{tick,mode:'chase',distance:60,dir:{x:0,z:1}});
+    const vy=Math.max(-f.fallSpeed,Math.min(f.climbSpeed,(f.y-storm.location.y)*(f.emergency?.18:.075)));
+    vertical+=(vy-vertical)*(f.emergency?.24:.1);storm.location.y+=vertical;storm.location.z+=.1;
+    assert.ok(Math.abs(vertical)<=.34+1e-8);
+    if(tick>=1200){const clearance=storm.location.y-63;min=Math.min(min,clearance);if(clearance>40)high++;count++;assert.ok(clearance<65)}
+  }
+  assert.ok(min<34,`no low pass: ${min}`);assert.ok(min>=27,`unsafe low pass: ${min}`);assert.ok(high/count>.6,`cruise was high only ${high/count}`);
+  assert.equal(dim.rays,7*Math.ceil(4800/7));
+});
+await test('flight altitude remains inside dimension limits even during an emergency climb',()=>{
+  const {storm,dim}=setup();dim.heightRange={min:0,max:128};storm.location.y=120;
+  const floor=block(dim,'minecraft:stone',0,117,0);dim.ray=()=>({block:floor});
+  const state={};for(let tick=0;tick<100;tick++){const f=api.resolveTerrainFlight(storm,state,{tick,mode:'roam'});assert.ok(f.y<=112);assert.ok(f.targetY<=112);assert.ok(Number.isFinite(f.y))}
+});
+await test('a nearby log beside a terrain impact is accepted with only eight neighbor probes',()=>{
+  const {head,dim}=setup();api.tickHeadController();const state=api.headStates.get(head.id),ground=block(dim,'minecraft:dirt',0,63,60);
+  block(dim,'minecraft:oak_log',2,64,60);dim.ray=()=>({block:ground});const before=dim.reads;
+  api.scanHeadStructure(state,api.system.currentTick);assert.deepEqual(api.getHeadStructureTarget(head),{x:2.5,y:64.5,z:60.5});assert.ok(dim.reads-before<=api.STRUCTURE_NEIGHBOR_PROBES);
+});
+await test('geometric raycasts discover a small build from cruising height without an active beam',()=>{
+  const {head,storm,dim}=setup();head.location.y=storm.location.y=117;api.tickHeadController();head.setProperty('decayed:has_beam',false);
+  for(let x=-6;x<=6;x++)for(let z=40;z<=52;z++)block(dim,'minecraft:red_terracotta',x,70,z);
+  for(let x=-6;x<=6;x++)for(let y=64;y<70;y++)block(dim,x%3?'minecraft:glass':'minecraft:oak_log',x,y,40);
+  dim.ray=(origin,direction,options)=>{
+    for(let d=0;d<=options.maxDistance;d+=.5){
+      const x=Math.floor(origin.x+direction.x*d),y=Math.floor(origin.y+direction.y*d),z=Math.floor(origin.z+direction.z*d),b=dim.blocks.get(`${x},${y},${z}`);
+      if(b)return {block:b};if(y<=63)return {block:{x,y:63,z,typeId:'minecraft:dirt',location:{x,y:63,z}}};
+    }
+  };
+  const state=api.headStates.get(head.id);let found;
+  for(let i=0;i<24&&!found;i++){
+    api.system.currentTick+=12;const rays=dim.rays,reads=dim.reads;api.scanHeadStructure(state,api.system.currentTick);
+    assert.ok(dim.rays-rays<=3);assert.ok(dim.reads-reads<=9);found=api.getHeadStructureTarget(head);
+  }
+  assert.ok(found,'small build not found within a complete nearby sweep');assert.ok(api.constructionWeight(dim.getBlock(found).typeId)>0);
+  const mob=putEntity(dim,'terrain-mob','minecraft:zombie',{x:30,y:64,z:20});api.attackTargets.set(head.id,mob);api.tickHeadController();assert.equal(state.mode,'tracking');
 });
 await test('the body vortex cannot overwrite beam-owned clusters or captured mobs',()=>{
   const {head,storm,dim}=setup(),cluster=putEntity(dim),slime=putEntity(dim,'slime','minecraft:slime'),free=putEntity(dim,'free','decayed:cluster',{x:10,y:70,z:10});
