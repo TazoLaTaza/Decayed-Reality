@@ -5,7 +5,8 @@
 			"loop": true,
 			"bones": {
 				"cluster": {
-					"rotation": ["-v.roll_x", 0, "v.roll_z"]
+					"rotation": ["-v.roll_x", 0, "v.roll_z"],
+					"scale": "1-(0.01*v.darkdist)"
 				}
 			}
 		},
