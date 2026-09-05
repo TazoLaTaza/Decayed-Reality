@@ -3,6 +3,7 @@ import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache.js";
+import { beamLocks } from "../storm_head/state.js";
 import {
   CLUSTER_DYNAMIC,
   CLUSTER_ENTITY_TYPE,
@@ -716,7 +717,7 @@ const collectLeaders = (): Entity[] => {
   for (const candidate of cache.clusterEntities ?? []) {
     if (!validEntity(candidate) || !isClusterPullable(candidate)) continue;
     const leader = resolveClusterLeader(candidate);
-    if (!leader || seen.has(leader.id) || !isClusterPullable(leader)) continue;
+    if (!leader || seen.has(leader.id) || beamLocks.has(leader.id) || !isClusterPullable(leader)) continue;
     seen.add(leader.id);
     leaders.push(leader);
   }
@@ -754,7 +755,7 @@ const tickVortex = (): void => {
     if (
       !validEntity(candidate) ||
       candidate.typeId === CLUSTER_ENTITY_TYPE ||
-      processed.has(candidate.id)
+      processed.has(candidate.id) || beamLocks.has(candidate.id)
     )
       continue;
     processed.add(candidate.id);

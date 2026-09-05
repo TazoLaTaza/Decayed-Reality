@@ -4,7 +4,7 @@ import type { Entity, Vector2, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { BEAM_AIM, BEAM_CFG } from "./config.js";
 import type { StormGroup } from "./config.js";
-import { directionFromRotation, distSq, normalize, rotationFromDirection } from "./math.js";
+import { directionFromRotation, distSq, lookRotation, normalize, rotationFromDirection, wrap180 } from "./math.js";
 
 export type BeamSourceKind="storm"|"commanded";
 export type BeamSourceData={entity:Entity;kind:BeamSourceKind;origin:Vector3;direction:Vector3;maxDistance:number;radius:number;endRadius:number};
@@ -38,6 +38,10 @@ const baseDirection=(entity:Entity):Vector3=>{
 
 export const beamOrigin=(entity:Entity):Vector3=>offsetByYaw({...entity.location},baseDirection(entity),aimFor(entity).offset);
 export const beamDirection=(entity:Entity):Vector3=>{const rotation=rotationFromDirection(baseDirection(entity)),aim=aimFor(entity);return directionFromRotation({x:rotation.x+aim.pitch,y:rotation.y+aim.yaw})};
+export const beamAimRotation=(entity:Entity,position:Vector3,point:Vector3):Vector2=>{
+  const aim=aimFor(entity),raw=lookRotation(offsetByYaw(position,baseDirection(entity),aim.offset),point);
+  return{x:raw.x-aim.pitch,y:wrap180(raw.y-aim.yaw)};
+};
 
 export const isBeamSource=(entity:Entity):boolean=>{
   if(!valid(entity)||hasTag(entity,"disabled_beam"))return false;

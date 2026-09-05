@@ -9,6 +9,7 @@ import { tickStormSystemDebug } from "./debug.js";
 import { tickHeadController } from "./headController.js";
 import { metrics, pruneRuntimeState } from "./state.js";
 import { collectBeamSources } from "./source.js";
+import { STRUCTURE_SCAN_INTERVAL, tickHeadStructureTargets } from "./structureTargets.js";
 
 let started=false;
 
@@ -31,6 +32,7 @@ export const startStormHeadRuntime=():void=>{
   stage("beam-locks","gameplay",90,1,1,()=>{tickBeamLocks();metrics.lockCount=getBeamLockCount();metrics.clusterLockCount=getClusterBeamLockCount()});
   stage("beam-acquire","gameplay",30,2,2,()=>tickBeamAcquisition(1));
   stage("ground-clusters","background",40,GROUND_BEAM_CFG.interval,1,tickBeamClusters);
+  stage("structure-targets","background",35,STRUCTURE_SCAN_INTERVAL,3,tickHeadStructureTargets);
   stage("debug","visual",20,DEBUG_CFG.tickInterval,3,tickStormSystemDebug);
   stage("metrics","background",15,10,7,()=>{metrics.sourceCount=collectBeamSources().length});
   stage("cleanup","background",10,40,17,()=>pruneRuntimeState(system.currentTick));

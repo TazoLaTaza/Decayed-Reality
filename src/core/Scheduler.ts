@@ -41,7 +41,7 @@ const LANE_ORDER:SchedulerLane[]=["critical","gameplay","visual","background"];
 const LANE_SET=new Set<string>(LANE_ORDER);
 const LANE_BUDGET_MS:Record<SchedulerLane,number>={critical:3,gameplay:3,visual:1.5,background:0.75};
 const PRESSURE_MULTIPLIERS:Record<SchedulerLane,readonly number[]>={critical:[1,1,0.9,0.8],gameplay:[1,0.85,0.7,0.55],visual:[1,0.7,0.5,0.35],background:[1,0.6,0.4,0.25]};
-const HARD_TICK_BUDGET_MS=9,EXPECTED_TICK_MS=50,SEVERE_DRIFT_MS=75,MAX_INTERVAL_TICKS=1_000_000,MAX_PRIORITY=1_000_000,MAX_REGISTERED_TASKS=2048;
+const HARD_TICK_BUDGET_MS=9,EXPECTED_TICK_MS=50,SEVERE_DRIFT_MS=75,MAX_INTERVAL_TICKS=1_000_000,MAX_PRIORITY=1_000_000;
 const DEFAULT_MAX_ERRORS=5,DEFAULT_MAX_ASYNC_TICKS=1200;
 const tasks=new Map<string,SchedulerTask>(),handles=new Map<number,SchedulerTask>();
 const laneTasks:Record<SchedulerLane,Set<SchedulerTask>>={critical:new Set(),gameplay:new Set(),visual:new Set(),background:new Set()};
@@ -183,7 +183,6 @@ const validateOptions=(options:SchedulerTaskOptions):ValidatedOptions=>{
 const registerInternal=(options:SchedulerTaskOptions):SchedulerTask=>{
   const validated=validateOptions(options),previous=tasks.get(options.id);
   if(previous&&!options.replaceExisting)throw new Error(`scheduled task id already exists: ${options.id}`);
-  if(!previous&&tasks.size>=MAX_REGISTERED_TASKS)throw new RangeError(`scheduler task limit of ${MAX_REGISTERED_TASKS} reached`);
   const registeredTick=system.currentTick;
   const handle=nextHandle--;
   const task:SchedulerTask={...options,scope:validated.scope,lane:validated.lane,priority:validated.priority,handle,repeat:validated.repeat,failurePolicy:validated.failurePolicy,maxConsecutiveErrors:validated.maxConsecutiveErrors,maxAsyncTicks:validated.maxAsyncTicks,runs:0,errors:0,consecutiveErrors:0,deferrals:0,lastTick:-1,nextTick:registeredTick+validated.offset,lastDurationMs:0,lastAsyncDurationTicks:0,maxDurationMs:0,averageDurationMs:0,running:false,suspended:false,totalDurationMs:0,runningSinceTick:-1,generation:++generation};

@@ -3,6 +3,7 @@ import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { isStormHuntEligible } from "./stormHuntEligibility.js";
+import { constructionWeight } from "./constructionBlocks.js";
 
 export type StormDistractionKind="firework"|"structure";
 export type StormDistractionFocus={
@@ -50,26 +51,6 @@ const copy=(p:Vector3):Vector3=>({x:p.x,y:p.y,z:p.z});
 const distSqXZ=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,z=a.z-b.z;return x*x+z*z};
 const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch(error){reportCaughtError("systems/stormDistraction","return !!e?.isValid at source line 50",error);return false}};
 const hash=(s:string):number=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-
-/**
- * Positive construction test. This deliberately avoids logs/leaves/raw stone so
- * forests and cliffs do not read as buildings. It follows the same distinction
- * CWSBP makes between natural terrain and player/structure blocks.
- */
-const constructionWeight=(typeId:string):number=>{
-  const id=typeId.replace("minecraft:","");
-  if(!id||id.includes("air")||id.includes("water")||id.includes("lava"))return 0;
-  if(id.includes("planks"))return 2.4;
-  if(id.includes("door")||id.includes("trapdoor")||id.includes("glass")||id.includes("window"))return 2.6;
-  if(id.includes("stairs")||id.includes("slab")||id.includes("fence")||id.includes("wall"))return 1.8;
-  if(id.includes("bricks")||id.includes("brick_")||id==="brick_block"||id.includes("cobblestone"))return 1.9;
-  if(id.includes("cut_sandstone")||id.includes("smooth_sandstone")||id.includes("polished_"))return 1.6;
-  if(id.includes("concrete")||id.includes("wool")||id.includes("carpet"))return 1.5;
-  if(id.includes("bookshelf")||id.includes("chest")||id.includes("barrel")||id.includes("furnace")||id.includes("crafting_table")||id.includes("loom")||id.includes("smithing")||id.includes("stonecutter"))return 3;
-  if(id.includes("lantern")||id.includes("torch")||id.includes("bed")||id.includes("bell")||id.includes("cauldron")||id.includes("iron_bars"))return 2.8;
-  if(id.includes("prismarine")||id.includes("purpur")||id.includes("quartz_block")||id.includes("copper_block")||id.includes("tiles"))return 1.4;
-  return 0;
-};
 
 const stateFor=(storm:Entity):StormDistractionState=>{
   let s=states.get(storm.id);

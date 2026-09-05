@@ -5,6 +5,10 @@ export const lerp=(a:number,b:number,t:number):number=>a+(b-a)*t;
 export const wrap180=(v:number):number=>{v%=360;if(v>180)v-=360;else if(v<-180)v+=360;return v};
 export const lerpAngle=(a:number,b:number,t:number):number=>wrap180(a+wrap180(b-a)*t);
 export const halfLifeAlpha=(halfLife:number,deltaTicks=1):number=>1-Math.pow(0.5,deltaTicks/Math.max(0.001,halfLife));
+export const easedAngularStep=(error:number,velocity:number,alpha:number,maxStep:number,acceleration:number):number=>{
+  const desired=clamp(error*alpha,-maxStep,maxStep),step=clamp(velocity+clamp(desired-velocity,-acceleration,acceleration),-maxStep,maxStep);
+  return error*step>=0&&Math.abs(step)>Math.abs(error)?error:step;
+};
 export const add=(a:Vector3,b:Vector3):Vector3=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});
 export const sub=(a:Vector3,b:Vector3):Vector3=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
 export const mul=(v:Vector3,s:number):Vector3=>({x:v.x*s,y:v.y*s,z:v.z*s});

@@ -5,15 +5,17 @@ import { LIFECYCLE_CONFIG, SPAWN_CONFIG } from "../clusters/clusterConfig.js";
 import { registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
 import { createClusterFromBlock } from "../clusters/displayEntity.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
+import { constructionWeight } from "../systems/constructionBlocks.js";
 import { GROUND_BEAM_CFG } from "./config.js";
-import { captureBeamLock } from "./beamController.js";
+import { beamRadiusAt, captureBeamLock } from "./beamController.js";
+import { closestRayT, dist, pointOnRay } from "./math.js";
 import { collectBeamSources, makeBeamSource } from "./source.js";
 import type { BeamSourceData } from "./source.js";
 
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
 type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number};
-type SpawnJob={source:Entity;base:{x:number;y:number;z:number};offsets:{x:number;z:number}[];index:number;spawned:number};
+type SpawnJob={source:Entity;base:{x:number;y:number;z:number};construction:boolean;offsets:{x:number;z:number}[];index:number;spawned:number};
 const pendingCaptures=new Map<string,PendingCapture>();
 const spawnJobs=new Map<string,SpawnJob>();
 const CAPTURES_PER_TICK=4,MISS_RETRY_TICKS=12;
@@ -26,14 +28,20 @@ const clusterBudget=():number=>Math.max(1,Math.round(GROUND_BEAM_CFG.baseCluster
 
 const offsets=():{x:number;z:number}[]=>{
   const out:{x:number;z:number}[]=[];
-  for(let x=-GROUND_BEAM_CFG.radius;x<=GROUND_BEAM_CFG.radius;x++)for(let z=-GROUND_BEAM_CFG.radius;z<=GROUND_BEAM_CFG.radius;z++)if(x*x+z*z<=GROUND_BEAM_CFG.radius**2)out.push({x,z});
+  for(let x=-GROUND_BEAM_CFG.radius;x<=GROUND_BEAM_CFG.radius;x++)for(let z=-GROUND_BEAM_CFG.radius;z<=GROUND_BEAM_CFG.radius;z++)if((x!==0||z!==0)&&x*x+z*z<=GROUND_BEAM_CFG.radius**2)out.push({x,z});
   for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
-  return out.slice(0,clusterBudget());
+  return[{x:0,z:0},...out.slice(0,clusterBudget()-1)];
 };
 
-const findSurface=(source:BeamSourceData,x:number,z:number,startY:number):Block|undefined=>{
-  for(let y=startY+GROUND_BEAM_CFG.surfaceScan;y>=startY-GROUND_BEAM_CFG.surfaceScan;y--)try{const block=source.entity.dimension.getBlock({x,y,z});if(solid(block))return block}catch(error){reportCaughtError("storm_head/beamClusters","const block=source.entity.dimension.getBlock({x,y,z});if(solid(block))return block at source line 28",error);}
-  return undefined;
+const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constructionOnly=false):Block|undefined=>{
+  const dimension=source.entity.dimension,range=dimension.heightRange;let fallback:Block|undefined;
+  for(let i=0;i<=GROUND_BEAM_CFG.surfaceScan*2;i++){
+    const y=startY+(i===0?0:(i%2?1:-1)*Math.ceil(i/2)),point={x,y,z};
+    if(y<range.min||y>=range.max||!dimension.isChunkLoaded(point))continue;
+    try{const block=dimension.getBlock(point);if(!solid(block))continue;if(constructionWeight(block.typeId)>0)return block;if(!constructionOnly&&!fallback)fallback=block}
+    catch(error){reportCaughtError("storm_head/beamClusters","sample beam impact column",error,{cooldownTicks:100});return undefined}
+  }
+  return fallback;
 };
 
 const queueCapture=(cluster:Entity,source:Entity):void=>{
@@ -56,7 +64,7 @@ const decorate=(cluster:Entity,source:Entity):void=>{
 };
 
 /** Creates either one canonical cluster or a rigid glued group rooted at one beam-owned leader. */
-const spawnCluster=(source:BeamSourceData,block:Block):Entity|undefined=>{
+const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false):Entity|undefined=>{
   const grouped=Math.random()<GLUED_CHANCE;
   // One automatic job is already sliced across ticks; cap each glued shape as well
   // so a single spawn step cannot create eight entities in one watchdog frame.
@@ -67,7 +75,7 @@ const spawnCluster=(source:BeamSourceData,block:Block):Entity|undefined=>{
   let leader:Entity|undefined,root:{x:number;y:number;z:number}|undefined;
   for(const offset of shape){
     let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
-    if(!solid(terrain))continue;
+    if(!solid(terrain)||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
     const cluster=createClusterFromBlock(terrain);if(!cluster)continue;
     if(!leader){leader=cluster;root=offset;setClusterPullOwner(cluster,"beam",source.entity.id)}
     else if(root)registerGluedChild(leader,cluster,{x:offset.x-root.x,y:offset.y-root.y,z:offset.z-root.z});
@@ -79,18 +87,22 @@ const spawnCluster=(source:BeamSourceData,block:Block):Entity|undefined=>{
   return leader;
 };
 
-const groundHit=(source:BeamSourceData):{x:number;y:number;z:number}|undefined=>{
+const groundHit=(source:BeamSourceData):Block|undefined=>{
   let hit:ReturnType<typeof source.entity.dimension.getBlockFromRay>;
   try{hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})}catch(error){reportCaughtError("storm_head/beamClusters","raycast beam terrain",error);return undefined}
-  return hit?.block?{...hit.block.location}:undefined;
+  return hit?.block;
+};
+const onBeamPath=(source:BeamSourceData,block:Block):boolean=>{
+  const point={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5},t=closestRayT(point,source.origin,source.direction);
+  return t>=0&&t<=source.maxDistance&&dist(point,pointOnRay(source.origin,source.direction,t))<=beamRadiusAt(source,t)+1;
 };
 const finishJob=(id:string,job:SpawnJob):void=>{
   spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax):MISS_RETRY_TICKS));
 };
 const processJob=(id:string,job:SpawnJob):void=>{
   const source=makeBeamSource(job.source);if(!source){finishJob(id,job);return}
-  const offset=job.offsets[job.index++],block=findSurface(source,job.base.x+offset.x,job.base.z+offset.z,job.base.y);
-  if(block&&spawnCluster(source,block))job.spawned++;
+  const offset=job.offsets[job.index++],block=findSurface(source,job.base.x+offset.x,job.base.z+offset.z,job.base.y,job.construction);
+  if(block&&onBeamPath(source,block)&&spawnCluster(source,block,job.construction))job.spawned++;
   if(job.index>=job.offsets.length)finishJob(id,job);
 };
 const startOneDueJob=(sources:BeamSourceData[]):void=>{
@@ -100,7 +112,7 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
     if(spawnJobs.has(id)||system.currentTick<(nextSpawn.get(id)??0))continue;
     sourceCursor=(sourceCursor+checked+1)%sources.length;
     const base=groundHit(source);if(!base){nextSpawn.set(id,system.currentTick+MISS_RETRY_TICKS);return}
-    spawnJobs.set(id,{source:source.entity,base,offsets:offsets(),index:0,spawned:0});return;
+    spawnJobs.set(id,{source:source.entity,base:{...base.location},construction:constructionWeight(base.typeId)>0,offsets:offsets(),index:0,spawned:0});return;
   }
   sourceCursor=(sourceCursor+1)%sources.length;
 };
@@ -108,10 +120,10 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
 /** Immediate developer-command entry point. Automatic generation uses sliced jobs. */
 export const summonGroundClusters=(sourceEntity:Entity):number=>{
   const source=makeBeamSource(sourceEntity);if(!source)return 0;
-  const base=groundHit(source);if(!base)return 0;let count=0;
+  const base=groundHit(source);if(!base)return 0;let count=0;const construction=constructionWeight(base.typeId)>0;
   for(const offset of offsets()){
-    const block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y);
-    if(block&&spawnCluster(source,block))count++;
+    const block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y,construction);
+    if(block&&onBeamPath(source,block)&&spawnCluster(source,block,construction))count++;
   }
   return count;
 };
