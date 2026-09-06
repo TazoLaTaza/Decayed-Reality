@@ -159,7 +159,7 @@
 				"cluster": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"2.8333": ["-query.anim_time*25*((6.5)/3+0.3)", 0, "query.anim_time*20*((6.5-q.mark_variant)/3+0.3)"]
+						"2.8333": ["-query.anim_time*25*((6.5)/3+0.3)", 0, "query.anim_time*20*((6.5-query.property('decayed:terrain_shape'))/3+0.3)"]
 					},
 					"position": {
 						"3.25": {
@@ -184,7 +184,7 @@
 				"cluster": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"3.2917": ["-query.anim_time*-45*((2.5)/3+0.2)", 0, "query.anim_time*-30*((2.5-q.mark_variant)/3+0.3)"]
+						"3.2917": ["-query.anim_time*-45*((2.5)/3+0.2)", 0, "query.anim_time*-30*((2.5-query.property('decayed:terrain_shape'))/3+0.3)"]
 					},
 					"position": {
 						"3.25": {
@@ -209,7 +209,7 @@
 				"cluster": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"2.9583": ["-query.anim_time*35*((7.5)/3+0.3)", 0, "query.anim_time*40*((6.5-q.mark_variant)/3+0.6)"]
+						"2.9583": ["-query.anim_time*35*((7.5)/3+0.3)", 0, "query.anim_time*40*((6.5-query.property('decayed:terrain_shape'))/3+0.6)"]
 					},
 					"position": {
 						"3.25": {
@@ -234,7 +234,7 @@
 				"cluster": {
 					"rotation": {
 						"0.0": [0, 0, 0],
-						"2.75": ["-query.anim_time*55*((4.5)/2-0.3)", 0, "query.anim_time*30*((6.5-q.mark_variant)/3+0.6)"]
+						"2.75": ["-query.anim_time*55*((4.5)/2-0.3)", 0, "query.anim_time*30*((6.5-query.property('decayed:terrain_shape'))/3+0.6)"]
 					},
 					"position": {
 						"3.25": {
@@ -249,6 +249,95 @@
 						"8.625": [1, 1, 1],
 						"16.9167": [0, 0, 0]
 					}
+				}
+			}
+		},
+		"animation.terrain_cluster_shake1": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 4.2,
+			"bones": {
+				"root": {
+					"rotation": {
+						"3.6": [0, "math.sin(query.life_time*2000)*10", "-math.cos(query.life_time*2000)*10"],
+						"3.9": [0, 0, 0]
+					},
+					"position": {"0.0": [0, -3, 0], "3.9": [0, -3, 0], "4.1": [0, 0, 0]}
+				}
+			},
+			"sound_effects": {"0.0": {"effect": "cluster_spawn_big", "locator": "locator"}}
+		},
+		"animation.terrain_cluster_shake2": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 4.2,
+			"bones": {
+				"root": {
+					"rotation": {
+						"3.6": ["-math.cos(query.life_time*1800)*8", "math.sin(query.life_time*1800)*10", "math.cos(query.life_time*1800)*10"],
+						"3.9": [0, 0, 0]
+					},
+					"position": {"0.0": [0, -3, 0], "3.9": [0, -3, 0], "4.1": [0, 0, 0]}
+				}
+			},
+			"sound_effects": {"0.0": {"effect": "cluster_spawn_big", "locator": "locator"}}
+		},
+		"animation.terrain_cluster_shake3": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 4.2,
+			"bones": {
+				"root": {
+					"rotation": {
+						"3.6": ["math.cos(query.life_time*2000)*10", "math.sin(query.life_time*2000)*10", 0],
+						"3.9": [0, 0, 0]
+					},
+					"position": {"0.0": [0, -3, 0], "3.9": [0, -3, 0], "4.1": [0, 0, 0]}
+				}
+			},
+			"sound_effects": {"0.0": {"effect": "cluster_spawn_big", "locator": "locator"}}
+		},
+		"animation.terrain_cluster_shake4": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 4.2,
+			"bones": {
+				"root": {
+					"rotation": {
+						"3.6": ["-math.cos(query.life_time*2000)*10", "math.sin(query.life_time*2000)*10", "math.cos(query.life_time*2000)*10"],
+						"3.9": [0, 0, 0]
+					},
+					"position": {"0.0": [0, -3, 0], "3.9": [0, -3, 0], "4.1": [0, 0, 0]}
+				}
+			},
+			"sound_effects": {"0.0": {"effect": "cluster_spawn_big", "locator": "locator"}}
+		},
+		"animation.terrain_cluster_death": {
+			"animation_length": 0.4,
+			"bones": {
+				"root": {
+					"position": {"0.0": [0, 0, 0], "0.2": [0, 2, 0]},
+					"scale": {"0.0": [1, 1, 1], "0.3": [0, 0, 0]}
+				}
+			}
+		},
+		"animation.terrain_cluster_spin": {
+			"loop": true,
+			"bones": {
+				"root": {
+					"rotation": [
+						"query.anim_time * (14 + (7 - query.property('decayed:terrain_shape')) * 1.5)",
+						"query.anim_time * 18",
+						"query.anim_time * (11 + (7 - query.property('decayed:terrain_shape')) * 1.25)"
+					]
+				}
+			}
+		},
+		"animation.terrain_cluster_absorb": {
+			"loop": true,
+			"bones": {
+				"root": {
+					"rotation": [
+						"query.anim_time * 90",
+						"query.anim_time * 135",
+						"query.anim_time * 110"
+					]
 				}
 			}
 		}

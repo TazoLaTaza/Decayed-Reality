@@ -7,7 +7,7 @@ import { claimTerrainClusterSpawnBudget, consumeClusterGroup, markClusterActivat
 import type { ClusterPullMode } from "./clusterData.js";
 import { createClusterFromBlock } from "./displayEntity.js";
 import { CLUSTER_TAGS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "./clusterConfig.js";
-import { createTerrainClusterShape } from "./clusterShape.js";
+import { createTerrainClusterShape, createTerrainImpactShape } from "./clusterShape.js";
 import type { ClusterShapeOffset } from "./clusterShape.js";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
 import { clamp, getComponentValue, isActiveCommandedStorm, isBodyClusterStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, validEntity } from "./clusterUtils.js";
@@ -32,8 +32,6 @@ type ClusterJob={
   spawned:number;
   leader?:Entity;
   leaderOffset?:ClusterShapeOffset;
-  terrain:boolean;
-  terrainVariant:number;
 };
 
 type SpawnBatch={source:Entity;sourceId:string;spec:WaveSpec;selected:Vector3[];remaining:number};
@@ -41,7 +39,7 @@ type ScheduledSpawn={batch:SpawnBatch;kind:SpawnKind;readyTick:number};
 type SurfaceState={nextTick:number;near:boolean};
 type LeafJob={source:Entity;sourceId:string;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];reservationKeys:string[];index:number;leader?:Entity;leaderOffset?:ClusterShapeOffset;spawned:number};
 type LeafGroupState={leader:Entity;source:Entity;sourceId:string;born:number};
-type TerrainImpactJob={dimension:Dimension;center:Vector3;x:number;y:number;z:number;removed:number};
+type TerrainImpactJob={cluster:Entity;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];index:number;removed:number};
 
 export const LEAF_ABSORPTION_CONFIG={scanInterval:8,scanRays:3,maxDiscoveryRaysPerTick:6,minRadius:20,maxRadius:92,maxGroupsPerStorm:12,maxQueuedGroups:24,membersMin:3,membersMax:6,operationsPerTick:4,timeoutTicks:1200} as const;
 const LEAF_OFFSETS:ClusterShapeOffset[]=[{x:0,y:0,z:0,d2:0},{x:1,y:0,z:0,d2:1},{x:-1,y:0,z:0,d2:1},{x:0,y:0,z:1,d2:1},{x:0,y:0,z:-1,d2:1},{x:1,y:1,z:0,d2:2},{x:-1,y:1,z:0,d2:2},{x:0,y:1,z:1,d2:2},{x:0,y:1,z:-1,d2:2},{x:1,y:0,z:1,d2:2},{x:-1,y:0,z:-1,d2:2},{x:1,y:-1,z:0,d2:2},{x:0,y:-1,z:1,d2:2}];
@@ -75,33 +73,26 @@ const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+rando
 
 const terrainAt=(dimension:Dimension,x:number,y:number,z:number):Block|undefined=>{try{return dimension.getBlock({x,y,z})}catch(error){reportCaughtError("clusters/floatingChunks","return dimension.getBlock({x,y,z}) at source line 60",error);return undefined}};
 
-/** Queues the permanent natural-terrain bite left by one heavy terrain cluster. */
-export const queueTerrainClusterImpact=(dimension:Dimension,center:Vector3):boolean=>{
-  if(terrainImpacts.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit)return false;
-  const r=TERRAIN_CLUSTER_CONFIG.destructionRadius;
-  terrainImpacts.push({dimension,center:{x:Math.floor(center.x),y:Math.floor(center.y),z:Math.floor(center.z)},x:-r,y:-r,z:-r,removed:0});
+/** Queues one variant-shaped terrain bite for a live terrain cluster. */
+export const queueTerrainClusterImpact=(cluster:Entity,center:Vector3,variant:number):boolean=>{
+  if(!validEntity(cluster)||terrainImpacts.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit)return false;
+  const seed=((Math.floor(center.x)*73856093)^(Math.floor(center.y)*19349663)^(Math.floor(center.z)*83492791)^cluster.id.length*2654435761)|0;
+  const offsets=createTerrainImpactShape(TERRAIN_CLUSTER_CONFIG.destructionRadius,variant,seed,TERRAIN_CLUSTER_CONFIG.destructionMaxBlocks);
+  terrainImpacts.push({cluster,dimension:cluster.dimension,center:{x:Math.floor(center.x),y:Math.floor(center.y),z:Math.floor(center.z)},offsets,index:0,removed:0});
   return true;
 };
 
-const advanceImpact=(job:TerrainImpactJob):boolean=>{
-  const r=TERRAIN_CLUSTER_CONFIG.destructionRadius;
-  if(++job.z<=r)return false;job.z=-r;
-  if(++job.y<=r)return false;job.y=-r;
-  if(++job.x<=r)return false;
-  return true;
-};
-
-/** Removes only classified natural terrain under a strict global per-tick block/probe budget. */
+/** Removes only classified natural terrain under one bounded global processor. */
 const processTerrainImpacts=():void=>{
   let blocks=TERRAIN_CLUSTER_CONFIG.destructionBlocksPerTick,probes=TERRAIN_CLUSTER_CONFIG.destructionProbesPerTick;
   while(blocks>0&&probes>0&&terrainImpacts.length){
-    const job=terrainImpacts[0],r=TERRAIN_CLUSTER_CONFIG.destructionRadius;
-    const offset={x:job.x,y:job.y,z:job.z},done=advanceImpact(job);probes--;
-    if(offset.x*offset.x+offset.y*offset.y+offset.z*offset.z<=r*r){
-      const block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
-      if(block&&isTerrainClusterSourceBlock(block.typeId))try{block.setType("minecraft:air");job.removed++;blocks--}catch(error){reportCaughtError("clusters/floatingChunks","remove terrain cluster impact block",error,{cooldownTicks:100})}
-    }
-    if(done||job.removed>=TERRAIN_CLUSTER_CONFIG.destructionMaxBlocks)terrainImpacts.shift();
+    const job=terrainImpacts[0];
+    if(!validEntity(job.cluster)||job.cluster.dimension.id!==job.dimension.id||job.index>=job.offsets.length){terrainImpacts.shift();continue}
+    const offset=job.offsets[job.index++],point={x:job.center.x+offset.x,y:job.center.y+offset.y,z:job.center.z+offset.z};probes--;
+    const range=job.dimension.heightRange;if(point.y<range.min||point.y>=range.max||!job.dimension.isChunkLoaded(point))continue;
+    const block=terrainAt(job.dimension,point.x,point.y,point.z);
+    if(block&&isTerrainClusterSourceBlock(block.typeId))try{block.setType("minecraft:air");job.removed++;blocks--}catch(error){reportCaughtError("clusters/floatingChunks","remove shaped terrain cluster impact block",error,{cooldownTicks:100})}
+    if(job.index>=job.offsets.length||job.removed>=TERRAIN_CLUSTER_CONFIG.destructionMaxBlocks)terrainImpacts.shift();
   }
 };
 
@@ -162,20 +153,29 @@ const reserveShape=(dimension:Dimension,center:Vector3,offsets:ClusterShapeOffse
 };
 
 /** Creates one asynchronous extraction job from an already selected terrain anchor. */
-const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:number,radius:number,terrain=false):boolean=>{
-  if(jobs.length>=SPAWN_CONFIG.queueLimit||!validSource(source,mode)||(terrain&&!isTerrainClusterSourceBlock(block.typeId)))return false;
+const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:number,radius:number):boolean=>{
+  if(jobs.length>=SPAWN_CONFIG.queueLimit||!validSource(source,mode))return false;
   const center={x:block.x,y:block.y,z:block.z};
   if(mode==="vortex"&&!withinBodyBlock(source,block))return false;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.id.length*2654435761)|0;
-  const requested=Math.max(1,Math.floor(members)),accept=terrain?(candidate:Block|undefined)=>!!candidate&&isTerrainClusterSourceBlock(candidate.typeId):undefined;
-  const rawOffsets=requested===1?[{x:0,y:0,z:0,d2:0}]:createTerrainClusterShape(block.dimension,center,requested,radius,seed,accept);
+  const requested=Math.max(1,Math.floor(members));
+  const rawOffsets=requested===1?[{x:0,y:0,z:0,d2:0}]:createTerrainClusterShape(block.dimension,center,requested,radius,seed);
   const offsets=mode==="vortex"?rawOffsets.filter(offset=>withinBodyRadius(source,{x:center.x+offset.x+0.5,y:center.y+offset.y+0.5,z:center.z+offset.z+0.5})):rawOffsets;
   if(!offsets.length)return false;
   const reservationKeys=reserveShape(block.dimension,center,offsets);
   if(!reservationKeys)return false;
-  const terrainVariant=Math.abs(seed)%TERRAIN_CLUSTER_CONFIG.variants;
-  jobs.push({source,sourceId:source.id,sourceMode:mode,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0,terrain,terrainVariant});
+  jobs.push({source,sourceId:source.id,sourceMode:mode,dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0});
   return true;
+};
+
+const spawnTerrainClusterAtBlock=(source:Entity,mode:ClusterPullMode,block:Block):Entity|undefined=>{
+  if(!validSource(source,mode)||!isTerrainClusterSourceBlock(block.typeId))return undefined;
+  const sourceType=block.typeId,shape=randomInt(TERRAIN_CLUSTER_CONFIG.shapeMin,TERRAIN_CLUSTER_CONFIG.shapeMax),center={x:block.x,y:block.y,z:block.z};
+  let entity:Entity|undefined;
+  try{entity=createClusterFromBlock(block,{x:block.x+0.5,y:block.y+0.5,z:block.z+0.5})}catch(error){reportCaughtError("clusters/floatingChunks","create terrain cluster leader",error,{cooldownTicks:100});return undefined}
+  if(!entity)return undefined;
+  markTerrainCluster(entity,shape,sourceType);setClusterPullOwner(entity,mode,source.id);queueTerrainClusterImpact(entity,center,shape);
+  return entity;
 };
 
 export const summonStormCluster=(source:Entity,options:ClusterSummonOptions={}):boolean=>{
@@ -248,9 +248,11 @@ const processScheduledSpawns=():void=>{
     if(request.kind==="single")enqueueAtBlock(batch.source,"vortex",block,1,1);
     else{
       const terrain=isTerrainClusterSourceBlock(block.typeId)&&Math.random()<TERRAIN_CLUSTER_CONFIG.spawnChance&&claimTerrainClusterSpawnBudget();
-      const members=terrain?randomInt(TERRAIN_CLUSTER_CONFIG.minMembers,TERRAIN_CLUSTER_CONFIG.maxMembers):memberLimit(batch.source,batch.spec);
-      const radius=terrain?TERRAIN_CLUSTER_CONFIG.radius:members===1?1:batch.spec.radius;
-      enqueueAtBlock(batch.source,"vortex",block,members,radius,terrain);
+      if(terrain)spawnTerrainClusterAtBlock(batch.source,"vortex",block);
+      else{
+        const members=memberLimit(batch.source,batch.spec),radius=members===1?1:batch.spec.radius;
+        enqueueAtBlock(batch.source,"vortex",block,members,radius);
+      }
     }
   }
 };
@@ -268,11 +270,7 @@ const clearNearbyItems=(job:ClusterJob):void=>{
 /** Finalizes a job and releases all of its reserved source blocks. */
 const finishJob=(index:number):void=>{
   const [job]=jobs.splice(index,1);
-  if(job){
-    for(const key of job.reservationKeys)reservedBlocks.delete(key);
-    clearNearbyItems(job);
-    if(job.terrain&&job.spawned>0)queueTerrainClusterImpact(job.dimension,job.center);
-  }
+  if(job){for(const key of job.reservationKeys)reservedBlocks.delete(key);clearNearbyItems(job)}
   if(cursor>=jobs.length)cursor=0;
 };
 
@@ -281,7 +279,7 @@ const processOperation=(job:ClusterJob):boolean=>{
   if(job.index>=job.offsets.length)return true;
   const offset=job.offsets[job.index++];
   const block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
-  if(!block||!isValidTerrainBlock(block)||(job.terrain&&!isTerrainClusterSourceBlock(block.typeId)))return job.index>=job.offsets.length;
+  if(!block||!isValidTerrainBlock(block))return job.index>=job.offsets.length;
   const location={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5};
   if(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,location))return job.index>=job.offsets.length;
   let entity:Entity|undefined;
@@ -290,7 +288,6 @@ const processOperation=(job:ClusterJob):boolean=>{
   if(!job.leader){
     job.leader=entity;job.leaderOffset=offset;
     setClusterPullOwner(entity,job.sourceMode,job.sourceId);
-    if(job.terrain)markTerrainCluster(entity,job.terrainVariant);
     if(job.offsets.length>1)try{entity.addTag(CLUSTER_TAGS.leader)}catch(error){reportCaughtError("clusters/floatingChunks","entity.addTag(CLUSTER_TAGS.leader) at source line 240",error);}
   }else{
     const root=job.leaderOffset!;

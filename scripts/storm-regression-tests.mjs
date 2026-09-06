@@ -55,7 +55,7 @@ const mocks={
     export const createClusterFromBlock=b=>{const e=new Entity('spawn:'+spawned.length,'decayed:cluster',b.location);e.dimension=b.dimension;spawned.push({entity:e,typeId:b.typeId,point:{...b.location}});b.typeId='minecraft:air';b.isAir=true;return e};
   `
 };
-const modules=["core/Scheduler","core/world","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","systems/stormHuntFlight","clusters/clusterPull","clusters/clusterConfig"];
+const modules=["core/Scheduler","core/world","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","systems/stormHuntFlight","clusters/clusterPull","clusters/clusterConfig","clusters/clusterShape"];
 const bundle=await build({stdin:{contents:modules.map(p=>`export * from './src/${p}.ts';`).join('\n')+`\nexport * from '@minecraft/server';`,resolveDir:resolve('.')},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"bedrock-test-host",setup(b){
   b.onResolve({filter:/.*/},args=>{const path=resolve(args.resolveDir,args.path).replaceAll('\\','/'),key=Object.keys(mocks).find(k=>args.path===k||path.endsWith('/'+k));return key?{path:key,namespace:"mock"}:undefined});
   b.onLoad({filter:/.*/,namespace:"mock"},args=>({contents:mocks[args.path],loader:"js"}));
@@ -105,6 +105,15 @@ await test('construction classification includes stairs, metals and crafted bloc
 await test('terrain cluster sources include natural terrain and leaves but exclude construction materials',()=>{
   for(const id of ['dirt','grass_block','stone','sand','gravel','deepslate','netherrack','mud','clay','snow','packed_ice','oak_log','oak_wood','oak_leaves','coal_ore'])assert.equal(api.isTerrainClusterSourceBlock('minecraft:'+id),true,id);
   for(const id of ['oak_planks','brick_block','stone_bricks','cobblestone','white_concrete','terracotta','glass','oak_door','oak_trapdoor','oak_fence','stone_brick_wall','oak_stairs','stone_slab','redstone_wire','iron_block','crafting_table','stripped_oak_log'])assert.equal(api.isTerrainClusterSourceBlock('minecraft:'+id),false,id);
+  assert.deepEqual(api.terrainClusterVisual('minecraft:grass_block'),{material:1,grass:true,transparent:false});
+  assert.deepEqual(api.terrainClusterVisual('minecraft:oak_leaves'),{material:37,grass:false,transparent:true});
+  assert.deepEqual(api.terrainClusterVisual('minecraft:deepslate'),{material:180,grass:false,transparent:false});
+});
+await test('terrain impact masks are capped, radius bounded and variant specific',()=>{
+  const a=api.createTerrainImpactShape(6,3,12345,36),b=api.createTerrainImpactShape(6,7,12345,36);
+  assert.equal(a.length,36);assert.equal(b.length,36);
+  for(const offset of [...a,...b])assert.ok(offset.d2<=36,JSON.stringify(offset));
+  assert.notDeepEqual(a.map(({x,y,z})=>[x,y,z]),b.map(({x,y,z})=>[x,y,z]));
 });
 await test('beam aim compensates the emitter height and dragon pitch offset',()=>{
   const {head}=setup();

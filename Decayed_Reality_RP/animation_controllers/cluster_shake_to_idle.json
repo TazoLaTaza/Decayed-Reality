@@ -143,6 +143,69 @@
           "animations": ["death"]
         }
       }
+    },
+    "controller.animation.terrain_cluster_locomotion": {
+      "initial_state": "spawn",
+      "states": {
+        "spawn": {
+          "transitions": [
+            {"absorb": "query.property('decayed:terrain_absorbing')"},
+            {"shake1": "math.random_integer(1,4)==1"},
+            {"shake2": "math.random_integer(1,4)==2"},
+            {"shake3": "math.random_integer(1,4)==3"},
+            {"shake4": "math.random_integer(1,4)==4"}
+          ]
+        },
+        "shake1": {
+          "animations": ["terrain_shake1"],
+          "transitions": [
+            {"absorb": "query.property('decayed:terrain_absorbing')"},
+            {"idle": "q.any_animation_finished"}
+          ],
+          "blend_transition": 0.4
+        },
+        "shake2": {
+          "animations": ["terrain_shake2"],
+          "transitions": [
+            {"absorb": "query.property('decayed:terrain_absorbing')"},
+            {"idle": "q.any_animation_finished"}
+          ],
+          "blend_transition": 0.4
+        },
+        "shake3": {
+          "animations": ["terrain_shake3"],
+          "transitions": [
+            {"absorb": "query.property('decayed:terrain_absorbing')"},
+            {"idle": "q.any_animation_finished"}
+          ],
+          "blend_transition": 0.4
+        },
+        "shake4": {
+          "animations": ["terrain_shake4"],
+          "transitions": [
+            {"absorb": "query.property('decayed:terrain_absorbing')"},
+            {"idle": "q.any_animation_finished"}
+          ],
+          "blend_transition": 0.4
+        },
+        "idle": {
+          "animations": ["terrain_spin"],
+          "transitions": [
+            {"absorb": "query.property('decayed:terrain_absorbing')"},
+            {"death": "!query.is_alive"}
+          ]
+        },
+        "absorb": {
+          "animations": ["terrain_absorb"],
+          "transitions": [
+            {"idle": "!query.property('decayed:terrain_absorbing')"},
+            {"death": "!query.is_alive"}
+          ]
+        },
+        "death": {
+          "animations": ["terrain_death"]
+        }
+      }
     }
   }
 }

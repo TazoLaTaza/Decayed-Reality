@@ -69,32 +69,32 @@ const decorate=(cluster:Entity,source:Entity):void=>{
   try{cluster.setDynamicProperty("headId",source.id);cluster.setDynamicProperty("headAbsorbId",source.id)}catch(error){reportCaughtError("storm_head/beamClusters","cluster.setDynamicProperty(\"headId\",source.id);cluster.setDynamicProperty(\"headAbsorbId\",source.id) at source line 40",error);}
 };
 
-/** Creates either one canonical cluster or a rigid glued group rooted at one beam-owned leader. */
+/** Creates one terrain-volume cluster or the existing canonical/glued beam cluster. */
 const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,terrainCluster=false):Entity|undefined=>{
-  const grouped=terrainCluster||Math.random()<GLUED_CHANCE;
-  // One automatic job is already sliced across ticks; cap each glued shape as well
-  // so a single spawn step cannot create eight entities in one watchdog frame.
-  const requested=terrainCluster?TERRAIN_CLUSTER_CONFIG.beamMembers:grouped?randomInt(SPAWN_CONFIG.beam.minMembers,Math.min(4,SPAWN_CONFIG.beam.maxMembers)):1;
+  if(terrainCluster){
+    if(constructionOnly||!isTerrainClusterSourceBlock(block.typeId))return undefined;
+    const sourceType=block.typeId,shapeVariant=randomInt(TERRAIN_CLUSTER_CONFIG.shapeMin,TERRAIN_CLUSTER_CONFIG.shapeMax),cluster=createClusterFromBlock(block);
+    if(!cluster)return undefined;
+    markTerrainCluster(cluster,shapeVariant,sourceType);setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
+    queueTerrainClusterImpact(cluster,block.location,shapeVariant);queueCapture(cluster,source.entity);return cluster;
+  }
+  const grouped=Math.random()<GLUED_CHANCE;
+  const requested=grouped?randomInt(SPAWN_CONFIG.beam.minMembers,Math.min(4,SPAWN_CONFIG.beam.maxMembers)):1;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.entity.id.length*2654435761)|0;
-  const accept=terrainCluster?(candidate:Block|undefined)=>!!candidate&&isTerrainClusterSourceBlock(candidate.typeId):undefined;
-  const radius=terrainCluster?TERRAIN_CLUSTER_CONFIG.radius:SPAWN_CONFIG.beam.radius;
-  const shape=grouped?createTerrainClusterShape(block.dimension,block.location,requested,radius,seed,accept):[{x:0,y:0,z:0,d2:0}];
+  const shape=grouped?createTerrainClusterShape(block.dimension,block.location,requested,SPAWN_CONFIG.beam.radius,seed):[{x:0,y:0,z:0,d2:0}];
   if(!shape.length)return undefined;
   let leader:Entity|undefined,root:{x:number;y:number;z:number}|undefined;
   for(const offset of shape){
     let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
-    if(!solid(terrain)||(constructionOnly&&constructionWeight(terrain.typeId)===0)||(terrainCluster&&!isTerrainClusterSourceBlock(terrain.typeId)))continue;
+    if(!solid(terrain)||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
     const leaf=/_leaves$/.test(terrain.typeId),cluster=createClusterFromBlock(terrain);if(!cluster)continue;
     if(leaf)try{cluster.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("storm_head/beamClusters","tag beam leaf debris",error,{cooldownTicks:100})}
-    if(!leader){leader=cluster;root=offset;setClusterPullOwner(cluster,"beam",source.entity.id);if(terrainCluster)markTerrainCluster(cluster,Math.abs(seed)%TERRAIN_CLUSTER_CONFIG.variants)}
+    if(!leader){leader=cluster;root=offset;setClusterPullOwner(cluster,"beam",source.entity.id)}
     else if(root)registerGluedChild(leader,cluster,{x:offset.x-root.x,y:offset.y-root.y,z:offset.z-root.z});
     decorate(cluster,source.entity);
   }
   if(!leader)return undefined;
-  setClusterPullOwner(leader,"beam",source.entity.id);
-  if(terrainCluster)queueTerrainClusterImpact(block.dimension,block.location);
-  queueCapture(leader,source.entity);
-  return leader;
+  setClusterPullOwner(leader,"beam",source.entity.id);queueCapture(leader,source.entity);return leader;
 };
 
 const contactDistance=(source:BeamSourceData,block:Block):number=>dist(source.origin,{x:block.x+0.5,y:block.y+0.5,z:block.z+0.5});

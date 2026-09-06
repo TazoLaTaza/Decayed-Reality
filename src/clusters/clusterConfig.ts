@@ -17,7 +17,13 @@ export const CLUSTER_TAGS={
 } as const;
 
 export const CLUSTER_PROPERTIES={
-  pullable:"decayed:pullable"
+  pullable:"decayed:pullable",
+  terrain:"decayed:terrain_cluster",
+  terrainShape:"decayed:terrain_shape",
+  terrainMaterial:"decayed:terrain_material",
+  terrainGrass:"decayed:terrain_grass",
+  terrainTransparent:"decayed:terrain_transparent",
+  terrainAbsorbing:"decayed:terrain_absorbing"
 } as const;
 
 export const CLUSTER_DYNAMIC={
@@ -56,11 +62,9 @@ export const SPAWN_CONFIG={
 
 export const TERRAIN_CLUSTER_CONFIG={
   spawnChance:0.32,
-  variants:3,
-  radius:6,
-  minMembers:10,
-  maxMembers:18,
-  beamMembers:4,
+  variants:8,
+  shapeMin:3,
+  shapeMax:7,
   spawnBudgetPerTick:1,
   destructionRadius:6,
   destructionBlocksPerTick:6,

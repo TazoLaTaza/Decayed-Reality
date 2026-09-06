@@ -21,6 +21,38 @@
 					"type": "bool",
 					"default": false,
 					"client_sync": true
+				},
+				"decayed:terrain_cluster": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
+				"decayed:terrain_shape": {
+					"type": "int",
+					"range": [0, 7],
+					"default": 3,
+					"client_sync": true
+				},
+				"decayed:terrain_material": {
+					"type": "int",
+					"range": [0, 182],
+					"default": 4,
+					"client_sync": true
+				},
+				"decayed:terrain_grass": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
+				"decayed:terrain_transparent": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
+				"decayed:terrain_absorbing": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
 				}
 			}
 		},

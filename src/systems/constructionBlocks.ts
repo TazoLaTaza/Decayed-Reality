@@ -33,3 +33,30 @@ export const isTerrainClusterSourceBlock=(typeId:string):boolean=>{
   if(!id||id.includes(":")||constructionWeight(typeId)>0)return false;
   return naturalTerrain.has(id)||/(?:_leaves|_log|_wood|_ore)$/.test(id);
 };
+
+export type TerrainClusterVisual={material:number;grass:boolean;transparent:boolean};
+const terrainMaterials:Record<string,number>={
+  grass_block:1,dirt:2,coarse_dirt:3,stone:4,granite:5,diorite:6,andesite:7,gravel:9,sand:10,red_sand:11,
+  coal_ore:21,copper_ore:22,diamond_ore:23,emerald_ore:24,gold_ore:25,iron_ore:26,lapis_ore:27,quartz_ore:28,nether_quartz_ore:28,redstone_ore:29,
+  netherrack:31,podzol:32,acacia_leaves:33,birch_leaves:34,dark_oak_leaves:35,jungle_leaves:36,oak_leaves:37,spruce_leaves:38,
+  mycelium:50,snow:51,snow_layer:51,snow_block:51,end_stone:53,sandstone:56,red_sandstone:57,
+  oak_log:128,spruce_log:129,birch_log:130,jungle_log:131,acacia_log:132,dark_oak_log:133,
+  ice:135,blue_ice:136,packed_ice:137,frosted_ice:135,obsidian:138,clay:140,mangrove_log:158,cherry_log:159,cherry_leaves:160,deepslate:180
+};
+
+/** Maps a natural source block to the copied terrain-cluster texture table. */
+export const terrainClusterVisual=(typeId:string):TerrainClusterVisual=>{
+  const id=typeId.startsWith("minecraft:")?typeId.slice(10):typeId;
+  let material=terrainMaterials[id];
+  if(material===undefined){
+    if(id.endsWith("_leaves"))material=37;
+    else if(id.endsWith("_log")||id.endsWith("_wood"))material=128;
+    else if(id.endsWith("_ore"))material=id.startsWith("deepslate_")?180:4;
+    else if(id.includes("ice"))material=135;
+    else if(id.includes("sand"))material=10;
+    else if(id.includes("dirt")||id==="mud"||id==="packed_mud"||id.startsWith("moss"))material=2;
+    else if(id==="blackstone"||id.includes("basalt")||id.startsWith("sculk"))material=180;
+    else material=4;
+  }
+  return{material,grass:id==="grass_block"||id==="podzol"||id==="mycelium",transparent:id.endsWith("_leaves")};
+};

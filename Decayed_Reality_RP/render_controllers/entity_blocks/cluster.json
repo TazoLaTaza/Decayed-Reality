@@ -209,22 +209,14 @@
 					]
 				}
 			},
-			"part_visibility": [
-				{
-					"half1": "query.property('decayed:half1')"
-				},
-				{
-					"half2": "query.property('decayed:half2')"
-				}
-			],
-			"geometry": "array.models[query.mark_variant]",
+			"geometry": "array.models[query.property('decayed:terrain_shape')]",
 			"materials": [
 				{
-					"*": "array.materials[query.is_sheared]"
+					"*": "array.materials[query.property('decayed:terrain_transparent')]"
 				}
 			],
 			"textures": [
-				"array.skins[query.variant]"
+				"array.skins[query.property('decayed:terrain_material')]"
 			],
 			"light_color_multiplier": 0.825,
 			"overlay_color": {
@@ -261,15 +253,7 @@
 					]
 				}
 			},
-			"part_visibility": [
-				{
-					"half1": "query.mark_variant > 0 && query.property('decayed:half1') && !query.is_sheared"
-				},
-				{
-					"half2": "query.mark_variant > 0 && query.property('decayed:half2') && !query.is_sheared"
-				}
-			],
-			"geometry": "array.models[query.mark_variant]",
+			"geometry": "array.models[query.property('decayed:terrain_shape')]",
 			"materials": [
 				{
 					"*": "material.transparent"
@@ -542,22 +526,14 @@
 					]
 				}
 			},
-			"part_visibility": [
-				{
-					"half1": "query.property('decayed:half1')"
-				},
-				{
-					"half2": "query.property('decayed:half2')"
-				}
-			],
-			"geometry": "array.models[query.mark_variant]",
+			"geometry": "array.models[query.property('decayed:terrain_shape')]",
 			"materials": [
 				{
 					"*": "material.emissive"
 				}
 			],
 			"textures": [
-				"array.skins[query.variant]"
+				"array.skins[query.property('decayed:terrain_material')]"
 			],
 			"light_color_multiplier": 0.825,
 			"overlay_color": {

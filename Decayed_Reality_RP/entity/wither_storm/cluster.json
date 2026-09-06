@@ -11,6 +11,7 @@
 			},
 			"textures": {
 				"default": "textures/entity/air",
+				"air": "textures/entity/air",
 				"cluster_darkening": "textures/entity/cluster_darkening",
 				"misc": "textures/entity/cluster_hitbox",
 				"ambient_occlusion": "textures/misc/ambient_occlusion",
@@ -231,19 +232,22 @@
 			},
 			"animations": {
 				"shake_and_idle_c": "controller.animation.cluster_locomotion",
-
-
+				"terrain_locomotion_c": "controller.animation.terrain_cluster_locomotion",
 				"shake1": "animation.cluster_shake1",
-				
 				"shake2": "animation.cluster_shake2",
-				
 				"shake3": "animation.cluster_shake3",
-				
 				"shake4": "animation.cluster_shake4",
 				"idle1": "animation.cluster_spin1",
 				"idle2": "animation.cluster_spin2",
 				"idle3": "animation.cluster_spin3",
 				"idle4": "animation.cluster_spin4",
+				"terrain_shake1": "animation.terrain_cluster_shake1",
+				"terrain_shake2": "animation.terrain_cluster_shake2",
+				"terrain_shake3": "animation.terrain_cluster_shake3",
+				"terrain_shake4": "animation.terrain_cluster_shake4",
+				"terrain_spin": "animation.terrain_cluster_spin",
+				"terrain_absorb": "animation.terrain_cluster_absorb",
+				"terrain_death": "animation.terrain_cluster_death",
 		    	"death": "animation.cluster_death",
 				"always": "animation.cluster_always"
 			},
@@ -261,8 +265,6 @@
 					"v.x_dir = 0; v.z_dir = 0;"
 				],
 				"pre_animation": [
-										"v.is_half = !query.property('decayed:half1') && query.property('decayed:half2');",
-					"v.grass_cluster = query.mark_variant>=3&&(query.variant==1||query.variant==30||query.variant==32||query.variant==50);",
                  "v.darkdist = math.lerp(v.darkdist, math.min(math.max(q.property('decayed:stormdist'), 0), 39), 0.35);",
 					"variable.death_effect_duration = 20;",
 					"variable.death_alpha = (1.0 - (math.floor(query.life_time * 20) + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
@@ -280,25 +282,33 @@
 					"v.x_speed = Math.abs(v.x_lerped) > Math.abs(v.x_delta) ? v.x_lerped : v.x_delta; v.x_speed = v.x_speed + v.x_dir * v.y_speed;",
 					"v.x_rot = v.x_rot + v.x_speed * v.rot_rate;"
 				],
-				"scale": "2.7",
+				"scale": "query.property('decayed:terrain_cluster') ? 1.0 : 2.7",
 				"animate": [
-					"shake_and_idle_c",
-					"always"
+					{
+						"shake_and_idle_c": "!query.property('decayed:terrain_cluster')"
+					},
+					{
+						"always": "!query.property('decayed:terrain_cluster')"
+					},
+					{
+						"terrain_locomotion_c": "query.property('decayed:terrain_cluster')"
+					}
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
 			"render_controllers": [
-				"controller.render.geometry_block.cluster",
 				{
-					"controller.render.ambient_occlusion": "query.mark_variant != 2 && query.skin_id != 2"
+					"controller.render.block": "query.property('decayed:terrain_cluster') && !query.property('decayed:terrain_grass')"
 				},
 				{
-					"controller.render.block": "query.skin_id==0"
+					"controller.render.grass_cluster": "query.property('decayed:terrain_cluster') && query.property('decayed:terrain_grass')"
 				},
 				{
-					"controller.render.grass_cluster": "query.skin_id==1"
+					"controller.render.ambient_occlusion": "query.property('decayed:terrain_cluster') && !query.property('decayed:terrain_transparent') && (query.property('decayed:terrain_shape') == 1 || query.property('decayed:terrain_shape') >= 3)"
 				},
-				"controller.render.cluster"
+				{
+					"controller.render.cluster": "!query.property('decayed:terrain_cluster')"
+				}
 			],
 			"enable_attachables": true
 		}

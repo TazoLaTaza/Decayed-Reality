@@ -4,6 +4,7 @@ import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { CLUSTER_DYNAMIC, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG, TERRAIN_CLUSTER_CONFIG } from "./clusterConfig.js";
 import { validEntity } from "./clusterUtils.js";
+import { terrainClusterVisual } from "../systems/constructionBlocks.js";
 
 export type ClusterPullMode="vortex"|"beam";
 export type ClusterPullOwner={mode:ClusterPullMode;sourceId?:string};
@@ -210,17 +211,30 @@ export const getClusterMembers=(entity:Entity):ClusterMember[]=>{
 };
 
 /** Marks one rigid leader as the visual/mechanical terrain-cluster subtype. */
-export const markTerrainCluster=(entity:Entity,variant:number):Entity|undefined=>{
+export const markTerrainCluster=(entity:Entity,variant:number,sourceType:string):Entity|undefined=>{
   const leader=resolveClusterLeader(entity);if(!leader)return undefined;
-  const visualVariant=Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant)));
+  const visualVariant=Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant))),visual=terrainClusterVisual(sourceType);
   setTag(leader,CLUSTER_TAGS.terrain,true);
   for(let index=0;index<TERRAIN_CLUSTER_CONFIG.variants;index++)setTag(leader,`terrain_cluster_variant_${index}`,index===visualVariant);
   setDynamic(leader,CLUSTER_DYNAMIC.terrainVariant,visualVariant);
+  try{
+    leader.setProperty(CLUSTER_PROPERTIES.terrain,true);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainShape,visualVariant);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainMaterial,visual.material);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainGrass,visual.grass);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainTransparent,visual.transparent);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainAbsorbing,false);
+  }catch(error){reportCaughtError("clusters/clusterData","sync terrain cluster visuals",error,{cooldownTicks:100})}
   return leader;
 };
 
 export const isTerrainCluster=(entity:Entity):boolean=>{
   const leader=resolveClusterLeader(entity);return !!leader&&hasTag(leader,CLUSTER_TAGS.terrain);
+};
+
+export const setTerrainClusterAbsorbing=(entity:Entity,value:boolean):void=>{
+  const leader=resolveClusterLeader(entity);if(!leader||!hasTag(leader,CLUSTER_TAGS.terrain))return;
+  try{leader.setProperty(CLUSTER_PROPERTIES.terrainAbsorbing,value)}catch(error){reportCaughtError("clusters/clusterData","sync terrain absorbing state",error,{cooldownTicks:100})}
 };
 
 /** Marks a cluster as ready for storm pulling. */
@@ -237,6 +251,7 @@ export const markClusterPulled=(entity:Entity):ClusterState|undefined=>{
   const state=getClusterState(entity);
   if(!state||!state.activated||!isClusterPullable(state.leader))return undefined;
   state.lastPullTick=system.currentTick;state.falling=false;state.fallSpeed=0;
+  setTerrainClusterAbsorbing(state.leader,true);
   for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.falling,false);
   return state;
 };
@@ -246,6 +261,7 @@ export const beginClusterFall=(entity:Entity):ClusterState|undefined=>{
   const state=getClusterState(entity);
   if(!state)return undefined;
   state.falling=true;state.fallSpeed=0;
+  setTerrainClusterAbsorbing(state.leader,false);
   for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.falling,true);
   return state;
 };
