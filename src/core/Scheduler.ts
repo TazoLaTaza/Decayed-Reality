@@ -193,6 +193,7 @@ const registerInternal=(options:SchedulerTaskOptions):SchedulerTask=>{
 };
 export const registerScheduledTask=(options:SchedulerTaskOptions):(()=>void)=>{const task=registerInternal(options);return()=>{if(isCurrent(task)){removeTask(task);stopIfIdle()}}};
 export const scheduleInterval=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,interval=1,priority=50):number=>registerInternal({id:`${scope}#${nextHandle}`,scope,lane,priority,interval,run:callback}).handle;
+export const scheduleNativeInterval=(scope:string,callback:()=>void,interval=1):number=>system.runInterval(()=>{try{callback()}catch(error){reportCaughtError("Scheduler",`${scope} native interval`,error,{level:"error",cooldownTicks:100})}},resolveInterval(interval));
 export const scheduleTimeout=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,delay=1,priority=50):number=>{const ticks=integerInRange("delay",delay,0,MAX_INTERVAL_TICKS);return registerInternal({id:`${scope}:timeout#${nextHandle}`,scope,lane,priority,interval:Math.max(1,ticks),offset:ticks,repeat:false,failurePolicy:"remove",maxConsecutiveErrors:1,run:callback}).handle};
 export const scheduleNextTick=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,priority=50):number=>scheduleTimeout(scope,lane,callback,1,priority);
 export const clearScheduledRun=(handle:number):boolean=>{const task=handles.get(handle);if(!task)return false;removeTask(task);stopIfIdle();return true};

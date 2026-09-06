@@ -1,5 +1,5 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { registerScheduledTask } from "../core/Scheduler.js";
+import { registerScheduledTask, scheduleNativeInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import { tickBeamAvailability } from "./availability.js";
 import { getBeamLockCount, getClusterBeamLockCount, tickBeamAcquisition, tickBeamLocks } from "./beamController.js";
@@ -32,7 +32,7 @@ export const startStormHeadRuntime=():void=>{
   stage("beam-locks","gameplay",90,1,1,()=>{tickBeamLocks();metrics.lockCount=getBeamLockCount();metrics.clusterLockCount=getClusterBeamLockCount()});
   stage("beam-length","visual",55,BEAM_VISUAL_CFG.interval,1,tickBeamVisualLength);
   stage("beam-acquire","gameplay",30,2,2,()=>tickBeamAcquisition(1));
-  stage("ground-clusters","gameplay",45,GROUND_BEAM_CFG.interval,1,tickBeamClusters);
+  scheduleNativeInterval("storm_head/ground-clusters",()=>run("ground-clusters",tickBeamClusters),GROUND_BEAM_CFG.interval);
   stage("structure-targets","background",35,STRUCTURE_SCAN_INTERVAL,3,tickHeadStructureTargets);
   stage("debug","visual",20,DEBUG_CFG.tickInterval,3,tickStormSystemDebug);
   stage("metrics","background",15,10,7,()=>{metrics.sourceCount=collectBeamSources().length});

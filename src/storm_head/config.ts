@@ -116,8 +116,8 @@ export const OUTAGE_CFG={
 export const BEAM_VISUAL_CFG={
   interval:2,
   minDistance:3,
-  shrinkAlpha:0.55,
-  extendAlpha:0.28,
+  shrinkAlpha:0.28,
+  extendAlpha:0.18,
   syncEpsilon:0.25
 } as const;
 

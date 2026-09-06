@@ -9,7 +9,7 @@ import { clamp, distSq, easedAngularStep, halfLifeAlpha, hash, lerp, lerpAngle, 
 import { attackTargets, carrierStates, explicitHeadTargets, headAimTargets, headBindings, headModeOverrides, headStates } from "./state.js";
 import type { HeadState, IdleState } from "./state.js";
 import { anchorFor, beamAimRotation, canBeamTarget, currentHeads, currentStormBodies, hasTag, headGroup, isBeamSource, isSeveredPhase, phaseOf, stormGroup, targetPoint } from "./source.js";
-import { getHeadStructureTarget } from "./structureTargets.js";
+import { getHeadStructureTarget, isHeadStructureAttackActive } from "./structureTargets.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/headController","return !!entity?.isValid at source line 12",error);return false}};
 const seatsFor=(phase:string):SeatSet=>phase==="phase5"||phase==="phase5_5"?HEAD_SEATS.hugeDestroyer:phase==="phase_devour"?HEAD_SEATS.devour:isSeveredPhase(phase)?HEAD_SEATS.severed:HEAD_SEATS.destroyer;
@@ -121,7 +121,7 @@ export const tickHeadController=():number=>{
     const side=stormGroup(storm)!=="main",carrier=carrierFor(storm,anchor,side,tick),ids=byStorm.get(storm.id)??[],seats=seatsFor(phase),assignments=stableSeats(storm,anchor,carrier.rotation,ids,headsById,seats);
     for(const {head,seatIndex} of assignments)try{
       if(!valid(head))continue;
-      const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")reserved.add(locked.id);else if(!getHeadStructureTarget(head))refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
+      const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")reserved.add(locked.id);else if(!isHeadStructureAttackActive(head))refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
       const resolved=desiredMode(head,storm),seat=localToWorld(anchor.location,carrier.rotation,seatForMode(seats[seatIndex],resolved.mode));let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,seat,tick);headStates.set(head.id,state)}
       state.entity=head;state.stormId=storm.id;state.seatIndex=seatIndex;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),desired=resolved.target?.point?aimTarget(head,position,resolved.target.point,carrier.rotation.y,severed):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
       head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation});

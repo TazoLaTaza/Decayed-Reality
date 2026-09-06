@@ -13,7 +13,7 @@ import { beamRadiusAt, captureBeamLock } from "./beamController.js";
 import { clamp, closestRayT, dist, lerp, pointOnRay } from "./math.js";
 import { collectBeamSources, makeBeamSource } from "./source.js";
 import type { BeamSourceData } from "./source.js";
-import { acknowledgeHeadStructureConversion, recordHeadStructureContact } from "./structureTargets.js";
+import { acknowledgeHeadStructureConversion, isHeadStructureAttackActive, recordHeadStructureContact } from "./structureTargets.js";
 import { headStates } from "./state.js";
 
 const GLUED_CHANCE=0.42;
@@ -136,16 +136,20 @@ const processJob=(id:string,job:SpawnJob):void=>{
   if(!base)recordReject("missingContact");
   else{
     recordHeadStructureContact(job.source,base.location);
-    const construction=constructionWeight(base.typeId)>0,block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y,construction);
-    if(!block)recordReject("invalidBlock");
-    else if(!onBeamPath(source,block))recordReject("outsideBeam");
+    const construction=constructionWeight(base.typeId)>0,structureAttack=isHeadStructureAttackActive(job.source);
+    if(structureAttack&&!construction)recordReject("invalidBlock");
     else{
-      const key=`${block.x}|${block.y}|${block.z}`;
-      if(job.visited.has(key))recordReject("duplicate");
+      const block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y,construction);
+      if(!block)recordReject("invalidBlock");
+      else if(!onBeamPath(source,block))recordReject("outsideBeam");
       else{
-        job.visited.add(key);const location={...block.location},terrainCandidate=!construction&&isTerrainClusterSourceBlock(block.typeId)&&Math.random()<TERRAIN_CLUSTER_CONFIG.spawnChance;
-        const terrain=terrainCandidate&&claimTerrainClusterSpawnBudget();if(terrainCandidate&&!terrain)recordReject("terrainBudget");
-        if(spawnCluster(source,block,construction,terrain)){job.spawned++;recordSuccess();rememberContactSuccess(id,block);acknowledgeHeadStructureConversion(job.source,location)}else recordReject("spawnFailed");
+        const key=`${block.x}|${block.y}|${block.z}`;
+        if(job.visited.has(key))recordReject("duplicate");
+        else{
+          job.visited.add(key);const location={...block.location},terrainCandidate=!construction&&isTerrainClusterSourceBlock(block.typeId)&&Math.random()<TERRAIN_CLUSTER_CONFIG.spawnChance;
+          const terrain=terrainCandidate&&claimTerrainClusterSpawnBudget();if(terrainCandidate&&!terrain)recordReject("terrainBudget");
+          if(spawnCluster(source,block,construction,terrain)){job.spawned++;recordSuccess();rememberContactSuccess(id,block);acknowledgeHeadStructureConversion(job.source,location)}else recordReject("spawnFailed");
+        }
       }
     }
   }

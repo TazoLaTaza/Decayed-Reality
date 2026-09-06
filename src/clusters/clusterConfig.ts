@@ -63,7 +63,7 @@ export const SPAWN_CONFIG={
 export type TerrainClusterSizeClass="small"|"medium"|"large";
 
 export const TERRAIN_CLUSTER_CONFIG={
-  spawnChance:0.32,
+  spawnChance:0.96,
   variants:8,
   spawnBudgetPerTick:1,
   supportRadius:2,

@@ -6,7 +6,7 @@
 			"bones": {
 				"cluster": {
 					"rotation": ["-v.roll_x", 0, "v.roll_z"],
-					"scale": "1-(0.01*v.darkdist)"
+					"scale": "1-(0.04*v.darkdist)"
 				}
 			}
 		},
@@ -348,6 +348,9 @@
 						"query.anim_time * 18",
 						"query.anim_time * (11 + (7 - query.property('decayed:terrain_shape')) * 1.25)"
 					]
+				},
+				"cluster": {
+					"scale": "1-(0.04*v.darkdist)"
 				}
 			}
 		},

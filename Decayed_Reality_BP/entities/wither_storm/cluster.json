@@ -67,6 +67,8 @@
 				"height": 0.01,
 				"width": 0.01
 			},
+			"minecraft:conditional_bandwidth_optimization": {
+			},
 			"minecraft:health": {
 				"value": 1
 			},
