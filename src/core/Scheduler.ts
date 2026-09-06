@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
 import { logDiagnostic, reportCaughtError } from "./diagnostics.js";
 
-export type SchedulerLane="critical"|"gameplay"|"visual"|"background";
+export type SchedulerLane="critical"|"gameplay"|"cluster"|"visual"|"background";
 export type ScheduledInterval=number|(()=>number);
 export type ScheduledCallback=(context:SchedulerContext)=>void|Promise<void>;
 export type SchedulerFailurePolicy="backoff"|"disable"|"remove";
@@ -37,15 +37,16 @@ interface SchedulerTask extends Omit<SchedulerTaskOptions,"scope"|"lane"|"priori
   totalDurationMs:number;runningSinceTick:number;generation:number;
 }
 
-const LANE_ORDER:SchedulerLane[]=["critical","gameplay","visual","background"];
+const LANE_ORDER:SchedulerLane[]=["critical","gameplay","cluster","visual","background"];
 const LANE_SET=new Set<string>(LANE_ORDER);
-const LANE_BUDGET_MS:Record<SchedulerLane,number>={critical:3,gameplay:3,visual:1.5,background:0.75};
-const PRESSURE_MULTIPLIERS:Record<SchedulerLane,readonly number[]>={critical:[1,1,0.9,0.8],gameplay:[1,0.85,0.7,0.55],visual:[1,0.7,0.5,0.35],background:[1,0.6,0.4,0.25]};
+const CLUSTER_TICK_BUDGET_MS=10;
+const LANE_BUDGET_MS:Record<SchedulerLane,number>={critical:3,gameplay:3,cluster:CLUSTER_TICK_BUDGET_MS,visual:1.5,background:0.75};
+const PRESSURE_MULTIPLIERS:Record<SchedulerLane,readonly number[]>={critical:[1,1,0.9,0.8],gameplay:[1,0.85,0.7,0.55],cluster:[1,0.9,0.75,0.6],visual:[1,0.7,0.5,0.35],background:[1,0.6,0.4,0.25]};
 const HARD_TICK_BUDGET_MS=9,EXPECTED_TICK_MS=50,SEVERE_DRIFT_MS=75,MAX_INTERVAL_TICKS=1_000_000,MAX_PRIORITY=1_000_000;
 const DEFAULT_MAX_ERRORS=5,DEFAULT_MAX_ASYNC_TICKS=1200;
 const tasks=new Map<string,SchedulerTask>(),handles=new Map<number,SchedulerTask>();
-const laneTasks:Record<SchedulerLane,Set<SchedulerTask>>={critical:new Set(),gameplay:new Set(),visual:new Set(),background:new Set()};
-const health:SchedulerHealth={tick:0,pressure:0,lastTickDurationMs:0,maxTickDurationMs:0,lastDriftMs:0,deferredLastTick:0,quarantinedTasks:0,laneDurationMs:{critical:0,gameplay:0,visual:0,background:0}};
+const laneTasks:Record<SchedulerLane,Set<SchedulerTask>>={critical:new Set(),gameplay:new Set(),cluster:new Set(),visual:new Set(),background:new Set()};
+const health:SchedulerHealth={tick:0,pressure:0,lastTickDurationMs:0,maxTickDurationMs:0,lastDriftMs:0,deferredLastTick:0,quarantinedTasks:0,laneDurationMs:{critical:0,gameplay:0,cluster:0,visual:0,background:0}};
 let nextHandle=-1,nativeRunId:number|undefined,lastWallTime=Date.now(),healthyTicks=0,severeDriftTicks=0,generation=0;
 
 const clockNow=():number=>{
@@ -138,7 +139,7 @@ const runLane=(lane:SchedulerLane,tick:number,tickStarted:number):void=>{
   const due=[...laneTasks[lane]].filter(task=>!task.running&&!task.suspended&&tick>=task.nextTick).sort((a,b)=>effectivePriority(b,tick)-effectivePriority(a,tick)||a.lastTick-b.lastTick||a.generation-b.generation);
   for(const task of due){
     if(!isCurrent(task)||task.running||task.suspended||tick<task.nextTick)continue;
-    if(clockNow()-laneStarted>=budget||clockNow()-tickStarted>=HARD_TICK_BUDGET_MS){defer(task);continue}
+    if(clockNow()-laneStarted>=budget||(lane!=="cluster"&&clockNow()-tickStarted>=HARD_TICK_BUDGET_MS)){defer(task);continue}
     runTask(task,tick);
   }
   health.laneDurationMs[lane]=Math.max(0,clockNow()-laneStarted);
@@ -150,7 +151,7 @@ const schedulerTick=():void=>{
     inspectRunningTasks(tick);for(const lane of LANE_ORDER)runLane(lane,tick,started);
   }catch(error){reportCaughtError("Scheduler","scheduler tick",error,{level:"error",cooldownTicks:20})}
   finally{
-    const elapsed=Math.max(0,clockNow()-started);health.lastTickDurationMs=elapsed;health.maxTickDurationMs=Math.max(health.maxTickDurationMs,elapsed);updatePressure(elapsed,health.lastDriftMs);
+    const elapsed=Math.max(0,clockNow()-started),generalElapsed=Math.max(0,elapsed-health.laneDurationMs.cluster);health.lastTickDurationMs=elapsed;health.maxTickDurationMs=Math.max(health.maxTickDurationMs,elapsed);updatePressure(generalElapsed,health.lastDriftMs);
   }
 };
 
@@ -193,7 +194,6 @@ const registerInternal=(options:SchedulerTaskOptions):SchedulerTask=>{
 };
 export const registerScheduledTask=(options:SchedulerTaskOptions):(()=>void)=>{const task=registerInternal(options);return()=>{if(isCurrent(task)){removeTask(task);stopIfIdle()}}};
 export const scheduleInterval=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,interval=1,priority=50):number=>registerInternal({id:`${scope}#${nextHandle}`,scope,lane,priority,interval,run:callback}).handle;
-export const scheduleNativeInterval=(scope:string,callback:()=>void,interval=1):number=>system.runInterval(()=>{try{callback()}catch(error){reportCaughtError("Scheduler",`${scope} native interval`,error,{level:"error",cooldownTicks:100})}},resolveInterval(interval));
 export const scheduleTimeout=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,delay=1,priority=50):number=>{const ticks=integerInRange("delay",delay,0,MAX_INTERVAL_TICKS);return registerInternal({id:`${scope}:timeout#${nextHandle}`,scope,lane,priority,interval:Math.max(1,ticks),offset:ticks,repeat:false,failurePolicy:"remove",maxConsecutiveErrors:1,run:callback}).handle};
 export const scheduleNextTick=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,priority=50):number=>scheduleTimeout(scope,lane,callback,1,priority);
 export const clearScheduledRun=(handle:number):boolean=>{const task=handles.get(handle);if(!task)return false;removeTask(task);stopIfIdle();return true};

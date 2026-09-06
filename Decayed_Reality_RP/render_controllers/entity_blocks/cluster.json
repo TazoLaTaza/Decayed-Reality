@@ -223,7 +223,7 @@
 				"r": 0,
 				"g": 0,
 				"b": 0,
-				"a": "v.darkdist - 0.3"
+				"a": "math.clamp(v.darkdist / 39.0, 0.0, 1.0)"
 			},
 			"on_fire_color": {
 				"r": 0,
@@ -309,7 +309,7 @@
 				"r": 0,
 				"g": 0,
 				"b": 0,
-				"a": "v.darkdist - 0.3"
+				"a": "math.clamp(v.darkdist / 39.0, 0.0, 1.0)"
 			},
 			"on_fire_color": {
 				"r": 0,
@@ -540,7 +540,7 @@
 				"r": 0,
 				"g": 0,
 				"b": 0,
-				"a": "v.darkdist - 0.3"
+				"a": "math.clamp(v.darkdist / 39.0, 0.0, 1.0)"
 			},
 			"on_fire_color": {
 				"r": 0,
@@ -571,7 +571,7 @@
       "uv_anim": {
         "offset": [
           0,
-          "math.floor(math.min(math.max(v.darkdist, 0), 39)) / 40"
+          "math.clamp(v.darkdist, 0.0, 39.0) / 40.0"
         ],
         "scale": [
           1,

@@ -17,7 +17,7 @@ const equipBlock=(entity:Entity,typeId:string,itemStack?:ItemStack):void=>{
     const equippable=entity.getComponent("minecraft:equippable");
     if(equippable?.setEquipment(EquipmentSlot.Mainhand,stack))return;
   }catch(error){reportCaughtError("clusters/displayEntity","const equippable=entity.getComponent(\"minecraft:equippable\"); if(equippable?.setEquipment(EquipmentSlot.Mainhand,stack))return; at source line 17",error);}
-  deferNextTick("clusters/displayEntity","gameplay",()=>{try{if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`)}catch(error){reportCaughtError("clusters/displayEntity","if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`) at source line 18",error);}});
+  deferNextTick("clusters/displayEntity","cluster",()=>{try{if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`)}catch(error){reportCaughtError("clusters/displayEntity","if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`) at source line 18",error);}});
 };
 
 const configureVisual=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:BlockStateData):Entity=>{

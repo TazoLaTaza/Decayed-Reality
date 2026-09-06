@@ -22,6 +22,7 @@ export type DecayedCache={
   stormHeadDragons:Entity[];
   auraStormDragons:Entity[];
   commandedWithers:Entity[];
+  primedFormidibombs:Entity[];
   stormHeads:Entity[];
   s_r2:Entity[];
   s_l2:Entity[];
@@ -35,7 +36,7 @@ export type DecayedCache={
 
 export const cache:DecayedCache={
   players:[],dimensions:[],dragons:[],stormDragonData:[],stormDragonDataById:new Map(),mainStormDragons:[],stormHeadDragons:[],auraStormDragons:[],
-  commandedWithers:[],stormHeads:[],s_r2:[],s_l2:[],directionHelpers:[],shakingClusters:[],clusterEntities:[],clusterLikeEntities:[],vortexSources:[],beamSources:[]
+  commandedWithers:[],primedFormidibombs:[],stormHeads:[],s_r2:[],s_l2:[],directionHelpers:[],shakingClusters:[],clusterEntities:[],clusterLikeEntities:[],vortexSources:[],beamSources:[]
 };
 
 const IGNORED_AURA_VARIANTS=new Set([0,13,14,15]);
@@ -91,6 +92,7 @@ const refreshCore=():void=>{
   const dimensions=refreshDimensionsAndPlayers();
   cache.dragons=query(dimensions,{type:"minecraft:ender_dragon"});
   cache.commandedWithers=query(dimensions,{type:"decayed:commanded_wither"});
+  cache.primedFormidibombs=query(dimensions,{type:"decayed:primed_formidibomb"});
   cache.stormHeads=query(dimensions,{type:"decayed:storm_head"});
   cache.s_r2=query(dimensions,{tags:["s_r2"]});
   cache.s_l2=query(dimensions,{tags:["s_l2"]});
@@ -150,7 +152,7 @@ export const startCacheSystem=():void=>{
   // No world-state access occurs in root/early execution. The core snapshot runs
   // before the storm tasks that consume it; the larger cluster query is gameplay work.
   scheduleInterval("clusters/cache/core","critical",tickCoreCache,1,200);
-  scheduleInterval("clusters/cache/clusters","gameplay",tickClusterCache,1,100);
+  scheduleInterval("clusters/cache/clusters","cluster",tickClusterCache,1,100);
 };
 
 export const getCacheDiagnostics=()=>({

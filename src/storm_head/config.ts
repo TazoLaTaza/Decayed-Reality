@@ -69,9 +69,9 @@ export const BEAM_CFG={
   entityAbsorbDistance:3.5,
   entityMaxImpulse:0.30,
   entityVelocityDamping:0.72,
-  playerSpring:0.0255,
+  playerSpring:0.034,
   playerDamping:0.30,
-  playerMaxImpulse:0.080,
+  playerMaxImpulse:0.14,
   playerManualPullScale:0.58,
   manualEscapeInput:0.78,
   manualEscapeTicks:80,
@@ -102,6 +102,19 @@ export const BEAM_AIM={
   commandedOffset:{x:0,y:0,z:0} as Vector3
 } as const;
 
+export const FORMIDIBOMB_TARGET_CFG={
+  entityType:"decayed:primed_formidibomb",
+  explosionType:"decayed:formidi_explosion",
+  detectionRadius:50,
+  keepRadius:58,
+  lostGraceTicks:20,
+  scanInterval:4,
+  pullSpeed:0.20,
+  pullMaxImpulse:0.095,
+  pullDamping:0.65,
+  contactRadius:2.25
+} as const;
+
 export const OUTAGE_CFG={
   enabled:true,
   tickInterval:5,
@@ -130,6 +143,8 @@ export const GROUND_BEAM_CFG={
   radius:6,
   baseClusters:4,
   outputMultiplier:0.75,
+  constructionMultiplier:3,
+  constructionOperationsPerTick:3,
   surfaceScan:6,
   sweepContactDistance:3,
   sweepCooldown:3,

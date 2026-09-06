@@ -19,7 +19,7 @@ import { headStates } from "./state.js";
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
 type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number};
-type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>;startedTick:number};
+type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>;startedTick:number;construction:boolean};
 type BeamContact={block?:Block;point:Vector3;distance:number;tick:number;origin:Vector3;direction:Vector3};
 type BeamVisualState={distance:number;lastSynced:number};
 type SweepState={lastContact?:Vector3;nextSweepTick:number;recent:Map<string,number>};
@@ -47,11 +47,12 @@ const contactKey=(block:Block):string=>{const size=GROUND_BEAM_CFG.contactDedupe
 const pruneRecent=(state:SweepState,tick=system.currentTick):void=>{for(const [key,until] of state.recent)if(tick>=until)state.recent.delete(key)};
 const rememberContactSuccess=(id:string,block:Block):void=>{const state=sweepState(id),key=contactKey(block);pruneRecent(state);state.recent.set(key,system.currentTick+GROUND_BEAM_CFG.contactDedupeTicks);while(state.recent.size>GROUND_BEAM_CFG.contactHistoryLimit)state.recent.delete(state.recent.keys().next().value!)};
 
-const offsets=():{x:number;z:number}[]=>{
+const offsets=(multiplier=1):{x:number;z:number}[]=>{
   const out:{x:number;z:number}[]=[];
   for(let x=-GROUND_BEAM_CFG.radius;x<=GROUND_BEAM_CFG.radius;x++)for(let z=-GROUND_BEAM_CFG.radius;z<=GROUND_BEAM_CFG.radius;z++)if((x!==0||z!==0)&&x*x+z*z<=GROUND_BEAM_CFG.radius**2)out.push({x,z});
   for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
-  return[{x:0,z:0},...out.slice(0,clusterBudget()-1)];
+  const count=Math.min(out.length+1,Math.max(1,clusterBudget()*Math.max(1,Math.floor(multiplier))));
+  return[{x:0,z:0},...out.slice(0,count-1)];
 };
 
 const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constructionOnly=false):Block|undefined=>{
@@ -169,7 +170,8 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
     if(!normalReady&&(state.recent.get(contactKey(base))??0)>tick){recordReject("duplicate");state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;continue}
     state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;
     recordHeadStructureContact(source.entity,base.location);
-    spawnJobs.set(id,{source:source.entity,offsets:offsets(),index:0,spawned:0,visited:new Set<string>(),startedTick:tick});return;
+    const construction=constructionWeight(base.typeId)>0,multiplier=construction?GROUND_BEAM_CFG.constructionMultiplier:1;
+    spawnJobs.set(id,{source:source.entity,offsets:offsets(multiplier),index:0,spawned:0,visited:new Set<string>(),startedTick:tick,construction});return;
   }
   sourceCursor=(sourceCursor+1)%sources.length;
 };
@@ -178,7 +180,7 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
 export const summonGroundClusters=(sourceEntity:Entity):number=>{
   const source=makeBeamSource(sourceEntity);if(!source)return 0;
   const base=groundHit(source);if(!base)return 0;let count=0;const construction=constructionWeight(base.typeId)>0;
-  for(const offset of offsets()){
+  for(const offset of offsets(construction?GROUND_BEAM_CFG.constructionMultiplier:1)){
     const block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y,construction);
     if(block&&onBeamPath(source,block)&&spawnCluster(source,block,construction))count++;
   }
@@ -211,7 +213,9 @@ export const tickBeamClusters=():void=>{
   for(const [id,job] of spawnJobs){
     if(!alive.has(id)||!valid(job.source)){spawnJobs.delete(id);recordReject("invalidSource");continue}
     if(tick-job.startedTick>STALE_JOB_TICKS){recordReject("staleJob");finishJob(id,job);continue}
-    processJob(id,job);return;
+    const operations=job.construction?GROUND_BEAM_CFG.constructionOperationsPerTick:1;
+    for(let operation=0;operation<operations&&spawnJobs.has(id);operation++)processJob(id,job);
+    return;
   }
   startOneDueJob(sources);
 };

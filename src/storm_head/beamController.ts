@@ -12,9 +12,9 @@ import type { BeamSourceData } from "./source.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamController","return !!entity?.isValid at source line 11",error);return false}};
 const setBool=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id as never,value)}catch(error){reportCaughtError("storm_head/beamController","entity.setProperty(id as never,value) at source line 12",error);}};
-let sourceScanCursor=0;
-const ACQUISITION_CANDIDATE_LIMIT=64,ORBIT_COS=Math.cos(0.22),ORBIT_SIN=Math.sin(0.22);
-const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:item","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:commanded_wither","decayed:wither_storm","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
+let sourceScanCursor=0,clusterLockCursor=0;
+const ACQUISITION_CANDIDATE_LIMIT=64,CLUSTER_BEAM_LOCKS_PER_TICK=96,ORBIT_COS=Math.cos(0.22),ORBIT_SIN=Math.sin(0.22);
+const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:item","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:commanded_wither","decayed:wither_storm","decayed:primed_formidibomb","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
 
 export const beamRadiusAt=(source:BeamSourceData,t:number):number=>{
   const d=clamp(t,0,source.maxDistance);return source.maxDistance<=0?source.radius:source.radius+(source.endRadius-source.radius)*(d/source.maxDistance);
@@ -161,12 +161,18 @@ const refreshHits=(sources:BeamSourceData[]):void=>{
 };
 
 /** Advances existing locks every tick without performing a radius query per beam source. */
-export const tickBeamLocks=():void=>{
-  const sources=collectBeamSources(),byId=new Map(sources.map(source=>[source.entity.id,source]));
-  for(const [id,state] of [...beamLocks]){
+const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
+  const sources=collectBeamSources(),byId=new Map(sources.map(source=>[source.entity.id,source])),entries=[...beamLocks];
+  let work=entries;
+  if(clustersOnly===true&&entries.length){
+    work=[];const start=clusterLockCursor%entries.length;let scanned=0;
+    while(scanned<entries.length&&work.length<CLUSTER_BEAM_LOCKS_PER_TICK){const entry=entries[(start+scanned)%entries.length];scanned++;if(entry[1].entity.typeId==="decayed:cluster")work.push(entry)}
+    clusterLockCursor=(start+scanned)%entries.length;
+  }else if(clustersOnly===true)clusterLockCursor=0;
+  for(const [id,state] of work){
     try{
       const source=byId.get(state.source.id),entity=state.entity;if(!source||!valid(entity)||entity.dimension.id!==source.entity.dimension.id){releaseLock(id);continue}
-      const cluster=entity.typeId==="decayed:cluster";
+      const cluster=entity.typeId==="decayed:cluster";if(clustersOnly!==undefined&&cluster!==clustersOnly)continue;
       if(!cluster&&system.currentTick-state.lastHitTick>BEAM_CFG.lockGraceTicks){const held=insideBeam(source,entity,BEAM_CFG.releaseRadiusScale);if(!held.inside){releaseLock(id);continue}}
       if(!cluster&&dist(entity.location,state.lastLocation)>BEAM_CFG.teleportEscapeDistance){releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
       const sourceDelta=sub(source.origin,state.lastSource);if(mag(sourceDelta)>BEAM_CFG.sourceTeleportReleaseDistance){releaseLock(id);continue}
@@ -179,9 +185,14 @@ export const tickBeamLocks=():void=>{
       rotateCommanded(source.entity,entity);updateAttackTarget(state);state.lastLocation={...entity.location};state.lastSource={...source.origin};state.lastMoveTick=system.currentTick;
     }catch(error){reportCaughtError("storm_head/beamController","advance beam lock",error,{cooldownTicks:40,details:{entityId:id,sourceId:state.source.id}});releaseLock(id)}
   }
-  for(const [sourceId,target] of attackTargets){const lock=beamLocks.get(target.id);if(!valid(target)||target.typeId==="decayed:cluster"||!lock||lock.source.id!==sourceId)attackTargets.delete(sourceId)}
-  for(const [id,until] of escapeCooldowns)if(system.currentTick>=until)escapeCooldowns.delete(id);
+  if(clustersOnly!==true){
+    for(const [sourceId,target] of attackTargets){const lock=beamLocks.get(target.id);if(!valid(target)||target.typeId==="decayed:cluster"||!lock||lock.source.id!==sourceId)attackTargets.delete(sourceId)}
+    for(const [id,until] of escapeCooldowns)if(system.currentTick>=until)escapeCooldowns.delete(id);
+  }
 };
+export const tickBeamLocks=():void=>tickBeamLocksFiltered(undefined);
+export const tickBeamEntityLocks=():void=>tickBeamLocksFiltered(false);
+export const tickClusterBeamLocks=():void=>tickBeamLocksFiltered(true);
 
 /** Scans a bounded number of sources so acquisition cost is distributed across ticks. */
 export const tickBeamAcquisition=(maxSources=1):void=>{

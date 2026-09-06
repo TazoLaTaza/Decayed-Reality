@@ -3,13 +3,13 @@ import { scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Block, Entity } from "@minecraft/server";
 import { cache } from "./cache.js";
-import { CLUSTER_ENTITY_TYPE, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig.js";
+import { CLUSTER_ENTITY_TYPE, CLUSTER_RUNTIME_CONFIG, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig.js";
 import { claimBlockForEntity } from "./displayEntity.js";
 import { findClusterGroundContact, getStoredBlockType, restoreClusterGroup } from "./blockConversion.js";
 import { isValidTerrainBlock, validEntity } from "./clusterUtils.js";
 import { beginClusterFall, getClusterState, isClusterPullable, markClusterActivated, resolveClusterLeader, syncGluedChildren } from "./clusterData.js";
 
-let started=false;
+let started=false,lifecycleCursor=0;
 const pendingExternalClaims=new Map<string,Entity>();
 const EXTERNAL_CLAIMS_PER_TICK=8;
 
@@ -79,20 +79,22 @@ const fallCluster=(leader:Entity):void=>{
 
 const tickLifecycle=():void=>{
   tickExternalClaims();
-  const tick=system.currentTick,processed=new Set<string>();
-  for(const cluster of cache.clusterEntities??[]){
+  const tick=system.currentTick,processed=new Set<string>(),clusters=cache.clusterEntities??[];
+  if(!clusters.length){lifecycleCursor=0;return}
+  const start=lifecycleCursor%clusters.length;let scanned=0;
+  while(scanned<clusters.length&&processed.size<CLUSTER_RUNTIME_CONFIG.lifecycleLeadersPerTick){
+    const cluster=clusters[(start+scanned)%clusters.length];scanned++;
     if(!validEntity(cluster)||hasTag(cluster,CLUSTER_TAGS.displayOnly))continue;
     const leader=resolveClusterLeader(cluster);
     if(!leader||processed.has(leader.id))continue;
-    processed.add(leader.id);
-    syncGluedChildren(leader);
-    const state=getClusterState(leader);
-    if(!state)continue;
+    processed.add(leader.id);syncGluedChildren(leader);
+    const state=getClusterState(leader);if(!state)continue;
     if(!state.activated&&tick>=state.activationTick)markClusterActivated(leader);
     if(!ready(leader)||!state.activated||!getStoredBlockType(leader))continue;
     if(!state.falling&&(tick-state.lastPullTick>=LIFECYCLE_CONFIG.inactiveTicks||(tick-state.lastPullTick>=LIFECYCLE_CONFIG.tickInterval&&stopped(leader))))beginClusterFall(leader);
     if(state.falling)fallCluster(leader);
   }
+  lifecycleCursor=(start+scanned)%clusters.length;
 };
 
 export const startClusterLifecycle=():void=>{
@@ -102,5 +104,5 @@ export const startClusterLifecycle=():void=>{
     // managed. Queue the validation without allocating one scheduler task per member.
     if(entity?.typeId===CLUSTER_ENTITY_TYPE)pendingExternalClaims.set(entity.id,entity);
   });
-  scheduleInterval("clusters/clusterSpawn","gameplay",tickLifecycle,LIFECYCLE_CONFIG.tickInterval,75);
+  scheduleInterval("clusters/clusterSpawn","cluster",tickLifecycle,LIFECYCLE_CONFIG.tickInterval,85);
 };

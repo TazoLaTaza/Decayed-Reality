@@ -95,6 +95,13 @@ export const selectTerrainClusterVariant=(sourceType:string,progress:number,supp
   return variants[pick];
 };
 
+export const CLUSTER_RUNTIME_CONFIG={
+  pullLeadersPerTick:64,
+  miscPullEntitiesPerTick:24,
+  darknessLeadersPerTick:96,
+  lifecycleLeadersPerTick:64
+} as const;
+
 export const LIFECYCLE_CONFIG={
   activationTicks:80,
   inactiveTicks:20,

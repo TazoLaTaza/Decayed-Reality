@@ -4,12 +4,13 @@ import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 import { cache } from "./cache.js";
+import { CLUSTER_RUNTIME_CONFIG } from "./clusterConfig.js";
 import { getClusterMembers, getClusterPullOwner, isClusterPullable, resolveClusterLeader } from "./clusterData.js";
 import { validEntity } from "./clusterUtils.js";
 import { getBeamLoc, isSkin10Dragon } from "../beam_functions/beam_loc.js";
 
 type DarknessPointConfig={offset:Vector3;scaleXZ:number;scaleY:number;compensation:number};
-type DarknessConfig={distance:number;maxFrame:number;updateInterval:number;epsilon:number;body:[DarknessPointConfig,DarknessPointConfig];commanded:DarknessPointConfig;head:DarknessPointConfig;beam:DarknessPointConfig};
+type DarknessConfig={distance:number;maxFrame:number;updateInterval:number;epsilon:number;smoothing:number;body:[DarknessPointConfig,DarknessPointConfig];commanded:DarknessPointConfig;head:DarknessPointConfig;beam:DarknessPointConfig};
 type DarknessPoint={location:Vector3;scaleXZ:number;scaleY:number;compensation:number};
 type Source={entity:Entity;kind:"body"|"commanded"|"head"|"beam";points:DarknessPoint[]};
 
@@ -25,6 +26,7 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
   maxFrame:39,
   updateInterval:1,
   epsilon:0.05,
+  smoothing:0.16,
   body:[
     {offset:{x:0,y:22,z:0},scaleXZ:3.2,scaleY:2.68,compensation:24},
     {offset:{x:0,y:-4,z:0},scaleXZ:2.85,scaleY:3.55,compensation:24}
@@ -35,7 +37,7 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
 };
 
 const values=new Map<string,number>();
-let started=false,nextUpdate=0,nextConfigRefresh=0,cleanupTick=0,cachedConfig=CLUSTER_DARKNESS_DEFAULTS;
+let started=false,nextUpdate=0,nextConfigRefresh=0,cleanupTick=0,darknessCursor=0,cachedConfig=CLUSTER_DARKNESS_DEFAULTS;
 
 const numberValue=(key:string,fallback:number,min:number,max:number):number=>{
   const raw=Number(Config.get(`clusterDarkness.${key}`,fallback));
@@ -59,9 +61,10 @@ export const getClusterDarknessConfig=():DarknessConfig=>{
   nextConfigRefresh=system.currentTick+20;
   cachedConfig={
     distance:numberValue("distance",CLUSTER_DARKNESS_DEFAULTS.distance,0.5,128),
-    maxFrame:numberValue("max_frame",CLUSTER_DARKNESS_DEFAULTS.maxFrame,1,255),
+    maxFrame:numberValue("max_frame",CLUSTER_DARKNESS_DEFAULTS.maxFrame,1,39),
     updateInterval:Math.floor(numberValue("update_interval",CLUSTER_DARKNESS_DEFAULTS.updateInterval,1,40)),
     epsilon:numberValue("epsilon",CLUSTER_DARKNESS_DEFAULTS.epsilon,0,4),
+    smoothing:numberValue("smoothing",CLUSTER_DARKNESS_DEFAULTS.smoothing,0.01,1),
     body:[
       pointConfig("body.point1",CLUSTER_DARKNESS_DEFAULTS.body[0]),
       pointConfig("body.point2",CLUSTER_DARKNESS_DEFAULTS.body[1])
@@ -162,37 +165,41 @@ const groupDarknessFor=(leader:Entity,source:Source|undefined,config:DarknessCon
   }
   return value;
 };
+const currentDarkness=(entity:Entity):number=>{
+  const cached=values.get(entity.id);if(cached!==undefined)return cached;
+  try{const value=Number(entity.getProperty(PROPERTY as never));return Number.isFinite(value)?Math.min(39,Math.max(0,value)):0}catch{return 0}
+};
 
 const tickDarkness=():void=>{
   const config=getClusterDarknessConfig(),tick=system.currentTick;
   if(tick<nextUpdate)return;
   nextUpdate=tick+config.updateInterval;
 
-  const {vortex,beam,byId}=collectSources(config),seen=new Set<string>();
-  for(const candidate of cache.clusterEntities??[]){
-    if(!validEntity(candidate)||!isClusterPullable(candidate))continue;
-    const leader=resolveClusterLeader(candidate);
-    if(!leader||seen.has(leader.id)||!isClusterPullable(leader))continue;
-    seen.add(leader.id);
-
-    const owner=getClusterPullOwner(leader),pool=owner.mode==="beam"?beam:vortex;
-    const linked=owner.sourceId?byId.get(owner.sourceId):undefined;
-    const source=linked?.entity.dimension.id===leader.dimension.id?linked:nearest(leader,pool,config);
-    const value=groupDarknessFor(leader,source,config);
-
+  const {vortex,beam,byId}=collectSources(config),seen=new Set<string>(),clusters=cache.clusterEntities??[];
+  if(!clusters.length){darknessCursor=0;values.clear();return}
+  const start=darknessCursor%clusters.length;let scanned=0;
+  while(scanned<clusters.length&&seen.size<CLUSTER_RUNTIME_CONFIG.darknessLeadersPerTick){
+    const candidate=clusters[(start+scanned)%clusters.length];scanned++;
+    if(!validEntity(candidate))continue;
+    const leader=resolveClusterLeader(candidate);if(!leader||seen.has(leader.id))continue;seen.add(leader.id);
+    const pullable=isClusterPullable(leader),owner=pullable?getClusterPullOwner(leader):{mode:"vortex" as const,sourceId:undefined};
+    const pool=owner.mode==="beam"?beam:vortex,linked=owner.sourceId?byId.get(owner.sourceId):undefined;
+    const compatible=linked&&(owner.mode==="beam"?linked.kind==="beam":linked.kind!=="beam")?linked:undefined;
+    const source=pullable?(compatible?.entity.dimension.id===leader.dimension.id?compatible:nearest(leader,pool,config)):undefined;
+    const target=groupDarknessFor(leader,source,config),previous=currentDarkness(leader);
+    const value=target>=config.maxFrame-0.01?config.maxFrame:Math.min(config.maxFrame,Math.max(0,previous+(target-previous)*config.smoothing));
     for(const {entity} of getClusterMembers(leader)){
-      if(!validEntity(entity)||!isClusterPullable(entity))continue;
-      const previous=values.get(entity.id);
-      if(previous!==undefined&&Math.abs(previous-value)<config.epsilon)continue;
-      try{entity.setProperty(PROPERTY,value);values.set(entity.id,value)}catch(error){reportCaughtError("clusters/clusterDarkness","entity.setProperty(PROPERTY,value);values.set(entity.id,value) at source line 186",error);}
+      if(!validEntity(entity))continue;
+      const memberPrevious=currentDarkness(entity);if(Math.abs(memberPrevious-value)<config.epsilon)continue;
+      try{entity.setProperty(PROPERTY as never,value as never);values.set(entity.id,value)}catch(error){reportCaughtError("clusters/clusterDarkness","sync progressive cluster darkness",error,{cooldownTicks:100})}
     }
   }
-
-  if(tick-cleanupTick>=400){cleanupTick=tick;if(values.size>4096)values.clear()}
+  darknessCursor=(start+scanned)%clusters.length;
+  if(tick-cleanupTick>=400){cleanupTick=tick;const alive=new Set(clusters.filter(validEntity).map(entity=>entity.id));for(const id of values.keys())if(!alive.has(id))values.delete(id);if(values.size>4096)values.clear()}
 };
 
 /** Starts the cached cluster-darkness updater once. */
 export const startClusterDarknessSystem=():void=>{
   if(started)return;started=true;
-  scheduleInterval("clusters/clusterDarkness","visual",tickDarkness,1);
+  scheduleInterval("clusters/clusterDarkness","cluster",tickDarkness,1,70);
 };
