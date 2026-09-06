@@ -220,6 +220,7 @@
 				],
 				"3.0": [
 					"/setblock ~ ~8 ~ decayed:command_block",
+					"/scriptevent decayed:play_dead_command_block",
 					"/structure load mystructure:fake_death_structure ~-12 ~-15 ~-29 180_degrees",
 					"/fill ~1 ~1 ~1 ~-1 ~-2 ~-1 air"
 				],
@@ -268,6 +269,7 @@
 				],
 				"37.0": [
 					"/event entity @s decayed:play_dead_revive",
+					"/scriptevent decayed:play_dead_revive_cleanup",
 					"/structure load mystructure:fake_death_structure_air ~-12 ~-15 ~-29 180_degrees",
 					"/summon decayed:shockwave",
 					"/camerashake add @a 0.5 1 positional",
@@ -279,9 +281,6 @@
 				],
 				"39.6": [
 					"/camerashake add @a 1 21 positional"
-				],
-				"42": [
-					"/fill ~8 ~8 ~8 ~-3 ~-3 ~-3 air"
 				],
 				"60.7": [
 					"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255"

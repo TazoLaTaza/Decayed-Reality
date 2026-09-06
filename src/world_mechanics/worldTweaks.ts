@@ -9,9 +9,13 @@ import { overworld as getOverworld } from "../core/world.js";
 
 type BuildPattern={dx:number;dy:number;dz:number;tag:string};
 type LocalCache={clusters:Entity[];stormHeads:Entity[];targets:Entity[];commandVisuals:Entity[];items:Entity[]};
+type ReviveCleanupJob={dimension:Dimension;center:Vector3;x:number;y:number;z:number;};
 
 const PREFIX="worldtweaks.";
 const localCache:LocalCache={clusters:[],stormHeads:[],targets:[],commandVisuals:[],items:[]};
+const REVIVE_RADIUS=50,REVIVE_RADIUS_SQ=REVIVE_RADIUS*REVIVE_RADIUS,REVIVE_BLOCK_BUDGET=2048,REVIVE_MAX_JOBS=4;
+const reviveCleanupJobs=new Map<string,ReviveCleanupJob>();
+const REVIVE_EXACT_BLOCKS=new Set(["decayed:burned_storm_flesh","decayed:bleeding_storm_flesh","decayed:hardened_storm_flesh","decayed:runic_withered_brick","decayed:twisted_withered_mushroom","decayed:wither_slime","decayed:withering_root_patch","decayed:meat_pillar_bottom","decayed:meat_pillar_middle","decayed:meat_pillar_top","decayed:rotted_vine"]);
 
 const BUILD_ITEMS=new Set<string>([
   "minecraft:oak_planks","minecraft:spruce_planks","minecraft:birch_planks","minecraft:jungle_planks","minecraft:acacia_planks",
@@ -63,6 +67,39 @@ const floorPosition=(position:Vector3):Vector3=>({x:Math.floor(position.x),y:Mat
 
 /** Reads one block without propagating unloaded-chunk or boundary errors. */
 const getBlockSafe=(dimension:Dimension,position:Vector3):Block|null=>{try{return dimension.getBlock(position)??null}catch(error){reportCaughtError("world_mechanics/worldTweaks","return dimension.getBlock(position)??null at source line 63",error);return null}};
+
+const isReviveCleanupBlock=(typeId:string):boolean=>REVIVE_EXACT_BLOCKS.has(typeId)||typeId.startsWith("decayed:withered_")||typeId.startsWith("decayed:storm_flesh_")||typeId.startsWith("decayed:chiseled_withered_")||typeId.startsWith("decayed:smooth_withered_");
+
+const startReviveCleanup=(storm:Entity):void=>{
+  if(!valid(storm))return;
+  if(!reviveCleanupJobs.has(storm.id)&&reviveCleanupJobs.size>=REVIVE_MAX_JOBS){const oldest=reviveCleanupJobs.keys().next().value;if(typeof oldest==="string")reviveCleanupJobs.delete(oldest)}
+  reviveCleanupJobs.set(storm.id,{dimension:storm.dimension,center:floorPosition(storm.location),x:-REVIVE_RADIUS,y:-REVIVE_RADIUS,z:-REVIVE_RADIUS});
+};
+
+const advanceReviveCursor=(job:ReviveCleanupJob):void=>{
+  job.z++;
+  if(job.z<=REVIVE_RADIUS)return;
+  job.z=-REVIVE_RADIUS;job.x++;
+  if(job.x<=REVIVE_RADIUS)return;
+  job.x=-REVIVE_RADIUS;job.y++;
+};
+
+const tickReviveCleanup=():void=>{
+  if(!reviveCleanupJobs.size)return;
+  const perJob=Math.max(256,Math.floor(REVIVE_BLOCK_BUDGET/reviveCleanupJobs.size));
+  for(const[id,job]of [...reviveCleanupJobs]){
+    let checked=0;
+    while(job.y<=REVIVE_RADIUS&&checked<perJob){
+      const dx=job.x,dy=job.y,dz=job.z;advanceReviveCursor(job);
+      if(dx*dx+dy*dy+dz*dz>REVIVE_RADIUS_SQ)continue;
+      checked++;
+      const block=getBlockSafe(job.dimension,{x:job.center.x+dx,y:job.center.y+dy,z:job.center.z+dz});
+      if(!block||!isReviveCleanupBlock(block.typeId))continue;
+      try{block.setType("minecraft:air")}catch(error){reportCaughtError("world_mechanics/worldTweaks","clear Play Dead flesh block",error,{cooldownTicks:40})}
+    }
+    if(job.y>REVIVE_RADIUS)reviveCleanupJobs.delete(id);
+  }
+};
 
 /** Reads a scoreboard value by the entity's displayed participant name. */
 const getScore=(entity:Entity,objectiveId:string):number|null=>{
@@ -294,6 +331,13 @@ const replaceJukeboxItems=():void=>{
   }
 };
 
+system.afterEvents.scriptEventReceive.subscribe(event=>{
+  if(event.id!=="decayed:play_dead_revive_cleanup")return;
+  const source=event.sourceEntity;
+  if(!source?.isValid)return;
+  startReviveCleanup(source);
+});
+
 world.afterEvents.entitySpawn.subscribe(({entity})=>{
   if(!enabled("enabled",true)||!enabled("flesh_deposit_impulse.enabled",true)||entity.typeId!=="decayed:flesh_deposit")return;
   deferNextTick("world_mechanics/worldTweaks","gameplay",()=>launchFleshDeposit(entity));
@@ -320,6 +364,7 @@ deferNextTick("world_mechanics/worldTweaks","gameplay",()=>{
 });
 
 scheduleInterval("world_mechanics/worldTweaks","gameplay",refreshLocalCache,boundedInt("cache_refresh",20,5,200));
+scheduleInterval("world_mechanics/worldTweaks","gameplay",tickReviveCleanup,1);
 scheduleInterval("world_mechanics/worldTweaks","gameplay",cleanupCommandBlockVisuals,boundedInt("command_block_visuals.interval",10,1,200));
 scheduleInterval("world_mechanics/worldTweaks","gameplay",tickBuildTargets,boundedInt("build_target.interval",10,1,200));
 scheduleInterval("world_mechanics/worldTweaks","gameplay",tickPoweredBeacons,boundedInt("powered_beacon.interval",20,5,200));

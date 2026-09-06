@@ -115,7 +115,7 @@
         ],
 
         "pre_animation": [
-          "v.proc = query.is_stunned;",
+          "v.proc = q.property('decayed:proc_active');",
 
           "v.x = q.property('decayed:proc_scale_x') * v.proc;",
           "v.y = q.property('decayed:proc_scale_y') * v.proc;",
@@ -419,7 +419,7 @@
             "c_wither_storm_damage_states": "query.skin_id>=1"
           },
           {
-            "phase_procedural_idle": "query.is_stunned"
+            "phase_procedural_idle": "q.property('decayed:proc_active')"
           },
 
           {
@@ -691,7 +691,7 @@
           "controller.render.wither_storm_phase5.5": "query.variant>=12&&query.skin_id==1"
         },
         {
-          "controller.render.wither_storm_phase_procedural": "query.is_stunned && ( query.variant==12 || query.variant==22 )"
+          "controller.render.wither_storm_phase_procedural": "q.property('decayed:proc_active') && ( query.variant==12 || query.variant==22 )"
         },
         {
           "controller.render.wither_storm_devour_phases": "query.variant>=16&&query.skin_id==3"

@@ -170,7 +170,7 @@ export const addProceduralGrowth=(storm:Entity,points=1,bypassTag=false):number=
   const next=Math.min(Number.MAX_SAFE_INTEGER,before.level+amount);
   addScale(storm,amount);
   writeLevel(storm,next);
-  if(hasTag(storm,"infinite_growth"))setProperty(storm,"decayed:proc_active",true);
+  if(bypassTag||hasTag(storm,"infinite_growth"))setProperty(storm,"decayed:proc_active",true);
   emitLevel(storm,before.level,before.tier);
   return next;
 };

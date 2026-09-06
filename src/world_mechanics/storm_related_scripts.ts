@@ -14,6 +14,7 @@ type VortexConfig={blindRate:number;blindRadius:number;rageRate:number;rageRadiu
 const AURA_RADIUS=15,AURA_INTERVAL=10,AURA_DURATION=200,AURA_REFRESH=80,AURA_AMPLIFIER=2;
 const AURA_EFFECT="minecraft:health_boost",AURA_ENTER_EVENT="decayed:decay",AURA_EXIT_EVENT="decayed:decay_out";
 const IGNORED_STORM_VARIANTS=new Set([0,13,14,15]);
+const IGNORED_BITE_TARGET_TYPES=new Set(["decayed:cluster"]);
 const inAura=new Map<string,AuraState>();
 
 const BITE_PREFIX="world_mechanics.bite.";
@@ -103,7 +104,6 @@ const triggerEntityEvent=(entity:Entity,eventId:string):void=>{
   try{entity.runCommand(`event entity @s ${eventId}`)}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.runCommand(`event entity @s ${eventId}`) at source line 102",error);}
 };
 
-/** Identifies body storms that spread the decay aura while excluding skin-10 head entities. */
 const isAuraStormDragon=(dragon:Entity):boolean=>{
   if(!valid(dragon)||dragon.typeId!=="minecraft:ender_dragon")return false;
   const variant=getVariant(dragon),skin=getSkinId(dragon);
@@ -120,22 +120,18 @@ const collectAuraSources=():Entity[]=>{
   return sources;
 };
 
-/** Applies the aura effect and one-time entry event. */
 const applyAuraEnter=(entity:Entity):void=>{
   try{entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false}) at source line 124",error);}
   triggerEntityEvent(entity,AURA_ENTER_EVENT);
 };
 
-/** Refreshes the aura effect without replaying its entry event. */
 const refreshAura=(entity:Entity):void=>{try{entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false}) at source line 129",error);}};
 
-/** Removes the aura effect and fires its exit event. */
 const applyAuraExit=(entity:Entity):void=>{
   try{entity.removeEffect(AURA_EFFECT)}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.removeEffect(AURA_EFFECT) at source line 133",error);}
   triggerEntityEvent(entity,AURA_EXIT_EVENT);
 };
 
-/** Updates decay-aura membership around all active storm bodies. */
 const tickDecayAura=():void=>{
   const sources=collectAuraSources(),tick=system.currentTick;
   if(!sources.length){
@@ -193,7 +189,12 @@ const getBiteTargets=(head:Entity):Entity[]=>{
       location:head.location,
       maxDistance:biteConfig.radius,
       excludeFamilies:["wither_storm"]
-    }).filter(entity=>valid(entity)&&entity.id!==head.id&&isDamageable(entity));
+    }).filter(entity=>
+      valid(entity)&&
+      entity.id!==head.id&&
+      !IGNORED_BITE_TARGET_TYPES.has(entity.typeId)&&
+      isDamageable(entity)
+    );
   }catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return head.dimension.getEntities({ location:head.location, maxDistance:biteConfig.radius, excludeFamilies:[\"wither_storm\"] }).filter(entity at source line 196",error);return[]}
 };
 
@@ -201,7 +202,7 @@ const getBiteTargets=(head:Entity):Entity[]=>{
 const damageBiteTargets=(head:Entity,targets:Entity[]):void=>{
   if(biteConfig.damage<=0)return;
   for(const target of targets){
-    if(!valid(target)||hasFamily(target,"wither_storm"))continue;
+    if(!valid(target)||hasFamily(target,"wither_storm")||IGNORED_BITE_TARGET_TYPES.has(target.typeId))continue;
     try{target.applyDamage(biteConfig.damage,{cause:EntityDamageCause.wither,damagingEntity:head})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","target.applyDamage(biteConfig.damage,{cause:EntityDamageCause.wither,damagingEntity:head}) at source line 204",error);}
   }
 };

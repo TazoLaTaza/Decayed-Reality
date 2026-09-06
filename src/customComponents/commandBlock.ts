@@ -1,6 +1,6 @@
 import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleInterval, scheduleNextTick } from "../core/Scheduler.js";
-import { world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import type { Dimension, Player, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 
@@ -79,22 +79,17 @@ function stormAllowsScan():boolean {
 /* place block -> spawn visuals immediately           */
 /* -------------------------------------------------- */
 
-world.afterEvents.playerPlaceBlock.subscribe(ev => {
-  const { block, dimension } = ev;
-  if (block.typeId !== BLOCK_ID) return;
+world.afterEvents.playerPlaceBlock.subscribe(({block,dimension})=>{
+  if(block.typeId!==BLOCK_ID)return;
+  ensureCommandBlockVisual(dimension,block.location);
+});
 
-  const loc = block.location;
-  if (hasVisual(dimension, loc)) return;
-
-  try {
-    dimension.spawnEntity(VISUAL_ID, {
-      x: loc.x + 0.5,
-      y: loc.y,
-      z: loc.z + 0.5
-    });
-    // remember this command block so we don't scan the whole volume later
-    addToIndex(dimension, loc);
-  } catch(error){reportCaughtError("customComponents/commandBlock","dimension.spawnEntity(VISUAL_ID, { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 }); // remember this command block so we don't scan the whole vo at source line 89",error);}
+system.afterEvents.scriptEventReceive.subscribe(event=>{
+  if(event.id!=="decayed:play_dead_command_block")return;
+  const source=event.sourceEntity;
+  if(!source?.isValid)return;
+  const location={x:Math.floor(source.location.x),y:Math.floor(source.location.y)+8,z:Math.floor(source.location.z)};
+  scheduleNextTick("customComponents/commandBlock","gameplay",()=>ensureCommandBlockVisual(source.dimension,location));
 });
 
 // keep index in sync when blocks are removed by players

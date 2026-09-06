@@ -81,9 +81,9 @@ export const BEAM_CFG={
   sourceFollowPlayer:0.045,
   sourceFollowMaxImpulse:0.035,
   clusterBeamShrinkFar:0.646,
-  clusterBeamShrinkNear:1.558,
+  clusterBeamShrinkNear:1.058,
   clusterNearDistance:42,
-  clusterHandoffDistance:4.25,
+  clusterHandoffDistance:3,
   clusterBeamMaxStep:2.4,
   clusterOutsideAxialScale:0.25,
   clusterReleaseCooldownTicks:80,
@@ -98,7 +98,7 @@ export const BEAM_AIM={
   dragon10:{yaw:0,pitch:-1},
   commanded:{yaw:0,pitch:0},
   stormOffset:{x:0,y:1,z:0} as Vector3,
-  dragon10Offset:{x:0,y:1,z:0} as Vector3,
+  dragon10Offset:{x:0,y:-1,z:0} as Vector3,
   commandedOffset:{x:0,y:0,z:0} as Vector3
 } as const;
 

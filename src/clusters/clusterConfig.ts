@@ -63,7 +63,7 @@ export const SPAWN_CONFIG={
 export type TerrainClusterSizeClass="small"|"medium"|"large";
 
 export const TERRAIN_CLUSTER_CONFIG={
-  spawnChance:0.96,
+  spawnChance:0.46,
   variants:8,
   spawnBudgetPerTick:1,
   supportRadius:2,
@@ -172,8 +172,8 @@ export type ClusterPullConfig={
 const defaults:ClusterPullConfig={
   maxDistance:180,
   minimumPullRadius:72,
-  basePull:0.58,
-  maxPull:1.0,
+  basePull:0.464,
+  maxPull:0.8,
   farRadius:34,
   innerRadius:8,
   collapseRadius:7.5,
@@ -187,7 +187,7 @@ const defaults:ClusterPullConfig={
   verticalMaxAcceleration:0.06,
   directRadius:4,
   directPullHeight:3,
-  directPullSpeed:1.5,
+  directPullSpeed:1.2,
   directPullDamping:0.06,
   velocityDamping:0.07,
   avoidLookahead:2,
@@ -202,7 +202,7 @@ const defaults:ClusterPullConfig={
   separationStrength:0.085,
   vortexImpulseLimit:0.34,
   fastPullRadius:14,
-  fastPullSpeed:2.25,
+  fastPullSpeed:1.8,
   pullAcceleration:0.08,
   fastPullAcceleration:0.12,
   oscillationStrength:0.055,

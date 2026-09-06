@@ -71,7 +71,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   if(existing)releaseLock(entity.id);
   const o=origin??sourceData.origin,d=normalize(direction??sourceData.direction),point=endPoint??targetPoint(entity),location={...entity.location};
   const t=clamp(closestRayT(entity.typeId==="decayed:cluster"?location:point,o,d),0,sourceData.maxDistance);
-  const state:BeamLock={entity,source,beamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
+  const state:BeamLock={entity,source,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
   beamLocks.set(entity.id,state);setLockMetadata(entity,source,true);
   if(entity instanceof Player&&isSurvival(entity))showBeamOverlay(entity);
   if(entity.typeId==="decayed:cluster")try{setClusterPullOwner(entity,"beam",source.id)}catch(error){reportCaughtError("storm_head/beamController","setClusterPullOwner(entity,\"beam\",source.id) at source line 61",error);}
