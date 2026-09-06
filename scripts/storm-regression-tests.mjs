@@ -128,6 +128,13 @@ await test('terrain cluster impact scale grows with visual variant',()=>{
   assert.deepEqual(api.terrainClusterImpactSpec(0),{radius:1,maxBlocks:1,size:'small'});
   assert.deepEqual(api.terrainClusterImpactSpec(7),{radius:5,maxBlocks:64,size:'large'});
 });
+await test('chase translation uses an 80/92 block hysteresis without changing chase intent',()=>{
+  assert.equal(api.CHASE_STOP_RADIUS,80);assert.equal(api.CHASE_RESUME_RADIUS,92);
+  assert.equal(api.chaseTranslationAllowed(true,80),false);
+  assert.equal(api.chaseTranslationAllowed(false,88),false);
+  assert.equal(api.chaseTranslationAllowed(true,88),true);
+  assert.equal(api.chaseTranslationAllowed(false,92),true);
+});
 await test('beam aim compensates the emitter height and dragon pitch offset',()=>{
   const {head}=setup();
   for(const point of [{x:0,y:64,z:50},{x:20,y:70,z:40},{x:-10,y:100,z:20}]){head.setRotation(api.beamAimRotation(head,head.location,point));const source=api.makeBeamSource(head);near(api.dist(point,api.pointOnRay(source.origin,source.direction,api.closestRayT(point,source.origin,source.direction))),0)}

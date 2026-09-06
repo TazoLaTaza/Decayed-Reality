@@ -105,8 +105,8 @@ export const OUTAGE_CFG={
   tickInterval:5,
   firstMin:100,
   firstMax:640,
-  intervalMin:2800,
-  intervalMax:4200,
+  intervalMin:8400,
+  intervalMax:12600,
   durationMin:200,
   durationMax:340
 } as const;

@@ -19,15 +19,21 @@ import { headStates } from "./state.js";
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
 type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number};
-type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>};
+type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>;startedTick:number};
 type BeamContact={block?:Block;distance:number;tick:number};
 type BeamVisualState={distance:number;lastSynced:number};
+type BeamRejectReason="cooldown"|"missingContact"|"invalidBlock"|"outsideBeam"|"duplicate"|"spawnFailed"|"terrainBudget"|"invalidSource"|"staleJob";
 const pendingCaptures=new Map<string,PendingCapture>();
 const spawnJobs=new Map<string,SpawnJob>();
 const beamContacts=new Map<string,BeamContact>();
 const beamVisuals=new Map<string,BeamVisualState>();
-const CAPTURES_PER_TICK=4,MISS_RETRY_TICKS=12;
-let sourceCursor=0;
+const CAPTURES_PER_TICK=4,MISS_RETRY_TICKS=12,DIAG_WINDOW_TICKS=200,STALE_JOB_TICKS=80;
+const newRejects=():Record<BeamRejectReason,number>=>({cooldown:0,missingContact:0,invalidBlock:0,outsideBeam:0,duplicate:0,spawnFailed:0,terrainBudget:0,invalidSource:0,staleJob:0});
+let sourceCursor=0,diagStart=0,diagAttempts=0,diagSucceeded=0,lastAttemptTick=-1,lastSuccessTick=-1,diagRejected=newRejects();
+const rollDiagnostics=():void=>{const tick=system.currentTick;if(!diagStart)diagStart=tick;else if(tick-diagStart>=DIAG_WINDOW_TICKS){diagStart=tick;diagAttempts=0;diagSucceeded=0;diagRejected=newRejects()}};
+const recordAttempt=():void=>{rollDiagnostics();diagAttempts++;lastAttemptTick=system.currentTick};
+const recordSuccess=():void=>{rollDiagnostics();diagSucceeded++;lastSuccessTick=system.currentTick};
+const recordReject=(reason:BeamRejectReason):void=>{rollDiagnostics();diagRejected[reason]++};
 const ignored=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:water","minecraft:flowing_water","minecraft:lava","minecraft:flowing_lava","minecraft:fire","minecraft:bedrock","minecraft:barrier","minecraft:structure_void","minecraft:short_grass","minecraft:tall_grass","minecraft:fern","minecraft:large_fern","minecraft:vines","minecraft:weeping_vines","minecraft:twisting_vines","minecraft:cave_vines","minecraft:dandelion","minecraft:poppy","minecraft:blue_orchid","minecraft:allium","minecraft:azure_bluet","minecraft:red_tulip","minecraft:orange_tulip","minecraft:white_tulip","minecraft:pink_tulip","minecraft:oxeye_daisy","minecraft:cornflower","minecraft:lily_of_the_valley","minecraft:wither_rose","minecraft:sugar_cane","minecraft:bamboo","minecraft:kelp","minecraft:seagrass"]);
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamClusters","return !!entity?.isValid at source line 15",error);return false}};
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
@@ -119,17 +125,21 @@ const finishJob=(id:string,job:SpawnJob):void=>{
   spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax):MISS_RETRY_TICKS));
 };
 const processJob=(id:string,job:SpawnJob):void=>{
-  const source=makeBeamSource(job.source);if(!source){finishJob(id,job);return}
-  const base=groundHit(source),offset=job.offsets[job.index++];
-  if(base){
+  const source=makeBeamSource(job.source);if(!source){recordReject("invalidSource");finishJob(id,job);return}
+  const base=groundHit(source),offset=job.offsets[job.index++];recordAttempt();
+  if(!base)recordReject("missingContact");
+  else{
     recordHeadStructureContact(job.source,base.location);
     const construction=constructionWeight(base.typeId)>0,block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y,construction);
-    if(block&&onBeamPath(source,block)){
+    if(!block)recordReject("invalidBlock");
+    else if(!onBeamPath(source,block))recordReject("outsideBeam");
+    else{
       const key=`${block.x}|${block.y}|${block.z}`;
-      if(!job.visited.has(key)){
-        job.visited.add(key);const location={...block.location};
-        const terrain=!construction&&isTerrainClusterSourceBlock(block.typeId)&&Math.random()<TERRAIN_CLUSTER_CONFIG.spawnChance&&claimTerrainClusterSpawnBudget();
-        if(spawnCluster(source,block,construction,terrain)){job.spawned++;acknowledgeHeadStructureConversion(job.source,location)}
+      if(job.visited.has(key))recordReject("duplicate");
+      else{
+        job.visited.add(key);const location={...block.location},terrainCandidate=!construction&&isTerrainClusterSourceBlock(block.typeId)&&Math.random()<TERRAIN_CLUSTER_CONFIG.spawnChance;
+        const terrain=terrainCandidate&&claimTerrainClusterSpawnBudget();if(terrainCandidate&&!terrain)recordReject("terrainBudget");
+        if(spawnCluster(source,block,construction,terrain)){job.spawned++;recordSuccess();acknowledgeHeadStructureConversion(job.source,location)}else recordReject("spawnFailed");
       }
     }
   }
@@ -139,11 +149,12 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
   if(!sources.length){sourceCursor=0;return}
   for(let checked=0;checked<sources.length;checked++){
     const source=sources[(sourceCursor+checked)%sources.length],id=source.entity.id;
-    if(spawnJobs.has(id)||system.currentTick<(nextSpawn.get(id)??0))continue;
+    if(spawnJobs.has(id))continue;
+    if(system.currentTick<(nextSpawn.get(id)??0)){recordReject("cooldown");continue}
     sourceCursor=(sourceCursor+checked+1)%sources.length;
-    const base=groundHit(source);if(!base){nextSpawn.set(id,system.currentTick+MISS_RETRY_TICKS);return}
+    const base=groundHit(source);if(!base){recordReject("missingContact");nextSpawn.set(id,system.currentTick+MISS_RETRY_TICKS);return}
     recordHeadStructureContact(source.entity,base.location);
-    spawnJobs.set(id,{source:source.entity,offsets:offsets(),index:0,spawned:0,visited:new Set<string>()});return;
+    spawnJobs.set(id,{source:source.entity,offsets:offsets(),index:0,spawned:0,visited:new Set<string>(),startedTick:system.currentTick});return;
   }
   sourceCursor=(sourceCursor+1)%sources.length;
 };
@@ -177,11 +188,16 @@ export const tickBeamVisualLength=():void=>{
 };
 
 export const tickBeamClusters=():void=>{
-  tickPendingCaptures();if(!GROUND_BEAM_CFG.enabled)return;
-  const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id));
+  tickPendingCaptures();rollDiagnostics();if(!GROUND_BEAM_CFG.enabled)return;
+  const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id)),tick=system.currentTick;
   for(const id of [...nextSpawn.keys()])if(!alive.has(id)){nextSpawn.delete(id);spawnJobs.delete(id)}
-  for(const [id,job] of spawnJobs){if(!alive.has(id)||!valid(job.source)){spawnJobs.delete(id);continue}processJob(id,job);return}
+  for(const id of [...beamContacts.keys()])if(!alive.has(id))beamContacts.delete(id);
+  for(const [id,job] of spawnJobs){
+    if(!alive.has(id)||!valid(job.source)){spawnJobs.delete(id);recordReject("invalidSource");continue}
+    if(tick-job.startedTick>STALE_JOB_TICKS){recordReject("staleJob");finishJob(id,job);continue}
+    processJob(id,job);return;
+  }
   startOneDueJob(sources);
 };
 
-export const getBeamClusterWorkload=()=>({jobs:spawnJobs.size,pendingCaptures:pendingCaptures.size,nextSources:nextSpawn.size});
+export const getBeamClusterWorkload=()=>{rollDiagnostics();return{jobs:spawnJobs.size,pendingCaptures:pendingCaptures.size,nextSources:nextSpawn.size,contacts:beamContacts.size,windowTicks:Math.max(0,system.currentTick-diagStart),attempts:diagAttempts,succeeded:diagSucceeded,rejected:{...diagRejected},lastAttemptTick,lastSuccessTick}};

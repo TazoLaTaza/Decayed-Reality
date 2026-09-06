@@ -17,6 +17,8 @@ export type TerrainFlight={y:number;groundY:number;targetY:number;clearance:numb
 
 export interface FlightStyle{motionStyleIntensity:number;verticalBreathAmp:number;horizontalSwayAmp:number;wobbleSpeed:number;randomOffsetStrength:number;randomOffsetLerp:number;}
 export const FLIGHT_STYLE_DEFAULTS:Readonly<FlightStyle>={motionStyleIntensity:1,verticalBreathAmp:1.3,horizontalSwayAmp:0.7,wobbleSpeed:0.026,randomOffsetStrength:0.12,randomOffsetLerp:0.055};
+export const CHASE_STOP_RADIUS=80,CHASE_RESUME_RADIUS=92;
+export const chaseTranslationAllowed=(moving:boolean,distance:number):boolean=>distance<=CHASE_STOP_RADIUS?false:distance>=CHASE_RESUME_RADIUS?true:moving;
 export const TERRAIN_FLIGHT_DEFAULTS={
   minClearance:28,closeDistance:90,midDistance:360,farDistance:1400,closeClearance:48,midClearance:54,farClearance:62,roamClearance:54,
   aggressiveBonus:-2,defensiveBonus:6,siegeBonus:5,hugeBonus:28,devourBonus:15,scanRadius:9,lookAhead:3.2,scanUp:44,scanDepth:220,scanInterval:7,
