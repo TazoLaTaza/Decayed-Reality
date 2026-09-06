@@ -5,7 +5,8 @@ import { LIFECYCLE_CONFIG, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "../clust
 import { claimTerrainClusterSpawnBudget, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
 import { createClusterFromBlock } from "../clusters/displayEntity.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
-import { queueTerrainClusterImpact } from "../clusters/floatingChunks.js";
+import { queueTerrainClusterImpact, selectTerrainClusterShape } from "../clusters/floatingChunks.js";
+import { cache } from "../clusters/cache.js";
 import { constructionWeight, isTerrainClusterSourceBlock } from "../systems/constructionBlocks.js";
 import { BEAM_VISUAL_CFG, GROUND_BEAM_CFG } from "./config.js";
 import { beamRadiusAt, captureBeamLock } from "./beamController.js";
@@ -13,6 +14,7 @@ import { clamp, closestRayT, dist, lerp, pointOnRay } from "./math.js";
 import { collectBeamSources, makeBeamSource } from "./source.js";
 import type { BeamSourceData } from "./source.js";
 import { acknowledgeHeadStructureConversion, recordHeadStructureContact } from "./structureTargets.js";
+import { headStates } from "./state.js";
 
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
@@ -31,6 +33,7 @@ const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entit
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
 const solid=(block:Block|undefined):block is Block=>!!block&&!block.isAir&&!block.isLiquid&&!ignored.has(block.typeId);
 const clusterBudget=():number=>Math.max(1,Math.round(GROUND_BEAM_CFG.baseClusters*GROUND_BEAM_CFG.outputMultiplier));
+const terrainPhaseSource=(source:Entity):Entity=>{const stormId=headStates.get(source.id)?.stormId;return stormId?cache.stormDragonDataById.get(stormId)?.entity??source:source};
 
 const offsets=():{x:number;z:number}[]=>{
   const out:{x:number;z:number}[]=[];
@@ -73,10 +76,10 @@ const decorate=(cluster:Entity,source:Entity):void=>{
 const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,terrainCluster=false):Entity|undefined=>{
   if(terrainCluster){
     if(constructionOnly||!isTerrainClusterSourceBlock(block.typeId))return undefined;
-    const sourceType=block.typeId,shapeVariant=randomInt(TERRAIN_CLUSTER_CONFIG.shapeMin,TERRAIN_CLUSTER_CONFIG.shapeMax),cluster=createClusterFromBlock(block);
+    const sourceType=block.typeId,shapeVariant=selectTerrainClusterShape(terrainPhaseSource(source.entity),block),cluster=createClusterFromBlock(block);
     if(!cluster)return undefined;
     markTerrainCluster(cluster,shapeVariant,sourceType);setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
-    queueTerrainClusterImpact(cluster,block.location,shapeVariant);queueCapture(cluster,source.entity);return cluster;
+    queueTerrainClusterImpact(cluster,block.location,shapeVariant,sourceType);queueCapture(cluster,source.entity);return cluster;
   }
   const grouped=Math.random()<GLUED_CHANCE;
   const requested=grouped?randomInt(SPAWN_CONFIG.beam.minMembers,Math.min(4,SPAWN_CONFIG.beam.maxMembers)):1;

@@ -115,6 +115,19 @@ await test('terrain impact masks are capped, radius bounded and variant specific
   for(const offset of [...a,...b])assert.ok(offset.d2<=36,JSON.stringify(offset));
   assert.notDeepEqual(a.map(({x,y,z})=>[x,y,z]),b.map(({x,y,z})=>[x,y,z]));
 });
+await test('terrain cluster size selection forces trees small and gates large ground variants',()=>{
+  for(const id of ['oak_leaves','oak_log','oak_wood'])assert.ok(api.selectTerrainClusterVariant('minecraft:'+id,1,13,1)<=2,id);
+  assert.ok(api.selectTerrainClusterVariant('minecraft:stone',.5,13,1)>=3&&api.selectTerrainClusterVariant('minecraft:stone',.5,13,1)<=5);
+  assert.ok(api.selectTerrainClusterVariant('minecraft:stone',1,13,1)>=6);
+  assert.ok(api.selectTerrainClusterVariant('minecraft:stone',1,13,0x7fffffff)<=5);
+  assert.ok(api.selectTerrainClusterVariant('minecraft:stone',1,4,1)<=2);
+});
+await test('terrain cluster impact scale grows with visual variant',()=>{
+  const specs=[0,2,3,5,6,7].map(api.terrainClusterImpactSpec);
+  for(let i=1;i<specs.length;i++){assert.ok(specs[i].radius>=specs[i-1].radius);assert.ok(specs[i].maxBlocks>=specs[i-1].maxBlocks)}
+  assert.deepEqual(api.terrainClusterImpactSpec(0),{radius:1,maxBlocks:1,size:'small'});
+  assert.deepEqual(api.terrainClusterImpactSpec(7),{radius:5,maxBlocks:64,size:'large'});
+});
 await test('beam aim compensates the emitter height and dragon pitch offset',()=>{
   const {head}=setup();
   for(const point of [{x:0,y:64,z:50},{x:20,y:70,z:40},{x:-10,y:100,z:20}]){head.setRotation(api.beamAimRotation(head,head.location,point));const source=api.makeBeamSource(head);near(api.dist(point,api.pointOnRay(source.origin,source.direction,api.closestRayT(point,source.origin,source.direction))),0)}

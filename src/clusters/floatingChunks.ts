@@ -6,7 +6,7 @@ import { cache } from "./cache.js";
 import { claimTerrainClusterSpawnBudget, consumeClusterGroup, markClusterActivated, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "./clusterData.js";
 import type { ClusterPullMode } from "./clusterData.js";
 import { createClusterFromBlock } from "./displayEntity.js";
-import { CLUSTER_TAGS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "./clusterConfig.js";
+import { CLUSTER_TAGS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, selectTerrainClusterVariant, terrainClusterImpactSpec } from "./clusterConfig.js";
 import { createTerrainClusterShape, createTerrainImpactShape } from "./clusterShape.js";
 import type { ClusterShapeOffset } from "./clusterShape.js";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
@@ -14,7 +14,7 @@ import { clamp, getComponentValue, isActiveCommandedStorm, isBodyClusterStorm, i
 import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc.js";
 import { isBeamSource } from "../beam_functions/beam_filters.js";
 import { BEAM_CFG } from "../storm_head/config.js";
-import { isTerrainClusterSourceBlock } from "../systems/constructionBlocks.js";
+import { isTerrainClusterSourceBlock, isTerrainGroundBlock, isTerrainTreeBlock } from "../systems/constructionBlocks.js";
 
 type WaveSpec={interval:number;intervalVariance:number;staggerMin:number;staggerMax:number;groups:number;singles:number;radius:number;minMembers:number;maxMembers:number};
 type SpawnKind="group"|"single";
@@ -39,7 +39,7 @@ type ScheduledSpawn={batch:SpawnBatch;kind:SpawnKind;readyTick:number};
 type SurfaceState={nextTick:number;near:boolean};
 type LeafJob={source:Entity;sourceId:string;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];reservationKeys:string[];index:number;leader?:Entity;leaderOffset?:ClusterShapeOffset;spawned:number};
 type LeafGroupState={leader:Entity;source:Entity;sourceId:string;born:number};
-type TerrainImpactJob={cluster:Entity;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];index:number;removed:number};
+type TerrainImpactJob={cluster:Entity;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];index:number;removed:number;maxBlocks:number;allowTreeBlocks:boolean};
 
 export const LEAF_ABSORPTION_CONFIG={scanInterval:8,scanRays:3,maxDiscoveryRaysPerTick:6,minRadius:20,maxRadius:92,maxGroupsPerStorm:12,maxQueuedGroups:24,membersMin:3,membersMax:6,operationsPerTick:4,timeoutTicks:1200} as const;
 const LEAF_OFFSETS:ClusterShapeOffset[]=[{x:0,y:0,z:0,d2:0},{x:1,y:0,z:0,d2:1},{x:-1,y:0,z:0,d2:1},{x:0,y:0,z:1,d2:1},{x:0,y:0,z:-1,d2:1},{x:1,y:1,z:0,d2:2},{x:-1,y:1,z:0,d2:2},{x:0,y:1,z:1,d2:2},{x:0,y:1,z:-1,d2:2},{x:1,y:0,z:1,d2:2},{x:-1,y:0,z:-1,d2:2},{x:1,y:-1,z:0,d2:2},{x:0,y:-1,z:1,d2:2}];
@@ -72,13 +72,26 @@ const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(Ma
 const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+randomInt(-spec.intervalVariance,spec.intervalVariance));
 
 const terrainAt=(dimension:Dimension,x:number,y:number,z:number):Block|undefined=>{try{return dimension.getBlock({x,y,z})}catch(error){reportCaughtError("clusters/floatingChunks","return dimension.getBlock({x,y,z}) at source line 60",error);return undefined}};
+const hashString=(value:string):number=>{let hash=2166136261;for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619)}return hash|0};
+const terrainSeed=(source:Entity,block:Block):number=>((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^hashString(source.id))|0;
+const terrainProgress=(source:Entity):number=>{
+  const skin=getComponentValue(source,"minecraft:skin_id",1),phase=getComponentValue(source,"minecraft:variant",1);
+  return skin===3?clamp((phase-16)/6,0,1):clamp((phase-1)/11,0,1);
+};
+export const terrainSupportCount=(block:Block):number=>{
+  if(!isTerrainGroundBlock(block.typeId))return 0;let support=0;
+  const r=TERRAIN_CLUSTER_CONFIG.supportRadius;
+  for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++)if(x*x+z*z<=r*r){const sample=terrainAt(block.dimension,block.x+x,block.y,block.z+z);if(sample&&isTerrainGroundBlock(sample.typeId))support++}
+  return support;
+};
+export const selectTerrainClusterShape=(source:Entity,block:Block):number=>selectTerrainClusterVariant(block.typeId,terrainProgress(source),terrainSupportCount(block),terrainSeed(source,block));
 
 /** Queues one variant-shaped terrain bite for a live terrain cluster. */
-export const queueTerrainClusterImpact=(cluster:Entity,center:Vector3,variant:number):boolean=>{
+export const queueTerrainClusterImpact=(cluster:Entity,center:Vector3,variant:number,sourceType=""):boolean=>{
   if(!validEntity(cluster)||terrainImpacts.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit)return false;
-  const seed=((Math.floor(center.x)*73856093)^(Math.floor(center.y)*19349663)^(Math.floor(center.z)*83492791)^cluster.id.length*2654435761)|0;
-  const offsets=createTerrainImpactShape(TERRAIN_CLUSTER_CONFIG.destructionRadius,variant,seed,TERRAIN_CLUSTER_CONFIG.destructionMaxBlocks);
-  terrainImpacts.push({cluster,dimension:cluster.dimension,center:{x:Math.floor(center.x),y:Math.floor(center.y),z:Math.floor(center.z)},offsets,index:0,removed:0});
+  const seed=((Math.floor(center.x)*73856093)^(Math.floor(center.y)*19349663)^(Math.floor(center.z)*83492791)^cluster.id.length*2654435761)|0,spec=terrainClusterImpactSpec(variant);
+  const offsets=createTerrainImpactShape(spec.radius,variant,seed,spec.maxBlocks);
+  terrainImpacts.push({cluster,dimension:cluster.dimension,center:{x:Math.floor(center.x),y:Math.floor(center.y),z:Math.floor(center.z)},offsets,index:0,removed:0,maxBlocks:spec.maxBlocks,allowTreeBlocks:spec.size==="small"&&isTerrainTreeBlock(sourceType)});
   return true;
 };
 
@@ -90,9 +103,9 @@ const processTerrainImpacts=():void=>{
     if(!validEntity(job.cluster)||job.cluster.dimension.id!==job.dimension.id||job.index>=job.offsets.length){terrainImpacts.shift();continue}
     const offset=job.offsets[job.index++],point={x:job.center.x+offset.x,y:job.center.y+offset.y,z:job.center.z+offset.z};probes--;
     const range=job.dimension.heightRange;if(point.y<range.min||point.y>=range.max||!job.dimension.isChunkLoaded(point))continue;
-    const block=terrainAt(job.dimension,point.x,point.y,point.z);
-    if(block&&isTerrainClusterSourceBlock(block.typeId))try{block.setType("minecraft:air");job.removed++;blocks--}catch(error){reportCaughtError("clusters/floatingChunks","remove shaped terrain cluster impact block",error,{cooldownTicks:100})}
-    if(job.index>=job.offsets.length||job.removed>=TERRAIN_CLUSTER_CONFIG.destructionMaxBlocks)terrainImpacts.shift();
+    const block=terrainAt(job.dimension,point.x,point.y,point.z),allowed=block&&isTerrainClusterSourceBlock(block.typeId)&&(job.allowTreeBlocks||!isTerrainTreeBlock(block.typeId));
+    if(allowed)try{block.setType("minecraft:air");job.removed++;blocks--}catch(error){reportCaughtError("clusters/floatingChunks","remove shaped terrain cluster impact block",error,{cooldownTicks:100})}
+    if(job.index>=job.offsets.length||job.removed>=job.maxBlocks)terrainImpacts.shift();
   }
 };
 
@@ -170,11 +183,11 @@ const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:num
 
 const spawnTerrainClusterAtBlock=(source:Entity,mode:ClusterPullMode,block:Block):Entity|undefined=>{
   if(!validSource(source,mode)||!isTerrainClusterSourceBlock(block.typeId))return undefined;
-  const sourceType=block.typeId,shape=randomInt(TERRAIN_CLUSTER_CONFIG.shapeMin,TERRAIN_CLUSTER_CONFIG.shapeMax),center={x:block.x,y:block.y,z:block.z};
+  const sourceType=block.typeId,shape=selectTerrainClusterShape(source,block),center={x:block.x,y:block.y,z:block.z};
   let entity:Entity|undefined;
   try{entity=createClusterFromBlock(block,{x:block.x+0.5,y:block.y+0.5,z:block.z+0.5})}catch(error){reportCaughtError("clusters/floatingChunks","create terrain cluster leader",error,{cooldownTicks:100});return undefined}
   if(!entity)return undefined;
-  markTerrainCluster(entity,shape,sourceType);setClusterPullOwner(entity,mode,source.id);queueTerrainClusterImpact(entity,center,shape);
+  markTerrainCluster(entity,shape,sourceType);setClusterPullOwner(entity,mode,source.id);queueTerrainClusterImpact(entity,center,shape,sourceType);
   return entity;
 };
 

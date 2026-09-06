@@ -28,11 +28,17 @@ const naturalTerrain=new Set([
 ]);
 
 /** True only for natural terrain/environment sources used by large terrain clusters. */
+export const isTerrainTreeBlock=(typeId:string):boolean=>{
+  const id=typeId.startsWith("minecraft:")?typeId.slice(10):typeId;
+  return /(?:_leaves|_log|_wood)$/.test(id);
+};
+
 export const isTerrainClusterSourceBlock=(typeId:string):boolean=>{
   const id=typeId.startsWith("minecraft:")?typeId.slice(10):typeId;
   if(!id||id.includes(":")||constructionWeight(typeId)>0)return false;
-  return naturalTerrain.has(id)||/(?:_leaves|_log|_wood|_ore)$/.test(id);
+  return naturalTerrain.has(id)||isTerrainTreeBlock(typeId)||/_ore$/.test(id);
 };
+export const isTerrainGroundBlock=(typeId:string):boolean=>isTerrainClusterSourceBlock(typeId)&&!isTerrainTreeBlock(typeId);
 
 export type TerrainClusterVisual={material:number;grass:boolean;transparent:boolean};
 const terrainMaterials:Record<string,number>={

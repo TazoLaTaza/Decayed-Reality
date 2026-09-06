@@ -60,18 +60,40 @@ export const SPAWN_CONFIG={
   beam:{radius:4,minMembers:2,maxMembers:8}
 } as const;
 
+export type TerrainClusterSizeClass="small"|"medium"|"large";
+
 export const TERRAIN_CLUSTER_CONFIG={
   spawnChance:0.32,
   variants:8,
-  shapeMin:3,
-  shapeMax:7,
   spawnBudgetPerTick:1,
-  destructionRadius:6,
+  supportRadius:2,
+  mediumSupportMin:6,
+  largeSupportMin:11,
+  mediumProgressMin:0.18,
+  largeProgressMin:0.7,
+  largeChance:0.22,
   destructionBlocksPerTick:6,
   destructionProbesPerTick:24,
-  destructionMaxBlocks:36,
-  destructionQueueLimit:16
+  destructionQueueLimit:16,
+  impactRadius:[1,2,2,3,3,4,5,5],
+  impactMaxBlocks:[1,4,9,14,18,28,44,64]
 } as const;
+
+const TERRAIN_SIZE_VARIANTS={small:[0,1,2],medium:[3,4,5],large:[6,7]} as const;
+const treeTerrain=(typeId:string):boolean=>/(?:_leaves|_log|_wood)$/.test(typeId);
+const unitHash=(seed:number):number=>(seed>>>0)/4294967296;
+export const terrainClusterSizeForVariant=(variant:number):TerrainClusterSizeClass=>variant>=6?"large":variant>=3?"medium":"small";
+export const terrainClusterImpactSpec=(variant:number):{radius:number;maxBlocks:number;size:TerrainClusterSizeClass}=>{
+  const index=Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant)));
+  return{radius:TERRAIN_CLUSTER_CONFIG.impactRadius[index],maxBlocks:TERRAIN_CLUSTER_CONFIG.impactMaxBlocks[index],size:terrainClusterSizeForVariant(index)};
+};
+export const selectTerrainClusterVariant=(sourceType:string,progress:number,support:number,seed:number):number=>{
+  const roll=unitHash(seed),p=Math.max(0,Math.min(1,progress));let size:TerrainClusterSizeClass="small";
+  if(!treeTerrain(sourceType)&&support>=TERRAIN_CLUSTER_CONFIG.largeSupportMin&&p>=TERRAIN_CLUSTER_CONFIG.largeProgressMin&&roll<TERRAIN_CLUSTER_CONFIG.largeChance)size="large";
+  else if(!treeTerrain(sourceType)&&support>=TERRAIN_CLUSTER_CONFIG.mediumSupportMin&&p>=TERRAIN_CLUSTER_CONFIG.mediumProgressMin)size="medium";
+  const variants=TERRAIN_SIZE_VARIANTS[size],pick=Math.abs(seed>>>8)%variants.length;
+  return variants[pick];
+};
 
 export const LIFECYCLE_CONFIG={
   activationTicks:80,
