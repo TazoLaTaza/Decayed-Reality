@@ -23,7 +23,6 @@ const VORTEX_EVENTS=["devour:debris_vortex_level1","devour:debris_vortex_level2"
 const passiveNext=new Map<string,number>();
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return !!entity?.isValid at source line 24",error);return false}};
-const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 25",error);return false}};
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return entity.hasTag(tag) at source line 26",error);return false}};
 const skin=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:skin_id")?.value??0)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return Number(entity.getComponent(\"minecraft:skin_id\")?.value??0) at source line 27",error);return 0}};
 const variant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return Number(entity.getComponent(\"minecraft:variant\")?.value??entity.getComponent(\"minecraft:mark_variant\")?.value??0) at source line 28",error);return 0}};
@@ -110,15 +109,6 @@ const applyGrowth=(storm:Entity,amount:number):void=>{
 export const getAbsorbCenter=(storm:Entity):Vector3=>({x:storm.location.x,y:storm.location.y+1,z:storm.location.z});
 export const getAbsorbRadius=():number=>9;
 
-const collectAbsorbSources=(storm:Entity):Vector3[]=>{
-  const out=[getAbsorbCenter(storm)];
-  for(const entity of cache.dragons??[]){
-    if(!valid(entity)||entity.id===storm.id||entity.dimension.id!==storm.dimension.id||skin(entity)!==10||hasFamily(entity,"main_wither_storm"))continue;
-    out.push({x:entity.location.x,y:entity.location.y+1,z:entity.location.z});
-  }
-  return out;
-};
-
 export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
   if(!storms.length||!(cache.shakingClusters?.length))return;
   const consumed=new Set<string>(),radius=getAbsorbRadius(),radiusSq=radius*radius;
@@ -127,12 +117,9 @@ export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
     snapOnVariantChange(storm);
     const currentSkin=skin(storm);
     if(currentSkin!==1&&currentSkin!==3)continue;
-    const sources=collectAbsorbSources(storm);
+    const center=getAbsorbCenter(storm);
     for(const cluster of cache.shakingClusters){
-      if(!valid(cluster)||consumed.has(cluster.id)||cluster.dimension.id!==storm.dimension.id||!isClusterPullable(cluster))continue;
-      let inside=false;
-      for(const source of sources)if(distSq(cluster.location,source)<=radiusSq){inside=true;break}
-      if(!inside)continue;
+      if(!valid(cluster)||consumed.has(cluster.id)||cluster.dimension.id!==storm.dimension.id||!isClusterPullable(cluster)||distSq(cluster.location,center)>radiusSq)continue;
       consumed.add(cluster.id);
       const represented=consumeClusterGroup(cluster);
       if(!represented)continue;

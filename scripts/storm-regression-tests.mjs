@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 const mocks={
   "@minecraft/server":`
     export const native=new Map(),errors=[],spawned=[],owners=new Map(),children=new Map();
-    export const cache={dragons:[],stormHeads:[],stormHeadDragons:[],commandedWithers:[],vortexSources:[],clusterEntities:[],clusterLikeEntities:[]};
+    export const cache={dragons:[],stormHeads:[],stormHeadDragons:[],mainStormDragons:[],commandedWithers:[],vortexSources:[],clusterEntities:[],clusterLikeEntities:[],shakingClusters:[],stormDragonDataById:new Map()};
     let next=0;
     export const system={currentTick:0,runInterval:fn=>{const id=++next;native.set(id,fn);return id},clearRun:id=>native.delete(id)};
     export const scoreboardReads=[],scoreboardFailure={error:undefined},objectives=new Map();
@@ -37,6 +37,7 @@ const mocks={
   "customComponents/config.js":`export const Config={get:(key,fallback)=>fallback};`,
   "systems/stormDistraction.js":`export const getStormDistractionFocus=()=>undefined;`,
   "systems/stormHuntEligibility.js":`export const isStormHuntEligible=()=>true;`,
+  "procedural/index.js":`export const addProceduralGrowth=()=>0,resetProceduralGrowth=()=>{};`,
   "clusters/clusterData.js":`
     import {owners,children,system} from '@minecraft/server';
     export const resolveClusterLeader=e=>e.isValid?e:undefined,isClusterPullable=e=>e.getProperty('decayed:pullable')===true;
@@ -55,7 +56,7 @@ const mocks={
     export const createClusterFromBlock=b=>{const e=new Entity('spawn:'+spawned.length,'decayed:cluster',b.location);e.dimension=b.dimension;spawned.push({entity:e,typeId:b.typeId,point:{...b.location}});b.typeId='minecraft:air';b.isAir=true;return e};
   `
 };
-const modules=["core/Scheduler","core/world","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","systems/stormHuntFlight","clusters/clusterPull","clusters/clusterConfig","clusters/clusterShape"];
+const modules=["core/Scheduler","core/world","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","systems/stormHuntFlight","clusters/clusterPull","clusters/clusterConfig","clusters/clusterShape","ticking/WitherStormTick_evolution"];
 const bundle=await build({stdin:{contents:modules.map(p=>`export * from './src/${p}.ts';`).join('\n')+`\nexport * from '@minecraft/server';`,resolveDir:resolve('.')},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"bedrock-test-host",setup(b){
   b.onResolve({filter:/.*/},args=>{const path=resolve(args.resolveDir,args.path).replaceAll('\\','/'),key=Object.keys(mocks).find(k=>args.path===k||path.endsWith('/'+k));return key?{path:key,namespace:"mock"}:undefined});
   b.onLoad({filter:/.*/,namespace:"mock"},args=>({contents:mocks[args.path],loader:"js"}));
@@ -78,7 +79,7 @@ const setup=()=>{
   const dim=dimension(),head=new api.Entity('head','minecraft:ender_dragon',{x:0,y:80,z:0}),storm=new api.Entity('storm','minecraft:ender_dragon',{x:0,y:80,z:-15});
   head.dimension=storm.dimension=dim;head.components['minecraft:skin_id']={value:10};head.setProperty('decayed:beam_distance',196);head.addTag('bm1');
   storm.families.add('main_wither_storm');storm.components={'minecraft:health':{currentValue:100},'minecraft:skin_id':{value:1},'minecraft:variant':{value:8}};
-  api.cache.dragons=[storm,head];api.cache.stormHeadDragons=[head];
+  api.cache.dragons=[storm,head];api.cache.stormHeadDragons=[head];api.cache.mainStormDragons=[storm];api.cache.stormDragonDataById.set(storm.id,{entity:storm});
   return {dim,head,storm};
 };
 const putEntity=(dim,id='cluster',type='decayed:cluster',p={x:0,y:83,z:100})=>{const e=new api.Entity(id,type,p);e.dimension=dim;return e};
@@ -155,19 +156,34 @@ await test('yaw wrap follows the short path at +/-180 degrees',()=>{
   for(let i=0;i<200;i++){velocity=api.easedAngularStep(api.wrap180(-179-yaw),velocity,api.halfLifeAlpha(20),1.5,.12);assert.ok(Math.abs(velocity)<=1.5);yaw=api.wrap180(yaw+velocity)}
   assert.ok(Math.abs(api.wrap180(-179-yaw))<.01);
 });
-await test('captured clusters remain on a rotating/translating beam past grace and reach the origin',()=>{
-  const {head,dim}=setup(),cluster=putEntity(dim),child=putEntity(dim,'child');api.children.set(cluster.id,[{entity:child,offset:{x:1,y:0,z:0}}]);
-  assert.ok(api.captureBeamLock(cluster,head));let previous=api.beamLocks.get(cluster.id).beamT;
-  for(let i=0;i<500&&cluster.isValid;i++){
-    api.system.currentTick++;head.rotation.y=i<40?i:90+(i-40)*.2;head.location.x+=.05;api.tickBeamLocks();
-    if(!cluster.isValid)break;assert.ok(api.isBeamLocked(cluster),'lock released on head turn');const state=api.beamLocks.get(cluster.id),source=api.makeBeamSource(head);
-    assert.ok(state.beamT<previous);previous=state.beamT;const radial=api.dist(cluster.location,api.pointOnRay(source.origin,source.direction,state.beamT));assert.ok(radial<=api.beamRadiusAt(source,state.beamT)*.73+.02,'spiral escaped beam tunnel');if(i>2)assert.ok(radial>.05,'cluster collapsed onto beam axis');near(child.location.x-cluster.location.x,1);
-    assert.equal(api.attackTargets.has(head.id),false,'head chased its own cluster');
+await test('beam-locked clusters move in bounded steps and hand off alive to the storm body',()=>{
+  const {head,storm,dim}=setup(),cluster=putEntity(dim),child=putEntity(dim,'child');api.children.set(cluster.id,[{entity:child,offset:{x:1,y:0,z:0}}]);
+  assert.ok(api.captureBeamLock(cluster,head));let previousLocation={...cluster.location},steps=0;
+  while(api.isBeamLocked(cluster)&&steps++<400){
+    api.system.currentTick++;head.rotation.y+=.03;head.location.x+=.01;api.tickBeamLocks();
+    const moved=api.dist(previousLocation,cluster.location);assert.ok(moved<=api.BEAM_CFG.clusterBeamMaxStep+.0001,`beam step ${moved}`);previousLocation={...cluster.location};
+    assert.ok(cluster.isValid,'head deleted the cluster');near(child.location.x-cluster.location.x,1);assert.equal(api.attackTargets.has(head.id),false,'head chased its own cluster');
   }
-  assert.equal(cluster.isValid,false,'cluster stalled at absorption boundary');assert.equal(child.isValid,false);assert.equal(api.beamLocks.size,0);
+  assert.equal(api.isBeamLocked(cluster),false,'cluster never handed off');assert.equal(cluster.isValid,true);assert.equal(child.isValid,true);assert.equal(api.owners.get(cluster.id).mode,'vortex');assert.equal(api.owners.get(cluster.id).id,storm.id);assert.equal(cluster.getProperty('decayed:pullable'),true);
 });
-await test('capture behind a turning head retains travel distance instead of instant consumption',()=>{
-  const {head,dim}=setup(),cluster=putEntity(dim);head.rotation.y=180;assert.ok(api.captureBeamLock(cluster,head));api.system.currentTick++;api.tickBeamLocks();assert.ok(cluster.isValid);assert.ok(api.beamLocks.get(cluster.id).beamT>90);
+await test('far off-axis beam capture uses axial projection and never snaps to the beam',()=>{
+  const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'far-cluster','decayed:cluster',{x:12,y:83,z:180}),before={...cluster.location};
+  assert.ok(api.captureBeamLock(cluster,head));near(api.beamLocks.get(cluster.id).beamT,api.closestRayT(before,source.origin,source.direction));
+  api.system.currentTick++;api.tickBeamLocks();assert.ok(cluster.isValid);assert.ok(api.dist(before,cluster.location)<=api.BEAM_CFG.clusterBeamMaxStep+.0001);assert.ok(api.dist(cluster.location,source.origin)>150,'cluster snapped to beam origin');
+});
+await test('beam-generated shaking clusters can move before their normal activation delay',()=>{
+  const {head,dim}=setup(),cluster=putEntity(dim,'shaking','decayed:cluster',{x:3,y:82,z:60}),before={...cluster.location};cluster.setProperty('decayed:pullable',false);cluster.addTag('beam_ground_cluster');
+  assert.ok(api.captureBeamLock(cluster,head),'beam-created shaking cluster was rejected');api.system.currentTick++;api.tickBeamLocks();
+  assert.ok(api.dist(before,cluster.location)>0,'shaking cluster stayed frozen');assert.ok(api.dist(before,cluster.location)<=api.BEAM_CFG.clusterBeamMaxStep+.0001);assert.equal(cluster.getProperty('decayed:pullable'),false,'beam movement prematurely ended shake state');
+});
+await test('skin-10 heads no longer final-consume clusters; the main body does',()=>{
+  const {storm,dim}=setup(),cluster=putEntity(dim,'body-consume','decayed:cluster',{x:0,y:81,z:0});cluster.setProperty('decayed:pullable',true);api.cache.shakingClusters=[cluster];
+  api.consumeClustersForMainStorm([storm]);assert.equal(cluster.isValid,true,'head radius still consumed cluster');
+  cluster.location=api.getAbsorbCenter(storm);api.consumeClustersForMainStorm([storm]);assert.equal(cluster.isValid,false,'body failed to consume cluster');
+});
+await test('commanded beam handoff keeps the cluster alive and assigns the commanded body',()=>{
+  const {dim}=setup(),body=new api.Entity('commanded','decayed:commanded_wither',{x:0,y:80,z:0});body.dimension=dim;api.cache.commandedWithers=[body];const source=api.makeBeamSource(body),cluster=putEntity(dim,'commanded-cluster','decayed:cluster',api.pointOnRay(source.origin,source.direction,3));
+  assert.ok(api.captureBeamLock(cluster,body));api.system.currentTick++;api.tickBeamLocks();assert.equal(cluster.isValid,true);assert.equal(api.isBeamLocked(cluster),false);assert.equal(api.owners.get(cluster.id).mode,'vortex');assert.equal(api.owners.get(cluster.id).id,body.id);
 });
 await test('deferred beam work catches up at most four ticks and does not advance twice in one tick',()=>{
   const {head,dim}=setup(),cluster=putEntity(dim);api.captureBeamLock(cluster,head);const before=api.beamLocks.get(cluster.id).beamT;
@@ -214,6 +230,12 @@ await test('beam creation samples the actual thin wall hit and leaves natural ne
   try{assert.ok(api.summonGroundClusters(head)>0)}finally{Math.random=random}
   assert.equal(api.spawned[0].typeId,'minecraft:glass');assert.equal(dirt.typeId,'minecraft:dirt');
 });
+await test('far beam contact uses the exact ray face and spawns at the contacted terrain',()=>{
+  const {head,dim}=setup(),far=block(dim,'minecraft:stone',0,64,190),target={x:.5,y:64.5,z:190.5};head.setRotation(api.beamAimRotation(head,head.location,target));
+  dim.ray=()=>({block:far,faceLocation:{x:.5,y:.75,z:.25}});const source=api.makeBeamSource(head),contact=api.getBeamTerrainContact(source),expected={x:.5,y:64.75,z:190.25};near(contact.distance,api.closestRayT(expected,source.origin,source.direction));
+  const random=Math.random;Math.random=()=>.99;try{assert.ok(api.summonGroundClusters(head)>0)}finally{Math.random=random}
+  assert.equal(api.spawned.at(-1)?.typeId,'minecraft:stone');assert.ok(api.dist(api.spawned.at(-1).point,far.location)<1);
+});
 await test('artificial block locks stay exact and clear when that block becomes a cluster',()=>{
   const {head,dim}=setup();api.tickHeadController();const state=api.headStates.get(head.id),wall=block(dim,'minecraft:glass',0,64,60),neighbor=block(dim,'minecraft:brick_block',2,64,60);head.setRotation(api.beamAimRotation(head,head.location,{x:.5,y:64.5,z:60.5}));dim.ray=()=>({block:wall});
   api.scanHeadStructure(state,api.system.currentTick);assert.deepEqual(api.getHeadStructureBlock(head),{x:0,y:64,z:60});api.system.currentTick+=api.STRUCTURE_SCAN_INTERVAL;api.scanHeadStructure(state,api.system.currentTick);assert.deepEqual(api.getHeadStructureBlock(head),{x:0,y:64,z:60});assert.equal(neighbor.typeId,'minecraft:brick_block');
@@ -225,6 +247,15 @@ await test('beam jobs follow live underwater terrain contact instead of a frozen
   const {head,dim}=setup(),first=block(dim,'minecraft:stone',0,64,60),second=block(dim,'minecraft:deepslate',4,63,64),water=block(dim,'minecraft:water',4,64,64);water.isLiquid=true;let hit=first;dim.ray=()=>({block:hit});head.setRotation(api.beamAimRotation(head,head.location,{x:.5,y:64.5,z:60.5}));
   const random=Math.random;Math.random=()=>.99;try{api.tickBeamClusters();hit=second;head.setRotation(api.beamAimRotation(head,head.location,{x:4.5,y:63.5,z:64.5}));api.system.currentTick++;api.tickBeamClusters()}finally{Math.random=random}
   assert.equal(api.spawned.at(-1)?.typeId,'minecraft:deepslate');assert.equal(first.typeId,'minecraft:stone');assert.equal(water.typeId,'minecraft:water');
+});
+await test('moving beam contact bypasses the stationary cooldown without exceeding the sliced job budget',()=>{
+  api.system.currentTick+=100;const {head,dim}=setup(),first=block(dim,'minecraft:stone',0,64,60),second=block(dim,'minecraft:deepslate',8,64,90);let hit=first;
+  dim.ray=()=>({block:hit,faceLocation:{x:.5,y:.5,z:.5}});head.setRotation(api.beamAimRotation(head,head.location,{x:.5,y:64.5,z:60.5}));const random=Math.random;Math.random=()=>.99;
+  try{
+    api.tickBeamClusters();for(let i=0;i<3;i++){api.system.currentTick++;api.tickBeamClusters()}
+    assert.equal(api.getBeamClusterWorkload().jobs,0);hit=second;head.setRotation(api.beamAimRotation(head,head.location,{x:8.5,y:64.5,z:90.5}));api.system.currentTick++;api.tickBeamClusters();
+    assert.equal(api.getBeamClusterWorkload().jobs,1,'moved contact did not bypass stationary cooldown');api.system.currentTick++;api.tickBeamClusters();assert.ok(api.spawned.some(entry=>entry.typeId==='minecraft:deepslate'));
+  }finally{Math.random=random}
 });
 await test('beam visual distance reuses same-tick contact and smooths terrain changes',()=>{
   api.system.currentTick+=100;const {head,dim}=setup(),nearBlock=block(dim,'minecraft:stone',0,80,40);dim.ray=()=>({block:nearBlock});
@@ -251,15 +282,13 @@ await test('unexpected scoreboard failures still produce actionable diagnostics'
   try{assert.equal(api.sbGet({id:'existing',isValid:true},'ws_pe'),0);assert.ok(api.errors.some(e=>e[1]==='read scoreboard objective ws_pe'&&e[2].message==='scoreboard storage unavailable'))}
   finally{api.scoreboardFailure.error=undefined}
 });
-await test('cluster beam absorption uses half radius and exactly five-percent slower travel',()=>{
-  near(api.BEAM_CFG.clusterAbsorbDistance,4.25);near(api.BEAM_CFG.clusterBeamShrinkFar,.68*.95);near(api.BEAM_CFG.clusterBeamShrinkNear,1.64*.95);
+await test('cluster beam travel keeps the five-percent slower shrink and hands off instead of consuming at the head',()=>{
+  near(api.BEAM_CFG.clusterHandoffDistance,4.25);near(api.BEAM_CFG.clusterBeamShrinkFar,.68*.95);near(api.BEAM_CFG.clusterBeamShrinkNear,1.64*.95);
   for(const distance of [20,60,160]){
-    const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'speed-cluster','decayed:cluster',api.pointOnRay(source.origin,source.direction,distance));
-    let expectedT=distance,expectedTicks=0;
-    while(expectedT>api.BEAM_CFG.clusterAbsorbDistance){const nearFactor=1-Math.min(1,expectedT/api.BEAM_CFG.clusterNearDistance);expectedT=Math.max(0,expectedT-(api.BEAM_CFG.clusterBeamShrinkFar+(api.BEAM_CFG.clusterBeamShrinkNear-api.BEAM_CFG.clusterBeamShrinkFar)*nearFactor));expectedTicks++}
+    const {head,storm,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'speed-cluster:'+distance,'decayed:cluster',api.pointOnRay(source.origin,source.direction,distance));
     assert.ok(api.captureBeamLock(cluster,head));let ticks=0;
-    while(cluster.isValid&&ticks<=expectedTicks+1){api.system.currentTick++;api.tickBeamLocks();ticks++}
-    assert.equal(cluster.isValid,false);assert.equal(ticks,expectedTicks,`distance ${distance}: ${ticks} ticks versus expected ${expectedTicks}`);
+    while(api.isBeamLocked(cluster)&&ticks++<400){api.system.currentTick++;api.tickBeamLocks()}
+    assert.equal(api.isBeamLocked(cluster),false,`distance ${distance}: no handoff`);assert.equal(cluster.isValid,true,`distance ${distance}: head consumed cluster`);assert.equal(api.owners.get(cluster.id).mode,'vortex');assert.equal(api.owners.get(cluster.id).id,storm.id);
   }
 });
 await test('vortex drive, ramp and acceleration ceilings double without changing intervals or compounding cached values',()=>{
@@ -309,9 +338,9 @@ await test('geometric raycasts discover a small build from cruising height witho
   assert.ok(found,'small build not found within a complete nearby sweep');assert.ok(api.constructionWeight(dim.getBlock(found).typeId)>0);
   const mob=putEntity(dim,'terrain-mob','minecraft:zombie',{x:30,y:64,z:20});api.attackTargets.set(head.id,mob);api.tickHeadController();assert.equal(state.mode,'tracking');
 });
-await test('the body vortex cannot overwrite beam-owned clusters or captured mobs',()=>{
-  const {head,storm,dim}=setup(),cluster=putEntity(dim),slime=putEntity(dim,'slime','minecraft:slime'),free=putEntity(dim,'free','decayed:cluster',{x:10,y:70,z:10});
-  api.cache.vortexSources=[storm];api.cache.clusterEntities=[cluster,free];api.cache.clusterLikeEntities=[cluster,slime];api.captureBeamLock(cluster,head);api.captureBeamLock(slime,head);
+await test('the body vortex cannot overwrite beam-owned targets or delete clusters before body progression',()=>{
+  const {head,storm,dim}=setup(),cluster=putEntity(dim),slime=putEntity(dim,'slime','minecraft:slime'),free=putEntity(dim,'free','decayed:cluster',{x:10,y:70,z:10}),core=putEntity(dim,'core','decayed:cluster',{x:3,y:80,z:-15});
+  api.cache.vortexSources=[storm];api.cache.clusterEntities=[cluster,free,core];api.cache.clusterLikeEntities=[cluster,slime];api.captureBeamLock(cluster,head);api.captureBeamLock(slime,head);
   api.startClusterPullSystem();api.setSchedulerPressureForTesting(0);step(4);
-  assert.equal(cluster.impulses,0);assert.equal(slime.impulses,0);assert.equal(api.owners.get(cluster.id).mode,'beam');assert.ok(free.impulses>0,'vortex failed to process unlocked clusters: '+api.errors.map(e=>String(e[2]?.message??e[2])).join('; '));
+  assert.equal(cluster.impulses,0);assert.equal(slime.impulses,0);assert.equal(api.owners.get(cluster.id).mode,'beam');assert.ok(free.impulses>0,'vortex failed to process unlocked clusters: '+api.errors.map(e=>String(e[2]?.message??e[2])).join('; '));assert.equal(core.isValid,true,'generic vortex consumed cluster before progression tick');
 });

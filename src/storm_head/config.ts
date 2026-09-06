@@ -83,7 +83,9 @@ export const BEAM_CFG={
   clusterBeamShrinkFar:0.646,
   clusterBeamShrinkNear:1.558,
   clusterNearDistance:42,
-  clusterAbsorbDistance:4.25,
+  clusterHandoffDistance:12.25,
+  clusterBeamMaxStep:2.4,
+  clusterOutsideAxialScale:0.25,
   clusterReleaseCooldownTicks:80,
   commandedRotateDistance:7,
   commandedRotateAlpha:0.16,
@@ -122,13 +124,18 @@ export const BEAM_VISUAL_CFG={
 export const GROUND_BEAM_CFG={
   enabled:true,
   interval:1,
-  cooldownMin:8,
-  cooldownMax:14,
+  cooldownMin:3,
+  cooldownMax:7,
   maxDistance:196,
-  radius:3,
+  radius:6,
   baseClusters:4,
   outputMultiplier:0.75,
-  surfaceScan:6
+  surfaceScan:6,
+  sweepContactDistance:3,
+  sweepCooldown:3,
+  contactDedupeTicks:40,
+  contactDedupeCell:2,
+  contactHistoryLimit:32
 } as const;
 
 export const DEBUG_CFG={

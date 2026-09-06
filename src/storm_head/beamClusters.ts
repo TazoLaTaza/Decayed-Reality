@@ -1,7 +1,7 @@
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
-import type { Block, Entity } from "@minecraft/server";
-import { LIFECYCLE_CONFIG, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "../clusters/clusterConfig.js";
+import type { Block, BlockRaycastHit, Entity, Vector3 } from "@minecraft/server";
+import { SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "../clusters/clusterConfig.js";
 import { claimTerrainClusterSpawnBudget, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
 import { createClusterFromBlock } from "../clusters/displayEntity.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
@@ -20,13 +20,15 @@ const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
 type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number};
 type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>;startedTick:number};
-type BeamContact={block?:Block;distance:number;tick:number};
+type BeamContact={block?:Block;point:Vector3;distance:number;tick:number;origin:Vector3;direction:Vector3};
 type BeamVisualState={distance:number;lastSynced:number};
+type SweepState={lastContact?:Vector3;nextSweepTick:number;recent:Map<string,number>};
 type BeamRejectReason="cooldown"|"missingContact"|"invalidBlock"|"outsideBeam"|"duplicate"|"spawnFailed"|"terrainBudget"|"invalidSource"|"staleJob";
 const pendingCaptures=new Map<string,PendingCapture>();
 const spawnJobs=new Map<string,SpawnJob>();
 const beamContacts=new Map<string,BeamContact>();
 const beamVisuals=new Map<string,BeamVisualState>();
+const sweepStates=new Map<string,SweepState>();
 const CAPTURES_PER_TICK=4,MISS_RETRY_TICKS=12,DIAG_WINDOW_TICKS=200,STALE_JOB_TICKS=80;
 const newRejects=():Record<BeamRejectReason,number>=>({cooldown:0,missingContact:0,invalidBlock:0,outsideBeam:0,duplicate:0,spawnFailed:0,terrainBudget:0,invalidSource:0,staleJob:0});
 let sourceCursor=0,diagStart=0,diagAttempts=0,diagSucceeded=0,lastAttemptTick=-1,lastSuccessTick=-1,diagRejected=newRejects();
@@ -40,6 +42,10 @@ const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(ma
 const solid=(block:Block|undefined):block is Block=>!!block&&!block.isAir&&!block.isLiquid&&!ignored.has(block.typeId);
 const clusterBudget=():number=>Math.max(1,Math.round(GROUND_BEAM_CFG.baseClusters*GROUND_BEAM_CFG.outputMultiplier));
 const terrainPhaseSource=(source:Entity):Entity=>{const stormId=headStates.get(source.id)?.stormId;return stormId?cache.stormDragonDataById.get(stormId)?.entity??source:source};
+const sweepState=(id:string):SweepState=>{let state=sweepStates.get(id);if(!state){state={nextSweepTick:0,recent:new Map()};sweepStates.set(id,state)}return state};
+const contactKey=(block:Block):string=>{const size=GROUND_BEAM_CFG.contactDedupeCell;return`${Math.floor(block.x/size)}|${Math.floor(block.y/size)}|${Math.floor(block.z/size)}`};
+const pruneRecent=(state:SweepState,tick=system.currentTick):void=>{for(const [key,until] of state.recent)if(tick>=until)state.recent.delete(key)};
+const rememberContactSuccess=(id:string,block:Block):void=>{const state=sweepState(id),key=contactKey(block);pruneRecent(state);state.recent.set(key,system.currentTick+GROUND_BEAM_CFG.contactDedupeTicks);while(state.recent.size>GROUND_BEAM_CFG.contactHistoryLimit)state.recent.delete(state.recent.keys().next().value!)};
 
 const offsets=():{x:number;z:number}[]=>{
   const out:{x:number;z:number}[]=[];
@@ -60,7 +66,7 @@ const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constru
 };
 
 const queueCapture=(cluster:Entity,source:Entity):void=>{
-  pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+LIFECYCLE_CONFIG.activationTicks+LIFECYCLE_CONFIG.tickInterval+1,attempts:0});
+  pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+1,attempts:0});
 };
 const tickPendingCaptures=():void=>{
   let processed=0;
@@ -106,15 +112,15 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
   setClusterPullOwner(leader,"beam",source.entity.id);queueCapture(leader,source.entity);return leader;
 };
 
-const contactDistance=(source:BeamSourceData,block:Block):number=>dist(source.origin,{x:block.x+0.5,y:block.y+0.5,z:block.z+0.5});
+const hitPoint=(hit:BlockRaycastHit):Vector3=>({x:hit.block.x+(hit.faceLocation?.x??.5),y:hit.block.y+(hit.faceLocation?.y??.5),z:hit.block.z+(hit.faceLocation?.z??.5)});
 export const getBeamTerrainContact=(source:BeamSourceData,maxAge=0):BeamContact=>{
   const cached=beamContacts.get(source.entity.id),tick=system.currentTick;
-  if(cached&&tick-cached.tick<=maxAge)return cached;
-  let block:Block|undefined;
-  try{block=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})?.block}
+  if(cached&&tick-cached.tick<=maxAge&&dist(cached.origin,source.origin)<.01&&dist(cached.direction,source.direction)<.001)return cached;
+  let hit:BlockRaycastHit|undefined;
+  try{hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})}
   catch(error){reportCaughtError("storm_head/beamClusters","raycast beam terrain",error,{cooldownTicks:100})}
-  const contact={block,distance:block?clamp(contactDistance(source,block),0,source.maxDistance):source.maxDistance,tick};
-  beamContacts.set(source.entity.id,contact);return contact;
+  const block=hit?.block,point=hit?hitPoint(hit):pointOnRay(source.origin,source.direction,source.maxDistance),distance=block?clamp(closestRayT(point,source.origin,source.direction),0,source.maxDistance):source.maxDistance;
+  const contact={block,point,distance,tick,origin:{...source.origin},direction:{...source.direction}};beamContacts.set(source.entity.id,contact);return contact;
 };
 const groundHit=(source:BeamSourceData):Block|undefined=>getBeamTerrainContact(source).block;
 const onBeamPath=(source:BeamSourceData,block:Block):boolean=>{
@@ -139,7 +145,7 @@ const processJob=(id:string,job:SpawnJob):void=>{
       else{
         job.visited.add(key);const location={...block.location},terrainCandidate=!construction&&isTerrainClusterSourceBlock(block.typeId)&&Math.random()<TERRAIN_CLUSTER_CONFIG.spawnChance;
         const terrain=terrainCandidate&&claimTerrainClusterSpawnBudget();if(terrainCandidate&&!terrain)recordReject("terrainBudget");
-        if(spawnCluster(source,block,construction,terrain)){job.spawned++;recordSuccess();acknowledgeHeadStructureConversion(job.source,location)}else recordReject("spawnFailed");
+        if(spawnCluster(source,block,construction,terrain)){job.spawned++;recordSuccess();rememberContactSuccess(id,block);acknowledgeHeadStructureConversion(job.source,location)}else recordReject("spawnFailed");
       }
     }
   }
@@ -147,14 +153,19 @@ const processJob=(id:string,job:SpawnJob):void=>{
 };
 const startOneDueJob=(sources:BeamSourceData[]):void=>{
   if(!sources.length){sourceCursor=0;return}
+  const tick=system.currentTick;
   for(let checked=0;checked<sources.length;checked++){
     const source=sources[(sourceCursor+checked)%sources.length],id=source.entity.id;
     if(spawnJobs.has(id))continue;
-    if(system.currentTick<(nextSpawn.get(id)??0)){recordReject("cooldown");continue}
+    const state=sweepState(id),contact=getBeamTerrainContact(source),normalReady=tick>=(nextSpawn.get(id)??0);pruneRecent(state,tick);
+    const moved=!!contact.block&&!!state.lastContact&&dist(contact.point,state.lastContact)>=GROUND_BEAM_CFG.sweepContactDistance,sweepReady=moved&&tick>=state.nextSweepTick;
+    if(!normalReady&&!sweepReady){recordReject("cooldown");continue}
     sourceCursor=(sourceCursor+checked+1)%sources.length;
-    const base=groundHit(source);if(!base){recordReject("missingContact");nextSpawn.set(id,system.currentTick+MISS_RETRY_TICKS);return}
+    const base=contact.block;if(!base){recordReject("missingContact");if(normalReady)nextSpawn.set(id,tick+MISS_RETRY_TICKS);continue}
+    if(!normalReady&&(state.recent.get(contactKey(base))??0)>tick){recordReject("duplicate");state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;continue}
+    state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;
     recordHeadStructureContact(source.entity,base.location);
-    spawnJobs.set(id,{source:source.entity,offsets:offsets(),index:0,spawned:0,visited:new Set<string>(),startedTick:system.currentTick});return;
+    spawnJobs.set(id,{source:source.entity,offsets:offsets(),index:0,spawned:0,visited:new Set<string>(),startedTick:tick});return;
   }
   sourceCursor=(sourceCursor+1)%sources.length;
 };
@@ -192,6 +203,7 @@ export const tickBeamClusters=():void=>{
   const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id)),tick=system.currentTick;
   for(const id of [...nextSpawn.keys()])if(!alive.has(id)){nextSpawn.delete(id);spawnJobs.delete(id)}
   for(const id of [...beamContacts.keys()])if(!alive.has(id))beamContacts.delete(id);
+  for(const [id,state] of sweepStates){if(!alive.has(id))sweepStates.delete(id);else pruneRecent(state,tick)}
   for(const [id,job] of spawnJobs){
     if(!alive.has(id)||!valid(job.source)){spawnJobs.delete(id);recordReject("invalidSource");continue}
     if(tick-job.startedTick>STALE_JOB_TICKS){recordReject("staleJob");finishJob(id,job);continue}
@@ -200,4 +212,4 @@ export const tickBeamClusters=():void=>{
   startOneDueJob(sources);
 };
 
-export const getBeamClusterWorkload=()=>{rollDiagnostics();return{jobs:spawnJobs.size,pendingCaptures:pendingCaptures.size,nextSources:nextSpawn.size,contacts:beamContacts.size,windowTicks:Math.max(0,system.currentTick-diagStart),attempts:diagAttempts,succeeded:diagSucceeded,rejected:{...diagRejected},lastAttemptTick,lastSuccessTick}};
+export const getBeamClusterWorkload=()=>{rollDiagnostics();let recentContacts=0;for(const state of sweepStates.values())recentContacts+=state.recent.size;return{jobs:spawnJobs.size,pendingCaptures:pendingCaptures.size,nextSources:nextSpawn.size,contacts:beamContacts.size,sweepSources:sweepStates.size,recentContacts,windowTicks:Math.max(0,system.currentTick-diagStart),attempts:diagAttempts,succeeded:diagSucceeded,rejected:{...diagRejected},lastAttemptTick,lastSuccessTick}};

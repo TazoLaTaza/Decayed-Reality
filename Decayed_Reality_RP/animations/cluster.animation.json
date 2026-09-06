@@ -358,7 +358,7 @@
 					"rotation": ["query.anim_time * 90", "query.anim_time * 135", "query.anim_time * 110"]
 				},
 				"cluster": {
-					"scale": "1-(0.06*v.darkdist)"
+					"scale": "1-(0.04*v.darkdist)"
 				}
 			}
 		}

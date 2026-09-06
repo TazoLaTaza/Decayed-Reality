@@ -27,6 +27,8 @@ export type StormSystemHealth={
   beamSucceeded:number;
   beamRejects:Record<string,number>;
   beamLastSuccessTick:number;
+  beamSweepSources:number;
+  beamRecentContacts:number;
   schedulerPressure:number;
   schedulerTickMs:number;
   lastError?:string;
@@ -52,6 +54,8 @@ export const getStormSystemHealth=(route:"/"|"/health"="/health"):StormSystemHea
   beamSucceeded:workload.succeeded,
   beamRejects:workload.rejected,
   beamLastSuccessTick:workload.lastSuccessTick,
+  beamSweepSources:workload.sweepSources,
+  beamRecentContacts:workload.recentContacts,
   schedulerPressure:scheduler.pressure,
   schedulerTickMs:scheduler.lastTickDurationMs,
   lastError:metrics.lastError
@@ -60,7 +64,7 @@ export const getStormSystemHealth=(route:"/"|"/health"="/health"):StormSystemHea
 
 export const getStormSystemRoute=(path:string):StormSystemHealth|undefined=>path==="/"?getStormSystemHealth("/"):path==="/health"?getStormSystemHealth("/health"):undefined;
 
-export const formatStormSystemHealth=(health=getStormSystemHealth()):string=>{const rejects=Object.entries(health.beamRejects).filter(([,value])=>value>0).map(([key,value])=>`${key}:${value}`).join(",")||"none";return`§7[StormSystem] ${health.status} v${health.version} tick=${health.tick} storms=${health.storms} heads=${health.heads} sources=${health.beamSources} locks=${health.locks} clusters=${health.clusterLocks} jobs=${health.clusterJobs}/${health.pendingClusterCaptures} beam=${health.beamSucceeded}/${health.beamAttempts} rejects=${rejects} last=${health.beamLastSuccessTick} scheduler=${health.schedulerTickMs.toFixed(2)}ms p${health.schedulerPressure}${health.lastError?` error=${health.lastError}`:""}`};
+export const formatStormSystemHealth=(health=getStormSystemHealth()):string=>{const rejects=Object.entries(health.beamRejects).filter(([,value])=>value>0).map(([key,value])=>`${key}:${value}`).join(",")||"none";return`§7[StormSystem] ${health.status} v${health.version} tick=${health.tick} storms=${health.storms} heads=${health.heads} sources=${health.beamSources} locks=${health.locks} clusters=${health.clusterLocks} jobs=${health.clusterJobs}/${health.pendingClusterCaptures} beam=${health.beamSucceeded}/${health.beamAttempts} rejects=${rejects} last=${health.beamLastSuccessTick} sweep=${health.beamSweepSources}/${health.beamRecentContacts} scheduler=${health.schedulerTickMs.toFixed(2)}ms p${health.schedulerPressure}${health.lastError?` error=${health.lastError}`:""}`};
 
 const reply=(source:unknown,text:string):void=>{
   const entity=source as {sendMessage?:(message:string)=>void;runCommand?:(command:string)=>unknown}|undefined;

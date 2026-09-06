@@ -23,7 +23,6 @@ import {
   validEntity,
 } from "./clusterUtils.js";
 import {
-  consumeClusterGroup,
   getClusterMembers,
   isClusterPullable,
   markClusterPulled,
@@ -655,13 +654,6 @@ const applyPull = (
     try {
       entity.remove();
     } catch(error){reportCaughtError("clusters/clusterPull","entity.remove(); at source line 649",error);}
-    return undefined;
-  }
-  if (
-    entity.typeId === CLUSTER_ENTITY_TYPE &&
-    distance <= config.eventHorizon
-  ) {
-    consumeClusterGroup(entity);
     return undefined;
   }
   ensureVortexOwner(entity, source);

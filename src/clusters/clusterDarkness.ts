@@ -30,8 +30,8 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
     {offset:{x:0,y:-4,z:0},scaleXZ:0.85,scaleY:3.55,compensation:10}
   ],
   commanded:{offset:{x:0,y:-0.5,z:0},scaleXZ:1,scaleY:0.8,compensation:5},
-  head:{offset:{x:0,y:0,z:0},scaleXZ:1.55,scaleY:1.55,compensation:18},
-  beam:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:1,compensation:0}
+  head:{offset:{x:0,y:-3,z:0},scaleXZ:1.55,scaleY:1.55,compensation:23},
+  beam:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:1,compensation:3}
 };
 
 const values=new Map<string,number>();
