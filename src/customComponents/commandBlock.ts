@@ -1,5 +1,5 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { scheduleInterval } from "../core/Scheduler.js";
+import { scheduleInterval, scheduleNextTick } from "../core/Scheduler.js";
 import { world } from "@minecraft/server";
 import type { Dimension, Player, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -44,6 +44,17 @@ function hasVisual(dimension:Dimension,loc:Vector3):boolean {
   try{return dimension.getEntities({type:VISUAL_ID,location:{x:loc.x+0.5,y:loc.y,z:loc.z+0.5},maxDistance:0.6}).length>0}
   catch(error){reportCaughtError("customComponents/commandBlock","query command-block visuals",error);return false}
 }
+
+const ensureCommandBlockVisual=(dimension:Dimension,loc:Vector3):void=>{
+  const pos={x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)};
+  let block;
+  try{block=dimension.getBlock(pos)}catch(error){reportCaughtError("customComponents/commandBlock","read scripted command block",error);return}
+  if(block?.typeId!==BLOCK_ID)return;
+  addToIndex(dimension,pos);
+  if(hasVisual(dimension,pos))return;
+  try{dimension.spawnEntity(VISUAL_ID,{x:pos.x+0.5,y:pos.y,z:pos.z+0.5})}
+  catch(error){reportCaughtError("customComponents/commandBlock","spawn command-block visual",error)}
+};
 
 /**
  * Scan rules:

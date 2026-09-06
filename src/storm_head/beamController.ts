@@ -12,6 +12,9 @@ import type { BeamSourceData } from "./source.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamController","return !!entity?.isValid at source line 11",error);return false}};
 const setBool=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id as never,value)}catch(error){reportCaughtError("storm_head/beamController","entity.setProperty(id as never,value) at source line 12",error);}};
+const BEAM_OVERLAY_ENTER="§o§u§t§l§i§n§e",BEAM_OVERLAY_EXIT_LONG="§o§u§t§l§i§n§e§n§d",BEAM_OVERLAY_EXIT_SHORT="§o§u§t§l§i§n§e§n§e§d";
+const showBeamOverlay=(player:Player):void=>{try{player.onScreenDisplay.setTitle(BEAM_OVERLAY_ENTER)}catch(error){reportCaughtError("storm_head/beamController","show player beam overlay",error)}};
+const hideBeamOverlay=(player:Player,elapsed:number):void=>{try{player.onScreenDisplay.setTitle(elapsed>100?BEAM_OVERLAY_EXIT_LONG:elapsed>30?BEAM_OVERLAY_EXIT_SHORT:"§")}catch(error){reportCaughtError("storm_head/beamController","hide player beam overlay",error)}};
 let sourceScanCursor=0,clusterLockCursor=0;
 const ACQUISITION_CANDIDATE_LIMIT=64,CLUSTER_BEAM_LOCKS_PER_TICK=96,ORBIT_COS=Math.cos(0.22),ORBIT_SIN=Math.sin(0.22);
 const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:item","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:commanded_wither","decayed:wither_storm","decayed:primed_formidibomb","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
@@ -47,6 +50,7 @@ const releaseLock=(id:string,cooldown=0):void=>{
   // A successful absorption invalidates the entity before the lock is released.
   // Never touch metadata on that stale handle.
   if(valid(state.entity)){
+    if(state.entity instanceof Player)hideBeamOverlay(state.entity,Math.max(0,system.currentTick-state.capturedTick));
     setLockMetadata(state.entity,state.source,false);
     if(state.entity instanceof Player)try{state.entity.runCommand("camerashake stop @s")}catch(error){reportCaughtError("storm_head/beamController","stop player beam camerashake",error);}
     if(state.entity.typeId==="decayed:cluster")try{setClusterPullOwner(state.entity,"vortex",undefined)}catch(error){reportCaughtError("storm_head/beamController","clear released cluster beam owner",error);}
@@ -69,6 +73,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   const t=clamp(closestRayT(entity.typeId==="decayed:cluster"?location:point,o,d),0,sourceData.maxDistance);
   const state:BeamLock={entity,source,beamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
   beamLocks.set(entity.id,state);setLockMetadata(entity,source,true);
+  if(entity instanceof Player&&isSurvival(entity))showBeamOverlay(entity);
   if(entity.typeId==="decayed:cluster")try{setClusterPullOwner(entity,"beam",source.id)}catch(error){reportCaughtError("storm_head/beamController","setClusterPullOwner(entity,\"beam\",source.id) at source line 61",error);}
   return true;
 };

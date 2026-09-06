@@ -57,7 +57,7 @@ export const SPAWN_CONFIG={
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
   body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:3,maxMembers:22},
-  beam:{radius:4,minMembers:2,maxMembers:8}
+  beam:{radius:7,minMembers:2,maxMembers:8}
 } as const;
 
 export type TerrainClusterSizeClass="small"|"medium"|"large";
@@ -173,7 +173,7 @@ const defaults:ClusterPullConfig={
   maxDistance:180,
   minimumPullRadius:72,
   basePull:0.58,
-  maxPull:1.25,
+  maxPull:1.0,
   farRadius:34,
   innerRadius:8,
   collapseRadius:7.5,

@@ -83,7 +83,7 @@ export const BEAM_CFG={
   clusterBeamShrinkFar:0.646,
   clusterBeamShrinkNear:1.558,
   clusterNearDistance:42,
-  clusterHandoffDistance:12.25,
+  clusterHandoffDistance:4.25,
   clusterBeamMaxStep:2.4,
   clusterOutsideAxialScale:0.25,
   clusterReleaseCooldownTicks:80,

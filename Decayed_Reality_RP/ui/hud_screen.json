@@ -10,6 +10,12 @@
           },
 					{
 						"outline_screen_beam_a@hud.outline_screen_beam_a": {}
+					},
+					{
+						"outline_screen_beam_b@hud.outline_screen_beam_b": {}
+					},
+					{
+						"outline_screen_beam_c@hud.outline_screen_beam_c": {}
 					}
         ]
       }
@@ -179,6 +185,20 @@
 		"from": 0,
 		"to": 0.8
 	},
+	"beam_outline_screen_b": {
+		"anim_type": "alpha",
+		"easing": "linear",
+		"duration": 5.8,
+		"from": 0.8,
+		"to": 0
+	},
+	"beam_outline_screen_c": {
+		"anim_type": "alpha",
+		"easing": "linear",
+		"duration": 5.8,
+		"from": 0.4,
+		"to": 0
+	},
 	"outline_screen_a": {
 		"type": "image",
 		"anchor_to": "center",
@@ -201,6 +221,32 @@
 				"source_property_name": "(#hud_title_text_string = '§o§u§t§l§i§n§e')",
 				"target_property_name": "#visible"
 			}
+		]
+	},
+	"outline_screen_b": {
+		"type": "image",
+		"anchor_to": "center",
+		"anchor_from": "center",
+		"keep_ratio": false,
+		"size": ["100%", "100%"],
+		"anims": ["@beam_outline_screen_b"],
+		"texture": "textures/ui/beam_overlay",
+		"bindings": [
+			{"binding_name": "#hud_title_text_string"},
+			{"binding_type": "view", "source_property_name": "(#hud_title_text_string = '§o§u§t§l§i§n§e§n§d')", "target_property_name": "#visible"}
+		]
+	},
+	"outline_screen_c": {
+		"type": "image",
+		"anchor_to": "center",
+		"anchor_from": "center",
+		"keep_ratio": false,
+		"size": ["100%", "100%"],
+		"anims": ["@beam_outline_screen_c"],
+		"texture": "textures/ui/beam_overlay",
+		"bindings": [
+			{"binding_name": "#hud_title_text_string"},
+			{"binding_type": "view", "source_property_name": "(#hud_title_text_string = '§o§u§t§l§i§n§e§n§e§d')", "target_property_name": "#visible"}
 		]
 	},
   "effect_panel": {
@@ -263,6 +309,24 @@
 			"name": "hud_title_text_factory",
 			"control_ids": {
 				"hud_title_text": "outline_screen_a@hud.outline_screen_a"
+			}
+		}
+	},
+	"outline_screen_beam_b": {
+		"type": "panel",
+		"factory": {
+			"name": "hud_title_text_factory",
+			"control_ids": {
+				"hud_title_text": "outline_screen_b@hud.outline_screen_b"
+			}
+		}
+	},
+	"outline_screen_beam_c": {
+		"type": "panel",
+		"factory": {
+			"name": "hud_title_text_factory",
+			"control_ids": {
+				"hud_title_text": "outline_screen_c@hud.outline_screen_c"
 			}
 		}
 	},
