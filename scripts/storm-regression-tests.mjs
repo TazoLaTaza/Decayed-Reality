@@ -116,6 +116,14 @@ await test('survival player beam locks show and clear the tractor beam screen ov
   assert.equal(player.titles.at(-1),'§o§u§t§l§i§n§e§n§e§d');
   assert.equal(player.getProperty('decayed:is_on_beam'),false);
 });
+await test('player beam pull keeps full impulse strength but caps inward travel at one third speed',()=>{
+  const {head,dim}=setup(),source=api.makeBeamSource(head),distance=30,player=new api.Player('slow-pull-player','minecraft:player',api.pointOnRay(source.origin,source.direction,distance));player.dimension=dim;
+  assert.ok(api.captureBeamLock(player,head));api.system.currentTick++;api.tickBeamLocks();
+  near(-api.dot(player.velocity,source.direction),api.BEAM_CFG.playerAxialMaxImpulse);
+  for(let i=0;i<20;i++){api.system.currentTick++;api.tickBeamLocks()}
+  const previousEquilibrium=distance*api.BEAM_CFG.playerSpring/api.BEAM_CFG.playerDamping;
+  near(-api.dot(player.velocity,source.direction),previousEquilibrium/3);near(api.BEAM_CFG.playerAxialSpeedScale,1/3);
+});
 
 await test('manual procedural growth and natural evolution resolve through one active property',()=>{
   const {storm}=setup();storm.components['minecraft:variant']={value:12};storm.setProperty('decayed:storm_cycles','destroyer');storm.setProperty('decayed:storm_phases','phase5_5');
@@ -210,13 +218,24 @@ await test('beam-locked clusters move in bounded steps and hand off alive to the
   }
   assert.equal(api.isBeamLocked(cluster),false,'cluster never handed off');assert.equal(cluster.isValid,true);assert.equal(child.isValid,true);assert.equal(api.owners.get(cluster.id).mode,'vortex');assert.equal(api.owners.get(cluster.id).id,storm.id);assert.equal(cluster.getProperty('decayed:pullable'),true);
 });
-await test('far off-axis beam capture uses axial projection and never snaps to the beam',()=>{
-  const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'far-cluster','decayed:cluster',{x:12,y:83,z:180}),before={...cluster.location};
-  assert.ok(api.captureBeamLock(cluster,head));near(api.beamLocks.get(cluster.id).beamT,api.closestRayT(before,source.origin,source.direction));
-  api.system.currentTick++;api.tickBeamLocks();assert.ok(cluster.isValid);assert.ok(api.dist(before,cluster.location)<=api.BEAM_CFG.clusterBeamMaxStep+.0001);assert.ok(api.dist(cluster.location,source.origin)>150,'cluster snapped to beam origin');
+await test('beam cone follows visual length and rejects far off-axis capture',()=>{
+  const {head,dim}=setup();head.setProperty('decayed:beam_distance',48);const short=api.makeBeamSource(head);head.setProperty('decayed:beam_distance',196);const long=api.makeBeamSource(head),t=40;
+  assert.ok(api.beamRadiusAt(short,t)>api.beamRadiusAt(long,t),'short beam was not wider at the same axial distance');
+  const axis=api.pointOnRay(long.origin,long.direction,160),radius=api.beamRadiusAt(long,160),cluster=putEntity(dim,'far-cluster','decayed:cluster',{x:axis.x+radius+api.BEAM_CFG.clusterCaptureMargin+.1,y:axis.y,z:axis.z});
+  assert.equal(api.captureBeamLock(cluster,head),false,'long thin beam captured outside its cone margin');
+});
+await test('soft beam capture margin guides clusters inward before orbiting',()=>{
+  const {head,dim}=setup(),source=api.makeBeamSource(head),t=160,axis=api.pointOnRay(source.origin,source.direction,t),radius=api.beamRadiusAt(source,t),cluster=putEntity(dim,'soft-margin','decayed:cluster',{x:axis.x+radius+.2,y:axis.y,z:axis.z});
+  assert.ok(api.captureBeamLock(cluster,head));const before=api.dist(cluster.location,axis);api.system.currentTick++;api.tickBeamLocks();const live=api.makeBeamSource(head),projected=api.closestRayT(cluster.location,live.origin,live.direction),after=api.dist(cluster.location,api.pointOnRay(live.origin,live.direction,projected));
+  assert.ok(after<before,'soft-captured cluster did not move inward');assert.equal(api.beamLocks.get(cluster.id).orbitX,undefined,'cluster began orbiting before entering the cone');
+});
+await test('beam orbit radius stays clamped inside the local cone',()=>{
+  const {head,dim}=setup(),source=api.makeBeamSource(head),t=120,axis=api.pointOnRay(source.origin,source.direction,t),radius=api.beamRadiusAt(source,t),cluster=putEntity(dim,'orbit-clamp','decayed:cluster',{x:axis.x+radius*.6,y:axis.y,z:axis.z});
+  assert.ok(api.captureBeamLock(cluster,head));for(let i=0;i<6;i++){api.system.currentTick++;api.tickBeamLocks()}
+  const lock=api.beamLocks.get(cluster.id),live=api.makeBeamSource(head);assert.ok(lock);assert.ok(lock.orbitRadius<=api.beamRadiusAt(live,lock.beamT)*.72+1e-8,'orbit radius escaped local cone cap');
 });
 await test('beam-generated shaking clusters can move before their normal activation delay',()=>{
-  const {head,dim}=setup(),cluster=putEntity(dim,'shaking','decayed:cluster',{x:3,y:82,z:60}),before={...cluster.location};cluster.setProperty('decayed:pullable',false);cluster.addTag('beam_ground_cluster');
+  const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'shaking','decayed:cluster',api.pointOnRay(source.origin,source.direction,60)),before={...cluster.location};cluster.setProperty('decayed:pullable',false);cluster.addTag('beam_ground_cluster');
   assert.ok(api.captureBeamLock(cluster,head),'beam-created shaking cluster was rejected');api.system.currentTick++;api.tickBeamLocks();
   assert.ok(api.dist(before,cluster.location)>0,'shaking cluster stayed frozen');assert.ok(api.dist(before,cluster.location)<=api.BEAM_CFG.clusterBeamMaxStep+.0001);assert.equal(cluster.getProperty('decayed:pullable'),false,'beam movement prematurely ended shake state');
 });

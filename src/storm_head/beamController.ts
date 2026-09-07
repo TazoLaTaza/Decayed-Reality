@@ -20,12 +20,12 @@ const ACQUISITION_CANDIDATE_LIMIT=64,CLUSTER_BEAM_LOCKS_PER_TICK=96,ORBIT_COS=Ma
 const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:item","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:commanded_wither","decayed:wither_storm","decayed:primed_formidibomb","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
 
 export const beamRadiusAt=(source:BeamSourceData,t:number):number=>{
-  const d=clamp(t,0,source.maxDistance);return source.maxDistance<=0?source.radius:source.radius+(source.endRadius-source.radius)*(d/source.maxDistance);
+  const length=Math.max(.001,source.length),d=clamp(t,0,length);return source.radius+(source.endRadius-source.radius)*(d/length);
 };
 
 const insideBeam=(source:BeamSourceData,entity:Entity,radiusScale=1):{inside:boolean;t:number}=>{
   const point=targetPoint(entity),t=closestRayT(point,source.origin,source.direction);
-  if(t<0||t>source.maxDistance)return{inside:false,t};
+  if(t<0||t>source.length)return{inside:false,t};
   const nearest=pointOnRay(source.origin,source.direction,t),radius=beamRadiusAt(source,t)*radiusScale;
   return{inside:dist(point,nearest)<=radius,t};
 };
@@ -69,8 +69,9 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   const existing=beamLocks.get(entity.id);
   if(existing&&valid(existing.source)){if(existing.source.id===source.id)existing.lastHitTick=system.currentTick;return existing.source.id===source.id}
   if(existing)releaseLock(entity.id);
-  const o=origin??sourceData.origin,d=normalize(direction??sourceData.direction),point=endPoint??targetPoint(entity),location={...entity.location};
-  const t=clamp(closestRayT(entity.typeId==="decayed:cluster"?location:point,o,d),0,sourceData.maxDistance);
+  const o=origin??sourceData.origin,d=normalize(direction??sourceData.direction),point=endPoint??targetPoint(entity),location={...entity.location},lockPoint=entity.typeId==="decayed:cluster"?location:point,rawT=closestRayT(lockPoint,o,d);
+  if(entity.typeId==="decayed:cluster"&&(rawT<-BEAM_CFG.clusterCaptureMargin||rawT>sourceData.length+BEAM_CFG.clusterCaptureMargin||dist(lockPoint,pointOnRay(o,d,rawT))>beamRadiusAt(sourceData,rawT)+BEAM_CFG.clusterCaptureMargin))return false;
+  const t=clamp(rawT,0,sourceData.length);
   const state:BeamLock={entity,source,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
   beamLocks.set(entity.id,state);setLockMetadata(entity,source,true);
   if(entity instanceof Player&&isSurvival(entity))showBeamOverlay(entity);
@@ -108,7 +109,9 @@ const applyPlayerPull=(player:Player,state:BeamLock,source:BeamSourceData,source
   let velocity:Vector3={x:0,y:0,z:0};try{velocity=player.getVelocity()}catch(error){reportCaughtError("storm_head/beamController","velocity=player.getVelocity() at source line 83",error);}
   const location=player.location,t=clamp(closestRayT(location,source.origin,source.direction),0,source.maxDistance),axis=pointOnRay(source.origin,source.direction,t);
   const axialVelocity=dot(velocity,source.direction),lateralVelocity=sub(velocity,mul(source.direction,axialVelocity)),lateralError=sub(axis,location);
-  const axialImpulse=clampMagnitude(mul(source.direction,-t*BEAM_CFG.playerSpring-axialVelocity*BEAM_CFG.playerDamping),BEAM_CFG.playerAxialMaxImpulse);
+  const rawAxialDelta=clamp(-t*BEAM_CFG.playerSpring-axialVelocity*BEAM_CFG.playerDamping,-BEAM_CFG.playerAxialMaxImpulse,BEAM_CFG.playerAxialMaxImpulse),axialSpeedLimit=(t*BEAM_CFG.playerSpring/BEAM_CFG.playerDamping)*BEAM_CFG.playerAxialSpeedScale;
+  const axialDelta=axialVelocity+rawAxialDelta<-axialSpeedLimit?clamp(-axialSpeedLimit-axialVelocity,-BEAM_CFG.playerAxialMaxImpulse,BEAM_CFG.playerAxialMaxImpulse):rawAxialDelta;
+  const axialImpulse=mul(source.direction,axialDelta);
   const lateralImpulse=clampMagnitude({x:lateralError.x*BEAM_CFG.playerLateralSpring-lateralVelocity.x*BEAM_CFG.playerLateralDamping,y:lateralError.y*BEAM_CFG.playerLateralSpring-lateralVelocity.y*BEAM_CFG.playerLateralDamping,z:lateralError.z*BEAM_CFG.playerLateralSpring-lateralVelocity.z*BEAM_CFG.playerLateralDamping},BEAM_CFG.playerLateralMaxImpulse);
   const follow=sourceFollow(sourceDelta),limit=BEAM_CFG.playerMaxImpulse*(manual?BEAM_CFG.playerManualPullScale:1),impulse=clampMagnitude(add(add(axialImpulse,lateralImpulse),follow),limit);
   try{player.applyImpulse(impulse)}catch(error){reportCaughtError("storm_head/beamController","player.applyImpulse(impulse) at source line 86",error);}return true;
@@ -129,17 +132,24 @@ const applyEntityPull=(entity:Entity,target:Vector3):boolean=>{
 
 type ClusterPullResult={active:boolean;handoff?:Entity};
 const applyClusterPull=(cluster:Entity,state:BeamLock,source:BeamSourceData):ClusterPullResult=>{
-  const dt=clamp(system.currentTick-state.lastMoveTick,0,4),location=cluster.location,currentT=clamp(closestRayT(location,source.origin,source.direction),0,source.maxDistance);
+  const dt=clamp(system.currentTick-state.lastMoveTick,0,4),location=cluster.location,projectedT=closestRayT(location,source.origin,source.direction),currentT=clamp(projectedT,0,source.length);
   if(dist(location,source.origin)<=BEAM_CFG.clusterHandoffDistance){const body=bodyForBeam(source.entity);if(body)return{active:false,handoff:body}}
-  const currentAxis=pointOnRay(source.origin,source.direction,currentT),radial=sub(location,currentAxis),radialDistance=mag(radial),currentLimit=beamRadiusAt(source,currentT)*.9,outside=radialDistance>currentLimit;
+  const currentAxis=pointOnRay(source.origin,source.direction,currentT),radial=sub(location,currentAxis),radialDistance=mag(radial),currentLimit=beamRadiusAt(source,currentT)*.9,outside=projectedT<0||projectedT>source.length||radialDistance>currentLimit;
   const near=1-clamp(state.beamT/BEAM_CFG.clusterNearDistance,0,1),shrink=lerp(BEAM_CFG.clusterBeamShrinkFar,BEAM_CFG.clusterBeamShrinkNear,near)*(outside?BEAM_CFG.clusterOutsideAxialScale:1)*dt;
-  state.beamT=Math.max(0,Math.min(state.beamT,currentT)-shrink);
-  const axis=pointOnRay(source.origin,source.direction,state.beamT),basis=orbitBasis(source.direction);
-  if(state.orbitX===undefined||state.orbitY===undefined){state.orbitX=radialDistance>.05?dot(radial,basis.u)/radialDistance:1;state.orbitY=radialDistance>.05?dot(radial,basis.v)/radialDistance:0;state.orbitRadius=Math.max(.25,radialDistance||.6);state.orbitSign=((cluster.id.length+source.entity.id.length)&1)?1:-1}
-  for(let i=0;i<dt;i++){const x:number=state.orbitX!,y:number=state.orbitY!,sign=state.orbitSign??1;state.orbitX=x*ORBIT_COS-y*ORBIT_SIN*sign;state.orbitY=x*ORBIT_SIN*sign+y*ORBIT_COS}
-  const radiusLimit=beamRadiusAt(source,state.beamT)*.72,tighten=clamp((state.beamT-BEAM_CFG.clusterHandoffDistance)/Math.max(1,BEAM_CFG.clusterNearDistance-BEAM_CFG.clusterHandoffDistance),.12,1),wanted=outside?Math.max(.25,radiusLimit*.9):Math.max(.12,radiusLimit*tighten);
-  state.orbitRadius=lerp(state.orbitRadius??wanted,wanted,Math.min(1,(outside?.08:.16)*Math.max(1,dt)));
-  const target=add(axis,add(mul(basis.u,state.orbitX!*state.orbitRadius),mul(basis.v,state.orbitY!*state.orbitRadius))),step=clampMagnitude(sub(target,location),BEAM_CFG.clusterBeamMaxStep*Math.max(1,dt)),next=add(location,step);
+  state.beamT=Math.max(0,Math.min(state.beamT,currentT,source.length)-shrink);
+  const axis=pointOnRay(source.origin,source.direction,state.beamT),basis=orbitBasis(source.direction),localRadius=beamRadiusAt(source,state.beamT);
+  let target:Vector3;
+  if(outside){
+    const boundary=Math.max(.08,localRadius*.82),radialDirection=radialDistance>.001?mul(radial,1/radialDistance):basis.u;
+    state.orbitRadius=Math.min(state.orbitRadius??boundary,boundary);target=add(axis,mul(radialDirection,boundary));
+  }else{
+    const radiusLimit=localRadius*.72,tighten=clamp((state.beamT-BEAM_CFG.clusterHandoffDistance)/Math.max(1,BEAM_CFG.clusterNearDistance-BEAM_CFG.clusterHandoffDistance),.12,1);
+    if(state.orbitX===undefined||state.orbitY===undefined){state.orbitX=radialDistance>.05?dot(radial,basis.u)/radialDistance:1;state.orbitY=radialDistance>.05?dot(radial,basis.v)/radialDistance:0;state.orbitRadius=Math.min(radiusLimit,Math.max(.12,radialDistance||.6));state.orbitSign=((cluster.id.length+source.entity.id.length)&1)?1:-1}
+    for(let i=0;i<dt;i++){const x:number=state.orbitX!,y:number=state.orbitY!,sign=state.orbitSign??1;state.orbitX=x*ORBIT_COS-y*ORBIT_SIN*sign;state.orbitY=x*ORBIT_SIN*sign+y*ORBIT_COS}
+    const wanted=Math.min(radiusLimit,Math.max(.12,radiusLimit*tighten));state.orbitRadius=Math.min(radiusLimit,lerp(state.orbitRadius??wanted,wanted,Math.min(1,.16*Math.max(1,dt))));
+    target=add(axis,add(mul(basis.u,state.orbitX!*state.orbitRadius),mul(basis.v,state.orbitY!*state.orbitRadius)));
+  }
+  const step=clampMagnitude(sub(target,location),BEAM_CFG.clusterBeamMaxStep*Math.max(1,dt)),next=add(location,step);
   cluster.teleport(next,{checkForBlocks:false,keepVelocity:false});cluster.clearVelocity();markClusterPulled(cluster);syncGluedChildren(cluster);
   return{active:true};
 };

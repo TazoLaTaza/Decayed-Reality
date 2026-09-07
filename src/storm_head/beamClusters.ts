@@ -8,7 +8,7 @@ import { createTerrainClusterShape } from "../clusters/clusterShape.js";
 import { queueTerrainClusterImpact, selectTerrainClusterShape } from "../clusters/floatingChunks.js";
 import { cache } from "../clusters/cache.js";
 import { constructionWeight, isTerrainClusterSourceBlock } from "../systems/constructionBlocks.js";
-import { BEAM_VISUAL_CFG, GROUND_BEAM_CFG } from "./config.js";
+import { BEAM_CFG, BEAM_VISUAL_CFG, GROUND_BEAM_CFG } from "./config.js";
 import { beamRadiusAt, captureBeamLock } from "./beamController.js";
 import { clamp, closestRayT, dist, lerp, pointOnRay } from "./math.js";
 import { collectBeamSources, makeBeamSource } from "./source.js";
@@ -131,7 +131,7 @@ export const getBeamTerrainContact=(source:BeamSourceData,maxAge=0):BeamContact=
 const groundHit=(source:BeamSourceData):Block|undefined=>getBeamTerrainContact(source).block;
 const onBeamPath=(source:BeamSourceData,block:Block):boolean=>{
   const point={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5},t=closestRayT(point,source.origin,source.direction);
-  return t>=0&&t<=source.maxDistance&&dist(point,pointOnRay(source.origin,source.direction,t))<=beamRadiusAt(source,t)+1;
+  return t>=-BEAM_CFG.clusterCaptureMargin&&t<=source.length+BEAM_CFG.clusterCaptureMargin&&dist(point,pointOnRay(source.origin,source.direction,t))<=beamRadiusAt(source,t)+BEAM_CFG.clusterCaptureMargin;
 };
 const finishJob=(id:string,job:SpawnJob):void=>{
   spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax):MISS_RETRY_TICKS));

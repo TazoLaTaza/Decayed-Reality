@@ -30,7 +30,7 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
   updateInterval:1,
   epsilon:0.05,
   smoothing:0.16,
-  beamTravel:{distance:96,maxStep:0.65},
+  beamTravel:{distance:56,maxStep:0.65},
   body:[
     {offset:{x:0,y:22,z:0},scaleXZ:3.2,scaleY:2.68,compensation:24},
     {offset:{x:0,y:-4,z:0},scaleXZ:2.85,scaleY:3.55,compensation:24}

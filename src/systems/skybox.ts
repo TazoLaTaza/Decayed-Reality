@@ -1,4 +1,3 @@
-import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval, scheduleVisualContinuity } from "../core/Scheduler.js";
 import { Player, system, world } from "@minecraft/server";
@@ -8,7 +7,6 @@ import { getSkyboxEnabled, getStormFogEnabled, getSkyboxRenderDistance } from ".
 
 const UPDATE_INTERVAL=2;
 const FOG_MAX_DISTANCE=290;
-const SKY_AMBIENT_DISTANCE=300;
 const ALPHA_STEP=0.02;
 const DARK_SKY_ALPHA_THRESHOLD=0.251;
 const AMBIENT_LIFETIME=3;
@@ -20,7 +18,6 @@ const SKYBOX_OWNER_DP="playerId";
 const PLAYER_DOME_STATE="decayed:storm_skybox";
 const DARK_SKY_ENTITY="misc:dark_sky";
 const DARK_SKY_EVENT="dark_sky_ambient";
-const SKY_AMBIENT_ENTITY="misc:sky_ambient";
 const DEBUG=false;
 
 export const STORM_FOG={
@@ -48,6 +45,7 @@ const SKYBOX_EVENT:Record<SkyboxMode,string>={phase4:"sky_phase4",phase4_3:"sky_
 const fogState=new Map<string,string>();
 const skyboxModeState=new Map<string,SkyboxModeState>();
 const trackedSkyboxes=new Map<string,Entity>();
+const trackedDarkSkies=new Map<string,{entity:Entity;expiresTick:number}>();
 const warnedFogIds=new Set<string>();
 let lastLegacyCleanup=-1,lastDuplicateCleanup=-1,lastFullUpdateTick=-1;
 
@@ -286,25 +284,36 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
 
 const darkSkyEligible=(mode:SkyboxMode):boolean=>mode==="phase4_3"||mode==="phase5"||mode==="phase5_2"||mode==="phase5_5"||mode==="deadbody"||mode==="devour";
 
-/** Pulse the CWSBP-style dark-sky entities only in the same late visual bands as before. */
-const pulseAmbientSky=(player:Player,mode:SkyboxMode|undefined,alpha:number,stormDistance:number,skyboxEnabled:boolean):void=>{
+const cleanupDarkSkies=():void=>{
+  const tick=system.currentTick;
+  for(const [id,state] of trackedDarkSkies){
+    if(!valid(state.entity)){trackedDarkSkies.delete(id);continue}
+    if(tick<state.expiresTick)continue;
+    removeEntity(state.entity);trackedDarkSkies.delete(id);
+  }
+};
+
+const pulseDarkSky=(player:Player,mode:SkyboxMode|undefined,alpha:number,stormDistance:number,skyboxEnabled:boolean):void=>{
   if(!mode||!darkSkyEligible(mode)||stormDistance>FOG_MAX_DISTANCE)return;
   if(skyboxEnabled&&alpha>DARK_SKY_ALPHA_THRESHOLD)return;
-
-  let location:Vector3,dimension:Dimension;
-  try{location=copy(player.location);dimension=player.dimension}catch(error){reportCaughtError("systems/skybox","location=copy(player.location);dimension=player.dimension at source line 293",error);return}
-  const pos={x:location.x,y:location.y+10,z:location.z};
-  let ambient:Entity|undefined;
+  let location:Vector3;
+  try{location=copy(player.location)}catch(error){reportCaughtError("systems/skybox","snapshot dark sky player location",error);return}
   try{
-    ambient=stormDistance>SKY_AMBIENT_DISTANCE
-      ?dimension.spawnEntity(SKY_AMBIENT_ENTITY,pos)
-      :dimension.spawnEntity(DARK_SKY_ENTITY,pos,{spawnEvent:DARK_SKY_EVENT});
-  }catch(error){reportCaughtError("systems/skybox","ambient=stormDistance>SKY_AMBIENT_DISTANCE ?dimension.spawnEntity(SKY_AMBIENT_ENTITY,pos) :dimension.spawnEntity(DARK_SKY_ENTITY,pos,{spawnE at source line 300",error);return}
+    const entity=player.dimension.spawnEntity(DARK_SKY_ENTITY,{x:location.x,y:location.y+10,z:location.z},{spawnEvent:DARK_SKY_EVENT});
+    trackedDarkSkies.set(entity.id,{entity,expiresTick:system.currentTick+AMBIENT_LIFETIME});
+  }catch(error){reportCaughtError("systems/skybox","spawn dark sky continuity entity",error)}
+};
 
-  deferTimeout("systems/skybox","gameplay",()=>{
-    if(!valid(ambient))return;
-    try{ambient.remove()}catch(error){reportCaughtError("systems/skybox","ambient.remove() at source line 304",error);try{ambient.triggerEvent("despawn")}catch(error){reportCaughtError("systems/skybox","ambient.triggerEvent(\"despawn\") at source line 304",error);}}
-  },AMBIENT_LIFETIME);
+const tickDarkSkyContinuity=():void=>{
+  cleanupDarkSkies();
+  for(const player of cache.players??[]){
+    if(!valid(player))continue;
+    const storm=getStormForPlayer(player);if(!storm)continue;
+    let location:Vector3;try{location=copy(player.location)}catch(error){reportCaughtError("systems/skybox","snapshot dark sky continuity location",error);continue}
+    const stormDistance=distance(location,storm.location),mode=resolveSkyboxMode(storm),enabled=getSkyboxEnabled(player),skybox=trackedSkyboxes.get(player.id);
+    const alpha=valid(skybox)?propertyNumber(skybox,"decayed:alpha",targetAlpha(stormDistance)):targetAlpha(stormDistance);
+    pulseDarkSky(player,mode,alpha,stormDistance,enabled);
+  }
 };
 
 const applyFog=(player:Player,fogId:string|undefined):void=>{
@@ -351,8 +360,7 @@ const updatePlayer=(player:Player,night:boolean):void=>{
     return;
   }
 
-  const synced=syncSkybox(player,resolvedMode,stormDistance,skyboxEnabled);
-  pulseAmbientSky(player,resolvedMode,synced.alpha,stormDistance,skyboxEnabled);
+  syncSkybox(player,resolvedMode,stormDistance,skyboxEnabled);
   applyFog(player,getStormFogEnabled(player)?resolveFogId(storm,stormDistance,night,resolvedMode):undefined);
 };
 
@@ -422,3 +430,4 @@ scheduleInterval("systems/skybox","visual",()=>{
   for(const id of [...trackedSkyboxes.keys()])if(!alive.has(id))trackedSkyboxes.delete(id);
 },UPDATE_INTERVAL);
 scheduleVisualContinuity("systems/skybox/continuity",tickSkyboxVisualContinuity,UPDATE_INTERVAL,-100);
+scheduleVisualContinuity("systems/skybox/dark-sky",tickDarkSkyContinuity,UPDATE_INTERVAL,-110);

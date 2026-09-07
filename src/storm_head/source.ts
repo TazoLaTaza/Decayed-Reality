@@ -7,7 +7,7 @@ import type { StormGroup } from "./config.js";
 import { directionFromRotation, distSq, lookRotation, normalize, rotationFromDirection, wrap180 } from "./math.js";
 
 export type BeamSourceKind="storm"|"commanded";
-export type BeamSourceData={entity:Entity;kind:BeamSourceKind;origin:Vector3;direction:Vector3;maxDistance:number;radius:number;endRadius:number};
+export type BeamSourceData={entity:Entity;kind:BeamSourceKind;origin:Vector3;direction:Vector3;maxDistance:number;length:number;radius:number;endRadius:number};
 
 const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch(error){reportCaughtError("storm_head/source","return !!e?.isValid at source line 11",error);return false}};
 export const hasTag=(e:Entity|undefined|null,tag:string):boolean=>{try{return !!e?.hasTag(tag)}catch(error){reportCaughtError("storm_head/source","return !!e?.hasTag(tag) at source line 12",error);return false}};
@@ -55,7 +55,8 @@ export const isBeamSource=(entity:Entity):boolean=>{
   return false;
 };
 
-export const makeBeamSource=(entity:Entity):BeamSourceData|undefined=>{if(!isBeamSource(entity))return undefined;const kind:BeamSourceKind=entity.typeId==="decayed:commanded_wither"?"commanded":"storm";return{entity,kind,origin:beamOrigin(entity),direction:beamDirection(entity),maxDistance:kind==="commanded"?BEAM_CFG.commandedMaxDistance:BEAM_CFG.stormMaxDistance,radius:kind==="commanded"?BEAM_CFG.commandedRadius:BEAM_CFG.stormRadius,endRadius:kind==="commanded"?BEAM_CFG.commandedEndRadius:BEAM_CFG.stormEndRadius}};
+const beamLength=(entity:Entity,kind:BeamSourceKind,maxDistance:number):number=>{if(kind==="commanded")return maxDistance;try{const value=Number(entity.getProperty("decayed:beam_distance" as never));return Number.isFinite(value)?Math.max(3,Math.min(maxDistance,value)):maxDistance}catch(error){reportCaughtError("storm_head/source","read beam visual distance",error);return maxDistance}};
+export const makeBeamSource=(entity:Entity):BeamSourceData|undefined=>{if(!isBeamSource(entity))return undefined;const kind:BeamSourceKind=entity.typeId==="decayed:commanded_wither"?"commanded":"storm",maxDistance=kind==="commanded"?BEAM_CFG.commandedMaxDistance:BEAM_CFG.stormMaxDistance;return{entity,kind,origin:beamOrigin(entity),direction:beamDirection(entity),maxDistance,length:beamLength(entity,kind,maxDistance),radius:kind==="commanded"?BEAM_CFG.commandedRadius:BEAM_CFG.stormRadius,endRadius:kind==="commanded"?BEAM_CFG.commandedEndRadius:BEAM_CFG.stormEndRadius}};
 export const collectBeamSources=():BeamSourceData[]=>{const out:BeamSourceData[]=[],seen=new Set<string>();const add=(entity:Entity|undefined|null):void=>{if(!entity||seen.has(entity.id))return;const data=makeBeamSource(entity);if(!data)return;seen.add(entity.id);out.push(data)};for(const entity of cache.stormHeads??[])add(entity);for(const entity of cache.stormHeadDragons??[])add(entity);for(const entity of cache.commandedWithers??[])add(entity);return out};
 
 export const targetPoint=(entity:Entity):Vector3=>{if(entity.typeId==="minecraft:ender_dragon")return entity.location;try{const fn=(entity as unknown as {getHeadLocation?:()=>Vector3}).getHeadLocation;if(typeof fn==="function")return fn.call(entity)}catch(error){reportCaughtError("storm_head/source","const fn=(entity as unknown as {getHeadLocation?:()=>Vector3}).getHeadLocation;if(typeof fn===\"function\")return fn.call(entity) at source line 56",error);}return entity.location};
