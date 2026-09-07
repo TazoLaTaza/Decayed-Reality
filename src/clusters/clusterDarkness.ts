@@ -8,6 +8,8 @@ import { CLUSTER_RUNTIME_CONFIG } from "./clusterConfig.js";
 import { getClusterMembers, getClusterPullOwner, isClusterPullable, resolveClusterLeader } from "./clusterData.js";
 import { validEntity } from "./clusterUtils.js";
 import { getBeamLoc, isSkin10Dragon } from "../beam_functions/beam_loc.js";
+import { BEAM_CFG } from "../storm_head/config.js";
+import { beamLocks } from "../storm_head/state.js";
 
 type DarknessPointConfig={offset:Vector3;scaleXZ:number;scaleY:number;compensation:number};
 type DarknessConfig={distance:number;maxFrame:number;updateInterval:number;epsilon:number;smoothing:number;body:[DarknessPointConfig,DarknessPointConfig];commanded:DarknessPointConfig;head:DarknessPointConfig;beam:DarknessPointConfig};
@@ -94,33 +96,36 @@ const buildPoint=(entity:Entity,config:DarknessPointConfig,override?:Vector3):Da
   compensation:config.compensation
 });
 
-const collectSources=(config:DarknessConfig):{vortex:Source[];beam:Source[];byId:Map<string,Source>}=>{
-  const vortex:Source[]=[],beam:Source[]=[],byId=new Map<string,Source>(),seen=new Set<string>();
-  const add=(target:Source[],source:Source):void=>{
+type SourceMode="vortex"|"beam";
+const sourceKey=(mode:SourceMode,id:string):string=>`${mode}:${id}`;
+const collectSources=(config:DarknessConfig):{vortex:Source[];beam:Source[];byOwner:Map<string,Source>}=>{
+  const vortex:Source[]=[],beam:Source[]=[],byOwner=new Map<string,Source>(),seen=new Set<string>();
+  const add=(target:Source[],mode:SourceMode,source:Source):void=>{
     const key=`${source.kind}:${source.entity.id}`;
     if(seen.has(key)||!validEntity(source.entity))return;
     seen.add(key);target.push(source);
-    if(!byId.has(source.entity.id))byId.set(source.entity.id,source);
+    const owner=sourceKey(mode,source.entity.id);
+    if(!byOwner.has(owner))byOwner.set(owner,source);
   };
 
   for(const entity of cache.vortexSources??[]){
     if(!validEntity(entity))continue;
-    if(entity.typeId==="decayed:commanded_wither")add(vortex,{entity,kind:"commanded",points:[buildPoint(entity,config.commanded)]});
-    else add(vortex,{entity,kind:"body",points:[buildPoint(entity,config.body[0]),buildPoint(entity,config.body[1])]});
+    if(entity.typeId==="decayed:commanded_wither")add(vortex,"vortex",{entity,kind:"commanded",points:[buildPoint(entity,config.commanded)]});
+    else add(vortex,"vortex",{entity,kind:"body",points:[buildPoint(entity,config.body[0]),buildPoint(entity,config.body[1])]});
   }
 
-  for(const entity of cache.stormHeads??[])if(validEntity(entity))add(vortex,{entity,kind:"head",points:[buildPoint(entity,config.head)]});
-  for(const entity of cache.dragons??[])if(validEntity(entity)&&isSkin10Dragon(entity))add(vortex,{entity,kind:"head",points:[buildPoint(entity,config.head)]});
+  for(const entity of cache.stormHeads??[])if(validEntity(entity))add(vortex,"vortex",{entity,kind:"head",points:[buildPoint(entity,config.head)]});
+  for(const entity of cache.dragons??[])if(validEntity(entity)&&isSkin10Dragon(entity))add(vortex,"vortex",{entity,kind:"head",points:[buildPoint(entity,config.head)]});
 
   for(const entity of cache.beamSources??[]){
     if(!validEntity(entity))continue;
     let location:Vector3;
     try{location=getBeamLoc(entity)}catch(error){reportCaughtError("clusters/clusterDarkness","location=getBeamLoc(entity) at source line 114",error);location=entity.location}
     const source:Source={entity,kind:"beam",points:[buildPoint(entity,config.beam,location)]};
-    add(beam,source);
+    add(beam,"beam",source);
   }
 
-  return{vortex,beam,byId};
+  return{vortex,beam,byOwner};
 };
 
 /** Ellipsoid distance where 1 is the edge of the darkening volume. */
@@ -165,6 +170,22 @@ const groupDarknessFor=(leader:Entity,source:Source|undefined,config:DarknessCon
   }
   return value;
 };
+
+/** Maps one beam capture from its initial axial distance to the body handoff point. */
+export const beamDarknessProgress=(initialBeamT:number,beamT:number,handoffDistance=BEAM_CFG.clusterHandoffDistance):number=>{
+  if(!Number.isFinite(initialBeamT)||!Number.isFinite(beamT)||!Number.isFinite(handoffDistance))return 0;
+  const start=Math.max(0,initialBeamT),handoff=Math.max(0,handoffDistance);
+  if(start<=handoff+0.001)return 1;
+  const current=Math.min(start,Math.max(handoff,beamT));
+  return Math.min(1,Math.max(0,(start-current)/(start-handoff)));
+};
+
+const beamDarknessFor=(leader:Entity,source:Source|undefined,config:DarknessConfig):number|undefined=>{
+  if(!source)return undefined;
+  const lock=beamLocks.get(leader.id);
+  if(!lock||!validEntity(lock.entity)||!validEntity(lock.source)||lock.entity.id!==leader.id||lock.source.id!==source.entity.id)return undefined;
+  return beamDarknessProgress(lock.initialBeamT,lock.beamT)*config.maxFrame;
+};
 const currentDarkness=(entity:Entity):number=>{
   const cached=values.get(entity.id);if(cached!==undefined)return cached;
   try{const value=Number(entity.getProperty(PROPERTY as never));return Number.isFinite(value)?Math.min(39,Math.max(0,value)):0}catch{return 0}
@@ -175,7 +196,7 @@ const tickDarkness=():void=>{
   if(tick<nextUpdate)return;
   nextUpdate=tick+config.updateInterval;
 
-  const {vortex,beam,byId}=collectSources(config),seen=new Set<string>(),clusters=cache.clusterEntities??[];
+  const {vortex,beam,byOwner}=collectSources(config),seen=new Set<string>(),clusters=cache.clusterEntities??[];
   if(!clusters.length){darknessCursor=0;values.clear();return}
   const start=darknessCursor%clusters.length;let scanned=0;
   while(scanned<clusters.length&&seen.size<CLUSTER_RUNTIME_CONFIG.darknessLeadersPerTick){
@@ -183,11 +204,11 @@ const tickDarkness=():void=>{
     if(!validEntity(candidate))continue;
     const leader=resolveClusterLeader(candidate);if(!leader||seen.has(leader.id))continue;seen.add(leader.id);
     const pullable=isClusterPullable(leader),owner=pullable?getClusterPullOwner(leader):{mode:"vortex" as const,sourceId:undefined};
-    const pool=owner.mode==="beam"?beam:vortex,linked=owner.sourceId?byId.get(owner.sourceId):undefined;
-    const compatible=linked&&(owner.mode==="beam"?linked.kind==="beam":linked.kind!=="beam")?linked:undefined;
-    const source=pullable?(compatible?.entity.dimension.id===leader.dimension.id?compatible:nearest(leader,pool,config)):undefined;
-    const target=groupDarknessFor(leader,source,config),previous=currentDarkness(leader);
-    const value=target>=config.maxFrame-0.01?config.maxFrame:Math.min(config.maxFrame,Math.max(0,previous+(target-previous)*config.smoothing));
+    const pool=owner.mode==="beam"?beam:vortex,linked=owner.sourceId?byOwner.get(sourceKey(owner.mode,owner.sourceId)):undefined;
+    const source=pullable?(linked?.entity.dimension.id===leader.dimension.id?linked:nearest(leader,pool,config)):undefined;
+    const liveBeamTarget=owner.mode==="beam"?beamDarknessFor(leader,source,config):undefined;
+    const target=liveBeamTarget??groupDarknessFor(leader,source,config),previous=currentDarkness(leader);
+    const value=liveBeamTarget!==undefined?target:target>=config.maxFrame-0.01?config.maxFrame:Math.min(config.maxFrame,Math.max(0,previous+(target-previous)*config.smoothing));
     for(const {entity} of getClusterMembers(leader)){
       if(!validEntity(entity))continue;
       const memberPrevious=currentDarkness(entity);if(Math.abs(memberPrevious-value)<config.epsilon)continue;

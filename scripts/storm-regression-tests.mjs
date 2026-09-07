@@ -30,17 +30,18 @@ const mocks={
       clearVelocity(){this.velocity={x:0,y:0,z:0}} applyImpulse(v){this.impulses++;for(const axis of ['x','y','z'])this.velocity[axis]+=v[axis]}
       remove(){this.isValid=false} runCommand(){return {successCount:1}} triggerEvent(){}
     }
-    export class Player extends Entity{getGameMode(){return GameMode.Survival}inputInfo={getMovementVector:()=>({x:0,y:0})};onScreenDisplay={setActionBar(){}}}
+    export class Player extends Entity{getGameMode(){return GameMode.Survival}inputInfo={getMovementVector:()=>({x:0,y:0})};titles=[];onScreenDisplay={setActionBar:t=>{this.actionBar=t},setTitle:t=>this.titles.push(t)}}
   `,
   "core/diagnostics.js":`import {errors} from '@minecraft/server';export const reportCaughtError=(...args)=>errors.push(args);export const logDiagnostic=(...args)=>errors.push(args);`,
   "clusters/cache.js":`export {cache} from '@minecraft/server';`,
   "customComponents/config.js":`export const Config={get:(key,fallback)=>fallback};`,
   "systems/stormDistraction.js":`export const getStormDistractionFocus=()=>undefined;`,
   "systems/stormHuntEligibility.js":`export const isStormHuntEligible=()=>true;`,
-  "procedural/index.js":`export const addProceduralGrowth=()=>0,resetProceduralGrowth=()=>{};`,
+  "procedural/index.js":`export const addProceduralGrowth=()=>0,resetProceduralGrowth=()=>{};export const getProceduralState=e=>({level:Number(e.getDynamicProperty('decayed:procedural_level'))||0});`,
   "clusters/clusterData.js":`
     import {owners,children,system} from '@minecraft/server';
     export const resolveClusterLeader=e=>e.isValid?e:undefined,isClusterPullable=e=>e.getProperty('decayed:pullable')===true;
+    export const getClusterPullOwner=e=>{const owner=owners.get(e.id);return owner?{mode:owner.mode,sourceId:owner.id}:{mode:'vortex',sourceId:undefined}};
     export const getClusterMembers=e=>[{entity:e,offset:{x:0,y:0,z:0}},...(children.get(e.id)??[])];
     export const setClusterPullOwner=(e,mode,id)=>{owners.set(e.id,{mode,id});e.setDynamicProperty('decayed:cluster_pull_mode',mode);e.setDynamicProperty('decayed:cluster_source_id',id)};
     export const markClusterActivated=e=>{e.setProperty('decayed:pullable',true);e.lastPull=system.currentTick};
@@ -56,7 +57,7 @@ const mocks={
     export const createClusterFromBlock=b=>{const e=new Entity('spawn:'+spawned.length,'decayed:cluster',b.location);e.dimension=b.dimension;spawned.push({entity:e,typeId:b.typeId,point:{...b.location}});b.typeId='minecraft:air';b.isAir=true;return e};
   `
 };
-const modules=["core/Scheduler","core/world","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","systems/stormHuntFlight","clusters/clusterPull","clusters/clusterConfig","clusters/clusterShape","ticking/WitherStormTick_evolution"];
+const modules=["core/Scheduler","core/world","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","systems/stormHuntFlight","clusters/clusterPull","clusters/clusterDarkness","clusters/clusterConfig","clusters/clusterShape","ticking/WitherStormTick_evolution"];
 const bundle=await build({stdin:{contents:modules.map(p=>`export * from './src/${p}.ts';`).join('\n')+`\nexport * from '@minecraft/server';`,resolveDir:resolve('.')},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"bedrock-test-host",setup(b){
   b.onResolve({filter:/.*/},args=>{const path=resolve(args.resolveDir,args.path).replaceAll('\\','/'),key=Object.keys(mocks).find(k=>args.path===k||path.endsWith('/'+k));return key?{path:key,namespace:"mock"}:undefined});
   b.onLoad({filter:/.*/,namespace:"mock"},args=>({contents:mocks[args.path],loader:"js"}));
@@ -84,6 +85,38 @@ const setup=()=>{
 };
 const putEntity=(dim,id='cluster',type='decayed:cluster',p={x:0,y:83,z:100})=>{const e=new api.Entity(id,type,p);e.dimension=dim;return e};
 const near=(a,b,tolerance=1e-8)=>assert.ok(Math.abs(a-b)<=tolerance,`${a} != ${b}`);
+
+await test('beam darkness spans the full range from each capture point to handoff',()=>{
+  for(const start of [10,60,160]){
+    near(api.beamDarknessProgress(start,start,3),0);
+    near(api.beamDarknessProgress(start,(start+3)/2,3),.5);
+    near(api.beamDarknessProgress(start,3,3),1);
+  }
+  near(api.beamDarknessProgress(2,2,3),1);
+  near(api.beamDarknessProgress(Number.NaN,10,3),0);
+});
+
+await test('survival player beam locks show and clear the tractor beam screen overlay',()=>{
+  const {head,dim}=setup(),player=new api.Player('overlay-player','minecraft:player',{x:0,y:83,z:30});player.dimension=dim;
+  assert.ok(api.captureBeamLock(player,head));
+  assert.equal(player.titles.at(-1),'§o§u§t§l§i§n§e');
+  assert.equal(player.getProperty('decayed:is_on_beam'),true);
+  api.system.currentTick+=31;api.releaseBeamLock(player,false);
+  assert.equal(player.titles.at(-1),'§o§u§t§l§i§n§e§n§e§d');
+  assert.equal(player.getProperty('decayed:is_on_beam'),false);
+});
+
+await test('manual procedural growth and natural evolution resolve through one active property',()=>{
+  const {storm}=setup();storm.components['minecraft:variant']={value:12};storm.setProperty('decayed:storm_cycles','destroyer');storm.setProperty('decayed:storm_phases','phase5_5');
+  storm.setDynamicProperty('decayed:procedural_level',8);api.sbSet(storm,'ws_dg',12304);api.syncProceduralEvolutionState(storm);
+  assert.equal(storm.getProperty('decayed:proc_active'),true);assert.equal(api.sbGet(storm,'ws_pe'),1);
+  storm.setDynamicProperty('decayed:procedural_level',0);api.sbSet(storm,'ws_dg',13999);api.syncProceduralEvolutionState(storm);
+  assert.equal(storm.getProperty('decayed:proc_active'),false);assert.equal(api.sbGet(storm,'ws_pe'),0);
+  api.sbSet(storm,'ws_dg',14000);api.syncProceduralEvolutionState(storm);
+  assert.equal(storm.getProperty('decayed:proc_active'),true);assert.equal(api.sbGet(storm,'ws_pe'),1);
+  storm.components['minecraft:variant']={value:11};storm.setProperty('decayed:storm_phases','phase5_4');storm.setDynamicProperty('decayed:procedural_level',8);api.syncProceduralEvolutionState(storm);
+  assert.equal(storm.getProperty('decayed:proc_active'),false);
+});
 
 await test('more than 2048 tasks register, preserve offsets, cancel without leaking',()=>{
   const before=api.getSchedulerDiagnostics().length,disposers=[];let runs=0;

@@ -4,7 +4,7 @@ import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData.js";
 import { isActiveMainStorm } from "../clusters/clusterUtils.js";
-import { addProceduralGrowth, resetProceduralGrowth } from "../procedural/index.js";
+import { addProceduralGrowth, getProceduralState, resetProceduralGrowth } from "../procedural/index.js";
 import { sbGet, sbSet } from "./WitherStormTick_utils.js";
 import { getTickingConfig } from "./TickingConfig.js";
 
@@ -64,12 +64,13 @@ export const syncProceduralEvolutionState=(storm:Entity):void=>{
   if(!valid(storm))return;
   const currentSkin=skin(storm),currentVariant=variant(storm);
   syncProceduralForm(storm,currentSkin);
-  const mode=proceduralPhase(storm,currentSkin,currentVariant),active=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
-  if(!mode){setProperty(storm,"decayed:proc_active",false);if(active)fire(storm,"decayed:procedural_evolve_off");return}
-  const growth=mode==="destroyer"?sbGet(storm,O_DG):sbGet(storm,O_VG),shouldBeActive=growth>=PROCEDURAL_UNLOCK[mode];
+  const mode=proceduralPhase(storm,currentSkin,currentVariant),eventActive=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
+  if(!mode){setProperty(storm,"decayed:proc_active",false);if(eventActive)fire(storm,"decayed:procedural_evolve_off");return}
+  const naturalGrowth=mode==="destroyer"?sbGet(storm,O_DG):sbGet(storm,O_VG),manualGrowth=getProceduralState(storm).level;
+  const shouldBeActive=naturalGrowth>=PROCEDURAL_UNLOCK[mode]||manualGrowth>0;
   setProperty(storm,"decayed:proc_active",shouldBeActive);
-  if(shouldBeActive&&!active)fire(storm,"decayed:procedural_evolve_on");
-  else if(!shouldBeActive&&active)fire(storm,"decayed:procedural_evolve_off");
+  if(shouldBeActive&&!eventActive)fire(storm,"decayed:procedural_evolve_on");
+  else if(!shouldBeActive&&eventActive)fire(storm,"decayed:procedural_evolve_off");
 };
 
 const snapOnVariantChange=(storm:Entity):void=>{

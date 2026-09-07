@@ -143,12 +143,14 @@ const addScale=(storm:Entity,points:number):void=>{
 
 const tierFor=(level:number,base:number):number=>level<=0?0:Math.max(0,Math.floor(Math.log2(1+level/base)));
 const pressureFor=(level:number,base:number):number=>level<=0?0:Math.log2(1+level/base);
-const runtimeActive=(storm:Entity):boolean=>isActiveMainStorm(storm)&&hasTag(storm,"infinite_growth");
+const runtimeActive=(storm:Entity):boolean=>{
+  if(!isActiveMainStorm(storm))return false;
+  try{return storm.getProperty("decayed:proc_active")===true}catch(error){reportCaughtError("procedural/ProceduralManager","read decayed:proc_active",error);return false}
+};
 
 export const getProceduralState=(storm:Entity):ProceduralState=>{
   const cfg=getProceduralConfig(),level=readLevel(storm);
-  let propertyActive=false;try{propertyActive=storm.getProperty("decayed:proc_active")===true}catch(error){reportCaughtError("procedural/ProceduralManager","propertyActive=storm.getProperty(\"decayed:proc_active\")===true at source line 149",error);}
-  return{level,tier:tierFor(level,cfg.tierBase),pressure:pressureFor(level,cfg.tierBase),scaleX:safeProperty(storm,"decayed:proc_scale_x"),scaleY:safeProperty(storm,"decayed:proc_scale_y"),scaleZ:safeProperty(storm,"decayed:proc_scale_z"),active:runtimeActive(storm)&&propertyActive};
+  return{level,tier:tierFor(level,cfg.tierBase),pressure:pressureFor(level,cfg.tierBase),scaleX:safeProperty(storm,"decayed:proc_scale_x"),scaleY:safeProperty(storm,"decayed:proc_scale_y"),scaleZ:safeProperty(storm,"decayed:proc_scale_z"),active:runtimeActive(storm)};
 };
 
 const emitLevel=(storm:Entity,previousLevel:number,previousTier:number):void=>{
@@ -170,7 +172,6 @@ export const addProceduralGrowth=(storm:Entity,points=1,bypassTag=false):number=
   const next=Math.min(Number.MAX_SAFE_INTEGER,before.level+amount);
   addScale(storm,amount);
   writeLevel(storm,next);
-  if(bypassTag||hasTag(storm,"infinite_growth"))setProperty(storm,"decayed:proc_active",true);
   emitLevel(storm,before.level,before.tier);
   return next;
 };
@@ -305,7 +306,7 @@ const tell=(player:Player,text:string):void=>{try{player.sendMessage(text)}catch
 const executeCommand=(player:Player,command:ProceduralCommand):void=>{
   const storm=findStormNear(player);
   if(!storm){tell(player,"§cNo Wither Storm found nearby.");return}
-  if(command.mode==="start"){setProperty(storm,"decayed:proc_active",hasTag(storm,"infinite_growth"));if(readLevel(storm)===0)addProceduralGrowth(storm,1,true);tell(player,hasTag(storm,"infinite_growth")?"§aProcedural growth started.":"§eProcedural level prepared, but the current Storm phase is not procedural-enabled.");return}
+  if(command.mode==="start"){if(readLevel(storm)===0)addProceduralGrowth(storm,1,true);tell(player,"§aProcedural growth prepared. Visuals activate in Phase 5.5 or Devour Phase 7.");return}
   if(command.mode==="reset"){resetProceduralGrowth(storm);tell(player,"§aProcedural growth reset.");return}
   if(command.mode==="set"){const level=setProceduralGrowth(storm,command.amount,true);tell(player,`§aProcedural level set to ${level}.`);return}
   if(command.mode==="status"){const state=getProceduralState(storm);tell(player,`§bProcedural level ${state.level} | tier ${state.tier} | pressure ${state.pressure.toFixed(2)} | active ${state.active?"yes":"no"}`);return}
