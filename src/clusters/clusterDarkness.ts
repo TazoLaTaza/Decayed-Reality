@@ -12,7 +12,8 @@ import { BEAM_CFG } from "../storm_head/config.js";
 import { beamLocks } from "../storm_head/state.js";
 
 type DarknessPointConfig={offset:Vector3;scaleXZ:number;scaleY:number;compensation:number};
-type DarknessConfig={distance:number;maxFrame:number;updateInterval:number;epsilon:number;smoothing:number;body:[DarknessPointConfig,DarknessPointConfig];commanded:DarknessPointConfig;head:DarknessPointConfig;beam:DarknessPointConfig};
+type BeamDarknessConfig={distance:number;maxStep:number};
+type DarknessConfig={distance:number;maxFrame:number;updateInterval:number;epsilon:number;smoothing:number;beamTravel:BeamDarknessConfig;body:[DarknessPointConfig,DarknessPointConfig];commanded:DarknessPointConfig;head:DarknessPointConfig;beam:DarknessPointConfig};
 type DarknessPoint={location:Vector3;scaleXZ:number;scaleY:number;compensation:number};
 type Source={entity:Entity;kind:"body"|"commanded"|"head"|"beam";points:DarknessPoint[]};
 
@@ -29,6 +30,7 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
   updateInterval:1,
   epsilon:0.05,
   smoothing:0.16,
+  beamTravel:{distance:96,maxStep:0.65},
   body:[
     {offset:{x:0,y:22,z:0},scaleXZ:3.2,scaleY:2.68,compensation:24},
     {offset:{x:0,y:-4,z:0},scaleXZ:2.85,scaleY:3.55,compensation:24}
@@ -38,7 +40,7 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
   beam:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:1,compensation:14}
 };
 
-const values=new Map<string,number>();
+const values=new Map<string,number>(),beamTransitions=new Set<string>();
 let started=false,nextUpdate=0,nextConfigRefresh=0,cleanupTick=0,darknessCursor=0,cachedConfig=CLUSTER_DARKNESS_DEFAULTS;
 
 const numberValue=(key:string,fallback:number,min:number,max:number):number=>{
@@ -67,6 +69,10 @@ export const getClusterDarknessConfig=():DarknessConfig=>{
     updateInterval:Math.floor(numberValue("update_interval",CLUSTER_DARKNESS_DEFAULTS.updateInterval,1,40)),
     epsilon:numberValue("epsilon",CLUSTER_DARKNESS_DEFAULTS.epsilon,0,4),
     smoothing:numberValue("smoothing",CLUSTER_DARKNESS_DEFAULTS.smoothing,0.01,1),
+    beamTravel:{
+      distance:numberValue("beam.travel_distance",CLUSTER_DARKNESS_DEFAULTS.beamTravel.distance,4,BEAM_CFG.stormMaxDistance),
+      maxStep:numberValue("beam.max_step",CLUSTER_DARKNESS_DEFAULTS.beamTravel.maxStep,0.05,4)
+    },
     body:[
       pointConfig("body.point1",CLUSTER_DARKNESS_DEFAULTS.body[0]),
       pointConfig("body.point2",CLUSTER_DARKNESS_DEFAULTS.body[1])
@@ -171,20 +177,26 @@ const groupDarknessFor=(leader:Entity,source:Source|undefined,config:DarknessCon
   return value;
 };
 
-/** Maps one beam capture from its initial axial distance to the body handoff point. */
-export const beamDarknessProgress=(initialBeamT:number,beamT:number,handoffDistance=BEAM_CFG.clusterHandoffDistance):number=>{
-  if(!Number.isFinite(initialBeamT)||!Number.isFinite(beamT)||!Number.isFinite(handoffDistance))return 0;
-  const start=Math.max(0,initialBeamT),handoff=Math.max(0,handoffDistance);
-  if(start<=handoff+0.001)return 1;
-  const current=Math.min(start,Math.max(handoff,beamT));
-  return Math.min(1,Math.max(0,(start-current)/(start-handoff)));
+/** Maps beam travel through a fixed darkening zone measured outward from the beam origin. */
+export const beamDarknessProgress=(beamT:number,darkeningDistance=CLUSTER_DARKNESS_DEFAULTS.beamTravel.distance,handoffDistance=BEAM_CFG.clusterHandoffDistance):number=>{
+  if(!Number.isFinite(beamT)||!Number.isFinite(darkeningDistance)||!Number.isFinite(handoffDistance))return 0;
+  const handoff=Math.max(0,handoffDistance),start=Math.max(handoff+0.001,darkeningDistance),current=Math.max(handoff,beamT);
+  if(current>=start)return 0;
+  if(current<=handoff)return 1;
+  const linear=Math.min(1,Math.max(0,(start-current)/(start-handoff)));
+  return linear*linear*(3-2*linear);
 };
 
-const beamDarknessFor=(leader:Entity,source:Source|undefined,config:DarknessConfig):number|undefined=>{
-  if(!source)return undefined;
+export const limitBeamDarkness=(previous:number,target:number,maxStep=CLUSTER_DARKNESS_DEFAULTS.beamTravel.maxStep):number=>{
+  if(!Number.isFinite(previous)||!Number.isFinite(target)||!Number.isFinite(maxStep))return Number.isFinite(previous)?previous:0;
+  const current=Math.max(0,previous),wanted=Math.max(current,target);
+  return Math.min(wanted,current+Math.max(0,maxStep));
+};
+
+const beamDarknessFor=(leader:Entity,sourceId:string|undefined,config:DarknessConfig):number|undefined=>{
   const lock=beamLocks.get(leader.id);
-  if(!lock||!validEntity(lock.entity)||!validEntity(lock.source)||lock.entity.id!==leader.id||lock.source.id!==source.entity.id)return undefined;
-  return beamDarknessProgress(lock.initialBeamT,lock.beamT)*config.maxFrame;
+  if(!lock||!validEntity(lock.entity)||!validEntity(lock.source)||lock.entity.id!==leader.id||(sourceId!==undefined&&lock.source.id!==sourceId))return undefined;
+  return beamDarknessProgress(lock.beamT,config.beamTravel.distance)*config.maxFrame;
 };
 const currentDarkness=(entity:Entity):number=>{
   const cached=values.get(entity.id);if(cached!==undefined)return cached;
@@ -197,18 +209,20 @@ const tickDarkness=():void=>{
   nextUpdate=tick+config.updateInterval;
 
   const {vortex,beam,byOwner}=collectSources(config),seen=new Set<string>(),clusters=cache.clusterEntities??[];
-  if(!clusters.length){darknessCursor=0;values.clear();return}
+  if(!clusters.length){darknessCursor=0;values.clear();beamTransitions.clear();return}
   const start=darknessCursor%clusters.length;let scanned=0;
   while(scanned<clusters.length&&seen.size<CLUSTER_RUNTIME_CONFIG.darknessLeadersPerTick){
     const candidate=clusters[(start+scanned)%clusters.length];scanned++;
     if(!validEntity(candidate))continue;
     const leader=resolveClusterLeader(candidate);if(!leader||seen.has(leader.id))continue;seen.add(leader.id);
-    const pullable=isClusterPullable(leader),owner=pullable?getClusterPullOwner(leader):{mode:"vortex" as const,sourceId:undefined};
+    const lock=beamLocks.get(leader.id),pullable=isClusterPullable(leader),owner=lock&&validEntity(lock.source)?{mode:"beam" as const,sourceId:lock.source.id}:pullable?getClusterPullOwner(leader):{mode:"vortex" as const,sourceId:undefined};
     const pool=owner.mode==="beam"?beam:vortex,linked=owner.sourceId?byOwner.get(sourceKey(owner.mode,owner.sourceId)):undefined;
-    const source=pullable?(linked?.entity.dimension.id===leader.dimension.id?linked:nearest(leader,pool,config)):undefined;
-    const liveBeamTarget=owner.mode==="beam"?beamDarknessFor(leader,source,config):undefined;
-    const target=liveBeamTarget??groupDarknessFor(leader,source,config),previous=currentDarkness(leader);
-    const value=liveBeamTarget!==undefined?target:target>=config.maxFrame-0.01?config.maxFrame:Math.min(config.maxFrame,Math.max(0,previous+(target-previous)*config.smoothing));
+    const source=pullable||owner.mode==="beam"?(linked?.entity.dimension.id===leader.dimension.id?linked:nearest(leader,pool,config)):undefined;
+    const liveBeamTarget=owner.mode==="beam"?beamDarknessFor(leader,owner.sourceId,config):undefined;
+    if(liveBeamTarget!==undefined)beamTransitions.add(leader.id);
+    const target=liveBeamTarget??groupDarknessFor(leader,source,config),previous=currentDarkness(leader),beamLimited=liveBeamTarget!==undefined||beamTransitions.has(leader.id);
+    const value=beamLimited?limitBeamDarkness(previous,target,config.beamTravel.maxStep):target>=config.maxFrame-0.01?config.maxFrame:Math.min(config.maxFrame,Math.max(0,previous+(target-previous)*config.smoothing));
+    if(liveBeamTarget===undefined&&beamTransitions.has(leader.id)&&value>=target-config.epsilon)beamTransitions.delete(leader.id);
     for(const {entity} of getClusterMembers(leader)){
       if(!validEntity(entity))continue;
       const memberPrevious=currentDarkness(entity);if(Math.abs(memberPrevious-value)<config.epsilon)continue;
@@ -216,7 +230,7 @@ const tickDarkness=():void=>{
     }
   }
   darknessCursor=(start+scanned)%clusters.length;
-  if(tick-cleanupTick>=400){cleanupTick=tick;const alive=new Set(clusters.filter(validEntity).map(entity=>entity.id));for(const id of values.keys())if(!alive.has(id))values.delete(id);if(values.size>4096)values.clear()}
+  if(tick-cleanupTick>=400){cleanupTick=tick;const alive=new Set(clusters.filter(validEntity).map(entity=>entity.id));for(const id of values.keys())if(!alive.has(id))values.delete(id);for(const id of beamTransitions)if(!alive.has(id))beamTransitions.delete(id);if(values.size>4096){values.clear();beamTransitions.clear()}}
 };
 
 /** Starts the cached cluster-darkness updater once. */

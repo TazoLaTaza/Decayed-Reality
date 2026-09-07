@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 const mocks={
   "@minecraft/server":`
     export const native=new Map(),errors=[],spawned=[],owners=new Map(),children=new Map();
-    export const cache={dragons:[],stormHeads:[],stormHeadDragons:[],mainStormDragons:[],commandedWithers:[],vortexSources:[],clusterEntities:[],clusterLikeEntities:[],shakingClusters:[],stormDragonDataById:new Map()};
+    export const cache={dragons:[],stormHeads:[],stormHeadDragons:[],mainStormDragons:[],commandedWithers:[],vortexSources:[],beamSources:[],clusterEntities:[],clusterLikeEntities:[],shakingClusters:[],stormDragonDataById:new Map()};
     let next=0;
     export const system={currentTick:0,runInterval:fn=>{const id=++next;native.set(id,fn);return id},clearRun:id=>native.delete(id)};
     export const scoreboardReads=[],scoreboardFailure={error:undefined},objectives=new Map();
@@ -86,14 +86,25 @@ const setup=()=>{
 const putEntity=(dim,id='cluster',type='decayed:cluster',p={x:0,y:83,z:100})=>{const e=new api.Entity(id,type,p);e.dimension=dim;return e};
 const near=(a,b,tolerance=1e-8)=>assert.ok(Math.abs(a-b)<=tolerance,`${a} != ${b}`);
 
-await test('beam darkness spans the full range from each capture point to handoff',()=>{
-  for(const start of [10,60,160]){
-    near(api.beamDarknessProgress(start,start,3),0);
-    near(api.beamDarknessProgress(start,(start+3)/2,3),.5);
-    near(api.beamDarknessProgress(start,3,3),1);
-  }
-  near(api.beamDarknessProgress(2,2,3),1);
-  near(api.beamDarknessProgress(Number.NaN,10,3),0);
+await test('beam darkness uses a fixed tractor-beam zone and a bounded visual step',()=>{
+  near(api.beamDarknessProgress(120,96,3),0);
+  near(api.beamDarknessProgress(96,96,3),0);
+  near(api.beamDarknessProgress(49.5,96,3),.5);
+  near(api.beamDarknessProgress(3,96,3),1);
+  near(api.beamDarknessProgress(0,96,3),1);
+  near(api.beamDarknessProgress(Number.NaN,96,3),0);
+  near(api.limitBeamDarkness(0,39,.65),.65);
+  near(api.limitBeamDarkness(12,39,.65),12.65);
+  near(api.limitBeamDarkness(12,5,.65),12);
+  let value=0;for(let i=0;i<10;i++)value=api.limitBeamDarkness(value,39,.65);near(value,6.5);
+});
+
+await test('beam-locked shaking clusters darken before pullable activation',()=>{
+  const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'dark-shaking','decayed:cluster',api.pointOnRay(source.origin,source.direction,50));
+  cluster.setProperty('decayed:pullable',false);cluster.addTag('beam_ground_cluster');api.cache.clusterEntities=[cluster];api.cache.beamSources=[head];
+  assert.ok(api.captureBeamLock(cluster,head));api.startClusterDarknessSystem();step(3);
+  assert.ok(Number(cluster.getProperty('decayed:stormdist')??0)>0,'beam lock failed to darken shaking cluster');
+  assert.equal(cluster.getProperty('decayed:pullable'),false);
 });
 
 await test('survival player beam locks show and clear the tractor beam screen overlay',()=>{
