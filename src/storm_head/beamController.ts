@@ -101,13 +101,16 @@ const bodyForBeam=(source:Entity):Entity|undefined=>{
   return best;
 };
 
-const applyPlayerPull=(player:Player,state:BeamLock,target:Vector3,sourceDelta:Vector3):boolean=>{
+const applyPlayerPull=(player:Player,state:BeamLock,source:BeamSourceData,sourceDelta:Vector3):boolean=>{
   if(!isSurvival(player))return false;
   const manual=playerOverride(player);state.manualTicks=manual?state.manualTicks+1:Math.max(0,state.manualTicks-1);feedbackPlayer(player,state);
   if(state.manualTicks>=BEAM_CFG.manualEscapeTicks)return false;
   let velocity:Vector3={x:0,y:0,z:0};try{velocity=player.getVelocity()}catch(error){reportCaughtError("storm_head/beamController","velocity=player.getVelocity() at source line 83",error);}
-  const error=sub(target,player.location),follow=sourceFollow(sourceDelta),limit=BEAM_CFG.playerMaxImpulse*(manual?BEAM_CFG.playerManualPullScale:1);
-  const impulse=clampMagnitude({x:error.x*BEAM_CFG.playerSpring-velocity.x*BEAM_CFG.playerDamping+follow.x,y:error.y*BEAM_CFG.playerSpring-velocity.y*BEAM_CFG.playerDamping+follow.y,z:error.z*BEAM_CFG.playerSpring-velocity.z*BEAM_CFG.playerDamping+follow.z},limit);
+  const location=player.location,t=clamp(closestRayT(location,source.origin,source.direction),0,source.maxDistance),axis=pointOnRay(source.origin,source.direction,t);
+  const axialVelocity=dot(velocity,source.direction),lateralVelocity=sub(velocity,mul(source.direction,axialVelocity)),lateralError=sub(axis,location);
+  const axialImpulse=clampMagnitude(mul(source.direction,-t*BEAM_CFG.playerSpring-axialVelocity*BEAM_CFG.playerDamping),BEAM_CFG.playerAxialMaxImpulse);
+  const lateralImpulse=clampMagnitude({x:lateralError.x*BEAM_CFG.playerLateralSpring-lateralVelocity.x*BEAM_CFG.playerLateralDamping,y:lateralError.y*BEAM_CFG.playerLateralSpring-lateralVelocity.y*BEAM_CFG.playerLateralDamping,z:lateralError.z*BEAM_CFG.playerLateralSpring-lateralVelocity.z*BEAM_CFG.playerLateralDamping},BEAM_CFG.playerLateralMaxImpulse);
+  const follow=sourceFollow(sourceDelta),limit=BEAM_CFG.playerMaxImpulse*(manual?BEAM_CFG.playerManualPullScale:1),impulse=clampMagnitude(add(add(axialImpulse,lateralImpulse),follow),limit);
   try{player.applyImpulse(impulse)}catch(error){reportCaughtError("storm_head/beamController","player.applyImpulse(impulse) at source line 86",error);}return true;
 };
 
@@ -182,7 +185,7 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
       if(!cluster&&dist(entity.location,state.lastLocation)>BEAM_CFG.teleportEscapeDistance){releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
       const sourceDelta=sub(source.origin,state.lastSource);if(mag(sourceDelta)>BEAM_CFG.sourceTeleportReleaseDistance){releaseLock(id);continue}
       let alive=true,handoff:Entity|undefined;
-      if(entity instanceof Player)alive=applyPlayerPull(entity,state,source.origin,sourceDelta);
+      if(entity instanceof Player)alive=applyPlayerPull(entity,state,source,sourceDelta);
       else if(entity.typeId==="decayed:cluster"){const result=applyClusterPull(entity,state,source);alive=result.active;handoff=result.handoff}
       else alive=applyEntityPull(entity,source.origin);
       if(handoff){releaseLock(id);if(valid(entity)){markClusterActivated(entity);setClusterPullOwner(entity,"vortex",handoff.id)}continue}

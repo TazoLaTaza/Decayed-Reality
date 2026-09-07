@@ -29,9 +29,10 @@ const spawnJobs=new Map<string,SpawnJob>();
 const beamContacts=new Map<string,BeamContact>();
 const beamVisuals=new Map<string,BeamVisualState>();
 const sweepStates=new Map<string,SweepState>();
+const generalBudgetCarry=new Map<string,number>();
 const CAPTURES_PER_TICK=4,MISS_RETRY_TICKS=12,DIAG_WINDOW_TICKS=200,STALE_JOB_TICKS=80;
 const newRejects=():Record<BeamRejectReason,number>=>({cooldown:0,missingContact:0,invalidBlock:0,outsideBeam:0,duplicate:0,spawnFailed:0,terrainBudget:0,invalidSource:0,staleJob:0});
-let sourceCursor=0,diagStart=0,diagAttempts=0,diagSucceeded=0,lastAttemptTick=-1,lastSuccessTick=-1,diagRejected=newRejects();
+let sourceCursor=0,visualContactCursor=0,diagStart=0,diagAttempts=0,diagSucceeded=0,lastAttemptTick=-1,lastSuccessTick=-1,diagRejected=newRejects();
 const rollDiagnostics=():void=>{const tick=system.currentTick;if(!diagStart)diagStart=tick;else if(tick-diagStart>=DIAG_WINDOW_TICKS){diagStart=tick;diagAttempts=0;diagSucceeded=0;diagRejected=newRejects()}};
 const recordAttempt=():void=>{rollDiagnostics();diagAttempts++;lastAttemptTick=system.currentTick};
 const recordSuccess=():void=>{rollDiagnostics();diagSucceeded++;lastSuccessTick=system.currentTick};
@@ -41,17 +42,21 @@ const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entit
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
 const solid=(block:Block|undefined):block is Block=>!!block&&!block.isAir&&!block.isLiquid&&!ignored.has(block.typeId);
 const clusterBudget=():number=>Math.max(1,Math.round(GROUND_BEAM_CFG.baseClusters*GROUND_BEAM_CFG.outputMultiplier));
+const generalClusterBudget=(id:string):number=>{
+  const target=clusterBudget()*GROUND_BEAM_CFG.generalOutputScale,whole=Math.floor(target),fraction=target-whole,carry=(generalBudgetCarry.get(id)??0)+fraction,extra=carry>=1?1:0;
+  generalBudgetCarry.set(id,carry-extra);return Math.max(1,whole+extra);
+};
 const terrainPhaseSource=(source:Entity):Entity=>{const stormId=headStates.get(source.id)?.stormId;return stormId?cache.stormDragonDataById.get(stormId)?.entity??source:source};
 const sweepState=(id:string):SweepState=>{let state=sweepStates.get(id);if(!state){state={nextSweepTick:0,recent:new Map()};sweepStates.set(id,state)}return state};
 const contactKey=(block:Block):string=>{const size=GROUND_BEAM_CFG.contactDedupeCell;return`${Math.floor(block.x/size)}|${Math.floor(block.y/size)}|${Math.floor(block.z/size)}`};
 const pruneRecent=(state:SweepState,tick=system.currentTick):void=>{for(const [key,until] of state.recent)if(tick>=until)state.recent.delete(key)};
 const rememberContactSuccess=(id:string,block:Block):void=>{const state=sweepState(id),key=contactKey(block);pruneRecent(state);state.recent.set(key,system.currentTick+GROUND_BEAM_CFG.contactDedupeTicks);while(state.recent.size>GROUND_BEAM_CFG.contactHistoryLimit)state.recent.delete(state.recent.keys().next().value!)};
 
-const offsets=(multiplier=1):{x:number;z:number}[]=>{
+const offsets=(multiplier=1,budget=clusterBudget()):{x:number;z:number}[]=>{
   const out:{x:number;z:number}[]=[];
   for(let x=-GROUND_BEAM_CFG.radius;x<=GROUND_BEAM_CFG.radius;x++)for(let z=-GROUND_BEAM_CFG.radius;z<=GROUND_BEAM_CFG.radius;z++)if((x!==0||z!==0)&&x*x+z*z<=GROUND_BEAM_CFG.radius**2)out.push({x,z});
   for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
-  const count=Math.min(out.length+1,Math.max(1,clusterBudget()*Math.max(1,Math.floor(multiplier))));
+  const count=Math.min(out.length+1,Math.max(1,budget*Math.max(1,Math.floor(multiplier))));
   return[{x:0,z:0},...out.slice(0,count-1)];
 };
 
@@ -167,11 +172,12 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
     if(!normalReady&&!sweepReady){recordReject("cooldown");continue}
     sourceCursor=(sourceCursor+checked+1)%sources.length;
     const base=contact.block;if(!base){recordReject("missingContact");if(normalReady)nextSpawn.set(id,tick+MISS_RETRY_TICKS);continue}
+    const construction=constructionWeight(base.typeId)>0;
     if(!normalReady&&(state.recent.get(contactKey(base))??0)>tick){recordReject("duplicate");state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;continue}
     state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;
     recordHeadStructureContact(source.entity,base.location);
-    const construction=constructionWeight(base.typeId)>0,multiplier=construction?GROUND_BEAM_CFG.constructionMultiplier:1;
-    spawnJobs.set(id,{source:source.entity,offsets:offsets(multiplier),index:0,spawned:0,visited:new Set<string>(),startedTick:tick,construction});return;
+    const multiplier=construction?GROUND_BEAM_CFG.constructionMultiplier:1,budget=construction?clusterBudget():generalClusterBudget(id);
+    spawnJobs.set(id,{source:source.entity,offsets:offsets(multiplier,budget),index:0,spawned:0,visited:new Set<string>(),startedTick:tick,construction});return;
   }
   sourceCursor=(sourceCursor+1)%sources.length;
 };
@@ -189,11 +195,19 @@ export const summonGroundClusters=(sourceEntity:Entity):number=>{
 
 const BEAM_DISTANCE_PROPERTY="decayed:beam_distance";
 const supportsBeamDistance=(entity:Entity):boolean=>{try{return typeof entity.getProperty(BEAM_DISTANCE_PROPERTY as never)==="number"}catch{return false}};
-export const tickBeamVisualLength=():void=>{
+const cachedVisualContact=(source:BeamSourceData):BeamContact|undefined=>{const contact=beamContacts.get(source.entity.id);return contact&&system.currentTick-contact.tick<=BEAM_VISUAL_CFG.contactMaxAge?contact:undefined};
+export const tickBeamVisualContacts=(maxSources=1):void=>{
+  const sources=collectBeamSources().filter(source=>source.kind==="storm"&&supportsBeamDistance(source.entity));
+  if(!sources.length){visualContactCursor=0;return}
+  const count=Math.min(sources.length,Math.max(1,Math.floor(maxSources)));
+  for(let i=0;i<count;i++)getBeamTerrainContact(sources[(visualContactCursor+i)%sources.length]);
+  visualContactCursor=(visualContactCursor+count)%sources.length;
+};
+const syncBeamVisualLength=(cachedOnly:boolean):void=>{
   const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id));
   for(const source of sources){
     if(source.kind!=="storm"||!supportsBeamDistance(source.entity))continue;
-    const target=clamp(getBeamTerrainContact(source).distance,BEAM_VISUAL_CFG.minDistance,source.maxDistance),existing=beamVisuals.get(source.entity.id);
+    const existing=beamVisuals.get(source.entity.id),contact=cachedOnly?cachedVisualContact(source):getBeamTerrainContact(source),target=clamp(contact?.distance??existing?.distance??source.maxDistance,BEAM_VISUAL_CFG.minDistance,source.maxDistance);
     const distance=existing?lerp(existing.distance,target,target<existing.distance?BEAM_VISUAL_CFG.shrinkAlpha:BEAM_VISUAL_CFG.extendAlpha):target;
     const state=existing??{distance,lastSynced:Number.NaN};state.distance=distance;beamVisuals.set(source.entity.id,state);
     if(Number.isFinite(state.lastSynced)&&Math.abs(state.lastSynced-distance)<BEAM_VISUAL_CFG.syncEpsilon)continue;
@@ -203,11 +217,14 @@ export const tickBeamVisualLength=():void=>{
   for(const id of [...beamVisuals.keys()])if(!alive.has(id))beamVisuals.delete(id);
   for(const id of [...beamContacts.keys()])if(!alive.has(id))beamContacts.delete(id);
 };
+export const tickBeamVisualLength=():void=>syncBeamVisualLength(false);
+export const tickBeamVisualContinuity=():void=>syncBeamVisualLength(true);
 
 export const tickBeamClusters=():void=>{
   tickPendingCaptures();rollDiagnostics();if(!GROUND_BEAM_CFG.enabled)return;
   const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id)),tick=system.currentTick;
   for(const id of [...nextSpawn.keys()])if(!alive.has(id)){nextSpawn.delete(id);spawnJobs.delete(id)}
+  for(const id of [...generalBudgetCarry.keys()])if(!alive.has(id))generalBudgetCarry.delete(id);
   for(const id of [...beamContacts.keys()])if(!alive.has(id))beamContacts.delete(id);
   for(const [id,state] of sweepStates){if(!alive.has(id))sweepStates.delete(id);else pruneRecent(state,tick)}
   for(const [id,job] of spawnJobs){

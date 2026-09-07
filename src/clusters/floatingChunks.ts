@@ -14,6 +14,7 @@ import { clamp, getComponentValue, isActiveCommandedStorm, isBodyClusterStorm, i
 import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc.js";
 import { isBeamSource } from "../beam_functions/beam_filters.js";
 import { BEAM_CFG } from "../storm_head/config.js";
+import { isStructureAttackActive } from "../storm_head/structureTargets.js";
 import { isTerrainClusterSourceBlock, isTerrainGroundBlock, isTerrainTreeBlock } from "../systems/constructionBlocks.js";
 
 type WaveSpec={interval:number;intervalVariance:number;staggerMin:number;staggerMax:number;groups:number;singles:number;radius:number;minMembers:number;maxMembers:number};
@@ -235,7 +236,8 @@ const scheduleWave=(source:Entity,spec:WaveSpec):void=>{
   for(let index=0;index<spec.groups;index++)kinds.push("group");
   for(let index=0;index<spec.singles;index++)kinds.push("single");
   for(let index=kinds.length-1;index>0;index--){const swap=randomInt(0,index);[kinds[index],kinds[swap]]=[kinds[swap],kinds[index]]}
-  for(let index=kinds.length-1;index>=0;index--)if(Math.random()>SPAWN_CONFIG.bodySpawnChance)kinds.splice(index,1);
+  const spawnChance=SPAWN_CONFIG.bodySpawnChance*(isStructureAttackActive(source)?1:SPAWN_CONFIG.generalSpawnScale);
+  for(let index=kinds.length-1;index>=0;index--)if(Math.random()>spawnChance)kinds.splice(index,1);
   kinds.length=Math.min(kinds.length,available);
   const batch:SpawnBatch={source,sourceId:source.id,spec,selected:[],remaining:kinds.length};
   let readyTick=system.currentTick+randomInt(0,spec.staggerMax);

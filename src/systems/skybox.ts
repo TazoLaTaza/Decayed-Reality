@@ -1,6 +1,6 @@
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { clearScheduledRun, scheduleInterval, scheduleVisualContinuity } from "../core/Scheduler.js";
 import { Player, system, world } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -49,7 +49,7 @@ const fogState=new Map<string,string>();
 const skyboxModeState=new Map<string,SkyboxModeState>();
 const trackedSkyboxes=new Map<string,Entity>();
 const warnedFogIds=new Set<string>();
-let lastLegacyCleanup=-1,lastDuplicateCleanup=-1;
+let lastLegacyCleanup=-1,lastDuplicateCleanup=-1,lastFullUpdateTick=-1;
 
 const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch(error){reportCaughtError("systems/skybox","return !!entity?.isValid at source line 52",error);return false}};
 const copy=(v:Vector3):Vector3=>({x:v.x,y:v.y,z:v.z});
@@ -376,6 +376,28 @@ const cleanupDuplicates=():void=>{
   }
 };
 
+const tickSkyboxVisualContinuity=():void=>{
+  if(lastFullUpdateTick===system.currentTick)return;
+  for(const player of cache.players??[]){
+    if(!valid(player))continue;clearPlayerDome(player);
+    const skybox=trackedSkyboxes.get(player.id);if(!valid(skybox)){trackedSkyboxes.delete(player.id);continue}
+    try{if(skybox.dimension.id!==player.dimension.id){trackedSkyboxes.delete(player.id);continue}}catch(error){reportCaughtError("systems/skybox","validate continuity skybox dimension",error);trackedSkyboxes.delete(player.id);continue}
+    const storm=getStormForPlayer(player);if(!storm){removeEntity(skybox);trackedSkyboxes.delete(player.id);skyboxModeState.set(player.id,"none");continue}
+    let location:Vector3;try{location=copy(player.location)}catch(error){reportCaughtError("systems/skybox","snapshot continuity player location",error);continue}
+    const stormDistance=distance(location,storm.location),mode=resolveSkyboxMode(storm),enabled=getSkyboxEnabled(player);
+    if(stormDistance>FOG_MAX_DISTANCE){
+      if(!enabled||!mode){removeEntity(skybox);trackedSkyboxes.delete(player.id);skyboxModeState.set(player.id,"none");continue}
+      if(skyboxModeState.get(player.id)!=="exiting")try{skybox.triggerEvent("exit");skyboxModeState.set(player.id,"exiting")}catch(error){reportCaughtError("systems/skybox","start continuity skybox exit",error);continue}
+      const current=propertyNumber(skybox,"decayed:alpha",0.75);setEntityProperty(skybox,"decayed:alpha",approach(current,0.75,ALPHA_STEP));
+    }else{
+      if(!enabled||!mode){removeEntity(skybox);trackedSkyboxes.delete(player.id);skyboxModeState.set(player.id,"none");continue}
+      const wasExiting=skyboxModeState.get(player.id)==="exiting";setSkyboxMode(skybox,mode,wasExiting);setEntityProperty(skybox,"decayed:render_distance",getSkyboxRenderDistance(player));
+      const current=propertyNumber(skybox,"decayed:alpha",0.75);setEntityProperty(skybox,"decayed:alpha",approach(current,targetAlpha(stormDistance),ALPHA_STEP));skyboxModeState.set(player.id,mode);
+    }
+    try{skybox.teleport({x:location.x,y:location.y+1,z:location.z},{keepVelocity:false})}catch(error){reportCaughtError("systems/skybox","continuity skybox teleport",error)}
+  }
+};
+
 world.afterEvents.playerDimensionChange.subscribe(({player,fromDimension})=>{
   try{cleanupOwnedSkyboxes(fromDimension,player.id)}catch(error){reportCaughtError("systems/skybox","cleanupOwnedSkyboxes(fromDimension,player.id) at source line 378",error);}
   fogState.delete(player.id);skyboxModeState.delete(player.id);
@@ -388,7 +410,7 @@ world.afterEvents.entityDie.subscribe(({deadEntity})=>{
 });
 
 scheduleInterval("systems/skybox","visual",()=>{
-  clearLegacyFog();cleanupDuplicates();
+  lastFullUpdateTick=system.currentTick;clearLegacyFog();cleanupDuplicates();
   const alive=new Set<string>(),night=isSkyboxNight();
   for(const player of cache.players??[]){
     if(!valid(player))continue;
@@ -399,3 +421,4 @@ scheduleInterval("systems/skybox","visual",()=>{
   for(const id of [...skyboxModeState.keys()])if(!alive.has(id))skyboxModeState.delete(id);
   for(const id of [...trackedSkyboxes.keys()])if(!alive.has(id))trackedSkyboxes.delete(id);
 },UPDATE_INTERVAL);
+scheduleVisualContinuity("systems/skybox/continuity",tickSkyboxVisualContinuity,UPDATE_INTERVAL,-100);

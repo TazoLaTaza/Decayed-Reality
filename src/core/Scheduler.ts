@@ -21,6 +21,7 @@ export interface SchedulerTaskOptions{
   failurePolicy?:SchedulerFailurePolicy;
   maxConsecutiveErrors?:number;
   maxAsyncTicks?:number;
+  budgetExempt?:boolean;
 }
 export interface SchedulerTaskDiagnostics{
   id:string;scope:string;lane:SchedulerLane;priority:number;runs:number;errors:number;consecutiveErrors:number;deferrals:number;
@@ -139,7 +140,7 @@ const runLane=(lane:SchedulerLane,tick:number,tickStarted:number):void=>{
   const due=[...laneTasks[lane]].filter(task=>!task.running&&!task.suspended&&tick>=task.nextTick).sort((a,b)=>effectivePriority(b,tick)-effectivePriority(a,tick)||a.lastTick-b.lastTick||a.generation-b.generation);
   for(const task of due){
     if(!isCurrent(task)||task.running||task.suspended||tick<task.nextTick)continue;
-    if(clockNow()-laneStarted>=budget||(lane!=="cluster"&&clockNow()-tickStarted>=HARD_TICK_BUDGET_MS)){defer(task);continue}
+    if(!task.budgetExempt&&(clockNow()-laneStarted>=budget||(lane!=="cluster"&&clockNow()-tickStarted>=HARD_TICK_BUDGET_MS))){defer(task);continue}
     runTask(task,tick);
   }
   health.laneDurationMs[lane]=Math.max(0,clockNow()-laneStarted);
@@ -174,6 +175,8 @@ const validateOptions=(options:SchedulerTaskOptions):ValidatedOptions=>{
   if(options.repeat!==undefined&&typeof options.repeat!=="boolean")throw new TypeError(`task ${options.id} repeat must be boolean`);
   if(options.replaceExisting!==undefined&&typeof options.replaceExisting!=="boolean")throw new TypeError(`task ${options.id} replaceExisting must be boolean`);
   const lane=options.lane??"gameplay";if(!LANE_SET.has(lane))throw new RangeError(`task ${options.id} has invalid lane ${String(lane)}`);
+  if(options.budgetExempt!==undefined&&typeof options.budgetExempt!=="boolean")throw new TypeError(`task ${options.id} budgetExempt must be boolean`);
+  if(options.budgetExempt&&lane!=="visual")throw new RangeError(`task ${options.id} budgetExempt is restricted to visual continuity work`);
   const priority=integerInRange("priority",options.priority??50,-MAX_PRIORITY,MAX_PRIORITY),interval=resolveInterval(options.interval);
   const offset=integerInRange("offset",options.offset??interval,0,MAX_INTERVAL_TICKS);
   if(options.failurePolicy!==undefined&&!(["backoff","disable","remove"] as const).includes(options.failurePolicy))throw new RangeError(`task ${options.id} has invalid failure policy ${String(options.failurePolicy)}`);
@@ -194,6 +197,7 @@ const registerInternal=(options:SchedulerTaskOptions):SchedulerTask=>{
 };
 export const registerScheduledTask=(options:SchedulerTaskOptions):(()=>void)=>{const task=registerInternal(options);return()=>{if(isCurrent(task)){removeTask(task);stopIfIdle()}}};
 export const scheduleInterval=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,interval=1,priority=50):number=>registerInternal({id:`${scope}#${nextHandle}`,scope,lane,priority,interval,run:callback}).handle;
+export const scheduleVisualContinuity=(scope:string,callback:()=>void|Promise<void>,interval=1,priority=90):number=>registerInternal({id:`${scope}#${nextHandle}`,scope,lane:"visual",priority,interval,budgetExempt:true,run:callback}).handle;
 export const scheduleTimeout=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,delay=1,priority=50):number=>{const ticks=integerInRange("delay",delay,0,MAX_INTERVAL_TICKS);return registerInternal({id:`${scope}:timeout#${nextHandle}`,scope,lane,priority,interval:Math.max(1,ticks),offset:ticks,repeat:false,failurePolicy:"remove",maxConsecutiveErrors:1,run:callback}).handle};
 export const scheduleNextTick=(scope:string,lane:SchedulerLane,callback:()=>void|Promise<void>,priority=50):number=>scheduleTimeout(scope,lane,callback,1,priority);
 export const clearScheduledRun=(handle:number):boolean=>{const task=handles.get(handle);if(!task)return false;removeTask(task);stopIfIdle();return true};

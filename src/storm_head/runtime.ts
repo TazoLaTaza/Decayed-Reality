@@ -3,7 +3,7 @@ import { registerScheduledTask } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import { tickBeamAvailability } from "./availability.js";
 import { getBeamLockCount, getClusterBeamLockCount, tickBeamAcquisition, tickBeamEntityLocks, tickClusterBeamLocks } from "./beamController.js";
-import { tickBeamClusters, tickBeamVisualLength } from "./beamClusters.js";
+import { tickBeamClusters, tickBeamVisualContacts, tickBeamVisualContinuity } from "./beamClusters.js";
 import { BEAM_VISUAL_CFG, DEBUG_CFG, GROUND_BEAM_CFG, OUTAGE_CFG } from "./config.js";
 import { tickStormSystemDebug } from "./debug.js";
 import { tickHeadController } from "./headController.js";
@@ -15,8 +15,8 @@ let started=false;
 
 const run=(name:string,fn:()=>void):void=>{try{fn()}catch(error){reportCaughtError("storm_head/runtime","fn() at source line 14",error);metrics.lastError=`${name}: ${String((error as {message?:unknown})?.message??error)}`}};
 
-const stage=(id:string,lane:"critical"|"gameplay"|"cluster"|"visual"|"background",priority:number,interval:number,offset:number,fn:()=>void):void=>{
-  registerScheduledTask({id:`storm-head:${id}`,scope:`storm_head/${id}`,lane,priority,interval,offset,run:()=>run(id,fn)});
+const stage=(id:string,lane:"critical"|"gameplay"|"cluster"|"visual"|"background",priority:number,interval:number,offset:number,fn:()=>void,budgetExempt=false):void=>{
+  registerScheduledTask({id:`storm-head:${id}`,scope:`storm_head/${id}`,lane,priority,interval,offset,budgetExempt,run:()=>run(id,fn)});
 };
 
 export const resetStormHeadRuntimeError=():void=>{metrics.lastError=undefined};
@@ -31,7 +31,8 @@ export const startStormHeadRuntime=():void=>{
   stage("availability","gameplay",95,OUTAGE_CFG.tickInterval,2,tickBeamAvailability);
   stage("beam-locks","gameplay",90,1,1,()=>{tickBeamEntityLocks();metrics.lockCount=getBeamLockCount();metrics.clusterLockCount=getClusterBeamLockCount()});
   stage("cluster-beam-locks","cluster",90,1,1,tickClusterBeamLocks);
-  stage("beam-length","visual",55,BEAM_VISUAL_CFG.interval,1,tickBeamVisualLength);
+  stage("beam-contact","visual",60,BEAM_VISUAL_CFG.contactRefreshInterval,1,()=>tickBeamVisualContacts(1));
+  stage("beam-length","visual",55,BEAM_VISUAL_CFG.interval,1,tickBeamVisualContinuity,true);
   stage("beam-acquire","gameplay",30,2,2,()=>tickBeamAcquisition(1));
   stage("ground-clusters","cluster",75,GROUND_BEAM_CFG.interval,1,tickBeamClusters);
   stage("structure-targets","background",35,STRUCTURE_SCAN_INTERVAL,3,tickHeadStructureTargets);

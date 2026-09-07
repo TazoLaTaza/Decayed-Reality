@@ -45,6 +45,7 @@ export const SPAWN_CONFIG={
   minimumRadius:10,
   bodyCenterBias:3.0,
   bodySpawnChance:0.9,
+  generalSpawnScale:0.5,
   operationsPerTick:24,
   queueLimit:48,
   scheduledLimit:96,
