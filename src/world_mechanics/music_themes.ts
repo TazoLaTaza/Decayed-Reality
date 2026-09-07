@@ -1,7 +1,9 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Player, Vector3 } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import type { StormGroup, StormDragonData } from "../clusters/cache";
+import { cache } from "../clusters/cache.js";
+import type { StormGroup, StormDragonData } from "../clusters/cache.js";
 
 type TensionKey="blackhole"|"cave"|"night"|"twisted"|"rec_credits"|"rec_oots"|"rec_ocelot"|"rec_cmd";
 type TrackInfo={track:string;fade:number;loop:boolean};
@@ -53,7 +55,7 @@ const TENSION_TRACKS:Readonly<Record<TensionKey,string>>=Object.freeze({
 });
 
 /** Returns true only while an entity reference can safely be used. */
-const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch(error){reportCaughtError("world_mechanics/music_themes","return !!entity?.isValid at source line 57",error);return false}};
 
 /** Restricts a number to the requested inclusive range. */
 const clamp=(value:number,min:number,max:number):number=>value<min?min:value>max?max:value;
@@ -78,11 +80,11 @@ const isInsideAnnulusXZ=(point:Vector3,center:Vector3,minA:number,minB:number,ma
   ellipseValueXZ(point,center,maxA,maxB)<=1&&ellipseValueXZ(point,center,minA,minB)>=1;
 
 /** Stops the current client-side music track for one player. */
-const stopMusic=(player:Player,fadeSeconds=1):void=>{try{player.runCommand(`music stop ${clamp(fadeSeconds,0,10)}`)}catch{}};
+const stopMusic=(player:Player,fadeSeconds=1):void=>{try{player.runCommand(`music stop ${clamp(fadeSeconds,0,10)}`)}catch(error){reportCaughtError("world_mechanics/music_themes","player.runCommand(`music stop ${clamp(fadeSeconds,0,10)}`) at source line 82",error);}};
 
 /** Starts a client-side music track for one player. */
 const playMusic=(player:Player,track:string,volume=1,fadeSeconds=0,repeatMode="play_once"):void=>{
-  try{player.runCommand(`music play ${track} ${clamp(volume,0,1)} ${clamp(fadeSeconds,0,10)} ${repeatMode}`)}catch{}
+  try{player.runCommand(`music play ${track} ${clamp(volume,0,1)} ${clamp(fadeSeconds,0,10)} ${repeatMode}`)}catch(error){reportCaughtError("world_mechanics/music_themes","player.runCommand(`music play ${track} ${clamp(volume,0,1)} ${clamp(fadeSeconds,0,10)} ${repeatMode}`) at source line 86",error);}
 };
 
 /** Resolves a stored mode name into its track settings. */
@@ -121,7 +123,7 @@ const collectStormEntries=(dragons:StormDragonData[]):StormEntry[]=>{
     try{
       if(!valid(dragon))continue;
       location={...dragon.location};
-    }catch{
+    }catch(error){reportCaughtError("world_mechanics/music_themes","if(!valid(dragon))continue; location={...dragon.location}; at source line 125",error);
       continue;
     }
     entries.push({dragon,location,group:data.group});
@@ -163,8 +165,8 @@ const resolveStormMode=(player:Player,storms:StormEntry[]):string=>{
   if(!passesVerticalGate(point,location))return "none";
 
   let scale=0,isCritical=false;
-  try{scale=Number(dragon.getProperty("decayed:proc_scale_x"))||0}catch{}
-  try{isCritical=dragon.hasTag("critical_health")}catch{}
+  try{scale=Number(dragon.getProperty("decayed:proc_scale_x"))||0}catch(error){reportCaughtError("world_mechanics/music_themes","scale=Number(dragon.getProperty(\"decayed:proc_scale_x\"))||0 at source line 167",error);}
+  try{isCritical=dragon.hasTag("critical_health")}catch(error){reportCaughtError("world_mechanics/music_themes","isCritical=dragon.hasTag(\"critical_health\") at source line 168",error);}
   if(scale>=5400)isCritical=true;
 
   const aiAction=Number(dragon.getDynamicProperty("q_last_action"))||0;
@@ -172,7 +174,7 @@ const resolveStormMode=(player:Player,storms:StormEntry[]):string=>{
     try{
       const health=dragon.getComponent("minecraft:health");
       if(health&&health.effectiveMax>0&&health.currentValue/health.effectiveMax<0.6)isCritical=true;
-    }catch{}
+    }catch(error){reportCaughtError("world_mechanics/music_themes","const health=dragon.getComponent(\"minecraft:health\"); if(health&&health.effectiveMax>0&&health.currentValue/health.effectiveMax<0.6)isCritic at source line 176",error);}
   }
 
   if(isCritical&&isInsideEllipseXZ(point,location,CRITICAL_A,CRITICAL_B))return "critical";
@@ -282,7 +284,7 @@ export const stopStormMusic=(players:Iterable<Player>,fadeSeconds=1):number=>{
 export const getStormMusicDebug=(player:Player|null=null):string=>valid(player)?currentMode.get(player.id)??"none":`players=${currentMode.size}`;
 
 /** Evaluates music for every cached player while sharing prefiltered storm data. */
-system.runInterval(()=>{
+scheduleInterval("world_mechanics/music_themes","background",()=>{
   const players=(cache.players??[]) as Player[];
   const withers=(cache.commandedWithers??[]).filter(valid) as Entity[];
   const storms=collectStormEntries(cache.stormDragonData??[]);

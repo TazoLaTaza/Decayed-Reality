@@ -1,7 +1,8 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import { GameMode, Player } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
-import { isSkin10Dragon } from "./beam_loc";
-import { CLUSTER_PROPERTIES } from "../clusters/clusterConfig";
+import { isSkin10Dragon } from "./beam_loc.js";
+import { CLUSTER_PROPERTIES } from "../clusters/clusterConfig.js";
 
 export const MOD_ID="decayed" as const;
 export const STORM_HEAD_BEAM_PROPERTY=`${MOD_ID}:has_beam` as const;
@@ -25,16 +26,16 @@ export const EXCLUDED_TYPES=new Set<string>([
   "misc:raycast"
 ]);
 
-export const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch{return false}};
-export const hasComponent=(e:Entity,id:string):boolean=>{try{return !!e.hasComponent(id as never)}catch{return false}};
-export const hasFamily=(e:Entity,family:string):boolean=>{try{return !!e.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
-export const getBoolProperty=(e:Entity,id:string,fallback=true):boolean=>{try{const v=e.getProperty(id);return typeof v==="boolean"?v:fallback}catch{return fallback}};
+export const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch(error){reportCaughtError("beam_functions/beam_filters","return !!e?.isValid at source line 28",error);return false}};
+export const hasComponent=(e:Entity,id:string):boolean=>{try{return !!e.hasComponent(id as never)}catch(error){reportCaughtError("beam_functions/beam_filters","return !!e.hasComponent(id as never) at source line 29",error);return false}};
+export const hasFamily=(e:Entity,family:string):boolean=>{try{return !!e.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("beam_functions/beam_filters","return !!e.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 30",error);return false}};
+export const getBoolProperty=(e:Entity,id:string,fallback=true):boolean=>{try{const v=e.getProperty(id);return typeof v==="boolean"?v:fallback}catch(error){reportCaughtError("beam_functions/beam_filters","const v=e.getProperty(id);return typeof v===\"boolean\"?v:fallback at source line 31",error);return fallback}};
 
 export const isSurvival=(player:Player):boolean=>{
   try{
     const gm=player.getGameMode();
     return gm===GameMode.Survival||String(gm).toLowerCase().includes("survival");
-  }catch{return false}
+  }catch(error){reportCaughtError("beam_functions/beam_filters","const gm=player.getGameMode(); return gm===GameMode.Survival||String(gm).toLowerCase().includes(\"survival\"); at source line 37",error);return false}
 };
 
 export const creativeOrSpectator=(player:Player):boolean=>!isSurvival(player);
@@ -71,7 +72,7 @@ export const canTractorPullTarget=(target:Entity):boolean=>{
   if(!valid(target))return false;
   if(target instanceof Player)return isSurvival(target);
   if(target.typeId==="decayed:cluster"){
-    try{return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag("cluster_child")&&!target.hasTag("cluster_glued_child")}catch{return false}
+    try{return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag("cluster_child")&&!target.hasTag("cluster_glued_child")}catch(error){reportCaughtError("beam_functions/beam_filters","return target.getProperty(CLUSTER_PROPERTIES.pullable)===true&&!target.hasTag(\"cluster_child\")&&!target.hasTag(\"cluster_glued_child\") at source line 74",error);return false}
   }
   return true;
 };
@@ -87,13 +88,13 @@ export const shouldSkipTarget=(source:Entity,target:Entity):boolean=>{
 
   if(target instanceof Player){
     if(creativeOrSpectator(target))return true;
-    try{if(source.hasTag("symbiont"))return true}catch{}
+    try{if(source.hasTag("symbiont"))return true}catch(error){reportCaughtError("beam_functions/beam_filters","if(source.hasTag(\"symbiont\"))return true at source line 90",error);}
   }
 
   try{
     const item=target.getComponent("item")?.itemStack;
     if(item?.hasTag(`${MOD_ID}:command_block_tool`))return true;
-  }catch{}
+  }catch(error){reportCaughtError("beam_functions/beam_filters","const item=target.getComponent(\"item\")?.itemStack; if(item?.hasTag(`${MOD_ID}:command_block_tool`))return true; at source line 96",error);}
 
   return false;
 };

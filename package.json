@@ -4,19 +4,22 @@
   "description": "Hii! this is a W.I.P",
   "main": "index.js",
   "scripts": {
-    "build": "node generate_enchants.js && esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
-    "watch": "node watch.js"
+    "test": "node scripts/storm-regression-tests.mjs",
+    "audit": "node scripts/static-audit.mjs",
+    "build": "npm run typecheck && npm run audit && node scripts/clean-generated.mjs && esbuild src/main.ts --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
+    "typecheck": "tsc --noEmit",
+    "watch": "esbuild src/main.ts --bundle --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --watch"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "esbuild": "^0.27.3",
-    "prismarine-nbt": "^2.8.0"
+    "prismarine-nbt": "^2.8.0",
+    "typescript": "5.8.3"
   },
   "dependencies": {
     "@minecraft/server": "^2.8.0",
-    "@minecraft/server-ui": "^2.1.0",
-    "mirage-framework": "file:../mirage-framework"
+    "@minecraft/server-ui": "^2.1.0"
   }
 }

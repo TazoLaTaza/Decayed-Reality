@@ -1,6 +1,7 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Dimension, Vector3 } from "@minecraft/server";
-import { SPAWN_CONFIG } from "./clusterConfig";
-import { clamp, isChunkError, isValidTerrainBlock } from "./clusterUtils";
+import { SPAWN_CONFIG } from "./clusterConfig.js";
+import { clamp, isChunkError, isValidTerrainBlock } from "./clusterUtils.js";
 
 export type ClusterShapeOffset={x:number;y:number;z:number;d2:number};
 type ShapeProfile={axisX:number;axisY:number;axisZ:number;biasX:number;biasZ:number;surfaceBias:number;compactness:number};
@@ -18,7 +19,7 @@ export const seededRandom=(seed:number):(()=>number)=>()=>{
 
 const key=(x:number,y:number,z:number):string=>`${x}|${y}|${z}`;
 const blockAt=(dimension:Dimension,center:Vector3,offset:Vector3):Block|undefined=>{
-  try{return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z})}catch(error){if(isChunkError(error))return undefined}
+  try{return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z})}catch(error){reportCaughtError("clusters/clusterShape","return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z}) at source line 21",error);if(isChunkError(error))return undefined}
   return undefined;
 };
 
@@ -36,9 +37,10 @@ const makeProfile=(random:()=>number,radius:number):ShapeProfile=>{
   };
 };
 
-const exposedFaces=(dimension:Dimension,center:Vector3,offset:Vector3):number=>{
+type TerrainPredicate=(block:Block|undefined)=>boolean;
+const exposedFaces=(dimension:Dimension,center:Vector3,offset:Vector3,accept:TerrainPredicate):number=>{
   let exposed=0;
-  for(const direction of CARDINALS)if(!isValidTerrainBlock(blockAt(dimension,center,{x:offset.x+direction.x,y:offset.y+direction.y,z:offset.z+direction.z})))exposed++;
+  for(const direction of CARDINALS)if(!accept(blockAt(dimension,center,{x:offset.x+direction.x,y:offset.y+direction.y,z:offset.z+direction.z})))exposed++;
   return exposed;
 };
 
@@ -49,11 +51,11 @@ const selectedContacts=(candidate:ClusterShapeOffset,selected:Set<string>):numbe
 };
 
 /** Scores candidates toward compact surface chunks while retaining irregular 3D silhouettes. */
-const scoreCandidate=(dimension:Dimension,center:Vector3,candidate:ClusterShapeOffset,selected:Set<string>,profile:ShapeProfile,random:()=>number):number=>{
+const scoreCandidate=(dimension:Dimension,center:Vector3,candidate:ClusterShapeOffset,selected:Set<string>,profile:ShapeProfile,random:()=>number,accept:TerrainPredicate):number=>{
   const nx=(candidate.x-profile.biasX)/profile.axisX,ny=candidate.y/profile.axisY,nz=(candidate.z-profile.biasZ)/profile.axisZ;
   const ellipsoid=nx*nx+ny*ny+nz*nz;
   if(ellipsoid>1.12)return-Infinity;
-  const contacts=selectedContacts(candidate,selected),exposure=exposedFaces(dimension,center,candidate);
+  const contacts=selectedContacts(candidate,selected),exposure=exposedFaces(dimension,center,candidate,accept);
   const deepPenalty=candidate.y<0?Math.abs(candidate.y)*0.12:0;
   const depthReward=candidate.y<0?Math.abs(candidate.y)*0.22:0;
   const surfaceReward=candidate.y>=0?profile.surfaceBias*0.22:0;
@@ -67,9 +69,9 @@ const scoreCandidate=(dimension:Dimension,center:Vector3,candidate:ClusterShapeO
  * Downward growth is tightly limited so formations resemble terrain torn from the surface,
  * not roots or tree branches extending underground.
  */
-export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,members:number,radius:number,seed:number):ClusterShapeOffset[]=>{
+export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,members:number,radius:number,seed:number,accept:TerrainPredicate=isValidTerrainBlock):ClusterShapeOffset[]=>{
   const limit=Math.max(1,Math.floor(members)),r=Math.max(1,Math.floor(radius)),random=seededRandom(seed);
-  if(!isValidTerrainBlock(blockAt(dimension,center,{x:0,y:0,z:0})))return[];
+  if(!accept(blockAt(dimension,center,{x:0,y:0,z:0})))return[];
   const profile=makeProfile(random,r),selected=new Set<string>([key(0,0,0)]);
   const offsets:ClusterShapeOffset[]=[{x:0,y:0,z:0,d2:0}];
   let attempts=0;
@@ -82,11 +84,11 @@ export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,membe
       const d2=x*x+y*y+z*z;
       if(d2>SPAWN_CONFIG.shapeProbeRadius**2&&d2>r*r*2.1)continue;
       const block=blockAt(dimension,center,{x,y,z});
-      if(isValidTerrainBlock(block))candidates.set(id,{x,y,z,d2});
+      if(accept(block))candidates.set(id,{x,y,z,d2});
     }
     if(!candidates.size)break;
     const ranked=[...candidates.values()]
-      .map(candidate=>({candidate,score:scoreCandidate(dimension,center,candidate,selected,profile,random)}))
+      .map(candidate=>({candidate,score:scoreCandidate(dimension,center,candidate,selected,profile,random,accept)}))
       .filter(entry=>Number.isFinite(entry.score))
       .sort((a,b)=>b.score-a.score)
       .slice(0,Math.min(8,candidates.size));
@@ -95,4 +97,34 @@ export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,membe
     offsets.push(pick);selected.add(key(pick.x,pick.y,pick.z));
   }
   return offsets;
+};
+
+const impactProfiles=[
+  [0.72,0.62,0.72],[0.95,0.58,0.72],[0.74,0.92,0.7],[1,0.7,0.84],
+  [0.82,1,0.66],[1,0.82,1],[0.72,1,0.96],[1,1,0.82]
+] as const;
+
+const impactMaskCache=new Map<string,ClusterShapeOffset[]>();
+const baseImpactMask=(radius:number,variant:number,limit:number):ClusterShapeOffset[]=>{
+  const r=Math.max(1,Math.floor(radius)),index=Math.max(0,Math.min(impactProfiles.length-1,Math.floor(variant))),key=`${r}:${index}:${limit}`,cached=impactMaskCache.get(key);
+  if(cached)return cached;
+  const profile=impactProfiles[index],random=seededRandom((index+1)*1103515245^r*265443576),candidates:{offset:ClusterShapeOffset;score:number}[]=[];
+  for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(let z=-r;z<=r;z++){
+    const nx=x/Math.max(1,r*profile[0]),ny=y/Math.max(1,r*profile[1]),nz=z/Math.max(1,r*profile[2]),volume=nx*nx+ny*ny+nz*nz;
+    if(volume>1)continue;
+    const d2=x*x+y*y+z*z,edge=1-volume,wave=Math.sin((x+index)*1.73)+Math.cos((z-index)*1.31)+Math.sin((y+x-z)*1.11);
+    if(edge<0.22&&wave+random()*0.9<0.15)continue;
+    candidates.push({offset:{x,y,z,d2},score:d2/(r*r)+random()*0.38-wave*0.025});
+  }
+  candidates.sort((a,b)=>a.score-b.score);
+  const mask=candidates.slice(0,Math.max(1,Math.floor(limit))).map(entry=>entry.offset);impactMaskCache.set(key,mask);return mask;
+};
+
+/** Reuses one authored variant mask and mirrors/rotates it per spawn without rescanning a volume. */
+export const createTerrainImpactShape=(radius:number,variant:number,seed:number,limit:number):ClusterShapeOffset[]=>{
+  const swap=(seed&1)!==0,flipX=(seed&2)!==0,flipZ=(seed&4)!==0;
+  return baseImpactMask(radius,variant,limit).map(offset=>{
+    const x=(swap?offset.z:offset.x)*(flipX?-1:1),z=(swap?offset.x:offset.z)*(flipZ?-1:1);
+    return{x,y:offset.y,z,d2:offset.d2};
+  });
 };

@@ -1,4 +1,7 @@
-// @ts-nocheck
+// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
+import { reportCaughtError } from "./core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { world, system, ItemStack, Player, EquipmentSlot, GameMode } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
@@ -64,13 +67,13 @@ class EnchantmentManager {
 
     initEvents() {
         // Visual Management Loop (Cursor vs Inventory Glint)
-        system.runInterval(() => this.manageVisuals(), 5);
+        scheduleInterval("EnchantmentLib","gameplay",() => this.manageVisuals(), 5);
 
         // Dummy entity management — only leader spawns/manages dummies
-        system.runInterval(() => this.manageDummies(), 10);
+        scheduleInterval("EnchantmentLib","gameplay",() => this.manageDummies(), 10);
 
         // Leader election — determines which instance handles UI & dummies
-        system.runInterval(() => this.electLeader(), 20);
+        scheduleInterval("EnchantmentLib","gameplay",() => this.electLeader(), 20);
 
         // Interact with the dummy entity to open custom enchantment UI
         // Only the elected leader instance responds
@@ -89,7 +92,7 @@ class EnchantmentManager {
             world.setDynamicProperty("mirage:shared_registry", JSON.stringify({}));
             player.runCommand(`scriptevent mirage:broadcast_enchants`);
 
-            system.runTimeout(() => {
+            deferTimeout("EnchantmentLib","gameplay",() => {
                 this.openEnchantmentUI(player);
             }, 3);
         });
@@ -101,7 +104,7 @@ class EnchantmentManager {
                 try {
                     const data = world.getDynamicProperty("mirage:shared_registry");
                     if (data) shared = JSON.parse(data);
-                } catch(e) {}
+                } catch(e){reportCaughtError("EnchantmentLib","const data = world.getDynamicProperty(\"mirage:shared_registry\"); if (data) shared = JSON.parse(data); at source line 105",e);}
 
                 for (const [id, config] of this.registry) {
                     shared[id] = {
@@ -138,7 +141,7 @@ class EnchantmentManager {
                         const enchantName = this.registry.get(data.enchantId).name;
                         player.sendMessage(`§aSuccessfully enchanted with ${enchantName} ${data.level}!`);
                     }
-                } catch(e) {}
+                } catch(e){reportCaughtError("EnchantmentLib","const data = JSON.parse(ev.message); if (this.registry.has(data.enchantId)) { const player = ev.sourceEntity; if (!player) return; const inv at source line 142",e);}
             }
         });
 
@@ -185,7 +188,7 @@ class EnchantmentManager {
             if (!damagingEntity || !damagingEntity.isValid || !damagingEntity.getComponent("minecraft:equippable")) return;
 
             const equippable = damagingEntity.getComponent("minecraft:equippable");
-            const mainHand = equippable.getEquipment("Mainhand");
+            const mainHand=equippable.getEquipment(EquipmentSlot.Mainhand);
 
             if (mainHand) {
                 this.triggerEnchants(mainHand, 'entityHitEntity', ev);
@@ -215,7 +218,7 @@ class EnchantmentManager {
             const { source } = ev;
             if (!source || !source.isValid || !source.getComponent('minecraft:equippable')) return;
             const equippable = source.getComponent('minecraft:equippable');
-            const mainHand = equippable.getEquipment('Mainhand');
+            const mainHand=equippable.getEquipment(EquipmentSlot.Mainhand);
             if (mainHand) this.triggerEnchants(mainHand, 'projectileHitBlock', ev);
         });
     }
@@ -246,21 +249,21 @@ class EnchantmentManager {
         // Write our heartbeat so other instances know we exist
         try {
             world.setDynamicProperty(`mirage:enchant_hb_${this.namespace}`, now);
-        } catch(e) {}
+        } catch(e){reportCaughtError("EnchantmentLib","world.setDynamicProperty(`mirage:enchant_hb_${this.namespace}`, now); at source line 250",e);}
 
         // Read the instance registry (list of all known namespaces)
         let instances = [];
         try {
             const data = world.getDynamicProperty("mirage:enchant_instances");
             if (data) instances = JSON.parse(data);
-        } catch(e) {}
+        } catch(e){reportCaughtError("EnchantmentLib","const data = world.getDynamicProperty(\"mirage:enchant_instances\"); if (data) instances = JSON.parse(data); at source line 257",e);}
 
         // Register ourselves if not already in the list
         if (!instances.includes(this.namespace)) {
             instances.push(this.namespace);
             try {
                 world.setDynamicProperty("mirage:enchant_instances", JSON.stringify(instances));
-            } catch(e) {}
+            } catch(e){reportCaughtError("EnchantmentLib","world.setDynamicProperty(\"mirage:enchant_instances\", JSON.stringify(instances)); at source line 264",e);}
         }
 
         // Remove stale instances (no heartbeat in 5 seconds)
@@ -268,14 +271,14 @@ class EnchantmentManager {
             try {
                 const hb = world.getDynamicProperty(`mirage:enchant_hb_${ns}`);
                 return hb && (now - hb) < 5000;
-            } catch(e) { return false; }
+            } catch(e){reportCaughtError("EnchantmentLib","const hb = world.getDynamicProperty(`mirage:enchant_hb_${ns}`); return hb && (now - hb) < 5000; at source line 272",e); return false; }
         });
 
         // Update the alive list
         if (alive.length !== instances.length) {
             try {
                 world.setDynamicProperty("mirage:enchant_instances", JSON.stringify(alive));
-            } catch(e) {}
+            } catch(e){reportCaughtError("EnchantmentLib","world.setDynamicProperty(\"mirage:enchant_instances\", JSON.stringify(alive)); at source line 279",e);}
         }
 
         // Deterministic leader: lowest alphabetical namespace wins
@@ -314,7 +317,7 @@ class EnchantmentManager {
                     if (entity?.isValid && entity.typeId === this.dummyEntityType) {
                         entity.remove();
                     }
-                } catch { }
+                } catch(error){reportCaughtError("EnchantmentLib","if (entity?.isValid && entity.typeId === this.dummyEntityType) { entity.remove(); } at source line 318",error); }
                 this.hitboxEntities.delete(pid);
             }
         }
@@ -326,7 +329,7 @@ class EnchantmentManager {
         // Only show the dummy when sneaking — otherwise let the player break/use the table normally
         if (!player.isSneaking) {
             if (existing?.isValid && existing.typeId === this.dummyEntityType) {
-                try { existing.remove(); } catch { }
+                try { existing.remove(); } catch(error){reportCaughtError("EnchantmentLib","existing.remove(); at source line 330",error); }
             }
             this.hitboxEntities.delete(player.id);
             return;
@@ -356,7 +359,7 @@ class EnchantmentManager {
                                 bestTablePos = bLoc;
                             }
                         }
-                    } catch { }
+                    } catch(error){reportCaughtError("EnchantmentLib","const block = dim.getBlock({ x: Math.floor(loc.x) + dx, y: Math.floor(loc.y) + dy, z: Math.floor(loc.z) + dz }); if (block?.typeId === \"mine at source line 360",error); }
                 }
             }
         }
@@ -374,7 +377,7 @@ class EnchantmentManager {
                             y: bestTablePos.y,
                             z: bestTablePos.z + 0.5
                         });
-                    } catch { }
+                    } catch(error){reportCaughtError("EnchantmentLib","existing.teleport({ x: bestTablePos.x + 0.5, y: bestTablePos.y, z: bestTablePos.z + 0.5 }); at source line 378",error); }
                 }
             } else {
                 // Check if another addon already placed a dummy at this table
@@ -398,12 +401,12 @@ class EnchantmentManager {
                         entity.addTag("mirage_enchant_dummy");
                         this.hitboxEntities.set(player.id, entity);
                     }
-                } catch (e) { }
+                } catch(e){reportCaughtError("EnchantmentLib","const existingDummies = dim.getEntities({ location: tableCenter, maxDistance: 1.5, tags: [\"mirage_enchant_dummy\"] }); if (existingDummies.le at source line 402",e); }
             }
         } else {
             // No nearby table — only remove if we own it
             if (existing?.isValid && existing.typeId === this.dummyEntityType) {
-                try { existing.remove(); } catch { }
+                try { existing.remove(); } catch(error){reportCaughtError("EnchantmentLib","existing.remove(); at source line 407",error); }
             }
             this.hitboxEntities.delete(player.id);
         }
@@ -424,7 +427,7 @@ class EnchantmentManager {
                     sharedRegistry.set(key, parsed[key]);
                 }
             }
-        } catch(e) {}
+        } catch(e){reportCaughtError("EnchantmentLib","const data = world.getDynamicProperty(\"mirage:shared_registry\"); if (data) { const parsed = JSON.parse(data); for (const key in parsed) { sh at source line 428",e);}
 
         // Fallback to local registry if JIT failed
         if (sharedRegistry.size === 0) {
@@ -457,7 +460,7 @@ class EnchantmentManager {
             itemForm.button(`${label}\n§8Slot ${c.slot}`);
         });
 
-        system.runTimeout(async () => {
+        deferTimeout("EnchantmentLib","gameplay",async () => {
             try {
                 const itemResp = await itemForm.show(player);
                 if (itemResp.canceled) return;
@@ -514,7 +517,7 @@ class EnchantmentManager {
 
                 player.runCommand(`scriptevent mirage:apply_enchant ${JSON.stringify(applyData)}`);
 
-            } catch (e) {
+            } catch(e){reportCaughtError("EnchantmentLib","const itemResp = await itemForm.show(player); if (itemResp.canceled) return; const chosen = candidates[itemResp.selection]; // Step 2 – ench at source line 518",e);
                 // Ignore UI overlap errors
             }
         });
@@ -605,7 +608,7 @@ class EnchantmentManager {
         const selection = validTargets[response.selection];
 
         const currentInvItem = inventory.getItem(selection.slot);
-        const currentHandItem = player.getComponent("minecraft:equippable").getEquipment("Mainhand");
+        const currentHandItem=player.getComponent("minecraft:equippable").getEquipment(EquipmentSlot.Mainhand);
 
         if (!currentHandItem || currentHandItem.typeId !== bookStack.typeId || !currentInvItem || currentInvItem.typeId !== selection.item.typeId) {
             player.sendMessage("§cInventory changed. Transaction cancelled.");
@@ -673,11 +676,11 @@ class EnchantmentManager {
                 try {
                     enchantable.addEnchantment({ type: "unbreaking", level: 0 });
                     itemStack.setDynamicProperty("mirage:dummy_glint", true);
-                } catch (e) {
+                } catch(e){reportCaughtError("EnchantmentLib","enchantable.addEnchantment({ type: \"unbreaking\", level: 0 }); itemStack.setDynamicProperty(\"mirage:dummy_glint\", true); at source line 677",e);
                     try {
                         enchantable.addEnchantment({ type: "unbreaking", level: 1 });
                         itemStack.setDynamicProperty("mirage:dummy_glint", true);
-                    } catch (e2) { }
+                    } catch(e2){reportCaughtError("EnchantmentLib","enchantable.addEnchantment({ type: \"unbreaking\", level: 1 }); itemStack.setDynamicProperty(\"mirage:dummy_glint\", true); at source line 681",e2); }
                 }
             }
         } else {
@@ -745,7 +748,7 @@ class EnchantmentManager {
         if (!data) return {};
         try {
             return JSON.parse(data);
-        } catch (e) {
+        } catch(e){reportCaughtError("EnchantmentLib","return JSON.parse(data); at source line 749",e);
             return {};
         }
     }

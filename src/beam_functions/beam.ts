@@ -1,8 +1,8 @@
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
-import { BEAM_CFG as CONFIG } from "../storm_head/config";
-import { beamRadiusAt as radiusAt, getBeamHits as hitsFor, tickBeamController } from "../storm_head/beamController";
-import { collectBeamSources, makeBeamSource } from "../storm_head/source";
-import type { BeamSourceData } from "../storm_head/source";
+import { BEAM_CFG as CONFIG } from "../storm_head/config.js";
+import { beamRadiusAt as radiusAt, getBeamHits as hitsFor, tickBeamController } from "../storm_head/beamController.js";
+import { collectBeamSources, makeBeamSource } from "../storm_head/source.js";
+import type { BeamSourceData } from "../storm_head/source.js";
 
 export type { BeamSourceData };
 export const BEAM_CFG=CONFIG;

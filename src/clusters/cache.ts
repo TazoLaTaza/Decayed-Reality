@@ -1,9 +1,11 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
-import { overworld as getOverworld, playerDimensions } from "../core/world.js";
-import { CLUSTER_ENTITY_TYPE, CLUSTER_LIKE_TYPES, CLUSTER_TAGS, getClusterPullConfig } from "./clusterConfig";
-import { isActiveCommandedStorm, isActiveMainStorm } from "./clusterUtils";
-import { isBeamSource } from "../beam_functions/beam_filters";
+import { dimensions as discoverDimensions, overworld as getOverworld } from "../core/world.js";
+import { CLUSTER_ENTITY_TYPE, CLUSTER_LIKE_TYPES, CLUSTER_TAGS, getClusterPullConfig } from "./clusterConfig.js";
+import { isActiveCommandedStorm, isActiveMainStorm } from "./clusterUtils.js";
+import { isBeamSource } from "../beam_functions/beam_filters.js";
 
 export { getOverworld };
 
@@ -20,6 +22,7 @@ export type DecayedCache={
   stormHeadDragons:Entity[];
   auraStormDragons:Entity[];
   commandedWithers:Entity[];
+  primedFormidibombs:Entity[];
   stormHeads:Entity[];
   s_r2:Entity[];
   s_l2:Entity[];
@@ -33,7 +36,7 @@ export type DecayedCache={
 
 export const cache:DecayedCache={
   players:[],dimensions:[],dragons:[],stormDragonData:[],stormDragonDataById:new Map(),mainStormDragons:[],stormHeadDragons:[],auraStormDragons:[],
-  commandedWithers:[],stormHeads:[],s_r2:[],s_l2:[],directionHelpers:[],shakingClusters:[],clusterEntities:[],clusterLikeEntities:[],vortexSources:[],beamSources:[]
+  commandedWithers:[],primedFormidibombs:[],stormHeads:[],s_r2:[],s_l2:[],directionHelpers:[],shakingClusters:[],clusterEntities:[],clusterLikeEntities:[],vortexSources:[],beamSources:[]
 };
 
 const IGNORED_AURA_VARIANTS=new Set([0,13,14,15]);
@@ -41,28 +44,28 @@ const IGNORED_AURA_VARIANTS=new Set([0,13,14,15]);
 /** Queries one entity selection across every currently active player dimension. */
 const query=(dimensions:Dimension[],options:Parameters<Dimension["getEntities"]>[0]):Entity[]=>{
   const out:Entity[]=[];
-  for(const dimension of dimensions)try{out.push(...dimension.getEntities(options))}catch{}
+  for(const dimension of dimensions)try{out.push(...dimension.getEntities(options))}catch(error){reportCaughtError("clusters/cache","out.push(...dimension.getEntities(options)) at source line 45",error);}
   return out;
 };
 
-/** Refreshes the player and active-dimension snapshots shared by every subsystem. */
+/** Refreshes players and every vanilla/custom dimension currently discoverable. */
 const refreshDimensionsAndPlayers=():Dimension[]=>{
-  try{cache.players=world.getAllPlayers()}catch{cache.players=[]}
-  try{cache.dimensions=playerDimensions()}catch{cache.dimensions=[]}
+  try{cache.players=world.getAllPlayers()}catch(error){reportCaughtError("clusters/cache","cache.players=world.getAllPlayers() at source line 51",error);cache.players=[]}
+  try{cache.dimensions=discoverDimensions()}catch(error){reportCaughtError("clusters/cache","cache.dimensions=discoverDimensions()",error);cache.dimensions=[]}
   return cache.dimensions;
 };
 
 /** Reads a numeric entity component only once during a core cache refresh. */
 const componentValue=(entity:Entity,id:"minecraft:skin_id"|"minecraft:variant"):number=>{
-  try{return entity.getComponent(id)?.value??0}catch{return 0}
+  try{return entity.getComponent(id)?.value??0}catch(error){reportCaughtError("clusters/cache","return entity.getComponent(id)?.value??0 at source line 58",error);return 0}
 };
 
 /** Tests a type family only once while classifying a cached dragon. */
 const hasFamily=(entity:Entity,family:string):boolean=>{
-  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}
+  try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("clusters/cache","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 63",error);return false}
 };
 
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/cache","return entity.hasTag(tag) at source line 66",error);return false}};
 
 /** Converts cached skin/variant values into the music and mechanics phase group. */
 const resolveStormGroup=(skinId:number,variant:number):StormGroup|null=>{
@@ -79,7 +82,7 @@ const classifyDragon=(entity:Entity):StormDragonData=>{
   const isMainStorm=hasFamily(entity,"main_wither_storm");
   const isHead=skinId===10&&(isMainStorm||hasFamily(entity,"wither_storm_head"));
   let sideBody=false;
-  try{sideBody=entity.hasTag("s_l")||entity.hasTag("s_r")}catch{}
+  try{sideBody=entity.hasTag("s_l")||entity.hasTag("s_r")}catch(error){reportCaughtError("clusters/cache","sideBody=entity.hasTag(\"s_l\")||entity.hasTag(\"s_r\") at source line 83",error);}
   const isAuraSource=!isHead&&!IGNORED_AURA_VARIANTS.has(variant)&&(sideBody||skinId===1||skinId===3||isMainStorm);
   return{entity,skinId,variant,group:resolveStormGroup(skinId,variant),isMainStorm,isHead,isAuraSource};
 };
@@ -89,6 +92,7 @@ const refreshCore=():void=>{
   const dimensions=refreshDimensionsAndPlayers();
   cache.dragons=query(dimensions,{type:"minecraft:ender_dragon"});
   cache.commandedWithers=query(dimensions,{type:"decayed:commanded_wither"});
+  cache.primedFormidibombs=query(dimensions,{type:"decayed:primed_formidibomb"});
   cache.stormHeads=query(dimensions,{type:"decayed:storm_head"});
   cache.s_r2=query(dimensions,{tags:["s_r2"]});
   cache.s_l2=query(dimensions,{tags:["s_l2"]});
@@ -132,9 +136,12 @@ const refreshClusters=():void=>{
 let started=false,nextCoreTick=0,nextClusterTick=0;
 
 /** Advances the core and cluster caches only when their next refresh tick is reached. */
-const tickCache=():void=>{
+const tickCoreCache=():void=>{
   const tick=system.currentTick;
   if(tick>=nextCoreTick){nextCoreTick=tick+20;refreshCore()}
+};
+const tickClusterCache=():void=>{
+  const tick=system.currentTick;
   if(tick>=nextClusterTick){nextClusterTick=tick+getClusterPullConfig().cacheInterval;refreshClusters()}
 };
 
@@ -142,6 +149,17 @@ const tickCache=():void=>{
 export const startCacheSystem=():void=>{
   if(started)return;
   started=true;
-  tickCache();
-  system.runInterval(tickCache,1);
+  // No world-state access occurs in root/early execution. The core snapshot runs
+  // before the storm tasks that consume it; the larger cluster query is gameplay work.
+  scheduleInterval("clusters/cache/core","critical",tickCoreCache,1,200);
+  scheduleInterval("clusters/cache/clusters","cluster",tickClusterCache,1,100);
 };
+
+export const getCacheDiagnostics=()=>({
+  players:cache.players.length,
+  dimensions:cache.dimensions.map(dimension=>dimension.id),
+  dragons:cache.dragons.length,
+  clusters:cache.clusterEntities.length,
+  nextCoreTick,
+  nextClusterTick
+});

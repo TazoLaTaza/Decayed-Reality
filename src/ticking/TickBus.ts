@@ -1,0 +1,80 @@
+import { system } from "@minecraft/server";
+import type { Entity } from "@minecraft/server";
+import { Config } from "../customComponents/config.js";
+import { getSchedulerDiagnostics, getSchedulerHealth, registerScheduledTask, startScheduler, stopScheduler } from "../core/Scheduler.js";
+import type { ScheduledInterval, SchedulerContext, SchedulerLane, SchedulerTaskDiagnostics } from "../core/Scheduler.js";
+import { logDiagnostic, reportCaughtError, setDiagnosticLevel } from "../core/diagnostics.js";
+
+export type RuntimeLogLevel="debug"|"info"|"warn"|"error";
+export type StormTriggerKind="procedural_weather"|"procedural_destruction"|"procedural_difficulty"|"procedural_reset";
+export type TickInterval=ScheduledInterval;
+export type TickContext=SchedulerContext;
+
+export interface StormTriggerEvent{storm:Entity;kind:StormTriggerKind;level:number;intensity:number;active:boolean;tick:number;}
+export interface TickTaskOptions{id:string;interval:TickInterval;offset?:number;enabled?:()=>boolean;run:(context:TickContext)=>void|Promise<void>;lane?:SchedulerLane;priority?:number;scope?:string;}
+export type TickTaskDiagnostics=SchedulerTaskDiagnostics;
+
+type StormTriggerHandler=(event:StormTriggerEvent)=>void;
+
+const stormHandlers=new Set<StormTriggerHandler>();
+let debugEventsStarted=false;
+let logRefreshTick=-1;
+let logEnabled=false;
+let logLevel:RuntimeLogLevel="warn";
+
+const levels:Record<RuntimeLogLevel,number>={debug:0,info:1,warn:2,error:3};
+
+const refreshLogging=():void=>{
+  if(system.currentTick<logRefreshTick)return;
+  logRefreshTick=system.currentTick+40;
+  logEnabled=Config.get<boolean>("runtime.debug.enabled",false)===true;
+  const raw=String(Config.get("runtime.debug.level","warn")??"warn").toLowerCase() as RuntimeLogLevel;
+  logLevel=raw in levels?raw:"warn";
+  setDiagnosticLevel(logEnabled?logLevel:"warn");
+};
+
+export const runtimeLog=(scope:string,level:RuntimeLogLevel,message:string,data?:Record<string,unknown>):void=>{
+  refreshLogging();
+  if(!logEnabled&&level!=="error")return;
+  if(levels[level]<levels[logLevel])return;
+  logDiagnostic(scope,level,message,data);
+};
+
+export const registerTickTask=(options:TickTaskOptions):(()=>void)=>registerScheduledTask({
+  ...options,
+  scope:options.scope??"TickBus",
+  lane:options.lane??"gameplay",
+  priority:options.priority??50
+});
+
+export const onTick=registerTickTask;
+export const onStormTrigger=(handler:StormTriggerHandler):(()=>void)=>{stormHandlers.add(handler);return()=>stormHandlers.delete(handler)};
+
+export const emitStormTrigger=(event:Omit<StormTriggerEvent,"tick">):void=>{
+  const payload:StormTriggerEvent={...event,tick:system.currentTick};
+  for(const handler of [...stormHandlers]){
+    try{handler(payload)}catch(error){reportCaughtError("TickBus","storm trigger handler",error,{level:"error",details:{kind:event.kind}})}
+  }
+};
+
+const startDebugEvents=():void=>{
+  if(debugEventsStarted)return;
+  debugEventsStarted=true;
+  system.afterEvents.scriptEventReceive.subscribe(event=>{
+    if(event.id!=="decayed:runtime_debug")return;
+    const source=event.sourceEntity as unknown as {sendMessage?:(message:string)=>void}|undefined;
+    if(!source?.sendMessage)return;
+    try{
+      const diagnostics=getSchedulerDiagnostics(),health=getSchedulerHealth();
+      source.sendMessage(`§bRuntime tasks: ${diagnostics.length} | pressure=${health.pressure} | tick=${health.lastTickDurationMs.toFixed(2)}ms | deferred=${health.deferredLastTick} | quarantined=${health.quarantinedTasks}`);
+      source.sendMessage(`§7Budgets: critical=${health.laneDurationMs.critical.toFixed(2)} gameplay=${health.laneDurationMs.gameplay.toFixed(2)} visual=${health.laneDurationMs.visual.toFixed(2)} background=${health.laneDurationMs.background.toFixed(2)} ms`);
+      const noteworthy=diagnostics.filter(task=>task.errors>0||task.suspended||task.running).sort((a,b)=>Number(b.suspended)-Number(a.suspended)||b.errors-a.errors).slice(0,10);
+      for(const task of noteworthy)source.sendMessage(`§7${task.id} §f${task.lane}${task.suspended?" §cQUARANTINED":""} runs=${task.runs} errors=${task.errors} avg=${task.averageDurationMs.toFixed(2)}ms async=${task.lastAsyncDurationTicks}t`);
+      if(diagnostics.length>noteworthy.length)source.sendMessage(`§8Showing ${noteworthy.length} noteworthy tasks. Full details remain in scheduler diagnostics.`);
+    }catch(error){reportCaughtError("TickBus","send runtime debug report",error,{level:"error",cooldownTicks:40})}
+  });
+};
+
+export const startTickBus=():void=>{startDebugEvents();startScheduler()};
+export const stopTickBus=():void=>stopScheduler();
+export const getTickBusDiagnostics=():TickTaskDiagnostics[]=>getSchedulerDiagnostics();

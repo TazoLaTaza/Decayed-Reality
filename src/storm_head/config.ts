@@ -14,8 +14,8 @@ export const HEAD_SEATS={
 
 export const HEAD_MODE_OFFSET={
   idle:[0,0,0] as const,
-  tracking:[0,-0.08,0.55] as const,
-  attack:[0,-0.22,1.25] as const
+  tracking:[0,0,0] as const,
+  attack:[0,0,0] as const
 };
 
 export const HEAD_CFG={
@@ -24,14 +24,19 @@ export const HEAD_CFG={
   keepDistance:256,
   helperDistance:180,
   positionSnapDistance:28,
-  carrierHalfLifeMain:7.5,
-  carrierHalfLifeSide:9,
-  positionHalfLifeMain:4,
-  positionHalfLifeSide:5,
-  idleLookHalfLife:15,
-  trackingLookHalfLife:17,
-  attackLookHalfLife:11,
-  fastAttackLookHalfLife:1.7,
+  carrierHalfLifeMain:10,
+  carrierHalfLifeSide:12,
+  positionHalfLifeMain:7,
+  positionHalfLifeSide:8,
+  idleLookHalfLife:24,
+  trackingLookHalfLife:24,
+  attackLookHalfLife:20,
+  fastAttackLookHalfLife:8,
+  maxYawStep:1.5,
+  fastMaxYawStep:2.5,
+  maxPitchStep:1,
+  fastMaxPitchStep:1.8,
+  angularAcceleration:0.12,
   yawLimit:85,
   severedYawLimit:34,
   pitchMin:-78,
@@ -39,35 +44,40 @@ export const HEAD_CFG={
   severedPitchMin:-6,
   severedPitchMax:78,
   idlePitch:48,
-  idleYawRange:72,
-  idleRethinkMin:90,
-  idleRethinkMax:200,
-  severedIdleRethinkMin:120,
-  severedIdleRethinkMax:240,
-  idleMicroYaw:3.2,
-  idleMicroPitch:1.8,
-  structureSpread:6,
+  idleYawRange:48,
+  idleRethinkMin:160,
+  idleRethinkMax:300,
+  severedIdleRethinkMin:180,
+  severedIdleRethinkMax:340,
+  idleMicroYaw:1.6,
+  idleMicroPitch:0.9,
   fireworkSpread:1.5
 } as const;
 
 export const BEAM_CFG={
   stormMaxDistance:196,
   commandedMaxDistance:128,
-  stormRadius:2.25,
-  stormEndRadius:11.25,
+  stormRadius:1,
+  stormEndRadius:5,
   commandedRadius:5.5,
   commandedEndRadius:5.5,
   releaseRadiusScale:1.35,
-  lockGraceTicks:10,
+  lockGraceTicks:30,
   entitySpeed:0.40,
   entityNearSpeed:0.18,
   entityNearDistance:4,
+  entityAbsorbDistance:3.5,
   entityMaxImpulse:0.30,
   entityVelocityDamping:0.72,
-  playerSpring:0.0255,
+  playerSpring:0.034,
   playerDamping:0.30,
-  playerMaxImpulse:0.080,
-  playerManualPullScale:0.58,
+  playerLateralSpring:0.068,
+  playerLateralDamping:0.42,
+  playerAxialMaxImpulse:0.14,
+  playerAxialSpeedScale:1/3,
+  playerLateralMaxImpulse:0.12,
+  playerMaxImpulse:0.20,
+  playerManualPullScale:0.82,
   manualEscapeInput:0.78,
   manualEscapeTicks:80,
   escapeCooldownTicks:35,
@@ -75,13 +85,13 @@ export const BEAM_CFG={
   sourceTeleportReleaseDistance:12,
   sourceFollowPlayer:0.045,
   sourceFollowMaxImpulse:0.035,
-  clusterSpring:0.12,
-  clusterDamping:0.55,
-  clusterMaxImpulse:0.24,
-  clusterBeamShrinkFar:0.34,
-  clusterBeamShrinkNear:0.82,
+  clusterBeamShrinkFar:0.646,
+  clusterBeamShrinkNear:1.058,
   clusterNearDistance:42,
-  clusterAbsorbDistance:8.5,
+  clusterHandoffDistance:3,
+  clusterBeamMaxStep:2.4,
+  clusterOutsideAxialScale:0.25,
+  clusterCaptureMargin:0.35,
   clusterReleaseCooldownTicks:80,
   commandedRotateDistance:7,
   commandedRotateAlpha:0.16,
@@ -93,9 +103,22 @@ export const BEAM_AIM={
   stormHead:{yaw:0,pitch:0},
   dragon10:{yaw:0,pitch:-1},
   commanded:{yaw:0,pitch:0},
-  stormOffset:{x:0,y:0,z:0} as Vector3,
-  dragon10Offset:{x:0,y:0,z:0} as Vector3,
+  stormOffset:{x:0,y:1,z:0} as Vector3,
+  dragon10Offset:{x:0,y:-1,z:0} as Vector3,
   commandedOffset:{x:0,y:0,z:0} as Vector3
+} as const;
+
+export const FORMIDIBOMB_TARGET_CFG={
+  entityType:"decayed:primed_formidibomb",
+  explosionType:"decayed:formidi_explosion",
+  detectionRadius:50,
+  keepRadius:58,
+  lostGraceTicks:20,
+  scanInterval:4,
+  pullSpeed:0.20,
+  pullMaxImpulse:0.095,
+  pullDamping:0.65,
+  contactRadius:2.25
 } as const;
 
 export const OUTAGE_CFG={
@@ -103,22 +126,40 @@ export const OUTAGE_CFG={
   tickInterval:5,
   firstMin:100,
   firstMax:640,
-  intervalMin:2800,
-  intervalMax:4200,
+  intervalMin:8400,
+  intervalMax:12600,
   durationMin:200,
   durationMax:340
 } as const;
 
+export const BEAM_VISUAL_CFG={
+  interval:2,
+  contactRefreshInterval:1,
+  contactMaxAge:6,
+  minDistance:3,
+  shrinkAlpha:0.28,
+  extendAlpha:0.18,
+  syncEpsilon:0.25
+} as const;
+
 export const GROUND_BEAM_CFG={
   enabled:true,
-  interval:5,
-  cooldownMin:22,
-  cooldownMax:36,
+  interval:1,
+  cooldownMin:3,
+  cooldownMax:7,
   maxDistance:196,
-  radius:3,
+  radius:6,
   baseClusters:4,
-  outputMultiplier:0.7,
-  surfaceScan:4
+  outputMultiplier:2.75,
+  generalOutputScale:1,
+  constructionMultiplier:3,
+  constructionOperationsPerTick:3,
+  surfaceScan:6,
+  sweepContactDistance:3,
+  sweepCooldown:3,
+  contactDedupeTicks:40,
+  contactDedupeCell:2,
+  contactHistoryLimit:32
 } as const;
 
 export const DEBUG_CFG={

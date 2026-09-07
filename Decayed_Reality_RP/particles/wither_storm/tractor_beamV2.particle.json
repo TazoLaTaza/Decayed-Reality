@@ -15,7 +15,7 @@
 				"velocity": true
 			},
 			"minecraft:emitter_rate_steady": {
-				"spawn_rate": 70,
+				"spawn_rate": 30,
 				"max_particles": 300
 			},
 			"minecraft:emitter_lifetime_looping": {
@@ -26,7 +26,7 @@
 				"max_lifetime": "math.random(1,8)"
 			},
 			"minecraft:particle_motion_parametric": {
-				"relative_position": ["math.cos(v.particle_random_1*360)*0.2*(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime", "math.sin(v.particle_random_1*360)*0.2*(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime", "-(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime*v.particle_lifetime"]
+				"relative_position": ["math.cos(v.particle_random_1*360)*0.2*(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime", "math.sin(v.particle_random_1*360)*0.3*(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime", "-(1-v.particle_age/v.particle_lifetime)*variable.particle_lifetime*v.particle_lifetime"]
 			},
 			"minecraft:particle_appearance_billboard": {
 				"size": ["0.1*v.particle_random_3", "0.1*v.particle_random_3"],
@@ -43,8 +43,8 @@
 					"interpolant": "v.particle_age / v.particle_lifetime",
 					"gradient": {
 						"0.0": "#00EAB5FF",
-						"0.1": "#FFD27DFF",
-						"0.63": "#FFEFA4FF",
+						"0.1": "#47D27DFF",
+						"0.63": "#54EFA4FF",
 						"1.0": "#00EAB5FF"
 					}
 				}

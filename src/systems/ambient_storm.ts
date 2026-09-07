@@ -1,7 +1,9 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Player } from "@minecraft/server";
-import { cache } from "../clusters/cache";
-import type { StormDragonData, StormGroup } from "../clusters/cache";
+import { cache } from "../clusters/cache.js";
+import type { StormDragonData, StormGroup } from "../clusters/cache.js";
 
 type AmbienceChannel="body"|"wind"|"whispers"|"thunder";
 type LoopSound={id:string;duration:number;volume?:number;pitch?:number};
@@ -114,25 +116,25 @@ const play=(player:Player,sound:LoopSound):boolean=>{
   try{
     player.playSound(sound.id,{volume:sound.volume??1,pitch:sound.pitch??1});
     return true;
-  }catch{
+  }catch(error){reportCaughtError("systems/ambient_storm","player.playSound(sound.id,{volume:sound.volume??1,pitch:sound.pitch??1}); return true; at source line 118",error);
     try{
       player.runCommand(`playsound ${sound.id} @s ~ ~ ~ ${clamp(sound.volume??1,0,1)} ${clamp(sound.pitch??1,0.01,10)}`);
       return true;
-    }catch{return false}
+    }catch(error){reportCaughtError("systems/ambient_storm","player.runCommand(`playsound ${sound.id} @s ~ ~ ~ ${clamp(sound.volume??1,0,1)} ${clamp(sound.pitch??1,0.01,10)}`); return true; at source line 122",error);return false}
   }
 };
 
 const playTexture=(player:Player,texture:OptionalTexture):boolean=>{
   const volume=random(texture.minVolume,texture.maxVolume),pitch=random(texture.minPitch,texture.maxPitch);
   try{player.playSound(texture.id,{volume,pitch});return true}
-  catch{
+  catch(error){reportCaughtError("systems/ambient_storm","player.playSound(texture.id,{volume,pitch});return true at source line 129",error);
     try{player.runCommand(`playsound ${texture.id} @s ~ ~ ~ ${clamp(volume,0,1)} ${clamp(pitch,0.01,10)}`);return true}
-    catch{return false}
+    catch(error){reportCaughtError("systems/ambient_storm","player.runCommand(`playsound ${texture.id} @s ~ ~ ~ ${clamp(volume,0,1)} ${clamp(pitch,0.01,10)}`);return true at source line 131",error);return false}
   }
 };
 
 /** Uses the stable command fallback so currently playing long samples are cut on phase/state changes. */
-const stop=(player:Player,soundId:string):void=>{try{player.runCommand(`stopsound @s ${soundId}`)}catch{}};
+const stop=(player:Player,soundId:string):void=>{try{player.runCommand(`stopsound @s ${soundId}`)}catch(error){reportCaughtError("systems/ambient_storm","player.runCommand(`stopsound @s ${soundId}`) at source line 136",error);}};
 const stopAllManaged=(player:Player):void=>{for(const soundId of ALL_MANAGED_SOUND_IDS)stop(player,soundId)};
 
 const clearChannel=(player:Player,state:PlayerAmbienceState,channel:AmbienceChannel,tick:number):void=>{
@@ -184,7 +186,7 @@ const nearestStorm=(player:Player,storms:StormDragonData[]):{data:StormDragonDat
 
 const actionGap=(storm:StormDragonData):{min:number;max:number;textureScale:number}=>{
   let action=0;
-  try{const raw=storm.entity.getDynamicProperty("q_last_action");if(typeof raw==="number")action=raw}catch{}
+  try{const raw=storm.entity.getDynamicProperty("q_last_action");if(typeof raw==="number")action=raw}catch(error){reportCaughtError("systems/ambient_storm","const raw=storm.entity.getDynamicProperty(\"q_last_action\");if(typeof raw===\"number\")action=raw at source line 188",error);}
   if(action===0)return{min:4,max:14,textureScale:0.68};
   if(action===2)return{min:10,max:24,textureScale:0.82};
   return{min:22,max:44,textureScale:1.12};
@@ -283,7 +285,7 @@ const updatePlayer=(player:Player,storms:StormDragonData[],tick:number):void=>{
   updateBowels(player,state,distSq,tick);
 };
 
-system.runInterval(()=>{
+scheduleInterval("systems/ambient_storm","visual",()=>{
   const tick=system.currentTick,players=cache.players??[],storms=activeStormData(),alive=new Set<string>();
   for(const player of players){
     if(!player?.isValid)continue;

@@ -1,7 +1,10 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { CLUSTER_DYNAMIC, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig";
-import { validEntity } from "./clusterUtils";
+import { CLUSTER_DYNAMIC, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG, TERRAIN_CLUSTER_CONFIG } from "./clusterConfig.js";
+import { validEntity } from "./clusterUtils.js";
+import { terrainClusterVisual } from "../systems/constructionBlocks.js";
 
 export type ClusterPullMode="vortex"|"beam";
 export type ClusterPullOwner={mode:ClusterPullMode;sourceId?:string};
@@ -33,19 +36,27 @@ const clusterStates=new Map<string,ClusterState>();
 const groupChildren=new Map<string,Set<string>>();
 const consumedGroups=new Map<string,number>();
 const ZERO:Vector3={x:0,y:0,z:0};
+let terrainSpawnTick=-1,terrainSpawns=0;
 
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+/** Enforces one shared terrain-cluster spawn budget across body and beam producers. */
+export const claimTerrainClusterSpawnBudget=():boolean=>{
+  if(terrainSpawnTick!==system.currentTick){terrainSpawnTick=system.currentTick;terrainSpawns=0}
+  if(terrainSpawns>=TERRAIN_CLUSTER_CONFIG.spawnBudgetPerTick)return false;
+  terrainSpawns++;return true;
+};
+
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/clusterData","return entity.hasTag(tag) at source line 38",error);return false}};
 const setTag=(entity:Entity,tag:string,value:boolean):void=>{try{
   if(value&&!entity.hasTag(tag))entity.addTag(tag);
   else if(!value&&entity.hasTag(tag))entity.removeTag(tag);
-}catch{}};
-const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch{}};
+}catch(error){reportCaughtError("clusters/clusterData","if(value&&!entity.hasTag(tag))entity.addTag(tag); else if(!value&&entity.hasTag(tag))entity.removeTag(tag); at source line 42",error);}};
+const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch(error){reportCaughtError("clusters/clusterData","entity.setDynamicProperty(key,value) at source line 43",error);}};
 
 /** Returns the client-synchronized pull activation property. */
-export const isClusterPullable=(entity:Entity):boolean=>{try{return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true}catch{return false}};
+export const isClusterPullable=(entity:Entity):boolean=>{try{return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true}catch(error){reportCaughtError("clusters/clusterData","return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true at source line 46",error);return false}};
 
 /** Updates the pull activation property without creating a legacy tag. */
-const setClusterPullable=(entity:Entity,value:boolean):void=>{try{entity.setProperty(CLUSTER_PROPERTIES.pullable,value)}catch{}};
+const setClusterPullable=(entity:Entity,value:boolean):void=>{try{entity.setProperty(CLUSTER_PROPERTIES.pullable,value)}catch(error){reportCaughtError("clusters/clusterData","entity.setProperty(CLUSTER_PROPERTIES.pullable,value) at source line 49",error);}};
 
 const clearRelationProperties=(entity:Entity):void=>{
   setDynamic(entity,CLUSTER_DYNAMIC.leaderId,undefined);
@@ -88,9 +99,9 @@ const indexChild=(record:GluedClusterRecord):void=>{
 
 const removeEntitySafe=(entity:Entity):boolean=>{
   if(!validEntity(entity))return false;
-  try{entity.remove();return true}catch{}
-  try{entity.triggerEvent("decayed:death");return true}catch{}
-  try{entity.runCommand("kill @s");return true}catch{}
+  try{entity.remove();return true}catch(error){reportCaughtError("clusters/clusterData","entity.remove();return true at source line 92",error);}
+  try{entity.triggerEvent("decayed:death");return true}catch(error){reportCaughtError("clusters/clusterData","entity.triggerEvent(\"decayed:death\");return true at source line 93",error);}
+  try{entity.runCommand("kill @s");return true}catch(error){reportCaughtError("clusters/clusterData","entity.runCommand(\"kill @s\");return true at source line 94",error);}
   return false;
 };
 
@@ -103,10 +114,10 @@ export const recoverGluedChild=(child:Entity):GluedClusterRecord|undefined=>{
     x=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetX);
     y=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetY);
     z=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetZ);
-  }catch{return undefined}
+  }catch(error){reportCaughtError("clusters/clusterData","leaderId=child.getDynamicProperty(CLUSTER_DYNAMIC.leaderId); x=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetX); y=child.getDynamicProperty at source line 107",error);return undefined}
   if(typeof leaderId!=="string"||!leaderId||leaderId===child.id||typeof x!=="number"||typeof y!=="number"||typeof z!=="number"||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return undefined;
   let leader:Entity|undefined;
-  try{leader=world.getEntity(leaderId)}catch{}
+  try{leader=world.getEntity(leaderId)}catch(error){reportCaughtError("clusters/clusterData","leader=world.getEntity(leaderId) at source line 110",error);}
   if(!validEntity(leader)||leader.dimension.id!==child.dimension.id)return undefined;
   return registerGluedChild(leader,child,{x,y,z});
 };
@@ -141,7 +152,7 @@ export const resolveClusterLeader=(entity:Entity):Entity|undefined=>{
 export const getClusterPullOwner=(entity:Entity):ClusterPullOwner=>{
   const leader=resolveClusterLeader(entity)??entity;
   let mode:unknown,sourceId:unknown;
-  try{mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)}catch{}
+  try{mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)}catch(error){reportCaughtError("clusters/clusterData","mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId) at source line 145",error);}
   const resolvedMode:ClusterPullMode=mode==="vortex"?"vortex":mode==="beam"||hasTag(leader,CLUSTER_TAGS.beamOwned)||hasTag(leader,"beam")?"beam":"vortex";
   return{mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};
 };
@@ -199,6 +210,33 @@ export const getClusterMembers=(entity:Entity):ClusterMember[]=>{
   return members;
 };
 
+/** Marks one rigid leader as the visual/mechanical terrain-cluster subtype. */
+export const markTerrainCluster=(entity:Entity,variant:number,sourceType:string):Entity|undefined=>{
+  const leader=resolveClusterLeader(entity);if(!leader)return undefined;
+  const visualVariant=Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant))),visual=terrainClusterVisual(sourceType);
+  setTag(leader,CLUSTER_TAGS.terrain,true);
+  for(let index=0;index<TERRAIN_CLUSTER_CONFIG.variants;index++)setTag(leader,`terrain_cluster_variant_${index}`,index===visualVariant);
+  setDynamic(leader,CLUSTER_DYNAMIC.terrainVariant,visualVariant);
+  try{
+    leader.setProperty(CLUSTER_PROPERTIES.terrain,true);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainShape,visualVariant);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainMaterial,visual.material);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainGrass,visual.grass);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainTransparent,visual.transparent);
+    leader.setProperty(CLUSTER_PROPERTIES.terrainAbsorbing,false);
+  }catch(error){reportCaughtError("clusters/clusterData","sync terrain cluster visuals",error,{cooldownTicks:100})}
+  return leader;
+};
+
+export const isTerrainCluster=(entity:Entity):boolean=>{
+  const leader=resolveClusterLeader(entity);return !!leader&&hasTag(leader,CLUSTER_TAGS.terrain);
+};
+
+export const setTerrainClusterAbsorbing=(entity:Entity,value:boolean):void=>{
+  const leader=resolveClusterLeader(entity);if(!leader||!hasTag(leader,CLUSTER_TAGS.terrain))return;
+  try{leader.setProperty(CLUSTER_PROPERTIES.terrainAbsorbing,value)}catch(error){reportCaughtError("clusters/clusterData","sync terrain absorbing state",error,{cooldownTicks:100})}
+};
+
 /** Marks a cluster as ready for storm pulling. */
 export const markClusterActivated=(entity:Entity):ClusterState|undefined=>{
   const state=getClusterState(entity);
@@ -213,6 +251,7 @@ export const markClusterPulled=(entity:Entity):ClusterState|undefined=>{
   const state=getClusterState(entity);
   if(!state||!state.activated||!isClusterPullable(state.leader))return undefined;
   state.lastPullTick=system.currentTick;state.falling=false;state.fallSpeed=0;
+  setTerrainClusterAbsorbing(state.leader,true);
   for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.falling,false);
   return state;
 };
@@ -222,6 +261,7 @@ export const beginClusterFall=(entity:Entity):ClusterState|undefined=>{
   const state=getClusterState(entity);
   if(!state)return undefined;
   state.falling=true;state.fallSpeed=0;
+  setTerrainClusterAbsorbing(state.leader,false);
   for(const member of getClusterMembers(state.leader))setTag(member.entity,CLUSTER_TAGS.falling,true);
   return state;
 };
@@ -261,7 +301,7 @@ export const syncGluedChildren=(entity:Entity):number=>{
     try{
       member.entity.teleport(target,{keepVelocity:false});member.entity.clearVelocity();
       relation.lastSync=target;relation.lastSyncTick=tick;synced++;
-    }catch{}
+    }catch(error){reportCaughtError("clusters/clusterData","member.entity.teleport(target,{keepVelocity:false});member.entity.clearVelocity(); relation.lastSync=target;relation.lastSyncTick=tick;synce at source line 265",error);}
   }
   return synced;
 };
@@ -308,5 +348,5 @@ let cleanupStarted=false;
 /** Starts periodic hierarchy cleanup once. */
 export const startClusterDataCleanup=():void=>{
   if(cleanupStarted)return;cleanupStarted=true;
-  system.runInterval(cleanupClusterData,LIFECYCLE_CONFIG.cleanupInterval);
+  scheduleInterval("clusters/clusterData","cluster",cleanupClusterData,LIFECYCLE_CONFIG.cleanupInterval,40);
 };

@@ -1,3 +1,4 @@
+import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Entity, Vector3 } from "@minecraft/server";
 
 export type AxisSurfaceHit={block:Block;direction:Vector3;distance:number};
@@ -8,7 +9,7 @@ const AXES:readonly Vector3[]=[
   {x:0,y:0,z:1},{x:0,y:0,z:-1}
 ];
 
-const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("clusters/surfaceProximity","return !!entity?.isValid at source line 11",error);return false}};
 const axisDistance=(origin:Vector3,block:Block,direction:Vector3):number=>{
   if(direction.x>0)return Math.max(0,block.x-origin.x);
   if(direction.x<0)return Math.max(0,origin.x-(block.x+1));
@@ -27,7 +28,7 @@ export const findNearestAxisSurface=(entity:Entity,maxDistance:number):AxisSurfa
     const block=hit?.block;if(!block||block.isAir||block.isLiquid)continue;
     const distance=axisDistance(origin,block,direction);
     if(distance<=maxDistance&&(!nearest||distance<nearest.distance))nearest={block,direction,distance};
-  }catch{}
+  }catch(error){reportCaughtError("clusters/surfaceProximity","const hit=entity.dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false}); const bloc at source line 30",error);}
   return nearest;
 };
 

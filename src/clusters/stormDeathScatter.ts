@@ -1,7 +1,10 @@
+import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
-import { cache } from "./cache";
-import { getComponentValue, hasFamily, isReplaceableBlock, validEntity } from "./clusterUtils";
+import { cache } from "./cache.js";
+import { getComponentValue, hasFamily, isReplaceableBlock, validEntity } from "./clusterUtils.js";
 
 /** CWSBP-style native-physics debris. This system never enrolls debris into decayed:cluster mechanics. */
 export const STORM_DEATH_SCATTER_CONFIG={
@@ -138,10 +141,10 @@ let payloadPool:string[]=[...STORM_FLESH_BLOCK_IDS,...STORM_WITHERED_BLOCK_IDS],
 
 const random=(min:number,max:number):number=>min+Math.random()*(max-min);
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(max-min+1));
-const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??Infinity}catch{return Infinity}};
-const stringProperty=(entity:Entity,id:string):string=>{try{return String(entity.getProperty(id)??"").toLowerCase()}catch{return""}};
-const isSolid=(block:Block|undefined):boolean=>{try{return !!block&&!block.isAir&&!block.isLiquid}catch{return false}};
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??Infinity}catch(error){reportCaughtError("clusters/stormDeathScatter","return entity.getComponent(\"minecraft:health\")?.currentValue??Infinity at source line 142",error);return Infinity}};
+const stringProperty=(entity:Entity,id:string):string=>{try{return String(entity.getProperty(id)??"").toLowerCase()}catch(error){reportCaughtError("clusters/stormDeathScatter","return String(entity.getProperty(id)??\"\").toLowerCase() at source line 143",error);return""}};
+const isSolid=(block:Block|undefined):boolean=>{try{return !!block&&!block.isAir&&!block.isLiquid}catch(error){reportCaughtError("clusters/stormDeathScatter","return !!block&&!block.isAir&&!block.isLiquid at source line 144",error);return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/stormDeathScatter","return entity.hasTag(tag) at source line 145",error);return false}};
 
 /** Finds only the real main body, excluding skin-10 head dragons. */
 const isMainStormBodyIdentity=(entity:Entity):boolean=>{
@@ -149,7 +152,7 @@ const isMainStormBodyIdentity=(entity:Entity):boolean=>{
     if(entity.typeId!=="minecraft:ender_dragon")return false;
     const cached=cache.stormDragonDataById?.get(entity.id),skin=cached?.skinId??getComponentValue(entity,"minecraft:skin_id",-1);
     return skin!==10&&(cached?.isMainStorm===true||hasFamily(entity,"main_wither_storm"));
-  }catch{return false}
+  }catch(error){reportCaughtError("clusters/stormDeathScatter","if(entity.typeId!==\"minecraft:ender_dragon\")return false; const cached=cache.stormDragonDataById?.get(entity.id),skin=cached?.skinId??getCom at source line 153",error);return false}
 };
 
 const isSeveredBodyIdentity=(entity:Entity):boolean=>{
@@ -157,7 +160,7 @@ const isSeveredBodyIdentity=(entity:Entity):boolean=>{
     if(entity.typeId!=="minecraft:ender_dragon"||getComponentValue(entity,"minecraft:skin_id",-1)===10)return false;
     const variant=getComponentValue(entity,"minecraft:variant",-1),phase=stringProperty(entity,"decayed:storm_phases");
     return variant===14||variant===15||phase==="severed_left"||phase==="severed_right"||hasTag(entity,"s_l")||hasTag(entity,"s_r");
-  }catch{return false}
+  }catch(error){reportCaughtError("clusters/stormDeathScatter","if(entity.typeId!==\"minecraft:ender_dragon\"||getComponentValue(entity,\"minecraft:skin_id\",-1)===10)return false; const variant=getComponentV at source line 161",error);return false}
 };
 
 const isKnownBody=(entity:Entity):boolean=>knownBodies.has(entity.id)||isMainStormBodyIdentity(entity);
@@ -179,7 +182,7 @@ const rememberBody=(entity:Entity,currentHealth=health(entity)):KnownBody|undefi
       playDead:isPlayDead(entity,skin),devour:isDevour(entity,skin)
     };
     knownBodies.set(entity.id,snapshot);return snapshot;
-  }catch{return previous}
+  }catch(error){reportCaughtError("clusters/stormDeathScatter","const skin=getComponentValue(entity,\"minecraft:skin_id\",previous?.skin??-1),snapshot:KnownBody={ dimension:entity.dimension,location:{...ent at source line 183",error);return previous}
 };
 
 const rememberSevered=(entity:Entity,currentHealth=health(entity)):KnownSevered|undefined=>{
@@ -188,7 +191,7 @@ const rememberSevered=(entity:Entity,currentHealth=health(entity)):KnownSevered|
   try{
     const snapshot:KnownSevered={dimension:entity.dimension,location:{...entity.location},health:Number.isFinite(currentHealth)?currentHealth:previous?.health??Infinity};
     knownSevereds.set(entity.id,snapshot);return snapshot;
-  }catch{return previous}
+  }catch(error){reportCaughtError("clusters/stormDeathScatter","const snapshot:KnownSevered={dimension:entity.dimension,location:{...entity.location},health:Number.isFinite(currentHealth)?currentHealth:pr at source line 192",error);return previous}
 };
 
 const groundDistance=(storm:Entity,maxDistance=160):number|undefined=>{
@@ -196,7 +199,7 @@ const groundDistance=(storm:Entity,maxDistance=160):number|undefined=>{
     const hit=storm.dimension.getBlockFromRay(storm.location,{x:0,y:-1,z:0},{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false});
     if(!hit?.block||hit.block.isLiquid)return undefined;
     return Math.max(0,storm.location.y-(hit.block.y+1));
-  }catch{return undefined}
+  }catch(error){reportCaughtError("clusters/stormDeathScatter","const hit=storm.dimension.getBlockFromRay(storm.location,{x:0,y:-1,z:0},{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false}) at source line 200",error);return undefined}
 };
 
 const scatterLocation=(origin:Vector3):Vector3=>({
@@ -213,19 +216,19 @@ const pruneFallingBlocks=():void=>{
 /** Mirrors CWSBP's entitySpawn setup: choose corrupted payload, equip it, then apply one native impulse. */
 const configureFallingBlock=(entity:Entity,forcedBlockType?:string):void=>{
   if(!validEntity(entity)||entity.typeId!==STORM_DEATH_SCATTER_CONFIG.entityType)return;
-  let configured=false;try{configured=entity.hasTag(CONFIGURED_TAG)}catch{return}
+  let configured=false;try{configured=entity.hasTag(CONFIGURED_TAG)}catch(error){reportCaughtError("clusters/stormDeathScatter","configured=entity.hasTag(CONFIGURED_TAG) at source line 217",error);return}
   const stored=String(entity.getDynamicProperty(BLOCK_PROPERTY)??""),blockType=forcedBlockType||stored||randomPayload();
   if(forcedBlockType||!stored){
-    try{entity.setDynamicProperty(BLOCK_PROPERTY,blockType)}catch{}
+    try{entity.setDynamicProperty(BLOCK_PROPERTY,blockType)}catch(error){reportCaughtError("clusters/stormDeathScatter","entity.setDynamicProperty(BLOCK_PROPERTY,blockType) at source line 220",error);}
     let equipped=false;
-    try{equipped=entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true}catch{}
-    if(!equipped)system.run(()=>{try{if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`)}catch{}});
+    try{equipped=entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true}catch(error){reportCaughtError("clusters/stormDeathScatter","equipped=entity.getComponent(\"minecraft:equippable\")?.setEquipment(EquipmentSlot.Mainhand,new ItemStack(blockType))===true at source line 222",error);}
+    if(!equipped)deferNextTick("clusters/stormDeathScatter","cluster",()=>{try{if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`)}catch(error){reportCaughtError("clusters/stormDeathScatter","if(validEntity(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${blockType}`) at source line 223",error);}});
   }
   liveFallingBlocks.set(entity.id,entity);
   if(configured)return;
-  try{entity.addTag(CONFIGURED_TAG)}catch{return}
+  try{entity.addTag(CONFIGURED_TAG)}catch(error){reportCaughtError("clusters/stormDeathScatter","entity.addTag(CONFIGURED_TAG) at source line 227",error);return}
   const mark=getComponentValue(entity,"minecraft:mark_variant",0),horizontal=mark===5?STORM_DEATH_SCATTER_CONFIG.bigHorizontalImpulse:STORM_DEATH_SCATTER_CONFIG.smallHorizontalImpulse;
-  try{entity.applyImpulse({x:random(-horizontal,horizontal),y:random(STORM_DEATH_SCATTER_CONFIG.verticalImpulseMin,STORM_DEATH_SCATTER_CONFIG.verticalImpulseMax),z:random(-horizontal,horizontal)})}catch{}
+  try{entity.applyImpulse({x:random(-horizontal,horizontal),y:random(STORM_DEATH_SCATTER_CONFIG.verticalImpulseMin,STORM_DEATH_SCATTER_CONFIG.verticalImpulseMax),z:random(-horizontal,horizontal)})}catch(error){reportCaughtError("clusters/stormDeathScatter","entity.applyImpulse({x:random(-horizontal,horizontal),y:random(STORM_DEATH_SCATTER_CONFIG.verticalImpulseMin,STORM_DEATH_SCATTER_CONFIG.vert at source line 229",error);}
   if(STORM_FALLING_BLOCK_DEV.log)console.warn(`[StormFallingBlock] ${mark===5?"big":"small"} ${blockType}`);
 };
 
@@ -233,7 +236,7 @@ const configureFallingBlock=(entity:Entity,forcedBlockType?:string):void=>{
 export const spawnStormFallingBlock=(dimension:Dimension,origin:Vector3,big=false,payloadMode:PayloadMode="mixed"):Entity|undefined=>{
   pruneFallingBlocks();if(liveFallingBlocks.size>=STORM_DEATH_SCATTER_CONFIG.maxLiveFallingBlocks)return undefined;
   let entity:Entity;
-  try{entity=dimension.spawnEntity(STORM_DEATH_SCATTER_CONFIG.entityType,scatterLocation(origin),{spawnEvent:big?"big_cluster":"minecraft:entity_spawned"})}catch{return undefined}
+  try{entity=dimension.spawnEntity(STORM_DEATH_SCATTER_CONFIG.entityType,scatterLocation(origin),{spawnEvent:big?"big_cluster":"minecraft:entity_spawned"})}catch(error){reportCaughtError("clusters/stormDeathScatter","entity=dimension.spawnEntity(STORM_DEATH_SCATTER_CONFIG.entityType,scatterLocation(origin),{spawnEvent:big?\"big_cluster\":\"minecraft:entity_s at source line 237",error);return undefined}
   configureFallingBlock(entity,randomPayload(payloadMode));
   return entity;
 };
@@ -255,20 +258,20 @@ const findLandingTarget=(dimension:Dimension,location:Vector3,blockType:string,o
       const target=dimension.getBlock({x:Math.floor(location.x)+offset.x,y,z:Math.floor(location.z)+offset.z});
       if(!isReplaceableBlock(target)||!isSolid(target?.below()))continue;
       target.setType(blockType);return target;
-    }catch{}
+    }catch(error){reportCaughtError("clusters/stormDeathScatter","const target=dimension.getBlock({x:Math.floor(location.x)+offset.x,y,z:Math.floor(location.z)+offset.z}); if(!isReplaceableBlock(target)||!i at source line 259",error);}
   }
   try{
     const hit=dimension.getBlockFromRay({x:location.x,y:location.y+1.5,z:location.z},{x:0,y:-1,z:0},{maxDistance:4,includeLiquidBlocks:false,includePassableBlocks:false})?.block;
     const target=hit?.above();
     if(target&&isReplaceableBlock(target)&&isSolid(target.below())){target.setType(blockType);return target}
-  }catch{}
+  }catch(error){reportCaughtError("clusters/stormDeathScatter","const hit=dimension.getBlockFromRay({x:location.x,y:location.y+1.5,z:location.z},{x:0,y:-1,z:0},{maxDistance:4,includeLiquidBlocks:false,inc at source line 265",error);}
   return undefined;
 };
 
 /** Recreates CWSBP's revert_tainted_blocks behavior using the exact stored Decayed payload. */
 const landFallingBlock=(entity:Entity):void=>{
   if(!validEntity(entity)||entity.typeId!==STORM_DEATH_SCATTER_CONFIG.entityType)return;
-  try{if(entity.hasTag(LANDED_TAG))return;entity.addTag(LANDED_TAG)}catch{return}
+  try{if(entity.hasTag(LANDED_TAG))return;entity.addTag(LANDED_TAG)}catch(error){reportCaughtError("clusters/stormDeathScatter","if(entity.hasTag(LANDED_TAG))return;entity.addTag(LANDED_TAG) at source line 272",error);return}
   const blockType=String(entity.getDynamicProperty(BLOCK_PROPERTY)??"");
   if(blockType){
     findLandingTarget(entity.dimension,entity.location,blockType,Math.floor(Math.random()*LANDING_OFFSETS.length));
@@ -278,13 +281,13 @@ const landFallingBlock=(entity:Entity):void=>{
     }
   }
   liveFallingBlocks.delete(entity.id);
-  try{entity.remove()}catch{}
+  try{entity.remove()}catch(error){reportCaughtError("clusters/stormDeathScatter","entity.remove() at source line 282",error);}
 };
 
 const startDeathEmitter=(entity:Entity,reason="death"):void=>{
   const id=entity.id,remembered=rememberBody(entity),known=remembered??knownBodies.get(id),existing=deathEmitters.get(id);
   let dimension:Dimension|undefined,location:Vector3|undefined;
-  try{dimension=entity.dimension;location={...entity.location}}catch{}
+  try{dimension=entity.dimension;location={...entity.location}}catch(error){reportCaughtError("clusters/stormDeathScatter","dimension=entity.dimension;location={...entity.location} at source line 288",error);}
   dimension??=known?.dimension;location??=known?.location;if(!dimension||!location)return;
   playDeadEmitters.delete(id);
   if(existing){existing.storm=validEntity(entity)?entity:existing.storm;existing.dimension=dimension;existing.location=location;return}
@@ -296,7 +299,7 @@ const startDeathEmitter=(entity:Entity,reason="death"):void=>{
 const startSeveredDeathEmitter=(entity:Entity,reason="severed_death"):void=>{
   const id=entity.id,remembered=rememberSevered(entity),known=remembered??knownSevereds.get(id),existing=deathEmitters.get(id);
   let dimension:Dimension|undefined,location:Vector3|undefined;
-  try{dimension=entity.dimension;location={...entity.location}}catch{}
+  try{dimension=entity.dimension;location={...entity.location}}catch(error){reportCaughtError("clusters/stormDeathScatter","dimension=entity.dimension;location={...entity.location} at source line 300",error);}
   dimension??=known?.dimension;location??=known?.location;if(!dimension||!location)return;
   if(existing){existing.storm=validEntity(entity)?entity:existing.storm;existing.dimension=dimension;existing.location=location;return}
   deathEmitters.set(id,{storm:validEntity(entity)?entity:undefined,dimension,location,remaining:STORM_DEATH_SCATTER_CONFIG.severedDeathBurstTicks,chance:STORM_DEATH_SCATTER_CONFIG.severedDeathChance,burst:STORM_DEATH_SCATTER_CONFIG.severedDeathBurst,bigChance:STORM_DEATH_SCATTER_CONFIG.severedDeathBigChance,payloadMode:"flesh",severed:true});
@@ -368,7 +371,7 @@ const tickDeathEmitters=():void=>{
     if(state.storm&&validEntity(state.storm))try{
       state.dimension=state.storm.dimension;state.location={...state.storm.location};
       if(state.severed)rememberSevered(state.storm);else rememberBody(state.storm);
-    }catch{}
+    }catch(error){reportCaughtError("clusters/stormDeathScatter","state.dimension=state.storm.dimension;state.location={...state.storm.location}; if(state.severed)rememberSevered(state.storm);else rememberB at source line 372",error);}
     if(Math.random()<state.chance)spawnBurst(state.dimension,state.location,state.burst,state.bigChance,state.payloadMode);
   }
 };
@@ -391,20 +394,20 @@ export const startStormDeathScatterSystem=():void=>{
     if(isKnownBody(entity))rememberBody(entity,newValue);
     if(isKnownSevered(entity))rememberSevered(entity,newValue);
     if(newValue<=0)routeDeathEmitter(entity,"health_changed");
-  })}catch{}
+  })}catch(error){reportCaughtError("clusters/stormDeathScatter","world.afterEvents.entityHealthChanged.subscribe(({entity,newValue})=>{ if(isKnownBody(entity))rememberBody(entity,newValue); if(isKnownSever at source line 395",error);}
   try{world.afterEvents.entityHurt.subscribe(({hurtEntity})=>{
     const currentHealth=health(hurtEntity);
     if(isKnownBody(hurtEntity))rememberBody(hurtEntity,currentHealth);
     if(isKnownSevered(hurtEntity))rememberSevered(hurtEntity,currentHealth);
     if(currentHealth<=0)routeDeathEmitter(hurtEntity,"entity_hurt");
-  })}catch{}
+  })}catch(error){reportCaughtError("clusters/stormDeathScatter","world.afterEvents.entityHurt.subscribe(({hurtEntity})=>{ const currentHealth=health(hurtEntity); if(isKnownBody(hurtEntity))rememberBody(hur at source line 401",error);}
   world.afterEvents.entityDie.subscribe(({deadEntity})=>routeDeathEmitter(deadEntity,"entity_die"));
-  try{world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity,eventId})=>{if((/(^|:)death$/).test(String(eventId).toLowerCase()))routeDeathEmitter(entity,"data_driven_death")})}catch{}
+  try{world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity,eventId})=>{if((/(^|:)death$/).test(String(eventId).toLowerCase()))routeDeathEmitter(entity,"data_driven_death")})}catch(error){reportCaughtError("clusters/stormDeathScatter","world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity,eventId})=>{if((/(^|:)death$/).test(String(eventId).toLowerCase()))routeDeathEm at source line 403",error);}
   system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{
     if(id===LAND_EVENT&&sourceEntity?.typeId===STORM_DEATH_SCATTER_CONFIG.entityType){landFallingBlock(sourceEntity);return}
     if(id===DEV_EVENT)handleDeveloperEvent(message);
   });
-  system.runInterval(()=>{pruneFallingBlocks();tickLiveStorms();tickSevereds();tickDeathEmitters()},STORM_DEATH_SCATTER_CONFIG.tickInterval);
+  scheduleInterval("clusters/stormDeathScatter","cluster",()=>{pruneFallingBlocks();tickLiveStorms();tickSevereds();tickDeathEmitters()},STORM_DEATH_SCATTER_CONFIG.tickInterval,60);
 };
 
 export const getStormDeathScatterState=()=>({

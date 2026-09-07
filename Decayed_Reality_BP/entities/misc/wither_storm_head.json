@@ -40,21 +40,7 @@
           }
         }
       },
-      "shoot": {
-        "minecraft:behavior.ranged_attack": {
-          "priority": 7,
-          "attack_radius": 120,
-          "burst_interval": 26,
-          "attack_interval_min": 10,
-          "attack_interval_max": 15,
-          "attack_radius_min": 6,
-          "charge_shoot_trigger": 1.1,
-          "charge_charged_trigger": 1
-        },
-        "minecraft:shooter": {
-          "def": "decayed:flaming_wither_skull"
-        }
-      },
+      "shoot": {},
       "bite": {
         "minecraft:behavior.delayed_attack": {
           "priority": 4,

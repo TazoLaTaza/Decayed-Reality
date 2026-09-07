@@ -43,7 +43,7 @@
 							"phase_5.5": "query.variant>=12"
 						},
 						{
-							"phase_procedural": "query.is_stunned && ( query.variant==12 || query.variant>=22 )"
+							"phase_procedural": "q.property('decayed:proc_active') && ( query.variant==12 || query.variant>=22 )"
 						},
 						{
 							"devour_phase1": "query.variant==16"

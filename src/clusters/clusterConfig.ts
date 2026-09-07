@@ -1,5 +1,5 @@
 import { system } from "@minecraft/server";
-import { Config } from "../customComponents/config";
+import { Config } from "../customComponents/config.js";
 
 export const CLUSTER_ENTITY_TYPE="decayed:cluster" as const;
 export const CLUSTER_LIKE_TYPES=["minecraft:slime","minecraft:magma_cube"] as const;
@@ -12,11 +12,18 @@ export const CLUSTER_TAGS={
   falling:"cluster_falling",
   beamOwned:"cluster_pull_beam",
   vortexOwned:"cluster_pull_vortex",
-  displayOnly:"cluster_display_only"
+  displayOnly:"cluster_display_only",
+  terrain:"terrain_clusters"
 } as const;
 
 export const CLUSTER_PROPERTIES={
-  pullable:"decayed:pullable"
+  pullable:"decayed:pullable",
+  terrain:"decayed:terrain_cluster",
+  terrainShape:"decayed:terrain_shape",
+  terrainMaterial:"decayed:terrain_material",
+  terrainGrass:"decayed:terrain_grass",
+  terrainTransparent:"decayed:terrain_transparent",
+  terrainAbsorbing:"decayed:terrain_absorbing"
 } as const;
 
 export const CLUSTER_DYNAMIC={
@@ -27,7 +34,8 @@ export const CLUSTER_DYNAMIC={
   offsetY:"decayed:cluster_offset_y",
   offsetZ:"decayed:cluster_offset_z",
   pullMode:"decayed:cluster_pull_mode",
-  sourceId:"decayed:cluster_source_id"
+  sourceId:"decayed:cluster_source_id",
+  terrainVariant:"decayed:terrain_variant"
 } as const;
 
 export const SPAWN_CONFIG={
@@ -37,6 +45,7 @@ export const SPAWN_CONFIG={
   minimumRadius:10,
   bodyCenterBias:3.0,
   bodySpawnChance:0.9,
+  generalSpawnScale:0.5,
   operationsPerTick:24,
   queueLimit:48,
   scheduledLimit:96,
@@ -49,7 +58,49 @@ export const SPAWN_CONFIG={
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
   body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:3,maxMembers:22},
-  beam:{radius:4,minMembers:2,maxMembers:8}
+  beam:{radius:7,minMembers:2,maxMembers:8}
+} as const;
+
+export type TerrainClusterSizeClass="small"|"medium"|"large";
+
+export const TERRAIN_CLUSTER_CONFIG={
+  spawnChance:0.46,
+  variants:8,
+  spawnBudgetPerTick:1,
+  supportRadius:2,
+  mediumSupportMin:6,
+  largeSupportMin:11,
+  mediumProgressMin:0.18,
+  largeProgressMin:0.7,
+  largeChance:0.22,
+  destructionBlocksPerTick:6,
+  destructionProbesPerTick:24,
+  destructionQueueLimit:16,
+  impactRadius:[1,2,2,3,3,4,5,5],
+  impactMaxBlocks:[1,4,9,14,18,28,44,64]
+} as const;
+
+const TERRAIN_SIZE_VARIANTS={small:[0,1,2],medium:[3,4,5],large:[6,7]} as const;
+const treeTerrain=(typeId:string):boolean=>/(?:_leaves|_log|_wood)$/.test(typeId);
+const unitHash=(seed:number):number=>(seed>>>0)/4294967296;
+export const terrainClusterSizeForVariant=(variant:number):TerrainClusterSizeClass=>variant>=6?"large":variant>=3?"medium":"small";
+export const terrainClusterImpactSpec=(variant:number):{radius:number;maxBlocks:number;size:TerrainClusterSizeClass}=>{
+  const index=Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant)));
+  return{radius:TERRAIN_CLUSTER_CONFIG.impactRadius[index],maxBlocks:TERRAIN_CLUSTER_CONFIG.impactMaxBlocks[index],size:terrainClusterSizeForVariant(index)};
+};
+export const selectTerrainClusterVariant=(sourceType:string,progress:number,support:number,seed:number):number=>{
+  const roll=unitHash(seed),p=Math.max(0,Math.min(1,progress));let size:TerrainClusterSizeClass="small";
+  if(!treeTerrain(sourceType)&&support>=TERRAIN_CLUSTER_CONFIG.largeSupportMin&&p>=TERRAIN_CLUSTER_CONFIG.largeProgressMin&&roll<TERRAIN_CLUSTER_CONFIG.largeChance)size="large";
+  else if(!treeTerrain(sourceType)&&support>=TERRAIN_CLUSTER_CONFIG.mediumSupportMin&&p>=TERRAIN_CLUSTER_CONFIG.mediumProgressMin)size="medium";
+  const variants=TERRAIN_SIZE_VARIANTS[size],pick=Math.abs(seed>>>8)%variants.length;
+  return variants[pick];
+};
+
+export const CLUSTER_RUNTIME_CONFIG={
+  pullLeadersPerTick:64,
+  miscPullEntitiesPerTick:24,
+  darknessLeadersPerTick:96,
+  lifecycleLeadersPerTick:64
 } as const;
 
 export const LIFECYCLE_CONFIG={
@@ -122,8 +173,8 @@ export type ClusterPullConfig={
 const defaults:ClusterPullConfig={
   maxDistance:180,
   minimumPullRadius:72,
-  basePull:0.58,
-  maxPull:1.25,
+  basePull:0.464,
+  maxPull:0.8,
   farRadius:34,
   innerRadius:8,
   collapseRadius:7.5,
@@ -137,7 +188,7 @@ const defaults:ClusterPullConfig={
   verticalMaxAcceleration:0.06,
   directRadius:4,
   directPullHeight:3,
-  directPullSpeed:1.5,
+  directPullSpeed:1.2,
   directPullDamping:0.06,
   velocityDamping:0.07,
   avoidLookahead:2,
@@ -152,7 +203,7 @@ const defaults:ClusterPullConfig={
   separationStrength:0.085,
   vortexImpulseLimit:0.34,
   fastPullRadius:14,
-  fastPullSpeed:2.25,
+  fastPullSpeed:1.8,
   pullAcceleration:0.08,
   fastPullAcceleration:0.12,
   oscillationStrength:0.055,
@@ -230,6 +281,7 @@ export const getClusterPullConfig=():ClusterPullConfig=>{
     rotationTilt:value("rotation_tilt",defaults.rotationTilt,0,30),
     rotationMemberLimit:Math.floor(value("rotation_member_limit",defaults.rotationMemberLimit,1,24))
   };
+  for(const key of ["basePull","maxPull","directPullSpeed","fastPullSpeed","pullAcceleration","fastPullAcceleration","vortexImpulseLimit","verticalGain","verticalMaxUp","verticalMaxDown","verticalMaxAcceleration"] as const)cached[key]*=2;
   if(cached.minimumPullRadius>cached.maxDistance)cached.minimumPullRadius=cached.maxDistance;
   return cached;
 };

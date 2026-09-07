@@ -1,3 +1,5 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval, scheduleVisualContinuity } from "../core/Scheduler.js";
 import { Player, system, world } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -5,7 +7,6 @@ import { getSkyboxEnabled, getStormFogEnabled, getSkyboxRenderDistance } from ".
 
 const UPDATE_INTERVAL=2;
 const FOG_MAX_DISTANCE=290;
-const SKY_AMBIENT_DISTANCE=300;
 const ALPHA_STEP=0.02;
 const DARK_SKY_ALPHA_THRESHOLD=0.251;
 const AMBIENT_LIFETIME=3;
@@ -17,7 +18,6 @@ const SKYBOX_OWNER_DP="playerId";
 const PLAYER_DOME_STATE="decayed:storm_skybox";
 const DARK_SKY_ENTITY="misc:dark_sky";
 const DARK_SKY_EVENT="dark_sky_ambient";
-const SKY_AMBIENT_ENTITY="misc:sky_ambient";
 const DEBUG=false;
 
 export const STORM_FOG={
@@ -45,19 +45,20 @@ const SKYBOX_EVENT:Record<SkyboxMode,string>={phase4:"sky_phase4",phase4_3:"sky_
 const fogState=new Map<string,string>();
 const skyboxModeState=new Map<string,SkyboxModeState>();
 const trackedSkyboxes=new Map<string,Entity>();
+const trackedDarkSkies=new Map<string,{entity:Entity;expiresTick:number}>();
 const warnedFogIds=new Set<string>();
-let lastLegacyCleanup=-1,lastDuplicateCleanup=-1;
+let lastLegacyCleanup=-1,lastDuplicateCleanup=-1,lastFullUpdateTick=-1;
 
-const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch{return false}};
+const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{return !!entity?.isValid}catch(error){reportCaughtError("systems/skybox","return !!entity?.isValid at source line 52",error);return false}};
 const copy=(v:Vector3):Vector3=>({x:v.x,y:v.y,z:v.z});
 const clamp=(v:number,min:number,max:number):number=>v<min?min:v>max?max:v;
 const approach=(value:number,target:number,step:number):number=>value<target?Math.min(target,value+step):value>target?Math.max(target,value-step):value;
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 const distance=(a:Vector3,b:Vector3):number=>Math.sqrt(distSq(a,b));
-const componentValue=(entity:Entity,id:string,fallback=0):number=>{try{const v=(entity.getComponent(id as never) as {value?:number}|undefined)?.value;return typeof v==="number"?v:fallback}catch{return fallback}};
-const propertyNumber=(entity:Entity,id:string,fallback:number):number=>{try{const v=entity.getProperty(id as never);return typeof v==="number"&&Number.isFinite(v)?v:fallback}catch{return fallback}};
-const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch{return false}};
-const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch{return false}};
+const componentValue=(entity:Entity,id:string,fallback=0):number=>{try{const v=(entity.getComponent(id as never) as {value?:number}|undefined)?.value;return typeof v==="number"?v:fallback}catch(error){reportCaughtError("systems/skybox","const v=(entity.getComponent(id as never) as {value?:number}|undefined)?.value;return typeof v===\"number\"?v:fallback at source line 58",error);return fallback}};
+const propertyNumber=(entity:Entity,id:string,fallback:number):number=>{try{const v=entity.getProperty(id as never);return typeof v==="number"&&Number.isFinite(v)?v:fallback}catch(error){reportCaughtError("systems/skybox","const v=entity.getProperty(id as never);return typeof v===\"number\"&&Number.isFinite(v)?v:fallback at source line 59",error);return fallback}};
+const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("systems/skybox","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 60",error);return false}};
+const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("systems/skybox","return entity.hasTag(tag) at source line 61",error);return false}};
 
 /** Only the actual body can drive skybox/fog state. Heads and side bodies are excluded. */
 const isMainStormBody=(entity:Entity):boolean=>{
@@ -70,13 +71,13 @@ const isMainStormBody=(entity:Entity):boolean=>{
     const skin=data?.skinId??componentValue(entity,"minecraft:skin_id",0);
     const variant=data?.variant??componentValue(entity,"minecraft:variant",0);
     return skin!==10&&variant>0&&(skin===1||skin===2||skin===3);
-  }catch{return false}
+  }catch(error){reportCaughtError("systems/skybox","if(entity.typeId!==\"minecraft:ender_dragon\"||!hasFamily(entity,\"main_wither_storm\"))return false; if(hasTag(entity,\"s_l\")||hasTag(entity,\"s_ at source line 74",error);return false}
 };
 
 const isProceduralEntity=(entity:Entity,variant:number):boolean=>{
   if(variant!==12&&variant<22)return false;
-  try{if(entity.hasComponent("minecraft:is_stunned" as never))return true}catch{}
-  try{if(entity.hasTag("procedural_evolve")||entity.hasTag("procedural")||entity.hasTag("infinite_growth"))return true}catch{}
+  try{if(entity.hasComponent("minecraft:is_stunned" as never))return true}catch(error){reportCaughtError("systems/skybox","if(entity.hasComponent(\"minecraft:is_stunned\" as never))return true at source line 79",error);}
+  try{if(entity.hasTag("procedural_evolve")||entity.hasTag("procedural")||entity.hasTag("infinite_growth"))return true}catch(error){reportCaughtError("systems/skybox","if(entity.hasTag(\"procedural_evolve\")||entity.hasTag(\"procedural\")||entity.hasTag(\"infinite_growth\"))return true at source line 80",error);}
   return false;
 };
 
@@ -92,12 +93,12 @@ const snapshot=(entity:Entity,commanded:boolean):StormRef|undefined=>{
     const variant=data?.variant??componentValue(entity,"minecraft:variant",0);
     const skin=data?.skinId??componentValue(entity,"minecraft:skin_id",0);
     return{location,variant,skin,commanded:false,procedural:isProceduralEntity(entity,variant)};
-  }catch{return undefined}
+  }catch(error){reportCaughtError("systems/skybox","const location=copy(entity.location); if(commanded){ return{location,variant:componentValue(entity,\"minecraft:mark_variant\",0),skin:componen at source line 96",error);return undefined}
 };
 
 const nearestSnapshot=(player:Player,entities:Entity[],filter?:(entity:Entity)=>boolean):StormRef|undefined=>{
   let playerLocation:Vector3,dimensionId:string;
-  try{playerLocation=copy(player.location);dimensionId=player.dimension.id}catch{return undefined}
+  try{playerLocation=copy(player.location);dimensionId=player.dimension.id}catch(error){reportCaughtError("systems/skybox","playerLocation=copy(player.location);dimensionId=player.dimension.id at source line 101",error);return undefined}
   let best:StormRef|undefined,bestDistance=Infinity;
   for(const entity of entities){
     if(!valid(entity))continue;
@@ -107,7 +108,7 @@ const nearestSnapshot=(player:Player,entities:Entity[],filter?:(entity:Entity)=>
       if(!ref)continue;
       const d=distSq(playerLocation,ref.location);
       if(d<bestDistance){bestDistance=d;best=ref}
-    }catch{}
+    }catch(error){reportCaughtError("systems/skybox","if(entity.dimension.id!==dimensionId||filter&&!filter(entity))continue; const ref=snapshot(entity,entity.typeId===\"decayed:commanded_wither\" at source line 111",error);}
   }
   return best;
 };
@@ -146,7 +147,7 @@ const isSkyboxNight=():boolean=>{
   try{
     const normalized=((world.getTimeOfDay()+6000)%24000)/24000;
     return normalized<=0.24||normalized>=0.76;
-  }catch{return false}
+  }catch(error){reportCaughtError("systems/skybox","const normalized=((world.getTimeOfDay()+6000)%24000)/24000; return normalized<=0.24||normalized>=0.76; at source line 150",error);return false}
 };
 
 /**
@@ -175,21 +176,21 @@ const targetAlpha=(stormDistance:number):number=>distanceAlpha(stormDistance);
 
 const removeEntity=(entity:Entity|undefined):void=>{
   if(!valid(entity))return;
-  try{entity.remove()}catch{try{entity.triggerEvent("despawn")}catch{}}
+  try{entity.remove()}catch(error){reportCaughtError("systems/skybox","entity.remove() at source line 179",error);try{entity.triggerEvent("despawn")}catch(error){reportCaughtError("systems/skybox","entity.triggerEvent(\"despawn\") at source line 179",error);}}
 };
 
 const setEntityProperty=(entity:Entity,id:string,value:number):void=>{
   if(!valid(entity))return;
-  try{if(entity.getProperty(id as never)!==value)entity.setProperty(id as never,value as never)}catch{}
+  try{if(entity.getProperty(id as never)!==value)entity.setProperty(id as never,value as never)}catch(error){reportCaughtError("systems/skybox","if(entity.getProperty(id as never)!==value)entity.setProperty(id as never,value as never) at source line 184",error);}
 };
 
-const ownerMatches=(entity:Entity,playerId:string):boolean=>{try{return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId}catch{return false}};
+const ownerMatches=(entity:Entity,playerId:string):boolean=>{try{return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId}catch(error){reportCaughtError("systems/skybox","return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId at source line 187",error);return false}};
 
 /** Recover a tracked dome once, instead of querying all skybox entities every two ticks. */
 const getOwnedSkybox=(player:Player):Entity|undefined=>{
   const tracked=trackedSkyboxes.get(player.id);
   if(valid(tracked)){
-    try{if(tracked.dimension.id===player.dimension.id&&ownerMatches(tracked,player.id))return tracked}catch{}
+    try{if(tracked.dimension.id===player.dimension.id&&ownerMatches(tracked,player.id))return tracked}catch(error){reportCaughtError("systems/skybox","if(tracked.dimension.id===player.dimension.id&&ownerMatches(tracked,player.id))return tracked at source line 193",error);}
   }
   trackedSkyboxes.delete(player.id);
   try{
@@ -198,14 +199,14 @@ const getOwnedSkybox=(player:Player):Entity|undefined=>{
     if(valid(first))trackedSkyboxes.set(player.id,first);
     for(const duplicate of owned.slice(1))removeEntity(duplicate);
     return valid(first)?first:undefined;
-  }catch{return undefined}
+  }catch(error){reportCaughtError("systems/skybox","const owned=player.dimension.getEntities({type:SKYBOX_ENTITY}).filter(entity=>ownerMatches(entity,player.id)); const first=owned[0]; if(vali at source line 202",error);return undefined}
 };
 
 const removeOwnedSkybox=(player:Player):void=>{
   const tracked=trackedSkyboxes.get(player.id);
   if(valid(tracked))removeEntity(tracked);
   trackedSkyboxes.delete(player.id);
-  try{for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity)}catch{}
+  try{for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity) at source line 209",error);}
 };
 
 /** Starts animation.skybox.exit once and keeps the expanding dome centered on its owner until its entity timer despawns it. */
@@ -218,7 +219,7 @@ const exitOwnedSkybox=(player:Player):void=>{
       skybox.triggerEvent("exit");
       skyboxModeState.set(player.id,"exiting");
       if(DEBUG)console.info(`[Decayed Skybox] ${player.name} -> exit`);
-    }catch{
+    }catch(error){reportCaughtError("systems/skybox","skybox.triggerEvent(\"exit\"); skyboxModeState.set(player.id,\"exiting\"); if(DEBUG)console.info(`[Decayed Skybox] ${player.name} -> exit`); at source line 222",error);
       removeOwnedSkybox(player);
       skyboxModeState.set(player.id,"none");
       return;
@@ -230,7 +231,7 @@ const exitOwnedSkybox=(player:Player):void=>{
   try{
     const location=player.location;
     skybox.teleport({x:location.x,y:location.y+1,z:location.z},{keepVelocity:false});
-  }catch{}
+  }catch(error){reportCaughtError("systems/skybox","const location=player.location; skybox.teleport({x:location.x,y:location.y+1,z:location.z},{keepVelocity:false}); at source line 234",error);}
 };
 
 /** Reconcile render-controller variant only when the actual phase band changes. */
@@ -238,7 +239,7 @@ const setSkyboxMode=(entity:Entity,mode:SkyboxMode,force=false):void=>{
   if(!valid(entity))return;
   const expected=SKYBOX_VARIANT[mode],current=componentValue(entity,"minecraft:variant",-999);
   if(!force&&current===expected)return;
-  try{entity.triggerEvent(SKYBOX_EVENT[mode])}catch{}
+  try{entity.triggerEvent(SKYBOX_EVENT[mode])}catch(error){reportCaughtError("systems/skybox","entity.triggerEvent(SKYBOX_EVENT[mode]) at source line 242",error);}
 };
 
 const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,enabled:boolean):SkyboxSync=>{
@@ -249,7 +250,7 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
   }
 
   let playerLocation:Vector3;
-  try{playerLocation=copy(player.location)}catch{return{alpha:targetAlpha(stormDistance)}}
+  try{playerLocation=copy(player.location)}catch(error){reportCaughtError("systems/skybox","playerLocation=copy(player.location) at source line 253",error);return{alpha:targetAlpha(stormDistance)}}
 
   let skybox=getOwnedSkybox(player);
   if(!valid(skybox)){
@@ -272,7 +273,7 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
 
   const wanted=targetAlpha(stormDistance),current=propertyNumber(skybox,"decayed:alpha",0.75),next=approach(current,wanted,ALPHA_STEP);
   setEntityProperty(skybox,"decayed:alpha",next);
-  try{skybox.teleport({x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{keepVelocity:false})}catch{}
+  try{skybox.teleport({x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{keepVelocity:false})}catch(error){reportCaughtError("systems/skybox","skybox.teleport({x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{keepVelocity:false}) at source line 276",error);}
 
   if(skyboxModeState.get(player.id)!==mode){
     skyboxModeState.set(player.id,mode);
@@ -283,31 +284,42 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
 
 const darkSkyEligible=(mode:SkyboxMode):boolean=>mode==="phase4_3"||mode==="phase5"||mode==="phase5_2"||mode==="phase5_5"||mode==="deadbody"||mode==="devour";
 
-/** Pulse the CWSBP-style dark-sky entities only in the same late visual bands as before. */
-const pulseAmbientSky=(player:Player,mode:SkyboxMode|undefined,alpha:number,stormDistance:number,skyboxEnabled:boolean):void=>{
+const cleanupDarkSkies=():void=>{
+  const tick=system.currentTick;
+  for(const [id,state] of trackedDarkSkies){
+    if(!valid(state.entity)){trackedDarkSkies.delete(id);continue}
+    if(tick<state.expiresTick)continue;
+    removeEntity(state.entity);trackedDarkSkies.delete(id);
+  }
+};
+
+const pulseDarkSky=(player:Player,mode:SkyboxMode|undefined,alpha:number,stormDistance:number,skyboxEnabled:boolean):void=>{
   if(!mode||!darkSkyEligible(mode)||stormDistance>FOG_MAX_DISTANCE)return;
   if(skyboxEnabled&&alpha>DARK_SKY_ALPHA_THRESHOLD)return;
-
-  let location:Vector3,dimension:Dimension;
-  try{location=copy(player.location);dimension=player.dimension}catch{return}
-  const pos={x:location.x,y:location.y+10,z:location.z};
-  let ambient:Entity|undefined;
+  let location:Vector3;
+  try{location=copy(player.location)}catch(error){reportCaughtError("systems/skybox","snapshot dark sky player location",error);return}
   try{
-    ambient=stormDistance>SKY_AMBIENT_DISTANCE
-      ?dimension.spawnEntity(SKY_AMBIENT_ENTITY,pos)
-      :dimension.spawnEntity(DARK_SKY_ENTITY,pos,{spawnEvent:DARK_SKY_EVENT});
-  }catch{return}
+    const entity=player.dimension.spawnEntity(DARK_SKY_ENTITY,{x:location.x,y:location.y+10,z:location.z},{spawnEvent:DARK_SKY_EVENT});
+    trackedDarkSkies.set(entity.id,{entity,expiresTick:system.currentTick+AMBIENT_LIFETIME});
+  }catch(error){reportCaughtError("systems/skybox","spawn dark sky continuity entity",error)}
+};
 
-  system.runTimeout(()=>{
-    if(!valid(ambient))return;
-    try{ambient.remove()}catch{try{ambient.triggerEvent("despawn")}catch{}}
-  },AMBIENT_LIFETIME);
+const tickDarkSkyContinuity=():void=>{
+  cleanupDarkSkies();
+  for(const player of cache.players??[]){
+    if(!valid(player))continue;
+    const storm=getStormForPlayer(player);if(!storm)continue;
+    let location:Vector3;try{location=copy(player.location)}catch(error){reportCaughtError("systems/skybox","snapshot dark sky continuity location",error);continue}
+    const stormDistance=distance(location,storm.location),mode=resolveSkyboxMode(storm),enabled=getSkyboxEnabled(player),skybox=trackedSkyboxes.get(player.id);
+    const alpha=valid(skybox)?propertyNumber(skybox,"decayed:alpha",targetAlpha(stormDistance)):targetAlpha(stormDistance);
+    pulseDarkSky(player,mode,alpha,stormDistance,enabled);
+  }
 };
 
 const applyFog=(player:Player,fogId:string|undefined):void=>{
   const desired=fogId??"";
   if(fogState.get(player.id)===desired)return;
-  try{player.runCommand(`fog @s remove ${FOG_LAYER}`)}catch{}
+  try{player.runCommand(`fog @s remove ${FOG_LAYER}`)}catch(error){reportCaughtError("systems/skybox","player.runCommand(`fog @s remove ${FOG_LAYER}`) at source line 311",error);}
   if(!fogId){fogState.set(player.id,"");return}
   try{
     player.runCommand(`fog @s push ${fogId} ${FOG_LAYER}`);
@@ -322,11 +334,11 @@ const applyFog=(player:Player,fogId:string|undefined):void=>{
 const clearLegacyFog=():void=>{
   if(system.currentTick-lastLegacyCleanup<20)return;
   lastLegacyCleanup=system.currentTick;
-  for(const player of cache.players??[]){if(!player?.isValid)continue;try{player.runCommand(`fog @s remove ${LEGACY_AWARENESS_LAYER}`)}catch{}}
+  for(const player of cache.players??[]){if(!player?.isValid)continue;try{player.runCommand(`fog @s remove ${LEGACY_AWARENESS_LAYER}`)}catch(error){reportCaughtError("systems/skybox","player.runCommand(`fog @s remove ${LEGACY_AWARENESS_LAYER}`) at source line 326",error);}}
 };
 
 /** Old player-rendered dome stays hard-disabled; the standalone entity owns all storm skyboxes now. */
-const clearPlayerDome=(player:Player):void=>{try{if(player.getProperty(PLAYER_DOME_STATE as never)!==0)player.setProperty(PLAYER_DOME_STATE as never,0 as never)}catch{}};
+const clearPlayerDome=(player:Player):void=>{try{if(player.getProperty(PLAYER_DOME_STATE as never)!==0)player.setProperty(PLAYER_DOME_STATE as never,0 as never)}catch(error){reportCaughtError("systems/skybox","if(player.getProperty(PLAYER_DOME_STATE as never)!==0)player.setProperty(PLAYER_DOME_STATE as never,0 as never) at source line 330",error);}};
 
 const updatePlayer=(player:Player,night:boolean):void=>{
   if(!valid(player))return;
@@ -336,7 +348,7 @@ const updatePlayer=(player:Player,night:boolean):void=>{
   if(!storm){removeOwnedSkybox(player);skyboxModeState.set(player.id,"none");applyFog(player,undefined);return}
 
   let playerLocation:Vector3;
-  try{playerLocation=copy(player.location)}catch{return}
+  try{playerLocation=copy(player.location)}catch(error){reportCaughtError("systems/skybox","playerLocation=copy(player.location) at source line 340",error);return}
   const stormDistance=distance(playerLocation,storm.location),skyboxEnabled=getSkyboxEnabled(player),resolvedMode=resolveSkyboxMode(storm);
   const insideRenderZone=stormDistance<=FOG_MAX_DISTANCE;
 
@@ -348,14 +360,13 @@ const updatePlayer=(player:Player,night:boolean):void=>{
     return;
   }
 
-  const synced=syncSkybox(player,resolvedMode,stormDistance,skyboxEnabled);
-  pulseAmbientSky(player,resolvedMode,synced.alpha,stormDistance,skyboxEnabled);
+  syncSkybox(player,resolvedMode,stormDistance,skyboxEnabled);
   applyFog(player,getStormFogEnabled(player)?resolveFogId(storm,stormDistance,night,resolvedMode):undefined);
 };
 
 const cleanupOwnedSkyboxes=(dimension:Dimension,playerId:string):void=>{
   trackedSkyboxes.delete(playerId);
-  try{for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch{}}catch{}
+  try{for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","if(ownerMatches(entity,playerId))removeEntity(entity) at source line 359",error);}}catch(error){reportCaughtError("systems/skybox","for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch{} at source line 359",error);}
 };
 
 
@@ -369,30 +380,54 @@ const cleanupDuplicates=():void=>{
       const tracked=trackedSkyboxes.get(player.id),keep=valid(tracked)&&owned.some(entity=>entity.id===tracked.id)?tracked:owned[0];
       if(valid(keep))trackedSkyboxes.set(player.id,keep);
       for(const entity of owned)if(!keep||entity.id!==keep.id)removeEntity(entity);
-    }catch{}
+    }catch(error){reportCaughtError("systems/skybox","const owned=player.dimension.getEntities({type:SKYBOX_ENTITY}).filter(entity=>ownerMatches(entity,player.id)); const tracked=trackedSkyboxes at source line 373",error);}
+  }
+};
+
+const tickSkyboxVisualContinuity=():void=>{
+  if(lastFullUpdateTick===system.currentTick)return;
+  for(const player of cache.players??[]){
+    if(!valid(player))continue;clearPlayerDome(player);
+    const skybox=trackedSkyboxes.get(player.id);if(!valid(skybox)){trackedSkyboxes.delete(player.id);continue}
+    try{if(skybox.dimension.id!==player.dimension.id){trackedSkyboxes.delete(player.id);continue}}catch(error){reportCaughtError("systems/skybox","validate continuity skybox dimension",error);trackedSkyboxes.delete(player.id);continue}
+    const storm=getStormForPlayer(player);if(!storm){removeEntity(skybox);trackedSkyboxes.delete(player.id);skyboxModeState.set(player.id,"none");continue}
+    let location:Vector3;try{location=copy(player.location)}catch(error){reportCaughtError("systems/skybox","snapshot continuity player location",error);continue}
+    const stormDistance=distance(location,storm.location),mode=resolveSkyboxMode(storm),enabled=getSkyboxEnabled(player);
+    if(stormDistance>FOG_MAX_DISTANCE){
+      if(!enabled||!mode){removeEntity(skybox);trackedSkyboxes.delete(player.id);skyboxModeState.set(player.id,"none");continue}
+      if(skyboxModeState.get(player.id)!=="exiting")try{skybox.triggerEvent("exit");skyboxModeState.set(player.id,"exiting")}catch(error){reportCaughtError("systems/skybox","start continuity skybox exit",error);continue}
+      const current=propertyNumber(skybox,"decayed:alpha",0.75);setEntityProperty(skybox,"decayed:alpha",approach(current,0.75,ALPHA_STEP));
+    }else{
+      if(!enabled||!mode){removeEntity(skybox);trackedSkyboxes.delete(player.id);skyboxModeState.set(player.id,"none");continue}
+      const wasExiting=skyboxModeState.get(player.id)==="exiting";setSkyboxMode(skybox,mode,wasExiting);setEntityProperty(skybox,"decayed:render_distance",getSkyboxRenderDistance(player));
+      const current=propertyNumber(skybox,"decayed:alpha",0.75);setEntityProperty(skybox,"decayed:alpha",approach(current,targetAlpha(stormDistance),ALPHA_STEP));skyboxModeState.set(player.id,mode);
+    }
+    try{skybox.teleport({x:location.x,y:location.y+1,z:location.z},{keepVelocity:false})}catch(error){reportCaughtError("systems/skybox","continuity skybox teleport",error)}
   }
 };
 
 world.afterEvents.playerDimensionChange.subscribe(({player,fromDimension})=>{
-  try{cleanupOwnedSkyboxes(fromDimension,player.id)}catch{}
+  try{cleanupOwnedSkyboxes(fromDimension,player.id)}catch(error){reportCaughtError("systems/skybox","cleanupOwnedSkyboxes(fromDimension,player.id) at source line 378",error);}
   fogState.delete(player.id);skyboxModeState.delete(player.id);
 });
 
 world.afterEvents.entityDie.subscribe(({deadEntity})=>{
   if(!(deadEntity instanceof Player))return;
-  try{cleanupOwnedSkyboxes(deadEntity.dimension,deadEntity.id)}catch{}
+  try{cleanupOwnedSkyboxes(deadEntity.dimension,deadEntity.id)}catch(error){reportCaughtError("systems/skybox","cleanupOwnedSkyboxes(deadEntity.dimension,deadEntity.id) at source line 384",error);}
   fogState.delete(deadEntity.id);skyboxModeState.delete(deadEntity.id);
 });
 
-system.runInterval(()=>{
-  clearLegacyFog();cleanupDuplicates();
+scheduleInterval("systems/skybox","visual",()=>{
+  lastFullUpdateTick=system.currentTick;clearLegacyFog();cleanupDuplicates();
   const alive=new Set<string>(),night=isSkyboxNight();
   for(const player of cache.players??[]){
     if(!valid(player))continue;
     alive.add(player.id);
-    try{updatePlayer(player,night)}catch(error){if(DEBUG)console.warn(`[Decayed Skybox] update failed for ${player.name}: ${String(error)}`)}
+    try{updatePlayer(player,night)}catch(error){reportCaughtError("systems/skybox",`update player ${player.name} skybox`,error,{level:DEBUG?"error":"warn",cooldownTicks:100})}
   }
   for(const id of [...fogState.keys()])if(!alive.has(id))fogState.delete(id);
   for(const id of [...skyboxModeState.keys()])if(!alive.has(id))skyboxModeState.delete(id);
   for(const id of [...trackedSkyboxes.keys()])if(!alive.has(id))trackedSkyboxes.delete(id);
 },UPDATE_INTERVAL);
+scheduleVisualContinuity("systems/skybox/continuity",tickSkyboxVisualContinuity,UPDATE_INTERVAL,-100);
+scheduleVisualContinuity("systems/skybox/dark-sky",tickDarkSkyContinuity,UPDATE_INTERVAL,-110);

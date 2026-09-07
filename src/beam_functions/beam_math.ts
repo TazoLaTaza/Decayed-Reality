@@ -1,5 +1,5 @@
 import type { Vector3 } from "@minecraft/server";
-import { norm } from "./beam_loc";
+import { norm } from "./beam_loc.js";
 
 export const sub=(a:Vector3,b:Vector3):Vector3=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z});
 export const add=(a:Vector3,b:Vector3):Vector3=>({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z});

@@ -1,6 +1,6 @@
 import type { Entity, Vector3 } from "@minecraft/server";
-import { BEAM_CFG } from "../storm_head/config";
-import { captureBeamLock, isBeamEscapeCooling, isBeamLocked, releaseBeamLock, releaseBeamLocksForSource, tickBeamController } from "../storm_head/beamController";
+import { BEAM_CFG } from "../storm_head/config.js";
+import { captureBeamLock, isBeamEscapeCooling, isBeamLocked, releaseBeamLock, releaseBeamLocksForSource, tickBeamController } from "../storm_head/beamController.js";
 
 export const TRACTOR_LOCK_CFG=BEAM_CFG;
 export const captureTractorBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direction?:Vector3,endPoint?:Vector3):boolean=>captureBeamLock(entity,source,origin,direction,endPoint);

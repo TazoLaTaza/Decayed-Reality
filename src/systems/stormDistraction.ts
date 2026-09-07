@@ -1,6 +1,9 @@
+import { reportCaughtError } from "../core/diagnostics.js";
+import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { isStormHuntEligible } from "./stormHuntEligibility.js";
+import { constructionWeight } from "./constructionBlocks.js";
 
 export type StormDistractionKind="firework"|"structure";
 export type StormDistractionFocus={
@@ -46,28 +49,8 @@ const clamp=(v:number,a:number,b:number):number=>v<a?a:v>b?b:v;
 const randInt=(a:number,b:number):number=>a+Math.floor(Math.random()*(b-a+1));
 const copy=(p:Vector3):Vector3=>({x:p.x,y:p.y,z:p.z});
 const distSqXZ=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,z=a.z-b.z;return x*x+z*z};
-const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch{return false}};
+const valid=(e:Entity|undefined|null):e is Entity=>{try{return !!e?.isValid}catch(error){reportCaughtError("systems/stormDistraction","return !!e?.isValid at source line 50",error);return false}};
 const hash=(s:string):number=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-
-/**
- * Positive construction test. This deliberately avoids logs/leaves/raw stone so
- * forests and cliffs do not read as buildings. It follows the same distinction
- * CWSBP makes between natural terrain and player/structure blocks.
- */
-const constructionWeight=(typeId:string):number=>{
-  const id=typeId.replace("minecraft:","");
-  if(!id||id.includes("air")||id.includes("water")||id.includes("lava"))return 0;
-  if(id.includes("planks"))return 2.4;
-  if(id.includes("door")||id.includes("trapdoor")||id.includes("glass")||id.includes("window"))return 2.6;
-  if(id.includes("stairs")||id.includes("slab")||id.includes("fence")||id.includes("wall"))return 1.8;
-  if(id.includes("bricks")||id.includes("brick_")||id==="brick_block"||id.includes("cobblestone"))return 1.9;
-  if(id.includes("cut_sandstone")||id.includes("smooth_sandstone")||id.includes("polished_"))return 1.6;
-  if(id.includes("concrete")||id.includes("wool")||id.includes("carpet"))return 1.5;
-  if(id.includes("bookshelf")||id.includes("chest")||id.includes("barrel")||id.includes("furnace")||id.includes("crafting_table")||id.includes("loom")||id.includes("smithing")||id.includes("stonecutter"))return 3;
-  if(id.includes("lantern")||id.includes("torch")||id.includes("bed")||id.includes("bell")||id.includes("cauldron")||id.includes("iron_bars"))return 2.8;
-  if(id.includes("prismarine")||id.includes("purpur")||id.includes("quartz_block")||id.includes("copper_block")||id.includes("tiles"))return 1.4;
-  return 0;
-};
 
 const stateFor=(storm:Entity):StormDistractionState=>{
   let s=states.get(storm.id);
@@ -78,7 +61,7 @@ const stateFor=(storm:Entity):StormDistractionState=>{
 };
 
 const loaded=(dimension:Dimension,p:Vector3):boolean=>{
-  try{return dimension.isChunkLoaded(p)}catch{return true}
+  try{return dimension.isChunkLoaded(p)}catch(error){reportCaughtError("systems/stormDistraction","return dimension.isChunkLoaded(p) at source line 82",error);return true}
 };
 
 const surfaceBlock=(storm:Entity,x:number,z:number):Block|undefined=>{
@@ -88,7 +71,7 @@ const surfaceBlock=(storm:Entity,x:number,z:number):Block|undefined=>{
   try{
     const hit=dim.getBlockFromRay(probe,{x:0,y:-1,z:0},{maxDistance:320,includeLiquidBlocks:false,includePassableBlocks:false});
     return hit?.block;
-  }catch{return undefined}
+  }catch(error){reportCaughtError("systems/stormDistraction","const hit=dim.getBlockFromRay(probe,{x:0,y:-1,z:0},{maxDistance:320,includeLiquidBlocks:false,includePassableBlocks:false}); return hit?.blo at source line 92",error);return undefined}
 };
 
 const scoreCluster=(storm:Entity,seedBlock:Block):StructureCandidate|undefined=>{
@@ -97,7 +80,7 @@ const scoreCluster=(storm:Entity,seedBlock:Block):StructureCandidate|undefined=>
   // Sparse 7x7x7 probe: enough to distinguish a roof/wall cluster from one crafted block.
   for(const ox of [-3,0,3])for(const oz of [-3,0,3])for(const oy of [-3,0,3,6]){
     let block:Block|undefined;
-    try{block=dim.getBlock({x:b.x+ox,y:b.y+oy,z:b.z+oz})}catch{}
+    try{block=dim.getBlock({x:b.x+ox,y:b.y+oy,z:b.z+oz})}catch(error){reportCaughtError("systems/stormDistraction","block=dim.getBlock({x:b.x+ox,y:b.y+oy,z:b.z+oz}) at source line 101",error);}
     if(!block)continue;
     const w=constructionWeight(block.typeId);
     if(w<=0)continue;
@@ -126,7 +109,7 @@ const scanStructures=(storm:Entity,s:StormDistractionState):void=>{
 const cleanupFireworks=():void=>{
   const now=system.currentTick;
   for(const [id,f] of fireworks){
-    if(valid(f.entity)){try{f.anchor=copy(f.entity.location)}catch{}}
+    if(valid(f.entity)){try{f.anchor=copy(f.entity.location)}catch(error){reportCaughtError("systems/stormDistraction","f.anchor=copy(f.entity.location) at source line 130",error);}}
     if(now>f.until)fireworks.delete(id);
   }
 };
@@ -136,7 +119,7 @@ const bestFirework=(storm:Entity):StormDistractionFocus|undefined=>{
   let best:StormDistractionFocus|undefined,bestValue=-Infinity;
   for(const [id,f] of fireworks){
     if(f.dimensionId!==storm.dimension.id||now>f.until)continue;
-    if(valid(f.entity)){try{f.anchor=copy(f.entity.location)}catch{}}
+    if(valid(f.entity)){try{f.anchor=copy(f.entity.location)}catch(error){reportCaughtError("systems/stormDistraction","f.anchor=copy(f.entity.location) at source line 140",error);}}
     const d2=distSqXZ(storm.location,f.anchor);if(d2>maxD2)continue;
     const age=clamp((now-f.born)/FIREWORK_LINGER,0,1),value=1000-d2/(FIREWORK_RADIUS*1.8)-age*120;
     if(value<=bestValue)continue;
@@ -156,7 +139,8 @@ export const registerFireworkDistraction=(entity:Entity):void=>{
  * Structure scans are sparse and staggered; they never create scent nodes.
  */
 export const updateStormDistraction=(storm:Entity):StormDistractionFocus|null=>{
-  if(!isStormHuntEligible(storm)){states.delete(storm.id);return null}
+  const stormId=storm.id;
+  if(!isStormHuntEligible(storm)){states.delete(stormId);return null}
   const now=system.currentTick,s=stateFor(storm);s.lastSeenTick=now;
   if(now%20===0)cleanupFireworks();
   const rocket=bestFirework(storm);
@@ -181,12 +165,12 @@ export const updateStormDistraction=(storm:Entity):StormDistractionFocus|null=>{
 export const getStormDistractionFocus=(storm:Entity):StormDistractionFocus|null=>{
   if(!isStormHuntEligible(storm))return null;
   const s=states.get(storm.id),a=s?.active;if(!a||system.currentTick>a.until)return null;
-  if(a.kind==="firework"&&a.sourceId){const f=fireworks.get(a.sourceId);if(f){if(valid(f.entity)){try{f.anchor=copy(f.entity.location)}catch{}}a.anchor=copy(f.anchor)}}
+  if(a.kind==="firework"&&a.sourceId){const f=fireworks.get(a.sourceId);if(f){if(valid(f.entity)){try{f.anchor=copy(f.entity.location)}catch(error){reportCaughtError("systems/stormDistraction","f.anchor=copy(f.entity.location) at source line 185",error);}}a.anchor=copy(f.anchor)}}
   return a;
 };
 
 export const clearStormDistraction=(storm:Entity):void=>{states.delete(storm.id)};
 
-try{world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)})}catch{}
+try{world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)})}catch(error){reportCaughtError("systems/stormDistraction","world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)}) at source line 191",error);}
 
-try{system.runInterval(()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TPS*45)states.delete(id)},TPS*30)}catch{}
+try{scheduleInterval("systems/stormDistraction","gameplay",()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TPS*45)states.delete(id)},TPS*30)}catch(error){reportCaughtError("systems/stormDistraction","scheduleInterval(\"systems/stormDistraction\",\"gameplay\",()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TP at source line 193",error);}
