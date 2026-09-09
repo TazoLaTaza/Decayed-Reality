@@ -1,0 +1,89 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:tainted_mushroom"
+    },
+    "components": {
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "on_liquid_touches": "popped"
+          }
+        ]
+      },
+      "minecraft:support": {
+        "shape": "fence"
+      },
+      "minecraft:destructible_by_mining": true,
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 7,
+      "minecraft:selection_box": {
+        "origin": [
+          -3.5,
+          0,
+          -3.5
+        ],
+        "size": [
+          7,
+          7,
+          7
+        ]
+      },
+      "minecraft:flower_pottable": {},
+      "minecraft:embedded_visual": {
+        "geometry": "geometry.decayed_content.potted_tainted_mushroom",
+        "material_instances": {
+          "*": {
+            "texture": "decayed_content_tainted_mushroom",
+            "shaded": true,
+            "render_method": "alpha_test_single_sided",
+            "ambient_occlusion": false,
+            "face_dimming": false
+          }
+        }
+      },
+      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_tainted_mushroom",
+          "shaded": true,
+          "render_method": "alpha_test_single_sided",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "block_filter": [
+              "decayed:hardened_flesh_block",
+              "decayed:tainted_flesh_block",
+              "decayed:infected_flesh_block",
+              "decayed:tainted_stone",
+              "decayed:tainted_sand",
+              "decayed:tainted_dirt",
+              "decayed:tainted_wood",
+              "decayed:tainted_chiseled_sandstone",
+              "decayed:tainted_cut_sandstone",
+              "decayed:tainted_log",
+              "decayed:stripped_tainted_log",
+              "decayed:stripped_tainted_wood",
+              "decayed:tainted_sandstone",
+              "decayed:tainted_planks",
+              "decayed:tainted_cobblestone"
+            ],
+            "allowed_faces": [
+              "up"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

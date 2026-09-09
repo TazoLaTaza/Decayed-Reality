@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:super_beacon_inventory",
+      "materials": {
+        "default": "entity_emissive_alpha",
+        "outside": "entity_alphablend"
+      },
+      "textures": {
+        "crystal": "textures/decayed_content/entity/misc/crystal",
+        "beam": "textures/decayed_content/entity/misc/beam_lapis"
+      },
+      "geometry": {
+        "crystal": "geometry.decayed_content.crystal",
+        "beam": "geometry.decayed_content.beam"
+      },
+      "animations": {
+        "bob": "animation.decayed_content.withered_beacon.bob",
+        "ambient": "animation.decayed_content.beam.sound"
+      },
+      "sound_effects": {
+        "ambient": "decayed:ambient.super_beacon"
+      },
+      "scripts": {
+        "animate": [
+          "bob",
+          {
+            "ambient": "q.property('decayed:active')"
+          }
+        ],
+        "should_update_bones_and_effects_offscreen": true
+      },
+      "render_controllers": [
+        "controller.render.decayed_content.crystal",
+        {
+          "controller.render.decayed_content.beacon_beam": "q.property('decayed:active')"
+        }
+      ]
+    }
+  }
+}

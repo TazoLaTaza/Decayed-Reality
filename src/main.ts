@@ -83,3 +83,5 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
   const ow = getOverworld();
   if (ow) tryGenerateEndertown(ow);
 });
+
+import "./content/index.js";

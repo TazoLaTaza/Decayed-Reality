@@ -1,0 +1,157 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:tainted_jack_o_lantern",
+      "menu_category": {
+        "category": "nature"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "tag:pumpkin": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:item_visual": {
+        "geometry": "geometry.decayed_content.tainted_pumpkin",
+        "material_instances": {
+          "tops": {
+            "texture": "decayed_content_tainted_pumpkin_top",
+            "ambient_occlusion": false
+          },
+          "*": {
+            "texture": "decayed_content_tainted_pumpkin_side",
+            "ambient_occlusion": false
+          },
+          "up": "tops",
+          "down": "tops",
+          "north": {
+            "texture": "decayed_content_tainted_jack_o_lantern",
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "minecraft:redstone_conductivity": {
+        "allows_wire_to_step_down": true,
+        "redstone_conductor": true
+      },
+      "minecraft:material_instances": {
+        "tops": {
+          "texture": "decayed_content_tainted_pumpkin_top",
+          "ambient_occlusion": false
+        },
+        "*": {
+          "texture": "decayed_content_tainted_pumpkin_side",
+          "ambient_occlusion": false
+        },
+        "up": "tops",
+        "down": "tops",
+        "north": {
+          "texture": "decayed_content_tainted_jack_o_lantern",
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:map_color": "#71507f",
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:light_emission": 10
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:material_instances": {
+            "tops": {
+              "texture": "decayed_content_tainted_pumpkin_top",
+              "ambient_occlusion": false
+            },
+            "*": {
+              "texture": "decayed_content_tainted_pumpkin_side",
+              "ambient_occlusion": false
+            },
+            "up": "tops",
+            "down": "tops",
+            "north": {
+              "texture": "decayed_content_tainted_jack_o_lantern",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:material_instances": {
+            "tops": {
+              "texture": "decayed_content_tainted_pumpkin_top",
+              "ambient_occlusion": false
+            },
+            "*": {
+              "texture": "decayed_content_tainted_pumpkin_side",
+              "ambient_occlusion": false
+            },
+            "up": "tops",
+            "down": "tops",
+            "south": {
+              "texture": "decayed_content_tainted_jack_o_lantern",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:material_instances": {
+            "tops": {
+              "texture": "decayed_content_tainted_pumpkin_top",
+              "ambient_occlusion": false
+            },
+            "*": {
+              "texture": "decayed_content_tainted_pumpkin_side",
+              "ambient_occlusion": false
+            },
+            "up": "tops",
+            "down": "tops",
+            "east": {
+              "texture": "decayed_content_tainted_jack_o_lantern",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:material_instances": {
+            "tops": {
+              "texture": "decayed_content_tainted_pumpkin_top",
+              "ambient_occlusion": false
+            },
+            "*": {
+              "texture": "decayed_content_tainted_pumpkin_side",
+              "ambient_occlusion": false
+            },
+            "up": "tops",
+            "down": "tops",
+            "west": {
+              "texture": "decayed_content_tainted_jack_o_lantern",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

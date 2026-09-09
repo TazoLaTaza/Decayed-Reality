@@ -1,0 +1,56 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:super_beacon",
+      "states": {
+        "decayed:active": [
+          false,
+          true
+        ]
+      },
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3.5
+      },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:light_emission": 15,
+      "minecraft:light_dampening": 0,
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_content.super_beacon"
+      },
+      "minecraft:destruction_particles": {
+        "texture": "decayed_content_tainted_glass"
+      },
+      "minecraft:map_color": "#71507f",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_amulet",
+          "face_dimming": false,
+          "ambient_occlusion": false,
+          "render_method": "alpha_test"
+        },
+        "up": {
+          "texture": "decayed_content_super_beacon_glass",
+          "render_method": "alpha_test"
+        },
+        "down": {
+          "texture": "decayed_content_hardened_flesh_block",
+          "render_method": "alpha_test"
+        }
+      },
+      "decayed:super_beacon": {},
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      }
+    }
+  }
+}

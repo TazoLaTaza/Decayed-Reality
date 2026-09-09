@@ -1,0 +1,236 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:tainted_door",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        },
+        "minecraft:multi_block": {
+          "enabled_states": [
+            "minecraft:multi_block_part"
+          ],
+          "parts": 2,
+          "direction": "up"
+        }
+      },
+      "states": {
+        "decayed:open_bit": [
+          false,
+          true
+        ],
+        "decayed:door_hinge_bit": [
+          false,
+          true
+        ],
+        "decayed:powered_bit": [
+          false,
+          true
+        ]
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:multi_block_part') == 0 && ((!q.block_state('decayed:open_bit') && q.block_state('minecraft:cardinal_direction') == 'north') || (q.block_state('decayed:open_bit') && !q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'west') || (q.block_state('decayed:open_bit') && q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'east'))",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:multi_block_part') == 0 && ((!q.block_state('decayed:open_bit') && q.block_state('minecraft:cardinal_direction') == 'east') || (q.block_state('decayed:open_bit') && !q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'north') || (q.block_state('decayed:open_bit') && q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'south'))",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:multi_block_part') == 0 && ((!q.block_state('decayed:open_bit') && q.block_state('minecraft:cardinal_direction') == 'west') || (q.block_state('decayed:open_bit') && !q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'south') || (q.block_state('decayed:open_bit') && q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'north'))",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:multi_block_part') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decayed_content_tainted_door_top",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:multi_block_part') == 1 && ((!q.block_state('decayed:open_bit') && q.block_state('minecraft:cardinal_direction') == 'north') || (q.block_state('decayed:open_bit') && !q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'west') || (q.block_state('decayed:open_bit') && q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'east'))",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decayed_content_tainted_door_top",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:multi_block_part') == 1 && ((!q.block_state('decayed:open_bit') && q.block_state('minecraft:cardinal_direction') == 'east') || (q.block_state('decayed:open_bit') && !q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'north') || (q.block_state('decayed:open_bit') && q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'south'))",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decayed_content_tainted_door_top",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:multi_block_part') == 1 && ((!q.block_state('decayed:open_bit') && q.block_state('minecraft:cardinal_direction') == 'west') || (q.block_state('decayed:open_bit') && !q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'south') || (q.block_state('decayed:open_bit') && q.block_state('decayed:door_hinge_bit') && q.block_state('minecraft:cardinal_direction') == 'north'))",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "decayed_content_tainted_door_top",
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ],
+    "components": {
+      "tag:wood": {},
+      "tag:one_way_collidable": {},
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          3
+        ]
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          3
+        ]
+      },
+      "minecraft:redstone_consumer": {
+        "min_power": 0
+      },
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "can_contain_liquid": true,
+            "liquid_type": "water",
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      },
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ],
+            "block_filter": [
+              {
+                "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+              },
+              "minecraft:bedrock",
+              "minecraft:observer"
+            ]
+          }
+        ]
+      },
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "decayed:door": {},
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_content.tainted_door",
+        "bone_visibility": {
+          "top_north-west": "q.block_state('minecraft:multi_block_part') == 1 && !q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'west') && !q.block_state('decayed:open_bit')",
+          "top_south-east": "q.block_state('minecraft:multi_block_part') == 1 && !q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'south' || q.block_state('minecraft:cardinal_direction') == 'east') && !q.block_state('decayed:open_bit')",
+          "top_north-east_opened": "q.block_state('minecraft:multi_block_part') == 1 && !q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'east') && q.block_state('decayed:open_bit')",
+          "top_south-west_opened": "q.block_state('minecraft:multi_block_part') == 1 && !q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'south' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:open_bit')",
+          "top_north-west_flipped": "q.block_state('minecraft:multi_block_part') == 1 && q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'west') && !q.block_state('decayed:open_bit')",
+          "top_south-east_flipped": "q.block_state('minecraft:multi_block_part') == 1 && q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'south' || q.block_state('minecraft:cardinal_direction') == 'east') && !q.block_state('decayed:open_bit')",
+          "top_north-east_opened_flipped": "q.block_state('minecraft:multi_block_part') == 1 && q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'east') && q.block_state('decayed:open_bit')",
+          "top_south-west_opened_flipped": "q.block_state('minecraft:multi_block_part') == 1 && q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'south' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:open_bit')",
+          "bot_north-west": "!q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'west') && !q.block_state('decayed:open_bit')",
+          "bot_south-east": "!q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'south' || q.block_state('minecraft:cardinal_direction') == 'east') && !q.block_state('decayed:open_bit')",
+          "bot_north-east_opened": "!q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'east') && q.block_state('decayed:open_bit')",
+          "bot_south-west_opened": "!q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'south' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:open_bit')",
+          "bot_north-west_flipped": "q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'west') && !q.block_state('decayed:open_bit')",
+          "bot_south-east_flipped": "q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'south' || q.block_state('minecraft:cardinal_direction') == 'east') && !q.block_state('decayed:open_bit')",
+          "bot_north-east_opened_flipped": "q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'east') && q.block_state('decayed:open_bit')",
+          "bot_south-west_opened_flipped": "q.block_state('decayed:door_hinge_bit') && (q.block_state('minecraft:cardinal_direction') == 'south' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:open_bit')"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_tainted_door_bottom",
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:map_color": "#71507f",
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      }
+    }
+  }
+}

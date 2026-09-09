@@ -1,0 +1,201 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.decayed_content.beam",
+        "texture_width": 32,
+        "texture_height": 32,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2394,
+        "visible_bounds_offset": [
+          0,
+          1196,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "all",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "inside",
+          "parent": "all",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                1,
+                -2
+              ],
+              "size": [
+                4,
+                4781,
+                4
+              ],
+              "inflate": 1,
+              "uv": {
+                "north": {
+                  "uv": [
+                    10,
+                    0
+                  ],
+                  "uv_size": [
+                    11.63125,
+                    32
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    10,
+                    0
+                  ],
+                  "uv_size": [
+                    11.63125,
+                    32
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    10,
+                    0
+                  ],
+                  "uv_size": [
+                    11.63125,
+                    32
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    10,
+                    0
+                  ],
+                  "uv_size": [
+                    11.63125,
+                    32
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    21.63125,
+                    32
+                  ],
+                  "uv_size": [
+                    -11.63125,
+                    -32
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    21.63125,
+                    32
+                  ],
+                  "uv_size": [
+                    -11.63125,
+                    -32
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "outside",
+          "parent": "all",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.6,
+                1,
+                -4.6
+              ],
+              "size": [
+                9,
+                4781,
+                9
+              ],
+              "inflate": 2,
+              "uv": {
+                "north": {
+                  "uv": [
+                    22.36875,
+                    0
+                  ],
+                  "uv_size": [
+                    9.63125,
+                    2
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    22.36875,
+                    0
+                  ],
+                  "uv_size": [
+                    9.63125,
+                    2
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    22.36875,
+                    0
+                  ],
+                  "uv_size": [
+                    9.63125,
+                    2
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    22.36875,
+                    0
+                  ],
+                  "uv_size": [
+                    9.63125,
+                    2
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    32,
+                    2
+                  ],
+                  "uv_size": [
+                    -9.63125,
+                    -2
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    32,
+                    2
+                  ],
+                  "uv_size": [
+                    -9.63125,
+                    -2
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

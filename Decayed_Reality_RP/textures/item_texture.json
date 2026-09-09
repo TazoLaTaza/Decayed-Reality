@@ -380,6 +380,15 @@
 		},
 		"enchanted_book_wither_shot": {
 			"textures": "textures/items/book_enchanted"
+		},
+		"decayed_content_phaseometer": {
+		  "textures": "textures/decayed_content/items/phasometer"
+		},
+		"decayed_content_tainted_door": {
+		  "textures": "textures/decayed_content/items/tainted_door"
+		},
+		"decayed_content_bowels_core": {
+		  "textures": "textures/blocks/important_blocks/command_block_block"
 		}
 	},
 	"resource_pack_name": "New Project",

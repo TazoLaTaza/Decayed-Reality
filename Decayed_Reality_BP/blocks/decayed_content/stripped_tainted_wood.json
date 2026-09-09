@@ -1,0 +1,24 @@
+{
+  "format_version": "1.20.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:stripped_tainted_wood",
+      "menu_category": {
+        "category": "nature"
+      }
+    },
+    "components": {
+      "tag:wood": {},
+      "minecraft:map_color": "#71507f",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_stripped_tainted_log"
+        }
+      }
+    }
+  }
+}

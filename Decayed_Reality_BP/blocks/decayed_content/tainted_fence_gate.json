@@ -1,0 +1,218 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:tainted_fence_gate",
+      "menu_category": {
+        "category": "construction"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        }
+      },
+      "states": {
+        "decayed:in_wall_bit": [
+          false,
+          true
+        ],
+        "decayed:gate_open_bit": [
+          0,
+          1,
+          2
+        ],
+        "decayed:powered_bit": [
+          false,
+          true
+        ]
+      }
+    },
+    "permutations": [
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'south') && !q.block_state('decayed:gate_open_bit')",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              16,
+              16,
+              4
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              16,
+              24,
+              4
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "east",
+              "west"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' || q.block_state('minecraft:cardinal_direction') == 'west') && !q.block_state('decayed:gate_open_bit')",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              4,
+              16,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              4,
+              24,
+              16
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'south') && q.block_state('decayed:gate_open_bit') > 0",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -2
+            ],
+            "size": [
+              16,
+              16,
+              4
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "east",
+              "west"
+            ]
+          },
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "(q.block_state('minecraft:cardinal_direction') == 'east' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:gate_open_bit') > 0",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              -8
+            ],
+            "size": [
+              4,
+              16,
+              16
+            ]
+          },
+          "minecraft:connection_rule": {
+            "accepts_connections_from": "all",
+            "enabled_directions": [
+              "north",
+              "south"
+            ]
+          },
+          "minecraft:collision_box": false
+        }
+      }
+    ],
+    "components": {
+      "minecraft:tick": {
+        "interval_range": [
+          4,
+          4
+        ]
+      },
+      "decayed:fence_gate": {},
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:redstone_consumer": {},
+      "minecraft:item_visual": {
+        "geometry": "geometry.decayed_content.tainted_fence_gate_item",
+        "material_instances": {
+          "*": {
+            "texture": "decayed_content_tainted_planks"
+          }
+        }
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_tainted_planks"
+        }
+      },
+      "minecraft:support": {
+        "shape": "fence"
+      },
+      "tag:one_way_collidable": {},
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_content.tainted_fence_gate",
+        "bone_visibility": {
+          "gate_ns": "(q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'south') && !q.block_state('decayed:gate_open_bit') && !q.block_state('decayed:in_wall_bit')",
+          "gate_ew": "(q.block_state('minecraft:cardinal_direction') == 'east' || q.block_state('minecraft:cardinal_direction') == 'west') && !q.block_state('decayed:gate_open_bit') && !q.block_state('decayed:in_wall_bit')",
+          "gate_north_open": "(q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'south') && q.block_state('decayed:gate_open_bit') == 1 && !q.block_state('decayed:in_wall_bit')",
+          "gate_south_open": "(q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'south') && q.block_state('decayed:gate_open_bit') == 2 && !q.block_state('decayed:in_wall_bit')",
+          "gate_east_open": "(q.block_state('minecraft:cardinal_direction') == 'east' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:gate_open_bit') == 2 && !q.block_state('decayed:in_wall_bit')",
+          "gate_west_open": "(q.block_state('minecraft:cardinal_direction') == 'east' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:gate_open_bit') == 1 && !q.block_state('decayed:in_wall_bit')",
+          "wallgate_ns": "(q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'south') && !q.block_state('decayed:gate_open_bit') && q.block_state('decayed:in_wall_bit')",
+          "wallgate_ew": "(q.block_state('minecraft:cardinal_direction') == 'east' || q.block_state('minecraft:cardinal_direction') == 'west') && !q.block_state('decayed:gate_open_bit') && q.block_state('decayed:in_wall_bit')",
+          "wallgate_north_open": "(q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'south') && q.block_state('decayed:gate_open_bit') == 1 && q.block_state('decayed:in_wall_bit')",
+          "wallgate_south_open": "(q.block_state('minecraft:cardinal_direction') == 'north' || q.block_state('minecraft:cardinal_direction') == 'south') && q.block_state('decayed:gate_open_bit') == 2 && q.block_state('decayed:in_wall_bit')",
+          "wallgate_east_open": "(q.block_state('minecraft:cardinal_direction') == 'east' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:gate_open_bit') == 2 && q.block_state('decayed:in_wall_bit')",
+          "wallgate_west_open": "(q.block_state('minecraft:cardinal_direction') == 'east' || q.block_state('minecraft:cardinal_direction') == 'west') && q.block_state('decayed:gate_open_bit') == 1 && q.block_state('decayed:in_wall_bit')"
+        }
+      },
+      "minecraft:map_color": "#71507f",
+      "tag:wood": {}
+    }
+  }
+}

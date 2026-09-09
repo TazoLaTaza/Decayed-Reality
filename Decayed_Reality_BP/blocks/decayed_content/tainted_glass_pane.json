@@ -1,0 +1,738 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:tainted_glass_pane",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "decayed:connection_north": [
+          false,
+          true
+        ],
+        "decayed:connection_south": [
+          false,
+          true
+        ],
+        "decayed:connection_east": [
+          false,
+          true
+        ],
+        "decayed:connection_west": [
+          false,
+          true
+        ]
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              2,
+              16,
+              9
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              2,
+              16,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": {
+            "origin": [
+              -1,
+              0,
+              -1
+            ],
+            "size": [
+              2,
+              16,
+              9
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -1
+            ],
+            "size": [
+              2,
+              16,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              2,
+              16,
+              9
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              2,
+              16,
+              9
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": {
+            "origin": [
+              -1,
+              0,
+              -1
+            ],
+            "size": [
+              2,
+              16,
+              9
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -1
+            ],
+            "size": [
+              2,
+              16,
+              9
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              2,
+              16,
+              16
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              2,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              2,
+              16,
+              16
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              2,
+              16,
+              16
+            ]
+          },
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -1,
+                0,
+                -8
+              ],
+              "size": [
+                2,
+                16,
+                9
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                7,
+                16,
+                2
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              9,
+              16,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                9
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                7,
+                16,
+                2
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -1
+            ],
+            "size": [
+              9,
+              16,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -1,
+                0,
+                -8
+              ],
+              "size": [
+                2,
+                16,
+                9
+              ]
+            },
+            {
+              "origin": [
+                1,
+                0,
+                -1
+              ],
+              "size": [
+                7,
+                16,
+                2
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              9,
+              16,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                16,
+                9
+              ]
+            },
+            {
+              "origin": [
+                1,
+                0,
+                -1
+              ],
+              "size": [
+                7,
+                16,
+                2
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -1
+            ],
+            "size": [
+              9,
+              16,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -1,
+                0,
+                -8
+              ],
+              "size": [
+                2,
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                7,
+                16,
+                2
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              9,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -1,
+                0,
+                -8
+              ],
+              "size": [
+                2,
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                1,
+                0,
+                -1
+              ],
+              "size": [
+                7,
+                16,
+                2
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -1,
+              0,
+              -8
+            ],
+            "size": [
+              9,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                0,
+                -8
+              ],
+              "size": [
+                2,
+                16,
+                7
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "condition": "!q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                0,
+                1
+              ],
+              "size": [
+                2,
+                16,
+                7
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -1
+            ],
+            "size": [
+              16,
+              16,
+              9
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+        "components": {
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -1,
+                0,
+                -8
+              ],
+              "size": [
+                2,
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -1
+              ],
+              "size": [
+                16,
+                16,
+                2
+              ]
+            }
+          ],
+          "minecraft:selection_box": true,
+          "minecraft:material_instances": {
+            "tops": {
+              "render_method": "blend_to_opaque",
+              "texture": "decayed_content_tainted_glass_pane_top"
+            },
+            "*": {
+              "render_method": "blend_to_opaque",
+              "texture": "decayed_content_tainted_glass"
+            },
+            "up": "tops",
+            "down": "tops",
+            "north": "tops",
+            "south": "tops"
+          }
+        }
+      }
+    ],
+    "components": {
+      "minecraft:tick": {
+        "interval_range": [
+          4,
+          4
+        ]
+      },
+      "minecraft:map_color": "#71507f",
+      "decayed:block_connection": {
+        "type": "glass_pane"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -1,
+          0,
+          -1
+        ],
+        "size": [
+          2,
+          16,
+          2
+        ]
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -1,
+          0,
+          -1
+        ],
+        "size": [
+          2,
+          16,
+          2
+        ]
+      },
+      "minecraft:destruction_particles": {
+        "texture": "decayed_content_tainted_glass_alpha"
+      },
+      "minecraft:loot": "loot_tables/empty.json",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:item_visual": {
+        "geometry": {
+          "identifier": "geometry.decayed_content.tainted_glass_pane",
+          "bone_visibility": {
+            "main": false,
+            "wide_half": false,
+            "wide_half2": false,
+            "wide": false,
+            "part_ne": false,
+            "part_se": false,
+            "part_nw": false,
+            "part_sw": false,
+            "part_nse": false,
+            "part_nsw": false,
+            "part_new": false,
+            "part_sew": false,
+            "all": false,
+            "root": true
+          }
+        },
+        "material_instances": {
+          "tops": {
+            "render_method": "blend",
+            "texture": "decayed_content_tainted_glass_pane_top"
+          },
+          "*": {
+            "render_method": "blend",
+            "texture": "decayed_content_tainted_glass"
+          },
+          "up": "tops",
+          "down": "tops",
+          "north": "tops",
+          "south": "tops"
+        }
+      },
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_content.tainted_glass_pane",
+        "bone_visibility": {
+          "main": "!q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+          "wide_half": "(!q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')) || (!q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west'))",
+          "wide_half2": "(q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')) || (!q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west'))",
+          "wide": "(q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')) || (!q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west'))",
+          "part_ne": "q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+          "part_se": "!q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+          "part_nw": "q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+          "part_sw": "!q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+          "part_nse": "q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && !q.block_state('decayed:connection_west')",
+          "part_nsw": "q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && !q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+          "part_new": "q.block_state('decayed:connection_north') && !q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+          "part_sew": "!q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+          "all": "q.block_state('decayed:connection_north') && q.block_state('decayed:connection_south') && q.block_state('decayed:connection_east') && q.block_state('decayed:connection_west')",
+          "root": false
+        }
+      },
+      "minecraft:material_instances": {
+        "tops": {
+          "render_method": "blend_to_opaque",
+          "texture": "decayed_content_tainted_glass_pane_top"
+        },
+        "*": {
+          "render_method": "blend_to_opaque",
+          "texture": "decayed_content_tainted_glass"
+        },
+        "up": "tops",
+        "down": "tops"
+      }
+    }
+  }
+}

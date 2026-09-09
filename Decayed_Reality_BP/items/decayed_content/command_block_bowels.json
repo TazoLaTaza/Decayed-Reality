@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:item": {
+    "description": {
+      "identifier": "decayed:command_block_bowels",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.decayed:command_block_bowels.name"
+      },
+      "minecraft:icon": "decayed_content_bowels_core",
+      "minecraft:entity_placer": {
+        "entity": "decayed:command_block_bowels"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

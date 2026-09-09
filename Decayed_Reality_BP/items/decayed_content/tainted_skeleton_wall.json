@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "decayed:tainted_skeleton_wall",
+      "menu_category": {
+        "category": "nature"
+      }
+    },
+    "components": {
+      "minecraft:block_placer": {
+        "block": "decayed:tainted_skeleton_wall",
+        "replace_block_item": true
+      },
+      "minecraft:hover_text_color": "yellow",
+      "minecraft:display_name": {
+        "value": "tile.decayed:tainted_skeleton_wall.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:stacked_by_data": true
+    }
+  }
+}

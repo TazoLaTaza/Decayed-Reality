@@ -2102,6 +2102,209 @@
 					"stream": true
 				}
 			]
+		},
+		"decayed:ambient.super_beacon": {
+		  "category": "ambient",
+		  "max_distance": 32,
+		  "sounds": [
+		    "sounds/decayed_content/withered_beacon/withered_beacon_ambient"
+		  ]
+		},
+		"decayed:ambient.super_beacon.deactivate": {
+		  "category": "ambient",
+		  "max_distance": 32,
+		  "sounds": [
+		    "sounds/decayed_content/withered_beacon/withered_beacon_deactivate"
+		  ]
+		},
+		"decayed:ambient.super_beacon.activate": {
+		  "category": "ambient",
+		  "max_distance": 32,
+		  "sounds": [
+		    "sounds/decayed_content/withered_beacon/withered_beacon_activate"
+		  ]
+		},
+		"decayed:bowels.hurt": {
+		  "category": "hostile",
+		  "sounds": [
+		    "sounds/decayed_content/wither_storm/bowels_hurt_1_loud",
+		    "sounds/decayed_content/wither_storm/bowels_hurt_loud"
+		  ]
+		},
+		"decayed:block.command_block.pulse": {
+		  "category": "ambient",
+		  "subtitle": "decayed.subtitle.command_block_pulse_loop",
+		  "sounds": [
+		    {
+		      "name": "sounds/decayed_content/command_block/command_block_pulse_loop",
+		      "volume": 3
+		    }
+		  ]
+		},
+		"decayed:command_block.hit": {
+		  "category": "block",
+		  "max_distance": 32,
+		  "sounds": [
+		    "sounds/decayed_content/command_block/command_block_hit",
+		    "sounds/decayed_content/command_block/command_block_hit_1"
+		  ]
+		},
+		"decayed:withered_phlegm_block.close": {
+		  "category": "ambient",
+		  "subtitle": "decayed.subtitle.withered_phlegm_block_close",
+		  "max_distance": 16,
+		  "sounds": [
+		    {
+		      "load_on_low_memory": true,
+		      "name": "sounds/decayed_content/phlegm/withered_phlegm_close1",
+		      "volume": 0.85
+		    },
+		    {
+		      "name": "sounds/decayed_content/phlegm/withered_phlegm_close2",
+		      "volume": 0.85
+		    },
+		    {
+		      "name": "sounds/decayed_content/phlegm/withered_phlegm_close3",
+		      "volume": 0.85
+		    }
+		  ]
+		},
+		"decayed:withered_phlegm_block.open": {
+		  "category": "ambient",
+		  "subtitle": "decayed.subtitle.withered_phlegm_block_open",
+		  "max_distance": 16,
+		  "sounds": [
+		    {
+		      "load_on_low_memory": true,
+		      "name": "sounds/decayed_content/phlegm/withered_phlegm_open1",
+		      "volume": 0.85
+		    },
+		    {
+		      "name": "sounds/decayed_content/phlegm/withered_phlegm_open2",
+		      "volume": 0.85
+		    },
+		    {
+		      "name": "sounds/decayed_content/phlegm/withered_phlegm_open3",
+		      "volume": 0.85
+		    }
+		  ]
+		},
+		"decayed:bowels.ambient": {
+		  "category": "ambient",
+		  "subtitle": "decayed.subtitle.bowels_ambience",
+		  "sounds": [
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_bite"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_bite_1"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_hurt"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_1"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_2"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_3"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_4"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_5"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_6"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_7"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_8"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_mood_9"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_roar"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_roar_1"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_shoot"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_shoot_1"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_shoot_2"
+		    }
+		  ]
+		},
+		"decayed:bowels.loop": {
+		  "category": "ambient",
+		  "subtitle": "decayed.subtitle.bowels_ambience",
+		  "sounds": [
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/wither_storm/loop/bowels_loop",
+		      "volume": 0.7
+		    }
+		  ]
+		},
+		"decayed:bowels.transport": {
+		  "category": "ambient",
+		  "subtitle": "decayed.subtitle.bowels_transport",
+		  "sounds": [
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_transport"
+		    }
+		  ]
+		},
+		"decayed:bowels.tremble": {
+		  "category": "ambient",
+		  "subtitle": "decayed.subtitle.bowels_tremble",
+		  "sounds": [
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_tremble"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_tremble_1"
+		    },
+		    {
+		      "is3D": false,
+		      "name": "sounds/decayed_content/misc/bowels_tremble_2"
+		    }
+		  ]
 		}
 	}
 }

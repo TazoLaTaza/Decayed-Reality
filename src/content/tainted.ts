@@ -1,0 +1,89 @@
+import { state, withState } from "./blockState.js";
+import { Direction, GameMode, system, world } from "@minecraft/server";
+import type { Block, BlockCustomComponent } from "@minecraft/server";
+import { cache } from "../clusters/cache.js";
+import { scheduleInterval, scheduleNextTick } from "../core/Scheduler.js";
+import { reportCaughtError } from "../core/diagnostics.js";
+const setState=(block:Block,key:string,value:boolean|number):void=>{
+  if(state(block.permutation,key)!==value)block.setPermutation(withState(block.permutation,key,value));
+};
+const parts=(block:Block):Block[]=>{
+  if(!block.typeId.endsWith(":tainted_door"))return[block];
+  const other=state(block.permutation,"minecraft:multi_block_part")===1?block.below():block.above();
+  return other?.typeId===block.typeId?[block,other]:[block];
+};
+const openable=(key:string,gate=false):BlockCustomComponent=>({
+  onPlayerInteract:({block})=>{
+    const open=!!state(block.permutation,key),value=gate?open?0:1:!open;
+    for(const part of parts(block))setState(part,key,value);
+    block.dimension.playSound((open?"close":"open")+".wooden_door",block.location);
+  },
+  onRedstoneUpdate:({block,powerLevel})=>{
+    const powered=powerLevel>0;if(state(block.permutation,"decayed:powered_bit")===powered)return;
+    for(const part of parts(block)){setState(part,"decayed:powered_bit",powered);setState(part,key,gate?powered?1:0:powered)}
+    block.dimension.playSound((powered?"open":"close")+".wooden_door",block.location);
+  }
+});
+system.beforeEvents.startup.subscribe(({blockComponentRegistry:r})=>{
+  r.registerCustomComponent("decayed:door",openable("decayed:open_bit"));
+  r.registerCustomComponent("decayed:trapdoor",openable("decayed:open_bit"));
+  r.registerCustomComponent("decayed:fence_gate",openable("decayed:gate_open_bit",true));
+  r.registerCustomComponent("decayed:button",{
+    beforeOnPlayerPlace:e=>{if(state(e.permutationToPlace,"minecraft:block_face")==="down")e.permutationToPlace=withState(e.permutationToPlace,"decayed:placed_down",true)},
+    onPlayerInteract:({block})=>{if(state(block.permutation,"decayed:button_pressed_bit"))return;setState(block,"decayed:button_pressed_bit",true);block.dimension.playSound("random.click",block.location)},
+    onTick:({block})=>{if(!state(block.permutation,"decayed:button_pressed_bit"))return;setState(block,"decayed:button_pressed_bit",false);block.dimension.playSound("random.click",block.location,{pitch:0.5})}
+  });
+  r.registerCustomComponent("decayed:pressure_plate",{
+    onTick:({block})=>{
+      const location={x:block.location.x+0.5,y:block.location.y+0.1,z:block.location.z+0.5};
+      const occupied=block.dimension.getEntities({location,maxDistance:0.7}).some(e=>!e.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate")&&(!block.typeId.includes("stone")||e.typeId!=="minecraft:item"));
+      setState(block,"decayed:powered_bit",occupied);
+    }
+  });
+  r.registerCustomComponent("decayed:block_connection",{
+    onTick:({block})=>{
+      let p=block.permutation;
+      const wall=block.typeId.endsWith("_wall"),prefix=wall?"decayed:wall_connection_type_":"decayed:connection_";
+      for(const direction of ["north","south","east","west"] as const){const neighbor=block[direction]();const connected=!!neighbor&&((!neighbor.isAir&&!neighbor.isLiquid&&!neighbor.typeId.includes("torch")&&!neighbor.typeId.includes("flower")&&!neighbor.typeId.includes("grass"))||neighbor.typeId===block.typeId||neighbor.typeId.endsWith("_wall")||neighbor.typeId.endsWith("_fence"));p=withState(p,prefix+direction,connected)}
+      if(wall)p=withState(p,"decayed:wall_post_bit",true);
+      block.setPermutation(p);
+    }
+  });
+  r.registerCustomComponent("decayed:slab_beforeplace",{
+    beforeOnPlayerPlace:e=>{
+      const {player,block,face}=e;if(!player)return;
+      const offset={x:face===Direction.East?-1:face===Direction.West?1:0,y:face===Direction.Up?-1:face===Direction.Down?1:0,z:face===Direction.South?-1:face===Direction.North?1:0};
+      const target=block.offset(offset),type=e.permutationToPlace.type.id;
+      if(!target||target.typeId!==type||state(target.permutation,"decayed:is_double"))return;
+      const half=state(target.permutation,"minecraft:vertical_half");
+      if(!(face===Direction.Up&&half==="bottom"||face===Direction.Down&&half==="top"))return;
+      e.cancel=true;const slot=player.selectedSlotIndex;
+      scheduleNextTick("content/tainted/slab","gameplay",()=>{
+        if(!player.isValid||target.typeId!==type||state(target.permutation,"decayed:is_double"))return;
+        const inventory=player.getComponent("minecraft:inventory")?.container,item=inventory?.getItem(slot);
+        if(!inventory||item?.typeId!==type||slot!==player.selectedSlotIndex)return;
+        target.setPermutation(withState(target.permutation,"decayed:is_double",true));
+        target.setWaterlogged(false);
+        if(player.getGameMode()!==GameMode.Creative){if(item.amount===1)inventory.setItem(slot);else{item.amount--;inventory.setItem(slot,item)}}
+      });
+    }
+  });
+  r.registerCustomComponent("decayed:torch_particle",{onTick:({block})=>block.dimension.spawnParticle("decayed:tainted_torch",{x:block.location.x+0.5,y:block.location.y+0.75,z:block.location.z+0.5})});
+});
+export const corruptionMap:Readonly<Record<string,string>>={
+  "minecraft:stone":"decayed:tainted_stone","minecraft:cobblestone":"decayed:tainted_cobblestone","minecraft:dirt":"decayed:tainted_dirt","minecraft:sand":"decayed:tainted_sand","minecraft:oak_planks":"decayed:tainted_planks","minecraft:glass":"decayed:tainted_glass","minecraft:sandstone":"decayed:tainted_sandstone"
+};
+scheduleInterval("content/tainted/corruption","background",()=>{
+  if(!world.gameRules.mobGriefing)return;
+  let budget=8;
+  for(const storm of cache.mainStormDragons){
+    if(!budget||!storm.isValid||!storm.hasTag("decayed:tainted_corruption"))continue;
+    const state=storm.getProperty("decayed:storm_cycles");if(state!=="destroyer"&&state!=="devour")continue;
+    if(!storm.dimension.getPlayers({location:storm.location,maxDistance:64}).length)continue;
+    for(let i=0;i<2&&budget>0;i++,budget--)try{
+      const pos={x:Math.floor(storm.location.x)+Math.floor(Math.random()*17)-8,y:Math.floor(storm.location.y)-Math.floor(Math.random()*9),z:Math.floor(storm.location.z)+Math.floor(Math.random()*17)-8};
+      const block=storm.dimension.getBlock(pos);if(!block)continue;
+      const target=corruptionMap[block.typeId];if(target)block.setType(target);
+    }catch(error){reportCaughtError("content/tainted","convert loaded terrain",error)}
+  }
+},20);

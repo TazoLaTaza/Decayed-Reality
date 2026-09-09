@@ -1,0 +1,72 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.decayed_content.withered_beacon.bob": {
+      "loop": true,
+      "bones": {
+        "1": {
+          "rotation": [
+            180,
+            "87.5+math.round(query.life_time*50)*-1",
+            -180
+          ],
+          "position": [
+            -6,
+            6,
+            0
+          ]
+        },
+        "beam_w": {
+          "rotation": [
+            0,
+            "math.round(query.life_time*50)*0.4",
+            0
+          ]
+        },
+        "displays": {
+          "rotation": [
+            0,
+            "math.round(query.life_time*50)*0.8",
+            0
+          ],
+          "position": [
+            -20,
+            16,
+            0
+          ],
+          "scale": 0.8
+        },
+        "all": {
+          "position": [
+            0,
+            8,
+            0
+          ]
+        },
+        "inside": {
+          "rotation": [
+            0,
+            "math.round(query.life_time*50)*0.5",
+            0
+          ]
+        },
+        "root": {
+          "rotation": [
+            "math.round(query.life_time*50)*0.35",
+            "math.round(query.life_time*50)*0.25",
+            "-math.round(query.life_time*50)*0.35"
+          ]
+        }
+      }
+    },
+    "animation.decayed_content.beam.sound": {
+      "loop": true,
+      "animation_length": 6,
+      "sound_effects": {
+        "0.0": {
+          "effect": "ambient"
+        }
+      }
+    }
+  }
+}
