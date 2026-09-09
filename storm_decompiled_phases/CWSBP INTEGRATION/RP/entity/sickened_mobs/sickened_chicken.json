@@ -1,0 +1,46 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "witherstormmod:sickened_chicken",
+			"materials": {
+				"default": "entity_emissive",
+				"legs": "chicken_legs"
+			},
+			"textures": {
+				"default": "textures/entity/sickened/sickened_chicken"
+			},
+			"geometry": {
+				"default": "geometry.chicken"
+			},
+			"animations": {
+				"move": "animation.chicken.move",
+				"general": "animation.chicken.general.v1.0",
+				"look_at_target": "animation.common.look_at_target",
+				"baby_transform": "animation.chicken.baby_transform"
+			},
+			"scripts": {
+				"pre_animation": [
+					"variable.tcos0 = (math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed) * 57.3;"
+				],
+				"animate": [
+					"general",
+					{
+						"move": "query.modified_move_speed"
+					},
+					"look_at_target",
+					{
+						"baby_transform": "query.is_baby"
+					}
+				]
+			},
+			"render_controllers": [
+				"controller.render.chicken"
+			],
+			"spawn_egg": {
+				"base_color": "#826F93",
+				"overlay_color": "#4C1981"
+			}
+		}
+	}
+}

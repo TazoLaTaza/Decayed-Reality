@@ -1,0 +1,155 @@
+{
+    "num_mip_levels": 4,
+    "padding": 8,
+    "resource_pack_name": "vanilla",
+    "texture_data": {
+        "amulet": {
+            "textures": "textures/items/amulet"
+        },
+        "firework_bundle_bottom": {
+            "textures": "textures/blocks/firework_bundle_bottom"
+        },
+        "firework_bundle_side": {
+            "textures": "textures/blocks/firework_bundle_side"
+        },
+        "firework_bundle_top": {
+            "textures": "textures/blocks/firework_bundle_top"
+        },
+        "formidibomb_back": {
+            "textures": "textures/blocks/formidibomb_back"
+        },
+        "formidibomb_bottom": {
+            "textures": "textures/blocks/formidibomb_bottom"
+        },
+        "formidibomb_front": {
+            "textures": "textures/blocks/formidibomb_front"
+        },
+        "formidibomb_side": {
+            "textures": "textures/blocks/formidibomb_side"
+        },
+        "formidibomb_top": {
+            "textures": "textures/blocks/formidibomb_top"
+        },
+        "hardened_flesh_block": {
+            "textures": "textures/blocks/hardened_flesh_block"
+        },
+        "infected_flesh_block": {
+            "textures": "textures/blocks/infected_flesh_block"
+        },
+        "stripped_tainted_log": {
+            "textures": "textures/blocks/stripped_tainted_log"
+        },
+        "stripped_tainted_log_top": {
+            "textures": "textures/blocks/stripped_tainted_log_top"
+        },
+        "super_beacon_glass": {
+			"textures": "textures/blocks/super_beacon_glass"
+		},
+        "super_tnt_bottom": {
+            "textures": "textures/blocks/super_tnt_bottom"
+        },
+        "super_tnt_side": {
+            "textures": "textures/blocks/super_tnt_side"
+        },
+        "super_tnt_top": {
+            "textures": "textures/blocks/super_tnt_top"
+        },
+        "tainted_carved_pumpkin": {
+            "textures": "textures/blocks/tainted_carved_pumpkin"
+        },
+        "tainted_chiseled_sandstone": {
+            "textures": "textures/blocks/tainted_chiseled_sandstone"
+        },
+        "tainted_cobblestone": {
+            "textures": "textures/blocks/tainted_cobblestone"
+        },
+        "tainted_cut_sandstone": {
+            "textures": "textures/blocks/tainted_cut_sandstone"
+        },
+        "tainted_dirt": {
+            "textures": "textures/blocks/tainted_dirt"
+        },
+        "tainted_door_bottom": {
+            "textures": "textures/blocks/tainted_door_bottom"
+        },
+        "tainted_door_top": {
+            "textures": "textures/blocks/tainted_door_top"
+        },
+        "tainted_dust_block": {
+            "textures": "textures/blocks/tainted_dust_block"
+        },
+        "tainted_dust": {
+            "textures": "textures/blocks/tainted_dust_dot"
+        },
+        "tainted_flesh_block": {
+            "textures": "textures/blocks/tainted_flesh_block"
+        },
+        "tainted_flesh_veins": {
+            "textures": "textures/blocks/tainted_flesh_veins"
+        },
+        "tainted_glass": {
+            "textures": "textures/blocks/tainted_glass"
+        },
+        "tainted_glass_alpha": {
+            "textures": "textures/blocks/tainted_glass_alpha"
+        },
+        "tainted_glass_pane_top": {
+            "textures": "textures/blocks/tainted_glass_pane_top"
+        },
+        "tainted_jack_o_lantern": {
+            "textures": "textures/blocks/tainted_jack_o_lantern"
+        },
+        "tainted_leaves": {
+            "textures": "textures/blocks/tainted_leaves"
+        },
+        "tainted_log": {
+            "textures": "textures/blocks/tainted_log"
+        },
+        "tainted_log_top": {
+            "textures": "textures/blocks/tainted_log_top"
+        },
+        "tainted_mushroom": {
+            "textures": "textures/blocks/tainted_mushroom"
+        },
+        "tainted_planks": {
+            "textures": "textures/blocks/tainted_planks"
+        },
+        "tainted_pumpkin_side": {
+            "textures": "textures/blocks/tainted_pumpkin_side"
+        },
+        "tainted_pumpkin_top": {
+            "textures": "textures/blocks/tainted_pumpkin_top"
+        },
+        "tainted_sand": {
+            "textures": "textures/blocks/tainted_sand"
+        },
+        "tainted_sandstone": {
+            "textures": "textures/blocks/tainted_sandstone"
+        },
+        "tainted_sandstone_bottom": {
+            "textures": "textures/blocks/tainted_sandstone_bottom"
+        },
+        "tainted_sandstone_top": {
+            "textures": "textures/blocks/tainted_sandstone_top"
+        },
+        "tainted_skeleton": {
+            "textures": "textures/blocks/flesh_skele"
+        },
+        "tainted_stone": {
+            "textures": "textures/blocks/tainted_stone"
+        },
+        "tainted_torch": {
+            "textures": "textures/blocks/tainted_torch"
+        },
+        "tainted_trapdoor": {
+            "textures": "textures/blocks/tainted_trapdoor"
+        },
+        "tainted_zombie": {
+            "textures": "textures/blocks/flesh_zomb"
+        },
+        "withered_phlegm_block": {
+            "textures": "textures/blocks/withered_phlegm_block"
+        }
+    },
+    "texture_name": "atlas.terrain"
+}

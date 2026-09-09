@@ -1,0 +1,245 @@
+{
+	"format_version": "1.20.60",
+	"minecraft:item": {
+		"description": {
+			"identifier": "witherstormmod:gold_command_block_axe",
+			"menu_category": {
+				"category": "equipment"
+			}
+		},
+		"components": {
+			"minecraft:can_destroy_in_creative": true,
+			"minecraft:max_stack_size": 1,
+			"minecraft:hand_equipped": true,
+			"minecraft:damage": 9.5,
+			"minecraft:enchantable": {
+				"value": 8,
+				"slot": "axe"
+			},
+			"minecraft:digger": {
+				"use_efficiency": true,
+				"destroy_speeds": [
+					{
+						"block": {
+							"tags": "q.any_tag('wood', 'pumpkin', 'plant')"
+						},
+						"speed": 21
+					},
+					{
+						"block": "minecraft:chest",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:melon_block",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crafting_table",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_planks",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_stem",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:stripped_crimson_stem",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:stripped_crimson_hyphae",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_hyphae",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_slab",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_pressure_plate",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_fence",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_trapdoor",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_fence_gate",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_stairs",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_button",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_wall_sign",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_planks",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_stem",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:stripped_warped_stem",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:stripped_warped_hyphae",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_hyphae",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_slab",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_pressure_plate",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_fence",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_trapdoor",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_fence_gate",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_button",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_door",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_wall_sign",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:crimson_door",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:loom",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:trapped_chest",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:lectern",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:bookshelf",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:composter",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:jukebox",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:soul_campfire",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:campfire",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:bee_nest",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:beehive",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:cartography_table",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:scaffolding",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:warped_stairs",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:noteblock",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:bamboo_block",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:bamboo",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:bamboo_planks",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:bamboo_mosaic",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:stripped_bamboo_block",
+						"speed": 21
+					},
+					{
+						"block": "minecraft:cherry_planks",
+						"speed": 21
+					}
+				]
+			},
+			"minecraft:display_name": {
+				"value": "item.witherstormmod:gold_command_block_axe.name"
+			},
+			"minecraft:use_animation": "block",
+			"minecraft:hover_text_color": "light_purple",
+			"minecraft:tags": {
+				"tags": [
+					"witherstormmod:command_block_tool",
+					"minecraft:golden_tier",
+					"minecraft:is_axe"
+				]
+			},
+			"minecraft:icon": "gold_command_block_axe"
+		}
+	}
+}

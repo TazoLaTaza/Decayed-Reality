@@ -1,0 +1,272 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.commanded_wither.death": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"death": "query.health==0"
+						}
+					]
+				},
+				"death": {
+					"transitions": [
+						{
+							"default": "0"
+						}
+					],
+					"on_entry": [
+						"@s death"
+					]
+				}
+			}
+		},
+		"controller.animation.formidibomb": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"bom": "!query.is_item_name_any('slot.weapon.mainhand','witherstormmod:formidibomb')"
+						}
+					]
+				},
+				"bom": {
+					"transitions": [
+						{
+							"default": "!query.is_item_name_any('slot.weapon.mainhand','witherstormmod:formidibomb')"
+						}
+					],
+					"on_entry": [
+						"/replaceitem entity @s slot.weapon.mainhand 0 witherstormmod:formidibomb"
+					]
+				}
+			}
+		},
+		"controller.animation.super_tnt": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"bom": "!query.is_item_name_any('slot.weapon.mainhand','witherstormmod:super_tnt')"
+						}
+					]
+				},
+				"bom": {
+					"transitions": [
+						{
+							"default": "!query.is_item_name_any('slot.weapon.mainhand','witherstormmod:super_tnt')"
+						}
+					],
+					"on_entry": [
+						"/replaceitem entity @s slot.weapon.mainhand 0 witherstormmod:super_tnt"
+					]
+				}
+			}
+		},
+		"controller.animation.tentacle.grab": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"grab": "query.is_shaking&&query.is_alive"
+						}
+					]
+				},
+				"grab": {
+					"transitions": [
+						{
+							"default": "!query.is_shaking||!query.is_alive"
+						}
+					],
+					"on_entry": [
+						"/ride @p[r=4] start_riding @s teleport_rider until_full",
+						"/tag @p[r=4] add strangle",
+						"/inputpermission set @p[r=4] movement disabled"
+					],
+					"on_exit": [
+						"/inputpermission set @p[tag=strangle,r=4] movement enabled",
+						"/tag @p[tag=strangle,r=4] remove strangle"
+					]
+				}
+			}
+		},
+		"controller.animation.player.beamed": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"beamed": "query.property('witherstormmod:is_beamed')"
+						}
+					]
+				},
+				"beamed": {
+					"transitions": [
+						{
+							"default": "!query.property('witherstormmod:is_beamed')"
+						}
+					],
+					"on_entry": [
+						"/scriptevent witherstormmod:beam on_entry"
+					],
+					"on_exit": [
+						"/scriptevent witherstormmod:beam on_exit"
+					]
+				}
+			}
+		},
+		"controller.animation.player.camera": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"camera": "q.is_first_person"
+						}
+					]
+				},
+				"camera": {
+					"transitions": [
+						{
+							"default": "!q.is_first_person"
+						}
+					],
+					"on_entry": [
+						"/tag @s remove thirdperson",
+						"/tag @s add firstperson"
+					],
+					"on_exit": [
+						"/tag @s remove firstperson",
+						"/tag @s add thirdperson"
+					]
+				}
+			}
+		},
+		"controller.animation.player.death": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"death": "!query.is_alive"
+						}
+					],
+					"on_exit": [
+						"/tag @s remove strangle",
+						"@s minecraft:entity_spawned"
+					]
+				},
+				"death": {
+					"transitions": [
+						{
+							"default": "query.is_alive"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.command_block": {
+			"states": {
+				"cb": {
+					"transitions": [
+						{
+							"default": "!query.is_item_name_any('slot.weapon.mainhand','minecraft:command_block')"
+						}
+					]
+				},
+				"default": {
+					"transitions": [
+						{
+							"cb": "!query.is_item_name_any('slot.weapon.mainhand','minecraft:command_block')"
+						}
+					],
+					"on_entry": [
+						"/replaceitem entity @s slot.weapon.mainhand 0 command_block"
+					]
+				}
+			}
+		},
+		"controller.animation.head.spawn": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"spawn": "query.is_alive&&((query.mark_variant<=4||(query.life_time>=10&&query.mark_variant==5))||(query.life_time<=0.5&&query.mark_variant>=6))"
+						},
+						{
+							"spawn2": "query.is_alive&&query.life_time>0.5&&query.mark_variant>=6"
+						}
+					]
+				},
+				"spawn": {
+					"transitions": [
+						{
+							"default": "query.life_time>0.5&&query.mark_variant>=6"
+						}
+					],
+					"on_entry": [
+						"/function afterdeath/headkill"
+					]
+				},
+				"spawn2": {
+					"transitions": [
+						{
+							"default": "query.mark_variant<=5"
+						}
+					],
+					"on_entry": [
+						"/function afterdeath/headspawn"
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.symbiont": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"ready": "query.property('witherstormmod:symbiont_ready')&&query.mark_variant>=2&&!query.property('witherstormmod:is_playing_dead')"
+						}
+					],
+					"animations": [
+						"symbiont"
+					]
+				},
+				"ready": {
+					"transitions": [
+						{
+							"default": "!query.property('witherstormmod:symbiont_ready')&&query.mark_variant>=2 || query.property('witherstormmod:is_playing_dead')"
+						}
+					],
+					"animations": [
+						"summon"
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.has_target": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"has_target": "query.has_target"
+						}
+					],
+					"on_entry": [
+						"@s target_escape",
+						"/event entity @a remove_beam",
+						"/tag @e remove absorbed"
+					]
+				},
+				"has_target": {
+					"transitions": [
+						{
+							"default": "!query.has_target"
+						}
+					],
+					"on_entry": [
+						"@s target_acquired"
+					]
+				}
+			}
+		}
+	}
+}

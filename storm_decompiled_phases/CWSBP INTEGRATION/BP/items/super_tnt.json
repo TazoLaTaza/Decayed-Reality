@@ -1,0 +1,23 @@
+{
+	"format_version": "1.21.50",
+	"minecraft:item": {
+		"description": {
+			"identifier": "witherstormmod:super_tnt",
+			"menu_category": {
+				"category": "items"
+			}
+		},
+		"components": {
+			"minecraft:block_placer": {
+				"block": "witherstormmod:super_tnt",
+				"replace_block_item": true
+			},
+			"minecraft:hover_text_color": "aqua",
+			"minecraft:display_name": {
+				"value": "tile.witherstormmod:super_tnt.name"
+			},
+			"minecraft:max_stack_size": 64,
+			"minecraft:stacked_by_data": true
+		}
+	}
+}

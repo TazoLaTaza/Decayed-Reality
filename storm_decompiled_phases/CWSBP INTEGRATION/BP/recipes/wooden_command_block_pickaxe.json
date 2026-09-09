@@ -1,0 +1,23 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "witherstormmod:command_block_pickaxe_wooden"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"ingredients": [
+			{
+				"item": "minecraft:wooden_pickaxe"
+			},
+			{
+				"item": "witherstormmod:command_block_book"
+			}
+		],
+		"result": {
+			"item": "witherstormmod:wooden_command_block_pickaxe",
+			"count": 1
+		}
+	}
+}

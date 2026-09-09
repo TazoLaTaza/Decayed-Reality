@@ -1,0 +1,777 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.commanded_wither.move": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"fragments",
+						"pre",
+						"scale",
+						"move",
+						"particle"
+					]
+				}
+			}
+		},
+		"controller.animation.commanded_wither.particle": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"effect": "query.is_alive&&query.mark_variant<=5"
+						}
+					]
+				},
+				"effect": {
+					"transitions": [
+						{
+							"default": "query.mark_variant>=6"
+						}
+					],
+					"animations": [
+						"pulse"
+					],
+					"particle_effects": [
+						{
+							"effect": "command_block",
+							"locator": "command_block"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.command_block.particle": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"effect": "query.is_powered"
+						}
+					]
+				},
+				"effect": {
+					"transitions": [
+						{
+							"default": "!query.is_powered"
+						}
+					],
+					"particle_effects": [
+						{
+							"effect": "command_block",
+							"locator": "command_block"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.tnt": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"unrotatable",
+						{
+							"spin": "!query.is_saddled && !query.variant == 4"
+						},
+						{
+							"ignite": "!query.property('witherstormmod:from_explosion')"
+						},
+						{
+							"ignite_fast": "query.property('witherstormmod:from_explosion')"
+						},
+						"pulse"
+					],
+					"particle_effects": [
+						{
+							"effect": "fbomb"
+						},
+						{
+							"effect": "ignite"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.sickened_bee.particle": {
+			"states": {
+				"default": {
+					"particle_effects": [
+						{
+							"effect": "particle"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"setup",
+						"jaw_movement",
+						"neck_head_movement",
+						"wings_limbs_movement",
+						"tail_movement"
+					],
+					"transitions": [
+						{
+							"head": "v.head"
+						},
+						{
+							"wither_storm": "v.storm"
+						}
+					]
+				},
+				"head": {
+					"animations": [
+						"bob",
+						"beam"
+					],
+					"transitions": [
+						{
+							"head_death": "q.health<=1||query.property('witherstormmod:death')"
+						}
+					]
+				},
+				"wither_storm": {
+					"animations": [
+						{
+							"tentacle": "query.mark_variant==0"
+						},
+						{
+							"tentacle_subphase": "query.mark_variant==1"
+						},
+						{
+							"tentacle_phase5": "query.mark_variant>=2"
+						},
+						"fragment",
+						"glow"
+					],
+					"transitions": [
+						{
+							"death": "q.health<=1||query.property('witherstormmod:death')"
+						}
+					]
+				},
+				"head_death": {
+					"animations": [
+						"death",
+						"death2"
+					]
+				},
+				"death": {
+					"animations": [
+						"death",
+						"fragment",
+						"glow"
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.ribs": {
+			"states": {
+				"default": {
+					"animations": [
+						"asleep"
+					],
+					"transitions": [
+						{
+							"awoken": "query.is_saddled"
+						},
+						{
+							"rise": "query.is_sheared"
+						}
+					],
+					"blend_transition": 1.25
+				},
+				"awoken": {
+					"animations": [
+						"general"
+					],
+					"blend_transition": 1,
+					"transitions": [
+						{
+							"rise": "query.is_sheared"
+						}
+					]
+				},
+				"rise": {
+					"animations": [
+						"rise"
+					],
+					"blend_transition": 1,
+					"transitions": [
+						{
+							"default": "!query.is_sheared"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.tentacle": {
+			"states": {
+				"default": {
+					"animations": [
+						"asleep"
+					],
+					"transitions": [
+						{
+							"attack": "query.is_roaring"
+						},
+						{
+							"grab": "query.is_shaking"
+						}
+					],
+					"blend_transition": 0.3
+				},
+				"attack": {
+					"animations": [
+						"attack"
+					],
+					"blend_transition": 0.3,
+					"transitions": [
+						{
+							"default": "query.all_animations_finished"
+						}
+					]
+				},
+				"grab": {
+					"animations": [
+						"grab"
+					],
+					"blend_transition": 0.3,
+					"transitions": [
+						{
+							"default": "!query.is_shaking"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.skull": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"move"
+					],
+					"particle_effects": [
+						{
+							"effect": "fire"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.ambient": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"ambient": "(math.random(0,166)<1)"
+						}
+					]
+				},
+				"ambient": {
+					"transitions": [
+						{
+							"default": "query.all_animations_finished"
+						}
+					],
+					"animations": [
+						"ambient"
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.far": {
+			"initial_state": "default",
+			"states": {
+				"play_dead": {
+					"blend_transition": 0.5,
+					"animations": [
+						"playing_dead_fall"
+					],
+					"transitions": [
+						{
+							"on_ground": "v.storm&&query.property('witherstormmod:on_ground')"
+						},
+						{
+							"rise": "v.storm&&query.property('witherstormmod:has_risen')"
+						}
+					]
+				},
+				"on_ground": {
+					"blend_transition": 1.25,
+					"animations": [
+						"on_ground"
+					],
+					"transitions": [
+						{
+							"rise": "v.storm&&query.property('witherstormmod:has_risen')"
+						}
+					]
+				},
+				"rise": {
+					"animations": [
+						"far",
+						"rise"
+					],
+					"blend_transition": 2.8,
+					"transitions": [
+						{
+							"play_dead": "v.storm&&query.property('witherstormmod:is_playing_dead')&&!query.property('witherstormmod:has_risen')"
+						},
+						{
+							"default": "v.storm&&!query.property('witherstormmod:is_playing_dead')&&query.property('witherstormmod:has_risen')&&query.all_animations_finished"
+						}
+					]
+				},
+				"death": {
+					"animations": [
+						"death",
+						"segments_offset",
+						"far_death"
+					]
+				},
+				"default": {
+					"blend_transition": 2.8,
+					"animations": [
+						"segments_offset",
+						"far"
+					],
+					"transitions": [
+						{
+							"play_dead": "v.storm&&query.property('witherstormmod:is_playing_dead')"
+						},
+						{
+							"death": "v.storm&&query.health<=1||query.property('witherstormmod:death')"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.death_explosion": {
+			"initial_state": "default",
+			"states": {
+				"destroyer": {
+					"transitions": [
+						{
+							"severeds": "v.storm&&query.property('witherstormmod:is_playing_dead')&&query.mark_variant >= 5 && !query.property('witherstormmod:on_ground') && !query.property('witherstormmod:rising')"
+						},
+						{
+							"default": "v.storm&&query.property('witherstormmod:on_ground') || query.property('witherstormmod:rising')"
+						}
+					],
+					"particle_effects": [
+						{
+							"effect": "explosion",
+							"locator": "explosion1"
+						}
+					]
+				},
+				"severeds": {
+					"transitions": [
+						{
+							"destroyer": "v.storm&&query.property('witherstormmod:is_playing_dead')&&query.mark_variant <= 4 && !query.property('witherstormmod:on_ground') && !query.property('witherstormmod:rising')"
+						},
+						{
+							"default": "v.storm&&query.property('witherstormmod:on_ground') || query.property('witherstormmod:rising')"
+						}
+					],
+					"particle_effects": [
+						{
+							"effect": "explosion",
+							"locator": "explosion1"
+						},
+						{
+							"effect": "explosion",
+							"locator": "explosion2"
+						},
+						{
+							"effect": "explosion",
+							"locator": "explosion3"
+						}
+					]
+				},
+				"default": {
+					"transitions": [
+						{
+							"destroyer": "v.storm&&query.property('witherstormmod:is_playing_dead')&&query.mark_variant <= 4 && !query.property('witherstormmod:on_ground') && !query.property('witherstormmod:rising')"
+						},
+						{
+							"severeds": "v.storm&&query.property('witherstormmod:is_playing_dead')&&query.mark_variant >= 5 && !query.property('witherstormmod:on_ground') && !query.property('witherstormmod:rising')"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.far_particle": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"phase4": "q.health>1&&!query.property('witherstormmod:death')&&v.storm&&query.mark_variant<=4&&(query.distance_from_camera>=70)"
+						},
+						{
+							"phase6": "q.health>1&&!query.property('witherstormmod:death')&&v.storm&&query.mark_variant==5&&(query.distance_from_camera>=70)"
+						},
+						{
+							"phase6.5": "q.health>1&&!query.property('witherstormmod:death')&&v.storm&&query.mark_variant>=6&&(query.distance_from_camera>=70)"
+						}
+					]
+				},
+				"phase4": {
+					"transitions": [
+						{
+							"default": "q.health<=1||query.property('witherstormmod:death')||v.storm&&(query.distance_from_camera<70)"
+						},
+						{
+							"phase6": "q.health>1&&!query.property('witherstormmod:death')&&v.storm&&query.mark_variant==5&&(query.distance_from_camera>=70)"
+						},
+						{
+							"phase6.5": "q.health>1&&!query.property('witherstormmod:death')&&v.storm&&query.mark_variant>=6&&(query.distance_from_camera>=70)"
+						}
+					],
+					"particle_effects": [
+						{
+							"effect": "beam",
+							"locator": "particle3"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle4"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle5"
+						}
+					]
+				},
+				"phase6": {
+					"transitions": [
+						{
+							"default": "v.storm&&(query.distance_from_camera<70)"
+						},
+						{
+							"phase4": "q.health>1&&!query.property('witherstormmod:death')&&v.storm&&query.mark_variant<=4&&(query.distance_from_camera>=70)"
+						},
+						{
+							"phase6.5": "q.health>1&&!query.property('witherstormmod:death')&&v.storm&&query.mark_variant>=6&&(query.distance_from_camera>=70)"
+						}
+					],
+					"particle_effects": [
+						{
+							"effect": "beam",
+							"locator": "particle1"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle2"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle3"
+						}
+					]
+				},
+				"phase6.5": {
+					"transitions": [
+						{
+							"default": "v.storm&&(query.distance_from_camera<70)"
+						},
+						{
+							"phase6.5": "q.health>1&&!query.property('witherstormmod:death')&&v.storm&&query.mark_variant>=6&&(query.distance_from_camera>=70)"
+						}
+					],
+					"particle_effects": [
+						{
+							"effect": "beam",
+							"locator": "particle1"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle2"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle3"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle4"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle5"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle6"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle7"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle8"
+						},
+						{
+							"effect": "beam",
+							"locator": "particle9"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.cluster.general": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"general"
+					]
+				}
+			}
+		},
+		"controller.animation.cluster.move": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"shake": "(query.life_time<=0.1&&query.mark_variant<=2&&!query.property('witherstormmod:absorb'))&&query.property('witherstormmod:half1')&&query.property('witherstormmod:half2')"
+						},
+						{
+							"shake4": "(query.life_time<=0.6&&(query.mark_variant==3||query.mark_variant==4)&&!query.property('witherstormmod:absorb'))&&query.property('witherstormmod:half1')&&query.property('witherstormmod:half2')"
+						},
+						{
+							"shake6": "(query.life_time<=0.6&&(query.mark_variant==5||query.mark_variant==6)&&!query.property('witherstormmod:absorb'))&&query.property('witherstormmod:half1')&&query.property('witherstormmod:half2')"
+						},
+						{
+							"shake8": "(query.life_time<=0.6&&query.mark_variant>=7&&!query.property('witherstormmod:absorb'))&&query.property('witherstormmod:half1')&&query.property('witherstormmod:half2')"
+						},
+						{
+							"move_absorb": "query.life_time>=0.23 && query.property('witherstormmod:absorb')"
+						},
+						{
+							"move": "!query.property('witherstormmod:half1')&&query.property('witherstormmod:half2')"
+						}
+					]
+				},
+				"shake": {
+					"animations": [
+						"shake"
+					],
+					"transitions": [
+						{
+							"move": "query.all_animations_finished"
+						}
+					]
+				},
+				"shake4": {
+					"animations": [
+						"shake4"
+					],
+					"transitions": [
+						{
+							"move": "query.all_animations_finished"
+						}
+					]
+				},
+				"shake6": {
+					"animations": [
+						"shake6"
+					],
+					"transitions": [
+						{
+							"move": "query.all_animations_finished"
+						}
+					]
+				},
+				"shake8": {
+					"animations": [
+						"shake8"
+					],
+					"transitions": [
+						{
+							"move": "query.all_animations_finished"
+						}
+					]
+				},
+				"move": {
+					"animations": [
+						"move"
+					]
+				},
+				"move_absorb": {
+					"animations": [
+						"move_absorb"
+					]
+				}
+			}
+		},
+		"controller.animation.skybox": {
+			"states": {
+				"default": {
+					"animations": [
+						"scale",
+						{
+							"exit": "query.is_sheared"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.commanded_wither.beam": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"beam": "query.property('witherstormmod:has_beam')"
+						}
+					]
+				},
+				"beam": {
+					"particle_effects": [
+						{
+							"effect": "beam",
+							"locator": "particle"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.property('witherstormmod:has_beam')"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.beam": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"beam": "query.property('witherstormmod:has_beam') && query.property('witherstormmod:active') && v.distant_rendering"
+						}
+					]
+				},
+				"beam": {
+					"particle_effects": [
+						{
+							"effect": "beam",
+							"locator": "particle"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.property('witherstormmod:has_beam') || !v.distant_rendering"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.death.fake": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"blend_transition": 0.5,
+					"transitions": [
+						{
+							"death": "query.is_on_ground"
+						}
+					]
+				},
+				"death": {
+					"animations": [
+						"dead"
+					],
+					"transitions": [
+						{
+							"default": "0"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.look_down": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"look_at_target"
+					],
+					"transitions": [
+						{
+							"inactive": "!query.property('witherstormmod:active')"
+						}
+					],
+					"blend_transition": 0.6
+				},
+				"inactive": {
+					"animations": [
+						"look_down"
+					],
+					"transitions": [
+						{
+							"default": "query.property('witherstormmod:active')"
+						}
+					],
+					"blend_transition": 0.6
+				}
+			}
+		},
+		"controller.animation.wither_storm_head.general": {
+			"initial_state": "default",
+			"states": {
+				"death": {
+					"animations": [
+						"death",
+						"death2"
+					]
+				},
+				"default": {
+					"animations": [
+						"bob",
+						"beam"
+					],
+					"transitions": [
+						{
+							"death": "query.property('witherstormmod:death')"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.wither_storm.bite": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"bite": "query.is_delayed_attacking"
+						}
+					]
+				},
+				"bite": {
+					"animations": [
+						"bite"
+					],
+					"transitions": [
+						{
+							"default": "query.all_animations_finished"
+						}
+					]
+				}
+			}
+		}
+	}
+}

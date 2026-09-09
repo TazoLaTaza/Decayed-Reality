@@ -1,0 +1,158 @@
+{
+    "format_version": "1.21.60",
+    "minecraft:crafting_items_catalog": {
+        "categories": [
+            {
+                "category_name": "construction",
+                "groups": [
+                    {
+                        "group_identifier": {
+                            "icon": "witherstormmod:formidibomb",
+                            "name": "witherstormmod:itemGroup.name.witherstormmod.construction"
+                        },
+                        "items": [
+                            "witherstormmod:tainted_stone_stairs",
+                            "witherstormmod:tainted_stone_slab",
+                            "witherstormmod:tainted_cobblestone",
+                            "witherstormmod:tainted_cobblestone_stairs",
+                            "witherstormmod:tainted_cobblestone_slab",
+                            "witherstormmod:tainted_cobblestone_wall",
+                            "witherstormmod:tainted_sandstone",
+                            "witherstormmod:tainted_sandstone_slab",
+                            "witherstormmod:tainted_sandstone_stairs",
+                            "witherstormmod:tainted_sandstone_wall",
+                            "witherstormmod:tainted_cut_sandstone",
+                            "witherstormmod:tainted_cut_sandstone_slab",
+                            "witherstormmod:tainted_chiseled_sandstone",
+                            "witherstormmod:tainted_smooth_sandstone",
+                            "witherstormmod:tainted_smooth_sandstone_slab",
+                            "witherstormmod:tainted_smooth_sandstone_stairs",
+                            "witherstormmod:tainted_smooth_sandstone_wall",
+                            "witherstormmod:tainted_glass",
+                            "witherstormmod:tainted_glass_pane",
+                            "witherstormmod:tainted_planks",
+                            "witherstormmod:tainted_stairs",
+                            "witherstormmod:tainted_slab",
+                            "witherstormmod:tainted_fence",
+                            "witherstormmod:tainted_fence_gate",
+                            "witherstormmod:tainted_door",
+                            "witherstormmod:tainted_trapdoor"
+                        ]
+                    }
+                ]
+            },
+            {
+                "category_name": "equipment",
+                "groups": [
+                    {
+                        "group_identifier": {
+                            "icon": "witherstormmod:formidibomb",
+                            "name": "witherstormmod:itemGroup.name.witherstormmod.equipment"
+                        },
+                        "items": [
+                            "witherstormmod:golden_apple_stew",
+                            "witherstormmod:amulet",
+                            "witherstormmod:amulet.upgrade",
+                            "witherstormmod:phasometer",
+                            "witherstormmod:phasometer.upgrade",
+                            "witherstormmod:wooden_command_block_sword",
+                            "witherstormmod:wooden_command_block_pickaxe",
+                            "witherstormmod:wooden_command_block_axe",
+                            "witherstormmod:wooden_command_block_shovel",
+                            "witherstormmod:wooden_command_block_hoe",
+                            "witherstormmod:stone_command_block_sword",
+                            "witherstormmod:stone_command_block_pickaxe",
+                            "witherstormmod:stone_command_block_axe",
+                            "witherstormmod:stone_command_block_shovel",
+                            "witherstormmod:stone_command_block_hoe",
+                            "witherstormmod:iron_command_block_sword",
+                            "witherstormmod:iron_command_block_pickaxe",
+                            "witherstormmod:iron_command_block_axe",
+                            "witherstormmod:iron_command_block_shovel",
+                            "witherstormmod:iron_command_block_hoe",
+                            "witherstormmod:gold_command_block_sword",
+                            "witherstormmod:gold_command_block_pickaxe",
+                            "witherstormmod:gold_command_block_axe",
+                            "witherstormmod:gold_command_block_shovel",
+                            "witherstormmod:gold_command_block_hoe",
+                            "witherstormmod:command_block_sword",
+                            "witherstormmod:command_block_pickaxe",
+                            "witherstormmod:command_block_axe",
+                            "witherstormmod:command_block_shovel",
+                            "witherstormmod:command_block_hoe",
+                            "witherstormmod:eye_of_the_storm",
+                            "witherstormmod:formidi_blade"
+                        ]
+                    }
+                ]
+            },
+            {
+                "category_name": "items",
+                "groups": [
+                    {
+                        "group_identifier": {
+                            "icon": "witherstormmod:formidibomb",
+                            "name": "witherstormmod:itemGroup.name.witherstormmod.items"
+                        },
+                        "items": [
+                            "witherstormmod:tainted_dust",
+                            "witherstormmod:withered_nether_star",
+                            "witherstormmod:command_block_book",
+                            "witherstormmod:firework_bundle",
+                            "witherstormmod:super_tnt",
+                            "witherstormmod:formidibomb",
+                            "witherstormmod:super_beacon",
+                            //support beacon here
+                            "witherstormmod:withered_phlegm_block",
+                            "witherstormmod:tainted_dust_block",
+                            "witherstormmod:tainted_stone_button",
+                            "witherstormmod:tainted_stone_pressure_plate",
+                            "witherstormmod:tainted_pressure_plate",
+                            "witherstormmod:tainted_button",
+                            "witherstormmod:tainted_torch"
+                            //sign here
+                        ]
+                    }
+                ]
+            },
+            {
+                "category_name": "nature",
+                "groups": [
+                    {
+                        "group_identifier": {
+                            "icon": "witherstormmod:formidibomb",
+                            "name": "witherstormmod:itemGroup.name.witherstormmod.nature"
+                        },
+                        "items": [
+                            "witherstormmod:tainted_zombie_sitting",
+                            "witherstormmod:tainted_zombie_wall",
+                            "witherstormmod:tainted_zombie_lying",
+                            "witherstormmod:tainted_bone_pile",
+                            "witherstormmod:tainted_skeleton_wall",
+                            "witherstormmod:tainted_skull_ceiling",
+                            "witherstormmod:tainted_flesh_veins",
+                            "witherstormmod:tainted_flesh_block",
+                            "witherstormmod:infected_flesh_block",
+                            "witherstormmod:hardened_flesh_block",
+                            "witherstormmod:withered_bone",
+                            "witherstormmod:withered_flesh",
+                            "witherstormmod:withered_spider_eye",
+                            "witherstormmod:tainted_dirt",
+                            "witherstormmod:tainted_stone",
+                            "witherstormmod:tainted_sand",
+                            "witherstormmod:tainted_log",
+                            "witherstormmod:tainted_wood",
+                            "witherstormmod:stripped_tainted_log",
+                            "witherstormmod:stripped_tainted_wood",
+                            "witherstormmod:tainted_leaves",
+                            "witherstormmod:tainted_mushroom",
+                            "witherstormmod:tainted_pumpkin",
+                            "witherstormmod:tainted_carved_pumpkin",
+                            "witherstormmod:tainted_jack_o_lantern"
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

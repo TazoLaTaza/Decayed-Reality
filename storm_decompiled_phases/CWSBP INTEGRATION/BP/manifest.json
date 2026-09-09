@@ -1,0 +1,55 @@
+{
+	"format_version": 3,
+	"header": {
+		"description": "Original Creator: §6nonamecrackers2§r - Port Created by §dPersom§r with the help of §aTazo, §3Spud§r & §uThe Decayed Team ©§r",
+		"name": "§5§lCWSM: Bedrock Port 0.5.0§r",
+		"uuid": "2e283826-7be7-4da6-b51c-33ec0a36f3c8",
+		"version": "0.5.0",
+		"min_engine_version": "1.21.131"
+	},
+	"modules": [
+		{
+			"type": "data",
+			"uuid": "96c7eda6-902a-41f3-b696-bdbef428a681",
+			"version": "1.0.0"
+		},
+		{
+			"type": "script",
+			"uuid": "6bb25911-7695-4659-9c8f-51e6c25cf1de",
+			"entry": "scripts/WitherStormMod.js",
+			"version": "1.0.0"
+		}
+	],
+	"dependencies": [
+		{
+			"module_name": "@minecraft/server",
+			"version": "beta"
+		},
+		{
+			"module_name": "@minecraft/server-ui",
+			"version": "beta"
+		},
+		{
+			"uuid": "cf1a64eb-dfa3-4178-885b-70a1cde920ea",
+			"version": "0.5.0"
+		}
+	],
+	"metadata": {
+		"product_type": "addon",
+		"authors": [
+			"Persom",
+			"Spud",
+			"The Decayed Team ©"
+		],
+		"url": "https://decayed-team.mystrikingly.com/",
+		"license": "MIT",
+		"generated_with": {
+			"bridge": [
+				"2.7.54"
+			],
+			"dash": [
+				"0.11.7"
+			]
+		}
+	}
+}

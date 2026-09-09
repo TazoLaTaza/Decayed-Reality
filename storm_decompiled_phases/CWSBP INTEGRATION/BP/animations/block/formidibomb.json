@@ -1,0 +1,33 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.formidibomb.fast": {
+			"timeline": {
+				"1.9": [
+					"/execute if entity @e[tag=formidiable,r=128] run playanimation @e[family=wither_storm_head,type=ender_dragon,r=128] animation.wither_storm_head.death"
+				],
+				"2": [
+					"/function formidi/explode",
+					"/execute if entity @e[tag=formidiable,r=128] run event entity @e[family=wither_storm_head,type=ender_dragon,r=128] despawn",
+					"/kill @s"
+				]
+			},
+			"loop": false,
+			"animation_length": 2.8
+		},
+		"animation.formidibomb": {
+			"timeline": {
+				"59.9": [
+					"/execute if entity @e[tag=formidiable,r=128] run playanimation @e[family=wither_storm_head,type=ender_dragon,r=128] animation.wither_storm_head.death"
+				],
+				"60": [
+					"/function formidi/explode",
+					"/execute if entity @e[tag=formidiable,r=128] run event entity @e[family=wither_storm_head,type=ender_dragon,r=128] despawn",
+					"/kill @s"
+				]
+			},
+			"loop": false,
+			"animation_length": 60.8
+		}
+	}
+}

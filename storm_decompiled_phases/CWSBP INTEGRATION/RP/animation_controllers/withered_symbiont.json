@@ -1,0 +1,654 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.symbiont.attack_bare_hand": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"is_bare_hand": "!query.is_casting&&!query.is_powered&&!query.is_charged&&query.health>1"
+						}
+					]
+				},
+				"is_bare_hand": {
+					"animations": [
+						"zombie_attack_bare_hand"
+					],
+					"transitions": [
+						{
+							"default": "query.is_casting||query.is_powered||query.is_charged||query.health<=1"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.withered_symbiont.general": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"general",
+						{
+							"look_at_target": "q.is_alive"
+						}
+					],
+					"transitions": [
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						},
+						{
+							"casting": "query.is_casting&&query.mark_variant!=1&&query.mark_variant!=3"
+						},
+						{
+							"stun": "query.is_stunned"
+						},
+						{
+							"pull": "query.is_powered&&query.mark_variant!=2&&query.mark_variant!=4&&query.mark_variant!=7&&query.mark_variant!=10"
+						},
+						{
+							"arrow": "query.is_casting&&query.mark_variant==1"
+						},
+						{
+							"fireball": "query.is_powered&&query.has_target&&query.mark_variant==2"
+						},
+						{
+							"small_fireball": "query.is_powered&&query.has_target&&query.mark_variant==10"
+						},
+						{
+							"bullet": "query.is_casting&&query.mark_variant==3"
+						},
+						{
+							"dragon_fireball": "query.is_powered&&query.has_target&&query.mark_variant==4"
+						},
+						{
+							"creeper": "query.is_charged&&(query.mark_variant==5||query.mark_variant==9)"
+						},
+						{
+							"skull": "query.is_powered&&query.has_target&&query.mark_variant==7"
+						}
+					]
+				},
+				"death": {
+					"particle_effects": [
+						{
+							"effect": "death"
+						}
+					],
+					"animations": [
+						"death",
+						"casting",
+						"general"
+					]
+				},
+				"casting": {
+					"animations": [
+						"casting",
+						"general"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.is_casting&&query.mark_variant!=1"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"stun": {
+					"blend_transition": 1,
+					"animations": [
+						"general",
+						"stun"
+					],
+					"transitions": [
+						{
+							"default": "!query.is_stunned"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"pull": {
+					"animations": [
+						"casting",
+						"general"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.is_powered&&query.mark_variant!=2&&query.mark_variant!=4&&query.mark_variant!=6&&query.mark_variant!=7&&query.mark_variant!=8"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"arrow": {
+					"animations": [
+						"casting",
+						"arrow"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow1"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow2"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow3"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow4"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow5"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow6"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow7"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow8"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow9"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow10"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow11"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow12"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow13"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow14"
+						},
+						{
+							"effect": "arrow",
+							"locator": "arrow15"
+						}
+					],
+					"transitions": [
+						{
+							"default": "(!query.is_casting&&query.mark_variant!=1)||!query.has_target"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"fireball": {
+					"animations": [
+						"casting",
+						"fireball"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						},
+						{
+							"effect": "fireball",
+							"locator": "fire",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "fireball",
+							"locator": "fire2",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "fireball",
+							"locator": "fire3",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "fireball",
+							"locator": "fire4",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "fireball",
+							"locator": "fire5",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "fireball",
+							"locator": "fire6",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "fireball",
+							"locator": "fire7",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "fireball",
+							"locator": "fire8",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire2"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire3"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire4"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire5"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire6"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire7"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire8"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.has_target||query.mark_variant!=2"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"small_fireball": {
+					"animations": [
+						"casting",
+						"small_fireball"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire2",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire3",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire4",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire5",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire6",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire7",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire8",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire9",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire10",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire11",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire12",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire13",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire14",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire15",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "small_fireball",
+							"locator": "fire16",
+							"pre_effect_script": "variable.in_water_or_rain = query.is_in_water_or_rain ? 1 : 0;"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire2"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire3"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire4"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire5"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire6"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire7"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire8"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire9"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire10"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire11"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire12"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire13"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire14"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire15"
+						},
+						{
+							"effect": "trail",
+							"locator": "fire16"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.has_target||query.mark_variant!=10"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"creeper": {
+					"animations": [
+						"casting",
+						"creeper"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						},
+						{
+							"effect": "creeper",
+							"locator": "smoke"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.is_charged||(query.mark_variant!=5&&query.mark_variant!=9)"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"dragon_fireball": {
+					"animations": [
+						"casting",
+						"dragonfireball"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						},
+						{
+							"effect": "dragon_trail",
+							"locator": "fire"
+						},
+						{
+							"effect": "dragon_trail",
+							"locator": "fire2"
+						},
+						{
+							"effect": "dragon_trail",
+							"locator": "fire3"
+						},
+						{
+							"effect": "dragon_trail",
+							"locator": "fire4"
+						},
+						{
+							"effect": "dragon_trail",
+							"locator": "fire5"
+						},
+						{
+							"effect": "dragon_trail",
+							"locator": "fire6"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.has_target||query.mark_variant!=4"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"bullet": {
+					"animations": [
+						"casting",
+						"bullet"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						},
+						{
+							"effect": "bull",
+							"locator": "bullet"
+						},
+						{
+							"effect": "bull",
+							"locator": "bullet2"
+						},
+						{
+							"effect": "bull",
+							"locator": "bullet3"
+						},
+						{
+							"effect": "bull",
+							"locator": "bullet4"
+						},
+						{
+							"effect": "bull",
+							"locator": "bullet5"
+						},
+						{
+							"effect": "bull",
+							"locator": "bullet6"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.is_casting"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				},
+				"skull": {
+					"animations": [
+						"casting",
+						"skull"
+					],
+					"particle_effects": [
+						{
+							"effect": "spell",
+							"locator": "command_block"
+						},
+						{
+							"effect": "fire",
+							"locator": "flame1"
+						},
+						{
+							"effect": "fire",
+							"locator": "flame2"
+						},
+						{
+							"effect": "fire",
+							"locator": "flame3"
+						},
+						{
+							"effect": "fire",
+							"locator": "flame4"
+						}
+					],
+					"transitions": [
+						{
+							"default": "!query.has_target||query.mark_variant!=7"
+						},
+						{
+							"death": "query.health<=1&&!query.property('witherstormmod:is_bowels')"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.withered_symbiont.move": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						"symbiont_bob",
+						{
+							"move": "query.modified_move_speed*variable.symbiont_walk_multiplier"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.smoke.spawn": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"particle_effects": [
+						{
+							"effect": "spawn"
+						},
+						{
+							"effect": "spawn2"
+						}
+					]
+				}
+			}
+		}
+	}
+}

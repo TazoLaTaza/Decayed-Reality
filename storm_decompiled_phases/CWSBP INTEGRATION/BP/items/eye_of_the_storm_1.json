@@ -1,0 +1,33 @@
+{
+	"format_version": "1.20.60", //slight weakened version
+	"minecraft:item": {
+		"description": {
+			"identifier": "witherstormmod:eye_of_the_storm.1",
+			"menu_category": {
+				"category": "none",
+				"is_hidden_in_commands": false
+			}
+		},
+		"components": {
+			"minecraft:icon": "eye_of_the_storm",
+			"minecraft:max_stack_size": 1,
+			"minecraft:hand_equipped": true,
+			"minecraft:hover_text_color": "light_purple",
+			"minecraft:damage": 11,
+			"minecraft:enchantable": {
+				"value": 15,
+				"slot": "sword"
+			},
+			"minecraft:can_destroy_in_creative": false,
+			"minecraft:tags": {
+				"tags": [
+					"witherstormmod:command_block_tool",
+					"minecraft:is_sword"
+				]
+			},
+			"minecraft:display_name": {
+				"value": "item.witherstormmod:eye_of_the_storm.name"
+			}
+		}
+	}
+}

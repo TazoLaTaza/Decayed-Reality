@@ -1,0 +1,434 @@
+{
+	"format_version": "1.20.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "witherstormmod:sickened_pig",
+			"spawn_category": "monster",
+			"is_spawnable": true,
+			"is_summonable": true,
+			"is_experimental": false,
+			"runtime_identifier": "minecraft:pig",
+			"properties": {
+				"witherstormmod:reuben": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				}
+			}
+		},
+		"component_groups": {
+			"cure_adult": {
+				"minecraft:is_shaking": {},
+				"minecraft:transformation": {
+					"into": "minecraft:pig<minecraft:spawn_adult>",
+					"begin_transform_sound": "remedy",
+					"transformation_sound": "unfect",
+					"delay": 60
+				}
+			},
+			"cure_baby": {
+				"minecraft:is_shaking": {},
+				"minecraft:transformation": {
+					"into": "minecraft:pig<minecraft:entity_born>",
+					"begin_transform_sound": "remedy",
+					"transformation_sound": "unfect",
+					"delay": 60
+				}
+			},
+			"minecraft:pig_baby": {
+				"minecraft:is_baby": {},
+				"minecraft:scale": {
+					"value": 0.5
+				},
+				"minecraft:ageable": {
+					"duration": 1200,
+					"grow_up": {
+						"event": "minecraft:ageable_grow_up",
+						"target": "self"
+					}
+				}
+			},
+			"minecraft:pig_adult": {},
+			"minecraft:pig_saddled": {
+				"minecraft:spawn_entity": {
+					"entities": {
+						"min_wait_time": 0,
+						"max_wait_time": 0,
+						"spawn_item": "saddle",
+						"single_use": true
+					}
+				}
+			},
+			"minecraft:pig_warm": {
+				"minecraft:variant": {
+					"value": 1
+				}
+			},
+			"minecraft:pig_cold": {
+				"minecraft:variant": {
+					"value": 2
+				}
+			}
+		},
+		"components": {
+			"minecraft:is_hidden_when_invisible": {},
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"cause": "wither",
+					"deals_damage": false
+				}
+			},
+			"minecraft:experience_reward": {
+				"on_death": "query.last_hit_by_player?math.random(1,3):0"
+			},
+			"minecraft:loot": {
+				"table": "loot_tables/entities/sickened_pig.json"
+			},
+			"minecraft:type_family": {
+				"family": [
+					"mob",
+					"pig",
+					"sickened",
+					"monster",
+					"wither_storm"
+				]
+			},
+			"minecraft:breathable": {
+				"total_supply": 15,
+				"suffocate_time": 0
+			},
+			"minecraft:nameable": {},
+			"minecraft:health": {
+				"value": 20,
+				"max": 20
+			},
+			"minecraft:behavior.melee_attack": {
+				"priority": 3
+			},
+			"minecraft:hurt_on_condition": {
+				"damage_conditions": [
+					{
+						"filters": {
+							"test": "in_lava",
+							"subject": "self",
+							"operator": "==",
+							"value": true
+						},
+						"cause": "lava",
+						"damage_per_tick": 4
+					}
+				]
+			},
+			"minecraft:movement": {
+				"value": 0.25
+			},
+			"minecraft:navigation.walk": {
+				"can_path_over_water": true,
+				"avoid_water": true,
+				"avoid_damage_blocks": true
+			},
+			"minecraft:movement.basic": {},
+			"minecraft:jump.static": {},
+			"minecraft:can_climb": {},
+			"minecraft:collision_box": {
+				"width": 0.9,
+				"height": 0.9
+			},
+			"minecraft:attack": {
+				"damage": 2,
+				"effect_name": "wither",
+				"effect_duration": 5
+			},
+			"minecraft:behavior.hurt_by_target": {
+				"priority": 1,
+				"entity_types": [
+					{
+						"filters": {
+							"any_of": [
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "monster"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "player"
+								}
+							]
+						},
+						"max_dist": 48
+					}
+				]
+			},
+			"minecraft:interact": {
+				"interactions": {
+					"on_interact": {
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "player"
+								},
+								{
+									"test": "has_equipment",
+									"domain": "hand",
+									"subject": "other",
+									"value": "witherstormmod:golden_apple_stew"
+								},
+								{
+									"test": "has_component",
+									"operator": "!=",
+									"value": "minecraft:is_shaking"
+								}
+							]
+						},
+						"event": "cure",
+						"target": "self"
+					},
+					"use_item": true,
+					"interact_text": "action.interact.cure"
+				}
+			},
+			"minecraft:behavior.nearest_attackable_target": {
+				"priority": 2,
+				"reselect_targets": true,
+				"must_see": true,
+				"entity_types": [
+					{
+						"filters": {
+							"test": "is_family",
+							"subject": "other",
+							"value": "player"
+						},
+						"max_dist": 48
+					},
+					{
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "mob"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "wither_storm"
+								}
+							]
+						},
+						"max_dist": 48
+					}
+				]
+			},
+			"minecraft:balloonable": {
+				"mass": 0.9
+			},
+			"minecraft:despawn": {
+				"filters": {
+					"any_of": [
+						{
+							"test": "is_difficulty",
+							"value": "peaceful"
+						},
+						{
+							"test": "distance_to_nearest_player",
+							"operator": ">",
+							"value": 128
+						},
+						{
+							"all_of": [
+								{
+									"test": "inactivity_timer",
+									"value": 30
+								},
+								{
+									"test": "random_chance",
+									"value": 800
+								},
+								{
+									"test": "distance_to_nearest_player",
+									"operator": ">",
+									"value": 32
+								}
+							]
+						}
+					]
+				}
+			},
+			"minecraft:behavior.float": {
+				"priority": 2
+			},
+			"minecraft:behavior.random_stroll": {
+				"priority": 7,
+				"speed_multiplier": 1
+			},
+			"minecraft:behavior.look_at_player": {
+				"priority": 8,
+				"look_distance": 6,
+				"probability": 0.02
+			},
+			"minecraft:behavior.random_look_around": {
+				"priority": 9
+			},
+			"minecraft:physics": {},
+			"minecraft:pushable": {
+				"is_pushable": true,
+				"is_pushable_by_piston": true
+			},
+			"minecraft:conditional_bandwidth_optimization": {}
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"randomize": [
+					{
+						"weight": 95,
+						"trigger": "minecraft:spawn_adult"
+					},
+					{
+						"weight": 5,
+						"remove": {},
+						"add": {
+							"component_groups": [
+								"minecraft:pig_baby"
+							]
+						}
+					}
+				]
+			},
+			"reuben": {
+				"trigger": "minecraft:entity_spawned",
+				"set_property": {
+					"witherstormmod:reuben": true
+				}
+			},
+			"cure": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "has_component",
+							"operator": "!=",
+							"value": "minecraft:is_baby"
+						},
+						"add": {
+							"component_groups": [
+								"cure_adult"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "has_component",
+							"value": "minecraft:is_baby"
+						},
+						"add": {
+							"component_groups": [
+								"cure_baby"
+							]
+						}
+					}
+				]
+			},
+			"minecraft:entity_transformed": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "has_component",
+							"subject": "other",
+							"value": "minecraft:is_baby"
+						},
+						"trigger": "minecraft:entity_born"
+					},
+					{
+						"filters": {
+							"test": "has_component",
+							"subject": "other",
+							"operator": "!=",
+							"value": "minecraft:is_baby"
+						},
+						"trigger": "minecraft:spawn_adult"
+					},
+					{
+						"filters": {
+							"test": "enum_property",
+							"domain": "minecraft:climate_variant",
+							"subject": "other",
+							"value": "warm"
+						},
+						"add": {
+							"component_groups": [
+								"minecraft:pig_warm"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "enum_property",
+							"domain": "minecraft:climate_variant",
+							"subject": "other",
+							"value": "cold"
+						},
+						"add": {
+							"component_groups": [
+								"minecraft:pig_cold"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "bool_property",
+							"domain": "witherstormmod:reuben",
+							"subject": "other",
+							"value": true
+						},
+						"set_property": {
+							"witherstormmod:reuben": true
+						}
+					},
+					{
+						"filters": {
+							"test": "has_component",
+							"subject": "other",
+							"value": "minecraft:is_saddled"
+						},
+						"add": {
+							"component_groups": [
+								"minecraft:pig_saddled"
+							]
+						}
+					}
+				]
+			},
+			"minecraft:entity_born": {
+				"remove": {},
+				"add": {
+					"component_groups": [
+						"minecraft:pig_baby"
+					]
+				}
+			},
+			"minecraft:ageable_grow_up": {
+				"remove": {
+					"component_groups": [
+						"minecraft:pig_baby"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"minecraft:pig_adult"
+					]
+				}
+			},
+			"minecraft:spawn_adult": {
+				"add": {
+					"component_groups": [
+						"minecraft:pig_adult"
+					]
+				}
+			}
+		}
+	}
+}

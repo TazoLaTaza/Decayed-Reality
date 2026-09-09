@@ -1,0 +1,29 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "witherstormmod:golden_apple_stew3"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"ingredients": [
+			{
+				"item": "minecraft:suspicious_stew"
+			},
+			{
+				"item": "witherstormmod:withered_flesh"
+			},
+			{
+				"item": "minecraft:magma_cream"
+			},
+			{
+				"item": "minecraft:golden_apple"
+			}
+		],
+		"result": {
+			"item": "witherstormmod:golden_apple_stew",
+			"count": 1
+		}
+	}
+}

@@ -1,0 +1,65 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.tentacle_spike": {
+			"animation_length": 1,
+			"loop": "hold_on_last_frame",
+			"bones": {
+				"spike": {
+					"rotation": [
+						"math.cos(query.life_time*120)*-5",
+						0,
+						"math.sin(query.life_time*120)*-5"
+					],
+					"scale": {
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"0.125": [
+							1,
+							1,
+							1
+						],
+						"0.875": [
+							1,
+							1,
+							1
+						],
+						"1.0": [
+							0,
+							0,
+							0
+						]
+					}
+				},
+				"spike2": {
+					"rotation": [
+						"math.cos(query.life_time*120)*-5",
+						0,
+						"math.sin(query.life_time*120)*-5"
+					]
+				},
+				"spike3": {
+					"rotation": [
+						"math.cos(query.life_time*120)*-5",
+						0,
+						"math.sin(query.life_time*120)*-5"
+					]
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "stab"
+				}
+			},
+			"particle_effects": {
+				"0.125": {
+					"effect": "stab",
+					"locator": "stab"
+				}
+			}
+		}
+	}
+}

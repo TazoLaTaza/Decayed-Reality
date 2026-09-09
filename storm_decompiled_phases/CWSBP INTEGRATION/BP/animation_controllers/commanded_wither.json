@@ -1,0 +1,26 @@
+{
+	"format_version": "1.8.0",
+	"animation_controllers": {
+		"controller.animation.commanded_wither.rise": {
+			"states": {
+				"default": {
+					"transitions": [
+						{
+							"rise": "!query.is_shield_powered"
+						}
+					]
+				},
+				"rise": {
+					"transitions": [
+						{
+							"default": "(1.0)"
+						}
+					],
+					"on_entry": [
+						"/execute at @s[tag=!invulnerable] unless block ~~-7~ air run tp ~~0.15~"
+					]
+				}
+			}
+        }
+	}
+}

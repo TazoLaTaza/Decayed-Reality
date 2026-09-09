@@ -1,0 +1,134 @@
+{
+	"format_version": "1.8.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "witherstormmod:wither_storm_play_dead",
+			"is_spawnable": false,
+			"is_summonable": false,
+			"is_experimental": false,
+			"scripts": {
+				"animate": [
+					{
+						"deadbody": "q.is_on_ground"
+					}
+				]
+			},
+			"animations": {
+				"deadbody": "animation.wither_storm.explode"
+			}
+		},
+		"component_groups": {
+			"physics": {
+				"minecraft:physics": {
+					"has_gravity": true
+				}
+			},
+			"no_gravity": {
+				"minecraft:physics": {
+					"has_gravity": false
+				}
+			},
+			"storm": {
+				"minecraft:transformation": {
+					"into": "minecraft:ender_dragon<dragon_to_phase6>"
+				}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": [
+					"wither_storm_entity",
+					"wither_storm",
+					"wither_storm_play_dead",
+					"inanimate"
+				]
+			},
+			"minecraft:mark_variant": {
+				"value": 5
+			},
+			"minecraft:spawn_entity": {
+				"entities": [
+					{
+						"min_wait_time": 3,
+						"max_wait_time": 3,
+						"single_use": true,
+						"spawn_entity": "witherstormmod:wither_storm_segment_dead"
+					},
+					{
+						"min_wait_time": 3,
+						"max_wait_time": 3,
+						"single_use": true,
+						"spawn_entity": "witherstormmod:wither_storm_segment_dead",
+						"spawn_event": "minecraft:entity_spawned"
+					}
+				]
+			},
+			"minecraft:fire_immune": true,
+			"minecraft:breathable": {},
+			"minecraft:collision_box": {
+				"height": 2,
+				"width": 2
+			},
+			"minecraft:health": {
+				"value": 1,
+				"max": 1,
+				"min": 1
+			},
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"cause": "all",
+					"deals_damage": false
+				}
+			},
+			"minecraft:knockback_resistance": {
+				"value": 1
+			},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": false
+			},
+			"minecraft:tick_world": {
+				"never_despawn": true
+			},
+			"minecraft:movement": {
+				"value": 0
+			},
+			"minecraft:movement.basic": {},
+			"minecraft:navigation.walk": {},
+			"minecraft:physics": {},
+			"minecraft:cannot_be_attacked": {},
+			"minecraft:persistent": {}
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"add": {
+					"component_groups": [
+						"physics"
+					]
+				},
+				"queue_command": {
+					"command": "effect @s slow_falling 15 255 true"
+				}
+			},
+			"on_ground": {
+				"add": {
+					"component_groups": [
+						"no_gravity"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"physics"
+					]
+				}
+			},
+			"on:death": {
+				"add": {
+					"component_groups": [
+						"storm"
+					]
+				}
+			}
+		}
+	}
+}

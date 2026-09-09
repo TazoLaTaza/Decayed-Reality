@@ -1,0 +1,7 @@
+{
+	"format_version": "1.21.30",
+	"minecraft:texture_set": {
+		"color": "sickened_cow",
+		"metalness_emissive_roughness_subsurface": "sickened_cow_mers"
+	}
+}

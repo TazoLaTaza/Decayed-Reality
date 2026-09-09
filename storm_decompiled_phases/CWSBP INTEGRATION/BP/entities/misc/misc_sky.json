@@ -1,0 +1,94 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "misc:sky",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"scripts": {
+				"animate": [
+					{
+						"rotate": "query.is_alive"
+					},
+					{
+						"spawn_block": "query.is_alive"
+					}
+				]
+			},
+			"animations": {
+				"rotate": "animation.wither_storm.rotate",
+				"spawn_block": "animation.wither_storm.spawn_small_block"
+			}
+		},
+		"component_groups": {
+			"transform": {
+				"minecraft:transformation": {
+					"into": "misc:dark_sky"
+				}
+			},
+			"despawn": {
+				"minecraft:instant_despawn": {}
+			}
+		},
+		"components": {
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"cause": "all",
+					"deals_damage": false
+				}
+			},
+			"minecraft:tick_world": {
+				"never_despawn": true
+			},
+			"minecraft:collision_box": {
+				"height": 0,
+				"width": 0
+			},
+			"minecraft:health": {
+				"value": 1,
+				"max": 1,
+				"min": 1
+			},
+			"minecraft:movement": {
+				"value": 0
+			},
+			"minecraft:type_family": {
+				"family": [
+					"wither_storm",
+					"cluster_absorb",
+					"wither_storm_mob",
+					"dark_sky",
+					"inanimate"
+				]
+			},
+			"minecraft:physics": {
+				"has_gravity": false,
+				"has_collision": false
+			},
+			"minecraft:despawn": {
+				"filters": {
+					"test": "is_difficulty",
+					"value": "peaceful"
+				}
+			},
+			"minecraft:persistent": {}
+		},
+		"events": {
+			"transform_dark": {
+				"add": {
+					"component_groups": [
+						"transform"
+					]
+				}
+			},
+			"despawn": {
+				"add": {
+					"component_groups": [
+						"despawn"
+					]
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,22 @@
+{
+	"format_version": "1.20.60",
+	"minecraft:block": {
+		"description": {
+			"identifier": "witherstormmod:tainted_stone",
+			"menu_category": {
+				"category": "nature"
+			}
+		},
+		"components": {
+			"tag:stone": {},
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 1.5
+			},
+			"minecraft:loot": "loot_tables/blocks/tainted_stone.json",
+			"minecraft:map_color": "#71507f",
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 6
+			}
+		}
+	}
+}

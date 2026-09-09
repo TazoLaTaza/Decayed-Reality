@@ -1,0 +1,71 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.withered_symbiont.death": {
+			"timeline": {
+				"0": [
+					"@s death",
+					"/stopsound @a mob.withered_symbiont.normal_death",
+					"/playsound mob.withered_symbiont.death @a[r=70]"
+				],
+				"16": [
+					"@s death"
+				]
+			},
+			"animation_length": 16.1,
+			"loop": false
+		},
+		"animation.withered_symbiont.repel": {
+			"timeline": {
+				"0": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75"
+				],
+				"3": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75"
+				],
+				"6": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75",
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.75 1.25"
+				],
+				"0.75": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75"
+				],
+				"1.5": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75"
+				],
+				"2.25": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75"
+				],
+				"3.75": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75"
+				],
+				"4.5": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75"
+				],
+				"5.25": [
+					"/playsound mob.commanded_wither.activate @a ~~~ 0.5 0.75"
+				]
+			},
+			"loop": true,
+			"animation_length": 6.1
+		},
+		"animation.withered_symbiont.arrow_shoot": {
+			"timeline": {
+				"0": [
+					"/playsound mob.withered_symbiont.arrow_click @a[r=64]"
+				]
+			},
+			"loop": true,
+			"animation_length": 0.2
+		},
+		"animation.withered_symbiont.stun": {
+			"timeline": {
+				"0": [
+					"/playsound mob.withered_symbiont.heartbeat @a[r=64]"
+				]
+			},
+			"loop": true,
+			"animation_length": 2.1
+		}
+	}
+}

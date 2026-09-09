@@ -1,0 +1,65 @@
+{
+	"format_version": "1.20.60",
+	"minecraft:item": {
+		"description": {
+			"identifier": "witherstormmod:wooden_command_block_shovel",
+			"menu_category": {
+				"category": "equipment"
+			}
+		},
+		"components": {
+			"minecraft:can_destroy_in_creative": true,
+			"minecraft:max_stack_size": 1,
+			"minecraft:hand_equipped": true,
+			"minecraft:damage": 6.25,
+			"minecraft:enchantable": {
+				"value": 4,
+				"slot": "shovel"
+			},
+			"minecraft:digger": {
+				"use_efficiency": true,
+				"destroy_speeds": [
+					{
+						"block": {
+							"tags": "q.any_tag('dirt', 'sand', 'gravel', 'grass', 'snow')"
+						},
+						"speed": 12
+					},
+					{
+						"block": "minecraft:concrete_powder",
+						"speed": 12
+					},
+					{
+						"block": "minecraft:mycelium",
+						"speed": 12
+					},
+					{
+						"block": "minecraft:podzol",
+						"speed": 12
+					},
+					{
+						"block": "minecraft:snow",
+						"speed": 12
+					},
+					{
+						"block": "minecraft:clay",
+						"speed": 12
+					}
+				]
+			},
+			"minecraft:display_name": {
+				"value": "item.witherstormmod:wooden_command_block_shovel.name"
+			},
+			"minecraft:use_animation": "block",
+			"minecraft:hover_text_color": "light_purple",
+			"minecraft:tags": {
+				"tags": [
+					"witherstormmod:command_block_tool",
+					"minecraft:wooden_tier",
+					"minecraft:is_shovel"
+				]
+			},
+			"minecraft:icon": "wooden_command_block_shovel"
+		}
+	}
+}

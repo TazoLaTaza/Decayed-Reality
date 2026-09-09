@@ -1,0 +1,43 @@
+{
+	"format_version": "1.8.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "witherstormmod:sickened_snow_golem",
+			"min_engine_version": "1.8.0",
+			"materials": {
+				"default": "entity_emissive"
+			},
+			"textures": {
+				"default": "textures/entity/sickened/sickened_snow_golem",
+				"top_bottom": "textures/blocks/tainted_pumpkin_top",
+				"side": "textures/blocks/tainted_pumpkin_side",
+				"front": "textures/blocks/tainted_carved_pumpkin"
+			},
+			"geometry": {
+				"default": "geometry.snowgolem.v1.8",
+				"top_bottom": "geometry.snowgolem_pumpkin.top_bottom",
+				"side": "geometry.snowgolem_pumpkin.side",
+				"front": "geometry.snowgolem_pumpkin.front"
+			},
+			"animations": {
+				"move": "animation.snowgolem.move.v1.8",
+				"look_at_target": "animation.common.look_at_target"
+			},
+			"animation_controllers": [
+				{
+					"move": "controller.animation.snowgolem.move.v1.8"
+				}
+			],
+			"render_controllers": [
+				"controller.render.default",
+				"controller.render.pumpkin.top_bottom",
+				"controller.render.pumpkin.side",
+				"controller.render.pumpkin.front"
+			],
+			"spawn_egg": {
+				"base_color": "#E1CEEC",
+				"overlay_color": "#7E6AA9"
+			}
+		}
+	}
+}

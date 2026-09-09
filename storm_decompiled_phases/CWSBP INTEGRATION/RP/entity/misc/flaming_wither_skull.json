@@ -1,0 +1,32 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "witherstormmod:flaming_wither_skull",
+			"materials": {
+				"default": "entity_emissive_alpha"
+			},
+			"textures": {
+				"default": "textures/entity/flaming_wither_skull/flaming_wither_skull"
+			},
+			"geometry": {
+				"default": "geometry.flaming_wither_skull"
+			},
+			"animations": {
+				"general": "controller.animation.skull",
+				"move": "animation.flaming_skull.move"
+			},
+			"particle_effects": {
+				"fire": "witherstormmod:flaming_wither_skull_particle"
+			},
+			"scripts": {
+				"animate": [
+					"general"
+				]
+			},
+			"render_controllers": [
+				"controller.render.flaming_wither_skull"
+			]
+		}
+	}
+}

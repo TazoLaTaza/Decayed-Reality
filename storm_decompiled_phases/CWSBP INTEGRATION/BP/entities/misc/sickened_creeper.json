@@ -1,0 +1,106 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "symbiont:sickened_creeper",
+			"spawn_category": "monster",
+			"is_spawnable": false,
+			"is_summonable": false,
+			"is_experimental": false,
+			"runtime_identifier": "minecraft:creeper"
+		},
+		"component_groups": {
+			"minecraft:charged_creeper": {
+				"minecraft:projectile": {
+					"on_hit": {
+						"stick_in_ground": {}
+					},
+					"power": 1.5,
+					"inertia": 1,
+					"liquid_inertia": 1,
+					"anchor": 1,
+					"angle_offset": -30,
+					"offset": [
+						0,
+						2.5,
+						0
+					],
+					"isolated_physics": true
+				},
+				"minecraft:is_charged": {},
+				"minecraft:explode": {
+					"fuse_length": 1.5,
+					"fuse_lit": true,
+					"power": 8,
+					"causes_fire": false,
+					"destroy_affected_by_griefing": true
+				}
+			}
+		},
+		"components": {
+			"minecraft:collision_box": {
+				"height": 1.8,
+				"width": 0.6
+			},
+			"minecraft:projectile": {
+				"on_hit": {
+					"stick_in_ground": {}
+				},
+				"power": 3,
+				"inertia": 1,
+				"liquid_inertia": 1,
+				"anchor": 1,
+				"offset": [
+					0,
+					2.5,
+					0
+				],
+				"isolated_physics": true
+			},
+			"minecraft:physics": {},
+			"minecraft:despawn": {
+				"despawn_from_distance": {},
+				"filters": {
+					"test": "is_difficulty",
+					"value": "peaceful"
+				}
+			},
+			"minecraft:type_family": {
+				"family": [
+					"creeper",
+					"monster",
+					"withered_symbiont",
+					"wither_storm"
+				]
+			},
+			"minecraft:health": {
+				"value": 26,
+				"max": 26
+			},
+			"minecraft:explode": {
+				"fuse_length": 1.5,
+				"fuse_lit": true,
+				"power": 4,
+				"causes_fire": false,
+				"destroy_affected_by_griefing": true
+			},
+			"minecraft:pushable": {},
+			"minecraft:conditional_bandwidth_optimization": {
+				"default_values": {
+					"max_optimized_distance": 80,
+					"max_dropped_ticks": 7,
+					"use_motion_prediction_hints": true
+				}
+			}
+		},
+		"events": {
+			"minecraft:become_charged": {
+				"add": {
+					"component_groups": [
+						"minecraft:charged_creeper"
+					]
+				}
+			}
+		}
+	}
+}

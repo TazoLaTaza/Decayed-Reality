@@ -1,0 +1,13 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_furnace": {
+		"description": {
+			"identifier": "witherstormmod:furnace_tainted_sand"
+		},
+		"tags": [
+			"furnace"
+		],
+		"input": "witherstormmod:tainted_sand",
+		"output": "witherstormmod:tainted_glass"
+	}
+}

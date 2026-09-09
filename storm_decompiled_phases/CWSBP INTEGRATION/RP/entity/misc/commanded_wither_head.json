@@ -1,0 +1,68 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "witherstormmod:commanded_wither_head",
+			"min_engine_version": "1.8.0",
+			"materials": {
+				"default": "entity_alphatest",
+				"emissive": "tractor_beam",
+				"beam": "tractor_beam"
+			},
+			"textures": {
+				"santa_hat": "textures/misc/santa_hat",
+				"default": "textures/entity/wither_storm/wither_storm",
+				"emissive": "textures/entity/wither_storm/wither_storm_emissive_decal",
+				"beam": "textures/entity/wither_storm/beam",
+				"beam.xmas": "textures/misc/beam_xmas",
+				"beam.spooky": "textures/misc/beam_spooky",
+				"default_april_fools": "textures/misc/pink_wither_storm",
+				"emissive_april_fools": "textures/misc/pink_wither_storm_emissive_decal",
+				"hurt": "textures/entity/wither_storm/wither_storm_hurt_overlay"
+			},
+			"geometry": {
+				"default": "geometry.commanded_wither.head",
+				"beam": "geometry.commanded_wither_head.beam",
+				"santa_hat": "geometry.santa_hat.commanded"
+			},
+			"particle_effects": {
+				"beam": "witherstormmod:beam_particle_commanded_wither"
+			},
+			"sound_effects": {
+				"roar": "mob.commanded_wither.roar",
+				"hurt": "mob.commanded_wither.hurt",
+				"shoot": "mob.commanded_wither.shoot"
+			},
+			"scripts": {
+				"variables": {
+					"variable.hurt_time": "public"
+				},
+				"pre_animation": [
+					"variable.is_spooky = query.property('witherstormmod:special_states') == 'spooky';",
+					"variable.is_xmas = query.property('witherstormmod:special_states') == 'xmas';",
+					"variable.is_april_fools = query.property('witherstormmod:special_states') == 'april_fools';"
+				],
+				"scale": "2",
+				"animate": [
+					"look_at_target",
+					"beam",
+					"general"
+				],
+				"should_update_bones_and_effects_offscreen": "q.variant == 2"
+			},
+			"animations": {
+				"beam": "controller.animation.commanded_wither.beam",
+				"look_at_target": "animation.commanded_wither_head.look_at_target",
+				"general": "animation.commanded_wither.pre_animation"
+			},
+			"render_controllers": [
+				"controller.render.commanded_wither.emissive",
+				"controller.render.commanded_wither.head",
+				"controller.render.commanded_wither.head.beam",
+				{
+					"controller.render.commanded_wither.santa_hat": "query.variant == 2"
+				}
+			]
+		}
+	}
+}
