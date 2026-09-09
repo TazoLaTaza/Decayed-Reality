@@ -6,6 +6,8 @@
   "scripts": {
     "test": "node scripts/storm-regression-tests.mjs",
     "test:content": "node --experimental-strip-types scripts/content-regression-tests.ts",
+    "test:biology": "node --experimental-strip-types scripts/biological-regression-tests.ts",
+    "validate:biology": "node --experimental-strip-types scripts/validate-biological.ts",
     "validate:content": "node --experimental-strip-types scripts/validate-content.ts",
     "audit": "node scripts/static-audit.mjs",
     "build": "npm run typecheck && npm run audit && node scripts/clean-generated.mjs && esbuild src/main.ts --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",

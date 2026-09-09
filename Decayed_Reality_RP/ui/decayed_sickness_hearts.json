@@ -1,0 +1,653 @@
+{
+  "namespace": "decayed_sickness_hearts",
+  "purple_hearts_panel_non_centered": {
+    "$key": "!ds.",
+    "$atext": "$actionbar_text",
+    "type": "panel",
+    "size": [
+      0,
+      0
+    ],
+    "layer": 10,
+    "offset": [
+      85,
+      0
+    ],
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
+    "visible": "(('%.4s' * $atext) = $key)",
+    "controls": [
+      {
+        "0@decayed_sickness_hearts.render_full": {
+          "offset": [
+            72,
+            0
+          ],
+          "$i": 19
+        }
+      },
+      {
+        "1@decayed_sickness_hearts.render_half": {
+          "offset": [
+            72,
+            0
+          ],
+          "$i": 18
+        }
+      },
+      {
+        "2@decayed_sickness_hearts.render_full": {
+          "offset": [
+            64,
+            0
+          ],
+          "$i": 17
+        }
+      },
+      {
+        "3@decayed_sickness_hearts.render_half": {
+          "offset": [
+            64,
+            0
+          ],
+          "$i": 16
+        }
+      },
+      {
+        "4@decayed_sickness_hearts.render_full": {
+          "offset": [
+            56,
+            0
+          ],
+          "$i": 15
+        }
+      },
+      {
+        "5@decayed_sickness_hearts.render_half": {
+          "offset": [
+            56,
+            0
+          ],
+          "$i": 14
+        }
+      },
+      {
+        "6@decayed_sickness_hearts.render_full": {
+          "offset": [
+            48,
+            0
+          ],
+          "$i": 13
+        }
+      },
+      {
+        "7@decayed_sickness_hearts.render_half": {
+          "offset": [
+            48,
+            0
+          ],
+          "$i": 12
+        }
+      },
+      {
+        "8@decayed_sickness_hearts.render_full": {
+          "offset": [
+            40,
+            0
+          ],
+          "$i": 11
+        }
+      },
+      {
+        "9@decayed_sickness_hearts.render_half": {
+          "offset": [
+            40,
+            0
+          ],
+          "$i": 10
+        }
+      },
+      {
+        "10@decayed_sickness_hearts.render_full": {
+          "offset": [
+            32,
+            0
+          ],
+          "$i": 9
+        }
+      },
+      {
+        "11@decayed_sickness_hearts.render_half": {
+          "offset": [
+            32,
+            0
+          ],
+          "$i": 8
+        }
+      },
+      {
+        "12@decayed_sickness_hearts.render_full": {
+          "offset": [
+            24,
+            0
+          ],
+          "$i": 7
+        }
+      },
+      {
+        "13@decayed_sickness_hearts.render_half": {
+          "offset": [
+            24,
+            0
+          ],
+          "$i": 6
+        }
+      },
+      {
+        "14@decayed_sickness_hearts.render_full": {
+          "offset": [
+            16,
+            0
+          ],
+          "$i": 5
+        }
+      },
+      {
+        "15@decayed_sickness_hearts.render_half": {
+          "offset": [
+            16,
+            0
+          ],
+          "$i": 4
+        }
+      },
+      {
+        "16@decayed_sickness_hearts.render_full": {
+          "offset": [
+            8,
+            0
+          ],
+          "$i": 3
+        }
+      },
+      {
+        "17@decayed_sickness_hearts.render_half": {
+          "offset": [
+            8,
+            0
+          ],
+          "$i": 2
+        }
+      },
+      {
+        "18@decayed_sickness_hearts.render_full": {
+          "offset": [
+            0,
+            0
+          ],
+          "$i": 1
+        }
+      },
+      {
+        "19@decayed_sickness_hearts.render_half": {
+          "offset": [
+            0,
+            0
+          ],
+          "$i": 0
+        }
+      }
+    ]
+  },
+  "purple_hearts_factory_non_centered": {
+    "type": "panel",
+    "factory": {
+      "name": "hud_actionbar_text_factory",
+      "control_ids": {
+        "hud_actionbar_text": "purple_hearts_panel_non_centerd@decayed_sickness_hearts.purple_hearts_panel_non_centered"
+      }
+    }
+  },
+  "purple_hearts_panel_clasic": {
+    "$key": "!ds.",
+    "$atext": "$actionbar_text",
+    "type": "panel",
+    "size": [
+      "100%c",
+      9
+    ],
+    "offset": [
+      -1,
+      -10
+    ],
+    "layer": 10,
+    "anchor_from": "bottom_left",
+    "anchor_to": "bottom_left",
+    "visible": "(('%.4s' * $atext) = $key)",
+    "controls": [
+      {
+        "0@decayed_sickness_hearts.render_full": {
+          "offset": [
+            72,
+            0
+          ],
+          "$i": 19
+        }
+      },
+      {
+        "1@decayed_sickness_hearts.render_half": {
+          "offset": [
+            72,
+            0
+          ],
+          "$i": 18
+        }
+      },
+      {
+        "2@decayed_sickness_hearts.render_full": {
+          "offset": [
+            64,
+            0
+          ],
+          "$i": 17
+        }
+      },
+      {
+        "3@decayed_sickness_hearts.render_half": {
+          "offset": [
+            64,
+            0
+          ],
+          "$i": 16
+        }
+      },
+      {
+        "4@decayed_sickness_hearts.render_full": {
+          "offset": [
+            56,
+            0
+          ],
+          "$i": 15
+        }
+      },
+      {
+        "5@decayed_sickness_hearts.render_half": {
+          "offset": [
+            56,
+            0
+          ],
+          "$i": 14
+        }
+      },
+      {
+        "6@decayed_sickness_hearts.render_full": {
+          "offset": [
+            48,
+            0
+          ],
+          "$i": 13
+        }
+      },
+      {
+        "7@decayed_sickness_hearts.render_half": {
+          "offset": [
+            48,
+            0
+          ],
+          "$i": 12
+        }
+      },
+      {
+        "8@decayed_sickness_hearts.render_full": {
+          "offset": [
+            40,
+            0
+          ],
+          "$i": 11
+        }
+      },
+      {
+        "9@decayed_sickness_hearts.render_half": {
+          "offset": [
+            40,
+            0
+          ],
+          "$i": 10
+        }
+      },
+      {
+        "10@decayed_sickness_hearts.render_full": {
+          "offset": [
+            32,
+            0
+          ],
+          "$i": 9
+        }
+      },
+      {
+        "11@decayed_sickness_hearts.render_half": {
+          "offset": [
+            32,
+            0
+          ],
+          "$i": 8
+        }
+      },
+      {
+        "12@decayed_sickness_hearts.render_full": {
+          "offset": [
+            24,
+            0
+          ],
+          "$i": 7
+        }
+      },
+      {
+        "13@decayed_sickness_hearts.render_half": {
+          "offset": [
+            24,
+            0
+          ],
+          "$i": 6
+        }
+      },
+      {
+        "14@decayed_sickness_hearts.render_full": {
+          "offset": [
+            16,
+            0
+          ],
+          "$i": 5
+        }
+      },
+      {
+        "15@decayed_sickness_hearts.render_half": {
+          "offset": [
+            16,
+            0
+          ],
+          "$i": 4
+        }
+      },
+      {
+        "16@decayed_sickness_hearts.render_full": {
+          "offset": [
+            8,
+            0
+          ],
+          "$i": 3
+        }
+      },
+      {
+        "17@decayed_sickness_hearts.render_half": {
+          "offset": [
+            8,
+            0
+          ],
+          "$i": 2
+        }
+      },
+      {
+        "18@decayed_sickness_hearts.render_full": {
+          "offset": [
+            0,
+            0
+          ],
+          "$i": 1
+        }
+      },
+      {
+        "19@decayed_sickness_hearts.render_half": {
+          "offset": [
+            0,
+            0
+          ],
+          "$i": 0
+        }
+      }
+    ]
+  },
+  "purple_hearts_factory_clasic": {
+    "type": "panel",
+    "factory": {
+      "name": "hud_actionbar_text_factory",
+      "control_ids": {
+        "hud_actionbar_text": "purple_hearts_panel_clasic@decayed_sickness_hearts.purple_hearts_panel_clasic"
+      }
+    }
+  },
+  "purple_hearts_panel": {
+    "$key": "!ds.",
+    "$atext": "$actionbar_text",
+    "type": "panel",
+    "size": [
+      "100%c",
+      9
+    ],
+    "layer": 10,
+    "offset": [
+      -1,
+      -10
+    ],
+    "anchor_from": "bottom_left",
+    "anchor_to": "bottom_left",
+    "visible": "(('%.4s' * $atext) = $key)",
+    "controls": [
+      {
+        "0@decayed_sickness_hearts.render_full": {
+          "offset": [
+            72,
+            0
+          ],
+          "$i": 19
+        }
+      },
+      {
+        "1@decayed_sickness_hearts.render_half": {
+          "offset": [
+            72,
+            0
+          ],
+          "$i": 18
+        }
+      },
+      {
+        "2@decayed_sickness_hearts.render_full": {
+          "offset": [
+            64,
+            0
+          ],
+          "$i": 17
+        }
+      },
+      {
+        "3@decayed_sickness_hearts.render_half": {
+          "offset": [
+            64,
+            0
+          ],
+          "$i": 16
+        }
+      },
+      {
+        "4@decayed_sickness_hearts.render_full": {
+          "offset": [
+            56,
+            0
+          ],
+          "$i": 15
+        }
+      },
+      {
+        "5@decayed_sickness_hearts.render_half": {
+          "offset": [
+            56,
+            0
+          ],
+          "$i": 14
+        }
+      },
+      {
+        "6@decayed_sickness_hearts.render_full": {
+          "offset": [
+            48,
+            0
+          ],
+          "$i": 13
+        }
+      },
+      {
+        "7@decayed_sickness_hearts.render_half": {
+          "offset": [
+            48,
+            0
+          ],
+          "$i": 12
+        }
+      },
+      {
+        "8@decayed_sickness_hearts.render_full": {
+          "offset": [
+            40,
+            0
+          ],
+          "$i": 11
+        }
+      },
+      {
+        "9@decayed_sickness_hearts.render_half": {
+          "offset": [
+            40,
+            0
+          ],
+          "$i": 10
+        }
+      },
+      {
+        "10@decayed_sickness_hearts.render_full": {
+          "offset": [
+            32,
+            0
+          ],
+          "$i": 9
+        }
+      },
+      {
+        "11@decayed_sickness_hearts.render_half": {
+          "offset": [
+            32,
+            0
+          ],
+          "$i": 8
+        }
+      },
+      {
+        "12@decayed_sickness_hearts.render_full": {
+          "offset": [
+            24,
+            0
+          ],
+          "$i": 7
+        }
+      },
+      {
+        "13@decayed_sickness_hearts.render_half": {
+          "offset": [
+            24,
+            0
+          ],
+          "$i": 6
+        }
+      },
+      {
+        "14@decayed_sickness_hearts.render_full": {
+          "offset": [
+            16,
+            0
+          ],
+          "$i": 5
+        }
+      },
+      {
+        "15@decayed_sickness_hearts.render_half": {
+          "offset": [
+            16,
+            0
+          ],
+          "$i": 4
+        }
+      },
+      {
+        "16@decayed_sickness_hearts.render_full": {
+          "offset": [
+            8,
+            0
+          ],
+          "$i": 3
+        }
+      },
+      {
+        "17@decayed_sickness_hearts.render_half": {
+          "offset": [
+            8,
+            0
+          ],
+          "$i": 2
+        }
+      },
+      {
+        "18@decayed_sickness_hearts.render_full": {
+          "offset": [
+            0,
+            0
+          ],
+          "$i": 1
+        }
+      },
+      {
+        "19@decayed_sickness_hearts.render_half": {
+          "offset": [
+            0,
+            0
+          ],
+          "$i": 0
+        }
+      }
+    ]
+  },
+  "purple_hearts_factory": {
+    "type": "panel",
+    "factory": {
+      "name": "hud_actionbar_text_factory",
+      "control_ids": {
+        "hud_actionbar_text": "purple_hearts_panel@decayed_sickness_hearts.purple_hearts_panel"
+      }
+    }
+  },
+  "render_full": {
+    "$i|default": 0,
+    "type": "image",
+    "size": [
+      9,
+      9
+    ],
+    "anchor_from": "left_middle",
+    "anchor_to": "left_middle",
+    "texture": "textures/decayed_bio/ui/purple_heart",
+    "visible": "(($atext - ('%.4s' * $atext)) > $i)"
+  },
+  "render_half": {
+    "$i|default": 0,
+    "type": "image",
+    "size": [
+      9,
+      9
+    ],
+    "anchor_from": "left_middle",
+    "anchor_to": "left_middle",
+    "texture": "textures/decayed_bio/ui/purple_heart",
+    "clip_direction": "left",
+    "clip_ratio": 0.5,
+    "visible": "(($atext - ('%.4s' * $atext)) > $i)"
+  }
+}

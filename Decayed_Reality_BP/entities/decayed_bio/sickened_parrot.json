@@ -1,0 +1,259 @@
+{
+  "format_version": "1.16.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "decayed:sickened_parrot",
+      "spawn_category": "monster",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false,
+      "runtime_identifier": "minecraft:parrot"
+    },
+    "component_groups": {
+      "cure": {
+        "minecraft:is_shaking": {},
+        "minecraft:transformation": {
+          "into": "minecraft:parrot",
+          "begin_transform_sound": "remedy",
+          "transformation_sound": "unfect",
+          "delay": 480
+        }
+      }
+    },
+    "components": {
+      "minecraft:is_hidden_when_invisible": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:collision_box": {
+        "width": 0.5,
+        "height": 1
+      },
+      "minecraft:nameable": {},
+      "minecraft:health": {
+        "value": 16,
+        "max": 16
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player?math.random(1,3):0"
+      },
+      "minecraft:follow_range": {
+        "value": 48
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/decayed_bio/entities/sickened.json"
+      },
+      "minecraft:type_family": {
+        "family": [
+          "mob",
+          "parrot_wild",
+          "sickened",
+          "monster",
+          "wither_storm"
+        ]
+      },
+      "minecraft:attack": {
+        "damage": 2,
+        "effect_name": "wither",
+        "effect_duration": 5
+      },
+      "minecraft:behavior.random_fly": {
+        "priority": 4,
+        "xz_dist": 15,
+        "y_dist": 1,
+        "y_offset": 0
+      },
+      "minecraft:behavior.follow_mob": {
+        "priority": 5,
+        "speed_multiplier": 1.3,
+        "stop_distance": 3,
+        "search_range": 16,
+        "filters": {
+          "test": "is_family",
+          "subject": "other",
+          "value": "wither_storm"
+        }
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "filters": {
+              "test": "in_lava",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            "cause": "lava",
+            "damage_per_tick": 4
+          }
+        ]
+      },
+      "minecraft:movement": {
+        "value": 0.4
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": false
+          },
+          {
+            "cause": "wither",
+            "deals_damage": false
+          }
+        ]
+      },
+      "minecraft:behavior.melee_attack": {
+        "priority": 3,
+        "reach_multiplier": 3
+      },
+      "minecraft:interact": {
+        "interactions": {
+          "on_interact": {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "has_equipment",
+                  "domain": "hand",
+                  "subject": "other",
+                  "value": "decayed:golden_apple_stew"
+                },
+                {
+                  "test": "has_component",
+                  "operator": "!=",
+                  "value": "minecraft:is_shaking"
+                }
+              ]
+            },
+            "event": "cure",
+            "target": "self"
+          },
+          "use_item": true,
+          "interact_text": "action.interact.cure"
+        }
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "reselect_targets": true,
+        "must_see": true,
+        "must_reach": true,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            "max_dist": 48
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "mob"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "wither_storm"
+                }
+              ]
+            },
+            "max_dist": 48
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1,
+        "entity_types": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "monster"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                }
+              ]
+            },
+            "max_dist": 48
+          }
+        ]
+      },
+      "minecraft:jump.static": {},
+      "minecraft:can_fly": {},
+      "minecraft:navigation.fly": {
+        "can_path_over_water": true,
+        "can_path_from_air": true
+      },
+      "minecraft:movement.fly": {},
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:despawn": {
+        "filters": {
+          "any_of": [
+            {
+              "test": "is_difficulty",
+              "value": "peaceful"
+            },
+            {
+              "test": "distance_to_nearest_player",
+              "operator": ">",
+              "value": 128
+            },
+            {
+              "all_of": [
+                {
+                  "test": "inactivity_timer",
+                  "value": 30
+                },
+                {
+                  "test": "random_chance",
+                  "value": 800
+                },
+                {
+                  "test": "distance_to_nearest_player",
+                  "operator": ">",
+                  "value": 32
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:game_event_movement_tracking": {
+        "emit_flap": true
+      }
+    },
+    "events": {
+      "cure": {
+        "add": {
+          "component_groups": [
+            "cure"
+          ]
+        }
+      }
+    }
+  }
+}

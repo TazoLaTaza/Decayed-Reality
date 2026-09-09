@@ -2306,5 +2306,38 @@
 		    }
 		  ]
 		}
-	}
+	,
+
+  "decayed.bio.ambient.world.rumble": {
+    "category": "ambient",
+    "subtitle": "witherstormmod.subtitle.earth_rumble",
+    "sounds": [
+      {
+        "is3D": false,
+        "name": "sounds/decayed_bio/misc/earth_rumble",
+        "volume": 0.8
+      },
+      {
+        "is3D": false,
+        "name": "sounds/decayed_bio/misc/earth_rumble_1",
+        "volume": 0.8
+      },
+      {
+        "is3D": false,
+        "name": "sounds/decayed_bio/misc/earth_rumble_2",
+        "volume": 0.8
+      }
+    ]
+  },
+  "decayed.bio.mob.tentacle.attack": {
+    "category": "hostile",
+    "subtitle": "witherstormmod.subtitle.whoosh",
+    "sounds": [
+      "sounds/decayed_bio/wither_storm/whoosh",
+      "sounds/decayed_bio/wither_storm/whoosh_1",
+      "sounds/decayed_bio/wither_storm/whoosh_2"
+    ]
+  }
+
+}
 }

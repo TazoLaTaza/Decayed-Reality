@@ -1,0 +1,45 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.decayed_bio.tentacle": {
+      "states": {
+        "default": {
+          "animations": [
+            "asleep"
+          ],
+          "transitions": [
+            {
+              "attack": "query.is_roaring"
+            },
+            {
+              "grab": "query.is_shaking"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "attack": {
+          "animations": [
+            "attack"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "default": "query.all_animations_finished"
+            }
+          ]
+        },
+        "grab": {
+          "animations": [
+            "grab"
+          ],
+          "blend_transition": 0.3,
+          "transitions": [
+            {
+              "default": "!query.is_shaking"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

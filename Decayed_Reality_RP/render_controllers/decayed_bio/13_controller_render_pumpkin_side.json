@@ -1,0 +1,21 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.decayed_bio.pumpkin.side": {
+      "part_visibility": [
+        {
+          "*": "!query.is_sheared"
+        }
+      ],
+      "geometry": "geometry.side",
+      "materials": [
+        {
+          "*": "material.default"
+        }
+      ],
+      "textures": [
+        "texture.side"
+      ]
+    }
+  }
+}

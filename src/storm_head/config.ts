@@ -152,7 +152,7 @@ export const GROUND_BEAM_CFG={
   baseClusters:6,
   outputMultiplier:0.75,
   generalOutputScale:0.5,
-  constructionMultiplier:6,
+  constructionMultiplier:10,
   constructionOperationsPerTick:3,
   surfaceScan:6,
   sweepContactDistance:3,

@@ -15,7 +15,8 @@
         "minecraft:mark_variant":{"value":5}
       },
       "decayed:cave_blocks":{
-        "minecraft:mark_variant":{"value":4}
+        "minecraft:mark_variant":{"value":4},
+        "minecraft:timer":{"time":30,"looping":true,"time_down_event":{"event":"decayed:revert","target":"self"}}
       },
       "decayed:despawn":{
         "minecraft:instant_despawn":{}

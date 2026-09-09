@@ -390,7 +390,9 @@
 		"decayed_content_bowels_core": {
 		  "textures": "textures/blocks/important_blocks/command_block_block"
 		}
-	},
+	,
+"decayed_bio_golden_apple_stew":{"textures":"textures/decayed_bio/items/golden_apple_stew"}
+},
 	"resource_pack_name": "New Project",
 	"texture_name": "atlas.items"
 }

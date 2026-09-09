@@ -1,0 +1,45 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.decayed_bio.tentacle.grab": {
+      "loop": true,
+      "bones": {
+        "Part1": {
+          "rotation": [
+            0,
+            -15,
+            7.5
+          ]
+        },
+        "part2": {
+          "rotation": [
+            0,
+            17.5,
+            -10
+          ]
+        },
+        "part3": {
+          "rotation": [
+            33.01226,
+            11.58726,
+            -1.36724
+          ]
+        },
+        "Part4": {
+          "rotation": [
+            70.44412,
+            -11.2645,
+            -31.89837
+          ]
+        },
+        "part5": {
+          "rotation": [
+            89.58524,
+            -18.78806,
+            -2.61632
+          ]
+        }
+      }
+    }
+  }
+}

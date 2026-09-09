@@ -580,4 +580,95 @@
       }
     }
   }
+,
+
+  "not_centered_gui_elements": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "purple_hearts_panel_non_centered": {
+              "type": "panel",
+              "offset": [
+                -83,
+                6.5
+              ],
+              "size": [
+                "0%c",
+                "0%c"
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "controls": [
+                {
+                  "purple_hearts_factory_non_centered@decayed_sickness_hearts.purple_hearts_factory_non_centered": {}
+                }
+              ],
+              "bindings": [
+                {
+                  "binding_name": "#show_survival_ui",
+                  "binding_name_override": "#visible"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "purple_hearts_panel": {
+              "type": "panel",
+              "size": [
+                "100%c",
+                6
+              ],
+              "controls": [
+                {
+                  "purple_hearts_factory@decayed_sickness_hearts.purple_hearts_factory": {}
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle_touch": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "purple_hearts_panel_clasic": {
+              "type": "panel",
+              "size": [
+                "100%c",
+                6
+              ],
+              "controls": [
+                {
+                  "purple_hearts_factory_clasic@decayed_sickness_hearts.purple_hearts_factory_clasic": {}
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "hud_actionbar_text": {
+    "$decayed_sickness_text": "$actionbar_text",
+    "visible": "(not (('%.4s' * $decayed_sickness_text) = '!ds.'))"
+  }
+
 }

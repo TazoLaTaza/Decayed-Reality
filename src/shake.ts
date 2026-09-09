@@ -1,106 +1,49 @@
-import { reportCaughtError } from "./core/diagnostics.js";
-import { scheduleInterval } from "./core/Scheduler.js";
-import { world } from "@minecraft/server";
-import type { Player, Vector3 } from "@minecraft/server";
+import { system,world } from "@minecraft/server";
+import type { Dimension,Vector3 } from "@minecraft/server";
 import { cache } from "./clusters/cache.js";
-import { overworld as getOverworld } from "./core/world.js";
-
-const TREMOR_INTERVAL = 160;
-const STORM_RADIUS = 120;
-const STAGE_MED = 55;
-const STAGE_VIOLENT = 28;
-const TIMER_SLOW = 380;
-const TIMER_MED = 290;
-const TIMER_VIOLENT = 180;
-const SHAKE_SLOW = 0.09;
-const SHAKE_MED = 0.17;
-const SHAKE_VIOLENT = 0.28;
-const PARTICLE_RADIUS = 2.2;
-const PARTICLES_PER_TICK = 6;
-const OVERHEAD_SCAN = 24;
-const r2Storm = STORM_RADIUS * STORM_RADIUS;
-const r2Med = STAGE_MED * STAGE_MED;
-const r2Violent = STAGE_VIOLENT * STAGE_VIOLENT;
-const tremorTimers=new Map<string,number>();
-
-function isUnderground(player:Player):boolean {
-  try {
-    const dim = player.dimension;
-    const px = Math.floor(player.location.x), py = Math.floor(player.location.y), pz = Math.floor(player.location.z);
-    for (let i = 1; i <= OVERHEAD_SCAN; i++) {
-      const b = dim.getBlock({ x: px, y: py + i, z: pz });
-      if (b && !b.isAir && !b.isLiquid) return true;
+import { getSchedulerHealth,scheduleInterval } from "./core/Scheduler.js";
+import { reportCaughtError } from "./core/diagnostics.js";
+import { nearbyStorm } from "./biology/context.js";
+import { crumblingBlocks,distanceSquared } from "./biology/rules.js";
+import { spawnCrumblingBlock } from "./biology/crumbling.js";
+type Candidate={dimension:Dimension;location:Vector3;type:string;states:string;ready:number;playerId:string};
+const queue:Candidate[]=[],cooldowns=new Map<string,number>();
+let cursor=0;
+scheduleInterval("shake","background",()=>{
+  if(getSchedulerHealth().pressure>=2)return;
+  const players=cache.players??[],player=players.length?players[cursor++%players.length]:undefined;
+  if(!player?.isValid||!["Survival","Adventure"].includes(player.getGameMode()))return;
+  if((cooldowns.get(player.id)??0)>system.currentTick)return;
+  try{
+    const storm=nearbyStorm(player,120);if(!storm)return;
+    cooldowns.set(player.id,system.currentTick+200+Math.floor(Math.random()*360));
+    const origin=player.getHeadLocation(),ceiling=player.dimension.getBlockFromRay(origin,{x:0,y:1,z:0},{maxDistance:24,includeLiquidBlocks:true})?.block;
+    if(!ceiling||ceiling.isLiquid)return;
+    player.playSound("decayed.bio.ambient.world.rumble",{volume:1,pitch:0.9+Math.random()*0.2});
+    player.runCommand("camerashake add @s 0.17 3 positional");
+    if(!world.gameRules.mobGriefing)return;
+    for(let probe=0;probe<4&&queue.length<32;probe++){
+      const ray={x:origin.x+Math.floor(Math.random()*9)-4,y:origin.y,z:origin.z+Math.floor(Math.random()*9)-4};
+      const block=player.dimension.getBlockFromRay(ray,{x:0,y:1,z:0},{maxDistance:16,includeLiquidBlocks:true})?.block;
+      if(!block||!crumblingBlocks.has(block.typeId)||!block.below()?.isAir||queue.some(c=>c.dimension.id===block.dimension.id&&distanceSquared(c.location,block.location)===0))continue;
+      queue.push({dimension:block.dimension,location:{...block.location},type:block.typeId,states:JSON.stringify(block.permutation.getAllStates()),ready:system.currentTick+30,playerId:player.id});
+      block.dimension.spawnParticle("decayed:falling_ash",{x:block.x+0.5,y:block.y-0.1,z:block.z+0.5});
     }
-  } catch(error){reportCaughtError("shake","const dim = player.dimension; const px = Math.floor(player.location.x), py = Math.floor(player.location.y), pz = Math.floor(player.location. at source line 32",error);}
-  return false;
-}
-
-function applyTremor(player:Player,intensity:number,underground:boolean):void {
-  try { player.runCommand(`camerashake add @s ${intensity} 3 positional`); } catch(error){reportCaughtError("shake","player.runCommand(`camerashake add @s ${intensity} 3 positional`); at source line 37",error);}
-  try {
-    if (underground) {
-      player.runCommand("playsound ambient.world.rumble @s ~ ~ ~ 1 1");
-      player.runCommand("playsound bowels.ambient @s ~ ~ ~ 0.6 1");
-    } else {
-      player.runCommand("playsound ambient.world.rumble @s ~ ~ ~ 0.1 1.3");
-    }
-  } catch(error){reportCaughtError("shake","if (underground) { player.runCommand(\"playsound ambient.world.rumble @s ~ ~ ~ 1 1\"); player.runCommand(\"playsound bowels.ambient @s ~ ~ ~ 0. at source line 45",error);}
-  if (!underground) return;
-  for (let i = 0; i < PARTICLES_PER_TICK; i++) {
-    try {
-      const l = player.location;
-      getOverworld()?.spawnParticle("decayed:falling_ash", {
-        x: l.x + (Math.random() - 0.5) * PARTICLE_RADIUS,
-        y: l.y + 1 + Math.random() * 1.4,
-        z: l.z + (Math.random() - 0.5) * PARTICLE_RADIUS
-      });
-    } catch(error){reportCaughtError("shake","const l = player.location; getOverworld()?.spawnParticle(\"decayed:falling_ash\", { x: l.x + (Math.random() - 0.5) * PARTICLE_RADIUS, y: l.y + at source line 55",error);}
+  }catch(error){reportCaughtError("shake","budgeted cave warning",error)}
+},10);
+scheduleInterval("biology/crumbling","background",()=>{
+  if(!world.gameRules.mobGriefing){queue.length=0;return}
+  if(getSchedulerHealth().pressure>=2)return;
+  for(let i=0;i<2&&queue.length;i++){
+    if(queue[0].ready>system.currentTick)break;
+    const candidate=queue.shift()!;
+    if(system.currentTick-candidate.ready>200)continue;
+    try{
+      const player=world.getEntity(candidate.playerId);
+      if(!player?.isValid||player.dimension.id!==candidate.dimension.id||distanceSquared(player.location,candidate.location)>32*32||!nearbyStorm(player,120))continue;
+      const block=candidate.dimension.getBlock(candidate.location);
+      if(block?.typeId===candidate.type&&JSON.stringify(block.permutation.getAllStates())===candidate.states)spawnCrumblingBlock(block);
+    }catch(error){reportCaughtError("biology/crumbling","recheck queued ceiling",error)}
   }
-}
-
-scheduleInterval("shake","visual",() => {
-  const alive=new Set<string>();
-  const players = world.getPlayers();
-  for (const p of players) if (p?.isValid) alive.add(p.id);
-  for (const id of tremorTimers.keys()) if (!alive.has(id)) tremorTimers.delete(id);
-
-  const storm = (cache.dragons || []).find(d => {
-    try { return d?.isValid && d.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"); } catch(error){reportCaughtError("shake","return d?.isValid && d.getComponent(\"minecraft:type_family\")?.hasTypeFamily(\"main_wither_storm\"); at source line 66",error); return false; }
-  });
-  if (!storm) return;
-
-  let s:Vector3;
-  try {
-    if (!storm.isValid) return;
-    const p = storm.location;
-    s = { x: p.x, y: p.y, z: p.z };
-  } catch(error){reportCaughtError("shake","if (!storm.isValid) return; const p = storm.location; s = { x: p.x, y: p.y, z: p.z }; at source line 75",error);
-    return;
-  }
-  for (const p of players) {
-    if (!p?.isValid) continue;
-    let l:Vector3;
-    try {
-      if (!p.isValid) continue;
-      const q = p.location;
-      l = { x: q.x, y: q.y, z: q.z };
-    } catch(error){reportCaughtError("shake","if (!p.isValid) continue; const q = p.location; l = { x: q.x, y: q.y, z: q.z }; at source line 85",error);
-      continue;
-    }
-    const dx = l.x - s.x, dy = l.y - s.y, dz = l.z - s.z;
-    const d2 = dx * dx + dy * dy + dz * dz;
-    if (d2 > r2Storm) continue;
-
-    let timerMax = TIMER_SLOW;
-    let intensity = SHAKE_SLOW;
-    if (d2 <= r2Med) { timerMax = TIMER_MED; intensity = SHAKE_MED; }
-    if (d2 <= r2Violent) { timerMax = TIMER_VIOLENT; intensity = SHAKE_VIOLENT; }
-
-    const id = p.id;
-    const timer = (tremorTimers.get(id) ?? 0) + TREMOR_INTERVAL;
-    if (timer >= timerMax) {
-      applyTremor(p, intensity, isUnderground(p));
-      tremorTimers.set(id, 0);
-    } else tremorTimers.set(id, timer);
-  }
-}, TREMOR_INTERVAL);
+},5);
+world.afterEvents.playerLeave.subscribe(({playerId})=>cooldowns.delete(playerId));

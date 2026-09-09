@@ -1,3 +1,4 @@
+import { isCrumblingBlock,landCrumblingBlock } from "../biology/crumbling.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -216,6 +217,7 @@ const pruneFallingBlocks=():void=>{
 /** Mirrors CWSBP's entitySpawn setup: choose corrupted payload, equip it, then apply one native impulse. */
 const configureFallingBlock=(entity:Entity,forcedBlockType?:string):void=>{
   if(!validEntity(entity)||entity.typeId!==STORM_DEATH_SCATTER_CONFIG.entityType)return;
+  if(getComponentValue(entity,"minecraft:mark_variant",0)===4)return;
   let configured=false;try{configured=entity.hasTag(CONFIGURED_TAG)}catch(error){reportCaughtError("clusters/stormDeathScatter","configured=entity.hasTag(CONFIGURED_TAG) at source line 217",error);return}
   const stored=String(entity.getDynamicProperty(BLOCK_PROPERTY)??""),blockType=forcedBlockType||stored||randomPayload();
   if(forcedBlockType||!stored){
@@ -271,6 +273,7 @@ const findLandingTarget=(dimension:Dimension,location:Vector3,blockType:string,o
 /** Recreates CWSBP's revert_tainted_blocks behavior using the exact stored Decayed payload. */
 const landFallingBlock=(entity:Entity):void=>{
   if(!validEntity(entity)||entity.typeId!==STORM_DEATH_SCATTER_CONFIG.entityType)return;
+  if(isCrumblingBlock(entity)){landCrumblingBlock(entity);return}
   try{if(entity.hasTag(LANDED_TAG))return;entity.addTag(LANDED_TAG)}catch(error){reportCaughtError("clusters/stormDeathScatter","if(entity.hasTag(LANDED_TAG))return;entity.addTag(LANDED_TAG) at source line 272",error);return}
   const blockType=String(entity.getDynamicProperty(BLOCK_PROPERTY)??"");
   if(blockType){

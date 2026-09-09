@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:tentacle",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/decayed_bio/entity/wither_storm/tentacle"
+      },
+      "geometry": {
+        "default": "geometry.decayed_bio.tentacle"
+      },
+      "scripts": {
+        "scale": "1.7",
+        "animate": [
+          "general"
+        ]
+      },
+      "animations": {
+        "general": "controller.animation.decayed_bio.tentacle",
+        "asleep": "animation.decayed_bio.tentacle.asleep",
+        "attack": "animation.decayed_bio.tentacle.attack",
+        "grab": "animation.decayed_bio.tentacle.grab"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

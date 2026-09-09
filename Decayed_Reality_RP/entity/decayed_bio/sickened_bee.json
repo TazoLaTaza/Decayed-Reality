@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:sickened_bee",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/decayed_bio/entity/sickened/sickened_bee"
+      },
+      "geometry": {
+        "default": "geometry.bee"
+      },
+      "animations": {
+        "flying": "animation.bee.flying",
+        "drip": "controller.animation.decayed_bio.sickened_bee.particle",
+        "controller_bee_sting": "controller.animation.bee.sting",
+        "bee_sting": "animation.bee.sting",
+        "bee_fly_bobbing": "animation.bee.fly.bobbing",
+        "bee_root_controller": "controller.animation.bee.root"
+      },
+      "particle_effects": {
+        "particle": "decayed:sickened_bee_particle"
+      },
+      "scripts": {
+        "animate": [
+          "bee_root_controller"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#8A686E",
+        "overlay_color": "#211312"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

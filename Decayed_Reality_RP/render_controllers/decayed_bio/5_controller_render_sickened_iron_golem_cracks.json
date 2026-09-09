@@ -1,0 +1,21 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.decayed_bio.sickened_iron_golem_cracks": {
+      "arrays": {
+        "textures": {
+          "Array.cracks": [
+            "Texture.cracked_high",
+            "Texture.cracked_med",
+            "Texture.cracked_low",
+            "Texture.cracked_none"
+          ]
+        }
+      },
+      "geometry": "geometry.default",
+      "textures": [
+        "array.cracks[math.clamp(query.health/15,0,3)]"
+      ]
+    }
+  }
+}
