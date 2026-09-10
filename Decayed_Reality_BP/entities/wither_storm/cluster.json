@@ -27,7 +27,8 @@
 					"default": false,
 					"client_sync": true
 				},
-				"decayed:terrain_shape": {
+				"decayed:flat_variant": {"type":"int","range":[0,13],"default":2,"client_sync":true},
+                "decayed:terrain_shape": {
 					"type": "int",
 					"range": [0, 14],
 					"default": 3,

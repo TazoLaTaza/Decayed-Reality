@@ -21,6 +21,7 @@ export const CLUSTER_PROPERTIES={
   pullable:"decayed:pullable",
   terrain:"decayed:terrain_cluster",
   terrainShape:"decayed:terrain_shape",
+  flatVariant:"decayed:flat_variant",
   terrainMaterial:"decayed:terrain_material",
   terrainGrass:"decayed:terrain_grass",
   terrainTransparent:"decayed:terrain_transparent",
@@ -99,8 +100,8 @@ const TERRAIN_SIZE_VARIANTS={small:[0,1,2],medium:[3,4,5],large:[6,7]} as const;
 const treeTerrain=(typeId:string):boolean=>/(?:_leaves|_log|_wood)$/.test(typeId);
 const unitHash=(seed:number):number=>(seed>>>0)/4294967296;
 export const terrainClusterSizeForVariant=(variant:number):TerrainClusterSizeClass=>variant===14?"medium":variant>=6?"large":variant>=3?"medium":"small";
-export const terrainClusterImpactSpec=(variant:number):{radius:number;maxBlocks:number;size:TerrainClusterSizeClass}=>{
-  const mask=TERRAIN_MODEL_MASKS[variant]??TERRAIN_MODEL_MASKS[0];
+export const terrainClusterImpactSpec=(variant:number,flatVariant=2):{radius:number;maxBlocks:number;size:TerrainClusterSizeClass}=>{
+  const mask=TERRAIN_MODEL_MASKS[variant===14?100+flatVariant:variant]??TERRAIN_MODEL_MASKS[0];
   return{radius:Math.max(...mask.map(([x,y,z])=>Math.max(Math.abs(x),Math.abs(y),Math.abs(z)))),maxBlocks:mask.length,size:terrainClusterSizeForVariant(variant)};
 };
 export const selectTerrainClusterVariant=(sourceType:string,progress:number,support:number,seed:number):number=>{

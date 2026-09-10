@@ -102,9 +102,9 @@ export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,membe
 
 
 /** Captures the extraction yaw; later flight animation must not move the ground cavity. */
-export const createTerrainImpactShape=(_radius:number,variant:number,_seed:number,limit:number,yaw=0):ClusterShapeOffset[]=>{
+export const createTerrainImpactShape=(_radius:number,variant:number,_seed:number,limit:number,yaw=0,flatVariant=2):ClusterShapeOffset[]=>{
   const angle=(Number.isFinite(yaw)?yaw:0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),seen=new Set<string>();
-  return (TERRAIN_MODEL_MASKS[variant]??TERRAIN_MODEL_MASKS[0]).flatMap(([mx,y,mz])=>{
+  return (TERRAIN_MODEL_MASKS[variant===14?100+flatVariant:variant]??TERRAIN_MODEL_MASKS[0]).flatMap(([mx,y,mz])=>{
     const x=Math.round(mx*c-mz*s),z=Math.round(mx*s+mz*c),id=key(x,y,z);
     if(seen.has(id))return[];seen.add(id);
     return[{x,y,z,d2:x*x+y*y+z*z}];

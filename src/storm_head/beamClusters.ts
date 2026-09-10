@@ -1,3 +1,4 @@
+import { isGrassTerrain } from "../clusters/variantSelection.js";
 import { commandedHeadOwner } from "./commandedHeads.js";
 import { clusterPhaseProgress } from "../clusters/phaseProgress.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -7,7 +8,7 @@ import { SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "../clusters/clusterConfig.
 import { claimTerrainClusterSpawnBudget, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
 import { createClusterFromBlock } from "../clusters/displayEntity.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
-import { queueTerrainClusterImpact, selectTerrainClusterShape } from "../clusters/floatingChunks.js";
+import { queueTerrainClusterImpact, selectTerrainCluster } from "../clusters/floatingChunks.js";
 import { cache } from "../clusters/cache.js";
 import { constructionWeight, isTerrainClusterSourceBlock } from "../systems/constructionBlocks.js";
 import { BEAM_CFG, BEAM_VISUAL_CFG, GROUND_BEAM_CFG } from "./config.js";
@@ -65,9 +66,9 @@ const offsets=(multiplier=1,budget=clusterBudget()):{x:number;z:number}[]=>{
 const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constructionOnly=false):Block|undefined=>{
   const dimension=source.entity.dimension,range=dimension.heightRange;let fallback:Block|undefined;
   for(let i=0;i<=GROUND_BEAM_CFG.surfaceScan*2;i++){
-    const y=startY+(i===0?0:(i%2?1:-1)*Math.ceil(i/2)),point={x,y,z};
+    const y=constructionOnly?startY+(i===0?0:(i%2?1:-1)*Math.ceil(i/2)):startY+GROUND_BEAM_CFG.surfaceScan-i,point={x,y,z};
     if(y<range.min||y>=range.max||!dimension.isChunkLoaded(point))continue;
-    try{const block=dimension.getBlock(point);if(!solid(block))continue;if(constructionWeight(block.typeId)>0)return block;if(!constructionOnly&&!fallback)fallback=block}
+    try{const block=dimension.getBlock(point);if(!solid(block))continue;if(constructionWeight(block.typeId)>0)return block;if(!constructionOnly&&!fallback){fallback=block;break}}
     catch(error){reportCaughtError("storm_head/beamClusters","sample beam impact column",error,{cooldownTicks:100});return undefined}
   }
   return fallback;
@@ -97,11 +98,13 @@ const decorate=(cluster:Entity,source:Entity):void=>{
 const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,terrainCluster=false):Entity|undefined=>{
   if(terrainCluster){
     if(constructionOnly||!isTerrainClusterSourceBlock(block.typeId))return undefined;
-    const sourceType=block.typeId,shapeVariant=selectTerrainClusterShape(terrainPhaseSource(source.entity),block),cluster=createClusterFromBlock(block);
+    const selection=selectTerrainCluster(terrainPhaseSource(source.entity),block);if(!selection)return undefined;
+    const sourceType=block.typeId,{shape:shapeVariant,flatVariant}=selection,cluster=createClusterFromBlock(block);
     if(!cluster)return undefined;
-    markTerrainCluster(cluster,shapeVariant,sourceType);setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
-    queueTerrainClusterImpact(cluster,block.location,shapeVariant,sourceType);queueCapture(cluster,source.entity);return cluster;
+    markTerrainCluster(cluster,shapeVariant,sourceType,flatVariant);setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
+    queueTerrainClusterImpact(cluster,block.location,shapeVariant,sourceType,flatVariant);queueCapture(cluster,source.entity);return cluster;
   }
+  if(isGrassTerrain(block.typeId))return undefined;
   const grouped=Math.random()<GLUED_CHANCE;
   const requested=grouped?randomInt(SPAWN_CONFIG.beam.minMembers,Math.min(4,SPAWN_CONFIG.beam.maxMembers)):1;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.entity.id.length*2654435761)|0;
@@ -110,7 +113,7 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
   let leader:Entity|undefined,root:{x:number;y:number;z:number}|undefined;
   for(const offset of shape){
     let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
-    if(!solid(terrain)||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
+    if(!solid(terrain)||isGrassTerrain(terrain.typeId)||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
     const leaf=/_leaves$/.test(terrain.typeId),cluster=createClusterFromBlock(terrain);if(!cluster)continue;
     if(leaf)try{cluster.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("storm_head/beamClusters","tag beam leaf debris",error,{cooldownTicks:100})}
     if(!leader){leader=cluster;root=offset;setClusterPullOwner(cluster,"beam",source.entity.id)}

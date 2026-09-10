@@ -6,6 +6,7 @@ const flat=JSON.parse(readFileSync("Decayed_Reality_RP/models/entity/clusters/cl
 const masks:Record<number,number[][]>={};
 const models:Record<number,Geometry>=Object.fromEntries(Array.from({length:11},(_,i)=>[i,normal[`geometry.cluster${i+1}`]]));
 models[14]=flat["geometry.cluster3.flat"];
+for(let i=0;i<14;i++)models[100+i]=flat[`geometry.cluster${i+1}.flat`];
 for(const [id,geometry]of Object.entries(models)){
   const layers=new Map<number,number[][]>();
   for(const bone of geometry.bones){

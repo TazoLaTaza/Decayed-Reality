@@ -39,6 +39,7 @@ const setPhase=(owner:Entity,form:StormForm,stage:string):Entity=>{
 const phaseCommand=(ctx:CommandContext):string=>{
   const request=phaseRequest(ctx.action,ctx.args.operation,ctx.args.value),owners=choose(ctx,request.form);
   if(request.operation==="get")return owners.map(e=>e.typeId==="decayed:commanded_wither"?e.id+" catalyst="+commandedStage(e)/10+" heads="+headsFor(e).length:getEntityInfo(e)).join("\n");
+  if(ctx.action==="setdevourphase"&&owners.some(owner=>owner.typeId!=="minecraft:ender_dragon"||owner.getComponent("minecraft:skin_id")?.value!==3))throw new Error("setdevourphase requires an active Devour storm. Destroyer phases cannot be changed with this command; enter Devour first.");
   for(const owner of owners){
     if(request.operation==="set")setPhase(owner,request.form!,request.stage!);
     else if(owner.typeId==="decayed:commanded_wither")setPhase(owner,"catalyst",nextCommandedStage(owner));

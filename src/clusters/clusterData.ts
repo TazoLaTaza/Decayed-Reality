@@ -1,3 +1,4 @@
+import { isGrassTerrain } from "./variantSelection.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -211,7 +212,8 @@ export const getClusterMembers=(entity:Entity):ClusterMember[]=>{
 };
 
 /** Marks one rigid leader as the visual/mechanical terrain-cluster subtype. */
-export const markTerrainCluster=(entity:Entity,variant:number,sourceType:string):Entity|undefined=>{
+export const markTerrainCluster=(entity:Entity,variant:number,sourceType:string,flatVariant=2):Entity|undefined=>{
+  if(variant!==14&&isGrassTerrain(sourceType))return undefined;
   const leader=resolveClusterLeader(entity);if(!leader)return undefined;
   const visualVariant=variant===14?14:Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant))),visual=terrainClusterVisual(sourceType);
   setTag(leader,CLUSTER_TAGS.terrain,true);
@@ -220,6 +222,7 @@ export const markTerrainCluster=(entity:Entity,variant:number,sourceType:string)
   try{
     leader.setProperty(CLUSTER_PROPERTIES.terrain,true);
     leader.setProperty(CLUSTER_PROPERTIES.terrainShape,visualVariant);
+    leader.setProperty(CLUSTER_PROPERTIES.flatVariant,Math.max(0,Math.min(13,Math.floor(flatVariant))));
     leader.setProperty(CLUSTER_PROPERTIES.terrainMaterial,visual.material);
     leader.setProperty(CLUSTER_PROPERTIES.terrainGrass,visual.grass);
     leader.setProperty(CLUSTER_PROPERTIES.terrainTransparent,visual.transparent);

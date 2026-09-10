@@ -535,7 +535,7 @@
 									]
 				}
 			},
-			"geometry": "Geometry.flat_cluster3",
+			"geometry": "array.models[math.clamp(query.property('decayed:flat_variant'), 0, 13)]",
 			"materials": [
 				{
 					"*": "material.emissive"
