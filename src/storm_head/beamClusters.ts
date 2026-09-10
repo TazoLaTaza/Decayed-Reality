@@ -1,3 +1,4 @@
+import { commandedHeadOwner } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Block, BlockRaycastHit, Entity, Vector3 } from "@minecraft/server";
@@ -46,7 +47,7 @@ const generalClusterBudget=(id:string):number=>{
   const target=clusterBudget()*GROUND_BEAM_CFG.generalOutputScale,whole=Math.floor(target),fraction=target-whole,carry=(generalBudgetCarry.get(id)??0)+fraction,extra=carry>=1?1:0;
   generalBudgetCarry.set(id,carry-extra);return Math.max(1,whole+extra);
 };
-const terrainPhaseSource=(source:Entity):Entity=>{const stormId=headStates.get(source.id)?.stormId;return stormId?cache.stormDragonDataById.get(stormId)?.entity??source:source};
+const terrainPhaseSource=(source:Entity):Entity=>{const commanded=commandedHeadOwner(source);if(commanded)return commanded;const stormId=headStates.get(source.id)?.stormId;return stormId?cache.stormDragonDataById.get(stormId)?.entity??source:source};
 const sweepState=(id:string):SweepState=>{let state=sweepStates.get(id);if(!state){state={nextSweepTick:0,recent:new Map()};sweepStates.set(id,state)}return state};
 const contactKey=(block:Block):string=>{const size=GROUND_BEAM_CFG.contactDedupeCell;return`${Math.floor(block.x/size)}|${Math.floor(block.y/size)}|${Math.floor(block.z/size)}`};
 const pruneRecent=(state:SweepState,tick=system.currentTick):void=>{for(const [key,until] of state.recent)if(tick>=until)state.recent.delete(key)};
@@ -197,7 +198,7 @@ const BEAM_DISTANCE_PROPERTY="decayed:beam_distance";
 const supportsBeamDistance=(entity:Entity):boolean=>{try{return typeof entity.getProperty(BEAM_DISTANCE_PROPERTY as never)==="number"}catch{return false}};
 const cachedVisualContact=(source:BeamSourceData):BeamContact|undefined=>{const contact=beamContacts.get(source.entity.id);return contact&&system.currentTick-contact.tick<=BEAM_VISUAL_CFG.contactMaxAge?contact:undefined};
 export const tickBeamVisualContacts=(maxSources=1):void=>{
-  const sources=collectBeamSources().filter(source=>source.kind==="storm"&&supportsBeamDistance(source.entity));
+  const sources=collectBeamSources().filter(source=>supportsBeamDistance(source.entity));
   if(!sources.length){visualContactCursor=0;return}
   const count=Math.min(sources.length,Math.max(1,Math.floor(maxSources)));
   for(let i=0;i<count;i++)getBeamTerrainContact(sources[(visualContactCursor+i)%sources.length]);
@@ -206,7 +207,7 @@ export const tickBeamVisualContacts=(maxSources=1):void=>{
 const syncBeamVisualLength=(cachedOnly:boolean):void=>{
   const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id));
   for(const source of sources){
-    if(source.kind!=="storm"||!supportsBeamDistance(source.entity))continue;
+    if(!supportsBeamDistance(source.entity))continue;
     const existing=beamVisuals.get(source.entity.id),contact=cachedOnly?cachedVisualContact(source):getBeamTerrainContact(source),target=clamp(contact?.distance??existing?.distance??source.maxDistance,BEAM_VISUAL_CFG.minDistance,source.maxDistance);
     const distance=existing?lerp(existing.distance,target,target<existing.distance?BEAM_VISUAL_CFG.shrinkAlpha:BEAM_VISUAL_CFG.extendAlpha):target;
     const state=existing??{distance,lastSynced:Number.NaN};state.distance=distance;beamVisuals.set(source.entity.id,state);

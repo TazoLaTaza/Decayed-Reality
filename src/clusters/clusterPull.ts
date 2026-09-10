@@ -170,9 +170,8 @@ const sourceFor = (
     sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId);
   } catch(error){reportCaughtError("clusters/clusterPull","sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 167",error);}
   const linked = typeof sourceId === "string" ? byId.get(sourceId) : undefined;
-  return linked?.dimensionId === entity.dimension.id
-    ? linked
-    : nearestStorm(entity, sources);
+  if(typeof sourceId==="string"&&sourceId)return linked?.dimensionId===entity.dimension.id?linked:undefined;
+  return nearestStorm(entity,sources);
 };
 
 /** Migrates legacy beam-owned clusters to explicit vortex ownership once a storm takes control. */
@@ -736,6 +735,7 @@ const tickVortex = (): void => {
     leaders = collectLeaders(CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick),
     grid = buildSpatialGrid(leaders, config.separationRadius),
     trailBudget = { value: config.trailBudget };
+  for(const source of sources){const previous=source.entity.getDynamicProperty("decayed:previous_commanded");if(typeof previous==="string"&&!byId.has(previous))byId.set(previous,source)}
 
   for (const leader of leaders) {
     const source = sourceFor(leader, sources, byId);

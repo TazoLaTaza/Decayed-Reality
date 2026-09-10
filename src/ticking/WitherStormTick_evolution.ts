@@ -1,8 +1,10 @@
+import { ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
+import { registerStormFeeder } from "../storm_head/absorption.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
-import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData.js";
+import { consumeClusterGroup, getClusterPullOwner, isClusterPullable } from "../clusters/clusterData.js";
 import { isActiveMainStorm } from "../clusters/clusterUtils.js";
 import { addProceduralGrowth, getProceduralState, resetProceduralGrowth } from "../procedural/index.js";
 import { sbGet, sbSet } from "./WitherStormTick_utils.js";
@@ -110,6 +112,7 @@ const applyGrowth=(storm:Entity,amount:number):void=>{
 export const getAbsorbCenter=(storm:Entity):Vector3=>({x:storm.location.x,y:storm.location.y+1,z:storm.location.z});
 export const getAbsorbRadius=():number=>9;
 
+let consumeCursor=0;
 export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
   if(!storms.length||!(cache.shakingClusters?.length))return;
   const consumed=new Set<string>(),radius=getAbsorbRadius(),radiusSq=radius*radius;
@@ -119,8 +122,9 @@ export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
     const currentSkin=skin(storm);
     if(currentSkin!==1&&currentSkin!==3)continue;
     const center=getAbsorbCenter(storm);
-    for(const cluster of cache.shakingClusters){
+    for(let i=0,n=Math.min(96,cache.shakingClusters.length);i<n;i++){const cluster=cache.shakingClusters[(consumeCursor++)%cache.shakingClusters.length];
       if(!valid(cluster)||consumed.has(cluster.id)||cluster.dimension.id!==storm.dimension.id||!isClusterPullable(cluster)||distSq(cluster.location,center)>radiusSq)continue;
+      const owner=getClusterPullOwner(cluster);if(owner.mode==="beam"||(owner.sourceId&&owner.sourceId!==storm.id))continue;
       consumed.add(cluster.id);
       const represented=consumeClusterGroup(cluster);
       if(!represented)continue;
@@ -166,3 +170,23 @@ export const feedStorm=(storm:Entity,amount=1):void=>{
 };
 
 export const cleanupEvolutionState=(activeStormIds:Set<string>):void=>{for(const id of [...passiveNext.keys()])if(!activeStormIds.has(id))passiveNext.delete(id)};
+
+export const setDragonStage=(storm:Entity,form:ProceduralPhase,stage:string):void=>{
+  const variants=form==="destroyer"?DESTROYER_VARIANTS:DEVOUR_VARIANTS,table=form==="destroyer"?DRAGON_STAGES:DEVOUR_STAGES;
+  const event="decayed:"+(form==="destroyer"?"phase":"devour_phase")+stage,entry=Object.entries(variants).find(([,id])=>id===event);
+  if(!entry)throw new Error(form==="destroyer"?"Destroyer phase must be 4, 4.1-4.5, 5, or 5.1-5.5.":"Devour phase must be an integer from 1 to 7.");
+  storm.triggerEvent("decayed:admin_phase_reset");
+  storm.triggerEvent(form==="devour"&&stage==="1"?"decayed:devour_phase1_no_commands":event);
+  for(const tag of ["big","devour","splitted","s_l","s_r","infinite_growth"])if(storm.hasTag(tag))storm.removeTag(tag);
+  if(form==="devour"){storm.addTag("splitted");storm.addTag("big")}else if(Number(stage)>=5)storm.addTag("big");
+  resetProceduralGrowth(storm);setDynamicString(storm,PROCEDURAL_FORM_DP,form);
+  sbSet(storm,form==="destroyer"?O_DG:O_VG,limitForEvent(table,event));sbSet(storm,form==="destroyer"?O_DV:O_VV,Number(entry[0]));
+  sbSet(storm,O_PE,0);sbSet(storm,O_DL,0);sbSet(storm,O_PS,form==="destroyer"?1:3);
+  passiveNext.set(storm.id,system.currentTick+getTickingConfig().passiveEvolutionInterval);ensureStormBodyHeads(storm);
+};
+export const nextDragonStage=(storm:Entity):{form:ProceduralPhase;stage:string}|undefined=>{
+  const form=skin(storm)===3?"devour":"destroyer",table=form==="destroyer"?DESTROYER_VARIANTS:DEVOUR_VARIANTS,next=table[variant(storm)+1];
+  return next?{form,stage:next.replace(form==="destroyer"?"decayed:phase":"decayed:devour_phase","")}:undefined;
+};
+
+registerStormFeeder("minecraft:ender_dragon",feedStorm);

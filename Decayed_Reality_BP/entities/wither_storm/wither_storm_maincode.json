@@ -108,6 +108,20 @@
           "default": 196.0,
           "range": [0.0, 196.0],
           "client_sync": true
+        },
+        "decayed:commanded_head": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:head_scale": {
+          "type": "float",
+          "default": 1,
+          "range": [
+            0.1,
+            4
+          ],
+          "client_sync": true
         }
       }
     },
@@ -1566,6 +1580,9 @@
         },
         "queue_command": {
           "command": ["tag @s add dragon_head"]
+        },
+        "set_property": {
+          "decayed:head_scale": 1
         }
       },
       "decayed:storm_head_entity_commanded": {
@@ -1581,6 +1598,10 @@
         },
         "queue_command": {
           "command": ["tag @s add dragon_head"]
+        },
+        "set_property": {
+          "decayed:commanded_head": true,
+          "decayed:head_scale": 1
         }
       },
       "decayed:storm_head_entity_s_l": {
@@ -1592,6 +1613,9 @@
         },
         "queue_command": {
           "command": ["tag @s add dragon_head_s_l"]
+        },
+        "set_property": {
+          "decayed:head_scale": 0.8
         }
       },
       "decayed:storm_head_entity_s_r": {
@@ -1603,6 +1627,9 @@
         },
         "queue_command": {
           "command": ["tag @s add dragon_head_s_r"]
+        },
+        "set_property": {
+          "decayed:head_scale": 0.8
         }
       },
       "small_head": {
@@ -2920,6 +2947,9 @@
         },
         "queue_command": {
           "command": ["tag @s add dragon_head"]
+        },
+        "set_property": {
+          "decayed:head_scale": 1
         }
       },
       "decayed:storm_head_entity_devour_s_l": {
@@ -2936,6 +2966,9 @@
         },
         "queue_command": {
           "command": ["tag @s add dragon_head_s_l"]
+        },
+        "set_property": {
+          "decayed:head_scale": 0.8
         }
       },
       "decayed:storm_head_entity_devour_s_r": {
@@ -2952,6 +2985,9 @@
         },
         "queue_command": {
           "command": ["tag @s add dragon_head_s_r"]
+        },
+        "set_property": {
+          "decayed:head_scale": 0.8
         }
       },
       "devour_head_skin": {
@@ -2982,6 +3018,71 @@
       "hivemind_hurt": {
         "queue_command": {
           "command": ["damage @e[family=wither_storm] 2 anvil @p"]
+        }
+      },
+      "decayed:admin_phase_reset": {
+        "remove": {
+          "component_groups": [
+            "decayed:procedural_evolve_on",
+            "decayed:phase4",
+            "decayed:phase4.1",
+            "decayed:phase4.2",
+            "decayed:phase4.3",
+            "decayed:phase4.4",
+            "decayed:phase4.5",
+            "decayed:phase5",
+            "decayed:phase5.1",
+            "decayed:phase5.2",
+            "decayed:phase5.3",
+            "decayed:phase5.4",
+            "decayed:phase5.5",
+            "decayed:play_dead",
+            "decayed:play_dead_revive",
+            "decayed:play_dead_revive_awaken",
+            "decayed:play_dead_severed_left",
+            "decayed:play_dead_severed_right",
+            "decayed:phase.severed_left",
+            "decayed:phase.severed_right",
+            "decayed:devour_phase1",
+            "decayed:devour_phase2",
+            "decayed:devour_phase3",
+            "decayed:devour_phase4",
+            "decayed:devour_phase5",
+            "decayed:devour_phase6",
+            "decayed:devour_phase7",
+            "decayed:storm_birth"
+          ]
+        },
+        "set_property": {
+          "decayed:proc_active": false
+        }
+      },
+      "decayed:owned_storm_birth": {
+        "add": {
+          "component_groups": [
+            "decayed:wither_storm_entity",
+            "decayed:storm_birth",
+            "decayed:phase4",
+            "decayed:storm_gravity_off"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "dragon_death",
+            "dragon_flying",
+            "dragon_sitting",
+            "ender_dragon"
+          ]
+        },
+        "queue_command": {
+          "command": [
+            "tag @s remove s_l",
+            "tag @s remove s_r"
+          ]
+        },
+        "set_property": {
+          "decayed:storm_phases": "phase4",
+          "decayed:storm_cycles": "destroyer"
         }
       }
     }

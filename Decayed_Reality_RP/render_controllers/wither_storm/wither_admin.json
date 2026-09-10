@@ -23,7 +23,153 @@
 				"g": 1,
 				"b": 1,
 				"a": 0.1
-			}
+			},
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"head1": "!q.property('decayed:separate_center')"
+				},
+				{
+					"wither_head": "!q.property('decayed:separate_center')"
+				},
+				{
+					"storm_eye1": "!q.property('decayed:separate_center')"
+				},
+				{
+					"closed_eye1": "!q.property('decayed:separate_center')"
+				},
+				{
+					"closed_eye1_bottom": "!q.property('decayed:separate_center')"
+				},
+				{
+					"center_glow": "!q.property('decayed:separate_center')"
+				},
+				{
+					"souls_eye": "!q.property('decayed:separate_center')"
+				},
+				{
+					"warrior": "!q.property('decayed:separate_center')"
+				},
+				{
+					"left2": "!q.property('decayed:separate_center')"
+				},
+				{
+					"right2": "!q.property('decayed:separate_center')"
+				},
+				{
+					"enginner": "!q.property('decayed:separate_center')"
+				},
+				{
+					"left": "!q.property('decayed:separate_center')"
+				},
+				{
+					"right": "!q.property('decayed:separate_center')"
+				},
+				{
+					"rogue": "!q.property('decayed:separate_center')"
+				},
+				{
+					"left3": "!q.property('decayed:separate_center')"
+				},
+				{
+					"right3": "!q.property('decayed:separate_center')"
+				},
+				{
+					"storm_head": "!q.property('decayed:separate_center')"
+				},
+				{
+					"ws_head": "!q.property('decayed:separate_center')"
+				},
+				{
+					"eye_guc": "!q.property('decayed:separate_center')"
+				},
+				{
+					"eye_bad": "!q.property('decayed:separate_center')"
+				},
+				{
+					"jaw": "!q.property('decayed:separate_center')"
+				},
+				{
+					"glow_locator_jaw": "!q.property('decayed:separate_center')"
+				},
+				{
+					"glow_locator": "!q.property('decayed:separate_center')"
+				},
+				{
+					"head2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"wither_head2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"closed_eye2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"storm_eye2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"left_glow": "!q.property('decayed:separate_left')"
+				},
+				{
+					"storm_head2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"ws_head2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"eye_gud": "!q.property('decayed:separate_left')"
+				},
+				{
+					"eye_bad2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"jaw2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"glow_locator_jaw2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"glow_locator2": "!q.property('decayed:separate_left')"
+				},
+				{
+					"head3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"wither_head3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"closed_eye3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"storm_eye3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"right_glow": "!q.property('decayed:separate_right')"
+				},
+				{
+					"storm_head3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"ws_head3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"eye_gud2": "!q.property('decayed:separate_right')"
+				},
+				{
+					"eye_bad3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"jaw3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"glow_locator_jaw3": "!q.property('decayed:separate_right')"
+				},
+				{
+					"glow_locator3": "!q.property('decayed:separate_right')"
+				}
+			]
 		},
 		"controller.render.wither_admin_2.6_3.0": {
 			"textures": [

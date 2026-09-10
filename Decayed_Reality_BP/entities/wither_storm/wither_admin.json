@@ -55,6 +55,35 @@
           "client_sync": true,
           "default": "none",
           "values": ["none", "front", "left", "right"]
+        },
+        "decayed:has_beam": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:separate_center": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:separate_left": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:separate_right": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "decayed:beam_distance": {
+          "type": "float",
+          "default": 128,
+          "range": [
+            3,
+            128
+          ],
+          "client_sync": true
         }
       }
     },
@@ -1219,7 +1248,6 @@
         },
         "queue_command": {
           "command": [
-             "summon ender_dragon ~~~~~ decayed:storm_head_entity_commanded",
             "tag @s add command_block_covered",
             "tag @s remove command_block_exposed"
           ]
@@ -1461,7 +1489,6 @@
         },
         "queue_command": {
           "command": [
-                                                 "summon ender_dragon ~~~~~ decayed:storm_head_entity_commanded",
             "tag @s add command_block_covered",
             "tag @s remove command_block_exposed"
           ]
@@ -1498,7 +1525,6 @@
         },
         "queue_command": {
           "command": [
-            "summon ender_dragon ~~~~~ decayed:storm_head_entity_commanded",
             "tag @s add command_block_covered",
             "tag @s remove command_block_exposed"
           ]
@@ -1572,7 +1598,6 @@
         "queue_command": {
           "command": [
             "tag @s add command_block_covered",
-            "event entity @e[family=wither_storm_head,r=5] commanded_head_scaleB",
             "tag @s remove command_block_exposed"
           ]
         }
@@ -1645,7 +1670,6 @@
         "queue_command": {
           "command": [
             "tag @s add command_block_covered",
-            "event entity @e[family=wither_storm_head,r=5] commanded_head_scaleC",
             "tag @s remove command_block_exposed"
           ]
         }
@@ -1688,7 +1712,9 @@
       },
       "decayed:destroyer_stage": {
         "queue_command": {
-          "command": ["camerashake add @a 0.4 50 positional", "kill @e[family=wither_storm_head,r=64]"]
+          "command": [
+            "camerashake add @a 0.4 50 positional"
+          ]
         }
       },
       "decayed:command_wither_despawn": {
@@ -1724,6 +1750,57 @@
       "storm_bite_off": {
         "remove": {
           "component_groups": ["biting"]
+        }
+      },
+      "decayed:admin_catalyst_reset": {
+        "remove": {
+          "component_groups": [
+            "decayed:stage0_cg",
+            "decayed:stage0.1_cg",
+            "decayed:stage0.2_cg",
+            "decayed:stage0.3_cg",
+            "decayed:stage0.4_cg",
+            "decayed:stage0.5_cg",
+            "decayed:stage0.6_cg",
+            "decayed:stage0.7_cg",
+            "decayed:stage0.8_cg",
+            "decayed:stage0.9_cg",
+            "decayed:stage1.0_cg",
+            "decayed:stage1.0_covered1_cg",
+            "decayed:stage1.0_covered2_cg",
+            "decayed:stage1.0_covered3_cg",
+            "decayed:stage1.0_covered4_cg",
+            "decayed:stage1.1_cg",
+            "decayed:stage1.2_cg",
+            "decayed:stage1.3_cg",
+            "decayed:stage1.4_cg",
+            "decayed:stage1.5_cg",
+            "decayed:stage1.6_cg",
+            "decayed:stage1.7_cg",
+            "decayed:stage1.8_cg",
+            "decayed:stage1.9_cg",
+            "decayed:stage2.0_cg",
+            "decayed:stage2.1_cg",
+            "decayed:stage2.2_cg",
+            "decayed:stage2.3_cg",
+            "decayed:stage2.4_cg",
+            "decayed:stage2.5_cg",
+            "decayed:stage2.6_cg",
+            "decayed:stage2.7_cg",
+            "decayed:stage2.8_cg",
+            "decayed:stage2.9_cg",
+            "decayed:stage3.0_cg",
+            "decayed:stage3.1_cg",
+            "decayed:stage3.2_cg",
+            "decayed:stage3.3_cg",
+            "decayed:stage3.4_cg",
+            "decayed:stage3.5_cg",
+            "decayed:stage3.6_cg",
+            "decayed:stage3.7_cg",
+            "decayed:stage3.8_cg",
+            "decayed:stage3.9_cg",
+            "decayed:stage4.0_cg"
+          ]
         }
       }
     }

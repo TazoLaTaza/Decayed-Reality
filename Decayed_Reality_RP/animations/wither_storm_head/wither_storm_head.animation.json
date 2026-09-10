@@ -372,8 +372,16 @@
 			"loop": true,
 			"bones": {
 				"big_beam": {
-					"position": [0, 0, "-3.9 * (1.0 - math.clamp(query.property('decayed:beam_distance') / 409.90625, 0.00732, 0.47816))"],
-					"scale": [0.4, 0.4, "1.8*math.clamp(query.property('decayed:beam_distance') / 409.90625, 0.00732, 0.47816)"]
+					"position": [
+						0,
+						0,
+						"-3.9 * (1.0 - math.clamp(query.property('decayed:beam_distance') / (409.90625 * query.property('decayed:head_scale')), 0.00732, 1.2))"
+					],
+					"scale": [
+						0.4,
+						0.4,
+						"1.8*math.clamp(query.property('decayed:beam_distance') / (409.90625 * query.property('decayed:head_scale')), 0.00732, 1.2)"
+					]
 				}
 			}
 		},

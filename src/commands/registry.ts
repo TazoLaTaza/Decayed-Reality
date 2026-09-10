@@ -26,6 +26,9 @@ const GROUP_LOOKUP = new Map();
 const ENUM_VALUES = new Map();
 const NORMALIZED_GROUPS = GROUPS.map(normalizeGroup).filter(Boolean);
 const TRACE_COMMAND_ARGS = false;
+const names=new Set<string>();
+for(const group of NORMALIZED_GROUPS){if(names.has(group.name))throw new Error("Duplicate custom command: "+group.name);names.add(group.name)}
+let registered=false;
 
 function normalizeGroup(def) {
   const group = String(def?.group ?? def?.name ?? "").trim();
@@ -43,7 +46,8 @@ function normalizeGroup(def) {
 function normalizeArgValue(value) {
   if (value && typeof value === "object") {
     if (Array.isArray(value)) return value.length === 1 ? normalizeArgValue(value[0]) : value;
-    return normalizeArgValue(value.value ?? value.name ?? value.text ?? value.id ?? value.rawValue ?? value);
+    const next=value.value ?? value.name ?? value.text ?? value.id ?? value.rawValue;
+    return next===undefined||next===value?value:normalizeArgValue(next);
   }
   return value;
 }
@@ -151,7 +155,7 @@ function buildArgsMap(params, rawArgs) {
       if (n !== undefined) value = n;
       if ((param?.numeric === "int" || param?.type === CustomCommandParamType.Integer) && typeof value === "number") value = Math.trunc(value);
     }
-    out[key] = normalizeArgValue(value);
+    out[key] = [CustomCommandParamType.EntitySelector,CustomCommandParamType.PlayerSelector,CustomCommandParamType.Location].includes(param.type)?value:normalizeArgValue(value);
   }
   return out;
 }
@@ -284,6 +288,7 @@ function registerGroup(registry, group) {
 }
 
 system.beforeEvents.startup.subscribe((ev) => {
+  if(registered)return;registered=true;
   try {
     collectEnums();
     registerEnums(ev.customCommandRegistry);

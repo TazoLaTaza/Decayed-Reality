@@ -38,9 +38,7 @@
 					"/camera @a fade time 0.1 0.3 0.4 color 160 60 165"
 				],
 				"15.8": [
-					"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-					"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
-					"/summon minecraft:ender_dragon ~~~~~ decayed:storm_head_entity",
+					"/scriptevent decayed:storm_heads",
 					"/camera @a[rm=70] set minecraft:free ease 0.1 in_expo pos ~ ~10 ~70 facing @e[family=main_wither_storm,c=1]"
 				],
 				"16.1": [

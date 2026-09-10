@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.decayed.commanded_tractor_length": {
+      "loop": true,
+      "bones": {
+        "commanded_tractor_cone": {
+          "scale": [
+            1,
+            1,
+            "math.clamp(query.property('decayed:beam_distance') / 128.0, 0.0234375, 1.0)"
+          ]
+        }
+      }
+    }
+  }
+}

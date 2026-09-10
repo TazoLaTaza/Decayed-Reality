@@ -1,5 +1,6 @@
+import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedHeadSlot,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { system, world } from "@minecraft/server";
+import { system } from "@minecraft/server";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { getStormDistractionFocus } from "../systems/stormDistraction.js";
@@ -48,18 +49,18 @@ const pullFormidibomb=(head:Entity):void=>{
   const impulse=clampMagnitude({x:desired.x-velocity.x*FORMIDIBOMB_TARGET_CFG.pullDamping,y:desired.y-velocity.y*FORMIDIBOMB_TARGET_CFG.pullDamping,z:desired.z-velocity.z*FORMIDIBOMB_TARGET_CFG.pullDamping},FORMIDIBOMB_TARGET_CFG.pullMaxImpulse);
   try{bomb.applyImpulse(impulse)}catch(error){reportCaughtError("storm_head/headController","pull Formidibomb toward locked head",error,{cooldownTicks:40,details:{headId:head.id,bombId:bomb.id}})}
 };
-const seatsFor=(phase:string):SeatSet=>phase==="phase5"||phase==="phase5_5"?HEAD_SEATS.hugeDestroyer:phase==="phase_devour"?HEAD_SEATS.devour:isSeveredPhase(phase)?HEAD_SEATS.severed:HEAD_SEATS.destroyer;
+const seatsFor=(phase:string):SeatSet=>phase==="commanded"?HEAD_SEATS.commanded:phase==="phase5"||phase==="phase5_5"?HEAD_SEATS.hugeDestroyer:phase==="phase_devour"?HEAD_SEATS.devour:isSeveredPhase(phase)?HEAD_SEATS.severed:HEAD_SEATS.destroyer;
 const makeIdle=(id:string,tick:number):IdleState=>{const h=hash(id),a=(h&65535)/65535*Math.PI*2,b=((h>>>16)&65535)/65535*Math.PI*2,c=((h>>>8)&65535)/65535*Math.PI*2;return{pitch:HEAD_CFG.idlePitch,yaw:0,targetPitch:HEAD_CFG.idlePitch,targetYaw:0,nextLook:tick,a,b,c}};
 const makeHeadState=(head:Entity,target:Vector3,tick:number):HeadState=>{let rotation:Vector2={x:0,y:0};try{rotation=head.getRotation()}catch(error){reportCaughtError("storm_head/headController","rotation=head.getRotation() at source line 15",error);}return{entity:head,position:{...target},rotation,idle:makeIdle(head.id,tick),mode:"idle",lastSeen:tick}};
 
 const bindHeads=(heads:Entity[],storms:Entity[]):void=>{
-  const grouped:Record<StormGroup,Entity[]>={main:[],s_l:[],s_r:[]},byId=new Map<string,Entity>();
+  const grouped:Record<StormGroup,Entity[]>={main:[],s_l:[],s_r:[],commanded:[]},byId=new Map<string,Entity>();
   for(const storm of storms){const group=stormGroup(storm);if(!group)continue;grouped[group].push(storm);byId.set(storm.id,storm)}
   const live=new Set(heads.map(head=>head.id));
   for(const id of [...headBindings.keys()])if(!live.has(id)){headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);headAimTargets.delete(id);attackTargets.delete(id)}
   // Once acquired, a live head belongs to the same carrier until either entity disappears.
   // Rebinding based on distance made delayed head ticks jump between nearby Storm bodies.
-  for(const head of heads)try{if(!valid(head))continue;const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&valid(bound)&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(!valid(storm)||storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}catch(error){reportCaughtError("storm_head/headController","bind head to carrier",error,{cooldownTicks:40,details:{headId:head.id}})}
+  for(const head of heads)try{if(!valid(head))continue;if(isCommandedHead(head)||typeof head.getDynamicProperty(STORM_HEAD_OWNER)==="string"){const owner=isCommandedHead(head)?commandedHeadOwner(head):stormHeadOwner(head);if(owner)headBindings.set(head.id,owner.id);else headBindings.delete(head.id);continue}const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&valid(bound)&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(!valid(storm)||storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}catch(error){reportCaughtError("storm_head/headController","bind head to carrier",error,{cooldownTicks:40,details:{headId:head.id}})}
 };
 
 const carrierFor=(storm:Entity,anchor:Entity,side:boolean,tick:number):{rotation:Vector2;delta:Vector3}=>{
@@ -121,7 +122,7 @@ const updatePosition=(state:HeadState,target:Vector3,side:boolean):Vector3=>{con
 const seatForMode=(seat:readonly [number,number,number],mode:Exclude<HeadMode,"auto">):readonly [number,number,number]=>{const offset=HEAD_MODE_OFFSET[mode];return[seat[0]+offset[0],seat[1]+offset[1],seat[2]+offset[2]] as const};
 
 type AssignedSeat={head:Entity;seatIndex:number};
-const taggedSeat=(head:Entity):number|undefined=>hasTag(head,"bm1")?0:hasTag(head,"bm2")?1:hasTag(head,"bm3")?2:undefined;
+const taggedSeat=(head:Entity):number|undefined=>isCommandedHead(head)?COMMANDED_SLOTS.indexOf(commandedHeadSlot(head)!):typeof head.getDynamicProperty(STORM_HEAD_SLOT)==="string"?COMMANDED_SLOTS.indexOf(head.getDynamicProperty(STORM_HEAD_SLOT) as "center"|"left"|"right"):hasTag(head,"bm1")?0:hasTag(head,"bm2")?1:hasTag(head,"bm3")?2:undefined;
 const stableSeats=(storm:Entity,anchor:Entity,rotation:Vector2,ids:string[],headsById:Map<string,Entity>,seats:SeatSet):AssignedSeat[]=>{
   const limit=Math.min(HEAD_CFG.maxHeads,seats.length),free=new Set<number>();for(let i=0;i<limit;i++)free.add(i);
   const assigned:AssignedSeat[]=[],pending:Entity[]=[],heads:Entity[]=[];
@@ -166,5 +167,3 @@ export const tickHeadController=():number=>{
   }catch(error){reportCaughtError("storm_head/headController","update storm head carrier",error,{cooldownTicks:40,details:{stormId:storm.id}})}
   return heads.length;
 };
-
-try{world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity.typeId!=="minecraft:ender_dragon")return;try{if(entity.getComponent("minecraft:skin_id")?.value===10)entity.nameTag="Wither Storm Head"}catch(error){reportCaughtError("storm_head/headController","if(entity.getComponent(\"minecraft:skin_id\")?.value===10)entity.nameTag=\"Wither Storm Head\" at source line 90",error);}})}catch(error){reportCaughtError("storm_head/headController","world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity.typeId!==\"minecraft:ender_dragon\")return;try{if(entity.getComponent(\"minecraf at source line 90",error);}
