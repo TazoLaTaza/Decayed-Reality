@@ -1,3 +1,4 @@
+import { transferReviveLayout } from "./systems/reviveLayout.js";
 import { system } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
@@ -28,8 +29,10 @@ const respawnStorm=(entity:Entity):Entity=>{
   const markVariant=entity.getComponent("minecraft:mark_variant")?.value??0;
   const replacement=dimension.spawnEntity("minecraft:ender_dragon",location);
   try{
-    const eventId=skinId===1?"wither_storm_entity_respawn":skinId===2?"play_dead":"devour_phase1";
+    const eventId=skinId===1?"wither_storm_entity_respawn":skinId===2?"play_dead":"devour_phase1_no_commands";
     replacement.triggerEvent(`decayed:${eventId}`);
+    replacement.setRotation(entity.getRotation());
+    for(const tag of ["splitted","big"])if(entity.hasTag(tag))replacement.addTag(tag);
     if(variant!==1&&variant<13)replacement.triggerEvent(`decayed:phase${(variant-1)/10+4+(variant>6?0.4:0)}`);
     if(variant>16)replacement.triggerEvent(`decayed:respawn_devour_phase${variant-15}`);
     replacement.triggerEvent(`devour:debris_vortex_level${markVariant}`);
@@ -39,6 +42,7 @@ const respawnStorm=(entity:Entity):Entity=>{
       if(typeof scaleY==="number")replacement.setProperty("decayed:proc_scale_y",scaleY);
       if(typeof scaleZ==="number")replacement.setProperty("decayed:proc_scale_z",scaleZ);
     }
+    transferReviveLayout(entity,replacement);
   }catch(error){try{if(valid(replacement))replacement.remove()}catch(cleanupError){reportCaughtError("respawn","rollback incomplete replacement storm",cleanupError,{level:"error"})}throw error}
   // Only destroy the original after its replacement is completely configured.
   if(valid(entity)){try{entity.kill()}finally{if(valid(entity))entity.remove()}}
@@ -47,10 +51,8 @@ const respawnStorm=(entity:Entity):Entity=>{
 
 const repairOnce=async({player,dimension,shouldRespawn}:RepairRequest):Promise<void>=>{
   if(!valid(player))return;
-  const severed=dimension.getEntities({type:"minecraft:ender_dragon",families:["wither_storm_body"]}).filter(entity=>[14,15].includes(entity.getComponent("minecraft:variant")?.value??0));
   const storms=dimension.getEntities({type:"minecraft:ender_dragon",families:["main_wither_storm"]});
   if(storms.length===0)return;
-  for(const entity of severed)if(valid(entity)){try{entity.kill()}finally{if(valid(entity))entity.remove()}}
   for(let index=0;index<storms.length;index++){
     const original=storms[index];if(!valid(original)||!valid(player))continue;
     const cameraLocation=original.location;

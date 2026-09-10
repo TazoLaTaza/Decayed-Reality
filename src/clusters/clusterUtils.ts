@@ -32,11 +32,14 @@ export const isActiveMainStorm=(entity:Entity|undefined|null):boolean=>{
 
 export const normalizeCommandedStage=(mark:number):number=>mark>=101&&mark<=104?10:mark;
 
-export const isActiveCommandedStorm=(entity:Entity|undefined|null):boolean=>{
+export const isPassiveCommandedStorm=(entity:Entity|undefined|null):boolean=>{
   if(!validEntity(entity)||entity.typeId!=="decayed:commanded_wither"||health(entity)<=1)return false;
   try{if(entity.hasComponent("minecraft:explode"))return false}catch(error){reportCaughtError("clusters/clusterUtils","if(entity.hasComponent(\"minecraft:explode\"))return false at source line 36",error);}
-  return normalizeCommandedStage(getComponentValue(entity,"minecraft:mark_variant"))>10;
+  const stage=normalizeCommandedStage(getComponentValue(entity,"minecraft:mark_variant"));
+  return stage>=1&&stage<40;
 };
+
+export const isActiveCommandedStorm=(entity:Entity|undefined|null):boolean=>isPassiveCommandedStorm(entity)&&normalizeCommandedStage(getComponentValue(entity!,"minecraft:mark_variant"))>10;
 
 const ignoredTerrain=new Set([
   "minecraft:air","minecraft:cave_air","minecraft:void_air",

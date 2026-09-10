@@ -1,6 +1,6 @@
 import { state, withState } from "./blockState.js";
 import { Direction, GameMode, system, world } from "@minecraft/server";
-import type { Block, BlockCustomComponent } from "@minecraft/server";
+import type { Block, BlockCustomComponent, Dimension, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { scheduleInterval, scheduleNextTick } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -73,9 +73,31 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry:r})=>{
 export const corruptionMap:Readonly<Record<string,string>>={
   "minecraft:stone":"decayed:tainted_stone","minecraft:cobblestone":"decayed:tainted_cobblestone","minecraft:dirt":"decayed:tainted_dirt","minecraft:sand":"decayed:tainted_sand","minecraft:oak_planks":"decayed:tainted_planks","minecraft:glass":"decayed:tainted_glass","minecraft:sandstone":"decayed:tainted_sandstone"
 };
+
+type CorruptionJob={dimension:Dimension;center:Vector3;radius:number;cursor:number};
+const corruptionJobs:CorruptionJob[]=[];
+export const corruptTerrainBlock=(block:Block):boolean=>{
+  if(!world.gameRules.mobGriefing)return false;
+  const target=corruptionMap[block.typeId];if(!target)return false;block.setType(target);return true;
+};
+export const queueTerrainCorruption=(dimension:Dimension,location:Vector3,radius=3):boolean=>{
+  if(!world.gameRules.mobGriefing||corruptionJobs.length>=8||!Number.isInteger(radius)||radius<0||radius>8)return false;
+  if(![location.x,location.y,location.z].every(Number.isFinite))return false;
+  corruptionJobs.push({dimension,center:{x:Math.floor(location.x),y:Math.floor(location.y),z:Math.floor(location.z)},radius,cursor:0});return true;
+};
+const processCorruptionJobs=(budget:number):number=>{
+  while(budget>0&&corruptionJobs.length){
+    const job=corruptionJobs.shift()!,width=job.radius*2+1,index=job.cursor++,x=index%width-job.radius,y=Math.floor(index/width)%width-job.radius,z=Math.floor(index/(width*width))-job.radius;
+    budget--;
+    const pos={x:job.center.x+x,y:job.center.y+y,z:job.center.z+z};
+    if(x*x+y*y+z*z<=job.radius*job.radius&&pos.y>=job.dimension.heightRange.min&&pos.y<job.dimension.heightRange.max&&job.dimension.isChunkLoaded(pos))try{const block=job.dimension.getBlock(pos);if(block)corruptTerrainBlock(block)}catch(error){reportCaughtError("content/tainted","process requested terrain corruption",error)}
+    if(job.cursor<width**3)corruptionJobs.push(job);
+  }
+  return budget;
+};
 scheduleInterval("content/tainted/corruption","background",()=>{
   if(!world.gameRules.mobGriefing)return;
-  let budget=8;
+  let budget=8;if(corruptionJobs.length)budget-=4-processCorruptionJobs(4);
   for(const storm of cache.mainStormDragons){
     if(!budget||!storm.isValid||!storm.hasTag("decayed:tainted_corruption"))continue;
     const state=storm.getProperty("decayed:storm_cycles");if(state!=="destroyer"&&state!=="devour")continue;
@@ -83,7 +105,8 @@ scheduleInterval("content/tainted/corruption","background",()=>{
     for(let i=0;i<2&&budget>0;i++,budget--)try{
       const pos={x:Math.floor(storm.location.x)+Math.floor(Math.random()*17)-8,y:Math.floor(storm.location.y)-Math.floor(Math.random()*9),z:Math.floor(storm.location.z)+Math.floor(Math.random()*17)-8};
       const block=storm.dimension.getBlock(pos);if(!block)continue;
-      const target=corruptionMap[block.typeId];if(target)block.setType(target);
+      corruptTerrainBlock(block);
     }catch(error){reportCaughtError("content/tainted","convert loaded terrain",error)}
   }
+  processCorruptionJobs(budget);
 },20);

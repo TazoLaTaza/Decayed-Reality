@@ -266,13 +266,11 @@
 					"/camerashake add @a 1 1 positional"
 				],
 				"37.0": [
-					"/event entity @s decayed:play_dead_revive",
+					"/scriptevent decayed:revive_capture",
 					"/scriptevent decayed:play_dead_revive_cleanup",
 					"/structure load mystructure:fake_death_structure_air ~-12 ~-15 ~-29 180_degrees",
 					"/summon decayed:shockwave",
-					"/camerashake add @a 0.5 1 positional",
-					"/event entity @e[name=dead_sl] decayed:play_dead_revive",
-					"/event entity @e[name=dead_sr] decayed:play_dead_revive"
+					"/camerashake add @a 0.5 1 positional"
 				],
 				"38.5": [
 					"/camerashake add @a 0.2 1 positional"
@@ -284,9 +282,8 @@
 					"/camera @a[r=255] fade time 0.1 0.7 0.2 color 255 255 255"
 				],
 				"60.72": [
-					"/execute as @e[name=dead_sl] run event entity @s decayed:vanish",
-					"/execute as @e[name=dead_sr] run event entity @s decayed:vanish",
-					"/event entity @s decayed:devour_phase1"
+					"/scriptevent decayed:revive_complete",
+          "/playsound ambience.storm_rise2 @a"
 				]
 			},
 			"animation_length": 70,

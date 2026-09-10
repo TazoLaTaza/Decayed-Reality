@@ -4,6 +4,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { system, CustomCommandParamType } from "@minecraft/server";
 import { ANY, NS } from "./common.js";
 import { fail, ok, reply, sourcePlayer } from "../systems/commandHelpers.js";
+import corruptionCommands from "./corruptionCommands.js";
 import stormCommands from "./stormCommands.js";
 import stormAICommands from "./stormAICommands.js";
 import stormHuntCommands from "./stormHuntCommands.js";
@@ -13,6 +14,7 @@ import debugCommands from "./debugCommands.js";
 import configCommands from "./configCommands.js";
 
 const GROUPS = [
+  corruptionCommands,
   stormCommands,
   stormAICommands,
   stormHuntCommands,

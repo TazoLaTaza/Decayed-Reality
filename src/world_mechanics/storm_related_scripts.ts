@@ -18,7 +18,7 @@ const IGNORED_BITE_TARGET_TYPES=new Set(["decayed:cluster"]);
 const inAura=new Map<string,AuraState>();
 
 const BITE_PREFIX="world_mechanics.bite.";
-const BITE_DEFAULTS:Readonly<BiteConfig>={enabled:true,radius:6,scanInterval:10,damage:7,damageDelay:4,damageInterval:24,stopDelay:5};
+const BITE_DEFAULTS:Readonly<BiteConfig>={enabled:true,radius:8,scanInterval:10,damage:7,damageDelay:4,damageInterval:24,stopDelay:5};
 let biteConfig:BiteConfig={...BITE_DEFAULTS};
 const biteState=new Map<string,BiteState>();
 

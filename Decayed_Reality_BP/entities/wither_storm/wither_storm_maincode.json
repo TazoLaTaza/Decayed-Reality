@@ -2291,7 +2291,9 @@
             "decayed:wither_storm_entity",
             "decayed:storm_gravity_on",
             "decayed:play_dead_severed_right",
-            "decayed:storm_birth"
+            "decayed:storm_birth",
+            "decayed:play_dead_revive",
+            "decayed:play_dead_revive_awaken"
           ]
         },
         "set_property": {
@@ -2337,7 +2339,9 @@
             "decayed:wither_storm_entity",
             "decayed:storm_gravity_on",
             "decayed:play_dead_severed_left",
-            "decayed:storm_birth"
+            "decayed:storm_birth",
+            "decayed:play_dead_revive",
+            "decayed:play_dead_revive_awaken"
           ]
         },
         "set_property": {

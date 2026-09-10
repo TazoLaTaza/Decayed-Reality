@@ -65,7 +65,7 @@ export const claimBlockForEntity=(entity:Entity,block:Block):boolean=>{
 };
 
 export const createClusterFromBlock=(block:Block,location:Vector3={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5}):Entity|undefined=>{
-  if(!block?.isValid)return undefined;
+  if(!block?.isValid||block.isAir||block.isLiquid)return undefined;
   let entity:Entity;
   try{entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location)}catch(error){reportCaughtError("clusters/displayEntity","entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location) at source line 68",error);return undefined}
   return claimBlockForEntity(entity,block)?entity:undefined;

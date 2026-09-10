@@ -13,10 +13,11 @@ export const cureSickness=(player:Player):void=>{
   player.setDynamicProperty(AGE);player.setDynamicProperty(DOSE);player.setDynamicProperty(IMMUNE,world.getAbsoluteTime()+1200);
   if(hud.delete(player.id)&&!player.getDynamicProperty("decayed:phaseometer_active"))player.onScreenDisplay.setActionBar("");
 };
-export const exposeSickness=(player:Player,amount:number):void=>{
-  if(!["Survival","Adventure"].includes(player.getGameMode())||number(player,IMMUNE)>world.getAbsoluteTime()||player.getDynamicProperty(AGE)!==undefined)return;
+export const exposeSickness=(player:Player,amount:number):boolean=>{
+  if(!["Survival","Adventure"].includes(player.getGameMode())||number(player,IMMUNE)>world.getAbsoluteTime()||player.getDynamicProperty(AGE)!==undefined)return false;
   const dose=Math.min(SICKNESS_EXPOSURE,number(player,DOSE)+amount);player.setDynamicProperty(DOSE,dose);
   if(dose>=SICKNESS_EXPOSURE){player.setDynamicProperty(AGE,0);player.sendMessage({translate:"decayed.sickness.infected"});player.playSound("mob.zombie.say",{pitch:0.6,volume:0.5})}
+  return true;
 };
 const tickPlayer=(player:Player):void=>{
   const elapsed=Math.min(100,Math.max(0,system.currentTick-(last.get(player.id)??system.currentTick)));last.set(player.id,system.currentTick);

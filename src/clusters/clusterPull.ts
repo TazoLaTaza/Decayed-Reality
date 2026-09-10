@@ -17,7 +17,7 @@ import {
   clamp,
   getComponentValue,
   hashAngle,
-  isActiveCommandedStorm,
+  isPassiveCommandedStorm,
   isActiveMainStorm,
   isSolidBlock,
   lerp,
@@ -110,7 +110,7 @@ const bodySources = (): SourceData[] => {
         progress,
         intensity,
       });
-    else if (isActiveCommandedStorm(entity))
+    else if (isPassiveCommandedStorm(entity))
       out.push({
         entity,
         id: entity.id,

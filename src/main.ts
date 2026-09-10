@@ -86,3 +86,5 @@ world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
 
 import "./content/index.js";
 import "./biology/index.js";
+
+import "./systems/reviveLayout.js";

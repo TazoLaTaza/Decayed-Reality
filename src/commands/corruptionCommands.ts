@@ -1,0 +1,28 @@
+import { Player } from "@minecraft/server";
+import type { Vector3 } from "@minecraft/server";
+import { ADMIN,commandGroup,intParam,locParam,playerParam } from "./common.js";
+import { normalizeMany,resolveCommandOrigin } from "../systems/commandHelpers.js";
+import { exposeSickness,cureSickness } from "../biology/sickness.js";
+import { SICKNESS_EXPOSURE } from "../biology/rules.js";
+import { queueTerrainCorruption } from "../content/tainted.js";
+export default commandGroup({
+  group:"corruption",description:"Trigger existing sickness and budgeted terrain corruption",permissionLevel:ADMIN,defaultAction:"both",
+  parameters:[playerParam("players",true),locParam("location",true),intParam("radius",true),intParam("exposure",true)],
+  commands:Object.fromEntries(["sickness","terrain","both","cure"].map(action=>[action,{run:ctx=>{
+    const origin=resolveCommandOrigin(ctx.origin),players=normalizeMany(ctx.args.players).filter((e):e is Player=>e instanceof Player);
+    if(ctx.args.players===undefined&&origin?.entity instanceof Player)players.push(origin.entity);
+    if(players.length>16)throw new Error("Select at most 16 players.");
+    const radius=Number(ctx.args.radius??3),exposure=Number(ctx.args.exposure??SICKNESS_EXPOSURE);
+    if(!Number.isInteger(radius)||radius<0||radius>8)throw new Error("Radius must be an integer from 0 to 8.");
+    if(!Number.isInteger(exposure)||exposure<1||exposure>SICKNESS_EXPOSURE)throw new Error("Exposure must be an integer from 1 to "+SICKNESS_EXPOSURE+".");
+    if(action!=="terrain"&&!players.length)throw new Error("Select a player for sickness or cure.");
+    const dimension=ctx.args.location?origin?.dimension:(players[0]?.dimension??origin?.dimension),location=(ctx.args.location as Vector3|undefined)??players[0]?.location??origin?.location;
+    if(action==="terrain"||action==="both"){
+      if(!dimension||!location)throw new Error("Terrain corruption needs a world location.");
+      if(!queueTerrainCorruption(dimension,location,radius))throw new Error("Corruption was not queued: mobGriefing is disabled or the queue is full.");
+    }
+    let affected=0;
+    for(const player of players)if(action==="cure"){cureSickness(player);affected++}else if(action==="sickness"||action==="both"){if(exposeSickness(player,exposure))affected++}
+    return action==="terrain"?"Terrain corruption queued under the existing shared budget.":action==="cure"?"Cured "+affected+" player(s).":(action==="both"?"Terrain corruption queued. ":"")+"Applied sickness exposure to "+affected+" player(s); game-mode and cure immunity rules are respected.";
+  }}]))
+});
