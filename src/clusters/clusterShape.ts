@@ -8,8 +8,9 @@ export type ClusterShapeOffset={x:number;y:number;z:number;d2:number};
 type ShapeProfile={axisX:number;axisY:number;axisZ:number;biasX:number;biasZ:number;surfaceBias:number;compactness:number};
 
 const CARDINALS:Vector3[]=[
-  {x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},
-  {x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}
+  {x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1},
+  {x:1,y:1,z:0},{x:1,y:-1,z:0},{x:-1,y:1,z:0},{x:-1,y:-1,z:0},{x:1,y:0,z:1},{x:1,y:0,z:-1},{x:-1,y:0,z:1},{x:-1,y:0,z:-1},
+  {x:0,y:1,z:1},{x:0,y:1,z:-1},{x:0,y:-1,z:1},{x:0,y:-1,z:-1},{x:1,y:1,z:1},{x:1,y:1,z:-1},{x:1,y:-1,z:1},{x:1,y:-1,z:-1},{x:-1,y:1,z:1},{x:-1,y:1,z:-1},{x:-1,y:-1,z:1},{x:-1,y:-1,z:-1}
 ];
 
 /** Creates a deterministic pseudo-random generator for one cluster job. */
@@ -56,13 +57,16 @@ const scoreCandidate=(dimension:Dimension,center:Vector3,candidate:ClusterShapeO
   const nx=(candidate.x-profile.biasX)/profile.axisX,ny=candidate.y/profile.axisY,nz=(candidate.z-profile.biasZ)/profile.axisZ;
   const ellipsoid=nx*nx+ny*ny+nz*nz;
   if(ellipsoid>1.12)return-Infinity;
-  const contacts=selectedContacts(candidate,selected),exposure=exposedFaces(dimension,center,candidate,accept);
+  const contacts=selectedContacts(candidate,selected),exposure=exposedFaces(dimension,center,candidate,accept),
+    axisCount=[candidate.x!==0?1:0,candidate.y!==0?1:0,candidate.z!==0?1:0].reduce((sum,axis)=>sum+axis,0),
+    linePenalty=axisCount===1?1.25:0,
+    spreadBonus=Math.hypot(candidate.x,candidate.z)>0&&Math.abs(candidate.y)<=Math.hypot(candidate.x,candidate.z)?0.25:0;
   const deepPenalty=candidate.y<0?Math.abs(candidate.y)*0.12:0;
   const depthReward=candidate.y<0?Math.abs(candidate.y)*0.22:0;
   const surfaceReward=candidate.y>=0?profile.surfaceBias*0.22:0;
   const compactReward=Math.max(0,contacts-1)*profile.compactness;
   const branchPenalty=contacts===1?0.55:0;
-  return random()*0.7+compactReward+surfaceReward+exposure*0.05+depthReward-branchPenalty-deepPenalty-ellipsoid*0.28;
+  return random()*0.7+compactReward+surfaceReward+exposure*0.05+depthReward+spreadBonus-branchPenalty-linePenalty-deepPenalty-ellipsoid*0.28;
 };
 
 /**

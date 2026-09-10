@@ -14,7 +14,7 @@ import { queueTerrainClusterImpact, selectTerrainCluster } from "../clusters/flo
 import { cache } from "../clusters/cache.js";
 import { constructionWeight, isTerrainClusterSourceBlock } from "../systems/constructionBlocks.js";
 import { BEAM_CFG, BEAM_VISUAL_CFG, GROUND_BEAM_CFG } from "./config.js";
-import { beamRadiusAt, captureBeamLock } from "./beamController.js";
+import { beamRadiusAt, relockGeneratedCluster } from "./beamController.js";
 import { clamp, closestRayT, dist, lerp, pointOnRay } from "./math.js";
 import { collectBeamSources, makeBeamSource } from "./source.js";
 import type { BeamSourceData } from "./source.js";
@@ -23,7 +23,7 @@ import { headStates } from "./state.js";
 
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
-type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number;expires:number};
+type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number;expires:number;active?:boolean};
 type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>;startedTick:number;construction:boolean};
 type BeamContact={block?:Block;point:Vector3;distance:number;tick:number;origin:Vector3;direction:Vector3};
 type BeamVisualState={distance:number;lastSynced:number};
@@ -80,17 +80,21 @@ const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constru
 
 const queueCapture=(cluster:Entity,source:Entity):void=>{
   const owner=terrainPhaseSource(source);if(owner.id!==source.id)cluster.setDynamicProperty("decayed:beam_body_owner",owner.id);
+  cluster.setDynamicProperty("decayed:beam_capture_until",system.currentTick+200);
   pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+1,attempts:0,expires:system.currentTick+200});
 };
 const tickPendingCaptures=():void=>{
+  const sources=collectBeamSources();
+  const finish=(id:string,pending:PendingCapture):void=>{if(valid(pending.cluster))pending.cluster.setDynamicProperty("decayed:beam_capture_until",undefined);pendingCaptures.delete(id)};
   let processed=0;const limit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CAPTURES_PER_TICK:Math.min(32,pendingCaptures.size);
   for(const [id,pending] of pendingCaptures){
     if(system.currentTick<pending.dueTick)continue;
     if(++processed>limit)break;
-    if(system.currentTick>=pending.expires||!valid(pending.cluster)||!valid(pending.source)){pendingCaptures.delete(id);continue}
+    if(system.currentTick>=pending.expires||!valid(pending.cluster)){finish(id,pending);continue}
     if(!isClusterPullable(pending.cluster)){pending.dueTick=system.currentTick+4;continue}
-    if(captureBeamLock(pending.cluster,pending.source)){pendingCaptures.delete(id);continue}
-    pending.attempts++;if(pending.attempts>=4)pendingCaptures.delete(id);else pending.dueTick=system.currentTick+4;
+    if(!pending.active){pending.active=true;pending.expires=system.currentTick+40;pending.cluster.setDynamicProperty("decayed:beam_capture_until",pending.expires)}
+    if(relockGeneratedCluster(pending.cluster,pending.source,sources)){finish(id,pending);continue}
+    pending.attempts++;if(pending.attempts>=5)finish(id,pending);else pending.dueTick=system.currentTick+8;
   }
 };
 

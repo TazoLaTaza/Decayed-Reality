@@ -539,12 +539,17 @@ applyImpulse(entity,{
       0,
       1,
     ),
-    laneAngle = hashAngle(entity.id + source.id),
-    lane = config.laneRadius * laneFade;
+    baseLaneAngle = hashAngle(entity.id + source.id),
+    spreadBias = Math.sin(
+      (position.x + position.z + source.location.x + source.location.z) * 0.31 +
+        source.progress * 8.6,
+    ),
+    laneAngle = baseLaneAngle + spreadBias * 1.3,
+    lane = config.laneRadius * (0.6 + laneFade * 0.9);
   const laneTarget = {
-    x: center.x + Math.cos(laneAngle) * lane,
-    y: center.y,
-    z: center.z + Math.sin(laneAngle) * lane,
+    x: center.x + Math.cos(laneAngle) * lane + spreadBias * 0.75,
+    y: center.y + Math.sin(baseLaneAngle + source.progress) * 0.5,
+    z: center.z + Math.sin(laneAngle) * lane + spreadBias * 0.75,
   };
   const rx = laneTarget.x - position.x,
     rz = laneTarget.z - position.z,
@@ -561,13 +566,13 @@ applyImpulse(entity,{
     else if(distance>innerBoundary){orbitWeight=.92;radialWeight=.82;speedScale=1.05}
     else{orbitWeight=.34;radialWeight=1.35;speedScale=1.35}
   }else if (distance > farBoundary) {
-    orbitWeight = 1;
-    radialWeight = 0.35;
-    speedScale = 0.7;
-  } else if (distance > innerBoundary) {
-    orbitWeight = 0.7;
-    radialWeight = 0.8;
+    orbitWeight = 0.55;
+    radialWeight = 0.85;
     speedScale = 1;
+  } else if (distance > innerBoundary) {
+    orbitWeight = 0.4;
+    radialWeight = 1.15;
+    speedScale = 1.2;
   } else {
     orbitWeight = 0.1;
     radialWeight = 1.1;
@@ -712,7 +717,7 @@ const collectLeaders = (limit:number): Entity[] => {
     const candidate=candidates[(start+scanned)%candidates.length];scanned++;
     if(!validEntity(candidate)||!isClusterPullable(candidate))continue;
     const leader=resolveClusterLeader(candidate);
-    if(!leader||seen.has(leader.id)||beamLocks.has(leader.id)||!isClusterPullable(leader))continue;
+    if(!leader||seen.has(leader.id)||beamLocks.has(leader.id)||!isClusterPullable(leader)||Number(leader.getDynamicProperty("decayed:beam_capture_until")??0)>system.currentTick)continue;
     seen.add(leader.id);leaders.push(leader);
   }
   leaderCursor=(start+scanned)%candidates.length;return leaders;

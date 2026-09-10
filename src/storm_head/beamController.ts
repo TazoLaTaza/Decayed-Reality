@@ -67,7 +67,7 @@ export const releaseBeamLocksForSource=(source:Entity):void=>{for(const [id,stat
 export const isBeamLocked=(entity:Entity):boolean=>beamLocks.has(entity.id);
 export const isBeamEscapeCooling=(entity:Entity):boolean=>(escapeCooldowns.get(entity.id)??0)>system.currentTick;
 
-export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direction?:Vector3,endPoint?:Vector3):boolean=>{
+export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direction?:Vector3,endPoint?:Vector3,clusterMargin:number=BEAM_CFG.clusterCaptureMargin):boolean=>{
   if(beamLocks.size>=512&&!beamLocks.has(entity.id))return false;
   if(!valid(entity)||!valid(source)||!canBeamTarget(source,entity)||isBeamEscapeCooling(entity))return false;
   const sourceData=makeBeamSource(source);if(!sourceData)return false;
@@ -75,13 +75,30 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   if(existing&&valid(existing.source)){if(existing.source.id===source.id)existing.lastHitTick=system.currentTick;return existing.source.id===source.id}
   if(existing)releaseLock(entity.id);
   const o=origin??sourceData.origin,d=normalize(direction??sourceData.direction),point=endPoint??targetPoint(entity),location={...entity.location},lockPoint=entity.typeId==="decayed:cluster"?location:point,rawT=closestRayT(lockPoint,o,d);
-  if(entity.typeId==="decayed:cluster"&&!insideBeam(sourceData,entity,1,BEAM_CFG.clusterCaptureMargin).inside)return false;
+  if(entity.typeId==="decayed:cluster"&&!insideBeam(sourceData,entity,1,Math.min(6,Math.max(0,clusterMargin))).inside)return false;
   const t=clamp(rawT,0,sourceData.length);
   const state:BeamLock={entity,source,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
   beamLocks.set(entity.id,state);if(entity.typeId==="decayed:cluster")entity.setDynamicProperty("decayed:beam_body_owner",state.ownerId);setLockMetadata(entity,source,true);
   if(entity instanceof Player&&isSurvival(entity)){showBeamOverlay(entity);try{entity.playSound("mob.wither_storm.tractor_beam.activate",{volume:.7})}catch(error){reportCaughtError("storm_head/beamController","play capture feedback",error)}}
   if(entity.typeId==="decayed:cluster")try{setClusterPullOwner(entity,"beam",source.id)}catch(error){reportCaughtError("storm_head/beamController","setClusterPullOwner(entity,\"beam\",source.id) at source line 61",error);}
   return true;
+};
+
+export const relockGeneratedCluster=(entity:Entity,original:Entity,sources:BeamSourceData[]):boolean=>{
+  const existing=beamLocks.get(entity.id);
+  if(existing&&valid(existing.source)&&makeBeamSource(existing.source))return true;
+  if(existing)releaseLock(entity.id);
+  const saved=entity.getDynamicProperty("decayed:beam_body_owner"),owner=typeof saved==="string"?saved:valid(original)?bodyForBeam(original)?.id:undefined;
+  const compatible=(source:BeamSourceData):boolean=>source.entity.dimension.id===entity.dimension.id&&(!owner||bodyForBeam(source.entity)?.id===owner);
+  const originalSource=valid(original)?makeBeamSource(original):undefined;
+  if(originalSource&&compatible(originalSource)&&captureBeamLock(entity,original,undefined,undefined,undefined,6))return true;
+  let best:BeamSourceData|undefined,distance=Infinity;
+  for(const source of sources.slice(0,32)){
+    if(source.entity.id===original.id||!compatible(source)||!insideBeam(source,entity,1,6).inside)continue;
+    const t=clamp(closestRayT(entity.location,source.origin,source.direction),0,source.length),gap=Math.max(0,dist(entity.location,pointOnRay(source.origin,source.direction,t))-beamRadiusAt(source,t));
+    if(gap<distance){best=source;distance=gap}
+  }
+  return !!best&&captureBeamLock(entity,best.entity,undefined,undefined,undefined,6);
 };
 
 const playerOverride=(player:Player):boolean=>{
