@@ -46,7 +46,7 @@ export const isBeamSource=(e:Entity):boolean=>{
   if(e.typeId==="decayed:storm_head"){
     if(hasComponent(e,"minecraft:is_sheared"))return false;
     if(e.hasTag("disabled_beam"))return false;
-    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,true))return false;
+    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,false))return false;
     if(!getBoolProperty(e,`${MOD_ID}:has_target`,true))return false;
     return true;
   }
@@ -55,15 +55,11 @@ export const isBeamSource=(e:Entity):boolean=>{
     if(!isSkin10Dragon(e))return false;
     if(hasComponent(e,"minecraft:is_sheared"))return false;
     if(e.hasTag("disabled_beam"))return false;
-    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,true))return false;
+    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,false))return false;
     return true;
   }
 
-  if(e.typeId==="decayed:commanded_wither"){
-    if(e.hasTag("disabled_beam"))return false;
-    if(!getBoolProperty(e,STORM_HEAD_BEAM_PROPERTY,true))return false;
-    return true;
-  }
+  if(e.typeId==="decayed:commanded_wither")return false;
 
   return false;
 };

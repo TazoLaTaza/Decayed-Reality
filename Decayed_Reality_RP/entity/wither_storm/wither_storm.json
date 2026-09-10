@@ -115,11 +115,11 @@
         ],
 
         "pre_animation": [
-          "v.proc = q.property('decayed:proc_active');",
+          "v.proc = (q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0);",
 
-          "v.x = q.property('decayed:proc_scale_x') * v.proc;",
-          "v.y = q.property('decayed:proc_scale_y') * v.proc;",
-          "v.z = q.property('decayed:proc_scale_z') * v.proc;",
+          "v.x = (q.has_property('decayed:proc_scale_x') ? q.property('decayed:proc_scale_x') : 0) * v.proc;",
+          "v.y = (q.has_property('decayed:proc_scale_y') ? q.property('decayed:proc_scale_y') : 0) * v.proc;",
+          "v.z = (q.has_property('decayed:proc_scale_z') ? q.property('decayed:proc_scale_z') : 0) * v.proc;",
 
           "v.tx = 1.0 + v.x * 0.1;",
           "v.ty = 1.0 + v.y * 0.1;",
@@ -137,9 +137,9 @@
           "v.sy3 = v.proc ? v.ty : v.sy3;",
           "v.sz3 = v.proc ? v.tz : v.sz3;",
 
-          "variable.tractor_beam = query.property('decayed:has_beam') == 1;",
+          "variable.tractor_beam = (query.has_property('decayed:has_beam') ? query.property('decayed:has_beam') : 0) == 1;",
 
-          "variable.tentacle_mode = query.property('decayed:tentacle_attack');",
+          "variable.tentacle_mode = (query.has_property('decayed:tentacle_attack') ? query.property('decayed:tentacle_attack') : 0);",
           "variable.flap_time = query.wing_flap_position * 360.0;",
           "variable.base_rotation = Math.sin(variable.flap_time - 57.3) + 57.3;",
           "variable.rotation_factor = (variable.base_rotation * variable.base_rotation + variable.base_rotation * 114.6) * 2.87;",
@@ -344,7 +344,7 @@
             "c_wither_storm_phases": "query.skin_id>=1"
           },
           {
-            "c_wither_storm_main_devour": "query.property('decayed:storm_phases')=='phase_devour'"
+            "c_wither_storm_main_devour": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'"
           },
           {
             "c_wither_storm_debris": "query.skin_id>=1"
@@ -359,10 +359,10 @@
             "c_wither_storm_play_dead_severed_right": "query.skin_id==2&&query.variant==15"
           },
           {
-            "c_wither_storm_severed_left": "query.property('decayed:storm_phases')=='severed_left'"
+            "c_wither_storm_severed_left": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='severed_left'"
           },
           {
-            "c_wither_storm_severed_right": "query.property('decayed:storm_phases')=='severed_right'"
+            "c_wither_storm_severed_right": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='severed_right'"
           },
           {
             "death": "query.death_ticks>1 && query.skin_id<=3"
@@ -419,7 +419,7 @@
             "c_wither_storm_damage_states": "query.skin_id>=1"
           },
           {
-            "phase_procedural_idle": "q.property('decayed:proc_active')"
+            "phase_procedural_idle": "(q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0)"
           },
 
           {
@@ -691,7 +691,7 @@
           "controller.render.wither_storm_phase5.5": "query.variant>=12&&query.skin_id==1"
         },
         {
-          "controller.render.wither_storm_phase_procedural": "q.property('decayed:proc_active') && ( query.variant==12 || query.variant==22 )"
+          "controller.render.wither_storm_phase_procedural": "(q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0) && ( query.variant==12 || query.variant==22 )"
         },
         {
           "controller.render.wither_storm_devour_phases": "query.variant>=16&&query.skin_id==3"

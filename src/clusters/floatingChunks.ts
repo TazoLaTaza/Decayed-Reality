@@ -1,3 +1,4 @@
+import { clusterPhaseProgress } from "./phaseProgress.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -79,19 +80,24 @@ const terrainProgress=(source:Entity):number=>{
   const skin=getComponentValue(source,"minecraft:skin_id",1),phase=getComponentValue(source,"minecraft:variant",1);
   return skin===3?clamp((phase-16)/6,0,1):clamp((phase-1)/11,0,1);
 };
-export const terrainSupportCount=(block:Block):number=>{
-  if(!isTerrainGroundBlock(block.typeId))return 0;let support=0;
+const terrainSupport=(block:Block):{support:number;flat:boolean}=>{
+  if(!isTerrainGroundBlock(block.typeId))return{support:0,flat:false};let support=0,exposed=0;
   const r=TERRAIN_CLUSTER_CONFIG.supportRadius;
-  for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++)if(x*x+z*z<=r*r){const sample=terrainAt(block.dimension,block.x+x,block.y,block.z+z);if(sample&&isTerrainGroundBlock(sample.typeId))support++}
-  return support;
+  for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++)if(x*x+z*z<=r*r){const sample=terrainAt(block.dimension,block.x+x,block.y,block.z+z);if(sample&&isTerrainGroundBlock(sample.typeId)){support++;const above=terrainAt(block.dimension,sample.x,sample.y+1,sample.z);if(above&&isReplaceableBlock(above))exposed++}}
+  return{support,flat:support>=12&&exposed>=12};
 };
-export const selectTerrainClusterShape=(source:Entity,block:Block):number=>selectTerrainClusterVariant(block.typeId,terrainProgress(source),terrainSupportCount(block),terrainSeed(source,block));
+export const terrainSupportCount=(block:Block):number=>terrainSupport(block).support;
+export const selectTerrainClusterShape=(source:Entity,block:Block):number=>{
+  const sample=terrainSupport(block),progress=terrainProgress(source),seed=terrainSeed(source,block);
+  if(sample.flat&&progress>=TERRAIN_CLUSTER_CONFIG.mediumProgressMin&&((seed>>>0)%10)<6)return 14;
+  return selectTerrainClusterVariant(block.typeId,progress,sample.support,seed);
+};
 
 /** Queues one variant-shaped terrain bite for a live terrain cluster. */
 export const queueTerrainClusterImpact=(cluster:Entity,center:Vector3,variant:number,sourceType=""):boolean=>{
   if(!validEntity(cluster)||terrainImpacts.length>=TERRAIN_CLUSTER_CONFIG.destructionQueueLimit)return false;
   const seed=((Math.floor(center.x)*73856093)^(Math.floor(center.y)*19349663)^(Math.floor(center.z)*83492791)^cluster.id.length*2654435761)|0,spec=terrainClusterImpactSpec(variant);
-  const offsets=createTerrainImpactShape(spec.radius,variant,seed,spec.maxBlocks);
+  const offsets=createTerrainImpactShape(spec.radius,variant,seed,spec.maxBlocks,cluster.getRotation().y);
   terrainImpacts.push({cluster,dimension:cluster.dimension,center:{x:Math.floor(center.x),y:Math.floor(center.y),z:Math.floor(center.z)},offsets,index:0,removed:0,maxBlocks:spec.maxBlocks,allowTreeBlocks:spec.size==="small"&&isTerrainTreeBlock(sourceType)});
   return true;
 };
@@ -368,7 +374,7 @@ const scheduleWaves=():void=>{
   for(const source of sources){
     activeIds.add(source.id);
     if(!nearSurface(source))continue;
-    const spec:WaveSpec=SPAWN_CONFIG.body;
+    const progress=clusterPhaseProgress(source),spec:WaveSpec={...SPAWN_CONFIG.body,interval:Math.round(60-40*progress),intervalVariance:5};
     let next=nextWaveTick.get(source.id);
     if(next===undefined){nextWaveTick.set(source.id,tick+randomWaveInterval(spec));continue}
     if(tick<next)continue;

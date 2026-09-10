@@ -213,9 +213,9 @@ export const getClusterMembers=(entity:Entity):ClusterMember[]=>{
 /** Marks one rigid leader as the visual/mechanical terrain-cluster subtype. */
 export const markTerrainCluster=(entity:Entity,variant:number,sourceType:string):Entity|undefined=>{
   const leader=resolveClusterLeader(entity);if(!leader)return undefined;
-  const visualVariant=Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant))),visual=terrainClusterVisual(sourceType);
+  const visualVariant=variant===14?14:Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant))),visual=terrainClusterVisual(sourceType);
   setTag(leader,CLUSTER_TAGS.terrain,true);
-  for(let index=0;index<TERRAIN_CLUSTER_CONFIG.variants;index++)setTag(leader,`terrain_cluster_variant_${index}`,index===visualVariant);
+  for(let index=0;index<=14;index++)setTag(leader,`terrain_cluster_variant_${index}`,index===visualVariant);
   setDynamic(leader,CLUSTER_DYNAMIC.terrainVariant,visualVariant);
   try{
     leader.setProperty(CLUSTER_PROPERTIES.terrain,true);

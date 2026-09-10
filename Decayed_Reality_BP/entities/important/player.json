@@ -324,12 +324,12 @@
         "jump": 0.05,
         "attack": 0.1,
         "damage": 0.1,
-        "heal": 6.0,
-        "lunge": 4.0,
+        "heal": 6,
+        "lunge": 4,
         "sprint_jump": 0.2,
         "mine": 0.005,
         "swim": 0.01,
-        "walk": 0.0
+        "walk": 0
       },
       "minecraft:experience_reward": {
         "on_death": {
@@ -385,7 +385,9 @@
         "value": 5
       },
       "minecraft:rideable": {
-        "family_types": ["parrot_tame"],
+        "family_types": [
+          "parrot_tame"
+        ],
         "pull_in_entities": true,
         "seat_count": 2,
         "seats": [
@@ -393,18 +395,44 @@
             "lock_rider_rotation": 0,
             "min_rider_count": 0,
             "max_rider_count": 0,
-            "position": [0.4, -0.2, -0.1]
+            "position": [
+              0.4,
+              -0.2,
+              -0.1
+            ]
           },
           {
             "lock_rider_rotation": 0,
             "min_rider_count": 1,
             "max_rider_count": 2,
-            "position": [-0.4, -0.2, -0.1]
+            "position": [
+              -0.4,
+              -0.2,
+              -0.1
+            ]
           }
         ]
       },
       "minecraft:type_family": {
-        "family": ["wither_storm_darken", "player"]
+        "family": [
+          "wither_storm_darken",
+          "player"
+        ]
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no",
+            "on_damage": {
+              "filters": {
+                "test": "has_tag",
+                "subject": "self",
+                "value": "decayed:bounce_no_fall_damage"
+              }
+            }
+          }
+        ]
       }
     },
     "events": {

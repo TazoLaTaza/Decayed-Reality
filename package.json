@@ -13,7 +13,8 @@
     "build": "npm run typecheck && npm run audit && node scripts/clean-generated.mjs && esbuild src/main.ts --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
     "typecheck": "tsc --noEmit",
     "watch": "esbuild src/main.ts --bundle --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --watch",
-    "test:storm-behavior": "node --experimental-strip-types scripts/storm-behavior-regression-tests.ts"
+    "test:storm-behavior": "node --experimental-strip-types scripts/storm-behavior-regression-tests.ts",
+    "test:stabilization": "node --experimental-strip-types scripts/storm-stabilization-tests.ts"
   },
   "keywords": [],
   "author": "",

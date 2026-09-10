@@ -3,6 +3,8 @@ import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache.js";
+import { headBindings } from "../storm_head/state.js";
+import { clusterPhaseProgress } from "./phaseProgress.js";
 import { beamLocks } from "../storm_head/state.js";
 import {
   CLUSTER_DYNAMIC,
@@ -86,19 +88,7 @@ const velocityOf = (entity: Entity): Vector3 => {
 };
 
 /** Converts current storm growth into a stable 0..1 intensity value. */
-const stormProgress = (entity: Entity): number => {
-  if (isActiveMainStorm(entity)) {
-    const skin = getComponentValue(entity, "minecraft:skin_id"),
-      variant = getComponentValue(entity, "minecraft:variant");
-    return skin === 3
-      ? 0.78 + clamp((variant - 16) / 6, 0, 1) * 0.22
-      : clamp((variant - 1) / 11, 0, 1) * 0.78;
-  }
-  const stage = normalizeCommandedStage(
-    getComponentValue(entity, "minecraft:mark_variant"),
-  );
-  return clamp((stage - 11) / 29, 0, 1);
-};
+const stormProgress=clusterPhaseProgress;
 
 /** Builds active body-vortex sources only. Heads and tractor beams are deliberately excluded. */
 const bodySources = (): SourceData[] => {
@@ -116,7 +106,7 @@ const bodySources = (): SourceData[] => {
         location,
         vortexY: location.y + 1,
         radiusMultiplier: 1.55 + progress * 0.65,
-        pullMultiplier: 0.9 + progress * 0.25,
+        pullMultiplier: 0.9 + progress * 0.6,
         progress,
         intensity,
       });
@@ -128,7 +118,7 @@ const bodySources = (): SourceData[] => {
         location,
         vortexY: location.y - 0.5,
         radiusMultiplier: 1 + progress * 0.35,
-        pullMultiplier: 0.95 + progress * 0.35,
+        pullMultiplier: 0.9 + progress * 0.6,
         progress,
         intensity,
       });
@@ -169,7 +159,8 @@ const sourceFor = (
   try {
     sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId);
   } catch(error){reportCaughtError("clusters/clusterPull","sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 167",error);}
-  const linked = typeof sourceId === "string" ? byId.get(sourceId) : undefined;
+  const savedBody=entity.getDynamicProperty("decayed:beam_body_owner");
+  const linked = (typeof sourceId === "string" ? byId.get(sourceId) : undefined)??(entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode)==="beam"&&typeof savedBody==="string"?byId.get(savedBody):undefined);
   if(typeof sourceId==="string"&&sourceId)return linked?.dimensionId===entity.dimension.id?linked:undefined;
   return nearestStorm(entity,sources);
 };
@@ -715,7 +706,7 @@ const collectLeaders = (limit:number): Entity[] => {
   const candidates=cache.clusterEntities??[],leaders:Entity[]=[],seen=new Set<string>();
   if(!candidates.length){leaderCursor=0;return leaders}
   const start=leaderCursor%candidates.length;let scanned=0;
-  while(scanned<candidates.length&&leaders.length<limit){
+  while(scanned<Math.min(candidates.length,limit*4)&&leaders.length<limit){
     const candidate=candidates[(start+scanned)%candidates.length];scanned++;
     if(!validEntity(candidate)||!isClusterPullable(candidate))continue;
     const leader=resolveClusterLeader(candidate);
@@ -736,6 +727,7 @@ const tickVortex = (): void => {
     grid = buildSpatialGrid(leaders, config.separationRadius),
     trailBudget = { value: config.trailBudget };
   for(const source of sources){const previous=source.entity.getDynamicProperty("decayed:previous_commanded");if(typeof previous==="string"&&!byId.has(previous))byId.set(previous,source)}
+  for(const [headId,ownerId] of headBindings){const owner=byId.get(ownerId);if(owner)byId.set(headId,owner)}
 
   for (const leader of leaders) {
     const source = sourceFor(leader, sources, byId);

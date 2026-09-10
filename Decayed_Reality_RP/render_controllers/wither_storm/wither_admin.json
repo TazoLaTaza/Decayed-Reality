@@ -29,145 +29,145 @@
 					"*": true
 				},
 				{
-					"head1": "!q.property('decayed:separate_center')"
+					"head1": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"wither_head": "!q.property('decayed:separate_center')"
+					"wither_head": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"storm_eye1": "!q.property('decayed:separate_center')"
+					"storm_eye1": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"closed_eye1": "!q.property('decayed:separate_center')"
+					"closed_eye1": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"closed_eye1_bottom": "!q.property('decayed:separate_center')"
+					"closed_eye1_bottom": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"center_glow": "!q.property('decayed:separate_center')"
+					"center_glow": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"souls_eye": "!q.property('decayed:separate_center')"
+					"souls_eye": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"warrior": "!q.property('decayed:separate_center')"
+					"warrior": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"left2": "!q.property('decayed:separate_center')"
+					"left2": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"right2": "!q.property('decayed:separate_center')"
+					"right2": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"enginner": "!q.property('decayed:separate_center')"
+					"enginner": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"left": "!q.property('decayed:separate_center')"
+					"left": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"right": "!q.property('decayed:separate_center')"
+					"right": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"rogue": "!q.property('decayed:separate_center')"
+					"rogue": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"left3": "!q.property('decayed:separate_center')"
+					"left3": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"right3": "!q.property('decayed:separate_center')"
+					"right3": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"storm_head": "!q.property('decayed:separate_center')"
+					"storm_head": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"ws_head": "!q.property('decayed:separate_center')"
+					"ws_head": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"eye_guc": "!q.property('decayed:separate_center')"
+					"eye_guc": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"eye_bad": "!q.property('decayed:separate_center')"
+					"eye_bad": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"jaw": "!q.property('decayed:separate_center')"
+					"jaw": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"glow_locator_jaw": "!q.property('decayed:separate_center')"
+					"glow_locator_jaw": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"glow_locator": "!q.property('decayed:separate_center')"
+					"glow_locator": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
 				},
 				{
-					"head2": "!q.property('decayed:separate_left')"
+					"head2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"wither_head2": "!q.property('decayed:separate_left')"
+					"wither_head2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"closed_eye2": "!q.property('decayed:separate_left')"
+					"closed_eye2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"storm_eye2": "!q.property('decayed:separate_left')"
+					"storm_eye2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"left_glow": "!q.property('decayed:separate_left')"
+					"left_glow": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"storm_head2": "!q.property('decayed:separate_left')"
+					"storm_head2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"ws_head2": "!q.property('decayed:separate_left')"
+					"ws_head2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"eye_gud": "!q.property('decayed:separate_left')"
+					"eye_gud": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"eye_bad2": "!q.property('decayed:separate_left')"
+					"eye_bad2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"jaw2": "!q.property('decayed:separate_left')"
+					"jaw2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"glow_locator_jaw2": "!q.property('decayed:separate_left')"
+					"glow_locator_jaw2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"glow_locator2": "!q.property('decayed:separate_left')"
+					"glow_locator2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
 				},
 				{
-					"head3": "!q.property('decayed:separate_right')"
+					"head3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"wither_head3": "!q.property('decayed:separate_right')"
+					"wither_head3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"closed_eye3": "!q.property('decayed:separate_right')"
+					"closed_eye3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"storm_eye3": "!q.property('decayed:separate_right')"
+					"storm_eye3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"right_glow": "!q.property('decayed:separate_right')"
+					"right_glow": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"storm_head3": "!q.property('decayed:separate_right')"
+					"storm_head3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"ws_head3": "!q.property('decayed:separate_right')"
+					"ws_head3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"eye_gud2": "!q.property('decayed:separate_right')"
+					"eye_gud2": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"eye_bad3": "!q.property('decayed:separate_right')"
+					"eye_bad3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"jaw3": "!q.property('decayed:separate_right')"
+					"jaw3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"glow_locator_jaw3": "!q.property('decayed:separate_right')"
+					"glow_locator_jaw3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				},
 				{
-					"glow_locator3": "!q.property('decayed:separate_right')"
+					"glow_locator3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
 				}
 			]
 		},

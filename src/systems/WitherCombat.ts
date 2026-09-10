@@ -6,6 +6,7 @@ import { system, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { StormAI } from "./stormAI.js";
 import { Config } from "../customComponents/config.js";
+import { commandedDashes } from "../ticking/commandedDash.js";
 
 // ---- tiny utils ----
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -30,11 +31,11 @@ const DEF={
 
     propName:"decayed:dash",
 
-    delayMin:8,delayMax:20,
-    durMin:14,durMax:22,
-    fwdDurMin:16,fwdDurMax:28,
+    delayMin:120,delayMax:200,
+    durMin:40,durMax:60,
+    fwdDurMin:50,fwdDurMax:70,
 
-    stepF:0.9,stepS:1.15,
+    stepF:0.3,stepS:0.3,
     upF:0.08, upS:0.1,
 
     senseReuse:4,
@@ -44,8 +45,8 @@ const DEF={
 
     ai:{
       enabled:true,
-      agMin:6,agMax:18,
-      siegeMin:12,siegeMax:32,
+      agMin:120,agMax:180,
+      siegeMin:160,siegeMax:240,
       agForceFChance:0.95,
       defForwardToSide:true,
       siegeSkipChance:0.25,
@@ -161,40 +162,9 @@ const C=()=>({
   }
 });
 
-function applyDashRush(c){
-  const d=c?.dash;
-  if(!d) return c;
-  const scale=v=>Math.max(1,Math.floor(v));
-  d.delayMin=scale(d.delayMin*0.7);
-  d.delayMax=Math.max(d.delayMin,scale(d.delayMax*0.7));
-  d.durMin=scale(d.durMin*0.9);
-  d.durMax=Math.max(d.durMin,scale(d.durMax*0.9));
-  d.fwdDurMin=scale(d.fwdDurMin*0.9);
-  d.fwdDurMax=Math.max(d.fwdDurMin,scale(d.fwdDurMax*0.9));
-  d.stepF*=0.85;
-  d.stepS*=0.85;
-  d.upF*=0.8;
-  d.upS*=0.8;
-  d.senseReuse=Math.max(0,Math.floor(d.senseReuse*0.85));
-  d.senseRadius=Math.min(80,Math.floor(d.senseRadius*1.1));
-  d.noTargetPostpone=Math.max(0,Math.floor(d.noTargetPostpone*1.25));
-  if(d.ai){
-    d.ai.agMin=scale(d.ai.agMin*0.8);
-    d.ai.agMax=Math.max(d.ai.agMin,scale(d.ai.agMax*0.8));
-    d.ai.siegeMin=scale(d.ai.siegeMin*0.8);
-    d.ai.siegeMax=Math.max(d.ai.siegeMin,scale(d.ai.siegeMax*0.8));
-    d.ai.siegeSkipChance=clamp(d.ai.siegeSkipChance*0.85,0,1);
-    d.ai.siegeSkipPostpone=Math.max(0,Math.floor(d.ai.siegeSkipPostpone*1.15));
-    d.ai.alertnessDelayScale=clamp(d.ai.alertnessDelayScale*0.9,0,1);
-    d.ai.alertnessStepScale=clamp(d.ai.alertnessStepScale*0.8,0,2);
-    d.ai.rotationBiasSideStrength=clamp(Math.max(d.ai.rotationBiasSideStrength,0.15),0,1);
-    d.ai.agForceFChance=clamp(Math.max(d.ai.agForceFChance,0.95),0,1);
-  }
-  return c;
-}
 
 // ---- dash state ----
-const dashState=new Map();      // id -> {w,st,dur,type}
+const dashState=commandedDashes;      // id -> {w,st,dur,type}
 const active=new Set();         // has target (scriptevent)
 const senseCache=new Map();     // id -> {t,res}
 const nextDash=new Map();       // id -> tick
@@ -203,7 +173,7 @@ let _combatCfgTick = -1;
 const CC = () => {
   const tick = system.currentTick;
   if (_cachedCombatCfg && tick - _combatCfgTick < 40) return _cachedCombatCfg;
-  _cachedCombatCfg = applyDashRush(C());
+  _cachedCombatCfg = C();
   _combatCfgTick = tick;
   return _cachedCombatCfg;
 };
@@ -211,7 +181,7 @@ const CC = () => {
 const dashVal=t=>t==="forward"?"front":t==="left"?"left":t==="right"?"right":"none";
 const dashEvt=v=>v==="front"?"decayed:storm_dash_front":v==="left"?"decayed:storm_dash_left":v==="right"?"decayed:storm_dash_right":"decayed:storm_dash_none";
 const dashAnim=t=>t==="forward"?"animation.wither_admin.glide_forward":t==="left"?"animation.wither_admin.glide_left":t==="right"?"animation.wither_admin.glide_right":"";
-const setDash=(w,prop,v)=>{if(!w?.isValid)return;try{w.setProperty(prop,v);return;}catch(error){reportCaughtError("systems/WitherCombat","w.setProperty(prop,v);return; at source line 211",error);}try{w.triggerEvent(dashEvt(v));}catch(error){reportCaughtError("systems/WitherCombat","w.triggerEvent(dashEvt(v)); at source line 211",error);}};
+const setDash=(w,prop,v)=>{if(w?.isValid&&w.typeId==="decayed:commanded_wither"&&w.getProperty("decayed:dash")!==undefined&&w.getProperty("decayed:dash")!==v)w.setProperty("decayed:dash",v)};
 const hasComp=(w,comp)=>{try{return !!w.getComponent(comp);}catch(error){reportCaughtError("systems/WitherCombat","return !!w.getComponent(comp); at source line 212",error);return false;}};
 const playDashAnim=(w,type)=>{if(!w?.isValid)return;const anim=dashAnim(type);if(!anim)return;const cmd=`playanimation @s ${anim}`;try{w.runCommand(cmd)}catch(error){reportCaughtError("systems/WitherCombat","play dash animation",error)}};
 
@@ -223,7 +193,7 @@ function pickDashType(w,c){
 
   let best=null,bestD=1e18;
   try{
-    for(const e of w.dimension.getEntities({location:w.location,maxDistance:c.dash.senseRadius,excludeTypes:["decayed:commanded_wither"]})){
+    for(const e of w.dimension.getEntities({location:w.location,maxDistance:c.dash.senseRadius,closest:32,excludeTypes:["decayed:commanded_wither"]})){
       if(!e?.isValid) continue;
       const isP=e.typeId==="minecraft:player";
       if(!isP){
@@ -276,18 +246,18 @@ function scheduleNext(w,c,aiAction){
   mx=Math.max(mn,Math.floor(mx*activeMul));
   mn=Math.max(1,Math.floor(mn*0.8));
   mx=Math.max(mn,Math.floor(mx*0.8));
-  const t=now+rI(mn,Math.max(mn,mx));
+  const t=now+(dashState.get(w.id)?.dur??0)+rI(Math.max(120,mn),Math.max(120,mn,mx));
   nextDash.set(w.id,t);
   return t;
 }
 
 function startDash(w,type,c,force=false){
-  if(!w?.isValid)return;
+  if(!w?.isValid||dashState.has(w.id)||system.currentTick<(nextDash.get(w.id)??0))return;
   if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)) { setDash(w,c.dash.propName,"none"); return; }
 
   const fwd=type==="forward";
   const mn=fwd?c.dash.fwdDurMin:c.dash.durMin, mx=fwd?c.dash.fwdDurMax:c.dash.durMax;
-  dashState.set(w.id,{w,st:system.currentTick,dur:rI(mn,Math.max(mn,mx)),type});
+  dashState.set(w.id,{w,st:system.currentTick,dur:rI(Math.max(40,mn),Math.max(40,mn,mx)),type,direction:w.getViewDirection(),lastTick:system.currentTick});
   setDash(w,c.dash.propName,dashVal(type));
   playDashAnim(w,type);
 
@@ -349,9 +319,9 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
 
 // ---- dash loop (dynamic tick interval via modulo gate) ----
 scheduleInterval("systems/WitherCombat","gameplay",()=>{
-  if (!(cache.commandedWithers?.length)) return;
+  if (!(cache.commandedWithers?.length)){dashState.clear();return}
   const c=CC();
-  if(!c.enabled || !c.dash.enabled) return;
+  if(!c.enabled || !c.dash.enabled){for(const st of dashState.values())setDash(st.w,c.dash.propName,"none");dashState.clear();return}
 
   const now=system.currentTick;
   if(c.dash.tick>1 && (now % c.dash.tick)!==0) return;
@@ -359,14 +329,15 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   // update active dashes
   for(const [id,st] of dashState){
     const w=st.w;
-    if(!w?.isValid){ dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
+    if(!w?.isValid||(w.getComponent("minecraft:health")?.currentValue??0)<=0){ dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
     if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
   const t=(now-st.st)/st.dur;
   if(t>=1){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
-  const e=ease(t);
-    const f=w.getViewDirection(), loc=w.location;
+  const dt=clamp(now-st.lastTick,0,2);st.lastTick=now;
+  const e=Math.sin(Math.PI*clamp(t,0,1));
+    const f=st.direction, loc=w.location;
     const L=Math.hypot(f.x,f.z)||1, fx=f.x/L, fz=f.z/L;
 
     let dx=fx,dz=fz, up=c.dash.upF, step=c.dash.stepF;
@@ -379,8 +350,8 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
       step*= (1 + A*c.dash.ai.alertnessStepScale);
     }
 
-    const sStep=step*e;
-    try{ w.teleport({x:loc.x+dx*sStep,y:loc.y+up*e,z:loc.z+dz*sStep},{keepVelocity:false}); }catch(error){reportCaughtError("systems/WitherCombat","w.teleport({x:loc.x+dx*sStep,y:loc.y+up*e,z:loc.z+dz*sStep},{keepVelocity:false}); at source line 380",error);}
+    const sStep=clamp(step,0,0.45)*e*dt;
+    try{ w.teleport({x:loc.x+dx*sStep,y:loc.y+Math.min(up,0.1)*e*dt,z:loc.z+dz*sStep},{keepVelocity:false}); }catch(error){reportCaughtError("systems/WitherCombat","w.teleport({x:loc.x+dx*sStep,y:loc.y+up*e,z:loc.z+dz*sStep},{keepVelocity:false}); at source line 380",error);}
   }
 
   // trigger new dashes

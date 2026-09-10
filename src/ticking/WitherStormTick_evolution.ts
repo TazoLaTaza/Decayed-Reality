@@ -1,5 +1,6 @@
 import { ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
 import { registerStormFeeder } from "../storm_head/absorption.js";
+import { setDeclaredProperty } from "../core/entityProperties.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
@@ -31,7 +32,7 @@ const variant=(entity:Entity):number=>{try{return Number(entity.getComponent("mi
 const stringProperty=(entity:Entity,id:string):string=>{try{const value=entity.getProperty(id);return typeof value==="string"?value:""}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","const value=entity.getProperty(id);return typeof value===\"string\"?value:\"\" at source line 29",error);return""}};
 const dynamicString=(entity:Entity,id:string):string=>{try{const value=entity.getDynamicProperty(id);return typeof value==="string"?value:""}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","const value=entity.getDynamicProperty(id);return typeof value===\"string\"?value:\"\" at source line 30",error);return""}};
 const setDynamicString=(entity:Entity,id:string,value:string):void=>{try{entity.setDynamicProperty(id,value)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.setDynamicProperty(id,value) at source line 31",error);}};
-const setProperty=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id,value as never)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.setProperty(id,value as never) at source line 32",error);}};
+const setProperty=(entity:Entity,id:string,value:boolean):void=>{try{setDeclaredProperty(entity,id,value)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.setProperty(id,value as never) at source line 32",error);}};
 const clamp01=(value:number):number=>Math.max(0,Math.min(1,value));
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 
@@ -63,7 +64,7 @@ const proceduralPhase=(storm:Entity,currentSkin=skin(storm),currentVariant=varia
 };
 
 export const syncProceduralEvolutionState=(storm:Entity):void=>{
-  if(!valid(storm))return;
+  if(!valid(storm)||storm.typeId!=="minecraft:ender_dragon"||skin(storm)===10||storm.getProperty("decayed:proc_active")===undefined)return;
   const currentSkin=skin(storm),currentVariant=variant(storm);
   syncProceduralForm(storm,currentSkin);
   const mode=proceduralPhase(storm,currentSkin,currentVariant),eventActive=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
@@ -112,8 +113,9 @@ const applyGrowth=(storm:Entity,amount:number):void=>{
 export const getAbsorbCenter=(storm:Entity):Vector3=>({x:storm.location.x,y:storm.location.y+1,z:storm.location.z});
 export const getAbsorbRadius=():number=>9;
 
-let consumeCursor=0;
+const consumeCursors=new Map<string,number>();
 export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
+  const active=new Set(storms.map(storm=>storm.id));for(const id of consumeCursors.keys())if(!active.has(id))consumeCursors.delete(id);
   if(!storms.length||!(cache.shakingClusters?.length))return;
   const consumed=new Set<string>(),radius=getAbsorbRadius(),radiusSq=radius*radius;
   for(const storm of storms){
@@ -121,7 +123,7 @@ export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
     snapOnVariantChange(storm);
     const currentSkin=skin(storm);
     if(currentSkin!==1&&currentSkin!==3)continue;
-    const center=getAbsorbCenter(storm);
+    const center=getAbsorbCenter(storm);let consumeCursor=consumeCursors.get(storm.id)??0;
     for(let i=0,n=Math.min(96,cache.shakingClusters.length);i<n;i++){const cluster=cache.shakingClusters[(consumeCursor++)%cache.shakingClusters.length];
       if(!valid(cluster)||consumed.has(cluster.id)||cluster.dimension.id!==storm.dimension.id||!isClusterPullable(cluster)||distSq(cluster.location,center)>radiusSq)continue;
       const owner=getClusterPullOwner(cluster);if(owner.mode==="beam"||(owner.sourceId&&owner.sourceId!==storm.id))continue;
@@ -131,6 +133,7 @@ export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
       applyGrowth(storm,represented);
       addProceduralGrowth(storm,represented);
     }
+    consumeCursors.set(storm.id,consumeCursor%cache.shakingClusters.length);
   }
 };
 

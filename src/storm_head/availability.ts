@@ -1,3 +1,4 @@
+import { setDeclaredProperty } from "../core/entityProperties.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
@@ -9,7 +10,7 @@ import { currentHeads, isSkin10Dragon } from "./source.js";
 import { randomInt } from "./math.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/availability","return !!entity?.isValid at source line 10",error);return false}};
-const setProperty=(entity:Entity,value:boolean):boolean=>{try{entity.setProperty("decayed:has_beam" as never,value);return true}catch(error){reportCaughtError("storm_head/availability","apply beam availability property",error);return false}};
+const setProperty=(entity:Entity,value:boolean):boolean=>isSkin10Dragon(entity)&&setDeclaredProperty(entity,"decayed:has_beam",value);
 const numberConfig=(key:string,fallback:number,min:number,max:number):number=>{const raw=Number(Config.get(`beam.headState.${key}`,fallback));return Number.isFinite(raw)?Math.min(max,Math.max(min,raw)):fallback};
 const boolConfig=(key:string,fallback:boolean):boolean=>Config.get(`beam.headState.${key}`,fallback)!==false;
 
@@ -24,7 +25,7 @@ const config=()=>{
 };
 
 export const setBeamForceMode=(source:Entity,mode:BeamForceMode):void=>{
-  if(!valid(source))return;
+  if(!valid(source)||!isSkin10Dragon(source))return;
   if(mode==="auto"){beamForceModes.delete(source.id);setProperty(source,true);return}
   beamForceModes.set(source.id,mode);setProperty(source,mode==="on");
 };

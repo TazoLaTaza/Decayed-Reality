@@ -41,7 +41,7 @@
         }
       ],
       "textures": [
-        "Array.vortex[math.clamp(query.property('decayed:vortex_dissolve') - 1, 0, 8)]"
+        "Array.vortex[math.clamp((query.has_property('decayed:vortex_dissolve') ? query.property('decayed:vortex_dissolve') : 0) - 1, 0, 8)]"
       ],
       "is_hurt_color": {
         "r": 0,

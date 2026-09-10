@@ -6,8 +6,6 @@ import type { BlockCustomComponent } from "@minecraft/server";
 const NO_FALL_TAG = "nakerdev:bounciness.noFallDamage";
 const BOUNCY_TAG = "nakerdev:bouncy";
 const PROP = "nakerdev:bounciness_multiplier";
-const PLAYER_INTERVAL = 20;
-const RAY_CHECK_EVERY = 3;
 
 const bouncinessComponent:BlockCustomComponent={
   onEntityFallOn:({entity,block,fallDistance})=>{
@@ -33,28 +31,21 @@ system.beforeEvents.startup.subscribe(ev => {
   ev.blockComponentRegistry.registerCustomComponent("nakerdev:bounciness", bouncinessComponent);
 });
 
-scheduleInterval("customComponents/bounciness","gameplay",() => {
-  const players = world.getPlayers();
-  const tick = system.currentTick;
-  for (const player of players) {
-    if (!player?.isValid) continue;
-    const loc = player.location;
-    const dim = player.dimension;
-
-    let below;
-    try { below = dim.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z }); } catch(error){reportCaughtError("customComponents/bounciness","below = dim.getBlock({ x: loc.x, y: loc.y - 1, z: loc.z }); at source line 41",error); below = null; }
-    if(below&&!below.isAir&&!below.isLiquid&&!below.permutation.hasTag(BOUNCY_TAG)){
-      try { player.setDynamicProperty(PROP, 1); } catch(error){reportCaughtError("customComponents/bounciness","player.setDynamicProperty(PROP, 1); at source line 43",error);}
-    }
-
-    const hash = player.id?.charCodeAt?.(0) ?? 0;
-    if ((tick + hash) % RAY_CHECK_EVERY !== 0) continue;
-
-    let hit;
-    try {
-      hit = dim.getBlockFromRay(loc, { x: 0, y: -1, z: 0 }, { maxDistance: 100 })?.block;
-    } catch(error){reportCaughtError("customComponents/bounciness","hit = dim.getBlockFromRay(loc, { x: 0, y: -1, z: 0 }, { maxDistance: 100 })?.block; at source line 52",error); hit = null; }
-
-    try { player.triggerEvent(hit?.permutation?.hasTag(NO_FALL_TAG) ? "nakerdev:remove_fall_damage" : "nakerdev:add_fall_damage"); } catch(error){reportCaughtError("customComponents/bounciness","player.triggerEvent(hit?.permutation?.hasTag(NO_FALL_TAG) ? \"nakerdev:remove_fall_damage\" : \"nakerdev:add_fall_damage\"); at source line 54",error);}
+let playerCursor=0;
+const protectedTag="decayed:bounce_no_fall_damage";
+world.afterEvents.playerSpawn.subscribe(({player})=>{player.removeTag(protectedTag)});
+scheduleInterval("customComponents/bounciness","gameplay",()=>{
+  const players=world.getPlayers();
+  for(let i=0;i<Math.min(2,players.length);i++){
+    const player=players[(playerCursor++)%players.length];if(!player.isValid)continue;
+    const loc=player.location,dim=player.dimension;
+    try{
+      const below=dim.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y)-1,z:Math.floor(loc.z)});
+      if(below&&!below.isAir&&!below.isLiquid&&!below.permutation.hasTag(BOUNCY_TAG)&&player.getDynamicProperty(PROP)!==1)player.setDynamicProperty(PROP,1);
+      const hit=player.getVelocity().y<-.1?dim.getBlockFromRay(loc,{x:0,y:-1,z:0},{maxDistance:32})?.block:below;
+      const protect=!!hit?.permutation.hasTag(NO_FALL_TAG)&&!player.isSneaking;
+      if(protect&&!player.hasTag(protectedTag))player.addTag(protectedTag);
+      else if(!protect&&player.hasTag(protectedTag))player.removeTag(protectedTag);
+    }catch(error){player.removeTag(protectedTag);reportCaughtError("customComponents/bounciness","check bounce surface",error,{cooldownTicks:200})}
   }
-}, PLAYER_INTERVAL);
+},1);

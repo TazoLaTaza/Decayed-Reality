@@ -206,12 +206,6 @@
 			},
 			"geometry": {
 				"default": "geometry.cluster",
-				"ambient2": "geometry.cluster2_ambient",
-				"ambient4": "geometry.cluster4_ambient",
-				"ambient5": "geometry.cluster5_ambient",
-				"ambient6": "geometry.cluster6_ambient",
-				"ambient7": "geometry.cluster7_ambient",
-				"ambient8": "geometry.cluster8_ambient",
 				"cluster1": "geometry.cluster1",
 				"cluster2": "geometry.cluster2",
 				"cluster3": "geometry.cluster3",
@@ -220,14 +214,25 @@
 				"cluster6": "geometry.cluster6",
 				"cluster7": "geometry.cluster7",
 				"cluster8": "geometry.cluster8",
+				"cluster9": "geometry.cluster9",
+				"cluster10": "geometry.cluster10",
+				"cluster11": "geometry.cluster11",
 				"fire": "geometry.fire",
 				"short_grass": "geometry.short_grass",
-				"grass_cluster3": "geometry.cluster3.grass",
-				"grass_cluster4": "geometry.cluster4.grass",
-				"grass_cluster5": "geometry.cluster5.grass",
-				"grass_cluster6": "geometry.cluster6.grass",
-				"grass_cluster7": "geometry.cluster7.grass",
-				"grass_cluster8": "geometry.cluster8.grass"
+				"flat_cluster1": "geometry.cluster1.flat",
+				"flat_cluster2": "geometry.cluster2.flat",
+				"flat_cluster3": "geometry.cluster3.flat",
+				"flat_cluster4": "geometry.cluster4.flat",
+				"flat_cluster5": "geometry.cluster5.flat",
+				"flat_cluster6": "geometry.cluster6.flat",
+				"flat_cluster7": "geometry.cluster7.flat",
+				"flat_cluster8": "geometry.cluster8.flat",
+				"flat_cluster9": "geometry.cluster9.flat",
+				"flat_cluster10": "geometry.cluster10.flat",
+				"flat_cluster11": "geometry.cluster11.flat",
+				"flat_cluster12": "geometry.cluster12.flat",
+				"flat_cluster13": "geometry.cluster13.flat",
+				"flat_cluster14": "geometry.cluster14.flat"
 
 			},
 			"animations": {
@@ -298,13 +303,10 @@
 			},
 			"render_controllers": [
 				{
-					"controller.render.block": "query.property('decayed:terrain_cluster') && !query.property('decayed:terrain_grass')"
+					"controller.render.block": "query.property('decayed:terrain_cluster') && query.property('decayed:terrain_shape') != 14"
 				},
 				{
-					"controller.render.grass_cluster": "query.property('decayed:terrain_cluster') && query.property('decayed:terrain_grass')"
-				},
-				{
-					"controller.render.ambient_occlusion": "query.property('decayed:terrain_cluster') && !query.property('decayed:terrain_transparent') && (query.property('decayed:terrain_shape') == 1 || query.property('decayed:terrain_shape') >= 3)"
+					"controller.render.flat_cluster": "query.property('decayed:terrain_cluster') && query.property('decayed:terrain_shape') == 14"
 				},
 				{
 					"controller.render.cluster": "!query.property('decayed:terrain_cluster')"

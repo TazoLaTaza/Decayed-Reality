@@ -10,6 +10,7 @@ const PROP = "decayed:tentacle_attack",
   SHOCK = "decayed:shockwave",
   TENT = "decayed:attack_tentacle",
   DISABLE_EV = "decayed:tentacle_attack_disable";
+let sourceCursor=0,commandedCursor=0;
 const obsCache = new Map(),
   nextOk = new Map(),
   disH = new Map(),
@@ -270,57 +271,15 @@ function passY(pY, sY) {
   return !(dy < -cfg.max_below_hard || dy > cfg.max_above);
 }
 
-function setTent(st, v, ev) {
-  let propSuccess = false;
-  let evSuccess = false;
-  try {
-    st.setProperty(PROP, v);
-    propSuccess = true;
-  } catch(error){reportCaughtError("systems/tentacleattacks","st.setProperty(PROP, v); propSuccess = true; at source line 276",error);}
-  if (ev) {
-    try {
-      st.triggerEvent(ev);
-      evSuccess = true;
-    } catch(error){reportCaughtError("systems/tentacleattacks","st.triggerEvent(ev); evSuccess = true; at source line 281",error);}
-    try {
-      st.runCommand?.(`event entity @s ${ev}`);
-      evSuccess = true;
-    } catch(error){reportCaughtError("systems/tentacleattacks","st.runCommand?.(`event entity @s ${ev}`); evSuccess = true; at source line 285",error);}
-  }
-  return propSuccess || evSuccess;
-}
-
-function scheduleDisable(st) {
-  const id = st.id,
-    prev = disH.get(id);
-  if (prev !== undefined)
-    try {
-      clearScheduledRun(prev);
-    } catch(error){reportCaughtError("systems/tentacleattacks","clearScheduledRun(prev); at source line 296",error);}
-  const h = deferTimeout("systems/tentacleattacks","gameplay",() => {
-    try {
-      if (st?.isValid) {
-        let success = false;
-        if (DISABLE_EV) {
-          try {
-            st.triggerEvent(DISABLE_EV);
-            success = true;
-          } catch(error){reportCaughtError("systems/tentacleattacks","st.triggerEvent(DISABLE_EV); success = true; at source line 305",error);}
-          try {
-            st.runCommand?.(`event entity @s ${DISABLE_EV}`);
-            success = true;
-          } catch(error){reportCaughtError("systems/tentacleattacks","st.runCommand?.(`event entity @s ${DISABLE_EV}`); success = true; at source line 309",error);}
-        }
-        try {
-          // Always try to clear the property as well (covers cases where event doesn't run)
-          if (setTent(st, 0, null)) success = true;
-        } catch(error){reportCaughtError("systems/tentacleattacks","// Always try to clear the property as well (covers cases where event doesn't run) if (setTent(st, 0, null)) success = true; at source line 314",error);}
-      }
-    } catch(error){reportCaughtError("systems/tentacleattacks","if (st?.isValid) { let success = false; if (DISABLE_EV) { try { st.triggerEvent(DISABLE_EV); success = true; } catch {} try { st.runCommand? at source line 316",error);}
-    disH.delete(id);
-  }, cfg.reset_ticks);
-  disH.set(id, h);
-}
+const setTent=(st,v,ev)=>{
+  if(!isSkin1(st)||st.getProperty(PROP)===undefined)return false;
+  if(ev)st.triggerEvent(ev);else if(st.getProperty(PROP)!==v)st.setProperty(PROP,v);
+  return true;
+};
+const scheduleDisable=st=>{
+  const id=st.id,prev=disH.get(id);if(prev!==undefined)clearScheduledRun(prev);
+  disH.set(id,deferTimeout("systems/tentacleattacks","gameplay",()=>{if(st?.isValid&&isSkin1(st)&&st.getProperty(PROP)!==undefined)st.triggerEvent(DISABLE_EV);disH.delete(id)},cfg.reset_ticks));
+};
 function pickShock(pLoc, c, r) {
   const dx = pLoc.x - c.x,
     dz = pLoc.z - c.z,
@@ -401,7 +360,7 @@ function spawnSmall(dim, loc) {
   if (!cfg.cmd_spawn_attack_tentacle) return;
   try {
     const t = dim.spawnEntity(TENT, loc);
-    if (t?.isValid)
+    if (t?.isValid&&cfg.cmd_attack_tentacle_event==="small")
       try {
         t.triggerEvent(cfg.cmd_attack_tentacle_event);
       } catch(error){reportCaughtError("systems/tentacleattacks","t.triggerEvent(cfg.cmd_attack_tentacle_event); at source line 404",error);}
@@ -429,6 +388,7 @@ function targetsFor(st) {
       ents = st.dimension.getEntities({
         location: stLoc,
         maxDistance: cfg.mob_outer_radius,
+        closest: 24,
         excludeTypes: ["minecraft:ender_dragon", SHOCK],
       });
     } catch(error){reportCaughtError("systems/tentacleattacks","ents = st.dimension.getEntities({ location: stLoc, maxDistance: cfg.mob_outer_radius, excludeTypes: [\"minecraft:ender_dragon\", SHOCK], }); at source line 431",error);}
@@ -556,19 +516,22 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
   const tick = system.currentTick;
   if (tick % 100 === 0) obsCache.clear();
 
-  const dragons = cache.dragons || [],
+  const dragons = (cache.dragons || []).filter(isSkin1),
     cws = cache.commandedWithers || [],
     pls = cache.players || [];
   if ((!dragons.length && !cws.length) || !pls.length) return;
   if (tick % cfg.check_interval !== 0) return;
+  const d=dragons.length?dragons[(sourceCursor++)%dragons.length]:undefined,w=cws.length?cws[(commandedCursor++)%cws.length]:undefined;
+  dragons.splice(0,dragons.length,...(d?[d]:[]));
+  const selectedWithers=w?[w]:[];
 
   // 1) underbody slam (dragon skin1 + late commanded)
   for (const d of dragons) if (isSkin1(d)) underSlam(d, tick);
-  for (const w of cws)
+  for (const w of selectedWithers)
     if (w?.isValid && getMark(w) > Math.max(23, cfg.cmd_min_mark - 1)) underSlam(w, tick);
 
   // 2) commanded wither point tentacles (mark>=20 but config-backed)
-  for (const w of cws) {
+  for (const w of selectedWithers) {
     if (!w?.isValid) continue;
     const mark = getMark(w);
     if (mark < cfg.cmd_min_mark) continue;
@@ -650,7 +613,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
   }
   // 2.5) Big Phase Attack Tentacles (Dragon or Wither Storm - close proximity)
   if (cfg.big_phase_attack_tentacle) {
-    const _bigSrcs = [dragons, cws];
+    const _bigSrcs = [dragons, selectedWithers];
     for (let _bi = 0; _bi < _bigSrcs.length; _bi++) {
     for (const st of _bigSrcs[_bi]) {
       if (!st?.isValid) continue;
@@ -687,12 +650,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
       // Spawn attack tentacle at storm location
       try {
         const t = st.dimension.spawnEntity(TENT, stLoc);
-        if (t?.isValid) {
-          try {
-            // Use a non-"small" event for big phase attacks
-            t.triggerEvent("decayed:tentacle_attack_a1");
-          } catch(error){reportCaughtError("systems/tentacleattacks","// Use a non-\"small\" event for big phase attacks t.triggerEvent(\"decayed:tentacle_attack_a1\"); at source line 691",error);}
-        }
+
       } catch(error){reportCaughtError("systems/tentacleattacks","const t = st.dimension.spawnEntity(TENT, stLoc); if (t?.isValid) { try { // Use a non-\"small\" event for big phase attacks t.triggerEvent(\"de at source line 693",error);}
 
       // Explosion effect

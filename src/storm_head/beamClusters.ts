@@ -1,4 +1,5 @@
 import { commandedHeadOwner } from "./commandedHeads.js";
+import { clusterPhaseProgress } from "../clusters/phaseProgress.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Block, BlockRaycastHit, Entity, Vector3 } from "@minecraft/server";
@@ -73,6 +74,7 @@ const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constru
 };
 
 const queueCapture=(cluster:Entity,source:Entity):void=>{
+  const owner=terrainPhaseSource(source);if(owner.id!==source.id)cluster.setDynamicProperty("decayed:beam_body_owner",owner.id);
   pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+1,attempts:0});
 };
 const tickPendingCaptures=():void=>{
@@ -135,7 +137,7 @@ const onBeamPath=(source:BeamSourceData,block:Block):boolean=>{
   return t>=-BEAM_CFG.clusterCaptureMargin&&t<=source.length+BEAM_CFG.clusterCaptureMargin&&dist(point,pointOnRay(source.origin,source.direction,t))<=beamRadiusAt(source,t)+BEAM_CFG.clusterCaptureMargin;
 };
 const finishJob=(id:string,job:SpawnJob):void=>{
-  spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax):MISS_RETRY_TICKS));
+  spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?Math.max(20,Math.round(randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax)*(1.5-clusterPhaseProgress(terrainPhaseSource(job.source))))):MISS_RETRY_TICKS));
 };
 const processJob=(id:string,job:SpawnJob):void=>{
   const source=makeBeamSource(job.source);if(!source){recordReject("invalidSource");finishJob(id,job);return}

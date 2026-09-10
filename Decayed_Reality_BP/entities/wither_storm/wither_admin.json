@@ -1,5 +1,5 @@
 {
-  "format_version": "1.12.0",
+  "format_version": "1.21.10",
   "minecraft:entity": {
     "description": {
       "identifier": "decayed:commanded_wither",
@@ -48,18 +48,21 @@
           "client_sync": true,
           "type": "int",
           "default": 0,
-          "range": [0, 230]
+          "range": [
+            0,
+            230
+          ]
         },
         "decayed:dash": {
           "type": "enum",
           "client_sync": true,
           "default": "none",
-          "values": ["none", "front", "left", "right"]
-        },
-        "decayed:has_beam": {
-          "type": "bool",
-          "default": false,
-          "client_sync": true
+          "values": [
+            "none",
+            "front",
+            "left",
+            "right"
+          ]
         },
         "decayed:separate_center": {
           "type": "bool",
@@ -74,15 +77,6 @@
         "decayed:separate_right": {
           "type": "bool",
           "default": false,
-          "client_sync": true
-        },
-        "decayed:beam_distance": {
-          "type": "float",
-          "default": 128,
-          "range": [
-            3,
-            128
-          ],
           "client_sync": true
         }
       }

@@ -77,7 +77,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   if(entity.typeId==="decayed:cluster"&&!insideBeam(sourceData,entity,1,BEAM_CFG.clusterCaptureMargin).inside)return false;
   const t=clamp(rawT,0,sourceData.length);
   const state:BeamLock={entity,source,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
-  beamLocks.set(entity.id,state);setLockMetadata(entity,source,true);
+  beamLocks.set(entity.id,state);if(entity.typeId==="decayed:cluster")entity.setDynamicProperty("decayed:beam_body_owner",state.ownerId);setLockMetadata(entity,source,true);
   if(entity instanceof Player&&isSurvival(entity)){showBeamOverlay(entity);try{entity.playSound("mob.wither_storm.tractor_beam.activate",{volume:.7})}catch(error){reportCaughtError("storm_head/beamController","play capture feedback",error)}}
   if(entity.typeId==="decayed:cluster")try{setClusterPullOwner(entity,"beam",source.id)}catch(error){reportCaughtError("storm_head/beamController","setClusterPullOwner(entity,\"beam\",source.id) at source line 61",error);}
   return true;
@@ -199,7 +199,7 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
       if(entity instanceof Player)alive=applyPlayerPull(entity,state,source,sourceDelta);
       else if(entity.typeId==="decayed:cluster"){const result=applyClusterPull(entity,state,source);alive=result.active;handoff=result.handoff}
       else alive=applyEntityPull(entity,source.origin,source.entity);
-      if(handoff){releaseLock(id);if(valid(entity)){markClusterActivated(entity);setClusterPullOwner(entity,"vortex",handoff.id)}continue}
+      if(handoff){releaseLock(id,80);if(valid(entity)){markClusterActivated(entity);setClusterPullOwner(entity,"vortex",handoff.id)}continue}
       if(!alive){if(valid(entity)&&entity.typeId==="decayed:cluster")releaseLock(id,BEAM_CFG.clusterReleaseCooldownTicks);else releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
       updateAttackTarget(state);state.lastLocation={...entity.location};state.lastSource={...source.origin};state.lastMoveTick=system.currentTick;
     }catch(error){reportCaughtError("storm_head/beamController","advance beam lock",error,{cooldownTicks:40,details:{entityId:id,sourceId:state.source.id}});releaseLock(id)}

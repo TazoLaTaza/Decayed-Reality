@@ -1,3 +1,4 @@
+import { TERRAIN_MODEL_MASKS } from "./terrainModelMasks.js";
 import { system } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 
@@ -65,7 +66,7 @@ export type TerrainClusterSizeClass="small"|"medium"|"large";
 
 export const TERRAIN_CLUSTER_CONFIG={
   spawnChance:0.46,
-  variants:8,
+  variants:11,
   spawnBudgetPerTick:1,
   supportRadius:2,
   mediumSupportMin:6,
@@ -75,18 +76,16 @@ export const TERRAIN_CLUSTER_CONFIG={
   largeChance:0.22,
   destructionBlocksPerTick:6,
   destructionProbesPerTick:24,
-  destructionQueueLimit:16,
-  impactRadius:[1,2,2,3,3,4,5,5],
-  impactMaxBlocks:[1,4,9,14,18,28,44,64]
+  destructionQueueLimit:16
 } as const;
 
 const TERRAIN_SIZE_VARIANTS={small:[0,1,2],medium:[3,4,5],large:[6,7]} as const;
 const treeTerrain=(typeId:string):boolean=>/(?:_leaves|_log|_wood)$/.test(typeId);
 const unitHash=(seed:number):number=>(seed>>>0)/4294967296;
-export const terrainClusterSizeForVariant=(variant:number):TerrainClusterSizeClass=>variant>=6?"large":variant>=3?"medium":"small";
+export const terrainClusterSizeForVariant=(variant:number):TerrainClusterSizeClass=>variant===14?"medium":variant>=6?"large":variant>=3?"medium":"small";
 export const terrainClusterImpactSpec=(variant:number):{radius:number;maxBlocks:number;size:TerrainClusterSizeClass}=>{
-  const index=Math.max(0,Math.min(TERRAIN_CLUSTER_CONFIG.variants-1,Math.floor(variant)));
-  return{radius:TERRAIN_CLUSTER_CONFIG.impactRadius[index],maxBlocks:TERRAIN_CLUSTER_CONFIG.impactMaxBlocks[index],size:terrainClusterSizeForVariant(index)};
+  const mask=TERRAIN_MODEL_MASKS[variant]??TERRAIN_MODEL_MASKS[0];
+  return{radius:Math.max(...mask.map(([x,y,z])=>Math.max(Math.abs(x),Math.abs(y),Math.abs(z)))),maxBlocks:mask.length,size:terrainClusterSizeForVariant(variant)};
 };
 export const selectTerrainClusterVariant=(sourceType:string,progress:number,support:number,seed:number):number=>{
   const roll=unitHash(seed),p=Math.max(0,Math.min(1,progress));let size:TerrainClusterSizeClass="small";

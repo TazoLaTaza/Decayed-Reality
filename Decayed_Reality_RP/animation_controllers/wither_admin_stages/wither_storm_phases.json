@@ -43,7 +43,7 @@
 							"phase_5.5": "query.variant>=12"
 						},
 						{
-							"phase_procedural": "q.property('decayed:proc_active') && ( query.variant==12 || query.variant>=22 )"
+							"phase_procedural": "(q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0) && ( query.variant==12 || query.variant>=22 )"
 						},
 						{
 							"devour_phase1": "query.variant==16"
@@ -249,10 +249,10 @@
 			"fade_system": {
 					"transitions": [
 						{
-							"fade_in": "query.property('decayed:storm_skybox') > 0"
+							"fade_in": "(query.has_property('decayed:storm_skybox') ? query.property('decayed:storm_skybox') : 0) > 0"
 						},
 						{
-							"fade_out": "query.property('decayed:storm_skybox') < 1"
+							"fade_out": "(query.has_property('decayed:storm_skybox') ? query.property('decayed:storm_skybox') : 0) < 1"
 						}
 					]
 				},			
@@ -262,7 +262,7 @@
 					],
 					"transitions": [
 						{
-							"fade_out": "query.property('decayed:storm_skybox') < 1"
+							"fade_out": "(query.has_property('decayed:storm_skybox') ? query.property('decayed:storm_skybox') : 0) < 1"
 						}
 					]
 				},
@@ -272,7 +272,7 @@
 					],
 					"transitions": [
 						{
-							"fade_in": "query.property('decayed:storm_skybox') > 0"
+							"fade_in": "(query.has_property('decayed:storm_skybox') ? query.property('decayed:storm_skybox') : 0) > 0"
 						}
 					]
 				}

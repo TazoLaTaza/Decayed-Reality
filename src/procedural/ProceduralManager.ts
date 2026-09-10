@@ -1,3 +1,4 @@
+import { setDeclaredProperty } from "../core/entityProperties.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { Player, WeatherType, system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
@@ -50,7 +51,7 @@ const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}
 const distanceSquared=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
 const safeNumber=(value:unknown,fallback=0):number=>typeof value==="number"&&Number.isFinite(value)?value:fallback;
 const safeProperty=(entity:Entity,key:string,fallback=0):number=>{try{return safeNumber(entity.getProperty(key),fallback)}catch(error){reportCaughtError("procedural/ProceduralManager","return safeNumber(entity.getProperty(key),fallback) at source line 51",error);return fallback}};
-const setProperty=(entity:Entity,key:string,value:number|boolean):void=>{try{entity.setProperty(key,value as never)}catch(error){reportCaughtError("procedural/ProceduralManager","entity.setProperty(key,value as never) at source line 52",error);}};
+const setProperty=(entity:Entity,key:string,value:number|boolean):void=>{try{setDeclaredProperty(entity,key,value)}catch(error){reportCaughtError("procedural/ProceduralManager","entity.setProperty(key,value as never) at source line 52",error);}};
 const setDynamic=(entity:Entity,key:string,value:number|boolean|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch(error){reportCaughtError("procedural/ProceduralManager","entity.setDynamicProperty(key,value) at source line 53",error);}};
 
 export const getProceduralConfig=():ProceduralConfig=>{

@@ -12,7 +12,7 @@ type BiteConfig={enabled:boolean;radius:number;scanInterval:number;damage:number
 type VortexConfig={blindRate:number;blindRadius:number;rageRate:number;rageRadius:number;interval:number;displayChance:number;minimumHeads:number};
 
 const AURA_RADIUS=15,AURA_INTERVAL=10,AURA_DURATION=200,AURA_REFRESH=80,AURA_AMPLIFIER=2;
-const AURA_EFFECT="minecraft:health_boost",AURA_ENTER_EVENT="decayed:decay",AURA_EXIT_EVENT="decayed:decay_out";
+const AURA_EFFECT="minecraft:health_boost";
 const IGNORED_STORM_VARIANTS=new Set([0,13,14,15]);
 const IGNORED_BITE_TARGET_TYPES=new Set(["decayed:cluster"]);
 const inAura=new Map<string,AuraState>();
@@ -122,14 +122,14 @@ const collectAuraSources=():Entity[]=>{
 
 const applyAuraEnter=(entity:Entity):void=>{
   try{entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false}) at source line 124",error);}
-  triggerEntityEvent(entity,AURA_ENTER_EVENT);
+
 };
 
 const refreshAura=(entity:Entity):void=>{try{entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.addEffect(AURA_EFFECT,AURA_DURATION,{amplifier:AURA_AMPLIFIER,showParticles:false}) at source line 129",error);}};
 
 const applyAuraExit=(entity:Entity):void=>{
   try{entity.removeEffect(AURA_EFFECT)}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","entity.removeEffect(AURA_EFFECT) at source line 133",error);}
-  triggerEntityEvent(entity,AURA_EXIT_EVENT);
+
 };
 
 const tickDecayAura=():void=>{
@@ -143,7 +143,7 @@ const tickDecayAura=():void=>{
   const seen=new Map<string,Entity>();
   for(const source of sources){
     let nearby:Entity[]=[];
-    try{nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:["minecraft:player"]})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:[\"minecraft:player\"]}) at source line 149",error);continue}
+    try{nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,closest:32,families:["mob"],excludeFamilies:["wither_storm"],excludeTypes:["minecraft:player","decayed:cluster","decayed:skybox","decayed:attack_tentacle"]})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:[\"minecraft:player\"]}) at source line 149",error);continue}
     for(const entity of nearby){
       if(!valid(entity)||sourceIds.has(entity.id)||!isDamageable(entity))continue;
       seen.set(entity.id,entity);

@@ -70,6 +70,29 @@
                     "misc_sky"
 				]
 			},
+			 "minecraft:behavior.nearest_attackable_target": {
+          "priority": 9,
+          "within_radius": 1,
+          "attack_interval": 999,
+          "must_see": true,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wither_storm"
+                  }
+                ]
+              },
+              "max_dist": 1,
+              "priority": 1
+            }
+          ],
+          "reselect_targets": false
+        },
 			"minecraft:physics": {
 				"has_gravity": false,
 				"has_collision": false

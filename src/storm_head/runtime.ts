@@ -25,10 +25,11 @@ export const startStormHeadRuntime=():void=>{
   if(started)return;started=true;startCommandedHeadSystem();metrics.startedTick=system.currentTick;
   // Movement runs before head transforms. Expensive beam acquisition is isolated so it
   // cannot starve the Storm's pursuit or the heads' stable physical seats.
-  stage("heads","critical",80,1,1,()=>{metrics.lastTick=system.currentTick;metrics.tickCount++;tickCommandedHeads();metrics.headCount=tickHeadController()});
+  stage("heads","critical",80,1,1,()=>{metrics.lastTick=system.currentTick;metrics.tickCount++;metrics.headCount=tickHeadController()});
   // Beam availability must run before lock work because skin-10 heads default to
   // has_beam=false in the entity definition. It is small gameplay work, not optional
   // background work, and therefore cannot be starved while the scheduler is pressured.
+  stage("reconcile","gameplay",100,10,0,tickCommandedHeads);
   stage("availability","gameplay",95,OUTAGE_CFG.tickInterval,2,tickBeamAvailability);
   stage("beam-locks","gameplay",90,1,1,()=>{tickBeamEntityLocks();metrics.lockCount=getBeamLockCount();metrics.clusterLockCount=getClusterBeamLockCount()});
   stage("cluster-beam-locks","cluster",90,1,1,tickClusterBeamLocks);

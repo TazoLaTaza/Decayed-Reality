@@ -199,7 +199,10 @@
 						"Geometry.cluster5",
 						"Geometry.cluster6",
 						"Geometry.cluster7",
-						"Geometry.cluster8"
+						"Geometry.cluster8",
+						"Geometry.cluster9",
+						"Geometry.cluster10",
+						"Geometry.cluster11"
 					]
 				},
 				"materials": {
@@ -209,7 +212,7 @@
 					]
 				}
 			},
-			"geometry": "array.models[query.property('decayed:terrain_shape')]",
+			"geometry": "array.models[math.clamp(query.property('decayed:terrain_shape'), 0, 10)]",
 			"materials": [
 				{
 					"*": "array.materials[query.property('decayed:terrain_transparent')]"
@@ -253,7 +256,7 @@
 					]
 				}
 			},
-			"geometry": "array.models[query.property('decayed:terrain_shape')]",
+			"geometry": "array.models[math.clamp(query.property('decayed:terrain_shape'), 0, 7)]",
 			"materials": [
 				{
 					"*": "material.transparent"
@@ -324,7 +327,7 @@
 				"a": 0
 			}
 		},
-		"controller.render.grass_cluster": {
+		"controller.render.flat_cluster": {
 			"arrays": {
 				"textures": {
 					"Array.skins": [
@@ -515,18 +518,24 @@
 				},
 				"geometries": {
 					"Array.models": [
-						"Geometry.cluster1",
-						"Geometry.cluster2",
-						"Geometry.grass_cluster3",
-						"Geometry.grass_cluster4",
-						"Geometry.grass_cluster5",
-						"Geometry.grass_cluster6",
-						"Geometry.grass_cluster7",
-						"Geometry.grass_cluster8"
-					]
+						"Geometry.flat_cluster1",
+						"Geometry.flat_cluster2",
+						"Geometry.flat_cluster3",
+						"Geometry.flat_cluster4",
+						"Geometry.flat_cluster5",
+						"Geometry.flat_cluster6",
+						"Geometry.flat_cluster7",
+						"Geometry.flat_cluster8",
+						"Geometry.flat_cluster9",
+						"Geometry.flat_cluster10",
+						"Geometry.flat_cluster11",
+						"Geometry.flat_cluster12",
+						"Geometry.flat_cluster13",
+						"Geometry.flat_cluster14"
+									]
 				}
 			},
-			"geometry": "array.models[query.property('decayed:terrain_shape')]",
+			"geometry": "Geometry.flat_cluster3",
 			"materials": [
 				{
 					"*": "material.emissive"

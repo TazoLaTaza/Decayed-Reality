@@ -1,3 +1,4 @@
+import { TERRAIN_MODEL_MASKS } from "./terrainModelMasks.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Dimension, Vector3 } from "@minecraft/server";
 import { SPAWN_CONFIG } from "./clusterConfig.js";
@@ -99,32 +100,13 @@ export const createTerrainClusterShape=(dimension:Dimension,center:Vector3,membe
   return offsets;
 };
 
-const impactProfiles=[
-  [0.72,0.62,0.72],[0.95,0.58,0.72],[0.74,0.92,0.7],[1,0.7,0.84],
-  [0.82,1,0.66],[1,0.82,1],[0.72,1,0.96],[1,1,0.82]
-] as const;
 
-const impactMaskCache=new Map<string,ClusterShapeOffset[]>();
-const baseImpactMask=(radius:number,variant:number,limit:number):ClusterShapeOffset[]=>{
-  const r=Math.max(1,Math.floor(radius)),index=Math.max(0,Math.min(impactProfiles.length-1,Math.floor(variant))),key=`${r}:${index}:${limit}`,cached=impactMaskCache.get(key);
-  if(cached)return cached;
-  const profile=impactProfiles[index],random=seededRandom((index+1)*1103515245^r*265443576),candidates:{offset:ClusterShapeOffset;score:number}[]=[];
-  for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(let z=-r;z<=r;z++){
-    const nx=x/Math.max(1,r*profile[0]),ny=y/Math.max(1,r*profile[1]),nz=z/Math.max(1,r*profile[2]),volume=nx*nx+ny*ny+nz*nz;
-    if(volume>1)continue;
-    const d2=x*x+y*y+z*z,edge=1-volume,wave=Math.sin((x+index)*1.73)+Math.cos((z-index)*1.31)+Math.sin((y+x-z)*1.11);
-    if(edge<0.22&&wave+random()*0.9<0.15)continue;
-    candidates.push({offset:{x,y,z,d2},score:d2/(r*r)+random()*0.38-wave*0.025});
-  }
-  candidates.sort((a,b)=>a.score-b.score);
-  const mask=candidates.slice(0,Math.max(1,Math.floor(limit))).map(entry=>entry.offset);impactMaskCache.set(key,mask);return mask;
-};
-
-/** Reuses one authored variant mask and mirrors/rotates it per spawn without rescanning a volume. */
-export const createTerrainImpactShape=(radius:number,variant:number,seed:number,limit:number):ClusterShapeOffset[]=>{
-  const swap=(seed&1)!==0,flipX=(seed&2)!==0,flipZ=(seed&4)!==0;
-  return baseImpactMask(radius,variant,limit).map(offset=>{
-    const x=(swap?offset.z:offset.x)*(flipX?-1:1),z=(swap?offset.x:offset.z)*(flipZ?-1:1);
-    return{x,y:offset.y,z,d2:offset.d2};
-  });
+/** Captures the extraction yaw; later flight animation must not move the ground cavity. */
+export const createTerrainImpactShape=(_radius:number,variant:number,_seed:number,limit:number,yaw=0):ClusterShapeOffset[]=>{
+  const angle=(Number.isFinite(yaw)?yaw:0)*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),seen=new Set<string>();
+  return (TERRAIN_MODEL_MASKS[variant]??TERRAIN_MODEL_MASKS[0]).flatMap(([mx,y,mz])=>{
+    const x=Math.round(mx*c-mz*s),z=Math.round(mx*s+mz*c),id=key(x,y,z);
+    if(seen.has(id))return[];seen.add(id);
+    return[{x,y,z,d2:x*x+y*y+z*z}];
+  }).slice(0,Math.max(0,Math.floor(limit)));
 };

@@ -55,6 +55,7 @@ export const isSeveredStormBody=(entity:Entity|null|undefined):boolean=>{
   if (hasTag(entity, "s_l") || hasTag(entity, "s_r")) return true;
   const variant = componentNumber(entity, "minecraft:variant");
   if (variant === 14 || variant === 15) return true;
+  if(!entity.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"))return false;
   const phase = propertyString(entity, "decayed:storm_phases");
   return phase === "severed_left" || phase === "severed_right";
 };

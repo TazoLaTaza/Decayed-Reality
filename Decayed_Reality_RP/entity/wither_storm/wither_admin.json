@@ -20,7 +20,6 @@
 				"phases_3.1_3.5": "geometry.commanded_wither3.1_3.5",
 				"phases_3.6_3.7": "geometry.commanded_wither3.6_3.7",
 				"phases_3.8_3.9": "geometry.commanded_wither3.8_3.9",
-				"tractor_beam": "geometry.decayed.commanded_tractor_cone",
 				"command_block_glow": "geometry.command_block_glow",
 				"command_block_glow_pulsate": "geometry.command_block_glow_pulsate"
 			},
@@ -53,8 +52,8 @@
 			"scripts": {
 				"scale": "2.5",
 				"pre_animation": [
-					"variable.dash = query.property('decayed:dash');",
-					"variable.death_ticks = query.property('decayed:death');",
+					"variable.dash = (query.has_property('decayed:dash') ? query.property('decayed:dash') : 'none');",
+					"variable.death_ticks = (query.has_property('decayed:death') ? query.property('decayed:death') : 0);",
 					"variable.death_effect_duration = 240.0;",
 					"variable.death_alpha = (1.0 - (variable.death_ticks + query.frame_alpha) / variable.death_effect_duration) * 2.0 + 0.3;",
 					"variable.heart_alpha = 0.8 * (1.0 - query.heartbeat_phase);"
@@ -65,12 +64,6 @@
 					},
 					{
 						"helpus": "q.health<=60&&query.is_alive&&query.variant==1"
-					},
-					{
-						"c_tractor_beam_sfx": "q.property('decayed:has_beam')"
-					},
-					{
-						"no_particle_beam": "!q.property('decayed:has_beam')"
 					},
 					{
 						"look_at_target": "q.health>1"
@@ -96,10 +89,7 @@
 					"c_wither_misc",
 					"c_wither_stages",
 					"tentacles_idle",
-					"particle",
-					{
-						"commanded_beam_length": "q.property('decayed:has_beam')"
-					}
+					"particle"
 				],
 				"should_update_bones_and_effects_offscreen": true
 			},
@@ -111,15 +101,9 @@
 				"c_dash": "controller.animation.wither_storm.dash",
 				"c_wither_ambience": "controller.animation.wither_admin.ambience",
 				"c_wind_ambience": "controller.animation.wind_ambience",
-				"c_tractor_beam_sfx": "controller.animation.wither_storm.tractor_beam.sfx",
-
 				"c_admin_damage_state": "controller.animation.wither_admin.damage_state",
-
-				"tractor_beam_sfx": "animation.wither_storm.tractor_beam.sfxcmd",
 				"look_at_target": "animation.wither_admin.look_at_target",
 				"particle": "animation.wither_admin.particle",
-				"particle_beam": "animation.wither_admin.particle_beam",
-				"no_particle_beam": "animation.wither_admin.no_particle_beam",
 				"helpus": "animation.wither_admin.taking_over",
 				"hatred": "animation.wither_admin.hatred",
 				"ambience": "animation.wither_admin.ambience",
@@ -144,13 +128,9 @@
 				"fly": "animation.wither_admin.fly",
 				"still": "animation.wither_admin.still",
 				"tentacles_idle": "animation.wither_admin.tentacles_idle",
-
 				"low_health": "animation.wither_admin.low_health",
 				"beam_disabled": "animation.wither_admin.beam_disabled",
-
-
 				"headA_transform": "animation.wither_admin_headA_transform",
-			
 				"stage0": "animation.wither_stage0",
 				"stage0.1": "animation.wither_stage0.1",
 				"stage0.2": "animation.wither_stage0.2",
@@ -203,8 +183,7 @@
 				"growth_levitate_0.8": "animation.growth_levitate_0.8",
 				"growth_levitate_0.9": "animation.growth_levitate_0.9",
 				"growth_levitate_1.1": "animation.growth_levitate_1.1",
-				"growth_levitate_1.5": "animation.growth_levitate_1.5",
-				"commanded_beam_length": "animation.decayed.commanded_tractor_length"
+				"growth_levitate_1.5": "animation.growth_levitate_1.5"
 			},
 			"particle_effects": {
 				"wither_admin_smoke": "decayed:wither_admin_smoke",
@@ -238,9 +217,6 @@
 				},
 				{
 					"controller.render.wither_admin_3.8_3.9": "query.mark_variant>=38"
-				},
-				{
-					"controller.render.beam_wither_admin": "q.property('decayed:has_beam')"
 				}
 			]
 		}

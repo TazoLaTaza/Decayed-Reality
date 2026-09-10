@@ -88,21 +88,22 @@ export const feedCommandedWither=(wither:Entity,points=1):void=>{
   queueFromPoints(wither);
 };
 
-let clusterCursor=0;
-const nearbyClusters=(dimension:Dimension,center:Vector3):Entity[]=>{
+const clusterCursors=new Map<string,number>();
+const nearbyClusters=(id:string,dimension:Dimension,center:Vector3):Entity[]=>{
+  let clusterCursor=clusterCursors.get(id)??0;
   const radiusSquared=CFG.scanRadius*CFG.scanRadius,out:Entity[]=[],clusters=cache.shakingClusters??[];
   for(let i=0,n=Math.min(64,clusters.length);i<n;i++){const cluster=clusters[(clusterCursor++)%clusters.length];
     if(!valid(cluster)||cluster.dimension.id!==dimension.id)continue;
     if(distSq(cluster.location,center)<=radiusSquared)out.push(cluster);
   }
-  return out;
+  clusterCursors.set(id,clusters.length?clusterCursor%clusters.length:0);return out;
 };
 
 const absorbClusters=(wither:Entity):void=>{
   if(!valid(wither))return;
   const center={x:wither.location.x,y:wither.location.y-0.5,z:wither.location.z},radiusSquared=CFG.absorbRadius*CFG.absorbRadius;
   let eaten=0;
-  for(const cluster of nearbyClusters(wither.dimension,center)){
+  for(const cluster of nearbyClusters(wither.id,wither.dimension,center)){
     const ownership=getClusterPullOwner(cluster);if(!isClusterPullable(cluster)||ownership?.mode==="beam"||(ownership?.sourceId&&ownership.sourceId!==wither.id))continue;
     const p=cluster.location,x=center.x-p.x,y=center.y-p.y,z=center.z-p.z;
     if(x*x+z*z>radiusSquared||Math.abs(y)>CFG.absorbY)continue;
@@ -157,6 +158,7 @@ const moveV1=(wither:Entity):void=>moveCommandedWither(wither,cachedTarget(withe
 
 const cleanup=(active:Set<string>):void=>{
   pruneCommandedMotion(active);
+  for(const id of clusterCursors.keys())if(!active.has(id))clusterCursors.delete(id);
   for(const id of [...targetCache.keys()])if(!active.has(id))targetCache.delete(id);
   for(const id of [...mismatch.keys()])if(!active.has(id))mismatch.delete(id);
   for(const id of [...stageQueues.keys()])if(!active.has(id))stageQueues.delete(id);

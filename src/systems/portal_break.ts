@@ -33,12 +33,41 @@ world.afterEvents.entityHurt.subscribe(event=>{
 
 world.afterEvents.entityDie.subscribe(({deadEntity})=>{if(deadEntity.typeId==="minecraft:player")try{deadEntity.setDynamicProperty(DP,false)}catch(error){reportCaughtError("systems/portal_break","deadEntity.setDynamicProperty(DP,false) at source line 32",error);}});
 
+type PortalSearch={dimensionId:string;origin:Vector3;points:Generator<Vector3>};
+const portalSearches=new Map<string,PortalSearch>(),nextPortalCheck=new Map<string,number>();
+let portalPlayerCursor=0;
+function* portalPoints(origin:Vector3):Generator<Vector3>{
+  const o={x:Math.floor(origin.x),y:Math.floor(origin.y),z:Math.floor(origin.z)};yield o;
+  for(let r=1;r<=16;r++){
+    for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(const z of [-r,r])yield{x:o.x+x,y:o.y+y,z:o.z+z};
+    for(let z=-r+1;z<r;z++)for(let y=-r;y<=r;y++)for(const x of [-r,r])yield{x:o.x+x,y:o.y+y,z:o.z+z};
+    for(let x=-r+1;x<r;x++)for(let z=-r+1;z<r;z++)for(const y of [-r,r])yield{x:o.x+x,y:o.y+y,z:o.z+z};
+  }
+}
+const findPortal=(id:string,dimension:Dimension,origin:Vector3):Vector3|null=>{
+  let state=portalSearches.get(id);
+  if(!state||state.dimensionId!==dimension.id||Math.hypot(origin.x-state.origin.x,origin.y-state.origin.y,origin.z-state.origin.z)>4){
+    state={dimensionId:dimension.id,origin:{...origin},points:portalPoints(origin)};portalSearches.set(id,state);
+  }
+  for(let i=0;i<96;i++){
+    const next=state.points.next();if(next.done){portalSearches.delete(id);nextPortalCheck.set(id,system.currentTick+300);return null}
+    const pos=next.value;if(pos.y<dimension.heightRange.min||pos.y>=dimension.heightRange.max)continue;
+    const block=dimension.getBlock(pos);if(block?.typeId==="minecraft:portal"){portalSearches.delete(id);return pos}
+  }
+  return null;
+};
+
 scheduleInterval("systems/portal_break","gameplay",()=>{
-  for(const player of world.getPlayers()){
+  const players=world.getPlayers();
+  for(const player of players.length?[players[(portalPlayerCursor++)%players.length]]:[]){
+    if(player.getDynamicProperty(DP)!==true||player.dimension.id!=="minecraft:nether"){portalSearches.delete(player.id);continue}
+    if(system.currentTick<(nextPortalCheck.get(player.id)??0))continue;
     let dimension:Dimension,playerLocation:Vector3;
     try{if(!player.isValid)continue;dimension=player.dimension;playerLocation={...player.location}}catch(error){reportCaughtError("systems/portal_break","if(!player.isValid)continue;dimension=player.dimension;playerLocation={...player.location} at source line 37",error);continue}
-    const portal=findNearestBlock(dimension,playerLocation,16,"minecraft:portal");
-    if(Math.random()<=0.67||!portal||player.getDynamicProperty(DP)!==true)continue;
+    let portal:Vector3|null;
+    try{portal=findPortal(player.id,dimension,playerLocation)}catch(error){portalSearches.delete(player.id);nextPortalCheck.set(player.id,system.currentTick+300);reportCaughtError("systems/portal_break","advance portal search",error,{cooldownTicks:300});continue}
+    if(!portal)continue;nextPortalCheck.set(player.id,system.currentTick+300);
+    if(Math.random()<=0.67)continue;
 
     const portalBlock=dimension.getBlock(portal) as Block|undefined;
     if(!portalBlock)continue;
@@ -68,7 +97,7 @@ scheduleInterval("systems/portal_break","gameplay",()=>{
       scatterObsidianPebbles(dimension,portal);
     },165);
   }
-},300);
+},1);
 
 const scatterObsidianPebbles=(dimension:Dimension,center:Vector3):void=>{
   const cx=Math.floor(center.x),cy=Math.floor(center.y),cz=Math.floor(center.z);
@@ -86,11 +115,5 @@ const scatterObsidianPebbles=(dimension:Dimension,center:Vector3):void=>{
   }
 };
 
-const findNearestBlock=(dimension:Dimension,origin:Vector3,radius:number,id:string):Vector3|null=>{
-  for(let i=1;i<=radius;i++)for(let x=-i;x<=i;x++)for(let y=-i;y<=i;y++)for(let z=-i;z<=i;z++){
-    if(Math.abs(x)!==i&&Math.abs(y)!==i&&Math.abs(z)!==i)continue;
-    const pos={x:origin.x+x,y:origin.y+y,z:origin.z+z},block=dimension.getBlock(pos);
-    if(block?.typeId===id)return pos;
-  }
-  return null;
-};
+
+world.afterEvents.playerLeave.subscribe(({playerId})=>{portalSearches.delete(playerId);nextPortalCheck.delete(playerId)});

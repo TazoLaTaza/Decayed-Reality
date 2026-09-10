@@ -16,7 +16,8 @@ import { getHeadStructureTarget, isHeadStructureAttackActive, pauseHeadStructure
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/headController","return !!entity?.isValid at source line 12",error);return false}};
 type FormidibombLock={bomb:Entity;lastInRange:number};
 const formidibombLocks=new Map<string,FormidibombLock>();
-let nextFormidibombScan=0;
+let nextFormidibombScan=0,targetCursor=0;
+const targetQueryHeads=new Set<string>();
 const formidibombTarget=(head:Entity):Entity|undefined=>{const lock=formidibombLocks.get(head.id);if(!lock||!valid(lock.bomb)){formidibombLocks.delete(head.id);return undefined}return lock.bomb};
 const refreshFormidibombLocks=(heads:Entity[],tick:number):void=>{
   const liveHeads=new Set(heads.filter(valid).map(head=>head.id)),reserved=new Set<string>();
@@ -84,7 +85,7 @@ const refreshAttackCandidate=(head:Entity,anchorYaw:number,severed:boolean,reser
   const existing=headAimTargets.get(head.id);
   if(valid(existing)&&targetAllowedForHead(head,existing,anchorYaw,severed,reserved)&&distSq(head.location,existing.location)<=BEAM_CFG.stormMaxDistance**2){reserved.add(existing.id);return existing}
   headAimTargets.delete(head.id);
-  if((system.currentTick+(hash(head.id)&7))%8!==0)return undefined;
+  if(!targetQueryHeads.delete(head.id))return undefined;
   let entities:Entity[]=[];try{entities=head.dimension.getEntities({location:head.location,maxDistance:severed?256:BEAM_CFG.stormMaxDistance,closest:12})}catch(error){reportCaughtError("storm_head/headController","entities=head.dimension.getEntities({location:head.location,maxDistance:severed?256:BEAM_CFG.stormMaxDistance,closest:12}) at source line 47",error);return undefined}
   let best:Entity|undefined,bestD=Infinity;
   for(const target of entities){if(!targetAllowedForHead(head,target,anchorYaw,severed,reserved))continue;const d=distSq(head.location,target.location);if(d<bestD){best=target;bestD=d}}
@@ -150,7 +151,7 @@ export const setHeadTarget=(head:Entity,target?:Entity):void=>{if(!valid(head))r
 export const clearHeadOverrides=():void=>{headModeOverrides.clear();explicitHeadTargets.clear();headAimTargets.clear()};
 
 export const tickHeadController=():number=>{
-  const storms=currentStormBodies(),heads=currentHeads(),tick=system.currentTick;if(!storms.length||!heads.length){formidibombLocks.clear();return 0}bindHeads(heads,storms);refreshFormidibombLocks(heads,tick);
+  const storms=currentStormBodies(),heads=currentHeads(),tick=system.currentTick;targetQueryHeads.clear();if(tick%4===0)for(let i=0;i<Math.min(2,heads.length);i++)targetQueryHeads.add(heads[(targetCursor++)%heads.length].id);if(!storms.length||!heads.length){formidibombLocks.clear();return 0}bindHeads(heads,storms);refreshFormidibombLocks(heads,tick);
   const headsById=new Map(heads.map(head=>[head.id,head])),byStorm=new Map<string,string[]>(),reserved=new Set<string>();for(const [headId,stormId] of headBindings){if(!headsById.has(headId))continue;const list=byStorm.get(stormId)??[];list.push(headId);byStorm.set(stormId,list)}
   for(const storm of storms)try{
     if(!valid(storm))continue;
