@@ -1,7 +1,10 @@
 import { system } from "@minecraft/server";
 import { logDiagnostic, reportCaughtError } from "./diagnostics.js";
 
-export type SchedulerLane="critical"|"gameplay"|"cluster"|"visual"|"background";
+// Dev test: false bypasses Decayed's cluster scheduler/time/count watchdog throttles. Bedrock's engine watchdog still applies.
+export const CLUSTER_WATCHDOG_LIMITS_ENABLED=true;
+
+export type SchedulerLane="critical"|"gameplay"|"cluster"|"clusterSmall"|"visual"|"background";
 export type ScheduledInterval=number|(()=>number);
 export type ScheduledCallback=(context:SchedulerContext)=>void|Promise<void>;
 export type SchedulerFailurePolicy="backoff"|"disable"|"remove";
@@ -38,16 +41,16 @@ interface SchedulerTask extends Omit<SchedulerTaskOptions,"scope"|"lane"|"priori
   totalDurationMs:number;runningSinceTick:number;generation:number;
 }
 
-const LANE_ORDER:SchedulerLane[]=["critical","gameplay","cluster","visual","background"];
+const LANE_ORDER:SchedulerLane[]=["critical","gameplay","cluster","clusterSmall","visual","background"];
 const LANE_SET=new Set<string>(LANE_ORDER);
-const CLUSTER_TICK_BUDGET_MS=10;
-const LANE_BUDGET_MS:Record<SchedulerLane,number>={critical:3,gameplay:3,cluster:CLUSTER_TICK_BUDGET_MS,visual:1.5,background:0.75};
-const PRESSURE_MULTIPLIERS:Record<SchedulerLane,readonly number[]>={critical:[1,1,0.9,0.8],gameplay:[1,0.85,0.7,0.55],cluster:[1,0.9,0.75,0.6],visual:[1,0.7,0.5,0.35],background:[1,0.6,0.4,0.25]};
+const CLUSTER_TICK_BUDGET_MS=7,SMALL_CLUSTER_TICK_BUDGET_MS=5;
+const LANE_BUDGET_MS:Record<SchedulerLane,number>={critical:3,gameplay:3,cluster:CLUSTER_TICK_BUDGET_MS,clusterSmall:SMALL_CLUSTER_TICK_BUDGET_MS,visual:1.5,background:0.75};
+const PRESSURE_MULTIPLIERS:Record<SchedulerLane,readonly number[]>={critical:[1,1,0.9,0.8],gameplay:[1,0.85,0.7,0.55],cluster:[1,0.9,0.75,0.6],clusterSmall:[1,0.9,0.75,0.6],visual:[1,0.7,0.5,0.35],background:[1,0.6,0.4,0.25]};
 const HARD_TICK_BUDGET_MS=9,EXPECTED_TICK_MS=50,SEVERE_DRIFT_MS=75,MAX_INTERVAL_TICKS=1_000_000,MAX_PRIORITY=1_000_000;
 const DEFAULT_MAX_ERRORS=5,DEFAULT_MAX_ASYNC_TICKS=1200;
 const tasks=new Map<string,SchedulerTask>(),handles=new Map<number,SchedulerTask>();
-const laneTasks:Record<SchedulerLane,Set<SchedulerTask>>={critical:new Set(),gameplay:new Set(),cluster:new Set(),visual:new Set(),background:new Set()};
-const health:SchedulerHealth={tick:0,pressure:0,lastTickDurationMs:0,maxTickDurationMs:0,lastDriftMs:0,deferredLastTick:0,quarantinedTasks:0,laneDurationMs:{critical:0,gameplay:0,cluster:0,visual:0,background:0}};
+const laneTasks:Record<SchedulerLane,Set<SchedulerTask>>={critical:new Set(),gameplay:new Set(),cluster:new Set(),clusterSmall:new Set(),visual:new Set(),background:new Set()};
+const health:SchedulerHealth={tick:0,pressure:0,lastTickDurationMs:0,maxTickDurationMs:0,lastDriftMs:0,deferredLastTick:0,quarantinedTasks:0,laneDurationMs:{critical:0,gameplay:0,cluster:0,clusterSmall:0,visual:0,background:0}};
 let nextHandle=-1,nativeRunId:number|undefined,lastWallTime=Date.now(),healthyTicks=0,severeDriftTicks=0,generation=0;
 
 const clockNow=():number=>{
@@ -64,7 +67,8 @@ const integerInRange=(name:string,value:unknown,min:number,max:number):number=>{
 };
 const resolveInterval=(value:ScheduledInterval):number=>integerInRange("interval",typeof value==="function"?value():value,1,MAX_INTERVAL_TICKS);
 const effectivePriority=(task:SchedulerTask,tick:number):number=>task.priority+task.deferrals+Math.max(0,tick-task.nextTick);
-const budgetFor=(lane:SchedulerLane):number=>LANE_BUDGET_MS[lane]*PRESSURE_MULTIPLIERS[lane][health.pressure];
+const isClusterLane=(lane:SchedulerLane):boolean=>lane==="cluster"||lane==="clusterSmall";
+const budgetFor=(lane:SchedulerLane):number=>!CLUSTER_WATCHDOG_LIMITS_ENABLED&&isClusterLane(lane)?Infinity:LANE_BUDGET_MS[lane]*PRESSURE_MULTIPLIERS[lane][health.pressure];
 const isCurrent=(task:SchedulerTask):boolean=>tasks.get(task.id)===task&&handles.get(task.handle)===task;
 
 const updatePressure=(elapsed:number,drift:number):void=>{
@@ -140,7 +144,7 @@ const runLane=(lane:SchedulerLane,tick:number,tickStarted:number):void=>{
   const due=[...laneTasks[lane]].filter(task=>!task.running&&!task.suspended&&tick>=task.nextTick).sort((a,b)=>effectivePriority(b,tick)-effectivePriority(a,tick)||a.lastTick-b.lastTick||a.generation-b.generation);
   for(const task of due){
     if(!isCurrent(task)||task.running||task.suspended||tick<task.nextTick)continue;
-    if(!task.budgetExempt&&(clockNow()-laneStarted>=budget||(lane!=="cluster"&&clockNow()-tickStarted>=HARD_TICK_BUDGET_MS))){defer(task);continue}
+    if(!task.budgetExempt&&(clockNow()-laneStarted>=budget||((lane!=="cluster"&&lane!=="clusterSmall")&&clockNow()-tickStarted>=HARD_TICK_BUDGET_MS))){defer(task);continue}
     runTask(task,tick);
   }
   health.laneDurationMs[lane]=Math.max(0,clockNow()-laneStarted);
@@ -152,7 +156,7 @@ const schedulerTick=():void=>{
     inspectRunningTasks(tick);for(const lane of LANE_ORDER)runLane(lane,tick,started);
   }catch(error){reportCaughtError("Scheduler","scheduler tick",error,{level:"error",cooldownTicks:20})}
   finally{
-    const elapsed=Math.max(0,clockNow()-started),generalElapsed=Math.max(0,elapsed-health.laneDurationMs.cluster);health.lastTickDurationMs=elapsed;health.maxTickDurationMs=Math.max(health.maxTickDurationMs,elapsed);updatePressure(generalElapsed,health.lastDriftMs);
+    const elapsed=Math.max(0,clockNow()-started),ignoredClusterElapsed=health.laneDurationMs.cluster+(!CLUSTER_WATCHDOG_LIMITS_ENABLED?health.laneDurationMs.clusterSmall:0),generalElapsed=Math.max(0,elapsed-ignoredClusterElapsed);health.lastTickDurationMs=elapsed;health.maxTickDurationMs=Math.max(health.maxTickDurationMs,elapsed);updatePressure(generalElapsed,health.lastDriftMs);
   }
 };
 

@@ -1,6 +1,6 @@
 import { isGrassTerrain } from "./variantSelection.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { CLUSTER_DYNAMIC, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG, TERRAIN_CLUSTER_CONFIG } from "./clusterConfig.js";
@@ -42,7 +42,7 @@ let terrainSpawnTick=-1,terrainSpawns=0;
 /** Enforces one shared terrain-cluster spawn budget across body and beam producers. */
 export const claimTerrainClusterSpawnBudget=():boolean=>{
   if(terrainSpawnTick!==system.currentTick){terrainSpawnTick=system.currentTick;terrainSpawns=0}
-  if(terrainSpawns>=TERRAIN_CLUSTER_CONFIG.spawnBudgetPerTick)return false;
+  if(CLUSTER_WATCHDOG_LIMITS_ENABLED&&terrainSpawns>=TERRAIN_CLUSTER_CONFIG.spawnBudgetPerTick)return false;
   terrainSpawns++;return true;
 };
 

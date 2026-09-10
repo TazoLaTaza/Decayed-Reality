@@ -3,7 +3,7 @@ import { system } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 
 export const CLUSTER_ENTITY_TYPE="decayed:cluster" as const;
-export const CLUSTER_LIKE_TYPES=["minecraft:slime","minecraft:magma_cube"] as const;
+export const CLUSTER_LIKE_TYPES=["minecraft:slime","minecraft:sulfur_cube","minecraft:magma_cube"] as const;
 
 export const CLUSTER_TAGS={
   managed:"cluster_managed",
@@ -64,12 +64,17 @@ export const SPAWN_CONFIG={
 } as const;
 
 export const COMMANDED_CLUSTER_RADII=[
-  [1,14],
-  [10,22],
-  [20,30],
+  [1,18],
+  [4,22],
+  [7,28],
+  [9,34],
+  [10,36],
+  [20,36],
   [28,38],
   [36,46]
 ] as const;
+
+export const COMMANDED_CLUSTER_ABSORPTION={eventHorizonScale:0.5,radius:2,y:7} as const;
 
 export const commandedClusterRadius=(rawStage:number):number=>{
   const stage=rawStage>=101&&rawStage<=104?10:rawStage;
@@ -82,7 +87,7 @@ export const commandedClusterRadius=(rawStage:number):number=>{
 export type TerrainClusterSizeClass="small"|"medium"|"large";
 
 export const TERRAIN_CLUSTER_CONFIG={
-  spawnChance:0.46,
+  spawnChance:0.86,
   variants:11,
   spawnBudgetPerTick:1,
   supportRadius:2,
@@ -95,6 +100,23 @@ export const TERRAIN_CLUSTER_CONFIG={
   destructionProbesPerTick:24,
   destructionQueueLimit:16
 } as const;
+
+export const SMALL_INDIVIDUAL_CLUSTER_CONFIG={
+  interval:2,
+  sliceMs:10,
+  queueLimit:32,
+  operationsPerRun:8,
+  baseAttemptsPerRun:2,
+  maxAttemptsPerRun:4,
+  pickAttempts:1,
+  pressureScale:[1,0.8,0.55,0.3]
+} as const;
+
+export const smallIndividualAttemptBudget=(progress:number,pressure:number):number=>{
+  const p=Math.max(0,Math.min(1,progress)),level=Math.max(0,Math.min(3,Math.floor(pressure)));
+  const target=SMALL_INDIVIDUAL_CLUSTER_CONFIG.baseAttemptsPerRun+(SMALL_INDIVIDUAL_CLUSTER_CONFIG.maxAttemptsPerRun-SMALL_INDIVIDUAL_CLUSTER_CONFIG.baseAttemptsPerRun)*p;
+  return Math.max(1,Math.min(SMALL_INDIVIDUAL_CLUSTER_CONFIG.maxAttemptsPerRun,Math.round(target*SMALL_INDIVIDUAL_CLUSTER_CONFIG.pressureScale[level])));
+};
 
 const TERRAIN_SIZE_VARIANTS={small:[0,1,2],medium:[3,4,5],large:[6,7]} as const;
 const treeTerrain=(typeId:string):boolean=>/(?:_leaves|_log|_wood)$/.test(typeId);
@@ -192,7 +214,7 @@ const defaults:ClusterPullConfig={
   maxDistance:180,
   minimumPullRadius:72,
   basePull:0.464,
-  maxPull:0.8,
+  maxPull:1.3,
   farRadius:34,
   innerRadius:8,
   collapseRadius:7.5,
@@ -222,7 +244,7 @@ const defaults:ClusterPullConfig={
   vortexImpulseLimit:0.34,
   fastPullRadius:14,
   fastPullSpeed:1.8,
-  pullAcceleration:0.08,
+  pullAcceleration:0.1,
   fastPullAcceleration:0.12,
   oscillationStrength:0.055,
   oscillationSpeed:0.12,

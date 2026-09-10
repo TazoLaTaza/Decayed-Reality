@@ -150,6 +150,16 @@ await test('lane budgets still defer work and timeouts retain their delay',()=>{
   try{step();assert.deepEqual(ran,['critical1','gameplay']);assert.equal(api.getSchedulerHealth().deferredLastTick,1);step();assert.ok(!ran.includes('delay'));step();assert.ok(ran.includes('delay'))}
   finally{dispose.forEach(fn=>fn());api.clearScheduledRun(handle);api.setSchedulerPressureForTesting(0)}
 });
+await test('cluster watchdog toggle controls both ten-millisecond cluster scheduler lanes',()=>{
+  const ran=[],dispose=[];api.setSchedulerPressureForTesting(0);
+  try{
+    for(const lane of ['cluster','clusterSmall'])for(let i=1;i<=3;i++)dispose.push(api.registerScheduledTask({id:`test:${lane}:${i}`,lane,priority:999000-i,interval:100,offset:1,run:()=>{ran.push(`${lane}:${i}`);clock+=6}}));
+    step();
+    assert.deepEqual(ran,api.CLUSTER_WATCHDOG_LIMITS_ENABLED?['cluster:1','cluster:2','clusterSmall:1','clusterSmall:2']:['cluster:1','cluster:2','cluster:3','clusterSmall:1','clusterSmall:2','clusterSmall:3']);
+    assert.equal(api.SMALL_INDIVIDUAL_CLUSTER_CONFIG.sliceMs,10);assert.ok(api.getSchedulerHealth().laneDurationMs.clusterSmall>=12);
+    assert.equal(api.smallIndividualAttemptBudget(0,0),2);assert.equal(api.smallIndividualAttemptBudget(1,0),4);assert.equal(api.smallIndividualAttemptBudget(1,1),3);assert.equal(api.smallIndividualAttemptBudget(1,2),2);assert.equal(api.smallIndividualAttemptBudget(1,3),1);
+  }finally{dispose.forEach(fn=>fn());api.setSchedulerPressureForTesting(0)}
+});
 await test('construction classification includes stairs, metals and crafted blocks; excludes terrain and protected blocks',()=>{
   for(const id of ['oak_planks','brick_block','glass','glass_pane','white_concrete','stone_bricks','stonebrick','oak_door','dark_oak_fence','oak_stairs','stone_brick_stairs','stone_block_slab2','iron_block','gold_block','netherite_block','waxed_oxidized_copper','crafting_table','chiseled_bookshelf','red_bed','polished_deepslate','copper_grate','purpur_block','stripped_oak_log','stripped_crimson_stem','terracotta','red_terracotta','red_glazed_terracotta','hardened_clay','stained_hardened_clay'])assert.ok(api.constructionWeight('minecraft:'+id)>0,id);
   for(const id of ['air','water','lava','stone','deepslate','dirt','grass_block','sand','gravel','oak_leaves','oak_log','log','log2','oak_wood','crimson_stem','warped_hyphae','bedrock','command_block','barrier','coal_ore','torchflower'])assert.equal(api.constructionWeight('minecraft:'+id),0,id);
@@ -408,6 +418,14 @@ await test('geometric raycasts discover a small build from cruising height witho
   }
   assert.ok(found,'small build not found within a complete nearby sweep');assert.ok(api.constructionWeight(dim.getBlock(found).typeId)>0);
   const mob=putEntity(dim,'terrain-mob','minecraft:zombie',{x:30,y:64,z:20});api.attackTargets.set(head.id,mob);api.tickHeadController();assert.equal(state.mode,'tracking');
+});
+await test('headless commanded stages have radial cluster spawning and pull into a smaller absorption core',()=>{
+  const {dim}=setup(),commanded=new api.Entity('headless-commanded','decayed:commanded_wither',{x:0,y:80,z:0}),cluster=putEntity(dim,'headless-cluster','decayed:cluster',{x:12,y:80,z:0}),outer=putEntity(dim,'headless-outer','minecraft:slime',{x:3,y:80,z:0}),inner=putEntity(dim,'headless-inner','minecraft:slime',{x:2.4,y:80,z:0});
+  commanded.dimension=dim;commanded.components['minecraft:health']={currentValue:115};commanded.components['minecraft:mark_variant']={value:1};
+  assert.equal(api.commandedClusterRadius(1),18);assert.equal(api.commandedClusterRadius(4),22);assert.equal(api.commandedClusterRadius(7),28);assert.equal(api.commandedClusterRadius(15),36);
+  assert.deepEqual(api.COMMANDED_CLUSTER_ABSORPTION,{eventHorizonScale:.5,radius:2,y:7});
+  api.cache.commandedWithers=[commanded];api.cache.vortexSources=[commanded];api.cache.clusterEntities=[cluster];api.cache.clusterLikeEntities=[cluster,outer,inner];api.startClusterPullSystem();api.setSchedulerPressureForTesting(0);step(2);
+  assert.ok(cluster.impulses>0,'headless Commanded Wither did not pull a cluster');assert.ok(outer.isValid&&outer.impulses>0,'reduced event horizon still consumed a target outside 2.5 blocks');assert.equal(inner.isValid,false,'reduced Commanded event horizon did not consume a target inside 2.5 blocks');
 });
 await test('the body vortex cannot overwrite beam-owned targets or delete clusters before body progression',()=>{
   const {head,storm,dim}=setup(),cluster=putEntity(dim),slime=putEntity(dim,'slime','minecraft:slime'),free=putEntity(dim,'free','decayed:cluster',{x:10,y:70,z:10}),core=putEntity(dim,'core','decayed:cluster',{x:3,y:80,z:-15});

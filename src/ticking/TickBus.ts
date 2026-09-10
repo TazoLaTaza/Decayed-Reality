@@ -1,7 +1,7 @@
 import { system } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
-import { getSchedulerDiagnostics, getSchedulerHealth, registerScheduledTask, startScheduler, stopScheduler } from "../core/Scheduler.js";
+import { CLUSTER_WATCHDOG_LIMITS_ENABLED, getSchedulerDiagnostics, getSchedulerHealth, registerScheduledTask, startScheduler, stopScheduler } from "../core/Scheduler.js";
 import type { ScheduledInterval, SchedulerContext, SchedulerLane, SchedulerTaskDiagnostics } from "../core/Scheduler.js";
 import { logDiagnostic, reportCaughtError, setDiagnosticLevel } from "../core/diagnostics.js";
 
@@ -67,7 +67,7 @@ const startDebugEvents=():void=>{
     try{
       const diagnostics=getSchedulerDiagnostics(),health=getSchedulerHealth();
       source.sendMessage(`§bRuntime tasks: ${diagnostics.length} | pressure=${health.pressure} | tick=${health.lastTickDurationMs.toFixed(2)}ms | deferred=${health.deferredLastTick} | quarantined=${health.quarantinedTasks}`);
-      source.sendMessage(`§7Budgets: critical=${health.laneDurationMs.critical.toFixed(2)} gameplay=${health.laneDurationMs.gameplay.toFixed(2)} visual=${health.laneDurationMs.visual.toFixed(2)} background=${health.laneDurationMs.background.toFixed(2)} ms`);
+      source.sendMessage(`§7Budgets: critical=${health.laneDurationMs.critical.toFixed(2)} gameplay=${health.laneDurationMs.gameplay.toFixed(2)} cluster=${health.laneDurationMs.cluster.toFixed(2)} small=${health.laneDurationMs.clusterSmall.toFixed(2)} visual=${health.laneDurationMs.visual.toFixed(2)} background=${health.laneDurationMs.background.toFixed(2)} ms | clusterWatchdog=${CLUSTER_WATCHDOG_LIMITS_ENABLED?"ON":"OFF"}`);
       const noteworthy=diagnostics.filter(task=>task.errors>0||task.suspended||task.running).sort((a,b)=>Number(b.suspended)-Number(a.suspended)||b.errors-a.errors).slice(0,10);
       for(const task of noteworthy)source.sendMessage(`§7${task.id} §f${task.lane}${task.suspended?" §cQUARANTINED":""} runs=${task.runs} errors=${task.errors} avg=${task.averageDurationMs.toFixed(2)}ms async=${task.lastAsyncDurationTicks}t`);
       if(diagnostics.length>noteworthy.length)source.sendMessage(`§8Showing ${noteworthy.length} noteworthy tasks. Full details remain in scheduler diagnostics.`);

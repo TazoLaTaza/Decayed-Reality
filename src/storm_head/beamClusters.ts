@@ -1,5 +1,5 @@
 import { runConstructionSlice } from "../clusters/constructionBudget.js";
-import { getSchedulerHealth } from "../core/Scheduler.js";
+import { CLUSTER_WATCHDOG_LIMITS_ENABLED, getSchedulerHealth } from "../core/Scheduler.js";
 import { isGrassTerrain,isDestroyerClusterSource } from "../clusters/variantSelection.js";
 import { commandedHeadOwner } from "./commandedHeads.js";
 import { clusterPhaseProgress } from "../clusters/phaseProgress.js";
@@ -7,7 +7,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Block, BlockRaycastHit, Entity, Vector3 } from "@minecraft/server";
 import { BEAM_CLUSTER_ACTIVATION_TICKS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "../clusters/clusterConfig.js";
-import { claimTerrainClusterSpawnBudget, isClusterPullable, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
+import { isClusterPullable, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
 import { createClusterFromBlock } from "../clusters/displayEntity.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
 import { queueTerrainClusterImpact, selectTerrainCluster } from "../clusters/floatingChunks.js";
@@ -23,7 +23,7 @@ import { headStates } from "./state.js";
 
 const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
-type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number};
+type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number;expires:number};
 type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>;startedTick:number;construction:boolean};
 type BeamContact={block?:Block;point:Vector3;distance:number;tick:number;origin:Vector3;direction:Vector3};
 type BeamVisualState={distance:number;lastSynced:number};
@@ -35,8 +35,10 @@ const beamContacts=new Map<string,BeamContact>();
 const beamVisuals=new Map<string,BeamVisualState>();
 const sweepStates=new Map<string,SweepState>();
 const generalBudgetCarry=new Map<string,number>();
-const CAPTURES_PER_TICK=4,MISS_RETRY_TICKS=12,DIAG_WINDOW_TICKS=200,STALE_JOB_TICKS=80;
+const CAPTURES_PER_TICK=8,MISS_RETRY_TICKS=2,DIAG_WINDOW_TICKS=200,STALE_JOB_TICKS=80;
 const newRejects=():Record<BeamRejectReason,number>=>({cooldown:0,missingContact:0,invalidBlock:0,outsideBeam:0,duplicate:0,spawnFailed:0,terrainBudget:0,invalidSource:0,staleJob:0});
+let modelTick=-1,modelsThisTick=0,lastGenerationTick=-1;
+const claimBeamModel=():boolean=>{if(modelTick!==system.currentTick){modelTick=system.currentTick;modelsThisTick=0}if(modelsThisTick>=GROUND_BEAM_CFG.terrainModelsPerTick)return false;modelsThisTick++;return true};
 let sourceCursor=0,visualContactCursor=0,diagStart=0,diagAttempts=0,diagSucceeded=0,lastAttemptTick=-1,lastSuccessTick=-1,diagRejected=newRejects();
 const rollDiagnostics=():void=>{const tick=system.currentTick;if(!diagStart)diagStart=tick;else if(tick-diagStart>=DIAG_WINDOW_TICKS){diagStart=tick;diagAttempts=0;diagSucceeded=0;diagRejected=newRejects()}};
 const recordAttempt=():void=>{rollDiagnostics();diagAttempts++;lastAttemptTick=system.currentTick};
@@ -68,9 +70,9 @@ const offsets=(multiplier=1,budget=clusterBudget()):{x:number;z:number}[]=>{
 const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constructionOnly=false):Block|undefined=>{
   const dimension=source.entity.dimension,range=dimension.heightRange;let fallback:Block|undefined;
   for(let i=0;i<=GROUND_BEAM_CFG.surfaceScan*2;i++){
-    const y=constructionOnly?startY+(i===0?0:(i%2?1:-1)*Math.ceil(i/2)):startY+GROUND_BEAM_CFG.surfaceScan-i,point={x,y,z};
+    const y=startY+(i===0?0:(i%2?1:-1)*Math.ceil(i/2)),point={x,y,z};
     if(y<range.min||y>=range.max||!dimension.isChunkLoaded(point))continue;
-    try{const block=dimension.getBlock(point);if(!solid(block))continue;if(constructionWeight(block.typeId)>0)return block;if(!constructionOnly&&!fallback){fallback=block;break}}
+    try{const block=dimension.getBlock(point);if(!solid(block)||!onBeamPath(source,block))continue;if(constructionWeight(block.typeId)>0)return block;if(!constructionOnly&&!fallback){fallback=block;break}}
     catch(error){reportCaughtError("storm_head/beamClusters","sample beam impact column",error,{cooldownTicks:100});return undefined}
   }
   return fallback;
@@ -78,14 +80,14 @@ const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constru
 
 const queueCapture=(cluster:Entity,source:Entity):void=>{
   const owner=terrainPhaseSource(source);if(owner.id!==source.id)cluster.setDynamicProperty("decayed:beam_body_owner",owner.id);
-  pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+1,attempts:0});
+  pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+1,attempts:0,expires:system.currentTick+200});
 };
 const tickPendingCaptures=():void=>{
-  let processed=0;
+  let processed=0;const limit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CAPTURES_PER_TICK:Math.min(32,pendingCaptures.size);
   for(const [id,pending] of pendingCaptures){
     if(system.currentTick<pending.dueTick)continue;
-    if(++processed>CAPTURES_PER_TICK)break;
-    if(!valid(pending.cluster)||!valid(pending.source)){pendingCaptures.delete(id);continue}
+    if(++processed>limit)break;
+    if(system.currentTick>=pending.expires||!valid(pending.cluster)||!valid(pending.source)){pendingCaptures.delete(id);continue}
     if(!isClusterPullable(pending.cluster)){pending.dueTick=system.currentTick+4;continue}
     if(captureBeamLock(pending.cluster,pending.source)){pendingCaptures.delete(id);continue}
     pending.attempts++;if(pending.attempts>=4)pendingCaptures.delete(id);else pending.dueTick=system.currentTick+4;
@@ -101,14 +103,14 @@ const decorate=(cluster:Entity,source:Entity):void=>{
 const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,terrainCluster=false,groupedOverride?:boolean):Entity|undefined=>{
   if(terrainCluster){
     if(constructionOnly||!isTerrainClusterSourceBlock(block.typeId))return undefined;
-    const selection=selectTerrainCluster(terrainPhaseSource(source.entity),block);if(!selection)return undefined;
+    const selection=selectTerrainCluster(terrainPhaseSource(source.entity),block,true);if(!selection)return spawnCluster(source,block,false,false,false);
     if(selection.kind)return spawnCluster(source,block,false,false,selection.kind==="glue");
     const sourceType=block.typeId,{shape:shapeVariant,flatVariant}=selection,cluster=createClusterFromBlock(block,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);
     if(!cluster)return undefined;
     markTerrainCluster(cluster,shapeVariant,sourceType,flatVariant,isDestroyerClusterSource(terrainPhaseSource(source.entity)));setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
     queueTerrainClusterImpact(cluster,block.location,shapeVariant,sourceType,flatVariant);queueCapture(cluster,source.entity);return cluster;
   }
-  if(isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))return undefined;
+  if(isGrassTerrain(block.typeId)&&groupedOverride!==false&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))return undefined;
   const grouped=groupedOverride??Math.random()<GLUED_CHANCE;
   const requested=grouped?randomInt(SPAWN_CONFIG.beam.minMembers,Math.min(4,SPAWN_CONFIG.beam.maxMembers)):1;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.entity.id.length*2654435761)|0;
@@ -117,7 +119,7 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
   let leader:Entity|undefined,root:{x:number;y:number;z:number}|undefined;
   for(const offset of shape){
     let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
-    if(!solid(terrain)||(isGrassTerrain(terrain.typeId)&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
+    if(!solid(terrain)||(isGrassTerrain(terrain.typeId)&&groupedOverride!==false&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
     const leaf=/_leaves$/.test(terrain.typeId),cluster=createClusterFromBlock(terrain,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);if(!cluster)continue;
     if(leaf)try{cluster.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("storm_head/beamClusters","tag beam leaf debris",error,{cooldownTicks:100})}
     if(!leader){leader=cluster;root=offset;setClusterPullOwner(cluster,"beam",source.entity.id)}
@@ -144,7 +146,7 @@ const onBeamPath=(source:BeamSourceData,block:Block):boolean=>{
   return t>=-BEAM_CFG.clusterCaptureMargin&&t<=source.length+BEAM_CFG.clusterCaptureMargin&&dist(point,pointOnRay(source.origin,source.direction,t))<=beamRadiusAt(source,t)+BEAM_CFG.clusterCaptureMargin;
 };
 const finishJob=(id:string,job:SpawnJob):void=>{
-  spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?Math.max(20,Math.round(randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax)*(1.5-clusterPhaseProgress(terrainPhaseSource(job.source))))):MISS_RETRY_TICKS));
+  spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?Math.max(1,Math.round(randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax)*(1.5-clusterPhaseProgress(terrainPhaseSource(job.source))))):MISS_RETRY_TICKS));
 };
 const processJob=(id:string,job:SpawnJob):void=>{
   const source=makeBeamSource(job.source);if(!source){recordReject("invalidSource");finishJob(id,job);return}
@@ -154,16 +156,16 @@ const processJob=(id:string,job:SpawnJob):void=>{
     recordHeadStructureContact(job.source,base.location);
     const construction=constructionWeight(base.typeId)>0;
     {
-      const block=findSurface(source,base.x+offset.x,base.z+offset.z,base.y,construction);
+      const block=(job.index%2===1&&solid(base)?base:findSurface(source,base.x+offset.x,base.z+offset.z,base.y,construction))??(solid(base)?base:undefined);
       if(!block)recordReject("invalidBlock");
-      else if(!onBeamPath(source,block))recordReject("outsideBeam");
+      else if(block!==base&&!onBeamPath(source,block))recordReject("outsideBeam");
       else{
         const key=`${block.x}|${block.y}|${block.z}`;
         if(job.visited.has(key))recordReject("duplicate");
         else{
           job.visited.add(key);const location={...block.location},terrainCandidate=!construction&&isTerrainClusterSourceBlock(block.typeId)&&(isGrassTerrain(block.typeId)&&isDestroyerClusterSource(terrainPhaseSource(job.source))||Math.random()<TERRAIN_CLUSTER_CONFIG.spawnChance);
-          const terrain=terrainCandidate&&claimTerrainClusterSpawnBudget();if(terrainCandidate&&!terrain)recordReject("terrainBudget");
-          if(spawnCluster(source,block,construction,terrain)){job.spawned++;recordSuccess();rememberContactSuccess(id,block);acknowledgeHeadStructureConversion(job.source,location)}else recordReject("spawnFailed");
+          const terrain=terrainCandidate&&claimBeamModel();if(terrainCandidate&&!terrain)recordReject("terrainBudget");
+          if(spawnCluster(source,block,construction,terrain,construction?undefined:false)){job.spawned++;beamContacts.delete(id);recordSuccess();rememberContactSuccess(id,block);acknowledgeHeadStructureConversion(job.source,location)}else recordReject("spawnFailed");
         }
       }
     }
@@ -171,9 +173,9 @@ const processJob=(id:string,job:SpawnJob):void=>{
   if(job.index>=job.offsets.length)finishJob(id,job);
 };
 const startOneDueJob=(sources:BeamSourceData[]):void=>{
-  if(!sources.length){sourceCursor=0;return}
+  if(!sources.length||spawnJobs.size>=GROUND_BEAM_CFG.maxJobs){sourceCursor=0;return}
   const tick=system.currentTick;
-  for(let checked=0;checked<sources.length;checked++){
+  for(let checked=0;checked<Math.min(16,sources.length);checked++){
     const source=sources[(sourceCursor+checked)%sources.length],id=source.entity.id;
     if(spawnJobs.has(id))continue;
     const state=sweepState(id),contact=getBeamTerrainContact(source),normalReady=tick>=(nextSpawn.get(id)??0);pruneRecent(state,tick);
@@ -182,7 +184,6 @@ const startOneDueJob=(sources:BeamSourceData[]):void=>{
     sourceCursor=(sourceCursor+checked+1)%sources.length;
     const base=contact.block;if(!base){recordReject("missingContact");if(normalReady)nextSpawn.set(id,tick+MISS_RETRY_TICKS);continue}
     const construction=constructionWeight(base.typeId)>0;
-    if(!normalReady&&(state.recent.get(contactKey(base))??0)>tick){recordReject("duplicate");state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;continue}
     state.lastContact={...contact.point};state.nextSweepTick=tick+GROUND_BEAM_CFG.sweepCooldown;
     recordHeadStructureContact(source.entity,base.location);
     const multiplier=construction?GROUND_BEAM_CFG.constructionMultiplier:1,budget=construction?clusterBudget():generalClusterBudget(id);
@@ -230,23 +231,28 @@ export const tickBeamVisualLength=():void=>syncBeamVisualLength(false);
 export const tickBeamVisualContinuity=():void=>syncBeamVisualLength(true);
 
 export const tickBeamClusters=():void=>{
-  tickPendingCaptures();rollDiagnostics();if(!GROUND_BEAM_CFG.enabled)return;
+  tickPendingCaptures();rollDiagnostics();if(!GROUND_BEAM_CFG.enabled||lastGenerationTick===system.currentTick)return;lastGenerationTick=system.currentTick;
   const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id)),tick=system.currentTick;
   for(const id of [...nextSpawn.keys()])if(!alive.has(id)){nextSpawn.delete(id);spawnJobs.delete(id)}
   for(const id of [...generalBudgetCarry.keys()])if(!alive.has(id))generalBudgetCarry.delete(id);
   for(const id of [...beamContacts.keys()])if(!alive.has(id))beamContacts.delete(id);
   for(const [id,state] of sweepStates){if(!alive.has(id))sweepStates.delete(id);else pruneRecent(state,tick)}
-  let processedNatural=false,processedConstruction=false;
-  for(const [id,job] of spawnJobs){
+  for(let n=0;n<GROUND_BEAM_CFG.startsPerTick;n++){const before=spawnJobs.size;startOneDueJob(sources);if(spawnJobs.size===before)break}
+  const deadline=Date.now()+GROUND_BEAM_CFG.generationBudgetMs*(CLUSTER_WATCHDOG_LIMITS_ENABLED?1:2);
+  let remaining=CLUSTER_WATCHDOG_LIMITS_ENABLED?GROUND_BEAM_CFG.operationsPerTick:GROUND_BEAM_CFG.maxOperationsPerTick;
+  let processedConstruction=false;
+  for(const [id,job] of [...spawnJobs]){
     if(!alive.has(id)||!valid(job.source)){spawnJobs.delete(id);recordReject("invalidSource");continue}
     if(tick-job.startedTick>STALE_JOB_TICKS){recordReject("staleJob");finishJob(id,job);continue}
-    if(job.construction?processedConstruction:processedNatural)continue;
-    if(job.construction)processedConstruction=true;else processedNatural=true;
-    const operations=job.construction?GROUND_BEAM_CFG.constructionOperationsPerTick:1;
-    for(let n=0;n<operations&&spawnJobs.has(id);n++)processJob(id,job);
+    if(pendingCaptures.size>=GROUND_BEAM_CFG.pendingCaptureLimit||remaining<=0||Date.now()>=deadline)break;
+    if(job.construction&&processedConstruction)continue;
+    if(job.construction)processedConstruction=true;
+    const operations=job.construction?GROUND_BEAM_CFG.constructionOperationsPerTick:Math.min(4,remaining);
+    for(let n=0;n<operations&&remaining>0&&Date.now()<deadline&&spawnJobs.has(id)&&pendingCaptures.size<GROUND_BEAM_CFG.pendingCaptureLimit;n++,remaining--)processJob(id,job);
+    if(spawnJobs.has(id)){spawnJobs.delete(id);spawnJobs.set(id,job)}
   }
-  startOneDueJob(sources);
   runConstructionSlice(()=>{
+    if(pendingCaptures.size>=GROUND_BEAM_CFG.pendingCaptureLimit)return false;
     for(const [id,job] of spawnJobs){
       if(!job.construction)continue;
       const source=makeBeamSource(job.source),contact=source&&groundHit(source);

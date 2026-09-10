@@ -1,5 +1,5 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
@@ -30,7 +30,7 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
   updateInterval:1,
   epsilon:0.05,
   smoothing:0.16,
-  beamTravel:{distance:76,maxStep:0.65},
+  beamTravel:{distance:66,maxStep:0.65},
   body:[
     {offset:{x:0,y:22,z:0},scaleXZ:3.2,scaleY:2.68,compensation:24},
     {offset:{x:0,y:-4,z:0},scaleXZ:2.85,scaleY:3.55,compensation:24}
@@ -211,7 +211,8 @@ const tickDarkness=():void=>{
   const {vortex,beam,byOwner}=collectSources(config),seen=new Set<string>(),clusters=cache.clusterEntities??[];
   if(!clusters.length){darknessCursor=0;values.clear();beamTransitions.clear();return}
   const start=darknessCursor%clusters.length;let scanned=0;
-  while(scanned<clusters.length&&seen.size<CLUSTER_RUNTIME_CONFIG.darknessLeadersPerTick){
+  const leaderLimit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.darknessLeadersPerTick:clusters.length;
+  while(scanned<clusters.length&&seen.size<leaderLimit){
     const candidate=clusters[(start+scanned)%clusters.length];scanned++;
     if(!validEntity(candidate))continue;
     const leader=resolveClusterLeader(candidate);if(!leader||seen.has(leader.id))continue;seen.add(leader.id);

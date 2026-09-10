@@ -36,7 +36,7 @@ export const startStormHeadRuntime=():void=>{
   stage("beam-contact","visual",60,BEAM_VISUAL_CFG.contactRefreshInterval,1,()=>tickBeamVisualContacts(1));
   stage("beam-length","visual",55,BEAM_VISUAL_CFG.interval,1,tickBeamVisualContinuity,true);
   stage("beam-acquire","gameplay",30,2,2,()=>tickBeamAcquisition(1));
-  stage("ground-clusters","cluster",75,GROUND_BEAM_CFG.interval,1,tickBeamClusters);
+  stage("ground-clusters","cluster",85,GROUND_BEAM_CFG.interval,1,tickBeamClusters);
   stage("structure-targets","background",35,STRUCTURE_SCAN_INTERVAL,3,tickHeadStructureTargets);
   stage("debug","visual",20,DEBUG_CFG.tickInterval,3,tickStormSystemDebug);
   stage("metrics","background",15,10,7,()=>{metrics.sourceCount=collectBeamSources().length});

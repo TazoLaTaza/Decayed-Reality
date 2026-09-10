@@ -1,5 +1,5 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { scheduleInterval } from "../core/Scheduler.js";
+import { CLUSTER_WATCHDOG_LIMITS_ENABLED, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
 import type { Block, Entity } from "@minecraft/server";
 import { cache } from "./cache.js";
@@ -40,11 +40,11 @@ const claimExternalCluster=(entity:Entity):void=>{
 };
 
 const tickExternalClaims=():void=>{
-  let processed=0;
+  let processed=0;const limit=CLUSTER_WATCHDOG_LIMITS_ENABLED?EXTERNAL_CLAIMS_PER_TICK:pendingExternalClaims.size;
   for(const [id,entity] of pendingExternalClaims){
     pendingExternalClaims.delete(id);
     try{claimExternalCluster(entity)}catch(error){reportCaughtError("clusters/clusterSpawn","claim queued external cluster",error,{cooldownTicks:100})}
-    if(++processed>=EXTERNAL_CLAIMS_PER_TICK)break;
+    if(++processed>=limit)break;
   }
 };
 
@@ -82,7 +82,8 @@ const tickLifecycle=():void=>{
   const tick=system.currentTick,processed=new Set<string>(),clusters=cache.clusterEntities??[];
   if(!clusters.length){lifecycleCursor=0;return}
   const start=lifecycleCursor%clusters.length;let scanned=0;
-  while(scanned<clusters.length&&processed.size<CLUSTER_RUNTIME_CONFIG.lifecycleLeadersPerTick){
+  const leaderLimit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.lifecycleLeadersPerTick:clusters.length;
+  while(scanned<clusters.length&&processed.size<leaderLimit){
     const cluster=clusters[(start+scanned)%clusters.length];scanned++;
     if(!validEntity(cluster)||hasTag(cluster,CLUSTER_TAGS.displayOnly))continue;
     const leader=resolveClusterLeader(cluster);

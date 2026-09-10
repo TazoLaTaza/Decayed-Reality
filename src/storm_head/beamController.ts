@@ -2,6 +2,7 @@ import { beamIntersectsBounds } from "./beamShape.js";
 import { STORM_HEAD_OWNER,stormHeadOwner,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
 import { feedAbsorbedEntity } from "./absorption.js";
 import { reportCaughtError } from "../core/diagnostics.js";
+import { CLUSTER_WATCHDOG_LIMITS_ENABLED } from "../core/Scheduler.js";
 import { Player, system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { markClusterActivated, markClusterPulled, setClusterPullOwner, syncGluedChildren } from "../clusters/clusterData.js";
@@ -182,8 +183,8 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
   const sources=collectBeamSources(),byId=new Map(sources.map(source=>[source.entity.id,source])),entries=[...beamLocks];
   let work=entries;
   if(clustersOnly===true&&entries.length){
-    work=[];const start=clusterLockCursor%entries.length;let scanned=0;
-    while(scanned<entries.length&&work.length<CLUSTER_BEAM_LOCKS_PER_TICK){const entry=entries[(start+scanned)%entries.length];scanned++;if(entry[1].entity.typeId==="decayed:cluster")work.push(entry)}
+    work=[];const start=clusterLockCursor%entries.length;let scanned=0,limit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_BEAM_LOCKS_PER_TICK:entries.length;
+    while(scanned<entries.length&&work.length<limit){const entry=entries[(start+scanned)%entries.length];scanned++;if(entry[1].entity.typeId==="decayed:cluster")work.push(entry)}
     clusterLockCursor=(start+scanned)%entries.length;
   }else if(clustersOnly===true)clusterLockCursor=0;
   else if(clustersOnly===false){const nonPlayers=entries.filter(([,s])=>s.entity.typeId!=="decayed:cluster"&&!(s.entity instanceof Player));work=entries.filter(([,s])=>s.entity instanceof Player);for(let i=0,n=Math.min(96,nonPlayers.length);i<n;i++)work.push(nonPlayers[(entityLockCursor++)%nonPlayers.length])}

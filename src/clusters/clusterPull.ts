@@ -1,5 +1,5 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache.js";
@@ -10,6 +10,7 @@ import {
   CLUSTER_DYNAMIC,
   CLUSTER_ENTITY_TYPE,
   CLUSTER_RUNTIME_CONFIG,
+  COMMANDED_CLUSTER_ABSORPTION,
   LIFECYCLE_CONFIG,
   getClusterPullConfig,
 } from "./clusterConfig.js";
@@ -325,6 +326,7 @@ const avoidTerrain = (
 
 const slowFactor = (entity: Entity): number =>
   hasTag(entity, "no_suck_slow") ? 0.28 : 1;
+const eventHorizonFor=(source:SourceData,config:ReturnType<typeof getClusterPullConfig>):number=>config.eventHorizon*(source.entity.typeId==="decayed:commanded_wither"?COMMANDED_CLUSTER_ABSORPTION.eventHorizonScale:1);
 
 /** Converts a target vertical speed into bounded acceleration to prevent Y spikes. */
 const verticalControl = (
@@ -392,9 +394,9 @@ const oscillationFor = (
       system.currentTick * config.oscillationSpeed +
       hashAngle(entity.id + source.id),
     sign = hashAngle(entity.id) < Math.PI ? 1 : -1;
-  const coreFade = clamp(
-    (distance - config.eventHorizon) /
-      Math.max(1, fastBoundary - config.eventHorizon),
+  const eventHorizon=eventHorizonFor(source,config),coreFade = clamp(
+    (distance - eventHorizon) /
+      Math.max(1, fastBoundary - eventHorizon),
     0,
     1,
   );
@@ -642,7 +644,7 @@ const applyPull = (
   if (!distance || distance > activeRadius) return undefined;
   if (
     entity.typeId !== CLUSTER_ENTITY_TYPE &&
-    distance <= config.eventHorizon
+    distance <= eventHorizonFor(source,config)
   ) {
     try {
       entity.remove();
@@ -723,7 +725,7 @@ const tickVortex = (): void => {
   const sources = bodySources();
   if (!sources.length) return;
   const byId = new Map(sources.map((source) => [source.id, source])),
-    leaders = collectLeaders(CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick),
+    leaders = collectLeaders(CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick:(cache.clusterEntities??[]).length),
     grid = buildSpatialGrid(leaders, config.separationRadius),
     trailBudget = { value: config.trailBudget };
   for(const source of sources){const previous=source.entity.getDynamicProperty("decayed:previous_commanded");if(typeof previous==="string"&&!byId.has(previous))byId.set(previous,source)}
@@ -747,7 +749,8 @@ const tickVortex = (): void => {
   const misc=cache.clusterLikeEntities??[];
   if(misc.length){
     const start=miscCursor%misc.length;let scanned=0,processed=0;
-    while(scanned<misc.length&&processed<CLUSTER_RUNTIME_CONFIG.miscPullEntitiesPerTick){
+    const miscLimit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.miscPullEntitiesPerTick:misc.length;
+    while(scanned<misc.length&&processed<miscLimit){
       const candidate=misc[(start+scanned)%misc.length];scanned++;
       if(!validEntity(candidate)||candidate.typeId===CLUSTER_ENTITY_TYPE||beamLocks.has(candidate.id))continue;
       processed++;const source=nearestStorm(candidate,sources);if(source)applyPull(candidate,source,{x:0,y:0,z:0});

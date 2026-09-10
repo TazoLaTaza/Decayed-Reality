@@ -7,6 +7,7 @@ import { cache } from "../clusters/cache.js";
 import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData.js";
 import { StormAI } from "../systems/stormAI.js";
 import { getClusterPullOwner } from "../clusters/clusterData.js";
+import { COMMANDED_CLUSTER_ABSORPTION } from "../clusters/clusterConfig.js";
 import { reconcileCommandedHeads,removeCommandedHeads } from "../storm_head/commandedHeads.js";
 import { moveCommandedWither,clearCommandedMotion,pruneCommandedMotion } from "./commandedMovement.js";
 import { sbGet, sbSet } from "../core/world.js";
@@ -20,7 +21,7 @@ type TargetInfo={entity:Entity;distanceSquared:number};
 type TargetCacheRecord={tick:number;target:TargetInfo|null};
 
 const O_SG="ws_sg",O_SV="ws_sv",O_PTS="ws_pts";
-const CFG={scanRadius:10,absorbRadius:4,absorbY:14,maxAbsorb:20,destroyerPoints:900,amuletId:"decayed:amulet",itemScanDistance:160,targetCacheTicks:20,stopDistance:20,move:1,hoverY:6,turn:0.04} as const;
+const CFG={scanRadius:10,maxAbsorb:20,destroyerPoints:900,amuletId:"decayed:amulet",itemScanDistance:160,targetCacheTicks:20,stopDistance:20,move:1,hoverY:6,turn:0.04} as const;
 const STAGES_RAW:readonly CommandedStage[]=[[2,"decayed:stage0.1"],[4,"decayed:stage0.2"],[6,"decayed:stage0.3"],[8,"decayed:stage0.4"],[12,"decayed:stage0.5"],[18,"decayed:stage0.6"],[20,"decayed:stage0.7"],[22,"decayed:stage0.8"],[24,"decayed:stage0.9"],[30,"decayed:stage1.0"],[52,"decayed:stage1.0_covered1"],[53,"decayed:stage1.0_covered2"],[54,"decayed:stage1.0_covered3"],[55,"decayed:stage1.0_covered4"],[57,"decayed:stage1.1"],[62,"decayed:stage1.2"],[74,"decayed:stage1.3"],[84,"decayed:stage1.4"],[99,"decayed:stage1.5"],[150,"decayed:stage1.6"],[157,"decayed:stage1.7"],[171,"decayed:stage1.8"],[179,"decayed:stage1.9"],[193,"decayed:stage2.0"],[200,"decayed:stage2.1"],[206,"decayed:stage2.2"],[211,"decayed:stage2.3"],[216,"decayed:stage2.4"],[220,"decayed:stage2.5"],[224,"decayed:stage2.6"],[229,"decayed:stage2.7"],[233,"decayed:stage2.8"],[237,"decayed:stage2.8"],[241,"decayed:stage2.9"],[246,"decayed:stage3.0"],[249,"decayed:stage3.1"],[302,"decayed:stage3.2"],[352,"decayed:stage3.3"],[420,"decayed:stage3.4"],[476,"decayed:stage3.5"],[532,"decayed:stage3.6"],[588,"decayed:stage3.7"],[642,"decayed:stage3.8"],[698,"decayed:stage3.8"],[738,"decayed:stage3.9"],[CFG.destroyerPoints,"decayed:destroyer_stage"]];
 const STAGES:CommandedStage[]=[];
 for(const stage of STAGES_RAW)if(!STAGES.length||STAGES[STAGES.length-1][1]!==stage[1])STAGES.push(stage);
@@ -101,12 +102,12 @@ const nearbyClusters=(id:string,dimension:Dimension,center:Vector3):Entity[]=>{
 
 const absorbClusters=(wither:Entity):void=>{
   if(!valid(wither))return;
-  const center={x:wither.location.x,y:wither.location.y-0.5,z:wither.location.z},radiusSquared=CFG.absorbRadius*CFG.absorbRadius;
+  const center={x:wither.location.x,y:wither.location.y-0.5,z:wither.location.z},radiusSquared=COMMANDED_CLUSTER_ABSORPTION.radius*COMMANDED_CLUSTER_ABSORPTION.radius;
   let eaten=0;
   for(const cluster of nearbyClusters(wither.id,wither.dimension,center)){
     const ownership=getClusterPullOwner(cluster);if(!isClusterPullable(cluster)||ownership?.mode==="beam"||(ownership?.sourceId&&ownership.sourceId!==wither.id))continue;
     const p=cluster.location,x=center.x-p.x,y=center.y-p.y,z=center.z-p.z;
-    if(x*x+z*z>radiusSquared||Math.abs(y)>CFG.absorbY)continue;
+    if(x*x+z*z>radiusSquared||Math.abs(y)>COMMANDED_CLUSTER_ABSORPTION.y)continue;
     const represented=consumeClusterGroup(cluster);
     if(!represented)continue;
     feedCommandedWither(wither,represented);eaten+=represented;
