@@ -101,3 +101,15 @@ await test("main bodies independently scan all cluster slices without stealing o
  for(let i=0;i<192;i++){const c=new api.Entity("main-slice-"+i,"decayed:cluster",{x:0,y:71,z:0});c.dimension=dimension;api.owners.set(c.id,{mode:"vortex",id:i<96?b.id:a.id});clusters.push(c)}
  api.cache.shakingClusters=clusters;api.consumeClustersForMainStorm([a,b]);api.consumeClustersForMainStorm([a,b]);assert.ok(clusters.every((c:any)=>!c.isValid));
 });
+
+await test("beam availability repairs drift and honors forced off on both supported head types",()=>{
+ reset();const e=owner(16);api.reconcileCommandedHeads(e);const dragonHead=heads(e)[0];
+ const legacy=new api.Entity("legacy-beam","decayed:storm_head");legacy.dimension=dimension;legacy.props.set("decayed:has_beam",false);api.cache.stormHeads.push(legacy);
+ for(const head of [dragonHead,legacy]){
+  api.tickBeamAvailability();assert.equal(head.getProperty("decayed:has_beam"),true);
+  head.props.set("decayed:has_beam",false);api.tickBeamAvailability();assert.equal(head.getProperty("decayed:has_beam"),true);
+  assert.ok(api.makeBeamSource(head));
+  api.setBeamForceMode(head,"off");api.tickBeamAvailability();assert.equal(api.makeBeamSource(head),undefined);
+  api.setBeamForceMode(head,"auto");api.tickBeamAvailability();assert.ok(api.makeBeamSource(head));
+ }
+});

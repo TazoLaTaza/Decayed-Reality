@@ -7,7 +7,7 @@ import { cache } from "./cache.js";
 import { claimTerrainClusterSpawnBudget, consumeClusterGroup, markClusterActivated, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "./clusterData.js";
 import type { ClusterPullMode } from "./clusterData.js";
 import { createClusterFromBlock } from "./displayEntity.js";
-import { CLUSTER_TAGS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, selectTerrainClusterVariant, terrainClusterImpactSpec } from "./clusterConfig.js";
+import { CLUSTER_TAGS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, commandedClusterRadius, selectTerrainClusterVariant, terrainClusterImpactSpec } from "./clusterConfig.js";
 import { createTerrainClusterShape, createTerrainImpactShape } from "./clusterShape.js";
 import type { ClusterShapeOffset } from "./clusterShape.js";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
@@ -38,7 +38,7 @@ type ClusterJob={
 
 type SpawnBatch={source:Entity;sourceId:string;spec:WaveSpec;selected:Vector3[];remaining:number};
 type ScheduledSpawn={batch:SpawnBatch;kind:SpawnKind;readyTick:number};
-type SurfaceState={nextTick:number;near:boolean};
+type SurfaceState={nextTick:number;near:boolean;radius:number};
 type LeafJob={source:Entity;sourceId:string;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];reservationKeys:string[];index:number;leader?:Entity;leaderOffset?:ClusterShapeOffset;spawned:number};
 type LeafGroupState={leader:Entity;source:Entity;sourceId:string;born:number};
 type TerrainImpactJob={cluster:Entity;dimension:Dimension;center:Vector3;offsets:ClusterShapeOffset[];index:number;removed:number;maxBlocks:number;allowTreeBlocks:boolean};
@@ -59,16 +59,24 @@ const reservedBlocks=new Set<string>();
 let cursor=0,leafCursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
-const activeBodySource=(source:Entity):boolean=>isBodyClusterStorm(source);
+const commandedRadialRadius=(source:Entity):number=>source.typeId==="decayed:commanded_wither"?commandedClusterRadius(getComponentValue(source,"minecraft:mark_variant")):0;
+const activeCommandedRadialSource=(source:Entity):boolean=>{
+  if(!validEntity(source)||source.typeId!=="decayed:commanded_wither"||commandedRadialRadius(source)<=0)return false;
+  try{return (source.getComponent("minecraft:health")?.currentValue??0)>1&&!source.hasComponent("minecraft:explode" as never)}catch(error){reportCaughtError("clusters/floatingChunks","validate commanded radial cluster source",error);return false}
+};
+const activeBodySource=(source:Entity):boolean=>isBodyClusterStorm(source)||activeCommandedRadialSource(source);
 const activeLeafSource=(source:Entity):boolean=>isBodyClusterStorm(source)||isActiveCommandedStorm(source);
+const radialRadius=(source:Entity):number=>source.typeId==="decayed:commanded_wither"?commandedRadialRadius(source):SPAWN_CONFIG.surfaceRadius;
+const minimumRadialRadius=(source:Entity):number=>Math.min(SPAWN_CONFIG.minimumRadius,Math.max(0,radialRadius(source)-1));
 const nearSurface=(source:Entity):boolean=>{
-  const cached=surfaceStates.get(source.id);if(cached&&system.currentTick<cached.nextTick)return cached.near;
-  const near=hasAxisSurfaceWithin(source,SPAWN_CONFIG.surfaceRadius);
-  surfaceStates.set(source.id,{near,nextTick:system.currentTick+SPAWN_CONFIG.surfaceCheckInterval});
+  const radius=radialRadius(source);if(radius<=0)return false;
+  const cached=surfaceStates.get(source.id);if(cached&&cached.radius===radius&&system.currentTick<cached.nextTick)return cached.near;
+  const near=hasAxisSurfaceWithin(source,radius);
+  surfaceStates.set(source.id,{near,radius,nextTick:system.currentTick+SPAWN_CONFIG.surfaceCheckInterval});
   return near;
 };
 const validSource=(source:Entity,mode:ClusterPullMode):boolean=>mode==="beam"?validEntity(source)&&isBeamSource(source):activeBodySource(source)&&nearSurface(source);
-const withinBodyRadius=(source:Entity,point:Vector3):boolean=>pointWithinRadius(source.location,point,SPAWN_CONFIG.surfaceRadius);
+const withinBodyRadius=(source:Entity,point:Vector3):boolean=>pointWithinRadius(source.location,point,radialRadius(source));
 const withinBodyBlock=(source:Entity,block:Block):boolean=>withinBodyRadius(source,{x:block.x+0.5,y:block.y+0.5,z:block.z+0.5});
 const randomInt=(min:number,max:number):number=>min+Math.floor(Math.random()*(Math.max(min,max)-min+1));
 const randomWaveInterval=(spec:WaveSpec):number=>Math.max(20,spec.interval+randomInt(-spec.intervalVariance,spec.intervalVariance));
@@ -151,7 +159,7 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pre
   return undefined;
 };
 
-const pickBodyTerrainBlock=(source:Entity,origin:Vector3=source.location,radius:number=SPAWN_CONFIG.radius,preferCenter:boolean=true,minimumRadius:number=SPAWN_CONFIG.minimumRadius):Block|undefined=>
+const pickBodyTerrainBlock=(source:Entity,origin:Vector3=source.location,radius:number=radialRadius(source),preferCenter:boolean=true,minimumRadius:number=minimumRadialRadius(source)):Block|undefined=>
   pickTerrainBlockNear(source.dimension,origin,radius,preferCenter,minimumRadius,block=>withinBodyBlock(source,block));
 
 const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
@@ -368,7 +376,7 @@ const processLeafJobs=():number=>{
 
 /** Starts randomized autonomous body schedules and removes timers for inactive bodies. */
 const scheduleWaves=():void=>{
-  const tick=system.currentTick,sources=(cache.mainStormDragons??[]).filter(source=>activeBodySource(source));
+  const tick=system.currentTick,sources=[...(cache.mainStormDragons??[]),...(cache.commandedWithers??[])].filter(source=>activeBodySource(source));
   if(!sources.length){nextWaveTick.clear();surfaceStates.clear();return}
   const activeIds=new Set<string>();
   for(const source of sources){

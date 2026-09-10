@@ -9,7 +9,7 @@ const mocks=runInNewContext(legacy.slice(legacy.indexOf("const mocks="),legacy.i
 const result=await build({stdin:{contents:"export * from './src/clusters/clusterShape.ts';export * from './src/clusters/floatingChunks.ts';export * from './src/clusters/clusterConfig.ts';export * from '@minecraft/server';",resolveDir:resolve(".")},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"host",setup(b){
  b.onResolve({filter:/.*/},a=>{const p=resolve(a.resolveDir,a.path).replaceAll("\\","/"),k=Object.keys(mocks).find(k=>a.path===k||p.endsWith("/"+k));return k?{path:k,namespace:"mock"}:undefined});
  b.onLoad({filter:/.*/,namespace:"mock"},a=>({contents:mocks[a.path],loader:"js"}));
- b.onLoad({filter:/floatingChunks\.ts$/},a=>({contents:readFileSync(a.path,"utf8")+"\nexport {processTerrainImpacts,terrainImpacts};",loader:"ts"}));
+ b.onLoad({filter:/floatingChunks\.ts$/},a=>({contents:readFileSync(a.path,"utf8")+"\nexport {processTerrainImpacts,terrainImpacts,processJobs};",loader:"ts"}));
 }}]});
 const api=await import("data:text/javascript;base64,"+Buffer.from(result.outputFiles[0].text).toString("base64"));
 const json=(p:string)=>JSON.parse(readFileSync(p,"utf8"));
@@ -85,4 +85,15 @@ test("real terrain marker writes shape 14 without clamping and retains material 
  const e={setProperty(k:string,v:any){assert.ok(properties[k]);if(properties[k].type==="int")assert.ok(v>=properties[k].range[0]&&v<=properties[k].range[1]);values.set(k,v)}};
  const mark=runInNewContext(marker,{resolveClusterLeader:()=>e,TERRAIN_CLUSTER_CONFIG:api.TERRAIN_CLUSTER_CONFIG,terrainClusterVisual:()=>({material:4,grass:true,transparent:false}),setTag:(_:any,t:string,on:boolean)=>on?tags.add(t):tags.delete(t),CLUSTER_TAGS:api.CLUSTER_TAGS,setDynamic:()=>{},CLUSTER_DYNAMIC:api.CLUSTER_DYNAMIC,CLUSTER_PROPERTIES:api.CLUSTER_PROPERTIES,reportCaughtError:(_:any,__:any,error:any)=>{throw error}});
  mark(e,14,"minecraft:grass_block");assert.equal(values.get("decayed:terrain_shape"),14);assert.equal(values.get("decayed:terrain_grass"),true);assert.ok(tags.has("terrain_cluster_variant_14"));
+});
+
+test("Commanded Wither autonomously extracts terrain without a beam or leaves",()=>{
+ const g=ground(),e=new api.Entity("autonomous-commanded","decayed:commanded_wither",{x:0,y:70,z:0});
+ e.dimension=g.dimension;e.components["minecraft:mark_variant"]={value:16};e.components["minecraft:health"]={currentValue:100};
+ g.dimension.getBlockFromRay=(_origin:any,direction:any)=>direction.y<0?{block:g.block}:undefined;
+ g.dimension.getEntities=()=>[];api.cache.commandedWithers=[e];api.cache.mainStormDragons=[];api.cache.vortexSources=[];
+ const count=api.spawned.length,random=Math.random;Math.random=()=>.1;
+ try{for(let tick=0;tick<250;tick+=2){api.system.currentTick=tick;api.processJobs()}}finally{Math.random=random}
+ assert.ok(api.spawned.length>count,"autonomous terrain creation must run");
+ assert.ok(api.spawned.slice(count).some((c:any)=>api.owners.get(c.entity.id)?.id===e.id));
 });

@@ -76,7 +76,7 @@ const configNumber=(key:string,fallback:number,min:number,max:number):number=>{
 };
 
 /** Reads an entity's skin id without allowing component errors to escape. */
-const getSkinId=(entity:Entity):number=>{try{return entity.getComponent("minecraft:skin_id")?.value??0}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return entity.getComponent(\"minecraft:skin_id\")?.value??0 at source line 77",error);return 0}};
+const getSkinId=(entity:Entity):number=>{if(!entity.isValid)return 0;try{return entity.getComponent("minecraft:skin_id")?.value??0}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return entity.getComponent(\"minecraft:skin_id\")?.value??0 at source line 77",error);return 0}};
 
 /** Reads an entity's variant without allowing component errors to escape. */
 const getVariant=(entity:Entity):number=>{try{return entity.getComponent("minecraft:variant")?.value??0}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","return entity.getComponent(\"minecraft:variant\")?.value??0 at source line 80",error);return 0}};

@@ -1605,10 +1605,7 @@
 	"decayed:stripped_tainted_log": {
 	  "sound": "wood"
 	},
-	"decayed:stripped_tainted_wood": {
-	  "sound": "wood",
-	  "textures": "decayed_content_stripped_tainted_log"
-	},
+	"decayed:stripped_tainted_wood": {"sound":"wood"},
 	"decayed:super_beacon": {
 	  "sound": "glass"
 	},
@@ -1618,18 +1615,8 @@
 	"decayed:tainted_carved_pumpkin": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_chiseled_sandstone": {
-	  "sound": "stone",
-	  "textures": {
-	    "down": "decayed_content_tainted_sandstone_top",
-	    "side": "decayed_content_tainted_chiseled_sandstone",
-	    "up": "decayed_content_tainted_sandstone_top"
-	  }
-	},
-	"decayed:tainted_cobblestone": {
-	  "sound": "stone",
-	  "textures": "decayed_content_tainted_cobblestone"
-	},
+	"decayed:tainted_chiseled_sandstone": {"sound":"stone"},
+	"decayed:tainted_cobblestone": {"sound":"stone"},
 	"decayed:tainted_cobblestone_slab": {
 	  "sound": "stone"
 	},
@@ -1639,22 +1626,11 @@
 	"decayed:tainted_cobblestone_wall": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_cut_sandstone": {
-	  "sound": "stone",
-	  "textures": {
-	    "down": "decayed_content_tainted_sandstone_top",
-	    "side": "decayed_content_tainted_cut_sandstone",
-	    "up": "decayed_content_tainted_sandstone_top"
-	  }
-	},
+	"decayed:tainted_cut_sandstone": {"sound":"stone"},
 	"decayed:tainted_cut_sandstone_slab": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_dirt": {
-	  "isotropic": true,
-	  "sound": "gravel",
-	  "textures": "decayed_content_tainted_dirt"
-	},
+	"decayed:tainted_dirt": {"sound":"gravel"},
 	"decayed:tainted_door": {
 	  "sound": "wood"
 	},
@@ -1667,11 +1643,7 @@
 	"decayed:tainted_fence_gate": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_flesh_block": {
-	  "isotropic": true,
-	  "sound": "slime",
-	  "textures": "decayed_content_tainted_flesh_block"
-	},
+	"decayed:tainted_flesh_block": {"sound":"slime"},
 	"decayed:tainted_flesh_veins": {
 	  "sound": "slime"
 	},
@@ -1693,28 +1665,15 @@
 	"decayed:tainted_mushroom": {
 	  "sound": "grass"
 	},
-	"decayed:tainted_planks": {
-	  "sound": "wood",
-	  "textures": "decayed_content_tainted_planks"
-	},
+	"decayed:tainted_planks": {"sound":"wood"},
 	"decayed:tainted_pressure_plate": {
 	  "sound": "wood"
 	},
 	"decayed:tainted_pumpkin": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_sand": {
-	  "sound": "sand",
-	  "textures": "decayed_content_tainted_sand"
-	},
-	"decayed:tainted_sandstone": {
-	  "sound": "stone",
-	  "textures": {
-	    "down": "decayed_content_tainted_sandstone_bottom",
-	    "side": "decayed_content_tainted_sandstone",
-	    "up": "decayed_content_tainted_sandstone_top"
-	  }
-	},
+	"decayed:tainted_sand": {"sound":"sand"},
+	"decayed:tainted_sandstone": {"sound":"stone"},
 	"decayed:tainted_sandstone_slab": {
 	  "sound": "stone"
 	},
@@ -1730,10 +1689,7 @@
 	"decayed:tainted_slab": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_smooth_sandstone": {
-	  "sound": "stone",
-	  "textures": "decayed_content_tainted_sandstone_top"
-	},
+	"decayed:tainted_smooth_sandstone": {"sound":"stone"},
 	"decayed:tainted_smooth_sandstone_slab": {
 	  "sound": "stone"
 	},
@@ -1743,10 +1699,7 @@
 	"decayed:tainted_stairs": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_stone": {
-	  "sound": "stone",
-	  "textures": "decayed_content_tainted_stone"
-	},
+	"decayed:tainted_stone": {"sound":"stone"},
 	"decayed:tainted_stone_button": {
 	  "sound": "stone"
 	},
@@ -1765,10 +1718,7 @@
 	"decayed:tainted_trapdoor": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_wood": {
-	  "sound": "wood",
-	  "textures": "decayed_content_tainted_log"
-	},
+	"decayed:tainted_wood": {"sound":"wood"},
 	"decayed:tainted_zombie_lying": {
 	  "sound": "slime"
 	},

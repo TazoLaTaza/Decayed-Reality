@@ -10,7 +10,7 @@
 					"scale": {
 						"0.0": {
 							"post": [2000, 2000, 2000],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"4.125": ["10*query.property('decayed:render_distance')", "10*query.property('decayed:render_distance')", "10*query.property('decayed:render_distance')"]
 					}

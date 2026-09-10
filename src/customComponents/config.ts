@@ -14,6 +14,7 @@ const LEGACY_OWNER_TAG="decayed:config_owner",LEGACY_PREFIX="dr_cfg",LEGACY_META
 const SLOT_KEYS:Record<SlotName,string>={a:"decayed:config_store_a",b:"decayed:config_store_b"};
 const HEAD_KEY="decayed:config_store_head",MAX_SERIALIZED_LENGTH=30_000;
 const STORE_KEYS:StoreKeys={slots:SLOT_KEYS,head:HEAD_KEY};
+let worldReady=false;
 let mem:ConfigRecord={},loaded=false,dirty=false,revision=0,activeSlot:SlotName|null=null,lastSaveError:string|null=null,legacyMigrated=false,lastLegacyScan=-999999;
 
 const validPlayer=(player:Player|undefined|null):player is Player=>{try{return !!player?.isValid}catch{return false}};
@@ -70,6 +71,7 @@ const writeEnvelope=(slot:SlotName,revisionValue:number,payload:string,keys:Stor
 };
 const initialize=():boolean=>{
   if(loaded)return true;
+  if(!worldReady)return false;
   try{
     const selected=selectEnvelope();
     if(selected){mem=parseRecord(selected.envelope.payload)??{};revision=selected.envelope.revision;activeSlot=selected.slot}else{mem={};revision=0;activeSlot=null}
@@ -125,8 +127,9 @@ const migrateLegacy=(candidate?:Player):boolean=>{
   return true;
 };
 
-try{world.afterEvents.worldLoad.subscribe(()=>{initialize();migrateLegacy()})}catch(error){reportCaughtError("Config","subscribe to worldLoad",error,{level:"error"})}
+try{world.afterEvents.worldLoad.subscribe(()=>{worldReady=true;initialize();migrateLegacy()})}catch(error){reportCaughtError("Config","subscribe to worldLoad",error,{level:"error"})}
 scheduleInterval("customComponents/config","critical",()=>{
+  worldReady=true;
   if(!initialize())return;
   if(system.currentTick-lastLegacyScan>=40&&!legacyMigrated){lastLegacyScan=system.currentTick;migrateLegacy()}
   save();

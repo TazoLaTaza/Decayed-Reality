@@ -49,9 +49,9 @@
                 "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
               },
               "minecraft:bedrock",
-              "decayed:hardened_flesh_block",
+              "decayed:hardened_storm_flesh",
               "decayed:tainted_flesh_block",
-              "decayed:infected_flesh_block",
+              "decayed:tainted_flesh_block",
               "decayed:tainted_stone",
               "decayed:tainted_sand",
               "decayed:tainted_dirt",

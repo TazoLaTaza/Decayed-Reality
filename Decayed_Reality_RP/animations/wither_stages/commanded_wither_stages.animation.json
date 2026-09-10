@@ -1735,31 +1735,31 @@
 						"0.4167": {
 							"pre": [-23, 0, 0],
 							"post": [-23, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"0.7083": {
 							"post": [-52.11, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"0.8333": {
 							"post": [-38, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"0.9167": {
 							"post": [-1.68, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.0833": {
 							"post": [-1.68, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"1.375": {
 							"post": [0.38, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"3.0833": {
 							"post": [-1.68, 0, 0],
-							"lerp_mode": "catmullrom"
+							"lerp_mode": "linear"
 						},
 						"4.125": [0, 0, 0],
 						"4.625": ["-math.cos(query.anim_time*2000)*0.9", 0, 0],

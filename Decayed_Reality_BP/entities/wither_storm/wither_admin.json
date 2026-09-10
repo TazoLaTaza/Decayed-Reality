@@ -816,8 +816,7 @@
         "is_pushable_by_piston": true
       },
       "minecraft:conditional_bandwidth_optimization": {},
-      "minecraft:environment_sensor": {
-        "on_environment": {
+      "minecraft:environment_sensor": {"triggers": [{
           "filters": {
             "all_of": [
               {
@@ -828,8 +827,7 @@
             ]
           },
           "event": "minecraft:die"
-        }
-      },
+        }]},
       "minecraft:timer": {
         "looping": false,
         "time": 13,

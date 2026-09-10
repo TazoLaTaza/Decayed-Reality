@@ -7,7 +7,8 @@ import { clearHeadRuntime,headBindings,headStates } from "./state.js";
 export type CommandedSlot="center"|"left"|"right";
 export const COMMANDED_SLOTS:readonly CommandedSlot[]=["center","left","right"];
 export const COMMANDED_HEAD_OWNER="decayed:commanded_owner",COMMANDED_HEAD_SLOT="decayed:commanded_slot";
-const owners=new Map<string,Entity>(),heads=new Map<string,Entity>(),missing=new Set<string>(),restoreAfter=new Map<string,number>();
+const owners=new Map<string,Entity>(),heads=new Map<string,Entity>(),missing=new Set<string>(),restoreAfter=new Map<string,number>(),restoreMisses=new Map<string,number>();
+const RESTORE_RETRY_LIMIT=3;
 let started=false,ownerCursor=0;
 const key=(slot:CommandedSlot):string=>"decayed:commanded_head_"+slot;
 export const commandedStage=(owner:Entity):number=>{const mark=owner.getComponent("minecraft:mark_variant")?.value??0;return mark>=101&&mark<=104?10:mark};
@@ -31,8 +32,11 @@ export const reconcileCommandedHeads=(owner:Entity,stage=commandedStage(owner)):
   for(const slot of COMMANDED_SLOTS){
     const saved=owner.getDynamicProperty(key(slot)),matches=[...heads.values()].filter(h=>h.isValid&&h.getDynamicProperty(COMMANDED_HEAD_OWNER)===owner.id&&commandedHeadSlot(h)===slot).sort((a,b)=>a.id.localeCompare(b.id));
     let head=matches.find(h=>h.id===saved)??matches[0];
-    if(!head&&typeof saved==="string"&&!missing.has(saved)){
-      let restored:Entity|undefined;if(system.currentTick>=(restoreAfter.get(saved)??0)){restored=world.getEntity(saved);restoreAfter.set(saved,system.currentTick+20)}if(restored?.isValid&&restored.getDynamicProperty(COMMANDED_HEAD_OWNER)===owner.id&&commandedHeadSlot(restored)===slot){heads.set(restored.id,restored);head=restored}
+    if(!head&&typeof saved==="string"&&!missing.has(saved)&&system.currentTick>=(restoreAfter.get(saved)??0)){
+      const restored=world.getEntity(saved),matchesOwner=restored?.isValid&&restored.getDynamicProperty(COMMANDED_HEAD_OWNER)===owner.id&&commandedHeadSlot(restored)===slot;
+      restoreAfter.set(saved,system.currentTick+20);
+      if(matchesOwner){heads.set(restored.id,restored);head=restored;restoreMisses.delete(saved)}
+      else{const misses=(restoreMisses.get(saved)??0)+1;if(misses>=RESTORE_RETRY_LIMIT){missing.add(saved);restoreAfter.delete(saved);restoreMisses.delete(saved)}else restoreMisses.set(saved,misses)}
     }
     for(const duplicate of matches)if(duplicate!==head)forget(duplicate);
     if(!wanted.includes(slot)){

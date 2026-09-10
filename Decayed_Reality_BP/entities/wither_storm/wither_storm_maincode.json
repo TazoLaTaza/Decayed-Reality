@@ -116,10 +116,10 @@
         },
         "decayed:head_scale": {
           "type": "float",
-          "default": 1,
+          "default": 1.0,
           "range": [
             0.1,
-            4
+            4.0
           ],
           "client_sync": true
         }
@@ -1582,7 +1582,7 @@
           "command": ["tag @s add dragon_head"]
         },
         "set_property": {
-          "decayed:head_scale": 1,
+          "decayed:head_scale": 0.9,
           "decayed:has_beam": true
         }
       },
@@ -1713,7 +1713,7 @@
           "command": [
             "scriptevent decayed:wither_hurt_shoot_skull",
             "stopsound @a mob.wither_storm.tractorbeam",
-            "camerashake add @a[r=15] 0.015 1 rotational"
+            "camerashake add @a[r=25] 0.015 1 rotational"
           ]
         }
       },

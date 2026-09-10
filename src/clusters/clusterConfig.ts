@@ -62,6 +62,22 @@ export const SPAWN_CONFIG={
   beam:{radius:7,minMembers:2,maxMembers:8}
 } as const;
 
+export const COMMANDED_CLUSTER_RADII=[
+  [1,14],
+  [10,22],
+  [20,30],
+  [28,38],
+  [36,46]
+] as const;
+
+export const commandedClusterRadius=(rawStage:number):number=>{
+  const stage=rawStage>=101&&rawStage<=104?10:rawStage;
+  if(stage<1||stage>=40)return 0;
+  let radius=0;
+  for(const [minimumStage,value] of COMMANDED_CLUSTER_RADII){if(stage<minimumStage)break;radius=value}
+  return radius;
+};
+
 export type TerrainClusterSizeClass="small"|"medium"|"large";
 
 export const TERRAIN_CLUSTER_CONFIG={

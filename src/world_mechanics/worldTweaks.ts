@@ -1,7 +1,7 @@
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
-import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { EntityTypes, EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import type { Block, Dimension, Entity, Player, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
@@ -146,7 +146,7 @@ const refreshLocalCache=():void=>{
   localCache.clusters=needsBuild?[...(cache.shakingClusters??[])]:[];
   localCache.stormHeads=needsBuild?[...(cache.stormHeads??[])]:[];
 
-  try{localCache.targets=needsBuild?dimension.getEntities({type:"misc:target"}):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.targets=needsBuild?dimension.getEntities({type:\"misc:target\"}):[] at source line 109",error);localCache.targets=[]}
+  try{localCache.targets=needsBuild?(EntityTypes.get("misc:target")?dimension.getEntities({type:"misc:target"}):[]):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.targets=needsBuild?dimension.getEntities({type:\"misc:target\"}):[] at source line 109",error);localCache.targets=[]}
   try{localCache.commandVisuals=enabled("command_block_visuals.enabled",true)?dimension.getEntities({type:"decayed:command_block_visuals"}):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.commandVisuals=enabled(\"command_block_visuals.enabled\",true)?dimension.getEntities({type:\"decayed:command_block_visuals\"}):[] at source line 110",error);localCache.commandVisuals=[]}
   try{localCache.items=enabled("powered_beacon.enabled",true)?dimension.getEntities({type:"minecraft:item"}):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.items=enabled(\"powered_beacon.enabled\",true)?dimension.getEntities({type:\"minecraft:item\"}):[] at source line 111",error);localCache.items=[]}
 };
@@ -166,6 +166,7 @@ const cleanupCommandBlockVisuals=():void=>{
 
 /** Creates a build target when clusters carry building materials and clears stale head distraction. */
 const tickBuildTargets=():void=>{
+  if(!EntityTypes.get("misc:target"))return;
   if(!enabled("enabled",true)||!enabled("build_target.enabled",true))return;
   const dimension=getOverworld(),clusters=localCache.clusters;
   if(!dimension)return;

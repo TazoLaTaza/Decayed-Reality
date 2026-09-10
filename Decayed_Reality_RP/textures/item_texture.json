@@ -391,7 +391,11 @@
 		  "textures": "textures/blocks/important_blocks/command_block_block"
 		}
 	,
-"decayed_bio_golden_apple_stew":{"textures":"textures/decayed_bio/items/golden_apple_stew"}
+"decayed_bio_golden_apple_stew":{"textures":"textures/decayed_bio/items/golden_apple_stew"},
+    "decayed_content_tainted_dust": {"textures":"textures/decayed_content/blocks/tainted_dust_dot"},
+    "decayed_content_tainted_flesh_veins": {"textures":"textures/decayed_content/blocks/tainted_flesh_veins"},
+    "decayed_content_tainted_mushroom": {"textures":"textures/decayed_content/blocks/tainted_mushroom"},
+    "decayed_content_tainted_torch": {"textures":"textures/decayed_content/blocks/tainted_torch"}
 },
 	"resource_pack_name": "New Project",
 	"texture_name": "atlas.items"

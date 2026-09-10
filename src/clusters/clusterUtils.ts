@@ -9,7 +9,7 @@ export const normalize=(vector:Vector3):Vector3=>{const length=magnitude(vector)
 
 export const validEntity=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("clusters/clusterUtils","return !!entity?.isValid at source line 9",error);return false}};
 export const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("clusters/clusterUtils","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 10",error);return false}};
-export const getComponentValue=(entity:Entity,id:string,fallback=0):number=>{try{
+export const getComponentValue=(entity:Entity,id:string,fallback=0):number=>{if(!validEntity(entity))return fallback;try{
   const value=(entity as unknown as {getComponent:(componentId:string)=>{value?:number}|undefined}).getComponent(id)?.value;
   return typeof value==="number"?value:fallback;
 }catch(error){reportCaughtError("clusters/clusterUtils","const value=(entity as unknown as {getComponent:(componentId:string)=>{value?:number}|undefined}).getComponent(id)?.value; return typeof val at source line 14",error);return fallback}};
