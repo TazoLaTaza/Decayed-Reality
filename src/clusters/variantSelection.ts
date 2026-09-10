@@ -5,10 +5,12 @@ export type ClusterStage={devour:boolean;phase:number;growth:number;commanded?:b
 export const NORMAL_CLUSTER_VARIANTS=11,FLAT_CLUSTER_VARIANTS=14;
 export const destroyerProgress=(phase:number):number=>Math.max(0,Math.min(1,((Number.isFinite(phase)?phase:1)-1)/11));
 export const destroyerGrassKind=(phase:number,flat:boolean,seed:number):"flat"|"single"|"glue"|"normal"=>{
-  const chance=flat?.45+.35*destroyerProgress(phase):0,roll=(seed>>>0)/4294967296;
+  const roll=(seed>>>0)/4294967296;
+  if(!flat)return roll<.65?"single":roll<.98?"glue":"normal";
+  const chance=.75+.2*destroyerProgress(phase);
   if(roll<chance)return"flat";
   const remainder=(roll-chance)/(1-chance);
-  return remainder<.65?"single":remainder<.95?"glue":"normal";
+  return remainder<.7?"single":"glue";
 };
 export const clusterVariantRange=(stage:ClusterStage,flat=false):readonly [number,number]=>{
   const last=flat?FLAT_CLUSTER_VARIANTS:NORMAL_CLUSTER_VARIANTS;

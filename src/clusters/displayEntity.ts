@@ -28,9 +28,9 @@ const configureVisual=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:
   return entity;
 };
 
-export const configureDisplayEntity=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:BlockStateData):Entity=>{
+export const configureDisplayEntity=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:BlockStateData,activationTicks:number=LIFECYCLE_CONFIG.activationTicks):Entity=>{
   configureVisual(entity,typeId,itemStack,states);
-  primeClusterState(entity,system.currentTick+LIFECYCLE_CONFIG.activationTicks);
+  primeClusterState(entity,system.currentTick+Math.max(1,Math.floor(activationTicks)));
   return entity;
 };
 
@@ -51,22 +51,22 @@ export const createDisplayOnlyEntity=(dimension:Dimension,location:Vector3,itemT
   return configureDisplayOnlyEntity(entity,itemTypeId,itemStack,states);
 };
 
-export const claimBlockForEntity=(entity:Entity,block:Block):boolean=>{
+export const claimBlockForEntity=(entity:Entity,block:Block,activationTicks:number=LIFECYCLE_CONFIG.activationTicks):boolean=>{
   if(!valid(entity)||!block?.isValid)return false;
   const typeId=block.typeId;
   let states:BlockStateData|undefined,itemStack:ItemStack|undefined;
   try{states=block.permutation.getAllStates() as BlockStateData}catch(error){reportCaughtError("clusters/displayEntity","states=block.permutation.getAllStates() as BlockStateData at source line 56",error);}
   try{itemStack=block.permutation.getItemStack(1)}catch(error){reportCaughtError("clusters/displayEntity","itemStack=block.permutation.getItemStack(1) at source line 57",error);}
-  configureDisplayEntity(entity,typeId,itemStack,states);
+  configureDisplayEntity(entity,typeId,itemStack,states,activationTicks);
   try{block.setType("minecraft:air");return true}catch(error){reportCaughtError("clusters/displayEntity","block.setType(\"minecraft:air\");return true at source line 59",error);
     try{entity.remove()}catch(error){reportCaughtError("clusters/displayEntity","entity.remove() at source line 60",error);}
     return false;
   }
 };
 
-export const createClusterFromBlock=(block:Block,location:Vector3={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5}):Entity|undefined=>{
+export const createClusterFromBlock=(block:Block,location:Vector3={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5},activationTicks:number=LIFECYCLE_CONFIG.activationTicks):Entity|undefined=>{
   if(!block?.isValid||block.isAir||block.isLiquid)return undefined;
   let entity:Entity;
   try{entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location)}catch(error){reportCaughtError("clusters/displayEntity","entity=block.dimension.spawnEntity(CLUSTER_ENTITY_TYPE,location) at source line 68",error);return undefined}
-  return claimBlockForEntity(entity,block)?entity:undefined;
+  return claimBlockForEntity(entity,block,activationTicks)?entity:undefined;
 };

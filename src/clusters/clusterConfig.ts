@@ -135,6 +135,8 @@ export const LIFECYCLE_CONFIG={
   collisionProbeMembers:12
 } as const;
 
+export const BEAM_CLUSTER_ACTIVATION_TICKS=Math.ceil(LIFECYCLE_CONFIG.activationTicks/3);
+
 export type ClusterPullConfig={
   maxDistance:number;
   minimumPullRadius:number;

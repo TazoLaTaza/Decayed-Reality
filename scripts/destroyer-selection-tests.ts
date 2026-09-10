@@ -45,21 +45,26 @@ test("later Destroyer weights reduce the early range while keeping it possible",
  assert.ok(later>9500);assert.equal(api.selectPhaseClusterVariant(stage,flat,0),0);
  }
 });
-test("grass family proportions progress from flat 45 percent to 80 percent",()=>{
- for(const [phase,expected] of [[1,.45],[6,.45+.35*5/11],[12,.8]]){
+test("grass family proportions progress from flat 75 percent to 95 percent",()=>{
+ for(const [phase,expected] of [[1,.75],[6,.75+.2*5/11],[12,.95]]){
  const counts:any={flat:0,single:0,glue:0,normal:0};
  for(let n=0;n<10000;n++)counts[api.destroyerGrassKind(phase,true,Math.floor(n/10000*4294967296))]++;
  assert.ok(Math.abs(counts.flat/10000-expected)<.001);
- assert.ok(counts.flat>counts.single&&counts.single>counts.glue&&counts.glue>counts.normal&&counts.normal>0);
+ assert.ok(counts.flat>counts.single&&counts.single>counts.glue&&counts.normal===0);
  for(let n=0;n<100;n++)assert.notEqual(api.destroyerGrassKind(phase,false,n*42949672),"flat");
  }
 });
-test("real grass selector offers each family without increasing support reads",()=>{
+test("real grass selector heavily prefers flat without increasing support reads",()=>{
  for(const id of ["minecraft:grass_block","minecraft:grass"]){const counts:any={flat:0,single:0,glue:0,normal:0};const g=ground(()=>64,id);
  for(let i=0;i<3000;i++){const before=g.reads(),selection=api.selectTerrainCluster(destroyer("grass-new-"+i,12),g.block);assert.ok(selection);assert.ok(g.reads()-before<=26);
  counts[selection.kind??(selection.shape===14?"flat":"normal")]++}
- assert.ok(counts.flat>counts.single&&counts.single>counts.glue&&counts.glue>counts.normal&&counts.normal>0,JSON.stringify(counts));
+ assert.ok(counts.flat>counts.single&&counts.single>counts.glue&&counts.normal===0,JSON.stringify(counts));
  }
+});
+test("isolated exposed grass can still produce flat terrain clusters",()=>{
+ const g=ground((x:number,z:number)=>x===0&&z===0?64:63,"minecraft:grass_block");let flats=0;
+ for(let i=0;i<500;i++){const before=g.reads(),selection=api.selectTerrainCluster(destroyer("isolated-grass-"+i,12),g.block);assert.ok(selection);assert.ok(g.reads()-before<=26);if(selection.shape===14)flats++}
+ assert.ok(flats>=430,`flat=${flats}`);
 });
 test("terrain exposure and crater guards still reject invalid anchors",()=>{
  for(const g of [ground(()=>67),ground((x:number,z:number)=>x===0&&z===0?64:66)])assert.equal(api.selectTerrainCluster(destroyer("crater",12),g.block),undefined);

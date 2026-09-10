@@ -30,14 +30,14 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
   updateInterval:1,
   epsilon:0.05,
   smoothing:0.16,
-  beamTravel:{distance:56,maxStep:0.65},
+  beamTravel:{distance:76,maxStep:0.65},
   body:[
     {offset:{x:0,y:22,z:0},scaleXZ:3.2,scaleY:2.68,compensation:24},
     {offset:{x:0,y:-4,z:0},scaleXZ:2.85,scaleY:3.55,compensation:24}
   ],
   commanded:{offset:{x:0,y:-0.5,z:0},scaleXZ:1,scaleY:0.8,compensation:5},
   head:{offset:{x:0,y:0,z:0},scaleXZ:1.55,scaleY:1.55,compensation:10},
-  beam:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:1,compensation:14}
+  beam:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:1,compensation:18}
 };
 
 const values=new Map<string,number>(),beamTransitions=new Set<string>();

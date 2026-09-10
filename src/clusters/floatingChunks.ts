@@ -90,15 +90,16 @@ const terrainSupport=(block:Block):{support:number;flat:boolean;higher:boolean;e
 };
 export const terrainSupportCount=(block:Block):number=>terrainSupport(block).support;
 export const selectTerrainCluster=(source:Entity,block:Block):{shape:number;flatVariant:number;kind?:"single"|"glue"}|undefined=>{
-  const sample=terrainSupport(block),seed=terrainSeed(source,block);
+  const sample=terrainSupport(block),seed=terrainSeed(source,block),grass=isGrassTerrain(block.typeId);
   if(sample.higher||!sample.exposed)return;
+  const grassFlat=grass&&sample.support>=1;
   const devour=getComponentValue(source,"minecraft:skin_id",1)===3,phase=getComponentValue(source,"minecraft:variant",1);
   let growth=0;
   if(devour)for(const axis of ["x","y","z"]){const value=source.getProperty("decayed:proc_scale_"+axis);if(typeof value==="number"&&Number.isFinite(value))growth=Math.max(growth,value)}
-  const stage={devour,phase:devour?phase-15:phase,growth,commanded:source.typeId==="decayed:commanded_wither"},grass=isGrassTerrain(block.typeId);
-  const grassKind=grass&&isDestroyerClusterSource(source)?destroyerGrassKind(phase,sample.flat,Math.imul(seed^0x51ed270b,0x85ebca6b)):undefined;
+  const stage={devour,phase:devour?phase-15:phase,growth,commanded:source.typeId==="decayed:commanded_wither"};
+  const grassKind=grass&&isDestroyerClusterSource(source)?destroyerGrassKind(phase,grassFlat,Math.imul(seed^0x51ed270b,0x85ebca6b)):undefined;
   if(grassKind==="single"||grassKind==="glue")return{shape:0,flatVariant:2,kind:grassKind};
-  const flat=sample.flat&&(grassKind?grassKind==="flat":grass||((seed>>>0)%10)<6);
+  const flat=(grass?grassFlat:sample.flat)&&(grassKind?grassKind==="flat":grass||((seed>>>0)%10)<6);
   if(grass&&!flat&&!grassKind)return;
   const variant=selectPhaseClusterVariant(stage,flat,seed);
   return{shape:flat?14:variant,flatVariant:flat?variant:2};

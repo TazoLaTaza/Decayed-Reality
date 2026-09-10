@@ -54,7 +54,7 @@ const mocks={
   `,
   "clusters/displayEntity.js":`
     import {Entity,spawned} from '@minecraft/server';
-    export const createClusterFromBlock=b=>{const e=new Entity('spawn:'+spawned.length,'decayed:cluster',b.location);e.dimension=b.dimension;spawned.push({entity:e,typeId:b.typeId,point:{...b.location}});b.typeId='minecraft:air';b.isAir=true;return e};
+    export const createClusterFromBlock=(b,location,activationTicks)=>{const e=new Entity('spawn:'+spawned.length,'decayed:cluster',b.location);e.dimension=b.dimension;spawned.push({entity:e,typeId:b.typeId,point:{...b.location},activationTicks});b.typeId='minecraft:air';b.isAir=true;return e};
   `
 };
 const modules=["core/Scheduler","core/world","storm_head/math","storm_head/config","storm_head/state","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/beamClusters","storm_head/structureTargets","systems/constructionBlocks","systems/stormHuntFlight","clusters/clusterPull","clusters/clusterDarkness","clusters/clusterConfig","clusters/clusterShape","ticking/WitherStormTick_evolution"];
@@ -99,11 +99,11 @@ await test('beam darkness uses a fixed tractor-beam zone and a bounded visual st
   let value=0;for(let i=0;i<10;i++)value=api.limitBeamDarkness(value,39,.65);near(value,6.5);
 });
 
-await test('beam-locked shaking clusters darken before pullable activation',()=>{
+await test('shaking clusters cannot tractor-lock or darken before pullable activation',()=>{
   const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'dark-shaking','decayed:cluster',api.pointOnRay(source.origin,source.direction,50));
   cluster.setProperty('decayed:pullable',false);cluster.addTag('beam_ground_cluster');api.cache.clusterEntities=[cluster];api.cache.beamSources=[head];
-  assert.ok(api.captureBeamLock(cluster,head));api.startClusterDarknessSystem();step(3);
-  assert.ok(Number(cluster.getProperty('decayed:stormdist')??0)>0,'beam lock failed to darken shaking cluster');
+  assert.equal(api.captureBeamLock(cluster,head),false);api.startClusterDarknessSystem();step(3);
+  assert.equal(api.isBeamLocked(cluster),false);assert.equal(Number(cluster.getProperty('decayed:stormdist')??0),0);
   assert.equal(cluster.getProperty('decayed:pullable'),false);
 });
 
@@ -234,10 +234,18 @@ await test('beam orbit radius stays clamped inside the local cone',()=>{
   assert.ok(api.captureBeamLock(cluster,head));for(let i=0;i<6;i++){api.system.currentTick++;api.tickBeamLocks()}
   const lock=api.beamLocks.get(cluster.id),live=api.makeBeamSource(head);assert.ok(lock);assert.ok(lock.orbitRadius<=api.beamRadiusAt(live,lock.beamT)*.72+1e-8,'orbit radius escaped local cone cap');
 });
-await test('beam-generated shaking clusters can move before their normal activation delay',()=>{
+await test('shaking clusters stay unlocked and stationary until activation finishes',()=>{
   const {head,dim}=setup(),source=api.makeBeamSource(head),cluster=putEntity(dim,'shaking','decayed:cluster',api.pointOnRay(source.origin,source.direction,60)),before={...cluster.location};cluster.setProperty('decayed:pullable',false);cluster.addTag('beam_ground_cluster');
-  assert.ok(api.captureBeamLock(cluster,head),'beam-created shaking cluster was rejected');api.system.currentTick++;api.tickBeamLocks();
-  assert.ok(api.dist(before,cluster.location)>0,'shaking cluster stayed frozen');assert.ok(api.dist(before,cluster.location)<=api.BEAM_CFG.clusterBeamMaxStep+.0001);assert.equal(cluster.getProperty('decayed:pullable'),false,'beam movement prematurely ended shake state');
+  assert.equal(api.captureBeamLock(cluster,head),false,'shaking cluster tractor-locked early');api.system.currentTick++;api.tickBeamLocks();
+  near(api.dist(before,cluster.location),0);assert.equal(api.isBeamLocked(cluster),false);cluster.setProperty('decayed:pullable',true);
+  assert.ok(api.captureBeamLock(cluster,head),'activated cluster was not accepted');api.system.currentTick++;api.tickBeamLocks();assert.ok(api.dist(before,cluster.location)>0,'activated cluster did not begin beam pull');
+});
+await test('beam-generated pending captures wait until shaking finishes',()=>{
+  const {head,dim}=setup(),ground=block(dim,'minecraft:stone',0,64,60),target={x:.5,y:64.5,z:60.5};head.setRotation(api.beamAimRotation(head,head.location,target));dim.ray=()=>({block:ground});
+  const random=Math.random;Math.random=()=>.99;try{assert.ok(api.summonGroundClusters(head)>0)}finally{Math.random=random}
+  const entry=api.spawned.at(-1),cluster=entry?.entity;assert.ok(cluster);assert.equal(api.BEAM_CLUSTER_ACTIVATION_TICKS,Math.ceil(api.LIFECYCLE_CONFIG.activationTicks/3));assert.equal(entry.activationTicks,api.BEAM_CLUSTER_ACTIVATION_TICKS);cluster.setProperty('decayed:pullable',false);const before={...cluster.location};
+  api.system.currentTick++;api.tickBeamClusters();assert.equal(api.isBeamLocked(cluster),false);near(api.dist(before,cluster.location),0);assert.ok(api.getBeamClusterWorkload().pendingCaptures>0);
+  cluster.setProperty('decayed:pullable',true);api.system.currentTick+=4;api.tickBeamClusters();assert.equal(api.isBeamLocked(cluster),true);assert.equal(api.getBeamClusterWorkload().pendingCaptures,0);
 });
 await test('skin-10 heads no longer final-consume clusters; the main body does',()=>{
   const {storm,dim}=setup(),cluster=putEntity(dim,'body-consume','decayed:cluster',{x:0,y:81,z:0});cluster.setProperty('decayed:pullable',true);api.cache.shakingClusters=[cluster];

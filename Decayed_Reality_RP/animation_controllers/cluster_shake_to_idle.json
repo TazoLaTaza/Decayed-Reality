@@ -39,16 +39,16 @@
           "animations": ["shake1"],
           "transitions": [
             {
-              "idle1": "q.any_animation_finished&&math.random_integer(1,4)==1"
+              "idle1": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==1"
             },
             {
-              "idle2": "q.any_animation_finished&&math.random_integer(1,4)==2"
+              "idle2": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==2"
             },
             {
-              "idle3": "q.any_animation_finished&&math.random_integer(1,4)==3"
+              "idle3": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==3"
             },
             {
-              "idle4": "q.any_animation_finished&&math.random_integer(1,4)==4"
+              "idle4": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==4"
             }
           ],
           "blend_transition": 0.4
@@ -57,16 +57,16 @@
           "animations": ["shake2"],
           "transitions": [
             {
-              "idle1": "q.any_animation_finished&&math.random_integer(1,4)==1"
+              "idle1": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==1"
             },
             {
-              "idle2": "q.any_animation_finished&&math.random_integer(1,4)==2"
+              "idle2": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==2"
             },
             {
-              "idle3": "q.any_animation_finished&&math.random_integer(1,4)==3"
+              "idle3": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==3"
             },
             {
-              "idle4": "q.any_animation_finished&&math.random_integer(1,4)==4"
+              "idle4": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==4"
             }
           ],
           "blend_transition": 0.4
@@ -75,16 +75,16 @@
           "animations": ["shake3"],
           "transitions": [
             {
-              "idle1": "q.any_animation_finished&&math.random_integer(1,4)==1"
+              "idle1": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==1"
             },
             {
-              "idle2": "q.any_animation_finished&&math.random_integer(1,4)==2"
+              "idle2": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==2"
             },
             {
-              "idle3": "q.any_animation_finished&&math.random_integer(1,4)==3"
+              "idle3": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==3"
             },
             {
-              "idle4": "q.any_animation_finished&&math.random_integer(1,4)==4"
+              "idle4": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==4"
             }
           ],
           "blend_transition": 0.4
@@ -93,16 +93,16 @@
           "animations": ["shake4"],
           "transitions": [
             {
-              "idle1": "q.any_animation_finished&&math.random_integer(1,4)==1"
+              "idle1": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==1"
             },
             {
-              "idle2": "q.any_animation_finished&&math.random_integer(1,4)==2"
+              "idle2": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==2"
             },
             {
-              "idle3": "q.any_animation_finished&&math.random_integer(1,4)==3"
+              "idle3": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==3"
             },
             {
-              "idle4": "q.any_animation_finished&&math.random_integer(1,4)==4"
+              "idle4": "(query.property('decayed:pullable')||q.any_animation_finished)&&math.random_integer(1,4)==4"
             }
           ],
           "blend_transition": 0.4
@@ -160,7 +160,7 @@
           "animations": ["terrain_shake1"],
           "transitions": [
             {"absorb": "query.property('decayed:terrain_absorbing')"},
-            {"idle": "q.any_animation_finished"}
+            {"idle": "query.property('decayed:pullable')||q.any_animation_finished"}
           ],
           "blend_transition": 0.4
         },
@@ -168,7 +168,7 @@
           "animations": ["terrain_shake2"],
           "transitions": [
             {"absorb": "query.property('decayed:terrain_absorbing')"},
-            {"idle": "q.any_animation_finished"}
+            {"idle": "query.property('decayed:pullable')||q.any_animation_finished"}
           ],
           "blend_transition": 0.4
         },
@@ -176,7 +176,7 @@
           "animations": ["terrain_shake3"],
           "transitions": [
             {"absorb": "query.property('decayed:terrain_absorbing')"},
-            {"idle": "q.any_animation_finished"}
+            {"idle": "query.property('decayed:pullable')||q.any_animation_finished"}
           ],
           "blend_transition": 0.4
         },
@@ -184,7 +184,7 @@
           "animations": ["terrain_shake4"],
           "transitions": [
             {"absorb": "query.property('decayed:terrain_absorbing')"},
-            {"idle": "q.any_animation_finished"}
+            {"idle": "query.property('decayed:pullable')||q.any_animation_finished"}
           ],
           "blend_transition": 0.4
         },
