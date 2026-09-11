@@ -1055,6 +1055,7 @@ tile.decayed:withered_compressed_cobblestone.name=Withered Compressed Cobbleston
 tile.decayed:withered_compressed_sand.name=Withered Compressed Sand
 tile.decayed:withered_compressed_wood.name=Withered Compressed Wood
 tile.decayed:decayed_dirt.name=Decayed Dirt
+tile.decayed:decayed_grass.name=Decayed Grass
 tile.decayed:withered_dust_b.name=Withered Dust B
 tile.decayed:withered_dust_block.name=Withered Dust Block
 tile.decayed:withered_dust_c.name=Withered Dust C
