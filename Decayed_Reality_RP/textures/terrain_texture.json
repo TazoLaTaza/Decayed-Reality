@@ -1756,6 +1756,21 @@
 		"withered_grass_up": {
 			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_grass_up"
 		},
+	    "withered_grass_down": {
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_grass_down"
+		},
+	    "withered_grass_side": {
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_grass_side"
+		},
+		"decayed_grass_up": {
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_up"
+		},
+	    "decayed_grass_down": {
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_down"
+		},
+	    "decayed_grass_side": {
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_grass_side"
+		},
 		"decayed_dirt": {
 			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_dirt"
 		},
@@ -1764,9 +1779,6 @@
 		},
 		"storm_flesh_blood": {
 			"textures": "textures/blocks/decayed_blocks/decayed_storm_flesh_blood"
-		},
-		"withered_grass_down": {
-			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_grass_down"
 		},
 		"withered_bone_block_side": {
 			"textures": {
@@ -1781,9 +1793,6 @@
 					}
 				]
 			}
-		},
-		"withered_grass_side": {
-			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_grass_side"
 		},
 		"solidified_storm_blood": {
 			"textures": "textures/blocks/decayed_blocks/decayed_solidified_storm_blood"

@@ -11,7 +11,9 @@
               "name": "decayed:itemGroup.decayed_nature"
             },
             "items": [
+              "decayed:decayed_grass",
               "decayed:decayed_dirt",
+              "decayed:decayed_sand",
               "decayed:decayed_dust",
               "decayed:decayed_leaves",
               "decayed:decayed_mushroom",
@@ -33,7 +35,7 @@
               "decayed:withered_moss_block",
               "decayed:withered_moss_carpet",
               "decayed:withered_mud",
-              "decayed:decayed_sand"
+              "decayed:withered_sand_block"
             ]
           },
           {
