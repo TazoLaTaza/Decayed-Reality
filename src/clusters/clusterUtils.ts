@@ -37,7 +37,7 @@ export const isPassiveCommandedStorm=(entity:Entity|undefined|null):boolean=>{
   if(!validEntity(entity)||!isCatalystState(entity)||health(entity)<=1)return false;
   try{if(entity.hasComponent("minecraft:explode"))return false}catch(error){reportCaughtError("clusters/clusterUtils","if(entity.hasComponent(\"minecraft:explode\"))return false at source line 36",error);}
   const stage=normalizeCommandedStage(getComponentValue(entity,"minecraft:mark_variant")),aggressive=getComponentValue(entity,"minecraft:variant",-1)===1;
-  return stage>=0&&stage<40&&(aggressive||stage>=7);
+  return stage>=0&&stage<40&&(aggressive||stage>=1);
 };
 
 export const isActiveCommandedStorm=(entity:Entity|undefined|null):boolean=>isPassiveCommandedStorm(entity)&&normalizeCommandedStage(getComponentValue(entity!,"minecraft:mark_variant"))>10;

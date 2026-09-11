@@ -66,7 +66,7 @@ export const SPAWN_CONFIG={
 } as const;
 
 export const COMMANDED_CLUSTER_RADII=[
-  [2,28],
+  [0,18],
   [4,22],
   [7,28],
   [9,34],

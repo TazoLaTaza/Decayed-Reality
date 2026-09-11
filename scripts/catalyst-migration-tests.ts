@@ -84,6 +84,11 @@ await test("Catalyst startup, aggressive shooting, growth and slot restoration r
   const points=api.sbGet(e,"ws_pts");api.feedAbsorbedEntity(e);assert.equal(api.sbGet(e,"ws_pts"),points+1);
   const id=heads(e)[0].id;e.isValid=false;api.tickCommandedHeads();assert.ok(api.entities.get(id).isValid,"unloaded owner deleted its head");e.isValid=true;for(const callback of api.listeners.load)callback({entity:e});api.tickCommandedHeads();assert.equal(heads(e)[0].id,id);
 });
+await test("early Catalyst stages generate radial clusters before aggressive mode",()=>{
+  reset();
+  for(const stage of ["0.1","0.2","0.3"] as const){const e=catalyst(stage),mark=e.getComponent("minecraft:mark_variant")?.value??-1;assert.equal(e.getComponent("minecraft:variant")?.value??0,0,stage);assert.equal(api.isPassiveCommandedStorm(e),true,stage);assert.equal(api.commandedClusterRadius(mark),18,stage)}
+  const zero=catalyst("0.0");assert.equal(api.isPassiveCommandedStorm(zero),false);zero.triggerEvent("decayed:agressive_wither_mode");assert.equal(api.isPassiveCommandedStorm(zero),true);assert.equal(api.commandedClusterRadius(0),18);
+});
 await test("headless Catalyst still pulls radial clusters into its original absorption core",()=>{
   reset();const e=catalyst("0.1");e.triggerEvent("decayed:the_start_of_the_storm");e.triggerEvent("decayed:agressive_wither_mode");
   const near=(type:string,x:number)=>dimension.spawnEntity(type,{x:e.location.x+x,y:e.location.y,z:e.location.z}),cluster=near("decayed:cluster",12),outer=near("minecraft:slime",3),inner=near("minecraft:slime",1.2);
