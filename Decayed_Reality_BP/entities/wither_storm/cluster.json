@@ -71,7 +71,7 @@
 			"minecraft:conditional_bandwidth_optimization": {
 			},
 			"minecraft:health": {
-				"value": 1
+				"value": 40
 			},
 			"minecraft:damage_sensor": {
 				"triggers": [

@@ -1992,6 +1992,9 @@
 				},
 				"upperBodyPart17": {
 					"rotation": ["-12.5+((0.2+0.1*math.cos(query.life_time*104.6))*230)-this", "-this", "-this"]
+				},
+				"glow_locator": {
+					"position": [0, -999, 0]
 				}
 			}
 		},
@@ -2214,6 +2217,9 @@
 				"command_block_glow_locator": {
 					"position": [0, -999284, 0],
 					"scale": 0
+				},
+				"glow_locator": {
+					"position": [0, -999, 0]
 				}
 			},
 			"particle_effects": {
@@ -2229,31 +2235,12 @@
 				"commanded_wither": {
 					"rotation": {
 						"0.0": ["math.cos(query.life_time*114.6)*2.5", 0, 0],
-						"6.875": {
-							"pre": [0, 0, 0],
-							"post": [0, 0, 0],
-							"lerp_mode": "linear"
-						},
-						"7.5833": {
-							"post": [0, 0, 1.3],
-							"lerp_mode": "linear"
-						},
-						"9.25": {
-							"post": [-0.05756, -5.19876, 4.68874],
-							"lerp_mode": "linear"
-						},
-						"11.0417": {
-							"post": [0.3503, -9.0924, 1.25362],
-							"lerp_mode": "linear"
-						},
-						"13.5": {
-							"post": [-0.30024, 14.30206, -4.74718],
-							"lerp_mode": "linear"
-						},
-						"17.8333": {
-							"post": [-1.14265, -16.86474, 5.03584],
-							"lerp_mode": "linear"
-						},
+						"6.875": [0, 0, 0],
+						"7.5833": [0, 0, 1.3],
+						"9.25": [-0.05756, -5.19876, 4.68874],
+						"11.0417": [0.3503, -9.0924, 1.25362],
+						"13.5": [-0.30024, 14.30206, -4.74718],
+						"17.8333": [-1.14265, -16.86474, 5.03584],
 						"20.5833": ["math.cos(query.life_time*114.6)*2.5", 0, 0],
 						"20.75": [0, 0, 0]
 					},
@@ -2691,6 +2678,9 @@
 							"lerp_mode": "catmullrom"
 						}
 					}
+				},
+				"glow_locator": {
+					"position": [0, -999, 0]
 				}
 			},
 			"particle_effects": {

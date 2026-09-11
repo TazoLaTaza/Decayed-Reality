@@ -36,7 +36,7 @@ export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
     {offset:{x:0,y:21,z:0},scaleXZ:3.2,scaleY:2.68,compensation:78},
     {offset:{x:0,y:-5,z:0},scaleXZ:2.85,scaleY:3.55,compensation:78}
   ],
-  commanded:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:0.8,compensation:4},
+  commanded:{offset:{x:0,y:0,z:0},scaleXZ:2,scaleY:2,compensation:10},
   head:{offset:{x:0,y:0,z:0},scaleXZ:1.55,scaleY:1.55,compensation:60},
   beam:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:1,compensation:68}
 };

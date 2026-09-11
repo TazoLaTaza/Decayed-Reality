@@ -6,6 +6,7 @@
       "is_spawnable": false,
       "is_summonable": true,
       "is_experimental": false,
+      "runtime_identifier": "minecraft:ender_dragon",
       "animations": {
         "storm_birth": "animation.wither_storm.storm_birth",
         "storm_death": "animation.wither_storm.storm_death",
@@ -13,6 +14,7 @@
         "star_drop": "animation.wither_storm.star_drop",
         "playdead_c": "controller.animation.wither_storm.playdead",
         "playdead": "animation.witherstorm.playdead",
+        "spawn_cluster": "animation.animation.cluster_summon3",
         "wakeup": "animation.witherstorm.wakeup",
         "devour_head_spawn": "animation.witherstorm.devour_head_spawn",
         "clear_lag": "animation.mechanic.clear_lag",
@@ -47,6 +49,9 @@
           },
           {
             "tags": "q.property('decayed:catalyst')"
+          },
+                    {
+            "spawn_cluster": "(q.property('decayed:catalyst')) && (query.health > 1 && query.variant==1)"
           },
           {
             "glide_left": "(q.property('decayed:catalyst')) && (math.random(0, 1000) > 900 && query.health > 1 && query.variant==1)"

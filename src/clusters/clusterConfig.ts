@@ -77,10 +77,10 @@ export const COMMANDED_CLUSTER_RADII=[
 ] as const;
 
 export const CATALYST_CLUSTER_CONFIG={
-  maxLiveClusters:48,maxActivePulls:24,attemptsPerInterval:2,interval:20,
-  maxGeneratedPerInterval:8,minimumRadius:4,spawnRadius:36,phaseRadius:true,
-  outputScaleByPhase:[[0,1],[30,1.5]] as readonly (readonly [number,number])[],
-  absorption:{offset:{x:0,y:2,z:0},radius:1.5}
+  maxLiveClusters:15,maxActivePulls:24,attemptsPerInterval:2,interval:3,
+  maxGeneratedPerInterval:2,minimumRadius:4,spawnRadius:16,phaseRadius:true,
+  outputScaleByPhase:[[0,1],[10,1.5]] as readonly (readonly [number,number])[],
+  absorption:{offset:{x:0,y:3,z:0},radius:1.5}
 };
 export const STORM_CLUSTER_ABSORPTION={offset:{x:0,y:1,z:0},radius:9};
 export const COMMANDED_CLUSTER_ABSORPTION={
@@ -259,7 +259,7 @@ const defaults:ClusterPullConfig={
   avoidSteer:0.16,
   moveInterval:2,
   cacheInterval:8,
-  eventHorizon:5,
+  eventHorizon:4,
   rampTicks:70,
   laneRadius:2,
   separationRadius:4,
