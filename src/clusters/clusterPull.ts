@@ -117,7 +117,7 @@ const bodySources = (): SourceData[] => {
         id: entity.id,
         dimensionId: entity.dimension.id,
         location,
-        vortexY: location.y - 0.5,
+        vortexY: location.y + COMMANDED_CLUSTER_ABSORPTION.y,
         radiusMultiplier: 1 + progress * 0.35,
         pullMultiplier: 0.9 + progress * 0.6,
         progress,

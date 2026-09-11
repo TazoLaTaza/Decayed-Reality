@@ -64,7 +64,7 @@ export const SPAWN_CONFIG={
 } as const;
 
 export const COMMANDED_CLUSTER_RADII=[
-  [1,18],
+  [0,18],
   [4,22],
   [7,28],
   [9,34],
@@ -78,7 +78,7 @@ export const COMMANDED_CLUSTER_ABSORPTION={eventHorizonScale:0.5,radius:2,y:7} a
 
 export const commandedClusterRadius=(rawStage:number):number=>{
   const stage=rawStage>=101&&rawStage<=104?10:rawStage;
-  if(stage<1||stage>=40)return 0;
+  if(stage<0||stage>=40)return 0;
   let radius=0;
   for(const [minimumStage,value] of COMMANDED_CLUSTER_RADII){if(stage<minimumStage)break;radius=value}
   return radius;

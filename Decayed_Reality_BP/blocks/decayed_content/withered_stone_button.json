@@ -1,0 +1,572 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:withered_stone_button",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      },
+      "states": {
+        "decayed:placed_down": [
+          false,
+          true
+        ],
+        "decayed:button_pressed_bit": [
+          false,
+          true
+        ]
+      }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'down' && query.block_state('decayed:placed_down') && !query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 0,
+            "strongly_powered_face": "up"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "down"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              14,
+              -2
+            ],
+            "size": [
+              6,
+              2,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'up' && !query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 0,
+            "strongly_powered_face": "down"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "up"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              0,
+              -2
+            ],
+            "size": [
+              6,
+              2,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'north' && !query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 0,
+            "strongly_powered_face": "south"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "north"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              6,
+              6
+            ],
+            "size": [
+              6,
+              4,
+              2
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'south' && !query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 0,
+            "strongly_powered_face": "north"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "south"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              6,
+              -8
+            ],
+            "size": [
+              6,
+              4,
+              2
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'east' && !query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 0,
+            "strongly_powered_face": "west"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "east"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              6,
+              6,
+              -3
+            ],
+            "size": [
+              2,
+              4,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'west' && !query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:redstone_producer": {
+            "power": 0,
+            "strongly_powered_face": "east"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "west"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -3
+            ],
+            "size": [
+              2,
+              4,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'down' && query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:tick": {
+            "looping": false,
+            "interval_range": [
+              20,
+              20
+            ]
+          },
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "strongly_powered_face": "up"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "down"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              15,
+              -2
+            ],
+            "size": [
+              6,
+              1,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'up' && query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:tick": {
+            "looping": false,
+            "interval_range": [
+              20,
+              20
+            ]
+          },
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "strongly_powered_face": "down"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "up"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              0,
+              -2
+            ],
+            "size": [
+              6,
+              1,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'north' && query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:tick": {
+            "looping": false,
+            "interval_range": [
+              20,
+              20
+            ]
+          },
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "strongly_powered_face": "south"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "north"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              6,
+              7
+            ],
+            "size": [
+              6,
+              4,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'south' && query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:tick": {
+            "looping": false,
+            "interval_range": [
+              20,
+              20
+            ]
+          },
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "strongly_powered_face": "north"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "south"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3,
+              6,
+              -8
+            ],
+            "size": [
+              6,
+              4,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'east' && query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:tick": {
+            "looping": false,
+            "interval_range": [
+              20,
+              20
+            ]
+          },
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "strongly_powered_face": "west"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "east"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              7,
+              6,
+              -3
+            ],
+            "size": [
+              1,
+              4,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'west' && query.block_state('decayed:button_pressed_bit')",
+        "components": {
+          "minecraft:tick": {
+            "looping": false,
+            "interval_range": [
+              20,
+              20
+            ]
+          },
+          "minecraft:redstone_producer": {
+            "power": 15,
+            "strongly_powered_face": "east"
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "west"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              6,
+              -3
+            ],
+            "size": [
+              1,
+              4,
+              6
+            ]
+          }
+        }
+      }
+    ],
+    "components": {
+      "tag:stone": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "minecraft:tick": {
+        "looping": false,
+        "interval_range": [
+          99999,
+          99999
+        ]
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.5
+      },
+      "minecraft:collision_box": false,
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_withered_stone"
+        }
+      },
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_content.withered_button",
+        "bone_visibility": {
+          "button_bottom": "query.block_state('minecraft:block_face') == 'up' && !query.block_state('decayed:button_pressed_bit')",
+          "button_top": "query.block_state('minecraft:block_face') == 'down' && !query.block_state('decayed:button_pressed_bit')",
+          "button_north": "query.block_state('minecraft:block_face') == 'south' && !query.block_state('decayed:button_pressed_bit')",
+          "button_south": "query.block_state('minecraft:block_face') == 'north' && !query.block_state('decayed:button_pressed_bit')",
+          "button_east": "query.block_state('minecraft:block_face') == 'west' && !query.block_state('decayed:button_pressed_bit')",
+          "button_west": "query.block_state('minecraft:block_face') == 'east' && !query.block_state('decayed:button_pressed_bit')",
+          "button_bottom_pushed": "query.block_state('minecraft:block_face') == 'up' && query.block_state('decayed:button_pressed_bit')",
+          "button_top_pushed": "query.block_state('minecraft:block_face') == 'down' && query.block_state('decayed:button_pressed_bit')",
+          "button_north_pushed": "query.block_state('minecraft:block_face') == 'south' && query.block_state('decayed:button_pressed_bit')",
+          "button_south_pushed": "query.block_state('minecraft:block_face') == 'north' && query.block_state('decayed:button_pressed_bit')",
+          "button_east_pushed": "query.block_state('minecraft:block_face') == 'west' && query.block_state('decayed:button_pressed_bit')",
+          "button_west_pushed": "query.block_state('minecraft:block_face') == 'east' && query.block_state('decayed:button_pressed_bit')"
+        }
+      },
+      "minecraft:map_color": "#71507f",
+      "decayed:button": {}
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "decayed:withered_jack_o_lantern"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "A",
+      "B"
+    ],
+    "key": {
+      "A": {
+        "item": "decayed:withered_carved_pumpkin"
+      },
+      "B": {
+        "item": "minecraft:torch"
+      }
+    },
+    "result": {
+      "item": "decayed:withered_jack_o_lantern",
+      "count": 1
+    }
+  }
+}

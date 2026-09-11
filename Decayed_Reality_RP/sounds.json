@@ -160,7 +160,7 @@
 			}
 		,
 
-  "decayed:sickened_bee": {
+  "decayed:withered_bee": {
   "events": {
     "ambient.pollinate": {
       "sound": "mob.bee.pollinate",
@@ -179,7 +179,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_cat": {
+  "decayed:withered_cat": {
   "events": {
     "ambient": "mob.cat.straymeow",
     "death": {
@@ -203,7 +203,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_chicken": {
+  "decayed:withered_chicken": {
   "events": {
     "ambient": "mob.chicken.say",
     "death": "mob.chicken.hurt",
@@ -223,7 +223,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_cow": {
+  "decayed:withered_cow": {
   "events": {
     "ambient": "mob.cow.say",
     "death": "mob.cow.hurt",
@@ -245,7 +245,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_creeper": {
+  "decayed:withered_creeper": {
   "events": {
     "death": "mob.creeper.death",
     "fuse": {
@@ -262,7 +262,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_iron_golem": {
+  "decayed:withered_iron_golem": {
   "events": {
     "ambient": "",
     "death": "mob.irongolem.death",
@@ -286,7 +286,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_mooshroom": {
+  "decayed:withered_mooshroom": {
   "events": {
     "ambient": "mob.cow.say",
     "death": "mob.cow.hurt",
@@ -309,7 +309,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_parrot": {
+  "decayed:withered_parrot": {
   "events": {
     "ambient": "mob.parrot.idle",
     "death": "mob.parrot.death",
@@ -326,7 +326,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_phantom": {
+  "decayed:withered_phantom": {
   "events": {
     "ambient": "mob.phantom.idle",
     "attack": "mob.phantom.bite",
@@ -349,7 +349,7 @@
   ],
   "volume": 10
 },
-  "decayed:sickened_pig": {
+  "decayed:withered_pig": {
   "events": {
     "ambient": "mob.pig.say",
     "death": "mob.pig.death",
@@ -369,7 +369,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_pillager": {
+  "decayed:withered_pillager": {
   "events": {
     "ambient": "mob.pillager.idle",
     "death": "mob.pillager.death",
@@ -383,7 +383,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_skeleton": {
+  "decayed:withered_skeleton": {
   "events": {
     "ambient": "mob.skeleton.say",
     "death": "mob.skeleton.death",
@@ -404,7 +404,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_snow_golem": {
+  "decayed:withered_snow_golem": {
   "events": {
     "death": "mob.snowgolem.death",
     "hurt": "mob.snowgolem.hurt",
@@ -424,7 +424,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_spider": {
+  "decayed:withered_spider": {
   "events": {
     "ambient": "mob.spider.say",
     "death": "mob.spider.death",
@@ -442,7 +442,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_villager": {
+  "decayed:withered_villager": {
   "events": {
     "ambient": "mob.zombie_villager.say",
     "death": "mob.zombie_villager.death",
@@ -461,7 +461,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_vindicator": {
+  "decayed:withered_vindicator": {
   "events": {
     "ambient": "mob.vindicator.idle",
     "death": "mob.vindicator.death",
@@ -475,7 +475,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_wolf": {
+  "decayed:withered_wolf": {
   "events": {
     "ambient": "mob.wolf.bark",
     "death": "mob.wolf.death",
@@ -506,7 +506,7 @@
   ],
   "volume": 1
 },
-  "decayed:sickened_zombie": {
+  "decayed:withered_zombie": {
   "events": {
     "ambient": "mob.zombie.say",
     "death": "mob.zombie.death",

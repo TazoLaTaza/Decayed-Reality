@@ -21,7 +21,7 @@
 			}
 		},
 		"result": {
-			"item": "decayed:withered_planks",
+			"item": "decayed:decayed_planks",
 			"count": 1
 		}
 	}

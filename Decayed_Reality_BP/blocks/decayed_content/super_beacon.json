@@ -24,7 +24,7 @@
         "identifier": "geometry.decayed_content.super_beacon"
       },
       "minecraft:destruction_particles": {
-        "texture": "decayed_content_tainted_glass"
+        "texture": "decayed_content_withered_glass"
       },
       "minecraft:map_color": "#71507f",
       "minecraft:material_instances": {

@@ -1,14 +1,14 @@
-import { isGrassTerrain,isDestroyerClusterSource,destroyerGrassKind,selectPhaseClusterVariant } from "./variantSelection.js";
+import { catalystProgress,isGrassTerrain,isDestroyerClusterSource,destroyerGrassKind,selectPhaseClusterVariant } from "./variantSelection.js";
 import { clusterPhaseProgress } from "./phaseProgress.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, getSchedulerHealth, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "./cache.js";
-import { claimTerrainClusterSpawnBudget, consumeClusterGroup, markClusterActivated, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "./clusterData.js";
+import { claimTerrainClusterSpawnBudget, consumeClusterGroup, markClusterActivated, markClusterPulled, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "./clusterData.js";
 import type { ClusterPullMode } from "./clusterData.js";
 import { createClusterFromBlock } from "./displayEntity.js";
-import { CLUSTER_TAGS, SMALL_INDIVIDUAL_CLUSTER_CONFIG, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, commandedClusterRadius, smallIndividualAttemptBudget, terrainClusterImpactSpec } from "./clusterConfig.js";
+import { COMMANDED_CLUSTER_ABSORPTION, CLUSTER_TAGS, SMALL_INDIVIDUAL_CLUSTER_CONFIG, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, commandedClusterRadius, smallIndividualAttemptBudget, terrainClusterImpactSpec } from "./clusterConfig.js";
 import { createTerrainClusterShape, createTerrainImpactShape } from "./clusterShape.js";
 import type { ClusterShapeOffset } from "./clusterShape.js";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
@@ -98,13 +98,14 @@ export const selectTerrainCluster=(source:Entity,block:Block,beamContact=false):
   const devour=getComponentValue(source,"minecraft:skin_id",1)===3,phase=getComponentValue(source,"minecraft:variant",1);
   let growth=0;
   if(devour)for(const axis of ["x","y","z"]){const value=source.getProperty("decayed:proc_scale_"+axis);if(typeof value==="number"&&Number.isFinite(value))growth=Math.max(growth,value)}
-  const stage={devour,phase:devour?phase-15:phase,growth,commanded:source.typeId==="decayed:commanded_wither"};
+  const stage={devour,phase:source.typeId==="decayed:commanded_wither"?getComponentValue(source,"minecraft:mark_variant"):devour?phase-15:phase,growth,commanded:source.typeId==="decayed:commanded_wither"};
   const grassKind=grass&&isDestroyerClusterSource(source)?destroyerGrassKind(phase,grassFlat,Math.imul(seed^0x51ed270b,0x85ebca6b)):undefined;
   if(grassKind==="single"||grassKind==="glue")return{shape:0,flatVariant:2,kind:grassKind};
   const flat=(grass?grassFlat:sample.flat)&&(grassKind?grassKind==="flat":grass||((seed>>>0)%10)<6);
   if(grass&&!flat&&!grassKind)return;
   const variant=selectPhaseClusterVariant(stage,flat,seed);
-  return{shape:flat?14:variant,flatVariant:flat?variant:2};
+  if(stage.commanded&&grass)return{shape:0,flatVariant:2,kind:(seed>>>0)%3===0?"single":"glue"};
+  return{shape:flat&&!stage.commanded?14:variant,flatVariant:flat?variant:2};
 };
 export const selectTerrainClusterShape=(source:Entity,block:Block):number=>{const selection=selectTerrainCluster(source,block);return selection&&!selection.kind?selection.shape:-1};
 
@@ -133,7 +134,7 @@ const processTerrainImpacts=():void=>{
 
 const memberLimit=(source:Entity,spec:WaveSpec):number=>{
   const skin=getComponentValue(source,"minecraft:skin_id",1),phase=getComponentValue(source,"minecraft:variant",1);
-  const progress=skin===3?clamp((phase-16)/6,0,1):clamp((phase-1)/11,0,1);
+  const progress=source.typeId==="decayed:commanded_wither"?catalystProgress(getComponentValue(source,"minecraft:mark_variant")):skin===3?clamp((phase-16)/6,0,1):clamp((phase-1)/11,0,1);
   const groupChance=0.68+progress*0.22;
   if(Math.random()>groupChance)return 1;
   const high=Math.round(spec.minMembers+(spec.maxMembers-spec.minMembers)*progress);
@@ -165,7 +166,7 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pre
 };
 
 const pickBodyTerrainBlock=(source:Entity,origin:Vector3=source.location,radius:number=radialRadius(source),preferCenter:boolean=true,minimumRadius:number=minimumRadialRadius(source)):Block|undefined=>
-  pickTerrainBlockNear(source.dimension,origin,radius,preferCenter,minimumRadius,block=>withinBodyBlock(source,block));
+  pickTerrainBlockNear(source.dimension,origin,radius,source.typeId==="decayed:commanded_wither"?false:preferCenter,minimumRadius,block=>withinBodyBlock(source,block));
 
 const pickBeamTerrainBlock=(source:Entity):Block|undefined=>{
   const dimension=source.dimension,origin=getBeamLoc(source),direction=getBeamDir(source);
@@ -187,7 +188,7 @@ const reserveShape=(dimension:Dimension,center:Vector3,offsets:ClusterShapeOffse
 
 /** Creates one asynchronous extraction job from an already selected terrain anchor. */
 const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:number,radius:number):boolean=>{
-  if((isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(source))||jobs.length>=SPAWN_CONFIG.queueLimit||!validSource(source,mode))return false;
+  if((isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(source)&&source.typeId!=="decayed:commanded_wither")||jobs.length>=SPAWN_CONFIG.queueLimit||!validSource(source,mode))return false;
   const center={x:block.x,y:block.y,z:block.z};
   if(mode==="vortex"&&!withinBodyBlock(source,block))return false;
   const seed=((block.x*73856093)^(block.y*19349663)^(block.z*83492791)^system.currentTick^source.id.length*2654435761)|0;
@@ -202,13 +203,19 @@ const enqueueAtBlock=(source:Entity,mode:ClusterPullMode,block:Block,members:num
 };
 
 const enqueueSmallAtBlock=(source:Entity,block:Block):boolean=>{
-  if(smallJobs.length>=SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit||!validSource(source,"vortex")||(isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(source))||!withinBodyBlock(source,block))return false;
+  if(smallJobs.length>=SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit||!validSource(source,"vortex")||(isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(source)&&source.typeId!=="decayed:commanded_wither")||!withinBodyBlock(source,block))return false;
   const center={x:block.x,y:block.y,z:block.z},offsets:ClusterShapeOffset[]=[{x:0,y:0,z:0,d2:0}],reservationKeys=reserveShape(block.dimension,center,offsets);
   if(!reservationKeys)return false;
   smallJobs.push({source,sourceId:source.id,sourceMode:"vortex",dimension:block.dimension,center,offsets,reservationKeys,index:0,spawned:0});
   return true;
 };
 
+const activateCommandedCluster=(cluster:Entity,source:Entity):void=>{
+  if(source.typeId!=="decayed:commanded_wither")return;
+  markClusterActivated(cluster);markClusterPulled(cluster);
+  const dx=source.location.x-cluster.location.x,dy=source.location.y+COMMANDED_CLUSTER_ABSORPTION.y-cluster.location.y,dz=source.location.z-cluster.location.z,length=Math.hypot(dx,dy,dz)||1;
+  try{cluster.applyImpulse({x:dx/length*.16,y:dy/length*.16,z:dz/length*.16})}catch(error){reportCaughtError("clusters/floatingChunks","start commanded proximity pull",error,{cooldownTicks:100})}
+};
 const spawnTerrainClusterAtBlock=(source:Entity,mode:ClusterPullMode,block:Block):Entity|undefined=>{
   if(!validSource(source,mode)||!isTerrainClusterSourceBlock(block.typeId))return undefined;
   const selection=selectTerrainCluster(source,block);if(!selection)return undefined;
@@ -217,7 +224,7 @@ const spawnTerrainClusterAtBlock=(source:Entity,mode:ClusterPullMode,block:Block
   let entity:Entity|undefined;
   try{entity=createClusterFromBlock(block,{x:block.x+0.5,y:block.y,z:block.z+0.5})}catch(error){reportCaughtError("clusters/floatingChunks","create terrain cluster leader",error,{cooldownTicks:100});return undefined}
   if(!entity)return undefined;
-  markTerrainCluster(entity,shape,sourceType,flatVariant,isDestroyerClusterSource(source));setClusterPullOwner(entity,mode,source.id);queueTerrainClusterImpact(entity,center,shape,sourceType,flatVariant);
+  markTerrainCluster(entity,shape,sourceType,flatVariant,isDestroyerClusterSource(source));setClusterPullOwner(entity,mode,source.id);activateCommandedCluster(entity,source);queueTerrainClusterImpact(entity,center,shape,sourceType,flatVariant);
   return entity;
 };
 
@@ -249,7 +256,7 @@ export const summonBeamCluster=(beamSource:Entity,glued=true,options:ClusterSumm
 const pickSpacedBlock=(source:Entity,selected:Vector3[],spacingSq:number):Block|undefined=>{
   let fallback:Block|undefined;
   for(let attempt=0;attempt<6;attempt++){
-    const candidate=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),true,minimumRadialRadius(source),block=>withinBodyBlock(source,block)&&isTerrainClusterSourceBlock(block.typeId));
+    const candidate=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),source.typeId!=="decayed:commanded_wither",minimumRadialRadius(source),block=>withinBodyBlock(source,block)&&isTerrainClusterSourceBlock(block.typeId));
     if(!candidate)continue;
     fallback??=candidate;
     if(selected.every(other=>(other.x-candidate.x)**2+(other.z-candidate.z)**2>=spacingSq))return candidate;
@@ -265,7 +272,7 @@ const scheduleWave=(source:Entity,spec:WaveSpec):void=>{
   for(let index=0;index<spec.groups;index++)kinds.push("group");
   for(let index=0;index<spec.singles;index++)kinds.push("single");
   for(let index=kinds.length-1;index>0;index--){const swap=randomInt(0,index);[kinds[index],kinds[swap]]=[kinds[swap],kinds[index]]}
-  const spawnChance=SPAWN_CONFIG.bodySpawnChance*(isStructureAttackActive(source)?1:SPAWN_CONFIG.generalSpawnScale);
+  const spawnChance=source.typeId==="decayed:commanded_wither"?.9:SPAWN_CONFIG.bodySpawnChance*(isStructureAttackActive(source)?1:SPAWN_CONFIG.generalSpawnScale);
   for(let index=kinds.length-1;index>=0;index--)if(Math.random()>spawnChance)kinds.splice(index,1);
   kinds.length=Math.min(kinds.length,available);
   const batch:SpawnBatch={source,sourceId:source.id,spec,selected:[],remaining:kinds.length};
@@ -292,7 +299,7 @@ const processScheduledSpawns=():void=>{
     if(isGrassTerrain(block.typeId)){if(claimTerrainClusterSpawnBudget())spawnTerrainClusterAtBlock(batch.source,"vortex",block);continue}
     if(request.kind==="single")enqueueAtBlock(batch.source,"vortex",block,1,1);
     else{
-      const terrain=isTerrainClusterSourceBlock(block.typeId)&&Math.random()<TERRAIN_CLUSTER_CONFIG.spawnChance&&claimTerrainClusterSpawnBudget();
+      const terrain=isTerrainClusterSourceBlock(block.typeId)&&Math.random()<(batch.source.typeId==="decayed:commanded_wither"?.2+.35*catalystProgress(getComponentValue(batch.source,"minecraft:mark_variant")):TERRAIN_CLUSTER_CONFIG.spawnChance)&&claimTerrainClusterSpawnBudget();
       if(terrain)spawnTerrainClusterAtBlock(batch.source,"vortex",block);
       else{
         const members=memberLimit(batch.source,batch.spec),radius=members===1?1:batch.spec.radius;
@@ -324,7 +331,7 @@ const processOperation=(job:ClusterJob):boolean=>{
   if(job.index>=job.offsets.length)return true;
   const offset=job.offsets[job.index++];
   const block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
-  if(!block||!isValidTerrainBlock(block)||(isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(job.source)))return job.index>=job.offsets.length;
+  if(!block||!isValidTerrainBlock(block)||(isGrassTerrain(block.typeId)&&!isDestroyerClusterSource(job.source)&&job.source.typeId!=="decayed:commanded_wither"))return job.index>=job.offsets.length;
   const location={x:block.x+0.5,y:block.y,z:block.z+0.5};
   if(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,location))return job.index>=job.offsets.length;
   let entity:Entity|undefined;
@@ -333,6 +340,7 @@ const processOperation=(job:ClusterJob):boolean=>{
   if(!job.leader){
     job.leader=entity;job.leaderOffset=offset;
     setClusterPullOwner(entity,job.sourceMode,job.sourceId);
+    if(job.sourceMode==="vortex")activateCommandedCluster(entity,job.source);
     if(job.offsets.length>1)try{entity.addTag(CLUSTER_TAGS.leader)}catch(error){reportCaughtError("clusters/floatingChunks","entity.addTag(CLUSTER_TAGS.leader) at source line 240",error);}
   }else{
     const root=job.leaderOffset!;
@@ -364,7 +372,7 @@ export const processSmallIndividualClusters=():number=>{
   for(let attempt=0;attempt<attempts&&smallJobs.length<SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit&&workNow()<deadline;attempt++){
     const source=sources[smallSourceCursor%sources.length];smallSourceCursor=(smallSourceCursor+1)%sources.length;
     if(!nearSurface(source))continue;
-    const block=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),true,minimumRadialRadius(source),candidate=>withinBodyBlock(source,candidate)&&isTerrainClusterSourceBlock(candidate.typeId),SMALL_INDIVIDUAL_CLUSTER_CONFIG.pickAttempts,deadline);
+    const block=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),source.typeId!=="decayed:commanded_wither",minimumRadialRadius(source),candidate=>withinBodyBlock(source,candidate)&&isTerrainClusterSourceBlock(candidate.typeId),SMALL_INDIVIDUAL_CLUSTER_CONFIG.pickAttempts,deadline);
     if(block)enqueueSmallAtBlock(source,block);
   }
   drain();
@@ -427,7 +435,7 @@ const scheduleWaves=():void=>{
   for(const source of sources){
     activeIds.add(source.id);
     if(!nearSurface(source))continue;
-    const progress=clusterPhaseProgress(source),spec:WaveSpec={...SPAWN_CONFIG.body,interval:Math.round(60-40*progress),intervalVariance:5};
+    const progress=clusterPhaseProgress(source),spec:WaveSpec={...SPAWN_CONFIG.body,interval:source.typeId==="decayed:commanded_wither"?Math.round(40-16*catalystProgress(getComponentValue(source,"minecraft:mark_variant"))):Math.round(60-40*progress),intervalVariance:5};
     let next=nextWaveTick.get(source.id);
     if(next===undefined){nextWaveTick.set(source.id,tick+randomWaveInterval(spec));scheduleWave(source,spec);continue}
     if(tick<next)continue;

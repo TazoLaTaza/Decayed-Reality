@@ -1,0 +1,17 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.decayed_bio.withered_mushroom": {
+      "geometry": "geometry.mushroom",
+      "materials": [
+        {
+          "*": "material.mushroom"
+        }
+      ],
+      "textures": [
+        "texture.mushroom"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

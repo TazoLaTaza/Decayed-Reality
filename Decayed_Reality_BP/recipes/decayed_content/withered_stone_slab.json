@@ -1,0 +1,23 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "decayed:withered_stone_slab"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "AAA"
+    ],
+    "key": {
+      "A": {
+        "item": "decayed:withered_stone"
+      }
+    },
+    "result": {
+      "item": "decayed:withered_stone_slab",
+      "count": 6
+    }
+  }
+}

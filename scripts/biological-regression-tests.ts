@@ -103,9 +103,9 @@ test("rumblings pause under pressure and recheck queued blocks",()=>{
   b.setType("minecraft:chest");h.state.tick=40;h.intervals.get("biology/crumbling")!();assert.equal(b.typeId,"minecraft:chest");assert.equal([...h.entities.values()].filter(e=>e.typeId==="decayed:falling_block").length,0);
 });
 test("natural infection preserves named mobs and commits before particle effects",()=>{
-  const h=harness();h.load("src/biology/mobs.ts");const cow=new h.Entity("minecraft:cow");cow.location={x:1,y:1,z:0};cow.nameTag="Owned";h.block({x:1,y:0,z:0},"decayed:tainted_stone");h.dimension.getEntities=()=>[cow];
+  const h=harness();h.load("src/biology/mobs.ts");const cow=new h.Entity("minecraft:cow");cow.location={x:1,y:1,z:0};cow.nameTag="Owned";h.block({x:1,y:0,z:0},"decayed:withered_stone");h.dimension.getEntities=()=>[cow];
   h.intervals.get("biology/mobs")!();assert.equal(cow.removed,false);
-  cow.nameTag="";h.state.particleFailure=true;h.intervals.get("biology/mobs")!();assert.equal(cow.removed,true);assert.equal([...h.entities.values()].filter(e=>e.typeId==="decayed:sickened_cow"&&e.isValid).length,1);
+  cow.nameTag="";h.state.particleFailure=true;h.intervals.get("biology/mobs")!();assert.equal(cow.removed,true);assert.equal([...h.entities.values()].filter(e=>e.typeId==="decayed:withered_cow"&&e.isValid).length,1);
 });
 test("tentacles expire when their owner becomes dormant and cap manual spawns",()=>{
   const h=harness();h.load("src/biology/tentacle.ts");const t=new h.Entity("decayed:tentacle");t.setDynamicProperty("decayed:tentacle_owner",h.storm.id);h.emit("entitySpawn",{entity:t});

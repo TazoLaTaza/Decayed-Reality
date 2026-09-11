@@ -1,0 +1,20 @@
+{
+	"format_version": "1.21.20",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:decayed_mushroom",
+			"menu_category": {
+				"category": "nature"
+			}
+		},
+		"components": {
+			"minecraft:block_placer": {
+				"block": "decayed:decayed_mushroom"
+			},
+			"minecraft:display_name": {
+				"value": "Withered Mushroom"
+			},
+			"minecraft:icon": "decayed_decayed_mushroom"
+		}
+	}
+}

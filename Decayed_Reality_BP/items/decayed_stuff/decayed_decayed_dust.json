@@ -1,0 +1,17 @@
+{
+	"format_version": "1.20.70",
+	"minecraft:item": {
+		"description": {
+			"identifier": "decayed:decayed_dust"
+		},
+		"components": {
+			"minecraft:block_placer": {
+				"block": "decayed:decayed_dust"
+			},
+			"minecraft:icon": "decayed:decayed_dust",
+			"minecraft:display_name": {
+				"value": "Withered Dust"
+			}
+		}
+	}
+}

@@ -31,6 +31,6 @@ scheduleInterval("biology/tentacle","gameplay",()=>{
     if(!ground||ground.isLiquid||!ground.above()?.isAir||!ground.above(3)?.isAir)return;
     const e=player.dimension.spawnEntity("decayed:tentacle",{x:ground.x+0.5,y:ground.y+1,z:ground.z+0.5});
     e.setDynamicProperty("decayed:tentacle_owner",storm.id);tentacles.set(e.id,e);
-    e.dimension.spawnParticle("decayed:sickened_smoke",e.location);
+    e.dimension.spawnParticle("decayed:withered_smoke",e.location);
   }catch(error){reportCaughtError("biology/tentacle","spawn grounded tentacle",error)}
 },20);

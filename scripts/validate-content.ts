@@ -10,12 +10,13 @@ const read=(file:string):any=>{
 };
 let jsonCount=0;
 for(const file of changed){
+ if(!fs.existsSync(file))continue;
  if(file.endsWith(".json"))try{read(file);jsonCount++}catch(error){failures.push(file+": "+error)}
  if(/\.(ts|json|lang|mcfunction)$/.test(file)&&!file.startsWith("scripts/")&&!file.startsWith("docs/")){
   const text=fs.readFileSync(file,"utf8");if(/witherstormmod[:.]|symbiont:|falling_block:|misc:(?:phlegm_container|crystal|beam)/.test(text))failures.push(file+": stale source identifier");
  }
 }
-const local=[...walk(bp+"/blocks/decayed_content"),...walk(bp+"/items/decayed_content"),...walk(bp+"/entities/decayed_content"),...walk(bp+"/loot_tables/blocks/decayed_content"),...walk(bp+"/loot_tables/entities/decayed_content"),...walk(bp+"/recipes/decayed_content"),...walk(rp+"/models/blocks/decayed_content"),...walk(rp+"/models/entity/decayed_content"),...walk(rp+"/animations/decayed_content"),...walk(rp+"/entity/decayed_content"),...walk(rp+"/attachables/decayed_content"),...walk(rp+"/particles/decayed_content"),rp+"/render_controllers/decayed_content.json",rp+"/block_culling/decayed_content_tainted_leaves.json"].filter(f=>f.endsWith(".json"));
+const local=[...walk(bp+"/blocks/decayed_content"),...walk(bp+"/items/decayed_content"),...walk(bp+"/entities/decayed_content"),...walk(bp+"/loot_tables/blocks/decayed_content"),...walk(bp+"/loot_tables/entities/decayed_content"),...walk(bp+"/recipes/decayed_content"),...walk(rp+"/models/blocks/decayed_content"),...walk(rp+"/models/entity/decayed_content"),...walk(rp+"/animations/decayed_content"),...walk(rp+"/entity/decayed_content"),...walk(rp+"/attachables/decayed_content"),...walk(rp+"/particles/decayed_content"),rp+"/render_controllers/decayed_content.json",rp+"/block_culling/decayed_content_withered_leaves.json"].filter(f=>f.endsWith(".json"));
 const documents=local.map(f=>({file:f,json:read(f)})),ids=new Set<string>(),geometry=new Set<string>(),animations=new Set<string>(),controllers=new Set<string>(),culling=new Set<string>(),components=new Set<string>();
 const terrain=read(rp+"/textures/terrain_texture.json").texture_data,icons=read(rp+"/textures/item_texture.json").texture_data,sounds=read(rp+"/sounds/sound_definitions.json").sound_definitions;
 for(const {json:j} of documents){

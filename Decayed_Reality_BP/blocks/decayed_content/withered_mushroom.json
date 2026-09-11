@@ -1,0 +1,89 @@
+{
+  "format_version": "1.21.130",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:withered_mushroom"
+    },
+    "components": {
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "on_liquid_touches": "popped"
+          }
+        ]
+      },
+      "minecraft:support": {
+        "shape": "fence"
+      },
+      "minecraft:destructible_by_mining": true,
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 7,
+      "minecraft:selection_box": {
+        "origin": [
+          -3.5,
+          0,
+          -3.5
+        ],
+        "size": [
+          7,
+          7,
+          7
+        ]
+      },
+      "minecraft:flower_pottable": {},
+      "minecraft:embedded_visual": {
+        "geometry": "geometry.decayed_content.potted_withered_mushroom",
+        "material_instances": {
+          "*": {
+            "texture": "decayed_content_withered_mushroom",
+            "shaded": true,
+            "render_method": "alpha_test_single_sided",
+            "ambient_occlusion": false,
+            "face_dimming": false
+          }
+        }
+      },
+      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_withered_mushroom",
+          "shaded": true,
+          "render_method": "alpha_test_single_sided",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "block_filter": [
+              "decayed:hardened_storm_flesh",
+              "decayed:withered_flesh_block",
+              "decayed:withered_flesh_block",
+              "decayed:withered_stone",
+              "decayed:withered_sand",
+              "decayed:withered_dirt",
+              "decayed:withered_wood",
+              "decayed:withered_chiseled_sandstone",
+              "decayed:withered_cut_sandstone",
+              "decayed:withered_log",
+              "decayed:stripped_withered_log",
+              "decayed:stripped_withered_wood",
+              "decayed:withered_sandstone",
+              "decayed:withered_planks",
+              "decayed:withered_cobblestone"
+            ],
+            "allowed_faces": [
+              "up"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

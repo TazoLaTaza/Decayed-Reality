@@ -1,0 +1,108 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:withered_pressure_plate",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "decayed:powered_bit": [
+          false,
+          true
+        ]
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('decayed:powered_bit')",
+        "components": {
+          "minecraft:tick": {
+            "interval_range": [
+              20,
+              20
+            ]
+          },
+          "minecraft:redstone_producer": {
+            "power": 15
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -7,
+              0,
+              -7
+            ],
+            "size": [
+              14,
+              0.5,
+              14
+            ]
+          }
+        }
+      }
+    ],
+    "components": {
+      "minecraft:tick": {
+        "interval_range": [
+          4,
+          4
+        ]
+      },
+      "minecraft:redstone_producer": {
+        "power": 0
+      },
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:support": {
+        "shape": "fence"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      },
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.5
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          1,
+          14
+        ]
+      },
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_content.withered_pressure_plate",
+        "bone_visibility": {
+          "off": "!q.block_state('decayed:powered_bit')",
+          "on": "q.block_state('decayed:powered_bit')"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_withered_planks"
+        }
+      },
+      "minecraft:map_color": "#71507f",
+      "tag:wood": {},
+      "decayed:pressure_plate": {}
+    }
+  }
+}

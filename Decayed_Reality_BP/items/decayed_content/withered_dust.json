@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "decayed:withered_dust",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:block_placer": {
+        "block": "decayed:withered_dust",
+        "replace_block_item": true
+      },
+      "minecraft:display_name": {
+        "value": "tile.decayed:withered_dust.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:stacked_by_data": true,
+      "minecraft:icon": "decayed_content_withered_dust"
+    }
+  }
+}

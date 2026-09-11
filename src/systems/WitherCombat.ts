@@ -2,6 +2,9 @@
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import type { Entity, Vector3 } from "@minecraft/server";
+import { attackTargets, headAimTargets } from "../storm_head/state.js";
+import { canBeamTarget, isBeamSource } from "../storm_head/source.js";
 import { system, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { StormAI } from "./stormAI.js";
@@ -59,7 +62,7 @@ const DEF={
   },
 
   skull:{
-    enabled:false,
+    enabled:true,
     eventId:"decayed:wither_hurt_shoot_skull",
     onlyFrom:"decayed:storm_head",
     projectile:"decayed:flaming_wither_skull_tormented",
@@ -265,6 +268,54 @@ function startDash(w,type,c,force=false){
   scheduleNext(w,c,ai);
 }
 
+const lastHeadShot=new Map<string,number>();
+export const fireStormHeadSkull=(s:Entity,aim?:Vector3):boolean=>{
+  const c=CC();if(!s?.isValid||!c.enabled||!c.skull.enabled)return false;
+  const isStormHead=s.typeId===c.skull.onlyFrom;
+  const isHeadDragon=s.typeId==="minecraft:ender_dragon"&&StormAI.getSkinId(s)===10;
+  if(!isStormHead&&!isHeadDragon) return false;
+
+  const dim=s.dimension; if(!dim) return false;
+  const ang=Math.random()*Math.PI*2;
+  const pMin=Math.min(c.skull.pitchMin,c.skull.pitchMax),pMax=Math.max(c.skull.pitchMin,c.skull.pitchMax);
+  const pitch=pMin+Math.random()*(pMax-pMin);
+
+  let projId=c.skull.projectile;
+  if(Math.random()<c.skull.variantChance){
+    const arr=[c.skull.architect,c.skull.engineer,c.skull.rogue,c.skull.warrior].filter(Boolean);
+    if(arr.length) projId=arr[(Math.random()*arr.length)|0]||projId;
+  }
+
+  let srcLoc;
+  try{srcLoc=s.getHeadLocation()}catch(error){reportCaughtError("systems/WitherCombat","srcLoc=s.getHeadLocation() at source line 335",error);srcLoc=s.location}
+
+  let skull;
+  try{skull=dim.spawnEntity(projId,srcLoc)}catch(error){reportCaughtError("systems/WitherCombat","skull=dim.spawnEntity(projId,srcLoc) at source line 338",error);return}
+
+  const proj=skull.getComponent("projectile"); if(!proj) return false;
+  proj.owner=s;
+
+  const sp=c.skull.speed;
+  const delta=aim?{x:aim.x-srcLoc.x,y:aim.y-srcLoc.y,z:aim.z-srcLoc.z}:undefined,length=delta?Math.hypot(delta.x,delta.y,delta.z)||1:1;
+  try{proj.shoot(delta?{x:delta.x/length*sp,y:delta.y/length*sp,z:delta.z/length*sp}:{x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp})}catch(error){reportCaughtError("systems/WitherCombat","proj.shoot({x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp}) at source line 344",error);return false;}
+  lastHeadShot.set(s.id,system.currentTick);return true;
+};
+let headShotCursor=0,nextHeadShotCheck=0;
+export const tickHeadSkulls=():void=>{
+  const tick=system.currentTick;if(tick<nextHeadShotCheck)return;nextHeadShotCheck=tick+20;
+  const heads=cache.stormHeadDragons??[],alive=new Set(heads.map((head:Entity)=>head.id));
+  for(const id of lastHeadShot.keys())if(!alive.has(id))lastHeadShot.delete(id);
+  for(let checked=0;checked<Math.min(4,heads.length);checked++){
+    const head=heads[headShotCursor++%heads.length];if(!head?.isValid||(head.getComponent("minecraft:health")?.currentValue??0)<=0)continue;
+    const beam=isBeamSource(head),cooldown=beam?400:100;
+    if(tick-(lastHeadShot.get(head.id)??-cooldown)<cooldown)continue;
+    if(beam&&Math.random()>=.2)continue;
+    const candidates=[attackTargets.get(head.id),headAimTargets.get(head.id),...(cache.players??[]).slice(0,8)];
+    const target=candidates.find((e:Entity|undefined)=>e?.isValid&&e.typeId!=="decayed:cluster"&&e.dimension.id===head.dimension.id&&d2(e.location,head.location)<=96*96&&canBeamTarget(head,e));if(!target)continue;
+    try{head.triggerEvent("shoot");if(fireStormHeadSkull(head,target.getHeadLocation()))break}catch(error){reportCaughtError("systems/WitherCombat","request head skull attack",error,{cooldownTicks:100})}
+  }
+};
+
 // ---- script events (dash gating + skull) ----
 system.afterEvents.scriptEventReceive.subscribe(ev=>{
   const c=CC(); if(!c.enabled) return;
@@ -287,38 +338,12 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
     return;
   }
 
-  // skull shoot
-  if(!c.skull.enabled||ev.id!==c.skull.eventId) return;
-  const isStormHead=s.typeId===c.skull.onlyFrom;
-  const isHeadDragon=s.typeId==="minecraft:ender_dragon"&&StormAI.getSkinId(s)===10;
-  if(!isStormHead&&!isHeadDragon) return;
-
-  const dim=s.dimension; if(!dim) return;
-  const ang=Math.random()*Math.PI*2;
-  const pMin=Math.min(c.skull.pitchMin,c.skull.pitchMax),pMax=Math.max(c.skull.pitchMin,c.skull.pitchMax);
-  const pitch=pMin+Math.random()*(pMax-pMin);
-
-  let projId=c.skull.projectile;
-  if(Math.random()<c.skull.variantChance){
-    const arr=[c.skull.architect,c.skull.engineer,c.skull.rogue,c.skull.warrior].filter(Boolean);
-    if(arr.length) projId=arr[(Math.random()*arr.length)|0]||projId;
-  }
-
-  let srcLoc;
-  try{srcLoc=s.getHeadLocation()}catch(error){reportCaughtError("systems/WitherCombat","srcLoc=s.getHeadLocation() at source line 335",error);srcLoc=s.location}
-
-  let skull;
-  try{skull=dim.spawnEntity(projId,srcLoc)}catch(error){reportCaughtError("systems/WitherCombat","skull=dim.spawnEntity(projId,srcLoc) at source line 338",error);return}
-
-  const proj=skull.getComponent("projectile"); if(!proj) return;
-  proj.owner=s;
-
-  const sp=c.skull.speed;
-  try{proj.shoot({x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp})}catch(error){reportCaughtError("systems/WitherCombat","proj.shoot({x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp}) at source line 344",error);}
+  if(ev.id===c.skull.eventId)fireStormHeadSkull(s);
 });
 
 // ---- dash loop (dynamic tick interval via modulo gate) ----
 scheduleInterval("systems/WitherCombat","gameplay",()=>{
+  tickHeadSkulls();
   if (!(cache.commandedWithers?.length)){dashState.clear();return}
   const c=CC();
   if(!c.enabled || !c.dash.enabled){for(const st of dashState.values())setDash(st.w,c.dash.propName,"none");dashState.clear();return}

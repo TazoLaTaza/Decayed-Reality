@@ -12,10 +12,11 @@ export const destroyerGrassKind=(phase:number,flat:boolean,seed:number):"flat"|"
   const remainder=(roll-chance)/(1-chance);
   return remainder<.7?"single":"glue";
 };
+export const catalystProgress=(raw:number):number=>Math.max(0,Math.min(1,(raw>=101&&raw<=104?10:raw)/39));
 export const clusterVariantRange=(stage:ClusterStage,flat=false):readonly [number,number]=>{
   const last=flat?FLAT_CLUSTER_VARIANTS:NORMAL_CLUSTER_VARIANTS;
   if(!stage.devour){
-    if(stage.commanded)return[1,[1,1,2,2,3,3,4,4,5,5,6,7][Math.max(0,Math.min(11,Math.floor(stage.phase)-1))]];
+    if(stage.commanded)return[1,1+Math.floor(catalystProgress(stage.phase)*5)];
     return[1,1+Math.floor(destroyerProgress(stage.phase)*(last-1))];
   }
   const phase=Math.max(1,Math.min(7,Math.floor(stage.phase)));
@@ -23,7 +24,7 @@ export const clusterVariantRange=(stage:ClusterStage,flat=false):readonly [numbe
 };
 export const selectPhaseClusterVariant=(stage:ClusterStage,flat:boolean,seed:number):number=>{
   const [min,max]=clusterVariantRange(stage,flat),growth=Math.max(0,Number.isFinite(stage.growth)?stage.growth:0);
-  const bias=stage.devour?1+(Math.max(1,stage.phase)-1)/6+3*growth/(growth+10):stage.commanded?1:1+3*destroyerProgress(stage.phase);
+  const bias=stage.devour?1+(Math.max(1,stage.phase)-1)/6+3*growth/(growth+10):stage.commanded?1+1.5*catalystProgress(stage.phase):1+3*destroyerProgress(stage.phase);
   const roll=(seed>>>0)/4294967296;
   return Math.min(max,min+Math.floor(Math.pow(roll,1/bias)*(max-min+1)))-1;
 };

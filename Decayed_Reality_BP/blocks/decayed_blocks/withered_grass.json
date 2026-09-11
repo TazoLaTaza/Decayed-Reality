@@ -58,7 +58,7 @@
 			"minecraft:destructible_by_explosion": true,
 			"minecraft:friction": 0.4,
 			"minecraft:map_color": "#532060",
-			"minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_withered_dirt.json",
+			"minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_decayed_dirt.json",
 			"minecraft:geometry": "minecraft:geometry.full_block",
 			"minecraft:light_dampening": 15,
 			"minecraft:light_emission": 0,

@@ -31,7 +31,7 @@
 			"entries": [
 				{
 					"type": "item",
-					"name": "decayed:withered_dust",
+					"name": "decayed:decayed_dust",
 					"weight": 1,
 					"functions": [
 						{

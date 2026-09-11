@@ -1,0 +1,40 @@
+{
+	"format_version": "1.21.100",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:decayed_sandstone",
+			"menu_category": {
+				"category": "construction"
+			}
+		},
+		"components": {
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": true,
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 4
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 30
+			},
+			"minecraft:geometry": "minecraft:geometry.full_block",
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "decayed_sandstone_side",
+					"render_method": "opaque"
+				},
+				"up": {
+					"texture": "decayed_sandstone_top",
+					"render_method": "opaque",
+					"isotropic": true
+				},
+				"down": {
+					"texture": "decayed_sandstone_bottom",
+					"render_method": "opaque"
+				}
+			},
+			"minecraft:map_color": "#ff95dd",
+			"tag:minecraft:is_pickaxe_item_destructible": {}
+			
+		}
+	}
+}

@@ -1,0 +1,43 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:withered_snow_golem",
+      "min_engine_version": "1.8.0",
+      "materials": {
+        "default": "entity_emissive"
+      },
+      "textures": {
+        "default": "textures/decayed_bio/entity/withered/withered_snow_golem",
+        "top_bottom": "textures/decayed_bio/blocks/withered_pumpkin_top",
+        "side": "textures/decayed_bio/blocks/withered_pumpkin_side",
+        "front": "textures/decayed_bio/blocks/withered_carved_pumpkin"
+      },
+      "geometry": {
+        "default": "geometry.snowgolem.v1.8",
+        "top_bottom": "geometry.decayed_bio.snowgolem_pumpkin.top_bottom",
+        "side": "geometry.decayed_bio.snowgolem_pumpkin.side",
+        "front": "geometry.decayed_bio.snowgolem_pumpkin.front"
+      },
+      "animations": {
+        "move": "animation.snowgolem.move.v1.8",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.snowgolem.move.v1.8"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.default",
+        "controller.render.decayed_bio.pumpkin.top_bottom",
+        "controller.render.decayed_bio.pumpkin.side",
+        "controller.render.decayed_bio.pumpkin.front"
+      ],
+      "spawn_egg": {
+        "base_color": "#E1CEEC",
+        "overlay_color": "#7E6AA9"
+      }
+    }
+  }
+}

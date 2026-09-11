@@ -33,7 +33,7 @@ for(const f of manifest.files.filter((f:string)=>f.endsWith(".json")&&f.startsWi
   for(const value of values(read(f))){
     if(value.startsWith("textures/decayed_bio/"))assert.ok(["",".png",".tga"].some(ext=>fs.existsSync("Decayed_Reality_RP/"+value+ext)),f+": missing texture "+value);
     if(/^(geometry\.|animation\.|controller\.animation\.|controller\.render\.)decayed_bio\./.test(value))assert.ok(definitions.has(value),f+": missing resource "+value);
-    if(/^decayed:(wither_sickness|sickened_smoke|sickened_bee_particle)$/.test(value))assert.ok(definitions.has(value),f+": missing particle "+value);
+    if(/^decayed:(wither_sickness|withered_smoke|withered_bee_particle)$/.test(value))assert.ok(definitions.has(value),f+": missing particle "+value);
   }
 }
 for(const copy of manifest.copies)assert.ok(fs.readFileSync(copy.source).equals(fs.readFileSync(copy.target)),"Asset copy mismatch: "+copy.target);
@@ -47,5 +47,5 @@ assert.equal(tentacle.components["minecraft:timer"].time,45);
 const hud=read("Decayed_Reality_RP/ui/hud_screen.json"),uiDefs=read("Decayed_Reality_RP/ui/_ui_defs.json").ui_defs;
 assert.equal(uiDefs.filter((f:string)=>f==="ui/decayed_sickness_hearts.json").length,1);
 assert.ok(hud.decayed_phaseometer,"Existing phaseometer UI was lost");
-assert.ok(definitions.has("decayed:sickened_smoke"));
+assert.ok(definitions.has("decayed:withered_smoke"));
 console.log(JSON.stringify({strictJson:strict,existingJsonc:jsonc,entities:entities.length,newIdentifiers:ids.size,resources:definitions.size,copiedAssets:manifest.copies.length,staleNamespaces:0}));

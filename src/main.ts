@@ -74,7 +74,7 @@ system.afterEvents.scriptEventReceive.subscribe(({sourceEntity, id})=> {
 })
 
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
-// Endertown generation is split into centrally budgeted scheduler slices.
+// Endertown generation places one section per bounded native timeout.
 import { tryGenerateEndertown } from "./systems/endertownGenerator.js";
 
 // One-shot Endertown generation on first player join

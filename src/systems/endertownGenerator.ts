@@ -1,6 +1,5 @@
-import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { logDiagnostic, reportCaughtError } from "../core/diagnostics.js";
-import { StructureAnimationMode, StructureRotation, world } from "@minecraft/server";
+import { StructureAnimationMode, StructureRotation, system, world } from "@minecraft/server";
 import type { Dimension, Player, Vector3 } from "@minecraft/server";
 import { MessageFormData } from "@minecraft/server-ui";
 
@@ -92,7 +91,7 @@ const showTeleportPrompt=(player:Player,dimension:Dimension,retry=0):void=>{
         logDiagnostic("Endertown","warn","teleport prompt canceled",{player:player.name,reason,attempt:retry+1,maxAttempts:FORM_MAX_RETRIES+1});
 
         if(reason==="UserBusy"&&retry<FORM_MAX_RETRIES){
-          deferTimeout("systems/endertownGenerator","gameplay",
+          system.runTimeout(
             ()=>showTeleportPrompt(player,dimension,retry+1),
             FORM_RETRY_TICKS
           );
@@ -141,7 +140,7 @@ const complete=():void=>{
   console.info("[Endertown] Generation completed successfully: 36/36 structures.");
   sendAll("§5[Endertown] §aEndertown generated successfully! §7(36/36 sections placed)");
 
-deferTimeout("systems/endertownGenerator","gameplay",()=>{
+system.runTimeout(()=>{
   for(const player of players()){
     showTeleportPrompt(player,dimension);
   }
@@ -180,11 +179,11 @@ const placeNext=():void=>{
   index++;
 
   if(index<STRUCTURE_GRID.length){
-    deferTimeout("systems/endertownGenerator","gameplay",placeNext,LAUNCH_INTERVAL_TICKS);
+    system.runTimeout(placeNext,LAUNCH_INTERVAL_TICKS);
     return;
   }
 
-  deferTimeout("systems/endertownGenerator","gameplay",complete,ANIMATION_TICKS);
+  system.runTimeout(complete,ANIMATION_TICKS);
 };
 
 export function tryGenerateEndertown(dimension:Dimension|null|undefined):void{
@@ -225,5 +224,5 @@ export function tryGenerateEndertown(dimension:Dimension|null|undefined):void{
   activeDimension=dimension;
 
   console.info("[Endertown] Starting 30-second animated generation.");
-  deferNextTick("systems/endertownGenerator","gameplay",placeNext);
+  system.run(placeNext);
 }

@@ -1,0 +1,349 @@
+{
+  "format_version": "1.20.60",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "decayed:withered_bee",
+      "spawn_category": "monster",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false,
+      "runtime_identifier": "minecraft:bee"
+    },
+    "component_groups": {
+      "cure_adult": {
+        "minecraft:is_shaking": {},
+        "minecraft:transformation": {
+          "into": "minecraft:bee<minecraft:spawn_adult>",
+          "begin_transform_sound": "remedy",
+          "transformation_sound": "unfect",
+          "delay": 480
+        }
+      },
+      "cure_baby": {
+        "minecraft:is_shaking": {},
+        "minecraft:transformation": {
+          "into": "minecraft:bee<minecraft:entity_born>",
+          "begin_transform_sound": "remedy",
+          "transformation_sound": "unfect",
+          "delay": 480
+        }
+      },
+      "bee_baby": {
+        "minecraft:is_baby": {},
+        "minecraft:scale": {
+          "value": 0.5
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "grow_up": {
+            "event": "minecraft:ageable_grow_up",
+            "target": "self"
+          }
+        }
+      },
+      "bee_adult": {}
+    },
+    "components": {
+      "minecraft:loot": {
+        "table": "loot_tables/decayed_bio/entities/withered.json"
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player?math.random(1,3):0"
+      },
+      "minecraft:is_hidden_when_invisible": {},
+      "minecraft:behavior.random_hover": {
+        "priority": 5,
+        "xz_dist": 8,
+        "y_dist": 8,
+        "y_offset": -1,
+        "interval": 1,
+        "hover_height": [
+          1,
+          4
+        ]
+      },
+      "minecraft:balloonable": {
+        "mass": 0.5
+      },
+      "minecraft:interact": {
+        "interactions": {
+          "on_interact": {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "has_equipment",
+                  "domain": "hand",
+                  "subject": "other",
+                  "value": "decayed:golden_apple_stew"
+                },
+                {
+                  "test": "has_component",
+                  "operator": "!=",
+                  "value": "minecraft:is_shaking"
+                }
+              ]
+            },
+            "event": "cure",
+            "target": "self"
+          },
+          "use_item": true,
+          "interact_text": "action.interact.cure"
+        }
+      },
+      "minecraft:angry": {
+        "duration": -1,
+        "broadcastAnger": true,
+        "broadcastRange": 20
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1,
+        "entity_types": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "monster"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                }
+              ]
+            },
+            "max_dist": 48
+          }
+        ]
+      },
+      "minecraft:behavior.float": {
+        "priority": 6
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "reselect_targets": true,
+        "must_see": true,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            "max_dist": 48
+          },
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "mob"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "operator": "!=",
+                  "value": "wither_storm"
+                }
+              ]
+            },
+            "max_dist": 48
+          }
+        ]
+      },
+      "minecraft:type_family": {
+        "family": [
+          "mob",
+          "bee",
+          "withered",
+          "monster",
+          "arthropod",
+          "wither_storm"
+        ]
+      },
+      "minecraft:behavior.panic": {
+        "damage_sources": "fire",
+        "priority": 1,
+        "speed_multiplier": 1.25
+      },
+      "minecraft:breathable": {
+        "totalSupply": 15,
+        "suffocateTime": 0
+      },
+      "minecraft:attack": {
+        "damage": 3,
+        "effect_name": "wither",
+        "effect_duration": 7
+      },
+      "minecraft:collision_box": {
+        "width": 0.55,
+        "height": 0.5
+      },
+      "minecraft:behavior.melee_attack": {
+        "priority": 2
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:game_event_movement_tracking": {
+        "emit_flap": true
+      },
+      "minecraft:follow_range": {
+        "value": 48
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": false
+          },
+          {
+            "cause": "wither",
+            "deals_damage": false
+          },
+          {
+            "on_damage": {
+              "filters": {
+                "test": "is_block",
+                "subject": "block",
+                "value": "minecraft:sweet_berry_bush"
+              }
+            },
+            "deals_damage": false
+          }
+        ]
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "filters": {
+              "test": "in_lava",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            "cause": "lava",
+            "damage_per_tick": 4
+          }
+        ]
+      },
+      "minecraft:movement": {
+        "value": 0.27
+      },
+      "minecraft:flying_speed": {
+        "value": 0.15
+      },
+      "minecraft:navigation.hover": {
+        "can_path_over_water": true,
+        "can_sink": false,
+        "can_pass_doors": false,
+        "can_path_from_air": true,
+        "avoid_water": true,
+        "avoid_damage_blocks": true,
+        "avoid_sun": false
+      },
+      "minecraft:movement.hover": {},
+      "minecraft:jump.static": {},
+      "minecraft:can_fly": {},
+      "minecraft:health": {
+        "value": 15,
+        "max": 15
+      },
+      "minecraft:despawn": {
+        "filters": {
+          "test": "is_difficulty",
+          "value": "peaceful"
+        }
+      },
+      "minecraft:nameable": {},
+      "minecraft:physics": {},
+      "minecraft:pushable": {}
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "sequence": [
+          {
+            "randomize": [
+              {
+                "weight": 95,
+                "trigger": "minecraft:as_adult"
+              },
+              {
+                "weight": 5,
+                "trigger": "minecraft:as_baby"
+              }
+            ]
+          }
+        ]
+      },
+      "cure": {
+        "sequence": [
+          {
+            "filters": {
+              "test": "has_component",
+              "operator": "!=",
+              "value": "minecraft:is_baby"
+            },
+            "add": {
+              "component_groups": [
+                "cure_adult"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "has_component",
+              "value": "minecraft:is_baby"
+            },
+            "add": {
+              "component_groups": [
+                "cure_baby"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:as_adult": {
+        "remove": {
+          "component_groups": [
+            "bee_baby"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "bee_adult"
+          ]
+        }
+      },
+      "minecraft:as_baby": {
+        "add": {
+          "component_groups": [
+            "bee_baby"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "bee_adult"
+          ]
+        }
+      },
+      "minecraft:ageable_grow_up": {
+        "remove": {
+          "component_groups": [
+            "bee_baby"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "bee_adult"
+          ]
+        }
+      }
+    }
+  }
+}

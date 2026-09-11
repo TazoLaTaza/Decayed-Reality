@@ -94,7 +94,7 @@ test("admin command applies actual sickness, respects cure immunity and selects 
  api.world.gameRules.mobGriefing=false;assert.throws(()=>run("terrain",{players:[p]}),/mobGriefing/);api.world.gameRules.mobGriefing=true;
 });
 test("queued corruption and active storms share eight probes without starving admin work",()=>{
- const d=dimension(),s=new api.Entity("corruptor");s.dimension=d;s.getProperty=()=>"devour";s.addTag("decayed:tainted_corruption");
+ const d=dimension(),s=new api.Entity("corruptor");s.dimension=d;s.getProperty=()=>"devour";s.addTag("decayed:withered_corruption");
  api.cache.mainStormDragons=Array(8).fill(s);assert.equal(api.queueTerrainCorruption(d,{x:0,y:64,z:0},2),true);
  const tick=api.scheduled.find((t:any)=>t.scope==="content/tainted/corruption").run;
  for(let i=0;i<35;i++){const before=d.reads;tick();assert.ok(d.reads-before<=8)}

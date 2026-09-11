@@ -1,0 +1,265 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "decayed:withered_torch",
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'up'",
+        "components": {
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "up"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "north"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              3,
+              3,
+              -2.5
+            ],
+            "size": [
+              5,
+              10,
+              5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "south"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              2.5,
+              3,
+              -2.5
+            ],
+            "size": [
+              5.5,
+              10,
+              5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'east'",
+        "components": {
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "east"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              2.5,
+              3,
+              -2.5
+            ],
+            "size": [
+              5.5,
+              10,
+              5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:block_face') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          },
+          "minecraft:placement_filter": {
+            "conditions": [
+              {
+                "allowed_faces": [
+                  "west"
+                ],
+                "block_filter": [
+                  {
+                    "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+                  },
+                  "minecraft:bedrock",
+                  "minecraft:observer"
+                ]
+              }
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              2.5,
+              3,
+              -2.5
+            ],
+            "size": [
+              5.5,
+              10,
+              5
+            ]
+          }
+        }
+      }
+    ],
+    "components": {
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "on_liquid_touches": "popped"
+          }
+        ]
+      },
+      "minecraft:geometry": {
+        "identifier": "geometry.decayed_content.withered_torch",
+        "bone_visibility": {
+          "torch": "q.block_state('minecraft:block_face') == 'up' || q.block_state('minecraft:block_face') == 'down'",
+          "torch_wall": "q.block_state('minecraft:block_face') != 'up' && q.block_state('minecraft:block_face') != 'down'"
+        }
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -1.75,
+          0,
+          -1.75
+        ],
+        "size": [
+          3.5,
+          9.75,
+          3.5
+        ]
+      },
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up",
+              "side"
+            ],
+            "block_filter": [
+              {
+                "tags": "q.any_tag('dirt','metal','grass','stone','wood','log')"
+              },
+              "minecraft:bedrock",
+              "minecraft:observer"
+            ]
+          }
+        ]
+      },
+      "minecraft:collision_box": false,
+      "minecraft:destructible_by_mining": true,
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:support": {
+        "shape": "fence"
+      },
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          60
+        ],
+        "looping": true
+      },
+      "minecraft:light_emission": 14,
+      "minecraft:light_dampening": 0,
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "decayed_content_withered_torch",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "decayed:torch_particle": {}
+    }
+  }
+}

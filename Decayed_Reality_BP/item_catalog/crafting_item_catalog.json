@@ -29,16 +29,16 @@
               "decayed:withered_bone_block",
               "decayed:withered_clay",
               "decayed:withered_compressed_sand",
-              "decayed:withered_dirt",
+              "decayed:decayed_dirt",
               "decayed:withered_grass",
               "decayed:withered_gravel",
-              "decayed:withered_log",
+              "decayed:decayed_log",
               "decayed:withered_moss_block",
               "decayed:withered_moss_carpet",
               "decayed:withered_mud",
               "decayed:withered_sand_block",
-              "decayed:withered_stone",
-              "decayed:withered_wood"
+              "decayed:decayed_stone",
+              "decayed:decayed_wood"
             ]
           },
           {
@@ -52,9 +52,9 @@
               "decayed:withered_bush_bottom",
               "decayed:withered_bush_middle",
               "decayed:withered_bush_top",
-              "decayed:withered_leaves",
+              "decayed:decayed_leaves",
               "decayed:withered_mushroom_model",
-              "decayed:withered_mushroom",
+              "decayed:decayed_mushroom",
               "decayed:withered_roots",
               "decayed:withered_vines"
             ]
@@ -228,12 +228,12 @@
               "decayed:withered_tiles",
               "decayed:chiseled_withered_tiles",
               "decayed:runic_withered_brick",
-              "decayed:withered_sandstone",
-              "decayed:smooth_withered_sandstone",
-              "decayed:withered_cobblestone",
+              "decayed:decayed_sandstone",
+              "decayed:decayed_smooth_sandstone",
+              "decayed:decayed_cobblestone",
               "decayed:withered_compressed_cobblestone",
               "decayed:withered_compressed_wood",
-              "decayed:withered_planks"
+              "decayed:decayed_planks"
             ]
           },
           {
@@ -243,8 +243,8 @@
             },
             "items": [
               "decayed:chiseled_withered_tile_wall",
-              "decayed:withered_cobblestone_wall",
-              "decayed:withered_sandstone_wall",
+              "decayed:decayed_cobblestone_wall",
+              "decayed:decayed_sandstone_wall",
               "decayed:withered_tile_wall"
             ]
           },
@@ -255,12 +255,12 @@
             },
             "items": [
               "decayed:chiseled_withered_tile_stairs",
-              "decayed:smooth_withered_sandstone_stairs",
-              "decayed:withered_cobblestone_stairs",
-              "decayed:withered_sandstone_stairs",
-              "decayed:withered_stone_stair",
+              "decayed:decayed_smooth_sandstone_stairs",
+              "decayed:decayed_cobblestone_stairs",
+              "decayed:decayed_sandstone_stairs",
+              "decayed:decayed_stone_stair",
               "decayed:withered_tile_stairs",
-              "decayed:withered_wood_stairs"
+              "decayed:decayed_wood_stairs"
             ]
           },
           {
@@ -270,11 +270,11 @@
             },
             "items": [
               "decayed:chiseled_withered_tile_slab",
-              "decayed:smooth_withered_sandstone_slab",
-              "decayed:withered_cobblestone_slab",
-              "decayed:withered_plank_slab",
-              "decayed:withered_sandstone_slab",
-              "decayed:withered_stone_slab",
+              "decayed:decayed_smooth_sandstone_slab",
+              "decayed:decayed_cobblestone_slab",
+              "decayed:decayed_plank_slab",
+              "decayed:decayed_sandstone_slab",
+              "decayed:decayed_stone_slab",
               "decayed:withered_tile_slab"
             ]
           }
@@ -396,7 +396,7 @@
               "decayed:withered_bone",
               "decayed:withered_brick",
               "decayed:withered_clay_ball",
-              "decayed:withered_dust",
+              "decayed:decayed_dust",
               "decayed:withered_flesh",
               "decayed:withered_human_eye",
               "decayed:withered_spider_eye"

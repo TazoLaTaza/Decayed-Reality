@@ -1,9 +1,9 @@
 {
 	"format_version": "1.21.10",
-	"decayed:tainted_window": {
+	"decayed:withered_window": {
 		"sound": "glass"
 	},
-	"decayed:withered_sandstone": {
+	"decayed:decayed_sandstone": {
 		"sound": "stone"
 	},
 	"decayed:sussy_blocka": {
@@ -45,10 +45,10 @@
 	"decayed:endertown_sidewalk_stairs": {
 		"sound": "stone"
 	},
-	"decayed:withered_wood": {
+	"decayed:decayed_wood": {
 		"sound": "wood"
 	},
-	"decayed:withered_log": {
+	"decayed:decayed_log": {
 		"sound": "wood"
 	},
 	"decayed:chiseled_withered_tile_slab": {
@@ -63,25 +63,25 @@
 	"decayed:withered_tile_stairs": {
 		"sound": "stone"
 	},
-	"decayed:withered_stone_slab": {
+	"decayed:decayed_stone_slab": {
 		"sound": "stone"
 	},
-	"decayed:withered_stone_stair": {
+	"decayed:decayed_stone_stair": {
 		"sound": "stone"
 	},
-	"decayed:withered_cobblestone_slab": {
+	"decayed:decayed_cobblestone_slab": {
 		"sound": "stone"
 	},
-	"decayed:withered_cobblestone_stairs": {
+	"decayed:decayed_cobblestone_stairs": {
 		"sound": "stone"
 	},
-	"decayed:withered_plank_fence": {
+	"decayed:decayed_plank_fence": {
 		"sound": "wood"
 	},
-	"decayed:withered_plank_slab": {
+	"decayed:decayed_plank_slab": {
 		"sound": "wood"
 	},
-	"decayed:withered_wood_stairs": {
+	"decayed:decayed_wood_stairs": {
 		"sound": "wood"
 	},
 	"decayed:marilla": {
@@ -975,7 +975,7 @@
 	"decayed:withered_bush_top": {
 		"sound": "grass"
 	},
-	"decayed:withered_cobblestone": {
+	"decayed:decayed_cobblestone": {
 		"sound": "stone"
 	},
 	"decayed:withered_compressed_cobblestone": {
@@ -987,31 +987,31 @@
 	"decayed:withered_compressed_wood": {
 		"sound": "stone"
 	},
-	"decayed:withered_dirt": {
+	"decayed:decayed_dirt": {
 		"sound": "gravel"
 	},
-	"decayed:withered_dust": {
+	"decayed:decayed_dust": {
 		"sound": "stone"
 	},
 	"decayed:withered_grass": {
 		"sound": "grass"
 	},
-	"decayed:withered_leaves": {
+	"decayed:decayed_leaves": {
 		"sound": "grass"
 	},
-	"decayed:withered_mushroom": {
+	"decayed:decayed_mushroom": {
 		"sound": "grass"
 	},
 	"decayed:withered_mushroom_model": {
 		"sound": "grass"
 	},
-	"decayed:withered_planks": {
+	"decayed:decayed_planks": {
 		"sound": "wood"
 	},
 	"decayed:withered_stalagmite": {
 		"sound": "stone"
 	},
-	"decayed:withered_stone": {
+	"decayed:decayed_stone": {
 		"sound": "stone"
 	},
 	"decayed:withered_tiles": {
@@ -1602,130 +1602,130 @@
 	"decayed:yellow_wall_pattern": {
 		"sound": "stone"
 	},
-	"decayed:stripped_tainted_log": {
+	"decayed:stripped_withered_log": {
 	  "sound": "wood"
 	},
-	"decayed:stripped_tainted_wood": {"sound":"wood"},
+	"decayed:stripped_withered_wood": {"sound":"wood"},
 	"decayed:super_beacon": {
 	  "sound": "glass"
 	},
-	"decayed:tainted_button": {
+	"decayed:withered_button": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_carved_pumpkin": {
+	"decayed:withered_carved_pumpkin": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_chiseled_sandstone": {"sound":"stone"},
-	"decayed:tainted_cobblestone": {"sound":"stone"},
-	"decayed:tainted_cobblestone_slab": {
+	"decayed:withered_chiseled_sandstone": {"sound":"stone"},
+	"decayed:withered_cobblestone": {"sound":"stone"},
+	"decayed:withered_cobblestone_slab": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_cobblestone_stairs": {
+	"decayed:withered_cobblestone_stairs": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_cobblestone_wall": {
+	"decayed:withered_cobblestone_wall": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_cut_sandstone": {"sound":"stone"},
-	"decayed:tainted_cut_sandstone_slab": {
+	"decayed:withered_cut_sandstone": {"sound":"stone"},
+	"decayed:withered_cut_sandstone_slab": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_dirt": {"sound":"gravel"},
-	"decayed:tainted_door": {
+	"decayed:withered_dirt": {"sound":"gravel"},
+	"decayed:withered_door": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_dust_block": {
+	"decayed:withered_dust_block": {
 	  "sound": "glass"
 	},
-	"decayed:tainted_fence": {
+	"decayed:withered_fence": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_fence_gate": {
+	"decayed:withered_fence_gate": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_flesh_block": {"sound":"slime"},
-	"decayed:tainted_flesh_veins": {
+	"decayed:withered_flesh_block": {"sound":"slime"},
+	"decayed:withered_flesh_veins": {
 	  "sound": "slime"
 	},
-	"decayed:tainted_glass": {
+	"decayed:withered_glass": {
 	  "sound": "glass"
 	},
-	"decayed:tainted_glass_pane": {
+	"decayed:withered_glass_pane": {
 	  "sound": "glass"
 	},
-	"decayed:tainted_jack_o_lantern": {
+	"decayed:withered_jack_o_lantern": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_leaves": {
+	"decayed:withered_leaves": {
 	  "sound": "grass"
 	},
-	"decayed:tainted_log": {
+	"decayed:withered_log": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_mushroom": {
+	"decayed:withered_mushroom": {
 	  "sound": "grass"
 	},
-	"decayed:tainted_planks": {"sound":"wood"},
-	"decayed:tainted_pressure_plate": {
+	"decayed:withered_planks": {"sound":"wood"},
+	"decayed:withered_pressure_plate": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_pumpkin": {
+	"decayed:withered_pumpkin": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_sand": {"sound":"sand"},
-	"decayed:tainted_sandstone": {"sound":"stone"},
-	"decayed:tainted_sandstone_slab": {
+	"decayed:withered_sand": {"sound":"sand"},
+	"decayed:withered_sandstone": {"sound":"stone"},
+	"decayed:withered_sandstone_slab": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_sandstone_stairs": {
+	"decayed:withered_sandstone_stairs": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_skeleton_wall": {
+	"decayed:withered_skeleton_wall": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_skull_ceiling": {
+	"decayed:withered_skull_ceiling": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_slab": {
+	"decayed:withered_slab": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_smooth_sandstone": {"sound":"stone"},
-	"decayed:tainted_smooth_sandstone_slab": {
+	"decayed:withered_smooth_sandstone": {"sound":"stone"},
+	"decayed:withered_smooth_sandstone_slab": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_smooth_sandstone_stairs": {
+	"decayed:withered_smooth_sandstone_stairs": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_stairs": {
+	"decayed:withered_stairs": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_stone": {"sound":"stone"},
-	"decayed:tainted_stone_button": {
+	"decayed:withered_stone": {"sound":"stone"},
+	"decayed:withered_stone_button": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_stone_pressure_plate": {
+	"decayed:withered_stone_pressure_plate": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_stone_slab": {
+	"decayed:withered_stone_slab": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_stone_stairs": {
+	"decayed:withered_stone_stairs": {
 	  "sound": "stone"
 	},
-	"decayed:tainted_torch": {
+	"decayed:withered_torch": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_trapdoor": {
+	"decayed:withered_trapdoor": {
 	  "sound": "wood"
 	},
-	"decayed:tainted_wood": {"sound":"wood"},
-	"decayed:tainted_zombie_lying": {
+	"decayed:withered_wood": {"sound":"wood"},
+	"decayed:withered_zombie_lying": {
 	  "sound": "slime"
 	},
-	"decayed:tainted_zombie_sitting": {
+	"decayed:withered_zombie_sitting": {
 	  "sound": "slime"
 	},
-	"decayed:tainted_zombie_wall": {
+	"decayed:withered_zombie_wall": {
 	  "sound": "slime"
 	},
 	"decayed:withered_phlegm_block": {

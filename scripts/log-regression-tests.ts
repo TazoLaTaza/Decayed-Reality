@@ -25,10 +25,10 @@ test("reported animation tracks do not combine expressions with precomputed cubi
 });
 test("ported block placements and item icons resolve",()=>{
  const ids=new Set(readdirSync("Decayed_Reality_BP/blocks",{recursive:true}).filter(p=>String(p).endsWith(".json")).map(p=>json("Decayed_Reality_BP/blocks/"+p)["minecraft:block"]?.description?.identifier));
- for(const f of ["tainted_dust","tainted_mushroom"]){const j=json("Decayed_Reality_BP/blocks/decayed_content/"+f+".json");for(const c of j["minecraft:block"].components["minecraft:placement_filter"].conditions)for(const id of c.block_filter)if(typeof id==="string"&&id.startsWith("decayed:"))assert.ok(ids.has(id),id)}
+ for(const f of ["withered_dust","withered_mushroom"]){const j=json("Decayed_Reality_BP/blocks/decayed_content/"+f+".json");for(const c of j["minecraft:block"].components["minecraft:placement_filter"].conditions)for(const id of c.block_filter)if(typeof id==="string"&&id.startsWith("decayed:"))assert.ok(ids.has(id),id)}
  const atlas=json("Decayed_Reality_RP/textures/item_texture.json").texture_data;
- for(const f of ["tainted_dust","tainted_flesh_veins","tainted_mushroom","tainted_torch"]){const p=atlas["decayed_content_"+f].textures;assert.ok([".png",".tga"].some(ext=>existsSync("Decayed_Reality_RP/"+p+ext)),p)}
- const blocks=json("Decayed_Reality_RP/blocks.json");for(const [id,v]of Object.entries(blocks) as any)if(/^decayed:(tainted_|stripped_tainted_)/.test(id))assert.equal(v.textures,undefined,id);
+ for(const f of ["withered_dust","withered_flesh_veins","withered_mushroom","withered_torch"]){const p=atlas["decayed_content_"+f].textures;assert.ok([".png",".tga"].some(ext=>existsSync("Decayed_Reality_RP/"+p+ext)),p)}
+ const blocks=json("Decayed_Reality_RP/blocks.json");for(const [id,v]of Object.entries(blocks) as any)if(/^decayed:(withered_|stripped_withered_)/.test(id))assert.equal(v.textures,undefined,id);
 });
 const compile=(p:string)=>ts.transpileModule(readFileSync(p,"utf8").replace(/^import .*;\r?$/gm,""),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
 test("config reads wait for world readiness and persisted settings survive reload",()=>{

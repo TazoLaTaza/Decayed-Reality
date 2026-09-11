@@ -21,7 +21,7 @@
 			}
 		},
 		"result": {
-			"item": "decayed:withered_cobblestone",
+			"item": "decayed:decayed_cobblestone",
 			"count": 1
 		}
 	}

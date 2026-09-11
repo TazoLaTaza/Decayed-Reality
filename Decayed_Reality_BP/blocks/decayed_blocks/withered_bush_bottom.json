@@ -28,7 +28,7 @@
 			"minecraft:destructible_by_explosion": true,
 			"minecraft:friction": 0.4,
 			"minecraft:map_color": "#640072",
-			"minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_withered_leaves.json",
+			"minecraft:loot": "loot_tables/blocks/decayed_blocks/decayed_decayed_leaves.json",
 			"minecraft:geometry": "geometry.decayed_withered_bush_bottom",
 			"minecraft:light_dampening": 15,
 			"minecraft:light_emission": 0,

@@ -8,7 +8,7 @@ const setState=(block:Block,key:string,value:boolean|number):void=>{
   if(state(block.permutation,key)!==value)block.setPermutation(withState(block.permutation,key,value));
 };
 const parts=(block:Block):Block[]=>{
-  if(!block.typeId.endsWith(":tainted_door"))return[block];
+  if(!block.typeId.endsWith(":withered_door"))return[block];
   const other=state(block.permutation,"minecraft:multi_block_part")===1?block.below():block.above();
   return other?.typeId===block.typeId?[block,other]:[block];
 };
@@ -68,10 +68,10 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry:r})=>{
       });
     }
   });
-  r.registerCustomComponent("decayed:torch_particle",{onTick:({block})=>block.dimension.spawnParticle("decayed:tainted_torch",{x:block.location.x+0.5,y:block.location.y+0.75,z:block.location.z+0.5})});
+  r.registerCustomComponent("decayed:torch_particle",{onTick:({block})=>block.dimension.spawnParticle("decayed:withered_torch",{x:block.location.x+0.5,y:block.location.y+0.75,z:block.location.z+0.5})});
 });
 export const corruptionMap:Readonly<Record<string,string>>={
-  "minecraft:stone":"decayed:tainted_stone","minecraft:cobblestone":"decayed:tainted_cobblestone","minecraft:dirt":"decayed:tainted_dirt","minecraft:sand":"decayed:tainted_sand","minecraft:oak_planks":"decayed:tainted_planks","minecraft:glass":"decayed:tainted_glass","minecraft:sandstone":"decayed:tainted_sandstone"
+  "minecraft:stone":"decayed:withered_stone","minecraft:cobblestone":"decayed:withered_cobblestone","minecraft:dirt":"decayed:withered_dirt","minecraft:sand":"decayed:withered_sand","minecraft:oak_planks":"decayed:withered_planks","minecraft:glass":"decayed:withered_glass","minecraft:sandstone":"decayed:withered_sandstone"
 };
 
 type CorruptionJob={dimension:Dimension;center:Vector3;radius:number;cursor:number};
@@ -99,7 +99,7 @@ scheduleInterval("content/tainted/corruption","background",()=>{
   if(!world.gameRules.mobGriefing)return;
   let budget=8;if(corruptionJobs.length)budget-=4-processCorruptionJobs(4);
   for(const storm of cache.mainStormDragons){
-    if(!budget||!storm.isValid||!storm.hasTag("decayed:tainted_corruption"))continue;
+    if(!budget||!storm.isValid||!storm.hasTag("decayed:withered_corruption"))continue;
     const state=storm.getProperty("decayed:storm_cycles");if(state!=="destroyer"&&state!=="devour")continue;
     if(!storm.dimension.getPlayers({location:storm.location,maxDistance:64}).length)continue;
     for(let i=0;i<2&&budget>0;i++,budget--)try{

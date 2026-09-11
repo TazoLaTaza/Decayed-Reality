@@ -1,5 +1,5 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
+import { CLUSTER_WATCHDOG_LIMITS_ENABLED } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
@@ -237,5 +237,5 @@ const tickDarkness=():void=>{
 /** Starts the cached cluster-darkness updater once. */
 export const startClusterDarknessSystem=():void=>{
   if(started)return;started=true;
-  scheduleInterval("clusters/clusterDarkness","cluster",tickDarkness,1,70);
+  system.runInterval(()=>{try{tickDarkness()}catch(error){reportCaughtError("clusters/clusterDarkness","direct darkness tick",error,{cooldownTicks:100})}},1);
 };

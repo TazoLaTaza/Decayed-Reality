@@ -21,7 +21,7 @@
 			}
 		},
 		"result": {
-			"item": "decayed:withered_stone",
+			"item": "decayed:decayed_stone",
 			"count": 1
 		}
 	}

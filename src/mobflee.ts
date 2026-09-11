@@ -22,6 +22,8 @@ const DRAGON_VARIANT_IGNORE = new Set([0, 13, 14, 15]);
 
 const FLYING_MOBS = new Set(["minecraft:phantom", "minecraft:bat", "minecraft:allay", "minecraft:vex", "minecraft:parrot", "minecraft:bee", "minecraft:ghast"]);
 const IMMUNE_MOBS = new Set(["minecraft:enderman", "minecraft:armor_stand", "decayed:thrown_elixir", "minecraft:happy_ghast", "minecraft:iron_golem", "minecraft:wolf", "minecraft:warden"]);
+const PASSIVE_WITHERED=new Set(["bee","cat","chicken","cow","mooshroom","parrot","pig","villager"]);
+export const canWitheredMobFlee=(entity:Entity):boolean=>!entity.typeId.startsWith("decayed:withered_")||(PASSIVE_WITHERED.has(entity.typeId.slice(17))&&!entity.getComponent("minecraft:angry"));
 const NON_SOLID = new Set(["minecraft:air", "minecraft:water", "minecraft:flowing_water", "minecraft:grass", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:snow_layer", "minecraft:carpet", "minecraft:dandelion", "minecraft:poppy", "minecraft:red_flower", "minecraft:yellow_flower"]);
 
 interface Threat{entityRef:Entity;type:"dragon"|"wither";variant:number;baseRadius:number;radiusScale:number;}
@@ -78,7 +80,7 @@ function processThreat(threat:Threat,tick:number):void {
 
   for (const mob of nearbyMobs) {
     try {
-      if (!isValid(mob) || IMMUNE_MOBS.has(mob.typeId)) continue;
+      if (!isValid(mob) || IMMUNE_MOBS.has(mob.typeId)||!canWitheredMobFlee(mob)) continue;
       const mLoc = mob.location;
       const dx = mLoc.x - threatLoc.x, dy = mLoc.y - threatLoc.y, dz = mLoc.z - threatLoc.z;
       const distSq = dx * dx + dy * dy + dz * dz;
@@ -100,7 +102,7 @@ function processThreat(threat:Threat,tick:number):void {
       dirx *= inv;
       dirz *= inv;
 
-      const isFlying = FLYING_MOBS.has(mob.typeId);
+      const isFlying = FLYING_MOBS.has(mob.typeId.replace("decayed:withered_","minecraft:"));
       let vertical = isFlying ? clamp(0.12 + (Math.random() - 0.5) * 0.05, 0, 0.35) : GRAVITY_FIX;
       const hash = mob.id.charCodeAt(mob.id.length - 1) | 0;
       if (!isFlying && ((tick + hash) % OBSTACLE_CHECK_INTERVAL === 0)) {

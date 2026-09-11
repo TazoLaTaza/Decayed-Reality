@@ -1,0 +1,91 @@
+{
+	"format_version": "1.21.40",
+	"minecraft:block": {
+		"description": {
+			"identifier": "decayed:decayed_dust",
+			"states": {
+				"decayed:north": [
+					false,
+					true
+				],
+				"decayed:east": [
+					false,
+					true
+				],
+				"decayed:south": [
+					false,
+					true
+				],
+				"decayed:west": [
+					false,
+					true
+				],
+				"decayed:up": [
+					false,
+					true
+				],
+				"decayed:down": [
+					false,
+					true
+				]
+			},
+			"menu_category": {
+				"category": "nature"
+			}
+		},
+		"components": {
+			"tag:decayed:conduit": {},
+			"tag:decayed:io.fluid": {},
+			"minecraft:geometry": {
+				"identifier": "geometry.dust",
+				"bone_visibility": {
+					"north": "q.block_state('decayed:north')",
+					"south": "q.block_state('decayed:south')",
+					"east": "q.block_state('decayed:east')",
+					"west": "q.block_state('decayed:west')",
+					"up": "q.block_state('decayed:up')",
+					"down": "q.block_state('decayed:down')",
+					"middle": "q.block_state('decayed:east') && q.block_state('decayed:north')",
+					"middle2": "q.block_state('decayed:east') && q.block_state('decayed:south')",
+					"middle5": "q.block_state('decayed:west') && q.block_state('decayed:north')",
+					"middle6": "q.block_state('decayed:west') && q.block_state('decayed:south')",
+					"middle3": "q.block_state('decayed:south') && q.block_state('decayed:north') && q.block_state('decayed:east') && q.block_state('decayed:west')",
+					"middle4": "!q.block_state('decayed:south') && !q.block_state('decayed:north') && !q.block_state('decayed:east') && !q.block_state('decayed:west')",
+					"south2": "q.block_state('decayed:north') && !q.block_state('decayed:east') && !q.block_state('decayed:west')",
+					"north2": "q.block_state('decayed:south') && !q.block_state('decayed:east') && !q.block_state('decayed:west')",
+					"east2": "q.block_state('decayed:west') && !q.block_state('decayed:south') && !q.block_state('decayed:north')",
+					"west2": "q.block_state('decayed:east') && !q.block_state('decayed:south') && !q.block_state('decayed:north')"
+				}
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "decayed_dust",
+					"render_method": "blend"
+				}
+			},
+			"minecraft:collision_box": false,
+			"minecraft:selection_box": {
+				"origin": [
+					-8,
+					0,
+					-8
+				],
+				"size": [
+					16,
+					1,
+					16
+				]
+			},
+			"minecraft:light_dampening": 15,
+			"minecraft:destructible_by_explosion": true,
+			"minecraft:destructible_by_mining": true,
+			"minecraft:tick": {
+				"interval_range": [
+					1,
+					5
+				]
+			},
+			"minecraft:loot": "loot_tables/blocks_unique_loot/withered_dust.json"
+		}
+	}
+}

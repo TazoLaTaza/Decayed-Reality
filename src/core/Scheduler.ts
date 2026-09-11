@@ -43,7 +43,7 @@ interface SchedulerTask extends Omit<SchedulerTaskOptions,"scope"|"lane"|"priori
 
 const LANE_ORDER:SchedulerLane[]=["critical","gameplay","cluster","clusterSmall","visual","background"];
 const LANE_SET=new Set<string>(LANE_ORDER);
-const CLUSTER_TICK_BUDGET_MS=7,SMALL_CLUSTER_TICK_BUDGET_MS=5;
+const CLUSTER_TICK_BUDGET_MS=7,SMALL_CLUSTER_TICK_BUDGET_MS=7;
 const LANE_BUDGET_MS:Record<SchedulerLane,number>={critical:3,gameplay:3,cluster:CLUSTER_TICK_BUDGET_MS,clusterSmall:SMALL_CLUSTER_TICK_BUDGET_MS,visual:1.5,background:0.75};
 const PRESSURE_MULTIPLIERS:Record<SchedulerLane,readonly number[]>={critical:[1,1,0.9,0.8],gameplay:[1,0.85,0.7,0.55],cluster:[1,0.9,0.75,0.6],clusterSmall:[1,0.9,0.75,0.6],visual:[1,0.7,0.5,0.35],background:[1,0.6,0.4,0.25]};
 const HARD_TICK_BUDGET_MS=9,EXPECTED_TICK_MS=50,SEVERE_DRIFT_MS=75,MAX_INTERVAL_TICKS=1_000_000,MAX_PRIORITY=1_000_000;
