@@ -73,7 +73,22 @@ export const HEAD_CFG={
   severedIdleRethinkMax:340,
   idleMicroYaw:1.6,
   idleMicroPitch:0.9,
-  fireworkSpread:1.5
+  fireworkSpread:1.5,
+  swaySpeed:0.012,
+  positionSwayX:0.55,
+  positionSwayY:0.35,
+  positionSwayZ:0.45,
+  trackingSwayScale:0.7,
+  structureSwayScale:0.45,
+  trackingAimSwayYaw:0.28,
+  trackingAimSwayPitch:0.18,
+  structureAimSwayYaw:0.12,
+  structureAimSwayPitch:0.08
+} as const;
+
+export const STRUCTURE_TARGET_CFG={
+  detectionDistance:120,
+  keepDistance:132
 } as const;
 
 export const BEAM_CFG={

@@ -38,11 +38,13 @@
           "/camera @a fade time 0.1 0.3 0.4 color 160 60 165"
         ],
         "15.8": [
-          "/scriptevent decayed:storm_heads",
           "/camera @a[rm=70] set minecraft:free ease 0.1 in_expo pos ~ ~10 ~70 facing @e[family=main_wither_storm,c=1]"
         ],
         "16.1": [
           "/camera @a[rm=70] clear"
+        ],
+        "30.0": [
+          "/scriptevent decayed:storm_birth_complete"
         ]
       }
     },

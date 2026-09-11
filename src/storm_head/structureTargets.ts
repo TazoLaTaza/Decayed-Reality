@@ -3,7 +3,7 @@ import type { Block, Entity, Vector3 } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { constructionWeight } from "../systems/constructionBlocks.js";
 import { getStormDistractionFocus } from "../systems/stormDistraction.js";
-import { BEAM_CFG, HEAD_CFG } from "./config.js";
+import { HEAD_CFG, STRUCTURE_TARGET_CFG } from "./config.js";
 import { clamp, directionFromRotation, distSq, hash, normalize, sub, wrap180 } from "./math.js";
 import { beamAimRotation, beamDirection, beamOrigin, currentStormBodies, isSeveredPhase, phaseOf } from "./source.js";
 import { carrierStates, explicitHeadTargets, headModeOverrides, headStates } from "./state.js";
@@ -18,7 +18,7 @@ const blockKey=(point:Vector3):string=>`${Math.floor(point.x)}|${Math.floor(poin
 const sameBlock=(a:Vector3|undefined,b:Vector3):boolean=>!!a&&blockKey(a)===blockKey(b);
 const clearFocus=(state:HeadState,nextCheck=system.currentTick+1):void=>{if(!state.structure)return;const focus=state.structure;focus.point=undefined;focus.block=undefined;focus.anchor=undefined;focus.expires=0;focus.hardExpires=0;focus.acquiredTick=undefined;focus.lastContactTick=undefined;focus.frontier.length=0;focus.queued.clear();focus.tracked.length=0;focus.nextCheck=nextCheck};
 const liveSession=(head:Entity,focus:HeadState["structure"]):boolean=>!!focus&&focus.dimensionId===head.dimension.id&&system.currentTick<focus.hardExpires&&!!focus.anchor;
-const validTrackedBlock=(head:Entity,point:Vector3):Block|undefined=>{try{if(distSq(point,beamOrigin(head))>BEAM_CFG.stormMaxDistance**2||!head.dimension.isChunkLoaded(point))return;const block=head.dimension.getBlock(point);return block&&constructionWeight(block.typeId)>0?block:undefined}catch{return undefined}};
+const validTrackedBlock=(head:Entity,point:Vector3,maxDistance:number=STRUCTURE_TARGET_CFG.keepDistance):Block|undefined=>{try{if(distSq(point,beamOrigin(head))>maxDistance**2||!head.dimension.isChunkLoaded(point))return;const block=head.dimension.getBlock(point);return block&&constructionWeight(block.typeId)>0?block:undefined}catch{return undefined}};
 const selectNextBlock=(state:HeadState):boolean=>{const head=state.entity,focus=state.structure;if(!focus||!liveSession(head,focus))return false;for(let i=0;i<focus.tracked.length;i++){const point=focus.tracked[i],block=validTrackedBlock(head,point);if(!block)continue;focus.block={x:block.x,y:block.y,z:block.z};focus.point=blockPoint(block);focus.expires=system.currentTick+STRUCTURE_LOCK_TICKS;focus.acquiredTick=system.currentTick;focus.lastContactTick=undefined;return true}focus.block=undefined;focus.point=undefined;return false};
 export const isHeadStructureAttackActive=(head:Entity):boolean=>{const state=headStates.get(head.id),focus=state?.structure;if(!state||!focus||focus.dimensionId!==head.dimension.id)return false;if(!focus.anchor)return system.currentTick<focus.expires&&!!focus.point;if(!liveSession(head,focus))return false;if(focus.block&&validTrackedBlock(head,focus.block))return true;if(focus.frontier.length)return true;return focus.tracked.some(point=>!!validTrackedBlock(head,point))};
 export const pauseHeadStructureSession=(head:Entity,ticks=1):void=>{const focus=headStates.get(head.id)?.structure;if(!focus?.anchor||focus.dimensionId!==head.dimension.id)return;const delta=Math.max(1,Math.floor(ticks));focus.expires+=delta;focus.hardExpires+=delta;focus.nextCheck+=delta;if(focus.acquiredTick!==undefined)focus.acquiredTick+=delta;if(focus.lastContactTick!==undefined)focus.lastContactTick+=delta};
@@ -29,7 +29,7 @@ export const recordHeadStructureContact=(head:Entity,location:Vector3):void=>{co
 export const acknowledgeHeadStructureConversion=(head:Entity,location:Vector3):boolean=>{const state=headStates.get(head.id),focus=state?.structure;if(!state||!focus?.block||!sameBlock(focus.block,location))return false;focus.tracked=focus.tracked.filter(point=>!sameBlock(point,location));focus.block=undefined;focus.point=undefined;selectNextBlock(state);return true};
 export const scanHeadStructure=(state:HeadState,tick:number,hint?:Vector3):void=>{
   const head=state.entity;if(!head.isValid)return;
-  const source={origin:beamOrigin(head),direction:beamDirection(head),maxDistance:BEAM_CFG.stormMaxDistance};
+  const source={origin:beamOrigin(head),direction:beamDirection(head),maxDistance:STRUCTURE_TARGET_CFG.detectionDistance};
   const dimension=head.dimension,range=dimension.heightRange,seed=hash(head.id),carrier=state.stormId?carrierStates.get(state.stormId):undefined;
   const storm=currentStormBodies().find(body=>body.id===state.stormId),severed=storm?isSeveredPhase(phaseOf(storm)):false;
   const yaw=carrier?.rotation.y??state.rotation.y,yawLimit=severed?HEAD_CFG.severedYawLimit:HEAD_CFG.yawLimit;
@@ -38,9 +38,9 @@ export const scanHeadStructure=(state:HeadState,tick:number,hint?:Vector3):void=
   if(tick<focus.nextCheck)return;
   focus.nextCheck=tick+STRUCTURE_SCAN_INTERVAL;
   let rays=0,probes=0,best:Vector3|undefined,bestBlock:Vector3|undefined,bestScore=0;
-  const reachable=(point:Vector3):boolean=>{
+  const reachable=(point:Vector3,maxDistance:number=source.maxDistance):boolean=>{
     const rotation=beamAimRotation(head,state.position,point);
-    return distSq(point,source.origin)<=source.maxDistance**2&&Math.abs(wrap180(rotation.y-yaw))<=yawLimit&&rotation.x>=(severed?HEAD_CFG.severedPitchMin:HEAD_CFG.pitchMin)&&rotation.x<=(severed?HEAD_CFG.severedPitchMax:HEAD_CFG.pitchMax);
+    return distSq(point,source.origin)<=maxDistance**2&&Math.abs(wrap180(rotation.y-yaw))<=yawLimit&&rotation.x>=(severed?HEAD_CFG.severedPitchMin:HEAD_CFG.pitchMin)&&rotation.x<=(severed?HEAD_CFG.severedPitchMax:HEAD_CFG.pitchMax);
   };
   const cast=(origin:Vector3,direction:Vector3,maxDistance:number=source.maxDistance):Block|undefined=>{
     if(rays>=STRUCTURE_RAYS_PER_STEP)return;rays++;
@@ -77,19 +77,19 @@ export const scanHeadStructure=(state:HeadState,tick:number,hint?:Vector3):void=
   };
   try{
     if(focus.anchor){
-      if(tick>=focus.hardExpires||distSq(focus.anchor,source.origin)>source.maxDistance**2){clearFocus(state,tick+STRUCTURE_SCAN_INTERVAL);return}
+      if(tick>=focus.hardExpires||distSq(focus.anchor,source.origin)>STRUCTURE_TARGET_CFG.keepDistance**2){clearFocus(state,tick+STRUCTURE_SCAN_INTERVAL);return}
       if(focus.lastContactTick!==undefined&&tick-focus.lastContactTick>STRUCTURE_CONTACT_GRACE){clearFocus(state,tick+STRUCTURE_SCAN_INTERVAL);return}
       expandSession();
       if(focus.block&&dimension.isChunkLoaded(focus.block)){
         const locked=dimension.getBlock(focus.block),point=locked?blockPoint(locked):undefined;
-        if(locked&&constructionWeight(locked.typeId)>0&&point&&reachable(point)){focus.point=point;focus.expires=tick+STRUCTURE_LOCK_TICKS;return}
+        if(locked&&constructionWeight(locked.typeId)>0&&point&&reachable(point,STRUCTURE_TARGET_CFG.keepDistance)){focus.point=point;focus.expires=tick+STRUCTURE_LOCK_TICKS;return}
         focus.tracked=focus.tracked.filter(candidate=>!sameBlock(candidate,focus.block!));focus.block=undefined;focus.point=undefined;
       }
       if(selectNextBlock(state)){
-        const point=focus.point;if(point&&reachable(point))return;
+        const point=focus.point;if(point&&reachable(point,STRUCTURE_TARGET_CFG.keepDistance))return;
         if(focus.block)focus.tracked=focus.tracked.filter(candidate=>!sameBlock(candidate,focus.block!));focus.block=undefined;focus.point=undefined;
       }
-      expandSession();if(selectNextBlock(state)&&focus.point&&reachable(focus.point))return;
+      expandSession();if(selectNextBlock(state)&&focus.point&&reachable(focus.point,STRUCTURE_TARGET_CFG.keepDistance))return;
       if(!focus.frontier.length){clearFocus(state,tick+STRUCTURE_SCAN_INTERVAL);return}
       return;
     }
