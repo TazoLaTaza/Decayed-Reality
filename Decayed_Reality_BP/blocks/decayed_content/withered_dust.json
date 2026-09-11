@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_dust",
-      "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_terrain"}
+      "menu_category": {
+        "category": "construction"
+      }
     },
     "components": {
       "minecraft:movable": {

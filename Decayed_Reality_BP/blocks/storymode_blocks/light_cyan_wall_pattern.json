@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:light_cyan_wall_pattern",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.enderTown"}
+			"menu_category": {
+				"category": "construction"
+			}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

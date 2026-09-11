@@ -7,6 +7,7 @@ import { clamp,wrap180 } from "../storm_head/math.js";
 type Motion={velocity:Vector3;yawVelocity:number;lastTick:number;lastPosition:Vector3;targetId?:string;chasing:boolean};
 const states=new Map<string,Motion>();
 const number=(key:string,fallback:number,min:number,max:number):number=>{const n=Number(Config.get("stormBehavior.commandedMovement."+key,fallback));return Number.isFinite(n)?clamp(n,min,max):fallback};
+const commandedStage=(entity:Entity):number=>{const raw=Number(entity.getComponent("minecraft:mark_variant")?.value??0);return raw>=101&&raw<=104?10:raw};
 export const commandedMotionStep=(position:Vector3,target:Vector3,yaw:number,state:Motion,dt:number,settings:{stop:number;resume:number;speed:number;hover:number;heightMin:number;heightMax:number}):{position:Vector3;yaw:number}=>{
   const dx=target.x-position.x,dz=target.z-position.z,distance=Math.hypot(dx,dz);
   if(distance>settings.resume)state.chasing=true;else if(distance<settings.stop)state.chasing=false;
@@ -27,8 +28,8 @@ export const moveCommandedWither=(owner:Entity,target:Entity|undefined,interval:
   let state=states.get(owner.id);
   if(!state||Math.hypot(position.x-state.lastPosition.x,position.y-state.lastPosition.y,position.z-state.lastPosition.z)>16){state={velocity:{x:0,y:0,z:0},yawVelocity:0,lastTick:tick-interval,lastPosition:{...position},chasing:false};states.set(owner.id,state)}
   const dt=clamp(tick-state.lastTick,0,4);if(dt===0)return;
-  const range=owner.dimension.heightRange,stop=number("stop_distance",16,4,64);
-  const next=commandedMotionStep(position,target.location,owner.getRotation().y,state,dt,{stop,resume:stop+number("chase_hysteresis",8,2,32),speed:number("speed",0.16,0.02,0.4),hover:number("hover_height",8,2,48),heightMin:range.min+4,heightMax:range.max-8});
+  const range=owner.dimension.heightRange,stop=number("stop_distance",16,4,64),stage=commandedStage(owner),baseHover=number("hover_height",8,2,48),hover=stage<=10?Math.min(baseHover,2.5):stage<16?Math.min(baseHover,4):baseHover;
+  const next=commandedMotionStep(position,target.location,owner.getRotation().y,state,dt,{stop,resume:stop+number("chase_hysteresis",8,2,32),speed:number("speed",0.16,0.02,0.4),hover,heightMin:range.min+4,heightMax:range.max-8});
   owner.teleport(next.position,{rotation:{x:owner.getRotation().x,y:next.yaw},keepVelocity:false,checkForBlocks:false});
   state.lastTick=tick;state.lastPosition={...next.position};state.targetId=target.id;
 };

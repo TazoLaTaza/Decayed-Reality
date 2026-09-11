@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:wither_slime",
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.storm_flesh"}
+			"menu_category": {
+				"category": "nature"
+			}
 		},
 		"components": {
 			"minecraft:geometry": "geometry.wither_slime",

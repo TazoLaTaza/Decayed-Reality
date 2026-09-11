@@ -11,7 +11,9 @@
 					"y_rotation_offset": 180
 				}
 			},
-			"menu_category": {"category":"equipment","group":"decayed:itemGroup.block_potions"}
+			"menu_category": {
+				"category": "equipment"
+			}
 		},
 		"components": {
 			"minecraft:custom_components": [

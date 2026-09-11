@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_cobblestone",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.decayed_stone"}
+			"menu_category": {
+				"category": "construction"
+			}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_cobblestone_stairs",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.decayed_stone"},
+			"menu_category": {
+				"category": "construction"
+			},
 			"traits": {
 				"minecraft:placement_position": {
 					"enabled_states": ["minecraft:vertical_half"]

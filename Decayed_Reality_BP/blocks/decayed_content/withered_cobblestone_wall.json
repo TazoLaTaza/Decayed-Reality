@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_cobblestone_wall",
-      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_masonry"},
+      "menu_category": {
+        "category": "construction"
+      },
       "states": {
         "decayed:wall_post_bit": [
           false,

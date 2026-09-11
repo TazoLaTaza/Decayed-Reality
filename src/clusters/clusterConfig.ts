@@ -74,7 +74,7 @@ export const COMMANDED_CLUSTER_RADII=[
   [36,46]
 ] as const;
 
-export const COMMANDED_CLUSTER_ABSORPTION={eventHorizonScale:0.5,radius:2,y:7} as const;
+export const COMMANDED_CLUSTER_ABSORPTION={eventHorizon:1.5,radius:1.5,centerYOffset:-0.5} as const;
 
 export const commandedClusterRadius=(rawStage:number):number=>{
   const stage=rawStage>=101&&rawStage<=104?10:rawStage;

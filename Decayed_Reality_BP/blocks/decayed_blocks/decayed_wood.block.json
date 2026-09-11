@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_wood",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.decayed_wood"},
+			"menu_category": {
+				"category": "nature"
+			},
 			"traits": {
 				"minecraft:placement_direction": {
 					"enabled_states": ["minecraft:facing_direction"]

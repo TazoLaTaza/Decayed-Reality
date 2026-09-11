@@ -117,7 +117,7 @@ const bodySources = (): SourceData[] => {
         id: entity.id,
         dimensionId: entity.dimension.id,
         location,
-        vortexY: location.y + COMMANDED_CLUSTER_ABSORPTION.y,
+        vortexY: location.y + COMMANDED_CLUSTER_ABSORPTION.centerYOffset,
         radiusMultiplier: 1 + progress * 0.35,
         pullMultiplier: 0.9 + progress * 0.6,
         progress,
@@ -326,7 +326,7 @@ const avoidTerrain = (
 
 const slowFactor = (entity: Entity): number =>
   hasTag(entity, "no_suck_slow") ? 0.28 : 1;
-const eventHorizonFor=(source:SourceData,config:ReturnType<typeof getClusterPullConfig>):number=>config.eventHorizon*(source.entity.typeId==="decayed:commanded_wither"?COMMANDED_CLUSTER_ABSORPTION.eventHorizonScale:1);
+const eventHorizonFor=(source:SourceData,config:ReturnType<typeof getClusterPullConfig>):number=>source.entity.typeId==="decayed:commanded_wither"?COMMANDED_CLUSTER_ABSORPTION.eventHorizon:config.eventHorizon;
 
 /** Converts a target vertical speed into bounded acceleration to prevent Y spikes. */
 const verticalControl = (

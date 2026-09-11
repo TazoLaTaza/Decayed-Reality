@@ -3,7 +3,9 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:withered_vines",
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.withered_plants"}
+			"menu_category": {
+				"category": "nature"
+			}
 		},
 		"components": {
 			"minecraft:hand_equipped": false,

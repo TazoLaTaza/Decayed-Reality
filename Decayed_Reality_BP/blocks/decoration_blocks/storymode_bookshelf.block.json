@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:storymode_bookshelf",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.decoration"}
+			"menu_category": {
+				"category": "construction"
+			}
 		},
 		"components": {
 			"minecraft:collision_box": true,

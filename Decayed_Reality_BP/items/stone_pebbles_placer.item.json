@@ -3,7 +3,9 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:stone_pebbles_placer",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.decoration"}
+			"menu_category": {
+				"category": "construction"
+			}
 		},
 		"components": {
 			"minecraft:block_placer": {

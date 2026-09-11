@@ -3,7 +3,9 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:withered_clay_ball",
-			"menu_category": {"category":"items","group":"decayed:itemGroup.withered_items"}
+			"menu_category": {
+				"category": "items"
+			}
 		},
 		"components": {
 			"minecraft:max_stack_size": 64,

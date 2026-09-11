@@ -3,7 +3,9 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:withered_bone_pile",
-      "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_decorations"}
+      "menu_category": {
+        "category": "nature"
+      }
     },
     "components": {
       "minecraft:block_placer": {

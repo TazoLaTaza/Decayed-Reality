@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_pumpkin",
-      "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_pumpkins"}
+      "menu_category": {
+        "category": "nature"
+      }
     },
     "components": {
       "tag:pumpkin": {},

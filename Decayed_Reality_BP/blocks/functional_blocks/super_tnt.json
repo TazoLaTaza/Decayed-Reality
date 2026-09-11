@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:super_tnt",
-			"menu_category": {"category":"items","group":"decayed:itemGroup.admin_items"}
+			"menu_category": {
+				"category": "items"
+			}
 		},
 		"components": {
 			"minecraft:geometry": "geometry.super_tnt",

@@ -3,7 +3,9 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:raw_storm_flesh",
-			"menu_category": {"category":"items","group":"decayed:itemGroup.withered_items"}
+			"menu_category": {
+				"category": "items"
+			}
 		},
 		"components": {
 			"minecraft:food": {

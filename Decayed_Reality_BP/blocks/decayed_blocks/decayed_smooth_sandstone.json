@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_smooth_sandstone",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.decayed_sandstone"}
+			"menu_category": {
+				"category": "construction"
+			}
 		},
 		"components": {
 			"minecraft:collision_box": true,

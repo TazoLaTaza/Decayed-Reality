@@ -4,7 +4,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_stone_stairs",
-      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_masonry"},
+      "menu_category": {
+        "category": "construction"
+      },
       "traits": {
         "minecraft:placement_position": {
           "enabled_states": [

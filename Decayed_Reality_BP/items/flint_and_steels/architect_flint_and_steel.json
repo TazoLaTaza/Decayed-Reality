@@ -3,7 +3,9 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:architect_flint_and_steel",
-			"menu_category": {"category":"equipment","group":"decayed:itemGroup.enchanted_steels"}
+			"menu_category": {
+				"category": "equipment"
+			}
 		},
 		"components": {
 			"minecraft:hand_equipped": false,

@@ -12,7 +12,7 @@ import { COMMANDED_CLUSTER_ABSORPTION, CLUSTER_TAGS, SMALL_INDIVIDUAL_CLUSTER_CO
 import { createTerrainClusterShape, createTerrainImpactShape } from "./clusterShape.js";
 import type { ClusterShapeOffset } from "./clusterShape.js";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
-import { clamp, getComponentValue, isActiveCommandedStorm, isPassiveCommandedStorm, isBodyClusterStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, validEntity } from "./clusterUtils.js";
+import { clamp, getComponentValue, isActiveCommandedStorm, isPassiveCommandedStorm, isBodyClusterStorm, isChunkError, isReplaceableBlock, isValidTerrainBlock, normalizeCommandedStage, validEntity } from "./clusterUtils.js";
 import { getBeamDir, getBeamLoc } from "../beam_functions/beam_loc.js";
 import { isBeamSource } from "../beam_functions/beam_filters.js";
 import { BEAM_CFG } from "../storm_head/config.js";
@@ -213,7 +213,7 @@ const enqueueSmallAtBlock=(source:Entity,block:Block):boolean=>{
 const activateCommandedCluster=(cluster:Entity,source:Entity):void=>{
   if(source.typeId!=="decayed:commanded_wither")return;
   markClusterActivated(cluster);markClusterPulled(cluster);
-  const dx=source.location.x-cluster.location.x,dy=source.location.y+COMMANDED_CLUSTER_ABSORPTION.y-cluster.location.y,dz=source.location.z-cluster.location.z,length=Math.hypot(dx,dy,dz)||1;
+  const dx=source.location.x-cluster.location.x,dy=source.location.y+COMMANDED_CLUSTER_ABSORPTION.centerYOffset-cluster.location.y,dz=source.location.z-cluster.location.z,length=Math.hypot(dx,dy,dz)||1;
   try{cluster.applyImpulse({x:dx/length*.16,y:dy/length*.16,z:dz/length*.16})}catch(error){reportCaughtError("clusters/floatingChunks","start commanded proximity pull",error,{cooldownTicks:100})}
 };
 const spawnTerrainClusterAtBlock=(source:Entity,mode:ClusterPullMode,block:Block):Entity|undefined=>{
@@ -435,7 +435,7 @@ const scheduleWaves=():void=>{
   for(const source of sources){
     activeIds.add(source.id);
     if(!nearSurface(source))continue;
-    const progress=clusterPhaseProgress(source),spec:WaveSpec={...SPAWN_CONFIG.body,interval:source.typeId==="decayed:commanded_wither"?Math.round(40-16*catalystProgress(getComponentValue(source,"minecraft:mark_variant"))):Math.round(60-40*progress),intervalVariance:5};
+    const progress=clusterPhaseProgress(source),commandedStage=source.typeId==="decayed:commanded_wither"?normalizeCommandedStage(getComponentValue(source,"minecraft:mark_variant")):40,earlyCommanded=source.typeId==="decayed:commanded_wither"&&commandedStage<16,spec:WaveSpec={...SPAWN_CONFIG.body,groups:earlyCommanded?SPAWN_CONFIG.body.groups*3:SPAWN_CONFIG.body.groups,singles:earlyCommanded?SPAWN_CONFIG.body.singles*3:SPAWN_CONFIG.body.singles,interval:source.typeId==="decayed:commanded_wither"?Math.round(40-16*catalystProgress(getComponentValue(source,"minecraft:mark_variant"))):Math.round(60-40*progress),intervalVariance:5};
     let next=nextWaveTick.get(source.id);
     if(next===undefined){nextWaveTick.set(source.id,tick+randomWaveInterval(spec));scheduleWave(source,spec);continue}
     if(tick<next)continue;

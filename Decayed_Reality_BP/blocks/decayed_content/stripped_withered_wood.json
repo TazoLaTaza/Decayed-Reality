@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:stripped_withered_wood",
-      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_wood"}
+      "menu_category": {
+        "category": "nature"
+      }
     },
     "components": {
       "tag:wood": {},

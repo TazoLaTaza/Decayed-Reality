@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_tiles",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.withered_masonry"}
+			"menu_category": {
+				"category": "construction"
+			}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

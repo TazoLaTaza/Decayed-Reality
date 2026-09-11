@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:dark_chiseled_quartz",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.enderTown"}
+			"menu_category": {
+				"category": "construction"
+			}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

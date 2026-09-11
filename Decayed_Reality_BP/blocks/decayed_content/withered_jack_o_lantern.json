@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_jack_o_lantern",
-      "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_pumpkins"},
+      "menu_category": {
+        "category": "nature"
+      },
       "traits": {
         "minecraft:placement_direction": {
           "enabled_states": [

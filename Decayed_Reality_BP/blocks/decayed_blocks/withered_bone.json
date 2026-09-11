@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_bone_block",
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.withered_decorations"},
+			"menu_category": {
+				"category": "nature"
+			},
 			"traits": {
 				"minecraft:placement_position": {
 					"enabled_states": [

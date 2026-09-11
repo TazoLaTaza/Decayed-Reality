@@ -10,7 +10,9 @@
 					]
 				}
 			},
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.storm_flesh"}
+			"menu_category": {
+				"category": "nature"
+			}
 		},
 		"permutations": [
 			{

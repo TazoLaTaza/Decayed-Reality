@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_pressure_plate",
-      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_wood"},
+      "menu_category": {
+        "category": "items"
+      },
       "states": {
         "decayed:powered_bit": [
           false,

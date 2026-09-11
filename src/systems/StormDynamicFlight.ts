@@ -318,9 +318,9 @@ function applyFlight(e,s,c,tick){
   }
 
   const phase=detectPhase(e);
-  const aiMul=getActionMul(e,c);
-  const clearanceBase=getClearanceByPhase(phase,c);
-  const targetClearance=Math.max(c.minClearance,clearanceBase*aiMul);
+  const aiMul=getActionMul(e,c),rawMark=phase==="commanded"?(compVal(e,"minecraft:mark_variant",0)|0):-1,mark=rawMark>=101&&rawMark<=104?10:rawMark,earlyCommanded=phase==="commanded"&&mark<16;
+  const clearanceBase=earlyCommanded?Math.min(c.desiredClearanceCommanded,mark<=10?2.5:3.5):getClearanceByPhase(phase,c);
+  const targetClearance=earlyCommanded?Math.max(2,clearanceBase):Math.max(c.minClearance,clearanceBase*aiMul);
   s.clearance=loc.y-s.groundY;
 
   const omega=(Math.PI*2)/c.hoverPeriodTicks;
@@ -335,8 +335,8 @@ function applyFlight(e,s,c,tick){
 
   let impulse=dy>=0?dy*c.liftStrength:dy*c.dropStrength;
 
-  if(s.clearance<c.nearGroundThreshold) impulse+=c.nearGroundLift;
-  if((loc.y-s.targetY)>c.lowCeilingThreshold) impulse+=c.lowCeilingLift;
+  if(s.clearance<(earlyCommanded?2:c.nearGroundThreshold)) impulse+=c.nearGroundLift;
+  if(!earlyCommanded&&(loc.y-s.targetY)>c.lowCeilingThreshold) impulse+=c.lowCeilingLift;
   if(clearance>hardCeiling){
     const excess=clearance-hardCeiling;
     impulse-=clamp(excess*0.012,0,0.18);

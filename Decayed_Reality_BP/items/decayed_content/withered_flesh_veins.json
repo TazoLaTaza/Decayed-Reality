@@ -3,7 +3,9 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:withered_flesh_veins",
-      "menu_category": {"category":"nature","group":"decayed:itemGroup.storm_flesh"}
+      "menu_category": {
+        "category": "nature"
+      }
     },
     "components": {
       "minecraft:block_placer": {

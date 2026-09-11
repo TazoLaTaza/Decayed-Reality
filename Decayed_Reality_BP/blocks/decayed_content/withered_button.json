@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_button",
-      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_wood"},
+      "menu_category": {
+        "category": "items"
+      },
       "traits": {
         "minecraft:placement_position": {
           "enabled_states": [

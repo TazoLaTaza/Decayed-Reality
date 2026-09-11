@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:command_block",
-			"menu_category": {"category":"items","group":"decayed:itemGroup.admin_items"}
+			"menu_category": {
+				"category": "items"
+			}
 		},
 		"components": {
 			"minecraft:custom_components": [

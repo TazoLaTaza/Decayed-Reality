@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:pulse",
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.storm_flesh"}
+			"menu_category": {
+				"category": "nature"
+			}
 		},
 		"components": {
 			"minecraft:display_name": "Pulse Block",

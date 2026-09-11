@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:marilla",
-			"menu_category": {"category":"items","group":"decayed:itemGroup.admin_items"},
+			"menu_category": {
+				"category": "items"
+			},
 			"states": {
 				"marilla:emotions": [
 					"inactive",

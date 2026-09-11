@@ -9,7 +9,9 @@
 					true
 				]
 			},
-			"menu_category": {"category":"items","group":"decayed:itemGroup.redstone.lamps"}
+			"menu_category": {
+				"category": "items"
+			}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {
@@ -33,12 +35,12 @@
 					16,
 					16,
 					16
-				],
-				"minecraft:material_instances": {
-					"*": {
-						"texture": "redstone_lamp_silver",
-						"render_method": "opaque"
-					}
+				]
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "redstone_lamp_silver",
+					"render_method": "opaque"
 				}
 			},
 			"minecraft:custom_components": [

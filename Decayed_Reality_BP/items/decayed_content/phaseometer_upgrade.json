@@ -3,7 +3,9 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:phaseometer_upgrade",
-      "menu_category": {"category":"items"}
+      "menu_category": {
+        "category": "equipment"
+      }
     },
     "components": {
       "minecraft:use_animation": "spyglass",

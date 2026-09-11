@@ -2,8 +2,7 @@
 	"format_version": "1.20.70",
 	"minecraft:item": {
 		"description": {
-			"identifier": "decayed:sorens_relic",
-            "menu_category": {"category":"items","group":"decayed:itemGroup.relics"}
+			"identifier": "decayed:sorens_relic"
 		},
 		"components": {
 			"minecraft:fuel": {

@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_dirt",
-      "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_terrain"}
+      "menu_category": {
+        "category": "nature"
+      }
     },
     "components": {
       "minecraft:destructible_by_mining": {

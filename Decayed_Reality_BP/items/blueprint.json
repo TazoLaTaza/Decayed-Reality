@@ -2,8 +2,7 @@
 	"format_version": "1.20.70",
 	"minecraft:item": {
 		"description": {
-			"identifier": "decayed:blueprint",
-            "menu_category": {"category":"items","group":"decayed:itemGroup.admin_items"}
+			"identifier": "decayed:blueprint"
 		},
 		"components": {
 			"minecraft:icon": "minecraftstorymode_blueprint"

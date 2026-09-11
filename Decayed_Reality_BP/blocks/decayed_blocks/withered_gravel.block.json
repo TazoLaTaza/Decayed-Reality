@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_gravel",
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.withered_terrain"}
+			"menu_category": {
+				"category": "nature"
+			}
 		},
 		"components": {
 			"minecraft:collision_box": true,

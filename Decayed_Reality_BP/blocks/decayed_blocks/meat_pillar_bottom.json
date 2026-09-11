@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:meat_pillar_bottom",
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.storm_flesh"},
+			"menu_category": {
+				"category": "nature"
+			},
 			"traits": {
 				"minecraft:placement_position": {
 					"enabled_states": [

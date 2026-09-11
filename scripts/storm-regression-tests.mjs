@@ -420,12 +420,12 @@ await test('geometric raycasts discover a small build from cruising height witho
   const mob=putEntity(dim,'terrain-mob','minecraft:zombie',{x:30,y:64,z:20});api.attackTargets.set(head.id,mob);api.tickHeadController();assert.equal(state.mode,'tracking');
 });
 await test('headless commanded stages have radial cluster spawning and pull into a smaller absorption core',()=>{
-  const {dim}=setup(),commanded=new api.Entity('headless-commanded','decayed:commanded_wither',{x:0,y:80,z:0}),cluster=putEntity(dim,'headless-cluster','decayed:cluster',{x:12,y:80,z:0}),outer=putEntity(dim,'headless-outer','minecraft:slime',{x:3,y:80,z:0}),inner=putEntity(dim,'headless-inner','minecraft:slime',{x:2.4,y:80,z:0});
-  commanded.dimension=dim;commanded.components['minecraft:health']={currentValue:115};commanded.components['minecraft:mark_variant']={value:1};
+  const {dim}=setup(),commanded=new api.Entity('headless-commanded','decayed:commanded_wither',{x:0,y:80,z:0}),cluster=putEntity(dim,'headless-cluster','decayed:cluster',{x:12,y:80,z:0}),outer=putEntity(dim,'headless-outer','minecraft:slime',{x:3,y:80,z:0}),inner=putEntity(dim,'headless-inner','minecraft:slime',{x:1.2,y:80,z:0});
+  commanded.dimension=dim;commanded.components['minecraft:health']={currentValue:115};commanded.components['minecraft:variant']={value:1};commanded.components['minecraft:mark_variant']={value:1};
   assert.equal(api.commandedClusterRadius(1),18);assert.equal(api.commandedClusterRadius(4),22);assert.equal(api.commandedClusterRadius(7),28);assert.equal(api.commandedClusterRadius(15),36);
-  assert.deepEqual(api.COMMANDED_CLUSTER_ABSORPTION,{eventHorizonScale:.5,radius:2,y:7});
+  assert.deepEqual(api.COMMANDED_CLUSTER_ABSORPTION,{eventHorizon:1.5,radius:1.5,centerYOffset:-.5});
   api.cache.commandedWithers=[commanded];api.cache.vortexSources=[commanded];api.cache.clusterEntities=[cluster];api.cache.clusterLikeEntities=[cluster,outer,inner];api.startClusterPullSystem();api.setSchedulerPressureForTesting(0);step(2);
-  assert.ok(cluster.impulses>0,'headless Commanded Wither did not pull a cluster');assert.ok(outer.isValid&&outer.impulses>0,'reduced event horizon still consumed a target outside 2.5 blocks');assert.equal(inner.isValid,false,'reduced Commanded event horizon did not consume a target inside 2.5 blocks');
+  assert.ok(cluster.impulses>0,'headless Commanded Wither did not pull a cluster');assert.ok(outer.isValid&&outer.impulses>0,'1.5-block event horizon consumed a target outside the core');assert.equal(inner.isValid,false,'1.5-block Commanded event horizon did not consume a target inside the core');
 });
 await test('the body vortex cannot overwrite beam-owned targets or delete clusters before body progression',()=>{
   const {head,storm,dim}=setup(),cluster=putEntity(dim),slime=putEntity(dim,'slime','minecraft:slime'),free=putEntity(dim,'free','decayed:cluster',{x:10,y:70,z:10}),core=putEntity(dim,'core','decayed:cluster',{x:3,y:80,z:-15});

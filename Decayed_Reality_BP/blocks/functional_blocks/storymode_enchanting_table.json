@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:storymode_enchanting_table",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.storymode.blocks"},
+			"menu_category": {
+				"category": "construction"
+			},
 			"traits": {
 				"minecraft:placement_direction": {
 					"enabled_states": [

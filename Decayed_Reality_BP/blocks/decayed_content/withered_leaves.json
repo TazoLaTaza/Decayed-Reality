@@ -3,7 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_leaves",
-      "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_plants"},
+      "menu_category": {
+        "category": "nature"
+      },
       "states": {
         "decayed:decay_tier": [
           4,

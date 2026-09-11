@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:cooled_cube",
-			"menu_category": {"category":"construction","group":"decayed:itemGroup.enderTown"},
+			"menu_category": {
+				"category": "construction"
+			},
 			"traits": {
 				"minecraft:placement_direction": {
 					"enabled_states": [

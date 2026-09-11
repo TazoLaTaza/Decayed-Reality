@@ -3,7 +3,9 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:decayed_mushroom",
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.decayed_nature"}
+			"menu_category": {
+				"category": "nature"
+			}
 		},
 		"components": {
 			"minecraft:block_placer": {

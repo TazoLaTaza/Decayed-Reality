@@ -3,7 +3,10 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:record_command_block",
-			"menu_category": {"category":"items","group":"decayed:itemGroup.relics"}
+			"menu_category": {
+				"category": "items",
+				"group": "itemGroup.name.record"
+			}
 		},
 		"components": {
 			"minecraft:icon": "minecraftstorymode_record_command_block",

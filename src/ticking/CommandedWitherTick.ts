@@ -102,12 +102,12 @@ const nearbyClusters=(id:string,dimension:Dimension,center:Vector3):Entity[]=>{
 
 const absorbClusters=(wither:Entity):void=>{
   if(!valid(wither))return;
-  const center={x:wither.location.x,y:wither.location.y-0.5,z:wither.location.z},radiusSquared=COMMANDED_CLUSTER_ABSORPTION.radius*COMMANDED_CLUSTER_ABSORPTION.radius;
+  const center={x:wither.location.x,y:wither.location.y+COMMANDED_CLUSTER_ABSORPTION.centerYOffset,z:wither.location.z},radiusSquared=COMMANDED_CLUSTER_ABSORPTION.radius*COMMANDED_CLUSTER_ABSORPTION.radius;
   let eaten=0;
   for(const cluster of nearbyClusters(wither.id,wither.dimension,center)){
     const ownership=getClusterPullOwner(cluster);if(!isClusterPullable(cluster)||ownership?.mode==="beam"||(ownership?.sourceId&&ownership.sourceId!==wither.id))continue;
     const p=cluster.location,x=center.x-p.x,y=center.y-p.y,z=center.z-p.z;
-    if(x*x+z*z>radiusSquared||Math.abs(y)>COMMANDED_CLUSTER_ABSORPTION.y)continue;
+    if(x*x+y*y+z*z>radiusSquared)continue;
     const represented=consumeClusterGroup(cluster);
     if(!represented)continue;
     feedCommandedWither(wither,represented);eaten+=represented;

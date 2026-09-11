@@ -3,7 +3,9 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_bush_middle",
-			"menu_category": {"category":"nature","group":"decayed:itemGroup.withered_plants"}
+			"menu_category": {
+				"category": "nature"
+			}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {
