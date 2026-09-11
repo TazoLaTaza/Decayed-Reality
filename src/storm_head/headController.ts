@@ -134,6 +134,14 @@ const updateRotation=(state:HeadState,mode:Exclude<HeadMode,"auto">,target:Vecto
 const carryPosition=(state:HeadState,delta:Vector3):void=>{state.position.x+=delta.x;state.position.y+=delta.y;state.position.z+=delta.z};
 const updatePosition=(state:HeadState,target:Vector3,side:boolean):Vector3=>{const d2=distSq(state.position,target);if(d2>=HEAD_CFG.positionSnapDistance**2){state.position={...target};return state.position}const alpha=halfLifeAlpha(side?HEAD_CFG.positionHalfLifeSide:HEAD_CFG.positionHalfLifeMain);state.position.x=lerp(state.position.x,target.x,alpha);state.position.y=lerp(state.position.y,target.y,alpha);state.position.z=lerp(state.position.z,target.z,alpha);return state.position};
 const seatForMode=(seat:readonly [number,number,number],mode:Exclude<HeadMode,"auto">):readonly [number,number,number]=>{const offset=HEAD_MODE_OFFSET[mode];return[seat[0]+offset[0],seat[1]+offset[1],seat[2]+offset[2]] as const};
+const swayedSeat=(head:Entity,seat:readonly [number,number,number],mode:Exclude<HeadMode,"auto">,structureLocked:boolean,tick:number):readonly [number,number,number]=>{
+  const h=hash(head.id),phase=tick*HEAD_CFG.swaySpeed+(h%6283)/1000,scale=structureLocked?HEAD_CFG.structureSwayScale:mode==="idle"?1:HEAD_CFG.trackingSwayScale;
+  return[seat[0]+Math.sin(phase)*HEAD_CFG.positionSwayX*scale,seat[1]+Math.sin(phase*1.37+1.1)*HEAD_CFG.positionSwayY*scale,seat[2]+Math.sin(phase*.83+2.2)*HEAD_CFG.positionSwayZ*scale] as const;
+};
+const swayedAim=(head:Entity,rotation:Vector2,structureLocked:boolean,tick:number):Vector2=>{
+  const h=hash(head.id),phase=tick*HEAD_CFG.swaySpeed+(h%6283)/1000,yaw=structureLocked?HEAD_CFG.structureAimSwayYaw:HEAD_CFG.trackingAimSwayYaw,pitch=structureLocked?HEAD_CFG.structureAimSwayPitch:HEAD_CFG.trackingAimSwayPitch;
+  return{x:rotation.x+Math.sin(phase*1.21+1.7)*pitch,y:wrap180(rotation.y+Math.sin(phase*.91+.4)*yaw)};
+};
 
 type AssignedSeat={head:Entity;seatIndex:number};
 const taggedSeat=(head:Entity):number|undefined=>isCommandedHead(head)?COMMANDED_SLOTS.indexOf(commandedHeadSlot(head)!):typeof head.getDynamicProperty(STORM_HEAD_SLOT)==="string"?COMMANDED_SLOTS.indexOf(head.getDynamicProperty(STORM_HEAD_SLOT) as "center"|"left"|"right"):hasTag(head,"bm1")?0:hasTag(head,"bm2")?1:hasTag(head,"bm3")?2:undefined;
@@ -174,8 +182,9 @@ export const tickHeadController=():number=>{
       if(!valid(head))continue;
       const bomb=formidibombTarget(head);if(bomb)pauseHeadStructureSession(head);
       const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")reserved.add(locked.id);else if(!bomb&&!clusterAimTargets.has(head.id)&&!isHeadStructureAttackActive(head))refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
-      const resolved=desiredMode(head,storm),seat=localToWorld(anchor.location,carrier.rotation,seatForMode(seats[seatIndex],resolved.mode));let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,seat,tick);headStates.set(head.id,state)}
-      state.entity=head;state.stormId=storm.id;state.seatIndex=seatIndex;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),desired=resolved.target?.entity&&beamLocks.get(resolved.target.entity.id)?.source.id===head.id&&distSq(resolved.target.entity.location,position)<4?{...state.rotation}:resolved.target?.point?aimTarget(head,position,resolved.target.point,carrier.rotation.y,severed):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
+      const resolved=desiredMode(head,storm),modeSeat=seatForMode(seats[seatIndex],resolved.mode),baseSeat=localToWorld(anchor.location,carrier.rotation,modeSeat);let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,baseSeat,tick);headStates.set(head.id,state)}
+      const structureLocked=isHeadStructureAttackActive(head)&&!!getHeadStructureTarget(head),seat=localToWorld(anchor.location,carrier.rotation,swayedSeat(head,modeSeat,resolved.mode,structureLocked,tick));
+      state.entity=head;state.stormId=storm.id;state.seatIndex=seatIndex;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),captured=resolved.target?.entity&&beamLocks.get(resolved.target.entity.id)?.source.id===head.id&&distSq(resolved.target.entity.location,position)<4,desired=captured?{...state.rotation}:resolved.target?.point?swayedAim(head,aimTarget(head,position,resolved.target.point,carrier.rotation.y,severed),structureLocked,tick):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
       if(isCommandedHead(head)){
         const limited=clampCommandedLook(rotation.x,rotation.y,storm.getRotation().y);
         if(state.angularVelocity){if(limited.x!==rotation.x)state.angularVelocity.x=0;if(limited.y!==rotation.y)state.angularVelocity.y=0}

@@ -115,7 +115,7 @@ export const startCommandedHeadSystem=():void=>{
   if(started)return;started=true;
   world.afterEvents.entitySpawn.subscribe(({entity})=>enroll(entity));
   world.afterEvents.entityLoad.subscribe(({entity})=>enroll(entity));
-  system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity})=>{if(!sourceEntity?.isValid)return;if(id==="decayed:storm_heads")ensureStormBodyHeads(sourceEntity);else if(id==="decayed:storm_heads_clear")removeStormBodyHeads(sourceEntity)});
+  system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity})=>{if(!sourceEntity?.isValid)return;if(id==="decayed:storm_birth_complete"){setDeclaredProperty(sourceEntity,"decayed:storm_birth_complete",true);sourceEntity.triggerEvent("decayed:storm_birth_complete");ensureStormBodyHeads(sourceEntity)}else if(id==="decayed:storm_heads")ensureStormBodyHeads(sourceEntity);else if(id==="decayed:storm_heads_clear")removeStormBodyHeads(sourceEntity)});
   world.afterEvents.entityDie.subscribe(({deadEntity})=>{missing.add(deadEntity.id);if(owners.has(deadEntity.id)||bodyOwners.has(deadEntity.id))world.setDynamicProperty("decayed:removed_storm_"+deadEntity.id,true);cleanupDeadHead(deadEntity)});
 };
 
@@ -125,7 +125,7 @@ export const ownedStormHeads=():Entity[]=>[...bodyHeads.values()].filter(e=>e.is
 export const ownedStormBodies=():Entity[]=>[...bodyOwners.values()].filter(isActiveStormBody);
 export const stormHeadOwner=(head:Entity):Entity|undefined=>{const id=head.getDynamicProperty(STORM_HEAD_OWNER);if(typeof id!=="string")return;const owner=bodyOwners.get(id)??world.getEntity(id);return owner?.isValid&&isActiveStormBody(owner)?owner:undefined};
 export const ensureStormBodyHeads=(body:Entity):void=>{
-  if(!body.isValid||!isActiveStormBody(body))return;
+  if(!body.isValid||!isActiveStormBody(body)||body.getProperty("decayed:storm_birth_complete")===false)return;
   bodyOwners.set(body.id,body);
   const candidates=[...new Map([...bodyHeads.values(),...(cache.stormHeadDragons??[])].filter(h=>h.isValid&&!isCommandedHead(h)&&(h.getDynamicProperty(STORM_HEAD_OWNER)===body.id||headBindings.get(h.id)===body.id)).map(h=>[h.id,h])).values()];
   for(let i=0;i<3;i++){

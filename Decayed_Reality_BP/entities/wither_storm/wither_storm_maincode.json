@@ -234,6 +234,11 @@
           "default": false,
           "client_sync": true
         },
+        "decayed:storm_birth_complete": {
+          "type": "bool",
+          "default": true,
+          "client_sync": false
+        },
         "decayed:storm_birth_time": {
           "type": "float",
           "range": [
@@ -1730,15 +1735,7 @@
         "minecraft:angry": {}
       },
       "decayed:storm_birth": {
-        "minecraft:is_chested": {},
-        "minecraft:timer": {
-          "looping": false,
-          "time_down_event": {
-            "event": "minecraft:entity_born",
-            "target": "self"
-          },
-          "time": 16.2
-        }
+        "minecraft:is_chested": {}
       },
       "decayed:storm_gravity_on": {
         "minecraft:physics": {
@@ -2868,6 +2865,9 @@
             "tag @s remove s_l",
             "tag @s remove s_r"
           ]
+        },
+        "set_property": {
+          "decayed:storm_birth_complete": false
         }
       },
       "decayed:wither_storm_entity_respawn": {
@@ -2897,6 +2897,18 @@
           ]
         },
         "set_property": {
+          "decayed:storm_phases": "phase4",
+          "decayed:storm_birth_complete": true
+        }
+      },
+      "decayed:storm_birth_complete": {
+        "remove": {
+          "component_groups": [
+            "decayed:storm_birth"
+          ]
+        },
+        "set_property": {
+          "decayed:storm_birth_complete": true,
           "decayed:storm_phases": "phase4"
         }
       },
@@ -5133,6 +5145,7 @@
         "set_property": {
           "decayed:storm_phases": "phase4",
           "decayed:storm_cycles": "destroyer",
+          "decayed:storm_birth_complete": false,
           "decayed:catalyst": false,
           "decayed:dash": "none",
           "decayed:death": 0,

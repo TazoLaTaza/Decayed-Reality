@@ -73,6 +73,32 @@
 			"minecraft:health": {
 				"value": 1
 			},
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{
+						"cause": "entity_attack",
+						"deals_damage": "no",
+						"on_damage": {
+							"filters": {
+								"test": "is_family",
+								"subject": "damager",
+								"value": "main_wither_storm"
+							}
+						}
+					},
+					{
+						"cause": "contact",
+						"deals_damage": "no",
+						"on_damage": {
+							"filters": {
+								"test": "is_family",
+								"subject": "damager",
+								"value": "main_wither_storm"
+							}
+						}
+					}
+				]
+			},
 			"minecraft:type_family": {
 				"family": [
 					"inanimate"
