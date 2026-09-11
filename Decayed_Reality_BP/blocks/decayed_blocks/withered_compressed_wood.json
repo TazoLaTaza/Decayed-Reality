@@ -3,9 +3,7 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_compressed_wood",
-			"menu_category": {
-				"category": "construction"
-			}
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.withered_wood"}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

@@ -3,9 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_flesh_block",
-      "menu_category": {
-        "category": "nature"
-      }
+      "menu_category": {"category":"nature","group":"decayed:itemGroup.storm_flesh"}
     },
     "components": {
       "minecraft:map_color": "#71507f",

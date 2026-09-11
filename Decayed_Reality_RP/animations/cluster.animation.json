@@ -5,7 +5,7 @@
 			"loop": true,
 			"bones": {
 				"cluster": {
-					"rotation": ["-v.roll_x", 0, "v.roll_z"]
+					"rotation": [0, 0, 0]
 				},
 				"root": {
 					"scale": "math.max(0.08, 1.0 - (0.008 * v.darkdist))"

@@ -3,9 +3,7 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:place_storm_beacon",
-			"menu_category": {
-				"category": "items"
-			}
+			"menu_category": {"category":"items","group":"decayed:itemGroup.creative_items"}
 		},
 		"components": {
 			"minecraft:max_stack_size": 1,

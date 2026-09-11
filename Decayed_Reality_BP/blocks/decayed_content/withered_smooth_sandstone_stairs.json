@@ -4,9 +4,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_smooth_sandstone_stairs",
-      "menu_category": {
-        "category": "construction"
-      },
+      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_sandstone"},
       "traits": {
         "minecraft:placement_position": {
           "enabled_states": [

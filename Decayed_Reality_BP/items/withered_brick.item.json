@@ -3,9 +3,7 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:withered_brick",
-			"menu_category": {
-				"category": "items"
-			}
+			"menu_category": {"category":"items","group":"decayed:itemGroup.withered_items"}
 		},
 		"components": {
 			"minecraft:max_stack_size": 64,

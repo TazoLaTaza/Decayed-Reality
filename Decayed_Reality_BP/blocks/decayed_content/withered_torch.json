@@ -3,6 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_torch",
+            "menu_category": {"category":"items","group":"decayed:itemGroup.wither_storm_utilities"},
       "traits": {
         "minecraft:placement_position": {
           "enabled_states": [

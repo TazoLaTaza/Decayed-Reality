@@ -3,9 +3,7 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:order_hall_dark_quartz",
-			"menu_category": {
-				"category": "construction"
-			}
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.enderTown"}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

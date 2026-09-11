@@ -11,9 +11,7 @@
 					"y_rotation_offset": 180
 				}
 			},
-			"menu_category": {
-				"category": "nature"
-			}
+			"menu_category": {"category":"nature","group":"decayed:itemGroup.withered_plants"}
 		},
 		"components": {
 			"minecraft:loot": "loot_tables/blocks/decayed_blocks/withered_mushroom_model.json",

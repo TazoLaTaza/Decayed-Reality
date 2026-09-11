@@ -3,9 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_glass",
-      "menu_category": {
-        "category": "construction"
-      }
+      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_sandstone"}
     },
     "components": {
       "minecraft:destruction_particles": {

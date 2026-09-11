@@ -3,9 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:withered_skeleton_wall",
-      "menu_category": {
-        "category": "nature"
-      }
+      "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_decorations"}
     },
     "components": {
       "minecraft:block_placer": {

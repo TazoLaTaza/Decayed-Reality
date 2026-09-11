@@ -1,3 +1,4 @@
+import { headStates } from "./state.js";
 import { dragonBeamProfile } from "./beamShape.js";
 import { ownedStormHeads,ownedStormBodies,commandedHeadOwners,commandedHeadOwner,isCommandedHead,managedCommandedHeads } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -34,6 +35,7 @@ const offsetByYaw=(origin:Vector3,direction:Vector3,offset:Vector3):Vector3=>{co
 const headScale=(entity:Entity):number=>isSkin10Dragon(entity)?Math.max(.1,Math.min(4,componentValue(entity,"minecraft:scale")||Number(entity.getProperty("decayed:head_scale"))||(isCommandedHead(entity)?.4:1))):1;
 const aimFor=(entity:Entity):{yaw:number;pitch:number;offset:Vector3}=>entity.typeId==="decayed:commanded_wither"?{...BEAM_AIM.commanded,offset:BEAM_AIM.commandedOffset}:isSkin10Dragon(entity)?{...BEAM_AIM.dragon10,offset:BEAM_AIM.dragon10Offset}:{...BEAM_AIM.stormHead,offset:BEAM_AIM.stormOffset};
 const baseDirection=(entity:Entity):Vector3=>{
+  const controlled=headStates.get(entity.id);if(controlled)return directionFromRotation(controlled.rotation);
   if(entity.typeId==="decayed:storm_head"||isSkin10Dragon(entity))try{return directionFromRotation(entity.getRotation())}catch(error){reportCaughtError("storm_head/source","return directionFromRotation(entity.getRotation()) at source line 33",error);}
   try{return normalize(entity.getViewDirection())}catch(error){reportCaughtError("storm_head/source","return normalize(entity.getViewDirection()) at source line 34",error);}
   try{return directionFromRotation(entity.getRotation())}catch(error){reportCaughtError("storm_head/source","return directionFromRotation(entity.getRotation()) at source line 35",error);return{x:0,y:0,z:1}}

@@ -3,9 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:phaseometer",
-      "menu_category": {
-        "category": "equipment"
-      }
+      "menu_category": {"category":"items"}
     },
     "components": {
       "minecraft:use_animation": "spyglass",

@@ -2,7 +2,8 @@
 	"format_version": "1.20.70",
 	"minecraft:item": {
 		"description": {
-			"identifier": "decayed:ellegards_relic"
+			"identifier": "decayed:ellegards_relic",
+            "menu_category": {"category":"items","group":"decayed:itemGroup.relics"}
 		},
 		"components": {
 			"minecraft:fuel": {

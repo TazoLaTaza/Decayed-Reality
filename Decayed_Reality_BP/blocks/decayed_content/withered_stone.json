@@ -3,9 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_stone",
-      "menu_category": {
-        "category": "nature"
-      }
+      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_masonry"}
     },
     "components": {
       "tag:stone": {},

@@ -10,9 +10,7 @@
 					]
 				}
 			},
-			"menu_category": {
-				"category": "construction"
-			}
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.decoration"}
 		},
 		"components": {
 			"minecraft:loot": "loot_tables/blocks_unique_loot/newspaper.json",

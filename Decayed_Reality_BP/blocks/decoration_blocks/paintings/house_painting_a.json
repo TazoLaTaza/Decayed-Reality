@@ -11,9 +11,7 @@
 					"y_rotation_offset": 0
 				}
 			},
-			"menu_category": {
-				"category": "construction"
-			}
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.paintings"}
 		},
 		"components": {
 			"minecraft:loot": "loot_tables/blocks/storymode_blocks/paintings/storymode_house_painting_a.json",

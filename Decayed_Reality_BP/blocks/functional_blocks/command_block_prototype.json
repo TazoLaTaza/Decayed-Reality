@@ -3,9 +3,7 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:command_block_prototype",
-			"menu_category": {
-				"category": "items"
-			}
+			"menu_category": {"category":"items","group":"decayed:itemGroup.admin_items"}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

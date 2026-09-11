@@ -8,9 +8,9 @@ import { isStormHuntEligible } from "../systems/stormHuntEligibility.js";
 import { BEAM_CFG, FORMIDIBOMB_TARGET_CFG, HEAD_CFG, HEAD_MODE_OFFSET, HEAD_SEATS } from "./config.js";
 import type { HeadMode, SeatSet, StormGroup } from "./config.js";
 import { clamp, clampMagnitude, distSq, easedAngularStep, halfLifeAlpha, hash, lerp, lerpAngle, localToWorld, randomInt, wrap180 } from "./math.js";
-import { attackTargets, carrierStates, explicitHeadTargets, headAimTargets, headBindings, headModeOverrides, headStates } from "./state.js";
+import { beamLocks, attackTargets, carrierStates, explicitHeadTargets, headAimTargets, headBindings, headModeOverrides, headStates } from "./state.js";
 import type { HeadState, IdleState } from "./state.js";
-import { anchorFor, beamAimRotation, canBeamTarget, currentHeads, currentStormBodies, hasTag, headGroup, isBeamSource, isSeveredPhase, phaseOf, stormGroup, targetPoint } from "./source.js";
+import { anchorFor, beamAimRotation, canBeamTarget, currentHeads, currentStormBodies, hasTag, headGroup, isBeamSource, isSkin10Dragon, isSeveredPhase, phaseOf, stormGroup, targetPoint } from "./source.js";
 import { getHeadStructureTarget, isHeadStructureAttackActive, pauseHeadStructureSession } from "./structureTargets.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/headController","return !!entity?.isValid at source line 12",error);return false}};
@@ -98,7 +98,17 @@ const distractionTarget=(head:Entity,storm:Entity):{point:Vector3;fast:boolean}|
   const h=hash(head.id),a=(h%6283)/1000,spread=HEAD_CFG.fireworkSpread;
   return{point:{x:focus.anchor.x+Math.cos(a)*spread,y:focus.anchor.y+3+((h>>>8)%5),z:focus.anchor.z+Math.sin(a)*spread},fast:true};
 };
-const attackTarget=(head:Entity):{entity?:Entity;point?:Vector3;fast:boolean}|undefined=>{const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")return targetDescriptor(locked);const candidate=headAimTargets.get(head.id);return valid(candidate)&&candidate.typeId!=="decayed:cluster"?targetDescriptor(candidate):undefined};
+const clusterAimTargets=new Map<string,Entity>();
+const refreshClusterAimTargets=(heads:Entity[]):void=>{
+  const live=new Set(heads.map(head=>head.id));
+  for(const [id,target] of clusterAimTargets){const lock=beamLocks.get(target.id);if(!live.has(id)||!valid(target)||lock?.source.id!==id)clusterAimTargets.delete(id)}
+  for(const lock of beamLocks.values())if(lock.entity.typeId==="decayed:cluster"&&valid(lock.entity)&&live.has(lock.source.id)&&!clusterAimTargets.has(lock.source.id))clusterAimTargets.set(lock.source.id,lock.entity);
+};
+const syncHeadAim=(head:Entity,rotation:Vector2):void=>{
+  if(!isSkin10Dragon(head))return;
+  for(const [key,value] of [["decayed:head_aim_pitch",rotation.x],["decayed:head_aim_yaw",rotation.y]] as const)if(Math.abs(Number(head.getProperty(key)??0)-value)>.05)head.setProperty(key,value);
+};
+const attackTarget=(head:Entity):{entity?:Entity;point?:Vector3;fast:boolean}|undefined=>{const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")return targetDescriptor(locked);const cluster=clusterAimTargets.get(head.id);if(valid(cluster))return targetDescriptor(cluster);const candidate=headAimTargets.get(head.id);return valid(candidate)&&candidate.typeId!=="decayed:cluster"?targetDescriptor(candidate):undefined};
 const desiredMode=(head:Entity,storm:Entity):{mode:Exclude<HeadMode,"auto">;target?:{entity?:Entity;point?:Vector3;fast:boolean}}=>{
   const override=headModeOverrides.get(head.id)??"auto",explicit=explicitHeadTargets.get(head.id),attack=attackTarget(head),bomb=formidibombTarget(head),point=getHeadStructureTarget(head);
   const tracking=bomb?{entity:bomb,point:targetPoint(bomb),fast:true}:distractionTarget(head,storm)??(point?{point,fast:false}:undefined);
@@ -106,6 +116,7 @@ const desiredMode=(head:Entity,storm:Entity):{mode:Exclude<HeadMode,"auto">;targ
   if(override==="tracking")return{mode:"tracking",target:valid(explicit)?targetDescriptor(explicit):tracking??attack};
   if(override==="attack")return{mode:"attack",target:valid(explicit)?targetDescriptor(explicit):attack??tracking};
   if(valid(explicit))return{mode:"tracking",target:targetDescriptor(explicit)};
+  if(attack?.entity?.typeId==="decayed:cluster"&&!bomb&&!distractionTarget(head,storm))return{mode:"attack",target:attack};
   if(tracking)return{mode:"tracking",target:tracking};if(attack)return{mode:"attack",target:attack};return{mode:"idle"};
 };
 
@@ -151,7 +162,7 @@ export const setHeadTarget=(head:Entity,target?:Entity):void=>{if(!valid(head))r
 export const clearHeadOverrides=():void=>{headModeOverrides.clear();explicitHeadTargets.clear();headAimTargets.clear()};
 
 export const tickHeadController=():number=>{
-  const storms=currentStormBodies(),heads=currentHeads(),tick=system.currentTick;targetQueryHeads.clear();if(tick%4===0)for(let i=0;i<Math.min(2,heads.length);i++)targetQueryHeads.add(heads[(targetCursor++)%heads.length].id);if(!storms.length||!heads.length){formidibombLocks.clear();return 0}bindHeads(heads,storms);refreshFormidibombLocks(heads,tick);
+  const storms=currentStormBodies(),heads=currentHeads(),tick=system.currentTick;targetQueryHeads.clear();if(tick%4===0)for(let i=0;i<Math.min(2,heads.length);i++)targetQueryHeads.add(heads[(targetCursor++)%heads.length].id);if(!storms.length||!heads.length){formidibombLocks.clear();return 0}bindHeads(heads,storms);refreshFormidibombLocks(heads,tick);refreshClusterAimTargets(heads);
   const headsById=new Map(heads.map(head=>[head.id,head])),byStorm=new Map<string,string[]>(),reserved=new Set<string>();for(const [headId,stormId] of headBindings){if(!headsById.has(headId))continue;const list=byStorm.get(stormId)??[];list.push(headId);byStorm.set(stormId,list)}
   for(const storm of storms)try{
     if(!valid(storm))continue;
@@ -160,10 +171,10 @@ export const tickHeadController=():number=>{
     for(const {head,seatIndex} of assignments)try{
       if(!valid(head))continue;
       const bomb=formidibombTarget(head);if(bomb)pauseHeadStructureSession(head);
-      const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")reserved.add(locked.id);else if(!bomb&&!isHeadStructureAttackActive(head))refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
+      const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")reserved.add(locked.id);else if(!bomb&&!clusterAimTargets.has(head.id)&&!isHeadStructureAttackActive(head))refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
       const resolved=desiredMode(head,storm),seat=localToWorld(anchor.location,carrier.rotation,seatForMode(seats[seatIndex],resolved.mode));let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,seat,tick);headStates.set(head.id,state)}
-      state.entity=head;state.stormId=storm.id;state.seatIndex=seatIndex;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),desired=valid(locked)&&distSq(locked.location,position)<64?{...state.rotation}:resolved.target?.point?aimTarget(head,position,resolved.target.point,carrier.rotation.y,severed):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
-      head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation});pullFormidibomb(head);
+      state.entity=head;state.stormId=storm.id;state.seatIndex=seatIndex;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),desired=resolved.target?.entity&&beamLocks.get(resolved.target.entity.id)?.source.id===head.id&&distSq(resolved.target.entity.location,position)<4?{...state.rotation}:resolved.target?.point?aimTarget(head,position,resolved.target.point,carrier.rotation.y,severed):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
+      head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation});syncHeadAim(head,rotation);pullFormidibomb(head);
     }catch(error){reportCaughtError("storm_head/headController","update mounted head transform",error,{cooldownTicks:40,details:{headId:head.id,seatIndex}})}
   }catch(error){reportCaughtError("storm_head/headController","update storm head carrier",error,{cooldownTicks:40,details:{stormId:storm.id}})}
   return heads.length;

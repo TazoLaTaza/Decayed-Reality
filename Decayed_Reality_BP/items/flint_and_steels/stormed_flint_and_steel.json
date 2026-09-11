@@ -3,9 +3,7 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:stormed_flint_and_steel",
-			"menu_category": {
-				"category": "equipment"
-			}
+			"menu_category": {"category":"equipment","group":"decayed:itemGroup.enchanted_steels"}
 		},
 		"components": {
 			"minecraft:hand_equipped": false,

@@ -3,6 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_zombie_sitting",
+            "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_decorations"},
       "traits": {
         "minecraft:placement_direction": {
           "enabled_states": [

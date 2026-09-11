@@ -9,9 +9,7 @@
 					true
 				]
 			},
-			"menu_category": {
-				"category": "items"
-			}
+			"menu_category": {"category":"items","group":"decayed:itemGroup.redstone.lamps"}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

@@ -3,10 +3,7 @@
 	"minecraft:item": {
 		"description": {
 			"identifier": "decayed:record_104_credits",
-			"menu_category": {
-				"category": "items",
-				"group": "itemGroup.name.record"
-			}
+			"menu_category": {"category":"items","group":"decayed:itemGroup.relics"}
 		},
 		"components": {
 			"minecraft:icon": "minecraftstorymode_record_104_credits",

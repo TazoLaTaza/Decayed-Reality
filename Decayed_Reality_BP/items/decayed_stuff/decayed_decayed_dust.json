@@ -2,7 +2,8 @@
 	"format_version": "1.20.70",
 	"minecraft:item": {
 		"description": {
-			"identifier": "decayed:decayed_dust"
+			"identifier": "decayed:decayed_dust",
+            "menu_category": {"category":"nature","group":"decayed:itemGroup.decayed_nature"}
 		},
 		"components": {
 			"minecraft:block_placer": {

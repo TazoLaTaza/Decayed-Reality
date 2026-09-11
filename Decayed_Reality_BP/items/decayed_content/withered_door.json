@@ -3,9 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:withered_door",
-      "menu_category": {
-        "category": "construction"
-      }
+      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_wood"}
     },
     "components": {
       "minecraft:block_placer": {

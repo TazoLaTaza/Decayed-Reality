@@ -3,9 +3,7 @@
   "minecraft:block": {
     "description": {
       "identifier": "decayed:withered_stone_pressure_plate",
-      "menu_category": {
-        "category": "items"
-      },
+      "menu_category": {"category":"construction","group":"decayed:itemGroup.withered_masonry"},
       "states": {
         "decayed:powered_bit": [
           false,

@@ -2,7 +2,8 @@
 	"format_version": "1.21.10",
 	"minecraft:item": {
 		"description": {
-			"identifier": "decayed:withered_flesh"
+			"identifier": "decayed:withered_flesh",
+            "menu_category": {"category":"items","group":"decayed:itemGroup.withered_items"}
 		},
 		"components": {
 			"minecraft:food": {

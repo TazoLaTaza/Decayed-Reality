@@ -9,9 +9,7 @@
           true
         ]
       },
-      "menu_category": {
-        "category": "items"
-      }
+      "menu_category": {"category":"items","group":"decayed:itemGroup.wither_storm_utilities"}
     },
     "components": {
       "minecraft:destructible_by_mining": {

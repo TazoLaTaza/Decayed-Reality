@@ -3,10 +3,7 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_plank_fence",
-			"menu_category": {
-				"category": "construction",
-				"group": "minecraft:itemGroup.name.fence"
-			},
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.decayed_wood"},
 			"traits": {
 				"minecraft:connection": {
 					"enabled_states": ["minecraft:cardinal_connections"]

@@ -3,9 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:golden_apple_stew",
-      "menu_category": {
-        "category": "equipment"
-      }
+      "menu_category": {"category":"items"}
     },
     "components": {
       "minecraft:use_modifiers": {

@@ -2,7 +2,8 @@
   "format_version": "1.21.130",
   "minecraft:block": {
     "description": {
-      "identifier": "decayed:withered_mushroom"
+      "identifier": "decayed:withered_mushroom",
+            "menu_category": {"category":"nature","group":"decayed:itemGroup.withered_plants"}
     },
     "components": {
       "minecraft:movable": {

@@ -3,10 +3,7 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_mushroom_block",
-			"menu_category": {
-				"category": "nature",
-				"group": "minecraft:itemGroup.name.mushroom"
-			}
+			"menu_category": {"category":"nature","group":"decayed:itemGroup.withered_plants"}
 		},
 		"components": {
 			"minecraft:collision_box": true,

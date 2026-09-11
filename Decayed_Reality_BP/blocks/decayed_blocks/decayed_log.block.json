@@ -3,9 +3,7 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_log",
-			"menu_category": {
-				"category": "nature"
-			},
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.decayed_wood"},
 			"traits": {
 				"minecraft:placement_direction": {
 					"enabled_states": ["minecraft:facing_direction"]

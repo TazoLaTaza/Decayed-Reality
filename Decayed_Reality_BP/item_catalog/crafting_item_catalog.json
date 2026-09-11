@@ -286,35 +286,6 @@
           },
           {
             "group_identifier": {
-              "icon": "decayed:decayed_sandstone",
-              "name": "decayed:itemGroup.decayed_sandstone"
-            },
-            "items": [
-              "decayed:decayed_sandstone",
-              "decayed:decayed_sandstone_slab",
-              "decayed:decayed_sandstone_stairs",
-              "decayed:decayed_sandstone_wall",
-              "decayed:decayed_smooth_sandstone",
-              "decayed:decayed_smooth_sandstone_slab",
-              "decayed:decayed_smooth_sandstone_stairs"
-            ]
-          },
-          {
-            "group_identifier": {
-              "icon": "decayed:decayed_planks",
-              "name": "decayed:itemGroup.decayed_wood"
-            },
-            "items": [
-              "decayed:decayed_log",
-              "decayed:decayed_wood",
-              "decayed:decayed_planks",
-              "decayed:decayed_plank_slab",
-              "decayed:decayed_wood_stairs",
-              "decayed:decayed_plank_fence"
-            ]
-          },
-          {
-            "group_identifier": {
               "icon": "decayed:withered_stone",
               "name": "decayed:itemGroup.withered_masonry"
             },
@@ -337,9 +308,22 @@
               "decayed:chiseled_withered_tile_slab",
               "decayed:chiseled_withered_tile_stairs",
               "decayed:chiseled_withered_tile_wall",
-              "decayed:runic_withered_brick",
-              "decayed:withered_glass",
-              "decayed:withered_glass_pane"
+              "decayed:runic_withered_brick"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "decayed:decayed_sandstone",
+              "name": "decayed:itemGroup.decayed_sandstone"
+            },
+            "items": [
+              "decayed:decayed_sandstone",
+              "decayed:decayed_sandstone_slab",
+              "decayed:decayed_sandstone_stairs",
+              "decayed:decayed_sandstone_wall",
+              "decayed:decayed_smooth_sandstone",
+              "decayed:decayed_smooth_sandstone_slab",
+              "decayed:decayed_smooth_sandstone_stairs"
             ]
           },
           {
@@ -358,7 +342,23 @@
               "decayed:withered_smooth_sandstone",
               "decayed:withered_smooth_sandstone_slab",
               "decayed:withered_smooth_sandstone_stairs",
-              "decayed:withered_smooth_sandstone_wall"
+              "decayed:withered_smooth_sandstone_wall",
+              "decayed:withered_glass",
+              "decayed:withered_glass_pane"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "decayed:decayed_planks",
+              "name": "decayed:itemGroup.decayed_wood"
+            },
+            "items": [
+              "decayed:decayed_log",
+              "decayed:decayed_wood",
+              "decayed:decayed_planks",
+              "decayed:decayed_plank_slab",
+              "decayed:decayed_wood_stairs",
+              "decayed:decayed_plank_fence"
             ]
           },
           {
@@ -430,12 +430,22 @@
             "items": [
               "decayed:command_block",
               "decayed:command_block_prototype",
-              "decayed:enchanted_command_book",
               "decayed:formidibomb",
               "decayed:super_tnt",
               "decayed:redstone_heart",
               "decayed:marilla",
               "decayed:blueprint"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "decayed:wither_star",
+              "name": "decayed:itemGroup.storm_relics"
+            },
+            "items": [
+              "decayed:wither_star",
+              "decayed:command_star",
+              "decayed:enchanted_command_book"
             ]
           },
           {
@@ -493,8 +503,7 @@
               "decayed:record_ocelot_mob",
               "decayed:record_order_of_the_stone",
               "decayed:record_spider",
-              "decayed:record_witherstorm",
-              "decayed:command_star"
+              "decayed:record_witherstorm"
             ]
           },
           {
@@ -506,23 +515,17 @@
               "decayed:super_beacon",
               "decayed:withered_phlegm_block",
               "decayed:withered_torch",
-              "decayed:withered_dust_block",
-              "decayed:phaseometer",
-              "decayed:phaseometer_upgrade",
-              "decayed:command_block_bowels",
-              "decayed:wither_shot_book",
-              "decayed:golden_apple_stew"
+              "decayed:withered_dust_block"
             ]
           },
           {
             "group_identifier": {
-              "icon": "decayed:wither_star",
+              "icon": "decayed:storm_tendril",
               "name": "decayed:itemGroup.withered_items"
             },
             "items": [
               "decayed:raw_storm_flesh",
               "decayed:storm_tendril",
-              "decayed:wither_star",
               "decayed:withered_bone",
               "decayed:withered_brick",
               "decayed:withered_clay_ball",

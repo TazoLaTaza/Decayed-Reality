@@ -3,9 +3,7 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:shingles_town_fair_e",
-			"menu_category": {
-				"category": "construction"
-			}
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.enderTown"}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

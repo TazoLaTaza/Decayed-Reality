@@ -3,9 +3,7 @@
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:decayed_planks",
-			"menu_category": {
-				"category": "construction"
-			}
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.decayed_wood"}
 		},
 		"components": {
 			"minecraft:destructible_by_mining": {

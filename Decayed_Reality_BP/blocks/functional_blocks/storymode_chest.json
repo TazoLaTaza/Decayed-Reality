@@ -13,9 +13,7 @@
 					5
 				]
 			},
-			"menu_category": {
-				"category": "construction"
-			},
+			"menu_category": {"category":"construction","group":"decayed:itemGroup.storymode.blocks"},
 			"traits": {
 				"minecraft:placement_direction": {
 					"enabled_states": [
