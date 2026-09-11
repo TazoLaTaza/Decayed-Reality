@@ -1,3 +1,6 @@
+import { cache } from "../clusters/cache.js";
+import { isStormBodyDragon } from "../core/stormIdentity.js";
+import { reconcileCommandedHeads,ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { system, world, BlockTypes } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
@@ -42,10 +45,10 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
 world.afterEvents.itemUse.subscribe((event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:tp_storm") {
-        source.runCommand("tp @e[type=ender_dragon] @p");
-        source.runCommand("tp @e[type=decayed:storm_head] @p");
-        source.runCommand("tp @e[type=decayed:commanded_wither] @p");
-        source.runCommand("ride @e[type=decayed:storm_head] start_riding @e[type=ender_dragon,c=1]");
+        for(const storm of cache.dragons)if(isStormBodyDragon(storm)&&storm.dimension.id===source.dimension.id){
+            storm.teleport(source.location,{dimension:source.dimension});
+            reconcileCommandedHeads(storm);ensureStormBodyHeads(storm);
+        }
     }
 });
 world.afterEvents.itemUse.subscribe((event) => {

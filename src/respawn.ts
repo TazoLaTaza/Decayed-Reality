@@ -1,4 +1,4 @@
-import { transferReviveLayout } from "./systems/reviveLayout.js";
+import { isStormBodyDragon } from "./core/stormIdentity.js";
 import { system } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
@@ -20,33 +20,8 @@ const clearCameraFor=(player:Player):void=>{
   },1,150);
 };
 
-const respawnStorm=(entity:Entity):Entity=>{
-  const location=entity.location,dimension=entity.dimension;
-  const procedural=entity.hasComponent("minecraft:is_stunned");
-  const scaleX=entity.getProperty("decayed:proc_scale_x"),scaleY=entity.getProperty("decayed:proc_scale_y"),scaleZ=entity.getProperty("decayed:proc_scale_z");
-  const skinId=entity.getComponent("minecraft:skin_id")?.value??1;
-  const variant=entity.getComponent("minecraft:variant")?.value??1;
-  const markVariant=entity.getComponent("minecraft:mark_variant")?.value??0;
-  const replacement=dimension.spawnEntity("minecraft:ender_dragon",location);
-  try{
-    const eventId=skinId===1?"wither_storm_entity_respawn":skinId===2?"play_dead":"devour_phase1_no_commands";
-    replacement.triggerEvent(`decayed:${eventId}`);
-    replacement.setRotation(entity.getRotation());
-    for(const tag of ["splitted","big"])if(entity.hasTag(tag))replacement.addTag(tag);
-    if(variant!==1&&variant<13)replacement.triggerEvent(`decayed:phase${(variant-1)/10+4+(variant>6?0.4:0)}`);
-    if(variant>16)replacement.triggerEvent(`decayed:respawn_devour_phase${variant-15}`);
-    replacement.triggerEvent(`devour:debris_vortex_level${markVariant}`);
-    if(procedural){
-      replacement.triggerEvent("decayed:procedural_evolve_on");
-      if(typeof scaleX==="number")replacement.setProperty("decayed:proc_scale_x",scaleX);
-      if(typeof scaleY==="number")replacement.setProperty("decayed:proc_scale_y",scaleY);
-      if(typeof scaleZ==="number")replacement.setProperty("decayed:proc_scale_z",scaleZ);
-    }
-    transferReviveLayout(entity,replacement);
-  }catch(error){try{if(valid(replacement))replacement.remove()}catch(cleanupError){reportCaughtError("respawn","rollback incomplete replacement storm",cleanupError,{level:"error"})}throw error}
-  // Only destroy the original after its replacement is completely configured.
-  if(valid(entity)){try{entity.kill()}finally{if(valid(entity))entity.remove()}}
-  return replacement;
+const refreshStorm=(entity:Entity):void=>{
+  entity.teleport(entity.location,{rotation:entity.getRotation(),keepVelocity:true});
 };
 
 const repairOnce=async({player,dimension,shouldRespawn}:RepairRequest):Promise<void>=>{
@@ -54,9 +29,9 @@ const repairOnce=async({player,dimension,shouldRespawn}:RepairRequest):Promise<v
   const storms=dimension.getEntities({type:"minecraft:ender_dragon",families:["main_wither_storm"]});
   if(storms.length===0)return;
   for(let index=0;index<storms.length;index++){
-    const original=storms[index];if(!valid(original)||!valid(player))continue;
+    const original=storms[index];if(!isStormBodyDragon(original)||!valid(player))continue;
     const cameraLocation=original.location;
-    if(shouldRespawn){respawnStorm(original);await system.waitTicks(3);if(!valid(player))return}
+    if(shouldRespawn){refreshStorm(original);await system.waitTicks(3);if(!valid(player))return}
     player.camera.setCamera("minecraft:free",{location:cameraLocation});
     if(index===storms.length-1)clearCameraFor(player);else await system.waitTicks(1);
   }

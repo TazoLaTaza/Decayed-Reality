@@ -1,3 +1,4 @@
+import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval, scheduleVisualContinuity } from "../core/Scheduler.js";
 import { Player, system, world } from "@minecraft/server";
@@ -104,11 +105,11 @@ const nearestSnapshot=(player:Player,entities:Entity[],filter?:(entity:Entity)=>
     if(!valid(entity))continue;
     try{
       if(entity.dimension.id!==dimensionId||filter&&!filter(entity))continue;
-      const ref=snapshot(entity,entity.typeId==="decayed:commanded_wither");
+      const ref=snapshot(entity,isCatalystState(entity));
       if(!ref)continue;
       const d=distSq(playerLocation,ref.location);
       if(d<bestDistance){bestDistance=d;best=ref}
-    }catch(error){reportCaughtError("systems/skybox","if(entity.dimension.id!==dimensionId||filter&&!filter(entity))continue; const ref=snapshot(entity,entity.typeId===\"decayed:commanded_wither\" at source line 111",error);}
+    }catch(error){reportCaughtError("systems/skybox","snapshot a filtered storm source",error);}
   }
   return best;
 };

@@ -1,4 +1,6 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { isStormHostDragon } from "./core/stormIdentity.js";
+
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { world, system, EquipmentSlot, Player } from "@minecraft/server";
@@ -242,8 +244,7 @@ scheduleInterval("amulet","gameplay",() => {
         const pLoc = player.location;
         const entities = player.dimension.getEntities({ location: pLoc, maxDistance: 99900 });
         const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
-        const storm = entities.find(entity => entity.typeId === "decayed:commanded_wither" ||
-            (entity.typeId === "minecraft:ender_dragon" && entity.getComponent("type_family")?.hasTypeFamily("wither_storm")));
+        const storm = entities.find(entity => isStormHostDragon(entity));
         //amulet glare
         if (itemStack?.typeId === AMULET_ITEM) {
             amuletGlare(itemStack, player, storm, entities);

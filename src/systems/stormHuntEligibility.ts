@@ -1,3 +1,4 @@
+import { isActiveStormBody } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -13,7 +14,7 @@ const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getC
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("systems/stormHuntEligibility","return entity.hasTag(tag) at source line 12",error);return false}};
 
 export const isStormHuntEligible=(entity:Entity|undefined|null):entity is Entity=>{
-  if(!valid(entity)||entity.typeId!=="minecraft:ender_dragon")return false;
+  if(!valid(entity)||!isActiveStormBody(entity))return false;
   if(hasTag(entity,"s_l")||hasTag(entity,"s_r"))return false;
 
   const cached=cache.stormDragonDataById?.get(entity.id);

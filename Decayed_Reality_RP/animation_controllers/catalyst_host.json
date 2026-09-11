@@ -1,0 +1,597 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.catalyst.wither_admin.misc": {
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "catalyst_wither_debris": "query.mark_variant>=0"
+            },
+            {
+              "catalyst_glow_pulsate": "query.mark_variant>=0"
+            },
+            {
+              "catalyst_headA_transform": "query.mark_variant==9"
+            },
+            {
+              "catalyst_growth_levitate_0.3": "query.mark_variant==3"
+            },
+            {
+              "catalyst_growth_levitate_0.4": "query.mark_variant==4"
+            },
+            {
+              "catalyst_growth_levitate_0.5": "query.mark_variant==5"
+            },
+            {
+              "catalyst_growth_levitate_0.6": "query.mark_variant==6"
+            },
+            {
+              "catalyst_growth_levitate_0.7": "query.mark_variant==7"
+            },
+            {
+              "catalyst_growth_levitate_0.8": "query.mark_variant==8"
+            },
+            {
+              "catalyst_growth_levitate_0.9": "query.mark_variant==9"
+            },
+            {
+              "catalyst_growth_levitate_1.1": "query.mark_variant==11"
+            },
+            {
+              "catalyst_growth_levitate_1.5": "query.mark_variant==15"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.catalyst.wither_shoot": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "variables": {
+            "move_speed": {
+              "input": "query.modified_move_speed",
+              "remap_curve": {
+                "0.0": 0,
+                "0.1": 1
+              }
+            },
+            "is_idling": {
+              "input": "query.modified_move_speed",
+              "remap_curve": {
+                "0.0": 1,
+                "0.1": 0
+              }
+            }
+          },
+          "animations": [
+            {
+              "catalyst_fly": "variable.move_speed"
+            },
+            {
+              "catalyst_still": "variable.is_idling"
+            }
+          ],
+          "transitions": [
+            {
+              "charged": "q.is_charged"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "charged": {
+          "animations": [
+            "catalyst_charge_shoot"
+          ],
+          "transitions": [
+            {
+              "shooting": "q.any_animation_finished"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "shooting": {
+          "animations": [
+            "catalyst_shoot_end"
+          ],
+          "transitions": [
+            {
+              "default": "q.any_animation_finished"
+            }
+          ],
+          "blend_transition": 0.2
+        }
+      }
+    },
+    "controller.animation.catalyst.wither_admin_stages": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "catalyst_stage0": "query.mark_variant==0"
+            },
+            {
+              "catalyst_stage0.1": "query.mark_variant==1"
+            },
+            {
+              "catalyst_stage0.2": "query.mark_variant==2"
+            },
+            {
+              "catalyst_stage0.3": "query.mark_variant==3"
+            },
+            {
+              "catalyst_stage0.4": "query.mark_variant==4"
+            },
+            {
+              "catalyst_stage0.5": "query.mark_variant==5"
+            },
+            {
+              "catalyst_stage0.6": "query.mark_variant==6"
+            },
+            {
+              "catalyst_stage0.7": "query.mark_variant==7"
+            },
+            {
+              "catalyst_stage0.8": "query.mark_variant==8"
+            },
+            {
+              "catalyst_stage0.9": "query.mark_variant==9"
+            },
+            {
+              "catalyst_stage1.0": "query.mark_variant==10"
+            },
+            {
+              "catalyst_stage1.0_cover1": "query.mark_variant==101"
+            },
+            {
+              "catalyst_stage1.0_cover2": "query.mark_variant==102"
+            },
+            {
+              "catalyst_stage1.0_cover3": "query.mark_variant==103"
+            },
+            {
+              "catalyst_stage1.0_cover4": "query.mark_variant==104"
+            },
+            {
+              "catalyst_stage1.1": "query.mark_variant==11"
+            },
+            {
+              "catalyst_stage1.2": "query.mark_variant==12"
+            },
+            {
+              "catalyst_stage1.3": "query.mark_variant==13"
+            },
+            {
+              "catalyst_stage1.4": "query.mark_variant==14"
+            },
+            {
+              "catalyst_stage1.5": "query.mark_variant==15"
+            },
+            {
+              "catalyst_stage1.6": "query.mark_variant==16"
+            },
+            {
+              "catalyst_stage1.7": "query.mark_variant==17"
+            },
+            {
+              "catalyst_stage1.8": "query.mark_variant==18"
+            },
+            {
+              "catalyst_stage1.9": "query.mark_variant==19"
+            },
+            {
+              "catalyst_stage2.0": "query.mark_variant==20"
+            },
+            {
+              "catalyst_stage2.1": "query.mark_variant==21"
+            },
+            {
+              "catalyst_stage2.2": "query.mark_variant==22"
+            },
+            {
+              "catalyst_stage2.3": "query.mark_variant==23"
+            },
+            {
+              "catalyst_stage2.4": "query.mark_variant==24"
+            },
+            {
+              "catalyst_stage2.5": "query.mark_variant==25"
+            },
+            {
+              "catalyst_stage2.6": "query.mark_variant==26"
+            },
+            {
+              "catalyst_stage2.7": "query.mark_variant==27"
+            },
+            {
+              "catalyst_stage2.8": "query.mark_variant==28"
+            },
+            {
+              "catalyst_stage2.9": "query.mark_variant==29"
+            },
+            {
+              "catalyst_stage3.0": "query.mark_variant==30"
+            },
+            {
+              "catalyst_stage3.1": "query.mark_variant==31"
+            },
+            {
+              "catalyst_stage3.2": "query.mark_variant==32"
+            },
+            {
+              "catalyst_stage3.3": "query.mark_variant==33"
+            },
+            {
+              "catalyst_stage3.4": "query.mark_variant==34"
+            },
+            {
+              "catalyst_stage3.5": "query.mark_variant==35"
+            },
+            {
+              "catalyst_stage3.6": "query.mark_variant==36"
+            },
+            {
+              "catalyst_stage3.7": "query.mark_variant==37"
+            },
+            {
+              "catalyst_stage3.8": "query.mark_variant==38"
+            },
+            {
+              "catalyst_stage3.9": "query.mark_variant==39"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.catalyst.wither_admin.anims": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "storm_birth": "query.is_chested&&query.mark_variant==0"
+            },
+            {
+              "wither_idle": "!query.is_chested&&query.mark_variant<=9"
+            },
+            {
+              "storm_idle": "!query.is_chested&&query.mark_variant>=10&&query.mark_variant<34"
+            },
+            {
+              "destroyer_storm_idle": "!query.is_chested&&query.mark_variant>=34&&query.mark_variant<35"
+            }
+          ]
+        },
+        "storm_birth": {
+          "animations": [
+            "catalyst_wither_spawn"
+          ],
+          "transitions": [
+            {
+              "wither_idle": "query.all_animations_finished&&query.mark_variant<=9"
+            },
+            {
+              "storm_idle": "query.all_animations_finished&&query.mark_variant>=10&&query.mark_variant<34"
+            },
+            {
+              "destroyer_storm_idle": "query.all_animations_finished&&query.mark_variant>=34&&query.mark_variant<35"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "wither_idle": {
+          "animations": [
+            "catalyst_wither_idle_normal"
+          ],
+          "transitions": [
+            {
+              "storm_idle": "query.mark_variant>=10&&query.mark_variant<29"
+            },
+            {
+              "charging": "q.is_charging"
+            },
+            {
+              "destroyer_storm_idle": "query.mark_variant>=34&&query.mark_variant<35"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "storm_idle": {
+          "animations": [
+            "catalyst_wither_idle_storm"
+          ],
+          "transitions": [
+            {
+              "wither_idle": "query.mark_variant<=8"
+            },
+            {
+              "destroyer_storm_idle": "query.mark_variant>=34"
+            },
+            {
+              "charging": "q.is_charged"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "destroyer_storm_idle": {
+          "animations": [
+            "catalyst_wither_idle_destroyer_storm"
+          ],
+          "transitions": [
+            {
+              "wither_idle": "query.mark_variant<=8"
+            },
+            {
+              "storm_idle": "query.mark_variant>=10&&query.mark_variant<34"
+            },
+            {
+              "charging": "q.is_charged"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "charging": {
+          "animations": [
+            "catalyst_charge_shoot"
+          ],
+          "blend_transition": 0.8,
+          "transitions": [
+            {
+              "shooting": "q.any_animation_finished"
+            }
+          ]
+        },
+        "shooting": {
+          "animations": [
+            "catalyst_shoot_end"
+          ],
+          "blend_transition": 0.8,
+          "transitions": [
+            {
+              "wither_idle": "q.any_animation_finished&&query.mark_variant<=9"
+            },
+            {
+              "storm_idle": "q.any_animation_finished&&query.mark_variant>=10&&query.mark_variant<34"
+            },
+            {
+              "destroyer_storm_idle": "q.any_animation_finished&&query.mark_variant>=34"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.catalyst.wither_storm.dash": {
+      "initial_state": "none",
+      "states": {
+        "none": {
+          "transitions": [
+            {
+              "dash_front": "v.dash=='front'"
+            },
+            {
+              "dash_right": "v.dash=='right'"
+            },
+            {
+              "dash_left": "v.dash=='left'"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "dash_front": {
+          "animations": [
+            "catalyst_glide_forward"
+          ],
+          "transitions": [
+            {
+              "none": "v.dash=='none'"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "dash_right": {
+          "animations": [
+            "catalyst_glide_right"
+          ],
+          "transitions": [
+            {
+              "none": "v.dash=='none'"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "dash_left": {
+          "animations": [
+            "catalyst_glide_left"
+          ],
+          "transitions": [
+            {
+              "none": "v.dash=='none'"
+            }
+          ],
+          "blend_transition": 1
+        }
+      }
+    },
+    "controller.animation.catalyst.wither_admin.ambience": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "ambience": "q.health>1"
+            }
+          ]
+        },
+        "ambience": {
+          "transitions": [
+            {
+              "default": "q.health<=1"
+            }
+          ],
+          "animations": [
+            {
+              "catalyst_ambience": "(query.mark_variant<=10||query.mark_variant>100)&&query.mark_variant!=104"
+            },
+            {
+              "catalyst_ambience_covered": "(query.mark_variant>10&&query.mark_variant<=100)||query.mark_variant==104"
+            },
+            {
+              "catalyst_debris_ambience": "query.mark_variant>=10"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.catalyst.wind_ambience": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "close_wind": "query.lod_index(150,300,500)==0"
+            },
+            {
+              "near_wind": "query.lod_index(150,300,500)==1"
+            },
+            {
+              "far_wind": "query.lod_index(150,300,500)==2"
+            }
+          ]
+        },
+        "close_wind": {
+          "animations": [
+            "catalyst_wind_ambience_close"
+          ],
+          "transitions": [
+            {
+              "near_wind": "query.lod_index(150,300,500)==1"
+            },
+            {
+              "far_wind": "query.lod_index(150,300,500)==2"
+            },
+            {
+              "off": "query.lod_index(150,300,500)>=3"
+            }
+          ]
+        },
+        "near_wind": {
+          "animations": [
+            "catalyst_wind_ambience_near"
+          ],
+          "transitions": [
+            {
+              "close_wind": "query.lod_index(150,300,500)==0"
+            },
+            {
+              "far_wind": "query.lod_index(150,300,500)==2"
+            },
+            {
+              "off": "query.lod_index(150,300,500)>=3"
+            }
+          ]
+        },
+        "far_wind": {
+          "animations": [
+            "catalyst_wind_ambience_far"
+          ],
+          "transitions": [
+            {
+              "close_wind": "query.lod_index(150,300,500)==0"
+            },
+            {
+              "near_wind": "query.lod_index(150,300,500)==1"
+            },
+            {
+              "off": "query.lod_index(150,300,500)>=3"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.catalyst.wither_admin.damage_state": {
+      "initial_state": "healthy",
+      "states": {
+        "healthy": {
+          "transitions": [
+            {
+              "damage_state1": "query.health<115"
+            }
+          ]
+        },
+        "damage_state1": {
+          "animations": [
+            "catalyst_low_health"
+          ],
+          "transitions": [
+            {
+              "damage_state2": "query.health<90"
+            },
+            {
+              "healthy": "query.health>114"
+            }
+          ]
+        },
+        "damage_state2": {
+          "animations": [
+            "catalyst_beam_disabled"
+          ],
+          "transitions": [
+            {
+              "damage_state1": "query.health>90"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.catalyst.native_hurt": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "active": "q.hurt_time > 0"
+            }
+          ]
+        },
+        "active": {
+          "sound_effects": [
+            {
+              "effect": "catalyst_native_hurt"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "!(q.hurt_time > 0)"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.catalyst.native_death": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "active": "!q.is_alive"
+            }
+          ]
+        },
+        "active": {
+          "sound_effects": [
+            {
+              "effect": "catalyst_native_death"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "!(!q.is_alive)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

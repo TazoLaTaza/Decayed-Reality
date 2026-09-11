@@ -1,3 +1,4 @@
+import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -116,7 +117,7 @@ const collectSources=(config:DarknessConfig):{vortex:Source[];beam:Source[];byOw
 
   for(const entity of cache.vortexSources??[]){
     if(!validEntity(entity))continue;
-    if(entity.typeId==="decayed:commanded_wither")add(vortex,"vortex",{entity,kind:"commanded",points:[buildPoint(entity,config.commanded)]});
+    if(isCatalystState(entity))add(vortex,"vortex",{entity,kind:"commanded",points:[buildPoint(entity,config.commanded)]});
     else add(vortex,"vortex",{entity,kind:"body",points:[buildPoint(entity,config.body[0]),buildPoint(entity,config.body[1])]});
   }
 

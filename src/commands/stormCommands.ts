@@ -1,3 +1,4 @@
+import { isCatalystState } from "../core/stormIdentity.js";
 import { Player } from "@minecraft/server";
 import type { Entity,Vector3 } from "@minecraft/server";
 import { ADMIN,commandGroup,entityParam,enumParam,locParam,playerParam,stringParam } from "./common.js";
@@ -8,7 +9,7 @@ import { addProceduralGrowth,resetProceduralGrowth,setProceduralGrowth } from ".
 import { sbGet } from "../core/world.js";
 import { nextCommandedStage,setCommandedStage,transformCommandedWither } from "../ticking/CommandedWitherTick.js";
 import { nextDragonStage,setDragonStage } from "../ticking/WitherStormTick_evolution.js";
-import { commandedHeadOwners,commandedStage,reconcileCommandedHeads,removeCommandedHeads } from "../storm_head/commandedHeads.js";
+import { commandedHeadOwners,commandedStage,reconcileCommandedHeads,ensureStormBodyHeads,removeStormOwner } from "../storm_head/commandedHeads.js";
 import { currentHeads } from "../storm_head/source.js";
 import { headBindings } from "../storm_head/state.js";
 import { setHeadMode,setHeadTarget,tickHeadController } from "../storm_head/headController.js";
@@ -17,14 +18,14 @@ import { getBeamLockCount,releaseBeamLocksForSource } from "../storm_head/beamCo
 import { setStormSystemDebug } from "../storm_head/debug.js";
 import { boundedNumber,phaseRequest,token } from "./stormArguments.js";
 import type { StormForm } from "./stormArguments.js";
-const validBody=(entity:Entity):boolean=>entity.isValid&&(entity.typeId==="decayed:commanded_wither"||isMainStorm(entity));
+const validBody=(entity:Entity):boolean=>entity.isValid&&(isCatalystState(entity)||isMainStorm(entity));
 const choose=(ctx:CommandContext,form?:StormForm):Entity[]=>{
   const scope=token(ctx.args.scope)||"nearest",origin=resolveCommandOrigin(ctx.origin),selected=normalizeMany(ctx.args.entity);
   if(!["nearest","all","selected"].includes(scope))throw new Error("Scope must be nearest, all, or selected.");
   if(scope==="selected"&&(!selected.length||selected.some(e=>!validBody(e))))throw new Error("Select only Commanded Withers or main storm bodies.");
   let entities=scope==="selected"?selected:[...new Map([...cache.commandedWithers,...commandedHeadOwners(),...cache.mainStormDragons].filter(validBody).map(e=>[e.id,e])).values()];
-  if(form==="catalyst"&&scope==="selected"&&entities.some(e=>e.typeId!=="decayed:commanded_wither"))throw new Error("Catalyst stages require only Commanded Withers.");
-  if(form==="catalyst")entities=entities.filter(e=>e.typeId==="decayed:commanded_wither");
+  if(form==="catalyst"&&scope==="selected"&&entities.some(e=>!isCatalystState(e)))throw new Error("Catalyst stages require only Commanded Withers.");
+  if(form==="catalyst")entities=entities.filter(e=>isCatalystState(e));
   if(scope==="nearest"){if(!origin)throw new Error("Nearest scope needs a world origin. Use selected for a server command.");entities=entities.filter(e=>e.dimension.id===origin.dimension.id).sort((a,b)=>dist2(a.location,origin.location)-dist2(b.location,origin.location)).slice(0,1)}
   if(!entities.length)throw new Error("No matching loaded storm found.");
   if(entities.length>32)throw new Error("Select at most 32 storms per command.");
@@ -32,17 +33,17 @@ const choose=(ctx:CommandContext,form?:StormForm):Entity[]=>{
 };
 const headsFor=(owner:Entity):Entity[]=>currentHeads().filter(h=>headBindings.get(h.id)===owner.id);
 const setPhase=(owner:Entity,form:StormForm,stage:string):Entity=>{
-  if(form==="catalyst"){if(owner.typeId!=="decayed:commanded_wither")throw new Error("Catalyst stages require a Commanded Wither.");if(stage==="4.0")return transformCommandedWither(owner);setCommandedStage(owner,stage);return owner}
-  const body=owner.typeId==="decayed:commanded_wither"?transformCommandedWither(owner):owner;
+  if(form==="catalyst"){if(!isCatalystState(owner))throw new Error("Catalyst stages require a Commanded Wither.");if(stage==="4.0")return transformCommandedWither(owner);setCommandedStage(owner,stage);return owner}
+  const body=isCatalystState(owner)?transformCommandedWither(owner):owner;
   setDragonStage(body,form,stage);for(const head of headsFor(body))releaseBeamLocksForSource(head);return body;
 };
 const phaseCommand=(ctx:CommandContext):string=>{
   const request=phaseRequest(ctx.action,ctx.args.operation,ctx.args.value),owners=choose(ctx,request.form);
-  if(request.operation==="get")return owners.map(e=>e.typeId==="decayed:commanded_wither"?e.id+" catalyst="+commandedStage(e)/10+" heads="+headsFor(e).length:getEntityInfo(e)).join("\n");
+  if(request.operation==="get")return owners.map(e=>isCatalystState(e)?e.id+" catalyst="+commandedStage(e)/10+" heads="+headsFor(e).length:getEntityInfo(e)).join("\n");
   if(ctx.action==="setdevourphase"&&owners.some(owner=>owner.typeId!=="minecraft:ender_dragon"||owner.getComponent("minecraft:skin_id")?.value!==3))throw new Error("setdevourphase requires an active Devour storm. Destroyer phases cannot be changed with this command; enter Devour first.");
   for(const owner of owners){
     if(request.operation==="set")setPhase(owner,request.form!,request.stage!);
-    else if(owner.typeId==="decayed:commanded_wither")setPhase(owner,"catalyst",nextCommandedStage(owner));
+    else if(isCatalystState(owner))setPhase(owner,"catalyst",nextCommandedStage(owner));
     else{const next=nextDragonStage(owner);if(!next)throw new Error("Storm is already at its final explicit phase.");setPhase(owner,next.form,next.stage)}
   }
   tickHeadController();return "Updated "+owners.length+" storm(s) using Decayed's phase and growth state.";
@@ -56,26 +57,26 @@ const run=(ctx:CommandContext):string=>{
     const form=op||"destroyer";if(!["catalyst","destroyer","devour"].includes(form))throw new Error("Spawn form must be catalyst, destroyer, or devour.");
     if(!origin)throw new Error("Spawn requires a world origin.");
     const location=(ctx.args.location as Vector3|undefined)??origin.location;
-    const entity=form==="catalyst"?origin.dimension.spawnEntity("decayed:commanded_wither",location):origin.dimension.spawnEntity("minecraft:ender_dragon",location,{spawnEvent:"decayed:owned_storm_birth"});
+    const entity=form==="catalyst"?origin.dimension.spawnEntity("minecraft:ender_dragon",location,{spawnEvent:"decayed:catalyst_spawn"}):origin.dimension.spawnEntity("minecraft:ender_dragon",location,{spawnEvent:"decayed:owned_storm_birth"});
     if(form==="catalyst")reconcileCommandedHeads(entity);else if(form==="devour")setDragonStage(entity,"devour","1");
     return "Spawned "+form+" "+entity.id+".";
   }
   if(action==="debug"){if(!(origin?.entity instanceof Player))throw new Error("Debug overlay needs a player.");if(!["on","off"].includes(op))throw new Error("Use debug on or off.");setStormSystemDebug(origin.entity,op==="on");return "Storm debug "+op+"; beam locks="+getBeamLockCount()+"."}
   const owners=choose(ctx);
   if(action==="info")return owners.map(e=>getEntityInfo(e)+" owned heads="+headsFor(e).length).join("\n");
-  if(action==="kill"||action==="despawn"){for(const owner of owners){for(const head of headsFor(owner)){releaseBeamLocksForSource(head);head.remove()}if(owner.typeId==="decayed:commanded_wither")removeCommandedHeads(owner);releaseBeamLocksForSource(owner);owner.remove()}return "Removed "+owners.length+" storm(s) and their bound heads."}
+  if(action==="kill"||action==="despawn"){for(const owner of owners){for(const head of headsFor(owner)){releaseBeamLocksForSource(head);head.remove()}releaseBeamLocksForSource(owner);removeStormOwner(owner)}return "Removed "+owners.length+" storm(s) and their bound heads."}
   if(action==="sethealth"){const amount=boundedNumber(op,1,100000000);for(const owner of owners){const health=owner.getComponent("minecraft:health");if(!health||amount>health.effectiveMax)throw new Error("Health exceeds this storm's maximum.");}for(const owner of owners)owner.getComponent("minecraft:health")!.setCurrentValue(amount)}
-  else if(action==="tp"){if(!origin)throw new Error("Teleport needs a world origin.");const location=(ctx.args.location as Vector3|undefined)??origin.location;for(const owner of owners){owner.teleport(location,{dimension:origin.dimension});if(owner.typeId==="decayed:commanded_wither")reconcileCommandedHeads(owner)}tickHeadController()}
+  else if(action==="tp"){if(!origin)throw new Error("Teleport needs a world origin.");const location=(ctx.args.location as Vector3|undefined)??origin.location;for(const owner of owners){owner.teleport(location,{dimension:origin.dimension});if(isCatalystState(owner))reconcileCommandedHeads(owner)}tickHeadController()}
   else if(action==="target"){if(!["set","clear"].includes(op))throw new Error("Use target set or clear.");const target=normalizeMany(ctx.args.player)[0]??origin?.entity;if(op==="set"&&!(target instanceof Player))throw new Error("Choose a player target.");for(const owner of owners){owner.setDynamicProperty("decayed:follow_target",op==="clear"?undefined:target!.id);for(const head of headsFor(owner))setHeadTarget(head,op==="clear"?undefined:target)}}
-  else if(action==="head"){if(!["repair","idle","auto","attack","tracking"].includes(op))throw new Error("Use head repair, idle, auto, attack, or tracking.");for(const owner of owners){if(owner.typeId==="decayed:commanded_wither")reconcileCommandedHeads(owner);if(op!=="repair")for(const head of headsFor(owner))setHeadMode(head,op as "idle"|"auto"|"attack"|"tracking")}tickHeadController()}
+  else if(action==="head"){if(!["repair","idle","auto","attack","tracking"].includes(op))throw new Error("Use head repair, idle, auto, attack, or tracking.");for(const owner of owners){if(isCatalystState(owner))reconcileCommandedHeads(owner);else ensureStormBodyHeads(owner);if(op!=="repair")for(const head of headsFor(owner))setHeadMode(head,op as "idle"|"auto"|"attack"|"tracking")}tickHeadController()}
   else if(action==="beam"){if(!["on","off","auto"].includes(op))throw new Error("Use beam on, off, or auto.");for(const owner of owners)for(const head of headsFor(owner)){setBeamForceMode(head,op as "on"|"off"|"auto");if(op==="off")releaseBeamLocksForSource(head)}}
-  else if(action==="vortex"){const level=boundedNumber(op,0,5,true);if(owners.some(e=>e.typeId!=="minecraft:ender_dragon"))throw new Error("Vortex levels require main storm bodies.");for(const owner of owners)owner.triggerEvent("devour:debris_vortex_level"+level)}
+  else if(action==="vortex"){const level=boundedNumber(op,0,5,true);if(owners.some(e=>(e.typeId!=="minecraft:ender_dragon"||isCatalystState(e))))throw new Error("Vortex levels require main storm bodies.");for(const owner of owners)owner.triggerEvent("devour:debris_vortex_level"+level)}
   else if(action==="growth"||action==="setproceduralgrowth"){
     let mode=op,amountValue=value;if(action==="setproceduralgrowth"){const m=/^(add|remove)procedural(\d+)$/.exec(op);if(!m)throw new Error("Use addprocedural100 or removeprocedural100, or growth add <amount>.");mode=m[1];amountValue=m[2]}
     if(!["add","remove","set"].includes(mode))throw new Error("Use growth add, remove, or set.");const amount=boundedNumber(amountValue,0,1000000,true);
-    if(owners.some(e=>e.typeId!=="minecraft:ender_dragon"))throw new Error("Procedural growth requires main storm bodies.");
+    if(owners.some(e=>(e.typeId!=="minecraft:ender_dragon"||isCatalystState(e))))throw new Error("Procedural growth requires main storm bodies.");
     for(const owner of owners){if(mode==="add")addProceduralGrowth(owner,amount,true);else{const next=mode==="set"?amount:Math.max(0,sbGet(owner,"ws_pp")-amount);if(next===0)resetProceduralGrowth(owner);else setProceduralGrowth(owner,next,true)}}
-  }else if(["proceduralactivate","proceduralresume","proceduralpause"].includes(action)){if(owners.some(e=>e.typeId!=="minecraft:ender_dragon"))throw new Error("Procedural evolution requires main storm bodies.");for(const owner of owners)owner.triggerEvent(action==="proceduralpause"?"decayed:procedural_evolve_off":"decayed:procedural_evolve_on")}
+  }else if(["proceduralactivate","proceduralresume","proceduralpause"].includes(action)){if(owners.some(e=>(e.typeId!=="minecraft:ender_dragon"||isCatalystState(e))))throw new Error("Procedural evolution requires main storm bodies.");for(const owner of owners)owner.triggerEvent(action==="proceduralpause"?"decayed:procedural_evolve_off":"decayed:procedural_evolve_on")}
   else throw new Error(help);
   return "Applied "+action+" to "+owners.length+" storm(s).";
 };

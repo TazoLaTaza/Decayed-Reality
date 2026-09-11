@@ -1,3 +1,4 @@
+import { isCatalystState,isStormSegment,isActiveStormBody } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity } from "@minecraft/server";
 
@@ -50,31 +51,9 @@ const propertyString=(entity:Entity,id:string):string=>{
  * The old movement code only trusted s_l/s_r; those tags are not guaranteed during every
  * severed transition, while variants 14/15 and decayed:storm_phases are authoritative.
  */
-export const isSeveredStormBody=(entity:Entity|null|undefined):boolean=>{
-  if (!valid(entity) || entity.typeId !== "minecraft:ender_dragon") return false;
-  if (hasTag(entity, "s_l") || hasTag(entity, "s_r")) return true;
-  const variant = componentNumber(entity, "minecraft:variant");
-  if (variant === 14 || variant === 15) return true;
-  if(!entity.getComponent("minecraft:type_family")?.hasTypeFamily("main_wither_storm"))return false;
-  const phase = propertyString(entity, "decayed:storm_phases");
-  return phase === "severed_left" || phase === "severed_right";
-};
+export const isSeveredStormBody=(entity:Entity|null|undefined):boolean=>isStormSegment(entity);
 
-export const isMainStormBody=(entity:Entity|null|undefined):boolean=>{
-  if (!valid(entity) || entity.typeId !== "minecraft:ender_dragon") return false;
-  if (isSeveredStormBody(entity)) return false;
-  try {
-    const fam = entity.getComponent("minecraft:type_family");
-    if (!fam?.hasTypeFamily?.("main_wither_storm")) return false;
-  } catch(error){reportCaughtError("systems/stormMotionOwnership","const fam = entity.getComponent(\"minecraft:type_family\"); if (!fam?.hasTypeFamily?.(\"main_wither_storm\")) return false; at source line 64",error);
-    return false;
-  }
-  try {
-    const skin = entity.getComponent("minecraft:skin_id")?.value ?? 0;
-    if (Number(skin) === 2) return false;
-  } catch(error){reportCaughtError("systems/stormMotionOwnership","const skin = entity.getComponent(\"minecraft:skin_id\")?.value ?? 0; if (Number(skin) === 2) return false; at source line 70",error);}
-  return true;
-};
+export const isMainStormBody=(entity:Entity|null|undefined):boolean=>isActiveStormBody(entity)&&!isStormSegment(entity);
 
 /** Only awakened severed bodies participate in active movement; play-dead pieces stay still. */
 export const isSideStormBody=(entity:Entity|null|undefined):boolean=>{
@@ -86,7 +65,7 @@ export const isSideStormBody=(entity:Entity|null|undefined):boolean=>{
   return skin === 3 && (variant === 14 || variant === 15) && (phase === "severed_left" || phase === "severed_right");
 };
 
-export const isCommandedWitherBody=(entity:Entity|null|undefined):boolean=>valid(entity)&&entity.typeId==="decayed:commanded_wither";
+export const isCommandedWitherBody=(entity:Entity|null|undefined):boolean=>isCatalystState(entity);
 
 /**
  * Dedicated movement systems beat generic flight in the same tick. If a lower-priority owner

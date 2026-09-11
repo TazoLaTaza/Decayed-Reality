@@ -1,4 +1,6 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { isCatalystState } from "../core/stormIdentity.js";
+
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -184,7 +186,7 @@ const CC = () => {
 const dashVal=t=>t==="forward"?"front":t==="left"?"left":t==="right"?"right":"none";
 const dashEvt=v=>v==="front"?"decayed:storm_dash_front":v==="left"?"decayed:storm_dash_left":v==="right"?"decayed:storm_dash_right":"decayed:storm_dash_none";
 const dashAnim=t=>t==="forward"?"animation.wither_admin.glide_forward":t==="left"?"animation.wither_admin.glide_left":t==="right"?"animation.wither_admin.glide_right":"";
-const setDash=(w,prop,v)=>{if(w?.isValid&&w.typeId==="decayed:commanded_wither"&&w.getProperty("decayed:dash")!==undefined&&w.getProperty("decayed:dash")!==v)w.setProperty("decayed:dash",v)};
+const setDash=(w,prop,v)=>{if(w?.isValid&&isCatalystState(w)&&w.getProperty("decayed:dash")!==undefined&&w.getProperty("decayed:dash")!==v)w.setProperty("decayed:dash",v)};
 const hasComp=(w,comp)=>{try{return !!w.getComponent(comp);}catch(error){reportCaughtError("systems/WitherCombat","return !!w.getComponent(comp); at source line 212",error);return false;}};
 const playDashAnim=(w,type)=>{if(!w?.isValid)return;const anim=dashAnim(type);if(!anim)return;const cmd=`playanimation @s ${anim}`;try{w.runCommand(cmd)}catch(error){reportCaughtError("systems/WitherCombat","play dash animation",error)}};
 
@@ -196,7 +198,7 @@ function pickDashType(w,c){
 
   let best=null,bestD=1e18;
   try{
-    for(const e of w.dimension.getEntities({location:w.location,maxDistance:c.dash.senseRadius,closest:32,excludeTypes:["decayed:commanded_wither"]})){
+    for(const e of w.dimension.getEntities({location:w.location,maxDistance:c.dash.senseRadius,closest:32,excludeFamilies:["wither_storm"]})){
       if(!e?.isValid) continue;
       const isP=e.typeId==="minecraft:player";
       if(!isP){
@@ -205,7 +207,7 @@ function pickDashType(w,c){
       const dd=d2(e.location,w.location);
       if(dd<bestD){bestD=dd;best=e;}
     }
-  }catch(error){reportCaughtError("systems/WitherCombat","for(const e of w.dimension.getEntities({location:w.location,maxDistance:c.dash.senseRadius,excludeTypes:[\"decayed:commanded_wither\"]})){ if( at source line 232",error);}
+  }catch(error){reportCaughtError("systems/WitherCombat","query eligible dash targets",error);}
 
   if(!best) return null;
 
@@ -322,19 +324,19 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
   const c=CC(); if(!c.enabled) return;
   const s=ev.sourceEntity; if(!s?.isValid) return;
 
-  if(ev.id==="decayed:wither_has_target" && s.typeId==="decayed:commanded_wither"){
+  if(ev.id==="decayed:wither_has_target" && isCatalystState(s)){
     active.add(s.id);
     if(!nextDash.has(s.id)) scheduleNext(s,c,s.getDynamicProperty("q_last_action")??0);
     return;
   }
-  if(ev.id==="decayed:wither_lost_target" && s.typeId==="decayed:commanded_wither"){
+  if(ev.id==="decayed:wither_lost_target" && isCatalystState(s)){
     active.delete(s.id);
     dashState.delete(s.id);
     setDash(s,c.dash.propName,"none");
     nextDash.set(s.id,system.currentTick+60);
     return;
   }
-  if(ev.id==="decayed:debug_dash" && s.typeId==="decayed:commanded_wither"){
+  if(ev.id==="decayed:debug_dash" && isCatalystState(s)){
     if(c.dash.enabled) startDash(s,(pickDashType(s,c)?.type)||"forward",c,true);
     return;
   }
@@ -355,7 +357,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   // update active dashes
   for(const [id,st] of dashState){
     const w=st.w;
-    if(!w?.isValid||(w.getComponent("minecraft:health")?.currentValue??0)<=0){ dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
+    if(!isCatalystState(w)||(w.getComponent("minecraft:health")?.currentValue??0)<=0){ dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
     if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
   const t=(now-st.st)/st.dur;
@@ -383,7 +385,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   // trigger new dashes
   const arr=cache.commandedWithers||[];
   for(const w of arr){
-    if(!w?.isValid) continue;
+    if(!isCatalystState(w)) continue;
     const id=w.id;
     if(dashState.has(id)) continue;
     const ai=w.getDynamicProperty("q_last_action")??0; // StormAI system

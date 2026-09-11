@@ -14,7 +14,6 @@ export const EXCLUDED_TYPES=new Set<string>([
   "minecraft:armor_stand",
   "decayed:falling_block",
   "decayed:storm_head",
-  "decayed:commanded_wither",
   "decayed:skybox",
   "misc:dark_sky",
   "misc:sky",
@@ -59,7 +58,6 @@ export const isBeamSource=(e:Entity):boolean=>{
     return true;
   }
 
-  if(e.typeId==="decayed:commanded_wither")return false;
 
   return false;
 };

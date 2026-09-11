@@ -1,3 +1,5 @@
+import { isCatalystState,isStormBodyDragon,isActiveStormBody } from "../core/stormIdentity.js";
+import { commandedHeadOwner,stormHeadOwner } from "../storm_head/commandedHeads.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -403,7 +405,7 @@ class StormAIController{
 
   canExplode=(entity:Entity):boolean=>{
     if(this.isPlayDead(entity))return false;
-    if(entity.typeId==="decayed:commanded_wither"){
+    if(isCatalystState(entity)){
       try{if((entity.getComponent("minecraft:mark_variant")?.value??0)<=15)return false}catch(error){reportCaughtError("systems/stormAI","if((entity.getComponent(\"minecraft:mark_variant\")?.value??0)<=15)return false at source line 405",error);return false}
     }
     return true;
@@ -433,7 +435,7 @@ world.afterEvents.entityHurt.subscribe(event=>{
     let storm:Entity|null=null;
 
     if(isHead){
-      storm=nearestMainStorm(hurt)??(cache.commandedWithers??[]).find(entity=>entity?.isValid&&entity.dimension.id===hurt.dimension.id)??null;
+      storm=commandedHeadOwner(hurt)??stormHeadOwner(hurt)??nearestMainStorm(hurt);
       if(!storm||StormAI.isPlayDead(storm))return;
       const frustration=Math.min(50,dynNumber(storm,"storm_frustration",0)+5);
       storm.setDynamicProperty("storm_frustration",frustration);
@@ -446,7 +448,7 @@ world.afterEvents.entityHurt.subscribe(event=>{
       return;
     }
 
-    if(hurt.typeId==="decayed:wither_storm"||(hurt.typeId==="minecraft:ender_dragon"&&!StormAI.isPlayDead(hurt))||(hurt.typeId==="decayed:commanded_wither"&&entityHasSheared(hurt)))storm=hurt;
+    if(hurt.typeId==="decayed:wither_storm"||isActiveStormBody(hurt)||(isCatalystState(hurt)&&entityHasSheared(hurt)))storm=hurt;
     if(storm)storm.setDynamicProperty("last_hit_tick",system.currentTick);
   }catch(error){reportCaughtError("systems/stormAI","const hurt=event.hurtEntity; if(!hurt?.isValid)return; const isHead=hurt.typeId===\"decayed:storm_head\"||(hurt.typeId===\"minecraft:ender_drag at source line 449",error);}
 });
@@ -458,7 +460,7 @@ world.afterEvents.entityHitEntity.subscribe(event=>{
     if(!attacker?.isValid||victim?.typeId!=="minecraft:player")return;
     try{const projectile=attacker.getComponent("minecraft:projectile");if(projectile?.owner)attacker=projectile.owner}catch(error){reportCaughtError("systems/stormAI","const projectile=attacker.getComponent(\"minecraft:projectile\");if(projectile?.owner)attacker=projectile.owner at source line 457",error);}
     if(!attacker?.isValid||StormAI.isPlayDead(attacker))return;
-    const isStorm=attacker.typeId==="decayed:wither_storm"||attacker.typeId==="minecraft:ender_dragon"||(attacker.typeId==="decayed:commanded_wither"&&entityHasSheared(attacker));
+    const isStorm=attacker.typeId==="decayed:wither_storm"||isActiveStormBody(attacker)||(isCatalystState(attacker)&&entityHasSheared(attacker));
     if(isStorm)attacker.setDynamicProperty("temp_damage_dealt",dynNumber(attacker,"temp_damage_dealt",0)+1);
   }catch(error){reportCaughtError("systems/stormAI","let attacker=event.damagingEntity; const victim=event.hitEntity; if(!attacker?.isValid||victim?.typeId!==\"minecraft:player\")return; try{cons at source line 461",error);}
 });
@@ -470,7 +472,7 @@ scheduleInterval("systems/stormAI","gameplay",()=>{
   const config=StormAI._refreshCfg();
   if(!config.enabled||!config.aura.enabled||system.currentTick%config.aura.tickInterval!==0)return;
   for(const wither of cache.commandedWithers??[]){
-    if(!wither?.isValid)continue;
+    if(!wither?.isValid||!isCatalystState(wither))continue;
     try{if(config.aura.variantDisable>=0&&(wither.getComponent("minecraft:variant")?.value??0)===config.aura.variantDisable)continue}catch(error){reportCaughtError("systems/stormAI","if(config.aura.variantDisable>=0&&(wither.getComponent(\"minecraft:variant\")?.value??0)===config.aura.variantDisable)continue at source line 472",error);}
     let radius=config.aura.baseRadius;
     try{const mark=wither.getComponent("minecraft:mark_variant")?.value??0;if(mark>config.aura.markStart)radius*=1+(mark-config.aura.markStart)*config.aura.markScale}catch(error){reportCaughtError("systems/stormAI","const mark=wither.getComponent(\"minecraft:mark_variant\")?.value??0;if(mark>config.aura.markStart)radius*=1+(mark-config.aura.markStart)*conf at source line 474",error);}
@@ -486,25 +488,13 @@ scheduleInterval("systems/stormAI","gameplay",()=>{
 // -----------------------------------------------------------------------------
 // SCRIPTED COMMANDED-WITHER SIDE GLIDES
 // -----------------------------------------------------------------------------
-const beginSideGlide=(dimension:Dimension,side:"lefty"|"righty"):void=>{
+const beginSideGlide=(wither:Entity,side:"lefty"|"righty"):void=>{
+  if(!isCatalystState(wither))return;
   const animation=side==="lefty"?"animation.commanded.glide_left":"animation.commanded.glide_right";
-  runCommandSafe(dimension,"execute as @e[type=decayed:commanded_wither,c=1] at @s run tag @p add target");
-  runCommandSafe(dimension,`tag @e[type=decayed:commanded_wither,c=1] add ${side}`);
-  runCommandSafe(dimension,`playanimation @e[type=decayed:commanded_wither,c=1] ${animation}`);
-
-  const wither=(cache.commandedWithers??[]).find(entity=>entity?.isValid&&entity.dimension.id===dimension.id);
-  if(wither)try{dimension.playSound("block.cluster_consume",wither.location,{volume:1,pitch:0.9})}catch(error){reportCaughtError("systems/stormAI","dimension.playSound(\"block.cluster_consume\",wither.location,{volume:1,pitch:0.9}) at source line 494",error);}
-  else runCommandSafe(dimension,"execute as @e[type=decayed:commanded_wither,c=1] at @s run playsound block.cluster_consume @a[r=25]");
-
-  deferTimeout("systems/stormAI","gameplay",()=>{
-    runCommandSafe(dimension,`tag @e[tag=${side}] remove ${side}`);
-    runCommandSafe(dimension,"tag @e[tag=target] remove target");
-  },26);
+  wither.addTag(side);
+  try{wither.runCommand(`playanimation @s ${animation}`);wither.dimension.playSound("block.cluster_consume",wither.location,{volume:1,pitch:0.9})}catch(error){reportCaughtError("systems/stormAI","start Catalyst side glide",error)}
+  deferTimeout("systems/stormAI","gameplay",()=>{if(wither.isValid)wither.removeTag(side)},26);
 };
-
 system.afterEvents.scriptEventReceive.subscribe(event=>{
-  if(event.id!=="decayed:lefty"&&event.id!=="decayed:righty")return;
-  const dimension=event.sourceEntity?.dimension??getOverworld();
-  if(!dimension)return;
-  beginSideGlide(dimension,event.id==="decayed:lefty"?"lefty":"righty");
+  if((event.id==="decayed:lefty"||event.id==="decayed:righty")&&event.sourceEntity?.isValid)beginSideGlide(event.sourceEntity,event.id==="decayed:lefty"?"lefty":"righty");
 });

@@ -1,3 +1,4 @@
+import { isStormBodyDragon } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, GameMode, Player } from "@minecraft/server";
 import type { Block, CustomCommandOrigin, CustomCommandParameter, CustomCommandResult, Dimension, Entity, Vector3 } from "@minecraft/server";
@@ -59,12 +60,12 @@ export function hasFamily(entity:Entity|null|undefined,family:string):boolean {
 }
 
 export function isMainStorm(e:Entity|null|undefined):e is Entity {
-  return !!e?.isValid && e.typeId === "minecraft:ender_dragon" && hasFamily(e, "main_wither_storm");
+  return isStormBodyDragon(e);
 }
 
 export function isStorm(e:Entity|null|undefined):e is Entity {
   if (!e?.isValid) return false;
-  if (e.typeId === "decayed:commanded_wither" || e.typeId === "decayed:wither_storm" || e.typeId === "decayed:storm_head") return true;
+  if (e.typeId === "decayed:wither_storm" || e.typeId === "decayed:storm_head") return true;
   return e.typeId === "minecraft:ender_dragon" && (hasFamily(e, "main_wither_storm") || hasFamily(e, "wither_storm"));
 }
 
@@ -86,7 +87,7 @@ export function getStorms(dim:Dimension|null=null):Entity[] {
         out.push(e);
       }
     } catch(error){reportCaughtError("systems/commandHelpers","for (const e of d.getEntities({ type: \"minecraft:ender_dragon\" })) { if (!isStorm(e) || seen.has(e.id)) continue; seen.add(e.id); out.push(e at source line 84",error);}
-    for (const type of ["decayed:commanded_wither", "decayed:wither_storm", "decayed:storm_head"]) {
+    for (const type of ["decayed:wither_storm", "decayed:storm_head"]) {
       try {
         for (const e of d.getEntities({ type })) {
           if (!isStorm(e) || seen.has(e.id)) continue;

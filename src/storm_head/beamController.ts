@@ -1,3 +1,4 @@
+import { isCatalystState } from "../core/stormIdentity.js";
 import { beamIntersectsBounds } from "./beamShape.js";
 import { STORM_HEAD_OWNER,stormHeadOwner,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
 import { feedAbsorbedEntity } from "./absorption.js";
@@ -22,7 +23,7 @@ const hideBeamOverlay=(player:Player,elapsed:number):void=>{try{player.onScreenD
 const sourceSlices=new Map<string,number>();
 let sourceScanCursor=0,clusterLockCursor=0,entityLockCursor=0,playerCursor=0;
 const ACQUISITION_CANDIDATE_LIMIT=64,CLUSTER_BEAM_LOCKS_PER_TICK=96,ORBIT_COS=Math.cos(0.22),ORBIT_SIN=Math.sin(0.22);
-const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:commanded_wither","decayed:wither_storm","decayed:primed_formidibomb","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
+const ACQUISITION_EXCLUDED_TYPES=["minecraft:wither","minecraft:falling_block","minecraft:armor_stand","minecraft:ender_dragon","decayed:storm_head","decayed:wither_storm","decayed:primed_formidibomb","decayed:skybox","misc:dark_sky","misc:sky","misc:sky_ambient","decayed:firework_bundle","misc:beam","misc:crystal","misc:raycast"];
 
 export const beamRadiusAt=(source:BeamSourceData,t:number):number=>{
   const length=Math.max(.001,source.length),d=clamp(t,0,length);return source.radius+(source.endRadius-source.radius)*(d/length);
@@ -137,7 +138,7 @@ const orbitBasis=(direction:Vector3,state:BeamLock):{u:Vector3;v:Vector3}=>{
   state.orbitBasisU=u;return{u,v:normalize(cross(direction,u))};
 };
 const bodyForBeam=(source:Entity):Entity|undefined=>{
-  if(source.typeId==="decayed:commanded_wither")return valid(source)?source:undefined;
+  if(isCatalystState(source))return valid(source)?source:undefined;
   if(isCommandedHead(source))return commandedHeadOwner(source);
   if(typeof source.getDynamicProperty(STORM_HEAD_OWNER)==="string")return stormHeadOwner(source);
   const stormId=headBindings.get(source.id)??headStates.get(source.id)?.stormId,linked=stormId?cache.stormDragonDataById?.get(stormId)?.entity:undefined;

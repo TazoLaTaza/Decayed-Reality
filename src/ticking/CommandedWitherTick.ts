@@ -1,3 +1,5 @@
+import "./legacyCatalyst.js";
+import { isCatalystState } from "../core/stormIdentity.js";
 import { registerStormFeeder } from "../storm_head/absorption.js";
 import { world } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -8,7 +10,7 @@ import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData.
 import { StormAI } from "../systems/stormAI.js";
 import { getClusterPullOwner } from "../clusters/clusterData.js";
 import { COMMANDED_CLUSTER_ABSORPTION } from "../clusters/clusterConfig.js";
-import { reconcileCommandedHeads,removeCommandedHeads } from "../storm_head/commandedHeads.js";
+import { reconcileCommandedHeads,removeCommandedHeads,ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
 import { moveCommandedWither,clearCommandedMotion,pruneCommandedMotion } from "./commandedMovement.js";
 import { sbGet, sbSet } from "../core/world.js";
 import { registerTickTask, runtimeLog } from "./TickBus.js";
@@ -73,7 +75,7 @@ const correctOneBehind=(wither:Entity):void=>{
   const difference=stageIndexFromEvent(expected)-stageIndexFromVariant(markVariant(wither),points);
   if(difference<=0||difference>1){mismatch.delete(wither.id);return}
   const count=(mismatch.get(wither.id)??0)+1;
-  if(count>=2){fireEvent(wither,expected);mismatch.delete(wither.id)}else mismatch.set(wither.id,count);
+  if(count>=2){if(expected===DESTROYER_EVENT)transformCommandedWither(wither);else fireEvent(wither,expected);mismatch.delete(wither.id)}else mismatch.set(wither.id,count);
 };
 
 const queueFromPoints=(wither:Entity):void=>{
@@ -84,6 +86,7 @@ const queueFromPoints=(wither:Entity):void=>{
 };
 
 export const feedCommandedWither=(wither:Entity,points=1):void=>{
+  if(!isCatalystState(wither))return;
   const amount=Math.max(1,Math.floor(points)),previous=sbGet(wither,O_PTS),next=previous+amount;
   sbSet(wither,O_PTS,next);
   queueFromPoints(wither);
@@ -170,9 +173,9 @@ export const startCommandedWitherTick=():void=>{
   unregister=registerTickTask({id:"commanded-wither",scope:"CommandedTick",lane:"critical",priority:90,interval:()=>getTickingConfig().commandedInterval,run:()=>{
     const active=new Set<string>();
     for(const wither of cache.commandedWithers??[]){
-      if(!valid(wither))continue;
+      if(!valid(wither)||!isCatalystState(wither))continue;
       active.add(wither.id);
-      syncFromVariant(wither);correctOneBehind(wither);
+      syncFromVariant(wither);correctOneBehind(wither);if(!isCatalystState(wither))continue;
       if(getTickingConfig().stormAIEnabled)try{StormAI.update(wither)}catch(error){runtimeLog("CommandedTick","warn","StormAI update failed",{storm:wither.id,error:String(error)})}
       const value=markOnly(wither);if(value>38)targetCache.delete(wither.id);else if(value>1)moveV1(wither);
       absorbClusters(wither);queueFromPoints(wither);pumpStage(wither);reconcileCommandedHeads(wither);
@@ -183,20 +186,24 @@ export const startCommandedWitherTick=():void=>{
 export const stopCommandedWitherTick=():void=>{unregister?.();unregister=undefined};
 
 export const setCommandedStage=(wither:Entity,stage:string):void=>{
+  if(!isCatalystState(wither))throw new Error("Expected a Catalyst storm host.");
   const id=stage==="0"||stage==="0.0"?"decayed:stage0":"decayed:stage"+stage,entry=STAGES.find(([,event])=>event===id);
   if(id!=="decayed:stage0"&&!entry)throw new Error("Catalyst stage must be 0 through 3.9, or an existing 1.0_covered1..4 stage.");
   wither.triggerEvent("decayed:admin_catalyst_reset");wither.triggerEvent(id);const points=entry?.[0]??0;sbSet(wither,O_SG,points);sbSet(wither,O_PTS,points);sbSet(wither,O_SV,markVariant(wither));stageQueues.delete(wither.id);mismatch.delete(wither.id);targetCache.delete(wither.id);clearCommandedMotion(wither.id);reconcileCommandedHeads(wither,stageIndexFromEvent(id));
 };
 
 export const transformCommandedWither=(wither:Entity):Entity=>{
-  const body=wither.dimension.spawnEntity("minecraft:ender_dragon",wither.location,{spawnEvent:"decayed:owned_storm_birth"});
-  body.setRotation(wither.getRotation());body.setDynamicProperty("decayed:previous_commanded",wither.id);
-  removeCommandedHeads(wither);stageQueues.delete(wither.id);targetCache.delete(wither.id);mismatch.delete(wither.id);clearCommandedMotion(wither.id);
-  wither.remove();return body;
+  if(!isCatalystState(wither))throw new Error("Expected a Catalyst storm host.");
+  wither.triggerEvent("decayed:catalyst_to_destroyer");
+  removeCommandedHeads(wither);stageQueues.delete(wither.id);targetCache.delete(wither.id);mismatch.delete(wither.id);clusterCursors.delete(wither.id);clearCommandedMotion(wither.id);
+  for(const tag of ["command_block_exposed","command_block_covered","lefty","righty"])if(wither.hasTag(tag))wither.removeTag(tag);
+  ensureStormBodyHeads(wither);return wither;
 };
 export const nextCommandedStage=(wither:Entity):string=>{
   const current=markVariant(wither),event=eventFromVariant(current),index=event?STAGES.findIndex(([,id])=>id===event):-1;
   return STAGES[index+1]?.[1]===DESTROYER_EVENT?"4.0":STAGES[index+1]?.[1].replace("decayed:stage","")??"4.0";
 };
 
-registerStormFeeder("decayed:commanded_wither",feedCommandedWither);
+registerStormFeeder("catalyst",feedCommandedWither);
+
+system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity})=>{if(id==="decayed:catalyst_destroyer"&&sourceEntity?.isValid&&isCatalystState(sourceEntity))transformCommandedWither(sourceEntity)});

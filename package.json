@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "watch": "esbuild src/main.ts --bundle --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --watch",
     "test:storm-behavior": "node --experimental-strip-types scripts/storm-behavior-regression-tests.ts",
+    "test:catalyst": "node --experimental-strip-types scripts/catalyst-migration-tests.ts",
     "test:stabilization": "node --experimental-strip-types scripts/storm-stabilization-tests.ts"
   },
   "keywords": [],

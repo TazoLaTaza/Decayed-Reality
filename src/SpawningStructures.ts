@@ -103,7 +103,7 @@ function tryBuildStormAtCore(coreBlock:Block,player:Player):boolean {
     );
   } catch(error){reportCaughtError("SpawningStructures","player.runCommand( \"execute as @e[type=player,r=60] run music play music.commanded_born_theme 1 1\" ); at source line 102",error);}
   try {
-    entity = dim.spawnEntity("decayed:commanded_wither", spawnLoc);
+    entity = dim.spawnEntity("minecraft:ender_dragon", spawnLoc, {spawnEvent:"decayed:catalyst_spawn"});
   } catch (e) {
     reportCaughtError("SpawningStructures","spawn commanded wither",e,{level:"error"});
     return false;

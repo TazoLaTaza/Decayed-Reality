@@ -54,13 +54,13 @@ export const SPAWN_CONFIG={
   scheduledPerTick:3,
   pickAttempts:30,
   verticalScan:82,
-  jobTickInterval:2,
+  jobTickInterval:4,
   shapeCandidateLimit:72,
   shapeProbeRadius:4,
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
   body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:3,maxMembers:22},
-  beam:{radius:7,minMembers:2,maxMembers:8}
+  beam:{radius:12,minMembers:2,maxMembers:8}
 } as const;
 
 export const COMMANDED_CLUSTER_RADII=[

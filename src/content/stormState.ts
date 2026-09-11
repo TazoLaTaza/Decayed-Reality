@@ -1,11 +1,13 @@
+import { isCatalystState,isStormBodyDragon } from "../core/stormIdentity.js";
 import type { Entity } from "@minecraft/server";
 import { sbGet } from "../core/world.js";
 export const stormState=(entity:Entity):string=>{
-  if(entity.typeId==="decayed:commanded_wither"){
+  if(isCatalystState(entity)){
     const mark=entity.getComponent("minecraft:mark_variant")?.value??0;
     const stage=mark>=101&&mark<=104?"1.0":mark>=0&&mark<=39?(mark/10).toFixed(1):"transition";
     return "Commanded Wither | Stage "+stage;
   }
+  if(!isStormBodyDragon(entity))return "Not a storm body";
   const cycle=String(entity.getProperty("decayed:storm_cycles")??"unknown");
   const phase=String(entity.getProperty("decayed:storm_phases")??"unknown");
   const variant=entity.getComponent("minecraft:variant")?.value??0;

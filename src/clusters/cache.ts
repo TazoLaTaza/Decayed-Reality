@@ -1,3 +1,4 @@
+import { isCatalystState,isStormHostDragon } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -79,11 +80,11 @@ const resolveStormGroup=(skinId:number,variant:number):StormGroup|null=>{
 /** Classifies each dragon once so consumers never reread skin, variant, or family components. */
 const classifyDragon=(entity:Entity):StormDragonData=>{
   const skinId=componentValue(entity,"minecraft:skin_id"),variant=componentValue(entity,"minecraft:variant");
-  const isMainStorm=hasFamily(entity,"main_wither_storm");
+  const isMainStorm=isStormHostDragon(entity)&&!isCatalystState(entity);
   const isHead=skinId===10&&(isMainStorm||hasFamily(entity,"wither_storm_head"));
   let sideBody=false;
   try{sideBody=entity.hasTag("s_l")||entity.hasTag("s_r")}catch(error){reportCaughtError("clusters/cache","sideBody=entity.hasTag(\"s_l\")||entity.hasTag(\"s_r\") at source line 83",error);}
-  const isAuraSource=!isHead&&!IGNORED_AURA_VARIANTS.has(variant)&&(sideBody||skinId===1||skinId===3||isMainStorm);
+  const isAuraSource=!isHead&&!IGNORED_AURA_VARIANTS.has(variant)&&isMainStorm;
   return{entity,skinId,variant,group:resolveStormGroup(skinId,variant),isMainStorm,isHead,isAuraSource};
 };
 
@@ -91,7 +92,7 @@ const classifyDragon=(entity:Entity):StormDragonData=>{
 const refreshCore=():void=>{
   const dimensions=refreshDimensionsAndPlayers();
   cache.dragons=query(dimensions,{type:"minecraft:ender_dragon"});
-  cache.commandedWithers=query(dimensions,{type:"decayed:commanded_wither"});
+  cache.commandedWithers=cache.dragons.filter(isCatalystState);
   cache.primedFormidibombs=query(dimensions,{type:"decayed:primed_formidibomb"});
   cache.stormHeads=query(dimensions,{type:"decayed:storm_head"});
   cache.s_r2=query(dimensions,{tags:["s_r2"]});

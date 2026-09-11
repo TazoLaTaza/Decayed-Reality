@@ -1,3 +1,4 @@
+import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -326,7 +327,7 @@ const avoidTerrain = (
 
 const slowFactor = (entity: Entity): number =>
   hasTag(entity, "no_suck_slow") ? 0.28 : 1;
-const eventHorizonFor=(source:SourceData,config:ReturnType<typeof getClusterPullConfig>):number=>source.entity.typeId==="decayed:commanded_wither"?COMMANDED_CLUSTER_ABSORPTION.eventHorizon:config.eventHorizon;
+const eventHorizonFor=(source:SourceData,config:ReturnType<typeof getClusterPullConfig>):number=>isCatalystState(source.entity)?COMMANDED_CLUSTER_ABSORPTION.eventHorizon:config.eventHorizon;
 
 /** Converts a target vertical speed into bounded acceleration to prevent Y spikes. */
 const verticalControl = (

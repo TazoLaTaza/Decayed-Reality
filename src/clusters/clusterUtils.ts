@@ -1,3 +1,4 @@
+import { isCatalystState,isActiveStormBody } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Entity, Vector3 } from "@minecraft/server";
 
@@ -15,7 +16,7 @@ export const getComponentValue=(entity:Entity,id:string,fallback=0):number=>{if(
 }catch(error){reportCaughtError("clusters/clusterUtils","const value=(entity as unknown as {getComponent:(componentId:string)=>{value?:number}|undefined}).getComponent(id)?.value; return typeof val at source line 14",error);return fallback}};
 
 const health=(entity:Entity):number=>{try{return entity.getComponent("minecraft:health")?.currentValue??0}catch(error){reportCaughtError("clusters/clusterUtils","return entity.getComponent(\"minecraft:health\")?.currentValue??0 at source line 16",error);return 0}};
-const livingMainStormDragon=(entity:Entity|undefined|null):entity is Entity=>!!entity&&validEntity(entity)&&entity.typeId==="minecraft:ender_dragon"&&health(entity)>0&&hasFamily(entity,"main_wither_storm");
+const livingMainStormDragon=(entity:Entity|undefined|null):entity is Entity=>!!entity&&validEntity(entity)&&isActiveStormBody(entity)&&health(entity)>0;
 
 /** True only for the actual active Wither Storm body. Skin 2 is Play Dead and never generates body terrain clusters. */
 export const isBodyClusterStorm=(entity:Entity|undefined|null):boolean=>{
@@ -33,7 +34,7 @@ export const isActiveMainStorm=(entity:Entity|undefined|null):boolean=>{
 export const normalizeCommandedStage=(mark:number):number=>mark>=101&&mark<=104?10:mark;
 
 export const isPassiveCommandedStorm=(entity:Entity|undefined|null):boolean=>{
-  if(!validEntity(entity)||entity.typeId!=="decayed:commanded_wither"||health(entity)<=1)return false;
+  if(!validEntity(entity)||!isCatalystState(entity)||health(entity)<=1)return false;
   try{if(entity.hasComponent("minecraft:explode"))return false}catch(error){reportCaughtError("clusters/clusterUtils","if(entity.hasComponent(\"minecraft:explode\"))return false at source line 36",error);}
   const stage=normalizeCommandedStage(getComponentValue(entity,"minecraft:mark_variant")),aggressive=getComponentValue(entity,"minecraft:variant",-1)===1;
   return stage>=0&&stage<40&&(aggressive||stage>=7);

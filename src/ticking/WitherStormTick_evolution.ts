@@ -1,3 +1,4 @@
+import { isStormBodyDragon,isCatalystState,isActiveStormBody } from "../core/stormIdentity.js";
 import { ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
 import { registerStormFeeder } from "../storm_head/absorption.js";
 import { setDeclaredProperty } from "../core/entityProperties.js";
@@ -64,7 +65,7 @@ const proceduralPhase=(storm:Entity,currentSkin=skin(storm),currentVariant=varia
 };
 
 export const syncProceduralEvolutionState=(storm:Entity):void=>{
-  if(!valid(storm)||storm.typeId!=="minecraft:ender_dragon"||skin(storm)===10||storm.getProperty("decayed:proc_active")===undefined)return;
+  if(!valid(storm)||!isStormBodyDragon(storm)||isCatalystState(storm)||storm.getProperty("decayed:proc_active")===undefined)return;
   const currentSkin=skin(storm),currentVariant=variant(storm);
   syncProceduralForm(storm,currentSkin);
   const mode=proceduralPhase(storm,currentSkin,currentVariant),eventActive=sbGet(storm,O_PE)!==0||hasTag(storm,"infinite_growth");
@@ -167,7 +168,7 @@ export const tickDevourDamageVortex=(storm:Entity):void=>{
 };
 
 export const feedStorm=(storm:Entity,amount=1):void=>{
-  if(!valid(storm))return;
+  if(!isActiveStormBody(storm))return;
   snapOnVariantChange(storm);
   applyGrowth(storm,Math.max(1,Math.floor(amount)));
 };
@@ -175,6 +176,7 @@ export const feedStorm=(storm:Entity,amount=1):void=>{
 export const cleanupEvolutionState=(activeStormIds:Set<string>):void=>{for(const id of [...passiveNext.keys()])if(!activeStormIds.has(id))passiveNext.delete(id)};
 
 export const setDragonStage=(storm:Entity,form:ProceduralPhase,stage:string):void=>{
+  if(!isStormBodyDragon(storm)||isCatalystState(storm))throw new Error("Expected a later storm body.");
   const variants=form==="destroyer"?DESTROYER_VARIANTS:DEVOUR_VARIANTS,table=form==="destroyer"?DRAGON_STAGES:DEVOUR_STAGES;
   const event="decayed:"+(form==="destroyer"?"phase":"devour_phase")+stage,entry=Object.entries(variants).find(([,id])=>id===event);
   if(!entry)throw new Error(form==="destroyer"?"Destroyer phase must be 4, 4.1-4.5, 5, or 5.1-5.5.":"Devour phase must be an integer from 1 to 7.");

@@ -1,0 +1,296 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.catalyst.wither_admin_glow": {
+      "geometry": "geometry.catalyst_command_block_glow",
+      "materials": [
+        {
+          "*": "material.catalyst_command_block_glow"
+        }
+      ],
+      "textures": [
+        "texture.catalyst_command_block_glow"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.catalyst.wither_admin_glow_pulsate": {
+      "geometry": "geometry.catalyst_command_block_glow_pulsate",
+      "materials": [
+        {
+          "*": "material.catalyst_command_block_glow"
+        }
+      ],
+      "textures": [
+        "texture.catalyst_command_block_glow_pulsate"
+      ],
+      "ignore_lighting": true,
+      "light_color_multiplier": "query.hurt_time > 0 ? 1 : (1.0 + (1.7 * variable.heart_alpha))"
+    },
+    "controller.render.catalyst.wither_admin_0.0_2.5": {
+      "textures": [
+        "texture.catalyst_default"
+      ],
+      "geometry": "geometry.catalyst_default",
+      "light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+      "materials": [
+        {
+          "*": "material.catalyst_default"
+        }
+      ],
+      "on_fire_color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 0
+      },
+      "is_hurt_color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 0.1
+      },
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "head1": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "wither_head": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "storm_eye1": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "closed_eye1": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "closed_eye1_bottom": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "center_glow": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "souls_eye": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "warrior": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "left2": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "right2": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "enginner": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "left": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "right": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "rogue": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "left3": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "right3": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "storm_head": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "ws_head": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "eye_guc": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "eye_bad": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "jaw": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "glow_locator_jaw": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "glow_locator": "!(q.has_property('decayed:separate_center') ? q.property('decayed:separate_center') : 0)"
+        },
+        {
+          "head2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "wither_head2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "closed_eye2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "storm_eye2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "left_glow": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "storm_head2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "ws_head2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "eye_gud": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "eye_bad2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "jaw2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "glow_locator_jaw2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "glow_locator2": "!(q.has_property('decayed:separate_left') ? q.property('decayed:separate_left') : 0)"
+        },
+        {
+          "head3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "wither_head3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "closed_eye3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "storm_eye3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "right_glow": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "storm_head3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "ws_head3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "eye_gud2": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "eye_bad3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "jaw3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "glow_locator_jaw3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        },
+        {
+          "glow_locator3": "!(q.has_property('decayed:separate_right') ? q.property('decayed:separate_right') : 0)"
+        }
+      ]
+    },
+    "controller.render.catalyst.wither_admin_2.6_3.0": {
+      "textures": [
+        "texture.catalyst_default"
+      ],
+      "geometry": "geometry.catalyst_phases_2.6_3.0",
+      "light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+      "materials": [
+        {
+          "*": "material.catalyst_default"
+        }
+      ],
+      "on_fire_color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 0
+      },
+      "is_hurt_color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 0.1
+      }
+    },
+    "controller.render.catalyst.wither_admin_3.1_3.5": {
+      "textures": [
+        "texture.catalyst_default"
+      ],
+      "geometry": "geometry.catalyst_phases_3.1_3.5",
+      "light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+      "materials": [
+        {
+          "*": "material.catalyst_default"
+        }
+      ],
+      "on_fire_color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 0
+      },
+      "is_hurt_color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 0.1
+      }
+    },
+    "controller.render.catalyst.wither_admin_3.6_3.7": {
+      "textures": [
+        "texture.catalyst_default"
+      ],
+      "geometry": "geometry.catalyst_phases_3.6_3.7",
+      "light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+      "materials": [
+        {
+          "*": "material.catalyst_default"
+        }
+      ],
+      "on_fire_color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 0
+      },
+      "is_hurt_color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 0.1
+      }
+    },
+    "controller.render.catalyst.wither_admin_3.8_3.9": {
+      "textures": [
+        "texture.catalyst_default"
+      ],
+      "geometry": "geometry.catalyst_phases_3.8_3.9",
+      "light_color_multiplier": "query.hurt_time > 0 ? 0.1 : 0.8 + 0.1 * variable.death_ticks",
+      "materials": [
+        {
+          "*": "material.catalyst_default"
+        }
+      ],
+      "on_fire_color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 0
+      },
+      "is_hurt_color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 0.1
+      }
+    }
+  }
+}

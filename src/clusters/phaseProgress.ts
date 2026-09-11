@@ -1,7 +1,8 @@
+import { isCatalystState } from "../core/stormIdentity.js";
 import type { Entity } from "@minecraft/server";
 export const clusterPhaseProgress=(entity:Entity):number=>{
   const clamp=(n:number):number=>Math.max(0,Math.min(1,n));
-  if(entity.typeId==="decayed:commanded_wither"){
+  if(isCatalystState(entity)){
     const raw=entity.getComponent("minecraft:mark_variant")?.value??0,mark=raw>=101&&raw<=104?10:raw;
     return clamp((mark-10)/30)*.4;
   }

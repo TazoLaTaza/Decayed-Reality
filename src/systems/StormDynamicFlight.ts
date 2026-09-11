@@ -1,4 +1,6 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { isCatalystState,isStormBodyDragon } from "../core/stormIdentity.js";
+
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -191,11 +193,11 @@ function getState(e,tick){
 
 function detectPhase(e){
   const type=e.typeId||"";
-  if(type==="decayed:commanded_wither") return "commanded";
+  if(isCatalystState(e)) return "commanded";
   const skin=compVal(e,"minecraft:skin_id",0)|0;
   const variant=compVal(e,"minecraft:variant",0)|0;
   const mark=compVal(e,"minecraft:mark_variant",0)|0;
-  if(mark>=15||hasTag(e,"commanded")||hasTag(e,"storm_commanded")) return "commanded";
+
   if(skin===3||variant>=16||hasTag(e,"devour")||hasTag(e,"devour_storm")) return "devour";
   if((skin===1&&variant>=10)||hasTag(e,"huge")||hasTag(e,"huge_storm")) return "huge";
   return "normal";
@@ -209,7 +211,7 @@ function isWitherStormBody(e){
   if(!isValidEntity(e)) return false;
   if(e.typeId==="decayed:wither_storm") return true;
   if(e.typeId!=="minecraft:ender_dragon") return false;
-  return hasFamily(e,"main_wither_storm");
+  return isStormBodyDragon(e);
 }
 
 function getClearanceByPhase(phase,c){
@@ -258,7 +260,7 @@ function collectFromCache(){
   for(let g=0;g<groups.length;g++) for(let i=0;i<groups[g].length;i++){
     const e=groups[g][i];
     if(!isValidEntity(e)||used.has(e.id)) continue;
-    if(!isWitherStormBody(e)&&e.typeId!=="decayed:commanded_wither") continue;
+    if(!isWitherStormBody(e)&&!isCatalystState(e)) continue;
     out.push(e); used.add(e.id);
   }
   return out;
@@ -287,11 +289,11 @@ function collectFallback(tick,c){
     let storms=[];
     try{
       storms=dim.getEntities({type:"minecraft:ender_dragon"});
-      storms.push(...dim.getEntities({type:"decayed:commanded_wither"}));
-    }catch(error){reportCaughtError("systems/StormDynamicFlight","storms=dim.getEntities({type:\"minecraft:ender_dragon\"}); storms.push(...dim.getEntities({type:\"decayed:commanded_wither\"})); at source line 289",error);storms=[];}
+
+    }catch(error){reportCaughtError("systems/StormDynamicFlight","query fallback storm dragons",error);storms=[];}
     for(let j=0;j<storms.length;j++){
       const e=storms[j];
-      if(!isWitherStormBody(e)&&e.typeId!=="decayed:commanded_wither") continue;
+      if(!isWitherStormBody(e)&&!isCatalystState(e)) continue;
       out.push(e);
     }
   }

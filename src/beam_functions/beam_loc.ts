@@ -1,3 +1,4 @@
+import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
 
@@ -49,7 +50,7 @@ export const getBeamLoc=(entity:Entity):Vector3=>{
   try{direction=norm(entity.getViewDirection())}catch(error){reportCaughtError("beam_functions/beam_loc","direction=norm(entity.getViewDirection()) at source line 48",error);try{direction=dirFromRot(entity.getRotation())}catch(error){reportCaughtError("beam_functions/beam_loc","direction=dirFromRot(entity.getRotation()) at source line 48",error);}}
   if(isStormHead(entity))return localOffset(origin,direction,OFF_STORM_HEAD);
   if(isSkin10Dragon(entity))return localOffset(origin,direction,OFF_DRAGON10);
-  if(entity.typeId==="decayed:commanded_wither")return localOffset(origin,direction,OFF_COMMANDED);
+  if(isCatalystState(entity))return localOffset(origin,direction,OFF_COMMANDED);
   try{
     const getHead=(entity as unknown as {getHeadLocation?:()=>Vector3}).getHeadLocation;
     if(typeof getHead==="function")return getHead.call(entity);
