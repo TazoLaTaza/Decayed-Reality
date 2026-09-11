@@ -354,6 +354,9 @@
 				"default": {
 					"transitions": [
 						{
+							"shooting1": "q.skin_id==10 && q.has_property('decayed:head_skull_shot') ? q.property('decayed:head_skull_shot') != (v.decayed_head_skull_shot ?? 0) : 0"
+						},
+						{
 							"charged": "q.is_charged"
 						}
 					],
@@ -380,10 +383,12 @@
 					"blend_transition": 0.2
 				},
 				"shooting1": {
+					"on_entry": ["v.decayed_head_skull_shot = q.has_property('decayed:head_skull_shot') ? q.property('decayed:head_skull_shot') : 0;"],
 					"animations": [
 						"shoot"
 					],
 					"transitions": [
+						{"shooting1": "q.skin_id==10 && q.has_property('decayed:head_skull_shot') ? q.property('decayed:head_skull_shot') != (v.decayed_head_skull_shot ?? 0) : 0"},
 						{
 							"default": "q.all_animations_finished"
 						}
@@ -391,10 +396,12 @@
 					"blend_transition": 0.2
 				},
 				"shooting2": {
+					"on_entry": ["v.decayed_head_skull_shot = q.has_property('decayed:head_skull_shot') ? q.property('decayed:head_skull_shot') : 0;"],
 					"animations": [
 						"shoot2"
 					],
 					"transitions": [
+						{"shooting1": "q.skin_id==10 && q.has_property('decayed:head_skull_shot') ? q.property('decayed:head_skull_shot') != (v.decayed_head_skull_shot ?? 0) : 0"},
 						{
 							"default": "q.all_animations_finished"
 						}
@@ -402,10 +409,12 @@
 					"blend_transition": 0.2
 				},
 				"shooting3": {
+					"on_entry": ["v.decayed_head_skull_shot = q.has_property('decayed:head_skull_shot') ? q.property('decayed:head_skull_shot') : 0;"],
 					"animations": [
 						"shoot3"
 					],
 					"transitions": [
+						{"shooting1": "q.skin_id==10 && q.has_property('decayed:head_skull_shot') ? q.property('decayed:head_skull_shot') != (v.decayed_head_skull_shot ?? 0) : 0"},
 						{
 							"default": "q.all_animations_finished"
 						}

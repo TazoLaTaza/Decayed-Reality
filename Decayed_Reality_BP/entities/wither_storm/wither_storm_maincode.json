@@ -39,6 +39,7 @@
         ]
       },
       "properties": {
+        "decayed:head_skull_shot": {"type": "int", "range": [0, 65535], "default": 0, "client_sync": true},
         	"decayed:vortex_dissolve": {
 					"type": "int",
 					"default": 1,
@@ -619,12 +620,6 @@
         },
         "minecraft:movement.basic": {
           "max_turn": 0.1
-        },
-        "minecraft:behavior.look_at_target": {
-          "priority": 4,
-          "probability": 1,
-          "look_time": [9, 10],
-          "angle_of_view_horizontal": 40
         }
       },
       "head_inactive": {

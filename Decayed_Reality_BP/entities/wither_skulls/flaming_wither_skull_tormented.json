@@ -27,7 +27,7 @@
 							"amplifier": 3
 						}
 					},
-					"power": 0.5,
+					"power": 0.8,
 					"gravity": 0.2,
 
 					"uncertainty_base": 7.5,

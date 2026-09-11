@@ -65,7 +65,7 @@ const DEF={
     enabled:true,
     eventId:"decayed:wither_hurt_shoot_skull",
     onlyFrom:"decayed:storm_head",
-    projectile:"decayed:flaming_wither_skull_tormented",
+    projectile:"decayed:flaming_wither_skull",
     speed:0.3,
     pitchMin:45,
     pitchMax:90,
@@ -282,7 +282,7 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3):boolean=>{
 
   let projId=c.skull.projectile;
   if(Math.random()<c.skull.variantChance){
-    const arr=[c.skull.architect,c.skull.engineer,c.skull.rogue,c.skull.warrior].filter(Boolean);
+    const arr=["decayed:flaming_wither_skull_tormented",c.skull.architect,c.skull.engineer,c.skull.rogue,c.skull.warrior].filter(Boolean);
     if(arr.length) projId=arr[(Math.random()*arr.length)|0]||projId;
   }
 
@@ -298,6 +298,7 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3):boolean=>{
   const sp=c.skull.speed;
   const delta=aim?{x:aim.x-srcLoc.x,y:aim.y-srcLoc.y,z:aim.z-srcLoc.z}:undefined,length=delta?Math.hypot(delta.x,delta.y,delta.z)||1:1;
   try{proj.shoot(delta?{x:delta.x/length*sp,y:delta.y/length*sp,z:delta.z/length*sp}:{x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp})}catch(error){reportCaughtError("systems/WitherCombat","proj.shoot({x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp}) at source line 344",error);return false;}
+  try{s.triggerEvent("shoot");if(isHeadDragon)s.setProperty("decayed:head_skull_shot",((Number(s.getProperty("decayed:head_skull_shot"))||0)+1)%65536)}catch(error){reportCaughtError("systems/WitherCombat","play head skull shot animation",error,{cooldownTicks:100})}
   lastHeadShot.set(s.id,system.currentTick);return true;
 };
 let headShotCursor=0,nextHeadShotCheck=0;
@@ -312,7 +313,7 @@ export const tickHeadSkulls=():void=>{
     if(beam&&Math.random()>=.2)continue;
     const candidates=[attackTargets.get(head.id),headAimTargets.get(head.id),...(cache.players??[]).slice(0,8)];
     const target=candidates.find((e:Entity|undefined)=>e?.isValid&&e.typeId!=="decayed:cluster"&&e.dimension.id===head.dimension.id&&d2(e.location,head.location)<=96*96&&canBeamTarget(head,e));if(!target)continue;
-    try{head.triggerEvent("shoot");if(fireStormHeadSkull(head,target.getHeadLocation()))break}catch(error){reportCaughtError("systems/WitherCombat","request head skull attack",error,{cooldownTicks:100})}
+    try{if(fireStormHeadSkull(head,target.getHeadLocation()))break}catch(error){reportCaughtError("systems/WitherCombat","request head skull attack",error,{cooldownTicks:100})}
   }
 };
 

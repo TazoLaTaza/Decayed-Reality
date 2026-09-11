@@ -49,12 +49,29 @@ const setLockMetadata=(entity:Entity,source:Entity,locked:boolean):void=>{
   if(entity instanceof Player){setBool(entity,"decayed:is_on_beam",locked);setBool(entity,"decayed:is_beamed",locked)}
 };
 
-const releaseLock=(id:string,cooldown=0):void=>{
+const playerFalls=new Map<string,{player:Player;until:number;releasedTick?:number;penaltyUntil:number}>();
+const protectPlayer=(player:Player):void=>{
+  const previous=playerFalls.get(player.id);playerFalls.set(player.id,{player,until:system.currentTick+BEAM_CFG.playerFallProtectionTicks,penaltyUntil:previous?.penaltyUntil??0});
+  player.addTag("decayed:beam_no_fall_damage");
+};
+const releasePlayer=(player:Player,escaped:boolean):void=>{
+  const record=playerFalls.get(player.id);if(!record)return;record.releasedTick=system.currentTick;record.until=system.currentTick+BEAM_CFG.playerFallProtectionTicks;
+  if(escaped&&isSurvival(player)&&system.currentTick>=record.penaltyUntil)try{const health=player.getComponent("minecraft:health");if(health&&health.currentValue>0){health.setCurrentValue(health.currentValue*.5);record.penaltyUntil=system.currentTick+BEAM_CFG.playerFallPenaltyCooldown}}catch(error){reportCaughtError("storm_head/beamController","apply one-time beam escape penalty",error,{cooldownTicks:100})}
+};
+const tickPlayerFalls=():void=>{
+  for(const player of (cache.players??[]).slice(0,128))if(valid(player)&&!playerFalls.has(player.id)&&!beamLocks.has(player.id)&&player.hasTag("decayed:beam_no_fall_damage"))player.removeTag("decayed:beam_no_fall_damage");
+  for(const [id,record] of playerFalls){if(!valid(record.player)){playerFalls.delete(id);continue}
+    if(beamLocks.has(id)){record.until=system.currentTick+BEAM_CFG.playerFallProtectionTicks;continue}
+    if(system.currentTick>=record.until||(record.releasedTick!==undefined&&system.currentTick-record.releasedTick>2&&record.player.isOnGround))record.player.removeTag("decayed:beam_no_fall_damage");
+    if(system.currentTick>=Math.max(record.until,record.penaltyUntil))playerFalls.delete(id);
+  }
+};
+const releaseLock=(id:string,cooldown=0,escaped=false):void=>{
   const state=beamLocks.get(id);if(!state)return;beamLocks.delete(id);
   // A successful absorption invalidates the entity before the lock is released.
   // Never touch metadata on that stale handle.
   if(valid(state.entity)){
-    if(state.entity instanceof Player)hideBeamOverlay(state.entity,Math.max(0,system.currentTick-state.capturedTick));
+    if(state.entity instanceof Player){releasePlayer(state.entity,escaped);hideBeamOverlay(state.entity,Math.max(0,system.currentTick-state.capturedTick))}
     setLockMetadata(state.entity,state.source,false);
     if(state.entity instanceof Player)try{state.entity.runCommand("camerashake stop @s")}catch(error){reportCaughtError("storm_head/beamController","stop player beam camerashake",error);}
     if(state.entity.typeId==="decayed:cluster")try{setClusterPullOwner(state.entity,"vortex",state.ownerId)}catch(error){reportCaughtError("storm_head/beamController","clear released cluster beam owner",error);}
@@ -79,7 +96,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   const t=clamp(rawT,0,sourceData.length);
   const state:BeamLock={entity,source,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
   beamLocks.set(entity.id,state);if(entity.typeId==="decayed:cluster")entity.setDynamicProperty("decayed:beam_body_owner",state.ownerId);setLockMetadata(entity,source,true);
-  if(entity instanceof Player&&isSurvival(entity)){showBeamOverlay(entity);try{entity.playSound("mob.wither_storm.tractor_beam.activate",{volume:.7})}catch(error){reportCaughtError("storm_head/beamController","play capture feedback",error)}}
+  if(entity instanceof Player&&isSurvival(entity)){protectPlayer(entity);showBeamOverlay(entity);try{entity.playSound("mob.wither_storm.tractor_beam.activate",{volume:.7})}catch(error){reportCaughtError("storm_head/beamController","play capture feedback",error)}}
   if(entity.typeId==="decayed:cluster")try{setClusterPullOwner(entity,"beam",source.id)}catch(error){reportCaughtError("storm_head/beamController","setClusterPullOwner(entity,\"beam\",source.id) at source line 61",error);}
   return true;
 };
@@ -114,7 +131,11 @@ const feedbackPlayer=(player:Player,state:BeamLock):void=>{
 };
 
 const sourceFollow=(sourceDelta:Vector3):Vector3=>clampMagnitude(mul(sourceDelta,BEAM_CFG.sourceFollowPlayer),BEAM_CFG.sourceFollowMaxImpulse);
-const orbitBasis=(direction:Vector3):{u:Vector3;v:Vector3}=>{const ref=Math.abs(direction.y)>.92?{x:1,y:0,z:0}:{x:0,y:1,z:0},u=normalize(cross(ref,direction));return{u,v:normalize(cross(direction,u))}};
+const orbitBasis=(direction:Vector3,state:BeamLock):{u:Vector3;v:Vector3}=>{
+  const previous=state.orbitBasisU,projected=previous?sub(previous,mul(direction,dot(previous,direction))):undefined;
+  const ref=Math.abs(direction.y)>.92?{x:1,y:0,z:0}:{x:0,y:1,z:0},u=projected&&mag(projected)>.01?normalize(projected):normalize(cross(ref,direction));
+  state.orbitBasisU=u;return{u,v:normalize(cross(direction,u))};
+};
 const bodyForBeam=(source:Entity):Entity|undefined=>{
   if(source.typeId==="decayed:commanded_wither")return valid(source)?source:undefined;
   if(isCommandedHead(source))return commandedHeadOwner(source);
@@ -129,13 +150,12 @@ const applyPlayerPull=(player:Player,state:BeamLock,source:BeamSourceData,source
   const manual=playerOverride(player);state.manualTicks=manual?state.manualTicks+1:Math.max(0,state.manualTicks-1);feedbackPlayer(player,state);
   if(state.manualTicks>=BEAM_CFG.manualEscapeTicks)return false;
   let velocity:Vector3={x:0,y:0,z:0};try{velocity=player.getVelocity()}catch(error){reportCaughtError("storm_head/beamController","velocity=player.getVelocity() at source line 83",error);}
-  const location=player.location,t=clamp(closestRayT(location,source.origin,source.direction),0,source.maxDistance),axis=pointOnRay(source.origin,source.direction,t);
-  const axialVelocity=dot(velocity,source.direction),lateralVelocity=sub(velocity,mul(source.direction,axialVelocity)),lateralError=sub(axis,location);
-  const rawAxialDelta=clamp(-t*BEAM_CFG.playerSpring-axialVelocity*BEAM_CFG.playerDamping,-BEAM_CFG.playerAxialMaxImpulse,BEAM_CFG.playerAxialMaxImpulse),axialSpeedLimit=(t*BEAM_CFG.playerSpring/BEAM_CFG.playerDamping)*BEAM_CFG.playerAxialSpeedScale;
-  const axialDelta=axialVelocity+rawAxialDelta<-axialSpeedLimit?clamp(-axialSpeedLimit-axialVelocity,-BEAM_CFG.playerAxialMaxImpulse,BEAM_CFG.playerAxialMaxImpulse):rawAxialDelta;
-  const axialImpulse=mul(source.direction,axialDelta);
-  const lateralImpulse=clampMagnitude({x:lateralError.x*BEAM_CFG.playerLateralSpring-lateralVelocity.x*BEAM_CFG.playerLateralDamping,y:lateralError.y*BEAM_CFG.playerLateralSpring-lateralVelocity.y*BEAM_CFG.playerLateralDamping,z:lateralError.z*BEAM_CFG.playerLateralSpring-lateralVelocity.z*BEAM_CFG.playerLateralDamping},BEAM_CFG.playerLateralMaxImpulse);
-  const follow=sourceFollow(sourceDelta),limit=BEAM_CFG.playerMaxImpulse*(manual?BEAM_CFG.playerManualPullScale:1),impulse=clampMagnitude(add(add(axialImpulse,lateralImpulse),follow),limit);
+  const ramp=clamp((system.currentTick-state.capturedTick)/BEAM_CFG.playerRampTicks,0,1),strength=.25+.75*ramp*ramp*(3-2*ramp);
+  const center=source.entity.location,point=typeof player.getAABB==="function"?player.getAABB().center:targetPoint(player),error=sub(center,point),distance=mag(error);
+  const direction=distance>.001?mul(error,1/distance):{x:0,y:0,z:0},speed=Math.min(BEAM_CFG.playerMaxSpeed,Math.max(BEAM_CFG.playerNearSpeed,distance*BEAM_CFG.playerSpring))*strength;
+  const desired=mul(direction,speed),follow=sourceFollow(sourceDelta),limit=BEAM_CFG.playerMaxImpulse*(manual?BEAM_CFG.playerManualPullScale:1);
+  const impulse=clampMagnitude(add({x:(desired.x-velocity.x)*BEAM_CFG.playerDamping,y:(desired.y-velocity.y)*BEAM_CFG.playerDamping+BEAM_CFG.playerGravityCompensation,z:(desired.z-velocity.z)*BEAM_CFG.playerDamping},follow),limit);
+
   try{player.applyImpulse(impulse)}catch(error){reportCaughtError("storm_head/beamController","player.applyImpulse(impulse) at source line 86",error);}return true;
 };
 
@@ -159,11 +179,11 @@ const applyClusterPull=(cluster:Entity,state:BeamLock,source:BeamSourceData):Clu
   const currentAxis=pointOnRay(source.origin,source.direction,currentT),radial=sub(location,currentAxis),radialDistance=mag(radial),currentLimit=beamRadiusAt(source,currentT)*.9,outside=projectedT<0||projectedT>source.length||radialDistance>currentLimit;
   const near=1-clamp(state.beamT/BEAM_CFG.clusterNearDistance,0,1),shrink=lerp(BEAM_CFG.clusterBeamShrinkFar,BEAM_CFG.clusterBeamShrinkNear,near)*(outside?BEAM_CFG.clusterOutsideAxialScale:1)*dt;
   state.beamT=Math.max(0,Math.min(state.beamT,currentT,source.length)-shrink);
-  const axis=pointOnRay(source.origin,source.direction,state.beamT),basis=orbitBasis(source.direction),localRadius=beamRadiusAt(source,state.beamT);
+  const axis=pointOnRay(source.origin,source.direction,state.beamT),basis=orbitBasis(source.direction,state),localRadius=beamRadiusAt(source,state.beamT);
   let target:Vector3;
   if(outside){
     const boundary=Math.max(.08,localRadius*.82),radialDirection=radialDistance>.001?mul(radial,1/radialDistance):basis.u;
-    state.orbitRadius=Math.min(state.orbitRadius??boundary,boundary);target=add(axis,mul(radialDirection,boundary));
+    state.orbitX=undefined;state.orbitY=undefined;state.orbitRadius=Math.min(state.orbitRadius??boundary,boundary);target=add(axis,mul(radialDirection,boundary));
   }else{
     const radiusLimit=localRadius*.72,tighten=clamp((state.beamT-BEAM_CFG.clusterHandoffDistance)/Math.max(1,BEAM_CFG.clusterNearDistance-BEAM_CFG.clusterHandoffDistance),.12,1);
     if(state.orbitX===undefined||state.orbitY===undefined){state.orbitX=radialDistance>.05?dot(radial,basis.u)/radialDistance:1;state.orbitY=radialDistance>.05?dot(radial,basis.v)/radialDistance:0;state.orbitRadius=Math.min(radiusLimit,Math.max(.12,radialDistance||.6));state.orbitSign=((cluster.id.length+source.entity.id.length)&1)?1:-1}
@@ -207,10 +227,15 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
   else if(clustersOnly===false){const nonPlayers=entries.filter(([,s])=>s.entity.typeId!=="decayed:cluster"&&!(s.entity instanceof Player));work=entries.filter(([,s])=>s.entity instanceof Player);for(let i=0,n=Math.min(96,nonPlayers.length);i<n;i++)work.push(nonPlayers[(entityLockCursor++)%nonPlayers.length])}
   for(const [id,state] of work){
     try{
+      if(state.lastMoveTick===system.currentTick)continue;
       const source=byId.get(state.source.id),entity=state.entity;if(!source||!valid(entity)||entity.dimension.id!==source.entity.dimension.id){releaseLock(id);continue}
       const cluster=entity.typeId==="decayed:cluster";if(clustersOnly!==undefined&&cluster!==clustersOnly)continue;
-      if(!canBeamTarget(source.entity,entity)){releaseLock(id);continue}
-      if(!cluster&&system.currentTick-state.lastHitTick>BEAM_CFG.lockGraceTicks){const held=insideBeam(source,entity,BEAM_CFG.releaseRadiusScale);if(!held.inside){releaseLock(id);continue}}
+      if((entity instanceof Player&&(entity.getComponent("minecraft:health")?.currentValue??1)<=0)||!canBeamTarget(source.entity,entity)){releaseLock(id);continue}
+      if(entity instanceof Player){
+        const held=dist(targetPoint(entity),source.entity.location)<4||insideBeam(source,entity,1.8,BEAM_CFG.playerReleaseMargin).inside;
+        if(held)state.outsideSince=undefined;else state.outsideSince??=system.currentTick;
+        if(state.outsideSince!==undefined&&system.currentTick-state.outsideSince>=BEAM_CFG.playerEscapeGraceTicks){releaseLock(id,BEAM_CFG.escapeCooldownTicks,true);continue}
+      }else if(!cluster&&system.currentTick-state.lastHitTick>BEAM_CFG.lockGraceTicks){const held=insideBeam(source,entity,BEAM_CFG.releaseRadiusScale);if(!held.inside){releaseLock(id);continue}}
       if(!cluster&&dist(entity.location,state.lastLocation)>BEAM_CFG.teleportEscapeDistance){releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
       const sourceDelta=sub(source.origin,state.lastSource);if(mag(sourceDelta)>BEAM_CFG.sourceTeleportReleaseDistance){releaseLock(id);continue}
       let alive=true,handoff:Entity|undefined;
@@ -218,11 +243,12 @@ const tickBeamLocksFiltered=(clustersOnly:boolean|undefined):void=>{
       else if(entity.typeId==="decayed:cluster"){const result=applyClusterPull(entity,state,source);alive=result.active;handoff=result.handoff}
       else alive=applyEntityPull(entity,source.origin,source.entity);
       if(handoff){releaseLock(id,80);if(valid(entity)){markClusterActivated(entity);setClusterPullOwner(entity,"vortex",handoff.id)}continue}
-      if(!alive){if(valid(entity)&&entity.typeId==="decayed:cluster")releaseLock(id,BEAM_CFG.clusterReleaseCooldownTicks);else releaseLock(id,BEAM_CFG.escapeCooldownTicks);continue}
+      if(!alive){if(valid(entity)&&entity.typeId==="decayed:cluster")releaseLock(id,BEAM_CFG.clusterReleaseCooldownTicks);else releaseLock(id,BEAM_CFG.escapeCooldownTicks,entity instanceof Player&&state.manualTicks>=BEAM_CFG.manualEscapeTicks);continue}
       updateAttackTarget(state);state.lastLocation={...entity.location};state.lastSource={...source.origin};state.lastMoveTick=system.currentTick;
     }catch(error){reportCaughtError("storm_head/beamController","advance beam lock",error,{cooldownTicks:40,details:{entityId:id,sourceId:state.source.id}});releaseLock(id)}
   }
   if(clustersOnly!==true){
+    tickPlayerFalls();
     for(const [sourceId,target] of attackTargets){const lock=beamLocks.get(target.id);if(!valid(target)||target.typeId==="decayed:cluster"||!lock||lock.source.id!==sourceId)attackTargets.delete(sourceId)}
     for(const [id,until] of escapeCooldowns)if(system.currentTick>=until)escapeCooldowns.delete(id);
   }

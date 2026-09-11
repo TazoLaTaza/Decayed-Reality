@@ -5,7 +5,7 @@
 			"loop": true,
 			"bones": {
 				"wither_storm_head": {
-					"rotation": ["query.target_x_rotation-this", "query.target_y_rotation-this", "-this"]
+					"rotation": ["query.skin_id==10 ? 0 : query.target_x_rotation-this", "query.skin_id==10 ? 0 : query.target_y_rotation-this", "query.skin_id==10 ? 0 : -this"]
 				}
 			},
 			"particle_effects": {
