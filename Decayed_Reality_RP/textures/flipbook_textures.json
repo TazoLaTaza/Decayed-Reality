@@ -208,7 +208,7 @@
       19,
       20
     ],
-    "flipbook_texture": "textures/entity/pulse_1",
+    "flipbook_texture": "textures/entity/wither_storm_body/pulse_1",
     "atlas_tile": "pulse",
     "ticks_per_frame": 1
   },

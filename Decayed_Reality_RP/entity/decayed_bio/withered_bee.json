@@ -7,7 +7,7 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_bee"
+        "default": "textures/entity/withered/bee/withered_bee"
       },
       "geometry": {
         "default": "geometry.bee"

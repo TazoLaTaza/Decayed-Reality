@@ -8,7 +8,7 @@
         "legs": "chicken_legs"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_chicken"
+        "default": "textures/entity/withered/chicken/withered_chicken"
       },
       "geometry": {
         "default": "geometry.chicken"

@@ -5,6 +5,7 @@ const walk=(dir:string):string[]=>fs.existsSync(dir)?fs.readdirSync(dir,{withFil
 const ts=require("typescript");
 const read=(file:string):any=>{
   const text=fs.readFileSync(file,"utf8");
+  try{return JSON.parse(text)}catch{}
   if(file.includes("/decayed_content/")||file.includes("decayed_content."))return JSON.parse(text);
   const result=ts.parseConfigFileTextToJson(file,text);if(result.error)throw new Error(file+": "+result.error.messageText);return result.config;
 };
@@ -27,13 +28,13 @@ for(const {json:j} of documents){
  if(j["minecraft:block_culling_rules"])culling.add(j["minecraft:block_culling_rules"].description.identifier);
 }
 const textureExists=(name:string)=>[".png",".tga"].some(ext=>fs.existsSync(rp+"/"+name+ext));
-for(const file of walk(rp+"/textures/decayed_content").filter(f=>f.endsWith(".texture_set.json"))){
+for(const file of ["blocks/decayed_blocks","blocks/super_beacon","models/tools","entity/super_beacon","entity/command_block","particle/phlegm"].flatMap(dir=>walk(rp+"/textures/"+dir)).filter(f=>f.endsWith(".texture_set.json"))){
   const set=read(file)["minecraft:texture_set"];
   for(const value of Object.values(set))if(typeof value==="string"&&![".png",".tga"].some(ext=>fs.existsSync(path.dirname(file)+"/"+value+ext)))failures.push(file+": missing texture-set map "+value);
 }
 const visit=(value:any,key:string,file:string):void=>{
  if(typeof value==="string"){
-  if(value.startsWith("textures/decayed_content/")&&!textureExists(value))failures.push(file+": missing texture "+value);
+  if(value.startsWith("textures/")&&!textureExists(value))failures.push(file+": missing texture "+value);
   if(value.startsWith("geometry.decayed_content.")&&!geometry.has(value))failures.push(file+": missing geometry "+value);
   if(value.startsWith("animation.decayed_content.")&&!animations.has(value))failures.push(file+": missing animation "+value);
   if(value.startsWith("controller.render.decayed_content.")&&!controllers.has(value))failures.push(file+": missing controller "+value);

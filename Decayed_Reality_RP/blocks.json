@@ -1672,7 +1672,7 @@
 	"decayed:withered_pumpkin": {
 	  "sound": "wood"
 	},
-	"decayed:withered_sand": {"sound":"sand"},
+	"decayed:decayed_sand": {"sound":"sand"},
 	"decayed:withered_sandstone": {"sound":"stone"},
 	"decayed:withered_sandstone_slab": {
 	  "sound": "stone"

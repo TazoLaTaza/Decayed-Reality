@@ -8,8 +8,8 @@
         "outside": "entity_alphablend"
       },
       "textures": {
-        "crystal": "textures/decayed_content/entity/misc/crystal",
-        "beam": "textures/decayed_content/entity/misc/beam_lapis"
+        "crystal": "textures/entity/super_beacon/crystal",
+        "beam": "textures/entity/super_beacon/beam_lapis"
       },
       "geometry": {
         "crystal": "geometry.decayed_content.crystal",

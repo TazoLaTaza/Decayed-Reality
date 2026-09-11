@@ -5,13 +5,13 @@
 	"num_mip_levels": 4,
 	"texture_data": {
 		"decayed_sandstone_top": {
-			"textures": "textures/blocks/decayed_blocks/decayed_sandstone_top"
+			"textures": "textures/blocks/decayed_blocks/decayed_sandstone/sandstone_top"
 		},
 		"decayed_sandstone_side": {
-			"textures": "textures/blocks/decayed_blocks/decayed_sandstone_side"
+			"textures": "textures/blocks/decayed_blocks/decayed_sandstone/sandstone_side"
 		},
 		"decayed_sandstone_bottom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_sandstone_bottom"
+			"textures": "textures/blocks/decayed_blocks/decayed_sandstone/sandstone_bottom"
 		},
 		"air": {
 			"textures": "textures/entity/cape_invisible"
@@ -145,10 +145,10 @@
 			"textures": "textures/blocks/endertown_sidewalk_stairs"
 		},
 		"decayed_wood": {
-			"textures": "textures/blocks/decayed_blocks/decayed_log"
+			"textures": "textures/blocks/decayed_blocks/decayed_wood/log"
 		},
 		"decayed_log": {
-			"textures": "textures/blocks/decayed_blocks/decayed_log"
+			"textures": "textures/blocks/decayed_blocks/decayed_wood/log"
 		},
 		"decayed_banners_tall_banner_4": {
 			"textures": "textures/blocks/banners/decayed_banners_tall_banner_4"
@@ -1031,13 +1031,13 @@
 			"textures": "textures/blocks/endertown_newspaper"
 		},
 		"witherjukebox_side": {
-			"textures": "textures/blocks/decayed_blocks/witherjukebox_side"
+			"textures": "textures/blocks/decayed_blocks/withered_utility/withered_jukebox_side"
 		},
 		"witherjukebox_top": {
-			"textures": "textures/blocks/decayed_blocks/witherjukebox_top"
+			"textures": "textures/blocks/decayed_blocks/withered_utility/withered_jukebox_top"
 		},
 		"witherjukebox_bottom": {
-			"textures": "textures/blocks/decayed_blocks/witherjukebox_bottom"
+			"textures": "textures/blocks/decayed_blocks/withered_utility/withered_jukebox_bottom"
 		},
 		"amulet_placed": {
 			"textures": "textures/blocks/amulet"
@@ -1634,7 +1634,7 @@
 			"textures": "textures/blocks/storymode/Obj_pumpkinStemDisconnected"
 		},
 		"formidibomb": {
-			"textures": "textures/entity/entity_blocks/obj_bombF"
+			"textures": "textures/entity/formidibomb/obj_bombF"
 		},
 		"wither_storm_death_block1": {
 			"textures": "textures/blocks/decayed_blocks/wither_storm_death_block1"
@@ -1661,43 +1661,43 @@
 			"textures": "textures/blocks/liquids/stormed_blood"
 		},
 		"storm_flesh_a": {
-			"textures": "textures/blocks/decayed_blocks/storm_flesh_a"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/storm_flesh_a"
 		},
 		"storm_flesh_b": {
-			"textures": "textures/blocks/decayed_blocks/storm_flesh_b"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/storm_flesh_b"
 		},
 		"storm_flesh_c": {
-			"textures": "textures/blocks/decayed_blocks/storm_flesh_c"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/storm_flesh_c"
 		},
 		"storm_flesh_d": {
-			"textures": "textures/blocks/decayed_blocks/storm_flesh_d"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/storm_flesh_d"
 		},
 		"storm_flesh_e": {
-			"textures": "textures/blocks/decayed_blocks/storm_flesh_e"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/storm_flesh_e"
 		},
 		"storm_flesh_f": {
-			"textures": "textures/blocks/decayed_blocks/storm_flesh_f"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/storm_flesh_f"
 		},
 		"storm_flesh_g": {
-			"textures": "textures/blocks/decayed_blocks/storm_flesh_g"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/storm_flesh_g"
 		},
 		"decayed_planks": {
-			"textures": "textures/blocks/decayed_blocks/decayed_decayed_planks"
+			"textures": "textures/blocks/decayed_blocks/decayed_wood/decayed_planks"
 		},
 		"decayed_stone": {
-			"textures": "textures/blocks/decayed_blocks/decayed_decayed_stone"
+			"textures": "textures/blocks/decayed_blocks/decayed_stone/decayed_stone"
 		},
 		"withered_sand_block": {
-			"textures": "textures/blocks/decayed_blocks/withered_sand_block"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_sand_block"
 		},
 		"withered_tiles": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_tiles"
+			"textures": "textures/blocks/decayed_blocks/withered_tiles/withered_tiles"
 		},
 		"decayed_cobblestone": {
-			"textures": "textures/blocks/decayed_blocks/decayed_decayed_cobblestone"
+			"textures": "textures/blocks/decayed_blocks/decayed_cobblestone/decayed_cobblestone"
 		},
 		"chiseled_withered_tiles": {
-			"textures": "textures/blocks/decayed_blocks/decayed_chiseled_withered_tiles"
+			"textures": "textures/blocks/decayed_blocks/withered_tiles/chiseled_withered_tiles"
 		},
 		"decayed_ivor_command_potion": {
 			"textures": "textures/blocks/storymode/decayed_ivor_command_potion"
@@ -1724,75 +1724,75 @@
 			"textures": "textures/blocks/storymode/decayed_ivor_poison_potion"
 		},
 		"decayed_mushroom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_decayed_mushroom"
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/decayed_mushroom"
 		},
 		"decayed_leaves": {
-			"textures": "textures/blocks/decayed_blocks/decayed_decayed_leaves"
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/decayed_leaves"
 		},
 		"withered_roots": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_roots"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_roots"
 		},
 		"withered_mushroom_model": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_mushroom_model"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_mushroom_model"
 		},
 		"withering_root_patch": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withering_root_patch"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withering_root_patch"
 		},
 		"withered_vine": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_vine"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_vine"
 		},
 		"withered_bush_bottom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_bush"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_bush"
 		},
 		"withered_bush_top": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_bush"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_bush"
 		},
 		"withered_bush_middle": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_bush"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_bush"
 		},
 		"withered_bone_block_up": {
-			"textures": "textures/blocks/decayed_blocks/withered_bone_block_top"
+			"textures": "textures/blocks/decayed_blocks/withered_bone/withered_bone_block_top"
 		},
 		"withered_grass_up": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_grass_up"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_grass_up"
 		},
 		"decayed_dirt": {
-			"textures": "textures/blocks/decayed_blocks/decayed_decayed_dirt"
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_dirt"
 		},
 		"rotted_vine": {
-			"textures": "textures/blocks/decayed_blocks/decayed_rotted_vine"
+			"textures": "textures/blocks/decayed_blocks/decayed_foliage/rotted_vine"
 		},
 		"storm_flesh_blood": {
 			"textures": "textures/blocks/decayed_blocks/decayed_storm_flesh_blood"
 		},
 		"withered_grass_down": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_grass_down"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_grass_down"
 		},
 		"withered_bone_block_side": {
 			"textures": {
 				"variations": [
 					{
-						"path": "textures/blocks/decayed_blocks/withered_bone_side",
+						"path": "textures/blocks/decayed_blocks/withered_bone/withered_bone_side",
 						"weight": 1
 					},
 					{
-						"path": "textures/blocks/decayed_blocks/withered_bone_cracked",
+						"path": "textures/blocks/decayed_blocks/withered_bone/withered_bone_cracked",
 						"weight": 1
 					}
 				]
 			}
 		},
 		"withered_grass_side": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_grass_side"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_grass_side"
 		},
 		"solidified_storm_blood": {
 			"textures": "textures/blocks/decayed_blocks/decayed_solidified_storm_blood"
 		},
 		"withered_stalagmitea_bottom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_bottom"
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_bottom"
 		},
 		"withered_stalagmitea_middle": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_middle"
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_middle"
 		},
 		"misc_fake_redstone_block": {
 			"textures": "textures/blocks/storymode/misc_fake_redstone_block"
@@ -1816,25 +1816,25 @@
 			"textures": "textures/blocks/decayed_blocks/decayed_bloody_storm_flesh"
 		},
 		"withered_stalagmitea_top": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_top"
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_top"
 		},
 		"withered_stalagmiteb_top": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_top"
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmiteb_top"
 		},
 		"decayed_dust": {
-			"textures": "textures/blocks/decayed_blocks/decayed_decayed_dust_b"
+			"textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_dust_b"
 		},
 		"withered_stalagmiteb_bottom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_bottom"
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmiteb_bottom"
 		},
 		"withered_stalagmiteb_middle": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_middle"
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmiteb_middle"
 		},
 		"withered_dust_c": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_dust_c"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_dust_c"
 		},
 		"withered_dust_d": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_dust_d"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_dust_d"
 		},
 		"house_painting_a": {
 			"textures": "textures/blocks/storymode/storymode_house_painting_a"
@@ -1870,49 +1870,49 @@
 			"textures": "textures/blocks/storymode/storymode_house_painting_i"
 		},
 		"meat_pillar_bottom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_meat_pillar"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/meat_pillar"
 		},
 		"meat_pillar_middle": {
-			"textures": "textures/blocks/decayed_blocks/decayed_meat_pillar"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/meat_pillar"
 		},
 		"meat_pillar_top": {
-			"textures": "textures/blocks/decayed_blocks/decayed_meat_pillar"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/meat_pillar"
 		},
 		"runic_withered_brick_side": {
-			"textures": "textures/blocks/decayed_blocks/decayed_runic_withered_brick_side"
+			"textures": "textures/blocks/decayed_blocks/withered_tiles/runic_withered_brick_side"
 		},
 		"runic_withered_brick_up": {
-			"textures": "textures/blocks/decayed_blocks/decayed_runic_withered_brick_up"
+			"textures": "textures/blocks/decayed_blocks/withered_tiles/runic_withered_brick_up"
 		},
 		"runic_withered_brick_down": {
-			"textures": "textures/blocks/decayed_blocks/decayed_runic_withered_brick_down"
+			"textures": "textures/blocks/decayed_blocks/withered_tiles/runic_withered_brick_down"
 		},
 		"decayed_twisted_withered_mushroom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_twisted_withered_mushroon"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/twisted_withered_mushroom"
 		},
 		"decayed_withered_stalagmiteb_verybottom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmiteb_verybottom"
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmiteb_verybottom"
 		},
 		"decayed_withered_stalagmitea_verybottom": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_stalagmitea_verybottom"
+			"textures": "textures/blocks/decayed_blocks/withered_stalagmites/withered_stalagmitea_verybottom"
 		},
 		"decayed_withered_window": {
-			"textures": "textures/blocks/decayed_blocks/decayed_withered_window"
+			"textures": "textures/blocks/decayed_blocks/withered_glass/withered_window"
 		},
 		"withered_gravel": {
-			"textures": "textures/blocks/decayed_blocks/withered_gravel"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_gravel"
 		},
 		"withered_clay": {
-			"textures": "textures/blocks/decayed_blocks/withered_clay"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_clay"
 		},
 		"withered_mud": {
-			"textures": "textures/blocks/decayed_blocks/withered_mud"
+			"textures": "textures/blocks/decayed_blocks/withered_ground/withered_mud"
 		},
 		"withered_moss_block": {
-			"textures": "textures/blocks/decayed_blocks/withered_moss_block"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_moss_block"
 		},
 		"withered_mushroom_block": {
-			"textures": "textures/blocks/decayed_blocks/withered_mushroom_block"
+			"textures": "textures/blocks/decayed_blocks/withered_foliage/withered_mushroom_block"
 		},
 		"mcsm_window1": {
 			"textures": "textures/blocks/storymode/decayed_mcsm_window1"
@@ -1981,7 +1981,7 @@
 			"textures": "textures/blocks/storymode/decayed_mcsm_window9_on"
 		},
 		"wither_slime": {
-			"textures": "textures/blocks/decayed_blocks/obj_blockSlimeWitherA"
+			"textures": "textures/blocks/decayed_blocks/withered_slime/withered_slime"
 		},
 		"super_tnt": {
 			"textures": "textures/blocks/obj_tntSuperA"
@@ -2104,19 +2104,19 @@
 			"textures": "textures/blocks/structures/minecraftstorymode_order_ruined_map_e5"
 		},
 		"bleeding_storm_flesh_block_a": {
-			"textures": "textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_a"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/bleeding_storm_flesh_block_a"
 		},
 		"bleeding_storm_flesh_block_d": {
-			"textures": "textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_d"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/bleeding_storm_flesh_block_d"
 		},
 		"bleeding_storm_flesh_block_c": {
-			"textures": "textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_c"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/bleeding_storm_flesh_block_c"
 		},
 		"bleeding_storm_flesh_block_b": {
-			"textures": "textures/blocks/decayed_blocks/decayed_bleeding_storm_flesh_block_b"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/bleeding_storm_flesh_block_b"
 		},
 		"hardened_storm_flesh": {
-			"textures": "textures/blocks/decayed_blocks/decayed_hardened_storm_flesh"
+			"textures": "textures/blocks/decayed_blocks/storm_flesh/hardened_storm_flesh"
 		},
 		"classic_gravel": {
 			"textures": {
@@ -3871,7 +3871,7 @@
 			}
 		},
 		"pulse": {
-			"textures": "textures/entity/pulse_1"
+			"textures": "textures/entity/wither_storm_body/pulse_1"
 		},
 		"storymode_anvil": {
 			"textures": "textures/blocks/3d_blocks/anvil"
@@ -3883,115 +3883,115 @@
 			"textures": "textures/blocks/stone_topper"
 		},
 		"decayed_content_stripped_withered_log_top": {
-		  "textures": "textures/decayed_content/blocks/stripped_withered_log_top"
+		  "textures": "textures/blocks/decayed_blocks/withered_wood/stripped_withered_log_top"
 		},
 		"decayed_content_stripped_withered_log": {
-		  "textures": "textures/decayed_content/blocks/stripped_withered_log"
+		  "textures": "textures/blocks/decayed_blocks/withered_wood/stripped_withered_log"
 		},
 		"decayed_content_withered_glass": {
-		  "textures": "textures/decayed_content/blocks/withered_glass"
+		  "textures": "textures/blocks/decayed_blocks/withered_glass/withered_glass"
 		},
 		"decayed_content_amulet": {
-		  "textures": "textures/decayed_content/items/amulet"
+		  "textures": "textures/items/tools/amulet"
 		},
 		"decayed_content_super_beacon_glass": {
-		  "textures": "textures/decayed_content/blocks/super_beacon_glass"
+		  "textures": "textures/blocks/super_beacon/super_beacon_glass"
 		},
 		"decayed_content_hardened_flesh_block": {
-		  "textures": "textures/decayed_content/blocks/hardened_flesh_block"
+		  "textures": "textures/blocks/decayed_blocks/storm_flesh/hardened_flesh_block"
 		},
 		"decayed_content_withered_skeleton": {
-		  "textures": "textures/decayed_content/blocks/flesh_skele"
+		  "textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_skele"
 		},
 		"decayed_content_withered_planks": {
-		  "textures": "textures/decayed_content/blocks/withered_planks"
+		  "textures": "textures/blocks/decayed_blocks/withered_wood/withered_planks"
 		},
 		"decayed_content_withered_pumpkin_top": {
-		  "textures": "textures/decayed_content/blocks/withered_pumpkin_top"
+		  "textures": "textures/blocks/decayed_blocks/withered_foliage/withered_pumpkin_top"
 		},
 		"decayed_content_withered_pumpkin_side": {
-		  "textures": "textures/decayed_content/blocks/withered_pumpkin_side"
+		  "textures": "textures/blocks/decayed_blocks/withered_foliage/withered_pumpkin_side"
 		},
 		"decayed_content_withered_carved_pumpkin": {
-		  "textures": "textures/decayed_content/blocks/withered_carved_pumpkin"
+		  "textures": "textures/blocks/decayed_blocks/withered_foliage/withered_carved_pumpkin"
 		},
 		"decayed_content_withered_sandstone_top": {
-		  "textures": "textures/decayed_content/blocks/withered_sandstone_top"
+		  "textures": "textures/blocks/decayed_blocks/withered_sandstone/withered_sandstone_top"
 		},
 		"decayed_content_withered_chiseled_sandstone": {
-		  "textures": "textures/decayed_content/blocks/withered_chiseled_sandstone"
+		  "textures": "textures/blocks/decayed_blocks/withered_sandstone/withered_chiseled_sandstone"
 		},
 		"decayed_content_withered_cobblestone": {
-		  "textures": "textures/decayed_content/blocks/withered_cobblestone"
+		  "textures": "textures/blocks/decayed_blocks/withered_cobblestone/withered_cobblestone"
 		},
 		"decayed_content_withered_cut_sandstone": {
-		  "textures": "textures/decayed_content/blocks/withered_cut_sandstone"
+		  "textures": "textures/blocks/decayed_blocks/withered_sandstone/withered_cut_sandstone"
 		},
 		"decayed_content_withered_dirt": {
-		  "textures": "textures/decayed_content/blocks/withered_dirt"
+		  "textures": "textures/blocks/decayed_blocks/withered_ground/withered_dirt"
 		},
 		"decayed_content_withered_door_top": {
-		  "textures": "textures/decayed_content/blocks/withered_door_top"
+		  "textures": "textures/blocks/decayed_blocks/withered_wood/withered_door_top"
 		},
 		"decayed_content_withered_door_bottom": {
-		  "textures": "textures/decayed_content/blocks/withered_door_bottom"
+		  "textures": "textures/blocks/decayed_blocks/withered_wood/withered_door_bottom"
 		},
 		"decayed_content_withered_dust": {
-		  "textures": "textures/decayed_content/blocks/withered_dust_dot"
+		  "textures": "textures/blocks/decayed_blocks/withered_ground/withered_dust_dot"
 		},
 		"decayed_content_withered_dust_block": {
-		  "textures": "textures/decayed_content/blocks/withered_dust_block"
+		  "textures": "textures/blocks/decayed_blocks/withered_ground/withered_dust_block"
 		},
 		"decayed_content_withered_flesh_block": {
-		  "textures": "textures/decayed_content/blocks/withered_flesh_block"
+		  "textures": "textures/blocks/decayed_blocks/storm_flesh/withered_flesh_block"
 		},
 		"decayed_content_withered_flesh_veins": {
-		  "textures": "textures/decayed_content/blocks/withered_flesh_veins"
+		  "textures": "textures/blocks/decayed_blocks/storm_flesh/withered_flesh_veins"
 		},
 		"decayed_content_withered_glass_alpha": {
-		  "textures": "textures/decayed_content/blocks/withered_glass_alpha"
+		  "textures": "textures/blocks/decayed_blocks/withered_glass/withered_glass_alpha"
 		},
 		"decayed_content_withered_glass_pane_top": {
-		  "textures": "textures/decayed_content/blocks/withered_glass_pane_top"
+		  "textures": "textures/blocks/decayed_blocks/withered_glass/withered_glass_pane_top"
 		},
 		"decayed_content_withered_jack_o_lantern": {
-		  "textures": "textures/decayed_content/blocks/withered_jack_o_lantern"
+		  "textures": "textures/blocks/decayed_blocks/withered_foliage/withered_jack_o_lantern"
 		},
 		"decayed_content_withered_leaves": {
-		  "textures": "textures/decayed_content/blocks/withered_leaves"
+		  "textures": "textures/blocks/decayed_blocks/withered_foliage/withered_leaves"
 		},
 		"decayed_content_withered_log_top": {
-		  "textures": "textures/decayed_content/blocks/withered_log_top"
+		  "textures": "textures/blocks/decayed_blocks/withered_wood/withered_log_top"
 		},
 		"decayed_content_withered_log": {
-		  "textures": "textures/decayed_content/blocks/withered_log"
+		  "textures": "textures/blocks/decayed_blocks/withered_wood/withered_log"
 		},
 		"decayed_content_withered_mushroom": {
-		  "textures": "textures/decayed_content/blocks/withered_mushroom"
+		  "textures": "textures/blocks/decayed_blocks/withered_foliage/withered_mushroom"
 		},
-		"decayed_content_withered_sand": {
-		  "textures": "textures/decayed_content/blocks/withered_sand"
+		"decayed_sand": {
+		  "textures": "textures/blocks/decayed_blocks/decayed_ground/decayed_sand"
 		},
 		"decayed_content_withered_sandstone_bottom": {
-		  "textures": "textures/decayed_content/blocks/withered_sandstone_bottom"
+		  "textures": "textures/blocks/decayed_blocks/withered_sandstone/withered_sandstone_bottom"
 		},
 		"decayed_content_withered_sandstone": {
-		  "textures": "textures/decayed_content/blocks/withered_sandstone"
+		  "textures": "textures/blocks/decayed_blocks/withered_sandstone/withered_sandstone"
 		},
 		"decayed_content_withered_stone": {
-		  "textures": "textures/decayed_content/blocks/withered_stone"
+		  "textures": "textures/blocks/decayed_blocks/withered_stone/withered_stone"
 		},
 		"decayed_content_withered_torch": {
-		  "textures": "textures/decayed_content/blocks/withered_torch"
+		  "textures": "textures/blocks/decayed_blocks/withered_utility/withered_torch"
 		},
 		"decayed_content_withered_trapdoor": {
-		  "textures": "textures/decayed_content/blocks/withered_trapdoor"
+		  "textures": "textures/blocks/decayed_blocks/withered_wood/withered_trapdoor"
 		},
 		"decayed_content_withered_zombie": {
-		  "textures": "textures/decayed_content/blocks/flesh_zomb"
+		  "textures": "textures/blocks/decayed_blocks/storm_flesh/flesh_zomb"
 		},
 		"decayed_content_withered_phlegm_block": {
-		  "textures": "textures/decayed_content/blocks/withered_phlegm_block"
+		  "textures": "textures/blocks/decayed_blocks/withered_slime/withered_phlegm_block"
 		}
 	}
 }

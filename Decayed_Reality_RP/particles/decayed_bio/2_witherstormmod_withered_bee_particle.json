@@ -5,7 +5,7 @@
       "identifier": "decayed:withered_bee_particle",
       "basic_render_parameters": {
         "material": "particles_alpha",
-        "texture": "textures/decayed_bio/particle/phlegm"
+        "texture": "textures/particle/phlegm/phlegm"
       }
     },
     "components": {

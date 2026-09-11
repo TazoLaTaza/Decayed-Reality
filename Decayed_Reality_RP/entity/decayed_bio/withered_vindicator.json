@@ -8,7 +8,7 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_vindicator"
+        "default": "textures/entity/withered/vindicator/withered_vindicator"
       },
       "geometry": {
         "default": "geometry.vindicator.v1.8"

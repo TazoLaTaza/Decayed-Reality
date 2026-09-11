@@ -8,7 +8,7 @@
         "invisible": "phantom_invisible"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_phantom"
+        "default": "textures/entity/withered/phantom/withered_phantom"
       },
       "geometry": {
         "default": "geometry.phantom"

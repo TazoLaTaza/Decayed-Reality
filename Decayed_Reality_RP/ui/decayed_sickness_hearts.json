@@ -633,7 +633,7 @@
     ],
     "anchor_from": "left_middle",
     "anchor_to": "left_middle",
-    "texture": "textures/decayed_bio/ui/purple_heart",
+    "texture": "textures/ui/sickness/purple_heart",
     "visible": "(($atext - ('%.4s' * $atext)) > $i)"
   },
   "render_half": {
@@ -645,7 +645,7 @@
     ],
     "anchor_from": "left_middle",
     "anchor_to": "left_middle",
-    "texture": "textures/decayed_bio/ui/purple_heart",
+    "texture": "textures/ui/sickness/purple_heart",
     "clip_direction": "left",
     "clip_ratio": 0.5,
     "visible": "(($atext - ('%.4s' * $atext)) > $i)"

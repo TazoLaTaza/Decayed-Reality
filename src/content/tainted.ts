@@ -71,7 +71,7 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry:r})=>{
   r.registerCustomComponent("decayed:torch_particle",{onTick:({block})=>block.dimension.spawnParticle("decayed:withered_torch",{x:block.location.x+0.5,y:block.location.y+0.75,z:block.location.z+0.5})});
 });
 export const corruptionMap:Readonly<Record<string,string>>={
-  "minecraft:stone":"decayed:withered_stone","minecraft:cobblestone":"decayed:withered_cobblestone","minecraft:dirt":"decayed:withered_dirt","minecraft:sand":"decayed:withered_sand","minecraft:oak_planks":"decayed:withered_planks","minecraft:glass":"decayed:withered_glass","minecraft:sandstone":"decayed:withered_sandstone"
+  "minecraft:stone":"decayed:withered_stone","minecraft:cobblestone":"decayed:withered_cobblestone","minecraft:dirt":"decayed:withered_dirt","minecraft:sand":"decayed:decayed_sand","minecraft:oak_planks":"decayed:withered_planks","minecraft:glass":"decayed:withered_glass","minecraft:sandstone":"decayed:withered_sandstone"
 };
 
 type CorruptionJob={dimension:Dimension;center:Vector3;radius:number;cursor:number};

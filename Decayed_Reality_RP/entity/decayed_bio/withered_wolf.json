@@ -7,7 +7,7 @@
         "default": "entity_emissive"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_wolf"
+        "default": "textures/entity/withered/wolf/withered_wolf"
       },
       "geometry": {
         "default": "geometry.wolf"

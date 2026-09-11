@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "meat_pillar",
+		"metalness_emissive_roughness": "meat_pillar_mer"
+	}
+}

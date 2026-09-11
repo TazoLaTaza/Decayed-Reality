@@ -10,7 +10,7 @@
         "charged": "charged_creeper"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_creeper",
+        "default": "textures/entity/withered/creeper/withered_creeper",
         "charged": "textures/entity/creeper/creeper_armor"
       },
       "geometry": {

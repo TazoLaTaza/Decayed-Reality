@@ -10,7 +10,7 @@
 				"default": "geometry.block.entity"
 			},
 			"textures": {
-				"default": "textures/entity/entity_blocks/withered_sand"
+				"default": "textures/entity/falling_blocks/withered_sand"
 			},
 			"render_controllers": [
 				"controller.render.falling_block"

@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/decayed_content/entity/command_block/ribcage"
+        "default": "textures/entity/command_block/ribcage"
       },
       "geometry": {
         "default": "geometry.decayed_content.cbb"

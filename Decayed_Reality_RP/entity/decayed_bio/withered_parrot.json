@@ -7,7 +7,7 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_parrot"
+        "default": "textures/entity/withered/parrot/withered_parrot"
       },
       "geometry": {
         "default": "geometry.parrot"

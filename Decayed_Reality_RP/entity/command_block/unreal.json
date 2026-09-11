@@ -7,7 +7,7 @@
 				"default": "entity_beam_additive"
 			},
 			"textures": {
-				"default": "textures/entity/cc_command_block"
+				"default": "textures/entity/command_block/cc_command_block"
 			},
 			"geometry": {
 				"default": "geometry.unreal"

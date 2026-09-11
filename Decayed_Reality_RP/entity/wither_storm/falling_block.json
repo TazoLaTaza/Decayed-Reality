@@ -7,8 +7,8 @@
         "default":"cluster"
       },
       "textures":{
-        "default":"textures/entity/air",
-        "cluster_darkening":"textures/entity/cluster_darkening"
+        "default":"textures/entity/cluster/air",
+        "cluster_darkening":"textures/entity/cluster/cluster_darkening"
       },
       "geometry":{
         "default":"geometry.cluster"

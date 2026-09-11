@@ -9,8 +9,8 @@
         "mushroom": "mooshroom_mushrooms"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_mushroom_cow",
-        "mushroom": "textures/decayed_bio/blocks/withered_mushroom"
+        "default": "textures/entity/withered/mushroom_cow/withered_mushroom_cow",
+        "mushroom": "textures/blocks/decayed_blocks/withered_foliage/withered_mushroom_alt"
       },
       "geometry": {
         "default": "geometry.mooshroom.v1.8",

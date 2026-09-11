@@ -8,7 +8,7 @@
         "invisible": "spider_invisible"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_spider"
+        "default": "textures/entity/withered/spider/withered_spider"
       },
       "geometry": {
         "default": "geometry.spider.v1.8"

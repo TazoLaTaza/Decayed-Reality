@@ -9,7 +9,7 @@
 				"command_block_glow": "tractor_beam"
 			},
 			"textures": {
-				"default": "textures/entity/entity_blocks/obj_bombF",
+				"default": "textures/entity/formidibomb/obj_bombF",
 				"command_block_glow": "textures/entity/wither_admin/command_block_glow",
 				"command_block_glow_pulsate": "textures/entity/wither_admin/command_block_glow_pulsate"
 			},

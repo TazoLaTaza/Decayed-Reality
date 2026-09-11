@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "twisted_withered_mushroom",
+		"metalness_emissive_roughness": "twisted_withered_mushroom_mer"
+	}
+}

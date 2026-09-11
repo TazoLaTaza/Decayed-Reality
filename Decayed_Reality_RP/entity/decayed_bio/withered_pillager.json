@@ -7,7 +7,7 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_pillager"
+        "default": "textures/entity/withered/pillager/withered_pillager"
       },
       "geometry": {
         "default": "geometry.pillager"

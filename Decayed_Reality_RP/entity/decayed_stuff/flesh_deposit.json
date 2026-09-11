@@ -7,7 +7,7 @@
 				"default": "entity_alphatest"
 			},
 			"textures": {
-				"default": "textures/entity/decayed_stuff/flesh_cluster"
+				"default": "textures/entity/storm_flesh/flesh_cluster"
 			},
 			"geometry": {
 				"default": "geometry.flesh_cluster"

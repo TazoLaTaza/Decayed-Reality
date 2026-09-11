@@ -5,7 +5,7 @@
       "identifier": "decayed:withered_torch",
       "basic_render_parameters": {
         "material": "particles_alpha",
-        "texture": "textures/decayed_content/particle/phlegm"
+        "texture": "textures/particle/phlegm/phlegm_alt"
       }
     },
     "components": {

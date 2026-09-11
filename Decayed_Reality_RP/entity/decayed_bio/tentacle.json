@@ -7,7 +7,7 @@
         "default": "entity"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/wither_storm/tentacle"
+        "default": "textures/entity/wither_storm_body/tentacle/tentacle"
       },
       "geometry": {
         "default": "geometry.decayed_bio.tentacle"

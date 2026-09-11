@@ -8,7 +8,7 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_zombie"
+        "default": "textures/entity/withered/zombie/withered_zombie"
       },
       "geometry": {
         "default": "geometry.zombie.v1.8"

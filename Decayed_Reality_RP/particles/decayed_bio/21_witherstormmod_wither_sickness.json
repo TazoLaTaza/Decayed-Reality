@@ -5,7 +5,7 @@
       "identifier": "decayed:wither_sickness",
       "basic_render_parameters": {
         "material": "particles_alpha",
-        "texture": "textures/decayed_bio/particle/particles"
+        "texture": "textures/particle/sickness/particles"
       }
     },
     "components": {

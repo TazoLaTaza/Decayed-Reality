@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/decayed_content/items/phasometer_model"
+        "default": "textures/models/tools/phasometer/phasometer_model"
       },
       "geometry": {
         "default": "geometry.decayed_content.phaseometer"

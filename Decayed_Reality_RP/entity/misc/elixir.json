@@ -7,7 +7,7 @@
 				"default": "enderman"
 			},
 			"textures": {
-				"default": "textures/entity/elixir"
+				"default": "textures/entity/elixir/elixir"
 			},
 			"geometry": {
 				"default": "geometry.thrown_elixir"

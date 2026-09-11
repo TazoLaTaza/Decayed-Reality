@@ -559,7 +559,7 @@
     "keep_ratio": false,
     "anchor_to": "center",
     "anchor_from": "center",
-    "texture": "textures/decayed_content/ui/phasometer_scope",
+    "texture": "textures/ui/phasometer/phasometer_scope",
     "bindings": [
       {
         "binding_name": "#hud_title_text_string"

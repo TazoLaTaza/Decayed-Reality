@@ -7,7 +7,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { center, containerOf, dropInventory, ensureInventory, takeOne } from "./inventory.js";
 const BLOCK="decayed:super_beacon",ENTITY="decayed:super_beacon_inventory";
 const recipes:Readonly<Record<string,readonly [number,string]>>={
-  "minecraft:sand":[6,"decayed:withered_sand"],"minecraft:torch":[3,"decayed:withered_torch"],"minecraft:redstone":[6,"decayed:withered_dust"],"minecraft:cobblestone":[6,"decayed:withered_cobblestone"],"minecraft:dirt":[6,"decayed:withered_dirt"]
+  "minecraft:sand":[6,"decayed:decayed_sand"],"minecraft:torch":[3,"decayed:withered_torch"],"minecraft:redstone":[6,"decayed:withered_dust"],"minecraft:cobblestone":[6,"decayed:withered_cobblestone"],"minecraft:dirt":[6,"decayed:withered_dirt"]
 };
 const active=(block:Block):boolean=>{
   const minerals=new Set(["minecraft:lapis_block","minecraft:iron_block","minecraft:gold_block","minecraft:diamond_block","minecraft:emerald_block","minecraft:netherite_block"]);

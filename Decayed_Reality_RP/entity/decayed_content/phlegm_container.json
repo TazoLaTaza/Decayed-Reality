@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/decayed_content/blocks/withered_phlegm_block"
+        "default": "textures/blocks/decayed_blocks/withered_slime/withered_phlegm_block"
       },
       "geometry": {
         "default": "geometry.decayed_content.invisible"

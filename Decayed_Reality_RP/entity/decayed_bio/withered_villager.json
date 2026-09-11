@@ -9,7 +9,7 @@
         "masked": "zombie_villager_v2_masked"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_villager",
+        "default": "textures/entity/withered/villager/withered_villager",
         "desert": "textures/entity/zombie_villager2/biomes/biome-desert-zombie",
         "jungle": "textures/entity/zombie_villager2/biomes/biome-jungle-zombie",
         "plains": "textures/entity/zombie_villager2/biomes/biome-plains-zombie",

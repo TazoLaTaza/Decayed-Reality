@@ -31,7 +31,7 @@ for(const {f,e} of entities){
 }
 for(const f of manifest.files.filter((f:string)=>f.endsWith(".json")&&f.startsWith("Decayed_Reality_RP/")&&!["Decayed_Reality_RP/sounds.json","Decayed_Reality_RP/sounds/sound_definitions.json","Decayed_Reality_RP/ui/hud_screen.json","Decayed_Reality_RP/textures/item_texture.json"].includes(f))){
   for(const value of values(read(f))){
-    if(value.startsWith("textures/decayed_bio/"))assert.ok(["",".png",".tga"].some(ext=>fs.existsSync("Decayed_Reality_RP/"+value+ext)),f+": missing texture "+value);
+    if(value.startsWith("textures/"))assert.ok(["",".png",".tga"].some(ext=>fs.existsSync("Decayed_Reality_RP/"+value+ext)),f+": missing texture "+value);
     if(/^(geometry\.|animation\.|controller\.animation\.|controller\.render\.)decayed_bio\./.test(value))assert.ok(definitions.has(value),f+": missing resource "+value);
     if(/^decayed:(wither_sickness|withered_smoke|withered_bee_particle)$/.test(value))assert.ok(definitions.has(value),f+": missing particle "+value);
   }

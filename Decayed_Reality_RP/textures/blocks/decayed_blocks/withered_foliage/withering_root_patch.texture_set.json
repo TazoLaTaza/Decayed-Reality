@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "withering_root_patch",
+		"metalness_emissive_roughness": "withering_root_patch_mer"
+	}
+}

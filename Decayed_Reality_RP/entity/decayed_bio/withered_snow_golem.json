@@ -8,10 +8,10 @@
         "default": "entity_emissive"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_snow_golem",
-        "top_bottom": "textures/decayed_bio/blocks/withered_pumpkin_top",
-        "side": "textures/decayed_bio/blocks/withered_pumpkin_side",
-        "front": "textures/decayed_bio/blocks/withered_carved_pumpkin"
+        "default": "textures/entity/withered/snow_golem/withered_snow_golem",
+        "top_bottom": "textures/blocks/decayed_blocks/withered_foliage/withered_pumpkin_top_alt",
+        "side": "textures/blocks/decayed_blocks/withered_foliage/withered_pumpkin_side_alt",
+        "front": "textures/blocks/decayed_blocks/withered_foliage/withered_carved_pumpkin_alt"
       },
       "geometry": {
         "default": "geometry.snowgolem.v1.8",

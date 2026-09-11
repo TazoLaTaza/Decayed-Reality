@@ -8,10 +8,10 @@
         "emissive": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_iron_golem",
-        "cracked_high": "textures/decayed_bio/entity/withered/withered_iron_golem_crackiness_high",
-        "cracked_med": "textures/decayed_bio/entity/withered/withered_iron_golem_crackiness_medium",
-        "cracked_low": "textures/decayed_bio/entity/withered/withered_iron_golem_crackiness_low",
+        "default": "textures/entity/withered/iron_golem/withered_iron_golem",
+        "cracked_high": "textures/entity/withered/iron_golem/withered_iron_golem_crackiness_high",
+        "cracked_med": "textures/entity/withered/iron_golem/withered_iron_golem_crackiness_medium",
+        "cracked_low": "textures/entity/withered/iron_golem/withered_iron_golem_crackiness_low",
         "cracked_none": "textures/entity/iron_golem/cracked_none"
       },
       "geometry": {

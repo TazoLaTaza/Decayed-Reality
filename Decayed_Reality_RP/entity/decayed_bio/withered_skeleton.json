@@ -8,7 +8,7 @@
         "default": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/decayed_bio/entity/withered/withered_skeleton"
+        "default": "textures/entity/withered/skeleton/withered_skeleton"
       },
       "geometry": {
         "default": "geometry.skeleton.v1.8"

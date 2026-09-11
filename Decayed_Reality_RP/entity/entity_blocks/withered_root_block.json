@@ -10,7 +10,7 @@
 				"default": "geometry.decayed_root"
 			},
 			"textures": {
-				"default": "textures/entity/entity_blocks/withered_roots"
+				"default": "textures/entity/falling_blocks/withered_roots"
 			},
 			"scripts": {
 				"initialize": [

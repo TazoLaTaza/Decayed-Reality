@@ -1,0 +1,7 @@
+{
+	"format_version": "1.16.100",
+	"minecraft:texture_set": {
+		"color": "withered_dust_d",
+		"metalness_emissive_roughness": "withered_dust_d_mer"
+	}
+}
