@@ -290,7 +290,7 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3):boolean=>{
   try{srcLoc=s.getHeadLocation()}catch(error){reportCaughtError("systems/WitherCombat","srcLoc=s.getHeadLocation() at source line 335",error);srcLoc=s.location}
 
   let skull;
-  try{skull=dim.spawnEntity(projId,srcLoc)}catch(error){reportCaughtError("systems/WitherCombat","skull=dim.spawnEntity(projId,srcLoc) at source line 338",error);return}
+  try{skull=dim.spawnEntity(projId,srcLoc)}catch(error){reportCaughtError("systems/WitherCombat","skull=dim.spawnEntity(projId,srcLoc) at source line 338",error);return false}
 
   const proj=skull.getComponent("projectile"); if(!proj) return false;
   proj.owner=s;
