@@ -472,14 +472,14 @@ scheduleInterval("systems/stormAI","gameplay",()=>{
   const config=StormAI._refreshCfg();
   if(!config.enabled||!config.aura.enabled||system.currentTick%config.aura.tickInterval!==0)return;
   for(const wither of cache.commandedWithers??[]){
-    if(!wither?.isValid||!isCatalystState(wither))continue;
+    if(!wither?.isValid||!isCatalystState(wither)||(wither.getComponent("minecraft:health")?.currentValue??0)<=1)continue;
     try{if(config.aura.variantDisable>=0&&(wither.getComponent("minecraft:variant")?.value??0)===config.aura.variantDisable)continue}catch(error){reportCaughtError("systems/stormAI","if(config.aura.variantDisable>=0&&(wither.getComponent(\"minecraft:variant\")?.value??0)===config.aura.variantDisable)continue at source line 472",error);}
     let radius=config.aura.baseRadius;
     try{const mark=wither.getComponent("minecraft:mark_variant")?.value??0;if(mark>config.aura.markStart)radius*=1+(mark-config.aura.markStart)*config.aura.markScale}catch(error){reportCaughtError("systems/stormAI","const mark=wither.getComponent(\"minecraft:mark_variant\")?.value??0;if(mark>config.aura.markStart)radius*=1+(mark-config.aura.markStart)*conf at source line 474",error);}
     let entities:Entity[]=[];
     try{entities=wither.dimension.getEntities({location:wither.location,maxDistance:radius})}catch(error){reportCaughtError("systems/stormAI","entities=wither.dimension.getEntities({location:wither.location,maxDistance:radius}) at source line 476",error);}
     for(const entity of entities){
-      if(!entity?.isValid||entity.id===wither.id||(config.aura.excludeFamily&&hasFamily(entity,config.aura.excludeFamily)))continue;
+      if(!entity?.isValid||entity.id===wither.id||entity.typeId==="decayed:cluster"||(config.aura.excludeFamily&&hasFamily(entity,config.aura.excludeFamily)))continue;
       try{entity.addEffect("wither",config.aura.duration,{amplifier:config.aura.amplifier,showParticles:false})}catch(error){reportCaughtError("systems/stormAI","entity.addEffect(\"wither\",config.aura.duration,{amplifier:config.aura.amplifier,showParticles:false}) at source line 479",error);}
     }
   }
@@ -489,7 +489,7 @@ scheduleInterval("systems/stormAI","gameplay",()=>{
 // SCRIPTED COMMANDED-WITHER SIDE GLIDES
 // -----------------------------------------------------------------------------
 const beginSideGlide=(wither:Entity,side:"lefty"|"righty"):void=>{
-  if(!isCatalystState(wither))return;
+  if(!isCatalystState(wither)||(wither.getComponent("minecraft:health")?.currentValue??0)<=1)return;
   const animation=side==="lefty"?"animation.commanded.glide_left":"animation.commanded.glide_right";
   wither.addTag(side);
   try{wither.runCommand(`playanimation @s ${animation}`);wither.dimension.playSound("block.cluster_consume",wither.location,{volume:1,pitch:0.9})}catch(error){reportCaughtError("systems/stormAI","start Catalyst side glide",error)}

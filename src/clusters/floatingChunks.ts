@@ -9,7 +9,7 @@ import { cache } from "./cache.js";
 import { claimTerrainClusterSpawnBudget, consumeClusterGroup, markClusterActivated, markClusterPulled, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "./clusterData.js";
 import type { ClusterPullMode } from "./clusterData.js";
 import { createClusterFromBlock } from "./displayEntity.js";
-import { COMMANDED_CLUSTER_ABSORPTION, CLUSTER_TAGS, SMALL_INDIVIDUAL_CLUSTER_CONFIG, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, commandedClusterRadius, smallIndividualAttemptBudget, terrainClusterImpactSpec } from "./clusterConfig.js";
+import { clusterAbsorptionTarget,CATALYST_CLUSTER_CONFIG,catalystOutputScale,CLUSTER_DYNAMIC, CLUSTER_TAGS, SMALL_INDIVIDUAL_CLUSTER_CONFIG, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG, commandedClusterRadius, smallIndividualAttemptBudget, terrainClusterImpactSpec } from "./clusterConfig.js";
 import { createTerrainClusterShape, createTerrainImpactShape } from "./clusterShape.js";
 import type { ClusterShapeOffset } from "./clusterShape.js";
 import { hasAxisSurfaceWithin, pointWithinRadius } from "./surfaceProximity.js";
@@ -62,12 +62,37 @@ const reservedBlocks=new Set<string>();
 let cursor=0,smallCursor=0,smallSourceCursor=0,leafCursor=0,started=false;
 
 const reservationKey=(dimension:Dimension,x:number,y:number,z:number):string=>`${dimension.id}|${x}|${y}|${z}`;
+type CatalystOutput={tick:number;attempts:number;generated:number;live:Map<string,Entity>;snapshot?:readonly Entity[]};
+const catalystOutput=new Map<string,CatalystOutput>();
+const outputFor=(source:Entity):CatalystOutput=>{
+  let state=catalystOutput.get(source.id);
+  if(!state){state={tick:system.currentTick,attempts:0,generated:0,live:new Map()};catalystOutput.set(source.id,state)}
+  if(system.currentTick-state.tick>=Math.max(1,CATALYST_CLUSTER_CONFIG.interval)){state.tick=system.currentTick;state.attempts=0;state.generated=0}
+  if(state.snapshot!==cache.clusterEntities){
+    state.snapshot=cache.clusterEntities;
+    for(const cluster of cache.clusterEntities??[])if(cluster.isValid&&(cluster.getDynamicProperty("decayed:catalyst_cluster_owner")===source.id||cluster.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)===source.id))state.live.set(cluster.id,cluster);
+  }
+  for(const [id,entity] of state.live)if(!entity.isValid)state.live.delete(id);
+  return state;
+};
+export const claimCatalystAttempt=(source:Entity):boolean=>{
+  if(!isCatalystState(source))return true;
+  const state=outputFor(source),scale=catalystOutputScale(getComponentValue(source,"minecraft:mark_variant"));
+  if(state.attempts>=Math.floor(CATALYST_CLUSTER_CONFIG.attemptsPerInterval*scale))return false;
+  state.attempts++;return true;
+};
+export const createForSource=(source:Entity,block:Block,location?:Vector3,activationTicks?:number):Entity|undefined=>{
+  if(!isCatalystState(source))return createClusterFromBlock(block,location,activationTicks);
+  const state=outputFor(source),scale=catalystOutputScale(getComponentValue(source,"minecraft:mark_variant"));
+  if((source.getComponent("minecraft:health")?.currentValue??0)<=1||state.live.size>=CATALYST_CLUSTER_CONFIG.maxLiveClusters||state.generated>=Math.floor(CATALYST_CLUSTER_CONFIG.maxGeneratedPerInterval*scale))return;
+  const entity=createClusterFromBlock(block,location,activationTicks);if(entity){entity.setDynamicProperty("decayed:catalyst_cluster_owner",source.id);state.generated++;state.live.set(entity.id,entity)}return entity;
+};
 const commandedRadialRadius=(source:Entity):number=>isCatalystState(source)?commandedClusterRadius(getComponentValue(source,"minecraft:mark_variant")):0;
-const activeCommandedRadialSource=(source:Entity):boolean=>isPassiveCommandedStorm(source)&&commandedRadialRadius(source)>0;
+const activeCommandedRadialSource=(source:Entity):boolean=>isPassiveCommandedStorm(source)&&(source.getComponent("minecraft:health")?.currentValue??0)>1&&commandedRadialRadius(source)>0;
 const activeBodySource=(source:Entity):boolean=>isBodyClusterStorm(source)||activeCommandedRadialSource(source);
 const activeLeafSource=(source:Entity):boolean=>isBodyClusterStorm(source)||isActiveCommandedStorm(source);
 const radialRadius=(source:Entity):number=>isCatalystState(source)?commandedRadialRadius(source):SPAWN_CONFIG.surfaceRadius;
-const minimumRadialRadius=(source:Entity):number=>isCatalystState(source)?0:Math.min(SPAWN_CONFIG.minimumRadius,Math.max(0,radialRadius(source)-1));
+const minimumRadialRadius=(source:Entity):number=>isCatalystState(source)?Math.min(CATALYST_CLUSTER_CONFIG.minimumRadius,Math.max(0,radialRadius(source)-1)):Math.min(SPAWN_CONFIG.minimumRadius,Math.max(0,radialRadius(source)-1));
 const nearSurface=(source:Entity):boolean=>{
   const radius=radialRadius(source);if(radius<=0)return false;
   const cached=surfaceStates.get(source.id);if(cached&&cached.radius===radius&&system.currentTick<cached.nextTick)return cached.near;
@@ -214,7 +239,7 @@ const enqueueSmallAtBlock=(source:Entity,block:Block):boolean=>{
 const activateCommandedCluster=(cluster:Entity,source:Entity):void=>{
   if(!isCatalystState(source))return;
   markClusterActivated(cluster);markClusterPulled(cluster);
-  const dx=source.location.x-cluster.location.x,dy=source.location.y+COMMANDED_CLUSTER_ABSORPTION.centerYOffset-cluster.location.y,dz=source.location.z-cluster.location.z,length=Math.hypot(dx,dy,dz)||1;
+  const target=clusterAbsorptionTarget(source),dx=target.x-cluster.location.x,dy=target.y-cluster.location.y,dz=target.z-cluster.location.z,length=Math.hypot(dx,dy,dz)||1;
   try{cluster.applyImpulse({x:dx/length*.16,y:dy/length*.16,z:dz/length*.16})}catch(error){reportCaughtError("clusters/floatingChunks","start commanded proximity pull",error,{cooldownTicks:100})}
 };
 const spawnTerrainClusterAtBlock=(source:Entity,mode:ClusterPullMode,block:Block):Entity|undefined=>{
@@ -223,7 +248,7 @@ const spawnTerrainClusterAtBlock=(source:Entity,mode:ClusterPullMode,block:Block
   if(selection.kind){enqueueAtBlock(source,mode,block,selection.kind==="single"?1:2,selection.kind==="single"?1:SPAWN_CONFIG.beam.radius);return undefined}
   const sourceType=block.typeId,{shape,flatVariant}=selection,center={x:block.x,y:block.y,z:block.z};
   let entity:Entity|undefined;
-  try{entity=createClusterFromBlock(block,{x:block.x+0.5,y:block.y,z:block.z+0.5})}catch(error){reportCaughtError("clusters/floatingChunks","create terrain cluster leader",error,{cooldownTicks:100});return undefined}
+  try{entity=createForSource(source,block,{x:block.x+0.5,y:block.y,z:block.z+0.5})}catch(error){reportCaughtError("clusters/floatingChunks","create terrain cluster leader",error,{cooldownTicks:100});return undefined}
   if(!entity)return undefined;
   markTerrainCluster(entity,shape,sourceType,flatVariant,isDestroyerClusterSource(source));setClusterPullOwner(entity,mode,source.id);activateCommandedCluster(entity,source);queueTerrainClusterImpact(entity,center,shape,sourceType,flatVariant);
   return entity;
@@ -293,6 +318,7 @@ const processScheduledSpawns=():void=>{
     const request=scheduledSpawns.shift()!,batch=request.batch;
     batch.remaining--;processed++;
     if(batch.source.id!==batch.sourceId||!validSource(batch.source,"vortex"))continue;
+    if(!claimCatalystAttempt(batch.source))continue;
     const spacingSq=request.kind==="group"?36:16;
     const block=pickSpacedBlock(batch.source,batch.selected,spacingSq);
     if(!block)continue;
@@ -317,7 +343,7 @@ const clearNearbyItems=(job:ClusterJob):void=>{
   const location=job.leader&&validEntity(job.leader)?job.leader.location:{x:job.center.x+0.5,y:job.center.y+0.5,z:job.center.z+0.5};
   let items:Entity[]=[];
   try{items=job.dimension.getEntities({type:"minecraft:item",location,maxDistance:radius})}catch(error){reportCaughtError("clusters/floatingChunks","items=job.dimension.getEntities({type:\"minecraft:item\",location,maxDistance:radius}) at source line 215",error);}
-  for(const item of items.slice(0,48))try{if(item.isValid)item.remove()}catch(error){reportCaughtError("clusters/floatingChunks","if(item.isValid)item.remove() at source line 216",error);}
+  for(const item of items.slice(0,48))try{if(item.isValid&&item.getComponent("minecraft:item")?.itemStack?.typeId!=="decayed:command_star")item.remove()}catch(error){reportCaughtError("clusters/floatingChunks","if(item.isValid)item.remove() at source line 216",error);}
 };
 
 /** Finalizes a job and releases all of its reserved source blocks. */
@@ -336,7 +362,7 @@ const processOperation=(job:ClusterJob):boolean=>{
   const location={x:block.x+0.5,y:block.y,z:block.z+0.5};
   if(job.sourceMode==="vortex"&&!withinBodyRadius(job.source,location))return job.index>=job.offsets.length;
   let entity:Entity|undefined;
-  try{entity=createClusterFromBlock(block,location)}catch(error){reportCaughtError("clusters/floatingChunks","entity=createClusterFromBlock(block,location) at source line 235",error);if(isChunkError(error))return true}
+  try{entity=createForSource(job.source,block,location)}catch(error){reportCaughtError("clusters/floatingChunks","entity=createClusterFromBlock(block,location,activationTicks) at source line 235",error);if(isChunkError(error))return true}
   if(!entity)return job.index>=job.offsets.length;
   if(!job.leader){
     job.leader=entity;job.leaderOffset=offset;
@@ -372,7 +398,7 @@ export const processSmallIndividualClusters=():number=>{
   const progress=sources.reduce((best,source)=>Math.max(best,clusterPhaseProgress(source)),0),attempts=smallIndividualAttemptBudget(progress,pressure);
   for(let attempt=0;attempt<attempts&&smallJobs.length<SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit&&workNow()<deadline;attempt++){
     const source=sources[smallSourceCursor%sources.length];smallSourceCursor=(smallSourceCursor+1)%sources.length;
-    if(!nearSurface(source))continue;
+    if(!nearSurface(source)||!claimCatalystAttempt(source))continue;
     const block=pickTerrainBlockNear(source.dimension,source.location,radialRadius(source),!isCatalystState(source),minimumRadialRadius(source),candidate=>withinBodyBlock(source,candidate)&&isTerrainClusterSourceBlock(candidate.typeId),SMALL_INDIVIDUAL_CLUSTER_CONFIG.pickAttempts,deadline);
     if(block)enqueueSmallAtBlock(source,block);
   }
@@ -396,10 +422,11 @@ const discoverLeaves=():void=>{
     if(tick<state.nextTick||activeLeafGroups(source.id)>=LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm)continue;state.nextTick=tick+LEAF_ABSORPTION_CONFIG.scanInterval;
     const range=source.dimension.heightRange,span=LEAF_ABSORPTION_CONFIG.maxRadius-LEAF_ABSORPTION_CONFIG.minRadius;
     for(let ray=0;ray<LEAF_ABSORPTION_CONFIG.scanRays&&rayBudget>0&&activeLeafGroups(source.id)<LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm;ray++){
+      if(!claimCatalystAttempt(source))break;
       rayBudget--;const n=state.cursor++,fraction=((n*0.61803398875)%1),radius=LEAF_ABSORPTION_CONFIG.minRadius+Math.sqrt(fraction)*span,angle=n*GOLDEN_ANGLE+(source.id.length%31)*.17;
       const origin={x:source.location.x+Math.cos(angle)*radius,y:Math.min(range.max-1,source.location.y+48),z:source.location.z+Math.sin(angle)*radius};
       if(origin.y<range.min||!source.dimension.isChunkLoaded(origin))continue;
-      try{const hit=source.dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:Math.min(192,origin.y-range.min),includeLiquidBlocks:false,includePassableBlocks:true})?.block;if(isLeafBlock(hit))enqueueLeafGroup(source,hit)}
+      try{const hit=source.dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:Math.min(192,origin.y-range.min),includeLiquidBlocks:false,includePassableBlocks:true})?.block;if(isLeafBlock(hit)&&(!isCatalystState(source)||withinBodyBlock(source,hit)))enqueueLeafGroup(source,hit)}
       catch(error){reportCaughtError("clusters/floatingChunks","discover leaf canopy",error,{cooldownTicks:100,details:{stormId:source.id}})}
     }
   }
@@ -409,7 +436,7 @@ const finishLeafJob=(index:number):void=>{const [job]=leafJobs.splice(index,1);i
 const processLeafOperation=(job:LeafJob):boolean=>{
   if(job.index>=job.offsets.length)return true;const offset=job.offsets[job.index++],block=terrainAt(job.dimension,job.center.x+offset.x,job.center.y+offset.y,job.center.z+offset.z);
   if(!isLeafBlock(block))return job.index>=job.offsets.length;
-  let entity:Entity|undefined;try{entity=createClusterFromBlock(block,{x:block.x+.5,y:block.y,z:block.z+.5})}catch(error){reportCaughtError("clusters/floatingChunks","convert leaf debris",error,{cooldownTicks:40});return true}
+  let entity:Entity|undefined;try{entity=createForSource(job.source,block,{x:block.x+.5,y:block.y,z:block.z+.5})}catch(error){reportCaughtError("clusters/floatingChunks","convert leaf debris",error,{cooldownTicks:40});return true}
   if(!entity)return job.index>=job.offsets.length;try{entity.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("clusters/floatingChunks","tag leaf debris",error,{cooldownTicks:100})}
   if(!job.leader){job.leader=entity;job.leaderOffset=offset;setClusterPullOwner(entity,"vortex",job.sourceId);markClusterActivated(entity);leafGroups.set(entity.id,{leader:entity,source:job.source,sourceId:job.sourceId,born:system.currentTick})}
   else{const root=job.leaderOffset!;registerGluedChild(job.leader,entity,{x:offset.x-root.x,y:offset.y-root.y,z:offset.z-root.z})}
@@ -433,10 +460,11 @@ const scheduleWaves=():void=>{
   const tick=system.currentTick,sources=[...(cache.mainStormDragons??[]),...(cache.commandedWithers??[])].filter(source=>activeBodySource(source));
   if(!sources.length){nextWaveTick.clear();surfaceStates.clear();return}
   const activeIds=new Set<string>();
+  for(const id of catalystOutput.keys())if(!sources.some(source=>source.id===id&&isCatalystState(source)))catalystOutput.delete(id);
   for(const source of sources){
     activeIds.add(source.id);
     if(!nearSurface(source))continue;
-    const progress=clusterPhaseProgress(source),commandedStage=isCatalystState(source)?normalizeCommandedStage(getComponentValue(source,"minecraft:mark_variant")):40,earlyCommanded=isCatalystState(source)&&commandedStage<16,spec:WaveSpec={...SPAWN_CONFIG.body,groups:earlyCommanded?SPAWN_CONFIG.body.groups*3:SPAWN_CONFIG.body.groups,singles:earlyCommanded?SPAWN_CONFIG.body.singles*3:SPAWN_CONFIG.body.singles,interval:isCatalystState(source)?Math.round(40-16*catalystProgress(getComponentValue(source,"minecraft:mark_variant"))):Math.round(60-40*progress),intervalVariance:5};
+    const progress=clusterPhaseProgress(source),commandedStage=isCatalystState(source)?normalizeCommandedStage(getComponentValue(source,"minecraft:mark_variant")):40,earlyCommanded=isCatalystState(source)&&commandedStage<16,spec:WaveSpec={...SPAWN_CONFIG.body,groups:earlyCommanded?SPAWN_CONFIG.body.groups*3:SPAWN_CONFIG.body.groups,singles:earlyCommanded?SPAWN_CONFIG.body.singles*3:SPAWN_CONFIG.body.singles,interval:isCatalystState(source)?CATALYST_CLUSTER_CONFIG.interval:Math.round(60-40*progress),intervalVariance:5};
     let next=nextWaveTick.get(source.id);
     if(next===undefined){nextWaveTick.set(source.id,tick+randomWaveInterval(spec));scheduleWave(source,spec);continue}
     if(tick<next)continue;

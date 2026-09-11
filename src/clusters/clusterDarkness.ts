@@ -5,7 +5,7 @@ import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 import { cache } from "./cache.js";
-import { CLUSTER_RUNTIME_CONFIG } from "./clusterConfig.js";
+import { CLUSTER_RUNTIME_CONFIG,clusterAbsorptionTarget } from "./clusterConfig.js";
 import { getClusterMembers, getClusterPullOwner, isClusterPullable, resolveClusterLeader } from "./clusterData.js";
 import { validEntity } from "./clusterUtils.js";
 import { getBeamLoc, isSkin10Dragon } from "../beam_functions/beam_loc.js";
@@ -26,19 +26,19 @@ const PROPERTY="decayed:stormdist";
  * scaleXZ stretches the volume horizontally while scaleY stretches it vertically.
  */
 export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
-  distance:60,
+  distance:5,
   maxFrame:39,
   updateInterval:1,
   epsilon:0.05,
   smoothing:0.16,
   beamTravel:{distance:66,maxStep:0.65},
   body:[
-    {offset:{x:0,y:22,z:0},scaleXZ:3.2,scaleY:2.68,compensation:24},
-    {offset:{x:0,y:-4,z:0},scaleXZ:2.85,scaleY:3.55,compensation:24}
+    {offset:{x:0,y:21,z:0},scaleXZ:3.2,scaleY:2.68,compensation:78},
+    {offset:{x:0,y:-5,z:0},scaleXZ:2.85,scaleY:3.55,compensation:78}
   ],
-  commanded:{offset:{x:0,y:-0.5,z:0},scaleXZ:1,scaleY:0.8,compensation:5},
-  head:{offset:{x:0,y:0,z:0},scaleXZ:1.55,scaleY:1.55,compensation:10},
-  beam:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:1,compensation:18}
+  commanded:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:0.8,compensation:4},
+  head:{offset:{x:0,y:0,z:0},scaleXZ:1.55,scaleY:1.55,compensation:60},
+  beam:{offset:{x:0,y:0,z:0},scaleXZ:1,scaleY:1,compensation:68}
 };
 
 const values=new Map<string,number>(),beamTransitions=new Set<string>();
@@ -85,10 +85,10 @@ export const getClusterDarknessConfig=():DarknessConfig=>{
   return cachedConfig;
 };
 
-const rotateOffset=(entity:Entity,offset:Vector3):Vector3=>{
+const rotateOffset=(entity:Entity,offset:Vector3,absorption=false):Vector3=>{
   let yaw=0;
   try{yaw=entity.getRotation().y*Math.PI/180}catch(error){reportCaughtError("clusters/clusterDarkness","yaw=entity.getRotation().y*Math.PI/180 at source line 77",error);}
-  const sin=Math.sin(yaw),cos=Math.cos(yaw),base=entity.location;
+  const sin=Math.sin(yaw),cos=Math.cos(yaw),base=absorption?clusterAbsorptionTarget(entity):entity.location;
   return{
     x:base.x+offset.x*cos-offset.z*sin,
     y:base.y+offset.y,
@@ -117,8 +117,8 @@ const collectSources=(config:DarknessConfig):{vortex:Source[];beam:Source[];byOw
 
   for(const entity of cache.vortexSources??[]){
     if(!validEntity(entity))continue;
-    if(isCatalystState(entity))add(vortex,"vortex",{entity,kind:"commanded",points:[buildPoint(entity,config.commanded)]});
-    else add(vortex,"vortex",{entity,kind:"body",points:[buildPoint(entity,config.body[0]),buildPoint(entity,config.body[1])]});
+    if(isCatalystState(entity))add(vortex,"vortex",{entity,kind:"commanded",points:[buildPoint(entity,config.commanded,rotateOffset(entity,config.commanded.offset,true))]});
+    else add(vortex,"vortex",{entity,kind:"body",points:[buildPoint(entity,config.body[0],rotateOffset(entity,config.body[0].offset,true)),buildPoint(entity,config.body[1],rotateOffset(entity,config.body[1].offset,true))]});
   }
 
   for(const entity of cache.stormHeads??[])if(validEntity(entity))add(vortex,"vortex",{entity,kind:"head",points:[buildPoint(entity,config.head)]});

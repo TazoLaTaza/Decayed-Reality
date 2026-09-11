@@ -378,8 +378,8 @@
 						"-3.9 * (1.0 - math.clamp((query.has_property('decayed:beam_distance') ? query.property('decayed:beam_distance') : 196) / (409.90625 * (query.has_property('decayed:head_scale') ? query.property('decayed:head_scale') : 1)), 0.00732, 1.2))"
 					],
 					"scale": [
-						0.4,
-						0.4,
+                        "0.4 * query.property('decayed:beam_radius_scale')",
+                        "0.4 * query.property('decayed:beam_radius_scale')",
 						"1.8*math.clamp((query.has_property('decayed:beam_distance') ? query.property('decayed:beam_distance') : 196) / (409.90625 * (query.has_property('decayed:head_scale') ? query.property('decayed:head_scale') : 1)), 0.00732, 1.2)"
 					]
 				}

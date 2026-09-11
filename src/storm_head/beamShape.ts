@@ -1,3 +1,4 @@
+import { BEAM_VISUAL_CFG } from "./config.js";
 import type { Vector3 } from "@minecraft/server";
 export type ConeShape={origin:Vector3;direction:Vector3;length:number;radius:number;endRadius:number;height?:number;endHeight?:number};
 type Bounds={center:Vector3;extent:Vector3};
@@ -19,6 +20,6 @@ export const beamIntersectsBounds=(s:ConeShape,b:Bounds,scale=1):boolean=>{
   return true;
 };
 export const dragonBeamProfile=(small:boolean|number):{radius:number;endRadius:number;height:number;endHeight:number}=>{
-  const scale=typeof small==="number"?small:small?.4:1;
+  const scale=(typeof small==="number"?small:small?.4:1)*BEAM_VISUAL_CFG.radiusScale;
   return{radius:.080614625*scale,endRadius:5.159375*scale,height:.086328125*scale,endHeight:5.525*scale};
 };

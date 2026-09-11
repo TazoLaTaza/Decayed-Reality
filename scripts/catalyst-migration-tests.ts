@@ -19,7 +19,7 @@ Entity.prototype.getDynamicPropertyIds=function(){return [...this.dynamic.keys()
 let eventHandler;export const bindEventHandler=fn=>eventHandler=fn;
 Entity.prototype.triggerEvent=function(id){eventHandler(this,id)};
 `;
-const modules=["core/stormIdentity","storm_head/commandedHeads","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/absorption","ticking/CommandedWitherTick","ticking/WitherStormTick_evolution","ticking/legacyCatalyst","systems/reviveLayout","content/stormState","clusters/clusterUtils","clusters/phaseProgress","clusters/clusterPull","clusters/clusterConfig","core/world"];
+const modules=["storm_head/state","core/stormIdentity","storm_head/commandedHeads","storm_head/source","storm_head/headController","storm_head/beamController","storm_head/absorption","ticking/CommandedWitherTick","ticking/WitherStormTick_evolution","ticking/legacyCatalyst","systems/reviveLayout","content/stormState","clusters/clusterUtils","clusters/phaseProgress","clusters/clusterPull","clusters/clusterConfig","core/world"];
 const bundled=await build({stdin:{contents:modules.map(p=>"export * from './src/"+p+".ts';").join("\n")+"\nexport * from '@minecraft/server';export * from './src/ticking/TickBus.js';export * from './src/core/Scheduler.js';",resolveDir:resolve(".")},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"host",setup(b){
   b.onResolve({filter:/.*/},a=>{const p=resolve(a.resolveDir,a.path).replaceAll("\\","/"),k=Object.keys(mocks).find(k=>a.path===k||p.endsWith("/"+k));return k?{path:k,namespace:"mock"}:undefined});
   b.onLoad({filter:/.*/,namespace:"mock"},a=>({contents:mocks[a.path],loader:"js"}));
@@ -175,4 +175,111 @@ await test("Catalyst BP group/event references and RP aliases resolve; unsupport
   for(const [alias,path] of Object.entries(client.textures))if(alias.startsWith("catalyst_"))assert.ok([".png",".tga"].some(ext=>existsSync("Decayed_Reality_RP/"+path+ext)),"missing texture "+path);
   for(const [id,renderer] of index)if(id.startsWith("controller.render.catalyst."))for(const match of JSON.stringify(renderer).matchAll(/(?:geometry|texture|material)\\.([a-z0-9_.]+)/gi)){const kind=match[0].split(".")[0].toLowerCase(),map=kind==="geometry"?"geometry":kind==="texture"?"textures":"materials";assert.ok(client[map][match[1]],"missing render alias "+match[0])}
   assert.ok(dragon.description.scripts.animate.some((v:any)=>JSON.stringify(v).includes("query.has_any_family('main_wither_storm')")));
+});
+
+await test("confirmed head death immediately removes the entity and saved binding, then reconciles its slot",()=>{
+  reset();const owner=catalyst("3.0"),dead=heads(owner)[0],slot=api.commandedHeadSlot(dead);
+  api.cleanupDeadHead(dead);
+  assert.equal(dead.isValid,false);assert.equal(owner.getDynamicProperty("decayed:commanded_head_"+slot),undefined);
+  assert.equal(api.headBindings.has(dead.id),false);api.reconcileCommandedHeads(owner);
+  assert.equal(heads(owner).length,3);assert.ok(heads(owner).every((head:any)=>head.id!==dead.id));
+  const body=api.transformCommandedWither(owner),head=bodyHeads(body)[0],bodySlot=head.getDynamicProperty(api.STORM_HEAD_SLOT);
+  api.cleanupDeadHead(head);assert.equal(head.isValid,false);assert.equal(body.getDynamicProperty("decayed:storm_head_"+bodySlot),undefined);
+  api.ensureStormBodyHeads(body);assert.equal(bodyHeads(body).length,3);
+});
+await test("vortex completion awards Catalyst growth immediately and repeated ticks award nothing",()=>{
+  reset();const owner=catalyst("0.1"),before=api.sbGet(owner,"ws_pts"),cluster=dimension.spawnEntity("decayed:cluster",api.clusterAbsorptionTarget(owner));
+  owner.triggerEvent("decayed:agressive_wither_mode");
+  api.cache.vortexSources=[owner];api.cache.clusterEntities=[cluster];api.cache.clusterLikeEntities=[];
+  api.startClusterPullSystem();const task=api.scheduled.find((x:any)=>x.scope==="clusters/clusterPull");
+  api.system.currentTick=Math.ceil((api.system.currentTick+1)/2)*2;task.run();assert.equal(cluster.isValid,false);assert.equal(api.sbGet(owner,"ws_pts"),before+1);
+  api.system.currentTick+=4;task.run();assert.equal(api.sbGet(owner,"ws_pts"),before+1);
+});
+const preciseMocks={...mocks};
+delete preciseMocks["clusters/clusterData.js"];delete preciseMocks["clusters/floatingChunks.js"];
+preciseMocks["storm_head/commandedHeads.js"]="export const removeCommandedHeads=e=>e.headCleanup=(e.headCleanup??0)+1;export const ownedStormHeads=()=>[];export const ownedStormBodies=()=>[];export const commandedHeadOwners=()=>[];export const commandedHeadOwner=()=>undefined;export const isCommandedHead=()=>false;export const managedCommandedHeads=()=>[];";
+preciseMocks["core/Scheduler.js"]+="\nexport const getSchedulerHealth=()=>({pressure:0});";
+preciseMocks["@minecraft/server"]+="\nexport const EquipmentSlot={Mainhand:'Mainhand'};export class ItemStack{constructor(typeId,amount=1){this.typeId=typeId;this.amount=amount}}";
+preciseMocks["biology/crumbling.js"]="export const isCrumblingBlock=()=>false;export const landCrumblingBlock=()=>{};";
+const focused=await build({stdin:{contents:["clusters/clusterData","clusters/clusterConfig","clusters/floatingChunks","clusters/stormDeathScatter","storm_head/config","storm_head/beamShape"].map(p=>"export * from './src/"+p+".ts';").join("\n")+"\nexport * from '@minecraft/server';",resolveDir:resolve(".")},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"focused-host",setup(b){
+  b.onResolve({filter:/.*/},a=>{const p=resolve(a.resolveDir,a.path).replaceAll("\\","/"),k=Object.keys(preciseMocks).find(k=>a.path===k||p.endsWith("/"+k));return k?{path:k,namespace:"mock"}:undefined});
+  b.onLoad({filter:/.*/,namespace:"mock"},a=>({contents:preciseMocks[a.path],loader:"js"}));
+}}]});
+const actual=await import("data:text/javascript;base64,"+Buffer.from(focused.outputFiles[0].text).toString("base64"));
+await test("real glued-group consumption counts members once even when a fallback removal leaves them valid",()=>{
+  reset();const leader=dimension.spawnEntity("decayed:cluster",{x:0,y:0,z:0}),child=dimension.spawnEntity("decayed:cluster",{x:1,y:0,z:0});
+  actual.entities.set(leader.id,leader);actual.entities.set(child.id,child);actual.registerGluedChild(leader,child,{x:1,y:0,z:0});
+  leader.remove=child.remove=()=>{throw new Error("native remove unavailable")};leader.triggerEvent=child.triggerEvent=()=>{};
+  assert.equal(actual.consumeClusterGroup(leader),2);assert.equal(actual.consumeClusterGroup(child),0);assert.equal(actual.consumeClusterGroup(leader),0);
+});
+await test("absorption offsets rotate with body yaw and stay independent across forms",()=>{
+  reset();const owner=catalyst("2.0"),cfg=actual.CATALYST_CLUSTER_CONFIG.absorption,old={...cfg.offset};
+  try{Object.assign(cfg.offset,{x:2,y:-3,z:4});owner.setRotation({x:0,y:90});const p=actual.clusterAbsorptionTarget(owner);
+    assert.ok(Math.abs(p.x-(owner.location.x-4))<1e-8);assert.equal(p.y,owner.location.y-3);assert.ok(Math.abs(p.z-(owner.location.z+2))<1e-8);
+    api.transformCommandedWither(owner);assert.equal(actual.clusterAbsorptionTarget(owner).y,owner.location.y+actual.STORM_CLUSTER_ABSORPTION.offset.y);
+  }finally{Object.assign(cfg.offset,old)}
+});
+await test("ride checkpoints select individual slots and look limits retain vertical tracking inside the forward arc",()=>{
+  assert.deepEqual(actual.COMMANDED_HEAD_RIDES.map((r:any)=>r.stage),[16,19,22,25,28,31,34,37,39]);
+  const checkpoint=actual.COMMANDED_HEAD_RIDES[1],old=checkpoint.left;
+  try{checkpoint.left=[-8,6,2];assert.deepEqual(actual.commandedHeadSeats(19)[1],[-8,6,2]);assert.deepEqual(actual.commandedHeadSeats(21)[1],[-8,6,2]);assert.notDeepEqual(actual.commandedHeadSeats(18)[1],[-8,6,2])}finally{checkpoint.left=old}
+  for(const body of [-179,-90,0,90,179])for(const yaw of [-180,-120,0,120,180]){
+    const aim=actual.clampCommandedLook(90,yaw,body),delta=((aim.y-body+540)%360)-180;
+    assert.ok(Math.abs(delta)<=80.000001);assert.equal(aim.x,78);assert.equal(actual.clampCommandedLook(-90,yaw,body).x,-45);
+  }
+  assert.equal(actual.clampCommandedLook(25,0,0).x,25);
+});
+await test("larger visual beam radii and gameplay retain the same near/far ratio",()=>{
+  const beam=actual.dragonBeamProfile(1),small=actual.dragonBeamProfile(.4),scale=actual.BEAM_VISUAL_CFG.radiusScale;
+  assert.ok(scale>1);assert.equal(beam.endRadius,5.159375*scale);assert.equal(small.endRadius,5.159375*(.4*scale));
+  assert.ok(Math.abs(beam.endRadius/beam.radius-5.159375/.080614625)<1e-8);
+  const animation=read("Decayed_Reality_RP/animations/wither_storm_head/wither_storm_head.animation.json").animations["animation.wither_storm.beam_length"].bones.big_beam;
+  assert.ok(animation.scale[0].includes("decayed:beam_radius_scale"));assert.ok(animation.scale[1].includes("decayed:beam_radius_scale"));
+  assert.equal(dragon.description.properties["decayed:beam_radius_scale"].default,scale);
+  assert.equal(dragon.events["decayed:catalyst_to_destroyer"],undefined);
+});
+await test("Catalyst death drops one Catalyst star at the body, disables dash, and bounds scatter by phase",()=>{
+  reset();const owner=catalyst("2.9"),drops:any[]=[];dimension.spawnItem=(item:any,p:any)=>{drops.push({item,p:{...p}})};
+  actual.handleCatalystDeath(owner);actual.handleCatalystDeath(owner);
+  assert.equal(drops.length,1);assert.equal(drops[0].item.typeId,"decayed:command_star");assert.deepEqual(drops[0].p,owner.location);
+  assert.equal(owner.getProperty("decayed:dash"),"none");assert.equal(owner.headCleanup,1);
+  assert.equal(actual.catalystDeathScatterCount(29),0);assert.equal(actual.catalystDeathScatterCount(30),2);assert.equal(actual.catalystDeathScatterCount(39),5);assert.equal(actual.catalystDeathScatterCount(40),0);
+  assert.equal(dragon.component_groups["decayed:catalyst_base"]["minecraft:loot"],undefined);
+  assert.ok(!dragon.description.scripts.animate.some((a:any)=>a.catalyst_star_drop));
+});
+await test("Catalyst output attempts obey the shared interval and phase multiplier",()=>{
+  reset();const owner=catalyst("1.6"),cfg=actual.CATALYST_CLUSTER_CONFIG;
+  for(let i=0;i<cfg.attemptsPerInterval;i++)assert.equal(actual.claimCatalystAttempt(owner),true);
+  assert.equal(actual.claimCatalystAttempt(owner),false);actual.system.currentTick+=cfg.interval;
+  assert.equal(actual.claimCatalystAttempt(owner),true);
+});
+await test("Catalyst live and generation caps include individual extracted members",()=>{
+  reset();const owner=catalyst("1.6"),cfg=actual.CATALYST_CLUSTER_CONFIG,old=cfg.maxLiveClusters;
+  const block=(x:number)=>({x,y:60,z:0,location:{x,y:60,z:0},dimension,typeId:"minecraft:stone",isAir:false});
+  try{
+    cfg.maxLiveClusters=2;const a=actual.createForSource(owner,block(1)),b=actual.createForSource(owner,block(2));
+    assert.ok(a&&b);assert.equal(actual.createForSource(owner,block(3)),undefined);a.remove();assert.ok(actual.createForSource(owner,block(4)));
+    cfg.maxLiveClusters=100;for(let n=3;n<cfg.maxGeneratedPerInterval;n++)assert.ok(actual.createForSource(owner,block(n+10)));
+    assert.equal(actual.createForSource(owner,block(100)),undefined);
+    actual.system.currentTick+=cfg.interval;assert.ok(actual.createForSource(owner,block(101)));
+  }finally{cfg.maxLiveClusters=old}
+});
+await test("Catalyst pull admission counts beam and vortex work against one cap",()=>{
+  reset();const owner=catalyst("1.6"),cfg=api.CATALYST_CLUSTER_CONFIG,old=cfg.maxActivePulls,head=heads(owner)[0],one=dimension.spawnEntity("decayed:cluster",{x:0,y:0,z:0}),two=dimension.spawnEntity("decayed:cluster",{x:1,y:0,z:0});
+  try{
+    cfg.maxActivePulls=1;api.beamLocks.set(one.id,{entity:one,source:head,ownerId:owner.id});
+    assert.equal(api.canPullCatalystCluster(two,owner),false);assert.equal(api.canPullCatalystCluster(one,owner),true);
+    api.beamLocks.delete(one.id);assert.equal(api.canPullCatalystCluster(two,owner),true);
+  }finally{cfg.maxActivePulls=old;api.beamLocks.delete(one.id)}
+});
+await test("completed absorption crosses a Catalyst stage threshold through ws_pts and the existing progression task",()=>{
+  reset();const owner=catalyst("1.5"),points=api.sbGet(owner,"ws_pts");
+  const members=Array.from({length:51},(_,n)=>dimension.spawnEntity("decayed:cluster",api.clusterAbsorptionTarget(owner)));
+  api.children.set(members[0].id,members.slice(1).map(entity=>({entity,offset:{x:0,y:0,z:0}})));
+  api.cache.vortexSources=[owner];api.cache.clusterEntities=[members[0]];api.cache.clusterLikeEntities=[];
+  api.startClusterPullSystem();api.system.currentTick=Math.ceil((api.system.currentTick+1)/2)*2;
+  api.scheduled.find((task:any)=>task.scope==="clusters/clusterPull").run();
+  assert.ok(members.every(member=>!member.isValid));assert.equal(api.sbGet(owner,"ws_pts"),points+51);
+  api.startCommandedWitherTick();api.tasks.get("commanded-wither").run();
+  assert.equal(api.commandedStage(owner),16);assert.equal(heads(owner).length,1);
 });

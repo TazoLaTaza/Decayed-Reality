@@ -327,13 +327,16 @@ export const forgetClusterGroup=(entity:Entity):void=>{
 
 /** Atomically consumes a full glued group so no orphaned children remain. */
 export const consumeClusterGroup=(entity:Entity):number=>{
+  if(consumedGroups.has(entity.id))return 0;
   const leader=resolveClusterLeader(entity);
   if(!leader||consumedGroups.has(leader.id))return 0;
   const members=getClusterMembers(leader).filter(member=>validEntity(member.entity));
   if(!members.length)return 0;
-  consumedGroups.set(leader.id,system.currentTick);forgetClusterGroup(leader);
-  for(const member of members)removeEntitySafe(member.entity);
-  return members.length;
+  for(const member of members)consumedGroups.set(member.entity.id,system.currentTick);
+  forgetClusterGroup(leader);
+  let removed=0;
+  for(const member of members){if(removeEntitySafe(member.entity))removed++;else consumedGroups.delete(member.entity.id)}
+  return removed;
 };
 
 /** Prunes invalid hierarchy, lifecycle and consumption records. */

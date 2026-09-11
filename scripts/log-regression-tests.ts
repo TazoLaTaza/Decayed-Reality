@@ -12,10 +12,11 @@ test("entity float property defaults and ranges use float literals",()=>{
  }
 });
 test("Commanded environment sensor declares triggers",()=>{
- const e=json("Decayed_Reality_BP/entities/wither_storm/wither_admin.json")["minecraft:entity"];
- assert.ok(Array.isArray(e.components["minecraft:environment_sensor"].triggers));
- assert.equal(e.components["minecraft:environment_sensor"].on_environment,undefined);
- assert.ok(e.events[e.components["minecraft:environment_sensor"].triggers[0].event]);
+ const e=json("Decayed_Reality_BP/entities/wither_storm/wither_storm_maincode.json")["minecraft:entity"];
+ const sensor=e.component_groups["decayed:catalyst_base"]["minecraft:environment_sensor"];
+ assert.ok(Array.isArray(sensor.triggers));
+ assert.equal(sensor.on_environment,undefined);
+ assert.ok(e.events[sensor.triggers[0].event]);
 });
 test("reported animation tracks do not combine expressions with precomputed cubic interpolation",()=>{
  for(const f of ["skybox.animation.json","wither_admin/commanded_wither_idle_n_misc.animation.json","wither_admin/commanded_wither_spawn.animation.json","wither_stages/commanded_wither_stages.animation.json"]){

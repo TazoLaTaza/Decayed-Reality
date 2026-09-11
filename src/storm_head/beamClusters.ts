@@ -8,9 +8,8 @@ import { system } from "@minecraft/server";
 import type { Block, BlockRaycastHit, Entity, Vector3 } from "@minecraft/server";
 import { BEAM_CLUSTER_ACTIVATION_TICKS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "../clusters/clusterConfig.js";
 import { isClusterPullable, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
-import { createClusterFromBlock } from "../clusters/displayEntity.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
-import { queueTerrainClusterImpact, selectTerrainCluster } from "../clusters/floatingChunks.js";
+import { createForSource,claimCatalystAttempt,queueTerrainClusterImpact, selectTerrainCluster } from "../clusters/floatingChunks.js";
 import { cache } from "../clusters/cache.js";
 import { constructionWeight, isTerrainClusterSourceBlock } from "../systems/constructionBlocks.js";
 import { BEAM_CFG, BEAM_VISUAL_CFG, GROUND_BEAM_CFG } from "./config.js";
@@ -109,7 +108,7 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
     if(constructionOnly||!isTerrainClusterSourceBlock(block.typeId))return undefined;
     const selection=selectTerrainCluster(terrainPhaseSource(source.entity),block,true);if(!selection)return spawnCluster(source,block,false,false,false);
     if(selection.kind)return spawnCluster(source,block,false,false,selection.kind==="glue");
-    const sourceType=block.typeId,{shape:shapeVariant,flatVariant}=selection,cluster=createClusterFromBlock(block,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);
+    const sourceType=block.typeId,{shape:shapeVariant,flatVariant}=selection,cluster=createForSource(terrainPhaseSource(source.entity),block,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);
     if(!cluster)return undefined;
     markTerrainCluster(cluster,shapeVariant,sourceType,flatVariant,isDestroyerClusterSource(terrainPhaseSource(source.entity)));setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
     queueTerrainClusterImpact(cluster,block.location,shapeVariant,sourceType,flatVariant);queueCapture(cluster,source.entity);return cluster;
@@ -124,7 +123,7 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
   for(const offset of shape){
     let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
     if(!solid(terrain)||(isGrassTerrain(terrain.typeId)&&groupedOverride!==false&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
-    const leaf=/_leaves$/.test(terrain.typeId),cluster=createClusterFromBlock(terrain,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);if(!cluster)continue;
+    const leaf=/_leaves$/.test(terrain.typeId),cluster=createForSource(terrainPhaseSource(source.entity),terrain,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);if(!cluster)continue;
     if(leaf)try{cluster.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("storm_head/beamClusters","tag beam leaf debris",error,{cooldownTicks:100})}
     if(!leader){leader=cluster;root=offset;setClusterPullOwner(cluster,"beam",source.entity.id)}
     else if(root)registerGluedChild(leader,cluster,{x:offset.x-root.x,y:offset.y-root.y,z:offset.z-root.z});
@@ -153,6 +152,7 @@ const finishJob=(id:string,job:SpawnJob):void=>{
   spawnJobs.delete(id);nextSpawn.set(id,system.currentTick+(job.spawned>0?Math.max(1,Math.round(randomInt(GROUND_BEAM_CFG.cooldownMin,GROUND_BEAM_CFG.cooldownMax)*(1.5-clusterPhaseProgress(terrainPhaseSource(job.source))))):MISS_RETRY_TICKS));
 };
 const processJob=(id:string,job:SpawnJob):void=>{
+  if(!claimCatalystAttempt(terrainPhaseSource(job.source)))return;
   const source=makeBeamSource(job.source);if(!source){recordReject("invalidSource");finishJob(id,job);return}
   const base=groundHit(source),offset=job.offsets[job.index++];recordAttempt();
   if(!base)recordReject("missingContact");

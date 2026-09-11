@@ -1,4 +1,6 @@
 import { TERRAIN_MODEL_MASKS } from "./terrainModelMasks.js";
+import type { Entity,Vector3 } from "@minecraft/server";
+import { isCatalystState } from "../core/stormIdentity.js";
 import { system } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 
@@ -64,7 +66,7 @@ export const SPAWN_CONFIG={
 } as const;
 
 export const COMMANDED_CLUSTER_RADII=[
-  [0,18],
+  [2,28],
   [4,22],
   [7,28],
   [9,34],
@@ -74,11 +76,32 @@ export const COMMANDED_CLUSTER_RADII=[
   [36,46]
 ] as const;
 
-export const COMMANDED_CLUSTER_ABSORPTION={eventHorizon:1.5,radius:1.5,centerYOffset:-0.5} as const;
+export const CATALYST_CLUSTER_CONFIG={
+  maxLiveClusters:48,maxActivePulls:24,attemptsPerInterval:2,interval:20,
+  maxGeneratedPerInterval:8,minimumRadius:4,spawnRadius:36,phaseRadius:true,
+  outputScaleByPhase:[[0,1],[30,1.5]] as readonly (readonly [number,number])[],
+  absorption:{offset:{x:0,y:2,z:0},radius:1.5}
+};
+export const STORM_CLUSTER_ABSORPTION={offset:{x:0,y:1,z:0},radius:9};
+export const COMMANDED_CLUSTER_ABSORPTION={
+  get radius(){return CATALYST_CLUSTER_CONFIG.absorption.radius},
+  get eventHorizon(){return CATALYST_CLUSTER_CONFIG.absorption.radius},
+  get centerYOffset(){return CATALYST_CLUSTER_CONFIG.absorption.offset.y}
+};
+export const clusterAbsorptionConfig=(storm:Entity)=>isCatalystState(storm)?CATALYST_CLUSTER_CONFIG.absorption:STORM_CLUSTER_ABSORPTION;
+export const clusterAbsorptionTarget=(storm:Entity):Vector3=>{
+  const {offset}=clusterAbsorptionConfig(storm),p=storm.location,yaw=storm.getRotation().y*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
+  return{x:p.x+offset.x*c-offset.z*s,y:p.y+offset.y,z:p.z+offset.x*s+offset.z*c};
+};
+export const catalystOutputScale=(stage:number):number=>{
+  let scale=1;for(const [checkpoint,value] of CATALYST_CLUSTER_CONFIG.outputScaleByPhase){if(stage<checkpoint)break;scale=value}
+  return Math.max(0,scale);
+};
 
 export const commandedClusterRadius=(rawStage:number):number=>{
   const stage=rawStage>=101&&rawStage<=104?10:rawStage;
   if(stage<0||stage>=40)return 0;
+  if(!CATALYST_CLUSTER_CONFIG.phaseRadius)return CATALYST_CLUSTER_CONFIG.spawnRadius;
   let radius=0;
   for(const [minimumStage,value] of COMMANDED_CLUSTER_RADII){if(stage<minimumStage)break;radius=value}
   return radius;

@@ -1,3 +1,4 @@
+import { canPullCatalystCluster } from "../clusters/clusterPull.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { beamIntersectsBounds } from "./beamShape.js";
 import { STORM_HEAD_OWNER,stormHeadOwner,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
@@ -92,6 +93,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   const existing=beamLocks.get(entity.id);
   if(existing&&valid(existing.source)){if(existing.source.id===source.id)existing.lastHitTick=system.currentTick;return existing.source.id===source.id}
   if(existing)releaseLock(entity.id);
+  const owner=bodyForBeam(source);if(entity.typeId==="decayed:cluster"&&owner&&!canPullCatalystCluster(entity,owner))return false;
   const o=origin??sourceData.origin,d=normalize(direction??sourceData.direction),point=endPoint??targetPoint(entity),location={...entity.location},lockPoint=entity.typeId==="decayed:cluster"?location:point,rawT=closestRayT(lockPoint,o,d);
   if(entity.typeId==="decayed:cluster"&&!insideBeam(sourceData,entity,1,Math.min(6,Math.max(0,clusterMargin))).inside)return false;
   const t=clamp(rawT,0,sourceData.length);

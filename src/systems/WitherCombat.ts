@@ -257,6 +257,7 @@ function scheduleNext(w,c,aiAction){
 }
 
 function startDash(w,type,c,force=false){
+  if(!isCatalystState(w)||(w.getComponent("minecraft:health")?.currentValue??0)<=1)return;
   if(!w?.isValid||dashState.has(w.id)||system.currentTick<(nextDash.get(w.id)??0))return;
   if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)) { setDash(w,c.dash.propName,"none"); return; }
 
@@ -357,7 +358,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   // update active dashes
   for(const [id,st] of dashState){
     const w=st.w;
-    if(!isCatalystState(w)||(w.getComponent("minecraft:health")?.currentValue??0)<=0){ dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
+    if(!isCatalystState(w)||(w.getComponent("minecraft:health")?.currentValue??0)<=1){ if(w?.isValid)setDash(w,c.dash.propName,"none");dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
     if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
   const t=(now-st.st)/st.dur;

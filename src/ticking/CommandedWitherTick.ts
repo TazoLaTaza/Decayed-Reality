@@ -9,7 +9,7 @@ import { cache } from "../clusters/cache.js";
 import { consumeClusterGroup, isClusterPullable } from "../clusters/clusterData.js";
 import { StormAI } from "../systems/stormAI.js";
 import { getClusterPullOwner } from "../clusters/clusterData.js";
-import { COMMANDED_CLUSTER_ABSORPTION } from "../clusters/clusterConfig.js";
+import { COMMANDED_CLUSTER_ABSORPTION,clusterAbsorptionTarget } from "../clusters/clusterConfig.js";
 import { reconcileCommandedHeads,removeCommandedHeads,ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
 import { moveCommandedWither,clearCommandedMotion,pruneCommandedMotion } from "./commandedMovement.js";
 import { sbGet, sbSet } from "../core/world.js";
@@ -86,7 +86,7 @@ const queueFromPoints=(wither:Entity):void=>{
 };
 
 export const feedCommandedWither=(wither:Entity,points=1):void=>{
-  if(!isCatalystState(wither))return;
+  if(!isCatalystState(wither)||(wither.getComponent("minecraft:health")?.currentValue??0)<=1)return;
   const amount=Math.max(1,Math.floor(points)),previous=sbGet(wither,O_PTS),next=previous+amount;
   sbSet(wither,O_PTS,next);
   queueFromPoints(wither);
@@ -105,7 +105,7 @@ const nearbyClusters=(id:string,dimension:Dimension,center:Vector3):Entity[]=>{
 
 const absorbClusters=(wither:Entity):void=>{
   if(!valid(wither))return;
-  const center={x:wither.location.x,y:wither.location.y+COMMANDED_CLUSTER_ABSORPTION.centerYOffset,z:wither.location.z},radiusSquared=COMMANDED_CLUSTER_ABSORPTION.radius*COMMANDED_CLUSTER_ABSORPTION.radius;
+  const center=clusterAbsorptionTarget(wither),radiusSquared=COMMANDED_CLUSTER_ABSORPTION.radius*COMMANDED_CLUSTER_ABSORPTION.radius;
   let eaten=0;
   for(const cluster of nearbyClusters(wither.id,wither.dimension,center)){
     const ownership=getClusterPullOwner(cluster);if(!isClusterPullable(cluster)||ownership?.mode==="beam"||(ownership?.sourceId&&ownership.sourceId!==wither.id))continue;
@@ -174,6 +174,7 @@ export const startCommandedWitherTick=():void=>{
     const active=new Set<string>();
     for(const wither of cache.commandedWithers??[]){
       if(!valid(wither)||!isCatalystState(wither))continue;
+      if((wither.getComponent("minecraft:health")?.currentValue??0)<=1){clearCommandedMotion(wither.id);removeCommandedHeads(wither);continue}
       active.add(wither.id);
       syncFromVariant(wither);correctOneBehind(wither);if(!isCatalystState(wither))continue;
       if(getTickingConfig().stormAIEnabled)try{StormAI.update(wither)}catch(error){runtimeLog("CommandedTick","warn","StormAI update failed",{storm:wither.id,error:String(error)})}
@@ -194,9 +195,10 @@ export const setCommandedStage=(wither:Entity,stage:string):void=>{
 
 export const transformCommandedWither=(wither:Entity):Entity=>{
   if(!isCatalystState(wither))throw new Error("Expected a Catalyst storm host.");
-  wither.triggerEvent("decayed:catalyst_to_destroyer");
+  wither.triggerEvent("decayed:owned_storm_birth");
   removeCommandedHeads(wither);stageQueues.delete(wither.id);targetCache.delete(wither.id);mismatch.delete(wither.id);clusterCursors.delete(wither.id);clearCommandedMotion(wither.id);
   for(const tag of ["command_block_exposed","command_block_covered","lefty","righty"])if(wither.hasTag(tag))wither.removeTag(tag);
+  for(const [score,value] of [["ws_dg",0],["ws_dv",1],["ws_pe",0],["ws_dl",0],["ws_ps",1]] as const)sbSet(wither,score,value);
   ensureStormBodyHeads(wither);return wither;
 };
 export const nextCommandedStage=(wither:Entity):string=>{

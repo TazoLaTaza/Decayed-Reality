@@ -5,6 +5,7 @@ import { setDeclaredProperty } from "../core/entityProperties.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
+import { clusterAbsorptionTarget,STORM_CLUSTER_ABSORPTION } from "../clusters/clusterConfig.js";
 import { cache } from "../clusters/cache.js";
 import { consumeClusterGroup, getClusterPullOwner, isClusterPullable } from "../clusters/clusterData.js";
 import { isActiveMainStorm } from "../clusters/clusterUtils.js";
@@ -111,8 +112,8 @@ const applyGrowth=(storm:Entity,amount:number):void=>{
   syncProceduralEvolutionState(storm);
 };
 
-export const getAbsorbCenter=(storm:Entity):Vector3=>({x:storm.location.x,y:storm.location.y+1,z:storm.location.z});
-export const getAbsorbRadius=():number=>9;
+export const getAbsorbCenter=clusterAbsorptionTarget;
+export const getAbsorbRadius=():number=>STORM_CLUSTER_ABSORPTION.radius;
 
 const consumeCursors=new Map<string,number>();
 export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{

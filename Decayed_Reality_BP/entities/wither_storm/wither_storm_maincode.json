@@ -17,9 +17,6 @@
         "devour_head_spawn": "animation.witherstorm.devour_head_spawn",
         "clear_lag": "animation.mechanic.clear_lag",
         "witherdash": "controller.animation.witherdash",
-        "spawn_cluster": "animation.cluster_summon",
-        "spawn_cluster_phase2": "animation.cluster_summon2",
-        "spawn_cluster_phase3": "animation.cluster_summon3",
         "tags": "animation.commanded.tags",
         "catalyst_star_drop": "animation.wither_storm.command_star_drop",
         "glide_right": "animation.wither_commanded_glide.right",
@@ -59,18 +56,6 @@
           },
           {
             "witherdash": "(q.property('decayed:catalyst')) && (query.health > 1 && query.mark_variant<=15)"
-          },
-          {
-            "catalyst_star_drop": "(q.property('decayed:catalyst')) && (!query.is_alive)"
-          },
-          {
-            "spawn_cluster": "(q.property('decayed:catalyst')) && (query.health > 1 && query.variant==1)"
-          },
-          {
-            "spawn_cluster_phase2": "(q.property('decayed:catalyst')) && (query.health > 1 && query.mark_variant>=20)"
-          },
-          {
-            "spawn_cluster_phase3": "(q.property('decayed:catalyst')) && (query.health > 1 && query.mark_variant>=30)"
           }
         ]
       },
@@ -256,6 +241,15 @@
             2147483647.0
           ],
           "default": 0.0
+        },
+        "decayed:beam_radius_scale": {
+          "type": "float",
+          "range": [
+            0.1,
+            4.0
+          ],
+          "default": 1.35,
+          "client_sync": true
         }
       }
     },
@@ -1797,9 +1791,6 @@
           "total_supply": 15,
           "suffocate_time": 0
         },
-        "minecraft:loot": {
-          "table": "loot_tables/entities/wither_admin.json"
-        },
         "minecraft:can_fly": {},
         "minecraft:fire_immune": {},
         "minecraft:nameable": {},
@@ -1994,7 +1985,7 @@
         "minecraft:is_sheared": {},
         "minecraft:explode": {
           "fuse_lit": true,
-          "power": 5,
+          "power": 0,
           "fuse_length": 10
         },
         "minecraft:movement": {
@@ -4117,9 +4108,18 @@
         "sequence": [
           {
             "filters": {
-              "test": "is_skin_id",
-              "operator": ">=",
-              "value": 1
+              "all_of": [
+                {
+                  "test": "is_skin_id",
+                  "operator": ">=",
+                  "value": 1
+                },
+                {
+                  "test": "bool_property",
+                  "domain": "decayed:catalyst",
+                  "value": false
+                }
+              ]
             },
             "queue_command": {
               "command": [
@@ -5060,18 +5060,86 @@
             "dragon_death",
             "dragon_flying",
             "dragon_sitting",
-            "ender_dragon"
+            "ender_dragon",
+            "decayed:catalyst_base",
+            "decayed:catalyst_explosion_death",
+            "decayed:catalyst_the_start_of_the_storm",
+            "decayed:catalyst_agressive_wither_mode",
+            "decayed:catalyst_wither_roar_start",
+            "decayed:catalyst_instant_despawn",
+            "decayed:catalyst_wither_movement",
+            "decayed:catalyst_wither_stormed_movement",
+            "decayed:catalyst_stage0_cg",
+            "decayed:catalyst_storm_birth",
+            "decayed:catalyst_biting",
+            "decayed:catalyst_command_block_heartbeat_stable",
+            "decayed:catalyst_command_block_heartbeat_unstable",
+            "decayed:catalyst_command_block_heartbeat_agitated",
+            "decayed:catalyst_stage0.1_cg",
+            "decayed:catalyst_stage0.2_cg",
+            "decayed:catalyst_stage0.3_cg",
+            "decayed:catalyst_stage0.4_cg",
+            "decayed:catalyst_stage0.5_cg",
+            "decayed:catalyst_stage0.6_cg",
+            "decayed:catalyst_stage0.7_cg",
+            "decayed:catalyst_stage0.8_cg",
+            "decayed:catalyst_stage0.9_cg",
+            "decayed:catalyst_stage1.0_cg",
+            "decayed:catalyst_stage1.0_covered1_cg",
+            "decayed:catalyst_stage1.0_covered2_cg",
+            "decayed:catalyst_stage1.0_covered3_cg",
+            "decayed:catalyst_stage1.0_covered4_cg",
+            "decayed:catalyst_stage1.1_cg",
+            "decayed:catalyst_stage1.2_cg",
+            "decayed:catalyst_stage1.3_cg",
+            "decayed:catalyst_stage1.4_cg",
+            "decayed:catalyst_stage1.5_cg",
+            "decayed:catalyst_stage1.6_cg",
+            "decayed:catalyst_stage1.7_cg",
+            "decayed:catalyst_stage1.8_cg",
+            "decayed:catalyst_stage1.9_cg",
+            "decayed:catalyst_stage2.0_cg",
+            "decayed:catalyst_stage2.1_cg",
+            "decayed:catalyst_stage2.2_cg",
+            "decayed:catalyst_stage2.3_cg",
+            "decayed:catalyst_stage2.4_cg",
+            "decayed:catalyst_stage2.5_cg",
+            "decayed:catalyst_stage2.6_cg",
+            "decayed:catalyst_stage2.7_cg",
+            "decayed:catalyst_stage2.8_cg",
+            "decayed:catalyst_stage2.9_cg",
+            "decayed:catalyst_stage3.0_cg",
+            "decayed:catalyst_stage3.1_cg",
+            "decayed:catalyst_stage3.2_cg",
+            "decayed:catalyst_stage3.3_cg",
+            "decayed:catalyst_stage3.4_cg",
+            "decayed:catalyst_stage3.5_cg",
+            "decayed:catalyst_stage3.6_cg",
+            "decayed:catalyst_stage3.7_cg",
+            "decayed:catalyst_stage3.8_cg",
+            "decayed:catalyst_stage3.9_cg",
+            "decayed:catalyst_stage4.0_cg"
           ]
         },
         "queue_command": {
           "command": [
             "tag @s remove s_l",
-            "tag @s remove s_r"
+            "tag @s remove s_r",
+            "tag @s remove command_block_exposed",
+            "tag @s remove command_block_covered",
+            "scriptevent decayed:storm_heads"
           ]
         },
         "set_property": {
           "decayed:storm_phases": "phase4",
-          "decayed:storm_cycles": "destroyer"
+          "decayed:storm_cycles": "destroyer",
+          "decayed:catalyst": false,
+          "decayed:dash": "none",
+          "decayed:death": 0,
+          "decayed:separate_center": false,
+          "decayed:separate_left": false,
+          "decayed:separate_right": false,
+          "decayed:storm_birth_time": "query.life_time"
         }
       },
       "decayed:the_start_of_the_storm": {
@@ -5170,7 +5238,8 @@
                     "music stop 4",
                     "playsound mob.wither_storm.death @a[r=100]",
                     "scoreboard objectives remove smallWitherGrowth",
-                    "scoreboard objectives remove ItemCountGrowth"
+                    "scoreboard objectives remove ItemCountGrowth",
+                    "scriptevent decayed:catalyst_death"
                   ]
                 },
                 "remove": {
@@ -6617,109 +6686,6 @@
             "playsound mob.wither_storm.evolve @a[rm=100]"
           ]
         }
-      },
-      "decayed:catalyst_to_destroyer": {
-        "sequence": [
-          {
-            "filters": {
-              "test": "bool_property",
-              "domain": "decayed:catalyst",
-              "value": true
-            },
-            "remove": {
-              "component_groups": [
-                "decayed:catalyst_base",
-                "decayed:catalyst_explosion_death",
-                "decayed:catalyst_the_start_of_the_storm",
-                "decayed:catalyst_agressive_wither_mode",
-                "decayed:catalyst_wither_roar_start",
-                "decayed:catalyst_instant_despawn",
-                "decayed:catalyst_wither_movement",
-                "decayed:catalyst_wither_stormed_movement",
-                "decayed:catalyst_stage0_cg",
-                "decayed:catalyst_storm_birth",
-                "decayed:catalyst_biting",
-                "decayed:catalyst_command_block_heartbeat_stable",
-                "decayed:catalyst_command_block_heartbeat_unstable",
-                "decayed:catalyst_command_block_heartbeat_agitated",
-                "decayed:catalyst_stage0.1_cg",
-                "decayed:catalyst_stage0.2_cg",
-                "decayed:catalyst_stage0.3_cg",
-                "decayed:catalyst_stage0.4_cg",
-                "decayed:catalyst_stage0.5_cg",
-                "decayed:catalyst_stage0.6_cg",
-                "decayed:catalyst_stage0.7_cg",
-                "decayed:catalyst_stage0.8_cg",
-                "decayed:catalyst_stage0.9_cg",
-                "decayed:catalyst_stage1.0_cg",
-                "decayed:catalyst_stage1.0_covered1_cg",
-                "decayed:catalyst_stage1.0_covered2_cg",
-                "decayed:catalyst_stage1.0_covered3_cg",
-                "decayed:catalyst_stage1.0_covered4_cg",
-                "decayed:catalyst_stage1.1_cg",
-                "decayed:catalyst_stage1.2_cg",
-                "decayed:catalyst_stage1.3_cg",
-                "decayed:catalyst_stage1.4_cg",
-                "decayed:catalyst_stage1.5_cg",
-                "decayed:catalyst_stage1.6_cg",
-                "decayed:catalyst_stage1.7_cg",
-                "decayed:catalyst_stage1.8_cg",
-                "decayed:catalyst_stage1.9_cg",
-                "decayed:catalyst_stage2.0_cg",
-                "decayed:catalyst_stage2.1_cg",
-                "decayed:catalyst_stage2.2_cg",
-                "decayed:catalyst_stage2.3_cg",
-                "decayed:catalyst_stage2.4_cg",
-                "decayed:catalyst_stage2.5_cg",
-                "decayed:catalyst_stage2.6_cg",
-                "decayed:catalyst_stage2.7_cg",
-                "decayed:catalyst_stage2.8_cg",
-                "decayed:catalyst_stage2.9_cg",
-                "decayed:catalyst_stage3.0_cg",
-                "decayed:catalyst_stage3.1_cg",
-                "decayed:catalyst_stage3.2_cg",
-                "decayed:catalyst_stage3.3_cg",
-                "decayed:catalyst_stage3.4_cg",
-                "decayed:catalyst_stage3.5_cg",
-                "decayed:catalyst_stage3.6_cg",
-                "decayed:catalyst_stage3.7_cg",
-                "decayed:catalyst_stage3.8_cg",
-                "decayed:catalyst_stage3.9_cg",
-                "decayed:catalyst_stage4.0_cg",
-                "ender_dragon",
-                "dragon_flying",
-                "dragon_sitting",
-                "dragon_death"
-              ]
-            },
-            "add": {
-              "component_groups": [
-                "decayed:wither_storm_entity",
-                "decayed:storm_birth",
-                "decayed:phase4",
-                "decayed:storm_gravity_off"
-              ]
-            },
-            "set_property": {
-              "decayed:catalyst": false,
-              "decayed:storm_cycles": "destroyer",
-              "decayed:storm_phases": "phase4",
-              "decayed:dash": "none",
-              "decayed:death": 0,
-              "decayed:separate_center": false,
-              "decayed:separate_left": false,
-              "decayed:separate_right": false,
-              "decayed:storm_birth_time": "query.life_time"
-            },
-            "queue_command": {
-              "command": [
-                "tag @s remove command_block_exposed",
-                "tag @s remove command_block_covered",
-                "scriptevent decayed:storm_heads"
-              ]
-            }
-          }
-        ]
       },
       "decayed:destroyer_stage": {
         "sequence": [

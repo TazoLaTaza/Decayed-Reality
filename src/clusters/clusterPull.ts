@@ -1,3 +1,4 @@
+import { feedAbsorbedEntity } from "../storm_head/absorption.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -11,7 +12,7 @@ import {
   CLUSTER_DYNAMIC,
   CLUSTER_ENTITY_TYPE,
   CLUSTER_RUNTIME_CONFIG,
-  COMMANDED_CLUSTER_ABSORPTION,
+  clusterAbsorptionConfig,clusterAbsorptionTarget,CATALYST_CLUSTER_CONFIG,
   LIFECYCLE_CONFIG,
   getClusterPullConfig,
 } from "./clusterConfig.js";
@@ -28,6 +29,7 @@ import {
   validEntity,
 } from "./clusterUtils.js";
 import {
+  consumeClusterGroup,
   getClusterMembers,
   isClusterPullable,
   markClusterPulled,
@@ -67,6 +69,15 @@ type MotionState = {
 };
 type SpatialGrid = Map<string, Entity[]>;
 
+const activeCatalystPulls=new Map<string,{entity:Entity;sourceId:string}>();
+export const canPullCatalystCluster=(entity:Entity,owner:Entity):boolean=>{
+  if(!isCatalystState(owner))return true;
+  if((owner.getComponent("minecraft:health")?.currentValue??0)<=1)return false;
+  const ids=new Set<string>();
+  for(const [id,pull] of activeCatalystPulls)if(validEntity(pull.entity)&&pull.sourceId===owner.id)ids.add(id);
+  for(const [id,lock] of beamLocks)if(validEntity(lock.entity)&&lock.entity.typeId===CLUSTER_ENTITY_TYPE&&lock.ownerId===owner.id)ids.add(id);
+  ids.delete(entity.id);return ids.size<CATALYST_CLUSTER_CONFIG.maxActivePulls;
+};
 const avoidance = new Map<string, AvoidanceState>();
 const motion = new Map<string, MotionState>();
 let started = false,
@@ -96,8 +107,8 @@ const stormProgress=clusterPhaseProgress;
 const bodySources = (): SourceData[] => {
   const out: SourceData[] = [];
   for (const entity of cache.vortexSources ?? []) {
-    if (!validEntity(entity)) continue;
-    const location = entity.location,
+    if (!validEntity(entity)||(isCatalystState(entity)&&(entity.getComponent("minecraft:health")?.currentValue??0)<=1)) continue;
+    const location = clusterAbsorptionTarget(entity),
       progress = stormProgress(entity),
       intensity = 0.65 + progress * 0.75;
     if (isActiveMainStorm(entity))
@@ -106,7 +117,7 @@ const bodySources = (): SourceData[] => {
         id: entity.id,
         dimensionId: entity.dimension.id,
         location,
-        vortexY: location.y + 1,
+        vortexY: location.y,
         radiusMultiplier: 1.55 + progress * 0.65,
         pullMultiplier: 0.9 + progress * 0.6,
         progress,
@@ -118,7 +129,7 @@ const bodySources = (): SourceData[] => {
         id: entity.id,
         dimensionId: entity.dimension.id,
         location,
-        vortexY: location.y + COMMANDED_CLUSTER_ABSORPTION.centerYOffset,
+        vortexY: location.y,
         radiusMultiplier: 1 + progress * 0.35,
         pullMultiplier: 0.9 + progress * 0.6,
         progress,
@@ -327,7 +338,7 @@ const avoidTerrain = (
 
 const slowFactor = (entity: Entity): number =>
   hasTag(entity, "no_suck_slow") ? 0.28 : 1;
-const eventHorizonFor=(source:SourceData,config:ReturnType<typeof getClusterPullConfig>):number=>isCatalystState(source.entity)?COMMANDED_CLUSTER_ABSORPTION.eventHorizon:config.eventHorizon;
+const eventHorizonFor=(source:SourceData,config:ReturnType<typeof getClusterPullConfig>):number=>isCatalystState(source.entity)?clusterAbsorptionConfig(source.entity).radius:config.eventHorizon;
 
 /** Converts a target vertical speed into bounded acceleration to prevent Y spikes. */
 const verticalControl = (
@@ -647,15 +658,19 @@ const applyPull = (
     config.minimumPullRadius +
     (config.maxDistance - config.minimumPullRadius) *
       Math.pow(source.progress, 0.72);
-  if (!distance || distance > activeRadius) return undefined;
+  if (distance > activeRadius) return undefined;
   if (
-    entity.typeId !== CLUSTER_ENTITY_TYPE &&
-    distance <= eventHorizonFor(source,config)
+    (entity.typeId!==CLUSTER_ENTITY_TYPE||isCatalystState(source.entity))&&distance <= eventHorizonFor(source,config)
   ) {
     try {
-      entity.remove();
+      const represented=consumeClusterGroup(entity);
+      if(represented&&isCatalystState(source.entity))feedAbsorbedEntity(source.entity,represented);
     } catch(error){reportCaughtError("clusters/clusterPull","entity.remove(); at source line 649",error);}
     return undefined;
+  }
+  if(isCatalystState(source.entity)){
+    if(!canPullCatalystCluster(entity,source.entity)){entity.clearVelocity();return undefined}
+    activeCatalystPulls.set(entity.id,{entity,sourceId:source.id});
   }
   ensureVortexOwner(entity, source);
   const sizeFactor =
@@ -729,7 +744,8 @@ const tickVortex = (): void => {
   const config = getClusterPullConfig();
   if (system.currentTick % config.moveInterval !== 0) return;
   const sources = bodySources();
-  if (!sources.length) return;
+  if (!sources.length){activeCatalystPulls.clear();return}
+  for(const [id,pull] of activeCatalystPulls)if(!validEntity(pull.entity)||!sources.some(source=>source.id===pull.sourceId&&isCatalystState(source.entity))||beamLocks.has(id))activeCatalystPulls.delete(id);
   const byId = new Map(sources.map((source) => [source.id, source])),
     leaders = collectLeaders(CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick:(cache.clusterEntities??[]).length),
     grid = buildSpatialGrid(leaders, config.separationRadius),

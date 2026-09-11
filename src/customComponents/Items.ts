@@ -1,5 +1,5 @@
 import { cache } from "../clusters/cache.js";
-import { isStormBodyDragon } from "../core/stormIdentity.js";
+import { isCatalystState,isStormBodyDragon } from "../core/stormIdentity.js";
 import { reconcileCommandedHeads,ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { system, world, BlockTypes } from "@minecraft/server";
@@ -45,7 +45,7 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
 world.afterEvents.itemUse.subscribe((event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:tp_storm") {
-        for(const storm of cache.dragons)if(isStormBodyDragon(storm)&&storm.dimension.id===source.dimension.id){
+        for(const storm of cache.dragons)if((isStormBodyDragon(storm)||isCatalystState(storm))&&storm.dimension.id===source.dimension.id){
             storm.teleport(source.location,{dimension:source.dimension});
             reconcileCommandedHeads(storm);ensureStormBodyHeads(storm);
         }

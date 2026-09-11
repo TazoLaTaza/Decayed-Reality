@@ -1,3 +1,6 @@
+import { isCatalystState } from "../core/stormIdentity.js";
+import { removeCommandedHeads } from "../storm_head/commandedHeads.js";
+import { commandedDashes } from "../ticking/commandedDash.js";
 import { isCrumblingBlock,landCrumblingBlock } from "../biology/crumbling.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -153,7 +156,7 @@ const isMainStormBodyIdentity=(entity:Entity):boolean=>{
   try{
     if(entity.typeId!=="minecraft:ender_dragon")return false;
     const cached=cache.stormDragonDataById?.get(entity.id),skin=cached?.skinId??getComponentValue(entity,"minecraft:skin_id",-1);
-    return skin!==10&&(cached?.isMainStorm===true||hasFamily(entity,"main_wither_storm"));
+    return skin!==10&&!isCatalystState(entity)&&(cached?.isMainStorm===true||hasFamily(entity,"main_wither_storm"));
   }catch(error){reportCaughtError("clusters/stormDeathScatter","if(entity.typeId!==\"minecraft:ender_dragon\")return false; const cached=cache.stormDragonDataById?.get(entity.id),skin=cached?.skinId??getCom at source line 153",error);return false}
 };
 
@@ -256,6 +259,17 @@ const spawnBurst=(dimension:Dimension,origin:Vector3,count:number,bigChance=0,pa
   return spawned;
 };
 
+export const catalystDeathScatterCount=(stage:number):number=>stage>=30&&stage<40?2+Math.floor((stage-30)/3):0;
+export const handleCatalystDeath=(storm:Entity):void=>{
+  if(!isCatalystState(storm)||storm.getDynamicProperty("decayed:catalyst_death_handled")===true)return;
+  const location={...storm.location},stage=getComponentValue(storm,"minecraft:mark_variant");
+  storm.dimension.spawnItem(new ItemStack("decayed:command_star",1),location);
+  storm.setDynamicProperty("decayed:catalyst_death_handled",true);
+  commandedDashes.delete(storm.id);storm.setProperty("decayed:dash","none");storm.clearVelocity();
+  for(const tag of ["lefty","righty"])if(storm.hasTag(tag))storm.removeTag(tag);
+  removeCommandedHeads(storm);
+  spawnBurst(storm.dimension,location,catalystDeathScatterCount(stage),0,"flesh");
+};
 const findLandingTarget=(dimension:Dimension,location:Vector3,blockType:string,offsetStart=0):Block|undefined=>{
   const baseY=Math.floor(location.y+0.05),ys=[baseY,baseY+1,baseY-1,baseY+2];
   for(let index=0;index<LANDING_OFFSETS.length;index++){
@@ -315,12 +329,14 @@ const startSeveredDeathEmitter=(entity:Entity,reason="severed_death"):void=>{
 };
 
 const routeDeathEmitter=(entity:Entity,reason:string):void=>{
+  if(isCatalystState(entity)){handleCatalystDeath(entity);return}
   if(isKnownSevered(entity)){startSeveredDeathEmitter(entity,reason);return}
   if(isKnownBody(entity))startDeathEmitter(entity,reason);
 };
 
 /** Live-state emission: Play Dead, <500 HP, and optional Devour are independent CWS-style entry points. */
 const tickLiveStorms=():void=>{
+  for(const storm of cache.commandedWithers??[])if(isCatalystState(storm)&&health(storm)<=1)handleCatalystDeath(storm);
   const seen=new Set<string>();
   for(const storm of cache.mainStormDragons??[]){
     if(!validEntity(storm)||!isMainStormBodyIdentity(storm))continue;
@@ -400,6 +416,7 @@ export const startStormDeathScatterSystem=():void=>{
   try{world.afterEvents.entityHealthChanged.subscribe(({entity,newValue})=>{
     if(isKnownBody(entity))rememberBody(entity,newValue);
     if(isKnownSevered(entity))rememberSevered(entity,newValue);
+    if(newValue<=1&&isCatalystState(entity))handleCatalystDeath(entity);
     if(newValue<=0)routeDeathEmitter(entity,"health_changed");
   })}catch(error){reportCaughtError("clusters/stormDeathScatter","world.afterEvents.entityHealthChanged.subscribe(({entity,newValue})=>{ if(isKnownBody(entity))rememberBody(entity,newValue); if(isKnownSever at source line 395",error);}
   try{world.afterEvents.entityHurt.subscribe(({hurtEntity})=>{
@@ -411,6 +428,7 @@ export const startStormDeathScatterSystem=():void=>{
   world.afterEvents.entityDie.subscribe(({deadEntity})=>routeDeathEmitter(deadEntity,"entity_die"));
   try{world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity,eventId})=>{if((/(^|:)death$/).test(String(eventId).toLowerCase()))routeDeathEmitter(entity,"data_driven_death")})}catch(error){reportCaughtError("clusters/stormDeathScatter","world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity,eventId})=>{if((/(^|:)death$/).test(String(eventId).toLowerCase()))routeDeathEm at source line 403",error);}
   system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{
+    if(id==="decayed:catalyst_death"&&sourceEntity?.isValid){handleCatalystDeath(sourceEntity);return}
     if(id===LAND_EVENT&&sourceEntity?.typeId===STORM_DEATH_SCATTER_CONFIG.entityType){landFallingBlock(sourceEntity);return}
     if(id===DEV_EVENT)handleDeveloperEvent(message);
   });

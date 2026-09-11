@@ -1,4 +1,5 @@
-import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedHeadSlot,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
+import { commandedHeadSeats,clampCommandedLook } from "./config.js";
+import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
@@ -78,6 +79,7 @@ const targetAllowedForHead=(head:Entity,target:Entity,anchorYaw:number,severed:b
   if(!valid(target)||reserved.has(target.id)||target.typeId==="decayed:cluster"||!canBeamTarget(head,target))return false;
   try{if(target.getEffect("minecraft:invisibility"))return false}catch(error){reportCaughtError("storm_head/headController","if(target.getEffect(\"minecraft:invisibility\"))return false at source line 37",error);}
   const rotation=beamAimRotation(head,head.location,targetPoint(target)),limit=severed?HEAD_CFG.severedYawLimit:HEAD_CFG.yawLimit;
+  if(isCommandedHead(head)){const limited=clampCommandedLook(rotation.x,rotation.y,commandedHeadOwner(head)?.getRotation().y??anchorYaw);return Math.abs(wrap180(limited.y-rotation.y))<.001}
   return Math.abs(wrap180(rotation.y-anchorYaw))<=limit;
 };
 const refreshAttackCandidate=(head:Entity,anchorYaw:number,severed:boolean,reserved:Set<string>):Entity|undefined=>{
@@ -120,7 +122,7 @@ const desiredMode=(head:Entity,storm:Entity):{mode:Exclude<HeadMode,"auto">;targ
   if(tracking)return{mode:"tracking",target:tracking};if(attack)return{mode:"attack",target:attack};return{mode:"idle"};
 };
 
-const aimTarget=(head:Entity,headPos:Vector3,point:Vector3,anchorYaw:number,severed:boolean):Vector2=>{const raw=beamAimRotation(head,headPos,point),yawLimit=severed?HEAD_CFG.severedYawLimit:HEAD_CFG.yawLimit;return{x:clamp(raw.x,severed?HEAD_CFG.severedPitchMin:HEAD_CFG.pitchMin,severed?HEAD_CFG.severedPitchMax:HEAD_CFG.pitchMax),y:wrap180(anchorYaw+clamp(wrap180(raw.y-anchorYaw),-yawLimit,yawLimit))}};
+const aimTarget=(head:Entity,headPos:Vector3,point:Vector3,anchorYaw:number,severed:boolean):Vector2=>{const raw=beamAimRotation(head,headPos,point);if(isCommandedHead(head))return clampCommandedLook(raw.x,raw.y,commandedHeadOwner(head)?.getRotation().y??anchorYaw);const yawLimit=severed?HEAD_CFG.severedYawLimit:HEAD_CFG.yawLimit;return{x:clamp(raw.x,severed?HEAD_CFG.severedPitchMin:HEAD_CFG.pitchMin,severed?HEAD_CFG.severedPitchMax:HEAD_CFG.pitchMax),y:wrap180(anchorYaw+clamp(wrap180(raw.y-anchorYaw),-yawLimit,yawLimit))}};
 const updateRotation=(state:HeadState,mode:Exclude<HeadMode,"auto">,target:Vector2,fast=false):Vector2=>{
   const halfLife=mode==="idle"?HEAD_CFG.idleLookHalfLife:fast?HEAD_CFG.fastAttackLookHalfLife:mode==="attack"?HEAD_CFG.attackLookHalfLife:HEAD_CFG.trackingLookHalfLife,alpha=halfLifeAlpha(halfLife);
   const yawLimit=fast?HEAD_CFG.fastMaxYawStep:HEAD_CFG.maxYawStep,pitchLimit=fast?HEAD_CFG.fastMaxPitchStep:HEAD_CFG.maxPitchStep;
@@ -167,13 +169,18 @@ export const tickHeadController=():number=>{
   for(const storm of storms)try{
     if(!valid(storm))continue;
     const phase=phaseOf(storm),severed=isSeveredPhase(phase),anchor=anchorFor(storm,phase);if(!valid(anchor)||anchor.dimension.id!==storm.dimension.id)continue;
-    const side=stormGroup(storm)!=="main",carrier=carrierFor(storm,anchor,side,tick),ids=byStorm.get(storm.id)??[],seats=seatsFor(phase),assignments=stableSeats(storm,anchor,carrier.rotation,ids,headsById,seats);
+    const side=stormGroup(storm)!=="main",carrier=carrierFor(storm,anchor,side,tick),ids=byStorm.get(storm.id)??[],seats=phase==="commanded"?commandedHeadSeats(commandedStage(storm)):seatsFor(phase),assignments=stableSeats(storm,anchor,carrier.rotation,ids,headsById,seats);
     for(const {head,seatIndex} of assignments)try{
       if(!valid(head))continue;
       const bomb=formidibombTarget(head);if(bomb)pauseHeadStructureSession(head);
       const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")reserved.add(locked.id);else if(!bomb&&!clusterAimTargets.has(head.id)&&!isHeadStructureAttackActive(head))refreshAttackCandidate(head,carrier.rotation.y,severed,reserved);
       const resolved=desiredMode(head,storm),seat=localToWorld(anchor.location,carrier.rotation,seatForMode(seats[seatIndex],resolved.mode));let state=headStates.get(head.id);if(!state||state.stormId&&state.stormId!==storm.id){state=makeHeadState(head,seat,tick);headStates.set(head.id,state)}
       state.entity=head;state.stormId=storm.id;state.seatIndex=seatIndex;state.lastSeen=tick;carryPosition(state,carrier.delta);const position=updatePosition(state,seat,side),desired=resolved.target?.entity&&beamLocks.get(resolved.target.entity.id)?.source.id===head.id&&distSq(resolved.target.entity.location,position)<4?{...state.rotation}:resolved.target?.point?aimTarget(head,position,resolved.target.point,carrier.rotation.y,severed):idleTarget(state,carrier.rotation.y,severed,tick),rotation=updateRotation(state,resolved.mode,desired,resolved.target?.fast??false);
+      if(isCommandedHead(head)){
+        const limited=clampCommandedLook(rotation.x,rotation.y,storm.getRotation().y);
+        if(state.angularVelocity){if(limited.x!==rotation.x)state.angularVelocity.x=0;if(limited.y!==rotation.y)state.angularVelocity.y=0}
+        rotation.x=limited.x;rotation.y=limited.y;
+      }
       head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation});syncHeadAim(head,rotation);pullFormidibomb(head);
     }catch(error){reportCaughtError("storm_head/headController","update mounted head transform",error,{cooldownTicks:40,details:{headId:head.id,seatIndex}})}
   }catch(error){reportCaughtError("storm_head/headController","update storm head carrier",error,{cooldownTicks:40,details:{stormId:storm.id}})}
