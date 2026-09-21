@@ -46,7 +46,10 @@ const execute=(e:any,event:any):void=>{
   for(const group of event.remove?.component_groups??[])e.groups.delete(group);
   for(const group of event.add?.component_groups??[]){assert.ok(definitions[e.typeId].component_groups[group],"unknown group "+group);e.groups.delete(group);e.groups.add(group)}
   if(event.remove||event.add)rebuild(e);
-  for(const [key,value] of Object.entries(event.set_property??{}))e.setProperty(key,value==="query.life_time"?(e.lifeTime??0):value);
+  for(const [key,value] of Object.entries(event.set_property??{})){
+    assert.notEqual(value,"query.life_time","Entity event properties cannot query life_time");
+    e.setProperty(key,value==="variable.storm_birth_time"?e.molang.storm_birth_time:value);
+  }
   if(event.trigger){assert.ok(event.trigger.target==="self"||!event.trigger.target);e.triggerEvent(event.trigger.event)}
   for(const child of event.sequence??[])execute(e,child);
   const list=event.queue_command?.command;if(list)for(const command of Array.isArray(list)?list:[list])commands.push({entity:e,command});
@@ -99,6 +102,9 @@ await test("headless Catalyst still pulls radial clusters into its original abso
 await test("Phase 4 retains the main ID, position, rotation, scores and saved data without duplicate heads",()=>{
   reset();const e=catalyst("3.9"),other=catalyst("3.0"),old=heads(e);e.setRotation({x:5,y:83});e.setDynamicProperty("custom:persistent",42);api.sbSet(e,"ws_pts",912);
   e.lifeTime=437;const before={id:e.id,location:{...e.location},rotation:e.getRotation()},body=api.transformCommandedWither(e);flush();
+  const start=read("Decayed_Reality_BP/animations/witherstorm_basic.json").animations[dragon.description.animations.storm_birth].timeline["0.0"];
+  assert.deepEqual(start,["variable.storm_birth_time = query.life_time;","/event entity @s decayed:record_storm_birth_time"]);
+  e.molang={storm_birth_time:e.lifeTime};e.triggerEvent("decayed:record_storm_birth_time");
   assert.equal(e.getProperty("decayed:storm_birth_time"),437);assert.equal(body,e);assert.equal(e.isValid,true);assert.equal(e.id,before.id);assert.deepEqual(e.location,before.location);assert.deepEqual(e.getRotation(),before.rotation);assert.equal(api.sbGet(e,"ws_pts"),912);assert.equal(e.getDynamicProperty("custom:persistent"),42);
   assert.equal(e.getProperty("decayed:storm_cycles"),"destroyer");assert.equal(e.getProperty("decayed:storm_phases"),"phase4");assert.ok(old.every((h:any)=>!h.isValid));assert.equal(bodyHeads(e).length,3);assert.equal(heads(other).length,3);
   for(const component of ["minecraft:shooter","minecraft:behavior.nearest_attackable_target","minecraft:heartbeat","minecraft:environment_sensor"])assert.equal(e.hasComponent(component),false,component);

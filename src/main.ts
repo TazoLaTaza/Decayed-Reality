@@ -32,6 +32,7 @@ import "./systems/vortexDissolve.js";
 import "./systems/skybox.js";
 import "./systems/severedOrbit.js";
 import "./systems/tentacleattacks.js";
+import "./systems/tentacleContact.js";
 import "./systems/formidibomb.js";
 import "./systems/destruction.js";
 import "./systems/portal_break.js";

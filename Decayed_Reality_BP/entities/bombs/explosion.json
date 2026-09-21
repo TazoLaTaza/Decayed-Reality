@@ -9,6 +9,19 @@
 			"is_experimental": false
 		},
 		"component_groups": {
+			"decayed:contact_effect": {
+				"minecraft:timer": {
+					"looping": false,
+					"time": 0.25,
+					"time_down_event": {
+						"event": "decayed:contact_effect_end",
+						"target": "self"
+					}
+				}
+			},
+			"decayed:contact_effect_end": {
+				"minecraft:instant_despawn": {}
+			},
 			"minecraft:exploding": {
 				"minecraft:explode": {
 					"fuse_length": 0.01,
@@ -27,6 +40,22 @@
 			}
 		},
 		"events": {
+			"decayed:contact_effect": {
+				"add": {
+					"component_groups": ["decayed:contact_effect"]
+				},
+				"play_sound": {
+					"sound": "death"
+				},
+				"queue_command": {
+					"command": ["particle decayed:storm_explosion"]
+				}
+			},
+			"decayed:contact_effect_end": {
+				"add": {
+					"component_groups": ["decayed:contact_effect_end"]
+				}
+			},
 			"minecraft:entity_spawned": {
 				"sequence": [
 					{

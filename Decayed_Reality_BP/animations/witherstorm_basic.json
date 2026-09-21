@@ -33,6 +33,10 @@
       "animation_length": 30,
       "loop": false,
       "timeline": {
+        "0.0": [
+          "variable.storm_birth_time = query.life_time;",
+          "/event entity @s decayed:record_storm_birth_time"
+        ],
         "2.2": [
           "/camerashake add @a 0.3 3 positional",
           "/camera @a fade time 0.1 0.3 0.4 color 160 60 165"

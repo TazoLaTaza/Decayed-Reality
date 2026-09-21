@@ -1,0 +1,187 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wither_storm.tentacles.body.c_wither_storm_phases": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "t_body_phase_4_0": "query.variant==1"
+            },
+            {
+              "t_body_phase_4_1": "query.variant==2"
+            },
+            {
+              "t_body_phase_4_2": "query.variant==3"
+            },
+            {
+              "t_body_phase_4_3": "query.variant==4"
+            },
+            {
+              "t_body_phase_4_4": "query.variant==5"
+            },
+            {
+              "t_body_phase_4_5": "query.variant==6"
+            },
+            {
+              "t_body_phase_5_0": "query.variant==7"
+            },
+            {
+              "t_body_phase_5_1": "query.variant==8"
+            },
+            {
+              "t_body_phase_5_2": "query.variant==9"
+            },
+            {
+              "t_body_phase_5_3": "query.variant==10"
+            },
+            {
+              "t_body_phase_5_4": "query.variant==11"
+            },
+            {
+              "t_body_phase_5_5": "query.variant>=12"
+            },
+            {
+              "t_body_phase_procedural": "(q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0) && ( query.variant==12 || query.variant>=22 )"
+            },
+            {
+              "t_body_devour_phase1": "query.variant==16"
+            },
+            {
+              "t_body_devour_phase2": "query.variant==17"
+            },
+            {
+              "t_body_devour_phase3": "query.variant==18"
+            },
+            {
+              "t_body_devour_phase4": "query.variant==19"
+            },
+            {
+              "t_body_devour_phase5": "query.variant==20"
+            },
+            {
+              "t_body_devour_phase6": "query.variant==21"
+            },
+            {
+              "t_body_devour_phase7": "query.variant==22"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wither_storm.tentacles.body.c_wither_storm_damage_states": {
+      "initial_state": "healthy",
+      "states": {
+        "healthy": {
+          "transitions": [
+            {
+              "damage_state1": "query.health<950"
+            }
+          ]
+        },
+        "damage_state1": {
+          "animations": [
+            "t_body_damage_state1"
+          ],
+          "transitions": [
+            {
+              "damage_state2": "query.health<900"
+            },
+            {
+              "healthy": "query.health>950"
+            }
+          ]
+        },
+        "damage_state2": {
+          "animations": [
+            "t_body_damage_state2"
+          ],
+          "transitions": [
+            {
+              "damage_state3": "query.health<850"
+            },
+            {
+              "damage_state1": "query.health>900"
+            }
+          ]
+        },
+        "damage_state3": {
+          "animations": [
+            "t_body_damage_state3"
+          ],
+          "transitions": [
+            {
+              "damage_state4": "query.health<800"
+            },
+            {
+              "damage_state2": "query.health>850"
+            }
+          ]
+        },
+        "damage_state4": {
+          "animations": [
+            "t_body_damage_state4"
+          ],
+          "transitions": [
+            {
+              "damage_state5": "query.health<600"
+            },
+            {
+              "damage_state4": "query.health>800"
+            }
+          ]
+        },
+        "damage_state5": {
+          "animations": [
+            "t_body_damage_state5"
+          ],
+          "transitions": [
+            {
+              "damage_state6": "query.health<500"
+            },
+            {
+              "damage_state4": "query.health>600"
+            }
+          ]
+        },
+        "damage_state6": {
+          "animations": [
+            "t_body_damage_state6"
+          ],
+          "transitions": [
+            {
+              "damage_state7": "query.health<300"
+            },
+            {
+              "damage_state5": "query.health>500"
+            }
+          ]
+        },
+        "damage_state7": {
+          "animations": [
+            "t_body_damage_state7"
+          ],
+          "transitions": [
+            {
+              "damage_state8": "query.health<200"
+            },
+            {
+              "damage_state6": "query.health>300"
+            }
+          ]
+        },
+        "damage_state8": {
+          "animations": [
+            "t_body_damage_state8"
+          ],
+          "transitions": [
+            {
+              "damage_state7": "query.health>200"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

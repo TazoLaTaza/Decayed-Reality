@@ -1,0 +1,313 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wither_storm.tentacles.destroyer_a1.destroyer": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "birth": "query.is_chested"
+            },
+            {
+              "respawn": "!query.is_chested"
+            }
+          ]
+        },
+        "respawn": {
+          "transitions": [
+            {
+              "phase4_idle": "query.all_animations_finished"
+            }
+          ]
+        },
+        "birth": {
+          "animations": [
+            "t_destroyer_a1_storm_birth"
+          ],
+          "transitions": [
+            {
+              "phase4_idle": "query.all_animations_finished||!query.is_chested"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "phase4_idle": {
+          "animations": [
+            "t_destroyer_a1_phase4_idle"
+          ],
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1 && !q.is_chested"
+            },
+            {
+              "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5.5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "phase4_idle_extra": {
+          "animations": [
+            "t_destroyer_a1_phase4_idle_extra"
+          ],
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1 && !q.is_chested"
+            },
+            {
+              "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5.5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "phase5_idle": {
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1 && !q.is_chested"
+            },
+            {
+              "agitated": "query.health<900"
+            },
+            {
+              "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle_close": "query.distance_from_camera<=30"
+            },
+            {
+              "phase5_idle_far": "query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "phase5_idle_close": {
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1 && !q.is_chested"
+            },
+            {
+              "agitated": "query.health<900"
+            },
+            {
+              "phase5_idle": "query.distance_from_camera>=31&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5.5_idle": "query.distance_from_camera>=31&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "phase5_idle_far": {
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1 && !q.is_chested"
+            },
+            {
+              "agitated": "query.health<900"
+            },
+            {
+              "phase5_idle": "query.distance_from_camera<=300&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5.5_idle": "query.distance_from_camera<=300&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "phase5.5_idle": {
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1 && !q.is_chested"
+            },
+            {
+              "agitated": "query.health<900"
+            },
+            {
+              "phase5_idle_far": "query.distance_from_camera>=300"
+            },
+            {
+              "phase5_idle_close": "query.distance_from_camera<=30"
+            },
+            {
+              "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "agitated": {
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1 && !q.is_chested"
+            },
+            {
+              "phase5_idle": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>70&&query.distance_from_camera<300"
+            },
+            {
+              "phase5_idle_close": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera<=70"
+            },
+            {
+              "phase5_idle_far": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            },
+            {
+              "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "attack": {
+          "animations": [
+            "t_destroyer_a1_attack_A1"
+          ],
+          "transitions": [
+            {
+              "phase4_idle": "v.t_destroyer_a1!=1&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "v.t_destroyer_a1!=1&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle": "v.t_destroyer_a1!=1&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5_idle_close": "v.t_destroyer_a1!=1&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera<=70"
+            },
+            {
+              "phase5_idle_far": "v.t_destroyer_a1!=1&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "v.t_destroyer_a1!=1&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 2
+        }
+      }
+    },
+    "controller.animation.wither_storm.tentacles.destroyer_a1.devour": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "devour_phase_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'"
+            }
+          ],
+          "blend_transition": 0.5
+        },
+        "devour_phase_idle": {
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1"
+            },
+            {
+              "agitated": "query.health<900"
+            }
+          ]
+        },
+        "agitated": {
+          "transitions": [
+            {
+              "attack": "v.t_destroyer_a1==1"
+            },
+            {
+              "devour_phase_idle": "query.health>=900"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "attack": {
+          "animations": [
+            "t_destroyer_a1_attack_A1"
+          ],
+          "transitions": [
+            {
+              "devour_phase_idle": "v.t_destroyer_a1!=1"
+            }
+          ],
+          "blend_transition": 2
+        }
+      }
+    },
+    "controller.animation.wither_storm.tentacles.destroyer_a1.layout": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "t_destroyer_a1_phase_4_2": "query.variant==3"
+            },
+            {
+              "t_destroyer_a1_phase_4_3": "query.variant==4"
+            },
+            {
+              "t_destroyer_a1_phase_4_4": "query.variant==5"
+            },
+            {
+              "t_destroyer_a1_phase_4_5": "query.variant==6"
+            },
+            {
+              "t_destroyer_a1_phase_5_0": "query.variant==7"
+            },
+            {
+              "t_destroyer_a1_phase_5_1": "query.variant==8"
+            },
+            {
+              "t_destroyer_a1_phase_5_2": "query.variant==9"
+            },
+            {
+              "t_destroyer_a1_phase_5_3": "query.variant==10"
+            },
+            {
+              "t_destroyer_a1_phase_5_4": "query.variant==11"
+            },
+            {
+              "t_destroyer_a1_phase_5_5": "query.variant>=12"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wither_storm.tentacles.destroyer_a1.owner": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "animations": [
+            {
+              "t_destroyer_a1_destroyer_c": "q.skin_id==1"
+            },
+            {
+              "t_destroyer_a1_devour_c": "(q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'))"
+            },
+            "t_destroyer_a1_layout_c"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,14 +1,16 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
-import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
+import { scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
   import { system } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
+import { TENTACLE_CHANNELS, isTentacleDebugActive, setTentacleActions } from "./tentacleControl.js";
+
+import { queueTentacleObstruction, selectContactOwner } from "./tentacleContact.js";
 
 const PROP = "decayed:tentacle_attack",
   SHOCK = "decayed:shockwave",
-  TENT = "decayed:attack_tentacle",
   DISABLE_EV = "decayed:tentacle_attack_disable";
 let sourceCursor=0,commandedCursor=0;
 const obsCache = new Map(),
@@ -34,10 +36,6 @@ const gB = (k, f) => {
   if (typeof v === "string") return v.toLowerCase() === "true";
   return f;
 };
-const gS = (k, f) => {
-  const v = Config.get(k, f);
-  return typeof v === "string" && v.length ? v : f;
-};
 
 const DEF = {
   check_interval: 6,
@@ -60,10 +58,8 @@ const DEF = {
   max_repeat: 2,
   near_player_nudge: 2.5,
   cmd_max_y_offset: -1.2,
-  cmd_spawn_attack_tentacle: true,
-  cmd_attack_tentacle_event: "small",
   cmd_min_mark: 20,
-  big_phase_attack_tentacle: true,
+  big_phase_enabled: true,
   big_phase_close_radius: 46,
   big_phase_tentacle_cooldown: 20 * 15,
   a_variant_min: 1,
@@ -164,18 +160,10 @@ function reload() {
     -60,
     20
   );
-  cfg.cmd_spawn_attack_tentacle = gB(
-    "tentacles.cmd_spawn_attack_tentacle",
-    DEF.cmd_spawn_attack_tentacle
-  );
-  cfg.cmd_attack_tentacle_event = gS(
-    "tentacles.cmd_attack_tentacle_event",
-    DEF.cmd_attack_tentacle_event
-  );
   cfg.cmd_min_mark = gI("tentacles.cmd_min_mark", DEF.cmd_min_mark, 0, 200);
-  cfg.big_phase_attack_tentacle = gB(
-    "tentacles.big_phase_attack_tentacle",
-    DEF.big_phase_attack_tentacle
+  cfg.big_phase_enabled = gB(
+    "tentacles.big_phase_enabled",
+    DEF.big_phase_enabled
   );
   cfg.big_phase_close_radius = gN(
     "tentacles.big_phase_close_radius",
@@ -272,13 +260,14 @@ function passY(pY, sY) {
 }
 
 const setTent=(st,v,ev)=>{
+  if(isTentacleDebugActive(st))return false;
   if(!isSkin1(st)||st.getProperty(PROP)===undefined)return false;
   if(ev)st.triggerEvent(ev);else if(st.getProperty(PROP)!==v)st.setProperty(PROP,v);
   return true;
 };
 const scheduleDisable=st=>{
   const id=st.id,prev=disH.get(id);if(prev!==undefined)clearScheduledRun(prev);
-  disH.set(id,deferTimeout("systems/tentacleattacks","gameplay",()=>{if(st?.isValid&&isSkin1(st)&&st.getProperty(PROP)!==undefined)st.triggerEvent(DISABLE_EV);disH.delete(id)},cfg.reset_ticks));
+  disH.set(id,deferTimeout("systems/tentacleattacks","gameplay",()=>{if(st?.isValid&&isSkin1(st)&&!isTentacleDebugActive(st)&&st.getProperty(PROP)!==undefined)st.triggerEvent(DISABLE_EV);disH.delete(id)},cfg.reset_ticks));
 };
 function pickShock(pLoc, c, r) {
   const dx = pLoc.x - c.x,
@@ -329,8 +318,7 @@ function getHitResult(st, p) {
     now = system.currentTick,
     c = obsCache.get(k);
     
-  // If recently cached as clear, trust it. 
-  // If cached as obstructed, we verify to get the exact block for drilling.
+  // Recheck blocked rays so queued contact follows the remaining obstruction.
   if (c && now - c.t < 10 && !c.o) return null;
 
   try {
@@ -356,16 +344,32 @@ function getHitResult(st, p) {
   return null;
 }
 
-function spawnSmall(dim, loc) {
-  if (!cfg.cmd_spawn_attack_tentacle) return;
-  try {
-    const t = dim.spawnEntity(TENT, loc);
-    if (t?.isValid&&cfg.cmd_attack_tentacle_event==="small")
-      try {
-        t.triggerEvent(cfg.cmd_attack_tentacle_event);
-      } catch(error){reportCaughtError("systems/tentacleattacks","t.triggerEvent(cfg.cmd_attack_tentacle_event); at source line 404",error);}
-  } catch(error){reportCaughtError("systems/tentacleattacks","const t = dim.spawnEntity(TENT, loc); if (t?.isValid) try { t.triggerEvent(cfg.cmd_attack_tentacle_event); } catch {} at source line 405",error);}
-}
+const requestIntegratedStrike=(storm,target,ticks=cfg.reset_ticks,owner=selectContactOwner(storm,target))=>{
+  if(!owner||isTentacleDebugActive(storm))return;
+  setTentacleActions(storm,{[owner]:"attack"},ticks);
+  return owner;
+};
+const scheduleStrikeImpact=(storm,position,target=position)=>{
+  requestIntegratedStrike(storm,target);
+  const dimension=storm.dimension,point={...position};
+  deferTimeout("systems/tentacleattacks","gameplay",()=>{
+    try{if(dimension.isChunkLoaded(point))dimension.spawnEntity(SHOCK,point);}
+    catch(error){reportCaughtError("systems/tentacleattacks","spawn delayed strike shockwave",error);}
+  },8);
+};
+const queueStrikeObstruction=(storm,start,target,owner=selectContactOwner(storm,target))=>{
+  if(storm.typeId==="minecraft:ender_dragon"){
+    if(!requestIntegratedStrike(storm,target,40,owner))return;
+  }
+  if(!queueTentacleObstruction(storm,start,target,owner))return;
+  const length=Math.hypot(target.x-start.x,target.y-start.y,target.z-start.z);
+  if(length<1.5)return;
+  const point={x:start.x+(target.x-start.x)*1.5/length,y:start.y+(target.y-start.y)*1.5/length,z:start.z+(target.z-start.z)*1.5/length};
+  deferTimeout("systems/tentacleattacks","gameplay",()=>{
+    try{if(storm.isValid&&storm.dimension.isChunkLoaded(point))storm.dimension.createExplosion(point,3,{breaksBlocks:false,source:storm});}
+    catch(error){reportCaughtError("systems/tentacleattacks","obstruction strike feedback",error);}
+  },2);
+};
 
 function targetsFor(st) {
   const out = [],
@@ -430,50 +434,6 @@ const UNDER_XZ = 8,
   UNDER_MAX_BELOW = 180,
   UNDER_CD = 20 * 8;
 
-// Helper for chain drilling
-function drillObstruction(dim, startLoc, targetLoc, source) {
-  if (!dim || !startLoc || !targetLoc) return;
-  
-  // Calculate direction
-  const dx = targetLoc.x - startLoc.x;
-  const dy = targetLoc.y - startLoc.y;
-  const dz = targetLoc.z - startLoc.z;
-  const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
-  if (dist < 0.1) return;
-  
-  const ux = dx/dist, uy = dy/dist, uz = dz/dist;
-  
-  // Chain parameters
-  const step = 1.5;
-  const count = Math.min(8, Math.floor(dist / step)); // Limit to prevent lag
-  
-  let currentX = startLoc.x;
-  let currentY = startLoc.y;
-  let currentZ = startLoc.z;
-  
-  // Schedule chain
-  let i = 0;
-  const interval = scheduleInterval("systems/tentacleattacks","gameplay",() => {
-    if (i >= count) {
-      clearScheduledRun(interval);
-      return;
-    }
-    
-    currentX += ux * step;
-    currentY += uy * step;
-    currentZ += uz * step;
-    
-    try {
-      dim.createExplosion({x: currentX, y: currentY, z: currentZ}, 3, {
-        breaksBlocks: true,
-        source: source
-      });
-    } catch(error){reportCaughtError("systems/tentacleattacks","dim.createExplosion({x: currentX, y: currentY, z: currentZ}, 3, { breaksBlocks: true, source: source }); at source line 508",error);}
-    
-    i++;
-  }, 2); // delay between explosions for "drilling" feel
-}
-
 function underSlam(st, tick) {
   const id = st.id,
     ok = underOk.get(id) || 0;
@@ -491,19 +451,16 @@ function underSlam(st, tick) {
     
     const hit = getHitResult(st, p);
     if (hit) {
-        // Obstruction detected: Drill through it
         if (hit.block) {
-            drillObstruction(st.dimension, hit.block.location, p.location, st);
-            underOk.set(id, tick + 40); // Increased cooldown for drilling
+            queueStrikeObstruction(st, hit.block.location, p.location);
+            underOk.set(id, tick + 40);
             return;
         }
         continue; 
     }
 
     const pos = { x: l.x, y: l.y, z: l.z };
-    try {
-      st.dimension.spawnEntity(TENT, pos);
-    } catch(error){reportCaughtError("systems/tentacleattacks","st.dimension.spawnEntity(TENT, pos); at source line 543",error);}
+    scheduleStrikeImpact(st,pos);
     try {
       st.dimension.createExplosion(pos, 2, { breaksBlocks: false, source: st });
     } catch(error){reportCaughtError("systems/tentacleattacks","st.dimension.createExplosion(pos, 2, { breaksBlocks: false, source: st }); at source line 546",error);}
@@ -530,7 +487,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
   for (const w of selectedWithers)
     if (w?.isValid && getMark(w) > Math.max(23, cfg.cmd_min_mark - 1)) underSlam(w, tick);
 
-  // 2) commanded wither point tentacles (mark>=20 but config-backed)
+  // Commanded point strikes retain their own effects and cooldowns.
   for (const w of selectedWithers) {
     if (!w?.isValid) continue;
     const mark = getMark(w);
@@ -589,7 +546,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
         const maxY = wLoc.y + cfg.cmd_max_y_offset;
         if (pos.y > maxY) pos.y = maxY;
 
-        spawnSmall(w.dimension, pos);
+        scheduleStrikeImpact(w, pos);
         try {
           const pwr =
             a === 0
@@ -607,12 +564,12 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
     } 
     else if (drillHit && drillHit.block && drillTarget) {
         // Drill mode
-        drillObstruction(w.dimension, drillHit.block.location, drillTarget.location, w);
+        queueStrikeObstruction(w, drillHit.block.location, drillTarget.location);
         cmdOk.set(id, tick + 30); 
     }
   }
-  // 2.5) Big Phase Attack Tentacles (Dragon or Wither Storm - close proximity)
-  if (cfg.big_phase_attack_tentacle) {
+  // Close-proximity strikes.
+  if (cfg.big_phase_enabled) {
     const _bigSrcs = [dragons, selectedWithers];
     for (let _bi = 0; _bi < _bigSrcs.length; _bi++) {
     for (const st of _bigSrcs[_bi]) {
@@ -629,6 +586,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
       const stLoc = st.location;
       const dimId = st.dimension?.id;
       let foundClose = false;
+      let closeTarget = stLoc;
 
       // Check if any player is really close
       const closeRadius2 = cfg.big_phase_close_radius * cfg.big_phase_close_radius;
@@ -641,17 +599,14 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
 
         if (d2 < closeRadius2) {
           foundClose = true;
+          closeTarget = pLoc;
           break;
         }
       }
 
       if (!foundClose) continue;
 
-      // Spawn attack tentacle at storm location
-      try {
-        const t = st.dimension.spawnEntity(TENT, stLoc);
-
-      } catch(error){reportCaughtError("systems/tentacleattacks","const t = st.dimension.spawnEntity(TENT, stLoc); if (t?.isValid) { try { // Use a non-\"small\" event for big phase attacks t.triggerEvent(\"de at source line 693",error);}
+      scheduleStrikeImpact(st,stLoc,closeTarget);
 
       // Explosion effect
       try {
@@ -704,6 +659,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
     let bestDrillHit = null;
     let bestDrillScore = 1e30;
     let bestDrillTarget = null;
+    let bestDrillIdx = -1;
 
     const rs = rep.get(id) || { last: -1, streak: 0 };
     for (const t of list) {
@@ -763,6 +719,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
                 bestDrillScore = score;
                 bestDrillHit = hit;
                 bestDrillTarget = e;
+                bestDrillIdx = a;
             }
         } else {
             // Clear shot
@@ -782,7 +739,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
 
     // Drill fallback
     if ((!bestP || bestIdx < 0) && bestDrillHit && bestDrillHit.block && bestDrillTarget) {
-        drillObstruction(st.dimension, bestDrillHit.block.location, bestDrillTarget.location, st);
+        queueStrikeObstruction(st, bestDrillHit.block.location, bestDrillTarget.location, TENTACLE_CHANNELS[areas[bestDrillIdx].val-1]);
         continue;
     }
 
@@ -825,7 +782,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
     
     const area = areas[idx];
 
-    setTent(st, val, area.ev);
+    if(!setTent(st, val, area.ev))continue;
 
     try {
       const pos = pickShock(bestP.location, area.c, area.r);

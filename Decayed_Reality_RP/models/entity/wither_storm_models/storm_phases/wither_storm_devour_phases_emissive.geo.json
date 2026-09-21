@@ -62520,7 +62520,7 @@
 					"pivot": [-847.92431, 474.736, 137.432]
 				},
 				{
-					"name": "offset2",
+					"name": "lower_1__offset2",
 					"parent": "part_01_12",
 					"pivot": [0, 508, 1124],
 					"cubes": [

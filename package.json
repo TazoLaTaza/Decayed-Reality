@@ -4,6 +4,8 @@
   "description": "Hii! this is a W.I.P",
   "main": "index.js",
   "scripts": {
+    "test:tentacle-contact": "node --experimental-strip-types scripts/tentacle-contact-tests.ts",
+    "test:tentacles": "node --experimental-strip-types scripts/tentacle-animation-tests.ts",
     "test": "node scripts/storm-regression-tests.mjs",
     "test:content": "node --experimental-strip-types scripts/content-regression-tests.ts",
     "test:biology": "node --experimental-strip-types scripts/biological-regression-tests.ts",

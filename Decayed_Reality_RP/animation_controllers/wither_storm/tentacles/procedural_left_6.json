@@ -1,0 +1,503 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wither_storm.tentacles.procedural_left_6.destroyer": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "birth": "query.is_chested"
+            },
+            {
+              "respawn": "!query.is_chested"
+            }
+          ]
+        },
+        "respawn": {
+          "transitions": [
+            {
+              "phase4_idle": "query.all_animations_finished"
+            }
+          ]
+        },
+        "birth": {
+          "animations": [
+            "t_birth_clock"
+          ],
+          "transitions": [
+            {
+              "phase4_idle": "query.all_animations_finished||!query.is_chested"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "phase4_idle": {
+          "transitions": [
+            {
+              "legacy_b1": "v.t_procedural_left_6==3"
+            },
+            {
+              "legacy_b2": "v.t_procedural_left_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5.5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "phase4_idle_extra": {
+          "animations": [
+            "t_procedural_left_6_phase4_idle_extra"
+          ],
+          "transitions": [
+            {
+              "legacy_b1": "v.t_procedural_left_6==3"
+            },
+            {
+              "legacy_b2": "v.t_procedural_left_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5.5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "phase5_idle": {
+          "animations": [
+            "t_procedural_left_6_phase5_idle"
+          ],
+          "transitions": [
+            {
+              "legacy_b1": "v.t_procedural_left_6==3"
+            },
+            {
+              "legacy_b2": "v.t_procedural_left_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "agitated": "query.health<900"
+            },
+            {
+              "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle_close": "query.distance_from_camera<=30"
+            },
+            {
+              "phase5_idle_far": "query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "phase5_idle_close": {
+          "animations": [
+            "t_procedural_left_6_phase5_idle_close"
+          ],
+          "transitions": [
+            {
+              "legacy_b1": "v.t_procedural_left_6==3"
+            },
+            {
+              "legacy_b2": "v.t_procedural_left_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "agitated": "query.health<900"
+            },
+            {
+              "phase5_idle": "query.distance_from_camera>=31&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5.5_idle": "query.distance_from_camera>=31&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "phase5_idle_far": {
+          "animations": [
+            "t_procedural_left_6_phase5_idle_far"
+          ],
+          "transitions": [
+            {
+              "legacy_b1": "v.t_procedural_left_6==3"
+            },
+            {
+              "legacy_b2": "v.t_procedural_left_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "agitated": "query.health<900"
+            },
+            {
+              "phase5_idle": "query.distance_from_camera<=300&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5.5_idle": "query.distance_from_camera<=300&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "phase5.5_idle": {
+          "animations": [
+            "t_procedural_left_6_phase5_5_idle"
+          ],
+          "transitions": [
+            {
+              "legacy_b1": "v.t_procedural_left_6==3"
+            },
+            {
+              "legacy_b2": "v.t_procedural_left_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "agitated": "query.health<900"
+            },
+            {
+              "phase5_idle_far": "query.distance_from_camera>=300"
+            },
+            {
+              "phase5_idle_close": "query.distance_from_camera<=30"
+            },
+            {
+              "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "agitated": {
+          "animations": [
+            "t_procedural_left_6_agitated"
+          ],
+          "transitions": [
+            {
+              "legacy_b1": "v.t_procedural_left_6==3"
+            },
+            {
+              "legacy_b2": "v.t_procedural_left_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "phase5_idle": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>70&&query.distance_from_camera<300"
+            },
+            {
+              "phase5_idle_close": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera<=70"
+            },
+            {
+              "phase5_idle_far": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            },
+            {
+              "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "legacy_b1": {
+          "animations": [
+            "t_procedural_left_6_legacy_b1"
+          ],
+          "transitions": [
+            {
+              "phase4_idle": "v.t_procedural_left_6!=3&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "v.t_procedural_left_6!=3&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle": "v.t_procedural_left_6!=3&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5_idle_close": "v.t_procedural_left_6!=3&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera<=70"
+            },
+            {
+              "phase5_idle_far": "v.t_procedural_left_6!=3&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "v.t_procedural_left_6!=3&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 3
+        },
+        "legacy_b2": {
+          "animations": [
+            "t_procedural_left_6_legacy_b2"
+          ],
+          "transitions": [
+            {
+              "phase4_idle": "v.t_procedural_left_6!=4&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "v.t_procedural_left_6!=4&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle": "v.t_procedural_left_6!=4&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5_idle_close": "v.t_procedural_left_6!=4&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera<=70"
+            },
+            {
+              "phase5_idle_far": "v.t_procedural_left_6!=4&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "v.t_procedural_left_6!=4&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 1
+        },
+        "forced_agitated": {
+          "animations": [
+            "t_procedural_left_6_agitated"
+          ],
+          "transitions": [
+            {
+              "phase4_idle": "v.t_procedural_left_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "v.t_procedural_left_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle": "v.t_procedural_left_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5_idle_close": "v.t_procedural_left_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera<=70"
+            },
+            {
+              "phase5_idle_far": "v.t_procedural_left_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "v.t_procedural_left_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 2
+        }
+      }
+    },
+    "controller.animation.wither_storm.tentacles.procedural_left_6.devour": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "devour_phase_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'"
+            }
+          ],
+          "blend_transition": 0.5
+        },
+        "devour_phase_idle": {
+          "animations": [
+            "t_procedural_left_6_devour_phase_idle"
+          ],
+          "transitions": [
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "agitated": "query.health<900"
+            }
+          ]
+        },
+        "agitated": {
+          "animations": [
+            "t_procedural_left_6_agitated"
+          ],
+          "transitions": [
+            {
+              "forced_agitated": "v.t_procedural_left_6==2"
+            },
+            {
+              "devour_phase_idle": "query.health>=900"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "forced_agitated": {
+          "animations": [
+            "t_procedural_left_6_agitated"
+          ],
+          "transitions": [
+            {
+              "devour_phase_idle": "v.t_procedural_left_6!=2"
+            }
+          ],
+          "blend_transition": 2
+        }
+      }
+    },
+    "controller.animation.wither_storm.tentacles.procedural_left_6.layout": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "t_procedural_left_6_phase_procedural": "(q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0) && ( query.variant==12 || query.variant>=22 )"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wither_storm.tentacles.procedural_left_6.damage": {
+      "initial_state": "healthy",
+      "states": {
+        "healthy": {
+          "transitions": [
+            {
+              "damage_state1": "query.health<950"
+            }
+          ]
+        },
+        "damage_state1": {
+          "transitions": [
+            {
+              "damage_state2": "query.health<900"
+            },
+            {
+              "healthy": "query.health>950"
+            }
+          ]
+        },
+        "damage_state2": {
+          "transitions": [
+            {
+              "damage_state3": "query.health<850"
+            },
+            {
+              "damage_state1": "query.health>900"
+            }
+          ]
+        },
+        "damage_state3": {
+          "transitions": [
+            {
+              "damage_state4": "query.health<800"
+            },
+            {
+              "damage_state2": "query.health>850"
+            }
+          ]
+        },
+        "damage_state4": {
+          "transitions": [
+            {
+              "damage_state5": "query.health<600"
+            },
+            {
+              "damage_state4": "query.health>800"
+            }
+          ]
+        },
+        "damage_state5": {
+          "animations": [
+            "t_procedural_left_6_damage_state5"
+          ],
+          "transitions": [
+            {
+              "damage_state6": "query.health<500"
+            },
+            {
+              "damage_state4": "query.health>600"
+            }
+          ]
+        },
+        "damage_state6": {
+          "animations": [
+            "t_procedural_left_6_damage_state6"
+          ],
+          "transitions": [
+            {
+              "damage_state7": "query.health<300"
+            },
+            {
+              "damage_state5": "query.health>500"
+            }
+          ]
+        },
+        "damage_state7": {
+          "animations": [
+            "t_procedural_left_6_damage_state7"
+          ],
+          "transitions": [
+            {
+              "damage_state8": "query.health<200"
+            },
+            {
+              "damage_state6": "query.health>300"
+            }
+          ]
+        },
+        "damage_state8": {
+          "animations": [
+            "t_procedural_left_6_damage_state8"
+          ],
+          "transitions": [
+            {
+              "damage_state7": "query.health>200"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.wither_storm.tentacles.procedural_left_6.owner": {
+      "initial_state": "active",
+      "states": {
+        "active": {
+          "animations": [
+            {
+              "t_procedural_left_6_destroyer_c": "q.skin_id==1"
+            },
+            {
+              "t_procedural_left_6_devour_c": "(q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'))"
+            },
+            "t_procedural_left_6_layout_c",
+            "t_procedural_left_6_damage_c",
+            {
+              "t_procedural_left_6_phase_procedural_idle": "((q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0)))) && v.t_procedural_left_6!=1 && v.t_procedural_left_6!=2"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

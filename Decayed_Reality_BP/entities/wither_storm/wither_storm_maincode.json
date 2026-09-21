@@ -14,7 +14,7 @@
         "star_drop": "animation.wither_storm.star_drop",
         "playdead_c": "controller.animation.wither_storm.playdead",
         "playdead": "animation.witherstorm.playdead",
-        "spawn_cluster": "animation.animation.cluster_summon3",
+        "spawn_cluster": "animation.cluster_summon3",
         "wakeup": "animation.witherstorm.wakeup",
         "devour_head_spawn": "animation.witherstorm.devour_head_spawn",
         "clear_lag": "animation.mechanic.clear_lag",
@@ -260,7 +260,12 @@
           ],
           "default": 1.35,
           "client_sync": true
-        }
+        },
+        "decayed:tentacles_0": {"type":"int","client_sync":true,"default":0,"range":[0,262143]},
+        "decayed:tentacles_1": {"type":"int","client_sync":true,"default":0,"range":[0,262143]},
+        "decayed:tentacles_2": {"type":"int","client_sync":true,"default":0,"range":[0,262143]},
+        "decayed:tentacles_3": {"type":"int","client_sync":true,"default":0,"range":[0,262143]},
+        "decayed:tentacles_4": {"type":"int","client_sync":true,"default":0,"range":[0,262143]}
       }
     },
     "components": {
@@ -4824,42 +4829,82 @@
       },
       "decayed:tentacle_attack_disable": {
         "set_property": {
-          "decayed:tentacle_attack": 0
+          "decayed:tentacle_attack": 0,
+        "decayed:tentacles_0": 0,
+        "decayed:tentacles_1": 0,
+        "decayed:tentacles_2": 0,
+        "decayed:tentacles_3": 0,
+        "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a1": {
         "set_property": {
-          "decayed:tentacle_attack": 1
+          "decayed:tentacle_attack": 1,
+        "decayed:tentacles_0": 1,
+        "decayed:tentacles_1": 0,
+        "decayed:tentacles_2": 0,
+        "decayed:tentacles_3": 0,
+        "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a2": {
         "set_property": {
-          "decayed:tentacle_attack": 2
+          "decayed:tentacle_attack": 2,
+        "decayed:tentacles_0": 8,
+        "decayed:tentacles_1": 0,
+        "decayed:tentacles_2": 0,
+        "decayed:tentacles_3": 0,
+        "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a3": {
         "set_property": {
-          "decayed:tentacle_attack": 3
+          "decayed:tentacle_attack": 3,
+        "decayed:tentacles_0": 64,
+        "decayed:tentacles_1": 0,
+        "decayed:tentacles_2": 0,
+        "decayed:tentacles_3": 0,
+        "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a4": {
         "set_property": {
-          "decayed:tentacle_attack": 4
+          "decayed:tentacle_attack": 4,
+        "decayed:tentacles_0": 512,
+        "decayed:tentacles_1": 0,
+        "decayed:tentacles_2": 0,
+        "decayed:tentacles_3": 0,
+        "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_a5": {
         "set_property": {
-          "decayed:tentacle_attack": 5
+          "decayed:tentacle_attack": 5,
+        "decayed:tentacles_0": 4096,
+        "decayed:tentacles_1": 0,
+        "decayed:tentacles_2": 0,
+        "decayed:tentacles_3": 0,
+        "decayed:tentacles_4": 0
         }
       },
       "decayed:tentacle_attack_b1": {
         "set_property": {
-          "decayed:tentacle_attack": 6
+          "decayed:tentacle_attack": 6,
+        "decayed:tentacles_0": 98304,
+        "decayed:tentacles_1": 112347,
+        "decayed:tentacles_2": 112347,
+        "decayed:tentacles_3": 112347,
+        "decayed:tentacles_4": 1755
         }
       },
       "decayed:tentacle_attack_b2": {
         "set_property": {
-          "decayed:tentacle_attack": 7
+          "decayed:tentacle_attack": 7,
+        "decayed:tentacles_0": 131072,
+        "decayed:tentacles_1": 149796,
+        "decayed:tentacles_2": 149796,
+        "decayed:tentacles_3": 149796,
+        "decayed:tentacles_4": 2340
         }
       },
       "left_head": {
@@ -5063,6 +5108,11 @@
           }
         ]
       },
+      "decayed:record_storm_birth_time": {
+        "set_property": {
+          "decayed:storm_birth_time": "variable.storm_birth_time"
+        }
+      },
       "decayed:owned_storm_birth": {
         "add": {
           "component_groups": [
@@ -5157,7 +5207,7 @@
           "decayed:separate_center": false,
           "decayed:separate_left": false,
           "decayed:separate_right": false,
-          "decayed:storm_birth_time": "query.life_time"
+          "decayed:storm_birth_time": 0.0
         }
       },
       "decayed:the_start_of_the_storm": {
