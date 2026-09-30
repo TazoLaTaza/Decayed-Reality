@@ -6,18 +6,18 @@ import { build } from "esbuild";
 const read=(p:string)=>JSON.parse(readFileSync(p,"utf8"));
 const source=readFileSync("src/systems/tentacleattacks.ts","utf8");
 const bp=read("Decayed_Reality_BP/entities/wither_storm/wither_storm_maincode.json")["minecraft:entity"];
-const compiled=await build({stdin:{contents:'export * from "./src/systems/tentacleContact.ts";export * from "./src/systems/tentacleContactProfiles.ts";export * from "./src/systems/tentacleControl.ts";export * from "./src/systems/stormBlockRules.ts";import "./src/systems/tentacleattacks.ts";',resolveDir:process.cwd()},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"contact-host",setup(b){
- b.onResolve({filter:/^@minecraft\/server$|(?:clusters\/cache|customComponents\/config|core\/Scheduler|core\/diagnostics|ticking\/TickBus)\.js$/},a=>({path:a.path,namespace:"mock"}));
- b.onLoad({filter:/.*/,namespace:"mock"},a=>({loader:"js",contents:a.path==="@minecraft/server"?'const h=globalThis.contactHost;export const system=h.system,world=h.world,BlockPermutation={resolve:id=>({typeId:id})};':a.path.endsWith("cache.js")?'export const cache=globalThis.contactHost.cache;':a.path.endsWith("config.js")?'export const Config={get:(k,f)=>globalThis.contactHost.config[k]??f};':a.path.endsWith("Scheduler.js")?'const h=globalThis.contactHost;export const scheduleInterval=h.interval,scheduleTimeout=h.timeout,scheduleNextTick=(s,l,f)=>h.timeout(s,l,f,1),clearScheduledRun=h.clear;':a.path.endsWith("TickBus.js")?'export const registerTickTask=o=>globalThis.contactHost.tasks.push(o);':'export const reportCaughtError=(...args)=>globalThis.contactHost.errors.push(args);'}));
+const compiled=await build({stdin:{contents:'export {default as debugCommand} from "./src/commands/debugCommands.ts";export * from "./src/systems/tentacleContact.ts";export * from "./src/systems/tentacleContactProfiles.ts";export * from "./src/systems/tentacleControl.ts";export * from "./src/systems/stormBlockRules.ts";import "./src/systems/tentacleattacks.ts";',resolveDir:process.cwd()},bundle:true,write:false,format:"esm",platform:"node",plugins:[{name:"contact-host",setup(b){
+ b.onResolve({filter:/^@minecraft\/server$|(?:clusters\/cache|customComponents\/config|core\/Scheduler|core\/diagnostics|ticking\/TickBus|systems\/commandHelpers|systems\/stormHunt)\.js$/},a=>({path:a.path,namespace:"mock"}));
+ b.onLoad({filter:/.*/,namespace:"mock"},a=>({loader:"js",contents:a.path==="@minecraft/server"?'const h=globalThis.contactHost;export const system=h.system,world=h.world,BlockPermutation={resolve:id=>({typeId:id})},CommandPermissionLevel={Any:0,Admin:1,GameDirectors:2},CustomCommandParamType={Enum:"enum",Float:"float",String:"string"};':a.path.endsWith("commandHelpers.js")?'export const sourcePlayer=origin=>origin.sourceEntity,getStorms=()=>globalThis.contactHost.cache.dragons,ok=message=>({status:"ok",message}),fail=message=>({status:"fail",message});':a.path.endsWith("stormHunt.js")?'export const clearStormDebugMode=()=>0,setStormDebugOverlay=()=>false;':a.path.endsWith("cache.js")?'export const cache=globalThis.contactHost.cache;':a.path.endsWith("config.js")?'export const Config={get:(k,f)=>globalThis.contactHost.config[k]??f};':a.path.endsWith("Scheduler.js")?'const h=globalThis.contactHost;export const scheduleInterval=h.interval,scheduleTimeout=h.timeout,scheduleNextTick=(s,l,f)=>h.timeout(s,l,f,1),clearScheduledRun=h.clear;':a.path.endsWith("TickBus.js")?'export const registerTickTask=o=>globalThis.contactHost.tasks.push(o);':'export const reportCaughtError=(...args)=>globalThis.contactHost.errors.push(args);'}));
 }}]});
 let serial=0;
 const host=async(config:Record<string,unknown>={})=>{
- const intervals:any[]=[],timers=new Map<number,any>(),tasks:any[]=[],errors:any[]=[],spawns:any[]=[],explosions:any[]=[],rays:any[]=[],reads:any[]=[],removed:any[]=[],blocks=new Map<string,string>();let next=0,loaded=true,solid=true;
+ const intervals:any[]=[],timers=new Map<number,any>(),tasks:any[]=[],errors:any[]=[],spawns:any[]=[],explosions:any[]=[],rays:any[]=[],reads:any[]=[],removed:any[]=[],particles:any[]=[],beforeExplosions:any[]=[],blocks=new Map<string,string>();let next=0,loaded=true,solid=true;
  const dimension:any={id:"minecraft:overworld",heightRange:{min:-64,max:320},isChunkLoaded:()=>loaded,getEntities:()=>[],getBlock:(p:any)=>{
   const q={x:Math.floor(p.x),y:Math.floor(p.y),z:Math.floor(p.z)},key=JSON.stringify(q);reads.push(q);
   return {location:q,typeId:blocks.get(key)??"minecraft:stone",setPermutation:(air:any)=>{assert.ok(loaded);assert.notEqual(blocks.get(key),"minecraft:air","duplicate block removal");blocks.set(key,air.typeId);removed.push(q);}};
- },getBlockFromRay:(p:any,d:any,o:any)=>{assert.ok(loaded);rays.push({p:{...p},d,o});return solid?{block:dimension.getBlock(p)}:undefined;},spawnEntity:(id:string,p:any,options:any)=>{spawns.push({id,p,options,tick:h.system.currentTick});return{isValid:true,triggerEvent:()=>{}};},createExplosion:(p:any,power:number,options:any)=>explosions.push({p,power,options})};
- const h:any={system:{currentTick:100},world:{afterEvents:{entityLoad:{subscribe:()=>{}}}},cache:{dragons:[],commandedWithers:[],players:[]},config:{"tentacles.contact.player_distance":0,...config},tasks,errors,interval:(scope:string,lane:string,fn:()=>void,interval:number)=>{intervals.push({scope,lane,fn,interval});return++next;},timeout:(scope:string,lane:string,fn:()=>void,delay:number)=>{const id=++next;timers.set(id,{scope,lane,fn,at:h.system.currentTick+delay});return id;},clear:(id:number)=>timers.delete(id)};
+ },getBlockFromRay:(p:any,d:any,o:any)=>{assert.ok(loaded);rays.push({p:{...p},d,o});return solid?{block:dimension.getBlock(p)}:undefined;},spawnParticle:(id:string,p:any)=>particles.push({id,p}),spawnEntity:(id:string,p:any,options:any)=>{const entity={id:`spawn-${spawns.length}`,typeId:id,isValid:true,triggerEvent:()=>{}};spawns.push({id,p,options,tick:h.system.currentTick,entity,blockAtSpawn:dimension.getBlock(p).typeId});return entity;},createExplosion:(p:any,power:number,options:any)=>explosions.push({p,power,options})};
+ const h:any={system:{currentTick:100},world:{beforeEvents:{explosion:{subscribe:(fn:any)=>beforeExplosions.push(fn)}},afterEvents:{entityLoad:{subscribe:()=>{}}}},cache:{dragons:[],commandedWithers:[],players:[]},config:{"tentacles.contact.player_distance":0,...config},tasks,errors,interval:(scope:string,lane:string,fn:()=>void,interval:number)=>{intervals.push({scope,lane,fn,interval});return++next;},timeout:(scope:string,lane:string,fn:()=>void,delay:number)=>{const id=++next;timers.set(id,{scope,lane,fn,at:h.system.currentTick+delay});return id;},clear:(id:number)=>timers.delete(id)};
  (globalThis as any).contactHost=h;
  const api=await import(`data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].text+`\n// host ${serial++}`).toString("base64")}`);
  const entity=(id:string,variant=7,skin=1,typeId="minecraft:ender_dragon")=>{
@@ -28,7 +28,7 @@ const host=async(config:Record<string,unknown>={})=>{
  const tick=(n:number,pressure=0)=>{h.system.currentTick=n;return api.runTentacleContact(n,pressure);};
  const dispatch=(n=102)=>{h.system.currentTick=n;intervals.find(i=>i.scope==="systems/tentacleattacks"&&i.interval===2).fn();};
  const timersAt=(n:number)=>{h.system.currentTick=n;for(const[id,t]of timers)if(t.at<=n){timers.delete(id);t.fn();}};
- return{api,h,dimension,entity,tick,dispatch,timersAt,intervals,timers,spawns,explosions,rays,reads,removed,blocks,setLoaded:(v:boolean)=>{loaded=v;},setSolid:(v:boolean)=>{solid=v;}};
+ return{api,h,dimension,entity,tick,dispatch,timersAt,intervals,timers,spawns,explosions,rays,reads,removed,blocks,particles,beforeExplosions,setLoaded:(v:boolean)=>{loaded=v;},setSolid:(v:boolean)=>{solid=v;}};
 };
 
 await test("helper asset remains manual-only and shockwave values alone are halved",()=>{
@@ -61,16 +61,14 @@ await test("idle and independent attacks remove blocks locally, then return to i
  x.api.setTentacleActions(e,{large_right:"attack"},80);const attack=x.tick(102);assert.equal(attack.attackOwners,1);assert.ok(attack.removed>0);
  assert.equal(x.api.getTentacleActionValues(e)[6],0);assert.ok(x.rays.slice(-3).every((r:any)=>r.p.x<0&&r.p.z>0),"Right arm must stay in its own sector");
  x.api.setTentacleActions(e,{large_right:"auto"});assert.equal(x.tick(104).attackOwners,0);
- assert.ok(x.spawns.length>0);assert.ok(x.spawns.every((s:any)=>s.id==="decayed:storm_explosion"&&s.options.spawnEvent==="decayed:contact_effect"));assert.equal(x.explosions.length,0);assert.deepEqual(x.h.errors,[]);
+ assert.ok(x.spawns.length>0);assert.ok(x.spawns.every((s:any)=>s.id==="decayed:storm_explosion"&&s.options===undefined&&s.blockAtSpawn==="minecraft:stone"));assert.equal(x.explosions.length,0);assert.deepEqual(x.h.errors,[]);
 });
 
-await test("contact effects follow removed blocks, expire without a blast and widen attack contact",async()=>{
- const definition=read("Decayed_Reality_BP/entities/bombs/explosion.json")["minecraft:entity"],event=definition.events["decayed:contact_effect"];
- assert.deepEqual(event.play_sound,definition.events["minecraft:explode"].play_sound);assert.deepEqual(event.queue_command,definition.events["minecraft:explode"].queue_command);
- const components=Object.assign({},...event.add.component_groups.map((g:string)=>definition.component_groups[g]));
- assert.equal(components["minecraft:explode"],undefined);assert.equal(components["minecraft:timer"].looping,false);assert.equal(components["minecraft:timer"].time,0.25);
- const end=definition.events[components["minecraft:timer"].time_down_event.event];assert.ok(end.add.component_groups.some((g:string)=>"minecraft:instant_despawn" in definition.component_groups[g]));
- assert.equal(definition.component_groups["minecraft:exploding"]["minecraft:explode"].power,6,"Normal explosion spawns remain unchanged");
+await test("native contact explosions start in solid terrain and retain asymmetric attack carving",async()=>{
+ const definition=read("Decayed_Reality_BP/entities/bombs/explosion.json")["minecraft:entity"];
+ assert.equal(definition.events["minecraft:entity_spawned"].sequence[0].trigger.event,"minecraft:explode");
+ assert.ok(definition.events["minecraft:explode"].add.component_groups.includes("minecraft:exploding"));
+ assert.equal(definition.component_groups["minecraft:exploding"]["minecraft:explode"].power,6);
  for(const obstruction of [false,true]){
   const spans:number[]=[];
   for(const scale of [1,undefined]){
@@ -78,15 +76,16 @@ await test("contact effects follow removed blocks, expire without a blast and wi
    const x=await host(config),e=x.entity("width");x.h.cache.dragons=[e];x.api.setTentacleActions(e,{large_right:"attack"});
    if(obstruction)x.api.queueTentacleObstruction(e,{x:-18,y:90,z:18},{x:-25,y:86,z:25},"large_right");
    assert.ok(x.tick(100).removed>0);assert.equal(x.spawns.length,1);
-   const effect=x.spawns[0];assert.equal(effect.id,"decayed:storm_explosion");assert.equal(effect.options.spawnEvent,"decayed:contact_effect");
+   const effect=x.spawns[0];assert.equal(effect.id,"decayed:storm_explosion");assert.equal(effect.options,undefined);assert.equal(effect.blockAtSpawn,"minecraft:stone");
    assert.ok(x.removed.some((p:any)=>effect.p.x===p.x+0.5&&effect.p.y===p.y+0.5&&effect.p.z===p.z+0.5));
    const points=x.removed.slice(0,7);spans.push(Math.max(...points.map((p:any)=>p.x))-Math.min(...points.map((p:any)=>p.x)));
    x.tick(102);assert.equal(x.spawns.length,1,"Effect cooldown must span multiple contacts");
   }
-  assert.equal(spans[1],spans[0]*2,"Default attack footprint must double for contact and obstruction");
+  assert.ok(spans[1]>spans[0],"Default attack footprint must expand for contact and obstruction");
+  assert.ok(Math.abs(spans[1]-2*spans[0])<=2,"Doubled asymmetric footprint stays within block rounding tolerance");
  }
  const x=await host(),e=x.entity("failed-effect");x.h.cache.dragons=[e];x.dimension.spawnEntity=()=>{throw new Error("spawn unavailable");};
- assert.ok(x.tick(100).removed>0);assert.equal(x.h.errors.length,1);assert.equal(x.h.errors[0][1],"spawn contact explosion effect");
+ assert.ok(x.tick(100).removed>0);assert.equal(x.h.errors.length,1);assert.equal(x.h.errors[0][1],"spawn contact explosion");
 });
 
 await test("shared Storm protection filters govern both contact and ordinary destruction",async()=>{
@@ -149,4 +148,76 @@ await test("blocked combat retains one damage blast without a terrain explosion 
  const x=await host({"tentacles.big_phase_enabled":false}),e=x.entity("blocked-commanded",0,0,"decayed:commanded_wither"),player=x.entity("target");player.location={x:8,y:100,z:0};x.h.cache.commandedWithers=[e];x.h.cache.players=[player];x.dispatch();
  assert.equal(x.explosions.length,0);x.timersAt(104);assert.equal(x.explosions.length,1);assert.equal(x.explosions[0].power,3);assert.equal(x.explosions[0].options.breaksBlocks,false);
  assert.equal(x.intervals.filter((i:any)=>i.interval===2).length,1,"No per-strike drilling interval");x.dispatch(108);x.timersAt(110);assert.equal(x.explosions.length,1);
+});
+
+await test("physical scale and local offsets rotate with yaw and stay owner/Storm specific",async()=>{
+ const x=await host(),e=x.entity("tuned"),other=x.entity("other");
+ assert.equal(Object.keys(x.api.CONTACT_DEFAULTS).length,28);
+ const profile=()=>x.api.contactProfiles(x.api.contactForm(e),e.id).find((p:any)=>p.owner==="large_right");
+ const position={x:0,y:0,z:0},base=x.api.contactPoint(position,0,profile(),100,0,0.65);
+ assert.ok(x.api.setContactTuning(e.id,"large_right","scale",{x:1,y:1,z:1}));
+ const unit=x.api.contactPoint(position,0,profile(),100,0,0.65);
+ for(const axis of ["x","y","z"])assert.ok(Math.abs(base[axis]-2*unit[axis])<1e-9);
+ assert.ok(x.api.setContactTuning(e.id,"large_right","offset",{x:3,y:5,z:7}));
+ const point=x.api.contactPoint(position,90,profile(),100,0,0.65);
+ assert.ok(Math.abs(point.x+unit.z+7)<1e-9);assert.ok(Math.abs(point.z-unit.x-3)<1e-9);assert.equal(point.y,unit.y+5);
+ const outline=x.api.contactVolume(profile(),90,2);assert.ok(Math.abs(outline[1].z-3)<1e-9);assert.ok(Math.abs(outline[1].x)<1e-9);
+ assert.deepEqual(x.api.getContactTuning(e.id,"large_left"),{scale:{x:2,y:2,z:2},offset:{x:0,y:0,z:0}});
+ assert.deepEqual(x.api.getContactTuning(other.id,"large_right"),x.api.CONTACT_DEFAULTS.large_right);
+ for(const value of [{x:0,y:1,z:1},{x:NaN,y:1,z:1},{x:5,y:1,z:1}])assert.equal(x.api.setContactTuning(e.id,"large_right","scale",value),false);
+ assert.equal(x.api.setContactTuning(e.id,"wrong","offset",position),false);
+ assert.equal(x.api.setContactTuning(e.id,"large_right","offset",{x:257,y:0,z:0}),false);
+ const form={variant:22,devour:true,procedural:true,health:1000,growth:1},profiles=x.api.contactProfiles(form);
+ assert.ok(profiles.find((p:any)=>p.large).radius>profiles.find((p:any)=>p.slot===7).radius);
+ assert.ok(profiles.find((p:any)=>p.slot===7).radius>profiles.find((p:any)=>p.slot===13).radius);
+});
+
+await test("surface dedup spans Storms, cooldown expires, and cleared terrain never respawns",async()=>{
+ const x=await host(),a=x.entity("surface-a"),b=x.entity("surface-b"),block={location:{x:8,y:90,z:8},typeId:"minecraft:stone",isLiquid:false};
+ x.h.cache.dragons=[a,b];x.dimension.getBlockFromRay=()=>({block});
+ x.tick(100);assert.equal(x.spawns.length,1);
+ x.tick(110);assert.equal(x.spawns.length,1);
+ x.tick(140);assert.equal(x.spawns.length,2,"Persistent solid contact can explode after cell cooldown");
+ block.typeId="minecraft:air";x.tick(180);assert.equal(x.spawns.length,2);
+ block.typeId="minecraft:bedrock";x.tick(220);assert.equal(x.spawns.length,2);
+ block.typeId="minecraft:stone";block.isLiquid=true;x.tick(260);assert.equal(x.spawns.length,2);
+});
+
+await test("contact native blast filters protected blocks, bounds affected blocks, and fails closed",async()=>{
+ const x=await host(),e=x.entity("blast");x.h.cache.dragons=[e];x.tick(100);
+ const stones=Array.from({length:400},()=>({typeId:"minecraft:stone"})),protectedBlocks=["bedrock","barrier","command_block","structure_block","structure_void","obsidian"].map(id=>({typeId:`minecraft:${id}`}));
+ let impacted:any[]=[];
+ const event={source:x.spawns[0].entity,cancel:false,getImpactedBlocks:()=>[...protectedBlocks,...stones],setImpactedBlocks:(blocks:any[])=>impacted=blocks};
+ x.beforeExplosions[0](event);assert.ok(impacted.length<=256);assert.ok(impacted.length>0);assert.ok(impacted.every(b=>b.typeId==="minecraft:stone"));assert.equal(event.cancel,false);
+ const untouched={source:{id:"other-explosion"},getImpactedBlocks:()=>{throw new Error("must not inspect unrelated explosions");}};x.beforeExplosions[0](untouched);
+ x.tick(140);const failed={...event,source:x.spawns.at(-1).entity,getImpactedBlocks:()=>{throw new Error("unavailable blocks");}};x.beforeExplosions[0](failed);assert.equal(failed.cancel,true);
+});
+
+await test("debug is opt-in, bounded, owner filtered, expires and reports independent sampling",async()=>{
+ const x=await host(),e=x.entity("debug");x.h.cache.dragons=[e];x.tick(100);assert.equal(x.particles.length,0);
+ x.setSolid(false);x.api.setTentacleActions(e,{large_right:"attack"});assert.equal(x.api.toggleContactDebug(e,"large_right"),true);
+ x.tick(103);assert.ok(x.particles.some((p:any)=>p.id==="decayed_debug:node"));assert.ok(x.particles.some((p:any)=>p.id==="decayed_debug:path"));assert.ok(x.particles.length<=64);
+ assert.match(x.api.contactDebugReport(e),/large_right: mode=attack .*samples=3/);assert.ok(!x.api.contactDebugReport(e).includes("large_left"));
+ const count=x.particles.length;x.tick(1301);assert.equal(x.particles.length,count);assert.equal(x.api.contactDebugReport(e),"Contact debug is OFF.");
+ assert.equal(x.api.getTentacleActionValues(e)[6],0);
+});
+
+await test("Storm debug commands validate input, select active nearest Storm and expose tuning",async()=>{
+ const x=await host(),e=x.entity("command"),playDead=x.entity("play-dead",7,2),player=x.entity("player");e.location.x=10;x.h.cache.dragons=[playDead,e];
+ const command=(name:string,args:any={})=>x.api.debugCommand.commands[name].run({origin:{sourceEntity:player},args});
+ assert.deepEqual(x.api.debugCommand.parameters.map((p:any)=>[p.name,p.optional]),[["owner",true],["x",true],["y",true],["z",true]]);
+ assert.equal(command("tentacle_scale",{owner:"large_right",x:3,y:2,z:1}).status,"ok");
+ assert.deepEqual(x.api.getContactTuning(e.id,"large_right").scale,{x:3,y:2,z:1});assert.deepEqual(x.api.getContactTuning(playDead.id,"large_right").scale,{x:2,y:2,z:2});
+ assert.equal(command("tentacle_offset",{owner:"large_left",x:3,y:-5,z:2}).status,"ok");
+ for(const args of [{owner:"wrong"},{owner:"large_right",x:0,y:1,z:1},{owner:"large_right",x:1,y:1}])assert.equal(command("tentacle_scale",args).status,"fail");
+ assert.match(command("tentacle_contact",{owner:"large_right"}).message,/ON/);assert.match(command("tentacle_contact",{owner:"large_right"}).message,/OFF/);
+ command("clear");assert.deepEqual(x.api.getContactTuning(e.id,"large_right").scale,{x:2,y:2,z:2});
+});
+
+await test("attack rays are denser than idle rays and pressure removes idle work first",async()=>{
+ const x=await host({"tentacles.contact.idle_probes_per_tick":1,"tentacles.contact.attack_probes_per_tick":1}),e=x.entity("density");x.h.cache.dragons=[e];x.setSolid(false);
+ const idle=x.tick(100);assert.equal(idle.idleOwners,1);assert.equal(idle.probes,2);
+ x.api.setTentacleActions(e,{large_right:"attack"});const attack=x.tick(102);assert.equal(attack.attackOwners,1);assert.equal(attack.idleOwners,1);assert.equal(attack.probes,5,"Three attack rays plus two independent large idle rays");assert.equal(x.api.getTentacleActionValues(e)[6],0);
+ const pressure=x.tick(104,3);assert.equal(pressure.attackOwners,1);assert.equal(pressure.probes,3);assert.equal(pressure.idleOwners,0);
+ const p=await host(),storm=p.entity("pressure-spawns");p.h.cache.dragons=[storm];p.api.setTentacleActions(storm,{large_right:"attack",large_left:"attack"});p.tick(100,3);assert.ok(p.spawns.length<=1);assert.ok(p.spawns.length>0);
 });

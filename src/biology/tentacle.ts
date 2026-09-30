@@ -5,12 +5,14 @@ import { getSchedulerHealth,scheduleInterval } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { nearbyStorm } from "./context.js";
 import { distanceSquared } from "./rules.js";
+import { PROCEDURAL_TENTACLE_TEST } from "../systems/proceduralTentacleMath.js";
 const tentacles=new Map<string,Entity>(),cooldown=new Map<string,number>();
 let cursor=0;
-const enroll=(entity:Entity):void=>{if(entity.typeId==="decayed:tentacle"){if(!tentacles.has(entity.id)&&tentacles.size>=8)entity.triggerEvent("decayed:expire");else tentacles.set(entity.id,entity)}};
+const enroll=(entity:Entity):void=>{if(!PROCEDURAL_TENTACLE_TEST.enabled&&entity.typeId==="decayed:tentacle"){if(!tentacles.has(entity.id)&&tentacles.size>=8)entity.triggerEvent("decayed:expire");else tentacles.set(entity.id,entity)}};
 world.afterEvents.entitySpawn.subscribe(({entity})=>enroll(entity));
 world.afterEvents.entityLoad.subscribe(({entity})=>enroll(entity));
 scheduleInterval("biology/tentacle","gameplay",()=>{
+  if(PROCEDURAL_TENTACLE_TEST.enabled)return;
   const now=world.getAbsoluteTime();
   for(const [id,e] of tentacles){
     if(!e.isValid){tentacles.delete(id);continue}

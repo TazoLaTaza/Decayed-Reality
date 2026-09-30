@@ -4,6 +4,8 @@
   "description": "Hii! this is a W.I.P",
   "main": "index.js",
   "scripts": {
+    "generate:tentacle": "node --experimental-strip-types scripts/generate-procedural-tentacle.ts",
+    "test:procedural-tentacle": "node --experimental-strip-types scripts/procedural-tentacle-tests.ts",
     "test:tentacle-contact": "node --experimental-strip-types scripts/tentacle-contact-tests.ts",
     "test:tentacles": "node --experimental-strip-types scripts/tentacle-animation-tests.ts",
     "test": "node scripts/storm-regression-tests.mjs",
@@ -13,7 +15,7 @@
     "validate:content": "node --experimental-strip-types scripts/validate-content.ts",
     "audit": "node scripts/static-audit.mjs",
     "test:log": "node --experimental-strip-types scripts/log-regression-tests.ts",
-    "build": "npm run test:log && npm run typecheck && npm run audit && node scripts/clean-generated.mjs && esbuild src/main.ts --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
+    "build": "npm run generate:tentacle && npm run test:log && npm run typecheck && npm run audit && node scripts/clean-generated.mjs && esbuild src/main.ts --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common",
     "typecheck": "tsc --noEmit",
     "watch": "esbuild src/main.ts --bundle --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --watch",
     "test:storm-behavior": "node --experimental-strip-types scripts/storm-behavior-regression-tests.ts",

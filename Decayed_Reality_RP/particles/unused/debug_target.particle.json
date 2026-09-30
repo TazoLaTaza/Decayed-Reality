@@ -26,7 +26,7 @@
 			"minecraft:particle_initial_speed": 0,
 			"minecraft:particle_motion_dynamic": {},
 			"minecraft:particle_appearance_billboard": {
-				"size": [5.1, 15.1],
+				"size": [2.1, 5.1],
 				"facing_camera_mode": "rotate_xyz",
 				"uv": {
 					"texture_width": 128,
@@ -36,7 +36,7 @@
 				}
 			},
 			"minecraft:particle_appearance_tinting": {
-				"color": [1, 0, 0, 1]
+				"color": [1, 0, 0, 0.3098]
 			}
 		}
 	}

@@ -107,8 +107,11 @@ test("natural infection preserves named mobs and commits before particle effects
   h.intervals.get("biology/mobs")!();assert.equal(cow.removed,false);
   cow.nameTag="";h.state.particleFailure=true;h.intervals.get("biology/mobs")!();assert.equal(cow.removed,true);assert.equal([...h.entities.values()].filter(e=>e.typeId==="decayed:withered_cow"&&e.isValid).length,1);
 });
+test("standalone procedural mode disables Storm spawning and owner-driven expiration",()=>{
+  const h=harness();h.load("src/biology/tentacle.ts");const t=new h.Entity("decayed:tentacle");t.setDynamicProperty("decayed:tentacle_owner",h.storm.id);h.emit("entitySpawn",{entity:t});h.storm.setDynamicProperty("decayed:storm_cycles","play_dead");h.intervals.get("biology/tentacle")!();assert.equal(t.removed,false);assert.equal(h.state.rays,0);
+});
 test("tentacles expire when their owner becomes dormant and cap manual spawns",()=>{
-  const h=harness();h.load("src/biology/tentacle.ts");const t=new h.Entity("decayed:tentacle");t.setDynamicProperty("decayed:tentacle_owner",h.storm.id);h.emit("entitySpawn",{entity:t});
+  const h=harness();h.load("src/systems/proceduralTentacleMath.ts").PROCEDURAL_TENTACLE_TEST.enabled=false;h.load("src/biology/tentacle.ts");const t=new h.Entity("decayed:tentacle");t.setDynamicProperty("decayed:tentacle_owner",h.storm.id);h.emit("entitySpawn",{entity:t});
   h.storm.setDynamicProperty("decayed:storm_cycles","play_dead");h.intervals.get("biology/tentacle")!();assert.equal(t.removed,true);
   const spawned=[];for(let i=0;i<10;i++){const e=new h.Entity("decayed:tentacle");spawned.push(e);h.emit("entitySpawn",{entity:e})}assert.ok(spawned.filter(e=>e.isValid).length<=8);
 });

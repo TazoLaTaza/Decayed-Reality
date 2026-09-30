@@ -109,7 +109,7 @@ export const cleanupDeadHead=(head:Entity):void=>{
     if(isCatalystState(owner)&&owner.getDynamicProperty(key(slot))===undefined)setDeclaredProperty(owner,"decayed:separate_"+slot,false);
   }
   heads.delete(id);bodyHeads.delete(id);restoreAfter.delete(id);restoreMisses.delete(id);clearHeadRuntime(id);
-  if(head.isValid){for(const property of [COMMANDED_HEAD_OWNER,COMMANDED_HEAD_SLOT,STORM_HEAD_OWNER,STORM_HEAD_SLOT])head.setDynamicProperty(property);head.remove()}
+  if(head.isValid){for(const property of [COMMANDED_HEAD_OWNER,COMMANDED_HEAD_SLOT,STORM_HEAD_OWNER,STORM_HEAD_SLOT])head.setDynamicProperty(property);head.triggerEvent("decayed:vanish");if(head.isValid)head.remove()}
 };
 export const startCommandedHeadSystem=():void=>{
   if(started)return;started=true;

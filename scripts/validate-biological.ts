@@ -43,7 +43,8 @@ for(const id of ids){
 }
 const tentacle=entities.find(({e}:any)=>e.description.identifier==="decayed:tentacle").e;
 assert.ok(!tentacle.description.animations&&!tentacle.component_groups.grab["minecraft:rideable"],"Tentacle must not lock riders");
-assert.equal(tentacle.components["minecraft:timer"].time,45);
+assert.equal(tentacle.component_groups.authored_test["minecraft:timer"].time,45);
+assert.ok(!tentacle.components["minecraft:timer"],"Standalone procedural test must not expire during calibration");
 const hud=read("Decayed_Reality_RP/ui/hud_screen.json"),uiDefs=read("Decayed_Reality_RP/ui/_ui_defs.json").ui_defs;
 assert.equal(uiDefs.filter((f:string)=>f==="ui/decayed_sickness_hearts.json").length,1);
 assert.ok(hud.decayed_phaseometer,"Existing phaseometer UI was lost");

@@ -9,6 +9,9 @@
 				},
 				"root": {
 					"scale": "math.max(0.08, 1.0 - (0.008 * v.darkdist))"
+				},
+				"invisibility": {
+					"position": [0, -9999, 0]
 				}
 			}
 		},

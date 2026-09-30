@@ -340,7 +340,7 @@
         },
         "minecraft:conditional_bandwidth_optimization": {},
         "minecraft:on_death": {
-          "event": "death",
+          "event": "decayed:vanish",
           "target": "self"
         }
       },

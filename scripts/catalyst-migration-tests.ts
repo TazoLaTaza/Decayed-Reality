@@ -198,6 +198,22 @@ await test("confirmed head death immediately removes the entity and saved bindin
   api.cleanupDeadHead(head);assert.equal(head.isValid,false);assert.equal(body.getDynamicProperty("decayed:storm_head_"+bodySlot),undefined);
   api.ensureStormBodyHeads(body);assert.equal(bodyHeads(body).length,3);
 });
+await test("birth completion runs at 16.3 seconds and creates heads without scheduler work",()=>{
+  reset();const birth=read("Decayed_Reality_BP/animations/witherstorm_basic.json").animations[dragon.description.animations.storm_birth];
+  assert.equal(birth.animation_length,16.3);
+  assert.deepEqual(birth.timeline["16.3"],["/scriptevent decayed:storm_birth_complete"]);
+  assert.equal(birth.timeline["30.0"],undefined);
+  const body=dimension.spawnEntity("minecraft:ender_dragon",{x:0,y:70,z:0},{spawnEvent:"decayed:owned_storm_birth"});
+  assert.equal(body.getProperty("decayed:storm_birth_complete"),false);api.ensureStormBodyHeads(body);assert.equal(bodyHeads(body).length,0);
+  for(const callback of api.listeners.script)callback({id:"decayed:storm_birth_complete",sourceEntity:body});
+  assert.equal(body.getProperty("decayed:storm_birth_complete"),true);assert.equal(body.hasComponent("minecraft:is_chested"),false);assert.equal(bodyHeads(body).length,3);
+  const onDeath=dragon.component_groups.storm_head_entity["minecraft:on_death"];
+  assert.equal(onDeath.event,"decayed:vanish");assert.equal(onDeath.target,"self");
+  const groups=dragon.events[onDeath.event].add.component_groups;assert.ok(groups.some((group:string)=>"minecraft:instant_despawn" in dragon.component_groups[group]));
+  const head=bodyHeads(body)[0],slot=head.getDynamicProperty(api.STORM_HEAD_SLOT);api.cleanupDeadHead(head);
+  assert.ok(head.groups.has("decayed:vanish"),"Cleanup activates instant despawn before fallback removal");assert.equal(head.isValid,false);
+  assert.equal(body.getDynamicProperty("decayed:storm_head_"+slot),undefined);assert.equal(api.headBindings.has(head.id),false);
+});
 await test("vortex completion awards Catalyst growth immediately and repeated ticks award nothing",()=>{
   reset();const owner=catalyst("0.1"),before=api.sbGet(owner,"ws_pts"),cluster=dimension.spawnEntity("decayed:cluster",api.clusterAbsorptionTarget(owner));
   owner.triggerEvent("decayed:agressive_wither_mode");

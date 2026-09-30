@@ -1,0 +1,136 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.wither_storm_phases.grab_A6": {
+			"loop": true,
+			"bones": {
+				"Part8": {
+					"rotation": [0, 0, 12.5]
+				},
+				"Part9": {
+					"rotation": [0, 0, 27.5]
+				},
+				"Part11": {
+					"rotation": [0, 0, 25]
+				},
+				"Part12": {
+					"rotation": [0, 0, 37.5]
+				},
+				"Part13": {
+					"rotation": [0, 0, 87.5]
+				},
+				"Part14": {
+					"rotation": [0, 0, 85],
+					"position": [4, 2, 0]
+				},
+				"Part15": {
+					"rotation": [0, 0, 17.5]
+				}
+			}
+		},
+		"animation.wither_storm_phases.grab_A1": {
+			"loop": true,
+			"bones": {
+				"Part64": {
+					"rotation": [0, 27.5, 0]
+				},
+				"Part65": {
+					"rotation": [0, 35, 0]
+				},
+				"Part66": {
+					"rotation": [0, 7.5, 0]
+				},
+				"Part67": {
+					"rotation": [0, 40, 0]
+				},
+				"Part68": {
+					"rotation": [0, 40, 0]
+				},
+				"Part69": {
+					"rotation": [0, 122.5, 0]
+				},
+				"Part70": {
+					"rotation": [0, 52.5, 0]
+				}
+			}
+		},
+		"animation.wither_storm_phases.grab_A3": {
+			"loop": true,
+			"bones": {
+				"Part21": {
+					"rotation": [0, -20, 0]
+				},
+				"Part22": {
+					"rotation": [0, -20, 0]
+				},
+				"Part23": {
+					"rotation": [0, -30, 0]
+				},
+				"Part24": {
+					"rotation": [0, -77.5, 0]
+				},
+				"Part25": {
+					"rotation": [0, -57.5, 0]
+				},
+				"Part26": {
+					"rotation": [0, -52.5, 0]
+				},
+				"Part27": {
+					"rotation": [0, -22.5, 0]
+				}
+			}
+		},
+		"animation.wither_storm_phases.grab_A4": {
+			"loop": true,
+			"bones": {
+				"Part35": {
+					"rotation": [0, -12.5, 0]
+				},
+				"Part36": {
+					"rotation": [0, -35, 0]
+				},
+				"Part37": {
+					"rotation": [0, -85, 0]
+				},
+				"Part39": {
+					"rotation": [0, -50, 0]
+				},
+				"Part40": {
+					"rotation": [0, -32.5, 0]
+				},
+				"Part41": {
+					"rotation": [0, -47.5, 0]
+				},
+				"Part42": {
+					"rotation": [0, -65, 0]
+				}
+			}
+		},
+		"animation.wither_storm_phases.grab_A5": {
+			"loop": true,
+			"bones": {
+				"Part47": {
+					"rotation": [0, -17.5, 0]
+				},
+				"Part48": {
+					"rotation": [0, -20, 0]
+				},
+				"Part49": {
+					"rotation": [0, -47.5, 0]
+				},
+				"Part50": {
+					"rotation": [0, -45, 0]
+				},
+				"Part51": {
+					"rotation": [0, -72.5, 0]
+				},
+				"Part52": {
+					"rotation": [0, -62.5, 0]
+				},
+				"Part53": {
+					"rotation": [0, -10, 0]
+				}
+			}
+		}
+	}
+}

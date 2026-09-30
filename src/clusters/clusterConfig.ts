@@ -48,9 +48,9 @@ export const SPAWN_CONFIG={
   surfaceCheckInterval:4,
   minimumRadius:10,
   bodyCenterBias:3.0,
-  bodySpawnChance:0.9,
-  generalSpawnScale:0.5,
-  operationsPerTick:24,
+  bodySpawnChance:0.7,
+  generalSpawnScale:0.3,
+  operationsPerTick:15,
   queueLimit:48,
   scheduledLimit:96,
   scheduledPerTick:3,
@@ -61,8 +61,8 @@ export const SPAWN_CONFIG={
   shapeProbeRadius:4,
   itemCleanupSingleRadius:2,
   itemCleanupGroupRadius:5,
-  body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:3,maxMembers:22},
-  beam:{radius:12,minMembers:2,maxMembers:8}
+  body:{interval:2,intervalVariance:5,staggerMin:8,staggerMax:24,groups:1,singles:3,radius:5,minMembers:3,maxMembers:6},
+  beam:{radius:12,minMembers:2,maxMembers:5}
 } as const;
 
 export const COMMANDED_CLUSTER_RADII=[
@@ -125,7 +125,7 @@ export const TERRAIN_CLUSTER_CONFIG={
 } as const;
 
 export const SMALL_INDIVIDUAL_CLUSTER_CONFIG={
-  interval:2,
+  interval:4,
   sliceMs:10,
   queueLimit:32,
   operationsPerRun:8,
@@ -167,7 +167,7 @@ export const CLUSTER_RUNTIME_CONFIG={
 export const LIFECYCLE_CONFIG={
   activationTicks:80,
   inactiveTicks:20,
-  tickInterval:2,
+  tickInterval:4,
   cacheInterval:8,
   fallSpeed:0.12,
   maxFallSpeed:0.63,
