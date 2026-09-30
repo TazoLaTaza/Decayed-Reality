@@ -29,7 +29,8 @@
           "v.tentacle_difference = math.mod(q.property('decayed:tentacle_yaw') - v.tentacle_yaw + 540.0, 360.0) - 180.0; v.tentacle_difference = math.abs(v.tentacle_difference) >= 179.999 ? q.property('decayed:tentacle_yaw') - v.tentacle_yaw : v.tentacle_difference; v.tentacle_yaw = math.clamp(v.tentacle_yaw + v.tentacle_difference * v.tentacle_alpha, -90.0, 90.0);",
           "v.tentacle_difference = math.mod(q.property('decayed:tentacle_pitch') - v.tentacle_pitch + 540.0, 360.0) - 180.0; v.tentacle_difference = math.abs(v.tentacle_difference) >= 179.999 ? q.property('decayed:tentacle_pitch') - v.tentacle_pitch : v.tentacle_difference; v.tentacle_pitch = math.clamp(v.tentacle_pitch + v.tentacle_difference * v.tentacle_alpha, -90.0, 90.0);",
           "v.tentacle_curl = math.clamp(v.tentacle_curl + (q.property('decayed:tentacle_curl') - v.tentacle_curl) * v.tentacle_alpha, 0.0, 1.0);",
-          "v.tentacle_extension = math.clamp(v.tentacle_extension + (q.property('decayed:tentacle_extension') - v.tentacle_extension) * v.tentacle_alpha, 0.0, 1.0);"
+          "v.tentacle_extension = math.clamp(v.tentacle_extension + (q.property('decayed:tentacle_extension') - v.tentacle_extension) * v.tentacle_alpha, 0.0, 1.0);",
+          "v.tentacle_idle_time = math.mod(q.time_stamp, 480.0) / 20.0; v.tentacle_idle = q.property('decayed:tentacle_idle');"
         ]
       },
       "animations": {

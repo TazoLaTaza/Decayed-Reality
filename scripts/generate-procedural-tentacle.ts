@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { CURL_DEGREES, PROCEDURAL_TENTACLE_TEST, TENTACLE_CHAIN, TENTACLE_REST, TENTACLE_MODEL_SCALE, TENTACLE_SMOOTHING, TENTACLE_LOCATOR, TENTACLE_LENGTH } from "../src/systems/proceduralTentacleMath.ts";
+import { CURL_DEGREES, PROCEDURAL_TENTACLE_TEST, TENTACLE_CHAIN, TENTACLE_REST, TENTACLE_MODEL_SCALE, TENTACLE_SMOOTHING, TENTACLE_LOCATOR, TENTACLE_LENGTH, TENTACLE_SCALES, TENTACLE_COLLISION, TENTACLE_IDLE, tentacleIdleWeight } from "../src/systems/proceduralTentacleMath.ts";
 
 const read=<T>(path:string):T=>JSON.parse(readFileSync(path,"utf8")) as T;
 const write=(path:string,value:unknown)=>writeFileSync(path,JSON.stringify(value,null,2)+"\n");
@@ -18,6 +18,16 @@ type BP={format_version:string;"minecraft:entity":{description:{properties?:Reco
 const bp=read<BP>(bpPath),entity=bp["minecraft:entity"];
 bp.format_version="1.21.0";
 entity.description.properties=Object.fromEntries(Object.entries(TENTACLE_REST).map(([key,value])=>[`decayed:tentacle_${key}`,{type:"float",range:key==="yaw"||key==="pitch"?[-90,90]:[0,1],default:value,client_sync:true}]));
+entity.description.properties["decayed:tentacle_idle"]={type:"float",range:[0,1],default:1,client_sync:true};
+entity.components["minecraft:scale"]={value:TENTACLE_SCALES.large};
+entity.components["minecraft:collision_box"]={...TENTACLE_COLLISION};
+const scaleGroups=Object.keys(TENTACLE_SCALES).map(size=>`decayed:scale_${size}`);
+for(const[size,value]of Object.entries(TENTACLE_SCALES)){
+ const name=`decayed:scale_${size}`;
+ entity.component_groups[name]={"minecraft:scale":{value},"minecraft:collision_box":{...TENTACLE_COLLISION}};
+ entity.events[name]={sequence:[{remove:{component_groups:scaleGroups}},{add:{component_groups:[name]}}]};
+}
+entity.events["minecraft:entity_spawned"]={add:{component_groups:["decayed:scale_large"]}};
 entity.component_groups.authored_test??={};
 entity.component_groups.authored_test["minecraft:health"]??={value:60,max:60};
 for(const key of ["minecraft:on_target_escape","minecraft:on_target_acquired","minecraft:behavior.nearest_attackable_target","minecraft:behavior.look_at_target","minecraft:target_nearby_sensor","minecraft:timer","minecraft:despawn"]){
@@ -28,7 +38,7 @@ entity.events["decayed:authored_test"]={add:{component_groups:["authored_test"]}
 entity.components["minecraft:health"]=PROCEDURAL_TENTACLE_TEST.enabled?{value:1000,max:1000}:entity.component_groups.authored_test["minecraft:health"];
 write(bpPath,bp);
 // Float definitions need decimal literals for Bedrock's strict float property validation.
-const bpText=readFileSync(bpPath,"utf8").replace(/("range": \[\s*)(-?\d+)(,\s*)(-?\d+)(\s*\])/g,"$1$2.0$3$4.0$5").replace(/("default": )(0)(,)/g,"$1$2.0$3");
+const bpText=readFileSync(bpPath,"utf8").replace(/("range": \[\s*)(-?\d+)(,\s*)(-?\d+)(\s*\])/g,"$1$2.0$3$4.0$5").replace(/("default": )(-?\d+)(,)/g,"$1$2.0$3");
 writeFileSync(bpPath,bpText);
 type RP={"minecraft:client_entity":{description:{scripts:Record<string,unknown>;animations:Record<string,string>;particle_effects?:Record<string,string>}}};
 const rp=read<RP>(rpPath),client=rp["minecraft:client_entity"].description;
@@ -41,8 +51,13 @@ client.scripts.pre_animation=["v.tentacle_alpha = 1.0 - math.pow(0.5, math.max(0
 })];
 client.animations.procedural="animation.decayed_bio.tentacle.procedural";
 client.particle_effects??={};client.particle_effects.procedural_tip="decayed:tentacle_visual_tip";
+client.scripts.pre_animation=[...(client.scripts.pre_animation as string[]),`v.tentacle_idle_time = math.mod(q.time_stamp, ${TENTACLE_IDLE.PERIOD_TICKS}.0) / 20.0; v.tentacle_idle = q.property('decayed:tentacle_idle');`];
 write(rpPath,rp);
-const bones=Object.fromEntries(TENTACLE_CHAIN.map(segment=>[segment.bone,{rotation:[0,`-v.tentacle_pitch * ${segment.bend} - v.tentacle_curl * ${CURL_DEGREES} * ${segment.curl} + (1.0 - v.tentacle_extension) * ${segment.contract}`,`v.tentacle_yaw * ${segment.bend}`]}]));
+const bones=Object.fromEntries(TENTACLE_CHAIN.map((segment,index)=>{
+ const weight=tentacleIdleWeight(index),phase=index*TENTACLE_IDLE.PHASE;
+ const idle=(rate:number,amplitude:number)=>weight?` + math.sin(v.tentacle_idle_time * ${rate} + ${phase}) * ${amplitude} * ${weight} * v.tentacle_idle`:"";
+ return[segment.bone,{rotation:[0,`-v.tentacle_pitch * ${segment.bend} - v.tentacle_curl * ${CURL_DEGREES} * ${segment.curl} + (1.0 - v.tentacle_extension) * ${segment.contract}${idle(TENTACLE_IDLE.FORWARD_RATE,TENTACLE_IDLE.FORWARD)}`,`v.tentacle_yaw * ${segment.bend}${idle(TENTACLE_IDLE.SIDE_RATE,TENTACLE_IDLE.SIDE)}`]}];
+}));
 const bounds=Math.ceil(TENTACLE_LENGTH*TENTACLE_MODEL_SCALE/8)+2;
 Object.assign(model.description,{visible_bounds_width:bounds,visible_bounds_height:bounds,visible_bounds_offset:[0,0,0]});
 writeFileSync(geometryPath,JSON.stringify(geometry)+"\n");

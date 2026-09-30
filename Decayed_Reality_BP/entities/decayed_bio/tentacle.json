@@ -42,6 +42,15 @@
           ],
           "default": 0.8,
           "client_sync": true
+        },
+        "decayed:tentacle_idle": {
+          "type": "float",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "default": 1.0,
+          "client_sync": true
         }
       }
     },
@@ -143,6 +152,33 @@
           "value": 60,
           "max": 60
         }
+      },
+      "decayed:scale_large": {
+        "minecraft:scale": {
+          "value": 1
+        },
+        "minecraft:collision_box": {
+          "height": 12,
+          "width": 3
+        }
+      },
+      "decayed:scale_medium": {
+        "minecraft:scale": {
+          "value": 0.7
+        },
+        "minecraft:collision_box": {
+          "height": 12,
+          "width": 3
+        }
+      },
+      "decayed:scale_small": {
+        "minecraft:scale": {
+          "value": 0.5
+        },
+        "minecraft:collision_box": {
+          "height": 12,
+          "width": 3
+        }
       }
     },
     "components": {
@@ -155,8 +191,8 @@
         "is_pushable_by_piston": false
       },
       "minecraft:collision_box": {
-        "height": 4,
-        "width": 2.3
+        "height": 12,
+        "width": 3
       },
       "minecraft:fire_immune": true,
       "minecraft:health": {
@@ -179,7 +215,10 @@
       "minecraft:knockback_resistance": {
         "value": 1
       },
-      "minecraft:persistent": {}
+      "minecraft:persistent": {},
+      "minecraft:scale": {
+        "value": 1
+      }
     },
     "events": {
       "minecraft:asleep": {
@@ -225,6 +264,73 @@
         "add": {
           "component_groups": [
             "authored_test"
+          ]
+        }
+      },
+      "decayed:scale_large": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "decayed:scale_large",
+                "decayed:scale_medium",
+                "decayed:scale_small"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "decayed:scale_large"
+              ]
+            }
+          }
+        ]
+      },
+      "decayed:scale_medium": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "decayed:scale_large",
+                "decayed:scale_medium",
+                "decayed:scale_small"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "decayed:scale_medium"
+              ]
+            }
+          }
+        ]
+      },
+      "decayed:scale_small": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "decayed:scale_large",
+                "decayed:scale_medium",
+                "decayed:scale_small"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "decayed:scale_small"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "decayed:scale_large"
           ]
         }
       }

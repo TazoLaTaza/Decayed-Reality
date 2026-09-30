@@ -63,6 +63,10 @@ export const TENTACLE_PIVOTS:readonly (readonly number[])[]=[
  [-199.86702,-1.92104,2.33643],
  [-203.48702,-0.11104,2.33643]
 ];
+export const TENTACLE_SCALES={large:1,medium:0.7,small:0.5};
+export const TENTACLE_COLLISION={height:12,width:3};
+export const TENTACLE_IDLE={SIDE:1.5,FORWARD:0.9,SIDE_RATE:45,FORWARD_RATE:30,PHASE:3,PERIOD_TICKS:480};
+export const tentacleIdleWeight=(index:number)=>index%12===0||index===57?0.25+0.75*index/57:0;
 export const TENTACLE_LOCATOR={x:-209,y:0,z:0};
 const segmentLengths=TENTACLE_PIVOTS.map((pivot,index)=>{
  const next=TENTACLE_PIVOTS[index+1]??Object.values(TENTACLE_LOCATOR);
@@ -87,9 +91,9 @@ export const rotateXYZ=(point:Vector3,angles:Vector3):Vector3=>{
  const b={x:a.x*Math.cos(y)+a.z*Math.sin(y),y:a.y,z:-a.x*Math.sin(y)+a.z*Math.cos(y)};
  return{x:b.x*Math.cos(z)-b.y*Math.sin(z),y:b.x*Math.sin(z)+b.y*Math.cos(z),z:b.z};
 };
-export const tentacleBoneRotation=(pose:TentaclePose,index:number):Vector3=>{
- const segment=TENTACLE_CHAIN[index];
- return{x:0,y:-pose.pitch*segment.bend-pose.curl*CURL_DEGREES*segment.curl+(1-pose.extension)*segment.contract,z:pose.yaw*segment.bend};
+export const tentacleBoneRotation=(pose:TentaclePose,index:number,idleTicks=0,idleAmount=0):Vector3=>{
+ const segment=TENTACLE_CHAIN[index],weight=tentacleIdleWeight(index)*idleAmount,time=(idleTicks%TENTACLE_IDLE.PERIOD_TICKS)/20,phase=index*TENTACLE_IDLE.PHASE;
+ return{x:0,y:-pose.pitch*segment.bend-pose.curl*CURL_DEGREES*segment.curl+(1-pose.extension)*segment.contract+(weight?Math.sin((time*TENTACLE_IDLE.FORWARD_RATE+phase)*radians)*TENTACLE_IDLE.FORWARD*weight:0),z:pose.yaw*segment.bend+(weight?Math.sin((time*TENTACLE_IDLE.SIDE_RATE+phase)*radians)*TENTACLE_IDLE.SIDE*weight:0)};
 };
 export const tentacleLocalToWorld=(point:Vector3,rotation:{x:number;y:number}):Vector3=>{
  const pitched=rotateXYZ(point,{x:rotation.x,y:0,z:0}),yaw=rotation.y*radians;
@@ -99,12 +103,12 @@ export const tentacleWorldToLocal=(point:Vector3,rotation:{x:number;y:number}):V
  const yaw=rotation.y*radians;
  return rotateXYZ({x:point.x*Math.cos(yaw)+point.z*Math.sin(yaw),y:point.y,z:-point.x*Math.sin(yaw)+point.z*Math.cos(yaw)},{x:-rotation.x,y:0,z:0});
 };
-export const tentacleTip=(position:Vector3,rotation:{x:number;y:number},input:TentaclePose,entityScale=1):Vector3=>{
+export const tentacleTip=(position:Vector3,rotation:{x:number;y:number},input:TentaclePose,entityScale=1,idleTicks=0,idleAmount=0):Vector3=>{
  const pose=clampTentaclePose(input);
  let point:Vector3={x:TENTACLE_LOCATOR.x,y:TENTACLE_LOCATOR.y,z:-TENTACLE_LOCATOR.z};
  // Geometry pivots reflect Z into entity-local world axes; Bedrock Euler Y/Z then change sign.
  for(let i=TENTACLE_CHAIN.length-1;i>=0;i--){
-  const segment=TENTACLE_CHAIN[i],pivot={x:segment.pivot.x,y:segment.pivot.y,z:-segment.pivot.z},bone=tentacleBoneRotation(pose,i);
+  const segment=TENTACLE_CHAIN[i],pivot={x:segment.pivot.x,y:segment.pivot.y,z:-segment.pivot.z},bone=tentacleBoneRotation(pose,i,idleTicks,idleAmount);
   const rotated=rotateXYZ({x:point.x-pivot.x,y:point.y-pivot.y,z:point.z-pivot.z},{x:bone.x,y:-bone.y,z:-bone.z-(i===0?90:0)});
   point={x:pivot.x+rotated.x,y:pivot.y+rotated.y,z:pivot.z+rotated.z};
  }
