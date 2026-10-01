@@ -11,7 +11,7 @@ for(const[index,segment]of TENTACLE_CHAIN.entries()){
  const bone=model.bones.find(b=>b.name===segment.bone);
  if(!bone||bone.parent!==(index?TENTACLE_CHAIN[index-1].bone:"root")||JSON.stringify(bone.pivot)!==JSON.stringify(Object.values(segment.pivot))||JSON.stringify(bone.rotation??[0,0,0])!==JSON.stringify(index?[0,0,0]:[0,0,90]))throw new Error(`Procedural FK does not match geometry bone ${segment.bone}.`);
 }
-if(model.bones.length!==TENTACLE_CHAIN.length+2||model.bones.find(b=>b.name==="root")?.parent!=="tentacle"||model.bones.filter(b=>b.name==="root"||b.name==="tentacle").some(b=>b.rotation?.some(value=>value!==0)))throw new Error("Unexpected procedural tentacle ancestors.");
+if(model.bones.filter(b=>["root","tentacle",...TENTACLE_CHAIN.map(segment=>segment.bone)].includes(b.name)).length!==TENTACLE_CHAIN.length+2||model.bones.find(b=>b.name==="root")?.parent!=="tentacle"||model.bones.filter(b=>b.name==="root"||b.name==="tentacle").some(b=>b.rotation?.some(value=>value!==0)))throw new Error("Unexpected procedural tentacle ancestors.");
 if(JSON.stringify(model.bones.at(-1)?.locators?.procedural_tip)!==JSON.stringify(Object.values(TENTACLE_LOCATOR)))throw new Error("Procedural tip locator does not match FK.");
 
 type BP={format_version:string;"minecraft:entity":{description:{properties?:Record<string,unknown>};components:Record<string,unknown>;component_groups:Record<string,Record<string,unknown>>;events:Record<string,unknown>}};

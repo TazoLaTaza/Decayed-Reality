@@ -216,7 +216,7 @@ export const closestTentacleDistalContact=(points:readonly Vector3[],target:Vect
 const solveTentaclePose=(position:Vector3,rotation:{x:number;y:number},target:Vector3,current:TentaclePose,entityScale=1,lockedCurl?:number,searchAmount=0,waypoints:readonly Vector3[]=[],closeQuarters=false):TentaclePose=>{
  const local=tentacleWorldToLocal({x:target.x-position.x,y:target.y-position.y,z:target.z-position.z},rotation);
  const reachOnly=lockedCurl===undefined&&searchAmount===0,curlLimit=waypoints.length?0.15:0;
- const near=lockedCurl===undefined&&searchAmount===0&&targetClass(Math.hypot(local.x,local.y,local.z),entityScale)==="near";
+ const near=lockedCurl===undefined&&searchAmount===0&&(closeQuarters||targetClass(Math.hypot(local.x,local.y,local.z),entityScale)==="near");
  const score=(pose:TentaclePose)=>{
   tentacleMetrics.solveCandidates++;
   const points=waypoints.length?tentacleJoints(position,rotation,pose,entityScale,searchAmount):[],tip=lockedCurl!==undefined&&lockedCurl>REACH_CURL_LIMIT&&searchAmount===0?tentacleGrip(position,rotation,pose,entityScale):points.length?points[5]:tentacleTip(position,rotation,pose,entityScale,0,0,searchAmount);
