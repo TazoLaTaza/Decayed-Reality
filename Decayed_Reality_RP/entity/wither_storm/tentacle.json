@@ -49,6 +49,7 @@
       },
       "sound_effects": {
         "warn": "ambience.wither_storm_whoosh_warn",
+        "pain": "mob.tentacle.death",
         "whack": "wither.tentacle_whack"
       },
       "render_controllers": [

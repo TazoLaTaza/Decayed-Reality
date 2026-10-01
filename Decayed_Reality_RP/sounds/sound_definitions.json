@@ -1,6 +1,74 @@
 {
 	"format_version": "1.20.0",
 	"sound_definitions": {
+	    	"mob.tentacle.death": {
+			"category": "hostile",
+			"min_distance": null,
+			"max_distance": 120,
+			"sounds": [
+				{
+					"name": "sounds/decayed_bio/tentacle/tentacledeath1",
+					"volume": 1
+				},
+								{
+					"name": "sounds/decayed_bio/tentacle/tentacledeath2",
+					"volume": 1
+				},
+								{
+					"name": "sounds/decayed_bio/tentacle/tentacledeath3",
+					"volume": 1
+				},
+								{
+					"name": "sounds/decayed_bio/tentacle/tentacledeath4",
+					"volume": 1
+				}
+			], 
+			 "subtitle": "Tentacle dies with a groan"
+		},
+			"mob.tentacle.hurt": {
+			"category": "hostile",
+			"min_distance": null,
+			"max_distance": 120,
+			"sounds": [
+				{
+					"name": "sounds/decayed_bio/tentacle/tentaclehurt1",
+					"volume": 1
+				},
+								{
+					"name": "sounds/decayed_bio/tentacle/tentaclehurt2",
+					"volume": 1
+				},
+								{
+					"name": "sounds/decayed_bio/tentacle/tentaclehurt3",
+					"volume": 1
+				},
+								{
+					"name": "sounds/decayed_bio/tentacle/tentaclehurt4",
+					"volume": 1
+				}
+			], 
+			 "subtitle": "Tentacle groans in pain"
+		},
+		"mob.tentacle.idle": {
+			"category": "hostile",
+			"min_distance": null,
+			"max_distance": 120,
+			"sounds": [
+				{
+					"name": "sounds/decayed_bio/tentacle/tentacleidle1",
+					"volume": 1
+				},
+								{
+					"name": "sounds/decayed_bio/tentacle/tentacleidle2",
+					"volume": 1
+				},
+								{
+					"name": "sounds/decayed_bio/tentacle/tentacleidle3",
+					"volume": 1
+				}
+			], 
+			 "subtitle": "Tentacle Snarls"
+		},
 		"mob.wither_storm.tractor_beam.activate": {
 			"min_distance": 15,
 			"max_distance": 20,

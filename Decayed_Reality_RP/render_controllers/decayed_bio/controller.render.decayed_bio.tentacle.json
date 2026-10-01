@@ -11,10 +11,10 @@
         "texture.default"
       ],
       "is_hurt_color": {
-				"r": 0.1,
-				"g": 0.05,
-				"b": 0,
-				"a": 1
+				"r": 0.2,
+				"g": 0,
+				"b": 0.2,
+				"a": 0.2
 			},
 			"on_fire_color": {
 				"r": 0,

@@ -1,6 +1,17 @@
 {
 	"entity_sounds": {
 		"entities": {
+      			"decayed:tentacle": {
+				"events": {
+					"ambient": "mob.tentacle.idle",
+					"death": "mob.tentacle.death",
+					"hurt": "mob.tentacle.hurt",
+          "attack": "decayed.bio.mob.tentacle.attack",
+         "roar": "decayed.bio.mob.tentacle.attack"
+				},
+				"pitch": [0.4, 1.2],
+				"volume": 2
+			},
 			"decayed:storm_head": {
 				"events": {
 					"ambient": "mob.wither.ambient",
@@ -524,16 +535,7 @@
     1
   ],
   "volume": 1
-},
-  "decayed:tentacle": {
-    "events": {
-      "attack": "decayed.bio.mob.tentacle.attack",
-      "roar": "decayed.bio.mob.tentacle.attack"
-    },
-    "pitch": 1,
-    "volume": 2
-  }
-
+}
 }
 	},
 	"block_sounds": {

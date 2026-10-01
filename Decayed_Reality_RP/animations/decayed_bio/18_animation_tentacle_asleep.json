@@ -4025,6 +4025,14 @@
 					}
 				}
 			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "pain"
+				},
+				"2.2083": {
+					"effect": "pain"
+				}
+			},
 			"particle_effects": {
 				"0.25": [
 					{
@@ -9985,20 +9993,12 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "obsidian_break",
-						"locator": "obsidian"
-					},
-					{
 						"effect": "cool_effect",
 						"locator": "portal"
 					},
 					{
 						"effect": "obsidian_break",
-						"locator": "obsidian5"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian7"
+						"locator": "obsidian8"
 					}
 				]
 			}
