@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { CURL_DEGREES, PROCEDURAL_TENTACLE_TEST, TENTACLE_CHAIN, TENTACLE_REST, TENTACLE_MODEL_SCALE, TENTACLE_SMOOTHING, TENTACLE_LOCATOR, TENTACLE_LENGTH, TENTACLE_SCALES, TENTACLE_COLLISION, TENTACLE_IDLE, tentacleIdleWeight } from "../src/systems/proceduralTentacleMath.ts";
+import { PROCEDURAL_TENTACLE_TEST, TENTACLE_CHAIN, TENTACLE_REST, TENTACLE_MODEL_SCALE, TENTACLE_SMOOTHING, TENTACLE_LOCATOR, TENTACLE_LENGTH, TENTACLE_SCALES, TENTACLE_COLLISION, TENTACLE_IDLE, tentacleRotationExpressions } from "../src/systems/proceduralTentacleMath.ts";
 
 const read=<T>(path:string):T=>JSON.parse(readFileSync(path,"utf8")) as T;
 const write=(path:string,value:unknown)=>writeFileSync(path,JSON.stringify(value,null,2)+"\n");
@@ -53,11 +53,7 @@ client.animations.procedural="animation.decayed_bio.tentacle.procedural";
 client.particle_effects??={};client.particle_effects.procedural_tip="decayed:tentacle_visual_tip";
 client.scripts.pre_animation=[...(client.scripts.pre_animation as string[]),`v.tentacle_idle_time = math.mod(q.time_stamp, ${TENTACLE_IDLE.PERIOD_TICKS}.0) / 20.0; v.tentacle_idle = q.property('decayed:tentacle_idle');`];
 write(rpPath,rp);
-const bones=Object.fromEntries(TENTACLE_CHAIN.map((segment,index)=>{
- const weight=tentacleIdleWeight(index),phase=index*TENTACLE_IDLE.PHASE;
- const idle=(rate:number,amplitude:number)=>weight?` + math.sin(v.tentacle_idle_time * ${rate} + ${phase}) * ${amplitude} * ${weight} * v.tentacle_idle`:"";
- return[segment.bone,{rotation:[0,`-v.tentacle_pitch * ${segment.bend} - v.tentacle_curl * ${CURL_DEGREES} * ${segment.curl} + (1.0 - v.tentacle_extension) * ${segment.contract}${idle(TENTACLE_IDLE.FORWARD_RATE,TENTACLE_IDLE.FORWARD)}`,`v.tentacle_yaw * ${segment.bend}${idle(TENTACLE_IDLE.SIDE_RATE,TENTACLE_IDLE.SIDE)}`]}];
-}));
+const bones=Object.fromEntries(TENTACLE_CHAIN.map((segment,index)=>[segment.bone,{rotation:tentacleRotationExpressions(index)}]));
 const bounds=Math.ceil(TENTACLE_LENGTH*TENTACLE_MODEL_SCALE/8)+2;
 Object.assign(model.description,{visible_bounds_width:bounds,visible_bounds_height:bounds,visible_bounds_offset:[0,0,0]});
 writeFileSync(geometryPath,JSON.stringify(geometry)+"\n");
