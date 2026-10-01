@@ -15,10 +15,12 @@
       "scripts": {
         "scale": "1.7",
         "animate": [
-          "procedural"
+          "procedural",
+          "general"
         ],
         "initialize": [
-          "v.tentacle_smoothing = 12;",
+          "v.tentacle_profile = q.property('decayed:tentacle_profile');",
+          "v.tentacle_smoothing = 18;",
           "v.tentacle_yaw = q.property('decayed:tentacle_yaw');",
           "v.tentacle_pitch = q.property('decayed:tentacle_pitch');",
           "v.tentacle_curl = q.property('decayed:tentacle_curl');",
@@ -30,6 +32,7 @@
           "v.tentacle_difference = math.mod(q.property('decayed:tentacle_pitch') - v.tentacle_pitch + 540.0, 360.0) - 180.0; v.tentacle_difference = math.abs(v.tentacle_difference) >= 179.999 ? q.property('decayed:tentacle_pitch') - v.tentacle_pitch : v.tentacle_difference; v.tentacle_pitch = math.clamp(v.tentacle_pitch + v.tentacle_difference * v.tentacle_alpha, -90.0, 90.0);",
           "v.tentacle_curl = math.clamp(v.tentacle_curl + (q.property('decayed:tentacle_curl') - v.tentacle_curl) * v.tentacle_alpha, 0.0, 1.0);",
           "v.tentacle_extension = math.clamp(v.tentacle_extension + (q.property('decayed:tentacle_extension') - v.tentacle_extension) * v.tentacle_alpha, 0.0, 1.0);",
+          "v.tentacle_profile = math.clamp(v.tentacle_profile + (q.property('decayed:tentacle_profile') - v.tentacle_profile) * v.tentacle_alpha, -1.0, 1.0);",
           "v.tentacle_idle_time = math.mod(q.time_stamp, 480.0) / 20.0; v.tentacle_idle = q.property('decayed:tentacle_idle');"
         ]
       },
@@ -38,12 +41,22 @@
         "asleep": "animation.decayed_bio.tentacle.asleep",
         "attack": "animation.decayed_bio.tentacle.attack",
         "grab": "animation.decayed_bio.tentacle.grab",
-        "procedural": "animation.decayed_bio.tentacle.procedural"
+        "procedural": "animation.decayed_bio.tentacle.procedural",
+        "slight_sleep": "animation.decayed_bio.tentacle.slight_sleep",
+        "hurt": "animation.decayed_bio.tentacle.hurt",
+        "panic": "animation.decayed_bio.tentacle.panic",
+        "hurt_low": "animation.decayed_bio.tentacle.hurt_low"
+      },
+      "sound_effects": {
+        "warn": "ambience.wither_storm_whoosh_warn",
+        "whack": "wither.tentacle_whack"
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.decayed_bio.tentacle"
       ],
       "particle_effects": {
+        "obsidian_break": "decayed:debris_break",
+        "cool_effect": "decayed:tentacle_decay",
         "procedural_tip": "decayed:tentacle_visual_tip"
       }
     }

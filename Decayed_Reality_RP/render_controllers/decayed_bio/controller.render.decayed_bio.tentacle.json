@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.decayed_bio.tentacle": {
+      "materials": [
+        {
+          "*": "material.default"
+        }
+      ],
+"textures": [
+        "texture.default"
+      ],
+      "is_hurt_color": {
+				"r": 0.1,
+				"g": 0.05,
+				"b": 0,
+				"a": 1
+			},
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+      },
+      "geometry": "geometry.default"
+    }
+  }
+}

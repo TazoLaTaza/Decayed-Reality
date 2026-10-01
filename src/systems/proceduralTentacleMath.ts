@@ -1,6 +1,17 @@
 import type { Vector3 } from "@minecraft/server";
 
-export type TentaclePose={yaw:number;pitch:number;curl:number;extension:number};
+export type TentaclePose={yaw:number;pitch:number;curl:number;extension:number;profile?:number};
+export const TENTACLE_PROFILE={enabled:false,lastUpdateMs:0,totalUpdateMs:0,updates:0,peakUpdateMs:0};
+const emptyMetrics=()=>({solveCandidates:0,solveTimeMs:0,fkEvaluations:0,articulationCacheHits:0,sections:{} as Record<string,number>});
+export let tentacleMetrics=emptyMetrics();
+const articulationCache=new Map<string,Vector3[]>(),tipCache=new Map<string,Vector3>();
+export const beginTentacleFrame=()=>{articulationCache.clear();tipCache.clear();tentacleMetrics=emptyMetrics();};
+export const measureTentacle=<T>(section:string,work:()=>T):T=>{
+ if(!TENTACLE_PROFILE.enabled)return work();
+ const start=Date.now();try{return work();}finally{tentacleMetrics.sections[section]=(tentacleMetrics.sections[section]??0)+Date.now()-start;}
+};
+const fkKey=(position:Vector3,rotation:{x:number;y:number},pose:TentaclePose,scale:number,search:number)=>[position.x,position.y,position.z,rotation.x,rotation.y,pose.yaw,pose.pitch,pose.curl,pose.extension,pose.profile??0,scale,search].join(",");
+export const targetClass=(distance:number,scale=1)=>distance<5*scale?"near":distance>11*scale?"far":"normal";
 export const PROCEDURAL_TENTACLE_TEST={enabled:true};
 export const TENTACLE_REST:TentaclePose={yaw:0,pitch:0,curl:0,extension:0.8};
 export const TENTACLE_PIVOTS:readonly (readonly number[])[]=[
@@ -76,31 +87,33 @@ const segmentLengths=TENTACLE_PIVOTS.map((pivot,index)=>{
 export const TENTACLE_LENGTH=segmentLengths.reduce((sum,length)=>sum+length,0);
 const weights=TENTACLE_PIVOTS.map((_,index)=>index?segmentLengths[index]*Math.min(1,index/6):0),weightSum=weights.reduce((a,b)=>a+b,0);
 export const tentacleSearchWeight=(index:number)=>weights[index]/weightSum;
-const proximalLength=segmentLengths.slice(1,13).reduce((a,b)=>a+b,0),distalLength=segmentLengths.slice(32).reduce((a,b)=>a+b,0);
+const proximalLength=segmentLengths.slice(1,13).reduce((a,b)=>a+b,0),middleLength=segmentLengths.slice(13,40).reduce((a,b)=>a+b,0),lateLength=segmentLengths.slice(40).reduce((a,b)=>a+b,0),distalLength=segmentLengths.slice(32).reduce((a,b)=>a+b,0);
 export const TENTACLE_CHAIN=TENTACLE_PIVOTS.map((pivot,index)=>({
  bone:index?`bone${index+1}`:"bone",pivot:{x:pivot[0],y:pivot[1],z:pivot[2]},length:segmentLengths[index],
- bend:index===0?0.45:index<=12?0.55*segmentLengths[index]/proximalLength:0,
+ bend:index===0?0.3:index<=12?0.25*segmentLengths[index]/proximalLength:index<40?0.35*segmentLengths[index]/middleLength:0.1*segmentLengths[index]/lateLength,
  curl:index>=32?segmentLengths[index]/distalLength:0,
  contract:index>=1&&index<=24?-240/24:index>=25&&index<=48?240/24:0,
  limit:index===0?45:index<13?12:index<32?14:18
 }));
-export const TENTACLE_MODEL_SCALE=1.7,CURL_DEGREES=180,TENTACLE_SMOOTHING=12,REACH_CURL_LIMIT=0.55;
-// Smoothing 12 settles 98.4% in 10 ticks. Closing also waits for FK arrival before hard attachment.
-export const TENTACLE_TIMING={CLOSE:16,SETTLE:10,REACH_TIMEOUT:180,WINDUP:20,STRIKE:16,FOLLOW:8,RECOVER:20};
+export const TENTACLE_MODEL_SCALE=1.7,CURL_DEGREES=180,TENTACLE_SMOOTHING=18,REACH_CURL_LIMIT=0.55;
+// Shared Script/Molang smoothing settles 99.8% in 10 ticks; attachment still requires FK arrival.
+export const TENTACLE_TIMING={CLOSE:16,SETTLE:10,REACH_TIMEOUT:180,WINDUP:12,STRIKE:6,FOLLOW:6,RECOVER:12};
 export const tentacleRotationExpressions=(index:number)=>{
  const segment=TENTACLE_CHAIN[index],weight=tentacleIdleWeight(index),phase=index*TENTACLE_IDLE.PHASE;
- const bend=`(${segment.bend} * (1.0 - v.tentacle_idle) + ${tentacleSearchWeight(index)} * v.tentacle_idle)`;
+ const slam=index===0?0.9:index<=12?0.015:0;
+ const bend=`((${segment.bend} * (1.0 - math.max(0.0, v.tentacle_profile)) + ${slam} * math.max(0.0, v.tentacle_profile)) * (1.0 - v.tentacle_idle) + ${tentacleSearchWeight(index)} * v.tentacle_idle)`;
  const wave=`${tentacleSearchWeight(index)} * v.tentacle_idle`;
  const idle=(rate:number,amplitude:number)=>weight?` + (math.sin(v.tentacle_idle_time * ${rate} + ${phase}) + 0.35 * math.sin(v.tentacle_idle_time * ${rate*2} - ${phase})) * ${amplitude} * ${weight} * v.tentacle_idle`:"";
+ const limit=index===0?`(${segment.limit} + 45.0 * math.max(0.0, v.tentacle_profile))`:String(segment.limit);
  return[0,
- `math.clamp(-v.tentacle_pitch * ${bend} - (v.tentacle_curl * ${CURL_DEGREES} + math.max(0.0, v.tentacle_curl - 0.8) * 600.0) * ${segment.curl} + (1.0 - v.tentacle_extension) * (1.0 - math.max(0.0, v.tentacle_pitch - 40.0) / 75.0 * (1.0 - v.tentacle_idle)) * ${segment.contract} + ${wave} * math.sin(v.tentacle_yaw * 0.7 + v.tentacle_extension * 90.0 + ${index*11}) * ${TENTACLE_SEARCH_WAVE.FORWARD}${idle(TENTACLE_IDLE.FORWARD_RATE,TENTACLE_IDLE.FORWARD)}, -${segment.limit}, ${segment.limit})`,
- `math.clamp(v.tentacle_yaw * ${bend} + ${wave} * math.sin(v.tentacle_pitch * 0.9 + v.tentacle_extension * 120.0 - ${index*13}) * ${TENTACLE_SEARCH_WAVE.SIDE}${idle(TENTACLE_IDLE.SIDE_RATE,TENTACLE_IDLE.SIDE)}, -${segment.limit}, ${segment.limit})`
+ `math.clamp(-v.tentacle_pitch * ${bend} - (v.tentacle_curl * ${CURL_DEGREES} + math.max(0.0, v.tentacle_curl - 0.8) * 600.0) * ${segment.curl} + (1.0 - v.tentacle_extension) * (1.0 - math.max(0.0, v.tentacle_pitch - 40.0) / 75.0 * (1.0 - v.tentacle_idle)) * ${segment.contract} * (1.0 + math.max(0.0, -v.tentacle_profile) * 0.4) * (1.0 - math.max(0.0, v.tentacle_profile)) + ${wave} * math.sin(v.tentacle_yaw * 0.7 + v.tentacle_extension * 90.0 + ${index*11}) * ${TENTACLE_SEARCH_WAVE.FORWARD}${idle(TENTACLE_IDLE.FORWARD_RATE,TENTACLE_IDLE.FORWARD)}, -${limit}, ${limit})`,
+ `math.clamp(v.tentacle_yaw * ${bend} + ${wave} * math.sin(v.tentacle_pitch * 0.9 + v.tentacle_extension * 120.0 - ${index*13}) * ${TENTACLE_SEARCH_WAVE.SIDE}${idle(TENTACLE_IDLE.SIDE_RATE,TENTACLE_IDLE.SIDE)}, -${limit}, ${limit})`
  ];
 };
 export const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
 export const clampTentaclePose=(pose:TentaclePose):TentaclePose=>{
  if(!Object.values(pose).every(Number.isFinite))throw new RangeError("Tentacle controls must be finite.");
- return{yaw:clamp(pose.yaw,-90,90),pitch:clamp(pose.pitch,-90,90),curl:clamp(pose.curl,0,1),extension:clamp(pose.extension,0,1)};
+ return{yaw:clamp(pose.yaw,-90,90),pitch:clamp(pose.pitch,-90,90),curl:clamp(pose.curl,0,1),extension:clamp(pose.extension,0,1),...(pose.profile===undefined?{}:{profile:clamp(pose.profile,-1,1)})};
 };
 const radians=Math.PI/180;
 export const rotateXYZ=(point:Vector3,angles:Vector3):Vector3=>{
@@ -110,9 +123,9 @@ export const rotateXYZ=(point:Vector3,angles:Vector3):Vector3=>{
  return{x:b.x*cz-b.y*sz,y:b.x*sz+b.y*cz,z:b.z};
 };
 export const tentacleBoneRotation=(pose:TentaclePose,index:number,idleTicks=0,idleAmount=0,searchAmount=idleAmount):Vector3=>{
- const segment=TENTACLE_CHAIN[index],weight=tentacleIdleWeight(index)*idleAmount,time=(idleTicks%TENTACLE_IDLE.PERIOD_TICKS)/20,phase=index*TENTACLE_IDLE.PHASE,bend=segment.bend*(1-searchAmount)+tentacleSearchWeight(index)*searchAmount,wave=tentacleSearchWeight(index)*searchAmount;
+ const segment=TENTACLE_CHAIN[index],weight=tentacleIdleWeight(index)*idleAmount,time=(idleTicks%TENTACLE_IDLE.PERIOD_TICKS)/20,phase=index*TENTACLE_IDLE.PHASE,slam=Math.max(0,pose.profile??0),near=Math.max(0,-(pose.profile??0)),bend=(segment.bend*(1-slam)+(index===0?0.9:index<=12?0.015:0)*slam)*(1-searchAmount)+tentacleSearchWeight(index)*searchAmount,wave=tentacleSearchWeight(index)*searchAmount,limit=segment.limit+(index===0?45*slam:0);
  const sway=(rate:number,amplitude:number)=>weight?(Math.sin((time*rate+phase)*radians)+0.35*Math.sin((time*rate*2-phase)*radians))*amplitude*weight:0;
- return{x:0,y:clamp(-pose.pitch*bend-(pose.curl*CURL_DEGREES+Math.max(0,pose.curl-0.8)*600)*segment.curl+(1-pose.extension)*(1-Math.max(0,pose.pitch-40)/75*(1-searchAmount))*segment.contract+(wave?wave*Math.sin((pose.yaw*0.7+pose.extension*90+index*11)*radians)*TENTACLE_SEARCH_WAVE.FORWARD:0)+sway(TENTACLE_IDLE.FORWARD_RATE,TENTACLE_IDLE.FORWARD),-segment.limit,segment.limit),z:clamp(pose.yaw*bend+(wave?wave*Math.sin((pose.pitch*0.9+pose.extension*120-index*13)*radians)*TENTACLE_SEARCH_WAVE.SIDE:0)+sway(TENTACLE_IDLE.SIDE_RATE,TENTACLE_IDLE.SIDE),-segment.limit,segment.limit)};
+ return{x:0,y:clamp(-pose.pitch*bend-(pose.curl*CURL_DEGREES+Math.max(0,pose.curl-0.8)*600)*segment.curl+(1-pose.extension)*(1-Math.max(0,pose.pitch-40)/75*(1-searchAmount))*segment.contract*(1+near*0.4)*(1-slam)+(wave?wave*Math.sin((pose.yaw*0.7+pose.extension*90+index*11)*radians)*TENTACLE_SEARCH_WAVE.FORWARD:0)+sway(TENTACLE_IDLE.FORWARD_RATE,TENTACLE_IDLE.FORWARD),-limit,limit),z:clamp(pose.yaw*bend+(wave?wave*Math.sin((pose.pitch*0.9+pose.extension*120-index*13)*radians)*TENTACLE_SEARCH_WAVE.SIDE:0)+sway(TENTACLE_IDLE.SIDE_RATE,TENTACLE_IDLE.SIDE),-limit,limit)};
 };
 export const tentacleLocalToWorld=(point:Vector3,rotation:{x:number;y:number}):Vector3=>{
  const pitched=rotateXYZ(point,{x:rotation.x,y:0,z:0}),yaw=rotation.y*radians;
@@ -123,21 +136,32 @@ export const tentacleWorldToLocal=(point:Vector3,rotation:{x:number;y:number}):V
  return rotateXYZ({x:point.x*Math.cos(yaw)+point.z*Math.sin(yaw),y:point.y,z:-point.x*Math.sin(yaw)+point.z*Math.cos(yaw)},{x:-rotation.x,y:0,z:0});
 };
 const tentaclePoint=(position:Vector3,rotation:{x:number;y:number},input:TentaclePose,entityScale:number,index:number,idleTicks:number,idleAmount:number,searchAmount:number):Vector3=>{
+ tentacleMetrics.fkEvaluations++;const started=TENTACLE_PROFILE.enabled?Date.now():0;
  const pose=clampTentaclePose(input);
  const source=index===TENTACLE_CHAIN.length?TENTACLE_LOCATOR:TENTACLE_CHAIN[index].pivot;
  let point:Vector3={x:source.x,y:source.y,z:-source.z};
  // Geometry pivots reflect Z into entity-local world axes; Bedrock Euler Y/Z then change sign.
  for(let i=Math.min(index,TENTACLE_CHAIN.length-1);i>=0;i--){
   const segment=TENTACLE_CHAIN[i],pivot={x:segment.pivot.x,y:segment.pivot.y,z:-segment.pivot.z},bone=tentacleBoneRotation(pose,i,idleTicks,idleAmount,searchAmount);
+  if(i!==0&&bone.y===0&&bone.z===0)continue;
   const rotated=rotateXYZ({x:point.x-pivot.x,y:point.y-pivot.y,z:point.z-pivot.z},{x:bone.x,y:-bone.y,z:-bone.z-(i===0?90:0)});
   point={x:pivot.x+rotated.x,y:pivot.y+rotated.y,z:pivot.z+rotated.z};
  }
  point=tentacleLocalToWorld(point,rotation);
  const scale=TENTACLE_MODEL_SCALE*entityScale/16;
+ if(TENTACLE_PROFILE.enabled)tentacleMetrics.sections.fullFK=(tentacleMetrics.sections.fullFK??0)+Date.now()-started;
  return{x:position.x+point.x*scale,y:position.y+point.y*scale,z:position.z+point.z*scale};
 };
-export const tentacleTip=(position:Vector3,rotation:{x:number;y:number},input:TentaclePose,entityScale=1,idleTicks=0,idleAmount=0,searchAmount=idleAmount)=>tentaclePoint(position,rotation,input,entityScale,TENTACLE_CHAIN.length,idleTicks,idleAmount,searchAmount);
+export const tentacleTip=(position:Vector3,rotation:{x:number;y:number},input:TentaclePose,entityScale=1,idleTicks=0,idleAmount=0,searchAmount=idleAmount)=>{
+ if(idleAmount)return tentaclePoint(position,rotation,input,entityScale,58,idleTicks,idleAmount,searchAmount);
+ const key=fkKey(position,rotation,input,entityScale,searchAmount),cached=articulationCache.get(key)?.[58]??tipCache.get(key);
+ if(cached){tentacleMetrics.articulationCacheHits++;return cached;}
+ const tip=tentaclePoint(position,rotation,input,entityScale,58,0,0,searchAmount);
+ if(tipCache.size>=128)tipCache.clear();tipCache.set(key,tip);return tip;
+};
 export const tentacleArticulation=(position:Vector3,rotation:{x:number;y:number},input:TentaclePose,scale=1,searchAmount=0)=>{
+ const key=fkKey(position,rotation,input,scale,searchAmount),cached=articulationCache.get(key);if(cached){tentacleMetrics.articulationCacheHits++;return cached;}
+ tentacleMetrics.fkEvaluations++;const started=TENTACLE_PROFILE.enabled?Date.now():0;
  const pose=clampTentaclePose(input),points:Vector3[]=[],factor=TENTACLE_MODEL_SCALE*scale/16;
  let axes:Vector3[]=[{x:1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:0,z:1}],point={...TENTACLE_CHAIN[0].pivot,z:-TENTACLE_CHAIN[0].pivot.z};
  const apply=(v:Vector3):Vector3=>({x:axes[0].x*v.x+axes[1].x*v.y+axes[2].x*v.z,y:axes[0].y*v.x+axes[1].y*v.y+axes[2].y*v.z,z:axes[0].z*v.x+axes[1].z*v.y+axes[2].z*v.z});
@@ -146,12 +170,14 @@ export const tentacleArticulation=(position:Vector3,rotation:{x:number;y:number}
  for(let index=0;index<TENTACLE_CHAIN.length;index++){
   points.push(worldPoint());
   const bone=tentacleBoneRotation(pose,index,0,0,searchAmount),angles={x:bone.x,y:-bone.y,z:-bone.z-(index===0?90:0)};
+  if(index===0||bone.y!==0||bone.z!==0){
   const y=angles.y*radians,z=angles.z*radians,cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z);
   axes=[{x:cy*cz,y:cy*sz,z:-sy},{x:-sz,y:cz,z:0},{x:sy*cz,y:sy*sz,z:cy}].map(apply);
+  }
   const pivot=TENTACLE_CHAIN[index].pivot,next=TENTACLE_CHAIN[index+1]?.pivot??TENTACLE_LOCATOR,delta=apply({x:next.x-pivot.x,y:next.y-pivot.y,z:-(next.z-pivot.z)});
   point={x:point.x+delta.x,y:point.y+delta.y,z:point.z+delta.z};
  }
- points.push(worldPoint());return points;
+ points.push(worldPoint());if(TENTACLE_PROFILE.enabled)tentacleMetrics.sections.fullFK=(tentacleMetrics.sections.fullFK??0)+Date.now()-started;if(articulationCache.size>=128)articulationCache.clear();articulationCache.set(key,points);tipCache.set(key,points[58]);return points;
 };
 export const tentacleGrip=(position:Vector3,rotation:{x:number;y:number},pose:TentaclePose,scale=1)=>{
  const points=tentacleArticulation(position,rotation,pose,scale),tip=points[58],weight=clamp((pose.curl-REACH_CURL_LIMIT)/(1-REACH_CURL_LIMIT),0,1);
@@ -173,31 +199,61 @@ export const smoothTentaclePose=(current:TentaclePose,target:TentaclePose,second
   if(key==="yaw"||key==="pitch"){const shortest=((difference+540)%360+360)%360-180;if(Math.abs(shortest)<179.999)difference=shortest;}
   pose[key]+=difference*alpha;
  }
+ if(current.profile!==undefined||target.profile!==undefined)pose.profile=(current.profile??0)+((target.profile??0)-(current.profile??0))*alpha;
  return clampTentaclePose(pose);
 };
 export const tentacleDistance=(a:Vector3,b:Vector3)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-export const reachTentaclePose=(position:Vector3,rotation:{x:number;y:number},target:Vector3,current:TentaclePose,entityScale=1,lockedCurl?:number,searchAmount=0,waypoints:readonly Vector3[]=[]):TentaclePose=>{
+export const tentacleReachMetrics=(position:Vector3,rotation:{x:number;y:number},pose:TentaclePose,scale=1)=>{
+ const tip=tentacleTip(position,rotation,pose,scale),root=tentacleArticulation(position,rotation,pose,scale)[0];
+ let totalBend=0,bendEnergy=0;for(let index=0;index<TENTACLE_CHAIN.length;index++){const joint=tentacleBoneRotation(pose,index);totalBend+=Math.hypot(joint.y,joint.z);bendEnergy+=joint.y*joint.y+joint.z*joint.z;}
+ return{estimatedMaxReach:TENTACLE_LENGTH*TENTACLE_MODEL_SCALE*scale/16,effectiveReach:tentacleDistance(root,tip),totalBend,bendEnergy};
+};
+export const closestTentacleDistalContact=(points:readonly Vector3[],target:Vector3,start=38)=>{
+ let point=points[Math.min(start,points.length-1)],distance=tentacleDistance(point,target),segment=Math.min(start,points.length-1);
+ for(let index=start;index<points.length-1;index++){const a=points[index],b=points[index+1],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,t=clamp(((target.x-a.x)*dx+(target.y-a.y)*dy+(target.z-a.z)*dz)/Math.max(1e-12,dx*dx+dy*dy+dz*dz),0,1),candidate={x:a.x+dx*t,y:a.y+dy*t,z:a.z+dz*t},error=tentacleDistance(candidate,target);if(error<distance){point=candidate;distance=error;segment=index;}}
+ return{point,distance,segment};
+};
+const solveTentaclePose=(position:Vector3,rotation:{x:number;y:number},target:Vector3,current:TentaclePose,entityScale=1,lockedCurl?:number,searchAmount=0,waypoints:readonly Vector3[]=[],closeQuarters=false):TentaclePose=>{
  const local=tentacleWorldToLocal({x:target.x-position.x,y:target.y-position.y,z:target.z-position.z},rotation);
- const score=(pose:TentaclePose)=>{const points=waypoints.length?tentacleJoints(position,rotation,pose,entityScale,searchAmount):[],tip=lockedCurl!==undefined&&lockedCurl>REACH_CURL_LIMIT&&searchAmount===0?tentacleGrip(position,rotation,pose,entityScale):points.length?points[5]:tentacleTip(position,rotation,pose,entityScale,0,0,searchAmount);return tentacleDistance(tip,target)+Math.max(0,target.y-tip.y)*4+waypoints.reduce((sum,point,index)=>sum+Math.max(0,point.y-points[Math.min(4,index+2)].y)*0.5+Math.hypot(points[Math.min(4,index+1)].x-point.x,points[Math.min(4,index+1)].z-point.z)*0.08,0);};
- let pose=clampTentaclePose({...current,curl:lockedCurl??Math.min(REACH_CURL_LIMIT,current.curl)}),error=score(pose);
- for(const extension of [0,0.25,0.5,0.75,1]){
-  const seed=clampTentaclePose({yaw:0,pitch:0,curl:lockedCurl??0,extension}),tip=tentacleWorldToLocal(tentacleTip(position,rotation,seed,entityScale,0,0,searchAmount),rotation),origin=tentacleWorldToLocal(position,rotation);
+ const reachOnly=lockedCurl===undefined&&searchAmount===0,curlLimit=waypoints.length?0.15:0;
+ const near=lockedCurl===undefined&&searchAmount===0&&targetClass(Math.hypot(local.x,local.y,local.z),entityScale)==="near";
+ const score=(pose:TentaclePose)=>{
+  tentacleMetrics.solveCandidates++;
+  const points=waypoints.length?tentacleJoints(position,rotation,pose,entityScale,searchAmount):[],tip=lockedCurl!==undefined&&lockedCurl>REACH_CURL_LIMIT&&searchAmount===0?tentacleGrip(position,rotation,pose,entityScale):points.length?points[5]:tentacleTip(position,rotation,pose,entityScale,0,0,searchAmount);
+  const contact=closeQuarters?closestTentacleDistalContact(tentacleArticulation(position,rotation,pose,entityScale),target).point:near?tentacleArticulation(position,rotation,pose,entityScale).slice(32).reduce((best,point)=>tentacleDistance(point,target)<tentacleDistance(best,target)?point:best,tip):tip;
+  let cost=tentacleDistance(contact,target)+Math.max(0,target.y-contact.y)*(closeQuarters?1:4);
+  if(reachOnly){let energy=0;for(let index=0;index<TENTACLE_CHAIN.length;index+=4){const joint=tentacleBoneRotation(pose,index);energy+=4*(joint.y*joint.y+joint.z*joint.z);}
+   cost+=pose.curl*2*entityScale+(closeQuarters?pose.extension*0.3*entityScale:0)+energy*0.00002*entityScale+(1-pose.extension)*0.02*entityScale+Math.max(0,Math.hypot(local.x,local.y,local.z)-tentacleDistance(position,tip))*0.1;
+  }
+  return cost+waypoints.reduce((sum,point,index)=>sum+tentacleDistance(points[index?4:2],point)*0.2,0);
+ };
+ let pose=clampTentaclePose({...current,...(near?{profile:-1}:lockedCurl===undefined&&searchAmount===0?{profile:0}:{}),curl:lockedCurl??(reachOnly?Math.min(curlLimit,current.curl):Math.min(REACH_CURL_LIMIT,current.curl))}),error=0;if(closeQuarters)pose.extension=Math.min(0.35,pose.extension);error=score(pose);
+ const acceptable=0.65*entityScale,closeEnough=()=>!waypoints.length&&!searchAmount&&error<acceptable;
+ if(closeEnough())return pose;
+ for(const extension of near?[0,0.1,0.2]:[1,0.5,0]){
+  const seed=clampTentaclePose({yaw:0,pitch:0,curl:lockedCurl??0,extension,...(near?{profile:-1}:current.profile===undefined?{}:{profile:current.profile})}),tip=tentacleWorldToLocal(tentacleTip(position,rotation,seed,entityScale,0,0,searchAmount),rotation),origin=tentacleWorldToLocal(position,rotation);
   seed.yaw=clamp(Math.atan2(local.x,Math.max(0.001,local.y))/radians,-90,90);
   seed.pitch=clamp((Math.atan2(local.z,Math.hypot(local.x,local.y))-Math.atan2(tip.z-origin.z,tip.y-origin.y))/radians,-90,90);
-  const seedError=score(seed);if(seedError<error){pose=seed;error=seedError;}
+  const seedError=score(seed);if(seedError<error){pose=seed;error=seedError;}if(closeEnough())return pose;
  }
  if(waypoints.length)for(const yaw of [-90,90])for(const extension of [0,0.2])for(const curl of [0.1,0.3]){
-  const seed=clampTentaclePose({yaw,pitch:45,curl:lockedCurl??curl,extension}),seedError=score(seed);
+  const seed=clampTentaclePose({yaw,pitch:45,curl:lockedCurl??Math.min(curlLimit,curl),extension}),seedError=score(seed);
   if(seedError<error){pose=seed;error=seedError;}
  }
- // ponytail: at most 47 bounded candidates; waypoint fitting cannot navigate a maze.
- for(const step of [30,15,7.5])for(const key of ["yaw","pitch","extension","curl"] as const){
-  if(key==="curl"&&lockedCurl!==undefined)continue;
+ // ponytail: bounded local refinement; waypoint fitting cannot navigate a maze.
+ for(const step of near||waypoints.length||lockedCurl!==undefined||searchAmount?[30,15,7.5]:[15,7.5])for(const key of ["yaw","pitch","extension","curl"] as const){
+  if(key==="curl"&&(lockedCurl!==undefined||reachOnly&&!waypoints.length))continue;
   for(const sign of [-1,1]){
-   const candidate=clampTentaclePose({...pose,[key]:pose[key]+sign*(key==="yaw"||key==="pitch"?step:step/150)});if(lockedCurl===undefined)candidate.curl=Math.min(REACH_CURL_LIMIT,candidate.curl);
+   const candidate=clampTentaclePose({...pose,[key]:pose[key]+sign*(key==="yaw"||key==="pitch"?step:step/150)});if(lockedCurl===undefined)candidate.curl=Math.min(reachOnly?curlLimit:REACH_CURL_LIMIT,candidate.curl);
+   if(closeQuarters)candidate.extension=Math.min(0.35,candidate.extension);
    const candidateError=score(candidate);
-   if(candidateError<error){pose=candidate;error=candidateError;}
+   if(candidateError<error){pose=candidate;error=candidateError;}if(closeEnough())return pose;
   }
  }
  return pose;
+};
+
+export const reachTentaclePose=(position:Vector3,rotation:{x:number;y:number},target:Vector3,current:TentaclePose,entityScale=1,lockedCurl?:number,searchAmount=0,waypoints:readonly Vector3[]=[],closeQuarters=false):TentaclePose=>{
+ const start=TENTACLE_PROFILE.enabled?Date.now():0;
+ return measureTentacle("reachSolving",()=>{try{return solveTentaclePose(position,rotation,target,current,entityScale,lockedCurl,searchAmount,waypoints,closeQuarters);}finally{if(TENTACLE_PROFILE.enabled)tentacleMetrics.solveTimeMs+=Date.now()-start;}});
 };

@@ -51,6 +51,24 @@
           ],
           "default": 1.0,
           "client_sync": true
+        },
+        "decayed:tentacle_profile": {
+          "type": "float",
+          "range": [
+            -1.0,
+            1.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "decayed:tentacle_state": {
+          "type": "int",
+          "range": [
+            0,
+            4
+          ],
+          "default": 0,
+          "client_sync": true
         }
       }
     },

@@ -2,40 +2,145 @@
   "format_version": "1.10.0",
   "animation_controllers": {
     "controller.animation.decayed_bio.tentacle": {
+      "initial_state": "default",
       "states": {
         "default": {
-          "animations": [
-            "asleep"
-          ],
           "transitions": [
             {
-              "attack": "query.is_roaring"
+              "hurt": "q.property('decayed:tentacle_state') == 3"
             },
             {
-              "grab": "query.is_shaking"
+              "hurt_low": "q.property('decayed:tentacle_state') == 4"
+            },
+            {
+              "panic": "q.health <= 15"
+            },
+            {
+              "grab": "q.property('decayed:tentacle_state') == 2"
+            },
+            {
+              "attack": "q.property('decayed:tentacle_state') == 1"
             }
           ],
-          "blend_transition": 0.3
+          "blend_transition": 0.35,
+          "animations": [
+            "asleep"
+          ]
         },
         "attack": {
           "animations": [
+            "asleep",
             "attack"
           ],
-          "blend_transition": 0.3,
           "transitions": [
             {
-              "default": "query.all_animations_finished"
+              "hurt": "q.property('decayed:tentacle_state') == 3"
+            },
+            {
+              "hurt_low": "q.property('decayed:tentacle_state') == 4"
+            },
+            {
+              "panic": "q.health <= 15"
+            },
+            {
+              "grab": "q.property('decayed:tentacle_state') == 2"
+            },
+            {
+              "default": "q.property('decayed:tentacle_state') == 0"
             }
-          ]
+          ],
+          "blend_transition": 0.25
         },
         "grab": {
           "animations": [
+            "slight_sleep",
             "grab"
           ],
-          "blend_transition": 0.3,
           "transitions": [
             {
-              "default": "!query.is_shaking"
+              "hurt": "q.property('decayed:tentacle_state') == 3"
+            },
+            {
+              "hurt_low": "q.property('decayed:tentacle_state') == 4"
+            },
+            {
+              "panic": "q.health <= 15"
+            },
+            {
+              "attack": "q.property('decayed:tentacle_state') == 1"
+            },
+            {
+              "default": "q.property('decayed:tentacle_state') == 0"
+            }
+          ],
+          "blend_transition": 0.4
+        },
+        "hurt": {
+          "animations": [
+            "hurt"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "hurt_low": "q.property('decayed:tentacle_state') == 4"
+            },
+            {
+              "panic": "q.property('decayed:tentacle_state') != 3 && q.health <= 15"
+            },
+            {
+              "grab": "q.property('decayed:tentacle_state') == 2"
+            },
+            {
+              "attack": "q.property('decayed:tentacle_state') == 1"
+            },
+            {
+              "default": "q.property('decayed:tentacle_state') == 0"
+            }
+          ]
+        },
+        "panic": {
+          "animations": [
+            "panic"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "hurt": "q.property('decayed:tentacle_state') == 3"
+            },
+            {
+              "hurt_low": "q.property('decayed:tentacle_state') == 4"
+            },
+            {
+              "grab": "q.health > 15 && q.property('decayed:tentacle_state') == 2"
+            },
+            {
+              "attack": "q.health > 15 && q.property('decayed:tentacle_state') == 1"
+            },
+            {
+              "default": "q.health > 15 && q.property('decayed:tentacle_state') == 0"
+            }
+          ]
+        },
+        "hurt_low": {
+          "animations": [
+            "hurt_low"
+          ],
+          "blend_transition": 0.2,
+          "transitions": [
+            {
+              "hurt": "q.property('decayed:tentacle_state') == 3"
+            },
+            {
+              "panic": "q.property('decayed:tentacle_state') != 4 && q.health <= 15"
+            },
+            {
+              "grab": "q.property('decayed:tentacle_state') == 2"
+            },
+            {
+              "attack": "q.property('decayed:tentacle_state') == 1"
+            },
+            {
+              "default": "q.property('decayed:tentacle_state') == 0"
             }
           ]
         }
