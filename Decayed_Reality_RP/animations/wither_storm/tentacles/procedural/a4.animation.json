@@ -7,79 +7,49 @@
       "bones": {
         "Tentacle4": {
           "rotation": [
-            "(142.10799 + (59.6706 - 142.10799) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(90.01623 + (53.29792 - 90.01623) * v.a4_extra) + v.a4_yaw * 0.9 + v.a4_curl * 0",
-            "(-105.87845 + (-114.10531 - -105.87845) * v.a4_extra) + v.a4_pitch * 0.9 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0"
-          ],
-          "position": [
-            "-36 + (0 - -36) * v.a4_extra",
-            "-61 + (-17 - -61) * v.a4_extra",
-            "60 + (0 - 60) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0.9 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_pitch * 0.9 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part30": {
           "rotation": [
-            "(0 + (0 - 0) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(-2.5 + (0 - -2.5) * v.a4_extra) + v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0",
-            "(10 + (0 - 10) * v.a4_extra) + v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 90 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 90 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part31": {
           "rotation": [
-            "(0 + (0 - 0) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(-7.5 + (-20 - -7.5) * v.a4_extra) + v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0",
-            "(12.5 + (35 - 12.5) * v.a4_extra) + v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 90 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 90 + v.a4_curl * 0) * v.a4_proc_weight"
           ],
           "scale": [
-            "v.a4_stretch",
+            "1.0 + (v.a4_stretch - 1.0) * v.a4_proc_weight",
             1,
             1
           ]
         },
         "Part32": {
           "rotation": [
-            "(-7.61435 + (0 - -7.61435) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(-9.91358 + (-25 - -9.91358) * v.a4_extra) + v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0",
-            "(13.81845 + (0 - 13.81845) * v.a4_extra) + v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 90 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 90 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part33": {
           "rotation": [
-            "(-7.38733 + (0 - -7.38733) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(1.29876 + (-37.5 - 1.29876) * v.a4_extra) + v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0",
-            "(9.91615 + (0 - 9.91615) * v.a4_extra) + v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 90 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 90 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part34": {
           "rotation": [
-            "(-2.5 + (-7.92945 - -2.5) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(0 + (-18.42031 - 0) * v.a4_extra) + v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0",
-            "(17.5 + (23.78773 - 17.5) * v.a4_extra) + v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * -90 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0.014285714285714287 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * -90 + v.a4_curl * 0) * v.a4_proc_weight"
           ],
           "scale": [
             "v.a4_distal",
@@ -89,98 +59,58 @@
         },
         "Part35": {
           "rotation": [
-            "(0 + (27.5 - 0) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(0 + (0 - 0) * v.a4_extra) + v.a4_yaw * 0.014285714285714287 + v.a4_curl * -12.5",
-            "(22.5 + (27.5 - 22.5) * v.a4_extra) + v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * -90 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0.014285714285714287 + v.a4_curl * -12.5) * v.a4_proc_weight",
+            "(v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * -90 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part36": {
           "rotation": [
-            "(7.32417 + (12.5 - 7.32417) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(-1.61888 + (0 - -1.61888) * v.a4_extra) + v.a4_yaw * 0.014285714285714287 + v.a4_curl * -35",
-            "(12.39638 + (27.5 - 12.39638) * v.a4_extra) + v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * -90 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0.014285714285714287 + v.a4_curl * -35) * v.a4_proc_weight",
+            "(v.a4_pitch * 0.014285714285714287 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * -90 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part37": {
           "rotation": [
-            "(7.5 + (0 - 7.5) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(0 + (0 - 0) * v.a4_extra) + v.a4_yaw * 0 + v.a4_curl * -85",
-            "(25 + (-25 - 25) * v.a4_extra) + v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * -90 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0 + v.a4_curl * -85) * v.a4_proc_weight",
+            "(v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * -90 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part39": {
           "rotation": [
-            "(0 + (0 - 0) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(0 + (0 - 0) * v.a4_extra) + v.a4_yaw * 0 + v.a4_curl * -50",
-            "(15 + (-22.5 - 15) * v.a4_extra) + v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0 + v.a4_curl * -50) * v.a4_proc_weight",
+            "(v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part40": {
           "rotation": [
-            "(0 + (0 - 0) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(0 + (0 - 0) * v.a4_extra) + v.a4_yaw * 0 + v.a4_curl * -32.5",
-            "(12.5 + (-12.5 - 12.5) * v.a4_extra) + v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0 + v.a4_curl * -32.5) * v.a4_proc_weight",
+            "(v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part41": {
           "rotation": [
-            "(0 + (0 - 0) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(0 + (0 - 0) * v.a4_extra) + v.a4_yaw * 0 + v.a4_curl * -47.5",
-            "(15 + (-30 - 15) * v.a4_extra) + v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0 + v.a4_curl * -47.5) * v.a4_proc_weight",
+            "(v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part42": {
           "rotation": [
-            "(0 + (0 - 0) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(0 + (0 - 0) * v.a4_extra) + v.a4_yaw * 0 + v.a4_curl * -65",
-            "(10 + (-20 - 10) * v.a4_extra) + v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0 + v.a4_curl * -65) * v.a4_proc_weight",
+            "(v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         },
         "Part43": {
           "rotation": [
-            "(0 + (0 - 0) * v.a4_extra) + 0.0 + v.a4_curl * 0",
-            "(0 + (0 - 0) * v.a4_extra) + v.a4_yaw * 0 + v.a4_curl * 0",
-            "(5 + (-25 - 5) * v.a4_extra) + v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra",
-            "0 + (0 - 0) * v.a4_extra"
+            "(0.0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_yaw * 0 + v.a4_curl * 0) * v.a4_proc_weight",
+            "(v.a4_pitch * 0 + ((1.0 - v.a4_extension) / 3.0 + math.max(0.0, 6.0 - v.a4_extension * 10.0) / 9.0) * 0 + v.a4_curl * 0) * v.a4_proc_weight"
           ]
         }
       }
@@ -192,69 +122,69 @@
         "Tentacle4": {
           "rotation": [
             0,
-            "v.a4_yaw * 0.7",
-            "v.a4_pitch * 0.7 + (1.0 - v.a4_extension) * 0"
+            "v.a4_yaw * 0.7 * v.a4_proc_weight",
+            "(v.a4_pitch * 0.7 + (1.0 - v.a4_extension) * 0) * v.a4_proc_weight"
           ]
         },
         "Part30": {
           "rotation": [
             0,
-            "v.a4_yaw * 0.04285714285714286",
-            "v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * 30"
+            "v.a4_yaw * 0.04285714285714286 * v.a4_proc_weight",
+            "(v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * 30) * v.a4_proc_weight"
           ]
         },
         "Part31": {
           "scale": [
-            "v.a4_stretch",
+            "1.0 + (v.a4_stretch - 1.0) * v.a4_proc_weight",
             1,
             1
           ],
           "rotation": [
             0,
-            "v.a4_yaw * 0.04285714285714286",
-            "v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * 30"
+            "v.a4_yaw * 0.04285714285714286 * v.a4_proc_weight",
+            "(v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * 30) * v.a4_proc_weight"
           ]
         },
         "Part32": {
           "rotation": [
             0,
-            "v.a4_yaw * 0.04285714285714286",
-            "v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * 30"
+            "v.a4_yaw * 0.04285714285714286 * v.a4_proc_weight",
+            "(v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * 30) * v.a4_proc_weight"
           ]
         },
         "Part33": {
           "rotation": [
             0,
-            "v.a4_yaw * 0.04285714285714286",
-            "v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * 30"
+            "v.a4_yaw * 0.04285714285714286 * v.a4_proc_weight",
+            "(v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * 30) * v.a4_proc_weight"
           ]
         },
         "Part34": {
           "rotation": [
             0,
-            "v.a4_yaw * 0.04285714285714286",
-            "v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * -30"
+            "v.a4_yaw * 0.04285714285714286 * v.a4_proc_weight",
+            "(v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * -30) * v.a4_proc_weight"
           ]
         },
         "Part35": {
           "rotation": [
             0,
-            "v.a4_yaw * 0.04285714285714286",
-            "v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * -30"
+            "v.a4_yaw * 0.04285714285714286 * v.a4_proc_weight",
+            "(v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * -30) * v.a4_proc_weight"
           ]
         },
         "Part36": {
           "rotation": [
             0,
-            "v.a4_yaw * 0.04285714285714286",
-            "v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * -30"
+            "v.a4_yaw * 0.04285714285714286 * v.a4_proc_weight",
+            "(v.a4_pitch * 0.04285714285714286 + (1.0 - v.a4_extension) * -30) * v.a4_proc_weight"
           ]
         },
         "Part37": {
           "rotation": [
             0,
-            "v.a4_yaw * 0",
-            "v.a4_pitch * 0 + (1.0 - v.a4_extension) * -30"
+            "v.a4_yaw * 0 * v.a4_proc_weight",
+            "(v.a4_pitch * 0 + (1.0 - v.a4_extension) * -30) * v.a4_proc_weight"
           ]
         }
       }

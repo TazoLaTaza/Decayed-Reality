@@ -8,10 +8,10 @@ type Keyframe=XYZ|{pre?:XYZ;post:XYZ;lerp_mode?:string};
 type Track=number|XYZ|Record<string,Keyframe>;
 type Transform={rotation?:Track;position?:Track;scale?:Track};
 type Bone={name:string;parent:string|null;pivot:XYZ;rotation:XYZ};
-export type StormA1Effects={stretch:number;distalScale:number;time:number;sleep:boolean;idleTime?:number;idleFrom?:number;idleBlend?:number};
+export type StormA1Effects={stretch:number;distalScale:number;time:number;sleep:boolean;influence?:number;sleepAmount?:number;idleTime?:number;idleFrom?:number;idleBlend?:number};
 export type StormTentacleReaction={kind:"hurt_low"|"hurt"|"panic";age:number};
 export type StormTentacleRigData={idle:Record<string,{animation_length:number;bones:Record<string,Transform>}>;mainChain:string[];visibleVariants:number[];sleep:{bones:Record<string,{rotation:(number|string)[]}>};midpoint:string;stretchBone:string;bones:Bone[];jointNames:string[];controls:{name:string;yaw:number;pitch:number;attackYaw?:number;attackPitch?:number;curl:XYZ;contract:number}[];rest:Record<string,Record<string,{rotation:XYZ;position:XYZ;scale:Track}>>;layouts:Record<number,Record<string,Transform>>;body:Record<string,Transform>;location:Transform;tip:XYZ;tipBone:string;gripBone:string;attack:{animation_length:number;bones:Record<string,Transform>};reactions:Record<StormTentacleReaction["kind"],{animation_length:number;bones:Record<string,Transform>}>};
-export const STORM_A1_BLEND_TICKS=40,STORM_A1_ATTACK_TICKS=Math.ceil(STORM_A1_RIG.attack.animation_length*20)+2;
+export const STORM_A1_BLEND_TICKS=60,STORM_A1_ATTACK_TICKS=Math.ceil(STORM_A1_RIG.attack.animation_length*20)+2;
 export const STORM_BODY_SWAY_ERROR=0.65;
 const rigMaps=STORM_TENTACLE_RIGS.map(rig=>({bones:new Map(rig.bones.map(b=>[b.name,b])),controls:new Map(rig.controls.map(c=>[c.name,c]))}));
 export const stormTentacleAttackTicks=(owner=1)=>Math.ceil(STORM_TENTACLE_RIGS[owner-1].attack.animation_length*20)+2;
@@ -41,25 +41,27 @@ export const stormA1BoneTransform=(name:string,pose:StormTentaclePose,variant:nu
  }
  if(reaction&&rig.reactions[reaction.kind]?.bones[name]){const clip=rig.reactions[reaction.kind],time=reaction.kind==="hurt"?Math.min(reaction.age/20,clip.animation_length):(reaction.age/20)%clip.animation_length,offset=sampleStormTrack(clip.bones[name].rotation,time,[0,0,0]),weight=0.25*clamp(reaction.age/4,0,1)*(reaction.kind==="panic"&&pose.curl>0.65?0.2:1);rotation=rotation.map((v,i)=>v+offset[i]*weight) as XYZ;}
  if(effects){
-  if(name===rig.stretchBone)scale[0]*=effects.stretch;
+  const influence=effects.influence??1;
+  if(control){rotation=rotation.map((value,axis)=>{const offset=attackAge!==undefined?(axis===1?pose.yaw*(control.attackYaw??control.yaw):axis===2?pose.pitch*(control.attackPitch??control.pitch)+(1-pose.extension)*control.contract/3:0):pose.curl*control.curl[axis]+(axis===1?pose.yaw*control.yaw:axis===2?pose.pitch*control.pitch+((1-pose.extension)/3+Math.max(0,6-pose.extension*10)/9)*control.contract:0);return value-offset*(1-influence);}) as XYZ;}
+  if(name===rig.stretchBone)scale[0]*=1+(effects.stretch-1)*influence;
   if(name===rig.midpoint)scale=scale.map(v=>v*effects.distalScale) as XYZ;
-  if(effects.sleep)rotation=rotation.map((v,i)=>{const value=rig.sleep.bones[name]?.rotation[i];if(typeof value==="number")return v+value*0.25;if(!value)return v;const match=value.match(/(-?)math\.(sin|cos)\(query\.life_time\*(\d+)\)\*(-?\d+)/);if(!match)throw new Error("Unsupported sleep expression");return v+(match[1]? -1:1)*Number(match[4])*Math[match[2] as "sin"|"cos"](effects.time*Number(match[3])*Math.PI/180)*0.25;}) as XYZ;
+  if(effects.sleep)rotation=rotation.map((v,i)=>{const value=rig.sleep.bones[name]?.rotation[i];if(typeof value==="number")return v+value*0.25*influence*(effects.sleepAmount??1);if(!value)return v;const match=value.match(/(-?)math\.(sin|cos)\(query\.life_time\*(\d+)\)\*(-?\d+)/);if(!match)throw new Error("Unsupported sleep expression");return v+(match[1]? -1:1)*Number(match[4])*Math[match[2] as "sin"|"cos"](effects.time*Number(match[3])*Math.PI/180)*0.25*influence*(effects.sleepAmount??1);}) as XYZ;
  }
  const lr=sampleStormTrack(layout.rotation,0,[0,0,0]),lp=sampleStormTrack(layout.position,0,[0,0,0]),ls=sampleStormTrack(layout.scale,0,[1,1,1]);
  return{rotation:rotation.map((v,i)=>v+lr[i]) as XYZ,position:position.map((v,i)=>v+lp[i]) as XYZ,scale:scale.map((v,i)=>v*ls[i]) as XYZ};
 };
 const poseFrames=STORM_TENTACLE_RIGS.map(()=>new Map<string,Map<string,ReturnType<typeof stormA1BoneTransform>>>());
 const poseFrame=(pose:StormTentaclePose,variant:number,phase:string,attackAge:number|undefined,phaseMix:number,reaction:StormTentacleReaction|undefined,effects:StormA1Effects|undefined,owner:number)=>{
- const high=reaction?.kind==="panic"&&pose.curl>0.65?1:0,key=`${variant}/${phase}/${attackAge}/${phaseMix}/${reaction?.kind}/${reaction?.age}/${effects?.stretch}/${effects?.distalScale}/${effects?.time}/${effects?.sleep}/${effects?.idleTime}/${effects?.idleFrom}/${effects?.idleBlend}/${high}`,frames=poseFrames[owner-1];
+ const high=reaction?.kind==="panic"&&pose.curl>0.65?1:0,key=`${variant}/${phase}/${attackAge}/${phaseMix}/${reaction?.kind}/${reaction?.age}/${effects?.stretch}/${effects?.distalScale}/${effects?.time}/${effects?.sleep}/${effects?.idleTime}/${effects?.idleFrom}/${effects?.idleBlend}/${effects?.influence}/${effects?.sleepAmount}/${high}`,frames=poseFrames[owner-1];
  let frame=frames.get(key);if(!frame){if(frames.size>=12)frames.clear();frame=new Map();frames.set(key,frame);}
  return frame;
 };
 const frameTransform=(frame:Map<string,ReturnType<typeof stormA1BoneTransform>>,name:string,pose:StormTentaclePose,variant:number,phase:string,attackAge:number|undefined,phaseMix:number,reaction:StormTentacleReaction|undefined,effects:StormA1Effects|undefined,owner:number)=>{
  const high=reaction?.kind==="panic"&&pose.curl>0.65?1:0;
  let base=frame.get(name);if(!base){base=stormA1BoneTransform(name,{yaw:0,pitch:0,curl:high,extension:1},variant,phase,attackAge,phaseMix,reaction,effects,owner);frame.set(name,base);}
- const control=rigMaps[owner-1].controls.get(name),rotation=[...base.rotation] as XYZ;
- if(control&&attackAge!==undefined){rotation[1]+=pose.yaw*(control.attackYaw??control.yaw);rotation[2]+=pose.pitch*(control.attackPitch??control.pitch)+(1-pose.extension)*control.contract/3;}
- else if(control&&(STORM_TENTACLE_RIGS[owner-1].rest[phase]??STORM_TENTACLE_RIGS[owner-1].rest.phase4)[name]){const curl=pose.curl-high;rotation[0]+=curl*control.curl[0];rotation[1]+=pose.yaw*control.yaw+curl*control.curl[1];rotation[2]+=pose.pitch*control.pitch+((1-pose.extension)/3+Math.max(0,6-pose.extension*10)/9)*control.contract+curl*control.curl[2];}
+ const control=rigMaps[owner-1].controls.get(name),rotation=[...base.rotation] as XYZ,influence=effects?.influence??1;
+ if(control&&attackAge!==undefined){rotation[1]+=pose.yaw*(control.attackYaw??control.yaw)*influence;rotation[2]+=(pose.pitch*(control.attackPitch??control.pitch)+(1-pose.extension)*control.contract/3)*influence;}
+ else if(control&&(STORM_TENTACLE_RIGS[owner-1].rest[phase]??STORM_TENTACLE_RIGS[owner-1].rest.phase4)[name]){const curl=pose.curl-high;rotation[0]+=curl*control.curl[0]*influence;rotation[1]+=(pose.yaw*control.yaw+curl*control.curl[1])*influence;rotation[2]+=(pose.pitch*control.pitch+((1-pose.extension)/3+Math.max(0,6-pose.extension*10)/9)*control.contract+curl*control.curl[2])*influence;}
  return{rotation,position:base.position,scale:base.scale};
 };
 const reflected=(v:XYZ):Vector3=>({x:v[0],y:v[1],z:-v[2]});
@@ -80,9 +82,9 @@ export const stormA1Articulation=(origin:Vector3,orientation:{x:number;y:number}
  const points=[...joints.filter((_,i)=>rig.mainChain.includes(rig.jointNames[i])),tip],cut=rig.mainChain.indexOf(rig.midpoint);
  return{joints,tip:effects?.distalScale===0?points[cut]:tip,grip:effects?.distalScale===0?points[cut]:grip,root:joints[0],points:effects?.distalScale===0?points.slice(0,cut+1):points};
 };
-export const stormA1SurfaceContact=(points:Vector3[],bounds:{center:Vector3;extent:Vector3},start=8)=>{
+export const stormA1SurfaceContact=(points:Vector3[],bounds:{center:Vector3;extent:Vector3},start=8,end=points.length-1)=>{
  let best={point:points[start]??points[0],surface:bounds.center,distance:Infinity};
- for(let i=Math.max(1,start);i<points.length;i++){
+ for(let i=Math.max(1,start);i<=Math.min(end,points.length-1);i++){
   const from=points[i-1],to=points[i],delta={x:to.x-from.x,y:to.y-from.y,z:to.z-from.z},cuts=[0,1];
   for(const axis of ["x","y","z"] as const)if(Math.abs(delta[axis])>1e-9)for(const sign of [-1,1]){const t=(bounds.center[axis]+sign*bounds.extent[axis]-from[axis])/delta[axis];if(t>0&&t<1)cuts.push(t);}
   cuts.sort((a,b)=>a-b);

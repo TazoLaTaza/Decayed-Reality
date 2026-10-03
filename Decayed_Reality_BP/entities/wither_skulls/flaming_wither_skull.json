@@ -69,11 +69,6 @@
 	"min_range_random_chance": 800
 },
 			"minecraft:conditional_bandwidth_optimization": {
-				"default_values": {
-					"max_optimized_distance": 80,
-					"max_dropped_ticks": 7,
-					"use_motion_prediction_hints": true
-				}
 			},
 			"minecraft:type_family": {
 				"family": [

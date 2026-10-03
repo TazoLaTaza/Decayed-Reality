@@ -7,79 +7,49 @@
       "bones": {
         "Tentacle6": {
           "rotation": [
-            "(109.41485 + (36.40051 - 109.41485) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(72.66449 + (28.53623 - 72.66449) * v.a1_extra) + v.a1_yaw * 0.9 + v.a1_curl * 0",
-            "(86.78854 + (57.05902 - 86.78854) * v.a1_extra) + v.a1_pitch * 0.9 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0"
-          ],
-          "position": [
-            "-105 + (-46 - -105) * v.a1_extra",
-            "-112 + (-21 - -112) * v.a1_extra",
-            "76 + (63 - 76) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0.9 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_pitch * 0.9 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part58": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(0 + (-25 - 0) * v.a1_extra) + v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0",
-            "(0 + (15 - 0) * v.a1_extra) + v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * -90 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * -90 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part59": {
           "rotation": [
-            "(-27.38733 + (0 - -27.38733) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(1.29876 + (15 - 1.29876) * v.a1_extra) + v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0",
-            "(12.41615 + (17.5 - 12.41615) * v.a1_extra) + v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * -90 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * -90 + v.a1_curl * 0) * v.a1_proc_weight"
           ],
           "scale": [
-            "v.a1_stretch",
+            "1.0 + (v.a1_stretch - 1.0) * v.a1_proc_weight",
             1,
             1
           ]
         },
         "Part60": {
           "rotation": [
-            "(0.43439 + (0 - 0.43439) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(2.462 + (20 - 2.462) * v.a1_extra) + v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0",
-            "(15.00933 + (25 - 15.00933) * v.a1_extra) + v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * -90 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * -90 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part61": {
           "rotation": [
-            "(-33.1662 + (0 - -33.1662) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(-24.8867 + (45 - -24.8867) * v.a1_extra) + v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0",
-            "(36.57205 + (17.5 - 36.57205) * v.a1_extra) + v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * -90 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * -90 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part62": {
           "rotation": [
-            "(-13.05746 + (0 - -13.05746) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(-12.98009 + (25 - -12.98009) * v.a1_extra) + v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0",
-            "(20.66531 + (-20 - 20.66531) * v.a1_extra) + v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 90 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 90 + v.a1_curl * 0) * v.a1_proc_weight"
           ],
           "scale": [
             "v.a1_distal",
@@ -89,110 +59,65 @@
         },
         "Part63": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(0 + (40 - 0) * v.a1_extra) + v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0",
-            "(0 + (-25 - 0) * v.a1_extra) + v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 90 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0.014285714285714287 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 90 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part64": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(-5 + (30 - -5) * v.a1_extra) + v.a1_yaw * 0.014285714285714287 + v.a1_curl * 27.5",
-            "(0 + (-42.5 - 0) * v.a1_extra) + v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 90 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0.014285714285714287 + v.a1_curl * 27.5) * v.a1_proc_weight",
+            "(v.a1_pitch * 0.014285714285714287 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 90 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part65": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(2.5 + (0 - 2.5) * v.a1_extra) + v.a1_yaw * 0 + v.a1_curl * 35",
-            "(0 + (-42.5 - 0) * v.a1_extra) + v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 90 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0 + v.a1_curl * 35) * v.a1_proc_weight",
+            "(v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 90 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part66": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(0 + (0 - 0) * v.a1_extra) + v.a1_yaw * 0 + v.a1_curl * 7.5",
-            "(0 + (0 - 0) * v.a1_extra) + v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0 + v.a1_curl * 7.5) * v.a1_proc_weight",
+            "(v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part67": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(2.5 + (0 - 2.5) * v.a1_extra) + v.a1_yaw * 0 + v.a1_curl * 40",
-            "(0 + (-25 - 0) * v.a1_extra) + v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0 + v.a1_curl * 40) * v.a1_proc_weight",
+            "(v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part68": {
           "rotation": [
-            "(-20 + (0 - -20) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(27.5 + (0 - 27.5) * v.a1_extra) + v.a1_yaw * 0 + v.a1_curl * 40",
-            "(0 + (-30 - 0) * v.a1_extra) + v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0 + v.a1_curl * 40) * v.a1_proc_weight",
+            "(v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part69": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(37.5 + (0 - 37.5) * v.a1_extra) + v.a1_yaw * 0 + v.a1_curl * 122.5",
-            "(0 + (-32.5 - 0) * v.a1_extra) + v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0 + v.a1_curl * 122.5) * v.a1_proc_weight",
+            "(v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part70": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(22.5 + (0 - 22.5) * v.a1_extra) + v.a1_yaw * 0 + v.a1_curl * 52.5",
-            "(0 + (-35 - 0) * v.a1_extra) + v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0 + v.a1_curl * 52.5) * v.a1_proc_weight",
+            "(v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         },
         "Part71": {
           "rotation": [
-            "(0 + (0 - 0) * v.a1_extra) + 0.0 + v.a1_curl * 0",
-            "(10 + (0 - 10) * v.a1_extra) + v.a1_yaw * 0 + v.a1_curl * 0",
-            "(0 + (-42.5 - 0) * v.a1_extra) + v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0"
-          ],
-          "position": [
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra",
-            "0 + (0 - 0) * v.a1_extra"
+            "(0.0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_yaw * 0 + v.a1_curl * 0) * v.a1_proc_weight",
+            "(v.a1_pitch * 0 + ((1.0 - v.a1_extension) / 3.0 + math.max(0.0, 6.0 - v.a1_extension * 10.0) / 9.0) * 0 + v.a1_curl * 0) * v.a1_proc_weight"
           ]
         }
       }
@@ -204,69 +129,69 @@
         "Tentacle6": {
           "rotation": [
             0,
-            "v.a1_yaw * 0.7",
-            "v.a1_pitch * 0.7 + (1.0 - v.a1_extension) * 0"
+            "v.a1_yaw * 0.7 * v.a1_proc_weight",
+            "(v.a1_pitch * 0.7 + (1.0 - v.a1_extension) * 0) * v.a1_proc_weight"
           ]
         },
         "Part58": {
           "rotation": [
             0,
-            "v.a1_yaw * 0.04285714285714286",
-            "v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * -30"
+            "v.a1_yaw * 0.04285714285714286 * v.a1_proc_weight",
+            "(v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * -30) * v.a1_proc_weight"
           ]
         },
         "Part59": {
           "scale": [
-            "v.a1_stretch",
+            "1.0 + (v.a1_stretch - 1.0) * v.a1_proc_weight",
             1,
             1
           ],
           "rotation": [
             0,
-            "v.a1_yaw * 0.04285714285714286",
-            "v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * -30"
+            "v.a1_yaw * 0.04285714285714286 * v.a1_proc_weight",
+            "(v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * -30) * v.a1_proc_weight"
           ]
         },
         "Part60": {
           "rotation": [
             0,
-            "v.a1_yaw * 0.04285714285714286",
-            "v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * -30"
+            "v.a1_yaw * 0.04285714285714286 * v.a1_proc_weight",
+            "(v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * -30) * v.a1_proc_weight"
           ]
         },
         "Part61": {
           "rotation": [
             0,
-            "v.a1_yaw * 0.04285714285714286",
-            "v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * -30"
+            "v.a1_yaw * 0.04285714285714286 * v.a1_proc_weight",
+            "(v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * -30) * v.a1_proc_weight"
           ]
         },
         "Part62": {
           "rotation": [
             0,
-            "v.a1_yaw * 0.04285714285714286",
-            "v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * 30"
+            "v.a1_yaw * 0.04285714285714286 * v.a1_proc_weight",
+            "(v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * 30) * v.a1_proc_weight"
           ]
         },
         "Part63": {
           "rotation": [
             0,
-            "v.a1_yaw * 0.04285714285714286",
-            "v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * 30"
+            "v.a1_yaw * 0.04285714285714286 * v.a1_proc_weight",
+            "(v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * 30) * v.a1_proc_weight"
           ]
         },
         "Part64": {
           "rotation": [
             0,
-            "v.a1_yaw * 0.04285714285714286",
-            "v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * 30"
+            "v.a1_yaw * 0.04285714285714286 * v.a1_proc_weight",
+            "(v.a1_pitch * 0.04285714285714286 + (1.0 - v.a1_extension) * 30) * v.a1_proc_weight"
           ]
         },
         "Part65": {
           "rotation": [
             0,
-            "v.a1_yaw * 0",
-            "v.a1_pitch * 0 + (1.0 - v.a1_extension) * 30"
+            "v.a1_yaw * 0 * v.a1_proc_weight",
+            "(v.a1_pitch * 0 + (1.0 - v.a1_extension) * 30) * v.a1_proc_weight"
           ]
         }
       }
