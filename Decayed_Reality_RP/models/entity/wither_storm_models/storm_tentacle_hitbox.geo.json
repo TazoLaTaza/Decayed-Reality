@@ -6,11 +6,11 @@
         "identifier": "geometry.storm_tentacle_hitbox",
         "texture_width": 16,
         "texture_height": 16,
-        "visible_bounds_width": 4,
-        "visible_bounds_height": 4,
+        "visible_bounds_width": 8,
+        "visible_bounds_height": 6,
         "visible_bounds_offset": [
           0,
-          1.5,
+          1.875,
           0
         ]
       },
@@ -25,14 +25,14 @@
           "cubes": [
             {
               "origin": [
-                -24,
+                -50,
                 0,
-                -24
+                -50
               ],
               "size": [
-                48,
-                48,
-                48
+                100,
+                60,
+                100
               ],
               "uv": [
                 0,

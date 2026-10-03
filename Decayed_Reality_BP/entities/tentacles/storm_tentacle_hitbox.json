@@ -30,8 +30,8 @@
         "has_collision": false
       },
       "minecraft:collision_box": {
-        "width": 5,
-        "height": 3
+        "width": 6.25,
+        "height": 3.75
       },
       "minecraft:pushable": {
         "is_pushable": false,
