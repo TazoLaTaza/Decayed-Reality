@@ -1,0 +1,509 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wither_storm.tentacles.destroyer_a1.phase_4_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "scale": 1.1
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_4_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "scale": 1.1
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_4_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "position": [
+            0,
+            -77,
+            48
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_4_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "position": [
+            0,
+            -77,
+            -39
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_4_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "rotation": [
+            0,
+            0,
+            45
+          ],
+          "position": [
+            -116,
+            -76,
+            20
+          ],
+          "scale": 1.2
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_4_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "scale": 1.2
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_4_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "rotation": [
+            183.0544,
+            44.5476,
+            -14.2032
+          ],
+          "position": [
+            11,
+            -170,
+            51
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_4_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "position": [
+            0,
+            -113,
+            -39
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_4_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "rotation": [
+            -31.86004,
+            12.49553,
+            20.98266
+          ],
+          "position": [
+            -78,
+            -40,
+            13
+          ],
+          "scale": [
+            1.8,
+            1.2,
+            1.2
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_4_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "rotation": [
+            297.0712,
+            16.9254,
+            13.282
+          ],
+          "position": [
+            0,
+            49,
+            25
+          ],
+          "scale": [
+            1.5,
+            1.2,
+            1.2
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_4_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "rotation": [
+            215.8856,
+            76.4953,
+            -62.4243
+          ],
+          "position": [
+            11,
+            -238,
+            -23
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_4_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "rotation": [
+            271.1832,
+            29.6877,
+            -160.1714
+          ],
+          "position": [
+            56,
+            -263,
+            62
+          ],
+          "scale": [
+            1,
+            1,
+            1.3
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a5.phase_4_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle5": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_4_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "rotation": [
+            -29.84644,
+            29.91743,
+            23.59066
+          ],
+          "position": [
+            -78,
+            -40,
+            13
+          ],
+          "scale": [
+            2,
+            1.4,
+            1.4
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_4_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "rotation": [
+            299.2855,
+            23.916,
+            16.7882
+          ],
+          "position": [
+            0,
+            49,
+            25
+          ],
+          "scale": [
+            2,
+            1.4,
+            1.4
+          ]
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_4_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_4_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "rotation": [
+            -16.55065,
+            25.81837,
+            -160.8478
+          ],
+          "position": [
+            114,
+            -202,
+            31
+          ],
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a5.phase_4_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle5": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_5_0": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_5_0": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_5_0": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_5_0": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a5.phase_5_0": {
+      "loop": true,
+      "bones": {
+        "Tentacle5": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_5_1": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_5_1": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_5_1": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_5_1": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a5.phase_5_1": {
+      "loop": true,
+      "bones": {
+        "Tentacle5": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_5_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_5_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_5_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_5_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a5.phase_5_2": {
+      "loop": true,
+      "bones": {
+        "Tentacle5": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_5_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_5_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_5_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_5_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a5.phase_5_3": {
+      "loop": true,
+      "bones": {
+        "Tentacle5": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_5_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_5_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_5_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_5_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a5.phase_5_4": {
+      "loop": true,
+      "bones": {
+        "Tentacle5": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.phase_5_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle6": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.phase_5_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle1": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a3.phase_5_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle3": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a4.phase_5_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle4": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a5.phase_5_5": {
+      "loop": true,
+      "bones": {
+        "Tentacle5": {
+          "scale": 0
+        }
+      }
+    }
+  }
+}

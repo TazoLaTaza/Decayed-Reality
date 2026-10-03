@@ -3422,7 +3422,8 @@
               "destination": "Part71",
               "hash": "b40e50e1a724d8908517b23fc42d19c5504fd6aeeba0bb0ebef5abce87058fdc"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/birth/birth.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -3485,7 +3486,8 @@
               "destination": "Part15",
               "hash": "e5f5fe8a8228824eb06c95c9824f67072aba33c1e6f0ad62661449c10f19ffab"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/birth/birth.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -3548,7 +3550,8 @@
               "destination": "Part27",
               "hash": "4dc8b00b4d9551bab9098e4ad54c78149c912ab898acf1f8ef3785da84cc4893"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/birth/birth.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -3611,7 +3614,8 @@
               "destination": "Part43",
               "hash": "ee9fb3be0a68e3a76b8ac8f6bd38440b8bc4c1a16c586cfedda7f455bd929e5f"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/birth/birth.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -3674,7 +3678,8 @@
               "destination": "Part53",
               "hash": "60832e93a7730066c05f1def51358ce98755d994602ffba0510559cd8a151668"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/birth/birth.animation.json"
         }
       ],
       "sourceKeys": [
@@ -3846,7 +3851,8 @@
               "destination": "Part71",
               "hash": "8c283000392ca30c3d717d77b03bcdc9549366391927385a1da08857220ab7aa"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -3909,7 +3915,8 @@
               "destination": "Part15",
               "hash": "3749d26e42e73f382c8ea53d888a1cd23a774f37c6f98043d135c2cbc4c0a049"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -3972,7 +3979,8 @@
               "destination": "Part27",
               "hash": "e091aa1e0b758c2d0d96bc8def3f7f9c935762e3c8a9fd34c80180a20f345620"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -4035,7 +4043,8 @@
               "destination": "Part43",
               "hash": "c2557d912775610a000df47da0a8ac02d708023ffc9f8840d7e563a0245a4a75"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -4098,7 +4107,8 @@
               "destination": "Part53",
               "hash": "b68781db8bd8a58bd39db994d0ec154daa6fbf303db4b852d9f471203a3356f9"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -4337,7 +4347,8 @@
               "destination": "Part71",
               "hash": "36f6aeaf1b9dfde23bc02991fec83f9e9a71c2e56b12292a746703b9ac2fec68"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -4400,7 +4411,8 @@
               "destination": "Part15",
               "hash": "a9f35eb650da523a96c7a8a0752c3116b47065d39a7028982f047a816f0edd15"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -4459,7 +4471,8 @@
               "destination": "Part27",
               "hash": "1cb168b0631f43e7fd32a1e26e6009b56e34cbbb0d2092345a3101f1db170379"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -4518,7 +4531,8 @@
               "destination": "Part43",
               "hash": "192708156d8cfb6ed770476af96e62b4ce8bbaaa9423c83dd4643321229c5dd9"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -4581,7 +4595,8 @@
               "destination": "Part53",
               "hash": "91837227d371f3df23e5b7d20866720d88b2383518ee566773193aa7f0cd6873"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/idle/idle.animation.json"
         },
         {
           "owner": "lower_1",
@@ -4652,7 +4667,8 @@
               "destination": "part_01_15",
               "hash": "d3550bfdacefe292c8c54f6a1f8b7eadd7ebc18e0bb3a48075da5d3f83c16b9b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_2",
@@ -4719,7 +4735,8 @@
               "destination": "part_01_31",
               "hash": "bca3edef82db642dc9f735d622f3b2c5161ced9777869eed38b06c88bc3ff8b1"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_3",
@@ -4782,7 +4799,8 @@
               "destination": "part_01_43",
               "hash": "57515611efa82bf3f6978b0e396da7ab7ef1196e0f4c8027f05e2a6a833feb88"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_4",
@@ -4845,7 +4863,8 @@
               "destination": "part_01_57",
               "hash": "0caca910eecb5bf92dd0346725e2f681f818779bacbd8604b8ee2dac547e9257"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_5",
@@ -4908,7 +4927,8 @@
               "destination": "part_01_70",
               "hash": "93626c53c8c16bd9129a11101dd103a762aee9fb2653bb57e9496e79c874ca5a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_6",
@@ -4971,7 +4991,8 @@
               "destination": "part_01_88",
               "hash": "0caca910eecb5bf92dd0346725e2f681f818779bacbd8604b8ee2dac547e9257"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -5034,7 +5055,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "d3550bfdacefe292c8c54f6a1f8b7eadd7ebc18e0bb3a48075da5d3f83c16b9b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -5101,7 +5123,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "6fb3ceeda25bcec201380894d72dd7e16e1b34e3c749ec0d5096f69b6b8d6b8e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -5164,7 +5187,8 @@
               "destination": "procedural_left_7__part_01_31",
               "hash": "bca3edef82db642dc9f735d622f3b2c5161ced9777869eed38b06c88bc3ff8b1"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -5227,7 +5251,8 @@
               "destination": "procedural_left_8__part_02_9",
               "hash": "8c5d763d2670bcd256f88e1be3693630320a0090eee394881f9a42934827656b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -5290,7 +5315,8 @@
               "destination": "procedural_right_3__part_02_11",
               "hash": "7673531a3eb6d299b5a633def94b2795df02e351ca4d3c1090f88e4ca0f922cc"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -5357,7 +5383,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "0caca910eecb5bf92dd0346725e2f681f818779bacbd8604b8ee2dac547e9257"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -5671,7 +5698,8 @@
               "destination": "Big_Right15",
               "hash": "2d020868c3b34bfeeef4c4c2bbe0d40d3690ff0c98fa9227f4fae648ce53ed39"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "large_left",
@@ -5746,7 +5774,8 @@
               "destination": "StageC_tentaclesLeft",
               "hash": "061b20aaf4a0bf249ff333d16ef4125e1d9125480e680edb67c6498494dd2835"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_1",
@@ -5817,7 +5846,8 @@
               "destination": "part_01_15",
               "hash": "458124e317f47c5342794932a11e6bae97951c0fb7b426f72e272a8b177d51e2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_2",
@@ -5888,7 +5918,8 @@
               "destination": "part_01_31",
               "hash": "935f2dbeaea6bfda068437d2a24deecf970d312788ef0ca2934c8513a74469e7"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_3",
@@ -5951,7 +5982,8 @@
               "destination": "part_01_43",
               "hash": "b9b7245f594e4534577d967f63b8c70ad2b935b0e0365b705bf69593269a2c9b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_4",
@@ -6014,7 +6046,8 @@
               "destination": "part_01_57",
               "hash": "f96305147b9e23e01b193862f6163ad6fc26ffb62c4113e48b97eef04e1eb3cd"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_5",
@@ -6077,7 +6110,8 @@
               "destination": "part_02_13",
               "hash": "010f39c6f06ed7131353c9b72747d4e8379193f2115f71c24c6e71a0da4bc9db"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_6",
@@ -6140,7 +6174,8 @@
               "destination": "part_01_88",
               "hash": "f96305147b9e23e01b193862f6163ad6fc26ffb62c4113e48b97eef04e1eb3cd"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -6207,7 +6242,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "458124e317f47c5342794932a11e6bae97951c0fb7b426f72e272a8b177d51e2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -6274,7 +6310,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "e56faacc35b97fdd72ca78e89e57d7dcedd27db8e69162fc074997b72f37c10f"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -6337,7 +6374,8 @@
               "destination": "procedural_left_7__part_01_31",
               "hash": "935f2dbeaea6bfda068437d2a24deecf970d312788ef0ca2934c8513a74469e7"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -6400,7 +6438,8 @@
               "destination": "procedural_left_8__part_02_9",
               "hash": "010f39c6f06ed7131353c9b72747d4e8379193f2115f71c24c6e71a0da4bc9db"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -6463,7 +6502,8 @@
               "destination": "procedural_right_3__part_02_11",
               "hash": "0033bf5dd5c94e4d3aae9cc09af44064ea4837af7c657dd85b77419baa440f05"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -6530,7 +6570,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "f96305147b9e23e01b193862f6163ad6fc26ffb62c4113e48b97eef04e1eb3cd"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -6740,7 +6781,8 @@
               "destination": "Big_Right15",
               "hash": "892ee415348c079e56577a686d912f9322799c128e4af1eefc59593e1690b7cc"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "large_left",
@@ -6811,7 +6853,8 @@
               "destination": "Big_Left15",
               "hash": "70e3d364ddff44599a5061bba98ec4526ceb0f411bb6045d3d5ce7a3301e4881"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_1",
@@ -6878,7 +6921,8 @@
               "destination": "part_01_15",
               "hash": "c5e755d02c801d10fee0ae4434fc6799050004a617f61645a519dcd1e33e6d8c"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_2",
@@ -6949,7 +6993,8 @@
               "destination": "part_01_32",
               "hash": "ba3fec24c1a0dab5becc64db99931f98f356114973a378ad026e7c8eb4ab99ce"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_3",
@@ -7024,7 +7069,8 @@
               "destination": "part_01_44",
               "hash": "3eb1f5b5be383fb88f97da2d680cc6dcacd643eddcfb26ef9d6c98cb80f1d614"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_4",
@@ -7099,7 +7145,8 @@
               "destination": "part_01_58",
               "hash": "d3b13eacf241282fbcad39a3b3b33a3255faab097db2f0aad6402bfa3f87ab6a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_5",
@@ -7166,7 +7213,8 @@
               "destination": "part_01_71",
               "hash": "f68d80c63c42e75b6e0f3abd423eed6836536a83036249e24811c0894b8d9857"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_6",
@@ -7241,7 +7289,8 @@
               "destination": "part_01_88",
               "hash": "e3ce4a1a018172d527ced30af4f5a87bb7ed5ae9999df3ba802e0da40e993b44"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_1",
@@ -7260,7 +7309,8 @@
               "destination": "procedural_left_1__part_01_74",
               "hash": "87ca2fa86f98c0b475098e52477454cb3a2e1bd2395f67fb088438babc41eda0"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -7331,7 +7381,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "c5e755d02c801d10fee0ae4434fc6799050004a617f61645a519dcd1e33e6d8c"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -7402,7 +7453,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "26960ad96e5ed93d8a4efab1c3dfefddb6b76082704227f977631b0710b3f18e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -7473,7 +7525,8 @@
               "destination": "procedural_left_7__part_01_32",
               "hash": "ba3fec24c1a0dab5becc64db99931f98f356114973a378ad026e7c8eb4ab99ce"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -7540,7 +7593,8 @@
               "destination": "procedural_left_8__part_01_44",
               "hash": "3eb1f5b5be383fb88f97da2d680cc6dcacd643eddcfb26ef9d6c98cb80f1d614"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -7603,7 +7657,8 @@
               "destination": "procedural_right_3__part_01_71",
               "hash": "f68d80c63c42e75b6e0f3abd423eed6836536a83036249e24811c0894b8d9857"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -7666,7 +7721,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "e3ce4a1a018172d527ced30af4f5a87bb7ed5ae9999df3ba802e0da40e993b44"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -7961,7 +8017,8 @@
               "destination": "Big_Right14",
               "hash": "7ded1e5df66746158fd85396ceae787e004c3a1236c36a52735c8b1eb452ea70"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "large_left",
@@ -8032,7 +8089,8 @@
               "destination": "Devour_Big_tentaclesLeft",
               "hash": "4c6a69c70f23665f41fcc781954b2087b26aa9d277c6f5a9478646de8afdebf6"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_1",
@@ -8099,7 +8157,8 @@
               "destination": "part_01_15",
               "hash": "d6217ce67ed6ff4ad63c2ee9b1b1f1fdec6c3aed82491bf830b8a663ccc2c30b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_2",
@@ -8166,7 +8225,8 @@
               "destination": "part_01_31",
               "hash": "87041fcba09becfd945b9d809a9e30c7f2dbc001e2e04dd8883ec563e54071a8"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_3",
@@ -8229,7 +8289,8 @@
               "destination": "part_01_43",
               "hash": "e41fcc20f8646a2fc2c5a1cdc983c9ef6afc403f53aa58d38a2c975dec300fa1"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_4",
@@ -8292,7 +8353,8 @@
               "destination": "part_01_57",
               "hash": "3f0b9691a0db286495e667158267c4216c6df3f9c665db681e365b81aa61a0ea"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_5",
@@ -8355,7 +8417,8 @@
               "destination": "part_02_13",
               "hash": "90d0c0887e672fd30b0405d65153973ad5fea33cbd93c3c225f34d234a4b1adf"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_6",
@@ -8418,7 +8481,8 @@
               "destination": "part_01_88",
               "hash": "3f0b9691a0db286495e667158267c4216c6df3f9c665db681e365b81aa61a0ea"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -8481,7 +8545,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "d6217ce67ed6ff4ad63c2ee9b1b1f1fdec6c3aed82491bf830b8a663ccc2c30b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -8548,7 +8613,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "ababcff8430c4c3f4aab9e5f3540896462c47ecc3122e3dfd3781fa026ab1f70"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -8611,7 +8677,8 @@
               "destination": "procedural_left_7__part_01_31",
               "hash": "87041fcba09becfd945b9d809a9e30c7f2dbc001e2e04dd8883ec563e54071a8"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -8674,7 +8741,8 @@
               "destination": "procedural_left_8__part_02_9",
               "hash": "90d0c0887e672fd30b0405d65153973ad5fea33cbd93c3c225f34d234a4b1adf"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -8733,7 +8801,8 @@
               "destination": "procedural_right_3__part_02_11",
               "hash": "e423cbe8d95886d76efcc596b2745e832d8fc126de516de839212281214ed55c"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -8800,7 +8869,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "3f0b9691a0db286495e667158267c4216c6df3f9c665db681e365b81aa61a0ea"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -9010,7 +9080,8 @@
               "destination": "StageC_tentaclesRight",
               "hash": "4d9c4964311b1d1b1593c6b031770e9cc40470cfbd50e6c2834db50b1d50977a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "large_left",
@@ -9081,7 +9152,8 @@
               "destination": "StageC_tentaclesLeft",
               "hash": "2c3e951b7d526642da9d5656b3fc9d67947b1df8dbb2baf34c39a9250ebcc81b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_1",
@@ -9152,7 +9224,8 @@
               "destination": "part_01_15",
               "hash": "3c36f91a7ef9d387d99343748bbe46ae23b1cde04fd85e58f8caeebefcbe5efa"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_2",
@@ -9223,7 +9296,8 @@
               "destination": "part_01_31",
               "hash": "5a145e43c4274b3a10669a7215d5fd7954226be1e30243f05948a7a99f5afc1e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_3",
@@ -9286,7 +9360,8 @@
               "destination": "part_01_43",
               "hash": "dc058b8e1edda1d129244ca3dcc06c648a86402de06ae3b4fef11c36152ed52b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_4",
@@ -9349,7 +9424,8 @@
               "destination": "part_01_57",
               "hash": "c19bcdf8c04797d5dd7b61901f625221562ed3b014d1e3c0ad88427a59702250"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_5",
@@ -9412,7 +9488,8 @@
               "destination": "part_02_13",
               "hash": "6989aa4604d9b5416881f4719bbd4e68962e3898005f749da09235c5a2fd38fe"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_6",
@@ -9475,7 +9552,8 @@
               "destination": "part_01_88",
               "hash": "c19bcdf8c04797d5dd7b61901f625221562ed3b014d1e3c0ad88427a59702250"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -9542,7 +9620,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "3c36f91a7ef9d387d99343748bbe46ae23b1cde04fd85e58f8caeebefcbe5efa"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -9609,7 +9688,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "60e23443c501e3310497b27fcc8c9959d22a8095ef2ac4872b8526493a78683e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -9672,7 +9752,8 @@
               "destination": "procedural_left_7__part_01_31",
               "hash": "5a145e43c4274b3a10669a7215d5fd7954226be1e30243f05948a7a99f5afc1e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -9735,7 +9816,8 @@
               "destination": "procedural_left_8__part_02_9",
               "hash": "6989aa4604d9b5416881f4719bbd4e68962e3898005f749da09235c5a2fd38fe"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -9798,7 +9880,8 @@
               "destination": "procedural_right_3__part_02_11",
               "hash": "16d8efde76c882f19279ba99e1ccda7bedf0bed3499389eec91d16c52ca0fff0"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -9865,7 +9948,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "c19bcdf8c04797d5dd7b61901f625221562ed3b014d1e3c0ad88427a59702250"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -10061,7 +10145,8 @@
               "destination": "Big_Right15",
               "hash": "0194a4901886b20be5c3db2617d4f8c3c72dd3e90468f3a40b4740d595d8be4e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "large_left",
@@ -10132,7 +10217,8 @@
               "destination": "Big_Left15",
               "hash": "52fb9bace7935e51918ffe0dc537220726f3e7b698a305c26d7e79826f214a34"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "lower_1",
@@ -10199,7 +10285,8 @@
               "destination": "part_01_15",
               "hash": "21edb1b1e956299d3a41a0a639e8a12917836b345e59ea7ee91015e283e1d590"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "lower_2",
@@ -10266,7 +10353,8 @@
               "destination": "part_01_32",
               "hash": "492ec9d830fd0aa95b925e2fd0ccaeae17b5d35634c294fa4b7d8887320104aa"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "lower_3",
@@ -10341,7 +10429,8 @@
               "destination": "part_01_44",
               "hash": "8fc07081fc901edf63bdf9f430b2303dbe88b699fa62e455ce9cf540e30a9c73"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "lower_4",
@@ -10412,7 +10501,8 @@
               "destination": "part_01_58",
               "hash": "88fceac375a57ee99090c03684b056cdf4b04c8361d6d8da216eab15b10b7fda"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "lower_5",
@@ -10479,7 +10569,8 @@
               "destination": "part_02_13",
               "hash": "f559410ec848ac48c0747185b59a023e202920625e4c3a9d0d50fe4f4ea51cb6"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "lower_6",
@@ -10542,7 +10633,8 @@
               "destination": "part_01_88",
               "hash": "2e95b93d67ac7050425aaca28550deb29351d7f669cf39b6921b8b37918dfa89"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -10609,7 +10701,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "21edb1b1e956299d3a41a0a639e8a12917836b345e59ea7ee91015e283e1d590"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -10680,7 +10773,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "f613c0c9a76487c3e87172c9f6b903bae999019f7ec08aad58b60d501d6813a3"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -10747,7 +10841,8 @@
               "destination": "procedural_left_7__part_01_32",
               "hash": "492ec9d830fd0aa95b925e2fd0ccaeae17b5d35634c294fa4b7d8887320104aa"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -10814,7 +10909,8 @@
               "destination": "procedural_left_8__part_02_9",
               "hash": "f559410ec848ac48c0747185b59a023e202920625e4c3a9d0d50fe4f4ea51cb6"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -10881,7 +10977,8 @@
               "destination": "procedural_right_3__part_02_11",
               "hash": "de312020701a6eae4042ce377e2a0ec640ccf0145f5d7428389ff56689590014"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -10948,7 +11045,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "2e95b93d67ac7050425aaca28550deb29351d7f669cf39b6921b8b37918dfa89"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/devour/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -11178,7 +11276,8 @@
               "destination": "Big_Right15",
               "hash": "f267fc32c3a294c286a138850632f69dac2c8a92541f246add7a78e69d1cb774"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "large_left",
@@ -11245,7 +11344,8 @@
               "destination": "Big_Left15",
               "hash": "3cae4a16fd97503a650be9e08b39f854d89215d9caec93dc26573c63acdfa58a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_1",
@@ -11316,7 +11416,8 @@
               "destination": "part_01_15",
               "hash": "540e231210379cd4cc4751169ca9c2754fe24a052d25d86f904aece063527dfa"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_2",
@@ -11387,7 +11488,8 @@
               "destination": "part_01_32",
               "hash": "f73ef0ce7742f5c7ff86c7a4b27a83bfd14e9a1adc33282a1f25a3b34c1d5928"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_3",
@@ -11462,7 +11564,8 @@
               "destination": "part_01_44",
               "hash": "e062c9d44970130a3d3d6c83971bb9867563b2c775014df11d6b45ca126214e9"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_4",
@@ -11537,7 +11640,8 @@
               "destination": "part_01_58",
               "hash": "84a78183f12c98b84ac3c646a12d8d4658dccca1ea69bb40985b4002400d1f33"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_5",
@@ -11608,7 +11712,8 @@
               "destination": "part_02_13",
               "hash": "d4ea9d7af0339b65c06939e23ca66f8097e0f4ab2e628575e061c8d55f72a9e4"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_6",
@@ -11675,7 +11780,8 @@
               "destination": "part_01_88",
               "hash": "040ca4dd7f338275c2c6d74969bd9a6ba0b08209d587ee92ae962a5c0a589327"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -11746,7 +11852,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "540e231210379cd4cc4751169ca9c2754fe24a052d25d86f904aece063527dfa"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -11817,7 +11924,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "40c7719e1b3c5d5ad989bf3d984fc2ee5440544214e08781220aa09fa38542ce"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -11884,7 +11992,8 @@
               "destination": "procedural_left_7__part_01_32",
               "hash": "f73ef0ce7742f5c7ff86c7a4b27a83bfd14e9a1adc33282a1f25a3b34c1d5928"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -11955,7 +12064,8 @@
               "destination": "procedural_left_8__part_02_9",
               "hash": "b12596228eb276ee766b9432878a1cf23e0da8381356e1c0d0e58d589969f4fe"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -12026,7 +12136,8 @@
               "destination": "procedural_right_3__part_02_11",
               "hash": "c283b4177823e6eb0eaf1c5eddbefb5902b7742516ad3b47dac55b7982df8674"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -12097,7 +12208,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "040ca4dd7f338275c2c6d74969bd9a6ba0b08209d587ee92ae962a5c0a589327"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -12318,7 +12430,8 @@
               "destination": "Big_Right15",
               "hash": "892ee415348c079e56577a686d912f9322799c128e4af1eefc59593e1690b7cc"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "large_left",
@@ -12385,7 +12498,8 @@
               "destination": "Big_Left15",
               "hash": "70d36455a685c38c5ae951ab7c0411fc81ae3cb493b66fd873a8a8eb6434236a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_1",
@@ -12452,7 +12566,8 @@
               "destination": "Tentacle_1",
               "hash": "ade361f9b52e7588a7105d1d55d56ffa8dddfec41143ed0382e715c9eec00cbf"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_2",
@@ -12523,7 +12638,8 @@
               "destination": "part_01_29",
               "hash": "26960ad96e5ed93d8a4efab1c3dfefddb6b76082704227f977631b0710b3f18e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_3",
@@ -12598,7 +12714,8 @@
               "destination": "part_01_43",
               "hash": "47f5ba94aee13a19bdabcc17aa253b13adedfd7cfb58fc64b420510d14edf611"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_4",
@@ -12673,7 +12790,8 @@
               "destination": "part_01_57",
               "hash": "5e02bb51d520dcc3382a4a9e5a3501debd70d6f29958bd48bf37f7d2ad3a556c"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_5",
@@ -12740,7 +12858,8 @@
               "destination": "part_01_71",
               "hash": "f68d80c63c42e75b6e0f3abd423eed6836536a83036249e24811c0894b8d9857"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_6",
@@ -12815,7 +12934,8 @@
               "destination": "part_01_88",
               "hash": "e3ce4a1a018172d527ced30af4f5a87bb7ed5ae9999df3ba802e0da40e993b44"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_1",
@@ -12886,7 +13006,8 @@
               "destination": "procedural_left_1__part_01_99",
               "hash": "f5dd48b500861e8e945793772f512091151a651a225e8b0d8b4a23be2e2f9bca"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_2",
@@ -12949,7 +13070,8 @@
               "destination": "procedural_left_2__part_01_112",
               "hash": "d6cb72d37c2c775681daead777b41e24e4080e7521c7ba554347434d48489f99"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_3",
@@ -13008,7 +13130,8 @@
               "destination": "procedural_left_3__part_01_140",
               "hash": "cc72f1a2937b10df24377bf687ec58b54e3bdd9dae5bcece97ea0c9038e1ac61"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_4",
@@ -13071,7 +13194,8 @@
               "destination": "procedural_left_4__part_01_154",
               "hash": "275f963863e9411a854bd03221ce54f1de0ce6dbbe77bb2a32da193aa8fb0a50"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -13142,7 +13266,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "c5e755d02c801d10fee0ae4434fc6799050004a617f61645a519dcd1e33e6d8c"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -13213,7 +13338,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "26960ad96e5ed93d8a4efab1c3dfefddb6b76082704227f977631b0710b3f18e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -13284,7 +13410,8 @@
               "destination": "procedural_left_7__part_01_43",
               "hash": "47f5ba94aee13a19bdabcc17aa253b13adedfd7cfb58fc64b420510d14edf611"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -13351,7 +13478,8 @@
               "destination": "procedural_left_8__part_02_8",
               "hash": "5f44e80ba0169167e75b38f4dbf395a5ea2a239f3cec732407dd8da0206ec25a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_2",
@@ -13410,7 +13538,8 @@
               "destination": "procedural_right_2__part_01_126",
               "hash": "dc06cdc12eb1e95e487761e710a54fef98baeb12ce37536d94f93797e7524cb6"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -13473,7 +13602,8 @@
               "destination": "procedural_right_3__part_01_71",
               "hash": "f68d80c63c42e75b6e0f3abd423eed6836536a83036249e24811c0894b8d9857"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -13536,7 +13666,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "e3ce4a1a018172d527ced30af4f5a87bb7ed5ae9999df3ba802e0da40e993b44"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_5",
@@ -13603,7 +13734,8 @@
               "destination": "procedural_right_5__part_01_168",
               "hash": "3d934fcf389c3faab82a52d29181f4d95c2efd5b8982de6b49053570e81cf034"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_6",
@@ -13662,7 +13794,8 @@
               "destination": "procedural_right_6__part_01_182",
               "hash": "dc06cdc12eb1e95e487761e710a54fef98baeb12ce37536d94f93797e7524cb6"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_7",
@@ -13721,7 +13854,8 @@
               "destination": "procedural_right_7__part_01_196",
               "hash": "dc06cdc12eb1e95e487761e710a54fef98baeb12ce37536d94f93797e7524cb6"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_8",
@@ -13780,7 +13914,8 @@
               "destination": "procedural_right_8__part_01_210",
               "hash": "dc06cdc12eb1e95e487761e710a54fef98baeb12ce37536d94f93797e7524cb6"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         }
       ],
       "sourceKeys": [
@@ -14128,7 +14263,8 @@
               "destination": "StageC_tentaclesRight",
               "hash": "48894ae8320790bdd8fcb581a77faa549573e2c87a4569d9b2be079313007cbb"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "large_left",
@@ -14195,7 +14331,8 @@
               "destination": "Big_Left15",
               "hash": "13d87be60b26f0657ae2d15b78af626ce2b73dc70f429ab4947f1d9f1f65469b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_1",
@@ -14262,7 +14399,8 @@
               "destination": "Tentacle_1",
               "hash": "ade361f9b52e7588a7105d1d55d56ffa8dddfec41143ed0382e715c9eec00cbf"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_2",
@@ -14333,7 +14471,8 @@
               "destination": "part_01_29",
               "hash": "26960ad96e5ed93d8a4efab1c3dfefddb6b76082704227f977631b0710b3f18e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_3",
@@ -14408,7 +14547,8 @@
               "destination": "part_01_43",
               "hash": "47f5ba94aee13a19bdabcc17aa253b13adedfd7cfb58fc64b420510d14edf611"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_4",
@@ -14483,7 +14623,8 @@
               "destination": "part_01_57",
               "hash": "5e02bb51d520dcc3382a4a9e5a3501debd70d6f29958bd48bf37f7d2ad3a556c"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_5",
@@ -14550,7 +14691,8 @@
               "destination": "part_01_71",
               "hash": "f68d80c63c42e75b6e0f3abd423eed6836536a83036249e24811c0894b8d9857"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "lower_6",
@@ -14625,7 +14767,8 @@
               "destination": "part_01_88",
               "hash": "e3ce4a1a018172d527ced30af4f5a87bb7ed5ae9999df3ba802e0da40e993b44"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_1",
@@ -14696,7 +14839,8 @@
               "destination": "procedural_left_1__part_01_99",
               "hash": "a8ad6a76d6062d8edbbc6ce57ecfe0250b450d75e18c52b2d236f6a9d65e51c3"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_2",
@@ -14759,7 +14903,8 @@
               "destination": "procedural_left_2__part_01_112",
               "hash": "2df7884beeefda3aa8222ce812feb37f49d199bba1f745ef017fa527ef91c858"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_3",
@@ -14818,7 +14963,8 @@
               "destination": "procedural_left_3__part_01_140",
               "hash": "d5eb794043a2a44f676b6847b15ef5488e0787fe34fb83cdf68864fc133f0b34"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_4",
@@ -14881,7 +15027,8 @@
               "destination": "procedural_left_4__part_01_154",
               "hash": "c64e700f41227a94cbedce9d4d849a27397f206ec6be8947ca73161e7077678a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -14952,7 +15099,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "c5e755d02c801d10fee0ae4434fc6799050004a617f61645a519dcd1e33e6d8c"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -15023,7 +15171,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "26960ad96e5ed93d8a4efab1c3dfefddb6b76082704227f977631b0710b3f18e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -15094,7 +15243,8 @@
               "destination": "procedural_left_7__part_01_43",
               "hash": "47f5ba94aee13a19bdabcc17aa253b13adedfd7cfb58fc64b420510d14edf611"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -15161,7 +15311,8 @@
               "destination": "procedural_left_8__part_02_8",
               "hash": "5f44e80ba0169167e75b38f4dbf395a5ea2a239f3cec732407dd8da0206ec25a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_2",
@@ -15220,7 +15371,8 @@
               "destination": "procedural_right_2__part_01_126",
               "hash": "b21644525ebb7a68e7cdc7471f40ea35c89111aad8bd5e82ddb911edee39d134"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -15283,7 +15435,8 @@
               "destination": "procedural_right_3__part_01_71",
               "hash": "f68d80c63c42e75b6e0f3abd423eed6836536a83036249e24811c0894b8d9857"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -15346,7 +15499,8 @@
               "destination": "procedural_right_4__part_01_88",
               "hash": "e3ce4a1a018172d527ced30af4f5a87bb7ed5ae9999df3ba802e0da40e993b44"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_5",
@@ -15413,7 +15567,8 @@
               "destination": "procedural_right_5__part_01_168",
               "hash": "639676a2514d94e019d4d7fc89b41988f3a21d74840b0c0bbc087db1c77a8a8b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_6",
@@ -15472,7 +15627,8 @@
               "destination": "procedural_right_6__part_01_182",
               "hash": "b21644525ebb7a68e7cdc7471f40ea35c89111aad8bd5e82ddb911edee39d134"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_7",
@@ -15531,7 +15687,8 @@
               "destination": "procedural_right_7__part_01_196",
               "hash": "b21644525ebb7a68e7cdc7471f40ea35c89111aad8bd5e82ddb911edee39d134"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         },
         {
           "owner": "procedural_right_8",
@@ -15590,7 +15747,8 @@
               "destination": "procedural_right_8__part_01_210",
               "hash": "b21644525ebb7a68e7cdc7471f40ea35c89111aad8bd5e82ddb911edee39d134"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/attacks/attacks.animation.json"
         }
       ],
       "sourceKeys": [
@@ -15931,7 +16089,8 @@
               "destination": "part_01_15",
               "hash": "914eb729b5e0175d922824770399f436650598fcb116a30907e4776eb2a3b469"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_2",
@@ -15994,7 +16153,8 @@
               "destination": "part_02_9",
               "hash": "605c9a00110085bd14ab1f05f2c44bc67b40b76db8173f07735390fca5930e49"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_3",
@@ -16057,7 +16217,8 @@
               "destination": "part_01_44",
               "hash": "ff39c330785fdf94af0ba205397c6366076e48b5b301e3a6a3271c00a3085104"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_4",
@@ -16116,7 +16277,8 @@
               "destination": "part_01_56",
               "hash": "b8649d25444af52a05f242ec38646b9307a8611335c8e5b860070ff418f56557"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_5",
@@ -16175,7 +16337,8 @@
               "destination": "part_01_70",
               "hash": "ec7bfdac4a2f71487c54f84dffd2d6b138357221c9ceb4dcf65f7cbc779e0ea2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "lower_6",
@@ -16230,7 +16393,8 @@
               "destination": "part_01_87",
               "hash": "ec7bfdac4a2f71487c54f84dffd2d6b138357221c9ceb4dcf65f7cbc779e0ea2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_1",
@@ -16293,7 +16457,8 @@
               "destination": "procedural_left_1__part_01_99",
               "hash": "914eb729b5e0175d922824770399f436650598fcb116a30907e4776eb2a3b469"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_2",
@@ -16360,7 +16525,8 @@
               "destination": "procedural_left_2__part_01_112",
               "hash": "adcaf1a7ded92f129f9384d035ff534c3aa3cf79603fc79c8a78eb427a09a59e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_3",
@@ -16419,7 +16585,8 @@
               "destination": "procedural_left_3__part_01_140",
               "hash": "34a4dc16fcd96b89a71e93a74f2190da152a16d35ad1adda4a5740661a513c93"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_4",
@@ -16482,7 +16649,8 @@
               "destination": "procedural_left_4__part_01_154",
               "hash": "b8649d25444af52a05f242ec38646b9307a8611335c8e5b860070ff418f56557"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -16545,7 +16713,8 @@
               "destination": "procedural_left_5__part_01_15",
               "hash": "914eb729b5e0175d922824770399f436650598fcb116a30907e4776eb2a3b469"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -16612,7 +16781,8 @@
               "destination": "procedural_left_6__part_01_28",
               "hash": "adcaf1a7ded92f129f9384d035ff534c3aa3cf79603fc79c8a78eb427a09a59e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -16671,7 +16841,8 @@
               "destination": "procedural_left_7__part_01_42",
               "hash": "34a4dc16fcd96b89a71e93a74f2190da152a16d35ad1adda4a5740661a513c93"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -16734,7 +16905,8 @@
               "destination": "procedural_left_8__part_01_56",
               "hash": "b8649d25444af52a05f242ec38646b9307a8611335c8e5b860070ff418f56557"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_2",
@@ -16789,7 +16961,8 @@
               "destination": "procedural_right_2__part_01_126",
               "hash": "ec7bfdac4a2f71487c54f84dffd2d6b138357221c9ceb4dcf65f7cbc779e0ea2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -16844,7 +17017,8 @@
               "destination": "procedural_right_3__part_01_70",
               "hash": "ec7bfdac4a2f71487c54f84dffd2d6b138357221c9ceb4dcf65f7cbc779e0ea2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -16899,7 +17073,8 @@
               "destination": "procedural_right_4__part_01_87",
               "hash": "ec7bfdac4a2f71487c54f84dffd2d6b138357221c9ceb4dcf65f7cbc779e0ea2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_5",
@@ -16962,7 +17137,8 @@
               "destination": "procedural_right_5__part_01_168",
               "hash": "8941500aa1152a5952abb12968cc32bf32f68544e81d82d32428f01d38b11d8d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_6",
@@ -17017,7 +17193,8 @@
               "destination": "procedural_right_6__part_01_182",
               "hash": "ec7bfdac4a2f71487c54f84dffd2d6b138357221c9ceb4dcf65f7cbc779e0ea2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_7",
@@ -17072,7 +17249,8 @@
               "destination": "procedural_right_7__part_01_196",
               "hash": "ec7bfdac4a2f71487c54f84dffd2d6b138357221c9ceb4dcf65f7cbc779e0ea2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         },
         {
           "owner": "procedural_right_8",
@@ -17127,7 +17305,8 @@
               "destination": "procedural_right_8__part_01_210",
               "hash": "ec7bfdac4a2f71487c54f84dffd2d6b138357221c9ceb4dcf65f7cbc779e0ea2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/idle/idle.animation.json"
         }
       ],
       "sourceKeys": [
@@ -17349,7 +17528,7 @@
         {
           "owner": "destroyer_a1",
           "id": "animation.wither_storm.tentacles.destroyer_a1.attack_A1",
-          "hash": "1b5e69f983e18b582ba8a53ff2932de88f9183e8d5bfdd0e3dc4576f80c81b44",
+          "hash": "ce6ea93109fb02f63e569921a357bef4524239ea4809fbf2cc6b60a91b1d61e7",
           "bones": {
             "Tentacle6": {
               "destination": "Tentacle6",
@@ -17407,7 +17586,8 @@
               "destination": "Part71",
               "hash": "d1ddbec277983255eaf4780351543a3f64a6b2994f08d0c50027a7be8cd39045"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/attacks/attacks.animation.json"
         }
       ],
       "sourceKeys": [
@@ -17445,7 +17625,7 @@
         {
           "owner": "destroyer_a2",
           "id": "animation.wither_storm.tentacles.destroyer_a2.attack_A2",
-          "hash": "2b6786b1ee7ca0e4fb2d88ebab6578e8b0136fae51c06d8d927e970c7693d49f",
+          "hash": "d9b04886bb64eb011e607bb73c69a718a552ef8a05f7e17930a98b7b3eeb9b76",
           "bones": {
             "Part2": {
               "destination": "Part2",
@@ -17503,7 +17683,8 @@
               "destination": "Tentacle1",
               "hash": "76c4184e706d3bf18234e723218a2cbe2b46621e9e9b0892edab7c26f0d6ffa2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/attacks/attacks.animation.json"
         }
       ],
       "sourceKeys": [
@@ -17599,7 +17780,8 @@
               "destination": "Tentacle3",
               "hash": "94cff6896d8697e3fcdb51951663833b70036d0ff2084fb19330d5b2b30c39d8"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/attacks/attacks.animation.json"
         }
       ],
       "sourceKeys": [
@@ -17695,7 +17877,8 @@
               "destination": "Part30",
               "hash": "7aeaf21096cd7d830cd917126944278f1c617e2472ba35055df0d71060ace588"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/attacks/attacks.animation.json"
         }
       ],
       "sourceKeys": [
@@ -17733,7 +17916,7 @@
         {
           "owner": "destroyer_a5",
           "id": "animation.wither_storm.tentacles.destroyer_a5.attack_A5",
-          "hash": "5daff3ffdc4167907632f8bc260279110bec7eba37c7a250440b7d5229c9739b",
+          "hash": "74f63165a588e53270d2d14b10a94d42629b6b79d761ff314cc6f4d790455fe8",
           "bones": {
             "Tentacle5": {
               "destination": "Tentacle5",
@@ -17791,7 +17974,8 @@
               "destination": "Part53",
               "hash": "0fd0932754d50b229bb61c46def1696dc58f09f0f183e8a57b3c23e4cb8fa040"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/attacks/attacks.animation.json"
         }
       ],
       "sourceKeys": [
@@ -17835,7 +18019,8 @@
               "destination": "skM0_witherstormStageC_tentaclesRight",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "large_left",
@@ -17846,7 +18031,8 @@
               "destination": "skM0_witherstormStageC_tentaclesLeft",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -17887,7 +18073,8 @@
               "destination": "skM0_witherstormStageC_tentaclesRight",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "large_left",
@@ -17898,7 +18085,8 @@
               "destination": "skM0_witherstormStageC_tentaclesLeft",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -17939,7 +18127,8 @@
               "destination": "Tentacle6",
               "hash": "acadbebe17b83504b92ac6a8d84af7d8a192557814c4fea5bcb4e802cfa0e5a1"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -17950,7 +18139,8 @@
               "destination": "Tentacle1",
               "hash": "acadbebe17b83504b92ac6a8d84af7d8a192557814c4fea5bcb4e802cfa0e5a1"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -17961,7 +18151,8 @@
               "destination": "Tentacle3",
               "hash": "18658d7dadfaa85089c4e5eae7e59ddfe1e389eb115317a8372340b5a35e9aa2"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -17972,7 +18163,8 @@
               "destination": "Tentacle4",
               "hash": "d75a3033a0c1c2e5acf7e561f81e697843c74ccd3251a6309b43e06833b5ab93"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "large_right",
@@ -17983,7 +18175,8 @@
               "destination": "skM0_witherstormStageC_tentaclesRight",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "large_left",
@@ -17994,7 +18187,8 @@
               "destination": "skM0_witherstormStageC_tentaclesLeft",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18037,7 +18231,8 @@
               "destination": "Tentacle6",
               "hash": "1e79f47a1a518233c27f09695380294a78088a54f053357f67d18cf28473cdbf"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18048,7 +18243,8 @@
               "destination": "Tentacle1",
               "hash": "43cda539581814e65fac0b174b8371155029b4aa405a64950a16dc4360060020"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18059,7 +18255,8 @@
               "destination": "Tentacle3",
               "hash": "8c8b7df6ae742d59d9960bfeb9886ad721f895764fe8cd265287392212c46cd8"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18070,7 +18267,8 @@
               "destination": "Tentacle4",
               "hash": "fcd7fbe8f8dbe4741b460204e30479a060442788f9ccd77e3d604af7c1f6f715"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "large_right",
@@ -18081,7 +18279,8 @@
               "destination": "skM0_witherstormStageC_tentaclesRight",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "large_left",
@@ -18092,7 +18291,8 @@
               "destination": "skM0_witherstormStageC_tentaclesLeft",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_1",
@@ -18103,7 +18303,8 @@
               "destination": "Tentacle_1",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_2",
@@ -18114,7 +18315,8 @@
               "destination": "Tentacle_2",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_3",
@@ -18125,7 +18327,8 @@
               "destination": "Tentacle_3",
               "hash": "b29d13ed9be883cbc359bba6d9340a32e86534037ce2b6bcbc01b433088d31d0"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_4",
@@ -18136,7 +18339,8 @@
               "destination": "Tentacle_4",
               "hash": "b29d13ed9be883cbc359bba6d9340a32e86534037ce2b6bcbc01b433088d31d0"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_5",
@@ -18147,7 +18351,8 @@
               "destination": "Tentacle_5",
               "hash": "b5886633871c730e9ca7df1dec1acc74ea059dac7cf3e2699da829174b969758"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_6",
@@ -18158,7 +18363,8 @@
               "destination": "Tentacle_6",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18206,7 +18412,8 @@
               "destination": "Tentacle6",
               "hash": "03d8d5b0a98f0b917eb3b8a5fe0cdeba59e75a2ea08e2ce049e9282fc4711395"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18217,7 +18424,8 @@
               "destination": "Tentacle1",
               "hash": "8b321b7d4487016d56fd9c5850a956d89b65014d8813a50a47e93293acc9d797"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18228,7 +18436,8 @@
               "destination": "Tentacle3",
               "hash": "e5d6d7ab46a30637495b1b627c0f902b8caed6e6c429e66721a6387dfee88a10"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18239,7 +18448,8 @@
               "destination": "Tentacle4",
               "hash": "8ad8911512510093b4b86c29da747a0eb72bc6511e470755156562f0de52ab87"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -18250,7 +18460,8 @@
               "destination": "Tentacle5",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "large_right",
@@ -18261,7 +18472,8 @@
               "destination": "skM0_witherstormStageC_tentaclesRight",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "large_left",
@@ -18272,7 +18484,8 @@
               "destination": "skM0_witherstormStageC_tentaclesLeft",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_1",
@@ -18283,7 +18496,8 @@
               "destination": "Tentacle_1",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_2",
@@ -18294,7 +18508,8 @@
               "destination": "Tentacle_2",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_3",
@@ -18305,7 +18520,8 @@
               "destination": "Tentacle_3",
               "hash": "eec3bfc802fe1a61abebaa29df47ff37858e6a875328c73899b8429de0ce3577"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_4",
@@ -18316,7 +18532,8 @@
               "destination": "Tentacle_4",
               "hash": "eec3bfc802fe1a61abebaa29df47ff37858e6a875328c73899b8429de0ce3577"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_5",
@@ -18327,7 +18544,8 @@
               "destination": "Tentacle_5",
               "hash": "eec3bfc802fe1a61abebaa29df47ff37858e6a875328c73899b8429de0ce3577"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_6",
@@ -18338,7 +18556,8 @@
               "destination": "Tentacle_6",
               "hash": "915f85dcc1d40c45f6d61ec922a0678dfb8f8772a8828c5ab8aa4561fc84885d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18397,7 +18616,8 @@
               "destination": "Tentacle6",
               "hash": "979df7079173902ff335ccf0da0142757ffcb1040298fa233dbb582a17a7fb03"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18408,7 +18628,8 @@
               "destination": "Tentacle1",
               "hash": "94cf35dc941be641c70f50792ec8b0110f37f70e39c93f21531ccec3d0606ded"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18419,7 +18640,8 @@
               "destination": "Tentacle3",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18430,7 +18652,8 @@
               "destination": "Tentacle4",
               "hash": "fcbb4b2f60d90a6833ff44dfa21491820f2163cfa15ad68063142921cf9c66fc"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -18441,7 +18664,8 @@
               "destination": "Tentacle5",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "large_right",
@@ -18452,7 +18676,8 @@
               "destination": "skM0_witherstormStageC_tentaclesRight",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "large_left",
@@ -18463,7 +18688,8 @@
               "destination": "skM0_witherstormStageC_tentaclesLeft",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_4",
@@ -18474,7 +18700,8 @@
               "destination": "Tentacle_4",
               "hash": "bbb7dbd4e2dbf2c4275380298968eb64781a633a0ef16ef90be8e470fabe0cca"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         },
         {
           "owner": "lower_5",
@@ -18485,7 +18712,8 @@
               "destination": "Tentacle_5",
               "hash": "bbb7dbd4e2dbf2c4275380298968eb64781a633a0ef16ef90be8e470fabe0cca"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18536,7 +18764,8 @@
               "destination": "Tentacle6",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18547,7 +18776,8 @@
               "destination": "Tentacle1",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18558,7 +18788,8 @@
               "destination": "Tentacle3",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18569,7 +18800,8 @@
               "destination": "Tentacle4",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -18580,7 +18812,8 @@
               "destination": "Tentacle5",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18620,7 +18853,8 @@
               "destination": "Tentacle6",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18631,7 +18865,8 @@
               "destination": "Tentacle1",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18642,7 +18877,8 @@
               "destination": "Tentacle3",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18653,7 +18889,8 @@
               "destination": "Tentacle4",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -18664,7 +18901,8 @@
               "destination": "Tentacle5",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18704,7 +18942,8 @@
               "destination": "Tentacle6",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18715,7 +18954,8 @@
               "destination": "Tentacle1",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18726,7 +18966,8 @@
               "destination": "Tentacle3",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18737,7 +18978,8 @@
               "destination": "Tentacle4",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -18748,7 +18990,8 @@
               "destination": "Tentacle5",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18788,7 +19031,8 @@
               "destination": "Tentacle6",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18799,7 +19043,8 @@
               "destination": "Tentacle1",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18810,7 +19055,8 @@
               "destination": "Tentacle3",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18821,7 +19067,8 @@
               "destination": "Tentacle4",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -18832,7 +19079,8 @@
               "destination": "Tentacle5",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18872,7 +19120,8 @@
               "destination": "Tentacle6",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18883,7 +19132,8 @@
               "destination": "Tentacle1",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18894,7 +19144,8 @@
               "destination": "Tentacle3",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18905,7 +19156,8 @@
               "destination": "Tentacle4",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -18916,7 +19168,8 @@
               "destination": "Tentacle5",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -18956,7 +19209,8 @@
               "destination": "Tentacle6",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a2",
@@ -18967,7 +19221,8 @@
               "destination": "Tentacle1",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a3",
@@ -18978,7 +19233,8 @@
               "destination": "Tentacle3",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a4",
@@ -18989,7 +19245,8 @@
               "destination": "Tentacle4",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         },
         {
           "owner": "destroyer_a5",
@@ -19000,7 +19257,8 @@
               "destination": "Tentacle5",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/layouts/layouts.animation.json"
         }
       ],
       "sourceKeys": [
@@ -19041,7 +19299,8 @@
               "destination": "destroyer_a4__offset2",
               "hash": "bba99ce2cddf781ebd23ebc0f7ce3da474454d5d4e4cf42b05bc3e67a9eaa089"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/transitions/transitions.animation.json"
         },
         {
           "owner": "lower_1",
@@ -19052,7 +19311,8 @@
               "destination": "lower_1__offset2",
               "hash": "bba99ce2cddf781ebd23ebc0f7ce3da474454d5d4e4cf42b05bc3e67a9eaa089"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_left_1",
@@ -19067,7 +19327,8 @@
               "destination": "Tendril_left_proc",
               "hash": "2d34889d918c32245b5b19d3f37ca949a8e875666abedba523162a7b4915d557"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_left_2",
@@ -19082,7 +19343,8 @@
               "destination": "Tendril_left_proc2",
               "hash": "df1b76ad8e66fc7cbd399e8edd5a3bb66c2e435e33a1434ee6de0e9858288c78"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_left_3",
@@ -19097,7 +19359,8 @@
               "destination": "Tendril_left_proc3",
               "hash": "69541e6b73770bd48eeb2d1cdc8c48f8d5c22875107c248bc61f506be982900e"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_left_4",
@@ -19112,7 +19375,8 @@
               "destination": "Tendril_left_proc4",
               "hash": "aac060e8ad06253887475e2107ca27be8b32099790c55f348fdd6907350bcbe7"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -19127,7 +19391,8 @@
               "destination": "procedural_left_5__scale7",
               "hash": "7bda9a82f11f34e995dc08c8a276cc8e660e74c03a1507a41b29b76f848d5ece"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -19142,7 +19407,8 @@
               "destination": "procedural_left_6__scale8",
               "hash": "c0856111c1119238cd72f90857f06e22834684c0eb91efcabc92b98f28b8514b"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -19153,7 +19419,8 @@
               "destination": "procedural_left_7__scale9",
               "hash": "ce13266f9541edb386cb642376d34c76f48cdd02cf4bb67247db86ac9b066f92"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -19168,7 +19435,8 @@
               "destination": "procedural_left_8__scale10",
               "hash": "b562ef87e43dcd8d07e494ca5fa179af9a405f71985d59a3a6b78cd3b5d9640a"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_right_2",
@@ -19183,7 +19451,8 @@
               "destination": "Tendril_right_proc2",
               "hash": "e3dbb43a771b073292baf878c5463ff0088ce76cc6e72ea9c1ad64a3b3c28724"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -19198,7 +19467,8 @@
               "destination": "procedural_right_3__scale11",
               "hash": "e3f0285d980ff5c68125d26ae9ac9d904c2cb5866547e57477ca4d9482f98ba3"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -19213,7 +19483,8 @@
               "destination": "procedural_right_4__scale12",
               "hash": "e3f0285d980ff5c68125d26ae9ac9d904c2cb5866547e57477ca4d9482f98ba3"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_right_5",
@@ -19228,7 +19499,8 @@
               "destination": "procedural_right_5__scale13",
               "hash": "e3f0285d980ff5c68125d26ae9ac9d904c2cb5866547e57477ca4d9482f98ba3"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_right_6",
@@ -19243,7 +19515,8 @@
               "destination": "procedural_right_6__scale14",
               "hash": "e3f0285d980ff5c68125d26ae9ac9d904c2cb5866547e57477ca4d9482f98ba3"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_right_7",
@@ -19258,7 +19531,8 @@
               "destination": "procedural_right_7__scale15",
               "hash": "e3f0285d980ff5c68125d26ae9ac9d904c2cb5866547e57477ca4d9482f98ba3"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         },
         {
           "owner": "procedural_right_8",
@@ -19273,7 +19547,8 @@
               "destination": "procedural_right_8__scale16",
               "hash": "e3f0285d980ff5c68125d26ae9ac9d904c2cb5866547e57477ca4d9482f98ba3"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/transitions/transitions.animation.json"
         }
       ],
       "sourceKeys": [
@@ -19656,7 +19931,8 @@
               "destination": "Tentacle_6",
               "hash": "2de599c6670ea4bd34f748148457f2dd0a2625fddc81eea3705916e1fbf7509f"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         }
       ],
       "sourceKeys": [
@@ -19694,7 +19970,8 @@
               "destination": "Tentacle_6",
               "hash": "2de599c6670ea4bd34f748148457f2dd0a2625fddc81eea3705916e1fbf7509f"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         }
       ],
       "sourceKeys": [
@@ -19737,7 +20014,8 @@
               "destination": "Big_Right9",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "large_left",
@@ -19752,7 +20030,8 @@
               "destination": "Big_Left10",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_2",
@@ -19763,7 +20042,8 @@
               "destination": "part_01_29",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_3",
@@ -19774,7 +20054,8 @@
               "destination": "Tentacle_3",
               "hash": "45e48d22855c779b891c5cc71a2be5599dd7403c8c4b29878ff2a32222e97e43"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_4",
@@ -19793,7 +20074,8 @@
               "destination": "part_01_56",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_5",
@@ -19804,7 +20086,8 @@
               "destination": "part_01_70",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_6",
@@ -19819,7 +20102,8 @@
               "destination": "part_01_87",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_2",
@@ -19830,7 +20114,8 @@
               "destination": "procedural_left_2__part_01_113",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_4",
@@ -19845,7 +20130,8 @@
               "destination": "procedural_left_4__part_01_154",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -19856,7 +20142,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -19871,7 +20158,8 @@
               "destination": "procedural_left_8__part_01_56",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_2",
@@ -19882,7 +20170,8 @@
               "destination": "procedural_right_2__part_01_126",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -19893,7 +20182,8 @@
               "destination": "procedural_right_3__part_01_70",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -19904,7 +20194,8 @@
               "destination": "procedural_right_4__part_01_87",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_5",
@@ -19915,7 +20206,8 @@
               "destination": "procedural_right_5__part_01_168",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_6",
@@ -19926,7 +20218,8 @@
               "destination": "procedural_right_6__part_01_182",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_7",
@@ -19937,7 +20230,8 @@
               "destination": "procedural_right_7__part_01_196",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_8",
@@ -19948,7 +20242,8 @@
               "destination": "procedural_right_8__part_01_210",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         }
       ],
       "sourceKeys": [
@@ -20030,7 +20325,8 @@
               "destination": "Big_Right8",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "large_left",
@@ -20045,7 +20341,8 @@
               "destination": "Big_Left9",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_1",
@@ -20064,7 +20361,8 @@
               "destination": "part_01_12",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_2",
@@ -20087,7 +20385,8 @@
               "destination": "part_01_29",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_3",
@@ -20102,7 +20401,8 @@
               "destination": "part_01_42",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_4",
@@ -20121,7 +20421,8 @@
               "destination": "part_01_56",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_5",
@@ -20140,7 +20441,8 @@
               "destination": "part_01_70",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_6",
@@ -20163,7 +20465,8 @@
               "destination": "part_01_87",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_1",
@@ -20182,7 +20485,8 @@
               "destination": "procedural_left_1__part_01_96",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_2",
@@ -20205,7 +20509,8 @@
               "destination": "procedural_left_2__part_01_113",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_3",
@@ -20216,7 +20521,8 @@
               "destination": "procedural_left_3__part_01_140",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_4",
@@ -20235,7 +20541,8 @@
               "destination": "procedural_left_4__part_01_154",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -20254,7 +20561,8 @@
               "destination": "procedural_left_5__part_01_12",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -20277,7 +20585,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -20288,7 +20597,8 @@
               "destination": "procedural_left_7__part_01_42",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -20307,7 +20617,8 @@
               "destination": "procedural_left_8__part_01_56",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_2",
@@ -20326,7 +20637,8 @@
               "destination": "procedural_right_2__part_01_126",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -20345,7 +20657,8 @@
               "destination": "procedural_right_3__part_01_70",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -20364,7 +20677,8 @@
               "destination": "procedural_right_4__part_01_87",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_5",
@@ -20387,7 +20701,8 @@
               "destination": "procedural_right_5__part_01_168",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_6",
@@ -20406,7 +20721,8 @@
               "destination": "procedural_right_6__part_01_182",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_7",
@@ -20425,7 +20741,8 @@
               "destination": "procedural_right_7__part_01_196",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_8",
@@ -20444,7 +20761,8 @@
               "destination": "procedural_right_8__part_01_210",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         }
       ],
       "sourceKeys": [
@@ -20566,7 +20884,8 @@
               "destination": "Big_Right9",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "large_left",
@@ -20585,7 +20904,8 @@
               "destination": "Big_Left7",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_1",
@@ -20604,7 +20924,8 @@
               "destination": "part_01_12",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_2",
@@ -20635,7 +20956,8 @@
               "destination": "part_01_29",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_3",
@@ -20650,7 +20972,8 @@
               "destination": "part_01_42",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_4",
@@ -20677,7 +21000,8 @@
               "destination": "part_01_56",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_5",
@@ -20696,7 +21020,8 @@
               "destination": "part_01_70",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_6",
@@ -20719,7 +21044,8 @@
               "destination": "part_01_87",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_1",
@@ -20738,7 +21064,8 @@
               "destination": "procedural_left_1__part_01_96",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_2",
@@ -20769,7 +21096,8 @@
               "destination": "procedural_left_2__part_01_113",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_3",
@@ -20780,7 +21108,8 @@
               "destination": "procedural_left_3__part_01_140",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_4",
@@ -20803,7 +21132,8 @@
               "destination": "procedural_left_4__part_01_154",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -20822,7 +21152,8 @@
               "destination": "procedural_left_5__part_01_12",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -20853,7 +21184,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -20864,7 +21196,8 @@
               "destination": "procedural_left_7__part_01_42",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -20887,7 +21220,8 @@
               "destination": "procedural_left_8__part_01_56",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_2",
@@ -20906,7 +21240,8 @@
               "destination": "procedural_right_2__part_01_126",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -20925,7 +21260,8 @@
               "destination": "procedural_right_3__part_01_70",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -20944,7 +21280,8 @@
               "destination": "procedural_right_4__part_01_87",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_5",
@@ -20975,7 +21312,8 @@
               "destination": "procedural_right_5__part_01_168",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_6",
@@ -20994,7 +21332,8 @@
               "destination": "procedural_right_6__part_01_182",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_7",
@@ -21013,7 +21352,8 @@
               "destination": "procedural_right_7__part_01_196",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_8",
@@ -21032,7 +21372,8 @@
               "destination": "procedural_right_8__part_01_210",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         }
       ],
       "sourceKeys": [
@@ -21170,7 +21511,8 @@
               "destination": "Big_Right9",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "large_left",
@@ -21189,7 +21531,8 @@
               "destination": "Big_Left7",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_1",
@@ -21220,7 +21563,8 @@
               "destination": "part_01_12",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_2",
@@ -21259,7 +21603,8 @@
               "destination": "part_02_9",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_3",
@@ -21278,7 +21623,8 @@
               "destination": "part_01_42",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_4",
@@ -21309,7 +21655,8 @@
               "destination": "part_01_56",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_5",
@@ -21328,7 +21675,8 @@
               "destination": "part_01_70",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "lower_6",
@@ -21351,7 +21699,8 @@
               "destination": "part_01_87",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/shared/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_1",
@@ -21382,7 +21731,8 @@
               "destination": "procedural_left_1__part_01_96",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_2",
@@ -21413,7 +21763,8 @@
               "destination": "procedural_left_2__part_01_113",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_3",
@@ -21432,7 +21783,8 @@
               "destination": "procedural_left_3__part_01_140",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_4",
@@ -21463,7 +21815,8 @@
               "destination": "procedural_left_4__part_01_154",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_5",
@@ -21494,7 +21847,8 @@
               "destination": "procedural_left_5__part_01_12",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_6",
@@ -21525,7 +21879,8 @@
               "destination": "procedural_left_6__part_01_29",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_7",
@@ -21544,7 +21899,8 @@
               "destination": "procedural_left_7__part_01_42",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_left_8",
@@ -21575,7 +21931,8 @@
               "destination": "procedural_left_8__part_01_56",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_2",
@@ -21594,7 +21951,8 @@
               "destination": "procedural_right_2__part_01_126",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_3",
@@ -21613,7 +21971,8 @@
               "destination": "procedural_right_3__part_01_70",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_4",
@@ -21632,7 +21991,8 @@
               "destination": "procedural_right_4__part_01_87",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_5",
@@ -21663,7 +22023,8 @@
               "destination": "procedural_right_5__part_01_168",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_6",
@@ -21682,7 +22043,8 @@
               "destination": "procedural_right_6__part_01_182",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_7",
@@ -21701,7 +22063,8 @@
               "destination": "procedural_right_7__part_01_196",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         },
         {
           "owner": "procedural_right_8",
@@ -21720,7 +22083,8 @@
               "destination": "procedural_right_8__part_01_210",
               "hash": "1db34d586460c7017351ade9c302b4fda89252a0aeb61a95c6839df5fd8ef55d"
             }
-          }
+          },
+          "path": "Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/damage/damage.animation.json"
         }
       ],
       "sourceKeys": [

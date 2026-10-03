@@ -1,11 +1,13 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { isWitherStormFamily } from "../core/stormIdentity.js";
+import { stormA1CombatDisabled } from "./stormTentacleCondition.js";
 import { scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
   import { system } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
-import { TENTACLE_CHANNELS, isTentacleDebugActive, setTentacleActions } from "./tentacleControl.js";
+import { TENTACLE_CHANNELS, isTentacleDebugActive, isTentacleManaged, setTentacleActions } from "./tentacleControl.js";
 
 import { queueTentacleObstruction, selectContactOwner } from "./tentacleContact.js";
 
@@ -260,14 +262,16 @@ function passY(pY, sY) {
 }
 
 const setTent=(st,v,ev)=>{
-  if(isTentacleDebugActive(st))return false;
+  if(isTentacleDebugActive(st)||v===1&&stormA1CombatDisabled(st))return false;
   if(!isSkin1(st)||st.getProperty(PROP)===undefined)return false;
+  if(isTentacleManaged(st,"destroyer_a1")){const owner=TENTACLE_CHANNELS[v-1];if(!owner||isTentacleManaged(st,owner))return false;setTentacleActions(st,{[owner]:"attack"},cfg.reset_ticks);return true;}
   if(ev)st.triggerEvent(ev);else if(st.getProperty(PROP)!==v)st.setProperty(PROP,v);
   return true;
 };
 const scheduleDisable=st=>{
+  if(isTentacleManaged(st,"destroyer_a1"))return;
   const id=st.id,prev=disH.get(id);if(prev!==undefined)clearScheduledRun(prev);
-  disH.set(id,deferTimeout("systems/tentacleattacks","gameplay",()=>{if(st?.isValid&&isSkin1(st)&&!isTentacleDebugActive(st)&&st.getProperty(PROP)!==undefined)st.triggerEvent(DISABLE_EV);disH.delete(id)},cfg.reset_ticks));
+  disH.set(id,deferTimeout("systems/tentacleattacks","gameplay",()=>{if(st?.isValid&&isSkin1(st)&&!isTentacleManaged(st,"destroyer_a1")&&!isTentacleDebugActive(st)&&st.getProperty(PROP)!==undefined)st.triggerEvent(DISABLE_EV);disH.delete(id)},cfg.reset_ticks));
 };
 function pickShock(pLoc, c, r) {
   const dx = pLoc.x - c.x,
@@ -345,7 +349,7 @@ function getHitResult(st, p) {
 }
 
 const requestIntegratedStrike=(storm,target,ticks=cfg.reset_ticks,owner=selectContactOwner(storm,target))=>{
-  if(!owner||isTentacleDebugActive(storm))return;
+  if(!owner||isTentacleManaged(storm,owner)||isTentacleDebugActive(storm))return;
   setTentacleActions(storm,{[owner]:"attack"},ticks);
   return owner;
 };
@@ -377,7 +381,7 @@ function targetsFor(st) {
     dimId = st.dimension?.id;
   const pls = cache.players || [];
   for (const p of pls) {
-    if (!p?.isValid || p.dimension?.id !== dimId) continue;
+    if (!p?.isValid || p.dimension?.id !== dimId || isWitherStormFamily(p)) continue;
     const pl = p.location;
     if (!passY(pl.y, stLoc.y)) continue;
     const r2 = dist2xz(pl, stLoc);
@@ -394,10 +398,11 @@ function targetsFor(st) {
         maxDistance: cfg.mob_outer_radius,
         closest: 24,
         excludeTypes: ["minecraft:ender_dragon", SHOCK],
+        excludeFamilies:["wither_storm"],
       });
     } catch(error){reportCaughtError("systems/tentacleattacks","ents = st.dimension.getEntities({ location: stLoc, maxDistance: cfg.mob_outer_radius, excludeTypes: [\"minecraft:ender_dragon\", SHOCK], }); at source line 431",error);}
     for (const e of ents) {
-      if (!e?.isValid || e.typeId === "item") continue;
+      if (!e?.isValid || e.typeId === "item" || isWitherStormFamily(e)) continue;
       const l = e.location;
       if (!passY(l.y, stLoc.y)) continue;
       const r2 = dist2xz(l, stLoc),
@@ -632,7 +637,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
 
     const cR_A = cfg.shockwave_ring_radius; // A center radius
     const cR_B = cfg.shockwave_ring_radius * 1.75; // B center radius (matches old 28-ish when base ~16)
-    const defs = isB ? B_DEFS : A_DEFS;
+    const defs = (isB ? B_DEFS : A_DEFS).filter(d=>!isTentacleManaged(st,TENTACLE_CHANNELS[d.val-1]));
 
     const areas = new Array(defs.length);
     for (let k = 0; k < defs.length; k++) {

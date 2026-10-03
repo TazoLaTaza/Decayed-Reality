@@ -1,0 +1,400 @@
+Command: npm run test
+Exit code: 1
+stdout truncated: false
+stderr truncated: false
+
+STDOUT
+
+> decayed-reality@1.0.0 test
+> node "D:/mydocs-server/add-on test/scripts/storm-regression-tests.mjs"
+
+✔ beam darkness uses a fixed tractor-beam zone and a bounded visual step (6.9995ms)
+✔ shaking clusters cannot tractor-lock or darken before pullable activation (3.4185ms)
+✔ survival player beam locks show and clear the tractor beam screen overlay (1.4368ms)
+✖ player beam pull keeps full impulse strength but caps inward travel at one third speed (2.8723ms)
+✖ manual procedural growth and natural evolution resolve through one active property (1.2225ms)
+✔ more than 2048 tasks register, preserve offsets, cancel without leaking (9.2774ms)
+✔ lane budgets still defer work and timeouts retain their delay (2.2943ms)
+✔ cluster watchdog toggle controls both ten-millisecond cluster scheduler lanes (0.6264ms)
+✖ construction classification includes stairs, metals and crafted blocks; excludes terrain and protected blocks (3.1629ms)
+✖ terrain cluster sources include natural terrain and leaves but exclude construction materials (0.4969ms)
+✖ terrain impact masks are capped, radius bounded and variant specific (0.655ms)
+✔ terrain cluster size selection forces trees small and gates large ground variants (0.3565ms)
+✖ terrain cluster impact scale grows with visual variant (1.0118ms)
+✔ chase translation uses an 80/92 block hysteresis without changing chase intent (0.1603ms)
+✔ beam aim compensates the emitter height and dragon pitch offset (0.5886ms)
+✖ heads retain their seat and limit speed/acceleration across target changes (4.0018ms)
+✔ yaw wrap follows the short path at +/-180 degrees (0.4529ms)
+✔ beam-locked clusters move in bounded steps and hand off alive to the storm body (5.5976ms)
+✔ beam cone follows visual length and rejects far off-axis capture (0.4222ms)
+✔ soft beam capture margin guides clusters inward before orbiting (0.4774ms)
+✔ beam orbit radius stays clamped inside the local cone (0.5302ms)
+✔ shaking clusters stay unlocked and stationary until activation finishes (0.4526ms)
+✔ beam-generated pending captures wait until shaking finishes (4.786ms)
+✔ skin-10 heads no longer final-consume clusters; the main body does (1.0003ms)
+✖ commanded beam handoff keeps the cluster alive and assigns the commanded body (0.3027ms)
+✔ deferred beam work catches up at most four ticks and does not advance twice in one tick (0.4418ms)
+✔ beam outage, dimension change and source teleport release ownership (0.6209ms)
+✔ failed cluster movement reports context and releases the lock (0.4163ms)
+✔ player teleport escape still works and an empty runtime performs no queries (0.6354ms)
+✔ structure scans are bounded, cached, expire, and reject destroyed or unloaded targets (1.7962ms)
+✔ structure targeting beats ordinary mobs while explicit targets still win (1.7993ms)
+✔ one roof block is sufficient even with the beam off; heads share a fixed scan allowance (0.5675ms)
+✔ beam creation samples the actual thin wall hit and leaves natural neighbors alone (0.6431ms)
+✔ far beam contact uses the exact ray face and spawns at the contacted terrain (0.6066ms)
+✔ artificial block locks stay exact and clear when that block becomes a cluster (1.6154ms)
+✖ beam jobs follow live underwater terrain contact instead of a frozen starting point (0.7883ms)
+✖ moving beam contact bypasses the stationary cooldown without exceeding the sliced job budget (1.0479ms)
+✔ beam visual distance reuses same-tick contact and smooths terrain changes (0.6471ms)
+✔ fresh storms read missing evolution scores without identity errors; writes still bootstrap scores (1.0941ms)
+✔ unexpected scoreboard failures still produce actionable diagnostics (0.3063ms)
+✖ cluster beam travel keeps the five-percent slower shrink and hands off instead of consuming at the head (0.3995ms)
+✖ vortex drive, ramp and acceleration ceilings double without changing intervals or compounding cached values (0.9468ms)
+✔ cruise stays higher for most of a flight cycle but still makes smooth lower passes (11.9793ms)
+✔ flight altitude remains inside dimension limits even during an emergency climb (1.284ms)
+✖ natural logs are ignored while nearby stripped construction is found within eight probes (1.1509ms)
+✔ geometric raycasts discover a small build from cruising height without an active beam (2.3079ms)
+✖ headless commanded stages have radial cluster spawning and pull into a smaller absorption core (0.8194ms)
+✔ the body vortex cannot overwrite beam-owned targets or delete clusters before body progression (4.0122ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 34
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.0364
+
+✖ failing tests:
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:119:7
+✖ player beam pull keeps full impulse strength but caps inward travel at one third speed (2.8723ms)
+  AssertionError [ERR_ASSERTION]: 0.04783104915440837 != 0.14
+      at near (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:87:41)
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:122:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:119:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:128:7
+✖ manual procedural growth and natural evolution resolve through one active property (1.2225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:131:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:128:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:163:7
+✖ construction classification includes stairs, metals and crafted blocks; excludes terrain and protected blocks (3.1629ms)
+  AssertionError [ERR_ASSERTION]: oak_log
+  
+  2.7 !== 0
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:165:245)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:163:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2.7,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:168:7
+✖ terrain cluster sources include natural terrain and leaves but exclude construction materials (0.4969ms)
+  AssertionError [ERR_ASSERTION]: oak_log
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:169:176)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:168:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:175:7
+✖ terrain impact masks are capped, radius bounded and variant specific (0.655ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 36
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:177:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:175:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 36,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:188:7
+✖ terrain cluster impact scale grows with visual variant (1.0118ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   maxBlocks: 3,
+  -   maxBlocks: 1,
+      radius: 1,
+      size: 'small'
+    }
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:191:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:188:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:205:7
+✖ heads retain their seat and limit speed/acceleration across target changes (4.0018ms)
+  AssertionError [ERR_ASSERTION]: 0.02959001734267832 != 0
+      at near (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:87:41)
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:212:69)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:205:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:265:7
+✖ commanded beam handoff keeps the cluster alive and assigns the commanded body (0.3027ms)
+  TypeError: Cannot read properties of undefined (reading 'origin')
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:266:271)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:265:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:326:7
+✖ beam jobs follow live underwater terrain contact instead of a frozen starting point (0.7883ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'minecraft:stone'
+  - 'minecraft:deepslate'
+               ^
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:330:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:326:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'minecraft:stone',
+    expected: 'minecraft:deepslate',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:332:7
+✖ moving beam contact bypasses the stationary cooldown without exceeding the sliced job budget (1.0479ms)
+  AssertionError [ERR_ASSERTION]: moved contact did not bypass stationary cooldown
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:338:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:332:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:366:7
+✖ cluster beam travel keeps the five-percent slower shrink and hands off instead of consuming at the head (0.3995ms)
+  AssertionError [ERR_ASSERTION]: 3 != 4.25
+      at near (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:87:41)
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:367:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:366:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:375:7
+✖ vortex drive, ramp and acceleration ceilings double without changing intervals or compounding cached values (0.9468ms)
+  AssertionError [ERR_ASSERTION]: 2.6 != 2.5
+      at near (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:87:41)
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:377:261)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:375:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:399:7
+✖ natural logs are ignored while nearby stripped construction is found within eight probes (1.1509ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   x: 2.5,
+  -   x: -1.5,
+      y: 64.5,
+      z: 60.5
+    }
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:402:62)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:399:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\storm-regression-tests.mjs:422:7
+✖ headless commanded stages have radial cluster spawning and pull into a smaller absorption core (0.8194ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   centerYOffset: [Getter: 3],
+  +   eventHorizon: [Getter: 1.5],
+  +   radius: [Getter: 1.5]
+  -   centerYOffset: -0.5,
+  -   eventHorizon: 1.5,
+  -   radius: 1.5
+    }
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:426:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/storm-regression-tests.mjs:422:7
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+STDERR
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings

@@ -15,3 +15,5 @@ export const isStormSegment=(entity:Entity|null|undefined):boolean=>{
 export const isStormHostDragon=(entity:Entity|null|undefined):entity is Entity=>isStormBodyDragon(entity)&&!isStormSegment(entity);
 export const isCatalystState=(entity:Entity|null|undefined):boolean=>isStormHostDragon(entity)&&entity.getComponent("minecraft:skin_id")?.value===4&&entity.getProperty("decayed:catalyst")===true;
 export const isActiveStormBody=(entity:Entity|null|undefined):boolean=>isStormBodyDragon(entity)&&!isCatalystState(entity)&&[1,3].includes(entity.getComponent("minecraft:skin_id")?.value??0);
+
+export const isWitherStormFamily=(entity:Entity|undefined|null)=>{try{return !!entity?.getComponent("minecraft:type_family")?.hasTypeFamily("wither_storm")}catch{return true}};

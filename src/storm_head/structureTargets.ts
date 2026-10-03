@@ -5,7 +5,7 @@ import { constructionWeight } from "../systems/constructionBlocks.js";
 import { getStormDistractionFocus } from "../systems/stormDistraction.js";
 import { HEAD_CFG, STRUCTURE_TARGET_CFG } from "./config.js";
 import { clamp, directionFromRotation, distSq, hash, normalize, sub, wrap180 } from "./math.js";
-import { beamAimRotation, beamDirection, beamOrigin, currentStormBodies, isSeveredPhase, phaseOf } from "./source.js";
+import { beamAimRotation, beamDirection, beamOrigin, isHeadActive, currentStormBodies, isSeveredPhase, phaseOf } from "./source.js";
 import { carrierStates, explicitHeadTargets, headModeOverrides, headStates } from "./state.js";
 import type { HeadState } from "./state.js";
 
@@ -110,7 +110,7 @@ export const scanHeadStructure=(state:HeadState,tick:number,hint?:Vector3):void=
 export const tickHeadStructureTargets=():void=>{
   const heads=[...headStates.values()];if(!heads.length){headCursor=0;return}
   const state=heads[headCursor++%heads.length],head=state.entity;
-  if(!head.isValid||headModeOverrides.get(head.id)==="idle"||explicitHeadTargets.has(head.id))return;
+  if(!head.isValid||!isHeadActive(head)||headModeOverrides.get(head.id)==="idle"||explicitHeadTargets.has(head.id))return;
   const storm=currentStormBodies().find(body=>body.id===state.stormId),focus=storm?getStormDistractionFocus(storm):undefined;
   scanHeadStructure(state,system.currentTick,focus?.kind==="structure"?focus.anchor:undefined);
 };

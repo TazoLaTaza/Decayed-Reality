@@ -1,6 +1,15 @@
 {
 	"entity_sounds": {
 		"entities": {
+            			"decayed:storm_tentacle_hitbox": {
+				"events": {
+					"ambient": "mob.tentacle.idle",
+					"death": "mob.tentacle.death",
+					"hurt": "mob.tentacle.hurt"
+				},
+				"pitch": [0.4, 1.2],
+				"volume": 0
+			},
       			"decayed:tentacle": {
 				"events": {
 					"ambient": "mob.tentacle.idle",

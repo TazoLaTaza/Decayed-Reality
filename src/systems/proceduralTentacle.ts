@@ -1,3 +1,4 @@
+import { isWitherStormFamily } from "../core/stormIdentity.js";
 import { ButtonState, InputButton, EntityDamageCause, GameMode, Player, system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -10,12 +11,14 @@ import type { TentacleTerrainState } from "./proceduralTentacleTerrain.js";
 export { TENTACLE_PROFILE };
 export const TENTACLE_TEST={RETURN_TO_REST:false,PUNCH_YAW_IMPULSE:15,PUNCH_PITCH_IMPULSE:15,CURL_STEP:0.1,EXTENSION_STEP:0.1,WRITE_EPSILON:0.001,MAX_ENTITIES:8,DEBUG_INTERVAL:5,REST_INTERVAL:4,REST_FACTOR:0.1};
 export const TENTACLE_GRAB={ENABLED:true,DEBUG:false,DEBUG_DETAILS:false,TARGET_RANGE:17,TARGET_CREATIVE_PLAYERS:true,DAMAGE_CREATIVE_PLAYERS:false,TARGET_HEIGHT:0.9,SCAN_INTERVAL:10,SOLVE_INTERVAL:4,UPDATE_INTERVAL:2,GRAB_RADIUS:2.5,GRAB_DURATION_TICKS:TENTACLE_TIMING.CLOSE,RELEASE_DURATION_TICKS:20,GRAB_COOLDOWN_TICKS:5,GRAB_DAMAGE:2,GRAB_DAMAGE_INTERVAL:20,BREAK_DISTANCE:8,MANUAL_OVERRIDE_TICKS:40,ANGLE_STEP:10,BODY_YAW_STEP:14,CONTROL_STEP:0.1,HOLD_RISE:3,HOLD_PULL:0.1,GRAB_TIP_OFFSET:{x:0,y:0,z:0}};
-export const TENTACLE_DEFENSE={ESCAPE_HITS_REQUIRED:4,ESCAPE_COMBO_TIMEOUT:30,HURT_TICKS:16,PANIC_HEALTH:15,REGEN_DELAY:100,REGEN_INTERVAL:20,REGEN_AMOUNT:1,CLOSE_RANGE:3.5,SWEEP_DELAY:12,SWEEP_TICKS:8,SWEEP_COOLDOWN:20,SWEEP_RADIUS:0.8,SWEEP_DAMAGE:4,HURT_LOW_TICKS:12,PLAYER_ESCAPE_REQUIRED:50,PLAYER_ESCAPE_TIMEOUT:30,PLAYER_MOVE_INTERVAL:4,PLAYER_INPUT_INTERVAL:2,PLAYER_JUMP_EFFORT:2,PLAYER_TETHER_GAIN:0.5,PLAYER_TETHER_DAMPING:0.8,PLAYER_MAX_SPEED:1.2,PLAYER_MAX_IMPULSE:0.9};
+import { renewTentacleGrabShake, tentacleHitParticle } from "./tentacleFeedback.js";
+import { TENTACLE_DEFENSE } from "./tentacleDefense.js";
+export { TENTACLE_DEFENSE };
 export const TENTACLE_ATTACK={GRAB_WEIGHT:0.7,SLAM_WEIGHT:0.3,SLAM_RADIUS:3.5,AREA_RADIUS:4,AREA_COSINE:0.5,ATTACK_AREA_DAMAGE:4,SLAM_AREA_DAMAGE:8,AREA_TARGET_LIMIT:8,ATTACH_STEP:0.25,ATTACH_PROGRESS:0.65,ARRIVAL_ERROR:0.35,CROWD_THRESHOLD:3};
 export const chooseTentacleAttack=(random=Math.random(),grabPriority=false,attackPriority=false)=>attackPriority?"slam":grabPriority&&TENTACLE_ATTACK.GRAB_WEIGHT>0?"grab":random*(Math.max(0,TENTACLE_ATTACK.GRAB_WEIGHT)+Math.max(0,TENTACLE_ATTACK.SLAM_WEIGHT))<Math.max(0,TENTACLE_ATTACK.GRAB_WEIGHT)?"grab":"slam";
 export type TentacleState="hurt"|"close_sweep"|"idle"|"tracking"|"reaching"|"grabbing"|"holding"|"releasing"|"cooldown"|"slam_windup"|"slam_strike"|"slam_follow"|"slam_recover";
 export const TENTACLE_RESPONSE={hurt:2,close_sweep:4,idle:1,tracking:3,reaching:3,grabbing:2,holding:1.5,slam_windup:4,slam_strike:6,slam_follow:3,slam_recover:2,releasing:1.5,cooldown:1.5};
-export const tentacleVisualState=(state:TentacleState)=>state==="hurt"?3:state==="close_sweep"?1:state==="grabbing"||state==="holding"?2:state==="tracking"||state==="reaching"||state.startsWith("slam_")?1:0;
+export const tentacleVisualState=(state:TentacleState)=>state==="hurt"?3:state==="close_sweep"?1:state==="holding"?2:state==="grabbing"?1:state==="tracking"||state==="reaching"||state.startsWith("slam_")?1:0;
 const visualBlend=(state:TentacleState)=>state==="hurt"?0.2:tentacleVisualState(state)===2?0.4:tentacleVisualState(state)===1?0.25:0.35;
 const transitionProgress=(state:GrabState)=>clamp((system.currentTick-state.visualEnteredAt)/state.visualBlendTicks,0,1);
 type GrabState={nearbyTargets:number;hurtLowUntil:number;escapeEffort:number;lastStruggleTick:number;lastJump:boolean;nextEscapePrompt:number;grabEscapeHits:number;lastEscapeHitTick:number;lastDamageTick:number;nextRegen:number;targetingMode:"normal"|"close_quarters";closestDistalContact:number;nextSweep:number;sweepHit:boolean;sweepPoints?:Vector3[];sweepPose?:TentaclePose;visualEnteredAt:number;visualBlendTicks:number;visualState:number;metrics:typeof tentacleMetrics & {raycasts:number};targetClass:"near"|"normal"|"far";consecutiveSolveFailures:number;lastSuccessfulReachTick:number;targetCommitUntil:number;lastSolvedTarget?:Vector3;lastSolvedTick:number;grabCandidateUntil:number;lastReachError:number;tipVelocity:Vector3;strikeVelocity:TentaclePose;impactSpeed:number;recoil:number;impactPose?:TentaclePose;impactNormal?:Vector3;slamTrajectory:Vector3[];slamPoints?:Vector3[];slamContact?:Vector3;slamContactNormal?:Vector3;attack?:"grab"|"slam";progress:number;attached:boolean;slamPoint?:Vector3;slamFrom?:TentaclePose;slamPose?:TentaclePose;lastTip?:Vector3;impact?:Vector3;impactDone:boolean;terrain:TentacleTerrainState;entityId:string;scale:number;idle:number;shakePending:boolean;state:TentacleState;enteredAt:number;targetId?:string;victimId?:string;nextScan:number;nextSolve:number;nextDamage:number;overrideUntil:number;motion:TentaclePose;sampled:TentaclePose;motionTick:number;desired:TentaclePose;grabPose?:TentaclePose;holdPose?:TentaclePose;holdPoint?:Vector3;anchor?:Vector3;lastMoveTick:number;tipError:number;anchorError:number};
@@ -56,7 +59,7 @@ const entityById=(id?:string):Entity|undefined=>{
 };
 const alive=(entity?:Entity):entity is Entity=>!!entity?.isValid&&(entity.getComponent("minecraft:health")?.currentValue??0)>0;
 const validVictim=(entity:Entity|undefined,tentacle:Entity):entity is Entity=>{
- if(!alive(entity)||entity.id===tentacle.id||entity.dimension.id!==tentacle.dimension.id||entity.getComponent("minecraft:type_family")?.hasTypeFamily("wither_storm"))return false;
+ if(!alive(entity)||entity.id===tentacle.id||entity.dimension.id!==tentacle.dimension.id||isWitherStormFamily(entity))return false;
  if(!(entity instanceof Player))return true;
  const mode=entity.getGameMode();return mode!==GameMode.Spectator&&(mode!==GameMode.Creative||TENTACLE_GRAB.TARGET_CREATIVE_PLAYERS);
 };
@@ -73,7 +76,7 @@ const pointLoaded=(entity:Entity,point:Vector3)=>point.y>=entity.dimension.heigh
 const dropVictim=(entity:Entity|undefined,state:GrabState)=>{
  const id=state.victimId;if(id&&victimOwners.get(id)===entity?.id)victimOwners.delete(id);
  const victim=entityById(id);if(victim?.isValid)try{if(victim instanceof Player)victim.onScreenDisplay.setActionBar("");else victim.clearVelocity()}catch(error){reportCaughtError("systems/proceduralTentacle","release velocity",error,{cooldownTicks:40});}
- state.escapeEffort=0;state.lastStruggleTick=-Infinity;state.lastJump=false;state.nextEscapePrompt=0;state.grabEscapeHits=0;state.lastEscapeHitTick=-Infinity;state.targetingMode="normal";state.closestDistalContact=Infinity;state.shakePending=false;state.attached=false;state.victimId=undefined;state.targetId=undefined;state.anchor=undefined;state.holdPoint=undefined;
+ state.escapeEffort=0;state.lastStruggleTick=-Infinity;state.lastJump=false;state.nextEscapePrompt=0;state.grabEscapeHits=0;state.lastEscapeHitTick=-Infinity;state.targetingMode="normal";state.closestDistalContact=Infinity;state.shakePending=false;state.attached=false;state.victimId=undefined;state.targetId=undefined;state.anchor=undefined;state.holdPoint=undefined;state.grabPose=undefined;state.holdPose=undefined;state.grabCandidateUntil=0;state.attack=undefined;
 };
 export const releaseTentacle=(id:string):boolean=>{
  const state=states.get(id);if(!state)return false;
@@ -263,6 +266,11 @@ const updateGrab=(entity:Entity)=>{
  const state=stateFor(entity),now=system.currentTick,pose=readTentaclePose(entity),physical=tentaclePhysics(entity);
  if(state.scale!==physical.scale){state.scale=physical.scale;state.nextSolve=0;state.terrain.safe=undefined;state.terrain.nextIdle=0;if(state.victimId||state.state.startsWith("slam_"))releaseTentacle(entity.id);}
  advanceMotion(entity,state,pose);syncVisual(state);
+ if(entity.getProperty("decayed:tentacle_severed")){
+  if(state.state==="hurt"&&now-state.enteredAt>=TENTACLE_DEFENSE.HURT_TICKS)transition(state,"idle");
+  if(state.victimId||state.targetId){dropVictim(entity,state);transition(state,"idle");}
+  state.attack=undefined;state.overrideUntil=0;applyTentacleIntent(entity,state,stepPose(pose,TENTACLE_REST,physical.response),physical.response,1);return;
+ }
  if(state.grabEscapeHits&&now-state.lastEscapeHitTick>TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT){state.grabEscapeHits=0;state.lastEscapeHitTick=-Infinity;}
  const health=entity.getComponent("minecraft:health");
  if(health&&now-state.lastDamageTick>=TENTACLE_DEFENSE.REGEN_DELAY&&now>=state.nextRegen){state.nextRegen=now+TENTACLE_DEFENSE.REGEN_INTERVAL;if(health.currentValue>0&&health.currentValue<health.effectiveMax)health.setCurrentValue(Math.min(health.effectiveMax,health.currentValue+TENTACLE_DEFENSE.REGEN_AMOUNT));}
@@ -302,7 +310,7 @@ const updateGrab=(entity:Entity)=>{
    else{victim.clearVelocity();if(!victim.tryTeleport(destination,{checkForBlocks:true,keepVelocity:false})){releaseTentacle(entity.id);return;}}
    state.anchor=anchor;state.anchorError=tentacleDistance(targetPoint(victim),anchor);
    if(state.state==="grabbing"&&state.progress>=1&&state.anchorError<TENTACLE_ATTACK.ARRIVAL_ERROR*state.scale&&state.tipError<TENTACLE_ATTACK.ARRIVAL_ERROR*state.scale){state.attached=true;transition(state,"holding");state.nextDamage=now+TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;state.holdPose=readTentaclePose(entity);state.nextSolve=now;}
-   if(state.shakePending&&state.attached){state.shakePending=false;if(victim instanceof Player)try{victim.runCommand("camerashake add @s 0.25 0.45 positional");}catch(error){reportCaughtError("systems/proceduralTentacle","initial grab camera shake",error,{cooldownTicks:40});}}
+   if(state.attached){state.shakePending=false;renewTentacleGrabShake(victim);}
   }
   if(state.state==="holding"&&now>=state.nextDamage){
    state.nextDamage=now+TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;
@@ -416,6 +424,7 @@ system.run(()=>{
   for(const entity of world.getDimension(dimension).getEntities({type:"decayed:tentacle"}).slice(0,TENTACLE_TEST.MAX_ENTITIES))enroll(entity);
  }catch(error){reportCaughtError("systems/proceduralTentacle","enroll existing tentacles",error,{cooldownTicks:200});}
 });
+world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity})=>{if(tracked.has(entity.id))releaseTentacle(entity.id);},{entityTypes:["decayed:tentacle"],eventTypes:["decayed:sever"]});
 world.afterEvents.entityRemove.subscribe(({removedEntityId})=>{const owner=victimOwners.get(removedEntityId);if(owner)releaseTentacle(owner);forget(removedEntityId);});
 world.afterEvents.entityDie.subscribe(({deadEntity})=>{const owner=victimOwners.get(deadEntity.id);if(owner)releaseTentacle(owner);if(tracked.has(deadEntity.id))forget(deadEntity.id);});
 world.afterEvents.playerButtonInput.subscribe(({player,button,newButtonState})=>{
@@ -430,6 +439,7 @@ world.afterEvents.entityHurt.subscribe(({hurtEntity,damageSource,damage})=>{
  enroll(hurtEntity);const held=states.get(hurtEntity.id);if(!held)return;
  if(damage>0){held.lastDamageTick=system.currentTick;held.nextRegen=system.currentTick+TENTACLE_DEFENSE.REGEN_DELAY;}
  const attacker=damageSource.damagingEntity,external=damage>0&&attacker?.isValid&&attacker.id!==hurtEntity.id&&attacker.dimension.id===hurtEntity.dimension.id&&(damageSource.cause===EntityDamageCause.entityAttack||damageSource.cause===EntityDamageCause.projectile);
+ if(external){const source=damageSource.damagingProjectile?.isValid?damageSource.damagingProjectile.location:attacker.getHeadLocation();tentacleHitParticle(hurtEntity,closestTentacleDistalContact(tentacleArticulation(hurtEntity.location,hurtEntity.getRotation(),held.motion,held.scale,held.idle),source,0).point);}
  if(external&&alive(attacker)){held.hurtLowUntil=system.currentTick+TENTACLE_DEFENSE.HURT_LOW_TICKS;syncVisual(held,0.2);}
  if(held.state==="grabbing"||held.state==="holding"){
   if(external){held.grabEscapeHits=system.currentTick-held.lastEscapeHitTick>TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT?1:held.grabEscapeHits+1;held.lastEscapeHitTick=system.currentTick;
@@ -461,11 +471,11 @@ system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{
  if(id==="decayed:tentacle_profile"){Object.assign(TENTACLE_PROFILE,{enabled:message.trim()!=="off",lastUpdateMs:0,totalUpdateMs:0,updates:0,peakUpdateMs:0});return;}
  if(id==="decayed:tentacle_debug"){TENTACLE_GRAB.DEBUG=message.trim()!=="off";TENTACLE_GRAB.DEBUG_DETAILS=message.trim()==="details";return;}
  if(id==="decayed:tentacle_auto"){TENTACLE_GRAB.ENABLED=message.trim()!=="off";if(!TENTACLE_GRAB.ENABLED)for(const key of tracked.keys())releaseTentacle(key);return;}
- if(id!=="decayed:tentacle_release"&&id!=="decayed:tentacle_read")return;
+ if(id!=="decayed:tentacle_release"&&id!=="decayed:tentacle_read"&&id!=="decayed:tentacle_sever")return;
  const nearby=[...tracked.values()].filter(entity=>entity.isValid&&(!sourceEntity||(entity.dimension.id===sourceEntity.dimension.id&&tentacleDistance(entity.location,sourceEntity.location)<=tentaclePhysics(entity).range))).sort((a,b)=>sourceEntity?tentacleDistance(a.location,sourceEntity.location)-tentacleDistance(b.location,sourceEntity.location):0);
  const selected=sourceEntity?.typeId==="decayed:tentacle"?sourceEntity.id:sourceEntity?victimOwners.get(sourceEntity.id)??nearby[0]?.id:undefined;
  const ids=selected?[selected]:sourceEntity?[]:[...tracked.keys()];
- for(const key of ids){if(id==="decayed:tentacle_release")releaseTentacle(key);else if(TENTACLE_GRAB.DEBUG&&sourceEntity instanceof Player){const state=readTentacleGrabState(key);if(state)sourceEntity.sendMessage(describeTentacle(tracked.get(key)!));}}
+ for(const key of ids){if(id==="decayed:tentacle_sever"){const entity=tracked.get(key);if(entity){releaseTentacle(key);entity.triggerEvent("decayed:sever");}}else if(id==="decayed:tentacle_release")releaseTentacle(key);else if(TENTACLE_GRAB.DEBUG&&sourceEntity instanceof Player){const state=readTentacleGrabState(key);if(state)sourceEntity.sendMessage(describeTentacle(tracked.get(key)!));}}
 });
 system.runInterval(()=>{
  if(!PROCEDURAL_TENTACLE_TEST.enabled||(!TENTACLE_GRAB.DEBUG&&!TENTACLE_TEST.RETURN_TO_REST))return;

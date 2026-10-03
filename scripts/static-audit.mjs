@@ -14,7 +14,7 @@ for(const file of files){
   const source=await readFile(file,"utf8"),relative=file.slice(root.length+1).replaceAll("\\","/");
   if(/runCommandAsync/.test(source))failures.push(`${relative}: removed runCommandAsync API`);
   const nativeCalls=[...source.matchAll(/system\.run(?:Timeout|Interval)?\s*\(/g)].length;
-  const nativeLimit=relative==="core/Scheduler.ts"?Infinity:relative==="systems/proceduralTentacle.ts"?3:relative==="systems/endertownGenerator.ts"?5:relative==="clusters/clusterDarkness.ts"?1:0;
+  const nativeLimit=relative==="core/Scheduler.ts"?Infinity:relative==="systems/proceduralTentacle.ts"?3:relative==="systems/stormTentacle.ts"?1:relative==="systems/endertownGenerator.ts"?5:relative==="clusters/clusterDarkness.ts"?1:0;
   if(nativeCalls>nativeLimit)failures.push(relative+": untracked system.run* call");
   if(/\bonPlayerDestroy\s*[:(]/.test(source))failures.push(`${relative}: removed onPlayerDestroy custom-component callback`);
   if(/\bGameMode\.(?:creative|survival|adventure|spectator)\b/.test(source))failures.push(`${relative}: obsolete lowercase GameMode member`);

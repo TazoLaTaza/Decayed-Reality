@@ -221,7 +221,7 @@ const solveTentaclePose=(position:Vector3,rotation:{x:number;y:number},target:Ve
   tentacleMetrics.solveCandidates++;
   const points=waypoints.length?tentacleJoints(position,rotation,pose,entityScale,searchAmount):[],tip=lockedCurl!==undefined&&lockedCurl>REACH_CURL_LIMIT&&searchAmount===0?tentacleGrip(position,rotation,pose,entityScale):points.length?points[5]:tentacleTip(position,rotation,pose,entityScale,0,0,searchAmount);
   const contact=closeQuarters?closestTentacleDistalContact(tentacleArticulation(position,rotation,pose,entityScale),target).point:near?tentacleArticulation(position,rotation,pose,entityScale).slice(32).reduce((best,point)=>tentacleDistance(point,target)<tentacleDistance(best,target)?point:best,tip):tip;
-  let cost=tentacleDistance(contact,target)+Math.max(0,target.y-contact.y)*(closeQuarters?1:4);
+  let cost=tentacleDistance(contact,target)+(!reachOnly||targetClass(Math.hypot(local.x,local.y,local.z),entityScale)!=="far"?Math.max(0,target.y-contact.y)*(closeQuarters?1:4):0);
   if(reachOnly){let energy=0;for(let index=0;index<TENTACLE_CHAIN.length;index+=4){const joint=tentacleBoneRotation(pose,index);energy+=4*(joint.y*joint.y+joint.z*joint.z);}
    cost+=pose.curl*2*entityScale+(closeQuarters?pose.extension*0.3*entityScale:0)+energy*0.00002*entityScale+(1-pose.extension)*0.02*entityScale+Math.max(0,Math.hypot(local.x,local.y,local.z)-tentacleDistance(position,tip))*0.1;
   }
@@ -241,7 +241,7 @@ const solveTentaclePose=(position:Vector3,rotation:{x:number;y:number},target:Ve
   if(seedError<error){pose=seed;error=seedError;}
  }
  // ponytail: bounded local refinement; waypoint fitting cannot navigate a maze.
- for(const step of near||waypoints.length||lockedCurl!==undefined||searchAmount?[30,15,7.5]:[15,7.5])for(const key of ["yaw","pitch","extension","curl"] as const){
+ for(const step of near||waypoints.length||lockedCurl!==undefined||searchAmount?[30,15,7.5]:[30,15,7.5])for(const key of ["yaw","pitch","extension","curl"] as const){
   if(key==="curl"&&(lockedCurl!==undefined||reachOnly&&!waypoints.length))continue;
   for(const sign of [-1,1]){
    const candidate=clampTentaclePose({...pose,[key]:pose[key]+sign*(key==="yaw"||key==="pitch"?step:step/150)});if(lockedCurl===undefined)candidate.curl=Math.min(reachOnly?curlLimit:REACH_CURL_LIMIT,candidate.curl);

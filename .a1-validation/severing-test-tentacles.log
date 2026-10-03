@@ -1,0 +1,188 @@
+Command: npm run test:tentacles
+Exit code: 1
+stdout truncated: false
+stderr truncated: false
+
+STDOUT
+
+> decayed-reality@1.0.0 test:tentacles
+> node --experimental-strip-types "D:/mydocs-server/add-on test/scripts/tentacle-animation-tests.ts"
+
+✔ Bedrock rejects empty bones and empty controller animation lists (11.0734ms)
+✖ every owner and extracted destination has its expected file, payload and live caller (6.3976ms)
+✖ extracted channels reconstruct every original keyframe and metadata field (41.2262ms)
+✖ BP cluster alias resolves and birth time is captured in animation context (2.211ms)
+✖ all Storm aliases resolve and the full pack has no duplicate identifiers (2.818ms)
+✔ migrated animation graph has no unresolved aliases or duplicate identifiers (2.2371ms)
+✔ one logical owner controls each tentacle hierarchy (1.3119ms)
+✔ geometry descendants and procedural names match the ownership map (1328.4521ms)
+✔ legacy events route A roots and full B choreography, with a complete reset (0.6023ms)
+✖ phase, distance, health, birth, Play Dead and render rules are preserved (10.9115ms)
+✔ two attacks coexist while inactive channels follow phase-specific idle (13.6914ms)
+✔ same-tick writes, independent timeouts, invalid input and reload reset (1.2615ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 7
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1470.371
+
+✖ failing tests:
+
+test at D:\mydocs-server\add-on test\scripts\tentacle-animation-tests.ts:53:7
+✖ every owner and extracted destination has its expected file, payload and live caller (6.3976ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/birth/birth.animation.json'
+  -   'Decayed_Reality_RP/animations/wither_storm/tentacles/destroyer/motion.animation.json'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:65:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:53:7 {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\tentacle-animation-tests.ts:76:7
+✖ extracted channels reconstruct every original keyframe and metadata field (41.2262ms)
+  AssertionError [ERR_ASSERTION]: tentacle_attack_destroyerA1 body changed
+  + actual - expected
+  
+  + 'f2f7a2418af5208ac54471569610888ae3510cd3b909a69d044c300df7066b53'
+  - 'ec67eefb2861a7552521cf0ff5baa166a94545431ffc6d27d046bae2d5058016'
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:79:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:76:7 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'f2f7a2418af5208ac54471569610888ae3510cd3b909a69d044c300df7066b53',
+    expected: 'ec67eefb2861a7552521cf0ff5baa166a94545431ffc6d27d046bae2d5058016',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\tentacle-animation-tests.ts:92:7
+✖ BP cluster alias resolves and birth time is captured in animation context (2.211ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  16.3 !== 30
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:102:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:92:7 {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 16.3,
+    expected: 30,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\tentacle-animation-tests.ts:106:7
+✖ all Storm aliases resolve and the full pack has no duplicate identifiers (2.818ms)
+  AssertionError [ERR_ASSERTION]: Duplicate pack animation/controller identifiers
+  + actual - expected
+  
+  + [
+  +   'animation.decayed_ultimate.first_person',
+  +   'animation.decayed_ultimate.third_person',
+  +   'animation.human.scared',
+  +   'animation.commanded_wither_spawn',
+  +   'animation.commanded_wither_idle_normal',
+  +   'animation.commanded_wither_idle_storm',
+  +   'animation.commanded_wither_idle_destroyer_storm',
+  +   'animation.wither_admin.ambience',
+  +   'animation.wither_admin.ambience_covered',
+  +   'animation.wither_admin.particle_beam',
+  +   'animation.wither_admin.no_particle_beam',
+  +   'animation.wither_admin.hatred',
+  +   'animation.wither_admin.taking_over',
+  +   'animation.wither_admin.particle',
+  +   'animation.wither_admin.tentacles_idle'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:108:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:106:7 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\tentacle-animation-tests.ts:152:7
+✖ phase, distance, health, birth, Play Dead and render rules are preserved (10.9115ms)
+  AssertionError [ERR_ASSERTION]: destroyer_a1:destroyer:phase4_idle
+  + actual - expected
+  
+    [
+      {
+  +     hurt_low: "v.t_destroyer_a1 == 4 && v.a1_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 6 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+  +   },
+  +   {
+  +     hurt: "v.t_destroyer_a1 == 5 && v.a1_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 6 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+  +   },
+  +   {
+  +     panic: "v.t_destroyer_a1 == 6 && v.a1_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 6 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+  +   },
+  +   {
+  +     procedural_grab: "v.t_destroyer_a1 == 3 && v.a1_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 6 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+  +   },
+  +   {
+        phase4_idle_extra: "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+      },
+      {
+        phase5_idle: "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+      },
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:163:171)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at run (node:internal/test_runner/harness:398:12)
+      at test (node:internal/test_runner/harness:407:12)
+      at file:///D:/mydocs-server/add-on%20test/scripts/tentacle-animation-tests.ts:152:7 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+STDERR
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings

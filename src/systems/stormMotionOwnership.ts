@@ -100,3 +100,6 @@ function hasTag(entity:Entity,tag:string):boolean {
     return false;
   }
 }
+
+export const STORM_YAW_PAUSE_RADIUS=35*1.45,STORM_YAW_RESUME_RADIUS=40*1.45;
+export const stormBodyOrientationHeld=(held:boolean,horizontal:number,vertical=0)=>horizontal<=(held?STORM_YAW_RESUME_RADIUS:STORM_YAW_PAUSE_RADIUS)&&Math.abs(vertical)<=(held?STORM_YAW_RESUME_RADIUS:STORM_YAW_PAUSE_RADIUS)*3;

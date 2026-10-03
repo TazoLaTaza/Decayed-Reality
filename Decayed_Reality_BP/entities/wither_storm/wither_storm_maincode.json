@@ -265,7 +265,10 @@
         "decayed:tentacles_1": {"type":"int","client_sync":true,"default":0,"range":[0,262143]},
         "decayed:tentacles_2": {"type":"int","client_sync":true,"default":0,"range":[0,262143]},
         "decayed:tentacles_3": {"type":"int","client_sync":true,"default":0,"range":[0,262143]},
-        "decayed:tentacles_4": {"type":"int","client_sync":true,"default":0,"range":[0,262143]}
+        "decayed:tentacles_4": {"type":"int","client_sync":true,"default":0,"range":[0,262143]},
+        "decayed:tentacle_pose_0": { "type": "int", "range": [0, 16777215], "default": 0, "client_sync": true },
+        "decayed:tentacle_pose_1": { "type": "int", "range": [0, 16777215], "default": 0, "client_sync": true },
+        "decayed:tentacle_pose_2": { "type": "int", "range": [0, 16777215], "default": 0, "client_sync": true }
       }
     },
     "components": {
@@ -2720,6 +2723,7 @@
         }
       },
       "head_inactive": {
+        "set_property": { "decayed:has_beam": false },
         "remove": {
           "component_groups": [
             "head_active"

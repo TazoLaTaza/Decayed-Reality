@@ -1,0 +1,88 @@
+Command: npm run build
+Exit code: 0
+stdout truncated: false
+stderr truncated: false
+
+STDOUT
+
+> decayed-reality@1.0.0 build
+> npm run generate:tentacle && npm run generate:storm-animations && npm run generate:storm-tentacle && npm run validate:storm-tentacle && npm run validate:storm-animations && npm run test:log && npm run typecheck && npm run audit && node scripts/clean-generated.mjs && esbuild src/main.ts --bundle --minify --format=esm --target=es2020 --outfile=Decayed_Reality_BP/scripts/main.js --external:@minecraft/server --external:@minecraft/server-ui --external:@minecraft/server-admin --external:@minecraft/server-gametest --external:@minecraft/server-net --external:@minecraft/server-editor --external:@minecraft/common
+
+
+> decayed-reality@1.0.0 generate:tentacle
+> node --experimental-strip-types scripts/generate-procedural-tentacle.ts
+
+
+> decayed-reality@1.0.0 generate:storm-animations
+> node --experimental-strip-types scripts/generate-storm-animation-library.ts
+
+364 authored clips from 232 shared source templates in 15 purpose files; public IDs, concrete bone mappings, lengths and keyframes preserved by hashes.
+
+> decayed-reality@1.0.0 generate:storm-tentacle
+> node --experimental-strip-types scripts/generate-storm-tentacle.ts
+
+Validated five owner geometries, grab_A6 belongs to A2, 15 A1 control joints, 32 Storm properties; 8 deterministic outputs.
+
+> decayed-reality@1.0.0 validate:storm-tentacle
+> node --experimental-strip-types scripts/validate-storm-tentacle.ts
+
+A1 JSON, property/alias/controller/bone chain, ownership, Molang structure and deterministic-source checks passed; 10 invalid-resource mutations rejected. 15 pre-existing duplicate RP identifiers remain outside this migration. Engine Molang/Content Log validation remains required.
+
+> decayed-reality@1.0.0 validate:storm-animations
+> node --experimental-strip-types scripts/validate-storm-animation-library.ts
+
+364 authored hashes, 364 ownership records, 583 controller aliases, 1451 owned bones across 13 actual geometries, strict JSON/keyframe/length/bone/property/Molang-structure checks and six invalid mutations passed. 15 unrelated legacy duplicate IDs remain; engine parsing requires a fresh Content Log.
+
+> decayed-reality@1.0.0 test:log
+> node --experimental-strip-types "D:/mydocs-server/add-on test/scripts/log-regression-tests.ts"
+
+✔ entity float property defaults and ranges use float literals (112.6026ms)
+✔ Commanded environment sensor declares triggers (2.7664ms)
+✔ reported animation tracks do not combine expressions with precomputed cubic interpolation (14.17ms)
+✔ ported block placements and item icons resolve (117.7184ms)
+✔ config reads wait for world readiness and persisted settings survive reload (139.2996ms)
+✔ removed entities do not trigger native component or death snapshot reads (100.7771ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 500.4031
+
+> decayed-reality@1.0.0 typecheck
+> tsc --noEmit
+
+
+> decayed-reality@1.0.0 audit
+> node scripts/static-audit.mjs
+
+Static audit passed for 167 TypeScript files; 12 legacy files remain unchecked.
+
+STDERR
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+(node:32472) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/generate-procedural-tentacle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33396) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/generate-storm-animation-library.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14304) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/generate-storm-tentacle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26040) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/validate-storm-tentacle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31056) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/validate-storm-animation-library.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  Decayed_Reality_BP\scripts\main.js  710.6kb
+
+⚡ Done in 89ms

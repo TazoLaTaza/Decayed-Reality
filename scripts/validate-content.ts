@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+const require=createRequire(import.meta.url);
 const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process");
 const root=process.cwd(),bp="Decayed_Reality_BP",rp="Decayed_Reality_RP",failures:string[]=[];
 const changed=[...new Set([...cp.execFileSync("git",["-c","core.quotepath=false","diff","--name-only"],{encoding:"utf8"}).split(/\r?\n/),...cp.execFileSync("git",["-c","core.quotepath=false","ls-files","--others","--exclude-standard"],{encoding:"utf8"}).split(/\r?\n/)])].filter(Boolean);

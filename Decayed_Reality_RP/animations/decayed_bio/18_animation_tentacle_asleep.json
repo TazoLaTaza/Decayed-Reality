@@ -190,7 +190,9 @@
 				"bone58": {
 					"rotation": [0, "math.sin(query.life_time*21)*27", "-math.cos(query.life_time*21)*27 "]
 				}
-			}
+			},
+			"override_previous_animation": false,
+			"blend_weight": 0.002
 		},
 		"animation.decayed_bio.tentacle.slight_sleep": {
 			"loop": true,
@@ -304,7 +306,9 @@
 				"bone58": {
 					"rotation": [0, "math.sin(query.life_time*21)*27", "-math.cos(query.life_time*21)*27 "]
 				}
-			}
+			},
+			"override_previous_animation": false,
+			"blend_weight": 0.002
 		},
 		"animation.decayed_bio.tentacle.panic": {
 			"loop": true,
@@ -4036,35 +4040,11 @@
 			"particle_effects": {
 				"0.25": [
 					{
-						"effect": "obsidian_break",
-						"locator": "obsidian"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian7"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian8"
-					},
-					{
 						"effect": "cool_effect",
 						"locator": "portal"
 					}
 				],
 				"1.75": [
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian2"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian8"
-					},
 					{
 						"effect": "cool_effect",
 						"locator": "portal"
@@ -4072,26 +4052,16 @@
 				],
 				"3.0833": [
 					{
-						"effect": "obsidian_break",
-						"locator": "obsidian"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian4"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian8"
-					},
-					{
 						"effect": "cool_effect",
 						"locator": "portal"
 					}
 				]
-			}
+			},
+			"override_previous_animation": false,
+			"blend_weight": 0.002
 		},
 		"animation.decayed_bio.tentacle.hurt": {
-			"loop": true,
+			"loop": "hold_on_last_frame",
 			"animation_length": 4.0833,
 			"bones": {
 				"bone": {
@@ -7812,38 +7782,16 @@
 			"particle_effects": {
 				"0.0": [
 					{
-						"effect": "obsidian_break",
-						"locator": "obsidian"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian7"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian8"
-					},
-					{
 						"effect": "cool_effect",
 						"locator": "portal"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian2"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian3 "
 					}
 				]
-			}
+			},
+			"override_previous_animation": false,
+			"blend_weight": 0.002
 		},
 		"animation.decayed_bio.tentacle.hurt_low": {
-			"loop": true,
+			"loop": "hold_on_last_frame",
 			"animation_length": 1.9167,
 			"bones": {
 				"bone": {
@@ -9990,18 +9938,8 @@
 				}
 			},
 			"sound_effects": {},
-			"particle_effects": {
-				"0.0": [
-					{
-						"effect": "cool_effect",
-						"locator": "portal"
-					},
-					{
-						"effect": "obsidian_break",
-						"locator": "obsidian8"
-					}
-				]
-			}
+			"override_previous_animation": false,
+			"blend_weight": 0.008
 		}
 	}
 }

@@ -13,13 +13,13 @@
               "hurt_low": "q.property('decayed:tentacle_state') == 4"
             },
             {
-              "panic": "q.health <= 15"
+              "panic": "(q.health <= 15) || (q.property('decayed:tentacle_severed') && q.property('decayed:tentacle_state') != 3 && q.property('decayed:tentacle_state') != 4)"
             },
             {
-              "grab": "q.property('decayed:tentacle_state') == 2"
+              "grab": "(q.property('decayed:tentacle_state') == 2) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "attack": "q.property('decayed:tentacle_state') == 1"
+              "attack": "(q.property('decayed:tentacle_state') == 1) && !q.property('decayed:tentacle_severed')"
             }
           ],
           "blend_transition": 0.35,
@@ -40,20 +40,19 @@
               "hurt_low": "q.property('decayed:tentacle_state') == 4"
             },
             {
-              "panic": "q.health <= 15"
+              "panic": "(q.health <= 15) || (q.property('decayed:tentacle_severed') && q.property('decayed:tentacle_state') != 3 && q.property('decayed:tentacle_state') != 4)"
             },
             {
-              "grab": "q.property('decayed:tentacle_state') == 2"
+              "grab": "(q.property('decayed:tentacle_state') == 2) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "default": "q.property('decayed:tentacle_state') == 0"
+              "default": "(q.property('decayed:tentacle_state') == 0) && !q.property('decayed:tentacle_severed')"
             }
           ],
           "blend_transition": 0.25
         },
         "grab": {
           "animations": [
-            "slight_sleep",
             "grab"
           ],
           "transitions": [
@@ -64,19 +63,20 @@
               "hurt_low": "q.property('decayed:tentacle_state') == 4"
             },
             {
-              "panic": "q.health <= 15"
+              "panic": "(q.health <= 15) || (q.property('decayed:tentacle_severed') && q.property('decayed:tentacle_state') != 3 && q.property('decayed:tentacle_state') != 4)"
             },
             {
-              "attack": "q.property('decayed:tentacle_state') == 1"
+              "attack": "(q.property('decayed:tentacle_state') == 1) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "default": "q.property('decayed:tentacle_state') == 0"
+              "default": "(q.property('decayed:tentacle_state') == 0) && !q.property('decayed:tentacle_severed')"
             }
           ],
           "blend_transition": 0.4
         },
         "hurt": {
           "animations": [
+            "asleep",
             "hurt"
           ],
           "blend_transition": 0.2,
@@ -85,21 +85,22 @@
               "hurt_low": "q.property('decayed:tentacle_state') == 4"
             },
             {
-              "panic": "q.property('decayed:tentacle_state') != 3 && q.health <= 15"
+              "panic": "(q.property('decayed:tentacle_state') != 3 && q.health <= 15) || (q.property('decayed:tentacle_severed') && q.property('decayed:tentacle_state') != 3 && q.property('decayed:tentacle_state') != 4)"
             },
             {
-              "grab": "q.property('decayed:tentacle_state') == 2"
+              "grab": "(q.property('decayed:tentacle_state') == 2) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "attack": "q.property('decayed:tentacle_state') == 1"
+              "attack": "(q.property('decayed:tentacle_state') == 1) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "default": "q.property('decayed:tentacle_state') == 0"
+              "default": "(q.property('decayed:tentacle_state') == 0) && !q.property('decayed:tentacle_severed')"
             }
           ]
         },
         "panic": {
           "animations": [
+            "asleep",
             "panic"
           ],
           "blend_transition": 0.35,
@@ -111,18 +112,19 @@
               "hurt_low": "q.property('decayed:tentacle_state') == 4"
             },
             {
-              "grab": "q.health > 15 && q.property('decayed:tentacle_state') == 2"
+              "grab": "(q.health > 15 && q.property('decayed:tentacle_state') == 2) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "attack": "q.health > 15 && q.property('decayed:tentacle_state') == 1"
+              "attack": "(q.health > 15 && q.property('decayed:tentacle_state') == 1) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "default": "q.health > 15 && q.property('decayed:tentacle_state') == 0"
+              "default": "(q.health > 15 && q.property('decayed:tentacle_state') == 0) && !q.property('decayed:tentacle_severed')"
             }
           ]
         },
         "hurt_low": {
           "animations": [
+            "asleep",
             "hurt_low"
           ],
           "blend_transition": 0.2,
@@ -131,16 +133,16 @@
               "hurt": "q.property('decayed:tentacle_state') == 3"
             },
             {
-              "panic": "q.property('decayed:tentacle_state') != 4 && q.health <= 15"
+              "panic": "(q.property('decayed:tentacle_state') != 4 && q.health <= 15) || (q.property('decayed:tentacle_severed') && q.property('decayed:tentacle_state') != 3 && q.property('decayed:tentacle_state') != 4)"
             },
             {
-              "grab": "q.property('decayed:tentacle_state') == 2"
+              "grab": "(q.property('decayed:tentacle_state') == 2) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "attack": "q.property('decayed:tentacle_state') == 1"
+              "attack": "(q.property('decayed:tentacle_state') == 1) && !q.property('decayed:tentacle_severed')"
             },
             {
-              "default": "q.property('decayed:tentacle_state') == 0"
+              "default": "(q.property('decayed:tentacle_state') == 0) && !q.property('decayed:tentacle_severed')"
             }
           ]
         }

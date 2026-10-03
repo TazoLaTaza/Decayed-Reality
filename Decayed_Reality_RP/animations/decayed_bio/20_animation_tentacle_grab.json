@@ -49,7 +49,9 @@
 				"bone57": {
 					"rotation": [0, -62.5, 0]
 				}
-			}
+			},
+			"override_previous_animation": false,
+			"blend_weight": 0.002
 		}
 	}
 }

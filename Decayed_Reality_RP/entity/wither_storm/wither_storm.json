@@ -118,7 +118,13 @@
           "v.sz2=1.0;",
           "v.sx3=1.0;",
           "v.sy3=1.0;",
-          "v.sz3=1.0;"
+          "v.sz3=1.0;",
+          "v.a1_yaw = 0.0;",
+          "v.a1_pitch = 0.0;",
+          "v.a1_curl = 0.0;",
+          "v.a1_extension = 1.0;",
+          "v.a1_meta = -1.0; v.a1_sleep_time = 0.0; v.a1_stretch = 1.0; v.a1_distal = 1.0;",
+          "v.a1_extra = q.property('decayed:storm_phases') == 'phase4_extras' ? 1.0 : 0.0;"
         ],
         "pre_animation": [
           "v.proc = (q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0);",
@@ -348,7 +354,23 @@
           "v.t_procedural_right_6 = math.mod(math.floor((q.has_property('decayed:tentacles_4') ? q.property('decayed:tentacles_4') : 0)/8),8);",
           "v.t_procedural_right_7 = math.mod(math.floor((q.has_property('decayed:tentacles_4') ? q.property('decayed:tentacles_4') : 0)/64),8);",
           "v.t_procedural_right_8 = math.mod(math.floor((q.has_property('decayed:tentacles_4') ? q.property('decayed:tentacles_4') : 0)/512),8);",
-          "v.tentacle_body_legacy = (q.has_property('decayed:tentacle_attack') ? q.property('decayed:tentacle_attack') : 0); v.tentacle_body_legacy = v.tentacle_body_legacy >= 6 && v.tentacle_body_legacy <= 7 ? v.tentacle_body_legacy : 0;"
+          "v.tentacle_body_legacy = (q.has_property('decayed:tentacle_attack') ? q.property('decayed:tentacle_attack') : 0); v.tentacle_body_legacy = v.tentacle_body_legacy >= 6 && v.tentacle_body_legacy <= 7 ? v.tentacle_body_legacy : 0;",
+          "v.a1_channel_0 = math.clamp((q.has_property('decayed:tentacle_pose_0') ? q.property('decayed:tentacle_pose_0') : 0), 0.0, 16777215.0);",
+          "v.a1_channel_1 = math.clamp((q.has_property('decayed:tentacle_pose_1') ? q.property('decayed:tentacle_pose_1') : 0), 0.0, 16777215.0);",
+          "v.a1_channel_2 = math.clamp((q.has_property('decayed:tentacle_pose_2') ? q.property('decayed:tentacle_pose_2') : 0), 0.0, 16777215.0);",
+          "v.a1_packed = math.mod(v.a1_channel_0, 8.0) == 1.0 ? v.a1_channel_0 : (math.mod(v.a1_channel_1, 8.0) == 1.0 ? v.a1_channel_1 : (math.mod(v.a1_channel_2, 8.0) == 1.0 ? v.a1_channel_2 : 0.0));",
+          "v.a1_alpha = 1.0 - math.pow(0.5, math.max(0.0, q.delta_time) * 18.0);",
+          "v.a1_yaw = v.a1_yaw + ((v.a1_packed > 0.0 ? (math.clamp(-90.0 + math.mod(math.floor(v.a1_packed / 8.0), 64.0) / 63.0 * 180.0, -90.0, 90.0)) : 0.0) - v.a1_yaw) * v.a1_alpha;",
+          "v.a1_pitch = v.a1_pitch + ((v.a1_packed > 0.0 ? (math.clamp(-90.0 + math.mod(math.floor(v.a1_packed / 512.0), 64.0) / 63.0 * 180.0, -90.0, 90.0)) : 0.0) - v.a1_pitch) * v.a1_alpha;",
+          "v.a1_curl = v.a1_curl + ((v.a1_packed > 0.0 ? (math.clamp(0.0 + math.mod(math.floor(v.a1_packed / 32768.0), 32.0) / 31.0 * 1.0, 0.0, 1.0)) : 0.0) - v.a1_curl) * v.a1_alpha;",
+          "v.a1_extension = v.a1_extension + ((v.a1_packed > 0.0 ? (math.clamp(0.0 + math.mod(math.floor(v.a1_packed / 1048576.0), 16.0) / 15.0 * 1.0, 0.0, 1.0)) : 1.0) - v.a1_extension) * v.a1_alpha;",
+          "v.a1_extra = math.clamp(v.a1_extra + (q.property('decayed:storm_phases') == 'phase4_extras' ? 1.0 : -1.0) * q.delta_time / 2.0, 0.0, 1.0);",
+          "v.a1_meta_value = math.mod(v.a1_channel_1, 8.0) >= 6.0 ? v.a1_channel_1 : 6.0;",
+          "v.a1_sleep_time = v.a1_meta_value != v.a1_meta ? math.mod(math.floor(v.a1_meta_value / 128.0), 8192.0) / 20.0 : math.mod(v.a1_sleep_time + q.delta_time, 360.0);",
+          "v.a1_meta = v.a1_meta_value;",
+          "v.a1_stretch = v.a1_stretch + (1.0 + math.mod(math.floor(v.a1_meta_value / 8.0), 16.0) / 15.0 * 0.2 - v.a1_stretch) * v.a1_alpha;",
+          "v.a1_distal = v.a1_distal + (1.0 - math.floor(v.a1_meta_value / 1048576.0) / 15.0 - v.a1_distal) * v.a1_alpha; v.a1_distal = v.a1_distal < 0.00001 ? 0.0 : (v.a1_distal > 0.99999 ? 1.0 : v.a1_distal);",
+          "v.a1_holding = math.mod(v.a1_channel_1, 8.0) == 7.0;"
         ],
         "animate": [
           {
@@ -1423,7 +1445,13 @@
         "t_body_c_wither_storm_phases": "controller.animation.wither_storm.tentacles.body.c_wither_storm_phases",
         "t_body_c_wither_storm_damage_states": "controller.animation.wither_storm.tentacles.body.c_wither_storm_damage_states",
         "body_reaction_right": "animation.wither_storm.big_tentacle_attack_right",
-        "body_reaction_left": "animation.wither_storm.big_tentacle_attack_left"
+        "body_reaction_left": "animation.wither_storm.big_tentacle_attack_left",
+        "t_destroyer_a1_procedural_grab": "animation.wither_storm.tentacles.destroyer_a1.procedural_grab",
+        "t_destroyer_a1_attack_aim": "animation.wither_storm.tentacles.destroyer_a1.attack_aim",
+        "t_destroyer_a1_hurt_low": "animation.wither_storm.tentacles.destroyer_a1.hurt_low",
+        "t_destroyer_a1_hurt": "animation.wither_storm.tentacles.destroyer_a1.hurt",
+        "t_destroyer_a1_panic": "animation.wither_storm.tentacles.destroyer_a1.panic",
+        "t_destroyer_a1_sleep": "animation.wither_storm.tentacles.destroyer_a1.sleep"
       },
       "render_controllers": [
         {
@@ -1641,9 +1669,15 @@
         "catalyst_death": "mob.wither_storm.storm_death_whoosh",
         "catalyst_native_hurt": "block.command_block_false_hit",
         "catalyst_native_death": "mob.wither.death",
-        "catalyst_native_shoot": "mob.commanded_wither.shoot"
+        "catalyst_native_shoot": "mob.commanded_wither.shoot",
+        "tentacle_panic": "mob.tentacle.death",
+        "tentacle_idle": "mob.tentacle.idle",
+        "tentacule_hurt": "mob.tentacle.hurt",
+        "t_destroyer_a1_pain": "mob.tentacle.death"
       },
       "particle_effects": {
+        "obsidian_break": "decayed:debris_break",
+        "cool_effect": "decayed:tentacle_decay",
         "storm_debris_vertex": "decayed:storm_debris_vertex",
         "storm_debris_procedural": "decayed:debris_ring",
         "decay_aura": "decayed:decay_aura",

@@ -11,7 +11,7 @@ import type { HeadMode, SeatSet, StormGroup } from "./config.js";
 import { clamp, clampMagnitude, distSq, easedAngularStep, halfLifeAlpha, hash, lerp, lerpAngle, localToWorld, randomInt, wrap180 } from "./math.js";
 import { beamLocks, attackTargets, carrierStates, explicitHeadTargets, headAimTargets, headBindings, headModeOverrides, headStates } from "./state.js";
 import type { HeadState, IdleState } from "./state.js";
-import { anchorFor, beamAimRotation, canBeamTarget, currentHeads, currentStormBodies, hasTag, headGroup, isBeamSource, isSkin10Dragon, isSeveredPhase, phaseOf, stormGroup, targetPoint } from "./source.js";
+import { anchorFor, beamAimRotation, canBeamTarget, currentHeads, currentStormBodies, hasTag, headGroup, isBeamSource, isHeadActive, isSkin10Dragon, isSeveredPhase, phaseOf, stormGroup, targetPoint } from "./source.js";
 import { getHeadStructureTarget, isHeadStructureAttackActive, pauseHeadStructureSession } from "./structureTargets.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/headController","return !!entity?.isValid at source line 12",error);return false}};
@@ -21,7 +21,7 @@ let nextFormidibombScan=0,targetCursor=0;
 const targetQueryHeads=new Set<string>();
 const formidibombTarget=(head:Entity):Entity|undefined=>{const lock=formidibombLocks.get(head.id);if(!lock||!valid(lock.bomb)){formidibombLocks.delete(head.id);return undefined}return lock.bomb};
 const refreshFormidibombLocks=(heads:Entity[],tick:number):void=>{
-  const liveHeads=new Set(heads.filter(valid).map(head=>head.id)),reserved=new Set<string>();
+  const liveHeads=new Set(heads.filter(head=>valid(head)&&isHeadActive(head)).map(head=>head.id)),reserved=new Set<string>();
   for(const [headId,lock] of [...formidibombLocks]){
     const head=heads.find(candidate=>candidate.id===headId);
     if(!head||!liveHeads.has(headId)||!headBindings.has(headId)||!valid(lock.bomb)||head.dimension.id!==lock.bomb.dimension.id){formidibombLocks.delete(headId);continue}
@@ -35,7 +35,7 @@ const refreshFormidibombLocks=(heads:Entity[],tick:number):void=>{
   for(const bomb of cache.primedFormidibombs??[]){
     if(!valid(bomb)||bomb.typeId!==FORMIDIBOMB_TARGET_CFG.entityType||reserved.has(bomb.id))continue;
     let best:Entity|undefined,bestD=FORMIDIBOMB_TARGET_CFG.detectionRadius**2;
-    for(const head of heads){if(!valid(head)||!headBindings.has(head.id)||usedHeads.has(head.id)||head.dimension.id!==bomb.dimension.id)continue;const d=distSq(head.location,bomb.location);if(d<=bestD){best=head;bestD=d}}
+    for(const head of heads){if(!valid(head)||!isHeadActive(head)||!headBindings.has(head.id)||usedHeads.has(head.id)||head.dimension.id!==bomb.dimension.id)continue;const d=distSq(head.location,bomb.location);if(d<=bestD){best=head;bestD=d}}
     if(!best)continue;formidibombLocks.set(best.id,{bomb,lastInRange:tick});usedHeads.add(best.id);reserved.add(bomb.id);headAimTargets.delete(best.id);attackTargets.delete(best.id);
   }
 };
@@ -112,6 +112,7 @@ const syncHeadAim=(head:Entity,rotation:Vector2):void=>{
 };
 const attackTarget=(head:Entity):{entity?:Entity;point?:Vector3;fast:boolean}|undefined=>{const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")return targetDescriptor(locked);const cluster=clusterAimTargets.get(head.id);if(valid(cluster))return targetDescriptor(cluster);const candidate=headAimTargets.get(head.id);return valid(candidate)&&candidate.typeId!=="decayed:cluster"?targetDescriptor(candidate):undefined};
 const desiredMode=(head:Entity,storm:Entity):{mode:Exclude<HeadMode,"auto">;target?:{entity?:Entity;point?:Vector3;fast:boolean}}=>{
+  if(!isHeadActive(head))return{mode:"idle"};
   const override=headModeOverrides.get(head.id)??"auto",explicit=explicitHeadTargets.get(head.id),attack=attackTarget(head),bomb=formidibombTarget(head),point=getHeadStructureTarget(head);
   const tracking=bomb?{entity:bomb,point:targetPoint(bomb),fast:true}:distractionTarget(head,storm)??(point?{point,fast:false}:undefined);
   if(override==="idle")return{mode:"idle"};

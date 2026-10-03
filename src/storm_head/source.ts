@@ -49,8 +49,10 @@ export const beamAimRotation=(entity:Entity,position:Vector3,point:Vector3):Vect
   return{x:raw.x-aim.pitch,y:wrap180(raw.y-aim.yaw)};
 };
 
+export const isHeadActive=(entity:Entity):boolean=>valid(entity)&&!entity.getComponent("minecraft:is_chested")&&(entity.getComponent("minecraft:health")?.currentValue??1)>0;
+
 export const isBeamSource=(entity:Entity):boolean=>{
-  if(!valid(entity)||hasTag(entity,"disabled_beam"))return false;
+  if(!isHeadActive(entity)||hasTag(entity,"disabled_beam"))return false;
   if(isCatalystState(entity))return false;
   if(entity.typeId==="decayed:storm_head"||isSkin10Dragon(entity)){
     if(isCommandedHead(entity)&&!commandedHeadOwner(entity))return false;

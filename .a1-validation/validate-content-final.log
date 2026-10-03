@@ -1,0 +1,28 @@
+Exit code: 0
+
+> decayed-reality@1.0.0 validate:content
+> node --experimental-strip-types scripts/validate-content.ts
+
+49 changed JSON files parsed; 146 content documents and 10 custom components checked; no stale identifiers or missing content references.
+
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+warning: in the working copy of 'Decayed_Reality_BP/entities/wither_storm/wither_storm_maincode.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Decayed_Reality_BP/scripts/main.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Decayed_Reality_RP/animation_controllers/wither_storm/tentacles/destroyer_a1.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Decayed_Reality_RP/animations/wither_admin/commanded_wither_spawn.animation.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Decayed_Reality_RP/animations/wither_storm/wither_storm_debris_n_particles.animation.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Decayed_Reality_RP/animations/wither_storm/wither_storm_idle.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Decayed_Reality_RP/entity/wither_storm/wither_storm.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Decayed_Reality_RP/models/entity/decayed_bio/geometry_tentacle.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Decayed_Reality_RP/models/entity/wither_storm_models/storm_phases/wither_storm_phases.geo.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/fixtures/tentacle-animation-ownership.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/generate-procedural-tentacle.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/systems/proceduralTentacle.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/systems/proceduralTentacleTerrain.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/systems/stormHunt.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/systems/stormMotionOwnership.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/systems/tentacleContact.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/systems/tentacleControl.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/systems/tentacleattacks.ts', LF will be replaced by CRLF the next time Git touches it

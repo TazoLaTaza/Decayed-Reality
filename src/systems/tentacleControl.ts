@@ -1,15 +1,23 @@
+import { stormA1Condition, stormA1CombatDisabled } from "./stormTentacleCondition.js";
+import { encodeStormPose, encodeStormA1Effects, STORM_POSE_REST } from "./stormTentaclePose.js";
 import { system, world } from "@minecraft/server";
 import type { Entity } from "@minecraft/server";
 import { clearScheduledRun, scheduleTimeout } from "../core/Scheduler.js";
 
 export const TENTACLE_CHANNELS=["destroyer_a1","destroyer_a2","destroyer_a3","destroyer_a4","destroyer_a5","large_right","large_left","lower_1","lower_2","lower_3","lower_4","lower_5","lower_6","procedural_left_1","procedural_left_2","procedural_left_3","procedural_left_4","procedural_left_5","procedural_left_6","procedural_left_7","procedural_left_8","procedural_right_2","procedural_right_3","procedural_right_4","procedural_right_5","procedural_right_6","procedural_right_7","procedural_right_8"] as const;
 export type TentacleChannel=typeof TENTACLE_CHANNELS[number];
-export type TentacleAction="auto"|"attack"|"agitated";
+export type TentacleAction="auto"|"attack"|"agitated"|"grab"|"hurt_low"|"hurt"|"panic";
 export const TENTACLE_PROPERTIES=Array.from({length:5},(_,i)=>`decayed:tentacles_${i}`);
 const pending=new Map<string,number[]>();
 let pendingTick=-1;
 const resets=new Map<string,Map<TentacleChannel,number>>();
-const actionValue={auto:0,attack:1,agitated:2} as const;
+const actionValue={auto:0,attack:1,agitated:2,grab:3,hurt_low:4,hurt:5,panic:6} as const;
+const managed=new Map<string,Set<TentacleChannel>>();
+export const isTentacleManaged=(entity:Entity,owner:TentacleChannel)=>managed.get(entity.id)?.has(owner)??false;
+export const manageTentacle=(entity:Entity,owner:TentacleChannel,active:boolean)=>{
+ if(active){let owners=managed.get(entity.id);if(!owners){owners=new Set();managed.set(entity.id,owners);}owners.add(owner);}
+ else{const owners=managed.get(entity.id);owners?.delete(owner);if(!owners?.size)managed.delete(entity.id);}
+};
 const supportsAgitated=new Set<TentacleChannel>(["large_right","large_left","lower_1","lower_2","lower_3","lower_4","lower_5","lower_6","procedural_left_5","procedural_left_6","procedural_left_7","procedural_left_8","procedural_right_3","procedural_right_4"]);
 const writable=(entity:Entity)=>entity.isValid&&entity.typeId==="minecraft:ender_dragon"&&TENTACLE_PROPERTIES.every(p=>typeof entity.getProperty(p)==="number");
 const valuesFor=(entity:Entity)=>{
@@ -25,20 +33,22 @@ export const getTentacleActionValues=(entity:Entity):number[]=>{
 export const setTentacleActions=(entity:Entity,actions:Partial<Record<TentacleChannel,TentacleAction>>,ticks=80)=>{
  if(!writable(entity))throw new Error("Expected a Wither Storm with tentacle properties.");
  if(!Number.isInteger(ticks)||ticks<1||ticks>4000)throw new RangeError("Tentacle duration must be 1 through 4000 ticks.");
- const entries=Object.entries(actions) as [TentacleChannel,TentacleAction][];
+ const entries=Object.entries(actions).map(([owner,action])=>[owner,owner==="destroyer_a1"&&stormA1CombatDisabled(entity)&&!["hurt_low","hurt","panic"].includes(action!)?"panic":action]) as [TentacleChannel,TentacleAction][];
  for(const[channel,action]of entries){
   const index=TENTACLE_CHANNELS.indexOf(channel);
   if(index<0||typeof actionValue[action]!=="number")throw new Error(`Unknown tentacle action: ${channel}=${action}`);
   if(action==="attack"&&index>6||action==="agitated"&&!supportsAgitated.has(channel))throw new Error(`No existing ${action} animation for ${channel}.`);
+  if(action==="grab"&&index>4)throw new Error(`No procedural grab adapter for ${channel}.`);
+  if(["grab","hurt_low","hurt","panic"].includes(action)&&index!==0)throw new Error("Only the A1 adapter supports this action.");
  }
  const values=valuesFor(entity),changed=new Set<number>();
  for(const[channel,action]of entries){const index=TENTACLE_CHANNELS.indexOf(channel),bank=Math.floor(index/6),factor=8**(index%6);values[bank]+=(actionValue[action]-Math.floor(values[bank]/factor)%8)*factor;changed.add(bank);}
- for(const bank of changed)entity.setProperty(TENTACLE_PROPERTIES[bank],values[bank]);
+ for(const bank of changed)if(values[bank]!==valuesFor(entity)[bank])entity.setProperty(TENTACLE_PROPERTIES[bank],values[bank]);
  pending.set(entity.id,values);
  let timers=resets.get(entity.id);if(!timers){timers=new Map();resets.set(entity.id,timers);}
  for(const[channel,action]of entries){
   const previous=timers.get(channel);if(previous!==undefined)clearScheduledRun(previous);timers.delete(channel);
-  if(action!=="auto"){
+  if(action==="attack"||action==="agitated"){
    const handle=scheduleTimeout("systems/tentacleControl","gameplay",()=>{
     if(timers!.get(channel)!==handle)return;
     timers!.delete(channel);if(!timers!.size)resets.delete(entity.id);
@@ -51,13 +61,17 @@ export const setTentacleActions=(entity:Entity,actions:Partial<Record<TentacleCh
 };
 
 export const resetTentacleActions=(entity:Entity)=>{
+ managed.delete(entity.id);
  for(const handle of resets.get(entity.id)?.values()??[])clearScheduledRun(handle);
  resets.get(entity.id)?.clear();resets.delete(entity.id);pending.delete(entity.id);
  if(!writable(entity))return;
- for(const property of TENTACLE_PROPERTIES)entity.setProperty(property,0);
+ const disabled=stormA1CombatDisabled(entity),values=Array(5).fill(0);if(disabled)values[0]=6;
+ for(const [i,property]of TENTACLE_PROPERTIES.entries())if(entity.getProperty(property)!==values[i])entity.setProperty(property,values[i]);
  entity.setProperty("decayed:tentacle_attack",0);
- entity.setDynamicProperty("decayed:tentacle_debug_until",undefined);
- valuesFor(entity);pending.set(entity.id,Array(5).fill(0));
+  entity.setDynamicProperty("decayed:tentacle_debug_until",undefined);
+  for(let i=0;i<3;i++){const property=`decayed:tentacle_pose_${i}`;if(typeof entity.getProperty(property)==="number")entity.setProperty(property,0);}
+ if(disabled){entity.setProperty("decayed:tentacle_pose_0",encodeStormPose(1,STORM_POSE_REST));entity.setProperty("decayed:tentacle_pose_1",encodeStormA1Effects(1,system.currentTick-1,stormA1Condition(entity).distalScale));}
+ valuesFor(entity);pending.set(entity.id,values);
 };
 
 export const isTentacleDebugActive=(entity:Entity)=>Number(entity.getDynamicProperty("decayed:tentacle_debug_until")??0)>system.currentTick;

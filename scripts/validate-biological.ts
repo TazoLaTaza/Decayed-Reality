@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+const require=createRequire(import.meta.url);
 const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process"),ts=require("typescript"),assert=require("node:assert/strict");
 const manifest=JSON.parse(fs.readFileSync("docs/biological-assets.json","utf8"));
 const read=(f:string):any=>{const result=ts.parseConfigFileTextToJson(f,fs.readFileSync(f,"utf8"));assert.ok(!result.error,f+": "+result.error?.messageText);return result.config};

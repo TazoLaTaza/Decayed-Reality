@@ -1,3 +1,4 @@
+import { tickHeadTerrain } from "./terrain.js";
 import { startCommandedHeadSystem,tickCommandedHeads } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { registerScheduledTask } from "../core/Scheduler.js";
@@ -37,6 +38,7 @@ export const startStormHeadRuntime=():void=>{
   stage("beam-length","visual",55,BEAM_VISUAL_CFG.interval,1,tickBeamVisualContinuity,true);
   stage("beam-acquire","gameplay",30,2,2,()=>tickBeamAcquisition(1));
   stage("ground-clusters","cluster",85,GROUND_BEAM_CFG.interval,1,tickBeamClusters);
+  stage("terrain-shots","gameplay",25,20,11,tickHeadTerrain);
   stage("structure-targets","background",35,STRUCTURE_SCAN_INTERVAL,3,tickHeadStructureTargets);
   stage("debug","visual",20,DEBUG_CFG.tickInterval,3,tickStormSystemDebug);
   stage("metrics","background",15,10,7,()=>{metrics.sourceCount=collectBeamSources().length});

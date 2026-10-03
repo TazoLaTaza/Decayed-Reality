@@ -2110,15 +2110,6 @@
 				}
 			}
 		},
-		"animation.wither_storm.debris_ambience": {
-			"loop": true,
-			"animation_length": 8,
-			"sound_effects": {
-				"0.0": {
-					"effect": "debris"
-				}
-			}
-		},
 		"animation.wither_admin.ambience_covered": {
 			"loop": true,
 			"animation_length": 17.25,

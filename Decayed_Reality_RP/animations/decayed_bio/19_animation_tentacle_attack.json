@@ -1872,7 +1872,9 @@
 						"effect": "whack"
 					}
 				]
-			}
+			},
+			"override_previous_animation": false,
+			"blend_weight": 0.002
 		}
 	}
 }

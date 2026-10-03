@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { writeGeneratedText as writeFileSync } from "./generatedText.ts";
 import { PROCEDURAL_TENTACLE_TEST, TENTACLE_CHAIN, TENTACLE_REST, TENTACLE_MODEL_SCALE, TENTACLE_SMOOTHING, TENTACLE_LOCATOR, TENTACLE_LENGTH, TENTACLE_SCALES, TENTACLE_COLLISION, TENTACLE_IDLE, tentacleRotationExpressions } from "../src/systems/proceduralTentacleMath.ts";
 
 const read=<T>(path:string):T=>JSON.parse(readFileSync(path,"utf8")) as T;
@@ -21,6 +22,8 @@ entity.description.properties=Object.fromEntries(Object.entries(TENTACLE_REST).m
 entity.description.properties["decayed:tentacle_idle"]={type:"float",range:[0,1],default:1,client_sync:true};
 entity.description.properties["decayed:tentacle_profile"]={type:"float",range:[-1,1],default:0,client_sync:true};
 entity.description.properties["decayed:tentacle_state"]={type:"int",range:[0,4],default:0,client_sync:true};
+entity.description.properties["decayed:tentacle_severed"]={type:"bool",default:false,client_sync:true};
+entity.events["decayed:sever"]={set_property:{"decayed:tentacle_severed":true},remove:{component_groups:["attack","grab","authored_test"]}};
 entity.components["minecraft:scale"]={value:TENTACLE_SCALES.large};
 entity.components["minecraft:collision_box"]={...TENTACLE_COLLISION};
 const scaleGroups=Object.keys(TENTACLE_SCALES).map(size=>`decayed:scale_${size}`);
@@ -37,6 +40,7 @@ for(const key of ["minecraft:on_target_escape","minecraft:on_target_acquired","m
 }
 if(!PROCEDURAL_TENTACLE_TEST.enabled)Object.assign(entity.components,entity.component_groups.authored_test);
 entity.events["decayed:authored_test"]={add:{component_groups:["authored_test"]}};
+for(const name of ["minecraft:attack","minecraft:grab","decayed:authored_test"])entity.events[name].filters={test:"bool_property",domain:"decayed:tentacle_severed",value:false};
 entity.components["minecraft:health"]=PROCEDURAL_TENTACLE_TEST.enabled?{value:1000,max:1000}:entity.component_groups.authored_test["minecraft:health"];
 write(bpPath,bp);
 // Float definitions need decimal literals for Bedrock's strict float property validation.
@@ -56,9 +60,15 @@ client.animations.hurt="animation.decayed_bio.tentacle.hurt";
 client.animations.panic="animation.decayed_bio.tentacle.panic";
 client.animations.slight_sleep="animation.decayed_bio.tentacle.slight_sleep";
 client.animations.procedural="animation.decayed_bio.tentacle.procedural";
-client.particle_effects??={};client.particle_effects.procedural_tip="decayed:tentacle_visual_tip";
+client.particle_effects??={};client.particle_effects.obsidian_break="decayed:obsidian_break";client.particle_effects.procedural_tip="decayed:tentacle_visual_tip";
 client.scripts.pre_animation=[...(client.scripts.pre_animation as string[]),"v.tentacle_profile = math.clamp(v.tentacle_profile + (q.property('decayed:tentacle_profile') - v.tentacle_profile) * v.tentacle_alpha, -1.0, 1.0);",`v.tentacle_idle_time = math.mod(q.time_stamp, ${TENTACLE_IDLE.PERIOD_TICKS}.0) / 20.0; v.tentacle_idle = q.property('decayed:tentacle_idle');`];
 write(rpPath,rp);
+const controllerPath="Decayed_Reality_RP/animation_controllers/decayed_bio/17_controller_animation_tentacle.json",controller=read<any>(controllerPath);
+for(const state of Object.values(controller.animation_controllers["controller.animation.decayed_bio.tentacle"].states) as any[])for(const transition of state.transitions??[])for(const [name,expression] of Object.entries(transition) as [string,string][])if(!expression.includes("tentacle_severed")){
+ if(name==="panic")transition[name]=`(${expression}) || (q.property('decayed:tentacle_severed') && q.property('decayed:tentacle_state') != 3 && q.property('decayed:tentacle_state') != 4)`;
+ else if(name!=="hurt"&&name!=="hurt_low")transition[name]=`(${expression}) && !q.property('decayed:tentacle_severed')`;
+}
+write(controllerPath,controller);
 const bones=Object.fromEntries(TENTACLE_CHAIN.map((segment,index)=>[segment.bone,{rotation:tentacleRotationExpressions(index)}]));
 const bounds=Math.ceil(TENTACLE_LENGTH*TENTACLE_MODEL_SCALE/8)+2;
 Object.assign(model.description,{visible_bounds_width:bounds,visible_bounds_height:bounds,visible_bounds_offset:[0,0,0]});

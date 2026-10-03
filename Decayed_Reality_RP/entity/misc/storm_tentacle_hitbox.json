@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "decayed:storm_tentacle_hitbox",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/stone"
+      },
+      "geometry": {
+        "default": "geometry.storm_tentacle_hitbox"
+      },
+      "render_controllers": [
+        "controller.render.storm_tentacle_hitbox"
+      ]
+    }
+  }
+}

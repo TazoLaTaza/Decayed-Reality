@@ -6,7 +6,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { attackTargets, headAimTargets } from "../storm_head/state.js";
-import { canBeamTarget, isBeamSource } from "../storm_head/source.js";
+import { canBeamTarget, isBeamSource, isHeadActive } from "../storm_head/source.js";
 import { system, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { StormAI } from "./stormAI.js";
@@ -272,11 +272,11 @@ function startDash(w,type,c,force=false){
 }
 
 const lastHeadShot=new Map<string,number>();
-export const fireStormHeadSkull=(s:Entity,aim?:Vector3):boolean=>{
+export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
   const c=CC();if(!s?.isValid||!c.enabled||!c.skull.enabled)return false;
   const isStormHead=s.typeId===c.skull.onlyFrom;
   const isHeadDragon=s.typeId==="minecraft:ender_dragon"&&StormAI.getSkinId(s)===10;
-  if(!isStormHead&&!isHeadDragon) return false;
+  if((!isStormHead&&!isHeadDragon)||!isHeadActive(s)) return false;
 
   const dim=s.dimension; if(!dim) return false;
   const ang=Math.random()*Math.PI*2;
@@ -295,6 +295,7 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3):boolean=>{
   let skull;
   try{skull=dim.spawnEntity(projId,srcLoc)}catch(error){reportCaughtError("systems/WitherCombat","skull=dim.spawnEntity(projId,srcLoc) at source line 338",error);return false}
 
+  if(terrain)skull.setDynamicProperty("decayed:terrain_shot",true);
   const proj=skull.getComponent("projectile"); if(!proj) return false;
   proj.owner=s;
 
@@ -310,7 +311,7 @@ export const tickHeadSkulls=():void=>{
   const heads=cache.stormHeadDragons??[],alive=new Set(heads.map((head:Entity)=>head.id));
   for(const id of lastHeadShot.keys())if(!alive.has(id))lastHeadShot.delete(id);
   for(let checked=0;checked<Math.min(4,heads.length);checked++){
-    const head=heads[headShotCursor++%heads.length];if(!head?.isValid||(head.getComponent("minecraft:health")?.currentValue??0)<=0)continue;
+    const head=heads[headShotCursor++%heads.length];if(!head?.isValid||!isHeadActive(head))continue;
     const beam=isBeamSource(head),cooldown=beam?400:100;
     if(tick-(lastHeadShot.get(head.id)??-cooldown)<cooldown)continue;
     if(beam&&Math.random()>=.2)continue;

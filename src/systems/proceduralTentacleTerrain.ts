@@ -5,7 +5,7 @@ import type { TentaclePose } from "./proceduralTentacleMath.js";
 
 export const TENTACLE_TERRAIN={WAYPOINT_TICKS:40,WAYPOINT_MOVE:2,WAYPOINT_CLEARANCE:1.5,MAX_PROBES:24,IDLE_PROBES:18,PRESSURE_PROBES:10,IDLE_INTERVAL:8,PRESSURE_INTERVAL:16,GROUND_INTERVAL:20,AVOID_TICKS:12,MARGIN:0.35,CLEARANCE:0.5,SEARCH_RADIUS:10,GROUND_TOP:6,GROUND_DEPTH:14,ANGLE_SPEED:40,CONTROL_SPEED:0.4,DAMPING:6};
 type Rotation={x:number;y:number};
-export type TentacleProbe={from:Vector3;to:Vector3;kind:string;hit?:Vector3;face?:string;unknown?:boolean};
+export type TentacleProbe={from:Vector3;to:Vector3;kind:string;hit?:Vector3;block?:Vector3;face?:string;unknown?:boolean};
 export type TentacleTerrainState={raycasts:number;routeAttempt:number;waypoints:Vector3[];routeTarget?:Vector3;routeUntil:number;seed:number;velocity:TentaclePose;nextIdle:number;nextGround:number;ground?:Vector3;intent?:Vector3;avoidUntil:number;avoidance:string;avoidPose?:TentaclePose;tick:number;limit:number;probes:TentacleProbe[];blocked:boolean;desiredTip?:Vector3;correctedTip?:Vector3;joints:Vector3[];obstacleSpan?:number;safe?:{pose:TentaclePose;rotation:Rotation;search:number};lastTick:number};
 export const createTentacleTerrain=(id:string):TentacleTerrainState=>{
  let seed=2166136261;for(const letter of id)seed=Math.imul(seed^letter.charCodeAt(0),16777619);
@@ -27,7 +27,7 @@ export const probeTentacle=(entity:Entity,state:TentacleTerrainState,from:Vector
   state.raycasts++;
   const hit=measureTentacle("terrainRaycasts",()=>entity.dimension.getBlockFromRay(from,{x:(to.x-from.x)/length,y:(to.y-from.y)/length,z:(to.z-from.z)/length},{maxDistance:length,includeLiquidBlocks:false,includePassableBlocks:false}));
   if(!hit)return false;
-  ray.hit=add(hit.block.location,hit.faceLocation);ray.face=hit.face;return true;
+  ray.hit=add(hit.block.location,hit.faceLocation);ray.block={...hit.block.location};ray.face=hit.face;return true;
  }catch(error){ray.unknown=true;reportCaughtError("systems/proceduralTentacle","terrain probe",error,{cooldownTicks:200});return true;}
 };
 export const tentacleContactClear=(entity:Entity,state:TentacleTerrainState,tip:Vector3,target:Vector3)=>!probeTentacle(entity,state,tip,target,"grab-contact");

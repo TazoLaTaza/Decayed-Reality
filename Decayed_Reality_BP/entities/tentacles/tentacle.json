@@ -69,6 +69,11 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "decayed:tentacle_severed": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },
@@ -257,6 +262,11 @@
           "component_groups": [
             "attack"
           ]
+        },
+        "filters": {
+          "test": "bool_property",
+          "domain": "decayed:tentacle_severed",
+          "value": false
         }
       },
       "minecraft:attack": {
@@ -269,6 +279,11 @@
           "component_groups": [
             "grab"
           ]
+        },
+        "filters": {
+          "test": "bool_property",
+          "domain": "decayed:tentacle_severed",
+          "value": false
         }
       },
       "decayed:expire": {
@@ -283,6 +298,11 @@
           "component_groups": [
             "authored_test"
           ]
+        },
+        "filters": {
+          "test": "bool_property",
+          "domain": "decayed:tentacle_severed",
+          "value": false
         }
       },
       "decayed:scale_large": {
@@ -349,6 +369,18 @@
         "add": {
           "component_groups": [
             "decayed:scale_large"
+          ]
+        }
+      },
+      "decayed:sever": {
+        "set_property": {
+          "decayed:tentacle_severed": true
+        },
+        "remove": {
+          "component_groups": [
+            "attack",
+            "grab",
+            "authored_test"
           ]
         }
       }

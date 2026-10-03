@@ -6,7 +6,9 @@ import { Config } from "../customComponents/config.js";
 import type { BeamForceMode } from "./config.js";
 import { OUTAGE_CFG } from "./config.js";
 import { beamForceModes, outageStates } from "./state.js";
-import { currentHeads, isSkin10Dragon } from "./source.js";
+import { releaseBeamLocksForSource } from "./beamController.js";
+import { attackTargets, headAimTargets, explicitHeadTargets, headStates } from "./state.js";
+import { currentHeads, isHeadActive, isSkin10Dragon } from "./source.js";
 import { randomInt } from "./math.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/availability","return !!entity?.isValid at source line 10",error);return false}};
@@ -28,8 +30,8 @@ const config=()=>{
 
 export const setBeamForceMode=(source:Entity,mode:BeamForceMode):void=>{
   if(!valid(source)||!supportsBeam(source))return;
-  if(mode==="auto"){beamForceModes.delete(source.id);setProperty(source,true);return}
-  beamForceModes.set(source.id,mode);setProperty(source,mode==="on");
+  if(mode==="auto"){beamForceModes.delete(source.id);if(!isHeadActive(source))setProperty(source,false);return}
+  beamForceModes.set(source.id,mode);setProperty(source,mode==="on"&&isHeadActive(source));
 };
 export const getBeamForceMode=(source:Entity):BeamForceMode=>beamForceModes.get(source.id)??"auto";
 
@@ -38,6 +40,7 @@ export const tickBeamAvailability=():void=>{
   for(const head of currentHeads()){
     if(!valid(head)||!supportsBeam(head))continue;
     alive.add(head.id);
+    if(!isHeadActive(head)){setProperty(head,false);releaseBeamLocksForSource(head);attackTargets.delete(head.id);headAimTargets.delete(head.id);explicitHeadTargets.delete(head.id);const held=headStates.get(head.id);if(held)held.structure=undefined;outageStates.delete(head.id);continue;}
     const forced=getBeamForceMode(head);
     if(forced!=="auto"){
       const enabled=forced==="on";let state=outageStates.get(head.id);

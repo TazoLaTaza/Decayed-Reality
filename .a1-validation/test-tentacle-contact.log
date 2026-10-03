@@ -1,0 +1,102 @@
+rtk.exe : [rtk] /!\ No hook installed ÔÇö run `rtk init -g` for automatic token savings
+En línea: 1 Carácter: 157
++ ... ntact.log'; & 'C:/Users/Tazo/.local/bin/rtk.exe' proxy npm run test:t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([rtk] /!\ No ho...c token savings:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+> decayed-reality@1.0.0 test:tentacle-contact
+> node --experimental-strip-types "D:/mydocs-server/add-on test/scripts/tentacle-contact-tests.ts"
+
+Ô£û helper asset remains manual-only and shockwave values alone are halved (16.607ms)
+Ô£ö profiles follow actual phase visibility, birth, Play Dead and procedural gates (10.0489ms)
+Ô£ö idle and independent attacks remove blocks locally, then return to idle priority (7.5608ms)
+Ô£ö native contact explosions start in solid terrain and retain asymmetric attack carving (37.395ms)
+Ô£ö shared Storm protection filters govern both contact and ordinary destruction (7.4631ms)
+Ô£ö budgets, same-tick guard, staggering and pressure hold with multiple Storms (13.8387ms)
+Ô£ö unloaded, distant, disabled and Play Dead contact does no block work (5.999ms)
+Ô£ö underbody, Commanded point and close strikes keep explosions and delayed shockwaves (15.6406ms)
+Ô£ö A and B area events retain immediate impacts and packed ownership (14.2138ms)
+Ô£ö obstructions use the bounded task, deduplicate and stop with owner reset (10.7803ms)
+Ô£ö blocked combat retains one damage blast without a terrain explosion chain (6.6081ms)
+Ô£û physical scale and local offsets rotate with yaw and stay owner/Storm specific (11.3444ms)
+Ô£ö surface dedup spans Storms, cooldown expires, and cleared terrain never respawns (10.137ms)
+Ô£ö contact native blast filters protected blocks, bounds affected blocks, and fails closed (10.0569ms)
+Ô£ö debug is opt-in, bounded, owner filtered, expires and reports independent sampling (11.9336ms)
+Ô£û Storm debug commands validate input, select active nearest Storm and expose tuning (7.7024ms)
+Ô£ö attack rays are denser than idle rays and pressure removes idle work first (17.4277ms)
+Ôä╣ tests 17
+Ôä╣ suites 0
+Ôä╣ pass 14
+Ôä╣ fail 3
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 223.8057
+
+Ô£û failing tests:
+
+test at D:\mydocs-server\add-on test\scripts\tentacle-contact-tests.ts:34:7
+Ô£û helper asset remains manual-only and shockwave values alone are halved (16.607ms)
+  Error: ENOENT: no such file or directory, open 'C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\Decayed_Reality_BP\entities\wither_storm\attack_tentacle.json'
+      at readFileSync (node:fs:484:20)
+      at read (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-contact-tests.ts:6:35)
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-contact-tests.ts:37:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///D:/mydocs-server/add-on%20test/scripts/tentacle-contact-tests.ts:34:1 {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'C:\\Users\\Tazo\\Documents\\GitHub\\Decayed Reality Add-On\\Decayed_Reality_BP\\entities\\wither_storm\\attack_tentacle.json'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\tentacle-contact-tests.ts:153:7
+Ô£û physical scale and local offsets rotate with yaw and stay owner/Storm specific (11.3444ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.abs(base[axis]-2*unit[axis])<1e-9)
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-contact-tests.ts:160:41)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+      at async file:///D:/mydocs-server/add-on%20test/scripts/tentacle-contact-tests.ts:153:1 {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at D:\mydocs-server\add-on test\scripts\tentacle-contact-tests.ts:205:7
+Ô£û Storm debug commands validate input, select active nearest Storm and expose tuning (7.7024ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   x: 0.7,
+  +   y: 1.5,
+  +   z: 0.5
+  -   x: 2,
+  -   y: 2,
+  -   z: 2
+    }
+  
+      at TestContext.<anonymous> (file:///D:/mydocs-server/add-on%20test/scripts/tentacle-contact-tests.ts:210:90)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+      at async file:///D:/mydocs-server/add-on%20test/scripts/tentacle-contact-tests.ts:205:1 {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

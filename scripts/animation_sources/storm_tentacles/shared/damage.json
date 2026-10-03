@@ -1,0 +1,852 @@
+{
+  "format_version": "1.8.0",
+  "templates": {
+    "4f373e2dd5bb5a90": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -27.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            29
+          ]
+        }
+      }
+    },
+    "0d1fb056ae4746f4": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "position": [
+            -89,
+            0,
+            0
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        }
+      }
+    },
+    "0e4633ecf261a0b4": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "position": [
+            -56,
+            0,
+            0
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        }
+      }
+    },
+    "07b4a8c621dfd292": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "scale": 0
+        }
+      }
+    },
+    "793babe0c148a343": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -25,
+            0
+          ],
+          "position": [
+            -17,
+            0,
+            -20
+          ]
+        }
+      }
+    },
+    "725caeb8e36138a2": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -27.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            29
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        }
+      }
+    },
+    "ded7b7b8235efded": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -27.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            29
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        }
+      }
+    },
+    "14759dc2ac8094f0": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "position": [
+            -89,
+            0,
+            0
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        }
+      }
+    },
+    "9713dbfa9fa3eb2d": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "scale": [
+            2.5,
+            0.5,
+            0.4
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        }
+      }
+    },
+    "5c9a7ed4216177a3": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "scale": [
+            1,
+            0.4,
+            1
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        },
+        "bone3": {
+          "scale": 0
+        }
+      }
+    },
+    "15feb8c289b2e089": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -25,
+            0
+          ],
+          "position": [
+            -22,
+            0,
+            -14
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        }
+      }
+    },
+    "5a5a2e31fe464cde": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "scale": 0
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        }
+      }
+    },
+    "e7e641391268996c": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -27.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            29
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        },
+        "bone3": {
+          "scale": 0
+        }
+      }
+    },
+    "f1525270f80c85e9": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "position": [
+            -89,
+            0,
+            0
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        },
+        "bone3": {
+          "scale": 0
+        }
+      }
+    },
+    "7a357a8f8694cde7": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "position": [
+            -56,
+            0,
+            0
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        }
+      }
+    },
+    "2f66d15ccce1b541": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "scale": [
+            1.7,
+            0.5,
+            0.7
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        }
+      }
+    },
+    "6b5be932da6eb2a9": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "scale": [
+            1.3,
+            0.7,
+            0.6
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": [
+            1,
+            0.4,
+            1
+          ]
+        },
+        "bone3": {
+          "scale": 0
+        },
+        "bone4": {
+          "scale": 0
+        },
+        "bone5": {
+          "scale": 0
+        }
+      }
+    },
+    "8f105b08b48a0059": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -25,
+            0
+          ],
+          "position": [
+            -27,
+            0,
+            -15
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        }
+      }
+    },
+    "06c0d4b29ce183a8": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -27.5,
+            0
+          ],
+          "position": [
+            4,
+            0,
+            -10
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        },
+        "bone3": {
+          "scale": 0
+        },
+        "bone4": {
+          "scale": 0
+        }
+      }
+    },
+    "cb94dc0c1f56ae8c": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -15,
+            0
+          ],
+          "position": [
+            0,
+            -101,
+            -111
+          ],
+          "scale": 0
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        },
+        "bone3": {
+          "scale": 0
+        }
+      }
+    },
+    "09f26e1b603685fc": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "scale": [
+            0.6,
+            1,
+            1
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        },
+        "bone3": {
+          "scale": [
+            1.7,
+            0.5,
+            0.7
+          ]
+        },
+        "bone4": {
+          "scale": 0
+        },
+        "bone5": {
+          "scale": 0
+        }
+      }
+    },
+    "ed43c7d4487f5cfb": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "scale": [
+            1.3,
+            0.7,
+            0.6
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": [
+            1,
+            0.4,
+            1
+          ]
+        },
+        "bone3": {
+          "scale": 0
+        },
+        "bone4": {
+          "scale": 0
+        },
+        "bone5": {
+          "scale": 0
+        },
+        "bone6": {
+          "scale": 0
+        },
+        "bone7": {
+          "scale": 0
+        }
+      }
+    },
+    "7962e9d07ebd60d8": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -25,
+            0
+          ],
+          "position": [
+            -26,
+            0,
+            -11
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        }
+      }
+    },
+    "a45fbce5a2e2bef5": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -27.5,
+            0
+          ],
+          "position": [
+            15,
+            0,
+            0
+          ]
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": [
+            0.6,
+            1,
+            1
+          ]
+        },
+        "bone3": {
+          "scale": 0
+        },
+        "bone4": {
+          "scale": 0
+        },
+        "bone5": {
+          "scale": 0
+        }
+      }
+    },
+    "a85311fec21287c5": {
+      "loop": true,
+      "animation_length": 16.5,
+      "bones": {
+        "bone0": {
+          "rotation": [
+            0,
+            -15,
+            0
+          ],
+          "position": [
+            0,
+            -56,
+            -63
+          ],
+          "scale": 0
+        },
+        "bone1": {
+          "scale": 0
+        },
+        "bone2": {
+          "scale": 0
+        },
+        "bone3": {
+          "scale": 0
+        }
+      }
+    }
+  },
+  "clips": {
+    "animation.wither_storm.tentacles.lower_6.damage_state3": {
+      "template": "4f373e2dd5bb5a90",
+      "bones": {
+        "bone0": "Tentacle_6"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_6.damage_state4": {
+      "template": "4f373e2dd5bb5a90",
+      "bones": {
+        "bone0": "Tentacle_6"
+      }
+    },
+    "animation.wither_storm.tentacles.large_right.damage_state5": {
+      "template": "0d1fb056ae4746f4",
+      "bones": {
+        "bone0": "skM0_witherstormStageC_tentaclesRight",
+        "bone1": "Big_Right9"
+      }
+    },
+    "animation.wither_storm.tentacles.large_left.damage_state5": {
+      "template": "0e4633ecf261a0b4",
+      "bones": {
+        "bone0": "skM0_witherstormStageC_tentaclesLeft",
+        "bone1": "Big_Left10"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_2.damage_state5": {
+      "template": "07b4a8c621dfd292",
+      "bones": {
+        "bone0": "part_01_29"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_3.damage_state5": {
+      "template": "793babe0c148a343",
+      "bones": {
+        "bone0": "Tentacle_3"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_4.damage_state5": {
+      "template": "725caeb8e36138a2",
+      "bones": {
+        "bone0": "Tentacle_4",
+        "bone1": "part_01_54",
+        "bone2": "part_01_56"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_5.damage_state5": {
+      "template": "07b4a8c621dfd292",
+      "bones": {
+        "bone0": "part_01_70"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_6.damage_state5": {
+      "template": "ded7b7b8235efded",
+      "bones": {
+        "bone0": "Tentacle_6",
+        "bone1": "part_01_87"
+      }
+    },
+    "animation.wither_storm.tentacles.large_right.damage_state6": {
+      "template": "14759dc2ac8094f0",
+      "bones": {
+        "bone0": "skM0_witherstormStageC_tentaclesRight",
+        "bone1": "Big_Right7",
+        "bone2": "Big_Right8"
+      }
+    },
+    "animation.wither_storm.tentacles.large_left.damage_state6": {
+      "template": "0e4633ecf261a0b4",
+      "bones": {
+        "bone0": "skM0_witherstormStageC_tentaclesLeft",
+        "bone1": "Big_Left9"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_1.damage_state6": {
+      "template": "9713dbfa9fa3eb2d",
+      "bones": {
+        "bone0": "part_01_9",
+        "bone1": "part_01_10",
+        "bone2": "part_01_12"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_2.damage_state6": {
+      "template": "5c9a7ed4216177a3",
+      "bones": {
+        "bone0": "part_01_23",
+        "bone1": "part_01_24",
+        "bone2": "part_01_26",
+        "bone3": "part_01_29"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_3.damage_state6": {
+      "template": "15feb8c289b2e089",
+      "bones": {
+        "bone0": "Tentacle_3",
+        "bone1": "part_01_42"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_4.damage_state6": {
+      "template": "5a5a2e31fe464cde",
+      "bones": {
+        "bone0": "part_01_52",
+        "bone1": "part_01_54",
+        "bone2": "part_01_56"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_5.damage_state6": {
+      "template": "5a5a2e31fe464cde",
+      "bones": {
+        "bone0": "part_01_65",
+        "bone1": "part_01_67",
+        "bone2": "part_01_70"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_6.damage_state6": {
+      "template": "e7e641391268996c",
+      "bones": {
+        "bone0": "Tentacle_6",
+        "bone1": "part_01_82",
+        "bone2": "part_01_84",
+        "bone3": "part_01_87"
+      }
+    },
+    "animation.wither_storm.tentacles.large_right.damage_state7": {
+      "template": "f1525270f80c85e9",
+      "bones": {
+        "bone0": "skM0_witherstormStageC_tentaclesRight",
+        "bone1": "Big_Right5",
+        "bone2": "Big_Right7",
+        "bone3": "Big_Right9"
+      }
+    },
+    "animation.wither_storm.tentacles.large_left.damage_state7": {
+      "template": "7a357a8f8694cde7",
+      "bones": {
+        "bone0": "skM0_witherstormStageC_tentaclesLeft",
+        "bone1": "Big_Left5",
+        "bone2": "Big_Left7"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_1.damage_state7": {
+      "template": "2f66d15ccce1b541",
+      "bones": {
+        "bone0": "part_01_8",
+        "bone1": "part_01_9",
+        "bone2": "part_01_12"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_2.damage_state7": {
+      "template": "6b5be932da6eb2a9",
+      "bones": {
+        "bone0": "part_01_20",
+        "bone1": "part_01_21",
+        "bone2": "part_01_23",
+        "bone3": "part_01_24",
+        "bone4": "part_01_26",
+        "bone5": "part_01_29"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_3.damage_state7": {
+      "template": "8f105b08b48a0059",
+      "bones": {
+        "bone0": "Tentacle_3",
+        "bone1": "part_01_42"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_4.damage_state7": {
+      "template": "06c0d4b29ce183a8",
+      "bones": {
+        "bone0": "Tentacle_4",
+        "bone1": "part_01_49",
+        "bone2": "part_01_52",
+        "bone3": "part_01_54",
+        "bone4": "part_01_56"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_5.damage_state7": {
+      "template": "5a5a2e31fe464cde",
+      "bones": {
+        "bone0": "part_01_63",
+        "bone1": "part_01_67",
+        "bone2": "part_01_70"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_6.damage_state7": {
+      "template": "cb94dc0c1f56ae8c",
+      "bones": {
+        "bone0": "Tentacle_6",
+        "bone1": "part_01_80",
+        "bone2": "part_01_84",
+        "bone3": "part_01_87"
+      }
+    },
+    "animation.wither_storm.tentacles.large_right.damage_state8": {
+      "template": "f1525270f80c85e9",
+      "bones": {
+        "bone0": "skM0_witherstormStageC_tentaclesRight",
+        "bone1": "Big_Right5",
+        "bone2": "Big_Right7",
+        "bone3": "Big_Right9"
+      }
+    },
+    "animation.wither_storm.tentacles.large_left.damage_state8": {
+      "template": "7a357a8f8694cde7",
+      "bones": {
+        "bone0": "skM0_witherstormStageC_tentaclesLeft",
+        "bone1": "Big_Left5",
+        "bone2": "Big_Left7"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_1.damage_state8": {
+      "template": "09f26e1b603685fc",
+      "bones": {
+        "bone0": "part_01_2",
+        "bone1": "part_01_3",
+        "bone2": "part_01_5",
+        "bone3": "part_01_8",
+        "bone4": "part_01_9",
+        "bone5": "part_01_12"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_2.damage_state8": {
+      "template": "ed43c7d4487f5cfb",
+      "bones": {
+        "bone0": "part_01_20",
+        "bone1": "part_01_21",
+        "bone2": "part_01_23",
+        "bone3": "part_01_24",
+        "bone4": "part_01_26",
+        "bone5": "part_01_29",
+        "bone6": "part_01_31",
+        "bone7": "part_02_9"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_3.damage_state8": {
+      "template": "7962e9d07ebd60d8",
+      "bones": {
+        "bone0": "Tentacle_3",
+        "bone1": "part_01_35",
+        "bone2": "part_01_42"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_4.damage_state8": {
+      "template": "a45fbce5a2e2bef5",
+      "bones": {
+        "bone0": "Tentacle_4",
+        "bone1": "part_01_49",
+        "bone2": "part_01_51",
+        "bone3": "part_01_52",
+        "bone4": "part_01_54",
+        "bone5": "part_01_56"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_5.damage_state8": {
+      "template": "5a5a2e31fe464cde",
+      "bones": {
+        "bone0": "part_01_63",
+        "bone1": "part_01_67",
+        "bone2": "part_01_70"
+      }
+    },
+    "animation.wither_storm.tentacles.lower_6.damage_state8": {
+      "template": "a85311fec21287c5",
+      "bones": {
+        "bone0": "Tentacle_6",
+        "bone1": "part_01_80",
+        "bone2": "part_01_84",
+        "bone3": "part_01_87"
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+Exit code: 0
+
+> decayed-reality@1.0.0 generate:storm-animations
+> node --experimental-strip-types scripts/generate-storm-animation-library.ts
+
+364 authored clips from 232 shared source templates in 15 purpose files; public IDs, concrete bone mappings, lengths and keyframes preserved by hashes.
+
+> decayed-reality@1.0.0 generate:storm-tentacle
+> node --experimental-strip-types scripts/generate-storm-tentacle.ts
+
+Validated five owner geometries, grab_A6 belongs to A2, 15 A1 control joints, 32 Storm properties; 8 deterministic outputs.
+
+> decayed-reality@1.0.0 generate:storm-animations
+> node --experimental-strip-types scripts/generate-storm-animation-library.ts
+
+364 authored clips from 232 shared source templates in 15 purpose files; public IDs, concrete bone mappings, lengths and keyframes preserved by hashes.
+
+> decayed-reality@1.0.0 generate:storm-tentacle
+> node --experimental-strip-types scripts/generate-storm-tentacle.ts
+
+Validated five owner geometries, grab_A6 belongs to A2, 15 A1 control joints, 32 Storm properties; 8 deterministic outputs.
+Two repeat generations matched SHA256 for 27 source/generated files; zero generic motion.animation.json files.
+Decayed_Reality_BP Junction -> C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\Decayed_Reality_BP; sample hash matches.
+Decayed_Reality_RP Junction -> C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\Decayed_Reality_RP; sample hash matches.
+
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+(node:19292) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/generate-storm-animation-library.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+(node:32284) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/generate-storm-tentacle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+(node:9584) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/generate-storm-animation-library.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[rtk] /!\ No hook installed — run `rtk init -g` for automatic token savings
+(node:31416) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/Tazo/Documents/GitHub/Decayed%20Reality%20Add-On/scripts/generate-storm-tentacle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\Tazo\Documents\GitHub\Decayed Reality Add-On\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
