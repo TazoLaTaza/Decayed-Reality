@@ -55,7 +55,8 @@
 					{
 						"bite_c": "!query.is_chested"
 					},
-					"spawn_c"
+					"spawn_c",
+					"head_tilt"
 				],
 				"should_update_bones_and_effects_offscreen": true,
 				"pre_animation": [
@@ -126,7 +127,8 @@
 				"growl_c": "controller.animation.wither_storm.growl",
 				"roar_c": "controller.animation.wither_storm.roar",
 				"shoot_c": "controller.animation.wither_storm.shooting",
-				"spawn_c": "controller.animation.wither_storm.spawn"
+				"spawn_c": "controller.animation.wither_storm.spawn",
+				"head_tilt": "animation.wither_storm_head.experimental_tilt"
 			},
 			"render_controllers": [
 				{

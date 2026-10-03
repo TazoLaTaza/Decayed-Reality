@@ -6,6 +6,8 @@ import { beamRadiusAt } from "./beamController.js";
 import { getStormSystemHealth, formatStormSystemHealth } from "./health.js";
 import { add, cross, mul, normalize } from "./math.js";
 import { collectBeamSources } from "./source.js";
+import { drawStormTiltDebug, STORM_TILT_DEBUG_TAG } from "./orientation.js";
+import { headStates } from "./state.js";
 
 const particle=(player:Player,id:string,position:Vector3):void=>{try{player.dimension.spawnParticle(id,position)}catch(error){reportCaughtError("storm_head/debug","player.dimension.spawnParticle(id,position) at source line 9",error);}};
 const basis=(direction:Vector3):[Vector3,Vector3]=>{const up=Math.abs(direction.y)>.92?{x:1,y:0,z:0}:{x:0,y:1,z:0},right=normalize(cross(direction,up));return[right,normalize(cross(right,direction))]};
@@ -28,6 +30,12 @@ export const setStormSystemDebug=(player:Player,value:boolean):boolean=>{
 };
 
 export const tickStormSystemDebug=():void=>{
-  if(world.getAllPlayers().length===0)return;
-  for(const player of world.getAllPlayers())try{if(player.hasTag(DEBUG_CFG.tag))draw(player)}catch(error){reportCaughtError("storm_head/debug","if(player.hasTag(DEBUG_CFG.tag))draw(player) at source line 31",error);}
+  const players=world.getAllPlayers();if(players.length===0)return;
+  for(const player of players)try{
+   if(player.hasTag(DEBUG_CFG.tag))draw(player);
+   if(player.hasTag(STORM_TILT_DEBUG_TAG)){
+    drawStormTiltDebug([player]);let drawn=0;
+    for(const state of headStates.values())if(state.entity.isValid&&state.entity.dimension.id===player.dimension.id&&state.attachmentTarget&&Math.hypot(state.position.x-player.location.x,state.position.y-player.location.y,state.position.z-player.location.z)<96){particle(player,"minecraft:villager_happy",state.attachmentTarget);particle(player,"minecraft:critical_hit_emitter",state.entity.location);if(++drawn>=6)break;}
+   }
+  }catch(error){reportCaughtError("storm_head/debug","draw storm debug",error);}
 };

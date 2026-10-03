@@ -8,7 +8,8 @@ import type { Entity, Vector2, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { BEAM_AIM, BEAM_CFG } from "./config.js";
 import type { StormGroup } from "./config.js";
-import { directionFromRotation, distSq, lookRotation, normalize, rotationFromDirection, wrap180 } from "./math.js";
+import { directionFromRotation, distSq, dot, lookRotation, normalize, rotationFromDirection, wrap180 } from "./math.js";
+import { basisOffset, orientationBasis } from "./orientationMath.js";
 
 export type BeamSourceKind="storm"|"commanded";
 export type BeamSourceData={entity:Entity;kind:BeamSourceKind;origin:Vector3;direction:Vector3;maxDistance:number;length:number;radius:number;endRadius:number;height?:number;endHeight?:number};
@@ -42,10 +43,16 @@ const baseDirection=(entity:Entity):Vector3=>{
   try{return directionFromRotation(entity.getRotation())}catch(error){reportCaughtError("storm_head/source","return directionFromRotation(entity.getRotation()) at source line 35",error);return{x:0,y:0,z:1}}
 };
 
-export const beamOrigin=(entity:Entity):Vector3=>{const offset=aimFor(entity).offset,scale=headScale(entity);return offsetByYaw({...entity.location},baseDirection(entity),{x:offset.x*scale,y:offset.y*scale,z:offset.z*scale})};
+const rolledBeamOrigin=(entity:Entity,position:Vector3,offset:Vector3,scale:number):Vector3=>{
+ const controlled=headStates.get(entity.id),origin=offsetByYaw(position,baseDirection(entity),{x:offset.x*scale,y:offset.y*scale,z:offset.z*scale});
+ if(!controlled?.roll)return origin;
+ const dragon=isSkin10Dragon(entity),pivot=offsetByYaw(position,baseDirection(entity),{x:0,y:(dragon?48.2:40.3)/16*scale,z:-(dragon?48:39)/16*scale}),delta={x:origin.x-pivot.x,y:origin.y-pivot.y,z:origin.z-pivot.z},b=orientationBasis(controlled.rotation),rotated=basisOffset(orientationBasis(controlled.rotation,controlled.roll),[dot(delta,b.left),dot(delta,b.up),dot(delta,b.forward)]);
+ return{x:pivot.x+rotated.x,y:pivot.y+rotated.y,z:pivot.z+rotated.z};
+};
+export const beamOrigin=(entity:Entity):Vector3=>{const aim=aimFor(entity);return rolledBeamOrigin(entity,entity.location,aim.offset,headScale(entity));};
 export const beamDirection=(entity:Entity):Vector3=>{const rotation=rotationFromDirection(baseDirection(entity)),aim=aimFor(entity);return directionFromRotation({x:rotation.x+aim.pitch,y:rotation.y+aim.yaw})};
 export const beamAimRotation=(entity:Entity,position:Vector3,point:Vector3):Vector2=>{
-  const aim=aimFor(entity),scale=headScale(entity),raw=lookRotation(offsetByYaw(position,baseDirection(entity),{x:aim.offset.x*scale,y:aim.offset.y*scale,z:aim.offset.z*scale}),point);
+  const aim=aimFor(entity),scale=headScale(entity),raw=lookRotation(rolledBeamOrigin(entity,position,aim.offset,scale),point);
   return{x:raw.x-aim.pitch,y:wrap180(raw.y-aim.yaw)};
 };
 

@@ -12,6 +12,7 @@ import { tickHeadController } from "./headController.js";
 import { metrics, pruneRuntimeState } from "./state.js";
 import { collectBeamSources } from "./source.js";
 import { STRUCTURE_SCAN_INTERVAL, tickHeadStructureTargets } from "./structureTargets.js";
+import { startStormTiltControls } from "./orientation.js";
 
 let started=false;
 
@@ -23,7 +24,7 @@ const stage=(id:string,lane:"critical"|"gameplay"|"cluster"|"visual"|"background
 
 export const resetStormHeadRuntimeError=():void=>{metrics.lastError=undefined};
 export const startStormHeadRuntime=():void=>{
-  if(started)return;started=true;startCommandedHeadSystem();metrics.startedTick=system.currentTick;
+  if(started)return;started=true;startCommandedHeadSystem();startStormTiltControls();metrics.startedTick=system.currentTick;
   // Movement runs before head transforms. Expensive beam acquisition is isolated so it
   // cannot starve the Storm's pursuit or the heads' stable physical seats.
   stage("heads","critical",80,1,1,()=>{metrics.lastTick=system.currentTick;metrics.tickCount++;metrics.headCount=tickHeadController()});

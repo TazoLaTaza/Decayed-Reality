@@ -3,6 +3,8 @@ import type { StormAttack } from "./stormTentacleCombat.js";
 import { applyTentacleStrike, TENTACLE_STRIKE } from "./tentacleStrike.js";
 import { awardStormEvolutionPoints } from "../ticking/WitherStormTick_evolution.js";
 import { Config } from "../customComponents/config.js";
+import { stormTiltFrame } from "../storm_head/orientation.js";
+import type { AttachmentFrame } from "../storm_head/orientationMath.js";
 import { stormInternalTargetReason, STORM_INTERNAL_TYPES, STORM_INTERNAL_FAMILIES } from "./stormTargetEligibility.js";
 import { stormBodyClearance, stormBodyPenalty, stormBodyMarkers } from "./stormBodyConstraint.js";
 import { advanceStormBlend, stormBlendWeight, stormCaptureContact, stormCaptureSpan, stormSphereMarkers, stormCapsuleMarkers, STORM_VISUAL_BLEND_TICKS } from "./stormTentacleInteraction.js";
@@ -125,9 +127,10 @@ const fk=(state:State,pose=state.motion,age?:number,stretch=state.stretchMotion,
  const effects={stretch,distalScale:state.distalMotion,time,sleep,influence:planned?1:stormBlendWeight(age!==undefined&&state.mode!=="attack"?advanceStormBlend(state.blendProgress,1,age):state.blendProgress),sleepAmount:state.sleepAmount,idleTime:state.mode==="holding"?state.holdIdleTime??time:time,idleFrom:state.holdIdleTime,idleBlend:state.mode==="holding"?0:state.idleResumeAt===undefined?1:clamp((system.currentTick-state.idleResumeAt)/STORM_A1_BLEND_TICKS,0,1)};
  if(!effects.sleep)effects.time=0;
  const frame=state.fkCache?.tick===system.currentTick?state.fkCache:state.fkCache={tick:system.currentTick,origin:state.storm.location,rotation:state.storm.getRotation(),chains:new Map<string,ReturnType<typeof stormA1Articulation>>()};
+ const tiltFrame=frame as typeof frame&{tilt?:AttachmentFrame;tiltRead?:boolean};if(!tiltFrame.tiltRead){tiltFrame.tilt=stormTiltFrame(state.storm,frame.origin,frame.rotation);tiltFrame.tiltRead=true;}
  const key=`${pose.yaw}/${pose.pitch}/${pose.curl}/${pose.extension}/${state.variant}/${state.phase}/${state.scale}/${age}/${state.phaseMix}/${state.visual}/${state.feedbackAt}/${stretch}/${state.distalMotion}/${effects.time}/${sleep}/${effects.idleTime}/${effects.idleFrom}/${effects.idleBlend}/${effects.influence}/${effects.sleepAmount}`;
  const cached=frame.chains.get(key);if(cached)return cached;
- STORM_A1_METRICS.fk++;const chain=stormA1Articulation(frame.origin,frame.rotation,pose,state.variant,state.phase,state.scale,age,state.phaseMix,state.visual>=4&&state.visual<=6?{kind:state.visual===4?"hurt_low":state.visual===6?"panic":"hurt",age:Math.max(0,system.currentTick-state.feedbackAt-1)}:undefined,effects,state.owner);
+ STORM_A1_METRICS.fk++;const chain=stormA1Articulation(frame.origin,frame.rotation,pose,state.variant,state.phase,state.scale,age,state.phaseMix,state.visual>=4&&state.visual<=6?{kind:state.visual===4?"hurt_low":state.visual===6?"panic":"hurt",age:Math.max(0,system.currentTick-state.feedbackAt-1)}:undefined,effects,state.owner,tiltFrame.tilt);
  frame.chains.set(key,chain);return chain;
 };
 

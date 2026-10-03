@@ -1,0 +1,36 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wither_storm.experimental_tilt": {
+      "loop": true,
+      "bones": {
+        "storm_tilt_pitch": {
+          "rotation": [
+            "q.property('decayed:head_aim_pitch')",
+            0,
+            0
+          ]
+        },
+        "storm_tilt_roll": {
+          "rotation": [
+            0,
+            0,
+            "-q.property('decayed:head_aim_yaw')"
+          ]
+        }
+      }
+    },
+    "animation.wither_storm_head.experimental_tilt": {
+      "loop": true,
+      "bones": {
+        "head_tilt_roll": {
+          "rotation": [
+            0,
+            0,
+            "q.skin_id == 10 ? -(((q.property('decayed:proc_scale_x')) >= 32768.0 ? (q.property('decayed:proc_scale_x')) - 65536.0 : (q.property('decayed:proc_scale_x'))) / 100.0) : -(q.has_property('decayed:head_tilt_roll') ? q.property('decayed:head_tilt_roll') : 0.0)"
+          ]
+        }
+      }
+    }
+  }
+}

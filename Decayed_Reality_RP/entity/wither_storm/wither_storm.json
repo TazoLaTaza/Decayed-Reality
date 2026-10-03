@@ -739,6 +739,12 @@
           },
           {
             "t_procedural_right_8_owner_c": "!q.property('decayed:catalyst') && (q.skin_id == 1 || (q.skin_id == 3 && q.variant >= 16))"
+          },
+          {
+            "storm_tilt": "!q.property('decayed:catalyst') && (q.skin_id == 1 || q.skin_id == 3)"
+          },
+          {
+            "head_tilt": "q.skin_id == 10"
           }
         ],
         "should_update_bones_and_effects_offscreen": true,
@@ -1568,7 +1574,9 @@
         "t_destroyer_a5_idle_delta": "animation.wither_storm.tentacles.destroyer_a5.idle_delta",
         "t_destroyer_a5_idle_frozen": "animation.wither_storm.tentacles.destroyer_a5.idle_frozen",
         "t_destroyer_a5_idle_extra_delta": "animation.wither_storm.tentacles.destroyer_a5.idle_extra_delta",
-        "t_destroyer_a5_idle_extra_frozen": "animation.wither_storm.tentacles.destroyer_a5.idle_extra_frozen"
+        "t_destroyer_a5_idle_extra_frozen": "animation.wither_storm.tentacles.destroyer_a5.idle_extra_frozen",
+        "storm_tilt": "animation.wither_storm.experimental_tilt",
+        "head_tilt": "animation.wither_storm_head.experimental_tilt"
       },
       "render_controllers": [
         {

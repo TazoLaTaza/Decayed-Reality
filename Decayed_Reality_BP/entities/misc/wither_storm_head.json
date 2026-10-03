@@ -5,7 +5,8 @@
       "identifier": "decayed:storm_head",
       "is_spawnable": false,
       "is_summonable": true,
-      "is_experimental": false
+      "is_experimental": false,
+      "properties": {"decayed:head_tilt_roll": {"type":"float","range":[-180.0,180.0],"default":0.0,"client_sync":true}}
     },
     "component_groups": {
       "despawn": {
