@@ -57,7 +57,7 @@ type PoseContact={storm:Entity;owner:TentacleChannel;sweeps:readonly (readonly [
 const poseContacts=new Map<string,PoseContact>();
 export const clearTentaclePoseContact=(storm:Entity,owner:TentacleChannel)=>poseContacts.delete(`${storm.id}:${owner}`);
 export const queueTentaclePoseContact=(storm:Entity,owner:TentacleChannel,sweeps:PoseContact["sweeps"],onImpact:PoseContact["onImpact"],impact?:Vector3,obstruction?:Vector3)=>{
- if(!storm.isValid||owner==="destroyer_a1"&&stormA1CombatDisabled(storm)||!isTentacleManaged(storm,owner)||getTentacleActionValues(storm)[TENTACLE_CHANNELS.indexOf(owner)]!==1||sweeps.length>6||![...sweeps.flat(),...(impact?[impact]:[]),...(obstruction?[obstruction]:[])].every(p=>[p.x,p.y,p.z].every(Number.isFinite)))return false;
+ if(!storm.isValid||owner!==undefined&&/^destroyer_a[1-5]$/.test(owner)&&stormA1CombatDisabled(storm,Number(owner.slice(-1)))||!isTentacleManaged(storm,owner)||getTentacleActionValues(storm)[TENTACLE_CHANNELS.indexOf(owner)]!==1||sweeps.length>6||![...sweeps.flat(),...(impact?[impact]:[]),...(obstruction?[obstruction]:[])].every(p=>[p.x,p.y,p.z].every(Number.isFinite)))return false;
  const key=`${storm.id}:${owner}`,previous=poseContacts.get(key);if(!previous&&poseContacts.size>=8)return false;
  if(previous?.impact&&!impact&&system.currentTick-previous.tick<=2)return true;
  poseContacts.set(key,{storm,owner,sweeps,onImpact,impact,obstruction,tick:system.currentTick});return true;
@@ -190,7 +190,7 @@ export const selectContactOwner = (
 ): TentacleChannel | undefined => {
   const form = contactForm(storm);
   if (!form) return;
-  const profiles = contactProfiles(form, storm.id).filter((p) => p.slot < 7&&!(p.owner==="destroyer_a1"&&stormA1CombatDisabled(storm))&&!isTentacleManaged(storm,p.owner)),
+  const profiles = contactProfiles(form, storm.id).filter((p) => p.slot < 7&&!(/^destroyer_a[1-5]$/.test(p.owner)&&stormA1CombatDisabled(storm,Number(p.owner.slice(-1))))&&!isTentacleManaged(storm,p.owner)),
     yaw = storm.getRotation().y;
   return profiles.sort(
     (a, b) =>
@@ -419,7 +419,7 @@ export const runTentacleContact = (
     }
   };
   for(const[key,contact]of poseContacts){
-    if(contact.owner==="destroyer_a1"&&stormA1CombatDisabled(contact.storm)||tick-contact.tick>2||!contact.storm.isValid||!isTentacleManaged(contact.storm,contact.owner)||getTentacleActionValues(contact.storm)[TENTACLE_CHANNELS.indexOf(contact.owner)]!==1||!contactForm(contact.storm)){poseContacts.delete(key);continue;}
+    if(/^destroyer_a[1-5]$/.test(contact.owner)&&stormA1CombatDisabled(contact.storm,Number(contact.owner.slice(-1)))||tick-contact.tick>2||!contact.storm.isValid||!isTentacleManaged(contact.storm,contact.owner)||getTentacleActionValues(contact.storm)[TENTACLE_CHANNELS.indexOf(contact.owner)]!==1||!contactForm(contact.storm)){poseContacts.delete(key);continue;}
     try{
       let impact:Vector3|undefined;
       if(!impact&&contact.impact&&loaded(contact.storm.dimension,contact.impact)&&(!contact.obstruction||loaded(contact.storm.dimension,contact.obstruction)&&canStormDestroy(contact.storm.dimension.getBlock(contact.obstruction),filters))&&canProbe(contact.storm)&&removeContact(contact.storm,contact.impact,1,contact.owner,undefined,true))impact=contact.impact;
@@ -445,7 +445,7 @@ export const runTentacleContact = (
         states.set(storm.id, state);
       }
       state.seen = tick;
-      const profiles = contactProfiles(form, storm.id).filter(p=>!(p.owner==="destroyer_a1"&&stormA1CombatDisabled(storm))&&!isTentacleManaged(storm,p.owner)),
+      const profiles = contactProfiles(form, storm.id).filter(p=>!(/^destroyer_a[1-5]$/.test(p.owner)&&stormA1CombatDisabled(storm,Number(p.owner.slice(-1))))&&!isTentacleManaged(storm,p.owner)),
         modes = getTentacleActionValues(storm);
       for (const p of profiles) {
         const mode = modes[p.slot],
@@ -600,7 +600,7 @@ export const runTentacleContact = (
     try {
       if (
         !storm.isValid ||
-        (job.owner==="destroyer_a1"&&stormA1CombatDisabled(storm)) ||
+        (job.owner!==undefined&&/^destroyer_a[1-5]$/.test(job.owner)&&stormA1CombatDisabled(storm,Number(job.owner.slice(-1)))) ||
         (job.owner!==undefined&&isTentacleManaged(storm,job.owner)) ||
         tick >= job.expires ||
         !nearPlayer(storm, cfg.distance)

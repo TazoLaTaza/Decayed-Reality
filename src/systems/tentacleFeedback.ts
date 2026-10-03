@@ -10,5 +10,5 @@ export const renewTentacleGrabShake=(victim:Entity)=>{
 export const tentacleHitParticle=(entity:Entity,point:Vector3)=>{
  if(!entity.isValid||particles.get(entity)===system.currentTick)return;
  particles.set(entity,system.currentTick);
- try{entity.dimension.spawnParticle("decayed:obsidian_break",{x:point.x,y:point.y-0.8,z:point.z});}catch(error){reportCaughtError("systems/tentacleFeedback","hit particle",error,{cooldownTicks:40});}
+ try{entity.dimension.spawnParticle("decayed:flesh_break",{x:point.x,y:point.y-0.8,z:point.z});}catch(error){reportCaughtError("systems/tentacleFeedback","hit particle",error,{cooldownTicks:40});}
 };

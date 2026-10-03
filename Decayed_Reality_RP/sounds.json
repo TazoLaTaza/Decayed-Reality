@@ -8,7 +8,7 @@
 					"hurt": "mob.tentacle.hurt"
 				},
 				"pitch": [0.4, 1.2],
-				"volume": 0
+				"volume": 1
 			},
       			"decayed:tentacle": {
 				"events": {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { performance } from "node:perf_hooks";
 import { build } from "esbuild";
@@ -7,9 +7,10 @@ import { build } from "esbuild";
 const listeners:Record<string,((event:any)=>void)[]>={hurt:[],beforeHurt:[],load:[],script:[],explosion:[],die:[]},timers=new Map<number,{at:number;run:()=>void}>();
 let handle=0,obstacle=false,unknown=false,spawned=0,carved=0,pressure=0,queries=0,raycast:((from:any,direction:any,options:any)=>any)|undefined;const explosions:{id:string;typeId:string;location:any}[]=[];
 let hitboxCount=0,missingLookup=false;
+const particleEvents:{id:string;p:any}[]=[];
 const intervals:{run:()=>void; ticks:number}[]=[],entities=new Map<string,any>(),system={currentTick:0,runInterval:(run:()=>void,ticks:number)=>{intervals.push({run,ticks});return intervals.length;},afterEvents:{scriptEventReceive:{subscribe:(f:any)=>listeners.script.push(f)}}};
 const subscribe=(key:string)=>({subscribe:(f:any)=>listeners[key].push(f)});
-const dimension={id:"overworld",heightRange:{min:-64,max:320},isChunkLoaded:()=>!unknown,getBlockFromRay:(from:any,direction:any,options:any)=>{if(unknown)throw Error("unloaded");if(raycast)return raycast(from,direction,options);return obstacle?{block:{typeId:"minecraft:stone",isLiquid:false,location:{x:0,y:0,z:0}},faceLocation:{x:0,y:1,z:0},face:"Up"}:undefined;},getEntities:({location={x:0,y:0,z:0},maxDistance=Infinity,closest=24,type}:any)=>{if(type!=="decayed:storm_tentacle_hitbox")queries++;return[...entities.values()].filter(e=>e.isValid&&(!type||e.typeId===type)&&Math.hypot(e.location.x-location.x,e.location.y-location.y,e.location.z-location.z)<=maxDistance).sort((a,b)=>Math.hypot(a.location.x-location.x,a.location.y-location.y,a.location.z-location.z)-Math.hypot(b.location.x-location.x,b.location.y-location.y,b.location.z-location.z)).slice(0,closest);},spawnParticle:()=>{},spawnEntity:(typeId:string,location:any)=>{if(typeId==="decayed:storm_tentacle_hitbox"){const e=new MockEntity(`hitbox-${++hitboxCount}`);e.typeId=typeId;e.family=["wither_storm"];e.location={...location};return e;}const e={id:`explosion-${++spawned}`,typeId,location};explosions.push(e);return e;},playSound:()=>{},getBlock:()=>({typeId:"minecraft:stone",setPermutation:()=>carved++})};
+const dimension={id:"overworld",heightRange:{min:-64,max:320},isChunkLoaded:()=>!unknown,getBlockFromRay:(from:any,direction:any,options:any)=>{if(unknown)throw Error("unloaded");if(raycast)return raycast(from,direction,options);return obstacle?{block:{typeId:"minecraft:stone",isLiquid:false,location:{x:0,y:0,z:0}},faceLocation:{x:0,y:1,z:0},face:"Up"}:undefined;},getEntities:({location={x:0,y:0,z:0},maxDistance=Infinity,closest=24,type}:any)=>{if(type!=="decayed:storm_tentacle_hitbox")queries++;return[...entities.values()].filter(e=>e.isValid&&(!type||e.typeId===type)&&Math.hypot(e.location.x-location.x,e.location.y-location.y,e.location.z-location.z)<=maxDistance).sort((a,b)=>Math.hypot(a.location.x-location.x,a.location.y-location.y,a.location.z-location.z)-Math.hypot(b.location.x-location.x,b.location.y-location.y,b.location.z-location.z)).slice(0,closest);},spawnParticle:(id:string,p:any)=>particleEvents.push({id,p}),spawnEntity:(typeId:string,location:any)=>{if(typeId==="decayed:storm_tentacle_hitbox"){const e=new MockEntity(`hitbox-${++hitboxCount}`);e.typeId=typeId;e.family=["wither_storm"];e.location={...location};return e;}const e={id:`explosion-${++spawned}`,typeId,location};explosions.push(e);return e;},playSound:()=>{},getBlock:()=>({typeId:"minecraft:stone",setPermutation:()=>carved++})};
 class MockEntity{
  isValid=true;typeId="minecraft:cow";dimension=dimension;location={x:0,y:80,z:0};rotation={x:0,y:0};health=100;variant=1;skin=1;scale=1;birth=false;family:string[]=[];writes=0;damage=0;teleportBlocked=false;impulses:any[]=[];properties:Record<string,any>={};dynamic:Record<string,any>={};
  id:string;constructor(id:string){this.id=id;entities.set(id,this);}
@@ -26,20 +27,21 @@ const {stormA1Articulation:fk,stormA1BoneTransform:transform,sampleStormTrack:sa
 const rest={yaw:0,pitch:0,curl:0,extension:1};
 const geometry=JSON.parse(readFileSync("Decayed_Reality_RP/models/entity/wither_storm_models/storm_phases/wither_storm_phases.geo.json","utf8"))["minecraft:geometry"][0];
 const procedural=Object.values(JSON.parse(readFileSync("Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/a1.animation.json","utf8")).animations)[0] as any;
-const original=JSON.parse(readFileSync("src/systems/stormTentacleRigData.ts","utf8").split("export const STORM_A1_RIG=")[1].split(" as unknown")[0]);
+const original=JSON.parse(readFileSync("src/systems/stormTentacleRigData.ts","utf8").split("export const STORM_TENTACLE_RIGS=")[1].split(" as unknown")[0])[0];
+exports.STORM_A1.owners=[1];
 const rotate=(p:number[],r:number[])=>{for(const[axis,a,b]of [[0,1,2],[1,2,0],[2,0,1]]){const t=r[axis]*Math.PI/180,c=Math.cos(t),s=Math.sin(t),first=p[a],second=p[b];p[a]=first*c-second*s;p[b]=first*s+second*c;}return p;};
-const oracle=(source:number[],name:string,pose:any,variant:number,phase:string,origin:any,orientation:any,scale:number,phaseMix=phase==="phase4_extras"?1:0,effects={stretch:1,distalScale:1,time:0,sleep:false})=>{
+const oracle=(source:number[],name:string,pose:any,variant:number,phase:string,origin:any,orientation:any,scale:number,phaseMix=phase==="phase4_extras"?1:0,effects={stretch:1,distalScale:1,time:0,sleep:false},rig=original,clip=procedural,prefix="a1")=>{
  let p=[...source];const bones=new Map<string,any>(geometry.bones.map((b:any)=>[b.name,b]));
  for(let bone=bones.get(name);bone;bone=bones.get(bone.parent)){
-  let r=[0,0,0],position=[0,0,0],s=[1,1,1];const generated=procedural.bones[bone.name];
-  if(generated){const q={property:()=>phase},v={a1_distal:effects.distalScale,a1_stretch:effects.stretch,a1_extra:phaseMix,a1_yaw:pose.yaw,a1_pitch:pose.pitch,a1_curl:pose.curl,a1_extension:pose.extension};for(const key of ["rotation","position","scale"])if(generated[key]){const value=generated[key].map((expression:any)=>typeof expression==="number"?expression:new Function("q","v","math",`return ${expression}`)(q,v,Math));if(key==="rotation")r=value;if(key==="position")position=value;if(key==="scale")s=value;}}
-  if(!generated&&bone.name===original.midpoint)s=s.map(v=>v*effects.distalScale);
-  if(effects.sleep&&original.sleep.bones[bone.name]){
+  let r=[0,0,0],position=[0,0,0],s=[1,1,1];const generated=clip.bones[bone.name];
+  if(generated){const q={property:()=>phase},v=Object.fromEntries(Object.entries({distal:effects.distalScale,stretch:effects.stretch,extra:phaseMix,...pose}).map(([key,value])=>[`${prefix}_${key}`,value]));for(const key of ["rotation","position","scale"])if(generated[key]){const value=generated[key].map((expression:any)=>typeof expression==="number"?expression:new Function("q","v","math",`return ${expression}`)(q,v,Math));if(key==="rotation")r=value;if(key==="position")position=value;if(key==="scale")s=value;}}
+  if(!generated&&bone.name===rig.midpoint)s=s.map(v=>v*effects.distalScale);
+  if(effects.sleep&&rig.sleep.bones[bone.name]){
    const query={life_time:effects.time},math={sin:(v:number)=>Math.sin(v*Math.PI/180),cos:(v:number)=>Math.cos(v*Math.PI/180)};
-   r=r.map((v,i)=>v+0.25*new Function("query","math",`return ${original.sleep.bones[bone.name].rotation[i]}`)(query,math));
+   r=r.map((v,i)=>v+0.25*new Function("query","math",`return ${rig.sleep.bones[bone.name].rotation[i]}`)(query,math));
   }
-  const layout=original.layouts[variant]?.[bone.name];if(layout){r=r.map((v,i)=>v+(layout.rotation?.[i]??0));position=position.map((v,i)=>v+(layout.position?.[i]??0));s=s.map((v,i)=>v*(Array.isArray(layout.scale)?layout.scale[i]:layout.scale??1));}
-  if(bone.name==="wither_storm"){const a=original.body.phase4,b=original.body.phase4_extras;r=sample(a.rotation,0,[0,0,0]).map((v:number,i:number)=>v+(sample(b.rotation,0,[0,0,0])[i]-v)*phaseMix);position=sample(a.position,0,[0,0,0]).map((v:number,i:number)=>v+(sample(b.position,0,[0,0,0])[i]-v)*phaseMix+original.location.position[i]);s=[1.3,1.3,1.3];}
+  const layout=rig.layouts[variant]?.[bone.name];if(layout){r=r.map((v,i)=>v+(layout.rotation?.[i]??0));position=position.map((v,i)=>v+(layout.position?.[i]??0));s=s.map((v,i)=>v*(Array.isArray(layout.scale)?layout.scale[i]:layout.scale??1));}
+  if(bone.name==="wither_storm"){const a=rig.body.phase4,b=rig.body.phase4_extras;r=sample(a.rotation,0,[0,0,0]).map((v:number,i:number)=>v+(sample(b.rotation,0,[0,0,0])[i]-v)*phaseMix);position=sample(a.position,0,[0,0,0]).map((v:number,i:number)=>v+(sample(b.position,0,[0,0,0])[i]-v)*phaseMix+rig.location.position[i]);s=[1.3,1.3,1.3];}
   const pivot=bone.pivot,delta=p.map((v,i)=>(v-pivot[i])*s[i]);
   // Independent geometry-space convention, followed by one world-axis reflection.
   const result=rotate(delta,r.map((v,i)=>(i===1?1:-1)*(v+(bone.rotation?.[i]??0))));p=result.map((v,i)=>v+pivot[i]+position[i]);
@@ -158,7 +160,7 @@ for(const phase of ["phase4","phase4_extras"])for(const variant of [1,2,3,4,5,6]
  for(const e of entities.values())if(e!==storm)e.isValid=false;storm.variant=variant;storm.properties["decayed:storm_phases"]=phase;storm.dynamic["decayed:a1_health"]=50;
  const player=new MockPlayer(`phase-${phase}-${variant}-${mode}`);player.mode=mode;player.simulateTether=true;const idle=fk(storm.location,storm.rotation,rest,variant,phase);player.location={...idle.grip,y:idle.grip.y-0.9};
  enabled(true);let loops=0,previous="idle",largestJump=0,previousGrip:any;for(let tick=0;tick<360&&read(storm.id)?.mode!=="holding";tick++){advance(1);const d=read(storm.id);if(!d)continue;if(previous==="closing"&&d.mode==="reaching")loops++;if(previousGrip&&d.grip)largestJump=Math.max(largestJump,Math.hypot(d.grip.x-previousGrip.x,d.grip.y-previousGrip.y,d.grip.z-previousGrip.z));previousGrip=d.grip;previous=d.mode;}
- const d=exports.stormA1Diagnostic(storm);assert.equal(d.mode,"holding",JSON.stringify(d));assert.ok(loops<=1,"Repeated reach/close reset cycle");assert.ok(d.gripDistance<=exports.STORM_A1.attachmentRadius,"Distant invisible attachment");assert.equal(d.grabRadius,3.35);
+ const d=exports.stormA1Diagnostic(storm);assert.equal(d.mode,"holding",JSON.stringify(d));assert.ok(loops<=1,JSON.stringify({phase,variant,mode,loops,d}));assert.ok(d.gripDistance<=exports.STORM_A1.attachmentRadius,"Distant invisible attachment");assert.equal(d.grabRadius,6.35);
  const rendered=oracle(original.bones.find((b:any)=>b.name===original.gripBone).pivot,original.gripBone,d.motion,variant,phase,storm.location,storm.rotation,1,d.phaseMix,d.playbackEffects);
  assert.ok(Math.hypot(rendered.x-d.fkGrip.x,rendered.y-d.fkGrip.y,rendered.z-d.fkGrip.z)<1e-8,"Variant rendered/server grip mismatch");
  phaseResults.push({phase,variant,mode,root:d.fkRoot,effectiveReach:d.effectiveReach,grip:d.fkGrip,renderedGripEstimate:rendered,targetDistance:d.targetDistance,contactError:d.distalContactDistance,gripDistance:d.gripDistance,extensionFactor:d.extensionFactor,result:d.mode,resetLoops:loops,largestGripStep:largestJump});
@@ -166,7 +168,7 @@ for(const phase of ["phase4","phase4_extras"])for(const variant of [1,2,3,4,5,6]
  player.family=["wither_storm"];advance(1);assert.equal(read(storm.id).mode,"recovery","Family change retained victim");assert.equal(read(storm.id).victim,undefined);assert.ok(storm.properties["decayed:tentacle_pose_0"]>0,"Permanent invalidation snapped pose to idle");enabled(false);
 }
 for(const [held,horizontal,vertical,expected]of [[false,50,152,true],[false,50,152.26,false],[true,57,174,true],[true,57,174.01,false]] as const)assert.equal(exports.stormBodyOrientationHeld(held,horizontal,vertical),expected);
-writeFileSync(".a1-validation/phase-comparison.json",JSON.stringify(phaseResults,null,2)+"\n");console.log("24 Creative/Survival variant and phase grabs, family-change release, active-layer FK and vertical yaw-pause boundaries passed.");
+mkdirSync(".a1-validation",{recursive:true});writeFileSync(".a1-validation/phase-comparison.json",JSON.stringify(phaseResults,null,2)+"\n");console.log("24 Creative/Survival variant and phase grabs, family-change release, active-layer FK and vertical yaw-pause boundaries passed.");
 storm.variant=1;storm.properties["decayed:storm_phases"]="phase4";for(const e of entities.values())if(e!==storm)e.isValid=false;
 const concurrent=[storm,...Array.from({length:3},(_,i)=>{const e=new MockEntity(`parallel-storm-${i}`);e.typeId=storm.typeId;e.family=[...storm.family];e.properties={...storm.properties};e.location={...storm.location,x:storm.location.x+(i+1)*300};return e;})];
 env.cache.mainStormDragons=concurrent;
@@ -188,3 +190,34 @@ const exactPlayer=new MockPlayer("exact effort");exactPlayer.mode="Creative";exa
 for(let i=0;i<14;i++){exactPlayer.jump=true;advance(1);exactPlayer.jump=false;advance(1);}assert.equal(read(storm.id).escapeEffort,28);assert.equal(read(storm.id).mode,"holding");exactPlayer.jump=true;advance(1);assert.equal(read(storm.id).reason,"player escaped");assert.equal(read(storm.id).victim,undefined);assert.equal(read(storm.id).target,undefined);assert.equal(read(storm.id).escapeEffort,0);assert.ok(exactPlayer.commands.length>0);assert.ok(exactPlayer.commands.every(c=>c==="camerashake add @s 0.03 5 rotational"));
 assert.equal(intervals.length,1);assert.equal(intervals[0].ticks,1);const updates=exports.STORM_A1_METRICS.updates,anchorUpdates=exports.STORM_A1_METRICS.anchorUpdates;system.currentTick++;intervals[0].run();intervals[0].run();assert.equal(exports.STORM_A1_METRICS.updates,updates+1);assert.equal(exports.STORM_A1_METRICS.anchorUpdates,anchorUpdates+1);enabled(false);
 console.log("Thirty effort points, exact player shake, native tick opportunity and same-tick duplicate guard passed.");
+
+const rigs=JSON.parse(readFileSync("src/systems/stormTentacleRigData.ts","utf8").split("export const STORM_TENTACLE_RIGS=")[1].split(" as unknown")[0]);
+const clean=()=>{enabled(false);for(const e of entities.values())if(e!==storm)e.isValid=false;storm.variant=1;storm.properties["decayed:storm_phases"]="phase4";for(let owner=1;owner<=5;owner++){storm.dynamic[`decayed:a${owner}_health`]=50;storm.dynamic[`decayed:a${owner}_sever_until`]=undefined;}};
+let ownerComparisons=0;
+for(let owner=1;owner<=5;owner++){
+ const rig=rigs[owner-1],clip=Object.values(JSON.parse(readFileSync(`Decayed_Reality_RP/animations/wither_storm/tentacles/procedural/a${owner}.animation.json`,"utf8")).animations)[0] as any;
+ for(const variant of rig.visibleVariants)for(const phase of ["phase4","phase4_extras"])for(const pose of [rest,{yaw:-47,pitch:36,curl:0.8,extension:0.5}]){
+  const effects={stretch:1.2,distalScale:0.7,time:359.9,sleep:true},chain=fk(origin,{x:17,y:123},pose,variant,phase,1.7,undefined,undefined,undefined,effects,owner);
+  const expected=oracle(rig.tip,rig.tipBone,pose,variant,phase,origin,{x:17,y:123},1.7,phase==="phase4_extras"?1:0,effects,rig,clip,`a${owner}`);
+  assert.ok(Math.hypot(chain.tip.x-expected.x,chain.tip.y-expected.y,chain.tip.z-expected.z)<1e-8,`Owner ${owner} FK differs from rendered geometry`);ownerComparisons++;
+ }
+ for(const phase of ["phase4","phase4_extras"]){
+  clean();storm.properties["decayed:storm_phases"]=phase;exports.STORM_A1.owners=[owner];
+  const victim=new MockPlayer(`owner-${owner}-${phase}`);victim.mode="Creative";victim.simulateTether=true;const chain=fk(storm.location,storm.rotation,rest,1,phase,1,undefined,undefined,undefined,undefined,owner);victim.location={...chain.grip,y:chain.grip.y-0.9};
+  enabled(true);advance(360);const d=read(storm.id,owner);assert.equal(d.mode,"holding",JSON.stringify({owner,phase,d}));assert.equal(d.victim,victim.id);assert.equal(actions(storm)[owner-1],7);assert.equal(d.playbackEffects.sleep,false);
+  for(let jump=0;jump<14;jump++){victim.jump=true;advance(1);victim.jump=false;advance(1);}assert.equal(read(storm.id,owner).escapeEffort,28);victim.jump=true;advance(1);assert.equal(read(storm.id,owner).reason,"player escaped");assert.equal(read(storm.id,owner).target,undefined);assert.equal(read(storm.id,owner).victim,undefined);assert.equal(read(storm.id,owner).escapeEffort,0);assert.ok(victim.commands.every(c=>c==="camerashake add @s 0.03 5 rotational"));
+  clean();exports.STORM_A1.owners=[owner];enabled(true);advance(12);const helper=entities.get(read(storm.id,owner).hitbox),attacker=new MockPlayer(`owner-hit-${owner}`);attacker.location={...helper.location};const hit={cancel:false,hurtEntity:helper,damage:50,damageSource:{cause:"entityAttack",damagingEntity:attacker}},before=particleEvents.length;listeners.beforeHurt.forEach(f=>f(hit));listeners.beforeHurt.forEach(f=>f(hit));advance(1);assert.equal(read(storm.id,owner).severed,true);assert.equal(read(storm.id,owner).target,undefined);assert.equal(read(storm.id,owner).visual,6);assert.equal(particleEvents.length,before+1);assert.equal(particleEvents.at(-1)?.id,"decayed:flesh_break");assert.ok(helper.isValid);
+  setActions(storm,{[`destroyer_a${owner}`]:"attack"});assert.equal(actions(storm)[owner-1],6);assert.equal(exports.queueTentaclePoseContact(storm,`destroyer_a${owner}`,sweep,()=>assert.fail("Severed owner attacked")),false);
+ }
+}
+clean();exports.STORM_A1.owners=[1,2,3,4,5];
+for(let owner=1;owner<=5;owner++){const victim=new MockPlayer(`simultaneous-${owner}`),chain=fk(storm.location,storm.rotation,rest,1,"phase4",1,undefined,undefined,undefined,undefined,owner);victim.mode="Creative";victim.simulateTether=true;victim.location={...chain.grip,y:chain.grip.y-0.9};}
+enabled(true);const beforeQueries=queries;advance(10);assert.ok(queries-beforeQueries<=2,"Five owners repeated the same acquisition query");
+assert.equal(new Set(Array.from({length:5},(_,i)=>read(storm.id,i+1).target)).size,5,"Target claims collided");
+const multiStart=performance.now();advance(360);const multiMs=(performance.now()-multiStart)/360;
+for(let owner=1;owner<=5;owner++){const d=read(storm.id,owner);assert.equal(d.mode,"holding",JSON.stringify(d));assert.ok(entities.get(d.hitbox).isValid);}
+const hitOwner=3,severHelper=entities.get(read(storm.id,hitOwner).hitbox),attacker=new MockPlayer("independent-sever");attacker.location={...severHelper.location};listeners.beforeHurt.forEach(f=>f({cancel:false,hurtEntity:severHelper,damage:50,damageSource:{cause:"entityAttack",damagingEntity:attacker}}));advance(1);assert.equal(read(storm.id,hitOwner).severed,true);assert.equal(read(storm.id,hitOwner).victim,undefined);for(const owner of [1,2,4,5]){assert.equal(read(storm.id,owner).mode,"holding");assert.equal(read(storm.id,owner).localHealth,50);assert.equal(read(storm.id,owner).severed,false);}
+clean();exports.STORM_A1.owners=[1,2,3,4,5];storm.variant=6;enabled(true);advance(12);for(const owner of [1,2])assert.ok(read(storm.id,owner));for(const owner of [3,4,5])assert.equal(read(storm.id,owner),undefined);clean();
+console.log(`${ownerComparisons} additional owner geometry/Molang comparisons; A1-A5 individual phase grabs, exact escape, sever/combat guards, flesh-hit dedup, five simultaneous independent holds and visibility gates passed. Offline five-owner mean=${multiMs.toFixed(3)}ms/tick.`);
+
+clean();exports.STORM_A1.owners=[1];let severReads=0;const dynamicRead=storm.getDynamicProperty.bind(storm);storm.getDynamicProperty=(key:string)=>{if(key.endsWith("_sever_until"))severReads++;return dynamicRead(key);};const nativeTarget=new MockPlayer("native-cost-target");nativeTarget.mode="Creative";nativeTarget.location={...fk(storm.location,storm.rotation,{yaw:35,pitch:-24,curl:0,extension:1}).tip};enabled(true);advance(10);assert.ok(read(storm.id)?.target);severReads=0;let rotationReads=0;const rotationRead=storm.getRotation.bind(storm);storm.getRotation=()=>{rotationReads++;return rotationRead();};system.currentTick++;intervals[0].run();assert.ok(rotationReads<=3,`Solver repeated native rotation reads: ${rotationReads}`);assert.ok(severReads<20,`Solver repeated native sever reads: ${severReads}`);clean();console.log("Active solver native sever and rotation reads remain bounded independently of candidate count.");
