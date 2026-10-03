@@ -22,7 +22,8 @@
 			"animations": {
 				"rotate": "animation.flaming_wither_skull.rotate",
 				"spawn": "animation.flaming_wither_skull.spawn",
-				"explode": "animation.flaming_wither_skull.explode"
+				"explode": "animation.flaming_wither_skull.explode",
+				"script_spawn": "animation.flaming_wither_skull.script_spawn"
 			},
 			"sound_effects": {
 				"shoot": "mob.wither.shoot",
@@ -37,10 +38,13 @@
 				"animate": [
 					"rotate",
 					{
-						"spawn": "q.is_alive"
+						"spawn": "q.is_alive && !q.property('decayed:script_launch') && q.ground_speed > 0.001"
 					},
 					{
 						"explode": "!q.is_alive"
+					},
+					{
+						"script_spawn": "q.is_alive && q.property('decayed:script_launch')"
 					}
 				]
 			},

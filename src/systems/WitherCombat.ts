@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { launchStormSkull, tickStormSkullFlights } from "./stormSkullLaunch.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { igniteTormentedCreeperBlast } from "./tormentedCreeperFire.js";
 
@@ -7,7 +8,7 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { attackTargets, headAimTargets } from "../storm_head/state.js";
-import { canBeamTarget, isBeamSource, isHeadActive } from "../storm_head/source.js";
+import { beamOrigin, beamDirection, canBeamTarget, isBeamSource, isHeadActive } from "../storm_head/source.js";
 import { system, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { StormAI } from "./stormAI.js";
@@ -280,29 +281,14 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
   if((!isStormHead&&!isHeadDragon)||!isHeadActive(s)) return false;
 
   const dim=s.dimension; if(!dim) return false;
-  const ang=Math.random()*Math.PI*2;
-  const pMin=Math.min(c.skull.pitchMin,c.skull.pitchMax),pMax=Math.max(c.skull.pitchMin,c.skull.pitchMax);
-  const pitch=pMin+Math.random()*(pMax-pMin);
-
   let projId=c.skull.projectile;
   if(Math.random()<c.skull.variantChance){
     const arr=["decayed:flaming_wither_skull_tormented",c.skull.architect,c.skull.engineer,c.skull.rogue,c.skull.warrior].filter(Boolean);
     if(arr.length) projId=arr[(Math.random()*arr.length)|0]||projId;
   }
 
-  let srcLoc;
-  try{srcLoc=s.getHeadLocation()}catch(error){reportCaughtError("systems/WitherCombat","srcLoc=s.getHeadLocation() at source line 335",error);srcLoc=s.location}
-
-  let skull;
-  try{skull=dim.spawnEntity(projId,srcLoc)}catch(error){reportCaughtError("systems/WitherCombat","skull=dim.spawnEntity(projId,srcLoc) at source line 338",error);return false}
-
-  if(terrain)skull.setDynamicProperty("decayed:terrain_shot",true);
-  const proj=skull.getComponent("projectile"); if(!proj) return false;
-  proj.owner=s;
-
-  const sp=c.skull.speed;
-  const delta=aim?{x:aim.x-srcLoc.x,y:aim.y-srcLoc.y,z:aim.z-srcLoc.z}:undefined,length=delta?Math.hypot(delta.x,delta.y,delta.z)||1:1;
-  try{proj.shoot(delta?{x:delta.x/length*sp,y:delta.y/length*sp,z:delta.z/length*sp}:{x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp})}catch(error){reportCaughtError("systems/WitherCombat","proj.shoot({x:Math.cos(ang)*sp,y:(-(pitch*Math.PI)/180)*sp,z:Math.sin(ang)*sp}) at source line 344",error);return false;}
+  if(!aim){const origin=beamOrigin(s),forward=beamDirection(s),horizontal=Math.hypot(forward.x,forward.z)||1,pitch=(Math.min(c.skull.pitchMin,c.skull.pitchMax)+Math.random()*Math.abs(c.skull.pitchMax-c.skull.pitchMin))*Math.PI/180;aim={x:origin.x+forward.x/horizontal*Math.cos(pitch)*30,y:origin.y-Math.sin(pitch)*30,z:origin.z+forward.z/horizontal*Math.cos(pitch)*30};}
+  if(!launchStormSkull(s,projId,c.skull.speed,aim,terrain))return false;
   try{s.triggerEvent("shoot");if(isHeadDragon)s.setProperty("decayed:head_skull_shot",((Number(s.getProperty("decayed:head_skull_shot"))||0)+1)%65536)}catch(error){reportCaughtError("systems/WitherCombat","play head skull shot animation",error,{cooldownTicks:100})}
   lastHeadShot.set(s.id,system.currentTick);return true;
 };
@@ -349,6 +335,7 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
 
 // ---- dash loop (dynamic tick interval via modulo gate) ----
 scheduleInterval("systems/WitherCombat","gameplay",()=>{
+  tickStormSkullFlights();
   tickHeadSkulls();
   if (!(cache.commandedWithers?.length)){dashState.clear();return}
   const c=CC();

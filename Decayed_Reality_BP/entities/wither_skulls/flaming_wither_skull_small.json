@@ -6,7 +6,14 @@
 			"runtime_identifier": "wither_skull",
 			"is_spawnable": false,
 			"is_summonable": true,
-			"is_experimental": false
+			"is_experimental": false,
+			"properties": {
+				"decayed:script_launch": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				}
+			}
 		},
 		"component_groups": {
 			"minecraft:exploding": {
@@ -58,15 +65,14 @@
 				"multiple_targets": true
 			},
 			"minecraft:physics": {},
-"minecraft:despawn": {
-	"despawn_from_chance": true,
-	"despawn_from_distance": {
-	},
-	"despawn_from_inactivity": true,
-	"despawn_from_simulation_edge": true,
-	"min_range_inactivity_timer": 30,
-	"min_range_random_chance": 800
-},
+			"minecraft:despawn": {
+				"despawn_from_chance": true,
+				"despawn_from_distance": {},
+				"despawn_from_inactivity": true,
+				"despawn_from_simulation_edge": true,
+				"min_range_inactivity_timer": 30,
+				"min_range_random_chance": 800
+			},
 			"minecraft:conditional_bandwidth_optimization": {
 				"default_values": {
 					"max_optimized_distance": 80,
@@ -76,13 +82,11 @@
 			},
 			"minecraft:type_family": {
 				"family": [
-					"wither_storm",
-					"wither_storm_head"
+					"wither_storm"
 				]
 			}
 		},
 		"events": {
-
 			"minecraft:explode": {
 				"add": {
 					"component_groups": [

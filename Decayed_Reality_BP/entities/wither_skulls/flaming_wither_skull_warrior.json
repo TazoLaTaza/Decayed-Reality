@@ -6,7 +6,14 @@
 			"runtime_identifier": "wither_skull_dangerous",
 			"is_spawnable": false,
 			"is_summonable": true,
-			"is_experimental": false
+			"is_experimental": false,
+			"properties": {
+				"decayed:script_launch": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				}
+			}
 		},
 		"component_groups": {
 			"decayed:flaming_skull_boom": {
@@ -91,47 +98,17 @@
 				"catch_fire": true
 			},
 			"minecraft:physics": {},
-"minecraft:despawn": {
-	"despawn_from_chance": true,
-	"despawn_from_distance": {
-	},
-	"despawn_from_inactivity": true,
-	"despawn_from_simulation_edge": true,
-	"min_range_inactivity_timer": 30,
-	"min_range_random_chance": 800
-},
-			"minecraft:conditional_bandwidth_optimization": {
-			}
+			"minecraft:despawn": {
+				"despawn_from_chance": true,
+				"despawn_from_distance": {},
+				"despawn_from_inactivity": true,
+				"despawn_from_simulation_edge": true,
+				"min_range_inactivity_timer": 30,
+				"min_range_random_chance": 800
+			},
+			"minecraft:conditional_bandwidth_optimization": {}
 		},
 		"events": {
-			"minecraft:entity_spawned": {
-				"randomize": [
-					{
-						"weight": 1,
-						"queue_command": {
-							"command": [
-								"playanimation @e[family=wither_storm_head,c=1] animation.wither_storm_head.shoot3"
-							]
-						}
-					},
-					{
-						"weight": 1,
-						"queue_command": {
-							"command": [
-								"playanimation @e[family=wither_storm_head,c=1] animation.wither_storm_head.shoot2"
-							]
-						}
-					},
-					{
-						"weight": 1,
-						"queue_command": {
-							"command": [
-								"playanimation @e[family=wither_storm_head,c=1] animation.wither_storm_head.shoot1"
-							]
-						}
-					}
-				]
-			},
 			"minecraft:explode": {
 				"add": {
 					"component_groups": [

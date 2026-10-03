@@ -1,3 +1,4 @@
+import { stormSkullDiagnostic } from "../systems/stormSkullLaunch.js";
 import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
@@ -29,7 +30,7 @@ const terrainTarget=(head:Entity):Vector3|undefined=>{
 };
 export const headTerrainDiagnostic=(head:Entity)=>{
  const state=bursts.get(head.id);
- return{headId:head.id,headActive:isHeadActive(head),beamActive:isBeamSource(head),terrainBurstActive:!!state?.remaining,nextTerrainShot:state?.nextShot??null,nextTerrainBurst:state?.nextBurst??null,lastTerrainTarget:state?.lastTarget??null,history:state?.history??[]};
+ return{skulls:stormSkullDiagnostic(head.id),headId:head.id,headActive:isHeadActive(head),beamActive:isBeamSource(head),terrainBurstActive:!!state?.remaining,nextTerrainShot:state?.nextShot??null,nextTerrainBurst:state?.nextBurst??null,lastTerrainTarget:state?.lastTarget??null,history:state?.history??[]};
 };
 export const tickHeadTerrain=()=>{
  const heads=currentHeads(),alive=new Set(heads.map(head=>head.id)),tick=system.currentTick;

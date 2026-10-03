@@ -6,24 +6,44 @@
 			"animation_length": 1,
 			"bones": {
 				"flaming_wither_skull": {
-					"rotation": ["-query.target_x_rotation", "-query.body_y_rotation", 0]
+					"rotation": [
+						"-query.target_x_rotation",
+						"-query.body_y_rotation",
+						0
+					]
 				},
 				"bone": {
 					"rotation": {
 						"0.0": {
-							"post": [0, 0, 0],
+							"post": [
+								0,
+								0,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.2083": {
-							"post": [0, 0, -92.5],
+							"post": [
+								0,
+								0,
+								-92.5
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.5833": {
-							"post": [0, 0, 82.5],
+							"post": [
+								0,
+								0,
+								82.5
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.9167": {
-							"post": [0, 0, 0],
+							"post": [
+								0,
+								0,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						}
 					}
@@ -31,19 +51,35 @@
 				"bone2": {
 					"rotation": {
 						"0.0": {
-							"post": [0, 0, 0],
+							"post": [
+								0,
+								0,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.2083": {
-							"post": [0, 0, 95],
+							"post": [
+								0,
+								0,
+								95
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.5833": {
-							"post": [0, 0, -85],
+							"post": [
+								0,
+								0,
+								-85
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.9167": {
-							"post": [0, 0, 0],
+							"post": [
+								0,
+								0,
+								0
+							],
 							"lerp_mode": "catmullrom"
 						}
 					}
@@ -68,8 +104,16 @@
 			"bones": {
 				"flaming_wither_skull": {
 					"scale": {
-						"0.0": [0, 0, 0],
-						"0.25": [1, 1, 1]
+						"0.0": [
+							0,
+							0,
+							0
+						],
+						"0.25": [
+							1,
+							1,
+							1
+						]
 					}
 				}
 			},
@@ -92,11 +136,19 @@
 				"flaming_wither_skull": {
 					"scale": {
 						"0.0": {
-							"post": [1, 1, 1],
+							"post": [
+								1,
+								1,
+								1
+							],
 							"lerp_mode": "catmullrom"
 						},
 						"0.125": {
-							"post": [3, 3, 3],
+							"post": [
+								3,
+								3,
+								3
+							],
 							"lerp_mode": "catmullrom"
 						}
 					}
@@ -105,6 +157,32 @@
 			"sound_effects": {
 				"0.0": {
 					"effect": "explode"
+				}
+			}
+		},
+		"animation.flaming_wither_skull.script_spawn": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 2,
+			"bones": {
+				"flaming_wither_skull": {
+					"scale": {
+						"0.0": [
+							1,
+							1,
+							1
+						],
+						"0.25": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			},
+			"particle_effects": {
+				"0.0": {
+					"effect": "bloom",
+					"locator": "particle_fire"
 				}
 			}
 		}

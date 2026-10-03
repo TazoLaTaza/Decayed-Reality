@@ -80,7 +80,8 @@ export const stormA1Articulation=(origin:Vector3,orientation:{x:number;y:number}
  const point=(source:XYZ,name:string):Vector3=>{const p=reflected(source),m=matrix(name);return{x:m[0]*p.x+m[1]*p.y+m[2]*p.z+m[3],y:m[4]*p.x+m[5]*p.y+m[6]*p.z+m[7],z:m[8]*p.x+m[9]*p.y+m[10]*p.z+m[11]};};
  const joints=rig.jointNames.map(name=>point(map.get(name)!.pivot,name)),tip=point(rig.tip,rig.tipBone),grip=joints[rig.jointNames.indexOf(rig.gripBone)];
  const points=[...joints.filter((_,i)=>rig.mainChain.includes(rig.jointNames[i])),tip],cut=rig.mainChain.indexOf(rig.midpoint);
- return{joints,tip:effects?.distalScale===0?points[cut]:tip,grip:effects?.distalScale===0?points[cut]:grip,root:joints[0],points:effects?.distalScale===0?points.slice(0,cut+1):points};
+ const center=point([-8,385.00001,-48],"wither_storm"),axis=(offset:XYZ)=>{const p=point(offset,"wither_storm");return{x:p.x-center.x,y:p.y-center.y,z:p.z-center.z};},axes=[axis([200,385.00001,-48]),axis([-8,577.00002,-48]),axis([-8,385.00001,136])];
+ return{body:{center,axes},joints,tip:effects?.distalScale===0?points[cut]:tip,grip:effects?.distalScale===0?points[cut]:grip,root:joints[0],points:effects?.distalScale===0?points.slice(0,cut+1):points};
 };
 export const stormA1SurfaceContact=(points:Vector3[],bounds:{center:Vector3;extent:Vector3},start=8,end=points.length-1)=>{
  let best={point:points[start]??points[0],surface:bounds.center,distance:Infinity};
@@ -97,9 +98,9 @@ export const stormA1SurfaceContact=(points:Vector3[],bounds:{center:Vector3;exte
  }
  return best;
 };
-export const solveStormA1=(target:Vector3,current:StormTentaclePose,evaluate:(pose:StormTentaclePose)=>ReturnType<typeof stormA1Articulation>,curl=0,grip=false,curlFloor=0.68,distal=false,holdingEvaluate?:typeof evaluate,steps?:readonly number[],allowCurl=true)=>{
+export const solveStormA1=(target:Vector3,current:StormTentaclePose,evaluate:(pose:StormTentaclePose)=>ReturnType<typeof stormA1Articulation>,curl=0,grip=false,curlFloor=0.68,distal=false,holdingEvaluate?:typeof evaluate,steps?:readonly number[],allowCurl=true,constraint?:(chain:ReturnType<typeof stormA1Articulation>)=>number)=>{
  let pose={...current,curl},evaluations=0;const scores=new Map<string,number>();
- const score=(p:StormTentaclePose)=>{evaluations++;const key=`${p.yaw}/${p.pitch}/${p.curl}/${p.extension}`,cached=scores.get(key);if(cached!==undefined)return cached;const chain=evaluate(p),length=chain.points.slice(1).reduce((sum,point,i)=>sum+tentacleDistance(point,chain.points[i]),0),near=!grip&&curl<=0.55&&tentacleDistance(chain.root,target)<length*0.75,error=distal||near?closestTentacleDistalContact(chain.points,target,8).distance:tentacleDistance(grip||curl>0.55?chain.grip:chain.tip,target);const result=holdingEvaluate&&grip?Math.max(error,tentacleDistance(holdingEvaluate(p).grip,target)):error;scores.set(key,result);return result;};
+ const score=(p:StormTentaclePose)=>{evaluations++;const key=`${p.yaw}/${p.pitch}/${p.curl}/${p.extension}`,cached=scores.get(key);if(cached!==undefined)return cached;const chain=evaluate(p),length=chain.points.slice(1).reduce((sum,point,i)=>sum+tentacleDistance(point,chain.points[i]),0),near=!grip&&curl<=0.55&&tentacleDistance(chain.root,target)<length*0.75,error=distal||near?closestTentacleDistalContact(chain.points,target,8).distance:tentacleDistance(grip||curl>0.55?chain.grip:chain.tip,target);const result=(holdingEvaluate&&grip?Math.max(error,tentacleDistance(holdingEvaluate(p).grip,target)):error)+(constraint?.(chain)??0)*1000;scores.set(key,result);return result;};
  let error=score(pose);
  // ponytail: local bounded solve handles one obstacle detour, not maze navigation.
  for(const step of (steps??(grip?[15,7.5,3]:[30,15,7.5])))for(const key of (grip&&allowCurl?["yaw","pitch","extension","curl"]:["yaw","pitch","extension"]) as ("yaw"|"pitch"|"extension"|"curl")[])for(const sign of [-1,1]){
