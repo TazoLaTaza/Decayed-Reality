@@ -1,4 +1,0 @@
-# Official Microsoft Learn documentation/search tools for Bedrock development.
-# Requires a trusted Codex project and live external network access.
-[mcp_servers.microsoftLearn]
-url = "https://learn.microsoft.com/api/mcp?maxTokenBudget=3000"
