@@ -1,4 +1,5 @@
 import { isWitherStormFamily } from "../core/stormIdentity.js";
+import { applyTentacleStrike, TENTACLE_STRIKE } from "./tentacleStrike.js";
 import { ButtonState, InputButton, EntityDamageCause, GameMode, Player, system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -14,7 +15,7 @@ export const TENTACLE_GRAB={ENABLED:true,DEBUG:false,DEBUG_DETAILS:false,TARGET_
 import { renewTentacleGrabShake, tentacleHitParticle } from "./tentacleFeedback.js";
 import { TENTACLE_DEFENSE } from "./tentacleDefense.js";
 export { TENTACLE_DEFENSE };
-export const TENTACLE_ATTACK={GRAB_WEIGHT:0.7,SLAM_WEIGHT:0.3,SLAM_RADIUS:3.5,AREA_RADIUS:4,AREA_COSINE:0.5,ATTACK_AREA_DAMAGE:4,SLAM_AREA_DAMAGE:8,AREA_TARGET_LIMIT:8,ATTACH_STEP:0.25,ATTACH_PROGRESS:0.65,ARRIVAL_ERROR:0.35,CROWD_THRESHOLD:3};
+export const TENTACLE_ATTACK={GRAB_WEIGHT:0.7,SLAM_WEIGHT:0.3,SLAM_RADIUS:3.5,AREA_RADIUS:4,AREA_COSINE:0.5,ATTACK_AREA_DAMAGE:4,SLAM_AREA_DAMAGE:TENTACLE_STRIKE.slamDamage,AREA_TARGET_LIMIT:8,ATTACH_STEP:0.25,ATTACH_PROGRESS:0.65,ARRIVAL_ERROR:0.35,CROWD_THRESHOLD:3};
 export const chooseTentacleAttack=(random=Math.random(),grabPriority=false,attackPriority=false)=>attackPriority?"slam":grabPriority&&TENTACLE_ATTACK.GRAB_WEIGHT>0?"grab":random*(Math.max(0,TENTACLE_ATTACK.GRAB_WEIGHT)+Math.max(0,TENTACLE_ATTACK.SLAM_WEIGHT))<Math.max(0,TENTACLE_ATTACK.GRAB_WEIGHT)?"grab":"slam";
 export type TentacleState="hurt"|"close_sweep"|"idle"|"tracking"|"reaching"|"grabbing"|"holding"|"releasing"|"cooldown"|"slam_windup"|"slam_strike"|"slam_follow"|"slam_recover";
 export const TENTACLE_RESPONSE={hurt:2,close_sweep:4,idle:1,tracking:3,reaching:3,grabbing:2,holding:1.5,slam_windup:4,slam_strike:6,slam_follow:3,slam_recover:2,releasing:1.5,cooldown:1.5};
@@ -387,8 +388,7 @@ const updateGrab=(entity:Entity)=>{
    if(!state.sweepHit&&tentacleDistance(hit.point,surface)<=TENTACLE_DEFENSE.SWEEP_RADIUS*state.scale&&tentacleContactClear(entity,state.terrain,hit.point,surface)){
     state.sweepHit=true;state.impact={...hit.point};damageTentacleArea(entity,hit.point,TENTACLE_DEFENSE.SWEEP_DAMAGE,target.id);
     if(!(target instanceof Player)||target.getGameMode()!==GameMode.Creative||TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS){
-     target.applyDamage(TENTACLE_DEFENSE.SWEEP_DAMAGE,{cause:EntityDamageCause.entityAttack,damagingEntity:entity});
-     const dx=target.location.x-entity.location.x,dz=target.location.z-entity.location.z,length=Math.max(0.001,Math.hypot(dx,dz));target.applyKnockback({x:dx/length*0.6*state.scale,z:dz/length*0.6*state.scale},0.15*state.scale);
+     applyTentacleStrike(entity,target,TENTACLE_DEFENSE.SWEEP_DAMAGE,state.scale,TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS);
     }
    }
    if(state.sweepHit&&!state.impactDone&&!spawnTentacleExplosion(entity,state,state.impact!))return;

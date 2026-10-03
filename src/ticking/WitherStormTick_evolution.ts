@@ -113,6 +113,10 @@ const applyGrowth=(storm:Entity,amount:number):void=>{
 };
 
 export const getAbsorbCenter=clusterAbsorptionTarget;
+export const awardStormEvolutionPoints=(storm:Entity,amount:number):number=>{
+ if(!valid(storm)||!isActiveMainStorm(storm)||skin(storm)!==1||!Number.isFinite(amount)||amount<=0)return 0;
+ snapOnVariantChange(storm);const before=sbGet(storm,O_DG),points=Math.floor(amount);applyGrowth(storm,points);addProceduralGrowth(storm,points);return Math.max(0,sbGet(storm,O_DG)-before);
+};
 export const getAbsorbRadius=():number=>STORM_CLUSTER_ABSORPTION.radius;
 
 const consumeCursors=new Map<string,number>();
