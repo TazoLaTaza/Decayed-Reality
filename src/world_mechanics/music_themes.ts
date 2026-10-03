@@ -27,6 +27,7 @@ const currentMode=new Map<string,string>();
 const lastTensionRollTick=new Map<string,number>();
 const commandedIntroPlayed=new Set<string>();
 const commandedIntroStartTick=new Map<string,number>();
+const commandedSourceId=new Map<string,string>();
 
 const MAIN_TRACKS:Readonly<Record<string,TrackInfo>>=Object.freeze({
   commanded_intro:{track:"music.commanded_born_theme",fade:0,loop:false},
@@ -99,7 +100,6 @@ const getTrackForMode=(mode:string):TrackInfo|null=>{
 /** Applies a mode transition without restarting an unchanged track. */
 const setModeForPlayer=(player:Player,id:string,nextMode:string):void=>{
   const previous=currentMode.get(id)??"none";
-  if(previous==="commanded_intro"&&nextMode==="none")nextMode="commanded";
   if(previous===nextMode)return;
 
   const previousInfo=getTrackForMode(previous),nextInfo=getTrackForMode(nextMode);
@@ -145,15 +145,15 @@ const getNearestStorm=(player:Player,storms:StormEntry[]):NearestStorm|null=>{
 };
 
 /** Checks whether a player is inside the commanded Wither's music ellipse. */
-const isPlayerNearCommandedWither=(player:Player,withers:Entity[]):boolean=>{
-  if(player.dimension.id!=="minecraft:overworld")return false;
+const getCommandedMusicSource=(player:Player,withers:Entity[]):Entity|undefined=>{
+  if(player.dimension.id!=="minecraft:overworld")return undefined;
   const point=player.location;
   for(const wither of withers){
     if(!valid(wither)||wither.dimension.id!==player.dimension.id)continue;
     const location=wither.location;
-    if(passesVerticalGate(point,location)&&isInsideEllipseXZ(point,location,CMD_ELLIPSE_A,CMD_ELLIPSE_B))return true;
+    if(passesVerticalGate(point,location)&&isInsideEllipseXZ(point,location,CMD_ELLIPSE_A,CMD_ELLIPSE_B))return wither;
   }
-  return false;
+  return undefined;
 };
 
 /** Resolves the main near, far, critical, or silent mode for one player. */
@@ -244,6 +244,7 @@ const initializePlayer=(player:Player):void=>{
   currentMode.set(id,"none");
   commandedIntroPlayed.delete(id);
   commandedIntroStartTick.delete(id);
+  commandedSourceId.delete(id);
   stopMusic(player,0);
 };
 
@@ -254,6 +255,7 @@ const cleanupPlayerState=(id:string):void=>{
   lastTensionRollTick.delete(id);
   commandedIntroPlayed.delete(id);
   commandedIntroStartTick.delete(id);
+  commandedSourceId.delete(id);
 };
 
 /** Forces the supplied track for a collection of players and returns the successful target count. */
@@ -296,6 +298,7 @@ scheduleInterval("world_mechanics/music_themes","background",()=>{
     lastTensionRollTick.clear();
     commandedIntroPlayed.clear();
     commandedIntroStartTick.clear();
+    commandedSourceId.clear();
     return;
   }
 
@@ -307,12 +310,24 @@ scheduleInterval("world_mechanics/music_themes","background",()=>{
     if(!playerInitialized.has(id))initializePlayer(player);
 
     if(player.dimension.id!=="minecraft:overworld"){
+      commandedSourceId.delete(id);commandedIntroPlayed.delete(id);commandedIntroStartTick.delete(id);
       if((currentMode.get(id)??"none")!=="none")setModeForPlayer(player,id,"none");
       continue;
     }
 
+    const source=getCommandedMusicSource(player,withers);
+    if(!source){
+      commandedSourceId.delete(id);
+      commandedIntroPlayed.delete(id);
+      commandedIntroStartTick.delete(id);
+    }else if(commandedSourceId.get(id)!==source.id){
+      if(commandedSourceId.has(id)&&(currentMode.get(id)??"none").startsWith("commanded"))setModeForPlayer(player,id,"none");
+      commandedSourceId.set(id,source.id);
+      commandedIntroPlayed.delete(id);
+      commandedIntroStartTick.delete(id);
+    }
     let desired=resolveStormMode(player,storms);
-    if(desired==="none"&&isPlayerNearCommandedWither(player,withers)){
+    if(desired==="none"&&source){
       if(!commandedIntroPlayed.has(id)){
         desired="commanded_intro";
         commandedIntroPlayed.add(id);

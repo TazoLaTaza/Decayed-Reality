@@ -46,6 +46,73 @@
         "minecraft:loot": {
           "table": "loot_tables/entities/pillager_captain.json"
         }
+      },
+      "decayed:storm_aggression": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "reselect_targets": true,
+          "must_see": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 48
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "mob"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wither_storm"
+                  }
+                ]
+              },
+              "max_dist": 48
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "any_of": [
+                      {
+                        "test": "is_family",
+                        "subject": "other",
+                        "value": "monster"
+                      },
+                      {
+                        "test": "is_family",
+                        "subject": "other",
+                        "value": "player"
+                      }
+                    ]
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wither_storm"
+                  }
+                ]
+              },
+              "max_dist": 48
+            }
+          ]
+        }
       }
     },
     "components": {
@@ -183,28 +250,6 @@
           "deals_damage": false
         }
       },
-      "minecraft:behavior.hurt_by_target": {
-        "priority": 1,
-        "entity_types": [
-          {
-            "filters": {
-              "any_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "monster"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "player"
-                }
-              ]
-            },
-            "max_dist": 48
-          }
-        ]
-      },
       "minecraft:behavior.equip_item": {
         "priority": 3
       },
@@ -213,39 +258,6 @@
         "max_dist": 3,
         "goal_radius": 2,
         "speed_multiplier": 1
-      },
-      "minecraft:behavior.nearest_attackable_target": {
-        "priority": 2,
-        "reselect_targets": true,
-        "must_see": true,
-        "entity_types": [
-          {
-            "filters": {
-              "test": "is_family",
-              "subject": "other",
-              "value": "player"
-            },
-            "max_dist": 48
-          },
-          {
-            "filters": {
-              "all_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "mob"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "operator": "!=",
-                  "value": "wither_storm"
-                }
-              ]
-            },
-            "max_dist": 48
-          }
-        ]
       },
       "minecraft:on_target_acquired": {
         "event": "minecraft:become_aggro",
@@ -295,6 +307,20 @@
         "remove": {
           "component_groups": [
             "minecraft:vindicator_aggro"
+          ]
+        }
+      },
+      "decayed:storm_aggression_on": {
+        "add": {
+          "component_groups": [
+            "decayed:storm_aggression"
+          ]
+        }
+      },
+      "decayed:storm_aggression_off": {
+        "remove": {
+          "component_groups": [
+            "decayed:storm_aggression"
           ]
         }
       }

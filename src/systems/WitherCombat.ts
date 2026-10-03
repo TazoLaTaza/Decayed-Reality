@@ -1,5 +1,6 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { isCatalystState } from "../core/stormIdentity.js";
+import { igniteTormentedCreeperBlast } from "./tormentedCreeperFire.js";
 
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -424,6 +425,13 @@ world.beforeEvents.explosion.subscribe(({ source })=>{
   if(!dim||!loc) return;
 
   const id=source.typeId;
+  if(id==="decayed:withered_creeper"){
+    if(!world.gameRules.mobGriefing)return;
+    const radius=Math.min(c.fire.radius,source.getComponent("minecraft:is_charged")?6:4);
+    const fireId=c.fire.tormented,blastLocation={...loc};
+    deferNextTick("systems/WitherCombat/creeper-fire","gameplay",()=>igniteTormentedCreeperBlast(dim,blastLocation,fireId,radius));
+    return;
+  }
   let fire=null;
   if(id.endsWith("tormented")) fire=c.fire.tormented;
   else if(id.endsWith("warrior")) fire=c.fire.warrior;

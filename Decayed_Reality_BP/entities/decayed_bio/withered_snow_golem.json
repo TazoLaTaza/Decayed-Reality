@@ -30,6 +30,49 @@
       },
       "minecraft:snowman_sheared": {
         "minecraft:is_sheared": {}
+      },
+      "decayed:storm_aggression": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "reselect_targets": true,
+          "must_see": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "slime"
+              },
+              "within_default": 6
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 48
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "mob"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wither_storm"
+                  }
+                ]
+              },
+              "max_dist": 48
+            }
+          ]
+        }
       }
     },
     "components": {
@@ -207,47 +250,6 @@
       "minecraft:behavior.random_look_around": {
         "priority": 4
       },
-      "minecraft:behavior.nearest_attackable_target": {
-        "priority": 1,
-        "reselect_targets": true,
-        "must_see": true,
-        "entity_types": [
-          {
-            "filters": {
-              "test": "is_family",
-              "subject": "other",
-              "value": "slime"
-            },
-            "within_default": 6
-          },
-          {
-            "filters": {
-              "test": "is_family",
-              "subject": "other",
-              "value": "player"
-            },
-            "max_dist": 48
-          },
-          {
-            "filters": {
-              "all_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "mob"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "operator": "!=",
-                  "value": "wither_storm"
-                }
-              ]
-            },
-            "max_dist": 48
-          }
-        ]
-      },
       "minecraft:persistent": {},
       "minecraft:despawn": {
         "filters": {
@@ -296,6 +298,20 @@
             }
           }
         ]
+      },
+      "decayed:storm_aggression_on": {
+        "add": {
+          "component_groups": [
+            "decayed:storm_aggression"
+          ]
+        }
+      },
+      "decayed:storm_aggression_off": {
+        "remove": {
+          "component_groups": [
+            "decayed:storm_aggression"
+          ]
+        }
       }
     }
   }

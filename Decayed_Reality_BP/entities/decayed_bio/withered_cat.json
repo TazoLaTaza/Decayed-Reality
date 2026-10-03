@@ -95,6 +95,75 @@
         "minecraft:variant": {
           "value": 10
         }
+      },
+      "decayed:storm_aggression": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "reselect_targets": true,
+          "must_see": true,
+          "attack_owner": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 48
+            },
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "mob"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wither_storm"
+                  }
+                ]
+              },
+              "max_dist": 48
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1,
+          "hurt_owner": true,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "any_of": [
+                      {
+                        "test": "is_family",
+                        "subject": "other",
+                        "value": "monster"
+                      },
+                      {
+                        "test": "is_family",
+                        "subject": "other",
+                        "value": "player"
+                      }
+                    ]
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "wither_storm"
+                  }
+                ]
+              },
+              "max_dist": 48
+            }
+          ]
+        }
       }
     },
     "components": {
@@ -181,29 +250,6 @@
         "priority": 3,
         "target_dist": 0.4
       },
-      "minecraft:behavior.hurt_by_target": {
-        "priority": 1,
-        "hurt_owner": true,
-        "entity_types": [
-          {
-            "filters": {
-              "any_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "monster"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "player"
-                }
-              ]
-            },
-            "max_dist": 48
-          }
-        ]
-      },
       "minecraft:interact": {
         "interactions": {
           "on_interact": {
@@ -265,40 +311,6 @@
             }
           ]
         }
-      },
-      "minecraft:behavior.nearest_attackable_target": {
-        "priority": 2,
-        "reselect_targets": true,
-        "must_see": true,
-        "attack_owner": true,
-        "entity_types": [
-          {
-            "filters": {
-              "test": "is_family",
-              "subject": "other",
-              "value": "player"
-            },
-            "max_dist": 48
-          },
-          {
-            "filters": {
-              "all_of": [
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "value": "mob"
-                },
-                {
-                  "test": "is_family",
-                  "subject": "other",
-                  "operator": "!=",
-                  "value": "wither_storm"
-                }
-              ]
-            },
-            "max_dist": 48
-          }
-        ]
       },
       "minecraft:behavior.ocelotattack": {
         "priority": 4,
@@ -628,6 +640,20 @@
         "add": {
           "component_groups": [
             "minecraft:cat_adult"
+          ]
+        }
+      },
+      "decayed:storm_aggression_on": {
+        "add": {
+          "component_groups": [
+            "decayed:storm_aggression"
+          ]
+        }
+      },
+      "decayed:storm_aggression_off": {
+        "remove": {
+          "component_groups": [
+            "decayed:storm_aggression"
           ]
         }
       }

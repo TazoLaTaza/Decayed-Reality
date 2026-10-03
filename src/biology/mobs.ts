@@ -9,8 +9,9 @@ import { exposeSickness } from "./sickness.js";
 const names=["bee","cat","chicken","cow","creeper","iron_golem","mooshroom","parrot","phantom","pig","pillager","skeleton","snow_golem","spider","villager","vindicator","wolf","zombie"];
 const types=new Map(names.map(name=>["minecraft:"+name,"decayed:withered_"+name]));
 const sick=new Map<string,Entity>();
+const aggressionEntities=new Map<string,Entity>();
 let cursor=0,particleCursor=0;
-const enroll=(e:Entity):void=>{if(e.typeId.startsWith("decayed:withered_")&&sick.size<256)sick.set(e.id,e)};
+const enroll=(e:Entity):void=>{if(!e.typeId.startsWith("decayed:withered_"))return;if(sick.size<256)sick.set(e.id,e);if(aggressionEntities.size<1024)aggressionEntities.set(e.id,e)};
 world.afterEvents.entitySpawn.subscribe(({entity})=>enroll(entity));
 world.afterEvents.entityLoad.subscribe(({entity})=>enroll(entity));
 const convert=(entity:Entity):boolean=>{
@@ -48,3 +49,22 @@ world.afterEvents.entityHurt.subscribe(({hurtEntity,damageSource})=>{
   catch(error){reportCaughtError("biology/mobs","infectious attack",error)}
 });
 world.afterEvents.entitySpawn.subscribe(({entity,cause})=>{if(String(cause)==="Transformed"&&(types.has(entity.typeId)||entity.typeId==="minecraft:villager_v2"))entity.setDynamicProperty("decayed:sickness_cured",true)});
+
+const AGGRESSION_RADIUS=96,AGGRESSION_BUDGET=96;
+const aggressionMode=new Map<string,boolean>();
+let aggressionCursor=0;
+const isControlled=(entity:Entity):boolean=>entity.hasTag("controlled")||entity.hasTag("decayed:controlled")||entity.getDynamicProperty("decayed:controlled")===true;
+scheduleInterval("biology/witheringAggression","gameplay",()=>{
+  const tracked=[...aggressionEntities.values()];
+  if(!tracked.length)return;
+  for(let i=0;i<Math.min(AGGRESSION_BUDGET,tracked.length);i++){
+    const entity=tracked[aggressionCursor++%tracked.length];
+    try{
+      if(!entity.isValid){aggressionEntities.delete(entity.id);aggressionMode.delete(entity.id);continue}
+      const aggressive=isControlled(entity)||!!nearbyStorm(entity,AGGRESSION_RADIUS);
+      if(aggressionMode.get(entity.id)===aggressive)continue;
+      entity.triggerEvent(aggressive?"decayed:storm_aggression_on":"decayed:storm_aggression_off");
+      aggressionMode.set(entity.id,aggressive);
+    }catch(error){reportCaughtError("biology/mobs","update withered aggression",error,{cooldownTicks:80})}
+  }
+},20);
