@@ -13,6 +13,7 @@ import { renderStormDebugParticles, setStormDebugParticles, STORM_DEBUG_PARTICLE
 import { updateStormDistraction } from "./stormDistraction.js";
 import type { StormDistractionFocus } from "./stormDistraction.js";
 import { isStructureAttackActive } from "../storm_head/structureTargets.js";
+import { setStormPrimaryTargetReader } from "../storm_head/state.js";
 
 const TPS=20,TICK_INTERVAL=1,NODE_DECAY_TICKS=20,DEBUG_TICKS=10,REGEN_TICKS=180,REGEN_AMOUNT=5;
 const AMULET_ID="decayed:amulet",OVERLAY_TAG="storm_debug_overlay";
@@ -81,6 +82,7 @@ const yawTo=(a:Vector3,b:Vector3):number=>Math.atan2(-(b.x-a.x),b.z-a.z)*180/Mat
 const stepYaw=(current:number,target:number,step:number):number=>{const d=((target-current+540)%360)-180;return(current+(Math.abs(d)<=step?d:Math.sign(d)*step)+360)%360};
 
 const stormStates=new Map<string,StormState>(),playerStates=new Map<string,PlayerState>(),scentPools=new Map<string,ScentNode[]>(),eventStamp=new Map<string,number>(),trackedAmulets=new Map<string,Entity>();
+setStormPrimaryTargetReader(storm=>stormStates.get(storm.id)?.target??null);
 let nodeSeq=0,lastSample=-99999;
 const noiseDebug={enabled:false};
 

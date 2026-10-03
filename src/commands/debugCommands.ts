@@ -8,6 +8,7 @@ import { TENTACLE_CHANNELS } from "../systems/tentacleControl.js";
 import type { TentacleChannel } from "../systems/tentacleControl.js";
 import { contactForm, getContactTuning, setContactTuning } from "../systems/tentacleContactProfiles.js";
 import { clearContactDebug, contactDebugReport, toggleContactDebug } from "../systems/tentacleContact.js";
+import { runStormTiltControl } from "../storm_head/orientation.js";
 
 const contactCommand=(ctx:CommandContext,key?:"scale"|"offset",report=false)=>{
  const player=sourcePlayer(ctx.origin);if(!player)return fail("Debug commands require a player origin.");
@@ -39,6 +40,7 @@ export default commandGroup({
   permissionLevel: ADMIN,
   parameters: [stringParam("owner",true),floatParam("x",true),floatParam("y",true),floatParam("z",true)],
   commands: {
+    tilt: {description:"Tilt status, auto, hold <pitch> <roll>, target_on/off, or <setting> <value>",run:ctx=>{const command=String(ctx.args.owner??"status"),args=[ctx.args.x,ctx.args.y,ctx.args.z].filter(value=>value!==undefined);runStormTiltControl(`${args.length===1&&command!=="hold"?"set ":""}${command}${args.length?" "+args.join(" "):""}`,sourcePlayer(ctx.origin)??undefined,ctx.reply);}},
     tentacle_contact: {description:"Toggle terrain contact particles for the nearest Storm",run:ctx=>contactCommand(ctx)},
     tentacle_offset: {description:"Set one owner's local contact offset",run:ctx=>contactCommand(ctx,"offset")},
     tentacle_scale: {description:"Set one owner's physical contact scale",run:ctx=>contactCommand(ctx,"scale")},

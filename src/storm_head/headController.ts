@@ -9,7 +9,7 @@ import { isStormHuntEligible } from "../systems/stormHuntEligibility.js";
 import { BEAM_CFG, FORMIDIBOMB_TARGET_CFG, HEAD_CFG, HEAD_MODE_OFFSET, HEAD_SEATS } from "./config.js";
 import type { HeadMode, SeatSet, StormGroup } from "./config.js";
 import { clamp, clampMagnitude, distSq, easedAngularStep, halfLifeAlpha, hash, lerp, lerpAngle, randomInt, wrap180 } from "./math.js";
-import { beamLocks, attackTargets, carrierStates, explicitHeadTargets, headAimTargets, headBindings, headModeOverrides, headStates } from "./state.js";
+import { beamLocks, attackTargets, carrierStates, explicitHeadTargets, headAimTargets, headCandidatePools, headBindings, headModeOverrides, headStates } from "./state.js";
 import type { HeadState, IdleState } from "./state.js";
 import { anchorFor, beamAimRotation, canBeamTarget, currentHeads, currentStormBodies, hasTag, headGroup, isBeamSource, isHeadActive, isSkin10Dragon, isSeveredPhase, phaseOf, stormGroup, targetPoint } from "./source.js";
 import { getHeadStructureTarget, isHeadStructureAttackActive, pauseHeadStructureSession } from "./structureTargets.js";
@@ -93,6 +93,7 @@ const refreshAttackCandidate=(head:Entity,anchorYaw:number,severed:boolean,reser
   if(!targetQueryHeads.delete(head.id))return undefined;
   let entities:Entity[]=[];try{entities=head.dimension.getEntities({location:head.location,maxDistance:severed?256:BEAM_CFG.stormMaxDistance,closest:12})}catch(error){reportCaughtError("storm_head/headController","entities=head.dimension.getEntities({location:head.location,maxDistance:severed?256:BEAM_CFG.stormMaxDistance,closest:12}) at source line 47",error);return undefined}
   let best:Entity|undefined,bestD=Infinity;
+  headCandidatePools.set(head.id,{entities,tick:system.currentTick});
   for(const target of entities){if(!targetAllowedForHead(head,target,anchorYaw,severed,reserved))continue;const d=distSq(head.location,target.location);if(d<bestD){best=target;bestD=d}}
   if(best){headAimTargets.set(head.id,best);reserved.add(best.id)}return best;
 };

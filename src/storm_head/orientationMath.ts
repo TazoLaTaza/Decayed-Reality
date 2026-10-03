@@ -7,7 +7,8 @@ export type { TiltConfig } from "./orientationConfig.js";
 
 export type OrientationBasis={left:Vector3;up:Vector3;forward:Vector3};
 export type AttachmentFrame={basis:OrientationBasis;pivot:Vector3;localPivot:readonly [number,number,number];active:boolean};
-export type TiltMotion={yaw:number;pitch:number;roll:number;targetPitch:number;targetRoll:number;pitchVelocity:number;rollVelocity:number;speed:number;heading:number;lastTick:number;lastPosition:Vector3;previous:{yaw:number;pitch:number;roll:number}};
+export type TiltInput={pitch:number;roll:number;balance:number};
+export type TiltMotion={yaw:number;pitch:number;roll:number;targetPitch:number;targetRoll:number;pitchVelocity:number;rollVelocity:number;speed:number;filteredSpeed:number;normalizedSpeed:number;moving:boolean;speedPitch:number;desiredSpeedPitch:number;targetLeanPitch:number;targetLeanRoll:number;directionalBank:number;phaseBalance:number;discontinuous:boolean;heading:number;lastTick:number;lastPosition:Vector3;previous:{yaw:number;pitch:number;roll:number}};
 const radians=Math.PI/180;
 
 // World axes are X east, Y up, Z south. R = Ry(-yaw) Rx(pitch) Rz(roll).
@@ -35,21 +36,34 @@ export const inheritedHeadRoll=(parent:OrientationBasis,aim:Vector2):number=>{
 };
 export const encodeHeadRoll=(roll:number):number=>((Math.round(clamp(roll,-180,180)*100)%65536)+65536)%65536;
 export const decodeHeadRoll=(code:number):number=>(code>=32768?code-65536:code)/100;
-export const makeTiltMotion=(rotation:Vector2,position:Vector3,tick:number):TiltMotion=>({yaw:rotation.y,pitch:0,roll:0,targetPitch:0,targetRoll:0,pitchVelocity:0,rollVelocity:0,speed:0,heading:rotation.y,lastTick:tick,lastPosition:{...position},previous:{yaw:rotation.y,pitch:0,roll:0}});
-export const advanceTiltMotion=(state:TiltMotion,rotation:Vector2,position:Vector3,tick:number,config:TiltConfig):void=>{
+export const makeTiltMotion=(rotation:Vector2,position:Vector3,tick:number):TiltMotion=>({yaw:rotation.y,pitch:0,roll:0,targetPitch:0,targetRoll:0,pitchVelocity:0,rollVelocity:0,speed:0,filteredSpeed:0,normalizedSpeed:0,moving:false,speedPitch:0,desiredSpeedPitch:0,targetLeanPitch:0,targetLeanRoll:0,directionalBank:0,phaseBalance:0,discontinuous:false,heading:rotation.y,lastTick:tick,lastPosition:{...position},previous:{yaw:rotation.y,pitch:0,roll:0}});
+export const targetLeanAngles=(origin:Vector3,rotation:Vector2,point:Vector3)=>{
+ const b=orientationBasis(rotation),delta={x:point.x-origin.x,y:point.y-origin.y,z:point.z-origin.z},left=dot(delta,b.left),up=dot(delta,b.up),forward=dot(delta,b.forward);
+ return{horizontal:Math.atan2(left,forward)/radians,vertical:Math.atan2(-up,Math.hypot(left,forward))/radians};
+};
+export const advanceTiltMotion=(state:TiltMotion,rotation:Vector2,position:Vector3,tick:number,config:TiltConfig,input:TiltInput={pitch:0,roll:0,balance:0}):void=>{
  if(tick<=state.lastTick)return;
- const dt=tick-state.lastTick,dx=position.x-state.lastPosition.x,dy=position.y-state.lastPosition.y,dz=position.z-state.lastPosition.z,discontinuous=dt>4||Math.hypot(dx,dy,dz)>config.teleportDistance,speed=discontinuous?0:Math.hypot(dx,dz)/dt,heading=speed>config.minSpeed?Math.atan2(-dx,dz)/radians:state.heading;
- const turn=discontinuous||state.speed<=config.minSpeed||speed<=config.minSpeed?0:wrap180(heading-state.heading)/dt,acceleration=discontinuous?0:(speed-state.speed)/dt,weight=clamp(speed/config.referenceSpeed,0,1),alpha=halfLifeAlpha(config.targetHalfLife);
+ const dt=tick-state.lastTick,dx=position.x-state.lastPosition.x,dy=position.y-state.lastPosition.y,dz=position.z-state.lastPosition.z,distance=Math.hypot(dx,dy,dz),discontinuous=dt>4||distance>config.teleportDistance||distance/dt>config.maxMeasuredSpeed,speed=discontinuous?0:distance/dt,horizontalSpeed=discontinuous?0:Math.hypot(dx,dz)/dt,heading=horizontalSpeed>config.minSpeed?Math.atan2(-dx,dz)/radians:state.heading;
+ const turn=discontinuous||state.speed<=config.minSpeed||horizontalSpeed<=config.minSpeed?0:wrap180(heading-state.heading)/dt,acceleration=discontinuous?0:(speed-state.speed)/dt,weight=clamp(horizontalSpeed/config.referenceSpeed,0,1),alpha=halfLifeAlpha(config.targetHalfLife);
  state.previous={yaw:state.yaw,pitch:state.pitch,roll:state.roll};state.yaw=rotation.y;
- const targetRoll=config.enabled?clamp(config.manual?.roll??turn*config.turnGain*weight,-config.maxRoll,config.maxRoll):0,targetPitch=config.enabled?clamp(config.manual?.pitch??acceleration*config.accelerationGain,-config.maxPitch,config.maxPitch):0;
- state.targetRoll=lerp(state.targetRoll,targetRoll,alpha);state.targetPitch=lerp(state.targetPitch,targetPitch,alpha);
+ state.discontinuous=discontinuous;
+ if(!discontinuous)state.filteredSpeed=lerp(state.filteredSpeed,speed,halfLifeAlpha(config.speedHalfLife));
+ state.moving=state.filteredSpeed>(state.moving?config.minSpeed*.4:config.minSpeed);
+ const slow=Math.max(config.slowSpeed,config.minSpeed*2),maximum=Math.max(config.referenceSpeed,slow+.001),minimum=Math.min(config.minMovingPitch,config.maxMovingPitch),ramp=clamp((state.filteredSpeed-config.minSpeed*.4)/(slow-config.minSpeed*.4),0,1);
+ state.normalizedSpeed=clamp(state.filteredSpeed/maximum,0,1);
+ state.desiredSpeedPitch=!config.enabled||!state.moving?0:state.filteredSpeed<slow?minimum*ramp*ramp*(3-2*ramp):minimum+(config.maxMovingPitch-minimum)*clamp((state.filteredSpeed-slow)/(maximum-slow),0,1);
+ state.speedPitch=lerp(state.speedPitch,state.desiredSpeedPitch,alpha);
+ state.targetLeanPitch=lerp(state.targetLeanPitch,config.enabled&&config.targetEnabled?input.pitch*config.targetWeight:0,alpha);
+ state.targetLeanRoll=lerp(state.targetLeanRoll,config.enabled&&config.targetEnabled?input.roll*config.targetWeight:0,alpha);
+ state.directionalBank=lerp(state.directionalBank,config.enabled?clamp(turn*config.turnGain*weight,-config.maxRoll,config.maxRoll)*config.bankWeight:0,alpha);
+ state.phaseBalance=lerp(state.phaseBalance,config.enabled?input.balance*config.balanceWeight:0,alpha);
+ const targetRoll=config.manual?.roll??clamp(state.directionalBank+state.targetLeanRoll+state.phaseBalance,-config.maxRoll,config.maxRoll),targetPitch=config.manual?.pitch??clamp(state.speedPitch+state.targetLeanPitch+(config.enabled?clamp(acceleration*config.accelerationGain,-2,2):0),-config.maxPitch,config.maxPitch);
+ state.targetRoll=config.manual?wrap180(state.targetRoll+wrap180(targetRoll-state.targetRoll)*alpha):targetRoll;state.targetPitch=config.manual?wrap180(state.targetPitch+wrap180(targetPitch-state.targetPitch)*alpha):targetPitch;
  const response=halfLifeAlpha(config.responseHalfLife);
  for(const axis of ["pitch","roll"] as const){
   const velocity=axis==="pitch"?"pitchVelocity":"rollVelocity",target=axis==="pitch"?state.targetPitch:state.targetRoll;
-  state[velocity]=easedAngularStep(target-state[axis],state[velocity],response,config.maxAngularVelocity,config.maxAngularAcceleration);
-  state[axis]+=state[velocity];
-  const limit=axis==="pitch"?config.maxPitch:config.maxRoll;
-  if(Math.abs(state[axis])>limit){state[axis]=clamp(state[axis],-limit,limit);state[velocity]=0;}
+  state[velocity]=easedAngularStep(wrap180(target-state[axis]),state[velocity],response,config.maxAngularVelocity,config.maxAngularAcceleration);
+  state[axis]=wrap180(state[axis]+state[velocity]);
   if(!config.enabled&&Math.abs(state[axis])<.005&&Math.abs(target)<.005){state[axis]=0;state[velocity]=0;}
  }
  state.speed=speed;state.heading=heading;state.lastPosition.x=position.x;state.lastPosition.y=position.y;state.lastPosition.z=position.z;state.lastTick=tick;

@@ -18,6 +18,10 @@ export const headModeOverrides=new Map<string,HeadMode>();
 export const explicitHeadTargets=new Map<string,Entity>();
 /** Pre-lock CWS-style attack candidates selected by head AI. */
 export const headAimTargets=new Map<string,Entity>();
+export const headCandidatePools=new Map<string,{entities:Entity[];tick:number}>();
+export type StormPrimaryTarget={anchor:Vector3;entity?:Entity;entityId?:string;targetType:string};
+export let readStormPrimaryTarget: (storm:Entity)=>StormPrimaryTarget|null=()=>null;
+export const setStormPrimaryTargetReader=(read:typeof readStormPrimaryTarget):void=>{readStormPrimaryTarget=read};
 /** Live tractor-lock targets selected after beam acquisition. */
 export const attackTargets=new Map<string,Entity>();
 export const beamLocks=new Map<string,BeamLock>();
@@ -28,7 +32,7 @@ export const outageStates=new Map<string,OutageState>();
 export const metrics:RuntimeMetrics={startedTick:0,lastTick:0,tickCount:0,headCount:0,sourceCount:0,lockCount:0,clusterLockCount:0};
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/state","return !!entity?.isValid at source line 26",error);return false}};
 
-export const clearHeadRuntime=(id:string):void=>{headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);headAimTargets.delete(id);attackTargets.delete(id)};
+export const clearHeadRuntime=(id:string):void=>{headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);headAimTargets.delete(id);headCandidatePools.delete(id);attackTargets.delete(id)};
 export const pruneRuntimeState=(tick:number):void=>{
   for(const [id,state] of headStates)if(!valid(state.entity)||tick-state.lastSeen>80)clearHeadRuntime(id);
   for(const [id,state] of carrierStates)if(tick-state.lastSeen>80)carrierStates.delete(id);
