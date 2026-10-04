@@ -7,12 +7,12 @@ import { clearScheduledRun, scheduleTimeout } from "../core/Scheduler.js";
 
 export const TENTACLE_CHANNELS=["destroyer_a1","destroyer_a2","destroyer_a3","destroyer_a4","destroyer_a5","large_right","large_left","lower_1","lower_2","lower_3","lower_4","lower_5","lower_6","procedural_left_1","procedural_left_2","procedural_left_3","procedural_left_4","procedural_left_5","procedural_left_6","procedural_left_7","procedural_left_8","procedural_right_2","procedural_right_3","procedural_right_4","procedural_right_5","procedural_right_6","procedural_right_7","procedural_right_8"] as const;
 export type TentacleChannel=typeof TENTACLE_CHANNELS[number];
-export type TentacleAction="auto"|"releasing"|"attack"|"agitated"|"grab"|"hurt_low"|"hurt"|"panic"|"holding";
+export type TentacleAction="combat"|"auto"|"releasing"|"attack"|"agitated"|"grab"|"hurt_low"|"hurt"|"panic"|"holding";
 export const TENTACLE_PROPERTIES=Array.from({length:5},(_,i)=>`decayed:tentacles_${i}`);
 const pending=new Map<string,number[]>();
 let pendingTick=-1;
 const resets=new Map<string,Map<TentacleChannel,number>>();
-const actionValue={auto:0,releasing:2,attack:1,agitated:2,grab:3,hurt_low:4,hurt:5,panic:6,holding:7} as const;
+const actionValue={combat:2,auto:0,releasing:2,attack:1,agitated:2,grab:3,hurt_low:4,hurt:5,panic:6,holding:7} as const;
 const managed=new Map<string,Set<TentacleChannel>>();
 export const isTentacleManaged=(entity:Entity,owner:TentacleChannel)=>managed.get(entity.id)?.has(owner)??false;
 export const manageTentacle=(entity:Entity,owner:TentacleChannel,active:boolean)=>{
@@ -44,7 +44,7 @@ export const setTentacleActions=(entity:Entity,actions:Partial<Record<TentacleCh
   if(index<0||typeof actionValue[action]!=="number")throw new Error(`Unknown tentacle action: ${channel}=${action}`);
   if(action==="attack"&&index>6||action==="agitated"&&!supportsAgitated.has(channel))throw new Error(`No existing ${action} animation for ${channel}.`);
   if((action==="grab"||action==="holding"||action==="releasing")&&index>4)throw new Error(`No procedural grab adapter for ${channel}.`);
-  if(["grab","holding","hurt_low","hurt","panic"].includes(action)&&index>4)throw new Error("Only Destroyer A1 through A5 support this action.");
+  if(["combat","grab","holding","hurt_low","hurt","panic"].includes(action)&&index>4)throw new Error("Only Destroyer A1 through A5 support this action.");
  }
  const values=valuesFor(entity),changed=new Set<number>();
  for(const[channel,action]of entries){const index=TENTACLE_CHANNELS.indexOf(channel),bank=Math.floor(index/6),factor=8**(index%6);values[bank]+=(actionValue[action]-Math.floor(values[bank]/factor)%8)*factor;changed.add(bank);}

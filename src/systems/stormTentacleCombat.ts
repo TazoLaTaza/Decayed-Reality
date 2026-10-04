@@ -5,11 +5,27 @@ import { canStormDestroy } from "./stormBlockRules.js";
 import { stormInternalTargetReason } from "./stormTargetEligibility.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { StormTentaclePose } from "./stormTentaclePose.js";
-export const STORM_TENTACLE_COMBAT={enabled:true,smackRange:12,smackSegmentStart:3,grabPreference:2,prepareTicks:12,maxTicks:60,cooldown:80,failedCooldown:40,contactRadius:2.5,impactRadius:4,targetLimit:8,explosionSeparation:1.5,growthReward:100};
-export type StormAttack={kind:"smack"|"slam"|"stab";stage:"preparing"|"extending"|"impact"|"recovery"|"cancelled";started:number;dimension:string;point:Vector3;normal:Vector3;block?:Vector3;blockType?:string;origin:Vector3;rotation:{x:number;y:number};windup:StormTentaclePose;strike:StormTentaclePose;solverError:number;impactValid:boolean;explosionsRequested:number;explosionsSpawned:number;explosionsCompleted:number;growthAwarded:number;failure?:string;executionMs:number;committed:boolean};
+import { closestTentacleDistalContact, tentacleDistance } from "./proceduralTentacleMath.js";
+import { STORM_TENTACLE_COMBAT } from "./stormTentacleCombatConfig.js";
+export { STORM_TENTACLE_COMBAT } from "./stormTentacleCombatConfig.js";
+export type StormAttack={kind:"smack"|"slam"|"stab";stage:"preparing"|"extending"|"impact"|"recovery"|"cancelled";started:number;dimension:string;point:Vector3;normal:Vector3;block?:Vector3;blockType?:string;origin:Vector3;rotation:{x:number;y:number};windup:StormTentaclePose;strike:StormTentaclePose;solverError:number;impactValid:boolean;explosionsRequested:number;explosionsSpawned:number;explosionsCompleted:number;growthAwarded:number;failure?:string;executionMs:number;committed:boolean;penetration?:number;contactTick?:number;solvePoint?:Vector3;solveOrigin?:Vector3;solveRotation?:{x:number;y:number};};
+export type StormAttackSurface={point:Vector3;normal:Vector3;block:Vector3;distance:number};
+const surfaceDirections=[{x:0,y:-1,z:0},{x:0,y:1,z:0},{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1},...[-1,1].flatMap(x=>[-1,1].map(z=>({x:x/Math.SQRT2,y:0,z:z/Math.SQRT2})))];
+export const findStormAttackSurface=(storm:Entity,points:Vector3[])=>{
+ let best:StormAttackSurface|undefined,stabSurface:StormAttackSurface|undefined,tipDistance=Infinity,rays=0;const range=STORM_TENTACLE_COMBAT.terrainDistance+STORM_TENTACLE_COMBAT.terrainHysteresis;
+ for(const from of [points[points.length-1],points[Math.max(3,points.length-4)],points[Math.floor(points.length/2)]])for(const direction of surfaceDirections){
+  const end={x:from.x+direction.x*range,y:from.y+direction.y*range,z:from.z+direction.z*range};
+  if(from.y<storm.dimension.heightRange.min||from.y>=storm.dimension.heightRange.max||end.y<storm.dimension.heightRange.min||end.y>=storm.dimension.heightRange.max||!storm.dimension.isChunkLoaded(from)||!storm.dimension.isChunkLoaded(end))continue;
+  try{rays++;const hit=storm.dimension.getBlockFromRay(from,direction,{maxDistance:range,includeLiquidBlocks:false,includePassableBlocks:false});if(!hit||!safeStormAttackBlock(hit.block))continue;
+   const normal=stormSurfaceNormal(hit.face),point={x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z},distance=closestTentacleDistalContact(points,point,STORM_TENTACLE_COMBAT.smackSegmentStart).distance;
+   if(normal&&distance<=range){const surface={point,normal,block:{...hit.block.location},distance},tip=tentacleDistance(points[points.length-1],point);if(!best||distance<best.distance)best=surface;if(tip<tipDistance){stabSurface=surface;tipDistance=tip;}}
+  }catch(error){reportCaughtError("stormTentacleCombat","terrain opportunity",error,{cooldownTicks:200});}
+ }
+ return{surface:best,stabSurface,rays};
+};
 export const stormSurfaceNormal=(face:string|undefined):Vector3|undefined=>({Up:{x:0,y:1,z:0},Down:{x:0,y:-1,z:0},North:{x:0,y:0,z:-1},South:{x:0,y:0,z:1},East:{x:1,y:0,z:0},West:{x:-1,y:0,z:0}} as Record<string,Vector3>)[face??""];
 export const safeStormAttackBlock=(block:Block|undefined)=>{
- if(!block||block.isValid===false||block.isLiquid||!canStormDestroy(block)||block.typeId==="minecraft:bedrock")return false;
+ if(!block||block.isValid===false||block.isAir||block.typeId==="minecraft:air"||block.isLiquid||!canStormDestroy(block)||block.typeId==="minecraft:bedrock")return false;
  return !/chest|barrel|shulker|furnace|hopper|dispenser|dropper|sign|spawner|command_block|structure_block/.test(block.typeId)&&!block.getComponent?.("minecraft:inventory");
 };
 export const stormExplosionPositions=(point:Vector3,normal:Vector3)=>{

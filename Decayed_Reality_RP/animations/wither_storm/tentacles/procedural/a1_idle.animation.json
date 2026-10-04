@@ -2383,6 +2383,207 @@
         }
       }
     },
+    "animation.wither_storm.tentacles.destroyer_a1.idle_base": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "Tentacle6": {
+          "rotation": [
+            109.41485,
+            72.66449,
+            86.78854
+          ],
+          "position": [
+            -105,
+            -112,
+            76
+          ],
+          "scale": 1
+        },
+        "Part58": {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part59": {
+          "rotation": [
+            -27.38733,
+            1.29876,
+            12.41615
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part60": {
+          "rotation": [
+            0.43439,
+            2.462,
+            15.00933
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part61": {
+          "rotation": [
+            -33.1662,
+            -24.8867,
+            36.57205
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part62": {
+          "rotation": [
+            -13.05746,
+            -12.98009,
+            20.66531
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part63": {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part64": {
+          "rotation": [
+            0,
+            -5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part65": {
+          "rotation": [
+            0,
+            2.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part66": {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part67": {
+          "rotation": [
+            0,
+            2.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part68": {
+          "rotation": [
+            -20,
+            27.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part69": {
+          "rotation": [
+            0,
+            37.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part70": {
+          "rotation": [
+            0,
+            22.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part71": {
+          "rotation": [
+            0,
+            10,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        }
+      }
+    },
     "animation.wither_storm.tentacles.destroyer_a1.idle_synced": {
       "loop": true,
       "animation_length": 16.0417,
@@ -4667,6 +4868,207 @@
               -42.5
             ]
           }
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a1.idle_extra_base": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "Tentacle6": {
+          "rotation": [
+            36.40051,
+            28.53623,
+            57.05902
+          ],
+          "position": [
+            -46,
+            -21,
+            63
+          ],
+          "scale": 1
+        },
+        "Part58": {
+          "rotation": [
+            0,
+            -25,
+            15
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part59": {
+          "rotation": [
+            0,
+            15,
+            17.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part60": {
+          "rotation": [
+            0,
+            20,
+            25
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part61": {
+          "rotation": [
+            0,
+            45,
+            17.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part62": {
+          "rotation": [
+            0,
+            25,
+            -20
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part63": {
+          "rotation": [
+            0,
+            40,
+            -25
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part64": {
+          "rotation": [
+            0,
+            30,
+            -42.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part65": {
+          "rotation": [
+            0,
+            0,
+            -42.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part66": {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part67": {
+          "rotation": [
+            0,
+            0,
+            -25
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part68": {
+          "rotation": [
+            0,
+            0,
+            -30
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part69": {
+          "rotation": [
+            0,
+            0,
+            -32.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part70": {
+          "rotation": [
+            0,
+            0,
+            -35
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part71": {
+          "rotation": [
+            0,
+            0,
+            -42.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
         }
       }
     },

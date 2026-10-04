@@ -2043,6 +2043,194 @@
         }
       }
     },
+    "animation.wither_storm.tentacles.destroyer_a2.idle_base": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "Tentacle1": {
+          "rotation": [
+            -166.55361,
+            81.29749,
+            -256.26575
+          ],
+          "position": [
+            62,
+            10,
+            -41
+          ],
+          "scale": 1
+        },
+        "Part2": {
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part3": {
+          "rotation": [
+            0,
+            0,
+            -2.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part4": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part5": {
+          "rotation": [
+            0,
+            7.5,
+            -5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part6": {
+          "rotation": [
+            -2.15569,
+            2.3143,
+            -7.35467
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part7": {
+          "rotation": [
+            0,
+            7.5,
+            10
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part8": {
+          "rotation": [
+            0,
+            20,
+            7.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part9": {
+          "rotation": [
+            5.23619,
+            14.0761,
+            25.6469
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part11": {
+          "rotation": [
+            0,
+            0,
+            7.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part12": {
+          "rotation": [
+            0,
+            0,
+            30
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part13": {
+          "rotation": [
+            0,
+            0,
+            7.5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part14": {
+          "rotation": [
+            0,
+            0,
+            10
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part15": {
+          "rotation": [
+            0,
+            0,
+            5
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        }
+      }
+    },
     "animation.wither_storm.tentacles.destroyer_a2.idle_synced": {
       "loop": true,
       "animation_length": 16.0417,
@@ -4465,6 +4653,194 @@
               0
             ]
           }
+        }
+      }
+    },
+    "animation.wither_storm.tentacles.destroyer_a2.idle_extra_base": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "Tentacle1": {
+          "rotation": [
+            -96.88372,
+            18.64749,
+            -89.07953
+          ],
+          "position": [
+            0,
+            0,
+            -26
+          ],
+          "scale": 1
+        },
+        "Part2": {
+          "rotation": [
+            -1.31845,
+            -9.91358,
+            7.61435
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part3": {
+          "rotation": [
+            10.03742,
+            -4.92385,
+            1.62962
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part4": {
+          "rotation": [
+            0,
+            -12.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part5": {
+          "rotation": [
+            15,
+            -22.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part6": {
+          "rotation": [
+            10,
+            -30,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part7": {
+          "rotation": [
+            0,
+            -22.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part8": {
+          "rotation": [
+            0,
+            -27.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part9": {
+          "rotation": [
+            0,
+            -27.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part11": {
+          "rotation": [
+            0,
+            -30,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part12": {
+          "rotation": [
+            0,
+            -45,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part13": {
+          "rotation": [
+            0,
+            -50,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part14": {
+          "rotation": [
+            0,
+            -17.5,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
+        },
+        "Part15": {
+          "rotation": [
+            0,
+            -40,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1
         }
       }
     },
