@@ -1,0 +1,38 @@
+import { LocationInUnloadedChunkError,LocationOutOfWorldBoundariesError } from "@minecraft/server";
+import type { Entity,Vector3 } from "@minecraft/server";
+import { findStormAttackSurface,safeStormAttackBlock,stormSurfaceNormal } from "./stormTentacleCombat.js";
+import type { StormAttackSurface } from "./stormTentacleCombat.js";
+import { closestTentacleDistalContact,tentacleDistance } from "./proceduralTentacleMath.js";
+const dot=(a:Vector3,b:Vector3)=>a.x*b.x+a.y*b.y+a.z*b.z;
+export const giantOffset=(point:Vector3,normal:Vector3,n:number)=>({x:point.x+normal.x*n,y:point.y+normal.y*n,z:point.z+normal.z*n});
+export const giantLocationUnavailable=(error:unknown)=>error instanceof LocationInUnloadedChunkError||error instanceof LocationOutOfWorldBoundariesError;
+export const giantLoaded=(entity:Entity,p:Vector3)=>{
+ if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z))return false;
+ try{return p.y>=entity.dimension.heightRange.min&&p.y<entity.dimension.heightRange.max&&entity.dimension.isChunkLoaded(p);}catch(error){if(giantLocationUnavailable(error))return false;throw error;}
+};
+export const giantSurfaceValid=(storm:Entity,surface:StormAttackSurface)=>giantLoaded(storm,surface.block)&&safeStormAttackBlock(storm.dimension.getBlock(surface.block));
+export const fitGiantSurface=(storm:Entity,surface:StormAttackSurface)=>{
+ const n=surface.normal,u=Math.abs(n.y)>.8?{x:1,y:0,z:0}:{x:n.z,y:0,z:-n.x},v={x:n.y*u.z-n.z*u.y,y:n.z*u.x-n.x*u.z,z:n.x*u.y-n.y*u.x},points:Vector3[]=[];let rays=0;
+ for(const tangent of [u,v]){const from=giantOffset(giantOffset(surface.point,tangent,2),n,3),to=giantOffset(from,n,-6);if(!giantLoaded(storm,from)||!giantLoaded(storm,to))return{surface,rays};rays++;const hit=storm.dimension.getBlockFromRay(from,{x:-n.x,y:-n.y,z:-n.z},{maxDistance:6,includeLiquidBlocks:false,includePassableBlocks:false});if(!hit||!safeStormAttackBlock(hit.block)||!stormSurfaceNormal(hit.face))return{surface,rays};points.push({x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z});}
+ const a={x:points[0].x-surface.point.x,y:points[0].y-surface.point.y,z:points[0].z-surface.point.z},b={x:points[1].x-surface.point.x,y:points[1].y-surface.point.y,z:points[1].z-surface.point.z},normal={x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x},length=Math.hypot(normal.x,normal.y,normal.z),sign=dot(normal,n)>=0?1:-1;
+ if(length>.001){normal.x*=sign/length;normal.y*=sign/length;normal.z*=sign/length;if(dot(normal,n)>.5)return{surface:{...surface,normal},rays};}return{surface,rays};
+};
+export const detectGiantSurface=(storm:Entity,points:Vector3[],previous:StormAttackSurface|undefined,tipOnly:boolean,hysteresis:number,range=15,origins?:Vector3[],paths?:[Vector3,Vector3][])=>{
+ const result=findStormAttackSurface(storm,points,{range,segmentStart:Math.max(2,points.length-5),origins,paths,...(paths?{root:points[0],reach:points.slice(1).reduce((sum,p,i)=>sum+tentacleDistance(p,points[i]),0)}:{})}),candidate=tipOnly?result.stabSurface:result.surface;
+ if(previous&&giantSurfaceValid(storm,previous)){previous.distance=closestTentacleDistalContact(points,previous.point,Math.max(2,points.length-5)).distance;const oldDistance=tipOnly?tentacleDistance(points[points.length-1],previous.point):previous.distance,newDistance=candidate?(tipOnly?tentacleDistance(points[points.length-1],candidate.point):candidate.distance):Infinity;if(previous.distance<=range&&newDistance+hysteresis>=oldDistance)return{surface:previous,stabSurface:result.stabSurface,rays:result.rays};}
+ if(!candidate)return{surface:undefined,stabSurface:result.stabSurface,rays:result.rays};const fitted=fitGiantSurface(storm,candidate);return{surface:fitted.surface,stabSurface:result.stabSurface,rays:result.rays+fitted.rays};
+};
+export const giantSweepClear=(storm:Entity,previous:Vector3[],next:Vector3[],surface?:StormAttackSurface,penetration=0,radii:readonly number[]=[],contactWidth=2)=>{
+ if(previous.length!==next.length)return{clear:false,rays:0,reason:"chain changed"};let rays=0;
+ for(let i=2;i<next.length;i++)for(const fraction of [0,.5,1]){
+  const from={x:previous[i-1].x+(previous[i].x-previous[i-1].x)*fraction,y:previous[i-1].y+(previous[i].y-previous[i-1].y)*fraction,z:previous[i-1].z+(previous[i].z-previous[i-1].z)*fraction},to={x:next[i-1].x+(next[i].x-next[i-1].x)*fraction,y:next[i-1].y+(next[i].y-next[i-1].y)*fraction,z:next[i-1].z+(next[i].z-next[i-1].z)*fraction};
+  if(!giantLoaded(storm,from)||!giantLoaded(storm,to))return{clear:false,rays,reason:"unloaded swept chain"};const distance=tentacleDistance(from,to);if(distance<.02)continue;
+  rays++;const hit=storm.dimension.getBlockFromRay(from,{x:(to.x-from.x)/distance,y:(to.y-from.y)/distance,z:(to.z-from.z)/distance},{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false});if(!hit)continue;
+  const p={x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z};
+  if(surface&&safeStormAttackBlock(hit.block)){const motion={x:to.x-from.x,y:to.y-from.y,z:to.z-from.z},before={x:from.x-surface.point.x,y:from.y-surface.point.y,z:from.z-surface.point.z},at={x:p.x-surface.point.x,y:p.y-surface.point.y,z:p.z-surface.point.z},normal=stormSurfaceNormal(hit.face);if(normal&&dot(normal,surface.normal)>.9&&dot(before,surface.normal)<0&&dot(motion,surface.normal)>0&&Math.abs(dot(at,surface.normal))<.25)continue;}
+  if(surface&&i>=next.length-4&&safeStormAttackBlock(hit.block)){const delta={x:p.x-surface.point.x,y:p.y-surface.point.y,z:p.z-surface.point.z},signed=dot(delta,surface.normal),width=Math.max(2,radii[i-1]??0),lateral=Math.sqrt(Math.max(0,dot(delta,delta)-signed*signed));if(signed>=-penetration-width&&signed<=width&&lateral<=Math.max(width+2,contactWidth))continue;}return{clear:false,rays,reason:"premature terrain intersection",contact:{point:p,segment:i,from,to}};
+ }return{clear:true,rays,reason:"clear"};
+};
+export const giantPenetration=(tip:Vector3,surface:StormAttackSurface)=>{
+ const delta={x:tip.x-surface.point.x,y:tip.y-surface.point.y,z:tip.z-surface.point.z},signed=dot(delta,surface.normal);return{depth:-signed,lateral:Math.sqrt(Math.max(0,dot(delta,delta)-signed*signed))};
+};

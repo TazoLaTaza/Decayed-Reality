@@ -1,0 +1,53 @@
+import type { Vector3 } from "@minecraft/server";
+import type { AttachmentFrame } from "../storm_head/orientationMath.js";
+import { stormSkeleton } from "./stormSkeleton.js";
+import type { SkeletonBone,SkeletonTransform } from "./stormSkeleton.js";
+import { sampleStormTrack } from "./stormTentacleRig.js";
+import { closestTentacleDistalContact,tentacleDistance } from "./proceduralTentacleMath.js";
+import { STORM_BODY_CONSTRAINT } from "./stormBodyConstraint.js";
+import { GIANT_REST,quantizeGiantPose } from "./stormGiantFrame.js";
+import type { GiantPose } from "./stormGiantFrame.js";
+import { STORM_GIANT_RIGS } from "./stormGiantRigData.js";
+type XYZ=[number,number,number];
+type Clip={animation_length:number;bones:Record<string,{rotation?:Parameters<typeof sampleStormTrack>[0];position?:Parameters<typeof sampleStormTrack>[0];scale?:Parameters<typeof sampleStormTrack>[0]}>};
+export type GiantRig={id:string;channel:string;slot:number;side:boolean;joints:string[];controls:{name:string;yaw:number;pitch:number;bend:XYZ}[];bones:SkeletonBone[];tip:XYZ;tipBone:string;radius:number;radii:number[];idle:Clip;idle55:Clip;damage:Record<number,Clip>;visibleVariants:number[]};
+export type GiantPlayback={time:number;weight:number;extra:number;growth?:XYZ;damage?:number};
+const maps=STORM_GIANT_RIGS.map(r=>({bones:new Map(r.bones.map(b=>[b.name,b])),controls:new Map(r.controls.map(c=>[c.name,c]))}));
+export const giantBoneTransform=(owner:number,name:string,pose:GiantPose,play:GiantPlayback):SkeletonTransform=>{
+ const rig=STORM_GIANT_RIGS[owner],control=maps[owner].controls.get(name),rotation:XYZ=[0,0,0],position:XYZ=[0,0,0],scale:XYZ=[1,1,1];
+ if(play.weight<1)for(const [clip,mix]of [[rig.idle,1-play.extra],[rig.idle55,play.extra]] as const){if(mix===0)continue;const b=clip.bones[name],time=play.time%clip.animation_length;for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(b?.[key],time,[base,base,base]);for(let axis=0;axis<3;axis++)out[axis]+=(values[axis]-base)*mix*(1-play.weight);}}
+ if(control){for(let axis=0;axis<3;axis++)rotation[axis]+=pose.bend*control.bend[axis]*play.weight;rotation[1]+=pose.yaw*control.yaw*play.weight;rotation[2]+=pose.pitch*control.pitch*play.weight;}
+ const damaged=rig.damage[play.damage??0]?.bones[name];if(damaged)for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(damaged?.[key],0,[base,base,base]);for(let axis=0;axis<3;axis++)if(key==="scale")out[axis]*=values[axis];else out[axis]+=values[axis];}
+ if(name==="wither_storm")return{rotation:[0,0,0],position:[20,-408,33],scale:[1.3,1.3,1.3]};
+ if(name==="skM0_witherstormStageC_tentaclesLower")position[1]-=50;
+ if(name==="huge_tentacles"&&play.growth){position[1]+=1+.001*play.growth[1];for(let i=0;i<3;i++)scale[i]*=1+(i===1?.0007:.001)*play.growth[i];}
+ return{rotation,position,scale};
+};
+export const giantDamageStage=(health:number)=>health<200?8:health<300?7:health<500?6:health<600?5:health<800?4:health<850?3:health<900?2:health<950?1:0;
+export const giantChainVisible=(owner:number,damage:number)=>!STORM_GIANT_RIGS[owner].joints.some(name=>sampleStormTrack(STORM_GIANT_RIGS[owner].damage[damage]?.bones[name]?.scale,0,[1,1,1]).some(v=>v<=.001));
+export const giantArticulation=(owner:number,origin:Vector3,rotation:{x:number;y:number},scale:number,pose:GiantPose,play:GiantPlayback,tilt?:AttachmentFrame)=>{
+ const rig=STORM_GIANT_RIGS[owner],map=maps[owner].bones,point=stormSkeleton(map,origin,rotation,scale,name=>giantBoneTransform(owner,name,pose,play),tilt),joints=rig.joints.map(name=>point(map.get(name)!.pivot,name)),tip=point(rig.tip,rig.tipBone),center=point([-924.35534,307.15873,871.7382],"main_body"),axis=(p:XYZ)=>{const end=point(p,"main_body");return{x:end.x-center.x,y:end.y-center.y,z:end.z-center.z};};
+ return{body:{center,axes:[axis([-716.35534,307.15873,871.7382]),axis([-924.35534,499.15873,871.7382]),axis([-924.35534,307.15873,1055.7382])]},points:[...joints,tip],joints,root:joints[0],tip,grip:joints[joints.length-3]};
+};
+export const giantSelfPenalty=(points:Vector3[],radius:number)=>{
+ let penalty=0;for(let i=4;i<points.length;i++)for(let j=1;j<i-2;j++){const p=points[i],a=points[j-1],b=points[j],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,length=dx*dx+dy*dy+dz*dz,t=length?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy+(p.z-a.z)*dz)/length)):0;penalty=Math.max(penalty,radius*.6-Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t,p.z-a.z-dz*t));}return Math.max(0,penalty);
+};
+const giantClearances=new WeakMap<object,number[]>();
+const giantClearance=(chain:ReturnType<typeof giantArticulation>)=>{
+ const cached=giantClearances.get(chain);if(cached)return cached;const {center,axes}=chain.body,inverse=axes.map(a=>1/(a.x*a.x+a.y*a.y+a.z*a.z)/STORM_BODY_CONSTRAINT.coreScale),values:number[]=[],a=[0,0,0],d=[0,0,0];
+ for(let i=1;i<chain.points.length;i++){const from=chain.points[i-1],to=chain.points[i];for(let k=0;k<3;k++){const axis=axes[k];a[k]=((from.x-center.x)*axis.x+(from.y-center.y)*axis.y+(from.z-center.z)*axis.z)*inverse[k];d[k]=((to.x-from.x)*axis.x+(to.y-from.y)*axis.y+(to.z-from.z)*axis.z)*inverse[k];}const length=d[0]*d[0]+d[1]*d[1]+d[2]*d[2],t=length?Math.max(0,Math.min(1,-(a[0]*d[0]+a[1]*d[1]+a[2]*d[2])/length)):0;values.push(Math.hypot(a[0]+d[0]*t,a[1]+d[1]*t,a[2]+d[2]*t)-1);}
+ giantClearances.set(chain,values);return values;
+};
+export const giantBodyPenalty=(chain:ReturnType<typeof giantArticulation>,authored:ReturnType<typeof giantArticulation>)=>{
+ if(!STORM_BODY_CONSTRAINT.enabled)return 0;const current=giantClearance(chain),base=giantClearance(authored);let penalty=0;for(let i=0;i<current.length;i++)penalty=Math.max(penalty,Math.min(0,base[i])-current[i]-STORM_BODY_CONSTRAINT.tolerance);return Math.max(0,penalty);
+};
+export const solveGiant=(owner:number,target:Vector3,current:GiantPose,evaluate:(p:GiantPose)=>ReturnType<typeof giantArticulation>,tipOnly=true,steps:readonly number[]=[24,12,6,3,360/126],bend?:number)=>{
+ const rig=STORM_GIANT_RIGS[owner],rest=evaluate(GIANT_REST),radius=rig.radius,cache=new Map<number,{score:number;error:number;valid:boolean}>();let evaluations=0,iterations=0;
+ const score=(pose:GiantPose)=>{const key=Math.round(pose.yaw*126/360+63)+Math.round(pose.pitch*126/360+63)*128+Math.round(pose.bend*6)*16384,prior=cache.get(key);if(prior)return prior;const chain=evaluate(pose);evaluations++;const error=tipOnly?tentacleDistance(chain.tip,target):closestTentacleDistalContact(chain.points,target,Math.max(2,chain.points.length-6)).distance,penalty=giantBodyPenalty(chain,rest)+giantSelfPenalty(chain.points,radius),valid=Number.isFinite(error+penalty)&&penalty<=.01,value={error:Number.isFinite(error)?error:Infinity,valid,score:valid?error+(Math.abs(pose.yaw-current.yaw)+Math.abs(pose.pitch-current.pitch))*.01+Math.abs(pose.bend-current.bend)*2:Infinity};cache.set(key,value);return value;};
+ const improve=(start:GiantPose,search:readonly number[])=>{let pose=start,best=score(pose);for(const step of search){iterations++;for(const key of ["yaw","pitch"] as const)for(const sign of [-1,1]){const next=quantizeGiantPose({...pose,[key]:pose[key]+step*sign},rig.side),value=score(next);if(value.score<best.score-.01){pose=next;best=value;}}}return{pose,best};};
+ let seed=quantizeGiantPose({...current,bend:bend??current.bend},rig.side);
+ if(rig.side&&steps[0]>=24&&score(seed).error>60){let best=score(seed);for(const yaw of [-90,0,90])for(const pitch of [-90,0,90]){const next=quantizeGiantPose({...seed,yaw,pitch},true),value=score(next);if(value.score<best.score-.01){seed=next;best=value;}}}
+ let result=improve(seed,bend===undefined?steps.slice(0,2):steps);
+ if(bend===undefined){for(const b of rig.side?[0,1]:[0,1/6,1/3,1/2,2/3,5/6,1]){const next=improve(quantizeGiantPose({...current,bend:b},rig.side),steps.slice(0,2));if(next.best.score<result.best.score-.01)result=next;}result=improve(result.pose,steps.slice(2));}
+ return{pose:result.best.valid?result.pose:quantizeGiantPose(current,rig.side),error:result.best.error,score:result.best.score,valid:result.best.valid,evaluations,iterations};
+};

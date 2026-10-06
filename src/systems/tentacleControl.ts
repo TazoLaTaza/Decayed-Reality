@@ -7,12 +7,12 @@ import { clearScheduledRun, scheduleTimeout } from "../core/Scheduler.js";
 
 export const TENTACLE_CHANNELS=["destroyer_a1","destroyer_a2","destroyer_a3","destroyer_a4","destroyer_a5","large_right","large_left","lower_1","lower_2","lower_3","lower_4","lower_5","lower_6","procedural_left_1","procedural_left_2","procedural_left_3","procedural_left_4","procedural_left_5","procedural_left_6","procedural_left_7","procedural_left_8","procedural_right_2","procedural_right_3","procedural_right_4","procedural_right_5","procedural_right_6","procedural_right_7","procedural_right_8"] as const;
 export type TentacleChannel=typeof TENTACLE_CHANNELS[number];
-export type TentacleAction="combat"|"auto"|"releasing"|"attack"|"agitated"|"grab"|"hurt_low"|"hurt"|"panic"|"holding";
+export type TentacleAction="combat"|"auto"|"releasing"|"attack"|"agitated"|"grab"|"hurt_low"|"hurt"|"panic"|"holding"|"windup"|"closing"|"reaching_curved"|"reaching_mid";
 export const TENTACLE_PROPERTIES=Array.from({length:5},(_,i)=>`decayed:tentacles_${i}`);
 const pending=new Map<string,number[]>();
 let pendingTick=-1;
 const resets=new Map<string,Map<TentacleChannel,number>>();
-const actionValue={combat:2,auto:0,releasing:2,attack:1,agitated:2,grab:3,hurt_low:4,hurt:5,panic:6,holding:7} as const;
+const actionValue={combat:2,auto:0,releasing:2,attack:1,agitated:2,grab:3,hurt_low:4,hurt:5,panic:6,holding:7,windup:6,closing:4,reaching_curved:5,reaching_mid:1} as const;
 const managed=new Map<string,Set<TentacleChannel>>();
 export const isTentacleManaged=(entity:Entity,owner:TentacleChannel)=>managed.get(entity.id)?.has(owner)??false;
 export const manageTentacle=(entity:Entity,owner:TentacleChannel,active:boolean)=>{
@@ -27,12 +27,17 @@ export const valuesFor=(entity:Entity)=>{
 };
 
 export const setTentacleFrameBanks=(entity:Entity,banks:readonly number[])=>{
- const values=valuesFor(entity);for(let i=0;i<5;i++){const factor=i===4?4096:262144;values[i]=values[i]%factor+banks[i]*factor;if(values[i]!==valuesFor(entity)[i])entity.setProperty(TENTACLE_PROPERTIES[i],values[i]);}pending.set(entity.id,values);
+ const before=valuesFor(entity),values=before.slice();let writes=0;for(let i=0;i<5;i++){const factor=i===4?4096:262144;values[i]=values[i]%factor+banks[i]*factor;if(values[i]!==before[i]){entity.setProperty(TENTACLE_PROPERTIES[i],values[i]);writes++;}}pending.set(entity.id,values);return writes;
+};
+export const setGiantFramePayload=(entity:Entity,payload:number)=>{
+ if(!Number.isInteger(payload)||payload<0||payload>=32768||entity.getComponent("minecraft:skin_id")?.value!==1||(entity.getComponent("minecraft:variant")?.value??0)<7||(entity.getComponent("minecraft:variant")?.value??0)>12)throw new RangeError("Invalid phase 5 frame payload");
+ const values=valuesFor(entity),before=values[0];values[0]=values[0]-values[0]%32768+payload;if(values[0]!==before)entity.setProperty(TENTACLE_PROPERTIES[0],values[0]);pending.set(entity.id,values);return values[0]!==before?1:0;
 };
 
 export const getTentacleActionValues=(entity:Entity):number[]=>{
  const values=valuesFor(entity);
- return TENTACLE_CHANNELS.map((_,index)=>Math.floor(values[Math.floor(index/6)]/8**(index%6))%8);
+ const giant=entity.getComponent?.("minecraft:skin_id")?.value===1&&(entity.getComponent?.("minecraft:variant")?.value??0)>=7&&(entity.getComponent?.("minecraft:variant")?.value??0)<=12;
+ return TENTACLE_CHANNELS.map((_,index)=>giant&&index<5?0:Math.floor(values[Math.floor(index/6)]/8**(index%6))%8);
 };
 
 export const setTentacleActions=(entity:Entity,actions:Partial<Record<TentacleChannel,TentacleAction>>,ticks=80)=>{
@@ -41,10 +46,12 @@ export const setTentacleActions=(entity:Entity,actions:Partial<Record<TentacleCh
  const entries=Object.entries(actions).map(([owner,action])=>[owner,/^destroyer_a[1-5]$/.test(owner)&&stormA1CombatDisabled(entity,Number(owner.slice(-1)))&&!["hurt_low","hurt","panic"].includes(action!)?"panic":action]) as [TentacleChannel,TentacleAction][];
  for(const[channel,action]of entries){
   const index=TENTACLE_CHANNELS.indexOf(channel);
+  const giantAdapter=index>=5&&index<=12&&isTentacleManaged(entity,channel)&&entity.getComponent("minecraft:skin_id")?.value===1&&(entity.getComponent("minecraft:variant")?.value??0)>=7&&(entity.getComponent("minecraft:variant")?.value??0)<=12;
   if(index<0||typeof actionValue[action]!=="number")throw new Error(`Unknown tentacle action: ${channel}=${action}`);
+  if((action==="windup"||action==="closing"||action==="reaching_curved"||action==="reaching_mid")&&(!giantAdapter||action!=="windup"&&index<7))throw new Error("Invalid giant articulation action.");
   if(action==="attack"&&index>6||action==="agitated"&&!supportsAgitated.has(channel))throw new Error(`No existing ${action} animation for ${channel}.`);
-  if((action==="grab"||action==="holding"||action==="releasing")&&index>4)throw new Error(`No procedural grab adapter for ${channel}.`);
-  if(["combat","grab","holding","hurt_low","hurt","panic"].includes(action)&&index>4)throw new Error("Only Destroyer A1 through A5 support this action.");
+  if((action==="grab"||action==="holding"||action==="releasing")&&index>4&&!(giantAdapter&&index>=7))throw new Error(`No procedural grab adapter for ${channel}.`);
+  if(["combat","grab","holding","hurt_low","hurt","panic"].includes(action)&&index>4&&!(giantAdapter&&["combat","grab","holding"].includes(action)))throw new Error("No procedural adapter for this action.");
  }
  const values=valuesFor(entity),changed=new Set<number>();
  for(const[channel,action]of entries){const index=TENTACLE_CHANNELS.indexOf(channel),bank=Math.floor(index/6),factor=8**(index%6);values[bank]+=(actionValue[action]-Math.floor(values[bank]/factor)%8)*factor;changed.add(bank);}

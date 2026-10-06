@@ -7,6 +7,9 @@
         "default": {
           "transitions": [
             {
+              "giant_control": "v.g_enabled"
+            },
+            {
               "birth": "query.is_chested"
             },
             {
@@ -16,6 +19,9 @@
         },
         "respawn": {
           "transitions": [
+            {
+              "giant_control": "v.g_enabled"
+            },
             {
               "phase4_idle": "query.all_animations_finished"
             }
@@ -27,6 +33,9 @@
           ],
           "transitions": [
             {
+              "giant_control": "v.g_enabled"
+            },
+            {
               "phase4_idle": "query.all_animations_finished||!query.is_chested"
             }
           ],
@@ -34,6 +43,9 @@
         },
         "phase4_idle": {
           "transitions": [
+            {
+              "giant_control": "v.g_enabled"
+            },
             {
               "legacy_b1": "v.t_lower_2==3"
             },
@@ -61,6 +73,9 @@
           ],
           "transitions": [
             {
+              "giant_control": "v.g_enabled"
+            },
+            {
               "legacy_b1": "v.t_lower_2==3"
             },
             {
@@ -86,6 +101,9 @@
             "t_lower_2_phase5_idle"
           ],
           "transitions": [
+            {
+              "giant_control": "v.g_enabled"
+            },
             {
               "legacy_b1": "v.t_lower_2==3"
             },
@@ -122,6 +140,9 @@
           ],
           "transitions": [
             {
+              "giant_control": "v.g_enabled"
+            },
+            {
               "legacy_b1": "v.t_lower_2==3"
             },
             {
@@ -148,6 +169,9 @@
           ],
           "transitions": [
             {
+              "giant_control": "v.g_enabled"
+            },
+            {
               "legacy_b1": "v.t_lower_2==3"
             },
             {
@@ -173,6 +197,9 @@
             "t_lower_2_phase5_5_idle"
           ],
           "transitions": [
+            {
+              "giant_control": "v.g_enabled"
+            },
             {
               "legacy_b1": "v.t_lower_2==3"
             },
@@ -205,6 +232,9 @@
             "t_lower_2_agitated"
           ],
           "transitions": [
+            {
+              "giant_control": "v.g_enabled"
+            },
             {
               "legacy_b1": "v.t_lower_2==3"
             },
@@ -241,6 +271,9 @@
           ],
           "transitions": [
             {
+              "giant_control": "v.g_enabled"
+            },
+            {
               "phase4_idle": "v.t_lower_2!=3&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
             },
             {
@@ -266,6 +299,9 @@
             "t_lower_2_legacy_b2"
           ],
           "transitions": [
+            {
+              "giant_control": "v.g_enabled"
+            },
             {
               "phase4_idle": "v.t_lower_2!=4&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
             },
@@ -293,6 +329,9 @@
           ],
           "transitions": [
             {
+              "giant_control": "v.g_enabled"
+            },
+            {
               "phase4_idle": "v.t_lower_2!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
             },
             {
@@ -312,6 +351,23 @@
             }
           ],
           "blend_transition": 2
+        },
+        "giant_control": {
+          "animations": [
+            {
+              "t_giant_1_idle": "(1.0 - v.g_1_extra) * (1.0 - v.g_1_weight)"
+            },
+            {
+              "t_giant_1_idle55": "v.g_1_extra * (1.0 - v.g_1_weight)"
+            },
+            "t_giant_1_pose"
+          ],
+          "transitions": [
+            {
+              "default": "!v.g_enabled"
+            }
+          ],
+          "blend_transition": 0
         }
       }
     },

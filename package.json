@@ -30,7 +30,10 @@
     "watch": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" watch",
     "test:storm-behavior": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:storm-behavior",
     "test:catalyst": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:catalyst",
-    "test:stabilization": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:stabilization"
+    "test:stabilization": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:stabilization",
+    "generate:storm-giant": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" generate:storm-giant",
+    "validate:storm-giant": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" validate:storm-giant",
+    "test:storm-giant": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:storm-giant"
   },
   "keywords": [],
   "author": "",
