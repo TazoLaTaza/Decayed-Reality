@@ -355,12 +355,21 @@
         "giant_control": {
           "animations": [
             {
-              "t_giant_0_idle": "(1.0 - v.g_0_extra) * (1.0 - v.g_0_weight)"
+              "t_giant_0_idle": "(1.0 - v.g_0_extra) * (1.0 - v.g_0_weight) * (1.0 - v.g_0_grab)"
             },
             {
-              "t_giant_0_idle55": "v.g_0_extra * (1.0 - v.g_0_weight)"
+              "t_giant_0_idle55": "v.g_0_extra * (1.0 - v.g_0_weight) * (1.0 - v.g_0_grab)"
             },
-            "t_giant_0_pose"
+            "t_giant_0_pose",
+            {
+              "t_giant_0_grab": "v.g_0_grab"
+            },
+            {
+              "t_giant_0_smack": "1.0"
+            },
+            {
+              "t_giant_0_agitated": "v.g_0_hurt"
+            }
           ],
           "transitions": [
             {
@@ -428,12 +437,6 @@
         "default": {
           "animations": [
             {
-              "t_lower_1_phase_4_3": "query.variant==4"
-            },
-            {
-              "t_lower_1_phase_4_4": "query.variant==5"
-            },
-            {
               "t_lower_1_phase_procedural": "(q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0) && ( query.variant==12 || query.variant>=22 )"
             }
           ]
@@ -441,98 +444,18 @@
       }
     },
     "controller.animation.wither_storm.tentacles.lower_1.damage": {
-      "initial_state": "healthy",
+      "initial_state": "default",
       "states": {
-        "healthy": {
-          "transitions": [
-            {
-              "damage_state1": "query.health<950"
-            }
-          ]
-        },
-        "damage_state1": {
-          "transitions": [
-            {
-              "damage_state2": "query.health<900"
-            },
-            {
-              "healthy": "query.health>950"
-            }
-          ]
-        },
-        "damage_state2": {
-          "transitions": [
-            {
-              "damage_state3": "query.health<850"
-            },
-            {
-              "damage_state1": "query.health>900"
-            }
-          ]
-        },
-        "damage_state3": {
-          "transitions": [
-            {
-              "damage_state4": "query.health<800"
-            },
-            {
-              "damage_state2": "query.health>850"
-            }
-          ]
-        },
-        "damage_state4": {
-          "transitions": [
-            {
-              "damage_state5": "query.health<600"
-            },
-            {
-              "damage_state4": "query.health>800"
-            }
-          ]
-        },
-        "damage_state5": {
-          "transitions": [
-            {
-              "damage_state6": "query.health<500"
-            },
-            {
-              "damage_state4": "query.health>600"
-            }
-          ]
-        },
-        "damage_state6": {
+        "default": {
           "animations": [
-            "t_lower_1_damage_state6"
-          ],
-          "transitions": [
             {
-              "damage_state7": "query.health<300"
+              "t_lower_1_damage_state6": "v.g_0_damage >= 6.0 && v.g_0_damage < 7.0"
             },
             {
-              "damage_state5": "query.health>500"
-            }
-          ]
-        },
-        "damage_state7": {
-          "animations": [
-            "t_lower_1_damage_state7"
-          ],
-          "transitions": [
-            {
-              "damage_state8": "query.health<200"
+              "t_lower_1_damage_state7": "v.g_0_damage >= 7.0 && v.g_0_damage < 8.0"
             },
             {
-              "damage_state6": "query.health>300"
-            }
-          ]
-        },
-        "damage_state8": {
-          "animations": [
-            "t_lower_1_damage_state8"
-          ],
-          "transitions": [
-            {
-              "damage_state7": "query.health>200"
+              "t_lower_1_damage_state8": "v.g_0_damage >= 8.0"
             }
           ]
         }
@@ -550,10 +473,7 @@
               "t_lower_1_devour_c": "(q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'))"
             },
             "t_lower_1_layout_c",
-            "t_lower_1_damage_c",
-            {
-              "t_lower_1_phase_procedural_idle": "((q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0)))) && v.t_lower_1!=1 && v.t_lower_1!=2"
-            }
+            "t_lower_1_damage_c"
           ]
         }
       }

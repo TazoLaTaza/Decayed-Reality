@@ -19942,17 +19942,14 @@
 							"lerp_mode": "catmullrom"
 						},
 						"3.6667": {
-							"pre": [0, 31.59, 0],
 							"post": [0, 31.59, 0],
 							"lerp_mode": "catmullrom"
 						},
 						"8.4583": {
-							"pre": [0, 70, 0],
 							"post": [0, 70, 0],
 							"lerp_mode": "catmullrom"
 						},
 						"11.2083": {
-							"pre": [0, 0.825, 0],
 							"post": [0, 0.825, 0],
 							"lerp_mode": "catmullrom"
 						},
@@ -19998,22 +19995,18 @@
 							"lerp_mode": "catmullrom"
 						},
 						"3.6667": {
-							"pre": [-12.636, 9.477, 0],
 							"post": [-12.636, 9.477, 0],
 							"lerp_mode": "catmullrom"
 						},
 						"8.4583": {
-							"pre": [-28, 21, 0],
 							"post": [-28, 21, 0],
 							"lerp_mode": "catmullrom"
 						},
 						"11.2083": {
-							"pre": [-1.48643, -6.43713, 2.73063],
 							"post": [-1.48643, -6.43713, 2.73063],
 							"lerp_mode": "catmullrom"
 						},
 						"14.75": {
-							"pre": [-2.31683, -6.18789, 10.27228],
 							"post": [-2.31683, -6.18789, 10.27228],
 							"lerp_mode": "catmullrom"
 						},

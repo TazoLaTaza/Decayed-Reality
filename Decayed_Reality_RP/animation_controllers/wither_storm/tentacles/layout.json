@@ -1,0 +1,26 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.wither_storm.tentacles.layout": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "animations": [
+            {
+              "t_phase_layout_0": "q.variant >= 1 && q.variant <= 3"
+            },
+            {
+              "t_phase_layout_1": "q.variant == 4"
+            },
+            {
+              "t_phase_layout_2": "q.variant == 5"
+            },
+            {
+              "t_phase_layout_3": "q.variant == 6"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

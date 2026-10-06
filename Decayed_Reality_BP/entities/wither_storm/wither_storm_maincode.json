@@ -84,7 +84,7 @@
           "type": "int",
           "range": [
             0,
-            65535
+            16777215
           ],
           "default": 0,
           "client_sync": true
@@ -133,7 +133,7 @@
           "default": "0",
           "range": [
             0,
-            12
+            63
           ]
         },
         "decayed:proc_scale_x": {

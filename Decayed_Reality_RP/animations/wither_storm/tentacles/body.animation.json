@@ -1,2484 +1,1732 @@
 {
-  "format_version": "1.8.0",
-  "animations": {
-    "animation.wither_storm.tentacles.body.phase_procedural_idle": {
-      "loop": true,
-      "animation_length": 8.5,
-      "bones": {
-        "TendrilE2": {
-          "rotation": {
-            "0.0": {
-              "post": [
-                -30,
-                0,
-                0
-              ],
-              "lerp_mode": "catmullrom"
-            }
-          }
-        },
-        "wither_storm": {
-          "position": {
-            "0.0": [
-              0,
-              -31,
-              -23
-            ],
-            "1.4167": {
-              "pre": [
-                -1.5,
-                -32.6,
-                -23
-              ],
-              "post": [
-                -1.5,
-                -32.6,
-                -23
-              ],
-              "lerp_mode": "catmullrom"
-            },
-            "4.0417": {
-              "post": [
-                0,
-                -29.5,
-                -23
-              ],
-              "lerp_mode": "catmullrom"
-            },
-            "5.6667": {
-              "post": [
-                4.1,
-                -29.6,
-                -23
-              ],
-              "lerp_mode": "catmullrom"
-            },
-            "7.8333": [
-              0,
-              -31,
-              -23
-            ]
-          }
-        },
-        "glow_locator_destroyer": {
-          "position": [
-            0,
-            -12350,
-            0
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_4_0": {
-      "loop": true,
-      "bones": {
-        "skM0_witherstormStageC_tentaclesLower": {
-          "scale": 0
-        },
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.1": {
-          "scale": 0
-        },
-        "phase_4.2": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_4_1": {
-      "loop": true,
-      "bones": {
-        "skM0_witherstormStageC_tentaclesLower": {
-          "scale": 0
-        },
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.2": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "phase_4.1": {
-          "position": [
-            0,
-            -8,
-            0
-          ],
-          "scale": 1
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_4_2": {
-      "loop": true,
-      "bones": {
-        "skM0_witherstormStageC_tentaclesLower": {
-          "scale": 0
-        },
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_4_3": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.2": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_4_4": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.2": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "TendrilF": {
-          "scale": 0
-        },
-        "TendrilA": {
-          "scale": 0
-        },
-        "TendrilB": {
-          "scale": 0
-        },
-        "TendrilC": {
-          "position": [
-            -98,
-            104,
-            0
-          ]
-        },
-        "TendrilE": {
-          "scale": 0
-        },
-        "TendrilF2": {
-          "scale": 0
-        },
-        "TendrilA2": {
-          "scale": 0
-        },
-        "TendrilB2": {
-          "scale": 0
-        },
-        "TendrilC2": {
-          "position": [
-            -98,
-            104,
-            0
-          ]
-        },
-        "TendrilE2": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_4_5": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.2": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "TendrilF": {
-          "scale": 0
-        },
-        "TendrilB": {
-          "scale": 0
-        },
-        "TendrilE": {
-          "scale": 0
-        },
-        "TendrilF2": {
-          "scale": 0
-        },
-        "TendrilB2": {
-          "scale": 0
-        },
-        "TendrilE2": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_5_0": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_5_1": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_5_2": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_5_3": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_5_4": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_5_5": {
-      "loop": true,
-      "bones": {
-        "phase_damage": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 1
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.phase_procedural": {
-      "loop": true,
-      "animation_length": 15.125,
-      "bones": {
-        "huge_tentacles": {
-          "position": [
-            0,
-            "1+(0.001*v.sy)",
-            0
-          ],
-          "scale": [
-            "1+(0.001*v.sx)",
-            "1+(0.0007*v.sy)",
-            "1+(0.001*v.sz)"
-          ]
-        },
-        "vortex_debris": {
-          "position": [
-            0,
-            0,
-            50
-          ],
-          "scale": [
-            "1+(0.002*v.sx)",
-            "1+(0.002*v.sy)",
-            "1+(0.002*v.sz)"
-          ]
-        },
-        "phase_5.5": {
-          "position": [
-            0,
-            "1+(0.3*v.sy)",
-            0
-          ],
-          "scale": [
-            "1+(0.001*v.sx)",
-            "1+(0.001*v.sy)",
-            "1+(0.001*v.sz)"
-          ]
-        },
-        "growth_procedural2": {
-          "position": [
-            "-1-(-1*v.sx)",
-            "1.4*v.sy",
-            "269-2*v.sz"
-          ],
-          "scale": [
-            "1+(0.07*v.sx)",
-            "1+(0.05*v.sy)",
-            "1+(0.10*v.sz)"
-          ]
-        },
-        "growth_procedural1": {
-          "position": [
-            "1*v.sx",
-            "1.7*v.sy",
-            "-204+2*v.sz"
-          ],
-          "scale": [
-            "1+(0.07*v.sx)",
-            "1+(0.05*v.sy)",
-            "1+(0.10*v.sz)"
-          ]
-        },
-        "offset2": {
-          "position": [
-            -1,
-            1,
-            1
-          ],
-          "scale": [
-            1,
-            "1+(0.0003*v.sy)",
-            1
-          ]
-        },
-        "tendrils_left": {
-          "position": [
-            0,
-            -10,
-            0
-          ]
-        },
-        "tendrils_right": {
-          "position": [
-            0,
-            -10,
-            0
-          ]
-        },
-        "growth_procedural3": {
-          "position": [
-            "1*v.sx",
-            "1.8*v.sy",
-            0
-          ],
-          "scale": [
-            "1+(0.05*v.sx)",
-            "1+(0.05*v.sy)",
-            "1+(0.08*v.sz)"
-          ]
-        },
-        "Procedural_Growth_Middle5": {
-          "position": [
-            7,
-            0,
-            0
-          ]
-        },
-        "Procedural_Growth_Right5": {
-          "position": [
-            -8,
-            0,
-            0
-          ]
-        },
-        "devour_phase5": {
-          "position": [
-            0,
-            "1+(0.3*v.sy)",
-            0
-          ],
-          "scale": [
-            "1+(0.001*v.sx)",
-            "1+(0.001*v.sy)",
-            "1+(0.001*v.sz)"
-          ]
-        },
-        "devour_phase6": {
-          "position": [
-            0,
-            "1+(0.3*v.sy)",
-            0
-          ],
-          "scale": [
-            "1+(0.001*v.sx)",
-            "1+(0.001*v.sy)",
-            "1+(0.001*v.sz)"
-          ]
-        },
-        "devour_phase7": {
-          "position": [
-            0,
-            "1+(0.3*v.sy)",
-            0
-          ],
-          "scale": [
-            "1+(0.001*v.sx)",
-            "1+(0.001*v.sy)",
-            "1+(0.001*v.sz)"
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.devour_phase1": {
-      "loop": "hold_on_last_frame",
-      "animation_length": 617.2917,
-      "bones": {
-        "devour_phase2": {
-          "scale": 0
-        },
-        "debris_rings": {
-          "scale": 1
-        },
-        "debris_blood": {
-          "scale": {
-            "234.7083": [
-              1,
-              1,
-              1
-            ],
-            "244.4167": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "devour_phase5": {
-          "scale": 0
-        },
-        "debris_aroundF": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 0
-        },
-        "debris_aroundG": {
-          "scale": 0
-        },
-        "devour_phase1": {
-          "scale": 1
-        },
-        "extra_mass": {
-          "scale": 1
-        },
-        "devour_phase0": {
-          "scale": 0
-        },
-        "debris_ring_top": {
-          "position": [
-            0,
-            0,
-            753
-          ]
-        },
-        "debris_ringA": {
-          "position": [
-            0,
-            0,
-            199
-          ]
-        },
-        "debris_ringB": {
-          "position": [
-            0,
-            0,
-            -95
-          ]
-        },
-        "group": {
-          "position": [
-            0,
-            56,
-            0
-          ]
-        },
-        "node_2_selection": {
-          "position": [
-            0,
-            276,
-            0
-          ]
-        },
-        "mesh.0010": {
-          "position": [
-            0,
-            87,
-            0
-          ]
-        },
-        "mesh.0011": {
-          "position": [
-            0,
-            156,
-            0
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.devour_phase2": {
-      "loop": true,
-      "animation_length": 5.0833,
-      "bones": {
-        "small_cluster_ringD": {
-          "position": [
-            241,
-            -655,
-            0
-          ]
-        },
-        "small_cluster_ringE": {
-          "position": [
-            -225,
-            -388,
-            0
-          ]
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_phase2": {
-          "scale": 1
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "top_debris": {
-          "scale": 0
-        },
-        "debris_aroundE": {
-          "scale": 0
-        },
-        "debris_aroundC": {
-          "scale": 0
-        },
-        "debris_aroundB": {
-          "scale": 0
-        },
-        "debris_aroundA": {
-          "scale": 0
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "devour_phase5": {
-          "scale": 0
-        },
-        "debris_aroundF": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 0
-        },
-        "debris_aroundG": {
-          "scale": 0
-        },
-        "extra_mass": {
-          "scale": 1
-        },
-        "devour_phase0": {
-          "scale": 0
-        },
-        "debris_rings": {
-          "scale": 1
-        },
-        "debris_ring_top": {
-          "position": [
-            0,
-            0,
-            753
-          ]
-        },
-        "debris_ringA": {
-          "position": [
-            0,
-            0,
-            199
-          ]
-        },
-        "debris_ringB": {
-          "position": [
-            0,
-            0,
-            -95
-          ]
-        },
-        "debris_ring_bottom": {
-          "scale": 0
-        },
-        "cluster_rings": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.devour_phase3": {
-      "loop": true,
-      "bones": {
-        "small_cluster_ringD": {
-          "position": [
-            0,
-            -717,
-            0
-          ]
-        },
-        "small_cluster_ringE": {
-          "position": [
-            0,
-            -616,
-            0
-          ]
-        },
-        "medium_cluster_ringA": {
-          "position": [
-            -173,
-            -163,
-            -365
-          ]
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_phase2": {
-          "scale": 0
-        },
-        "devour_phase3": {
-          "scale": 1
-        },
-        "debris_aroundE": {
-          "position": [
-            44,
-            0,
-            0
-          ]
-        },
-        "debris_aroundC": {
-          "position": [
-            102,
-            120,
-            0
-          ]
-        },
-        "debris_aroundB": {
-          "position": [
-            5,
-            0,
-            0
-          ]
-        },
-        "debris_aroundA": {
-          "scale": 0
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "devour_phase5": {
-          "scale": 0
-        },
-        "debris_aroundF": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 0
-        },
-        "debris_aroundG": {
-          "scale": 0
-        },
-        "extra_mass": {
-          "scale": 1
-        },
-        "devour_phase0": {
-          "scale": 0
-        },
-        "debris_rings": {
-          "scale": 1
-        },
-        "debris_ring_top": {
-          "position": [
-            0,
-            0,
-            585
-          ]
-        },
-        "debris_ringA": {
-          "position": [
-            0,
-            0,
-            199
-          ]
-        },
-        "debris_ringB": {
-          "position": [
-            0,
-            0,
-            -95
-          ]
-        },
-        "debris_ring_bottom": {
-          "scale": 0
-        },
-        "cluster_rings": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.devour_phase4": {
-      "loop": true,
-      "bones": {
-        "small_cluster_ringB": {
-          "position": [
-            0,
-            -149,
-            0
-          ]
-        },
-        "small_cluster_ringD": {
-          "position": [
-            300,
-            -781,
-            0
-          ]
-        },
-        "small_cluster_ringE": {
-          "position": [
-            -313,
-            -363,
-            0
-          ]
-        },
-        "medium_cluster_ringA": {
-          "position": [
-            -173,
-            -163,
-            -365
-          ]
-        },
-        "medium_cluster_ringB": {
-          "position": [
-            154,
-            -431,
-            0
-          ]
-        },
-        "large_cluster_ring": {
-          "position": [
-            149,
-            -279,
-            67
-          ]
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_phase2": {
-          "scale": 0
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "debris_aroundE": {
-          "position": [
-            44,
-            0,
-            0
-          ]
-        },
-        "debris_aroundC": {
-          "position": [
-            102,
-            120,
-            0
-          ]
-        },
-        "debris_aroundB": {
-          "position": [
-            5,
-            0,
-            0
-          ]
-        },
-        "debris_aroundA": {
-          "position": [
-            0,
-            250,
-            0
-          ]
-        },
-        "devour_phase4": {
-          "scale": 1
-        },
-        "devour_phase5": {
-          "scale": 0
-        },
-        "debris_aroundF": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 0
-        },
-        "debris_aroundG": {
-          "scale": 0
-        },
-        "extra_mass": {
-          "scale": 0
-        },
-        "devour_phase0": {
-          "scale": 1
-        },
-        "debris_rings": {
-          "scale": 1
-        },
-        "debris_ring_top": {
-          "position": [
-            0,
-            0,
-            371
-          ]
-        },
-        "debris_ringA": {
-          "position": [
-            0,
-            0,
-            199
-          ]
-        },
-        "debris_ringB": {
-          "position": [
-            0,
-            0,
-            -95
-          ]
-        },
-        "debris_ring_bottom": {
-          "scale": 0
-        },
-        "cluster_rings": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.devour_phase5": {
-      "loop": true,
-      "bones": {
-        "cluster_rings": {
-          "scale": 0
-        },
-        "small_cluster_ringB": {
-          "position": [
-            0,
-            -149,
-            0
-          ]
-        },
-        "small_cluster_ringC": {
-          "position": [
-            441,
-            -670,
-            -437
-          ]
-        },
-        "small_cluster_ringD": {
-          "position": [
-            300,
-            -781,
-            0
-          ]
-        },
-        "small_cluster_ringE": {
-          "position": [
-            -313,
-            -363,
-            0
-          ]
-        },
-        "medium_cluster_rings": {
-          "position": [
-            86,
-            -35,
-            0
-          ]
-        },
-        "medium_cluster_ringA": {
-          "position": [
-            -173,
-            -163,
-            -365
-          ]
-        },
-        "medium_cluster_ringB": {
-          "position": [
-            154,
-            -431,
-            0
-          ]
-        },
-        "large_cluster_ring": {
-          "position": [
-            149,
-            -279,
-            67
-          ]
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_phase2": {
-          "scale": 0
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "debris_aroundE": {
-          "position": [
-            44,
-            0,
-            0
-          ]
-        },
-        "debris_aroundC": {
-          "position": [
-            102,
-            120,
-            0
-          ]
-        },
-        "debris_aroundB": {
-          "position": [
-            5,
-            0,
-            0
-          ]
-        },
-        "debris_aroundA": {
-          "position": [
-            0,
-            250,
-            0
-          ]
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "debris_aroundF": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 0
-        },
-        "debris_aroundG": {
-          "scale": 0
-        },
-        "devour_phase5": {
-          "scale": 1
-        },
-        "extra_mass": {
-          "scale": 0
-        },
-        "devour_phase0": {
-          "scale": 1
-        },
-        "debris_ring_top": {
-          "position": [
-            0,
-            0,
-            222
-          ]
-        },
-        "debris_blood": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.devour_phase6": {
-      "loop": true,
-      "bones": {
-        "cluster_rings": {
-          "position": [
-            0,
-            0,
-            73
-          ],
-          "scale": 0
-        },
-        "small_cluster_ringB": {
-          "position": [
-            -178,
-            -356,
-            0
-          ]
-        },
-        "small_cluster_ringC": {
-          "position": [
-            855,
-            -634,
-            -284
-          ]
-        },
-        "small_cluster_ringD": {
-          "position": [
-            538,
-            -604,
-            0
-          ]
-        },
-        "small_cluster_ringE": {
-          "position": [
-            -313,
-            -363,
-            0
-          ]
-        },
-        "medium_cluster_rings": {
-          "position": [
-            87,
-            3,
-            -241
-          ]
-        },
-        "medium_cluster_ringA": {
-          "position": [
-            -173,
-            -163,
-            -365
-          ]
-        },
-        "medium_cluster_ringB": {
-          "position": [
-            154,
-            -431,
-            0
-          ]
-        },
-        "large_cluster_ring": {
-          "position": [
-            149,
-            -279,
-            67
-          ]
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_phase2": {
-          "scale": 0
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "top_debris": {
-          "position": [
-            0,
-            0,
-            -96
-          ]
-        },
-        "debris_aroundE": {
-          "position": [
-            44,
-            0,
-            0
-          ]
-        },
-        "debris_aroundC": {
-          "position": [
-            102,
-            120,
-            0
-          ]
-        },
-        "debris_aroundB": {
-          "position": [
-            5,
-            0,
-            0
-          ]
-        },
-        "debris_aroundA": {
-          "position": [
-            0,
-            250,
-            0
-          ]
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 0
-        },
-        "debris_aroundG": {
-          "position": [
-            -976,
-            0,
-            0
-          ]
-        },
-        "acurrate_growth2": {
-          "position": [
-            0,
-            0,
-            117
-          ]
-        },
-        "devour_phase5": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 1
-        },
-        "extra_mass": {
-          "scale": 0
-        },
-        "devour_phase0": {
-          "scale": 1
-        },
-        "debris_blood": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.devour_phase7": {
-      "loop": true,
-      "bones": {
-        "cluster_rings": {
-          "position": [
-            0,
-            0,
-            73
-          ],
-          "scale": 0
-        },
-        "small_cluster_ringB": {
-          "position": [
-            -178,
-            -356,
-            0
-          ]
-        },
-        "small_cluster_ringC": {
-          "position": [
-            -102,
-            -634,
-            157
-          ]
-        },
-        "small_cluster_ringD": {
-          "position": [
-            538,
-            -604,
-            0
-          ]
-        },
-        "small_cluster_ringE": {
-          "position": [
-            -313,
-            -363,
-            0
-          ]
-        },
-        "medium_cluster_rings": {
-          "position": [
-            87,
-            3,
-            -241
-          ]
-        },
-        "medium_cluster_ringA": {
-          "position": [
-            -173,
-            -163,
-            -365
-          ]
-        },
-        "medium_cluster_ringB": {
-          "position": [
-            154,
-            -431,
-            0
-          ]
-        },
-        "large_cluster_ring": {
-          "position": [
-            149,
-            -279,
-            67
-          ]
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_phase2": {
-          "scale": 0
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "top_debris": {
-          "position": [
-            0,
-            326,
-            -96
-          ]
-        },
-        "debris_aroundE": {
-          "position": [
-            44,
-            0,
-            0
-          ]
-        },
-        "debris_aroundC": {
-          "position": [
-            102,
-            120,
-            0
-          ]
-        },
-        "debris_aroundB": {
-          "position": [
-            5,
-            0,
-            0
-          ]
-        },
-        "debris_aroundA": {
-          "position": [
-            0,
-            250,
-            0
-          ]
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "debris_aroundG": {
-          "position": [
-            -976,
-            0,
-            0
-          ]
-        },
-        "devour_phase5": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 1
-        },
-        "extra_mass": {
-          "scale": 0
-        },
-        "devour_phase0": {
-          "scale": 1
-        },
-        "debris_blood": {
-          "scale": 0
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.damage_state1": {
-      "loop": true,
-      "animation_length": 22.0833,
-      "bones": {
-        "bellyA": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "position": [
-            -217,
-            0,
-            0
-          ]
-        },
-        "growthB": {
-          "scale": 0
-        },
-        "devour_tentacles": {
-          "position": [
-            0,
-            0,
-            28
-          ]
-        }
-      },
-      "sound_effects": {
-        "0.0": {
-          "effect": "ambient_covered"
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.damage_state2": {
-      "loop": true,
-      "animation_length": 16.5,
-      "bones": {
-        "bellyB": {
-          "scale": 0
-        },
-        "bellyA": {
-          "scale": 0
-        },
-        "bellyC": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "position": [
-            -217,
-            0,
-            0
-          ]
-        },
-        "growthB": {
-          "scale": 0
-        },
-        "devour_tentacles": {
-          "position": [
-            0,
-            0,
-            28
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.damage_state3": {
-      "loop": true,
-      "animation_length": 16.5,
-      "bones": {
-        "bellyC": {
-          "scale": 0
-        },
-        "bellyB": {
-          "scale": 0
-        },
-        "bellyA": {
-          "scale": 0
-        },
-        "bellyD": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "position": [
-            -217,
-            0,
-            0
-          ]
-        },
-        "growthB": {
-          "scale": 0
-        },
-        "devour_tentacles": {
-          "position": [
-            0,
-            0,
-            28
-          ]
-        },
-        "procedural": {
-          "scale": 0
-        },
-        "TendrilC": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        },
-        "TendrilC2": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.damage_state4": {
-      "loop": true,
-      "animation_length": 16.5,
-      "bones": {
-        "bellyD": {
-          "scale": 0
-        },
-        "bellyC": {
-          "scale": 0
-        },
-        "bellyB": {
-          "scale": 0
-        },
-        "bellyA": {
-          "scale": 0
-        },
-        "acurrate_growth3": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "position": [
-            -217,
-            0,
-            0
-          ]
-        },
-        "growthB": {
-          "scale": 0
-        },
-        "devour_tentacles": {
-          "position": [
-            0,
-            0,
-            28
-          ]
-        },
-        "procedural": {
-          "scale": 0
-        },
-        "TendrilC": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        },
-        "TendrilC2": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.damage_state5": {
-      "loop": true,
-      "animation_length": 16.5,
-      "bones": {
-        "debris_devour": {
-          "position": [
-            0,
-            -62,
-            0
-          ],
-          "scale": 1
-        },
-        "bellyD": {
-          "scale": 0
-        },
-        "bellyC": {
-          "scale": 0
-        },
-        "bellyB": {
-          "scale": 0
-        },
-        "bellyA": {
-          "scale": 0
-        },
-        "devour_growth7": {
-          "scale": 0
-        },
-        "debris_bloodA": {
-          "scale": 1
-        },
-        "debris_blood": {
-          "position": [
-            0,
-            -40,
-            0
-          ],
-          "scale": 1.2
-        },
-        "devour_phase4": {
-          "scale": 1
-        },
-        "acurrate_growth": {
-          "scale": 0
-        },
-        "acurrate_growth2": {
-          "scale": 0
-        },
-        "acurrate_growth3": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "growthA": {
-          "scale": 0
-        },
-        "growthB": {
-          "scale": 0
-        },
-        "growthC": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "cluster_rings": {
-          "position": [
-            -57,
-            253,
-            0
-          ],
-          "scale": 0.8
-        },
-        "procedural": {
-          "scale": 0
-        },
-        "TendrilA": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        },
-        "TendrilC": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        },
-        "TendrilD": {
-          "rotation": [
-            0,
-            -25,
-            0
-          ],
-          "position": [
-            -17,
-            0,
-            -20
-          ]
-        },
-        "TendrilA2": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        },
-        "TendrilC2": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        },
-        "TendrilD2": {
-          "rotation": [
-            0,
-            -25,
-            0
-          ],
-          "position": [
-            -17,
-            0,
-            -20
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.damage_state6": {
-      "loop": true,
-      "animation_length": 16.5,
-      "bones": {
-        "debris_devour": {
-          "position": [
-            -39,
-            -70,
-            0
-          ],
-          "scale": 0.8
-        },
-        "bellyD": {
-          "scale": 0
-        },
-        "bellyC": {
-          "scale": 0
-        },
-        "bellyB": {
-          "scale": 0
-        },
-        "bellyA": {
-          "scale": 0
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_growth2": {
-          "scale": 0
-        },
-        "devour_growth3": {
-          "scale": 0
-        },
-        "devour_growth5": {
-          "scale": 0
-        },
-        "devour_growth6": {
-          "scale": 0
-        },
-        "cluster_rings": {
-          "position": [
-            -57,
-            253,
-            -73
-          ],
-          "scale": 0.8
-        },
-        "devour_phase2": {
-          "scale": 0
-        },
-        "debris_blood": {
-          "position": [
-            0,
-            -40,
-            0
-          ],
-          "scale": 1.2
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "acurrate_growth": {
-          "scale": 0
-        },
-        "acurrate_growth2": {
-          "scale": 0
-        },
-        "acurrate_growth3": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "growthA": {
-          "scale": 0
-        },
-        "growthB": {
-          "scale": 0
-        },
-        "growthC": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "procedural": {
-          "scale": 0
-        },
-        "TendrilC": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        },
-        "TendrilD": {
-          "rotation": [
-            0,
-            -25,
-            0
-          ],
-          "position": [
-            -22,
-            0,
-            -14
-          ]
-        },
-        "TendrilC2": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            0,
-            0,
-            29
-          ]
-        },
-        "TendrilD2": {
-          "rotation": [
-            0,
-            -25,
-            0
-          ],
-          "position": [
-            -22,
-            0,
-            -14
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.damage_state7": {
-      "loop": true,
-      "animation_length": 16.5,
-      "bones": {
-        "debris_devour": {
-          "position": [
-            -39,
-            0,
-            0
-          ],
-          "scale": 0.8
-        },
-        "bellyD": {
-          "scale": 0
-        },
-        "bellyC": {
-          "scale": 0
-        },
-        "bellyB": {
-          "scale": 0
-        },
-        "bellyA": {
-          "scale": 0
-        },
-        "body": {
-          "scale": 1
-        },
-        "cluster_rings": {
-          "position": [
-            -57,
-            253,
-            0
-          ],
-          "scale": 0.8
-        },
-        "devour_phase0": {
-          "scale": 0
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_phase2": {
-          "scale": 0
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "devour_phase5": {
-          "scale": 0
-        },
-        "acurrate_growth": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 0
-        },
-        "acurrate_growth2": {
-          "scale": 0
-        },
-        "acurrate_growth3": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 0
-        },
-        "phase_4.1": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "growthA": {
-          "scale": 0
-        },
-        "growthB": {
-          "scale": 0
-        },
-        "growthC": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "phase_4.2": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "procedural": {
-          "scale": 0
-        },
-        "TendrilA": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            4,
-            0,
-            -10
-          ]
-        },
-        "TendrilC": {
-          "rotation": [
-            0,
-            -15,
-            0
-          ],
-          "position": [
-            0,
-            -101,
-            -111
-          ],
-          "scale": 0
-        },
-        "TendrilD": {
-          "rotation": [
-            0,
-            -25,
-            0
-          ],
-          "position": [
-            -27,
-            0,
-            -15
-          ]
-        },
-        "TendrilA2": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            4,
-            0,
-            -10
-          ]
-        },
-        "TendrilC2": {
-          "rotation": [
-            0,
-            -15,
-            0
-          ],
-          "position": [
-            0,
-            -101,
-            -111
-          ],
-          "scale": 0
-        },
-        "TendrilD2": {
-          "rotation": [
-            0,
-            -25,
-            0
-          ],
-          "position": [
-            -27,
-            0,
-            -15
-          ]
-        }
-      }
-    },
-    "animation.wither_storm.tentacles.body.damage_state8": {
-      "loop": true,
-      "animation_length": 16.5,
-      "bones": {
-        "debris_devour": {
-          "position": [
-            -39,
-            0,
-            0
-          ],
-          "scale": 0.8
-        },
-        "bellyD": {
-          "scale": 0
-        },
-        "bellyC": {
-          "scale": 0
-        },
-        "bellyB": {
-          "scale": 0
-        },
-        "bellyA": {
-          "scale": 0
-        },
-        "body": {
-          "scale": 1
-        },
-        "cluster_rings": {
-          "position": [
-            -57,
-            253,
-            0
-          ],
-          "scale": 0.8
-        },
-        "devour_phase0": {
-          "scale": 0
-        },
-        "devour_phase1": {
-          "scale": 0
-        },
-        "devour_phase2": {
-          "scale": 0
-        },
-        "devour_phase3": {
-          "scale": 0
-        },
-        "devour_phase4": {
-          "scale": 0
-        },
-        "devour_phase5": {
-          "scale": 0
-        },
-        "acurrate_growth": {
-          "scale": 0
-        },
-        "devour_phase6": {
-          "scale": 0
-        },
-        "acurrate_growth2": {
-          "scale": 0
-        },
-        "acurrate_growth3": {
-          "scale": 0
-        },
-        "devour_phase7": {
-          "scale": 0
-        },
-        "phase_4.1": {
-          "scale": 0
-        },
-        "phase_5.0": {
-          "scale": 0
-        },
-        "growthA": {
-          "scale": 0
-        },
-        "growthB": {
-          "scale": 0
-        },
-        "phase_5.4": {
-          "scale": 0
-        },
-        "phase_5.5": {
-          "scale": 0
-        },
-        "belly": {
-          "scale": 0
-        },
-        "phase_4.3": {
-          "scale": 0
-        },
-        "phase_4.4": {
-          "scale": 0
-        },
-        "phase_4.5": {
-          "scale": 0
-        },
-        "phase_5.1": {
-          "scale": 0
-        },
-        "phase_5.2": {
-          "scale": 0
-        },
-        "growthC": {
-          "scale": 0
-        },
-        "phase_5.3": {
-          "scale": 0
-        },
-        "small_cluster_ringE": {
-          "position": [
-            0,
-            0,
-            187
-          ]
-        },
-        "medium_cluster_rings": {
-          "position": [
-            0,
-            155,
-            0
-          ]
-        },
-        "large_cluster_ring": {
-          "position": [
-            45,
-            217,
-            0
-          ]
-        },
-        "procedural": {
-          "scale": 0
-        },
-        "TendrilA": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            15,
-            0,
-            0
-          ]
-        },
-        "TendrilC": {
-          "rotation": [
-            0,
-            -15,
-            0
-          ],
-          "position": [
-            0,
-            -56,
-            -63
-          ],
-          "scale": 0
-        },
-        "TendrilD": {
-          "rotation": [
-            0,
-            -25,
-            0
-          ],
-          "position": [
-            -26,
-            0,
-            -11
-          ]
-        },
-        "TendrilA2": {
-          "rotation": [
-            0,
-            -27.5,
-            0
-          ],
-          "position": [
-            15,
-            0,
-            0
-          ]
-        },
-        "TendrilC2": {
-          "rotation": [
-            0,
-            -15,
-            0
-          ],
-          "position": [
-            0,
-            -56,
-            -63
-          ],
-          "scale": 0
-        },
-        "TendrilD2": {
-          "rotation": [
-            0,
-            -25,
-            0
-          ],
-          "position": [
-            -26,
-            0,
-            -11
-          ]
-        }
-      }
-    }
-  }
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.wither_storm.tentacles.body.phase_procedural_idle": {
+			"loop": true,
+			"animation_length": 8.5,
+			"bones": {
+				"TendrilE2": {
+					"rotation": {
+						"0.0": {
+							"post": [-30, 0, 0],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				},
+				"wither_storm": {
+					"position": {
+						"0.0": [0, -31, -23],
+						"1.4167": {
+							"pre": [-1.5, -32.6, -23],
+							"post": [-1.5, -32.6, -23],
+							"lerp_mode": "catmullrom"
+						},
+						"4.0417": {
+							"post": [0, -29.5, -23],
+							"lerp_mode": "catmullrom"
+						},
+						"5.6667": {
+							"post": [4.1, -29.6, -23],
+							"lerp_mode": "catmullrom"
+						},
+						"7.8333": [0, -31, -23]
+					}
+				},
+				"glow_locator_destroyer": {
+					"position": [0, -12350, 0]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_4_0": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLower": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.1": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_4_1": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLower": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_4.1": {
+					"position": [0, -8, 0],
+					"scale": 1
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_4_2": {
+			"loop": true,
+			"bones": {
+				"skM0_witherstormStageC_tentaclesLower": {
+					"scale": 0
+				},
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_4_3": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_4_4": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"TendrilF": {
+					"scale": 0
+				},
+				"TendrilA": {
+					"scale": 0
+				},
+				"TendrilB": {
+					"scale": 0
+				},
+				"TendrilC": {
+					"position": [-98, 104, 0]
+				},
+				"TendrilE": {
+					"scale": 0
+				},
+				"TendrilF2": {
+					"scale": 0
+				},
+				"TendrilA2": {
+					"scale": 0
+				},
+				"TendrilB2": {
+					"scale": 0
+				},
+				"TendrilC2": {
+					"position": [-98, 104, 0]
+				},
+				"TendrilE2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_4_5": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"TendrilF": {
+					"scale": 0
+				},
+				"TendrilB": {
+					"scale": 0
+				},
+				"TendrilE": {
+					"scale": 0
+				},
+				"TendrilF2": {
+					"scale": 0
+				},
+				"TendrilB2": {
+					"scale": 0
+				},
+				"TendrilE2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_5_0": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_5_1": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_5_2": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_5_3": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_5_4": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_5_5": {
+			"loop": true,
+			"bones": {
+				"phase_damage": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 1
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.phase_procedural": {
+			"loop": true,
+			"animation_length": 15.125,
+			"bones": {
+				"huge_tentacles": {
+					"position": [0, "1+(0.001*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.0007*v.sy)", "1+(0.001*v.sz)"]
+				},
+				"vortex_debris": {
+					"position": [0, 0, 50],
+					"scale": ["1+(0.002*v.sx)", "1+(0.002*v.sy)", "1+(0.002*v.sz)"]
+				},
+				"phase_5.5": {
+					"position": [0, "1+(0.3*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+				},
+				"growth_procedural2": {
+					"position": ["-1-(-1*v.sx)", "1.4*v.sy", "269-2*v.sz"],
+					"scale": ["1+(0.07*v.sx)", "1+(0.05*v.sy)", "1+(0.10*v.sz)"]
+				},
+				"growth_procedural1": {
+					"position": ["1*v.sx", "1.7*v.sy", "-204+2*v.sz"],
+					"scale": ["1+(0.07*v.sx)", "1+(0.05*v.sy)", "1+(0.10*v.sz)"]
+				},
+				"offset2": {
+					"position": [-1, 1, 1],
+					"scale": [1, "1+(0.0003*v.sy)", 1]
+				},
+				"tendrils_left": {
+					"position": [0, -10, 0]
+				},
+				"tendrils_right": {
+					"position": [0, -10, 0]
+				},
+				"growth_procedural3": {
+					"position": ["1*v.sx", "1.8*v.sy", 0],
+					"scale": ["1+(0.05*v.sx)", "1+(0.05*v.sy)", "1+(0.08*v.sz)"]
+				},
+				"Procedural_Growth_Middle5": {
+					"position": [7, 0, 0]
+				},
+				"Procedural_Growth_Right5": {
+					"position": [-8, 0, 0]
+				},
+				"devour_phase5": {
+					"position": [0, "1+(0.3*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+				},
+				"devour_phase6": {
+					"position": [0, "1+(0.3*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+				},
+				"devour_phase7": {
+					"position": [0, "1+(0.3*v.sy)", 0],
+					"scale": ["1+(0.001*v.sx)", "1+(0.001*v.sy)", "1+(0.001*v.sz)"]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.devour_phase1": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 617.2917,
+			"bones": {
+				"devour_phase2": {
+					"scale": 0
+				},
+				"debris_rings": {
+					"scale": 1
+				},
+				"debris_blood": {
+					"scale": {
+						"234.7083": [1, 1, 1],
+						"244.4167": [0, 0, 0]
+					}
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"debris_aroundF": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"debris_aroundG": {
+					"scale": 0
+				},
+				"devour_phase1": {
+					"scale": 1
+				},
+				"extra_mass": {
+					"scale": 1
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 753]
+				},
+				"debris_ringA": {
+					"position": [0, 0, 199]
+				},
+				"debris_ringB": {
+					"position": [0, 0, -95]
+				},
+				"group": {
+					"position": [0, 56, 0]
+				},
+				"node_2_selection": {
+					"position": [0, 276, 0]
+				},
+				"mesh.0010": {
+					"position": [0, 87, 0]
+				},
+				"mesh.0011": {
+					"position": [0, 156, 0]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.devour_phase2": {
+			"loop": true,
+			"animation_length": 5.0833,
+			"bones": {
+				"small_cluster_ringD": {
+					"position": [241, -655, 0]
+				},
+				"small_cluster_ringE": {
+					"position": [-225, -388, 0]
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 1
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"top_debris": {
+					"scale": 0
+				},
+				"debris_aroundE": {
+					"scale": 0
+				},
+				"debris_aroundC": {
+					"scale": 0
+				},
+				"debris_aroundB": {
+					"scale": 0
+				},
+				"debris_aroundA": {
+					"scale": 0
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"debris_aroundF": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"debris_aroundG": {
+					"scale": 0
+				},
+				"extra_mass": {
+					"scale": 1
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"debris_rings": {
+					"scale": 1
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 753]
+				},
+				"debris_ringA": {
+					"position": [0, 0, 199]
+				},
+				"debris_ringB": {
+					"position": [0, 0, -95]
+				},
+				"debris_ring_bottom": {
+					"scale": 0
+				},
+				"cluster_rings": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.devour_phase3": {
+			"loop": true,
+			"bones": {
+				"small_cluster_ringD": {
+					"position": [0, -717, 0]
+				},
+				"small_cluster_ringE": {
+					"position": [0, -616, 0]
+				},
+				"medium_cluster_ringA": {
+					"position": [-173, -163, -365]
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"devour_phase3": {
+					"scale": 1
+				},
+				"debris_aroundE": {
+					"position": [44, 0, 0]
+				},
+				"debris_aroundC": {
+					"position": [102, 120, 0]
+				},
+				"debris_aroundB": {
+					"position": [5, 0, 0]
+				},
+				"debris_aroundA": {
+					"scale": 0
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"debris_aroundF": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"debris_aroundG": {
+					"scale": 0
+				},
+				"extra_mass": {
+					"scale": 1
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"debris_rings": {
+					"scale": 1
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 585]
+				},
+				"debris_ringA": {
+					"position": [0, 0, 199]
+				},
+				"debris_ringB": {
+					"position": [0, 0, -95]
+				},
+				"debris_ring_bottom": {
+					"scale": 0
+				},
+				"cluster_rings": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.devour_phase4": {
+			"loop": true,
+			"bones": {
+				"small_cluster_ringB": {
+					"position": [0, -149, 0]
+				},
+				"small_cluster_ringD": {
+					"position": [300, -781, 0]
+				},
+				"small_cluster_ringE": {
+					"position": [-313, -363, 0]
+				},
+				"medium_cluster_ringA": {
+					"position": [-173, -163, -365]
+				},
+				"medium_cluster_ringB": {
+					"position": [154, -431, 0]
+				},
+				"large_cluster_ring": {
+					"position": [149, -279, 67]
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"debris_aroundE": {
+					"position": [44, 0, 0]
+				},
+				"debris_aroundC": {
+					"position": [102, 120, 0]
+				},
+				"debris_aroundB": {
+					"position": [5, 0, 0]
+				},
+				"debris_aroundA": {
+					"position": [0, 250, 0]
+				},
+				"devour_phase4": {
+					"scale": 1
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"debris_aroundF": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"debris_aroundG": {
+					"scale": 0
+				},
+				"extra_mass": {
+					"scale": 0
+				},
+				"devour_phase0": {
+					"scale": 1
+				},
+				"debris_rings": {
+					"scale": 1
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 371]
+				},
+				"debris_ringA": {
+					"position": [0, 0, 199]
+				},
+				"debris_ringB": {
+					"position": [0, 0, -95]
+				},
+				"debris_ring_bottom": {
+					"scale": 0
+				},
+				"cluster_rings": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.devour_phase5": {
+			"loop": true,
+			"bones": {
+				"cluster_rings": {
+					"scale": 0
+				},
+				"small_cluster_ringB": {
+					"position": [0, -149, 0]
+				},
+				"small_cluster_ringC": {
+					"position": [441, -670, -437]
+				},
+				"small_cluster_ringD": {
+					"position": [300, -781, 0]
+				},
+				"small_cluster_ringE": {
+					"position": [-313, -363, 0]
+				},
+				"medium_cluster_rings": {
+					"position": [86, -35, 0]
+				},
+				"medium_cluster_ringA": {
+					"position": [-173, -163, -365]
+				},
+				"medium_cluster_ringB": {
+					"position": [154, -431, 0]
+				},
+				"large_cluster_ring": {
+					"position": [149, -279, 67]
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"debris_aroundE": {
+					"position": [44, 0, 0]
+				},
+				"debris_aroundC": {
+					"position": [102, 120, 0]
+				},
+				"debris_aroundB": {
+					"position": [5, 0, 0]
+				},
+				"debris_aroundA": {
+					"position": [0, 250, 0]
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"debris_aroundF": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"debris_aroundG": {
+					"scale": 0
+				},
+				"devour_phase5": {
+					"scale": 1
+				},
+				"extra_mass": {
+					"scale": 0
+				},
+				"devour_phase0": {
+					"scale": 1
+				},
+				"debris_ring_top": {
+					"position": [0, 0, 222]
+				},
+				"debris_blood": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.devour_phase6": {
+			"loop": true,
+			"bones": {
+				"cluster_rings": {
+					"position": [0, 0, 73],
+					"scale": 0
+				},
+				"small_cluster_ringB": {
+					"position": [-178, -356, 0]
+				},
+				"small_cluster_ringC": {
+					"position": [855, -634, -284]
+				},
+				"small_cluster_ringD": {
+					"position": [538, -604, 0]
+				},
+				"small_cluster_ringE": {
+					"position": [-313, -363, 0]
+				},
+				"medium_cluster_rings": {
+					"position": [87, 3, -241]
+				},
+				"medium_cluster_ringA": {
+					"position": [-173, -163, -365]
+				},
+				"medium_cluster_ringB": {
+					"position": [154, -431, 0]
+				},
+				"large_cluster_ring": {
+					"position": [149, -279, 67]
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"top_debris": {
+					"position": [0, 0, -96]
+				},
+				"debris_aroundE": {
+					"position": [44, 0, 0]
+				},
+				"debris_aroundC": {
+					"position": [102, 120, 0]
+				},
+				"debris_aroundB": {
+					"position": [5, 0, 0]
+				},
+				"debris_aroundA": {
+					"position": [0, 250, 0]
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"debris_aroundG": {
+					"position": [-976, 0, 0]
+				},
+				"acurrate_growth2": {
+					"position": [0, 0, 117]
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 1
+				},
+				"extra_mass": {
+					"scale": 0
+				},
+				"devour_phase0": {
+					"scale": 1
+				},
+				"debris_blood": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.devour_phase7": {
+			"loop": true,
+			"bones": {
+				"cluster_rings": {
+					"position": [0, 0, 73],
+					"scale": 0
+				},
+				"small_cluster_ringB": {
+					"position": [-178, -356, 0]
+				},
+				"small_cluster_ringC": {
+					"position": [-102, -634, 157]
+				},
+				"small_cluster_ringD": {
+					"position": [538, -604, 0]
+				},
+				"small_cluster_ringE": {
+					"position": [-313, -363, 0]
+				},
+				"medium_cluster_rings": {
+					"position": [87, 3, -241]
+				},
+				"medium_cluster_ringA": {
+					"position": [-173, -163, -365]
+				},
+				"medium_cluster_ringB": {
+					"position": [154, -431, 0]
+				},
+				"large_cluster_ring": {
+					"position": [149, -279, 67]
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"top_debris": {
+					"position": [0, 326, -96]
+				},
+				"debris_aroundE": {
+					"position": [44, 0, 0]
+				},
+				"debris_aroundC": {
+					"position": [102, 120, 0]
+				},
+				"debris_aroundB": {
+					"position": [5, 0, 0]
+				},
+				"debris_aroundA": {
+					"position": [0, 250, 0]
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"debris_aroundG": {
+					"position": [-976, 0, 0]
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 1
+				},
+				"extra_mass": {
+					"scale": 0
+				},
+				"devour_phase0": {
+					"scale": 1
+				},
+				"debris_blood": {
+					"scale": 0
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.damage_state1": {
+			"loop": true,
+			"animation_length": 22.0833,
+			"bones": {
+				"bellyA": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [-217, 0, 0]
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"devour_tentacles": {
+					"position": [0, 0, 28]
+				}
+			},
+			"sound_effects": {
+				"0.0": {
+					"effect": "ambient_covered"
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.damage_state2": {
+			"loop": true,
+			"animation_length": 16.5,
+			"bones": {
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [-217, 0, 0]
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"devour_tentacles": {
+					"position": [0, 0, 28]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.damage_state3": {
+			"loop": true,
+			"animation_length": 16.5,
+			"bones": {
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				},
+				"bellyD": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [-217, 0, 0]
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"devour_tentacles": {
+					"position": [0, 0, 28]
+				},
+				"procedural": {
+					"scale": 0
+				},
+				"TendrilC": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				},
+				"TendrilC2": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.damage_state4": {
+			"loop": true,
+			"animation_length": 16.5,
+			"bones": {
+				"bellyD": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"position": [-217, 0, 0]
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"devour_tentacles": {
+					"position": [0, 0, 28]
+				},
+				"procedural": {
+					"scale": 0
+				},
+				"TendrilC": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				},
+				"TendrilC2": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.damage_state5": {
+			"loop": true,
+			"animation_length": 16.5,
+			"bones": {
+				"debris_devour": {
+					"position": [0, -62, 0],
+					"scale": 1
+				},
+				"bellyD": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				},
+				"devour_growth7": {
+					"scale": 0
+				},
+				"debris_bloodA": {
+					"scale": 1
+				},
+				"debris_blood": {
+					"position": [0, -40, 0],
+					"scale": 1.2
+				},
+				"devour_phase4": {
+					"scale": 1
+				},
+				"acurrate_growth": {
+					"scale": 0
+				},
+				"acurrate_growth2": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"growthA": {
+					"scale": 0
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"growthC": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"cluster_rings": {
+					"position": [-57, 253, 0],
+					"scale": 0.8
+				},
+				"procedural": {
+					"scale": 0
+				},
+				"TendrilA": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				},
+				"TendrilC": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				},
+				"TendrilD": {
+					"rotation": [0, -25, 0],
+					"position": [-17, 0, -20]
+				},
+				"TendrilA2": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				},
+				"TendrilC2": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				},
+				"TendrilD2": {
+					"rotation": [0, -25, 0],
+					"position": [-17, 0, -20]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.damage_state6": {
+			"loop": true,
+			"animation_length": 16.5,
+			"bones": {
+				"debris_devour": {
+					"position": [-39, -70, 0],
+					"scale": 0.8
+				},
+				"bellyD": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_growth2": {
+					"scale": 0
+				},
+				"devour_growth3": {
+					"scale": 0
+				},
+				"devour_growth5": {
+					"scale": 0
+				},
+				"devour_growth6": {
+					"scale": 0
+				},
+				"cluster_rings": {
+					"position": [-57, 253, -73],
+					"scale": 0.8
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"debris_blood": {
+					"position": [0, -40, 0],
+					"scale": 1.2
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"acurrate_growth": {
+					"scale": 0
+				},
+				"acurrate_growth2": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"growthA": {
+					"scale": 0
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"growthC": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"procedural": {
+					"scale": 0
+				},
+				"TendrilC": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				},
+				"TendrilD": {
+					"rotation": [0, -25, 0],
+					"position": [-22, 0, -14]
+				},
+				"TendrilC2": {
+					"rotation": [0, -27.5, 0],
+					"position": [0, 0, 29]
+				},
+				"TendrilD2": {
+					"rotation": [0, -25, 0],
+					"position": [-22, 0, -14]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.damage_state7": {
+			"loop": true,
+			"animation_length": 16.5,
+			"bones": {
+				"debris_devour": {
+					"position": [-39, 0, 0],
+					"scale": 0.8
+				},
+				"bellyD": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				},
+				"body": {
+					"scale": 1
+				},
+				"cluster_rings": {
+					"position": [-57, 253, 0],
+					"scale": 0.8
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"acurrate_growth": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"acurrate_growth2": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"phase_4.1": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"growthA": {
+					"scale": 0
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"growthC": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"phase_4.2": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"procedural": {
+					"scale": 0
+				},
+				"TendrilA": {
+					"rotation": [0, -27.5, 0],
+					"position": [4, 0, -10]
+				},
+				"TendrilC": {
+					"rotation": [0, -15, 0],
+					"position": [0, -101, -111],
+					"scale": 0
+				},
+				"TendrilD": {
+					"rotation": [0, -25, 0],
+					"position": [-27, 0, -15]
+				},
+				"TendrilA2": {
+					"rotation": [0, -27.5, 0],
+					"position": [4, 0, -10]
+				},
+				"TendrilC2": {
+					"rotation": [0, -15, 0],
+					"position": [0, -101, -111],
+					"scale": 0
+				},
+				"TendrilD2": {
+					"rotation": [0, -25, 0],
+					"position": [-27, 0, -15]
+				}
+			}
+		},
+		"animation.wither_storm.tentacles.body.damage_state8": {
+			"loop": true,
+			"animation_length": 16.5,
+			"bones": {
+				"debris_devour": {
+					"position": [-39, 0, 0],
+					"scale": 0.8
+				},
+				"bellyD": {
+					"scale": 0
+				},
+				"bellyC": {
+					"scale": 0
+				},
+				"bellyB": {
+					"scale": 0
+				},
+				"bellyA": {
+					"scale": 0
+				},
+				"body": {
+					"scale": 1
+				},
+				"cluster_rings": {
+					"position": [-57, 253, 0],
+					"scale": 0.8
+				},
+				"devour_phase0": {
+					"scale": 0
+				},
+				"devour_phase1": {
+					"scale": 0
+				},
+				"devour_phase2": {
+					"scale": 0
+				},
+				"devour_phase3": {
+					"scale": 0
+				},
+				"devour_phase4": {
+					"scale": 0
+				},
+				"devour_phase5": {
+					"scale": 0
+				},
+				"acurrate_growth": {
+					"scale": 0
+				},
+				"devour_phase6": {
+					"scale": 0
+				},
+				"acurrate_growth2": {
+					"scale": 0
+				},
+				"acurrate_growth3": {
+					"scale": 0
+				},
+				"devour_phase7": {
+					"scale": 0
+				},
+				"phase_4.1": {
+					"scale": 0
+				},
+				"phase_5.0": {
+					"scale": 0
+				},
+				"growthA": {
+					"scale": 0
+				},
+				"growthB": {
+					"scale": 0
+				},
+				"phase_5.4": {
+					"scale": 0
+				},
+				"phase_5.5": {
+					"scale": 0
+				},
+				"belly": {
+					"scale": 0
+				},
+				"phase_4.3": {
+					"scale": 0
+				},
+				"phase_4.4": {
+					"scale": 0
+				},
+				"phase_4.5": {
+					"scale": 0
+				},
+				"phase_5.1": {
+					"scale": 0
+				},
+				"phase_5.2": {
+					"scale": 0
+				},
+				"growthC": {
+					"scale": 0
+				},
+				"phase_5.3": {
+					"scale": 0
+				},
+				"small_cluster_ringE": {
+					"position": [0, 0, 187]
+				},
+				"medium_cluster_rings": {
+					"position": [0, 155, 0]
+				},
+				"large_cluster_ring": {
+					"position": [45, 217, 0]
+				},
+				"procedural": {
+					"scale": 0
+				},
+				"TendrilA": {
+					"rotation": [0, -27.5, 0],
+					"position": [15, 0, 0]
+				},
+				"TendrilC": {
+					"rotation": [0, -15, 0],
+					"position": [0, -56, -63],
+					"scale": 0
+				},
+				"TendrilD": {
+					"rotation": [0, -25, 0],
+					"position": [-26, 0, -11]
+				},
+				"TendrilA2": {
+					"rotation": [0, -27.5, 0],
+					"position": [15, 0, 0]
+				},
+				"TendrilC2": {
+					"rotation": [0, -15, 0],
+					"position": [0, -56, -63],
+					"scale": 0
+				},
+				"TendrilD2": {
+					"rotation": [0, -25, 0],
+					"position": [-26, 0, -11]
+				}
+			}
+		}
+	}
 }

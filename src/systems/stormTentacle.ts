@@ -526,7 +526,7 @@ system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{
  if(command==="test on"||command==="on"){STORM_A1.grabOnly=false;setStormA1Enabled(true);reply(`Enabled pursuit and terrain breaching. Eligible Destroyers: ${nearby.filter(stormA1Eligible).length}. Use read for eligibility and FK diagnostics.`);return;}
  if(command==="test off"||command==="off"){setStormA1Enabled(false);STORM_A1.grabOnly=false;reply("Disabled and released A1 victims.");return;}
  if(command==="grab only on"||command==="grab only off"){STORM_A1.grabOnly=command==="grab only on";reply(`Grab-only mode: ${STORM_A1.grabOnly}.`);return;}
- if(!["release","debug","debug on","debug body","debug off","read","diagnose","acquire"].includes(command)){reply("Commands: test on, test off, acquire, read, diagnose, debug, debug body, debug off, release, grab only on/off.");return;}
+ if(!["release","debug","debug on","debug body","debug off","read","diagnose","acquire","grab"].includes(command)){reply("Commands: test on, test off, acquire, grab, read, diagnose, debug, debug body, debug off, release, grab only on/off.");return;}
  if(!nearby.length){reply(`a1Enabled=${STORM_A1.enabled}; no cached Storm host within 160 blocks in this dimension.`);return;}
  for(const storm of nearby){const state=states.get(`${storm.id}/${selectedOwner}`);
   if(command==="read"){
@@ -537,7 +537,7 @@ system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{
   if(command==="diagnose"){if(state){state.historyUntil=system.currentTick+600;state.history??=[];}const details={metrics:STORM_A1_METRICS,...stormA1Diagnostic(storm,selectedOwner)};reply(`variant=${details.variant}; phase=${details.phase}; state=${details.currentMode}; target=${state?.target??"none"}; HP=${state?.localHealth??"-"}; severed=${stormA1Condition(storm,Date.now(),selectedOwner).severed}; regrowth=${stormA1Condition(storm,Date.now(),selectedOwner).remaining}; stretch=${state?.stretch.toFixed(2)??"-"}; contact=${details.closestContactDistance?.toFixed(2)??"-"}; reason=${details.lastFailureReason}`);console.warn(`[Storm A${selectedOwner} diagnostic] `+JSON.stringify(details));}
   if(command==="release"&&state)release(state,"manual");
   if(command.startsWith("debug")&&state){for(const other of states.values())if(other.storm.id===storm.id&&other!==state)other.debugUntil=0;state.bodyDebug=command==="debug body";reply(command==="debug off"?`A${selectedOwner}: debug disabled.`:`A${selectedOwner}: ${state.bodyDebug?"blue protected body core, yellow chain joints":"blue detection, yellow reach, red capture capsules, green terrain rays"}; 128-particle global cap.`);state.debugUntil=command==="debug off"?0:system.currentTick+1200;state.historyUntil=state.debugUntil;state.history=command==="debug off"?undefined:state.history??[];}
-  if(command==="acquire"&&state){state.nextScan=0;if(state.mode==="idle"||state.mode==="recovery"){acquire(state);}reply(state.target?`Committed target: ${state.target}.`:`No valid unclaimed target inside effective reach ${effectiveReach(state).toFixed(1)}.`);}
+  if((command==="acquire"||command==="grab")&&state){if(command==="grab"&&state.mode!=="holding")release(state,"forced validated grab approach");state.nextScan=0;if(state.mode==="idle"||state.mode==="recovery"){acquire(state);}reply(state.target?`Committed target: ${state.target}.`:`No valid unclaimed target inside effective reach ${effectiveReach(state).toFixed(1)}.`);}
   if(command!=="read"&&!state)reply(JSON.stringify(stormA1Diagnostic(storm,selectedOwner)));
  }
 });

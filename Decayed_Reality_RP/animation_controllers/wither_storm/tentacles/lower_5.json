@@ -355,12 +355,21 @@
         "giant_control": {
           "animations": [
             {
-              "t_giant_4_idle": "(1.0 - v.g_4_extra) * (1.0 - v.g_4_weight)"
+              "t_giant_4_idle": "(1.0 - v.g_4_extra) * (1.0 - v.g_4_weight) * (1.0 - v.g_4_grab)"
             },
             {
-              "t_giant_4_idle55": "v.g_4_extra * (1.0 - v.g_4_weight)"
+              "t_giant_4_idle55": "v.g_4_extra * (1.0 - v.g_4_weight) * (1.0 - v.g_4_grab)"
             },
-            "t_giant_4_pose"
+            "t_giant_4_pose",
+            {
+              "t_giant_4_grab": "v.g_4_grab"
+            },
+            {
+              "t_giant_4_smack": "1.0"
+            },
+            {
+              "t_giant_4_agitated": "v.g_4_hurt"
+            }
           ],
           "transitions": [
             {
@@ -422,120 +431,22 @@
         }
       }
     },
-    "controller.animation.wither_storm.tentacles.lower_5.layout": {
+    "controller.animation.wither_storm.tentacles.lower_5.damage": {
       "initial_state": "default",
       "states": {
         "default": {
           "animations": [
             {
-              "t_lower_5_phase_4_3": "query.variant==4"
+              "t_lower_5_damage_state5": "v.g_4_damage >= 5.0 && v.g_4_damage < 6.0"
             },
             {
-              "t_lower_5_phase_4_4": "query.variant==5"
+              "t_lower_5_damage_state6": "v.g_4_damage >= 6.0 && v.g_4_damage < 7.0"
             },
             {
-              "t_lower_5_phase_4_5": "query.variant==6"
-            }
-          ]
-        }
-      }
-    },
-    "controller.animation.wither_storm.tentacles.lower_5.damage": {
-      "initial_state": "healthy",
-      "states": {
-        "healthy": {
-          "transitions": [
-            {
-              "damage_state1": "query.health<950"
-            }
-          ]
-        },
-        "damage_state1": {
-          "transitions": [
-            {
-              "damage_state2": "query.health<900"
+              "t_lower_5_damage_state7": "v.g_4_damage >= 7.0 && v.g_4_damage < 8.0"
             },
             {
-              "healthy": "query.health>950"
-            }
-          ]
-        },
-        "damage_state2": {
-          "transitions": [
-            {
-              "damage_state3": "query.health<850"
-            },
-            {
-              "damage_state1": "query.health>900"
-            }
-          ]
-        },
-        "damage_state3": {
-          "transitions": [
-            {
-              "damage_state4": "query.health<800"
-            },
-            {
-              "damage_state2": "query.health>850"
-            }
-          ]
-        },
-        "damage_state4": {
-          "transitions": [
-            {
-              "damage_state5": "query.health<600"
-            },
-            {
-              "damage_state4": "query.health>800"
-            }
-          ]
-        },
-        "damage_state5": {
-          "animations": [
-            "t_lower_5_damage_state5"
-          ],
-          "transitions": [
-            {
-              "damage_state6": "query.health<500"
-            },
-            {
-              "damage_state4": "query.health>600"
-            }
-          ]
-        },
-        "damage_state6": {
-          "animations": [
-            "t_lower_5_damage_state6"
-          ],
-          "transitions": [
-            {
-              "damage_state7": "query.health<300"
-            },
-            {
-              "damage_state5": "query.health>500"
-            }
-          ]
-        },
-        "damage_state7": {
-          "animations": [
-            "t_lower_5_damage_state7"
-          ],
-          "transitions": [
-            {
-              "damage_state8": "query.health<200"
-            },
-            {
-              "damage_state6": "query.health>300"
-            }
-          ]
-        },
-        "damage_state8": {
-          "animations": [
-            "t_lower_5_damage_state8"
-          ],
-          "transitions": [
-            {
-              "damage_state7": "query.health>200"
+              "t_lower_5_damage_state8": "v.g_4_damage >= 8.0"
             }
           ]
         }
@@ -552,11 +463,7 @@
             {
               "t_lower_5_devour_c": "(q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'))"
             },
-            "t_lower_5_layout_c",
-            "t_lower_5_damage_c",
-            {
-              "t_lower_5_phase_procedural_idle": "((q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0)))) && v.t_lower_5!=1 && v.t_lower_5!=2"
-            }
+            "t_lower_5_damage_c"
           ]
         }
       }

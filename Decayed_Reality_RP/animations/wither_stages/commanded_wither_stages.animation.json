@@ -5587,7 +5587,7 @@
 				"head3_corrupted_eye3": {
 					"scale": 0
 				},
-				"tentacle_1": {
+				"Tentacle_1": {
 					"position": [-2, 25, 0],
 					"scale": 1.3
 				},
@@ -5647,7 +5647,7 @@
 				"growths": {
 					"rotation": [0, 0, 0.52]
 				},
-				"tentacle_2": {
+				"Tentacle_2": {
 					"position": [4, 25, -3],
 					"scale": 1.3
 				},
@@ -5690,14 +5690,14 @@
 						}
 					}
 				},
-				"tentacle_3": {
+				"Tentacle_3": {
 					"position": [0, 21, 0],
 					"scale": 1.3
 				},
 				"lilbone": {
 					"scale": 0
 				},
-				"tentacle_4": {
+				"Tentacle_4": {
 					"position": [0, 21, 0]
 				},
 				"Part44": {
@@ -5706,7 +5706,7 @@
 				"Part18": {
 					"position": [3, 0, 0]
 				},
-				"tentacle_5": {
+				"Tentacle_5": {
 					"position": [0, -7, 0],
 					"scale": 1.3
 				},

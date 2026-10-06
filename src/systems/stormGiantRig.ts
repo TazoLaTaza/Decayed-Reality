@@ -10,13 +10,16 @@ import type { GiantPose } from "./stormGiantFrame.js";
 import { STORM_GIANT_RIGS } from "./stormGiantRigData.js";
 type XYZ=[number,number,number];
 type Clip={animation_length:number;bones:Record<string,{rotation?:Parameters<typeof sampleStormTrack>[0];position?:Parameters<typeof sampleStormTrack>[0];scale?:Parameters<typeof sampleStormTrack>[0]}>};
-export type GiantRig={id:string;channel:string;slot:number;side:boolean;joints:string[];controls:{name:string;yaw:number;pitch:number;bend:XYZ}[];bones:SkeletonBone[];tip:XYZ;tipBone:string;radius:number;radii:number[];idle:Clip;idle55:Clip;damage:Record<number,Clip>;visibleVariants:number[]};
-export type GiantPlayback={time:number;weight:number;extra:number;growth?:XYZ;damage?:number};
+export type GiantRig={id:string;channel:string;slot:number;side:boolean;joints:string[];controls:{name:string;yaw:number;pitch:number;bend:XYZ}[];bones:SkeletonBone[];tip:XYZ;tipBone:string;radius:number;radii:number[];idle:Clip;idle55:Clip;damage:Record<number,Clip>;grab?:Clip;smack?:Clip;visibleVariants:number[]};
+export type GiantPlayback={time:number;weight:number;extra:number;growth?:XYZ;damage?:number;grab?:number;extension?:number;smackTime?:number;smackWeight?:number};
 const maps=STORM_GIANT_RIGS.map(r=>({bones:new Map(r.bones.map(b=>[b.name,b])),controls:new Map(r.controls.map(c=>[c.name,c]))}));
 export const giantBoneTransform=(owner:number,name:string,pose:GiantPose,play:GiantPlayback):SkeletonTransform=>{
- const rig=STORM_GIANT_RIGS[owner],control=maps[owner].controls.get(name),rotation:XYZ=[0,0,0],position:XYZ=[0,0,0],scale:XYZ=[1,1,1];
- if(play.weight<1)for(const [clip,mix]of [[rig.idle,1-play.extra],[rig.idle55,play.extra]] as const){if(mix===0)continue;const b=clip.bones[name],time=play.time%clip.animation_length;for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(b?.[key],time,[base,base,base]);for(let axis=0;axis<3;axis++)out[axis]+=(values[axis]-base)*mix*(1-play.weight);}}
- if(control){for(let axis=0;axis<3;axis++)rotation[axis]+=pose.bend*control.bend[axis]*play.weight;rotation[1]+=pose.yaw*control.yaw*play.weight;rotation[2]+=pose.pitch*control.pitch*play.weight;}
+ const rig=STORM_GIANT_RIGS[owner],control=maps[owner].controls.get(name),grabWeight=play.grab??0,grab=rig.grab?.bones[name],distalGrab=!!grab&&rig.joints.indexOf(name)>=rig.joints.length-4,rotation:XYZ=[0,0,0],position:XYZ=[0,0,0],scale:XYZ=[1,1,1];
+ if(play.weight<1)for(const [clip,mix]of [[rig.idle,1-play.extra],[rig.idle55,play.extra]] as const){if(mix===0)continue;const b=clip.bones[name],time=play.time%clip.animation_length;for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(b?.[key],time,[base,base,base]);for(let axis=0;axis<3;axis++)out[axis]+=(values[axis]-base)*mix*(1-play.weight)*(1-grabWeight);}}
+ if(control){const weight=play.weight*(distalGrab?1-grabWeight:1);for(let axis=0;axis<3;axis++)rotation[axis]+=pose.bend*control.bend[axis]*weight;rotation[1]+=pose.yaw*control.yaw*weight;rotation[2]+=pose.pitch*control.pitch*weight;}
+ if(distalGrab&&grabWeight>0){const values=sampleStormTrack(grab!.rotation,0,[0,0,0]);for(let axis=0;axis<3;axis++)rotation[axis]+=values[axis]*grabWeight;}
+ if(name===rig.joints[0]&&!rig.side)scale[0]*=play.extension??1;
+ if(rig.side&&rig.smack&&(play.smackWeight??0)>0){const bone=rig.smack.bones[name];for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(bone?.[key],play.smackTime??0,[base,base,base]);for(let axis=0;axis<3;axis++)out[axis]+=(values[axis]-base)*(play.smackWeight??0);}}
  const damaged=rig.damage[play.damage??0]?.bones[name];if(damaged)for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(damaged?.[key],0,[base,base,base]);for(let axis=0;axis<3;axis++)if(key==="scale")out[axis]*=values[axis];else out[axis]+=values[axis];}
  if(name==="wither_storm")return{rotation:[0,0,0],position:[20,-408,33],scale:[1.3,1.3,1.3]};
  if(name==="skM0_witherstormStageC_tentaclesLower")position[1]-=50;
