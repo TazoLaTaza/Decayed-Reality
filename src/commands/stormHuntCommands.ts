@@ -79,7 +79,7 @@ export default commandGroup({
       run(ctx) {
         const snap = currentStorm(ctx);
         if (!snap) return fail("§cNo valid storm found.");
-        const choice = String(ctx.args.choice ?? "nearest").trim().toLowerCase();
+        const choice = String(ctx.args.choice ?? ctx.args.value ?? "nearest").trim().toLowerCase();
         if (!TARGET_CHOICES.includes(choice)) return fail("§cTarget must be nearest, random, or player.");
         if (choice === "nearest") {
           setForcedPlayer(null);
@@ -162,7 +162,7 @@ export default commandGroup({
     mode: {
       description: "Set hunt mode",
       run(ctx) {
-        const choice = String(ctx.args.choice ?? "").trim().toLowerCase();
+        const choice = String(ctx.args.choice ?? ctx.args.value ?? "").trim().toLowerCase();
         if (!MODE_CHOICES.includes(choice)) return fail("§cMode must be aggressive, defensive, or siege.");
         setStormHuntSetting("mode", choice);
         forceStormHuntAcquire();
@@ -199,8 +199,8 @@ export default commandGroup({
     set: {
       description: "Set a hunt tuning value",
       run(ctx) {
-        const key = String(ctx.args.key ?? "").trim();
-        const value = String(ctx.args.value ?? "").trim();
+        const key = String(ctx.args.key ?? ctx.rawArgs[0] ?? "").trim();
+        const value = String(ctx.args.key!==undefined?ctx.args.value??"":ctx.rawArgs[1]??"").trim();
         if (!key) return fail("§cUsage: /decayed:stormhunt set <key> <value>");
         if (!setStormHuntSetting(key, value)) return fail(`§cUnknown hunt setting: ${key}`);
         forceStormHuntAcquire();

@@ -1,5 +1,5 @@
 {
-	"format_version": "1.16.0",
+	"format_version": "1.21.40",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "decayed:storm_explosion_mini",
@@ -18,10 +18,28 @@
 					"max_resistance": 4,
 					"destroy_affected_by_griefing": true
 				}
+			},
+			"decayed:tentacle_reward": {
+				"minecraft:explode": {
+					"fuse_length": 0.01,
+					"fuse_lit": true,
+					"power": 3,
+					"causes_fire": false,
+					"max_resistance": 4,
+					"destroy_affected_by_griefing": true,
+					"breaks_blocks": false,
+					"damage_scaling": 0,
+					"knockback_scaling": 0
+				}
 			}
 		},
 		"components": {
-			"minecraft:type_family": {"family": ["wither_storm", "storm_effect"]},
+			"minecraft:type_family": {
+				"family": [
+					"wither_storm",
+					"storm_effect"
+				]
+			},
 			"minecraft:collision_box": {
 				"width": 0.15,
 				"height": 0.15
@@ -50,6 +68,20 @@
 				"queue_command": {
 					"command": [
 						"particle decayed:storm_explosion"
+					]
+				}
+			},
+			"decayed:tentacle_reward": {
+				"play_sound": {"sound": "death"},
+				"queue_command": {"command": ["particle decayed:storm_explosion"]},
+				"remove": {
+					"component_groups": [
+						"minecraft:exploding"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"decayed:tentacle_reward"
 					]
 				}
 			}

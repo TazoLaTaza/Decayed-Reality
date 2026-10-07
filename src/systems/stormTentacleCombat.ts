@@ -1,15 +1,17 @@
 import { system, world } from "@minecraft/server";
 import { scheduleNextTick } from "../core/Scheduler.js";
-import type { Block, Entity, Vector3 } from "@minecraft/server";
+import type { Entity, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
-import { canStormDestroy } from "./stormBlockRules.js";
+
 import { stormInternalTargetReason } from "./stormTargetEligibility.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { StormTentaclePose } from "./stormTentaclePose.js";
 import { closestTentacleDistalContact, tentacleDistance } from "./proceduralTentacleMath.js";
 import { STORM_TENTACLE_COMBAT } from "./stormTentacleCombatConfig.js";
+import { safeStormAttackBlock,queueStormTerrainExplosion,queueStormRewardExplosions } from "./stormTerrainExplosions.js";
+export { safeStormAttackBlock } from "./stormTerrainExplosions.js";
 export { STORM_TENTACLE_COMBAT } from "./stormTentacleCombatConfig.js";
-export type StormAttack={id?:string;source?:string;animationStarted?:number;expectedTicks?:number;ended?:number;completion?:string;cancelReason?:string;validSweptFrames?:number;collisionSamples?:number;smackNextEffectTick?:number;smackContacts?:{tick:number;point:Vector3;terrain:boolean}[];kind:"smack"|"slam"|"stab";stage:"preparing"|"extending"|"impact"|"recovery"|"cancelled";started:number;dimension:string;point:Vector3;normal:Vector3;block?:Vector3;blockType?:string;origin:Vector3;rotation:{x:number;y:number};windup:StormTentaclePose;strike:StormTentaclePose;solverError:number;impactValid:boolean;explosionsRequested:number;explosionsSpawned:number;explosionsCompleted:number;growthAwarded:number;failure?:string;executionMs:number;committed:boolean;penetration?:number;contactTick?:number;physicalContacts?:number;destroyedBlocks?:number;explosionSpawnAttempts?:number;explosionsSpawnedTotal?:number;explosionsRemovedEarly?:number;cancelledBeforeImpact?:number;cancelledAfterImpact?:number;effectsPending?:number;effectsFailure?:string;solvePoint?:Vector3;solveOrigin?:Vector3;solveRotation?:{x:number;y:number};};
+export type StormAttack={terrainExplosionContacts?:Vector3[];terrainExplosionNextTick?:number;terrainExplosionsRequested?:number;terrainExplosionsSpawned?:number;terrainExplosionsCompleted?:number;sweptTrajectoryLength?:number;tipPosition?:Vector3;terrainContactCount?:number;terrainContactPosition?:Vector3;id?:string;source?:string;animationStarted?:number;expectedTicks?:number;ended?:number;completion?:string;cancelReason?:string;validSweptFrames?:number;collisionSamples?:number;smackNextEffectTick?:number;smackContacts?:{tick:number;point:Vector3;terrain:boolean}[];kind:"smack"|"slam"|"stab";stage:"preparing"|"extending"|"impact"|"recovery"|"cancelled";started:number;dimension:string;point:Vector3;normal:Vector3;block?:Vector3;blockType?:string;origin:Vector3;rotation:{x:number;y:number};windup:StormTentaclePose;strike:StormTentaclePose;solverError:number;impactValid:boolean;explosionsRequested:number;explosionsSpawned:number;explosionsCompleted:number;growthAwarded:number;failure?:string;executionMs:number;costs?:Record<string,number>;totalExecutionMs?:number;poseWeight?:number;terrainCollisions?:number;entityCollisions?:number;ignoredWindupSamples?:number;ignoredShaftSamples?:number;rejections?:Record<string,number>;committed:boolean;penetration?:number;contactTick?:number;physicalContacts?:number;destroyedBlocks?:number;explosionSpawnAttempts?:number;explosionsSpawnedTotal?:number;explosionsRemovedEarly?:number;cancelledBeforeImpact?:number;cancelledAfterImpact?:number;effectsPending?:number;effectsFailure?:string;solvePoint?:Vector3;solveOrigin?:Vector3;solveRotation?:{x:number;y:number};};
 export type StormAttackSurface={point:Vector3;normal:Vector3;block:Vector3;distance:number};
 const surfaceDirections=[{x:0,y:-1,z:0},{x:0,y:1,z:0},{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1},...[-1,1].flatMap(x=>[-1,1].map(z=>({x:x/Math.SQRT2,y:0,z:z/Math.SQRT2})))];
 export const findStormAttackSurface=(storm:Entity,points:Vector3[],options?:{range:number;segmentStart:number;origins?:Vector3[];root?:Vector3;reach?:number;paths?:[Vector3,Vector3][]})=>{
@@ -26,10 +28,6 @@ export const findStormAttackSurface=(storm:Entity,points:Vector3[],options?:{ran
  return{surface:best,stabSurface,rays};
 };
 export const stormSurfaceNormal=(face:string|undefined):Vector3|undefined=>({Up:{x:0,y:1,z:0},Down:{x:0,y:-1,z:0},North:{x:0,y:0,z:-1},South:{x:0,y:0,z:1},East:{x:1,y:0,z:0},West:{x:-1,y:0,z:0}} as Record<string,Vector3>)[face??""];
-export const safeStormAttackBlock=(block:Block|undefined)=>{
- if(!block||block.isValid===false||block.isAir||block.typeId==="minecraft:air"||block.isLiquid||!canStormDestroy(block)||block.typeId==="minecraft:bedrock")return false;
- return !/chest|barrel|shulker|furnace|hopper|dispenser|dropper|sign|spawner|command_block|structure_block/.test(block.typeId)&&!block.getComponent?.("minecraft:inventory");
-};
 export const stormExplosionPositions=(point:Vector3,normal:Vector3,separation=STORM_TENTACLE_COMBAT.explosionSeparation,offset=.15)=>{
  const size=Math.hypot(normal.x,normal.y,normal.z);if(!Number.isFinite(size)||size<.999||size>1.001)throw Error("Invalid surface normal");if(!Number.isFinite(separation)||separation<=0)throw Error("Invalid explosion separation");
  const tangent=Math.abs(normal.y)>.8?{x:1,y:0,z:0}:{x:normal.z,y:0,z:-normal.x},length=Math.hypot(tangent.x,tangent.y,tangent.z);
@@ -38,18 +36,22 @@ export const stormExplosionPositions=(point:Vector3,normal:Vector3,separation=ST
 const impacts=new Map<string,{attack:StormAttack;until:number;allowed:()=>boolean;award:()=>number;protectedTarget:(entity:Entity)=>boolean;settled:boolean}>();
 export const spawnStormAttackExplosions=(storm:Entity,attack:StormAttack,allowed:()=>boolean,award:()=>number,protectedTarget:(entity:Entity)=>boolean,options?:{settled:boolean;separation:number;offset:number;repeat?:boolean})=>{
  if(attack.committed&&!options?.repeat||!attack.impactValid||!allowed()||Config.get<boolean>("tentacles.contact.enabled",true)===false)return false;
- const points=attack.kind==="stab"?stormExplosionPositions(attack.point,attack.normal,options?.separation,options?.offset):[{...attack.point}],spawned:Entity[]=[];const previousSpawned=attack.explosionsSpawned;attack.explosionsRequested=(options?.repeat?attack.explosionsRequested:0)+points.length;
+ if(attack.kind!=="stab"){
+  const accepted=!options?.repeat&&!!attack.terrainExplosionContacts?.length||queueStormTerrainExplosion(storm.id,storm.dimension,attack,attack.point);if(!accepted)return false;
+  attack.explosionsRequested++;attack.committed=true;return true;
+ }
+ const points=stormExplosionPositions(attack.point,attack.normal,options?.separation,options?.offset);attack.explosionsRequested=points.length;
  try{
   for(const p of points)if(!Number.isFinite(p.x+p.y+p.z)||p.y<storm.dimension.heightRange.min||p.y>=storm.dimension.heightRange.max||!storm.dimension.isChunkLoaded(p))throw Error("Unloaded explosion position");
   for(const [id,impact]of impacts)if(impact.until<system.currentTick)impacts.delete(id);
   if(impacts.size+points.length>128)throw Error("Explosion tracking budget exhausted");
-  attack.failure=undefined;for(const p of points){attack.explosionSpawnAttempts=(attack.explosionSpawnAttempts??0)+1;const entity=storm.dimension.spawnEntity("decayed:storm_explosion_mini",p);spawned.push(entity);attack.explosionsSpawned++;attack.explosionsSpawnedTotal=(attack.explosionsSpawnedTotal??0)+1;impacts.set(entity.id,{attack,until:system.currentTick+100,allowed,award,protectedTarget,settled:options?.settled??false});}
-  attack.committed=true;return true;
- }catch(error){attack.failure=String(error);for(const entity of spawned){attack.explosionsRemovedEarly=(attack.explosionsRemovedEarly??0)+1;impacts.delete(entity.id);try{if(entity.isValid)entity.remove();}catch{}}attack.explosionsSpawned=previousSpawned;reportCaughtError("stormTentacleCombat","impact explosions",error,{cooldownTicks:100});return false;}
+  attack.failure=undefined;if(!queueStormRewardExplosions(storm.id,storm.dimension,attack,points,entity=>{if(impacts.size>=128)throw Error("Explosion tracking budget exhausted");impacts.set(entity.id,{attack,until:system.currentTick+100,allowed,award,protectedTarget,settled:options?.settled??false});}))throw Error("Mini explosion queue unavailable");
+  attack.committed=true;queueStormTerrainExplosion(storm.id,storm.dimension,attack,attack.point);return true;
+ }catch(error){attack.failure=String(error);reportCaughtError("stormTentacleCombat","impact explosions",error,{cooldownTicks:100});return false;}
 };
 world.beforeEvents.explosion.subscribe(event=>{
  const impact=event.source&&impacts.get(event.source.id);if(!impact)return;
- try{if(!impact.settled&&!impact.allowed()){event.cancel=true;impact.attack.failure="cancelled before explosion";return;}event.setImpactedBlocks(event.getImpactedBlocks().slice(0,256).filter(safeStormAttackBlock));}catch(error){event.cancel=true;impact.attack.failure="explosion safety check failed";reportCaughtError("stormTentacleCombat","filter explosion",error,{cooldownTicks:100});}
+ try{if(!impact.settled&&!impact.allowed()){event.cancel=true;impact.attack.failure="cancelled before explosion";return;}event.setImpactedBlocks([]);}catch(error){event.cancel=true;impact.attack.failure="explosion safety check failed";reportCaughtError("stormTentacleCombat","filter explosion",error,{cooldownTicks:100});}
 });
 world.afterEvents.explosion?.subscribe(event=>{
  const id=event.source?.id,impact=id?impacts.get(id):undefined;if(!impact)return;impacts.delete(id!);impact.attack.explosionsCompleted++;

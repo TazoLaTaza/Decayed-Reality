@@ -28,7 +28,7 @@ export default commandGroup({
     alertness: {
       description: "Set global StormAI alertness",
       run(ctx) {
-        const n = Number(ctx.args.amount);
+        const n = Number(ctx.args.amount??ctx.args.mode);
         if (!Number.isFinite(n)) return fail("§cAlertness requires a number.");
         StormAI.alertness = Math.max(0, Math.min(4, n));
         return ok(`§aStormAI alertness set to ${StormAI.alertness.toFixed(2)}.`);

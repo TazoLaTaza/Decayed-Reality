@@ -5,17 +5,17 @@ import { world, system, BlockPermutation, ItemStack } from '@minecraft/server';
 import type { Block, Dimension, Vector3 } from '@minecraft/server';
 import { fallingBlocks } from './fallingBlocksList.js';
 import { checkBlocksToFall, forceBlocksToFall, dropFallingEntity, blockList } from './fallingBlock_function.js';
-/*
- * There is no need to change anything here
- * the changes are only in the >>> fallingBlocksList.js <<< file
-*/
+import { FALLING_EXPLOSION_STATS } from './explosionDiagnostics.js';
+export { FALLING_EXPLOSION_STATS } from './explosionDiagnostics.js';
 const fallingByIdentifier=new Map(fallingBlocks.map(entry=>[String(entry.identifier),entry] as const));
 const AROUND_OFFSETS:readonly Vector3[]=[{x:0,y:1,z:0},{x:0,y:0,z:-1},{x:0,y:0,z:1},{x:1,y:0,z:0},{x:-1,y:0,z:0}];
 const EXPLOSION_QUEUE_LIMIT=4096;
-type PendingExplosionBlock={dimension:Dimension;location:Vector3;key:string};
+type PendingExplosionBlock={dimension:Dimension;location:Vector3;key:string;storm:boolean};
 const pendingExplosionBlocks:PendingExplosionBlock[]=[];
 const pendingExplosionKeys=new Set<string>();
-let explosionQueueCursor=0,droppedExplosionBlocks=0,lastDropWarningTick=-200;
+const recentStormKeys=new Map<string,number>();
+let explosionQueueCursor=0,lastDropWarningTick=-200,stormIntakeTick=-1,stormIntake=0;
+const fallingBudget=()=>{const pressure=getSchedulerHealth().pressure;return pressure>=2?1:pressure===1?4:8;};
 
 const definitionFor=(block:Block|undefined)=>block?fallingByIdentifier.get(block.typeId):undefined;
 const checkFallingBlock=(block:Block|undefined):void=>{
@@ -24,32 +24,40 @@ const checkFallingBlock=(block:Block|undefined):void=>{
     checkBlocksToFall(block,String(definition.identifier),String(definition.entity));
 };
 const blockKey=(dimension:Dimension,location:Vector3):string=>`${dimension.id}:${Math.floor(location.x)},${Math.floor(location.y)},${Math.floor(location.z)}`;
-const enqueueExplosionBlock=(block:Block):void=>{
+const enqueueExplosionBlock=(block:Block,storm:boolean):boolean=>{
     try{
         const dimension=block.dimension,location={x:Math.floor(block.x),y:Math.floor(block.y),z:Math.floor(block.z)},key=blockKey(dimension,location);
-        if(pendingExplosionKeys.has(key))return;
-        if(pendingExplosionBlocks.length-explosionQueueCursor>=EXPLOSION_QUEUE_LIMIT){
-            droppedExplosionBlocks++;
-            if(system.currentTick-lastDropWarningTick>=100){lastDropWarningTick=system.currentTick;logDiagnostic("FallingBlocks","warn","explosion queue saturated",{pending:EXPLOSION_QUEUE_LIMIT,dropped:droppedExplosionBlocks})}
-            return;
+        if(pendingExplosionKeys.has(key)||storm&&(recentStormKeys.get(key)??-1)>=system.currentTick){FALLING_EXPLOSION_STATS.duplicates++;return false;}
+        if(storm&&(stormIntake>=fallingBudget()||FALLING_EXPLOSION_STATS.stormPending>=256)||pendingExplosionBlocks.length-explosionQueueCursor>=EXPLOSION_QUEUE_LIMIT){
+            FALLING_EXPLOSION_STATS.dropped++;if(storm)FALLING_EXPLOSION_STATS.stormDropped++;
+            if(system.currentTick-lastDropWarningTick>=100){lastDropWarningTick=system.currentTick;logDiagnostic("FallingBlocks","warn","explosion work limited",FALLING_EXPLOSION_STATS)}
+            return false;
         }
-        pendingExplosionKeys.add(key);pendingExplosionBlocks.push({dimension,location,key});
+        pendingExplosionKeys.add(key);pendingExplosionBlocks.push({dimension,location,key,storm});
+        FALLING_EXPLOSION_STATS.added++;FALLING_EXPLOSION_STATS.pending=pendingExplosionBlocks.length-explosionQueueCursor;FALLING_EXPLOSION_STATS.peak=Math.max(FALLING_EXPLOSION_STATS.peak,FALLING_EXPLOSION_STATS.pending);
+        if(storm){stormIntake++;FALLING_EXPLOSION_STATS.stormAdded++;FALLING_EXPLOSION_STATS.stormPending++;FALLING_EXPLOSION_STATS.stormPeak=Math.max(FALLING_EXPLOSION_STATS.stormPeak,FALLING_EXPLOSION_STATS.stormPending);recentStormKeys.set(key,system.currentTick+20);}
+        return true;
     }catch(error){reportCaughtError("falling_block/startFalling","snapshot impacted explosion block",error,{cooldownTicks:100})}
+    return false;
 };
 const processAround=(dimension:Dimension,location:Vector3):void=>{
     for(const offset of AROUND_OFFSETS)try{checkFallingBlock(dimension.getBlock({x:location.x+offset.x,y:location.y+offset.y,z:location.z+offset.z}))}catch(error){reportCaughtError("falling_block/startFalling","process queued explosion neighbor",error,{cooldownTicks:100})}
 };
 const processExplosionQueue=():void=>{
-    const pressure=getSchedulerHealth().pressure,budget=pressure>=2?1:pressure===1?2:3;
+    const at=Date.now(),budget=fallingBudget();
+    for(const[key,until]of recentStormKeys)if(until<system.currentTick)recentStormKeys.delete(key);
     for(let processed=0;processed<budget&&explosionQueueCursor<pendingExplosionBlocks.length;processed++){
-        const pending=pendingExplosionBlocks[explosionQueueCursor++];pendingExplosionKeys.delete(pending.key);processAround(pending.dimension,pending.location);
+        const pending=pendingExplosionBlocks[explosionQueueCursor++];pendingExplosionKeys.delete(pending.key);
+        if(pending.storm){FALLING_EXPLOSION_STATS.stormPending--;FALLING_EXPLOSION_STATS.stormProcessed++;}
+        FALLING_EXPLOSION_STATS.processed++;
+        try{checkFallingBlock(pending.dimension.getBlock(pending.location))}catch(error){reportCaughtError("falling_block/startFalling","process queued falling block",error,{cooldownTicks:100})}
     }
     if(explosionQueueCursor>=pendingExplosionBlocks.length){pendingExplosionBlocks.length=0;explosionQueueCursor=0}
     else if(explosionQueueCursor>=512&&explosionQueueCursor*2>=pendingExplosionBlocks.length){pendingExplosionBlocks.splice(0,explosionQueueCursor);explosionQueueCursor=0}
+    FALLING_EXPLOSION_STATS.pending=pendingExplosionBlocks.length-explosionQueueCursor;FALLING_EXPLOSION_STATS.workerMs=Date.now()-at;FALLING_EXPLOSION_STATS.peakWorkerMs=Math.max(FALLING_EXPLOSION_STATS.peakWorkerMs,FALLING_EXPLOSION_STATS.workerMs);
 };
 
-// A single bounded worker replaces one scheduled callback per impacted block and
-// falling-block definition. Large Storm explosions now spread their work over time.
+// Queue surviving registered neighbors; recheck support when the worker drains.
 scheduleInterval("falling_block/explosion-queue","gameplay",processExplosionQueue,1,68);
 
 system.beforeEvents.startup.subscribe(initEvent => {
@@ -90,7 +98,27 @@ world.afterEvents.playerBreakBlock.subscribe(({ block }) => {
     try{checkFallingBlock(block.above());checkFallingBlock(block.above(2))}catch(error){reportCaughtError("falling_block/startFalling","check blocks above player break",error)}
 });
 world.afterEvents.explosion.subscribe((data) => {
-    try{for(const block of data.getImpactedBlocks())enqueueExplosionBlock(block)}catch(error){reportCaughtError("falling_block/startFalling","queue explosion blocks",error,{level:"error",cooldownTicks:40})}
+    const at=Date.now();
+    try{
+        const blocks=data.getImpactedBlocks(),storm=data.source?.typeId==="decayed:storm_explosion",scanLimit=storm?64:256,limit=storm?8:128;
+        if(stormIntakeTick!==system.currentTick){stormIntakeTick=system.currentTick;stormIntake=0;}
+        FALLING_EXPLOSION_STATS.affected+=blocks.length;const scannedBefore=FALLING_EXPLOSION_STATS.scanned;
+        let added=0;
+        for(let i=0,count=Math.min(blocks.length,scanLimit);i<count&&added<limit;i++){
+            if(storm&&stormIntake>=fallingBudget())break;
+            const block=blocks[Math.floor(i*blocks.length/count)];FALLING_EXPLOSION_STATS.scanned++;
+            for(const offset of AROUND_OFFSETS){
+                let candidate:Block|undefined;
+                try{candidate=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("falling_block/startFalling","read explosion neighbor",error,{cooldownTicks:100});continue;}
+                if(!definitionFor(candidate))continue;
+                FALLING_EXPLOSION_STATS.relevant++;if(enqueueExplosionBlock(candidate!,storm))added++;
+                if(added>=limit||storm&&stormIntake>=fallingBudget())break;
+            }
+        }
+        FALLING_EXPLOSION_STATS.sampledOut+=blocks.length-(FALLING_EXPLOSION_STATS.scanned-scannedBefore);
+        if(storm&&stormIntake>=fallingBudget())FALLING_EXPLOSION_STATS.stormLimitedEvents++;
+    }catch(error){reportCaughtError("falling_block/startFalling","queue explosion blocks",error,{level:"error",cooldownTicks:40})}
+    FALLING_EXPLOSION_STATS.scanMs=Date.now()-at;FALLING_EXPLOSION_STATS.peakScanMs=Math.max(FALLING_EXPLOSION_STATS.peakScanMs,FALLING_EXPLOSION_STATS.scanMs);
 });
 world.afterEvents.pistonActivate.subscribe(({ piston, block }) => {
     const locations = piston.getAttachedBlocksLocations().map(loc=>({x:loc.x,y:loc.y,z:loc.z}));

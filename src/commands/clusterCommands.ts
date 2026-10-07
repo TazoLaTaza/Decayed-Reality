@@ -1,5 +1,5 @@
 import { reportCaughtError } from "../core/diagnostics.js";
-import { ADMIN, commandGroup, floatParam } from "./common.js";
+import { ADMIN, commandGroup, intParam } from "./common.js";
 import { fail, getClusters, ok, removeEntity, sourcePlayer } from "../systems/commandHelpers.js";
 
 export default commandGroup({
@@ -7,7 +7,7 @@ export default commandGroup({
   description: "Wither Storm cluster controls",
   permissionLevel: ADMIN,
   parameters: [
-    floatParam("count", true),
+    intParam("count", true),
   ],
   commands: {
     spawn: {

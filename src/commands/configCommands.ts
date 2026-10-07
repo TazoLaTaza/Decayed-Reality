@@ -28,7 +28,7 @@ export default commandGroup({
   description: "Inspect and edit Config values",
   permissionLevel: ADMIN,
   parameters: [
-    stringParam("path"),
+    stringParam("path", true),
     stringParam("value", true),
   ],
   commands: {

@@ -3,6 +3,7 @@ import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } fr
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system, CustomCommandParamType } from "@minecraft/server";
 import { ANY, NS } from "./common.js";
+import { nativeVariants } from "./nativeSchemas.js";
 import { fail, ok, reply, sourcePlayer } from "../systems/commandHelpers.js";
 import corruptionCommands from "./corruptionCommands.js";
 import stormCommands from "./stormCommands.js";
@@ -26,7 +27,10 @@ const GROUPS = [
 
 const GROUP_LOOKUP = new Map();
 const ENUM_VALUES = new Map();
-const NORMALIZED_GROUPS = GROUPS.map(normalizeGroup).filter(Boolean);
+const NORMALIZED_GROUPS = GROUPS.flatMap(def=>{
+ const group=normalizeGroup(def);if(!group)return[];const variants=nativeVariants(group);
+ return[{...group,parameters:variants.length?group.parameters.map(p=>p.type===CustomCommandParamType.Enum?{...p,name:p.argName??p.name,type:CustomCommandParamType.String}:p):group.parameters},...variants.map(v=>({...group,name:group.name+"_"+v.suffix,group:group.group+"_"+v.suffix,defaultAction:"",nativeParent:group.group,fixedAction:v.actions?undefined:v.action,category:v.category,parameters:v.parameters,commands:Object.fromEntries((v.actions??[v.action]).map(action=>[action,group.commands[action]]))}))];
+});
 const TRACE_COMMAND_ARGS = false;
 const names=new Set<string>();
 for(const group of NORMALIZED_GROUPS){if(names.has(group.name))throw new Error("Duplicate custom command: "+group.name);names.add(group.name)}
@@ -103,6 +107,7 @@ function addEnum(name, values) {
   const key = String(name ?? "").trim();
   if (!key) return;
   let set = ENUM_VALUES.get(key);
+  if(set&&JSON.stringify([...set].sort())!==JSON.stringify([...new Set((values??[]).map(String))].sort()))throw new Error("Conflicting command enum: "+key);
   if (!set) {
     set = new Set();
     ENUM_VALUES.set(key, set);
@@ -114,9 +119,9 @@ function addEnum(name, values) {
 }
 
 function collectEnums() {
-  addEnum("decayed:command_group", NORMALIZED_GROUPS.map((g) => g.group));
+  addEnum("decayed:command_group", NORMALIZED_GROUPS.filter(g=>!g.nativeParent).map((g) => g.group));
   for (const group of NORMALIZED_GROUPS) {
-    addEnum(`decayed:${group.group}_action`, Object.keys(group.commands));
+    if(!group.fixedAction)addEnum(`decayed:${group.group}_action`, Object.keys(group.commands));
     for (const param of group.parameters) {
       if (param.type !== CustomCommandParamType.Enum || !Array.isArray(param.values) || !param.values.length) continue;
       addEnum(param.enumName ?? param.name, param.values);
@@ -180,12 +185,13 @@ function traceCommandArgs(group, actionName, rawArgs, args, ctxArgs) {
 function groupHelp(group) {
   const lines = [`\u00A76${group.group}\u00A7r - ${group.description}`];
   for (const [actionName, action] of Object.entries(group.commands)) lines.push(`\u00A7e/${NS}:${group.name} ${actionName}\u00A77 - ${action.description ?? "No description"}`);
+  for(const variant of nativeVariants(group))lines.push(`\u00A7e/${NS}:${group.name}_${variant.suffix} ${variant.actions?"<"+variant.actions.join("|")+"> ":""}${variant.parameters.map(p=>p.optional?"["+(p.argName??p.name)+"]":"<"+(p.argName??p.name)+">").join(" ")}\u00A77 - typed ${variant.action}`);
   return lines;
 }
 
 function allHelpLines() {
   const lines = ["\u00A76Decayed Reality commands"];
-  for (const group of NORMALIZED_GROUPS) lines.push(`\u00A7e${group.group}\u00A77 - ${group.description}`);
+  for (const group of NORMALIZED_GROUPS.filter(g=>!g.nativeParent)) lines.push(`\u00A7e${group.group}\u00A77 - ${group.description}`);
   lines.push("\u00A77Use \u00A7e/decayed:stormhelp <group>\u00A77 for details.");
   return lines;
 }
@@ -227,12 +233,13 @@ function registerHelpCommands(registry) {
 function registerGroup(registry, group) {
   const actions = Object.keys(group.commands);
   if (!actions.length) return;
-  GROUP_LOOKUP.set(group.group, group);
+  if(!group.nativeParent)GROUP_LOOKUP.set(group.group, group);
   const actionEnum = `decayed:${group.group}_action`;
   const hasDefaultAction = typeof group.defaultAction === "string" && group.defaultAction.trim();
+  const fixed=!!group.fixedAction;
   const actionParam = { argName: "action", name: actionEnum, type: CustomCommandParamType.Enum, enumName: actionEnum, optional: !!hasDefaultAction };
-  const mandatoryParams = hasDefaultAction ? group.parameters.filter((p) => !p.optional) : [actionParam, ...group.parameters.filter((p) => !p.optional)];
-  const optionalParams = hasDefaultAction ? [actionParam, ...group.parameters.filter((p) => p.optional)] : group.parameters.filter((p) => p.optional);
+  const mandatoryParams = fixed ? group.parameters.filter(p=>!p.optional) : hasDefaultAction ? group.parameters.filter((p) => !p.optional) : [actionParam, ...group.parameters.filter((p) => !p.optional)];
+  const optionalParams = fixed ? group.parameters.filter(p=>p.optional) : hasDefaultAction ? [actionParam, ...group.parameters.filter((p) => p.optional)] : group.parameters.filter((p) => p.optional);
   const customCommand = {
     name: `${NS}:${group.name}`,
     description: group.description,
@@ -246,18 +253,19 @@ function registerGroup(registry, group) {
       const args = normalizeRawArgs(rawArgs);
       deferNextTick("commands/registry","gameplay",() => {
         try {
-          const actionName = String(normalizeArgValue(args[0]) ?? "").trim() || hasDefaultAction || "";
+          const actionName = group.fixedAction || String(normalizeArgValue(args[0]) ?? "").trim() || hasDefaultAction || "";
           const action = group.commands[actionName];
           if (!action) {
             reply(origin, `\u00A7cUnknown ${group.group} action: ${actionName}`);
             return;
           }
-          const ctxArgs = buildArgsMap(group.parameters, args.slice(1));
+          const values=fixed?args:args.slice(1),ctxArgs = buildArgsMap(group.parameters, values);
+          if(group.category&&ctxArgs.owner==="nearest"){ctxArgs.z=ctxArgs.y;ctxArgs.y=ctxArgs.x??"status";ctxArgs.x=group.category;}
           const ctx = {
             origin,
             group,
             action: actionName,
-            rawArgs: args.slice(1),
+            rawArgs: values,
             args: ctxArgs,
             source: sourcePlayer(origin) ?? origin?.sourceEntity ?? null,
             reply: (msg) => reply(origin, msg),

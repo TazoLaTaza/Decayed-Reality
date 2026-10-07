@@ -1,4 +1,5 @@
 import { system } from "@minecraft/server";
+import {getSchedulerDiagnostics,getSchedulerHealth} from "../core/Scheduler.js";
 import { ADMIN, commandGroup, stringParam } from "./common.js";
 import type { CommandContext } from "./common.js";
 import { fail, getStorms, ok, sourcePlayer } from "../systems/commandHelpers.js";
@@ -10,7 +11,7 @@ import { contactForm, getContactTuning, setContactTuning } from "../systems/tent
 import { clearContactDebug, contactDebugReport, toggleContactDebug } from "../systems/tentacleContact.js";
 import { runStormTiltControl } from "../storm_head/orientation.js";
 import { readStormA1, stormA1Eligible } from "../systems/stormTentacle.js";
-import { readStormGiant, stormGiantEligible } from "../systems/stormGiantTentacle.js";
+import { readStormGiant, readStormGiantRuntime, stormGiantEligible } from "../systems/stormGiantTentacle.js";
 import { STORM_GIANT_RIGS } from "../systems/stormGiantRigData.js";
 import { routeGiantTentacleControl, routeGiantTentacleForce } from "../systems/stormTentacleForce.js";
 
@@ -72,7 +73,7 @@ export default commandGroup({
   permissionLevel: ADMIN,
   parameters: [stringParam("owner",true),stringParam("x",true),stringParam("y",true),stringParam("z",true)],
   commands: {
-    tilt: {description:"Tilt status, auto, hold <pitch> <roll>, target_on/off, or <setting> <value>",run:ctx=>{const command=String(ctx.args.owner??"status"),args=[ctx.args.x,ctx.args.y,ctx.args.z].filter(value=>value!==undefined);runStormTiltControl(`${args.length===1&&command!=="hold"?"set ":""}${command}${args.length?" "+args.join(" "):""}`,sourcePlayer(ctx.origin)??undefined,ctx.reply);}},
+    tilt: {description:"Tilt status, auto, hold <pitch> <roll>, target_on/off, or <setting> <value>",run:ctx=>{const command=String(ctx.args.owner??"status"),args=[ctx.args.x,ctx.args.y,ctx.args.z].filter(value=>value!==undefined);const lines:string[]=[];runStormTiltControl(`${args.length===1&&command!=="hold"?"set ":""}${command}${args.length?" "+args.join(" "):""}`,sourcePlayer(ctx.origin)??undefined,message=>lines.push(message));return ok(lines.join("\n"));}},
     tentacle_contact: {description:"Toggle terrain contact particles for the nearest Storm",run:ctx=>contactCommand(ctx)},
     tentacle_offset: {description:"Set one owner's local contact offset",run:ctx=>contactCommand(ctx,"offset")},
     tentacle_scale: {description:"Set one owner's physical contact scale",run:ctx=>contactCommand(ctx,"scale")},
@@ -118,7 +119,7 @@ export default commandGroup({
     performance: {
       description: "Print a small storm performance summary",
       run() {
-        return ok(`§7[StormPerf] storms=${getStorms().length} tick=${system.currentTick}`);
+        return ok("[StormPerf] "+JSON.stringify({tick:system.currentTick,giant:readStormGiantRuntime(),scheduler:getSchedulerHealth(),scheduled:getSchedulerDiagnostics().filter(task=>task.scope.includes("stormGiant")||task.scope.includes("stormTentacleCombat"))}));
       },
     },
   },

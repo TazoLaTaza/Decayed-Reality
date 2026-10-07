@@ -1,4 +1,6 @@
 import { stormA1CombatDisabled } from "./stormTentacleCondition.js";
+import { queueStormContactExplosion,STORM_TERRAIN_EFFECTS } from "./stormTerrainExplosions.js";
+import { FALLING_EXPLOSION_STATS } from "../falling_block/explosionDiagnostics.js";
 import { BlockPermutation, system, world } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -69,6 +71,7 @@ type OwnerReport = {
   samples: number;
   terrainHits: number;
   explosionsSpawned: number;
+  explosionsRequested: number;
   nextDraw: number;
 };
 const debug = new Map<
@@ -108,7 +111,7 @@ export const contactDebugReport = (storm: Entity) => {
     ? [...entry.reports]
         .map(
           ([owner, r]) =>
-            `${owner}: mode=${r.mode} offset=${JSON.stringify(r.offset)} scale=${JSON.stringify(r.scale)} samples=${r.samples} terrainHits=${r.terrainHits} explosionsSpawned=${r.explosionsSpawned}`,
+            `${owner}: mode=${r.mode} offset=${JSON.stringify(r.offset)} scale=${JSON.stringify(r.scale)} samples=${r.samples} terrainHits=${r.terrainHits} explosionsRequested=${r.explosionsRequested} explosionsSpawned=${r.explosionsSpawned}; sharedEffects=${JSON.stringify(STORM_TERRAIN_EFFECTS)}; fallingEffects=${JSON.stringify(FALLING_EXPLOSION_STATS)}`,
         )
         .join("\n")
     : "Contact debug is OFF.";
@@ -317,15 +320,15 @@ export const runTentacleContact = (
     ) {
       recent.set(key,tick+10);recent.set(surface,tick+40);effects++;
       try {
+        if(procedural){const accepted=queueStormContactExplosion(storm.id,storm.dimension,effect);if(accepted&&report)report.explosionsRequested++;return accepted;}
         const entity = storm.dimension.spawnEntity(
-          procedural?"decayed:storm_explosion_mini":"decayed:storm_explosion",
+          "decayed:storm_explosion",
           effect,
         );
         contactExplosions.set(entity.id, tick + 100);
         if (report) report.explosionsSpawned++;
         marker(storm, owner, "decayed_debug:node", effect);
         marker(storm, owner, "decayed_debug:target", effect);
-        if(procedural)return true;
       } catch (error) {
         reportCaughtError(
           "systems/tentacleContact",
@@ -495,6 +498,7 @@ export const runTentacleContact = (
           samples: 0,
           terrainHits: 0,
           explosionsSpawned: 0,
+          explosionsRequested: 0,
           nextDraw: tick,
         };
         entry.reports.set(p.owner, report);

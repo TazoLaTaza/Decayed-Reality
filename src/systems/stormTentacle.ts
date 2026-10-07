@@ -2,6 +2,7 @@ import { registerStormTentacleReservation,stormTentacleClaimed,stormTentacleVict
 import { routeGiantTentacleForce,routeGiantTentacleControl } from "./stormTentacleForce.js";
 import { runStormGiantTentacles } from "./stormGiantTentacle.js";
 import { STORM_TENTACLE_COMBAT, stormSurfaceNormal, safeStormAttackBlock, spawnStormAttackExplosions, findStormAttackSurface } from "./stormTentacleCombat.js";
+import { sampleStormTerrainTrajectory,stormTerrainExplosionDiagnostic } from "./stormTerrainExplosions.js";
 import type { StormAttack, StormAttackSurface } from "./stormTentacleCombat.js";
 import { applyTentacleStrike, TENTACLE_STRIKE } from "./tentacleStrike.js";
 import { awardStormEvolutionPoints } from "../ticking/WitherStormTick_evolution.js";
@@ -119,7 +120,7 @@ export const readStormA1=(id:string,owner=1)=>{const s=states.get(`${id}/${owner
 const effectiveReach=(state:State)=>{const cached=state.reachCache;if(cached?.variant===state.variant&&cached.phase===state.phase&&cached.scale===state.scale)return cached.value;const chain=stormA1Articulation(state.storm.location,state.storm.getRotation(),STORM_POSE_REST,state.variant,state.phase,state.scale,undefined,state.phaseMix,undefined,{stretch:1.2,distalScale:1,time:0,sleep:false},state.owner),value=Math.min(STORM_A1.reach*1.2*state.scale,chain.points.slice(1).reduce((sum,p,i)=>sum+tentacleDistance(p,chain.points[i]),0));state.reachCache={variant:state.variant,phase:state.phase,scale:state.scale,value};return value;};
 export const stormA1Diagnostic=(storm:Entity,owner=1)=>{
  const s=states.get(`${storm.id}/${owner}`),target=s?targetFor(s):undefined,chain=s?.chain??(s?fk(s):stormA1Articulation(storm.location,storm.getRotation(),STORM_POSE_REST,storm.getComponent("minecraft:variant")?.value??1,String(storm.getProperty("decayed:storm_phases")),scaleOf(storm),undefined,undefined,undefined,undefined,owner));
- return{owner,a1Enabled:STORM_A1.enabled,stormEligible:stormA1Eligible(storm)&&stormTentacleVisible(owner,storm.getComponent("minecraft:variant")?.value??0),variant:storm.getComponent("minecraft:variant")?.value,phase:storm.getProperty("decayed:storm_phases"),targetId:target?.id??null,targetDistance:target?tentacleDistance(chain.root,targetPoint(target)):null,effectiveReach:s?effectiveReach(s):Math.min(STORM_A1.reach*scaleOf(storm),chain.points.slice(1).reduce((sum,p,i)=>sum+tentacleDistance(p,chain.points[i]),0)),targetGameMode:target instanceof Player?target.getGameMode():null,gameplayState:s?.mode??"unmanaged",visualState:s?.visual??0,distalContactDistance:target?surfaceContact(chain.points,target).distance:null,gripDistance:target?tentacleDistance(chain.grip,targetPoint(target)):null,poseBlendProgress:s?s.blendProgress:0,currentMode:s?.mode??"unmanaged",closestContactDistance:target?surfaceContact(chain.points,target).distance:null,grabRadius:(STORM_A1.grabRadius+STORM_A1.contactMargin)*scaleOf(storm),fkRoot:chain.root,fkTip:chain.tip,fkGrip:chain.grip,visualBlendProgress:s?s.blendProgress:0,tentacle:`A${owner}`,targetType:target?.typeId??null,targetValid:!!target&&validTarget(target,storm),targetReservation:target?(victims.get(target.id)??mobClaims.get(storm.id)?.get(target.id)??null):null,detectionRange:s?detectionRadius(s):STORM_A1.detectionRadius*scaleOf(storm),insideDetectionRange:!!target&&tentacleDistance(chain.root,targetPoint(target))<=(s?detectionRadius(s):STORM_A1.detectionRadius*scaleOf(storm)),captureRadius:STORM_A1.attachmentRadius*scaleOf(storm),grabbingGeometryDistance:s?.capture?.distance??null,grabContactValid:s?.captureValidated??false,terrainInteraction:s?.mode==="attack"||s?.terrain.blocked===true,lastFailureReason:s?.reason??(!STORM_A1.enabled?"disabled":!stormA1Eligible(storm)?"ineligible phase, form, birth, death or chunk":"awaiting enrollment"),...readStormA1(storm.id,owner)};
+ return{terrainEffects:stormTerrainExplosionDiagnostic(s?.combat),owner,a1Enabled:STORM_A1.enabled,stormEligible:stormA1Eligible(storm)&&stormTentacleVisible(owner,storm.getComponent("minecraft:variant")?.value??0),variant:storm.getComponent("minecraft:variant")?.value,phase:storm.getProperty("decayed:storm_phases"),targetId:target?.id??null,targetDistance:target?tentacleDistance(chain.root,targetPoint(target)):null,effectiveReach:s?effectiveReach(s):Math.min(STORM_A1.reach*scaleOf(storm),chain.points.slice(1).reduce((sum,p,i)=>sum+tentacleDistance(p,chain.points[i]),0)),targetGameMode:target instanceof Player?target.getGameMode():null,gameplayState:s?.mode??"unmanaged",visualState:s?.visual??0,distalContactDistance:target?surfaceContact(chain.points,target).distance:null,gripDistance:target?tentacleDistance(chain.grip,targetPoint(target)):null,poseBlendProgress:s?s.blendProgress:0,currentMode:s?.mode??"unmanaged",closestContactDistance:target?surfaceContact(chain.points,target).distance:null,grabRadius:(STORM_A1.grabRadius+STORM_A1.contactMargin)*scaleOf(storm),fkRoot:chain.root,fkTip:chain.tip,fkGrip:chain.grip,visualBlendProgress:s?s.blendProgress:0,tentacle:`A${owner}`,targetType:target?.typeId??null,targetValid:!!target&&validTarget(target,storm),targetReservation:target?(victims.get(target.id)??mobClaims.get(storm.id)?.get(target.id)??null):null,detectionRange:s?detectionRadius(s):STORM_A1.detectionRadius*scaleOf(storm),insideDetectionRange:!!target&&tentacleDistance(chain.root,targetPoint(target))<=(s?detectionRadius(s):STORM_A1.detectionRadius*scaleOf(storm)),captureRadius:STORM_A1.attachmentRadius*scaleOf(storm),grabbingGeometryDistance:s?.capture?.distance??null,grabContactValid:s?.captureValidated??false,terrainInteraction:s?.mode==="attack"||s?.terrain.blocked===true,lastFailureReason:s?.reason??(!STORM_A1.enabled?"disabled":!stormA1Eligible(storm)?"ineligible phase, form, birth, death or chunk":"awaiting enrollment"),...readStormA1(storm.id,owner)};
 };
 
 export const stormTentacleOverview=(storm?:Entity)=>{
@@ -191,6 +192,14 @@ const applyIntent=(state:State,intent:StormTentaclePose)=>{
 };
 const surfaceContact=(points:Vector3[],target:Entity,start=8)=>{
  return stormA1SurfaceContact(points,target.getAABB(),start);
+};
+const offenseContact=(state:State,points:Vector3[],target:Entity,start:number)=>{
+ let best=surfaceContact(points,target,start);const bounds=target.getAABB();
+ for(let i=Math.max(1,start);i<points.length;i++){
+  const previous=state.previous?{points:[state.previous[i-1],state.previous[i]],bounds}:undefined,contact=stormCaptureContact([points[i-1],points[i]],bounds,1,previous,STORM_TENTACLE_COMBAT.contactRadius*state.scale);
+  if(contact.distance<best.distance)best={...best,point:contact.point,distance:contact.distance};
+ }
+ return best;
 };
 const attack=(state:State,breach:Breach)=>{if(stormA1CombatDisabled(state.storm,state.owner))return;state.breach=breach;state.stretch=breach.stretch;state.solveTick=system.currentTick;write(state,breach.pose);setTentacleActions(state.storm,{[state.channel]:"attack"},stormTentacleAttackTicks(state.owner));state.impact=false;state.reason="breaching blocking surface";transition(state,"attack");};
 const tryBreach=(state:State)=>{
@@ -359,23 +368,24 @@ const updateOffense=(state:State)=>{
    applyIntent(state,attack.stage==="preparing"?attack.windup:attack.strike);
   const chain=state.chain??fk(state);if(bodyPenalty(state,chain)>.01){release(state,"attack body clearance");return;}
   if(age>=cfg.prepareTicks){
-   let point:Vector3|undefined;
+   let point=sampleStormTerrainTrajectory(state.storm.id,state.storm.dimension,attack,state.previous,chain.points,cfg.contactRadius*state.scale,chain.body);
    if(attack.block){
     const contact=attack.kind==="stab"?{point:chain.tip,distance:tentacleDistance(chain.tip,attack.point)}:closestTentacleDistalContact(chain.points,attack.point,8);
     if(attack.kind==="stab"&&attack.contactTick!==undefined){attack.penetration=Math.max(0,(attack.point.x-chain.tip.x)*attack.normal.x+(attack.point.y-chain.tip.y)*attack.normal.y+(attack.point.z-chain.tip.z)*attack.normal.z);if(attack.penetration>=Math.min(.5,cfg.penetrationDepth*.4)&&contact.distance<=cfg.penetrationDepth+cfg.contactRadius*state.scale&&loaded(state.storm,chain.tip)&&safeStormAttackBlock(state.storm.dimension.getBlock(chain.tip)))point=attack.point;}
     else if(contact.distance<=cfg.contactRadius*state.scale){blocked(state,attack.kind==="stab"?offsetAttackPoint(attack.point,attack.normal,.4):contact.point,offsetAttackPoint(attack.point,attack.normal,-.15),"combat/impact");const hit=state.terrain.probes[state.terrain.probes.length-1];if(hit?.kind==="combat/impact"&&hit.hit&&hit.block&&tentacleDistance(hit.block,attack.block)<.01&&!hit.unknown){if(attack.kind==="stab")attack.contactTick=system.currentTick;else point=attack.point;}}
    }
-   else if(target){const contact=surfaceContact(chain.points,target,attack.kind==="smack"?cfg.smackSegmentStart:8);if(contact.distance<=cfg.contactRadius*state.scale&&!blocked(state,contact.point,targetPoint(target),"combat/entity-hit"))point=contact.point;}
+   else if(target){const contact=offenseContact(state,chain.points,target,attack.kind==="smack"?cfg.smackSegmentStart:8);if(contact.distance<=cfg.contactRadius*state.scale&&!blocked(state,contact.point,targetPoint(target),"combat/entity-hit"))point=contact.point;}
    if(point){
     attack.point={...point};attack.impactValid=true;attack.stage="impact";
     const allowed=()=>state.combat===attack&&attack.stage!=="cancelled"&&!state.victim&&state.storm.isValid&&state.storm.dimension.id===attack.dimension&&stormA1Eligible(state.storm)&&!stormA1CombatDisabled(state.storm,state.owner);
     if(attack.kind!=="stab"){const candidates=attack.kind==="smack"&&target?[target]:state.storm.dimension.getEntities({location:point,maxDistance:cfg.impactRadius*state.scale+2,closest:cfg.targetLimit,excludeTypes:[...STORM_INTERNAL_TYPES],excludeFamilies:[...STORM_INTERNAL_FAMILIES]});for(const entity of candidates)if(validTarget(entity,state.storm)&&!claimed(entity,state)&&!victims.has(entity.id)&&surfaceContact([point,point],entity,1).distance<=cfg.impactRadius*state.scale&&!blocked(state,point,targetPoint(entity),"combat/damage"))applyTentacleStrike(state.storm,entity,attack.kind==="smack"?TENTACLE_STRIKE.smackDamage:TENTACLE_STRIKE.slamDamage,state.scale);}
     if(!spawnStormAttackExplosions(state.storm,attack,allowed,()=>awardStormEvolutionPoints(state.storm,cfg.growthReward),entity=>victims.has(entity.id))){release(state,attack.failure??"impact spawning failed");return;}
+    if(attack.kind==="stab")sampleStormTerrainTrajectory(state.storm.id,state.storm.dimension,attack,state.previous,chain.points,cfg.contactRadius*state.scale,chain.body);
     attack.stage="recovery";state.reason=attack.kind+" confirmed impact";transition(state,"recovery");return;
    }
   }
   if(age>=cfg.maxTicks){attack.stage="cancelled";attack.failure=state.reason="attack missed or obstructed";transition(state,"recovery");}
- }catch(error){attack.failure=String(error);release(state,"attack runtime failure");reportCaughtError("systems/stormTentacle","procedural attack",error,{cooldownTicks:100});}finally{attack.executionMs+=Date.now()-started;}
+ }catch(error){attack.failure=String(error);release(state,"attack runtime failure");reportCaughtError("systems/stormTentacle","procedural attack",error,{cooldownTicks:100});}finally{if(offensive(state)&&state.chain)state.previous=state.chain.points;attack.executionMs+=Date.now()-started;}
 };
 const update=(state:State)=>{
  const now=system.currentTick,age=now-state.entered;

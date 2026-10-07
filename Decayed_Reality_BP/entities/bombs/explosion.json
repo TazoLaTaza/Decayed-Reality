@@ -1,5 +1,5 @@
 {
-	"format_version": "1.16.0",
+	"format_version": "1.21.40",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "decayed:storm_explosion",
@@ -30,6 +30,24 @@
 					"causes_fire": false,
 					"max_resistance": 4,
 					"destroy_affected_by_griefing": true
+				},
+				"minecraft:behavior.knockback_roar": {
+					"knockback_damage": 2,
+					"knockback_strength": 10
+				}
+			},
+			"decayed:tentacle_impact": {
+				"minecraft:type_family": {"family": ["wither_storm", "storm_effect"]},
+				"minecraft:explode": {
+					"fuse_length": 0.01,
+					"fuse_lit": true,
+					"power": 6,
+					"causes_fire": false,
+					"max_resistance": 4,
+					"destroy_affected_by_griefing": true,
+					"breaks_blocks": true,
+					"damage_scaling": 0,
+					"knockback_scaling": 0
 				}
 			}
 		},
@@ -42,18 +60,24 @@
 		"events": {
 			"decayed:contact_effect": {
 				"add": {
-					"component_groups": ["decayed:contact_effect"]
+					"component_groups": [
+						"decayed:contact_effect"
+					]
 				},
 				"play_sound": {
 					"sound": "death"
 				},
 				"queue_command": {
-					"command": ["particle decayed:storm_explosion"]
+					"command": [
+						"particle decayed:storm_explosion"
+					]
 				}
 			},
 			"decayed:contact_effect_end": {
 				"add": {
-					"component_groups": ["decayed:contact_effect_end"]
+					"component_groups": [
+						"decayed:contact_effect_end"
+					]
 				}
 			},
 			"minecraft:entity_spawned": {
@@ -78,6 +102,20 @@
 				"queue_command": {
 					"command": [
 						"particle decayed:storm_explosion"
+					]
+				}
+			},
+			"decayed:tentacle_impact": {
+				"play_sound": {"sound": "death"},
+				"queue_command": {"command": ["particle decayed:storm_explosion"]},
+				"remove": {
+					"component_groups": [
+						"minecraft:exploding"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"decayed:tentacle_impact"
 					]
 				}
 			}
