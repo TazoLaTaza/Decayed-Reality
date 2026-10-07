@@ -1,7 +1,7 @@
 import { isCatalystState } from "../core/stormIdentity.js";
 import { Player } from "@minecraft/server";
 import type { Entity,Vector3 } from "@minecraft/server";
-import { ADMIN,commandGroup,entityParam,enumParam,locParam,playerParam,stringParam } from "./common.js";
+import { ADMIN,commandGroup,entityParam,enumParam,floatParam,locParam,playerParam } from "./common.js";
 import type { CommandContext,CommandGroupSpec } from "./common.js";
 import { cache } from "../clusters/cache.js";
 import { dist2,getEntityInfo,isMainStorm,normalizeMany,resolveCommandOrigin } from "../systems/commandHelpers.js";
@@ -48,7 +48,7 @@ const phaseCommand=(ctx:CommandContext):string=>{
   }
   tickHeadController();return "Updated "+owners.length+" storm(s) using Decayed's phase and growth state.";
 };
-const help="Usage: /decayed:witherstorm phases <get|evolve|setdestroyer|setcatalyst|setdevour> [phase] [nearest|all|selected] [entities]. Devour: start, set <1-7>, end. Admin: spawn <catalyst|destroyer|devour>, info, sethealth <number>, growth <add|remove|set> <number>, head <repair|idle|auto|attack>, beam <on|off|auto>, target <set|clear>, debug <on|off>.";
+const help="Usage: /decayed:witherstorm phase <get|next|destroyer|catalyst|devour> [phase number]; procedural <on|off>; growth <add|remove|set> <amount>; spawn <catalyst|destroyer|devour>; remove; info; health set <amount>; head <repair|idle|auto|attack|tracking>; beam <on|off|auto>; target <set|clear>; vortex set <level>; tp; debug <on|off>. Optional tail: [operation] [value] [nearest|all|selected] [entities] [players] [location]. Use get 0 as placeholders to reach scope on info/remove/tp.";
 const run=(ctx:CommandContext):string=>{
   const action=ctx.action,op=token(ctx.args.operation),value=ctx.args.value,origin=resolveCommandOrigin(ctx.origin);
   if(action==="help")return help;
@@ -80,7 +80,21 @@ const run=(ctx:CommandContext):string=>{
   else throw new Error(help);
   return "Applied "+action+" to "+owners.length+" storm(s).";
 };
-const actions=["help","spawn","despawn","kill","phases","phase","devour","setdestroyerphase","setdevourphase","setcatalystphase","growth","setproceduralgrowth","sethealth","tp","target","head","beam","vortex","info","debug","proceduralactivate","proceduralpause","proceduralresume"];
-const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[stringParam("operation",true),stringParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:Object.fromEntries(actions.map(action=>[action,{run}]))});
+const runCompact=(ctx:CommandContext):string=>{
+ const op=token(ctx.args.operation);
+ if(ctx.action==="phase"){
+  if(["destroyer","catalyst","devour"].includes(op))return phaseCommand({...ctx,args:{...ctx.args,operation:"set"+op}});
+  if(op==="set")throw new Error("Use phase <destroyer|catalyst|devour> <phase number>.");
+  return phaseCommand({...ctx,args:{...ctx.args,operation:op==="next"?"evolve":op||"get"}});
+ }
+ if(ctx.action==="procedural"){if(!["on","off"].includes(op))throw new Error("Use procedural on or off.");return run({...ctx,action:op==="on"?"proceduralactivate":"proceduralpause"});}
+ if(ctx.action==="remove")return run({...ctx,action:"despawn"});
+ if(ctx.action==="health"||ctx.action==="vortex"){if(op!=="set")throw new Error("Use "+ctx.action+" set <number>.");return run({...ctx,action:ctx.action==="health"?"sethealth":"vortex",args:{...ctx.args,operation:ctx.args.value}});}
+ return run(ctx);
+};
+const actions=["help","phase","procedural","growth","spawn","remove","info","health","tp","target","head","beam","vortex","debug"];
+const operations=["get","next","set","on","off","auto","add","remove","catalyst","destroyer","devour","clear","repair","idle","attack","tracking"];
+
+const witherStorm=commandGroup({group:"witherstorm",defaultAction:"info",description:"Decayed storm phases, devour, heads, beams and administration",permissionLevel:ADMIN,parameters:[enumParam("operation","decayed:storm_operation",operations,true),floatParam("value",true),enumParam("scope","decayed:storm_scope",["nearest","all","selected"],true),entityParam("entity",true),playerParam("player",true),locParam("location",true)],commands:Object.fromEntries(actions.map(action=>[action,{run:runCompact}]))});
 const headGroup:CommandGroupSpec={...witherStorm,group:"witherstormhead",defaultAction:"repair",description:"Owned storm head controls",commands:Object.fromEntries(["repair","spawn","idle","auto","attack","tracking"].map(action=>[action,{run:(ctx:CommandContext)=>run({...ctx,action:"head",args:{...ctx.args,operation:action==="spawn"?"repair":action}})}]))};
 export default [witherStorm,headGroup];

@@ -92,16 +92,7 @@ function normalizeRawArgs(rawArgs) {
 }
 
 function runtimeParam(param) {
-  const out = {
-    name: String(param?.name ?? "").trim(),
-    type: param?.type,
-  };
-  if (param?.optional) out.optional = true;
-  if (param?.numeric) out.numeric = param.numeric;
-  if (param?.type === CustomCommandParamType.Enum && typeof param?.enumName === "string" && param.enumName.trim()) {
-    out.enumName = String(param.enumName).trim();
-  }
-  return out;
+  return {name:String(param?.name??"").trim(),type:param?.type};
 }
 
 function runtimeParams(params) {
@@ -226,7 +217,7 @@ function registerHelpCommands(registry) {
           reply(origin, `\u00A7cstormhelp failed: ${String(e?.message ?? e)}`);
         }
       });
-      return ok("\u00A77Running stormhelp...");
+      return ok();
     });
   } catch (e) {
     console.warn(`[Commands] failed to register stormhelp: ${String(e?.message ?? e)}`);
@@ -282,7 +273,7 @@ function registerGroup(registry, group) {
           reply(origin, `\u00A7c${group.group} failed: ${String(e?.message ?? e)}`);
         }
       });
-      return ok(`\u00A77Running ${group.group}...`);
+      return ok();
     });
   } catch (e) {
     console.warn(`[Commands] failed to register group ${group.group}: ${String(e?.message ?? e)}`);

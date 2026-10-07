@@ -18,5 +18,5 @@ export const encodeGiantFrame=(poses:readonly GiantPose[],tick:number)=>{
 };
 export const decodeGiantFrame=(banks:readonly number[],actions:readonly number[]=[])=>{
  if(banks.length!==9||banks.some((v,i)=>!Number.isInteger(v)||v<0||v>=2**GIANT_FRAME_BITS[i]))throw new RangeError("Invalid giant frame");
- return{poses:GIANT_FRAME_OFFSETS.map((offset,i)=>{const p=readStormFrameBits(banks,offset,14,GIANT_FRAME_BITS),a=actions[i];return{yaw:(p%128-63)*360/126,pitch:(Math.floor(p/128)%128-63)*360/126,bend:i>=6?a===6?1:0:Math.max(0,GIANT_LOWER_BEND_ACTIONS.indexOf(a as typeof GIANT_LOWER_BEND_ACTIONS[number]))/6};}),time:readStormFrameBits(banks,112,8,GIANT_FRAME_BITS)/20};
+ return{poses:GIANT_FRAME_OFFSETS.map((offset,i)=>{const p=readStormFrameBits(banks,offset,14,GIANT_FRAME_BITS),a=actions[i];return{yaw:(p%128-63)*360/126,pitch:(Math.floor(p/128)%128-63)*360/126,bend:i>=6?[1,4,6].includes(a)?1:0:Math.max(0,GIANT_LOWER_BEND_ACTIONS.indexOf(a as typeof GIANT_LOWER_BEND_ACTIONS[number]))/6};}),time:readStormFrameBits(banks,112,8,GIANT_FRAME_BITS)/20};
 };

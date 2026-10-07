@@ -17,7 +17,7 @@ const setting=(key:string,fallback:number,max:number)=>{const value=Number(Confi
 export const runGiantDestruction=()=>{
  if(lastTick===system.currentTick)return;lastTick=system.currentTick;let writes=Math.floor(setting("blocks_per_tick",24,64)),probes=256,scans=1024;const perStorm=new Map<string,number>(),stormLimit=Math.floor(setting("blocks_per_storm",8,64));
  while(jobs.length&&scans-->0&&probes>0&&writes>0){
-  cursor%=jobs.length;const job=jobs[cursor++];if(job.until<system.currentTick||job.volume>=job.volumes.length||job.removed>=job.limit){
+  cursor%=jobs.length;const job=jobs[cursor++];if(job.until<system.currentTick||job.volume>=job.volumes.length||job.removed>=job.limit||(job.attack.destroyedBlocks??0)>=job.limit){
    jobs.splice(jobs.indexOf(job),1);job.attack.effectsPending=Math.max(0,(job.attack.effectsPending??1)-1);if(job.until<system.currentTick){job.attack.effectsFailure="destruction completion timed out";STORM_GIANT_EFFECTS.expired++;}else STORM_GIANT_EFFECTS.completed++;continue;
   }
   if((perStorm.get(job.stormId)??0)>=stormLimit){if(jobs.every(j=>(perStorm.get(j.stormId)??0)>=stormLimit))break;continue;}

@@ -48,8 +48,8 @@ const tentacleCommand=(ctx:CommandContext)=>{
   const owners=[1,2,3,4,5].map(owner=>({owner,state:readStormA1(host.id,owner)})).filter(s=>s.state?.grip);owners.sort((a,b)=>Math.hypot(a.state!.grip!.x-player.location.x,a.state!.grip!.y-player.location.y,a.state!.grip!.z-player.location.z)-Math.hypot(b.state!.grip!.x-player.location.x,b.state!.grip!.y-player.location.y,b.state!.grip!.z-player.location.z));
   const owner=requested==="nearest"?owners[0]?.owner:Number(requested.slice(1));if(!owner||!readStormA1(host.id,owner))return fail("No initialized A owner.");
   if(["smack","slam","stab"].includes(action)){player.runCommand("scriptevent decayed:tentacle_force_"+action+" a"+owner);return;}
-  if(!["grab","release","status"].includes(action))return fail("A owners support grab, smack, slam, stab, release and status.");
-  player.runCommand("scriptevent decayed:storm_tentacle_a"+owner+" "+(action==="status"?"read":action));return;
+  if(!["grab","release","status","dump","history","profile_on","profile_off"].includes(action))return fail("A owners support grab, smack, slam, stab, release and status.");
+  player.runCommand("scriptevent decayed:storm_tentacle_a"+owner+" "+(action==="status"?"read":action)+(action==="profile_on"&&ctx.args.y!==undefined?" "+String(requested==="nearest"?ctx.args.z??50:ctx.args.y):""));return;
  }
 
  const storm=getStorms().filter(e=>stormGiantEligible(e)&&e.dimension.id===player.dimension.id&&Math.hypot(e.location.x-player.location.x,e.location.y-player.location.y,e.location.z-player.location.z)<=160).sort((a,b)=>Math.hypot(a.location.x-player.location.x,a.location.y-player.location.y,a.location.z-player.location.z)-Math.hypot(b.location.x-player.location.x,b.location.y-player.location.y,b.location.z-player.location.z))[0];
@@ -62,7 +62,7 @@ const tentacleCommand=(ctx:CommandContext)=>{
  }
  if(!STORM_GIANT_RIGS.some(r=>r.id===owner)&&owner!=="all")return fail("Use nearest [a|lower|side], lower1..lower6, giant_left, giant_right or all.");
  if(["smack","slam","stab"].includes(action)){if(owner==="all")return fail("Choose one attack owner.");routeGiantTentacleForce(action as "smack"|"slam"|"stab",owner,player);return;}
- if(!["grab","hurt","damage","damage_clear","release","status","profile_on","profile_off","summary","history","dump","debug_on","debug_off"].includes(action))return fail("Use grab, smack, slam, stab, hurt, damage <tier>, damage_clear, release or status.");
+ if(!["smack_random","grab","hurt","damage","damage_clear","release","status","profile_on","profile_off","summary","history","dump","debug_on","debug_off"].includes(action))return fail("Use grab, smack, slam, stab, hurt, damage <tier>, damage_clear, release or status.");
  routeGiantTentacleControl([owner,action,value].filter(v=>v!==undefined).join(" "),player);
 };
 
