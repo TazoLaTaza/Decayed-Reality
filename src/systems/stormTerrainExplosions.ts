@@ -6,46 +6,106 @@ import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleNextTick } from "../core/Scheduler.js";
 import type { StormAttack } from "./stormTentacleCombat.js";
 import { FALLING_EXPLOSION_STATS } from "../falling_block/explosionDiagnostics.js";
+import { giantContactState,giantContactNodes,giantContactMarker,giantContactPath,giantContactDiagnostic,finishGiantContact,giantContactDebugEnabled } from "./stormGiantContact.js";
 export const safeStormAttackBlock=(block:Block|undefined)=>{
  if(!block||block.isValid===false||block.isAir||block.typeId==="minecraft:air"||block.isLiquid||!canStormDestroy(block)||block.typeId==="minecraft:bedrock")return false;
  return !/chest|barrel|shulker|furnace|hopper|dispenser|dropper|sign|spawner|command_block|structure_block/.test(block.typeId)&&!block.getComponent?.("minecraft:inventory");
 };
-export const STORM_TERRAIN_EFFECTS={contacts:0,tipContacts:0,distalContacts:0,destroyedBlocks:null as number|null,affectedBlocks:0,candidateBlocks:0,queued:0,completed:0,expired:0,probes:0,pending:0,peakPending:0,pendingTrajectories:0,active:0,peakActive:0,attempts:0,fullAttempts:0,miniAttempts:0,spawned:0,miniSpawned:0,miniCompleted:0,failures:0,fullFailures:0,miniFailures:0,lastError:"",impacts:0,rejected:0,probeMs:0,peakProbeMs:0,processingMs:0,peakProcessingMs:0};
-type Job={stormId:string;dimension:Dimension;attack:StormAttack;point:Vector3;until:number;reward?:(entity:Entity)=>void};
+export const STORM_TERRAIN_EFFECTS={surfaceAttempts:0,surfaceSuccesses:0,surfaceFallbacks:0,surfaceQueries:0,predictiveAttempts:0,predictiveSpawned:0,predictiveRejected:0,contacts:0,tipContacts:0,distalContacts:0,destroyedBlocks:null as number|null,affectedBlocks:0,candidateBlocks:0,queued:0,completed:0,expired:0,probes:0,pending:0,peakPending:0,pendingTrajectories:0,active:0,peakActive:0,attempts:0,fullAttempts:0,miniAttempts:0,spawned:0,miniSpawned:0,miniCompleted:0,failures:0,fullFailures:0,miniFailures:0,lastError:"",impacts:0,rejected:0,probeMs:0,peakProbeMs:0,processingMs:0,peakProcessingMs:0};
+type ContactOptions={normal?:Vector3;motion?:Vector3;predictive?:boolean;notBefore?:number;surface?:Surface;block?:Block};
+type Surface={rawContactPoint:Vector3;resolvedExplosionPoint:Vector3;surfaceProjected:boolean;surfaceProjectionDistance:number;surfaceNormal?:Vector3;surfaceFallbackReason?:string};
+type Prediction={predictionUsed:boolean;predictionDirection?:Vector3;predictionDistance?:number;predictedRawPoint?:Vector3;predictedSurfacePoint?:Vector3;predictionAccepted:boolean;predictionRejectedReason?:string;predictiveExplosionSpawned:boolean};
+const presentations=new WeakMap<StormAttack,Surface>(),resolvedContacts=new WeakMap<StormAttack,Vector3[]>(),predictions=new WeakMap<StormAttack,Prediction>();
+type Job={stormId:string;dimension:Dimension;attack:StormAttack;point:Vector3;until:number;raw?:Vector3;normal?:Vector3;motion?:Vector3;predictive?:boolean;notBefore?:number;reward?:(entity:Entity)=>void};
 const jobs:Job[]=[],active=new Map<string,Job>();
 const completedSources=new Map<string,number>();
 const miniSources=new Map<string,number>(),nextStormSpawn=new Map<string,number>();
 type Body={center:Vector3;axes:Vector3[]};
-type Sweep={stormId:string;dimension:Dimension;attack:StormAttack;previous:Vector3[];next:Vector3[];radius:number;body?:Body;indices:number[];index:number;step:number;offset:number;until:number;blocked?:boolean};
+type Sweep={stormId:string;dimension:Dimension;attack:StormAttack;previous:Vector3[];next:Vector3[];radius:number;body?:Body;indices:number[];index:number;step:number;offset:number;until:number;blocked?:boolean;tracks?:{from:Vector3;to:Vector3;node:number}[];offsetIndices?:number[];queries?:Map<string,{hit:ReturnType<Dimension["getBlockFromRay"]>;block:Block|undefined}>};
 const sweeps:Sweep[]=[],offsets=[{x:0,y:0,z:0},{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:1,z:0},{x:0,y:-1,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}];
-let tick=-1,spawns=0,probes=0;
+let tick=-1,spawns=0,probes=0,surfaceQueries=0;
 const setting=(key:string,fallback:number,max:number)=>{const value=Number(Config.get("tentacles.explosions."+key,fallback));return Number.isFinite(value)?Math.max(0,Math.min(max,value)):fallback;};
 const enabled=()=>Config.get<boolean>("tentacles.contact.enabled",true)!==false;
 const loaded=(dimension:Dimension,p:Vector3)=>{try{return Number.isFinite(p.x+p.y+p.z)&&p.y>=dimension.heightRange.min&&p.y<dimension.heightRange.max&&dimension.isChunkLoaded(p);}catch{return false;}};
 const distance=(a:Vector3,b:Vector3)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-const begin=()=>{if(tick!==system.currentTick){tick=system.currentTick;spawns=probes=0;STORM_TERRAIN_EFFECTS.probeMs=0;}};
-export const queueStormTerrainExplosion=(stormId:string,dimension:Dimension,attack:StormAttack,point:Vector3)=>{
+const begin=()=>{if(tick!==system.currentTick){tick=system.currentTick;spawns=probes=surfaceQueries=0;STORM_TERRAIN_EFFECTS.probeMs=0;}};
+
+const unit=(v:Vector3|undefined)=>{const length=v&&Math.hypot(v.x,v.y,v.z);return length&&Number.isFinite(length)&&length>.001?{x:v!.x/length,y:v!.y/length,z:v!.z/length}:undefined;};
+const shift=(p:Vector3,n:Vector3,d:number):Vector3=>({x:p.x+n.x*d,y:p.y+n.y*d,z:p.z+n.z*d});
+const faceNormal=(face:string|undefined)=>({Up:offsets[3],Down:offsets[4],East:offsets[1],West:offsets[2],South:offsets[5],North:offsets[6]} as Record<string,Vector3>)[face??""];
+export const resolveStormExplosionSurface=(dimension:Dimension,raw:Vector3,normal?:Vector3,motion?:Vector3,known?:Block):Surface=>{
+ begin();const result:Surface={rawContactPoint:{...raw},resolvedExplosionPoint:{...raw},surfaceProjected:false,surfaceProjectionDistance:0,surfaceNormal:unit(normal)};
+ const cache=new Map<string,Block|undefined>();if(known&&known.location.x===Math.floor(raw.x)&&known.location.y===Math.floor(raw.y)&&known.location.z===Math.floor(raw.z))cache.set(`${known.location.x},${known.location.y},${known.location.z}`,known);const max=Math.max(0,setting("surface_radius",4,6));
+ const read=(p:Vector3)=>{if(!loaded(dimension,p))return;const key=`${Math.floor(p.x)},${Math.floor(p.y)},${Math.floor(p.z)}`;if(cache.has(key))return cache.get(key);if(cache.size>=32||surfaceQueries>=Math.floor(setting("surface_queries_per_tick",96,192)))return;surfaceQueries++;STORM_TERRAIN_EFFECTS.surfaceQueries++;const block=dimension.getBlock(p);cache.set(key,block);return block;};
+ try{
+  const first=read(raw);if(!first){result.surfaceFallbackReason="surface unavailable or tick budget";STORM_TERRAIN_EFFECTS.surfaceFallbacks++;return result;}if(first.isAir)return result;
+  STORM_TERRAIN_EFFECTS.surfaceAttempts++;
+  const inverse=unit(motion&&{x:-motion.x,y:-motion.y,z:-motion.z}),preferred=result.surfaceNormal??inverse,directions=[result.surfaceNormal,inverse,...offsets.slice(1).sort((a,b)=>preferred?(b.x-a.x)*preferred.x+(b.y-a.y)*preferred.y+(b.z-a.z)*preferred.z:0)].filter((v):v is Vector3=>!!v);
+  const used=new Set<string>();
+  for(const n of directions){const key=`${n.x},${n.y},${n.z}`;if(used.has(key))continue;used.add(key);
+   for(let d=.25;d<=max;d+=.25){const point=shift(raw,n,d),block=read(point);if(!block)break;
+    if(block.isAir){result.resolvedExplosionPoint=point;result.surfaceProjected=true;result.surfaceProjectionDistance=d;result.surfaceNormal=n;STORM_TERRAIN_EFFECTS.surfaceSuccesses++;return result;}
+    if(!safeStormAttackBlock(block))break;
+   }
+  }
+  result.surfaceFallbackReason=cache.size>=32?"surface query limit":surfaceQueries>=Math.floor(setting("surface_queries_per_tick",96,192))?"surface tick budget":"no exposed face within radius";
+ }catch(error){result.surfaceFallbackReason="surface lookup failed";reportCaughtError("stormTerrainExplosions","resolve contact surface",error,{cooldownTicks:100});}
+ if(result.surfaceFallbackReason)STORM_TERRAIN_EFFECTS.surfaceFallbacks++;return result;
+};
+const predictSmack=(job:Job)=>{
+ const a=job.attack,giant=giantContactState(a);if(!giant||job.predictive||predictions.has(a))return;
+ const prediction:Prediction={predictionUsed:true,predictionAccepted:false,predictiveExplosionSpawned:false};predictions.set(a,prediction);STORM_TERRAIN_EFFECTS.predictiveAttempts++;
+ const reject=(reason:string)=>{prediction.predictionRejectedReason=reason;STORM_TERRAIN_EFFECTS.predictiveRejected++;giantContactMarker(job.stormId,job.dimension,a,"prediction-rejected",prediction.predictedRawPoint??job.point,reason);};
+ if(giant.stats.closed||a.stage==="cancelled"){reject("attack ended");return;}
+ const direction=unit(job.motion);if(!direction||!job.raw){reject("no physical sweep motion");return;}
+ const reach=Math.max(6,Math.min(12,setting("prediction_distance",8,12))),raw=shift(job.raw,direction,reach);
+ prediction.predictionDirection=direction;prediction.predictionDistance=reach;prediction.predictedRawPoint={...raw};
+ giantContactMarker(job.stormId,job.dimension,a,"prediction-direction",shift(job.raw,direction,2));giantContactMarker(job.stormId,job.dimension,a,"prediction-raw",raw);
+ const normal=unit(job.normal),points=[raw,...(normal?[.5,-.5,1,-1,2,-2].map(d=>shift(raw,normal,d)):offsets.slice(1).map(n=>shift(raw,n,1)))];
+ let terrain:Vector3|undefined;
+ try{for(const point of points){if(!loaded(job.dimension,point))continue;const block=job.dimension.getBlock(point);if(block&&!block.isAir){if(!safeStormAttackBlock(block)){reject("protected predicted terrain");return;}terrain=point;break;}}}catch{reject("predicted terrain unavailable");return;}
+ if(!terrain){reject("no predicted terrain");return;}
+ const surface=resolveStormExplosionSurface(job.dimension,terrain,normal,direction);prediction.predictedRawPoint={...terrain};prediction.predictedSurfacePoint={...surface.resolvedExplosionPoint};
+ if(!surface.surfaceProjected&&!job.dimension.getBlock(surface.resolvedExplosionPoint)?.isAir){reject("predicted terrain has no exposed surface");return;}
+ if(distance(job.raw,surface.resolvedExplosionPoint)>12||distance(job.raw,surface.resolvedExplosionPoint)<6){reject("predicted surface outside distance bounds");return;}
+ giantContactMarker(job.stormId,job.dimension,a,"prediction-surface",surface.resolvedExplosionPoint);
+ const accepted=queueStormTerrainExplosion(job.stormId,job.dimension,a,terrain,{normal:surface.surfaceNormal,motion:direction,surface,predictive:true,notBefore:system.currentTick+Math.max(2,Math.min(5,Math.floor(setting("prediction_delay_ticks",3,5))))});
+ if(!accepted){reject("prediction queue or spatial budget");return;}prediction.predictionAccepted=true;
+};
+
+export const queueStormTerrainExplosion=(stormId:string,dimension:Dimension,attack:StormAttack,point:Vector3,options:ContactOptions={})=>{
  if(!enabled()||!loaded(dimension,point)||attack.stage==="cancelled"&&!attack.committed)return false;
+ const giant=giantContactState(attack),region=giant?`${Math.floor(point.x/2)},${Math.floor(point.y/2)},${Math.floor(point.z/2)}`:undefined;
+ const reject=(reason:string)=>{attack.rejections??={};attack.rejections[reason]=(attack.rejections[reason]??0)+1;STORM_TERRAIN_EFFECTS.rejected++;if(giant){if(reason==="same terrain region")giant.stats.sameRegionRejections++;else if(reason==="explosion spacing")giant.stats.spatialRejections++;else if(reason.includes("queue"))giant.stats.queueRejections++;else if(reason==="explosion cooldown")giant.stats.timeCooldownRejections++;giantContactMarker(stormId,dimension,attack,"rejected",point,reason);}return false;};
+ if(giant){if(giant.stats.closed)return reject("contact tracking closed");if(giant.regions.has(region!))return reject("same terrain region");if(giant.regions.size>=256)return reject("contact history limit");giant.regions.add(region!);giant.stats.contactEnters++;}
  const contacts=attack.terrainExplosionContacts??=[],spacing=Math.max(.5,setting("spacing",6,12)),length=Number.isFinite(attack.sweptTrajectoryLength)?attack.sweptTrajectoryLength!:0;
  const limit=Math.min(setting("max_per_attack",12,64),Math.max(1,Math.ceil(length/spacing)+({smack:4,slam:1,stab:3}[attack.kind])));
- const reason=contacts.length>=limit?"explosion attack limit":contacts.some(p=>distance(p,point)<spacing)?"explosion spacing":system.currentTick<(attack.terrainExplosionNextTick??0)?"explosion cooldown":jobs.filter(j=>j.stormId===stormId&&!j.reward).length>=setting("pending_per_storm",16,64)?"explosion storm queue limit":jobs.length>=128?"explosion queue limit":undefined;
- if(reason){attack.rejections??={};attack.rejections[reason]=(attack.rejections[reason]??0)+1;STORM_TERRAIN_EFFECTS.rejected++;return false;}
- attack.terrainExplosionContacts??=[];attack.terrainExplosionContacts.push({...point});attack.terrainExplosionNextTick=system.currentTick+Math.floor(setting("cooldown_ticks",0,40));attack.terrainExplosionsRequested=(attack.terrainExplosionsRequested??0)+1;
- attack.effectsPending=(attack.effectsPending??0)+1;jobs.push({stormId,dimension,attack,point:{...point},until:system.currentTick+100});STORM_TERRAIN_EFFECTS.queued++;STORM_TERRAIN_EFFECTS.pending=jobs.length;STORM_TERRAIN_EFFECTS.peakPending=Math.max(STORM_TERRAIN_EFFECTS.peakPending,jobs.length);return true;
+ const reason=contacts.length>=limit?"explosion attack limit":[...contacts,...(resolvedContacts.get(attack)??[])].some(p=>distance(p,point)<spacing)?"explosion spacing":!giant&&system.currentTick<(attack.terrainExplosionNextTick??0)?"explosion cooldown":jobs.filter(j=>j.stormId===stormId&&!j.reward).length>=setting("pending_per_storm",16,64)?"explosion storm queue limit":jobs.length>=128?"explosion queue limit":undefined;
+ if(reason)return reject(reason);
+ const surface=options.surface??resolveStormExplosionSurface(dimension,point,options.normal??(attack.block?attack.normal:undefined),options.motion,options.block),resolved=surface.resolvedExplosionPoint;
+ if([...contacts,...(resolvedContacts.get(attack)??[])].some(p=>distance(p,resolved)<spacing))return reject("explosion spacing");
+  if(!options.predictive)presentations.set(attack,surface);
+ giantContactMarker(stormId,dimension,attack,"raw-contact",point);if(surface.surfaceProjected)giantContactMarker(stormId,dimension,attack,"surface",resolved);
+ attack.terrainExplosionContacts??=[];attack.terrainExplosionContacts.push({...point});const surfaces=resolvedContacts.get(attack)??[];surfaces.push({...resolved});resolvedContacts.set(attack,surfaces);attack.terrainExplosionNextTick=system.currentTick+(giant?0:Math.floor(setting("cooldown_ticks",0,40)));attack.terrainExplosionsRequested=(attack.terrainExplosionsRequested??0)+1;
+ if(giant){attack.committed=attack.impactValid=true;attack.contactTick=system.currentTick;giantContactMarker(stormId,dimension,attack,"request",point);}
+ attack.effectsPending=(attack.effectsPending??0)+1;jobs.push({stormId,dimension,attack,point:{...resolved},raw:{...point},normal:surface.surfaceNormal,motion:options.motion&&{...options.motion},predictive:options.predictive,notBefore:options.notBefore,until:system.currentTick+100});STORM_TERRAIN_EFFECTS.queued++;STORM_TERRAIN_EFFECTS.pending=jobs.length;STORM_TERRAIN_EFFECTS.peakPending=Math.max(STORM_TERRAIN_EFFECTS.peakPending,jobs.length);return true;
 };
-export const queueStormContactExplosion=(stormId:string,dimension:Dimension,point:Vector3)=>{
+export const queueStormContactExplosion=(stormId:string,dimension:Dimension,point:Vector3,normal?:Vector3,motion?:Vector3)=>{
  const pose={yaw:0,pitch:0,curl:0,extension:1};
  const attack:StormAttack={source:"procedural contact",kind:"smack",stage:"impact",started:system.currentTick,dimension:dimension.id,point:{...point},normal:{x:0,y:1,z:0},origin:{...point},rotation:{x:0,y:0},windup:pose,strike:pose,solverError:0,impactValid:true,committed:true,explosionsRequested:1,explosionsSpawned:0,explosionsCompleted:0,growthAwarded:0,executionMs:0};
- return queueStormTerrainExplosion(stormId,dimension,attack,point);
+ return queueStormTerrainExplosion(stormId,dimension,attack,point,{normal,motion});
 };
 export const queueStormRewardExplosions=(stormId:string,dimension:Dimension,attack:StormAttack,points:Vector3[],reward:(entity:Entity)=>void)=>{
  if(jobs.length+points.length>128||points.length!==3||!points.every(p=>loaded(dimension,p)))return false;
  for(const point of points)jobs.push({stormId,dimension,attack,point:{...point},until:system.currentTick+100,reward});
  attack.effectsPending=(attack.effectsPending??0)+points.length;STORM_TERRAIN_EFFECTS.pending=jobs.length;return true;
 };
+const rejectPredictiveJob=(job:Job,reason:string)=>{
+ const prediction=predictions.get(job.attack);if(!job.predictive||!prediction||prediction.predictionRejectedReason)return;prediction.predictionRejectedReason=reason;STORM_TERRAIN_EFFECTS.predictiveRejected++;giantContactMarker(job.stormId,job.dimension,job.attack,"prediction-rejected",job.point,reason);
+};
 export const runStormTerrainExplosions=()=>{
  begin();const at=Date.now(),budget=Math.floor(setting("per_tick",2,8));
- for(let i=jobs.length-1;i>=0;i--)if(jobs[i].until<system.currentTick||!enabled()){const job=jobs.splice(i,1)[0];job.attack.effectsPending=Math.max(0,(job.attack.effectsPending??1)-1);job.attack.effectsFailure="queued explosion expired or disabled";if(job.reward)job.attack.failure="mini explosion expired or disabled";STORM_TERRAIN_EFFECTS.expired++;}
+ for(let i=jobs.length-1;i>=0;i--)if(jobs[i].until<system.currentTick||!enabled()){const job=jobs.splice(i,1)[0];rejectPredictiveJob(job,"prediction expired or disabled");job.attack.effectsPending=Math.max(0,(job.attack.effectsPending??1)-1);job.attack.effectsFailure="queued explosion expired or disabled";if(job.reward)job.attack.failure="mini explosion expired or disabled";STORM_TERRAIN_EFFECTS.expired++;}
  for(let i=sweeps.length-1;i>=0;i--)if(sweeps[i].until<system.currentTick||!enabled())sweeps.splice(i,1);
  processSweeps();
  for(const[id,until]of completedSources)if(until<system.currentTick)completedSources.delete(id);
@@ -53,17 +113,22 @@ export const runStormTerrainExplosions=()=>{
  for(const[id,until]of nextStormSpawn)if(until<system.currentTick)nextStormSpawn.delete(id);
  for(const[id,job]of active)if(job.until<system.currentTick){active.delete(id);job.attack.effectsFailure="terrain explosion completion timed out";STORM_TERRAIN_EFFECTS.expired++;}
  while(jobs.length&&spawns<budget){
-  const index=jobs.findIndex(j=>j.reward?miniSources.size<128:active.size<setting("active_global",16,64)&&system.currentTick>=(nextStormSpawn.get(j.stormId)??0)&&Array.from(active.values()).filter(a=>a.stormId===j.stormId).length<setting("active_per_storm",4,16));
+  const index=jobs.findIndex(j=>system.currentTick>=(j.notBefore??0)&&(j.reward?miniSources.size<128:active.size<setting("active_global",16,64)&&(giantContactState(j.attack)||system.currentTick>=(nextStormSpawn.get(j.stormId)??0))&&Array.from(active.values()).filter(a=>a.stormId===j.stormId).length<setting("active_per_storm",4,16)));
   if(index<0)break;
   const job=jobs.splice(index,1)[0],a=job.attack;a.effectsPending=Math.max(0,(a.effectsPending??1)-1);
-  if(job.until<system.currentTick||!enabled()||!loaded(job.dimension,job.point)||a.stage==="cancelled"&&!a.committed){STORM_TERRAIN_EFFECTS.expired++;a.effectsFailure="terrain explosion expired, disabled or unloaded";continue;}
+  if(job.until<system.currentTick||!enabled()||!loaded(job.dimension,job.point)||a.stage==="cancelled"&&!a.committed){STORM_TERRAIN_EFFECTS.expired++;rejectPredictiveJob(job,"prediction expired, disabled or unloaded");a.effectsFailure="terrain explosion expired, disabled or unloaded";continue;}
+  if(job.predictive)try{if(giantContactState(a)?.stats.closed||a.stage==="cancelled"||!job.raw||!loaded(job.dimension,job.raw)||!safeStormAttackBlock(job.dimension.getBlock(job.raw))||!job.dimension.getBlock(job.point)?.isAir){rejectPredictiveJob(job,"predicted terrain changed or attack ended");continue;}}catch{rejectPredictiveJob(job,"predicted terrain unavailable at spawn");continue;}
   spawns++;STORM_TERRAIN_EFFECTS.attempts++;a.explosionSpawnAttempts=(a.explosionSpawnAttempts??0)+1;
-  if(job.reward)STORM_TERRAIN_EFFECTS.miniAttempts++;else{STORM_TERRAIN_EFFECTS.fullAttempts++;nextStormSpawn.set(job.stormId,system.currentTick+Math.floor(setting("storm_interval_ticks",4,40)));}
+  if(job.reward)STORM_TERRAIN_EFFECTS.miniAttempts++;else{STORM_TERRAIN_EFFECTS.fullAttempts++;if(!giantContactState(a))nextStormSpawn.set(job.stormId,system.currentTick+Math.floor(setting("storm_interval_ticks",4,40)));}
   try{
    const entity=job.dimension.spawnEntity(job.reward?"decayed:storm_explosion_mini":"decayed:storm_explosion",job.point,{spawnEvent:job.reward?"decayed:tentacle_reward":"decayed:tentacle_impact"});
+   if(!job.reward&&giantContactState(a))giantContactMarker(job.stormId,job.dimension,a,"spawn",job.point);
+   if(!job.reward&&a.kind==="stab")for(const id of ["decayed:attack_explosion","decayed:storm_shockwave_area"])try{job.dimension.spawnParticle(id,job.point);}catch(error){reportCaughtError("stormTerrainExplosions","stab impact particle",error,{cooldownTicks:100});}
    if(job.reward){try{job.reward(entity);}catch(error){entity.remove();throw error;}miniSources.set(entity.id,system.currentTick+100);STORM_TERRAIN_EFFECTS.miniSpawned++;a.explosionsSpawned++;a.explosionsSpawnedTotal=(a.explosionsSpawnedTotal??0)+1;}
-   else{active.set(entity.id,job);STORM_TERRAIN_EFFECTS.spawned++;a.terrainExplosionsSpawned=(a.terrainExplosionsSpawned??0)+1;if(a.kind!=="stab"){a.explosionsSpawned++;a.explosionsSpawnedTotal=(a.explosionsSpawnedTotal??0)+1;}}
-  }catch(error){a.effectsFailure=String(error);STORM_TERRAIN_EFFECTS.failures++;if(job.reward)STORM_TERRAIN_EFFECTS.miniFailures++;else STORM_TERRAIN_EFFECTS.fullFailures++;STORM_TERRAIN_EFFECTS.lastError=String(error);if(job.reward)a.failure="mini explosion spawn failed";reportCaughtError("stormTerrainExplosions","spawn terrain impact",error,{cooldownTicks:100});}
+   else{active.set(entity.id,job);STORM_TERRAIN_EFFECTS.spawned++;a.terrainExplosionsSpawned=(a.terrainExplosionsSpawned??0)+1;if(a.kind!=="stab"){a.explosionsSpawned++;a.explosionsSpawnedTotal=(a.explosionsSpawnedTotal??0)+1;}
+    if(job.predictive){const prediction=predictions.get(a);if(prediction)prediction.predictiveExplosionSpawned=true;STORM_TERRAIN_EFFECTS.predictiveSpawned++;giantContactMarker(job.stormId,job.dimension,a,"prediction-spawn",job.point);}else try{predictSmack(job);}catch(error){const prediction=predictions.get(a);if(prediction){prediction.predictionRejectedReason="prediction lookup failed";STORM_TERRAIN_EFFECTS.predictiveRejected++;}reportCaughtError("stormTerrainExplosions","predict smack",error,{cooldownTicks:100});}
+   }
+  }catch(error){rejectPredictiveJob(job,"predictive spawn failed");a.effectsFailure=String(error);STORM_TERRAIN_EFFECTS.failures++;if(job.reward)STORM_TERRAIN_EFFECTS.miniFailures++;else STORM_TERRAIN_EFFECTS.fullFailures++;STORM_TERRAIN_EFFECTS.lastError=String(error);if(job.reward)a.failure="mini explosion spawn failed";reportCaughtError("stormTerrainExplosions","spawn terrain impact",error,{cooldownTicks:100});}
  }
  STORM_TERRAIN_EFFECTS.pending=jobs.length;STORM_TERRAIN_EFFECTS.active=active.size;STORM_TERRAIN_EFFECTS.peakActive=Math.max(STORM_TERRAIN_EFFECTS.peakActive,active.size);STORM_TERRAIN_EFFECTS.processingMs=Date.now()-at;STORM_TERRAIN_EFFECTS.peakProcessingMs=Math.max(STORM_TERRAIN_EFFECTS.peakProcessingMs,STORM_TERRAIN_EFFECTS.processingMs);
 };
@@ -72,35 +137,57 @@ world.afterEvents.explosion.subscribe(event=>{const id=event.source?.id;if(id&&m
 world.beforeEvents.entityHurt.subscribe(event=>{const id=event.damageSource.damagingEntity?.id??event.damageSource.damagingProjectile?.id;if(id&&(active.has(id)||completedSources.has(id)))event.cancel=true;});
 world.afterEvents.entityRemove.subscribe(event=>{const id=event.removedEntityId;if(!active.has(id))return;scheduleNextTick("systems/stormTerrainExplosions","gameplay",()=>{const job=active.get(id);if(!job)return;active.delete(id);job.attack.effectsFailure="terrain explosion removed before impact";job.attack.explosionsRemovedEarly=(job.attack.explosionsRemovedEarly??0)+1;});});
 const contact=(s:Sweep,from:Vector3,to:Vector3)=>{
- if(!loaded(s.dimension,from)||!loaded(s.dimension,to))return;probes++;STORM_TERRAIN_EFFECTS.probes++;const at=Date.now();
+ if(!loaded(s.dimension,from)||!loaded(s.dimension,to))return;
+ const giant=giantContactState(s.attack);if(giant?.stats.closed)return;probes++;STORM_TERRAIN_EFFECTS.probes++;if(giant)giant.stats.sweepSamples++;const at=Date.now();
  try{
-  const span=distance(from,to),hit=span>.02?s.dimension.getBlockFromRay(from,{x:(to.x-from.x)/span,y:(to.y-from.y)/span,z:(to.z-from.z)/span},{maxDistance:span,includeLiquidBlocks:false,includePassableBlocks:false}):undefined;
-  const block=hit?.block??s.dimension.getBlock(to);if(!safeStormAttackBlock(block)){if(hit)s.blocked=true;return;}
+  const span=distance(from,to),key=giant?(span>.02?`${from.x},${from.y},${from.z}:${to.x},${to.y},${to.z}`:`block:${Math.floor(to.x)},${Math.floor(to.y)},${Math.floor(to.z)}`):undefined;
+  let query=key?s.queries?.get(key):undefined;
+  if(!query){if(giant)giant.stats.blockQueries++;const hit=span>.02?s.dimension.getBlockFromRay(from,{x:(to.x-from.x)/span,y:(to.y-from.y)/span,z:(to.z-from.z)/span},{maxDistance:span,includeLiquidBlocks:false,includePassableBlocks:false}):undefined;query={hit,block:hit?.block??s.dimension.getBlock(to)};if(key)s.queries?.set(key,query);}
+  const {hit,block}=query;
+  if(!safeStormAttackBlock(block)){if(hit){if(giant){if(giantContactDebugEnabled(s.stormId,giant.owner))giantContactMarker(s.stormId,s.dimension,s.attack,"rejected",{x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z},"protected terrain");}else s.blocked=true;}return;}
   const p=hit?{x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z}:to;
-  if(s.body&&Math.hypot(...s.body.axes.map(axis=>((p.x-s.body!.center.x)*axis.x+(p.y-s.body!.center.y)*axis.y+(p.z-s.body!.center.z)*axis.z)/(axis.x**2+axis.y**2+axis.z**2)/.5))<1)return;
-  s.attack.terrainContactCount=(s.attack.terrainContactCount??0)+1;STORM_TERRAIN_EFFECTS.contacts++;if(s.indices[s.index]===s.next.length-1)STORM_TERRAIN_EFFECTS.tipContacts++;else STORM_TERRAIN_EFFECTS.distalContacts++;
-  if(queueStormTerrainExplosion(s.stormId,s.dimension,s.attack,p)){s.attack.terrainContactPosition={...p};return p;}
+  if(giant)giant.stats.terrainIntersections++;
+  if(s.body&&Math.hypot(...s.body.axes.map(axis=>((p.x-s.body!.center.x)*axis.x+(p.y-s.body!.center.y)*axis.y+(p.z-s.body!.center.z)*axis.z)/(axis.x**2+axis.y**2+axis.z**2)/.5))<1){if(giant)giantContactMarker(s.stormId,s.dimension,s.attack,"rejected",p,"body exclusion");return;}
+  if(giant)giantContactMarker(s.stormId,s.dimension,s.attack,"contact",p);
+  s.attack.terrainContactCount=(s.attack.terrainContactCount??0)+1;STORM_TERRAIN_EFFECTS.contacts++;if((s.tracks?.[s.index]?.node??s.indices[s.index])===s.next.length-1)STORM_TERRAIN_EFFECTS.tipContacts++;else STORM_TERRAIN_EFFECTS.distalContacts++;
+  if(queueStormTerrainExplosion(s.stormId,s.dimension,s.attack,p,{block,normal:faceNormal(hit?.face)??(s.attack.block?s.attack.normal:undefined),motion:{x:to.x-from.x,y:to.y-from.y,z:to.z-from.z}})){s.attack.terrainContactPosition={...p};return p;}
  }catch(error){s.attack.effectsFailure=String(error);reportCaughtError("stormTerrainExplosions","sample terrain trajectory",error,{cooldownTicks:100});}finally{STORM_TERRAIN_EFFECTS.probeMs+=Date.now()-at;STORM_TERRAIN_EFFECTS.peakProbeMs=Math.max(STORM_TERRAIN_EFFECTS.peakProbeMs,STORM_TERRAIN_EFFECTS.probeMs);}
 };
 const processSweeps=()=>{
  const budget=Math.floor(setting("probes_per_tick",64,128));let scans=128;
  while(sweeps.length&&probes<budget&&scans-->0){
-  const s=sweeps.shift()!;if(s.blocked||s.until<system.currentTick||!enabled()||s.attack.stage==="cancelled"&&!s.attack.committed)continue;
-  const i=s.indices[s.index],a=s.previous[i],b=s.next[i],steps=Math.min(64,Math.max(1,Math.ceil(distance(a,b)/Math.max(.5,setting("spacing",4,12))))),offset=offsets[s.offset];
-  const point=(t:number)=>({x:a.x+(b.x-a.x)*t+offset.x*s.radius,y:a.y+(b.y-a.y)*t+offset.y*s.radius,z:a.z+(b.z-a.z)*t+offset.z*s.radius});
+  const s=sweeps.shift()!;if(s.blocked||s.until<system.currentTick||!enabled()||giantContactState(s.attack)?.stats.closed||s.attack.stage==="cancelled"&&!s.attack.committed)continue;
+  const i=s.indices[s.index],a=s.tracks?.[s.index]?.from??s.previous[i],b=s.tracks?.[s.index]?.to??s.next[i],steps=s.tracks?1:Math.min(64,Math.max(1,Math.ceil(distance(a,b)/Math.max(.5,setting("spacing",4,12))))),offset=offsets[s.offsetIndices?.[s.offset]??s.offset];
+  const point=(t:number)=>s.tracks?{x:(t?b.x:a.x)+offset.x*s.radius,y:(t?b.y:a.y)+offset.y*s.radius,z:(t?b.z:a.z)+offset.z*s.radius}:{x:a.x+(b.x-a.x)*t+offset.x*s.radius,y:a.y+(b.y-a.y)*t+offset.y*s.radius,z:a.z+(b.z-a.z)*t+offset.z*s.radius};
   contact(s,point(s.step/steps),point((s.step+1)/steps));
-  if(++s.step>=steps){s.step=0;if(++s.offset>=offsets.length){s.offset=0;s.index++;}}
-  if(!s.blocked&&s.index<s.indices.length)sweeps.push(s);
+  if(++s.step>=steps){s.step=0;if(++s.offset>=(s.offsetIndices?.length??offsets.length)){s.offset=0;s.index++;}}
+  if(!s.blocked&&s.index<(s.tracks?.length??s.indices.length))sweeps.push(s);
  }
  STORM_TERRAIN_EFFECTS.pendingTrajectories=sweeps.length;
 };
 export const sampleStormTerrainTrajectory=(stormId:string,dimension:Dimension,attack:StormAttack,previous:Vector3[]|undefined,next:Vector3[],radius:number,body?:Body)=>{
  begin();if(!enabled()||!previous||previous.length!==next.length||next.length<2||![...previous,...next].every(p=>Number.isFinite(p.x+p.y+p.z))||!Number.isFinite(radius)||radius<0||attack.stage==="preparing"||attack.stage==="cancelled"||attack.kind==="stab"&&!attack.committed)return;
+ const giant=giantContactState(attack);if(giant?.stats.closed)return;
  const start=attack.kind==="smack"?Math.min(next.length-1,Math.max(3,next.length-4)):next.length-1,tip=next.length-1;
  attack.tipPosition={...next[tip]};attack.sweptTrajectoryLength=(attack.sweptTrajectoryLength??0)+Math.max(...next.slice(start).map((p,i)=>distance(previous[start+i],p)));
- const sweep:Sweep={stormId,dimension,attack,previous:previous.map(p=>({...p})),next:next.map(p=>({...p})),radius,body,indices:[tip,...Array.from({length:next.length-start-1},(_,i)=>start+i)],index:0,step:0,offset:0,until:system.currentTick+100};
- if(sweeps.length<64&&sweeps.filter(s=>s.attack===attack).length<2)sweeps.push(sweep);else{attack.rejections??={};attack.rejections["trajectory queue limit"]=(attack.rejections["trajectory queue limit"]??0)+1;}
+ const indices=giant?giantContactNodes(previous,next):[tip,...Array.from({length:next.length-start-1},(_,i)=>start+i)];
+ const sweep:Sweep={stormId,dimension,attack,previous:giant?previous:previous.map(p=>({...p})),next:giant?next:next.map(p=>({...p})),radius,body,indices,index:0,step:0,offset:0,until:system.currentTick+100};
+ if(giant){
+  giant.stats.sweptFrames++;giant.stats.trackedNodes=indices;giant.stats.nodeNames=indices.map(i=>giant.names[i]??"tip");
+  sweep.tracks=indices.map(node=>({from:previous![node],to:next[node],node}));
+  for(let i=Math.max(3,tip-4);i<tip;i++)sweep.tracks.push({node:i,from:{x:(previous[i].x+previous[i+1].x)/2,y:(previous[i].y+previous[i+1].y)/2,z:(previous[i].z+previous[i+1].z)/2},to:{x:(next[i].x+next[i+1].x)/2,y:(next[i].y+next[i+1].y)/2,z:(next[i].z+next[i+1].z)/2}});
+  const pair=1+system.currentTick%3*2;sweep.offsetIndices=[0,pair,pair+1];sweep.queries=new Map();giant.stats.radius=radius;giant.stats.sampleOffsets=sweep.offsetIndices;
+  if(giantContactDebugEnabled(stormId,giant.owner)){
+   for(const track of sweep.tracks){giantContactMarker(stormId,dimension,attack,track.node===tip?"tip":"node",track.to);giantContactMarker(stormId,dimension,attack,"previous",track.from);}
+   for(const index of sweep.offsetIndices.slice(1)){const offset=offsets[index];giantContactMarker(stormId,dimension,attack,"radius",{x:next[tip].x+offset.x*radius,y:next[tip].y+offset.y*radius,z:next[tip].z+offset.z*radius});}
+   for(const track of sweep.tracks)giantContactPath(stormId,dimension,attack,track.from,track.to);
+  }
+ }
+ if(sweeps.length<64&&sweeps.filter(s=>s.attack===attack).length<2)sweeps.push(sweep);else{attack.rejections??={};attack.rejections["trajectory queue limit"]=(attack.rejections["trajectory queue limit"]??0)+1;if(giant)giant.stats.droppedFrames++;}
  STORM_TERRAIN_EFFECTS.pendingTrajectories=sweeps.length;
  return probes<Math.floor(setting("probes_per_tick",64,128))?contact(sweep,previous[tip],next[tip]):undefined;
 };
-export const stormTerrainExplosionDiagnostic=(attack:StormAttack|undefined)=>({kind:attack?.kind??null,tip:attack?.tipPosition??null,contact:attack?.terrainContactPosition??null,sweptLength:attack?.sweptTrajectoryLength??0,contacts:attack?.terrainContactCount??0,requested:attack?.terrainExplosionsRequested??0,attempts:attack?.explosionSpawnAttempts??0,spawned:attack?.terrainExplosionsSpawned??0,impacts:attack?.terrainExplosionsCompleted??0,rejections:attack?.rejections??{},pending:attack?.effectsPending??0,active:STORM_TERRAIN_EFFECTS.active,pendingTrajectories:STORM_TERRAIN_EFFECTS.pendingTrajectories,blocksDestroyed:null,lastSpawnError:attack?.effectsFailure??null,shared:STORM_TERRAIN_EFFECTS,falling:FALLING_EXPLOSION_STATS,processingMs:STORM_TERRAIN_EFFECTS.processingMs});
+export const finishStormGiantTrajectory=(attack:StormAttack)=>{if(!giantContactState(attack))return;finishGiantContact(attack);for(let i=sweeps.length-1;i>=0;i--)if(sweeps[i].attack===attack)sweeps.splice(i,1);STORM_TERRAIN_EFFECTS.pendingTrajectories=sweeps.length;};
+export const stormTerrainExplosionDiagnostic=(attack:StormAttack|undefined)=>({kind:attack?.kind??null,rawContactPoint:null,resolvedExplosionPoint:null,surfaceProjected:false,surfaceProjectionDistance:0,surfaceNormal:null,predictionUsed:false,predictionDirection:null,predictionDistance:0,predictedRawPoint:null,predictedSurfacePoint:null,predictionAccepted:false,predictionRejectedReason:null,predictiveExplosionSpawned:false,...(attack?presentations.get(attack):{}),...(attack?predictions.get(attack):{}),tip:attack?.tipPosition??null,contact:attack?.terrainContactPosition??null,sweptLength:attack?.sweptTrajectoryLength??0,contacts:attack?.terrainContactCount??0,requested:attack?.terrainExplosionsRequested??0,attempts:attack?.explosionSpawnAttempts??0,spawned:attack?.terrainExplosionsSpawned??0,impacts:attack?.terrainExplosionsCompleted??0,rejections:attack?.rejections??{},pending:attack?.effectsPending??0,active:STORM_TERRAIN_EFFECTS.active,pendingTrajectories:STORM_TERRAIN_EFFECTS.pendingTrajectories,blocksDestroyed:null,tracking:giantContactDiagnostic(attack),activeForAttack:attack?Array.from(active.values()).filter(j=>j.attack===attack).length:0,lastSpawnError:attack?.effectsFailure??null,shared:STORM_TERRAIN_EFFECTS,falling:FALLING_EXPLOSION_STATS,processingMs:STORM_TERRAIN_EFFECTS.processingMs});
+
+export const stormGiantContactStatus=(attack:StormAttack|undefined,owner:string)=>{const stats=giantContactDiagnostic(attack);return `${owner} ${attack?.kind??"idle"} | nodes=${stats?.trackedNodes.length??0} sweeps=${stats?.sweptFrames??0} terrain=${stats?.terrainIntersections??0} contacts=${stats?.contactEnters??0} explosions=${attack?.terrainExplosionsSpawned??0} rejectedSpatial=${stats?.spatialRejections??0} sameRegion=${stats?.sameRegionRejections??0} pending=${attack?.effectsPending??0} projected=${attack&&presentations.get(attack)?.surfaceProjected?1:0} predicted=${attack&&predictions.get(attack)?.predictiveExplosionSpawned?1:0} cooldown=${stats?.timeCooldownRejections??0}`;};

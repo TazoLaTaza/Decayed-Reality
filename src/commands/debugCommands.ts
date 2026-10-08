@@ -13,6 +13,7 @@ import { runStormTiltControl } from "../storm_head/orientation.js";
 import { readStormA1, stormA1Eligible } from "../systems/stormTentacle.js";
 import { readStormGiant, readStormGiantRuntime, stormGiantEligible } from "../systems/stormGiantTentacle.js";
 import { STORM_GIANT_RIGS } from "../systems/stormGiantRigData.js";
+import { clearGiantContactDebug } from "../systems/stormGiantContact.js";
 import { routeGiantTentacleControl, routeGiantTentacleForce } from "../systems/stormTentacleForce.js";
 
 const contactCommand=(ctx:CommandContext,key?:"scale"|"offset",report=false)=>{
@@ -63,7 +64,7 @@ const tentacleCommand=(ctx:CommandContext)=>{
  }
  if(!STORM_GIANT_RIGS.some(r=>r.id===owner)&&owner!=="all")return fail("Use nearest [a|lower|side], lower1..lower6, giant_left, giant_right or all.");
  if(["smack","slam","stab"].includes(action)){if(owner==="all")return fail("Choose one attack owner.");routeGiantTentacleForce(action as "smack"|"slam"|"stab",owner,player);return;}
- if(!["smack_random","grab","hurt","damage","damage_clear","release","status","profile_on","profile_off","summary","history","dump","debug_on","debug_off"].includes(action))return fail("Use grab, smack, slam, stab, hurt, damage <tier>, damage_clear, release or status.");
+ if(!["contact_debug","smack_random","grab","hurt","damage","damage_clear","release","status","profile_on","profile_off","summary","history","dump","debug_on","debug_off"].includes(action))return fail("Use contact_debug on/off, grab, smack, slam, stab, hurt, damage <tier>, damage_clear, release or status.");
  routeGiantTentacleControl([owner,action,value].filter(v=>v!==undefined).join(" "),player);
 };
 
@@ -93,7 +94,7 @@ export default commandGroup({
       run(ctx) {
         const p = sourcePlayer(ctx.origin);
         if (!p) return fail("§cDebug commands require a player origin.");
-        for(const storm of getStorms())if(storm.dimension.id===p.dimension.id)clearContactDebug(storm);
+        for(const storm of getStorms())if(storm.dimension.id===p.dimension.id){clearContactDebug(storm);clearGiantContactDebug(storm.id);}
         return ok(`§aStorm debug overlay ${setStormDebugOverlay(p, false) ? "ON" : "OFF"}.`);
       },
     },
@@ -111,7 +112,7 @@ export default commandGroup({
         const p = sourcePlayer(ctx.origin);
         if (!p) return fail("§cDebug commands require a player origin.");
         const count = clearStormDebugMode(p);
-        for(const storm of getStorms())if(storm.dimension.id===p.dimension.id)clearContactDebug(storm,true);
+        for(const storm of getStorms())if(storm.dimension.id===p.dimension.id){clearContactDebug(storm,true);clearGiantContactDebug(storm.id);}
         setStormDebugOverlay(p, false);
         return ok(`§aCleared debug mode on ${count} storm(s) and disabled overlay.`);
       },

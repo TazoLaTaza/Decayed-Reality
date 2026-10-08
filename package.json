@@ -35,7 +35,8 @@
     "validate:storm-giant": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" validate:storm-giant",
     "test:storm-giant": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:storm-giant",
     "test:tentacle-explosions": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:tentacle-explosions",
-    "test:storm-explosion-queue": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:storm-explosion-queue"
+    "test:storm-explosion-queue": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:storm-explosion-queue",
+    "test:giant-contact": "node --experimental-strip-types \"D:/mydocs-server/Add-on_Making/tooling/run-task.ts\" test:giant-contact"
   },
   "keywords": [],
   "author": "",

@@ -308,6 +308,8 @@ export const runTentacleContact = (
     owner?: TentacleChannel,
     report?: OwnerReport,
     centered=false,
+    normal?:Vector3,
+    motion?:Vector3,
   ) => {
     const procedural=owner!==undefined&&isTentacleManaged(storm,owner);
     const effect = centered?point:{ x: point.x + 0.5, y: point.y + 0.5, z: point.z + 0.5 },
@@ -320,7 +322,7 @@ export const runTentacleContact = (
     ) {
       recent.set(key,tick+10);recent.set(surface,tick+40);effects++;
       try {
-        if(procedural){const accepted=queueStormContactExplosion(storm.id,storm.dimension,effect);if(accepted&&report)report.explosionsRequested++;return accepted;}
+        if(procedural){const accepted=queueStormContactExplosion(storm.id,storm.dimension,effect,normal,motion);if(accepted&&report)report.explosionsRequested++;return accepted;}
         const entity = storm.dimension.spawnEntity(
           "decayed:storm_explosion",
           effect,
@@ -418,7 +420,7 @@ export const runTentacleContact = (
     if (hit && (!obstruction||distance(hit.block.location,obstruction)<0.01) && canStormDestroy(hit.block, filters) && !hit.block.isLiquid) {
       if (report) report.terrainHits++;
       marker(storm, owner, "decayed_debug:target", hit.block.location);
-      if(removeContact(storm,hit.block.location,radius,owner,report))return hit.block.location;
+      if(removeContact(storm,hit.block.location,radius,owner,report,false,({Up:{x:0,y:1,z:0},Down:{x:0,y:-1,z:0},East:{x:1,y:0,z:0},West:{x:-1,y:0,z:0},South:{x:0,y:0,z:1},North:{x:0,y:0,z:-1}} as Record<string,Vector3>)[hit.face],direction))return hit.block.location;
     }
   };
   for(const[key,contact]of poseContacts){
