@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "./core/RuntimePerformance.js";
 import { reportCaughtError } from "./core/diagnostics.js";
 import { scheduleInterval } from "./core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -76,7 +77,7 @@ function processThreat(threat:Threat,tick:number):void {
 
   let nearbyMobs:Entity[]=[];
   const dim = threat.entityRef.dimension;
-  try { nearbyMobs = dim.getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius }); } catch(error){reportCaughtError("mobflee","nearbyMobs = dim.getEntities({ families: [\"mob\"], location: threatLoc, maxDistance: threatRadius }); at source line 74",error); return; }
+  try { nearbyMobs = (countRuntimeOperation("entityQueries"),dim.getEntities({ families: ["mob"], location: threatLoc, maxDistance: threatRadius })); } catch(error){reportCaughtError("mobflee","nearbyMobs = dim.getEntities({ families: [\"mob\"], location: threatLoc, maxDistance: threatRadius }); at source line 74",error); return; }
 
   for (const mob of nearbyMobs) {
     try {
@@ -108,7 +109,7 @@ function processThreat(threat:Threat,tick:number):void {
       if (!isFlying && ((tick + hash) % OBSTACLE_CHECK_INTERVAL === 0)) {
         try {
           const fx = mLoc.x + dirx * 0.6, fz = mLoc.z + dirz * 0.6;
-          const front = dim.getBlock({ x: fx, y: mLoc.y, z: fz });
+          const front = (countRuntimeOperation("blockQueries"),dim.getBlock({ x: fx, y: mLoc.y, z: fz }));
           if (front && !NON_SOLID.has(front.typeId)) vertical = 0.5;
         } catch(error){reportCaughtError("mobflee","const fx = mLoc.x + dirx * 0.6, fz = mLoc.z + dirz * 0.6; const front = dim.getBlock({ x: fx, y: mLoc.y, z: fz }); if (front && !NON_SOLID.h at source line 108",error);}
       }

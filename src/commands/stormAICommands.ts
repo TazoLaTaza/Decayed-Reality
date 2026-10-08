@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { ADMIN, commandGroup, entityParam, enumParam, floatParam } from "./common.js";
 import { fail, ok, selectStorms } from "../systems/commandHelpers.js";
@@ -43,7 +44,7 @@ export default commandGroup({
         const storms=selectStorms(ctx.origin,target||"nearest",ctx.args.entity as never);
         if (!storms.length) return fail("§cNo valid storm found.");
         let n = 0;
-        for (const s of storms) try { s.setDynamicProperty("q_last_action", ACTION_ID[mode]); n++; } catch(error){reportCaughtError("commands/stormAICommands","s.setDynamicProperty(\"q_last_action\", ACTION_ID[mode]); n++; at source line 43",error);}
+        for (const s of storms) try { (countRuntimeOperation("dynamicWrites"),s.setDynamicProperty("q_last_action", ACTION_ID[mode])); n++; } catch(error){reportCaughtError("commands/stormAICommands","s.setDynamicProperty(\"q_last_action\", ACTION_ID[mode]); n++; at source line 43",error);}
         return ok(`§aForced StormAI ${mode} on ${n} storm(s).`);
       },
     },

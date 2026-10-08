@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { LocationInUnloadedChunkError,LocationOutOfWorldBoundariesError } from "@minecraft/server";
 import type { Entity,Vector3 } from "@minecraft/server";
 import { findStormAttackSurface,safeStormAttackBlock,stormSurfaceNormal } from "./stormTentacleCombat.js";
@@ -10,10 +11,10 @@ export const giantLoaded=(entity:Entity,p:Vector3)=>{
  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.z))return false;
  try{return p.y>=entity.dimension.heightRange.min&&p.y<entity.dimension.heightRange.max&&entity.dimension.isChunkLoaded(p);}catch(error){if(giantLocationUnavailable(error))return false;throw error;}
 };
-export const giantSurfaceValid=(storm:Entity,surface:StormAttackSurface)=>giantLoaded(storm,surface.block)&&safeStormAttackBlock(storm.dimension.getBlock(surface.block));
+export const giantSurfaceValid=(storm:Entity,surface:StormAttackSurface)=>giantLoaded(storm,surface.block)&&safeStormAttackBlock((countRuntimeOperation("blockQueries"),storm.dimension.getBlock(surface.block)));
 export const fitGiantSurface=(storm:Entity,surface:StormAttackSurface)=>{
  const n=surface.normal,u=Math.abs(n.y)>.8?{x:1,y:0,z:0}:{x:n.z,y:0,z:-n.x},v={x:n.y*u.z-n.z*u.y,y:n.z*u.x-n.x*u.z,z:n.x*u.y-n.y*u.x},points:Vector3[]=[];let rays=0;
- for(const tangent of [u,v]){const from=giantOffset(giantOffset(surface.point,tangent,2),n,3),to=giantOffset(from,n,-6);if(!giantLoaded(storm,from)||!giantLoaded(storm,to))return{surface,rays};rays++;const hit=storm.dimension.getBlockFromRay(from,{x:-n.x,y:-n.y,z:-n.z},{maxDistance:6,includeLiquidBlocks:false,includePassableBlocks:false});if(!hit||!safeStormAttackBlock(hit.block)||!stormSurfaceNormal(hit.face))return{surface,rays};points.push({x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z});}
+ for(const tangent of [u,v]){const from=giantOffset(giantOffset(surface.point,tangent,2),n,3),to=giantOffset(from,n,-6);if(!giantLoaded(storm,from)||!giantLoaded(storm,to))return{surface,rays};rays++;const hit=(countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from,{x:-n.x,y:-n.y,z:-n.z},{maxDistance:6,includeLiquidBlocks:false,includePassableBlocks:false}));if(!hit||!safeStormAttackBlock(hit.block)||!stormSurfaceNormal(hit.face))return{surface,rays};points.push({x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z});}
  const a={x:points[0].x-surface.point.x,y:points[0].y-surface.point.y,z:points[0].z-surface.point.z},b={x:points[1].x-surface.point.x,y:points[1].y-surface.point.y,z:points[1].z-surface.point.z},normal={x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x},length=Math.hypot(normal.x,normal.y,normal.z),sign=dot(normal,n)>=0?1:-1;
  if(length>.001){normal.x*=sign/length;normal.y*=sign/length;normal.z*=sign/length;if(dot(normal,n)>.5)return{surface:{...surface,normal},rays};}return{surface,rays};
 };
@@ -28,7 +29,7 @@ export const giantSweepClear=(storm:Entity,previous:Vector3[],next:Vector3[],sur
   if(i<next.length-1&&fraction===1)continue;
   const from={x:previous[i-1].x+(previous[i].x-previous[i-1].x)*fraction,y:previous[i-1].y+(previous[i].y-previous[i-1].y)*fraction,z:previous[i-1].z+(previous[i].z-previous[i-1].z)*fraction},to={x:next[i-1].x+(next[i].x-next[i-1].x)*fraction,y:next[i-1].y+(next[i].y-next[i-1].y)*fraction,z:next[i-1].z+(next[i].z-next[i-1].z)*fraction};
   if(!giantLoaded(storm,from)||!giantLoaded(storm,to))return{clear:false,rays,reason:"unloaded swept chain",ignoredWindupSamples,ignoredShaftSamples};const distance=tentacleDistance(from,to);if(distance<.02)continue;
-  rays++;const hit=storm.dimension.getBlockFromRay(from,{x:(to.x-from.x)/distance,y:(to.y-from.y)/distance,z:(to.z-from.z)/distance},{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false});if(!hit)continue;
+  rays++;const hit=(countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from,{x:(to.x-from.x)/distance,y:(to.y-from.y)/distance,z:(to.z-from.z)/distance},{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false}));if(!hit)continue;
   const p={x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z};
   const destructible=safeStormAttackBlock(hit.block);
   if(smackStage&&destructible&&(smackStage==="windup"||i<next.length-5)){if(smackStage==="windup")ignoredWindupSamples++;else ignoredShaftSamples++;continue;}

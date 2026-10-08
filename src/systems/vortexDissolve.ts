@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -39,7 +41,7 @@ const currentValue=(entity:Entity):number=>{
 
 const setValue=(entity:Entity,value:number):void=>{
   if(!valid(entity))return;
-  try{entity.setProperty(PROPERTY as never,clamp(Math.round(value),MIN_VALUE,MAX_VALUE) as never)}catch(error){reportCaughtError("systems/vortexDissolve","entity.setProperty(PROPERTY as never,clamp(Math.round(value),MIN_VALUE,MAX_VALUE) as never) at source line 40",error);}
+  try{(countRuntimeOperation("propertyWrites"),entity.setProperty(PROPERTY as never,clamp(Math.round(value),MIN_VALUE,MAX_VALUE) as never))}catch(error){reportCaughtError("systems/vortexDissolve","entity.setProperty(PROPERTY as never,clamp(Math.round(value),MIN_VALUE,MAX_VALUE) as never) at source line 40",error);}
 };
 
 /** Only the central rendered Storm body owns the debris vortex. Heads and severed bodies never dissolve it. */
@@ -96,15 +98,15 @@ export const updateVortexDissolve=(storm:Entity):void=>{
 };
 
 // Health-change fires as the body reaches zero HP, before relying on the later death callback/cache state.
-world.afterEvents.entityHealthChanged.subscribe(({entity,newValue})=>{
+world.afterEvents.entityHealthChanged.subscribe(profileCallback("systems/vortexDissolve/event:EntityHealthChangedAfterEventSignal",({entity,newValue})=>{
   if(newValue>0)return;
   try{beginDeathDissolve(entity)}catch(error){reportCaughtError("systems/vortexDissolve","beginDeathDissolve(entity) at source line 99",error);}
-});
+}));
 
 // Keep entityDie as a fallback for kill paths that do not produce a normal health transition.
-world.afterEvents.entityDie.subscribe(({deadEntity})=>{
+world.afterEvents.entityDie.subscribe(profileCallback("systems/vortexDissolve/event:EntityDieAfterEventSignal",({deadEntity})=>{
   try{beginDeathDissolve(deadEntity)}catch(error){reportCaughtError("systems/vortexDissolve","beginDeathDissolve(deadEntity) at source line 104",error);}
-});
+}));
 
 scheduleInterval("systems/vortexDissolve","visual",()=>{
   for(const storm of cache.dragons??[]){

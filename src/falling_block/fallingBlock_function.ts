@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { BlockPermutation } from '@minecraft/server';
@@ -20,7 +21,7 @@ const makeBlockFall=(block:Block,definition:FallingDefinition,fallingEntity:stri
     }
     const layerState=block.permutation.getState(definition.layerState as never);
     block.setPermutation(BlockPermutation.resolve("minecraft:air"));
-    if(layerState!==undefined&&definition.layerProperty)block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5}).setProperty(definition.layerProperty,layerState);
+    if(layerState!==undefined&&definition.layerProperty)(countRuntimeOperation("propertyWrites"),block.dimension.spawnEntity(fallingEntity,{x:location.x+0.5,y:location.y,z:location.z+0.5}).setProperty(definition.layerProperty,layerState));
 };
 
 export function checkBlocksToFall(block:Block|undefined,fallingBlock:string,fallingEntity:string):void {

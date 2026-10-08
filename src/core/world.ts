@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "./RuntimePerformance.js";
 import { Entity, system, world } from "@minecraft/server";
 import type { Dimension, Scoreboard, ScoreboardIdentity, ScoreboardObjective } from "@minecraft/server";
 import { reportCaughtError } from "./diagnostics.js";
@@ -70,7 +71,7 @@ export const dimensions=():Dimension[]=>{
     catch(error){reportCaughtError("core/world",`resolve dimension ${id}`,error,{cooldownTicks:200})}
   }
   try{
-    for(const player of world.getAllPlayers())try{addDimension(discovered,seen,player.dimension)}
+    for(const player of (countRuntimeOperation("entityQueries"),world.getAllPlayers()))try{addDimension(discovered,seen,player.dimension)}
     catch(error){reportCaughtError("core/world","inspect player dimension",error,{cooldownTicks:200})}
   }catch(error){reportCaughtError("core/world","enumerate players for dimensions",error,{cooldownTicks:200})}
   if(discovered.length===0&&dimensionCache.length>0)return dimensionCache;
@@ -83,7 +84,7 @@ export const playerDimensions=():Dimension[]=>{
   if(tick>=0&&playerDimensionCacheTick>=0&&tick-playerDimensionCacheTick<20)return playerDimensionCache;
   const seen=new Set<string>(),discovered:Dimension[]=[];
   try{
-    for(const player of world.getAllPlayers())try{addDimension(discovered,seen,player.dimension)}
+    for(const player of (countRuntimeOperation("entityQueries"),world.getAllPlayers()))try{addDimension(discovered,seen,player.dimension)}
     catch(error){reportCaughtError("core/world","inspect occupied player dimension",error,{cooldownTicks:200})}
   }catch(error){reportCaughtError("core/world","enumerate occupied dimensions",error,{cooldownTicks:200})}
   playerDimensionCache=discovered;playerDimensionCacheTick=tick;return playerDimensionCache;

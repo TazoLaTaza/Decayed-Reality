@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -66,7 +68,7 @@ const valid=(entity:Entity|Player|undefined|null):entity is Entity|Player=>{try{
 const floorPosition=(position:Vector3):Vector3=>({x:Math.floor(position.x),y:Math.floor(position.y),z:Math.floor(position.z)});
 
 /** Reads one block without propagating unloaded-chunk or boundary errors. */
-const getBlockSafe=(dimension:Dimension,position:Vector3):Block|null=>{try{return dimension.getBlock(position)??null}catch(error){reportCaughtError("world_mechanics/worldTweaks","return dimension.getBlock(position)??null at source line 63",error);return null}};
+const getBlockSafe=(dimension:Dimension,position:Vector3):Block|null=>{try{return (countRuntimeOperation("blockQueries"),dimension.getBlock(position))??null}catch(error){reportCaughtError("world_mechanics/worldTweaks","return dimension.getBlock(position)??null at source line 63",error);return null}};
 
 const isReviveCleanupBlock=(typeId:string):boolean=>REVIVE_EXACT_BLOCKS.has(typeId)||typeId.startsWith("decayed:withered_")||typeId.startsWith("decayed:storm_flesh_")||typeId.startsWith("decayed:chiseled_withered_")||typeId.startsWith("decayed:smooth_withered_");
 
@@ -116,7 +118,7 @@ const getScore=(entity:Entity,objectiveId:string):number|null=>{
 /** Checks a cluster's stored block, held equipment, and inventory for any build item. */
 const hasItemAnywhere=(entity:Entity,itemSet:ReadonlySet<string>):boolean=>{
   try{
-    const stored=entity.getDynamicProperty("decayed:cluster_block");
+    const stored=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("decayed:cluster_block"));
     if(typeof stored==="string"&&itemSet.has(stored))return true;
     const equipped=entity.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
     if(equipped&&itemSet.has(equipped.typeId))return true;
@@ -146,9 +148,9 @@ const refreshLocalCache=():void=>{
   localCache.clusters=needsBuild?[...(cache.shakingClusters??[])]:[];
   localCache.stormHeads=needsBuild?[...(cache.stormHeads??[])]:[];
 
-  try{localCache.targets=needsBuild?(EntityTypes.get("misc:target")?dimension.getEntities({type:"misc:target"}):[]):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.targets=needsBuild?dimension.getEntities({type:\"misc:target\"}):[] at source line 109",error);localCache.targets=[]}
-  try{localCache.commandVisuals=enabled("command_block_visuals.enabled",true)?dimension.getEntities({type:"decayed:command_block_visuals"}):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.commandVisuals=enabled(\"command_block_visuals.enabled\",true)?dimension.getEntities({type:\"decayed:command_block_visuals\"}):[] at source line 110",error);localCache.commandVisuals=[]}
-  try{localCache.items=enabled("powered_beacon.enabled",true)?dimension.getEntities({type:"minecraft:item"}):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.items=enabled(\"powered_beacon.enabled\",true)?dimension.getEntities({type:\"minecraft:item\"}):[] at source line 111",error);localCache.items=[]}
+  try{localCache.targets=needsBuild?(EntityTypes.get("misc:target")?(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"misc:target"})):[]):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.targets=needsBuild?dimension.getEntities({type:\"misc:target\"}):[] at source line 109",error);localCache.targets=[]}
+  try{localCache.commandVisuals=enabled("command_block_visuals.enabled",true)?(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"decayed:command_block_visuals"})):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.commandVisuals=enabled(\"command_block_visuals.enabled\",true)?dimension.getEntities({type:\"decayed:command_block_visuals\"}):[] at source line 110",error);localCache.commandVisuals=[]}
+  try{localCache.items=enabled("powered_beacon.enabled",true)?(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"minecraft:item"})):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.items=enabled(\"powered_beacon.enabled\",true)?dimension.getEntities({type:\"minecraft:item\"}):[] at source line 111",error);localCache.items=[]}
 };
 
 /** Removes command-block visual entities whose backing custom block no longer exists. */
@@ -231,7 +233,7 @@ const tickPoweredBeacons=():void=>{
 
     const spawnPosition={x:beaconPosition.x+0.5,y:beaconPosition.y+1,z:beaconPosition.z+0.5};
     try{
-      if(!dimension.getEntities({type:"decayed:powered_beacon",location:spawnPosition,maxDistance:2}).length)
+      if(!(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"decayed:powered_beacon",location:spawnPosition,maxDistance:2})).length)
         dimension.spawnEntity("decayed:powered_beacon",spawnPosition);
     }catch(error){reportCaughtError("world_mechanics/worldTweaks","spawn powered beacon",error,{level:"error",cooldownTicks:100})}
   }
@@ -332,36 +334,36 @@ const replaceJukeboxItems=():void=>{
   }
 };
 
-system.afterEvents.scriptEventReceive.subscribe(event=>{
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("world_mechanics/worldTweaks/event:ScriptEventCommandMessageAfterEventSignal",event=>{
   if(event.id!=="decayed:play_dead_revive_cleanup")return;
   const source=event.sourceEntity;
   if(!source?.isValid)return;
   startReviveCleanup(source);
-});
+}));
 
-world.afterEvents.entitySpawn.subscribe(({entity})=>{
+world.afterEvents.entitySpawn.subscribe(profileCallback("world_mechanics/worldTweaks/event:EntitySpawnAfterEventSignal",({entity})=>{
   if(!enabled("enabled",true)||!enabled("flesh_deposit_impulse.enabled",true)||entity.typeId!=="decayed:flesh_deposit")return;
   deferNextTick("world_mechanics/worldTweaks","gameplay",()=>launchFleshDeposit(entity));
-});
+}));
 
-world.afterEvents.playerPlaceBlock.subscribe(({block,dimension})=>{
+world.afterEvents.playerPlaceBlock.subscribe(profileCallback("world_mechanics/worldTweaks/event:PlayerPlaceBlockAfterEventSignal",({block,dimension})=>{
   if(PISTON_TYPES.has(block.typeId))indexPiston(dimension,block.location);
-});
+}));
 
-world.afterEvents.playerBreakBlock.subscribe(({block,dimension,brokenBlockPermutation})=>{
+world.afterEvents.playerBreakBlock.subscribe(profileCallback("world_mechanics/worldTweaks/event:PlayerBreakBlockAfterEventSignal",({block,dimension,brokenBlockPermutation})=>{
   if(PISTON_TYPES.has(brokenBlockPermutation.type.id))unindexPiston(dimension,block.location);
-});
+}));
 
-world.afterEvents.explosion.subscribe(event=>{
+world.afterEvents.explosion.subscribe(profileCallback("world_mechanics/worldTweaks/event:ExplosionAfterEventSignal",event=>{
   try{
     for(const block of event.getImpactedBlocks())if(PISTON_TYPES.has(block.typeId))unindexPiston(event.dimension,block.location);
   }catch(error){reportCaughtError("world_mechanics/worldTweaks","for(const block of event.getImpactedBlocks())if(PISTON_TYPES.has(block.typeId))unindexPiston(event.dimension,block.location); at source line 307",error);}
-});
+}));
 
 deferNextTick("world_mechanics/worldTweaks","gameplay",()=>{
   refreshLocalCache();
   if(!enabled("enabled",true)||!enabled("jukebox_replace.enabled",true))return;
-  try{if(world.getDynamicProperty("jukeboxes")===undefined)world.setDynamicProperty("jukeboxes",JSON.stringify({}))}catch(error){reportCaughtError("world_mechanics/worldTweaks","if(world.getDynamicProperty(\"jukeboxes\")===undefined)world.setDynamicProperty(\"jukeboxes\",JSON.stringify({})) at source line 313",error);}
+  try{if((countRuntimeOperation("dynamicReads"),world.getDynamicProperty("jukeboxes"))===undefined)(countRuntimeOperation("dynamicWrites"),world.setDynamicProperty("jukeboxes",JSON.stringify({})))}catch(error){reportCaughtError("world_mechanics/worldTweaks","if(world.getDynamicProperty(\"jukeboxes\")===undefined)world.setDynamicProperty(\"jukeboxes\",JSON.stringify({})) at source line 313",error);}
 });
 
 scheduleInterval("world_mechanics/worldTweaks","gameplay",refreshLocalCache,boundedInt("cache_refresh",20,5,200));

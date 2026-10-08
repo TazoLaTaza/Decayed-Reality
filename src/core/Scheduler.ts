@@ -1,5 +1,6 @@
 import { system } from "@minecraft/server";
 import { logDiagnostic, reportCaughtError } from "./diagnostics.js";
+import { addRuntimeCounter, profileCallback } from "./RuntimePerformance.js";
 
 // Dev test: false bypasses Decayed's cluster scheduler/time/count watchdog throttles. Bedrock's engine watchdog still applies.
 export const CLUSTER_WATCHDOG_LIMITS_ENABLED=true;
@@ -123,16 +124,16 @@ const runTask=(task:SchedulerTask,tick:number):void=>{
     const result=task.run({tick,lane:task.lane,pressure:health.pressure});task.runs++;
     if(result&&typeof result.then==="function"){
       asyncResult=true;
-      Promise.resolve(result).then(()=>settleAsync(task,tick,taskGeneration),error=>settleAsync(task,tick,taskGeneration,error)).catch(error=>{
+      Promise.resolve(result).then(profileCallback("Scheduler/settlement",()=>settleAsync(task,tick,taskGeneration)),profileCallback("Scheduler/settlement",error=>settleAsync(task,tick,taskGeneration,error))).catch(profileCallback("Scheduler/settlement",error=>{
         task.running=false;reportCaughtError("Scheduler",`${task.scope}/${task.id} promise settlement`,error,{level:"error",cooldownTicks:100});
-      });
+      }));
     }else{task.running=false;task.consecutiveErrors=0;completeOneShot(task)}
   }catch(error){task.running=false;recordFailure(task,"callback",error,tick)}
   const elapsed=Math.max(0,clockNow()-started);
   task.lastTick=tick;task.lastDurationMs=elapsed;task.totalDurationMs+=elapsed;task.averageDurationMs=task.runs?task.totalDurationMs/task.runs:0;task.maxDurationMs=Math.max(task.maxDurationMs,elapsed);task.deferrals=0;
   if(elapsed>=10)logDiagnostic("Scheduler","warn","slow scheduled task",{id:task.id,scope:task.scope,lane:task.lane,elapsedMs:elapsed,async:asyncResult});
 };
-const defer=(task:SchedulerTask):void=>{task.deferrals++;health.deferredLastTick++};
+const defer=(task:SchedulerTask):void=>{task.deferrals++;health.deferredLastTick++;addRuntimeCounter(task.scope,"deferredJobs")};
 const inspectRunningTasks=(tick:number):void=>{
   for(const task of tasks.values())if(task.running&&!task.suspended&&tick-task.runningSinceTick>=task.maxAsyncTicks){
     recordFailure(task,"asynchronous callback timeout",new Error(`Promise did not settle within ${task.maxAsyncTicks} ticks`),tick);
@@ -162,7 +163,7 @@ const schedulerTick=():void=>{
 
 export const startScheduler=():void=>{
   if(nativeRunId!==undefined)return;lastWallTime=Date.now();
-  try{nativeRunId=system.runInterval(schedulerTick,1)}catch(error){nativeRunId=undefined;reportCaughtError("Scheduler","start native ticker",error,{level:"error",cooldownTicks:20});throw error}
+  try{nativeRunId=system.runInterval(profileCallback("Scheduler/tick",schedulerTick),1)}catch(error){nativeRunId=undefined;reportCaughtError("Scheduler","start native ticker",error,{level:"error",cooldownTicks:20});throw error}
 };
 export const stopScheduler=():void=>{
   if(nativeRunId===undefined)return;const id=nativeRunId;nativeRunId=undefined;
@@ -193,7 +194,7 @@ const registerInternal=(options:SchedulerTaskOptions):SchedulerTask=>{
   if(previous&&!options.replaceExisting)throw new Error(`scheduled task id already exists: ${options.id}`);
   const registeredTick=system.currentTick;
   const handle=nextHandle--;
-  const task:SchedulerTask={...options,scope:validated.scope,lane:validated.lane,priority:validated.priority,handle,repeat:validated.repeat,failurePolicy:validated.failurePolicy,maxConsecutiveErrors:validated.maxConsecutiveErrors,maxAsyncTicks:validated.maxAsyncTicks,runs:0,errors:0,consecutiveErrors:0,deferrals:0,lastTick:-1,nextTick:registeredTick+validated.offset,lastDurationMs:0,lastAsyncDurationTicks:0,maxDurationMs:0,averageDurationMs:0,running:false,suspended:false,totalDurationMs:0,runningSinceTick:-1,generation:++generation};
+  const task:SchedulerTask={...options,run:profileCallback(validated.scope,options.run),enabled:options.enabled?profileCallback("Scheduler/enabled",options.enabled):undefined,interval:typeof options.interval==="function"?profileCallback("Scheduler/interval",options.interval):options.interval,scope:validated.scope,lane:validated.lane,priority:validated.priority,handle,repeat:validated.repeat,failurePolicy:validated.failurePolicy,maxConsecutiveErrors:validated.maxConsecutiveErrors,maxAsyncTicks:validated.maxAsyncTicks,runs:0,errors:0,consecutiveErrors:0,deferrals:0,lastTick:-1,nextTick:registeredTick+validated.offset,lastDurationMs:0,lastAsyncDurationTicks:0,maxDurationMs:0,averageDurationMs:0,running:false,suspended:false,totalDurationMs:0,runningSinceTick:-1,generation:++generation};
   if(previous){removeTask(previous);previous.suspended=true;logDiagnostic("Scheduler","warn","replaced duplicate task registration",{id:options.id})}
   tasks.set(task.id,task);handles.set(handle,task);laneTasks[task.lane].add(task);
   try{startScheduler()}catch(error){removeTask(task);throw error}

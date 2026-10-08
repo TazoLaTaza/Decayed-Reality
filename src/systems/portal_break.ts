@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -14,24 +16,24 @@ const LIQUID_BLOCKS=new Set(["minecraft:water","minecraft:flowing_water","minecr
 const SUPPORT_BLOCK_SKIP=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air","minecraft:portal"]);
 const DIRS=["north","south","east","west"];
 
-world.afterEvents.playerDimensionChange.subscribe(({player,fromDimension,toDimension})=>{
-  if(fromDimension.id!=="minecraft:overworld"||toDimension.id!=="minecraft:nether")return player.setDynamicProperty(DP,false);
+world.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/portal_break/event:PlayerDimensionChangeAfterEventSignal",({player,fromDimension,toDimension})=>{
+  if(fromDimension.id!=="minecraft:overworld"||toDimension.id!=="minecraft:nether")return (countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(DP,false));
   let location:Vector3;
-  try{location={...player.location}}catch(error){reportCaughtError("systems/portal_break","location={...player.location} at source line 18",error);return player.setDynamicProperty(DP,false)}
-  for(const entity of fromDimension.getEntities({families:["wither_storm_body"],location:{x:location.x*8,y:location.y,z:location.z*8},maxDistance:256})){
-    try{if(entity.isValid)return player.setDynamicProperty(DP,true)}catch(error){reportCaughtError("systems/portal_break","if(entity.isValid)return player.setDynamicProperty(DP,true) at source line 20",error);}
+  try{location={...player.location}}catch(error){reportCaughtError("systems/portal_break","location={...player.location} at source line 18",error);return (countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(DP,false))}
+  for(const entity of (countRuntimeOperation("entityQueries"),fromDimension.getEntities({families:["wither_storm_body"],location:{x:location.x*8,y:location.y,z:location.z*8},maxDistance:256}))){
+    try{if(entity.isValid)return (countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(DP,true))}catch(error){reportCaughtError("systems/portal_break","if(entity.isValid)return player.setDynamicProperty(DP,true) at source line 20",error);}
   }
-  player.setDynamicProperty(DP,false);
-});
+  (countRuntimeOperation("dynamicWrites"),player.setDynamicProperty(DP,false));
+}));
 
-world.afterEvents.entityHurt.subscribe(event=>{
+world.afterEvents.entityHurt.subscribe(profileCallback("systems/portal_break/event:EntityHurtAfterEventSignal",event=>{
   const entity=event.hurtEntity,player=event.damageSource?.damagingEntity;
   if(!entity?.isValid||entity.typeId!=="minecraft:chicken")return;
   if(!player?.isValid||player.typeId!=="minecraft:player"||!player.hasTag?.("skyexplodingchicken"))return;
   try{entity.dimension.createExplosion(entity.location,8)}catch(error){reportCaughtError("systems/portal_break","entity.dimension.createExplosion(entity.location,8) at source line 29",error);}
-});
+}));
 
-world.afterEvents.entityDie.subscribe(({deadEntity})=>{if(deadEntity.typeId==="minecraft:player")try{deadEntity.setDynamicProperty(DP,false)}catch(error){reportCaughtError("systems/portal_break","deadEntity.setDynamicProperty(DP,false) at source line 32",error);}});
+world.afterEvents.entityDie.subscribe(profileCallback("systems/portal_break/event:EntityDieAfterEventSignal",({deadEntity})=>{if(deadEntity.typeId==="minecraft:player")try{(countRuntimeOperation("dynamicWrites"),deadEntity.setDynamicProperty(DP,false))}catch(error){reportCaughtError("systems/portal_break","deadEntity.setDynamicProperty(DP,false) at source line 32",error);}}));
 
 type PortalSearch={dimensionId:string;origin:Vector3;points:Generator<Vector3>};
 const portalSearches=new Map<string,PortalSearch>(),nextPortalCheck=new Map<string,number>();
@@ -52,15 +54,15 @@ const findPortal=(id:string,dimension:Dimension,origin:Vector3):Vector3|null=>{
   for(let i=0;i<96;i++){
     const next=state.points.next();if(next.done){portalSearches.delete(id);nextPortalCheck.set(id,system.currentTick+300);return null}
     const pos=next.value;if(pos.y<dimension.heightRange.min||pos.y>=dimension.heightRange.max)continue;
-    const block=dimension.getBlock(pos);if(block?.typeId==="minecraft:portal"){portalSearches.delete(id);return pos}
+    const block=(countRuntimeOperation("blockQueries"),dimension.getBlock(pos));if(block?.typeId==="minecraft:portal"){portalSearches.delete(id);return pos}
   }
   return null;
 };
 
 scheduleInterval("systems/portal_break","gameplay",()=>{
-  const players=world.getPlayers();
+  const players=(countRuntimeOperation("entityQueries"),world.getPlayers());
   for(const player of players.length?[players[(portalPlayerCursor++)%players.length]]:[]){
-    if(player.getDynamicProperty(DP)!==true||player.dimension.id!=="minecraft:nether"){portalSearches.delete(player.id);continue}
+    if((countRuntimeOperation("dynamicReads"),player.getDynamicProperty(DP))!==true||player.dimension.id!=="minecraft:nether"){portalSearches.delete(player.id);continue}
     if(system.currentTick<(nextPortalCheck.get(player.id)??0))continue;
     let dimension:Dimension,playerLocation:Vector3;
     try{if(!player.isValid)continue;dimension=player.dimension;playerLocation={...player.location}}catch(error){reportCaughtError("systems/portal_break","if(!player.isValid)continue;dimension=player.dimension;playerLocation={...player.location} at source line 37",error);continue}
@@ -69,7 +71,7 @@ scheduleInterval("systems/portal_break","gameplay",()=>{
     if(!portal)continue;nextPortalCheck.set(player.id,system.currentTick+300);
     if(Math.random()<=0.67)continue;
 
-    const portalBlock=dimension.getBlock(portal) as Block|undefined;
+    const portalBlock=(countRuntimeOperation("blockQueries"),dimension.getBlock(portal)) as Block|undefined;
     if(!portalBlock)continue;
     const axis=portalBlock.permutation.getState("portal_axis");
     let tentacle;
@@ -78,7 +80,7 @@ scheduleInterval("systems/portal_break","gameplay",()=>{
       tentacle.setRotation({x:0,y:axis==="z"?90:0});
     }catch(error){reportCaughtError("systems/portal_break","tentacle=dimension.spawnEntity(\"misc:tentacle_break_portal\",axis===\"z\"?{x:portal.x-1,y:portal.y-1,z:portal.z+0.5}:{x:portal.x,y:portal.y-1,z at source line 48",error);continue}
 
-    if(dimension.getEntities({type:"misc:tentacle_break_portal",location:playerLocation,maxDistance:10}).length){
+    if((countRuntimeOperation("entityQueries"),dimension.getEntities({type:"misc:tentacle_break_portal",location:playerLocation,maxDistance:10})).length){
       try{player.applyDamage(7,{cause:EntityDamageCause.wither})}catch(error){reportCaughtError("systems/portal_break","player.applyDamage(7,{cause:EntityDamageCause.wither}) at source line 51",error);}
     }
 
@@ -107,7 +109,7 @@ const scatterObsidianPebbles=(dimension:Dimension,center:Vector3):void=>{
     if(dx*dx+dz*dz>PEBBLE_RADIUS*PEBBLE_RADIUS||Math.random()>PEBBLE_CHANCE)continue;
     const x=cx+dx,z=cz+dz;
     for(let y=cy+4;y>=cy-5;y--){
-      const base=dimension.getBlock({x,y,z}),top=dimension.getBlock({x,y:y+1,z});
+      const base=(countRuntimeOperation("blockQueries"),dimension.getBlock({x,y,z})),top=(countRuntimeOperation("blockQueries"),dimension.getBlock({x,y:y+1,z}));
       if(!base||!top||SUPPORT_BLOCK_SKIP.has(base.typeId)||LIQUID_BLOCKS.has(base.typeId)||!REPLACEABLE.has(top.typeId))continue;
       try{top.setPermutation(BlockPermutation.resolve(PEBBLE_ID,{"minecraft:cardinal_direction":DIRS[(Math.random()*DIRS.length)|0]}));placed++}catch(error){reportCaughtError("systems/portal_break","top.setPermutation(BlockPermutation.resolve(PEBBLE_ID,{\"minecraft:cardinal_direction\":DIRS[(Math.random()*DIRS.length)|0]}));placed++ at source line 81",error);}
       break;
@@ -116,4 +118,4 @@ const scatterObsidianPebbles=(dimension:Dimension,center:Vector3):void=>{
 };
 
 
-world.afterEvents.playerLeave.subscribe(({playerId})=>{portalSearches.delete(playerId);nextPortalCheck.delete(playerId)});
+world.afterEvents.playerLeave.subscribe(profileCallback("systems/portal_break/event:PlayerLeaveAfterEventSignal",({playerId})=>{portalSearches.delete(playerId);nextPortalCheck.delete(playerId)}));

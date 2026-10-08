@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -38,7 +39,7 @@ const phaseOf=(e:Entity):Phase=>{
 };
 const profileOf=(e:Entity,mode:string):Profile=>{
   if(mode==="chase"||mode==="investigate")return"aggressive";
-  try{const a=Number(e.getDynamicProperty("q_last_action")??-1);return a===0?"aggressive":a===1?"defensive":a===2?"siege":"neutral"}catch(error){reportCaughtError("systems/stormHuntFlight","const a=Number(e.getDynamicProperty(\"q_last_action\")??-1);return a===0?\"aggressive\":a===1?\"defensive\":a===2?\"siege\":\"neutral\" at source line 37",error);return"neutral"}
+  try{const a=Number((countRuntimeOperation("dynamicReads"),e.getDynamicProperty("q_last_action"))??-1);return a===0?"aggressive":a===1?"defensive":a===2?"siege":"neutral"}catch(error){reportCaughtError("systems/stormHuntFlight","const a=Number(e.getDynamicProperty(\"q_last_action\")??-1);return a===0?\"aggressive\":a===1?\"defensive\":a===2?\"siege\":\"neutral\" at source line 37",error);return"neutral"}
 };
 const configOf=(cfg?:Partial<TerrainConfig>):TerrainConfig=>({...TERRAIN_FLIGHT_DEFAULTS,...cfg});
 
@@ -51,7 +52,7 @@ const flightState=(root:FlightCarrierState,e:Entity,tick:number):FlightState=>{
 
 const rayGround=(e:Entity,x:number,z:number,top:number,depth:number):number|null=>{
   try{
-    const hit=e.dimension.getBlockFromRay({x,y:top,z},{x:0,y:-1,z:0},{maxDistance:depth,includeLiquidBlocks:false,includePassableBlocks:false});
+    const hit=(countRuntimeOperation("raycasts"),e.dimension.getBlockFromRay({x,y:top,z},{x:0,y:-1,z:0},{maxDistance:depth,includeLiquidBlocks:false,includePassableBlocks:false}));
     return hit?.block?.location?.y??null;
   }catch(error){reportCaughtError("systems/stormHuntFlight","const hit=e.dimension.getBlockFromRay({x,y:top,z},{x:0,y:-1,z:0},{maxDistance:depth,includeLiquidBlocks:false,includePassableBlocks:false}); at source line 52",error);return null}
 };
@@ -115,7 +116,7 @@ export const resolveTerrainFlight=(e:Entity,state:FlightCarrierState,opts:Resolv
   fs.desiredY=lerp(fs.desiredY,raw,raw>fs.desiredY?c.targetRise:c.targetFall);
   const actual=loc.y-fs.groundY,moved=Math.abs(loc.x-fs.lastX)+Math.abs(loc.y-fs.lastY)+Math.abs(loc.z-fs.lastZ);
   fs.stuck=moved<0.055?fs.stuck+1:0;fs.lastX=loc.x;fs.lastY=loc.y;fs.lastZ=loc.z;
-  let blocked=false;try{const b=e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)});blocked=!!b&&!b.isAir&&!b.isLiquid}catch(error){reportCaughtError("systems/stormHuntFlight","const b=e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)});blocked=!!b&&!b.isAir&&!b.isLiquid at source line 111",error);}
+  let blocked=false;try{const b=(countRuntimeOperation("blockQueries"),e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)}));blocked=!!b&&!b.isAir&&!b.isLiquid}catch(error){reportCaughtError("systems/stormHuntFlight","const b=e.dimension.getBlock({x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)});blocked=!!b&&!b.isAir&&!b.isLiquid at source line 111",error);}
   const emergency=blocked||actual<Math.min(8,clearance*0.42)||fs.stuck>70;
   const y=clamp(emergency?Math.max(fs.desiredY,fs.groundY+clearance+c.emergencyClearance):fs.desiredY,floor,ceiling),sw=Math.sin((tick+fs.seed*613)*TAU/(c.hoverPeriod*phaseMul*1.7))*c.swayAmplitude,s=side(d);
   const terrainBias=clamp((fs.rightY-fs.leftY)/22,-1,1)*clamp(Math.max(0,fs.aheadY-fs.groundY)/12,0,1)*0.34;

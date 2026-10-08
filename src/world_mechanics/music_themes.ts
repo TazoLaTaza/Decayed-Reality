@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -169,7 +170,7 @@ const resolveStormMode=(player:Player,storms:StormEntry[]):string=>{
   try{isCritical=dragon.hasTag("critical_health")}catch(error){reportCaughtError("world_mechanics/music_themes","isCritical=dragon.hasTag(\"critical_health\") at source line 168",error);}
   if(scale>=5400)isCritical=true;
 
-  const aiAction=Number(dragon.getDynamicProperty("q_last_action"))||0;
+  const aiAction=Number((countRuntimeOperation("dynamicReads"),dragon.getDynamicProperty("q_last_action")))||0;
   if(aiAction===1){
     try{
       const health=dragon.getComponent("minecraft:health");

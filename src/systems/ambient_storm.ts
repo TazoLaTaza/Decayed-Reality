@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
@@ -186,7 +187,7 @@ const nearestStorm=(player:Player,storms:StormDragonData[]):{data:StormDragonDat
 
 const actionGap=(storm:StormDragonData):{min:number;max:number;textureScale:number}=>{
   let action=0;
-  try{const raw=storm.entity.getDynamicProperty("q_last_action");if(typeof raw==="number")action=raw}catch(error){reportCaughtError("systems/ambient_storm","const raw=storm.entity.getDynamicProperty(\"q_last_action\");if(typeof raw===\"number\")action=raw at source line 188",error);}
+  try{const raw=(countRuntimeOperation("dynamicReads"),storm.entity.getDynamicProperty("q_last_action"));if(typeof raw==="number")action=raw}catch(error){reportCaughtError("systems/ambient_storm","const raw=storm.entity.getDynamicProperty(\"q_last_action\");if(typeof raw===\"number\")action=raw at source line 188",error);}
   if(action===0)return{min:4,max:14,textureScale:0.68};
   if(action===2)return{min:10,max:24,textureScale:0.82};
   return{min:22,max:44,textureScale:1.12};

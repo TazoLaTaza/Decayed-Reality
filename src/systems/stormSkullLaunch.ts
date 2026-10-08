@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { beamOrigin, beamDirection } from "../storm_head/source.js";
@@ -39,7 +41,7 @@ export const launchStormSkull=(head:Entity,type:string,speed:number,target?:Vect
   const scale=Math.max(.1,Math.min(4,Number(head.getProperty("decayed:head_scale"))||head.getComponent("minecraft:scale")?.value||1));
   // Mouth depth 13.875 model units, plus projectile clearance.
   let position=moved(origin,forward,13.875/16*scale+.5);
-  const owner=head.getDynamicProperty("decayed:storm_owner"),parent=cache.mainStormDragons?.find((body:Entity)=>body.id===owner&&body.isValid&&body.dimension.id===head.dimension.id);
+  const owner=(countRuntimeOperation("dynamicReads"),head.getDynamicProperty("decayed:storm_owner")),parent=cache.mainStormDragons?.find((body:Entity)=>body.id===owner&&body.isValid&&body.dimension.id===head.dimension.id);
   if(parent){const bounds=parent.getAABB();let exit=0;
    for(const axis of ["x","y","z"] as const)if(Math.abs(forward[axis])>1e-6){const t=(bounds.center[axis]+Math.sign(forward[axis])*(bounds.extent[axis]+.3)-position[axis])/forward[axis];if(t>=0)exit=exit?Math.min(exit,t):t;}
    const inside=(p:Vector3)=>Math.abs(p.x-bounds.center.x)<=bounds.extent.x+.3&&Math.abs(p.y-bounds.center.y)<=bounds.extent.y+.3&&Math.abs(p.z-bounds.center.z)<=bounds.extent.z+.3;
@@ -49,11 +51,11 @@ export const launchStormSkull=(head:Entity,type:string,speed:number,target?:Vect
   if(!direction||target&&!finite(target)||target&&direction.x*forward.x+direction.y*forward.y+direction.z*forward.z<0)throw Error("invalid or inward launch direction");
   if(!loaded(head,position)||!loaded(head,moved(position,direction,Math.max(1,speed*4))))throw Error("unloaded muzzle or initial flight");
   const distance=Math.hypot(position.x-origin.x,position.y-origin.y,position.z-origin.z);
-  if(head.dimension.getBlockFromRay(origin,unit({x:position.x-origin.x,y:position.y-origin.y,z:position.z-origin.z})!,{maxDistance:distance+.2,includePassableBlocks:false,includeLiquidBlocks:false}))throw Error("blocked muzzle");
+  if((countRuntimeOperation("raycasts"),head.dimension.getBlockFromRay(origin,unit({x:position.x-origin.x,y:position.y-origin.y,z:position.z-origin.z})!,{maxDistance:distance+.2,includePassableBlocks:false,includeLiquidBlocks:false})))throw Error("blocked muzzle");
   shot.position={...position};shot.velocity={x:direction.x*speed,y:direction.y*speed,z:direction.z*speed};shot.attempted=true;
   skull=head.dimension.spawnEntity(type,position);shot.projectile=skull.id;
-  skull.setProperty("decayed:script_launch",true);
-  if(terrain)skull.setDynamicProperty("decayed:terrain_shot",true);
+  (countRuntimeOperation("propertyWrites"),skull.setProperty("decayed:script_launch",true));
+  if(terrain)(countRuntimeOperation("dynamicWrites"),skull.setDynamicProperty("decayed:terrain_shot",true));
   const projectile=skull.getComponent("minecraft:projectile");if(!projectile)throw Error("missing projectile component");
   projectile.owner=head;projectile.shoot(shot.velocity);
   if(!skull.isValid)throw Error("projectile invalid after shoot");
@@ -69,8 +71,8 @@ export const launchStormSkull=(head:Entity,type:string,speed:number,target?:Vect
 };
 
 
-world.afterEvents?.projectileHitBlock?.subscribe(({projectile})=>recordStormSkullImpact(projectile,true));
-world.afterEvents?.projectileHitEntity?.subscribe(({projectile})=>recordStormSkullImpact(projectile,false));
-world.afterEvents?.entityRemove?.subscribe(({removedEntityId})=>{
+world.afterEvents?.projectileHitBlock?.subscribe(profileCallback("systems/stormSkullLaunch/event:ProjectileHitBlockAfterEventSignal",({projectile})=>recordStormSkullImpact(projectile,true)));
+world.afterEvents?.projectileHitEntity?.subscribe(profileCallback("systems/stormSkullLaunch/event:ProjectileHitEntityAfterEventSignal",({projectile})=>recordStormSkullImpact(projectile,false)));
+world.afterEvents?.entityRemove?.subscribe(profileCallback("systems/stormSkullLaunch/event:EntityRemoveAfterEventSignal",({removedEntityId})=>{
  const flight=flights.get(removedEntityId);if(!flight)return;flights.delete(removedEntityId);flight.shot.lifetime=system.currentTick-flight.shot.tick;flight.shot.removal??="removed; cause unavailable";if(flight.shot.lifetime<=STORM_SKULL_LAUNCH.earlyTicks)STORM_SKULL_METRICS.earlyRemovals++;
-});
+}));

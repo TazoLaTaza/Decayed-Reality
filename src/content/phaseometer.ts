@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { EasingType, Player, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { scheduleInterval } from "../core/Scheduler.js";
@@ -8,28 +10,28 @@ const marker="§d§e§c§a§y§e§d§p§h";
 const stop=(player:Player):void=>{
   const tracked=active.delete(player.id);
   if(!player.isValid)return;
-  if(!tracked&&player.getDynamicProperty("decayed:phaseometer_active")!==true)return;
-  player.setDynamicProperty("decayed:phaseometer_active",false);
+  if(!tracked&&(countRuntimeOperation("dynamicReads"),player.getDynamicProperty("decayed:phaseometer_active"))!==true)return;
+  (countRuntimeOperation("dynamicWrites"),player.setDynamicProperty("decayed:phaseometer_active",false));
   player.camera.setFov();
   player.onScreenDisplay.setTitle("",{stayDuration:0,fadeInDuration:0,fadeOutDuration:0});
   player.onScreenDisplay.setActionBar("");
   player.playSound("item.spyglass.stop_using");
 };
-world.afterEvents.itemStartUse.subscribe(({source,itemStack})=>{
+world.afterEvents.itemStartUse.subscribe(profileCallback("content/phaseometer/event:ItemStartUseAfterEventSignal",({source,itemStack})=>{
   if(!ids.has(itemStack.typeId)||active.has(source.id))return;
   active.set(source.id,{player:source,dimension:source.dimension.id,slot:source.selectedSlotIndex,item:itemStack.typeId});
-  source.setDynamicProperty("decayed:phaseometer_active",true);
+  (countRuntimeOperation("dynamicWrites"),source.setDynamicProperty("decayed:phaseometer_active",true));
   source.camera.setFov({fov:30,easeOptions:{easeType:EasingType.InOutCubic,easeTime:0.25}});
   source.playSound("item.spyglass.use");
-});
-world.afterEvents.itemStopUse.subscribe(({source,itemStack})=>{if(itemStack&&ids.has(itemStack.typeId))stop(source)});
-world.afterEvents.itemCompleteUse.subscribe(({source,itemStack})=>{if(itemStack&&ids.has(itemStack.typeId))stop(source)});
-world.afterEvents.playerDimensionChange.subscribe(({player})=>stop(player));
-world.afterEvents.entityDie.subscribe(({deadEntity})=>{if(deadEntity instanceof Player)stop(deadEntity)});
-world.afterEvents.playerLeave.subscribe(({playerId})=>active.delete(playerId));
-world.afterEvents.playerSpawn.subscribe(({player})=>stop(player));
+}));
+world.afterEvents.itemStopUse.subscribe(profileCallback("content/phaseometer/event:ItemStopUseAfterEventSignal",({source,itemStack})=>{if(itemStack&&ids.has(itemStack.typeId))stop(source)}));
+world.afterEvents.itemCompleteUse.subscribe(profileCallback("content/phaseometer/event:ItemCompleteUseAfterEventSignal",({source,itemStack})=>{if(itemStack&&ids.has(itemStack.typeId))stop(source)}));
+world.afterEvents.playerDimensionChange.subscribe(profileCallback("content/phaseometer/event:PlayerDimensionChangeAfterEventSignal",({player})=>stop(player)));
+world.afterEvents.entityDie.subscribe(profileCallback("content/phaseometer/event:EntityDieAfterEventSignal",({deadEntity})=>{if(deadEntity instanceof Player)stop(deadEntity)}));
+world.afterEvents.playerLeave.subscribe(profileCallback("content/phaseometer/event:PlayerLeaveAfterEventSignal",({playerId})=>active.delete(playerId)));
+world.afterEvents.playerSpawn.subscribe(profileCallback("content/phaseometer/event:PlayerSpawnAfterEventSignal",({player})=>stop(player)));
 scheduleInterval("content/phaseometer","visual",()=>{
-  for(const player of cache.players)if(!active.has(player.id)&&player.getDynamicProperty("decayed:phaseometer_active")===true)stop(player);
+  for(const player of cache.players)if(!active.has(player.id)&&(countRuntimeOperation("dynamicReads"),player.getDynamicProperty("decayed:phaseometer_active"))===true)stop(player);
   for(const entry of active.values())try{
     const {player}=entry;
     if(!player.isValid){active.delete(player.id);continue}

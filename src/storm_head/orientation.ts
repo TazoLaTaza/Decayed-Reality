@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { Player, system } from "@minecraft/server";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
@@ -33,7 +35,7 @@ export const stormTiltConfig=(tick:number):TiltConfig=>{
 };
 export const syncOrientationProperty=(entity:Entity,key:string,value:number,epsilon=.005):void=>{
  const current=entity.getProperty(key);if(typeof current!=="number")return;
- if(Math.abs(current-value)>epsilon)entity.setProperty(key,value);
+ if(Math.abs(current-value)>epsilon)(countRuntimeOperation("propertyWrites"),entity.setProperty(key,value));
 };
 const selectLeanTarget=(storm:Entity,state:OrientationState,config:TiltConfig,tick:number):LeanTarget|undefined=>{
  const allowed=(entity:Entity,primary=false):boolean=>{
@@ -109,5 +111,5 @@ export const runStormTiltControl=(message:string,sourceEntity?:Entity,output?:(t
 let controlsStarted=false;
 export const startStormTiltControls=():void=>{
  if(controlsStarted)return;controlsStarted=true;
- system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{if(id==="decayed:storm_tilt")runStormTiltControl(message,sourceEntity);});
+ system.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/orientation/event:ScriptEventCommandMessageAfterEventSignal",({id,message,sourceEntity})=>{if(id==="decayed:storm_tilt")runStormTiltControl(message,sourceEntity);}));
 };

@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "./core/RuntimePerformance.js";
+import { profileCallback } from "./core/RuntimePerformance.js";
 import { reportCaughtError } from "./core/diagnostics.js";
 import { scheduleTimeout } from "./core/Scheduler.js";
 import "./lightBlock.js";
@@ -56,36 +58,36 @@ import { Player, system, world } from "@minecraft/server";
 import { overworld as getOverworld } from "./core/world.js";
 
 const repairStormDistance=(player:Player,dimension:Parameters<typeof fixStormDistance>[1],shouldRespawn?:boolean):void=>{
-  void fixStormDistance(player,dimension,shouldRespawn).catch(error=>reportCaughtError("main","repair storm distance",error,{level:"error",cooldownTicks:40}));
+  void fixStormDistance(player,dimension,shouldRespawn).catch(profileCallback("main/catch:0",error=>reportCaughtError("main","repair storm distance",error,{level:"error",cooldownTicks:40})));
 };
 
-world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+world.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal",({ player, initialSpawn }) => {
   if (!initialSpawn) return;
 
-  const stormRespawn = player.dimension.getPlayers().length > 1 ? false : true;
+  const stormRespawn = (countRuntimeOperation("entityQueries"),player.dimension.getPlayers()).length > 1 ? false : true;
   repairStormDistance(player, player.dimension, stormRespawn)
   scheduleTimeout("main/load-message","background",() => {
     console.info("Main.js systems loaded successfully");
   }, 60);
-});
-world.afterEvents.playerDimensionChange.subscribe(({ player, toDimension }) =>
-  repairStormDistance(player, toDimension)
+}));
+world.afterEvents.playerDimensionChange.subscribe(profileCallback("main/event:PlayerDimensionChangeAfterEventSignal",({ player, toDimension }) =>
+  repairStormDistance(player, toDimension))
 );
-system.afterEvents.scriptEventReceive.subscribe(({sourceEntity, id})=> {
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("main/event:ScriptEventCommandMessageAfterEventSignal",({sourceEntity, id})=> {
   if (!(sourceEntity instanceof Player) || id !== "test:playerjoin") return;
   repairStormDistance(sourceEntity, sourceEntity.dimension, true);
-})
+}))
 
 //////////////////////////////// Endertown Generation System ////////////////////////////////////
 // Endertown generation places one section per bounded native timeout.
 import { tryGenerateEndertown } from "./systems/endertownGenerator.js";
 
 // One-shot Endertown generation on first player join
-world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
+world.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal",({ initialSpawn }) => {
   if (!initialSpawn) return;
   const ow = getOverworld();
   if (ow) tryGenerateEndertown(ow);
-});
+}));
 
 import "./content/index.js";
 import "./biology/index.js";

@@ -1,11 +1,12 @@
+import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 // Import necessary modules from Minecraft server API
 import { system } from "@minecraft/server";
 const interactionCooldown=new Set<string>();
 // Subscribe to the "worldInitialize" event to register custom components
-system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
+system.beforeEvents.startup.subscribe(profileCallback("customComponents/onInteract/event:StartupBeforeEventSignal",({ blockComponentRegistry }) => {
     // Register a custom component named kai:on_interact for slab interaction 
-    blockComponentRegistry.registerCustomComponent("kai:on_interact", {
+    blockComponentRegistry.registerCustomComponent("kai:on_interact", profileBlockComponent("customComponents/onInteract/block:kai:on_interact",{
         // Define the behavior when a player interacts with the slab
         onPlayerInteract: event => {
             const { block, player } = event; // Destructure event data for easier access
@@ -36,5 +37,5 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
             }, 2); // 0.1 seconds (2 ticks)
             //}, 4); // 0.1 seconds (2 ticks) TF U MEAN 2 TICKS:sob:
         }
-    });
-});
+    }));
+}));

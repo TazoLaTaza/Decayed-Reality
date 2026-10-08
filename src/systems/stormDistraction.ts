@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -69,7 +71,7 @@ const surfaceBlock=(storm:Entity,x:number,z:number):Block|undefined=>{
   const probe={x,y:storm.location.y+96,z};
   if(!loaded(dim,probe))return undefined;
   try{
-    const hit=dim.getBlockFromRay(probe,{x:0,y:-1,z:0},{maxDistance:320,includeLiquidBlocks:false,includePassableBlocks:false});
+    const hit=(countRuntimeOperation("raycasts"),dim.getBlockFromRay(probe,{x:0,y:-1,z:0},{maxDistance:320,includeLiquidBlocks:false,includePassableBlocks:false}));
     return hit?.block;
   }catch(error){reportCaughtError("systems/stormDistraction","const hit=dim.getBlockFromRay(probe,{x:0,y:-1,z:0},{maxDistance:320,includeLiquidBlocks:false,includePassableBlocks:false}); return hit?.blo at source line 92",error);return undefined}
 };
@@ -80,7 +82,7 @@ const scoreCluster=(storm:Entity,seedBlock:Block):StructureCandidate|undefined=>
   // Sparse 7x7x7 probe: enough to distinguish a roof/wall cluster from one crafted block.
   for(const ox of [-3,0,3])for(const oz of [-3,0,3])for(const oy of [-3,0,3,6]){
     let block:Block|undefined;
-    try{block=dim.getBlock({x:b.x+ox,y:b.y+oy,z:b.z+oz})}catch(error){reportCaughtError("systems/stormDistraction","block=dim.getBlock({x:b.x+ox,y:b.y+oy,z:b.z+oz}) at source line 101",error);}
+    try{block=(countRuntimeOperation("blockQueries"),dim.getBlock({x:b.x+ox,y:b.y+oy,z:b.z+oz}))}catch(error){reportCaughtError("systems/stormDistraction","block=dim.getBlock({x:b.x+ox,y:b.y+oy,z:b.z+oz}) at source line 101",error);}
     if(!block)continue;
     const w=constructionWeight(block.typeId);
     if(w<=0)continue;
@@ -171,6 +173,6 @@ export const getStormDistractionFocus=(storm:Entity):StormDistractionFocus|null=
 
 export const clearStormDistraction=(storm:Entity):void=>{states.delete(storm.id)};
 
-try{world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)})}catch(error){reportCaughtError("systems/stormDistraction","world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)}) at source line 191",error);}
+try{world.afterEvents.entitySpawn.subscribe(profileCallback("systems/stormDistraction/event:EntitySpawnAfterEventSignal",({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)}))}catch(error){reportCaughtError("systems/stormDistraction","world.afterEvents.entitySpawn.subscribe(({entity})=>{if(entity?.typeId===FIREWORK_ID)registerFireworkDistraction(entity)}) at source line 191",error);}
 
 try{scheduleInterval("systems/stormDistraction","gameplay",()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TPS*45)states.delete(id)},TPS*30)}catch(error){reportCaughtError("systems/stormDistraction","scheduleInterval(\"systems/stormDistraction\",\"gameplay\",()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TP at source line 193",error);}

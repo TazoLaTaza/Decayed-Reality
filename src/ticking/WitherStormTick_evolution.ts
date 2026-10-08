@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isStormBodyDragon,isCatalystState,isActiveStormBody } from "../core/stormIdentity.js";
 import { ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
 import { registerStormFeeder } from "../storm_head/absorption.js";
@@ -32,8 +33,8 @@ const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}
 const skin=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:skin_id")?.value??0)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return Number(entity.getComponent(\"minecraft:skin_id\")?.value??0) at source line 27",error);return 0}};
 const variant=(entity:Entity):number=>{try{return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","return Number(entity.getComponent(\"minecraft:variant\")?.value??entity.getComponent(\"minecraft:mark_variant\")?.value??0) at source line 28",error);return 0}};
 const stringProperty=(entity:Entity,id:string):string=>{try{const value=entity.getProperty(id);return typeof value==="string"?value:""}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","const value=entity.getProperty(id);return typeof value===\"string\"?value:\"\" at source line 29",error);return""}};
-const dynamicString=(entity:Entity,id:string):string=>{try{const value=entity.getDynamicProperty(id);return typeof value==="string"?value:""}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","const value=entity.getDynamicProperty(id);return typeof value===\"string\"?value:\"\" at source line 30",error);return""}};
-const setDynamicString=(entity:Entity,id:string,value:string):void=>{try{entity.setDynamicProperty(id,value)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.setDynamicProperty(id,value) at source line 31",error);}};
+const dynamicString=(entity:Entity,id:string):string=>{try{const value=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(id));return typeof value==="string"?value:""}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","const value=entity.getDynamicProperty(id);return typeof value===\"string\"?value:\"\" at source line 30",error);return""}};
+const setDynamicString=(entity:Entity,id:string,value:string):void=>{try{(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(id,value))}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.setDynamicProperty(id,value) at source line 31",error);}};
 const setProperty=(entity:Entity,id:string,value:boolean):void=>{try{setDeclaredProperty(entity,id,value)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","entity.setProperty(id,value as never) at source line 32",error);}};
 const clamp01=(value:number):number=>Math.max(0,Math.min(1,value));
 const distSq=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;return x*x+y*y+z*z};
@@ -102,7 +103,7 @@ const snapOnVariantChange=(storm:Entity):void=>{
 
 const applyGrowth=(storm:Entity,amount:number):void=>{
   if(amount<=0)return;
-  try{storm.setDynamicProperty("last_fed_tick",system.currentTick)}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","storm.setDynamicProperty(\"last_fed_tick\",system.currentTick) at source line 99",error);}
+  try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("last_fed_tick",system.currentTick))}catch(error){reportCaughtError("ticking/WitherStormTick_evolution","storm.setDynamicProperty(\"last_fed_tick\",system.currentTick) at source line 99",error);}
   const currentSkin=skin(storm),key=currentSkin===1?O_DG:currentSkin===3?O_VG:undefined,table=currentSkin===1?DRAGON_STAGES:currentSkin===3?DEVOUR_STAGES:undefined;
   if(!key||!table)return;
   const previous=sbGet(storm,key),next=previous+amount;

@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { state, withState } from "./blockState.js";
 import { GameMode, ItemStack, system, world } from "@minecraft/server";
 import type { Block, Player } from "@minecraft/server";
@@ -31,11 +33,11 @@ const interact=(block:Block,player:Player):void=>{
   player.playSound("random.pop");
   player.onScreenDisplay.setActionBar("Super Beacon: "+(stored.getItem(0)?.amount??0)+"/"+recipe[0]);
 };
-system.beforeEvents.startup.subscribe(({blockComponentRegistry:r})=>r.registerCustomComponent(BLOCK,{
+system.beforeEvents.startup.subscribe(profileCallback("content/superBeacon/event:StartupBeforeEventSignal",({blockComponentRegistry:r})=>r.registerCustomComponent(BLOCK,profileBlockComponent("content/superBeacon/block",{
   onPlayerInteract:({block,player})=>{if(player)interact(block,player)},
   onTick:({block})=>{
     const entity=ensureInventory(block,ENTITY),enabled=active(block),was=state(block.permutation,"decayed:active")===true;
-    entity.setProperty("decayed:active",enabled);
+    (countRuntimeOperation("propertyWrites"),entity.setProperty("decayed:active",enabled));
     if(enabled!==was){block.setPermutation(withState(block.permutation,"decayed:active",enabled));block.dimension.playSound("decayed:ambient.super_beacon."+(enabled?"activate":"deactivate"),block.location)}
     if(!enabled)return;
     const inventory=containerOf(entity),item=inventory?.getItem(0),recipe=item&&recipes[item.typeId];
@@ -45,14 +47,14 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry:r})=>r.registerCu
       block.dimension.playSound("decayed:ambient.super_beacon.activate",block.location);
     }
   }
-}));
-world.afterEvents.playerBreakBlock.subscribe(({block,brokenBlockPermutation})=>{
+}))));
+world.afterEvents.playerBreakBlock.subscribe(profileCallback("content/superBeacon/event:PlayerBreakBlockAfterEventSignal",({block,brokenBlockPermutation})=>{
   if(brokenBlockPermutation.type.id!==BLOCK)return;
-  for(const entity of block.dimension.getEntities({type:ENTITY,location:center(block.location),maxDistance:0.2})){dropInventory(entity);entity.remove()}
-});
+  for(const entity of (countRuntimeOperation("entityQueries"),block.dimension.getEntities({type:ENTITY,location:center(block.location),maxDistance:0.2}))){dropInventory(entity);entity.remove()}
+}));
 scheduleInterval("content/beacon","gameplay",()=>{
-  for(const dimension of cache.dimensions)for(const entity of dimension.getEntities({type:ENTITY}))try{
-    const block=dimension.getBlock(entity.location);if(!block)continue;
+  for(const dimension of cache.dimensions)for(const entity of (countRuntimeOperation("entityQueries"),dimension.getEntities({type:ENTITY})))try{
+    const block=(countRuntimeOperation("blockQueries"),dimension.getBlock(entity.location));if(!block)continue;
     if(block.typeId!==BLOCK){dropInventory(entity);entity.remove();continue}
   }catch(error){reportCaughtError("content/beacon","maintain inventory",error)}
 },20);

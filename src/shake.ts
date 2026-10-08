@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "./core/RuntimePerformance.js";
+import { profileCallback } from "./core/RuntimePerformance.js";
 import { system,world } from "@minecraft/server";
 import type { Dimension,Vector3 } from "@minecraft/server";
 import { cache } from "./clusters/cache.js";
@@ -17,14 +19,14 @@ scheduleInterval("shake","background",()=>{
   try{
     const storm=nearbyStorm(player,120);if(!storm)return;
     cooldowns.set(player.id,system.currentTick+200+Math.floor(Math.random()*360));
-    const origin=player.getHeadLocation(),ceiling=player.dimension.getBlockFromRay(origin,{x:0,y:1,z:0},{maxDistance:24,includeLiquidBlocks:true})?.block;
+    const origin=player.getHeadLocation(),ceiling=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(origin,{x:0,y:1,z:0},{maxDistance:24,includeLiquidBlocks:true}))?.block;
     if(!ceiling||ceiling.isLiquid)return;
     player.playSound("decayed.bio.ambient.world.rumble",{volume:1,pitch:0.9+Math.random()*0.2});
     player.runCommand("camerashake add @s 0.17 3 positional");
     if(!world.gameRules.mobGriefing)return;
     for(let probe=0;probe<4&&queue.length<32;probe++){
       const ray={x:origin.x+Math.floor(Math.random()*9)-4,y:origin.y,z:origin.z+Math.floor(Math.random()*9)-4};
-      const block=player.dimension.getBlockFromRay(ray,{x:0,y:1,z:0},{maxDistance:16,includeLiquidBlocks:true})?.block;
+      const block=(countRuntimeOperation("raycasts"),player.dimension.getBlockFromRay(ray,{x:0,y:1,z:0},{maxDistance:16,includeLiquidBlocks:true}))?.block;
       if(!block||!crumblingBlocks.has(block.typeId)||!block.below()?.isAir||queue.some(c=>c.dimension.id===block.dimension.id&&distanceSquared(c.location,block.location)===0))continue;
       queue.push({dimension:block.dimension,location:{...block.location},type:block.typeId,states:JSON.stringify(block.permutation.getAllStates()),ready:system.currentTick+30,playerId:player.id});
       block.dimension.spawnParticle("decayed:falling_ash",{x:block.x+0.5,y:block.y-0.1,z:block.z+0.5});
@@ -41,9 +43,9 @@ scheduleInterval("biology/crumbling","background",()=>{
     try{
       const player=world.getEntity(candidate.playerId);
       if(!player?.isValid||player.dimension.id!==candidate.dimension.id||distanceSquared(player.location,candidate.location)>32*32||!nearbyStorm(player,120))continue;
-      const block=candidate.dimension.getBlock(candidate.location);
+      const block=(countRuntimeOperation("blockQueries"),candidate.dimension.getBlock(candidate.location));
       if(block?.typeId===candidate.type&&JSON.stringify(block.permutation.getAllStates())===candidate.states)spawnCrumblingBlock(block);
     }catch(error){reportCaughtError("biology/crumbling","recheck queued ceiling",error)}
   }
 },5);
-world.afterEvents.playerLeave.subscribe(({playerId})=>cooldowns.delete(playerId));
+world.afterEvents.playerLeave.subscribe(profileCallback("shake/event:PlayerLeaveAfterEventSignal",({playerId})=>cooldowns.delete(playerId)));

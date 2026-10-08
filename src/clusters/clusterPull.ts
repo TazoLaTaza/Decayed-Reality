@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { feedAbsorbedEntity } from "../storm_head/absorption.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -67,7 +68,7 @@ type MotionState = {
   mustPull: boolean;
   lastSeen: number;
 };
-type SpatialGrid = Map<string, Entity[]>;
+type SpatialGrid = Map<string, {entity:Entity;position:Vector3}[]>;
 
 const activeCatalystPulls=new Map<string,{entity:Entity;sourceId:string}>();
 export const canPullCatalystCluster=(entity:Entity,owner:Entity):boolean=>{
@@ -170,10 +171,10 @@ const sourceFor = (
 ): SourceData | undefined => {
   let sourceId: unknown;
   try {
-    sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId);
+    sourceId = (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId));
   } catch(error){reportCaughtError("clusters/clusterPull","sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 167",error);}
-  const savedBody=entity.getDynamicProperty("decayed:beam_body_owner");
-  const linked = (typeof sourceId === "string" ? byId.get(sourceId) : undefined)??(entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode)==="beam"&&typeof savedBody==="string"?byId.get(savedBody):undefined);
+  const savedBody=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("decayed:beam_body_owner"));
+  const linked = (typeof sourceId === "string" ? byId.get(sourceId) : undefined)??((countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode))==="beam"&&typeof savedBody==="string"?byId.get(savedBody):undefined);
   if(typeof sourceId==="string"&&sourceId)return linked?.dimensionId===entity.dimension.id?linked:undefined;
   return nearestStorm(entity,sources);
 };
@@ -183,8 +184,8 @@ const ensureVortexOwner = (entity: Entity, source: SourceData): void => {
   if (entity.typeId !== CLUSTER_ENTITY_TYPE) return;
   let mode: unknown, sourceId: unknown;
   try {
-    mode = entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);
-    sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId);
+    mode = (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));
+    sourceId = (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId));
   } catch(error){reportCaughtError("clusters/clusterPull","mode = entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode); sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 181",error);}
   if (mode !== "vortex" || sourceId !== source.id)
     setClusterPullOwner(entity, "vortex", source.id);
@@ -193,14 +194,14 @@ const ensureVortexOwner = (entity: Entity, source: SourceData): void => {
 const cellKey = (entity: Entity, location: Vector3, size: number): string =>
   `${entity.dimension.id}|${Math.floor(location.x / size)}|${Math.floor(location.y / size)}|${Math.floor(location.z / size)}`;
 
-/** Indexes leaders into a compact 3D grid for near-linear separation checks. */
+/** Snapshots positions for this synchronous vortex update; forces do not teleport leaders. */
 const buildSpatialGrid = (leaders: Entity[], size: number): SpatialGrid => {
   const grid: SpatialGrid = new Map();
   for (const leader of leaders) {
-    const key = cellKey(leader, leader.location, size),
-      bucket = grid.get(key);
-    if (bucket) bucket.push(leader);
-    else grid.set(key, [leader]);
+    const position=leader.location,key = cellKey(leader, position, size),
+      bucket = grid.get(key),entry={entity:leader,position};
+    if (bucket) bucket.push(entry);
+    else grid.set(key, [entry]);
   }
   return grid;
 };
@@ -214,6 +215,7 @@ const separationFor = (
 ): Vector3 => {
   if (strength <= 0) return { x: 0, y: 0, z: 0 };
   const position = entity.location,
+    dimensionId=entity.dimension.id,
     size = radius,
     cx = Math.floor(position.x / size),
     cy = Math.floor(position.y / size),
@@ -225,14 +227,14 @@ const separationFor = (
     for (let oy = -1; oy <= 1; oy++)
       for (let oz = -1; oz <= 1; oz++) {
         const bucket = grid.get(
-          `${entity.dimension.id}|${cx + ox}|${cy + oy}|${cz + oz}`,
+          `${dimensionId}|${cx + ox}|${cy + oy}|${cz + oz}`,
         );
         if (!bucket) continue;
-        for (const other of bucket) {
+        for (const {entity:other,position:otherPosition} of bucket) {
           if (other.id === entity.id || !validEntity(other)) continue;
-          let dx = position.x - other.location.x,
-            dy = position.y - other.location.y,
-            dz = position.z - other.location.z,
+          let dx = position.x - otherPosition.x,
+            dy = position.y - otherPosition.y,
+            dz = position.z - otherPosition.z,
             distance = Math.hypot(dx, dy, dz);
           if (distance >= radius) continue;
           if (distance < 0.001) {
@@ -269,11 +271,11 @@ const groupBlocked = (
       z: base.z + member.offset.z,
     };
     try {
-      const hit = leader.dimension.getBlockFromRay(origin, direction, {
+      const hit = (countRuntimeOperation("raycasts"),leader.dimension.getBlockFromRay(origin, direction, {
         maxDistance: distance,
         includeLiquidBlocks: false,
         includePassableBlocks: false,
-      });
+      }));
       if (hit?.block && isSolidBlock(hit.block)) return true;
     } catch(error){reportCaughtError("clusters/clusterPull","const hit = leader.dimension.getBlockFromRay(origin, direction, { maxDistance: distance, includeLiquidBlocks: false, includePassableBlocks:  at source line 271",error);}
   }
@@ -733,7 +735,7 @@ const collectLeaders = (limit:number): Entity[] => {
     const candidate=candidates[(start+scanned)%candidates.length];scanned++;
     if(!validEntity(candidate)||!isClusterPullable(candidate))continue;
     const leader=resolveClusterLeader(candidate);
-    if(!leader||seen.has(leader.id)||beamLocks.has(leader.id)||!isClusterPullable(leader)||Number(leader.getDynamicProperty("decayed:beam_capture_until")??0)>system.currentTick)continue;
+    if(!leader||seen.has(leader.id)||beamLocks.has(leader.id)||!isClusterPullable(leader)||Number((countRuntimeOperation("dynamicReads"),leader.getDynamicProperty("decayed:beam_capture_until"))??0)>system.currentTick)continue;
     seen.add(leader.id);leaders.push(leader);
   }
   leaderCursor=(start+scanned)%candidates.length;return leaders;
@@ -750,7 +752,7 @@ const tickVortex = (): void => {
     leaders = collectLeaders(CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.pullLeadersPerTick:(cache.clusterEntities??[]).length),
     grid = buildSpatialGrid(leaders, config.separationRadius),
     trailBudget = { value: config.trailBudget };
-  for(const source of sources){const previous=source.entity.getDynamicProperty("decayed:previous_commanded");if(typeof previous==="string"&&!byId.has(previous))byId.set(previous,source)}
+  for(const source of sources){const previous=(countRuntimeOperation("dynamicReads"),source.entity.getDynamicProperty("decayed:previous_commanded"));if(typeof previous==="string"&&!byId.has(previous))byId.set(previous,source)}
   for(const [headId,ownerId] of headBindings){const owner=byId.get(ownerId);if(owner)byId.set(headId,owner)}
 
   for (const leader of leaders) {

@@ -1,4 +1,6 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { countRuntimeOperation } from "./core/RuntimePerformance.js";
+import { profileCallback } from "./core/RuntimePerformance.js";
 import { isStormHostDragon } from "./core/stormIdentity.js";
 
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
@@ -6,11 +8,11 @@ import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
 import { world, system, EquipmentSlot, Player } from "@minecraft/server";
 import { Vec3 } from "./utils/Vec3.js";
 const AMULET_ITEM = "decayed:amulet";
-world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+world.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfterEventSignal",({ source, itemStack }) => {
     if (source.isSneaking &&
         itemStack.typeId === AMULET_ITEM) {
         const equipment = source.getComponent("inventory").container;
-        const swap = itemStack.getDynamicProperty("decayed:swap");
+        const swap = (countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:swap"));
         const cooldown = itemStack.getComponent("cooldown");
         if (cooldown.getCooldownTicksRemaining(source) > 0)
             return;
@@ -18,27 +20,27 @@ world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
         cooldown.startCooldown(source);
         switch (swap) {
             default:
-                itemStack.setDynamicProperty("decayed:swap", 0);
+                (countRuntimeOperation("dynamicWrites"),itemStack.setDynamicProperty("decayed:swap", 0));
                 break; // red
             case 0:
-                itemStack.setDynamicProperty("decayed:swap", 1);
+                (countRuntimeOperation("dynamicWrites"),itemStack.setDynamicProperty("decayed:swap", 1));
                 break; // white
             case 1:
-                itemStack.setDynamicProperty("decayed:swap", 2);
+                (countRuntimeOperation("dynamicWrites"),itemStack.setDynamicProperty("decayed:swap", 2));
                 break; // green
             case 2:
-                itemStack.setDynamicProperty("decayed:swap", undefined);
+                (countRuntimeOperation("dynamicWrites"),itemStack.setDynamicProperty("decayed:swap", undefined));
                 break; // return to cyan
         }
         equipment.setItem(source.selectedSlotIndex, itemStack);
-        let swapProperty = itemStack.getDynamicProperty("decayed:swap");
+        let swapProperty = (countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:swap"));
         if (swapProperty === undefined)
             swapProperty = 0;
         else
             swapProperty = swapProperty + 1;
-        source.setProperty("decayed:swap", swapProperty);
+        (countRuntimeOperation("propertyWrites"),source.setProperty("decayed:swap", swapProperty));
     }
-});
+}));
 //binding event
 function makeId() {
     let result = "";
@@ -49,7 +51,7 @@ function makeId() {
     }
     return result;
 }
-world.beforeEvents.playerInteractWithEntity.subscribe(data => {
+world.beforeEvents.playerInteractWithEntity.subscribe(profileCallback("amulet/event:PlayerInteractWithEntityBeforeEventSignal",data => {
     const { itemStack, player, target } = data;
     const family = target.getComponent("type_family");
     if (!player.isSneaking &&
@@ -68,63 +70,63 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
                 return;
         }
         data.cancel = true;
-        if (!itemStack.getDynamicProperty("decayed:amulet_type")) {
+        if (!(countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:amulet_type"))) {
             const random = makeId();
-            itemStack.setDynamicProperty("decayed:amulet_type", random);
+            (countRuntimeOperation("dynamicWrites"),itemStack.setDynamicProperty("decayed:amulet_type", random));
             deferNextTick("amulet","gameplay",() => {
                 //player.playSound("amulet.bind")
-                switch (itemStack.getDynamicProperty("decayed:swap")) {
+                switch ((countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:swap"))) {
                     default:
-                        target.setDynamicProperty(`decayed:cyan_target_${random}`, true);
+                        (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:cyan_target_${random}`, true));
                         break; // cyan
                     case 0:
-                        target.setDynamicProperty(`decayed:red_target_${random}`, true);
+                        (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:red_target_${random}`, true));
                         break; // red
                     case 1:
-                        target.setDynamicProperty(`decayed:white_target_${random}`, true);
+                        (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:white_target_${random}`, true));
                         break; // white
                     case 2:
-                        target.setDynamicProperty(`decayed:green_target_${random}`, true);
+                        (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:green_target_${random}`, true));
                         break; // green
                 }
                 player.getComponent("equippable").setEquipment(EquipmentSlot.Mainhand, itemStack);
             });
         }
         else {
-            const random = itemStack.getDynamicProperty("decayed:amulet_type");
-            const entities = player.dimension.getEntities({ location: player.location, maxDistance: 200 }).filter(e => e !== target);
+            const random = (countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:amulet_type"));
+            const entities = (countRuntimeOperation("entityQueries"),player.dimension.getEntities({ location: player.location, maxDistance: 200 })).filter(e => e !== target);
             deferNextTick("amulet","gameplay",() => {
-                if (!target.getDynamicProperty(`decayed:cyan_target_${random}`) &&
-                    !target.getDynamicProperty(`decayed:red_target_${random}`) &&
-                    !target.getDynamicProperty(`decayed:white_target_${random}`) &&
-                    !target.getDynamicProperty(`decayed:green_target_${random}`)) {
+                if (!(countRuntimeOperation("dynamicReads"),target.getDynamicProperty(`decayed:cyan_target_${random}`)) &&
+                    !(countRuntimeOperation("dynamicReads"),target.getDynamicProperty(`decayed:red_target_${random}`)) &&
+                    !(countRuntimeOperation("dynamicReads"),target.getDynamicProperty(`decayed:white_target_${random}`)) &&
+                    !(countRuntimeOperation("dynamicReads"),target.getDynamicProperty(`decayed:green_target_${random}`))) {
                     player.playSound("beacon.deactivate", { volume: 0.3, pitch: 2 });
-                    switch (itemStack.getDynamicProperty("decayed:swap")) {
+                    switch ((countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:swap"))) {
                         default:
                             {
-                                entities.forEach(entity => entity.setDynamicProperty(`decayed:cyan_target_${random}`, undefined));
-                                target.setDynamicProperty(`decayed:cyan_target_${random}`, true);
+                                entities.forEach(entity => (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(`decayed:cyan_target_${random}`, undefined)));
+                                (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:cyan_target_${random}`, true));
                             }
                             ;
                             break; // cyan
                         case 0:
                             {
-                                entities.forEach(entity => entity.setDynamicProperty(`decayed:red_target_${random}`, undefined));
-                                target.setDynamicProperty(`decayed:red_target_${random}`, true);
+                                entities.forEach(entity => (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(`decayed:red_target_${random}`, undefined)));
+                                (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:red_target_${random}`, true));
                             }
                             ;
                             break; // red
                         case 1:
                             {
-                                entities.forEach(entity => entity.setDynamicProperty(`decayed:white_target_${random}`, undefined));
-                                target.setDynamicProperty(`decayed:white_target_${random}`, true);
+                                entities.forEach(entity => (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(`decayed:white_target_${random}`, undefined)));
+                                (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:white_target_${random}`, true));
                             }
                             ;
                             break; // white
                         case 2:
                             {
-                                entities.forEach(entity => entity.setDynamicProperty(`decayed:green_target_${random}`, undefined));
-                                target.setDynamicProperty(`decayed:green_target_${random}`, true);
+                                entities.forEach(entity => (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(`decayed:green_target_${random}`, undefined)));
+                                (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:green_target_${random}`, true));
                             }
                             ;
                             break; // green
@@ -139,7 +141,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
                         "green"
                     ];
                     for (const color of colors) {
-                        target.setDynamicProperty(`decayed:${color}_target_${random}`, undefined);
+                        (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:${color}_target_${random}`, undefined));
                     }
                 }
             });
@@ -147,7 +149,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(data => {
     }
     else
         return;
-});
+}));
 //amulet functions
 function getNearestEntity(entity, target) {
     if (!target)
@@ -238,23 +240,23 @@ function amuletGlare(itemStack, player, storm, entities) {
     player.onScreenDisplay.setActionBar({ rawtext });
 }
 scheduleInterval("amulet","gameplay",() => {
-    const players = world.getAllPlayers();
+    const players = (countRuntimeOperation("entityQueries"),world.getAllPlayers());
     players.forEach(player => {
         //glare
-        const pLoc = player.location;
-        const entities = player.dimension.getEntities({ location: pLoc, maxDistance: 99900 });
         const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
+        if (itemStack?.typeId !== AMULET_ITEM)
+            return;
+        const pLoc = player.location;
+        const entities = (countRuntimeOperation("entityQueries"),player.dimension.getEntities({ location: pLoc, maxDistance: 99900 }));
         const storm = entities.find(entity => isStormHostDragon(entity));
         //amulet glare
-        if (itemStack?.typeId === AMULET_ITEM) {
-            amuletGlare(itemStack, player, storm, entities);
-            //swapping functions(visual)
-            let swapProperty = itemStack.getDynamicProperty("decayed:swap");
-            if (swapProperty === undefined)
-                swapProperty = 0;
-            else
-                swapProperty = swapProperty + 1;
-            player.setProperty("decayed:swap", swapProperty);
-        }
+        amuletGlare(itemStack, player, storm, entities);
+        //swapping functions(visual)
+        let swapProperty = (countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:swap"));
+        if (swapProperty === undefined)
+            swapProperty = 0;
+        else
+            swapProperty = swapProperty + 1;
+        (countRuntimeOperation("propertyWrites"),player.setProperty("decayed:swap", swapProperty));
     });
 }, 1);

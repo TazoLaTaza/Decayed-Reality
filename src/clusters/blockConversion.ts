@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { BlockPermutation } from "@minecraft/server";
 import type { Block, Entity, Vector3 } from "@minecraft/server";
@@ -20,21 +21,21 @@ anchorOffsets.sort((a,b)=>{
 
 /** Persists the source block type and permutation states on a display entity. */
 export const setStoredBlockData=(entity:Entity,typeId:string,states?:BlockStates):void=>{
-  try{entity.setDynamicProperty(CLUSTER_DYNAMIC.blockType,typeId)}catch(error){reportCaughtError("clusters/blockConversion","entity.setDynamicProperty(CLUSTER_DYNAMIC.blockType,typeId) at source line 22",error);}
+  try{(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(CLUSTER_DYNAMIC.blockType,typeId))}catch(error){reportCaughtError("clusters/blockConversion","entity.setDynamicProperty(CLUSTER_DYNAMIC.blockType,typeId) at source line 22",error);}
   try{
-    if(states&&Object.keys(states).length)entity.setDynamicProperty(CLUSTER_DYNAMIC.blockStates,JSON.stringify(states));
-    else entity.setDynamicProperty(CLUSTER_DYNAMIC.blockStates,undefined);
+    if(states&&Object.keys(states).length)(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(CLUSTER_DYNAMIC.blockStates,JSON.stringify(states)));
+    else (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(CLUSTER_DYNAMIC.blockStates,undefined));
   }catch(error){reportCaughtError("clusters/blockConversion","if(states&&Object.keys(states).length)entity.setDynamicProperty(CLUSTER_DYNAMIC.blockStates,JSON.stringify(states)); else entity.setDynamicP at source line 26",error);}
 };
 
 /** Returns the block type represented by a cluster entity. */
 export const getStoredBlockType=(entity:Entity):string|undefined=>{try{
-  const value=entity.getDynamicProperty(CLUSTER_DYNAMIC.blockType);
+  const value=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.blockType));
   return typeof value==="string"&&value?value:undefined;
 }catch(error){reportCaughtError("clusters/blockConversion","const value=entity.getDynamicProperty(CLUSTER_DYNAMIC.blockType); return typeof value===\"string\"&&value?value:undefined; at source line 33",error);return undefined}};
 
 const getStoredStates=(entity:Entity):BlockStates|undefined=>{try{
-  const raw=entity.getDynamicProperty(CLUSTER_DYNAMIC.blockStates);
+  const raw=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(CLUSTER_DYNAMIC.blockStates));
   if(typeof raw!=="string"||!raw)return undefined;
   const parsed=JSON.parse(raw) as Record<string,unknown>,states:BlockStates={};
   for(const [key,value] of Object.entries(parsed))if(typeof value==="boolean"||typeof value==="number"||typeof value==="string")states[key]=value;
@@ -48,11 +49,11 @@ export const findClusterGroundContact=(leader:Entity):ClusterGroundContact|undef
   for(const member of getClusterMembers(leader)){
     const origin={x:base.x+member.offset.x,y:base.y+member.offset.y+0.2,z:base.z+member.offset.z};
     try{
-      const hit=dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:0.95,includeLiquidBlocks:false,includePassableBlocks:false});
+      const hit=(countRuntimeOperation("raycasts"),dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:0.95,includeLiquidBlocks:false,includePassableBlocks:false}));
       if(hit?.block&&isSolidBlock(hit.block))return{block:hit.block,offset:member.offset};
     }catch(error){reportCaughtError("clusters/blockConversion","const hit=dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:0.95,includeLiquidBlocks:false,includePassableBlocks:false}); if(hit? at source line 52",error);}
     try{
-      const block=dimension.getBlock({x:Math.floor(origin.x),y:Math.floor(origin.y-0.25),z:Math.floor(origin.z)});
+      const block=(countRuntimeOperation("blockQueries"),dimension.getBlock({x:Math.floor(origin.x),y:Math.floor(origin.y-0.25),z:Math.floor(origin.z)}));
       if(block&&isSolidBlock(block))return{block,offset:member.offset};
     }catch(error){reportCaughtError("clusters/blockConversion","const block=dimension.getBlock({x:Math.floor(origin.x),y:Math.floor(origin.y-0.25),z:Math.floor(origin.z)}); if(block&&isSolidBlock(block))r at source line 56",error);}
   }
@@ -75,7 +76,7 @@ const evaluateAnchor=(leader:Entity,members:ReturnType<typeof getClusterMembers>
   for(const member of members){
     const location={x:anchor.x+Math.round(member.offset.x),y:anchor.y+Math.round(member.offset.y),z:anchor.z+Math.round(member.offset.z)};
     let target:Block|undefined,below:Block|undefined;
-    try{target=leader.dimension.getBlock(location);below=leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z})}catch(error){reportCaughtError("clusters/blockConversion","target=leader.dimension.getBlock(location);below=leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z}) at source line 77",error);}
+    try{target=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock(location));below=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z}))}catch(error){reportCaughtError("clusters/blockConversion","target=leader.dimension.getBlock(location);below=leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z}) at source line 77",error);}
     if(target&&isReplaceableBlock(target)){placeable++;if(below&&isSolidBlock(below))supported++}
     targets.push(target&&isReplaceableBlock(target)?target:undefined);
   }

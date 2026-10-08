@@ -1,3 +1,4 @@
+import { countRuntimeOperation, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { isCatalystState,isStormHostDragon } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleInterval } from "../core/Scheduler.js";
@@ -45,14 +46,15 @@ const IGNORED_AURA_VARIANTS=new Set([0,13,14,15]);
 /** Queries one entity selection across every currently active player dimension. */
 const query=(dimensions:Dimension[],options:Parameters<Dimension["getEntities"]>[0]):Entity[]=>{
   const out:Entity[]=[];
-  for(const dimension of dimensions)try{out.push(...dimension.getEntities(options))}catch(error){reportCaughtError("clusters/cache","out.push(...dimension.getEntities(options)) at source line 45",error);}
+  for(const dimension of dimensions)try{out.push(...(countRuntimeOperation("entityQueries"),dimension.getEntities(options)))}catch(error){reportCaughtError("clusters/cache","out.push(...dimension.getEntities(options)) at source line 45",error);}
   return out;
 };
 
 /** Refreshes players and every vanilla/custom dimension currently discoverable. */
 const refreshDimensionsAndPlayers=():Dimension[]=>{
-  try{cache.players=world.getAllPlayers()}catch(error){reportCaughtError("clusters/cache","cache.players=world.getAllPlayers() at source line 51",error);cache.players=[]}
+  try{cache.players=(countRuntimeOperation("entityQueries"),world.getAllPlayers())}catch(error){reportCaughtError("clusters/cache","cache.players=world.getAllPlayers() at source line 51",error);cache.players=[]}
   try{cache.dimensions=discoverDimensions()}catch(error){reportCaughtError("clusters/cache","cache.dimensions=discoverDimensions()",error);cache.dimensions=[]}
+  setRuntimeGauge("clusters/cache/players","activeEntities",cache.players.length);
   return cache.dimensions;
 };
 
@@ -91,7 +93,7 @@ const classifyDragon=(entity:Entity):StormDragonData=>{
 /** Refreshes core entities and all derived storm classifications in one pass. */
 const refreshCore=():void=>{
   const dimensions=refreshDimensionsAndPlayers();
-  cache.dragons=query(dimensions,{type:"minecraft:ender_dragon"});
+  cache.dragons=query(dimensions,{type:"minecraft:ender_dragon"});setRuntimeGauge("clusters/cache/core","activeEntities",cache.dragons.length);
   cache.commandedWithers=cache.dragons.filter(isCatalystState);
   cache.primedFormidibombs=query(dimensions,{type:"decayed:primed_formidibomb"});
   cache.stormHeads=query(dimensions,{type:"decayed:storm_head"});
@@ -129,7 +131,7 @@ const refreshClusters=():void=>{
   const clusters=query(dimensions,{type:CLUSTER_ENTITY_TYPE}).filter(entity=>!hasTag(entity,CLUSTER_TAGS.displayOnly));
   const clusterLike:Entity[]=[...clusters];
   for(const type of CLUSTER_LIKE_TYPES)clusterLike.push(...query(dimensions,{type}));
-  cache.clusterEntities=clusters;
+  cache.clusterEntities=clusters;setRuntimeGauge("clusters/cache/clusters","activeEntities",clusters.length);
   cache.shakingClusters=clusters;
   cache.clusterLikeEntities=clusterLike;
 };

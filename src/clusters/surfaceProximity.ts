@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Entity, Vector3 } from "@minecraft/server";
 
@@ -24,7 +25,7 @@ export const findNearestAxisSurface=(entity:Entity,maxDistance:number):AxisSurfa
   if(!valid(entity)||maxDistance<=0)return undefined;
   const origin={...entity.location};let nearest:AxisSurfaceHit|undefined;
   for(const direction of AXES)try{
-    const hit=entity.dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false});
+    const hit=(countRuntimeOperation("raycasts"),entity.dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false}));
     const block=hit?.block;if(!block||block.isAir||block.isLiquid)continue;
     const distance=axisDistance(origin,block,direction);
     if(distance<=maxDistance&&(!nearest||distance<nearest.distance))nearest={block,direction,distance};

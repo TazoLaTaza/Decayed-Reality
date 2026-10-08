@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { logDiagnostic, reportCaughtError } from "../core/diagnostics.js";
 import { StructureAnimationMode, StructureRotation, system, world } from "@minecraft/server";
 import type { Dimension, Player, Vector3 } from "@minecraft/server";
@@ -36,7 +38,7 @@ let generating=false;
 let index=0;
 let activeDimension:Dimension|undefined;
 
-const players=():Player[]=>{try{return world.getAllPlayers()}catch(error){reportCaughtError("systems/endertownGenerator","enumerate players",error);return[]}};
+const players=():Player[]=>{try{return (countRuntimeOperation("entityQueries"),world.getAllPlayers())}catch(error){reportCaughtError("systems/endertownGenerator","enumerate players",error);return[]}};
 
 const sendAll=(message:string):void=>{
   for(const player of players()){
@@ -82,7 +84,7 @@ const showTeleportPrompt=(player:Player,dimension:Dimension,retry=0):void=>{
     .button2("§aTeleport");
 
   try{
-    form.show(player).then(result=>{
+    form.show(player).then(profileCallback("systems/endertownGenerator/then:0",result=>{
       if(!player.isValid)return;
 
       if(result.canceled||result.selection===undefined){
@@ -92,7 +94,7 @@ const showTeleportPrompt=(player:Player,dimension:Dimension,retry=0):void=>{
 
         if(reason==="UserBusy"&&retry<FORM_MAX_RETRIES){
           system.runTimeout(
-            ()=>showTeleportPrompt(player,dimension,retry+1),
+            profileCallback("systems/endertownGenerator/runTimeout",()=>showTeleportPrompt(player,dimension,retry+1)),
             FORM_RETRY_TICKS
           );
         }
@@ -111,9 +113,9 @@ const showTeleportPrompt=(player:Player,dimension:Dimension,retry=0):void=>{
       }catch(error){
         reportCaughtError("Endertown",`teleport player ${player.name}`,error,{level:"error"});
       }
-    }).catch(error=>{
+    })).catch(profileCallback("systems/endertownGenerator/catch:0",error=>{
       reportCaughtError("Endertown",`show teleport form for ${player.name}`,error,{level:"error"});
-    });
+    }));
   }catch(error){
     reportCaughtError("Endertown",`open teleport form for ${player.name}`,error,{level:"error"});
   }
@@ -126,7 +128,7 @@ const complete=():void=>{
   if(!dimension){fail("§5[Endertown] §cGeneration state was lost.","Active dimension disappeared before completion.");return}
 
   try{
-    world.setDynamicProperty(GENERATED_PROP,true);
+    (countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(GENERATED_PROP,true));
   }catch(error){reportCaughtError("systems/endertownGenerator","world.setDynamicProperty(GENERATED_PROP,true); at source line 129",error);
     fail(
       "§5[Endertown] §cGeneration failed. Check the server log.",
@@ -140,11 +142,11 @@ const complete=():void=>{
   console.info("[Endertown] Generation completed successfully: 36/36 structures.");
   sendAll("§5[Endertown] §aEndertown generated successfully! §7(36/36 sections placed)");
 
-system.runTimeout(()=>{
+system.runTimeout(profileCallback("systems/endertownGenerator/runTimeout",()=>{
   for(const player of players()){
     showTeleportPrompt(player,dimension);
   }
-},FORM_DELAY_TICKS);
+}),FORM_DELAY_TICKS);
 };
 
 const placeNext=():void=>{
@@ -179,18 +181,18 @@ const placeNext=():void=>{
   index++;
 
   if(index<STRUCTURE_GRID.length){
-    system.runTimeout(placeNext,LAUNCH_INTERVAL_TICKS);
+    system.runTimeout(profileCallback("systems/endertownGenerator/runTimeout",placeNext),LAUNCH_INTERVAL_TICKS);
     return;
   }
 
-  system.runTimeout(complete,ANIMATION_TICKS);
+  system.runTimeout(profileCallback("systems/endertownGenerator/runTimeout",complete),ANIMATION_TICKS);
 };
 
 export function tryGenerateEndertown(dimension:Dimension|null|undefined):void{
   if(generating)return;
 
   try{
-    if(world.getDynamicProperty(GENERATED_PROP)===true)return;
+    if((countRuntimeOperation("dynamicReads"),world.getDynamicProperty(GENERATED_PROP))===true)return;
   }catch(error){reportCaughtError("systems/endertownGenerator","if(world.getDynamicProperty(GENERATED_PROP)===true)return; at source line 193",error);
     fail(
       "§5[Endertown] §cGeneration failed. Check the server log.",
@@ -224,5 +226,5 @@ export function tryGenerateEndertown(dimension:Dimension|null|undefined):void{
   activeDimension=dimension;
 
   console.info("[Endertown] Starting 30-second animated generation.");
-  system.run(placeNext);
+  system.run(profileCallback("systems/endertownGenerator/run",placeNext));
 }

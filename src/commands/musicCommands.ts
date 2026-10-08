@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { Player, world } from "@minecraft/server";
 import type { CustomCommandOrigin } from "@minecraft/server";
 import { ADMIN, commandGroup, enumParam, floatParam, playerParam } from "./common.js";
@@ -25,7 +26,7 @@ function targets(origin:CustomCommandOrigin,selector:unknown):Player[] {
   const picked=normalizeMany(selector).filter((entity:unknown):entity is Player=>entity instanceof Player);
   if (picked.length) return picked;
   const p = sourcePlayer(origin);
-  return p ? [p] : world.getPlayers();
+  return p ? [p] : (countRuntimeOperation("entityQueries"),world.getPlayers());
 }
 
 export default commandGroup({

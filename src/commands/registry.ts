@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system, CustomCommandParamType } from "@minecraft/server";
@@ -213,7 +214,7 @@ function registerHelpCommands(registry) {
       cheatsRequired: false,
       mandatoryParameters: [],
       optionalParameters: runtimeParams(helpParams),
-    }, (origin, ...rawArgs) => {
+    }, profileCallback("commands/registry/registerCommand",(origin, ...rawArgs) => {
       const args = normalizeRawArgs(rawArgs);
       deferNextTick("commands/registry","gameplay",() => {
         try {
@@ -224,7 +225,7 @@ function registerHelpCommands(registry) {
         }
       });
       return ok();
-    });
+    }));
   } catch (e) {
     console.warn(`[Commands] failed to register stormhelp: ${String(e?.message ?? e)}`);
   }
@@ -249,7 +250,7 @@ function registerGroup(registry, group) {
     optionalParameters: runtimeParams(optionalParams),
   };
   try {
-    registry.registerCommand(customCommand, (origin, ...rawArgs) => {
+    registry.registerCommand(customCommand, profileCallback("commands/registry/registerCommand",(origin, ...rawArgs) => {
       const args = normalizeRawArgs(rawArgs);
       deferNextTick("commands/registry","gameplay",() => {
         try {
@@ -282,13 +283,13 @@ function registerGroup(registry, group) {
         }
       });
       return ok();
-    });
+    }));
   } catch (e) {
     console.warn(`[Commands] failed to register group ${group.group}: ${String(e?.message ?? e)}`);
   }
 }
 
-system.beforeEvents.startup.subscribe((ev) => {
+system.beforeEvents.startup.subscribe(profileCallback("commands/registry/event:StartupBeforeEventSignal",(ev) => {
   if(registered)return;registered=true;
   try {
     collectEnums();
@@ -298,4 +299,4 @@ system.beforeEvents.startup.subscribe((ev) => {
   } catch (e) {
     console.warn(`[Commands] startup registration failed: ${String(e?.message ?? e)}`);
   }
-});
+}));

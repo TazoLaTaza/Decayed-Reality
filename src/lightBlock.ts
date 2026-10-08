@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "./core/RuntimePerformance.js";
+import { profileCallback } from "./core/RuntimePerformance.js";
 import { scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
 import { reportCaughtError } from "./core/diagnostics.js";
 import { scheduleInterval } from "./core/Scheduler.js";
@@ -42,10 +44,10 @@ function toggleLampState(block:Block):void {
 }
 
 scheduleInterval("lightBlock","visual",() => {
-  for (const player of world.getPlayers()) {
+  for (const player of (countRuntimeOperation("entityQueries"),world.getPlayers())) {
     if (!player?.isValid) continue;
     let block;
-    try { block = player.dimension.getBlock(player.location); } catch(error){reportCaughtError("lightBlock","block = player.dimension.getBlock(player.location); at source line 45",error); continue; }
+    try { block = (countRuntimeOperation("blockQueries"),player.dimension.getBlock(player.location)); } catch(error){reportCaughtError("lightBlock","block = player.dimension.getBlock(player.location); at source line 45",error); continue; }
     if (!block) continue;
 
     if (block.typeId === "decayed:sky_city_portal_x" && !portalCooldown.has(player.id)) {
@@ -71,7 +73,7 @@ scheduleInterval("lightBlock","visual",() => {
   }
 }, BLOCK_CHECK_INTERVAL);
 
-world.afterEvents.itemStartUseOn.subscribe(({ source: player, block, itemStack }) => {
+world.afterEvents.itemStartUseOn.subscribe(profileCallback("lightBlock/event:ItemStartUseOnAfterEventSignal",({ source: player, block, itemStack }) => {
   if (!player?.isValid || !block || !itemStack) return;
 
   if (itemStack.typeId === "minecraft:flint_and_steel") {
@@ -90,4 +92,4 @@ world.afterEvents.itemStartUseOn.subscribe(({ source: player, block, itemStack }
   lampCooldown.add(player.id);
   toggleLampState(block);
   deferTimeout("lightBlock","gameplay",()=>{lampCooldown.delete(player.id)},INTERACT_COOLDOWN);
-});
+}));

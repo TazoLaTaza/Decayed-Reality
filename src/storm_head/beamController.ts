@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { canPullCatalystCluster } from "../clusters/clusterPull.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { beamIntersectsBounds } from "./beamShape.js";
@@ -17,7 +18,7 @@ import { canBeamTarget, collectBeamSources, isSurvival, makeBeamSource, targetPo
 import type { BeamSourceData } from "./source.js";
 
 const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entity?.isValid}catch(error){reportCaughtError("storm_head/beamController","return !!entity?.isValid at source line 11",error);return false}};
-const setBool=(entity:Entity,id:string,value:boolean):void=>{try{entity.setProperty(id as never,value)}catch(error){reportCaughtError("storm_head/beamController","entity.setProperty(id as never,value) at source line 12",error);}};
+const setBool=(entity:Entity,id:string,value:boolean):void=>{try{(countRuntimeOperation("propertyWrites"),entity.setProperty(id as never,value))}catch(error){reportCaughtError("storm_head/beamController","entity.setProperty(id as never,value) at source line 12",error);}};
 const BEAM_OVERLAY_ENTER="§o§u§t§l§i§n§e",BEAM_OVERLAY_EXIT_LONG="§o§u§t§l§i§n§e§n§d",BEAM_OVERLAY_EXIT_SHORT="§o§u§t§l§i§n§e§n§e§d";
 const showBeamOverlay=(player:Player):void=>{try{player.onScreenDisplay.setTitle(BEAM_OVERLAY_ENTER)}catch(error){reportCaughtError("storm_head/beamController","show player beam overlay",error)}};
 const hideBeamOverlay=(player:Player,elapsed:number):void=>{try{player.onScreenDisplay.setTitle(elapsed>100?BEAM_OVERLAY_EXIT_LONG:elapsed>30?BEAM_OVERLAY_EXIT_SHORT:"§")}catch(error){reportCaughtError("storm_head/beamController","hide player beam overlay",error)}};
@@ -37,7 +38,7 @@ const insideBeam=(source:BeamSourceData,entity:Entity,radiusScale=1,margin=0):{i
 
 export const getBeamHits=(source:BeamSourceData):{entity:Entity;t:number}[]=>{
   const slice=(sourceSlices.get(source.entity.id)??0)%4;sourceSlices.set(source.entity.id,slice+1);const center=pointOnRay(source.origin,source.direction,source.length*(slice+.5)/4),radius=Math.hypot(source.length/8,source.endRadius,source.endHeight??source.endRadius)+8;
-  let entities:Entity[]=[];try{entities=source.entity.dimension.getEntities({location:center,maxDistance:radius,closest:ACQUISITION_CANDIDATE_LIMIT,excludeFamilies:["wither_storm","main_wither_storm"],excludeTypes:ACQUISITION_EXCLUDED_TYPES,excludeTags:["decayed:tractor_locked"]})}catch(error){reportCaughtError("storm_head/beamController","query bounded beam candidates",error);return[]}
+  let entities:Entity[]=[];try{entities=(countRuntimeOperation("entityQueries"),source.entity.dimension.getEntities({location:center,maxDistance:radius,closest:ACQUISITION_CANDIDATE_LIMIT,excludeFamilies:["wither_storm","main_wither_storm"],excludeTypes:ACQUISITION_EXCLUDED_TYPES,excludeTags:["decayed:tractor_locked"]}))}catch(error){reportCaughtError("storm_head/beamController","query bounded beam candidates",error);return[]}
   const hits:{entity:Entity;t:number}[]=[];
   for(const entity of entities){if(!canBeamTarget(source.entity,entity))continue;const hit=insideBeam(source,entity);if(hit.inside)hits.push({entity,t:hit.t})}
   hits.sort((a,b)=>a.t-b.t);return hits;
@@ -45,8 +46,8 @@ export const getBeamHits=(source:BeamSourceData):{entity:Entity;t:number}[]=>{
 
 const setLockMetadata=(entity:Entity,source:Entity,locked:boolean):void=>{
   try{
-    if(locked){if(!entity.hasTag("decayed:tractor_locked"))entity.addTag("decayed:tractor_locked");if(!entity.hasTag("absorbed"))entity.addTag("absorbed");entity.setDynamicProperty("decayed:tractor_lock_source",source.id);entity.setDynamicProperty("headAbsorbId",source.id)}
-    else{if(entity.hasTag("decayed:tractor_locked"))entity.removeTag("decayed:tractor_locked");if(entity.hasTag("absorbed"))entity.removeTag("absorbed");entity.setDynamicProperty("decayed:tractor_lock_source",undefined);entity.setDynamicProperty("headAbsorbId",undefined)}
+    if(locked){if(!entity.hasTag("decayed:tractor_locked"))entity.addTag("decayed:tractor_locked");if(!entity.hasTag("absorbed"))entity.addTag("absorbed");(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:tractor_lock_source",source.id));(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("headAbsorbId",source.id))}
+    else{if(entity.hasTag("decayed:tractor_locked"))entity.removeTag("decayed:tractor_locked");if(entity.hasTag("absorbed"))entity.removeTag("absorbed");(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:tractor_lock_source",undefined));(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("headAbsorbId",undefined))}
   }catch(error){reportCaughtError("storm_head/beamController","if(locked){if(!entity.hasTag(\"decayed:tractor_locked\"))entity.addTag(\"decayed:tractor_locked\");if(!entity.hasTag(\"absorbed\"))entity.addTag(\" at source line 36",error);}
   if(entity instanceof Player){setBool(entity,"decayed:is_on_beam",locked);setBool(entity,"decayed:is_beamed",locked)}
 };
@@ -98,7 +99,7 @@ export const captureBeamLock=(entity:Entity,source:Entity,origin?:Vector3,direct
   if(entity.typeId==="decayed:cluster"&&!insideBeam(sourceData,entity,1,Math.min(6,Math.max(0,clusterMargin))).inside)return false;
   const t=clamp(rawT,0,sourceData.length);
   const state:BeamLock={entity,source,ownerId:bodyForBeam(source)?.id,beamT:t,initialBeamT:t,capturedTick:system.currentTick,lastHitTick:system.currentTick,lastMoveTick:system.currentTick,lastLocation:location,lastSource:{...o},manualTicks:0,lastFeedbackTick:0};
-  beamLocks.set(entity.id,state);if(entity.typeId==="decayed:cluster")entity.setDynamicProperty("decayed:beam_body_owner",state.ownerId);setLockMetadata(entity,source,true);
+  beamLocks.set(entity.id,state);if(entity.typeId==="decayed:cluster")(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:beam_body_owner",state.ownerId));setLockMetadata(entity,source,true);
   if(entity instanceof Player&&isSurvival(entity)){protectPlayer(entity);showBeamOverlay(entity);try{entity.playSound("mob.wither_storm.tractor_beam.activate",{volume:.7})}catch(error){reportCaughtError("storm_head/beamController","play capture feedback",error)}}
   if(entity.typeId==="decayed:cluster")try{setClusterPullOwner(entity,"beam",source.id)}catch(error){reportCaughtError("storm_head/beamController","setClusterPullOwner(entity,\"beam\",source.id) at source line 61",error);}
   return true;
@@ -108,7 +109,7 @@ export const relockGeneratedCluster=(entity:Entity,original:Entity,sources:BeamS
   const existing=beamLocks.get(entity.id);
   if(existing&&valid(existing.source)&&makeBeamSource(existing.source))return true;
   if(existing)releaseLock(entity.id);
-  const saved=entity.getDynamicProperty("decayed:beam_body_owner"),owner=typeof saved==="string"?saved:valid(original)?bodyForBeam(original)?.id:undefined;
+  const saved=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("decayed:beam_body_owner")),owner=typeof saved==="string"?saved:valid(original)?bodyForBeam(original)?.id:undefined;
   const compatible=(source:BeamSourceData):boolean=>source.entity.dimension.id===entity.dimension.id&&(!owner||bodyForBeam(source.entity)?.id===owner);
   const originalSource=valid(original)?makeBeamSource(original):undefined;
   if(originalSource&&compatible(originalSource)&&captureBeamLock(entity,original,undefined,undefined,undefined,6))return true;
@@ -142,7 +143,7 @@ const orbitBasis=(direction:Vector3,state:BeamLock):{u:Vector3;v:Vector3}=>{
 const bodyForBeam=(source:Entity):Entity|undefined=>{
   if(isCatalystState(source))return valid(source)?source:undefined;
   if(isCommandedHead(source))return commandedHeadOwner(source);
-  if(typeof source.getDynamicProperty(STORM_HEAD_OWNER)==="string")return stormHeadOwner(source);
+  if(typeof (countRuntimeOperation("dynamicReads"),source.getDynamicProperty(STORM_HEAD_OWNER))==="string")return stormHeadOwner(source);
   const stormId=headBindings.get(source.id)??headStates.get(source.id)?.stormId,linked=stormId?cache.stormDragonDataById?.get(stormId)?.entity:undefined;
   if(valid(linked)&&linked.dimension.id===source.dimension.id)return linked;
   if(stormId)return undefined;const candidates=(cache.mainStormDragons??[]).filter(body=>valid(body)&&body.dimension.id===source.dimension.id);if(candidates.length===1){headBindings.set(source.id,candidates[0].id);return candidates[0]}return undefined;

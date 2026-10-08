@@ -1,9 +1,10 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { EquipmentSlot, ItemStack, system } from "@minecraft/server";
 import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { CLUSTER_ENTITY_TYPE, CLUSTER_PROPERTIES, CLUSTER_TAGS, LIFECYCLE_CONFIG } from "./clusterConfig.js";
-import { primeClusterState } from "./clusterData.js";
+import { markClusterManaged, primeClusterState } from "./clusterData.js";
 import { setStoredBlockData } from "./blockConversion.js";
 
 export type BlockStateData=Record<string,boolean|number|string>;
@@ -21,8 +22,8 @@ const equipBlock=(entity:Entity,typeId:string,itemStack?:ItemStack):void=>{
 };
 
 const configureVisual=(entity:Entity,typeId:string,itemStack?:ItemStack,states?:BlockStateData):Entity=>{
-  try{if(!entity.hasTag(CLUSTER_TAGS.managed))entity.addTag(CLUSTER_TAGS.managed)}catch(error){reportCaughtError("clusters/displayEntity","if(!entity.hasTag(CLUSTER_TAGS.managed))entity.addTag(CLUSTER_TAGS.managed) at source line 22",error);}
-  try{entity.setProperty(CLUSTER_PROPERTIES.pullable,false)}catch(error){reportCaughtError("clusters/displayEntity","entity.setProperty(CLUSTER_PROPERTIES.pullable,false) at source line 23",error);}
+  markClusterManaged(entity);
+  try{(countRuntimeOperation("propertyWrites"),entity.setProperty(CLUSTER_PROPERTIES.pullable,false))}catch(error){reportCaughtError("clusters/displayEntity","entity.setProperty(CLUSTER_PROPERTIES.pullable,false) at source line 23",error);}
   setStoredBlockData(entity,typeId,states);
   equipBlock(entity,typeId,itemStack);
   return entity;

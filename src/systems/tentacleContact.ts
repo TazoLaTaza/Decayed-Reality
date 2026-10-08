@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { stormA1CombatDisabled } from "./stormTentacleCondition.js";
 import { queueStormContactExplosion,STORM_TERRAIN_EFFECTS } from "./stormTerrainExplosions.js";
 import { FALLING_EXPLOSION_STATS } from "../falling_block/explosionDiagnostics.js";
@@ -116,7 +118,7 @@ export const contactDebugReport = (storm: Entity) => {
         .join("\n")
     : "Contact debug is OFF.";
 };
-world.beforeEvents.explosion.subscribe((event) => {
+world.beforeEvents.explosion.subscribe(profileCallback("systems/tentacleContact/event:ExplosionBeforeEventSignal",(event) => {
   const id = event.source?.id;
   if (!id || !contactExplosions.has(id)) return;
   contactExplosions.delete(id);
@@ -136,7 +138,7 @@ world.beforeEvents.explosion.subscribe((event) => {
       { cooldownTicks: 100 },
     );
   }
-});
+}));
 let stormCursor = 0,
   obstructionCursor = 0,
   lastTick = -1,
@@ -370,7 +372,7 @@ export const runTentacleContact = (
       recent.set(key, tick + 10);
       if (!loaded(storm.dimension, p)) continue;
       stats.reads++;
-      const block = storm.dimension.getBlock(p);
+      const block = (countRuntimeOperation("blockQueries"),storm.dimension.getBlock(p));
       if (!canStormDestroy(block, filters)) continue;
       air ??= BlockPermutation.resolve("minecraft:air");
       block!.setPermutation(air);
@@ -412,11 +414,11 @@ export const runTentacleContact = (
       y: (to.y - from.y) / length,
       z: (to.z - from.z) / length,
     };
-    const hit = storm.dimension.getBlockFromRay(from, direction, {
+    const hit = (countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from, direction, {
       maxDistance: length,
       includeLiquidBlocks: false,
       includePassableBlocks: false,
-    });
+    }));
     if (hit && (!obstruction||distance(hit.block.location,obstruction)<0.01) && canStormDestroy(hit.block, filters) && !hit.block.isLiquid) {
       if (report) report.terrainHits++;
       marker(storm, owner, "decayed_debug:target", hit.block.location);
@@ -427,7 +429,7 @@ export const runTentacleContact = (
     if(/^destroyer_a[1-5]$/.test(contact.owner)&&stormA1CombatDisabled(contact.storm,Number(contact.owner.slice(-1)))||tick-contact.tick>2||!contact.storm.isValid||!isTentacleManaged(contact.storm,contact.owner)||getTentacleActionValues(contact.storm)[TENTACLE_CHANNELS.indexOf(contact.owner)]!==1||!contactForm(contact.storm)){poseContacts.delete(key);continue;}
     try{
       let impact:Vector3|undefined;
-      if(!impact&&contact.impact&&loaded(contact.storm.dimension,contact.impact)&&(!contact.obstruction||loaded(contact.storm.dimension,contact.obstruction)&&canStormDestroy(contact.storm.dimension.getBlock(contact.obstruction),filters))&&canProbe(contact.storm)&&removeContact(contact.storm,contact.impact,1,contact.owner,undefined,true))impact=contact.impact;
+      if(!impact&&contact.impact&&loaded(contact.storm.dimension,contact.impact)&&(!contact.obstruction||loaded(contact.storm.dimension,contact.obstruction)&&canStormDestroy((countRuntimeOperation("blockQueries"),contact.storm.dimension.getBlock(contact.obstruction)),filters))&&canProbe(contact.storm)&&removeContact(contact.storm,contact.impact,1,contact.owner,undefined,true))impact=contact.impact;
       if(!impact)for(const[from,to]of contact.sweeps){impact=probe(contact.storm,from,to,1,contact.owner,undefined,contact.obstruction);if(impact)break;}
       if(impact){contact.onImpact(impact);poseContacts.delete(key);}
     }catch(error){poseContacts.delete(key);reportCaughtError("systems/tentacleContact","sample procedural owner",error,{cooldownTicks:100});}

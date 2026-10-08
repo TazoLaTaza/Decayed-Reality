@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { TERRAIN_MODEL_MASKS } from "./terrainModelMasks.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Block, Dimension, Vector3 } from "@minecraft/server";
@@ -21,7 +22,7 @@ export const seededRandom=(seed:number):(()=>number)=>()=>{
 
 const key=(x:number,y:number,z:number):string=>`${x}|${y}|${z}`;
 const blockAt=(dimension:Dimension,center:Vector3,offset:Vector3):Block|undefined=>{
-  try{return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z})}catch(error){reportCaughtError("clusters/clusterShape","return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z}) at source line 21",error);if(isChunkError(error))return undefined}
+  try{return (countRuntimeOperation("blockQueries"),dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z}))}catch(error){reportCaughtError("clusters/clusterShape","return dimension.getBlock({x:center.x+offset.x,y:center.y+offset.y,z:center.z+offset.z}) at source line 21",error);if(isChunkError(error))return undefined}
   return undefined;
 };
 

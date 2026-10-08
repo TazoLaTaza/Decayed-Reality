@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 
@@ -295,15 +296,15 @@ function updateRelevantWalls(block) {
   }
 }
 
-world.afterEvents.playerPlaceBlock.subscribe((ev) => {
+world.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents/customwalls/event:PlayerPlaceBlockAfterEventSignal",(ev) => {
   deferNextTick("customComponents/customwalls","gameplay",() => {
     try {
       updateRelevantWalls(ev.block);
     } catch(error){reportCaughtError("customComponents/customwalls","updateRelevantWalls(ev.block); at source line 299",error);}
   });
-});
+}));
 
-world.afterEvents.playerBreakBlock.subscribe((ev) => {
+world.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents/customwalls/event:PlayerBreakBlockAfterEventSignal",(ev) => {
   deferNextTick("customComponents/customwalls","gameplay",() => {
     try {
       const { dimension, block } = ev;
@@ -336,4 +337,4 @@ world.afterEvents.playerBreakBlock.subscribe((ev) => {
       }
     } catch(error){reportCaughtError("customComponents/customwalls","const { dimension, block } = ev; const { x, y, z } = block.location; const targets = [ getBlockSafe(dimension, x, y - 1, z), getBlockSafe(di at source line 334",error);}
   });
-});
+}));

@@ -1,3 +1,4 @@
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { Player, system } from "@minecraft/server";
 import type { SchedulerLane } from "../core/Scheduler.js";
 import {
@@ -113,12 +114,12 @@ const runTests=async(player:Player,requested:string):Promise<void>=>{
   }finally{running=false;send(player,`${passed===selected.length?"§a":"§c"}[DR Tests] ${passed}/${selected.length} passed.`)}
 };
 
-system.afterEvents.scriptEventReceive.subscribe(event=>{
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("testing/RuntimeRegressionTests/event:ScriptEventCommandMessageAfterEventSignal",event=>{
   if(event.id!=="decayed:test")return;
   if(!(event.sourceEntity instanceof Player))return;
   const player=event.sourceEntity;
   if(!player.hasTag(TESTER_TAG)){send(player,`§cAdd the ${TESTER_TAG} tag before running tests.`);return}
   const request=event.message.trim().toLowerCase()||"all";
   if(request==="list"){send(player,"§bDR test groups: §fscheduler, config, cache, diagnostics, api, all");return}
-  void runTests(player,request).catch(error=>{running=false;reportCaughtError("Regression","run test suite",error,{level:"error"});send(player,`§c[DR Tests] Harness failed: ${String(error)}`)});
-});
+  void runTests(player,request).catch(profileCallback("testing/RuntimeRegressionTests/catch:0",error=>{running=false;reportCaughtError("Regression","run test suite",error,{level:"error"});send(player,`§c[DR Tests] Harness failed: ${String(error)}`)}));
+}));

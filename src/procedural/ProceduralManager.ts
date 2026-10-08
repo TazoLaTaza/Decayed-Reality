@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { setDeclaredProperty } from "../core/entityProperties.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { Player, WeatherType, system } from "@minecraft/server";
@@ -52,7 +54,7 @@ const distanceSquared=(a:Vector3,b:Vector3):number=>{const x=a.x-b.x,y=a.y-b.y,z
 const safeNumber=(value:unknown,fallback=0):number=>typeof value==="number"&&Number.isFinite(value)?value:fallback;
 const safeProperty=(entity:Entity,key:string,fallback=0):number=>{try{return safeNumber(entity.getProperty(key),fallback)}catch(error){reportCaughtError("procedural/ProceduralManager","return safeNumber(entity.getProperty(key),fallback) at source line 51",error);return fallback}};
 const setProperty=(entity:Entity,key:string,value:number|boolean):void=>{try{setDeclaredProperty(entity,key,value)}catch(error){reportCaughtError("procedural/ProceduralManager","entity.setProperty(key,value as never) at source line 52",error);}};
-const setDynamic=(entity:Entity,key:string,value:number|boolean|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch(error){reportCaughtError("procedural/ProceduralManager","entity.setDynamicProperty(key,value) at source line 53",error);}};
+const setDynamic=(entity:Entity,key:string,value:number|boolean|undefined):void=>{try{(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(key,value))}catch(error){reportCaughtError("procedural/ProceduralManager","entity.setDynamicProperty(key,value) at source line 53",error);}};
 
 export const getProceduralConfig=():ProceduralConfig=>{
   if(configCache&&system.currentTick<configRefreshTick)return configCache;
@@ -99,7 +101,7 @@ export const invalidateProceduralConfig=():void=>{configCache=undefined;configRe
 
 const readLevel=(storm:Entity):number=>{
   try{
-    const value=storm.getDynamicProperty(LEVEL_DP);
+    const value=(countRuntimeOperation("dynamicReads"),storm.getDynamicProperty(LEVEL_DP));
     if(typeof value==="number"&&Number.isFinite(value)&&value>=0)return Math.floor(value);
   }catch(error){reportCaughtError("procedural/ProceduralManager","const value=storm.getDynamicProperty(LEVEL_DP); if(typeof value===\"number\"&&Number.isFinite(value)&&value>=0)return Math.floor(value); at source line 102",error);}
   return Math.max(0,sbGet(storm,O_PP));
@@ -251,7 +253,7 @@ const applyDifficulty=(storm:Entity,level:number,pressure:number,cfg:ProceduralC
   state.nextDifficulty=tick+cfg.difficulty.refresh;
   const amplifier=clamp(Math.floor(localPressure),0,cfg.difficulty.maxAmplifier);
   let mobs:Entity[]=[];
-  try{mobs=storm.dimension.getEntities({families:["monster"],excludeFamilies:["wither_storm","main_wither_storm"],location:storm.location,maxDistance:cfg.difficulty.radius,closest:cfg.difficulty.maxEntities})}catch(error){reportCaughtError("procedural/ProceduralManager","mobs=storm.dimension.getEntities({families:[\"monster\"],excludeFamilies:[\"wither_storm\",\"main_wither_storm\"],location:storm.location,maxDista at source line 251",error);return}
+  try{mobs=(countRuntimeOperation("entityQueries"),storm.dimension.getEntities({families:["monster"],excludeFamilies:["wither_storm","main_wither_storm"],location:storm.location,maxDistance:cfg.difficulty.radius,closest:cfg.difficulty.maxEntities}))}catch(error){reportCaughtError("procedural/ProceduralManager","mobs=storm.dimension.getEntities({families:[\"monster\"],excludeFamilies:[\"wither_storm\",\"main_wither_storm\"],location:storm.location,maxDista at source line 251",error);return}
   for(const mob of mobs){
     if(!valid(mob))continue;
     try{mob.addEffect("strength",cfg.difficulty.effectTicks,{amplifier,showParticles:false})}catch(error){reportCaughtError("procedural/ProceduralManager","mob.addEffect(\"strength\",cfg.difficulty.effectTicks,{amplifier,showParticles:false}) at source line 254",error);}
@@ -317,10 +319,10 @@ const executeCommand=(player:Player,command:ProceduralCommand):void=>{
 const startScriptEvents=():void=>{
   if(eventsStarted)return;
   eventsStarted=true;
-  system.afterEvents.scriptEventReceive.subscribe(event=>{
+  system.afterEvents.scriptEventReceive.subscribe(profileCallback("procedural/ProceduralManager/event:ScriptEventCommandMessageAfterEventSignal",event=>{
     if(event.id!=="decayed_storm:procedural_growth"||!(event.sourceEntity instanceof Player))return;
     try{executeCommand(event.sourceEntity,parseCommand(event.message))}catch(error){runtimeLog("Procedural","error","script command failed",{error:String(error)})}
-  });
+  }));
 };
 
 export const startProceduralManager=():void=>{

@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleInterval } from "../core/Scheduler.js";
 // systems/formidibomb.js
@@ -76,7 +77,7 @@ function findNearestCraftingTable(player:Player,radius:number,yRange:number):Cra
       for (let dz = -radius; dz <= radius; dz++) {
         const pos = { x: baseX + dx, y: baseY + dy, z: baseZ + dz };
         let block;
-        try { block = dim.getBlock(pos); } catch(error){reportCaughtError("systems/formidibomb","block = dim.getBlock(pos); at source line 75",error); continue; }
+        try { block = (countRuntimeOperation("blockQueries"),dim.getBlock(pos)); } catch(error){reportCaughtError("systems/formidibomb","block = dim.getBlock(pos); at source line 75",error); continue; }
         if (!block) continue;
         if (block.typeId !== "minecraft:crafting_table" && block.typeId !== "decayed:storymode_crafting_table") continue;
 

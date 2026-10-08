@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { cache } from "../clusters/cache.js";
 import { isCatalystState,isStormBodyDragon } from "../core/stormIdentity.js";
 import { reconcileCommandedHeads,ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
@@ -6,7 +8,7 @@ import { system, world, BlockTypes } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { reportCaughtError } from "../core/diagnostics.js";
 //wtf am i looking at - Persom
-world.afterEvents.itemStartUseOn.subscribe(event => {
+world.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/Items/event:ItemStartUseOnAfterEventSignal",event => {
     const item = event.itemStack;
     const block = event.block;
     const dimension = event.source.dimension;
@@ -16,7 +18,7 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
         block.typeId === "decayed:storymode_crafting_table") {
         const facing = block.permutation.getState("minecraft:block_face");
         const location = block.location;
-        const targetBlock = dimension.getBlock(location);
+        const targetBlock = (countRuntimeOperation("blockQueries"),dimension.getBlock(location));
         if (!targetBlock)
             return;
         // Step 1: Set the new block type
@@ -24,7 +26,7 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
         if(!upgradedType){reportCaughtError("customComponents/Items","resolve decayed:crafting_table_items",new Error("custom block type is not registered"),{level:"error"});return}
         targetBlock.setType(upgradedType);
         // Step 2: Get the new block and its default permutation
-        const updatedBlock = dimension.getBlock(location);
+        const updatedBlock = (countRuntimeOperation("blockQueries"),dimension.getBlock(location));
         if(!updatedBlock)return;
         const permutation = updatedBlock.permutation;
         // Step 3: Apply the old facing direction
@@ -40,9 +42,9 @@ world.afterEvents.itemStartUseOn.subscribe(event => {
         // Step 4: Optionally consume the item
         item.amount -= 1;
     }
-});
+}));
 /////////////////////////////////End book////////////////////////////////////////
-world.afterEvents.itemUse.subscribe((event) => {
+world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal",(event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:tp_storm") {
         for(const storm of cache.dragons)if((isStormBodyDragon(storm)||isCatalystState(storm))&&storm.dimension.id===source.dimension.id){
@@ -50,8 +52,8 @@ world.afterEvents.itemUse.subscribe((event) => {
             reconcileCommandedHeads(storm);ensureStormBodyHeads(storm);
         }
     }
-});
-world.afterEvents.itemUse.subscribe((event) => {
+}));
+world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal",(event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:resolve_lag") {
         source.runCommand("kill @e[type=item]");
@@ -61,16 +63,16 @@ world.afterEvents.itemUse.subscribe((event) => {
         source.runCommand("kill @e[type=falling_block]");
         world.sendMessage({ rawtext: [{ text: "§a<!>§r The lag has been fixed!" }] });
     }
-});
-world.afterEvents.itemUse.subscribe((event) => {
+}));
+world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal",(event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:place_storm_beacon") {
         source.runCommand("summon decayed:powered_beacon");
     }
-});
+}));
 ////////////////////////////////////Eatable///////////////////////////////////////
 const { afterEvents } = world;
-afterEvents.itemCompleteUse.subscribe((event) => {
+afterEvents.itemCompleteUse.subscribe(profileCallback("customComponents/Items/event:ItemCompleteUseAfterEventSignal",(event) => {
     const { itemStack: item, source } = event;
     if (item.typeId == "decayed:raw_storm_flesh") {
         source.addEffect("nausea", 15 * 20, {
@@ -85,17 +87,6 @@ afterEvents.itemCompleteUse.subscribe((event) => {
     }
     if (item.typeId == "decayed:withered_flesh") {
         source.addEffect("nausea", 15 * 20, {
-            amplifier: 1
-        });
-        source.addEffect("wither", 5 * 20, {
-            amplifier: 1
-        });
-    }
-    if (item.typeId == "decayed:raw_storm_flesh") {
-        source.addEffect("nausea", 15 * 20, {
-            amplifier: 1
-        });
-        source.addEffect("weakness", 30 * 20, {
             amplifier: 1
         });
         source.addEffect("wither", 5 * 20, {
@@ -140,17 +131,17 @@ afterEvents.itemCompleteUse.subscribe((event) => {
             amplifier: 1
         });
     }
-});
+}));
 ///////////////////////////////////////Command Block Powers///////////////////////////////////////
-world.afterEvents.itemUse.subscribe(event => {
+world.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal",event => {
     const { source: player, itemStack } = event;
     // Only run for our custom item
     if (itemStack?.typeId !== "decayed:command_block")
         return;
     // Get the first entity the player is looking at within 15 blocks
-    const targets = player.getEntitiesFromViewDirection({
+    const targets = (countRuntimeOperation("raycasts"),player.getEntitiesFromViewDirection({
         maxDistance: 15
-    });
+    }));
     // Find the first non-player entity (ignore self)
     const target = targets.find(t => t.entity.id !== player.id)?.entity;
     if (!target)
@@ -172,8 +163,8 @@ world.afterEvents.itemUse.subscribe(event => {
         player.runCommand("playsound block.command_block.disappear @a[r=15]");
         player.runCommand("camera @a[r=15] fade time 0 0.5 1 color 255 255 255");
     });
-});
-world.afterEvents.itemStartUseOn.subscribe(eventData => {
+}));
+world.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/Items/event:ItemStartUseOnAfterEventSignal",eventData => {
     const player = eventData.source;
     const block = eventData.block;
     const item = eventData.itemStack;
@@ -189,11 +180,11 @@ world.afterEvents.itemStartUseOn.subscribe(eventData => {
         // Remove the block (replace it with air)
         block.setType("decayed:super_tnt");
     }
-});
-world.afterEvents.playerSpawn.subscribe(({ initialSpawn }) => {
+}));
+world.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/Items/event:PlayerSpawnAfterEventSignal",({ initialSpawn }) => {
     if (!initialSpawn)
         return;
     deferTimeout("customComponents/Items","gameplay",() => {
         console.info("Items.js LOADED SUCCESSULLY");
     }, 60);
-});
+}));

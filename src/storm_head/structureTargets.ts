@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { system } from "@minecraft/server";
 import type { Block, Entity, Vector3 } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -18,7 +19,7 @@ const blockKey=(point:Vector3):string=>`${Math.floor(point.x)}|${Math.floor(poin
 const sameBlock=(a:Vector3|undefined,b:Vector3):boolean=>!!a&&blockKey(a)===blockKey(b);
 const clearFocus=(state:HeadState,nextCheck=system.currentTick+1):void=>{if(!state.structure)return;const focus=state.structure;focus.point=undefined;focus.block=undefined;focus.anchor=undefined;focus.expires=0;focus.hardExpires=0;focus.acquiredTick=undefined;focus.lastContactTick=undefined;focus.frontier.length=0;focus.queued.clear();focus.tracked.length=0;focus.nextCheck=nextCheck};
 const liveSession=(head:Entity,focus:HeadState["structure"]):boolean=>!!focus&&focus.dimensionId===head.dimension.id&&system.currentTick<focus.hardExpires&&!!focus.anchor;
-const validTrackedBlock=(head:Entity,point:Vector3,maxDistance:number=STRUCTURE_TARGET_CFG.keepDistance):Block|undefined=>{try{if(distSq(point,beamOrigin(head))>maxDistance**2||!head.dimension.isChunkLoaded(point))return;const block=head.dimension.getBlock(point);return block&&constructionWeight(block.typeId)>0?block:undefined}catch{return undefined}};
+const validTrackedBlock=(head:Entity,point:Vector3,maxDistance:number=STRUCTURE_TARGET_CFG.keepDistance):Block|undefined=>{try{if(distSq(point,beamOrigin(head))>maxDistance**2||!head.dimension.isChunkLoaded(point))return;const block=(countRuntimeOperation("blockQueries"),head.dimension.getBlock(point));return block&&constructionWeight(block.typeId)>0?block:undefined}catch{return undefined}};
 const selectNextBlock=(state:HeadState):boolean=>{const head=state.entity,focus=state.structure;if(!focus||!liveSession(head,focus))return false;for(let i=0;i<focus.tracked.length;i++){const point=focus.tracked[i],block=validTrackedBlock(head,point);if(!block)continue;focus.block={x:block.x,y:block.y,z:block.z};focus.point=blockPoint(block);focus.expires=system.currentTick+STRUCTURE_LOCK_TICKS;focus.acquiredTick=system.currentTick;focus.lastContactTick=undefined;return true}focus.block=undefined;focus.point=undefined;return false};
 export const isHeadStructureAttackActive=(head:Entity):boolean=>{const state=headStates.get(head.id),focus=state?.structure;if(!state||!focus||focus.dimensionId!==head.dimension.id)return false;if(!focus.anchor)return system.currentTick<focus.expires&&!!focus.point;if(!liveSession(head,focus))return false;if(focus.block&&validTrackedBlock(head,focus.block))return true;if(focus.frontier.length)return true;return focus.tracked.some(point=>!!validTrackedBlock(head,point))};
 export const pauseHeadStructureSession=(head:Entity,ticks=1):void=>{const focus=headStates.get(head.id)?.structure;if(!focus?.anchor||focus.dimensionId!==head.dimension.id)return;const delta=Math.max(1,Math.floor(ticks));focus.expires+=delta;focus.hardExpires+=delta;focus.nextCheck+=delta;if(focus.acquiredTick!==undefined)focus.acquiredTick+=delta;if(focus.lastContactTick!==undefined)focus.lastContactTick+=delta};
@@ -45,7 +46,7 @@ export const scanHeadStructure=(state:HeadState,tick:number,hint?:Vector3):void=
   const cast=(origin:Vector3,direction:Vector3,maxDistance:number=source.maxDistance):Block|undefined=>{
     if(rays>=STRUCTURE_RAYS_PER_STEP)return;rays++;
     if(origin.y<range.min||origin.y>=range.max||!dimension.isChunkLoaded(origin))return;
-    return dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false})?.block;
+    return (countRuntimeOperation("raycasts"),dimension.getBlockFromRay(origin,direction,{maxDistance,includeLiquidBlocks:false,includePassableBlocks:false}))?.block;
   };
   const consider=(block:Block|undefined):void=>{
     if(!block)return;const weight=constructionWeight(block.typeId);if(!weight)return;
@@ -58,7 +59,7 @@ export const scanHeadStructure=(state:HeadState,tick:number,hint?:Vector3):void=
     for(const [x,y,z] of probeOffsets){
       if(probes>=STRUCTURE_NEIGHBOR_PROBES)break;probes++;
       const point={x:block.x+x,y:block.y+y,z:block.z+z};
-      if(point.y>=range.min&&point.y<range.max&&dimension.isChunkLoaded(point))consider(dimension.getBlock(point));
+      if(point.y>=range.min&&point.y<range.max&&dimension.isChunkLoaded(point))consider((countRuntimeOperation("blockQueries"),dimension.getBlock(point)));
       if(best)break;
     }
   };
@@ -70,7 +71,7 @@ export const scanHeadStructure=(state:HeadState,tick:number,hint?:Vector3):void=
         if(budget--<=0||focus.tracked.length>=STRUCTURE_MAX_TRACKED)break;
         const point={x:current.x+x,y:current.y+y,z:current.z+z},key=blockKey(point);
         if(focus.queued.has(key)||distSq(point,focus.anchor)>STRUCTURE_SEARCH_RADIUS**2||point.y<range.min||point.y>=range.max||!dimension.isChunkLoaded(point))continue;
-        const block=dimension.getBlock(point);if(!block||constructionWeight(block.typeId)<=0)continue;
+        const block=(countRuntimeOperation("blockQueries"),dimension.getBlock(point));if(!block||constructionWeight(block.typeId)<=0)continue;
         const stored={x:block.x,y:block.y,z:block.z};focus.queued.add(key);focus.tracked.push(stored);focus.frontier.push(stored);
       }
     }
@@ -81,7 +82,7 @@ export const scanHeadStructure=(state:HeadState,tick:number,hint?:Vector3):void=
       if(focus.lastContactTick!==undefined&&tick-focus.lastContactTick>STRUCTURE_CONTACT_GRACE){clearFocus(state,tick+STRUCTURE_SCAN_INTERVAL);return}
       expandSession();
       if(focus.block&&dimension.isChunkLoaded(focus.block)){
-        const locked=dimension.getBlock(focus.block),point=locked?blockPoint(locked):undefined;
+        const locked=(countRuntimeOperation("blockQueries"),dimension.getBlock(focus.block)),point=locked?blockPoint(locked):undefined;
         if(locked&&constructionWeight(locked.typeId)>0&&point&&reachable(point,STRUCTURE_TARGET_CFG.keepDistance)){focus.point=point;focus.expires=tick+STRUCTURE_LOCK_TICKS;return}
         focus.tracked=focus.tracked.filter(candidate=>!sameBlock(candidate,focus.block!));focus.block=undefined;focus.point=undefined;
       }

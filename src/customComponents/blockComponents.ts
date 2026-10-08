@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { system } from "@minecraft/server";
 import type { BlockCustomComponent } from "@minecraft/server";
 import { jukeboxManager } from "../jukebox/jukeboxManager.js";
@@ -172,7 +174,7 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
                     const key = `${x},${y},${z}`;
 
                     // Block below check
-                    const below = dim.getBlock({ x, y: y - 1, z });
+                    const below = (countRuntimeOperation("blockQueries"),dim.getBlock({ x, y: y - 1, z }));
 
                     if (!below || below.typeId === "minecraft:air") {
                         fireTimers.delete(key);
@@ -217,8 +219,8 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
         }
     }
 ];
-system.beforeEvents.startup.subscribe((data) => {
+system.beforeEvents.startup.subscribe(profileCallback("customComponents/blockComponents/event:StartupBeforeEventSignal",(data) => {
     for (const comp of blockComponents) {
-        data.blockComponentRegistry.registerCustomComponent(comp.id, comp.data);
+        data.blockComponentRegistry.registerCustomComponent(comp.id, profileBlockComponent("customComponents/blockComponents/block",comp.data));
     }
-});
+}));

@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { commandedHeadSeats,clampCommandedLook } from "./config.js";
 import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -65,7 +66,7 @@ const bindHeads=(heads:Entity[],storms:Entity[]):void=>{
   for(const id of [...headBindings.keys()])if(!live.has(id)){headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);headAimTargets.delete(id);attackTargets.delete(id)}
   // Once acquired, a live head belongs to the same carrier until either entity disappears.
   // Rebinding based on distance made delayed head ticks jump between nearby Storm bodies.
-  for(const head of heads)try{if(!valid(head))continue;if(isCommandedHead(head)||typeof head.getDynamicProperty(STORM_HEAD_OWNER)==="string"){const owner=isCommandedHead(head)?commandedHeadOwner(head):stormHeadOwner(head);if(owner)headBindings.set(head.id,owner.id);else headBindings.delete(head.id);continue}const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&valid(bound)&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(!valid(storm)||storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}catch(error){reportCaughtError("storm_head/headController","bind head to carrier",error,{cooldownTicks:40,details:{headId:head.id}})}
+  for(const head of heads)try{if(!valid(head))continue;if(isCommandedHead(head)||typeof (countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_OWNER))==="string"){const owner=isCommandedHead(head)?commandedHeadOwner(head):stormHeadOwner(head);if(owner)headBindings.set(head.id,owner.id);else headBindings.delete(head.id);continue}const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&valid(bound)&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(!valid(storm)||storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}catch(error){reportCaughtError("storm_head/headController","bind head to carrier",error,{cooldownTicks:40,details:{headId:head.id}})}
 };
 
 const carrierFor=(storm:Entity,anchor:Entity,side:boolean,tick:number):{rotation:Vector2;delta:Vector3;raw:Vector2}=>{
@@ -91,7 +92,7 @@ const refreshAttackCandidate=(head:Entity,anchorYaw:number,severed:boolean,reser
   if(valid(existing)&&targetAllowedForHead(head,existing,anchorYaw,severed,reserved)&&distSq(head.location,existing.location)<=BEAM_CFG.stormMaxDistance**2){reserved.add(existing.id);return existing}
   headAimTargets.delete(head.id);
   if(!targetQueryHeads.delete(head.id))return undefined;
-  let entities:Entity[]=[];try{entities=head.dimension.getEntities({location:head.location,maxDistance:severed?256:BEAM_CFG.stormMaxDistance,closest:12})}catch(error){reportCaughtError("storm_head/headController","entities=head.dimension.getEntities({location:head.location,maxDistance:severed?256:BEAM_CFG.stormMaxDistance,closest:12}) at source line 47",error);return undefined}
+  let entities:Entity[]=[];try{entities=(countRuntimeOperation("entityQueries"),head.dimension.getEntities({location:head.location,maxDistance:severed?256:BEAM_CFG.stormMaxDistance,closest:12}))}catch(error){reportCaughtError("storm_head/headController","entities=head.dimension.getEntities({location:head.location,maxDistance:severed?256:BEAM_CFG.stormMaxDistance,closest:12}) at source line 47",error);return undefined}
   let best:Entity|undefined,bestD=Infinity;
   headCandidatePools.set(head.id,{entities,tick:system.currentTick});
   for(const target of entities){if(!targetAllowedForHead(head,target,anchorYaw,severed,reserved))continue;const d=distSq(head.location,target.location);if(d<bestD){best=target;bestD=d}}
@@ -112,7 +113,7 @@ const refreshClusterAimTargets=(heads:Entity[]):void=>{
 };
 const syncHeadAim=(head:Entity,rotation:Vector2):void=>{
   if(!isSkin10Dragon(head))return;
-  for(const [key,value] of [["decayed:head_aim_pitch",rotation.x],["decayed:head_aim_yaw",rotation.y]] as const)if(Math.abs(Number(head.getProperty(key)??0)-value)>.05)head.setProperty(key,value);
+  for(const [key,value] of [["decayed:head_aim_pitch",rotation.x],["decayed:head_aim_yaw",rotation.y]] as const)if(Math.abs(Number(head.getProperty(key)??0)-value)>.05)(countRuntimeOperation("propertyWrites"),head.setProperty(key,value));
 };
 const attackTarget=(head:Entity):{entity?:Entity;point?:Vector3;fast:boolean}|undefined=>{const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")return targetDescriptor(locked);const cluster=clusterAimTargets.get(head.id);if(valid(cluster))return targetDescriptor(cluster);const candidate=headAimTargets.get(head.id);return valid(candidate)&&candidate.typeId!=="decayed:cluster"?targetDescriptor(candidate):undefined};
 const desiredMode=(head:Entity,storm:Entity):{mode:Exclude<HeadMode,"auto">;target?:{entity?:Entity;point?:Vector3;fast:boolean}}=>{
@@ -149,7 +150,7 @@ const swayedAim=(head:Entity,rotation:Vector2,structureLocked:boolean,tick:numbe
 };
 
 type AssignedSeat={head:Entity;seatIndex:number};
-const taggedSeat=(head:Entity):number|undefined=>isCommandedHead(head)?COMMANDED_SLOTS.indexOf(commandedHeadSlot(head)!):typeof head.getDynamicProperty(STORM_HEAD_SLOT)==="string"?COMMANDED_SLOTS.indexOf(head.getDynamicProperty(STORM_HEAD_SLOT) as "center"|"left"|"right"):hasTag(head,"bm1")?0:hasTag(head,"bm2")?1:hasTag(head,"bm3")?2:undefined;
+const taggedSeat=(head:Entity):number|undefined=>isCommandedHead(head)?COMMANDED_SLOTS.indexOf(commandedHeadSlot(head)!):typeof (countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_SLOT))==="string"?COMMANDED_SLOTS.indexOf((countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_SLOT)) as "center"|"left"|"right"):hasTag(head,"bm1")?0:hasTag(head,"bm2")?1:hasTag(head,"bm3")?2:undefined;
 const stableSeats=(storm:Entity,frame:AttachmentFrame,ids:string[],headsById:Map<string,Entity>,seats:SeatSet):AssignedSeat[]=>{
   const limit=Math.min(HEAD_CFG.maxHeads,seats.length),free=new Set<number>();for(let i=0;i<limit;i++)free.add(i);
   const assigned:AssignedSeat[]=[],pending:Entity[]=[],heads:Entity[]=[];

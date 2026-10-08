@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "./core/RuntimePerformance.js";
 import { isStormBodyDragon } from "./core/stormIdentity.js";
 import { system } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
@@ -26,7 +27,7 @@ const refreshStorm=(entity:Entity):void=>{
 
 const repairOnce=async({player,dimension,shouldRespawn}:RepairRequest):Promise<void>=>{
   if(!valid(player))return;
-  const storms=dimension.getEntities({type:"minecraft:ender_dragon",families:["main_wither_storm"]});
+  const storms=(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"minecraft:ender_dragon",families:["main_wither_storm"]}));
   if(storms.length===0)return;
   for(let index=0;index<storms.length;index++){
     const original=storms[index];if(!isStormBodyDragon(original)||!valid(player))continue;

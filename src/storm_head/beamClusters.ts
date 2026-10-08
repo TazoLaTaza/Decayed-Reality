@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { runConstructionSlice } from "../clusters/constructionBudget.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, getSchedulerHealth } from "../core/Scheduler.js";
 import { isGrassTerrain,isDestroyerClusterSource } from "../clusters/variantSelection.js";
@@ -71,27 +72,28 @@ const findSurface=(source:BeamSourceData,x:number,z:number,startY:number,constru
   for(let i=0;i<=GROUND_BEAM_CFG.surfaceScan*2;i++){
     const y=startY+(i===0?0:(i%2?1:-1)*Math.ceil(i/2)),point={x,y,z};
     if(y<range.min||y>=range.max||!dimension.isChunkLoaded(point))continue;
-    try{const block=dimension.getBlock(point);if(!solid(block)||!onBeamPath(source,block))continue;if(constructionWeight(block.typeId)>0)return block;if(!constructionOnly&&!fallback){fallback=block;break}}
+    try{const block=(countRuntimeOperation("blockQueries"),dimension.getBlock(point));if(!solid(block)||!onBeamPath(source,block))continue;if(constructionWeight(block.typeId)>0)return block;if(!constructionOnly&&!fallback){fallback=block;break}}
     catch(error){reportCaughtError("storm_head/beamClusters","sample beam impact column",error,{cooldownTicks:100});return undefined}
   }
   return fallback;
 };
 
 const queueCapture=(cluster:Entity,source:Entity):void=>{
-  const owner=terrainPhaseSource(source);if(owner.id!==source.id)cluster.setDynamicProperty("decayed:beam_body_owner",owner.id);
-  cluster.setDynamicProperty("decayed:beam_capture_until",system.currentTick+200);
+  const owner=terrainPhaseSource(source);if(owner.id!==source.id)(countRuntimeOperation("dynamicWrites"),cluster.setDynamicProperty("decayed:beam_body_owner",owner.id));
+  (countRuntimeOperation("dynamicWrites"),cluster.setDynamicProperty("decayed:beam_capture_until",system.currentTick+200));
   pendingCaptures.set(cluster.id,{cluster,source,dueTick:system.currentTick+1,attempts:0,expires:system.currentTick+200});
 };
 const tickPendingCaptures=():void=>{
-  const sources=collectBeamSources();
-  const finish=(id:string,pending:PendingCapture):void=>{if(valid(pending.cluster))pending.cluster.setDynamicProperty("decayed:beam_capture_until",undefined);pendingCaptures.delete(id)};
+  let sources:BeamSourceData[]|undefined;
+  const finish=(id:string,pending:PendingCapture):void=>{if(valid(pending.cluster))(countRuntimeOperation("dynamicWrites"),pending.cluster.setDynamicProperty("decayed:beam_capture_until",undefined));pendingCaptures.delete(id)};
   let processed=0;const limit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CAPTURES_PER_TICK:Math.min(32,pendingCaptures.size);
   for(const [id,pending] of pendingCaptures){
     if(system.currentTick<pending.dueTick)continue;
     if(++processed>limit)break;
     if(system.currentTick>=pending.expires||!valid(pending.cluster)){finish(id,pending);continue}
     if(!isClusterPullable(pending.cluster)){pending.dueTick=system.currentTick+4;continue}
-    if(!pending.active){pending.active=true;pending.expires=system.currentTick+40;pending.cluster.setDynamicProperty("decayed:beam_capture_until",pending.expires)}
+    sources??=collectBeamSources();
+    if(!pending.active){pending.active=true;pending.expires=system.currentTick+40;(countRuntimeOperation("dynamicWrites"),pending.cluster.setDynamicProperty("decayed:beam_capture_until",pending.expires))}
     if(relockGeneratedCluster(pending.cluster,pending.source,sources)){finish(id,pending);continue}
     pending.attempts++;if(pending.attempts>=5)finish(id,pending);else pending.dueTick=system.currentTick+8;
   }
@@ -99,7 +101,7 @@ const tickPendingCaptures=():void=>{
 
 const decorate=(cluster:Entity,source:Entity):void=>{
   for(const tag of ["beam_ground_cluster","beam","sm","non_absorb"])try{if(!cluster.hasTag(tag))cluster.addTag(tag)}catch(error){reportCaughtError("storm_head/beamClusters","if(!cluster.hasTag(tag))cluster.addTag(tag) at source line 39",error);}
-  try{cluster.setDynamicProperty("headId",source.id);cluster.setDynamicProperty("headAbsorbId",source.id)}catch(error){reportCaughtError("storm_head/beamClusters","cluster.setDynamicProperty(\"headId\",source.id);cluster.setDynamicProperty(\"headAbsorbId\",source.id) at source line 40",error);}
+  try{(countRuntimeOperation("dynamicWrites"),cluster.setDynamicProperty("headId",source.id));(countRuntimeOperation("dynamicWrites"),cluster.setDynamicProperty("headAbsorbId",source.id))}catch(error){reportCaughtError("storm_head/beamClusters","cluster.setDynamicProperty(\"headId\",source.id);cluster.setDynamicProperty(\"headAbsorbId\",source.id) at source line 40",error);}
 };
 
 /** Creates one terrain-volume cluster or the existing canonical/glued beam cluster. */
@@ -121,7 +123,7 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
   if(!shape.length)return undefined;
   let leader:Entity|undefined,root:{x:number;y:number;z:number}|undefined;
   for(const offset of shape){
-    let terrain:Block|undefined;try{terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
+    let terrain:Block|undefined;try{terrain=(countRuntimeOperation("blockQueries"),block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}))}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
     if(!solid(terrain)||(isGrassTerrain(terrain.typeId)&&groupedOverride!==false&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
     const leaf=/_leaves$/.test(terrain.typeId),cluster=createForSource(terrainPhaseSource(source.entity),terrain,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);if(!cluster)continue;
     if(leaf)try{cluster.addTag("decayed:leaf_debris")}catch(error){reportCaughtError("storm_head/beamClusters","tag beam leaf debris",error,{cooldownTicks:100})}
@@ -138,7 +140,7 @@ export const getBeamTerrainContact=(source:BeamSourceData,maxAge=0):BeamContact=
   const cached=beamContacts.get(source.entity.id),tick=system.currentTick;
   if(cached&&tick-cached.tick<=maxAge&&dist(cached.origin,source.origin)<.01&&dist(cached.direction,source.direction)<.001)return cached;
   let hit:BlockRaycastHit|undefined;
-  try{hit=source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false})}
+  try{hit=(countRuntimeOperation("raycasts"),source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false}))}
   catch(error){reportCaughtError("storm_head/beamClusters","raycast beam terrain",error,{cooldownTicks:100})}
   const block=hit?.block,point=hit?hitPoint(hit):pointOnRay(source.origin,source.direction,source.maxDistance),distance=block?clamp(closestRayT(point,source.origin,source.direction),0,source.maxDistance):source.maxDistance;
   const contact={block,point,distance,tick,origin:{...source.origin},direction:{...source.direction}};beamContacts.set(source.entity.id,contact);return contact;
@@ -225,7 +227,7 @@ const syncBeamVisualLength=(cachedOnly:boolean):void=>{
     const distance=existing?lerp(existing.distance,target,target<existing.distance?BEAM_VISUAL_CFG.shrinkAlpha:BEAM_VISUAL_CFG.extendAlpha):target;
     const state=existing??{distance,lastSynced:Number.NaN};state.distance=distance;beamVisuals.set(source.entity.id,state);
     if(Number.isFinite(state.lastSynced)&&Math.abs(state.lastSynced-distance)<BEAM_VISUAL_CFG.syncEpsilon)continue;
-    try{source.entity.setProperty(BEAM_DISTANCE_PROPERTY as never,distance as never);state.lastSynced=distance}
+    try{(countRuntimeOperation("propertyWrites"),source.entity.setProperty(BEAM_DISTANCE_PROPERTY as never,distance as never));state.lastSynced=distance}
     catch(error){reportCaughtError("storm_head/beamClusters","sync beam visual distance",error,{cooldownTicks:200,details:{sourceId:source.entity.id}})}
   }
   for(const id of [...beamVisuals.keys()])if(!alive.has(id))beamVisuals.delete(id);

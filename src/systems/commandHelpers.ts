@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isStormBodyDragon } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, GameMode, Player } from "@minecraft/server";
@@ -81,7 +82,7 @@ export function getStorms(dim:Dimension|null=null):Entity[] {
   for (const d of dims) {
     if (!d?.id) continue;
     try {
-      for (const e of d.getEntities({ type: "minecraft:ender_dragon" })) {
+      for (const e of (countRuntimeOperation("entityQueries"),d.getEntities({ type: "minecraft:ender_dragon" }))) {
         if (!isStorm(e) || seen.has(e.id)) continue;
         seen.add(e.id);
         out.push(e);
@@ -89,7 +90,7 @@ export function getStorms(dim:Dimension|null=null):Entity[] {
     } catch(error){reportCaughtError("systems/commandHelpers","for (const e of d.getEntities({ type: \"minecraft:ender_dragon\" })) { if (!isStorm(e) || seen.has(e.id)) continue; seen.add(e.id); out.push(e at source line 84",error);}
     for (const type of ["decayed:wither_storm", "decayed:storm_head"]) {
       try {
-        for (const e of d.getEntities({ type })) {
+        for (const e of (countRuntimeOperation("entityQueries"),d.getEntities({ type }))) {
           if (!isStorm(e) || seen.has(e.id)) continue;
           seen.add(e.id);
           out.push(e);
@@ -105,7 +106,7 @@ export function getHeads(dim:Dimension|null=null):Entity[] {
   const dims = dim ? [dim] : dimensions();
   for (const d of dims) {
     if (!d?.id) continue;
-    try { out.push(...d.getEntities({ type: "decayed:storm_head" }).filter(e => e?.isValid)); } catch(error){reportCaughtError("systems/commandHelpers","out.push(...d.getEntities({ type: \"decayed:storm_head\" }).filter(e => e?.isValid)); at source line 103",error);}
+    try { out.push(...(countRuntimeOperation("entityQueries"),d.getEntities({ type: "decayed:storm_head" })).filter(e => e?.isValid)); } catch(error){reportCaughtError("systems/commandHelpers","out.push(...d.getEntities({ type: \"decayed:storm_head\" }).filter(e => e?.isValid)); at source line 103",error);}
   }
   return out;
 }
@@ -116,7 +117,7 @@ export function getClusters(dim:Dimension|null=null):Entity[] {
   const out:Entity[]=[];
   for (const dimension of (dim ? [dim] : dimensions())) {
     if (dim && dimension.id !== dim.id) continue;
-    try { out.push(...dimension.getEntities({ type: "decayed:cluster" })); } catch(error){reportCaughtError("systems/commandHelpers","out.push(...dimension.getEntities({ type: \"decayed:cluster\" })); at source line 114",error);}
+    try { out.push(...(countRuntimeOperation("entityQueries"),dimension.getEntities({ type: "decayed:cluster" }))); } catch(error){reportCaughtError("systems/commandHelpers","out.push(...dimension.getEntities({ type: \"decayed:cluster\" })); at source line 114",error);}
   }
   return out.filter(e => e?.isValid);
 }
@@ -181,8 +182,8 @@ export function getEntityInfo(e:Entity|null|undefined):string {
   try { hp = Math.floor(e.getComponent("minecraft:health")?.currentValue ?? -1); } catch(error){reportCaughtError("systems/commandHelpers","hp = Math.floor(e.getComponent(\"minecraft:health\")?.currentValue ?? -1); at source line 177",error);}
   try { mark = e.getComponent("minecraft:mark_variant")?.value ?? e.getComponent("minecraft:variant")?.value ?? "?"; } catch(error){reportCaughtError("systems/commandHelpers","mark = e.getComponent(\"minecraft:mark_variant\")?.value ?? e.getComponent(\"minecraft:variant\")?.value ?? \"?\"; at source line 178",error);}
   try { skin = e.getComponent("minecraft:skin_id")?.value ?? "?"; } catch(error){reportCaughtError("systems/commandHelpers","skin = e.getComponent(\"minecraft:skin_id\")?.value ?? \"?\"; at source line 179",error);}
-  try { action = e.getDynamicProperty("q_last_action") ?? "?"; } catch(error){reportCaughtError("systems/commandHelpers","action = e.getDynamicProperty(\"q_last_action\") ?? \"?\"; at source line 180",error);}
-  try { mass = e.getDynamicProperty("decayed:mass") ?? "?"; } catch(error){reportCaughtError("systems/commandHelpers","mass = e.getDynamicProperty(\"decayed:mass\") ?? \"?\"; at source line 181",error);}
+  try { action = (countRuntimeOperation("dynamicReads"),e.getDynamicProperty("q_last_action")) ?? "?"; } catch(error){reportCaughtError("systems/commandHelpers","action = e.getDynamicProperty(\"q_last_action\") ?? \"?\"; at source line 180",error);}
+  try { mass = (countRuntimeOperation("dynamicReads"),e.getDynamicProperty("decayed:mass")) ?? "?"; } catch(error){reportCaughtError("systems/commandHelpers","mass = e.getDynamicProperty(\"decayed:mass\") ?? \"?\"; at source line 181",error);}
   const p = e.location;
   return `${e.id.slice(0, 8)} ${e.typeId} hp=${hp} skin=${skin} mark=${mark} ai=${action} mass=${mass} @ ${Math.floor(p.x)} ${Math.floor(p.y)} ${Math.floor(p.z)}`;
 }

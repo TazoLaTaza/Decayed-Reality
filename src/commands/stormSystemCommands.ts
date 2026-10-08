@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, system } from "@minecraft/server";
@@ -27,7 +29,7 @@ const valid=(entity:Entity|undefined|null):entity is Entity=>{try{return !!entit
 const nearest=<T extends Entity>(player:Player,entities:T[]):T|undefined=>{let best:T|undefined,bestD=Infinity;for(const entity of entities){if(!valid(entity)||entity.dimension.id!==player.dimension.id)continue;const d=distanceSq(player.location,entity.location);if(d<bestD){best=entity;bestD=d}}return best};
 const reply=(origin:unknown,message:string):void=>{const player=sourcePlayer(origin as never);try{player?.sendMessage(message)}catch(error){reportCaughtError("commands/stormSystemCommands","player?.sendMessage(message) at source line 26",error);}};
 const beamCandidates=():Entity[]=>{const out:Entity[]=[],seen=new Set<string>();for(const entity of [...currentHeads(),...(cache.commandedWithers??[])])if(valid(entity)&&!seen.has(entity.id)){seen.add(entity.id);out.push(entity)}return out};
-const lookedAt=(player:Player):Entity|undefined=>{try{return player.getEntitiesFromViewDirection({maxDistance:128})?.find(hit=>valid(hit.entity))?.entity}catch(error){reportCaughtError("commands/stormSystemCommands","return player.getEntitiesFromViewDirection({maxDistance:128})?.find(hit=>valid(hit.entity))?.entity at source line 28",error);return undefined}};
+const lookedAt=(player:Player):Entity|undefined=>{try{return (countRuntimeOperation("raycasts"),player.getEntitiesFromViewDirection({maxDistance:128}))?.find(hit=>valid(hit.entity))?.entity}catch(error){reportCaughtError("commands/stormSystemCommands","return player.getEntitiesFromViewDirection({maxDistance:128})?.find(hit=>valid(hit.entity))?.entity at source line 28",error);return undefined}};
 
 const execute=(origin:unknown,actionRaw:unknown,valueRaw:unknown,targetRaw:unknown)=>{
   const action=String(actionRaw??"").trim().toLowerCase(),value=String(valueRaw??"").trim().toLowerCase(),player=sourcePlayer(origin as never);
@@ -68,7 +70,7 @@ const execute=(origin:unknown,actionRaw:unknown,valueRaw:unknown,targetRaw:unkno
   return failure("§cUnknown stormsystem action.");
 };
 
-system.beforeEvents.startup.subscribe(event=>{
+system.beforeEvents.startup.subscribe(profileCallback("commands/stormSystemCommands/event:StartupBeforeEventSignal",event=>{
   try{event.customCommandRegistry.registerEnum(ACTION_ENUM,ACTIONS)}catch(error){reportCaughtError("commands/stormSystemCommands","event.customCommandRegistry.registerEnum(ACTION_ENUM,ACTIONS) at source line 70",error);}
   try{
     event.customCommandRegistry.registerCommand({
@@ -78,9 +80,9 @@ system.beforeEvents.startup.subscribe(event=>{
       cheatsRequired:true,
       mandatoryParameters:[{name:ACTION_ENUM,type:CustomCommandParamType.Enum}],
       optionalParameters:[{name:"value",type:CustomCommandParamType.String},{name:"target",type:CustomCommandParamType.EntitySelector}]
-    },(origin,...args)=>{
+    },profileCallback("commands/stormSystemCommands/registerCommand",(origin,...args)=>{
       deferNextTick("commands/stormSystemCommands","gameplay",()=>{try{const result=execute(origin,args[0],args[1],args[2]);if(result.message)reply(origin,result.message)}catch(error){reportCaughtError("commands/stormSystemCommands","const result=execute(origin,args[0],args[1],args[2]);if(result.message)reply(origin,result.message) at source line 80",error);reply(origin,`§cstormsystem failed: ${String((error as {message?:unknown})?.message??error)}`)}});
       return success("§7Running stormsystem...");
-    });
+    }));
   }catch(error){reportCaughtError("commands/stormSystemCommands","register stormsystem command",error,{level:"error"})}
-});
+}));

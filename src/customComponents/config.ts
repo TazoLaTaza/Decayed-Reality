@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { system, world } from "@minecraft/server";
 import type { Player } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -47,7 +49,7 @@ const assertJsonSafe=(value:unknown,path:string,seen:WeakSet<object>):void=>{
 };
 const readEnvelope=(slot:SlotName,keys:StoreKeys=STORE_KEYS):ConfigEnvelope|null=>{
   try{
-    const raw=world.getDynamicProperty(keys.slots[slot]);if(typeof raw!=="string")return null;
+    const raw=(countRuntimeOperation("dynamicReads"),world.getDynamicProperty(keys.slots[slot]));if(typeof raw!=="string")return null;
     const parsed:unknown=JSON.parse(raw);
     if(!parsed||typeof parsed!=="object")return null;
     const value=parsed as Partial<ConfigEnvelope>;
@@ -57,7 +59,7 @@ const readEnvelope=(slot:SlotName,keys:StoreKeys=STORE_KEYS):ConfigEnvelope|null
   }catch(error){reportCaughtError("Config",`read persistent slot ${slot}`,error,{cooldownTicks:200});return null}
 };
 const selectEnvelope=(keys:StoreKeys=STORE_KEYS):{slot:SlotName;envelope:ConfigEnvelope}|undefined=>{
-  const requested=world.getDynamicProperty(keys.head),a=readEnvelope("a",keys),b=readEnvelope("b",keys);
+  const requested=(countRuntimeOperation("dynamicReads"),world.getDynamicProperty(keys.head)),a=readEnvelope("a",keys),b=readEnvelope("b",keys);
   const candidates:Array<{slot:SlotName;envelope:ConfigEnvelope}>=[];
   if(a)candidates.push({slot:"a",envelope:a});if(b)candidates.push({slot:"b",envelope:b});
   candidates.sort((left,right)=>right.envelope.revision-left.envelope.revision);
@@ -65,9 +67,9 @@ const selectEnvelope=(keys:StoreKeys=STORE_KEYS):{slot:SlotName;envelope:ConfigE
 };
 const writeEnvelope=(slot:SlotName,revisionValue:number,payload:string,keys:StoreKeys=STORE_KEYS):void=>{
   const envelope:ConfigEnvelope={version:2,revision:revisionValue,checksum:hash(payload),payload};
-  world.setDynamicProperty(keys.slots[slot],JSON.stringify(envelope));
+  (countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(keys.slots[slot],JSON.stringify(envelope)));
   const verified=readEnvelope(slot,keys);if(!verified||verified.revision!==revisionValue)throw new Error(`verification failed for configuration slot ${slot}`);
-  world.setDynamicProperty(keys.head,slot);
+  (countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(keys.head,slot));
 };
 const initialize=():boolean=>{
   if(loaded)return true;
@@ -93,7 +95,7 @@ const save=():boolean=>{
     activeSlot=nextSlot;revision=nextRevision;dirty=false;lastSaveError=null;return true;
   }catch(error){lastSaveError=String(error);reportCaughtError("Config","save world configuration",error,{level:"error",cooldownTicks:100});return false}
 };
-const getPlayers=():Player[]=>{try{return world.getAllPlayers()}catch{return[]}};
+const getPlayers=():Player[]=>{try{return (countRuntimeOperation("entityQueries"),world.getAllPlayers())}catch{return[]}};
 const readLegacy=(owner:Player):ConfigRecord|null=>{
   try{
     const tags=owner.getTags();let expected=0;
@@ -127,7 +129,7 @@ const migrateLegacy=(candidate?:Player):boolean=>{
   return true;
 };
 
-try{world.afterEvents.worldLoad.subscribe(()=>{worldReady=true;initialize();migrateLegacy()})}catch(error){reportCaughtError("Config","subscribe to worldLoad",error,{level:"error"})}
+try{world.afterEvents.worldLoad.subscribe(profileCallback("customComponents/config/event:WorldLoadAfterEventSignal",()=>{worldReady=true;initialize();migrateLegacy()}))}catch(error){reportCaughtError("Config","subscribe to worldLoad",error,{level:"error"})}
 scheduleInterval("customComponents/config","critical",()=>{
   worldReady=true;
   if(!initialize())return;
@@ -169,9 +171,9 @@ export const testConfigTransactionFallback=():boolean=>{
   try{
     const first=JSON.stringify({probe:"first"}),second=JSON.stringify({probe:"second"});
     writeEnvelope("a",1,first,keys);writeEnvelope("b",2,second,keys);
-    world.setDynamicProperty(keys.slots.b,"{corrupt");
+    (countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(keys.slots.b,"{corrupt"));
     const selected=selectEnvelope(keys);return selected?.slot==="a"&&parseRecord(selected.envelope.payload)?.probe==="first";
   }finally{
-    world.setDynamicProperty(keys.slots.a,undefined);world.setDynamicProperty(keys.slots.b,undefined);world.setDynamicProperty(keys.head,undefined);
+    (countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(keys.slots.a,undefined));(countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(keys.slots.b,undefined));(countRuntimeOperation("dynamicWrites"),world.setDynamicProperty(keys.head,undefined));
   }
 };

@@ -1,3 +1,4 @@
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -72,8 +73,8 @@ const reply=(source:unknown,text:string):void=>{
   try{entity?.runCommand?.(`tellraw @s {"rawtext":[{"text":${JSON.stringify(text)}}]}`)}catch(error){reportCaughtError("storm_head/health","entity?.runCommand?.(`tellraw @s {\"rawtext\":[{\"text\":${JSON.stringify(text)}}]}`) at source line 49",error);}
 };
 
-try{system.afterEvents.scriptEventReceive.subscribe(event=>{
+try{system.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/health/event:ScriptEventCommandMessageAfterEventSignal",event=>{
   if(event.id!=="decayed:storm_system"&&event.id!=="decayed:storm_system_health")return;
   const message=String(event.message??"health").trim().toLowerCase(),path=message==="root"||message==="/"?"/":"/health",health=getStormSystemRoute(path);
   if(health)reply(event.sourceEntity,formatStormSystemHealth(health));
-})}catch(error){reportCaughtError("storm_head/health","system.afterEvents.scriptEventReceive.subscribe(event=>{ if(event.id!==\"decayed:storm_system\"&&event.id!==\"decayed:storm_system_health\")retu at source line 56",error);}
+}))}catch(error){reportCaughtError("storm_head/health","system.afterEvents.scriptEventReceive.subscribe(event=>{ if(event.id!==\"decayed:storm_system\"&&event.id!==\"decayed:storm_system_health\")retu at source line 56",error);}

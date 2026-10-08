@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleInterval, scheduleNextTick } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -41,14 +43,14 @@ function removeFromIndex(dimension:Dimension,pos:Vector3):void {
 /* -------------------------------------------------- */
 
 function hasVisual(dimension:Dimension,loc:Vector3):boolean {
-  try{return dimension.getEntities({type:VISUAL_ID,location:{x:loc.x+0.5,y:loc.y,z:loc.z+0.5},maxDistance:0.6}).length>0}
+  try{return (countRuntimeOperation("entityQueries"),dimension.getEntities({type:VISUAL_ID,location:{x:loc.x+0.5,y:loc.y,z:loc.z+0.5},maxDistance:0.6})).length>0}
   catch(error){reportCaughtError("customComponents/commandBlock","query command-block visuals",error);return false}
 }
 
 const ensureCommandBlockVisual=(dimension:Dimension,loc:Vector3):void=>{
   const pos={x:Math.floor(loc.x),y:Math.floor(loc.y),z:Math.floor(loc.z)};
   let block;
-  try{block=dimension.getBlock(pos)}catch(error){reportCaughtError("customComponents/commandBlock","read scripted command block",error);return}
+  try{block=(countRuntimeOperation("blockQueries"),dimension.getBlock(pos))}catch(error){reportCaughtError("customComponents/commandBlock","read scripted command block",error);return}
   if(block?.typeId!==BLOCK_ID)return;
   addToIndex(dimension,pos);
   if(hasVisual(dimension,pos))return;
@@ -79,21 +81,21 @@ function stormAllowsScan():boolean {
 /* place block -> spawn visuals immediately           */
 /* -------------------------------------------------- */
 
-world.afterEvents.playerPlaceBlock.subscribe(({block,dimension})=>{
+world.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents/commandBlock/event:PlayerPlaceBlockAfterEventSignal",({block,dimension})=>{
   if(block.typeId!==BLOCK_ID)return;
   ensureCommandBlockVisual(dimension,block.location);
-});
+}));
 
-system.afterEvents.scriptEventReceive.subscribe(event=>{
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("customComponents/commandBlock/event:ScriptEventCommandMessageAfterEventSignal",event=>{
   if(event.id!=="decayed:play_dead_command_block")return;
   const source=event.sourceEntity;
   if(!source?.isValid)return;
   const location={x:Math.floor(source.location.x),y:Math.floor(source.location.y)+8,z:Math.floor(source.location.z)};
   scheduleNextTick("customComponents/commandBlock","gameplay",()=>ensureCommandBlockVisual(source.dimension,location));
-});
+}));
 
 // keep index in sync when blocks are removed by players
-world.afterEvents.playerBreakBlock.subscribe(ev => {
+world.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents/commandBlock/event:PlayerBreakBlockAfterEventSignal",ev => {
   const{block,dimension,brokenBlockPermutation}=ev;
   if(brokenBlockPermutation.type.id!==BLOCK_ID)return;
 
@@ -102,15 +104,15 @@ world.afterEvents.playerBreakBlock.subscribe(ev => {
 
   // despawn visuals at this location if any
   try {
-    const visuals = dimension.getEntities({ type: VISUAL_ID, location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 }, maxDistance: 0.6 });
+    const visuals = (countRuntimeOperation("entityQueries"),dimension.getEntities({ type: VISUAL_ID, location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 }, maxDistance: 0.6 }));
     for (const v of visuals) {
       try { v.triggerEvent?.("instant_despawn"); } catch(error){reportCaughtError("customComponents/commandBlock","v.triggerEvent?.(\"instant_despawn\"); at source line 105",error);}
     }
   } catch(error){reportCaughtError("customComponents/commandBlock","const visuals = dimension.getEntities({ type: VISUAL_ID, location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 }, maxDistance: 0.6 }); for (c at source line 107",error);}
-});
+}));
 
 // handle explosions (remove impacted command blocks from index)
-world.afterEvents.explosion.subscribe(ev => {
+world.afterEvents.explosion.subscribe(profileCallback("customComponents/commandBlock/event:ExplosionAfterEventSignal",ev => {
   try {
     const impacted = ev.getImpactedBlocks();
     if (!impacted || !impacted.length) return;
@@ -122,7 +124,7 @@ world.afterEvents.explosion.subscribe(ev => {
       } catch(error){reportCaughtError("customComponents/commandBlock","if (b && b.typeId === BLOCK_ID && ev.dimension) { removeFromIndex(ev.dimension, b.location ?? b); } at source line 120",error);}
     }
   } catch(error){reportCaughtError("customComponents/commandBlock","const impacted = ev.getImpactedBlocks(); if (!impacted || !impacted.length) return; for (const b of impacted) { try { if (b && b.typeId ===  at source line 122",error);}
-});
+}));
 
 /* -------------------------------------------------- */
 /* periodic visual scan                               */
@@ -166,12 +168,12 @@ scheduleInterval("customComponents/commandBlock","gameplay",() => {
       if (!near) continue;
 
       let block;
-      try { block = dim.getBlock(pos); } catch(error){reportCaughtError("customComponents/commandBlock","block = dim.getBlock(pos); at source line 168",error); continue; }
+      try { block = (countRuntimeOperation("blockQueries"),dim.getBlock(pos)); } catch(error){reportCaughtError("customComponents/commandBlock","block = dim.getBlock(pos); at source line 168",error); continue; }
       if (!block || block.typeId !== BLOCK_ID) {
         // block no longer exists — remove from index and despawn any visuals
         removeFromIndex(dim, pos);
         try {
-          const visuals = dim.getEntities({ type: VISUAL_ID, location: { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, maxDistance: 0.6 });
+          const visuals = (countRuntimeOperation("entityQueries"),dim.getEntities({ type: VISUAL_ID, location: { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, maxDistance: 0.6 }));
           for (const v of visuals) try { v.triggerEvent?.("instant_despawn"); } catch(error){reportCaughtError("customComponents/commandBlock","v.triggerEvent?.(\"instant_despawn\"); at source line 174",error);}
         } catch(error){reportCaughtError("customComponents/commandBlock","const visuals = dim.getEntities({ type: VISUAL_ID, location: { x: pos.x + 0.5, y: pos.y, z: pos.z + 0.5 }, maxDistance: 0.6 }); for (const v at source line 175",error);}
         continue;

@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { system, world } from "@minecraft/server";
 import { scheduleNextTick } from "../core/Scheduler.js";
 import type { Entity, Vector3 } from "@minecraft/server";
@@ -19,12 +21,12 @@ export const findStormAttackSurface=(storm:Entity,points:Vector3[],options?:{ran
  for(const from of options?.origins??[points[points.length-1],points[Math.max(3,points.length-4)],points[Math.floor(points.length/2)]])for(const direction of surfaceDirections){
   const height=direction.y>0?storm.dimension.heightRange.max-from.y-.01:direction.y<0?from.y-storm.dimension.heightRange.min:range,distanceLimit=Math.min(range,height),end={x:from.x+direction.x*distanceLimit,y:from.y+direction.y*distanceLimit,z:from.z+direction.z*distanceLimit};
   if(from.y<storm.dimension.heightRange.min||from.y>=storm.dimension.heightRange.max||end.y<storm.dimension.heightRange.min||end.y>=storm.dimension.heightRange.max||!storm.dimension.isChunkLoaded(from)||!storm.dimension.isChunkLoaded(end))continue;
-  try{rays++;const hit=storm.dimension.getBlockFromRay(from,direction,{maxDistance:distanceLimit,includeLiquidBlocks:false,includePassableBlocks:false});if(!hit||!safeStormAttackBlock(hit.block))continue;
+  try{rays++;const hit=(countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from,direction,{maxDistance:distanceLimit,includeLiquidBlocks:false,includePassableBlocks:false}));if(!hit||!safeStormAttackBlock(hit.block))continue;
    const normal=stormSurfaceNormal(hit.face),point={x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z},distance=closestTentacleDistalContact(points,point,options?.segmentStart??STORM_TENTACLE_COMBAT.smackSegmentStart).distance;
    if(normal&&distance<=range&&(!options?.root||tentacleDistance(options.root,point)<=(options.reach??range))){const surface={point,normal,block:{...hit.block.location},distance},tip=tentacleDistance(points[points.length-1],point);if(!best||distance<best.distance)best=surface;if(tip<tipDistance){stabSurface=surface;tipDistance=tip;}}
   }catch(error){reportCaughtError("stormTentacleCombat","terrain opportunity",error,{cooldownTicks:200});}
  }
- for(const [from,to]of options?.paths??[]){const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,length=Math.hypot(dx,dy,dz);if(length<.01||![from,to].every(p=>Number.isFinite(p.x+p.y+p.z)&&p.y>=storm.dimension.heightRange.min&&p.y<storm.dimension.heightRange.max)||!storm.dimension.isChunkLoaded(from)||!storm.dimension.isChunkLoaded(to))continue;try{rays++;const hit=storm.dimension.getBlockFromRay(from,{x:dx/length,y:dy/length,z:dz/length},{maxDistance:length,includeLiquidBlocks:false,includePassableBlocks:false});if(!hit||!safeStormAttackBlock(hit.block))continue;const normal=stormSurfaceNormal(hit.face),point={x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z},distance=closestTentacleDistalContact(points,point,options?.segmentStart??3).distance;if(normal&&distance<=range&&(!options?.root||tentacleDistance(options.root,point)<=(options.reach??range))){const surface={point,normal,block:{...hit.block.location},distance};best=surface;const tip=tentacleDistance(points[points.length-1],point);if(tip<tipDistance){stabSurface=surface;tipDistance=tip;}}}catch(error){reportCaughtError("stormTentacleCombat","workspace terrain opportunity",error,{cooldownTicks:200});}}
+ for(const [from,to]of options?.paths??[]){const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,length=Math.hypot(dx,dy,dz);if(length<.01||![from,to].every(p=>Number.isFinite(p.x+p.y+p.z)&&p.y>=storm.dimension.heightRange.min&&p.y<storm.dimension.heightRange.max)||!storm.dimension.isChunkLoaded(from)||!storm.dimension.isChunkLoaded(to))continue;try{rays++;const hit=(countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from,{x:dx/length,y:dy/length,z:dz/length},{maxDistance:length,includeLiquidBlocks:false,includePassableBlocks:false}));if(!hit||!safeStormAttackBlock(hit.block))continue;const normal=stormSurfaceNormal(hit.face),point={x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z},distance=closestTentacleDistalContact(points,point,options?.segmentStart??3).distance;if(normal&&distance<=range&&(!options?.root||tentacleDistance(options.root,point)<=(options.reach??range))){const surface={point,normal,block:{...hit.block.location},distance};best=surface;const tip=tentacleDistance(points[points.length-1],point);if(tip<tipDistance){stabSurface=surface;tipDistance=tip;}}}catch(error){reportCaughtError("stormTentacleCombat","workspace terrain opportunity",error,{cooldownTicks:200});}}
  return{surface:best,stabSurface,rays};
 };
 export const stormSurfaceNormal=(face:string|undefined):Vector3|undefined=>({Up:{x:0,y:1,z:0},Down:{x:0,y:-1,z:0},North:{x:0,y:0,z:-1},South:{x:0,y:0,z:1},East:{x:1,y:0,z:0},West:{x:-1,y:0,z:0}} as Record<string,Vector3>)[face??""];
@@ -49,18 +51,18 @@ export const spawnStormAttackExplosions=(storm:Entity,attack:StormAttack,allowed
   attack.committed=true;queueStormTerrainExplosion(storm.id,storm.dimension,attack,attack.point);return true;
  }catch(error){attack.failure=String(error);reportCaughtError("stormTentacleCombat","impact explosions",error,{cooldownTicks:100});return false;}
 };
-world.beforeEvents.explosion.subscribe(event=>{
+world.beforeEvents.explosion.subscribe(profileCallback("systems/stormTentacleCombat/event:ExplosionBeforeEventSignal",event=>{
  const impact=event.source&&impacts.get(event.source.id);if(!impact)return;
  try{if(!impact.settled&&!impact.allowed()){event.cancel=true;impact.attack.failure="cancelled before explosion";return;}event.setImpactedBlocks([]);}catch(error){event.cancel=true;impact.attack.failure="explosion safety check failed";reportCaughtError("stormTentacleCombat","filter explosion",error,{cooldownTicks:100});}
-});
-world.afterEvents.explosion?.subscribe(event=>{
+}));
+world.afterEvents.explosion?.subscribe(profileCallback("systems/stormTentacleCombat/event:ExplosionAfterEventSignal",event=>{
  const id=event.source?.id,impact=id?impacts.get(id):undefined;if(!impact)return;impacts.delete(id!);impact.attack.explosionsCompleted++;
  if(impact.attack.kind==="stab"&&impact.attack.explosionsCompleted===3&&impact.attack.explosionsSpawned===3&&!impact.attack.failure&&(impact.settled||impact.allowed()))try{impact.attack.growthAwarded=impact.award();}catch(error){impact.attack.failure="growth award failed";reportCaughtError("stormTentacleCombat","award evolution",error,{cooldownTicks:100});}
-});
-world.beforeEvents.entityHurt.subscribe(event=>{
+}));
+world.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacleCombat/event:EntityHurtBeforeEventSignal",event=>{
  const source=event.damageSource.damagingEntity,impact=source&&impacts.get(source.id);
  if(impact&&(stormInternalTargetReason(event.hurtEntity,source!)||impact.protectedTarget(event.hurtEntity)))event.cancel=true;
-});
+}));
 
-world.afterEvents.entityRemove?.subscribe(event=>{const id=event.removedEntityId;if(!impacts.has(id))return;scheduleNextTick("systems/stormTentacleCombat","gameplay",()=>{const impact=impacts.get(id);if(!impact)return;impacts.delete(id);impact.attack.explosionsRemovedEarly=(impact.attack.explosionsRemovedEarly??0)+1;impact.attack.effectsFailure="mini explosion removed before completion";});});
+world.afterEvents.entityRemove?.subscribe(profileCallback("systems/stormTentacleCombat/event:EntityRemoveAfterEventSignal",event=>{const id=event.removedEntityId;if(!impacts.has(id))return;scheduleNextTick("systems/stormTentacleCombat","gameplay",()=>{const impact=impacts.get(id);if(!impact)return;impacts.delete(id);impact.attack.explosionsRemovedEarly=(impact.attack.explosionsRemovedEarly??0)+1;impact.attack.effectsFailure="mini explosion removed before completion";});}));
 export const expireStormAttackExplosions=()=>{for(const [id,impact]of impacts)if(impact.until<system.currentTick){impacts.delete(id);impact.attack.effectsFailure="mini explosion completion timed out";}};

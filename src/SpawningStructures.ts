@@ -1,3 +1,4 @@
+import { profileCallback } from "./core/RuntimePerformance.js";
 import { reportCaughtError } from "./core/diagnostics.js";
 import { BlockPermutation, world } from "@minecraft/server";
 import type { Block, Entity, Player } from "@minecraft/server";
@@ -188,7 +189,7 @@ function getCandidateCoresFromPlacedBlock(block:Block):Set<Block> {
 }
 
 // -------------- EVENT HANDLER ------------------
-world.afterEvents.playerPlaceBlock.subscribe((event) => {
+world.afterEvents.playerPlaceBlock.subscribe(profileCallback("SpawningStructures/event:PlayerPlaceBlockAfterEventSignal",(event) => {
   const { block, player } = event;
 
   try {
@@ -206,4 +207,4 @@ world.afterEvents.playerPlaceBlock.subscribe((event) => {
   } catch (e) {
     reportCaughtError("SpawningStructures","handle placed Wither Storm structure",e,{level:"error"});
   }
-});
+}));

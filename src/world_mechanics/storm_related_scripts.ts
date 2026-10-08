@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EntityDamageCause, system, world } from "@minecraft/server";
@@ -143,7 +144,7 @@ const tickDecayAura=():void=>{
   const seen=new Map<string,Entity>();
   for(const source of sources){
     let nearby:Entity[]=[];
-    try{nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,closest:32,families:["mob"],excludeFamilies:["wither_storm"],excludeTypes:["minecraft:player","decayed:cluster","decayed:skybox","decayed:attack_tentacle"]})}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:[\"minecraft:player\"]}) at source line 149",error);continue}
+    try{nearby=(countRuntimeOperation("entityQueries"),source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,closest:32,families:["mob"],excludeFamilies:["wither_storm"],excludeTypes:["minecraft:player","decayed:cluster","decayed:skybox","decayed:attack_tentacle"]}))}catch(error){reportCaughtError("world_mechanics/storm_related_scripts","nearby=source.dimension.getEntities({location:source.location,maxDistance:AURA_RADIUS,excludeTypes:[\"minecraft:player\"]}) at source line 149",error);continue}
     for(const entity of nearby){
       if(!valid(entity)||sourceIds.has(entity.id)||!isDamageable(entity))continue;
       seen.set(entity.id,entity);
@@ -185,11 +186,11 @@ const isBiteHead=(entity:Entity):boolean=>
 /** Collects all non-storm living entities inside one head's bite radius. */
 const getBiteTargets=(head:Entity):Entity[]=>{
   try{
-    return head.dimension.getEntities({
+    return (countRuntimeOperation("entityQueries"),head.dimension.getEntities({
       location:head.location,
       maxDistance:biteConfig.radius,
       excludeFamilies:["wither_storm"]
-    }).filter(entity=>
+    })).filter(entity=>
       valid(entity)&&
       entity.id!==head.id&&
       !IGNORED_BITE_TARGET_TYPES.has(entity.typeId)&&
@@ -294,7 +295,7 @@ const runVortex=(dimension:Dimension,center:Vector3,rate:number,radius:number,fo
       }
 
       try{
-        const block=dimension.getBlockFromRay({x,y:center.y+20,z},{x:0,y:-1,z:0},{maxDistance:60,includeLiquidBlocks:false,includePassableBlocks:false})?.block;
+        const block=(countRuntimeOperation("raycasts"),dimension.getBlockFromRay({x,y:center.y+20,z},{x:0,y:-1,z:0},{maxDistance:60,includeLiquidBlocks:false,includePassableBlocks:false}))?.block;
         if(block&&!IGNORED_VORTEX_BLOCKS.has(block.typeId)&&block.location.y>bestY){best=block;bestY=block.location.y}
       }catch(error){reportCaughtError("world_mechanics/storm_related_scripts","const block=dimension.getBlockFromRay({x,y:center.y+20,z},{x:0,y:-1,z:0},{maxDistance:60,includeLiquidBlocks:false,includePassableBlocks:fal at source line 297",error);}
     }
@@ -355,7 +356,7 @@ const tickVortexSystem=():void=>{
   const tick=system.currentTick;
   if(vortexConfig.interval>1&&tick%vortexConfig.interval!==0)return;
 
-  const players=(cache.players??world.getPlayers()) as Player[];
+  const players=(cache.players??(countRuntimeOperation("entityQueries"),world.getPlayers())) as Player[];
   const grouped=getBeamHeadsByDimension();
   for(const [dimensionId,heads] of grouped){
     if(heads.length<vortexConfig.minimumHeads){allBlindByDimension.delete(dimensionId);continue}

@@ -1,4 +1,6 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { countRuntimeOperation, setRuntimeGauge } from "../core/RuntimePerformance.js";
+import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { getSchedulerHealth, scheduleInterval, scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { logDiagnostic, reportCaughtError } from "../core/diagnostics.js";
 import { world, system, BlockPermutation, ItemStack } from '@minecraft/server';
@@ -41,7 +43,7 @@ const enqueueExplosionBlock=(block:Block,storm:boolean):boolean=>{
     return false;
 };
 const processAround=(dimension:Dimension,location:Vector3):void=>{
-    for(const offset of AROUND_OFFSETS)try{checkFallingBlock(dimension.getBlock({x:location.x+offset.x,y:location.y+offset.y,z:location.z+offset.z}))}catch(error){reportCaughtError("falling_block/startFalling","process queued explosion neighbor",error,{cooldownTicks:100})}
+    for(const offset of AROUND_OFFSETS)try{checkFallingBlock((countRuntimeOperation("blockQueries"),dimension.getBlock({x:location.x+offset.x,y:location.y+offset.y,z:location.z+offset.z})))}catch(error){reportCaughtError("falling_block/startFalling","process queued explosion neighbor",error,{cooldownTicks:100})}
 };
 const processExplosionQueue=():void=>{
     const at=Date.now(),budget=fallingBudget();
@@ -50,18 +52,18 @@ const processExplosionQueue=():void=>{
         const pending=pendingExplosionBlocks[explosionQueueCursor++];pendingExplosionKeys.delete(pending.key);
         if(pending.storm){FALLING_EXPLOSION_STATS.stormPending--;FALLING_EXPLOSION_STATS.stormProcessed++;}
         FALLING_EXPLOSION_STATS.processed++;
-        try{checkFallingBlock(pending.dimension.getBlock(pending.location))}catch(error){reportCaughtError("falling_block/startFalling","process queued falling block",error,{cooldownTicks:100})}
+        try{checkFallingBlock((countRuntimeOperation("blockQueries"),pending.dimension.getBlock(pending.location)))}catch(error){reportCaughtError("falling_block/startFalling","process queued falling block",error,{cooldownTicks:100})}
     }
     if(explosionQueueCursor>=pendingExplosionBlocks.length){pendingExplosionBlocks.length=0;explosionQueueCursor=0}
     else if(explosionQueueCursor>=512&&explosionQueueCursor*2>=pendingExplosionBlocks.length){pendingExplosionBlocks.splice(0,explosionQueueCursor);explosionQueueCursor=0}
-    FALLING_EXPLOSION_STATS.pending=pendingExplosionBlocks.length-explosionQueueCursor;FALLING_EXPLOSION_STATS.workerMs=Date.now()-at;FALLING_EXPLOSION_STATS.peakWorkerMs=Math.max(FALLING_EXPLOSION_STATS.peakWorkerMs,FALLING_EXPLOSION_STATS.workerMs);
+    FALLING_EXPLOSION_STATS.pending=pendingExplosionBlocks.length-explosionQueueCursor;setRuntimeGauge("falling_block/explosion-queue","queueDepth",FALLING_EXPLOSION_STATS.pending);setRuntimeGauge("falling_block/explosion-queue/storm","queueDepth",FALLING_EXPLOSION_STATS.stormPending);FALLING_EXPLOSION_STATS.workerMs=Date.now()-at;FALLING_EXPLOSION_STATS.peakWorkerMs=Math.max(FALLING_EXPLOSION_STATS.peakWorkerMs,FALLING_EXPLOSION_STATS.workerMs);
 };
 
 // Queue surviving registered neighbors; recheck support when the worker drains.
 scheduleInterval("falling_block/explosion-queue","gameplay",processExplosionQueue,1,68);
 
-system.beforeEvents.startup.subscribe(initEvent => {
-    initEvent.blockComponentRegistry.registerCustomComponent('falling_block:custom_component', {
+system.beforeEvents.startup.subscribe(profileCallback("falling_block/startFalling/event:StartupBeforeEventSignal",initEvent => {
+    initEvent.blockComponentRegistry.registerCustomComponent('falling_block:custom_component', profileBlockComponent("falling_block/startFalling/block:falling_block:custom_component",{
         beforeOnPlayerPlace: e => {
             const { block } = e;
             if (block.typeId === "minecraft:water") {
@@ -92,12 +94,12 @@ system.beforeEvents.startup.subscribe(initEvent => {
                 }
             });
         }
-    });
-});
-world.afterEvents.playerBreakBlock.subscribe(({ block }) => {
+    }));
+}));
+world.afterEvents.playerBreakBlock.subscribe(profileCallback("falling_block/startFalling/event:PlayerBreakBlockAfterEventSignal",({ block }) => {
     try{checkFallingBlock(block.above());checkFallingBlock(block.above(2))}catch(error){reportCaughtError("falling_block/startFalling","check blocks above player break",error)}
-});
-world.afterEvents.explosion.subscribe((data) => {
+}));
+world.afterEvents.explosion.subscribe(profileCallback("falling_block/startFalling/event:ExplosionAfterEventSignal",(data) => {
     const at=Date.now();
     try{
         const blocks=data.getImpactedBlocks(),storm=data.source?.typeId==="decayed:storm_explosion",scanLimit=storm?64:256,limit=storm?8:128;
@@ -109,7 +111,7 @@ world.afterEvents.explosion.subscribe((data) => {
             const block=blocks[Math.floor(i*blocks.length/count)];FALLING_EXPLOSION_STATS.scanned++;
             for(const offset of AROUND_OFFSETS){
                 let candidate:Block|undefined;
-                try{candidate=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z})}catch(error){reportCaughtError("falling_block/startFalling","read explosion neighbor",error,{cooldownTicks:100});continue;}
+                try{candidate=(countRuntimeOperation("blockQueries"),block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}))}catch(error){reportCaughtError("falling_block/startFalling","read explosion neighbor",error,{cooldownTicks:100});continue;}
                 if(!definitionFor(candidate))continue;
                 FALLING_EXPLOSION_STATS.relevant++;if(enqueueExplosionBlock(candidate!,storm))added++;
                 if(added>=limit||storm&&stormIntake>=fallingBudget())break;
@@ -119,23 +121,23 @@ world.afterEvents.explosion.subscribe((data) => {
         if(storm&&stormIntake>=fallingBudget())FALLING_EXPLOSION_STATS.stormLimitedEvents++;
     }catch(error){reportCaughtError("falling_block/startFalling","queue explosion blocks",error,{level:"error",cooldownTicks:40})}
     FALLING_EXPLOSION_STATS.scanMs=Date.now()-at;FALLING_EXPLOSION_STATS.peakScanMs=Math.max(FALLING_EXPLOSION_STATS.peakScanMs,FALLING_EXPLOSION_STATS.scanMs);
-});
-world.afterEvents.pistonActivate.subscribe(({ piston, block }) => {
+}));
+world.afterEvents.pistonActivate.subscribe(profileCallback("falling_block/startFalling/event:PistonActivateAfterEventSignal",({ piston, block }) => {
     const locations = piston.getAttachedBlocksLocations().map(loc=>({x:loc.x,y:loc.y,z:loc.z}));
     const facingDirection = piston.block.permutation.getState("facing_direction");
     deferTimeout("falling_block/startFalling","gameplay",() => {
         for(const loc of locations)processAround(block.dimension,loc);
         if (facingDirection == 1) {
-            const fBlock = piston.block.dimension.getBlock(piston.block.offset({ x: 0, y: 1, z: 0 }));
+            const fBlock = (countRuntimeOperation("blockQueries"),piston.block.dimension.getBlock(piston.block.offset({ x: 0, y: 1, z: 0 })));
             if(fBlock)processAround(block.dimension,fBlock.location);
         }
     }, 7);
-});
-system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: entity }) => {
+}));
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/startFalling/event:ScriptEventCommandMessageAfterEventSignal",({ id, message, sourceEntity: entity }) => {
     if (id === 'id:turnIntoBlock') {
         if (!entity.isValid)
             return;
-        const block = entity.dimension.getBlock(entity.location);
+        const block = (countRuntimeOperation("blockQueries"),entity.dimension.getBlock(entity.location));
         fallingBlocks.forEach((fallingBlock) => {
             if (entity.typeId !== `${fallingBlock.entity}`)
                 return;
@@ -179,7 +181,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: en
                         entity.remove();
                     }
                     else {
-                        const aboveBlock = block.dimension.getBlock(block.above());
+                        const aboveBlock = (countRuntimeOperation("blockQueries"),block.dimension.getBlock(block.above()));
                         block.setPermutation(block.permutation.withState(`${fallingBlock.layerState}`, fallingBlock.maxLayers - 1));
                         aboveBlock.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, remaining <= 1 ? 0 : remaining - 1));
                         entity.remove();
@@ -201,4 +203,4 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: en
             } // default
         });
     }
-});
+}));

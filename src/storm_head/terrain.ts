@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { stormSkullDiagnostic } from "../systems/stormSkullLaunch.js";
 import { system, world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
@@ -23,7 +25,7 @@ const terrainTarget=(head:Entity):Vector3|undefined=>{
   if(!dimension.isChunkLoaded(end))continue;
   const delta={x:end.x-origin.x,y:end.y-origin.y,z:end.z-origin.z},length=Math.hypot(delta.x,delta.y,delta.z);
   if(length>HEAD_TERRAIN.range)continue;
-  const hit=dimension.getBlockFromRay(origin,{x:delta.x/length,y:delta.y/length,z:delta.z/length},{maxDistance:length,includeLiquidBlocks:false,includePassableBlocks:false});
+  const hit=(countRuntimeOperation("raycasts"),dimension.getBlockFromRay(origin,{x:delta.x/length,y:delta.y/length,z:delta.z/length},{maxDistance:length,includeLiquidBlocks:false,includePassableBlocks:false}));
   if(!hit||!dimension.isChunkLoaded(hit.block.location)||hit.block.isLiquid||!canStormDestroy(hit.block))continue;
   return{x:hit.block.location.x+hit.faceLocation.x,y:hit.block.location.y+hit.faceLocation.y,z:hit.block.location.z+hit.faceLocation.z};
  }
@@ -49,13 +51,13 @@ export const tickHeadTerrain=()=>{
   catch(error){record(state,"terrain unavailable");reportCaughtError("storm_head/terrain","bounded terrain shot",error,{cooldownTicks:200});}
  }
 };
-world.beforeEvents.explosion.subscribe(event=>{
+world.beforeEvents.explosion.subscribe(profileCallback("storm_head/terrain/event:ExplosionBeforeEventSignal",event=>{
  if(event.source?.getDynamicProperty("decayed:terrain_shot")===true)event.setImpactedBlocks(event.getImpactedBlocks().filter(block=>canStormDestroy(block)));
-});
+}));
 
-system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity})=>{
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/terrain/event:ScriptEventCommandMessageAfterEventSignal",({id,sourceEntity})=>{
  if(id!=="decayed:head_terrain_diagnose")return;
  for(const head of currentHeads().filter(head=>!sourceEntity||head.dimension.id===sourceEntity.dimension.id&&Math.hypot(head.location.x-sourceEntity.location.x,head.location.y-sourceEntity.location.y,head.location.z-sourceEntity.location.z)<160)){
   const d=headTerrainDiagnostic(head);sourceEntity?.runCommand(`tellraw @s {"rawtext":[{"text":"Head ${d.headId}: active=${d.headActive}; beam=${d.beamActive}; burst=${d.terrainBurstActive}; nextShot=${d.nextTerrainShot}; nextBurst=${d.nextTerrainBurst}"}]}`);console.warn("[Head terrain] "+JSON.stringify(d));
  }
-});
+}));

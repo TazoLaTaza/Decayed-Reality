@@ -1,4 +1,6 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { launchStormSkull, tickStormSkullFlights } from "./stormSkullLaunch.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { igniteTormentedCreeperBlast } from "./tormentedCreeperFire.js";
@@ -289,7 +291,7 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
 
   if(!aim){const origin=beamOrigin(s),forward=beamDirection(s),horizontal=Math.hypot(forward.x,forward.z)||1,pitch=(Math.min(c.skull.pitchMin,c.skull.pitchMax)+Math.random()*Math.abs(c.skull.pitchMax-c.skull.pitchMin))*Math.PI/180;aim={x:origin.x+forward.x/horizontal*Math.cos(pitch)*30,y:origin.y-Math.sin(pitch)*30,z:origin.z+forward.z/horizontal*Math.cos(pitch)*30};}
   if(!launchStormSkull(s,projId,c.skull.speed,aim,terrain))return false;
-  try{s.triggerEvent("shoot");if(isHeadDragon)s.setProperty("decayed:head_skull_shot",((Number(s.getProperty("decayed:head_skull_shot"))||0)+1)%65536)}catch(error){reportCaughtError("systems/WitherCombat","play head skull shot animation",error,{cooldownTicks:100})}
+  try{s.triggerEvent("shoot");if(isHeadDragon)(countRuntimeOperation("propertyWrites"),s.setProperty("decayed:head_skull_shot",((Number(s.getProperty("decayed:head_skull_shot"))||0)+1)%65536))}catch(error){reportCaughtError("systems/WitherCombat","play head skull shot animation",error,{cooldownTicks:100})}
   lastHeadShot.set(s.id,system.currentTick);return true;
 };
 let headShotCursor=0,nextHeadShotCheck=0;
@@ -309,13 +311,13 @@ export const tickHeadSkulls=():void=>{
 };
 
 // ---- script events (dash gating + skull) ----
-system.afterEvents.scriptEventReceive.subscribe(ev=>{
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/WitherCombat/event:ScriptEventCommandMessageAfterEventSignal",ev=>{
   const c=CC(); if(!c.enabled) return;
   const s=ev.sourceEntity; if(!s?.isValid) return;
 
   if(ev.id==="decayed:wither_has_target" && isCatalystState(s)){
     active.add(s.id);
-    if(!nextDash.has(s.id)) scheduleNext(s,c,s.getDynamicProperty("q_last_action")??0);
+    if(!nextDash.has(s.id)) scheduleNext(s,c,(countRuntimeOperation("dynamicReads"),s.getDynamicProperty("q_last_action"))??0);
     return;
   }
   if(ev.id==="decayed:wither_lost_target" && isCatalystState(s)){
@@ -331,7 +333,7 @@ system.afterEvents.scriptEventReceive.subscribe(ev=>{
   }
 
   if(ev.id===c.skull.eventId)fireStormHeadSkull(s);
-});
+}));
 
 // ---- dash loop (dynamic tick interval via modulo gate) ----
 scheduleInterval("systems/WitherCombat","gameplay",()=>{
@@ -378,7 +380,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
     if(!isCatalystState(w)) continue;
     const id=w.id;
     if(dashState.has(id)) continue;
-    const ai=w.getDynamicProperty("q_last_action")??0; // StormAI system
+    const ai=(countRuntimeOperation("dynamicReads"),w.getDynamicProperty("q_last_action"))??0; // StormAI system
 
     const next=nextDash.get(id);
     if(next===undefined){ scheduleNext(w,c,ai); continue; }
@@ -404,7 +406,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
 },1);
 
 // ---- explosion fire ----
-world.beforeEvents.explosion.subscribe(({ source })=>{
+world.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal",({ source })=>{
   const c=CC(); if(!c.enabled||!c.fire.enabled) return;
   if(!source?.isValid) return;
 
@@ -436,4 +438,4 @@ world.beforeEvents.explosion.subscribe(({ source })=>{
   // A radius-six cube is 2,197 block API calls. Let the native fill command perform
   // the same replacement atomically instead of monopolizing one script tick.
   deferNextTick("systems/WitherCombat","gameplay",()=>{try{dim.runCommand(cmd)}catch(error){reportCaughtError("systems/WitherCombat","apply projectile fire fill",error,{cooldownTicks:40})}});
-});
+}));

@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { isCatalystState,isStormBodyDragon,isActiveStormBody } from "../core/stormIdentity.js";
 import { commandedHeadOwner,stormHeadOwner } from "../storm_head/commandedHeads.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
@@ -62,10 +64,10 @@ const num=(key:string,fallback:number):number=>{
 const int=(key:string,fallback:number):number=>Math.floor(num(key,fallback));
 const bool=(key:string,fallback:boolean):boolean=>Config.get(key,fallback)!==false;
 const dynNumber=(entity:Entity,key:string,fallback=0):number=>{
-  try{const value=entity.getDynamicProperty(key);return typeof value==="number"&&Number.isFinite(value)?value:fallback}catch(error){reportCaughtError("systems/stormAI","const value=entity.getDynamicProperty(key);return typeof value===\"number\"&&Number.isFinite(value)?value:fallback at source line 61",error);return fallback}
+  try{const value=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(key));return typeof value==="number"&&Number.isFinite(value)?value:fallback}catch(error){reportCaughtError("systems/stormAI","const value=entity.getDynamicProperty(key);return typeof value===\"number\"&&Number.isFinite(value)?value:fallback at source line 61",error);return fallback}
 };
 const dynString=(entity:Entity,key:string):string|undefined=>{
-  try{const value=entity.getDynamicProperty(key);return typeof value==="string"?value:undefined}catch(error){reportCaughtError("systems/stormAI","const value=entity.getDynamicProperty(key);return typeof value===\"string\"?value:undefined at source line 64",error);return undefined}
+  try{const value=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(key));return typeof value==="string"?value:undefined}catch(error){reportCaughtError("systems/stormAI","const value=entity.getDynamicProperty(key);return typeof value===\"string\"?value:undefined at source line 64",error);return undefined}
 };
 const hasFamily=(entity:Entity,family:string):boolean=>{try{return !!entity.getComponent("minecraft:type_family")?.hasTypeFamily(family)}catch(error){reportCaughtError("systems/stormAI","return !!entity.getComponent(\"minecraft:type_family\")?.hasTypeFamily(family) at source line 66",error);return false}};
 const entityHasSheared=(entity:Entity|undefined|null):boolean=>{
@@ -188,7 +190,7 @@ class StormAIController{
     this.dormantStorms.add(storm.id);
     this.sessionData.delete(storm.id);
     this.lastStuckCheckTick.delete(storm.id);
-    try{storm.setDynamicProperty("rage_lite_active",false)}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"rage_lite_active\",false) at source line 187",error);}
+    try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("rage_lite_active",false))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"rage_lite_active\",false) at source line 187",error);}
     for(const effect of ["speed","strength","resistance","regeneration"]){try{storm.removeEffect(effect)}catch(error){reportCaughtError("systems/stormAI","storm.removeEffect(effect) at source line 188",error);}}
   };
 
@@ -200,7 +202,7 @@ class StormAIController{
       const reward=this.calculateReward(storm);
       this.updateQTable(storm,lastState,lastAction,reward,currentState,nextAction);
     }
-    try{storm.setDynamicProperty("q_last_state",currentState);storm.setDynamicProperty("q_last_action",nextAction)}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"q_last_state\",currentState);storm.setDynamicProperty(\"q_last_action\",nextAction) at source line 199",error);}
+    try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("q_last_state",currentState));(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("q_last_action",nextAction))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"q_last_state\",currentState);storm.setDynamicProperty(\"q_last_action\",nextAction) at source line 199",error);}
     this.resetSessionData(storm);
   };
 
@@ -230,7 +232,7 @@ class StormAIController{
       const to={x:nearest.location.x,y:nearest.location.y+1,z:nearest.location.z};
       const delta=this.sub(to,from),distance=Math.sqrt(delta.x*delta.x+delta.y*delta.y+delta.z*delta.z);
       if(distance>1){
-        try{if(storm.dimension.getBlockFromRay(from,this.norm(delta),{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false}))losState="BLOCKED"}catch(error){reportCaughtError("systems/stormAI","if(storm.dimension.getBlockFromRay(from,this.norm(delta),{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false}))losSt at source line 229",error);}
+        try{if((countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(from,this.norm(delta),{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false})))losState="BLOCKED"}catch(error){reportCaughtError("systems/stormAI","if(storm.dimension.getBlockFromRay(from,this.norm(delta),{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false}))losSt at source line 229",error);}
       }
     }
     return `${hpState}_${distanceState}_${combatState}_${verticalState}_${crowdState}_${losState}_${hungerState}`;
@@ -247,19 +249,19 @@ class StormAIController{
       roll-=exps[i]/sum;
       if(roll<=0){chosen=this.ACTIONS[i];break}
     }
-    try{storm.setDynamicProperty("q_temp",Math.max(config.minTemp,temp*config.cooling))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"q_temp\",Math.max(config.minTemp,temp*config.cooling)) at source line 246",error);}
+    try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("q_temp",Math.max(config.minTemp,temp*config.cooling)))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"q_temp\",Math.max(config.minTemp,temp*config.cooling)) at source line 246",error);}
     return chosen;
   };
 
   getQValue=(storm:Entity,state:string,action:StormAction):number=>{
-    const value=storm.getDynamicProperty(`qtable_${state}_${action}`);
+    const value=(countRuntimeOperation("dynamicReads"),storm.getDynamicProperty(`qtable_${state}_${action}`));
     return typeof value==="number"?value:action===this.ACTION_AGGRESSIVE?10:0;
   };
 
   updateQTable=(storm:Entity,state:string,action:StormAction,reward:number,nextState:string,nextAction:StormAction):void=>{
     const config=this._cfg??this._refreshCfg(),current=this.getQValue(storm,state,action),next=this.getQValue(storm,nextState,nextAction);
     const value=current+config.learningRate*(reward+config.discount*next-current);
-    try{storm.setDynamicProperty(`qtable_${state}_${action}`,value)}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(`qtable_${state}_${action}`,value) at source line 258",error);}
+    try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty(`qtable_${state}_${action}`,value))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(`qtable_${state}_${action}`,value) at source line 258",error);}
   };
 
   calculateReward=(storm:Entity):number=>{
@@ -281,7 +283,7 @@ class StormAIController{
       reward+=rewardConfig.boredomPenalty;
       frustration=Math.min(rewardConfig.frustrationCap,(ticksSinceHit-rewardConfig.boredomTick)/Math.max(1,rewardConfig.frustrationRate));
     }
-    try{storm.setDynamicProperty("storm_frustration",frustration)}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"storm_frustration\",frustration) at source line 280",error);}
+    try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("storm_frustration",frustration))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"storm_frustration\",frustration) at source line 280",error);}
 
     const nearest=this._cachedNearestPlayer??this.getNearestPlayer(storm),currentDistance=nearest?this.distSq(storm.location,nearest.location):99999;
     const improvement=data.startDistSq-currentDistance;
@@ -302,7 +304,7 @@ class StormAIController{
     let hpValue=100;
     try{hpValue=storm.getComponent("minecraft:health")?.currentValue??100}catch(error){reportCaughtError("systems/stormAI","hpValue=storm.getComponent(\"minecraft:health\")?.currentValue??100 at source line 299",error);}
     this.sessionData.set(storm.id,{startHP:hpValue,startDistSq:distance});
-    try{storm.setDynamicProperty("temp_damage_dealt",0)}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"temp_damage_dealt\",0) at source line 301",error);}
+    try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("temp_damage_dealt",0))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"temp_damage_dealt\",0) at source line 301",error);}
   };
 
   applyCurrentAction=(storm:Entity):void=>{
@@ -310,7 +312,7 @@ class StormAIController{
     const action=dynNumber(storm,"q_last_action",this.ACTION_AGGRESSIVE) as StormAction;
     const nearest=this._cachedNearestPlayer??this.getNearestPlayer(storm),distance=Math.sqrt(nearest?this.distSq(storm.location,nearest.location):99999);
     this.alertness=0;this.currentRotationBias=0;
-    try{storm.setDynamicProperty("rage_lite_active",action===this.ACTION_RAGE_LITE)}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"rage_lite_active\",action===this.ACTION_RAGE_LITE) at source line 309",error);}
+    try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("rage_lite_active",action===this.ACTION_RAGE_LITE))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"rage_lite_active\",action===this.ACTION_RAGE_LITE) at source line 309",error);}
 
     try{
       if(action===this.ACTION_AGGRESSIVE){
@@ -344,7 +346,7 @@ class StormAIController{
     const delta=this.sub(end,start),distance=Math.sqrt(delta.x*delta.x+delta.y*delta.y+delta.z*delta.z);
     if(distance<=1)return;
     try{
-      const hit=storm.dimension.getBlockFromRay(start,this.norm(delta),{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false});
+      const hit=(countRuntimeOperation("raycasts"),storm.dimension.getBlockFromRay(start,this.norm(delta),{maxDistance:distance,includeLiquidBlocks:false,includePassableBlocks:false}));
       if(!hit?.block?.location)return;
       const block=hit.block.location,hitDistance=Math.sqrt(this.distSq(start,block));
       if(hitDistance<distance-2.5&&this.canExplode(storm))storm.dimension.createExplosion(block,5,{breaksBlocks:true,source:storm});
@@ -360,7 +362,7 @@ class StormAIController{
 
   runSkullLogic=(storm:Entity,homingStrength:number,searchRadius:number):void=>{
     let skulls:Entity[]=[];
-    try{skulls=storm.dimension.getEntities({type:"minecraft:wither_skull",location:storm.location,maxDistance:searchRadius})}catch(error){reportCaughtError("systems/stormAI","skulls=storm.dimension.getEntities({type:\"minecraft:wither_skull\",location:storm.location,maxDistance:searchRadius}) at source line 359",error);return}
+    try{skulls=(countRuntimeOperation("entityQueries"),storm.dimension.getEntities({type:"minecraft:wither_skull",location:storm.location,maxDistance:searchRadius}))}catch(error){reportCaughtError("systems/stormAI","skulls=storm.dimension.getEntities({type:\"minecraft:wither_skull\",location:storm.location,maxDistance:searchRadius}) at source line 359",error);return}
     if(!skulls.length)return;
     const players=(cache.players??[]).filter(player=>player?.isValid&&player.dimension.id===storm.dimension.id&&!isSpectator(player));
     if(!players.length)return;
@@ -390,7 +392,7 @@ class StormAIController{
     this.storeStuckPosition(storm);
   };
 
-  private storeStuckPosition=(storm:Entity):void=>{try{storm.setDynamicProperty("last_stuck_x",storm.location.x);storm.setDynamicProperty("last_stuck_z",storm.location.z)}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"last_stuck_x\",storm.location.x);storm.setDynamicProperty(\"last_stuck_z\",storm.location.z) at source line 389",error);}};
+  private storeStuckPosition=(storm:Entity):void=>{try{(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("last_stuck_x",storm.location.x));(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("last_stuck_z",storm.location.z))}catch(error){reportCaughtError("systems/stormAI","storm.setDynamicProperty(\"last_stuck_x\",storm.location.x);storm.setDynamicProperty(\"last_stuck_z\",storm.location.z) at source line 389",error);}};
 
   unstick=(storm:Entity):void=>{
     const radius=(this._cfg??this._refreshCfg()).unstickExplosionRadius;
@@ -427,7 +429,7 @@ export const StormAI=new StormAIController();
 // -----------------------------------------------------------------------------
 // GLOBAL COMBAT SENSORS
 // -----------------------------------------------------------------------------
-world.afterEvents.entityHurt.subscribe(event=>{
+world.afterEvents.entityHurt.subscribe(profileCallback("systems/stormAI/event:EntityHurtAfterEventSignal",event=>{
   try{
     const hurt=event.hurtEntity;
     if(!hurt?.isValid)return;
@@ -438,22 +440,22 @@ world.afterEvents.entityHurt.subscribe(event=>{
       storm=commandedHeadOwner(hurt)??stormHeadOwner(hurt)??nearestMainStorm(hurt);
       if(!storm||StormAI.isPlayDead(storm))return;
       const frustration=Math.min(50,dynNumber(storm,"storm_frustration",0)+5);
-      storm.setDynamicProperty("storm_frustration",frustration);
+      (countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("storm_frustration",frustration));
       const state=dynString(storm,"q_last_state"),action=dynNumber(storm,"q_last_action",-1);
       if(state!==undefined&&action>=0){
         const key=`qtable_${state}_${action}`;
-        storm.setDynamicProperty(key,dynNumber(storm,key,0)-5);
+        (countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty(key,dynNumber(storm,key,0)-5));
       }
-      storm.setDynamicProperty("last_hit_tick",system.currentTick);
+      (countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("last_hit_tick",system.currentTick));
       return;
     }
 
     if(hurt.typeId==="decayed:wither_storm"||isActiveStormBody(hurt)||(isCatalystState(hurt)&&entityHasSheared(hurt)))storm=hurt;
-    if(storm)storm.setDynamicProperty("last_hit_tick",system.currentTick);
+    if(storm)(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("last_hit_tick",system.currentTick));
   }catch(error){reportCaughtError("systems/stormAI","const hurt=event.hurtEntity; if(!hurt?.isValid)return; const isHead=hurt.typeId===\"decayed:storm_head\"||(hurt.typeId===\"minecraft:ender_drag at source line 449",error);}
-});
+}));
 
-world.afterEvents.entityHitEntity.subscribe(event=>{
+world.afterEvents.entityHitEntity.subscribe(profileCallback("systems/stormAI/event:EntityHitEntityAfterEventSignal",event=>{
   try{
     let attacker=event.damagingEntity;
     const victim=event.hitEntity;
@@ -461,9 +463,9 @@ world.afterEvents.entityHitEntity.subscribe(event=>{
     try{const projectile=attacker.getComponent("minecraft:projectile");if(projectile?.owner)attacker=projectile.owner}catch(error){reportCaughtError("systems/stormAI","const projectile=attacker.getComponent(\"minecraft:projectile\");if(projectile?.owner)attacker=projectile.owner at source line 457",error);}
     if(!attacker?.isValid||StormAI.isPlayDead(attacker))return;
     const isStorm=attacker.typeId==="decayed:wither_storm"||isActiveStormBody(attacker)||(isCatalystState(attacker)&&entityHasSheared(attacker));
-    if(isStorm)attacker.setDynamicProperty("temp_damage_dealt",dynNumber(attacker,"temp_damage_dealt",0)+1);
+    if(isStorm)(countRuntimeOperation("dynamicWrites"),attacker.setDynamicProperty("temp_damage_dealt",dynNumber(attacker,"temp_damage_dealt",0)+1));
   }catch(error){reportCaughtError("systems/stormAI","let attacker=event.damagingEntity; const victim=event.hitEntity; if(!attacker?.isValid||victim?.typeId!==\"minecraft:player\")return; try{cons at source line 461",error);}
-});
+}));
 
 // -----------------------------------------------------------------------------
 // COMMANDED WITHER AURA
@@ -477,7 +479,7 @@ scheduleInterval("systems/stormAI","gameplay",()=>{
     let radius=config.aura.baseRadius;
     try{const mark=wither.getComponent("minecraft:mark_variant")?.value??0;if(mark>config.aura.markStart)radius*=1+(mark-config.aura.markStart)*config.aura.markScale}catch(error){reportCaughtError("systems/stormAI","const mark=wither.getComponent(\"minecraft:mark_variant\")?.value??0;if(mark>config.aura.markStart)radius*=1+(mark-config.aura.markStart)*conf at source line 474",error);}
     let entities:Entity[]=[];
-    try{entities=wither.dimension.getEntities({location:wither.location,maxDistance:radius})}catch(error){reportCaughtError("systems/stormAI","entities=wither.dimension.getEntities({location:wither.location,maxDistance:radius}) at source line 476",error);}
+    try{entities=(countRuntimeOperation("entityQueries"),wither.dimension.getEntities({location:wither.location,maxDistance:radius}))}catch(error){reportCaughtError("systems/stormAI","entities=wither.dimension.getEntities({location:wither.location,maxDistance:radius}) at source line 476",error);}
     for(const entity of entities){
       if(!entity?.isValid||entity.id===wither.id||entity.typeId==="decayed:cluster"||(config.aura.excludeFamily&&hasFamily(entity,config.aura.excludeFamily)))continue;
       try{entity.addEffect("wither",config.aura.duration,{amplifier:config.aura.amplifier,showParticles:false})}catch(error){reportCaughtError("systems/stormAI","entity.addEffect(\"wither\",config.aura.duration,{amplifier:config.aura.amplifier,showParticles:false}) at source line 479",error);}
@@ -495,6 +497,6 @@ const beginSideGlide=(wither:Entity,side:"lefty"|"righty"):void=>{
   try{wither.runCommand(`playanimation @s ${animation}`);wither.dimension.playSound("block.cluster_consume",wither.location,{volume:1,pitch:0.9})}catch(error){reportCaughtError("systems/stormAI","start Catalyst side glide",error)}
   deferTimeout("systems/stormAI","gameplay",()=>{if(wither.isValid)wither.removeTag(side)},26);
 };
-system.afterEvents.scriptEventReceive.subscribe(event=>{
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormAI/event:ScriptEventCommandMessageAfterEventSignal",event=>{
   if((event.id==="decayed:lefty"||event.id==="decayed:righty")&&event.sourceEntity?.isValid)beginSideGlide(event.sourceEntity,event.id==="decayed:lefty"?"lefty":"righty");
-});
+}));

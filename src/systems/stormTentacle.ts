@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { registerStormTentacleReservation,stormTentacleClaimed,stormTentacleVictims,stormTentacleMobClaims } from "./stormTentacleReservations.js";
 import { routeGiantTentacleForce,routeGiantTentacleControl } from "./stormTentacleForce.js";
 import { runStormGiantTentacles } from "./stormGiantTentacle.js";
@@ -53,7 +55,7 @@ const gripIndex=(state:State)=>{const rig=STORM_TENTACLE_RIGS[state.owner-1];ret
 const detectionRadius=(state:State)=>STORM_A1.detectionRadius*state.scale;
 const targetPools=new Map<string,{tick:number;entities:Entity[];players:Player[]}>();
 const contactEscapes=new Map<string,number>();
-const byId=(id?:string)=>{if(!id)return;const player=cache.players?.find(p=>p.id===id&&p.isValid);if(player)return player;try{return world.getEntity(id)??world.getAllPlayers().find(p=>p.id===id);}catch{return undefined;}};
+const byId=(id?:string)=>{if(!id)return;const player=cache.players?.find(p=>p.id===id&&p.isValid);if(player)return player;try{return world.getEntity(id)??(countRuntimeOperation("entityQueries"),world.getAllPlayers()).find(p=>p.id===id);}catch{return undefined;}};
 const scaleOf=(entity:Entity)=>entity.getComponent("minecraft:scale")?.value??1;
 const loaded=(entity:Entity,p:Vector3)=>p.y>=entity.dimension.heightRange.min&&p.y<entity.dimension.heightRange.max&&entity.dimension.isChunkLoaded(p);
 const validity=(target:Entity|undefined,storm:Entity):StormA1Failure|undefined=>{
@@ -114,7 +116,7 @@ const release=(state:State,reason:string)=>{
  if(state.storm.isValid)try{write(state,state.command);syncAction(state);}catch(error){reportCaughtError("systems/stormTentacle","clear A1 properties",error,{cooldownTicks:100});}
 };
 const forget=(state:State,reason:string)=>{removeHitbox(state);release(state,reason);if(state.storm.isValid)setTentacleActions(state.storm,{[state.channel]:"auto"});manageTentacle(state.storm,state.channel,false);states.delete(state.key);registerStormTentacleReservation(state.key);};
-export const setStormA1Enabled=(enabled:boolean)=>{STORM_A1.enabled=enabled;if(!enabled)targetPools.clear();if(!enabled)for(const state of [...states.values()])forget(state,"disabled");else for(const storm of cache.mainStormDragons)if(storm.isValid&&(storm.getComponent("minecraft:variant")?.value??0)<=6&&STORM_POSE_PROPERTIES.every(p=>typeof storm.getProperty(p)==="number")){for(const property of STORM_POSE_PROPERTIES)if(storm.getProperty(property)!==0)storm.setProperty(property,0);setTentacleFrameBanks(storm,[0,0,0,0,0]);}flushFrames();};
+export const setStormA1Enabled=(enabled:boolean)=>{STORM_A1.enabled=enabled;if(!enabled)targetPools.clear();if(!enabled)for(const state of [...states.values()])forget(state,"disabled");else for(const storm of cache.mainStormDragons)if(storm.isValid&&(storm.getComponent("minecraft:variant")?.value??0)<=6&&STORM_POSE_PROPERTIES.every(p=>typeof storm.getProperty(p)==="number")){for(const property of STORM_POSE_PROPERTIES)if(storm.getProperty(property)!==0)(countRuntimeOperation("propertyWrites"),storm.setProperty(property,0));setTentacleFrameBanks(storm,[0,0,0,0,0]);}flushFrames();};
 export const releaseStormA1=(id:string,owner=1)=>{const state=states.get(`${id}/${owner}`);if(!state)return false;release(state,"manual");return true;};
 export const readStormA1=(id:string,owner=1)=>{const s=states.get(`${id}/${owner}`);return s?{profile:{active:system.currentTick<(s.profileUntil??0),remaining:Math.max(0,(s.profileUntil??0)-system.currentTick),thresholdMs:s.profileThreshold??50,peakMs:s.profilePeak??0},detectionResult:s.detectionResult??"awaiting scan",acquisitionReason:s.acquisitionReason??null,lossReason:s.lossReason??null,failedReachCount:s.failedReaches??0,reacquisitionCount:s.reacquisitions??0,targetDropCount:s.targetDrops??0,successfulGrabs:s.successfulGrabs??0,validTargetNearbyButIdle:s.mode==="idle"&&(targetPools.get(s.storm.id)?.players.some(p=>validTarget(p,s.storm)&&!claimed(p,s)&&tentacleDistance(targetPoint(p),(s.chain??s.passiveChain??fk(s)).root)<=detectionRadius(s))??false),attackSelectionReason:s.selectionReason??"none",terrainEligible:!!s.attackSurface&&s.attackSurface.distance<=STORM_TENTACLE_COMBAT.terrainDistance,terrainDistance:s.attackSurface?.distance??null,animationState:s.mode,idleAnimationWeight:s.mode==="holding"?0:1-(s.idleSuppression??0),grabEligible:!s.victim&&!stormA1CombatDisabled(s.storm,s.owner),poseDiscontinuity:s.poseDiscontinuity??0,executionMs:(s.executionMs??0)+(s.anchorExecutionMs??0),penetrationDepth:s.combat?.penetration??0,attackCancellation:s.combat?.failure??null,attack:s.combat??null,attackCooldown:Math.max(0,(s.nextAttack??0)-system.currentTick),actualProceduralReach:effectiveReach(s),targetExclusionReason:stormInternalTargetReason(targetFor(s),s.storm)??s.lastTargetExclusion??s.failure??null,staleTargetReleased:s.staleTargetReleased??false,terrainActivationReason:s.terrainReason??"none",terrainContact:s.terrainContact??null,bodyClearance:stormBodyClearance(s.chain??s.passiveChain??fk(s)),requestedBodyClearance:s.bodyClearance??null,owner:s.owner,mode:s.mode,age:system.currentTick-s.entered,target:s.target,victim:s.victim,command:{...s.command},motion:{...s.motion},anchor:s.anchor,reason:s.reason,hits:s.hits,escapeEffort:s.escapeEffort,localHealth:s.localHealth,hitboxHealth:s.localHealth,extensionFactor:s.stretchMotion,playbackEffects:{stretch:s.stretchMotion,distalScale:s.distalMotion,time:((system.currentTick-1)%7200+7200)%7200/20,sleep:s.blendProgress>0&&s.sleepAmount>0,influence:stormBlendWeight(s.blendProgress),sleepAmount:s.sleepAmount,idleSuppression:s.idleSuppression??0,idleTime:s.mode==="holding"?s.holdIdleTime:((system.currentTick-1)%7200+7200)%7200/20,idleFrom:s.holdIdleTime,idleBlend:s.mode==="holding"?0:s.idleResumeAt===undefined?1:clamp((system.currentTick-s.idleResumeAt)/STORM_A1_BLEND_TICKS,0,1)},feedbackAge:Math.max(0,system.currentTick-s.feedbackAt-1),severed:stormA1Condition(s.storm,Date.now(),s.owner).severed,regrowthRemaining:stormA1Condition(s.storm,Date.now(),s.owner).remaining,regrowing:stormA1Condition(s.storm,Date.now(),s.owner).regrowing,lastSolverResult:s.lastSolverResult??null,blendProgress:s.blendProgress,blendDirection:s.blendGoal>s.blendProgress?"in":s.blendGoal<s.blendProgress?"out":"stable",blendRemaining:Math.ceil(Math.abs(s.blendGoal-s.blendProgress)*STORM_VISUAL_BLEND_TICKS),proceduralInfluence:stormBlendWeight(s.blendProgress),idleInfluence:1-stormBlendWeight(s.blendProgress),proceduralActive:s.blendProgress>0||s.mode==="attack"||s.mode==="holding",ikActive:s.lastIKTick===system.currentTick,proceduralUpdates:s.stats.updates,skippedUpdates:s.stats.skipped,unnecessaryUpdates:0,idleDetectionChecks:s.stats.idle,reusedPlans:s.stats.plans,captureResult:s.capture??null,lastAttachmentFailure:s.failure==="attachment_failed"?s.reason:null,rays:s.terrain.raycasts,blocked:s.terrain.blocked,tip:(s.chain??s.passiveChain)?.tip,root:(s.chain??s.passiveChain)?.root,grip:(s.chain??s.passiveChain)?.grip,phaseMix:s.phaseMix,probes:s.terrain.probes,breach:s.breach,failure:s.failure,hitbox:s.hitbox?.id,hitboxCenter:s.hitbox?.isValid?s.hitbox.getAABB().center:undefined,visual:s.visual,history:s.history,timeline:s.timeline}:undefined;};
 const effectiveReach=(state:State)=>{const cached=state.reachCache;if(cached?.variant===state.variant&&cached.phase===state.phase&&cached.scale===state.scale)return cached.value;const chain=stormA1Articulation(state.storm.location,state.storm.getRotation(),STORM_POSE_REST,state.variant,state.phase,state.scale,undefined,state.phaseMix,undefined,{stretch:1.2,distalScale:1,time:0,sleep:false},state.owner),value=Math.min(STORM_A1.reach*1.2*state.scale,chain.points.slice(1).reduce((sum,p,i)=>sum+tentacleDistance(p,chain.points[i]),0));state.reachCache={variant:state.variant,phase:state.phase,scale:state.scale,value};return value;};
@@ -145,7 +147,7 @@ const flushFrames=()=>{
  const active=Array.from({length:5},(_,i)=>states.get(`${storm.id}/${i+1}`)).some(s=>s?.entered===system.currentTick)||Array.from({length:5},(_,index)=>index+1).some(owner=>(()=>{const s=states.get(`${storm.id}/${owner}`);return !!s&&(s.blendProgress>0||s.blendGoal>0||s.mode==="holding"||s.mode==="attack");})()||stormA1CombatDisabled(storm,owner));
  if(!active&&STORM_A1.enabled)continue;
  const frame=active?encodeStormFrame(Array.from({length:5},(_,index)=>{const state=states.get(`${storm.id}/${index+1}`),condition=stormA1Condition(storm,Date.now(),index+1);return{pose:state?.command??STORM_POSE_REST,stretch:state?.stretch??1,distalScale:condition.distalScale,disabled:condition.disabled};}),system.currentTick-1):Array(8).fill(0);
- for(let i=0;i<3;i++)if(storm.getProperty(STORM_POSE_PROPERTIES[i])!==frame[i]){storm.setProperty(STORM_POSE_PROPERTIES[i],frame[i]);STORM_A1_METRICS.writes++;}setTentacleFrameBanks(storm,frame.slice(3));
+ for(let i=0;i<3;i++)if(storm.getProperty(STORM_POSE_PROPERTIES[i])!==frame[i]){(countRuntimeOperation("propertyWrites"),storm.setProperty(STORM_POSE_PROPERTIES[i],frame[i]));STORM_A1_METRICS.writes++;}setTentacleFrameBanks(storm,frame.slice(3));
  }
 };
 const advanceMotion=(state:State)=>{
@@ -168,7 +170,7 @@ const motionBlocked=(state:State,from:Vector3,to:Vector3,kind:string,distal:bool
  if(!blocked(state,from,to,kind))return false;const attack=state.combat,probe=state.terrain.probes[state.terrain.probes.length-1];
  if(probe?.kind!==kind||!distal||!offensive(state)||attack?.kind!=="stab"||!attack.block||attack.stage!=="extending"||!probe?.hit||!probe.block||probe.unknown)return true;
  const depth=(attack.point.x-probe.hit.x)*attack.normal.x+(attack.point.y-probe.hit.y)*attack.normal.y+(attack.point.z-probe.hit.z)*attack.normal.z;
- return depth<-.1||depth>STORM_TENTACLE_COMBAT.penetrationDepth||tentacleDistance(probe.hit,attack.point)>STORM_TENTACLE_COMBAT.penetrationDepth+.5||!safeStormAttackBlock(state.storm.dimension.getBlock(probe.block));
+ return depth<-.1||depth>STORM_TENTACLE_COMBAT.penetrationDepth||tentacleDistance(probe.hit,attack.point)>STORM_TENTACLE_COMBAT.penetrationDepth+.5||!safeStormAttackBlock((countRuntimeOperation("blockQueries"),state.storm.dimension.getBlock(probe.block)));
 };
 const clearPose=(state:State,pose:StormTentaclePose)=>{
  const chain=fk(state,pose),old=state.chain??fk(state);state.bodyBlocked=false;state.bodyClearance=stormBodyClearance(chain);
@@ -206,7 +208,7 @@ const tryBreach=(state:State)=>{
  if(STORM_A1.grabOnly||system.currentTick<state.nextBreach||!state.blockedSince||system.currentTick-state.blockedSince<20||state.terrain.probes.some(p=>p.unknown))return;
  state.nextBreach=system.currentTick+40;const hit=state.terrain.probes.find(p=>p.hit&&p.block);if(!hit?.hit||!hit.block)return;
  const normal=stormSurfaceNormal(hit.face);if(STORM_TENTACLE_COMBAT.enabled){if(normal)startOffense(state,"stab",hit.hit,normal,hit.block);return;}
- if(!loaded(state.storm,hit.block)||!canStormDestroy(state.storm.dimension.getBlock(hit.block))){state.reason="protected or unavailable obstruction";return;}
+ if(!loaded(state.storm,hit.block)||!canStormDestroy((countRuntimeOperation("blockQueries"),state.storm.dimension.getBlock(hit.block)))){state.reason="protected or unavailable obstruction";return;}
  if(closestTentacleDistalContact((state.chain??fk(state)).points,hit.hit,STORM_TENTACLE_COMBAT.smackSegmentStart).distance>STORM_TENTACLE_COMBAT.terrainDistance)return;
  let best:Breach|undefined,error=Infinity;
  const sample=state.breachStep++%2;
@@ -239,7 +241,7 @@ const idleTerrain=(state:State)=>{
   prior.last=now;state.terrainReason="sustained swept tip contact";state.blockedSince=prior.since;tryBreach(state);
  }else{state.terrainContact=undefined;state.terrainReason=state.terrain.probes.some(p=>p.unknown)?"unknown terrain":"no swept tip contact";}
 };
-const targetPool=(state:State,chain:ReturnType<typeof stormA1Articulation>)=>{ let pool=targetPools.get(state.storm.id);if(!pool||system.currentTick-pool.tick>=10){const maxDistance=detectionRadius(state)+tentacleDistance(chain.root,state.storm.location)+40*state.scale;pool={tick:system.currentTick,players:world.getAllPlayers().filter(player=>player.isValid&&player.dimension.id===state.storm.dimension.id&&tentacleDistance(player.location,state.storm.location)<=maxDistance).slice(0,STORM_A1.targetLimit),entities:state.storm.dimension.getEntities({location:state.storm.location,maxDistance,closest:STORM_A1.targetLimit,excludeFamilies:[...STORM_INTERNAL_FAMILIES],excludeTypes:[...STORM_INTERNAL_TYPES]})};targetPools.set(state.storm.id,pool);}return pool;};
+const targetPool=(state:State,chain:ReturnType<typeof stormA1Articulation>)=>{ let pool=targetPools.get(state.storm.id);if(!pool||system.currentTick-pool.tick>=10){const maxDistance=detectionRadius(state)+tentacleDistance(chain.root,state.storm.location)+40*state.scale;pool={tick:system.currentTick,players:(countRuntimeOperation("entityQueries"),world.getAllPlayers()).filter(player=>player.isValid&&player.dimension.id===state.storm.dimension.id&&tentacleDistance(player.location,state.storm.location)<=maxDistance).slice(0,STORM_A1.targetLimit),entities:(countRuntimeOperation("entityQueries"),state.storm.dimension.getEntities({location:state.storm.location,maxDistance,closest:STORM_A1.targetLimit,excludeFamilies:[...STORM_INTERNAL_FAMILIES],excludeTypes:[...STORM_INTERNAL_TYPES]}))};targetPools.set(state.storm.id,pool);}return pool;};
 const acquire=(state:State)=>{
  if(state.target||state.victim)return;
  if(stormA1CombatDisabled(state.storm,state.owner))return;
@@ -279,7 +281,7 @@ export const runStormA1Anchors=()=>{
   if(state.variant!==variant||state.phase!==phase||state.scale!==scale){state.variant=variant;state.phase=phase;state.scale=scale;state.chain=undefined;state.previous=undefined;state.lastSolve=undefined;state.reason="eligible geometry profile updated";if(["smacking","slamming","stabbing"].includes(state.mode))release(state,"attack geometry profile changed");if(state.mode==="attack"){clearTentaclePoseContact(state.storm,state.channel);state.breach=undefined;write(state,state.command);setTentacleActions(state.storm,{[state.channel]:"grab"});transition(state,"recovery");state.activeAt=system.currentTick;syncAction(state);}}
   const condition=state.poseCondition;
   if(condition.disabled){if(state.target||state.victim||state.mode!=="panic"){release(state,"A1 severed");transition(state,"panic");}state.localHealth=0;advanceMotion(state);if(condition.regrowing||state.blendProgress>0||system.currentTick-state.passiveTick>=10){state.chain=fk(state);state.passiveTick=system.currentTick;syncHitbox(state);}syncAction(state);continue;}
-  if(condition.until){state.storm.setDynamicProperty(`decayed:a${state.owner}_sever_until`,undefined);state.poseCondition=undefined;state.localHealth=STORM_A1_MAX_HEALTH;state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth);state.stretch=1;transition(state,"recovery");state.reason="regrowth complete";}
+  if(condition.until){(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_sever_until`,undefined));state.poseCondition=undefined;state.localHealth=STORM_A1_MAX_HEALTH;(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth));state.stretch=1;transition(state,"recovery");state.reason="regrowth complete";}
   if(!isTentacleManaged(state.storm,state.channel)||isTentacleDebugActive(state.storm)){forget(state,"ownership changed");continue;}
   const expected=state.visual;
   if(getTentacleActionValues(state.storm)[state.owner-1]!==expected&&!(state.mode==="attack"&&system.currentTick-state.entered>=stormTentacleAttackTicks(state.owner))){release(state,"action changed");continue;}
@@ -289,7 +291,7 @@ export const runStormA1Anchors=()=>{
   if(passive){state.chain=undefined;state.passiveChain=fk(state,STORM_POSE_REST);state.passiveTick=system.currentTick;}syncHitbox(state);
   if(state.mode==="attack")sampleBreach(state);
   if(state.mode==="holding")anchor(state);
-  if(system.currentTick>=state.nextRegen&&state.localHealth<STORM_A1_MAX_HEALTH){state.localHealth=Math.min(STORM_A1_MAX_HEALTH,state.localHealth+1);state.nextRegen=system.currentTick+TENTACLE_DEFENSE.REGEN_INTERVAL;state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth);record(state,"regeneration",String(state.localHealth));}
+  if(system.currentTick>=state.nextRegen&&state.localHealth<STORM_A1_MAX_HEALTH){state.localHealth=Math.min(STORM_A1_MAX_HEALTH,state.localHealth+1);state.nextRegen=system.currentTick+TENTACLE_DEFENSE.REGEN_INTERVAL;(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth));record(state,"regeneration",String(state.localHealth));}
   if(state.mode==="hurt"&&system.currentTick-state.entered>=TENTACLE_DEFENSE.HURT_TICKS)transition(state,"recovery");
   syncAction(state);
  }catch(error){forget(state,"runtime error");reportCaughtError("systems/stormTentacle","anchor A1",error,{cooldownTicks:100});}finally{state.anchorExecutionMs=Date.now()-ownerStarted;}}
@@ -309,16 +311,16 @@ const captureContact=(state:State,target:Entity,chain:ReturnType<typeof stormA1A
 const scanContact=(state:State)=>{
  if(state.victim)return false;const chain=state.chain??state.passiveChain??fk(state);
  const target=targetFor(state);if(target&&captureContact(state,target,chain))return true;
- for(const player of world.getAllPlayers().slice(0,STORM_A1.targetLimit))if(player.id!==target?.id&&captureContact(state,player,chain))return true;
+ for(const player of (countRuntimeOperation("entityQueries"),world.getAllPlayers()).slice(0,STORM_A1.targetLimit))if(player.id!==target?.id&&captureContact(state,player,chain))return true;
  if(!offensive(state)){for(const candidate of (target?targetPools.get(state.storm.id)?.entities??[]:targetPool(state,chain).entities))if(candidate.id!==target?.id&&captureContact(state,candidate,chain))return true;return false;}
- const candidates=state.storm.dimension.getEntities({location:chain.grip,maxDistance:STORM_A1.breakDistance*state.scale+4,closest:STORM_A1.targetLimit,excludeFamilies:[...STORM_INTERNAL_FAMILIES],excludeTypes:[...STORM_INTERNAL_TYPES]});
+ const candidates=(countRuntimeOperation("entityQueries"),state.storm.dimension.getEntities({location:chain.grip,maxDistance:STORM_A1.breakDistance*state.scale+4,closest:STORM_A1.targetLimit,excludeFamilies:[...STORM_INTERNAL_FAMILIES],excludeTypes:[...STORM_INTERNAL_TYPES]}));
  for(const candidate of candidates)if(candidate.id!==target?.id&&captureContact(state,candidate,chain))return true;return false;
 };
 const offsetAttackPoint=(point:Vector3,normal:Vector3,distance:number)=>({x:point.x+normal.x*distance,y:point.y+normal.y*distance,z:point.z+normal.z*distance});
 const attackSurface=(state:State,force=false,tipOnly=false)=>{
  const chain=state.chain??state.passiveChain??fk(state),now=system.currentTick;
  if(force||now>=(state.nextSurface??0)){const result=findStormAttackSurface(state.storm,chain.points);state.attackSurface=result.surface;state.stabSurface=result.stabSurface;state.nextSurface=now+STORM_TENTACLE_COMBAT.terrainQueryTicks;STORM_A1_METRICS.rays+=result.rays;}
- const surface=tipOnly?state.stabSurface:state.attackSurface;if(surface){surface.distance=closestTentacleDistalContact(chain.points,surface.point,STORM_TENTACLE_COMBAT.smackSegmentStart).distance;if(!loaded(state.storm,surface.block)||!safeStormAttackBlock(state.storm.dimension.getBlock(surface.block))){if(tipOnly)state.stabSurface=undefined;else state.attackSurface=undefined;}}
+ const surface=tipOnly?state.stabSurface:state.attackSurface;if(surface){surface.distance=closestTentacleDistalContact(chain.points,surface.point,STORM_TENTACLE_COMBAT.smackSegmentStart).distance;if(!loaded(state.storm,surface.block)||!safeStormAttackBlock((countRuntimeOperation("blockQueries"),state.storm.dimension.getBlock(surface.block)))){if(tipOnly)state.stabSurface=undefined;else state.attackSurface=undefined;}}
  return tipOnly?state.stabSurface:state.attackSurface;
 };
 const startOffense=(state:State,kind:StormAttack["kind"],point:Vector3,normal:Vector3,block?:Vector3,forced=false)=>{
@@ -328,7 +330,7 @@ const startOffense=(state:State,kind:StormAttack["kind"],point:Vector3,normal:Ve
  if(!surfaceOpportunity||surfaceOpportunity.distance>cfg.terrainDistance){state.reason="terrain beyond attack distance";return false;}
  if(offensive(state)||state.mode==="attack"||state.mode==="hurt"||state.mode==="panic"){state.reason="tentacle busy";return false;}
  if(!loaded(state.storm,point)||tentacleDistance(chain.root,point)>effectiveReach(state)+cfg.contactRadius*state.scale){state.reason="attack surface outside physical reach";return false;}
- const surface=block?state.storm.dimension.getBlock(block):undefined;if(block&&!safeStormAttackBlock(surface)){state.reason="protected or unavailable attack surface";return false;}
+ const surface=block?(countRuntimeOperation("blockQueries"),state.storm.dimension.getBlock(block)):undefined;if(block&&!safeStormAttackBlock(surface)){state.reason="protected or unavailable attack surface";return false;}
  begin(state);const aim=block?offsetAttackPoint(point,normal,.4):point;if(blocked(state,chain.grip,aim,"combat/approach")){state.reason="obstructed attack approach";return false;}
  const windupPoint=kind==="smack"?{x:point.x+normal.z*3*state.scale,y:point.y+state.scale,z:point.z-normal.x*3*state.scale}:offsetAttackPoint(point,normal,4*state.scale);
  const solve=(p:Vector3)=>{noteSolve(state);return solveStormA1(p,state.command,pose=>fk(state,quantize(state,pose),undefined,1,undefined,true),0,false,0,true,undefined,undefined,false,c=>bodyPenalty(state,c),kind==="smack"?cfg.smackSegmentStart:8,kind==="stab");};
@@ -353,7 +355,7 @@ const updateOffense=(state:State)=>{
  try{
   const tracked=attack.kind==="smack"||!attack.block?state.target:undefined,target=tracked?checkTarget(state):undefined;if(tracked&&!target)return;
   if(state.storm.dimension.id!==attack.dimension||!loaded(state.storm,attack.point)||tentacleDistance(state.storm.location,attack.origin)>4*state.scale||Math.hypot(shortestAngle(state.storm.getRotation().x,attack.rotation.x),shortestAngle(state.storm.getRotation().y,attack.rotation.y))>15){release(state,"attack frame moved or unloaded");return;}
-  if(attack.block){const block=state.storm.dimension.getBlock(attack.block);if(block?.typeId!==attack.blockType||!safeStormAttackBlock(block)){release(state,"attack surface changed or protected");return;}}
+  if(attack.block){const block=(countRuntimeOperation("blockQueries"),state.storm.dimension.getBlock(attack.block));if(block?.typeId!==attack.blockType||!safeStormAttackBlock(block)){release(state,"attack surface changed or protected");return;}}
    const chainNow=state.chain??fk(state),surface=attack.block?{distance:closestTentacleDistalContact(chainNow.points,attack.point,cfg.smackSegmentStart).distance}:attackSurface(state);if(!surface||surface.distance>cfg.terrainDistance+cfg.terrainHysteresis){release(state,"terrain left attack distance");return;}
    begin(state);const previousStage=attack.stage;attack.stage=age<cfg.prepareTicks?"preparing":"extending";
    const depth=attack.kind==="stab"&&attack.contactTick!==undefined?Math.min(cfg.penetrationDepth,(system.currentTick-attack.contactTick)/cfg.penetrationTicks*cfg.penetrationDepth):0;
@@ -371,14 +373,14 @@ const updateOffense=(state:State)=>{
    let point=sampleStormTerrainTrajectory(state.storm.id,state.storm.dimension,attack,state.previous,chain.points,cfg.contactRadius*state.scale,chain.body);
    if(attack.block){
     const contact=attack.kind==="stab"?{point:chain.tip,distance:tentacleDistance(chain.tip,attack.point)}:closestTentacleDistalContact(chain.points,attack.point,8);
-    if(attack.kind==="stab"&&attack.contactTick!==undefined){attack.penetration=Math.max(0,(attack.point.x-chain.tip.x)*attack.normal.x+(attack.point.y-chain.tip.y)*attack.normal.y+(attack.point.z-chain.tip.z)*attack.normal.z);if(attack.penetration>=Math.min(.5,cfg.penetrationDepth*.4)&&contact.distance<=cfg.penetrationDepth+cfg.contactRadius*state.scale&&loaded(state.storm,chain.tip)&&safeStormAttackBlock(state.storm.dimension.getBlock(chain.tip)))point=attack.point;}
+    if(attack.kind==="stab"&&attack.contactTick!==undefined){attack.penetration=Math.max(0,(attack.point.x-chain.tip.x)*attack.normal.x+(attack.point.y-chain.tip.y)*attack.normal.y+(attack.point.z-chain.tip.z)*attack.normal.z);if(attack.penetration>=Math.min(.5,cfg.penetrationDepth*.4)&&contact.distance<=cfg.penetrationDepth+cfg.contactRadius*state.scale&&loaded(state.storm,chain.tip)&&safeStormAttackBlock((countRuntimeOperation("blockQueries"),state.storm.dimension.getBlock(chain.tip))))point=attack.point;}
     else if(contact.distance<=cfg.contactRadius*state.scale){blocked(state,attack.kind==="stab"?offsetAttackPoint(attack.point,attack.normal,.4):contact.point,offsetAttackPoint(attack.point,attack.normal,-.15),"combat/impact");const hit=state.terrain.probes[state.terrain.probes.length-1];if(hit?.kind==="combat/impact"&&hit.hit&&hit.block&&tentacleDistance(hit.block,attack.block)<.01&&!hit.unknown){if(attack.kind==="stab")attack.contactTick=system.currentTick;else point=attack.point;}}
    }
    else if(target){const contact=offenseContact(state,chain.points,target,attack.kind==="smack"?cfg.smackSegmentStart:8);if(contact.distance<=cfg.contactRadius*state.scale&&!blocked(state,contact.point,targetPoint(target),"combat/entity-hit"))point=contact.point;}
    if(point){
     attack.point={...point};attack.impactValid=true;attack.stage="impact";
     const allowed=()=>state.combat===attack&&attack.stage!=="cancelled"&&!state.victim&&state.storm.isValid&&state.storm.dimension.id===attack.dimension&&stormA1Eligible(state.storm)&&!stormA1CombatDisabled(state.storm,state.owner);
-    if(attack.kind!=="stab"){const candidates=attack.kind==="smack"&&target?[target]:state.storm.dimension.getEntities({location:point,maxDistance:cfg.impactRadius*state.scale+2,closest:cfg.targetLimit,excludeTypes:[...STORM_INTERNAL_TYPES],excludeFamilies:[...STORM_INTERNAL_FAMILIES]});for(const entity of candidates)if(validTarget(entity,state.storm)&&!claimed(entity,state)&&!victims.has(entity.id)&&surfaceContact([point,point],entity,1).distance<=cfg.impactRadius*state.scale&&!blocked(state,point,targetPoint(entity),"combat/damage"))applyTentacleStrike(state.storm,entity,attack.kind==="smack"?TENTACLE_STRIKE.smackDamage:TENTACLE_STRIKE.slamDamage,state.scale);}
+    if(attack.kind!=="stab"){const candidates=attack.kind==="smack"&&target?[target]:(countRuntimeOperation("entityQueries"),state.storm.dimension.getEntities({location:point,maxDistance:cfg.impactRadius*state.scale+2,closest:cfg.targetLimit,excludeTypes:[...STORM_INTERNAL_TYPES],excludeFamilies:[...STORM_INTERNAL_FAMILIES]}));for(const entity of candidates)if(validTarget(entity,state.storm)&&!claimed(entity,state)&&!victims.has(entity.id)&&surfaceContact([point,point],entity,1).distance<=cfg.impactRadius*state.scale&&!blocked(state,point,targetPoint(entity),"combat/damage"))applyTentacleStrike(state.storm,entity,attack.kind==="smack"?TENTACLE_STRIKE.smackDamage:TENTACLE_STRIKE.slamDamage,state.scale);}
     if(!spawnStormAttackExplosions(state.storm,attack,allowed,()=>awardStormEvolutionPoints(state.storm,cfg.growthReward),entity=>victims.has(entity.id))){release(state,attack.failure??"impact spawning failed");return;}
     if(attack.kind==="stab")sampleStormTerrainTrajectory(state.storm.id,state.storm.dimension,attack,state.previous,chain.points,cfg.contactRadius*state.scale,chain.body);
     attack.stage="recovery";state.reason=attack.kind+" confirmed impact";transition(state,"recovery");return;
@@ -451,12 +453,12 @@ export const runStormA1Control=()=>{
  if(!STORM_A1.enabled)return;const started=Date.now();
  if(system.currentTick%10===0)for(const storm of cache.mainStormDragons.slice(0,STORM_A1.maxStorms))for(const owner of STORM_A1.owners)if(!states.has(`${storm.id}/${owner}`)&&stormA1Eligible(storm)&&stormTentacleVisible(owner,storm.getComponent("minecraft:variant")?.value??0)&&!isTentacleDebugActive(storm)){
   const key=`${storm.id}/${owner}`,channel=`destroyer_a${owner}` as State["channel"];
-  const state:State={blendProgress:0,blendGoal:0,sleepAmount:1,controlTick:-1,passiveTick:system.currentTick,nextIdleTerrain:system.currentTick+20,stats:{updates:0,solves:0,skipped:0,idle:0,plans:0},owner,key,channel,distalMotion:stormA1Condition(storm,Date.now(),owner).distalScale,stretch:1,stretchMotion:1,nextEffects:0,lastClosing:-Infinity,hurtUntil:0,feedbackAt:0,visual:0,historyUntil:0,storm,variant:storm.getComponent("minecraft:variant")!.value,phase:String(storm.getProperty("decayed:storm_phases")),phaseMix:storm.getProperty("decayed:storm_phases")==="phase4_extras"?1:0,scale:scaleOf(storm),mode:"idle",entered:system.currentTick,activeAt:0,nextScan:0,command:{...STORM_POSE_REST},motion:{...STORM_POSE_REST},sampled:{...STORM_POSE_REST},motionTick:system.currentTick,terrain:createTentacleTerrain(key),impact:false,nextDamage:0,hits:0,lastHit:-Infinity,localHealth:clamp(Number(storm.getDynamicProperty(`decayed:a${owner}_health`)??STORM_A1_MAX_HEALTH),0,STORM_A1_MAX_HEALTH),nextRegen:system.currentTick+TENTACLE_DEFENSE.REGEN_DELAY,debugUntil:0,reason:"enrolled",lastContact:0,blockedSince:0,nextBreach:0,breachStep:0,escapeEffort:0,lastStruggle:-Infinity,lastJump:false,solveCurl:0,solveTick:0};
+  const state:State={blendProgress:0,blendGoal:0,sleepAmount:1,controlTick:-1,passiveTick:system.currentTick,nextIdleTerrain:system.currentTick+20,stats:{updates:0,solves:0,skipped:0,idle:0,plans:0},owner,key,channel,distalMotion:stormA1Condition(storm,Date.now(),owner).distalScale,stretch:1,stretchMotion:1,nextEffects:0,lastClosing:-Infinity,hurtUntil:0,feedbackAt:0,visual:0,historyUntil:0,storm,variant:storm.getComponent("minecraft:variant")!.value,phase:String(storm.getProperty("decayed:storm_phases")),phaseMix:storm.getProperty("decayed:storm_phases")==="phase4_extras"?1:0,scale:scaleOf(storm),mode:"idle",entered:system.currentTick,activeAt:0,nextScan:0,command:{...STORM_POSE_REST},motion:{...STORM_POSE_REST},sampled:{...STORM_POSE_REST},motionTick:system.currentTick,terrain:createTentacleTerrain(key),impact:false,nextDamage:0,hits:0,lastHit:-Infinity,localHealth:clamp(Number((countRuntimeOperation("dynamicReads"),storm.getDynamicProperty(`decayed:a${owner}_health`))??STORM_A1_MAX_HEALTH),0,STORM_A1_MAX_HEALTH),nextRegen:system.currentTick+TENTACLE_DEFENSE.REGEN_DELAY,debugUntil:0,reason:"enrolled",lastContact:0,blockedSince:0,nextBreach:0,breachStep:0,escapeEffort:0,lastStruggle:-Infinity,lastJump:false,solveCurl:0,solveTick:0};
   if(stormA1CombatDisabled(storm,owner)){state.mode="panic";state.localHealth=0;}
   state.passiveChain=fk(state,STORM_POSE_REST);states.set(key,state);registerStormTentacleReservation(key,id=>state.storm.isValid&&(state.target===id||state.victim===id));manageTentacle(storm,channel,true);write(state,undefined);setTentacleActions(storm,{[state.channel]:"auto"});if(state.mode==="panic")write(state,state.command);syncHitbox(state);syncAction(state);
  }
  for(const state of states.values()){const ownerStarted=Date.now();try{update(state);syncAction(state);}catch(error){forget(state,"control error");reportCaughtError("systems/stormTentacle","control A1",error,{cooldownTicks:100});}finally{state.executionMs=Date.now()-ownerStarted;if(system.currentTick<(state.profileUntil??0)){const ms=state.executionMs+(state.anchorExecutionMs??0);state.profilePeak=Math.max(state.profilePeak??0,ms);if(ms>=(state.profileThreshold??50)&&system.currentTick-(state.profileLoggedAt??-Infinity)>=20){state.profileLoggedAt=system.currentTick;console.warn("[Storm A"+state.owner+" spike] "+JSON.stringify(stormA1Diagnostic(state.storm,state.owner)));}}}}
- if(system.currentTick>=nextCleanup){nextCleanup=system.currentTick+200;for(const id of targetPools.keys())if(!cache.mainStormDragons.some(storm=>storm.id===id)){targetPools.delete(id);mobClaims.delete(id);retryTargets.delete(id);}for(const[id,retries]of retryTargets){for(const[target,until]of retries)if(until<=system.currentTick)retries.delete(target);if(!retries.size)retryTargets.delete(id);}for(const dimension of new Set([...cache.mainStormDragons.filter(e=>e.isValid).map(e=>e.dimension),...["overworld","nether","the_end"].map(id=>world.getDimension(id))]))for(const e of dimension.getEntities({type:HITBOX}))if(!hitboxOwners.has(e.id)&&!e.getDynamicProperty("decayed:giant_owner"))e.remove();}
+ if(system.currentTick>=nextCleanup){nextCleanup=system.currentTick+200;for(const id of targetPools.keys())if(!cache.mainStormDragons.some(storm=>storm.id===id)){targetPools.delete(id);mobClaims.delete(id);retryTargets.delete(id);}for(const[id,retries]of retryTargets){for(const[target,until]of retries)if(until<=system.currentTick)retries.delete(target);if(!retries.size)retryTargets.delete(id);}for(const dimension of new Set([...cache.mainStormDragons.filter(e=>e.isValid).map(e=>e.dimension),...["overworld","nether","the_end"].map(id=>world.getDimension(id))]))for(const e of (countRuntimeOperation("entityQueries"),dimension.getEntities({type:HITBOX})))if(!hitboxOwners.has(e.id)&&!(countRuntimeOperation("dynamicReads"),e.getDynamicProperty("decayed:giant_owner")))e.remove();}
  flushFrames();const elapsed=Date.now()-started;tickStats.ms+=elapsed;STORM_A1_METRICS.updates++;STORM_A1_METRICS.totalMs+=elapsed;STORM_A1_METRICS.peakMs=Math.max(STORM_A1_METRICS.peakMs,elapsed);
 };
 const removeHitbox=(state:State)=>{if(state.hitbox){hitboxOwners.delete(state.hitbox.id);if(state.hitbox.isValid)state.hitbox.remove();state.hitbox=undefined;}};
@@ -472,14 +474,14 @@ const syncHitbox=(state:State)=>{
  if(!loaded(state.storm,location)){removeHitbox(state);return;}
  if(!state.hitbox?.isValid){
   removeHitbox(state);state.hitbox=state.storm.dimension.spawnEntity(HITBOX,location);hitboxOwners.set(state.hitbox.id,state.key);
-  state.hitbox.setDynamicProperty("decayed:tentacle_owner",state.key);state.hitbox.nameTag=`A${state.owner}`;record(state,"hitbox_spawn",state.hitbox.id);
+  (countRuntimeOperation("dynamicWrites"),state.hitbox.setDynamicProperty("decayed:tentacle_owner",state.key));state.hitbox.nameTag=`A${state.owner}`;record(state,"hitbox_spawn",state.hitbox.id);
  }
  if(tentacleDistance(state.hitbox.location,location)>0.02)state.hitbox.teleport(location,{checkForBlocks:false,keepVelocity:false});
- const debug=state.debugUntil>system.currentTick;if(state.hitbox.getProperty("decayed:debug")!==debug)state.hitbox.setProperty("decayed:debug",debug);
+ const debug=state.debugUntil>system.currentTick;if(state.hitbox.getProperty("decayed:debug")!==debug)(countRuntimeOperation("propertyWrites"),state.hitbox.setProperty("decayed:debug",debug));
 };
-world.afterEvents.entityDie.subscribe(({deadEntity})=>{for(const state of states.values())if(state.target===deadEntity.id||state.victim===deadEntity.id){fail(state,"target_dead","target_dead");release(state,"target_dead");}});
-world.afterEvents.entityLoad.subscribe(({entity})=>{if(entity.typeId===HITBOX&&entity.isValid)entity.remove();});
-world.beforeEvents.entityHurt.subscribe(event=>{
+world.afterEvents.entityDie.subscribe(profileCallback("systems/stormTentacle/event:EntityDieAfterEventSignal",({deadEntity})=>{for(const state of states.values())if(state.target===deadEntity.id||state.victim===deadEntity.id){fail(state,"target_dead","target_dead");release(state,"target_dead");}}));
+world.afterEvents.entityLoad.subscribe(profileCallback("systems/stormTentacle/event:EntityLoadAfterEventSignal",({entity})=>{if(entity.typeId===HITBOX&&entity.isValid)entity.remove();}));
+world.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacle/event:EntityHurtBeforeEventSignal",event=>{
  const {hurtEntity,damageSource,damage}=event,attacker=damageSource.damagingEntity;
  if(hurtEntity.typeId!==HITBOX){
   if(isWitherStormFamily(hurtEntity)&&attacker&&(isWitherStormFamily(attacker)||attacker.typeId==="decayed:tentacle"||attacker.typeId==="decayed:storm_explosion_mini"))event.cancel=true;
@@ -498,19 +500,19 @@ world.beforeEvents.entityHurt.subscribe(event=>{
    try{
     tentacleHitParticle(hurtEntity,impact);
     if(stormA1CombatDisabled(state.storm,state.owner)){state.hurtUntil=system.currentTick+TENTACLE_DEFENSE.HURT_LOW_TICKS;syncAction(state);return;}
-    state.localHealth=Math.max(0,state.localHealth-damage);state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth);state.nextRegen=system.currentTick+TENTACLE_DEFENSE.REGEN_DELAY;
+    state.localHealth=Math.max(0,state.localHealth-damage);(countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_health`,state.localHealth));state.nextRegen=system.currentTick+TENTACLE_DEFENSE.REGEN_DELAY;
     state.hits=tick-state.lastHit>TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT?1:state.hits+1;state.lastHit=tick;state.hurtUntil=system.currentTick+TENTACLE_DEFENSE.HURT_LOW_TICKS;
     state.storm.dimension.playSound("mob.tentacle.death",state.chain?.grip??hurtEntity.location);record(state,"hitbox_damage",`damage=${damage} combo=${state.hits} health=${state.localHealth}`);
     if(state.localHealth===0){
-     state.storm.setDynamicProperty(`decayed:a${state.owner}_sever_until`,Date.now()+SEVER_DURATION_TICKS*50);
+     (countRuntimeOperation("dynamicWrites"),state.storm.setDynamicProperty(`decayed:a${state.owner}_sever_until`,Date.now()+SEVER_DURATION_TICKS*50));
      state.poseCondition=undefined;state.hurtUntil=0;release(state,"A1 severed");clearTentaclePoseContact(state.storm,state.channel);state.breach=undefined;state.impact=false;state.stretch=1;transition(state,"panic");write(state,state.command);
     }else if(state.victim&&state.hits>=TENTACLE_DEFENSE.ESCAPE_HITS_REQUIRED){release(state,"four valid hitbox hits");transition(state,"hurt");state.feedbackAt=system.currentTick;}
     syncAction(state);
    }catch(error){reportCaughtError("systems/stormTentacle","apply A1 local damage",error,{cooldownTicks:100});}
   },10);
  }catch(error){reportCaughtError("systems/stormTentacle","attribute A1 hitbox damage",error,{cooldownTicks:100});}
-});
-system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{
+}));
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormTentacle/event:ScriptEventCommandMessageAfterEventSignal",({id,message,sourceEntity})=>{
  if(id==="decayed:storm_giant_tentacles"){routeGiantTentacleControl(message,sourceEntity);return;}
  const forced=/^decayed:tentacle_force_(smack|slam|stab)$/.exec(id);
  if(forced){
@@ -520,7 +522,7 @@ system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{
   if(!sourceEntity?.isValid){reply("Forced attack needs a player or Storm execution origin.");return;}
   const nearby=cache.mainStormDragons.filter(storm=>storm.isValid&&stormA1Eligible(storm)&&storm.dimension.id===sourceEntity.dimension.id&&tentacleDistance(storm.location,sourceEntity.location)<=160);
   let selected:Entity|undefined=nearby.find(storm=>storm.id===sourceEntity.id);
-  if(sourceEntity instanceof Player)try{selected=sourceEntity.getEntitiesFromViewDirection({maxDistance:160}).map(hit=>nearby.find(storm=>storm.id===hit.entity.id)).find(Boolean);}catch{}
+  if(sourceEntity instanceof Player)try{selected=(countRuntimeOperation("raycasts"),sourceEntity.getEntitiesFromViewDirection({maxDistance:160})).map(hit=>nearby.find(storm=>storm.id===hit.entity.id)).find(Boolean);}catch{}
   selected??=nearby.sort((a,b)=>tentacleDistance(a.location,sourceEntity.location)-tentacleDistance(b.location,sourceEntity.location))[0];
   if(!selected){reply("No eligible Destroyer within 160 blocks in this dimension.");return;}
   for(const owner of token==="all"?STORM_A1.owners:[Number(token.slice(1))]){
@@ -556,12 +558,12 @@ system.afterEvents.scriptEventReceive.subscribe(({id,message,sourceEntity})=>{
   if((command==="acquire"||command==="grab")&&state){if(command==="grab"&&state.mode!=="holding")release(state,"forced validated grab approach");state.nextScan=0;if(state.mode==="idle"||state.mode==="recovery"){acquire(state);}reply(state.target?`Committed target: ${state.target}.`:`No valid unclaimed target inside effective reach ${effectiveReach(state).toFixed(1)}.`);}
   if(command!=="read"&&!state)reply(JSON.stringify(stormA1Diagnostic(storm,selectedOwner)));
  }
-});
+}));
 let movementTick=-1;
-system.runInterval(()=>{
+system.runInterval(profileCallback("systems/stormTentacle/runInterval",()=>{
  if(movementTick===system.currentTick)return;movementTick=system.currentTick;
  runStormA1Anchors();runStormA1Control();runStormGiantTentacles();
-},1);
+}),1);
 registerTickTask({id:"stormTentacle:A1:debug",interval:10,lane:"visual",priority:80,enabled:()=>STORM_A1.enabled,run:()=>{
  let budget=128;
  for(const s of states.values())if(s.debugUntil>system.currentTick){

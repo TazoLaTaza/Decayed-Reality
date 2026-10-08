@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import "./legacyCatalyst.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { registerStormFeeder } from "../storm_head/absorption.js";
@@ -138,7 +140,7 @@ const nearestPlayer=(wither:Entity):TargetInfo|null=>{
   return best;
 };
 const findTarget=(wither:Entity):TargetInfo|null=>{
-  const explicit=wither.getDynamicProperty("decayed:follow_target"),entity=typeof explicit==="string"?world.getEntity(explicit):undefined;if(entity?.isValid&&entity.dimension.id===wither.dimension.id&&(!(entity instanceof Player)||!spectator(entity)))return{entity,distanceSquared:distSq(wither.location,entity.location)};
+  const explicit=(countRuntimeOperation("dynamicReads"),wither.getDynamicProperty("decayed:follow_target")),entity=typeof explicit==="string"?world.getEntity(explicit):undefined;if(entity?.isValid&&entity.dimension.id===wither.dimension.id&&(!(entity instanceof Player)||!spectator(entity)))return{entity,distanceSquared:distSq(wither.location,entity.location)};
   let best:TargetInfo|null=null;
   for(const player of cache.players??[]){
     if(!player?.isValid||spectator(player)||player.dimension.id!==wither.dimension.id||!playerHasAmulet(player))continue;
@@ -147,7 +149,7 @@ const findTarget=(wither:Entity):TargetInfo|null=>{
   }
   if(!best){
     let items:Entity[]=[];
-    try{items=wither.dimension.getEntities({type:"minecraft:item",location:wither.location,maxDistance:CFG.itemScanDistance,closest:32})}catch(error){reportCaughtError("ticking/CommandedWitherTick","items=wither.dimension.getEntities({type:\"minecraft:item\",location:wither.location,maxDistance:CFG.itemScanDistance}) at source line 141",error);}
+    try{items=(countRuntimeOperation("entityQueries"),wither.dimension.getEntities({type:"minecraft:item",location:wither.location,maxDistance:CFG.itemScanDistance,closest:32}))}catch(error){reportCaughtError("ticking/CommandedWitherTick","items=wither.dimension.getEntities({type:\"minecraft:item\",location:wither.location,maxDistance:CFG.itemScanDistance}) at source line 141",error);}
     for(const item of items){if(!isAmuletEntity(item))continue;const distanceSquared=distSq(wither.location,item.location);if(!best||distanceSquared<best.distanceSquared)best={entity:item,distanceSquared}}
   }
   return best??nearestPlayer(wither);
@@ -208,4 +210,4 @@ export const nextCommandedStage=(wither:Entity):string=>{
 
 registerStormFeeder("catalyst",feedCommandedWither);
 
-system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity})=>{if(id==="decayed:catalyst_destroyer"&&sourceEntity?.isValid&&isCatalystState(sourceEntity))transformCommandedWither(sourceEntity)});
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("ticking/CommandedWitherTick/event:ScriptEventCommandMessageAfterEventSignal",({id,sourceEntity})=>{if(id==="decayed:catalyst_destroyer"&&sourceEntity?.isValid&&isCatalystState(sourceEntity))transformCommandedWither(sourceEntity)}));

@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isGrassTerrain } from "./variantSelection.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -32,6 +33,7 @@ export type ClusterState={
 export type ClusterMember={entity:Entity;offset:Vector3};
 
 export const clusterHierarchy=new Map<string,GluedClusterRecord>();
+export const pendingExternalClaims=new Map<string,Entity>();
 
 const clusterStates=new Map<string,ClusterState>();
 const groupChildren=new Map<string,Set<string>>();
@@ -48,16 +50,18 @@ export const claimTerrainClusterSpawnBudget=():boolean=>{
 
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/clusterData","return entity.hasTag(tag) at source line 38",error);return false}};
 const setTag=(entity:Entity,tag:string,value:boolean):void=>{try{
-  if(value&&!entity.hasTag(tag))entity.addTag(tag);
+  if(value&&!entity.hasTag(tag)&&!entity.addTag(tag))return;
   else if(!value&&entity.hasTag(tag))entity.removeTag(tag);
+  if(value&&tag===CLUSTER_TAGS.managed)pendingExternalClaims.delete(entity.id);
 }catch(error){reportCaughtError("clusters/clusterData","if(value&&!entity.hasTag(tag))entity.addTag(tag); else if(!value&&entity.hasTag(tag))entity.removeTag(tag); at source line 42",error);}};
-const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{try{entity.setDynamicProperty(key,value)}catch(error){reportCaughtError("clusters/clusterData","entity.setDynamicProperty(key,value) at source line 43",error);}};
+export const markClusterManaged=(entity:Entity):void=>setTag(entity,CLUSTER_TAGS.managed,true);
+const setDynamic=(entity:Entity,key:string,value:boolean|number|string|Vector3|undefined):void=>{try{(countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(key,value))}catch(error){reportCaughtError("clusters/clusterData","entity.setDynamicProperty(key,value) at source line 43",error);}};
 
 /** Returns the client-synchronized pull activation property. */
 export const isClusterPullable=(entity:Entity):boolean=>{try{return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true}catch(error){reportCaughtError("clusters/clusterData","return entity.getProperty(CLUSTER_PROPERTIES.pullable)===true at source line 46",error);return false}};
 
 /** Updates the pull activation property without creating a legacy tag. */
-const setClusterPullable=(entity:Entity,value:boolean):void=>{try{entity.setProperty(CLUSTER_PROPERTIES.pullable,value)}catch(error){reportCaughtError("clusters/clusterData","entity.setProperty(CLUSTER_PROPERTIES.pullable,value) at source line 49",error);}};
+const setClusterPullable=(entity:Entity,value:boolean):void=>{try{(countRuntimeOperation("propertyWrites"),entity.setProperty(CLUSTER_PROPERTIES.pullable,value))}catch(error){reportCaughtError("clusters/clusterData","entity.setProperty(CLUSTER_PROPERTIES.pullable,value) at source line 49",error);}};
 
 const clearRelationProperties=(entity:Entity):void=>{
   setDynamic(entity,CLUSTER_DYNAMIC.leaderId,undefined);
@@ -111,10 +115,10 @@ export const recoverGluedChild=(child:Entity):GluedClusterRecord|undefined=>{
   if(!validEntity(child))return undefined;
   let leaderId:unknown,x:unknown,y:unknown,z:unknown;
   try{
-    leaderId=child.getDynamicProperty(CLUSTER_DYNAMIC.leaderId);
-    x=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetX);
-    y=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetY);
-    z=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetZ);
+    leaderId=(countRuntimeOperation("dynamicReads"),child.getDynamicProperty(CLUSTER_DYNAMIC.leaderId));
+    x=(countRuntimeOperation("dynamicReads"),child.getDynamicProperty(CLUSTER_DYNAMIC.offsetX));
+    y=(countRuntimeOperation("dynamicReads"),child.getDynamicProperty(CLUSTER_DYNAMIC.offsetY));
+    z=(countRuntimeOperation("dynamicReads"),child.getDynamicProperty(CLUSTER_DYNAMIC.offsetZ));
   }catch(error){reportCaughtError("clusters/clusterData","leaderId=child.getDynamicProperty(CLUSTER_DYNAMIC.leaderId); x=child.getDynamicProperty(CLUSTER_DYNAMIC.offsetX); y=child.getDynamicProperty at source line 107",error);return undefined}
   if(typeof leaderId!=="string"||!leaderId||leaderId===child.id||typeof x!=="number"||typeof y!=="number"||typeof z!=="number"||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return undefined;
   let leader:Entity|undefined;
@@ -153,7 +157,7 @@ export const resolveClusterLeader=(entity:Entity):Entity|undefined=>{
 export const getClusterPullOwner=(entity:Entity):ClusterPullOwner=>{
   const leader=resolveClusterLeader(entity)??entity;
   let mode:unknown,sourceId:unknown;
-  try{mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId)}catch(error){reportCaughtError("clusters/clusterData","mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId) at source line 145",error);}
+  try{mode=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));sourceId=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId))}catch(error){reportCaughtError("clusters/clusterData","mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId) at source line 145",error);}
   const resolvedMode:ClusterPullMode=mode==="vortex"?"vortex":mode==="beam"||hasTag(leader,CLUSTER_TAGS.beamOwned)||hasTag(leader,"beam")?"beam":"vortex";
   return{mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};
 };
@@ -220,13 +224,13 @@ export const markTerrainCluster=(entity:Entity,variant:number,sourceType:string,
   for(let index=0;index<=14;index++)setTag(leader,`terrain_cluster_variant_${index}`,index===visualVariant);
   setDynamic(leader,CLUSTER_DYNAMIC.terrainVariant,visualVariant);
   try{
-    leader.setProperty(CLUSTER_PROPERTIES.terrain,true);
-    leader.setProperty(CLUSTER_PROPERTIES.terrainShape,visualVariant);
-    leader.setProperty(CLUSTER_PROPERTIES.flatVariant,Math.max(0,Math.min(13,Math.floor(flatVariant))));
-    leader.setProperty(CLUSTER_PROPERTIES.terrainMaterial,visual.material);
-    leader.setProperty(CLUSTER_PROPERTIES.terrainGrass,visual.grass);
-    leader.setProperty(CLUSTER_PROPERTIES.terrainTransparent,visual.transparent);
-    leader.setProperty(CLUSTER_PROPERTIES.terrainAbsorbing,false);
+    (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrain,true));
+    (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrainShape,visualVariant));
+    (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.flatVariant,Math.max(0,Math.min(13,Math.floor(flatVariant)))));
+    (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrainMaterial,visual.material));
+    (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrainGrass,visual.grass));
+    (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrainTransparent,visual.transparent));
+    (countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrainAbsorbing,false));
   }catch(error){reportCaughtError("clusters/clusterData","sync terrain cluster visuals",error,{cooldownTicks:100})}
   return leader;
 };
@@ -237,7 +241,7 @@ export const isTerrainCluster=(entity:Entity):boolean=>{
 
 export const setTerrainClusterAbsorbing=(entity:Entity,value:boolean):void=>{
   const leader=resolveClusterLeader(entity);if(!leader||!hasTag(leader,CLUSTER_TAGS.terrain))return;
-  try{leader.setProperty(CLUSTER_PROPERTIES.terrainAbsorbing,value)}catch(error){reportCaughtError("clusters/clusterData","sync terrain absorbing state",error,{cooldownTicks:100})}
+  try{(countRuntimeOperation("propertyWrites"),leader.setProperty(CLUSTER_PROPERTIES.terrainAbsorbing,value))}catch(error){reportCaughtError("clusters/clusterData","sync terrain absorbing state",error,{cooldownTicks:100})}
 };
 
 /** Marks a cluster as ready for storm pulling. */

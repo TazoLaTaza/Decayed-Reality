@@ -1,11 +1,13 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { BlockPermutation,EquipmentSlot,ItemStack,world } from "@minecraft/server";
 import type { Block,Entity } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { crumblingBlocks } from "./rules.js";
 const PAYLOAD="decayed:cave_payload",DONE="decayed:cave_landed";
 const live=new Map<string,Entity>();
-world.afterEvents.entityLoad.subscribe(({entity})=>{if(entity.typeId==="decayed:falling_block"&&isCrumblingBlock(entity))live.set(entity.id,entity)});
-export const isCrumblingBlock=(entity:Entity):boolean=>typeof entity.getDynamicProperty(PAYLOAD)==="string";
+world.afterEvents.entityLoad.subscribe(profileCallback("biology/crumbling/event:EntityLoadAfterEventSignal",({entity})=>{if(entity.typeId==="decayed:falling_block"&&isCrumblingBlock(entity))live.set(entity.id,entity)}));
+export const isCrumblingBlock=(entity:Entity):boolean=>typeof (countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(PAYLOAD))==="string";
 export const spawnCrumblingBlock=(block:Block):boolean=>{
   for(const [id,e] of live)if(!e.isValid)live.delete(id);
   if(live.size>=32||!world.gameRules.mobGriefing||!crumblingBlocks.has(block.typeId)||!block.below()?.isAir)return false;
@@ -14,8 +16,8 @@ export const spawnCrumblingBlock=(block:Block):boolean=>{
   try{
     const item=new ItemStack(type);
     entity=block.dimension.spawnEntity("decayed:falling_block",{x:block.x+0.5,y:block.y,z:block.z+0.5},{spawnEvent:"cave_blocks"});
-    entity.setDynamicProperty(PAYLOAD,JSON.stringify({type,states}));
-    entity.setDynamicProperty("decayed:storm_falling_block_type",type);
+    (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty(PAYLOAD,JSON.stringify({type,states})));
+    (countRuntimeOperation("dynamicWrites"),entity.setDynamicProperty("decayed:storm_falling_block_type",type));
     if(!entity.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand,item)){
       if(entity.runCommand("replaceitem entity @s slot.weapon.mainhand 0 "+type).successCount<1)throw new Error("Falling payload could not be equipped");
     }
@@ -28,13 +30,13 @@ export const landCrumblingBlock=(entity:Entity):void=>{
   if(!entity.isValid)return;
   try{
     if(entity.hasTag(DONE)){entity.remove();return}
-    const payload=JSON.parse(String(entity.getDynamicProperty(PAYLOAD)));
+    const payload=JSON.parse(String((countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(PAYLOAD))));
     if(!crumblingBlocks.has(payload.type))throw new Error("Unknown cave payload");
     const permutation=BlockPermutation.resolve(payload.type,payload.states),location=entity.location;
     const base={x:Math.floor(location.x),y:Math.floor(location.y+0.05),z:Math.floor(location.z)};
     let placed=false;
     if(world.gameRules.mobGriefing)for(const dy of [0,1,-1]){
-      const target=entity.dimension.getBlock({...base,y:base.y+dy}),support=target?.below();
+      const target=(countRuntimeOperation("blockQueries"),entity.dimension.getBlock({...base,y:base.y+dy})),support=target?.below();
       if(target?.isAir&&support&&!support.isAir&&!support.isLiquid){target.setPermutation(permutation);placed=true;break}
     }
     if(!placed)entity.dimension.spawnItem(new ItemStack(payload.type),location);

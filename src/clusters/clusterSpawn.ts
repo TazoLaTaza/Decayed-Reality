@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, scheduleInterval } from "../core/Scheduler.js";
 import { system, world } from "@minecraft/server";
@@ -7,25 +9,24 @@ import { CLUSTER_ENTITY_TYPE, CLUSTER_RUNTIME_CONFIG, CLUSTER_TAGS, LIFECYCLE_CO
 import { claimBlockForEntity } from "./displayEntity.js";
 import { findClusterGroundContact, getStoredBlockType, restoreClusterGroup } from "./blockConversion.js";
 import { isValidTerrainBlock, validEntity } from "./clusterUtils.js";
-import { beginClusterFall, getClusterState, isClusterPullable, markClusterActivated, resolveClusterLeader, syncGluedChildren } from "./clusterData.js";
+import { beginClusterFall, getClusterState, isClusterPullable, markClusterActivated, pendingExternalClaims, resolveClusterLeader, syncGluedChildren } from "./clusterData.js";
 
 let started=false,lifecycleCursor=0;
-const pendingExternalClaims=new Map<string,Entity>();
 const EXTERNAL_CLAIMS_PER_TICK=8;
 
 const hasTag=(entity:Entity,tag:string):boolean=>{try{return entity.hasTag(tag)}catch(error){reportCaughtError("clusters/clusterSpawn","return entity.hasTag(tag) at source line 13",error);return false}};
 
 const targetBlock=(entity:Entity):Block|undefined=>{
   try{
-    const x=entity.getDynamicProperty("targetBlockX"),y=entity.getDynamicProperty("targetBlockY"),z=entity.getDynamicProperty("targetBlockZ");
+    const x=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("targetBlockX")),y=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("targetBlockY")),z=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty("targetBlockZ"));
     if(typeof x==="number"&&typeof y==="number"&&typeof z==="number"){
-      const block=entity.dimension.getBlock({x:Math.floor(x),y:Math.floor(y),z:Math.floor(z)});
+      const block=(countRuntimeOperation("blockQueries"),entity.dimension.getBlock({x:Math.floor(x),y:Math.floor(y),z:Math.floor(z)}));
       if(isValidTerrainBlock(block))return block;
     }
   }catch(error){reportCaughtError("clusters/clusterSpawn","const x=entity.getDynamicProperty(\"targetBlockX\"),y=entity.getDynamicProperty(\"targetBlockY\"),z=entity.getDynamicProperty(\"targetBlockZ\"); i at source line 22",error);}
   const location=entity.location,x=Math.floor(location.x),z=Math.floor(location.z),startY=Math.floor(location.y);
   for(let depth=0;depth<=10;depth++)try{
-    const block=entity.dimension.getBlock({x,y:startY-depth,z});
+    const block=(countRuntimeOperation("blockQueries"),entity.dimension.getBlock({x,y:startY-depth,z}));
     if(isValidTerrainBlock(block))return block;
   }catch(error){reportCaughtError("clusters/clusterSpawn","const block=entity.dimension.getBlock({x,y:startY-depth,z}); if(isValidTerrainBlock(block))return block; at source line 27",error);}
   return undefined;
@@ -100,10 +101,10 @@ const tickLifecycle=():void=>{
 
 export const startClusterLifecycle=():void=>{
   if(started)return;started=true;
-  world.afterEvents.entitySpawn.subscribe(({entity})=>{
+  world.afterEvents.entitySpawn.subscribe(profileCallback("clusters/clusterSpawn/event:EntitySpawnAfterEventSignal",({entity})=>{
     // Entity-spawn callbacks can arrive before the creator has marked the cluster as
     // managed. Queue the validation without allocating one scheduler task per member.
-    if(entity?.typeId===CLUSTER_ENTITY_TYPE)pendingExternalClaims.set(entity.id,entity);
-  });
+    if(entity?.typeId===CLUSTER_ENTITY_TYPE&&!hasTag(entity,CLUSTER_TAGS.managed)&&!hasTag(entity,CLUSTER_TAGS.displayOnly))pendingExternalClaims.set(entity.id,entity);
+  }));
   scheduleInterval("clusters/clusterSpawn","cluster",tickLifecycle,LIFECYCLE_CONFIG.tickInterval,85);
 };

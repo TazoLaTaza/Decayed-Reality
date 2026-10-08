@@ -1,7 +1,9 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED } from "../core/Scheduler.js";
 import { system } from "@minecraft/server";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { Config } from "../customComponents/config.js";
 import { cache } from "./cache.js";
@@ -209,8 +211,9 @@ const tickDarkness=():void=>{
   if(tick<nextUpdate)return;
   nextUpdate=tick+config.updateInterval;
 
-  const {vortex,beam,byOwner}=collectSources(config),seen=new Set<string>(),clusters=cache.clusterEntities??[];
+  const clusters=cache.clusterEntities??[];
   if(!clusters.length){darknessCursor=0;values.clear();beamTransitions.clear();return}
+  const {vortex,beam,byOwner}=collectSources(config),seen=new Set<string>();
   const start=darknessCursor%clusters.length;let scanned=0;
   const leaderLimit=CLUSTER_WATCHDOG_LIMITS_ENABLED?CLUSTER_RUNTIME_CONFIG.darknessLeadersPerTick:clusters.length;
   while(scanned<clusters.length&&seen.size<leaderLimit){
@@ -228,7 +231,7 @@ const tickDarkness=():void=>{
     for(const {entity} of getClusterMembers(leader)){
       if(!validEntity(entity))continue;
       const memberPrevious=currentDarkness(entity);if(Math.abs(memberPrevious-value)<config.epsilon)continue;
-      try{entity.setProperty(PROPERTY as never,value as never);values.set(entity.id,value)}catch(error){reportCaughtError("clusters/clusterDarkness","sync progressive cluster darkness",error,{cooldownTicks:100})}
+      try{(countRuntimeOperation("propertyWrites"),entity.setProperty(PROPERTY as never,value as never));values.set(entity.id,value)}catch(error){reportCaughtError("clusters/clusterDarkness","sync progressive cluster darkness",error,{cooldownTicks:100})}
     }
   }
   darknessCursor=(start+scanned)%clusters.length;
@@ -238,5 +241,5 @@ const tickDarkness=():void=>{
 /** Starts the cached cluster-darkness updater once. */
 export const startClusterDarknessSystem=():void=>{
   if(started)return;started=true;
-  system.runInterval(()=>{try{tickDarkness()}catch(error){reportCaughtError("clusters/clusterDarkness","direct darkness tick",error,{cooldownTicks:100})}},1);
+  system.runInterval(profileCallback("clusters/clusterDarkness",()=>{try{tickDarkness()}catch(error){reportCaughtError("clusters/clusterDarkness","direct darkness tick",error,{cooldownTicks:100})}}),1);
 };

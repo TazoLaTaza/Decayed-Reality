@@ -1,3 +1,5 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval, scheduleVisualContinuity } from "../core/Scheduler.js";
@@ -182,10 +184,10 @@ const removeEntity=(entity:Entity|undefined):void=>{
 
 const setEntityProperty=(entity:Entity,id:string,value:number):void=>{
   if(!valid(entity))return;
-  try{if(entity.getProperty(id as never)!==value)entity.setProperty(id as never,value as never)}catch(error){reportCaughtError("systems/skybox","if(entity.getProperty(id as never)!==value)entity.setProperty(id as never,value as never) at source line 184",error);}
+  try{if(entity.getProperty(id as never)!==value)(countRuntimeOperation("propertyWrites"),entity.setProperty(id as never,value as never))}catch(error){reportCaughtError("systems/skybox","if(entity.getProperty(id as never)!==value)entity.setProperty(id as never,value as never) at source line 184",error);}
 };
 
-const ownerMatches=(entity:Entity,playerId:string):boolean=>{try{return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId}catch(error){reportCaughtError("systems/skybox","return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId at source line 187",error);return false}};
+const ownerMatches=(entity:Entity,playerId:string):boolean=>{try{return valid(entity)&&(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(SKYBOX_OWNER_DP))===playerId}catch(error){reportCaughtError("systems/skybox","return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId at source line 187",error);return false}};
 
 /** Recover a tracked dome once, instead of querying all skybox entities every two ticks. */
 const getOwnedSkybox=(player:Player):Entity|undefined=>{
@@ -195,7 +197,7 @@ const getOwnedSkybox=(player:Player):Entity|undefined=>{
   }
   trackedSkyboxes.delete(player.id);
   try{
-    const owned=player.dimension.getEntities({type:SKYBOX_ENTITY}).filter(entity=>ownerMatches(entity,player.id));
+    const owned=(countRuntimeOperation("entityQueries"),player.dimension.getEntities({type:SKYBOX_ENTITY})).filter(entity=>ownerMatches(entity,player.id));
     const first=owned[0];
     if(valid(first))trackedSkyboxes.set(player.id,first);
     for(const duplicate of owned.slice(1))removeEntity(duplicate);
@@ -207,7 +209,7 @@ const removeOwnedSkybox=(player:Player):void=>{
   const tracked=trackedSkyboxes.get(player.id);
   if(valid(tracked))removeEntity(tracked);
   trackedSkyboxes.delete(player.id);
-  try{for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity) at source line 209",error);}
+  try{for(const entity of (countRuntimeOperation("entityQueries"),player.dimension.getEntities({type:SKYBOX_ENTITY})))if(ownerMatches(entity,player.id))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity) at source line 209",error);}
 };
 
 /** Starts animation.skybox.exit once and keeps the expanding dome centered on its owner until its entity timer despawns it. */
@@ -257,7 +259,7 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
   if(!valid(skybox)){
     try{
       skybox=player.dimension.spawnEntity(SKYBOX_ENTITY,{x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{spawnEvent:SKYBOX_EVENT[mode]});
-      skybox.setDynamicProperty(SKYBOX_OWNER_DP,player.id);
+      (countRuntimeOperation("dynamicWrites"),skybox.setDynamicProperty(SKYBOX_OWNER_DP,player.id));
       trackedSkyboxes.set(player.id,skybox);
       setSkyboxMode(skybox,mode,true);
       setEntityProperty(skybox,"decayed:alpha",0.75);
@@ -339,7 +341,7 @@ const clearLegacyFog=():void=>{
 };
 
 /** Old player-rendered dome stays hard-disabled; the standalone entity owns all storm skyboxes now. */
-const clearPlayerDome=(player:Player):void=>{try{if(player.getProperty(PLAYER_DOME_STATE as never)!==0)player.setProperty(PLAYER_DOME_STATE as never,0 as never)}catch(error){reportCaughtError("systems/skybox","if(player.getProperty(PLAYER_DOME_STATE as never)!==0)player.setProperty(PLAYER_DOME_STATE as never,0 as never) at source line 330",error);}};
+const clearPlayerDome=(player:Player):void=>{try{if(player.getProperty(PLAYER_DOME_STATE as never)!==0)(countRuntimeOperation("propertyWrites"),player.setProperty(PLAYER_DOME_STATE as never,0 as never))}catch(error){reportCaughtError("systems/skybox","if(player.getProperty(PLAYER_DOME_STATE as never)!==0)player.setProperty(PLAYER_DOME_STATE as never,0 as never) at source line 330",error);}};
 
 const updatePlayer=(player:Player,night:boolean):void=>{
   if(!valid(player))return;
@@ -367,7 +369,7 @@ const updatePlayer=(player:Player,night:boolean):void=>{
 
 const cleanupOwnedSkyboxes=(dimension:Dimension,playerId:string):void=>{
   trackedSkyboxes.delete(playerId);
-  try{for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","if(ownerMatches(entity,playerId))removeEntity(entity) at source line 359",error);}}catch(error){reportCaughtError("systems/skybox","for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch{} at source line 359",error);}
+  try{for(const entity of (countRuntimeOperation("entityQueries"),dimension.getEntities({type:SKYBOX_ENTITY})))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","if(ownerMatches(entity,playerId))removeEntity(entity) at source line 359",error);}}catch(error){reportCaughtError("systems/skybox","for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch{} at source line 359",error);}
 };
 
 
@@ -377,7 +379,7 @@ const cleanupDuplicates=():void=>{
   for(const player of cache.players??[]){
     if(!valid(player))continue;
     try{
-      const owned=player.dimension.getEntities({type:SKYBOX_ENTITY}).filter(entity=>ownerMatches(entity,player.id));
+      const owned=(countRuntimeOperation("entityQueries"),player.dimension.getEntities({type:SKYBOX_ENTITY})).filter(entity=>ownerMatches(entity,player.id));
       const tracked=trackedSkyboxes.get(player.id),keep=valid(tracked)&&owned.some(entity=>entity.id===tracked.id)?tracked:owned[0];
       if(valid(keep))trackedSkyboxes.set(player.id,keep);
       for(const entity of owned)if(!keep||entity.id!==keep.id)removeEntity(entity);
@@ -407,16 +409,16 @@ const tickSkyboxVisualContinuity=():void=>{
   }
 };
 
-world.afterEvents.playerDimensionChange.subscribe(({player,fromDimension})=>{
+world.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/skybox/event:PlayerDimensionChangeAfterEventSignal",({player,fromDimension})=>{
   try{cleanupOwnedSkyboxes(fromDimension,player.id)}catch(error){reportCaughtError("systems/skybox","cleanupOwnedSkyboxes(fromDimension,player.id) at source line 378",error);}
   fogState.delete(player.id);skyboxModeState.delete(player.id);
-});
+}));
 
-world.afterEvents.entityDie.subscribe(({deadEntity})=>{
+world.afterEvents.entityDie.subscribe(profileCallback("systems/skybox/event:EntityDieAfterEventSignal",({deadEntity})=>{
   if(!(deadEntity instanceof Player))return;
   try{cleanupOwnedSkyboxes(deadEntity.dimension,deadEntity.id)}catch(error){reportCaughtError("systems/skybox","cleanupOwnedSkyboxes(deadEntity.dimension,deadEntity.id) at source line 384",error);}
   fogState.delete(deadEntity.id);skyboxModeState.delete(deadEntity.id);
-});
+}));
 
 scheduleInterval("systems/skybox","visual",()=>{
   lastFullUpdateTick=system.currentTick;clearLegacyFog();cleanupDuplicates();

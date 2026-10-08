@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isCatalystState,isStormBodyDragon } from "../core/stormIdentity.js";
 
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -274,7 +275,7 @@ function collectFallback(tick,c){
   const seen=new Set();
   const dims=[];
   try{
-    for(const p of world.getAllPlayers()){
+    for(const p of (countRuntimeOperation("entityQueries"),world.getAllPlayers())){
       try{const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);}}catch(error){reportCaughtError("systems/StormDynamicFlight","const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);} at source line 274",error);}
     }
   }catch(error){reportCaughtError("systems/StormDynamicFlight","for(const p of world.getAllPlayers()){ try{const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);}}catch{} } at source line 276",error);}
@@ -288,7 +289,7 @@ function collectFallback(tick,c){
     const dim=dims[i];
     let storms=[];
     try{
-      storms=dim.getEntities({type:"minecraft:ender_dragon"});
+      storms=(countRuntimeOperation("entityQueries"),dim.getEntities({type:"minecraft:ender_dragon"}));
 
     }catch(error){reportCaughtError("systems/StormDynamicFlight","query fallback storm dragons",error);storms=[];}
     for(let j=0;j<storms.length;j++){

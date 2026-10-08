@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import type { Entity, Vector3 } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { measureTentacle, clamp, clampTentaclePose, reachTentaclePose, tentacleArticulation, tentacleDistance, tentacleJoints, tentacleTip } from "./proceduralTentacleMath.js";
@@ -25,7 +26,7 @@ export const probeTentacle=(entity:Entity,state:TentacleTerrainState,from:Vector
  if(!loaded(entity,from)||!loaded(entity,to)){ray.unknown=true;return true;}
  try{
   state.raycasts++;
-  const hit=measureTentacle("terrainRaycasts",()=>entity.dimension.getBlockFromRay(from,{x:(to.x-from.x)/length,y:(to.y-from.y)/length,z:(to.z-from.z)/length},{maxDistance:length,includeLiquidBlocks:false,includePassableBlocks:false}));
+  const hit=measureTentacle("terrainRaycasts",()=>(countRuntimeOperation("raycasts"),entity.dimension.getBlockFromRay(from,{x:(to.x-from.x)/length,y:(to.y-from.y)/length,z:(to.z-from.z)/length},{maxDistance:length,includeLiquidBlocks:false,includePassableBlocks:false})));
   if(!hit)return false;
   ray.hit=add(hit.block.location,hit.faceLocation);ray.block={...hit.block.location};ray.face=hit.face;return true;
  }catch(error){ray.unknown=true;reportCaughtError("systems/proceduralTentacle","terrain probe",error,{cooldownTicks:200});return true;}

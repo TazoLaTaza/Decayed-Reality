@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { world } from "@minecraft/server";
 import type { Player, Vector3 } from "@minecraft/server";
@@ -30,7 +31,7 @@ export const setStormSystemDebug=(player:Player,value:boolean):boolean=>{
 };
 
 export const tickStormSystemDebug=():void=>{
-  const players=world.getAllPlayers();if(players.length===0)return;
+  const players=(countRuntimeOperation("entityQueries"),world.getAllPlayers());if(players.length===0)return;
   for(const player of players)try{
    if(player.hasTag(DEBUG_CFG.tag))draw(player);
    if(player.hasTag(STORM_TILT_DEBUG_TAG)){

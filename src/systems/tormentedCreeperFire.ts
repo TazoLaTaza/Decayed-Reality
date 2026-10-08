@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { BlockPermutation } from "@minecraft/server";
 import type { Dimension, Vector3 } from "@minecraft/server";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -24,7 +25,7 @@ export const igniteTormentedCreeperBlast=(dimension:Dimension,location:Vector3,f
           try{
             const bounds=dimension.heightRange;
             if(at.y<=bounds.min||at.y>bounds.max)continue;
-            const target=dimension.getBlock(at),support=dimension.getBlock({x:at.x,y:at.y-1,z:at.z});
+            const target=(countRuntimeOperation("blockQueries"),dimension.getBlock(at)),support=(countRuntimeOperation("blockQueries"),dimension.getBlock({x:at.x,y:at.y-1,z:at.z}));
             if(!target||!support||target.typeId!=="minecraft:air"||support.isAir||support.isLiquid||support.isWaterlogged||PROTECTED.has(support.typeId)||NON_SUPPORT.test(support.typeId))continue;
             target.setPermutation(fire);
             placed++;

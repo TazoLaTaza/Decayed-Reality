@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
@@ -142,7 +143,7 @@ scheduleInterval("systems/endermanStormTP","gameplay",()=>{
   }catch(error){reportCaughtError("systems/endermanStormTP","const hp=cachedStorm.getComponent(\"minecraft:health\"); if(!hp) return; const cur=hp.currentValue??hp.value??0; const dim=cachedStorm.dimensi at source line 139",error);}
 },20);
 
-system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity:entity})=>{
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/endermanStormTP/event:ScriptEventCommandMessageAfterEventSignal",({id,sourceEntity:entity})=>{
   if(id!==EVENT_ID) return;
   if(!entity||!entity.isValid) return;
   if(!hasShearedComponentTrue(entity)) return;
@@ -191,4 +192,4 @@ system.afterEvents.scriptEventReceive.subscribe(({id,sourceEntity:entity})=>{
   }catch(e){
     console.error(`endermanStormTP failed: ${e}`);
   }
-});
+}));

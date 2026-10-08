@@ -1,4 +1,5 @@
 // @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isWitherStormFamily } from "../core/stormIdentity.js";
 import { stormA1CombatDisabled } from "./stormTentacleCondition.js";
 import { scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
@@ -502,7 +503,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
       ok = cmdOk.get(id) || 0;
     if (tick < ok) continue;
 
-    const a = (w.getDynamicProperty("q_last_action") ?? 0) | 0;
+    const a = ((countRuntimeOperation("dynamicReads"),w.getDynamicProperty("q_last_action")) ?? 0) | 0;
     const base = cfg.cooldown_cmd;
     const cd =
       a === 0
@@ -632,7 +633,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
     const id = st.id,
       stLoc = st.location,
       yaw = getYaw(st);
-    const ai = (st.getDynamicProperty("q_last_action") ?? 0) | 0,
+    const ai = ((countRuntimeOperation("dynamicReads"),st.getDynamicProperty("q_last_action")) ?? 0) | 0,
       siege = ai === 2;
 
     const cR_A = cfg.shockwave_ring_radius; // A center radius

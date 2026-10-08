@@ -1,3 +1,4 @@
+import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { ItemStack } from "@minecraft/server";
 import type { Block, Container, Entity, Vector3 } from "@minecraft/server";
 export const center=(p:Vector3):Vector3=>({x:Math.floor(p.x)+0.5,y:Math.floor(p.y),z:Math.floor(p.z)+0.5});
@@ -12,7 +13,7 @@ export const dropInventory=(entity:Entity):void=>{
   for(let i=0;i<inventory.size;i++){const item=inventory.getItem(i);if(!item)continue;entity.dimension.spawnItem(item,entity.location);inventory.setItem(i)}
 };
 export const ensureInventory=(block:Block,type:string):Entity=>{
-  const location=center(block.location),existing=block.dimension.getEntities({type,location,maxDistance:0.2})[0];
+  const location=center(block.location),existing=(countRuntimeOperation("entityQueries"),block.dimension.getEntities({type,location,maxDistance:0.2}))[0];
   return existing??block.dimension.spawnEntity(type,location);
 };
 export const takeOne=(container:Container,slot:number):ItemStack|undefined=>{

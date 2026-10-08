@@ -1,4 +1,5 @@
 import { system } from "@minecraft/server";
+import { countRuntimeOperation } from "./RuntimePerformance.js";
 
 export type DiagnosticLevel="debug"|"info"|"warn"|"error";
 export interface DiagnosticOptions{level?:DiagnosticLevel;cooldownTicks?:number;details?:Record<string,unknown>;}
@@ -72,6 +73,7 @@ export const logDiagnostic=(scope:string,level:DiagnosticLevel,message:string,de
 };
 export const reportCaughtError=(scope:string,operation:string,error:unknown,options:DiagnosticOptions={}):void=>{
   try{
+    countRuntimeOperation("failedOperations");
     const level=options.level??"warn",requestedCooldown=options.cooldownTicks??200,cooldown=Number.isFinite(requestedCooldown)?Math.max(1,Math.floor(requestedCooldown)):200;
     if(!(level in levels)||levels[level]<levels[minimumLevel])return;
     const cleanOperation=sanitizeOperation(operation),key=`${scope}|${cleanOperation}|${level}`,tick=tickNow(),state=states.get(key);
