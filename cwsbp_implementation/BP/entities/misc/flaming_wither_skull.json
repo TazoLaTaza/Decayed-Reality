@@ -1,0 +1,123 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "witherstormmod:flaming_wither_skull",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"runtime_identifier": "minecraft:wither_skull_dangerous"
+		},
+		"component_groups": {
+			"symbiont": {
+				"minecraft:projectile": {
+					"anchor": 1,
+					"gravity": 0.0,
+					"is_dangerous": true,
+					"reflect_on_hurt": false,
+					"catch_fire": true,
+					"inertia": 1.0,
+					"liquid_inertia": 1.0,
+					"on_hit": {
+						"definition_event": {
+							"affect_projectile": true,
+							"event_trigger": {
+								"event": "minecraft:explode",
+								"target": "self"
+							}
+						},
+						"mob_effect": {
+							"amplifier": 1,
+							"durationhard": 800,
+							"effect": "wither",
+							"durationeasy": 0,
+							"durationnormal": 200
+						}
+					},
+					"offset": [
+						0,
+						1.3,
+						0
+					],
+					"power": 0.6,
+					"isolated_physics": true
+				}
+			},
+			"minecraft:exploding": {
+				"minecraft:explode": {
+					"fuse_length": 0,
+					"fuse_lit": true,
+					"power": 5,
+					"causes_fire": true,
+					"fire_affected_by_griefing": true,
+					"destroy_affected_by_griefing": true
+				}
+			}
+		},
+		"components": {
+			"minecraft:projectile": {
+				"anchor": 1,
+				"gravity": 0.0,
+				"is_dangerous": true,
+				"reflect_on_hurt": false,
+				"catch_fire": true,
+				"inertia": 1.0,
+				"liquid_inertia": 1.0,
+				"on_hit": {
+					"mob_effect": {
+						"amplifier": 1,
+						"durationhard": 800,
+						"effect": "wither",
+						"durationeasy": 0,
+						"durationnormal": 200
+					}
+				},
+				"offset": [
+					0,
+					-0.6,
+					0
+				],
+				"power": 0.6,
+				"isolated_physics": true
+			},
+			"minecraft:dimension_bound": {},
+			"minecraft:fire_immune": true,
+			"minecraft:collision_box": {
+				"width": 0.8,
+				"height": 0.8
+			},
+			"minecraft:physics": {},
+			"minecraft:pushable": {
+				"is_pushable": false
+			},
+			"minecraft:conditional_bandwidth_optimization": {
+				"default_values": {
+					"max_optimized_distance": 80,
+					"max_dropped_ticks": 7,
+					"use_motion_prediction_hints": true
+				}
+			}
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"queue_command": {
+					"command": "playanimation @e[family=wither_storm_head,r=5,c=1] animation.wither_storm.roar"
+				}
+			},
+			"symbiont": {
+				"add": {
+					"component_groups": [
+						"symbiont"
+					]
+				}
+			},
+			"minecraft:explode": {
+				"add": {
+					"component_groups": [
+						"minecraft:exploding"
+					]
+				}
+			}
+		}
+	}
+}

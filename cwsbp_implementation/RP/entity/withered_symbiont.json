@@ -1,0 +1,105 @@
+{
+	"format_version": "1.8.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "witherstormmod:withered_symbiont",
+			"materials": {
+				"default": "entity_emissive_alpha",
+				"tear": "iron_golem",
+				"charged": "charged_creeper",
+				"bullet": "entity_nocull",
+				"blend": "slime_outer"
+			},
+			"textures": {
+				"default": "textures/entity/withered_symbiont/withered_symbiont",
+				"crackers": "textures/entity/misc/crackers",
+				"persom": "textures/entity/misc/persom",
+				"tear": "textures/entity/withered_symbiont/withered_symbiont_tear",
+				"arrow": "textures/entity/arrows",
+				"bullet": "textures/entity/shulker/spark",
+				"fireball": "textures/items/fireball",
+				"dragon_fireball": "textures/items/dragon_fireball",
+				"creeper": "textures/entity/sickened/sickened_creeper",
+				"charged": "textures/entity/creeper/creeper_armor",
+				"skull": "textures/entity/flaming_wither_skull/flaming_wither_skull"
+			},
+			"spawn_egg": {
+				"base_color": "#1D112D",
+				"overlay_color": "#BD00BF"
+			},
+			"geometry": {
+				"default": "geometry.withered_symbiont",
+				"arrow": "geometry.symbiont_arrow",
+				"bullet": "geometry.symbiont_bullet",
+				"fireball": "geometry.symbiont_fireball",
+				"creeper": "geometry.creeper.projectile",
+				"charged": "geometry.creeper.projectile.charged",
+				"skull": "geometry.symbiont.flaming_wither_skull"
+			},
+			"sound_effects": {
+				"arrow": "random.bow",
+				"arrow.shoot": "mob.wither.shoot"
+			},
+			"particle_effects": {
+				"fire": "witherstormmod:flaming_wither_skull_particle",
+				"spell": "witherstormmod:symbiont_effect",
+				"arrow": "witherstormmod:arrow_spell",
+				"fireball": "witherstormmod:fire",
+				"small_fireball": "witherstormmod:small_fire",
+				"trail": "witherstormmod:fireball_smoke_particle",
+				"dragon_trail": "witherstormmod:dragon_breath_trail",
+				"creeper": "witherstormmod:creeper_smoke_particle",
+				"bull": "witherstormmod:bullet",
+				"death": "witherstormmod:death_smoke"
+			},
+			"scripts": {
+				"pre_animation": [
+					"variable.health = query.health <= 30||query.property('witherstormmod:is_bowels');",
+					"variable.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
+					"variable.symbiont_walk_divisor = 1.0;",
+					"variable.symbiont_walk_multiplier = 4.0;"
+				]
+			},
+			"animations": {
+				"symbiont_bob": "animation.withered_symbiont.bob",
+				"zombie_attack_bare_hand": "animation.zombie.attack_bare_hand",
+				"stun": "animation.withered_symbiont.stun",
+				"death": "animation.withered_symbiont.death",
+				"casting": "animation.withered_symbiont.casting",
+				"creeper": "animation.withered_symbiont.casting.creeper",
+				"arrow": "animation.withered_symbiont.casting.arrow",
+				"skull": "animation.withered_symbiont.casting.flaming_wither_skull",
+				"dragonfireball": "animation.withered_symbiont.casting.dragonfireball",
+				"fireball": "animation.withered_symbiont.casting.fireball",
+				"small_fireball": "animation.withered_symbiont.casting.fireballsmall",
+				"bullet": "animation.withered_symbiont.casting.bullet",
+				"general": "animation.withered_symbiont.general",
+				"look_at_target": "animation.humanoid.look_at_target.default",
+				"move": "animation.withered_symbiont.walk"
+			},
+			"animation_controllers": [
+				{
+					"move": "controller.animation.withered_symbiont.move"
+				},
+				{
+					"general": "controller.animation.withered_symbiont.general"
+				},
+				{
+					"zombie_attack_bare_hand": "controller.animation.symbiont.attack_bare_hand"
+				}
+			],
+			"render_controllers": [
+				"controller.render.withered_symbiont",
+				"controller.render.withered_symbiont.tear",
+				"controller.render.symbiont.arrow",
+				"controller.render.symbiont.bullet",
+				"controller.render.symbiont.fireball",
+				"controller.render.symbiont.small_fireball",
+				"controller.render.symbiont.dragon_fireball",
+				"controller.render.symbiont.creeper",
+				"controller.render.symbiont.creeper_armor",
+				"controller.render.symbiont.flaming_wither_skull"
+			]
+		}
+	}
+}

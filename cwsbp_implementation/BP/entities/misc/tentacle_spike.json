@@ -1,0 +1,58 @@
+{
+	"format_version": "1.8.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "witherstormmod:tentacle_spike",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false
+		},
+		"components": {
+			"minecraft:collision_box": {
+				"width": 0.4,
+				"height": 1.3
+			},
+			"minecraft:physics": {
+				"has_collision": false,
+				"has_gravity": false
+			},
+			"minecraft:dimension_bound": {},
+			"minecraft:push_through": {
+				"value": 1
+			},
+			"minecraft:underwater_movement": {
+				"value": 0,
+				"max": 0
+			},
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"cause": "all",
+					"deals_damage": false
+				}
+			},
+			"minecraft:knockback_resistance": {
+				"value": 1
+			},
+			"minecraft:fire_immune": true,
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": false
+			},
+			"minecraft:water_movement": {
+				"drag_factor": 0
+			},
+			"minecraft:navigation.generic": {
+				"can_path_over_water": true,
+				"can_jump": false,
+				"can_sink": false
+			},
+			"minecraft:despawn": {
+				"filters": {
+					"test": "inactivity_timer",
+					"operator": ">=",
+					"value": 1
+				}
+			}
+		}
+	}
+}

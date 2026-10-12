@@ -1,0 +1,28 @@
+{
+	"format_version": "1.20.80",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "misc:beacon_items",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/armor_stand"
+			},
+			"geometry": {
+				"default": "geometry.beacon_items"
+			},
+			"scripts": {
+				"animate": [
+					"main"
+				]
+			},
+			"animations": {
+				"main": "animation.beacon_items.spin"
+			},
+			"render_controllers": [
+				"controller.render.default"
+			]
+		}
+	}
+}

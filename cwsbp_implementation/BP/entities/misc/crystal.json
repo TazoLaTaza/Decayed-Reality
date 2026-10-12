@@ -1,0 +1,69 @@
+{
+    "format_version": "1.15.0",
+    "minecraft:entity": {
+        "description": {
+            "identifier": "misc:crystal",
+            "is_spawnable": false,
+            "is_summonable": true,
+            "is_experimental": false
+        },
+        "component_groups": {
+            "despawn": {
+                "minecraft:instant_despawn": {}
+            }
+        },
+        "components": {
+            "minecraft:type_family": {
+                "family": [
+                    "beacon",
+                    "inanimate"
+                ]
+            },
+            "minecraft:fire_immune": true,
+            "minecraft:breathable": {
+                "breathes_lava": true,
+                "breathes_air": true,
+                "breathes_water": true,
+                "breathes_solids": true
+            },
+            "minecraft:collision_box": {
+                "height": 0,
+                "width": 0
+            },
+            "minecraft:health": {
+                "value": 1,
+                "max": 1,
+                "min": 1
+            },
+            "minecraft:damage_sensor": {
+                "triggers": {
+                    "cause": "all",
+                    "deals_damage": false
+                }
+            },
+            "minecraft:knockback_resistance": {
+                "value": 1
+            },
+            "minecraft:pushable": {
+                "is_pushable": false,
+                "is_pushable_by_piston": false
+            },
+            "minecraft:movement": {
+                "value": 0
+            },
+            "minecraft:tick_world": {
+                "never_despawn": true
+            },
+            "minecraft:persistent": {}
+        },
+        "events": {
+            "on:death": {
+                "add": {
+                    "component_groups": [
+                        "despawn"
+                    ]
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:item": {
+        "description": {
+            "identifier": "witherstormmod:withered_spider_eye",
+            "category": "nature"
+        },
+        "components": {
+            "minecraft:hover_text_color": "yellow",
+            "minecraft:icon": "withered_spider_eye",
+            "minecraft:render_offsets": "spider_eye",
+            "minecraft:use_animation": "eat"
+        }
+    }
+}

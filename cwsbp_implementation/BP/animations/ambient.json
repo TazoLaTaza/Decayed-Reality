@@ -1,0 +1,42 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.ambient.storm": {
+			"timeline": {
+				"0": [
+					"/playsound wither_storm.close.loop @a[r=128,has_property={minecraft:in_cave=false}]"
+				]
+			},
+			"loop": true,
+			"animation_length": 7.7
+		},
+		"animation.ambient.storm.half_closer": {
+			"timeline": {
+				"0": [
+					"/execute if entity @s[type=witherstormmod:wither_storm] run playsound wither_storm.loop @a[r=128]",
+					"/execute if entity @s[family=wither_storm_body] run playsound wither_storm.loop @a[rm=128,r=256,has_property={minecraft:in_cave=false}]"
+				]
+			},
+			"loop": true,
+			"animation_length": 13
+		},
+		"animation.ambient.storm.distant": {
+			"timeline": {
+				"0": [
+					"/playsound wither_storm.distant.loop @a[rm=256,r=512,has_property={minecraft:in_cave=false}]"
+				]
+			},
+			"loop": true,
+			"animation_length": 16.8
+		},
+		"animation.ambient.storm.far": {
+			"timeline": {
+				"0": [
+					"/playsound wither_storm.far.loop @a[rm=512,r=1024,has_property={minecraft:in_cave=false}]"
+				]
+			},
+			"loop": true,
+			"animation_length": 16.3
+		}
+	}
+}

@@ -1,0 +1,55 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:attachable": {
+		"description": {
+			"identifier": "witherstormmod:eye_of_the_storm.4",
+			"materials": {
+				"default": "entity_alphatest",
+				"enchanted": "entity_alphatest_glint"
+			},
+			"textures": {
+				"default": "textures/items/eye_of_the_storm/1",
+				"flipbook_1": "textures/items/eye_of_the_storm/2",
+				"flipbook_2": "textures/items/eye_of_the_storm/3",
+				"flipbook_3": "textures/items/eye_of_the_storm/4",
+				"flipbook_4": "textures/items/eye_of_the_storm/5",
+				"flipbook_5": "textures/items/eye_of_the_storm/6",
+				"flipbook_6": "textures/items/eye_of_the_storm/7",
+				"flipbook_7": "textures/items/eye_of_the_storm/8",
+				"flipbook_8": "textures/items/eye_of_the_storm/9",
+				"flipbook_9": "textures/items/eye_of_the_storm/10",
+				"flipbook_10": "textures/items/eye_of_the_storm/11",
+				"flipbook_11": "textures/items/eye_of_the_storm/12",
+				"flipbook_12": "textures/items/eye_of_the_storm/13",
+				"flipbook_13": "textures/items/eye_of_the_storm/14",
+				"flipbook_14": "textures/items/eye_of_the_storm/15",
+				"flipbook_15": "textures/items/eye_of_the_storm/16",
+				"flipbook_16": "textures/items/eye_of_the_storm/17",
+				"flipbook_17": "textures/items/eye_of_the_storm/18",
+				"flipbook_18": "textures/items/eye_of_the_storm/19",
+				"flipbook_19": "textures/items/eye_of_the_storm/20",
+				"flipbook_20": "textures/items/eye_of_the_storm/21",
+				"flipbook_21": "textures/items/eye_of_the_storm/22",
+				"flipbook_22": "textures/items/eye_of_the_storm/23",
+				"flipbook_23": "textures/items/eye_of_the_storm/24",
+				"flipbook_24": "textures/items/eye_of_the_storm/25",
+				"flipbook_25": "textures/items/eye_of_the_storm/26",
+				"enchanted": "textures/misc/enchanted_item_glint"
+			},
+			"geometry": {
+				"default": "geometry.formidiblade"
+			},
+			"animations": {
+				"wield": "animation.formidiblade.wield"
+			},
+			"scripts": {
+				"animate": [
+					"wield"
+				]
+			},
+			"render_controllers": [
+				"controller.render.witherstormmod.items_flipbook.eye_of_the_storm"
+			]
+		}
+	}
+}

@@ -1,0 +1,284 @@
+{
+	"format_version": "1.8.0",
+	"render_controllers": {
+		"controller.render.withered_symbiont": {
+			"arrays": {
+				"textures": {
+					"Array.skins": [
+						"Texture.default",
+						"Texture.crackers",
+						"Texture.persom"
+					]
+				}
+			},
+			"geometry": "geometry.default",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"array.skins[query.skin_id]"
+			]
+		},
+		"controller.render.withered_symbiont.tear": {
+			"geometry": "geometry.default",
+			"part_visibility": [
+				{
+					"*": "query.is_stunned || !query.property('witherstormmod:invulnerability')"
+				}
+			],
+			"materials": [
+				{
+					"*": "material.tear"
+				}
+			],
+			"textures": [
+				"texture.tear"
+			],
+			"ignore_lighting": true
+		},
+		"controller.render.symbiont.flaming_wither_skull": {
+			"geometry": "geometry.skull",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"texture.skull"
+			],
+			"part_visibility": [
+				{
+					"*": "query.mark_variant==7"
+				}
+			],
+			"on_fire_color": {
+				"r": 0,
+				"g": 0,
+				"b": 0,
+				"a": 0
+			}
+		},
+		"controller.render.symbiont.arrow": {
+			"geometry": "geometry.arrow",
+			"part_visibility": [
+				{
+					"*": "query.mark_variant==1"
+				}
+			],
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"texture.arrow"
+			]
+		},
+		"controller.render.symbiont.bullet": {
+			"part_visibility": [
+				{
+					"*": "query.mark_variant==3"
+				},
+				{
+					"bullet6": "query.mark_variant==3&&variable.health"
+				}
+			],
+			"geometry": "geometry.bullet",
+			"materials": [
+				{
+					"*bullet1": "material.bullet"
+				},
+				{
+					"*bullet2": "material.bullet"
+				},
+				{
+					"*bullet3": "material.bullet"
+				},
+				{
+					"*bullet4": "material.bullet"
+				},
+				{
+					"*bullet5": "material.bullet"
+				},
+				{
+					"*bullet6": "material.bullet"
+				},
+				{
+					"*blend1": "material.blend"
+				},
+				{
+					"*blend2": "material.blend"
+				},
+				{
+					"*blend3": "material.blend"
+				},
+				{
+					"*blend4": "material.blend"
+				},
+				{
+					"*blend5": "material.blend"
+				},
+				{
+					"*blend6": "material.blend"
+				}
+			],
+			"textures": [
+				"texture.bullet"
+			]
+		},
+		"controller.render.symbiont.fireball": {
+			"part_visibility": [
+				{
+					"*": "query.mark_variant==2"
+				},
+				{
+					"fireball9": false
+				},
+				{
+					"fireball10": false
+				},
+				{
+					"fireball11": false
+				},
+				{
+					"fireball12": false
+				},
+				{
+					"fireball13": false
+				},
+				{
+					"fireball14": false
+				},
+				{
+					"fireball15": false
+				},
+				{
+					"fireball16": false
+				}
+			],
+			"geometry": "geometry.fireball",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"texture.fireball"
+			]
+		},
+		"controller.render.symbiont.small_fireball": {
+			"part_visibility": [
+				{
+					"*": "query.mark_variant==10"
+				}
+			],
+			"geometry": "geometry.fireball",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"texture.fireball"
+			]
+		},
+		"controller.render.symbiont.dragon_fireball": {
+			"part_visibility": [
+				{
+					"*": "query.mark_variant==4"
+				},
+				{
+					"fireball7": false
+				},
+				{
+					"fireball8": false
+				},
+				{
+					"fireball9": false
+				},
+				{
+					"fireball10": false
+				},
+				{
+					"fireball11": false
+				},
+				{
+					"fireball12": false
+				},
+				{
+					"fireball13": false
+				},
+				{
+					"fireball14": false
+				},
+				{
+					"fireball15": false
+				},
+				{
+					"fireball16": false
+				}
+			],
+			"geometry": "geometry.fireball",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"texture.dragon_fireball"
+			]
+		},
+		"controller.render.symbiont.creeper": {
+			"part_visibility": [
+				{
+					"*": "query.mark_variant==5||query.mark_variant==9"
+				}
+			],
+			"geometry": "geometry.creeper",
+			"materials": [
+				{
+					"*": "material.default"
+				}
+			],
+			"textures": [
+				"texture.creeper"
+			]
+		},
+		"controller.render.symbiont.creeper_armor": {
+			"geometry": "geometry.charged",
+			"part_visibility": [
+				{
+					"*": "query.mark_variant==9"
+				}
+			],
+			"materials": [
+				{
+					"*": "material.charged"
+				}
+			],
+			"textures": [
+				"texture.charged"
+			],
+			"overlay_color": {
+				"r": 1,
+				"g": 1,
+				"b": 1,
+				"a": 1
+			},
+			"uv_anim": {
+				"offset": [
+					"(math.floor(query.life_time*20)+query.frame_alpha)*0.01",
+					"(math.floor(query.life_time*20)+query.frame_alpha)*0.01"
+				],
+				"scale": [
+					1,
+					1
+				]
+			},
+			"light_color_multiplier": 0.5,
+			"ignore_lighting": true
+		}
+	}
+}

@@ -1,0 +1,28 @@
+{
+    "format_version": "1.8.0",
+    "animations": {
+        "animation.wither_storm.explode": {
+            "timeline": {
+                "0.15": [
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run camerashake add @a[r=256] 0.8 1.4 positional",
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run stopsound @a ambient.tremble"
+                ],
+                "4.8": [
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run tickingarea add ~-39 ~-17 ~-39 ~39 ~17 ~39 WS_DeadBody true",
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run camerashake add @a[r=256] 0.8 1.4 positional"
+                ],
+                "6.6": [
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run structure load WS_DeadBody ~-39 ~-17 ~-39",
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run playsound mob.bones.crack @a[r=128] ~~~",
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run tickingarea remove WS_DeadBody"
+                ],
+                "6.8": [
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run tickingarea remove WS_DeadBody",
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1,r=16] run summon witherstormmod:command_block ~ ~9 ~ ~~"
+                ]
+            },
+            "loop": true,
+            "animation_length": 8.8
+        }
+    }
+}

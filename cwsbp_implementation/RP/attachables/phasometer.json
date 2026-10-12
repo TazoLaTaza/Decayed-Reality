@@ -1,0 +1,42 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:attachable": {
+        "description": {
+            "identifier": "witherstormmod:phasometer",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/items/phasometer_model"
+            },
+            "geometry": {
+                "default": "geometry.phasometer"
+            },
+            "animations": {
+                "3rd1.use": "animation.phasometer.attachables_3rd1.use",
+                "3rd1": "animation.phasometer.attachables_3rd1",
+                "1st1": "animation.phasometer.attachables_1st1"
+            },
+            "scripts": {
+                "pre_animation": [
+                    "variable.is_holding_right = 0.0;",
+                    "variable.is_holding_left = 0.0;"
+                ],
+                "animate": [
+                    {
+                        "3rd1": "!c.is_first_person && c.item_slot=='main_hand' && query.main_hand_item_use_duration <= 0.0f"
+                    },
+                    {
+                        "3rd1.use": "c.item_slot=='main_hand' && query.main_hand_item_use_duration > 0.0f"
+                    },
+                    {
+                        "1st1": "c.is_first_person && c.item_slot=='main_hand'"
+                    }
+                ]
+            },
+            "render_controllers": [
+                "controller.render.default"
+            ]
+        }
+    }
+}

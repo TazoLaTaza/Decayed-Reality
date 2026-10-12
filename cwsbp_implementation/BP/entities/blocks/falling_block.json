@@ -1,0 +1,109 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "witherstormmod:falling_block",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false
+		},
+		"component_groups": {
+			"small_cluster": {
+				"minecraft:mark_variant": {
+					"value": 0
+				}
+			},
+			"big_cluster": {
+				"minecraft:mark_variant": {
+					"value": 5
+				}
+			},
+			"cave_blocks": {
+				"minecraft:mark_variant": {
+					"value": 4
+				}
+			}
+		},
+		"components": {
+			"minecraft:body_rotation_blocked": {},
+			"minecraft:equipment": {},
+			"minecraft:type_family": {
+				"family": [
+					"threat",
+					"bom",
+					"inanimate"
+				]
+			},
+			"minecraft:despawn": {
+				"filters": {
+					"test": "actor_health",
+					"operator": "<=",
+					"value": 0
+				}
+			},
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"cause": "all",
+					"deals_damage": false
+				}
+			},
+			"minecraft:collision_box": {
+				"width": 0.98,
+				"height": 0.98
+			},
+			"minecraft:physics": {},
+			"minecraft:persistent": {},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": true
+			},
+			"minecraft:timer": {
+				"time": 30,
+				"time_down_event": {
+					"event": "despawn"
+				}
+			},
+			"minecraft:environment_sensor": {
+				"on_environment": {
+					"filters": {
+						"test": "on_ground",
+						"value": true
+					},
+					"event": "revert"
+				}
+			},
+			"minecraft:tick_world": {
+				"never_despawn": true
+			},
+			"minecraft:fire_immune": true
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"add": {
+					"component_groups": [
+						"small_cluster"
+					]
+				}
+			},
+			"cave_blocks": {
+				"add": {
+					"component_groups": [
+						"cave_blocks"
+					]
+				}
+			},
+			"big_cluster": {
+				"add": {
+					"component_groups": [
+						"big_cluster"
+					]
+				}
+			},
+			"revert": {
+				"queue_command": {
+					"command": "scriptevent witherstormmod:revert_tainted_blocks"
+				}
+			}
+		}
+	}
+}

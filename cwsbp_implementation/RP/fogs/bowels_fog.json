@@ -1,0 +1,28 @@
+{
+    "format_version": "1.21.30",
+    "minecraft:fog_settings": {
+        "description": {
+            "identifier": "witherstormmod:bowels_fog"
+        },
+        "distance": {
+            "air": {
+                "fog_start": 0,
+                "fog_end": 96,
+                "fog_color": "#FF6BF8",
+                "render_distance_type": "fixed"
+            },
+            "water": {
+                "fog_start": 0,
+                "fog_end": 96,
+                "fog_color": "#FF6BF8",
+                "render_distance_type": "fixed"
+            },
+            "weather": {
+                "fog_start": 0,
+                "fog_end": 96,
+                "fog_color": "#FF6BF8",
+                "render_distance_type": "fixed"
+            }
+        }
+    }
+}

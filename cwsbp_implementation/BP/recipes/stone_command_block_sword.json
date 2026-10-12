@@ -1,0 +1,23 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "witherstormmod:command_block_sword_stone"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"ingredients": [
+			{
+				"item": "minecraft:stone_sword"
+			},
+			{
+				"item": "witherstormmod:command_block_book"
+			}
+		],
+		"result": {
+			"item": "witherstormmod:stone_command_block_sword",
+			"count": 1
+		}
+	}
+}

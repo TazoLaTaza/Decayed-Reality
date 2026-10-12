@@ -1,3 +1,4 @@
+import { isDevourTentacleForm } from "./stormTentacleForms.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { registerStormTentacleReservation,stormTentacleClaimed,stormTentacleVictims,stormTentacleMobClaims } from "./stormTentacleReservations.js";
@@ -149,7 +150,7 @@ const fk=(state:State,pose=state.motion,age?:number,stretch=state.stretchMotion,
 };
 
 const flushFrames=()=>{
- for(const storm of cache.mainStormDragons){if(!storm.isValid)continue;if(storm.getComponent("minecraft:skin_id")?.value===1&&(storm.getComponent("minecraft:variant")?.value??0)>=7)continue;if(!storm.isValid||!STORM_POSE_PROPERTIES.every(p=>typeof storm.getProperty(p)==="number"))continue;
+ for(const storm of cache.mainStormDragons){if(!storm.isValid)continue;if(isDevourTentacleForm(storm)||storm.getComponent("minecraft:skin_id")?.value===1&&(storm.getComponent("minecraft:variant")?.value??0)>=7)continue;if(!storm.isValid||!STORM_POSE_PROPERTIES.every(p=>typeof storm.getProperty(p)==="number"))continue;
  const active=Array.from({length:5},(_,i)=>states.get(`${storm.id}/${i+1}`)).some(s=>s?.entered===system.currentTick)||Array.from({length:5},(_,index)=>index+1).some(owner=>(()=>{const s=states.get(`${storm.id}/${owner}`);return !!s&&(s.blendProgress>0||s.blendGoal>0||s.mode==="holding"||s.mode==="attack");})()||stormA1CombatDisabled(storm,owner));
  if(!active&&STORM_A1.enabled)continue;
  const frame=active?encodeStormFrame(Array.from({length:5},(_,index)=>{const state=states.get(`${storm.id}/${index+1}`),condition=stormA1Condition(storm,Date.now(),index+1);return{pose:state?.command??STORM_POSE_REST,stretch:state?.stretch??1,distalScale:condition.distalScale,disabled:condition.disabled};}),system.currentTick-1):Array(8).fill(0);

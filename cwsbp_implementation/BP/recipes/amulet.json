@@ -1,0 +1,46 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "witherstormmod:amulet"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			"ABA",
+			"CDE",
+			"AFA"
+		],
+		"key": {
+			"A": {
+				"item": "minecraft:gold_ingot",
+				"data": 0
+			},
+			"B": {
+				"item": "minecraft:diamond",
+				"data": 0
+			},
+			"C": {
+				"item": "minecraft:redstone",
+				"data": 0
+			},
+			"D": {
+				"item": "minecraft:lapis_lazuli",
+				"data": 0
+			},
+			"E": {
+				"item": "minecraft:emerald",
+				"data": 0
+			},
+			"F": {
+				"item": "minecraft:iron_ingot",
+				"data": 0
+			}
+		},
+		"result": {
+			"item": "witherstormmod:amulet",
+			"count": 1
+		}
+	}
+}

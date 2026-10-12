@@ -10,13 +10,13 @@ export const quantizeGiantPose=(pose:GiantPose,side=false):GiantPose=>{
  const angle=(n:number)=>Math.round(Math.max(-180,Math.min(180,n))*126/360)*360/126;
  return{yaw:angle(pose.yaw),pitch:angle(pose.pitch),bend:Math.round(Math.max(0,Math.min(1,pose.bend))*(side?1:6))/(side?1:6)};
 };
-export const encodeGiantFrame=(poses:readonly GiantPose[],tick:number)=>{
+export const encodeGiantFrame=(poses:readonly GiantPose[],tick:number,devour=false)=>{
  if(poses.length!==8||!Number.isFinite(tick))throw new RangeError("Expected eight poses and finite tick");
  const banks=Array(9).fill(0);
  poses.forEach((pose,i)=>{const p=quantizeGiantPose(pose,i>=6),packed=Math.round(p.yaw*126/360+63)+Math.round(p.pitch*126/360+63)*128;writeStormFrameBits(banks,GIANT_FRAME_OFFSETS[i],14,packed,GIANT_FRAME_BITS);});
- writeStormFrameBits(banks,112,8,((Math.floor(tick)%140)+140)%140,GIANT_FRAME_BITS);return banks;
+ const period=devour?300:140;writeStormFrameBits(banks,112,devour?9:8,((Math.floor(tick)%period)+period)%period,GIANT_FRAME_BITS);return banks;
 };
-export const decodeGiantFrame=(banks:readonly number[],actions:readonly number[]=[])=>{
+export const decodeGiantFrame=(banks:readonly number[],actions:readonly number[]=[],devour=false)=>{
  if(banks.length!==9||banks.some((v,i)=>!Number.isInteger(v)||v<0||v>=2**GIANT_FRAME_BITS[i]))throw new RangeError("Invalid giant frame");
- return{poses:GIANT_FRAME_OFFSETS.map((offset,i)=>{const p=readStormFrameBits(banks,offset,14,GIANT_FRAME_BITS),a=actions[i];return{yaw:(p%128-63)*360/126,pitch:(Math.floor(p/128)%128-63)*360/126,bend:i>=6?[1,4,6].includes(a)?1:0:Math.max(0,GIANT_LOWER_BEND_ACTIONS.indexOf(a as typeof GIANT_LOWER_BEND_ACTIONS[number]))/6};}),time:readStormFrameBits(banks,112,8,GIANT_FRAME_BITS)/20};
+ return{poses:GIANT_FRAME_OFFSETS.map((offset,i)=>{const p=readStormFrameBits(banks,offset,14,GIANT_FRAME_BITS),a=actions[i];return{yaw:(p%128-63)*360/126,pitch:(Math.floor(p/128)%128-63)*360/126,bend:i>=6?[1,4,6].includes(a)?1:0:Math.max(0,GIANT_LOWER_BEND_ACTIONS.indexOf(a as typeof GIANT_LOWER_BEND_ACTIONS[number]))/6};}),time:readStormFrameBits(banks,112,devour?9:8,GIANT_FRAME_BITS)/20};
 };

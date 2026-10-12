@@ -1,0 +1,125 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "misc:splash_potion",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false
+		},
+		"component_groups": {
+			"hunger_variant": {
+				"minecraft:variant": {
+					"value": 1
+				}
+			},
+			"despawn": {
+				"minecraft:transformation": {
+					"into": "minecraft:splash_potion"
+				}
+			}
+		},
+		"components": {
+			"minecraft:variant": {
+				"value": 0
+			},
+			"minecraft:collision_box": {
+				"width": 0.25,
+				"height": 0.25
+			},
+			"minecraft:projectile": {
+				"on_hit": {
+					"definition_event": {
+						"affect_projectile": true,
+						"event_trigger": {
+							"event": "effect"
+						}
+					},
+					"douse_fire": {}
+				},
+				"power": 0.5,
+				"gravity": 0.05,
+				"angle_offset": -20,
+				"isolated_physics": true
+			},
+			"minecraft:physics": {},
+			"minecraft:pushable": {
+				"is_pushable": true,
+				"is_pushable_by_piston": true
+			},
+			"minecraft:conditional_bandwidth_optimization": {
+				"default_values": {
+					"max_optimized_distance": 80,
+					"max_dropped_ticks": 5,
+					"use_motion_prediction_hints": true
+				}
+			}
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"randomize": [
+					{
+						"weight": 3
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"hunger_variant"
+							]
+						}
+					}
+				]
+			},
+			"effect": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "is_variant",
+							"value": 1
+						},
+						"queue_command": {
+							"command": [
+								"effect @e[r=2.5] hunger 15 1",
+								"effect @e[r=4] hunger 8 1"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "is_variant",
+							"value": 0
+						},
+						"randomize": [
+							{
+								"weight": 1,
+								"queue_command": {
+									"command": [
+										"effect @e[r=2.5] mining_fatigue 14 1",
+										"effect @e[r=4] mining_fatigue 7"
+									]
+								}
+							},
+							{
+								"weight": 1,
+								"queue_command": {
+									"command": [
+										"effect @e[r=2.5] blindness 13",
+										"effect @e[r=4] blindness 7"
+									]
+								}
+							}
+						]
+					},
+					{
+						"add": {
+							"component_groups": [
+								"despawn"
+							]
+						}
+					}
+				]
+			}
+		}
+	}
+}

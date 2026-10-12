@@ -1,0 +1,616 @@
+{
+	"format_version": "1.21.130",
+	"minecraft:block": {
+		"description": {
+			"identifier": "witherstormmod:tainted_cobblestone_wall",
+			"menu_category": {
+				"category": "construction"
+			},
+			"states": {
+				"witherstormmod:wall_post_bit": [
+					false,
+					true
+				],
+				"witherstormmod:wall_connection_type_north": [
+					/*"none",
+					"short",
+					"tall"*/
+					false,
+					true
+				],
+				"witherstormmod:wall_connection_type_south": [
+					/*"none",
+					"short",
+					"tall"*/
+					false,
+					true
+				],
+				"witherstormmod:wall_connection_type_east": [
+					/*"none",
+					"short",
+					"tall"*/
+					false,
+					true
+				],
+				"witherstormmod:wall_connection_type_west": [
+					/*"none",
+					"short",
+					"tall"*/
+					false,
+					true
+				]
+				//"witherstormmod:wall_post_bit": [ false, true ] no idea wtf does this do
+			}
+		},
+		"permutations": [
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-4,
+							0,
+							-8
+						],
+						"size": [
+							8,
+							16,
+							12
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-4,
+							0,
+							-8
+						],
+						"size": [
+							8,
+							24,
+							12
+						]
+					}
+				}
+			},
+			{
+				"condition": "!q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-4,
+							0,
+							-4
+						],
+						"size": [
+							8,
+							16,
+							12
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-4,
+							0,
+							-4
+						],
+						"size": [
+							8,
+							24,
+							12
+						]
+					}
+				}
+			},
+			{
+				"condition": "!q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-4
+						],
+						"size": [
+							12,
+							16,
+							8
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-4
+						],
+						"size": [
+							12,
+							24,
+							8
+						]
+					}
+				}
+			},
+			{
+				"condition": "!q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-4,
+							0,
+							-4
+						],
+						"size": [
+							12,
+							16,
+							8
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-4,
+							0,
+							-4
+						],
+						"size": [
+							12,
+							24,
+							8
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							12,
+							16,
+							12
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							12,
+							24,
+							12
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-4,
+							0,
+							-8
+						],
+						"size": [
+							12,
+							16,
+							12
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-4,
+							0,
+							-8
+						],
+						"size": [
+							12,
+							24,
+							12
+						]
+					}
+				}
+			},
+			{
+				"condition": "!q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-4
+						],
+						"size": [
+							12,
+							16,
+							12
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-4
+						],
+						"size": [
+							12,
+							24,
+							12
+						]
+					}
+				}
+			},
+			{
+				"condition": "!q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-4,
+							0,
+							-4
+						],
+						"size": [
+							12,
+							16,
+							12
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-4,
+							0,
+							-4
+						],
+						"size": [
+							12,
+							24,
+							12
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_connection_type_west') && !q.block_state('witherstormmod:wall_post_bit')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-3,
+							0,
+							-8
+						],
+						"size": [
+							6,
+							13,
+							16
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-3,
+							0,
+							-8
+						],
+						"size": [
+							6,
+							24,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "!q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west') && !q.block_state('witherstormmod:wall_post_bit')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-3
+						],
+						"size": [
+							16,
+							13,
+							6
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-3
+						],
+						"size": [
+							16,
+							24,
+							6
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_connection_type_west') && q.block_state('witherstormmod:wall_post_bit')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-3,
+							0,
+							-8
+						],
+						"size": [
+							6,
+							16,
+							16
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-3,
+							0,
+							-8
+						],
+						"size": [
+							6,
+							24,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "!q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west') && q.block_state('witherstormmod:wall_post_bit')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-3
+						],
+						"size": [
+							16,
+							16,
+							6
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-3
+						],
+						"size": [
+							16,
+							24,
+							6
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							16,
+							12
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							24,
+							12
+						]
+					}
+				}
+			},
+			{
+				"condition": "!q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-4
+						],
+						"size": [
+							16,
+							16,
+							12
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-4
+						],
+						"size": [
+							16,
+							24,
+							12
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							12,
+							16,
+							16
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							12,
+							24,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": {
+						"origin": [
+							-4,
+							0,
+							-8
+						],
+						"size": [
+							12,
+							16,
+							16
+						]
+					},
+					"minecraft:collision_box": {
+						"origin": [
+							-4,
+							0,
+							-8
+						],
+						"size": [
+							12,
+							24,
+							16
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west')",
+				"components": {
+					"minecraft:selection_box": true,
+					"minecraft:collision_box": {
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							24,
+							16
+						]
+					}
+				}
+			}
+		],
+		"components": {
+			"minecraft:tick": {
+				"interval_range": [
+					4,
+					4
+				]
+			},
+			"minecraft:liquid_detection": {
+				"detection_rules": [
+					{
+						"liquid_type": "water",
+						"can_contain_liquid": true,
+						"on_liquid_touches": "blocking"
+					}
+				]
+			},
+			"witherstormmod:block_connection": {
+				"type": "wall"
+			},
+			"minecraft:support": {
+				"shape": "fence"
+			},
+			"tag:stone": {},
+			"minecraft:item_visual": {
+				"geometry": "geometry.tainted_wall_item",
+				"material_instances": {
+					"*": {
+						"texture": "tainted_cobblestone"
+					}
+				}
+			},
+			"minecraft:geometry": {
+				"identifier": "geometry.tainted_wall",
+				"bone_visibility": {
+					"wall": "(!q.block_state('witherstormmod:wall_connection_type_north') || !q.block_state('witherstormmod:wall_connection_type_south') || q.block_state('witherstormmod:wall_connection_type_east') || q.block_state('witherstormmod:wall_connection_type_west')) && (q.block_state('witherstormmod:wall_connection_type_north') || q.block_state('witherstormmod:wall_connection_type_south') || !q.block_state('witherstormmod:wall_connection_type_east') || !q.block_state('witherstormmod:wall_connection_type_west'))",
+					"side_ns": "q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west') && !q.block_state('witherstormmod:wall_post_bit')",
+					"side_ew": "q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_post_bit')",
+					"part_north": "q.block_state('witherstormmod:wall_connection_type_north') && !q.block_state('witherstormmod:wall_post_bit')",
+					"part_south": "q.block_state('witherstormmod:wall_connection_type_south') && !q.block_state('witherstormmod:wall_post_bit')",
+					"part_east": "q.block_state('witherstormmod:wall_connection_type_east') && !q.block_state('witherstormmod:wall_post_bit')",
+					"part_west": "q.block_state('witherstormmod:wall_connection_type_west') && !q.block_state('witherstormmod:wall_post_bit')",
+					"bottom_side_ns": "q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_connection_type_west') && q.block_state('witherstormmod:wall_post_bit')",
+					"bottom_side_ew": "q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_post_bit')",
+					"bottom_north": "q.block_state('witherstormmod:wall_connection_type_north') && q.block_state('witherstormmod:wall_post_bit')",
+					"bottom_south": "q.block_state('witherstormmod:wall_connection_type_south') && q.block_state('witherstormmod:wall_post_bit')",
+					"bottom_east": "q.block_state('witherstormmod:wall_connection_type_east') && q.block_state('witherstormmod:wall_post_bit')",
+					"bottom_west": "q.block_state('witherstormmod:wall_connection_type_west') && q.block_state('witherstormmod:wall_post_bit')"
+				}
+			},
+			"minecraft:selection_box": {
+				"origin": [
+					-4,
+					0,
+					-4
+				],
+				"size": [
+					8,
+					16,
+					8
+				]
+			},
+			"minecraft:collision_box": {
+				"origin": [
+					-4,
+					0,
+					-4
+				],
+				"size": [
+					8,
+					24,
+					8
+				]
+			},
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "tainted_cobblestone"
+				}
+			},
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 2
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 6
+			},
+			"minecraft:map_color": "#71507f"
+		}
+	}
+}

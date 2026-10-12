@@ -1,0 +1,158 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "witherstormmod:formidibomb",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"properties": {
+				"witherstormmod:from_explosion": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				}
+			},
+			"scripts": {
+				"animate": [
+					{
+						"explode_fast": "query.property('witherstormmod:from_explosion')"
+					},
+					"explode",
+					"bom"
+				]
+			},
+			"animations": {
+				"explode_fast": "animation.formidibomb.fast",
+				"explode": "animation.formidibomb",
+				"bom": "controller.animation.formidibomb"
+			}
+		},
+		"component_groups": {
+			"minecraft:instant_despawn": {
+				"minecraft:instant_despawn": {}
+			},
+			"ground": {
+				"minecraft:is_saddled": {}
+			},
+			"explode": {
+				"minecraft:explode": {
+					"fuse_length": 0,
+					"fuse_lit": true,
+					"power": 50,
+					"causes_fire": true
+				}
+			}
+		},
+		"components": {
+			"minecraft:body_rotation_blocked": {},
+			"minecraft:equipment": {},
+			"minecraft:type_family": {
+				"family": [
+					"threat",
+					"bom",
+					"inanimate"
+				]
+			},
+			"minecraft:despawn": {
+				"filters": {
+					"test": "actor_health",
+					"operator": "<=",
+					"value": 0
+				}
+			},
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"cause": "all",
+					"deals_damage": false
+				}
+			},
+			"minecraft:timer": {
+				"looping": false,
+				"time": 60.1,
+				"time_down_event": {
+					"event": "explode"
+				}
+			},
+			"minecraft:collision_box": {
+				"width": 0.98,
+				"height": 0.98
+			},
+			"minecraft:physics": {},
+			"minecraft:persistent": {},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": true
+			},
+			"minecraft:environment_sensor": {
+				"on_environment": [
+					{
+						"filters": {
+							"test": "has_tag",
+							"subject": "self",
+							"value": "absorbed"
+						},
+						"event": "float"
+					},
+					{
+						"filters": {
+							"test": "has_tag",
+							"subject": "self",
+							"operator": "!=",
+							"value": "absorbed"
+						},
+						"event": "ground"
+					}
+				]
+			},
+			"minecraft:tick_world": {
+				"never_despawn": true
+			},
+			"minecraft:fire_immune": true,
+			"minecraft:conditional_bandwidth_optimization": {
+				"default_values": {
+					"max_optimized_distance": 80,
+					"max_dropped_ticks": 5,
+					"use_motion_prediction_hints": true
+				}
+			}
+		},
+		"events": {
+			"explode": {
+				"sequence": [
+					{
+						"queue_command": {
+							"command": "function formidi/explode"
+						}
+					},
+					{
+						"add": {
+							"component_groups": [
+								"explode"
+							]
+						}
+					}
+				]
+			},
+			"from_explosion": {
+				"set_property": {
+					"witherstormmod:from_explosion": true
+				}
+			},
+			"float": {
+				"remove": {
+					"component_groups": [
+						"ground"
+					]
+				}
+			},
+			"ground": {
+				"add": {
+					"component_groups": [
+						"ground"
+					]
+				}
+			}
+		}
+	}
+}

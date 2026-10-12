@@ -1,0 +1,59 @@
+{
+	"format_version": "1.15.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "misc:pre_blue_flaming_skull",
+			"is_spawnable": false,
+			"is_summonable": false,
+			"is_experimental": false,
+			"runtime_identifier": "minecraft:snowball"
+		},
+		"component_groups": {
+			"proj_norm": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:blue_flaming_wither_skull"
+				}
+			},
+			"proj_hurt": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:blue_flaming_wither_skull<hurt>"
+				}
+			}
+		},
+		"components": {
+			"minecraft:collision_box": {
+				"width": 0,
+				"height": 0
+			},
+			"minecraft:dimension_bound": {},
+			"minecraft:physics": {
+				"has_collision": false
+			},
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"cause": "all",
+					"deals_damage": false
+				}
+			},
+			"minecraft:pushable": {
+				"is_pushable": false
+			}
+		},
+		"events": {
+			"minecraft:entity_born": {
+				"add": {
+					"component_groups": [
+						"proj_norm"
+					]
+				}
+			},
+			"hurt": {
+				"add": {
+					"component_groups": [
+						"proj_hurt"
+					]
+				}
+			}
+		}
+	}
+}

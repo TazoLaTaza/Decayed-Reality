@@ -1,0 +1,33 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.command_block.revive": {
+			"timeline": {
+				"2.2": [
+					"/event entity @e[type=minecraft:ender_dragon,has_property={witherstormmod:is_playing_dead=true},c=1] rise",
+					"/execute as @a[r=256] run music stop"
+				]
+			},
+			"loop": false,
+			"animation_length": 13.5
+		},
+		"animation.command_block.player_approach_detection": {
+			"timeline": {
+				"1.5": [
+					"/execute if entity @p[m=s,r=7] run event entity @s close"
+				]
+			},
+			"loop": true,
+			"animation_length": 2.1
+		},
+		"animation.command_block.self_revive": {
+			"timeline": {
+				"3600": [
+					"@s revive"
+				]
+			},
+			"loop": false,
+			"animation_length": 3600.1
+		}
+	}
+}

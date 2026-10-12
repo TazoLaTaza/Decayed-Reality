@@ -1,0 +1,490 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "symbiont:sickened_spawn",
+			"is_spawnable": false,
+			"is_summonable": false,
+			"is_experimental": false
+		},
+		"component_groups": {
+			"zombie": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_zombie<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"spider": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_spider",
+					"delay": 0.1
+				}
+			},
+			"skeleton": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_skeleton<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"creeper": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_creeper",
+					"delay": 0.1
+				}
+			},
+			"villager": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_villager<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"pillager": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_pillager<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"cow": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_cow<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"mooshroom": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_mooshroom<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"chicken": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_chicken<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"pig": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_pig<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"vindicator": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_vindicator",
+					"delay": 0.1
+				}
+			},
+			"bee": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_bee<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"cat": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_cat<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"wolf": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_wolf<minecraft:entity_spawned>",
+					"delay": 0.1
+				}
+			},
+			"snow_golem": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_snow_golem",
+					"delay": 0.1
+				}
+			},
+			"parrot": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_parrot",
+					"delay": 0.1
+				}
+			},
+			"zombie2": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_zombie<minecraft:entity_spawned_symbiont>",
+					"delay": 0.1
+				}
+			},
+			"skeleton2": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_skeleton<minecraft:entity_spawned_symbiont>",
+					"delay": 0.1
+				}
+			},
+			"villager2": {
+				"minecraft:transformation": {
+					"into": "witherstormmod:sickened_villager<minecraft:entity_spawned_symbiont>",
+					"delay": 0.1
+				}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": [
+					"inanimate"
+				]
+			},
+			"minecraft:dimension_bound": {},
+			"minecraft:health": {
+				"value": 1,
+				"max": 1,
+				"min": 1
+			},
+			"minecraft:physics": {
+				"has_gravity": false,
+				"has_collision": false
+			},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": false
+			}
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"randomize": [
+					{
+						"weight": 2,
+						"add": {
+							"component_groups": [
+								"zombie"
+							]
+						}
+					},
+					{
+						"weight": 2,
+						"add": {
+							"component_groups": [
+								"skeleton"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"spider"
+							]
+						}
+					},
+					{
+						"weight": 2,
+						"add": {
+							"component_groups": [
+								"creeper"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"villager"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"pillager"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"cow"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"mooshroom"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"chicken"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"pig"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"vindicator"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"bee"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"cat"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"parrot"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"wolf"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"filters": {
+							"all_of": [
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "nether"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "mesa"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "savanna"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "desert"
+								},
+								{
+									"test": "in_water_or_rain",
+									"value": false
+								}
+							]
+						},
+						"add": {
+							"component_groups": [
+								"snow_golem"
+							]
+						}
+					}
+				]
+			},
+			"minecraft:entity_spawned2": {
+				"randomize": [
+					{
+						"weight": 2,
+						"add": {
+							"component_groups": [
+								"zombie2"
+							]
+						}
+					},
+					{
+						"weight": 2,
+						"add": {
+							"component_groups": [
+								"skeleton2"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"spider"
+							]
+						}
+					},
+					{
+						"weight": 2,
+						"add": {
+							"component_groups": [
+								"creeper"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"villager2"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"pillager"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"cow"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"mooshroom"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"chicken"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"pig"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"vindicator"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"bee"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"cat"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"parrot"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"wolf"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"filters": {
+							"all_of": [
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "nether"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "mesa"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "savanna"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "desert"
+								},
+								{
+									"test": "in_water_or_rain",
+									"value": false
+								}
+							]
+						},
+						"add": {
+							"component_groups": [
+								"snow_golem"
+							]
+						}
+					}
+				]
+			},
+			"minecraft:entity_spawned_illagers": {
+				"randomize": [
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"pillager"
+							]
+						}
+					},
+					{
+						"weight": 1,
+						"add": {
+							"component_groups": [
+								"vindicator"
+							]
+						}
+					}
+				]
+			}
+		}
+	}
+}

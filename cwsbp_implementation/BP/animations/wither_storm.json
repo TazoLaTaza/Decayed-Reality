@@ -1,0 +1,223 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.wither_storm.spawn_block": {
+			"timeline": {
+				"0": [
+					"/execute if entity @s[tag=!phase6] run summon witherstormmod:block_cluster ~~~~~ cluster6",
+					"/execute if entity @s[tag=!phase6] run summon witherstormmod:block_cluster ~~~~~ cluster6"
+				],
+				"0.8": [
+					"/execute if entity @s[tag=!phase6] run summon witherstormmod:block_cluster ~~~~~ cluster6"
+				]
+			},
+			"loop": true,
+			"animation_length": 5.5
+		},
+		"animation.wither_storm.spawn_heads": {
+			"timeline": {
+				"0": [
+					"/scriptevent witherstormmod:spawn_heads"
+				]
+			},
+			"loop": true,
+			"animation_length": 1.5
+		},
+		"animation.wither_storm.finale": {
+			"timeline": {
+				"0": [
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ finale",
+					"/summon witherstormmod:block_cluster ~~~ ~ ~ cluster1"
+				]
+			},
+			"loop": true,
+			"animation_length": 0.01
+		},
+		"animation.wither_storm.spawn_small_block": {
+			"timeline": {
+				"0": [
+					"/execute if entity @e[family=wither_storm_body,has_property={witherstormmod:constant_blackhole=true}] run summon witherstormmod:block_cluster ^80^^64 ~~ debris_cluster",
+					"/execute if entity @e[family=wither_storm_body,has_property={witherstormmod:constant_blackhole=true}] run summon witherstormmod:block_cluster ^80^^64 ~~ debris_cluster",
+					"/execute if entity @e[family=wither_storm_body,has_property={witherstormmod:constant_blackhole=true}] run summon witherstormmod:block_cluster ^72^^56 ~~ debris_cluster",
+					"/execute if entity @e[family=wither_storm_body,has_property={witherstormmod:constant_blackhole=true}] run summon witherstormmod:block_cluster ^72^^56 ~~ debris_cluster",
+					"/execute if entity @e[family=wither_storm_body,has_property={witherstormmod:constant_blackhole=true}] run summon witherstormmod:block_cluster ^64^^48 ~~ debris_cluster",
+					"/execute if entity @e[family=wither_storm_body,has_property={witherstormmod:constant_blackhole=true}] run summon witherstormmod:block_cluster ^64^^48 ~~ debris_cluster"
+				]
+			},
+			"loop": true,
+			"animation_length": 0.3
+		},
+		"animation.wither_storm.rotate": {
+			"timeline": {
+				"15": [
+					"/tp ~~~ ~10~"
+				]
+			},
+			"loop": true,
+			"animation_length": 15.5
+		},
+		"animation.wither_storm.symbiont": {
+			"timeline": {
+				"1800": [
+					"@s symbiont_ready",
+					"/tag @s remove distract"
+				]
+			},
+			"loop": true,
+			"animation_length": 1800.1
+		},
+		"animation.cluster.wait": {
+			"timeline": {
+				"0.7": [
+					"/tag @s remove wait_short",
+					"/tag @s[tag=cluster1] add tint"
+				],
+				"0.80": [
+					"/tag @s remove wait"
+				],
+				"1": [
+					"/tag @s add tint"
+				]
+			},
+			"loop": false,
+			"animation_length": 1.2
+		},
+		"animation.wither_storm.distract": {
+			"timeline": {
+				"0": [
+					"/execute unless entity @s[tag=distract] run tag @r[m=!spectator] add follow"	
+				],
+				"299": [
+					"/execute unless entity @s[tag=symbiont] if entity @p[tag=follow,rm=100] run event entity @s distract",
+					"/tag @e remove follow"
+				]
+			},
+			"loop": true,
+			"animation_length": 300
+		},
+		"animation.wither_storm.add_sickness": {
+			"timeline": {
+				"140": [
+					"/event entity @e[type=zombie,r=256] sick",
+					"/event entity @e[type=creeper,r=256] sick",
+					"/event entity @e[type=spider,r=256] sick",
+					"/event entity @e[type=skeleton,r=256] sick",
+					"/event entity @e[type=villager,r=256] sick",
+					"/event entity @e[type=zombie_villager,r=256] sick",
+					"/event entity @e[type=pig,r=256] sick",
+					"/event entity @e[type=bee,r=256] sick",
+					"/event entity @e[type=cat,r=256] sick",
+					"/event entity @e[type=wolf,r=256] sick",
+					"/event entity @e[type=parrot,r=256] sick",
+					"/event entity @e[type=vindicator,r=256] sick",
+					"/event entity @e[type=pillager,r=256] sick",
+					"/event entity @e[type=cow,r=256] sick",
+					"/event entity @e[type=chicken,r=256] sick",
+					"/event entity @e[type=iron_golem,r=256] sick",
+					"/event entity @e[type=mooshroom,r=256] sick",
+					"/event entity @e[type=phantom,r=256] sick"
+				],
+				"280": [
+					"/event entity @e[type=zombie,r=256] sick",
+					"/event entity @e[type=creeper,r=256] sick",
+					"/event entity @e[type=spider,r=256] sick",
+					"/event entity @e[type=skeleton,r=256] sick",
+					"/event entity @e[type=villager,r=256] sick",
+					"/event entity @e[type=zombie_villager,r=256] sick",
+					"/event entity @e[type=pig,r=256] sick",
+					"/event entity @e[type=bee,r=256] sick",
+					"/event entity @e[type=cat,r=256] sick",
+					"/event entity @e[type=wolf,r=256] sick",
+					"/event entity @e[type=parrot,r=256] sick",
+					"/event entity @e[type=vindicator,r=256] sick",
+					"/event entity @e[type=pillager,r=256] sick",
+					"/event entity @e[type=cow,r=256] sick",
+					"/event entity @e[type=chicken,r=256] sick",
+					"/event entity @e[type=iron_golem,r=256] sick",
+					"/event entity @e[type=mooshroom,r=256] sick",
+					"/event entity @e[type=phantom,r=256] sick"
+				],
+				"300": [
+					"/event entity @p[r=256,m=0,tag=!sick,tag=!eaten_soup] sickness"
+				],
+				"420": [
+					"/event entity @e[type=zombie,r=256] sick",
+					"/event entity @e[type=creeper,r=256] sick",
+					"/event entity @e[type=spider,r=256] sick",
+					"/event entity @e[type=skeleton,r=256] sick",
+					"/event entity @e[type=villager,r=256] sick",
+					"/event entity @e[type=zombie_villager,r=256] sick",
+					"/event entity @e[type=pig,r=256] sick",
+					"/event entity @e[type=bee,r=256] sick",
+					"/event entity @e[type=cat,r=256] sick",
+					"/event entity @e[type=wolf,r=256] sick",
+					"/event entity @e[type=parrot,r=256] sick",
+					"/event entity @e[type=vindicator,r=256] sick",
+					"/event entity @e[type=pillager,r=256] sick",
+					"/event entity @e[type=cow,r=256] sick",
+					"/event entity @e[type=chicken,r=256] sick",
+					"/event entity @e[type=iron_golem,r=256] sick",
+					"/event entity @e[type=mooshroom,r=256] sick",
+					"/event entity @e[type=phantom,r=256] sick"
+				]
+			},
+			"loop": true,
+			"animation_length": 420.1
+		},
+		"animation.player.soup_limit": {
+			"timeline": {
+				"1800": [
+					"/tag @s remove eaten_soup"
+				]
+			},
+			"loop": true,
+			"animation_length": 1800.1
+		},
+		"animation.symbiont.summon": {
+			"timeline": {
+				"0": [
+					"/execute if entity @p[r=100] unless entity @e[type=witherstormmod:withered_symbiont,r=256] run summon witherstormmod:withered_symbiont ~~~~~ minecraft:entity_spawn_storm"
+				]
+			},
+			"loop": true,
+			"animation_length": 1
+		},
+		"animation.beam.sound": {
+			"timeline": {
+				"0": [
+					"/playsound mob.wither_storm.tractor_beam @s[has_property={witherstormmod:is_on_beam=true}] ~ ~ ~ 0.75"
+				],
+				"5": [
+					"/playsound mob.wither_storm.tractor_beam2 @s[has_property={witherstormmod:is_on_beam=true}] ~ ~ ~ 0.75"
+				],
+				"9": [
+					"/playsound mob.wither_storm.tractor_beam3 @s[has_property={witherstormmod:is_on_beam=true}] ~ ~ ~ 0.75"
+				]
+			},
+			"loop": true,
+			"animation_length": 11.1
+		}
+	}
+}

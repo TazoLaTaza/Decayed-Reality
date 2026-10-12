@@ -1,0 +1,7 @@
+{
+	"format_version": "1.21.30",
+	"minecraft:texture_set": {
+		"color": "tainted_jack_o_lantern",
+		"metalness_emissive_roughness_subsurface": "tainted_jack_o_lantern_mers"
+	}
+}

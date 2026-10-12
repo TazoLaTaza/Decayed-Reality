@@ -1,0 +1,143 @@
+{
+    "materials": {
+        "version": "1.0.0",
+        "tools:entity_alphatest": {
+            "+defines": [
+                "USE_UV_ANIM"
+            ]
+        },
+        "tractor_beam:entity_beam_additive": {
+            "+states": [
+                "DisableCulling"
+            ],
+            "-defines": [
+                "FANCY"
+            ]
+        },
+        "entity_nocull_v2:entity_nocull": {
+            "+samplerStates": [
+                {
+                    "samplerIndex": 1,
+                    "textureWrap": "Repeat"
+                }
+            ],
+            "msaaSupport": "Both"
+        },
+        "skybox_large:entity_alphatest": {
+            "+states": [
+                "EnableStencilTest",
+                "StencilWrite",
+                "DisableDepthWrite"
+            ],
+            "-defines": ["FANCY"],
+            "backFace": {
+                "stencilFunc": "Always",
+                "stencilPassOp": "Replace"
+            },
+            "frontFace": {
+                "stencilFunc": "Always",
+                "stencilPassOp": "Replace"
+            },
+            "stencilRef": 3
+        },
+        "alphablend_nocull:entity_alphablend": {
+            "+states": [
+                "DisableCulling",
+                "DisableDepthWrite"
+            ]
+        },
+        "amulet_glare:alphablend_nocull": {
+            "-defines": [
+                "FANCY"
+            ]
+        },
+        "beacon_beam_transparent:entity": {
+          "+states": [
+            "Blending",
+            "DisableCulling",
+            "DisableDepthWrite",
+            "DisableAlphaWrite"
+          ],
+          "vertexShader": "shaders/color_uv.vertex",
+          "vrGeometryShader": "shaders/color_uv.geometry",
+          "fragmentShader": "shaders/color_texture.fragment",
+          "blendSrc": "SourceAlpha",
+          "blendDst": "OneMinusSrcAlpha",
+          "vertexFields": [
+            {
+              "field": "Position"
+            },
+            {
+              "field": "Color"
+            },
+            {
+              "field": "Normal"
+            },
+            {
+              "field": "UV0"
+            }
+          ],
+          "variants": [
+            {
+              "skinning": {
+                "+defines": [
+                  "USE_SKINNING"
+                ],
+                "vertexFields": [
+                  {
+                    "field": "Position"
+                  },
+                  {
+                    "field": "BoneId0"
+                  },
+                  {
+                    "field": "Color"
+                  },
+                  {
+                    "field": "Normal"
+                  },
+                  {
+                    "field": "UV0"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "sick:iron_golem": {
+            "+defines": [
+                "ALPHA_TEST"
+            ],
+            "+states": [
+                "DisableDepthWrite",
+                "Blending",
+                "DisableCulling"
+            ]
+        },
+        "wither_storm_dissolve_layer1:entity_dissolve_layer1": {
+            "+defines": [
+                "USE_EMISSIVE"
+            ]
+        },
+        "wither_storm_head_dissolve_layer0:entity_dissolve_layer0": {
+            "+states": [
+                "DisableCulling"
+            ]
+        },
+        "wither_storm_head_dissolve_layer1:wither_storm_dissolve_layer1": {
+            "+states": [
+                "DisableCulling"
+            ]
+        },
+        "wither_storm_hurt_dissolve_layer1:entity_dissolve_layer1": {
+            "+states": [
+                "DisableCulling"
+            ]
+        },
+        "pulse:entity_alphablend": {
+            "+defines": [
+                "USE_UV_ANIM"
+            ]
+        }
+    }
+}

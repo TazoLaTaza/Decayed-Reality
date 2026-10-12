@@ -1,0 +1,48 @@
+{
+	"format_version": "1.21.80",
+	"minecraft:block": {
+		"description": {
+			"identifier": "witherstormmod:super_beacon",
+			"states": {
+				"witherstormmod:is_locked": [
+					false,
+					true
+				]
+			}
+		},
+		"components": {
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 3.5
+			},
+			"minecraft:custom_components": [
+				"witherstormmod:interactable"
+			],
+			"minecraft:destructible_by_explosion": false,
+			"minecraft:light_emission": 15,
+			"minecraft:light_dampening": 0,
+			"minecraft:geometry": {
+				"identifier": "geometry.super_beacon"
+			},
+			"minecraft:destruction_particles": {
+				"texture": "tainted_glass"
+			},
+			"minecraft:map_color": "#71507f",
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "amulet",
+					"face_dimming": false,
+					"ambient_occlusion": false,
+					"render_method": "alpha_test"
+				},
+				"up": {
+					"texture": "super_beacon_glass",
+					"render_method": "alpha_test"
+				},
+				"down": {
+					"texture": "hardened_flesh_block",
+					"render_method": "alpha_test"
+				}
+			}
+		}
+	}
+}

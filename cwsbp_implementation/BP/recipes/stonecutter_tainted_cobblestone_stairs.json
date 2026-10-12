@@ -1,0 +1,20 @@
+{
+	"format_version": "1.12",
+	"minecraft:recipe_shapeless": {
+		"description": {
+			"identifier": "witherstormmod:stonecutter_tainted_cobblestone_stairs"
+		},
+		"tags": [
+			"stonecutter"
+		],
+		"ingredients": [
+			{
+				"item": "witherstormmod:tainted_cobblestone"
+			}
+		],
+		"result": {
+			"item": "witherstormmod:tainted_cobblestone_stairs",
+			"count": 1
+		}
+	}
+}

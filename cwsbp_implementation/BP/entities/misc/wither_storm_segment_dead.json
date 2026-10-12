@@ -1,0 +1,91 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "witherstormmod:wither_storm_segment_dead",
+			"is_spawnable": false,
+			"is_summonable": false,
+			"is_experimental": false
+		},
+		"component_groups": {
+			"mark1": {
+				"minecraft:mark_variant": {
+					"value": 1
+				}
+			},
+			"minecraft:instant_despawn": {
+				"minecraft:instant_despawn": {}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": [
+					"wither_storm",
+					"wither_storm_segment_dead",
+					"inanimate"
+				]
+			},
+			"minecraft:fire_immune": true,
+			"minecraft:breathable": {
+				"breathes_lava": true,
+				"breathes_air": true,
+				"breathes_water": true,
+				"breathes_solids": true
+			},
+			"minecraft:health": {
+				"value": 1,
+				"max": 1,
+				"min": 1
+			},
+			"minecraft:damage_sensor": {
+				"triggers": {
+					"cause": "all",
+					"deals_damage": false
+				}
+			},
+			"minecraft:knockback_resistance": {
+				"value": 1
+			},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": false
+			},
+			"minecraft:tick_world": {
+				"never_despawn": true
+			},
+			"minecraft:cannot_be_attacked": {},
+			"minecraft:persistent": {},
+			"minecraft:physics": {}
+		},
+		"events": {
+			"minecraft:entity_born": {
+				"queue_command": {
+					"command": [
+						"tp ^50 ^40 ^10",
+						"effect @s slow_falling 3 255 true"
+					]
+				}
+			},
+			"minecraft:entity_spawned": {
+				"add": {
+					"component_groups": [
+						"mark1"
+					]
+				},
+				"queue_command": {
+					"command": [
+						"tp ^-50 ^40 ^10",
+						"effect @s slow_falling 3 255 true"
+					]
+				}
+			},
+			"on:death": {
+				"add": {
+					"component_groups": [
+						"minecraft:instant_despawn"
+					]
+				}
+			}
+		}
+	}
+}

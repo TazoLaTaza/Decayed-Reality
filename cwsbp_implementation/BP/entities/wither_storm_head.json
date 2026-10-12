@@ -1,0 +1,1029 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "witherstormmod:wither_storm_head",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"is_experimental": false,
+			"properties": {
+				"witherstormmod:special_states": {
+					"type": "enum",
+					"values": [
+						"april_fools",
+						"xmas",
+						"spooky",
+						"default"
+					],
+					"default": "default",
+					"client_sync": true
+				},
+				"witherstormmod:has_target": {
+					"type": "bool",
+					"default": false
+				},
+				"witherstormmod:has_beam": {
+					"type": "bool",
+					"default": true,
+					"client_sync": true
+				},
+				"witherstormmod:death": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				},
+				"witherstormmod:active": {
+					"type": "bool",
+					"default": false,
+					"client_sync": true
+				}
+			},
+			"scripts": {
+				"animate": [
+					"has_target"
+				]
+			},
+			"animations": {
+				"has_target": "controller.animation.wither_storm.has_target"
+			}
+		},
+		"component_groups": {
+			"despawn": {
+				"minecraft:instant_despawn": {}
+			},
+			"beam2": {
+				"minecraft:variant": {
+					"value": 1
+				}
+			},
+			"beam3": {
+				"minecraft:variant": {
+					"value": 2
+				}
+			},
+			"raycast": {
+				"minecraft:attack_cooldown": {
+					"attack_cooldown_time": [
+						10,
+						20
+					],
+					"attack_cooldown_complete_event": {
+						"event": "wither_skull",
+						"target": "self"
+					}
+				},
+				"minecraft:shooter": {
+					"def": "misc:raycast"
+				}
+			},
+			"wither_skull": {
+				"minecraft:attack_cooldown": {
+					"attack_cooldown_time": 0.04,
+					"attack_cooldown_complete_event": {
+						"event": "raycast",
+						"target": "self"
+					}
+				}
+			},
+			"shoot_mode": {
+				"minecraft:behavior.ranged_attack": {
+					"priority": 4,
+					"ranged_fov": 180,
+					"attack_interval": 0.05,
+					"attack_radius": 192
+				}
+			},
+			"despawnTimer": {
+				"minecraft:timer": {
+					"time": [
+						18,
+						18
+					],
+					"looping": true,
+					"time_down_event": {
+						"event": "despawn"
+					}
+				}
+			},
+			"shoot_mode_shot": {
+				"minecraft:behavior.ranged_attack": {
+					"priority": 4,
+					"ranged_fov": 180,
+					"attack_interval_min": 15,
+					"attack_interval_max": 20,
+					"attack_radius": 192
+				}
+			},
+			"bite_mode": {
+				"minecraft:behavior.delayed_attack": {
+					"priority": 4,
+					"reach_multiplier": 5,
+					"attack_duration": 0.5,
+					"hit_delay_pct": 0
+				}
+			},
+			"flaming_wither_skull": {
+				"minecraft:attack_cooldown": {
+					"attack_cooldown_time": 0.04,
+					"attack_cooldown_complete_event": {
+						"event": "raycast",
+						"target": "self"
+					}
+				}
+			},
+			"has_beam": {
+				"minecraft:behavior.nearest_attackable_target": {
+					"priority": 2,
+					"entity_types": [
+						{
+							"filters": {
+								"test": "is_family",
+								"subject": "other",
+								"value": "rocket"
+							},
+							"max_dist": 192
+						}
+					],
+					"must_see": true,
+					"within_radius": 192,
+					"reselect_targets": true
+				},
+				"minecraft:behavior.nearest_prioritized_attackable_target": {
+					"priority": 3,
+					"within_radius": 192,
+					"attack_interval": 10,
+					"persist_time": 60,
+					"must_see": true,
+					"entity_types": [
+						{
+							"filters": {
+								"all_of": [
+									{
+										"test": "bool_property",
+										"subject": "self",
+										"domain": "witherstormmod:has_beam",
+										"value": true
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"value": "bom"
+									},
+									{
+										"test": "has_tag",
+										"subject": "other",
+										"operator": "!=",
+										"value": "absorbed"
+									}
+								]
+							},
+							"max_dist": 192,
+							"priority": 0
+						},
+						{
+							"filters": {
+								"all_of": [
+									{
+										"test": "has_tag",
+										"subject": "self",
+										"operator": "!=",
+										"value": "symbiont"
+									},
+									{
+										"test": "has_tag",
+										"subject": "other",
+										"operator": "!=",
+										"value": "absorbed"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"value": "player"
+									},
+									{
+										"test": "is_visible",
+										"subject": "other",
+										"value": true
+									},
+									{
+										"any_of": [
+											{
+												"test": "has_equipment",
+												"subject": "other",
+												"domain": "hand",
+												"operator": "!=",
+												"value": "shield"
+											},
+											{
+												"test": "is_sneaking",
+												"subject": "other",
+												"value": false
+											}
+										]
+									}
+								]
+							},
+							"max_dist": 192,
+							"must_see_forget_duration": 60,
+							"priority": 1
+						},
+						{
+							"filters": {
+								"all_of": [
+									{
+										"test": "has_tag",
+										"subject": "other",
+										"operator": "!=",
+										"value": "absorbed"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "player"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "wither_storm"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "wither"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "fish"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "squid"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "inanimate"
+									},
+									{
+										"test": "is_visible",
+										"subject": "other",
+										"value": true
+									}
+								]
+							},
+							"max_dist": 192,
+							"must_see_forget_duration": 60,
+							"priority": 2
+						}
+					]
+				}
+			},
+			"active": {
+				"minecraft:area_attack": {
+					"cause": "entity_attack",
+					"damage_range": 1,
+					"damage_per_tick": 4,
+					"entity_filter": {
+						"all_of": [
+							{
+								"test": "bool_property",
+								"domain": "witherstormmod:has_beam",
+								"value": true
+							},
+							{
+								"test": "has_target",
+								"subject": "self",
+								"value": true
+							},
+							{
+								"test": "is_family",
+								"subject": "other",
+								"operator": "!=",
+								"value": "wither_storm"
+							}
+						]
+					}
+				},
+				"minecraft:dimension_bound": {},
+				"minecraft:spell_effects": {
+					"add_effects": [
+						{
+							"effect": "regeneration",
+							"duration": 99999999999999,
+							"amplifier": 255,
+							"visible": false
+						},
+						{
+							"effect": "resistance",
+							"duration": 99999999999999,
+							"amplifier": 255,
+							"visible": false
+						}
+					]
+				},
+				"minecraft:game_event_movement_tracking": {
+					"emit_move": false,
+					"emit_swim": false,
+					"emit_flap": false
+				},
+				"minecraft:attack": {
+					"damage": 4
+				},
+				"minecraft:tick_world": {
+					"never_despawn": true
+				},
+				"minecraft:follow_range": {
+					"value": 192,
+					"max": 192
+				},
+				"minecraft:behavior.random_look_around": {
+					"priority": 6,
+					"look_time": [
+						5,
+						10
+					]
+				},
+				"minecraft:knockback_resistance": {
+					"value": 1
+				},
+				"minecraft:breathable": {},
+				"minecraft:health": {
+					"value": 800,
+					"max": 800,
+					"min": 2
+				},
+				"minecraft:custom_hit_test": {
+					"hitboxes": [
+						{
+							"width": 6.25,
+							"height": 6.25,
+							"pivot": [
+								0,
+								1,
+								0
+							]
+						}
+					]
+				},
+				"minecraft:movement.basic": {
+					"max_turn": 0.1
+				},
+				"minecraft:collision_box": {
+					"width": 0.1,
+					"height": 0.1
+				},
+				"minecraft:nameable": {},
+				"minecraft:movement": {
+					"value": 0
+				},
+				"minecraft:fire_immune": {},
+				"minecraft:navigation.float": {},
+				"minecraft:target_nearby_sensor": {
+					"inside_range": 4,
+					"outside_range": 4.1,
+					"on_inside_range": {
+						"event": "bite_mode",
+						"target": "self"
+					},
+					"on_outside_range": {
+						"event": "shoot_mode",
+						"target": "self"
+					}
+				},
+				"minecraft:type_family": {
+					"family": [
+						"wither_storm",
+						"wither_storm_head",
+						"wither",
+						"undead"
+					]
+				},
+				"minecraft:persistent": {},
+				"minecraft:physics": {
+					"has_gravity": false,
+					"has_collision": false
+				},
+				"minecraft:pushable": {
+					"is_pushable": false,
+					"is_pushable_by_piston": false
+				},
+				"minecraft:despawn": {
+					"filters": {
+						"any_of": [
+							{
+								"test": "is_difficulty",
+								"value": "peaceful"
+							}
+						]
+					}
+				}
+			},
+			"shot": {
+				"minecraft:behavior.nearest_prioritized_attackable_target": {
+					"priority": 2,
+					"within_radius": 192,
+					"must_see": true,
+					"reselect_targets": true,
+					"entity_types": [
+						{
+							"filters": {
+								"test": "is_family",
+								"subject": "other",
+								"value": "rocket"
+							},
+							"max_dist": 192,
+							"priority": 0
+						},
+						{
+							"filters": {
+								"all_of": [
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "wither_storm"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "wither"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "fish"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "squid"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "inanimate"
+									},
+									{
+										"test": "is_visible",
+										"subject": "other",
+										"value": true
+									}
+								]
+							},
+							"max_dist": 192,
+							"must_see_forget_duration": 60,
+							"priority": 1
+						}
+					]
+				}
+			}
+		},
+		"components": {
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{
+						"on_damage": {
+							"filters": {
+								"test": "is_family",
+								"subject": "other",
+								"value": "dragon"
+							}
+						},
+						"deals_damage": false
+					},
+					{
+						"cause": "wither",
+						"deals_damage": false
+					},
+					{
+						"on_damage": {
+							"filters": {
+								"any_of": [
+									{
+										"test": "bool_property",
+										"domain": "witherstormmod:has_beam",
+										"value": false
+									},
+									{
+										"test": "bool_property",
+										"domain": "witherstormmod:death",
+										"value": true
+									},
+									{
+										"all_of": [
+											{
+												"test": "has_damage",
+												"operator": "!=",
+												"value": "projectile"
+											},
+											{
+												"test": "has_damage",
+												"operator": "!=",
+												"value": "entity_explosion"
+											},
+											{
+												"test": "has_damage",
+												"operator": "!=",
+												"value": "attack"
+											},
+											{
+												"test": "has_damage",
+												"operator": "!=",
+												"value": "fatal"
+											}
+										]
+									}
+								]
+							}
+						},
+						"deals_damage": false
+					},
+					{
+						"on_damage": {
+							"cause": "all",
+							"filters": {
+								"test": "bool_property",
+								"domain": "witherstormmod:active",
+								"value": false
+							}
+						},
+						"deals_damage": false
+					},
+					{
+						"cause": "projectile",
+						"on_damage": {
+							"filters": {
+								"test": "is_family",
+								"subject": "other",
+								"operator": "!=",
+								"value": "wither_storm"
+							},
+							"event": "shot"
+						},
+						"deals_damage": true,
+						"damage_multiplier": 0
+					},
+					{
+						"on_damage": {
+							"filters": {
+								"all_of": [
+									{
+										"test": "bool_property",
+										"domain": "witherstormmod:has_beam",
+										"value": true
+									},
+									{
+										"any_of": [
+											{
+												"test": "has_damage",
+												"value": "attack"
+											},
+											{
+												"test": "has_damage",
+												"value": "entity_explosion"
+											}
+										]
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "wither_storm"
+									}
+								]
+							},
+							"event": "attacked"
+						},
+						"deals_damage": true,
+						"damage_multiplier": 0
+					}
+				]
+			}
+		},
+		"events": {
+			"despawn": {
+				"add": {
+					"component_groups": [
+						"despawn"
+					]
+				}
+			},
+			"despawnTimer": {
+				"remove": {
+					"component_groups": [
+						"has_beam",
+						"shot",
+						"active"
+					]
+				}
+			},
+			"minecraft:on_death": {
+				"remove": {
+					"component_groups": [
+						"has_beam",
+						"shot",
+						"active"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"despawnTimer"
+					]
+				},
+				"set_property": {
+					"witherstormmod:death": true
+				}
+			},
+			"minecraft:entity_spawned": {
+				"sequence": [
+					{
+						"trigger": "raycast",
+						"add": {
+							"component_groups": [
+								"has_beam",
+								"active"
+							]
+						},
+						"queue_command": {
+							"command": "execute at @e[family=wither_storm_body] if entity @e[type=witherstormmod:withered_symbiont,r=256] run tag @s add symbiont"
+						},
+						"set_property": {
+							"witherstormmod:active": true
+						}
+					},
+					{
+						"randomize": [
+							{
+								"weight": 1
+							},
+							{
+								"weight": 1,
+								"add": {
+									"component_groups": [
+										"beam2"
+									]
+								}
+							},
+							{
+								"weight": 1,
+								"add": {
+									"component_groups": [
+										"beam3"
+									]
+								}
+							}
+						]
+					}
+				]
+			},
+			"inactive": {
+				"remove": {
+					"component_groups": [
+						"active"
+					]
+				},
+				"set_property": {
+					"witherstormmod:active": false
+				}
+			},
+			"target_acquired": {
+				"set_property": {
+					"witherstormmod:has_target": true
+				}
+			},
+			"target_escape": {
+				"trigger": "shoot_mode",
+				"set_property": {
+					"witherstormmod:has_target": false
+				}
+			},
+			"bite_mode": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "bool_property",
+							"domain": "witherstormmod:has_beam",
+							"value": false
+						},
+						"add": {
+							"component_groups": [
+								"bite_mode"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"shoot_mode_shot"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "bool_property",
+							"domain": "witherstormmod:has_beam",
+							"value": true
+						},
+						"add": {
+							"component_groups": [
+								"bite_mode"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"shoot_mode",
+								"shoot_mode_shot"
+							]
+						}
+					}
+				]
+			},
+			"shoot_mode": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "bool_property",
+							"domain": "witherstormmod:has_beam",
+							"value": false
+						},
+						"add": {
+							"component_groups": [
+								"shoot_mode_shot"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"bite_mode"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "bool_property",
+							"domain": "witherstormmod:has_beam",
+							"value": true
+						},
+						"add": {
+							"component_groups": [
+								"shoot_mode"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"bite_mode",
+								"shoot_mode_shot"
+							]
+						}
+					}
+				]
+			},
+			"wither_skull": {
+				"sequence": [
+					{
+						"remove": {
+							"component_groups": [
+								"raycast"
+							]
+						}
+					},
+					{
+						"randomize": [
+							{
+								"weight": 1,
+								"add": {
+									"component_groups": [
+										"wither_skull"
+									]
+								}
+							},
+							{
+								"weight": 2,
+								"add": {
+									"component_groups": [
+										"flaming_wither_skull"
+									]
+								}
+							}
+						]
+					}
+				]
+			},
+			"shot": {
+				"randomize": [
+					{
+						"weight": 1,
+						"sequence": [
+							{
+								"filters": {
+									"test": "is_variant",
+									"value": 0
+								},
+								"queue_command": {
+									"command": "stopsound @a mob.wither_storm.tractor_beam"
+								}
+							},
+							{
+								"filters": {
+									"test": "is_variant",
+									"value": 1
+								},
+								"queue_command": {
+									"command": "stopsound @a mob.wither_storm.tractor_beam2"
+								}
+							},
+							{
+								"filters": {
+									"test": "is_variant",
+									"value": 2
+								},
+								"queue_command": {
+									"command": "stopsound @a mob.wither_storm.tractor_beam3"
+								}
+							},
+							{
+								"filters": {
+									"test": "bool_property",
+									"domain": "witherstormmod:has_beam",
+									"value": true
+								},
+								"add": {
+									"component_groups": [
+										"shot",
+										"shoot_mode_shot"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"raycast",
+										"has_beam",
+										"shoot_mode",
+										"wither_skull",
+										"flaming_wither_skull"
+									]
+								},
+								"queue_command": {
+									"command": [
+										"tag @e[family=!block] remove absorbed",
+										"event entity @a remove_beam",
+										"playanimation @s animation.wither_storm_head.hurt",
+										"playsound random.orb.ws @a[r=192]"
+									]
+								},
+								"set_property": {
+									"witherstormmod:has_beam": false
+								}
+							}
+						]
+					},
+					{
+						"weight": 3,
+						"queue_command": {
+							"command": "playanimation @s animation.wither_storm_head.hurt"
+						}
+					}
+				]
+			},
+			"attacked": {
+				"randomize": [
+					{
+						"weight": 1,
+						"sequence": [
+							{
+								"filters": {
+									"test": "is_variant",
+									"value": 0
+								},
+								"queue_command": {
+									"command": "stopsound @a mob.wither_storm.tractor_beam"
+								}
+							},
+							{
+								"filters": {
+									"test": "is_variant",
+									"value": 1
+								},
+								"queue_command": {
+									"command": "stopsound @a mob.wither_storm.tractor_beam2"
+								}
+							},
+							{
+								"filters": {
+									"test": "is_variant",
+									"value": 2
+								},
+								"queue_command": {
+									"command": "stopsound @a mob.wither_storm.tractor_beam3"
+								}
+							},
+							{
+								"filters": {
+									"test": "bool_property",
+									"domain": "witherstormmod:has_beam",
+									"value": true
+								},
+								"add": {
+									"component_groups": [
+										"shot",
+										"shoot_mode_shot"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"raycast",
+										"has_beam",
+										"shoot_mode",
+										"wither_skull",
+										"flaming_wither_skull"
+									]
+								},
+								"queue_command": {
+									"command": [
+										"tag @e[family=!block] remove absorbed",
+										"event entity @a remove_beam",
+										"playanimation @s animation.wither_storm_head.hurt"
+									]
+								},
+								"set_property": {
+									"witherstormmod:has_beam": false
+								}
+							}
+						]
+					},
+					{
+						"weight": 3,
+						"filters": {
+							"test": "has_equipment",
+							"subject": "damager",
+							"domain": "hand",
+							"operator": "!=",
+							"value": "witherstormmod:formidi_blade.1"
+						},
+						"queue_command": {
+							"command": "playanimation @s animation.wither_storm_head.hurt"
+						}
+					}
+				]
+			},
+			"regenerate_beam": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "bool_property",
+							"domain": "witherstormmod:death",
+							"value": false
+						},
+						"trigger": "shoot_mode",
+						"add": {
+							"component_groups": [
+								"raycast",
+								"has_beam"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"shot",
+								"shoot_mode_shot",
+								"wither_skull",
+								"flaming_wither_skull"
+							]
+						},
+						"queue_command": {
+							"command": [
+								"execute in overworld at @s run playsound mob.wither_storm.tractor_beam.activate @a[r=512]",
+								"execute in nether at @s run playsound mob.wither_storm.tractor_beam.activate @a[r=512]",
+								"execute in the_end at @s run playsound mob.wither_storm.tractor_beam.activate @a[r=512]"
+							]
+						},
+						"set_property": {
+							"witherstormmod:has_beam": true
+						}
+					}
+				]
+			},
+			"raycast": {
+				"trigger": "shoot_mode",
+				"add": {
+					"component_groups": [
+						"raycast"
+					]
+				},
+				"remove": {
+					"component_groups": [
+						"wither_skull",
+						"flaming_wither_skull"
+					]
+				}
+			}
+		}
+	}
+}

@@ -40,7 +40,7 @@
 			"minecraft:damage_sensor": {
 				"triggers": {
 					"cause": "all",
-					"deals_damage": false
+					"deals_damage": "no"
 				}
 			},
 			"minecraft:tick_world": {
@@ -70,29 +70,6 @@
                     "misc_sky"
 				]
 			},
-			 "minecraft:behavior.nearest_attackable_target": {
-          "priority": 9,
-          "within_radius": 1,
-          "attack_interval": 999,
-          "must_see": true,
-          "entity_types": [
-            {
-              "filters": {
-                "all_of": [
-                  {
-                    "test": "is_family",
-                    "subject": "other",
-                    "operator": "!=",
-                    "value": "wither_storm"
-                  }
-                ]
-              },
-              "max_dist": 1,
-              "priority": 1
-            }
-          ],
-          "reselect_targets": false
-        },
 			"minecraft:physics": {
 				"has_gravity": false,
 				"has_collision": false
@@ -111,18 +88,6 @@
 				"add": {
 					"component_groups": [
 						"despawn"
-					]
-				}
-			},
-			"dark_sky_ambient": {
-				"add": {
-					"component_groups": [
-						"dark_sky_ambient"
-					]
-				},
-				"remove": {
-					"component_groups": [
-						"dark_sky"
 					]
 				}
 			}

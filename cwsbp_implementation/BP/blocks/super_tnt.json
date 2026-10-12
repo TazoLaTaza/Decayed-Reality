@@ -1,0 +1,17 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:block": {
+		"description": {
+			"identifier": "witherstormmod:super_tnt"
+		},
+		"components": {
+			"minecraft:redstone_consumer": {},
+			"witherstormmod:tnt_fuse": {
+				"sound": "block.super.fuse"
+			},
+			"minecraft:destructible_by_mining": true,
+			"minecraft:map_color": "#c8542d",
+			"minecraft:destructible_by_explosion": true
+		}
+	}
+}

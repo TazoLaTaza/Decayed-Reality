@@ -1,0 +1,28 @@
+{
+    "format_version": "1.8.0",
+    "animations": {
+        "animation.wither_storm.explode": {
+            "timeline": {
+                "0.0": [
+                    "@s on_ground"
+                ],
+                "0.15": [
+                    "/camerashake add @a[r=256] 0.8 1.4 positional",
+                    "/stopsound @a ambient.wither_storm.tremble",
+                    "/playsound mob.wither_storm.thump @a[r=256]"
+                ],
+                "4.8": [
+                    "/camerashake add @a[r=256] 0.8 1.4 positional",
+                    "/playsound mob.wither_storm.thump @a[r=256]"
+                ],
+                "5.1": [
+                    "/structure load WS_DeadBody ~-24 ~ ~-24",
+                    "/execute unless entity @e[type=witherstormmod:command_block,c=1] run summon witherstormmod:command_block ~ ~9 ~ ~~",
+                    "/playsound mob.bones.crack @a ~~~"
+                ]
+            },
+            "loop": false,
+            "animation_length": 5.2
+        }
+    }
+}
