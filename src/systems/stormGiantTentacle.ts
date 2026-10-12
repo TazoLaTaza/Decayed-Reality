@@ -55,7 +55,7 @@ const stampAttack=(s:State)=>{const a=s.attack!;s.attackStats??={since:system.cu
 const authoredSmack=(s:State)=>giantSmackPlayback(s.mode==="attack"&&s.attack?.kind==="smack"?system.currentTick-s.attack.started:-1,rig(s).smack?.animation_length??1);
 const fk=(s:State,pose=s.motion,planned=false,lookAhead=0):Chain=>{
  const c=context(s),key=planned?"planned":"live";if(!lookAhead&&pose===GIANT_REST&&s.baseline?.tick===system.currentTick&&s.baseline[key])return s.baseline[key]!;
- const chain=measureGiant(s.key,"fk",()=>giantArticulation(s.owner,c.origin,c.rotation,c.scale,pose,{time:((system.currentTick-1)%140)/20,weight:planned?1:s.weight,extra:s.extra,growth:c.growth,damage:s.damage,grab:s.grabWeight??0,extension:s.extension??1,attack:s.jointProfile,...(lookAhead?giantSmackPlayback(system.currentTick-s.attack!.started+lookAhead,rig(s).smack!.animation_length):authoredSmack(s))},c.tilt));
+ const chain=measureGiant(s.key,s.mode==="idle"||s.mode==="recovery"?"idleFk":"activeFk",()=>giantArticulation(s.owner,c.origin,c.rotation,c.scale,pose,{time:((system.currentTick-1)%140)/20,weight:planned?1:s.weight,extra:s.extra,growth:c.growth,damage:s.damage,grab:s.grabWeight??0,extension:s.extension??1,attack:s.jointProfile,...(lookAhead?giantSmackPlayback(system.currentTick-s.attack!.started+lookAhead,rig(s).smack!.animation_length):authoredSmack(s))},c.tilt));
  if(!lookAhead&&pose===GIANT_REST){if(s.baseline?.tick!==system.currentTick)s.baseline={tick:system.currentTick};s.baseline[key]=chain;}return chain;
 };
 const radius=(s:State)=>rig(s).radius*context(s).scale;
@@ -223,7 +223,7 @@ const update=(s:State)=>{
  s.previous=s.chain?.points;s.chain=fk(s);const c=context(s);
  if(s.poseOrigin&&tentacleDistance(s.poseOrigin,c.origin)>24){release(s,"storm teleported");s.previous=undefined;}s.poseOrigin={...c.origin};
  if(s.mode==="recovery"&&s.weight<=0){s.mode="idle";s.jointProfile=undefined;s.command={...GIANT_REST};s.motion={...GIANT_REST};s.sampled={...GIANT_REST};s.velocity={...GIANT_REST};}
- const baseline=fk(s,GIANT_REST),selfLimit=rig(s).side&&s.attack?.kind==="smack"?Math.max(.01,giantSelfPenalty(baseline.points,radius(s))):.01,safe=(chain:Chain)=>measureGiant(s.key,"constraints",()=>stormBodyPenalty(chain,baseline)<=.01&&giantSelfPenalty(chain.points,radius(s))<=selfLimit);
+ const baseline=active?fk(s,GIANT_REST):s.chain,selfLimit=rig(s).side&&s.attack?.kind==="smack"?Math.max(.01,giantSelfPenalty(baseline.points,radius(s))):.01,safe=(chain:Chain)=>measureGiant(s.key,"constraints",()=>stormBodyPenalty(chain,baseline)<=.01&&giantSelfPenalty(chain.points,radius(s))<=selfLimit);
  if(active&&!safe(s.chain)){
   if(rig(s).side&&s.attack?.kind==="smack"){
    const desired={...s.motion},previous=fk(s,s.previousPose!),base=safe(previous)?s.previousPose!:GIANT_REST;
@@ -243,7 +243,7 @@ const update=(s:State)=>{
 }}
  if(s.mode==="attack"&&s.attack&&system.currentTick-s.attack.started>=profile(s).windupTicks){
   if(s.attack.stage==="preparing")s.attack.stage="extending";
-  const point=sampleStormTerrainTrajectory(s.storm.id,s.storm.dimension,s.attack,s.previous,s.chain.points,radius(s),s.chain.body);
+  const point=sampleStormTerrainTrajectory(s.storm.id,s.storm.dimension,s.attack,s.previous,s.chain.points,radius(s),s.chain.body,rig(s).radii.map(r=>r*c.scale*profile(s).sweepScale));
   if(point&&rig(s).side&&s.attack.kind==="smack"){s.attack.committed=s.attack.impactValid=true;s.attack.contactTick=system.currentTick;s.attack.physicalContacts=(s.attack.physicalContacts??0)+1;}
  }
  if(s.mode==="idle"&&system.currentTick>=s.nextScan){s.nextScan=system.currentTick+STORM_GIANT.detectionTicks;measureGiant(s.key,"planning",()=>acquire(s));}

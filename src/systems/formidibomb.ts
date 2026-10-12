@@ -1,6 +1,6 @@
-import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { countRuntimeOperation, profileCallback } from "../core/RuntimePerformance.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { scheduleInterval } from "../core/Scheduler.js";
+import { scheduleInterval, scheduleTimeout } from "../core/Scheduler.js";
 // systems/formidibomb.js
 import { system, GameMode, BlockPermutation } from "@minecraft/server";
 import type { Block, Container, ItemStack, Player, Vector3 } from "@minecraft/server";
@@ -10,6 +10,16 @@ import { cache } from "../clusters/cache.js";
 const FORMIDIBOMB_ID = "decayed:formidibomb";
 const PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
 const EXPLOSION_ENTITY_ID = "decayed:formidi_explosion";
+
+system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/formidibomb/event:ScriptEventCommandMessageAfterEventSignal",({id,sourceEntity})=>{
+  if(id!=="decayed:formidibomb_complete"||!sourceEntity?.isValid||sourceEntity.typeId!==PRIMED_FORMIDIBOMB_ID)return;
+  const dimension=sourceEntity.dimension;
+  // Keep the 24.8-second cleanup after removing the animation owner at 23.1 seconds.
+  scheduleTimeout("systems/formidibomb/craterCleanup","gameplay",()=>{
+    try{dimension.runCommand("tickingarea remove_all")}catch(error){reportCaughtError("systems/formidibomb","clean up crater ticking areas",error,{level:"error"})}
+  },34);
+  try{sourceEntity.remove()}catch(error){reportCaughtError("systems/formidibomb","remove detonated Formidibomb",error,{level:"error"})}
+}));
 
 let airPermutationCache:BlockPermutation|undefined;
 const airPermutation=():BlockPermutation=>airPermutationCache??=BlockPermutation.resolve("minecraft:air");

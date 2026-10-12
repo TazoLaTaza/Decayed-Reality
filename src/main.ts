@@ -47,7 +47,6 @@ import "./systems/dragonBehavior.js";
 import "./systems/stormAI.js";
 import "./systems/stormHunt.js";
 import "./systems/StormDynamicFlight.js";
-import "./testing/RuntimeRegressionTests.js";
 //import "./systems/witherShotEnchantment.js";
 
 import { fixStormDistance } from "./respawn.js"

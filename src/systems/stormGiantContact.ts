@@ -5,21 +5,30 @@ import {Config} from "../customComponents/config.js";
 import {reportCaughtError} from "../core/diagnostics.js";
 type Role="tip"|"previous"|"node"|"sweep"|"radius"|"contact"|"rejected"|"request"|"spawn"|"raw-contact"|"surface"|"prediction-direction"|"prediction-raw"|"prediction-surface"|"prediction-spawn"|"prediction-rejected";
 type Debug={until:number;tick:number;particles:number;frameParticles:number;dropped:number;trace:{tick:number;role:Role;point:Vector3;reason?:string}[]};
-type Stats={sweptFrames:number;trackedNodes:number[];nodeNames:string[];radius:number;sampleOffsets:number[];sweepSamples:number;blockQueries:number;terrainIntersections:number;contactEnters:number;sameRegionRejections:number;spatialRejections:number;queueRejections:number;timeCooldownRejections:number;droppedFrames:number;closed:boolean};
+export type GiantContactSegment={node:number;name:string;section:number;previousStart:Vector3;previousEnd:Vector3;start:Vector3;end:Vector3;radius:number;samples:number;contacts:number;requests:number;spawns:number;raw?:Vector3;resolved?:Vector3};
+type Stats={segments:GiantContactSegment[];sectionRequests:number[];sweptFrames:number;trackedNodes:number[];nodeNames:string[];radius:number;sampleOffsets:number[];sweepSamples:number;blockQueries:number;nativeRaycasts:number;nativeBlockQueries:number;queryCacheHits:number;budgetSkippedFrames:number;budgetSkippedTrajectories:number;terrainIntersections:number;contactEnters:number;sameRegionRejections:number;spatialRejections:number;queueRejections:number;timeCooldownRejections:number;droppedFrames:number;closed:boolean};
 const contacts=new WeakMap<StormAttack,{owner:string;names:readonly string[];regions:Set<string>;stats:Stats}>(),debugs=new Map<string,Map<string,Debug>>();
 let particleTick=-1,particles=0,frameParticles=0;
 const numberSetting=(key:string,fallback:number,min:number,max:number)=>{const value=Number(Config.get("tentacles.giant.contact_debug."+key,fallback));return Number.isFinite(value)?Math.max(min,Math.min(max,value)):fallback;};
 export const configureGiantContact=(attack:StormAttack,owner:string,names:readonly string[])=>{
  if(attack.kind!=="smack"||!/^giant_(left|right)$/.test(owner))return;
- contacts.set(attack,{owner,names,regions:new Set(),stats:{sweptFrames:0,trackedNodes:[],nodeNames:[],radius:0,sampleOffsets:[],sweepSamples:0,blockQueries:0,terrainIntersections:0,contactEnters:0,sameRegionRejections:0,spatialRejections:0,queueRejections:0,timeCooldownRejections:0,droppedFrames:0,closed:false}});
+ contacts.set(attack,{owner,names,regions:new Set(),stats:{segments:[],sectionRequests:[0,0,0],sweptFrames:0,trackedNodes:[],nodeNames:[],radius:0,sampleOffsets:[],sweepSamples:0,blockQueries:0,nativeRaycasts:0,nativeBlockQueries:0,queryCacheHits:0,budgetSkippedFrames:0,budgetSkippedTrajectories:0,terrainIntersections:0,contactEnters:0,sameRegionRejections:0,spatialRejections:0,queueRejections:0,timeCooldownRejections:0,droppedFrames:0,closed:false}});
 };
 export const giantContactState=(attack:StormAttack)=>contacts.get(attack);
 export const finishGiantContact=(attack:StormAttack)=>{const state=contacts.get(attack);if(state){state.regions.clear();state.stats.closed=true;}};
-export const giantContactNodes=(previous:Vector3[],next:Vector3[])=>{
- const tip=next.length-1,start=Math.max(3,tip-4),indices=[tip,...Array.from({length:tip-start},(_,i)=>start+i)];
- let leading=start-1,speed=-1;
- for(let i=Math.max(3,Math.floor(next.length/2));i<start;i++){const p=previous[i],n=next[i],travel=(n.x-p.x)**2+(n.y-p.y)**2+(n.z-p.z)**2;if(travel>speed){speed=travel;leading=i;}}
- if(leading>=3)indices.push(leading);return indices;
+export const giantContactNodes=(_previous:Vector3[],next:Vector3[])=>Array.from({length:Math.max(0,next.length-3)},(_,i)=>i+3);
+// shortcut: Rotating shell rays sample thickness; native thin-terrain misses require denser coverage.
+export const giantContactTracks=(attack:StormAttack,previous:Vector3[],next:Vector3[],radius:number,radii:readonly number[]=[])=>{
+ const state=contacts.get(attack),indices=giantContactNodes(previous,next),tracks:{from:Vector3;to:Vector3;node:number;radius:number;offset?:Vector3}[]=[];
+ if(!state)return tracks;
+ const prior=state.stats.segments;
+ state.stats.segments=indices.map((node,i)=>{const old=prior.find(s=>s.node===node);return{node,name:state.names[node-1]??"tip",section:Math.min(2,Math.floor(i*3/indices.length)),previousStart:previous[node-1],previousEnd:previous[node],start:next[node-1],end:next[node],radius:radii[node-1]??radius,samples:old?.samples??0,contacts:old?.contacts??0,requests:old?.requests??0,spawns:old?.spawns??0,raw:old?.raw,resolved:old?.resolved};});
+ const rotation=system.currentTick%Math.max(1,indices.length),ordered=[...indices.slice(rotation),...indices.slice(0,rotation)];
+ for(const node of ordered){const r=radii[node-1]??radius;tracks.push({node,radius:r,from:next[node-1],to:next[node]});}
+ for(const node of ordered){const r=radii[node-1]??radius,reverse=system.currentTick%2===0;tracks.push({node,radius:r,from:previous[reverse?node:node-1],to:next[reverse?node-1:node]});}
+ const axis=Math.floor(system.currentTick/Math.max(1,indices.length))%3;
+ for(const node of ordered.slice(0,4))for(const sign of [-1,1]){const r=radii[node-1]??radius,offset={x:axis===0?sign:0,y:axis===1?sign:0,z:axis===2?sign:0};tracks.push({node,radius:r,offset,from:previous[node-1],to:next[node]});}
+ return tracks;
 };
 export const setGiantContactDebug=(stormId:string,owner:string,on:boolean)=>{
  if(!/^giant_(left|right)$/.test(owner))return false;

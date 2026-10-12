@@ -58,6 +58,7 @@
 			}
 		},
 		"events": {
+			
 			"decayed:contact_effect": {
 				"add": {
 					"component_groups": [
@@ -81,6 +82,12 @@
 				}
 			},
 			"minecraft:entity_spawned": {
+				
+				"queue_command": {
+					"command": [
+						"particle decayed:storm_explosion"
+					]
+				},
 				"sequence": [
 					{
 						"trigger": {

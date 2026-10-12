@@ -25,10 +25,8 @@
 					"/particle decayed:fbomb_smoke ~~~",
 					"/particle decayed:fbomb_blast ~~~",
 					"/playsound ambience.shellshock @a[r=255]",
-				    "/damage @e[family=main_wither_storm,family=!formidable, r=100] 3000 entity_attack entity @p"
-				],
-				"24.8": [
-					"/tickingarea remove_all"
+				    "/damage @e[family=main_wither_storm,family=!formidable, r=100] 3000 entity_attack entity @p",
+					"/scriptevent decayed:formidibomb_complete"
 				]
 			}
 		},
