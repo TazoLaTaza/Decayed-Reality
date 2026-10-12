@@ -59,7 +59,7 @@ export const advanceTiltMotion=(state:TiltMotion,rotation:Vector2,position:Vecto
  state.phaseBalance=lerp(state.phaseBalance,config.enabled?input.balance*config.balanceWeight:0,alpha);
  state.pitchMultiplier=lerp(state.pitchMultiplier,input.pitchMultiplier??1,alpha);
  const targetRoll=config.manual?.roll??clamp(state.directionalBank+state.targetLeanRoll+state.phaseBalance,-config.maxRoll,config.maxRoll),targetPitch=config.manual?.pitch??clamp(state.speedPitch+state.targetLeanPitch+(config.enabled?clamp(acceleration*config.accelerationGain,-2,2):0),-config.maxPitch,config.maxPitch)*state.pitchMultiplier;
- state.targetRoll=config.manual?wrap180(state.targetRoll+wrap180(targetRoll-state.targetRoll)*alpha):targetRoll;state.targetPitch=config.manual?wrap180(state.targetPitch+wrap180(targetPitch-state.targetPitch)*alpha):targetPitch;
+ state.targetRoll=config.manual?wrap180(state.targetRoll+wrap180(targetRoll-state.targetRoll)*alpha):targetRoll;state.targetPitch=config.manual?wrap180(state.targetPitch+wrap180(targetPitch-state.targetPitch)*alpha):clamp(targetPitch,-60,60);
  const response=halfLifeAlpha(config.responseHalfLife);
  for(const axis of ["pitch","roll"] as const){
   const velocity=axis==="pitch"?"pitchVelocity":"rollVelocity",target=axis==="pitch"?state.targetPitch:state.targetRoll;

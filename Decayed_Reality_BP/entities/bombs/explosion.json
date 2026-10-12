@@ -24,9 +24,9 @@
 			},
 			"minecraft:exploding": {
 				"minecraft:explode": {
-					"fuse_length": 0.01,
+					"fuse_length": 0.1,
 					"fuse_lit": true,
-					"power": 8,
+					"power": 14,
 					"causes_fire": false,
 					"max_resistance": 4,
 					"destroy_affected_by_griefing": true
@@ -39,15 +39,12 @@
 			"decayed:tentacle_impact": {
 				"minecraft:type_family": {"family": ["wither_storm", "storm_effect"]},
 				"minecraft:explode": {
-					"fuse_length": 0.01,
+					"fuse_length": 0.1,
 					"fuse_lit": true,
-					"power": 8,
+					"power": 14,
 					"causes_fire": false,
-					"max_resistance": 4,
 					"destroy_affected_by_griefing": true,
-					"breaks_blocks": true,
-					"damage_scaling": 0,
-					"knockback_scaling": 0
+					"breaks_blocks": true
 				}
 			}
 		},

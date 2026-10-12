@@ -411,7 +411,7 @@ const updateOffense=(state:State)=>{
    }
    else if(target){const contact=offenseContact(state,chain.points,target,attack.kind==="smack"?cfg.smackSegmentStart:8);if(contact.distance<=cfg.contactRadius*state.scale&&!blocked(state,contact.point,targetPoint(target),"combat/entity-hit"))point=contact.point;}
    if(point){
-    attack.point={...point};attack.impactValid=true;attack.stage="impact";
+    attack.point={...point};attack.tipPosition={...chain.tip};attack.impactValid=true;attack.stage="impact";
     const allowed=()=>state.combat===attack&&attack.stage!=="cancelled"&&!state.victim&&state.storm.isValid&&state.storm.dimension.id===attack.dimension&&stormA1Eligible(state.storm)&&!stormA1CombatDisabled(state.storm,state.owner);
     if(attack.kind!=="stab"){const candidates=attack.kind==="smack"&&target?[target]:(countRuntimeOperation("entityQueries"),state.storm.dimension.getEntities({location:point,maxDistance:cfg.impactRadius*state.scale+2,closest:cfg.targetLimit,excludeTypes:[...STORM_INTERNAL_TYPES],excludeFamilies:[...STORM_INTERNAL_FAMILIES]}));for(const entity of candidates)if(validTarget(entity,state.storm)&&!claimed(entity,state)&&!victims.has(entity.id)&&surfaceContact([point,point],entity,1).distance<=cfg.impactRadius*state.scale&&!blocked(state,point,targetPoint(entity),"combat/damage"))applyTentacleStrike(state.storm,entity,attack.kind==="smack"?TENTACLE_STRIKE.smackDamage:TENTACLE_STRIKE.slamDamage,state.scale);}
     if(!spawnStormAttackExplosions(state.storm,attack,allowed,()=>awardStormEvolutionPoints(state.storm,cfg.growthReward),entity=>victims.has(entity.id))){release(state,attack.failure??"impact spawning failed");return;}

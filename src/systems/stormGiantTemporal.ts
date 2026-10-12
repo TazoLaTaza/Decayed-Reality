@@ -12,10 +12,10 @@ export const stepGiantMotion=(pose:GiantPose,velocity:GiantPose,target:GiantPose
  return pose;
 };
 export type GiantClock={sample:number;target:number;time:number};
-export const stepGiantClock=(clock:GiantClock,sample:number,delta:number)=>{
+export const stepGiantClock=(clock:GiantClock,sample:number,delta:number,period=14)=>{
  if(clock.sample<0){clock.sample=sample;clock.target=sample;clock.time=sample;return 0;}
- const forward=(sample-clock.sample+7)%7;
- if(forward>0&&forward<3.5){clock.target+=forward;clock.sample=sample;}
+ const forward=(sample-clock.sample+period)%period;
+ if(forward>0&&forward<period/2){clock.target+=forward;clock.sample=sample;}
  const step=Math.min(Math.max(0,Math.min(.05,delta)),Math.max(0,clock.target+.05-clock.time));
  clock.time+=step;return step;
 };

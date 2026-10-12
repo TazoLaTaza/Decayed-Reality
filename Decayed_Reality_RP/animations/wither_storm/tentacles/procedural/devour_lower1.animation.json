@@ -1418,8 +1418,8 @@
         "Tentacle_1": {
           "rotation": [
             "(v.d_0_bend * 0 * v.d_0_weight) * (1.0 - v.d_0_smacking)",
-            "((v.d_0_yaw * 0.65 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_smacking)",
-            "((v.d_0_pitch * 0.65 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_smacking)"
+            "((v.d_0_yaw * 0.75 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_smacking)",
+            "((v.d_0_pitch * 0.75 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_smacking)"
           ],
           "scale": [
             "1.0 + (v.d_0_extension - 1.0) * (v.d_0_damage >= 8.0 ? 1 : v.d_0_damage >= 7.0 ? 1 : v.d_0_damage >= 6.0 ? 1 : 1.0)",
@@ -1430,113 +1430,113 @@
         "part_02_10": {
           "rotation": [
             "v.d_0_bend * 0 * v.d_0_weight",
-            "(v.d_0_yaw * 0.07 + v.d_0_bend * 0) * v.d_0_weight",
-            "(v.d_0_pitch * 0.07 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.05 + v.d_0_bend * 0) * v.d_0_weight",
+            "(v.d_0_pitch * 0.05 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_02_11": {
           "rotation": [
             "v.d_0_bend * -27.5 * v.d_0_weight",
-            "(v.d_0_yaw * 0.07 + v.d_0_bend * 0) * v.d_0_weight",
-            "(v.d_0_pitch * 0.07 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.05 + v.d_0_bend * 0) * v.d_0_weight",
+            "(v.d_0_pitch * 0.05 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_2": {
           "rotation": [
             "v.d_0_bend * 0 * v.d_0_weight",
-            "(v.d_0_yaw * 0.07 + v.d_0_bend * -12.5) * v.d_0_weight",
-            "(v.d_0_pitch * 0.07 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.05 + v.d_0_bend * -12.5) * v.d_0_weight",
+            "(v.d_0_pitch * 0.05 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_3": {
           "rotation": [
             "v.d_0_bend * 0 * v.d_0_weight",
-            "(v.d_0_yaw * 0.07 + v.d_0_bend * -20) * v.d_0_weight",
-            "(v.d_0_pitch * 0.07 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.05 + v.d_0_bend * -20) * v.d_0_weight",
+            "(v.d_0_pitch * 0.05 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_4": {
           "rotation": [
             "v.d_0_bend * 0 * v.d_0_weight",
-            "(v.d_0_yaw * 0.07 + v.d_0_bend * -20) * v.d_0_weight",
-            "(v.d_0_pitch * 0.07 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.05 + v.d_0_bend * -20) * v.d_0_weight",
+            "(v.d_0_pitch * 0.05 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_5": {
           "rotation": [
             "v.d_0_bend * -7.5 * v.d_0_weight",
-            "(v.d_0_yaw * 0 + v.d_0_bend * -17.5) * v.d_0_weight",
-            "(v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -17.5) * v.d_0_weight",
+            "(v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_6": {
           "rotation": [
             "v.d_0_bend * -10 * v.d_0_weight",
-            "(v.d_0_yaw * 0 + v.d_0_bend * -10) * v.d_0_weight",
-            "(v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -10) * v.d_0_weight",
+            "(v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_7": {
           "rotation": [
             "v.d_0_bend * 12.5 * v.d_0_weight",
-            "(v.d_0_yaw * 0 + v.d_0_bend * -17.5) * v.d_0_weight",
-            "(v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -17.5) * v.d_0_weight",
+            "(v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_8": {
           "rotation": [
             "v.d_0_bend * 0 * v.d_0_weight",
-            "(v.d_0_yaw * 0 + v.d_0_bend * -20) * v.d_0_weight",
-            "(v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -20) * v.d_0_weight",
+            "(v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_9": {
           "rotation": [
             "v.d_0_bend * 0 * v.d_0_weight",
-            "(v.d_0_yaw * 0 + v.d_0_bend * -30) * v.d_0_weight",
-            "(v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -30) * v.d_0_weight",
+            "(v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_10": {
           "rotation": [
             "v.d_0_bend * -0.82759 * v.d_0_weight",
-            "(v.d_0_yaw * 0 + v.d_0_bend * -11.939) * v.d_0_weight",
-            "(v.d_0_pitch * 0 + v.d_0_bend * 2.29218) * v.d_0_weight"
+            "(v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -11.939) * v.d_0_weight",
+            "(v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 2.29218) * v.d_0_weight"
           ]
         },
         "part_01_11": {
           "rotation": [
             "v.d_0_bend * 0 * v.d_0_weight",
-            "(v.d_0_yaw * 0 + v.d_0_bend * -20) * v.d_0_weight",
-            "(v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight"
+            "(v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -20) * v.d_0_weight",
+            "(v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight"
           ]
         },
         "part_01_12": {
           "rotation": [
             "(v.d_0_bend * 0 * v.d_0_weight) * (1.0 - v.d_0_grab)",
-            "((v.d_0_yaw * 0 + v.d_0_bend * -5) * v.d_0_weight) * (1.0 - v.d_0_grab)",
-            "((v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_grab)"
+            "((v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -5) * v.d_0_weight) * (1.0 - v.d_0_grab)",
+            "((v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_grab)"
           ]
         },
         "part_01_13": {
           "rotation": [
             "(v.d_0_bend * 0 * v.d_0_weight) * (1.0 - v.d_0_grab)",
-            "((v.d_0_yaw * 0 + v.d_0_bend * -5) * v.d_0_weight) * (1.0 - v.d_0_grab)",
-            "((v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_grab)"
+            "((v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -5) * v.d_0_weight) * (1.0 - v.d_0_grab)",
+            "((v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_grab)"
           ]
         },
         "part_01_14": {
           "rotation": [
             "(v.d_0_bend * 0 * v.d_0_weight) * (1.0 - v.d_0_grab)",
-            "((v.d_0_yaw * 0 + v.d_0_bend * -5) * v.d_0_weight) * (1.0 - v.d_0_grab)",
-            "((v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_grab)"
+            "((v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -5) * v.d_0_weight) * (1.0 - v.d_0_grab)",
+            "((v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_grab)"
           ]
         },
         "part_01_15": {
           "rotation": [
             "(v.d_0_bend * 0 * v.d_0_weight) * (1.0 - v.d_0_grab)",
-            "((v.d_0_yaw * 0 + v.d_0_bend * -2.5) * v.d_0_weight) * (1.0 - v.d_0_grab)",
-            "((v.d_0_pitch * 0 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_grab)"
+            "((v.d_0_yaw * 0.009090909090909092 + v.d_0_bend * -2.5) * v.d_0_weight) * (1.0 - v.d_0_grab)",
+            "((v.d_0_pitch * 0.009090909090909092 + v.d_0_bend * 0) * v.d_0_weight) * (1.0 - v.d_0_grab)"
           ],
           "position": [
             "0 * v.d_0_grab",
@@ -1590,8 +1590,8 @@
         "Tentacle_1": {
           "rotation": [
             "(v.d_0_bend * 0 * v.d_0_weight) * v.d_0_smacking",
-            "((v.d_0_yaw * 0.65 + v.d_0_bend * 0) * v.d_0_weight) * v.d_0_smacking",
-            "((v.d_0_pitch * 0.65 + v.d_0_bend * 0) * v.d_0_weight) * v.d_0_smacking"
+            "((v.d_0_yaw * 0.75 + v.d_0_bend * 0) * v.d_0_weight) * v.d_0_smacking",
+            "((v.d_0_pitch * 0.75 + v.d_0_bend * 0) * v.d_0_weight) * v.d_0_smacking"
           ]
         }
       }
