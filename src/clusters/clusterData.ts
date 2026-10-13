@@ -339,7 +339,7 @@ export const consumeClusterGroup=(entity:Entity):number=>{
   for(const member of members)consumedGroups.set(member.entity.id,system.currentTick);
   forgetClusterGroup(leader);
   let removed=0;
-  for(const member of members){if(removeEntitySafe(member.entity))removed++;else consumedGroups.delete(member.entity.id)}
+  for(const member of members){const represented=Math.max(1,Math.min(65,Math.floor(Number(member.entity.getDynamicProperty("decayed:cluster_blocks"))||1)));if(removeEntitySafe(member.entity))removed+=represented;else consumedGroups.delete(member.entity.id)}
   return removed;
 };
 

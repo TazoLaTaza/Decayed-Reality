@@ -1,0 +1,254 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.human_social": {
+      "initial_state": "rest",
+      "states": {
+        "rest": {
+          "transitions": [
+            {
+              "casual": "q.property('human:activity') == 1 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "explain": "q.property('human:activity') == 2 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "point": "q.property('human:activity') == 3 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "excited": "q.property('human:activity') == 4 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "concerned": "q.property('human:activity') == 5 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "shrug": "q.property('human:activity') == 6 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "nod": "q.property('human:activity') == 7 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "listen": "q.property('human:activity') == 8 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "nervous": "q.property('human:activity') == 9 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "look_around": "q.property('human:activity') == 10 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "weight_shift": "q.property('human:activity') == 11 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "stretch": "q.property('human:activity') == 12 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "adjust_clothing": "q.property('human:activity') == 13 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "look_up": "q.property('human:activity') == 14 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            },
+            {
+              "scratch_head": "q.property('human:activity') == 15 && q.hurt_time == 0.0 && !q.is_sleeping && !q.is_in_water && !q.has_target"
+            }
+          ]
+        },
+        "casual": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_casual": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 1 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "explain": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_explain": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 2 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "point": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_point": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 3 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "excited": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_excited": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 4 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "concerned": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_concerned": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 5 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "shrug": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_shrug": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 6 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "nod": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_nod": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 7 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "listen": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_listen": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 8 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "nervous": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_nervous": "math.clamp(1.0-q.modified_move_speed*1.5,0.15,1.0)"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 9 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "look_around": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_look_around": "q.modified_move_speed < 0.02 ? 1.0 : 0.0"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 10 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "weight_shift": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_weight_shift": "q.modified_move_speed < 0.02 ? 1.0 : 0.0"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 11 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "stretch": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_stretch": "q.modified_move_speed < 0.02 ? 1.0 : 0.0"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 12 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "adjust_clothing": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_adjust_clothing": "q.modified_move_speed < 0.02 ? 1.0 : 0.0"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 13 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "look_up": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_look_up": "q.modified_move_speed < 0.02 ? 1.0 : 0.0"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 14 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        },
+        "scratch_head": {
+          "blend_transition": 0.2,
+          "animations": [
+            {
+              "social_scratch_head": "q.modified_move_speed < 0.02 ? 1.0 : 0.0"
+            }
+          ],
+          "transitions": [
+            {
+              "rest": "q.property('human:activity') != 15 || q.hurt_time > 0.0 || q.is_sleeping || q.is_in_water || q.has_target"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

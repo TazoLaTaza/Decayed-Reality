@@ -191,6 +191,7 @@ const anchorCandidate=(entity:Entity):boolean=>{
 };
 
 const nearestAnchor=(severed:Entity,anchors:Entity[]):Entity|undefined=>{
+  const owner=severed.getDynamicProperty("decayed:revive_owner");if(typeof owner==="string"){const anchor=anchors.find(entity=>entity.id===owner);return anchor&&anchorCandidate(anchor)&&anchor.dimension.id===severed.dimension.id?anchor:undefined}
   let best:Entity|undefined,bestD2=Infinity;
   let location:Vector3,dimensionId:string;
   try{location=severed.location;dimensionId=severed.dimension.id}catch(error){reportCaughtError("systems/severedOrbit","location=severed.location;dimensionId=severed.dimension.id at source line 195",error);return undefined}

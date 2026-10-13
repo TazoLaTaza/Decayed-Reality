@@ -1,7 +1,11 @@
-import { TERRAIN_MODEL_MASKS } from "./terrainModelMasks.js";
+import { TERRAIN_MODEL_MASKS,TERRAIN_MODEL_TOPS,TERRAIN_MODEL_ANCHORS } from "./terrainModelMasks.js";
 import type { Entity,Vector3 } from "@minecraft/server";
 import { isCatalystState } from "../core/stormIdentity.js";
-import { system } from "@minecraft/server";
+import { system,world } from "@minecraft/server";
+import { HEAD_SEATS } from "../storm_head/config.js";
+import { attachmentFrame,attachmentPoint } from "../storm_head/orientationMath.js";
+import { stormTiltFrame } from "../storm_head/orientation.js";
+import { beamOrigin } from "../storm_head/source.js";
 import { Config } from "../customComponents/config.js";
 
 export const CLUSTER_ENTITY_TYPE="decayed:cluster" as const;
@@ -82,6 +86,7 @@ export const CATALYST_CLUSTER_CONFIG={
   outputScaleByPhase:[[0,1],[10,1.5]] as readonly (readonly [number,number])[],
   absorption:{offset:{x:0,y:3,z:0},radius:1.5}
 };
+export const SEVERED_CLUSTER_ABSORPTION={radius:2};
 export const STORM_CLUSTER_ABSORPTION={offset:{x:0,y:1,z:0},radius:9};
 export const COMMANDED_CLUSTER_ABSORPTION={
   get radius(){return CATALYST_CLUSTER_CONFIG.absorption.radius},
@@ -90,6 +95,12 @@ export const COMMANDED_CLUSTER_ABSORPTION={
 };
 export const clusterAbsorptionConfig=(storm:Entity)=>isCatalystState(storm)?CATALYST_CLUSTER_CONFIG.absorption:STORM_CLUSTER_ABSORPTION;
 export const clusterAbsorptionTarget=(storm:Entity):Vector3=>{
+  if([14,15].includes(storm.getComponent("minecraft:variant")?.value??0)){
+    const headId=storm.getDynamicProperty("decayed:storm_head_center"),head=typeof headId==="string"?world.getEntity(headId):undefined;
+    if(head?.isValid&&head.getDynamicProperty("decayed:storm_owner")===storm.id&&head.dimension.id===storm.dimension.id)return beamOrigin(head);
+    const origin=storm.location,rotation=storm.getRotation(),frame=stormTiltFrame(storm,origin,rotation)??attachmentFrame(origin,rotation);
+    return attachmentPoint(frame,HEAD_SEATS.severed[0]);
+  }
   const {offset}=clusterAbsorptionConfig(storm),p=storm.location,yaw=storm.getRotation().y*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
   return{x:p.x+offset.x*c-offset.z*s,y:p.y+offset.y,z:p.z+offset.x*s+offset.z*c};
 };
@@ -145,9 +156,9 @@ const TERRAIN_SIZE_VARIANTS={small:[0,1,2],medium:[3,4,5],large:[6,7]} as const;
 const treeTerrain=(typeId:string):boolean=>/(?:_leaves|_log|_wood)$/.test(typeId);
 const unitHash=(seed:number):number=>(seed>>>0)/4294967296;
 export const terrainClusterSizeForVariant=(variant:number):TerrainClusterSizeClass=>variant===14?"medium":variant>=6?"large":variant>=3?"medium":"small";
-export const terrainClusterImpactSpec=(variant:number,flatVariant=2):{radius:number;maxBlocks:number;size:TerrainClusterSizeClass}=>{
+export const terrainClusterImpactSpec=(variant:number,flatVariant=2):{radius:number;maxBlocks:number;size:TerrainClusterSizeClass;topOffset:number;anchor:{x:number;z:number}}=>{
   const mask=TERRAIN_MODEL_MASKS[variant===14?100+flatVariant:variant]??TERRAIN_MODEL_MASKS[0];
-  return{radius:Math.max(...mask.map(([x,y,z])=>Math.max(Math.abs(x),Math.abs(y),Math.abs(z)))),maxBlocks:mask.length,size:terrainClusterSizeForVariant(variant)};
+  return{radius:Math.max(...mask.map(([x,y,z])=>Math.max(Math.abs(x),Math.abs(y),Math.abs(z)))),maxBlocks:mask.length,size:terrainClusterSizeForVariant(variant),topOffset:TERRAIN_MODEL_TOPS[variant===14?100+flatVariant:variant]??TERRAIN_MODEL_TOPS[0],anchor:TERRAIN_MODEL_ANCHORS[variant===14?100+flatVariant:variant]??TERRAIN_MODEL_ANCHORS[0]};
 };
 export const selectTerrainClusterVariant=(sourceType:string,progress:number,support:number,seed:number):number=>{
   const roll=unitHash(seed),p=Math.max(0,Math.min(1,progress));let size:TerrainClusterSizeClass="small";

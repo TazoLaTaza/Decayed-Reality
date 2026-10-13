@@ -1,6 +1,6 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { commandedHeadSeats,clampCommandedLook } from "./config.js";
-import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead } from "./commandedHeads.js";
+import { STORM_HEAD_OWNER,STORM_HEAD_SLOT,stormHeadOwner,COMMANDED_SLOTS,commandedStage,commandedHeadSlot,commandedHeadOwner,isCommandedHead,stormHeadProgressionRemaining } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
@@ -66,7 +66,14 @@ const bindHeads=(heads:Entity[],storms:Entity[]):void=>{
   for(const id of [...headBindings.keys()])if(!live.has(id)){headBindings.delete(id);headStates.delete(id);headModeOverrides.delete(id);explicitHeadTargets.delete(id);headAimTargets.delete(id);attackTargets.delete(id)}
   // Once acquired, a live head belongs to the same carrier until either entity disappears.
   // Rebinding based on distance made delayed head ticks jump between nearby Storm bodies.
-  for(const head of heads)try{if(!valid(head))continue;if(isCommandedHead(head)||typeof (countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_OWNER))==="string"){const owner=isCommandedHead(head)?commandedHeadOwner(head):stormHeadOwner(head);if(owner)headBindings.set(head.id,owner.id);else headBindings.delete(head.id);continue}const group=headGroup(head),existing=headBindings.get(head.id),bound=existing?byId.get(existing):undefined;if(bound&&valid(bound)&&stormGroup(bound)===group&&bound.dimension.id===head.dimension.id)continue;let best:Entity|undefined,bestD=Infinity;for(const storm of grouped[group]){if(!valid(storm)||storm.dimension.id!==head.dimension.id)continue;const d=distSq(storm.location,head.location);if(d<bestD){best=storm;bestD=d}}if(best&&bestD<=HEAD_CFG.acquireDistance**2)headBindings.set(head.id,best.id);else headBindings.delete(head.id)}catch(error){reportCaughtError("storm_head/headController","bind head to carrier",error,{cooldownTicks:40,details:{headId:head.id}})}
+  for(const head of heads)try{
+    if(!valid(head))continue;
+    if(isCommandedHead(head)||typeof head.getDynamicProperty(STORM_HEAD_OWNER)==="string"){const owner=isCommandedHead(head)?commandedHeadOwner(head):stormHeadOwner(head);if(owner)headBindings.set(head.id,owner.id);else headBindings.delete(head.id);continue}
+    const group=headGroup(head),compatible=grouped[group].filter(storm=>valid(storm)&&storm.dimension.id===head.dimension.id),linked=compatible.flatMap(storm=>COMMANDED_SLOTS.flatMap((slot,index)=>storm.getDynamicProperty("decayed:storm_head_"+slot)===head.id?[{storm,index}]:[])),existing=headBindings.get(head.id),bound=compatible.find(storm=>storm.id===existing),best=linked.length===1?linked[0].storm:bound??(compatible.length===1?compatible[0]:undefined),index=linked.length===1?linked[0].index:[0,1,2].find(i=>head.hasTag("bm"+(i+1)))??headStates.get(head.id)?.seatIndex??0,slot=COMMANDED_SLOTS[index];
+    if(!best||!slot||distSq(best.location,head.location)>HEAD_CFG.acquireDistance**2||best.getComponent("minecraft:skin_id")?.value===3&&index>0&&stormHeadProgressionRemaining(best)>0){headBindings.delete(head.id);continue}
+    const occupant=best.getDynamicProperty("decayed:storm_head_"+slot);if(typeof occupant==="string"&&occupant!==head.id){headBindings.delete(head.id);continue}
+    head.setDynamicProperty(STORM_HEAD_OWNER,best.id);head.setDynamicProperty(STORM_HEAD_SLOT,slot);best.setDynamicProperty("decayed:storm_head_"+slot,head.id);headBindings.set(head.id,best.id);
+  }catch(error){reportCaughtError("storm_head/headController","bind head to carrier",error,{cooldownTicks:40,details:{headId:head.id}})}
 };
 
 const carrierFor=(storm:Entity,anchor:Entity,side:boolean,tick:number):{rotation:Vector2;delta:Vector3;raw:Vector2}=>{

@@ -34,7 +34,7 @@
 							"walk": "query.modified_move_speed>0.03&&query.modified_move_speed<0.65"
 						},
 						{
-							"idle_select": "query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping"
+							"idle_select": "query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping && q.property('human:activity') == 0"
 						},
 						{
 							"eat_select": "query.is_using_item"
@@ -57,7 +57,7 @@
 							"run": "query.modified_move_speed>=0.65"
 						},
 						{
-							"idle_select": "query.modified_move_speed<0.01&&query.is_on_ground"
+							"idle_select": "query.modified_move_speed<0.01&&query.is_on_ground && q.property('human:activity') == 0"
 						},
 						{
 							"fall": "!query.is_on_ground&&!query.is_in_water"
@@ -87,7 +87,7 @@
 							"walk": "(query.modified_move_speed>=0.01&&query.modified_move_speed<0.5)"
 						},
 						{
-							"idle_select": "query.modified_move_speed<0.01&&query.is_on_ground"
+							"idle_select": "query.modified_move_speed<0.01&&query.is_on_ground && q.property('human:activity') == 0"
 						},
 						{
 							"fall": "!query.is_on_ground&&!query.is_in_water"
@@ -158,7 +158,7 @@
 							"walk": "(query.modified_move_speed>=0.01&&query.modified_move_speed<0.5)||(!query.has_target&&query.modified_move_speed>=0.5)"
 						},
 						{
-							"idle_select": "query.modified_move_speed<0.01&&query.is_on_ground"
+							"idle_select": "query.modified_move_speed<0.01&&query.is_on_ground && q.property('human:activity') == 0"
 						},
 						{
 							"swimming": "query.is_in_water"
@@ -209,52 +209,55 @@
 					"blend_transition": 0.6,
 					"transitions": [
 						{
-							"idle0": "math.random_integer(0,15)==0&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"locomotion": "q.property('human:activity') != 0"
 						},
 						{
-							"idle1": "math.random_integer(0,15)==1&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle0": "v.human_idle_choice==0&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle2": "math.random_integer(0,15)==2&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle1": "v.human_idle_choice==1&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle3": "math.random_integer(0,15)==3&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle2": "v.human_idle_choice==2&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle4": "math.random_integer(0,15)==4&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle3": "v.human_idle_choice==3&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle5": "math.random_integer(0,15)==5&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle4": "v.human_idle_choice==4&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle6": "math.random_integer(0,15)==6&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle5": "v.human_idle_choice==5&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle7": "math.random_integer(0,15)==7&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle6": "v.human_idle_choice==6&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle8": "math.random_integer(0,15)==8&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle7": "v.human_idle_choice==7&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle9": "math.random_integer(0,15)==9&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle8": "v.human_idle_choice==8&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle10": "math.random_integer(0,15)==10&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle9": "v.human_idle_choice==9&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle11": "math.random_integer(0,15)==11&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle10": "v.human_idle_choice==10&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle12": "math.random_integer(0,15)==12&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle11": "v.human_idle_choice==11&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle13": "math.random_integer(0,15)==13&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle12": "v.human_idle_choice==12&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle14": "math.random_integer(0,15)==14&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle13": "v.human_idle_choice==13&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
-							"idle15": "math.random_integer(0,15)==15&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water"
+							"idle14": "v.human_idle_choice==14&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
+						},
+						{
+							"idle15": "v.human_idle_choice==15&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water && q.property('human:activity') == 0 && q.life_time >= v.human_idle_at"
 						},
 						{
 							"walk": "query.modified_move_speed>=0.01&&query.modified_move_speed<0.65"
@@ -277,6 +280,11 @@
 						{
 							"eat_select": "query.is_using_item"
 						}
+					],
+					"on_entry": [
+						"v.human_idle_choice = math.random_integer(0,23);",
+						"v.human_idle_choice = v.human_idle_choice > 15 ? 0 : v.human_idle_choice;",
+						"v.human_idle_at = q.life_time + 2.0 + math.random(0.0,5.0);"
 					]
 				},
 				"eat_select": {
@@ -293,7 +301,6 @@
 						}
 					]
 				},
-
 				"eat2": {
 					"animations": [
 						"human_eat2"
@@ -316,7 +323,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -331,7 +341,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -346,7 +359,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -361,7 +377,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -376,7 +395,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -391,7 +413,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -406,7 +431,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -421,7 +449,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -436,7 +467,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -451,7 +485,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -466,7 +503,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -481,7 +521,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -496,7 +539,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -511,7 +557,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -526,7 +575,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"
@@ -541,7 +593,10 @@
 					"blend_transition": 0.7,
 					"transitions": [
 						{
-							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item"
+							"locomotion": "q.property('human:activity') != 0"
+						},
+						{
+							"idle_select": "query.any_animation_finished&&query.modified_move_speed<0.01&&query.is_on_ground&&!query.is_in_water&&!query.is_sleeping&&!query.is_using_item && q.property('human:activity') == 0"
 						},
 						{
 							"locomotion": "query.modified_move_speed>=0.01||!query.is_on_ground||query.is_in_water||query.is_sleeping||query.is_using_item"

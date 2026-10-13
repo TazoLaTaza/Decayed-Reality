@@ -6,7 +6,7 @@ import { system, world } from "@minecraft/server";
 import type { Dimension, Entity, Player } from "@minecraft/server";
 import { dimensions as discoverDimensions, overworld as getOverworld } from "../core/world.js";
 import { CLUSTER_ENTITY_TYPE, CLUSTER_LIKE_TYPES, CLUSTER_TAGS, getClusterPullConfig } from "./clusterConfig.js";
-import { isPassiveCommandedStorm, isActiveMainStorm } from "./clusterUtils.js";
+import { isPassiveCommandedStorm, isActiveMainStorm,isSeveredClusterConsumer } from "./clusterUtils.js";
 import { isBeamSource } from "../beam_functions/beam_filters.js";
 
 export { getOverworld };
@@ -116,7 +116,7 @@ const refreshCore=():void=>{
     if(data.isAuraSource)cache.auraStormDragons.push(dragon);
   }
 
-  cache.vortexSources=[...cache.mainStormDragons.filter(isActiveMainStorm),...cache.commandedWithers.filter(isPassiveCommandedStorm)];
+  cache.vortexSources=[...cache.mainStormDragons.filter(isActiveMainStorm),...cache.stormDragonData.filter(data=>data.skinId===3&&[14,15].includes(data.variant)&&isSeveredClusterConsumer(data.entity)).map(data=>data.entity),...cache.commandedWithers.filter(isPassiveCommandedStorm)];
   const seen=new Set<string>();
   cache.beamSources=[];
   for(const source of [...cache.stormHeads,...cache.stormHeadDragons,...cache.commandedWithers]){

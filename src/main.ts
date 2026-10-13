@@ -38,6 +38,7 @@ import "./systems/tentacleContact.js";
 import "./systems/proceduralTentacle.js";
 import "./systems/stormTentacle.js";
 import "./systems/formidibomb.js";
+import "./systems/humanConversations.js";
 import "./systems/destruction.js";
 import "./systems/portal_break.js";
 import "./systems/ambient_storm.js";

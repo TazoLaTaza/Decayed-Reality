@@ -4,12 +4,12 @@ import { ensureStormBodyHeads } from "../storm_head/commandedHeads.js";
 import { registerStormFeeder } from "../storm_head/absorption.js";
 import { setDeclaredProperty } from "../core/entityProperties.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-import { system } from "@minecraft/server";
+import { system,world } from "@minecraft/server";
 import type { Entity, Vector3 } from "@minecraft/server";
-import { clusterAbsorptionTarget,STORM_CLUSTER_ABSORPTION } from "../clusters/clusterConfig.js";
+import { clusterAbsorptionTarget,STORM_CLUSTER_ABSORPTION,SEVERED_CLUSTER_ABSORPTION } from "../clusters/clusterConfig.js";
 import { cache } from "../clusters/cache.js";
 import { consumeClusterGroup, getClusterPullOwner, isClusterPullable } from "../clusters/clusterData.js";
-import { isActiveMainStorm } from "../clusters/clusterUtils.js";
+import { isActiveMainStorm,isActiveClusterConsumer,isSeveredClusterConsumer } from "../clusters/clusterUtils.js";
 import { addProceduralGrowth, getProceduralState, resetProceduralGrowth } from "../procedural/index.js";
 import { sbGet, sbSet } from "./WitherStormTick_utils.js";
 import { getTickingConfig } from "./TickingConfig.js";
@@ -84,6 +84,9 @@ const snapOnVariantChange=(storm:Entity):void=>{
   const currentSkin=skin(storm),currentVariant=variant(storm);
   syncProceduralEvolutionState(storm);
   if(!isActiveMainStorm(storm))return;
+  const variantKey=currentSkin===1?O_DV:currentSkin===3?O_VV:undefined,pending=(countRuntimeOperation("dynamicReads"),storm.getDynamicProperty("decayed:natural_evolution_variant"));
+  if(variantKey&&pending===currentVariant){sbSet(storm,variantKey,currentVariant);(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("decayed:natural_evolution_variant"));return}
+  if(variantKey&&typeof pending==="number"&&currentVariant!==sbGet(storm,variantKey))(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("decayed:natural_evolution_variant"));
   if(currentSkin===1){
     const previous=sbGet(storm,O_DV);
     if(currentVariant===previous)return;
@@ -109,36 +112,46 @@ const applyGrowth=(storm:Entity,amount:number):void=>{
   const previous=sbGet(storm,key),next=previous+amount;
   sbSet(storm,key,next);
   const from=indexFromGrowth(table,previous),to=indexFromGrowth(table,next);
-  if(to>from)triggerBetween(storm,table,from,to);
+  if(to>from){const variants=currentSkin===1?DESTROYER_VARIANTS:DEVOUR_VARIANTS,expected=Object.entries(variants).filter(([,event])=>table.slice(from+1,to+1).some(([,id])=>id===event)).pop()?.[0];if(expected!==undefined&&Number(expected)!==variant(storm))(countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("decayed:natural_evolution_variant",Number(expected)));triggerBetween(storm,table,from,to);}
   syncProceduralEvolutionState(storm);
 };
 
+export const stormGrowthRecipient=(consumer:Entity):Entity|undefined=>{
+ if(!valid(consumer)||!isActiveClusterConsumer(consumer)||consumer.getComponent("minecraft:is_chested")||Number(consumer.getProperty("decayed:death")??0)>0)return;
+ if(!isSeveredClusterConsumer(consumer))return consumer;
+ const id=dynamicString(consumer,"decayed:revive_owner"),owner=id?world.getEntity(id):undefined;
+ return valid(owner)&&isActiveMainStorm(owner)&&skin(owner)===3&&owner.getProperty("decayed:storm_phases")==="phase_devour"&&Number(owner.getProperty("decayed:death")??0)===0&&owner.dimension.id===consumer.dimension.id&&!owner.getComponent("minecraft:is_chested")?owner:undefined;
+};
+const clusterCredits=new Map<string,{consumer:string;recipient:string;points:number;tick:number}>();
+export const clusterGrowthDiagnostics=()=>[...clusterCredits.values()];
 export const getAbsorbCenter=clusterAbsorptionTarget;
 export const awardStormEvolutionPoints=(storm:Entity,amount:number):number=>{
- if(!valid(storm)||!isActiveMainStorm(storm)||skin(storm)!==1||!Number.isFinite(amount)||amount<=0)return 0;
- snapOnVariantChange(storm);const before=sbGet(storm,O_DG),points=Math.floor(amount);applyGrowth(storm,points);addProceduralGrowth(storm,points);return Math.max(0,sbGet(storm,O_DG)-before);
+ if(!valid(storm)||!isActiveMainStorm(storm)||![1,3].includes(skin(storm))||!Number.isFinite(amount)||amount<=0)return 0;
+ snapOnVariantChange(storm);const key=skin(storm)===3?O_VG:O_DG,before=sbGet(storm,key),points=Math.floor(amount);applyGrowth(storm,points);addProceduralGrowth(storm,points);return Math.max(0,sbGet(storm,key)-before);
 };
-export const getAbsorbRadius=():number=>STORM_CLUSTER_ABSORPTION.radius;
+export const getAbsorbRadius=(storm?:Entity):number=>isSeveredClusterConsumer(storm)?SEVERED_CLUSTER_ABSORPTION.radius:STORM_CLUSTER_ABSORPTION.radius;
 
 const consumeCursors=new Map<string,number>();
 export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
+  storms=[...new Map([...storms,...(cache.vortexSources??[]).filter(isSeveredClusterConsumer)].map(storm=>[storm.id,storm])).values()];
   const active=new Set(storms.map(storm=>storm.id));for(const id of consumeCursors.keys())if(!active.has(id))consumeCursors.delete(id);
   if(!storms.length||!(cache.shakingClusters?.length))return;
-  const consumed=new Set<string>(),radius=getAbsorbRadius(),radiusSq=radius*radius;
+  const consumed=new Set<string>();
   for(const storm of storms){
-    if(!isActiveMainStorm(storm))continue;
-    snapOnVariantChange(storm);
-    const currentSkin=skin(storm);
-    if(currentSkin!==1&&currentSkin!==3)continue;
-    const center=getAbsorbCenter(storm);let consumeCursor=consumeCursors.get(storm.id)??0;
+    if(!isActiveClusterConsumer(storm))continue;
+    const recipient=stormGrowthRecipient(storm);if(!recipient)continue;
+    snapOnVariantChange(recipient);
+    const center=getAbsorbCenter(storm),radius=getAbsorbRadius(storm),radiusSq=radius*radius;if(!storm.dimension.isChunkLoaded(center))continue;let consumeCursor=consumeCursors.get(storm.id)??0;
     for(let i=0,n=Math.min(96,cache.shakingClusters.length);i<n;i++){const cluster=cache.shakingClusters[(consumeCursor++)%cache.shakingClusters.length];
       if(!valid(cluster)||consumed.has(cluster.id)||cluster.dimension.id!==storm.dimension.id||!isClusterPullable(cluster)||distSq(cluster.location,center)>radiusSq)continue;
       const owner=getClusterPullOwner(cluster);if(owner.mode==="beam"||(owner.sourceId&&owner.sourceId!==storm.id))continue;
+      if(cluster.getDynamicProperty("decayed:terrain_impact")!==undefined)continue;
       consumed.add(cluster.id);
       const represented=consumeClusterGroup(cluster);
       if(!represented)continue;
-      applyGrowth(storm,represented);
-      addProceduralGrowth(storm,represented);
+      awardStormEvolutionPoints(recipient,represented);
+      if(clusterCredits.size>=16&&!clusterCredits.has(storm.id))clusterCredits.delete(clusterCredits.keys().next().value!);
+      const previous=clusterCredits.get(storm.id);clusterCredits.set(storm.id,{consumer:storm.id,recipient:recipient.id,points:(previous?.recipient===recipient.id?previous.points:0)+represented,tick:system.currentTick});
     }
     consumeCursors.set(storm.id,consumeCursor%cache.shakingClusters.length);
   }
@@ -175,6 +188,7 @@ export const tickDevourDamageVortex=(storm:Entity):void=>{
 
 export const feedStorm=(storm:Entity,amount=1):void=>{
   if(!isActiveStormBody(storm))return;
+  if(isSeveredClusterConsumer(storm)){const recipient=stormGrowthRecipient(storm);if(recipient)awardStormEvolutionPoints(recipient,amount);return}
   snapOnVariantChange(storm);
   applyGrowth(storm,Math.max(1,Math.floor(amount)));
 };
@@ -186,6 +200,7 @@ export const setDragonStage=(storm:Entity,form:ProceduralPhase,stage:string):voi
   const variants=form==="destroyer"?DESTROYER_VARIANTS:DEVOUR_VARIANTS,table=form==="destroyer"?DRAGON_STAGES:DEVOUR_STAGES;
   const event="decayed:"+(form==="destroyer"?"phase":"devour_phase")+stage,entry=Object.entries(variants).find(([,id])=>id===event);
   if(!entry)throw new Error(form==="destroyer"?"Destroyer phase must be 4, 4.1-4.5, 5, or 5.1-5.5.":"Devour phase must be an integer from 1 to 7.");
+  (countRuntimeOperation("dynamicWrites"),storm.setDynamicProperty("decayed:natural_evolution_variant"));
   storm.triggerEvent("decayed:admin_phase_reset");
   storm.triggerEvent(form==="devour"&&stage==="1"?"decayed:devour_phase1_no_commands":event);
   for(const tag of ["big","devour","splitted","s_l","s_r","infinite_growth"])if(storm.hasTag(tag))storm.removeTag(tag);

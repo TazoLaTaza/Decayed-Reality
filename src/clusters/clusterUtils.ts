@@ -31,6 +31,9 @@ export const isActiveMainStorm=(entity:Entity|undefined|null):boolean=>{
   return(skin===1&&variant>=1&&variant<=12)||(skin===3&&variant>=16&&variant<=22);
 };
 
+export const isSeveredClusterConsumer=(entity:Entity|undefined|null):boolean=>isBodyClusterStorm(entity)&&getComponentValue(entity!,"minecraft:skin_id")===3&&[14,15].includes(getComponentValue(entity!,"minecraft:variant"))&&!entity!.getComponent("minecraft:is_chested")&&Number(entity!.getProperty("decayed:death")??0)===0&&["severed_left","severed_right"].includes(String(entity!.getProperty("decayed:storm_phases")));
+export const isActiveClusterConsumer=(entity:Entity|undefined|null):boolean=>isActiveMainStorm(entity)||isSeveredClusterConsumer(entity);
+
 export const normalizeCommandedStage=(mark:number):number=>mark>=101&&mark<=104?10:mark;
 
 export const isPassiveCommandedStorm=(entity:Entity|undefined|null):boolean=>{

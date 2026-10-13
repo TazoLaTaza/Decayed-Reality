@@ -10,6 +10,7 @@ import { addProceduralGrowth,resetProceduralGrowth,setProceduralGrowth } from ".
 import { sbGet } from "../core/world.js";
 import { nextCommandedStage,setCommandedStage,transformCommandedWither } from "../ticking/CommandedWitherTick.js";
 import { nextDragonStage,setDragonStage } from "../ticking/WitherStormTick_evolution.js";
+import { initializeDevourEncounter } from "../systems/reviveLayout.js";
 import { commandedHeadOwners,commandedStage,reconcileCommandedHeads,ensureStormBodyHeads,removeStormOwner } from "../storm_head/commandedHeads.js";
 import { currentHeads } from "../storm_head/source.js";
 import { headBindings } from "../storm_head/state.js";
@@ -59,7 +60,7 @@ const run=(ctx:CommandContext):string=>{
     if(!origin)throw new Error("Spawn requires a world origin.");
     const location=(ctx.args.location as Vector3|undefined)??origin.location;
     const entity=form==="catalyst"?origin.dimension.spawnEntity("minecraft:ender_dragon",location,{spawnEvent:"decayed:catalyst_spawn"}):origin.dimension.spawnEntity("minecraft:ender_dragon",location,{spawnEvent:"decayed:owned_storm_birth"});
-    if(form==="catalyst")reconcileCommandedHeads(entity);else if(form==="devour")setDragonStage(entity,"devour","1");
+    if(form==="catalyst")reconcileCommandedHeads(entity);else if(form==="devour"){setDragonStage(entity,"devour","1");if(!initializeDevourEncounter(entity))return "Devour "+entity.id+" initialization pending loaded terrain.";}
     return "Spawned "+form+" "+entity.id+".";
   }
   if(action==="debug"){if(!(origin?.entity instanceof Player))throw new Error("Debug overlay needs a player.");if(!["on","off"].includes(op))throw new Error("Use debug on or off.");setStormSystemDebug(origin.entity,op==="on");return "Storm debug "+op+"; beam locks="+getBeamLockCount()+"."}

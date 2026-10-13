@@ -33,7 +33,7 @@
 				},
 				"minecraft:behavior.knockback_roar": {
 					"knockback_damage": 2,
-					"knockback_strength": 10
+					"knockback_horizontal_strength": 10
 				}
 			},
 			"decayed:tentacle_impact": {
@@ -44,7 +44,9 @@
 					"power": 14,
 					"causes_fire": false,
 					"destroy_affected_by_griefing": true,
-					"breaks_blocks": true
+					"breaks_blocks": true,
+					"damage_scaling": 0,
+					"knockback_scaling": 0
 				}
 			}
 		},

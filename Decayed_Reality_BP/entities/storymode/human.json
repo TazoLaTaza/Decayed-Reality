@@ -18,6 +18,15 @@
 						"social",
 						"scout"
 					]
+				},
+				"human:activity": {
+					"type": "int",
+					"range": [
+						0,
+						15
+					],
+					"default": 0,
+					"client_sync": true
 				}
 			}
 		},
@@ -1009,64 +1018,7 @@
 						"surplus_amount": 1,
 						"priority": 12
 					}
-				],
-				"minecraft:collision_box": {
-					"width": 0.6,
-					"height": 1.8
-				},
-				"minecraft:dweller": {
-					"dwelling_type": "village",
-					"dweller_role": "inhabitant",
-					"update_interval_base": 60,
-					"update_interval_variant": 40,
-					"can_find_poi": false,
-					"can_migrate": true,
-					"first_founding_reward": 0
-				},
-				"minecraft:loot": {
-					"table": "loot_tables/entities/towner.json"
-				},
-				"minecraft:preferred_path": {
-					"max_fall_blocks": 1,
-					"jump_cost": 20,
-					"default_block_cost": 3,
-					"preferred_path_blocks": [
-						{
-							"cost": 0,
-							"blocks": [
-								"decayed:asphalt"
-							]
-						},
-						{
-							"cost": 1,
-							"blocks": [
-								"cobblestone",
-								"stone",
-								"decayed:sidewalk",
-								"mossy_cobblestone"
-							]
-						},
-						{
-							"cost": 50,
-							"blocks": [
-								"bed",
-								"lectern",
-								"composter",
-								"grindstone",
-								"blast_furnace",
-								"smoker",
-								"fletching_table",
-								"cartography_table",
-								"brewing_stand",
-								"smithing_table",
-								"cauldron",
-								"barrel",
-								"loom",
-								"stonecutter"
-							]
-						}
-					]
-				}
+				]
 			},
 			"minecraft:health": {
 				"value": 20,
@@ -1220,7 +1172,75 @@
 				"is_pushable_by_piston": true
 			},
 			"minecraft:conditional_bandwidth_optimization": {},
-			"minecraft:behavior.float": {}
+			"minecraft:behavior.float": {},
+			"minecraft:interact": {
+				"interactions": [
+					{
+						"on_interact": {
+							"event": "human:greet",
+							"target": "self"
+						},
+						"interact_text": "Talk"
+					}
+				]
+			},
+			"minecraft:collision_box": {
+				"width": 0.6,
+				"height": 1.8
+			},
+			"minecraft:dweller": {
+				"dwelling_type": "village",
+				"dweller_role": "inhabitant",
+				"update_interval_base": 60,
+				"update_interval_variant": 40,
+				"can_find_poi": false,
+				"can_migrate": true,
+				"first_founding_reward": 0
+			},
+			"minecraft:loot": {
+				"table": "loot_tables/entities/towner.json"
+			},
+			"minecraft:preferred_path": {
+				"max_fall_blocks": 1,
+				"jump_cost": 20,
+				"default_block_cost": 3,
+				"preferred_path_blocks": [
+					{
+						"cost": 0,
+						"blocks": [
+							"decayed:asphalt"
+						]
+					},
+					{
+						"cost": 1,
+						"blocks": [
+							"cobblestone",
+							"stone",
+							"decayed:sidewalk",
+							"mossy_cobblestone"
+						]
+					},
+					{
+						"cost": 50,
+						"blocks": [
+							"bed",
+							"lectern",
+							"composter",
+							"grindstone",
+							"blast_furnace",
+							"smoker",
+							"fletching_table",
+							"cartography_table",
+							"brewing_stand",
+							"smithing_table",
+							"cauldron",
+							"barrel",
+							"loom",
+							"stonecutter"
+						]
+					}
+				]
+			}
 		},
 		"events": {
 			"minecraft:entity_spawned": {
@@ -2426,7 +2446,8 @@
 						}
 					}
 				]
-			}
+			},
+			"human:greet": {}
 		}
 	}
 }

@@ -11,6 +11,7 @@ import { Config } from "../customComponents/config.js";
 import { TENTACLE_CHANNELS, isTentacleDebugActive, isTentacleManaged, setTentacleActions } from "./tentacleControl.js";
 
 import { queueTentacleObstruction, selectContactOwner } from "./tentacleContact.js";
+import { requestLegacyTentacleExplosion } from "./legacyTentacleExplosion.js";
 
 const PROP = "decayed:tentacle_attack",
   SHOCK = "decayed:shockwave",
@@ -358,7 +359,7 @@ const scheduleStrikeImpact=(storm,position,target=position)=>{
   requestIntegratedStrike(storm,target);
   const dimension=storm.dimension,point={...position};
   deferTimeout("systems/tentacleattacks","gameplay",()=>{
-    try{if(dimension.isChunkLoaded(point))dimension.spawnEntity(SHOCK,point);}
+    try{if(storm.isValid&&storm.dimension.id===dimension.id&&dimension.isChunkLoaded(point))dimension.spawnEntity(SHOCK,point);}
     catch(error){reportCaughtError("systems/tentacleattacks","spawn delayed strike shockwave",error);}
   },8);
 };
@@ -371,7 +372,7 @@ const queueStrikeObstruction=(storm,start,target,owner=selectContactOwner(storm,
   if(length<1.5)return;
   const point={x:start.x+(target.x-start.x)*1.5/length,y:start.y+(target.y-start.y)*1.5/length,z:start.z+(target.z-start.z)*1.5/length};
   deferTimeout("systems/tentacleattacks","gameplay",()=>{
-    try{if(storm.isValid&&storm.dimension.isChunkLoaded(point))storm.dimension.createExplosion(point,3,{breaksBlocks:false,source:storm});}
+    try{if(storm.isValid&&storm.dimension.isChunkLoaded(point))requestLegacyTentacleExplosion(storm,point,3,false);}
     catch(error){reportCaughtError("systems/tentacleattacks","obstruction strike feedback",error);}
   },2);
 };
@@ -468,7 +469,7 @@ function underSlam(st, tick) {
     const pos = { x: l.x, y: l.y, z: l.z };
     scheduleStrikeImpact(st,pos);
     try {
-      st.dimension.createExplosion(pos, 2, { breaksBlocks: false, source: st });
+      requestLegacyTentacleExplosion(st,pos,2,false);
     } catch(error){reportCaughtError("systems/tentacleattacks","st.dimension.createExplosion(pos, 2, { breaksBlocks: false, source: st }); at source line 546",error);}
     underOk.set(id, tick + UNDER_CD);
     return;
@@ -561,10 +562,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
               ? cfg.expl_defensive
               : cfg.expl_siege;
           if (pwr > 0)
-            w.dimension.createExplosion(pos, pwr, {
-              breaksBlocks: cfg.expl_breaks_blocks,
-              source: w,
-            });
+            requestLegacyTentacleExplosion(w,pos,pwr,cfg.expl_breaks_blocks);
         } catch(error){reportCaughtError("systems/tentacleattacks","const pwr = a === 0 ? cfg.expl_aggressive : a === 1 ? cfg.expl_defensive : cfg.expl_siege; if (pwr > 0) w.dimension.createExplosion(pos, pwr at source line 639",error);}
         cmdOk.set(id, tick + cd);
     } 
@@ -616,7 +614,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
 
       // Explosion effect
       try {
-        st.dimension.createExplosion(stLoc, 3, { breaksBlocks: cfg.expl_breaks_blocks, source: st });
+        requestLegacyTentacleExplosion(st,stLoc,3,cfg.expl_breaks_blocks);
       } catch(error){reportCaughtError("systems/tentacleattacks","st.dimension.createExplosion(stLoc, 3, { breaksBlocks: cfg.expl_breaks_blocks, source: st }); at source line 698",error);}
 
       bigPhaseOk.set(id, tick + cfg.big_phase_tentacle_cooldown);
@@ -800,10 +798,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
           ? cfg.expl_defensive
           : cfg.expl_siege;
       if (pwr > 0)
-        st.dimension.createExplosion(pos, pwr, {
-          breaksBlocks: cfg.expl_breaks_blocks,
-          source: st,
-        });
+        requestLegacyTentacleExplosion(st,pos,pwr,cfg.expl_breaks_blocks);
     } catch(error){reportCaughtError("systems/tentacleattacks","const pos = pickShock(bestP.location, area.c, area.r); st.dimension.spawnEntity(SHOCK, pos); const pwr = ai === 0 ? cfg.expl_aggressive : ai at source line 883",error);}
 
     scheduleDisable(st);

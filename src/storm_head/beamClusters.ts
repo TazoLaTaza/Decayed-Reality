@@ -1,4 +1,5 @@
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { syncBeamLight,cleanupBeamLights } from "./beamLighting.js";
 import { runConstructionSlice } from "../clusters/constructionBudget.js";
 import { CLUSTER_WATCHDOG_LIMITS_ENABLED, getSchedulerHealth } from "../core/Scheduler.js";
 import { isGrassTerrain,isDestroyerClusterSource } from "../clusters/variantSelection.js";
@@ -7,7 +8,7 @@ import { clusterPhaseProgress } from "../clusters/phaseProgress.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { system } from "@minecraft/server";
 import type { Block, BlockRaycastHit, Entity, Vector3 } from "@minecraft/server";
-import { BEAM_CLUSTER_ACTIVATION_TICKS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG } from "../clusters/clusterConfig.js";
+import { BEAM_CLUSTER_ACTIVATION_TICKS, SPAWN_CONFIG, TERRAIN_CLUSTER_CONFIG,terrainClusterImpactSpec } from "../clusters/clusterConfig.js";
 import { isClusterPullable, markTerrainCluster, registerGluedChild, setClusterPullOwner } from "../clusters/clusterData.js";
 import { createTerrainClusterShape } from "../clusters/clusterShape.js";
 import { createForSource,claimCatalystAttempt,queueTerrainClusterImpact, selectTerrainCluster } from "../clusters/floatingChunks.js";
@@ -25,7 +26,7 @@ const GLUED_CHANCE=0.42;
 const nextSpawn=new Map<string,number>();
 type PendingCapture={cluster:Entity;source:Entity;dueTick:number;attempts:number;expires:number;active?:boolean};
 type SpawnJob={source:Entity;offsets:{x:number;z:number}[];index:number;spawned:number;visited:Set<string>;startedTick:number;construction:boolean};
-type BeamContact={block?:Block;point:Vector3;distance:number;tick:number;origin:Vector3;direction:Vector3};
+type BeamContact={block?:Block;point:Vector3;normal?:Vector3;distance:number;tick:number;origin:Vector3;direction:Vector3};
 type BeamVisualState={distance:number;lastSynced:number};
 type SweepState={lastContact?:Vector3;nextSweepTick:number;recent:Map<string,number>};
 type BeamRejectReason="cooldown"|"missingContact"|"invalidBlock"|"outsideBeam"|"duplicate"|"spawnFailed"|"terrainBudget"|"invalidSource"|"staleJob";
@@ -110,9 +111,9 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
     if(constructionOnly||!isTerrainClusterSourceBlock(block.typeId))return undefined;
     const selection=selectTerrainCluster(terrainPhaseSource(source.entity),block,true);if(!selection)return spawnCluster(source,block,false,false,false);
     if(selection.kind)return spawnCluster(source,block,false,false,selection.kind==="glue");
-    const sourceType=block.typeId,{shape:shapeVariant,flatVariant}=selection,cluster=createForSource(terrainPhaseSource(source.entity),block,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);
+    const sourceType=block.typeId,{shape:shapeVariant,flatVariant}=selection,placement=terrainClusterImpactSpec(shapeVariant,flatVariant),cluster=createForSource(terrainPhaseSource(source.entity),block,{x:block.x+.5-placement.anchor.x,y:block.y+1-placement.topOffset,z:block.z+.5-placement.anchor.z},BEAM_CLUSTER_ACTIVATION_TICKS);
     if(!cluster)return undefined;
-    markTerrainCluster(cluster,shapeVariant,sourceType,flatVariant,isDestroyerClusterSource(terrainPhaseSource(source.entity)));setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
+    cluster.setRotation({x:0,y:0});markTerrainCluster(cluster,shapeVariant,sourceType,flatVariant,isDestroyerClusterSource(terrainPhaseSource(source.entity)));setClusterPullOwner(cluster,"beam",source.entity.id);decorate(cluster,source.entity);
     queueTerrainClusterImpact(cluster,block.location,shapeVariant,sourceType,flatVariant);queueCapture(cluster,source.entity);return cluster;
   }
   if(isGrassTerrain(block.typeId)&&groupedOverride!==false&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))return undefined;
@@ -123,6 +124,7 @@ const spawnCluster=(source:BeamSourceData,block:Block,constructionOnly=false,ter
   if(!shape.length)return undefined;
   let leader:Entity|undefined,root:{x:number;y:number;z:number}|undefined;
   for(const offset of shape){
+    const point={x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z},range=block.dimension.heightRange;if(point.y<range.min||point.y>=range.max||!block.dimension.isChunkLoaded(point))continue;
     let terrain:Block|undefined;try{terrain=(countRuntimeOperation("blockQueries"),block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}))}catch(error){reportCaughtError("storm_head/beamClusters","terrain=block.dimension.getBlock({x:block.x+offset.x,y:block.y+offset.y,z:block.z+offset.z}) at source line 52",error);}
     if(!solid(terrain)||(isGrassTerrain(terrain.typeId)&&groupedOverride!==false&&!isDestroyerClusterSource(terrainPhaseSource(source.entity)))||(constructionOnly&&constructionWeight(terrain.typeId)===0))continue;
     const leaf=/_leaves$/.test(terrain.typeId),cluster=createForSource(terrainPhaseSource(source.entity),terrain,undefined,BEAM_CLUSTER_ACTIVATION_TICKS);if(!cluster)continue;
@@ -143,9 +145,10 @@ export const getBeamTerrainContact=(source:BeamSourceData,maxAge=0):BeamContact=
   try{hit=(countRuntimeOperation("raycasts"),source.entity.dimension.getBlockFromRay(source.origin,source.direction,{maxDistance:Math.min(source.maxDistance,GROUND_BEAM_CFG.maxDistance),includeLiquidBlocks:false,includePassableBlocks:false}))}
   catch(error){reportCaughtError("storm_head/beamClusters","raycast beam terrain",error,{cooldownTicks:100})}
   const block=hit?.block,point=hit?hitPoint(hit):pointOnRay(source.origin,source.direction,source.maxDistance),distance=block?clamp(closestRayT(point,source.origin,source.direction),0,source.maxDistance):source.maxDistance;
-  const contact={block,point,distance,tick,origin:{...source.origin},direction:{...source.direction}};beamContacts.set(source.entity.id,contact);return contact;
+  const face=String(hit?.face),normal=face==="Up"?{x:0,y:1,z:0}:face==="Down"?{x:0,y:-1,z:0}:face==="East"?{x:1,y:0,z:0}:face==="West"?{x:-1,y:0,z:0}:face==="South"?{x:0,y:0,z:1}:{x:0,y:0,z:-1};
+  const contact={block,point,normal,distance,tick,origin:{...source.origin},direction:{...source.direction}};beamContacts.set(source.entity.id,contact);return contact;
 };
-const groundHit=(source:BeamSourceData):Block|undefined=>getBeamTerrainContact(source).block;
+const groundHit=(source:BeamSourceData):Block|undefined=>{const contact=getBeamTerrainContact(source);return contact.block?.isValid&&source.entity.dimension.isChunkLoaded(contact.point)?contact.block:undefined};
 const onBeamPath=(source:BeamSourceData,block:Block):boolean=>{
   const point={x:block.x+0.5,y:block.y+0.5,z:block.z+0.5},t=closestRayT(point,source.origin,source.direction);
   return t>=-BEAM_CFG.clusterCaptureMargin&&t<=source.length+BEAM_CFG.clusterCaptureMargin&&dist(point,pointOnRay(source.origin,source.direction,t))<=beamRadiusAt(source,t)+BEAM_CFG.clusterCaptureMargin;
@@ -224,6 +227,7 @@ const syncBeamVisualLength=(cachedOnly:boolean):void=>{
   for(const source of sources){
     if(!supportsBeamDistance(source.entity))continue;
     const existing=beamVisuals.get(source.entity.id),contact=cachedOnly?cachedVisualContact(source):getBeamTerrainContact(source),target=clamp(contact?.distance??existing?.distance??source.maxDistance,BEAM_VISUAL_CFG.minDistance,source.maxDistance);
+    syncBeamLight(source.entity.id,source.entity.dimension,contact,source.entity,terrainPhaseSource(source.entity).id);
     const distance=existing?lerp(existing.distance,target,target<existing.distance?BEAM_VISUAL_CFG.shrinkAlpha:BEAM_VISUAL_CFG.extendAlpha):target;
     const state=existing??{distance,lastSynced:Number.NaN};state.distance=distance;beamVisuals.set(source.entity.id,state);
     if(Number.isFinite(state.lastSynced)&&Math.abs(state.lastSynced-distance)<BEAM_VISUAL_CFG.syncEpsilon)continue;
@@ -231,6 +235,7 @@ const syncBeamVisualLength=(cachedOnly:boolean):void=>{
     catch(error){reportCaughtError("storm_head/beamClusters","sync beam visual distance",error,{cooldownTicks:200,details:{sourceId:source.entity.id}})}
   }
   for(const id of [...beamVisuals.keys()])if(!alive.has(id))beamVisuals.delete(id);
+  cleanupBeamLights(alive);
   for(const id of [...beamContacts.keys()])if(!alive.has(id))beamContacts.delete(id);
 };
 export const tickBeamVisualLength=():void=>syncBeamVisualLength(false);

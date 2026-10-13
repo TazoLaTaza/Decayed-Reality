@@ -84,7 +84,7 @@ const enroll=(entity:Entity):void=>{
   else if(isActiveStormBody(entity))bodyOwners.set(entity.id,entity);
 };
 export const tickCommandedHeads=():void=>{
-  for(const [id,head] of bodyHeads){if(!head.isValid){bodyHeads.delete(id);clearHeadRuntime(id);continue}const owner=stormHeadOwner(head);if(!owner){const ownerId=(countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_OWNER)),loaded=typeof ownerId==="string"?world.getEntity(ownerId):undefined;if(loaded?.isValid||typeof ownerId!=="string"||retired(ownerId)){head.remove();bodyHeads.delete(id);clearHeadRuntime(id)}}else{bodyOwners.set(owner.id,owner);if(head.dimension.id!==owner.dimension.id)head.teleport(owner.location,{dimension:owner.dimension})}}
+  for(const [id,head] of bodyHeads){if(!head.isValid){bodyHeads.delete(id);clearHeadRuntime(id);continue}const owner=stormHeadOwner(head);if(!owner){const ownerId=(countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_OWNER)),loaded=typeof ownerId==="string"?world.getEntity(ownerId):undefined;if(loaded?.isValid||typeof ownerId!=="string"||retired(ownerId))cleanupDeadHead(head)}else{bodyOwners.set(owner.id,owner);if(head.dimension.id!==owner.dimension.id)head.teleport(owner.location,{dimension:owner.dimension})}}
   for(const [id,owner] of bodyOwners)if(!owner.isValid||!isActiveStormBody(owner))bodyOwners.delete(id);
   const activeBodies=[...bodyOwners.values()];
   for(let i=0;i<Math.min(4,activeBodies.length);i++)ensureStormBodyHeads(activeBodies[(bodyCursor++)%activeBodies.length]);
@@ -128,27 +128,32 @@ export const startCommandedHeadSystem=():void=>{
 };
 
 export const STORM_HEAD_OWNER="decayed:storm_owner",STORM_HEAD_SLOT="decayed:storm_slot";
+export const STORM_HEAD_PROGRESS_AT="decayed:storm_head_progress_at";
+export const beginStormHeadProgression=(body:Entity):void=>{body.setDynamicProperty(STORM_HEAD_PROGRESS_AT,world.getAbsoluteTime()+800)};
+export const stormHeadProgressionRemaining=(body:Entity):number=>{const due=body.getDynamicProperty(STORM_HEAD_PROGRESS_AT);return typeof due==="number"?Math.max(0,due-world.getAbsoluteTime()):0};
 const bodyHeads=new Map<string,Entity>(),bodyOwners=new Map<string,Entity>();
 export const ownedStormHeads=():Entity[]=>[...bodyHeads.values()].filter(e=>e.isValid);
 export const ownedStormBodies=():Entity[]=>[...bodyOwners.values()].filter(isActiveStormBody);
 export const stormHeadOwner=(head:Entity):Entity|undefined=>{const id=(countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_OWNER));if(typeof id!=="string")return;const owner=bodyOwners.get(id)??world.getEntity(id);return owner?.isValid&&isActiveStormBody(owner)?owner:undefined};
 export const ensureStormBodyHeads=(body:Entity):void=>{
   if(!body.isValid||!isActiveStormBody(body)||body.getProperty("decayed:storm_birth_complete")===false)return;
+  const origin=body.location,range=body.dimension.heightRange;if(origin.y<range.min||origin.y>=range.max||!body.dimension.isChunkLoaded(origin))return;
   bodyOwners.set(body.id,body);
-  const candidates=[...new Map([...bodyHeads.values(),...(cache.stormHeadDragons??[])].filter(h=>h.isValid&&!isCommandedHead(h)&&((countRuntimeOperation("dynamicReads"),h.getDynamicProperty(STORM_HEAD_OWNER))===body.id||headBindings.get(h.id)===body.id)).map(h=>[h.id,h])).values()];
+  const candidates=[...new Map([...bodyHeads.values(),...(cache.stormHeadDragons??[])].filter(h=>{if(!h.isValid||isCommandedHead(h))return false;const owner=h.getDynamicProperty(STORM_HEAD_OWNER);return typeof owner==="string"?owner===body.id:headBindings.get(h.id)===body.id&&h.hasTag("dragon_head_s_l")===body.hasTag("s_l")&&h.hasTag("dragon_head_s_r")===body.hasTag("s_r")}).map(h=>[h.id,h])).values()];
+  if(body.getComponent("minecraft:skin_id")?.value===3&&body.getDynamicProperty(STORM_HEAD_PROGRESS_AT)===undefined&&!candidates.length&&!COMMANDED_SLOTS.some(slot=>typeof body.getDynamicProperty("decayed:storm_head_"+slot)==="string"))beginStormHeadProgression(body);
+  const count=body.getComponent("minecraft:skin_id")?.value===3&&stormHeadProgressionRemaining(body)>0?1:3,assigned=new Set<string>();
   for(let i=0;i<3;i++){
-    const slot=COMMANDED_SLOTS[i],key="decayed:storm_head_"+slot,saved=(countRuntimeOperation("dynamicReads"),body.getDynamicProperty(key));
+    const slot=COMMANDED_SLOTS[i],key="decayed:storm_head_"+slot;let saved=(countRuntimeOperation("dynamicReads"),body.getDynamicProperty(key));
     const linked=typeof saved==="string"?world.getEntity(saved):undefined;
-    let head=linked?.isValid&&(countRuntimeOperation("dynamicReads"),linked.getDynamicProperty(STORM_HEAD_OWNER))===body.id&&(countRuntimeOperation("dynamicReads"),linked.getDynamicProperty(STORM_HEAD_SLOT))===slot?linked:candidates.find(h=>(countRuntimeOperation("dynamicReads"),h.getDynamicProperty(STORM_HEAD_SLOT))===slot||h.hasTag("bm"+(i+1))||headStates.get(h.id)?.seatIndex===i);
+    if(linked?.isValid){const owner=linked.getDynamicProperty(STORM_HEAD_OWNER),linkedSlot=linked.getDynamicProperty(STORM_HEAD_SLOT);if(typeof owner==="string"&&owner!==body.id||COMMANDED_SLOTS.includes(linkedSlot as CommandedSlot)&&linkedSlot!==slot){body.setDynamicProperty(key);saved=undefined}}
+    if(i>=count){for(const extra of new Set([...candidates,...(linked?.isValid?[linked]:[])]))if(extra.getDynamicProperty(STORM_HEAD_OWNER)===body.id&&extra.getDynamicProperty(STORM_HEAD_SLOT)===slot){releaseBeamLocksForSource(extra);clearHeadRuntime(extra.id);bodyHeads.delete(extra.id);extra.remove()}if(saved!==undefined)body.setDynamicProperty(key);continue}
+    let head=linked?.isValid&&linked.getDynamicProperty(STORM_HEAD_OWNER)===body.id&&(!COMMANDED_SLOTS.includes(linked.getDynamicProperty(STORM_HEAD_SLOT) as CommandedSlot)||linked.getDynamicProperty(STORM_HEAD_SLOT)===slot)&&!assigned.has(linked.id)?linked:candidates.find(h=>{if(assigned.has(h.id))return false;const ownSlot=h.getDynamicProperty(STORM_HEAD_SLOT);return COMMANDED_SLOTS.includes(ownSlot as CommandedSlot)?ownSlot===slot:h.hasTag("bm"+(i+1))||headStates.get(h.id)?.seatIndex===i});
     if(!head&&typeof saved==="string"&&!missing.has(saved)){
-      if(system.currentTick<(restoreAfter.get(saved)??0))continue;
-      restoreAfter.set(saved,system.currentTick+20);
-      const misses=(restoreMisses.get(saved)??0)+1;restoreMisses.set(saved,misses);
-      if(misses<RESTORE_RETRY_LIMIT)continue;missing.add(saved);
+      continue;
     }
     if(!head){head=body.dimension.spawnEntity("minecraft:ender_dragon",body.location,{spawnEvent:body.getComponent("minecraft:skin_id")?.value===3?(body.hasTag("s_l")?"decayed:storm_head_entity_devour_s_l":body.hasTag("s_r")?"decayed:storm_head_entity_devour_s_r":"decayed:storm_head_entity_devour"):"decayed:storm_head_entity"});head.addTag("bm"+(i+1));setDeclaredProperty(head,"decayed:has_beam",true)}
     setDeclaredProperty(head,"decayed:beam_radius_scale",BEAM_VISUAL_CFG.radiusScale);if((countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_OWNER))!==body.id)(countRuntimeOperation("dynamicWrites"),head.setDynamicProperty(STORM_HEAD_OWNER,body.id));if((countRuntimeOperation("dynamicReads"),head.getDynamicProperty(STORM_HEAD_SLOT))!==slot)(countRuntimeOperation("dynamicWrites"),head.setDynamicProperty(STORM_HEAD_SLOT,slot));
-    if(saved!==head.id)(countRuntimeOperation("dynamicWrites"),body.setDynamicProperty(key,head.id));bodyHeads.set(head.id,head);headBindings.set(head.id,body.id);
+    if(saved!==head.id)(countRuntimeOperation("dynamicWrites"),body.setDynamicProperty(key,head.id));bodyHeads.set(head.id,head);headBindings.set(head.id,body.id);assigned.add(head.id);
     if(head.dimension.id!==body.dimension.id)head.teleport(body.location,{dimension:body.dimension});
     for(const other of candidates)if(other.id!==head.id&&(countRuntimeOperation("dynamicReads"),other.getDynamicProperty(STORM_HEAD_SLOT))===slot){bodyHeads.delete(other.id);clearHeadRuntime(other.id);other.remove()}
   }

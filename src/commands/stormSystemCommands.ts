@@ -13,6 +13,12 @@ import { normalizeMany, sourcePlayer } from "../systems/commandHelpers.js";
 import { getBeamForceMode, setBeamForceMode } from "../storm_head/availability.js";
 import { releaseBeamLocksForSource } from "../storm_head/beamController.js";
 import { summonGroundClusters } from "../storm_head/beamClusters.js";
+import { beamLightingDiagnostics } from "../storm_head/beamLighting.js";
+import { humanConversationDiagnostics } from "../systems/humanConversations.js";
+import { LEGACY_TENTACLE_EXPLOSIONS } from "../systems/legacyTentacleExplosion.js";
+import { terrainImpactDiagnostics } from "../clusters/floatingChunks.js";
+import { clusterGrowthDiagnostics } from "../ticking/WitherStormTick_evolution.js";
+import { reviveLayoutDiagnostics } from "../systems/reviveLayout.js";
 import type { BeamForceMode, HeadMode } from "../storm_head/config.js";
 import { setStormSystemDebug } from "../storm_head/debug.js";
 import { clearHeadOverrides, setHeadMode, setHeadTarget } from "../storm_head/headController.js";
@@ -34,6 +40,7 @@ const lookedAt=(player:Player):Entity|undefined=>{try{return (countRuntimeOperat
 const execute=(origin:unknown,actionRaw:unknown,valueRaw:unknown,targetRaw:unknown)=>{
   const action=String(actionRaw??"").trim().toLowerCase(),value=String(valueRaw??"").trim().toLowerCase(),player=sourcePlayer(origin as never);
   if(action==="status")return success(formatStormSystemHealth(getStormSystemHealth()));
+  if(action==="root"&&value==="details")return success(JSON.stringify({humans:humanConversationDiagnostics(),lights:beamLightingDiagnostics(),clusterGrowth:clusterGrowthDiagnostics(),explosions:LEGACY_TENTACLE_EXPLOSIONS,terrain:terrainImpactDiagnostics(),revival:(cache.mainStormDragons??[]).filter(valid).slice(0,4).map(reviveLayoutDiagnostics)}));
   if(action==="root"){const health=getStormSystemRoute("/");return health?success(formatStormSystemHealth(health)):failure("§cRoot health route unavailable.")}
   if(action==="debug"){
     if(!player)return failure("§cDebug requires a player origin.");const current=player.hasTag("decayed:storm_system_debug"),next=value==="on"?true:value==="off"?false:!current;

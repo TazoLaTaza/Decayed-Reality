@@ -48,11 +48,13 @@ export const findClusterGroundContact=(leader:Entity):ClusterGroundContact|undef
   const base=leader.location,dimension=leader.dimension;
   for(const member of getClusterMembers(leader)){
     const origin={x:base.x+member.offset.x,y:base.y+member.offset.y+0.2,z:base.z+member.offset.z};
+    const range=dimension.heightRange;if(origin.y<range.min||origin.y>=range.max||!dimension.isChunkLoaded(origin))continue;
     try{
-      const hit=(countRuntimeOperation("raycasts"),dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:0.95,includeLiquidBlocks:false,includePassableBlocks:false}));
+      const hit=(countRuntimeOperation("raycasts"),dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:Math.min(.95,origin.y-range.min),includeLiquidBlocks:false,includePassableBlocks:false}));
       if(hit?.block&&isSolidBlock(hit.block))return{block:hit.block,offset:member.offset};
     }catch(error){reportCaughtError("clusters/blockConversion","const hit=dimension.getBlockFromRay(origin,{x:0,y:-1,z:0},{maxDistance:0.95,includeLiquidBlocks:false,includePassableBlocks:false}); if(hit? at source line 52",error);}
     try{
+      if(Math.floor(origin.y-.25)<range.min)continue;
       const block=(countRuntimeOperation("blockQueries"),dimension.getBlock({x:Math.floor(origin.x),y:Math.floor(origin.y-0.25),z:Math.floor(origin.z)}));
       if(block&&isSolidBlock(block))return{block,offset:member.offset};
     }catch(error){reportCaughtError("clusters/blockConversion","const block=dimension.getBlock({x:Math.floor(origin.x),y:Math.floor(origin.y-0.25),z:Math.floor(origin.z)}); if(block&&isSolidBlock(block))r at source line 56",error);}
@@ -75,8 +77,9 @@ const evaluateAnchor=(leader:Entity,members:ReturnType<typeof getClusterMembers>
   let placeable=0,supported=0;
   for(const member of members){
     const location={x:anchor.x+Math.round(member.offset.x),y:anchor.y+Math.round(member.offset.y),z:anchor.z+Math.round(member.offset.z)};
+    const range=leader.dimension.heightRange;if(location.y<range.min||location.y>=range.max||!leader.dimension.isChunkLoaded(location)){targets.push(undefined);continue}
     let target:Block|undefined,below:Block|undefined;
-    try{target=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock(location));below=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z}))}catch(error){reportCaughtError("clusters/blockConversion","target=leader.dimension.getBlock(location);below=leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z}) at source line 77",error);}
+    try{target=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock(location));if(location.y>range.min)below=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z}))}catch(error){reportCaughtError("clusters/blockConversion","evaluate loaded cluster placement",error);}
     if(target&&isReplaceableBlock(target)){placeable++;if(below&&isSolidBlock(below))supported++}
     targets.push(target&&isReplaceableBlock(target)?target:undefined);
   }

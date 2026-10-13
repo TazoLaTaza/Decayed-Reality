@@ -296,7 +296,7 @@
       "loop": false,
       "timeline": {
         "0.1": [
-          "/scriptevent decayed:storm_heads"
+          "/scriptevent decayed:devour_encounter"
         ]
       }
     }

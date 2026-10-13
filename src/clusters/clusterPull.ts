@@ -22,7 +22,7 @@ import {
   getComponentValue,
   hashAngle,
   isPassiveCommandedStorm,
-  isActiveMainStorm,
+  isActiveClusterConsumer,
   isSolidBlock,
   lerp,
   normalize,
@@ -112,7 +112,7 @@ const bodySources = (): SourceData[] => {
     const location = clusterAbsorptionTarget(entity),
       progress = stormProgress(entity),
       intensity = 0.65 + progress * 0.75;
-    if (isActiveMainStorm(entity))
+    if (isActiveClusterConsumer(entity))
       out.push({
         entity,
         id: entity.id,

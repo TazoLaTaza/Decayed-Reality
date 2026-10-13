@@ -131,7 +131,8 @@
 					"controller",
 					"expression",
 					"look_at_target",
-					"expression_random"
+					"expression_random",
+					"social"
 				]
 			},
 			"animations": {
@@ -151,7 +152,6 @@
 				"human_jump": "animation.human_jump",
 				"human_land": "animation.human_land",
 				"human_scared": "animation.human.scared",
-
 				"human_eat2": "animation.human.eat2",
 				"human_blink": "animation.human_blink",
 				"human_idle1": "animation.human.idle_anim_1",
@@ -186,7 +186,23 @@
 				"eyelid": "animation.human.eyelid",
 				"lookingbrow": "animation.human.looking_brow",
 				"looking": "animation.human.looking",
-				"breath": "animation.human.breath"
+				"breath": "animation.human.breath",
+				"social": "controller.animation.human_social",
+				"social_casual": "animation.human.social.casual",
+				"social_explain": "animation.human.social.explain",
+				"social_point": "animation.human.social.point",
+				"social_excited": "animation.human.social.excited",
+				"social_concerned": "animation.human.social.concerned",
+				"social_shrug": "animation.human.social.shrug",
+				"social_nod": "animation.human.social.nod",
+				"social_listen": "animation.human.social.listen",
+				"social_nervous": "animation.human.social.nervous",
+				"social_look_around": "animation.human.social.look_around",
+				"social_weight_shift": "animation.human.social.weight_shift",
+				"social_stretch": "animation.human.social.stretch",
+				"social_adjust_clothing": "animation.human.social.adjust_clothing",
+				"social_look_up": "animation.human.social.look_up",
+				"social_scratch_head": "animation.human.social.scratch_head"
 			},
 			"render_controllers": [
 				"controller.render.humans"

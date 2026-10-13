@@ -222,7 +222,7 @@ const tickDarkness=():void=>{
     const leader=resolveClusterLeader(candidate);if(!leader||seen.has(leader.id))continue;seen.add(leader.id);
     const lock=beamLocks.get(leader.id),pullable=isClusterPullable(leader),owner=lock&&validEntity(lock.source)?{mode:"beam" as const,sourceId:lock.source.id}:pullable?getClusterPullOwner(leader):{mode:"vortex" as const,sourceId:undefined};
     const pool=owner.mode==="beam"?beam:vortex,linked=owner.sourceId?byOwner.get(sourceKey(owner.mode,owner.sourceId)):undefined;
-    const source=pullable||owner.mode==="beam"?(linked?.entity.dimension.id===leader.dimension.id?linked:nearest(leader,pool,config)):undefined;
+    const source=pullable||owner.mode==="beam"?(owner.sourceId?(linked?.entity.dimension.id===leader.dimension.id?linked:undefined):nearest(leader,pool,config)):undefined;
     const liveBeamTarget=owner.mode==="beam"?beamDarknessFor(leader,owner.sourceId,config):undefined;
     if(liveBeamTarget!==undefined)beamTransitions.add(leader.id);
     const target=liveBeamTarget??groupDarknessFor(leader,source,config),previous=currentDarkness(leader),beamLimited=liveBeamTarget!==undefined||beamTransitions.has(leader.id);
