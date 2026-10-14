@@ -6,6 +6,7 @@ const scope=()=>[choice("storm","scope",["nearest","all","selected"]),entityPara
 export const nativeVariants=(group:CommandGroupSpec):Variant[]=>{
  const make=(action:string,parameters:CommandParameterSpec[],suffix=action,category?:string,actions?:readonly string[]):Variant=>({action,parameters,suffix,category,actions});
  switch(group.group){
+  case "decadence":return[make("start",[locParam("location",true)]),make("energy",[intParam("colony"),intParam("amount")]),make("debug",[choice("decadence","enabled",["on","off"],false)]),...["info","pause","resume","remove","explore"].map(action=>make(action,[intParam("colony",action==="info")]))];
   case "witherstorm":return[
    make("spawn",[choice("storm_spawn","operation",["catalyst","destroyer","devour"]),locParam("location",true)]),
    make("phase",[choice("storm_phase","operation",["get","next","catalyst","destroyer","devour"]),floatParam("value",true),...scope()]),

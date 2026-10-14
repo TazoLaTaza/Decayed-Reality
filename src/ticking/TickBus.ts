@@ -70,11 +70,16 @@ const startDebugEvents=():void=>{
       if(event.id==="decayed:runtime_profile"){
         const [action,...words]=event.message.trim().split(/\s+/);
         if(action==="start"){startRuntimeProfile(words.join(" ")||"capture");reply("§bRuntime capture starts next tick. Native profiler still required for full CPU coverage.");return}
-        if(!["stop","read","export"].includes(action)){reply("§7runtime_profile: start [label], stop, read, export");return}
+        if(!["stop","read","export"].includes(action)){reply("§7runtime_profile: start [label], stop, read [scope prefix], export");return}
         const report=action==="read"?getRuntimeProfileReport():stopRuntimeProfile(),total=report.coveredSynchronous;
         reply(`§bCovered synchronous ticks=${total.samples} retained=${total.retainedSamples} p50=${total.p50Ms.toFixed(2)} p95=${total.p95Ms.toFixed(2)} p99=${total.p99Ms.toFixed(2)} max=${total.maxMs.toFixed(2)} ms | ${report.clock}`);
         reply(`§7Capture=${report.label} active=${report.enabled} scopes=${report.systems.length} dropped=${report.droppedScopes} componentGaps=${report.unwrappedComponentCallbacks} | drift p95=${report.tickDrift.p95Ms.toFixed(2)}ms. Async continuations excluded.`);
-        for(const item of [...report.systems].sort((a,b)=>b.perTick.p95Ms-a.perTick.p95Ms).slice(0,6))reply(`§7${item.scope} tick p95=${item.perTick.p95Ms.toFixed(2)}ms self total=${item.self.totalMs.toFixed(2)}ms errors=${item.errors} async=${item.asyncCallbacks}`);
+        const prefix=action==="read"?words.join(" "):"",selected=report.systems.filter(item=>item.scope.startsWith(prefix));
+        if(prefix&&!selected.length)reply(`§7No captured scopes match ${prefix}.`);
+        for(const item of selected.sort((a,b)=>b.perTick.p95Ms-a.perTick.p95Ms).slice(0,prefix?12:6)){
+          reply(`§7${item.scope} calls=${item.execution.samples} tick p95=${item.perTick.p95Ms.toFixed(2)}ms self total=${item.self.totalMs.toFixed(2)}ms errors=${item.errors} async=${item.asyncCallbacks}`);
+          if(prefix)reply(`§7attempts=${JSON.stringify(item.counters)} latest=${JSON.stringify(item.gauges)}`);
+        }
         if(action==="export"){
           const {systems,...header}=report;console.info(`[DecayedReality:RuntimeProfile] ${JSON.stringify(header)}`);
           for(const item of systems)console.info(`[DecayedReality:RuntimeProfileSystem] ${JSON.stringify(item)}`);

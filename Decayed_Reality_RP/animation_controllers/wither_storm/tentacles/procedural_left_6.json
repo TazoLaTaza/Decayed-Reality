@@ -321,10 +321,13 @@
         "default": {
           "transitions": [
             {
-              "devour_phase_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'"
+              "devour_phase_idle": "!q.property('decayed:catalyst') && q.skin_id == 3 && q.variant >= 16"
             }
           ],
-          "blend_transition": 0.5
+          "blend_transition": 0.5,
+          "animations": [
+            "t_procedural_left_6_devour_phase_idle"
+          ]
         },
         "devour_phase_idle": {
           "animations": [
@@ -488,7 +491,7 @@
               "t_procedural_left_6_destroyer_c": "q.skin_id==1"
             },
             {
-              "t_procedural_left_6_devour_c": "(q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'))"
+              "t_procedural_left_6_devour_c": "!q.property('decayed:catalyst') && q.skin_id == 3 && q.variant >= 16"
             },
             "t_procedural_left_6_layout_c",
             "t_procedural_left_6_damage_c",

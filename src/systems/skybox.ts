@@ -1,4 +1,4 @@
-import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { addRuntimeCounter, countRuntimeOperation, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { isCatalystState } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
@@ -48,6 +48,7 @@ const SKYBOX_EVENT:Record<SkyboxMode,string>={phase4:"sky_phase4",phase4_3:"sky_
 const fogState=new Map<string,string>();
 const skyboxModeState=new Map<string,SkyboxModeState>();
 const trackedSkyboxes=new Map<string,Entity>();
+let ownerIndexes:Map<string,Map<string,Entity[]>>|undefined;
 const trackedDarkSkies=new Map<string,{entity:Entity;expiresTick:number}>();
 const warnedFogIds=new Set<string>();
 let lastLegacyCleanup=-1,lastDuplicateCleanup=-1,lastFullUpdateTick=-1;
@@ -104,6 +105,7 @@ const nearestSnapshot=(player:Player,entities:Entity[],filter?:(entity:Entity)=>
   try{playerLocation=copy(player.location);dimensionId=player.dimension.id}catch(error){reportCaughtError("systems/skybox","playerLocation=copy(player.location);dimensionId=player.dimension.id at source line 101",error);return undefined}
   let best:StormRef|undefined,bestDistance=Infinity;
   for(const entity of entities){
+    countRuntimeOperation("entityCandidates");
     if(!valid(entity))continue;
     try{
       if(entity.dimension.id!==dimensionId||filter&&!filter(entity))continue;
@@ -116,10 +118,10 @@ const nearestSnapshot=(player:Player,entities:Entity[],filter?:(entity:Entity)=>
   return best;
 };
 
-const getStormForPlayer=(player:Player):StormRef|undefined=>{
+const getStormForPlayer=profileCallback("systems/skybox/storm-selection",(player:Player):StormRef|undefined=>{
   const body=nearestSnapshot(player,cache.mainStormDragons??[],isMainStormBody);
   return body??nearestSnapshot(player,cache.commandedWithers??[]);
-};
+});
 
 /**
  * Skybox phases:
@@ -189,6 +191,27 @@ const setEntityProperty=(entity:Entity,id:string,value:number):void=>{
 
 const ownerMatches=(entity:Entity,playerId:string):boolean=>{try{return valid(entity)&&(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(SKYBOX_OWNER_DP))===playerId}catch(error){reportCaughtError("systems/skybox","return valid(entity)&&entity.getDynamicProperty(SKYBOX_OWNER_DP)===playerId at source line 187",error);return false}};
 
+const querySkyboxes=profileCallback("systems/skybox/owner-query",(dimension:Dimension):Entity[]=>(countRuntimeOperation("entityQueries"),dimension.getEntities({type:SKYBOX_ENTITY})));
+const queryOwners=profileCallback("systems/skybox/owner-index",(dimension:Dimension):Map<string,Entity[]>=>{
+  const owners=new Map<string,Entity[]>(),entities=querySkyboxes(dimension);
+  addRuntimeCounter("systems/skybox/owner-index","entityCandidates",entities.length);
+  for(const entity of entities){
+    if(!valid(entity))continue;
+    try{
+      const owner=(countRuntimeOperation("dynamicReads"),entity.getDynamicProperty(SKYBOX_OWNER_DP));
+      if(typeof owner!=="string")continue;
+      const owned=owners.get(owner)??[];owned.push(entity);owners.set(owner,owned);
+    }catch(error){reportCaughtError("systems/skybox","index skybox owner",error)}
+  }
+  return owners;
+});
+const ownedEntities=(dimension:Dimension,playerId:string):Entity[]=>{
+  let owners=ownerIndexes?.get(dimension.id);
+  countRuntimeOperation(owners?"cacheHits":"cacheMisses");
+  if(!owners){owners=queryOwners(dimension);ownerIndexes?.set(dimension.id,owners)}
+  return (owners.get(playerId)??[]).filter(entity=>ownerMatches(entity,playerId));
+};
+
 /** Recover a tracked dome once, instead of querying all skybox entities every two ticks. */
 const getOwnedSkybox=(player:Player):Entity|undefined=>{
   const tracked=trackedSkyboxes.get(player.id);
@@ -197,7 +220,7 @@ const getOwnedSkybox=(player:Player):Entity|undefined=>{
   }
   trackedSkyboxes.delete(player.id);
   try{
-    const owned=(countRuntimeOperation("entityQueries"),player.dimension.getEntities({type:SKYBOX_ENTITY})).filter(entity=>ownerMatches(entity,player.id));
+    const owned=ownedEntities(player.dimension,player.id);
     const first=owned[0];
     if(valid(first))trackedSkyboxes.set(player.id,first);
     for(const duplicate of owned.slice(1))removeEntity(duplicate);
@@ -209,7 +232,7 @@ const removeOwnedSkybox=(player:Player):void=>{
   const tracked=trackedSkyboxes.get(player.id);
   if(valid(tracked))removeEntity(tracked);
   trackedSkyboxes.delete(player.id);
-  try{for(const entity of (countRuntimeOperation("entityQueries"),player.dimension.getEntities({type:SKYBOX_ENTITY})))if(ownerMatches(entity,player.id))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","for(const entity of player.dimension.getEntities({type:SKYBOX_ENTITY}))if(ownerMatches(entity,player.id))removeEntity(entity) at source line 209",error);}
+  try{for(const entity of ownedEntities(player.dimension,player.id))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","remove owned skyboxes",error);}
 };
 
 /** Starts animation.skybox.exit once and keeps the expanding dome centered on its owner until its entity timer despawns it. */
@@ -219,7 +242,7 @@ const exitOwnedSkybox=(player:Player):void=>{
 
   if(skyboxModeState.get(player.id)!=="exiting"){
     try{
-      skybox.triggerEvent("exit");
+      (countRuntimeOperation("entityEvents"),skybox.triggerEvent("exit"));
       skyboxModeState.set(player.id,"exiting");
       if(DEBUG)console.info(`[Decayed Skybox] ${player.name} -> exit`);
     }catch(error){reportCaughtError("systems/skybox","skybox.triggerEvent(\"exit\"); skyboxModeState.set(player.id,\"exiting\"); if(DEBUG)console.info(`[Decayed Skybox] ${player.name} -> exit`); at source line 222",error);
@@ -242,7 +265,7 @@ const setSkyboxMode=(entity:Entity,mode:SkyboxMode,force=false):void=>{
   if(!valid(entity))return;
   const expected=SKYBOX_VARIANT[mode],current=componentValue(entity,"minecraft:variant",-999);
   if(!force&&current===expected)return;
-  try{entity.triggerEvent(SKYBOX_EVENT[mode])}catch(error){reportCaughtError("systems/skybox","entity.triggerEvent(SKYBOX_EVENT[mode]) at source line 242",error);}
+  try{(countRuntimeOperation("entityEvents"),entity.triggerEvent(SKYBOX_EVENT[mode]))}catch(error){reportCaughtError("systems/skybox","entity.triggerEvent(SKYBOX_EVENT[mode]) at source line 242",error);}
 };
 
 const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,enabled:boolean):SkyboxSync=>{
@@ -261,6 +284,8 @@ const syncSkybox=(player:Player,mode:SkyboxMode|undefined,stormDistance:number,e
       skybox=player.dimension.spawnEntity(SKYBOX_ENTITY,{x:playerLocation.x,y:playerLocation.y+1,z:playerLocation.z},{spawnEvent:SKYBOX_EVENT[mode]});
       (countRuntimeOperation("dynamicWrites"),skybox.setDynamicProperty(SKYBOX_OWNER_DP,player.id));
       trackedSkyboxes.set(player.id,skybox);
+      const owners=ownerIndexes?.get(player.dimension.id);
+      if(owners){const owned=owners.get(player.id)??[];owned.push(skybox);owners.set(player.id,owned)}
       setSkyboxMode(skybox,mode,true);
       setEntityProperty(skybox,"decayed:alpha",0.75);
     }catch(error){
@@ -369,7 +394,7 @@ const updatePlayer=(player:Player,night:boolean):void=>{
 
 const cleanupOwnedSkyboxes=(dimension:Dimension,playerId:string):void=>{
   trackedSkyboxes.delete(playerId);
-  try{for(const entity of (countRuntimeOperation("entityQueries"),dimension.getEntities({type:SKYBOX_ENTITY})))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","if(ownerMatches(entity,playerId))removeEntity(entity) at source line 359",error);}}catch(error){reportCaughtError("systems/skybox","for(const entity of dimension.getEntities({type:SKYBOX_ENTITY}))try{if(ownerMatches(entity,playerId))removeEntity(entity)}catch{} at source line 359",error);}
+  try{for(const entity of ownedEntities(dimension,playerId))removeEntity(entity)}catch(error){reportCaughtError("systems/skybox","cleanup owned skyboxes",error);}
 };
 
 
@@ -379,7 +404,7 @@ const cleanupDuplicates=():void=>{
   for(const player of cache.players??[]){
     if(!valid(player))continue;
     try{
-      const owned=(countRuntimeOperation("entityQueries"),player.dimension.getEntities({type:SKYBOX_ENTITY})).filter(entity=>ownerMatches(entity,player.id));
+      const owned=ownedEntities(player.dimension,player.id);
       const tracked=trackedSkyboxes.get(player.id),keep=valid(tracked)&&owned.some(entity=>entity.id===tracked.id)?tracked:owned[0];
       if(valid(keep))trackedSkyboxes.set(player.id,keep);
       for(const entity of owned)if(!keep||entity.id!==keep.id)removeEntity(entity);
@@ -398,7 +423,7 @@ const tickSkyboxVisualContinuity=():void=>{
     const stormDistance=distance(location,storm.location),mode=resolveSkyboxMode(storm),enabled=getSkyboxEnabled(player);
     if(stormDistance>FOG_MAX_DISTANCE){
       if(!enabled||!mode){removeEntity(skybox);trackedSkyboxes.delete(player.id);skyboxModeState.set(player.id,"none");continue}
-      if(skyboxModeState.get(player.id)!=="exiting")try{skybox.triggerEvent("exit");skyboxModeState.set(player.id,"exiting")}catch(error){reportCaughtError("systems/skybox","start continuity skybox exit",error);continue}
+      if(skyboxModeState.get(player.id)!=="exiting")try{(countRuntimeOperation("entityEvents"),skybox.triggerEvent("exit"));skyboxModeState.set(player.id,"exiting")}catch(error){reportCaughtError("systems/skybox","start continuity skybox exit",error);continue}
       const current=propertyNumber(skybox,"decayed:alpha",0.75);setEntityProperty(skybox,"decayed:alpha",approach(current,0.75,ALPHA_STEP));
     }else{
       if(!enabled||!mode){removeEntity(skybox);trackedSkyboxes.delete(player.id);skyboxModeState.set(player.id,"none");continue}
@@ -421,6 +446,8 @@ world.afterEvents.entityDie.subscribe(profileCallback("systems/skybox/event:Enti
 }));
 
 scheduleInterval("systems/skybox","visual",()=>{
+  ownerIndexes=new Map();
+  try{
   lastFullUpdateTick=system.currentTick;clearLegacyFog();cleanupDuplicates();
   const alive=new Set<string>(),night=isSkyboxNight();
   for(const player of cache.players??[]){
@@ -431,6 +458,8 @@ scheduleInterval("systems/skybox","visual",()=>{
   for(const id of [...fogState.keys()])if(!alive.has(id))fogState.delete(id);
   for(const id of [...skyboxModeState.keys()])if(!alive.has(id))skyboxModeState.delete(id);
   for(const id of [...trackedSkyboxes.keys()])if(!alive.has(id))trackedSkyboxes.delete(id);
+  setRuntimeGauge("systems/skybox","activeEntities",trackedSkyboxes.size);
+  }finally{ownerIndexes=undefined}
 },UPDATE_INTERVAL);
 scheduleVisualContinuity("systems/skybox/continuity",tickSkyboxVisualContinuity,UPDATE_INTERVAL,-100);
 scheduleVisualContinuity("systems/skybox/dark-sky",tickDarkSkyContinuity,UPDATE_INTERVAL,-110);

@@ -1,10 +1,28 @@
-import { countRuntimeOperation } from "../core/RuntimePerformance.js";
+import { countRuntimeOperation, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { system } from "@minecraft/server";
-import type { BlockCustomComponent } from "@minecraft/server";
+import type { Block, BlockCustomComponent, Dimension, Vector3 } from "@minecraft/server";
+import { scheduleInterval } from "../core/Scheduler.js";
 import { jukeboxManager } from "../jukebox/jukeboxManager.js";
 import { reportCaughtError } from "../core/diagnostics.js";
-const fireTimers=new Map<string,number>();
+type FireTimer={timer:number;dimension:Dimension;location:Vector3;typeId:string};
+const fireTimers=new Map<string,FireTimer>();
+const fireKey=(block:Block):string=>`${block.dimension.id}:${block.location.x},${block.location.y},${block.location.z}`;
+const clearFire=(block:Block):void=>{fireTimers.delete(fireKey(block));setRuntimeGauge("customComponents/fire-timers","retainedEntries",fireTimers.size)};
+let fireSweep:IterableIterator<[string,FireTimer]>|undefined;
+scheduleInterval("customComponents/fire-timers","background",()=>{
+  fireSweep??=fireTimers.entries();
+  for(let i=0;i<64;i++){
+    const next:IteratorResult<[string,FireTimer]>=fireSweep.next();if(next.done){fireSweep=undefined;break}
+    const entry:[string,FireTimer]=next.value;
+    const key:string=entry[0],state:FireTimer=entry[1];
+    try{
+      const block=(countRuntimeOperation("blockQueries"),state.dimension.getBlock(state.location));
+      if(block&&block.typeId!==state.typeId)fireTimers.delete(key);
+    }catch(error){reportCaughtError("customComponents/fire-timers","check retained fire block",error)}
+  }
+  setRuntimeGauge("customComponents/fire-timers","retainedEntries",fireTimers.size);
+},100);
 const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
     {
         id: "moremusicdiscs:jukebox",
@@ -136,14 +154,6 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
                     const y = block.location.y;
                     const z = block.location.z;
 
-                    const key = `${x},${y},${z}`;
-
-                    // -------- TIMER UPDATE --------
-                    let timer = fireTimers.get(key) ?? 0;
-                    timer++;
-                    fireTimers.set(key, timer);
-
-
                     // -------- RANDOM PARTICLE (10% chance per tick) --------
                     if (Math.random() < 0.03) {
                         dim.spawnParticle("decayed:burned_meat", {
@@ -162,6 +172,8 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
     {
         id: "decayed:fire_behavior",
         data: {
+            onPlace: event=>clearFire(event.block),
+            onBreak: event=>clearFire(event.block),
             onTick(event) {
                 try {
                     const block = event.block;
@@ -171,27 +183,28 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
                     const y = block.location.y;
                     const z = block.location.z;
 
-                    const key = `${x},${y},${z}`;
+                    const key = fireKey(block);
 
                     // Block below check
                     const below = (countRuntimeOperation("blockQueries"),dim.getBlock({ x, y: y - 1, z }));
 
                     if (!below || below.typeId === "minecraft:air") {
-                        fireTimers.delete(key);
+                        clearFire(block);
                         block.setType("minecraft:air");
                         return;
                     }
 
                     // -------- TIMER UPDATE --------
-                    let timer = fireTimers.get(key) ?? 0;
-                    timer++;
-                    fireTimers.set(key, timer);
+                    const state=fireTimers.get(key)??{timer:0,dimension:dim,location:{x,y,z},typeId:block.typeId};
+                    const timer=++state.timer;
+                    fireTimers.set(key, state);
+                    setRuntimeGauge("customComponents/fire-timers","retainedEntries",fireTimers.size);
 
                     // -------- RANDOM EXTINGUISH (20–30 ticks) --------
                     const lifetime = 20 + Math.floor(Math.random() * 11); // 20–30
 
                     if (timer >= lifetime) {
-                        fireTimers.delete(key);
+                        clearFire(block);
                         block.setType("minecraft:air");
                         return;
                     }
@@ -221,6 +234,6 @@ const blockComponents:Array<{id:string;data:BlockCustomComponent}> = [
 ];
 system.beforeEvents.startup.subscribe(profileCallback("customComponents/blockComponents/event:StartupBeforeEventSignal",(data) => {
     for (const comp of blockComponents) {
-        data.blockComponentRegistry.registerCustomComponent(comp.id, profileBlockComponent("customComponents/blockComponents/block",comp.data));
+        data.blockComponentRegistry.registerCustomComponent(comp.id, profileBlockComponent("customComponents/blockComponents/"+comp.id,comp.data));
     }
 }));

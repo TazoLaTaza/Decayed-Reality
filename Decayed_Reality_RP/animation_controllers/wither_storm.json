@@ -397,7 +397,10 @@
               "severed_left_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='severed_left'"
             }
           ],
-          "blend_transition": 0.5
+          "blend_transition": 0.5,
+          "animations": [
+            "severed_left_idle"
+          ]
         },
         "severed_left_idle": {
           "animations": [
@@ -432,7 +435,10 @@
               "severed_right_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='severed_right'"
             }
           ],
-          "blend_transition": 0.5
+          "blend_transition": 0.5,
+          "animations": [
+            "severed_right_idle"
+          ]
         },
         "severed_right_idle": {
           "animations": [

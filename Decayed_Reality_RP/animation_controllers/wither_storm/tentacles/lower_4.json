@@ -386,16 +386,25 @@
         "default": {
           "transitions": [
             {
-              "devour_phase_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'"
+              "devour_control": "v.d_enabled"
+            },
+            {
+              "devour_phase_idle": "!q.property('decayed:catalyst') && q.skin_id == 3 && q.variant >= 16"
             }
           ],
-          "blend_transition": 0.5
+          "blend_transition": 0.5,
+          "animations": [
+            "t_lower_4_devour_phase_idle"
+          ]
         },
         "devour_phase_idle": {
           "animations": [
             "t_lower_4_devour_phase_idle"
           ],
           "transitions": [
+            {
+              "devour_control": "v.d_enabled"
+            },
             {
               "forced_agitated": "v.t_lower_4==2"
             },
@@ -409,6 +418,9 @@
             "t_lower_4_agitated"
           ],
           "transitions": [
+            {
+              "devour_control": "v.d_enabled"
+            },
             {
               "forced_agitated": "v.t_lower_4==2"
             },
@@ -424,10 +436,39 @@
           ],
           "transitions": [
             {
+              "devour_control": "v.d_enabled"
+            },
+            {
               "devour_phase_idle": "v.t_lower_4!=2"
             }
           ],
           "blend_transition": 2
+        },
+        "devour_control": {
+          "animations": [
+            {
+              "t_devour_3_idle": "(1.0 - v.d_3_extra) * (1.0 - v.d_3_weight) * (1.0 - v.d_3_grab)"
+            },
+            {
+              "t_devour_3_idle55": "v.d_3_extra * (1.0 - v.d_3_weight) * (1.0 - v.d_3_grab)"
+            },
+            "t_devour_3_pose",
+            {
+              "t_devour_3_grab": "v.d_3_grab"
+            },
+            {
+              "t_devour_3_smack": "1.0"
+            },
+            {
+              "t_devour_3_agitated": "v.d_3_hurt"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "!v.d_enabled"
+            }
+          ],
+          "blend_transition": 0
         }
       }
     },
@@ -461,7 +502,7 @@
               "t_lower_4_destroyer_c": "q.skin_id==1"
             },
             {
-              "t_lower_4_devour_c": "(q.skin_id >= 1 && q.skin_id <= 3) && ((!q.property('decayed:catalyst') && q.skin_id != 0) && ((query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase_devour'))"
+              "t_lower_4_devour_c": "!q.property('decayed:catalyst') && q.skin_id == 3 && q.variant >= 16"
             },
             "t_lower_4_damage_c"
           ]

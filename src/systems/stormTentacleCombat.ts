@@ -36,6 +36,7 @@ export const stormExplosionPositions=(point:Vector3,normal:Vector3,separation=ST
  return [-1,0,1].map(step=>({x:point.x+normal.x*offset+tangent.x/length*step*separation,y:point.y+normal.y*offset+tangent.y/length*step*separation,z:point.z+normal.z*offset+tangent.z/length*step*separation}));
 };
 const impacts=new Map<string,{attack:StormAttack;until:number;allowed:()=>boolean;award:()=>number;protectedTarget:(entity:Entity)=>boolean;settled:boolean}>();
+const creditedAttacks=new WeakSet<StormAttack>();
 export const spawnStormAttackExplosions=(storm:Entity,attack:StormAttack,allowed:()=>boolean,award:()=>number,protectedTarget:(entity:Entity)=>boolean,options?:{settled:boolean;separation:number;offset:number;repeat?:boolean})=>{
  if(attack.committed&&!options?.repeat||!attack.impactValid||!allowed()||Config.get<boolean>("tentacles.contact.enabled",true)===false)return false;
  if(attack.kind!=="stab"){
@@ -47,22 +48,22 @@ export const spawnStormAttackExplosions=(storm:Entity,attack:StormAttack,allowed
   for(const p of points)if(!Number.isFinite(p.x+p.y+p.z)||p.y<storm.dimension.heightRange.min||p.y>=storm.dimension.heightRange.max||!storm.dimension.isChunkLoaded(p))throw Error("Unloaded explosion position");
   for(const [id,impact]of impacts)if(impact.until<system.currentTick)impacts.delete(id);
   if(impacts.size+points.length>128)throw Error("Explosion tracking budget exhausted");
-  attack.failure=undefined;if(!queueStormRewardExplosions(storm.id,storm.dimension,attack,points,entity=>{if(impacts.size>=128)throw Error("Explosion tracking budget exhausted");impacts.set(entity.id,{attack,until:system.currentTick+100,allowed,award,protectedTarget,settled:options?.settled??false});}))throw Error("Mini explosion queue unavailable");
+  attack.failure=undefined;if(!queueStormRewardExplosions(storm.id,storm.dimension,attack,points,entity=>{if(impacts.size>=128)throw Error("Explosion tracking budget exhausted");impacts.set(entity.id,{attack,until:system.currentTick+100,allowed,award,protectedTarget,settled:options?.settled??false});}))throw Error("Reward explosion queue unavailable");
   attack.committed=true;if(queueStormTerrainExplosion(storm.id,storm.dimension,attack,attack.point))queueStormStabContinuation(storm.id,storm.dimension,attack);return true;
  }catch(error){attack.failure=String(error);reportCaughtError("stormTentacleCombat","impact explosions",error,{cooldownTicks:100});return false;}
 };
 world.beforeEvents.explosion.subscribe(profileCallback("systems/stormTentacleCombat/event:ExplosionBeforeEventSignal",event=>{
  const impact=event.source&&impacts.get(event.source.id);if(!impact)return;
- try{if(!impact.settled&&!impact.allowed()){event.cancel=true;impact.attack.failure="cancelled before explosion";return;}event.setImpactedBlocks([]);}catch(error){event.cancel=true;impact.attack.failure="explosion safety check failed";reportCaughtError("stormTentacleCombat","filter explosion",error,{cooldownTicks:100});}
+ try{if(!impact.settled&&!impact.allowed()){event.cancel=true;impact.attack.failure="cancelled before explosion";return;}}catch(error){event.cancel=true;impact.attack.failure="explosion safety check failed";reportCaughtError("stormTentacleCombat","filter explosion",error,{cooldownTicks:100});}
 }));
 world.afterEvents.explosion?.subscribe(profileCallback("systems/stormTentacleCombat/event:ExplosionAfterEventSignal",event=>{
  const id=event.source?.id,impact=id?impacts.get(id):undefined;if(!impact)return;impacts.delete(id!);impact.attack.explosionsCompleted++;
- if(impact.attack.kind==="stab"&&impact.attack.explosionsCompleted===3&&impact.attack.explosionsSpawned===3&&!impact.attack.failure&&(impact.settled||impact.allowed()))try{impact.attack.growthAwarded=impact.award();}catch(error){impact.attack.failure="growth award failed";reportCaughtError("stormTentacleCombat","award evolution",error,{cooldownTicks:100});}
+ if(impact.attack.kind==="stab"&&impact.attack.explosionsCompleted===3&&impact.attack.explosionsSpawned===3&&!impact.attack.failure&&!creditedAttacks.has(impact.attack)&&(impact.settled||impact.allowed()))try{creditedAttacks.add(impact.attack);impact.attack.growthAwarded=impact.award();}catch(error){impact.attack.failure="growth award failed";reportCaughtError("stormTentacleCombat","award evolution",error,{cooldownTicks:100});}
 }));
 world.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacleCombat/event:EntityHurtBeforeEventSignal",event=>{
  const source=event.damageSource.damagingEntity,impact=source&&impacts.get(source.id);
  if(impact&&(stormInternalTargetReason(event.hurtEntity,source!)||impact.protectedTarget(event.hurtEntity)))event.cancel=true;
 }));
 
-world.afterEvents.entityRemove?.subscribe(profileCallback("systems/stormTentacleCombat/event:EntityRemoveAfterEventSignal",event=>{const id=event.removedEntityId;if(!impacts.has(id))return;scheduleNextTick("systems/stormTentacleCombat","gameplay",()=>{const impact=impacts.get(id);if(!impact)return;impacts.delete(id);impact.attack.explosionsRemovedEarly=(impact.attack.explosionsRemovedEarly??0)+1;impact.attack.effectsFailure="mini explosion removed before completion";});}));
-export const expireStormAttackExplosions=()=>{for(const [id,impact]of impacts)if(impact.until<system.currentTick){impacts.delete(id);impact.attack.effectsFailure="mini explosion completion timed out";}};
+world.afterEvents.entityRemove?.subscribe(profileCallback("systems/stormTentacleCombat/event:EntityRemoveAfterEventSignal",event=>{const id=event.removedEntityId;if(!impacts.has(id))return;scheduleNextTick("systems/stormTentacleCombat","gameplay",()=>{const impact=impacts.get(id);if(!impact)return;impacts.delete(id);impact.attack.explosionsRemovedEarly=(impact.attack.explosionsRemovedEarly??0)+1;impact.attack.effectsFailure="reward explosion removed before completion";});}));
+export const expireStormAttackExplosions=()=>{for(const [id,impact]of impacts)if(impact.until<system.currentTick){impacts.delete(id);impact.attack.effectsFailure="reward explosion completion timed out";}};

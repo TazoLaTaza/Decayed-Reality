@@ -260,9 +260,9 @@ const playerOwner=(player:Entity,current:State)=>{
 };
 const pursuePlayer=(state:State)=>{
  if(state.victim||system.currentTick<state.nextScan)return;
- const chain=state.chain??state.passiveChain??fk(state),players=targetPool(state,chain).players.filter(p=>validTarget(p,state.storm)&&!claimed(p,state)&&!retrying(p,state)&&tentacleDistance(targetPoint(p),chain.root)<=detectionRadius(state)&&playerOwner(p,state)===state);
  const target=targetFor(state);
  if(target instanceof Player){state.nextScan=system.currentTick+2;const owner=playerOwner(target,state);if(owner!==state){state.handoffs=(state.handoffs??0)+1;release(state,"player handed to reachable A"+owner.owner);owner.nextScan=0;}return;}
+ const chain=state.chain??state.passiveChain??fk(state),players=targetPool(state,chain).players.filter(p=>validTarget(p,state.storm)&&!claimed(p,state)&&!retrying(p,state)&&tentacleDistance(targetPoint(p),chain.root)<=detectionRadius(state)&&playerOwner(p,state)===state);
  if(players.length&&(!offensive(state)||!state.combat?.committed)){if(state.target||offensive(state))release(state,"player priority");state.nextScan=0;acquire(state);}
 };
 const acquire=(state:State)=>{
@@ -519,7 +519,7 @@ world.afterEvents.entityLoad.subscribe(profileCallback("systems/stormTentacle/ev
 world.beforeEvents.entityHurt.subscribe(profileCallback("systems/stormTentacle/event:EntityHurtBeforeEventSignal",event=>{
  const {hurtEntity,damageSource,damage}=event,attacker=damageSource.damagingEntity;
  if(hurtEntity.typeId!==HITBOX){
-  if(isWitherStormFamily(hurtEntity)&&attacker&&(isWitherStormFamily(attacker)||attacker.typeId==="decayed:tentacle"||attacker.typeId==="decayed:storm_explosion_mini"))event.cancel=true;
+  if(isWitherStormFamily(hurtEntity)&&attacker&&(isWitherStormFamily(attacker)||attacker.typeId==="decayed:tentacle"||attacker.typeId==="decayed:storm_explosion"))event.cancel=true;
   return;
  }
  event.cancel=true;

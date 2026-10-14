@@ -115,7 +115,7 @@ export class jukeboxManager {
             const itemEntity = this.spawnItemAnywhere(item, { x: center.x, y: center.y + 0.5, z: center.z }, block.dimension);
             itemEntity.applyImpulse({ x: randomNum(-0.2, 0.2), y: 0.2, z: randomNum(-0.2, 0.2) });
             this.clearDisc(block);
-            delete playingJukeboxes[`${block.dimension.id}.${JSON.stringify(block.location)}`];
+            this.stopPlayback(block.location,dimension);
         }
     }
     static getConnectedHoppers(mainblock, dimension) {
@@ -194,16 +194,20 @@ export class jukeboxManager {
     static playDisc(block, dimension, discdata, discName) {
         const center = block.center();
         const location = block.location;
-        playingJukeboxes[`${block.dimension.id}.${JSON.stringify(block.location)}`] = true;
+        const key=`${dimension.id}.${JSON.stringify(location)}`;
+        this.stopPlayback(location,dimension);
+        const playback={};
+        playingJukeboxes[key]=playback;
         dimension.playSound(discdata.sound.id, center, { volume: discdata.sound.volume });
         this.setDisc(block, discName);
         this.getPlayersInRadius(center, dimension, 20).forEach((player) => {
             player.onScreenDisplay.setActionBar(`§dNow Playing: ${discdata.musicName} - ${discdata.artist}`);
         });
-        this.playNotes(block.location, dimension, discName);
+        this.playNotes(location, dimension, discName,playback);
         let canceled = false;
         let tick = 0;
         const interval = scheduleInterval("jukebox/jukeboxManager","background",() => {
+            if(playingJukeboxes[key]!==playback){clearScheduledRun(interval);return;}
             tick++;
             if ((tick * 10) > discdata.sound.tickLength) {
                 clearScheduledRun(interval);
@@ -218,22 +222,25 @@ export class jukeboxManager {
                 return;
             if (newBlock.typeId != this.jukeboxID) {
                 canceled = true;
-                clearScheduledRun(interval);
+                this.stopPlayback(location,dimension);
                 return;
             }
             const newdiscdata = this.getPlayingDisc(newBlock.permutation);
             if (!newdiscdata) {
                 canceled = true;
-                clearScheduledRun(interval);
+                this.stopPlayback(location,dimension);
                 return;
             }
             if (newdiscdata.id != discName) {
                 canceled = true;
-                clearScheduledRun(interval);
+                this.stopPlayback(location,dimension);
                 return;
             }
         }, 10);
-        deferTimeout("jukebox/jukeboxManager","gameplay",() => {
+        playback.checkRun=interval;
+        playback.endRun=deferTimeout("jukebox/jukeboxManager","gameplay",() => {
+            if(playingJukeboxes[key]!==playback)return;
+            this.stopPlayback(location,dimension);
             if (canceled)
                 return;
             let newBlock = undefined;
@@ -251,12 +258,12 @@ export class jukeboxManager {
             if (newdiscdata.id != discName)
                 return;
             newBlock.setPermutation(newBlock.permutation.withState(JukeboxStates.Playing_Disc, false));
-            delete playingJukeboxes[`${block.dimension.id}.${JSON.stringify(block.location)}`];
             this.stopSoundInRadius(newdiscdata.data.sound.id, center, dimension, 100);
         }, discdata.sound.tickLength);
     }
     static breakJukebox(data) {
         const { block, dimension, player, destroyedBlockPermutation } = data;
+        this.stopPlayback(block.location,dimension);
         const playingDisc = this.getPlayingDisc(data.destroyedBlockPermutation);
         if (!playingDisc)
             return;
@@ -309,8 +316,15 @@ export class jukeboxManager {
             catch(error){reportCaughtError("jukebox/jukeboxManager","block.setPermutation(block.permutation.withState(state, id)); at source line 306",error); }
         }
     }
-    static playNotes(location, dimension, playingID) {
+    static stopPlayback(location,dimension) {
+        const key=`${dimension.id}.${JSON.stringify(location)}`,playback=playingJukeboxes[key];
+        if(!playback)return;
+        for(const handle of [playback.noteRun,playback.checkRun,playback.endRun])if(handle!==undefined)clearScheduledRun(handle);
+        delete playingJukeboxes[key];
+    }
+    static playNotes(location, dimension, playingID,playback) {
         function tick() {
+            if(playingJukeboxes[`${dimension.id}.${JSON.stringify(location)}`]!==playback)return;
             const players = jukeboxManager.getPlayersInRadius(location, dimension, 30);
             if (players[0] != undefined) {
                 let block = undefined;
@@ -337,7 +351,7 @@ export class jukeboxManager {
                 catch(error){reportCaughtError("jukebox/jukeboxManager","dimension.spawnParticle(\"minecraft:note_particle\", { x: center.x, y: center.y + 0.6, z: center.z }); at source line 334",error); }
             }
             let randomtick = randomWholeNum(10, 20);
-            deferTimeout("jukebox/jukeboxManager","gameplay",() => {
+            playback.noteRun=deferTimeout("jukebox/jukeboxManager","gameplay",() => {
                 tick();
             }, randomtick);
         }

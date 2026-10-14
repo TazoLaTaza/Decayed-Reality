@@ -1,3 +1,4 @@
+import { queueStandaloneTentacleExplosion } from "./stormTerrainExplosions.js";
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { isWitherStormFamily } from "../core/stormIdentity.js";
@@ -149,7 +150,7 @@ export const damageTentacleArea=(entity:Entity,point:Vector3,damage:number,exclu
 };
 const spawnTentacleExplosion=(entity:Entity,state:GrabState,point:Vector3)=>{
  if(state.impactDone)return true;
- try{entity.dimension.spawnEntity("decayed:storm_explosion_mini",point);state.impactDone=true;return true;}catch(error){reportCaughtError("systems/proceduralTentacle","spawn slam impact",error,{cooldownTicks:40});return false;}
+ try{if(!queueStandaloneTentacleExplosion(entity,point))return false;state.impactDone=true;return true;}catch(error){reportCaughtError("systems/proceduralTentacle","queue slam impact",error,{cooldownTicks:40});return false;}
 };
 const slamImpact=(entity:Entity,state:GrabState,point:Vector3)=>{
  if(state.impactDone)return;

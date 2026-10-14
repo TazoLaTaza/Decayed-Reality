@@ -1,4 +1,4 @@
-import { countRuntimeOperation, setRuntimeGauge } from "../core/RuntimePerformance.js";
+import { addRuntimeCounter, countRuntimeOperation, profileCallback, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { isCatalystState,isStormHostDragon } from "../core/stormIdentity.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { scheduleInterval } from "../core/Scheduler.js";
@@ -44,11 +44,12 @@ export const cache:DecayedCache={
 const IGNORED_AURA_VARIANTS=new Set([0,13,14,15]);
 
 /** Queries one entity selection across every currently active player dimension. */
-const query=(dimensions:Dimension[],options:Parameters<Dimension["getEntities"]>[0]):Entity[]=>{
+const query=profileCallback("clusters/cache/entity-query",(dimensions:Dimension[],options:Parameters<Dimension["getEntities"]>[0]):Entity[]=>{
   const out:Entity[]=[];
   for(const dimension of dimensions)try{out.push(...(countRuntimeOperation("entityQueries"),dimension.getEntities(options)))}catch(error){reportCaughtError("clusters/cache","out.push(...dimension.getEntities(options)) at source line 45",error);}
+  addRuntimeCounter("clusters/cache/entity-query","entityCandidates",out.length);
   return out;
-};
+});
 
 /** Refreshes players and every vanilla/custom dimension currently discoverable. */
 const refreshDimensionsAndPlayers=():Dimension[]=>{

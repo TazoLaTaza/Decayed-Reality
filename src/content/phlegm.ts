@@ -7,6 +7,8 @@ import { scheduleInterval } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { center, containerOf, dropInventory, ensureInventory, fits } from "./inventory.js";
 const BLOCK="decayed:withered_phlegm_block",ENTITY="decayed:phlegm_container";
+const hitboxStates=new WeakMap<Entity,boolean>();
+world.afterEvents.entityLoad.subscribe(profileCallback("content/phlegm/event:EntityLoadAfterEventSignal",({entity})=>{if(entity.typeId===ENTITY)hitboxStates.delete(entity)}));
 const loot=["diamond","emerald","gold_ingot","redstone","iron_axe","diamond_chestplate","iron_boots","iron_ingot","iron_helmet","carrot","wheat_seeds","wheat","potato","golden_carrot","golden_apple","enchanted_golden_apple","glow_berries","obsidian","slime_ball","arrow","name_tag"];
 const ensure=(block:Block,natural:boolean):Entity=>{
   const entity=ensureInventory(block,ENTITY),inventory=containerOf(entity);
@@ -47,6 +49,7 @@ scheduleInterval("content/phlegm","gameplay",()=>{
     const block=(countRuntimeOperation("blockQueries"),dimension.getBlock(entity.location));if(!block)continue;
     if(block.typeId!==BLOCK){dropInventory(entity);entity.remove();continue}
     const player=(countRuntimeOperation("entityQueries"),dimension.getPlayers({location:entity.location,maxDistance:4,closest:1}))[0];
-    entity.triggerEvent(player?.isSneaking?"enable_hitbox":"disable_hitbox");
+    const enabled=player?.isSneaking??false;
+    if(hitboxStates.get(entity)!==enabled){entity.triggerEvent(enabled?"enable_hitbox":"disable_hitbox");hitboxStates.set(entity,enabled)}
   }catch(error){reportCaughtError("content/phlegm","maintain container",error)}
 },20);
