@@ -75,12 +75,22 @@ const packCell = (cx: number, cy: number, cz: number): number =>
   (((cx & 0x3FF) << 20) | ((cy & 0x3FF) << 10) | (cz & 0x3FF)) >>> 0;
 const beamBodyOwnerCache = new Map<string, string | undefined>();
 const beamCaptureUntilCache = new Map<string, number>();
+export const clearDynamicPropertyCache = (entityId?: string): void => {
+  if (entityId) {
+    beamBodyOwnerCache.delete(entityId);
+    beamCaptureUntilCache.delete(entityId);
+  } else {
+    beamBodyOwnerCache.clear();
+    beamCaptureUntilCache.clear();
+  }
+};
 const getBeamBodyOwner = (entity: Entity): string | undefined => {
   let cached = beamBodyOwnerCache.get(entity.id);
   if (cached !== undefined) return cached;
   try {
     const raw = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_body_owner"));
     cached = typeof raw === "string" ? raw : undefined;
+    if (beamBodyOwnerCache.size > 1024) beamBodyOwnerCache.clear();
     beamBodyOwnerCache.set(entity.id, cached);
     return cached;
   } catch { return undefined; }
@@ -90,6 +100,7 @@ const getBeamCaptureUntil = (entity: Entity): number => {
   if (cached !== undefined && system.currentTick <= cached + 20) return cached;
   try {
     const val = Number((countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_capture_until")) ?? 0);
+    if (beamCaptureUntilCache.size > 1024) beamCaptureUntilCache.clear();
     beamCaptureUntilCache.set(entity.id, val);
     return val;
   } catch { return 0; }
@@ -693,8 +704,9 @@ const applyPull = (
     try {
       const represented=consumeClusterGroup(entity);
       if(represented){
+        clearDynamicPropertyCache(entity.id);
         if(isCatalystState(source.entity))feedAbsorbedEntity(source.entity,represented);
-        else awardStormEvolutionPoints(source.entity,represented);
+        else if(typeof awardStormEvolutionPoints==="function")awardStormEvolutionPoints(source.entity,represented);
       }
     } catch(error){reportCaughtError("clusters/clusterPull","entity.remove(); at source line 649",error);}
     return undefined;

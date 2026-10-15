@@ -58,8 +58,15 @@ if (isMain) {
   } else {
     let writtenCount = 0;
     for (const [filePath, doc] of Object.entries(files)) {
+      const expected = serialize(doc);
+      if (fs.existsSync(filePath)) {
+        const diskContent = fs.readFileSync(filePath, "utf8");
+        if (diskContent.replace(/\r\n/g, "\n") === expected.replace(/\r\n/g, "\n")) {
+          continue;
+        }
+      }
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
-      fs.writeFileSync(filePath, serialize(doc));
+      fs.writeFileSync(filePath, expected);
       writtenCount++;
     }
     console.log(`rp-tentacle-controllers: wrote ${writtenCount} files`);

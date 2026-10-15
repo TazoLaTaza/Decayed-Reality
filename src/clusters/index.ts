@@ -13,6 +13,7 @@ export {
 } from "./stormDeathScatter.js";
 export type { ClusterSummonOptions } from "./floatingChunks.js";
 export type { ClusterPullMode, ClusterPullOwner } from "./clusterData.js";
+export { clearDynamicPropertyCache } from "./clusterPull.js";
 
 let started=false;
 

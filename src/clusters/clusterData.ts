@@ -165,6 +165,7 @@ export const getClusterPullOwner=(entity:Entity):ClusterPullOwner=>{
   try{mode=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));sourceId=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId))}catch(error){reportCaughtError("clusters/clusterData","mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId) at source line 145",error);}
   const resolvedMode:ClusterPullMode=mode==="vortex"?"vortex":mode==="beam"||hasTag(leader,CLUSTER_TAGS.beamOwned)||hasTag(leader,"beam")?"beam":"vortex";
   const owner:ClusterPullOwner={mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};
+  if(pullOwnerCache.size>1024)pullOwnerCache.clear();
   pullOwnerCache.set(leader.id,owner);
   return owner;
 };
@@ -346,7 +347,13 @@ export const consumeClusterGroup=(entity:Entity):number=>{
   for(const member of members)consumedGroups.set(member.entity.id,system.currentTick);
   forgetClusterGroup(leader);
   let removed=0;
-  for(const member of members){const represented=Math.max(1,Math.min(65,Math.floor(Number(member.entity.getDynamicProperty("decayed:cluster_blocks"))||1)));if(removeEntitySafe(member.entity))removed+=represented;else consumedGroups.delete(member.entity.id)}
+  for(const member of members){
+    pullOwnerCache.delete(member.entity.id);
+    const represented=Math.max(1,Math.min(65,Math.floor(Number(member.entity.getDynamicProperty("decayed:cluster_blocks"))||1)));
+    if(removeEntitySafe(member.entity))removed+=represented;
+    else consumedGroups.delete(member.entity.id);
+  }
+  pullOwnerCache.delete(leader.id);
   return removed;
 };
 
@@ -359,6 +366,7 @@ export const cleanupClusterData=():void=>{
   for(const [leaderId,state] of clusterStates)if(!validEntity(state.leader)){clusterStates.delete(leaderId);groupChildren.delete(leaderId)}
   const expiry=system.currentTick-Math.max(20,LIFECYCLE_CONFIG.cleanupInterval*4);
   for(const [leaderId,tick] of consumedGroups)if(tick<=expiry)consumedGroups.delete(leaderId);
+  if(pullOwnerCache.size>256)pullOwnerCache.clear();
 };
 
 let cleanupStarted=false;

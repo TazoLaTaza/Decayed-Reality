@@ -94,15 +94,20 @@ export const COMMANDED_CLUSTER_ABSORPTION={
   get centerYOffset(){return CATALYST_CLUSTER_CONFIG.absorption.offset.y}
 };
 export const clusterAbsorptionConfig=(storm:Entity)=>isCatalystState(storm)?CATALYST_CLUSTER_CONFIG.absorption:STORM_CLUSTER_ABSORPTION;
-export const clusterAbsorptionTarget=(storm:Entity):Vector3=>{
-  if([14,15].includes(storm.getComponent("minecraft:variant")?.value??0)){
-    const headId=storm.getDynamicProperty("decayed:storm_head_center"),head=typeof headId==="string"?world.getEntity(headId):undefined;
-    if(head?.isValid&&head.getDynamicProperty("decayed:storm_owner")===storm.id&&head.dimension.id===storm.dimension.id)return beamOrigin(head);
-    const origin=storm.location,rotation=storm.getRotation(),frame=stormTiltFrame(storm,origin,rotation)??attachmentFrame(origin,rotation);
-    return attachmentPoint(frame,HEAD_SEATS.severed[0]);
+export function clusterAbsorptionTarget(storm:Entity):Vector3{
+  try{
+    if(!storm?.isValid)return{x:0,y:0,z:0};
+    if([14,15].includes(storm.getComponent("minecraft:variant")?.value??0)){
+      const headId=storm.getDynamicProperty("decayed:storm_head_center"),head=typeof headId==="string"?world.getEntity(headId):undefined;
+      if(head?.isValid&&head.getDynamicProperty("decayed:storm_owner")===storm.id&&head.dimension.id===storm.dimension.id)return beamOrigin(head);
+      const origin=storm.location,rotation=storm.getRotation(),frame=stormTiltFrame(storm,origin,rotation)??attachmentFrame(origin,rotation);
+      return attachmentPoint(frame,HEAD_SEATS.severed[0]);
+    }
+    const {offset}=clusterAbsorptionConfig(storm),p=storm.location,yaw=storm.getRotation().y*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
+    return{x:p.x+offset.x*c-offset.z*s,y:p.y+offset.y,z:p.z+offset.x*s+offset.z*c};
+  }catch{
+    try{return storm.location;}catch{return{x:0,y:0,z:0};}
   }
-  const {offset}=clusterAbsorptionConfig(storm),p=storm.location,yaw=storm.getRotation().y*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
-  return{x:p.x+offset.x*c-offset.z*s,y:p.y+offset.y,z:p.z+offset.x*s+offset.z*c};
 };
 export const catalystOutputScale=(stage:number):number=>{
   let scale=1;for(const [checkpoint,value] of CATALYST_CLUSTER_CONFIG.outputScaleByPhase){if(stage<checkpoint)break;scale=value}

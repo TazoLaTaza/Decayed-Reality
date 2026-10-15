@@ -124,12 +124,18 @@ export const stormGrowthRecipient=(consumer:Entity):Entity|undefined=>{
 };
 const clusterCredits=new Map<string,{consumer:string;recipient:string;points:number;tick:number}>();
 export const clusterGrowthDiagnostics=()=>[...clusterCredits.values()];
-export const getAbsorbCenter=clusterAbsorptionTarget;
+export const getAbsorbCenter=(storm:Entity):Vector3=>{
+  try{
+    return typeof clusterAbsorptionTarget==="function"?clusterAbsorptionTarget(storm):storm.location;
+  }catch{
+    try{return storm.location;}catch{return{x:0,y:0,z:0};}
+  }
+};
 export const awardStormEvolutionPoints=(storm:Entity,amount:number):number=>{
  if(!valid(storm)||!isActiveMainStorm(storm)||![1,3].includes(skin(storm))||!Number.isFinite(amount)||amount<=0)return 0;
  snapOnVariantChange(storm);const key=skin(storm)===3?O_VG:O_DG,before=sbGet(storm,key),points=Math.floor(amount);applyGrowth(storm,points);addProceduralGrowth(storm,points);return Math.max(0,sbGet(storm,key)-before);
 };
-export const getAbsorbRadius=(storm?:Entity):number=>isSeveredClusterConsumer(storm)?SEVERED_CLUSTER_ABSORPTION.radius:STORM_CLUSTER_ABSORPTION.radius;
+export const getAbsorbRadius=(storm?:Entity):number=>isSeveredClusterConsumer(storm)?(SEVERED_CLUSTER_ABSORPTION?.radius??2):(STORM_CLUSTER_ABSORPTION?.radius??9);
 
 const consumeCursors=new Map<string,number>();
 export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
@@ -141,11 +147,14 @@ export const consumeClustersForMainStorm=(storms:readonly Entity[]):void=>{
     if(!isActiveClusterConsumer(storm))continue;
     const recipient=stormGrowthRecipient(storm);if(!recipient)continue;
     snapOnVariantChange(recipient);
-    const center=getAbsorbCenter(storm),radius=getAbsorbRadius(storm),radiusSq=radius*radius;if(!storm.dimension.isChunkLoaded(center))continue;let consumeCursor=consumeCursors.get(storm.id)??0;
-    for(let i=0,n=Math.min(96,cache.shakingClusters.length);i<n;i++){const cluster=cache.shakingClusters[(consumeCursor++)%cache.shakingClusters.length];
+    const center=getAbsorbCenter(storm),radius=getAbsorbRadius(storm),radiusSq=radius*radius;
+    try{if(!storm.dimension.isChunkLoaded(center))continue;}catch{continue;}
+    let consumeCursor=consumeCursors.get(storm.id)??0;
+    for(let i=0,n=Math.min(96,cache.shakingClusters.length);i<n;i++){
+      const cluster=cache.shakingClusters[(consumeCursor++)%cache.shakingClusters.length];
       if(!valid(cluster)||consumed.has(cluster.id)||cluster.dimension.id!==storm.dimension.id||!isClusterPullable(cluster)||distSq(cluster.location,center)>radiusSq)continue;
       const owner=getClusterPullOwner(cluster);if(owner.mode==="beam"||(owner.sourceId&&owner.sourceId!==storm.id))continue;
-      if(cluster.getDynamicProperty("decayed:terrain_impact")!==undefined)continue;
+      try{if(cluster.getDynamicProperty("decayed:terrain_impact")!==undefined)continue;}catch{continue;}
       consumed.add(cluster.id);
       const represented=consumeClusterGroup(cluster);
       if(!represented)continue;
@@ -190,7 +199,7 @@ export const feedStorm=(storm:Entity,amount=1):void=>{
   if(!isActiveStormBody(storm))return;
   if(isSeveredClusterConsumer(storm)){const recipient=stormGrowthRecipient(storm);if(recipient)awardStormEvolutionPoints(recipient,amount);return}
   snapOnVariantChange(storm);
-  applyGrowth(storm,Math.max(1,Math.floor(amount)));
+  awardStormEvolutionPoints(storm,Math.max(1,Math.floor(amount)));
 };
 
 export const cleanupEvolutionState=(activeStormIds:Set<string>):void=>{for(const id of [...passiveNext.keys()])if(!activeStormIds.has(id))passiveNext.delete(id)};
