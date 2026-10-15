@@ -3,7 +3,7 @@ import { profileCallback } from "../core/RuntimePerformance.js";
 import { stormA1CombatDisabled } from "./stormTentacleCondition.js";
 import { queueStormContactExplosion,STORM_TERRAIN_EFFECTS } from "./stormTerrainExplosions.js";
 import { FALLING_EXPLOSION_STATS } from "../falling_block/explosionDiagnostics.js";
-import { BlockPermutation, system, world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import type { Dimension, Entity, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { registerTickTask } from "../ticking/TickBus.js";
@@ -142,7 +142,6 @@ world.beforeEvents.explosion.subscribe(profileCallback("systems/tentacleContact/
 let stormCursor = 0,
   obstructionCursor = 0,
   lastTick = -1,
-  air: BlockPermutation | undefined,
   nextConfig = -1,
   config: ContactConfig;
 const number = (key: string, fallback: number, min: number, max: number) => {
@@ -329,10 +328,12 @@ export const runTentacleContact = (
           "decayed:storm_explosion",
           effect,
         );
+        if(!entity?.isValid)throw new Error("storm_explosion spawn returned no valid entity");
         contactExplosions.set(entity.id, tick + 100);
         if (report) report.explosionsSpawned++;
         marker(storm, owner, "decayed_debug:node", effect);
         marker(storm, owner, "decayed_debug:target", effect);
+        return true;
       } catch (error) {
         reportCaughtError(
           "systems/tentacleContact",
@@ -342,43 +343,7 @@ export const runTentacleContact = (
         );
       }
     }
-    if(procedural)return false;
-    const angle = (tick * 0.37 + (owner?.length ?? 0)) * 1.7,
-      c = Math.cos(angle),
-      s = Math.sin(angle);
-    const offsets: Vector3[] = [
-      { x: 0, y: 0, z: 0 },
-      { x: radius * c, y: -radius * 0.2, z: radius * s },
-      { x: -radius * 0.55 * s, y: radius * 0.35, z: radius * 0.55 * c },
-      { x: radius * 0.4 * s, y: -radius * 0.7, z: -radius * 0.4 * c },
-      { x: -radius * 0.8 * c, y: radius * 0.15, z: -radius * 0.8 * s },
-      { x: radius * 0.25, y: radius * 0.6, z: radius * 0.3 },
-      { x: -radius * 0.3, y: -radius * 0.45, z: radius * 0.65 },
-    ];
-    for (const offset of offsets) {
-      if (
-        stats.reads >= readLimit ||
-        stats.removed >= blockLimit ||
-        (stats.perStorm[storm.id] ?? 0) >= stormLimit
-      )
-        break;
-      const p = {
-          x: Math.floor(point.x + offset.x),
-          y: Math.floor(point.y + offset.y),
-          z: Math.floor(point.z + offset.z),
-        },
-        key = `${storm.dimension.id}:${p.x}:${p.y}:${p.z}`;
-      if ((recent.get(key) ?? -1) > tick) continue;
-      recent.set(key, tick + 10);
-      if (!loaded(storm.dimension, p)) continue;
-      stats.reads++;
-      const block = (countRuntimeOperation("blockQueries"),storm.dimension.getBlock(p));
-      if (!canStormDestroy(block, filters)) continue;
-      air ??= BlockPermutation.resolve("minecraft:air");
-      block!.setPermutation(air);
-      stats.removed++;
-      stats.perStorm[storm.id] = (stats.perStorm[storm.id] ?? 0) + 1;
-    }
+    return false;
   };
   const probe = (
     storm: Entity,
