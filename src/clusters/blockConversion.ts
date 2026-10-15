@@ -79,8 +79,14 @@ const evaluateAnchor=(leader:Entity,members:ReturnType<typeof getClusterMembers>
     const location={x:anchor.x+Math.round(member.offset.x),y:anchor.y+Math.round(member.offset.y),z:anchor.z+Math.round(member.offset.z)};
     const range=leader.dimension.heightRange;if(location.y<range.min||location.y>=range.max||!leader.dimension.isChunkLoaded(location)){targets.push(undefined);continue}
     let target:Block|undefined,below:Block|undefined;
-    try{target=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock(location));if(location.y>range.min)below=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z}))}catch(error){reportCaughtError("clusters/blockConversion","evaluate loaded cluster placement",error);}
-    if(target&&isReplaceableBlock(target)){placeable++;if(below&&isSolidBlock(below))supported++}
+    try{
+      target=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock(location));
+      if(target&&isReplaceableBlock(target)){
+        placeable++;
+        if(location.y>range.min)below=(countRuntimeOperation("blockQueries"),leader.dimension.getBlock({x:location.x,y:location.y-1,z:location.z}));
+        if(below&&isSolidBlock(below))supported++;
+      }
+    }catch(error){reportCaughtError("clusters/blockConversion","evaluate loaded cluster placement",error);}
     targets.push(target&&isReplaceableBlock(target)?target:undefined);
   }
   const distancePenalty=shift.x*shift.x+shift.z*shift.z+shift.y*shift.y*1.2;

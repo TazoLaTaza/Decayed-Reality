@@ -8,11 +8,16 @@ type Session={dimension:string;initialY:number;light?:string;rayY?:number;update
 type Contact={block?:Block;point:Vector3;normal?:Vector3};
 export const BEAM_LIGHT_CFG={enabled:true,maxLights:64,operationsPerTick:8,readsPerTick:96,fadeStep:5,fadeTicks:2};
 const journal="decayed:beam_lights",lights=new Map<string,Light>(),sessions=new Map<string,Session>(),ended=new Map<string,string>();
-let initialized=false,budgetTick=-1,budget=0,readBudget=0,lastSaved:string|undefined,cleanupCursor=0;
+let initialized=false,budgetTick=-1,budget=0,readBudget=0,lastSaved:string|undefined,cleanupCursor=0,saveDirty=false,lastSaveTick=-Infinity;
 const key=(dimension:string,p:Vector3)=>`${dimension}/${p.x}/${p.y}/${p.z}`;
 const lightLevel=(type:string):number=>/^minecraft:light_block_(?:[1-9]|1[0-5])$/.test(type)?Number(type.slice(type.lastIndexOf("_")+1)):0;
 const integerPoint=(p:Vector3)=>p&&[p.x,p.y,p.z].every(Number.isInteger);
-const save=()=>{const value=JSON.stringify({version:3,lights:[...lights.values()].map(l=>({dimension:l.dimension,point:l.point,level:l.level??15})),sessions:[...sessions].map(([owner,s])=>({owner,dimension:s.dimension,initialY:s.initialY,light:s.light,body:s.body,ownerPosition:s.ownerPosition}))});if(value!==lastSaved){world.setDynamicProperty(journal,value);lastSaved=value}};
+const flushSave=()=>{
+ const value=JSON.stringify({version:3,lights:[...lights.values()].map(l=>({dimension:l.dimension,point:l.point,level:l.level??15})),sessions:[...sessions].map(([owner,s])=>({owner,dimension:s.dimension,initialY:s.initialY,light:s.light,body:s.body,ownerPosition:s.ownerPosition}))});
+ if(value!==lastSaved){world.setDynamicProperty(journal,value);lastSaved=value}
+ saveDirty=false;lastSaveTick=system.currentTick;
+};
+const save=(force=false)=>{saveDirty=true;if(force||system.currentTick-lastSaveTick>=20)flushSave()};
 const initialize=()=>{
  if(initialized)return;initialized=true;const value=world.getDynamicProperty(journal);if(typeof value!=="string")return;
  try{const data=JSON.parse(value),cells=Array.isArray(data)?data:data.lights;
@@ -25,7 +30,7 @@ const initialize=()=>{
 };
 const resetBudget=()=>{if(budgetTick!==system.currentTick){budgetTick=system.currentTick;budget=BEAM_LIGHT_CFG.operationsPerTick;readBudget=BEAM_LIGHT_CFG.readsPerTick}};
 const read=(dimension:Dimension,p:Vector3)=>{if(readBudget<=0||p.y<dimension.heightRange.min||p.y>=dimension.heightRange.max||!dimension.isChunkLoaded(p))return;readBudget--;return (countRuntimeOperation("blockQueries"),dimension.getBlock(p))};
-const end=(owner:string,reason:string,persist=true)=>{const s=sessions.get(owner);if(!s)return;lights.get(s.light??"")?.owners.delete(owner);sessions.delete(owner);if(ended.size>=64)ended.delete(ended.keys().next().value!);ended.set(owner,reason);if(persist)save()};
+const end=(owner:string,reason:string,persist=true)=>{const s=sessions.get(owner);if(!s)return;lights.get(s.light??"")?.owners.delete(owner);sessions.delete(owner);if(ended.size>=64)ended.delete(ended.keys().next().value!);ended.set(owner,reason);if(persist)save(true)};
 export const syncBeamLight=(owner:string,dimension:Dimension,contact?:Contact,entity?:Entity,body?:string):void=>{
  initialize();resetBudget();let session=sessions.get(owner);
  if(session&&session.dimension!==dimension.id){end(owner,"dimension changed");session=undefined}
@@ -71,9 +76,9 @@ export const cleanupBeamLights=(alive:Set<string>):void=>{
   }catch(error){reportCaughtError("storm_head/beamLighting","remove retired owned light",error,{cooldownTicks:100})}
  }
  cleanupCursor=entries.length?(cleanupCursor+Math.max(1,visited))%entries.length:0;
- if(changed||ownerCount!==sessions.size||lightCount!==lights.size)save();
+ if(changed||ownerCount!==sessions.size||lightCount!==lights.size)save();else if(saveDirty&&system.currentTick-lastSaveTick>=20)flushSave();
 };
-const relinquish=(block:Block)=>{initialize();const id=key(block.dimension.id,block.location),light=lights.get(id);if(!light)return;for(const owner of light.owners){const s=sessions.get(owner);if(s){s.light=undefined;s.signature=undefined;s.valid=false}}lights.delete(id);save()};
+const relinquish=(block:Block)=>{initialize();const id=key(block.dimension.id,block.location),light=lights.get(id);if(!light)return;for(const owner of light.owners){const s=sessions.get(owner);if(s){s.light=undefined;s.signature=undefined;s.valid=false}}lights.delete(id);save(true)};
 world.afterEvents.playerPlaceBlock.subscribe(({block})=>relinquish(block));
 world.afterEvents.playerBreakBlock.subscribe(({block})=>relinquish(block));
 world.afterEvents.explosion.subscribe(({dimension})=>{for(const light of lights.values())if(light.dimension===dimension.id)light.checked=-Infinity});

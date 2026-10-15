@@ -859,7 +859,7 @@ world2.afterEvents.itemStartUseOn.subscribe(profileCallback("lightBlock/event:It
 }));
 
 // src/mobflee.ts
-import { system as system13 } from "@minecraft/server";
+import { system as system17 } from "@minecraft/server";
 
 // src/core/stormIdentity.ts
 var isStormBodyDragon = (entity) => {
@@ -888,7 +888,7 @@ var isWitherStormFamily = (entity) => {
 };
 
 // src/clusters/cache.ts
-import { system as system12, world as world7 } from "@minecraft/server";
+import { system as system16, world as world8 } from "@minecraft/server";
 
 // src/clusters/terrainModelMasks.ts
 var TERRAIN_MODEL_MASKS = { "0": [[0, 0, 0], [0, 0, 1], [-1, -1, 0]], "1": [[0, 0, 0], [0, 0, 1], [-1, 0, 1], [0, -1, 0], [-1, -1, 0], [0, -1, 1]], "2": [[0, 0, 0], [0, 0, -1], [1, 0, -1], [0, -1, 0], [-1, -1, 0]], "3": [[0, 0, 0], [-1, 0, 0], [-1, 0, 1], [0, -1, 0], [0, -1, -1], [1, -1, 0], [0, -2, 0], [-1, -2, 0]], "4": [[0, 0, 0], [0, -1, 0], [0, -1, -1], [-1, -1, 0], [1, -1, 0], [1, -1, 1], [0, -2, 0], [0, -2, 1]], "5": [[0, 0, 0], [1, 0, -1], [2, 0, 0], [0, -1, 0], [1, -1, 0], [1, -1, -1], [1, -1, 1], [1, -2, 0]], "6": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [1, 0, 1], [0, -1, 0], [0, -1, -1], [-1, -1, 0], [1, -1, 0], [0, -1, 1], [0, -2, 0]], "7": [[0, 0, 0], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [-1, 0, -1], [1, 0, -1], [0, -1, 0], [0, -1, -1], [-1, -1, 0], [-1, -1, 1], [1, -1, 1], [0, -2, 0]], "8": [[0, 0, 0], [0, -1, 0], [0, -1, -1], [-1, -1, 0], [1, -1, 0], [0, -1, 1], [-1, -1, -1], [1, -1, -1], [-1, -1, 1], [1, -1, 1], [2, -1, 0], [0, -1, 2], [2, -1, -1], [-1, -1, 2], [0, -2, 0], [0, -2, -1], [1, -2, 0], [0, -2, 1], [1, -2, -1]], "9": [[0, 0, 0], [0, 0, -1], [1, 0, 0], [2, 0, 1], [0, -1, 0], [-1, -1, 0], [1, -1, 0], [0, -1, 1], [1, -1, -1], [1, -1, 1], [2, -1, 0], [0, -2, 0], [1, -2, 0]], "10": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [-1, 0, -1], [1, 0, 1], [0, -1, 0], [0, -1, -1], [-1, -1, 0], [1, -1, 0], [0, -1, 1], [1, -1, -1], [-1, -1, 1], [1, -1, 1], [-2, -1, 0], [0, -2, 0], [-1, -2, 0]], "14": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, -1]], "100": [[0, 0, 0], [-1, 0, 0], [0, 0, 1], [0, -1, 0]], "101": [[0, 0, 0], [1, 0, 0], [0, 0, 1]], "102": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, -1]], "103": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [-1, 0, -1], [0, -1, 0]], "104": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1], [0, -1, 0], [1, -1, 1]], "105": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [0, 0, 1], [-1, 0, -1], [1, 0, -1], [-1, 0, 1], [1, 0, 1], [-2, 0, 0], [0, -1, 0], [0, -1, -1], [-1, -1, 0]], "106": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, -1], [-1, 0, 1], [0, -1, 0], [0, -1, -1], [1, -1, -1]], "107": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [1, 0, -1], [-1, 0, 1], [1, 0, 1], [2, 0, 0], [1, 0, -2], [2, 0, -1], [0, -1, 0], [1, -1, 0], [1, -1, -1]], "108": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 1], [-2, 0, 0], [0, -1, 0], [-1, -1, 0], [-1, -1, 1]], "109": [[0, 0, 0], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, -1], [-1, 0, 1], [0, -1, 0]], "110": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [-1, 0, -1], [1, 0, 1], [2, 0, 0], [0, 0, 2], [2, 0, -1], [2, 0, 1], [1, 0, 2], [0, -1, 0], [0, -1, -1], [-1, -1, 0], [1, -1, 0], [0, -1, 1], [-1, -1, 1], [0, -2, 0]], "111": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [-1, 0, -1], [-1, 0, 1], [1, 0, 1], [-2, 0, 0], [0, 0, 2], [0, -1, 0], [0, -1, -1], [-1, -1, 0], [0, -1, 1]], "112": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [-1, 0, -1], [-1, 0, 1], [-2, 0, 0], [0, 0, 2], [-2, 0, 1], [1, 0, 2], [-1, -1, 0], [0, -1, 1], [-1, -1, 1]], "113": [[0, 0, 0], [0, 0, -1], [-1, 0, 0], [1, 0, 0], [0, 0, 1], [-1, 0, -1], [1, 0, -1], [-1, 0, 1], [1, 0, 1], [0, 0, -2], [-2, 0, 0], [2, 0, 0], [0, 0, 2], [-1, 0, -2], [1, 0, -2], [-2, 0, -1], [2, 0, -1], [-2, 0, 1], [2, 0, 1], [-1, 0, 2], [1, 0, 2], [0, -1, 0], [0, -1, -1], [-1, -1, 0], [1, -1, 0], [0, -1, 1], [-1, -1, -1], [1, -1, -1], [-1, -1, 1], [1, -1, 1], [0, -1, -2], [-2, -1, 0], [-2, -1, 1], [-1, -1, 2], [0, -2, 0], [-1, -2, 0], [1, -2, 0], [0, -2, 1], [-1, -2, -1]] };
@@ -896,7 +896,7 @@ var TERRAIN_MODEL_TOPS = { "0": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 
 var TERRAIN_MODEL_ANCHORS = { "0": { "x": 0, "z": 0 }, "1": { "x": 0, "z": 0 }, "2": { "x": 0, "z": 0 }, "3": { "x": 0, "z": 0 }, "4": { "x": 0, "z": 0 }, "5": { "x": -1, "z": 0 }, "6": { "x": 0, "z": 0 }, "7": { "x": 0, "z": 0 }, "8": { "x": 0, "z": 0 }, "9": { "x": 0, "z": 0 }, "10": { "x": 0, "z": 0 }, "14": { "x": 0, "z": 0 }, "100": { "x": 0, "z": 0 }, "101": { "x": 0, "z": 0 }, "102": { "x": 0, "z": 0 }, "103": { "x": 0, "z": 0 }, "104": { "x": 0, "z": 0 }, "105": { "x": 0, "z": 0 }, "106": { "x": 0, "z": 0 }, "107": { "x": 0, "z": 0 }, "108": { "x": 0, "z": 0 }, "109": { "x": 0, "z": 0 }, "110": { "x": 0, "z": 0 }, "111": { "x": 0, "z": 0 }, "112": { "x": 0, "z": 0 }, "113": { "x": 0, "z": 0 } };
 
 // src/clusters/clusterConfig.ts
-import { system as system11, world as world6 } from "@minecraft/server";
+import { system as system15, world as world7 } from "@minecraft/server";
 
 // src/storm_head/orientationConfig.ts
 var STORM_TILT_PIVOT = [0, 8, 4];
@@ -1718,10 +1718,20 @@ var stormTiltConfig = (tick2) => {
   }
   return cachedConfig;
 };
+var orientationPropCache = /* @__PURE__ */ new Map();
 var syncOrientationProperty = (entity, key4, value2, epsilon = 5e-3) => {
-  const current2 = entity.getProperty(key4);
+  const cacheKey = `${entity.id}:${key4}`;
+  const cached5 = orientationPropCache.get(cacheKey);
+  if (cached5 !== void 0 && Math.abs(cached5 - value2) <= epsilon) return;
+  const current2 = cached5 ?? entity.getProperty(key4);
   if (typeof current2 !== "number") return;
-  if (Math.abs(current2 - value2) > epsilon) countRuntimeOperation("propertyWrites"), entity.setProperty(key4, value2);
+  if (Math.abs(current2 - value2) > epsilon) {
+    countRuntimeOperation("propertyWrites");
+    entity.setProperty(key4, value2);
+    orientationPropCache.set(cacheKey, value2);
+  } else if (cached5 === void 0) {
+    orientationPropCache.set(cacheKey, current2);
+  }
 };
 var selectLeanTarget = (storm, state2, config3, tick2) => {
   const allowed = (entity, primary2 = false) => {
@@ -1941,7 +1951,7 @@ var feedAbsorbedEntity = (owner, amount = 1) => {
 };
 
 // src/clusters/clusterPull.ts
-import { system as system8 } from "@minecraft/server";
+import { system as system12 } from "@minecraft/server";
 
 // src/clusters/phaseProgress.ts
 var clusterPhaseProgress = (entity) => {
@@ -2162,6 +2172,18 @@ var hashAngle = (id) => {
   }
   return (hash7 >>> 0) / 4294967296 * Math.PI * 2;
 };
+
+// src/core/entityProperties.ts
+var setDeclaredProperty = (entity, id, value2) => {
+  if (!entity.isValid) return false;
+  const previous = entity.getProperty(id);
+  if (previous === void 0) return false;
+  if (previous !== value2) countRuntimeOperation("propertyWrites"), entity.setProperty(id, value2);
+  return true;
+};
+
+// src/ticking/WitherStormTick_evolution.ts
+import { system as system11, world as world5 } from "@minecraft/server";
 
 // src/clusters/variantSelection.ts
 var isGrassTerrain = (id) => id === "minecraft:grass_block" || id === "minecraft:grass";
@@ -2412,7 +2434,10 @@ var persistRelation = (child, leaderId, offset) => {
   setDynamic(child, CLUSTER_DYNAMIC.offsetY, offset.y);
   setDynamic(child, CLUSTER_DYNAMIC.offsetZ, offset.z);
 };
+var pullOwnerCache = /* @__PURE__ */ new Map();
 var applyPullOwner = (entity, owner) => {
+  if (owner) pullOwnerCache.set(entity.id, owner);
+  else pullOwnerCache.delete(entity.id);
   setDynamic(entity, CLUSTER_DYNAMIC.pullMode, owner?.mode);
   setDynamic(entity, CLUSTER_DYNAMIC.sourceId, owner?.sourceId);
   const beam = owner?.mode === "beam";
@@ -2505,6 +2530,8 @@ var resolveClusterLeader = (entity) => {
 };
 var getClusterPullOwner = (entity) => {
   const leader = resolveClusterLeader(entity) ?? entity;
+  const cached5 = pullOwnerCache.get(leader.id);
+  if (cached5) return cached5;
   let mode, sourceId;
   try {
     mode = (countRuntimeOperation("dynamicReads"), leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));
@@ -2513,7 +2540,9 @@ var getClusterPullOwner = (entity) => {
     reportCaughtError("clusters/clusterData", "mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId) at source line 145", error);
   }
   const resolvedMode = mode === "vortex" ? "vortex" : mode === "beam" || hasTag2(leader, CLUSTER_TAGS.beamOwned) || hasTag2(leader, "beam") ? "beam" : "vortex";
-  return { mode: resolvedMode, sourceId: typeof sourceId === "string" && sourceId ? sourceId : void 0 };
+  const owner = { mode: resolvedMode, sourceId: typeof sourceId === "string" && sourceId ? sourceId : void 0 };
+  pullOwnerCache.set(leader.id, owner);
+  return owner;
 };
 var setClusterPullOwner = (entity, mode, sourceId) => {
   const leader = resolveClusterLeader(entity) ?? entity;
@@ -2732,7 +2761,924 @@ var startClusterDataCleanup = () => {
   scheduleInterval("clusters/clusterData", "cluster", cleanupClusterData, LIFECYCLE_CONFIG.cleanupInterval, 40);
 };
 
+// src/procedural/ProceduralManager.ts
+import { Player as Player3, WeatherType, system as system9 } from "@minecraft/server";
+
+// src/ticking/TickBus.ts
+import { system as system8 } from "@minecraft/server";
+var stormHandlers = /* @__PURE__ */ new Set();
+var debugEventsStarted = false;
+var logRefreshTick = -1;
+var logEnabled = false;
+var logLevel = "warn";
+var levels2 = { debug: 0, info: 1, warn: 2, error: 3 };
+var refreshLogging = () => {
+  if (system8.currentTick < logRefreshTick) return;
+  logRefreshTick = system8.currentTick + 40;
+  logEnabled = Config.get("runtime.debug.enabled", false) === true;
+  const raw = String(Config.get("runtime.debug.level", "warn") ?? "warn").toLowerCase();
+  logLevel = raw in levels2 ? raw : "warn";
+  setDiagnosticLevel(logEnabled ? logLevel : "warn");
+};
+var runtimeLog = (scope2, level, message, data) => {
+  refreshLogging();
+  if (!logEnabled && level !== "error") return;
+  if (levels2[level] < levels2[logLevel]) return;
+  logDiagnostic(scope2, level, message, data);
+};
+var registerTickTask = (options) => registerScheduledTask({
+  ...options,
+  scope: options.scope ?? "TickBus",
+  lane: options.lane ?? "gameplay",
+  priority: options.priority ?? 50
+});
+var onStormTrigger = (handler) => {
+  stormHandlers.add(handler);
+  return () => stormHandlers.delete(handler);
+};
+var emitStormTrigger = (event) => {
+  const payload = { ...event, tick: system8.currentTick };
+  for (const handler of [...stormHandlers]) {
+    try {
+      handler(payload);
+    } catch (error) {
+      reportCaughtError("TickBus", "storm trigger handler", error, { level: "error", details: { kind: event.kind } });
+    }
+  }
+};
+var startDebugEvents = () => {
+  if (debugEventsStarted) return;
+  debugEventsStarted = true;
+  system8.afterEvents.scriptEventReceive.subscribe(profileCallback("TickBus/runtime_debug", (event) => {
+    if (event.id !== "decayed:runtime_debug" && event.id !== "decayed:runtime_profile") return;
+    const source = event.sourceEntity;
+    if (event.id === "decayed:runtime_debug" && !source?.sendMessage) return;
+    const reply4 = (message) => {
+      if (source?.sendMessage) source.sendMessage(message);
+      else console.info(`[DecayedReality:RuntimeProfileCommand] ${message}`);
+    };
+    try {
+      if (event.id === "decayed:runtime_profile") {
+        const [action, ...words] = event.message.trim().split(/\s+/);
+        if (action === "start") {
+          startRuntimeProfile(words.join(" ") || "capture");
+          reply4("\xA7bRuntime capture starts next tick. Native profiler still required for full CPU coverage.");
+          return;
+        }
+        if (!["stop", "read", "export"].includes(action)) {
+          reply4("\xA77runtime_profile: start [label], stop, read [scope prefix], export");
+          return;
+        }
+        const report = action === "read" ? getRuntimeProfileReport() : stopRuntimeProfile(), total = report.coveredSynchronous;
+        reply4(`\xA7bCovered synchronous ticks=${total.samples} retained=${total.retainedSamples} p50=${total.p50Ms.toFixed(2)} p95=${total.p95Ms.toFixed(2)} p99=${total.p99Ms.toFixed(2)} max=${total.maxMs.toFixed(2)} ms | ${report.clock}`);
+        reply4(`\xA77Capture=${report.label} active=${report.enabled} scopes=${report.systems.length} dropped=${report.droppedScopes} componentGaps=${report.unwrappedComponentCallbacks} | drift p95=${report.tickDrift.p95Ms.toFixed(2)}ms. Async continuations excluded.`);
+        const prefix = action === "read" ? words.join(" ") : "", selected = report.systems.filter((item) => item.scope.startsWith(prefix));
+        if (prefix && !selected.length) reply4(`\xA77No captured scopes match ${prefix}.`);
+        for (const item of selected.sort((a, b2) => b2.perTick.p95Ms - a.perTick.p95Ms).slice(0, prefix ? 12 : 6)) {
+          reply4(`\xA77${item.scope} calls=${item.execution.samples} tick p95=${item.perTick.p95Ms.toFixed(2)}ms self total=${item.self.totalMs.toFixed(2)}ms errors=${item.errors} async=${item.asyncCallbacks}`);
+          if (prefix) reply4(`\xA77attempts=${JSON.stringify(item.counters)} latest=${JSON.stringify(item.gauges)}`);
+        }
+        if (action === "export") {
+          const { systems, ...header } = report;
+          console.info(`[DecayedReality:RuntimeProfile] ${JSON.stringify(header)}`);
+          for (const item of systems) console.info(`[DecayedReality:RuntimeProfileSystem] ${JSON.stringify(item)}`);
+        }
+        return;
+      }
+      const diagnostics = getSchedulerDiagnostics(), health5 = getSchedulerHealth();
+      reply4(`\xA7bRuntime tasks: ${diagnostics.length} | pressure=${health5.pressure} | tick=${health5.lastTickDurationMs.toFixed(2)}ms | deferred=${health5.deferredLastTick} | quarantined=${health5.quarantinedTasks}`);
+      reply4(`\xA77Budgets: critical=${health5.laneDurationMs.critical.toFixed(2)} gameplay=${health5.laneDurationMs.gameplay.toFixed(2)} cluster=${health5.laneDurationMs.cluster.toFixed(2)} small=${health5.laneDurationMs.clusterSmall.toFixed(2)} visual=${health5.laneDurationMs.visual.toFixed(2)} background=${health5.laneDurationMs.background.toFixed(2)} ms | clusterWatchdog=${CLUSTER_WATCHDOG_LIMITS_ENABLED ? "ON" : "OFF"}`);
+      const noteworthy = diagnostics.filter((task) => task.errors > 0 || task.suspended || task.running).sort((a, b2) => Number(b2.suspended) - Number(a.suspended) || b2.errors - a.errors).slice(0, 10);
+      for (const task of noteworthy) reply4(`\xA77${task.id} \xA7f${task.lane}${task.suspended ? " \xA7cQUARANTINED" : ""} runs=${task.runs} errors=${task.errors} avg=${task.averageDurationMs.toFixed(2)}ms async=${task.lastAsyncDurationTicks}t`);
+      if (diagnostics.length > noteworthy.length) reply4(`\xA78Showing ${noteworthy.length} noteworthy tasks. Full details remain in scheduler diagnostics.`);
+    } catch (error) {
+      reportCaughtError("TickBus", "send runtime debug report", error, { level: "error", cooldownTicks: 40 });
+    }
+  }));
+};
+var startTickBus = () => {
+  startDebugEvents();
+  startScheduler();
+};
+
+// src/procedural/ProceduralManager.ts
+var O_PP = "ws_pp";
+var O_PR = "ws_pr";
+var LEVEL_DP = "decayed:procedural_level";
+var MASS_DP = "decayed:mass";
+var MAX_SCORE = 2147483647;
+var MAX_SCALE = 1073741823;
+var levelHandlers = /* @__PURE__ */ new Set();
+var consequenceStates = /* @__PURE__ */ new Map();
+var kindMap = { weather: "procedural_weather", destruction: "procedural_destruction", difficulty: "procedural_difficulty" };
+var configCache;
+var configRefreshTick = -1;
+var unregisterTick;
+var eventsStarted = false;
+var clamp3 = (value2, min, max) => Math.max(min, Math.min(max, value2));
+var numberConfig = (key4, fallback2, min, max) => {
+  const raw = Number(Config.get(key4, fallback2));
+  return Number.isFinite(raw) ? clamp3(raw, min, max) : fallback2;
+};
+var boolConfig = (key4, fallback2) => Config.get(key4, fallback2) !== false;
+var valid3 = (entity) => {
+  try {
+    return !!entity?.isValid;
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", "return !!entity?.isValid at source line 47", error);
+    return false;
+  }
+};
+var hasTag3 = (entity, tag) => {
+  try {
+    return entity.hasTag(tag);
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", "return entity.hasTag(tag) at source line 48", error);
+    return false;
+  }
+};
+var distanceSquared = (a, b2) => {
+  const x = a.x - b2.x, y = a.y - b2.y, z = a.z - b2.z;
+  return x * x + y * y + z * z;
+};
+var safeNumber = (value2, fallback2 = 0) => typeof value2 === "number" && Number.isFinite(value2) ? value2 : fallback2;
+var safeProperty = (entity, key4, fallback2 = 0) => {
+  try {
+    return safeNumber(entity.getProperty(key4), fallback2);
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", "return safeNumber(entity.getProperty(key),fallback) at source line 51", error);
+    return fallback2;
+  }
+};
+var setProperty = (entity, key4, value2) => {
+  try {
+    setDeclaredProperty(entity, key4, value2);
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", "entity.setProperty(key,value as never) at source line 52", error);
+  }
+};
+var setDynamic2 = (entity, key4, value2) => {
+  try {
+    countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty(key4, value2);
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", "entity.setDynamicProperty(key,value) at source line 53", error);
+  }
+};
+var getProceduralConfig = () => {
+  if (configCache && system9.currentTick < configRefreshTick) return configCache;
+  configRefreshTick = system9.currentTick + 40;
+  configCache = {
+    enabled: boolConfig("procedural.enabled", true),
+    tickInterval: Math.floor(numberConfig("procedural.tick_interval", 20, 1, 200)),
+    tierBase: numberConfig("procedural.tier_base", 64, 1, 1e6),
+    weather: {
+      enabled: boolConfig("procedural.weather.enabled", true),
+      threshold: numberConfig("procedural.weather.threshold", 80, 0, 1e9),
+      radius: numberConfig("procedural.weather.radius", 320, 16, 2048),
+      duration: Math.floor(numberConfig("procedural.weather.duration", 24e3, 200, 1e6)),
+      refresh: Math.floor(numberConfig("procedural.weather.refresh", 6e3, 100, 2e5))
+    },
+    destruction: {
+      enabled: boolConfig("procedural.destruction.enabled", true),
+      threshold: numberConfig("procedural.destruction.threshold", 160, 0, 1e9),
+      baseScale: numberConfig("procedural.destruction.base_scale", 1, 0.25, 4),
+      scalePerDoubling: numberConfig("procedural.destruction.scale_per_doubling", 0.2, 0, 2),
+      maxScale: numberConfig("procedural.destruction.max_scale", 2.5, 0.25, 8)
+    },
+    difficulty: {
+      enabled: boolConfig("procedural.difficulty.enabled", true),
+      threshold: numberConfig("procedural.difficulty.threshold", 120, 0, 1e9),
+      radius: numberConfig("procedural.difficulty.radius", 128, 16, 512),
+      refresh: Math.floor(numberConfig("procedural.difficulty.refresh", 100, 20, 1200)),
+      effectTicks: Math.floor(numberConfig("procedural.difficulty.effect_ticks", 140, 20, 2400)),
+      maxEntities: Math.floor(numberConfig("procedural.difficulty.max_entities", 24, 1, 96)),
+      maxAmplifier: Math.floor(numberConfig("procedural.difficulty.max_amplifier", 3, 0, 8))
+    },
+    environment: {
+      enabled: boolConfig("procedural.environment.enabled", true),
+      threshold: numberConfig("procedural.environment.threshold", 40, 0, 1e9),
+      radius: numberConfig("procedural.environment.radius", 192, 16, 768),
+      refresh: Math.floor(numberConfig("procedural.environment.refresh", 100, 20, 1200)),
+      rumbleChance: numberConfig("procedural.environment.rumble_chance", 0.18, 0, 1)
+    }
+  };
+  return configCache;
+};
+var invalidateProceduralConfig = () => {
+  configCache = void 0;
+  configRefreshTick = -1;
+};
+var readLevel = (storm) => {
+  try {
+    const value2 = (countRuntimeOperation("dynamicReads"), storm.getDynamicProperty(LEVEL_DP));
+    if (typeof value2 === "number" && Number.isFinite(value2) && value2 >= 0) return Math.floor(value2);
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", 'const value=storm.getDynamicProperty(LEVEL_DP); if(typeof value==="number"&&Number.isFinite(value)&&value>=0)return Math.floor(value); at source line 102', error);
+  }
+  return Math.max(0, sbGet(storm, O_PP));
+};
+var writeLevel = (storm, level) => {
+  const safe = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.floor(level)));
+  setDynamic2(storm, LEVEL_DP, safe);
+  setDynamic2(storm, MASS_DP, safe);
+  sbSet(storm, O_PP, Math.min(MAX_SCORE, safe));
+};
+var hash3 = (text) => {
+  let value2 = 2166136261;
+  for (let i2 = 0; i2 < text.length; i2++) {
+    value2 ^= text.charCodeAt(i2);
+    value2 = Math.imul(value2, 16777619);
+  }
+  return value2 | 0;
+};
+var nextRandom = (storm) => {
+  let state2 = sbGet(storm, O_PR) | 0;
+  if (!state2) {
+    state2 = hash3(storm.id) ^ system9.currentTick ^ readLevel(storm) + 1 | 0;
+    if (!state2) state2 = 123456789;
+  }
+  state2 ^= state2 << 13;
+  state2 ^= state2 >>> 17;
+  state2 ^= state2 << 5;
+  state2 |= 0;
+  sbSet(storm, O_PR, state2);
+  return (state2 >>> 0) / 4294967296;
+};
+var addScale = (storm, points) => {
+  let x = Math.max(0, Math.floor(safeProperty(storm, "decayed:proc_scale_x"))), y = Math.max(0, Math.floor(safeProperty(storm, "decayed:proc_scale_y"))), z = Math.max(0, Math.floor(safeProperty(storm, "decayed:proc_scale_z")));
+  const applyAxis = (axis) => {
+    if (axis === 0) x = Math.min(MAX_SCALE, x + 1);
+    else if (axis === 1) y = Math.min(MAX_SCALE, y + 1);
+    else z = Math.min(MAX_SCALE, z + 1);
+  };
+  if (points <= 128) {
+    for (let i2 = 0; i2 < points; i2++) {
+      const roll = nextRandom(storm);
+      if (roll < 0.55) applyAxis(Math.floor(nextRandom(storm) * 3));
+      else if (roll < 0.9) {
+        const a = Math.floor(nextRandom(storm) * 3);
+        let b2 = Math.floor(nextRandom(storm) * 3);
+        if (a === b2) b2 = (b2 + 1) % 3;
+        applyAxis(a);
+        applyAxis(b2);
+      } else {
+        applyAxis(0);
+        applyAxis(1);
+        applyAxis(2);
+      }
+    }
+  } else {
+    const total = Math.max(points, Math.round(points * 1.55));
+    const weights2 = [0.85 + nextRandom(storm) * 0.3, 0.85 + nextRandom(storm) * 0.3, 0.85 + nextRandom(storm) * 0.3];
+    const sum = weights2[0] + weights2[1] + weights2[2];
+    const adds = [Math.floor(total * weights2[0] / sum), Math.floor(total * weights2[1] / sum), 0];
+    adds[2] = total - adds[0] - adds[1];
+    x = Math.min(MAX_SCALE, x + adds[0]);
+    y = Math.min(MAX_SCALE, y + adds[1]);
+    z = Math.min(MAX_SCALE, z + adds[2]);
+  }
+  setProperty(storm, "decayed:proc_scale_x", x);
+  setProperty(storm, "decayed:proc_scale_y", y);
+  setProperty(storm, "decayed:proc_scale_z", z);
+};
+var tierFor = (level, base) => level <= 0 ? 0 : Math.max(0, Math.floor(Math.log2(1 + level / base)));
+var pressureFor = (level, base) => level <= 0 ? 0 : Math.log2(1 + level / base);
+var runtimeActive = (storm) => {
+  if (!isActiveMainStorm(storm)) return false;
+  try {
+    return storm.getProperty("decayed:proc_active") === true;
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", "read decayed:proc_active", error);
+    return false;
+  }
+};
+var getProceduralState = (storm) => {
+  const cfg2 = getProceduralConfig(), level = readLevel(storm);
+  return { level, tier: tierFor(level, cfg2.tierBase), pressure: pressureFor(level, cfg2.tierBase), scaleX: safeProperty(storm, "decayed:proc_scale_x"), scaleY: safeProperty(storm, "decayed:proc_scale_y"), scaleZ: safeProperty(storm, "decayed:proc_scale_z"), active: runtimeActive(storm) };
+};
+var emitLevel = (storm, previousLevel, previousTier) => {
+  const state2 = getProceduralState(storm);
+  if (state2.level === previousLevel && state2.tier === previousTier) return;
+  const event = { storm, previousLevel, level: state2.level, previousTier, tier: state2.tier };
+  if (state2.tier !== previousTier) runtimeLog("Procedural", "info", "tier changed", { storm: storm.id, from: previousTier, to: state2.tier, level: state2.level });
+  for (const handler of [...levelHandlers]) try {
+    handler(event);
+  } catch (error) {
+    runtimeLog("Procedural", "error", "level handler failed", { error: String(error) });
+  }
+};
+var addProceduralGrowth = (storm, points = 1, bypassTag = false) => {
+  if (!valid3(storm)) return 0;
+  const amount = Math.max(0, Math.floor(points));
+  if (!amount) return readLevel(storm);
+  if (!bypassTag && !hasTag3(storm, "infinite_growth")) return readLevel(storm);
+  const before = getProceduralState(storm);
+  const next = Math.min(Number.MAX_SAFE_INTEGER, before.level + amount);
+  addScale(storm, amount);
+  writeLevel(storm, next);
+  emitLevel(storm, before.level, before.tier);
+  return next;
+};
+var resetProceduralGrowth = (storm) => {
+  if (!valid3(storm)) return;
+  const before = getProceduralState(storm);
+  setProperty(storm, "decayed:proc_scale_x", 0);
+  setProperty(storm, "decayed:proc_scale_y", 0);
+  setProperty(storm, "decayed:proc_scale_z", 0);
+  setProperty(storm, "decayed:proc_active", false);
+  setDynamic2(storm, LEVEL_DP, 0);
+  setDynamic2(storm, MASS_DP, 0);
+  setDynamic2(storm, "decayed:procedural_destruction", void 0);
+  setDynamic2(storm, "decayed:procedural_destruction_scale", void 0);
+  setDynamic2(storm, "decayed:procedural_pressure", void 0);
+  setDynamic2(storm, "decayed:procedural_tier", void 0);
+  sbSet(storm, O_PP, 0);
+  sbSet(storm, O_PR, 0);
+  consequenceStates.delete(storm.id);
+  emitStormTrigger({ storm, kind: "procedural_reset", level: 0, intensity: 0, active: false });
+  emitLevel(storm, before.level, before.tier);
+};
+var setProceduralGrowth = (storm, total, bypassTag = false) => {
+  const value2 = Math.max(0, Math.floor(total));
+  resetProceduralGrowth(storm);
+  return value2 ? addProceduralGrowth(storm, value2, bypassTag) : 0;
+};
+var playersNear = (storm, radius2) => {
+  const r2 = radius2 * radius2, out = [];
+  for (const player of cache.players ?? []) {
+    if (!player?.isValid || player.dimension.id !== storm.dimension.id) continue;
+    if (distanceSquared(player.location, storm.location) <= r2) out.push(player);
+  }
+  return out;
+};
+var consequenceState = (id) => {
+  let state2 = consequenceStates.get(id);
+  if (!state2) {
+    state2 = { weather: false, destruction: false, difficulty: false, nextWeather: 0, nextDifficulty: 0, nextEnvironment: 0 };
+    consequenceStates.set(id, state2);
+  }
+  return state2;
+};
+var transition = (storm, state2, key4, active5, level, intensity) => {
+  if (state2[key4] === active5) return;
+  state2[key4] = active5;
+  const kind = key4;
+  emitStormTrigger({ storm, kind: kindMap[kind], level, intensity, active: active5 });
+  runtimeLog("Procedural", "info", "consequence changed", { storm: storm.id, consequence: key4, active: active5, level, intensity });
+};
+var deactivateConsequences = (storm, state2, level) => {
+  transition(storm, state2, "weather", false, level, 0);
+  transition(storm, state2, "destruction", false, level, 0);
+  transition(storm, state2, "difficulty", false, level, 0);
+  setDynamic2(storm, "decayed:procedural_destruction", void 0);
+  setDynamic2(storm, "decayed:procedural_destruction_scale", void 0);
+};
+var applyWeather = (storm, level, pressure, cfg2, state2, tick2) => {
+  const active5 = cfg2.enabled && cfg2.weather.enabled && level >= cfg2.weather.threshold;
+  transition(storm, state2, "weather", active5, level, pressure);
+  if (!active5 || tick2 < state2.nextWeather) return;
+  if (!playersNear(storm, cfg2.weather.radius).length) return;
+  state2.nextWeather = tick2 + cfg2.weather.refresh;
+  try {
+    storm.dimension.setWeather(WeatherType.Thunder, cfg2.weather.duration);
+  } catch (error) {
+    runtimeLog("Procedural", "warn", "weather application failed", { storm: storm.id, error: String(error) });
+  }
+};
+var applyDestruction = (storm, level, pressure, cfg2, state2) => {
+  const active5 = cfg2.enabled && cfg2.destruction.enabled && level >= cfg2.destruction.threshold;
+  const localPressure = active5 ? Math.log2(1 + Math.max(0, level - cfg2.destruction.threshold) / Math.max(1, cfg2.destruction.threshold)) : 0;
+  const scale = active5 ? clamp3(cfg2.destruction.baseScale + localPressure * cfg2.destruction.scalePerDoubling, cfg2.destruction.baseScale, cfg2.destruction.maxScale) : 1;
+  transition(storm, state2, "destruction", active5, level, scale);
+  setDynamic2(storm, "decayed:procedural_destruction", active5 || void 0);
+  setDynamic2(storm, "decayed:procedural_destruction_scale", active5 ? scale : void 0);
+};
+var applyDifficulty = (storm, level, pressure, cfg2, state2, tick2) => {
+  const active5 = cfg2.enabled && cfg2.difficulty.enabled && level >= cfg2.difficulty.threshold;
+  const localPressure = active5 ? Math.log2(1 + level / Math.max(1, cfg2.difficulty.threshold)) : 0;
+  transition(storm, state2, "difficulty", active5, level, localPressure);
+  if (!active5 || tick2 < state2.nextDifficulty) return;
+  state2.nextDifficulty = tick2 + cfg2.difficulty.refresh;
+  const amplifier = clamp3(Math.floor(localPressure), 0, cfg2.difficulty.maxAmplifier);
+  let mobs = [];
+  try {
+    mobs = (countRuntimeOperation("entityQueries"), storm.dimension.getEntities({ families: ["monster"], excludeFamilies: ["wither_storm", "main_wither_storm"], location: storm.location, maxDistance: cfg2.difficulty.radius, closest: cfg2.difficulty.maxEntities }));
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", 'mobs=storm.dimension.getEntities({families:["monster"],excludeFamilies:["wither_storm","main_wither_storm"],location:storm.location,maxDista at source line 251', error);
+    return;
+  }
+  for (const mob of mobs) {
+    if (!valid3(mob)) continue;
+    try {
+      mob.addEffect("strength", cfg2.difficulty.effectTicks, { amplifier, showParticles: false });
+    } catch (error) {
+      reportCaughtError("procedural/ProceduralManager", 'mob.addEffect("strength",cfg.difficulty.effectTicks,{amplifier,showParticles:false}) at source line 254', error);
+    }
+    if (amplifier > 0) try {
+      mob.addEffect("resistance", cfg2.difficulty.effectTicks, { amplifier: Math.min(2, amplifier - 1), showParticles: false });
+    } catch (error) {
+      reportCaughtError("procedural/ProceduralManager", 'mob.addEffect("resistance",cfg.difficulty.effectTicks,{amplifier:Math.min(2,amplifier-1),showParticles:false}) at source line 255', error);
+    }
+  }
+};
+var applyEnvironment = (storm, level, pressure, cfg2, state2, tick2) => {
+  if (!cfg2.enabled || !cfg2.environment.enabled || level < cfg2.environment.threshold || tick2 < state2.nextEnvironment) return;
+  state2.nextEnvironment = tick2 + cfg2.environment.refresh;
+  const chance = clamp3(cfg2.environment.rumbleChance * (1 + pressure * 0.15), 0, 0.8);
+  for (const player of playersNear(storm, cfg2.environment.radius)) {
+    if (Math.random() > chance) continue;
+    try {
+      player.playSound("ambient.world.rumble", { volume: clamp3(0.08 + pressure * 0.025, 0.08, 0.35), pitch: clamp3(0.75 - pressure * 0.025, 0.45, 0.75) });
+    } catch (error) {
+      reportCaughtError("procedural/ProceduralManager", 'player.playSound("ambient.world.rumble",{volume:clamp(0.08+pressure*0.025,0.08,0.35),pitch:clamp(0.75-pressure*0.025,0.45,0.75)}) at source line 265', error);
+    }
+  }
+};
+var tickProceduralStorm = (storm, tick2 = system9.currentTick) => {
+  if (!valid3(storm)) return;
+  const cfg2 = getProceduralConfig(), level = readLevel(storm), tier = tierFor(level, cfg2.tierBase), pressure = pressureFor(level, cfg2.tierBase), state2 = consequenceState(storm.id);
+  setDynamic2(storm, "decayed:procedural_tier", tier);
+  setDynamic2(storm, "decayed:procedural_pressure", pressure);
+  if (!runtimeActive(storm)) {
+    deactivateConsequences(storm, state2, level);
+    return;
+  }
+  applyWeather(storm, level, pressure, cfg2, state2, tick2);
+  applyDestruction(storm, level, pressure, cfg2, state2);
+  applyDifficulty(storm, level, pressure, cfg2, state2, tick2);
+  applyEnvironment(storm, level, pressure, cfg2, state2, tick2);
+};
+var parseCommand = (message) => {
+  const parts2 = String(message ?? "").trim().split(/\s+/).filter(Boolean), mode = String(parts2[0] ?? "add").toLowerCase();
+  const number4 = Number.parseInt(parts2[1] ?? "1", 10), amount = Number.isFinite(number4) ? number4 : 1;
+  if (mode === "start") return { mode: "start", amount: 1 };
+  if (mode === "reset" || mode === "off" || mode === "stop") return { mode: "reset", amount: 0 };
+  if (mode === "set") return { mode: "set", amount: Math.max(0, amount) };
+  if (mode === "status") return { mode: "status", amount: 0 };
+  if (mode === "add") return { mode: "add", amount: Math.max(1, amount) };
+  const direct = Number.parseInt(mode, 10);
+  return { mode: "add", amount: Number.isFinite(direct) ? Math.max(1, direct) : 1 };
+};
+var findStormNear = (player, maxDistance = 9999) => {
+  const maxSq = maxDistance * maxDistance;
+  let best, bestSq = maxSq;
+  for (const storm of cache.dragons ?? []) {
+    if (!isActiveMainStorm(storm) || storm.dimension.id !== player.dimension.id) continue;
+    const d22 = distanceSquared(player.location, storm.location);
+    if (d22 < bestSq) {
+      bestSq = d22;
+      best = storm;
+    }
+  }
+  return best;
+};
+var tell = (player, text) => {
+  try {
+    player.sendMessage(text);
+  } catch (error) {
+    reportCaughtError("procedural/ProceduralManager", "player.sendMessage(text) at source line 303", error);
+  }
+};
+var executeCommand = (player, command) => {
+  const storm = findStormNear(player);
+  if (!storm) {
+    tell(player, "\xA7cNo Wither Storm found nearby.");
+    return;
+  }
+  if (command.mode === "start") {
+    if (readLevel(storm) === 0) addProceduralGrowth(storm, 1, true);
+    tell(player, "\xA7aProcedural growth prepared. Visuals activate in Phase 5.5 or Devour Phase 7.");
+    return;
+  }
+  if (command.mode === "reset") {
+    resetProceduralGrowth(storm);
+    tell(player, "\xA7aProcedural growth reset.");
+    return;
+  }
+  if (command.mode === "set") {
+    const level2 = setProceduralGrowth(storm, command.amount, true);
+    tell(player, `\xA7aProcedural level set to ${level2}.`);
+    return;
+  }
+  if (command.mode === "status") {
+    const state2 = getProceduralState(storm);
+    tell(player, `\xA7bProcedural level ${state2.level} | tier ${state2.tier} | pressure ${state2.pressure.toFixed(2)} | active ${state2.active ? "yes" : "no"}`);
+    return;
+  }
+  const level = addProceduralGrowth(storm, command.amount, true);
+  tell(player, `\xA7aAdded ${command.amount} procedural point${command.amount === 1 ? "" : "s"}. Level: ${level}.`);
+};
+var startScriptEvents = () => {
+  if (eventsStarted) return;
+  eventsStarted = true;
+  system9.afterEvents.scriptEventReceive.subscribe(profileCallback("procedural/ProceduralManager/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
+    if (event.id !== "decayed_storm:procedural_growth" || !(event.sourceEntity instanceof Player3)) return;
+    try {
+      executeCommand(event.sourceEntity, parseCommand(event.message));
+    } catch (error) {
+      runtimeLog("Procedural", "error", "script command failed", { error: String(error) });
+    }
+  }));
+};
+var startProceduralManager = () => {
+  startScriptEvents();
+  if (unregisterTick) return;
+  unregisterTick = registerTickTask({ id: "procedural-manager", scope: "Procedural", lane: "gameplay", priority: 80, interval: () => getProceduralConfig().tickInterval, run: ({ tick: tick2 }) => {
+    const present = /* @__PURE__ */ new Set();
+    for (const storm of cache.mainStormDragons ?? []) {
+      if (!valid3(storm)) continue;
+      present.add(storm.id);
+      tickProceduralStorm(storm, tick2);
+    }
+    for (const id of [...consequenceStates.keys()]) if (!present.has(id)) consequenceStates.delete(id);
+  } });
+};
+
+// src/ticking/TickingConfig.ts
+import { system as system10 } from "@minecraft/server";
+var cached;
+var nextRefresh = -1;
+var numberValue = (key4, fallback2, min, max) => {
+  const value2 = Number(Config.get(key4, fallback2));
+  return Number.isFinite(value2) ? Math.max(min, Math.min(max, value2)) : fallback2;
+};
+var getTickingConfig = () => {
+  if (cached && system10.currentTick < nextRefresh) return cached;
+  nextRefresh = system10.currentTick + 40;
+  cached = {
+    mainInterval: Math.floor(numberValue("ticking.main_interval", 3, 1, 40)),
+    commandedInterval: Math.floor(numberValue("ticking.commanded_interval", 2, 1, 40)),
+    passiveEvolutionInterval: Math.floor(numberValue("ticking.passive_evolution_interval", 1440, 20, 72e3)),
+    stormAIEnabled: Config.get("ticking.storm_ai_enabled", true) !== false
+  };
+  return cached;
+};
+var invalidateTickingConfig = () => {
+  cached = void 0;
+  nextRefresh = -1;
+};
+
+// src/ticking/WitherStormTick_evolution.ts
+var O_DG = "ws_dg";
+var O_DV = "ws_dv";
+var O_VG = "ws_vg";
+var O_VV = "ws_vv";
+var O_DL = "ws_dl";
+var O_PS = "ws_ps";
+var O_PE = "ws_pe";
+var PROCEDURAL_FORM_DP = "decayed:procedural_form";
+var DRAGON_STAGES = [[1662, "decayed:phase4.1"], [2646, "decayed:phase4.2"], [3718, "decayed:phase4.3"], [4390, "decayed:phase4.4"], [5750, "decayed:phase4.5"], [6520, "decayed:phase5"], [7558, "decayed:phase5.1"], [8574, "decayed:phase5.2"], [9838, "decayed:phase5.3"], [10696, "decayed:phase5.4"], [12304, "decayed:phase5.5"], [14e3, "decayed:procedural_evolve_on"], [15e3, "devour:debris_vortex_level1"], [15500, "devour:debris_vortex_level2"], [16e3, "devour:debris_vortex_level3"], [17e3, "devour:debris_vortex_level4"], [18e3, "devour:debris_vortex_level5"]];
+var DEVOUR_STAGES = [[1120, "decayed:devour_phase2"], [2880, "decayed:devour_phase3"], [3840, "decayed:devour_phase4"], [5600, "decayed:devour_phase5"], [6400, "decayed:devour_phase6"], [8480, "decayed:devour_phase7"], [1e4, "decayed:procedural_evolve_on"]];
+var PROCEDURAL_UNLOCK = { destroyer: 14e3, devour: 1e4 };
+var DESTROYER_VARIANTS = { 1: "decayed:phase4", 2: "decayed:phase4.1", 3: "decayed:phase4.2", 4: "decayed:phase4.3", 5: "decayed:phase4.4", 6: "decayed:phase4.5", 7: "decayed:phase5", 8: "decayed:phase5.1", 9: "decayed:phase5.2", 10: "decayed:phase5.3", 11: "decayed:phase5.4", 12: "decayed:phase5.5" };
+var DEVOUR_VARIANTS = { 16: "decayed:devour_phase1", 17: "decayed:devour_phase2", 18: "decayed:devour_phase3", 19: "decayed:devour_phase4", 20: "decayed:devour_phase5", 21: "decayed:devour_phase6", 22: "decayed:devour_phase7" };
+var VORTEX_PERCENTAGES = [0.1, 0.2, 0.3, 0.4, 0.5];
+var VORTEX_EVENTS = ["devour:debris_vortex_level1", "devour:debris_vortex_level2", "devour:debris_vortex_level3", "devour:debris_vortex_level4", "devour:debris_vortex_level5"];
+var passiveNext = /* @__PURE__ */ new Map();
+var valid4 = (entity) => {
+  try {
+    return !!entity?.isValid;
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", "return !!entity?.isValid at source line 24", error);
+    return false;
+  }
+};
+var hasTag4 = (entity, tag) => {
+  try {
+    return entity.hasTag(tag);
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", "return entity.hasTag(tag) at source line 26", error);
+    return false;
+  }
+};
+var skin = (entity) => {
+  try {
+    return Number(entity.getComponent("minecraft:skin_id")?.value ?? 0);
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", 'return Number(entity.getComponent("minecraft:skin_id")?.value??0) at source line 27', error);
+    return 0;
+  }
+};
+var variant = (entity) => {
+  try {
+    return Number(entity.getComponent("minecraft:variant")?.value ?? entity.getComponent("minecraft:mark_variant")?.value ?? 0);
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", 'return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0) at source line 28', error);
+    return 0;
+  }
+};
+var stringProperty = (entity, id) => {
+  try {
+    const value2 = entity.getProperty(id);
+    return typeof value2 === "string" ? value2 : "";
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", 'const value=entity.getProperty(id);return typeof value==="string"?value:"" at source line 29', error);
+    return "";
+  }
+};
+var dynamicString = (entity, id) => {
+  try {
+    const value2 = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(id));
+    return typeof value2 === "string" ? value2 : "";
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", 'const value=entity.getDynamicProperty(id);return typeof value==="string"?value:"" at source line 30', error);
+    return "";
+  }
+};
+var setDynamicString = (entity, id, value2) => {
+  try {
+    countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty(id, value2);
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", "entity.setDynamicProperty(id,value) at source line 31", error);
+  }
+};
+var setProperty2 = (entity, id, value2) => {
+  try {
+    setDeclaredProperty(entity, id, value2);
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", "entity.setProperty(id,value as never) at source line 32", error);
+  }
+};
+var clamp01 = (value2) => Math.max(0, Math.min(1, value2));
+var distSq2 = (a, b2) => {
+  const x = a.x - b2.x, y = a.y - b2.y, z = a.z - b2.z;
+  return x * x + y * y + z * z;
+};
+var fire = (entity, event) => {
+  if (event === "decayed:procedural_evolve_on") sbSet(entity, O_PE, 1);
+  else if (event === "decayed:procedural_evolve_off") sbSet(entity, O_PE, 0);
+  try {
+    entity.triggerEvent(event);
+    return;
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", "entity.triggerEvent(event);return at source line 39", error);
+  }
+  try {
+    entity.runCommand(`event entity @s ${event}`);
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", "entity.runCommand(`event entity @s ${event}`) at source line 40", error);
+  }
+};
+var limitForEvent = (table, event) => {
+  if (!event) return 0;
+  let best = 0;
+  for (const [limit, id] of table) if (id === event && limit > best) best = limit;
+  return best;
+};
+var indexFromGrowth = (table, growth) => {
+  let index2 = -1;
+  for (let i2 = 0; i2 < table.length; i2++) {
+    if (growth >= table[i2][0]) index2 = i2;
+    else break;
+  }
+  return index2;
+};
+var triggerBetween = (entity, table, from, to) => {
+  for (let i2 = from + 1; i2 <= to; i2++) fire(entity, table[i2][1]);
+};
+var majorForm = (currentSkin) => currentSkin === 1 ? "destroyer" : currentSkin === 3 ? "devour" : void 0;
+var syncProceduralForm = (storm, currentSkin = skin(storm)) => {
+  const current2 = majorForm(currentSkin);
+  if (!current2) return;
+  const previous = dynamicString(storm, PROCEDURAL_FORM_DP);
+  if (!previous) {
+    setDynamicString(storm, PROCEDURAL_FORM_DP, current2);
+    return;
+  }
+  if (previous === current2) return;
+  resetProceduralGrowth(storm);
+  setDynamicString(storm, PROCEDURAL_FORM_DP, current2);
+};
+var proceduralPhase = (storm, currentSkin = skin(storm), currentVariant = variant(storm)) => {
+  const cycle = stringProperty(storm, "decayed:storm_cycles"), phase = stringProperty(storm, "decayed:storm_phases");
+  if (currentSkin === 1 && currentVariant === 12 && cycle === "destroyer" && phase === "phase5_5") return "destroyer";
+  if (currentSkin === 3 && currentVariant === 22 && cycle === "devour" && phase === "phase_devour") return "devour";
+  return void 0;
+};
+var syncProceduralEvolutionState = (storm) => {
+  if (!valid4(storm) || !isStormBodyDragon(storm) || isCatalystState(storm) || storm.getProperty("decayed:proc_active") === void 0) return;
+  const currentSkin = skin(storm), currentVariant = variant(storm);
+  syncProceduralForm(storm, currentSkin);
+  const mode = proceduralPhase(storm, currentSkin, currentVariant), eventActive = sbGet(storm, O_PE) !== 0 || hasTag4(storm, "infinite_growth");
+  if (!mode) {
+    setProperty2(storm, "decayed:proc_active", false);
+    if (eventActive) fire(storm, "decayed:procedural_evolve_off");
+    return;
+  }
+  const naturalGrowth = mode === "destroyer" ? sbGet(storm, O_DG) : sbGet(storm, O_VG), manualGrowth = getProceduralState(storm).level;
+  const shouldBeActive = naturalGrowth >= PROCEDURAL_UNLOCK[mode] || manualGrowth > 0;
+  setProperty2(storm, "decayed:proc_active", shouldBeActive);
+  if (shouldBeActive && !eventActive) fire(storm, "decayed:procedural_evolve_on");
+  else if (!shouldBeActive && eventActive) fire(storm, "decayed:procedural_evolve_off");
+};
+var snapOnVariantChange = (storm) => {
+  if (!valid4(storm)) return;
+  const currentSkin = skin(storm), currentVariant = variant(storm);
+  syncProceduralEvolutionState(storm);
+  if (!isActiveMainStorm(storm)) return;
+  const variantKey = currentSkin === 1 ? O_DV : currentSkin === 3 ? O_VV : void 0, pending4 = (countRuntimeOperation("dynamicReads"), storm.getDynamicProperty("decayed:natural_evolution_variant"));
+  if (variantKey && pending4 === currentVariant) {
+    sbSet(storm, variantKey, currentVariant);
+    countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
+    return;
+  }
+  if (variantKey && typeof pending4 === "number" && currentVariant !== sbGet(storm, variantKey)) countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
+  if (currentSkin === 1) {
+    const previous = sbGet(storm, O_DV);
+    if (currentVariant === previous) return;
+    sbSet(storm, O_DV, currentVariant);
+    sbSet(storm, O_DG, limitForEvent(DRAGON_STAGES, DESTROYER_VARIANTS[currentVariant]));
+    syncProceduralEvolutionState(storm);
+    return;
+  }
+  if (currentSkin === 3) {
+    const previous = sbGet(storm, O_VV);
+    if (currentVariant === previous) return;
+    sbSet(storm, O_VV, currentVariant);
+    sbSet(storm, O_VG, limitForEvent(DEVOUR_STAGES, DEVOUR_VARIANTS[currentVariant]));
+    syncProceduralEvolutionState(storm);
+  }
+};
+var applyGrowth = (storm, amount) => {
+  if (amount <= 0) return;
+  try {
+    countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("last_fed_tick", system11.currentTick);
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", 'storm.setDynamicProperty("last_fed_tick",system.currentTick) at source line 99', error);
+  }
+  const currentSkin = skin(storm), key4 = currentSkin === 1 ? O_DG : currentSkin === 3 ? O_VG : void 0, table = currentSkin === 1 ? DRAGON_STAGES : currentSkin === 3 ? DEVOUR_STAGES : void 0;
+  if (!key4 || !table) return;
+  const previous = sbGet(storm, key4), next = previous + amount;
+  sbSet(storm, key4, next);
+  const from = indexFromGrowth(table, previous), to = indexFromGrowth(table, next);
+  if (to > from) {
+    const variants = currentSkin === 1 ? DESTROYER_VARIANTS : DEVOUR_VARIANTS, expected = Object.entries(variants).filter(([, event]) => table.slice(from + 1, to + 1).some(([, id]) => id === event)).pop()?.[0];
+    if (expected !== void 0 && Number(expected) !== variant(storm)) countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant", Number(expected));
+    triggerBetween(storm, table, from, to);
+  }
+  syncProceduralEvolutionState(storm);
+};
+var stormGrowthRecipient = (consumer) => {
+  if (!valid4(consumer) || !isActiveClusterConsumer(consumer) || consumer.getComponent("minecraft:is_chested") || Number(consumer.getProperty("decayed:death") ?? 0) > 0) return;
+  if (!isSeveredClusterConsumer(consumer)) return consumer;
+  const id = dynamicString(consumer, "decayed:revive_owner"), owner = id ? world5.getEntity(id) : void 0;
+  return valid4(owner) && isActiveMainStorm(owner) && skin(owner) === 3 && owner.getProperty("decayed:storm_phases") === "phase_devour" && Number(owner.getProperty("decayed:death") ?? 0) === 0 && owner.dimension.id === consumer.dimension.id && !owner.getComponent("minecraft:is_chested") ? owner : void 0;
+};
+var clusterCredits = /* @__PURE__ */ new Map();
+var clusterGrowthDiagnostics = () => [...clusterCredits.values()];
+var getAbsorbCenter = clusterAbsorptionTarget;
+var awardStormEvolutionPoints = (storm, amount) => {
+  if (!valid4(storm) || !isActiveMainStorm(storm) || ![1, 3].includes(skin(storm)) || !Number.isFinite(amount) || amount <= 0) return 0;
+  snapOnVariantChange(storm);
+  const key4 = skin(storm) === 3 ? O_VG : O_DG, before = sbGet(storm, key4), points = Math.floor(amount);
+  applyGrowth(storm, points);
+  addProceduralGrowth(storm, points);
+  return Math.max(0, sbGet(storm, key4) - before);
+};
+var getAbsorbRadius = (storm) => isSeveredClusterConsumer(storm) ? SEVERED_CLUSTER_ABSORPTION.radius : STORM_CLUSTER_ABSORPTION.radius;
+var consumeCursors = /* @__PURE__ */ new Map();
+var consumeClustersForMainStorm = (storms) => {
+  storms = [...new Map([...storms, ...(cache.vortexSources ?? []).filter(isSeveredClusterConsumer)].map((storm) => [storm.id, storm])).values()];
+  const active5 = new Set(storms.map((storm) => storm.id));
+  for (const id of consumeCursors.keys()) if (!active5.has(id)) consumeCursors.delete(id);
+  if (!storms.length || !cache.shakingClusters?.length) return;
+  const consumed = /* @__PURE__ */ new Set();
+  for (const storm of storms) {
+    if (!isActiveClusterConsumer(storm)) continue;
+    const recipient = stormGrowthRecipient(storm);
+    if (!recipient) continue;
+    snapOnVariantChange(recipient);
+    const center2 = getAbsorbCenter(storm), radius2 = getAbsorbRadius(storm), radiusSq = radius2 * radius2;
+    if (!storm.dimension.isChunkLoaded(center2)) continue;
+    let consumeCursor = consumeCursors.get(storm.id) ?? 0;
+    for (let i2 = 0, n2 = Math.min(96, cache.shakingClusters.length); i2 < n2; i2++) {
+      const cluster = cache.shakingClusters[consumeCursor++ % cache.shakingClusters.length];
+      if (!valid4(cluster) || consumed.has(cluster.id) || cluster.dimension.id !== storm.dimension.id || !isClusterPullable(cluster) || distSq2(cluster.location, center2) > radiusSq) continue;
+      const owner = getClusterPullOwner(cluster);
+      if (owner.mode === "beam" || owner.sourceId && owner.sourceId !== storm.id) continue;
+      if (cluster.getDynamicProperty("decayed:terrain_impact") !== void 0) continue;
+      consumed.add(cluster.id);
+      const represented = consumeClusterGroup(cluster);
+      if (!represented) continue;
+      awardStormEvolutionPoints(recipient, represented);
+      if (clusterCredits.size >= 16 && !clusterCredits.has(storm.id)) clusterCredits.delete(clusterCredits.keys().next().value);
+      const previous = clusterCredits.get(storm.id);
+      clusterCredits.set(storm.id, { consumer: storm.id, recipient: recipient.id, points: (previous?.recipient === recipient.id ? previous.points : 0) + represented, tick: system11.currentTick });
+    }
+    consumeCursors.set(storm.id, consumeCursor % cache.shakingClusters.length);
+  }
+};
+var passiveEvolutionTick = (storm, tick2 = system11.currentTick) => {
+  if (!isActiveMainStorm(storm)) return;
+  snapOnVariantChange(storm);
+  const currentSkin = skin(storm);
+  if (currentSkin !== 1 && currentSkin !== 3) return;
+  const next = passiveNext.get(storm.id) ?? tick2 + getTickingConfig().passiveEvolutionInterval;
+  if (tick2 < next) {
+    passiveNext.set(storm.id, next);
+    return;
+  }
+  passiveNext.set(storm.id, tick2 + getTickingConfig().passiveEvolutionInterval);
+  applyGrowth(storm, 2);
+};
+var tickDevourDamageVortex = (storm) => {
+  if (!isActiveMainStorm(storm)) return;
+  const currentSkin = skin(storm), previousSkin = sbGet(storm, O_PS);
+  if (previousSkin !== currentSkin) {
+    sbSet(storm, O_PS, currentSkin);
+    sbSet(storm, O_DL, 0);
+  }
+  let health5;
+  try {
+    health5 = storm.getComponent("minecraft:health");
+  } catch (error) {
+    reportCaughtError("ticking/WitherStormTick_evolution", 'health=storm.getComponent("minecraft:health") at source line 160', error);
+    return;
+  }
+  if (!health5) return;
+  const current2 = Number(health5.currentValue ?? 0), maximum = Number(health5.effectiveMax ?? health5.defaultValue ?? 1e3) || 1e3;
+  const damage = clamp01(1 - current2 / maximum);
+  let level = sbGet(storm, O_DL) | 0;
+  while (level < 5 && damage >= VORTEX_PERCENTAGES[level]) {
+    level++;
+    sbSet(storm, O_DL, level);
+    try {
+      storm.addTag(`vortex:l${level}`);
+    } catch (error) {
+      reportCaughtError("ticking/WitherStormTick_evolution", "storm.addTag(`vortex:l${level}`) at source line 168", error);
+    }
+    fire(storm, VORTEX_EVENTS[level - 1]);
+  }
+};
+var feedStorm = (storm, amount = 1) => {
+  if (!isActiveStormBody(storm)) return;
+  if (isSeveredClusterConsumer(storm)) {
+    const recipient = stormGrowthRecipient(storm);
+    if (recipient) awardStormEvolutionPoints(recipient, amount);
+    return;
+  }
+  snapOnVariantChange(storm);
+  applyGrowth(storm, Math.max(1, Math.floor(amount)));
+};
+var cleanupEvolutionState = (activeStormIds) => {
+  for (const id of [...passiveNext.keys()]) if (!activeStormIds.has(id)) passiveNext.delete(id);
+};
+var setDragonStage = (storm, form, stage2) => {
+  if (!isStormBodyDragon(storm) || isCatalystState(storm)) throw new Error("Expected a later storm body.");
+  const variants = form === "destroyer" ? DESTROYER_VARIANTS : DEVOUR_VARIANTS, table = form === "destroyer" ? DRAGON_STAGES : DEVOUR_STAGES;
+  const event = "decayed:" + (form === "destroyer" ? "phase" : "devour_phase") + stage2, entry = Object.entries(variants).find(([, id]) => id === event);
+  if (!entry) throw new Error(form === "destroyer" ? "Destroyer phase must be 4, 4.1-4.5, 5, or 5.1-5.5." : "Devour phase must be an integer from 1 to 7.");
+  countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
+  storm.triggerEvent("decayed:admin_phase_reset");
+  storm.triggerEvent(form === "devour" && stage2 === "1" ? "decayed:devour_phase1_no_commands" : event);
+  for (const tag of ["big", "devour", "splitted", "s_l", "s_r", "infinite_growth"]) if (storm.hasTag(tag)) storm.removeTag(tag);
+  if (form === "devour") {
+    storm.addTag("splitted");
+    storm.addTag("big");
+  } else if (Number(stage2) >= 5) storm.addTag("big");
+  resetProceduralGrowth(storm);
+  setDynamicString(storm, PROCEDURAL_FORM_DP, form);
+  sbSet(storm, form === "destroyer" ? O_DG : O_VG, limitForEvent(table, event));
+  sbSet(storm, form === "destroyer" ? O_DV : O_VV, Number(entry[0]));
+  sbSet(storm, O_PE, 0);
+  sbSet(storm, O_DL, 0);
+  sbSet(storm, O_PS, form === "destroyer" ? 1 : 3);
+  passiveNext.set(storm.id, system11.currentTick + getTickingConfig().passiveEvolutionInterval);
+  ensureStormBodyHeads(storm);
+};
+var nextDragonStage = (storm) => {
+  const form = skin(storm) === 3 ? "devour" : "destroyer", table = form === "destroyer" ? DESTROYER_VARIANTS : DEVOUR_VARIANTS, next = table[variant(storm) + 1];
+  return next ? { form, stage: next.replace(form === "destroyer" ? "decayed:phase" : "decayed:devour_phase", "") } : void 0;
+};
+registerStormFeeder("minecraft:ender_dragon", feedStorm);
+
 // src/clusters/clusterPull.ts
+var packCell = (cx, cy, cz) => ((cx & 1023) << 20 | (cy & 1023) << 10 | cz & 1023) >>> 0;
+var beamBodyOwnerCache = /* @__PURE__ */ new Map();
+var beamCaptureUntilCache = /* @__PURE__ */ new Map();
+var getBeamBodyOwner = (entity) => {
+  let cached5 = beamBodyOwnerCache.get(entity.id);
+  if (cached5 !== void 0) return cached5;
+  try {
+    const raw = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_body_owner"));
+    cached5 = typeof raw === "string" ? raw : void 0;
+    beamBodyOwnerCache.set(entity.id, cached5);
+    return cached5;
+  } catch {
+    return void 0;
+  }
+};
+var getBeamCaptureUntil = (entity) => {
+  const cached5 = beamCaptureUntilCache.get(entity.id);
+  if (cached5 !== void 0 && system12.currentTick <= cached5 + 20) return cached5;
+  try {
+    const val = Number((countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_capture_until")) ?? 0);
+    beamCaptureUntilCache.set(entity.id, val);
+    return val;
+  } catch {
+    return 0;
+  }
+};
 var activeCatalystPulls = /* @__PURE__ */ new Map();
 var canPullCatalystCluster = (entity, owner) => {
   if (!isCatalystState(owner)) return true;
@@ -2749,7 +3695,7 @@ var started = false;
 var lastCleanup = 0;
 var leaderCursor = 0;
 var miscCursor = 0;
-var hasTag3 = (entity, tag) => {
+var hasTag5 = (entity, tag) => {
   try {
     return entity.hasTag(tag);
   } catch (error) {
@@ -2812,49 +3758,44 @@ var nearestStorm = (entity, sources) => {
   return best;
 };
 var sourceFor = (entity, sources, byId2) => {
-  let sourceId;
-  try {
-    sourceId = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId));
-  } catch (error) {
-    reportCaughtError("clusters/clusterPull", "sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 167", error);
-  }
-  const savedBody = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_body_owner"));
-  const linked = (typeof sourceId === "string" ? byId2.get(sourceId) : void 0) ?? ((countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode)) === "beam" && typeof savedBody === "string" ? byId2.get(savedBody) : void 0);
+  const owner = getClusterPullOwner(entity);
+  const sourceId = owner.sourceId;
+  const savedBody = getBeamBodyOwner(entity);
+  const linked = (typeof sourceId === "string" ? byId2.get(sourceId) : void 0) ?? (owner.mode === "beam" && typeof savedBody === "string" ? byId2.get(savedBody) : void 0);
   if (typeof sourceId === "string" && sourceId) return linked?.dimensionId === entity.dimension.id ? linked : void 0;
   return nearestStorm(entity, sources);
 };
 var ensureVortexOwner = (entity, source) => {
   if (entity.typeId !== CLUSTER_ENTITY_TYPE) return;
-  let mode, sourceId;
-  try {
-    mode = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));
-    sourceId = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId));
-  } catch (error) {
-    reportCaughtError("clusters/clusterPull", "mode = entity.getDynamicProperty(CLUSTER_DYNAMIC.pullMode); sourceId = entity.getDynamicProperty(CLUSTER_DYNAMIC.sourceId); at source line 181", error);
-  }
-  if (mode !== "vortex" || sourceId !== source.id)
+  const owner = getClusterPullOwner(entity);
+  if (owner.mode !== "vortex" || owner.sourceId !== source.id)
     setClusterPullOwner(entity, "vortex", source.id);
 };
-var cellKey = (entity, location, size) => `${entity.dimension.id}|${Math.floor(location.x / size)}|${Math.floor(location.y / size)}|${Math.floor(location.z / size)}`;
 var buildSpatialGrid = (leaders, size) => {
   const grid = /* @__PURE__ */ new Map();
   for (const leader of leaders) {
-    const position = leader.location, key4 = cellKey(leader, position, size), bucket = grid.get(key4), entry = { entity: leader, position };
+    const position = leader.location, dimId = leader.dimension.id, cx = Math.floor(position.x / size), cy = Math.floor(position.y / size), cz = Math.floor(position.z / size), cell2 = packCell(cx, cy, cz);
+    let dimGrid = grid.get(dimId);
+    if (!dimGrid) {
+      dimGrid = /* @__PURE__ */ new Map();
+      grid.set(dimId, dimGrid);
+    }
+    const bucket = dimGrid.get(cell2), entry = { entity: leader, position };
     if (bucket) bucket.push(entry);
-    else grid.set(key4, [entry]);
+    else dimGrid.set(cell2, [entry]);
   }
   return grid;
 };
 var separationFor = (entity, grid, radius2, strength) => {
   if (strength <= 0) return { x: 0, y: 0, z: 0 };
-  const position = entity.location, dimensionId = entity.dimension.id, size = radius2, cx = Math.floor(position.x / size), cy = Math.floor(position.y / size), cz = Math.floor(position.z / size);
+  const dimGrid = grid.get(entity.dimension.id);
+  if (!dimGrid) return { x: 0, y: 0, z: 0 };
+  const position = entity.location, size = radius2, cx = Math.floor(position.x / size), cy = Math.floor(position.y / size), cz = Math.floor(position.z / size);
   let x = 0, y = 0, z = 0;
   for (let ox = -1; ox <= 1; ox++)
     for (let oy = -1; oy <= 1; oy++)
       for (let oz = -1; oz <= 1; oz++) {
-        const bucket = grid.get(
-          `${dimensionId}|${cx + ox}|${cy + oy}|${cz + oz}`
-        );
+        const bucket = dimGrid.get(packCell(cx + ox, cy + oy, cz + oz));
         if (!bucket) continue;
         for (const { entity: other, position: otherPosition } of bucket) {
           if (other.id === entity.id || !validEntity(other)) continue;
@@ -2900,7 +3841,7 @@ var groupBlocked = (leader, direction, distance6) => {
   return false;
 };
 var avoidTerrain = (entity, impulse, config3) => {
-  const tick2 = system8.currentTick;
+  const tick2 = system12.currentTick;
   let state2 = avoidance.get(entity.id);
   if (!state2) {
     state2 = {
@@ -2947,7 +3888,7 @@ var avoidTerrain = (entity, impulse, config3) => {
     z: impulse.z + state2.z
   };
 };
-var slowFactor = (entity) => hasTag3(entity, "no_suck_slow") ? 0.28 : 1;
+var slowFactor = (entity) => hasTag5(entity, "no_suck_slow") ? 0.28 : 1;
 var eventHorizonFor = (source, config3) => isCatalystState(source.entity) ? clusterAbsorptionConfig(source.entity).radius : config3.eventHorizon;
 var verticalControl = (currentY, targetY, currentVelocity, config3, deadband = 0) => {
   const error = targetY - currentY, desired = Math.abs(error) <= deadband ? 0 : clamp2(
@@ -2970,11 +3911,11 @@ var motionState = (entity, source) => {
       sourceKey: sourceKey2,
       nearTicks: 0,
       mustPull: false,
-      lastSeen: system8.currentTick
+      lastSeen: system12.currentTick
     };
     motion.set(entity.id, state2);
   }
-  state2.lastSeen = system8.currentTick;
+  state2.lastSeen = system12.currentTick;
   return state2;
 };
 var rampStrength = (state2, target, acceleration, deceleration = acceleration * 0.15) => {
@@ -2986,7 +3927,7 @@ var rampStrength = (state2, target, acceleration, deceleration = acceleration * 
   return state2.strength;
 };
 var oscillationFor = (entity, source, distance6, fastBoundary, config3) => {
-  const phase = system8.currentTick * config3.oscillationSpeed + hashAngle(entity.id + source.id), sign = hashAngle(entity.id) < Math.PI ? 1 : -1;
+  const phase = system12.currentTick * config3.oscillationSpeed + hashAngle(entity.id + source.id), sign = hashAngle(entity.id) < Math.PI ? 1 : -1;
   const eventHorizon = eventHorizonFor(source, config3), coreFade = clamp2(
     (distance6 - eventHorizon) / Math.max(1, fastBoundary - eventHorizon),
     0,
@@ -3042,7 +3983,7 @@ var applyVortexPull = (entity, source, separation, config3, state2, sizeFactor) 
   const collapseBoundary = config3.collapseRadius * source.radiusMultiplier, collapseStart = (config3.farRadius + config3.collapseRange) * source.radiusMultiplier;
   const wave = oscillationFor(entity, source, distance6, fastBoundary, config3);
   state2.nearTicks = distance6 < fastBoundary ? state2.nearTicks + 1 : 0;
-  const leafDebris = hasTag3(entity, "decayed:leaf_debris");
+  const leafDebris = hasTag5(entity, "decayed:leaf_debris");
   if (!leafDebris && position.y > source.vortexY + config3.directPullHeight && distance6 > fastBoundary) {
     const direction2 = normalize3(centerDelta), targetSpeed2 = Math.min(
       config3.maxPull,
@@ -3155,10 +4096,13 @@ var applyPull = (entity, source, separation, groupSize = 1) => {
   const dx = source.location.x - position.x, dy = source.vortexY - position.y, dz = source.location.z - position.z, distance6 = Math.hypot(dx, dy, dz);
   const activeRadius = config3.minimumPullRadius + (config3.maxDistance - config3.minimumPullRadius) * Math.pow(source.progress, 0.72);
   if (distance6 > activeRadius) return void 0;
-  if ((entity.typeId !== CLUSTER_ENTITY_TYPE || isCatalystState(source.entity)) && distance6 <= eventHorizonFor(source, config3)) {
+  if ((entity.typeId !== CLUSTER_ENTITY_TYPE || isCatalystState(source.entity) || distance6 <= 2) && distance6 <= eventHorizonFor(source, config3)) {
     try {
       const represented = consumeClusterGroup(entity);
-      if (represented && isCatalystState(source.entity)) feedAbsorbedEntity(source.entity, represented);
+      if (represented) {
+        if (isCatalystState(source.entity)) feedAbsorbedEntity(source.entity, represented);
+        else awardStormEvolutionPoints(source.entity, represented);
+      }
     } catch (error) {
       reportCaughtError("clusters/clusterPull", "entity.remove(); at source line 649", error);
     }
@@ -3184,7 +4128,7 @@ var applyPull = (entity, source, separation, groupSize = 1) => {
   return distance6;
 };
 var updateVisuals = (leader, source, distance6, config3, trailBudget) => {
-  const tick2 = system8.currentTick, hash7 = Math.floor(hashAngle(leader.id) * 1e3), phase = hashAngle(leader.id + source.id) + tick2 * config3.oscillationSpeed * 0.75;
+  const tick2 = system12.currentTick, hash7 = Math.floor(hashAngle(leader.id) * 1e3), phase = hashAngle(leader.id + source.id) + tick2 * config3.oscillationSpeed * 0.75;
   if (trailBudget.value > 0 && distance6 <= config3.trailDistance && (tick2 + hash7) % config3.trailInterval === 0) {
     const p = leader.location, r = config3.trailRadius * (0.8 + source.progress * 0.35);
   }
@@ -3217,7 +4161,7 @@ var collectLeaders = (limit) => {
     scanned++;
     if (!validEntity(candidate) || !isClusterPullable(candidate)) continue;
     const leader = resolveClusterLeader(candidate);
-    if (!leader || seen.has(leader.id) || beamLocks.has(leader.id) || !isClusterPullable(leader) || Number((countRuntimeOperation("dynamicReads"), leader.getDynamicProperty("decayed:beam_capture_until")) ?? 0) > system8.currentTick) continue;
+    if (!leader || seen.has(leader.id) || beamLocks.has(leader.id) || !isClusterPullable(leader) || getBeamCaptureUntil(leader) > system12.currentTick) continue;
     seen.add(leader.id);
     leaders.push(leader);
   }
@@ -3226,7 +4170,7 @@ var collectLeaders = (limit) => {
 };
 var tickVortex = () => {
   const config3 = getClusterPullConfig();
-  if (system8.currentTick % config3.moveInterval !== 0) return;
+  if (system12.currentTick % config3.moveInterval !== 0) return;
   const sources = bodySources();
   if (!sources.length) {
     activeCatalystPulls.clear();
@@ -3270,12 +4214,12 @@ var tickVortex = () => {
     }
     miscCursor = (start + scanned) % misc.length;
   } else miscCursor = 0;
-  if (system8.currentTick - lastCleanup >= 200) {
-    lastCleanup = system8.currentTick;
+  if (system12.currentTick - lastCleanup >= 200) {
+    lastCleanup = system12.currentTick;
     for (const [id, state2] of avoidance)
-      if (system8.currentTick - state2.lastSeen > 400) avoidance.delete(id);
+      if (system12.currentTick - state2.lastSeen > 400) avoidance.delete(id);
     for (const [id, state2] of motion)
-      if (system8.currentTick - state2.lastSeen > 400) motion.delete(id);
+      if (system12.currentTick - state2.lastSeen > 400) motion.delete(id);
   }
 };
 var startClusterPullSystem = () => {
@@ -3285,8 +4229,8 @@ var startClusterPullSystem = () => {
 };
 
 // src/storm_head/beamController.ts
-import { Player as Player3, system as system9 } from "@minecraft/server";
-var valid3 = (entity) => {
+import { Player as Player4, system as system13 } from "@minecraft/server";
+var valid5 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -3372,7 +4316,7 @@ var setLockMetadata = (entity, source, locked) => {
   } catch (error) {
     reportCaughtError("storm_head/beamController", 'if(locked){if(!entity.hasTag("decayed:tractor_locked"))entity.addTag("decayed:tractor_locked");if(!entity.hasTag("absorbed"))entity.addTag(" at source line 36', error);
   }
-  if (entity instanceof Player3) {
+  if (entity instanceof Player4) {
     setBool(entity, "decayed:is_on_beam", locked);
     setBool(entity, "decayed:is_beamed", locked);
   }
@@ -3380,50 +4324,50 @@ var setLockMetadata = (entity, source, locked) => {
 var playerFalls = /* @__PURE__ */ new Map();
 var protectPlayer = (player) => {
   const previous = playerFalls.get(player.id);
-  playerFalls.set(player.id, { player, until: system9.currentTick + BEAM_CFG.playerFallProtectionTicks, penaltyUntil: previous?.penaltyUntil ?? 0 });
+  playerFalls.set(player.id, { player, until: system13.currentTick + BEAM_CFG.playerFallProtectionTicks, penaltyUntil: previous?.penaltyUntil ?? 0 });
   player.addTag("decayed:beam_no_fall_damage");
 };
 var releasePlayer = (player, escaped2) => {
   const record5 = playerFalls.get(player.id);
   if (!record5) return;
-  record5.releasedTick = system9.currentTick;
-  record5.until = system9.currentTick + BEAM_CFG.playerFallProtectionTicks;
-  if (escaped2 && isSurvival(player) && system9.currentTick >= record5.penaltyUntil) try {
+  record5.releasedTick = system13.currentTick;
+  record5.until = system13.currentTick + BEAM_CFG.playerFallProtectionTicks;
+  if (escaped2 && isSurvival(player) && system13.currentTick >= record5.penaltyUntil) try {
     const health5 = player.getComponent("minecraft:health");
     if (health5 && health5.currentValue > 0) {
       health5.setCurrentValue(health5.currentValue * 0.5);
-      record5.penaltyUntil = system9.currentTick + BEAM_CFG.playerFallPenaltyCooldown;
+      record5.penaltyUntil = system13.currentTick + BEAM_CFG.playerFallPenaltyCooldown;
     }
   } catch (error) {
     reportCaughtError("storm_head/beamController", "apply one-time beam escape penalty", error, { cooldownTicks: 100 });
   }
 };
 var tickPlayerFalls = () => {
-  for (const player of (cache.players ?? []).slice(0, 128)) if (valid3(player) && !playerFalls.has(player.id) && !beamLocks.has(player.id) && player.hasTag("decayed:beam_no_fall_damage")) player.removeTag("decayed:beam_no_fall_damage");
+  for (const player of (cache.players ?? []).slice(0, 128)) if (valid5(player) && !playerFalls.has(player.id) && !beamLocks.has(player.id) && player.hasTag("decayed:beam_no_fall_damage")) player.removeTag("decayed:beam_no_fall_damage");
   for (const [id, record5] of playerFalls) {
-    if (!valid3(record5.player)) {
+    if (!valid5(record5.player)) {
       playerFalls.delete(id);
       continue;
     }
     if (beamLocks.has(id)) {
-      record5.until = system9.currentTick + BEAM_CFG.playerFallProtectionTicks;
+      record5.until = system13.currentTick + BEAM_CFG.playerFallProtectionTicks;
       continue;
     }
-    if (system9.currentTick >= record5.until || record5.releasedTick !== void 0 && system9.currentTick - record5.releasedTick > 2 && record5.player.isOnGround) record5.player.removeTag("decayed:beam_no_fall_damage");
-    if (system9.currentTick >= Math.max(record5.until, record5.penaltyUntil)) playerFalls.delete(id);
+    if (system13.currentTick >= record5.until || record5.releasedTick !== void 0 && system13.currentTick - record5.releasedTick > 2 && record5.player.isOnGround) record5.player.removeTag("decayed:beam_no_fall_damage");
+    if (system13.currentTick >= Math.max(record5.until, record5.penaltyUntil)) playerFalls.delete(id);
   }
 };
 var releaseLock = (id, cooldown2 = 0, escaped2 = false) => {
   const state2 = beamLocks.get(id);
   if (!state2) return;
   beamLocks.delete(id);
-  if (valid3(state2.entity)) {
-    if (state2.entity instanceof Player3) {
+  if (valid5(state2.entity)) {
+    if (state2.entity instanceof Player4) {
       releasePlayer(state2.entity, escaped2);
-      hideBeamOverlay(state2.entity, Math.max(0, system9.currentTick - state2.capturedTick));
+      hideBeamOverlay(state2.entity, Math.max(0, system13.currentTick - state2.capturedTick));
     }
     setLockMetadata(state2.entity, state2.source, false);
-    if (state2.entity instanceof Player3) try {
+    if (state2.entity instanceof Player4) try {
       state2.entity.runCommand("camerashake stop @s");
     } catch (error) {
       reportCaughtError("storm_head/beamController", "stop player beam camerashake", error);
@@ -3434,20 +4378,20 @@ var releaseLock = (id, cooldown2 = 0, escaped2 = false) => {
       reportCaughtError("storm_head/beamController", "clear released cluster beam owner", error);
     }
   }
-  if (cooldown2 > 0) escapeCooldowns.set(id, system9.currentTick + cooldown2);
+  if (cooldown2 > 0) escapeCooldowns.set(id, system13.currentTick + cooldown2);
 };
 var releaseBeamLocksForSource = (source) => {
   for (const [id, state2] of beamLocks) if (state2.source.id === source.id) releaseLock(id);
 };
-var isBeamEscapeCooling = (entity) => (escapeCooldowns.get(entity.id) ?? 0) > system9.currentTick;
+var isBeamEscapeCooling = (entity) => (escapeCooldowns.get(entity.id) ?? 0) > system13.currentTick;
 var captureBeamLock = (entity, source, origin, direction, endPoint, clusterMargin = BEAM_CFG.clusterCaptureMargin) => {
   if (beamLocks.size >= 512 && !beamLocks.has(entity.id)) return false;
-  if (!valid3(entity) || !valid3(source) || !canBeamTarget(source, entity) || isBeamEscapeCooling(entity)) return false;
+  if (!valid5(entity) || !valid5(source) || !canBeamTarget(source, entity) || isBeamEscapeCooling(entity)) return false;
   const sourceData = makeBeamSource(source);
   if (!sourceData) return false;
   const existing = beamLocks.get(entity.id);
-  if (existing && valid3(existing.source)) {
-    if (existing.source.id === source.id) existing.lastHitTick = system9.currentTick;
+  if (existing && valid5(existing.source)) {
+    if (existing.source.id === source.id) existing.lastHitTick = system13.currentTick;
     return existing.source.id === source.id;
   }
   if (existing) releaseLock(entity.id);
@@ -3456,11 +4400,11 @@ var captureBeamLock = (entity, source, origin, direction, endPoint, clusterMargi
   const o = origin ?? sourceData.origin, d = normalize2(direction ?? sourceData.direction), point = endPoint ?? targetPoint(entity), location = { ...entity.location }, lockPoint = entity.typeId === "decayed:cluster" ? location : point, rawT = closestRayT(lockPoint, o, d);
   if (entity.typeId === "decayed:cluster" && !insideBeam(sourceData, entity, 1, Math.min(6, Math.max(0, clusterMargin))).inside) return false;
   const t = clamp(rawT, 0, sourceData.length);
-  const state2 = { entity, source, ownerId: bodyForBeam(source)?.id, beamT: t, initialBeamT: t, capturedTick: system9.currentTick, lastHitTick: system9.currentTick, lastMoveTick: system9.currentTick, lastLocation: location, lastSource: { ...o }, manualTicks: 0, lastFeedbackTick: 0 };
+  const state2 = { entity, source, ownerId: bodyForBeam(source)?.id, beamT: t, initialBeamT: t, capturedTick: system13.currentTick, lastHitTick: system13.currentTick, lastMoveTick: system13.currentTick, lastLocation: location, lastSource: { ...o }, manualTicks: 0, lastFeedbackTick: 0 };
   beamLocks.set(entity.id, state2);
   if (entity.typeId === "decayed:cluster") countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:beam_body_owner", state2.ownerId);
   setLockMetadata(entity, source, true);
-  if (entity instanceof Player3 && isSurvival(entity)) {
+  if (entity instanceof Player4 && isSurvival(entity)) {
     protectPlayer(entity);
     showBeamOverlay(entity);
     try {
@@ -3478,11 +4422,11 @@ var captureBeamLock = (entity, source, origin, direction, endPoint, clusterMargi
 };
 var relockGeneratedCluster = (entity, original, sources) => {
   const existing = beamLocks.get(entity.id);
-  if (existing && valid3(existing.source) && makeBeamSource(existing.source)) return true;
+  if (existing && valid5(existing.source) && makeBeamSource(existing.source)) return true;
   if (existing) releaseLock(entity.id);
-  const saved = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_body_owner")), owner = typeof saved === "string" ? saved : valid3(original) ? bodyForBeam(original)?.id : void 0;
+  const saved = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:beam_body_owner")), owner = typeof saved === "string" ? saved : valid5(original) ? bodyForBeam(original)?.id : void 0;
   const compatible = (source) => source.entity.dimension.id === entity.dimension.id && (!owner || bodyForBeam(source.entity)?.id === owner);
-  const originalSource = valid3(original) ? makeBeamSource(original) : void 0;
+  const originalSource = valid5(original) ? makeBeamSource(original) : void 0;
   if (originalSource && compatible(originalSource) && captureBeamLock(entity, original, void 0, void 0, void 0, 6)) return true;
   let best, distance6 = Infinity;
   for (const source of sources.slice(0, 32)) {
@@ -3510,8 +4454,8 @@ var playerOverride = (player) => {
   }
 };
 var feedbackPlayer = (player, state2) => {
-  if (system9.currentTick - state2.lastFeedbackTick < BEAM_CFG.playerFeedbackInterval) return;
-  state2.lastFeedbackTick = system9.currentTick;
+  if (system13.currentTick - state2.lastFeedbackTick < BEAM_CFG.playerFeedbackInterval) return;
+  state2.lastFeedbackTick = system13.currentTick;
   const progress = clamp(state2.manualTicks / Math.max(1, BEAM_CFG.manualEscapeTicks), 0, 1);
   try {
     player.onScreenDisplay.setActionBar(BEAM_CFG.playerFeedbackText);
@@ -3532,13 +4476,13 @@ var orbitBasis = (direction, state2) => {
   return { u, v: normalize2(cross(direction, u)) };
 };
 var bodyForBeam = (source) => {
-  if (isCatalystState(source)) return valid3(source) ? source : void 0;
+  if (isCatalystState(source)) return valid5(source) ? source : void 0;
   if (isCommandedHead(source)) return commandedHeadOwner(source);
   if (typeof (countRuntimeOperation("dynamicReads"), source.getDynamicProperty(STORM_HEAD_OWNER)) === "string") return stormHeadOwner(source);
   const stormId = headBindings.get(source.id) ?? headStates.get(source.id)?.stormId, linked = stormId ? cache.stormDragonDataById?.get(stormId)?.entity : void 0;
-  if (valid3(linked) && linked.dimension.id === source.dimension.id) return linked;
+  if (valid5(linked) && linked.dimension.id === source.dimension.id) return linked;
   if (stormId) return void 0;
-  const candidates2 = (cache.mainStormDragons ?? []).filter((body) => valid3(body) && body.dimension.id === source.dimension.id);
+  const candidates2 = (cache.mainStormDragons ?? []).filter((body) => valid5(body) && body.dimension.id === source.dimension.id);
   if (candidates2.length === 1) {
     headBindings.set(source.id, candidates2[0].id);
     return candidates2[0];
@@ -3557,7 +4501,7 @@ var applyPlayerPull = (player, state2, source, sourceDelta) => {
   } catch (error2) {
     reportCaughtError("storm_head/beamController", "velocity=player.getVelocity() at source line 83", error2);
   }
-  const ramp = clamp((system9.currentTick - state2.capturedTick) / BEAM_CFG.playerRampTicks, 0, 1), strength = 0.25 + 0.75 * ramp * ramp * (3 - 2 * ramp);
+  const ramp = clamp((system13.currentTick - state2.capturedTick) / BEAM_CFG.playerRampTicks, 0, 1), strength = 0.25 + 0.75 * ramp * ramp * (3 - 2 * ramp);
   const center2 = source.entity.location, point = typeof player.getAABB === "function" ? player.getAABB().center : targetPoint(player), error = sub(center2, point), distance6 = mag(error);
   const direction = distance6 > 1e-3 ? mul(error, 1 / distance6) : { x: 0, y: 0, z: 0 }, speed = Math.min(BEAM_CFG.playerMaxSpeed, Math.max(BEAM_CFG.playerNearSpeed, distance6 * BEAM_CFG.playerSpring)) * strength;
   const desired = mul(direction, speed), follow = sourceFollow(sourceDelta), limit = BEAM_CFG.playerMaxImpulse * (manual2 ? BEAM_CFG.playerManualPullScale : 1);
@@ -3601,7 +4545,7 @@ var applyEntityPull = (entity, target, source) => {
   return true;
 };
 var applyClusterPull = (cluster, state2, source) => {
-  const dt = clamp(system9.currentTick - state2.lastMoveTick, 0, 4), location = cluster.location, projectedT = closestRayT(location, source.origin, source.direction), currentT = clamp(projectedT, 0, source.length);
+  const dt = clamp(system13.currentTick - state2.lastMoveTick, 0, 4), location = cluster.location, projectedT = closestRayT(location, source.origin, source.direction), currentT = clamp(projectedT, 0, source.length);
   if (dist(location, source.origin) <= BEAM_CFG.clusterHandoffDistance) {
     const body = bodyForBeam(source.entity);
     if (body) return { active: false, handoff: body };
@@ -3642,20 +4586,20 @@ var applyClusterPull = (cluster, state2, source) => {
   return { active: true };
 };
 var updateAttackTarget = (state2) => {
-  if (!valid3(state2.source) || !valid3(state2.entity) || state2.entity.typeId === "decayed:cluster") return;
+  if (!valid5(state2.source) || !valid5(state2.entity) || state2.entity.typeId === "decayed:cluster") return;
   const current2 = attackTargets.get(state2.source.id), currentLock = current2 ? beamLocks.get(current2.id) : void 0;
-  if (valid3(current2) && current2.typeId !== "decayed:cluster" && currentLock?.source.id === state2.source.id) return;
+  if (valid5(current2) && current2.typeId !== "decayed:cluster" && currentLock?.source.id === state2.source.id) return;
   attackTargets.set(state2.source.id, state2.entity);
 };
 var refreshHits = (sources) => {
   for (const source of sources) {
     for (const hit of getBeamHits(source)) {
       const lock = beamLocks.get(hit.entity.id);
-      if (lock && lock.source.id !== source.entity.id && valid3(lock.source)) continue;
+      if (lock && lock.source.id !== source.entity.id && valid5(lock.source)) continue;
       if (!lock) captureBeamLock(hit.entity, source.entity, source.origin, source.direction, pointOnRay(source.origin, source.direction, hit.t));
       const state2 = beamLocks.get(hit.entity.id);
       if (state2 && state2.source.id === source.entity.id) {
-        state2.lastHitTick = system9.currentTick;
+        state2.lastHitTick = system13.currentTick;
         if (state2.entity.typeId !== "decayed:cluster") state2.beamT = hit.t;
       }
     }
@@ -3676,33 +4620,33 @@ var tickBeamLocksFiltered = (clustersOnly) => {
     clusterLockCursor = (start + scanned) % entries.length;
   } else if (clustersOnly === true) clusterLockCursor = 0;
   else if (clustersOnly === false) {
-    const nonPlayers = entries.filter(([, s]) => s.entity.typeId !== "decayed:cluster" && !(s.entity instanceof Player3));
-    work = entries.filter(([, s]) => s.entity instanceof Player3);
+    const nonPlayers = entries.filter(([, s]) => s.entity.typeId !== "decayed:cluster" && !(s.entity instanceof Player4));
+    work = entries.filter(([, s]) => s.entity instanceof Player4);
     for (let i2 = 0, n2 = Math.min(96, nonPlayers.length); i2 < n2; i2++) work.push(nonPlayers[entityLockCursor++ % nonPlayers.length]);
   }
   for (const [id, state2] of work) {
     try {
-      if (state2.lastMoveTick === system9.currentTick) continue;
+      if (state2.lastMoveTick === system13.currentTick) continue;
       const source = byId2.get(state2.source.id), entity = state2.entity;
-      if (!source || !valid3(entity) || entity.dimension.id !== source.entity.dimension.id) {
+      if (!source || !valid5(entity) || entity.dimension.id !== source.entity.dimension.id) {
         releaseLock(id);
         continue;
       }
       const cluster = entity.typeId === "decayed:cluster";
       if (clustersOnly !== void 0 && cluster !== clustersOnly) continue;
-      if (entity instanceof Player3 && (entity.getComponent("minecraft:health")?.currentValue ?? 1) <= 0 || !canBeamTarget(source.entity, entity)) {
+      if (entity instanceof Player4 && (entity.getComponent("minecraft:health")?.currentValue ?? 1) <= 0 || !canBeamTarget(source.entity, entity)) {
         releaseLock(id);
         continue;
       }
-      if (entity instanceof Player3) {
+      if (entity instanceof Player4) {
         const held = dist(targetPoint(entity), source.entity.location) < 4 || insideBeam(source, entity, 1.8, BEAM_CFG.playerReleaseMargin).inside;
         if (held) state2.outsideSince = void 0;
-        else state2.outsideSince ?? (state2.outsideSince = system9.currentTick);
-        if (state2.outsideSince !== void 0 && system9.currentTick - state2.outsideSince >= BEAM_CFG.playerEscapeGraceTicks) {
+        else state2.outsideSince ?? (state2.outsideSince = system13.currentTick);
+        if (state2.outsideSince !== void 0 && system13.currentTick - state2.outsideSince >= BEAM_CFG.playerEscapeGraceTicks) {
           releaseLock(id, BEAM_CFG.escapeCooldownTicks, true);
           continue;
         }
-      } else if (!cluster && system9.currentTick - state2.lastHitTick > BEAM_CFG.lockGraceTicks) {
+      } else if (!cluster && system13.currentTick - state2.lastHitTick > BEAM_CFG.lockGraceTicks) {
         const held = insideBeam(source, entity, BEAM_CFG.releaseRadiusScale);
         if (!held.inside) {
           releaseLock(id);
@@ -3719,7 +4663,7 @@ var tickBeamLocksFiltered = (clustersOnly) => {
         continue;
       }
       let alive2 = true, handoff;
-      if (entity instanceof Player3) alive2 = applyPlayerPull(entity, state2, source, sourceDelta);
+      if (entity instanceof Player4) alive2 = applyPlayerPull(entity, state2, source, sourceDelta);
       else if (entity.typeId === "decayed:cluster") {
         const result = applyClusterPull(entity, state2, source);
         alive2 = result.active;
@@ -3727,21 +4671,21 @@ var tickBeamLocksFiltered = (clustersOnly) => {
       } else alive2 = applyEntityPull(entity, source.origin, source.entity);
       if (handoff) {
         releaseLock(id, 80);
-        if (valid3(entity)) {
+        if (valid5(entity)) {
           markClusterActivated(entity);
           setClusterPullOwner(entity, "vortex", handoff.id);
         }
         continue;
       }
       if (!alive2) {
-        if (valid3(entity) && entity.typeId === "decayed:cluster") releaseLock(id, BEAM_CFG.clusterReleaseCooldownTicks);
-        else releaseLock(id, BEAM_CFG.escapeCooldownTicks, entity instanceof Player3 && state2.manualTicks >= BEAM_CFG.manualEscapeTicks);
+        if (valid5(entity) && entity.typeId === "decayed:cluster") releaseLock(id, BEAM_CFG.clusterReleaseCooldownTicks);
+        else releaseLock(id, BEAM_CFG.escapeCooldownTicks, entity instanceof Player4 && state2.manualTicks >= BEAM_CFG.manualEscapeTicks);
         continue;
       }
       updateAttackTarget(state2);
       state2.lastLocation = { ...entity.location };
       state2.lastSource = { ...source.origin };
-      state2.lastMoveTick = system9.currentTick;
+      state2.lastMoveTick = system13.currentTick;
     } catch (error) {
       reportCaughtError("storm_head/beamController", "advance beam lock", error, { cooldownTicks: 40, details: { entityId: id, sourceId: state2.source.id } });
       releaseLock(id);
@@ -3751,9 +4695,9 @@ var tickBeamLocksFiltered = (clustersOnly) => {
     tickPlayerFalls();
     for (const [sourceId, target] of attackTargets) {
       const lock = beamLocks.get(target.id);
-      if (!valid3(target) || target.typeId === "decayed:cluster" || !lock || lock.source.id !== sourceId) attackTargets.delete(sourceId);
+      if (!valid5(target) || target.typeId === "decayed:cluster" || !lock || lock.source.id !== sourceId) attackTargets.delete(sourceId);
     }
-    for (const [id, until] of escapeCooldowns) if (system9.currentTick >= until) escapeCooldowns.delete(id);
+    for (const [id, until] of escapeCooldowns) if (system13.currentTick >= until) escapeCooldowns.delete(id);
   }
 };
 var tickBeamEntityLocks = () => tickBeamLocksFiltered(false);
@@ -3770,7 +4714,7 @@ var tickBeamAcquisition = (maxSources = 1) => {
   const players3 = cache.players ?? [], pairs = players3.length * sources.length;
   for (let i2 = 0, n2 = Math.min(128, pairs); i2 < n2; i2++) {
     const pair = playerCursor++ % pairs, player = players3[Math.floor(pair / sources.length)], source = sources[pair % sources.length];
-    if (!valid3(player) || beamLocks.has(player.id) || isBeamEscapeCooling(player) || player.dimension.id !== source.entity.dimension.id) continue;
+    if (!valid5(player) || beamLocks.has(player.id) || isBeamEscapeCooling(player) || player.dimension.id !== source.entity.dimension.id) continue;
     if (canBeamTarget(source.entity, player) && insideBeam(source, player).inside) captureBeamLock(player, source.entity);
   }
   const count = Math.min(sources.length, Math.max(1, Math.floor(maxSources)));
@@ -3786,17 +4730,8 @@ var getClusterBeamLockCount = () => {
   return count;
 };
 
-// src/core/entityProperties.ts
-var setDeclaredProperty = (entity, id, value2) => {
-  if (!entity.isValid) return false;
-  const previous = entity.getProperty(id);
-  if (previous === void 0) return false;
-  if (previous !== value2) countRuntimeOperation("propertyWrites"), entity.setProperty(id, value2);
-  return true;
-};
-
 // src/storm_head/commandedHeads.ts
-import { system as system10, world as world5 } from "@minecraft/server";
+import { system as system14, world as world6 } from "@minecraft/server";
 var COMMANDED_SLOTS = ["center", "left", "right"];
 var COMMANDED_HEAD_OWNER = "decayed:commanded_owner";
 var COMMANDED_HEAD_SLOT = "decayed:commanded_slot";
@@ -3807,7 +4742,7 @@ var restoreAfter = /* @__PURE__ */ new Map();
 var restoreMisses = /* @__PURE__ */ new Map();
 var RESTORE_RETRY_LIMIT = 3;
 var isRetiredStormHead = (head) => missing.has(head.id);
-var retired = (id) => missing.has(id) || (countRuntimeOperation("dynamicReads"), world5.getDynamicProperty("decayed:removed_storm_" + id)) === true;
+var retired = (id) => missing.has(id) || (countRuntimeOperation("dynamicReads"), world6.getDynamicProperty("decayed:removed_storm_" + id)) === true;
 var hasTrackedOwner = (id) => {
   if (owners.has(id) || bodyOwners.has(id)) return true;
   for (const ownerId of headBindings.values()) if (ownerId === id) return true;
@@ -3830,7 +4765,7 @@ var commandedHeadSlot = (head) => {
 var commandedHeadOwner = (head) => {
   const id = (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(COMMANDED_HEAD_OWNER));
   if (typeof id !== "string") return;
-  const owner = owners.get(id) ?? world5.getEntity(id);
+  const owner = owners.get(id) ?? world6.getEntity(id);
   return owner?.isValid && isCatalystState(owner) ? owner : void 0;
 };
 var managedCommandedHeads = () => [...heads.values()].filter((e) => e.isValid);
@@ -3845,7 +4780,7 @@ var removeCommandedHeads = (owner) => {
   for (const head of heads.values()) if (head.isValid && (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(COMMANDED_HEAD_OWNER)) === owner.id) forget(head);
   owners.delete(owner.id);
   for (const slot of COMMANDED_SLOTS) {
-    const saved = (countRuntimeOperation("dynamicReads"), owner.getDynamicProperty(key(slot))), head = typeof saved === "string" ? world5.getEntity(saved) : void 0;
+    const saved = (countRuntimeOperation("dynamicReads"), owner.getDynamicProperty(key(slot))), head = typeof saved === "string" ? world6.getEntity(saved) : void 0;
     if (head?.isValid && (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(COMMANDED_HEAD_OWNER)) === owner.id) forget(head);
     countRuntimeOperation("dynamicWrites"), owner.setDynamicProperty(key(slot));
     setDeclaredProperty(owner, "decayed:separate_" + slot, false);
@@ -3858,9 +4793,9 @@ var reconcileCommandedHeads = (owner, stage2 = commandedStage(owner)) => {
   for (const slot of COMMANDED_SLOTS) {
     const saved = (countRuntimeOperation("dynamicReads"), owner.getDynamicProperty(key(slot))), matches = [...heads.values()].filter((h) => h.isValid && (countRuntimeOperation("dynamicReads"), h.getDynamicProperty(COMMANDED_HEAD_OWNER)) === owner.id && commandedHeadSlot(h) === slot).sort((a, b2) => a.id.localeCompare(b2.id));
     let head = matches.find((h) => h.id === saved) ?? matches[0];
-    if (!head && typeof saved === "string" && !missing.has(saved) && system10.currentTick >= (restoreAfter.get(saved) ?? 0)) {
-      const restored = world5.getEntity(saved), matchesOwner = restored?.isValid && (countRuntimeOperation("dynamicReads"), restored.getDynamicProperty(COMMANDED_HEAD_OWNER)) === owner.id && commandedHeadSlot(restored) === slot;
-      restoreAfter.set(saved, system10.currentTick + 20);
+    if (!head && typeof saved === "string" && !missing.has(saved) && system14.currentTick >= (restoreAfter.get(saved) ?? 0)) {
+      const restored = world6.getEntity(saved), matchesOwner = restored?.isValid && (countRuntimeOperation("dynamicReads"), restored.getDynamicProperty(COMMANDED_HEAD_OWNER)) === owner.id && commandedHeadSlot(restored) === slot;
+      restoreAfter.set(saved, system14.currentTick + 20);
       if (matchesOwner) {
         heads.set(restored.id, restored);
         head = restored;
@@ -3917,7 +4852,7 @@ var reconcileCommandedHeads = (owner, stage2 = commandedStage(owner)) => {
   }
 };
 var adoptLegacyHead = (head) => {
-  const id = (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(COMMANDED_HEAD_OWNER)), replacement = typeof id === "string" ? (countRuntimeOperation("dynamicReads"), world5.getDynamicProperty("decayed:legacy_catalyst_" + id)) : void 0;
+  const id = (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(COMMANDED_HEAD_OWNER)), replacement = typeof id === "string" ? (countRuntimeOperation("dynamicReads"), world6.getDynamicProperty("decayed:legacy_catalyst_" + id)) : void 0;
   if (typeof replacement === "string") countRuntimeOperation("dynamicWrites"), head.setDynamicProperty(COMMANDED_HEAD_OWNER, replacement);
 };
 var enroll = (entity) => {
@@ -3942,7 +4877,7 @@ var tickCommandedHeads = () => {
     }
     const owner = stormHeadOwner(head);
     if (!owner) {
-      const ownerId = (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_OWNER)), loaded9 = typeof ownerId === "string" ? world5.getEntity(ownerId) : void 0;
+      const ownerId = (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_OWNER)), loaded9 = typeof ownerId === "string" ? world6.getEntity(ownerId) : void 0;
       if (loaded9?.isValid || typeof ownerId !== "string" || retired(ownerId)) cleanupDeadHead(head);
     } else {
       bodyOwners.set(owner.id, owner);
@@ -3988,7 +4923,7 @@ var tickCommandedHeads = () => {
         forget(head);
         continue;
       }
-      const owner = commandedHeadOwner(head) ?? world5.getEntity(ownerId);
+      const owner = commandedHeadOwner(head) ?? world6.getEntity(ownerId);
       if (owner?.isValid && isCatalystState(owner)) {
         owners.set(owner.id, owner);
         continue;
@@ -4008,7 +4943,7 @@ var cleanupDeadHead = (head) => {
   if (head.isValid) for (const property2 of [COMMANDED_HEAD_OWNER, STORM_HEAD_OWNER]) {
     const ownerId = head.getDynamicProperty(property2);
     if (typeof ownerId === "string") {
-      const owner = world5.getEntity(ownerId);
+      const owner = world6.getEntity(ownerId);
       if (owner?.isValid) linkedOwners.add(owner);
     }
   }
@@ -4043,15 +4978,15 @@ var cleanupDeadHead = (head) => {
 var startCommandedHeadSystem = () => {
   if (started2) return;
   started2 = true;
-  system10.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:head-death", ({ id, sourceEntity }) => {
+  system14.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:head-death", ({ id, sourceEntity }) => {
     if (id === "decayed:storm_head_death" && sourceEntity?.isValid) cleanupDeadHead(sourceEntity);
   }));
-  world5.afterEvents.dataDrivenEntityTrigger?.subscribe(profileCallback("storm_head/commandedHeads/event:head-death-trigger", ({ entity, eventId }) => {
+  world6.afterEvents.dataDrivenEntityTrigger?.subscribe(profileCallback("storm_head/commandedHeads/event:head-death-trigger", ({ entity, eventId }) => {
     if (eventId === "decayed:storm_head_death") cleanupDeadHead(entity);
   }));
-  world5.afterEvents.entitySpawn.subscribe(profileCallback("storm_head/commandedHeads/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll(entity)));
-  world5.afterEvents.entityLoad.subscribe(profileCallback("storm_head/commandedHeads/event:EntityLoadAfterEventSignal", ({ entity }) => enroll(entity)));
-  system10.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
+  world6.afterEvents.entitySpawn.subscribe(profileCallback("storm_head/commandedHeads/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll(entity)));
+  world6.afterEvents.entityLoad.subscribe(profileCallback("storm_head/commandedHeads/event:EntityLoadAfterEventSignal", ({ entity }) => enroll(entity)));
+  system14.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
     if (!sourceEntity?.isValid) return;
     if (id === "decayed:storm_birth_complete") {
       setDeclaredProperty(sourceEntity, "decayed:storm_birth_complete", true);
@@ -4060,9 +4995,9 @@ var startCommandedHeadSystem = () => {
     } else if (id === "decayed:storm_heads") ensureStormBodyHeads(sourceEntity);
     else if (id === "decayed:storm_heads_clear") removeStormBodyHeads(sourceEntity);
   }));
-  world5.afterEvents.entityDie.subscribe(profileCallback("storm_head/commandedHeads/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
+  world6.afterEvents.entityDie.subscribe(profileCallback("storm_head/commandedHeads/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
     if (hasTrackedOwner(deadEntity.id)) missing.add(deadEntity.id);
-    if (owners.has(deadEntity.id) || bodyOwners.has(deadEntity.id)) countRuntimeOperation("dynamicWrites"), world5.setDynamicProperty("decayed:removed_storm_" + deadEntity.id, true);
+    if (owners.has(deadEntity.id) || bodyOwners.has(deadEntity.id)) countRuntimeOperation("dynamicWrites"), world6.setDynamicProperty("decayed:removed_storm_" + deadEntity.id, true);
     cleanupDeadHead(deadEntity);
   }));
 };
@@ -4070,11 +5005,11 @@ var STORM_HEAD_OWNER = "decayed:storm_owner";
 var STORM_HEAD_SLOT = "decayed:storm_slot";
 var STORM_HEAD_PROGRESS_AT = "decayed:storm_head_progress_at";
 var beginStormHeadProgression = (body) => {
-  body.setDynamicProperty(STORM_HEAD_PROGRESS_AT, world5.getAbsoluteTime() + 800);
+  body.setDynamicProperty(STORM_HEAD_PROGRESS_AT, world6.getAbsoluteTime() + 800);
 };
 var stormHeadProgressionRemaining = (body) => {
   const due = body.getDynamicProperty(STORM_HEAD_PROGRESS_AT);
-  return typeof due === "number" ? Math.max(0, due - world5.getAbsoluteTime()) : 0;
+  return typeof due === "number" ? Math.max(0, due - world6.getAbsoluteTime()) : 0;
 };
 var bodyHeads = /* @__PURE__ */ new Map();
 var bodyOwners = /* @__PURE__ */ new Map();
@@ -4083,7 +5018,7 @@ var ownedStormBodies = () => [...bodyOwners.values()].filter(isActiveStormBody);
 var stormHeadOwner = (head) => {
   const id = (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_OWNER));
   if (typeof id !== "string") return;
-  const owner = bodyOwners.get(id) ?? world5.getEntity(id);
+  const owner = bodyOwners.get(id) ?? world6.getEntity(id);
   return owner?.isValid && isActiveStormBody(owner) ? owner : void 0;
 };
 var ensureStormBodyHeads = (body) => {
@@ -4101,7 +5036,7 @@ var ensureStormBodyHeads = (body) => {
   for (let i2 = 0; i2 < 3; i2++) {
     const slot = COMMANDED_SLOTS[i2], key4 = "decayed:storm_head_" + slot;
     let saved = (countRuntimeOperation("dynamicReads"), body.getDynamicProperty(key4));
-    const linked = typeof saved === "string" ? world5.getEntity(saved) : void 0;
+    const linked = typeof saved === "string" ? world6.getEntity(saved) : void 0;
     if (linked?.isValid) {
       const owner = linked.getDynamicProperty(STORM_HEAD_OWNER), linkedSlot = linked.getDynamicProperty(STORM_HEAD_SLOT);
       if (typeof owner === "string" && owner !== body.id || COMMANDED_SLOTS.includes(linkedSlot) && linkedSlot !== slot) {
@@ -4151,7 +5086,7 @@ var removeStormBodyHeads = (owner) => {
   bodyOwners.delete(owner.id);
   const ids2 = new Set(COMMANDED_SLOTS.map((slot) => (countRuntimeOperation("dynamicReads"), owner.getDynamicProperty("decayed:storm_head_" + slot))));
   for (const head of /* @__PURE__ */ new Set([...bodyHeads.values(), ...cache.stormHeadDragons ?? [], ...[...ids2].flatMap((id) => {
-    const saved = typeof id === "string" ? world5.getEntity(id) : void 0;
+    const saved = typeof id === "string" ? world6.getEntity(id) : void 0;
     return saved ? [saved] : [];
   })])) if (head.isValid && (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_OWNER)) === owner.id) {
     releaseBeamLocksForSource(head);
@@ -4164,17 +5099,17 @@ var removeStormBodyHeads = (owner) => {
 var removeStormOwner = (owner) => {
   removeCommandedHeads(owner);
   removeStormBodyHeads(owner);
-  countRuntimeOperation("dynamicWrites"), world5.setDynamicProperty("decayed:removed_storm_" + owner.id, true);
+  countRuntimeOperation("dynamicWrites"), world6.setDynamicProperty("decayed:removed_storm_" + owner.id, true);
   try {
     owner.remove();
   } catch (error) {
-    if (owner.isValid) countRuntimeOperation("dynamicWrites"), world5.setDynamicProperty("decayed:removed_storm_" + owner.id, void 0);
+    if (owner.isValid) countRuntimeOperation("dynamicWrites"), world6.setDynamicProperty("decayed:removed_storm_" + owner.id, void 0);
     throw error;
   }
 };
 
 // src/storm_head/source.ts
-var valid4 = (e) => {
+var valid6 = (e) => {
   try {
     return !!e?.isValid;
   } catch (error) {
@@ -4201,7 +5136,7 @@ var boolProperty = (e, id, fallback2 = true) => {
   }
 };
 var stormGroup = (storm) => {
-  if (!valid4(storm)) return "";
+  if (!valid6(storm)) return "";
   if (isCatalystState(storm)) return "commanded";
   if (!isStormBodyDragon(storm)) return "";
   if (hasTag(storm, "s_l") || componentValue(storm, "minecraft:variant") === 14) return "s_l";
@@ -4223,12 +5158,12 @@ var phaseOf = (storm) => {
 };
 var isSeveredPhase = (phase) => phase === "severed_left" || phase === "severed_right";
 var headGroup = (head) => isCommandedHead(head) ? "commanded" : hasTag(head, "dragon_head_s_l") ? "s_l" : hasTag(head, "dragon_head_s_r") ? "s_r" : "main";
-var isSkin10Dragon = (entity) => valid4(entity) && entity.typeId === "minecraft:ender_dragon" && componentValue(entity, "minecraft:skin_id") === 10;
-var isHead = (entity) => valid4(entity) && (entity.typeId === "decayed:storm_head" || isSkin10Dragon(entity) || hasTag(entity, "dragon_head"));
+var isSkin10Dragon = (entity) => valid6(entity) && entity.typeId === "minecraft:ender_dragon" && componentValue(entity, "minecraft:skin_id") === 10;
+var isHead = (entity) => valid6(entity) && (entity.typeId === "decayed:storm_head" || isSkin10Dragon(entity) || hasTag(entity, "dragon_head"));
 var currentStormBodies = () => {
   const out = [];
   for (const dragon of cache.dragons ?? []) {
-    if (!valid4(dragon) || !stormGroup(dragon)) continue;
+    if (!valid6(dragon) || !stormGroup(dragon)) continue;
     const data = cache.stormDragonDataById?.get(dragon.id);
     if (!data?.isHead) out.push(dragon);
   }
@@ -4245,14 +5180,14 @@ var currentHeads = () => {
   for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add4(entity);
   for (const entity of cache.stormHeads ?? []) add4(entity);
   for (const entity of cache.stormHeadDragons ?? []) add4(entity);
-  for (const entity of cache.dragons ?? []) if (valid4(entity) && !stormGroup(entity) && (isSkin10Dragon(entity) || hasTag(entity, "dragon_head"))) add4(entity);
+  for (const entity of cache.dragons ?? []) if (valid6(entity) && !stormGroup(entity) && (isSkin10Dragon(entity) || hasTag(entity, "dragon_head"))) add4(entity);
   return out;
 };
 var nearestHelper = (storm, left) => {
   const tag = left ? "s_l" : "s_r", limit = 180 * 180;
   let best, bestD = Infinity;
   for (const entity of cache.directionHelpers ?? []) {
-    if (!valid4(entity) || entity.dimension.id !== storm.dimension.id || !hasTag(entity, tag) && entity.nameTag !== tag) continue;
+    if (!valid6(entity) || entity.dimension.id !== storm.dimension.id || !hasTag(entity, tag) && entity.nameTag !== tag) continue;
     const d = distSq(entity.location, storm.location);
     if (d < bestD) {
       bestD = d;
@@ -4312,7 +5247,7 @@ var beamAimRotation = (entity, position, point) => {
   const aim = aimFor(entity), scale = headScale(entity), raw = lookRotation(rolledBeamOrigin(entity, position, aim.offset, scale), point);
   return { x: raw.x - aim.pitch, y: wrap180(raw.y - aim.yaw) };
 };
-var isHeadActive = (entity) => valid4(entity) && !entity.getComponent("minecraft:is_chested") && (entity.getComponent("minecraft:health")?.currentValue ?? 1) > 0;
+var isHeadActive = (entity) => valid6(entity) && !entity.getComponent("minecraft:is_chested") && (entity.getComponent("minecraft:health")?.currentValue ?? 1) > 0;
 var isBeamSource = (entity) => {
   if (!isHeadActive(entity) || hasTag(entity, "disabled_beam")) return false;
   if (isCatalystState(entity)) return false;
@@ -4453,7 +5388,7 @@ var COMMANDED_CLUSTER_ABSORPTION = {
 var clusterAbsorptionConfig = (storm) => isCatalystState(storm) ? CATALYST_CLUSTER_CONFIG.absorption : STORM_CLUSTER_ABSORPTION;
 var clusterAbsorptionTarget = (storm) => {
   if ([14, 15].includes(storm.getComponent("minecraft:variant")?.value ?? 0)) {
-    const headId = storm.getDynamicProperty("decayed:storm_head_center"), head = typeof headId === "string" ? world6.getEntity(headId) : void 0;
+    const headId = storm.getDynamicProperty("decayed:storm_head_center"), head = typeof headId === "string" ? world7.getEntity(headId) : void 0;
     if (head?.isValid && head.getDynamicProperty("decayed:storm_owner") === storm.id && head.dimension.id === storm.dimension.id) return beamOrigin(head);
     const origin = storm.location, rotation = storm.getRotation(), frame = stormTiltFrame(storm, origin, rotation) ?? attachmentFrame(origin, rotation);
     return attachmentPoint(frame, HEAD_SEATS.severed[0]);
@@ -4586,16 +5521,16 @@ var defaults = {
   rotationTilt: 8,
   rotationMemberLimit: 6
 };
-var cached = { ...defaults };
-var nextRefresh = 0;
+var cached2 = { ...defaults };
+var nextRefresh2 = 0;
 var value = (key4, fallback2, min, max) => {
   const raw = Number(Config.get(`clusterPull.${key4}`, fallback2));
   return Number.isFinite(raw) ? Math.min(max, Math.max(min, raw)) : fallback2;
 };
 var getClusterPullConfig = () => {
-  if (system11.currentTick < nextRefresh) return cached;
-  nextRefresh = system11.currentTick + 20;
-  cached = {
+  if (system15.currentTick < nextRefresh2) return cached2;
+  nextRefresh2 = system15.currentTick + 20;
+  cached2 = {
     maxDistance: value("max_distance", defaults.maxDistance, 24, 400),
     minimumPullRadius: value("minimum_pull_radius", defaults.minimumPullRadius, 12, 240),
     basePull: value("base_pull", defaults.basePull, 0.02, 2),
@@ -4645,13 +5580,13 @@ var getClusterPullConfig = () => {
     rotationTilt: value("rotation_tilt", defaults.rotationTilt, 0, 30),
     rotationMemberLimit: Math.floor(value("rotation_member_limit", defaults.rotationMemberLimit, 1, 24))
   };
-  for (const key4 of ["basePull", "maxPull", "directPullSpeed", "fastPullSpeed", "pullAcceleration", "fastPullAcceleration", "vortexImpulseLimit", "verticalGain", "verticalMaxUp", "verticalMaxDown", "verticalMaxAcceleration"]) cached[key4] *= 2;
-  if (cached.minimumPullRadius > cached.maxDistance) cached.minimumPullRadius = cached.maxDistance;
-  return cached;
+  for (const key4 of ["basePull", "maxPull", "directPullSpeed", "fastPullSpeed", "pullAcceleration", "fastPullAcceleration", "vortexImpulseLimit", "verticalGain", "verticalMaxUp", "verticalMaxDown", "verticalMaxAcceleration"]) cached2[key4] *= 2;
+  if (cached2.minimumPullRadius > cached2.maxDistance) cached2.minimumPullRadius = cached2.maxDistance;
+  return cached2;
 };
 
 // src/beam_functions/beam_filters.ts
-import { GameMode as GameMode2, Player as Player4 } from "@minecraft/server";
+import { GameMode as GameMode2, Player as Player5 } from "@minecraft/server";
 
 // src/beam_functions/beam_loc.ts
 var OFF_STORM_HEAD = { x: 0, y: 0, z: 0 };
@@ -4708,7 +5643,7 @@ var getBeamLoc = (entity) => {
 // src/beam_functions/beam_filters.ts
 var MOD_ID = "decayed";
 var STORM_HEAD_BEAM_PROPERTY = `${MOD_ID}:has_beam`;
-var valid5 = (e) => {
+var valid7 = (e) => {
   try {
     return !!e?.isValid;
   } catch (error) {
@@ -4734,7 +5669,7 @@ var getBoolProperty = (e, id, fallback2 = true) => {
   }
 };
 var isBeamSource2 = (e) => {
-  if (!valid5(e)) return false;
+  if (!valid7(e)) return false;
   if (e.typeId === "decayed:storm_head") {
     if (hasComponent(e, "minecraft:is_sheared")) return false;
     if (e.hasTag("disabled_beam")) return false;
@@ -4787,7 +5722,7 @@ var query = profileCallback("clusters/cache/entity-query", (dimensions3, options
 });
 var refreshDimensionsAndPlayers = () => {
   try {
-    cache.players = (countRuntimeOperation("entityQueries"), world7.getAllPlayers());
+    cache.players = (countRuntimeOperation("entityQueries"), world8.getAllPlayers());
   } catch (error) {
     reportCaughtError("clusters/cache", "cache.players=world.getAllPlayers() at source line 51", error);
     cache.players = [];
@@ -4817,7 +5752,7 @@ var hasFamily3 = (entity, family) => {
     return false;
   }
 };
-var hasTag4 = (entity, tag) => {
+var hasTag6 = (entity, tag) => {
   try {
     return entity.hasTag(tag);
   } catch (error) {
@@ -4879,7 +5814,7 @@ var refreshCore = () => {
 };
 var refreshClusters = () => {
   const dimensions3 = refreshDimensionsAndPlayers();
-  const clusters = query(dimensions3, { type: CLUSTER_ENTITY_TYPE }).filter((entity) => !hasTag4(entity, CLUSTER_TAGS.displayOnly));
+  const clusters = query(dimensions3, { type: CLUSTER_ENTITY_TYPE }).filter((entity) => !hasTag6(entity, CLUSTER_TAGS.displayOnly));
   const clusterLike = [...clusters];
   for (const type of CLUSTER_LIKE_TYPES) clusterLike.push(...query(dimensions3, { type }));
   cache.clusterEntities = clusters;
@@ -4891,14 +5826,14 @@ var started3 = false;
 var nextCoreTick = 0;
 var nextClusterTick = 0;
 var tickCoreCache = () => {
-  const tick2 = system12.currentTick;
+  const tick2 = system16.currentTick;
   if (tick2 >= nextCoreTick) {
     nextCoreTick = tick2 + 20;
     refreshCore();
   }
 };
 var tickClusterCache = () => {
-  const tick2 = system12.currentTick;
+  const tick2 = system16.currentTick;
   if (tick2 >= nextClusterTick) {
     nextClusterTick = tick2 + getClusterPullConfig().cacheInterval;
     refreshClusters();
@@ -4944,7 +5879,7 @@ var isValid = (entity) => {
     return false;
   }
 };
-var clamp3 = (value2, min, max) => value2 < min ? min : value2 > max ? max : value2;
+var clamp4 = (value2, min, max) => value2 < min ? min : value2 > max ? max : value2;
 function refreshThreatCaches() {
   cachedThreats = [];
   try {
@@ -5008,7 +5943,7 @@ function processThreat(threat, tick2) {
       dirx *= inv;
       dirz *= inv;
       const isFlying = FLYING_MOBS.has(mob.typeId.replace("decayed:withered_", "minecraft:"));
-      let vertical = isFlying ? clamp3(0.12 + (Math.random() - 0.5) * 0.05, 0, 0.35) : GRAVITY_FIX;
+      let vertical = isFlying ? clamp4(0.12 + (Math.random() - 0.5) * 0.05, 0, 0.35) : GRAVITY_FIX;
       const hash7 = mob.id.charCodeAt(mob.id.length - 1) | 0;
       if (!isFlying && (tick2 + hash7) % OBSTACLE_CHECK_INTERVAL === 0) {
         try {
@@ -5039,7 +5974,7 @@ function processThreat(threat, tick2) {
   }
 }
 scheduleInterval("mobflee", "gameplay", () => {
-  const tick2 = system13.currentTick;
+  const tick2 = system17.currentTick;
   if (tick2 - lastCacheTick >= CACHE_TICKS) {
     lastCacheTick = tick2;
     refreshThreatCaches();
@@ -5055,7 +5990,7 @@ scheduleInterval("mobflee", "gameplay", () => {
 }, TICK_RATE);
 
 // src/shake.ts
-import { system as system14, world as world9 } from "@minecraft/server";
+import { system as system18, world as world10 } from "@minecraft/server";
 
 // src/biology/rules.ts
 var SICKNESS_EXPOSURE = 400;
@@ -5067,23 +6002,23 @@ var originalCorruptedGround = /* @__PURE__ */ new Set(["decayed:decayed_sand", "
 var corruptedGround = (id) => id.startsWith("decayed:withered_") || originalCorruptedGround.has(id);
 var crumblingBlocks = new Set(["stone", "deepslate", "tuff", "andesite", "diorite", "granite", "dirt", "gravel", "sand", "red_sand"].map((id) => "minecraft:" + id));
 var activeCycle = (cycle) => cycle === "destroyer" || cycle === "charged" || cycle === "devour";
-var distanceSquared = (a, b2) => (a.x - b2.x) ** 2 + (a.y - b2.y) ** 2 + (a.z - b2.z) ** 2;
+var distanceSquared2 = (a, b2) => (a.x - b2.x) ** 2 + (a.y - b2.y) ** 2 + (a.z - b2.z) ** 2;
 
 // src/biology/context.ts
-var nearbyStorm = (entity, radius2, devour = false) => (cache.mainStormDragons ?? []).slice(0, 16).find((storm) => storm.isValid && storm.dimension.id === entity.dimension.id && activeCycle(String(storm.getProperty("decayed:storm_cycles"))) && (!devour || storm.getProperty("decayed:storm_cycles") === "devour") && (storm.getComponent("minecraft:health")?.currentValue ?? 0) > 0 && distanceSquared(entity.location, storm.location) <= radius2 * radius2);
+var nearbyStorm = (entity, radius2, devour = false) => (cache.mainStormDragons ?? []).slice(0, 16).find((storm) => storm.isValid && storm.dimension.id === entity.dimension.id && activeCycle(String(storm.getProperty("decayed:storm_cycles"))) && (!devour || storm.getProperty("decayed:storm_cycles") === "devour") && (storm.getComponent("minecraft:health")?.currentValue ?? 0) > 0 && distanceSquared2(entity.location, storm.location) <= radius2 * radius2);
 
 // src/biology/crumbling.ts
-import { BlockPermutation, EquipmentSlot, ItemStack, world as world8 } from "@minecraft/server";
+import { BlockPermutation, EquipmentSlot, ItemStack, world as world9 } from "@minecraft/server";
 var PAYLOAD = "decayed:cave_payload";
 var DONE = "decayed:cave_landed";
 var live = /* @__PURE__ */ new Map();
-world8.afterEvents.entityLoad.subscribe(profileCallback("biology/crumbling/event:EntityLoadAfterEventSignal", ({ entity }) => {
+world9.afterEvents.entityLoad.subscribe(profileCallback("biology/crumbling/event:EntityLoadAfterEventSignal", ({ entity }) => {
   if (entity.typeId === "decayed:falling_block" && isCrumblingBlock(entity)) live.set(entity.id, entity);
 }));
 var isCrumblingBlock = (entity) => typeof (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(PAYLOAD)) === "string";
 var spawnCrumblingBlock = (block) => {
   for (const [id, e] of live) if (!e.isValid) live.delete(id);
-  if (live.size >= 32 || !world8.gameRules.mobGriefing || !crumblingBlocks.has(block.typeId) || !block.below()?.isAir) return false;
+  if (live.size >= 32 || !world9.gameRules.mobGriefing || !crumblingBlocks.has(block.typeId) || !block.below()?.isAir) return false;
   const permutation = block.permutation, type = block.typeId, states12 = permutation.getAllStates();
   let entity;
   try {
@@ -5118,7 +6053,7 @@ var landCrumblingBlock = (entity) => {
     const permutation = BlockPermutation.resolve(payload.type, payload.states), location = entity.location;
     const base = { x: Math.floor(location.x), y: Math.floor(location.y + 0.05), z: Math.floor(location.z) };
     let placed = false;
-    if (world8.gameRules.mobGriefing) for (const dy of [0, 1, -1]) {
+    if (world9.gameRules.mobGriefing) for (const dy of [0, 1, -1]) {
       const target = (countRuntimeOperation("blockQueries"), entity.dimension.getBlock({ ...base, y: base.y + dy })), support = target?.below();
       if (target?.isAir && support && !support.isAir && !support.isLiquid) {
         target.setPermutation(permutation);
@@ -5143,21 +6078,21 @@ scheduleInterval("shake", "background", () => {
   if (getSchedulerHealth().pressure >= 2) return;
   const players3 = cache.players ?? [], player = players3.length ? players3[cursor++ % players3.length] : void 0;
   if (!player?.isValid || !["Survival", "Adventure"].includes(player.getGameMode())) return;
-  if ((cooldowns.get(player.id) ?? 0) > system14.currentTick) return;
+  if ((cooldowns.get(player.id) ?? 0) > system18.currentTick) return;
   try {
     const storm = nearbyStorm(player, 120);
     if (!storm) return;
-    cooldowns.set(player.id, system14.currentTick + 200 + Math.floor(Math.random() * 360));
+    cooldowns.set(player.id, system18.currentTick + 200 + Math.floor(Math.random() * 360));
     const origin = player.getHeadLocation(), ceiling = (countRuntimeOperation("raycasts"), player.dimension.getBlockFromRay(origin, { x: 0, y: 1, z: 0 }, { maxDistance: 24, includeLiquidBlocks: true }))?.block;
     if (!ceiling || ceiling.isLiquid) return;
     player.playSound("decayed.bio.ambient.world.rumble", { volume: 1, pitch: 0.9 + Math.random() * 0.2 });
     player.runCommand("camerashake add @s 0.17 3 positional");
-    if (!world9.gameRules.mobGriefing) return;
+    if (!world10.gameRules.mobGriefing) return;
     for (let probe = 0; probe < 4 && queue.length < 32; probe++) {
       const ray = { x: origin.x + Math.floor(Math.random() * 9) - 4, y: origin.y, z: origin.z + Math.floor(Math.random() * 9) - 4 };
       const block = (countRuntimeOperation("raycasts"), player.dimension.getBlockFromRay(ray, { x: 0, y: 1, z: 0 }, { maxDistance: 16, includeLiquidBlocks: true }))?.block;
-      if (!block || !crumblingBlocks.has(block.typeId) || !block.below()?.isAir || queue.some((c) => c.dimension.id === block.dimension.id && distanceSquared(c.location, block.location) === 0)) continue;
-      queue.push({ dimension: block.dimension, location: { ...block.location }, type: block.typeId, states: JSON.stringify(block.permutation.getAllStates()), ready: system14.currentTick + 30, playerId: player.id });
+      if (!block || !crumblingBlocks.has(block.typeId) || !block.below()?.isAir || queue.some((c) => c.dimension.id === block.dimension.id && distanceSquared2(c.location, block.location) === 0)) continue;
+      queue.push({ dimension: block.dimension, location: { ...block.location }, type: block.typeId, states: JSON.stringify(block.permutation.getAllStates()), ready: system18.currentTick + 30, playerId: player.id });
       block.dimension.spawnParticle("decayed:falling_ash", { x: block.x + 0.5, y: block.y - 0.1, z: block.z + 0.5 });
     }
   } catch (error) {
@@ -5165,18 +6100,18 @@ scheduleInterval("shake", "background", () => {
   }
 }, 10);
 scheduleInterval("biology/crumbling", "background", () => {
-  if (!world9.gameRules.mobGriefing) {
+  if (!world10.gameRules.mobGriefing) {
     queue.length = 0;
     return;
   }
   if (getSchedulerHealth().pressure >= 2) return;
   for (let i2 = 0; i2 < 2 && queue.length; i2++) {
-    if (queue[0].ready > system14.currentTick) break;
+    if (queue[0].ready > system18.currentTick) break;
     const candidate = queue.shift();
-    if (system14.currentTick - candidate.ready > 200) continue;
+    if (system18.currentTick - candidate.ready > 200) continue;
     try {
-      const player = world9.getEntity(candidate.playerId);
-      if (!player?.isValid || player.dimension.id !== candidate.dimension.id || distanceSquared(player.location, candidate.location) > 32 * 32 || !nearbyStorm(player, 120)) continue;
+      const player = world10.getEntity(candidate.playerId);
+      if (!player?.isValid || player.dimension.id !== candidate.dimension.id || distanceSquared2(player.location, candidate.location) > 32 * 32 || !nearbyStorm(player, 120)) continue;
       const block = (countRuntimeOperation("blockQueries"), candidate.dimension.getBlock(candidate.location));
       if (block?.typeId === candidate.type && JSON.stringify(block.permutation.getAllStates()) === candidate.states) spawnCrumblingBlock(block);
     } catch (error) {
@@ -5184,10 +6119,10 @@ scheduleInterval("biology/crumbling", "background", () => {
     }
   }
 }, 5);
-world9.afterEvents.playerLeave.subscribe(profileCallback("shake/event:PlayerLeaveAfterEventSignal", ({ playerId }) => cooldowns.delete(playerId)));
+world10.afterEvents.playerLeave.subscribe(profileCallback("shake/event:PlayerLeaveAfterEventSignal", ({ playerId }) => cooldowns.delete(playerId)));
 
 // src/amulet.ts
-import { world as world10, EquipmentSlot as EquipmentSlot2, Player as Player5 } from "@minecraft/server";
+import { world as world11, EquipmentSlot as EquipmentSlot2, Player as Player6 } from "@minecraft/server";
 
 // src/utils/Vec3.ts
 var Vec3 = class _Vec3 {
@@ -5284,7 +6219,7 @@ var Vec3 = class _Vec3 {
 
 // src/amulet.ts
 var AMULET_ITEM = "decayed:amulet";
-world10.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfterEventSignal", ({ source, itemStack }) => {
+world11.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfterEventSignal", ({ source, itemStack }) => {
   if (source.isSneaking && itemStack && itemStack.typeId === AMULET_ITEM) {
     const inventoryComp = source.getComponent("inventory");
     const equipment = inventoryComp?.container;
@@ -5327,11 +6262,11 @@ function makeId() {
   }
   return result;
 }
-world10.beforeEvents.playerInteractWithEntity.subscribe(profileCallback("amulet/event:PlayerInteractWithEntityBeforeEventSignal", (data) => {
+world11.beforeEvents.playerInteractWithEntity.subscribe(profileCallback("amulet/event:PlayerInteractWithEntityBeforeEventSignal", (data) => {
   const { itemStack, player, target } = data;
   const family = target.getComponent("type_family");
   if (!player.isSneaking && itemStack?.typeId === "decayed:amulet") {
-    if (!family || target.typeId === "minecraft:ender_dragon" || target instanceof Player5)
+    if (!family || target.typeId === "minecraft:ender_dragon" || target instanceof Player6)
       return;
     const families = [
       "command_block",
@@ -5489,7 +6424,7 @@ function amuletGlare(itemStack, player, storm, entities) {
   function getDisplayName(entity, color) {
     if (!entity)
       return color.charAt(0).toUpperCase() + color.slice(1);
-    if (entity instanceof Player5)
+    if (entity instanceof Player6)
       return entity.name;
     return `entity.${entity.typeId.replace("minecraft:", "")}.name`;
   }
@@ -5511,7 +6446,7 @@ function amuletGlare(itemStack, player, storm, entities) {
   player.onScreenDisplay.setActionBar({ rawtext });
 }
 scheduleInterval("amulet", "gameplay", () => {
-  const players3 = (countRuntimeOperation("entityQueries"), world10.getAllPlayers());
+  const players3 = (countRuntimeOperation("entityQueries"), world11.getAllPlayers());
   players3.forEach((player) => {
     const equippable = player.getComponent("equippable");
     const itemStack = equippable?.getEquipment(EquipmentSlot2.Mainhand);
@@ -5528,7 +6463,7 @@ scheduleInterval("amulet", "gameplay", () => {
 }, 1);
 
 // src/SpawningStructures.ts
-import { BlockPermutation as BlockPermutation2, world as world11 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation2, world as world12 } from "@minecraft/server";
 var airPermutationCache;
 var airPermutation = () => airPermutationCache ?? (airPermutationCache = BlockPermutation2.resolve("minecraft:air"));
 var SKULL_ID = "minecraft:wither_skeleton_skull";
@@ -5644,7 +6579,7 @@ function getCandidateCoresFromPlacedBlock(block) {
   }
   return cores;
 }
-world11.afterEvents.playerPlaceBlock.subscribe(profileCallback("SpawningStructures/event:PlayerPlaceBlockAfterEventSignal", (event) => {
+world12.afterEvents.playerPlaceBlock.subscribe(profileCallback("SpawningStructures/event:PlayerPlaceBlockAfterEventSignal", (event) => {
   const { block, player } = event;
   try {
     if (!block) return;
@@ -5662,8 +6597,8 @@ world11.afterEvents.playerPlaceBlock.subscribe(profileCallback("SpawningStructur
 }));
 
 // src/customComponents/Items.ts
-import { world as world12, BlockTypes } from "@minecraft/server";
-world12.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/Items/event:ItemStartUseOnAfterEventSignal", (event) => {
+import { world as world13, BlockTypes } from "@minecraft/server";
+world13.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/Items/event:ItemStartUseOnAfterEventSignal", (event) => {
   const item = event.itemStack;
   const block = event.block;
   const dimension = event.source.dimension;
@@ -5695,7 +6630,7 @@ world12.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/I
     item.amount -= 1;
   }
 }));
-world12.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
+world13.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
   const { itemStack: item, source } = event;
   if (item.typeId == "decayed:tp_storm") {
     for (const storm of cache.dragons) if ((isStormBodyDragon(storm) || isCatalystState(storm)) && storm.dimension.id === source.dimension.id) {
@@ -5705,7 +6640,7 @@ world12.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/ev
     }
   }
 }));
-world12.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
+world13.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
   const { itemStack: item, source } = event;
   if (item.typeId == "decayed:resolve_lag") {
     source.runCommand("kill @e[type=item]");
@@ -5713,16 +6648,16 @@ world12.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/ev
     source.runCommand("kill @e[type=decayed:cluster]");
     source.runCommand("kill @e[family=projectile]");
     source.runCommand("kill @e[type=falling_block]");
-    world12.sendMessage({ rawtext: [{ text: "\xA7a<!>\xA7r The lag has been fixed!" }] });
+    world13.sendMessage({ rawtext: [{ text: "\xA7a<!>\xA7r The lag has been fixed!" }] });
   }
 }));
-world12.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
+world13.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
   const { itemStack: item, source } = event;
   if (item.typeId == "decayed:place_storm_beacon") {
     source.runCommand("summon decayed:powered_beacon");
   }
 }));
-var { afterEvents } = world12;
+var { afterEvents } = world13;
 afterEvents.itemCompleteUse.subscribe(profileCallback("customComponents/Items/event:ItemCompleteUseAfterEventSignal", (event) => {
   const { itemStack: item, source } = event;
   if (item.typeId == "decayed:raw_storm_flesh") {
@@ -5783,7 +6718,7 @@ afterEvents.itemCompleteUse.subscribe(profileCallback("customComponents/Items/ev
     });
   }
 }));
-world12.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
+world13.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/event:ItemUseAfterEventSignal", (event) => {
   const { source: player, itemStack } = event;
   if (itemStack?.typeId !== "decayed:command_block")
     return;
@@ -5807,7 +6742,7 @@ world12.afterEvents.itemUse.subscribe(profileCallback("customComponents/Items/ev
     player.runCommand("camera @a[r=15] fade time 0 0.5 1 color 255 255 255");
   });
 }));
-world12.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/Items/event:ItemStartUseOnAfterEventSignal", (eventData) => {
+world13.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/Items/event:ItemStartUseOnAfterEventSignal", (eventData) => {
   const player = eventData.source;
   const block = eventData.block;
   const item = eventData.itemStack;
@@ -5822,7 +6757,7 @@ world12.afterEvents.itemStartUseOn.subscribe(profileCallback("customComponents/I
     block.setType("decayed:super_tnt");
   }
 }));
-world12.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/Items/event:PlayerSpawnAfterEventSignal", ({ initialSpawn }) => {
+world13.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/Items/event:PlayerSpawnAfterEventSignal", ({ initialSpawn }) => {
   if (!initialSpawn)
     return;
   scheduleTimeout("customComponents/Items", "gameplay", () => {
@@ -5831,7 +6766,7 @@ world12.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/Item
 }));
 
 // src/customComponents/customwalls.ts
-import { world as world13 } from "@minecraft/server";
+import { world as world14 } from "@minecraft/server";
 var WALL_TAG = "block:wall";
 var STATES = {
   connectionNorth: "minecraft:connection_north",
@@ -6039,7 +6974,7 @@ function updateRelevantWalls(block) {
     }
   }
 }
-world13.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents/customwalls/event:PlayerPlaceBlockAfterEventSignal", (ev) => {
+world14.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents/customwalls/event:PlayerPlaceBlockAfterEventSignal", (ev) => {
   scheduleNextTick("customComponents/customwalls", "gameplay", () => {
     try {
       updateRelevantWalls(ev.block);
@@ -6048,7 +6983,7 @@ world13.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents
     }
   });
 }));
-world13.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents/customwalls/event:PlayerBreakBlockAfterEventSignal", (ev) => {
+world14.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents/customwalls/event:PlayerBreakBlockAfterEventSignal", (ev) => {
   scheduleNextTick("customComponents/customwalls", "gameplay", () => {
     try {
       const { dimension, block } = ev;
@@ -6081,7 +7016,7 @@ world13.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents
 }));
 
 // src/customComponents/commandBlock.ts
-import { system as system18, world as world14 } from "@minecraft/server";
+import { system as system22, world as world15 } from "@minecraft/server";
 var BLOCK_ID = "decayed:command_block";
 var VISUAL_ID = "decayed:command_block_visuals";
 var CMD_INDEX = /* @__PURE__ */ new Map();
@@ -6150,18 +7085,18 @@ function stormAllowsScan() {
   }
   return false;
 }
-world14.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents/commandBlock/event:PlayerPlaceBlockAfterEventSignal", ({ block, dimension }) => {
+world15.afterEvents.playerPlaceBlock.subscribe(profileCallback("customComponents/commandBlock/event:PlayerPlaceBlockAfterEventSignal", ({ block, dimension }) => {
   if (block.typeId !== BLOCK_ID) return;
   ensureCommandBlockVisual(dimension, block.location);
 }));
-system18.afterEvents.scriptEventReceive.subscribe(profileCallback("customComponents/commandBlock/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
+system22.afterEvents.scriptEventReceive.subscribe(profileCallback("customComponents/commandBlock/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
   if (event.id !== "decayed:play_dead_command_block") return;
   const source = event.sourceEntity;
   if (!source?.isValid) return;
   const location = { x: Math.floor(source.location.x), y: Math.floor(source.location.y) + 8, z: Math.floor(source.location.z) };
   scheduleNextTick("customComponents/commandBlock", "gameplay", () => ensureCommandBlockVisual(source.dimension, location));
 }));
-world14.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents/commandBlock/event:PlayerBreakBlockAfterEventSignal", (ev) => {
+world15.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents/commandBlock/event:PlayerBreakBlockAfterEventSignal", (ev) => {
   const { block, dimension, brokenBlockPermutation } = ev;
   if (brokenBlockPermutation.type.id !== BLOCK_ID) return;
   const loc = block.location;
@@ -6179,7 +7114,7 @@ world14.afterEvents.playerBreakBlock.subscribe(profileCallback("customComponents
     reportCaughtError("customComponents/commandBlock", "const visuals = dimension.getEntities({ type: VISUAL_ID, location: { x: loc.x + 0.5, y: loc.y, z: loc.z + 0.5 }, maxDistance: 0.6 }); for (c at source line 107", error);
   }
 }));
-world14.afterEvents.explosion.subscribe(profileCallback("customComponents/commandBlock/event:ExplosionAfterEventSignal", (ev) => {
+world15.afterEvents.explosion.subscribe(profileCallback("customComponents/commandBlock/event:ExplosionAfterEventSignal", (ev) => {
   try {
     const impacted = ev.getImpactedBlocks();
     if (!impacted || !impacted.length) return;
@@ -6259,7 +7194,7 @@ scheduleInterval("customComponents/commandBlock", "gameplay", () => {
 }, 20);
 
 // src/customComponents/blockComponents.ts
-import { system as system20 } from "@minecraft/server";
+import { system as system24 } from "@minecraft/server";
 
 // src/jukebox/jukeboxManager.ts
 import { EquipmentSlot as EquipmentSlot3, EntityEquippableComponent, GameMode as GameMode3, ItemStack as ItemStack3, BlockInventoryComponent } from "@minecraft/server";
@@ -7076,14 +8011,14 @@ var blockComponents = [
     }
   }
 ];
-system20.beforeEvents.startup.subscribe(profileCallback("customComponents/blockComponents/event:StartupBeforeEventSignal", (data) => {
+system24.beforeEvents.startup.subscribe(profileCallback("customComponents/blockComponents/event:StartupBeforeEventSignal", (data) => {
   for (const comp of blockComponents) {
     data.blockComponentRegistry.registerCustomComponent(comp.id, profileBlockComponent("customComponents/blockComponents/" + comp.id, comp.data));
   }
 }));
 
 // src/customComponents/bounciness.ts
-import { system as system21, world as world15 } from "@minecraft/server";
+import { system as system25, world as world16 } from "@minecraft/server";
 var NO_FALL_TAG = "nakerdev:bounciness.noFallDamage";
 var BOUNCY_TAG = "nakerdev:bouncy";
 var PROP = "nakerdev:bounciness_multiplier";
@@ -7114,16 +8049,16 @@ var bouncinessComponent = {
     }
   }
 };
-system21.beforeEvents.startup.subscribe(profileCallback("customComponents/bounciness/event:StartupBeforeEventSignal", (ev) => {
+system25.beforeEvents.startup.subscribe(profileCallback("customComponents/bounciness/event:StartupBeforeEventSignal", (ev) => {
   ev.blockComponentRegistry.registerCustomComponent("nakerdev:bounciness", profileBlockComponent("customComponents/bounciness/block:nakerdev:bounciness", bouncinessComponent));
 }));
 var playerCursor2 = 0;
 var protectedTag = "decayed:bounce_no_fall_damage";
-world15.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/bounciness/event:PlayerSpawnAfterEventSignal", ({ player }) => {
+world16.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/bounciness/event:PlayerSpawnAfterEventSignal", ({ player }) => {
   player.removeTag(protectedTag);
 }));
 scheduleInterval("customComponents/bounciness", "gameplay", () => {
-  const players3 = (countRuntimeOperation("entityQueries"), world15.getPlayers());
+  const players3 = (countRuntimeOperation("entityQueries"), world16.getPlayers());
   for (let i2 = 0; i2 < Math.min(2, players3.length); i2++) {
     const player = players3[playerCursor2++ % players3.length];
     if (!player.isValid) continue;
@@ -7143,567 +8078,8 @@ scheduleInterval("customComponents/bounciness", "gameplay", () => {
 }, 1);
 
 // src/customComponents/guidebook.ts
-import { ItemStack as ItemStack4, Player as Player7, world as world16 } from "@minecraft/server";
+import { ItemStack as ItemStack4, Player as Player7, world as world17 } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
-
-// src/procedural/ProceduralManager.ts
-import { Player as Player6, WeatherType, system as system23 } from "@minecraft/server";
-
-// src/ticking/TickBus.ts
-import { system as system22 } from "@minecraft/server";
-var stormHandlers = /* @__PURE__ */ new Set();
-var debugEventsStarted = false;
-var logRefreshTick = -1;
-var logEnabled = false;
-var logLevel = "warn";
-var levels2 = { debug: 0, info: 1, warn: 2, error: 3 };
-var refreshLogging = () => {
-  if (system22.currentTick < logRefreshTick) return;
-  logRefreshTick = system22.currentTick + 40;
-  logEnabled = Config.get("runtime.debug.enabled", false) === true;
-  const raw = String(Config.get("runtime.debug.level", "warn") ?? "warn").toLowerCase();
-  logLevel = raw in levels2 ? raw : "warn";
-  setDiagnosticLevel(logEnabled ? logLevel : "warn");
-};
-var runtimeLog = (scope2, level, message, data) => {
-  refreshLogging();
-  if (!logEnabled && level !== "error") return;
-  if (levels2[level] < levels2[logLevel]) return;
-  logDiagnostic(scope2, level, message, data);
-};
-var registerTickTask = (options) => registerScheduledTask({
-  ...options,
-  scope: options.scope ?? "TickBus",
-  lane: options.lane ?? "gameplay",
-  priority: options.priority ?? 50
-});
-var onStormTrigger = (handler) => {
-  stormHandlers.add(handler);
-  return () => stormHandlers.delete(handler);
-};
-var emitStormTrigger = (event) => {
-  const payload = { ...event, tick: system22.currentTick };
-  for (const handler of [...stormHandlers]) {
-    try {
-      handler(payload);
-    } catch (error) {
-      reportCaughtError("TickBus", "storm trigger handler", error, { level: "error", details: { kind: event.kind } });
-    }
-  }
-};
-var startDebugEvents = () => {
-  if (debugEventsStarted) return;
-  debugEventsStarted = true;
-  system22.afterEvents.scriptEventReceive.subscribe(profileCallback("TickBus/runtime_debug", (event) => {
-    if (event.id !== "decayed:runtime_debug" && event.id !== "decayed:runtime_profile") return;
-    const source = event.sourceEntity;
-    if (event.id === "decayed:runtime_debug" && !source?.sendMessage) return;
-    const reply4 = (message) => {
-      if (source?.sendMessage) source.sendMessage(message);
-      else console.info(`[DecayedReality:RuntimeProfileCommand] ${message}`);
-    };
-    try {
-      if (event.id === "decayed:runtime_profile") {
-        const [action, ...words] = event.message.trim().split(/\s+/);
-        if (action === "start") {
-          startRuntimeProfile(words.join(" ") || "capture");
-          reply4("\xA7bRuntime capture starts next tick. Native profiler still required for full CPU coverage.");
-          return;
-        }
-        if (!["stop", "read", "export"].includes(action)) {
-          reply4("\xA77runtime_profile: start [label], stop, read [scope prefix], export");
-          return;
-        }
-        const report = action === "read" ? getRuntimeProfileReport() : stopRuntimeProfile(), total = report.coveredSynchronous;
-        reply4(`\xA7bCovered synchronous ticks=${total.samples} retained=${total.retainedSamples} p50=${total.p50Ms.toFixed(2)} p95=${total.p95Ms.toFixed(2)} p99=${total.p99Ms.toFixed(2)} max=${total.maxMs.toFixed(2)} ms | ${report.clock}`);
-        reply4(`\xA77Capture=${report.label} active=${report.enabled} scopes=${report.systems.length} dropped=${report.droppedScopes} componentGaps=${report.unwrappedComponentCallbacks} | drift p95=${report.tickDrift.p95Ms.toFixed(2)}ms. Async continuations excluded.`);
-        const prefix = action === "read" ? words.join(" ") : "", selected = report.systems.filter((item) => item.scope.startsWith(prefix));
-        if (prefix && !selected.length) reply4(`\xA77No captured scopes match ${prefix}.`);
-        for (const item of selected.sort((a, b2) => b2.perTick.p95Ms - a.perTick.p95Ms).slice(0, prefix ? 12 : 6)) {
-          reply4(`\xA77${item.scope} calls=${item.execution.samples} tick p95=${item.perTick.p95Ms.toFixed(2)}ms self total=${item.self.totalMs.toFixed(2)}ms errors=${item.errors} async=${item.asyncCallbacks}`);
-          if (prefix) reply4(`\xA77attempts=${JSON.stringify(item.counters)} latest=${JSON.stringify(item.gauges)}`);
-        }
-        if (action === "export") {
-          const { systems, ...header } = report;
-          console.info(`[DecayedReality:RuntimeProfile] ${JSON.stringify(header)}`);
-          for (const item of systems) console.info(`[DecayedReality:RuntimeProfileSystem] ${JSON.stringify(item)}`);
-        }
-        return;
-      }
-      const diagnostics = getSchedulerDiagnostics(), health5 = getSchedulerHealth();
-      reply4(`\xA7bRuntime tasks: ${diagnostics.length} | pressure=${health5.pressure} | tick=${health5.lastTickDurationMs.toFixed(2)}ms | deferred=${health5.deferredLastTick} | quarantined=${health5.quarantinedTasks}`);
-      reply4(`\xA77Budgets: critical=${health5.laneDurationMs.critical.toFixed(2)} gameplay=${health5.laneDurationMs.gameplay.toFixed(2)} cluster=${health5.laneDurationMs.cluster.toFixed(2)} small=${health5.laneDurationMs.clusterSmall.toFixed(2)} visual=${health5.laneDurationMs.visual.toFixed(2)} background=${health5.laneDurationMs.background.toFixed(2)} ms | clusterWatchdog=${CLUSTER_WATCHDOG_LIMITS_ENABLED ? "ON" : "OFF"}`);
-      const noteworthy = diagnostics.filter((task) => task.errors > 0 || task.suspended || task.running).sort((a, b2) => Number(b2.suspended) - Number(a.suspended) || b2.errors - a.errors).slice(0, 10);
-      for (const task of noteworthy) reply4(`\xA77${task.id} \xA7f${task.lane}${task.suspended ? " \xA7cQUARANTINED" : ""} runs=${task.runs} errors=${task.errors} avg=${task.averageDurationMs.toFixed(2)}ms async=${task.lastAsyncDurationTicks}t`);
-      if (diagnostics.length > noteworthy.length) reply4(`\xA78Showing ${noteworthy.length} noteworthy tasks. Full details remain in scheduler diagnostics.`);
-    } catch (error) {
-      reportCaughtError("TickBus", "send runtime debug report", error, { level: "error", cooldownTicks: 40 });
-    }
-  }));
-};
-var startTickBus = () => {
-  startDebugEvents();
-  startScheduler();
-};
-
-// src/procedural/ProceduralManager.ts
-var O_PP = "ws_pp";
-var O_PR = "ws_pr";
-var LEVEL_DP = "decayed:procedural_level";
-var MASS_DP = "decayed:mass";
-var MAX_SCORE = 2147483647;
-var MAX_SCALE = 1073741823;
-var levelHandlers = /* @__PURE__ */ new Set();
-var consequenceStates = /* @__PURE__ */ new Map();
-var kindMap = { weather: "procedural_weather", destruction: "procedural_destruction", difficulty: "procedural_difficulty" };
-var configCache;
-var configRefreshTick = -1;
-var unregisterTick;
-var eventsStarted = false;
-var clamp4 = (value2, min, max) => Math.max(min, Math.min(max, value2));
-var numberConfig = (key4, fallback2, min, max) => {
-  const raw = Number(Config.get(key4, fallback2));
-  return Number.isFinite(raw) ? clamp4(raw, min, max) : fallback2;
-};
-var boolConfig = (key4, fallback2) => Config.get(key4, fallback2) !== false;
-var valid6 = (entity) => {
-  try {
-    return !!entity?.isValid;
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", "return !!entity?.isValid at source line 47", error);
-    return false;
-  }
-};
-var hasTag5 = (entity, tag) => {
-  try {
-    return entity.hasTag(tag);
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", "return entity.hasTag(tag) at source line 48", error);
-    return false;
-  }
-};
-var distanceSquared2 = (a, b2) => {
-  const x = a.x - b2.x, y = a.y - b2.y, z = a.z - b2.z;
-  return x * x + y * y + z * z;
-};
-var safeNumber = (value2, fallback2 = 0) => typeof value2 === "number" && Number.isFinite(value2) ? value2 : fallback2;
-var safeProperty = (entity, key4, fallback2 = 0) => {
-  try {
-    return safeNumber(entity.getProperty(key4), fallback2);
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", "return safeNumber(entity.getProperty(key),fallback) at source line 51", error);
-    return fallback2;
-  }
-};
-var setProperty = (entity, key4, value2) => {
-  try {
-    setDeclaredProperty(entity, key4, value2);
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", "entity.setProperty(key,value as never) at source line 52", error);
-  }
-};
-var setDynamic2 = (entity, key4, value2) => {
-  try {
-    countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty(key4, value2);
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", "entity.setDynamicProperty(key,value) at source line 53", error);
-  }
-};
-var getProceduralConfig = () => {
-  if (configCache && system23.currentTick < configRefreshTick) return configCache;
-  configRefreshTick = system23.currentTick + 40;
-  configCache = {
-    enabled: boolConfig("procedural.enabled", true),
-    tickInterval: Math.floor(numberConfig("procedural.tick_interval", 20, 1, 200)),
-    tierBase: numberConfig("procedural.tier_base", 64, 1, 1e6),
-    weather: {
-      enabled: boolConfig("procedural.weather.enabled", true),
-      threshold: numberConfig("procedural.weather.threshold", 80, 0, 1e9),
-      radius: numberConfig("procedural.weather.radius", 320, 16, 2048),
-      duration: Math.floor(numberConfig("procedural.weather.duration", 24e3, 200, 1e6)),
-      refresh: Math.floor(numberConfig("procedural.weather.refresh", 6e3, 100, 2e5))
-    },
-    destruction: {
-      enabled: boolConfig("procedural.destruction.enabled", true),
-      threshold: numberConfig("procedural.destruction.threshold", 160, 0, 1e9),
-      baseScale: numberConfig("procedural.destruction.base_scale", 1, 0.25, 4),
-      scalePerDoubling: numberConfig("procedural.destruction.scale_per_doubling", 0.2, 0, 2),
-      maxScale: numberConfig("procedural.destruction.max_scale", 2.5, 0.25, 8)
-    },
-    difficulty: {
-      enabled: boolConfig("procedural.difficulty.enabled", true),
-      threshold: numberConfig("procedural.difficulty.threshold", 120, 0, 1e9),
-      radius: numberConfig("procedural.difficulty.radius", 128, 16, 512),
-      refresh: Math.floor(numberConfig("procedural.difficulty.refresh", 100, 20, 1200)),
-      effectTicks: Math.floor(numberConfig("procedural.difficulty.effect_ticks", 140, 20, 2400)),
-      maxEntities: Math.floor(numberConfig("procedural.difficulty.max_entities", 24, 1, 96)),
-      maxAmplifier: Math.floor(numberConfig("procedural.difficulty.max_amplifier", 3, 0, 8))
-    },
-    environment: {
-      enabled: boolConfig("procedural.environment.enabled", true),
-      threshold: numberConfig("procedural.environment.threshold", 40, 0, 1e9),
-      radius: numberConfig("procedural.environment.radius", 192, 16, 768),
-      refresh: Math.floor(numberConfig("procedural.environment.refresh", 100, 20, 1200)),
-      rumbleChance: numberConfig("procedural.environment.rumble_chance", 0.18, 0, 1)
-    }
-  };
-  return configCache;
-};
-var invalidateProceduralConfig = () => {
-  configCache = void 0;
-  configRefreshTick = -1;
-};
-var readLevel = (storm) => {
-  try {
-    const value2 = (countRuntimeOperation("dynamicReads"), storm.getDynamicProperty(LEVEL_DP));
-    if (typeof value2 === "number" && Number.isFinite(value2) && value2 >= 0) return Math.floor(value2);
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", 'const value=storm.getDynamicProperty(LEVEL_DP); if(typeof value==="number"&&Number.isFinite(value)&&value>=0)return Math.floor(value); at source line 102', error);
-  }
-  return Math.max(0, sbGet(storm, O_PP));
-};
-var writeLevel = (storm, level) => {
-  const safe = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.floor(level)));
-  setDynamic2(storm, LEVEL_DP, safe);
-  setDynamic2(storm, MASS_DP, safe);
-  sbSet(storm, O_PP, Math.min(MAX_SCORE, safe));
-};
-var hash3 = (text) => {
-  let value2 = 2166136261;
-  for (let i2 = 0; i2 < text.length; i2++) {
-    value2 ^= text.charCodeAt(i2);
-    value2 = Math.imul(value2, 16777619);
-  }
-  return value2 | 0;
-};
-var nextRandom = (storm) => {
-  let state2 = sbGet(storm, O_PR) | 0;
-  if (!state2) {
-    state2 = hash3(storm.id) ^ system23.currentTick ^ readLevel(storm) + 1 | 0;
-    if (!state2) state2 = 123456789;
-  }
-  state2 ^= state2 << 13;
-  state2 ^= state2 >>> 17;
-  state2 ^= state2 << 5;
-  state2 |= 0;
-  sbSet(storm, O_PR, state2);
-  return (state2 >>> 0) / 4294967296;
-};
-var addScale = (storm, points) => {
-  let x = Math.max(0, Math.floor(safeProperty(storm, "decayed:proc_scale_x"))), y = Math.max(0, Math.floor(safeProperty(storm, "decayed:proc_scale_y"))), z = Math.max(0, Math.floor(safeProperty(storm, "decayed:proc_scale_z")));
-  const applyAxis = (axis) => {
-    if (axis === 0) x = Math.min(MAX_SCALE, x + 1);
-    else if (axis === 1) y = Math.min(MAX_SCALE, y + 1);
-    else z = Math.min(MAX_SCALE, z + 1);
-  };
-  if (points <= 128) {
-    for (let i2 = 0; i2 < points; i2++) {
-      const roll = nextRandom(storm);
-      if (roll < 0.55) applyAxis(Math.floor(nextRandom(storm) * 3));
-      else if (roll < 0.9) {
-        const a = Math.floor(nextRandom(storm) * 3);
-        let b2 = Math.floor(nextRandom(storm) * 3);
-        if (a === b2) b2 = (b2 + 1) % 3;
-        applyAxis(a);
-        applyAxis(b2);
-      } else {
-        applyAxis(0);
-        applyAxis(1);
-        applyAxis(2);
-      }
-    }
-  } else {
-    const total = Math.max(points, Math.round(points * 1.55));
-    const weights2 = [0.85 + nextRandom(storm) * 0.3, 0.85 + nextRandom(storm) * 0.3, 0.85 + nextRandom(storm) * 0.3];
-    const sum = weights2[0] + weights2[1] + weights2[2];
-    const adds = [Math.floor(total * weights2[0] / sum), Math.floor(total * weights2[1] / sum), 0];
-    adds[2] = total - adds[0] - adds[1];
-    x = Math.min(MAX_SCALE, x + adds[0]);
-    y = Math.min(MAX_SCALE, y + adds[1]);
-    z = Math.min(MAX_SCALE, z + adds[2]);
-  }
-  setProperty(storm, "decayed:proc_scale_x", x);
-  setProperty(storm, "decayed:proc_scale_y", y);
-  setProperty(storm, "decayed:proc_scale_z", z);
-};
-var tierFor = (level, base) => level <= 0 ? 0 : Math.max(0, Math.floor(Math.log2(1 + level / base)));
-var pressureFor = (level, base) => level <= 0 ? 0 : Math.log2(1 + level / base);
-var runtimeActive = (storm) => {
-  if (!isActiveMainStorm(storm)) return false;
-  try {
-    return storm.getProperty("decayed:proc_active") === true;
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", "read decayed:proc_active", error);
-    return false;
-  }
-};
-var getProceduralState = (storm) => {
-  const cfg2 = getProceduralConfig(), level = readLevel(storm);
-  return { level, tier: tierFor(level, cfg2.tierBase), pressure: pressureFor(level, cfg2.tierBase), scaleX: safeProperty(storm, "decayed:proc_scale_x"), scaleY: safeProperty(storm, "decayed:proc_scale_y"), scaleZ: safeProperty(storm, "decayed:proc_scale_z"), active: runtimeActive(storm) };
-};
-var emitLevel = (storm, previousLevel, previousTier) => {
-  const state2 = getProceduralState(storm);
-  if (state2.level === previousLevel && state2.tier === previousTier) return;
-  const event = { storm, previousLevel, level: state2.level, previousTier, tier: state2.tier };
-  if (state2.tier !== previousTier) runtimeLog("Procedural", "info", "tier changed", { storm: storm.id, from: previousTier, to: state2.tier, level: state2.level });
-  for (const handler of [...levelHandlers]) try {
-    handler(event);
-  } catch (error) {
-    runtimeLog("Procedural", "error", "level handler failed", { error: String(error) });
-  }
-};
-var addProceduralGrowth = (storm, points = 1, bypassTag = false) => {
-  if (!valid6(storm)) return 0;
-  const amount = Math.max(0, Math.floor(points));
-  if (!amount) return readLevel(storm);
-  if (!bypassTag && !hasTag5(storm, "infinite_growth")) return readLevel(storm);
-  const before = getProceduralState(storm);
-  const next = Math.min(Number.MAX_SAFE_INTEGER, before.level + amount);
-  addScale(storm, amount);
-  writeLevel(storm, next);
-  emitLevel(storm, before.level, before.tier);
-  return next;
-};
-var resetProceduralGrowth = (storm) => {
-  if (!valid6(storm)) return;
-  const before = getProceduralState(storm);
-  setProperty(storm, "decayed:proc_scale_x", 0);
-  setProperty(storm, "decayed:proc_scale_y", 0);
-  setProperty(storm, "decayed:proc_scale_z", 0);
-  setProperty(storm, "decayed:proc_active", false);
-  setDynamic2(storm, LEVEL_DP, 0);
-  setDynamic2(storm, MASS_DP, 0);
-  setDynamic2(storm, "decayed:procedural_destruction", void 0);
-  setDynamic2(storm, "decayed:procedural_destruction_scale", void 0);
-  setDynamic2(storm, "decayed:procedural_pressure", void 0);
-  setDynamic2(storm, "decayed:procedural_tier", void 0);
-  sbSet(storm, O_PP, 0);
-  sbSet(storm, O_PR, 0);
-  consequenceStates.delete(storm.id);
-  emitStormTrigger({ storm, kind: "procedural_reset", level: 0, intensity: 0, active: false });
-  emitLevel(storm, before.level, before.tier);
-};
-var setProceduralGrowth = (storm, total, bypassTag = false) => {
-  const value2 = Math.max(0, Math.floor(total));
-  resetProceduralGrowth(storm);
-  return value2 ? addProceduralGrowth(storm, value2, bypassTag) : 0;
-};
-var playersNear = (storm, radius2) => {
-  const r2 = radius2 * radius2, out = [];
-  for (const player of cache.players ?? []) {
-    if (!player?.isValid || player.dimension.id !== storm.dimension.id) continue;
-    if (distanceSquared2(player.location, storm.location) <= r2) out.push(player);
-  }
-  return out;
-};
-var consequenceState = (id) => {
-  let state2 = consequenceStates.get(id);
-  if (!state2) {
-    state2 = { weather: false, destruction: false, difficulty: false, nextWeather: 0, nextDifficulty: 0, nextEnvironment: 0 };
-    consequenceStates.set(id, state2);
-  }
-  return state2;
-};
-var transition = (storm, state2, key4, active5, level, intensity) => {
-  if (state2[key4] === active5) return;
-  state2[key4] = active5;
-  const kind = key4;
-  emitStormTrigger({ storm, kind: kindMap[kind], level, intensity, active: active5 });
-  runtimeLog("Procedural", "info", "consequence changed", { storm: storm.id, consequence: key4, active: active5, level, intensity });
-};
-var deactivateConsequences = (storm, state2, level) => {
-  transition(storm, state2, "weather", false, level, 0);
-  transition(storm, state2, "destruction", false, level, 0);
-  transition(storm, state2, "difficulty", false, level, 0);
-  setDynamic2(storm, "decayed:procedural_destruction", void 0);
-  setDynamic2(storm, "decayed:procedural_destruction_scale", void 0);
-};
-var applyWeather = (storm, level, pressure, cfg2, state2, tick2) => {
-  const active5 = cfg2.enabled && cfg2.weather.enabled && level >= cfg2.weather.threshold;
-  transition(storm, state2, "weather", active5, level, pressure);
-  if (!active5 || tick2 < state2.nextWeather) return;
-  if (!playersNear(storm, cfg2.weather.radius).length) return;
-  state2.nextWeather = tick2 + cfg2.weather.refresh;
-  try {
-    storm.dimension.setWeather(WeatherType.Thunder, cfg2.weather.duration);
-  } catch (error) {
-    runtimeLog("Procedural", "warn", "weather application failed", { storm: storm.id, error: String(error) });
-  }
-};
-var applyDestruction = (storm, level, pressure, cfg2, state2) => {
-  const active5 = cfg2.enabled && cfg2.destruction.enabled && level >= cfg2.destruction.threshold;
-  const localPressure = active5 ? Math.log2(1 + Math.max(0, level - cfg2.destruction.threshold) / Math.max(1, cfg2.destruction.threshold)) : 0;
-  const scale = active5 ? clamp4(cfg2.destruction.baseScale + localPressure * cfg2.destruction.scalePerDoubling, cfg2.destruction.baseScale, cfg2.destruction.maxScale) : 1;
-  transition(storm, state2, "destruction", active5, level, scale);
-  setDynamic2(storm, "decayed:procedural_destruction", active5 || void 0);
-  setDynamic2(storm, "decayed:procedural_destruction_scale", active5 ? scale : void 0);
-};
-var applyDifficulty = (storm, level, pressure, cfg2, state2, tick2) => {
-  const active5 = cfg2.enabled && cfg2.difficulty.enabled && level >= cfg2.difficulty.threshold;
-  const localPressure = active5 ? Math.log2(1 + level / Math.max(1, cfg2.difficulty.threshold)) : 0;
-  transition(storm, state2, "difficulty", active5, level, localPressure);
-  if (!active5 || tick2 < state2.nextDifficulty) return;
-  state2.nextDifficulty = tick2 + cfg2.difficulty.refresh;
-  const amplifier = clamp4(Math.floor(localPressure), 0, cfg2.difficulty.maxAmplifier);
-  let mobs = [];
-  try {
-    mobs = (countRuntimeOperation("entityQueries"), storm.dimension.getEntities({ families: ["monster"], excludeFamilies: ["wither_storm", "main_wither_storm"], location: storm.location, maxDistance: cfg2.difficulty.radius, closest: cfg2.difficulty.maxEntities }));
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", 'mobs=storm.dimension.getEntities({families:["monster"],excludeFamilies:["wither_storm","main_wither_storm"],location:storm.location,maxDista at source line 251', error);
-    return;
-  }
-  for (const mob of mobs) {
-    if (!valid6(mob)) continue;
-    try {
-      mob.addEffect("strength", cfg2.difficulty.effectTicks, { amplifier, showParticles: false });
-    } catch (error) {
-      reportCaughtError("procedural/ProceduralManager", 'mob.addEffect("strength",cfg.difficulty.effectTicks,{amplifier,showParticles:false}) at source line 254', error);
-    }
-    if (amplifier > 0) try {
-      mob.addEffect("resistance", cfg2.difficulty.effectTicks, { amplifier: Math.min(2, amplifier - 1), showParticles: false });
-    } catch (error) {
-      reportCaughtError("procedural/ProceduralManager", 'mob.addEffect("resistance",cfg.difficulty.effectTicks,{amplifier:Math.min(2,amplifier-1),showParticles:false}) at source line 255', error);
-    }
-  }
-};
-var applyEnvironment = (storm, level, pressure, cfg2, state2, tick2) => {
-  if (!cfg2.enabled || !cfg2.environment.enabled || level < cfg2.environment.threshold || tick2 < state2.nextEnvironment) return;
-  state2.nextEnvironment = tick2 + cfg2.environment.refresh;
-  const chance = clamp4(cfg2.environment.rumbleChance * (1 + pressure * 0.15), 0, 0.8);
-  for (const player of playersNear(storm, cfg2.environment.radius)) {
-    if (Math.random() > chance) continue;
-    try {
-      player.playSound("ambient.world.rumble", { volume: clamp4(0.08 + pressure * 0.025, 0.08, 0.35), pitch: clamp4(0.75 - pressure * 0.025, 0.45, 0.75) });
-    } catch (error) {
-      reportCaughtError("procedural/ProceduralManager", 'player.playSound("ambient.world.rumble",{volume:clamp(0.08+pressure*0.025,0.08,0.35),pitch:clamp(0.75-pressure*0.025,0.45,0.75)}) at source line 265', error);
-    }
-  }
-};
-var tickProceduralStorm = (storm, tick2 = system23.currentTick) => {
-  if (!valid6(storm)) return;
-  const cfg2 = getProceduralConfig(), level = readLevel(storm), tier = tierFor(level, cfg2.tierBase), pressure = pressureFor(level, cfg2.tierBase), state2 = consequenceState(storm.id);
-  setDynamic2(storm, "decayed:procedural_tier", tier);
-  setDynamic2(storm, "decayed:procedural_pressure", pressure);
-  if (!runtimeActive(storm)) {
-    deactivateConsequences(storm, state2, level);
-    return;
-  }
-  applyWeather(storm, level, pressure, cfg2, state2, tick2);
-  applyDestruction(storm, level, pressure, cfg2, state2);
-  applyDifficulty(storm, level, pressure, cfg2, state2, tick2);
-  applyEnvironment(storm, level, pressure, cfg2, state2, tick2);
-};
-var parseCommand = (message) => {
-  const parts2 = String(message ?? "").trim().split(/\s+/).filter(Boolean), mode = String(parts2[0] ?? "add").toLowerCase();
-  const number4 = Number.parseInt(parts2[1] ?? "1", 10), amount = Number.isFinite(number4) ? number4 : 1;
-  if (mode === "start") return { mode: "start", amount: 1 };
-  if (mode === "reset" || mode === "off" || mode === "stop") return { mode: "reset", amount: 0 };
-  if (mode === "set") return { mode: "set", amount: Math.max(0, amount) };
-  if (mode === "status") return { mode: "status", amount: 0 };
-  if (mode === "add") return { mode: "add", amount: Math.max(1, amount) };
-  const direct = Number.parseInt(mode, 10);
-  return { mode: "add", amount: Number.isFinite(direct) ? Math.max(1, direct) : 1 };
-};
-var findStormNear = (player, maxDistance = 9999) => {
-  const maxSq = maxDistance * maxDistance;
-  let best, bestSq = maxSq;
-  for (const storm of cache.dragons ?? []) {
-    if (!isActiveMainStorm(storm) || storm.dimension.id !== player.dimension.id) continue;
-    const d22 = distanceSquared2(player.location, storm.location);
-    if (d22 < bestSq) {
-      bestSq = d22;
-      best = storm;
-    }
-  }
-  return best;
-};
-var tell = (player, text) => {
-  try {
-    player.sendMessage(text);
-  } catch (error) {
-    reportCaughtError("procedural/ProceduralManager", "player.sendMessage(text) at source line 303", error);
-  }
-};
-var executeCommand = (player, command) => {
-  const storm = findStormNear(player);
-  if (!storm) {
-    tell(player, "\xA7cNo Wither Storm found nearby.");
-    return;
-  }
-  if (command.mode === "start") {
-    if (readLevel(storm) === 0) addProceduralGrowth(storm, 1, true);
-    tell(player, "\xA7aProcedural growth prepared. Visuals activate in Phase 5.5 or Devour Phase 7.");
-    return;
-  }
-  if (command.mode === "reset") {
-    resetProceduralGrowth(storm);
-    tell(player, "\xA7aProcedural growth reset.");
-    return;
-  }
-  if (command.mode === "set") {
-    const level2 = setProceduralGrowth(storm, command.amount, true);
-    tell(player, `\xA7aProcedural level set to ${level2}.`);
-    return;
-  }
-  if (command.mode === "status") {
-    const state2 = getProceduralState(storm);
-    tell(player, `\xA7bProcedural level ${state2.level} | tier ${state2.tier} | pressure ${state2.pressure.toFixed(2)} | active ${state2.active ? "yes" : "no"}`);
-    return;
-  }
-  const level = addProceduralGrowth(storm, command.amount, true);
-  tell(player, `\xA7aAdded ${command.amount} procedural point${command.amount === 1 ? "" : "s"}. Level: ${level}.`);
-};
-var startScriptEvents = () => {
-  if (eventsStarted) return;
-  eventsStarted = true;
-  system23.afterEvents.scriptEventReceive.subscribe(profileCallback("procedural/ProceduralManager/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
-    if (event.id !== "decayed_storm:procedural_growth" || !(event.sourceEntity instanceof Player6)) return;
-    try {
-      executeCommand(event.sourceEntity, parseCommand(event.message));
-    } catch (error) {
-      runtimeLog("Procedural", "error", "script command failed", { error: String(error) });
-    }
-  }));
-};
-var startProceduralManager = () => {
-  startScriptEvents();
-  if (unregisterTick) return;
-  unregisterTick = registerTickTask({ id: "procedural-manager", scope: "Procedural", lane: "gameplay", priority: 80, interval: () => getProceduralConfig().tickInterval, run: ({ tick: tick2 }) => {
-    const present = /* @__PURE__ */ new Set();
-    for (const storm of cache.mainStormDragons ?? []) {
-      if (!valid6(storm)) continue;
-      present.add(storm.id);
-      tickProceduralStorm(storm, tick2);
-    }
-    for (const id of [...consequenceStates.keys()]) if (!present.has(id)) consequenceStates.delete(id);
-  } });
-};
-
-// src/ticking/TickingConfig.ts
-import { system as system24 } from "@minecraft/server";
-var cached2;
-var nextRefresh2 = -1;
-var numberValue = (key4, fallback2, min, max) => {
-  const value2 = Number(Config.get(key4, fallback2));
-  return Number.isFinite(value2) ? Math.max(min, Math.min(max, value2)) : fallback2;
-};
-var getTickingConfig = () => {
-  if (cached2 && system24.currentTick < nextRefresh2) return cached2;
-  nextRefresh2 = system24.currentTick + 40;
-  cached2 = {
-    mainInterval: Math.floor(numberValue("ticking.main_interval", 3, 1, 40)),
-    commandedInterval: Math.floor(numberValue("ticking.commanded_interval", 2, 1, 40)),
-    passiveEvolutionInterval: Math.floor(numberValue("ticking.passive_evolution_interval", 1440, 20, 72e3)),
-    stormAIEnabled: Config.get("ticking.storm_ai_enabled", true) !== false
-  };
-  return cached2;
-};
-var invalidateTickingConfig = () => {
-  cached2 = void 0;
-  nextRefresh2 = -1;
-};
-
-// src/customComponents/guidebook.ts
 var GUIDEBOOK_ID = "decayed:ivor_guide_book";
 var GUIDEBOOK_RECEIVED_TAG = "decayed:ivor_guide_book_received";
 var SKYBOX_ENABLED_DP = "decayed:skybox_enabled";
@@ -7979,18 +8355,18 @@ var showGuidebook = async (player) => {
   if (response.selection === 4) return void showResetRuntime(player);
   if (response.selection === 5) return void showResetVisuals(player);
 };
-world16.afterEvents.itemUse.subscribe(profileCallback("customComponents/guidebook/event:ItemUseAfterEventSignal", ({ source, itemStack }) => {
+world17.afterEvents.itemUse.subscribe(profileCallback("customComponents/guidebook/event:ItemUseAfterEventSignal", ({ source, itemStack }) => {
   if (!(source instanceof Player7) || itemStack?.typeId !== GUIDEBOOK_ID) return;
   scheduleNextTick("customComponents/guidebook", "gameplay", () => void showGuidebook(source));
 }));
-world16.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/guidebook/event:PlayerSpawnAfterEventSignal", ({ player, initialSpawn }) => {
+world17.afterEvents.playerSpawn.subscribe(profileCallback("customComponents/guidebook/event:PlayerSpawnAfterEventSignal", ({ player, initialSpawn }) => {
   if (initialSpawn) scheduleTimeout("customComponents/guidebook", "gameplay", () => ensureGuidebook(player), 5);
 }));
 
 // src/customComponents/onInteract.ts
-import { system as system26 } from "@minecraft/server";
+import { system as system27 } from "@minecraft/server";
 var interactionCooldown = /* @__PURE__ */ new Set();
-system26.beforeEvents.startup.subscribe(profileCallback("customComponents/onInteract/event:StartupBeforeEventSignal", ({ blockComponentRegistry }) => {
+system27.beforeEvents.startup.subscribe(profileCallback("customComponents/onInteract/event:StartupBeforeEventSignal", ({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("kai:on_interact", profileBlockComponent("customComponents/onInteract/block:kai:on_interact", {
     // Define the behavior when a player interacts with the slab
     onPlayerInteract: (event) => {
@@ -8019,8 +8395,8 @@ system26.beforeEvents.startup.subscribe(profileCallback("customComponents/onInte
 }));
 
 // src/customComponents/itemTriggers.ts
-import { system as system27 } from "@minecraft/server";
-system27.beforeEvents.startup.subscribe(profileCallback("customComponents/itemTriggers/event:StartupBeforeEventSignal", ({ itemComponentRegistry }) => {
+import { system as system28 } from "@minecraft/server";
+system28.beforeEvents.startup.subscribe(profileCallback("customComponents/itemTriggers/event:StartupBeforeEventSignal", ({ itemComponentRegistry }) => {
   const register = (id, data) => itemComponentRegistry.registerCustomComponent(id, profileItemComponent("customComponents/itemTriggers/item", data));
   register("decayed_enchanted_command_book:trigger", {
     onUse: ({ source }) => {
@@ -8030,10 +8406,10 @@ system27.beforeEvents.startup.subscribe(profileCallback("customComponents/itemTr
 }));
 
 // src/world_mechanics/storm_related_scripts.ts
-import { EntityDamageCause, system as system29, world as world17 } from "@minecraft/server";
+import { EntityDamageCause, system as system30, world as world18 } from "@minecraft/server";
 
 // src/clusters/displayEntity.ts
-import { EquipmentSlot as EquipmentSlot4, ItemStack as ItemStack5, system as system28 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot4, ItemStack as ItemStack5, system as system29 } from "@minecraft/server";
 
 // src/clusters/blockConversion.ts
 import { BlockPermutation as BlockPermutation3 } from "@minecraft/server";
@@ -8142,13 +8518,13 @@ var evaluateAnchor = (leader, members, baseAnchor, shift2) => {
     let target, below;
     try {
       target = (countRuntimeOperation("blockQueries"), leader.dimension.getBlock(location));
-      if (location.y > range2.min) below = (countRuntimeOperation("blockQueries"), leader.dimension.getBlock({ x: location.x, y: location.y - 1, z: location.z }));
+      if (target && isReplaceableBlock(target)) {
+        placeable++;
+        if (location.y > range2.min) below = (countRuntimeOperation("blockQueries"), leader.dimension.getBlock({ x: location.x, y: location.y - 1, z: location.z }));
+        if (below && isSolidBlock(below)) supported++;
+      }
     } catch (error) {
       reportCaughtError("clusters/blockConversion", "evaluate loaded cluster placement", error);
-    }
-    if (target && isReplaceableBlock(target)) {
-      placeable++;
-      if (below && isSolidBlock(below)) supported++;
     }
     targets2.push(target && isReplaceableBlock(target) ? target : void 0);
   }
@@ -8194,7 +8570,7 @@ var restoreClusterGroup = (leader, contact2) => {
 };
 
 // src/clusters/displayEntity.ts
-var valid7 = (entity) => {
+var valid8 = (entity) => {
   try {
     return entity.isValid;
   } catch (error) {
@@ -8217,7 +8593,7 @@ var equipBlock = (entity, typeId, itemStack) => {
   }
   scheduleNextTick("clusters/displayEntity", "cluster", () => {
     try {
-      if (valid7(entity)) entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`);
+      if (valid8(entity)) entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`);
     } catch (error) {
       reportCaughtError("clusters/displayEntity", "if(valid(entity))entity.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${typeId}`) at source line 18", error);
     }
@@ -8236,11 +8612,11 @@ var configureVisual = (entity, typeId, itemStack, states12) => {
 };
 var configureDisplayEntity = (entity, typeId, itemStack, states12, activationTicks = LIFECYCLE_CONFIG.activationTicks) => {
   configureVisual(entity, typeId, itemStack, states12);
-  primeClusterState(entity, system28.currentTick + Math.max(1, Math.floor(activationTicks)));
+  primeClusterState(entity, system29.currentTick + Math.max(1, Math.floor(activationTicks)));
   return entity;
 };
 var claimBlockForEntity = (entity, block, activationTicks = LIFECYCLE_CONFIG.activationTicks) => {
-  if (!valid7(entity) || !block?.isValid) return false;
+  if (!valid8(entity) || !block?.isValid) return false;
   const typeId = block.typeId;
   let states12, itemStack;
   try {
@@ -8408,7 +8784,7 @@ var IGNORED_VORTEX_BLOCKS = /* @__PURE__ */ new Set([
 var VORTEX_DEFAULTS = { blindRate: 8, blindRadius: 40, rageRate: 4, rageRadius: 30, interval: 2, displayChance: 0.15, minimumHeads: 3 };
 var vortexConfig = { ...VORTEX_DEFAULTS };
 var allBlindByDimension = /* @__PURE__ */ new Map();
-var valid8 = (entity) => {
+var valid9 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -8481,7 +8857,7 @@ var triggerEntityEvent = (entity, eventId) => {
   }
 };
 var isAuraStormDragon = (dragon) => {
-  if (!valid8(dragon) || dragon.typeId !== "minecraft:ender_dragon") return false;
+  if (!valid9(dragon) || dragon.typeId !== "minecraft:ender_dragon") return false;
   const variant2 = getVariant(dragon), skin2 = getSkinId2(dragon);
   if (IGNORED_STORM_VARIANTS.has(variant2) || skin2 === 10) return false;
   try {
@@ -8494,7 +8870,7 @@ var isAuraStormDragon = (dragon) => {
 var collectAuraSources = () => {
   const sources = [];
   for (const dragon of cache.dragons ?? []) if (isAuraStormDragon(dragon)) sources.push(dragon);
-  for (const wither of cache.commandedWithers ?? []) if (valid8(wither)) sources.push(wither);
+  for (const wither of cache.commandedWithers ?? []) if (valid9(wither)) sources.push(wither);
   return sources;
 };
 var applyAuraEnter = (entity) => {
@@ -8519,10 +8895,10 @@ var applyAuraExit = (entity) => {
   }
 };
 var tickDecayAura = () => {
-  const sources = collectAuraSources(), tick2 = system29.currentTick;
+  const sources = collectAuraSources(), tick2 = system30.currentTick;
   if (!sources.length) {
     for (const [id, state2] of inAura) {
-      if (valid8(state2.entity)) applyAuraExit(state2.entity);
+      if (valid9(state2.entity)) applyAuraExit(state2.entity);
       inAura.delete(id);
     }
     return;
@@ -8538,7 +8914,7 @@ var tickDecayAura = () => {
       continue;
     }
     for (const entity of nearby) {
-      if (!valid8(entity) || sourceIds.has(entity.id) || !isDamageable(entity)) continue;
+      if (!valid9(entity) || sourceIds.has(entity.id) || !isDamageable(entity)) continue;
       seen.set(entity.id, entity);
     }
   }
@@ -8557,7 +8933,7 @@ var tickDecayAura = () => {
   }
   for (const [id, state2] of inAura) {
     if (seen.has(id)) continue;
-    if (valid8(state2.entity)) applyAuraExit(state2.entity);
+    if (valid9(state2.entity)) applyAuraExit(state2.entity);
     inAura.delete(id);
   }
 };
@@ -8572,7 +8948,7 @@ var reloadBiteConfig = () => {
     stopDelay: clampInt(configNumber2(`${BITE_PREFIX}stop_delay_ticks`, BITE_DEFAULTS.stopDelay, 0, 1200), 0, 1200)
   };
 };
-var isBiteHead = (entity) => valid8(entity) && entity.typeId === "minecraft:ender_dragon" && getSkinId2(entity) === 10 && (hasFamily4(entity, "main_wither_storm") || hasFamily4(entity, "wither_storm_head"));
+var isBiteHead = (entity) => valid9(entity) && entity.typeId === "minecraft:ender_dragon" && getSkinId2(entity) === 10 && (hasFamily4(entity, "main_wither_storm") || hasFamily4(entity, "wither_storm_head"));
 var getBiteTargets = (head) => {
   try {
     return (countRuntimeOperation("entityQueries"), head.dimension.getEntities({
@@ -8580,7 +8956,7 @@ var getBiteTargets = (head) => {
       maxDistance: biteConfig.radius,
       excludeFamilies: ["wither_storm"]
     })).filter(
-      (entity) => valid8(entity) && entity.id !== head.id && !IGNORED_BITE_TARGET_TYPES.has(entity.typeId) && isDamageable(entity)
+      (entity) => valid9(entity) && entity.id !== head.id && !IGNORED_BITE_TARGET_TYPES.has(entity.typeId) && isDamageable(entity)
     );
   } catch (error) {
     reportCaughtError("world_mechanics/storm_related_scripts", 'return head.dimension.getEntities({ location:head.location, maxDistance:biteConfig.radius, excludeFamilies:["wither_storm"] }).filter(entity at source line 196', error);
@@ -8590,7 +8966,7 @@ var getBiteTargets = (head) => {
 var damageBiteTargets = (head, targets2) => {
   if (biteConfig.damage <= 0) return;
   for (const target of targets2) {
-    if (!valid8(target) || hasFamily4(target, "wither_storm") || IGNORED_BITE_TARGET_TYPES.has(target.typeId)) continue;
+    if (!valid9(target) || hasFamily4(target, "wither_storm") || IGNORED_BITE_TARGET_TYPES.has(target.typeId)) continue;
     try {
       target.applyDamage(biteConfig.damage, { cause: EntityDamageCause.wither, damagingEntity: head });
     } catch (error) {
@@ -8599,7 +8975,7 @@ var damageBiteTargets = (head, targets2) => {
   }
 };
 var stopBite = (state2) => {
-  if (state2.active && valid8(state2.head)) triggerEntityEvent(state2.head, "biting_stop");
+  if (state2.active && valid9(state2.head)) triggerEntityEvent(state2.head, "biting_stop");
   state2.active = false;
   state2.nextDamageTick = 0;
 };
@@ -8627,7 +9003,8 @@ var processBiteHead = (head, tick2) => {
   }
 };
 var tickBiteSystem = () => {
-  const tick2 = system29.currentTick;
+  if (system30.currentTick % 2 !== 0) return;
+  const tick2 = system30.currentTick;
   if (tick2 % biteConfig.scanInterval !== 0) return;
   if (!biteConfig.enabled) {
     for (const state2 of biteState.values()) stopBite(state2);
@@ -8641,7 +9018,7 @@ var tickBiteSystem = () => {
     processBiteHead(dragon, tick2);
   }
   for (const [id, state2] of biteState) {
-    if (activeIds.has(id) && valid8(state2.head)) continue;
+    if (activeIds.has(id) && valid9(state2.head)) continue;
     stopBite(state2);
     biteState.delete(id);
   }
@@ -8658,7 +9035,8 @@ var reloadVortexConfig = () => {
   };
 };
 var runVortex = (dimension, center2, rate, radius2, focus = null) => {
-  for (let index2 = 0; index2 < rate; index2++) {
+  const effectiveRate = Math.min(rate, 32);
+  for (let index2 = 0; index2 < effectiveRate; index2++) {
     let best = null, bestY = -Infinity;
     for (let attempt = 0; attempt < 2; attempt++) {
       let x, z;
@@ -8694,7 +9072,7 @@ var runVortex = (dimension, center2, rate, radius2, focus = null) => {
 var getBeamHeadsByDimension = () => {
   const grouped = /* @__PURE__ */ new Map();
   const add4 = (entity) => {
-    if (!valid8(entity)) return;
+    if (!valid9(entity)) return;
     const id = entity.dimension.id, list = grouped.get(id);
     if (list) list.push(entity);
     else grouped.set(id, [entity]);
@@ -8705,7 +9083,7 @@ var getBeamHeadsByDimension = () => {
 };
 var getMainStormInDimension = (dimensionId) => {
   for (const dragon of cache.dragons ?? []) {
-    if (valid8(dragon) && dragon.dimension.id === dimensionId && hasFamily4(dragon, "main_wither_storm")) return dragon;
+    if (valid9(dragon) && dragon.dimension.id === dimensionId && hasFamily4(dragon, "main_wither_storm")) return dragon;
   }
   return null;
 };
@@ -8723,7 +9101,7 @@ var getPlayerFocus = (players3, dimensionId, center2, radius2) => {
   let count = 0, x = 0, z = 0;
   const radiusSquared = radius2 * radius2;
   for (const player of players3) {
-    if (!valid8(player) || player.dimension.id !== dimensionId) continue;
+    if (!valid9(player) || player.dimension.id !== dimensionId) continue;
     const location = player.location, dx = location.x - center2.x, dz = location.z - center2.z;
     if (dx * dx + dz * dz >= radiusSquared) continue;
     x += location.x;
@@ -8733,9 +9111,9 @@ var getPlayerFocus = (players3, dimensionId, center2, radius2) => {
   return count ? { x: x / count, y: center2.y, z: z / count } : null;
 };
 var tickVortexSystem = () => {
-  const tick2 = system29.currentTick;
+  const tick2 = system30.currentTick;
   if (vortexConfig.interval > 1 && tick2 % vortexConfig.interval !== 0) return;
-  const players3 = cache.players ?? (countRuntimeOperation("entityQueries"), world17.getPlayers());
+  const players3 = cache.players ?? (countRuntimeOperation("entityQueries"), world18.getPlayers());
   const grouped = getBeamHeadsByDimension();
   for (const [dimensionId, heads2] of grouped) {
     if (heads2.length < vortexConfig.minimumHeads) {
@@ -8757,7 +9135,7 @@ var tickVortexSystem = () => {
     const previouslyBlind = allBlindByDimension.get(dimensionId) === true;
     if (allBlind && !previouslyBlind) {
       allBlindByDimension.set(dimensionId, true);
-      for (const player of players3) if (valid8(player)) try {
+      for (const player of players3) if (valid9(player)) try {
         player.playSound("mob.wither_storm.evolve_important");
       } catch (error) {
         reportCaughtError("world_mechanics/storm_related_scripts", 'player.playSound("mob.wither_storm.evolve_important") at source line 370', error);
@@ -8778,7 +9156,7 @@ scheduleInterval("world_mechanics/storm_related_scripts", "gameplay", tickBiteSy
 scheduleInterval("world_mechanics/storm_related_scripts", "gameplay", tickVortexSystem, 1);
 
 // src/world_mechanics/music_themes.ts
-import { system as system30 } from "@minecraft/server";
+import { system as system31 } from "@minecraft/server";
 var CMD_ELLIPSE_A = 140;
 var CMD_ELLIPSE_B = 80;
 var STORM_NEAR_A = 170;
@@ -8826,7 +9204,7 @@ var TENSION_TRACKS = Object.freeze({
   rec_ocelot: "record.ocelot",
   rec_cmd: "record.command_block"
 });
-var valid9 = (entity) => {
+var valid10 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -8882,10 +9260,10 @@ var collectStormEntries = (dragons) => {
   const entries = [];
   for (const data of dragons) {
     const dragon = data.entity;
-    if (!data.isMainStorm || !valid9(dragon)) continue;
+    if (!data.isMainStorm || !valid10(dragon)) continue;
     let location;
     try {
-      if (!valid9(dragon)) continue;
+      if (!valid10(dragon)) continue;
       location = { ...dragon.location };
     } catch (error) {
       reportCaughtError("world_mechanics/music_themes", "if(!valid(dragon))continue; location={...dragon.location}; at source line 125", error);
@@ -8910,7 +9288,7 @@ var getCommandedMusicSource = (player, withers) => {
   if (player.dimension.id !== "minecraft:overworld") return void 0;
   const point = player.location;
   for (const wither of withers) {
-    if (!valid9(wither) || wither.dimension.id !== player.dimension.id) continue;
+    if (!valid10(wither) || wither.dimension.id !== player.dimension.id) continue;
     const location = wither.location;
     if (passesVerticalGate(point, location) && isInsideEllipseXZ(point, location, CMD_ELLIPSE_A, CMD_ELLIPSE_B)) return wither;
   }
@@ -8918,7 +9296,7 @@ var getCommandedMusicSource = (player, withers) => {
 };
 var resolveStormMode = (player, storms) => {
   const info = getNearestStorm(player, storms);
-  if (!info || !valid9(info.dragon)) return "none";
+  if (!info || !valid10(info.dragon)) return "none";
   const { dragon, group, location } = info, point = player.location;
   if (!passesVerticalGate(point, location)) return "none";
   let scale = 0, isCritical = false;
@@ -8956,7 +9334,7 @@ var getTensionInfo = (player, storms, withers) => {
   const point = player.location;
   let inRing = false, stormGroup2 = null, bestDragonDistance = Infinity;
   for (const wither of withers) {
-    if (!valid9(wither) || wither.dimension.id !== player.dimension.id) continue;
+    if (!valid10(wither) || wither.dimension.id !== player.dimension.id) continue;
     if (isInsideAnnulusXZ(point, wither.location, TENSION_MIN_A, TENSION_MIN_B, TENSION_MAX_A, TENSION_MAX_B)) inRing = true;
   }
   for (const entry of storms) {
@@ -9021,7 +9399,7 @@ var cleanupPlayerState = (id) => {
 var forceStormMusic = (players3, track, volume = 1, fadeSeconds = 0, repeatMode = "play_once") => {
   let count = 0;
   for (const player of players3) {
-    if (!valid9(player)) continue;
+    if (!valid10(player)) continue;
     playMusic(player, track, volume, fadeSeconds, repeatMode);
     currentMode.set(player.id, `forced:${track}`);
     count++;
@@ -9031,19 +9409,19 @@ var forceStormMusic = (players3, track, volume = 1, fadeSeconds = 0, repeatMode 
 var stopStormMusic = (players3, fadeSeconds = 1) => {
   let count = 0;
   for (const player of players3) {
-    if (!valid9(player)) continue;
+    if (!valid10(player)) continue;
     stopMusic(player, fadeSeconds);
     currentMode.set(player.id, "none");
     count++;
   }
   return count;
 };
-var getStormMusicDebug = (player = null) => valid9(player) ? currentMode.get(player.id) ?? "none" : `players=${currentMode.size}`;
+var getStormMusicDebug = (player = null) => valid10(player) ? currentMode.get(player.id) ?? "none" : `players=${currentMode.size}`;
 scheduleInterval("world_mechanics/music_themes", "background", () => {
   const players3 = cache.players ?? [];
-  const withers = (cache.commandedWithers ?? []).filter(valid9);
+  const withers = (cache.commandedWithers ?? []).filter(valid10);
   const storms = collectStormEntries(cache.stormDragonData ?? []);
-  const tick2 = system30.currentTick;
+  const tick2 = system31.currentTick;
   if (!players3.length) {
     playerInitialized.clear();
     currentMode.clear();
@@ -9055,7 +9433,7 @@ scheduleInterval("world_mechanics/music_themes", "background", () => {
   }
   const aliveIds = /* @__PURE__ */ new Set();
   for (const player of players3) {
-    if (!valid9(player)) continue;
+    if (!valid10(player)) continue;
     const id = player.id;
     aliveIds.add(id);
     if (!playerInitialized.has(id)) initializePlayer(player);
@@ -9099,12 +9477,12 @@ scheduleInterval("world_mechanics/music_themes", "background", () => {
 }, CHECK_INTERVAL);
 
 // src/world_mechanics/worldTweaks.ts
-import { EntityTypes, EquipmentSlot as EquipmentSlot5, ItemStack as ItemStack6, system as system31, world as world18 } from "@minecraft/server";
+import { EntityTypes, EquipmentSlot as EquipmentSlot5, ItemStack as ItemStack6, system as system32, world as world19 } from "@minecraft/server";
 var PREFIX = "worldtweaks.";
 var localCache = { clusters: [], stormHeads: [], targets: [], commandVisuals: [], items: [] };
 var REVIVE_RADIUS = 50;
 var REVIVE_RADIUS_SQ = REVIVE_RADIUS * REVIVE_RADIUS;
-var REVIVE_BLOCK_BUDGET = 2048;
+var REVIVE_BLOCK_BUDGET = 256;
 var REVIVE_MAX_JOBS = 4;
 var reviveCleanupJobs = /* @__PURE__ */ new Map();
 var REVIVE_EXACT_BLOCKS = /* @__PURE__ */ new Set(["decayed:burned_storm_flesh", "decayed:bleeding_storm_flesh", "decayed:hardened_storm_flesh", "decayed:runic_withered_brick", "decayed:twisted_withered_mushroom", "decayed:wither_slime", "decayed:withering_root_patch", "decayed:meat_pillar_bottom", "decayed:meat_pillar_middle", "decayed:meat_pillar_top", "decayed:rotted_vine"]);
@@ -9201,7 +9579,7 @@ var configInt = (key4, fallback2) => {
   return Number.isFinite(value2) ? Math.floor(value2) : fallback2;
 };
 var boundedInt = (key4, fallback2, min, max) => Math.min(max, Math.max(min, configInt(key4, fallback2)));
-var valid10 = (entity) => {
+var valid11 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -9220,7 +9598,7 @@ var getBlockSafe2 = (dimension, position) => {
 };
 var isReviveCleanupBlock = (typeId) => REVIVE_EXACT_BLOCKS.has(typeId) || typeId.startsWith("decayed:withered_") || typeId.startsWith("decayed:storm_flesh_") || typeId.startsWith("decayed:chiseled_withered_") || typeId.startsWith("decayed:smooth_withered_");
 var startReviveCleanup = (storm) => {
-  if (!valid10(storm)) return;
+  if (!valid11(storm)) return;
   if (!reviveCleanupJobs.has(storm.id) && reviveCleanupJobs.size >= REVIVE_MAX_JOBS) {
     const oldest = reviveCleanupJobs.keys().next().value;
     if (typeof oldest === "string") reviveCleanupJobs.delete(oldest);
@@ -9238,7 +9616,7 @@ var advanceReviveCursor = (job) => {
 };
 var tickReviveCleanup = () => {
   if (!reviveCleanupJobs.size) return;
-  const perJob = Math.max(256, Math.floor(REVIVE_BLOCK_BUDGET / reviveCleanupJobs.size));
+  const perJob = Math.max(32, Math.floor(REVIVE_BLOCK_BUDGET / reviveCleanupJobs.size));
   for (const [id, job] of [...reviveCleanupJobs]) {
     let checked = 0;
     while (job.y <= REVIVE_RADIUS && checked < perJob) {
@@ -9259,7 +9637,7 @@ var tickReviveCleanup = () => {
 };
 var getScore = (entity, objectiveId) => {
   try {
-    const objective = world18.scoreboard.getObjective(objectiveId);
+    const objective = world19.scoreboard.getObjective(objectiveId);
     if (!objective || !entity.nameTag) return null;
     const participant = objective.getParticipants().find((entry) => entry.displayName === entity.nameTag);
     if (!participant) return null;
@@ -9325,7 +9703,7 @@ var refreshLocalCache = () => {
     localCache.commandVisuals = [];
   }
   try {
-    localCache.items = enabled2("powered_beacon.enabled", true) ? (countRuntimeOperation("entityQueries"), dimension.getEntities({ type: "minecraft:item" })) : [];
+    localCache.items = enabled2("powered_beacon.enabled", true) && system32.currentTick % 4 === 0 ? (countRuntimeOperation("entityQueries"), dimension.getEntities({ type: "minecraft:item" })) : system32.currentTick % 4 === 0 ? [] : localCache.items;
   } catch (error) {
     reportCaughtError("world_mechanics/worldTweaks", 'localCache.items=enabled("powered_beacon.enabled",true)?dimension.getEntities({type:"minecraft:item"}):[] at source line 111', error);
     localCache.items = [];
@@ -9336,7 +9714,7 @@ var cleanupCommandBlockVisuals = () => {
   const dimension = overworld();
   if (!dimension) return;
   for (const visual of localCache.commandVisuals) {
-    if (!valid10(visual)) continue;
+    if (!valid11(visual)) continue;
     const block = getBlockSafe2(dimension, floorPosition(visual.location));
     if (block?.typeId === "decayed:command_block") continue;
     try {
@@ -9356,9 +9734,9 @@ var tickBuildTargets = () => {
   if (!enabled2("enabled", true) || !enabled2("build_target.enabled", true)) return;
   const dimension = overworld(), clusters = localCache.clusters;
   if (!dimension) return;
-  const needsTarget = clusters.some((cluster) => valid10(cluster) && hasItemAnywhere(cluster, BUILD_ITEMS));
+  const needsTarget = clusters.some((cluster) => valid11(cluster) && hasItemAnywhere(cluster, BUILD_ITEMS));
   if (needsTarget && !localCache.targets.length) {
-    const source = clusters.find((cluster) => valid10(cluster) && hasItemAnywhere(cluster, BUILD_ITEMS));
+    const source = clusters.find((cluster) => valid11(cluster) && hasItemAnywhere(cluster, BUILD_ITEMS));
     if (source) try {
       dimension.spawnEntity("misc:target", source.location);
     } catch (error) {
@@ -9367,7 +9745,7 @@ var tickBuildTargets = () => {
   }
   if (!needsTarget || !localCache.targets.length) {
     for (const head of localCache.stormHeads) {
-      if (!valid10(head)) continue;
+      if (!valid11(head)) continue;
       try {
         if (head.hasTag("distracted")) head.triggerEvent("not_distracted");
       } catch (error) {
@@ -9376,11 +9754,11 @@ var tickBuildTargets = () => {
     }
     return;
   }
-  const tick2 = system31.currentTick, spawnInterval = boundedInt("build_target.spawn_interval", 10, 1, 200);
+  const tick2 = system32.currentTick, spawnInterval = boundedInt("build_target.spawn_interval", 10, 1, 200);
   if (tick2 - lastBuildSpawnTick < spawnInterval) return;
   lastBuildSpawnTick = tick2;
   for (const target of localCache.targets) {
-    if (!valid10(target)) continue;
+    if (!valid11(target)) continue;
     const score = getScore(target, "build"), pattern = score === null ? void 0 : BUILD_PATTERNS.get(score);
     if (!pattern) continue;
     try {
@@ -9389,7 +9767,7 @@ var tickBuildTargets = () => {
         y: target.location.y + pattern.dy,
         z: target.location.z + pattern.dz
       });
-      if (valid10(spawned)) spawned.addTag(pattern.tag);
+      if (valid11(spawned)) spawned.addTag(pattern.tag);
     } catch (error) {
       reportCaughtError("world_mechanics/worldTweaks", 'const spawned=dimension.spawnEntity("decayed:cluster",{ x:target.location.x+pattern.dx,y:target.location.y+pattern.dy,z:target.location.z+pa at source line 158', error);
     }
@@ -9410,7 +9788,7 @@ var tickPoweredBeacons = () => {
   const dimension = overworld();
   if (!dimension) return;
   for (const itemEntity of localCache.items) {
-    if (!valid10(itemEntity)) continue;
+    if (!valid11(itemEntity)) continue;
     let typeId = "";
     try {
       typeId = itemEntity.getComponent("minecraft:item")?.itemStack.typeId ?? "";
@@ -9441,7 +9819,7 @@ var tickPoweredBeacons = () => {
   }
 };
 var launchFleshDeposit = (entity) => {
-  if (!valid10(entity)) return;
+  if (!valid11(entity)) return;
   const angle = Math.random() * Math.PI * 2;
   const lateralBase = Number(Config.get(PREFIX + "flesh_deposit_impulse.lateral", 1.7));
   const upwardBase = Number(Config.get(PREFIX + "flesh_deposit_impulse.upward", 0.6));
@@ -9502,7 +9880,7 @@ var tickPistonStoneBreaker = () => {
   if (!players3.length) return;
   if (pistonScanIndex >= players3.length) pistonScanIndex = 0;
   const player = players3[pistonScanIndex++];
-  if (!valid10(player)) return;
+  if (!valid11(player)) return;
   const radius2 = boundedInt("piston_stone_breaker.radius", 4, 1, 16);
   const yRange = boundedInt("piston_stone_breaker.y_range", 2, 0, 16);
   const dimension = player.dimension, center2 = player.location;
@@ -9520,7 +9898,7 @@ var tickPistonStoneBreaker = () => {
 var replaceJukeboxItems = () => {
   if (!enabled2("enabled", true) || !enabled2("jukebox_replace.enabled", true)) return;
   for (const player of cache.players ?? []) {
-    if (!valid10(player)) continue;
+    if (!valid11(player)) continue;
     const container = player.getComponent("minecraft:inventory")?.container;
     if (!container) continue;
     for (let slot = 0; slot < container.size; slot++) {
@@ -9532,23 +9910,23 @@ var replaceJukeboxItems = () => {
     }
   }
 };
-system31.afterEvents.scriptEventReceive.subscribe(profileCallback("world_mechanics/worldTweaks/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
+system32.afterEvents.scriptEventReceive.subscribe(profileCallback("world_mechanics/worldTweaks/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
   if (event.id !== "decayed:play_dead_revive_cleanup") return;
   const source = event.sourceEntity;
   if (!source?.isValid) return;
   startReviveCleanup(source);
 }));
-world18.afterEvents.entitySpawn.subscribe(profileCallback("world_mechanics/worldTweaks/event:EntitySpawnAfterEventSignal", ({ entity }) => {
+world19.afterEvents.entitySpawn.subscribe(profileCallback("world_mechanics/worldTweaks/event:EntitySpawnAfterEventSignal", ({ entity }) => {
   if (!enabled2("enabled", true) || !enabled2("flesh_deposit_impulse.enabled", true) || entity.typeId !== "decayed:flesh_deposit") return;
   scheduleNextTick("world_mechanics/worldTweaks", "gameplay", () => launchFleshDeposit(entity));
 }));
-world18.afterEvents.playerPlaceBlock.subscribe(profileCallback("world_mechanics/worldTweaks/event:PlayerPlaceBlockAfterEventSignal", ({ block, dimension }) => {
+world19.afterEvents.playerPlaceBlock.subscribe(profileCallback("world_mechanics/worldTweaks/event:PlayerPlaceBlockAfterEventSignal", ({ block, dimension }) => {
   if (PISTON_TYPES.has(block.typeId)) indexPiston(dimension, block.location);
 }));
-world18.afterEvents.playerBreakBlock.subscribe(profileCallback("world_mechanics/worldTweaks/event:PlayerBreakBlockAfterEventSignal", ({ block, dimension, brokenBlockPermutation }) => {
+world19.afterEvents.playerBreakBlock.subscribe(profileCallback("world_mechanics/worldTweaks/event:PlayerBreakBlockAfterEventSignal", ({ block, dimension, brokenBlockPermutation }) => {
   if (PISTON_TYPES.has(brokenBlockPermutation.type.id)) unindexPiston(dimension, block.location);
 }));
-world18.afterEvents.explosion.subscribe(profileCallback("world_mechanics/worldTweaks/event:ExplosionAfterEventSignal", (event) => {
+world19.afterEvents.explosion.subscribe(profileCallback("world_mechanics/worldTweaks/event:ExplosionAfterEventSignal", (event) => {
   try {
     for (const block of event.getImpactedBlocks()) if (PISTON_TYPES.has(block.typeId)) unindexPiston(event.dimension, block.location);
   } catch (error) {
@@ -9559,7 +9937,7 @@ scheduleNextTick("world_mechanics/worldTweaks", "gameplay", () => {
   refreshLocalCache();
   if (!enabled2("enabled", true) || !enabled2("jukebox_replace.enabled", true)) return;
   try {
-    if ((countRuntimeOperation("dynamicReads"), world18.getDynamicProperty("jukeboxes")) === void 0) countRuntimeOperation("dynamicWrites"), world18.setDynamicProperty("jukeboxes", JSON.stringify({}));
+    if ((countRuntimeOperation("dynamicReads"), world19.getDynamicProperty("jukeboxes")) === void 0) countRuntimeOperation("dynamicWrites"), world19.setDynamicProperty("jukeboxes", JSON.stringify({}));
   } catch (error) {
     reportCaughtError("world_mechanics/worldTweaks", 'if(world.getDynamicProperty("jukeboxes")===undefined)world.setDynamicProperty("jukeboxes",JSON.stringify({})) at source line 313', error);
   }
@@ -9573,11 +9951,11 @@ scheduleInterval("world_mechanics/worldTweaks", "gameplay", tickPistonStoneBreak
 scheduleInterval("world_mechanics/worldTweaks", "gameplay", replaceJukeboxItems, boundedInt("jukebox_replace.interval", 20, 5, 200));
 
 // src/clusters/clusterSpawn.ts
-import { system as system32, world as world19 } from "@minecraft/server";
+import { system as system33, world as world20 } from "@minecraft/server";
 var started4 = false;
 var lifecycleCursor = 0;
 var EXTERNAL_CLAIMS_PER_TICK = 8;
-var hasTag6 = (entity, tag) => {
+var hasTag7 = (entity, tag) => {
   try {
     return entity.hasTag(tag);
   } catch (error) {
@@ -9605,7 +9983,7 @@ var targetBlock = (entity) => {
   return void 0;
 };
 var claimExternalCluster = (entity) => {
-  if (!validEntity(entity) || entity.typeId !== CLUSTER_ENTITY_TYPE || hasTag6(entity, CLUSTER_TAGS.managed) || hasTag6(entity, CLUSTER_TAGS.displayOnly)) return;
+  if (!validEntity(entity) || entity.typeId !== CLUSTER_ENTITY_TYPE || hasTag7(entity, CLUSTER_TAGS.managed) || hasTag7(entity, CLUSTER_TAGS.displayOnly)) return;
   const block = targetBlock(entity);
   if (block && claimBlockForEntity(entity, block)) return;
   if (getStoredBlockType(entity)) return;
@@ -9673,7 +10051,7 @@ var fallCluster = (leader) => {
 };
 var tickLifecycle = () => {
   tickExternalClaims();
-  const tick2 = system32.currentTick, processed = /* @__PURE__ */ new Set(), clusters = cache.clusterEntities ?? [];
+  const tick2 = system33.currentTick, processed = /* @__PURE__ */ new Set(), clusters = cache.clusterEntities ?? [];
   if (!clusters.length) {
     lifecycleCursor = 0;
     return;
@@ -9684,7 +10062,7 @@ var tickLifecycle = () => {
   while (scanned < clusters.length && processed.size < leaderLimit) {
     const cluster = clusters[(start + scanned) % clusters.length];
     scanned++;
-    if (!validEntity(cluster) || hasTag6(cluster, CLUSTER_TAGS.displayOnly)) continue;
+    if (!validEntity(cluster) || hasTag7(cluster, CLUSTER_TAGS.displayOnly)) continue;
     const leader = resolveClusterLeader(cluster);
     if (!leader || processed.has(leader.id)) continue;
     processed.add(leader.id);
@@ -9701,20 +10079,20 @@ var tickLifecycle = () => {
 var startClusterLifecycle = () => {
   if (started4) return;
   started4 = true;
-  world19.afterEvents.entitySpawn.subscribe(profileCallback("clusters/clusterSpawn/event:EntitySpawnAfterEventSignal", ({ entity }) => {
-    if (entity?.typeId === CLUSTER_ENTITY_TYPE && !hasTag6(entity, CLUSTER_TAGS.managed) && !hasTag6(entity, CLUSTER_TAGS.displayOnly)) pendingExternalClaims.set(entity.id, entity);
+  world20.afterEvents.entitySpawn.subscribe(profileCallback("clusters/clusterSpawn/event:EntitySpawnAfterEventSignal", ({ entity }) => {
+    if (entity?.typeId === CLUSTER_ENTITY_TYPE && !hasTag7(entity, CLUSTER_TAGS.managed) && !hasTag7(entity, CLUSTER_TAGS.displayOnly)) pendingExternalClaims.set(entity.id, entity);
   }));
   scheduleInterval("clusters/clusterSpawn", "cluster", tickLifecycle, LIFECYCLE_CONFIG.tickInterval, 85);
 };
 
 // src/clusters/clusterDarkness.ts
-import { system as system33 } from "@minecraft/server";
+import { system as system34 } from "@minecraft/server";
 var PROPERTY = "decayed:stormdist";
 var CLUSTER_DARKNESS_DEFAULTS = {
   distance: 5,
   maxFrame: 39,
-  updateInterval: 1,
-  epsilon: 0.05,
+  updateInterval: 2,
+  epsilon: 0.25,
   smoothing: 0.16,
   beamTravel: { distance: 66, maxStep: 0.65 },
   body: [
@@ -9748,8 +10126,8 @@ var pointConfig = (prefix, fallback2) => ({
   compensation: numberValue2(`${prefix}.compensation`, fallback2.compensation, 0, 128)
 });
 var getClusterDarknessConfig = () => {
-  if (system33.currentTick < nextConfigRefresh) return cachedConfig2;
-  nextConfigRefresh = system33.currentTick + 20;
+  if (system34.currentTick < nextConfigRefresh) return cachedConfig2;
+  nextConfigRefresh = system34.currentTick + 20;
   cachedConfig2 = {
     distance: numberValue2("distance", CLUSTER_DARKNESS_DEFAULTS.distance, 0.5, 128),
     maxFrame: numberValue2("max_frame", CLUSTER_DARKNESS_DEFAULTS.maxFrame, 1, 39),
@@ -9882,15 +10260,17 @@ var beamDarknessFor = (leader, sourceId, config3) => {
 var currentDarkness = (entity) => {
   const cached5 = values.get(entity.id);
   if (cached5 !== void 0) return cached5;
+  let value2 = 0;
   try {
-    const value2 = Number(entity.getProperty(PROPERTY));
-    return Number.isFinite(value2) ? Math.min(39, Math.max(0, value2)) : 0;
+    const raw = Number(entity.getProperty(PROPERTY));
+    if (Number.isFinite(raw)) value2 = Math.min(39, Math.max(0, raw));
   } catch {
-    return 0;
   }
+  values.set(entity.id, value2);
+  return value2;
 };
 var tickDarkness = () => {
-  const config3 = getClusterDarknessConfig(), tick2 = system33.currentTick;
+  const config3 = getClusterDarknessConfig(), tick2 = system34.currentTick;
   if (tick2 < nextUpdate) return;
   nextUpdate = tick2 + config3.updateInterval;
   const clusters = cache.clusterEntities ?? [];
@@ -9946,17 +10326,17 @@ var tickDarkness = () => {
 var startClusterDarknessSystem = () => {
   if (started5) return;
   started5 = true;
-  system33.runInterval(profileCallback("clusters/clusterDarkness", () => {
+  system34.runInterval(profileCallback("clusters/clusterDarkness", () => {
     try {
       tickDarkness();
     } catch (error) {
       reportCaughtError("clusters/clusterDarkness", "direct darkness tick", error, { cooldownTicks: 100 });
     }
-  }), 1);
+  }), 2);
 };
 
 // src/clusters/floatingChunks.ts
-import { system as system36, world as world21 } from "@minecraft/server";
+import { system as system37, world as world22 } from "@minecraft/server";
 
 // src/clusters/clusterShape.ts
 var CARDINALS2 = [
@@ -10082,7 +10462,7 @@ var AXES = [
   { x: 0, y: 0, z: 1 },
   { x: 0, y: 0, z: -1 }
 ];
-var valid11 = (entity) => {
+var valid12 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -10099,7 +10479,7 @@ var axisDistance = (origin, block, direction) => {
   return Math.max(0, origin.z - (block.z + 1));
 };
 var findNearestAxisSurface = (entity, maxDistance) => {
-  if (!valid11(entity) || maxDistance <= 0) return void 0;
+  if (!valid12(entity) || maxDistance <= 0) return void 0;
   const origin = { ...entity.location };
   let nearest3;
   for (const direction of AXES) try {
@@ -10117,16 +10497,16 @@ var hasAxisSurfaceWithin = (entity, maxDistance) => !!findNearestAxisSurface(ent
 var pointWithinRadius = (origin, point, radius2) => (origin.x - point.x) ** 2 + (origin.y - point.y) ** 2 + (origin.z - point.z) ** 2 <= radius2 * radius2;
 
 // src/storm_head/structureTargets.ts
-import { system as system35 } from "@minecraft/server";
+import { system as system36 } from "@minecraft/server";
 
 // src/systems/stormDistraction.ts
-import { system as system34, world as world20 } from "@minecraft/server";
+import { system as system35, world as world21 } from "@minecraft/server";
 
 // src/systems/stormHuntEligibility.ts
 var SEVERED_VARIANTS = /* @__PURE__ */ new Set([14, 15]);
 var DISABLED_CYCLES = /* @__PURE__ */ new Set(["play_dead", "severed"]);
 var DISABLED_PHASES = /* @__PURE__ */ new Set(["dead_body_center", "severed_left", "severed_right"]);
-var valid12 = (entity) => {
+var valid13 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -10159,7 +10539,7 @@ var hasFamily5 = (entity, family) => {
     return false;
   }
 };
-var hasTag7 = (entity, tag) => {
+var hasTag8 = (entity, tag) => {
   try {
     return entity.hasTag(tag);
   } catch (error) {
@@ -10168,8 +10548,8 @@ var hasTag7 = (entity, tag) => {
   }
 };
 var isStormHuntEligible = (entity) => {
-  if (!valid12(entity) || !isActiveStormBody(entity)) return false;
-  if (hasTag7(entity, "s_l") || hasTag7(entity, "s_r")) return false;
+  if (!valid13(entity) || !isActiveStormBody(entity)) return false;
+  if (hasTag8(entity, "s_l") || hasTag8(entity, "s_r")) return false;
   const cached5 = cache.stormDragonDataById?.get(entity.id);
   if (cached5 && (!cached5.isMainStorm || cached5.isHead || cached5.skinId === 2 || SEVERED_VARIANTS.has(cached5.variant))) return false;
   if (!cached5 && !hasFamily5(entity, "main_wither_storm")) return false;
@@ -10207,7 +10587,7 @@ var distSqXZ = (a, b2) => {
   const x = a.x - b2.x, z = a.z - b2.z;
   return x * x + z * z;
 };
-var valid13 = (e) => {
+var valid14 = (e) => {
   try {
     return !!e?.isValid;
   } catch (error) {
@@ -10226,7 +10606,7 @@ var hash4 = (s) => {
 var stateFor = (storm) => {
   let s = states3.get(storm.id);
   if (s) return s;
-  s = { seed: hash4(storm.id), cursor: 0, nextStructureScan: 0, structureCooldownUntil: 0, lastSeenTick: system34.currentTick };
+  s = { seed: hash4(storm.id), cursor: 0, nextStructureScan: 0, structureCooldownUntil: 0, lastSeenTick: system35.currentTick };
   states3.set(storm.id, s);
   return s;
 };
@@ -10270,10 +10650,10 @@ var scoreCluster = (storm, seedBlock) => {
     sz += block.location.z;
   }
   if (count < 6 || score < STRUCTURE_MIN_SCORE) return void 0;
-  return { anchor: { x: sx / count + 0.5, y: sy / count + 2, z: sz / count + 0.5 }, score, foundTick: system34.currentTick };
+  return { anchor: { x: sx / count + 0.5, y: sy / count + 2, z: sz / count + 0.5 }, score, foundTick: system35.currentTick };
 };
 var scanStructures = (storm, s) => {
-  const now2 = system34.currentTick;
+  const now2 = system35.currentTick;
   if (now2 < s.nextStructureScan || now2 < s.structureCooldownUntil) return;
   s.nextStructureScan = now2 + STRUCTURE_SCAN_INTERVAL;
   const origin = storm.location;
@@ -10288,9 +10668,9 @@ var scanStructures = (storm, s) => {
   s.candidate = best;
 };
 var cleanupFireworks = () => {
-  const now2 = system34.currentTick;
+  const now2 = system35.currentTick;
   for (const [id, f] of fireworks) {
-    if (valid13(f.entity)) {
+    if (valid14(f.entity)) {
       try {
         f.anchor = copy(f.entity.location);
       } catch (error) {
@@ -10301,11 +10681,11 @@ var cleanupFireworks = () => {
   }
 };
 var bestFirework = (storm) => {
-  const now2 = system34.currentTick, maxD2 = FIREWORK_RADIUS * FIREWORK_RADIUS;
+  const now2 = system35.currentTick, maxD2 = FIREWORK_RADIUS * FIREWORK_RADIUS;
   let best, bestValue = -Infinity;
   for (const [id, f] of fireworks) {
     if (f.dimensionId !== storm.dimension.id || now2 > f.until) continue;
-    if (valid13(f.entity)) {
+    if (valid14(f.entity)) {
       try {
         f.anchor = copy(f.entity.location);
       } catch (error) {
@@ -10322,8 +10702,8 @@ var bestFirework = (storm) => {
   return best;
 };
 var registerFireworkDistraction = (entity) => {
-  if (!valid13(entity) || entity.typeId !== FIREWORK_ID) return;
-  fireworks.set(entity.id, { entity, dimensionId: entity.dimension.id, anchor: copy(entity.location), born: system34.currentTick, until: system34.currentTick + FIREWORK_LINGER });
+  if (!valid14(entity) || entity.typeId !== FIREWORK_ID) return;
+  fireworks.set(entity.id, { entity, dimensionId: entity.dimension.id, anchor: copy(entity.location), born: system35.currentTick, until: system35.currentTick + FIREWORK_LINGER });
 };
 var updateStormDistraction = (storm) => {
   const stormId = storm.id;
@@ -10331,7 +10711,7 @@ var updateStormDistraction = (storm) => {
     states3.delete(stormId);
     return null;
   }
-  const now2 = system34.currentTick, s = stateFor(storm);
+  const now2 = system35.currentTick, s = stateFor(storm);
   s.lastSeenTick = now2;
   if (now2 % 20 === 0) cleanupFireworks();
   const rocket = bestFirework(storm);
@@ -10355,11 +10735,11 @@ var updateStormDistraction = (storm) => {
 var getStormDistractionFocus = (storm) => {
   if (!isStormHuntEligible(storm)) return null;
   const s = states3.get(storm.id), a = s?.active;
-  if (!a || system34.currentTick > a.until) return null;
+  if (!a || system35.currentTick > a.until) return null;
   if (a.kind === "firework" && a.sourceId) {
     const f = fireworks.get(a.sourceId);
     if (f) {
-      if (valid13(f.entity)) {
+      if (valid14(f.entity)) {
         try {
           f.anchor = copy(f.entity.location);
         } catch (error) {
@@ -10372,7 +10752,7 @@ var getStormDistractionFocus = (storm) => {
   return a;
 };
 try {
-  world20.afterEvents.entitySpawn.subscribe(profileCallback("systems/stormDistraction/event:EntitySpawnAfterEventSignal", ({ entity }) => {
+  world21.afterEvents.entitySpawn.subscribe(profileCallback("systems/stormDistraction/event:EntitySpawnAfterEventSignal", ({ entity }) => {
     if (entity?.typeId === FIREWORK_ID) registerFireworkDistraction(entity);
   }));
 } catch (error) {
@@ -10380,7 +10760,7 @@ try {
 }
 try {
   scheduleInterval("systems/stormDistraction", "gameplay", () => {
-    const now2 = system34.currentTick;
+    const now2 = system35.currentTick;
     for (const [id, s] of states3) if (now2 - s.lastSeenTick > TPS * 45) states3.delete(id);
   }, TPS * 30);
 } catch (error) {
@@ -10403,7 +10783,7 @@ var headCursor = 0;
 var blockPoint = (block) => ({ x: block.x + 0.5, y: block.y + 0.5, z: block.z + 0.5 });
 var blockKey = (point) => `${Math.floor(point.x)}|${Math.floor(point.y)}|${Math.floor(point.z)}`;
 var sameBlock = (a, b2) => !!a && blockKey(a) === blockKey(b2);
-var clearFocus = (state2, nextCheck = system35.currentTick + 1) => {
+var clearFocus = (state2, nextCheck = system36.currentTick + 1) => {
   if (!state2.structure) return;
   const focus = state2.structure;
   focus.point = void 0;
@@ -10418,7 +10798,7 @@ var clearFocus = (state2, nextCheck = system35.currentTick + 1) => {
   focus.tracked.length = 0;
   focus.nextCheck = nextCheck;
 };
-var liveSession = (head, focus) => !!focus && focus.dimensionId === head.dimension.id && system35.currentTick < focus.hardExpires && !!focus.anchor;
+var liveSession = (head, focus) => !!focus && focus.dimensionId === head.dimension.id && system36.currentTick < focus.hardExpires && !!focus.anchor;
 var validTrackedBlock = (head, point, maxDistance = STRUCTURE_TARGET_CFG.keepDistance) => {
   try {
     if (distSq(point, beamOrigin(head)) > maxDistance ** 2 || !head.dimension.isChunkLoaded(point)) return;
@@ -10436,8 +10816,8 @@ var selectNextBlock = (state2) => {
     if (!block) continue;
     focus.block = { x: block.x, y: block.y, z: block.z };
     focus.point = blockPoint(block);
-    focus.expires = system35.currentTick + STRUCTURE_LOCK_TICKS;
-    focus.acquiredTick = system35.currentTick;
+    focus.expires = system36.currentTick + STRUCTURE_LOCK_TICKS;
+    focus.acquiredTick = system36.currentTick;
     focus.lastContactTick = void 0;
     return true;
   }
@@ -10448,7 +10828,7 @@ var selectNextBlock = (state2) => {
 var isHeadStructureAttackActive = (head) => {
   const state2 = headStates.get(head.id), focus = state2?.structure;
   if (!state2 || !focus || focus.dimensionId !== head.dimension.id) return false;
-  if (!focus.anchor) return system35.currentTick < focus.expires && !!focus.point;
+  if (!focus.anchor) return system36.currentTick < focus.expires && !!focus.point;
   if (!liveSession(head, focus)) return false;
   if (focus.block && validTrackedBlock(head, focus.block)) return true;
   if (focus.frontier.length) return true;
@@ -10470,12 +10850,12 @@ var isStructureAttackActive = (storm) => {
 };
 var getHeadStructureTarget = (head) => {
   const focus = headStates.get(head.id)?.structure;
-  if (!focus || focus.dimensionId !== head.dimension.id || system35.currentTick >= focus.expires) return;
+  if (!focus || focus.dimensionId !== head.dimension.id || system36.currentTick >= focus.expires) return;
   return focus.anchor ? liveSession(head, focus) ? focus.point : void 0 : focus.point;
 };
 var recordHeadStructureContact = (head, location) => {
   const focus = headStates.get(head.id)?.structure;
-  if (focus?.block && sameBlock(focus.block, location)) focus.lastContactTick = system35.currentTick;
+  if (focus?.block && sameBlock(focus.block, location)) focus.lastContactTick = system36.currentTick;
 };
 var acknowledgeHeadStructureConversion = (head, location) => {
   const state2 = headStates.get(head.id), focus = state2?.structure;
@@ -10623,7 +11003,7 @@ var tickHeadStructureTargets = () => {
   const state2 = heads2[headCursor++ % heads2.length], head = state2.entity;
   if (!head.isValid || !isHeadActive(head) || headModeOverrides.get(head.id) === "idle" || explicitHeadTargets.has(head.id)) return;
   const storm = currentStormBodies().find((body) => body.id === state2.stormId), focus = storm ? getStormDistractionFocus(storm) : void 0;
-  scanHeadStructure(state2, system35.currentTick, focus?.kind === "structure" ? focus.anchor : void 0);
+  scanHeadStructure(state2, system36.currentTick, focus?.kind === "structure" ? focus.anchor : void 0);
 };
 
 // src/clusters/atomicFootprint.ts
@@ -10718,11 +11098,11 @@ var catalystOutput = /* @__PURE__ */ new Map();
 var outputFor = (source) => {
   let state2 = catalystOutput.get(source.id);
   if (!state2) {
-    state2 = { tick: system36.currentTick, attempts: 0, generated: 0, live: /* @__PURE__ */ new Map() };
+    state2 = { tick: system37.currentTick, attempts: 0, generated: 0, live: /* @__PURE__ */ new Map() };
     catalystOutput.set(source.id, state2);
   }
-  if (system36.currentTick - state2.tick >= Math.max(1, CATALYST_CLUSTER_CONFIG.interval)) {
-    state2.tick = system36.currentTick;
+  if (system37.currentTick - state2.tick >= Math.max(1, CATALYST_CLUSTER_CONFIG.interval)) {
+    state2.tick = system37.currentTick;
     state2.attempts = 0;
     state2.generated = 0;
   }
@@ -10762,9 +11142,9 @@ var nearSurface = (source) => {
   const radius2 = radialRadius(source);
   if (radius2 <= 0) return false;
   const cached5 = surfaceStates.get(source.id);
-  if (cached5 && cached5.radius === radius2 && system36.currentTick < cached5.nextTick) return cached5.near;
+  if (cached5 && cached5.radius === radius2 && system37.currentTick < cached5.nextTick) return cached5.near;
   const near = hasAxisSurfaceWithin(source, radius2);
-  surfaceStates.set(source.id, { near, radius: radius2, nextTick: system36.currentTick + SPAWN_CONFIG.surfaceCheckInterval });
+  surfaceStates.set(source.id, { near, radius: radius2, nextTick: system37.currentTick + SPAWN_CONFIG.surfaceCheckInterval });
   return near;
 };
 var validSource = (source, mode) => mode === "beam" ? validEntity(source) && isBeamSource2(source) : activeBodySource(source) && nearSurface(source);
@@ -10854,7 +11234,7 @@ var processTerrainImpacts = () => {
     terrainRecovery.delete(id);
     restoreTerrainImpact(entity);
   }
-  if (atomicCreationTick !== system36.currentTick && terrainCreations.length) {
+  if (atomicCreationTick !== system37.currentTick && terrainCreations.length) {
     const job2 = terrainCreations.shift();
     if (validSource(job2.source, job2.mode) && job2.source.dimension.id === job2.dimensionId) {
       const block = terrainAt(job2.source.dimension, job2.position.x, job2.position.y, job2.position.z);
@@ -10864,7 +11244,7 @@ var processTerrainImpacts = () => {
       }
     }
   }
-  if (atomicCreationTick === system36.currentTick || !terrainImpacts.length) return;
+  if (atomicCreationTick === system37.currentTick || !terrainImpacts.length) return;
   const job = terrainImpacts.shift();
   if (!validEntity(job.cluster) || job.cluster.dimension.id !== job.dimension.id) return;
   const prepared = prepareClusterFootprint(job.dimension, job.center, job.offsets.slice(job.index), job.maxBlocks - job.removed, job.allowTreeBlocks);
@@ -10872,7 +11252,7 @@ var processTerrainImpacts = () => {
     terrainImpacts.push(job);
     return;
   }
-  atomicCreationTick = system36.currentTick;
+  atomicCreationTick = system37.currentTick;
   const prior = { removed: job.removed, index: job.index };
   try {
     commitClusterFootprint(prepared, () => job.cluster, (_entity, removed) => {
@@ -10912,7 +11292,7 @@ var restoreTerrainImpact = (entity) => {
     reportCaughtError("clusters/floatingChunks", "recover persisted terrain footprint", error, { cooldownTicks: 100 });
   }
 };
-world21.afterEvents.entityLoad.subscribe(({ entity }) => restoreTerrainImpact(entity));
+world22.afterEvents.entityLoad.subscribe(({ entity }) => restoreTerrainImpact(entity));
 var terrainImpactDiagnostics = () => ({ pendingRecovery: terrainRecovery.size, pendingCreations: terrainCreations.length, atomicAdmissionTick: atomicCreationTick, jobs: terrainImpacts.map((job) => ({ cluster: job.cluster.id, variant: job.variant, flatVariant: job.flatVariant, origin: job.center, footprintDimensions: ["x", "y", "z"].map((axis) => Math.max(...job.offsets.map((p) => p[axis])) - Math.min(...job.offsets.map((p) => p[axis])) + 1), scheduled: job.offsets.length, removed: job.removed, remaining: job.offsets.length - job.index, dimension: job.dimension.id })) });
 var memberLimit = (source, spec) => {
   const skin2 = getComponentValue(source, "minecraft:skin_id", 1), phase = getComponentValue(source, "minecraft:variant", 1);
@@ -10932,14 +11312,28 @@ var pickTerrainBlockNear = (dimension, origin, radius2, preferCenter = false, mi
   for (let attempt = 0; attempt < Math.min(pickAttempts, SPAWN_CONFIG.pickAttempts); attempt++) {
     if (bounded && workNow() >= deadline) break;
     const offset = diskOffset(radius2, minimumRadius, preferCenter ? SPAWN_CONFIG.bodyCenterBias : 0.5);
-    const x = Math.floor(origin.x + offset.x), z = Math.floor(origin.z + offset.z), top = Math.min(dimension.heightRange.max - 1, Math.floor(origin.y + SPAWN_CONFIG.verticalScan));
-    for (let y = top; y >= Math.max(dimension.heightRange.min, Math.floor(origin.y - SPAWN_CONFIG.verticalScan)); y--) {
-      if (bounded && workNow() >= deadline) break;
-      const block = terrainAt(dimension, x, y, z);
-      if (!block) break;
-      if (!isValidTerrainBlock(block)) continue;
-      if (!reservedBlocks.has(reservationKey(dimension, x, y, z)) && (!accept || accept(block)) && (!best || block.y > best.y)) best = block;
-      break;
+    const x = Math.floor(origin.x + offset.x), z = Math.floor(origin.z + offset.z), top = Math.min(dimension.heightRange.max - 1, Math.floor(origin.y + SPAWN_CONFIG.verticalScan)), bottom = Math.max(dimension.heightRange.min, Math.floor(origin.y - SPAWN_CONFIG.verticalScan));
+    let hitFound = false;
+    if (top > bottom && dimension.isChunkLoaded({ x, y: top, z })) {
+      try {
+        const hit = (countRuntimeOperation("raycasts"), dimension.getBlockFromRay({ x: x + 0.5, y: top + 0.5, z: z + 0.5 }, { x: 0, y: -1, z: 0 }, { maxDistance: top - bottom + 1, includeLiquidBlocks: false, includePassableBlocks: false }));
+        if (hit?.block && isValidTerrainBlock(hit.block)) {
+          hitFound = true;
+          if (!reservedBlocks.has(reservationKey(dimension, hit.block.x, hit.block.y, hit.block.z)) && (!accept || accept(hit.block)) && (!best || hit.block.y > best.y)) best = hit.block;
+        }
+      } catch (error) {
+        reportCaughtError("clusters/floatingChunks", "downward raycast fast-path", error);
+      }
+    }
+    if (!hitFound) {
+      for (let y = top; y >= bottom; y--) {
+        if (bounded && workNow() >= deadline) break;
+        const block = terrainAt(dimension, x, y, z);
+        if (!block) break;
+        if (!isValidTerrainBlock(block)) continue;
+        if (!reservedBlocks.has(reservationKey(dimension, x, y, z)) && (!accept || accept(block)) && (!best || block.y > best.y)) best = block;
+        break;
+      }
     }
   }
   return best;
@@ -10955,7 +11349,7 @@ var enqueueAtBlock = (source, mode, block, members, radius2) => {
   if (isGrassTerrain(block.typeId) && !isDestroyerClusterSource(source) && !isCatalystState(source) || jobs.length >= SPAWN_CONFIG.queueLimit || !validSource(source, mode)) return false;
   const center2 = { x: block.x, y: block.y, z: block.z };
   if (mode === "vortex" && !withinBodyBlock(source, block)) return false;
-  const seed = block.x * 73856093 ^ block.y * 19349663 ^ block.z * 83492791 ^ system36.currentTick ^ source.id.length * 2654435761 | 0;
+  const seed = block.x * 73856093 ^ block.y * 19349663 ^ block.z * 83492791 ^ system37.currentTick ^ source.id.length * 2654435761 | 0;
   const requested = Math.max(1, Math.floor(members));
   const rawOffsets = requested === 1 ? [{ x: 0, y: 0, z: 0, d2: 0 }] : createTerrainClusterShape(block.dimension, center2, requested, radius2, seed);
   const offsets4 = mode === "vortex" ? rawOffsets.filter((offset) => withinBodyRadius(source, { x: center2.x + offset.x + 0.5, y: center2.y + offset.y + 0.5, z: center2.z + offset.z + 0.5 })) : rawOffsets;
@@ -10984,14 +11378,14 @@ var activateCommandedCluster = (cluster, source) => {
   }
 };
 var commitTerrainCreation = (job) => {
-  if (atomicCreationTick === system36.currentTick || !validSource(job.source, job.mode) || job.source.dimension.id !== job.dimensionId) return;
+  if (atomicCreationTick === system37.currentTick || !validSource(job.source, job.mode) || job.source.dimension.id !== job.dimensionId) return;
   const dimension = job.source.dimension, block = terrainAt(dimension, job.position.x, job.position.y, job.position.z);
   if (!block || block.typeId !== job.sourceType) return;
   const placement = terrainClusterImpactSpec(job.shape, job.flatVariant), offsets4 = [{ x: 0, y: 0, z: 0, d2: 0 }, ...job.offsets];
   const prepared = prepareClusterFootprint(dimension, job.position, offsets4, Math.min(64, placement.maxBlocks + 1), placement.size === "small" && isTerrainTreeBlock(job.sourceType));
   if (!prepared || !prepared.blocks.includes(block) && !prepared.blocks.some((b2) => b2.x === block.x && b2.y === block.y && b2.z === block.z)) return;
   if (!claimTerrainClusterSpawnBudget()) return;
-  atomicCreationTick = system36.currentTick;
+  atomicCreationTick = system37.currentTick;
   try {
     return commitClusterFootprint(prepared, () => createForSource(job.source, block, { x: block.x + 0.5 - placement.anchor.x, y: block.y + 1 - placement.topOffset, z: block.z + 0.5 - placement.anchor.z }), (entity, removed) => {
       entity.setRotation({ x: 0, y: 0 });
@@ -11050,7 +11444,7 @@ var scheduleWave = (source, spec) => {
   for (let index2 = kinds.length - 1; index2 >= 0; index2--) if (Math.random() > spawnChance) kinds.splice(index2, 1);
   kinds.length = Math.min(kinds.length, available2);
   const batch = { source, sourceId: source.id, spec, selected: [], remaining: kinds.length };
-  let readyTick = system36.currentTick + randomInt2(0, spec.staggerMax);
+  let readyTick = system37.currentTick + randomInt2(0, spec.staggerMax);
   for (const kind of kinds) {
     readyTick += randomInt2(spec.staggerMin, spec.staggerMax);
     scheduledSpawns.push({ batch, kind, readyTick });
@@ -11058,7 +11452,7 @@ var scheduleWave = (source, spec) => {
   scheduledSpawns.sort((a, b2) => a.readyTick - b2.readyTick);
 };
 var processScheduledSpawns = () => {
-  const tick2 = system36.currentTick;
+  const tick2 = system37.currentTick;
   let processed = 0;
   const limit = CLUSTER_WATCHDOG_LIMITS_ENABLED ? SPAWN_CONFIG.scheduledPerTick : scheduledSpawns.length;
   while (scheduledSpawns.length && scheduledSpawns[0].readyTick <= tick2 && processed < limit) {
@@ -11201,7 +11595,7 @@ var enqueueLeafGroup = (source, block) => {
   return true;
 };
 var discoverLeaves = () => {
-  const tick2 = system36.currentTick, sources = (cache.vortexSources ?? []).filter((source) => activeLeafSource(source)), alive2 = new Set(sources.map((source) => source.id));
+  const tick2 = system37.currentTick, sources = (cache.vortexSources ?? []).filter((source) => activeLeafSource(source)), alive2 = new Set(sources.map((source) => source.id));
   let rayBudget = CLUSTER_WATCHDOG_LIMITS_ENABLED ? LEAF_ABSORPTION_CONFIG.maxDiscoveryRaysPerTick : sources.length * LEAF_ABSORPTION_CONFIG.scanRays;
   for (const source of sources) {
     let state2 = leafScanState.get(source.id);
@@ -11256,7 +11650,7 @@ var processLeafOperation = (job) => {
     job.leaderOffset = offset;
     setClusterPullOwner(entity, "vortex", job.sourceId);
     markClusterActivated(entity);
-    leafGroups.set(entity.id, { leader: entity, source: job.source, sourceId: job.sourceId, born: system36.currentTick });
+    leafGroups.set(entity.id, { leader: entity, source: job.source, sourceId: job.sourceId, born: system37.currentTick });
   } else {
     const root = job.leaderOffset;
     registerGluedChild(job.leader, entity, { x: offset.x - root.x, y: offset.y - root.y, z: offset.z - root.z });
@@ -11270,7 +11664,7 @@ var cleanupLeafGroups = () => {
       leafGroups.delete(id);
       continue;
     }
-    if (!validEntity(group.source) || group.source.dimension.id !== group.leader.dimension.id || system36.currentTick - group.born > LEAF_ABSORPTION_CONFIG.timeoutTicks) {
+    if (!validEntity(group.source) || group.source.dimension.id !== group.leader.dimension.id || system37.currentTick - group.born > LEAF_ABSORPTION_CONFIG.timeoutTicks) {
       consumeClusterGroup(group.leader);
       leafGroups.delete(id);
     }
@@ -11294,7 +11688,7 @@ var processLeafJobs = () => {
   return CLUSTER_WATCHDOG_LIMITS_ENABLED ? budget2 - operations2 : 0;
 };
 var scheduleWaves = () => {
-  const tick2 = system36.currentTick, sources = [...cache.mainStormDragons ?? [], ...cache.commandedWithers ?? []].filter((source) => activeBodySource(source));
+  const tick2 = system37.currentTick, sources = [...cache.mainStormDragons ?? [], ...cache.commandedWithers ?? []].filter((source) => activeBodySource(source));
   if (!sources.length) {
     nextWaveTick.clear();
     surfaceStates.clear();
@@ -11348,7 +11742,7 @@ var startTerrainClusterJobs = () => {
 var commandedDashes = /* @__PURE__ */ new Map();
 
 // src/clusters/stormDeathScatter.ts
-import { EquipmentSlot as EquipmentSlot6, ItemStack as ItemStack7, system as system37, world as world22 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot6, ItemStack as ItemStack7, system as system38, world as world23 } from "@minecraft/server";
 var STORM_DEATH_SCATTER_CONFIG = {
   entityType: "decayed:falling_block",
   tickInterval: 1,
@@ -11492,7 +11886,7 @@ var health3 = (entity) => {
     return Infinity;
   }
 };
-var stringProperty = (entity, id) => {
+var stringProperty2 = (entity, id) => {
   if (!validEntity(entity)) return "";
   try {
     return String(entity.getProperty(id) ?? "").toLowerCase();
@@ -11509,7 +11903,7 @@ var isSolid = (block) => {
     return false;
   }
 };
-var hasTag8 = (entity, tag) => {
+var hasTag9 = (entity, tag) => {
   if (!validEntity(entity)) return false;
   try {
     return entity.hasTag(tag);
@@ -11533,8 +11927,8 @@ var isSeveredBodyIdentity = (entity) => {
   if (!validEntity(entity)) return false;
   try {
     if (entity.typeId !== "minecraft:ender_dragon" || getComponentValue(entity, "minecraft:skin_id", -1) === 10) return false;
-    const variant2 = getComponentValue(entity, "minecraft:variant", -1), phase = stringProperty(entity, "decayed:storm_phases");
-    return variant2 === 14 || variant2 === 15 || phase === "severed_left" || phase === "severed_right" || hasTag8(entity, "s_l") || hasTag8(entity, "s_r");
+    const variant2 = getComponentValue(entity, "minecraft:variant", -1), phase = stringProperty2(entity, "decayed:storm_phases");
+    return variant2 === 14 || variant2 === 15 || phase === "severed_left" || phase === "severed_right" || hasTag9(entity, "s_l") || hasTag9(entity, "s_r");
   } catch (error) {
     reportCaughtError("clusters/stormDeathScatter", 'if(entity.typeId!=="minecraft:ender_dragon"||getComponentValue(entity,"minecraft:skin_id",-1)===10)return false; const variant=getComponentV at source line 161', error);
     return false;
@@ -11542,8 +11936,8 @@ var isSeveredBodyIdentity = (entity) => {
 };
 var isKnownBody = (entity) => knownBodies.has(entity.id) || isMainStormBodyIdentity(entity);
 var isKnownSevered = (entity) => knownSevereds.has(entity.id) || isSeveredBodyIdentity(entity);
-var isPlayDead = (entity, skin2 = getComponentValue(entity, "minecraft:skin_id", -1)) => stringProperty(entity, "decayed:storm_cycles") === "play_dead" || skin2 === 2;
-var isDevour = (entity, skin2 = getComponentValue(entity, "minecraft:skin_id", -1)) => stringProperty(entity, "decayed:storm_cycles") === "devour" || stringProperty(entity, "decayed:storm_phases") === "phase_devour" || skin2 === 3;
+var isPlayDead = (entity, skin2 = getComponentValue(entity, "minecraft:skin_id", -1)) => stringProperty2(entity, "decayed:storm_cycles") === "play_dead" || skin2 === 2;
+var isDevour = (entity, skin2 = getComponentValue(entity, "minecraft:skin_id", -1)) => stringProperty2(entity, "decayed:storm_cycles") === "devour" || stringProperty2(entity, "decayed:storm_phases") === "phase_devour" || skin2 === 3;
 var refreshStormFallingBlockPayloads = () => payloadPool = [...STORM_FLESH_BLOCK_IDS, ...STORM_WITHERED_BLOCK_IDS];
 var payloads = () => payloadPool;
 var randomPayload = (mode = "mixed") => {
@@ -11599,8 +11993,8 @@ var scatterLocation = (origin) => ({
   z: origin.z + random(-STORM_DEATH_SCATTER_CONFIG.spawnSpread, STORM_DEATH_SCATTER_CONFIG.spawnSpread)
 });
 var pruneFallingBlocks = () => {
-  if (system37.currentTick - lastPruneTick2 < 20) return;
-  lastPruneTick2 = system37.currentTick;
+  if (system38.currentTick - lastPruneTick2 < 20) return;
+  lastPruneTick2 = system38.currentTick;
   for (const [id, entity] of liveFallingBlocks) if (!validEntity(entity)) liveFallingBlocks.delete(id);
 };
 var configureFallingBlock = (entity, forcedBlockType) => {
@@ -11878,11 +12272,11 @@ var startStormDeathScatterSystem = () => {
   if (started7) return;
   started7 = true;
   refreshStormFallingBlockPayloads();
-  world22.afterEvents.entitySpawn.subscribe(profileCallback("clusters/stormDeathScatter/event:EntitySpawnAfterEventSignal", ({ entity }) => {
+  world23.afterEvents.entitySpawn.subscribe(profileCallback("clusters/stormDeathScatter/event:EntitySpawnAfterEventSignal", ({ entity }) => {
     if (entity.typeId === STORM_DEATH_SCATTER_CONFIG.entityType) configureFallingBlock(entity);
   }));
   try {
-    world22.afterEvents.entityHealthChanged.subscribe(profileCallback("clusters/stormDeathScatter/event:EntityHealthChangedAfterEventSignal", ({ entity, newValue }) => {
+    world23.afterEvents.entityHealthChanged.subscribe(profileCallback("clusters/stormDeathScatter/event:EntityHealthChangedAfterEventSignal", ({ entity, newValue }) => {
       if (isKnownBody(entity)) rememberBody(entity, newValue);
       if (isKnownSevered(entity)) rememberSevered(entity, newValue);
       if (newValue <= 1 && isCatalystState(entity)) handleCatalystDeath(entity);
@@ -11892,7 +12286,7 @@ var startStormDeathScatterSystem = () => {
     reportCaughtError("clusters/stormDeathScatter", "world.afterEvents.entityHealthChanged.subscribe(({entity,newValue})=>{ if(isKnownBody(entity))rememberBody(entity,newValue); if(isKnownSever at source line 395", error);
   }
   try {
-    world22.afterEvents.entityHurt.subscribe(profileCallback("clusters/stormDeathScatter/event:EntityHurtAfterEventSignal", ({ hurtEntity }) => {
+    world23.afterEvents.entityHurt.subscribe(profileCallback("clusters/stormDeathScatter/event:EntityHurtAfterEventSignal", ({ hurtEntity }) => {
       const currentHealth = health3(hurtEntity);
       if (isKnownBody(hurtEntity)) rememberBody(hurtEntity, currentHealth);
       if (isKnownSevered(hurtEntity)) rememberSevered(hurtEntity, currentHealth);
@@ -11901,15 +12295,15 @@ var startStormDeathScatterSystem = () => {
   } catch (error) {
     reportCaughtError("clusters/stormDeathScatter", "world.afterEvents.entityHurt.subscribe(({hurtEntity})=>{ const currentHealth=health(hurtEntity); if(isKnownBody(hurtEntity))rememberBody(hur at source line 401", error);
   }
-  world22.afterEvents.entityDie.subscribe(profileCallback("clusters/stormDeathScatter/event:EntityDieAfterEventSignal", ({ deadEntity }) => routeDeathEmitter(deadEntity, "entity_die")));
+  world23.afterEvents.entityDie.subscribe(profileCallback("clusters/stormDeathScatter/event:EntityDieAfterEventSignal", ({ deadEntity }) => routeDeathEmitter(deadEntity, "entity_die")));
   try {
-    world22.afterEvents.dataDrivenEntityTrigger.subscribe(profileCallback("clusters/stormDeathScatter/event:DataDrivenEntityTriggerAfterEventSignal", ({ entity, eventId }) => {
+    world23.afterEvents.dataDrivenEntityTrigger.subscribe(profileCallback("clusters/stormDeathScatter/event:DataDrivenEntityTriggerAfterEventSignal", ({ entity, eventId }) => {
       if (/(^|:)death$/.test(String(eventId).toLowerCase())) routeDeathEmitter(entity, "data_driven_death");
     }));
   } catch (error) {
     reportCaughtError("clusters/stormDeathScatter", "world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity,eventId})=>{if((/(^|:)death$/).test(String(eventId).toLowerCase()))routeDeathEm at source line 403", error);
   }
-  system37.afterEvents.scriptEventReceive.subscribe(profileCallback("clusters/stormDeathScatter/event:ScriptEventCommandMessageAfterEventSignal", ({ id, message, sourceEntity }) => {
+  system38.afterEvents.scriptEventReceive.subscribe(profileCallback("clusters/stormDeathScatter/event:ScriptEventCommandMessageAfterEventSignal", ({ id, message, sourceEntity }) => {
     if (id === "decayed:catalyst_death" && sourceEntity?.isValid) {
       handleCatalystDeath(sourceEntity);
       return;
@@ -11944,10 +12338,10 @@ var startClusterSystem = () => {
 startClusterSystem();
 
 // src/storm_head/health.ts
-import { system as system40 } from "@minecraft/server";
+import { system as system41 } from "@minecraft/server";
 
 // src/storm_head/beamLighting.ts
-import { world as world23, system as system38 } from "@minecraft/server";
+import { world as world24, system as system39 } from "@minecraft/server";
 var BEAM_LIGHT_CFG = { enabled: true, maxLights: 64, operationsPerTick: 8, readsPerTick: 96, fadeStep: 5, fadeTicks: 2 };
 var journal = "decayed:beam_lights";
 var lights = /* @__PURE__ */ new Map();
@@ -11959,20 +12353,28 @@ var budget = 0;
 var readBudget = 0;
 var lastSaved;
 var cleanupCursor = 0;
+var saveDirty = false;
+var lastSaveTick = -Infinity;
 var key3 = (dimension, p) => `${dimension}/${p.x}/${p.y}/${p.z}`;
 var lightLevel = (type) => /^minecraft:light_block_(?:[1-9]|1[0-5])$/.test(type) ? Number(type.slice(type.lastIndexOf("_") + 1)) : 0;
 var integerPoint = (p) => p && [p.x, p.y, p.z].every(Number.isInteger);
-var save2 = () => {
+var flushSave = () => {
   const value2 = JSON.stringify({ version: 3, lights: [...lights.values()].map((l) => ({ dimension: l.dimension, point: l.point, level: l.level ?? 15 })), sessions: [...sessions].map(([owner, s]) => ({ owner, dimension: s.dimension, initialY: s.initialY, light: s.light, body: s.body, ownerPosition: s.ownerPosition })) });
   if (value2 !== lastSaved) {
-    world23.setDynamicProperty(journal, value2);
+    world24.setDynamicProperty(journal, value2);
     lastSaved = value2;
   }
+  saveDirty = false;
+  lastSaveTick = system39.currentTick;
+};
+var save2 = (force = false) => {
+  saveDirty = true;
+  if (force || system39.currentTick - lastSaveTick >= 20) flushSave();
 };
 var initialize2 = () => {
   if (initialized) return;
   initialized = true;
-  const value2 = world23.getDynamicProperty(journal);
+  const value2 = world24.getDynamicProperty(journal);
   if (typeof value2 !== "string") return;
   try {
     const data = JSON.parse(value2), cells = Array.isArray(data) ? data : data.lights;
@@ -11988,8 +12390,8 @@ var initialize2 = () => {
   }
 };
 var resetBudget = () => {
-  if (budgetTick !== system38.currentTick) {
-    budgetTick = system38.currentTick;
+  if (budgetTick !== system39.currentTick) {
+    budgetTick = system39.currentTick;
     budget = BEAM_LIGHT_CFG.operationsPerTick;
     readBudget = BEAM_LIGHT_CFG.readsPerTick;
   }
@@ -12006,7 +12408,7 @@ var end = (owner, reason, persist = true) => {
   sessions.delete(owner);
   if (ended.size >= 64) ended.delete(ended.keys().next().value);
   ended.set(owner, reason);
-  if (persist) save2();
+  if (persist) save2(true);
 };
 var syncBeamLight = (owner, dimension, contact2, entity, body) => {
   initialize2();
@@ -12031,7 +12433,7 @@ var syncBeamLight = (owner, dimension, contact2, entity, body) => {
     if (!p) return;
     const n2 = validContact?.normal ?? { x: 0, y: 1, z: 0 }, initial = { x: Math.floor(p.x + n2.x * 0.1), y: Math.floor(p.y + n2.y * 0.1), z: Math.floor(p.z + n2.z * 0.1) }, y = initial.y;
     const signature = key3(dimension.id, { x: initial.x, y, z: initial.z });
-    if (prior && session?.signature === signature && system38.currentTick < (prior.checked ?? 0) + 20) return;
+    if (prior && session?.signature === signature && system39.currentTick < (prior.checked ?? 0) + 20) return;
     const candidates2 = [{ x: initial.x, y, z: initial.z }];
     for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) candidates2.push({ x: initial.x + x, y, z: initial.z + z });
     candidates2.push({ x: initial.x, y: y + 1, z: initial.z });
@@ -12039,7 +12441,7 @@ var syncBeamLight = (owner, dimension, contact2, entity, body) => {
       const id = key3(dimension.id, point), existing = lights.get(id), block = read(dimension, point);
       if (!block) continue;
       if (existing && lightLevel(block.typeId) > 0 || block.isAir && (existing || lights.size < BEAM_LIGHT_CFG.maxLights)) {
-        const light = existing ?? { dimension: dimension.id, point, owners: /* @__PURE__ */ new Set(), level: prior ? 15 - BEAM_LIGHT_CFG.fadeStep : 15, faded: system38.currentTick };
+        const light = existing ?? { dimension: dimension.id, point, owners: /* @__PURE__ */ new Set(), level: prior ? 15 - BEAM_LIGHT_CFG.fadeStep : 15, faded: system39.currentTick };
         const created = !session;
         session ?? (session = { dimension: dimension.id, initialY: y, entity, body, rayY: validContact?.point.y, ownerPosition: entity?.isValid ? { x: Math.floor(entity.location.x), y: Math.floor(entity.location.y), z: Math.floor(entity.location.z) } : void 0 });
         const actual = lightLevel(block.typeId), changed = created || previous !== id || !light.owners.has(owner) || actual > 0 && actual !== light.level;
@@ -12063,10 +12465,10 @@ var syncBeamLight = (owner, dimension, contact2, entity, body) => {
         if (previous && previous !== id) {
           const old = lights.get(previous);
           old?.owners.delete(owner);
-          if (old && !old.owners.size) old.faded = system38.currentTick;
+          if (old && !old.owners.size) old.faded = system39.currentTick;
         }
-        light.checked = system38.currentTick;
-        session.updated = system38.currentTick;
+        light.checked = system39.currentTick;
+        session.updated = system39.currentTick;
         session.signature = signature;
         session.valid = true;
         if (changed) save2();
@@ -12083,8 +12485,8 @@ var cleanupBeamLights = (alive2) => {
   const ownerCount = sessions.size, lightCount = lights.size;
   for (const [owner, s] of sessions) {
     if (alive2.has(owner)) continue;
-    const entity = s.entity ?? world23.getEntity(owner), body = s.body ? world23.getEntity(s.body) : void 0, dimension = world23.getDimension(s.dimension);
-    if (world23.getDynamicProperty("decayed:removed_storm_" + owner) === true || s.body && world23.getDynamicProperty("decayed:removed_storm_" + s.body) === true) {
+    const entity = s.entity ?? world24.getEntity(owner), body = s.body ? world24.getEntity(s.body) : void 0, dimension = world24.getDimension(s.dimension);
+    if (world24.getDynamicProperty("decayed:removed_storm_" + owner) === true || s.body && world24.getDynamicProperty("decayed:removed_storm_" + s.body) === true) {
       end(owner, "owner removed", false);
       continue;
     }
@@ -12100,10 +12502,10 @@ var cleanupBeamLights = (alive2) => {
   for (; visited < entries.length; visited++) {
     if (budget <= 0) break;
     const [id, light] = entries[(cleanupCursor + visited) % entries.length], level = light.level ?? 15;
-    if (light.owners.size && level === 15 || system38.currentTick < (light.faded ?? -Infinity) + BEAM_LIGHT_CFG.fadeTicks) continue;
+    if (light.owners.size && level === 15 || system39.currentTick < (light.faded ?? -Infinity) + BEAM_LIGHT_CFG.fadeTicks) continue;
     budget--;
     try {
-      const block = read(world23.getDimension(light.dimension), light.point);
+      const block = read(world24.getDimension(light.dimension), light.point);
       if (!block) {
         lights.delete(id);
         lights.set(id, light);
@@ -12114,7 +12516,7 @@ var cleanupBeamLights = (alive2) => {
         const next = light.owners.size ? Math.min(15, actual + BEAM_LIGHT_CFG.fadeStep) : Math.max(0, actual - BEAM_LIGHT_CFG.fadeStep);
         block.setType(next ? `minecraft:light_block_${next}` : "minecraft:air");
         light.level = next;
-        light.faded = system38.currentTick;
+        light.faded = system39.currentTick;
         changed = true;
         if (!next) lights.delete(id);
       } else if (!light.owners.size) {
@@ -12127,6 +12529,7 @@ var cleanupBeamLights = (alive2) => {
   }
   cleanupCursor = entries.length ? (cleanupCursor + Math.max(1, visited)) % entries.length : 0;
   if (changed || ownerCount !== sessions.size || lightCount !== lights.size) save2();
+  else if (saveDirty && system39.currentTick - lastSaveTick >= 20) flushSave();
 };
 var relinquish = (block) => {
   initialize2();
@@ -12141,11 +12544,11 @@ var relinquish = (block) => {
     }
   }
   lights.delete(id);
-  save2();
+  save2(true);
 };
-world23.afterEvents.playerPlaceBlock.subscribe(({ block }) => relinquish(block));
-world23.afterEvents.playerBreakBlock.subscribe(({ block }) => relinquish(block));
-world23.afterEvents.explosion.subscribe(({ dimension }) => {
+world24.afterEvents.playerPlaceBlock.subscribe(({ block }) => relinquish(block));
+world24.afterEvents.playerBreakBlock.subscribe(({ block }) => relinquish(block));
+world24.afterEvents.explosion.subscribe(({ dimension }) => {
   for (const light of lights.values()) if (light.dimension === dimension.id) light.checked = -Infinity;
 });
 var beamLightingDiagnostics = () => ({ level: 15, budgetRemaining: budget, owners: sessions.size, activeLights: [...lights.values()].filter((l) => l.owners.size).length, lights: [...lights].map(([id, l]) => ({ id, owners: [...l.owners], position: l.point, dimension: l.dimension, level: l.level ?? 15, targetLevel: l.owners.size ? 15 : 0, pendingCleanup: !l.owners.size })), sessions: [...sessions].map(([owner, s]) => ({ owner, initialY: s.initialY, rayY: s.rayY, terrainDifference: s.rayY === void 0 ? void 0 : s.initialY - s.rayY, position: lights.get(s.light ?? "")?.point, valid: s.valid, lastUpdateTick: s.updated })), cleanupReasons: [...ended] });
@@ -12165,7 +12568,7 @@ var runConstructionSlice = (step, pressure = 0, now2 = () => Date.now()) => {
 };
 
 // src/storm_head/beamClusters.ts
-import { system as system39 } from "@minecraft/server";
+import { system as system40 } from "@minecraft/server";
 var GLUED_CHANCE = 0.42;
 var nextSpawn = /* @__PURE__ */ new Map();
 var pendingCaptures = /* @__PURE__ */ new Map();
@@ -12183,8 +12586,8 @@ var modelTick = -1;
 var modelsThisTick = 0;
 var lastGenerationTick = -1;
 var claimBeamModel = () => {
-  if (modelTick !== system39.currentTick) {
-    modelTick = system39.currentTick;
+  if (modelTick !== system40.currentTick) {
+    modelTick = system40.currentTick;
     modelsThisTick = 0;
   }
   if (modelsThisTick >= GROUND_BEAM_CFG.terrainModelsPerTick) return false;
@@ -12200,7 +12603,7 @@ var lastAttemptTick = -1;
 var lastSuccessTick = -1;
 var diagRejected = newRejects();
 var rollDiagnostics = () => {
-  const tick2 = system39.currentTick;
+  const tick2 = system40.currentTick;
   if (!diagStart) diagStart = tick2;
   else if (tick2 - diagStart >= DIAG_WINDOW_TICKS) {
     diagStart = tick2;
@@ -12212,19 +12615,19 @@ var rollDiagnostics = () => {
 var recordAttempt = () => {
   rollDiagnostics();
   diagAttempts++;
-  lastAttemptTick = system39.currentTick;
+  lastAttemptTick = system40.currentTick;
 };
 var recordSuccess = () => {
   rollDiagnostics();
   diagSucceeded++;
-  lastSuccessTick = system39.currentTick;
+  lastSuccessTick = system40.currentTick;
 };
 var recordReject = (reason) => {
   rollDiagnostics();
   diagRejected[reason]++;
 };
 var ignored = /* @__PURE__ */ new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", "minecraft:fire", "minecraft:bedrock", "minecraft:barrier", "minecraft:structure_void", "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern", "minecraft:vines", "minecraft:weeping_vines", "minecraft:twisting_vines", "minecraft:cave_vines", "minecraft:dandelion", "minecraft:poppy", "minecraft:blue_orchid", "minecraft:allium", "minecraft:azure_bluet", "minecraft:red_tulip", "minecraft:orange_tulip", "minecraft:white_tulip", "minecraft:pink_tulip", "minecraft:oxeye_daisy", "minecraft:cornflower", "minecraft:lily_of_the_valley", "minecraft:wither_rose", "minecraft:sugar_cane", "minecraft:bamboo", "minecraft:kelp", "minecraft:seagrass"]);
-var valid14 = (entity) => {
+var valid15 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -12258,13 +12661,13 @@ var contactKey = (block) => {
   const size = GROUND_BEAM_CFG.contactDedupeCell;
   return `${Math.floor(block.x / size)}|${Math.floor(block.y / size)}|${Math.floor(block.z / size)}`;
 };
-var pruneRecent = (state2, tick2 = system39.currentTick) => {
+var pruneRecent = (state2, tick2 = system40.currentTick) => {
   for (const [key4, until] of state2.recent) if (tick2 >= until) state2.recent.delete(key4);
 };
 var rememberContactSuccess = (id, block) => {
   const state2 = sweepState(id), key4 = contactKey(block);
   pruneRecent(state2);
-  state2.recent.set(key4, system39.currentTick + GROUND_BEAM_CFG.contactDedupeTicks);
+  state2.recent.set(key4, system40.currentTick + GROUND_BEAM_CFG.contactDedupeTicks);
   while (state2.recent.size > GROUND_BEAM_CFG.contactHistoryLimit) state2.recent.delete(state2.recent.keys().next().value);
 };
 var offsets = (multiplier = 1, budget2 = clusterBudget()) => {
@@ -12301,32 +12704,32 @@ var findSurface = (source, x, z, startY, constructionOnly = false) => {
 var queueCapture = (cluster, source) => {
   const owner = terrainPhaseSource(source);
   if (owner.id !== source.id) countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("decayed:beam_body_owner", owner.id);
-  countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("decayed:beam_capture_until", system39.currentTick + 200);
-  pendingCaptures.set(cluster.id, { cluster, source, dueTick: system39.currentTick + 1, attempts: 0, expires: system39.currentTick + 200 });
+  countRuntimeOperation("dynamicWrites"), cluster.setDynamicProperty("decayed:beam_capture_until", system40.currentTick + 200);
+  pendingCaptures.set(cluster.id, { cluster, source, dueTick: system40.currentTick + 1, attempts: 0, expires: system40.currentTick + 200 });
 };
 var tickPendingCaptures = () => {
   let sources;
   const finish = (id, pending4) => {
-    if (valid14(pending4.cluster)) countRuntimeOperation("dynamicWrites"), pending4.cluster.setDynamicProperty("decayed:beam_capture_until", void 0);
+    if (valid15(pending4.cluster)) countRuntimeOperation("dynamicWrites"), pending4.cluster.setDynamicProperty("decayed:beam_capture_until", void 0);
     pendingCaptures.delete(id);
   };
   let processed = 0;
   const limit = CLUSTER_WATCHDOG_LIMITS_ENABLED ? CAPTURES_PER_TICK : Math.min(32, pendingCaptures.size);
   for (const [id, pending4] of pendingCaptures) {
-    if (system39.currentTick < pending4.dueTick) continue;
+    if (system40.currentTick < pending4.dueTick) continue;
     if (++processed > limit) break;
-    if (system39.currentTick >= pending4.expires || !valid14(pending4.cluster)) {
+    if (system40.currentTick >= pending4.expires || !valid15(pending4.cluster)) {
       finish(id, pending4);
       continue;
     }
     if (!isClusterPullable(pending4.cluster)) {
-      pending4.dueTick = system39.currentTick + 4;
+      pending4.dueTick = system40.currentTick + 4;
       continue;
     }
     sources ?? (sources = collectBeamSources());
     if (!pending4.active) {
       pending4.active = true;
-      pending4.expires = system39.currentTick + 40;
+      pending4.expires = system40.currentTick + 40;
       countRuntimeOperation("dynamicWrites"), pending4.cluster.setDynamicProperty("decayed:beam_capture_until", pending4.expires);
     }
     if (relockGeneratedCluster(pending4.cluster, pending4.source, sources)) {
@@ -12335,7 +12738,7 @@ var tickPendingCaptures = () => {
     }
     pending4.attempts++;
     if (pending4.attempts >= 5) finish(id, pending4);
-    else pending4.dueTick = system39.currentTick + 8;
+    else pending4.dueTick = system40.currentTick + 8;
   }
 };
 var decorate = (cluster, source) => {
@@ -12370,7 +12773,7 @@ var spawnCluster = (source, block, constructionOnly = false, terrainCluster = fa
   if (isGrassTerrain(block.typeId) && groupedOverride !== false && !isDestroyerClusterSource(terrainPhaseSource(source.entity))) return void 0;
   const grouped = groupedOverride ?? Math.random() < GLUED_CHANCE;
   const requested = grouped ? randomInt4(SPAWN_CONFIG.beam.minMembers, Math.min(4, SPAWN_CONFIG.beam.maxMembers)) : 1;
-  const seed = block.x * 73856093 ^ block.y * 19349663 ^ block.z * 83492791 ^ system39.currentTick ^ source.entity.id.length * 2654435761 | 0;
+  const seed = block.x * 73856093 ^ block.y * 19349663 ^ block.z * 83492791 ^ system40.currentTick ^ source.entity.id.length * 2654435761 | 0;
   const shape = grouped ? createTerrainClusterShape(block.dimension, block.location, requested, SPAWN_CONFIG.beam.radius, seed) : [{ x: 0, y: 0, z: 0, d2: 0 }];
   if (!shape.length) return void 0;
   let leader, root;
@@ -12405,7 +12808,7 @@ var spawnCluster = (source, block, constructionOnly = false, terrainCluster = fa
 };
 var hitPoint = (hit) => ({ x: hit.block.x + (hit.faceLocation?.x ?? 0.5), y: hit.block.y + (hit.faceLocation?.y ?? 0.5), z: hit.block.z + (hit.faceLocation?.z ?? 0.5) });
 var getBeamTerrainContact = (source, maxAge = 0) => {
-  const cached5 = beamContacts.get(source.entity.id), tick2 = system39.currentTick;
+  const cached5 = beamContacts.get(source.entity.id), tick2 = system40.currentTick;
   if (cached5 && tick2 - cached5.tick <= maxAge && dist(cached5.origin, source.origin) < 0.01 && dist(cached5.direction, source.direction) < 1e-3) return cached5;
   let hit;
   try {
@@ -12429,7 +12832,7 @@ var onBeamPath = (source, block) => {
 };
 var finishJob2 = (id, job) => {
   spawnJobs.delete(id);
-  nextSpawn.set(id, system39.currentTick + (job.spawned > 0 ? Math.max(1, Math.round(randomInt4(GROUND_BEAM_CFG.cooldownMin, GROUND_BEAM_CFG.cooldownMax) * (1.5 - clusterPhaseProgress(terrainPhaseSource(job.source))))) : MISS_RETRY_TICKS));
+  nextSpawn.set(id, system40.currentTick + (job.spawned > 0 ? Math.max(1, Math.round(randomInt4(GROUND_BEAM_CFG.cooldownMin, GROUND_BEAM_CFG.cooldownMax) * (1.5 - clusterPhaseProgress(terrainPhaseSource(job.source))))) : MISS_RETRY_TICKS));
 };
 var processJob = (id, job) => {
   if (!claimCatalystAttempt(terrainPhaseSource(job.source))) return;
@@ -12475,7 +12878,7 @@ var startOneDueJob = (sources) => {
     sourceCursor = 0;
     return;
   }
-  const tick2 = system39.currentTick;
+  const tick2 = system40.currentTick;
   for (let checked = 0; checked < Math.min(16, sources.length); checked++) {
     const source = sources[(sourceCursor + checked) % sources.length], id = source.entity.id;
     if (spawnJobs.has(id)) continue;
@@ -12527,7 +12930,7 @@ var supportsBeamDistance = (entity) => {
 };
 var cachedVisualContact = (source) => {
   const contact2 = beamContacts.get(source.entity.id);
-  return contact2 && system39.currentTick - contact2.tick <= BEAM_VISUAL_CFG.contactMaxAge ? contact2 : void 0;
+  return contact2 && system40.currentTick - contact2.tick <= BEAM_VISUAL_CFG.contactMaxAge ? contact2 : void 0;
 };
 var tickBeamVisualContacts = (maxSources = 1) => {
   const sources = collectBeamSources().filter((source) => supportsBeamDistance(source.entity));
@@ -12567,9 +12970,9 @@ var tickBeamVisualContinuity = () => syncBeamVisualLength(true);
 var tickBeamClusters = () => {
   tickPendingCaptures();
   rollDiagnostics();
-  if (!GROUND_BEAM_CFG.enabled || lastGenerationTick === system39.currentTick) return;
-  lastGenerationTick = system39.currentTick;
-  const sources = collectBeamSources(), alive2 = new Set(sources.map((source) => source.entity.id)), tick2 = system39.currentTick;
+  if (!GROUND_BEAM_CFG.enabled || lastGenerationTick === system40.currentTick) return;
+  lastGenerationTick = system40.currentTick;
+  const sources = collectBeamSources(), alive2 = new Set(sources.map((source) => source.entity.id)), tick2 = system40.currentTick;
   for (const id of [...nextSpawn.keys()]) if (!alive2.has(id)) {
     nextSpawn.delete(id);
     spawnJobs.delete(id);
@@ -12589,7 +12992,7 @@ var tickBeamClusters = () => {
   let remaining = CLUSTER_WATCHDOG_LIMITS_ENABLED ? GROUND_BEAM_CFG.operationsPerTick : GROUND_BEAM_CFG.maxOperationsPerTick;
   let processedConstruction = false;
   for (const [id, job] of [...spawnJobs]) {
-    if (!alive2.has(id) || !valid14(job.source)) {
+    if (!alive2.has(id) || !valid15(job.source)) {
       spawnJobs.delete(id);
       recordReject("invalidSource");
       continue;
@@ -12632,7 +13035,7 @@ var getBeamClusterWorkload = () => {
   rollDiagnostics();
   let recentContacts = 0;
   for (const state2 of sweepStates.values()) recentContacts += state2.recent.size;
-  return { jobs: spawnJobs.size, pendingCaptures: pendingCaptures.size, nextSources: nextSpawn.size, contacts: beamContacts.size, sweepSources: sweepStates.size, recentContacts, windowTicks: Math.max(0, system39.currentTick - diagStart), attempts: diagAttempts, succeeded: diagSucceeded, rejected: { ...diagRejected }, lastAttemptTick, lastSuccessTick };
+  return { jobs: spawnJobs.size, pendingCaptures: pendingCaptures.size, nextSources: nextSpawn.size, contacts: beamContacts.size, sweepSources: sweepStates.size, recentContacts, windowTicks: Math.max(0, system40.currentTick - diagStart), attempts: diagAttempts, succeeded: diagSucceeded, rejected: { ...diagRejected }, lastAttemptTick, lastSuccessTick };
 };
 
 // src/storm_head/health.ts
@@ -12643,7 +13046,7 @@ var getStormSystemHealth = (route = "/health") => {
     system: "decayed:storm_head_beam",
     version: "2.5",
     route,
-    tick: system40.currentTick,
+    tick: system41.currentTick,
     startedTick: metrics.startedTick,
     ticks: metrics.tickCount,
     storms: currentStormBodies().length,
@@ -12687,7 +13090,7 @@ var reply = (source, text) => {
   }
 };
 try {
-  system40.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/health/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
+  system41.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/health/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
     if (event.id !== "decayed:storm_system" && event.id !== "decayed:storm_system_health") return;
     const message = String(event.message ?? "health").trim().toLowerCase(), path = message === "root" || message === "/" ? "/" : "/health", health5 = getStormSystemRoute(path);
     if (health5) reply(event.sourceEntity, formatStormSystemHealth(health5));
@@ -12697,7 +13100,7 @@ try {
 }
 
 // src/systems/stormSkullLaunch.ts
-import { system as system41, world as world24 } from "@minecraft/server";
+import { system as system42, world as world25 } from "@minecraft/server";
 var records = [];
 var flights = /* @__PURE__ */ new Map();
 var nextAttempt = /* @__PURE__ */ new Map();
@@ -12717,7 +13120,7 @@ var tickStormSkullFlights = () => {
   for (const [id, flight] of flights) {
     if (remaining-- <= 0) break;
     flights.delete(id);
-    const age = system41.currentTick - flight.shot.tick;
+    const age = system42.currentTick - flight.shot.tick;
     flight.shot.lifetime = age;
     if (!flight.entity.isValid) {
       (_a = flight.shot).removal ?? (_a.removal = "removed; cause unavailable");
@@ -12730,8 +13133,8 @@ var tickStormSkullFlights = () => {
       flights.set(id, flight);
     } else flight.shot.removal = "monitor expired; entity still valid";
   }
-  if (system41.currentTick % 200 === 0) {
-    for (const [id, tick2] of nextAttempt) if (system41.currentTick - tick2 > 1200) nextAttempt.delete(id);
+  if (system42.currentTick % 200 === 0) {
+    for (const [id, tick2] of nextAttempt) if (system42.currentTick - tick2 > 1200) nextAttempt.delete(id);
   }
 };
 var recordStormSkullImpact = (entity, terrain) => {
@@ -12743,7 +13146,7 @@ var recordStormSkullImpact = (entity, terrain) => {
   if (terrain) STORM_SKULL_METRICS.terrainImpacts++;
 };
 var launchStormSkull = (head, type, speed, target, terrain = false) => {
-  const tick2 = system41.currentTick;
+  const tick2 = system42.currentTick;
   if (tick2 < (nextAttempt.get(head.id) ?? -Infinity)) {
     STORM_SKULL_METRICS.duplicatesPrevented++;
     return false;
@@ -12816,30 +13219,30 @@ var launchStormSkull = (head, type, speed, target, terrain = false) => {
     return false;
   }
 };
-world24.afterEvents?.projectileHitBlock?.subscribe(profileCallback("systems/stormSkullLaunch/event:ProjectileHitBlockAfterEventSignal", ({ projectile }) => recordStormSkullImpact(projectile, true)));
-world24.afterEvents?.projectileHitEntity?.subscribe(profileCallback("systems/stormSkullLaunch/event:ProjectileHitEntityAfterEventSignal", ({ projectile }) => recordStormSkullImpact(projectile, false)));
-world24.afterEvents?.entityRemove?.subscribe(profileCallback("systems/stormSkullLaunch/event:EntityRemoveAfterEventSignal", ({ removedEntityId }) => {
+world25.afterEvents?.projectileHitBlock?.subscribe(profileCallback("systems/stormSkullLaunch/event:ProjectileHitBlockAfterEventSignal", ({ projectile }) => recordStormSkullImpact(projectile, true)));
+world25.afterEvents?.projectileHitEntity?.subscribe(profileCallback("systems/stormSkullLaunch/event:ProjectileHitEntityAfterEventSignal", ({ projectile }) => recordStormSkullImpact(projectile, false)));
+world25.afterEvents?.entityRemove?.subscribe(profileCallback("systems/stormSkullLaunch/event:EntityRemoveAfterEventSignal", ({ removedEntityId }) => {
   var _a;
   const flight = flights.get(removedEntityId);
   if (!flight) return;
   flights.delete(removedEntityId);
-  flight.shot.lifetime = system41.currentTick - flight.shot.tick;
+  flight.shot.lifetime = system42.currentTick - flight.shot.tick;
   (_a = flight.shot).removal ?? (_a.removal = "removed; cause unavailable");
   if (flight.shot.lifetime <= STORM_SKULL_LAUNCH.earlyTicks) STORM_SKULL_METRICS.earlyRemovals++;
 }));
 
 // src/storm_head/terrain.ts
-import { system as system45, world as world27 } from "@minecraft/server";
+import { system as system46, world as world28 } from "@minecraft/server";
 
 // src/systems/stormBlockRules.ts
-import { system as system42 } from "@minecraft/server";
+import { system as system43 } from "@minecraft/server";
 var nextTick = -1;
 var cached3;
 var lastFilters;
 var excluded = [];
 var getStormBlockFilters = () => {
-  if (cached3 && system42.currentTick < nextTick) return cached3;
-  nextTick = system42.currentTick + 40;
+  if (cached3 && system43.currentTick < nextTick) return cached3;
+  nextTick = system43.currentTick + 40;
   const enabled4 = (key4) => Config.get(`stormBehavior.destruction.filters.${key4}`, false) !== false;
   return cached3 = { eatObsidian: enabled4("eat_obsidian"), eatLiquids: enabled4("eat_liquids"), eatBedrock: enabled4("eat_bedrock"), eatCmdBlocks: enabled4("eat_command_blocks"), eatBarrier: enabled4("eat_barrier"), eatStructureBlocks: enabled4("eat_structure_blocks") };
 };
@@ -12906,10 +13309,10 @@ var igniteTormentedCreeperBlast = (dimension, location, fireId, radius2) => {
 };
 
 // src/systems/WitherCombat.ts
-import { system as system44, world as world26 } from "@minecraft/server";
+import { system as system45, world as world27 } from "@minecraft/server";
 
 // src/systems/stormAI.ts
-import { system as system43, world as world25 } from "@minecraft/server";
+import { system as system44, world as world26 } from "@minecraft/server";
 var clamp9 = (value2, min, max) => Math.min(max, Math.max(min, value2));
 var num = (key4, fallback2) => {
   const raw = Config.get(key4, fallback2), value2 = typeof raw === "number" ? raw : Number(raw);
@@ -13002,7 +13405,7 @@ var StormAIController = class {
     this.lastStuckCheckTick = /* @__PURE__ */ new Map();
     this.dormantStorms = /* @__PURE__ */ new Set();
     this._refreshCfg = () => {
-      const tick2 = system43.currentTick;
+      const tick2 = system44.currentTick;
       if (this._cfg && tick2 - this._cfgTick < 40) return this._cfg;
       this._cfgTick = tick2;
       this._cfg = {
@@ -13058,7 +13461,7 @@ var StormAIController = class {
       }
       this.dormantStorms.delete(storm.id);
       try {
-        const tick2 = system43.currentTick;
+        const tick2 = system44.currentTick;
         this._cachedNearestPlayer = this.getNearestPlayer(storm);
         this.checkStuck(storm, tick2);
         if (tick2 % config3.decisionInterval === 0) this.performLearningStep(storm);
@@ -13116,7 +13519,7 @@ var StormAIController = class {
       const distanceSq2 = nearest3 ? this.distSq(storm.location, nearest3.location) : 9999;
       const distanceState = distanceSq2 < 400 ? "CLOSE" : "FAR";
       const frustration = dynNumber(storm, "storm_frustration", 0), combatState = frustration > 5 ? "RAGE" : "CALM";
-      const hungerState = system43.currentTick - dynNumber(storm, "last_fed_tick", -9999) > 600 ? "HUNGRY" : "FED";
+      const hungerState = system44.currentTick - dynNumber(storm, "last_fed_tick", -9999) > 600 ? "HUNGRY" : "FED";
       let verticalState = "LEVEL";
       if (nearest3) {
         const dy = nearest3.location.y - storm.location.y;
@@ -13195,7 +13598,7 @@ var StormAIController = class {
       } catch (error) {
         reportCaughtError("systems/stormAI", 'const hp=storm.getComponent("minecraft:health"); if(hp){hpPct=hp.currentValue/Math.max(1,hp.effectiveMax);hpLost=data.startHP-hp.currentValu at source line 272', error);
       }
-      const ticksSinceHit = system43.currentTick - dynNumber(storm, "last_hit_tick", 0);
+      const ticksSinceHit = system44.currentTick - dynNumber(storm, "last_hit_tick", 0);
       let frustration = 0;
       if (ticksSinceHit > rewardConfig.boredomTick) {
         reward += rewardConfig.boredomPenalty;
@@ -13214,7 +13617,7 @@ var StormAIController = class {
         if (hpPct > 0.8) reward += rewardConfig.hintDefensiveCoward;
       } else if (lastAction === this.ACTION_SIEGE && improvement < -100) reward += rewardConfig.hintSiegeKite;
       else if (lastAction === this.ACTION_RAGE_LITE) {
-        const hungry = system43.currentTick - dynNumber(storm, "last_fed_tick", -9999) > 600;
+        const hungry = system44.currentTick - dynNumber(storm, "last_fed_tick", -9999) > 600;
         reward += frustration > 25 && hungry ? 5 : -2;
       }
       return reward;
@@ -13235,7 +13638,7 @@ var StormAIController = class {
       }
     };
     this.applyCurrentAction = (storm) => {
-      const config3 = this._cfg ?? this._refreshCfg(), refresh = system43.currentTick % 20 === 0;
+      const config3 = this._cfg ?? this._refreshCfg(), refresh = system44.currentTick % 20 === 0;
       const action = dynNumber(storm, "q_last_action", this.ACTION_AGGRESSIVE);
       const nearest3 = this._cachedNearestPlayer ?? this.getNearestPlayer(storm), distance6 = Math.sqrt(nearest3 ? this.distSq(storm.location, nearest3.location) : 99999);
       this.alertness = 0;
@@ -13265,7 +13668,7 @@ var StormAIController = class {
         } else if (action === this.ACTION_SIEGE) {
           this.alertness = 0.5;
           if (refresh) this.removeEffects(storm, ["speed", "strength", "resistance", "regeneration"]);
-          if (system43.currentTick % 120 === 0 && nearest3) this.tryBunkerBuster(storm, nearest3);
+          if (system44.currentTick % 120 === 0 && nearest3) this.tryBunkerBuster(storm, nearest3);
         } else if (action === this.ACTION_RAGE_LITE) {
           this.alertness = 3.5;
         }
@@ -13295,7 +13698,7 @@ var StormAIController = class {
     };
     this.updateSmartSkulls = (storm) => {
       const config3 = this._cfg ?? this._refreshCfg();
-      if (system43.currentTick % config3.skullTickMod !== 0) return;
+      if (system44.currentTick % config3.skullTickMod !== 0) return;
       const action = dynNumber(storm, "q_last_action", this.ACTION_AGGRESSIVE);
       this.runSkullLogic(storm, action === this.ACTION_SIEGE ? config3.skullSiegeHoming : config3.skullBaseHoming, config3.skullSearchRadius);
     };
@@ -13399,7 +13802,7 @@ var StormAIController = class {
   }
 };
 var StormAI = new StormAIController();
-world25.afterEvents.entityHurt.subscribe(profileCallback("systems/stormAI/event:EntityHurtAfterEventSignal", (event) => {
+world26.afterEvents.entityHurt.subscribe(profileCallback("systems/stormAI/event:EntityHurtAfterEventSignal", (event) => {
   try {
     const hurt = event.hurtEntity;
     if (!hurt?.isValid) return;
@@ -13415,16 +13818,16 @@ world25.afterEvents.entityHurt.subscribe(profileCallback("systems/stormAI/event:
         const key4 = `qtable_${state2}_${action}`;
         countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty(key4, dynNumber(storm, key4, 0) - 5);
       }
-      countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("last_hit_tick", system43.currentTick);
+      countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("last_hit_tick", system44.currentTick);
       return;
     }
     if (hurt.typeId === "decayed:wither_storm" || isActiveStormBody(hurt) || isCatalystState(hurt) && entityHasSheared(hurt)) storm = hurt;
-    if (storm) countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("last_hit_tick", system43.currentTick);
+    if (storm) countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("last_hit_tick", system44.currentTick);
   } catch (error) {
     reportCaughtError("systems/stormAI", 'const hurt=event.hurtEntity; if(!hurt?.isValid)return; const isHead=hurt.typeId==="decayed:storm_head"||(hurt.typeId==="minecraft:ender_drag at source line 449', error);
   }
 }));
-world25.afterEvents.entityHitEntity.subscribe(profileCallback("systems/stormAI/event:EntityHitEntityAfterEventSignal", (event) => {
+world26.afterEvents.entityHitEntity.subscribe(profileCallback("systems/stormAI/event:EntityHitEntityAfterEventSignal", (event) => {
   try {
     let attacker = event.damagingEntity;
     const victim = event.hitEntity;
@@ -13444,7 +13847,7 @@ world25.afterEvents.entityHitEntity.subscribe(profileCallback("systems/stormAI/e
 }));
 scheduleInterval("systems/stormAI", "gameplay", () => {
   const config3 = StormAI._refreshCfg();
-  if (!config3.enabled || !config3.aura.enabled || system43.currentTick % config3.aura.tickInterval !== 0) return;
+  if (!config3.enabled || !config3.aura.enabled || system44.currentTick % config3.aura.tickInterval !== 0) return;
   for (const wither of cache.commandedWithers ?? []) {
     if (!wither?.isValid || !isCatalystState(wither) || (wither.getComponent("minecraft:health")?.currentValue ?? 0) <= 1) continue;
     try {
@@ -13489,7 +13892,7 @@ var beginSideGlide = (wither, side2) => {
     if (wither.isValid) wither.removeTag(side2);
   }, 26);
 };
-system43.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormAI/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
+system44.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/stormAI/event:ScriptEventCommandMessageAfterEventSignal", (event) => {
   if ((event.id === "decayed:lefty" || event.id === "decayed:righty") && event.sourceEntity?.isValid) beginSideGlide(event.sourceEntity, event.id === "decayed:lefty" ? "lefty" : "righty");
 }));
 
@@ -13642,7 +14045,7 @@ var nextDash = /* @__PURE__ */ new Map();
 var _cachedCombatCfg = null;
 var _combatCfgTick = -1;
 var CC = () => {
-  const tick2 = system44.currentTick;
+  const tick2 = system45.currentTick;
   if (_cachedCombatCfg && tick2 - _combatCfgTick < 40) return _cachedCombatCfg;
   _cachedCombatCfg = C();
   _combatCfgTick = tick2;
@@ -13674,7 +14077,7 @@ var playDashAnim = (w, type) => {
 };
 function pickDashType(w, c) {
   if (!w?.isValid) return null;
-  const now2 = system44.currentTick, id = w.id;
+  const now2 = system45.currentTick, id = w.id;
   const cached5 = senseCache.get(id);
   if (cached5 && now2 - cached5.t < c.dash.senseReuse) return cached5.res;
   let best = null, bestD = 1e18;
@@ -13716,7 +14119,7 @@ function pickDashType(w, c) {
   return res;
 }
 function scheduleNext(w, c, aiAction2) {
-  const now2 = system44.currentTick;
+  const now2 = system45.currentTick;
   let mn = c.dash.delayMin, mx = c.dash.delayMax;
   if (c.dash.ai.enabled) {
     if (aiAction2 === 0) {
@@ -13745,14 +14148,14 @@ function scheduleNext(w, c, aiAction2) {
 }
 function startDash(w, type, c, force = false) {
   if (!isCatalystState(w) || (w.getComponent("minecraft:health")?.currentValue ?? 0) <= 1) return;
-  if (!w?.isValid || dashState.has(w.id) || system44.currentTick < (nextDash.get(w.id) ?? 0)) return;
+  if (!w?.isValid || dashState.has(w.id) || system45.currentTick < (nextDash.get(w.id) ?? 0)) return;
   if (c.dash.requireGateComponent && !hasComp(w, c.dash.gateComponent)) {
     setDash(w, c.dash.propName, "none");
     return;
   }
   const fwd = type === "forward";
   const mn = fwd ? c.dash.fwdDurMin : c.dash.durMin, mx = fwd ? c.dash.fwdDurMax : c.dash.durMax;
-  dashState.set(w.id, { w, st: system44.currentTick, dur: rI(Math.max(40, mn), Math.max(40, mn, mx)), type, direction: w.getViewDirection(), lastTick: system44.currentTick });
+  dashState.set(w.id, { w, st: system45.currentTick, dur: rI(Math.max(40, mn), Math.max(40, mn, mx)), type, direction: w.getViewDirection(), lastTick: system45.currentTick });
   setDash(w, c.dash.propName, dashVal(type));
   playDashAnim(w, type);
   const ai = Number(w.getDynamicProperty("q_last_action")) || 0;
@@ -13783,13 +14186,13 @@ var fireStormHeadSkull = (s, aim, terrain = false) => {
   } catch (error) {
     reportCaughtError("systems/WitherCombat", "play head skull shot animation", error, { cooldownTicks: 100 });
   }
-  lastHeadShot.set(s.id, system44.currentTick);
+  lastHeadShot.set(s.id, system45.currentTick);
   return true;
 };
 var headShotCursor = 0;
 var nextHeadShotCheck = 0;
 var tickHeadSkulls = () => {
-  const tick2 = system44.currentTick;
+  const tick2 = system45.currentTick;
   if (tick2 < nextHeadShotCheck) return;
   nextHeadShotCheck = tick2 + 20;
   const heads2 = cache.stormHeadDragons ?? [], alive2 = new Set(heads2.map((head) => head.id));
@@ -13810,7 +14213,7 @@ var tickHeadSkulls = () => {
     }
   }
 };
-system44.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/WitherCombat/event:ScriptEventCommandMessageAfterEventSignal", (ev) => {
+system45.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/WitherCombat/event:ScriptEventCommandMessageAfterEventSignal", (ev) => {
   const c = CC();
   if (!c.enabled) return;
   const s = ev.sourceEntity;
@@ -13824,7 +14227,7 @@ system44.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/Withe
     active.delete(s.id);
     dashState.delete(s.id);
     setDash(s, c.dash.propName, "none");
-    nextDash.set(s.id, system44.currentTick + 60);
+    nextDash.set(s.id, system45.currentTick + 60);
     return;
   }
   if (ev.id === "decayed:debug_dash" && isCatalystState(s)) {
@@ -13846,7 +14249,7 @@ scheduleInterval("systems/WitherCombat", "gameplay", () => {
     dashState.clear();
     return;
   }
-  const now2 = system44.currentTick;
+  const now2 = system45.currentTick;
   if (c.dash.tick > 1 && now2 % c.dash.tick !== 0) return;
   for (const [id, st] of dashState) {
     const w = st.w;
@@ -13930,7 +14333,7 @@ scheduleInterval("systems/WitherCombat", "gameplay", () => {
   }
   if (senseCache.size > 256 && now2 % 200 === 0) senseCache.clear();
 }, 1);
-world26.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal", ({ source }) => {
+world27.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal", ({ source }) => {
   const c = CC();
   if (!c.enabled || !c.fire.enabled) return;
   if (!source?.isValid) return;
@@ -13938,7 +14341,7 @@ world26.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/e
   if (!dim || !loc) return;
   const id = source.typeId;
   if (id === "decayed:withered_creeper") {
-    if (!world26.gameRules.mobGriefing) return;
+    if (!world27.gameRules.mobGriefing) return;
     const radius2 = Math.min(c.fire.radius, source.getComponent("minecraft:is_charged") ? 6 : 4);
     const fireId2 = c.fire.tormented, blastLocation = { ...loc };
     scheduleNextTick("systems/WitherCombat/creeper-fire", "gameplay", () => {
@@ -13972,7 +14375,7 @@ var cursor3 = 0;
 var HEAD_TERRAIN = { burstMin: 600, burstMax: 2400, shotMin: 100, shotMax: 300, shots: 3, range: 96, probes: 4 };
 var shotsPerBurst = () => Math.max(1, Math.min(4, Math.floor(Number(Config.get("stormBehavior.combat.head_terrain.shots_per_burst", HEAD_TERRAIN.shots)) || HEAD_TERRAIN.shots)));
 var record2 = (state2, event) => {
-  state2.history.push({ tick: system45.currentTick, event });
+  state2.history.push({ tick: system46.currentTick, event });
   if (state2.history.length > 8) state2.history.shift();
 };
 var terrainTarget = (head) => {
@@ -13995,7 +14398,7 @@ var headTerrainDiagnostic = (head) => {
   return { skulls: stormSkullDiagnostic(head.id), headId: head.id, headActive: isHeadActive(head), beamActive: isBeamSource(head), terrainBurstActive: !!state2?.remaining, nextTerrainShot: state2?.nextShot ?? null, nextTerrainBurst: state2?.nextBurst ?? null, lastTerrainTarget: state2?.lastTarget ?? null, history: state2?.history ?? [] };
 };
 var tickHeadTerrain = () => {
-  const heads2 = currentHeads(), alive2 = new Set(heads2.map((head) => head.id)), tick2 = system45.currentTick;
+  const heads2 = currentHeads(), alive2 = new Set(heads2.map((head) => head.id)), tick2 = system46.currentTick;
   for (const id of bursts.keys()) if (!alive2.has(id)) bursts.delete(id);
   for (const head of heads2) {
     if (!isHeadActive(head)) {
@@ -14028,10 +14431,10 @@ var tickHeadTerrain = () => {
     }
   }
 };
-world27.beforeEvents.explosion.subscribe(profileCallback("storm_head/terrain/event:ExplosionBeforeEventSignal", (event) => {
+world28.beforeEvents.explosion.subscribe(profileCallback("storm_head/terrain/event:ExplosionBeforeEventSignal", (event) => {
   if (event.source?.getDynamicProperty("decayed:terrain_shot") === true) event.setImpactedBlocks(event.getImpactedBlocks().filter((block) => canStormDestroy(block)));
 }));
-system45.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/terrain/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
+system46.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/terrain/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
   if (id !== "decayed:head_terrain_diagnose") return;
   for (const head of currentHeads().filter((head2) => !sourceEntity || head2.dimension.id === sourceEntity.dimension.id && Math.hypot(head2.location.x - sourceEntity.location.x, head2.location.y - sourceEntity.location.y, head2.location.z - sourceEntity.location.z) < 160)) {
     const d = headTerrainDiagnostic(head);
@@ -14041,11 +14444,11 @@ system45.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/te
 }));
 
 // src/storm_head/runtime.ts
-import { system as system48 } from "@minecraft/server";
+import { system as system49 } from "@minecraft/server";
 
 // src/storm_head/availability.ts
-import { system as system46 } from "@minecraft/server";
-var valid15 = (entity) => {
+import { system as system47 } from "@minecraft/server";
+var valid16 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -14062,7 +14465,7 @@ var beamProperty = (entity) => {
   }
 };
 var supportsBeam = (entity) => entity.typeId === "decayed:storm_head" || isSkin10Dragon(entity);
-var setProperty2 = (entity, value2) => supportsBeam(entity) && setDeclaredProperty(entity, "decayed:has_beam", value2);
+var setProperty3 = (entity, value2) => supportsBeam(entity) && setDeclaredProperty(entity, "decayed:has_beam", value2);
 var numberConfig2 = (key4, fallback2, min, max) => {
   const raw = Number(Config.get(`beam.headState.${key4}`, fallback2));
   return Number.isFinite(raw) ? Math.min(max, Math.max(min, raw)) : fallback2;
@@ -14081,23 +14484,23 @@ var config = () => {
   };
 };
 var setBeamForceMode = (source, mode) => {
-  if (!valid15(source) || !supportsBeam(source)) return;
+  if (!valid16(source) || !supportsBeam(source)) return;
   if (mode === "auto") {
     beamForceModes.delete(source.id);
-    if (!isHeadActive(source)) setProperty2(source, false);
+    if (!isHeadActive(source)) setProperty3(source, false);
     return;
   }
   beamForceModes.set(source.id, mode);
-  setProperty2(source, mode === "on" && isHeadActive(source));
+  setProperty3(source, mode === "on" && isHeadActive(source));
 };
 var getBeamForceMode = (source) => beamForceModes.get(source.id) ?? "auto";
 var tickBeamAvailability = () => {
-  const cfg2 = config(), tick2 = system46.currentTick, alive2 = /* @__PURE__ */ new Set();
+  const cfg2 = config(), tick2 = system47.currentTick, alive2 = /* @__PURE__ */ new Set();
   for (const head of currentHeads()) {
-    if (!valid15(head) || !supportsBeam(head)) continue;
+    if (!valid16(head) || !supportsBeam(head)) continue;
     alive2.add(head.id);
     if (!isHeadActive(head)) {
-      setProperty2(head, false);
+      setProperty3(head, false);
       releaseBeamLocksForSource(head);
       attackTargets.delete(head.id);
       headAimTargets.delete(head.id);
@@ -14117,7 +14520,7 @@ var tickBeamAvailability = () => {
       }
       state3.entity = head;
       state3.lastSeen = tick2;
-      if ((state3.applied !== enabled5 || beamProperty(head) !== enabled5) && setProperty2(head, enabled5)) state3.applied = enabled5;
+      if ((state3.applied !== enabled5 || beamProperty(head) !== enabled5) && setProperty3(head, enabled5)) state3.applied = enabled5;
       continue;
     }
     let state2 = outageStates.get(head.id);
@@ -14132,16 +14535,16 @@ var tickBeamAvailability = () => {
       state2.nextOutage = state2.disabledUntil + randomInt(cfg2.intervalMin, cfg2.intervalMax);
     }
     const enabled4 = !cfg2.enabled || tick2 >= state2.disabledUntil;
-    if ((state2.applied !== enabled4 || beamProperty(head) !== enabled4) && setProperty2(head, enabled4)) state2.applied = enabled4;
+    if ((state2.applied !== enabled4 || beamProperty(head) !== enabled4) && setProperty3(head, enabled4)) state2.applied = enabled4;
   }
   for (const [id, state2] of outageStates) if (!alive2.has(id)) {
-    if (valid15(state2.entity)) setProperty2(state2.entity, false);
+    if (valid16(state2.entity)) setProperty3(state2.entity, false);
     outageStates.delete(id);
   }
 };
 
 // src/storm_head/debug.ts
-import { world as world28 } from "@minecraft/server";
+import { world as world29 } from "@minecraft/server";
 var particle = (player, id, position) => {
   try {
     player.dimension.spawnParticle(id, position);
@@ -14187,7 +14590,7 @@ var setStormSystemDebug = (player, value2) => {
   }
 };
 var tickStormSystemDebug = () => {
-  const players3 = (countRuntimeOperation("entityQueries"), world28.getAllPlayers());
+  const players3 = (countRuntimeOperation("entityQueries"), world29.getAllPlayers());
   if (players3.length === 0) return;
   for (const player of players3) try {
     if (player.hasTag(DEBUG_CFG.tag)) draw(player);
@@ -14206,8 +14609,8 @@ var tickStormSystemDebug = () => {
 };
 
 // src/storm_head/headController.ts
-import { system as system47 } from "@minecraft/server";
-var valid16 = (entity) => {
+import { system as system48 } from "@minecraft/server";
+var valid17 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -14221,17 +14624,17 @@ var targetCursor = 0;
 var targetQueryHeads = /* @__PURE__ */ new Set();
 var formidibombTarget = (head) => {
   const lock = formidibombLocks.get(head.id);
-  if (!lock || !valid16(lock.bomb)) {
+  if (!lock || !valid17(lock.bomb)) {
     formidibombLocks.delete(head.id);
     return void 0;
   }
   return lock.bomb;
 };
 var refreshFormidibombLocks = (heads2, tick2) => {
-  const liveHeads = new Set(heads2.filter((head) => valid16(head) && isHeadActive(head)).map((head) => head.id)), reserved2 = /* @__PURE__ */ new Set();
+  const liveHeads = new Set(heads2.filter((head) => valid17(head) && isHeadActive(head)).map((head) => head.id)), reserved2 = /* @__PURE__ */ new Set();
   for (const [headId, lock] of [...formidibombLocks]) {
     const head = heads2.find((candidate) => candidate.id === headId);
-    if (!head || !liveHeads.has(headId) || !headBindings.has(headId) || !valid16(lock.bomb) || head.dimension.id !== lock.bomb.dimension.id) {
+    if (!head || !liveHeads.has(headId) || !headBindings.has(headId) || !valid17(lock.bomb) || head.dimension.id !== lock.bomb.dimension.id) {
       formidibombLocks.delete(headId);
       continue;
     }
@@ -14247,10 +14650,10 @@ var refreshFormidibombLocks = (heads2, tick2) => {
   nextFormidibombScan = tick2 + FORMIDIBOMB_TARGET_CFG.scanInterval;
   const usedHeads = new Set(formidibombLocks.keys());
   for (const bomb of cache.primedFormidibombs ?? []) {
-    if (!valid16(bomb) || bomb.typeId !== FORMIDIBOMB_TARGET_CFG.entityType || reserved2.has(bomb.id)) continue;
+    if (!valid17(bomb) || bomb.typeId !== FORMIDIBOMB_TARGET_CFG.entityType || reserved2.has(bomb.id)) continue;
     let best, bestD = FORMIDIBOMB_TARGET_CFG.detectionRadius ** 2;
     for (const head of heads2) {
-      if (!valid16(head) || !isHeadActive(head) || !headBindings.has(head.id) || usedHeads.has(head.id) || head.dimension.id !== bomb.dimension.id) continue;
+      if (!valid17(head) || !isHeadActive(head) || !headBindings.has(head.id) || usedHeads.has(head.id) || head.dimension.id !== bomb.dimension.id) continue;
       const d = distSq(head.location, bomb.location);
       if (d <= bestD) {
         best = head;
@@ -14326,14 +14729,14 @@ var bindHeads = (heads2, storms) => {
     attackTargets.delete(id);
   }
   for (const head of heads2) try {
-    if (!valid16(head)) continue;
+    if (!valid17(head)) continue;
     if (isCommandedHead(head) || typeof head.getDynamicProperty(STORM_HEAD_OWNER) === "string") {
       const owner = isCommandedHead(head) ? commandedHeadOwner(head) : stormHeadOwner(head);
       if (owner) headBindings.set(head.id, owner.id);
       else headBindings.delete(head.id);
       continue;
     }
-    const group = headGroup(head), compatible = grouped[group].filter((storm) => valid16(storm) && storm.dimension.id === head.dimension.id), linked = compatible.flatMap((storm) => COMMANDED_SLOTS.flatMap((slot2, index3) => storm.getDynamicProperty("decayed:storm_head_" + slot2) === head.id ? [{ storm, index: index3 }] : [])), existing = headBindings.get(head.id), bound = compatible.find((storm) => storm.id === existing), best = linked.length === 1 ? linked[0].storm : bound ?? (compatible.length === 1 ? compatible[0] : void 0), index2 = linked.length === 1 ? linked[0].index : [0, 1, 2].find((i2) => head.hasTag("bm" + (i2 + 1))) ?? headStates.get(head.id)?.seatIndex ?? 0, slot = COMMANDED_SLOTS[index2];
+    const group = headGroup(head), compatible = grouped[group].filter((storm) => valid17(storm) && storm.dimension.id === head.dimension.id), linked = compatible.flatMap((storm) => COMMANDED_SLOTS.flatMap((slot2, index3) => storm.getDynamicProperty("decayed:storm_head_" + slot2) === head.id ? [{ storm, index: index3 }] : [])), existing = headBindings.get(head.id), bound = compatible.find((storm) => storm.id === existing), best = linked.length === 1 ? linked[0].storm : bound ?? (compatible.length === 1 ? compatible[0] : void 0), index2 = linked.length === 1 ? linked[0].index : [0, 1, 2].find((i2) => head.hasTag("bm" + (i2 + 1))) ?? headStates.get(head.id)?.seatIndex ?? 0, slot = COMMANDED_SLOTS[index2];
     if (!best || !slot || distSq(best.location, head.location) > HEAD_CFG.acquireDistance ** 2 || best.getComponent("minecraft:skin_id")?.value === 3 && index2 > 0 && stormHeadProgressionRemaining(best) > 0) {
       headBindings.delete(head.id);
       continue;
@@ -14397,7 +14800,7 @@ var targetDescriptor = (entity) => {
   return { entity, point: targetPoint(entity), fast };
 };
 var targetAllowedForHead = (head, target, anchorYaw, severed, reserved2) => {
-  if (!valid16(target) || reserved2.has(target.id) || target.typeId === "decayed:cluster" || !canBeamTarget(head, target)) return false;
+  if (!valid17(target) || reserved2.has(target.id) || target.typeId === "decayed:cluster" || !canBeamTarget(head, target)) return false;
   try {
     if (target.getEffect("minecraft:invisibility")) return false;
   } catch (error) {
@@ -14416,7 +14819,7 @@ var refreshAttackCandidate = (head, anchorYaw, severed, reserved2) => {
     return void 0;
   }
   const existing = headAimTargets.get(head.id);
-  if (valid16(existing) && targetAllowedForHead(head, existing, anchorYaw, severed, reserved2) && distSq(head.location, existing.location) <= BEAM_CFG.stormMaxDistance ** 2) {
+  if (valid17(existing) && targetAllowedForHead(head, existing, anchorYaw, severed, reserved2) && distSq(head.location, existing.location) <= BEAM_CFG.stormMaxDistance ** 2) {
     reserved2.add(existing.id);
     return existing;
   }
@@ -14430,7 +14833,7 @@ var refreshAttackCandidate = (head, anchorYaw, severed, reserved2) => {
     return void 0;
   }
   let best, bestD = Infinity;
-  headCandidatePools.set(head.id, { entities, tick: system47.currentTick });
+  headCandidatePools.set(head.id, { entities, tick: system48.currentTick });
   for (const target of entities) {
     if (!targetAllowedForHead(head, target, anchorYaw, severed, reserved2)) continue;
     const d = distSq(head.location, target.location);
@@ -14457,30 +14860,31 @@ var refreshClusterAimTargets = (heads2) => {
   const live2 = new Set(heads2.map((head) => head.id));
   for (const [id, target] of clusterAimTargets) {
     const lock = beamLocks.get(target.id);
-    if (!live2.has(id) || !valid16(target) || lock?.source.id !== id) clusterAimTargets.delete(id);
+    if (!live2.has(id) || !valid17(target) || lock?.source.id !== id) clusterAimTargets.delete(id);
   }
-  for (const lock of beamLocks.values()) if (lock.entity.typeId === "decayed:cluster" && valid16(lock.entity) && live2.has(lock.source.id) && !clusterAimTargets.has(lock.source.id)) clusterAimTargets.set(lock.source.id, lock.entity);
+  for (const lock of beamLocks.values()) if (lock.entity.typeId === "decayed:cluster" && valid17(lock.entity) && live2.has(lock.source.id) && !clusterAimTargets.has(lock.source.id)) clusterAimTargets.set(lock.source.id, lock.entity);
 };
 var syncHeadAim = (head, rotation) => {
   if (!isSkin10Dragon(head)) return;
-  for (const [key4, value2] of [["decayed:head_aim_pitch", rotation.x], ["decayed:head_aim_yaw", rotation.y]]) if (Math.abs(Number(head.getProperty(key4) ?? 0) - value2) > 0.05) countRuntimeOperation("propertyWrites"), head.setProperty(key4, value2);
+  syncOrientationProperty(head, "decayed:head_aim_pitch", rotation.x, 0.05);
+  syncOrientationProperty(head, "decayed:head_aim_yaw", rotation.y, 0.05);
 };
 var attackTarget = (head) => {
   const locked = attackTargets.get(head.id);
-  if (valid16(locked) && locked.typeId !== "decayed:cluster") return targetDescriptor(locked);
+  if (valid17(locked) && locked.typeId !== "decayed:cluster") return targetDescriptor(locked);
   const cluster = clusterAimTargets.get(head.id);
-  if (valid16(cluster)) return targetDescriptor(cluster);
+  if (valid17(cluster)) return targetDescriptor(cluster);
   const candidate = headAimTargets.get(head.id);
-  return valid16(candidate) && candidate.typeId !== "decayed:cluster" ? targetDescriptor(candidate) : void 0;
+  return valid17(candidate) && candidate.typeId !== "decayed:cluster" ? targetDescriptor(candidate) : void 0;
 };
 var desiredMode = (head, storm) => {
   if (!isHeadActive(head)) return { mode: "idle" };
   const override = headModeOverrides.get(head.id) ?? "auto", explicit = explicitHeadTargets.get(head.id), attack2 = attackTarget(head), bomb = formidibombTarget(head), point = getHeadStructureTarget(head);
   const tracking = bomb ? { entity: bomb, point: targetPoint(bomb), fast: true } : distractionTarget(head, storm) ?? (point ? { point, fast: false } : void 0);
   if (override === "idle") return { mode: "idle" };
-  if (override === "tracking") return { mode: "tracking", target: valid16(explicit) ? targetDescriptor(explicit) : tracking ?? attack2 };
-  if (override === "attack") return { mode: "attack", target: valid16(explicit) ? targetDescriptor(explicit) : attack2 ?? tracking };
-  if (valid16(explicit)) return { mode: "tracking", target: targetDescriptor(explicit) };
+  if (override === "tracking") return { mode: "tracking", target: valid17(explicit) ? targetDescriptor(explicit) : tracking ?? attack2 };
+  if (override === "attack") return { mode: "attack", target: valid17(explicit) ? targetDescriptor(explicit) : attack2 ?? tracking };
+  if (valid17(explicit)) return { mode: "tracking", target: targetDescriptor(explicit) };
   if (attack2?.entity?.typeId === "decayed:cluster" && !bomb && !distractionTarget(head, storm)) return { mode: "attack", target: attack2 };
   if (tracking) return { mode: "tracking", target: tracking };
   if (attack2) return { mode: "attack", target: attack2 };
@@ -14540,7 +14944,7 @@ var stableSeats = (storm, frame, ids2, headsById, seats) => {
   const assigned = [], pending4 = [], heads2 = [];
   for (const id of ids2.slice().sort()) {
     const head = headsById.get(id);
-    if (valid16(head) && head.dimension.id === storm.dimension.id) heads2.push(head);
+    if (valid17(head) && head.dimension.id === storm.dimension.id) heads2.push(head);
   }
   for (const head of heads2) {
     const index2 = taggedSeat(head);
@@ -14572,11 +14976,11 @@ var stableSeats = (storm, frame, ids2, headsById, seats) => {
   return assigned.sort((a, b2) => a.seatIndex - b2.seatIndex);
 };
 var setHeadMode = (head, mode) => {
-  if (valid16(head)) headModeOverrides.set(head.id, mode);
+  if (valid17(head)) headModeOverrides.set(head.id, mode);
 };
 var setHeadTarget = (head, target) => {
-  if (!valid16(head)) return;
-  if (valid16(target)) explicitHeadTargets.set(head.id, target);
+  if (!valid17(head)) return;
+  if (valid17(target)) explicitHeadTargets.set(head.id, target);
   else explicitHeadTargets.delete(head.id);
 };
 var clearHeadOverrides = () => {
@@ -14585,7 +14989,7 @@ var clearHeadOverrides = () => {
   headAimTargets.clear();
 };
 var tickHeadController = () => {
-  const storms = currentStormBodies(), heads2 = currentHeads(), tick2 = system47.currentTick;
+  const storms = currentStormBodies(), heads2 = currentHeads(), tick2 = system48.currentTick;
   pruneStormOrientations(tick2);
   targetQueryHeads.clear();
   if (tick2 % 4 === 0) for (let i2 = 0; i2 < Math.min(2, heads2.length); i2++) targetQueryHeads.add(heads2[targetCursor++ % heads2.length].id);
@@ -14604,16 +15008,16 @@ var tickHeadController = () => {
     byStorm.set(stormId, list);
   }
   for (const storm of storms) try {
-    if (!valid16(storm)) continue;
+    if (!valid17(storm)) continue;
     const phase = phaseOf(storm), severed = isSeveredPhase(phase), anchor2 = anchorFor(storm, phase);
-    if (!valid16(anchor2) || anchor2.dimension.id !== storm.dimension.id) continue;
+    if (!valid17(anchor2) || anchor2.dimension.id !== storm.dimension.id) continue;
     const side2 = stormGroup(storm) !== "main", carrier = carrierFor(storm, anchor2, side2, tick2), frame = updateStormOrientation(storm, anchor2.location, carrier.raw, carrier.rotation, tick2), ids2 = byStorm.get(storm.id) ?? [], seats = phase === "commanded" ? commandedHeadSeats(commandedStage(storm)) : seatsFor(phase), assignments = stableSeats(storm, frame, ids2, headsById, seats);
     for (const { head, seatIndex } of assignments) try {
-      if (!valid16(head)) continue;
+      if (!valid17(head)) continue;
       const bomb = formidibombTarget(head);
       if (bomb) pauseHeadStructureSession(head);
       const locked = attackTargets.get(head.id);
-      if (valid16(locked) && locked.typeId !== "decayed:cluster") reserved2.add(locked.id);
+      if (valid17(locked) && locked.typeId !== "decayed:cluster") reserved2.add(locked.id);
       else if (!bomb && !clusterAimTargets.has(head.id) && !isHeadStructureAttackActive(head)) refreshAttackCandidate(head, carrier.rotation.y, severed, reserved2);
       const resolved = desiredMode(head, storm), modeSeat = seatForMode(seats[seatIndex], resolved.mode), baseSeat = attachmentPoint(frame, modeSeat);
       let state2 = headStates.get(head.id);
@@ -14644,7 +15048,7 @@ var tickHeadController = () => {
       state2.roll = frame.active ? decodeHeadRoll(encodeHeadRoll(inheritedHeadRoll(frame.basis, rotation))) : 0;
       head.teleport(position, { dimension: storm.dimension, checkForBlocks: false, keepVelocity: false, rotation });
       syncHeadAim(head, rotation);
-      syncOrientationProperty(head, isSkin10Dragon(head) ? HEAD_ROLL_PROPERTY : "decayed:head_tilt_roll", isSkin10Dragon(head) ? encodeHeadRoll(state2.roll) : state2.roll, 0);
+      syncOrientationProperty(head, isSkin10Dragon(head) ? HEAD_ROLL_PROPERTY : "decayed:head_tilt_roll", isSkin10Dragon(head) ? encodeHeadRoll(state2.roll) : state2.roll, 0.05);
       pullFormidibomb(head);
     } catch (error) {
       reportCaughtError("storm_head/headController", "update mounted head transform", error, { cooldownTicks: 40, details: { headId: head.id, seatIndex } });
@@ -14676,9 +15080,9 @@ var startStormHeadRuntime = () => {
   started9 = true;
   startCommandedHeadSystem();
   startStormTiltControls();
-  metrics.startedTick = system48.currentTick;
+  metrics.startedTick = system49.currentTick;
   stage("heads", "critical", 80, 1, 1, () => {
-    metrics.lastTick = system48.currentTick;
+    metrics.lastTick = system49.currentTick;
     metrics.tickCount++;
     metrics.headCount = tickHeadController();
   });
@@ -14700,14 +15104,14 @@ var startStormHeadRuntime = () => {
   stage("metrics", "background", 15, 10, 7, () => {
     metrics.sourceCount = collectBeamSources().length;
   });
-  stage("cleanup", "background", 10, 40, 17, () => pruneRuntimeState(system48.currentTick));
+  stage("cleanup", "background", 10, 40, 17, () => pruneRuntimeState(system49.currentTick));
 };
 
 // src/storm_head/index.ts
 startStormHeadRuntime();
 
 // src/falling_block/startFalling.ts
-import { world as world29, system as system49, BlockPermutation as BlockPermutation6, ItemStack as ItemStack8 } from "@minecraft/server";
+import { world as world30, system as system50, BlockPermutation as BlockPermutation6, ItemStack as ItemStack8 } from "@minecraft/server";
 
 // src/falling_block/fallingBlocksList.ts
 var fallingBlocks = [
@@ -14866,15 +15270,15 @@ var blockKey2 = (dimension, location) => `${dimension.id}:${Math.floor(location.
 var enqueueExplosionBlock = (block, storm) => {
   try {
     const dimension = block.dimension, location = { x: Math.floor(block.x), y: Math.floor(block.y), z: Math.floor(block.z) }, key4 = blockKey2(dimension, location);
-    if (pendingExplosionKeys.has(key4) || storm && (recentStormKeys.get(key4) ?? -1) >= system49.currentTick) {
+    if (pendingExplosionKeys.has(key4) || storm && (recentStormKeys.get(key4) ?? -1) >= system50.currentTick) {
       FALLING_EXPLOSION_STATS.duplicates++;
       return false;
     }
     if (storm && (stormIntake >= fallingBudget() || FALLING_EXPLOSION_STATS.stormPending >= 256) || pendingExplosionBlocks.length - explosionQueueCursor >= EXPLOSION_QUEUE_LIMIT) {
       FALLING_EXPLOSION_STATS.dropped++;
       if (storm) FALLING_EXPLOSION_STATS.stormDropped++;
-      if (system49.currentTick - lastDropWarningTick >= 100) {
-        lastDropWarningTick = system49.currentTick;
+      if (system50.currentTick - lastDropWarningTick >= 100) {
+        lastDropWarningTick = system50.currentTick;
         logDiagnostic("FallingBlocks", "warn", "explosion work limited", FALLING_EXPLOSION_STATS);
       }
       return false;
@@ -14889,7 +15293,7 @@ var enqueueExplosionBlock = (block, storm) => {
       FALLING_EXPLOSION_STATS.stormAdded++;
       FALLING_EXPLOSION_STATS.stormPending++;
       FALLING_EXPLOSION_STATS.stormPeak = Math.max(FALLING_EXPLOSION_STATS.stormPeak, FALLING_EXPLOSION_STATS.stormPending);
-      recentStormKeys.set(key4, system49.currentTick + 20);
+      recentStormKeys.set(key4, system50.currentTick + 20);
     }
     return true;
   } catch (error) {
@@ -14906,7 +15310,7 @@ var processAround = (dimension, location) => {
 };
 var processExplosionQueue = () => {
   const at = Date.now(), budget2 = fallingBudget();
-  for (const [key4, until] of recentStormKeys) if (until < system49.currentTick) recentStormKeys.delete(key4);
+  for (const [key4, until] of recentStormKeys) if (until < system50.currentTick) recentStormKeys.delete(key4);
   for (let processed = 0; processed < budget2 && explosionQueueCursor < pendingExplosionBlocks.length; processed++) {
     const pending4 = pendingExplosionBlocks[explosionQueueCursor++];
     pendingExplosionKeys.delete(pending4.key);
@@ -14935,7 +15339,7 @@ var processExplosionQueue = () => {
   FALLING_EXPLOSION_STATS.peakWorkerMs = Math.max(FALLING_EXPLOSION_STATS.peakWorkerMs, FALLING_EXPLOSION_STATS.workerMs);
 };
 scheduleInterval("falling_block/explosion-queue", "gameplay", processExplosionQueue, 1, 68);
-system49.beforeEvents.startup.subscribe(profileCallback("falling_block/startFalling/event:StartupBeforeEventSignal", (initEvent) => {
+system50.beforeEvents.startup.subscribe(profileCallback("falling_block/startFalling/event:StartupBeforeEventSignal", (initEvent) => {
   initEvent.blockComponentRegistry.registerCustomComponent("falling_block:custom_component", profileBlockComponent("falling_block/startFalling/block:falling_block:custom_component", {
     beforeOnPlayerPlace: (e) => {
       const { block } = e;
@@ -14968,7 +15372,7 @@ system49.beforeEvents.startup.subscribe(profileCallback("falling_block/startFall
     }
   }));
 }));
-world29.afterEvents.playerBreakBlock.subscribe(profileCallback("falling_block/startFalling/event:PlayerBreakBlockAfterEventSignal", ({ block }) => {
+world30.afterEvents.playerBreakBlock.subscribe(profileCallback("falling_block/startFalling/event:PlayerBreakBlockAfterEventSignal", ({ block }) => {
   try {
     checkFallingBlock(block.above());
     checkFallingBlock(block.above(2));
@@ -14976,12 +15380,12 @@ world29.afterEvents.playerBreakBlock.subscribe(profileCallback("falling_block/st
     reportCaughtError("falling_block/startFalling", "check blocks above player break", error);
   }
 }));
-world29.afterEvents.explosion.subscribe(profileCallback("falling_block/startFalling/event:ExplosionAfterEventSignal", (data) => {
+world30.afterEvents.explosion.subscribe(profileCallback("falling_block/startFalling/event:ExplosionAfterEventSignal", (data) => {
   const at = Date.now();
   try {
     const blocks = data.getImpactedBlocks(), storm = data.source?.typeId === "decayed:storm_explosion", scanLimit = storm ? 64 : 256, limit = storm ? 8 : 128;
-    if (stormIntakeTick !== system49.currentTick) {
-      stormIntakeTick = system49.currentTick;
+    if (stormIntakeTick !== system50.currentTick) {
+      stormIntakeTick = system50.currentTick;
       stormIntake = 0;
     }
     FALLING_EXPLOSION_STATS.affected += blocks.length;
@@ -15013,7 +15417,7 @@ world29.afterEvents.explosion.subscribe(profileCallback("falling_block/startFall
   FALLING_EXPLOSION_STATS.scanMs = Date.now() - at;
   FALLING_EXPLOSION_STATS.peakScanMs = Math.max(FALLING_EXPLOSION_STATS.peakScanMs, FALLING_EXPLOSION_STATS.scanMs);
 }));
-world29.afterEvents.pistonActivate.subscribe(profileCallback("falling_block/startFalling/event:PistonActivateAfterEventSignal", ({ piston, block }) => {
+world30.afterEvents.pistonActivate.subscribe(profileCallback("falling_block/startFalling/event:PistonActivateAfterEventSignal", ({ piston, block }) => {
   const locations = piston.getAttachedBlocksLocations().map((loc) => ({ x: loc.x, y: loc.y, z: loc.z }));
   const facingDirection = piston.block.permutation.getState("facing_direction");
   scheduleTimeout("falling_block/startFalling", "gameplay", () => {
@@ -15027,7 +15431,7 @@ world29.afterEvents.pistonActivate.subscribe(profileCallback("falling_block/star
     }
   }, 7);
 }));
-system49.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/startFalling/event:ScriptEventCommandMessageAfterEventSignal", ({ id, message, sourceEntity: entity }) => {
+system50.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/startFalling/event:ScriptEventCommandMessageAfterEventSignal", ({ id, message, sourceEntity: entity }) => {
   if (id === "id:turnIntoBlock") {
     if (!entity || !entity.isValid)
       return;
@@ -15097,7 +15501,7 @@ system49.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block
 }));
 
 // src/ticking/legacyCatalyst.ts
-import { world as world30 } from "@minecraft/server";
+import { world as world31 } from "@minecraft/server";
 var pending = /* @__PURE__ */ new Set();
 var migrateLegacyCatalyst = (legacy) => {
   if (!legacy.isValid || legacy.typeId !== "decayed:commanded_wither") return;
@@ -15105,7 +15509,7 @@ var migrateLegacyCatalyst = (legacy) => {
   const redirected = [];
   try {
     const mark = legacy.getComponent("minecraft:mark_variant")?.value ?? 0;
-    const scores = legacy.scoreboardIdentity ? world30.scoreboard.getObjectives().map((objective) => ({ objective, value: objective.getScore(legacy.scoreboardIdentity) })) : [];
+    const scores = legacy.scoreboardIdentity ? world31.scoreboard.getObjectives().map((objective) => ({ objective, value: objective.getScore(legacy.scoreboardIdentity) })) : [];
     body = legacy.dimension.spawnEntity("minecraft:ender_dragon", legacy.location, { spawnEvent: "decayed:catalyst_spawn" });
     body.setRotation(legacy.getRotation());
     body.nameTag = legacy.nameTag;
@@ -15115,7 +15519,7 @@ var migrateLegacyCatalyst = (legacy) => {
     for (const id of legacy.getDynamicPropertyIds()) countRuntimeOperation("dynamicWrites"), body.setDynamicProperty(id, (countRuntimeOperation("dynamicReads"), legacy.getDynamicProperty(id)));
     countRuntimeOperation("dynamicWrites"), body.setDynamicProperty("decayed:previous_commanded", legacy.id);
     for (const slot of ["center", "left", "right"]) {
-      const id = (countRuntimeOperation("dynamicReads"), legacy.getDynamicProperty("decayed:commanded_head_" + slot)), head = typeof id === "string" ? world30.getEntity(id) : void 0;
+      const id = (countRuntimeOperation("dynamicReads"), legacy.getDynamicProperty("decayed:commanded_head_" + slot)), head = typeof id === "string" ? world31.getEntity(id) : void 0;
       if (head?.isValid && (countRuntimeOperation("dynamicReads"), head.getDynamicProperty("decayed:commanded_owner")) === legacy.id) {
         countRuntimeOperation("dynamicWrites"), head.setDynamicProperty("decayed:commanded_owner", body.id);
         redirected.push(head);
@@ -15130,7 +15534,7 @@ var migrateLegacyCatalyst = (legacy) => {
     const health5 = legacy.getComponent("minecraft:health")?.currentValue;
     if (health5 !== void 0) body.getComponent("minecraft:health")?.setCurrentValue(health5);
     for (const { objective, value: value2 } of scores) if (value2 !== void 0) objective.setScore(body, value2);
-    countRuntimeOperation("dynamicWrites"), world30.setDynamicProperty("decayed:legacy_catalyst_" + legacy.id, body.id);
+    countRuntimeOperation("dynamicWrites"), world31.setDynamicProperty("decayed:legacy_catalyst_" + legacy.id, body.id);
     legacy.remove();
     if (mark === 40) {
       const migrated = body;
@@ -15141,7 +15545,7 @@ var migrateLegacyCatalyst = (legacy) => {
   } catch (error) {
     for (const head of redirected) if (head.isValid) countRuntimeOperation("dynamicWrites"), head.setDynamicProperty("decayed:commanded_owner", legacy.id);
     if (body?.isValid) body.remove();
-    countRuntimeOperation("dynamicWrites"), world30.setDynamicProperty("decayed:legacy_catalyst_" + legacy.id, void 0);
+    countRuntimeOperation("dynamicWrites"), world31.setDynamicProperty("decayed:legacy_catalyst_" + legacy.id, void 0);
     reportCaughtError("ticking/legacyCatalyst", "upgrade saved Catalyst without deleting the original on failure", error, { level: "error" });
   }
 };
@@ -15153,15 +15557,15 @@ var enroll2 = (entity) => {
     migrateLegacyCatalyst(entity);
   });
 };
-world30.afterEvents.entitySpawn.subscribe(profileCallback("ticking/legacyCatalyst/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll2(entity)));
-world30.afterEvents.entityLoad.subscribe(profileCallback("ticking/legacyCatalyst/event:EntityLoadAfterEventSignal", ({ entity }) => enroll2(entity)));
+world31.afterEvents.entitySpawn.subscribe(profileCallback("ticking/legacyCatalyst/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll2(entity)));
+world31.afterEvents.entityLoad.subscribe(profileCallback("ticking/legacyCatalyst/event:EntityLoadAfterEventSignal", ({ entity }) => enroll2(entity)));
 
 // src/ticking/CommandedWitherTick.ts
-import { world as world31 } from "@minecraft/server";
-import { GameMode as GameMode4, Player as Player8, system as system51 } from "@minecraft/server";
+import { world as world32 } from "@minecraft/server";
+import { GameMode as GameMode4, Player as Player8, system as system52 } from "@minecraft/server";
 
 // src/ticking/commandedMovement.ts
-import { system as system50 } from "@minecraft/server";
+import { system as system51 } from "@minecraft/server";
 
 // src/systems/stormMotionOwnership.ts
 var STORM_MOTION_OWNER = Object.freeze({
@@ -15178,7 +15582,7 @@ var MOTION_PRIORITY = Object.freeze({
   [STORM_MOTION_OWNER.HUNT]: 2,
   [STORM_MOTION_OWNER.SIDE]: 3
 });
-var valid17 = (entity) => {
+var valid18 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -15207,7 +15611,7 @@ var propertyString2 = (entity, id) => {
 var isSeveredStormBody = (entity) => isStormSegment(entity);
 var isMainStormBody = (entity) => isActiveStormBody(entity) && !isStormSegment(entity);
 var isSideStormBody = (entity) => {
-  if (!valid17(entity) || !isSeveredStormBody(entity)) return false;
+  if (!valid18(entity) || !isSeveredStormBody(entity)) return false;
   if (propertyString2(entity, "decayed:storm_cycles") === "severed") return true;
   const phase = propertyString2(entity, "decayed:storm_phases");
   const skin2 = componentNumber2(entity, "minecraft:skin_id");
@@ -15216,7 +15620,7 @@ var isSideStormBody = (entity) => {
 };
 var isCommandedWitherBody = (entity) => isCatalystState(entity);
 var claimStormMotionOwner = (entity, owner, tick2 = 0) => {
-  if (!valid17(entity) || !OWNER_SET.has(owner) || !Number.isSafeInteger(tick2)) return false;
+  if (!valid18(entity) || !OWNER_SET.has(owner) || !Number.isSafeInteger(tick2)) return false;
   const prev = claims.get(entity);
   if (prev && prev.tick === tick2 && prev.owner !== owner) {
     const previousPriority = MOTION_PRIORITY[prev.owner] ?? 0;
@@ -15259,8 +15663,8 @@ var moveCommandedWither = (owner, target, interval) => {
     states4.delete(owner.id);
     return;
   }
-  if (!target?.isValid || target.dimension.id !== owner.dimension.id || !claimStormMotionOwner(owner, STORM_MOTION_OWNER.COMMANDED, system50.currentTick)) return;
-  const tick2 = system50.currentTick, position = owner.location;
+  if (!target?.isValid || target.dimension.id !== owner.dimension.id || !claimStormMotionOwner(owner, STORM_MOTION_OWNER.COMMANDED, system51.currentTick)) return;
+  const tick2 = system51.currentTick, position = owner.location;
   let state2 = states4.get(owner.id);
   if (!state2 || Math.hypot(position.x - state2.lastPosition.x, position.y - state2.lastPosition.y, position.z - state2.lastPosition.z) > 16) {
     state2 = { velocity: { x: 0, y: 0, z: 0 }, yawVelocity: 0, lastTick: tick2 - interval, lastPosition: { ...position }, chasing: false };
@@ -15296,7 +15700,7 @@ var mismatch = /* @__PURE__ */ new Map();
 var stageQueues = /* @__PURE__ */ new Map();
 var targetCache = /* @__PURE__ */ new Map();
 var unregister;
-var valid18 = (entity) => {
+var valid19 = (entity) => {
   try {
     return !!entity?.isValid;
   } catch (error) {
@@ -15304,7 +15708,7 @@ var valid18 = (entity) => {
     return false;
   }
 };
-var distSq2 = (a, b2) => {
+var distSq3 = (a, b2) => {
   const x = a.x - b2.x, y = a.y - b2.y, z = a.z - b2.z;
   return x * x + y * y + z * z;
 };
@@ -15479,14 +15883,14 @@ var nearbyClusters = (id, dimension, center2) => {
   const radiusSquared = CFG.scanRadius * CFG.scanRadius, out = [], clusters = cache.shakingClusters ?? [];
   for (let i2 = 0, n2 = Math.min(64, clusters.length); i2 < n2; i2++) {
     const cluster = clusters[clusterCursor++ % clusters.length];
-    if (!valid18(cluster) || cluster.dimension.id !== dimension.id) continue;
-    if (distSq2(cluster.location, center2) <= radiusSquared) out.push(cluster);
+    if (!valid19(cluster) || cluster.dimension.id !== dimension.id) continue;
+    if (distSq3(cluster.location, center2) <= radiusSquared) out.push(cluster);
   }
   clusterCursors.set(id, clusters.length ? clusterCursor % clusters.length : 0);
   return out;
 };
 var absorbClusters = (wither) => {
-  if (!valid18(wither)) return;
+  if (!valid19(wither)) return;
   const center2 = clusterAbsorptionTarget(wither), radiusSquared = COMMANDED_CLUSTER_ABSORPTION.radius * COMMANDED_CLUSTER_ABSORPTION.radius;
   let eaten = 0;
   for (const cluster of nearbyClusters(wither.id, wither.dimension, center2)) {
@@ -15512,7 +15916,7 @@ var playerHasAmulet = (player) => {
   return false;
 };
 var isAmuletEntity = (entity) => {
-  if (!valid18(entity)) return false;
+  if (!valid19(entity)) return false;
   try {
     if (entity.getComponent("minecraft:item")?.itemStack?.typeId === CFG.amuletId) return true;
   } catch (error) {
@@ -15529,18 +15933,18 @@ var nearestPlayer = (wither) => {
   let best = null;
   for (const player of cache.players ?? []) {
     if (!player?.isValid || spectator(player) || player.dimension.id !== wither.dimension.id) continue;
-    const distanceSquared4 = distSq2(wither.location, player.location);
+    const distanceSquared4 = distSq3(wither.location, player.location);
     if (!best || distanceSquared4 < best.distanceSquared) best = { entity: player, distanceSquared: distanceSquared4 };
   }
   return best;
 };
 var findTarget = (wither) => {
-  const explicit = (countRuntimeOperation("dynamicReads"), wither.getDynamicProperty("decayed:follow_target")), entity = typeof explicit === "string" ? world31.getEntity(explicit) : void 0;
-  if (entity?.isValid && entity.dimension.id === wither.dimension.id && (!(entity instanceof Player8) || !spectator(entity))) return { entity, distanceSquared: distSq2(wither.location, entity.location) };
+  const explicit = (countRuntimeOperation("dynamicReads"), wither.getDynamicProperty("decayed:follow_target")), entity = typeof explicit === "string" ? world32.getEntity(explicit) : void 0;
+  if (entity?.isValid && entity.dimension.id === wither.dimension.id && (!(entity instanceof Player8) || !spectator(entity))) return { entity, distanceSquared: distSq3(wither.location, entity.location) };
   let best = null;
   for (const player of cache.players ?? []) {
     if (!player?.isValid || spectator(player) || player.dimension.id !== wither.dimension.id || !playerHasAmulet(player)) continue;
-    const distanceSquared4 = distSq2(wither.location, player.location);
+    const distanceSquared4 = distSq3(wither.location, player.location);
     if (!best || distanceSquared4 < best.distanceSquared) best = { entity: player, distanceSquared: distanceSquared4 };
   }
   if (!best) {
@@ -15552,7 +15956,7 @@ var findTarget = (wither) => {
     }
     for (const item of items) {
       if (!isAmuletEntity(item)) continue;
-      const distanceSquared4 = distSq2(wither.location, item.location);
+      const distanceSquared4 = distSq3(wither.location, item.location);
       if (!best || distanceSquared4 < best.distanceSquared) best = { entity: item, distanceSquared: distanceSquared4 };
     }
   }
@@ -15560,13 +15964,13 @@ var findTarget = (wither) => {
 };
 var cachedTarget = (wither) => {
   const record5 = targetCache.get(wither.id);
-  if (record5 && system51.currentTick - record5.tick < CFG.targetCacheTicks) {
+  if (record5 && system52.currentTick - record5.tick < CFG.targetCacheTicks) {
     if (!record5.target) return null;
     const e = record5.target.entity;
-    if (valid18(e) && e.dimension.id === wither.dimension.id && (!(e instanceof Player8) || !spectator(e))) return record5.target;
+    if (valid19(e) && e.dimension.id === wither.dimension.id && (!(e instanceof Player8) || !spectator(e))) return record5.target;
   }
   const target = findTarget(wither);
-  targetCache.set(wither.id, { tick: system51.currentTick, target });
+  targetCache.set(wither.id, { tick: system52.currentTick, target });
   return target;
 };
 var moveV1 = (wither) => moveCommandedWither(wither, cachedTarget(wither)?.entity, getTickingConfig().commandedInterval);
@@ -15582,7 +15986,7 @@ var startCommandedWitherTick = () => {
   unregister = registerTickTask({ id: "commanded-wither", scope: "CommandedTick", lane: "critical", priority: 90, interval: () => getTickingConfig().commandedInterval, run: () => {
     const active5 = /* @__PURE__ */ new Set();
     for (const wither of cache.commandedWithers ?? []) {
-      if (!valid18(wither) || !isCatalystState(wither)) continue;
+      if (!valid19(wither) || !isCatalystState(wither)) continue;
       if ((wither.getComponent("minecraft:health")?.currentValue ?? 0) <= 1) {
         clearCommandedMotion(wither.id);
         removeCommandedHeads(wither);
@@ -15643,344 +16047,9 @@ var nextCommandedStage = (wither) => {
   return STAGES[index2 + 1]?.[1] === DESTROYER_EVENT ? "4.0" : STAGES[index2 + 1]?.[1].replace("decayed:stage", "") ?? "4.0";
 };
 registerStormFeeder("catalyst", feedCommandedWither);
-system51.afterEvents.scriptEventReceive.subscribe(profileCallback("ticking/CommandedWitherTick/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
+system52.afterEvents.scriptEventReceive.subscribe(profileCallback("ticking/CommandedWitherTick/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
   if (id === "decayed:catalyst_destroyer" && sourceEntity?.isValid && isCatalystState(sourceEntity)) transformCommandedWither(sourceEntity);
 }));
-
-// src/ticking/WitherStormTick_evolution.ts
-import { system as system52, world as world32 } from "@minecraft/server";
-var O_DG = "ws_dg";
-var O_DV = "ws_dv";
-var O_VG = "ws_vg";
-var O_VV = "ws_vv";
-var O_DL = "ws_dl";
-var O_PS = "ws_ps";
-var O_PE = "ws_pe";
-var PROCEDURAL_FORM_DP = "decayed:procedural_form";
-var DRAGON_STAGES = [[1662, "decayed:phase4.1"], [2646, "decayed:phase4.2"], [3718, "decayed:phase4.3"], [4390, "decayed:phase4.4"], [5750, "decayed:phase4.5"], [6520, "decayed:phase5"], [7558, "decayed:phase5.1"], [8574, "decayed:phase5.2"], [9838, "decayed:phase5.3"], [10696, "decayed:phase5.4"], [12304, "decayed:phase5.5"], [14e3, "decayed:procedural_evolve_on"], [15e3, "devour:debris_vortex_level1"], [15500, "devour:debris_vortex_level2"], [16e3, "devour:debris_vortex_level3"], [17e3, "devour:debris_vortex_level4"], [18e3, "devour:debris_vortex_level5"]];
-var DEVOUR_STAGES = [[1120, "decayed:devour_phase2"], [2880, "decayed:devour_phase3"], [3840, "decayed:devour_phase4"], [5600, "decayed:devour_phase5"], [6400, "decayed:devour_phase6"], [8480, "decayed:devour_phase7"], [1e4, "decayed:procedural_evolve_on"]];
-var PROCEDURAL_UNLOCK = { destroyer: 14e3, devour: 1e4 };
-var DESTROYER_VARIANTS = { 1: "decayed:phase4", 2: "decayed:phase4.1", 3: "decayed:phase4.2", 4: "decayed:phase4.3", 5: "decayed:phase4.4", 6: "decayed:phase4.5", 7: "decayed:phase5", 8: "decayed:phase5.1", 9: "decayed:phase5.2", 10: "decayed:phase5.3", 11: "decayed:phase5.4", 12: "decayed:phase5.5" };
-var DEVOUR_VARIANTS = { 16: "decayed:devour_phase1", 17: "decayed:devour_phase2", 18: "decayed:devour_phase3", 19: "decayed:devour_phase4", 20: "decayed:devour_phase5", 21: "decayed:devour_phase6", 22: "decayed:devour_phase7" };
-var VORTEX_PERCENTAGES = [0.1, 0.2, 0.3, 0.4, 0.5];
-var VORTEX_EVENTS = ["devour:debris_vortex_level1", "devour:debris_vortex_level2", "devour:debris_vortex_level3", "devour:debris_vortex_level4", "devour:debris_vortex_level5"];
-var passiveNext = /* @__PURE__ */ new Map();
-var valid19 = (entity) => {
-  try {
-    return !!entity?.isValid;
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", "return !!entity?.isValid at source line 24", error);
-    return false;
-  }
-};
-var hasTag9 = (entity, tag) => {
-  try {
-    return entity.hasTag(tag);
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", "return entity.hasTag(tag) at source line 26", error);
-    return false;
-  }
-};
-var skin = (entity) => {
-  try {
-    return Number(entity.getComponent("minecraft:skin_id")?.value ?? 0);
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", 'return Number(entity.getComponent("minecraft:skin_id")?.value??0) at source line 27', error);
-    return 0;
-  }
-};
-var variant = (entity) => {
-  try {
-    return Number(entity.getComponent("minecraft:variant")?.value ?? entity.getComponent("minecraft:mark_variant")?.value ?? 0);
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", 'return Number(entity.getComponent("minecraft:variant")?.value??entity.getComponent("minecraft:mark_variant")?.value??0) at source line 28', error);
-    return 0;
-  }
-};
-var stringProperty2 = (entity, id) => {
-  try {
-    const value2 = entity.getProperty(id);
-    return typeof value2 === "string" ? value2 : "";
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", 'const value=entity.getProperty(id);return typeof value==="string"?value:"" at source line 29', error);
-    return "";
-  }
-};
-var dynamicString = (entity, id) => {
-  try {
-    const value2 = (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(id));
-    return typeof value2 === "string" ? value2 : "";
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", 'const value=entity.getDynamicProperty(id);return typeof value==="string"?value:"" at source line 30', error);
-    return "";
-  }
-};
-var setDynamicString = (entity, id, value2) => {
-  try {
-    countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty(id, value2);
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", "entity.setDynamicProperty(id,value) at source line 31", error);
-  }
-};
-var setProperty3 = (entity, id, value2) => {
-  try {
-    setDeclaredProperty(entity, id, value2);
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", "entity.setProperty(id,value as never) at source line 32", error);
-  }
-};
-var clamp01 = (value2) => Math.max(0, Math.min(1, value2));
-var distSq3 = (a, b2) => {
-  const x = a.x - b2.x, y = a.y - b2.y, z = a.z - b2.z;
-  return x * x + y * y + z * z;
-};
-var fire = (entity, event) => {
-  if (event === "decayed:procedural_evolve_on") sbSet(entity, O_PE, 1);
-  else if (event === "decayed:procedural_evolve_off") sbSet(entity, O_PE, 0);
-  try {
-    entity.triggerEvent(event);
-    return;
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", "entity.triggerEvent(event);return at source line 39", error);
-  }
-  try {
-    entity.runCommand(`event entity @s ${event}`);
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", "entity.runCommand(`event entity @s ${event}`) at source line 40", error);
-  }
-};
-var limitForEvent = (table, event) => {
-  if (!event) return 0;
-  let best = 0;
-  for (const [limit, id] of table) if (id === event && limit > best) best = limit;
-  return best;
-};
-var indexFromGrowth = (table, growth) => {
-  let index2 = -1;
-  for (let i2 = 0; i2 < table.length; i2++) {
-    if (growth >= table[i2][0]) index2 = i2;
-    else break;
-  }
-  return index2;
-};
-var triggerBetween = (entity, table, from, to) => {
-  for (let i2 = from + 1; i2 <= to; i2++) fire(entity, table[i2][1]);
-};
-var majorForm = (currentSkin) => currentSkin === 1 ? "destroyer" : currentSkin === 3 ? "devour" : void 0;
-var syncProceduralForm = (storm, currentSkin = skin(storm)) => {
-  const current2 = majorForm(currentSkin);
-  if (!current2) return;
-  const previous = dynamicString(storm, PROCEDURAL_FORM_DP);
-  if (!previous) {
-    setDynamicString(storm, PROCEDURAL_FORM_DP, current2);
-    return;
-  }
-  if (previous === current2) return;
-  resetProceduralGrowth(storm);
-  setDynamicString(storm, PROCEDURAL_FORM_DP, current2);
-};
-var proceduralPhase = (storm, currentSkin = skin(storm), currentVariant = variant(storm)) => {
-  const cycle = stringProperty2(storm, "decayed:storm_cycles"), phase = stringProperty2(storm, "decayed:storm_phases");
-  if (currentSkin === 1 && currentVariant === 12 && cycle === "destroyer" && phase === "phase5_5") return "destroyer";
-  if (currentSkin === 3 && currentVariant === 22 && cycle === "devour" && phase === "phase_devour") return "devour";
-  return void 0;
-};
-var syncProceduralEvolutionState = (storm) => {
-  if (!valid19(storm) || !isStormBodyDragon(storm) || isCatalystState(storm) || storm.getProperty("decayed:proc_active") === void 0) return;
-  const currentSkin = skin(storm), currentVariant = variant(storm);
-  syncProceduralForm(storm, currentSkin);
-  const mode = proceduralPhase(storm, currentSkin, currentVariant), eventActive = sbGet(storm, O_PE) !== 0 || hasTag9(storm, "infinite_growth");
-  if (!mode) {
-    setProperty3(storm, "decayed:proc_active", false);
-    if (eventActive) fire(storm, "decayed:procedural_evolve_off");
-    return;
-  }
-  const naturalGrowth = mode === "destroyer" ? sbGet(storm, O_DG) : sbGet(storm, O_VG), manualGrowth = getProceduralState(storm).level;
-  const shouldBeActive = naturalGrowth >= PROCEDURAL_UNLOCK[mode] || manualGrowth > 0;
-  setProperty3(storm, "decayed:proc_active", shouldBeActive);
-  if (shouldBeActive && !eventActive) fire(storm, "decayed:procedural_evolve_on");
-  else if (!shouldBeActive && eventActive) fire(storm, "decayed:procedural_evolve_off");
-};
-var snapOnVariantChange = (storm) => {
-  if (!valid19(storm)) return;
-  const currentSkin = skin(storm), currentVariant = variant(storm);
-  syncProceduralEvolutionState(storm);
-  if (!isActiveMainStorm(storm)) return;
-  const variantKey = currentSkin === 1 ? O_DV : currentSkin === 3 ? O_VV : void 0, pending4 = (countRuntimeOperation("dynamicReads"), storm.getDynamicProperty("decayed:natural_evolution_variant"));
-  if (variantKey && pending4 === currentVariant) {
-    sbSet(storm, variantKey, currentVariant);
-    countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
-    return;
-  }
-  if (variantKey && typeof pending4 === "number" && currentVariant !== sbGet(storm, variantKey)) countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
-  if (currentSkin === 1) {
-    const previous = sbGet(storm, O_DV);
-    if (currentVariant === previous) return;
-    sbSet(storm, O_DV, currentVariant);
-    sbSet(storm, O_DG, limitForEvent(DRAGON_STAGES, DESTROYER_VARIANTS[currentVariant]));
-    syncProceduralEvolutionState(storm);
-    return;
-  }
-  if (currentSkin === 3) {
-    const previous = sbGet(storm, O_VV);
-    if (currentVariant === previous) return;
-    sbSet(storm, O_VV, currentVariant);
-    sbSet(storm, O_VG, limitForEvent(DEVOUR_STAGES, DEVOUR_VARIANTS[currentVariant]));
-    syncProceduralEvolutionState(storm);
-  }
-};
-var applyGrowth = (storm, amount) => {
-  if (amount <= 0) return;
-  try {
-    countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("last_fed_tick", system52.currentTick);
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", 'storm.setDynamicProperty("last_fed_tick",system.currentTick) at source line 99', error);
-  }
-  const currentSkin = skin(storm), key4 = currentSkin === 1 ? O_DG : currentSkin === 3 ? O_VG : void 0, table = currentSkin === 1 ? DRAGON_STAGES : currentSkin === 3 ? DEVOUR_STAGES : void 0;
-  if (!key4 || !table) return;
-  const previous = sbGet(storm, key4), next = previous + amount;
-  sbSet(storm, key4, next);
-  const from = indexFromGrowth(table, previous), to = indexFromGrowth(table, next);
-  if (to > from) {
-    const variants = currentSkin === 1 ? DESTROYER_VARIANTS : DEVOUR_VARIANTS, expected = Object.entries(variants).filter(([, event]) => table.slice(from + 1, to + 1).some(([, id]) => id === event)).pop()?.[0];
-    if (expected !== void 0 && Number(expected) !== variant(storm)) countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant", Number(expected));
-    triggerBetween(storm, table, from, to);
-  }
-  syncProceduralEvolutionState(storm);
-};
-var stormGrowthRecipient = (consumer) => {
-  if (!valid19(consumer) || !isActiveClusterConsumer(consumer) || consumer.getComponent("minecraft:is_chested") || Number(consumer.getProperty("decayed:death") ?? 0) > 0) return;
-  if (!isSeveredClusterConsumer(consumer)) return consumer;
-  const id = dynamicString(consumer, "decayed:revive_owner"), owner = id ? world32.getEntity(id) : void 0;
-  return valid19(owner) && isActiveMainStorm(owner) && skin(owner) === 3 && owner.getProperty("decayed:storm_phases") === "phase_devour" && Number(owner.getProperty("decayed:death") ?? 0) === 0 && owner.dimension.id === consumer.dimension.id && !owner.getComponent("minecraft:is_chested") ? owner : void 0;
-};
-var clusterCredits = /* @__PURE__ */ new Map();
-var clusterGrowthDiagnostics = () => [...clusterCredits.values()];
-var getAbsorbCenter = clusterAbsorptionTarget;
-var awardStormEvolutionPoints = (storm, amount) => {
-  if (!valid19(storm) || !isActiveMainStorm(storm) || ![1, 3].includes(skin(storm)) || !Number.isFinite(amount) || amount <= 0) return 0;
-  snapOnVariantChange(storm);
-  const key4 = skin(storm) === 3 ? O_VG : O_DG, before = sbGet(storm, key4), points = Math.floor(amount);
-  applyGrowth(storm, points);
-  addProceduralGrowth(storm, points);
-  return Math.max(0, sbGet(storm, key4) - before);
-};
-var getAbsorbRadius = (storm) => isSeveredClusterConsumer(storm) ? SEVERED_CLUSTER_ABSORPTION.radius : STORM_CLUSTER_ABSORPTION.radius;
-var consumeCursors = /* @__PURE__ */ new Map();
-var consumeClustersForMainStorm = (storms) => {
-  storms = [...new Map([...storms, ...(cache.vortexSources ?? []).filter(isSeveredClusterConsumer)].map((storm) => [storm.id, storm])).values()];
-  const active5 = new Set(storms.map((storm) => storm.id));
-  for (const id of consumeCursors.keys()) if (!active5.has(id)) consumeCursors.delete(id);
-  if (!storms.length || !cache.shakingClusters?.length) return;
-  const consumed = /* @__PURE__ */ new Set();
-  for (const storm of storms) {
-    if (!isActiveClusterConsumer(storm)) continue;
-    const recipient = stormGrowthRecipient(storm);
-    if (!recipient) continue;
-    snapOnVariantChange(recipient);
-    const center2 = getAbsorbCenter(storm), radius2 = getAbsorbRadius(storm), radiusSq = radius2 * radius2;
-    if (!storm.dimension.isChunkLoaded(center2)) continue;
-    let consumeCursor = consumeCursors.get(storm.id) ?? 0;
-    for (let i2 = 0, n2 = Math.min(96, cache.shakingClusters.length); i2 < n2; i2++) {
-      const cluster = cache.shakingClusters[consumeCursor++ % cache.shakingClusters.length];
-      if (!valid19(cluster) || consumed.has(cluster.id) || cluster.dimension.id !== storm.dimension.id || !isClusterPullable(cluster) || distSq3(cluster.location, center2) > radiusSq) continue;
-      const owner = getClusterPullOwner(cluster);
-      if (owner.mode === "beam" || owner.sourceId && owner.sourceId !== storm.id) continue;
-      if (cluster.getDynamicProperty("decayed:terrain_impact") !== void 0) continue;
-      consumed.add(cluster.id);
-      const represented = consumeClusterGroup(cluster);
-      if (!represented) continue;
-      awardStormEvolutionPoints(recipient, represented);
-      if (clusterCredits.size >= 16 && !clusterCredits.has(storm.id)) clusterCredits.delete(clusterCredits.keys().next().value);
-      const previous = clusterCredits.get(storm.id);
-      clusterCredits.set(storm.id, { consumer: storm.id, recipient: recipient.id, points: (previous?.recipient === recipient.id ? previous.points : 0) + represented, tick: system52.currentTick });
-    }
-    consumeCursors.set(storm.id, consumeCursor % cache.shakingClusters.length);
-  }
-};
-var passiveEvolutionTick = (storm, tick2 = system52.currentTick) => {
-  if (!isActiveMainStorm(storm)) return;
-  snapOnVariantChange(storm);
-  const currentSkin = skin(storm);
-  if (currentSkin !== 1 && currentSkin !== 3) return;
-  const next = passiveNext.get(storm.id) ?? tick2 + getTickingConfig().passiveEvolutionInterval;
-  if (tick2 < next) {
-    passiveNext.set(storm.id, next);
-    return;
-  }
-  passiveNext.set(storm.id, tick2 + getTickingConfig().passiveEvolutionInterval);
-  applyGrowth(storm, 2);
-};
-var tickDevourDamageVortex = (storm) => {
-  if (!isActiveMainStorm(storm)) return;
-  const currentSkin = skin(storm), previousSkin = sbGet(storm, O_PS);
-  if (previousSkin !== currentSkin) {
-    sbSet(storm, O_PS, currentSkin);
-    sbSet(storm, O_DL, 0);
-  }
-  let health5;
-  try {
-    health5 = storm.getComponent("minecraft:health");
-  } catch (error) {
-    reportCaughtError("ticking/WitherStormTick_evolution", 'health=storm.getComponent("minecraft:health") at source line 160', error);
-    return;
-  }
-  if (!health5) return;
-  const current2 = Number(health5.currentValue ?? 0), maximum = Number(health5.effectiveMax ?? health5.defaultValue ?? 1e3) || 1e3;
-  const damage = clamp01(1 - current2 / maximum);
-  let level = sbGet(storm, O_DL) | 0;
-  while (level < 5 && damage >= VORTEX_PERCENTAGES[level]) {
-    level++;
-    sbSet(storm, O_DL, level);
-    try {
-      storm.addTag(`vortex:l${level}`);
-    } catch (error) {
-      reportCaughtError("ticking/WitherStormTick_evolution", "storm.addTag(`vortex:l${level}`) at source line 168", error);
-    }
-    fire(storm, VORTEX_EVENTS[level - 1]);
-  }
-};
-var feedStorm = (storm, amount = 1) => {
-  if (!isActiveStormBody(storm)) return;
-  if (isSeveredClusterConsumer(storm)) {
-    const recipient = stormGrowthRecipient(storm);
-    if (recipient) awardStormEvolutionPoints(recipient, amount);
-    return;
-  }
-  snapOnVariantChange(storm);
-  applyGrowth(storm, Math.max(1, Math.floor(amount)));
-};
-var cleanupEvolutionState = (activeStormIds) => {
-  for (const id of [...passiveNext.keys()]) if (!activeStormIds.has(id)) passiveNext.delete(id);
-};
-var setDragonStage = (storm, form, stage2) => {
-  if (!isStormBodyDragon(storm) || isCatalystState(storm)) throw new Error("Expected a later storm body.");
-  const variants = form === "destroyer" ? DESTROYER_VARIANTS : DEVOUR_VARIANTS, table = form === "destroyer" ? DRAGON_STAGES : DEVOUR_STAGES;
-  const event = "decayed:" + (form === "destroyer" ? "phase" : "devour_phase") + stage2, entry = Object.entries(variants).find(([, id]) => id === event);
-  if (!entry) throw new Error(form === "destroyer" ? "Destroyer phase must be 4, 4.1-4.5, 5, or 5.1-5.5." : "Devour phase must be an integer from 1 to 7.");
-  countRuntimeOperation("dynamicWrites"), storm.setDynamicProperty("decayed:natural_evolution_variant");
-  storm.triggerEvent("decayed:admin_phase_reset");
-  storm.triggerEvent(form === "devour" && stage2 === "1" ? "decayed:devour_phase1_no_commands" : event);
-  for (const tag of ["big", "devour", "splitted", "s_l", "s_r", "infinite_growth"]) if (storm.hasTag(tag)) storm.removeTag(tag);
-  if (form === "devour") {
-    storm.addTag("splitted");
-    storm.addTag("big");
-  } else if (Number(stage2) >= 5) storm.addTag("big");
-  resetProceduralGrowth(storm);
-  setDynamicString(storm, PROCEDURAL_FORM_DP, form);
-  sbSet(storm, form === "destroyer" ? O_DG : O_VG, limitForEvent(table, event));
-  sbSet(storm, form === "destroyer" ? O_DV : O_VV, Number(entry[0]));
-  sbSet(storm, O_PE, 0);
-  sbSet(storm, O_DL, 0);
-  sbSet(storm, O_PS, form === "destroyer" ? 1 : 3);
-  passiveNext.set(storm.id, system52.currentTick + getTickingConfig().passiveEvolutionInterval);
-  ensureStormBodyHeads(storm);
-};
-var nextDragonStage = (storm) => {
-  const form = skin(storm) === 3 ? "devour" : "destroyer", table = form === "destroyer" ? DESTROYER_VARIANTS : DEVOUR_VARIANTS, next = table[variant(storm) + 1];
-  return next ? { form, stage: next.replace(form === "destroyer" ? "decayed:phase" : "decayed:devour_phase", "") } : void 0;
-};
-registerStormFeeder("minecraft:ender_dragon", feedStorm);
 
 // src/ticking/WitherStormTick_modular.ts
 var unregister2;
@@ -20744,12 +20813,35 @@ var sampleStormTrack = (track, time, fallback2) => {
   if (time < keys[0]) return at(0, "pre");
   if (time === keys[0]) return post(0);
   if (time >= keys[keys.length - 1]) return post(keys.length - 1);
-  const right = keys.findIndex((k) => k > time), left = right - 1, t = (time - keys[left]) / (keys[right] - keys[left]), a = post(left), b2 = at(right, "pre"), entry = entries[right][1];
+  let right;
+  if (keys.length > 8) {
+    let low = 1, high = keys.length - 1;
+    while (low < high) {
+      const mid = low + high >>> 1;
+      if (keys[mid] > time) high = mid;
+      else low = mid + 1;
+    }
+    right = low;
+  } else {
+    right = keys.findIndex((k) => k > time);
+  }
+  const left = right - 1, t = (time - keys[left]) / (keys[right] - keys[left]), a = post(left), b2 = at(right, "pre"), entry = entries[right][1];
   const curved = !Array.isArray(entry) && entry.lerp_mode === "catmullrom";
   cached5.time = time;
-  return cached5.sample = a.map(
-    (v, axis) => curved ? 0.5 * (2 * v + (-post(left - 1)[axis] + b2[axis]) * t + (2 * post(left - 1)[axis] - 5 * v + 4 * b2[axis] - post(right + 1)[axis]) * t * t + (-post(left - 1)[axis] + 3 * v - 3 * b2[axis] + post(right + 1)[axis]) * t * t * t) : v + (b2[axis] - v) * t
-  );
+  if (curved) {
+    const p0 = post(left - 1);
+    const p3 = post(right + 1);
+    const t2 = t * t;
+    const t3 = t2 * t;
+    const x2 = 0.5 * (2 * a[0] + (-p0[0] + b2[0]) * t + (2 * p0[0] - 5 * a[0] + 4 * b2[0] - p3[0]) * t2 + (-p0[0] + 3 * a[0] - 3 * b2[0] + p3[0]) * t3);
+    const y2 = 0.5 * (2 * a[1] + (-p0[1] + b2[1]) * t + (2 * p0[1] - 5 * a[1] + 4 * b2[1] - p3[1]) * t2 + (-p0[1] + 3 * a[1] - 3 * b2[1] + p3[1]) * t3);
+    const z2 = 0.5 * (2 * a[2] + (-p0[2] + b2[2]) * t + (2 * p0[2] - 5 * a[2] + 4 * b2[2] - p3[2]) * t2 + (-p0[2] + 3 * a[2] - 3 * b2[2] + p3[2]) * t3);
+    return cached5.sample = [x2, y2, z2];
+  }
+  const x = a[0] + (b2[0] - a[0]) * t;
+  const y = a[1] + (b2[1] - a[1]) * t;
+  const z = a[2] + (b2[2] - a[2]) * t;
+  return cached5.sample = [x, y, z];
 };
 
 // src/systems/proceduralTentacleMath.ts
@@ -21278,8 +21370,20 @@ var giantSkeletonCache = (owner, origin, rotation, scale, play2) => {
   skeletonCaches[owner] = { key: key4, cache: cache2 };
   return cache2;
 };
-var giantBoneTransform = (owner, name, pose, play2) => {
-  const rig2 = rigs[owner], baseControl = maps[owner].controls.get(name), attackControl = play2.attack && baseControl?.[play2.attack], control = attackControl && baseControl ? { yaw: baseControl.yaw + (attackControl.yaw - baseControl.yaw) * pose.bend, pitch: baseControl.pitch + (attackControl.pitch - baseControl.pitch) * pose.bend, bend: attackControl.bend } : baseControl, grabWeight = play2.grab ?? 0, grab = rig2.grab?.bones[name], distalGrab = !!grab && rig2.joints.indexOf(name) >= rig2.joints.length - 4, rotation = [0, 0, 0], position = [0, 0, 0], scale = [1, 1, 1];
+var giantBaseFrames = rigs.map(() => /* @__PURE__ */ new Map());
+var getGiantBaseFrame = (owner, play2) => {
+  const frames = giantBaseFrames[owner];
+  const key4 = `${play2.time}/${play2.weight}/${play2.extra}/${play2.growth?.[0]}/${play2.growth?.[1]}/${play2.growth?.[2]}/${play2.damage}/${play2.grab}/${play2.extension}/${play2.smackTime}/${play2.smackWeight}/${play2.attack}`;
+  let frame = frames.get(key4);
+  if (!frame) {
+    if (frames.size >= 12) frames.clear();
+    frame = /* @__PURE__ */ new Map();
+    frames.set(key4, frame);
+  }
+  return frame;
+};
+var computeGiantBaseTransform = (owner, name, play2) => {
+  const rig2 = rigs[owner], baseControl = maps[owner].controls.get(name), grabWeight = play2.grab ?? 0, grab = rig2.grab?.bones[name], distalGrab = !!grab && rig2.joints.indexOf(name) >= rig2.joints.length - 4, rotation = [0, 0, 0], position = [0, 0, 0], scale = [1, 1, 1];
   if (play2.weight < 1) for (const [clip, mix2] of [[rig2.idle, 1 - play2.extra], [rig2.idle55, play2.extra]]) {
     if (mix2 === 0) continue;
     const b2 = clip.bones[name], time = play2.time % clip.animation_length;
@@ -21291,12 +21395,6 @@ var giantBoneTransform = (owner, name, pose, play2) => {
   if (rig2.idlePhase !== void 0 && name === rig2.joints[0]) {
     rotation[1] += Math.sin(play2.time * 21 * Math.PI / 180 + rig2.idlePhase) * 3 * (1 - play2.weight);
     rotation[2] += Math.sin(play2.time * 17 * Math.PI / 180 + rig2.idlePhase + 43 * Math.PI / 180) * 2 * (1 - play2.weight);
-  }
-  if (control) {
-    const weight = play2.weight * (distalGrab ? 1 - grabWeight : 1) * (rig2.side && name !== rig2.joints[0] ? 1 - (play2.smackWeight ?? 0) : 1);
-    for (let axis = 0; axis < 3; axis++) rotation[axis] += pose.bend * control.bend[axis] * weight;
-    rotation[1] += pose.yaw * control.yaw * weight;
-    rotation[2] += pose.pitch * control.pitch * weight;
   }
   if (distalGrab && grabWeight > 0) {
     const values2 = sampleStormTrack(grab.rotation, 0, [0, 0, 0]);
@@ -21323,15 +21421,44 @@ var giantBoneTransform = (owner, name, pose, play2) => {
       for (let axis = 0; axis < 3; axis++) if (key4 === "scale") out[axis] *= values2[axis];
       else out[axis] += values2[axis];
     }
-    return { rotation, position, scale };
+  } else if (name === "wither_storm") {
+    rotation[0] = 0;
+    rotation[1] = 0;
+    rotation[2] = 0;
+    position[0] = 20;
+    position[1] = -408;
+    position[2] = 33;
+    scale[0] = 1.3;
+    scale[1] = 1.3;
+    scale[2] = 1.3;
+  } else {
+    if (name === "skM0_witherstormStageC_tentaclesLower") position[1] -= 50;
+    if (name === "huge_tentacles" && play2.growth) {
+      position[1] += 1 + 1e-3 * play2.growth[1];
+      for (let i2 = 0; i2 < 3; i2++) scale[i2] *= 1 + (i2 === 1 ? 7e-4 : 1e-3) * play2.growth[i2];
+    }
   }
+  const weight = baseControl ? play2.weight * (distalGrab ? 1 - grabWeight : 1) * (rig2.side && name !== rig2.joints[0] ? 1 - (play2.smackWeight ?? 0) : 1) : 0;
+  return { rotation, position, scale, weight };
+};
+var giantBoneTransform = (owner, name, pose, play2) => {
+  const rig2 = rigs[owner];
   if (name === "wither_storm") return { rotation: [0, 0, 0], position: [20, -408, 33], scale: [1.3, 1.3, 1.3] };
-  if (name === "skM0_witherstormStageC_tentaclesLower") position[1] -= 50;
-  if (name === "huge_tentacles" && play2.growth) {
-    position[1] += 1 + 1e-3 * play2.growth[1];
-    for (let i2 = 0; i2 < 3; i2++) scale[i2] *= 1 + (i2 === 1 ? 7e-4 : 1e-3) * play2.growth[i2];
+  const frame = getGiantBaseFrame(owner, play2);
+  let base = frame.get(name);
+  if (!base) {
+    base = computeGiantBaseTransform(owner, name, play2);
+    frame.set(name, base);
   }
-  return { rotation, position, scale };
+  if (rig2.attachment) return { rotation: base.rotation, position: base.position, scale: base.scale };
+  const baseControl = maps[owner].controls.get(name), attackControl = play2.attack && baseControl?.[play2.attack], control = attackControl && baseControl ? { yaw: baseControl.yaw + (attackControl.yaw - baseControl.yaw) * pose.bend, pitch: baseControl.pitch + (attackControl.pitch - baseControl.pitch) * pose.bend, bend: attackControl.bend } : baseControl;
+  const rotation = [base.rotation[0], base.rotation[1], base.rotation[2]];
+  if (control && base.weight > 0) {
+    for (let axis = 0; axis < 3; axis++) rotation[axis] += pose.bend * control.bend[axis] * base.weight;
+    rotation[1] += pose.yaw * control.yaw * base.weight;
+    rotation[2] += pose.pitch * control.pitch * base.weight;
+  }
+  return { rotation, position: base.position, scale: base.scale };
 };
 var giantDamageStage = (health5) => health5 < 200 ? 8 : health5 < 300 ? 7 : health5 < 500 ? 6 : health5 < 600 ? 5 : health5 < 800 ? 4 : health5 < 850 ? 3 : health5 < 900 ? 2 : health5 < 950 ? 1 : 0;
 var giantChainVisible = (owner, damage) => !rigs[owner].joints.some((name) => sampleStormTrack(rigs[owner].damage[damage]?.bones[name]?.scale, 0, [1, 1, 1]).some((v) => v <= 1e-3));
@@ -22646,8 +22773,9 @@ var update = (s) => {
         hitboxes.set(s.hitbox.id, s);
       }
       const offset = s.hitbox.getAABB().center.y - s.hitbox.location.y, anchor2 = { x: hitboxChain.grip.x, y: hitboxChain.grip.y - offset, z: hitboxChain.grip.z };
-      if (giantLoaded(s.storm, anchor2)) s.hitbox.teleport(anchor2);
-      else dropHitbox(s);
+      if (giantLoaded(s.storm, anchor2)) {
+        if (tentacleDistance(s.hitbox.location, anchor2) > 0.02) s.hitbox.teleport(anchor2);
+      } else dropHitbox(s);
     } else dropHitbox(s);
   });
   if (s.debug && !rig(s).side && debugRemaining > 0) {
@@ -23878,7 +24006,8 @@ var scanContact = (state2) => {
   const chain = state2.chain ?? state2.passiveChain ?? fk2(state2);
   const target = targetFor(state2);
   if (target && captureContact(state2, target, chain)) return true;
-  for (const player of (countRuntimeOperation("entityQueries"), world44.getAllPlayers()).slice(0, STORM_A1.targetLimit)) if (player.id !== target?.id && captureContact(state2, player, chain)) return true;
+  const playerPool = cache.players.length > 0 ? cache.players : (countRuntimeOperation("entityQueries"), world44.getAllPlayers());
+  for (const player of playerPool.slice(0, STORM_A1.targetLimit)) if (player.id !== target?.id && captureContact(state2, player, chain)) return true;
   if (!offensive(state2)) {
     for (const candidate of target ? targetPools.get(state2.storm.id)?.entities ?? [] : targetPool(state2, chain).entities) if (candidate.id !== target?.id && captureContact(state2, candidate, chain)) return true;
     return false;
@@ -34625,31 +34754,72 @@ function getActionMul(e, c) {
   if (a === 2) return c.aiSiegeMul;
   return 1;
 }
+var groundYCache = /* @__PURE__ */ new Map();
+var SPARSE_POINTS = [
+  [0, 0],
+  [-5, 0],
+  [5, 0],
+  [0, -5],
+  [0, 5],
+  [-4, -4],
+  [-4, 4],
+  [4, -4],
+  [4, 4]
+];
 function queryGroundY(e, c) {
   const dim = e.dimension, loc = e.location;
   if (!dim || !loc) return { found: false, y: Math.floor(loc?.y ?? 0) - 12 };
+  const cacheKey = `${dim.id}:${Math.round(loc.x / 4)}:${Math.round(loc.z / 4)}`;
+  const cached5 = groundYCache.get(cacheKey);
+  if (cached5 && system84.currentTick - cached5.tick < 10) return cached5;
   const x0 = Math.floor(loc.x), z0 = Math.floor(loc.z), yTop = Math.floor(loc.y);
-  const r2 = c.groundScanRadius * c.groundScanRadius;
   const yMin = Math.max(dim.heightRange?.min ?? -64, yTop - c.groundScanDepth);
+  const scanDepth = yTop - yMin;
   let bestY = yMin, found = false;
-  for (let i2 = 0; i2 < OFFSETS.length; i2++) {
-    const o = OFFSETS[i2];
-    if (o.r2 > r2) break;
-    for (let y = yTop; y >= yMin; y--) {
-      let b2;
-      try {
-        b2 = dim.getBlock({ x: x0 + o.dx, y, z: z0 + o.dz });
-      } catch (error) {
-        reportCaughtError("systems/StormDynamicFlight", "b=dim.getBlock({x:x0+o.dx,y,z:z0+o.dz}); at source line 242", error);
-        continue;
+  for (const [dx, dz] of SPARSE_POINTS) {
+    const rx = x0 + dx, rz = z0 + dz;
+    if (!dim.isChunkLoaded({ x: rx, y: yTop, z: rz })) continue;
+    try {
+      const hit = (countRuntimeOperation("raycasts"), dim.getBlockFromRay(
+        { x: rx + 0.5, y: yTop + 0.5, z: rz + 0.5 },
+        { x: 0, y: -1, z: 0 },
+        { maxDistance: scanDepth + 1, includeLiquidBlocks: false, includePassableBlocks: false }
+      ));
+      if (hit?.block && isSolid2(hit.block)) {
+        if (hit.block.y > bestY) bestY = hit.block.y;
+        found = true;
       }
-      if (!isSolid2(b2)) continue;
-      if (y > bestY) bestY = y;
-      found = true;
-      break;
+    } catch (error) {
+      reportCaughtError("systems/StormDynamicFlight", "sparse raycast queryGroundY", error);
     }
   }
-  return { found, y: found ? bestY : yTop - 12 };
+  if (!found) {
+    const r2 = c.groundScanRadius * c.groundScanRadius;
+    for (let i2 = 0; i2 < Math.min(OFFSETS.length, 16); i2++) {
+      const o = OFFSETS[i2];
+      if (o.r2 > r2) break;
+      for (let y = yTop; y >= yMin; y--) {
+        let b2;
+        try {
+          b2 = dim.getBlock({ x: x0 + o.dx, y, z: z0 + o.dz });
+        } catch {
+          continue;
+        }
+        if (!isSolid2(b2)) continue;
+        if (y > bestY) bestY = y;
+        found = true;
+        break;
+      }
+    }
+  }
+  const result = { found, y: found ? bestY : yTop - 12 };
+  groundYCache.set(cacheKey, { ...result, tick: system84.currentTick });
+  if (groundYCache.size > 256) {
+    for (const [k, v] of groundYCache) {
+      if (system84.currentTick - v.tick > 20) groundYCache.delete(k);
+    }
+  }
+  return result;
 }
 function collectFromCache() {
   const out = [];
@@ -35555,7 +35725,7 @@ scheduleInterval("biology/tentacle", "gameplay", () => {
       const owner = String((countRuntimeOperation("dynamicReads"), e.getDynamicProperty("decayed:tentacle_owner")) ?? "");
       if (owner) {
         const storm = world58.getEntity(owner);
-        if (!storm?.isValid || storm.dimension.id !== e.dimension.id || (storm.getComponent("minecraft:health")?.currentValue ?? 0) <= 0 || storm.getProperty("decayed:storm_cycles") !== "devour" || !cache.players.some((p) => p.isValid && p.dimension.id === e.dimension.id && distanceSquared(p.location, e.location) < 48 * 48)) e.triggerEvent("decayed:expire");
+        if (!storm?.isValid || storm.dimension.id !== e.dimension.id || (storm.getComponent("minecraft:health")?.currentValue ?? 0) <= 0 || storm.getProperty("decayed:storm_cycles") !== "devour" || !cache.players.some((p) => p.isValid && p.dimension.id === e.dimension.id && distanceSquared2(p.location, e.location) < 48 * 48)) e.triggerEvent("decayed:expire");
       }
     } catch (error) {
       reportCaughtError("biology/tentacle", "check owner", error);

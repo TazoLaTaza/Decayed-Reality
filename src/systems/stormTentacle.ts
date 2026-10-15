@@ -334,7 +334,8 @@ const captureContact=(state:State,target:Entity,chain:ReturnType<typeof stormA1A
 const scanContact=(state:State)=>{
  if(state.victim)return false;const chain=state.chain??state.passiveChain??fk(state);
  const target=targetFor(state);if(target&&captureContact(state,target,chain))return true;
- for(const player of (countRuntimeOperation("entityQueries"),world.getAllPlayers()).slice(0,STORM_A1.targetLimit))if(player.id!==target?.id&&captureContact(state,player,chain))return true;
+ const playerPool=cache.players.length>0?cache.players:(countRuntimeOperation("entityQueries"),world.getAllPlayers());
+ for(const player of playerPool.slice(0,STORM_A1.targetLimit))if(player.id!==target?.id&&captureContact(state,player,chain))return true;
  if(!offensive(state)){for(const candidate of (target?targetPools.get(state.storm.id)?.entities??[]:targetPool(state,chain).entities))if(candidate.id!==target?.id&&captureContact(state,candidate,chain))return true;return false;}
  const candidates=(countRuntimeOperation("entityQueries"),state.storm.dimension.getEntities({location:chain.grip,maxDistance:STORM_A1.breakDistance*state.scale+4,closest:STORM_A1.targetLimit,excludeFamilies:[...STORM_INTERNAL_FAMILIES],excludeTypes:[...STORM_INTERNAL_TYPES]}));
  for(const candidate of candidates)if(candidate.id!==target?.id&&captureContact(state,candidate,chain))return true;return false;

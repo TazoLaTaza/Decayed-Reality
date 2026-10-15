@@ -31,21 +31,37 @@ export const sampleStormTrack = (track: Track | undefined, time: number, fallbac
     if (time < keys[0]) return at(0, "pre");
     if (time === keys[0]) return post(0);
     if (time >= keys[keys.length - 1]) return post(keys.length - 1);
-    const right = keys.findIndex(k => k > time),
-        left = right - 1,
+    let right: number;
+    if (keys.length > 8) {
+        let low = 1, high = keys.length - 1;
+        while (low < high) {
+            const mid = (low + high) >>> 1;
+            if (keys[mid] > time) high = mid;
+            else low = mid + 1;
+        }
+        right = low;
+    } else {
+        right = keys.findIndex(k => k > time);
+    }
+    const left = right - 1,
         t = (time - keys[left]) / (keys[right] - keys[left]),
         a = post(left),
         b = at(right, "pre"),
         entry = entries[right][1];
     const curved = !Array.isArray(entry) && entry.lerp_mode === "catmullrom";
     cached.time = time;
-    return (cached.sample = a.map((v, axis) =>
-        curved
-            ? 0.5 *
-              (2 * v +
-                  (-post(left - 1)[axis] + b[axis]) * t +
-                  (2 * post(left - 1)[axis] - 5 * v + 4 * b[axis] - post(right + 1)[axis]) * t * t +
-                  (-post(left - 1)[axis] + 3 * v - 3 * b[axis] + post(right + 1)[axis]) * t * t * t)
-            : v + (b[axis] - v) * t
-    ) as XYZ);
+    if (curved) {
+        const p0 = post(left - 1);
+        const p3 = post(right + 1);
+        const t2 = t * t;
+        const t3 = t2 * t;
+        const x = 0.5 * (2 * a[0] + (-p0[0] + b[0]) * t + (2 * p0[0] - 5 * a[0] + 4 * b[0] - p3[0]) * t2 + (-p0[0] + 3 * a[0] - 3 * b[0] + p3[0]) * t3);
+        const y = 0.5 * (2 * a[1] + (-p0[1] + b[1]) * t + (2 * p0[1] - 5 * a[1] + 4 * b[1] - p3[1]) * t2 + (-p0[1] + 3 * a[1] - 3 * b[1] + p3[1]) * t3);
+        const z = 0.5 * (2 * a[2] + (-p0[2] + b[2]) * t + (2 * p0[2] - 5 * a[2] + 4 * b[2] - p3[2]) * t2 + (-p0[2] + 3 * a[2] - 3 * b[2] + p3[2]) * t3);
+        return (cached.sample = [x, y, z]);
+    }
+    const x = a[0] + (b[0] - a[0]) * t;
+    const y = a[1] + (b[1] - a[1]) * t;
+    const z = a[2] + (b[2] - a[2]) * t;
+    return (cached.sample = [x, y, z]);
 };

@@ -299,7 +299,7 @@
 						"terrain_locomotion_c": "query.property('decayed:terrain_cluster')"
 					}
 				],
-				"should_update_bones_and_effects_offscreen": true
+				"should_update_bones_and_effects_offscreen": false
 			},
 			"render_controllers": [
 				{

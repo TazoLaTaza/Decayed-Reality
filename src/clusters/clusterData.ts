@@ -77,7 +77,10 @@ const persistRelation=(child:Entity,leaderId:string,offset:Vector3):void=>{
   setDynamic(child,CLUSTER_DYNAMIC.offsetZ,offset.z);
 };
 
+const pullOwnerCache=new Map<string,ClusterPullOwner>();
+
 const applyPullOwner=(entity:Entity,owner:ClusterPullOwner|undefined):void=>{
+  if(owner)pullOwnerCache.set(entity.id,owner);else pullOwnerCache.delete(entity.id);
   setDynamic(entity,CLUSTER_DYNAMIC.pullMode,owner?.mode);
   setDynamic(entity,CLUSTER_DYNAMIC.sourceId,owner?.sourceId);
   const beam=owner?.mode==="beam";
@@ -156,10 +159,14 @@ export const resolveClusterLeader=(entity:Entity):Entity|undefined=>{
 /** Returns the persistent pull owner; legacy beam-tagged clusters are treated as beam-owned. */
 export const getClusterPullOwner=(entity:Entity):ClusterPullOwner=>{
   const leader=resolveClusterLeader(entity)??entity;
+  const cached=pullOwnerCache.get(leader.id);
+  if(cached)return cached;
   let mode:unknown,sourceId:unknown;
   try{mode=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode));sourceId=(countRuntimeOperation("dynamicReads"),leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId))}catch(error){reportCaughtError("clusters/clusterData","mode=leader.getDynamicProperty(CLUSTER_DYNAMIC.pullMode);sourceId=leader.getDynamicProperty(CLUSTER_DYNAMIC.sourceId) at source line 145",error);}
   const resolvedMode:ClusterPullMode=mode==="vortex"?"vortex":mode==="beam"||hasTag(leader,CLUSTER_TAGS.beamOwned)||hasTag(leader,"beam")?"beam":"vortex";
-  return{mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};
+  const owner:ClusterPullOwner={mode:resolvedMode,sourceId:typeof sourceId==="string"&&sourceId?sourceId:undefined};
+  pullOwnerCache.set(leader.id,owner);
+  return owner;
 };
 
 /** Assigns one exclusive pull owner to a cluster group and persists it on every member. */

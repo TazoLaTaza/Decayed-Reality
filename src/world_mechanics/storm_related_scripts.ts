@@ -242,6 +242,7 @@ const processBiteHead=(head:Entity,tick:number):void=>{
 
 /** Runs proximity-based bite detection and removes stale head state. */
 const tickBiteSystem=():void=>{
+  if(system.currentTick%2!==0)return;
   const tick=system.currentTick;
   if(tick%biteConfig.scanInterval!==0)return;
 
@@ -280,7 +281,8 @@ const reloadVortexConfig=():void=>{
 
 /** Removes sampled terrain blocks or converts them into cluster display entities. */
 const runVortex=(dimension:Dimension,center:Vector3,rate:number,radius:number,focus:Vector3|null=null):void=>{
-  for(let index=0;index<rate;index++){
+  const effectiveRate=Math.min(rate,32);
+  for(let index=0;index<effectiveRate;index++){
     let best:Block|null=null,bestY=-Infinity;
     for(let attempt=0;attempt<2;attempt++){
       let x:number,z:number;

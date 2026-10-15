@@ -254,26 +254,65 @@ function getActionMul(e: Entity, c: FlightConfig): number{
   return 1;
 }
 
+const groundYCache = new Map<string, { found: boolean; y: number; tick: number }>();
+const SPARSE_POINTS: [number, number][] = [
+  [0, 0],
+  [-5, 0], [5, 0], [0, -5], [0, 5],
+  [-4, -4], [-4, 4], [4, -4], [4, 4]
+];
+
 function queryGroundY(e: Entity, c: FlightConfig): { found: boolean; y: number }{
   const dim=e.dimension,loc=e.location;
   if(!dim||!loc) return {found:false,y:Math.floor(loc?.y??0)-12};
+  const cacheKey = `${dim.id}:${Math.round(loc.x / 4)}:${Math.round(loc.z / 4)}`;
+  const cached = groundYCache.get(cacheKey);
+  if (cached && system.currentTick - cached.tick < 10) return cached;
+
   const x0=Math.floor(loc.x),z0=Math.floor(loc.z),yTop=Math.floor(loc.y);
-  const r2=c.groundScanRadius*c.groundScanRadius;
   const yMin=Math.max((dim.heightRange?.min??-64),yTop-c.groundScanDepth);
+  const scanDepth = yTop - yMin;
   let bestY=yMin,found=false;
-  for(let i=0;i<OFFSETS.length;i++){
-    const o=OFFSETS[i];
-    if(o.r2>r2) break;
-    for(let y=yTop;y>=yMin;y--){
-      let b: Block | undefined;
-      try{b=dim.getBlock({x:x0+o.dx,y,z:z0+o.dz});}catch(error){reportCaughtError("systems/StormDynamicFlight","b=dim.getBlock({x:x0+o.dx,y,z:z0+o.dz}); at source line 242",error);continue;}
-      if(!isSolid(b)) continue;
-      if(y>bestY) bestY=y;
-      found=true;
-      break;
+
+  for(const [dx, dz] of SPARSE_POINTS){
+    const rx = x0 + dx, rz = z0 + dz;
+    if(!dim.isChunkLoaded({ x: rx, y: yTop, z: rz })) continue;
+    try{
+      const hit = (countRuntimeOperation("raycasts"), dim.getBlockFromRay(
+        { x: rx + 0.5, y: yTop + 0.5, z: rz + 0.5 },
+        { x: 0, y: -1, z: 0 },
+        { maxDistance: scanDepth + 1, includeLiquidBlocks: false, includePassableBlocks: false }
+      ));
+      if(hit?.block && isSolid(hit.block)){
+        if(hit.block.y > bestY) bestY = hit.block.y;
+        found = true;
+      }
+    }catch(error){reportCaughtError("systems/StormDynamicFlight","sparse raycast queryGroundY",error);}
+  }
+
+  if(!found){
+    const r2=c.groundScanRadius*c.groundScanRadius;
+    for(let i=0;i<Math.min(OFFSETS.length, 16);i++){
+      const o=OFFSETS[i];
+      if(o.r2>r2) break;
+      for(let y=yTop;y>=yMin;y--){
+        let b: Block | undefined;
+        try{b=dim.getBlock({x:x0+o.dx,y,z:z0+o.dz});}catch{continue;}
+        if(!isSolid(b)) continue;
+        if(y>bestY) bestY=y;
+        found=true;
+        break;
+      }
     }
   }
-  return {found,y:found?bestY:yTop-12};
+
+  const result = {found,y:found?bestY:yTop-12};
+  groundYCache.set(cacheKey, { ...result, tick: system.currentTick });
+  if (groundYCache.size > 256) {
+    for (const [k, v] of groundYCache) {
+      if (system.currentTick - v.tick > 20) groundYCache.delete(k);
+    }
+  }
+  return result;
 }
 
 function collectFromCache(): Entity[]{

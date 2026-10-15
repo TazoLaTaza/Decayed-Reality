@@ -30,8 +30,8 @@ const PROPERTY="decayed:stormdist";
 export const CLUSTER_DARKNESS_DEFAULTS:DarknessConfig={
   distance:5,
   maxFrame:39,
-  updateInterval:1,
-  epsilon:0.05,
+  updateInterval:2,
+  epsilon:0.25,
   smoothing:0.16,
   beamTravel:{distance:66,maxStep:0.65},
   body:[
@@ -203,7 +203,10 @@ const beamDarknessFor=(leader:Entity,sourceId:string|undefined,config:DarknessCo
 };
 const currentDarkness=(entity:Entity):number=>{
   const cached=values.get(entity.id);if(cached!==undefined)return cached;
-  try{const value=Number(entity.getProperty(PROPERTY as never));return Number.isFinite(value)?Math.min(39,Math.max(0,value)):0}catch{return 0}
+  let value=0;
+  try{const raw=Number(entity.getProperty(PROPERTY as never));if(Number.isFinite(raw))value=Math.min(39,Math.max(0,raw))}catch{}
+  values.set(entity.id,value);
+  return value;
 };
 
 const tickDarkness=():void=>{
@@ -241,5 +244,5 @@ const tickDarkness=():void=>{
 /** Starts the cached cluster-darkness updater once. */
 export const startClusterDarknessSystem=():void=>{
   if(started)return;started=true;
-  system.runInterval(profileCallback("clusters/clusterDarkness",()=>{try{tickDarkness()}catch(error){reportCaughtError("clusters/clusterDarkness","direct darkness tick",error,{cooldownTicks:100})}}),1);
+  system.runInterval(profileCallback("clusters/clusterDarkness",()=>{try{tickDarkness()}catch(error){reportCaughtError("clusters/clusterDarkness","direct darkness tick",error,{cooldownTicks:100})}}),2);
 };

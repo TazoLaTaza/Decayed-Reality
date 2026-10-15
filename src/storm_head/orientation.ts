@@ -33,9 +33,17 @@ export const stormTiltConfig=(tick:number):TiltConfig=>{
  }
  return cachedConfig;
 };
+export const orientationPropCache=new Map<string,number>();
 export const syncOrientationProperty=(entity:Entity,key:string,value:number,epsilon=.005):void=>{
- const current=entity.getProperty(key);if(typeof current!=="number")return;
- if(Math.abs(current-value)>epsilon)(countRuntimeOperation("propertyWrites"),entity.setProperty(key,value));
+ const cacheKey=`${entity.id}:${key}`;
+ const cached=orientationPropCache.get(cacheKey);
+ if(cached!==undefined&&Math.abs(cached-value)<=epsilon)return;
+ const current=cached??entity.getProperty(key);if(typeof current!=="number")return;
+ if(Math.abs(current-value)>epsilon){
+  countRuntimeOperation("propertyWrites");entity.setProperty(key,value);orientationPropCache.set(cacheKey,value);
+ }else if(cached===undefined){
+  orientationPropCache.set(cacheKey,current);
+ }
 };
 const selectLeanTarget=(storm:Entity,state:OrientationState,config:TiltConfig,tick:number):LeanTarget|undefined=>{
  const allowed=(entity:Entity,primary=false):boolean=>{

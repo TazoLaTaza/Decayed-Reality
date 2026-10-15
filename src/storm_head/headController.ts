@@ -120,7 +120,8 @@ const refreshClusterAimTargets=(heads:Entity[]):void=>{
 };
 const syncHeadAim=(head:Entity,rotation:Vector2):void=>{
   if(!isSkin10Dragon(head))return;
-  for(const [key,value] of [["decayed:head_aim_pitch",rotation.x],["decayed:head_aim_yaw",rotation.y]] as const)if(Math.abs(Number(head.getProperty(key)??0)-value)>.05)(countRuntimeOperation("propertyWrites"),head.setProperty(key,value));
+  syncOrientationProperty(head,"decayed:head_aim_pitch",rotation.x,0.05);
+  syncOrientationProperty(head,"decayed:head_aim_yaw",rotation.y,0.05);
 };
 const attackTarget=(head:Entity):{entity?:Entity;point?:Vector3;fast:boolean}|undefined=>{const locked=attackTargets.get(head.id);if(valid(locked)&&locked.typeId!=="decayed:cluster")return targetDescriptor(locked);const cluster=clusterAimTargets.get(head.id);if(valid(cluster))return targetDescriptor(cluster);const candidate=headAimTargets.get(head.id);return valid(candidate)&&candidate.typeId!=="decayed:cluster"?targetDescriptor(candidate):undefined};
 const desiredMode=(head:Entity,storm:Entity):{mode:Exclude<HeadMode,"auto">;target?:{entity?:Entity;point?:Vector3;fast:boolean}}=>{
@@ -208,7 +209,7 @@ export const tickHeadController=():number=>{
       }
       state.roll=frame.active?decodeHeadRoll(encodeHeadRoll(inheritedHeadRoll(frame.basis,rotation))):0;
       head.teleport(position,{dimension:storm.dimension,checkForBlocks:false,keepVelocity:false,rotation});syncHeadAim(head,rotation);
-      syncOrientationProperty(head,isSkin10Dragon(head)?HEAD_ROLL_PROPERTY:"decayed:head_tilt_roll",isSkin10Dragon(head)?encodeHeadRoll(state.roll):state.roll,0);
+      syncOrientationProperty(head,isSkin10Dragon(head)?HEAD_ROLL_PROPERTY:"decayed:head_tilt_roll",isSkin10Dragon(head)?encodeHeadRoll(state.roll):state.roll,0.05);
       pullFormidibomb(head);
     }catch(error){reportCaughtError("storm_head/headController","update mounted head transform",error,{cooldownTicks:40,details:{headId:head.id,seatIndex}})}
   }catch(error){reportCaughtError("storm_head/headController","update storm head carrier",error,{cooldownTicks:40,details:{stormId:storm.id}})}

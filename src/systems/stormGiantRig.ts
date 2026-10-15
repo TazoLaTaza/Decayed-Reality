@@ -21,20 +21,44 @@ const giantSkeletonCache=(owner:number,origin:Vector3,rotation:{x:number;y:numbe
  if(previous&&key.every((value,i)=>Object.is(value,previous.key[i])))return previous.cache;
  const cache={bones:fixedBones[owner],matrices:new Map<string,number[]>()};skeletonCaches[owner]={key,cache};return cache;
 };
-export const giantBoneTransform=(owner:number,name:string,pose:GiantPose,play:GiantPlayback):SkeletonTransform=>{
- const rig=rigs[owner],baseControl=maps[owner].controls.get(name),attackControl=play.attack&&baseControl?.[play.attack],control=attackControl&&baseControl?{yaw:baseControl.yaw+(attackControl.yaw-baseControl.yaw)*pose.bend,pitch:baseControl.pitch+(attackControl.pitch-baseControl.pitch)*pose.bend,bend:attackControl.bend}:baseControl,grabWeight=play.grab??0,grab=rig.grab?.bones[name],distalGrab=!!grab&&rig.joints.indexOf(name)>=rig.joints.length-4,rotation:XYZ=[0,0,0],position:XYZ=[0,0,0],scale:XYZ=[1,1,1];
+type GiantBaseTransform={rotation:XYZ;position:XYZ;scale:XYZ;weight:number};
+const giantBaseFrames:Map<string,Map<string,GiantBaseTransform>>[]=rigs.map(()=>new Map());
+const getGiantBaseFrame=(owner:number,play:GiantPlayback):Map<string,GiantBaseTransform>=>{
+ const frames=giantBaseFrames[owner];
+ const key=`${play.time}/${play.weight}/${play.extra}/${play.growth?.[0]}/${play.growth?.[1]}/${play.growth?.[2]}/${play.damage}/${play.grab}/${play.extension}/${play.smackTime}/${play.smackWeight}/${play.attack}`;
+ let frame=frames.get(key);
+ if(!frame){if(frames.size>=12)frames.clear();frame=new Map();frames.set(key,frame);}
+ return frame;
+};
+const computeGiantBaseTransform=(owner:number,name:string,play:GiantPlayback):GiantBaseTransform=>{
+ const rig=rigs[owner],baseControl=maps[owner].controls.get(name),grabWeight=play.grab??0,grab=rig.grab?.bones[name],distalGrab=!!grab&&rig.joints.indexOf(name)>=rig.joints.length-4,rotation:XYZ=[0,0,0],position:XYZ=[0,0,0],scale:XYZ=[1,1,1];
  if(play.weight<1)for(const [clip,mix]of [[rig.idle,1-play.extra],[rig.idle55,play.extra]] as const){if(mix===0)continue;const b=clip.bones[name],time=play.time%clip.animation_length;for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(b?.[key],time,[base,base,base]);for(let axis=0;axis<3;axis++)out[axis]+=(values[axis]-base)*mix*(1-play.weight)*(1-grabWeight);}}
  if(rig.idlePhase!==undefined&&name===rig.joints[0]){rotation[1]+=Math.sin(play.time*21*Math.PI/180+rig.idlePhase)*3*(1-play.weight);rotation[2]+=Math.sin(play.time*17*Math.PI/180+rig.idlePhase+43*Math.PI/180)*2*(1-play.weight);}
- if(control){const weight=play.weight*(distalGrab?1-grabWeight:1)*(rig.side&&name!==rig.joints[0]?1-(play.smackWeight??0):1);for(let axis=0;axis<3;axis++)rotation[axis]+=pose.bend*control.bend[axis]*weight;rotation[1]+=pose.yaw*control.yaw*weight;rotation[2]+=pose.pitch*control.pitch*weight;}
  if(distalGrab&&grabWeight>0){const values=sampleStormTrack(grab!.rotation,0,[0,0,0]);for(let axis=0;axis<3;axis++)rotation[axis]+=values[axis]*grabWeight;}
  if(name===rig.joints[0]&&!rig.side)scale[0]*=play.extension??1;
  if(rig.side&&rig.smack&&(play.smackWeight??0)>0){const bone=rig.smack.bones[name];for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(bone?.[key],play.smackTime??0,[base,base,base]);for(let axis=0;axis<3;axis++)out[axis]+=(values[axis]-base)*(play.smackWeight??0);}}
  const damaged=rig.damage[play.damage??0]?.bones[name];if(damaged)for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(damaged?.[key],0,[base,base,base]);for(let axis=0;axis<3;axis++)if(key==="scale")out[axis]*=values[axis];else out[axis]+=values[axis];}
- if(rig.attachment){const bone=rig.attachment.bones[name];for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(bone?.[key],play.time,[base,base,base]);for(let axis=0;axis<3;axis++)if(key==="scale")out[axis]*=values[axis];else out[axis]+=values[axis];}return{rotation,position,scale};}
+ if(rig.attachment){const bone=rig.attachment.bones[name];for(const [key,out,base]of [["rotation",rotation,0],["position",position,0],["scale",scale,1]] as const){const values=sampleStormTrack(bone?.[key],play.time,[base,base,base]);for(let axis=0;axis<3;axis++)if(key==="scale")out[axis]*=values[axis];else out[axis]+=values[axis];}}
+ else if(name==="wither_storm"){rotation[0]=0;rotation[1]=0;rotation[2]=0;position[0]=20;position[1]=-408;position[2]=33;scale[0]=1.3;scale[1]=1.3;scale[2]=1.3;}
+ else{if(name==="skM0_witherstormStageC_tentaclesLower")position[1]-=50;if(name==="huge_tentacles"&&play.growth){position[1]+=1+.001*play.growth[1];for(let i=0;i<3;i++)scale[i]*=1+(i===1?.0007:.001)*play.growth[i];}}
+ const weight=baseControl?play.weight*(distalGrab?1-grabWeight:1)*(rig.side&&name!==rig.joints[0]?1-(play.smackWeight??0):1):0;
+ return{rotation,position,scale,weight};
+};
+export const giantBoneTransform=(owner:number,name:string,pose:GiantPose,play:GiantPlayback):SkeletonTransform=>{
+ const rig=rigs[owner];
  if(name==="wither_storm")return{rotation:[0,0,0],position:[20,-408,33],scale:[1.3,1.3,1.3]};
- if(name==="skM0_witherstormStageC_tentaclesLower")position[1]-=50;
- if(name==="huge_tentacles"&&play.growth){position[1]+=1+.001*play.growth[1];for(let i=0;i<3;i++)scale[i]*=1+(i===1?.0007:.001)*play.growth[i];}
- return{rotation,position,scale};
+ const frame=getGiantBaseFrame(owner,play);
+ let base=frame.get(name);
+ if(!base){base=computeGiantBaseTransform(owner,name,play);frame.set(name,base);}
+ if(rig.attachment)return{rotation:base.rotation,position:base.position,scale:base.scale};
+ const baseControl=maps[owner].controls.get(name),attackControl=play.attack&&baseControl?.[play.attack],control=attackControl&&baseControl?{yaw:baseControl.yaw+(attackControl.yaw-baseControl.yaw)*pose.bend,pitch:baseControl.pitch+(attackControl.pitch-baseControl.pitch)*pose.bend,bend:attackControl.bend}:baseControl;
+ const rotation:XYZ=[base.rotation[0],base.rotation[1],base.rotation[2]];
+ if(control&&base.weight>0){
+  for(let axis=0;axis<3;axis++)rotation[axis]+=pose.bend*control.bend[axis]*base.weight;
+  rotation[1]+=pose.yaw*control.yaw*base.weight;
+  rotation[2]+=pose.pitch*control.pitch*base.weight;
+ }
+ return{rotation,position:base.position,scale:base.scale};
 };
 export const giantDamageStage=(health:number)=>health<200?8:health<300?7:health<500?6:health<600?5:health<800?4:health<850?3:health<900?2:health<950?1:0;
 export const giantChainVisible=(owner:number,damage:number)=>!rigs[owner].joints.some(name=>sampleStormTrack(rigs[owner].damage[damage]?.bones[name]?.scale,0,[1,1,1]).some(v=>v<=.001));

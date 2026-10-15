@@ -15,7 +15,7 @@ type ReviveCleanupJob={dimension:Dimension;center:Vector3;x:number;y:number;z:nu
 
 const PREFIX="worldtweaks.";
 const localCache:LocalCache={clusters:[],stormHeads:[],targets:[],commandVisuals:[],items:[]};
-const REVIVE_RADIUS=50,REVIVE_RADIUS_SQ=REVIVE_RADIUS*REVIVE_RADIUS,REVIVE_BLOCK_BUDGET=2048,REVIVE_MAX_JOBS=4;
+const REVIVE_RADIUS=50,REVIVE_RADIUS_SQ=REVIVE_RADIUS*REVIVE_RADIUS,REVIVE_BLOCK_BUDGET=256,REVIVE_MAX_JOBS=4;
 const reviveCleanupJobs=new Map<string,ReviveCleanupJob>();
 const REVIVE_EXACT_BLOCKS=new Set(["decayed:burned_storm_flesh","decayed:bleeding_storm_flesh","decayed:hardened_storm_flesh","decayed:runic_withered_brick","decayed:twisted_withered_mushroom","decayed:wither_slime","decayed:withering_root_patch","decayed:meat_pillar_bottom","decayed:meat_pillar_middle","decayed:meat_pillar_top","decayed:rotted_vine"]);
 
@@ -88,7 +88,7 @@ const advanceReviveCursor=(job:ReviveCleanupJob):void=>{
 
 const tickReviveCleanup=():void=>{
   if(!reviveCleanupJobs.size)return;
-  const perJob=Math.max(256,Math.floor(REVIVE_BLOCK_BUDGET/reviveCleanupJobs.size));
+  const perJob=Math.max(32,Math.floor(REVIVE_BLOCK_BUDGET/reviveCleanupJobs.size));
   for(const[id,job]of [...reviveCleanupJobs]){
     let checked=0;
     while(job.y<=REVIVE_RADIUS&&checked<perJob){
@@ -150,7 +150,7 @@ const refreshLocalCache=():void=>{
 
   try{localCache.targets=needsBuild?(EntityTypes.get("misc:target")?(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"misc:target"})):[]):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.targets=needsBuild?dimension.getEntities({type:\"misc:target\"}):[] at source line 109",error);localCache.targets=[]}
   try{localCache.commandVisuals=enabled("command_block_visuals.enabled",true)?(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"decayed:command_block_visuals"})):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.commandVisuals=enabled(\"command_block_visuals.enabled\",true)?dimension.getEntities({type:\"decayed:command_block_visuals\"}):[] at source line 110",error);localCache.commandVisuals=[]}
-  try{localCache.items=enabled("powered_beacon.enabled",true)?(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"minecraft:item"})):[]}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.items=enabled(\"powered_beacon.enabled\",true)?dimension.getEntities({type:\"minecraft:item\"}):[] at source line 111",error);localCache.items=[]}
+  try{localCache.items=enabled("powered_beacon.enabled",true)&&system.currentTick%4===0?(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"minecraft:item"})):system.currentTick%4===0?[]:localCache.items}catch(error){reportCaughtError("world_mechanics/worldTweaks","localCache.items=enabled(\"powered_beacon.enabled\",true)?dimension.getEntities({type:\"minecraft:item\"}):[] at source line 111",error);localCache.items=[]}
 };
 
 /** Removes command-block visual entities whose backing custom block no longer exists. */

@@ -186,14 +186,26 @@ const pickTerrainBlockNear=(dimension:Dimension,origin:Vector3,radius:number,pre
   for(let attempt=0;attempt<Math.min(pickAttempts,SPAWN_CONFIG.pickAttempts);attempt++){
     if(bounded&&workNow()>=deadline)break;
     const offset=diskOffset(radius,minimumRadius,preferCenter?SPAWN_CONFIG.bodyCenterBias:0.5);
-    const x=Math.floor(origin.x+offset.x),z=Math.floor(origin.z+offset.z),top=Math.min(dimension.heightRange.max-1,Math.floor(origin.y+SPAWN_CONFIG.verticalScan));
-    for(let y=top;y>=Math.max(dimension.heightRange.min,Math.floor(origin.y-SPAWN_CONFIG.verticalScan));y--){
-      if(bounded&&workNow()>=deadline)break;
-      const block=terrainAt(dimension,x,y,z);
-      if(!block)break;
-      if(!isValidTerrainBlock(block))continue;
-      if(!reservedBlocks.has(reservationKey(dimension,x,y,z))&&(!accept||accept(block))&&(!best||block.y>best.y))best=block;
-      break;
+    const x=Math.floor(origin.x+offset.x),z=Math.floor(origin.z+offset.z),top=Math.min(dimension.heightRange.max-1,Math.floor(origin.y+SPAWN_CONFIG.verticalScan)),bottom=Math.max(dimension.heightRange.min,Math.floor(origin.y-SPAWN_CONFIG.verticalScan));
+    let hitFound=false;
+    if(top>bottom&&dimension.isChunkLoaded({x,y:top,z})){
+      try{
+        const hit=(countRuntimeOperation("raycasts"),dimension.getBlockFromRay({x:x+0.5,y:top+0.5,z:z+0.5},{x:0,y:-1,z:0},{maxDistance:top-bottom+1,includeLiquidBlocks:false,includePassableBlocks:false}));
+        if(hit?.block&&isValidTerrainBlock(hit.block)){
+          hitFound=true;
+          if(!reservedBlocks.has(reservationKey(dimension,hit.block.x,hit.block.y,hit.block.z))&&(!accept||accept(hit.block))&&(!best||hit.block.y>best.y))best=hit.block;
+        }
+      }catch(error){reportCaughtError("clusters/floatingChunks","downward raycast fast-path",error);}
+    }
+    if(!hitFound){
+      for(let y=top;y>=bottom;y--){
+        if(bounded&&workNow()>=deadline)break;
+        const block=terrainAt(dimension,x,y,z);
+        if(!block)break;
+        if(!isValidTerrainBlock(block))continue;
+        if(!reservedBlocks.has(reservationKey(dimension,x,y,z))&&(!accept||accept(block))&&(!best||block.y>best.y))best=block;
+        break;
+      }
     }
   }
   return best;
