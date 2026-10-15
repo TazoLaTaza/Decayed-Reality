@@ -340,7 +340,7 @@
         },
         "minecraft:conditional_bandwidth_optimization": {},
         "minecraft:on_death": {
-          "event": "decayed:vanish",
+          "event": "decayed:storm_head_death",
           "target": "self"
         }
       },
@@ -2566,6 +2566,7 @@
       }
     },
     "events": {
+      "decayed:storm_head_death": {"queue_command":{"command":["scriptevent decayed:storm_head_death","tp @s 1000000 64 1000000"]}},
       "decayed:storm_head_entity": {
         "add": {
           "component_groups": [
@@ -4129,9 +4130,11 @@
       },
       "decayed:death": {
         "sequence": [
+          {"filters":{"test":"is_skin_id","value":10},"queue_command":{"command":["scriptevent decayed:storm_head_death","tp @s 1000000 64 1000000"]}},
           {
             "filters": {
               "all_of": [
+                {"test":"is_skin_id","operator":"!=","value":10},
                 {
                   "test": "is_skin_id",
                   "operator": ">=",

@@ -400,7 +400,7 @@ function applyIdleTeleport(e: Entity, s: StormFlightState, c: FlightConfig, tick
   const wobX=(Math.sin(t*0.043+s.wobbleA)*0.5+Math.sin(t*0.019+s.wobbleB)*0.5)*c.idleWobbleStep;
   const wobZ=(Math.cos(t*0.039+s.wobbleB)*0.5+Math.cos(t*0.017+s.wobbleA)*0.5)*c.idleWobbleStep;
   const targetX=(xWave*c.idleHorizontalStep+wobX)*big;
-  const targetY=yWave*c.idleVerticalStep*big;
+  const targetY=yWave*c.idleVerticalStep*big*1.15;
   const targetZ=(zWave*c.idleHorizontalStep+wobZ)*big;
   s.idleX=lerp(s.idleX,targetX,c.idleLerp);
   s.idleY=lerp(s.idleY,targetY,c.idleLerp);

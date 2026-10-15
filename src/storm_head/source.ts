@@ -3,7 +3,7 @@ import { headStates } from "./state.js";
 import { hasTag, hasFamily } from "./targetEligibility.js";
 export { hasTag, hasFamily, targetPoint, isSurvival, canBeamTarget } from "./targetEligibility.js";
 import { dragonBeamProfile } from "./beamShape.js";
-import { ownedStormHeads,ownedStormBodies,commandedHeadOwners,commandedHeadOwner,isCommandedHead,managedCommandedHeads } from "./commandedHeads.js";
+import { ownedStormHeads,ownedStormBodies,commandedHeadOwners,commandedHeadOwner,isCommandedHead,managedCommandedHeads,isRetiredStormHead } from "./commandedHeads.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import type { Entity, Vector2, Vector3 } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
@@ -27,7 +27,7 @@ export const isSkin10Dragon=(entity:Entity):boolean=>valid(entity)&&entity.typeI
 export const isHead=(entity:Entity):boolean=>valid(entity)&&(entity.typeId==="decayed:storm_head"||isSkin10Dragon(entity)||hasTag(entity,"dragon_head"));
 
 export const currentStormBodies=():Entity[]=>{const out:Entity[]=[];for(const dragon of cache.dragons??[]){if(!valid(dragon)||!stormGroup(dragon))continue;const data=cache.stormDragonDataById?.get(dragon.id);if(!data?.isHead)out.push(dragon)}for(const owner of [...commandedHeadOwners(),...ownedStormBodies()])if(!out.some(e=>e.id===owner.id))out.push(owner);return out};
-export const currentHeads=():Entity[]=>{const out:Entity[]=[],seen=new Set<string>();const add=(entity:Entity|undefined|null):void=>{if(!entity||!isHead(entity)||seen.has(entity.id))return;seen.add(entity.id);out.push(entity)};for(const entity of [...managedCommandedHeads(),...ownedStormHeads()])add(entity);for(const entity of cache.stormHeads??[])add(entity);for(const entity of cache.stormHeadDragons??[])add(entity);for(const entity of cache.dragons??[])if(valid(entity)&&!stormGroup(entity)&&(isSkin10Dragon(entity)||hasTag(entity,"dragon_head")))add(entity);return out};
+export const currentHeads=():Entity[]=>{const out:Entity[]=[],seen=new Set<string>();const add=(entity:Entity|undefined|null):void=>{if(!entity||!isHead(entity)||isRetiredStormHead(entity)||(entity.getComponent("minecraft:health")?.currentValue??1)<=0||seen.has(entity.id))return;seen.add(entity.id);out.push(entity)};for(const entity of [...managedCommandedHeads(),...ownedStormHeads()])add(entity);for(const entity of cache.stormHeads??[])add(entity);for(const entity of cache.stormHeadDragons??[])add(entity);for(const entity of cache.dragons??[])if(valid(entity)&&!stormGroup(entity)&&(isSkin10Dragon(entity)||hasTag(entity,"dragon_head")))add(entity);return out};
 
 export const nearestHelper=(storm:Entity,left:boolean):Entity|undefined=>{const tag=left?"s_l":"s_r",limit=180*180;let best:Entity|undefined,bestD=Infinity;for(const entity of cache.directionHelpers??[]){if(!valid(entity)||entity.dimension.id!==storm.dimension.id||(!hasTag(entity,tag)&&entity.nameTag!==tag))continue;const d=distSq(entity.location,storm.location);if(d<bestD){bestD=d;best=entity}}return bestD<=limit?best:undefined};
 export const anchorFor=(storm:Entity,phase:string):Entity=>{const group=stormGroup(storm);if(group==="s_l"||group==="s_r")return storm;if(phase==="severed_left")return nearestHelper(storm,true)??storm;if(phase==="severed_right")return nearestHelper(storm,false)??storm;return storm};

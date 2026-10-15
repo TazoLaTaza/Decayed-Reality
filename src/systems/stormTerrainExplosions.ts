@@ -146,6 +146,7 @@ export const runStormTerrainExplosions=()=>{
   if(job.reward)STORM_TERRAIN_EFFECTS.rewardAttempts++;else{STORM_TERRAIN_EFFECTS.fullAttempts++;if(!giantContactState(a))nextStormSpawn.set(job.stormId,system.currentTick+Math.floor(setting("storm_interval_ticks",4,40)));}
   try{
    const entity=job.dimension.spawnEntity("decayed:storm_explosion",job.point,{spawnEvent:"decayed:tentacle_impact"});
+   if(!entity?.isValid)throw new Error("storm_explosion spawn returned no valid entity");
    if(!job.reward&&giantContactState(a)){const segment=giantContactState(a)!.stats.segments.find(s=>s.node===job.node);if(segment)segment.spawns++;giantContactMarker(job.stormId,job.dimension,a,"spawn",job.point);}
    if(!job.reward&&a.kind==="stab")for(const id of ["decayed:attack_explosion","decayed:storm_shockwave_area"])try{job.dimension.spawnParticle(id,job.point);}catch(error){reportCaughtError("stormTerrainExplosions","stab impact particle",error,{cooldownTicks:100});}
    if(job.reward){try{job.reward(entity);}catch(error){entity.remove();throw error;}rewardSources.set(entity.id,system.currentTick+100);active.set(entity.id,job);STORM_TERRAIN_EFFECTS.rewardSpawned++;a.explosionsSpawned++;a.explosionsSpawnedTotal=(a.explosionsSpawnedTotal??0)+1;}

@@ -213,6 +213,7 @@ export const summonGroundClusters=(sourceEntity:Entity):number=>{
 };
 
 const BEAM_DISTANCE_PROPERTY="decayed:beam_distance";
+let lightingCursor=0;
 const supportsBeamDistance=(entity:Entity):boolean=>{try{return typeof entity.getProperty(BEAM_DISTANCE_PROPERTY as never)==="number"}catch{return false}};
 const cachedVisualContact=(source:BeamSourceData):BeamContact|undefined=>{const contact=beamContacts.get(source.entity.id);return contact&&system.currentTick-contact.tick<=BEAM_VISUAL_CFG.contactMaxAge?contact:undefined};
 export const tickBeamVisualContacts=(maxSources=1):void=>{
@@ -224,7 +225,8 @@ export const tickBeamVisualContacts=(maxSources=1):void=>{
 };
 const syncBeamVisualLength=(cachedOnly:boolean):void=>{
   const sources=collectBeamSources(),alive=new Set(sources.map(source=>source.entity.id));
-  for(const source of sources){
+  for(let i=0;i<sources.length;i++){
+    const source=sources[(lightingCursor+i)%sources.length];
     if(!supportsBeamDistance(source.entity))continue;
     const existing=beamVisuals.get(source.entity.id),contact=cachedOnly?cachedVisualContact(source):getBeamTerrainContact(source),target=clamp(contact?.distance??existing?.distance??source.maxDistance,BEAM_VISUAL_CFG.minDistance,source.maxDistance);
     syncBeamLight(source.entity.id,source.entity.dimension,contact,source.entity,terrainPhaseSource(source.entity).id);
@@ -236,6 +238,7 @@ const syncBeamVisualLength=(cachedOnly:boolean):void=>{
   }
   for(const id of [...beamVisuals.keys()])if(!alive.has(id))beamVisuals.delete(id);
   cleanupBeamLights(alive);
+  lightingCursor=(lightingCursor+1)%Math.max(1,sources.length);
   for(const id of [...beamContacts.keys()])if(!alive.has(id))beamContacts.delete(id);
 };
 export const tickBeamVisualLength=():void=>syncBeamVisualLength(false);

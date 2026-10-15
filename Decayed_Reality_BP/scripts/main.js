@@ -3806,6 +3806,7 @@ var missing = /* @__PURE__ */ new Set();
 var restoreAfter = /* @__PURE__ */ new Map();
 var restoreMisses = /* @__PURE__ */ new Map();
 var RESTORE_RETRY_LIMIT = 3;
+var isRetiredStormHead = (head) => missing.has(head.id);
 var retired = (id) => missing.has(id) || (countRuntimeOperation("dynamicReads"), world5.getDynamicProperty("decayed:removed_storm_" + id)) === true;
 var hasTrackedOwner = (id) => {
   if (owners.has(id) || bodyOwners.has(id)) return true;
@@ -3921,6 +3922,7 @@ var adoptLegacyHead = (head) => {
 };
 var enroll = (entity) => {
   if (!entity.isValid) return;
+  if (isRetiredStormHead(entity)) return;
   adoptLegacyHead(entity);
   if (entity.typeId === "minecraft:ender_dragon" && entity.getComponent("minecraft:skin_id")?.value === 10) entity.nameTag = "Wither Storm Head";
   if (entity.typeId === "minecraft:ender_dragon" && typeof (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(STORM_HEAD_OWNER)) === "string") {
@@ -3951,7 +3953,7 @@ var tickCommandedHeads = () => {
   const activeBodies = [...bodyOwners.values()];
   for (let i2 = 0; i2 < Math.min(4, activeBodies.length); i2++) ensureStormBodyHeads(activeBodies[bodyCursor++ % activeBodies.length]);
   for (const owner of cache.commandedWithers ?? []) if (isCatalystState(owner)) owners.set(owner.id, owner);
-  for (const head of cache.stormHeadDragons ?? []) if (head.isValid) {
+  for (const head of cache.stormHeadDragons ?? []) if (head.isValid && !isRetiredStormHead(head) && (head.getComponent("minecraft:health")?.currentValue ?? 1) > 0) {
     adoptLegacyHead(head);
     if (isCommandedHead(head)) heads.set(head.id, head);
     else if (typeof (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_OWNER)) === "string") bodyHeads.set(head.id, head);
@@ -3999,10 +4001,18 @@ var tickCommandedHeads = () => {
 };
 var cleanupDeadHead = (head) => {
   const id = head.id;
-  if (!heads.has(id) && !bodyHeads.has(id) && !headBindings.has(id)) return;
+  if (!heads.has(id) && !bodyHeads.has(id) && !headBindings.has(id) && !(head.isValid && head.typeId === "minecraft:ender_dragon" && head.getComponent("minecraft:skin_id")?.value === 10)) return;
   missing.add(id);
   releaseBeamLocksForSource(head);
-  for (const owner of /* @__PURE__ */ new Set([...owners.values(), ...bodyOwners.values()])) if (owner.isValid) for (const slot of COMMANDED_SLOTS) {
+  const linkedOwners = /* @__PURE__ */ new Set([...owners.values(), ...bodyOwners.values()]);
+  if (head.isValid) for (const property2 of [COMMANDED_HEAD_OWNER, STORM_HEAD_OWNER]) {
+    const ownerId = head.getDynamicProperty(property2);
+    if (typeof ownerId === "string") {
+      const owner = world5.getEntity(ownerId);
+      if (owner?.isValid) linkedOwners.add(owner);
+    }
+  }
+  for (const owner of linkedOwners) if (owner.isValid) for (const slot of COMMANDED_SLOTS) {
     for (const prefix of ["decayed:commanded_head_", "decayed:storm_head_"]) if ((countRuntimeOperation("dynamicReads"), owner.getDynamicProperty(prefix + slot)) === id) countRuntimeOperation("dynamicWrites"), owner.setDynamicProperty(prefix + slot);
     if (isCatalystState(owner) && (countRuntimeOperation("dynamicReads"), owner.getDynamicProperty(key(slot))) === void 0) setDeclaredProperty(owner, "decayed:separate_" + slot, false);
   }
@@ -4012,14 +4022,33 @@ var cleanupDeadHead = (head) => {
   restoreMisses.delete(id);
   clearHeadRuntime(id);
   if (head.isValid) {
-    for (const property2 of [COMMANDED_HEAD_OWNER, COMMANDED_HEAD_SLOT, STORM_HEAD_OWNER, STORM_HEAD_SLOT]) countRuntimeOperation("dynamicWrites"), head.setDynamicProperty(property2);
-    head.triggerEvent("decayed:vanish");
+    for (const property2 of [COMMANDED_HEAD_OWNER, COMMANDED_HEAD_SLOT, STORM_HEAD_OWNER, STORM_HEAD_SLOT]) try {
+      countRuntimeOperation("dynamicWrites"), head.setDynamicProperty(property2);
+    } catch (error) {
+      reportCaughtError("storm_head/commandedHeads", "detach dying head property", error);
+    }
+    try {
+      head.teleport({ x: 1e6, y: 64, z: 1e6 }, { checkForBlocks: false, keepVelocity: false });
+    } catch (error) {
+      reportCaughtError("storm_head/commandedHeads", "move dying head out of view", error);
+    }
+    try {
+      head.triggerEvent("decayed:vanish");
+    } catch (error) {
+      reportCaughtError("storm_head/commandedHeads", "despawn dying head", error);
+    }
     if (head.isValid) head.remove();
   }
 };
 var startCommandedHeadSystem = () => {
   if (started2) return;
   started2 = true;
+  system10.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:head-death", ({ id, sourceEntity }) => {
+    if (id === "decayed:storm_head_death" && sourceEntity?.isValid) cleanupDeadHead(sourceEntity);
+  }));
+  world5.afterEvents.dataDrivenEntityTrigger?.subscribe(profileCallback("storm_head/commandedHeads/event:head-death-trigger", ({ entity, eventId }) => {
+    if (eventId === "decayed:storm_head_death") cleanupDeadHead(entity);
+  }));
   world5.afterEvents.entitySpawn.subscribe(profileCallback("storm_head/commandedHeads/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll(entity)));
   world5.afterEvents.entityLoad.subscribe(profileCallback("storm_head/commandedHeads/event:EntityLoadAfterEventSignal", ({ entity }) => enroll(entity)));
   system10.afterEvents.scriptEventReceive.subscribe(profileCallback("storm_head/commandedHeads/event:ScriptEventCommandMessageAfterEventSignal", ({ id, sourceEntity }) => {
@@ -4063,7 +4092,7 @@ var ensureStormBodyHeads = (body) => {
   if (origin.y < range2.min || origin.y >= range2.max || !body.dimension.isChunkLoaded(origin)) return;
   bodyOwners.set(body.id, body);
   const candidates2 = [...new Map([...bodyHeads.values(), ...cache.stormHeadDragons ?? []].filter((h) => {
-    if (!h.isValid || isCommandedHead(h)) return false;
+    if (!h.isValid || isRetiredStormHead(h) || (h.getComponent("minecraft:health")?.currentValue ?? 1) <= 0 || isCommandedHead(h)) return false;
     const owner = h.getDynamicProperty(STORM_HEAD_OWNER);
     return typeof owner === "string" ? owner === body.id : headBindings.get(h.id) === body.id && h.hasTag("dragon_head_s_l") === body.hasTag("s_l") && h.hasTag("dragon_head_s_r") === body.hasTag("s_r");
   }).map((h) => [h.id, h])).values()];
@@ -4209,7 +4238,7 @@ var currentStormBodies = () => {
 var currentHeads = () => {
   const out = [], seen = /* @__PURE__ */ new Set();
   const add4 = (entity) => {
-    if (!entity || !isHead(entity) || seen.has(entity.id)) return;
+    if (!entity || !isHead(entity) || isRetiredStormHead(entity) || (entity.getComponent("minecraft:health")?.currentValue ?? 1) <= 0 || seen.has(entity.id)) return;
     seen.add(entity.id);
     out.push(entity);
   };
@@ -11919,7 +11948,7 @@ import { system as system40 } from "@minecraft/server";
 
 // src/storm_head/beamLighting.ts
 import { world as world23, system as system38 } from "@minecraft/server";
-var BEAM_LIGHT_CFG = { enabled: true, maxLights: 64, operationsPerTick: 8 };
+var BEAM_LIGHT_CFG = { enabled: true, maxLights: 64, operationsPerTick: 8, readsPerTick: 96, fadeStep: 5, fadeTicks: 2 };
 var journal = "decayed:beam_lights";
 var lights = /* @__PURE__ */ new Map();
 var sessions = /* @__PURE__ */ new Map();
@@ -11927,11 +11956,14 @@ var ended = /* @__PURE__ */ new Map();
 var initialized = false;
 var budgetTick = -1;
 var budget = 0;
+var readBudget = 0;
 var lastSaved;
+var cleanupCursor = 0;
 var key3 = (dimension, p) => `${dimension}/${p.x}/${p.y}/${p.z}`;
+var lightLevel = (type) => /^minecraft:light_block_(?:[1-9]|1[0-5])$/.test(type) ? Number(type.slice(type.lastIndexOf("_") + 1)) : 0;
 var integerPoint = (p) => p && [p.x, p.y, p.z].every(Number.isInteger);
 var save2 = () => {
-  const value2 = JSON.stringify({ version: 2, lights: [...lights.values()].map((l) => ({ dimension: l.dimension, point: l.point })), sessions: [...sessions].map(([owner, s]) => ({ owner, dimension: s.dimension, initialY: s.initialY, light: s.light, body: s.body, ownerPosition: s.ownerPosition })) });
+  const value2 = JSON.stringify({ version: 3, lights: [...lights.values()].map((l) => ({ dimension: l.dimension, point: l.point, level: l.level ?? 15 })), sessions: [...sessions].map(([owner, s]) => ({ owner, dimension: s.dimension, initialY: s.initialY, light: s.light, body: s.body, ownerPosition: s.ownerPosition })) });
   if (value2 !== lastSaved) {
     world23.setDynamicProperty(journal, value2);
     lastSaved = value2;
@@ -11944,10 +11976,10 @@ var initialize2 = () => {
   if (typeof value2 !== "string") return;
   try {
     const data = JSON.parse(value2), cells = Array.isArray(data) ? data : data.lights;
-    for (const l of (Array.isArray(cells) ? cells : []).slice(0, BEAM_LIGHT_CFG.maxLights)) if (typeof l.dimension === "string" && integerPoint(l.point)) lights.set(key3(l.dimension, l.point), { dimension: l.dimension, point: l.point, owners: /* @__PURE__ */ new Set() });
+    for (const l of (Array.isArray(cells) ? cells : []).slice(0, BEAM_LIGHT_CFG.maxLights)) if (typeof l.dimension === "string" && integerPoint(l.point)) lights.set(key3(l.dimension, l.point), { dimension: l.dimension, point: l.point, level: Number.isInteger(l.level) && l.level >= 1 && l.level <= 15 ? l.level : 15, owners: /* @__PURE__ */ new Set() });
     for (const s of (Array.isArray(data.sessions) ? data.sessions : []).slice(0, BEAM_LIGHT_CFG.maxLights)) if (typeof s.owner === "string" && typeof s.dimension === "string" && Number.isInteger(s.initialY)) {
       const light = typeof s.light === "string" ? lights.get(s.light) : void 0;
-      if (light && (light.dimension !== s.dimension || light.point.y !== s.initialY)) continue;
+      if (light && light.dimension !== s.dimension) continue;
       sessions.set(s.owner, { dimension: s.dimension, initialY: s.initialY, light: light ? s.light : void 0, body: typeof s.body === "string" ? s.body : void 0, ownerPosition: integerPoint(s.ownerPosition) ? s.ownerPosition : void 0 });
       light?.owners.add(s.owner);
     }
@@ -11959,11 +11991,13 @@ var resetBudget = () => {
   if (budgetTick !== system38.currentTick) {
     budgetTick = system38.currentTick;
     budget = BEAM_LIGHT_CFG.operationsPerTick;
+    readBudget = BEAM_LIGHT_CFG.readsPerTick;
   }
 };
 var read = (dimension, p) => {
-  if (p.y < dimension.heightRange.min || p.y >= dimension.heightRange.max || !dimension.isChunkLoaded(p)) return;
-  return dimension.getBlock(p);
+  if (readBudget <= 0 || p.y < dimension.heightRange.min || p.y >= dimension.heightRange.max || !dimension.isChunkLoaded(p)) return;
+  readBudget--;
+  return countRuntimeOperation("blockQueries"), dimension.getBlock(p);
 };
 var end = (owner, reason, persist = true) => {
   const s = sessions.get(owner);
@@ -11983,38 +12017,40 @@ var syncBeamLight = (owner, dimension, contact2, entity, body) => {
     session = void 0;
   }
   if (!session && sessions.size >= BEAM_LIGHT_CFG.maxLights) return;
-  const validContact = contact2?.block && dimension.isChunkLoaded(contact2.point) && contact2.block.isValid && contact2.block.dimension.id === dimension.id && !contact2.block.isAir ? contact2 : void 0;
-  if (session) {
-    session.entity = entity;
-    session.body = body ?? session.body;
-    if (entity?.isValid) session.ownerPosition = { x: Math.floor(entity.location.x), y: Math.floor(entity.location.y), z: Math.floor(entity.location.z) };
-    session.rayY = validContact?.point.y;
-  }
-  if (!BEAM_LIGHT_CFG.enabled || budget <= 0 || !session && !validContact) return;
   try {
+    const validContact = contact2?.block && dimension.isChunkLoaded(contact2.point) && contact2.block.isValid && contact2.block.dimension.id === dimension.id && !contact2.block.isAir ? contact2 : void 0;
+    if (session) {
+      session.entity = entity;
+      session.body = body ?? session.body;
+      if (entity?.isValid) session.ownerPosition = { x: Math.floor(entity.location.x), y: Math.floor(entity.location.y), z: Math.floor(entity.location.z) };
+      session.rayY = validContact?.point.y;
+    }
+    if (!BEAM_LIGHT_CFG.enabled || budget <= 0 || !session && !validContact) return;
     const previous = session?.light, prior = previous ? lights.get(previous) : void 0;
     const p = validContact?.point ?? prior?.point;
     if (!p) return;
-    const n2 = validContact?.normal ?? { x: 0, y: 1, z: 0 }, initial = { x: Math.floor(p.x + n2.x * 0.1), y: Math.floor(p.y + n2.y * 0.1), z: Math.floor(p.z + n2.z * 0.1) }, y = session?.initialY ?? initial.y;
+    const n2 = validContact?.normal ?? { x: 0, y: 1, z: 0 }, initial = { x: Math.floor(p.x + n2.x * 0.1), y: Math.floor(p.y + n2.y * 0.1), z: Math.floor(p.z + n2.z * 0.1) }, y = initial.y;
     const signature = key3(dimension.id, { x: initial.x, y, z: initial.z });
     if (prior && session?.signature === signature && system38.currentTick < (prior.checked ?? 0) + 20) return;
     const candidates2 = [{ x: initial.x, y, z: initial.z }];
     for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) candidates2.push({ x: initial.x + x, y, z: initial.z + z });
+    candidates2.push({ x: initial.x, y: y + 1, z: initial.z });
     for (const point of candidates2) {
       const id = key3(dimension.id, point), existing = lights.get(id), block = read(dimension, point);
       if (!block) continue;
-      if (existing && block.typeId === "minecraft:light_block_15" || block.isAir && (existing || lights.size < BEAM_LIGHT_CFG.maxLights)) {
-        const light = existing ?? { dimension: dimension.id, point, owners: /* @__PURE__ */ new Set() };
+      if (existing && lightLevel(block.typeId) > 0 || block.isAir && (existing || lights.size < BEAM_LIGHT_CFG.maxLights)) {
+        const light = existing ?? { dimension: dimension.id, point, owners: /* @__PURE__ */ new Set(), level: prior ? 15 - BEAM_LIGHT_CFG.fadeStep : 15, faded: system38.currentTick };
         const created = !session;
         session ?? (session = { dimension: dimension.id, initialY: y, entity, body, rayY: validContact?.point.y, ownerPosition: entity?.isValid ? { x: Math.floor(entity.location.x), y: Math.floor(entity.location.y), z: Math.floor(entity.location.z) } : void 0 });
-        const changed = created || previous !== id || !light.owners.has(owner);
+        const actual = lightLevel(block.typeId), changed = created || previous !== id || !light.owners.has(owner) || actual > 0 && actual !== light.level;
+        if (actual > 0) light.level = actual;
         lights.set(id, light);
         sessions.set(owner, session);
         light.owners.add(owner);
         session.light = id;
         if (changed) save2();
         if (block.isAir) try {
-          block.setType("minecraft:light_block_15");
+          block.setType(`minecraft:light_block_${light.level ?? 15}`);
           budget--;
         } catch (error) {
           light.owners.delete(owner);
@@ -12024,7 +12060,11 @@ var syncBeamLight = (owner, dimension, contact2, entity, body) => {
           save2();
           throw error;
         }
-        if (previous && previous !== id) lights.get(previous)?.owners.delete(owner);
+        if (previous && previous !== id) {
+          const old = lights.get(previous);
+          old?.owners.delete(owner);
+          if (old && !old.owners.size) old.faded = system38.currentTick;
+        }
         light.checked = system38.currentTick;
         session.updated = system38.currentTick;
         session.signature = signature;
@@ -12055,9 +12095,12 @@ var cleanupBeamLights = (alive2) => {
     if (s.ownerPosition && !dimension.isChunkLoaded(s.ownerPosition)) continue;
     if (entity?.isValid || s.entity && !s.entity.isValid || !s.ownerPosition && !s.body) end(owner, "beam or owner inactive", false);
   }
-  for (const [id, light] of [...lights]) {
+  const entries = [...lights];
+  let changed = false, visited = 0;
+  for (; visited < entries.length; visited++) {
     if (budget <= 0) break;
-    if (light.owners.size) continue;
+    const [id, light] = entries[(cleanupCursor + visited) % entries.length], level = light.level ?? 15;
+    if (light.owners.size && level === 15 || system38.currentTick < (light.faded ?? -Infinity) + BEAM_LIGHT_CFG.fadeTicks) continue;
     budget--;
     try {
       const block = read(world23.getDimension(light.dimension), light.point);
@@ -12066,13 +12109,24 @@ var cleanupBeamLights = (alive2) => {
         lights.set(id, light);
         continue;
       }
-      if (block.typeId === "minecraft:light_block_15") block.setType("minecraft:air");
-      lights.delete(id);
+      const actual = lightLevel(block.typeId);
+      if (actual) {
+        const next = light.owners.size ? Math.min(15, actual + BEAM_LIGHT_CFG.fadeStep) : Math.max(0, actual - BEAM_LIGHT_CFG.fadeStep);
+        block.setType(next ? `minecraft:light_block_${next}` : "minecraft:air");
+        light.level = next;
+        light.faded = system38.currentTick;
+        changed = true;
+        if (!next) lights.delete(id);
+      } else if (!light.owners.size) {
+        lights.delete(id);
+        changed = true;
+      }
     } catch (error) {
       reportCaughtError("storm_head/beamLighting", "remove retired owned light", error, { cooldownTicks: 100 });
     }
   }
-  if (ownerCount !== sessions.size || lightCount !== lights.size) save2();
+  cleanupCursor = entries.length ? (cleanupCursor + Math.max(1, visited)) % entries.length : 0;
+  if (changed || ownerCount !== sessions.size || lightCount !== lights.size) save2();
 };
 var relinquish = (block) => {
   initialize2();
@@ -12094,7 +12148,7 @@ world23.afterEvents.playerBreakBlock.subscribe(({ block }) => relinquish(block))
 world23.afterEvents.explosion.subscribe(({ dimension }) => {
   for (const light of lights.values()) if (light.dimension === dimension.id) light.checked = -Infinity;
 });
-var beamLightingDiagnostics = () => ({ level: 15, owners: sessions.size, activeLights: [...lights.values()].filter((l) => l.owners.size).length, lights: [...lights].map(([id, l]) => ({ id, owners: [...l.owners], position: l.point, dimension: l.dimension, pendingCleanup: !l.owners.size })), sessions: [...sessions].map(([owner, s]) => ({ owner, initialY: s.initialY, rayY: s.rayY, terrainDifference: s.rayY === void 0 ? void 0 : s.initialY - s.rayY, position: lights.get(s.light ?? "")?.point, valid: s.valid, lastUpdateTick: s.updated })), cleanupReasons: [...ended] });
+var beamLightingDiagnostics = () => ({ level: 15, budgetRemaining: budget, owners: sessions.size, activeLights: [...lights.values()].filter((l) => l.owners.size).length, lights: [...lights].map(([id, l]) => ({ id, owners: [...l.owners], position: l.point, dimension: l.dimension, level: l.level ?? 15, targetLevel: l.owners.size ? 15 : 0, pendingCleanup: !l.owners.size })), sessions: [...sessions].map(([owner, s]) => ({ owner, initialY: s.initialY, rayY: s.rayY, terrainDifference: s.rayY === void 0 ? void 0 : s.initialY - s.rayY, position: lights.get(s.light ?? "")?.point, valid: s.valid, lastUpdateTick: s.updated })), cleanupReasons: [...ended] });
 
 // src/clusters/constructionBudget.ts
 var CONSTRUCTION_SLICE_MS = 10;
@@ -12463,6 +12517,7 @@ var summonGroundClusters = (sourceEntity) => {
   return count;
 };
 var BEAM_DISTANCE_PROPERTY = "decayed:beam_distance";
+var lightingCursor = 0;
 var supportsBeamDistance = (entity) => {
   try {
     return typeof entity.getProperty(BEAM_DISTANCE_PROPERTY) === "number";
@@ -12486,7 +12541,8 @@ var tickBeamVisualContacts = (maxSources = 1) => {
 };
 var syncBeamVisualLength = (cachedOnly) => {
   const sources = collectBeamSources(), alive2 = new Set(sources.map((source) => source.entity.id));
-  for (const source of sources) {
+  for (let i2 = 0; i2 < sources.length; i2++) {
+    const source = sources[(lightingCursor + i2) % sources.length];
     if (!supportsBeamDistance(source.entity)) continue;
     const existing = beamVisuals.get(source.entity.id), contact2 = cachedOnly ? cachedVisualContact(source) : getBeamTerrainContact(source), target = clamp(contact2?.distance ?? existing?.distance ?? source.maxDistance, BEAM_VISUAL_CFG.minDistance, source.maxDistance);
     syncBeamLight(source.entity.id, source.entity.dimension, contact2, source.entity, terrainPhaseSource(source.entity).id);
@@ -12504,6 +12560,7 @@ var syncBeamVisualLength = (cachedOnly) => {
   }
   for (const id of [...beamVisuals.keys()]) if (!alive2.has(id)) beamVisuals.delete(id);
   cleanupBeamLights(alive2);
+  lightingCursor = (lightingCursor + 1) % Math.max(1, sources.length);
   for (const id of [...beamContacts.keys()]) if (!alive2.has(id)) beamContacts.delete(id);
 };
 var tickBeamVisualContinuity = () => syncBeamVisualLength(true);
@@ -19731,6 +19788,7 @@ var runStormTerrainExplosions = () => {
     }
     try {
       const entity = job.dimension.spawnEntity("decayed:storm_explosion", job.point, { spawnEvent: "decayed:tentacle_impact" });
+      if (!entity?.isValid) throw new Error("storm_explosion spawn returned no valid entity");
       if (!job.reward && giantContactState(a)) {
         const segment = giantContactState(a).stats.segments.find((s) => s.node === job.node);
         if (segment) segment.spawns++;
@@ -20017,7 +20075,7 @@ var stormGiantContactStatus = (attack2, owner) => {
 };
 
 // src/systems/tentacleContact.ts
-import { BlockPermutation as BlockPermutation7, system as system62, world as world40 } from "@minecraft/server";
+import { system as system62, world as world40 } from "@minecraft/server";
 var states5 = /* @__PURE__ */ new Map();
 var obstructions = /* @__PURE__ */ new Map();
 var recent = /* @__PURE__ */ new Map();
@@ -20079,7 +20137,6 @@ world40.beforeEvents.explosion.subscribe(profileCallback("systems/tentacleContac
 var stormCursor = 0;
 var obstructionCursor = 0;
 var lastTick = -1;
-var air;
 var nextConfig = -1;
 var config2;
 var number3 = (key4, fallback2, min, max) => {
@@ -20208,10 +20265,12 @@ var runTentacleContact = (tick2, pressure) => {
           "decayed:storm_explosion",
           effect
         );
+        if (!entity?.isValid) throw new Error("storm_explosion spawn returned no valid entity");
         contactExplosions.set(entity.id, tick2 + 100);
         if (report) report.explosionsSpawned++;
         marker3(storm, owner, "decayed_debug:node", effect);
         marker3(storm, owner, "decayed_debug:target", effect);
+        return true;
       } catch (error) {
         reportCaughtError(
           "systems/tentacleContact",
@@ -20221,36 +20280,7 @@ var runTentacleContact = (tick2, pressure) => {
         );
       }
     }
-    if (procedural) return false;
-    const angle = (tick2 * 0.37 + (owner?.length ?? 0)) * 1.7, c = Math.cos(angle), s = Math.sin(angle);
-    const offsets4 = [
-      { x: 0, y: 0, z: 0 },
-      { x: radius2 * c, y: -radius2 * 0.2, z: radius2 * s },
-      { x: -radius2 * 0.55 * s, y: radius2 * 0.35, z: radius2 * 0.55 * c },
-      { x: radius2 * 0.4 * s, y: -radius2 * 0.7, z: -radius2 * 0.4 * c },
-      { x: -radius2 * 0.8 * c, y: radius2 * 0.15, z: -radius2 * 0.8 * s },
-      { x: radius2 * 0.25, y: radius2 * 0.6, z: radius2 * 0.3 },
-      { x: -radius2 * 0.3, y: -radius2 * 0.45, z: radius2 * 0.65 }
-    ];
-    for (const offset of offsets4) {
-      if (stats.reads >= readLimit || stats.removed >= blockLimit || (stats.perStorm[storm.id] ?? 0) >= stormLimit)
-        break;
-      const p = {
-        x: Math.floor(point.x + offset.x),
-        y: Math.floor(point.y + offset.y),
-        z: Math.floor(point.z + offset.z)
-      }, key5 = `${storm.dimension.id}:${p.x}:${p.y}:${p.z}`;
-      if ((recent.get(key5) ?? -1) > tick2) continue;
-      recent.set(key5, tick2 + 10);
-      if (!loaded5(storm.dimension, p)) continue;
-      stats.reads++;
-      const block = (countRuntimeOperation("blockQueries"), storm.dimension.getBlock(p));
-      if (!canStormDestroy(block, filters)) continue;
-      air ?? (air = BlockPermutation7.resolve("minecraft:air"));
-      block.setPermutation(air);
-      stats.removed++;
-      stats.perStorm[storm.id] = (stats.perStorm[storm.id] ?? 0) + 1;
-    }
+    return false;
   };
   const probe = (storm, from, to, radius2, owner, report, obstruction) => {
     if (!canProbe(storm)) return;
@@ -24845,7 +24875,7 @@ var configCommands_default = commandGroup({
 });
 
 // src/decadence/runtime.ts
-import { BlockPermutation as BlockPermutation8, EntityDamageCause as EntityDamageCause6, MolangVariableMap, Player as Player19, world as world45 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation7, EntityDamageCause as EntityDamageCause6, MolangVariableMap, Player as Player19, world as world45 } from "@minecraft/server";
 
 // src/decadence/config.ts
 var DECADENCE_STARTER = "decayed:admin_the_decadence_starter";
@@ -29483,7 +29513,7 @@ var environment = { sample, nearPlayer: nearPlayer2, infected: (dimension, pos) 
   if (!plan) return "blocked";
   const original = block.permutation, waterlogged = block.isWaterlogged;
   try {
-    const target = BlockPermutation8.resolve(plan.type, plan.states);
+    const target = BlockPermutation7.resolve(plan.type, plan.states);
     block.setPermutation(target);
     terrainWrites++;
     if (waterlogged) block.setWaterlogged(true);
@@ -29512,7 +29542,7 @@ var decorate2 = () => {
       const face2 = ["east", "west", "up", "down", "south", "north"][index2], entry = decadenceVegetationFor(support.typeId, face2, support.isWaterlogged);
       if (!entry) continue;
       try {
-        target.setPermutation(BlockPermutation8.resolve(entry.id, { "minecraft:block_face": face2 }));
+        target.setPermutation(BlockPermutation7.resolve(entry.id, { "minecraft:block_face": face2 }));
         break;
       } catch (error) {
         reportCaughtError("decadence", "place supported vegetation", error);
@@ -33210,7 +33240,7 @@ system78.runInterval(profileCallback("systems/proceduralTentacle/runInterval", (
 }), TENTACLE_TEST.DEBUG_INTERVAL);
 
 // src/systems/formidibomb.ts
-import { system as system79, GameMode as GameMode11, BlockPermutation as BlockPermutation9 } from "@minecraft/server";
+import { system as system79, GameMode as GameMode11, BlockPermutation as BlockPermutation8 } from "@minecraft/server";
 var FORMIDIBOMB_ID = "decayed:formidibomb";
 var PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
 var EXPLOSION_ENTITY_ID = "decayed:formidi_explosion";
@@ -33231,7 +33261,7 @@ system79.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/formi
   }
 }));
 var airPermutationCache2;
-var airPermutation2 = () => airPermutationCache2 ?? (airPermutationCache2 = BlockPermutation9.resolve("minecraft:air"));
+var airPermutation2 = () => airPermutationCache2 ?? (airPermutationCache2 = BlockPermutation8.resolve("minecraft:air"));
 var DEF3 = {
   checkInterval: 20,
   // ticks
@@ -33421,7 +33451,7 @@ scheduleInterval("systems/formidibomb", "gameplay", () => {
 }, 10);
 
 // src/systems/destruction.ts
-import { BlockPermutation as BlockPermutation10, BlockVolume, system as system80 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation9, BlockVolume, system as system80 } from "@minecraft/server";
 var defaults2 = { enabled: false, overworldOnly: true, tick: 6, scanStep: 2, scanStartOffset: -10, worldMinY: -64, maxRadius: 28, attemptsPerBite: 20, blobSkipChance: 0.25, particle: { enabled: true, id: "decayed:storm_cluster_fake", chance: 0.25 }, filters: { eatObsidian: false, eatLiquids: false, eatBedrock: false, eatCmdBlocks: false, eatBarrier: false, eatStructureBlocks: false }, groups: { classic: { radius: 14, maxBites: 4, columnHeight: 3, scanDepth: 40, blobRadius: 1 }, huge: { radius: 21, maxBites: 6, columnHeight: 3, scanDepth: 48, blobRadius: 2 }, devour: { radius: 28, maxBites: 8, columnHeight: 3, scanDepth: 56, blobRadius: 2 } }, ai: { enabled: true, aggressive: { bitesMult: 1.3 }, defensive: { bitesMult: 0.5 }, siege: { radiusMult: 1.5, bitesMult: 1.5, blobAdd: 1 }, useStormAI: true, alertnessRadiusScale: 0, alertnessBitesScale: 0 } };
 var cached4;
 var nextConfigTick = -1;
@@ -33534,9 +33564,9 @@ var processStorm = (entity, config3) => {
   blob = Math.max(0, Math.floor(blob + (procScale >= 1.75 ? 1 : 0)));
   if (!bites) return;
   const location = entity.location, baseX = Math.floor(location.x), baseZ = Math.floor(location.z), radiusSquared = radius2 * radius2, maxTries = bites * config3.attemptsPerBite, exclude = excludedStormBlocks(config3.filters);
-  let done = 0, tries = 0, blockOps = 0, air2;
+  let done = 0, tries = 0, blockOps = 0, air;
   try {
-    air2 = BlockPermutation10.resolve("minecraft:air");
+    air = BlockPermutation9.resolve("minecraft:air");
   } catch (error) {
     reportCaughtError("systems/destruction", 'air=BlockPermutation.resolve("minecraft:air") at source line 55', error);
     return;
@@ -33560,7 +33590,7 @@ var processStorm = (entity, config3) => {
       const amount = randomInt5(1, columnHeight);
       if (blob > 0) {
         try {
-          entity.dimension.fillBlocks(new BlockVolume({ x: x - blob, y: y - amount + 1, z: z - blob }, { x: x + blob, y, z: z + blob }), air2, { blockFilter: { excludeTypes: exclude }, ignoreChunkBoundErrors: true });
+          entity.dimension.fillBlocks(new BlockVolume({ x: x - blob, y: y - amount + 1, z: z - blob }, { x: x + blob, y, z: z + blob }), air, { blockFilter: { excludeTypes: exclude }, ignoreChunkBoundErrors: true });
         } catch (error) {
           reportCaughtError("systems/destruction", "entity.dimension.fillBlocks(new BlockVolume({x:x-blob,y:y-amount+1,z:z-blob},{x:x+blob,y,z:z+blob}),air,{blockFilter:{excludeTypes:exclude}, at source line 63", error);
           for (let ox = -blob; ox <= blob; ox++) for (let oz = -blob; oz <= blob; oz++) {
@@ -33575,7 +33605,7 @@ var processStorm = (entity, config3) => {
                 continue;
               }
               if (target && canStormDestroy(target, config3.filters)) try {
-                target.setPermutation(air2);
+                target.setPermutation(air);
               } catch (error2) {
                 reportCaughtError("systems/destruction", "target.setPermutation(air) at source line 64", error2);
               }
@@ -33592,7 +33622,7 @@ var processStorm = (entity, config3) => {
           continue;
         }
         if (target && canStormDestroy(target, config3.filters)) try {
-          target.setPermutation(air2);
+          target.setPermutation(air);
         } catch (error) {
           reportCaughtError("systems/destruction", "target.setPermutation(air) at source line 66", error);
         }
@@ -33632,7 +33662,7 @@ registerTickTask({ id: "storm-destruction", scope: "Destruction", lane: "gamepla
 } });
 
 // src/systems/portal_break.ts
-import { system as system81, world as world50, EntityDamageCause as EntityDamageCause8, BlockVolume as BlockVolume2, BlockPermutation as BlockPermutation11 } from "@minecraft/server";
+import { system as system81, world as world50, EntityDamageCause as EntityDamageCause8, BlockVolume as BlockVolume2, BlockPermutation as BlockPermutation10 } from "@minecraft/server";
 var DP = "n:a39ff56c-3488-4ac6-b8c8-85f1eddbda2e";
 var PEBBLE_ID = "decayed:obsidian_pebbles";
 var PEBBLE_RADIUS = 6;
@@ -33778,9 +33808,9 @@ scheduleInterval("systems/portal_break", "gameplay", () => {
         reportCaughtError("systems/portal_break", 'dimension.setBlockType(portal,"minecraft:air") at source line 60', error);
       }
       try {
-        const air2 = BlockPermutation11.resolve("minecraft:air"), { x, y, z } = tentacleLocation;
+        const air = BlockPermutation10.resolve("minecraft:air"), { x, y, z } = tentacleLocation;
         const volume = new BlockVolume2({ x: x + 2, y: y + 4, z: z + 2 }, { x: x - 1, y: y + 2, z: z - 1 });
-        dimension.fillBlocks(volume, air2);
+        dimension.fillBlocks(volume, air);
       } catch (error) {
         reportCaughtError("systems/portal_break", 'const air=BlockPermutation.resolve("minecraft:air"),{x,y,z}=tentacleLocation; const volume=new BlockVolume({x:x+2,y:y+4,z:z+2},{x:x-1,y:y+2, at source line 65', error);
       }
@@ -33799,7 +33829,7 @@ var scatterObsidianPebbles = (dimension, center2) => {
       const base = (countRuntimeOperation("blockQueries"), dimension.getBlock({ x, y, z })), top = (countRuntimeOperation("blockQueries"), dimension.getBlock({ x, y: y + 1, z }));
       if (!base || !top || SUPPORT_BLOCK_SKIP.has(base.typeId) || LIQUID_BLOCKS.has(base.typeId) || !REPLACEABLE.has(top.typeId)) continue;
       try {
-        top.setPermutation(BlockPermutation11.resolve(PEBBLE_ID, { "minecraft:cardinal_direction": DIRS[Math.random() * DIRS.length | 0] }));
+        top.setPermutation(BlockPermutation10.resolve(PEBBLE_ID, { "minecraft:cardinal_direction": DIRS[Math.random() * DIRS.length | 0] }));
         placed++;
       } catch (error) {
         reportCaughtError("systems/portal_break", 'top.setPermutation(BlockPermutation.resolve(PEBBLE_ID,{"minecraft:cardinal_direction":DIRS[(Math.random()*DIRS.length)|0]}));placed++ at source line 81', error);
@@ -34751,7 +34781,7 @@ function applyIdleTeleport(e, s, c, tick2, phase) {
   const wobX = (Math.sin(t * 0.043 + s.wobbleA) * 0.5 + Math.sin(t * 0.019 + s.wobbleB) * 0.5) * c.idleWobbleStep;
   const wobZ = (Math.cos(t * 0.039 + s.wobbleB) * 0.5 + Math.cos(t * 0.017 + s.wobbleA) * 0.5) * c.idleWobbleStep;
   const targetX = (xWave * c.idleHorizontalStep + wobX) * big;
-  const targetY = yWave * c.idleVerticalStep * big;
+  const targetY = yWave * c.idleVerticalStep * big * 1.15;
   const targetZ = (zWave * c.idleHorizontalStep + wobZ) * big;
   s.idleX = lerp6(s.idleX, targetX, c.idleLerp);
   s.idleY = lerp6(s.idleY, targetY, c.idleLerp);
