@@ -28,7 +28,7 @@ DEPLOY_RP_NAME = 'Decayed_Reality_RP'
 
 def deploy():
     """Deletes old packs and copies new ones into the com.mojang folder."""
-    print("--- Starting Gaia Dimension Deployment Script ---")
+    print("--- Starting Decayed Reality Deployment Script ---")
 
     # 1. Validate that the com.mojang folder exists
     if not os.path.isdir(COM_MOJANG_PATH):
