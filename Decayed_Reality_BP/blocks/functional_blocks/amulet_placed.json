@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:amulet_placed",
@@ -100,10 +100,8 @@
 				],
 				"seconds_to_destroy": 3
 			},
-			"minecraft:custom_components": [
-				"kai:on_interact"
-			],
-			"minecraft:loot": "loot_tables/blocks_unique_loot/amulet.json"
+			"minecraft:loot": "loot_tables/blocks_unique_loot/amulet.json",
+			"kai:on_interact": {}
 		},
 		"permutations": [
 			{

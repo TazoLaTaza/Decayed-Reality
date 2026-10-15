@@ -41,7 +41,7 @@
 				"value": 1
 			},
 			"minecraft:loot": {
-				"table": "loot_tables/entities/armor_stand.json"
+				"table": "loot_tables/entities/tall_armor_stand.json"
 			},
 			"minecraft:nameable": {},
 			"minecraft:persistent": {},

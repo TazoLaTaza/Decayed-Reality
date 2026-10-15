@@ -225,7 +225,8 @@ const tickPoweredBeacons=():void=>{
     if(!valid(itemEntity))continue;
     let typeId="";
     try{typeId=itemEntity.getComponent("minecraft:item")?.itemStack.typeId??""}catch(error){reportCaughtError("world_mechanics/worldTweaks","typeId=itemEntity.getComponent(\"minecraft:item\")?.itemStack.typeId??\"\" at source line 181",error);}
-    if(typeId!=="minecraft:wither_star")continue;
+    const isWitherStar=typeId==="decayed:wither_star"||typeId==="minecraft:wither_star"||(typeof itemEntity.nameTag==="string"&&itemEntity.nameTag.includes("Wither Star"));
+    if(!isWitherStar)continue;
 
     const itemPosition=floorPosition(itemEntity.location);
     const beaconPosition={x:itemPosition.x,y:itemPosition.y-1,z:itemPosition.z};
@@ -233,8 +234,10 @@ const tickPoweredBeacons=():void=>{
 
     const spawnPosition={x:beaconPosition.x+0.5,y:beaconPosition.y+1,z:beaconPosition.z+0.5};
     try{
-      if(!(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"decayed:powered_beacon",location:spawnPosition,maxDistance:2})).length)
+      if(!(countRuntimeOperation("entityQueries"),dimension.getEntities({type:"decayed:powered_beacon",location:spawnPosition,maxDistance:2})).length){
         dimension.spawnEntity("decayed:powered_beacon",spawnPosition);
+        try{itemEntity.kill()}catch{try{itemEntity.remove()}catch{}}
+      }
     }catch(error){reportCaughtError("world_mechanics/worldTweaks","spawn powered beacon",error,{level:"error",cooldownTicks:100})}
   }
 };

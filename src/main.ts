@@ -30,6 +30,7 @@ import "./ticking/index.js";
 
 import "./commands/registry.js";
 import "./commands/stormSystemCommands.js";
+import "./decadence/runtime.js";
 import "./systems/vortexDissolve.js";
 import "./systems/skybox.js";
 import "./systems/severedOrbit.js";

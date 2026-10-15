@@ -14,6 +14,7 @@ import clusterCommands from "./clusterCommands.js";
 import musicCommands from "./musicCommands.js";
 import debugCommands from "./debugCommands.js";
 import configCommands from "./configCommands.js";
+import decadenceCommands from "./decadenceCommands.js";
 
 const GROUPS = [
   corruptionCommands,
@@ -24,6 +25,7 @@ const GROUPS = [
   musicCommands,
   debugCommands,
   configCommands,
+  decadenceCommands,
 ].flatMap((g) => Array.isArray(g) ? g : [g]).filter(Boolean);
 
 const GROUP_LOOKUP = new Map();

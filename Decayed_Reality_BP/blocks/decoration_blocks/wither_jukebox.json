@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:withered_jukebox",
@@ -58,15 +58,13 @@
 			}
 		},
 		"components": {
-			"minecraft:custom_components": [
-				"moremusicdiscs:jukebox"
-			],
 			"minecraft:display_name": "Withered Jukebox",
 			"minecraft:destructible_by_mining": {
 				"seconds_to_destroy": 1
 			},
 			"minecraft:geometry": "minecraft:geometry.full_block",
-			"minecraft:loot": "loot_tables/blocks/endertown/wither_jukebox.json"
+			"minecraft:loot": "loot_tables/blocks/endertown/wither_jukebox.json",
+			"moremusicdiscs:jukebox": {}
 		},
 		"permutations": [
 			{

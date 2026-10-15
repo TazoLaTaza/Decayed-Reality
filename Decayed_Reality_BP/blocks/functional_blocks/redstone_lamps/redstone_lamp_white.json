@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:redstone_lamp_white",
@@ -43,10 +43,8 @@
 					"render_method": "opaque"
 				}
 			},
-			"minecraft:custom_components": [
-				"kai:on_interact"
-			],
-			"minecraft:loot": "loot_tables/blocks/storymode_blocks/redstone_lamps/redstone_lamp_white.json"
+			"minecraft:loot": "loot_tables/blocks/storymode_blocks/redstone_lamps/redstone_lamp_white.json",
+			"kai:on_interact": {}
 		},
 		"permutations": [
 			{

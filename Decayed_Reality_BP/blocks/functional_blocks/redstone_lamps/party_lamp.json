@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:party_lamp",
@@ -68,9 +68,6 @@
 			"minecraft:geometry": "minecraft:geometry.full_block",
 			"minecraft:light_dampening": 15,
 			"minecraft:collision_box": true,
-			"minecraft:custom_components": [
-				"kai:on_interact"
-			],
 			"minecraft:selection_box": {
 				"origin": [
 					-8,
@@ -83,7 +80,8 @@
 					16
 				]
 			},
-			"tag:stone": {}
+			"tag:stone": {},
+			"kai:on_interact": {}
 		},
 		"permutations": [
 			{

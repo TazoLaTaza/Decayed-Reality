@@ -21,9 +21,6 @@
 			"minecraft:collision_box": {
 				"height": 0,
 				"width": 0
-			},
-			"minecraft:loot": {
-				"table": "loot_tables/unreal.json"
 			}
 		},
 		"events": {}

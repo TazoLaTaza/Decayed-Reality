@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:command_block",
@@ -8,9 +8,6 @@
 			}
 		},
 		"components": {
-			"minecraft:custom_components": [
-				"decayed:explosive_destroy"
-			],
 			"minecraft:tick": {
 				"interval_range": [
 					40,
@@ -34,7 +31,8 @@
 				}
 			},
 			"minecraft:geometry": "geometry.storymode_command_block",
-			"tag:metal": {}
+			"tag:metal": {},
+			"decayed:explosive_destroy": {}
 		},
 		"permutations": []
 	}

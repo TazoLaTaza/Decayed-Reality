@@ -7,14 +7,10 @@
 		"placement": {
 			"type": "minecraft:random_spread",
 			"salt": 20947969,
-			//works like a seed, 8 numbers long and helps randomize placement
-			//if multiple structures use the same one it will likely spawn in the same place if they use the same
-			//separation and spacing values
-			"separation": 1, //structure padding, must be less then half of spacing
-			"spacing": 3, //how many chunks apart the structure will spawn
-			"spread_type": "linear" //how the game places the structure
+			"separation": 1,
+			"spacing": 3,
+			"spread_type": "linear"
 		},
-		"structures": [
-                ]
-        }
+		"structures": []
+	}
 }

@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:burned_storm_flesh",
@@ -32,16 +32,14 @@
 					"render_method": "opaque"
 				}
 			},
-			"minecraft:custom_components": [
-				"decayed:burned_storm_flesh"
-			],
 			"minecraft:geometry": "minecraft:geometry.full_block",
 			"minecraft:flammable": {
 				"catch_chance_modifier": 0,
 				"destroy_chance_modifier": 0
 			},
 			"tag:plant": {},
-			"minecraft:loot": "loot_tables/blocks_unique_loot/flesh_block.json"
+			"minecraft:loot": "loot_tables/blocks_unique_loot/flesh_block.json",
+			"decayed:burned_storm_flesh": {}
 		},
 		"permutations": []
 	}

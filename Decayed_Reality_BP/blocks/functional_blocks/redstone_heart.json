@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:redstone_heart",
@@ -82,9 +82,6 @@
 				],
 				"looping": true
 			},
-			"minecraft:custom_components": [
-				"decayed:redstone_heart"
-			],
 			"minecraft:material_instances": {
 				"*": {
 					"texture": "redstone_heart",
@@ -93,7 +90,8 @@
 					"face_dimming": false
 				}
 			},
-			"tag:stone": {}
+			"tag:stone": {},
+			"decayed:redstone_heart": {}
 		},
 		"permutations": []
 	}

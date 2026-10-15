@@ -41,6 +41,9 @@
               "legacy_b2": "v.t_procedural_right_6==4"
             },
             {
+              "forced_agitated": "v.t_procedural_right_6==2"
+            },
+            {
               "phase4_idle_extra": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
             },
             {
@@ -61,6 +64,9 @@
               "legacy_b2": "v.t_procedural_right_6==4"
             },
             {
+              "forced_agitated": "v.t_procedural_right_6==2"
+            },
+            {
               "phase4_idle": "(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
             },
             {
@@ -79,6 +85,9 @@
             },
             {
               "legacy_b2": "v.t_procedural_right_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_right_6==2"
             },
             {
               "agitated": "query.health<900"
@@ -110,6 +119,9 @@
               "legacy_b2": "v.t_procedural_right_6==4"
             },
             {
+              "forced_agitated": "v.t_procedural_right_6==2"
+            },
+            {
               "agitated": "query.health<900"
             },
             {
@@ -130,6 +142,9 @@
               "legacy_b2": "v.t_procedural_right_6==4"
             },
             {
+              "forced_agitated": "v.t_procedural_right_6==2"
+            },
+            {
               "agitated": "query.health<900"
             },
             {
@@ -148,6 +163,9 @@
             },
             {
               "legacy_b2": "v.t_procedural_right_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_right_6==2"
             },
             {
               "agitated": "query.health<900"
@@ -174,6 +192,9 @@
             },
             {
               "legacy_b2": "v.t_procedural_right_6==4"
+            },
+            {
+              "forced_agitated": "v.t_procedural_right_6==2"
             },
             {
               "phase5_idle": "query.health>=900&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>70&&query.distance_from_camera<300"
@@ -247,6 +268,29 @@
             }
           ],
           "blend_transition": 1
+        },
+        "forced_agitated": {
+          "transitions": [
+            {
+              "phase4_idle": "v.t_procedural_right_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
+            },
+            {
+              "phase4_idle_extra": "v.t_procedural_right_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4_extras'"
+            },
+            {
+              "phase5_idle": "v.t_procedural_right_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'"
+            },
+            {
+              "phase5_idle_close": "v.t_procedural_right_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera<=70"
+            },
+            {
+              "phase5_idle_far": "v.t_procedural_right_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5'&&query.distance_from_camera>=300"
+            },
+            {
+              "phase5.5_idle": "v.t_procedural_right_6!=2&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase5_5'"
+            }
+          ],
+          "blend_transition": 2
         }
       }
     },
@@ -264,6 +308,9 @@
         "devour_phase_idle": {
           "transitions": [
             {
+              "forced_agitated": "v.t_procedural_right_6==2"
+            },
+            {
               "agitated": "query.health<900"
             }
           ]
@@ -271,7 +318,18 @@
         "agitated": {
           "transitions": [
             {
+              "forced_agitated": "v.t_procedural_right_6==2"
+            },
+            {
               "devour_phase_idle": "query.health>=900"
+            }
+          ],
+          "blend_transition": 2
+        },
+        "forced_agitated": {
+          "transitions": [
+            {
+              "devour_phase_idle": "v.t_procedural_right_6!=2"
             }
           ],
           "blend_transition": 2

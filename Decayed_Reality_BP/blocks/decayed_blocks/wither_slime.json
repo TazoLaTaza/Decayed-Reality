@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:wither_slime",
@@ -20,11 +20,9 @@
 			"tag:nakerdev:bounciness.impulseLimit_10": {},
 			"tag:nakerdev:bounciness.noFallDamage": {},
 			"tag:nakerdev:bouncy": {},
-			"minecraft:custom_components": [
-				"nakerdev:bounciness"
-			],
 			"minecraft:friction": 0.1,
-			"minecraft:loot": "loot_tables/blocks/decayed_blocks/wither_slime.json"
+			"minecraft:loot": "loot_tables/blocks/decayed_blocks/wither_slime.json",
+			"nakerdev:bounciness": {}
 		}
 	}
 }

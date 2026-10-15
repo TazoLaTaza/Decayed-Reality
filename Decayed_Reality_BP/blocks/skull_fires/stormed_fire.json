@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.80",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:stormed_fire"
@@ -27,10 +27,6 @@
 			"minecraft:destruction_particles": {
 				"texture": "air"
 			},
-			"minecraft:custom_components": [
-				"decayed:fire",
-				"decayed:fire_behavior"
-			],
 			"minecraft:material_instances": {
 				"*": {
 					"texture": "stormed_fire",
@@ -39,7 +35,9 @@
 					"face_dimming": false
 				}
 			},
-			"tag:stone": {}
+			"tag:stone": {},
+			"decayed:fire": {},
+			"decayed:fire_behavior": {}
 		},
 		"permutations": []
 	}

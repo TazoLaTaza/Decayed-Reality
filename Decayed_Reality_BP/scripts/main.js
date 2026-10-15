@@ -1904,14 +1904,14 @@ var beamIntersectsBounds = (s, b2, scale = 1) => {
   const { u, v } = beamBasis(s.direction), d = s.direction, h = (s.height ?? s.radius) * scale, H = (s.endHeight ?? s.endRadius) * scale, w = s.radius * scale, W = s.endRadius * scale;
   const verts = [];
   for (const t of [0, 1]) for (const x of [-1, 1]) for (const y of [-1, 1]) verts.push({ x: s.origin.x + d.x * s.length * t + u.x * x * (t ? W : w) + v.x * y * (t ? H : h), y: s.origin.y + d.y * s.length * t + u.y * x * (t ? W : w) + v.y * y * (t ? H : h), z: s.origin.z + d.z * s.length * t + u.z * x * (t ? W : w) + v.z * y * (t ? H : h) });
-  const world59 = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }], axes = [...world59, d];
+  const world60 = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }], axes = [...world60, d];
   for (const sign of [-1, 1]) {
     axes.push({ x: u.x * sign - d.x * (W - w) / s.length, y: u.y * sign - d.y * (W - w) / s.length, z: u.z * sign - d.z * (W - w) / s.length });
     axes.push({ x: v.x * sign - d.x * (H - h) / s.length, y: v.y * sign - d.y * (H - h) / s.length, z: v.z * sign - d.z * (H - h) / s.length });
   }
   const edges = [u, v];
   for (let i2 = 0; i2 < 4; i2++) edges.push({ x: verts[i2 + 4].x - verts[i2].x, y: verts[i2 + 4].y - verts[i2].y, z: verts[i2 + 4].z - verts[i2].z });
-  for (const edge of edges) for (const axis of world59) axes.push(cross2(edge, axis));
+  for (const edge of edges) for (const axis of world60) axes.push(cross2(edge, axis));
   for (const axis of axes) {
     if (dot2(axis, axis) < 1e-12) continue;
     let low = Infinity, high = -Infinity;
@@ -3940,8 +3940,8 @@ var tickCommandedHeads = () => {
     }
     const owner = stormHeadOwner(head);
     if (!owner) {
-      const ownerId = (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_OWNER)), loaded8 = typeof ownerId === "string" ? world5.getEntity(ownerId) : void 0;
-      if (loaded8?.isValid || typeof ownerId !== "string" || retired(ownerId)) cleanupDeadHead(head);
+      const ownerId = (countRuntimeOperation("dynamicReads"), head.getDynamicProperty(STORM_HEAD_OWNER)), loaded9 = typeof ownerId === "string" ? world5.getEntity(ownerId) : void 0;
+      if (loaded9?.isValid || typeof ownerId !== "string" || retired(ownerId)) cleanupDeadHead(head);
     } else {
       bodyOwners.set(owner.id, owner);
       if (head.dimension.id !== owner.dimension.id) head.teleport(owner.location, { dimension: owner.dimension });
@@ -4208,15 +4208,15 @@ var currentStormBodies = () => {
 };
 var currentHeads = () => {
   const out = [], seen = /* @__PURE__ */ new Set();
-  const add3 = (entity) => {
+  const add4 = (entity) => {
     if (!entity || !isHead(entity) || seen.has(entity.id)) return;
     seen.add(entity.id);
     out.push(entity);
   };
-  for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add3(entity);
-  for (const entity of cache.stormHeads ?? []) add3(entity);
-  for (const entity of cache.stormHeadDragons ?? []) add3(entity);
-  for (const entity of cache.dragons ?? []) if (valid4(entity) && !stormGroup(entity) && (isSkin10Dragon(entity) || hasTag(entity, "dragon_head"))) add3(entity);
+  for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add4(entity);
+  for (const entity of cache.stormHeads ?? []) add4(entity);
+  for (const entity of cache.stormHeadDragons ?? []) add4(entity);
+  for (const entity of cache.dragons ?? []) if (valid4(entity) && !stormGroup(entity) && (isSkin10Dragon(entity) || hasTag(entity, "dragon_head"))) add4(entity);
   return out;
 };
 var nearestHelper = (storm, left) => {
@@ -4316,16 +4316,16 @@ var makeBeamSource = (entity) => {
 };
 var collectBeamSources = () => {
   const out = [], seen = /* @__PURE__ */ new Set();
-  const add3 = (entity) => {
+  const add4 = (entity) => {
     if (!entity || seen.has(entity.id)) return;
     const data = makeBeamSource(entity);
     if (!data) return;
     seen.add(entity.id);
     out.push(data);
   };
-  for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add3(entity);
-  for (const entity of cache.stormHeads ?? []) add3(entity);
-  for (const entity of cache.stormHeadDragons ?? []) add3(entity);
+  for (const entity of [...managedCommandedHeads(), ...ownedStormHeads()]) add4(entity);
+  for (const entity of cache.stormHeads ?? []) add4(entity);
+  for (const entity of cache.stormHeadDragons ?? []) add4(entity);
   return out;
 };
 
@@ -4746,9 +4746,9 @@ var cache = {
   beamSources: []
 };
 var IGNORED_AURA_VARIANTS = /* @__PURE__ */ new Set([0, 13, 14, 15]);
-var query = profileCallback("clusters/cache/entity-query", (dimensions2, options) => {
+var query = profileCallback("clusters/cache/entity-query", (dimensions3, options) => {
   const out = [];
-  for (const dimension of dimensions2) try {
+  for (const dimension of dimensions3) try {
     out.push(...(countRuntimeOperation("entityQueries"), dimension.getEntities(options)));
   } catch (error) {
     reportCaughtError("clusters/cache", "out.push(...dimension.getEntities(options)) at source line 45", error);
@@ -4817,15 +4817,15 @@ var classifyDragon = (entity) => {
   return { entity, skinId, variant: variant2, group: resolveStormGroup(skinId, variant2), isMainStorm: isMainStorm2, isHead: isHead2, isAuraSource };
 };
 var refreshCore = () => {
-  const dimensions2 = refreshDimensionsAndPlayers();
-  cache.dragons = query(dimensions2, { type: "minecraft:ender_dragon" });
+  const dimensions3 = refreshDimensionsAndPlayers();
+  cache.dragons = query(dimensions3, { type: "minecraft:ender_dragon" });
   setRuntimeGauge("clusters/cache/core", "activeEntities", cache.dragons.length);
   cache.commandedWithers = cache.dragons.filter(isCatalystState);
-  cache.primedFormidibombs = query(dimensions2, { type: "decayed:primed_formidibomb" });
-  cache.stormHeads = query(dimensions2, { type: "decayed:storm_head" });
-  cache.s_r2 = query(dimensions2, { tags: ["s_r2"] });
-  cache.s_l2 = query(dimensions2, { tags: ["s_l2"] });
-  cache.directionHelpers = query(dimensions2, { tags: ["direction"] });
+  cache.primedFormidibombs = query(dimensions3, { type: "decayed:primed_formidibomb" });
+  cache.stormHeads = query(dimensions3, { type: "decayed:storm_head" });
+  cache.s_r2 = query(dimensions3, { tags: ["s_r2"] });
+  cache.s_l2 = query(dimensions3, { tags: ["s_l2"] });
+  cache.directionHelpers = query(dimensions3, { tags: ["direction"] });
   cache.stormDragonData = [];
   cache.stormDragonDataById = /* @__PURE__ */ new Map();
   cache.mainStormDragons = [];
@@ -4849,10 +4849,10 @@ var refreshCore = () => {
   }
 };
 var refreshClusters = () => {
-  const dimensions2 = refreshDimensionsAndPlayers();
-  const clusters = query(dimensions2, { type: CLUSTER_ENTITY_TYPE }).filter((entity) => !hasTag4(entity, CLUSTER_TAGS.displayOnly));
+  const dimensions3 = refreshDimensionsAndPlayers();
+  const clusters = query(dimensions3, { type: CLUSTER_ENTITY_TYPE }).filter((entity) => !hasTag4(entity, CLUSTER_TAGS.displayOnly));
   const clusterLike = [...clusters];
-  for (const type of CLUSTER_LIKE_TYPES) clusterLike.push(...query(dimensions2, { type }));
+  for (const type of CLUSTER_LIKE_TYPES) clusterLike.push(...query(dimensions3, { type }));
   cache.clusterEntities = clusters;
   setRuntimeGauge("clusters/cache/clusters", "activeEntities", clusters.length);
   cache.shakingClusters = clusters;
@@ -6607,8 +6607,8 @@ var jukeboxManager = class _jukeboxManager {
   static getConnectedHoppers(mainblock, dimension) {
     const blockLoc = mainblock.location;
     const hoppers = [];
-    const directions = [HopperLocations.Up, HopperLocations.North, HopperLocations.South, HopperLocations.East, HopperLocations.West];
-    for (const dir of directions) {
+    const directions3 = [HopperLocations.Up, HopperLocations.North, HopperLocations.South, HopperLocations.East, HopperLocations.West];
+    for (const dir of directions3) {
       let loc = void 0;
       switch (dir) {
         case HopperLocations.Up:
@@ -8679,14 +8679,14 @@ var runVortex = (dimension, center2, rate, radius2, focus = null) => {
 };
 var getBeamHeadsByDimension = () => {
   const grouped = /* @__PURE__ */ new Map();
-  const add3 = (entity) => {
+  const add4 = (entity) => {
     if (!valid8(entity)) return;
     const id = entity.dimension.id, list = grouped.get(id);
     if (list) list.push(entity);
     else grouped.set(id, [entity]);
   };
-  for (const head of cache.stormHeads ?? []) if (head.typeId === "decayed:storm_head") add3(head);
-  for (const dragon of cache.dragons ?? []) if (dragon.typeId === "minecraft:ender_dragon" && getSkinId2(dragon) === 10) add3(dragon);
+  for (const head of cache.stormHeads ?? []) if (head.typeId === "decayed:storm_head") add4(head);
+  for (const dragon of cache.dragons ?? []) if (dragon.typeId === "minecraft:ender_dragon" && getSkinId2(dragon) === 10) add4(dragon);
   return grouped;
 };
 var getMainStormInDimension = (dimensionId) => {
@@ -9403,14 +9403,24 @@ var tickPoweredBeacons = () => {
     } catch (error) {
       reportCaughtError("world_mechanics/worldTweaks", 'typeId=itemEntity.getComponent("minecraft:item")?.itemStack.typeId??"" at source line 181', error);
     }
-    if (typeId !== "minecraft:wither_star") continue;
+    const isWitherStar = typeId === "decayed:wither_star" || typeId === "minecraft:wither_star" || typeof itemEntity.nameTag === "string" && itemEntity.nameTag.includes("Wither Star");
+    if (!isWitherStar) continue;
     const itemPosition = floorPosition(itemEntity.location);
     const beaconPosition = { x: itemPosition.x, y: itemPosition.y - 1, z: itemPosition.z };
     if (getBlockSafe2(dimension, beaconPosition)?.typeId !== "minecraft:beacon" || !hasCompleteBeaconPyramid(dimension, beaconPosition)) continue;
     const spawnPosition = { x: beaconPosition.x + 0.5, y: beaconPosition.y + 1, z: beaconPosition.z + 0.5 };
     try {
-      if (!(countRuntimeOperation("entityQueries"), dimension.getEntities({ type: "decayed:powered_beacon", location: spawnPosition, maxDistance: 2 })).length)
+      if (!(countRuntimeOperation("entityQueries"), dimension.getEntities({ type: "decayed:powered_beacon", location: spawnPosition, maxDistance: 2 })).length) {
         dimension.spawnEntity("decayed:powered_beacon", spawnPosition);
+        try {
+          itemEntity.kill();
+        } catch {
+          try {
+            itemEntity.remove();
+          } catch {
+          }
+        }
+      }
     } catch (error) {
       reportCaughtError("world_mechanics/worldTweaks", "spawn powered beacon", error, { level: "error", cooldownTicks: 100 });
     }
@@ -9769,7 +9779,7 @@ var buildPoint = (entity, config3, override) => ({
 var sourceKey = (mode, id) => `${mode}:${id}`;
 var collectSources = (config3) => {
   const vortex = [], beam = [], byOwner = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set();
-  const add3 = (target, mode, source) => {
+  const add4 = (target, mode, source) => {
     const key4 = `${source.kind}:${source.entity.id}`;
     if (seen.has(key4) || !validEntity(source.entity)) return;
     seen.add(key4);
@@ -9779,11 +9789,11 @@ var collectSources = (config3) => {
   };
   for (const entity of cache.vortexSources ?? []) {
     if (!validEntity(entity)) continue;
-    if (isCatalystState(entity)) add3(vortex, "vortex", { entity, kind: "commanded", points: [buildPoint(entity, config3.commanded, rotateOffset(entity, config3.commanded.offset, true))] });
-    else add3(vortex, "vortex", { entity, kind: "body", points: [buildPoint(entity, config3.body[0], rotateOffset(entity, config3.body[0].offset, true)), buildPoint(entity, config3.body[1], rotateOffset(entity, config3.body[1].offset, true))] });
+    if (isCatalystState(entity)) add4(vortex, "vortex", { entity, kind: "commanded", points: [buildPoint(entity, config3.commanded, rotateOffset(entity, config3.commanded.offset, true))] });
+    else add4(vortex, "vortex", { entity, kind: "body", points: [buildPoint(entity, config3.body[0], rotateOffset(entity, config3.body[0].offset, true)), buildPoint(entity, config3.body[1], rotateOffset(entity, config3.body[1].offset, true))] });
   }
-  for (const entity of cache.stormHeads ?? []) if (validEntity(entity)) add3(vortex, "vortex", { entity, kind: "head", points: [buildPoint(entity, config3.head)] });
-  for (const entity of cache.dragons ?? []) if (validEntity(entity) && isSkin10Dragon2(entity)) add3(vortex, "vortex", { entity, kind: "head", points: [buildPoint(entity, config3.head)] });
+  for (const entity of cache.stormHeads ?? []) if (validEntity(entity)) add4(vortex, "vortex", { entity, kind: "head", points: [buildPoint(entity, config3.head)] });
+  for (const entity of cache.dragons ?? []) if (validEntity(entity) && isSkin10Dragon2(entity)) add4(vortex, "vortex", { entity, kind: "head", points: [buildPoint(entity, config3.head)] });
   for (const entity of cache.beamSources ?? []) {
     if (!validEntity(entity)) continue;
     let location;
@@ -9794,7 +9804,7 @@ var collectSources = (config3) => {
       location = entity.location;
     }
     const source = { entity, kind: "beam", points: [buildPoint(entity, config3.beam, location)] };
-    add3(beam, "beam", source);
+    add4(beam, "beam", source);
   }
   return { vortex, beam, byOwner };
 };
@@ -10018,11 +10028,11 @@ var createTerrainClusterShape = (dimension, center2, members, radius2, seed, acc
   const limit = Math.max(1, Math.floor(members)), r = Math.max(1, Math.floor(radius2)), random3 = seededRandom(seed);
   if (!accept(blockAt(dimension, center2, { x: 0, y: 0, z: 0 }))) return [];
   const profile2 = makeProfile(random3, r), selected = /* @__PURE__ */ new Set([key2(0, 0, 0)]);
-  const offsets3 = [{ x: 0, y: 0, z: 0, d2: 0 }];
+  const offsets4 = [{ x: 0, y: 0, z: 0, d2: 0 }];
   let attempts = 0;
-  while (offsets3.length < limit && attempts++ < SPAWN_CONFIG.shapeCandidateLimit) {
+  while (offsets4.length < limit && attempts++ < SPAWN_CONFIG.shapeCandidateLimit) {
     const candidates2 = /* @__PURE__ */ new Map();
-    for (const origin of offsets3) for (const direction of CARDINALS2) {
+    for (const origin of offsets4) for (const direction of CARDINALS2) {
       const x = origin.x + direction.x, y = origin.y + direction.y, z = origin.z + direction.z, id = key2(x, y, z);
       if (selected.has(id) || candidates2.has(id) || y < -1) continue;
       const d22 = x * x + y * y + z * z;
@@ -10034,10 +10044,10 @@ var createTerrainClusterShape = (dimension, center2, members, radius2, seed, acc
     const ranked = [...candidates2.values()].map((candidate) => ({ candidate, score: scoreCandidate(dimension, center2, candidate, selected, profile2, random3, accept) })).filter((entry) => Number.isFinite(entry.score)).sort((a, b2) => b2.score - a.score).slice(0, Math.min(8, candidates2.size));
     if (!ranked.length) break;
     const pick = ranked[Math.floor(random3() * random3() * ranked.length)]?.candidate ?? ranked[0].candidate;
-    offsets3.push(pick);
+    offsets4.push(pick);
     selected.add(key2(pick.x, pick.y, pick.z));
   }
-  return offsets3;
+  return offsets4;
 };
 var createTerrainImpactShape = (_radius, variant2, _seed, limit, yaw = 0, flatVariant = 2) => {
   const angle = (Number.isFinite(yaw) ? yaw : 0) * Math.PI / 180, c = Math.cos(angle), s = Math.sin(angle), seen = /* @__PURE__ */ new Set();
@@ -10249,11 +10259,11 @@ var scoreCluster = (storm, seedBlock) => {
   return { anchor: { x: sx / count + 0.5, y: sy / count + 2, z: sz / count + 0.5 }, score, foundTick: system34.currentTick };
 };
 var scanStructures = (storm, s) => {
-  const now = system34.currentTick;
-  if (now < s.nextStructureScan || now < s.structureCooldownUntil) return;
-  s.nextStructureScan = now + STRUCTURE_SCAN_INTERVAL;
+  const now2 = system34.currentTick;
+  if (now2 < s.nextStructureScan || now2 < s.structureCooldownUntil) return;
+  s.nextStructureScan = now2 + STRUCTURE_SCAN_INTERVAL;
   const origin = storm.location;
-  let best = s.candidate && now - s.candidate.foundTick <= STRUCTURE_CANDIDATE_TTL ? s.candidate : void 0;
+  let best = s.candidate && now2 - s.candidate.foundTick <= STRUCTURE_CANDIDATE_TTL ? s.candidate : void 0;
   for (let i2 = 0; i2 < STRUCTURE_SAMPLES_PER_SCAN; i2++) {
     const n2 = s.cursor++, u = (n2 * 0.61803398875 + (s.seed & 1023) / 1024) % 1, r = 28 + Math.sqrt(u) * (STRUCTURE_RADIUS - 28), a = n2 * GOLDEN_ANGLE + s.seed % 6283 / 1e3;
     const x = origin.x + Math.cos(a) * r, z = origin.z + Math.sin(a) * r, top = surfaceBlock(storm, x, z);
@@ -10264,7 +10274,7 @@ var scanStructures = (storm, s) => {
   s.candidate = best;
 };
 var cleanupFireworks = () => {
-  const now = system34.currentTick;
+  const now2 = system34.currentTick;
   for (const [id, f] of fireworks) {
     if (valid13(f.entity)) {
       try {
@@ -10273,14 +10283,14 @@ var cleanupFireworks = () => {
         reportCaughtError("systems/stormDistraction", "f.anchor=copy(f.entity.location) at source line 130", error);
       }
     }
-    if (now > f.until) fireworks.delete(id);
+    if (now2 > f.until) fireworks.delete(id);
   }
 };
 var bestFirework = (storm) => {
-  const now = system34.currentTick, maxD2 = FIREWORK_RADIUS * FIREWORK_RADIUS;
+  const now2 = system34.currentTick, maxD2 = FIREWORK_RADIUS * FIREWORK_RADIUS;
   let best, bestValue = -Infinity;
   for (const [id, f] of fireworks) {
-    if (f.dimensionId !== storm.dimension.id || now > f.until) continue;
+    if (f.dimensionId !== storm.dimension.id || now2 > f.until) continue;
     if (valid13(f.entity)) {
       try {
         f.anchor = copy(f.entity.location);
@@ -10290,7 +10300,7 @@ var bestFirework = (storm) => {
     }
     const d22 = distSqXZ(storm.location, f.anchor);
     if (d22 > maxD2) continue;
-    const age = clamp8((now - f.born) / FIREWORK_LINGER, 0, 1), value2 = 1e3 - d22 / (FIREWORK_RADIUS * 1.8) - age * 120;
+    const age = clamp8((now2 - f.born) / FIREWORK_LINGER, 0, 1), value2 = 1e3 - d22 / (FIREWORK_RADIUS * 1.8) - age * 120;
     if (value2 <= bestValue) continue;
     bestValue = value2;
     best = { kind: "firework", anchor: copy(f.anchor), priority: 100, score: value2, until: f.until, sourceId: id };
@@ -10307,22 +10317,22 @@ var updateStormDistraction = (storm) => {
     states3.delete(stormId);
     return null;
   }
-  const now = system34.currentTick, s = stateFor(storm);
-  s.lastSeenTick = now;
-  if (now % 20 === 0) cleanupFireworks();
+  const now2 = system34.currentTick, s = stateFor(storm);
+  s.lastSeenTick = now2;
+  if (now2 % 20 === 0) cleanupFireworks();
   const rocket = bestFirework(storm);
   if (rocket) {
     s.active = rocket;
     return rocket;
   }
   scanStructures(storm, s);
-  if (s.active?.kind === "structure" && now <= s.active.until) return s.active;
-  if (s.active && now > s.active.until) s.active = void 0;
+  if (s.active?.kind === "structure" && now2 <= s.active.until) return s.active;
+  if (s.active && now2 > s.active.until) s.active = void 0;
   const c = s.candidate;
-  if (c && now - c.foundTick <= STRUCTURE_CANDIDATE_TTL && now >= s.structureCooldownUntil) {
+  if (c && now2 - c.foundTick <= STRUCTURE_CANDIDATE_TTL && now2 >= s.structureCooldownUntil) {
     const duration = randInt(STRUCTURE_STAY_MIN, STRUCTURE_STAY_MAX);
-    s.active = { kind: "structure", anchor: copy(c.anchor), priority: 45, score: c.score, until: now + duration };
-    s.structureCooldownUntil = now + duration + randInt(STRUCTURE_COOLDOWN_MIN, STRUCTURE_COOLDOWN_MAX);
+    s.active = { kind: "structure", anchor: copy(c.anchor), priority: 45, score: c.score, until: now2 + duration };
+    s.structureCooldownUntil = now2 + duration + randInt(STRUCTURE_COOLDOWN_MIN, STRUCTURE_COOLDOWN_MAX);
     s.candidate = void 0;
     return s.active;
   }
@@ -10356,8 +10366,8 @@ try {
 }
 try {
   scheduleInterval("systems/stormDistraction", "gameplay", () => {
-    const now = system34.currentTick;
-    for (const [id, s] of states3) if (now - s.lastSeenTick > TPS * 45) states3.delete(id);
+    const now2 = system34.currentTick;
+    for (const [id, s] of states3) if (now2 - s.lastSeenTick > TPS * 45) states3.delete(id);
   }, TPS * 30);
 } catch (error) {
   reportCaughtError("systems/stormDistraction", 'scheduleInterval("systems/stormDistraction","gameplay",()=>{const now=system.currentTick;for(const [id,s] of states)if(now-s.lastSeenTick>TP at source line 193', error);
@@ -10473,7 +10483,7 @@ var scanHeadStructure = (state2, tick2, hint) => {
   if (!focus || focus.dimensionId !== dimension.id) state2.structure = focus = { dimensionId: dimension.id, expires: 0, hardExpires: 0, nextCheck: 0, cursor: seed % 7, frontier: [], queued: /* @__PURE__ */ new Set(), tracked: [] };
   if (tick2 < focus.nextCheck) return;
   focus.nextCheck = tick2 + STRUCTURE_SCAN_INTERVAL2;
-  let rays = 0, probes2 = 0, best, bestBlock, bestScore = 0;
+  let rays = 0, probes3 = 0, best, bestBlock, bestScore = 0;
   const reachable = (point, maxDistance = source.maxDistance) => {
     const rotation = beamAimRotation(head, state2.position, point);
     return distSq(point, source.origin) <= maxDistance ** 2 && Math.abs(wrap180(rotation.y - yaw)) <= yawLimit && rotation.x >= (severed ? HEAD_CFG.severedPitchMin : HEAD_CFG.pitchMin) && rotation.x <= (severed ? HEAD_CFG.severedPitchMax : HEAD_CFG.pitchMax);
@@ -10497,12 +10507,12 @@ var scanHeadStructure = (state2, tick2, hint) => {
       bestScore = score;
     }
   };
-  const sample = (block) => {
+  const sample2 = (block) => {
     consider(block);
     if (!block || best) return;
     for (const [x, y, z] of probeOffsets) {
-      if (probes2 >= STRUCTURE_NEIGHBOR_PROBES) break;
-      probes2++;
+      if (probes3 >= STRUCTURE_NEIGHBOR_PROBES) break;
+      probes3++;
       const point = { x: block.x + x, y: block.y + y, z: block.z + z };
       if (point.y >= range2.min && point.y < range2.max && dimension.isChunkLoaded(point)) consider((countRuntimeOperation("blockQueries"), dimension.getBlock(point)));
       if (best) break;
@@ -10563,13 +10573,13 @@ var scanHeadStructure = (state2, tick2, hint) => {
       }
       return;
     }
-    if (hint && reachable(hint)) sample(cast(source.origin, normalize2(sub(hint, source.origin))));
-    else sample(cast(source.origin, source.direction));
+    if (hint && reachable(hint)) sample2(cast(source.origin, normalize2(sub(hint, source.origin))));
+    else sample2(cast(source.origin, source.direction));
     while (!best && rays < STRUCTURE_RAYS_PER_STEP) {
       const n2 = focus.cursor++, slot = n2 % 7, angle = yaw + (slot === 0 ? 0 : Math.ceil(slot / 2) * (slot % 2 ? 1 : -1) * yawLimit / 3);
       const direction = directionFromRotation({ x: 0, y: angle }), radius2 = 16 + Math.floor(n2 / 7) % 6 * 16;
       const origin = { x: source.origin.x + direction.x * radius2, y: clamp(source.origin.y + 24, range2.min, range2.max - 1), z: source.origin.z + direction.z * radius2 };
-      sample(cast(origin, { x: 0, y: -1, z: 0 }, Math.min(source.maxDistance, origin.y - range2.min)));
+      sample2(cast(origin, { x: 0, y: -1, z: 0 }, Math.min(source.maxDistance, origin.y - range2.min)));
     }
     if (best && bestBlock) {
       const stored = { ...bestBlock };
@@ -10603,10 +10613,10 @@ var tickHeadStructureTargets = () => {
 };
 
 // src/clusters/atomicFootprint.ts
-var prepareClusterFootprint = (dimension, center2, offsets3, maxBlocks, allowTrees) => {
+var prepareClusterFootprint = (dimension, center2, offsets4, maxBlocks, allowTrees) => {
   if (!Number.isInteger(maxBlocks) || maxBlocks < 1 || maxBlocks > 64) return;
   const blocks = [], permutations = [], waterlogged = [], seen = /* @__PURE__ */ new Set();
-  for (const offset of offsets3) {
+  for (const offset of offsets4) {
     const point = { x: center2.x + offset.x, y: center2.y + offset.y, z: center2.z + offset.z }, key4 = point.x + "," + point.y + "," + point.z;
     if (seen.has(key4)) continue;
     seen.add(key4);
@@ -10778,10 +10788,10 @@ var terrainSupport = (block) => {
   let support = 0, exposed = 0, higher = false, centerExposed = false;
   const r = TERRAIN_CLUSTER_CONFIG.supportRadius;
   for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) if (x * x + z * z <= r * r) {
-    const sample = terrainAt(block.dimension, block.x + x, block.y, block.z + z);
-    if (sample && isTerrainGroundBlock(sample.typeId)) {
+    const sample2 = terrainAt(block.dimension, block.x + x, block.y, block.z + z);
+    if (sample2 && isTerrainGroundBlock(sample2.typeId)) {
       support++;
-      const above = terrainAt(block.dimension, sample.x, sample.y + 1, sample.z);
+      const above = terrainAt(block.dimension, sample2.x, sample2.y + 1, sample2.z);
       if (above && isTerrainGroundBlock(above.typeId)) higher = true;
       if (above && isReplaceableBlock(above)) {
         exposed++;
@@ -10792,9 +10802,9 @@ var terrainSupport = (block) => {
   return { support, flat: support >= 12 && exposed >= 12, higher, exposed: centerExposed };
 };
 var selectTerrainCluster = (source, block, beamContact = false) => {
-  const sample = terrainSupport(block), seed = terrainSeed(source, block), grass = isGrassTerrain(block.typeId);
-  if ((sample.higher || !sample.exposed) && (!beamContact || grass)) return;
-  const grassFlat = grass && sample.support >= 1;
+  const sample2 = terrainSupport(block), seed = terrainSeed(source, block), grass = isGrassTerrain(block.typeId);
+  if ((sample2.higher || !sample2.exposed) && (!beamContact || grass)) return;
+  const grassFlat = grass && sample2.support >= 1;
   const devour = getComponentValue(source, "minecraft:skin_id", 1) === 3, phase = getComponentValue(source, "minecraft:variant", 1);
   let growth = 0;
   if (devour) for (const axis of ["x", "y", "z"]) {
@@ -10804,7 +10814,7 @@ var selectTerrainCluster = (source, block, beamContact = false) => {
   const stage2 = { devour, phase: isCatalystState(source) ? getComponentValue(source, "minecraft:mark_variant") : devour ? phase - 15 : phase, growth, commanded: isCatalystState(source) };
   const grassKind = grass && isDestroyerClusterSource(source) ? destroyerGrassKind(phase, grassFlat, Math.imul(seed ^ 1374496523, 2246822507)) : void 0;
   if (grassKind === "single" || grassKind === "glue") return { shape: 0, flatVariant: 2, kind: grassKind };
-  const flat = (grass ? grassFlat : sample.flat) && (grassKind ? grassKind === "flat" : grass || (seed >>> 0) % 10 < 6);
+  const flat = (grass ? grassFlat : sample2.flat) && (grassKind ? grassKind === "flat" : grass || (seed >>> 0) % 10 < 6);
   if (grass && !flat && !grassKind) return;
   const variant2 = selectPhaseClusterVariant(stage2, flat, seed);
   if (stage2.commanded && grass) return { shape: 0, flatVariant: 2, kind: (seed >>> 0) % 3 === 0 ? "single" : "glue" };
@@ -10814,8 +10824,8 @@ var queueTerrainClusterImpact = (cluster, center2, variant2, sourceType = "", fl
   if (!validEntity(cluster) || terrainImpacts.length >= TERRAIN_CLUSTER_CONFIG.destructionQueueLimit) return false;
   if (terrainImpacts.some((job) => job.cluster.id === cluster.id)) return false;
   const seed = Math.floor(center2.x) * 73856093 ^ Math.floor(center2.y) * 19349663 ^ Math.floor(center2.z) * 83492791 ^ cluster.id.length * 2654435761 | 0, spec = terrainClusterImpactSpec(variant2, flatVariant);
-  const offsets3 = createTerrainImpactShape(spec.radius, variant2, seed, spec.maxBlocks, cluster.getRotation().y, flatVariant);
-  terrainImpacts.push({ cluster, dimension: cluster.dimension, variant: variant2, flatVariant, center: { x: Math.floor(center2.x), y: Math.floor(center2.y), z: Math.floor(center2.z) }, offsets: offsets3, index: 0, removed: 0, maxBlocks: spec.maxBlocks, allowTreeBlocks: spec.size === "small" && isTerrainTreeBlock(sourceType) });
+  const offsets4 = createTerrainImpactShape(spec.radius, variant2, seed, spec.maxBlocks, cluster.getRotation().y, flatVariant);
+  terrainImpacts.push({ cluster, dimension: cluster.dimension, variant: variant2, flatVariant, center: { x: Math.floor(center2.x), y: Math.floor(center2.y), z: Math.floor(center2.z) }, offsets: offsets4, index: 0, removed: 0, maxBlocks: spec.maxBlocks, allowTreeBlocks: spec.size === "small" && isTerrainTreeBlock(sourceType) });
   saveTerrainImpact(terrainImpacts[terrainImpacts.length - 1]);
   return true;
 };
@@ -10921,8 +10931,8 @@ var pickTerrainBlockNear = (dimension, origin, radius2, preferCenter = false, mi
   return best;
 };
 var pickBodyTerrainBlock = (source, origin = source.location, radius2 = radialRadius(source), preferCenter = true, minimumRadius = minimumRadialRadius(source)) => pickTerrainBlockNear(source.dimension, origin, radius2, isCatalystState(source) ? false : preferCenter, minimumRadius, (block) => withinBodyBlock(source, block));
-var reserveShape = (dimension, center2, offsets3) => {
-  const keys = offsets3.map((offset) => reservationKey(dimension, center2.x + offset.x, center2.y + offset.y, center2.z + offset.z));
+var reserveShape = (dimension, center2, offsets4) => {
+  const keys = offsets4.map((offset) => reservationKey(dimension, center2.x + offset.x, center2.y + offset.y, center2.z + offset.z));
   if (keys.some((key4) => reservedBlocks.has(key4))) return void 0;
   for (const key4 of keys) reservedBlocks.add(key4);
   return keys;
@@ -10934,18 +10944,18 @@ var enqueueAtBlock = (source, mode, block, members, radius2) => {
   const seed = block.x * 73856093 ^ block.y * 19349663 ^ block.z * 83492791 ^ system36.currentTick ^ source.id.length * 2654435761 | 0;
   const requested = Math.max(1, Math.floor(members));
   const rawOffsets = requested === 1 ? [{ x: 0, y: 0, z: 0, d2: 0 }] : createTerrainClusterShape(block.dimension, center2, requested, radius2, seed);
-  const offsets3 = mode === "vortex" ? rawOffsets.filter((offset) => withinBodyRadius(source, { x: center2.x + offset.x + 0.5, y: center2.y + offset.y + 0.5, z: center2.z + offset.z + 0.5 })) : rawOffsets;
-  if (!offsets3.length) return false;
-  const reservationKeys = reserveShape(block.dimension, center2, offsets3);
+  const offsets4 = mode === "vortex" ? rawOffsets.filter((offset) => withinBodyRadius(source, { x: center2.x + offset.x + 0.5, y: center2.y + offset.y + 0.5, z: center2.z + offset.z + 0.5 })) : rawOffsets;
+  if (!offsets4.length) return false;
+  const reservationKeys = reserveShape(block.dimension, center2, offsets4);
   if (!reservationKeys) return false;
-  jobs.push({ source, sourceId: source.id, sourceMode: mode, dimension: block.dimension, center: center2, offsets: offsets3, reservationKeys, index: 0, spawned: 0 });
+  jobs.push({ source, sourceId: source.id, sourceMode: mode, dimension: block.dimension, center: center2, offsets: offsets4, reservationKeys, index: 0, spawned: 0 });
   return true;
 };
 var enqueueSmallAtBlock = (source, block) => {
   if (smallJobs.length >= SMALL_INDIVIDUAL_CLUSTER_CONFIG.queueLimit || !validSource(source, "vortex") || isGrassTerrain(block.typeId) && !isDestroyerClusterSource(source) && !isCatalystState(source) || !withinBodyBlock(source, block)) return false;
-  const center2 = { x: block.x, y: block.y, z: block.z }, offsets3 = [{ x: 0, y: 0, z: 0, d2: 0 }], reservationKeys = reserveShape(block.dimension, center2, offsets3);
+  const center2 = { x: block.x, y: block.y, z: block.z }, offsets4 = [{ x: 0, y: 0, z: 0, d2: 0 }], reservationKeys = reserveShape(block.dimension, center2, offsets4);
   if (!reservationKeys) return false;
-  smallJobs.push({ source, sourceId: source.id, sourceMode: "vortex", dimension: block.dimension, center: center2, offsets: offsets3, reservationKeys, index: 0, spawned: 0 });
+  smallJobs.push({ source, sourceId: source.id, sourceMode: "vortex", dimension: block.dimension, center: center2, offsets: offsets4, reservationKeys, index: 0, spawned: 0 });
   return true;
 };
 var activateCommandedCluster = (cluster, source) => {
@@ -10963,8 +10973,8 @@ var commitTerrainCreation = (job) => {
   if (atomicCreationTick === system36.currentTick || !validSource(job.source, job.mode) || job.source.dimension.id !== job.dimensionId) return;
   const dimension = job.source.dimension, block = terrainAt(dimension, job.position.x, job.position.y, job.position.z);
   if (!block || block.typeId !== job.sourceType) return;
-  const placement = terrainClusterImpactSpec(job.shape, job.flatVariant), offsets3 = [{ x: 0, y: 0, z: 0, d2: 0 }, ...job.offsets];
-  const prepared = prepareClusterFootprint(dimension, job.position, offsets3, Math.min(64, placement.maxBlocks + 1), placement.size === "small" && isTerrainTreeBlock(job.sourceType));
+  const placement = terrainClusterImpactSpec(job.shape, job.flatVariant), offsets4 = [{ x: 0, y: 0, z: 0, d2: 0 }, ...job.offsets];
+  const prepared = prepareClusterFootprint(dimension, job.position, offsets4, Math.min(64, placement.maxBlocks + 1), placement.size === "small" && isTerrainTreeBlock(job.sourceType));
   if (!prepared || !prepared.blocks.includes(block) && !prepared.blocks.some((b2) => b2.x === block.x && b2.y === block.y && b2.z === block.z)) return;
   if (!claimTerrainClusterSpawnBudget()) return;
   atomicCreationTick = system36.currentTick;
@@ -11171,9 +11181,9 @@ var activeLeafGroups = (sourceId) => {
 var leafOffsets = (members) => LEAF_OFFSETS.slice(0, Math.max(1, Math.min(LEAF_OFFSETS.length, members)));
 var enqueueLeafGroup = (source, block) => {
   if (leafJobs.length >= LEAF_ABSORPTION_CONFIG.maxQueuedGroups || activeLeafGroups(source.id) >= LEAF_ABSORPTION_CONFIG.maxGroupsPerStorm) return false;
-  const members = randomInt2(LEAF_ABSORPTION_CONFIG.membersMin, LEAF_ABSORPTION_CONFIG.membersMax), offsets3 = leafOffsets(members), center2 = { x: block.x, y: block.y, z: block.z }, reservationKeys = reserveShape(block.dimension, center2, offsets3);
+  const members = randomInt2(LEAF_ABSORPTION_CONFIG.membersMin, LEAF_ABSORPTION_CONFIG.membersMax), offsets4 = leafOffsets(members), center2 = { x: block.x, y: block.y, z: block.z }, reservationKeys = reserveShape(block.dimension, center2, offsets4);
   if (!reservationKeys) return false;
-  leafJobs.push({ source, sourceId: source.id, dimension: block.dimension, center: center2, offsets: offsets3, reservationKeys, index: 0, spawned: 0 });
+  leafJobs.push({ source, sourceId: source.id, dimension: block.dimension, center: center2, offsets: offsets4, reservationKeys, index: 0, spawned: 0 });
   return true;
 };
 var discoverLeaves = () => {
@@ -12104,11 +12114,11 @@ var beamLightingDiagnostics = () => ({ level: 15, owners: sessions.size, activeL
 // src/clusters/constructionBudget.ts
 var CONSTRUCTION_SLICE_MS = 10;
 var CONSTRUCTION_SLICE_OPERATIONS = 32;
-var runConstructionSlice = (step, pressure = 0, now = () => Date.now()) => {
+var runConstructionSlice = (step, pressure = 0, now2 = () => Date.now()) => {
   if (CLUSTER_WATCHDOG_LIMITS_ENABLED && pressure >= 2) return 0;
-  const deadline = CLUSTER_WATCHDOG_LIMITS_ENABLED ? now() + CONSTRUCTION_SLICE_MS : Infinity, limit = CLUSTER_WATCHDOG_LIMITS_ENABLED ? CONSTRUCTION_SLICE_OPERATIONS : Number.MAX_SAFE_INTEGER;
+  const deadline = CLUSTER_WATCHDOG_LIMITS_ENABLED ? now2() + CONSTRUCTION_SLICE_MS : Infinity, limit = CLUSTER_WATCHDOG_LIMITS_ENABLED ? CONSTRUCTION_SLICE_OPERATIONS : Number.MAX_SAFE_INTEGER;
   let operations2 = 0;
-  while (operations2 < limit && now() < deadline) {
+  while (operations2 < limit && now2() < deadline) {
     if (!step()) break;
     operations2++;
   }
@@ -13622,9 +13632,9 @@ var playDashAnim = (w, type) => {
 };
 function pickDashType(w, c) {
   if (!w?.isValid) return null;
-  const now = system44.currentTick, id = w.id;
+  const now2 = system44.currentTick, id = w.id;
   const cached5 = senseCache.get(id);
-  if (cached5 && now - cached5.t < c.dash.senseReuse) return cached5.res;
+  if (cached5 && now2 - cached5.t < c.dash.senseReuse) return cached5.res;
   let best = null, bestD = 1e18;
   try {
     for (const e of w.dimension.getEntities({ location: w.location, maxDistance: c.dash.senseRadius, closest: 32, excludeFamilies: ["wither_storm"] })) {
@@ -13660,11 +13670,11 @@ function pickDashType(w, c) {
     if (bias !== 0 && Math.random() < c.dash.ai.rotationBiasSideStrength) type = bias > 0 ? "left" : "right";
   }
   const res = { type };
-  senseCache.set(id, { t: now, res });
+  senseCache.set(id, { t: now2, res });
   return res;
 }
 function scheduleNext(w, c, aiAction2) {
-  const now = system44.currentTick;
+  const now2 = system44.currentTick;
   let mn = c.dash.delayMin, mx = c.dash.delayMax;
   if (c.dash.ai.enabled) {
     if (aiAction2 === 0) {
@@ -13687,7 +13697,7 @@ function scheduleNext(w, c, aiAction2) {
   mx = Math.max(mn, Math.floor(mx * activeMul));
   mn = Math.max(1, Math.floor(mn * 0.8));
   mx = Math.max(mn, Math.floor(mx * 0.8));
-  const t = now + (dashState.get(w.id)?.dur ?? 0) + rI(Math.max(120, mn), Math.max(120, mn, mx));
+  const t = now2 + (dashState.get(w.id)?.dur ?? 0) + rI(Math.max(120, mn), Math.max(120, mn, mx));
   nextDash.set(w.id, t);
   return t;
 }
@@ -13794,8 +13804,8 @@ scheduleInterval("systems/WitherCombat", "gameplay", () => {
     dashState.clear();
     return;
   }
-  const now = system44.currentTick;
-  if (c.dash.tick > 1 && now % c.dash.tick !== 0) return;
+  const now2 = system44.currentTick;
+  if (c.dash.tick > 1 && now2 % c.dash.tick !== 0) return;
   for (const [id, st] of dashState) {
     const w = st.w;
     if (!isCatalystState(w) || (w.getComponent("minecraft:health")?.currentValue ?? 0) <= 1) {
@@ -13811,14 +13821,14 @@ scheduleInterval("systems/WitherCombat", "gameplay", () => {
       dashState.delete(id);
       continue;
     }
-    const t = (now - st.st) / st.dur;
+    const t = (now2 - st.st) / st.dur;
     if (t >= 1) {
       setDash(w, c.dash.propName, "none");
       dashState.delete(id);
       continue;
     }
-    const dt = clamp10(now - st.lastTick, 0, 2);
-    st.lastTick = now;
+    const dt = clamp10(now2 - st.lastTick, 0, 2);
+    st.lastTick = now2;
     const e = Math.sin(Math.PI * clamp10(t, 0, 1));
     const f = st.direction, loc = w.location;
     const L = Math.hypot(f.x, f.z) || 1, fx = f.x / L, fz = f.z / L;
@@ -13856,10 +13866,10 @@ scheduleInterval("systems/WitherCombat", "gameplay", () => {
       scheduleNext(w, c, ai);
       continue;
     }
-    if (now < next) continue;
+    if (now2 < next) continue;
     let choice2 = pickDashType(w, c);
     if (!choice2) {
-      nextDash.set(id, now + c.dash.noTargetPostpone);
+      nextDash.set(id, now2 + c.dash.noTargetPostpone);
       continue;
     }
     if (c.dash.ai.enabled) {
@@ -13869,14 +13879,14 @@ scheduleInterval("systems/WitherCombat", "gameplay", () => {
         if (c.dash.ai.defForwardToSide && choice2.type === "forward") choice2.type = Math.random() < 0.5 ? "left" : "right";
       } else if (ai === 2) {
         if (Math.random() < c.dash.ai.siegeSkipChance) {
-          nextDash.set(id, now + c.dash.ai.siegeSkipPostpone);
+          nextDash.set(id, now2 + c.dash.ai.siegeSkipPostpone);
           continue;
         }
       }
     }
     startDash(w, choice2.type, c, false);
   }
-  if (senseCache.size > 256 && now % 200 === 0) senseCache.clear();
+  if (senseCache.size > 256 && now2 % 200 === 0) senseCache.clear();
 }, 1);
 world26.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal", ({ source }) => {
   const c = CC();
@@ -15465,8 +15475,8 @@ var nearestPlayer = (wither) => {
   let best = null;
   for (const player of cache.players ?? []) {
     if (!player?.isValid || spectator(player) || player.dimension.id !== wither.dimension.id) continue;
-    const distanceSquared3 = distSq2(wither.location, player.location);
-    if (!best || distanceSquared3 < best.distanceSquared) best = { entity: player, distanceSquared: distanceSquared3 };
+    const distanceSquared4 = distSq2(wither.location, player.location);
+    if (!best || distanceSquared4 < best.distanceSquared) best = { entity: player, distanceSquared: distanceSquared4 };
   }
   return best;
 };
@@ -15476,8 +15486,8 @@ var findTarget = (wither) => {
   let best = null;
   for (const player of cache.players ?? []) {
     if (!player?.isValid || spectator(player) || player.dimension.id !== wither.dimension.id || !playerHasAmulet(player)) continue;
-    const distanceSquared3 = distSq2(wither.location, player.location);
-    if (!best || distanceSquared3 < best.distanceSquared) best = { entity: player, distanceSquared: distanceSquared3 };
+    const distanceSquared4 = distSq2(wither.location, player.location);
+    if (!best || distanceSquared4 < best.distanceSquared) best = { entity: player, distanceSquared: distanceSquared4 };
   }
   if (!best) {
     let items = [];
@@ -15488,8 +15498,8 @@ var findTarget = (wither) => {
     }
     for (const item of items) {
       if (!isAmuletEntity(item)) continue;
-      const distanceSquared3 = distSq2(wither.location, item.location);
-      if (!best || distanceSquared3 < best.distanceSquared) best = { entity: item, distanceSquared: distanceSquared3 };
+      const distanceSquared4 = distSq2(wither.location, item.location);
+      if (!best || distanceSquared4 < best.distanceSquared) best = { entity: item, distanceSquared: distanceSquared4 };
     }
   }
   return best ?? nearestPlayer(wither);
@@ -15963,6 +15973,7 @@ var DIRECTOR = CommandPermissionLevel.GameDirectors;
 var enumParam = (name, enumName, values2 = [], optional = false) => ({ argName: name, name: enumName ?? name, type: CustomCommandParamType.Enum, enumName: enumName ?? name, values: values2, optional });
 var intParam = (name, optional = false) => ({ name, type: CustomCommandParamType.Integer, optional });
 var floatParam = (name, optional = false) => ({ name, type: CustomCommandParamType.Float, optional });
+var boolParam = (name, optional = false) => ({ name, type: CustomCommandParamType.Boolean, optional });
 var stringParam = (name, optional = false) => ({ name, type: CustomCommandParamType.String, optional });
 var playerParam = (name, optional = false) => ({ name, type: CustomCommandParamType.PlayerSelector, optional });
 var entityParam = (name, optional = false) => ({ name, type: CustomCommandParamType.EntitySelector, optional });
@@ -17143,12 +17154,12 @@ var resolveTerrainFlight = (e, state2, opts = {}) => {
   if (!valid20(e) || !isStormHuntEligible(e)) return null;
   const tick2 = opts.tick ?? 0, c = configOf(opts.config), loc = e.location, d = opts.dir ? norm2(opts.dir.x, opts.dir.z) : norm2((opts.anchor?.x ?? loc.x) - loc.x, (opts.anchor?.z ?? loc.z + 1) - loc.z), fs = flightState(state2, e, tick2);
   if (tick2 >= fs.nextScan) {
-    const sample = sampleTerrain(e, fs, c, d);
-    if (sample) {
-      fs.groundY = lerp3(fs.groundY, sample.ground, c.groundLerp);
-      fs.aheadY = sample.ahead;
-      fs.leftY = sample.left;
-      fs.rightY = sample.right;
+    const sample2 = sampleTerrain(e, fs, c, d);
+    if (sample2) {
+      fs.groundY = lerp3(fs.groundY, sample2.ground, c.groundLerp);
+      fs.aheadY = sample2.ahead;
+      fs.leftY = sample2.left;
+      fs.rightY = sample2.right;
     }
     fs.nextScan = tick2 + c.scanInterval;
   }
@@ -17544,16 +17555,16 @@ var poolFor = (dimId) => {
   }
   return p;
 };
-var evidence = (n2, now) => {
-  const fresh = clamp13(1 - (now - n2.lastTick) / Math.max(1, n2.ttl), 0, 1);
+var evidence = (n2, now2) => {
+  const fresh = clamp13(1 - (now2 - n2.lastTick) / Math.max(1, n2.ttl), 0, 1);
   return (n2.strength * 0.48 + n2.scent * 0.42 + n2.noise * 0.1) * fresh * n2.priority;
 };
 var enforceBudget = () => {
   const all = [];
   for (const [dimId, pool] of scentPools) for (const node of pool) all.push({ dimId, node });
   if (all.length <= MAX_NODES_TOTAL) return;
-  const now = system57.currentTick;
-  all.sort((a, b2) => evidence(a.node, now) - evidence(b2.node, now));
+  const now2 = system57.currentTick;
+  all.sort((a, b2) => evidence(a.node, now2) - evidence(b2.node, now2));
   const dead = new Set(all.slice(0, all.length - MAX_NODES_TOTAL).map((v) => v.node.id));
   for (const [dimId, pool] of scentPools) {
     for (let i2 = pool.length - 1; i2 >= 0; i2--) if (dead.has(pool[i2].id)) pool.splice(i2, 1);
@@ -17574,7 +17585,7 @@ var prunePlayerNodes = (dimId, ownerId) => {
   for (const n2 of owned.slice(PLAYER_NODE_LIMIT)) removeNode(dimId, n2.id);
 };
 var addNode = (dim, loc, opts) => {
-  const now = system57.currentTick, n2 = { id: `storm_node_${++nodeSeq}`, dimId: dim.id, x: loc.x, y: loc.y, z: loc.z, kind: opts.kind, reason: opts.reason, ownerId: opts.ownerId ?? "", entityId: opts.entityId ?? "", strength: Math.max(0.1, opts.strength), scent: Math.max(0, opts.scent), noise: Math.max(0, opts.noise), priority: opts.priority ?? 1, bornTick: now, lastTick: now, ttl: opts.ttl ?? PLAYER_NODE_TTL };
+  const now2 = system57.currentTick, n2 = { id: `storm_node_${++nodeSeq}`, dimId: dim.id, x: loc.x, y: loc.y, z: loc.z, kind: opts.kind, reason: opts.reason, ownerId: opts.ownerId ?? "", entityId: opts.entityId ?? "", strength: Math.max(0.1, opts.strength), scent: Math.max(0, opts.scent), noise: Math.max(0, opts.noise), priority: opts.priority ?? 1, bornTick: now2, lastTick: now2, ttl: opts.ttl ?? PLAYER_NODE_TTL };
   poolFor(dim.id).push(n2);
   if (n2.ownerId) prunePlayerNodes(dim.id, n2.ownerId);
   enforceBudget();
@@ -17598,10 +17609,10 @@ var inventoryHasAmulet = (p) => {
   return false;
 };
 var playerHasAmulet2 = (p, s) => {
-  const now = system57.currentTick;
-  if (now >= s.nextInventoryScan) {
+  const now2 = system57.currentTick;
+  if (now2 >= s.nextInventoryScan) {
     s.hasAmulet = inventoryHasAmulet(p);
-    s.nextInventoryScan = now + randInt2(AMULET_SCAN_MIN, AMULET_SCAN_MAX);
+    s.nextInventoryScan = now2 + randInt2(AMULET_SCAN_MIN, AMULET_SCAN_MAX);
   }
   return s.hasAmulet;
 };
@@ -17676,7 +17687,7 @@ var eventReady = (key4, gap) => {
   return true;
 };
 var samplePlayers = (storms) => {
-  const now = system57.currentTick, live2 = /* @__PURE__ */ new Set(), activeDims = new Set(storms.map((s) => s.dimension.id));
+  const now2 = system57.currentTick, live2 = /* @__PURE__ */ new Set(), activeDims = new Set(storms.map((s) => s.dimension.id));
   for (const p of players()) {
     if (!valid21(p) || isSpectator2(p)) continue;
     live2.add(p.id);
@@ -17686,10 +17697,10 @@ var samplePlayers = (storms) => {
     s.scent = clamp13(s.scent * 0.95 + 0.6 + Math.min(moved2 * 0.18, 2.6), 0, 220);
     const near = activeDims.has(p.dimension.id) ? nearestStorm2(p.dimension, loc, storms) : null, stormDist = near?.dist ?? Infinity, amulet = playerHasAmulet2(p, s);
     s.lastStormDistance = stormDist;
-    if (activeDims.has(p.dimension.id) && now >= s.nextTrailTick) {
+    if (activeDims.has(p.dimension.id) && now2 >= s.nextTrailTick) {
       const strength = Math.max(10, 10 + Math.min(moved2 * 0.25, 4) + s.noise * 0.08 + (amulet ? 5 : 0));
       addNode(p.dimension, loc, { kind: "scent", reason: amulet ? "amulet_scent" : "ambient_scent", ownerId: p.id, entityId: p.id, strength, scent: Math.max(10, strength + s.scent * 0.22), noise: s.noise * 0.18, priority: amulet ? 1.35 : 1, ttl: PLAYER_NODE_TTL });
-      s.nextTrailTick = now + PLAYER_NODE_INTERVAL;
+      s.nextTrailTick = now2 + PLAYER_NODE_INTERVAL;
     }
     s.loc = loc;
     s.dimension = p.dimension;
@@ -17697,30 +17708,30 @@ var samplePlayers = (storms) => {
   for (const id of playerStates.keys()) if (!live2.has(id)) playerStates.delete(id);
 };
 var decayNodes = () => {
-  const now = system57.currentTick;
+  const now2 = system57.currentTick;
   for (const [dimId, pool] of scentPools) {
     for (let i2 = pool.length - 1; i2 >= 0; i2--) {
       const n2 = pool[i2];
       n2.strength *= 0.992;
       n2.scent *= 0.994;
       n2.noise *= 0.985;
-      if (now - n2.lastTick > n2.ttl || n2.strength < 0.25) pool.splice(i2, 1);
+      if (now2 - n2.lastTick > n2.ttl || n2.strength < 0.25) pool.splice(i2, 1);
     }
     if (!pool.length) scentPools.delete(dimId);
   }
   for (const [id, e] of trackedAmulets) if (!isAmuletItem(e)) trackedAmulets.delete(id);
   if (eventStamp.size > 512) {
-    for (const [k, t] of eventStamp) if (now - t > TPS2 * 30) eventStamp.delete(k);
+    for (const [k, t] of eventStamp) if (now2 - t > TPS2 * 30) eventStamp.delete(k);
   }
 };
 var weightedNodePick = (storm, s) => {
-  const now = system57.currentTick, pool = scentPools.get(storm.dimension.id) ?? [];
+  const now2 = system57.currentTick, pool = scentPools.get(storm.dimension.id) ?? [];
   let best = null, current2 = null;
   for (const n2 of pool) {
-    if (now - n2.lastTick > n2.ttl) continue;
+    if (now2 - n2.lastTick > n2.ttl) continue;
     const d22 = distSqXZ2(storm.location, n2);
     if (d22 > HUNT_RUNTIME.huntRadius * HUNT_RUNTIME.huntRadius) continue;
-    const d = Math.sqrt(d22), continuity = s.target?.node?.id === n2.id ? 1.3 : 1, kind = n2.kind === "lost" ? 0.9 : 1, w = evidence(n2, now) * continuity * kind / (d + 24), c = { node: n2, weight: w };
+    const d = Math.sqrt(d22), continuity = s.target?.node?.id === n2.id ? 1.3 : 1, kind = n2.kind === "lost" ? 0.9 : 1, w = evidence(n2, now2) * continuity * kind / (d + 24), c = { node: n2, weight: w };
     if (!best || w > best.weight) best = c;
     if (s.target?.node?.id === n2.id) current2 = c;
   }
@@ -17746,9 +17757,9 @@ var amuletHolderTarget = (storm) => {
   return best ? { kind: "amulet_player", targetType: "AMULET_PLAYER", reason: "amulet_holder", why: "amulet override", anchor: copy2(best.location), entity: best, ownerId: best.id, entityId: best.id, noise: 220, confidence: 0.98, aggressive: true } : null;
 };
 var droppedAmuletTarget = (storm, s) => {
-  const now = system57.currentTick;
-  if (now >= s.nextAmuletFallbackScan) {
-    s.nextAmuletFallbackScan = now + AMULET_FALLBACK_SCAN;
+  const now2 = system57.currentTick;
+  if (now2 >= s.nextAmuletFallbackScan) {
+    s.nextAmuletFallbackScan = now2 + AMULET_FALLBACK_SCAN;
     try {
       for (const e of (countRuntimeOperation("entityQueries"), storm.dimension.getEntities({ type: "minecraft:item", location: storm.location, maxDistance: Math.min(AMULET_FALLBACK_RADIUS, HUNT_RUNTIME.searchDistance) }))) if (isAmuletItem(e)) trackedAmulets.set(e.id, e);
     } catch (error) {
@@ -17809,7 +17820,7 @@ var liveFromReachedNode = (storm, node) => {
   return { kind: "player", targetType: "NODE_PLAYER", reason: node.reason, why: "trail owner acquired", anchor: copy2(owner.location), entity: owner, ownerId: owner.id, entityId: owner.id, noise, confidence: 0.82, aggressive: noise >= CHASE_NOISE };
 };
 var resolveTarget = (storm, s) => {
-  const now = system57.currentTick;
+  const now2 = system57.currentTick;
   if (!HUNT_RUNTIME.enabled) return setTarget(storm, s, null, false);
   if (s.target?.node && distXZ2(storm.location, s.target.anchor) <= SNAP_DISTANCE) {
     const node = s.target.node;
@@ -17841,9 +17852,9 @@ var resolveTarget = (storm, s) => {
   }
   const override = forced ?? amulet ?? external;
   if (override && targetPriority(override) > targetPriority(s.target)) return setTarget(storm, s, override);
-  if (now < s.targetLockUntil && s.target) return s.target;
-  if (now < s.nextTargetTick && s.target) return s.target;
-  s.nextTargetTick = now + Math.max(1, HUNT_RUNTIME.targetTimeout);
+  if (now2 < s.targetLockUntil && s.target) return s.target;
+  if (now2 < s.nextTargetTick && s.target) return s.target;
+  s.nextTargetTick = now2 + Math.max(1, HUNT_RUNTIME.targetTimeout);
   const pick = weightedNodePick(storm, s);
   s.strongestNode = pick?.node ?? null;
   s.strongestNodeScore = pick?.weight ?? 0;
@@ -17858,27 +17869,27 @@ var resolveTarget = (storm, s) => {
 };
 var huntProfile = () => HUNT_RUNTIME.mode === "defensive" ? { noise: 1.18, distance: 0.9 } : HUNT_RUNTIME.mode === "siege" ? { noise: 1.05, distance: 1 } : { noise: 0.92, distance: 1.05 };
 var maybeRandomDistraction = (s, t, dist3) => {
-  const now = system57.currentTick;
+  const now2 = system57.currentTick;
   if (t.kind === "forced" || t.kind === "amulet_player" || t.kind === "amulet_item" || t.kind === "firework" || t.kind === "structure" || dist3 < 180) return false;
-  if (now < s.distractionUntil) return true;
-  if (now < s.distractionCooldownUntil) return false;
-  if (now < s.nextDistractionRoll) return false;
-  s.nextDistractionRoll = now + randInt2(DISTRACTION_ROLL_MIN, DISTRACTION_ROLL_MAX);
+  if (now2 < s.distractionUntil) return true;
+  if (now2 < s.distractionCooldownUntil) return false;
+  if (now2 < s.nextDistractionRoll) return false;
+  s.nextDistractionRoll = now2 + randInt2(DISTRACTION_ROLL_MIN, DISTRACTION_ROLL_MAX);
   if (Math.random() >= 0.075) return false;
-  s.distractionUntil = now + randInt2(DISTRACTION_MIN, DISTRACTION_MAX);
+  s.distractionUntil = now2 + randInt2(DISTRACTION_MIN, DISTRACTION_MAX);
   s.distractionCooldownUntil = s.distractionUntil + randInt2(DISTRACTION_COOLDOWN_MIN, DISTRACTION_COOLDOWN_MAX);
   return true;
 };
 var decideMode = (storm, s, t, dist3) => {
-  const now = system57.currentTick, forced = now < s.debugUntil ? s.debugMode : "";
+  const now2 = system57.currentTick, forced = now2 < s.debugUntil ? s.debugMode : "";
   if (t && s.chaseActive && dist3 <= CHASE_STOP_RADIUS) {
-    s.chaseStartTick = now;
-    s.chaseUntil = now + CHASE_MIN_TICKS;
+    s.chaseStartTick = now2;
+    s.chaseUntil = now2 + CHASE_MIN_TICKS;
     s.chaseReleaseTicks = 0;
     s.modeReason = "chase_stop_radius";
     return "chase";
   }
-  if (now < s.recoveryUntil && t) {
+  if (now2 < s.recoveryUntil && t) {
     s.modeReason = "stuck_recovery";
     return "recovery";
   }
@@ -17900,27 +17911,27 @@ var decideMode = (storm, s, t, dist3) => {
   const chaseEligible = t.kind === "player" || t.kind === "forced" || t.kind === "amulet_player" || t.kind === "amulet_item", p = huntProfile(), noise = t.noise ?? 0, triggerDist = CHASE_TRIGGER_DISTANCE * p.distance, canNoise = chaseEligible && dist3 <= CHASE_NOISE_MAX_START && noise >= CHASE_NOISE * p.noise, trigger = chaseEligible && (dist3 <= triggerDist || canNoise || t.aggressive && dist3 <= CHASE_AGGRESSIVE_MAX_START);
   if (s.chaseActive && dist3 > CHASE_HARD_RELEASE_DISTANCE) {
     s.chaseActive = false;
-    s.chaseCooldownUntil = now + randInt2(CHASE_COOLDOWN_MIN, CHASE_COOLDOWN_MAX);
+    s.chaseCooldownUntil = now2 + randInt2(CHASE_COOLDOWN_MIN, CHASE_COOLDOWN_MAX);
   }
-  if (trigger && now >= s.chaseCooldownUntil && !s.chaseActive) {
+  if (trigger && now2 >= s.chaseCooldownUntil && !s.chaseActive) {
     s.chaseActive = true;
-    s.chaseStartTick = now;
-    s.chaseUntil = now + CHASE_MIN_TICKS;
+    s.chaseStartTick = now2;
+    s.chaseUntil = now2 + CHASE_MIN_TICKS;
     s.chaseReleaseTicks = 0;
   }
   if (s.chaseActive) {
-    if (now - s.chaseStartTick >= CHASE_TIMEOUT) {
+    if (now2 - s.chaseStartTick >= CHASE_TIMEOUT) {
       s.chaseActive = false;
-      s.chaseCooldownUntil = now + randInt2(CHASE_COOLDOWN_MIN, CHASE_COOLDOWN_MAX);
+      s.chaseCooldownUntil = now2 + randInt2(CHASE_COOLDOWN_MIN, CHASE_COOLDOWN_MAX);
     } else {
       if (noise <= CHASE_RELEASE_NOISE && dist3 > CHASE_RELEASE_DISTANCE) s.chaseReleaseTicks++;
       else s.chaseReleaseTicks = 0;
-      if (now < s.chaseUntil || s.chaseReleaseTicks < CHASE_RELEASE_TICKS) {
+      if (now2 < s.chaseUntil || s.chaseReleaseTicks < CHASE_RELEASE_TICKS) {
         s.modeReason = trigger ? "chase_trigger" : "chase_hysteresis";
         return "chase";
       }
       s.chaseActive = false;
-      s.chaseCooldownUntil = now + randInt2(CHASE_COOLDOWN_MIN, CHASE_COOLDOWN_MAX);
+      s.chaseCooldownUntil = now2 + randInt2(CHASE_COOLDOWN_MIN, CHASE_COOLDOWN_MAX);
     }
   }
   if (forced === "distracted" || maybeRandomDistraction(s, t, dist3)) {
@@ -18020,16 +18031,16 @@ var applyMovement = (storm, s, dir, speed, desiredY, accel, turn, moveXZ = true)
   }
 };
 var updateStuckWatch = (storm, s, t) => {
-  const now = system57.currentTick;
-  if (now < s.nextStuckCheck) return;
-  s.nextStuckCheck = now + STUCK_CHECK_INTERVAL;
+  const now2 = system57.currentTick;
+  if (now2 < s.nextStuckCheck) return;
+  s.nextStuckCheck = now2 + STUCK_CHECK_INTERVAL;
   const moved2 = distXZ2(storm.location, s.watchLoc), dist3 = t ? distXZ2(storm.location, t.anchor) : 0, holding = s.mode === "chase" && !s.chaseMoveActive;
   s.watchLoc = copy2(storm.location);
   if (t && dist3 > 60 && !holding && moved2 < STUCK_MIN_MOVE) s.stuckChecks++;
   else s.stuckChecks = 0;
   if (s.stuckChecks >= STUCK_REQUIRED) {
     s.stuckChecks = 0;
-    s.recoveryUntil = now + RECOVERY_TICKS;
+    s.recoveryUntil = now2 + RECOVERY_TICKS;
     s.motionX = s.motionZ = 0;
     resetRoute(s, dist3);
   }
@@ -18813,9 +18824,9 @@ var usesGiantTentacleFrame = (storm) => isDevourTentacleForm(storm) || storm.get
 var STORM_A1_MAX_HEALTH = 50;
 var SEVER_DURATION_TICKS = 3e4;
 var REGROW_TICKS = 60;
-var stormA1Condition = (entity, now = Date.now(), owner = 1) => {
-  const until = Number((countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(`decayed:a${owner}_sever_until`)) ?? 0), remaining = Math.max(0, until - now), regrowing = until > 0 && now >= until && now < until + REGROW_TICKS * 50;
-  return { severed: remaining > 0, regrowing, disabled: remaining > 0 || regrowing, remaining: regrowing ? Math.ceil((until + REGROW_TICKS * 50 - now) / 50) : Math.ceil(remaining / 50), distalScale: remaining > 0 ? 0 : regrowing ? Math.min(1, (now - until) / 2e3) : 1, until };
+var stormA1Condition = (entity, now2 = Date.now(), owner = 1) => {
+  const until = Number((countRuntimeOperation("dynamicReads"), entity.getDynamicProperty(`decayed:a${owner}_sever_until`)) ?? 0), remaining = Math.max(0, until - now2), regrowing = until > 0 && now2 >= until && now2 < until + REGROW_TICKS * 50;
+  return { severed: remaining > 0, regrowing, disabled: remaining > 0 || regrowing, remaining: regrowing ? Math.ceil((until + REGROW_TICKS * 50 - now2) / 50) : Math.ceil(remaining / 50), distalScale: remaining > 0 ? 0 : regrowing ? Math.min(1, (now2 - until) / 2e3) : 1, until };
 };
 var stormA1CombatDisabled = (entity, owner = 1) => stormA1Condition(entity, Date.now(), owner).disabled;
 
@@ -19455,9 +19466,9 @@ var resolveStormExplosionSurface = (dimension, raw, normal, motion2, known) => {
     }
     if (first.isAir) return result;
     STORM_TERRAIN_EFFECTS.surfaceAttempts++;
-    const inverse = unit3(motion2 && { x: -motion2.x, y: -motion2.y, z: -motion2.z }), preferred = result.surfaceNormal ?? inverse, directions = [result.surfaceNormal, inverse, ...offsets2.slice(1).sort((a, b2) => preferred ? (b2.x - a.x) * preferred.x + (b2.y - a.y) * preferred.y + (b2.z - a.z) * preferred.z : 0)].filter((v) => !!v);
+    const inverse = unit3(motion2 && { x: -motion2.x, y: -motion2.y, z: -motion2.z }), preferred = result.surfaceNormal ?? inverse, directions3 = [result.surfaceNormal, inverse, ...offsets2.slice(1).sort((a, b2) => preferred ? (b2.x - a.x) * preferred.x + (b2.y - a.y) * preferred.y + (b2.z - a.z) * preferred.z : 0)].filter((v) => !!v);
     const used = /* @__PURE__ */ new Set();
-    for (const n2 of directions) {
+    for (const n2 of directions3) {
       const key4 = `${n2.x},${n2.y},${n2.z}`;
       if (used.has(key4)) continue;
       used.add(key4);
@@ -20215,7 +20226,7 @@ var runTentacleContact = (tick2, pressure) => {
     }
     if (procedural) return false;
     const angle = (tick2 * 0.37 + (owner?.length ?? 0)) * 1.7, c = Math.cos(angle), s = Math.sin(angle);
-    const offsets3 = [
+    const offsets4 = [
       { x: 0, y: 0, z: 0 },
       { x: radius2 * c, y: -radius2 * 0.2, z: radius2 * s },
       { x: -radius2 * 0.55 * s, y: radius2 * 0.35, z: radius2 * 0.55 * c },
@@ -20224,7 +20235,7 @@ var runTentacleContact = (tick2, pressure) => {
       { x: radius2 * 0.25, y: radius2 * 0.6, z: radius2 * 0.3 },
       { x: -radius2 * 0.3, y: -radius2 * 0.45, z: radius2 * 0.65 }
     ];
-    for (const offset of offsets3) {
+    for (const offset of offsets4) {
       if (stats.reads >= readLimit || stats.removed >= blockLimit || (stats.perStorm[storm.id] ?? 0) >= stormLimit)
         break;
       const p = {
@@ -20382,7 +20393,7 @@ var runTentacleContact = (tick2, pressure) => {
         contactPoint(storm.location, yaw, p, tick2, age, 0)
       );
     for (let i2 = 0; i2 < (attack2 ? 3 : p.large ? 2 : 1) && canProbe(storm); i2++) {
-      const sample = owner.sample++, fraction = [0.4, 0.65, 0.9][sample % 3], center2 = contactPoint(storm.location, yaw, p, tick2, age, fraction), offset = volume[Math.floor(sample / 3) % volume.length], point = {
+      const sample2 = owner.sample++, fraction = [0.4, 0.65, 0.9][sample2 % 3], center2 = contactPoint(storm.location, yaw, p, tick2, age, fraction), offset = volume[Math.floor(sample2 / 3) % volume.length], point = {
         x: center2.x + offset.x,
         y: center2.y + offset.y,
         z: center2.z + offset.z
@@ -20612,14 +20623,14 @@ var stormSkeleton = (map, origin, orientation, scale, transform, tilt, cache2) =
   const matrix = (name) => {
     const cached5 = cache2?.matrices.get(name) ?? matrices.get(name);
     if (cached5) return cached5;
-    const bone = map.get(name), t = transform(name), local = affine([bone.rotation[0] + t.rotation[0], -bone.rotation[1] - t.rotation[1], -bone.rotation[2] - t.rotation[2]], t.scale, reflected(bone.pivot), [t.position[0], t.position[1], -t.position[2]]), parent = bone.parent ? matrix(bone.parent) : outer, world59 = Array(12).fill(0);
+    const bone = map.get(name), t = transform(name), local = affine([bone.rotation[0] + t.rotation[0], -bone.rotation[1] - t.rotation[1], -bone.rotation[2] - t.rotation[2]], t.scale, reflected(bone.pivot), [t.position[0], t.position[1], -t.position[2]]), parent = bone.parent ? matrix(bone.parent) : outer, world60 = Array(12).fill(0);
     for (let row = 0; row < 3; row++) {
       const at = row * 4;
-      for (let column = 0; column < 3; column++) world59[at + column] = parent[at] * local[column] + parent[at + 1] * local[4 + column] + parent[at + 2] * local[8 + column];
-      world59[at + 3] = parent[at] * local[3] + parent[at + 1] * local[7] + parent[at + 2] * local[11] + parent[at + 3];
+      for (let column = 0; column < 3; column++) world60[at + column] = parent[at] * local[column] + parent[at + 1] * local[4 + column] + parent[at + 2] * local[8 + column];
+      world60[at + 3] = parent[at] * local[3] + parent[at + 1] * local[7] + parent[at + 2] * local[11] + parent[at + 3];
     }
-    (cache2?.bones.has(name) ? cache2.matrices : matrices).set(name, world59);
-    return world59;
+    (cache2?.bones.has(name) ? cache2.matrices : matrices).set(name, world60);
+    return world60;
   };
   const neutral = tilt ? attachmentFrame(origin, orientation, 0, 0, true) : void 0;
   const point = (source, name) => {
@@ -22392,18 +22403,18 @@ var hold = (s) => {
     return;
   }
   if (target instanceof Player16) {
-    const move = target.inputInfo.getMovementVector(), jump = target.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed, now = system66.currentTick;
-    if (now - s.struggle > 30) s.effort = 0;
-    if (now - s.struggle >= 2 && (jump && !s.jump || Math.hypot(move.x, move.y) > 0.2 && now - s.struggle >= 4)) {
+    const move = target.inputInfo.getMovementVector(), jump = target.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed, now2 = system66.currentTick;
+    if (now2 - s.struggle > 30) s.effort = 0;
+    if (now2 - s.struggle >= 2 && (jump && !s.jump || Math.hypot(move.x, move.y) > 0.2 && now2 - s.struggle >= 4)) {
       s.effort += jump && !s.jump ? 2 : 1;
-      s.struggle = now;
+      s.struggle = now2;
     }
     s.jump = jump;
     if (s.effort >= TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED) {
       release(s, "escaped");
       return;
     }
-    if (now % 10 === 0) target.onScreenDisplay.setActionBar(`Move or jump to escape (${s.effort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED})`);
+    if (now2 % 10 === 0) target.onScreenDisplay.setActionBar(`Move or jump to escape (${s.effort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED})`);
   }
   const center2 = target.getAABB().center, destination = { x: chain.grip.x, y: chain.grip.y - center2.y + target.location.y, z: chain.grip.z }, delta = { x: destination.x - target.location.x, y: destination.y - target.location.y, z: destination.z - target.location.z };
   if (!giantLoaded(s.storm, destination)) {
@@ -22931,8 +22942,8 @@ var probeTentacle = (entity, state2, from, to, kind) => {
   }
 };
 var tentacleContactClear = (entity, state2, tip, target) => !probeTentacle(entity, state2, tip, target, "grab-contact");
-var routeTentacle = (entity, state2, target, motion2, now) => {
-  beginTentacleTerrain(state2, now, false, 0);
+var routeTentacle = (entity, state2, target, motion2, now2) => {
+  beginTentacleTerrain(state2, now2, false, 0);
   const scale = entity.getComponent("minecraft:scale")?.value ?? 1, joints = tentacleJoints(entity.location, entity.getRotation(), motion2, scale);
   const from = joints[0], shift2 = (point, x, y, z) => ({ x: point.x + x * scale, y: point.y + y * scale, z: point.z + z * scale });
   if (!probeTentacle(entity, state2, from, target, "route/direct")) {
@@ -22940,15 +22951,15 @@ var routeTentacle = (entity, state2, target, motion2, now) => {
     state2.routeTarget = void 0;
     return state2.waypoints;
   }
-  if (state2.routeTarget && now < state2.routeUntil && tentacleDistance(state2.routeTarget, target) < TENTACLE_TERRAIN.WAYPOINT_MOVE * scale) return state2.waypoints;
+  if (state2.routeTarget && now2 < state2.routeUntil && tentacleDistance(state2.routeTarget, target) < TENTACLE_TERRAIN.WAYPOINT_MOVE * scale) return state2.waypoints;
   state2.waypoints = [];
   state2.routeTarget = { ...target };
-  state2.routeUntil = now + TENTACLE_TERRAIN.WAYPOINT_TICKS;
+  state2.routeUntil = now2 + TENTACLE_TERRAIN.WAYPOINT_TICKS;
   const hit = state2.probes[state2.probes.length - 1]?.hit;
   if (!hit) return state2.waypoints;
   const dx = target.x - from.x, dz = target.z - from.z, length = Math.hypot(dx, dz) || 1, side2 = { x: -dz / length, z: dx / length };
-  const directions = [0, 1, -1], first = state2.avoidance === "retract/search" ? state2.routeAttempt++ % 3 : 0;
-  for (const direction of [...directions.slice(first), ...directions.slice(0, first)]) {
+  const directions3 = [0, 1, -1], first = state2.avoidance === "retract/search" ? state2.routeAttempt++ % 3 : 0;
+  for (const direction of [...directions3.slice(first), ...directions3.slice(0, first)]) {
     const clearance = TENTACLE_TERRAIN.WAYPOINT_CLEARANCE, point = direction ? shift2(hit, side2.x * clearance * direction, 0.6, side2.z * clearance * direction) : shift2(hit, 0, clearance, 0);
     const approach2 = { x: point.x - dx / length * 0.7 * scale, y: point.y, z: point.z - dz / length * 0.7 * scale };
     if (probeTentacle(entity, state2, from, approach2, "route/entry") || probeTentacle(entity, state2, approach2, point, "route/bend") || probeTentacle(entity, state2, point, target, "route/exit")) continue;
@@ -22957,14 +22968,14 @@ var routeTentacle = (entity, state2, target, motion2, now) => {
   }
   return state2.waypoints;
 };
-var searchingTentaclePose = (entity, state2, current2, now, pressure) => {
-  beginTentacleTerrain(state2, now, true, pressure);
-  const scale = entity.getComponent("minecraft:scale")?.value ?? 1, t = now / 20, phase = state2.seed;
+var searchingTentaclePose = (entity, state2, current2, now2, pressure) => {
+  beginTentacleTerrain(state2, now2, true, pressure);
+  const scale = entity.getComponent("minecraft:scale")?.value ?? 1, t = now2 / 20, phase = state2.seed;
   const angle = phase + Math.sin(t * 0.23 + phase) * 1.6 + Math.sin(t * 0.071 + phase * 2) * 0.9;
   const radius2 = TENTACLE_TERRAIN.SEARCH_RADIUS * scale * (0.7 + 0.2 * Math.sin(t * 0.31 + phase) + 0.1 * Math.sin(t * 0.117 - phase));
   const point = { x: entity.location.x + Math.sin(angle) * radius2, y: entity.location.y + scale, z: entity.location.z + Math.cos(angle) * radius2 };
-  if (now >= state2.nextGround && pressure < 2) {
-    state2.nextGround = now + TENTACLE_TERRAIN.GROUND_INTERVAL;
+  if (now2 >= state2.nextGround && pressure < 2) {
+    state2.nextGround = now2 + TENTACLE_TERRAIN.GROUND_INTERVAL;
     const from = { ...point, y: entity.location.y + TENTACLE_TERRAIN.GROUND_TOP * scale }, to = { ...from, y: from.y - TENTACLE_TERRAIN.GROUND_DEPTH * scale };
     probeTentacle(entity, state2, from, to, "ground");
     const hit = state2.probes[state2.probes.length - 1]?.hit;
@@ -22988,12 +22999,12 @@ var steer = (current2, target, velocity, seconds, response) => {
   if (current2.profile !== void 0 || target.profile !== void 0) next.profile = target.profile ?? 0;
   return clampTentaclePose(next);
 };
-var resolveTentacleTerrain = (entity, state2, current2, desired, motion2, now, response, search, pressure, direct = false, rotation = entity.getRotation(), allowAvoidance = true, checkMotion = false) => {
-  beginTentacleTerrain(state2, now, search > 0, pressure);
-  const scale = entity.getComponent("minecraft:scale")?.value ?? 1, seconds = state2.lastTick ? Math.max(0.05, (now - state2.lastTick) / 20) : 0.1;
-  state2.lastTick = now;
+var resolveTentacleTerrain = (entity, state2, current2, desired, motion2, now2, response, search, pressure, direct = false, rotation = entity.getRotation(), allowAvoidance = true, checkMotion = false) => {
+  beginTentacleTerrain(state2, now2, search > 0, pressure);
+  const scale = entity.getComponent("minecraft:scale")?.value ?? 1, seconds = state2.lastTick ? Math.max(0.05, (now2 - state2.lastTick) / 20) : 0.1;
+  state2.lastTick = now2;
   const origin = entity.location, oldRotation = entity.getRotation(), currentSearch = Number(entity.getProperty("decayed:tentacle_idle") ?? 1), previous = tentacleJoints(origin, oldRotation, motion2, scale, currentSearch), margin = TENTACLE_TERRAIN.MARGIN * scale;
-  const requested = state2.avoidPose && now < state2.avoidUntil && !direct ? state2.avoidPose : desired;
+  const requested = state2.avoidPose && now2 < state2.avoidUntil && !direct ? state2.avoidPose : desired;
   const velocity = { ...state2.velocity }, candidate = direct ? clampTentaclePose(requested) : steer(current2, requested, velocity, seconds, response);
   state2.desiredTip = tentacleTip(origin, rotation, desired, scale, 0, 0, search);
   const check = (pose2, rot2, label2) => {
@@ -23005,7 +23016,7 @@ var resolveTentacleTerrain = (entity, state2, current2, desired, motion2, now, r
     if (tentacleDistance(previous[moving], joints2[moving]) > margin && probeTentacle(entity, state2, previous[moving], joints2[moving], label2 + "/joint-sweep")) return;
     for (let i2 = 5; i2 > 0; i2--) if (i2 !== preferred && probeTentacle(entity, state2, joints2[i2 - 1], joints2[i2], label2 + "/span-" + i2)) return;
     if (state2.limit > TENTACLE_TERRAIN.PRESSURE_PROBES) {
-      const points = tentacleArticulation(origin, rot2, pose2, scale, search), index2 = 32 + Math.floor(now / 2) % 22;
+      const points = tentacleArticulation(origin, rot2, pose2, scale, search), index2 = 32 + Math.floor(now2 / 2) % 22;
       if (!search) {
         if (checkMotion) {
           const halfway = clampTentaclePose({ yaw: (motion2.yaw + pose2.yaw) / 2, pitch: (motion2.pitch + pose2.pitch) / 2, curl: (motion2.curl + pose2.curl) / 2, extension: (motion2.extension + pose2.extension) / 2, profile: ((motion2.profile ?? 0) + (pose2.profile ?? 0)) / 2 }), between = tentacleArticulation(origin, rot2, halfway, scale, search);
@@ -23013,8 +23024,8 @@ var resolveTentacleTerrain = (entity, state2, current2, desired, motion2, now, r
         }
         for (let joint = 24; joint < 36; joint += 3) if (probeTentacle(entity, state2, points[joint], points[joint + 3], label2 + "/articulation-span-" + joint)) return;
       }
-      for (let sample = 0; sample < (search ? 1 : 2); sample++) {
-        const joint = Math.min(56, index2 + sample * 3);
+      for (let sample2 = 0; sample2 < (search ? 1 : 2); sample2++) {
+        const joint = Math.min(56, index2 + sample2 * 3);
         if (probeTentacle(entity, state2, points[joint], points[joint + 2], label2 + "/articulation-" + joint)) return;
       }
     }
@@ -23032,8 +23043,8 @@ var resolveTentacleTerrain = (entity, state2, current2, desired, motion2, now, r
     const blockedRay = state2.probes.find((ray) => ray.kind !== "ground" && (ray.hit || ray.unknown)), span = blockedRay?.kind.match(/span-(\d)/)?.[1];
     if (span) state2.obstacleSpan = Number(span);
     const face2 = state2.probes.find((ray) => ray.kind !== "ground" && (ray.hit || ray.unknown))?.face;
-    const directions = face2 === "Up" ? [["up", 0, -28], ["left/up", 28, -16], ["right/up", -28, -16], ["retract", 0, 0]] : face2 === "Down" ? [["down", 0, 28], ["left/down", 28, 16], ["right/down", -28, 16], ["retract", 0, 0]] : [["left/up", 28, -12], ["right/up", -28, -12], ["up", 0, -28], ["retract", 0, 0]];
-    const first = Math.floor(now / TENTACLE_TERRAIN.AVOID_TICKS) % directions.length, alternatives = [...directions.slice(first), ...directions.slice(0, first)];
+    const directions3 = face2 === "Up" ? [["up", 0, -28], ["left/up", 28, -16], ["right/up", -28, -16], ["retract", 0, 0]] : face2 === "Down" ? [["down", 0, 28], ["left/down", 28, 16], ["right/down", -28, 16], ["retract", 0, 0]] : [["left/up", 28, -12], ["right/up", -28, -12], ["up", 0, -28], ["retract", 0, 0]];
+    const first = Math.floor(now2 / TENTACLE_TERRAIN.AVOID_TICKS) % directions3.length, alternatives = [...directions3.slice(first), ...directions3.slice(0, first)];
     let best = Infinity, selectedVelocity = velocity;
     for (const [label2, yaw, pitch] of allowAvoidance ? alternatives : []) {
       if (state2.limit - state2.probes.length < 8) break;
@@ -23048,7 +23059,7 @@ var resolveTentacleTerrain = (entity, state2, current2, desired, motion2, now, r
       selectedVelocity = v;
       state2.avoidance = label2;
       state2.avoidPose = goal;
-      state2.avoidUntil = now + TENTACLE_TERRAIN.AVOID_TICKS;
+      state2.avoidUntil = now2 + TENTACLE_TERRAIN.AVOID_TICKS;
     }
     if (joints) state2.velocity = selectedVelocity;
     else {
@@ -23063,7 +23074,7 @@ var resolveTentacleTerrain = (entity, state2, current2, desired, motion2, now, r
     }
   } else {
     state2.velocity = velocity;
-    if (now >= state2.avoidUntil) {
+    if (now2 >= state2.avoidUntil) {
       state2.avoidance = "none";
       state2.avoidPose = void 0;
     }
@@ -23478,8 +23489,8 @@ var tryBreach = (state2) => {
   }
   if (closestTentacleDistalContact((state2.chain ?? fk2(state2)).points, hit.hit, STORM_TENTACLE_COMBAT.smackSegmentStart).distance > STORM_TENTACLE_COMBAT.terrainDistance) return;
   let best, error = Infinity;
-  const sample = state2.breachStep++ % 2;
-  for (const fraction of [0.52 + sample * 0.1, 0.72 + sample * 0.1, 0.92 + sample * 0.06]) {
+  const sample2 = state2.breachStep++ % 2;
+  for (const fraction of [0.52 + sample2 * 0.1, 0.72 + sample2 * 0.1, 0.92 + sample2 * 0.06]) {
     const age = Math.round((stormTentacleAttackTicks(state2.owner) - 2) * fraction);
     for (const stretch of [1, 1.2]) for (const seed of [{ ...STORM_POSE_REST, yaw: state2.command.yaw, pitch: state2.command.pitch }, { yaw: 45, pitch: 90, curl: 0, extension: 1 }, { yaw: -45, pitch: -90, curl: 0, extension: 1 }]) {
       const solution = solveStormA1(hit.hit, seed, (p) => fk2(state2, quantize(state2, p, stretch), age, stretch), 0, false, 0.68, true, void 0, void 0, true, (c) => bodyPenalty(state2, c), 8, false, 0);
@@ -23525,13 +23536,13 @@ var idleTerrain = (state2) => {
   begin2(state2);
   state2.terrain.limit = 2;
   if (blocked(state2, previous[previous.length - 1], chain.tip, "a/idle-terrain") && !state2.terrain.probes.some((p) => p.unknown) && state2.terrain.probes.some((p) => p.block)) {
-    const hit = state2.terrain.probes.find((p) => p.block).block, prior = state2.terrainContact, now = system67.currentTick;
-    if (!prior || now - prior.last > 25) {
-      state2.terrainContact = { point: { ...hit }, since: now, last: now };
+    const hit = state2.terrain.probes.find((p) => p.block).block, prior = state2.terrainContact, now2 = system67.currentTick;
+    if (!prior || now2 - prior.last > 25) {
+      state2.terrainContact = { point: { ...hit }, since: now2, last: now2 };
       state2.terrainReason = "confirming swept tip contact";
       return;
     }
-    prior.last = now;
+    prior.last = now2;
     state2.terrainReason = "sustained swept tip contact";
     state2.blockedSince = prior.since;
     tryBreach(state2);
@@ -23621,18 +23632,18 @@ var anchor = (state2) => {
   const victim = checkTarget(state2);
   if (!victim) return;
   if (victim instanceof Player17) {
-    const now = system67.currentTick, move = victim.inputInfo.getMovementVector(), jump = victim.inputInfo.getButtonState(InputButton2.Jump) === ButtonState2.Pressed;
-    if (now - state2.lastStruggle > 30) state2.escapeEffort = 0;
-    if (now - state2.lastStruggle >= 2 && (jump && !state2.lastJump || Math.hypot(move.x, move.y) > 0.2 && now - state2.lastStruggle >= 4)) {
+    const now2 = system67.currentTick, move = victim.inputInfo.getMovementVector(), jump = victim.inputInfo.getButtonState(InputButton2.Jump) === ButtonState2.Pressed;
+    if (now2 - state2.lastStruggle > 30) state2.escapeEffort = 0;
+    if (now2 - state2.lastStruggle >= 2 && (jump && !state2.lastJump || Math.hypot(move.x, move.y) > 0.2 && now2 - state2.lastStruggle >= 4)) {
       state2.escapeEffort += jump && !state2.lastJump ? 2 : 1;
-      state2.lastStruggle = now;
+      state2.lastStruggle = now2;
     }
     state2.lastJump = jump;
     if (state2.escapeEffort >= TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED) {
       release2(state2, "player escaped");
       return;
     }
-    if (now % 10 === 0) victim.onScreenDisplay.setActionBar(`Move or jump to escape (${state2.escapeEffort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED})`);
+    if (now2 % 10 === 0) victim.onScreenDisplay.setActionBar(`Move or jump to escape (${state2.escapeEffort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED})`);
   }
   const chain = state2.chain ?? fk2(state2), point = targetPoint2(victim), destination = { x: chain.grip.x, y: chain.grip.y - (point.y - victim.location.y), z: chain.grip.z }, previous = state2.anchor ?? chain.grip;
   state2.anchor = { ...chain.grip };
@@ -23826,13 +23837,13 @@ var scanContact = (state2) => {
 };
 var offsetAttackPoint = (point, normal, distance6) => ({ x: point.x + normal.x * distance6, y: point.y + normal.y * distance6, z: point.z + normal.z * distance6 });
 var attackSurface = (state2, force = false, tipOnly = false) => {
-  const chain = state2.chain ?? state2.passiveChain ?? fk2(state2), now = system67.currentTick;
+  const chain = state2.chain ?? state2.passiveChain ?? fk2(state2), now2 = system67.currentTick;
   const planned = fk2(state2, STORM_POSE_REST, void 0, 1, void 0, true), terrainDistance = (point) => Math.min(closestTentacleDistalContact(chain.points, point, STORM_TENTACLE_COMBAT.smackSegmentStart).distance, closestTentacleDistalContact(planned.points, point, STORM_TENTACLE_COMBAT.smackSegmentStart).distance);
-  if (force || now >= (state2.nextSurface ?? 0)) {
+  if (force || now2 >= (state2.nextSurface ?? 0)) {
     const result = findStormAttackSurface(state2.storm, planned.points, { range: STORM_TENTACLE_COMBAT.terrainDistance, segmentStart: STORM_TENTACLE_COMBAT.smackSegmentStart, origins: [chain.tip, chain.points[Math.max(3, chain.points.length - 4)], chain.points[Math.floor(chain.points.length / 2)], planned.tip], root: planned.root, reach: effectiveReach(state2) + STORM_TENTACLE_COMBAT.contactRadius * state2.scale });
     state2.attackSurface = result.surface;
     state2.stabSurface = result.stabSurface;
-    state2.nextSurface = now + STORM_TENTACLE_COMBAT.terrainQueryTicks;
+    state2.nextSurface = now2 + STORM_TENTACLE_COMBAT.terrainQueryTicks;
     STORM_A1_METRICS.rays += result.rays;
   }
   const surface2 = tipOnly ? state2.stabSurface : state2.attackSurface;
@@ -23846,10 +23857,10 @@ var attackSurface = (state2, force = false, tipOnly = false) => {
   return tipOnly ? state2.stabSurface : state2.attackSurface;
 };
 var startOffense = (state2, kind, point, normal, block, forced = false) => {
-  const cfg2 = STORM_TENTACLE_COMBAT, now = system67.currentTick;
-  if (!cfg2.enabled || kind === "stab" && Config.get("tentacles.contact.enabled", true) === false || STORM_A1.grabOnly || !forced && now < (state2.nextAttack ?? 0) || state2.victim || stormA1CombatDisabled(state2.storm, state2.owner)) return false;
+  const cfg2 = STORM_TENTACLE_COMBAT, now2 = system67.currentTick;
+  if (!cfg2.enabled || kind === "stab" && Config.get("tentacles.contact.enabled", true) === false || STORM_A1.grabOnly || !forced && now2 < (state2.nextAttack ?? 0) || state2.victim || stormA1CombatDisabled(state2.storm, state2.owner)) return false;
   const chain = state2.chain ?? state2.passiveChain ?? fk2(state2);
-  state2.nextAttack = Math.max(state2.nextAttack ?? 0, now + cfg2.failedCooldown);
+  state2.nextAttack = Math.max(state2.nextAttack ?? 0, now2 + cfg2.failedCooldown);
   const planned = fk2(state2, STORM_POSE_REST, void 0, kind === "stab" ? 1.2 : 1, void 0, true), surfaceOpportunity = block ? { distance: Math.min(closestTentacleDistalContact(chain.points, point, cfg2.smackSegmentStart).distance, closestTentacleDistalContact(planned.points, point, cfg2.smackSegmentStart).distance) } : attackSurface(state2, forced);
   if (!surfaceOpportunity || surfaceOpportunity.distance > cfg2.terrainDistance) {
     state2.reason = "terrain beyond attack distance";
@@ -23885,17 +23896,17 @@ var startOffense = (state2, kind, point, normal, block, forced = false) => {
     state2.reason = "attack solver unreachable: " + JSON.stringify(state2.attackPlanResult);
     return false;
   }
-  state2.combat = { kind, dimension: state2.storm.dimension.id, stage: "preparing", started: now, point: { ...point }, normal: { ...normal }, block: block ? { ...block } : void 0, blockType: surface2?.typeId, origin: { ...state2.storm.location }, rotation: { ...state2.storm.getRotation() }, windup: windup.pose, strike: strike.pose, solverError: strike.error, impactValid: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: false };
-  state2.nextAttack = now + cfg2.cooldown;
+  state2.combat = { kind, dimension: state2.storm.dimension.id, stage: "preparing", started: now2, point: { ...point }, normal: { ...normal }, block: block ? { ...block } : void 0, blockType: surface2?.typeId, origin: { ...state2.storm.location }, rotation: { ...state2.storm.getRotation() }, windup: windup.pose, strike: strike.pose, solverError: strike.error, impactValid: false, explosionsRequested: 0, explosionsSpawned: 0, explosionsCompleted: 0, growthAwarded: 0, executionMs: 0, committed: false };
+  state2.nextAttack = now2 + cfg2.cooldown;
   state2.selectionReason = forced ? "forced " + kind : "selected " + kind;
   state2.reason = kind + " preparation";
   transition2(state2, kind === "smack" ? "smacking" : kind === "slam" ? "slamming" : "stabbing");
   return true;
 };
 var selectOffense = (state2, target, chain) => {
-  const cfg2 = STORM_TENTACLE_COMBAT, now = system67.currentTick;
-  if (!cfg2.enabled || STORM_A1.grabOnly || now < (state2.nextAttack ?? 0) || now < (state2.nextSelection ?? 0)) return false;
-  state2.nextSelection = now + cfg2.selectionTicks;
+  const cfg2 = STORM_TENTACLE_COMBAT, now2 = system67.currentTick;
+  if (!cfg2.enabled || STORM_A1.grabOnly || now2 < (state2.nextAttack ?? 0) || now2 < (state2.nextSelection ?? 0)) return false;
+  state2.nextSelection = now2 + cfg2.selectionTicks;
   if (target && surfaceContact(chain.points, target).distance <= (STORM_A1.attachmentRadius + cfg2.grabPreference) * state2.scale) {
     state2.selectionReason = "physical grab preferred";
     return false;
@@ -23929,7 +23940,7 @@ var selectOffense = (state2, target, chain) => {
       if (selected && startOffense(state2, candidate, selected.point, selected.normal, selected.block)) return true;
     }
   }
-  state2.nextAttack = Math.max(cooldown2 ?? 0, now + cfg2.failedCooldown);
+  state2.nextAttack = Math.max(cooldown2 ?? 0, now2 + cfg2.failedCooldown);
   state2.selectionReason = "terrain plans rejected: " + state2.reason;
   return false;
 };
@@ -24059,13 +24070,13 @@ var updateOffense = (state2) => {
   }
 };
 var update2 = (state2) => {
-  const now = system67.currentTick, age = now - state2.entered;
-  if (state2.controlTick === now) {
+  const now2 = system67.currentTick, age = now2 - state2.entered;
+  if (state2.controlTick === now2) {
     state2.stats.skipped++;
     STORM_A1_METRICS.duplicateUpdates++;
     return;
   }
-  state2.controlTick = now;
+  state2.controlTick = now2;
   state2.stats.updates++;
   if (stormA1CombatDisabled(state2.storm, state2.owner)) return;
   if (state2.mode === "hurt" || state2.mode === "panic") {
@@ -24088,7 +24099,7 @@ var update2 = (state2) => {
     if (state2.target && !checkTarget(state2)) return;
     if (state2.recoveryFrom) write(state2, state2.recoveryFrom);
     state2.stretch = state2.recoveryStretch ?? state2.stretch;
-    if (!state2.target && age >= 10 && now >= state2.nextScan) {
+    if (!state2.target && age >= 10 && now2 >= state2.nextScan) {
       acquire2(state2);
       if (state2.target) return;
     }
@@ -24097,8 +24108,8 @@ var update2 = (state2) => {
         state2.lastSolve = void 0;
         state2.failedSince = void 0;
         state2.bestGripDistance = Infinity;
-        state2.progressAt = now;
-        state2.activeAt = now;
+        state2.progressAt = now2;
+        state2.activeAt = now2;
         transition2(state2, "reaching");
       } else {
         write(state2, STORM_POSE_REST);
@@ -24106,14 +24117,14 @@ var update2 = (state2) => {
         state2.sampled = { ...STORM_POSE_REST };
         state2.stretch = state2.stretchMotion = 1;
         transition2(state2, "idle");
-        state2.nextScan = now + 2;
+        state2.nextScan = now2 + 2;
       }
     }
     return;
   }
   if (state2.mode === "idle") {
     state2.stats.idle++;
-    if (now >= state2.nextScan && state2.localHealth > 0) acquire2(state2);
+    if (now2 >= state2.nextScan && state2.localHealth > 0) acquire2(state2);
     if (state2.target) return;
     if (selectOffense(state2, void 0, state2.passiveChain ?? fk2(state2))) return;
     idleTerrain(state2);
@@ -24145,9 +24156,9 @@ var update2 = (state2) => {
     if (age >= stormTentacleAttackTicks(state2.owner)) {
       clearTentaclePoseContact(state2.storm, state2.channel);
       state2.breach = void 0;
-      state2.activeAt = now;
+      state2.activeAt = now2;
       state2.blockedSince = 0;
-      state2.nextBreach = now + 40;
+      state2.nextBreach = now2 + 40;
       state2.reason = state2.impact ? "breach impact; resuming target" : "attack missed; resuming target";
       setTentacleActions(state2.storm, { [state2.channel]: "grab" });
       transition2(state2, "recovery");
@@ -24161,11 +24172,11 @@ var update2 = (state2) => {
       return;
     }
     const rotation = state2.storm.getRotation();
-    if (!state2.impact && now - state2.solveTick >= 8 && (tentacleDistance(breach.origin, state2.storm.location) > 0.15 * state2.scale || Math.hypot(rotation.x - breach.rotation.x, rotation.y - breach.rotation.y) > 2)) {
+    if (!state2.impact && now2 - state2.solveTick >= 8 && (tentacleDistance(breach.origin, state2.storm.location) > 0.15 * state2.scale || Math.hypot(rotation.x - breach.rotation.x, rotation.y - breach.rotation.y) > 2)) {
       noteSolve(state2);
       const solution = solveStormA1(breach.surface, state2.command, (p) => fk2(state2, quantize(state2, p), breach.age, state2.stretch), 0, false, 0.68, true, void 0, void 0, true, (c) => bodyPenalty(state2, c));
       write(state2, solution.pose);
-      state2.solveTick = now;
+      state2.solveTick = now2;
       breach.pose = { ...state2.command };
       breach.origin = { ...state2.storm.location };
       breach.rotation = { ...rotation };
@@ -24173,7 +24184,7 @@ var update2 = (state2) => {
     return;
   }
   if (!target) return;
-  if (!(target instanceof Player17) || tentacleDistance(chain.root, point) > effectiveReach(state2) * 1.2 || state2.failedSince !== void 0 && now - state2.failedSince >= 60) {
+  if (!(target instanceof Player17) || tentacleDistance(chain.root, point) > effectiveReach(state2) * 1.2 || state2.failedSince !== void 0 && now2 - state2.failedSince >= 60) {
     if (selectOffense(state2, target, chain)) return;
   } else state2.selectionReason = "reserved player pursuit before fallback";
   const rootDistance = tentacleDistance(chain.root, point);
@@ -24189,9 +24200,9 @@ var update2 = (state2) => {
     chain = state2.chain = fk2(state2);
   }
   const moving = surfaceContact(chain.points, target), curl = 0;
-  if (!state2.lastSolve || tentacleDistance(state2.lastSolve, point) > 0.2 * state2.scale || now >= (state2.nextReachRetry ?? 0) && (Math.abs((state2.solveInfluence ?? -1) - stormBlendWeight(state2.blendProgress)) > 0.1 || state2.terrain.blocked || state2.solveOrigin && tentacleDistance(state2.solveOrigin, state2.storm.location) > 0.2 * state2.scale || state2.solveRotation && Math.hypot(state2.solveRotation.x - state2.fkCache.rotation.x, state2.solveRotation.y - state2.fkCache.rotation.y) > 2 || tentacleDistance(chain.grip, point) > attachmentRadius + 0.5 * state2.scale && tentacleDistance(chain.grip, fk2(state2, state2.command).grip) < 0.3 * state2.scale)) {
+  if (!state2.lastSolve || tentacleDistance(state2.lastSolve, point) > 0.2 * state2.scale || now2 >= (state2.nextReachRetry ?? 0) && (Math.abs((state2.solveInfluence ?? -1) - stormBlendWeight(state2.blendProgress)) > 0.1 || state2.terrain.blocked || state2.solveOrigin && tentacleDistance(state2.solveOrigin, state2.storm.location) > 0.2 * state2.scale || state2.solveRotation && Math.hypot(state2.solveRotation.x - state2.fkCache.rotation.x, state2.solveRotation.y - state2.fkCache.rotation.y) > 2 || tentacleDistance(chain.grip, point) > attachmentRadius + 0.5 * state2.scale && tentacleDistance(chain.grip, fk2(state2, state2.command).grip) < 0.3 * state2.scale)) {
     noteSolve(state2);
-    const seed = tentacleDistance(chain.root, point) < 12 * state2.scale ? { ...state2.command, extension: 0 } : state2.command, steps = state2.lastSolve ? [[7.5, 3, 1.5][(now - state2.activeAt) % 3]] : void 0;
+    const seed = tentacleDistance(chain.root, point) < 12 * state2.scale ? { ...state2.command, extension: 0 } : state2.command, steps = state2.lastSolve ? [[7.5, 3, 1.5][(now2 - state2.activeAt) % 3]] : void 0;
     let solution = solveStormA1(point, seed, (p) => fk2(state2, quantize(state2, p, 1), void 0, 1), curl, true, 0, false, void 0, steps, false, (c) => bodyPenalty(state2, c)), stretch = 1;
     if (solution.error > attachmentRadius + 0.5 * state2.scale) {
       const extended = solveStormA1(point, seed, (p) => fk2(state2, quantize(state2, p, 1.2), void 0, 1.2), curl, true, 0, false, void 0, steps, false, (c) => bodyPenalty(state2, c));
@@ -24203,7 +24214,7 @@ var update2 = (state2) => {
     }
     if (!Number.isFinite(solution.error) || !Object.values(solution.pose).every(Number.isFinite)) {
       state2.failedReaches = (state2.failedReaches ?? 0) + 1;
-      state2.nextReachRetry = now + 10;
+      state2.nextReachRetry = now2 + 10;
       state2.lastSolve = { ...point };
       state2.solvePose = { ...state2.command };
       state2.lastSolverResult = { error: Infinity, evaluations: solution.evaluations, stretch: state2.stretch };
@@ -24214,7 +24225,7 @@ var update2 = (state2) => {
     state2.solveInfluence = stormBlendWeight(state2.blendProgress);
     state2.solveOrigin = { ...state2.storm.location };
     state2.solveRotation = { ...state2.fkCache.rotation };
-    state2.nextReachRetry = now + (state2.failedSince !== void 0 && now - state2.failedSince >= 60 ? 10 : 1);
+    state2.nextReachRetry = now2 + (state2.failedSince !== void 0 && now2 - state2.failedSince >= 60 ? 10 : 1);
     if (solution.error > attachmentRadius) {
       STORM_A1_METRICS.failedSolves++;
       state2.failedReaches = (state2.failedReaches ?? 0) + 1;
@@ -24223,7 +24234,7 @@ var update2 = (state2) => {
     state2.solvePose = solution.pose;
     state2.lastSolve = { ...point };
     state2.solveCurl = curl;
-    state2.solveTick = now;
+    state2.solveTick = now2;
     record4(state2, solution.error <= attachmentRadius ? "solve_ok" : "solver_unreachable", solution.error.toFixed(2));
   } else {
     state2.stats.plans++;
@@ -24240,16 +24251,16 @@ var update2 = (state2) => {
   if (captureContact(state2, target, chain)) return;
   if (gripDistance < (state2.bestGripDistance ?? Infinity) - 0.25 * state2.scale) {
     state2.bestGripDistance = gripDistance;
-    state2.progressAt = now;
+    state2.progressAt = now2;
   }
   const failed = !accepted || state2.lastSolverResult.error > attachmentRadius + 0.5 * state2.scale && gripDistance > attachmentRadius;
-  const stalled = gripDistance > attachmentRadius + 0.5 * state2.scale && now - (state2.progressAt ?? state2.activeAt) >= STORM_A1.failedReachTicks;
-  if (failed) state2.failedSince ?? (state2.failedSince = now);
+  const stalled = gripDistance > attachmentRadius + 0.5 * state2.scale && now2 - (state2.progressAt ?? state2.activeAt) >= STORM_A1.failedReachTicks;
+  if (failed) state2.failedSince ?? (state2.failedSince = now2);
   else state2.failedSince = void 0;
   if (target instanceof Player17) {
-    if (failed && now - state2.activeAt >= 60 && state2.mode !== "tracking") transition2(state2, "tracking");
+    if (failed && now2 - state2.activeAt >= 60 && state2.mode !== "tracking") transition2(state2, "tracking");
     else if (!failed && state2.mode === "tracking") transition2(state2, "reaching");
-  } else if (stalled || now - state2.activeAt > STORM_A1.pursuitTicks || state2.failedSince !== void 0 && now - state2.failedSince >= STORM_A1.failedReachTicks) {
+  } else if (stalled || now2 - state2.activeAt > STORM_A1.pursuitTicks || state2.failedSince !== void 0 && now2 - state2.failedSince >= STORM_A1.failedReachTicks) {
     fail2(state2, "solver_unreachable", "bounded failed reach window");
     coolDown(state2);
     release2(state2, "solver_unreachable");
@@ -24811,6 +24822,4843 @@ var configCommands_default = commandGroup({
   }
 });
 
+// src/decadence/runtime.ts
+import { BlockPermutation as BlockPermutation8, EntityDamageCause as EntityDamageCause6, MolangVariableMap, Player as Player18, world as world45 } from "@minecraft/server";
+
+// src/decadence/config.ts
+var DECADENCE_STARTER = "decayed:admin_the_decadence_starter";
+var DECADENCE_CONFIG = {
+  explorationInterval: 4,
+  maxColonies: 8,
+  maxActiveFronts: 16,
+  maxFronts: 32,
+  maxNodes: 128,
+  maxMemoryCells: 128,
+  maxSignals: 24,
+  maxJobs: 96,
+  branchProbability: 0.2,
+  maxBranchesPerNode: 3,
+  explorationsPerTick: 2,
+  blockProbesPerTick: 96,
+  conversionsPerTick: 2,
+  wideningPerTick: 1,
+  resourcesPerTick: 2,
+  maintenancePerTick: 2,
+  visualsPerUpdate: 8,
+  resourceRadius: 32,
+  deathAttraction: 8,
+  xpToEnergy: 4,
+  fallbackMobXp: 3,
+  maxMobXp: 50,
+  maxEnergy: 8192,
+  initialEnergy: 1200,
+  growthCost: 1,
+  reinforcementRate: 2,
+  routeDecay: 0.1,
+  maxStrength: 8,
+  maxWideningRadius: 3,
+  nodeSpacing: 4,
+  memoryCellSize: 8,
+  memoryDuration: 12e3,
+  signalDuration: 1200,
+  maxUnrewardedSteps: 480,
+  maxFailures: 6,
+  mergeDistance: 2,
+  visualDistance: 64,
+  visualInterval: 20,
+  farInterval: 20,
+  chunkRetryInterval: 100,
+  maintenanceInterval: 100,
+  persistenceInterval: 200,
+  maxSaveChars: 5e5,
+  savePartChars: 24e3,
+  maxSaveParts: 24,
+  huntInterval: 40,
+  huntRadius: 8,
+  attackRadius: 2,
+  attackDamage: 2,
+  huntMinStrength: 3,
+  maxPreyChecks: 8,
+  headingBias: 1.25,
+  variation: 1.5,
+  exploredPenalty: 0.7,
+  deadEndPenalty: 5,
+  depletedPenalty: 3,
+  crowdingPenalty: 3,
+  verticalPenalty: 0.08,
+  strengthBias: 0.03,
+  reinforcedSpeedDivisor: 4,
+  resourceBranchMultiplier: 1.5,
+  junctionReward: 0.5,
+  monsterXp: 5,
+  animalXp: 2,
+  healthPerXp: 10,
+  bootstrapRadius: 3,
+  bootstrapProbesPerTick: 8,
+  bootstrapRetryInterval: 100,
+  vegetationChance: 0.12,
+  vegetationJobs: 32,
+  vegetationPerTick: 1
+};
+
+// src/decadence/palette.ts
+var DECADENCE_PALETTE = {
+  "minecraft:acacia_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:acacia_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:acacia_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:acacia_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:acacia_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:acacia_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:acacia_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:acacia_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:acacia_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:acacia_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:acacia_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:acacia_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:bamboo_block": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:bamboo_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:bamboo_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:bamboo_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:bamboo_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:bamboo_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:bamboo_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:bamboo_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:bamboo_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:bamboo_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:birch_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:birch_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:birch_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:birch_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:bone_block": {
+    "id": "decayed:withered_bone_block",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_bone.json",
+    "category": "nature",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:brown_mushroom": {
+    "id": "decayed:decayed_mushroom",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_mushroom.json",
+    "category": "nature",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:carved_pumpkin": {
+    "id": "decayed:withered_carved_pumpkin",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_carved_pumpkin.json",
+    "category": "nature",
+    "states": {
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:cherry_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cherry_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cherry_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cherry_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cherry_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:cherry_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:cherry_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:cherry_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cherry_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cherry_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cherry_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cherry_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:chiseled_sandstone": {
+    "id": "decayed:withered_chiseled_sandstone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_chiseled_sandstone.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:clay": {
+    "id": "decayed:withered_clay",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_clay.block.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:cobblestone": {
+    "id": "decayed:decayed_cobblestone",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_cobblestone.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:cobblestone_double_slab": {
+    "id": "decayed:decayed_cobblestone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_cobblestone_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cobblestone_slab": {
+    "id": "decayed:decayed_cobblestone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_cobblestone_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cobblestone_wall": {
+    "id": "decayed:decayed_cobblestone_wall",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_cobblestone_wall.json",
+    "category": "construction",
+    "states": {
+      "connection:wall_center_above": [
+        false,
+        true
+      ],
+      "connection:wall_north_above": [
+        false,
+        true
+      ],
+      "connection:wall_south_above": [
+        false,
+        true
+      ],
+      "connection:wall_east_above": [
+        false,
+        true
+      ],
+      "connection:wall_west_above": [
+        false,
+        true
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:crimson_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:crimson_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:crimson_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:crimson_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:crimson_hyphae": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:crimson_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:crimson_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:crimson_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:crimson_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:crimson_stem": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:crimson_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cut_sandstone": {
+    "id": "decayed:withered_cut_sandstone",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_cut_sandstone.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:cut_sandstone_double_slab": {
+    "id": "decayed:withered_cut_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_cut_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "decayed:is_double": [
+        false,
+        true
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:cut_sandstone_slab": {
+    "id": "decayed:withered_cut_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_cut_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "decayed:is_double": [
+        false,
+        true
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:dark_oak_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:dark_oak_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:dark_oak_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:dark_oak_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:dirt": {
+    "id": "decayed:decayed_dirt",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_dirt.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:glass": {
+    "id": "decayed:withered_glass",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_glass.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:glass_pane": {
+    "id": "decayed:withered_glass_pane",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_glass_pane.json",
+    "category": "construction",
+    "states": {
+      "decayed:connection_north": [
+        false,
+        true
+      ],
+      "decayed:connection_south": [
+        false,
+        true
+      ],
+      "decayed:connection_east": [
+        false,
+        true
+      ],
+      "decayed:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:grass_block": {
+    "id": "decayed:decayed_grass",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_grass.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:gravel": {
+    "id": "decayed:withered_gravel",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_gravel.block.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:jungle_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:jungle_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:jungle_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:jungle_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:jungle_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:jungle_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:jungle_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:jungle_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:jungle_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:jungle_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:jungle_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:jungle_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:mangrove_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:mangrove_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:mangrove_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:mangrove_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:mangrove_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:mangrove_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:mangrove_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:mangrove_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:mangrove_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:mangrove_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:mangrove_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:mangrove_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:moss_block": {
+    "id": "decayed:withered_moss_block",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_moss_block.block.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:moss_carpet": {
+    "id": "decayed:withered_moss_carpet",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_moss_carpet.block.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:mud": {
+    "id": "decayed:withered_mud",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/withered_mud.block.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:normal_stone_double_slab": {
+    "id": "decayed:decayed_stone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:normal_stone_slab": {
+    "id": "decayed:decayed_stone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:normal_stone_stairs": {
+    "id": "decayed:decayed_stone_stair",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone_stair.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:oak_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:oak_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:oak_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:oak_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:oak_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:oak_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:oak_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:oak_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:pale_oak_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:pale_oak_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:pale_oak_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:pale_oak_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:pale_oak_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:pale_oak_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:pale_oak_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:pale_oak_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:pale_oak_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:pale_oak_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:pale_oak_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:pale_oak_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:pumpkin": {
+    "id": "decayed:withered_pumpkin",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pumpkin.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:red_mushroom": {
+    "id": "decayed:decayed_mushroom",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_mushroom.json",
+    "category": "nature",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:sand": {
+    "id": "decayed:decayed_sand",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_sand.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:sandstone": {
+    "id": "decayed:decayed_sandstone",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_sandstone.block.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:sandstone_double_slab": {
+    "id": "decayed:decayed_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:sandstone_slab": {
+    "id": "decayed:decayed_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:sandstone_stairs": {
+    "id": "decayed:decayed_sandstone_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_sandstone_stairs.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:sandstone_wall": {
+    "id": "decayed:decayed_sandstone_wall",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_sandstone_wall.json",
+    "category": "construction",
+    "states": {
+      "connection:wall_center_above": [
+        false,
+        true
+      ],
+      "connection:wall_north_above": [
+        false,
+        true
+      ],
+      "connection:wall_south_above": [
+        false,
+        true
+      ],
+      "connection:wall_east_above": [
+        false,
+        true
+      ],
+      "connection:wall_west_above": [
+        false,
+        true
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:smooth_sandstone": {
+    "id": "decayed:decayed_smooth_sandstone",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_smooth_sandstone.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:smooth_sandstone_double_slab": {
+    "id": "decayed:decayed_smooth_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_smooth_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:smooth_sandstone_slab": {
+    "id": "decayed:decayed_smooth_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_smooth_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:smooth_sandstone_stairs": {
+    "id": "decayed:decayed_smooth_sandstone_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_smooth_sandstone_stairs.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_leaves": {
+    "id": "decayed:decayed_leaves",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_leaves.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:spruce_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:spruce_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:spruce_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:spruce_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stone": {
+    "id": "decayed:decayed_stone",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone.json",
+    "category": "nature",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:stone_button": {
+    "id": "decayed:withered_stone_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:stone_pressure_plate": {
+    "id": "decayed:withered_stone_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_stone_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:stone_stairs": {
+    "id": "decayed:decayed_cobblestone_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_cobblestone_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:stripped_acacia_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_acacia_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_bamboo_block": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_birch_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_birch_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_cherry_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_cherry_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_crimson_hyphae": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_crimson_stem": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_dark_oak_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_dark_oak_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_jungle_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_jungle_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_mangrove_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_mangrove_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_oak_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_oak_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_pale_oak_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_pale_oak_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_spruce_log": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_spruce_wood": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_warped_hyphae": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:stripped_warped_stem": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:torch": {
+    "id": "decayed:withered_torch",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_torch.json",
+    "category": "none",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:warped_button": {
+    "id": "decayed:withered_button",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_button.json",
+    "category": "items",
+    "states": {
+      "decayed:placed_down": [
+        false,
+        true
+      ],
+      "decayed:button_pressed_bit": [
+        false,
+        true
+      ],
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:warped_double_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:warped_fence": {
+    "id": "decayed:decayed_plank_fence",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_fence.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:warped_fence_gate": {
+    "id": "decayed:withered_fence_gate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_fence_gate.json",
+    "category": "construction",
+    "states": {
+      "decayed:in_wall_bit": [
+        false,
+        true
+      ],
+      "decayed:gate_open_bit": [
+        0,
+        1,
+        2
+      ],
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:warped_hyphae": {
+    "id": "decayed:decayed_wood",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:warped_planks": {
+    "id": "decayed:decayed_planks",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_planks.json",
+    "category": "construction",
+    "states": {},
+    "waterloggable": false
+  },
+  "minecraft:warped_pressure_plate": {
+    "id": "decayed:withered_pressure_plate",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_pressure_plate.json",
+    "category": "items",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:warped_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:warped_stairs": {
+    "id": "decayed:decayed_wood_stairs",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_wood_stairs.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:corner": [
+        "none",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ],
+      "minecraft:connection_north": [
+        false,
+        true
+      ],
+      "minecraft:connection_south": [
+        false,
+        true
+      ],
+      "minecraft:connection_east": [
+        false,
+        true
+      ],
+      "minecraft:connection_west": [
+        false,
+        true
+      ]
+    },
+    "waterloggable": true
+  },
+  "minecraft:warped_stem": {
+    "id": "decayed:decayed_log",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_log.block.json",
+    "category": "nature",
+    "states": {
+      "minecraft:facing_direction": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false
+  },
+  "minecraft:warped_trapdoor": {
+    "id": "decayed:withered_trapdoor",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_trapdoor.json",
+    "category": "construction",
+    "states": {
+      "decayed:powered_bit": [
+        false,
+        true
+      ],
+      "decayed:open_bit": [
+        false,
+        true
+      ],
+      "minecraft:cardinal_direction": [
+        "north",
+        "south",
+        "east",
+        "west"
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  }
+};
+var DECADENCE_SLABS = {
+  "stone_slab": {
+    "id": "decayed:decayed_stone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_stone_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "cobblestone_slab": {
+    "id": "decayed:decayed_cobblestone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_cobblestone_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "sandstone_slab": {
+    "id": "decayed:decayed_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "smooth_sandstone_slab": {
+    "id": "decayed:decayed_smooth_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_smooth_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "cut_sandstone_slab": {
+    "id": "decayed:withered_cut_sandstone_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_content/withered_cut_sandstone_slab.json",
+    "category": "construction",
+    "states": {
+      "decayed:is_double": [
+        false,
+        true
+      ],
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  },
+  "oak_slab": {
+    "id": "decayed:decayed_plank_slab",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_plank_slab.block.json",
+    "category": "construction",
+    "states": {
+      "minecraft:vertical_half": [
+        "bottom",
+        "top"
+      ]
+    },
+    "waterloggable": true
+  }
+};
+var DECADENCE_CORRUPTED_IDS = /* @__PURE__ */ new Set(["decayed:decayed_cobblestone", "decayed:decayed_cobblestone_slab", "decayed:decayed_cobblestone_stairs", "decayed:decayed_cobblestone_wall", "decayed:decayed_dirt", "decayed:decayed_dust", "decayed:decayed_grass", "decayed:decayed_leaves", "decayed:decayed_log", "decayed:decayed_mushroom", "decayed:decayed_planks", "decayed:decayed_plank_fence", "decayed:decayed_plank_slab", "decayed:decayed_sand", "decayed:decayed_sandstone", "decayed:decayed_sandstone_slab", "decayed:decayed_sandstone_stairs", "decayed:decayed_sandstone_wall", "decayed:decayed_smooth_sandstone", "decayed:decayed_smooth_sandstone_slab", "decayed:decayed_smooth_sandstone_stairs", "decayed:decayed_stone", "decayed:decayed_stone_slab", "decayed:decayed_stone_stair", "decayed:decayed_wood", "decayed:decayed_wood_stairs", "decayed:withered_bone_block", "decayed:withered_bush_bottom", "decayed:withered_bush_middle", "decayed:withered_bush_top", "decayed:withered_clay", "decayed:withered_compressed_cobblestone", "decayed:withered_compressed_sand", "decayed:withered_compressed_wood", "decayed:withered_grass", "decayed:withered_gravel", "decayed:withered_moss_block", "decayed:withered_moss_carpet", "decayed:withered_mud", "decayed:withered_mushroom_block", "decayed:withered_mushroom_model", "decayed:withered_stalagmite", "decayed:withered_tiles", "decayed:withered_tile_slab", "decayed:withered_tile_stairs", "decayed:withered_tile_wall", "decayed:withered_vine", "decayed:withered_bone_pile", "decayed:withered_button", "decayed:withered_carved_pumpkin", "decayed:withered_chiseled_sandstone", "decayed:withered_cobblestone", "decayed:withered_cobblestone_slab", "decayed:withered_cobblestone_stairs", "decayed:withered_cobblestone_wall", "decayed:withered_cut_sandstone", "decayed:withered_cut_sandstone_slab", "decayed:withered_dirt", "decayed:withered_door", "decayed:withered_dust", "decayed:withered_dust_block", "decayed:withered_fence", "decayed:withered_fence_gate", "decayed:withered_flesh_block", "decayed:withered_flesh_veins", "decayed:withered_glass", "decayed:withered_glass_pane", "decayed:withered_jack_o_lantern", "decayed:withered_leaves", "decayed:withered_log", "decayed:withered_mushroom", "decayed:withered_phlegm_block", "decayed:withered_planks", "decayed:withered_pressure_plate", "decayed:withered_pumpkin", "decayed:withered_sandstone", "decayed:withered_sandstone_slab", "decayed:withered_sandstone_stairs", "decayed:withered_sandstone_wall", "decayed:withered_skeleton_wall", "decayed:withered_skull_ceiling", "decayed:withered_slab", "decayed:withered_smooth_sandstone", "decayed:withered_smooth_sandstone_slab", "decayed:withered_smooth_sandstone_stairs", "decayed:withered_smooth_sandstone_wall", "decayed:withered_stairs", "decayed:withered_stone", "decayed:withered_stone_button", "decayed:withered_stone_pressure_plate", "decayed:withered_stone_slab", "decayed:withered_stone_stairs", "decayed:withered_torch", "decayed:withered_trapdoor", "decayed:withered_wood", "decayed:withered_zombie_lying", "decayed:withered_zombie_sitting", "decayed:withered_zombie_wall", "decayed:withered_window", "decayed:withered_jukebox", "decayed:withered_roots", "decayed:withered_sand_block"]);
+
+// src/decadence/conversion.ts
+var directions = ["east", "west", "south", "north"];
+var planDecadenceConversion = (type, source, waterlogged = false) => {
+  let entry = DECADENCE_PALETTE[type];
+  const legacy = Object.keys(source).find((key4) => /^stone_slab_type/.test(key4));
+  if (legacy && /^minecraft:(double_)?stone_block_slab[234]?$/.test(type)) {
+    const family = String(source[legacy]);
+    entry = DECADENCE_SLABS[family === "stone" ? "stone_slab" : family === "cobblestone" ? "cobblestone_slab" : family === "sandstone" ? "sandstone_slab" : family === "smooth_sandstone" ? "smooth_sandstone_slab" : family === "cut_sandstone" ? "cut_sandstone_slab" : ""];
+  }
+  if (!entry || waterlogged && !entry.waterloggable) return;
+  const states12 = {}, supports = (key4) => key4 in entry.states;
+  const put = (key4, value2) => {
+    const allowed = entry.states[key4];
+    if (!allowed) return false;
+    if (Array.isArray(allowed) && !allowed.includes(value2)) return false;
+    states12[key4] = value2;
+    return true;
+  };
+  for (const [key4, value2] of Object.entries(source)) put(key4, value2);
+  if (source.weirdo_direction !== void 0 && !put("minecraft:cardinal_direction", directions[Number(source.weirdo_direction)])) return;
+  if (source.upside_down_bit !== void 0 && !put("minecraft:vertical_half", source.upside_down_bit ? "top" : "bottom")) return;
+  if (source.top_slot_bit !== void 0 && !put("minecraft:vertical_half", source.top_slot_bit ? "top" : "bottom")) return;
+  if (source.pillar_axis !== void 0) {
+    const face2 = source.pillar_axis === "x" ? "east" : source.pillar_axis === "z" ? "north" : "up";
+    if (!put("minecraft:facing_direction", face2) && !put("minecraft:block_face", face2)) return;
+  }
+  if (type.includes("double_") && type.includes("slab") && !put("decayed:is_double", true)) return;
+  if (source.redstone_signal !== void 0) {
+    const signal = Number(source.redstone_signal);
+    if (signal !== 0 && signal !== 15 || !put("decayed:powered_bit", signal === 15)) return;
+  }
+  for (const side2 of ["north", "south", "east", "west"]) {
+    const value2 = source["minecraft:connection_" + side2];
+    if (value2 !== void 0 && !supports("minecraft:connection_" + side2) && !put("decayed:connection_" + side2, value2)) return;
+  }
+  for (const side2 of ["north", "south", "east", "west"]) {
+    const value2 = source["wall_connection_type_" + side2];
+    if (value2 !== void 0) {
+      if (value2 === "tall") return;
+      if (!put("minecraft:connection_" + side2, value2 !== "none") && !put("decayed:wall_connection_type_" + side2, value2 !== "none")) return;
+    }
+  }
+  if (source.wall_post_bit === false && !supports("decayed:wall_post_bit")) return;
+  for (const key4 of ["open_bit", "powered_bit", "button_pressed_bit", "in_wall_bit"]) {
+    if (source[key4] !== void 0) {
+      const target = key4 === "open_bit" && entry.id.endsWith("fence_gate") ? "decayed:gate_open_bit" : "decayed:" + key4;
+      if (!put(target, target.endsWith("gate_open_bit") ? Number(source[key4]) : !!source[key4])) return;
+    }
+  }
+  if (source.direction !== void 0) {
+    if (!put("minecraft:cardinal_direction", ["south", "west", "north", "east"][Number(source.direction)])) return;
+  }
+  if (source.facing_direction !== void 0) {
+    if (!put("minecraft:block_face", ["down", "up", "north", "south", "west", "east"][Number(source.facing_direction)])) return;
+  }
+  if (source.torch_facing_direction !== void 0) {
+    if (source.torch_facing_direction !== "top" || !put("minecraft:block_face", "up")) return;
+  }
+  if (source["minecraft:corner"] !== void 0 && !supports("minecraft:corner")) return;
+  return { type: entry.id, states: states12, waterlogged };
+};
+
+// src/decadence/network.ts
+var isDecadenceTerrain = (sample2) => ["surface", "top", "side", "ceiling", "interior"].includes(sample2);
+var isDecadenceExposed = (sample2) => ["surface", "top", "side", "ceiling"].includes(sample2);
+var directions2 = [{ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }, { x: 0, y: -1, z: 0 }, ...[-1, 1].flatMap((a) => [-1, 1].flatMap((b2) => [{ x: a, y: b2, z: 0 }, { x: a, y: 0, z: b2 }, { x: 0, y: a, z: b2 }]))];
+var distanceSquared3 = (a, b2) => (a.x - b2.x) ** 2 + (a.y - b2.y) ** 2 + (a.z - b2.z) ** 2;
+var add3 = (a, b2) => ({ x: a.x + b2.x, y: a.y + b2.y, z: a.z + b2.z });
+var cell = (p) => `${Math.floor(p.x / DECADENCE_CONFIG.memoryCellSize)},${Math.floor(p.y / DECADENCE_CONFIG.memoryCellSize)},${Math.floor(p.z / DECADENCE_CONFIG.memoryCellSize)}`;
+var finitePosition = (p) => !!p && typeof p === "object" && ["x", "y", "z"].every((k) => Number.isInteger(p[k]) && Math.abs(Number(p[k])) <= 3e7);
+var natural = (n2) => Number.isSafeInteger(n2) && Number(n2) >= 0;
+var DecadenceNetwork = class {
+  constructor() {
+    this.colonies = /* @__PURE__ */ new Map();
+    this.jobs = [];
+    this.metrics = { converted: 0, mobsConsumed: 0, xpEstimated: 0, xpConsumed: 0, reinforcements: 0, pruned: 0, merged: 0, queueRefusals: 0, resourceRefusals: 0, surfaceConversions: 0, interiorConversions: 0, surfaceBranches: 0, interiorBranches: 0, surfaceWidening: 0, interiorWidening: 0, patches: 0, maxPatchSize: 0 };
+    this.dirty = false;
+    this.patches = /* @__PURE__ */ new Map();
+    this.massDiagnostics = () => {
+      const patches = [...this.patches.values()], width = (p) => {
+        const spans2 = [p.max.x - p.min.x + 1, p.max.y - p.min.y + 1, p.max.z - p.min.z + 1].sort((a, b2) => b2 - a);
+        return spans2[1];
+      };
+      return { surfaceMassDebt: this.jobs.filter((j) => j.kind === "widen" && j.massCenter).length, averagePatchWidth: patches.length ? patches.reduce((n2, p) => n2 + width(p), 0) / patches.length : 0, patchMeasurement: "bounded last 64 patches; width is second largest converted bounding span", trackedPatches: patches.length };
+    };
+    this.nextColony = 1;
+    this.cursor = 0;
+    this.maintenanceCursor = 0;
+    this.index = /* @__PURE__ */ new Map();
+    this.inbox = [];
+    this.random = (colony) => {
+      colony.seed = Math.imul(colony.seed, 1664525) + 1013904223 >>> 0;
+      return colony.seed / 4294967296;
+    };
+    this.rebuildIndex = () => {
+      this.index.clear();
+      for (const colony of this.colonies.values()) for (const node of colony.nodes) {
+        const key4 = colony.dimension + ":" + cell(node.pos), bucket = this.index.get(key4) ?? /* @__PURE__ */ new Set();
+        bucket.add({ colony, node });
+        this.index.set(key4, bucket);
+      }
+    };
+    this.nearest = (dimension, pos, radius2 = DECADENCE_CONFIG.resourceRadius, excludeColony = 0) => {
+      let best, bestDistance = radius2 * radius2;
+      const span = Math.ceil(radius2 / DECADENCE_CONFIG.memoryCellSize), base = pos;
+      for (let x = -span; x <= span; x++) for (let y = -span; y <= span; y++) for (let z = -span; z <= span; z++) for (const entry of this.index.get(dimension + ":" + cell({ x: base.x + x * DECADENCE_CONFIG.memoryCellSize, y: base.y + y * DECADENCE_CONFIG.memoryCellSize, z: base.z + z * DECADENCE_CONFIG.memoryCellSize })) ?? []) {
+        if (entry.colony.id === excludeColony) continue;
+        const d = distanceSquared3(pos, entry.node.pos);
+        if (d <= bestDistance && (d < bestDistance || !best || entry.colony.id < best.colony.id)) {
+          best = entry;
+          bestDistance = d;
+        }
+      }
+      return best;
+    };
+    this.start = (dimension, pos) => {
+      if (!dimension || dimension.length > 128 || !finitePosition(pos)) throw new Error("Invalid Decadence origin.");
+      for (const colony2 of this.colonies.values()) if (colony2.dimension === dimension && distanceSquared3(colony2.origin, pos) === 0) return colony2;
+      if (this.colonies.size >= DECADENCE_CONFIG.maxColonies) throw new Error("Decadence colony limit reached.");
+      const id = this.nextColony++, node = { id: 1, pos: { ...pos }, parent: 0, cost: 0, strength: 1, dormant: false, links: [], widened: 0 };
+      const colony = { id, dimension, origin: { ...pos }, energy: DECADENCE_CONFIG.initialEnergy, paused: false, seed: id * 7919 >>> 0, nextId: 2, nodes: [node], fronts: [], signals: [], memory: [] };
+      this.colonies.set(id, colony);
+      for (const heading of directions2.slice(0, 3)) this.addFront(colony, pos, 1, heading);
+      this.rebuildIndex();
+      this.dirty = true;
+      return colony;
+    };
+    this.addFront = (colony, pos, node, heading) => {
+      if (colony.fronts.filter((f) => f.status !== "dormant").length >= DECADENCE_CONFIG.maxActiveFronts) return;
+      if (colony.fronts.length >= DECADENCE_CONFIG.maxFronts) {
+        const dormant = colony.fronts.findIndex((f) => f.status === "dormant");
+        if (dormant < 0) return;
+        colony.fronts.splice(dormant, 1);
+      }
+      const front = { id: colony.nextId++, pos: { ...pos }, previous: { ...pos }, node, cost: 0, heading: { ...heading }, status: "active", failures: 0, steps: 0, nextTick: 0 };
+      colony.fronts.push(front);
+      this.dirty = true;
+      return front;
+    };
+    this.remove = (id) => {
+      this.colonies.delete(id);
+      for (let i2 = this.jobs.length - 1; i2 >= 0; i2--) if (this.jobs[i2].colony === id) this.jobs.splice(i2, 1);
+      this.rebuildIndex();
+      this.dirty = true;
+    };
+    this.setPaused = (id, paused) => {
+      const colony = this.colonies.get(id);
+      if (!colony) throw new Error("Unknown colony.");
+      colony.paused = paused;
+      this.dirty = true;
+    };
+    this.addEnergy = (id, amount) => {
+      const colony = this.colonies.get(id);
+      if (!colony || !Number.isFinite(amount) || amount < 0 || amount > DECADENCE_CONFIG.maxEnergy) throw new Error("Invalid colony or energy amount.");
+      colony.energy = Math.min(DECADENCE_CONFIG.maxEnergy, colony.energy + amount);
+      this.dirty = true;
+    };
+    this.explore = (id) => {
+      const colony = this.colonies.get(id);
+      if (!colony) throw new Error("Unknown colony.");
+      if (colony.fronts.filter((f) => f.status !== "dormant").length >= DECADENCE_CONFIG.maxActiveFronts) return;
+      for (const front of colony.fronts) if (front.status === "dormant") {
+        front.status = "active";
+        front.steps = 0;
+        front.failures = 0;
+        front.nextTick = 0;
+        break;
+      }
+      this.dirty = true;
+    };
+    this.resource = (dimension, pos, value2, kind, tick2) => {
+      if (!this.colonies.size || !finitePosition(pos) || !Number.isFinite(value2) || value2 <= 0) return false;
+      if (this.inbox.length >= DECADENCE_CONFIG.maxSignals) {
+        this.metrics.resourceRefusals++;
+        return false;
+      }
+      this.inbox.push({ dimension, signal: { pos: { ...pos }, value: Math.min(DECADENCE_CONFIG.maxMobXp, value2), kind, expires: tick2 + DECADENCE_CONFIG.signalDuration } });
+      return true;
+    };
+    this.remember = (colony, pos, tick2, state2, value2 = 0) => {
+      const key4 = cell(pos), previous = colony.memory.find((m) => m.key === key4);
+      if (previous) {
+        previous.seen = tick2;
+        previous.state = state2;
+        previous.value = value2;
+        return;
+      }
+      if (colony.memory.length >= DECADENCE_CONFIG.maxMemoryCells) colony.memory.shift();
+      colony.memory.push({ key: key4, seen: tick2, state: state2, value: value2 });
+    };
+    this.queue = (job) => {
+      if (this.jobs.length >= DECADENCE_CONFIG.maxJobs) {
+        this.metrics.queueRefusals++;
+        return false;
+      }
+      if (this.jobs.some((j) => j.colony === job.colony && distanceSquared3(j.pos, job.pos) === 0)) return false;
+      this.jobs.push(job);
+      this.dirty = true;
+      return true;
+    };
+    this.mass = (colony, pos, node, terrain, radius2 = 1) => {
+      if (terrain === "surface" || terrain === "interior") return;
+      const offsets4 = [];
+      for (let x = -radius2; x <= radius2; x++) for (let y = -radius2; y <= radius2; y++) for (let z = -radius2; z <= radius2; z++) if (Math.abs(x) + Math.abs(y) + Math.abs(z) <= radius2) {
+        if (Math.abs(x) + Math.abs(y) + Math.abs(z) === radius2 && radius2 > 1 && this.random(colony) < 0.18) continue;
+        offsets4.push({ x, y, z });
+      }
+      offsets4.sort((a, b2) => Math.abs(a.x) + Math.abs(a.y) + Math.abs(a.z) - Math.abs(b2.x) - Math.abs(b2.y) - Math.abs(b2.z));
+      for (const offset of offsets4) this.queue({ colony: colony.id, front: 0, node, pos: add3(pos, offset), kind: "widen", terrain, massCenter: { ...pos } });
+      this.metrics.patches++;
+    };
+    this.reinforce = (colony, nodeId, value2) => {
+      let node = colony.nodes.find((n2) => n2.id === nodeId);
+      for (let i2 = 0; i2 < DECADENCE_CONFIG.maxNodes && node; i2++) {
+        node.strength = Math.min(DECADENCE_CONFIG.maxStrength, node.strength + DECADENCE_CONFIG.reinforcementRate * value2 / (1 + node.cost));
+        node.dormant = false;
+        this.metrics.reinforcements++;
+        node = colony.nodes.find((n2) => n2.id === node.parent);
+      }
+    };
+    this.feed = (colony, front, signal) => {
+      if (signal.kind === "prey") return;
+      const routes = colony.fronts.filter((f) => distanceSquared3(f.pos, signal.pos) <= DECADENCE_CONFIG.attackRadius ** 2).sort((a, b2) => (colony.nodes.find((n2) => n2.id === a.node)?.cost ?? 0) + a.cost - (colony.nodes.find((n2) => n2.id === b2.node)?.cost ?? 0) - b2.cost);
+      if (routes[0] && front && routes[0].id !== front.id) {
+        front.status = "dormant";
+        front.planned = void 0;
+        for (let i2 = this.jobs.length - 1; i2 >= 0; i2--) if (this.jobs[i2].colony === colony.id && this.jobs[i2].front === front.id && this.jobs[i2].kind === "grow") this.jobs.splice(i2, 1);
+        this.metrics.pruned++;
+        front = routes[0];
+      }
+      colony.energy = Math.min(DECADENCE_CONFIG.maxEnergy, colony.energy + signal.value * DECADENCE_CONFIG.xpToEnergy);
+      this.reinforce(colony, front?.node ?? colony.nodes[0].id, signal.value);
+      if (front) {
+        front.steps = 0;
+        this.mass(colony, front.pos, front.node, front.terrain ?? "surface", 2);
+      }
+      if (signal.kind === "death") {
+        this.metrics.mobsConsumed++;
+        this.metrics.xpEstimated += signal.value;
+      } else this.metrics.xpConsumed += signal.value;
+      colony.signals.splice(colony.signals.indexOf(signal), 1);
+      this.dirty = true;
+    };
+    this.processResources = (tick2) => {
+      for (let i2 = 0; i2 < DECADENCE_CONFIG.resourcesPerTick && this.inbox.length; i2++) {
+        const event = this.inbox.shift();
+        if (event.signal.expires < tick2) continue;
+        const nearest3 = this.nearest(event.dimension, event.signal.pos);
+        if (!nearest3 || nearest3.colony.paused) continue;
+        const { colony, node } = nearest3;
+        const existing = colony.signals.find((s) => s.kind === event.signal.kind && distanceSquared3(s.pos, event.signal.pos) < 4);
+        if (existing) {
+          if (existing.kind !== "prey") existing.value = Math.min(DECADENCE_CONFIG.maxMobXp, existing.value + event.signal.value);
+          existing.expires = event.signal.expires;
+          existing.pos = event.signal.pos;
+        } else if (colony.signals.length < DECADENCE_CONFIG.maxSignals) colony.signals.push(event.signal);
+        else {
+          this.metrics.resourceRefusals++;
+          continue;
+        }
+        this.remember(colony, event.signal.pos, tick2, "rich", event.signal.value);
+        if (!colony.fronts.some((f) => f.status === "active" || f.status === "queued")) this.addFront(colony, node.pos, node.id, { x: 1, y: 0, z: 0 });
+        const signal = existing ?? event.signal;
+        if (distanceSquared3(signal.pos, node.pos) <= DECADENCE_CONFIG.attackRadius ** 2 && signal.kind !== "prey") this.feed(colony, colony.fronts.find((f) => f.node === node.id), signal);
+        this.dirty = true;
+      }
+    };
+    this.checkpoint = (colony, front) => {
+      const parent = colony.nodes.find((n2) => n2.id === front.node);
+      if (distanceSquared3(parent.pos, front.pos) < DECADENCE_CONFIG.nodeSpacing ** 2) return;
+      if (colony.nodes.length >= DECADENCE_CONFIG.maxNodes) {
+        const victim = colony.nodes.find((n2) => n2.parent !== 0 && !colony.fronts.some((f) => f.node === n2.id));
+        if (!victim) {
+          front.status = "dormant";
+          return;
+        }
+        for (const node2 of colony.nodes) {
+          if (node2.parent === victim.id) node2.parent = victim.parent;
+          node2.links = node2.links.filter((id) => id !== victim.id);
+        }
+        for (let i2 = this.jobs.length - 1; i2 >= 0; i2--) if (this.jobs[i2].colony === colony.id && this.jobs[i2].node === victim.id) this.jobs.splice(i2, 1);
+        colony.nodes.splice(colony.nodes.indexOf(victim), 1);
+      }
+      const node = { id: colony.nextId++, pos: { ...front.pos }, parent: parent.id, cost: parent.cost + front.cost, strength: parent.strength, dormant: false, links: [], widened: 0 };
+      colony.nodes.push(node);
+      front.node = node.id;
+      front.cost = 0;
+      this.rebuildIndex();
+    };
+    this.grow = (colony, front, tick2, env) => {
+      if (front.status === "dormant" || front.status === "queued" || front.nextTick > tick2 || colony.energy < DECADENCE_CONFIG.growthCost) return;
+      const near = env.nearPlayer(colony.dimension, front.pos), strength = colony.nodes.find((n2) => n2.id === front.node)?.strength ?? 0;
+      front.nextTick = tick2 + (near ? Math.max(1, Math.floor(DECADENCE_CONFIG.explorationInterval / (1 + strength / DECADENCE_CONFIG.reinforcedSpeedDivisor))) : DECADENCE_CONFIG.farInterval);
+      let unknown = false, budget2 = false;
+      const candidates2 = [], signal = colony.signals.filter((s) => s.expires >= tick2).sort((a, b2) => b2.value / (1 + distanceSquared3(a.pos, front.pos)) - a.value / (1 + distanceSquared3(b2.pos, front.pos)))[0];
+      front.target = signal?.pos;
+      for (const heading of directions2) {
+        const pos = add3(front.pos, heading);
+        if (distanceSquared3(pos, front.previous) === 0) continue;
+        const sample2 = env.sample(colony.dimension, pos);
+        if (sample2 === "budget") {
+          budget2 = true;
+          break;
+        }
+        if (sample2 === "unloaded") {
+          unknown = true;
+          continue;
+        }
+        if (!isDecadenceTerrain(sample2)) continue;
+        if (heading.x && heading.y || heading.x && heading.z || heading.y && heading.z) {
+          const bridges = [{ x: heading.x, y: 0, z: 0 }, { x: 0, y: heading.y, z: 0 }, { x: 0, y: 0, z: heading.z }].filter((p) => p.x || p.y || p.z);
+          if (!bridges.some((p) => isDecadenceTerrain(env.sample(colony.dimension, add3(front.pos, p))))) continue;
+        }
+        const memory = colony.memory.find((m) => m.key === cell(pos) && tick2 - m.seen < DECADENCE_CONFIG.memoryDuration), node = colony.nodes.find((n2) => n2.id === front.node), alignment = heading.x * front.heading.x + heading.y * front.heading.y + heading.z * front.heading.z;
+        const attraction = signal ? DECADENCE_CONFIG.deathAttraction * signal.value * (Math.sqrt(distanceSquared3(front.pos, signal.pos)) - Math.sqrt(distanceSquared3(pos, signal.pos))) / (1 + Math.sqrt(distanceSquared3(pos, signal.pos))) : 0;
+        const crowded = colony.fronts.some((f) => f.id !== front.id && f.status !== "dormant" && distanceSquared3(f.pos, pos) < 2);
+        const penalty = memory ? memory.state === "dead" ? DECADENCE_CONFIG.deadEndPenalty : memory.state === "depleted" ? DECADENCE_CONFIG.depletedPenalty : DECADENCE_CONFIG.exploredPenalty : 0;
+        candidates2.push({ pos, heading, terrain: sample2, score: (sample2 === "top" ? 6 : sample2 === "side" ? 5.8 : sample2 === "ceiling" ? 5.5 : sample2 === "interior" ? front.id % 6 === 4 ? 7 : -2 : 0) + attraction + alignment * DECADENCE_CONFIG.headingBias * (sample2 !== "surface" && isDecadenceExposed(sample2) ? 1.8 : 1) + this.random(colony) * DECADENCE_CONFIG.variation - penalty - (crowded ? DECADENCE_CONFIG.crowdingPenalty : 0) - Math.abs(heading.y) * DECADENCE_CONFIG.verticalPenalty + node.strength * DECADENCE_CONFIG.strengthBias });
+      }
+      candidates2.sort((a, b2) => b2.score - a.score);
+      if (!candidates2.length) {
+        if (unknown || budget2) {
+          front.status = unknown ? "unloaded" : "active";
+          front.nextTick = tick2 + (unknown ? DECADENCE_CONFIG.chunkRetryInterval : DECADENCE_CONFIG.explorationInterval);
+        } else if (++front.failures >= DECADENCE_CONFIG.maxFailures) {
+          front.status = "dormant";
+          this.metrics.pruned++;
+          this.remember(colony, front.pos, tick2, "dead");
+        }
+        this.dirty = true;
+        return;
+      }
+      front.status = "active";
+      const chosen = candidates2[0];
+      front.planned = chosen.pos;
+      if (this.queue({ colony: colony.id, front: front.id, node: front.node, pos: chosen.pos, kind: "grow", terrain: chosen.terrain })) {
+        front.status = "queued";
+        if (candidates2.length > 1 && colony.fronts.filter((f) => f.node === front.node && f.status !== "dormant").length < DECADENCE_CONFIG.maxBranchesPerNode && this.random(colony) < DECADENCE_CONFIG.branchProbability * (chosen.terrain === "interior" ? 0.1 : 1) * (signal ? DECADENCE_CONFIG.resourceBranchMultiplier : 1)) {
+          const sibling = candidates2.find((candidate, i2) => i2 > 0 && isDecadenceExposed(candidate.terrain)) ?? candidates2[1], branch = this.addFront(colony, front.pos, front.node, sibling.heading);
+          if (branch && this.queue({ colony: colony.id, front: branch.id, node: branch.node, pos: sibling.pos, kind: "grow", terrain: sibling.terrain })) {
+            branch.status = "queued";
+            branch.planned = sibling.pos;
+            if (isDecadenceExposed(sibling.terrain)) this.metrics.surfaceBranches++;
+            else this.metrics.interiorBranches++;
+          }
+        }
+      }
+      this.dirty = true;
+    };
+    this.convert = (tick2, env) => {
+      const debt = this.jobs.filter((j) => j.massCenter).length;
+      let growth = debt >= 8 ? 1 : DECADENCE_CONFIG.conversionsPerTick, widen = debt >= 8 ? 2 : DECADENCE_CONFIG.wideningPerTick;
+      const count = this.jobs.length;
+      for (let i2 = 0; i2 < count && this.jobs.length && (growth > 0 || widen > 0); i2++) {
+        const job = this.jobs.shift(), colony = this.colonies.get(job.colony), front = colony?.fronts.find((f) => f.id === job.front);
+        if (!colony || job.kind === "grow" && !front) continue;
+        if (colony.paused || job.kind === "grow" && (!growth || colony.energy < DECADENCE_CONFIG.growthCost) || job.kind === "widen" && (!widen || colony.energy < DECADENCE_CONFIG.growthCost)) {
+          this.jobs.push(job);
+          continue;
+        }
+        if (job.kind === "grow") growth--;
+        else widen--;
+        if (job.kind === "widen") {
+          const surface2 = env.sample(colony.dimension, job.pos);
+          if (surface2 === "unloaded" || surface2 === "budget") {
+            this.jobs.push(job);
+            continue;
+          }
+          if (!isDecadenceTerrain(surface2)) continue;
+          if (job.massCenter && !isDecadenceExposed(surface2) && !(surface2 === "interior" && distanceSquared3(job.massCenter, job.pos) === 1)) continue;
+          job.terrain = surface2;
+        }
+        if (job.massCenter && distanceSquared3(job.massCenter, job.pos) > 0 && env.infected) {
+          let connected = false, defer2 = false;
+          for (const d of directions2.slice(0, 6)) {
+            const result2 = env.infected(colony.dimension, add3(job.pos, d));
+            if (result2 === true) {
+              connected = true;
+              break;
+            }
+            if (result2 === "budget" || result2 === "unloaded") defer2 = true;
+          }
+          if (!connected) {
+            if (defer2) this.jobs.push(job);
+            continue;
+          }
+        }
+        const result = env.convert(colony.dimension, job.pos);
+        if (result === "budget") {
+          this.jobs.push(job);
+          continue;
+        }
+        if (result === "unloaded") {
+          if (front && job.kind === "grow") {
+            front.status = "unloaded";
+            front.nextTick = tick2 + DECADENCE_CONFIG.chunkRetryInterval;
+            front.planned = void 0;
+          } else this.jobs.push(job);
+          this.dirty = true;
+          continue;
+        }
+        if (result === "converted") {
+          this.metrics.converted++;
+          colony.energy -= DECADENCE_CONFIG.growthCost;
+          if (isDecadenceExposed(job.terrain ?? "surface")) this.metrics.surfaceConversions++;
+          else this.metrics.interiorConversions++;
+          if (job.kind === "widen") {
+            if (isDecadenceExposed(job.terrain ?? "surface")) this.metrics.surfaceWidening++;
+            else this.metrics.interiorWidening++;
+          }
+          if (job.massCenter) {
+            const key4 = colony.id + ":" + job.massCenter.x + "," + job.massCenter.y + "," + job.massCenter.z;
+            let patch = this.patches.get(key4);
+            if (!patch) {
+              if (this.patches.size >= 64) this.patches.delete(this.patches.keys().next().value);
+              patch = { terrain: job.terrain ?? "surface", center: job.massCenter, cells: /* @__PURE__ */ new Set(), min: { ...job.pos }, max: { ...job.pos } };
+              this.patches.set(key4, patch);
+            }
+            patch.cells.add([job.pos.x, job.pos.y, job.pos.z].join(","));
+            for (const axis of ["x", "y", "z"]) {
+              patch.min[axis] = Math.min(patch.min[axis], job.pos[axis]);
+              patch.max[axis] = Math.max(patch.max[axis], job.pos[axis]);
+            }
+            this.metrics.maxPatchSize = Math.max(this.metrics.maxPatchSize, patch.cells.size);
+          }
+        }
+        if (result === "converted") env.decorate?.(colony.dimension, job.pos, colony.nodes.find((n2) => n2.id === job.node)?.strength ?? 1);
+        if (job.kind === "grow" && front) {
+          if (result === "blocked") {
+            front.status = "active";
+            front.failures++;
+            front.cost += DECADENCE_CONFIG.growthCost;
+            front.planned = void 0;
+            continue;
+          }
+          const old = front.pos;
+          front.previous = old;
+          front.pos = { ...job.pos };
+          front.cost += Math.sqrt(distanceSquared3(old, job.pos)) + Math.abs(job.pos.y - old.y) * DECADENCE_CONFIG.verticalPenalty;
+          front.heading = { x: job.pos.x - old.x, y: job.pos.y - old.y, z: job.pos.z - old.z };
+          front.status = "active";
+          front.planned = void 0;
+          front.failures = 0;
+          front.steps++;
+          front.terrain = job.terrain ?? "surface";
+          if (isDecadenceExposed(front.terrain) && front.terrain !== "surface") {
+            front.surfaceTravel = (front.surfaceTravel ?? 0) + 1;
+            if (front.surfaceTravel >= 6 && this.jobs.length < DECADENCE_CONFIG.maxJobs - 5) {
+              this.mass(colony, front.pos, front.node, front.terrain);
+              front.surfaceTravel = 0;
+            }
+          }
+          this.checkpoint(colony, front);
+          this.remember(colony, front.pos, tick2, "explored");
+          for (const signal of [...colony.signals]) if (signal.kind !== "prey" && distanceSquared3(signal.pos, front.pos) <= DECADENCE_CONFIG.attackRadius ** 2) {
+            this.feed(colony, front, signal);
+            this.remember(colony, signal.pos, tick2, "reinforced");
+          }
+          const junction = colony.nodes.find((n2) => n2.id !== front.node && distanceSquared3(n2.pos, front.pos) < 2);
+          if (junction) {
+            const node = colony.nodes.find((n2) => n2.id === front.node);
+            if (node.links.length < DECADENCE_CONFIG.maxBranchesPerNode && !node.links.includes(junction.id)) node.links.push(junction.id);
+            this.reinforce(colony, junction.id, DECADENCE_CONFIG.junctionReward);
+            this.mass(colony, front.pos, front.node, front.terrain ?? "surface", 2);
+            front.status = "dormant";
+          }
+          const overlap = this.nearest(colony.dimension, front.pos, DECADENCE_CONFIG.mergeDistance, colony.id);
+          if (overlap) this.merge(colony.id, overlap.colony.id);
+          if (front.steps >= DECADENCE_CONFIG.maxUnrewardedSteps) {
+            front.status = "dormant";
+            this.metrics.pruned++;
+            this.remember(colony, front.pos, tick2, "dormant");
+          }
+        }
+        this.dirty = true;
+      }
+    };
+    this.merge = (a, b2) => {
+      if (a === b2) return false;
+      const keep = this.colonies.get(Math.min(a, b2)), retire = this.colonies.get(Math.max(a, b2));
+      if (!keep || !retire || keep.dimension !== retire.dimension || keep.paused !== retire.paused) return false;
+      if (keep.nodes.length + retire.nodes.length > DECADENCE_CONFIG.maxNodes || keep.fronts.length + retire.fronts.length > DECADENCE_CONFIG.maxFronts || keep.fronts.filter((f) => f.status !== "dormant").length + retire.fronts.filter((f) => f.status !== "dormant").length > DECADENCE_CONFIG.maxActiveFronts) return false;
+      const ids2 = /* @__PURE__ */ new Map();
+      for (const node of retire.nodes) ids2.set(node.id, keep.nextId++);
+      const nearest3 = keep.nodes.reduce((a2, n2) => distanceSquared3(n2.pos, retire.origin) < distanceSquared3(a2.pos, retire.origin) ? n2 : a2, keep.nodes[0]);
+      for (const node of retire.nodes) keep.nodes.push({ ...node, id: ids2.get(node.id), parent: node.parent ? ids2.get(node.parent) : nearest3.id, cost: node.cost + nearest3.cost + Math.sqrt(distanceSquared3(nearest3.pos, retire.origin)), links: node.links.map((id) => ids2.get(id)) });
+      const fronts = /* @__PURE__ */ new Map();
+      for (const front of retire.fronts) {
+        const id = keep.nextId++;
+        fronts.set(front.id, id);
+        keep.fronts.push({ ...front, id, node: ids2.get(front.node) });
+      }
+      for (const job of this.jobs) if (job.colony === retire.id) {
+        job.colony = keep.id;
+        job.node = ids2.get(job.node);
+        if (job.kind === "grow") job.front = fronts.get(job.front);
+      }
+      keep.energy = Math.min(DECADENCE_CONFIG.maxEnergy, keep.energy + retire.energy);
+      keep.signals.push(...retire.signals.slice(0, DECADENCE_CONFIG.maxSignals - keep.signals.length));
+      for (const memory of retire.memory) if (!keep.memory.some((m) => m.key === memory.key) && keep.memory.length < DECADENCE_CONFIG.maxMemoryCells) keep.memory.push(memory);
+      this.colonies.delete(retire.id);
+      this.rebuildIndex();
+      this.metrics.merged++;
+      this.dirty = true;
+      return true;
+    };
+    this.maintain = (tick2) => {
+      const colonies = [...this.colonies.values()];
+      if (!colonies.length) return;
+      const processed = /* @__PURE__ */ new Set();
+      for (let i2 = 0; i2 < DECADENCE_CONFIG.maintenancePerTick; i2++) {
+        const colony = colonies[this.maintenanceCursor++ % colonies.length];
+        if (colony.paused) continue;
+        colony.signals = colony.signals.filter((s) => {
+          if (s.expires > tick2) return true;
+          this.remember(colony, s.pos, tick2, "depleted");
+          return false;
+        });
+        colony.memory = colony.memory.filter((m) => tick2 - m.seen < DECADENCE_CONFIG.memoryDuration);
+        const node = colony.nodes[Math.floor(this.maintenanceCursor / colonies.length) % colony.nodes.length], key4 = colony.id + ":" + node.id;
+        if (processed.has(key4)) continue;
+        processed.add(key4);
+        node.strength = Math.max(0, node.strength - DECADENCE_CONFIG.routeDecay);
+        node.dormant = node.strength === 0;
+        const radius2 = Math.min(DECADENCE_CONFIG.maxWideningRadius, Math.floor(node.strength / 2));
+        if (radius2 > node.widened && this.jobs.length + 6 < DECADENCE_CONFIG.maxJobs) {
+          const next = node.widened + 1;
+          for (const direction of directions2.slice(0, 6)) this.queue({ colony: colony.id, front: 0, node: node.id, pos: add3(node.pos, { x: direction.x * next, y: direction.y * next, z: direction.z * next }), kind: "widen" });
+          node.widened = next;
+        }
+        this.dirty = true;
+      }
+    };
+    this.tick = (tick2, env, pressure = 0) => {
+      this.processResources(tick2);
+      if (tick2 % DECADENCE_CONFIG.maintenanceInterval === 0) this.maintain(tick2);
+      if (!env.enabled() || pressure >= 3) return;
+      if (env.anchor) {
+        for (const colony of this.colonies.values()) if (!colony.paused && colony.anchored !== true) {
+          if (colony.nodes.length > 1 || colony.fronts.some((f) => f.steps > 0)) {
+            colony.anchored = true;
+            continue;
+          }
+          if (tick2 < (colony.bootstrapNextTick ?? 0)) continue;
+          const result = env.anchor(colony.dimension, colony.origin, colony.bootstrapCursor ?? 0);
+          colony.bootstrapCursor = result.done ? 0 : result.cursor;
+          colony.bootstrapNextTick = result.done ? tick2 + DECADENCE_CONFIG.bootstrapRetryInterval : tick2 + 1;
+          if (result.pos) {
+            colony.nodes[0].pos = { ...result.pos };
+            for (const front of colony.fronts) {
+              front.pos = { ...result.pos };
+              front.previous = { ...result.pos };
+              front.status = "active";
+              front.failures = 0;
+            }
+            colony.anchored = true;
+            this.rebuildIndex();
+          }
+          this.dirty = true;
+          break;
+        }
+      }
+      for (const colony of this.colonies.values()) if (!colony.paused && !colony.starterMass && (!env.anchor || colony.anchored)) {
+        const pos = colony.nodes[0].pos, terrain = env.sample(colony.dimension, pos);
+        if (terrain === "budget" || terrain === "unloaded") continue;
+        if (isDecadenceTerrain(terrain)) this.mass(colony, pos, colony.nodes[0].id, terrain, 2);
+        colony.starterMass = true;
+        this.dirty = true;
+      }
+      this.convert(tick2, env);
+      const fronts = [...this.colonies.values()].filter((c) => !c.paused && (!env.anchor || c.anchored === true)).flatMap((colony) => colony.fronts.map((front) => ({ colony, front })));
+      let work = 0;
+      for (let i2 = 0; i2 < fronts.length && work < (pressure >= 2 ? 1 : DECADENCE_CONFIG.explorationsPerTick); i2++) {
+        const { colony, front } = fronts[this.cursor++ % fronts.length];
+        if (front.status === "active" || front.status === "unloaded") {
+          if (front.nextTick > tick2) continue;
+          this.grow(colony, front, tick2, env);
+          work++;
+        }
+      }
+    };
+    this.snapshot = () => ({ version: 1, nextColony: this.nextColony, colonies: [...this.colonies.values()], jobs: this.jobs });
+    this.restore = (text) => {
+      if (text.length > DECADENCE_CONFIG.maxSaveChars) throw new Error("Decadence save exceeds size limit.");
+      const data = JSON.parse(text);
+      if (data.version !== 1) throw new Error("Unsupported Decadence save schema. Original state retained.");
+      if (!natural(data.nextColony) || data.nextColony < 1 || !Array.isArray(data.colonies) || data.colonies.length > DECADENCE_CONFIG.maxColonies || !Array.isArray(data.jobs) || data.jobs.length > DECADENCE_CONFIG.maxJobs) throw new Error("Malformed Decadence save.");
+      const ids2 = /* @__PURE__ */ new Set();
+      for (const c of data.colonies) {
+        if (c.starterMass !== void 0 && typeof c.starterMass !== "boolean") throw new Error("Malformed Decadence mass state.");
+        if (c.anchored !== void 0 && typeof c.anchored !== "boolean" || c.bootstrapCursor !== void 0 && (!natural(c.bootstrapCursor) || c.bootstrapCursor > 343) || c.bootstrapNextTick !== void 0 && !natural(c.bootstrapNextTick)) throw new Error("Malformed Decadence bootstrap state.");
+        if (!natural(c.id) || c.id < 1 || ids2.has(c.id) || c.id >= data.nextColony || typeof c.dimension !== "string" || c.dimension.length > 128 || !finitePosition(c.origin) || !Number.isFinite(c.energy) || c.energy < 0 || c.energy > DECADENCE_CONFIG.maxEnergy || typeof c.paused !== "boolean" || !natural(c.seed) || c.seed > 4294967295 || !natural(c.nextId) || !Array.isArray(c.nodes) || !c.nodes.length || c.nodes.length > DECADENCE_CONFIG.maxNodes || !Array.isArray(c.fronts) || c.fronts.length > DECADENCE_CONFIG.maxFronts || !Array.isArray(c.signals) || c.signals.length > DECADENCE_CONFIG.maxSignals || !Array.isArray(c.memory) || c.memory.length > DECADENCE_CONFIG.maxMemoryCells) throw new Error("Malformed Decadence colony.");
+        ids2.add(c.id);
+        const local = /* @__PURE__ */ new Set();
+        for (const n2 of c.nodes) {
+          if (!natural(n2.id) || n2.id < 1 || n2.id >= c.nextId || local.has(n2.id) || !finitePosition(n2.pos) || !natural(n2.parent) || !Number.isFinite(n2.cost) || n2.cost < 0 || !Number.isFinite(n2.strength) || n2.strength < 0 || n2.strength > DECADENCE_CONFIG.maxStrength || typeof n2.dormant !== "boolean" || !natural(n2.widened) || n2.widened > DECADENCE_CONFIG.maxWideningRadius || !Array.isArray(n2.links) || n2.links.length > DECADENCE_CONFIG.maxBranchesPerNode) throw new Error("Malformed Decadence node.");
+          local.add(n2.id);
+        }
+        for (const n2 of c.nodes) {
+          if (n2.parent && !local.has(n2.parent) || n2.links.some((id) => !local.has(id))) throw new Error("Broken Decadence route.");
+          let current2 = n2;
+          const visited = /* @__PURE__ */ new Set();
+          while (current2.parent) {
+            if (visited.has(current2.id)) throw new Error("Cyclic Decadence route.");
+            visited.add(current2.id);
+            current2 = c.nodes.find((node) => node.id === current2.parent);
+          }
+        }
+        const frontIds = /* @__PURE__ */ new Set();
+        for (const f of c.fronts) {
+          if (f.surfaceTravel !== void 0 && (!natural(f.surfaceTravel) || f.surfaceTravel > DECADENCE_CONFIG.maxUnrewardedSteps) || f.terrain !== void 0 && !isDecadenceTerrain(f.terrain)) throw new Error("Malformed Decadence surface front.");
+          if (!natural(f.id) || f.id < 1 || f.id >= c.nextId || local.has(f.id) || frontIds.has(f.id) || !local.has(f.node) || !finitePosition(f.pos) || !finitePosition(f.previous) || !finitePosition(f.heading) || !Number.isFinite(f.cost) || f.cost < 0 || !["active", "queued", "unloaded", "dormant"].includes(f.status) || !natural(f.steps) || !natural(f.failures) || !natural(f.nextTick) || f.target && !finitePosition(f.target) || f.planned && !finitePosition(f.planned)) throw new Error("Malformed Decadence front.");
+          frontIds.add(f.id);
+          f.nextTick = 0;
+        }
+        if (c.fronts.filter((f) => f.status !== "dormant").length > DECADENCE_CONFIG.maxActiveFronts) throw new Error("Too many active Decadence fronts.");
+        for (const s of c.signals) if (!finitePosition(s.pos) || !Number.isFinite(s.value) || s.value <= 0 || s.value > DECADENCE_CONFIG.maxMobXp || !natural(s.expires) || !["death", "prey", "xp"].includes(s.kind)) throw new Error("Malformed Decadence signal.");
+        for (const m of c.memory) if (typeof m.key !== "string" || !/^(-?\d+),(-?\d+),(-?\d+)$/.test(m.key) || !natural(m.seen) || !Number.isFinite(m.value) || !["explored", "rich", "depleted", "dead", "reinforced", "dormant"].includes(m.state)) throw new Error("Malformed Decadence memory.");
+      }
+      for (const job of data.jobs) {
+        if (job.terrain !== void 0 && !isDecadenceTerrain(job.terrain) || job.massCenter !== void 0 && !finitePosition(job.massCenter)) throw new Error("Malformed Decadence patch job.");
+        const colony = data.colonies.find((c) => c.id === job.colony);
+        if (!colony || !finitePosition(job.pos) || !["grow", "widen"].includes(job.kind) || !colony.nodes.some((n2) => n2.id === job.node) || job.kind === "grow" && !colony.fronts.some((f) => f.id === job.front && f.status === "queued")) throw new Error("Malformed Decadence job.");
+      }
+      for (const colony of data.colonies) for (const front of colony.fronts) if (front.status === "queued" && !data.jobs.some((j) => j.colony === colony.id && j.front === front.id && j.kind === "grow")) throw new Error("Missing queued Decadence job.");
+      this.patches.clear();
+      this.colonies.clear();
+      for (const colony of data.colonies) this.colonies.set(colony.id, colony);
+      this.jobs.splice(0, this.jobs.length, ...data.jobs);
+      this.nextColony = data.nextColony;
+      this.inbox.length = 0;
+      this.rebuildIndex();
+      this.dirty = false;
+    };
+  }
+};
+
+// src/decadence/persistence.ts
+var decadenceHash = (text) => {
+  let hash7 = 2166136261;
+  for (let i2 = 0; i2 < text.length; i2++) hash7 = Math.imul(hash7 ^ text.charCodeAt(i2), 16777619);
+  return hash7 >>> 0;
+};
+var HEAD = "decayed:decadence_head";
+var BACKUP = "decayed:decadence_backup";
+var DecadencePersistence = class {
+  constructor(store, network) {
+    this.store = store;
+    this.network = network;
+    this.blocked = false;
+    this.warning = "";
+    this.bank = 0;
+    this.load = () => {
+      const head = this.store.get(HEAD);
+      if (head === void 0) return;
+      const load = (raw) => {
+        if (typeof raw !== "string") throw new Error("Malformed Decadence manifest.");
+        const m = JSON.parse(raw);
+        if (m.version !== 1 || ![0, 1].includes(m.bank) || !Number.isInteger(m.parts) || m.parts < 1 || m.parts > DECADENCE_CONFIG.maxSaveParts || !Number.isInteger(m.length) || m.length < 1 || m.length > DECADENCE_CONFIG.maxSaveChars || !Number.isInteger(m.hash)) throw new Error("Unsupported or malformed Decadence manifest.");
+        let text = "";
+        for (let i2 = 0; i2 < m.parts; i2++) {
+          const part = this.store.get(`decayed:decadence_${m.bank}_${i2}`);
+          if (typeof part !== "string" || part.length > DECADENCE_CONFIG.savePartChars) throw new Error("Missing Decadence save part.");
+          text += part;
+        }
+        if (text.length !== m.length || decadenceHash(text) !== m.hash) throw new Error("Decadence save integrity failure.");
+        this.network.restore(text);
+        this.bank = m.bank;
+      };
+      try {
+        load(head);
+      } catch (error) {
+        this.warning = String(error);
+        if (this.warning.includes("Unsupported")) {
+          this.blocked = true;
+          throw error;
+        }
+        try {
+          load(this.store.get(BACKUP));
+          this.warning += " Recovered previous committed save.";
+        } catch {
+          this.blocked = true;
+          throw new Error(this.warning + " Writes disabled; saved data retained.");
+        }
+      }
+    };
+    this.step = () => {
+      if (this.blocked) return;
+      if (!this.pending) {
+        if (!this.network.dirty) return;
+        const text = JSON.stringify(this.network.snapshot());
+        if (text.length > DECADENCE_CONFIG.maxSaveChars) throw new Error("Decadence save exceeds configured cap.");
+        const parts2 = [];
+        for (let i2 = 0; i2 < text.length; i2 += DECADENCE_CONFIG.savePartChars) parts2.push(text.slice(i2, i2 + DECADENCE_CONFIG.savePartChars));
+        if (parts2.length > DECADENCE_CONFIG.maxSaveParts) throw new Error("Too many Decadence save parts.");
+        const bank = this.bank === 0 ? 1 : 0, previous = this.store.get(HEAD);
+        this.pending = { manifest: { version: 1, bank, parts: parts2.length, hash: decadenceHash(text), length: text.length }, parts: parts2, cursor: 0, previous: typeof previous === "string" ? previous : void 0 };
+        this.network.dirty = false;
+      }
+      const pending4 = this.pending;
+      try {
+        if (pending4.cursor < pending4.parts.length) {
+          this.store.set(`decayed:decadence_${pending4.manifest.bank}_${pending4.cursor}`, pending4.parts[pending4.cursor]);
+          pending4.cursor++;
+          return;
+        }
+        if (pending4.previous) this.store.set(BACKUP, pending4.previous);
+        this.store.set(HEAD, JSON.stringify(pending4.manifest));
+        this.bank = pending4.manifest.bank;
+        this.pending = void 0;
+      } catch (error) {
+        this.network.dirty = true;
+        this.pending = void 0;
+        throw error;
+      }
+    };
+  }
+  get saving() {
+    return !!this.pending;
+  }
+};
+
+// src/decadence/bootstrap.ts
+var offsets3 = [];
+for (let x = -DECADENCE_CONFIG.bootstrapRadius; x <= DECADENCE_CONFIG.bootstrapRadius; x++) for (let y = -DECADENCE_CONFIG.bootstrapRadius; y <= DECADENCE_CONFIG.bootstrapRadius; y++) for (let z = -DECADENCE_CONFIG.bootstrapRadius; z <= DECADENCE_CONFIG.bootstrapRadius; z++) if (x * x + y * y + z * z <= DECADENCE_CONFIG.bootstrapRadius ** 2) offsets3.push({ x, y, z });
+offsets3.sort((a, b2) => a.x * a.x + a.y * a.y + a.z * a.z - b2.x * b2.x - b2.y * b2.y - b2.z * b2.z || a.y - b2.y || a.x - b2.x || a.z - b2.z);
+var findDecadenceAnchor = (origin, cursor8, sample2) => {
+  for (let probes3 = 0; probes3 < DECADENCE_CONFIG.bootstrapProbesPerTick && cursor8 < offsets3.length; probes3++) {
+    const offset = offsets3[cursor8], pos = { x: origin.x + offset.x, y: origin.y + offset.y, z: origin.z + offset.z }, result = sample2(pos);
+    if (result === "budget") return { cursor: cursor8, done: false };
+    cursor8++;
+    if (result === "surface") return { pos, cursor: cursor8, done: true };
+  }
+  return { cursor: cursor8, done: cursor8 >= offsets3.length };
+};
+
+// src/decadence/vegetation.ts
+var DECADENCE_VEGETATION = [
+  {
+    "id": "decayed:decayed_mushroom",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/decayed_mushroom.json",
+    "category": "nature",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false,
+    "faces": [
+      "up"
+    ],
+    "support": "soil"
+  },
+  {
+    "id": "decayed:withering_root_patch",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/withering_root_patch.json",
+    "category": "none",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false,
+    "faces": [
+      "up"
+    ],
+    "support": "cube"
+  },
+  {
+    "id": "decayed:rotted_vine",
+    "file": "Decayed_Reality_BP/blocks/decayed_blocks/rotted_vine.json",
+    "category": "none",
+    "states": {
+      "minecraft:block_face": [
+        "up",
+        "down",
+        "north",
+        "south",
+        "east",
+        "west"
+      ]
+    },
+    "waterloggable": false,
+    "faces": [
+      "down",
+      "north",
+      "south",
+      "east",
+      "west"
+    ],
+    "support": "cube"
+  }
+];
+var DECADENCE_VEGETATION_SUPPORT = /* @__PURE__ */ new Set(["decayed:decayed_cobblestone", "decayed:decayed_dirt", "decayed:decayed_grass", "decayed:decayed_leaves", "decayed:decayed_planks", "decayed:decayed_sand", "decayed:decayed_sandstone", "decayed:decayed_smooth_sandstone", "decayed:decayed_stone", "decayed:withered_clay", "decayed:withered_compressed_cobblestone", "decayed:withered_compressed_sand", "decayed:withered_compressed_wood", "decayed:withered_grass", "decayed:withered_gravel", "decayed:withered_moss_block", "decayed:withered_mud", "decayed:withered_mushroom_block", "decayed:withered_tiles", "decayed:withered_chiseled_sandstone", "decayed:withered_cobblestone", "decayed:withered_cut_sandstone", "decayed:withered_dirt", "decayed:withered_dust_block", "decayed:withered_flesh_block", "decayed:withered_glass", "decayed:withered_planks", "decayed:withered_pumpkin", "decayed:withered_sandstone", "decayed:withered_smooth_sandstone", "decayed:withered_stone", "decayed:withered_wood"]);
+
+// src/decadence/vegetationPlacement.ts
+var decadenceVegetationFor = (support, face2, waterlogged) => {
+  if (waterlogged || !DECADENCE_VEGETATION_SUPPORT.has(support)) return;
+  const soil = /:(decayed|withered)_(dirt|grass|mud|moss_block)$/.test(support);
+  return DECADENCE_VEGETATION.find((entry) => entry.faces.includes(face2) && entry.support === (face2 === "up" && soil ? "soil" : "cube"));
+};
+
+// src/decadence/runtime.ts
+var decadence = new DecadenceNetwork();
+var decadenceDebug = false;
+var setDecadenceDebug = (value2) => {
+  decadenceDebug = value2;
+};
+var loaded8 = false;
+var huntCursor = 0;
+var visualCursor = 0;
+var probes2 = 0;
+var nextSave = 0;
+var terrainWrites = 0;
+var convertedSample = 0;
+var blocksPerSecond = 0;
+var lastSampleTick2 = 0;
+var blockCache = /* @__PURE__ */ new Map();
+var dimensions2 = /* @__PURE__ */ new Map();
+var vegetation = [];
+var pulseVariables;
+var getPulseVariables = () => {
+  if (!pulseVariables) {
+    const variables = new MolangVariableMap();
+    variables.setFloat("variable.decadence_pulse", 1);
+    pulseVariables = variables;
+  }
+  return pulseVariables;
+};
+var getDimension = (id) => {
+  let dimension = dimensions2.get(id);
+  if (!dimension) {
+    dimension = world45.getDimension(id);
+    dimensions2.set(id, dimension);
+  }
+  return dimension;
+};
+var now = () => world45.getAbsoluteTime();
+var persistence = new DecadencePersistence({ get: (key4) => (countRuntimeOperation("dynamicReads"), world45.getDynamicProperty(key4)), set: (key4, value2) => {
+  countRuntimeOperation("dynamicWrites");
+  world45.setDynamicProperty(key4, value2);
+} }, decadence);
+var decadenceReady = () => {
+  if (!loaded8) throw new Error("Decadence is still loading.");
+  if (persistence.blocked) throw new Error("Decadence saved data is invalid; writes are disabled. Saved data retained.");
+};
+var blockAt2 = (dimensionId, pos) => {
+  const key4 = dimensionId + ":" + pos.x + "," + pos.y + "," + pos.z, cached5 = blockCache.get(key4);
+  if (cached5) return cached5;
+  if (probes2 >= DECADENCE_CONFIG.blockProbesPerTick) return "budget";
+  probes2++;
+  try {
+    const dimension = getDimension(dimensionId);
+    if (pos.y < dimension.heightRange.min || pos.y >= dimension.heightRange.max) return "obstacle";
+    if (!dimension.isChunkLoaded(pos)) {
+      blockCache.set(key4, "unloaded");
+      return "unloaded";
+    }
+    countRuntimeOperation("blockQueries");
+    const block = dimension.getBlock(pos);
+    const result = block ?? "unloaded";
+    blockCache.set(key4, result);
+    return result;
+  } catch (error) {
+    reportCaughtError("decadence", "read loaded surface", error);
+    return "unloaded";
+  }
+};
+var axial = [{ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: -1, z: 0 }, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }];
+var nearPlayer2 = (dimension, pos) => cache.players.some((p) => p.isValid && p.dimension.id === dimension && distanceSquared3(p.location, pos) <= DECADENCE_CONFIG.visualDistance ** 2);
+var sample = (dimension, pos, exposed = false) => {
+  const block = blockAt2(dimension, pos);
+  if (typeof block === "string") return block;
+  if (block.isAir || block.isLiquid || block.typeId === DECADENCE_STARTER) return "obstacle";
+  if (!DECADENCE_CORRUPTED_IDS.has(block.typeId) && !planDecadenceConversion(block.typeId, block.permutation.getAllStates(), block.isWaterlogged)) return "obstacle";
+  let unknown = "interior", side2 = false, ceiling = false;
+  for (const offset of [{ x: 0, y: 1, z: 0 }, ...axial.filter((p) => p.y !== 1)]) {
+    const neighbor = blockAt2(dimension, { x: pos.x + offset.x, y: pos.y + offset.y, z: pos.z + offset.z });
+    if (typeof neighbor === "string") {
+      if (neighbor !== "obstacle") unknown = neighbor;
+      continue;
+    }
+    if (!neighbor.isAir) continue;
+    if (exposed) return "surface";
+    if (offset.y === 1) return "top";
+    if (offset.y === -1) ceiling = true;
+    else side2 = true;
+  }
+  if (!exposed && (side2 || ceiling)) return side2 ? "side" : "ceiling";
+  if (exposed && unknown === "interior") return "obstacle";
+  return unknown;
+};
+var environment = { sample, nearPlayer: nearPlayer2, infected: (dimension, pos) => {
+  const block = blockAt2(dimension, pos);
+  return typeof block === "string" ? block === "obstacle" ? false : block : DECADENCE_CORRUPTED_IDS.has(block.typeId);
+}, anchor: (dimension, origin, cursor8) => findDecadenceAnchor(origin, cursor8, (pos) => sample(dimension, pos, true)), decorate: (dimension, pos, strength) => {
+  if (vegetation.length < DECADENCE_CONFIG.vegetationJobs) vegetation.push({ dimension, pos: { ...pos }, strength });
+}, enabled: () => world45.gameRules.mobGriefing, convert: (dimension, pos) => {
+  if (terrainWrites >= (vegetation.length ? 2 : 3)) return "budget";
+  const block = blockAt2(dimension, pos);
+  if (typeof block === "string") return block === "obstacle" ? "blocked" : block;
+  if (block.typeId === DECADENCE_STARTER || block.getComponent("minecraft:inventory")) return "blocked";
+  if (DECADENCE_CORRUPTED_IDS.has(block.typeId)) return "existing";
+  const plan = planDecadenceConversion(block.typeId, block.permutation.getAllStates(), block.isWaterlogged);
+  if (!plan) return "blocked";
+  const original = block.permutation, waterlogged = block.isWaterlogged;
+  try {
+    const target = BlockPermutation8.resolve(plan.type, plan.states);
+    block.setPermutation(target);
+    terrainWrites++;
+    if (waterlogged) block.setWaterlogged(true);
+    return "converted";
+  } catch (error) {
+    try {
+      block.setPermutation(original);
+      if (waterlogged) block.setWaterlogged(true);
+    } catch (rollback) {
+      reportCaughtError("decadence", "restore conversion after failure", rollback, { level: "error" });
+    }
+    reportCaughtError("decadence", "convert block", error);
+    return "blocked";
+  }
+} };
+var decorate2 = () => {
+  if (terrainWrites >= 3) return;
+  for (let i2 = 0; i2 < DECADENCE_CONFIG.vegetationPerTick && vegetation.length; i2++) {
+    const job = vegetation.shift(), hash7 = (Math.imul(job.pos.x, 73856093) ^ Math.imul(job.pos.y, 19349663) ^ Math.imul(job.pos.z, 83492791)) >>> 0;
+    if (hash7 % 1e3 / 1e3 > DECADENCE_CONFIG.vegetationChance * (job.strength >= DECADENCE_CONFIG.huntMinStrength ? 2 : 1)) continue;
+    const support = blockAt2(job.dimension, job.pos);
+    if (typeof support === "string" || !DECADENCE_CORRUPTED_IDS.has(support.typeId) || support.isWaterlogged) continue;
+    for (const [index2, offset] of axial.entries()) {
+      const point = { x: job.pos.x + offset.x, y: job.pos.y + offset.y, z: job.pos.z + offset.z }, target = blockAt2(job.dimension, point);
+      if (typeof target === "string" || !target.isAir) continue;
+      const face2 = ["east", "west", "up", "down", "south", "north"][index2], entry = decadenceVegetationFor(support.typeId, face2, support.isWaterlogged);
+      if (!entry) continue;
+      try {
+        target.setPermutation(BlockPermutation8.resolve(entry.id, { "minecraft:block_face": face2 }));
+        break;
+      } catch (error) {
+        reportCaughtError("decadence", "place supported vegetation", error);
+      }
+    }
+  }
+};
+var validPrey = (entity) => {
+  if (!entity.isValid || entity instanceof Player18 || entity.typeId.startsWith("decayed:") || entity.typeId === "minecraft:ender_dragon" || entity.typeId === "minecraft:wither") return false;
+  return (entity.getComponent("minecraft:health")?.currentValue ?? 0) > 0 && !entity.getComponent("minecraft:type_family")?.hasTypeFamily("inanimate");
+};
+var hunt = (tick2) => {
+  if (!world45.gameRules.mobGriefing || getSchedulerHealth().pressure >= 2) return;
+  const candidates2 = [...decadence.colonies.values()].filter((c) => !c.paused).flatMap((colony2) => colony2.nodes.filter((n2) => !n2.dormant && n2.strength >= DECADENCE_CONFIG.huntMinStrength).map((node2) => ({ colony: colony2, node: node2 })));
+  if (!candidates2.length) return;
+  const { colony, node } = candidates2[huntCursor++ % candidates2.length];
+  if (!nearPlayer2(colony.dimension, node.pos)) return;
+  const dimension = getDimension(colony.dimension);
+  if (!dimension.isChunkLoaded(node.pos)) return;
+  countRuntimeOperation("entityQueries");
+  const prey = dimension.getEntities({ location: node.pos, maxDistance: DECADENCE_CONFIG.huntRadius, closest: DECADENCE_CONFIG.maxPreyChecks });
+  for (const entity of prey) try {
+    if (!validPrey(entity)) continue;
+    const pos = { x: Math.floor(entity.location.x), y: Math.floor(entity.location.y), z: Math.floor(entity.location.z) };
+    decadence.resource(colony.dimension, pos, 1, "prey", tick2);
+    if (distanceSquared3(entity.location, node.pos) <= DECADENCE_CONFIG.attackRadius ** 2) {
+      const block = dimension.getBlock(node.pos), origin = { x: node.pos.x + 0.5, y: node.pos.y + 1, z: node.pos.z + 0.5 }, delta = { x: entity.location.x - origin.x, y: entity.location.y + 0.5 - origin.y, z: entity.location.z - origin.z }, length = Math.sqrt(delta.x ** 2 + delta.y ** 2 + delta.z ** 2);
+      if (!block || !DECADENCE_CORRUPTED_IDS.has(block.typeId)) continue;
+      const obstruction = length > 0 ? (countRuntimeOperation("raycasts"), dimension.getBlockFromRay(origin, { x: delta.x / length, y: delta.y / length, z: delta.z / length }, { maxDistance: length, includeLiquidBlocks: false, includePassableBlocks: false })) : void 0;
+      if (!obstruction) entity.applyDamage(DECADENCE_CONFIG.attackDamage, { cause: EntityDamageCause6.wither });
+    }
+    break;
+  } catch (error) {
+    reportCaughtError("decadence", "process prey", error);
+  }
+};
+world45.afterEvents.entityDie.subscribe(profileCallback("decadence/death", ({ deadEntity }) => {
+  if (!loaded8 || persistence.blocked || !decadence.colonies.size) return;
+  try {
+    if (deadEntity instanceof Player18 || deadEntity.typeId.startsWith("decayed:") || ["minecraft:ender_dragon", "minecraft:wither", "minecraft:item", "minecraft:xp_orb"].includes(deadEntity.typeId)) return;
+    const health5 = deadEntity.getComponent("minecraft:health");
+    if (!health5) return;
+    const family = deadEntity.getComponent("minecraft:type_family");
+    if (family?.hasTypeFamily("inanimate")) return;
+    const reward = family?.hasTypeFamily("monster") ? DECADENCE_CONFIG.monsterXp : family?.hasTypeFamily("animal") ? DECADENCE_CONFIG.animalXp : Math.max(DECADENCE_CONFIG.fallbackMobXp, Math.min(DECADENCE_CONFIG.maxMobXp, Math.ceil(health5.effectiveMax / DECADENCE_CONFIG.healthPerXp)));
+    const pos = deadEntity.location;
+    decadence.resource(deadEntity.dimension.id, { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) }, reward, "death", now());
+  } catch (error) {
+    reportCaughtError("decadence", "capture mob death", error);
+  }
+}));
+world45.afterEvents.playerPlaceBlock.subscribe(profileCallback("decadence/starter", ({ block, player }) => {
+  if (block.typeId !== DECADENCE_STARTER) return;
+  try {
+    decadenceReady();
+    const colony = decadence.start(block.dimension.id, block.location);
+    nextSave = 0;
+    player.sendMessage("The Decadence colony " + colony.id + " registered.");
+  } catch (error) {
+    player.sendMessage(String(error));
+    reportCaughtError("decadence", "register starter", error);
+  }
+}));
+scheduleNextTick("decadence/load", "background", () => {
+  try {
+    persistence.load();
+    loaded8 = true;
+    if (persistence.warning) console.warn(persistence.warning);
+  } catch (error) {
+    loaded8 = true;
+    reportCaughtError("decadence", "load colonies", error, { level: "error" });
+  }
+});
+scheduleInterval("decadence/simulation", "background", () => {
+  if (!loaded8 || persistence.blocked) return;
+  const tick2 = now();
+  probes2 = 0;
+  terrainWrites = 0;
+  blockCache.clear();
+  decadence.tick(tick2, environment, getSchedulerHealth().pressure);
+  if (world45.gameRules.mobGriefing && getSchedulerHealth().pressure < 2) decorate2();
+  if (tick2 - lastSampleTick2 >= 20) {
+    blocksPerSecond = (decadence.metrics.converted - convertedSample) * 20 / (tick2 - lastSampleTick2);
+    convertedSample = decadence.metrics.converted;
+    lastSampleTick2 = tick2;
+  }
+  if (tick2 % DECADENCE_CONFIG.huntInterval === 0) hunt(tick2);
+  setRuntimeGauge("decadence", "queueDepth", decadence.jobs.length);
+  setRuntimeGauge("decadence", "activeEntities", [...decadence.colonies.values()].reduce((n2, c) => n2 + c.fronts.filter((f) => f.status !== "dormant").length, 0));
+}, 1);
+scheduleInterval("decadence/persistence", "background", () => {
+  if (!loaded8 || persistence.blocked) return;
+  const tick2 = now();
+  if (!persistence.saving && tick2 < nextSave) return;
+  try {
+    persistence.step();
+    if (!persistence.saving) nextSave = tick2 + DECADENCE_CONFIG.persistenceInterval;
+  } catch (error) {
+    nextSave = tick2 + DECADENCE_CONFIG.persistenceInterval;
+    reportCaughtError("decadence", "persist colonies", error, { level: "error" });
+  }
+}, 1);
+scheduleInterval("decadence/visual", "visual", () => {
+  if (!loaded8 || !decadence.colonies.size || getSchedulerHealth().pressure >= 2) return;
+  const emitters = [];
+  for (const colony of decadence.colonies.values()) {
+    if (colony.paused) continue;
+    if (decadenceDebug) {
+      emitters.push({ dimension: colony.dimension, pos: colony.origin, particle: "decayed_debug:storm_yellow" });
+      for (const front of colony.fronts) {
+        emitters.push({ dimension: colony.dimension, pos: front.pos, particle: front.status === "dormant" ? "decayed_debug:storm_red" : "decayed_debug:storm_green" });
+        for (const pos of [front.planned, front.target]) if (pos) emitters.push({ dimension: colony.dimension, pos, particle: "decayed_debug:storm_yellow" });
+      }
+    }
+    for (const node of colony.nodes) if (decadenceDebug || !node.dormant && node.strength >= DECADENCE_CONFIG.huntMinStrength) {
+      const parent = colony.nodes.find((n2) => n2.id === node.parent);
+      const phase = now() % 80 / 80, pos = parent && !decadenceDebug ? { x: node.pos.x + (parent.pos.x - node.pos.x) * phase, y: node.pos.y + (parent.pos.y - node.pos.y) * phase, z: node.pos.z + (parent.pos.z - node.pos.z) * phase } : node.pos;
+      emitters.push({ dimension: colony.dimension, pos, particle: decadenceDebug ? node.dormant ? "decayed_debug:storm_red" : "decayed_debug:storm_blue" : "decayed:withered_bee_particle" });
+    }
+    for (const signal of colony.signals) if (decadenceDebug || signal.kind !== "prey") emitters.push({ dimension: colony.dimension, pos: signal.pos, particle: decadenceDebug ? "decayed_debug:storm_yellow" : "decayed:withered_bee_particle" });
+  }
+  for (let i2 = 0; i2 < Math.min(DECADENCE_CONFIG.visualsPerUpdate, emitters.length); i2++) {
+    const emitter = emitters[visualCursor++ % emitters.length];
+    if (!nearPlayer2(emitter.dimension, emitter.pos)) continue;
+    try {
+      const dimension = getDimension(emitter.dimension);
+      if (dimension.isChunkLoaded(emitter.pos)) dimension.spawnParticle(emitter.particle, { x: emitter.pos.x + 0.5, y: emitter.pos.y + 1, z: emitter.pos.z + 0.5 }, emitter.particle === "decayed:withered_bee_particle" ? getPulseVariables() : void 0);
+    } catch (error) {
+      reportCaughtError("decadence", "emit network pulse", error);
+    }
+  }
+}, DECADENCE_CONFIG.visualInterval);
+var decadenceDiagnostics = () => {
+  const colonies = [...decadence.colonies.values()], fronts = colonies.flatMap((c) => c.fronts);
+  const profile2 = getRuntimeProfileReport(), timings = profile2.systems.filter((s) => s.scope.startsWith("decadence/")).map((s) => ({ scope: s.scope, perTick: s.perTick }));
+  return JSON.stringify({ colonies: colonies.length, nodes: colonies.reduce((n2, c) => n2 + c.nodes.length, 0), activeFronts: fronts.filter((f) => f.status === "active" || f.status === "queued").length, dormantFronts: fronts.filter((f) => f.status === "dormant").length, unloadedFronts: fronts.filter((f) => f.status === "unloaded").length, loadedFronts: fronts.filter((f) => f.status !== "unloaded").length, pendingConversions: decadence.jobs.length, blocksPerSecond, signals: colonies.reduce((n2, c) => n2 + c.signals.length, 0), energy: colonies.reduce((n2, c) => n2 + c.energy, 0), ...decadence.metrics, ...decadence.massDiagnostics(), saveBlocked: persistence.blocked, debug: decadenceDebug, clock: profile2.clock, timings, profiling: profile2.enabled });
+};
+
+// src/commands/decadenceCommands.ts
+var decadenceCommands_default = commandGroup({ group: "decadence", description: "Administer the persistent Decadence network", permissionLevel: ADMIN, defaultAction: "info", parameters: [intParam("colony", true), intParam("amount", true), locParam("location", true), boolParam("enabled", true)], commands: Object.fromEntries(["start", "pause", "resume", "remove", "info", "energy", "explore", "debug"].map((action) => [action, { run: (ctx) => {
+  decadenceReady();
+  const origin = resolveCommandOrigin(ctx.origin);
+  if (action === "info" && ctx.args.colony === void 0) return decadenceDiagnostics();
+  if (action === "debug") {
+    const value2 = ctx.args.enabled;
+    if (value2 !== void 0 && ![true, false, "on", "off"].includes(value2)) throw new Error("Use debug on or off.");
+    setDecadenceDebug(value2 === void 0 ? !decadenceDebug : value2 === true || value2 === "on");
+    return "Decadence debug " + (decadenceDebug ? "enabled." : "disabled.");
+  }
+  if (action === "start") {
+    const location = ctx.args.location ?? origin?.location;
+    if (!origin || !location) throw new Error("Start requires a dimension and location.");
+    const colony = decadence.start(origin.dimension.id, { x: Math.floor(location.x), y: Math.floor(location.y), z: Math.floor(location.z) });
+    return "Decadence colony " + colony.id + " started.";
+  }
+  const id = Number(ctx.args.colony);
+  if (!Number.isInteger(id) || !decadence.colonies.has(id)) throw new Error("Choose an existing colony ID from /decayed:decadence info.");
+  if (action === "info") {
+    const c = decadence.colonies.get(id);
+    return JSON.stringify({ id: c.id, dimension: c.dimension, origin: c.origin, energy: c.energy, paused: c.paused, nodes: c.nodes.length, fronts: c.fronts.length, signals: c.signals.length });
+  }
+  if (action === "pause" || action === "resume") decadence.setPaused(id, action === "pause");
+  else if (action === "remove") decadence.remove(id);
+  else if (action === "energy") decadence.addEnergy(id, Number(ctx.args.amount));
+  else if (action === "explore") decadence.explore(id);
+  return "Decadence " + action + " applied to colony " + id + ".";
+} }])) });
+
 // src/commands/registry.ts
 var GROUPS = [
   corruptionCommands_default,
@@ -24820,7 +29668,8 @@ var GROUPS = [
   clusterCommands_default,
   musicCommands_default,
   debugCommands_default,
-  configCommands_default
+  configCommands_default,
+  decadenceCommands_default
 ].flatMap((g) => Array.isArray(g) ? g : [g]).filter(Boolean);
 var GROUP_LOOKUP = /* @__PURE__ */ new Map();
 var ENUM_VALUES = /* @__PURE__ */ new Map();
@@ -25103,7 +29952,7 @@ system69.beforeEvents.startup.subscribe(profileCallback("commands/registry/event
 import { CommandPermissionLevel as CommandPermissionLevel3, CustomCommandParamType as CustomCommandParamType4, CustomCommandStatus as CustomCommandStatus2, system as system72 } from "@minecraft/server";
 
 // src/systems/humanConversations.ts
-import { system as system70, world as world45, Player as Player18 } from "@minecraft/server";
+import { system as system70, world as world46, Player as Player19 } from "@minecraft/server";
 var HUMAN_CONVERSATION_CFG = { maxSessions: 8, discoveryTicks: 20, nearbyHumans: 6, dialogueDistance: 18, partnerDistance: 6 };
 var lines = {
   greeting: ["Good to see you. Stay safe out there.", "Welcome. Have you come from far away?", "Hello! How is your journey going?"],
@@ -25161,7 +30010,7 @@ var say = (speaker, category, respond = false) => {
   if (visible2 && speaker.dimension.isChunkLoaded(point)) speaker.dimension.spawnParticle("decayed:human_speech", point);
 };
 var beginHumanConversation = (first, second, category) => {
-  if (sessions2.size >= HUMAN_CONVERSATION_CFG.maxSessions || !available(first) || !second.isValid || !(second instanceof Player18) && !available(second) || reserved.has(second.id) || first.id === second.id || first.dimension.id !== second.dimension.id || distance3(first.location, second.location) > HUMAN_CONVERSATION_CFG.partnerDistance) return false;
+  if (sessions2.size >= HUMAN_CONVERSATION_CFG.maxSessions || !available(first) || !second.isValid || !(second instanceof Player19) && !available(second) || reserved.has(second.id) || first.id === second.id || first.dimension.id !== second.dimension.id || distance3(first.location, second.location) > HUMAN_CONVERSATION_CFG.partnerDistance) return false;
   const scene = category === "greeting" ? context2(first) : category ?? context2(first), chosen = category === "greeting" && ["casual", "question"].includes(scene) ? "greeting" : scene, duration = chosen === "storm" || chosen === "monster" || chosen === "explosion" ? 60 : 100 + Math.floor(Math.random() * 100), s = { first, second, category: chosen, until: system70.currentTick + duration, cue: system70.currentTick + 40 + Math.floor(Math.random() * 25), turn: 0 };
   sessions2.set(first.id, s);
   reserved.set(first.id, first.id);
@@ -25211,7 +30060,7 @@ var tickHumanConversations = () => {
   for (const [id, event] of danger) if (event.until <= system70.currentTick) danger.delete(id);
   if (system70.currentTick < nextDiscovery || sessions2.size >= HUMAN_CONVERSATION_CFG.maxSessions) return;
   nextDiscovery = system70.currentTick + HUMAN_CONVERSATION_CFG.discoveryTicks;
-  const players3 = world45.getPlayers();
+  const players3 = world46.getPlayers();
   if (!players3.length) return;
   const player = players3[playerCursor3++ % players3.length], nearby = player.dimension.getEntities({ type: "decayed:endertown_human", location: player.location, maxDistance: 32, closest: HUMAN_CONVERSATION_CFG.nearbyHumans });
   for (const e of nearby) {
@@ -25243,7 +30092,7 @@ var tickHumanConversations = () => {
     }
   }
 };
-world45.afterEvents.playerInteractWithEntity.subscribe(({ player, target }) => {
+world46.afterEvents.playerInteractWithEntity.subscribe(({ player, target }) => {
   if (!human(target)) return;
   const idle = idles.get(target.id);
   if (idle) {
@@ -25253,7 +30102,7 @@ world45.afterEvents.playerInteractWithEntity.subscribe(({ player, target }) => {
   cooldowns2.delete(target.id);
   beginHumanConversation(target, player, "greeting");
 });
-world45.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
+world46.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
   if (!human(hurtEntity)) return;
   const id = reserved.get(hurtEntity.id);
   if (id) end2(id);
@@ -25261,10 +30110,10 @@ world45.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
   idles.delete(hurtEntity.id);
   cooldowns2.set(hurtEntity.id, system70.currentTick + 200);
 });
-world45.afterEvents.explosion.subscribe(({ dimension, source }) => {
+world46.afterEvents.explosion.subscribe(({ dimension, source }) => {
   if (source?.isValid) danger.set(dimension.id, { point: { ...source.location }, until: system70.currentTick + 100 });
 });
-for (const signal of [world45.afterEvents.entitySpawn, world45.afterEvents.entityLoad]) signal.subscribe(({ entity }) => {
+for (const signal of [world46.afterEvents.entitySpawn, world46.afterEvents.entityLoad]) signal.subscribe(({ entity }) => {
   if (human(entity)) {
     const id = reserved.get(entity.id);
     if (id) end2(id);
@@ -25473,7 +30322,7 @@ system72.beforeEvents.startup.subscribe(profileCallback("commands/stormSystemCom
 }));
 
 // src/systems/vortexDissolve.ts
-import { world as world46 } from "@minecraft/server";
+import { world as world47 } from "@minecraft/server";
 var PROPERTY2 = "decayed:vortex_dissolve";
 var MIN_VALUE = 1;
 var MAX_VALUE = 9;
@@ -25570,7 +30419,7 @@ var updateVortexDissolve = (storm) => {
   const target = componentValue3(storm, "minecraft:skin_id") === 2 ? MAX_VALUE : MIN_VALUE;
   stepToward(storm, target);
 };
-world46.afterEvents.entityHealthChanged.subscribe(profileCallback("systems/vortexDissolve/event:EntityHealthChangedAfterEventSignal", ({ entity, newValue }) => {
+world47.afterEvents.entityHealthChanged.subscribe(profileCallback("systems/vortexDissolve/event:EntityHealthChangedAfterEventSignal", ({ entity, newValue }) => {
   if (newValue > 0) return;
   try {
     beginDeathDissolve(entity);
@@ -25578,7 +30427,7 @@ world46.afterEvents.entityHealthChanged.subscribe(profileCallback("systems/vorte
     reportCaughtError("systems/vortexDissolve", "beginDeathDissolve(entity) at source line 99", error);
   }
 }));
-world46.afterEvents.entityDie.subscribe(profileCallback("systems/vortexDissolve/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
+world47.afterEvents.entityDie.subscribe(profileCallback("systems/vortexDissolve/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
   try {
     beginDeathDissolve(deadEntity);
   } catch (error) {
@@ -25596,7 +30445,7 @@ scheduleInterval("systems/vortexDissolve", "visual", () => {
 }, STEP_INTERVAL);
 
 // src/systems/skybox.ts
-import { Player as Player19, system as system74, world as world47 } from "@minecraft/server";
+import { Player as Player20, system as system74, world as world48 } from "@minecraft/server";
 var UPDATE_INTERVAL = 2;
 var FOG_MAX_DISTANCE = 290;
 var ALPHA_STEP = 0.02;
@@ -25775,7 +30624,7 @@ var resolveSkyboxMode = (storm) => {
 };
 var isSkyboxNight = () => {
   try {
-    const normalized2 = (world47.getTimeOfDay() + 6e3) % 24e3 / 24e3;
+    const normalized2 = (world48.getTimeOfDay() + 6e3) % 24e3 / 24e3;
     return normalized2 <= 0.24 || normalized2 >= 0.76;
   } catch (error) {
     reportCaughtError("systems/skybox", "const normalized=((world.getTimeOfDay()+6000)%24000)/24000; return normalized<=0.24||normalized>=0.76; at source line 150", error);
@@ -26197,7 +31046,7 @@ var tickSkyboxVisualContinuity = () => {
     }
   }
 };
-world47.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/skybox/event:PlayerDimensionChangeAfterEventSignal", ({ player, fromDimension }) => {
+world48.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/skybox/event:PlayerDimensionChangeAfterEventSignal", ({ player, fromDimension }) => {
   try {
     cleanupOwnedSkyboxes(fromDimension, player.id);
   } catch (error) {
@@ -26206,8 +31055,8 @@ world47.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/sky
   fogState.delete(player.id);
   skyboxModeState.delete(player.id);
 }));
-world47.afterEvents.entityDie.subscribe(profileCallback("systems/skybox/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
-  if (!(deadEntity instanceof Player19)) return;
+world48.afterEvents.entityDie.subscribe(profileCallback("systems/skybox/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
+  if (!(deadEntity instanceof Player20)) return;
   try {
     cleanupOwnedSkyboxes(deadEntity.dimension, deadEntity.id);
   } catch (error) {
@@ -27006,8 +31855,8 @@ function getMark(w) {
   }
 }
 function getHitResult(st, p) {
-  const k = `${st.id}_${p.id}`, now = system76.currentTick, c = obsCache.get(k);
-  if (c && now - c.t < 10 && !c.o) return null;
+  const k = `${st.id}_${p.id}`, now2 = system76.currentTick, c = obsCache.get(k);
+  if (c && now2 - c.t < 10 && !c.o) return null;
   try {
     const tp = p.location, s = { x: st.location.x, y: st.location.y + 2, z: st.location.z };
     const dx = tp.x - s.x, dy = tp.y - s.y, dz = tp.z - s.z, dist3 = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -27018,13 +31867,13 @@ function getHitResult(st, p) {
         includeLiquidBlocks: false,
         includePassableBlocks: false
       });
-      obsCache.set(k, { t: now, o: !!hit });
+      obsCache.set(k, { t: now2, o: !!hit });
       return hit;
     }
   } catch (error) {
     reportCaughtError("systems/tentacleattacks", "const tp = p.location, s = { x: st.location.x, y: st.location.y + 2, z: st.location.z }; const dx = tp.x - s.x, dy = tp.y - s.y, dz = tp.z - at source line 392", error);
   }
-  obsCache.set(k, { t: now, o: false });
+  obsCache.set(k, { t: now2, o: false });
   return null;
 }
 var requestIntegratedStrike = (storm, target, ticks2 = cfg.reset_ticks, owner = selectContactOwner(storm, target)) => {
@@ -27395,7 +32244,7 @@ scheduleInterval("systems/tentacleattacks", "gameplay", () => {
 }, 2);
 
 // src/systems/proceduralTentacle.ts
-import { ButtonState as ButtonState3, InputButton as InputButton3, EntityDamageCause as EntityDamageCause6, GameMode as GameMode10, Player as Player20, system as system77, world as world48 } from "@minecraft/server";
+import { ButtonState as ButtonState3, InputButton as InputButton3, EntityDamageCause as EntityDamageCause7, GameMode as GameMode10, Player as Player21, system as system77, world as world49 } from "@minecraft/server";
 var TENTACLE_TEST = { RETURN_TO_REST: false, PUNCH_YAW_IMPULSE: 15, PUNCH_PITCH_IMPULSE: 15, CURL_STEP: 0.1, EXTENSION_STEP: 0.1, WRITE_EPSILON: 1e-3, MAX_ENTITIES: 8, DEBUG_INTERVAL: 5, REST_INTERVAL: 4, REST_FACTOR: 0.1 };
 var TENTACLE_GRAB = { ENABLED: true, DEBUG: false, DEBUG_DETAILS: false, TARGET_RANGE: 17, TARGET_CREATIVE_PLAYERS: true, DAMAGE_CREATIVE_PLAYERS: false, TARGET_HEIGHT: 0.9, SCAN_INTERVAL: 10, SOLVE_INTERVAL: 4, UPDATE_INTERVAL: 2, GRAB_RADIUS: 2.5, GRAB_DURATION_TICKS: TENTACLE_TIMING.CLOSE, RELEASE_DURATION_TICKS: 20, GRAB_COOLDOWN_TICKS: 5, GRAB_DAMAGE: 2, GRAB_DAMAGE_INTERVAL: 20, BREAK_DISTANCE: 8, MANUAL_OVERRIDE_TICKS: 40, ANGLE_STEP: 10, BODY_YAW_STEP: 14, CONTROL_STEP: 0.1, HOLD_RISE: 3, HOLD_PULL: 0.1, GRAB_TIP_OFFSET: { x: 0, y: 0, z: 0 } };
 var TENTACLE_ATTACK = { GRAB_WEIGHT: 0.7, SLAM_WEIGHT: 0.3, SLAM_RADIUS: 3.5, AREA_RADIUS: 4, AREA_COSINE: 0.5, ATTACK_AREA_DAMAGE: 4, SLAM_AREA_DAMAGE: TENTACLE_STRIKE.slamDamage, AREA_TARGET_LIMIT: 8, ATTACH_STEP: 0.25, ATTACH_PROGRESS: 0.65, ARRIVAL_ERROR: 0.35, CROWD_THRESHOLD: 3 };
@@ -27488,7 +32337,7 @@ var transition3 = (state2, next) => {
 var entityById = (id) => {
   if (!id) return;
   try {
-    return world48.getEntity(id);
+    return world49.getEntity(id);
   } catch (error) {
     reportCaughtError("systems/proceduralTentacle", "resolve runtime entity", error, { cooldownTicks: 40 });
   }
@@ -27496,11 +32345,11 @@ var entityById = (id) => {
 var alive = (entity) => !!entity?.isValid && (entity.getComponent("minecraft:health")?.currentValue ?? 0) > 0;
 var validVictim = (entity, tentacle) => {
   if (!alive(entity) || entity.id === tentacle.id || entity.dimension.id !== tentacle.dimension.id || isWitherStormFamily(entity)) return false;
-  if (!(entity instanceof Player20)) return true;
+  if (!(entity instanceof Player21)) return true;
   const mode = entity.getGameMode();
   return mode !== GameMode10.Spectator && (mode !== GameMode10.Creative || TENTACLE_GRAB.TARGET_CREATIVE_PLAYERS);
 };
-var targetHeight = (entity) => entity instanceof Player20 ? TENTACLE_GRAB.TARGET_HEIGHT : Math.max(0.1, (entity.getHeadLocation().y - entity.location.y) * 0.5);
+var targetHeight = (entity) => entity instanceof Player21 ? TENTACLE_GRAB.TARGET_HEIGHT : Math.max(0.1, (entity.getHeadLocation().y - entity.location.y) * 0.5);
 var targetPoint3 = (entity) => ({ x: entity.location.x, y: entity.location.y + targetHeight(entity), z: entity.location.z });
 var scaleOf2 = (entity) => entity.getComponent("minecraft:scale")?.value ?? 1;
 var tentaclePhysics = (entity) => {
@@ -27515,7 +32364,7 @@ var dropVictim = (entity, state2) => {
   if (id && victimOwners.get(id) === entity?.id) victimOwners.delete(id);
   const victim = entityById(id);
   if (victim?.isValid) try {
-    if (victim instanceof Player20) victim.onScreenDisplay.setActionBar("");
+    if (victim instanceof Player21) victim.onScreenDisplay.setActionBar("");
     else victim.clearVelocity();
   } catch (error) {
     reportCaughtError("systems/proceduralTentacle", "release velocity", error, { cooldownTicks: 40 });
@@ -27614,15 +32463,15 @@ var damageTentacleArea = (entity, point, damage, excludedId) => {
   terrain.limit = TENTACLE_ATTACK.AREA_TARGET_LIMIT;
   let hits = 0;
   const candidates2 = (countRuntimeOperation("entityQueries"), entity.dimension.getEntities({ location: point, maxDistance: radius2 + 2, excludeFamilies: ["wither_storm"] })).filter((candidate) => {
-    if (!validVictim(candidate, entity) || candidate.id === excludedId || candidate instanceof Player20 && candidate.getGameMode() === GameMode10.Creative && !TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) return false;
+    if (!validVictim(candidate, entity) || candidate.id === excludedId || candidate instanceof Player21 && candidate.getGameMode() === GameMode10.Creative && !TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) return false;
     const target = targetPoint3(candidate), dx = target.x - entity.location.x, dz = target.z - entity.location.z, distance6 = Math.hypot(dx, dz);
     return tentacleDistance(point, target) <= radius2 && distance6 >= 1e-3 && (dx * forward.x + dz * forward.z) / distance6 >= TENTACLE_ATTACK.AREA_COSINE;
   }).sort((a, b2) => tentacleDistance(targetPoint3(a), point) - tentacleDistance(targetPoint3(b2), point)).slice(0, TENTACLE_ATTACK.AREA_TARGET_LIMIT);
   for (const candidate of candidates2) try {
-    if (candidate instanceof Player20 && candidate.getGameMode() === GameMode10.Creative && !TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) continue;
+    if (candidate instanceof Player21 && candidate.getGameMode() === GameMode10.Creative && !TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) continue;
     const target = targetPoint3(candidate), dx = target.x - entity.location.x, dz = target.z - entity.location.z, distance6 = Math.hypot(dx, dz);
     if (tentacleDistance(point, target) > radius2 || distance6 < 1e-3 || (dx * forward.x + dz * forward.z) / distance6 < TENTACLE_ATTACK.AREA_COSINE || !tentacleContactClear(entity, terrain, point, target)) continue;
-    if (candidate.applyDamage(damage, { cause: EntityDamageCause6.entityAttack, damagingEntity: entity })) hits++;
+    if (candidate.applyDamage(damage, { cause: EntityDamageCause7.entityAttack, damagingEntity: entity })) hits++;
   } catch (error) {
     reportCaughtError("systems/proceduralTentacle", "apply oriented area damage", error, { cooldownTicks: 40 });
   }
@@ -27651,16 +32500,16 @@ var slamImpact = (entity, state2, point) => {
   const strength = clamp14(0.6 + state2.impactSpeed / (30 * state2.scale), 0.6, 1.5);
   if (!spawnTentacleExplosion(entity, state2, point)) return;
   damageTentacleArea(entity, point, TENTACLE_ATTACK.SLAM_AREA_DAMAGE);
-  for (const player of (countRuntimeOperation("entityQueries"), world48.getAllPlayers())) if (player.dimension.id === entity.dimension.id && tentacleDistance(targetPoint3(player), point) < TENTACLE_ATTACK.SLAM_RADIUS * state2.scale && tentacleContactClear(entity, state2.terrain, point, targetPoint3(player))) try {
+  for (const player of (countRuntimeOperation("entityQueries"), world49.getAllPlayers())) if (player.dimension.id === entity.dimension.id && tentacleDistance(targetPoint3(player), point) < TENTACLE_ATTACK.SLAM_RADIUS * state2.scale && tentacleContactClear(entity, state2.terrain, point, targetPoint3(player))) try {
     player.runCommand(`camerashake add @s ${(0.35 * strength).toFixed(2)} 0.3 positional`);
   } catch (error) {
     reportCaughtError("systems/proceduralTentacle", "slam camera shake", error, { cooldownTicks: 40 });
   }
   transition3(state2, "slam_follow");
 };
-var updateSlam = (entity, state2, physical, now, pose) => {
-  const elapsed = now - state2.enteredAt, tip = motionTip(entity, state2);
-  beginTentacleTerrain(state2.terrain, now, false, 0);
+var updateSlam = (entity, state2, physical, now2, pose) => {
+  const elapsed = now2 - state2.enteredAt, tip = motionTip(entity, state2);
+  beginTentacleTerrain(state2.terrain, now2, false, 0);
   if (state2.state === "slam_windup" || state2.state === "slam_strike") {
     state2.slamTrajectory.push({ ...tip });
     if (state2.slamTrajectory.length > 12) state2.slamTrajectory.shift();
@@ -27785,10 +32634,10 @@ var updateSlam = (entity, state2, physical, now, pose) => {
   }
 };
 var playerStruggle = (player, state2, effort) => {
-  const now = system77.currentTick;
-  if (now - state2.lastStruggleTick < TENTACLE_DEFENSE.PLAYER_INPUT_INTERVAL) return false;
-  if (now - state2.lastStruggleTick > TENTACLE_DEFENSE.PLAYER_ESCAPE_TIMEOUT) state2.escapeEffort = 0;
-  state2.lastStruggleTick = now;
+  const now2 = system77.currentTick;
+  if (now2 - state2.lastStruggleTick < TENTACLE_DEFENSE.PLAYER_INPUT_INTERVAL) return false;
+  if (now2 - state2.lastStruggleTick > TENTACLE_DEFENSE.PLAYER_ESCAPE_TIMEOUT) state2.escapeEffort = 0;
+  state2.lastStruggleTick = now2;
   state2.escapeEffort += effort;
   if (state2.escapeEffort < TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED) return false;
   dropVictim(tracked.get(state2.entityId), state2);
@@ -27797,14 +32646,14 @@ var playerStruggle = (player, state2, effort) => {
   return true;
 };
 var updatePlayerEscape = (player, state2) => {
-  const now = system77.currentTick, move = player.inputInfo.getMovementVector(), jump = player.inputInfo.getButtonState(InputButton3.Jump) === ButtonState3.Pressed;
-  if (now - state2.lastStruggleTick > TENTACLE_DEFENSE.PLAYER_ESCAPE_TIMEOUT) state2.escapeEffort = 0;
+  const now2 = system77.currentTick, move = player.inputInfo.getMovementVector(), jump = player.inputInfo.getButtonState(InputButton3.Jump) === ButtonState3.Pressed;
+  if (now2 - state2.lastStruggleTick > TENTACLE_DEFENSE.PLAYER_ESCAPE_TIMEOUT) state2.escapeEffort = 0;
   const pressed = jump && !state2.lastJump;
   state2.lastJump = jump;
   if (pressed && playerStruggle(player, state2, TENTACLE_DEFENSE.PLAYER_JUMP_EFFORT)) return true;
-  if (Math.hypot(move.x, move.y) > 0.2 && now - state2.lastStruggleTick >= TENTACLE_DEFENSE.PLAYER_MOVE_INTERVAL && playerStruggle(player, state2, 1)) return true;
-  if (now >= state2.nextEscapePrompt) {
-    state2.nextEscapePrompt = now + 10;
+  if (Math.hypot(move.x, move.y) > 0.2 && now2 - state2.lastStruggleTick >= TENTACLE_DEFENSE.PLAYER_MOVE_INTERVAL && playerStruggle(player, state2, 1)) return true;
+  if (now2 >= state2.nextEscapePrompt) {
+    state2.nextEscapePrompt = now2 + 10;
     player.onScreenDisplay.setActionBar(`Move \uE08D or jump \uE01B to escape (${state2.escapeEffort}/${TENTACLE_DEFENSE.PLAYER_ESCAPE_REQUIRED})`);
   }
   return false;
@@ -27818,7 +32667,7 @@ var pullPlayer = (player, state2, feet, anchor2, elapsed) => {
 };
 var updateGrab = (entity) => {
   beginTentacleFrame();
-  const state2 = stateFor3(entity), now = system77.currentTick, pose = readTentaclePose(entity), physical = tentaclePhysics(entity);
+  const state2 = stateFor3(entity), now2 = system77.currentTick, pose = readTentaclePose(entity), physical = tentaclePhysics(entity);
   if (state2.scale !== physical.scale) {
     state2.scale = physical.scale;
     state2.nextSolve = 0;
@@ -27829,7 +32678,7 @@ var updateGrab = (entity) => {
   advanceMotion2(entity, state2, pose);
   syncVisual(state2);
   if (entity.getProperty("decayed:tentacle_severed")) {
-    if (state2.state === "hurt" && now - state2.enteredAt >= TENTACLE_DEFENSE.HURT_TICKS) transition3(state2, "idle");
+    if (state2.state === "hurt" && now2 - state2.enteredAt >= TENTACLE_DEFENSE.HURT_TICKS) transition3(state2, "idle");
     if (state2.victimId || state2.targetId) {
       dropVictim(entity, state2);
       transition3(state2, "idle");
@@ -27839,18 +32688,18 @@ var updateGrab = (entity) => {
     applyTentacleIntent(entity, state2, stepPose(pose, TENTACLE_REST, physical.response), physical.response, 1);
     return;
   }
-  if (state2.grabEscapeHits && now - state2.lastEscapeHitTick > TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT) {
+  if (state2.grabEscapeHits && now2 - state2.lastEscapeHitTick > TENTACLE_DEFENSE.ESCAPE_COMBO_TIMEOUT) {
     state2.grabEscapeHits = 0;
     state2.lastEscapeHitTick = -Infinity;
   }
   const health5 = entity.getComponent("minecraft:health");
-  if (health5 && now - state2.lastDamageTick >= TENTACLE_DEFENSE.REGEN_DELAY && now >= state2.nextRegen) {
-    state2.nextRegen = now + TENTACLE_DEFENSE.REGEN_INTERVAL;
+  if (health5 && now2 - state2.lastDamageTick >= TENTACLE_DEFENSE.REGEN_DELAY && now2 >= state2.nextRegen) {
+    state2.nextRegen = now2 + TENTACLE_DEFENSE.REGEN_INTERVAL;
     if (health5.currentValue > 0 && health5.currentValue < health5.effectiveMax) health5.setCurrentValue(Math.min(health5.effectiveMax, health5.currentValue + TENTACLE_DEFENSE.REGEN_AMOUNT));
   }
   if (state2.state === "hurt") {
     applyTentacleIntent(entity, state2, stepPose(pose, { ...TENTACLE_REST, pitch: -15, extension: 0.3 }, physical.response), physical.response, 0);
-    if (now - state2.enteredAt >= TENTACLE_DEFENSE.HURT_TICKS) transition3(state2, "releasing");
+    if (now2 - state2.enteredAt >= TENTACLE_DEFENSE.HURT_TICKS) transition3(state2, "releasing");
     return;
   }
   if (!TENTACLE_GRAB.ENABLED) {
@@ -27865,31 +32714,31 @@ var updateGrab = (entity) => {
       releaseTentacle(entity.id);
       return;
     }
-    if (victim instanceof Player20 && updatePlayerEscape(victim, state2)) return;
+    if (victim instanceof Player21 && updatePlayerEscape(victim, state2)) return;
     state2.closestDistalContact = closestTentacleDistalContact(tentacleArticulation(entity.location, entity.getRotation(), state2.motion, state2.scale), targetPoint3(victim)).distance;
     state2.targetingMode = closeTarget(entity, targetPoint3(victim), state2.scale) ? "close_quarters" : "normal";
-    if (now >= state2.overrideUntil) {
+    if (now2 >= state2.overrideUntil) {
       const start = state2.grabPose;
       if (state2.state === "grabbing") {
-        const progress = clamp14((now - state2.enteredAt) / TENTACLE_GRAB.GRAB_DURATION_TICKS, 0, 1);
+        const progress = clamp14((now2 - state2.enteredAt) / TENTACLE_GRAB.GRAB_DURATION_TICKS, 0, 1);
         state2.progress = progress;
         const curl = start.curl + (1 - start.curl) * progress, point2 = { ...state2.holdPoint, y: state2.holdPoint.y + physical.holdRise * progress * 0.35 };
-        if (now >= state2.nextSolve) {
-          state2.nextSolve = now + TENTACLE_GRAB.SOLVE_INTERVAL;
+        if (now2 >= state2.nextSolve) {
+          state2.nextSolve = now2 + TENTACLE_GRAB.SOLVE_INTERVAL;
           state2.desired = reachTentaclePose(entity.location, entity.getRotation(), point2, pose, scaleOf2(entity), curl);
         }
-        if (!applyTentacleIntent(entity, state2, state2.desired, physical.response, 0, true) && now - state2.enteredAt > TENTACLE_GRAB.GRAB_DURATION_TICKS + TENTACLE_TIMING.SETTLE) {
+        if (!applyTentacleIntent(entity, state2, state2.desired, physical.response, 0, true) && now2 - state2.enteredAt > TENTACLE_GRAB.GRAB_DURATION_TICKS + TENTACLE_TIMING.SETTLE) {
           releaseTentacle(entity.id);
           return;
         }
-        if (now - state2.enteredAt > TENTACLE_GRAB.GRAB_DURATION_TICKS + TENTACLE_TIMING.REACH_TIMEOUT) {
+        if (now2 - state2.enteredAt > TENTACLE_GRAB.GRAB_DURATION_TICKS + TENTACLE_TIMING.REACH_TIMEOUT) {
           releaseTentacle(entity.id);
           return;
         }
       } else {
-        const settling = victim instanceof Player20 && now - state2.enteredAt < 20, rise = victim instanceof Player20 ? 0.35 + 0.65 * clamp14((now - state2.enteredAt) / 20, 0, 1) : 1, point2 = { ...state2.holdPoint, y: state2.holdPoint.y + physical.holdRise * rise };
-        if (now >= state2.nextSolve) {
-          state2.nextSolve = now + (settling ? TENTACLE_GRAB.SOLVE_INTERVAL : 20);
+        const settling = victim instanceof Player21 && now2 - state2.enteredAt < 20, rise = victim instanceof Player21 ? 0.35 + 0.65 * clamp14((now2 - state2.enteredAt) / 20, 0, 1) : 1, point2 = { ...state2.holdPoint, y: state2.holdPoint.y + physical.holdRise * rise };
+        if (now2 >= state2.nextSolve) {
+          state2.nextSolve = now2 + (settling ? TENTACLE_GRAB.SOLVE_INTERVAL : 20);
           state2.desired = reachTentaclePose(entity.location, entity.getRotation(), point2, pose, state2.scale, 1);
         }
         applyTentacleIntent(entity, state2, stepPose(pose, state2.desired, physical.response), physical.response, 0);
@@ -27901,15 +32750,15 @@ var updateGrab = (entity) => {
       return;
     }
     if (state2.state === "grabbing" && state2.progress < TENTACLE_ATTACK.ATTACH_PROGRESS) return;
-    if (state2.lastMoveTick !== now) {
-      const elapsed = Math.max(1, now - state2.lastMoveTick);
-      state2.lastMoveTick = now;
+    if (state2.lastMoveTick !== now2) {
+      const elapsed = Math.max(1, now2 - state2.lastMoveTick);
+      state2.lastMoveTick = now2;
       const displacement = tentacleDistance(victim.location, feet), fraction = state2.attached ? 1 : Math.min(1, TENTACLE_ATTACK.ATTACH_STEP * state2.scale / Math.max(1e-3, displacement)), destination = { x: victim.location.x + (feet.x - victim.location.x) * fraction, y: victim.location.y + (feet.y - victim.location.y) * fraction, z: victim.location.z + (feet.z - victim.location.z) * fraction };
       if (!tentacleContactClear(entity, state2.terrain, targetPoint3(victim), anchor2)) {
         releaseTentacle(entity.id);
         return;
       }
-      if (victim instanceof Player20) pullPlayer(victim, state2, feet, anchor2, elapsed);
+      if (victim instanceof Player21) pullPlayer(victim, state2, feet, anchor2, elapsed);
       else {
         victim.clearVelocity();
         if (!victim.tryTeleport(destination, { checkForBlocks: true, keepVelocity: false })) {
@@ -27922,36 +32771,36 @@ var updateGrab = (entity) => {
       if (state2.state === "grabbing" && state2.progress >= 1 && state2.anchorError < TENTACLE_ATTACK.ARRIVAL_ERROR * state2.scale && state2.tipError < TENTACLE_ATTACK.ARRIVAL_ERROR * state2.scale) {
         state2.attached = true;
         transition3(state2, "holding");
-        state2.nextDamage = now + TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;
+        state2.nextDamage = now2 + TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;
         state2.holdPose = readTentaclePose(entity);
-        state2.nextSolve = now;
+        state2.nextSolve = now2;
       }
       if (state2.attached) {
         state2.shakePending = false;
         renewTentacleGrabShake(victim);
       }
     }
-    if (state2.state === "holding" && now >= state2.nextDamage) {
-      state2.nextDamage = now + TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;
-      if (!(victim instanceof Player20) || victim.getGameMode() !== GameMode10.Creative || TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) victim.applyDamage(TENTACLE_GRAB.GRAB_DAMAGE, { cause: EntityDamageCause6.entityAttack, damagingEntity: entity });
+    if (state2.state === "holding" && now2 >= state2.nextDamage) {
+      state2.nextDamage = now2 + TENTACLE_GRAB.GRAB_DAMAGE_INTERVAL;
+      if (!(victim instanceof Player21) || victim.getGameMode() !== GameMode10.Creative || TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) victim.applyDamage(TENTACLE_GRAB.GRAB_DAMAGE, { cause: EntityDamageCause7.entityAttack, damagingEntity: entity });
       if (!alive(victim)) releaseTentacle(entity.id);
     }
     return;
   }
   if (state2.state === "releasing" || state2.state === "cooldown") {
-    if (now >= state2.overrideUntil) applyTentacleIntent(entity, state2, stepPose(pose, TENTACLE_REST, physical.response), physical.response, 1);
+    if (now2 >= state2.overrideUntil) applyTentacleIntent(entity, state2, stepPose(pose, TENTACLE_REST, physical.response), physical.response, 1);
     const duration = state2.state === "releasing" ? TENTACLE_GRAB.RELEASE_DURATION_TICKS : TENTACLE_GRAB.GRAB_COOLDOWN_TICKS;
-    if (now - state2.enteredAt >= duration) {
+    if (now2 - state2.enteredAt >= duration) {
       transition3(state2, state2.state === "releasing" ? "cooldown" : "idle");
-      state2.nextScan = now;
+      state2.nextScan = now2;
     }
     return;
   }
-  if (now < state2.overrideUntil) return;
+  if (now2 < state2.overrideUntil) return;
   const attackingTarget = entityById(state2.targetId);
   let candidates2;
-  if (now >= state2.nextScan || attackingTarget && (!validVictim(attackingTarget, entity) || tentacleDistance(attackingTarget.location, entity.location) > physical.range * 1.2 || victimOwners.has(attackingTarget.id) && victimOwners.get(attackingTarget.id) !== entity.id)) {
-    state2.nextScan = now + TENTACLE_GRAB.SCAN_INTERVAL;
+  if (now2 >= state2.nextScan || attackingTarget && (!validVictim(attackingTarget, entity) || tentacleDistance(attackingTarget.location, entity.location) > physical.range * 1.2 || victimOwners.has(attackingTarget.id) && victimOwners.get(attackingTarget.id) !== entity.id)) {
+    state2.nextScan = now2 + TENTACLE_GRAB.SCAN_INTERVAL;
     candidates2 = measureTentacle("targetScanning", () => (countRuntimeOperation("entityQueries"), entity.dimension.getEntities({ location: entity.location, maxDistance: physical.range, excludeFamilies: ["wither_storm"] }))).filter((candidate) => validVictim(candidate, entity) && !victimOwners.has(candidate.id));
     state2.nearbyTargets = candidates2.length;
   }
@@ -27959,21 +32808,21 @@ var updateGrab = (entity) => {
   if (attackPriority && state2.attack === "grab" && validVictim(attackingTarget, entity) && ["tracking", "reaching", "close_sweep"].includes(state2.state)) {
     state2.attack = "slam";
     state2.slamPoint = targetPoint3(attackingTarget);
-    state2.nextSolve = now;
+    state2.nextSolve = now2;
     transition3(state2, closeTarget(entity, state2.slamPoint, state2.scale) ? "tracking" : "slam_windup");
   }
   if (state2.state === "slam_windup" && validVictim(attackingTarget, entity) && closeTarget(entity, targetPoint3(attackingTarget), state2.scale)) {
     state2.attack = attackPriority ? "slam" : "grab";
     state2.targetingMode = "close_quarters";
-    state2.nextSweep = now + TENTACLE_DEFENSE.SWEEP_DELAY;
-    state2.nextSolve = now;
+    state2.nextSweep = now2 + TENTACLE_DEFENSE.SWEEP_DELAY;
+    state2.nextSolve = now2;
     transition3(state2, "tracking");
   }
   if (state2.state.startsWith("slam_")) {
-    updateSlam(entity, state2, physical, now, pose);
+    updateSlam(entity, state2, physical, now2, pose);
     return;
   }
-  if (state2.state === "reaching" && state2.consecutiveSolveFailures >= 20 && now > state2.targetCommitUntil && now > state2.grabCandidateUntil && now - state2.lastSuccessfulReachTick > TENTACLE_TIMING.REACH_TIMEOUT) {
+  if (state2.state === "reaching" && state2.consecutiveSolveFailures >= 20 && now2 > state2.targetCommitUntil && now2 > state2.grabCandidateUntil && now2 - state2.lastSuccessfulReachTick > TENTACLE_TIMING.REACH_TIMEOUT) {
     const failed = entityById(state2.targetId);
     if (TENTACLE_ATTACK.SLAM_WEIGHT > 0 && validVictim(failed, entity) && !closeTarget(entity, targetPoint3(failed), state2.scale) && pointLoaded(entity, targetPoint3(failed)) && tentacleDistance(failed.location, entity.location) <= physical.range * 1.2 && !victimOwners.has(failed.id)) {
       state2.attack = "slam";
@@ -27995,17 +32844,17 @@ var updateGrab = (entity) => {
     target = candidates2.sort((a, b2) => tentacleDistance(a.location, entity.location) - tentacleDistance(b2.location, entity.location))[0];
     if (target) {
       state2.targetId = target.id;
-      state2.targetCommitUntil = now + 100;
+      state2.targetCommitUntil = now2 + 100;
       state2.consecutiveSolveFailures = 0;
-      state2.lastSuccessfulReachTick = now;
+      state2.lastSuccessfulReachTick = now2;
       state2.lastSolvedTarget = void 0;
       state2.lastSolvedTick = 0;
       state2.lastReachError = Infinity;
       const point2 = targetPoint3(target), distance6 = tentacleDistance(entity.location, point2);
-      beginTentacleTerrain(state2.terrain, now, false, 0);
+      beginTentacleTerrain(state2.terrain, now2, false, 0);
       state2.targetingMode = closeTarget(entity, point2, state2.scale) ? "close_quarters" : "normal";
-      state2.nextSweep = now + TENTACLE_DEFENSE.SWEEP_DELAY;
-      const priority = state2.targetingMode === "close_quarters" || distance6 <= 11 * state2.scale && (tentacleContactClear(entity, state2.terrain, { ...entity.location, y: entity.location.y + 0.1 * state2.scale }, point2) || routeTentacle(entity, state2.terrain, point2, state2.motion, now).length > 0);
+      state2.nextSweep = now2 + TENTACLE_DEFENSE.SWEEP_DELAY;
+      const priority = state2.targetingMode === "close_quarters" || distance6 <= 11 * state2.scale && (tentacleContactClear(entity, state2.terrain, { ...entity.location, y: entity.location.y + 0.1 * state2.scale }, point2) || routeTentacle(entity, state2.terrain, point2, state2.motion, now2).length > 0);
       state2.attack = chooseTentacleAttack(Math.random(), priority, attackPriority);
       state2.slamContact = void 0;
       state2.slamContactNormal = void 0;
@@ -28016,7 +32865,7 @@ var updateGrab = (entity) => {
       state2.impactPose = void 0;
       state2.impactNormal = void 0;
       state2.slamTrajectory = [];
-      state2.nextSolve = now;
+      state2.nextSolve = now2;
       transition3(state2, state2.attack === "slam" && state2.targetingMode !== "close_quarters" ? "slam_windup" : "tracking");
       state2.slamPoint = targetPoint3(target);
       state2.targetClass = targetClass(tentacleDistance(entity.location, state2.slamPoint), state2.scale);
@@ -28026,15 +32875,15 @@ var updateGrab = (entity) => {
   if (!validVictim(target, entity)) {
     state2.targetingMode = "normal";
     state2.closestDistalContact = Infinity;
-    if (now >= state2.terrain.nextIdle) {
-      state2.terrain.nextIdle = now + TENTACLE_TERRAIN.IDLE_INTERVAL;
-      state2.desired = searchingTentaclePose(entity, state2.terrain, pose, now, 0);
+    if (now2 >= state2.terrain.nextIdle) {
+      state2.terrain.nextIdle = now2 + TENTACLE_TERRAIN.IDLE_INTERVAL;
+      state2.desired = searchingTentaclePose(entity, state2.terrain, pose, now2, 0);
     }
     applyTentacleIntent(entity, state2, state2.desired, physical.response, 1, false, entity.getRotation());
     return;
   }
   const wasBlocked = state2.terrain.blocked;
-  beginTentacleTerrain(state2.terrain, now, false, 0);
+  beginTentacleTerrain(state2.terrain, now2, false, 0);
   const point = targetPoint3(target), close = closeTarget(entity, point, state2.scale);
   state2.targetingMode = close ? "close_quarters" : "normal";
   state2.targetClass = targetClass(tentacleDistance(entity.location, point), state2.scale);
@@ -28045,14 +32894,14 @@ var updateGrab = (entity) => {
     return;
   }
   const moving = tentacleArticulation(entity.location, entity.getRotation(), state2.motion, state2.scale, Number(entity.getProperty("decayed:tentacle_idle") ?? 1)), commanded = tentacleArticulation(entity.location, entity.getRotation(), readTentaclePose(entity), state2.scale, state2.idle);
-  const tolerance = now <= state2.grabCandidateUntil ? 1.2 : 1, vertical = state2.targetClass === "near" ? physical.radius * 0.6 : 1e-6 * state2.scale;
+  const tolerance = now2 <= state2.grabCandidateUntil ? 1.2 : 1, vertical = state2.targetClass === "near" ? physical.radius * 0.6 : 1e-6 * state2.scale;
   const contact2 = moving.slice(32).findIndex((joint, index2) => joint.y >= point.y - vertical && commanded[index2 + 32].y >= point.y - vertical && tentacleDistance(joint, point) <= physical.radius * tolerance && tentacleDistance(commanded[index2 + 32], point) <= physical.radius * tolerance);
   const distal = closestTentacleDistalContact(moving, point), commandedDistal = closestTentacleDistalContact(commanded, point);
   state2.closestDistalContact = distal.distance;
   const contactClear = close ? distal.distance <= physical.radius * tolerance && commandedDistal.distance <= physical.radius * tolerance && distal.point.y >= point.y - vertical && commandedDistal.point.y >= point.y - vertical && tentacleContactClear(entity, state2.terrain, distal.point, point) : contact2 >= 0 && tentacleContactClear(entity, state2.terrain, moving[contact2 + 32], point);
   if (contactClear) {
-    state2.grabCandidateUntil = now + 16;
-    state2.targetCommitUntil = Math.max(state2.targetCommitUntil, now + 120);
+    state2.grabCandidateUntil = now2 + 16;
+    state2.targetCommitUntil = Math.max(state2.targetCommitUntil, now2 + 120);
   }
   if (state2.attack !== "slam" && state2.state !== "close_sweep" && state2.idle === 0 && contactClear && !victimOwners.has(target.id)) {
     victimOwners.set(target.id, entity.id);
@@ -28066,12 +32915,12 @@ var updateGrab = (entity) => {
     const holdPoint = targetPoint3(target);
     state2.attached = false;
     state2.holdPoint = holdPoint;
-    state2.nextSolve = now;
+    state2.nextSolve = now2;
     transition3(state2, "grabbing");
     damageTentacleArea(entity, holdPoint, TENTACLE_ATTACK.ATTACK_AREA_DAMAGE, target.id);
     return;
   }
-  if (close && state2.state !== "close_sweep" && now >= state2.nextSweep && state2.idle === 0) {
+  if (close && state2.state !== "close_sweep" && now2 >= state2.nextSweep && state2.idle === 0) {
     state2.sweepPose = { ...state2.desired, profile: -1, extension: Math.min(0.3, state2.desired.extension), curl: 0 };
     state2.sweepPoints = moving;
     state2.sweepHit = false;
@@ -28083,9 +32932,9 @@ var updateGrab = (entity) => {
     if (state2.sweepHit && !state2.impactDone && !spawnTentacleExplosion(entity, state2, state2.impact)) return;
     if (!close) {
       transition3(state2, "tracking");
-      state2.nextSolve = now;
+      state2.nextSolve = now2;
     } else {
-      const elapsed = now - state2.enteredAt, phase = clamp14(elapsed / TENTACLE_DEFENSE.SWEEP_TICKS, 0, 1), center2 = state2.sweepPose;
+      const elapsed = now2 - state2.enteredAt, phase = clamp14(elapsed / TENTACLE_DEFENSE.SWEEP_TICKS, 0, 1), center2 = state2.sweepPose;
       const sweep = clampTentaclePose({ ...center2, yaw: center2.yaw + Math.sin((phase - 0.5) * Math.PI) * 45, pitch: center2.pitch + Math.sin(phase * Math.PI) * 10, profile: -1, extension: Math.min(center2.extension, 0.3) });
       applyTentacleIntent(entity, state2, sweep, physical.response, 0, false, towardRotation(entity, target.location, physical.response));
       const previous = state2.sweepPoints ?? moving;
@@ -28099,36 +32948,36 @@ var updateGrab = (entity) => {
         state2.sweepHit = true;
         state2.impact = { ...hit.point };
         damageTentacleArea(entity, hit.point, TENTACLE_DEFENSE.SWEEP_DAMAGE, target.id);
-        if (!(target instanceof Player20) || target.getGameMode() !== GameMode10.Creative || TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) {
+        if (!(target instanceof Player21) || target.getGameMode() !== GameMode10.Creative || TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS) {
           applyTentacleStrike(entity, target, TENTACLE_DEFENSE.SWEEP_DAMAGE, state2.scale, TENTACLE_GRAB.DAMAGE_CREATIVE_PLAYERS);
         }
       }
       if (state2.sweepHit && !state2.impactDone && !spawnTentacleExplosion(entity, state2, state2.impact)) return;
       state2.sweepPoints = moving;
       if (elapsed >= TENTACLE_DEFENSE.SWEEP_TICKS) {
-        state2.nextSweep = now + TENTACLE_DEFENSE.SWEEP_COOLDOWN;
+        state2.nextSweep = now2 + TENTACLE_DEFENSE.SWEEP_COOLDOWN;
         transition3(state2, "tracking");
-        state2.nextSolve = now;
+        state2.nextSolve = now2;
       }
       return;
     }
   }
   const rotation = towardRotation(entity, target.location, physical.response);
   const moved2 = !state2.lastSolvedTarget || tentacleDistance(point, state2.lastSolvedTarget) > 0.35 * state2.scale;
-  if (now >= state2.nextSolve && (moved2 || wasBlocked || now - state2.lastSolvedTick >= 20)) {
-    state2.nextSolve = now + TENTACLE_GRAB.SOLVE_INTERVAL;
+  if (now2 >= state2.nextSolve && (moved2 || wasBlocked || now2 - state2.lastSolvedTick >= 20)) {
+    state2.nextSolve = now2 + TENTACLE_GRAB.SOLVE_INTERVAL;
     state2.lastSolvedTarget = { ...point };
-    state2.lastSolvedTick = now;
-    const waypoints = routeTentacle(entity, state2.terrain, point, state2.motion, now);
+    state2.lastSolvedTick = now2;
+    const waypoints = routeTentacle(entity, state2.terrain, point, state2.motion, now2);
     state2.desired = reachTentaclePose(entity.location, rotation, point, state2.desired, state2.scale, void 0, 0, waypoints, close);
   }
   const accepted = applyTentacleIntent(entity, state2, stepPose(pose, state2.desired, physical.response), physical.response, 0, false, rotation);
   const error = close ? distal.distance : Math.min(...moving.slice(32).map((joint) => tentacleDistance(joint, point)));
   if (accepted && (error < state2.lastReachError - 0.1 * state2.scale || error <= physical.radius * 1.2 && contactClear)) {
     state2.consecutiveSolveFailures = 0;
-    state2.lastSuccessfulReachTick = now;
-    state2.targetCommitUntil = Math.max(state2.targetCommitUntil, now + 80);
-  } else if (state2.lastSolvedTick === now) state2.consecutiveSolveFailures++;
+    state2.lastSuccessfulReachTick = now2;
+    state2.targetCommitUntil = Math.max(state2.targetCommitUntil, now2 + 80);
+  } else if (state2.lastSolvedTick === now2) state2.consecutiveSolveFailures++;
   state2.lastReachError = error;
   if (state2.state === "tracking") transition3(state2, "reaching");
 };
@@ -28138,30 +32987,30 @@ var enroll3 = (entity) => {
   tracked.set(entity.id, entity);
   stateFor3(entity);
 };
-world48.afterEvents.entitySpawn.subscribe(profileCallback("systems/proceduralTentacle/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll3(entity)));
-world48.afterEvents.entityLoad.subscribe(profileCallback("systems/proceduralTentacle/event:EntityLoadAfterEventSignal", ({ entity }) => enroll3(entity)));
+world49.afterEvents.entitySpawn.subscribe(profileCallback("systems/proceduralTentacle/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll3(entity)));
+world49.afterEvents.entityLoad.subscribe(profileCallback("systems/proceduralTentacle/event:EntityLoadAfterEventSignal", ({ entity }) => enroll3(entity)));
 system77.run(profileCallback("systems/proceduralTentacle/run", () => {
   if (!PROCEDURAL_TENTACLE_TEST.enabled) return;
   for (const dimension of ["overworld", "nether", "the_end"]) try {
-    for (const entity of (countRuntimeOperation("entityQueries"), world48.getDimension(dimension).getEntities({ type: "decayed:tentacle" })).slice(0, TENTACLE_TEST.MAX_ENTITIES)) enroll3(entity);
+    for (const entity of (countRuntimeOperation("entityQueries"), world49.getDimension(dimension).getEntities({ type: "decayed:tentacle" })).slice(0, TENTACLE_TEST.MAX_ENTITIES)) enroll3(entity);
   } catch (error) {
     reportCaughtError("systems/proceduralTentacle", "enroll existing tentacles", error, { cooldownTicks: 200 });
   }
 }));
-world48.afterEvents.dataDrivenEntityTrigger.subscribe(profileCallback("systems/proceduralTentacle/event:DataDrivenEntityTriggerAfterEventSignal", ({ entity }) => {
+world49.afterEvents.dataDrivenEntityTrigger.subscribe(profileCallback("systems/proceduralTentacle/event:DataDrivenEntityTriggerAfterEventSignal", ({ entity }) => {
   if (tracked.has(entity.id)) releaseTentacle(entity.id);
 }), { entityTypes: ["decayed:tentacle"], eventTypes: ["decayed:sever"] });
-world48.afterEvents.entityRemove.subscribe(profileCallback("systems/proceduralTentacle/event:EntityRemoveAfterEventSignal", ({ removedEntityId }) => {
+world49.afterEvents.entityRemove.subscribe(profileCallback("systems/proceduralTentacle/event:EntityRemoveAfterEventSignal", ({ removedEntityId }) => {
   const owner = victimOwners.get(removedEntityId);
   if (owner) releaseTentacle(owner);
   forget4(removedEntityId);
 }));
-world48.afterEvents.entityDie.subscribe(profileCallback("systems/proceduralTentacle/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
+world49.afterEvents.entityDie.subscribe(profileCallback("systems/proceduralTentacle/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
   const owner = victimOwners.get(deadEntity.id);
   if (owner) releaseTentacle(owner);
   if (tracked.has(deadEntity.id)) forget4(deadEntity.id);
 }));
-world48.afterEvents.playerButtonInput.subscribe(profileCallback("systems/proceduralTentacle/event:PlayerButtonInputAfterEventSignal", ({ player, button, newButtonState }) => {
+world49.afterEvents.playerButtonInput.subscribe(profileCallback("systems/proceduralTentacle/event:PlayerButtonInputAfterEventSignal", ({ player, button, newButtonState }) => {
   if (!PROCEDURAL_TENTACLE_TEST.enabled || button !== InputButton3.Jump) return;
   const owner = victimOwners.get(player.id), state2 = owner ? states9.get(owner) : void 0;
   if (!state2 || state2.state !== "grabbing" && state2.state !== "holding") return;
@@ -28169,7 +33018,7 @@ world48.afterEvents.playerButtonInput.subscribe(profileCallback("systems/procedu
   state2.lastJump = newButtonState === ButtonState3.Pressed;
   if (pressed) playerStruggle(player, state2, TENTACLE_DEFENSE.PLAYER_JUMP_EFFORT);
 }));
-world48.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTentacle/event:EntityHurtAfterEventSignal", ({ hurtEntity, damageSource, damage }) => {
+world49.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTentacle/event:EntityHurtAfterEventSignal", ({ hurtEntity, damageSource, damage }) => {
   if (!PROCEDURAL_TENTACLE_TEST.enabled || !hurtEntity.isValid || hurtEntity.typeId !== "decayed:tentacle") return;
   enroll3(hurtEntity);
   const held = states9.get(hurtEntity.id);
@@ -28178,7 +33027,7 @@ world48.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTent
     held.lastDamageTick = system77.currentTick;
     held.nextRegen = system77.currentTick + TENTACLE_DEFENSE.REGEN_DELAY;
   }
-  const attacker = damageSource.damagingEntity, external = damage > 0 && attacker?.isValid && attacker.id !== hurtEntity.id && attacker.dimension.id === hurtEntity.dimension.id && (damageSource.cause === EntityDamageCause6.entityAttack || damageSource.cause === EntityDamageCause6.projectile);
+  const attacker = damageSource.damagingEntity, external = damage > 0 && attacker?.isValid && attacker.id !== hurtEntity.id && attacker.dimension.id === hurtEntity.dimension.id && (damageSource.cause === EntityDamageCause7.entityAttack || damageSource.cause === EntityDamageCause7.projectile);
   if (external) {
     const source = damageSource.damagingProjectile?.isValid ? damageSource.damagingProjectile.location : attacker.getHeadLocation();
     tentacleHitParticle(hurtEntity, closestTentacleDistalContact(tentacleArticulation(hurtEntity.location, hurtEntity.getRotation(), held.motion, held.scale, held.idle), source, 0).point);
@@ -28197,13 +33046,13 @@ world48.afterEvents.entityHurt.subscribe(profileCallback("systems/proceduralTent
         transition3(held, "hurt");
       }
     }
-    if (TENTACLE_GRAB.DEBUG && attacker instanceof Player20) attacker.sendMessage(describeTentacle(hurtEntity));
+    if (TENTACLE_GRAB.DEBUG && attacker instanceof Player21) attacker.sendMessage(describeTentacle(hurtEntity));
     return;
   }
   if (held.state === "hurt" || !TENTACLE_GRAB.DEBUG || !external) return;
-  if (damageSource.cause !== EntityDamageCause6.entityAttack || damageSource.damagingProjectile) return;
+  if (damageSource.cause !== EntityDamageCause7.entityAttack || damageSource.damagingProjectile) return;
   const player = damageSource.damagingEntity;
-  if (!(player instanceof Player20) || !player.isValid) return;
+  if (!(player instanceof Player21) || !player.isValid) return;
   try {
     enroll3(hurtEntity);
     if (!tracked.has(hurtEntity.id)) {
@@ -28273,7 +33122,7 @@ system77.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/proce
         entity.triggerEvent("decayed:sever");
       }
     } else if (id === "decayed:tentacle_release") releaseTentacle(key4);
-    else if (TENTACLE_GRAB.DEBUG && sourceEntity instanceof Player20) {
+    else if (TENTACLE_GRAB.DEBUG && sourceEntity instanceof Player21) {
       const state2 = readTentacleGrabState(key4);
       if (state2) sourceEntity.sendMessage(describeTentacle(tracked.get(key4)));
     }
@@ -28282,7 +33131,7 @@ system77.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/proce
 system77.runInterval(profileCallback("systems/proceduralTentacle/runInterval", () => {
   if (!PROCEDURAL_TENTACLE_TEST.enabled || !TENTACLE_GRAB.DEBUG && !TENTACLE_TEST.RETURN_TO_REST) return;
   for (const [id, entity] of tracked) if (!entity.isValid) forget4(id);
-  const players3 = (countRuntimeOperation("entityQueries"), world48.getAllPlayers());
+  const players3 = (countRuntimeOperation("entityQueries"), world49.getAllPlayers());
   const entities = [...tracked.values()];
   for (let i2 = 0; i2 < Math.min(4, entities.length); i2++) {
     const entity = entities[cursor5++ % entities.length], started10 = TENTACLE_PROFILE.enabled ? Date.now() : 0;
@@ -28332,7 +33181,7 @@ system77.runInterval(profileCallback("systems/proceduralTentacle/runInterval", (
 }), TENTACLE_TEST.DEBUG_INTERVAL);
 
 // src/systems/formidibomb.ts
-import { system as system78, GameMode as GameMode11, BlockPermutation as BlockPermutation8 } from "@minecraft/server";
+import { system as system78, GameMode as GameMode11, BlockPermutation as BlockPermutation9 } from "@minecraft/server";
 var FORMIDIBOMB_ID = "decayed:formidibomb";
 var PRIMED_FORMIDIBOMB_ID = "decayed:primed_formidibomb";
 var EXPLOSION_ENTITY_ID = "decayed:formidi_explosion";
@@ -28353,7 +33202,7 @@ system78.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/formi
   }
 }));
 var airPermutationCache2;
-var airPermutation2 = () => airPermutationCache2 ?? (airPermutationCache2 = BlockPermutation8.resolve("minecraft:air"));
+var airPermutation2 = () => airPermutationCache2 ?? (airPermutationCache2 = BlockPermutation9.resolve("minecraft:air"));
 var DEF3 = {
   checkInterval: 20,
   // ticks
@@ -28532,10 +33381,10 @@ function handlePlayerFormidibomb(player) {
 }
 var nextRunTick = 0;
 scheduleInterval("systems/formidibomb", "gameplay", () => {
-  const now = system78.currentTick;
+  const now2 = system78.currentTick;
   const interval = Math.max(1, Math.floor(Config.get("formidibomb.check_interval", DEF3.checkInterval)));
-  if (now < nextRunTick) return;
-  nextRunTick = now + interval;
+  if (now2 < nextRunTick) return;
+  nextRunTick = now2 + interval;
   for (const player of cache.players || []) {
     if (!player || !player.isValid) continue;
     handlePlayerFormidibomb(player);
@@ -28543,7 +33392,7 @@ scheduleInterval("systems/formidibomb", "gameplay", () => {
 }, 10);
 
 // src/systems/destruction.ts
-import { BlockPermutation as BlockPermutation9, BlockVolume, system as system79 } from "@minecraft/server";
+import { BlockPermutation as BlockPermutation10, BlockVolume, system as system79 } from "@minecraft/server";
 var defaults2 = { enabled: false, overworldOnly: true, tick: 6, scanStep: 2, scanStartOffset: -10, worldMinY: -64, maxRadius: 28, attemptsPerBite: 20, blobSkipChance: 0.25, particle: { enabled: true, id: "decayed:storm_cluster_fake", chance: 0.25 }, filters: { eatObsidian: false, eatLiquids: false, eatBedrock: false, eatCmdBlocks: false, eatBarrier: false, eatStructureBlocks: false }, groups: { classic: { radius: 14, maxBites: 4, columnHeight: 3, scanDepth: 40, blobRadius: 1 }, huge: { radius: 21, maxBites: 6, columnHeight: 3, scanDepth: 48, blobRadius: 2 }, devour: { radius: 28, maxBites: 8, columnHeight: 3, scanDepth: 56, blobRadius: 2 } }, ai: { enabled: true, aggressive: { bitesMult: 1.3 }, defensive: { bitesMult: 0.5 }, siege: { radiusMult: 1.5, bitesMult: 1.5, blobAdd: 1 }, useStormAI: true, alertnessRadiusScale: 0, alertnessBitesScale: 0 } };
 var cached4;
 var nextConfigTick = -1;
@@ -28581,9 +33430,9 @@ var getConfig = () => {
 var buildMask = (radius2) => {
   const out = [], r2 = radius2 * radius2;
   for (let x = -radius2; x <= radius2; x++) for (let z = -radius2; z <= radius2; z++) {
-    const distanceSquared3 = x * x + z * z;
-    if (!distanceSquared3 || distanceSquared3 > r2) continue;
-    out.push({ dx: x, dz: z, distanceSquared: distanceSquared3 });
+    const distanceSquared4 = x * x + z * z;
+    if (!distanceSquared4 || distanceSquared4 > r2) continue;
+    out.push({ dx: x, dz: z, distanceSquared: distanceSquared4 });
   }
   out.sort((a, b2) => a.distanceSquared - b2.distanceSquared);
   return out;
@@ -28658,7 +33507,7 @@ var processStorm = (entity, config3) => {
   const location = entity.location, baseX = Math.floor(location.x), baseZ = Math.floor(location.z), radiusSquared = radius2 * radius2, maxTries = bites * config3.attemptsPerBite, exclude = excludedStormBlocks(config3.filters);
   let done = 0, tries = 0, blockOps = 0, air2;
   try {
-    air2 = BlockPermutation9.resolve("minecraft:air");
+    air2 = BlockPermutation10.resolve("minecraft:air");
   } catch (error) {
     reportCaughtError("systems/destruction", 'air=BlockPermutation.resolve("minecraft:air") at source line 55', error);
     return;
@@ -28754,7 +33603,7 @@ registerTickTask({ id: "storm-destruction", scope: "Destruction", lane: "gamepla
 } });
 
 // src/systems/portal_break.ts
-import { system as system80, world as world49, EntityDamageCause as EntityDamageCause7, BlockVolume as BlockVolume2, BlockPermutation as BlockPermutation10 } from "@minecraft/server";
+import { system as system80, world as world50, EntityDamageCause as EntityDamageCause8, BlockVolume as BlockVolume2, BlockPermutation as BlockPermutation11 } from "@minecraft/server";
 var DP = "n:a39ff56c-3488-4ac6-b8c8-85f1eddbda2e";
 var PEBBLE_ID = "decayed:obsidian_pebbles";
 var PEBBLE_RADIUS = 6;
@@ -28764,7 +33613,7 @@ var REPLACEABLE = /* @__PURE__ */ new Set(["minecraft:air", "minecraft:cave_air"
 var LIQUID_BLOCKS = /* @__PURE__ */ new Set(["minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava"]);
 var SUPPORT_BLOCK_SKIP = /* @__PURE__ */ new Set(["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:portal"]);
 var DIRS = ["north", "south", "east", "west"];
-world49.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/portal_break/event:PlayerDimensionChangeAfterEventSignal", ({ player, fromDimension, toDimension }) => {
+world50.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/portal_break/event:PlayerDimensionChangeAfterEventSignal", ({ player, fromDimension, toDimension }) => {
   if (fromDimension.id !== "minecraft:overworld" || toDimension.id !== "minecraft:nether") return countRuntimeOperation("dynamicWrites"), player.setDynamicProperty(DP, false);
   let location;
   try {
@@ -28782,7 +33631,7 @@ world49.afterEvents.playerDimensionChange.subscribe(profileCallback("systems/por
   }
   countRuntimeOperation("dynamicWrites"), player.setDynamicProperty(DP, false);
 }));
-world49.afterEvents.entityHurt.subscribe(profileCallback("systems/portal_break/event:EntityHurtAfterEventSignal", (event) => {
+world50.afterEvents.entityHurt.subscribe(profileCallback("systems/portal_break/event:EntityHurtAfterEventSignal", (event) => {
   const entity = event.hurtEntity, player = event.damageSource?.damagingEntity;
   if (!entity?.isValid || entity.typeId !== "minecraft:chicken") return;
   if (!player?.isValid || player.typeId !== "minecraft:player" || !player.hasTag?.("skyexplodingchicken")) return;
@@ -28792,7 +33641,7 @@ world49.afterEvents.entityHurt.subscribe(profileCallback("systems/portal_break/e
     reportCaughtError("systems/portal_break", "entity.dimension.createExplosion(entity.location,8) at source line 29", error);
   }
 }));
-world49.afterEvents.entityDie.subscribe(profileCallback("systems/portal_break/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
+world50.afterEvents.entityDie.subscribe(profileCallback("systems/portal_break/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
   if (deadEntity.typeId === "minecraft:player") try {
     countRuntimeOperation("dynamicWrites"), deadEntity.setDynamicProperty(DP, false);
   } catch (error) {
@@ -28835,7 +33684,7 @@ var findPortal = (id, dimension, origin) => {
   return null;
 };
 scheduleInterval("systems/portal_break", "gameplay", () => {
-  const players3 = (countRuntimeOperation("entityQueries"), world49.getPlayers());
+  const players3 = (countRuntimeOperation("entityQueries"), world50.getPlayers());
   for (const player of players3.length ? [players3[portalPlayerCursor++ % players3.length]] : []) {
     if ((countRuntimeOperation("dynamicReads"), player.getDynamicProperty(DP)) !== true || player.dimension.id !== "minecraft:nether") {
       portalSearches.delete(player.id);
@@ -28876,7 +33725,7 @@ scheduleInterval("systems/portal_break", "gameplay", () => {
     }
     if ((countRuntimeOperation("entityQueries"), dimension.getEntities({ type: "misc:tentacle_break_portal", location: playerLocation, maxDistance: 10 })).length) {
       try {
-        player.applyDamage(7, { cause: EntityDamageCause7.wither });
+        player.applyDamage(7, { cause: EntityDamageCause8.wither });
       } catch (error) {
         reportCaughtError("systems/portal_break", "player.applyDamage(7,{cause:EntityDamageCause.wither}) at source line 51", error);
       }
@@ -28900,7 +33749,7 @@ scheduleInterval("systems/portal_break", "gameplay", () => {
         reportCaughtError("systems/portal_break", 'dimension.setBlockType(portal,"minecraft:air") at source line 60', error);
       }
       try {
-        const air2 = BlockPermutation10.resolve("minecraft:air"), { x, y, z } = tentacleLocation;
+        const air2 = BlockPermutation11.resolve("minecraft:air"), { x, y, z } = tentacleLocation;
         const volume = new BlockVolume2({ x: x + 2, y: y + 4, z: z + 2 }, { x: x - 1, y: y + 2, z: z - 1 });
         dimension.fillBlocks(volume, air2);
       } catch (error) {
@@ -28921,7 +33770,7 @@ var scatterObsidianPebbles = (dimension, center2) => {
       const base = (countRuntimeOperation("blockQueries"), dimension.getBlock({ x, y, z })), top = (countRuntimeOperation("blockQueries"), dimension.getBlock({ x, y: y + 1, z }));
       if (!base || !top || SUPPORT_BLOCK_SKIP.has(base.typeId) || LIQUID_BLOCKS.has(base.typeId) || !REPLACEABLE.has(top.typeId)) continue;
       try {
-        top.setPermutation(BlockPermutation10.resolve(PEBBLE_ID, { "minecraft:cardinal_direction": DIRS[Math.random() * DIRS.length | 0] }));
+        top.setPermutation(BlockPermutation11.resolve(PEBBLE_ID, { "minecraft:cardinal_direction": DIRS[Math.random() * DIRS.length | 0] }));
         placed++;
       } catch (error) {
         reportCaughtError("systems/portal_break", 'top.setPermutation(BlockPermutation.resolve(PEBBLE_ID,{"minecraft:cardinal_direction":DIRS[(Math.random()*DIRS.length)|0]}));placed++ at source line 81', error);
@@ -28930,7 +33779,7 @@ var scatterObsidianPebbles = (dimension, center2) => {
     }
   }
 };
-world49.afterEvents.playerLeave.subscribe(profileCallback("systems/portal_break/event:PlayerLeaveAfterEventSignal", ({ playerId }) => {
+world50.afterEvents.playerLeave.subscribe(profileCallback("systems/portal_break/event:PlayerLeaveAfterEventSignal", ({ playerId }) => {
   portalSearches.delete(playerId);
   nextPortalCheck.delete(playerId);
 }));
@@ -29441,7 +34290,7 @@ system82.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/ender
 }));
 
 // src/systems/StormDynamicFlight.ts
-import { system as system83, world as world50 } from "@minecraft/server";
+import { system as system83, world as world51 } from "@minecraft/server";
 var DEF4 = {
   enabled: true,
   // Master switch for this secondary storm flight/drift helper.
@@ -29763,7 +34612,7 @@ function collectFallback(tick2, c) {
   const seen = /* @__PURE__ */ new Set();
   const dims = [];
   try {
-    for (const p of (countRuntimeOperation("entityQueries"), world50.getAllPlayers())) {
+    for (const p of (countRuntimeOperation("entityQueries"), world51.getAllPlayers())) {
       try {
         const d = p.dimension;
         if (d && !seen.has(d.id)) {
@@ -29780,7 +34629,7 @@ function collectFallback(tick2, c) {
   if (!dims.length) {
     for (const id of ["overworld", "nether", "the_end"]) {
       try {
-        const d = world50.getDimension(id);
+        const d = world51.getDimension(id);
         if (d) {
           dims.push(d);
         }
@@ -29992,10 +34841,10 @@ var fixStormDistance = (player, dimension, shouldRespawn = false) => {
 };
 
 // src/main.ts
-import { Player as Player23, system as system88, world as world58 } from "@minecraft/server";
+import { Player as Player24, system as system88, world as world59 } from "@minecraft/server";
 
 // src/systems/endertownGenerator.ts
-import { StructureAnimationMode, StructureRotation, system as system85, world as world51 } from "@minecraft/server";
+import { StructureAnimationMode, StructureRotation, system as system85, world as world52 } from "@minecraft/server";
 import { MessageFormData } from "@minecraft/server-ui";
 var GENERATED_PROP = "endertown_generated";
 var BASE_Y = 45;
@@ -30027,7 +34876,7 @@ var index = 0;
 var activeDimension;
 var players2 = () => {
   try {
-    return countRuntimeOperation("entityQueries"), world51.getAllPlayers();
+    return countRuntimeOperation("entityQueries"), world52.getAllPlayers();
   } catch (error) {
     reportCaughtError("systems/endertownGenerator", "enumerate players", error);
     return [];
@@ -30054,7 +34903,7 @@ var fail3 = (message, detail) => {
 };
 var validateStructures = () => {
   try {
-    const ids2 = new Set(world51.structureManager.getPackStructureIds());
+    const ids2 = new Set(world52.structureManager.getPackStructureIds());
     const missing2 = STRUCTURE_GRID.filter((piece) => !ids2.has(piece.id));
     for (const piece of missing2) {
       logDiagnostic("Endertown", "error", "missing required structure", { id: piece.id });
@@ -30107,7 +34956,7 @@ var complete = () => {
     return;
   }
   try {
-    countRuntimeOperation("dynamicWrites"), world51.setDynamicProperty(GENERATED_PROP, true);
+    countRuntimeOperation("dynamicWrites"), world52.setDynamicProperty(GENERATED_PROP, true);
   } catch (error) {
     reportCaughtError("systems/endertownGenerator", "world.setDynamicProperty(GENERATED_PROP,true); at source line 129", error);
     fail3(
@@ -30136,7 +34985,7 @@ var placeNext = () => {
     return;
   }
   try {
-    world51.structureManager.place(piece.id, activeDimension, piece.location, {
+    world52.structureManager.place(piece.id, activeDimension, piece.location, {
       rotation: StructureRotation.Rotate270,
       includeEntities: true,
       waterlogged: false,
@@ -30161,7 +35010,7 @@ var placeNext = () => {
 function tryGenerateEndertown(dimension) {
   if (generating) return;
   try {
-    if ((countRuntimeOperation("dynamicReads"), world51.getDynamicProperty(GENERATED_PROP)) === true) return;
+    if ((countRuntimeOperation("dynamicReads"), world52.getDynamicProperty(GENERATED_PROP)) === true) return;
   } catch (error) {
     reportCaughtError("systems/endertownGenerator", "if(world.getDynamicProperty(GENERATED_PROP)===true)return; at source line 193", error);
     fail3(
@@ -30194,7 +35043,7 @@ function tryGenerateEndertown(dimension) {
 }
 
 // src/content/phlegm.ts
-import { ItemStack as ItemStack8, Player as Player21, system as system86, world as world52 } from "@minecraft/server";
+import { ItemStack as ItemStack8, Player as Player22, system as system86, world as world53 } from "@minecraft/server";
 
 // src/content/inventory.ts
 var center = (p) => ({ x: Math.floor(p.x) + 0.5, y: Math.floor(p.y), z: Math.floor(p.z) + 0.5 });
@@ -30239,15 +35088,15 @@ var takeOne = (container, slot) => {
 var BLOCK = "decayed:withered_phlegm_block";
 var ENTITY = "decayed:phlegm_container";
 var hitboxStates = /* @__PURE__ */ new WeakMap();
-world52.afterEvents.entityLoad.subscribe(profileCallback("content/phlegm/event:EntityLoadAfterEventSignal", ({ entity }) => {
+world53.afterEvents.entityLoad.subscribe(profileCallback("content/phlegm/event:EntityLoadAfterEventSignal", ({ entity }) => {
   if (entity.typeId === ENTITY) hitboxStates.delete(entity);
 }));
 var loot = ["diamond", "emerald", "gold_ingot", "redstone", "iron_axe", "diamond_chestplate", "iron_boots", "iron_ingot", "iron_helmet", "carrot", "wheat_seeds", "wheat", "potato", "golden_carrot", "golden_apple", "enchanted_golden_apple", "glow_berries", "obsidian", "slime_ball", "arrow", "name_tag"];
-var ensure = (block, natural) => {
+var ensure = (block, natural2) => {
   const entity = ensureInventory(block, ENTITY), inventory = containerOf(entity);
   if (inventory && (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:loot_initialized")) !== true) {
     countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:loot_initialized", true);
-    if (natural) {
+    if (natural2) {
       for (let i2 = 0; i2 < inventory.size; i2++) if (Math.random() < 0.4) {
         const item = new ItemStack8("minecraft:" + loot[Math.floor(Math.random() * loot.length)]);
         item.amount = Math.min(item.maxAmount, 1 + Math.floor(Math.random() * 7));
@@ -30257,10 +35106,10 @@ var ensure = (block, natural) => {
   }
   return entity;
 };
-world52.afterEvents.playerPlaceBlock.subscribe(profileCallback("content/phlegm/event:PlayerPlaceBlockAfterEventSignal", ({ block }) => {
+world53.afterEvents.playerPlaceBlock.subscribe(profileCallback("content/phlegm/event:PlayerPlaceBlockAfterEventSignal", ({ block }) => {
   if (block.typeId === BLOCK) ensure(block, false);
 }));
-world52.afterEvents.playerBreakBlock.subscribe(profileCallback("content/phlegm/event:PlayerBreakBlockAfterEventSignal", ({ block, brokenBlockPermutation }) => {
+world53.afterEvents.playerBreakBlock.subscribe(profileCallback("content/phlegm/event:PlayerBreakBlockAfterEventSignal", ({ block, brokenBlockPermutation }) => {
   if (brokenBlockPermutation.type.id !== BLOCK) return;
   for (const entity of (countRuntimeOperation("entityQueries"), block.dimension.getEntities({ type: ENTITY, location: center(block.location), maxDistance: 0.2 }))) {
     dropInventory(entity);
@@ -30288,11 +35137,11 @@ system86.beforeEvents.startup.subscribe(profileCallback("content/phlegm/event:St
     }
   }
 }))));
-world52.afterEvents.entityContainerOpened.subscribe(profileCallback("content/phlegm/event:EntityContainerOpenedAfterEventSignal", ({ entity, openSource }) => {
-  if (entity.typeId === ENTITY && openSource.entity instanceof Player21) entity.dimension.playSound("decayed:withered_phlegm_block.open", entity.location);
+world53.afterEvents.entityContainerOpened.subscribe(profileCallback("content/phlegm/event:EntityContainerOpenedAfterEventSignal", ({ entity, openSource }) => {
+  if (entity.typeId === ENTITY && openSource.entity instanceof Player22) entity.dimension.playSound("decayed:withered_phlegm_block.open", entity.location);
 }));
-world52.afterEvents.entityContainerClosed.subscribe(profileCallback("content/phlegm/event:EntityContainerClosedAfterEventSignal", ({ entity, closeSource }) => {
-  if (entity.isValid && entity.typeId === ENTITY && closeSource.entity instanceof Player21) entity.dimension.playSound("decayed:withered_phlegm_block.close", entity.location);
+world53.afterEvents.entityContainerClosed.subscribe(profileCallback("content/phlegm/event:EntityContainerClosedAfterEventSignal", ({ entity, closeSource }) => {
+  if (entity.isValid && entity.typeId === ENTITY && closeSource.entity instanceof Player22) entity.dimension.playSound("decayed:withered_phlegm_block.close", entity.location);
 }));
 scheduleInterval("content/phlegm", "gameplay", () => {
   for (const dimension of cache.dimensions) for (const entity of (countRuntimeOperation("entityQueries"), dimension.getEntities({ type: ENTITY }))) try {
@@ -30315,7 +35164,7 @@ scheduleInterval("content/phlegm", "gameplay", () => {
 }, 20);
 
 // src/content/superBeacon.ts
-import { GameMode as GameMode12, ItemStack as ItemStack9, system as system87, world as world53 } from "@minecraft/server";
+import { GameMode as GameMode12, ItemStack as ItemStack9, system as system87, world as world54 } from "@minecraft/server";
 var BLOCK2 = "decayed:super_beacon";
 var ENTITY2 = "decayed:super_beacon_inventory";
 var recipes = {
@@ -30393,7 +35242,7 @@ system87.beforeEvents.startup.subscribe(profileCallback("content/superBeacon/eve
     }
   }
 }))));
-world53.afterEvents.playerBreakBlock.subscribe(profileCallback("content/superBeacon/event:PlayerBreakBlockAfterEventSignal", ({ block, brokenBlockPermutation }) => {
+world54.afterEvents.playerBreakBlock.subscribe(profileCallback("content/superBeacon/event:PlayerBreakBlockAfterEventSignal", ({ block, brokenBlockPermutation }) => {
   if (brokenBlockPermutation.type.id !== BLOCK2) return;
   for (const entity of (countRuntimeOperation("entityQueries"), block.dimension.getEntities({ type: ENTITY2, location: center(block.location), maxDistance: 0.2 }))) {
     dropInventory(entity);
@@ -30415,20 +35264,20 @@ scheduleInterval("content/beacon", "gameplay", () => {
 }, 20);
 
 // src/content/bowels.ts
-import { world as world54 } from "@minecraft/server";
+import { world as world55 } from "@minecraft/server";
 var CORE = "decayed:command_block_bowels";
-world54.afterEvents.entityHurt.subscribe(profileCallback("content/bowels/event:EntityHurtAfterEventSignal", ({ hurtEntity }) => {
+world55.afterEvents.entityHurt.subscribe(profileCallback("content/bowels/event:EntityHurtAfterEventSignal", ({ hurtEntity }) => {
   if (hurtEntity.typeId !== CORE) return;
   hurtEntity.playAnimation("animation.decayed_content.command_blockbowels.hit");
   hurtEntity.dimension.playSound("decayed:bowels.hurt", hurtEntity.location);
 }));
-world54.afterEvents.entityDie.subscribe(profileCallback("content/bowels/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
+world55.afterEvents.entityDie.subscribe(profileCallback("content/bowels/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
   if (deadEntity.typeId !== CORE) return;
   deadEntity.dimension.playSound("decayed:bowels.tremble", deadEntity.location);
 }));
 
 // src/content/phaseometer.ts
-import { EasingType, Player as Player22, world as world55 } from "@minecraft/server";
+import { EasingType, Player as Player23, world as world56 } from "@minecraft/server";
 
 // src/content/stormState.ts
 var stormState = (entity) => {
@@ -30466,25 +35315,25 @@ var stop2 = (player) => {
   player.onScreenDisplay.setActionBar("");
   player.playSound("item.spyglass.stop_using");
 };
-world55.afterEvents.itemStartUse.subscribe(profileCallback("content/phaseometer/event:ItemStartUseAfterEventSignal", ({ source, itemStack }) => {
+world56.afterEvents.itemStartUse.subscribe(profileCallback("content/phaseometer/event:ItemStartUseAfterEventSignal", ({ source, itemStack }) => {
   if (!ids.has(itemStack.typeId) || active4.has(source.id)) return;
   active4.set(source.id, { player: source, dimension: source.dimension.id, slot: source.selectedSlotIndex, item: itemStack.typeId });
   countRuntimeOperation("dynamicWrites"), source.setDynamicProperty("decayed:phaseometer_active", true);
   source.camera.setFov({ fov: 30, easeOptions: { easeType: EasingType.InOutCubic, easeTime: 0.25 } });
   source.playSound("item.spyglass.use");
 }));
-world55.afterEvents.itemStopUse.subscribe(profileCallback("content/phaseometer/event:ItemStopUseAfterEventSignal", ({ source, itemStack }) => {
+world56.afterEvents.itemStopUse.subscribe(profileCallback("content/phaseometer/event:ItemStopUseAfterEventSignal", ({ source, itemStack }) => {
   if (itemStack && ids.has(itemStack.typeId)) stop2(source);
 }));
-world55.afterEvents.itemCompleteUse.subscribe(profileCallback("content/phaseometer/event:ItemCompleteUseAfterEventSignal", ({ source, itemStack }) => {
+world56.afterEvents.itemCompleteUse.subscribe(profileCallback("content/phaseometer/event:ItemCompleteUseAfterEventSignal", ({ source, itemStack }) => {
   if (itemStack && ids.has(itemStack.typeId)) stop2(source);
 }));
-world55.afterEvents.playerDimensionChange.subscribe(profileCallback("content/phaseometer/event:PlayerDimensionChangeAfterEventSignal", ({ player }) => stop2(player)));
-world55.afterEvents.entityDie.subscribe(profileCallback("content/phaseometer/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
-  if (deadEntity instanceof Player22) stop2(deadEntity);
+world56.afterEvents.playerDimensionChange.subscribe(profileCallback("content/phaseometer/event:PlayerDimensionChangeAfterEventSignal", ({ player }) => stop2(player)));
+world56.afterEvents.entityDie.subscribe(profileCallback("content/phaseometer/event:EntityDieAfterEventSignal", ({ deadEntity }) => {
+  if (deadEntity instanceof Player23) stop2(deadEntity);
 }));
-world55.afterEvents.playerLeave.subscribe(profileCallback("content/phaseometer/event:PlayerLeaveAfterEventSignal", ({ playerId }) => active4.delete(playerId)));
-world55.afterEvents.playerSpawn.subscribe(profileCallback("content/phaseometer/event:PlayerSpawnAfterEventSignal", ({ player }) => stop2(player)));
+world56.afterEvents.playerLeave.subscribe(profileCallback("content/phaseometer/event:PlayerLeaveAfterEventSignal", ({ playerId }) => active4.delete(playerId)));
+world56.afterEvents.playerSpawn.subscribe(profileCallback("content/phaseometer/event:PlayerSpawnAfterEventSignal", ({ player }) => stop2(player)));
 scheduleInterval("content/phaseometer", "visual", () => {
   for (const player of cache.players) if (!active4.has(player.id) && (countRuntimeOperation("dynamicReads"), player.getDynamicProperty("decayed:phaseometer_active")) === true) stop2(player);
   for (const entry of active4.values()) try {
@@ -30516,7 +35365,7 @@ scheduleInterval("content/phaseometer", "visual", () => {
 }, 5);
 
 // src/biology/mobs.ts
-import { EquipmentSlot as EquipmentSlot7, world as world56 } from "@minecraft/server";
+import { EquipmentSlot as EquipmentSlot7, world as world57 } from "@minecraft/server";
 var names2 = ["bee", "cat", "chicken", "cow", "creeper", "iron_golem", "mooshroom", "parrot", "phantom", "pig", "pillager", "skeleton", "snow_golem", "spider", "villager", "vindicator", "wolf", "zombie"];
 var types = new Map(names2.map((name) => ["minecraft:" + name, "decayed:withered_" + name]));
 var sick = /* @__PURE__ */ new Map();
@@ -30528,8 +35377,8 @@ var enroll4 = (e) => {
   if (sick.size < 256) sick.set(e.id, e);
   if (aggressionEntities.size < 1024) aggressionEntities.set(e.id, e);
 };
-world56.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll4(entity)));
-world56.afterEvents.entityLoad.subscribe(profileCallback("biology/mobs/event:EntityLoadAfterEventSignal", ({ entity }) => enroll4(entity)));
+world57.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll4(entity)));
+world57.afterEvents.entityLoad.subscribe(profileCallback("biology/mobs/event:EntityLoadAfterEventSignal", ({ entity }) => enroll4(entity)));
 var convert = (entity) => {
   const target = types.get(entity.typeId);
   if (sick.size >= 64 || !target || entity.nameTag || entity.getComponent("minecraft:is_baby") || entity.getComponent("minecraft:tameable")?.isTamed || entity.getComponent("minecraft:leashable")?.isLeashed || entity.getComponent("minecraft:inventory") || entity.getComponent("minecraft:rideable")?.getRiders().length || entity.typeId === "minecraft:villager" || (countRuntimeOperation("dynamicReads"), entity.getDynamicProperty("decayed:sickness_cured"))) return false;
@@ -30570,7 +35419,7 @@ scheduleInterval("biology/mobs", "background", () => {
     }
   }
   const players3 = cache.players ?? [], player = players3.length ? players3[cursor6++ % players3.length] : void 0;
-  if (!player?.isValid || !world56.gameRules.mobGriefing || !nearbyStorm(player, 96)) return;
+  if (!player?.isValid || !world57.gameRules.mobGriefing || !nearbyStorm(player, 96)) return;
   try {
     const candidates2 = (countRuntimeOperation("entityQueries"), player.dimension.getEntities({ location: player.location, maxDistance: 24, closest: 8, families: ["mob"] }));
     for (const entity of candidates2) {
@@ -30583,7 +35432,7 @@ scheduleInterval("biology/mobs", "background", () => {
     reportCaughtError("biology/mobs", "bounded infection", error);
   }
 }, 100);
-world56.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:EntityHurtAfterEventSignal", ({ hurtEntity, damageSource }) => {
+world57.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:EntityHurtAfterEventSignal", ({ hurtEntity, damageSource }) => {
   const attacker = damageSource.damagingEntity;
   if (!attacker?.typeId.startsWith("decayed:withered_")) return;
   try {
@@ -30593,7 +35442,7 @@ world56.afterEvents.entityHurt.subscribe(profileCallback("biology/mobs/event:Ent
     reportCaughtError("biology/mobs", "infectious attack", error);
   }
 }));
-world56.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal", ({ entity, cause }) => {
+world57.afterEvents.entitySpawn.subscribe(profileCallback("biology/mobs/event:EntitySpawnAfterEventSignal", ({ entity, cause }) => {
   if (String(cause) === "Transformed" && (types.has(entity.typeId) || entity.typeId === "minecraft:villager_v2")) countRuntimeOperation("dynamicWrites"), entity.setDynamicProperty("decayed:sickness_cured", true);
 }));
 var AGGRESSION_RADIUS = 96;
@@ -30623,7 +35472,7 @@ scheduleInterval("biology/witheringAggression", "gameplay", () => {
 }, 20);
 
 // src/biology/tentacle.ts
-import { world as world57 } from "@minecraft/server";
+import { world as world58 } from "@minecraft/server";
 var tentacles = /* @__PURE__ */ new Map();
 var cooldown = /* @__PURE__ */ new Map();
 var cursor7 = 0;
@@ -30633,11 +35482,11 @@ var enroll5 = (entity) => {
     else tentacles.set(entity.id, entity);
   }
 };
-world57.afterEvents.entitySpawn.subscribe(profileCallback("biology/tentacle/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll5(entity)));
-world57.afterEvents.entityLoad.subscribe(profileCallback("biology/tentacle/event:EntityLoadAfterEventSignal", ({ entity }) => enroll5(entity)));
+world58.afterEvents.entitySpawn.subscribe(profileCallback("biology/tentacle/event:EntitySpawnAfterEventSignal", ({ entity }) => enroll5(entity)));
+world58.afterEvents.entityLoad.subscribe(profileCallback("biology/tentacle/event:EntityLoadAfterEventSignal", ({ entity }) => enroll5(entity)));
 scheduleInterval("biology/tentacle", "gameplay", () => {
   if (PROCEDURAL_TENTACLE_TEST.enabled) return;
-  const now = world57.getAbsoluteTime();
+  const now2 = world58.getAbsoluteTime();
   for (const [id, e] of tentacles) {
     if (!e.isValid) {
       tentacles.delete(id);
@@ -30646,21 +35495,21 @@ scheduleInterval("biology/tentacle", "gameplay", () => {
     try {
       const owner = String((countRuntimeOperation("dynamicReads"), e.getDynamicProperty("decayed:tentacle_owner")) ?? "");
       if (owner) {
-        const storm = world57.getEntity(owner);
+        const storm = world58.getEntity(owner);
         if (!storm?.isValid || storm.dimension.id !== e.dimension.id || (storm.getComponent("minecraft:health")?.currentValue ?? 0) <= 0 || storm.getProperty("decayed:storm_cycles") !== "devour" || !cache.players.some((p) => p.isValid && p.dimension.id === e.dimension.id && distanceSquared(p.location, e.location) < 48 * 48)) e.triggerEvent("decayed:expire");
       }
     } catch (error) {
       reportCaughtError("biology/tentacle", "check owner", error);
     }
   }
-  for (const [id, time] of cooldown) if (time <= now) cooldown.delete(id);
-  if (getSchedulerHealth().pressure >= 2 || tentacles.size >= 8 || !world57.gameRules.doMobSpawning || world57.getDifficulty() === "Peaceful") return;
+  for (const [id, time] of cooldown) if (time <= now2) cooldown.delete(id);
+  if (getSchedulerHealth().pressure >= 2 || tentacles.size >= 8 || !world58.gameRules.doMobSpawning || world58.getDifficulty() === "Peaceful") return;
   const players3 = cache.players ?? [], player = players3.length ? players3[cursor7++ % players3.length] : void 0;
   if (!player?.isValid || !["Survival", "Adventure"].includes(player.getGameMode())) return;
   try {
     const storm = nearbyStorm(player, 120, true);
     if (!storm || cooldown.has(storm.id) || [...tentacles.values()].filter((e2) => e2.isValid && (countRuntimeOperation("dynamicReads"), e2.getDynamicProperty("decayed:tentacle_owner")) === storm.id).length >= 2) return;
-    cooldown.set(storm.id, now + 400);
+    cooldown.set(storm.id, now2 + 400);
     const origin = { x: player.location.x + 6 * (Math.random() < 0.5 ? -1 : 1), y: player.location.y + 4, z: player.location.z + Math.random() * 6 - 3 };
     const ground = (countRuntimeOperation("raycasts"), player.dimension.getBlockFromRay(origin, { x: 0, y: -1, z: 0 }, { maxDistance: 10, includeLiquidBlocks: true }))?.block;
     if (!ground || ground.isLiquid || !ground.above()?.isAir || !ground.above(3)?.isAir) return;
@@ -30677,7 +35526,7 @@ scheduleInterval("biology/tentacle", "gameplay", () => {
 var repairStormDistance = (player, dimension, shouldRespawn) => {
   void fixStormDistance(player, dimension, shouldRespawn).catch(profileCallback("main/catch:0", (error) => reportCaughtError("main", "repair storm distance", error, { level: "error", cooldownTicks: 40 })));
 };
-world58.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal", ({ player, initialSpawn }) => {
+world59.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal", ({ player, initialSpawn }) => {
   if (!initialSpawn) return;
   const stormRespawn = (countRuntimeOperation("entityQueries"), player.dimension.getPlayers()).length > 1 ? false : true;
   repairStormDistance(player, player.dimension, stormRespawn);
@@ -30685,14 +35534,14 @@ world58.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpaw
     console.info("Main.js systems loaded successfully");
   }, 60);
 }));
-world58.afterEvents.playerDimensionChange.subscribe(
+world59.afterEvents.playerDimensionChange.subscribe(
   profileCallback("main/event:PlayerDimensionChangeAfterEventSignal", ({ player, toDimension }) => repairStormDistance(player, toDimension))
 );
 system88.afterEvents.scriptEventReceive.subscribe(profileCallback("main/event:ScriptEventCommandMessageAfterEventSignal", ({ sourceEntity, id }) => {
-  if (!(sourceEntity instanceof Player23) || id !== "test:playerjoin") return;
+  if (!(sourceEntity instanceof Player24) || id !== "test:playerjoin") return;
   repairStormDistance(sourceEntity, sourceEntity.dimension, true);
 }));
-world58.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal", ({ initialSpawn }) => {
+world59.afterEvents.playerSpawn.subscribe(profileCallback("main/event:PlayerSpawnAfterEventSignal", ({ initialSpawn }) => {
   if (!initialSpawn) return;
   const ow = overworld();
   if (ow) tryGenerateEndertown(ow);

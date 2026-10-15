@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.40",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:ivor_speed_potion",
@@ -16,9 +16,6 @@
 			}
 		},
 		"components": {
-			"minecraft:custom_components": [
-				"decayed:potion"
-			],
 			"minecraft:loot": "loot_tables/blocks/storymode_blocks/ivor_potions/decayed_ivor_speed_potion.json",
 			"minecraft:map_color": "#BF9000",
 			"minecraft:material_instances": {
@@ -57,7 +54,8 @@
 			},
 			"minecraft:destructible_by_mining": {
 				"seconds_to_destroy": 0.5
-			}
+			},
+			"decayed:potion": {}
 		},
 		"permutations": [
 			{

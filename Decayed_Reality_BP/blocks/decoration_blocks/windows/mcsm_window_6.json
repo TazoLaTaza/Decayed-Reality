@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.80",
+	"format_version": "1.26.0",
 	"minecraft:block": {
 		"description": {
 			"identifier": "decayed:mcsm_window_6",
@@ -36,9 +36,7 @@
 			"minecraft:map_color": "#edf9ff",
 			"minecraft:light_dampening": 15,
 			"minecraft:light_emission": 0,
-			"minecraft:custom_components": [
-				"kai:on_interact"
-			]
+			"kai:on_interact": {}
 		},
 		"permutations": [
 			{

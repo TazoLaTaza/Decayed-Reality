@@ -27,9 +27,7 @@
 					"minecraft:transform_materials"
 				]
 			},
-			"minecraft:custom_components": [
-				"decayed_enchanted_command_book:trigger"
-			]
+			"decayed_enchanted_command_book:trigger": {}
 		}
 	}
 }

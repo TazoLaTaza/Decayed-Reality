@@ -1557,7 +1557,6 @@
         "t_large_left_owner_c": "controller.animation.wither_storm.tentacles.large_left.owner",
         "t_lower_1_destroyer_c": "controller.animation.wither_storm.tentacles.lower_1.destroyer",
         "t_lower_1_devour_c": "controller.animation.wither_storm.tentacles.lower_1.devour",
-        "t_lower_1_layout_c": "controller.animation.wither_storm.tentacles.lower_1.layout",
         "t_lower_1_damage_c": "controller.animation.wither_storm.tentacles.lower_1.damage",
         "t_lower_1_owner_c": "controller.animation.wither_storm.tentacles.lower_1.owner",
         "t_lower_2_destroyer_c": "controller.animation.wither_storm.tentacles.lower_2.destroyer",

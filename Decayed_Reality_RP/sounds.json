@@ -1,24 +1,30 @@
 {
 	"entity_sounds": {
 		"entities": {
-            			"decayed:storm_tentacle_hitbox": {
+			"decayed:storm_tentacle_hitbox": {
 				"events": {
 					"ambient": "mob.tentacle.idle",
 					"death": "mob.tentacle.death",
 					"hurt": "mob.tentacle.hurt"
 				},
-				"pitch": [0.4, 1.2],
+				"pitch": [
+					0.4,
+					1.2
+				],
 				"volume": 4
 			},
-      			"decayed:tentacle": {
+			"decayed:tentacle": {
 				"events": {
 					"ambient": "mob.tentacle.idle",
 					"death": "mob.tentacle.death",
 					"hurt": "mob.tentacle.hurt",
-          "attack": "decayed.bio.mob.tentacle.attack",
-         "roar": "decayed.bio.mob.tentacle.attack"
+					"attack": "decayed.bio.mob.tentacle.attack",
+					"roar": "decayed.bio.mob.tentacle.attack"
 				},
-				"pitch": [0.4, 1.2],
+				"pitch": [
+					0.4,
+					1.2
+				],
 				"volume": 2
 			},
 			"decayed:storm_head": {
@@ -31,7 +37,10 @@
 						"volume": 600
 					}
 				},
-				"pitch": [0.4, 1.2],
+				"pitch": [
+					0.4,
+					1.2
+				],
 				"volume": 1
 			},
 			"decayed:cluster": {
@@ -39,7 +48,10 @@
 					"death": "block.cluster_consume",
 					"hurt": "block.big_cluster"
 				},
-				"pitch": [0.4, 1.2],
+				"pitch": [
+					0.4,
+					1.2
+				],
 				"volume": 1
 			},
 			"decayed:attack_tentacle": {
@@ -47,7 +59,10 @@
 					"death": "block.cluster_consume",
 					"hurt": "block.big_cluster"
 				},
-				"pitch": [0.4, 1.2],
+				"pitch": [
+					0.4,
+					1.2
+				],
 				"volume": 1
 			},
 			"decayed:commanded_wither": {
@@ -64,61 +79,88 @@
 					},
 					"warn": "mob.commanded_wither.ambient"
 				},
-				"pitch": [0.5, 1.2],
+				"pitch": [
+					0.5,
+					1.2
+				],
 				"volume": 3
 			},
 			"decayed:flaming_wither_skull": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"
 				},
-				"pitch": [0.7, 1.2],
+				"pitch": [
+					0.7,
+					1.2
+				],
 				"volume": 50
 			},
 			"decayed:shockwave": {
 				"events": {
 					"death": "wither.tentacle_whack"
 				},
-				"pitch": [0.7, 1.2],
+				"pitch": [
+					0.7,
+					1.2
+				],
 				"volume": 1
 			},
 			"decayed:flaming_wither_skull_rogue": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"
 				},
-				"pitch": [0.6, 0.9],
+				"pitch": [
+					0.6,
+					0.9
+				],
 				"volume": 0.9
 			},
 			"decayed:flaming_wither_skull_engineer": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"
 				},
-				"pitch": [0.8, 1.2],
+				"pitch": [
+					0.8,
+					1.2
+				],
 				"volume": 5
 			},
 			"decayed:flaming_wither_skull_warrior": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"
 				},
-				"pitch": [0.8, 1.2],
+				"pitch": [
+					0.8,
+					1.2
+				],
 				"volume": 5
 			},
 			"decayed:flaming_wither_skull_architect": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"
 				},
-				"pitch": [0.8, 1.2],
+				"pitch": [
+					0.8,
+					1.2
+				],
 				"volume": 5
 			},
 			"decayed:flaming_wither_skull_tormented": {
 				"events": {
 					"death": "mob.wither_storm_head.boom"
 				},
-				"pitch": [0.5, 0.8],
+				"pitch": [
+					0.5,
+					0.8
+				],
 				"volume": 5
 			},
 			"ender_dragon": {
 				"volume": 0,
-				"pitch": [0.8, 1.2],
+				"pitch": [
+					0.8,
+					1.2
+				],
 				"events": {
 					"mad": "mob.enderdragon.growl",
 					"hurt": "mob.enderdragon.hit",
@@ -128,7 +170,10 @@
 			},
 			"decayed:endertown_human": {
 				"volume": 0.8,
-				"pitch": [0.7, 1.5],
+				"pitch": [
+					0.7,
+					1.5
+				],
 				"events": {
 					"ambient": {
 						"sound": "mob.human.ambience",
@@ -143,7 +188,10 @@
 			},
 			"decayed:human_guard": {
 				"volume": 0.8,
-				"pitch": [0.7, 1],
+				"pitch": [
+					0.7,
+					1
+				],
 				"events": {
 					"ambient": {
 						"sound": "mob.human.ambience",
@@ -175,410 +223,389 @@
 					},
 					"spawn": "mob.irongolem.create"
 				},
-				"pitch": [1, 1],
+				"pitch": [
+					1,
+					1
+				],
 				"volume": 2
+			},
+			"decayed:withered_bee": {
+				"events": {
+					"ambient.pollinate": {
+						"sound": "mob.bee.pollinate",
+						"volume": 0.85
+					},
+					"attack": "mob.bee.sting",
+					"death": "mob.bee.death",
+					"hurt": "mob.bee.hurt",
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_cat": {
+				"events": {
+					"ambient": "mob.cat.straymeow",
+					"death": {
+						"pitch": 0.9,
+						"sound": "mob.cat.hit",
+						"volume": 0.5
+					},
+					"eat": "mob.cat.eat",
+					"hurt": {
+						"sound": "mob.cat.hit",
+						"volume": 0.45
+					},
+					"purr": "mob.cat.purr",
+					"purreow": "mob.cat.purreow",
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_chicken": {
+				"events": {
+					"ambient": "mob.chicken.say",
+					"death": "mob.chicken.hurt",
+					"hurt": "mob.chicken.hurt",
+					"plop": "mob.chicken.plop",
+					"step": {
+						"pitch": 1,
+						"sound": "mob.chicken.step",
+						"volume": 0.25
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_cow": {
+				"events": {
+					"ambient": "mob.cow.say",
+					"death": "mob.cow.hurt",
+					"hurt": "mob.cow.hurt",
+					"step": {
+						"pitch": [
+							0.9,
+							1.1
+						],
+						"sound": "mob.cow.step",
+						"volume": 0.65
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_creeper": {
+				"events": {
+					"death": "mob.creeper.death",
+					"fuse": {
+						"pitch": 0.5,
+						"sound": "random.fuse"
+					},
+					"hurt": "mob.creeper.say",
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_iron_golem": {
+				"events": {
+					"death": "mob.irongolem.death",
+					"hurt": "mob.irongolem.hit",
+					"irongolem.crack": "mob.irongolem.crack",
+					"irongolem.repair": "mob.irongolem.repair",
+					"step": {
+						"pitch": 1,
+						"sound": "mob.irongolem.walk"
+					},
+					"throw": {
+						"pitch": 1,
+						"sound": "mob.irongolem.throw"
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_mooshroom": {
+				"events": {
+					"ambient": "mob.cow.say",
+					"death": "mob.cow.hurt",
+					"eat": "mob.mooshroom.eat",
+					"hurt": "mob.cow.hurt",
+					"step": {
+						"pitch": [
+							0.9,
+							1.1
+						],
+						"sound": "mob.cow.step",
+						"volume": 0.65
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_parrot": {
+				"events": {
+					"ambient": "mob.parrot.idle",
+					"death": "mob.parrot.death",
+					"eat": "mob.parrot.eat",
+					"fly": "mob.parrot.fly",
+					"hurt": "mob.parrot.hurt",
+					"step": "mob.parrot.step",
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_phantom": {
+				"events": {
+					"ambient": "mob.phantom.idle",
+					"attack": "mob.phantom.bite",
+					"death": "mob.phantom.death",
+					"flap": "mob.phantom.flap",
+					"hurt": "mob.phantom.hurt",
+					"swoop": {
+						"pitch": [
+							0.95,
+							1.05
+						],
+						"sound": "mob.phantom.swoop"
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 10
+			},
+			"decayed:withered_pig": {
+				"events": {
+					"ambient": "mob.pig.say",
+					"death": "mob.pig.death",
+					"hurt": "mob.pig.say",
+					"step": {
+						"pitch": 1,
+						"sound": "mob.pig.step",
+						"volume": 0.2
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_pillager": {
+				"events": {
+					"ambient": "mob.pillager.idle",
+					"death": "mob.pillager.death",
+					"hurt": "mob.pillager.hurt",
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_skeleton": {
+				"events": {
+					"ambient": "mob.skeleton.say",
+					"death": "mob.skeleton.death",
+					"hurt": {
+						"sound": "mob.skeleton.hurt",
+						"volume": 0.7
+					},
+					"step": {
+						"pitch": 1,
+						"sound": "mob.skeleton.step"
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_snow_golem": {
+				"events": {
+					"death": "mob.snowgolem.death",
+					"hurt": "mob.snowgolem.hurt",
+					"shoot": {
+						"pitch": [
+							0.33,
+							0.5
+						],
+						"sound": "mob.snowgolem.shoot"
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_spider": {
+				"events": {
+					"ambient": "mob.spider.say",
+					"death": "mob.spider.death",
+					"hurt": "mob.spider.say",
+					"step": {
+						"pitch": 1,
+						"sound": "mob.spider.step"
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_villager": {
+				"events": {
+					"ambient": "mob.zombie_villager.say",
+					"death": "mob.zombie_villager.death",
+					"hurt": "mob.zombie_villager.hurt",
+					"step": {
+						"pitch": 1,
+						"sound": "mob.zombie.step",
+						"volume": 0.45
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_vindicator": {
+				"events": {
+					"ambient": "mob.vindicator.idle",
+					"death": "mob.vindicator.death",
+					"hurt": "mob.vindicator.hurt",
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.7,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_wolf": {
+				"events": {
+					"ambient": "mob.wolf.bark",
+					"death": "mob.wolf.death",
+					"growl": "mob.wolf.growl",
+					"hurt": "mob.wolf.hurt",
+					"hurt.reduced": "armor.damage_wolf",
+					"pant": "mob.wolf.panting",
+					"shake": {
+						"pitch": [
+							0.8,
+							1.2
+						],
+						"sound": "mob.wolf.shake"
+					},
+					"step": {
+						"pitch": 1,
+						"sound": "mob.wolf.step",
+						"volume": 0.65
+					},
+					"whine": "mob.wolf.whine",
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
+			},
+			"decayed:withered_zombie": {
+				"events": {
+					"ambient": "mob.zombie.say",
+					"death": "mob.zombie.death",
+					"hurt": "mob.zombie.hurt",
+					"step": {
+						"pitch": 1,
+						"sound": "mob.zombie.step",
+						"volume": 0.15
+					},
+					"remedy": "mob.zombie.remedy",
+					"unfect": "mob.zombie.unfect"
+				},
+				"pitch": [
+					0.6,
+					1
+				],
+				"volume": 1
 			}
-		,
-
-  "decayed:withered_bee": {
-  "events": {
-    "ambient.pollinate": {
-      "sound": "mob.bee.pollinate",
-      "volume": 0.85
-    },
-    "attack": "mob.bee.sting",
-    "death": "mob.bee.death",
-    "eat": "",
-    "hurt": "mob.bee.hurt",
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_cat": {
-  "events": {
-    "ambient": "mob.cat.straymeow",
-    "death": {
-      "pitch": 0.9,
-      "sound": "mob.cat.hit",
-      "volume": 0.5
-    },
-    "eat": "mob.cat.eat",
-    "hurt": {
-      "sound": "mob.cat.hit",
-      "volume": 0.45
-    },
-    "purr": "mob.cat.purr",
-    "purreow": "mob.cat.purreow",
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_chicken": {
-  "events": {
-    "ambient": "mob.chicken.say",
-    "death": "mob.chicken.hurt",
-    "hurt": "mob.chicken.hurt",
-    "plop": "mob.chicken.plop",
-    "step": {
-      "pitch": 1,
-      "sound": "mob.chicken.step",
-      "volume": 0.25
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_cow": {
-  "events": {
-    "ambient": "mob.cow.say",
-    "death": "mob.cow.hurt",
-    "hurt": "mob.cow.hurt",
-    "step": {
-      "pitch": [
-        0.9,
-        1.1
-      ],
-      "sound": "mob.cow.step",
-      "volume": 0.65
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_creeper": {
-  "events": {
-    "death": "mob.creeper.death",
-    "fuse": {
-      "pitch": 0.5,
-      "sound": "random.fuse"
-    },
-    "hurt": "mob.creeper.say",
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_iron_golem": {
-  "events": {
-    "ambient": "",
-    "death": "mob.irongolem.death",
-    "hurt": "mob.irongolem.hit",
-    "irongolem.crack": "mob.irongolem.crack",
-    "irongolem.repair": "mob.irongolem.repair",
-    "step": {
-      "pitch": 1,
-      "sound": "mob.irongolem.walk"
-    },
-    "throw": {
-      "pitch": 1,
-      "sound": "mob.irongolem.throw"
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_mooshroom": {
-  "events": {
-    "ambient": "mob.cow.say",
-    "death": "mob.cow.hurt",
-    "eat": "mob.mooshroom.eat",
-    "hurt": "mob.cow.hurt",
-    "step": {
-      "pitch": [
-        0.9,
-        1.1
-      ],
-      "sound": "mob.cow.step",
-      "volume": 0.65
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_parrot": {
-  "events": {
-    "ambient": "mob.parrot.idle",
-    "death": "mob.parrot.death",
-    "eat": "mob.parrot.eat",
-    "fly": "mob.parrot.fly",
-    "hurt": "mob.parrot.hurt",
-    "step": "mob.parrot.step",
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_phantom": {
-  "events": {
-    "ambient": "mob.phantom.idle",
-    "attack": "mob.phantom.bite",
-    "death": "mob.phantom.death",
-    "flap": "mob.phantom.flap",
-    "hurt": "mob.phantom.hurt",
-    "swoop": {
-      "pitch": [
-        0.95,
-        1.05
-      ],
-      "sound": "mob.phantom.swoop"
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 10
-},
-  "decayed:withered_pig": {
-  "events": {
-    "ambient": "mob.pig.say",
-    "death": "mob.pig.death",
-    "eat": "",
-    "hurt": "mob.pig.say",
-    "step": {
-      "pitch": 1,
-      "sound": "mob.pig.step",
-      "volume": 0.2
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_pillager": {
-  "events": {
-    "ambient": "mob.pillager.idle",
-    "death": "mob.pillager.death",
-    "hurt": "mob.pillager.hurt",
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_skeleton": {
-  "events": {
-    "ambient": "mob.skeleton.say",
-    "death": "mob.skeleton.death",
-    "hurt": {
-      "sound": "mob.skeleton.hurt",
-      "volume": 0.7
-    },
-    "step": {
-      "pitch": 1,
-      "sound": "mob.skeleton.step"
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_snow_golem": {
-  "events": {
-    "death": "mob.snowgolem.death",
-    "hurt": "mob.snowgolem.hurt",
-    "shoot": {
-      "pitch": [
-        0.33,
-        0.5
-      ],
-      "sound": "mob.snowgolem.shoot"
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_spider": {
-  "events": {
-    "ambient": "mob.spider.say",
-    "death": "mob.spider.death",
-    "hurt": "mob.spider.say",
-    "step": {
-      "pitch": 1,
-      "sound": "mob.spider.step"
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_villager": {
-  "events": {
-    "ambient": "mob.zombie_villager.say",
-    "death": "mob.zombie_villager.death",
-    "hurt": "mob.zombie_villager.hurt",
-    "step": {
-      "pitch": 1,
-      "sound": "mob.zombie.step",
-      "volume": 0.45
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_vindicator": {
-  "events": {
-    "ambient": "mob.vindicator.idle",
-    "death": "mob.vindicator.death",
-    "hurt": "mob.vindicator.hurt",
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.7,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_wolf": {
-  "events": {
-    "ambient": "mob.wolf.bark",
-    "death": "mob.wolf.death",
-    "eat": "",
-    "growl": "mob.wolf.growl",
-    "hurt": "mob.wolf.hurt",
-    "hurt.reduced": "armor.damage_wolf",
-    "pant": "mob.wolf.panting",
-    "shake": {
-      "pitch": [
-        0.8,
-        1.2
-      ],
-      "sound": "mob.wolf.shake"
-    },
-    "step": {
-      "pitch": 1,
-      "sound": "mob.wolf.step",
-      "volume": 0.65
-    },
-    "whine": "mob.wolf.whine",
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-},
-  "decayed:withered_zombie": {
-  "events": {
-    "ambient": "mob.zombie.say",
-    "death": "mob.zombie.death",
-    "hurt": "mob.zombie.hurt",
-    "step": {
-      "pitch": 1,
-      "sound": "mob.zombie.step",
-      "volume": 0.15
-    },
-    "remedy": "mob.zombie.remedy",
-    "unfect": "mob.zombie.unfect"
-  },
-  "pitch": [
-    0.6,
-    1
-  ],
-  "volume": 1
-}
-}
+		}
 	},
 	"block_sounds": {
 		"fire": {
 			"volume": 1,
 			"pitch": 1,
 			"events": {
-				"default": "",
-				"item.use.on": {
-					"sound": "",
-					"pitch": 0.8
-				},
 				"break": {
 					"sound": "random.fizz",
 					"volume": 1,
 					"pitch": 2
 				},
-				"hit": {
-					"sound": "",
-					"volume": 0.25,
-					"pitch": 0.5
-				},
 				"place": {
 					"sound": "fire.ignite",
 					"volume": 1,
 					"pitch": 0.8
-				},
-				"power.on": {
-					"sound": "",
-					"pitch": 0.6
-				},
-				"power.off": {
-					"sound": "",
-					"pitch": 0.5
 				}
 			}
 		}

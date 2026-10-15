@@ -472,18 +472,6 @@
         }
       }
     },
-    "controller.animation.wither_storm.tentacles.lower_1.layout": {
-      "initial_state": "default",
-      "states": {
-        "default": {
-          "animations": [
-            {
-              "t_lower_1_phase_procedural": "(q.has_property('decayed:proc_active') ? q.property('decayed:proc_active') : 0) && ( query.variant==12 || query.variant>=22 )"
-            }
-          ]
-        }
-      }
-    },
     "controller.animation.wither_storm.tentacles.lower_1.damage": {
       "initial_state": "default",
       "states": {
@@ -513,7 +501,6 @@
             {
               "t_lower_1_devour_c": "!q.property('decayed:catalyst') && q.skin_id == 3 && q.variant >= 16"
             },
-            "t_lower_1_layout_c",
             "t_lower_1_damage_c"
           ]
         }
