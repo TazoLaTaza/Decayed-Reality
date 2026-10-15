@@ -1,9 +1,33 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
 import { reportCaughtError } from "./core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
-import { world, system, ItemStack, Player, EquipmentSlot, GameMode } from "@minecraft/server";
+import { world, system, ItemStack, Player, EquipmentSlot, GameMode, type Entity, type Vector3 } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+
+export interface EnchantmentConfig {
+    name: string;
+    bookId?: string;
+    maxLevel?: number;
+    appliesTo?: string[];
+    entityHitEntity?: (eventData: any, level: number) => void;
+    playerBreakBlock?: (eventData: any, level: number) => void;
+    onHurt?: (eventData: any, level: number) => void;
+    projectileHitBlock?: (eventData: any, level: number) => void;
+    onTick?: (eventData: any, level: number) => void;
+    costPerLevel?: number | ((lvl: number) => number);
+    costMultiplier?: number;
+    _costMultiplier?: number;
+}
+
+export interface RegisteredEnchantment extends EnchantmentConfig {
+    id: string;
+    name: string;
+    bookId: string;
+    maxLevel: number;
+    appliesTo: string[];
+    costPerLevel: number | ((lvl: number) => number);
+    _costMultiplier: number;
+}
 
 /**
  * --- Custom Enchantment Library ---
@@ -13,11 +37,17 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
  */
 
 class EnchantmentManager {
+    registry: Map<string, RegisteredEnchantment>;
+    uiCooldowns: Map<string, number>;
+    namespace: string | null;
+    hitboxEntities: Map<string, Entity>;
+    isLeader: boolean;
+
     constructor() {
-        this.registry = new Map();
-        this.uiCooldowns = new Map();
+        this.registry = new Map<string, RegisteredEnchantment>();
+        this.uiCooldowns = new Map<string, number>();
         this.namespace = null;
-        this.hitboxEntities = new Map(); // playerId -> entity
+        this.hitboxEntities = new Map<string, Entity>(); // playerId -> entity
         this.isLeader = false; // Only the leader spawns dummies and opens UI
         this.initEvents();
     }
@@ -26,7 +56,7 @@ class EnchantmentManager {
      * Registers a new custom enchantment.
      * Auto-detects addon namespace from the first enchantment ID (e.g. 'decayed:wither_shot' -> 'decayed').
      */
-    register(id, config) {
+    register(id: string, config: EnchantmentConfig): void {
         // Auto-detect namespace from the first registered enchantment
         if (!this.namespace && id.includes(':')) {
             this.namespace = id.split(':')[0];
@@ -43,19 +73,19 @@ class EnchantmentManager {
             onHurt: config.onHurt,
             projectileHitBlock: config.projectileHitBlock,
             onTick: config.onTick,
-            costPerLevel: config.costPerLevel || ((lvl) => lvl * 3),
+            costPerLevel: config.costPerLevel || ((lvl: number) => lvl * 3),
             _costMultiplier: config.costMultiplier || 3
         });
     }
 
-    get dummyEntityType() {
+    get dummyEntityType(): string | null {
         return this.namespace ? `${this.namespace}:enchant_dummy` : null;
     }
 
     /**
      * Helper to find enchant ID from book item ID.
      */
-    getEnchantFromBook(itemStack) {
+    getEnchantFromBook(itemStack: ItemStack | undefined): string | null {
         if (!itemStack) return null;
         for (const [id, config] of this.registry) {
             if (config.bookId === itemStack.typeId) {
@@ -83,7 +113,8 @@ class EnchantmentManager {
             if (!target.hasTag("mirage_enchant_dummy")) return;
 
             const now = Date.now();
-            if (this.uiCooldowns.has(player.id) && now - this.uiCooldowns.get(player.id) < 1000) {
+            const lastCooldown = this.uiCooldowns.get(player.id);
+            if (lastCooldown !== undefined && now - lastCooldown < 1000) {
                 return;
             }
             this.uiCooldowns.set(player.id, now);
@@ -100,10 +131,10 @@ class EnchantmentManager {
         // Script Events for Cross-Addon Communication
         system.afterEvents.scriptEventReceive.subscribe((ev) => {
             if (ev.id === "mirage:broadcast_enchants") {
-                let shared = {};
+                let shared: Record<string, any> = {};
                 try {
                     const data = world.getDynamicProperty("mirage:shared_registry");
-                    if (data) shared = JSON.parse(data);
+                    if (typeof data === "string") shared = JSON.parse(data);
                 } catch(e){reportCaughtError("EnchantmentLib","const data = world.getDynamicProperty(\"mirage:shared_registry\"); if (data) shared = JSON.parse(data); at source line 105",e);}
 
                 for (const [id, config] of this.registry) {
@@ -122,14 +153,16 @@ class EnchantmentManager {
                 try {
                     const data = JSON.parse(ev.message);
                     if (this.registry.has(data.enchantId)) {
-                        const player = ev.sourceEntity;
+                        const player = ev.sourceEntity as Player | undefined;
                         if (!player) return;
 
-                        const inventory = player.getComponent("minecraft:inventory").container;
+                        const invComp = player.getComponent("minecraft:inventory") as any;
+                        const inventory = invComp?.container;
+                        if (!inventory) return;
                         const item = inventory.getItem(data.slot);
                         if (!item || item.typeId !== data.itemTypeId) return;
 
-                        if (player.getGameMode() !== GameMode.Creative) {
+                        if ((player as any).getGameMode?.() !== "creative") {
                             player.addLevels(-data.cost);
                         }
 
@@ -138,7 +171,7 @@ class EnchantmentManager {
 
                         player.dimension.spawnParticle("minecraft:enchanting_table_particle", player.location);
                         player.playSound("random.levelup");
-                        const enchantName = this.registry.get(data.enchantId).name;
+                        const enchantName = this.registry.get(data.enchantId)!.name;
                         player.sendMessage(`§aSuccessfully enchanted with ${enchantName} ${data.level}!`);
                     }
                 } catch(e){reportCaughtError("EnchantmentLib","const data = JSON.parse(ev.message); if (this.registry.has(data.enchantId)) { const player = ev.sourceEntity; if (!player) return; const inv at source line 142",e);}
@@ -155,9 +188,9 @@ class EnchantmentManager {
             if (!block.typeId.includes("anvil")) return;
 
             const now = Date.now();
-            if (this.uiCooldowns.has(player.id) && now - this.uiCooldowns.get(player.id) < 1000) return;
+            if (this.uiCooldowns.has(player.id) && now - (this.uiCooldowns.get(player.id) || 0) < 1000) return;
 
-            const equippable = player.getComponent("minecraft:equippable");
+            const equippable = player.getComponent("minecraft:equippable") as any;
             const itemStack = equippable?.getEquipment(EquipmentSlot.Mainhand);
             const enchantId = this.getEnchantFromBook(itemStack);
             if (enchantId) {
@@ -168,7 +201,7 @@ class EnchantmentManager {
                     z: block.location.z + 0.5
                 });
                 player.playSound("random.anvil_use");
-                this.openAnvilBookApplyUI(player, itemStack, enchantId);
+                this.openAnvilBookApplyUI(player, itemStack!, enchantId);
             }
         });
 
@@ -187,8 +220,8 @@ class EnchantmentManager {
             const { damagingEntity, hitEntity } = ev;
             if (!damagingEntity || !damagingEntity.isValid || !damagingEntity.getComponent("minecraft:equippable")) return;
 
-            const equippable = damagingEntity.getComponent("minecraft:equippable");
-            const mainHand=equippable.getEquipment(EquipmentSlot.Mainhand);
+            const equippable = damagingEntity.getComponent("minecraft:equippable") as any;
+            const mainHand = equippable?.getEquipment(EquipmentSlot.Mainhand);
 
             if (mainHand) {
                 this.triggerEnchants(mainHand, 'entityHitEntity', ev);
@@ -197,7 +230,7 @@ class EnchantmentManager {
 
         // Mining Trigger
         world.afterEvents.playerBreakBlock.subscribe((ev) => {
-            const { player, itemStack } = ev;
+            const itemStack = ev.itemStackAfterBreak ?? ev.itemStackBeforeBreak ?? (ev as any).itemStack;
             if (itemStack) {
                 this.triggerEnchants(itemStack, 'playerBreakBlock', ev);
             }
@@ -206,10 +239,10 @@ class EnchantmentManager {
         world.afterEvents.entityHurt.subscribe((ev) => {
             const { hurtEntity } = ev;
             if (!hurtEntity || !hurtEntity.isValid || !hurtEntity.getComponent('minecraft:equippable')) return;
-            const equippable = hurtEntity.getComponent('minecraft:equippable');
-            const armorSlots = ['Head', 'Chest', 'Legs', 'Feet'];
+            const equippable = hurtEntity.getComponent('minecraft:equippable') as any;
+            const armorSlots = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
             for (const slot of armorSlots) {
-                const item = equippable.getEquipment(slot);
+                const item = equippable?.getEquipment(slot);
                 if (item) this.triggerEnchants(item, 'onHurt', ev);
             }
         });
@@ -217,8 +250,8 @@ class EnchantmentManager {
         world.afterEvents.projectileHitBlock.subscribe((ev) => {
             const { source } = ev;
             if (!source || !source.isValid || !source.getComponent('minecraft:equippable')) return;
-            const equippable = source.getComponent('minecraft:equippable');
-            const mainHand=equippable.getEquipment(EquipmentSlot.Mainhand);
+            const equippable = source.getComponent('minecraft:equippable') as any;
+            const mainHand = equippable?.getEquipment(EquipmentSlot.Mainhand);
             if (mainHand) this.triggerEnchants(mainHand, 'projectileHitBlock', ev);
         });
     }
@@ -226,12 +259,12 @@ class EnchantmentManager {
     /**
      * Triggers registered callbacks for an item's enchants.
      */
-    triggerEnchants(itemStack, triggerType, eventData) {
+    triggerEnchants(itemStack: ItemStack, triggerType: keyof EnchantmentConfig, eventData: any): void {
         const enchants = this.getEnchantments(itemStack);
         for (const [id, level] of Object.entries(enchants)) {
             const config = this.registry.get(id);
-            if (config && config[triggerType]) {
-                config[triggerType](eventData, level);
+            if (config && typeof config[triggerType] === "function") {
+                (config[triggerType] as (data: any, lvl: number) => void)(eventData, level);
             }
         }
     }
@@ -241,7 +274,7 @@ class EnchantmentManager {
      * Each instance writes a heartbeat. The lowest alphabetical namespace wins.
      * Non-leaders deactivate dummy management and UI handling.
      */
-    electLeader() {
+    electLeader(): void {
         if (!this.namespace) return;
 
         const now = Date.now();
@@ -252,10 +285,10 @@ class EnchantmentManager {
         } catch(e){reportCaughtError("EnchantmentLib","world.setDynamicProperty(`mirage:enchant_hb_${this.namespace}`, now); at source line 250",e);}
 
         // Read the instance registry (list of all known namespaces)
-        let instances = [];
+        let instances: string[] = [];
         try {
             const data = world.getDynamicProperty("mirage:enchant_instances");
-            if (data) instances = JSON.parse(data);
+            if (typeof data === "string") instances = JSON.parse(data);
         } catch(e){reportCaughtError("EnchantmentLib","const data = world.getDynamicProperty(\"mirage:enchant_instances\"); if (data) instances = JSON.parse(data); at source line 257",e);}
 
         // Register ourselves if not already in the list
@@ -269,7 +302,7 @@ class EnchantmentManager {
         // Remove stale instances (no heartbeat in 5 seconds)
         const alive = instances.filter(ns => {
             try {
-                const hb = world.getDynamicProperty(`mirage:enchant_hb_${ns}`);
+                const hb = Number(world.getDynamicProperty(`mirage:enchant_hb_${ns}`));
                 return hb && (now - hb) < 5000;
             } catch(e){reportCaughtError("EnchantmentLib","const hb = world.getDynamicProperty(`mirage:enchant_hb_${ns}`); return hb && (now - hb) < 5000; at source line 272",e); return false; }
         });
@@ -299,11 +332,11 @@ class EnchantmentManager {
      * Spawns/maintains a dummy entity on top of it for interaction.
      * Only runs if this instance is the elected leader.
      */
-    manageDummies() {
+    manageDummies(): void {
         if (!this.namespace || this.registry.size === 0) return;
         if (!this.isLeader) return;
 
-        const activePlayers = new Set();
+        const activePlayers = new Set<string>();
         for (const player of world.getAllPlayers()) {
             if (!player.isValid) continue;
             activePlayers.add(player.id);
@@ -323,7 +356,7 @@ class EnchantmentManager {
         }
     }
 
-    updateHitboxDummy(player) {
+    updateHitboxDummy(player: Player): void {
         const existing = this.hitboxEntities.get(player.id);
 
         // Only show the dummy when sneaking — otherwise let the player break/use the table normally
@@ -337,7 +370,7 @@ class EnchantmentManager {
 
         const loc = player.location;
         const dim = player.dimension;
-        let bestTablePos = null;
+        let bestTablePos: Vector3 | null = null;
         let minDistanceSq = Infinity;
 
         // Scan nearby blocks for enchanting table
@@ -395,7 +428,7 @@ class EnchantmentManager {
                     if (existingDummies.length > 0) {
                         // Reuse the existing dummy from another addon
                         this.hitboxEntities.set(player.id, existingDummies[0]);
-                    } else {
+                    } else if (this.dummyEntityType) {
                         // No dummy exists yet — spawn ours and tag it
                         const entity = dim.spawnEntity(this.dummyEntityType, tableCenter);
                         entity.addTag("mirage_enchant_dummy");
@@ -414,14 +447,16 @@ class EnchantmentManager {
 
     // --- Enchanting Table UI ---
 
-    async openEnchantmentUI(player) {
-        const inventory = player.getComponent("minecraft:inventory").container;
+    async openEnchantmentUI(player: Player): Promise<void> {
+        const invComp = player.getComponent("minecraft:inventory") as any;
+        const inventory = invComp?.container;
+        if (!inventory) return;
 
         // Fetch unified registry built via JIT broadcast
-        let sharedRegistry = new Map();
+        let sharedRegistry = new Map<string, any>();
         try {
             const data = world.getDynamicProperty("mirage:shared_registry");
-            if (data) {
+            if (typeof data === "string") {
                 const parsed = JSON.parse(data);
                 for (const key in parsed) {
                     sharedRegistry.set(key, parsed[key]);
@@ -431,11 +466,11 @@ class EnchantmentManager {
 
         // Fallback to local registry if JIT failed
         if (sharedRegistry.size === 0) {
-            sharedRegistry = this.registry;
+            sharedRegistry = this.registry as any;
         }
 
         // Collect every inventory item that can receive at least one enchantment
-        const candidates = []; // { slot, item }
+        const candidates: { slot: number; item: ItemStack; source: string }[] = [];
 
         for (let i = 0; i < inventory.size; i++) {
             const item = inventory.getItem(i);
@@ -465,18 +500,18 @@ class EnchantmentManager {
                 const itemResp = await itemForm.show(player);
                 if (itemResp.canceled) return;
 
-                const chosen = candidates[itemResp.selection];
+                const chosen = candidates[itemResp.selection!];
 
                 // Step 2 – enchantment picker for the chosen item
-                const validEnchants = [];
+                const validEnchants: { config: any; nextLevel: number; cost: number }[] = [];
                 const currentEnchants = this.getEnchantments(chosen.item);
 
                 for (const [id, config] of sharedRegistry) {
-                    const isCompatible = config.appliesTo.some(type => chosen.item.typeId.includes(type));
+                    const isCompatible = config.appliesTo?.some((type: string) => chosen.item.typeId.includes(type));
                     if (!isCompatible) continue;
 
                     const currentLevel = currentEnchants[id] || 0;
-                    if (currentLevel >= config.maxLevel && player.getGameMode() !== GameMode.Creative) continue;
+                    if (currentLevel >= config.maxLevel && (player as any).getGameMode?.() !== "creative") continue;
 
                     const nextLevel = currentLevel + 1;
                     const cost = config._costMultiplier ? nextLevel * config._costMultiplier : (typeof config.costPerLevel === 'function' ? config.costPerLevel(nextLevel) : config.costPerLevel);
@@ -499,10 +534,10 @@ class EnchantmentManager {
                 const enchResp = await enchForm.show(player);
                 if (enchResp.canceled) return;
 
-                const selected = validEnchants[enchResp.selection];
+                const selected = validEnchants[enchResp.selection!];
                 
                 // Final application logic via Script Event
-                if (player.getGameMode() !== GameMode.Creative && player.level < selected.cost) {
+                if ((player as any).getGameMode?.() !== "creative" && player.level < selected.cost) {
                     player.sendMessage("§cNot enough experience levels!");
                     return;
                 }
@@ -526,22 +561,22 @@ class EnchantmentManager {
     /**
      * Returns true if the item can receive at least one registered enchant.
      */
-    hasAnyApplicableEnchant(item, player, customRegistry = null) {
+    hasAnyApplicableEnchant(item: ItemStack, player?: Player, customRegistry: Map<string, any> | null = null): boolean {
         const currentEnchants = this.getEnchantments(item);
         const reg = customRegistry || this.registry;
         for (const [id, config] of reg) {
-            const isCompatible = config.appliesTo.some(type => item.typeId.includes(type));
+            const isCompatible = config.appliesTo?.some((type: string) => item.typeId.includes(type));
             if (!isCompatible) continue;
             const currentLevel = currentEnchants[id] || 0;
-            if (currentLevel < config.maxLevel || player?.getGameMode() === GameMode.Creative) return true;
+            if (currentLevel < config.maxLevel || (player as any)?.getGameMode?.() === "creative") return true;
         }
         return false;
     }
 
-    applyEnchantmentTransaction(player, itemStack, selection) {
+    applyEnchantmentTransaction(player: Player, itemStack: ItemStack, selection: any): void {
         const { config, nextLevel, cost } = selection;
 
-        if (player.level < cost && player.getGameMode() !== GameMode.Creative) {
+        if (player.level < cost && (player as any).getGameMode?.() !== "creative") {
             player.sendMessage(`§cNot enough XP! Need ${cost} levels.`);
             player.playSound("note.bass");
             return;
@@ -549,10 +584,10 @@ class EnchantmentManager {
 
         const newItem = this.applyEnchantment(itemStack, config.id, nextLevel);
 
-        const equippable = player.getComponent("minecraft:equippable");
-        equippable.setEquipment("Mainhand", newItem);
+        const equippable = player.getComponent("minecraft:equippable") as any;
+        equippable?.setEquipment(EquipmentSlot.Mainhand, newItem);
 
-        if (player.getGameMode() !== GameMode.Creative) {
+        if ((player as any).getGameMode?.() !== "creative") {
             player.addLevels(-cost);
         }
 
@@ -562,22 +597,24 @@ class EnchantmentManager {
 
     // --- Anvil UI ---
 
-    async openAnvilBookApplyUI(player, bookStack, enchantId) {
+    async openAnvilBookApplyUI(player: Player, bookStack: ItemStack, enchantId: string): Promise<void> {
         const config = this.registry.get(enchantId);
         if (!config) return;
 
-        const inventory = player.getComponent("minecraft:inventory").container;
-        const validTargets = [];
+        const invComp = player.getComponent("minecraft:inventory") as any;
+        const inventory = invComp?.container;
+        if (!inventory) return;
+        const validTargets: { slot: number; item: ItemStack; nextLevel: number; cost: number }[] = [];
 
         for (let i = 0; i < inventory.size; i++) {
             const item = inventory.getItem(i);
             if (!item) continue;
 
-            const isCompatible = config.appliesTo.some(type => item.typeId.includes(type));
+            const isCompatible = config.appliesTo?.some((type: string) => item.typeId.includes(type));
             const currentEnchants = this.getEnchantments(item);
             const currentLevel = currentEnchants[enchantId] || 0;
 
-            if (isCompatible && (currentLevel < config.maxLevel || player.getGameMode() === GameMode.Creative)) {
+            if (isCompatible && (currentLevel < config.maxLevel || (player as any).getGameMode?.() === "creative")) {
                 validTargets.push({
                     slot: i,
                     item,
@@ -605,17 +642,18 @@ class EnchantmentManager {
         const response = await form.show(player);
         if (response.canceled) return;
 
-        const selection = validTargets[response.selection];
+        const selection = validTargets[response.selection!];
 
         const currentInvItem = inventory.getItem(selection.slot);
-        const currentHandItem=player.getComponent("minecraft:equippable").getEquipment(EquipmentSlot.Mainhand);
+        const equipComp = player.getComponent("minecraft:equippable") as any;
+        const currentHandItem = equipComp?.getEquipment(EquipmentSlot.Mainhand);
 
         if (!currentHandItem || currentHandItem.typeId !== bookStack.typeId || !currentInvItem || currentInvItem.typeId !== selection.item.typeId) {
             player.sendMessage("§cInventory changed. Transaction cancelled.");
             return;
         }
 
-        if (player.level < selection.cost && player.getGameMode() !== GameMode.Creative) {
+        if (player.level < selection.cost && (player as any).getGameMode?.() !== "creative") {
             player.sendMessage(`§cNot enough XP! Need ${selection.cost} levels.`);
             player.playSound("note.bass");
             return;
@@ -626,12 +664,12 @@ class EnchantmentManager {
 
         if (currentHandItem.amount > 1) {
             currentHandItem.amount--;
-            player.getComponent("minecraft:equippable").setEquipment("Mainhand", currentHandItem);
+            equipComp?.setEquipment(EquipmentSlot.Mainhand, currentHandItem);
         } else {
-            player.getComponent("minecraft:equippable").setEquipment("Mainhand");
+            equipComp?.setEquipment(EquipmentSlot.Mainhand);
         }
 
-        if (player.getGameMode() !== GameMode.Creative) {
+        if ((player as any).getGameMode?.() !== "creative") {
             player.addLevels(-selection.cost);
         }
 
@@ -642,7 +680,7 @@ class EnchantmentManager {
 
     // --- Helper Methods ---
 
-    applyEnchantment(itemStack, id, level) {
+    applyEnchantment(itemStack: ItemStack, id: string, level: number): ItemStack {
         const config = this.registry.get(id);
         if (!config) return itemStack;
 
@@ -664,8 +702,8 @@ class EnchantmentManager {
     /**
      * Toggles the dummy glint based on context.
      */
-    updateGlint(itemStack, shouldHaveGlint = true) {
-        const enchantable = itemStack.getComponent("minecraft:enchantable");
+    updateGlint(itemStack: ItemStack, shouldHaveGlint = true): void {
+        const enchantable = itemStack.getComponent("minecraft:enchantable") as any;
         if (!enchantable) return;
 
         const hasDummy = itemStack.getDynamicProperty("mirage:dummy_glint");
@@ -674,11 +712,11 @@ class EnchantmentManager {
         if (shouldHaveGlint) {
             if (currentVanillas.length === 0) {
                 try {
-                    enchantable.addEnchantment({ type: "unbreaking", level: 0 });
+                    enchantable.addEnchantment({ type: "unbreaking" as any, level: 0 });
                     itemStack.setDynamicProperty("mirage:dummy_glint", true);
                 } catch(e){reportCaughtError("EnchantmentLib","enchantable.addEnchantment({ type: \"unbreaking\", level: 0 }); itemStack.setDynamicProperty(\"mirage:dummy_glint\", true); at source line 677",e);
                     try {
-                        enchantable.addEnchantment({ type: "unbreaking", level: 1 });
+                        enchantable.addEnchantment({ type: "unbreaking" as any, level: 1 });
                         itemStack.setDynamicProperty("mirage:dummy_glint", true);
                     } catch(e2){reportCaughtError("EnchantmentLib","enchantable.addEnchantment({ type: \"unbreaking\", level: 1 }); itemStack.setDynamicProperty(\"mirage:dummy_glint\", true); at source line 681",e2); }
                 }
@@ -697,9 +735,9 @@ class EnchantmentManager {
     /**
      * Scans players to toggle glint state.
      */
-    manageVisuals() {
+    manageVisuals(): void {
         for (const player of world.getAllPlayers()) {
-            const cursorComp = player.getComponent("minecraft:cursor_inventory");
+            const cursorComp = (player as any).getComponent("minecraft:cursor_inventory");
             if (cursorComp && cursorComp.item) {
                 const item = cursorComp.item;
                 if (this.hasCustomEnchants(item) && item.getDynamicProperty("mirage:dummy_glint")) {
@@ -708,7 +746,7 @@ class EnchantmentManager {
                 }
             }
 
-            const invComp = player.getComponent("minecraft:inventory");
+            const invComp = player.getComponent("minecraft:inventory") as any;
             if (invComp && invComp.container) {
                 const container = invComp.container;
                 for (let i = 0; i < container.size; i++) {
@@ -722,9 +760,9 @@ class EnchantmentManager {
                 }
             }
 
-            const equipComp = player.getComponent("minecraft:equippable");
+            const equipComp = player.getComponent("minecraft:equippable") as any;
             if (equipComp) {
-                const slots = ["Mainhand", "Offhand", "Head", "Chest", "Legs", "Feet"];
+                const slots = [EquipmentSlot.Mainhand, EquipmentSlot.Offhand, EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
                 for (const slot of slots) {
                     const item = equipComp.getEquipment(slot);
                     if (item && this.hasCustomEnchants(item) && !item.getDynamicProperty("mirage:dummy_glint")) {
@@ -738,14 +776,14 @@ class EnchantmentManager {
         }
     }
 
-    hasCustomEnchants(item) {
+    hasCustomEnchants(item: ItemStack): boolean {
         return !!item.getDynamicProperty("mirage:enchants");
     }
 
-    getEnchantments(itemStack) {
+    getEnchantments(itemStack: ItemStack | undefined): Record<string, number> {
         if (!itemStack) return {};
         const data = itemStack.getDynamicProperty("mirage:enchants");
-        if (!data) return {};
+        if (typeof data !== "string") return {};
         try {
             return JSON.parse(data);
         } catch(e){reportCaughtError("EnchantmentLib","return JSON.parse(data); at source line 749",e);
@@ -753,11 +791,11 @@ class EnchantmentManager {
         }
     }
 
-    toRoman(num) {
-        const roman = { M: 1000, CM: 900, D: 500, CD: 400, C: 100, XC: 90, L: 50, XL: 40, X: 10, IX: 9, V: 5, IV: 4, I: 1 };
+    toRoman(num: number): string {
+        const roman: Record<string, number> = { M: 1000, CM: 900, D: 500, CD: 400, C: 100, XC: 90, L: 50, XL: 40, X: 10, IX: 9, V: 5, IV: 4, I: 1 };
         let str = '';
-        for (let i of Object.keys(roman)) {
-            let q = Math.floor(num / roman[i]);
+        for (const i of Object.keys(roman)) {
+            const q = Math.floor(num / roman[i]);
             num -= q * roman[i];
             str += i.repeat(q);
         }

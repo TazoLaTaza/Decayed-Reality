@@ -1,4 +1,3 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { launchStormSkull, tickStormSkullFlights } from "./stormSkullLaunch.js";
@@ -18,13 +17,13 @@ import { Config } from "../customComponents/config.js";
 import { commandedDashes } from "../ticking/commandedDash.js";
 
 // ---- tiny utils ----
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const n=(k,d)=>{const v=Config.get(k,d),x=typeof v==="number"?v:Number(v);return Number.isFinite(x)?x:d;};
-const i=(k,d)=>Math.floor(n(k,d));
-const b=(k,d)=>Config.get(k,d)!==false;
-const rI=(a,b)=>a+((Math.random()*(b-a+1))|0);
-const ease=t=>t*t*(3-2*t);
-const d2=(A,B)=>{const x=A.x-B.x,y=A.y-B.y,z=A.z-B.z;return x*x+y*y+z*z;};
+const clamp=(v:number,a:number,b:number):number=>v<a?a:v>b?b:v;
+const n=(k:string,d:number):number=>{const v=Config.get(k,d),x=typeof v==="number"?v:Number(v);return Number.isFinite(x)?x:d;};
+const i=(k:string,d:number):number=>Math.floor(n(k,d));
+const b=(k:string,d:boolean):boolean=>Config.get(k,d)!==false;
+const rI=(a:number,b:number):number=>a+((Math.random()*(b-a+1))|0);
+const ease=(t:number):number=>t*t*(3-2*t);
+const d2=(A:Vector3,B:Vector3):number=>{const x=A.x-B.x,y=A.y-B.y,z=A.z-B.z;return x*x+y*y+z*z;};
 
 // ---- defaults ----
 const DEF={
@@ -173,13 +172,14 @@ const C=()=>({
 
 
 // ---- dash state ----
+type CombatConfig = ReturnType<typeof C>;
 const dashState=commandedDashes;      // id -> {w,st,dur,type}
-const active=new Set();         // has target (scriptevent)
-const senseCache=new Map();     // id -> {t,res}
-const nextDash=new Map();       // id -> tick
-let _cachedCombatCfg = null;
+const active=new Set<string>();         // has target (scriptevent)
+const senseCache=new Map<string, { t: number; res: { type: string } | null }>();     // id -> {t,res}
+const nextDash=new Map<string, number>();       // id -> tick
+let _cachedCombatCfg: CombatConfig | null = null;
 let _combatCfgTick = -1;
-const CC = () => {
+const CC = (): CombatConfig => {
   const tick = system.currentTick;
   if (_cachedCombatCfg && tick - _combatCfgTick < 40) return _cachedCombatCfg;
   _cachedCombatCfg = C();
@@ -187,26 +187,26 @@ const CC = () => {
   return _cachedCombatCfg;
 };
 
-const dashVal=t=>t==="forward"?"front":t==="left"?"left":t==="right"?"right":"none";
-const dashEvt=v=>v==="front"?"decayed:storm_dash_front":v==="left"?"decayed:storm_dash_left":v==="right"?"decayed:storm_dash_right":"decayed:storm_dash_none";
-const dashAnim=t=>t==="forward"?"animation.wither_admin.glide_forward":t==="left"?"animation.wither_admin.glide_left":t==="right"?"animation.wither_admin.glide_right":"";
-const setDash=(w,prop,v)=>{if(w?.isValid&&isCatalystState(w)&&w.getProperty("decayed:dash")!==undefined&&w.getProperty("decayed:dash")!==v)w.setProperty("decayed:dash",v)};
-const hasComp=(w,comp)=>{try{return !!w.getComponent(comp);}catch(error){reportCaughtError("systems/WitherCombat","return !!w.getComponent(comp); at source line 212",error);return false;}};
-const playDashAnim=(w,type)=>{if(!w?.isValid)return;const anim=dashAnim(type);if(!anim)return;const cmd=`playanimation @s ${anim}`;try{w.runCommand(cmd)}catch(error){reportCaughtError("systems/WitherCombat","play dash animation",error)}};
+const dashVal=(t: string): string=>t==="forward"?"front":t==="left"?"left":t==="right"?"right":"none";
+const dashEvt=(v: string): string=>v==="front"?"decayed:storm_dash_front":v==="left"?"decayed:storm_dash_left":v==="right"?"decayed:storm_dash_right":"decayed:storm_dash_none";
+const dashAnim=(t: string): string=>t==="forward"?"animation.wither_admin.glide_forward":t==="left"?"animation.wither_admin.glide_left":t==="right"?"animation.wither_admin.glide_right":"";
+const setDash=(w: Entity | undefined,prop: string,v: string): void=>{if(w?.isValid&&isCatalystState(w)&&(w as any).getProperty?.("decayed:dash")!==undefined&&(w as any).getProperty?.("decayed:dash")!==v)(w as any).setProperty?.("decayed:dash",v)};
+const hasComp=(w: Entity,comp: string): boolean=>{try{return !!w.getComponent(comp);}catch(error){reportCaughtError("systems/WitherCombat","return !!w.getComponent(comp); at source line 212",error);return false;}};
+const playDashAnim=(w: Entity,type: string): void=>{if(!w?.isValid)return;const anim=dashAnim(type);if(!anim)return;const cmd=`playanimation @s ${anim}`;try{w.runCommand(cmd)}catch(error){reportCaughtError("systems/WitherCombat","play dash animation",error)}};
 
-function pickDashType(w,c){
+function pickDashType(w: Entity, c: CombatConfig): { type: string } | null {
   if(!w?.isValid)return null;
   const now=system.currentTick, id=w.id;
   const cached=senseCache.get(id);
   if(cached && now-cached.t<c.dash.senseReuse) return cached.res;
 
-  let best=null,bestD=1e18;
+  let best: Entity | null=null,bestD=1e18;
   try{
     for(const e of w.dimension.getEntities({location:w.location,maxDistance:c.dash.senseRadius,closest:32,excludeFamilies:["wither_storm"]})){
       if(!e?.isValid) continue;
       const isP=e.typeId==="minecraft:player";
       if(!isP){
-        try{const fam=e.getComponent("minecraft:type_family"); if(!fam?.hasTypeFamily("mob")) continue;}catch(error){reportCaughtError("systems/WitherCombat","const fam=e.getComponent(\"minecraft:type_family\"); if(!fam?.hasTypeFamily(\"mob\")) continue; at source line 227",error);continue;}
+        try{const fam=e.getComponent("minecraft:type_family") as any; if(!fam?.hasTypeFamily?.("mob")) continue;}catch(error){reportCaughtError("systems/WitherCombat","const fam=e.getComponent(\"minecraft:type_family\"); if(!fam?.hasTypeFamily(\"mob\")) continue; at source line 227",error);continue;}
       }
       const dd=d2(e.location,w.location);
       if(dd<bestD){bestD=dd;best=e;}
@@ -234,7 +234,7 @@ function pickDashType(w,c){
   return res;
 }
 
-function scheduleNext(w,c,aiAction){
+function scheduleNext(w: Entity, c: CombatConfig, aiAction: number): number {
   const now=system.currentTick;
   let mn=c.dash.delayMin,mx=c.dash.delayMax;
 
@@ -260,8 +260,8 @@ function scheduleNext(w,c,aiAction){
   return t;
 }
 
-function startDash(w,type,c,force=false){
-  if(!isCatalystState(w)||(w.getComponent("minecraft:health")?.currentValue??0)<=1)return;
+function startDash(w: Entity, type: string, c: CombatConfig, force=false): void {
+  if(!isCatalystState(w)||((w.getComponent("minecraft:health") as any)?.currentValue??0)<=1)return;
   if(!w?.isValid||dashState.has(w.id)||system.currentTick<(nextDash.get(w.id)??0))return;
   if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)) { setDash(w,c.dash.propName,"none"); return; }
 
@@ -271,7 +271,7 @@ function startDash(w,type,c,force=false){
   setDash(w,c.dash.propName,dashVal(type));
   playDashAnim(w,type);
 
-  const ai=w.getDynamicProperty("q_last_action")??0; // StormAI system
+  const ai=Number(w.getDynamicProperty("q_last_action"))||0; // StormAI system
   scheduleNext(w,c,ai);
 }
 
@@ -291,7 +291,7 @@ export const fireStormHeadSkull=(s:Entity,aim?:Vector3,terrain=false):boolean=>{
 
   if(!aim){const origin=beamOrigin(s),forward=beamDirection(s),horizontal=Math.hypot(forward.x,forward.z)||1,pitch=(Math.min(c.skull.pitchMin,c.skull.pitchMax)+Math.random()*Math.abs(c.skull.pitchMax-c.skull.pitchMin))*Math.PI/180;aim={x:origin.x+forward.x/horizontal*Math.cos(pitch)*30,y:origin.y-Math.sin(pitch)*30,z:origin.z+forward.z/horizontal*Math.cos(pitch)*30};}
   if(!launchStormSkull(s,projId,c.skull.speed,aim,terrain))return false;
-  try{s.triggerEvent("shoot");if(isHeadDragon)(countRuntimeOperation("propertyWrites"),s.setProperty("decayed:head_skull_shot",((Number(s.getProperty("decayed:head_skull_shot"))||0)+1)%65536))}catch(error){reportCaughtError("systems/WitherCombat","play head skull shot animation",error,{cooldownTicks:100})}
+    try{s.triggerEvent("shoot");if(isHeadDragon)(countRuntimeOperation("propertyWrites"),(s as any).setProperty?.("decayed:head_skull_shot",((Number((s as any).getProperty?.("decayed:head_skull_shot"))||0)+1)%65536))}catch(error){reportCaughtError("systems/WitherCombat","play head skull shot animation",error,{cooldownTicks:100})}
   lastHeadShot.set(s.id,system.currentTick);return true;
 };
 let headShotCursor=0,nextHeadShotCheck=0;
@@ -317,7 +317,7 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("systems/WitherC
 
   if(ev.id==="decayed:wither_has_target" && isCatalystState(s)){
     active.add(s.id);
-    if(!nextDash.has(s.id)) scheduleNext(s,c,(countRuntimeOperation("dynamicReads"),s.getDynamicProperty("q_last_action"))??0);
+    if(!nextDash.has(s.id)) scheduleNext(s,c,Number((countRuntimeOperation("dynamicReads"),s.getDynamicProperty("q_last_action")))||0);
     return;
   }
   if(ev.id==="decayed:wither_lost_target" && isCatalystState(s)){
@@ -349,7 +349,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
   // update active dashes
   for(const [id,st] of dashState){
     const w=st.w;
-    if(!isCatalystState(w)||(w.getComponent("minecraft:health")?.currentValue??0)<=1){ if(w?.isValid)setDash(w,c.dash.propName,"none");dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
+    if(!isCatalystState(w)||((w.getComponent("minecraft:health") as any)?.currentValue??0)<=1){ if(w?.isValid)setDash(w,c.dash.propName,"none");dashState.delete(id); active.delete(id); nextDash.delete(id); senseCache.delete(id); continue; }
     if(c.dash.requireGateComponent && !hasComp(w,c.dash.gateComponent)){ setDash(w,c.dash.propName,"none"); dashState.delete(id); continue; }
 
   const t=(now-st.st)/st.dur;
@@ -380,7 +380,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
     if(!isCatalystState(w)) continue;
     const id=w.id;
     if(dashState.has(id)) continue;
-    const ai=(countRuntimeOperation("dynamicReads"),w.getDynamicProperty("q_last_action"))??0; // StormAI system
+    const ai=Number((countRuntimeOperation("dynamicReads"),w.getDynamicProperty("q_last_action")))||0; // StormAI system
 
     const next=nextDash.get(id);
     if(next===undefined){ scheduleNext(w,c,ai); continue; }
@@ -406,7 +406,7 @@ scheduleInterval("systems/WitherCombat","gameplay",()=>{
 },1);
 
 // ---- explosion fire ----
-world.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal",({ source })=>{
+world.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/event:ExplosionBeforeEventSignal",({ source }: { source?: Entity })=>{
   const c=CC(); if(!c.enabled||!c.fire.enabled) return;
   if(!source?.isValid) return;
 
@@ -418,10 +418,10 @@ world.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/eve
     if(!world.gameRules.mobGriefing)return;
     const radius=Math.min(c.fire.radius,source.getComponent("minecraft:is_charged")?6:4);
     const fireId=c.fire.tormented,blastLocation={...loc};
-    deferNextTick("systems/WitherCombat/creeper-fire","gameplay",()=>igniteTormentedCreeperBlast(dim,blastLocation,fireId,radius));
+    deferNextTick("systems/WitherCombat/creeper-fire","gameplay",()=>{ igniteTormentedCreeperBlast(dim,blastLocation,fireId,radius); });
     return;
   }
-  let fire=null;
+  let fire: string | null=null;
   if(id.endsWith("tormented")) fire=c.fire.tormented;
   else if(id.endsWith("warrior")) fire=c.fire.warrior;
   else if(id.endsWith("rogue")) fire=c.fire.rogue;
@@ -429,7 +429,7 @@ world.beforeEvents.explosion.subscribe(profileCallback("systems/WitherCombat/eve
   else if(id.endsWith("architect")) fire=c.fire.architect;
   else return;
 
-  const ns=x=>x.includes(":")?x:`minecraft:${x}`;
+  const ns=(x: string): string=>x.includes(":")?x:`minecraft:${x}`;
   const r=c.fire.radius,rep=ns(c.fire.replace),fireId=ns(fire);
 
   const bx=Math.floor(loc.x),by=Math.floor(loc.y),bz=Math.floor(loc.z);

@@ -8,7 +8,9 @@
 			},
 			"traits": {
 				"minecraft:placement_position": {
-					"enabled_states": ["minecraft:vertical_half"]
+					"enabled_states": [
+						"minecraft:vertical_half"
+					]
 				}
 			}
 		},
@@ -49,12 +51,28 @@
 				"condition": "q.block_state('minecraft:vertical_half') == 'bottom'",
 				"components": {
 					"minecraft:collision_box": {
-						"origin": [-8, 0, -8],
-						"size": [16, 8, 16]
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							8,
+							16
+						]
 					},
 					"minecraft:selection_box": {
-						"origin": [-8, 0, -8],
-						"size": [16, 8, 16]
+						"origin": [
+							-8,
+							0,
+							-8
+						],
+						"size": [
+							16,
+							8,
+							16
+						]
 					}
 				}
 			},
@@ -62,12 +80,28 @@
 				"condition": "q.block_state('minecraft:vertical_half') == 'top'",
 				"components": {
 					"minecraft:collision_box": {
-						"origin": [-8, 8, -8],
-						"size": [16, 8, 16]
+						"origin": [
+							-8,
+							8,
+							-8
+						],
+						"size": [
+							16,
+							8,
+							16
+						]
 					},
 					"minecraft:selection_box": {
-						"origin": [-8, 8, -8],
-						"size": [16, 8, 16]
+						"origin": [
+							-8,
+							8,
+							-8
+						],
+						"size": [
+							16,
+							8,
+							16
+						]
 					}
 				}
 			}

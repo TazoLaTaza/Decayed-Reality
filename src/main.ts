@@ -45,7 +45,6 @@ import "./systems/portal_break.js";
 import "./systems/ambient_storm.js";
 import "./systems/WitherCombat.js";
 import "./systems/endermanStormTP.js";
-import "./systems/dragonBehavior.js";
 import "./systems/stormAI.js";
 import "./systems/stormHunt.js";
 import "./systems/StormDynamicFlight.js";

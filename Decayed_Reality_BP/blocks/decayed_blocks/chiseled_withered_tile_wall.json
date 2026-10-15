@@ -14,21 +14,66 @@
         "category": "construction"
       },
       "states": {
-        "connection:wall_center_above": [false, true],
-        "connection:wall_north_above": [false, true],
-        "connection:wall_south_above": [false, true],
-        "connection:wall_east_above": [false, true],
-        "connection:wall_west_above": [false, true]
+        "connection:wall_center_above": [
+          false,
+          true
+        ],
+        "connection:wall_north_above": [
+          false,
+          true
+        ],
+        "connection:wall_south_above": [
+          false,
+          true
+        ],
+        "connection:wall_east_above": [
+          false,
+          true
+        ],
+        "connection:wall_west_above": [
+          false,
+          true
+        ]
       }
     },
     "components": {
       "minecraft:collision_box": [
-        { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-        { "origin": [-4, 16, -4], "size": [8, 8, 8] }
+        {
+          "origin": [
+            -4,
+            0,
+            -4
+          ],
+          "size": [
+            8,
+            16,
+            8
+          ]
+        },
+        {
+          "origin": [
+            -4,
+            16,
+            -4
+          ],
+          "size": [
+            8,
+            8,
+            8
+          ]
+        }
       ],
       "minecraft:selection_box": {
-        "origin": [-4, 0, -4],
-        "size": [8, 16, 8]
+        "origin": [
+          -4,
+          0,
+          -4
+        ],
+        "size": [
+          8,
+          16,
+          8
+        ]
       },
       "minecraft:geometry": {
         "identifier": "geometry.wall",
@@ -90,12 +135,42 @@
         "condition": "q.block_state('minecraft:connection_north') == false && q.block_state('minecraft:connection_south') == false && q.block_state('minecraft:connection_east') == false && q.block_state('minecraft:connection_west') == false",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-4, 0, -4],
-            "size": [8, 16, 8]
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              8
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -121,14 +196,66 @@
         "condition": "q.block_state('minecraft:connection_north') == true && q.block_state('minecraft:connection_south') == false && q.block_state('minecraft:connection_east') == false && q.block_state('minecraft:connection_west') == false",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] },
-            { "origin": [-3, 0, -8], "size": [6, 16, 4] },
-            { "origin": [-3, 16, -8], "size": [6, 8, 4] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                16,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-4, 0, -8],
-            "size": [8, 16, 12]
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              8,
+              16,
+              12
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -154,14 +281,66 @@
         "condition": "q.block_state('minecraft:connection_north') == false && q.block_state('minecraft:connection_south') == true && q.block_state('minecraft:connection_east') == false && q.block_state('minecraft:connection_west') == false",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] },
-            { "origin": [-3, 0, 4], "size": [6, 16, 4] },
-            { "origin": [-3, 16, 4], "size": [6, 8, 4] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                4
+              ],
+              "size": [
+                6,
+                16,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                4
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-4, 0, -4],
-            "size": [8, 16, 12]
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              8,
+              16,
+              12
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -187,14 +366,66 @@
         "condition": "q.block_state('minecraft:connection_north') == false && q.block_state('minecraft:connection_south') == false && q.block_state('minecraft:connection_east') == true && q.block_state('minecraft:connection_west') == false",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] },
-            { "origin": [4, 0, -3], "size": [4, 16, 6] },
-            { "origin": [4, 16, -3], "size": [4, 8, 6] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "origin": [
+                4,
+                0,
+                -3
+              ],
+              "size": [
+                4,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                4,
+                16,
+                -3
+              ],
+              "size": [
+                4,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-4, 0, -4],
-            "size": [12, 16, 8]
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              12,
+              16,
+              8
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -220,14 +451,66 @@
         "condition": "q.block_state('minecraft:connection_north') == false && q.block_state('minecraft:connection_south') == false && q.block_state('minecraft:connection_east') == false && q.block_state('minecraft:connection_west') == true",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] },
-            { "origin": [-8, 0, -3], "size": [4, 16, 6] },
-            { "origin": [-8, 16, -3], "size": [4, 8, 6] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                4,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                16,
+                -3
+              ],
+              "size": [
+                4,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-8, 0, -4],
-            "size": [12, 16, 8]
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              12,
+              16,
+              8
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -253,12 +536,42 @@
         "condition": "q.block_state('minecraft:connection_north') == true && q.block_state('minecraft:connection_south') == true && q.block_state('minecraft:connection_east') == false && q.block_state('minecraft:connection_west') == false",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-3, 0, -8], "size": [6, 16, 16] },
-            { "origin": [-3, 16, -8], "size": [6, 8, 16] }
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                16
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-3, 0, -8],
-            "size": [6, 16, 16]
+            "origin": [
+              -3,
+              0,
+              -8
+            ],
+            "size": [
+              6,
+              16,
+              16
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -284,12 +597,42 @@
         "condition": "q.block_state('minecraft:connection_north') == false && q.block_state('minecraft:connection_south') == false && q.block_state('minecraft:connection_east') == true && q.block_state('minecraft:connection_west') == true",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-8, 0, -3], "size": [16, 16, 6] },
-            { "origin": [-8, 16, -3], "size": [16, 8, 6] }
+            {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                16,
+                -3
+              ],
+              "size": [
+                16,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-8, 0, -3],
-            "size": [16, 16, 6]
+            "origin": [
+              -8,
+              0,
+              -3
+            ],
+            "size": [
+              16,
+              16,
+              6
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -315,16 +658,90 @@
         "condition": "q.block_state('minecraft:connection_north') == true && q.block_state('minecraft:connection_south') == false && q.block_state('minecraft:connection_east') == true && q.block_state('minecraft:connection_west') == false",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] },
-            { "origin": [-3, 0, -8], "size": [6, 16, 4] },
-            { "origin": [-3, 16, -8], "size": [6, 8, 4] },
-            { "origin": [4, 0, -3], "size": [4, 16, 6] },
-            { "origin": [4, 16, -3], "size": [4, 8, 6] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                16,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ]
+            },
+            {
+              "origin": [
+                4,
+                0,
+                -3
+              ],
+              "size": [
+                4,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                4,
+                16,
+                -3
+              ],
+              "size": [
+                4,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-4, 0, -8],
-            "size": [12, 16, 12]
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              12,
+              16,
+              12
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -350,16 +767,90 @@
         "condition": "q.block_state('minecraft:connection_north') == true && q.block_state('minecraft:connection_south') == false && q.block_state('minecraft:connection_east') == false && q.block_state('minecraft:connection_west') == true",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] },
-            { "origin": [-3, 0, -8], "size": [6, 16, 4] },
-            { "origin": [-3, 16, -8], "size": [6, 8, 4] },
-            { "origin": [-8, 0, -3], "size": [4, 16, 6] },
-            { "origin": [-8, 16, -3], "size": [4, 8, 6] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                16,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                4,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                16,
+                -3
+              ],
+              "size": [
+                4,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-8, 0, -8],
-            "size": [12, 16, 12]
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              12,
+              16,
+              12
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -385,16 +876,90 @@
         "condition": "q.block_state('minecraft:connection_north') == false && q.block_state('minecraft:connection_south') == true && q.block_state('minecraft:connection_east') == true && q.block_state('minecraft:connection_west') == false",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] },
-            { "origin": [-3, 0, 4], "size": [6, 16, 4] },
-            { "origin": [-3, 16, 4], "size": [6, 8, 4] },
-            { "origin": [4, 0, -3], "size": [4, 16, 6] },
-            { "origin": [4, 16, -3], "size": [4, 8, 6] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                4
+              ],
+              "size": [
+                6,
+                16,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                4
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ]
+            },
+            {
+              "origin": [
+                4,
+                0,
+                -3
+              ],
+              "size": [
+                4,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                4,
+                16,
+                -3
+              ],
+              "size": [
+                4,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-4, 0, -4],
-            "size": [12, 16, 12]
+            "origin": [
+              -4,
+              0,
+              -4
+            ],
+            "size": [
+              12,
+              16,
+              12
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -420,16 +985,90 @@
         "condition": "q.block_state('minecraft:connection_north') == false && q.block_state('minecraft:connection_south') == true && q.block_state('minecraft:connection_east') == false && q.block_state('minecraft:connection_west') == true",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-4, 0, -4], "size": [8, 16, 8] },
-            { "origin": [-4, 16, -4], "size": [8, 8, 8] },
-            { "origin": [-3, 0, 4], "size": [6, 16, 4] },
-            { "origin": [-3, 16, 4], "size": [6, 8, 4] },
-            { "origin": [-8, 0, -3], "size": [4, 16, 6] },
-            { "origin": [-8, 16, -3], "size": [4, 8, 6] }
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -4
+              ],
+              "size": [
+                8,
+                8,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                4
+              ],
+              "size": [
+                6,
+                16,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                4
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                4,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                16,
+                -3
+              ],
+              "size": [
+                4,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-8, 0, -4],
-            "size": [12, 16, 12]
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              12,
+              16,
+              12
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -455,14 +1094,66 @@
         "condition": "q.block_state('minecraft:connection_north') == true && q.block_state('minecraft:connection_south') == true && q.block_state('minecraft:connection_east') == true && q.block_state('minecraft:connection_west') == false",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-3, 0, -8], "size": [6, 16, 16] },
-            { "origin": [-3, 16, -8], "size": [6, 8, 16] },
-            { "origin": [4, 0, -3], "size": [4, 16, 6] },
-            { "origin": [4, 16, -3], "size": [4, 8, 6] }
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                16
+              ]
+            },
+            {
+              "origin": [
+                4,
+                0,
+                -3
+              ],
+              "size": [
+                4,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                4,
+                16,
+                -3
+              ],
+              "size": [
+                4,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-4, 0, -8],
-            "size": [12, 16, 16]
+            "origin": [
+              -4,
+              0,
+              -8
+            ],
+            "size": [
+              12,
+              16,
+              16
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -488,14 +1179,66 @@
         "condition": "q.block_state('minecraft:connection_north') == true && q.block_state('minecraft:connection_south') == true && q.block_state('minecraft:connection_east') == false && q.block_state('minecraft:connection_west') == true",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-3, 0, -8], "size": [6, 16, 16] },
-            { "origin": [-3, 16, -8], "size": [6, 8, 16] },
-            { "origin": [-8, 0, -3], "size": [4, 16, 6] },
-            { "origin": [-8, 16, -3], "size": [4, 8, 6] }
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                4,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                16,
+                -3
+              ],
+              "size": [
+                4,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-8, 0, -8],
-            "size": [12, 16, 16]
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              12,
+              16,
+              16
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -521,14 +1264,66 @@
         "condition": "q.block_state('minecraft:connection_north') == true && q.block_state('minecraft:connection_south') == false && q.block_state('minecraft:connection_east') == true && q.block_state('minecraft:connection_west') == true",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-8, 0, -3], "size": [16, 16, 6] },
-            { "origin": [-8, 16, -3], "size": [16, 8, 6] },
-            { "origin": [-3, 0, -8], "size": [6, 16, 4] },
-            { "origin": [-3, 16, -8], "size": [6, 8, 4] }
+            {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                16,
+                -3
+              ],
+              "size": [
+                16,
+                8,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                16,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-8, 0, -8],
-            "size": [16, 16, 12]
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              12
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -554,14 +1349,66 @@
         "condition": "q.block_state('minecraft:connection_north') == false && q.block_state('minecraft:connection_south') == true && q.block_state('minecraft:connection_east') == true && q.block_state('minecraft:connection_west') == true",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-8, 0, -3], "size": [16, 16, 6] },
-            { "origin": [-8, 16, -3], "size": [16, 8, 6] },
-            { "origin": [-3, 0, 4], "size": [6, 16, 4] },
-            { "origin": [-3, 16, 4], "size": [6, 8, 4] }
+            {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                16,
+                -3
+              ],
+              "size": [
+                16,
+                8,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                0,
+                4
+              ],
+              "size": [
+                6,
+                16,
+                4
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                4
+              ],
+              "size": [
+                6,
+                8,
+                4
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-8, 0, -4],
-            "size": [16, 16, 12]
+            "origin": [
+              -8,
+              0,
+              -4
+            ],
+            "size": [
+              16,
+              16,
+              12
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",
@@ -587,14 +1434,66 @@
         "condition": "q.block_state('minecraft:connection_north') == true && q.block_state('minecraft:connection_south') == true && q.block_state('minecraft:connection_east') == true && q.block_state('minecraft:connection_west') == true",
         "components": {
           "minecraft:collision_box": [
-            { "origin": [-3, 0, -8], "size": [6, 16, 16] },
-            { "origin": [-3, 16, -8], "size": [6, 8, 16] },
-            { "origin": [-8, 0, -3], "size": [16, 16, 6] },
-            { "origin": [-8, 16, -3], "size": [16, 8, 6] }
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                16,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                16,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                16
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                0,
+                -3
+              ],
+              "size": [
+                16,
+                16,
+                6
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                16,
+                -3
+              ],
+              "size": [
+                16,
+                8,
+                6
+              ]
+            }
           ],
           "minecraft:selection_box": {
-            "origin": [-8, 0, -8],
-            "size": [16, 16, 16]
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
           },
           "minecraft:geometry": {
             "identifier": "geometry.wall",

@@ -1,11 +1,10 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isWitherStormFamily } from "../core/stormIdentity.js";
 import { stormA1CombatDisabled } from "./stormTentacleCondition.js";
 import { scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
-  import { system } from "@minecraft/server";
+import { system, type Entity, type Vector3, type BlockRaycastHit } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
 import { TENTACLE_CHANNELS, isTentacleDebugActive, isTentacleManaged, setTentacleActions } from "./tentacleControl.js";
@@ -17,24 +16,24 @@ const PROP = "decayed:tentacle_attack",
   SHOCK = "decayed:shockwave",
   DISABLE_EV = "decayed:tentacle_attack_disable";
 let sourceCursor=0,commandedCursor=0;
-const obsCache = new Map(),
-  nextOk = new Map(),
-  disH = new Map(),
-  rep = new Map(),
-  underOk = new Map(),
-  cmdOk = new Map(),
-  bigPhaseOk = new Map();
-const abs = (n) => (n < 0 ? -n : n),
-  clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
-  sq = (n) => n * n;
-const num = (v, f) => {
+const obsCache = new Map<string, { t: number; o: boolean }>(),
+  nextOk = new Map<string, Map<number, number>>(),
+  disH = new Map<string, number>(),
+  rep = new Map<string, { last: number; streak: number }>(),
+  underOk = new Map<string, number>(),
+  cmdOk = new Map<string, number>(),
+  bigPhaseOk = new Map<string, number>();
+const abs = (n: number): number => (n < 0 ? -n : n),
+  clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v),
+  sq = (n: number): number => n * n;
+const num = (v: unknown, f: number): number => {
   const n = typeof v === "number" ? v : Number(v);
   return Number.isFinite(n) ? n : f;
 };
-const gN = (k, f, a = -1e9, b = 1e9) => clamp(num(Config.get(k, f), f), a, b);
-const gI = (k, f, a = -1e9, b = 1e9) => Math.floor(gN(k, f, a, b));
-const gB = (k, f) => {
-  const v = Config.get(k, f);
+const gN = (k: string, f: number, a = -1e9, b = 1e9): number => clamp(num(Config.get(k, f), f), a, b);
+const gI = (k: string, f: number, a = -1e9, b = 1e9): number => Math.floor(gN(k, f, a, b));
+const gB = (k: string, f: boolean): boolean => {
+  const v: unknown = Config.get(k, f);
   if (typeof v === "boolean") return v;
   if (typeof v === "number") return v !== 0;
   if (typeof v === "string") return v.toLowerCase() === "true";
@@ -76,7 +75,7 @@ const DEF = {
   expl_siege: 3,
   expl_breaks_blocks: true,
 };
-const cfg = { ...DEF, r2: {} };
+const cfg = { ...DEF, r2: {} as Record<string, number> };
 
 function reload() {
   cfg.check_interval = gI(
@@ -219,8 +218,8 @@ function reload() {
 reload();
 scheduleInterval("systems/tentacleattacks","gameplay",reload, 40);
 
-const deg2rad = (d) => d * (Math.PI / 180);
-function getYaw(st) {
+const deg2rad = (d: number): number => d * (Math.PI / 180);
+function getYaw(st: Entity): number {
   // rotation.y if present; else view dir
   try {
     const r = st.getRotation?.();
@@ -233,7 +232,7 @@ function getYaw(st) {
   } catch(error){reportCaughtError("systems/tentacleattacks","const v = st.getViewDirection(); const l = Math.hypot(v.x, v.z) || 1; return Math.atan2(v.z / l, v.x / l); at source line 237",error);}
   return 0;
 }
-function dirLocal(yaw, deg, off = 0) {
+function dirLocal(yaw: number, deg: number, off = 0): { x: number; z: number } {
   const fx = Math.cos(yaw),
     fz = Math.sin(yaw),
     rx = -fz,
@@ -243,7 +242,14 @@ function dirLocal(yaw, deg, off = 0) {
     s = Math.sin(a);
   return { x: fx * c + rx * s, z: fz * c + rz * s };
 }
-function makeArea(stLoc, yaw, deg, cR, r, val, ev, off = 0) {
+interface AttackArea {
+  val: number;
+  ev: string;
+  c: Vector3;
+  r: number;
+  r2: number;
+}
+function makeArea(stLoc: Vector3, yaw: number, deg: number, cR: number, r: number, val: number, ev: string, off = 0): AttackArea {
   const d = dirLocal(yaw, deg, off);
   return {
     val,
@@ -253,29 +259,43 @@ function makeArea(stLoc, yaw, deg, cR, r, val, ev, off = 0) {
     r2: r * r,
   };
 }
-function dist2xz(a, b) {
+function dist2xz(a: Vector3, b: Vector3): number {
   const dx = a.x - b.x,
     dz = a.z - b.z;
   return dx * dx + dz * dz;
 }
-function passY(pY, sY) {
+function passY(pY: number, sY: number): boolean {
   const dy = pY - sY;
   return !(dy < -cfg.max_below_hard || dy > cfg.max_above);
 }
 
-const setTent=(st,v,ev)=>{
-  if(isTentacleDebugActive(st)||v===1&&stormA1CombatDisabled(st))return false;
-  if(!isSkin1(st)||st.getProperty(PROP)===undefined)return false;
-  if(isTentacleManaged(st,"destroyer_a1")){const owner=TENTACLE_CHANNELS[v-1];if(!owner||isTentacleManaged(st,owner))return false;setTentacleActions(st,{[owner]:"attack"},cfg.reset_ticks);return true;}
-  if(ev)st.triggerEvent(ev);else if(st.getProperty(PROP)!==v)st.setProperty(PROP,v);
+const setTent = (st: Entity, v: number, ev: string): boolean => {
+  if (isTentacleDebugActive(st) || (v === 1 && stormA1CombatDisabled(st))) return false;
+  if (!isSkin1(st) || (st as any).getProperty?.(PROP) === undefined) return false;
+  if (isTentacleManaged(st, "destroyer_a1")) {
+    const owner = TENTACLE_CHANNELS[v - 1];
+    if (!owner || isTentacleManaged(st, owner)) return false;
+    setTentacleActions(st, { [owner]: "attack" }, cfg.reset_ticks);
+    return true;
+  }
+  if (ev) st.triggerEvent(ev);
+  else if ((st as any).getProperty?.(PROP) !== v) (st as any).setProperty?.(PROP, v);
   return true;
 };
-const scheduleDisable=st=>{
-  if(isTentacleManaged(st,"destroyer_a1"))return;
-  const id=st.id,prev=disH.get(id);if(prev!==undefined)clearScheduledRun(prev);
-  disH.set(id,deferTimeout("systems/tentacleattacks","gameplay",()=>{if(st?.isValid&&isSkin1(st)&&!isTentacleManaged(st,"destroyer_a1")&&!isTentacleDebugActive(st)&&st.getProperty(PROP)!==undefined)st.triggerEvent(DISABLE_EV);disH.delete(id)},cfg.reset_ticks));
+
+const scheduleDisable = (st: Entity): void => {
+  if (isTentacleManaged(st, "destroyer_a1")) return;
+  const id = st.id, prev = disH.get(id);
+  if (prev !== undefined) clearScheduledRun(prev);
+  disH.set(id, deferTimeout("systems/tentacleattacks", "gameplay", () => {
+    if (st?.isValid && isSkin1(st) && !isTentacleManaged(st, "destroyer_a1") && !isTentacleDebugActive(st) && (st as any).getProperty?.(PROP) !== undefined) {
+      st.triggerEvent(DISABLE_EV);
+    }
+    disH.delete(id);
+  }, cfg.reset_ticks));
 };
-function pickShock(pLoc, c, r) {
+
+function pickShock(pLoc: Vector3, c: Vector3, r: number): Vector3 {
   const dx = pLoc.x - c.x,
     dz = pLoc.z - c.z,
     d = Math.hypot(dx, dz);
@@ -296,30 +316,33 @@ function pickShock(pLoc, c, r) {
   if (desired < 0.75) desired = Math.min(0.75, maxR);
   return { x: c.x + ux * desired, y: pLoc.y, z: c.z + uz * desired };
 }
-function isSkin1(d) {
+
+function isSkin1(d: Entity | undefined): boolean {
   try {
     if (!d?.isValid || d.typeId !== "minecraft:ender_dragon") return false;
-    return (d.getComponent("minecraft:skin_id")?.value ?? 0) === 1;
+    return ((d.getComponent("minecraft:skin_id") as any)?.value ?? 0) === 1;
   } catch(error){reportCaughtError("systems/tentacleattacks","if (!d?.isValid || d.typeId !== \"minecraft:ender_dragon\") return false; return (d.getComponent(\"minecraft:skin_id\")?.value ?? 0) === 1; at source line 346",error);
     return false;
   }
 }
-function getVar(d) {
+
+function getVar(d: Entity | undefined): number {
   try {
-    return d.getComponent("minecraft:variant")?.value ?? 0;
+    return (d?.getComponent("minecraft:variant") as any)?.value ?? 0;
   } catch(error){reportCaughtError("systems/tentacleattacks","return d.getComponent(\"minecraft:variant\")?.value ?? 0; at source line 353",error);
     return 0;
   }
 }
-function getMark(w) {
+
+function getMark(w: Entity | undefined): number {
   try {
-    return w.getComponent("minecraft:mark_variant")?.value ?? 0;
+    return (w?.getComponent("minecraft:mark_variant") as any)?.value ?? 0;
   } catch(error){reportCaughtError("systems/tentacleattacks","return w.getComponent(\"minecraft:mark_variant\")?.value ?? 0; at source line 360",error);
     return 0;
   }
 }
 
-function getHitResult(st, p) {
+function getHitResult(st: Entity, p: Entity): BlockRaycastHit | undefined | null {
   const k = `${st.id}_${p.id}`,
     now = system.currentTick,
     c = obsCache.get(k);
@@ -350,35 +373,51 @@ function getHitResult(st, p) {
   return null;
 }
 
-const requestIntegratedStrike=(storm,target,ticks=cfg.reset_ticks,owner=selectContactOwner(storm,target))=>{
-  if(!owner||isTentacleManaged(storm,owner)||isTentacleDebugActive(storm))return;
-  setTentacleActions(storm,{[owner]:"attack"},ticks);
+const requestIntegratedStrike = (storm: Entity, target: Vector3, ticks = cfg.reset_ticks, owner = selectContactOwner(storm, target)): string | undefined => {
+  if (!owner || isTentacleManaged(storm, owner) || isTentacleDebugActive(storm)) return;
+  setTentacleActions(storm, { [owner]: "attack" }, ticks);
   return owner;
 };
-const scheduleStrikeImpact=(storm,position,target=position)=>{
-  requestIntegratedStrike(storm,target);
-  const dimension=storm.dimension,point={...position};
-  deferTimeout("systems/tentacleattacks","gameplay",()=>{
-    try{if(storm.isValid&&storm.dimension.id===dimension.id&&dimension.isChunkLoaded(point))dimension.spawnEntity(SHOCK,point);}
-    catch(error){reportCaughtError("systems/tentacleattacks","spawn delayed strike shockwave",error);}
-  },8);
-};
-const queueStrikeObstruction=(storm,start,target,owner=selectContactOwner(storm,target))=>{
-  if(storm.typeId==="minecraft:ender_dragon"){
-    if(!requestIntegratedStrike(storm,target,40,owner))return;
-  }
-  if(!queueTentacleObstruction(storm,start,target,owner))return;
-  const length=Math.hypot(target.x-start.x,target.y-start.y,target.z-start.z);
-  if(length<1.5)return;
-  const point={x:start.x+(target.x-start.x)*1.5/length,y:start.y+(target.y-start.y)*1.5/length,z:start.z+(target.z-start.z)*1.5/length};
-  deferTimeout("systems/tentacleattacks","gameplay",()=>{
-    try{if(storm.isValid&&storm.dimension.isChunkLoaded(point))requestLegacyTentacleExplosion(storm,point,3,false);}
-    catch(error){reportCaughtError("systems/tentacleattacks","obstruction strike feedback",error);}
-  },2);
+
+const scheduleStrikeImpact = (storm: Entity, position: Vector3, target = position): void => {
+  requestIntegratedStrike(storm, target);
+  const dimension = storm.dimension, point = { ...position };
+  deferTimeout("systems/tentacleattacks", "gameplay", () => {
+    try {
+      if (storm.isValid && storm.dimension.id === dimension.id && (dimension as any).isChunkLoaded?.(point) !== false) {
+        dimension.spawnEntity(SHOCK, point);
+      }
+    } catch(error) { reportCaughtError("systems/tentacleattacks", "spawn delayed strike shockwave", error); }
+  }, 8);
 };
 
-function targetsFor(st) {
-  const out = [],
+const queueStrikeObstruction = (storm: Entity, start: Vector3, target: Vector3, owner = selectContactOwner(storm, target)): void => {
+  if (storm.typeId === "minecraft:ender_dragon") {
+    if (!requestIntegratedStrike(storm, target, 40, owner)) return;
+  }
+  if (!queueTentacleObstruction(storm, start, target, owner)) return;
+  const length = Math.hypot(target.x - start.x, target.y - start.y, target.z - start.z);
+  if (length < 1.5) return;
+  const point = { x: start.x + (target.x - start.x) * 1.5 / length, y: start.y + (target.y - start.y) * 1.5 / length, z: start.z + (target.z - start.z) * 1.5 / length };
+  deferTimeout("systems/tentacleattacks", "gameplay", () => {
+    try {
+      if (storm.isValid && (storm.dimension as any).isChunkLoaded?.(point) !== false) {
+        requestLegacyTentacleExplosion(storm, point, 3, false);
+      }
+    } catch(error) { reportCaughtError("systems/tentacleattacks", "obstruction strike feedback", error); }
+  }, 2);
+};
+
+interface TargetEntry {
+  e: Entity;
+  loc: Vector3;
+  isP: boolean;
+  dy: number;
+  r2: number;
+}
+
+function targetsFor(st: Entity): TargetEntry[] {
+  const out: TargetEntry[] = [],
     stLoc = st.location,
     dimId = st.dimension?.id;
   const pls = cache.players || [];
@@ -393,16 +432,16 @@ function targetsFor(st) {
     out.push({ e: p, loc: pl, isP: true, dy, r2 });
   }
   if (cfg.allow_mobs) {
-    let ents = [];
+    let ents: Entity[] = [];
     try {
       ents = st.dimension.getEntities({
         location: stLoc,
         maxDistance: cfg.mob_outer_radius,
         closest: 24,
         excludeTypes: ["minecraft:ender_dragon", SHOCK],
-        excludeFamilies:["wither_storm"],
+        excludeFamilies: ["wither_storm"],
       });
-    } catch(error){reportCaughtError("systems/tentacleattacks","ents = st.dimension.getEntities({ location: stLoc, maxDistance: cfg.mob_outer_radius, excludeTypes: [\"minecraft:ender_dragon\", SHOCK], }); at source line 431",error);}
+    } catch(error) { reportCaughtError("systems/tentacleattacks", "ents = st.dimension.getEntities({ location: stLoc, maxDistance: cfg.mob_outer_radius, excludeTypes: [\"minecraft:ender_dragon\", SHOCK], }); at source line 431", error); }
     for (const e of ents) {
       if (!e?.isValid || e.typeId === "item" || isWitherStormFamily(e)) continue;
       const l = e.location;
@@ -441,7 +480,7 @@ const UNDER_XZ = 8,
   UNDER_MAX_BELOW = 180,
   UNDER_CD = 20 * 8;
 
-function underSlam(st, tick) {
+function underSlam(st: Entity, tick: number): void {
   const id = st.id,
     ok = underOk.get(id) || 0;
   if (tick < ok) return;
@@ -504,7 +543,7 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
       ok = cmdOk.get(id) || 0;
     if (tick < ok) continue;
 
-    const a = ((countRuntimeOperation("dynamicReads"),w.getDynamicProperty("q_last_action")) ?? 0) | 0;
+    const a = (Number((countRuntimeOperation("dynamicReads"), w.getDynamicProperty("q_last_action"))) || 0) | 0;
     const base = cfg.cooldown_cmd;
     const cd =
       a === 0
@@ -517,8 +556,8 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
 
     const wLoc = w.location,
       dimId = w.dimension?.id;
-    let best = null, best2 = 1e30;
-    let drillTarget = null, drill2 = 1e30, drillHit = null;
+    let best: Entity | null = null, best2 = 1e30;
+    let drillTarget: Entity | null = null, drill2 = 1e30, drillHit: BlockRaycastHit | undefined | null = null;
 
     for (const p of pls) {
       if (!p?.isValid || p.dimension?.id !== dimId) continue;
@@ -631,14 +670,14 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
     const id = st.id,
       stLoc = st.location,
       yaw = getYaw(st);
-    const ai = ((countRuntimeOperation("dynamicReads"),st.getDynamicProperty("q_last_action")) ?? 0) | 0,
+    const ai = (Number((countRuntimeOperation("dynamicReads"),st.getDynamicProperty("q_last_action"))) || 0) | 0,
       siege = ai === 2;
 
     const cR_A = cfg.shockwave_ring_radius; // A center radius
     const cR_B = cfg.shockwave_ring_radius * 1.75; // B center radius (matches old 28-ish when base ~16)
     const defs = (isB ? B_DEFS : A_DEFS).filter(d=>!isTentacleManaged(st,TENTACLE_CHANNELS[d.val-1]));
 
-    const areas = new Array(defs.length);
+    const areas: AttackArea[] = new Array(defs.length);
     for (let k = 0; k < defs.length; k++) {
       const d = defs[k];
       areas[k] = makeArea(
@@ -654,22 +693,22 @@ scheduleInterval("systems/tentacleattacks","gameplay",() => {
     }
 
     const list = targetsFor(st);
-    let bestP = null,
+    let bestP: Entity | null = null,
       bestIdx = -1,
       bestScore = 1e30,
       altIdx = -1,
       altScore = 1e30;
       
-    let bestDrillHit = null;
+    let bestDrillHit: BlockRaycastHit | undefined | null = null;
     let bestDrillScore = 1e30;
-    let bestDrillTarget = null;
+    let bestDrillTarget: Entity | null = null;
     let bestDrillIdx = -1;
 
     const rs = rep.get(id) || { last: -1, streak: 0 };
     for (const t of list) {
       const e = t.e;
       
-      let hit = null;
+      let hit: BlockRaycastHit | undefined | null = null;
       if (t.isP) {
            hit = getHitResult(st, e);
       }

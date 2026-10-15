@@ -32,7 +32,9 @@
           }
         ]
       },
-      "render_controllers": [ "controller.render.item" ]
+      "render_controllers": [
+        "controller.render.item"
+      ]
     }
   }
 }

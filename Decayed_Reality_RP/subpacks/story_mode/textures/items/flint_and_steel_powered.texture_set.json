@@ -1,7 +1,0 @@
-{
-	"format_version": "1.16.100",
-	"minecraft:texture_set": {
-		"color": "flint_and_steel_powered",
-		"metalness_emissive_roughness": "flint_and_steel_powered_mer"
-	}
-}

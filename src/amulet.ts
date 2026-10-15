@@ -1,20 +1,22 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { countRuntimeOperation } from "./core/RuntimePerformance.js";
 import { profileCallback } from "./core/RuntimePerformance.js";
 import { isStormHostDragon } from "./core/stormIdentity.js";
 
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "./core/Scheduler.js";
 import { clearScheduledRun, scheduleInterval } from "./core/Scheduler.js";
-import { world, system, EquipmentSlot, Player } from "@minecraft/server";
+import { world, system, EquipmentSlot, Player, Entity, ItemStack } from "@minecraft/server";
 import { Vec3 } from "./utils/Vec3.js";
 const AMULET_ITEM = "decayed:amulet";
 world.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfterEventSignal",({ source, itemStack }) => {
     if (source.isSneaking &&
+        itemStack &&
         itemStack.typeId === AMULET_ITEM) {
-        const equipment = source.getComponent("inventory").container;
+        const inventoryComp = source.getComponent("inventory");
+        const equipment = inventoryComp?.container;
+        if (!equipment) return;
         const swap = (countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:swap"));
         const cooldown = itemStack.getComponent("cooldown");
-        if (cooldown.getCooldownTicksRemaining(source) > 0)
+        if (!cooldown || cooldown.getCooldownTicksRemaining(source) > 0)
             return;
         source.dimension.playSound("amulet.click", source.location, { pitch: 2 });
         cooldown.startCooldown(source);
@@ -34,11 +36,8 @@ world.afterEvents.itemUse.subscribe(profileCallback("amulet/event:ItemUseAfterEv
         }
         equipment.setItem(source.selectedSlotIndex, itemStack);
         let swapProperty = (countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:swap"));
-        if (swapProperty === undefined)
-            swapProperty = 0;
-        else
-            swapProperty = swapProperty + 1;
-        (countRuntimeOperation("propertyWrites"),source.setProperty("decayed:swap", swapProperty));
+        const numSwap = typeof swapProperty === "number" ? swapProperty + 1 : 0;
+        (countRuntimeOperation("propertyWrites"),source.setProperty("decayed:swap", numSwap));
     }
 }));
 //binding event
@@ -89,7 +88,8 @@ world.beforeEvents.playerInteractWithEntity.subscribe(profileCallback("amulet/ev
                         (countRuntimeOperation("dynamicWrites"),target.setDynamicProperty(`decayed:green_target_${random}`, true));
                         break; // green
                 }
-                player.getComponent("equippable").setEquipment(EquipmentSlot.Mainhand, itemStack);
+                const equippable = player.getComponent("equippable");
+                if (equippable) equippable.setEquipment(EquipmentSlot.Mainhand, itemStack);
             });
         }
         else {
@@ -151,7 +151,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(profileCallback("amulet/ev
         return;
 }));
 //amulet functions
-function getNearestEntity(entity, target) {
+function getNearestEntity(entity: Entity | Player, target: Entity | undefined): number {
     if (!target)
         return 0;
     const eLoc = entity.location, tLoc = target.location;
@@ -162,12 +162,13 @@ function getNearestEntity(entity, target) {
     }
     return nearestDistance;
 }
-function amuletGlare(itemStack, player, storm, entities) {
+function amuletGlare(itemStack: ItemStack, player: Player, storm: Entity | undefined, entities: Entity[]): void {
     const pLoc = player.location;
     const viewDir = player.getViewDirection();
     const random = itemStack.getDynamicProperty("decayed:amulet_type");
-    const equipment = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand)?.getDynamicProperty("decayed:amulet_type");
-    function glare(entity, color) {
+    const equippable = player.getComponent("equippable");
+    const equipment = equippable?.getEquipment(EquipmentSlot.Mainhand)?.getDynamicProperty("decayed:amulet_type");
+    function glare(entity: Entity | undefined, color: string): void {
         if (!entity) {
             if (equipment === random)
                 player.resetProperty(`decayed:${color}_glare`);
@@ -191,7 +192,7 @@ function amuletGlare(itemStack, player, storm, entities) {
             }
         }
     }
-    function getEntityByColor(color) {
+    function getEntityByColor(color: string): Entity | undefined {
         const dynamicKey = `decayed:${color}_target_${random}`;
         return entities.find(entity => entity.getDynamicProperty(dynamicKey));
     }
@@ -208,14 +209,14 @@ function amuletGlare(itemStack, player, storm, entities) {
     //action bar
     if (!player.isSneaking)
         return;
-    const formatColors = {
+    const formatColors: Record<string, string> = {
         cyan: "§3",
         red: "§c",
         white: "§7",
         green: "§a"
     };
     const colorKeys = ["cyan", "red", "white", "green"];
-    function getDisplayName(entity, color) {
+    function getDisplayName(entity: Entity | undefined, color: string): string {
         if (!entity)
             return color.charAt(0)
                 .toUpperCase() + color.slice(1);
@@ -233,7 +234,7 @@ function amuletGlare(itemStack, player, storm, entities) {
         const entity = getEntityByColor(color);
         const name = getDisplayName(entity, color);
         const distance = getNearestEntity(player, entity);
-        rawtext.push({ text: formatColors[color] });
+        rawtext.push({ text: formatColors[color] ?? "" });
         rawtext.push({ translate: name });
         rawtext.push({ text: `: ${distance}${color === "green" ? "" : "\n"}` });
     }
@@ -243,8 +244,9 @@ scheduleInterval("amulet","gameplay",() => {
     const players = (countRuntimeOperation("entityQueries"),world.getAllPlayers());
     players.forEach(player => {
         //glare
-        const itemStack = player.getComponent("equippable").getEquipment(EquipmentSlot.Mainhand);
-        if (itemStack?.typeId !== AMULET_ITEM)
+        const equippable = player.getComponent("equippable");
+        const itemStack = equippable?.getEquipment(EquipmentSlot.Mainhand);
+        if (!itemStack || itemStack.typeId !== AMULET_ITEM)
             return;
         const pLoc = player.location;
         const entities = (countRuntimeOperation("entityQueries"),player.dimension.getEntities({ location: pLoc, maxDistance: 99900 }));
@@ -253,10 +255,7 @@ scheduleInterval("amulet","gameplay",() => {
         amuletGlare(itemStack, player, storm, entities);
         //swapping functions(visual)
         let swapProperty = (countRuntimeOperation("dynamicReads"),itemStack.getDynamicProperty("decayed:swap"));
-        if (swapProperty === undefined)
-            swapProperty = 0;
-        else
-            swapProperty = swapProperty + 1;
-        (countRuntimeOperation("propertyWrites"),player.setProperty("decayed:swap", swapProperty));
+        const numSwap = typeof swapProperty === "number" ? swapProperty + 1 : 0;
+        (countRuntimeOperation("propertyWrites"),player.setProperty("decayed:swap", numSwap));
     });
 }, 1);

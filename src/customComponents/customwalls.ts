@@ -1,9 +1,8 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { profileCallback } from "../core/RuntimePerformance.js";
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 
-import { world, system } from "@minecraft/server";
+import { Block, Dimension, world, system } from "@minecraft/server";
 
 const WALL_TAG = "block:wall";
 
@@ -18,16 +17,26 @@ const STATES = {
   south: "connection:wall_south_above",
   east: "connection:wall_east_above",
   west: "connection:wall_west_above"
-};
+} as const;
 
-const CARDINALS = [
+type DirectionName = "north" | "south" | "east" | "west";
+
+interface Cardinal {
+  name: DirectionName;
+  state: (typeof STATES)[keyof typeof STATES];
+  x: number;
+  y: number;
+  z: number;
+}
+
+const CARDINALS: Cardinal[] = [
   { name: "north", state: STATES.connectionNorth, x: 0, y: 0, z: -1 },
   { name: "south", state: STATES.connectionSouth, x: 0, y: 0, z: 1 },
   { name: "east", state: STATES.connectionEast, x: 1, y: 0, z: 0 },
   { name: "west", state: STATES.connectionWest, x: -1, y: 0, z: 0 }
 ];
 
-function getBlockSafe(dimension, x, y, z) {
+function getBlockSafe(dimension: Dimension, x: number, y: number, z: number): Block | undefined {
   try {
     return dimension.getBlock({ x, y, z });
   } catch(error){reportCaughtError("customComponents/customwalls","return dimension.getBlock({ x, y, z }); at source line 29",error);
@@ -35,7 +44,7 @@ function getBlockSafe(dimension, x, y, z) {
   }
 }
 
-function getId(block) {
+function getId(block: Block | undefined): string {
   try {
     return String(block?.typeId ?? "").toLowerCase();
   } catch(error){reportCaughtError("customComponents/customwalls","return String(block?.typeId ?? \"\").toLowerCase(); at source line 37",error);
@@ -43,7 +52,7 @@ function getId(block) {
   }
 }
 
-function isCustomWall(block) {
+function isCustomWall(block: Block | undefined): block is Block {
   try {
     return block?.hasTag?.(WALL_TAG) ?? false;
   } catch(error){reportCaughtError("customComponents/customwalls","return block?.hasTag?.(WALL_TAG) ?? false; at source line 45",error);
@@ -51,7 +60,7 @@ function isCustomWall(block) {
   }
 }
 
-function isAir(block) {
+function isAir(block: Block | undefined): boolean {
   try {
     return !block || block.isAir;
   } catch(error){reportCaughtError("customComponents/customwalls","return !block || block.isAir; at source line 53",error);
@@ -59,7 +68,7 @@ function isAir(block) {
   }
 }
 
-function isLiquid(block) {
+function isLiquid(block: Block | undefined): boolean {
   try {
     return !!block?.isLiquid;
   } catch(error){reportCaughtError("customComponents/customwalls","return !!block?.isLiquid; at source line 61",error);
@@ -67,21 +76,21 @@ function isLiquid(block) {
   }
 }
 
-function isNonAir(block) {
+function isNonAir(block: Block | undefined): boolean {
   return !!block && !isAir(block);
 }
 
-function isFence(block) {
+function isFence(block: Block | undefined): boolean {
   const id = getId(block);
   return id.includes("fence");
 }
 
-function isWallOrStairs(block) {
+function isWallOrStairs(block: Block | undefined): boolean {
   const id = getId(block);
   return id.includes("wall") || id.includes("stairs") || id.includes("glass_pane") || id.includes("iron_bars");
 }
 
-function isClearlyNonFullBlock(block) {
+function isClearlyNonFullBlock(block: Block | undefined): boolean {
   const id = getId(block);
 
   if (!id) return true;
@@ -124,7 +133,7 @@ function isClearlyNonFullBlock(block) {
   );
 }
 
-function isConnectable(block) {
+function isConnectable(block: Block | undefined): boolean {
   try {
     if (!block) return false;
     if (isAir(block)) return false;
@@ -141,7 +150,7 @@ function isConnectable(block) {
 
     // si Bedrock le considère solide, on accepte
     try {
-      if (block.isSolid) return true;
+      if ((block as any).isSolid) return true;
     } catch(error){reportCaughtError("customComponents/customwalls","if (block.isSolid) return true; at source line 141",error);}
 
     // fallback permissif : non-air + non-liquid + pas blacklisté + pas non-full connu
@@ -151,8 +160,8 @@ function isConnectable(block) {
   }
 }
 
-function computeConnectionStates(block) {
-  const result = {
+function computeConnectionStates(block: Block): Record<DirectionName, boolean> {
+  const result: Record<DirectionName, boolean> = {
     north: false,
     south: false,
     east: false,
@@ -178,8 +187,8 @@ function computeConnectionStates(block) {
   return result;
 }
 
-function computeAboveStates(block) {
-  const result = {
+function computeAboveStates(block: Block): Record<"center" | DirectionName, boolean> {
+  const result: Record<"center" | DirectionName, boolean> = {
     center: false,
     north: false,
     south: false,
@@ -216,7 +225,7 @@ function computeAboveStates(block) {
   return result;
 }
 
-function updateWallStates(block) {
+function updateWallStates(block: Block): void {
   if (!isCustomWall(block)) return;
 
   try {
@@ -227,30 +236,30 @@ function updateWallStates(block) {
     let changed = false;
 
     for (const dir of CARDINALS) {
-      const current = perm.getState(dir.state);
+      const current = (perm as any).getState(dir.state);
       const next = connectionValues[dir.name];
 
       if (current !== next) {
-        perm = perm.withState(dir.state, next);
+        perm = (perm as any).withState(dir.state, next);
         changed = true;
       }
     }
 
-    const currentCenter = perm.getState(STATES.center);
+    const currentCenter = (perm as any).getState(STATES.center);
     const nextCenter = aboveValues.center;
 
     if (currentCenter !== nextCenter) {
-      perm = perm.withState(STATES.center, nextCenter);
+      perm = (perm as any).withState(STATES.center, nextCenter);
       changed = true;
     }
 
     for (const dir of CARDINALS) {
       const stateId = STATES[dir.name];
-      const current = perm.getState(stateId);
+      const current = (perm as any).getState(stateId);
       const next = aboveValues[dir.name];
 
       if (current !== next) {
-        perm = perm.withState(stateId, next);
+        perm = (perm as any).withState(stateId, next);
         changed = true;
       }
     }
@@ -261,7 +270,7 @@ function updateWallStates(block) {
   } catch(error){reportCaughtError("customComponents/customwalls","const connectionValues = computeConnectionStates(block); const aboveValues = computeAboveStates(block); let perm = block.permutation; let ch at source line 257",error);}
 }
 
-function updateRelevantWalls(block) {
+function updateRelevantWalls(block: Block | undefined): void {
   if (!block) return;
 
   const { dimension } = block;

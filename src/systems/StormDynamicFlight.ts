@@ -1,10 +1,9 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { countRuntimeOperation } from "../core/RuntimePerformance.js";
 import { isCatalystState,isStormBodyDragon } from "../core/stormIdentity.js";
 
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
-import { system, world } from "@minecraft/server";
+import { Block, Dimension, Entity, Vector3, system, world } from "@minecraft/server";
 import { cache } from "../clusters/cache.js";
 import { Config } from "../customComponents/config.js";
 import { STORM_MOTION_OWNER, claimStormMotionOwner, isCommandedWitherBody, isMainStormBody, isSideStormBody } from "./stormMotionOwnership.js";
@@ -60,26 +59,49 @@ const DEF={
   emergencyTeleportCooldown:80 // Reserved cooldown between hard snaps.
 };
 
+export type FlightConfig = typeof DEF;
+
+interface Offset { dx: number; dz: number; r2: number; }
 const MAX_SCAN_RADIUS=6;
 const AIR_BLOCKS=new Set(["minecraft:air","minecraft:cave_air","minecraft:void_air" ]);
-const OFFSETS=[];
+const OFFSETS: Offset[]=[];
 for(let dx=-MAX_SCAN_RADIUS;dx<=MAX_SCAN_RADIUS;dx++)for(let dz=-MAX_SCAN_RADIUS;dz<=MAX_SCAN_RADIUS;dz++){const r2=dx*dx+dz*dz;if(r2<=MAX_SCAN_RADIUS*MAX_SCAN_RADIUS)OFFSETS.push({dx,dz,r2});}
 OFFSETS.sort((a,b)=>a.r2-b.r2);
 
-const states=new Map();
-const fallback={tick:-99999,list:[]};
-let cfgTick=-99999,cfgMemo=null;
+export interface StormFlightState {
+  lastSeenTick: number;
+  nextScanTick: number;
+  groundY: number;
+  targetY: number;
+  clearance: number;
+  impulseY: number;
+  emergencyTick: number;
+  phaseOffset: number;
+  swayX: number;
+  swayY: number;
+  swayZ: number;
+  idleX: number;
+  idleY: number;
+  idleZ: number;
+  wobbleA: number;
+  wobbleB: number;
+  debug?: any;
+}
 
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const lerp=(a,b,t)=>a+(b-a)*t;
+const states=new Map<string, StormFlightState>();
+const fallback: { tick: number; list: Entity[] }={tick:-99999,list:[]};
+let cfgTick=-99999,cfgMemo: FlightConfig | null=null;
+
+const clamp=(v:number,a:number,b:number):number=>v<a?a:v>b?b:v;
+const lerp=(a:number,b:number,t:number):number=>a+(b-a)*t;
 const TAU=Math.PI*2;
-const hash01=(str)=>{let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return(h>>>0)/0xffffffff;};
-const asNum=(v,d)=>{const n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:d;};
-const asInt=(v,d)=>Math.floor(asNum(v,d));
-const cfgNum=(keys,d)=>{for(const k of keys){const v=Config.get(k,undefined);if(v!==undefined)return asNum(v,d);}return d;};
-const cfgInt=(keys,d)=>{for(const k of keys){const v=Config.get(k,undefined);if(v!==undefined)return asInt(v,d);}return d;};
+const hash01=(str:string):number=>{let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return(h>>>0)/0xffffffff;};
+const asNum=(v:unknown,d:number):number=>{const n=typeof v==="number"?v:Number(v);return Number.isFinite(n)?n:d;};
+const asInt=(v:unknown,d:number):number=>Math.floor(asNum(v,d));
+const cfgNum=(keys:string[],d:number):number=>{for(const k of keys){const v=Config.get(k,undefined);if(v!==undefined)return asNum(v,d);}return d;};
+const cfgInt=(keys:string[],d:number):number=>{for(const k of keys){const v=Config.get(k,undefined);if(v!==undefined)return asInt(v,d);}return d;};
 
-function readCfg(){
+function readCfg(): FlightConfig{
   const tick=system.currentTick;
   if(cfgMemo&&tick-cfgTick<(cfgMemo.configRefreshInterval||DEF.configRefreshInterval))return cfgMemo;
   cfgTick=tick;
@@ -129,41 +151,41 @@ function readCfg(){
   return cfgMemo;
 }
 
-function isValidEntity(e){
+function isValidEntity(e: Entity | undefined | null): e is Entity{
   if(!e) return false;
   try{
-    const v=e.isValid;
+    const v=(e as any).isValid;
     if(typeof v==="function") return !!v.call(e);
     if(typeof v==="boolean") return v;
   }catch(error){reportCaughtError("systems/StormDynamicFlight","const v=e.isValid; if(typeof v===\"function\") return !!v.call(e); if(typeof v===\"boolean\") return v; at source line 133",error);}
   return true;
 }
 
-function compVal(e,id,def=0){
-  try{return e.getComponent(id)?.value??def;}catch(error){reportCaughtError("systems/StormDynamicFlight","return e.getComponent(id)?.value??def; at source line 138",error);return def;}
+function compVal(e: Entity, id: string, def=0): number{
+  try{return (e.getComponent(id) as any)?.value??def;}catch(error){reportCaughtError("systems/StormDynamicFlight","return e.getComponent(id)?.value??def; at source line 138",error);return def;}
 }
 
-function hasFamily(e,fam){
-  try{return !!e.getComponent("minecraft:type_family")?.hasTypeFamily?.(fam);}catch(error){reportCaughtError("systems/StormDynamicFlight","return !!e.getComponent(\"minecraft:type_family\")?.hasTypeFamily?.(fam); at source line 142",error);return false;}
+function hasFamily(e: Entity, fam: string): boolean{
+  try{return !!(e.getComponent("minecraft:type_family") as any)?.hasTypeFamily?.(fam);}catch(error){reportCaughtError("systems/StormDynamicFlight","return !!e.getComponent(\"minecraft:type_family\")?.hasTypeFamily?.(fam); at source line 142",error);return false;}
 }
 
-function hasTag(e,tag){
+function hasTag(e: Entity, tag: string): boolean{
   try{return !!e.hasTag?.(tag);}catch(error){reportCaughtError("systems/StormDynamicFlight","return !!e.hasTag?.(tag); at source line 146",error);return false;}
 }
 
-function yawBasis(e){
+function yawBasis(e: Entity): { fx: number; fz: number; sx: number; sz: number }{
   let y=0;
   try{y=e.getRotation?.().y??0;}catch(error){reportCaughtError("systems/StormDynamicFlight","y=e.getRotation?.().y??0; at source line 151",error);}
   const r=y*Math.PI/180,fx=Math.sin(r),fz=Math.cos(r);
   return {fx,fz,sx:-fz,sz:fx};
 }
 
-function isSolid(block){
+function isSolid(block: Block | undefined): boolean{
   const id=block?.typeId;
   return !!id&&!AIR_BLOCKS.has(id);
 }
 
-function getState(e,tick){
+function getState(e: Entity, tick: number): StormFlightState{
   let s=states.get(e.id);
   if(s) return s;
   let hash=0;
@@ -192,7 +214,7 @@ function getState(e,tick){
   return s;
 }
 
-function detectPhase(e){
+function detectPhase(e: Entity): "commanded" | "devour" | "huge" | "normal"{
   const type=e.typeId||"";
   if(isCatalystState(e)) return "commanded";
   const skin=compVal(e,"minecraft:skin_id",0)|0;
@@ -204,25 +226,25 @@ function detectPhase(e){
   return "normal";
 }
 
-function variantOf(e){
-  try{return e.getComponent("minecraft:variant")?.value??0;}catch(error){reportCaughtError("systems/StormDynamicFlight","return e.getComponent(\"minecraft:variant\")?.value??0; at source line 203",error);return 0;}
+function variantOf(e: Entity): number{
+  try{return (e.getComponent("minecraft:variant") as any)?.value??0;}catch(error){reportCaughtError("systems/StormDynamicFlight","return e.getComponent(\"minecraft:variant\")?.value??0; at source line 203",error);return 0;}
 }
 
-function isWitherStormBody(e){
+function isWitherStormBody(e: Entity): boolean{
   if(!isValidEntity(e)) return false;
   if(e.typeId==="decayed:wither_storm") return true;
   if(e.typeId!=="minecraft:ender_dragon") return false;
   return isStormBodyDragon(e);
 }
 
-function getClearanceByPhase(phase,c){
+function getClearanceByPhase(phase: string, c: FlightConfig): number{
   if(phase==="commanded") return c.desiredClearanceCommanded;
   if(phase==="devour") return c.desiredClearanceDevour;
   if(phase==="huge") return c.desiredClearanceHuge;
   return c.desiredClearance;
 }
 
-function getActionMul(e,c){
+function getActionMul(e: Entity, c: FlightConfig): number{
   if(!c.aiEnabled) return 1;
   let a=0;
   try{a=asInt(e.getDynamicProperty("q_last_action"),0);}catch(error){reportCaughtError("systems/StormDynamicFlight","a=asInt(e.getDynamicProperty(\"q_last_action\"),0); at source line 223",error);a=0;}
@@ -232,7 +254,7 @@ function getActionMul(e,c){
   return 1;
 }
 
-function queryGroundY(e,c){
+function queryGroundY(e: Entity, c: FlightConfig): { found: boolean; y: number }{
   const dim=e.dimension,loc=e.location;
   if(!dim||!loc) return {found:false,y:Math.floor(loc?.y??0)-12};
   const x0=Math.floor(loc.x),z0=Math.floor(loc.z),yTop=Math.floor(loc.y);
@@ -243,7 +265,7 @@ function queryGroundY(e,c){
     const o=OFFSETS[i];
     if(o.r2>r2) break;
     for(let y=yTop;y>=yMin;y--){
-      let b;
+      let b: Block | undefined;
       try{b=dim.getBlock({x:x0+o.dx,y,z:z0+o.dz});}catch(error){reportCaughtError("systems/StormDynamicFlight","b=dim.getBlock({x:x0+o.dx,y,z:z0+o.dz}); at source line 242",error);continue;}
       if(!isSolid(b)) continue;
       if(y>bestY) bestY=y;
@@ -254,9 +276,9 @@ function queryGroundY(e,c){
   return {found,y:found?bestY:yTop-12};
 }
 
-function collectFromCache(){
-  const out=[];
-  const used=new Set();
+function collectFromCache(): Entity[]{
+  const out: Entity[]=[];
+  const used=new Set<string>();
   const groups=[cache?.dragons||[],cache?.commandedWithers||[]];
   for(let g=0;g<groups.length;g++) for(let i=0;i<groups[g].length;i++){
     const e=groups[g][i];
@@ -267,13 +289,13 @@ function collectFromCache(){
   return out;
 }
 
-function collectFallback(tick,c){
+function collectFallback(tick: number, c: FlightConfig): Entity[]{
   if(tick-fallback.tick<c.fallbackRefreshInterval&&fallback.list.length) return fallback.list;
   fallback.tick=tick;
-  const out=[];
+  const out: Entity[]=[];
   // Discover loaded dimensions dynamically from players — works with any mod's custom dims
-  const seen=new Set();
-  const dims=[];
+  const seen=new Set<string>();
+  const dims: Dimension[]=[];
   try{
     for(const p of (countRuntimeOperation("entityQueries"),world.getAllPlayers())){
       try{const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);}}catch(error){reportCaughtError("systems/StormDynamicFlight","const d=p.dimension;if(d&&!seen.has(d.id)){seen.add(d.id);dims.push(d);} at source line 274",error);}
@@ -287,7 +309,7 @@ function collectFallback(tick,c){
   }
   for(let i=0;i<dims.length;i++){
     const dim=dims[i];
-    let storms=[];
+    let storms: Entity[]=[];
     try{
       storms=(countRuntimeOperation("entityQueries"),dim.getEntities({type:"minecraft:ender_dragon"}));
 
@@ -302,13 +324,13 @@ function collectFallback(tick,c){
   return out;
 }
 
-function collectStorms(tick,c){
+function collectStorms(tick: number, c: FlightConfig): Entity[]{
   const fromCache=collectFromCache();
   if(fromCache.length) return fromCache;
   return collectFallback(tick,c);
 }
 
-function applyFlight(e,s,c,tick){
+function applyFlight(e: Entity, s: StormFlightState, c: FlightConfig, tick: number){
   if(!isValidEntity(e)) return;
   const loc=e.location;
   if(!loc) return;
@@ -364,7 +386,7 @@ function applyFlight(e,s,c,tick){
   return {groundY:s.groundY,targetY:s.targetY,clearance:s.clearance,actualClearance:s.clearance,phase,profile:"sampled",aiMul,emergency:false,climbSpeed:c.maxClimbSpeed,fallSpeed:c.maxFallSpeed,swayX:s.swayX,swayY:s.swayY,swayZ:s.swayZ};
 }
 
-function applyIdleTeleport(e,s,c,tick,phase){
+function applyIdleTeleport(e: Entity, s: StormFlightState, c: FlightConfig, tick: number, phase: string){
   if(tick%c.idleTeleportEvery!==0) return;
   if(!claimStormMotionOwner(e,STORM_MOTION_OWNER.DYNAMIC,tick)) return;
   const loc=e.location,rot=e.getRotation?.()??{x:0,y:0};
@@ -387,7 +409,7 @@ function applyIdleTeleport(e,s,c,tick,phase){
   try{e.teleport({x:loc.x+s.idleX,y:loc.y+s.idleY,z:loc.z+s.idleZ},{rotation:{x:rot.x,y:rot.y},keepVelocity:false,checkForBlocks:false});}catch(error){reportCaughtError("systems/StormDynamicFlight","e.teleport({x:loc.x+s.idleX,y:loc.y+s.idleY,z:loc.z+s.idleZ},{rotation:{x:rot.x,y:rot.y},keepVelocity:false,checkForBlocks:false}); at source line 382",error);}
 }
 
-function cleanupStates(tick,c,seen){
+function cleanupStates(tick: number, c: FlightConfig, seen: Set<string>){
   if(tick%c.cleanupInterval!==0&&states.size<320) return;
   for(const [id,st] of states){
     if(seen.has(id)) continue;
@@ -404,11 +426,11 @@ scheduleInterval("systems/StormDynamicFlight","gameplay",()=>{
 
   const storms=collectStorms(tick,c);
   if(!storms.length){
-    cleanupStates(tick,c,new Set());
+    cleanupStates(tick,c,new Set<string>());
     return;
   }
 
-  const seen=new Set();
+  const seen=new Set<string>();
   for(let i=0;i<storms.length;i++){
     const e=storms[i];
     if(!isValidEntity(e)) continue;

@@ -8,7 +8,9 @@
 			},
 			"traits": {
 				"minecraft:placement_position": {
-					"enabled_states": ["minecraft:vertical_half"]
+					"enabled_states": [
+						"minecraft:vertical_half"
+					]
 				},
 				"minecraft:placement_direction": {
 					"blocks_to_corner_with": [
@@ -16,10 +18,14 @@
 							"tags": "q.any_tag('minecraft:cornerable_stairs')"
 						}
 					],
-					"enabled_states": ["minecraft:corner_and_cardinal_direction"]
+					"enabled_states": [
+						"minecraft:corner_and_cardinal_direction"
+					]
 				},
 				"minecraft:connection": {
-					"enabled_states": ["minecraft:cardinal_connections"]
+					"enabled_states": [
+						"minecraft:cardinal_connections"
+					]
 				}
 			}
 		},
@@ -74,11 +80,17 @@
 				"condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
 				"components": {
 					"minecraft:transformation": {
-						"rotation": [0, 180, 0]
+						"rotation": [
+							0,
+							180,
+							0
+						]
 					},
 					"minecraft:connection_rule": {
 						"accepts_connections_from": "all",
-						"enabled_directions": ["north"]
+						"enabled_directions": [
+							"north"
+						]
 					}
 				}
 			},
@@ -86,11 +98,17 @@
 				"condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
 				"components": {
 					"minecraft:transformation": {
-						"rotation": [0, 0, 0]
+						"rotation": [
+							0,
+							0,
+							0
+						]
 					},
 					"minecraft:connection_rule": {
 						"accepts_connections_from": "all",
-						"enabled_directions": ["south"]
+						"enabled_directions": [
+							"south"
+						]
 					}
 				}
 			},
@@ -98,11 +116,17 @@
 				"condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
 				"components": {
 					"minecraft:transformation": {
-						"rotation": [0, 90, 0]
+						"rotation": [
+							0,
+							90,
+							0
+						]
 					},
 					"minecraft:connection_rule": {
 						"accepts_connections_from": "all",
-						"enabled_directions": ["east"]
+						"enabled_directions": [
+							"east"
+						]
 					}
 				}
 			},
@@ -110,11 +134,17 @@
 				"condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
 				"components": {
 					"minecraft:transformation": {
-						"rotation": [0, 270, 0]
+						"rotation": [
+							0,
+							270,
+							0
+						]
 					},
 					"minecraft:connection_rule": {
 						"accepts_connections_from": "all",
-						"enabled_directions": ["west"]
+						"enabled_directions": [
+							"west"
+						]
 					}
 				}
 			},
@@ -123,12 +153,28 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 0, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								0,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [-8, 8, 0],
-							"size": [16, 8, 8]
+							"origin": [
+								-8,
+								8,
+								0
+							],
+							"size": [
+								16,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -138,16 +184,40 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 0, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								0,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [-8, 8, 0],
-							"size": [16, 8, 8]
+							"origin": [
+								-8,
+								8,
+								0
+							],
+							"size": [
+								16,
+								8,
+								8
+							]
 						},
 						{
-							"origin": [0, 8, -8],
-							"size": [8, 8, 8]
+							"origin": [
+								0,
+								8,
+								-8
+							],
+							"size": [
+								8,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -157,12 +227,28 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 0, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								0,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [0, 8, 0],
-							"size": [8, 8, 8]
+							"origin": [
+								0,
+								8,
+								0
+							],
+							"size": [
+								8,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -172,16 +258,40 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 0, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								0,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [-8, 8, 0],
-							"size": [16, 8, 8]
+							"origin": [
+								-8,
+								8,
+								0
+							],
+							"size": [
+								16,
+								8,
+								8
+							]
 						},
 						{
-							"origin": [-8, 8, -8],
-							"size": [8, 8, 8]
+							"origin": [
+								-8,
+								8,
+								-8
+							],
+							"size": [
+								8,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -191,12 +301,28 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 0, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								0,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [-8, 8, 0],
-							"size": [8, 8, 8]
+							"origin": [
+								-8,
+								8,
+								0
+							],
+							"size": [
+								8,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -206,12 +332,28 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 8, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								8,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [-8, 0, 0],
-							"size": [16, 8, 8]
+							"origin": [
+								-8,
+								0,
+								0
+							],
+							"size": [
+								16,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -221,16 +363,40 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 8, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								8,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [-8, 0, 0],
-							"size": [16, 8, 8]
+							"origin": [
+								-8,
+								0,
+								0
+							],
+							"size": [
+								16,
+								8,
+								8
+							]
 						},
 						{
-							"origin": [0, 0, -8],
-							"size": [8, 8, 8]
+							"origin": [
+								0,
+								0,
+								-8
+							],
+							"size": [
+								8,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -240,12 +406,28 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 8, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								8,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [0, 0, 0],
-							"size": [8, 8, 8]
+							"origin": [
+								0,
+								0,
+								0
+							],
+							"size": [
+								8,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -255,16 +437,40 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 8, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								8,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [-8, 0, 0],
-							"size": [16, 8, 8]
+							"origin": [
+								-8,
+								0,
+								0
+							],
+							"size": [
+								16,
+								8,
+								8
+							]
 						},
 						{
-							"origin": [-8, 0, -8],
-							"size": [8, 8, 8]
+							"origin": [
+								-8,
+								0,
+								-8
+							],
+							"size": [
+								8,
+								8,
+								8
+							]
 						}
 					]
 				}
@@ -274,12 +480,28 @@
 				"components": {
 					"minecraft:collision_box": [
 						{
-							"origin": [-8, 8, -8],
-							"size": [16, 8, 16]
+							"origin": [
+								-8,
+								8,
+								-8
+							],
+							"size": [
+								16,
+								8,
+								16
+							]
 						},
 						{
-							"origin": [-8, 0, 0],
-							"size": [8, 8, 8]
+							"origin": [
+								-8,
+								0,
+								0
+							],
+							"size": [
+								8,
+								8,
+								8
+							]
 						}
 					]
 				}

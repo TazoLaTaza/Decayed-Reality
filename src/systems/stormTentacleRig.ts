@@ -5,10 +5,22 @@ import type { StormTentaclePose } from "./stormTentaclePose.js";
 import { STORM_A1_RIG, STORM_TENTACLE_RIGS } from "./stormTentacleRigData.js";
 import type { AttachmentFrame } from "../storm_head/orientationMath.js";
 
-type XYZ=[number,number,number];
-type Keyframe=XYZ|{pre?:XYZ;post:XYZ;lerp_mode?:string};
-type Track=number|XYZ|Record<string,Keyframe>;
-type Transform={rotation?:Track;position?:Track;scale?:Track};
+import {
+    sampleStormTrack,
+    type XYZ,
+    type Keyframe,
+    type Track,
+    type Transform
+} from "./tentacle/index.js";
+
+export {
+    sampleStormTrack,
+    type XYZ,
+    type Keyframe,
+    type Track,
+    type Transform
+};
+
 type Bone={name:string;parent:string|null;pivot:XYZ;rotation:XYZ};
 export type StormA1Effects={stretch:number;distalScale:number;time:number;sleep:boolean;influence?:number;sleepAmount?:number;idleTime?:number;idleFrom?:number;idleBlend?:number;idleSuppression?:number};
 export type StormTentacleReaction={kind:"hurt_low"|"hurt"|"panic";age:number};
@@ -18,20 +30,6 @@ export const STORM_BODY_SWAY_ERROR=0.65;
 const rigMaps=STORM_TENTACLE_RIGS.map(rig=>({bones:new Map(rig.bones.map(b=>[b.name,b])),controls:new Map(rig.controls.map(c=>[c.name,c]))}));
 export const stormTentacleAttackTicks=(owner=1)=>Math.ceil(STORM_TENTACLE_RIGS[owner-1].attack.animation_length*20)+2;
 export const stormTentacleVisible=(owner:number,variant:number)=>STORM_TENTACLE_RIGS[owner-1]?.visibleVariants.includes(variant)??false;
-const tracks=new WeakMap<Record<string,Keyframe>,{entries:[string,Keyframe][];keys:number[];time?:number;sample?:XYZ}>();
-export const sampleStormTrack=(track:Track|undefined,time:number,fallback:XYZ):XYZ=>{
- if(track===undefined)return fallback;
- if(typeof track==="number")return[track,track,track];
- if(Array.isArray(track))return track;
- let cached=tracks.get(track);if(!cached){const entries=Object.entries(track).sort((a,b)=>Number(a[0])-Number(b[0]));cached={entries,keys:entries.map(([key])=>Number(key))};tracks.set(track,cached);}
- if(cached.time===time&&cached.sample)return cached.sample;
- const {entries,keys}=cached,post=(index:number)=>{const v=entries![Math.max(0,Math.min(keys.length-1,index))][1];return Array.isArray(v)?v:v.post;};
- const at=(index:number,side:"pre"|"post")=>{const v=entries![index][1];return Array.isArray(v)?v:v[side]??v.post;};
- if(time<keys[0])return at(0,"pre");if(time===keys[0])return post(0);if(time>=keys[keys.length-1])return post(keys.length-1);
- const right=keys.findIndex(k=>k>time),left=right-1,t=(time-keys[left])/(keys[right]-keys[left]),a=post(left),b=at(right,"pre"),entry=entries[right][1];
- const curved=!Array.isArray(entry)&&entry.lerp_mode==="catmullrom";
- cached.time=time;return cached.sample=a.map((v,axis)=>curved?0.5*((2*v)+(-post(left-1)[axis]+b[axis])*t+(2*post(left-1)[axis]-5*v+4*b[axis]-post(right+1)[axis])*t*t+(-post(left-1)[axis]+3*v-3*b[axis]+post(right+1)[axis])*t*t*t):v+(b[axis]-v)*t) as XYZ;
-};
 export const stormA1BoneTransform=(name:string,pose:StormTentaclePose,variant:number,phase="phase4",attackAge?:number,phaseMix=phase==="phase4_extras"?1:0,reaction?:StormTentacleReaction,effects?:StormA1Effects,owner=1):{rotation:XYZ;position:XYZ;scale:XYZ}=>{
  const rig=STORM_TENTACLE_RIGS[owner-1],rest=rig.rest[phase]??rig.rest.phase4,control=rigMaps[owner-1].controls.get(name),base=rest[name],layout=rig.layouts[variant]?.[name]??{};
  let rotation:XYZ=[0,0,0],position:XYZ=[0,0,0],scale:XYZ=[1,1,1];

@@ -1,0 +1,2888 @@
+[
+  {
+    "owner": "destroyer_a1",
+    "slot": 0,
+    "root": "Tentacle6",
+    "path": [
+      "Tentacle6",
+      "Part58",
+      "Part59",
+      "Part60",
+      "Part61",
+      "Part62",
+      "Part63",
+      "Part64",
+      "Part65",
+      "Part67",
+      "Part68",
+      "Part69",
+      "Part70",
+      "Part71"
+    ],
+    "tipMeshes": [
+      {
+        "name": "offset21",
+        "cubes": [
+          {
+            "origin": [
+              -321.2895,
+              404.51326,
+              712.09604
+            ],
+            "size": [
+              21.02354,
+              3.50393,
+              3.50393
+            ]
+          }
+        ]
+      }
+    ],
+    "ancestors": [
+      {
+        "name": "wither_storm",
+        "parent": "storm_tilt_roll",
+        "pivot": [
+          -1.677,
+          -34.1472,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "main_body",
+        "parent": "wither_storm",
+        "pivot": [
+          -24.76271,
+          42.17543,
+          868.24765
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ]
+      },
+      {
+        "name": "tentacles",
+        "parent": "main_body",
+        "pivot": [
+          5204.28814,
+          372.8064,
+          895.54195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "destroyer_tentacles",
+        "parent": "tentacles",
+        "pivot": [
+          -868.41533,
+          460.604,
+          842.41744
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bones": [
+      {
+        "name": "Tentacle6",
+        "parent": "destroyer_tentacles",
+        "pivot": [
+          -759.37036,
+          413.2128,
+          708.96195
+        ],
+        "rotation": [
+          -180,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset13",
+        "parent": "Tentacle6",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part58",
+        "parent": "Tentacle6",
+        "pivot": [
+          -718.82199,
+          405.43711,
+          712.35411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset16",
+        "parent": "Part58",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part59",
+        "parent": "Part58",
+        "pivot": [
+          -681.70275,
+          395.69319,
+          715.20195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset15",
+        "parent": "Part59",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part60",
+        "parent": "Part59",
+        "pivot": [
+          -633.68784,
+          388.68534,
+          712.73802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset14",
+        "parent": "Part60",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part61",
+        "parent": "Part60",
+        "pivot": [
+          -585.67291,
+          399.19711,
+          707.81018
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset27",
+        "parent": "Part61",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part62",
+        "parent": "Part61",
+        "pivot": [
+          -543.62583,
+          399.19711,
+          713.77802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset26",
+        "parent": "Part62",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part63",
+        "parent": "Part62",
+        "pivot": [
+          -500.53876,
+          399.19711,
+          709.23411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset25",
+        "parent": "Part63",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part64",
+        "parent": "Part63",
+        "pivot": [
+          -442.39599,
+          402.70103,
+          705.73018
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset24",
+        "parent": "Part64",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part65",
+        "parent": "Part64",
+        "pivot": [
+          -408.39677,
+          409.70888,
+          711.69802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset23",
+        "parent": "Part65",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part66",
+        "parent": "Part65",
+        "pivot": [
+          -388.79714,
+          405.70103,
+          707.53802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset22",
+        "parent": "Part66",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part67",
+        "parent": "Part65",
+        "pivot": [
+          -384.91714,
+          406.20496,
+          710.65802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset17",
+        "parent": "Part67",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part68",
+        "parent": "Part67",
+        "pivot": [
+          -376.86146,
+          406.20496,
+          711.69802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset18",
+        "parent": "Part68",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part69",
+        "parent": "Part68",
+        "pivot": [
+          -349.87007,
+          406.20496,
+          708.19411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset19",
+        "parent": "Part69",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part70",
+        "parent": "Part69",
+        "pivot": [
+          -331.31406,
+          410.09719,
+          710.27819
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset20",
+        "parent": "Part70",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part71",
+        "parent": "Part70",
+        "pivot": [
+          -323.2662,
+          408.01719,
+          711.31819
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset21",
+        "parent": "Part71",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "from": "Tentacle6",
+        "to": "Part58",
+        "lengthUnits": 41.426300994641046
+      },
+      {
+        "from": "Part58",
+        "to": "Part59",
+        "lengthUnits": 38.482361515499534
+      },
+      {
+        "from": "Part59",
+        "to": "Part60",
+        "lengthUnits": 48.58613480176726
+      },
+      {
+        "from": "Part60",
+        "to": "Part61",
+        "lengthUnits": 49.398526481094606
+      },
+      {
+        "from": "Part61",
+        "to": "Part62",
+        "lengthUnits": 42.468483029088816
+      },
+      {
+        "from": "Part62",
+        "to": "Part63",
+        "lengthUnits": 43.3260051155538
+      },
+      {
+        "from": "Part63",
+        "to": "Part64",
+        "lengthUnits": 58.35354902732313
+      },
+      {
+        "from": "Part64",
+        "to": "Part65",
+        "lengthUnits": 35.223174707804226
+      },
+      {
+        "from": "Part65",
+        "to": "Part66",
+        "lengthUnits": 20.43315829135086
+      },
+      {
+        "from": "Part65",
+        "to": "Part67",
+        "lengthUnits": 23.762408975171255
+      },
+      {
+        "from": "Part67",
+        "to": "Part68",
+        "lengthUnits": 8.122535334635367
+      },
+      {
+        "from": "Part68",
+        "to": "Part69",
+        "lengthUnits": 27.217871324190682
+      },
+      {
+        "from": "Part69",
+        "to": "Part70",
+        "lengthUnits": 19.074022935379947
+      },
+      {
+        "from": "Part70",
+        "to": "Part71",
+        "lengthUnits": 8.377114692995386
+      }
+    ],
+    "grabBones": [
+      "Part64",
+      "Part65",
+      "Part66",
+      "Part67",
+      "Part68",
+      "Part69",
+      "Part70"
+    ],
+    "attack": "t_destroyer_a1_attack_A1",
+    "visibleVariants": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  {
+    "owner": "destroyer_a2",
+    "slot": 1,
+    "root": "Tentacle1",
+    "path": [
+      "Tentacle1",
+      "Part2",
+      "Part3",
+      "Part4",
+      "Part5",
+      "Part6",
+      "Part7",
+      "Part8",
+      "Part9",
+      "Part11",
+      "Part12",
+      "Part13",
+      "Part14",
+      "Part15"
+    ],
+    "tipMeshes": [
+      {
+        "name": "offset41",
+        "cubes": [
+          {
+            "origin": [
+              -1315.27876,
+              258.91326,
+              952.33604
+            ],
+            "size": [
+              21.02354,
+              3.50393,
+              3.50393
+            ]
+          }
+        ]
+      }
+    ],
+    "ancestors": [
+      {
+        "name": "wither_storm",
+        "parent": "storm_tilt_roll",
+        "pivot": [
+          -1.677,
+          -34.1472,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "main_body",
+        "parent": "wither_storm",
+        "pivot": [
+          -24.76271,
+          42.17543,
+          868.24765
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ]
+      },
+      {
+        "name": "tentacles",
+        "parent": "main_body",
+        "pivot": [
+          5204.28814,
+          372.8064,
+          895.54195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "destroyer_tentacles",
+        "parent": "tentacles",
+        "pivot": [
+          -868.41533,
+          460.604,
+          842.41744
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bones": [
+      {
+        "name": "Tentacle1",
+        "parent": "destroyer_tentacles",
+        "pivot": [
+          -863.37036,
+          267.6128,
+          949.20195
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset28",
+        "parent": "Tentacle1",
+        "pivot": [
+          2644.94664,
+          -1392,
+          5640.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part2",
+        "parent": "Tentacle1",
+        "pivot": [
+          -903.91873,
+          259.83711,
+          952.59411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset29",
+        "parent": "Part2",
+        "pivot": [
+          1568.7633,
+          -1267.54857,
+          -1718.361
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part3",
+        "parent": "Part2",
+        "pivot": [
+          -941.03797,
+          250.09319,
+          955.44195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset30",
+        "parent": "Part3",
+        "pivot": [
+          1188.56992,
+          -1230.41074,
+          -556.41217
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part4",
+        "parent": "Part3",
+        "pivot": [
+          -989.05288,
+          243.08534,
+          952.97802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset31",
+        "parent": "Part4",
+        "pivot": [
+          3053.22525,
+          -1290.24052,
+          -839.67142
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part5",
+        "parent": "Part4",
+        "pivot": [
+          -1037.06781,
+          253.59711,
+          948.05018
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset32",
+        "parent": "Part5",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part6",
+        "parent": "Part5",
+        "pivot": [
+          -1079.11489,
+          253.59711,
+          954.01802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset33",
+        "parent": "Part6",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part7",
+        "parent": "Part6",
+        "pivot": [
+          -1122.20196,
+          253.59711,
+          949.47411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset34",
+        "parent": "Part7",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part8",
+        "parent": "Part7",
+        "pivot": [
+          -1180.34473,
+          257.10103,
+          945.97018
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset35",
+        "parent": "Part8",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part9",
+        "parent": "Part8",
+        "pivot": [
+          -1214.34395,
+          264.10888,
+          951.93802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset36",
+        "parent": "Part9",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part11",
+        "parent": "Part9",
+        "pivot": [
+          -1230.82358,
+          260.60496,
+          950.89802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset37",
+        "parent": "Part11",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part12",
+        "parent": "Part11",
+        "pivot": [
+          -1245.87926,
+          260.60496,
+          951.93802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset38",
+        "parent": "Part12",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part13",
+        "parent": "Part12",
+        "pivot": [
+          -1272.87065,
+          260.60496,
+          948.43411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset39",
+        "parent": "Part13",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part14",
+        "parent": "Part13",
+        "pivot": [
+          -1291.42666,
+          264.49719,
+          950.51819
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset40",
+        "parent": "Part14",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part15",
+        "parent": "Part14",
+        "pivot": [
+          -1299.47452,
+          262.41719,
+          951.55819
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset41",
+        "parent": "Part15",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "from": "Tentacle1",
+        "to": "Part2",
+        "lengthUnits": 41.426300994641046
+      },
+      {
+        "from": "Part2",
+        "to": "Part3",
+        "lengthUnits": 38.482361515499534
+      },
+      {
+        "from": "Part3",
+        "to": "Part4",
+        "lengthUnits": 48.586134801767244
+      },
+      {
+        "from": "Part4",
+        "to": "Part5",
+        "lengthUnits": 49.398526481094606
+      },
+      {
+        "from": "Part5",
+        "to": "Part6",
+        "lengthUnits": 42.468483029088816
+      },
+      {
+        "from": "Part6",
+        "to": "Part7",
+        "lengthUnits": 43.326005115553905
+      },
+      {
+        "from": "Part7",
+        "to": "Part8",
+        "lengthUnits": 58.35354902732302
+      },
+      {
+        "from": "Part8",
+        "to": "Part9",
+        "lengthUnits": 35.22317470780417
+      },
+      {
+        "from": "Part9",
+        "to": "Part11",
+        "lengthUnits": 16.880084724411233
+      },
+      {
+        "from": "Part11",
+        "to": "Part12",
+        "lengthUnits": 15.09155725107248
+      },
+      {
+        "from": "Part12",
+        "to": "Part13",
+        "lengthUnits": 27.217871324190796
+      },
+      {
+        "from": "Part13",
+        "to": "Part14",
+        "lengthUnits": 19.074022935379947
+      },
+      {
+        "from": "Part14",
+        "to": "Part15",
+        "lengthUnits": 8.377114692995331
+      }
+    ],
+    "grabBones": [
+      "Part8",
+      "Part9",
+      "Part11",
+      "Part12",
+      "Part13",
+      "Part14",
+      "Part15"
+    ],
+    "attack": "t_destroyer_a2_attack_A2",
+    "visibleVariants": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  {
+    "owner": "destroyer_a3",
+    "slot": 2,
+    "root": "Tentacle3",
+    "path": [
+      "Tentacle3",
+      "Part10",
+      "Part16",
+      "Part17",
+      "Part18",
+      "Part19",
+      "Part20",
+      "Part21",
+      "Part22",
+      "Part23",
+      "Part24",
+      "Part25",
+      "Part26",
+      "Part27"
+    ],
+    "tipMeshes": [
+      {
+        "name": "offset75",
+        "cubes": [
+          {
+            "origin": [
+              -458.5695,
+              543.87326,
+              959.61604
+            ],
+            "size": [
+              21.02354,
+              3.50393,
+              3.50393
+            ]
+          }
+        ]
+      }
+    ],
+    "ancestors": [
+      {
+        "name": "wither_storm",
+        "parent": "storm_tilt_roll",
+        "pivot": [
+          -1.677,
+          -34.1472,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "main_body",
+        "parent": "wither_storm",
+        "pivot": [
+          -24.76271,
+          42.17543,
+          868.24765
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ]
+      },
+      {
+        "name": "tentacles",
+        "parent": "main_body",
+        "pivot": [
+          5204.28814,
+          372.8064,
+          895.54195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "destroyer_tentacles",
+        "parent": "tentacles",
+        "pivot": [
+          -868.41533,
+          460.604,
+          842.41744
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bones": [
+      {
+        "name": "Tentacle3",
+        "parent": "destroyer_tentacles",
+        "pivot": [
+          -896.65036,
+          552.5728,
+          956.48195
+        ],
+        "rotation": [
+          0,
+          -90,
+          180
+        ]
+      },
+      {
+        "name": "offset88",
+        "parent": "Tentacle3",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part10",
+        "parent": "Tentacle3",
+        "pivot": [
+          -856.10199,
+          544.79711,
+          959.87411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset87",
+        "parent": "Part10",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part16",
+        "parent": "Part10",
+        "pivot": [
+          -818.98275,
+          535.05319,
+          962.72195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset86",
+        "parent": "Part16",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part17",
+        "parent": "Part16",
+        "pivot": [
+          -770.96784,
+          528.04534,
+          960.25802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset85",
+        "parent": "Part17",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part18",
+        "parent": "Part17",
+        "pivot": [
+          -722.95291,
+          538.55711,
+          955.33018
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset84",
+        "parent": "Part18",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part19",
+        "parent": "Part18",
+        "pivot": [
+          -680.90583,
+          538.55711,
+          961.29802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset83",
+        "parent": "Part19",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part20",
+        "parent": "Part19",
+        "pivot": [
+          -637.81876,
+          538.55711,
+          956.75411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset82",
+        "parent": "Part20",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part21",
+        "parent": "Part20",
+        "pivot": [
+          -579.67599,
+          542.06103,
+          953.25018
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset81",
+        "parent": "Part21",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part22",
+        "parent": "Part21",
+        "pivot": [
+          -545.67677,
+          549.06888,
+          959.21802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset80",
+        "parent": "Part22",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part23",
+        "parent": "Part22",
+        "pivot": [
+          -529.19714,
+          545.56496,
+          958.17802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset79",
+        "parent": "Part23",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part24",
+        "parent": "Part23",
+        "pivot": [
+          -514.14146,
+          545.56496,
+          959.21802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset78",
+        "parent": "Part24",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part25",
+        "parent": "Part24",
+        "pivot": [
+          -487.15007,
+          545.56496,
+          955.71411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset77",
+        "parent": "Part25",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part26",
+        "parent": "Part25",
+        "pivot": [
+          -468.59406,
+          549.45719,
+          957.79819
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset76",
+        "parent": "Part26",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part27",
+        "parent": "Part26",
+        "pivot": [
+          -460.5462,
+          547.37719,
+          958.83819
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset75",
+        "parent": "Part27",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "from": "Tentacle3",
+        "to": "Part10",
+        "lengthUnits": 41.42630099464106
+      },
+      {
+        "from": "Part10",
+        "to": "Part16",
+        "lengthUnits": 38.482361515499534
+      },
+      {
+        "from": "Part16",
+        "to": "Part17",
+        "lengthUnits": 48.586134801767244
+      },
+      {
+        "from": "Part17",
+        "to": "Part18",
+        "lengthUnits": 49.398526481094585
+      },
+      {
+        "from": "Part18",
+        "to": "Part19",
+        "lengthUnits": 42.46848302908868
+      },
+      {
+        "from": "Part19",
+        "to": "Part20",
+        "lengthUnits": 43.326005115553905
+      },
+      {
+        "from": "Part20",
+        "to": "Part21",
+        "lengthUnits": 58.35354902732313
+      },
+      {
+        "from": "Part21",
+        "to": "Part22",
+        "lengthUnits": 35.22317470780418
+      },
+      {
+        "from": "Part22",
+        "to": "Part23",
+        "lengthUnits": 16.880084724411233
+      },
+      {
+        "from": "Part23",
+        "to": "Part24",
+        "lengthUnits": 15.09155725107248
+      },
+      {
+        "from": "Part24",
+        "to": "Part25",
+        "lengthUnits": 27.217871324190682
+      },
+      {
+        "from": "Part25",
+        "to": "Part26",
+        "lengthUnits": 19.07402293537994
+      },
+      {
+        "from": "Part26",
+        "to": "Part27",
+        "lengthUnits": 8.37711469299544
+      }
+    ],
+    "grabBones": [
+      "Part21",
+      "Part22",
+      "Part23",
+      "Part24",
+      "Part25",
+      "Part26",
+      "Part27"
+    ],
+    "attack": "t_destroyer_a3_attack_A3",
+    "visibleVariants": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "owner": "destroyer_a4",
+    "slot": 3,
+    "root": "Tentacle4",
+    "path": [
+      "Tentacle4",
+      "Part30",
+      "Part31",
+      "Part32",
+      "Part33",
+      "Part34",
+      "Part35",
+      "Part36",
+      "Part37",
+      "Part39",
+      "Part40",
+      "Part41",
+      "Part42",
+      "Part43"
+    ],
+    "tipMeshes": [
+      {
+        "name": "offset12",
+        "cubes": [
+          {
+            "origin": [
+              -1359.86111,
+              545.62522,
+              734.83839
+            ],
+            "size": [
+              21.02354,
+              3.50393,
+              3.50393
+            ]
+          }
+        ]
+      }
+    ],
+    "ancestors": [
+      {
+        "name": "wither_storm",
+        "parent": "storm_tilt_roll",
+        "pivot": [
+          -1.677,
+          -34.1472,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "main_body",
+        "parent": "wither_storm",
+        "pivot": [
+          -24.76271,
+          42.17543,
+          868.24765
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ]
+      },
+      {
+        "name": "tentacles",
+        "parent": "main_body",
+        "pivot": [
+          5204.28814,
+          372.8064,
+          895.54195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "destroyer_tentacles",
+        "parent": "tentacles",
+        "pivot": [
+          -868.41533,
+          460.604,
+          842.41744
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bones": [
+      {
+        "name": "Tentacle4",
+        "parent": "destroyer_tentacles",
+        "pivot": [
+          -926.03524,
+          553.44878,
+          729.35942
+        ],
+        "rotation": [
+          0,
+          -90,
+          -180
+        ]
+      },
+      {
+        "name": "offset",
+        "parent": "Tentacle4",
+        "pivot": [
+          -839.05336,
+          0,
+          2694.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part30",
+        "parent": "Tentacle4",
+        "pivot": [
+          -948.50108,
+          546.54907,
+          735.09646
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "destroyer_a4__offset2",
+        "parent": "Part30",
+        "pivot": [
+          -1496.05336,
+          0,
+          3005.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part31",
+        "parent": "Part30",
+        "pivot": [
+          -985.62032,
+          536.80515,
+          737.9443
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset3",
+        "parent": "Part31",
+        "pivot": [
+          -1052.05336,
+          0,
+          4687.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part32",
+        "parent": "Part31",
+        "pivot": [
+          -1033.63523,
+          529.7973,
+          735.48037
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset4",
+        "parent": "Part32",
+        "pivot": [
+          -1055.3571,
+          536.47144,
+          6536.83093
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part33",
+        "parent": "Part32",
+        "pivot": [
+          -1081.65016,
+          540.30907,
+          730.55253
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset5",
+        "parent": "Part33",
+        "pivot": [
+          -1102.84164,
+          539.48462,
+          3168.42207
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part34",
+        "parent": "Part33",
+        "pivot": [
+          -1123.69724,
+          540.30907,
+          736.52037
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset8",
+        "parent": "Part34",
+        "pivot": [
+          -1140.51912,
+          540.54267,
+          6331.33822
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part35",
+        "parent": "Part34",
+        "pivot": [
+          -1166.78431,
+          540.30907,
+          731.97646
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset6",
+        "parent": "Part35",
+        "pivot": [
+          -1188.37858,
+          544.63744,
+          4929.97927
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part36",
+        "parent": "Part35",
+        "pivot": [
+          -1224.92708,
+          543.81299,
+          728.47253
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset7",
+        "parent": "Part36",
+        "pivot": [
+          -1234.42425,
+          545.21457,
+          5468.53508
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part37",
+        "parent": "Part36",
+        "pivot": [
+          -1258.9263,
+          550.82084,
+          734.44037
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset9",
+        "parent": "Part37",
+        "pivot": [
+          -1264.3828,
+          549.94486,
+          1661.71027
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part39",
+        "parent": "Part37",
+        "pivot": [
+          -1275.40593,
+          547.31692,
+          733.40037
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset10",
+        "parent": "Part39",
+        "pivot": [
+          -1280.15045,
+          545.56496,
+          2287.58626
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part40",
+        "parent": "Part39",
+        "pivot": [
+          -1290.46161,
+          547.31692,
+          734.44037
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part41",
+        "parent": "Part40",
+        "pivot": [
+          -1317.453,
+          547.31692,
+          730.93646
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part42",
+        "parent": "Part41",
+        "pivot": [
+          -1336.00901,
+          551.20915,
+          733.02054
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset11",
+        "parent": "Part42",
+        "pivot": [
+          -1337.08561,
+          550.88112,
+          8099.59035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part43",
+        "parent": "Part42",
+        "pivot": [
+          -1344.05687,
+          549.12915,
+          734.06054
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset12",
+        "parent": "Part43",
+        "pivot": [
+          -1349.34934,
+          547.37719,
+          1786.59035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "from": "Tentacle4",
+        "to": "Part30",
+        "lengthUnits": 24.191601702890576
+      },
+      {
+        "from": "Part30",
+        "to": "Part31",
+        "lengthUnits": 38.482361515499534
+      },
+      {
+        "from": "Part31",
+        "to": "Part32",
+        "lengthUnits": 48.58613480176737
+      },
+      {
+        "from": "Part32",
+        "to": "Part33",
+        "lengthUnits": 49.39852648109439
+      },
+      {
+        "from": "Part33",
+        "to": "Part34",
+        "lengthUnits": 42.468483029088794
+      },
+      {
+        "from": "Part34",
+        "to": "Part35",
+        "lengthUnits": 43.326005115553905
+      },
+      {
+        "from": "Part35",
+        "to": "Part36",
+        "lengthUnits": 58.35354902732302
+      },
+      {
+        "from": "Part36",
+        "to": "Part37",
+        "lengthUnits": 35.223174707804375
+      },
+      {
+        "from": "Part37",
+        "to": "Part39",
+        "lengthUnits": 16.880084724411013
+      },
+      {
+        "from": "Part39",
+        "to": "Part40",
+        "lengthUnits": 15.091557251072704
+      },
+      {
+        "from": "Part40",
+        "to": "Part41",
+        "lengthUnits": 27.21787132419057
+      },
+      {
+        "from": "Part41",
+        "to": "Part42",
+        "lengthUnits": 19.074022935379958
+      },
+      {
+        "from": "Part42",
+        "to": "Part43",
+        "lengthUnits": 8.377114692995345
+      }
+    ],
+    "grabBones": [
+      "Part35",
+      "Part36",
+      "Part37",
+      "Part39",
+      "Part40",
+      "Part41",
+      "Part42"
+    ],
+    "attack": "t_destroyer_a4_attack_A4",
+    "visibleVariants": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "owner": "destroyer_a5",
+    "slot": 4,
+    "root": "Tentacle5",
+    "path": [
+      "Tentacle5",
+      "Part28",
+      "Part29",
+      "Part38",
+      "Part44",
+      "Part45",
+      "Part46",
+      "Part47",
+      "Part48",
+      "Part49",
+      "Part50",
+      "Part51",
+      "Part52",
+      "Part53"
+    ],
+    "tipMeshes": [
+      {
+        "name": "offset89",
+        "cubes": [
+          {
+            "origin": [
+              -458.5695,
+              507.47326,
+              871.21604
+            ],
+            "size": [
+              21.02354,
+              3.50393,
+              3.50393
+            ]
+          }
+        ]
+      }
+    ],
+    "ancestors": [
+      {
+        "name": "wither_storm",
+        "parent": "storm_tilt_roll",
+        "pivot": [
+          -1.677,
+          -34.1472,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "main_body",
+        "parent": "wither_storm",
+        "pivot": [
+          -24.76271,
+          42.17543,
+          868.24765
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ]
+      },
+      {
+        "name": "tentacles",
+        "parent": "main_body",
+        "pivot": [
+          5204.28814,
+          372.8064,
+          895.54195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "destroyer_tentacles",
+        "parent": "tentacles",
+        "pivot": [
+          -868.41533,
+          460.604,
+          842.41744
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bones": [
+      {
+        "name": "Tentacle5",
+        "parent": "destroyer_tentacles",
+        "pivot": [
+          -896.65036,
+          516.1728,
+          868.08195
+        ],
+        "rotation": [
+          0,
+          0,
+          180
+        ]
+      },
+      {
+        "name": "offset102",
+        "parent": "Tentacle5",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part28",
+        "parent": "Tentacle5",
+        "pivot": [
+          -856.10199,
+          508.39711,
+          871.47411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset101",
+        "parent": "Part28",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part29",
+        "parent": "Part28",
+        "pivot": [
+          -818.98275,
+          498.65319,
+          874.32195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset100",
+        "parent": "Part29",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part38",
+        "parent": "Part29",
+        "pivot": [
+          -770.96784,
+          491.64534,
+          871.85802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset99",
+        "parent": "Part38",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part44",
+        "parent": "Part38",
+        "pivot": [
+          -722.95291,
+          502.15711,
+          866.93018
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset98",
+        "parent": "Part44",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part45",
+        "parent": "Part44",
+        "pivot": [
+          -680.90583,
+          502.15711,
+          872.89802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset97",
+        "parent": "Part45",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part46",
+        "parent": "Part45",
+        "pivot": [
+          -637.81876,
+          502.15711,
+          868.35411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset96",
+        "parent": "Part46",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part47",
+        "parent": "Part46",
+        "pivot": [
+          -579.67599,
+          505.66103,
+          864.85018
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset95",
+        "parent": "Part47",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part48",
+        "parent": "Part47",
+        "pivot": [
+          -545.67677,
+          512.66888,
+          870.81802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset94",
+        "parent": "Part48",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part49",
+        "parent": "Part48",
+        "pivot": [
+          -529.19714,
+          509.16496,
+          869.77802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset93",
+        "parent": "Part49",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part50",
+        "parent": "Part49",
+        "pivot": [
+          -514.14146,
+          509.16496,
+          870.81802
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset92",
+        "parent": "Part50",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part51",
+        "parent": "Part50",
+        "pivot": [
+          -487.15007,
+          509.16496,
+          867.31411
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset91",
+        "parent": "Part51",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part52",
+        "parent": "Part51",
+        "pivot": [
+          -468.59406,
+          513.05719,
+          869.39819
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset90",
+        "parent": "Part52",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "Part53",
+        "parent": "Part52",
+        "pivot": [
+          -460.5462,
+          510.97719,
+          870.43819
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "offset89",
+        "parent": "Part53",
+        "pivot": [
+          2644.94664,
+          0,
+          836.88195
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "from": "Tentacle5",
+        "to": "Part28",
+        "lengthUnits": 41.42630099464106
+      },
+      {
+        "from": "Part28",
+        "to": "Part29",
+        "lengthUnits": 38.482361515499534
+      },
+      {
+        "from": "Part29",
+        "to": "Part38",
+        "lengthUnits": 48.58613480176726
+      },
+      {
+        "from": "Part38",
+        "to": "Part44",
+        "lengthUnits": 49.398526481094606
+      },
+      {
+        "from": "Part44",
+        "to": "Part45",
+        "lengthUnits": 42.4684830290887
+      },
+      {
+        "from": "Part45",
+        "to": "Part46",
+        "lengthUnits": 43.326005115553905
+      },
+      {
+        "from": "Part46",
+        "to": "Part47",
+        "lengthUnits": 58.35354902732313
+      },
+      {
+        "from": "Part47",
+        "to": "Part48",
+        "lengthUnits": 35.22317470780416
+      },
+      {
+        "from": "Part48",
+        "to": "Part49",
+        "lengthUnits": 16.880084724411223
+      },
+      {
+        "from": "Part49",
+        "to": "Part50",
+        "lengthUnits": 15.09155725107248
+      },
+      {
+        "from": "Part50",
+        "to": "Part51",
+        "lengthUnits": 27.217871324190682
+      },
+      {
+        "from": "Part51",
+        "to": "Part52",
+        "lengthUnits": 19.074022935379947
+      },
+      {
+        "from": "Part52",
+        "to": "Part53",
+        "lengthUnits": 8.37711469299544
+      }
+    ],
+    "grabBones": [
+      "Part47",
+      "Part48",
+      "Part49",
+      "Part50",
+      "Part51",
+      "Part52",
+      "Part53"
+    ],
+    "attack": "t_destroyer_a5_attack_A5",
+    "visibleVariants": [
+      1,
+      2,
+      3,
+      4
+    ]
+  }
+]

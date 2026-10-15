@@ -1,7 +1,0 @@
-{
-	"format_version": "1.21.30",
-	"minecraft:texture_set": {
-		"color": "glare",
-		"metalness_emissive_roughness": "glare_mer"
-	}
-}

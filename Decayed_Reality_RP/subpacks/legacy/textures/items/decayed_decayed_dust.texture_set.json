@@ -1,7 +1,0 @@
-{
-	"format_version": "1.16.100",
-	"minecraft:texture_set": {
-		"color": "decayed_decayed_dust",
-		"metalness_emissive_roughness": "decayed_withered_dust_mer"
-	}
-}

@@ -3,7 +3,7 @@
   "minecraft:item": {
     "description": {
       "identifier": "decayed:swordbreaker_upgrade",
-       "menu_category": {
+      "menu_category": {
         "category": "items",
         "group": "itemGroup.name.smithing_templates"
       }
@@ -11,10 +11,10 @@
     "components": {
       "minecraft:icon": "swordbreaker_upgrade",
       "minecraft:display_name": {
-				"value": "Swordbreaker Upgrade\n§7Armor Upgrade\n \n§7Applies to:\n §9Diamond Equipment\n§7Ingredients:\n §9Ingots & Crystals"
-			},
+        "value": "Swordbreaker Upgrade\n§7Armor Upgrade\n \n§7Applies to:\n §9Diamond Equipment\n§7Ingredients:\n §9Ingots & Crystals"
+      },
       "minecraft:max_stack_size": 64,
       "minecraft:hover_text_color": "yellow"
-      }
     }
   }
+}

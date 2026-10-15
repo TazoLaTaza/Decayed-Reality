@@ -59,9 +59,6 @@
           ],
           "transitions": [
             {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
-            {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
@@ -71,7 +68,10 @@
               "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "attack": "v.t_destroyer_a4==1 && !q.is_chested"
@@ -115,9 +115,6 @@
           ],
           "transitions": [
             {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
-            {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
@@ -127,7 +124,10 @@
               "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "attack": "v.t_destroyer_a4==1 && !q.is_chested"
@@ -147,9 +147,6 @@
         "phase5_idle": {
           "transitions": [
             {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
-            {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
@@ -159,7 +156,10 @@
               "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "attack": "v.t_destroyer_a4==1 && !q.is_chested"
@@ -188,9 +188,6 @@
         "phase5_idle_close": {
           "transitions": [
             {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
-            {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
@@ -200,7 +197,10 @@
               "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "attack": "v.t_destroyer_a4==1 && !q.is_chested"
@@ -220,9 +220,6 @@
         "phase5_idle_far": {
           "transitions": [
             {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
-            {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
@@ -232,7 +229,10 @@
               "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "attack": "v.t_destroyer_a4==1 && !q.is_chested"
@@ -252,9 +252,6 @@
         "phase5.5_idle": {
           "transitions": [
             {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
-            {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
@@ -264,7 +261,10 @@
               "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "attack": "v.t_destroyer_a4==1 && !q.is_chested"
@@ -290,9 +290,6 @@
         "agitated": {
           "transitions": [
             {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
-            {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
@@ -302,7 +299,10 @@
               "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "attack": "v.t_destroyer_a4==1 && !q.is_chested"
@@ -332,16 +332,13 @@
           "animations": [
             "t_destroyer_a4_attack_A4",
             {
-              "t_destroyer_a4_sleep": "v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged') ? 0.25 * v.a4_proc_weight * v.a4_sleep_amount : 0.0"
+              "t_destroyer_a4_sleep": "v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged') ? 0.25 : 0.0"
             },
             {
               "t_destroyer_a4_attack_aim": "v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             }
           ],
           "transitions": [
-            {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
             {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
@@ -350,6 +347,9 @@
             },
             {
               "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "phase4_idle": "v.t_destroyer_a4!=1&&(query.has_property('decayed:storm_phases') ? query.property('decayed:storm_phases') : 'none')=='phase4'"
@@ -374,33 +374,24 @@
         },
         "procedural_grab": {
           "animations": [
-            {
-              "t_destroyer_a4_phase4_idle": "(1.0 - v.a4_extra) * v.a4_idle_weight * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_phase4_idle_extra": "v.a4_extra * v.a4_idle_weight * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_frozen": "(1.0 - v.a4_extra) * (1.0 - v.a4_idle_weight) * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_extra_frozen": "v.a4_extra * (1.0 - v.a4_idle_weight) * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_base": "(1.0 - v.a4_extra) * v.a4_idle_suppression"
-            },
-            {
-              "t_destroyer_a4_idle_extra_base": "v.a4_extra * v.a4_idle_suppression"
-            },
             "t_destroyer_a4_procedural_grab",
             {
-              "t_destroyer_a4_sleep": "0.25 * v.a4_proc_weight * v.a4_sleep_amount"
+              "t_destroyer_a4_idle_delta": "(1.0 - v.a4_extra) * v.a4_idle_weight"
+            },
+            {
+              "t_destroyer_a4_idle_extra_delta": "v.a4_extra * v.a4_idle_weight"
+            },
+            {
+              "t_destroyer_a4_idle_frozen": "(1.0 - v.a4_extra) * (1.0 - v.a4_idle_weight)"
+            },
+            {
+              "t_destroyer_a4_idle_extra_frozen": "v.a4_extra * (1.0 - v.a4_idle_weight)"
+            },
+            {
+              "t_destroyer_a4_sleep": "v.a4_holding ? 0.0 : 0.25"
             }
           ],
           "transitions": [
-            {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
             {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
@@ -417,44 +408,35 @@
               "respawn": "q.is_chested"
             },
             {
-              "phase4_idle_extra": "(v.t_destroyer_a4 != 2 && v.t_destroyer_a4 != 3 && v.t_destroyer_a4 != 7) && q.property('decayed:storm_phases') == 'phase4_extras'"
+              "phase4_idle_extra": "(v.t_destroyer_a4 != 3 && v.t_destroyer_a4 != 7) && q.property('decayed:storm_phases') == 'phase4_extras'"
             },
             {
-              "phase4_idle": "(v.t_destroyer_a4 != 2 && v.t_destroyer_a4 != 3 && v.t_destroyer_a4 != 7) || !(!q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged'))"
+              "phase4_idle": "(v.t_destroyer_a4 != 3 && v.t_destroyer_a4 != 7) || !(!q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged'))"
             }
           ],
-          "blend_transition": 0
+          "blend_transition": 0.6
         },
         "hurt_low": {
           "animations": [
-            {
-              "t_destroyer_a4_phase4_idle": "(1.0 - v.a4_extra) * v.a4_idle_weight * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_phase4_idle_extra": "v.a4_extra * v.a4_idle_weight * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_frozen": "(1.0 - v.a4_extra) * (1.0 - v.a4_idle_weight) * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_extra_frozen": "v.a4_extra * (1.0 - v.a4_idle_weight) * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_base": "(1.0 - v.a4_extra) * v.a4_idle_suppression"
-            },
-            {
-              "t_destroyer_a4_idle_extra_base": "v.a4_extra * v.a4_idle_suppression"
-            },
             "t_destroyer_a4_procedural_grab",
             {
-              "t_destroyer_a4_sleep": "0.25 * v.a4_proc_weight * v.a4_sleep_amount"
+              "t_destroyer_a4_idle_delta": "(1.0 - v.a4_extra) * v.a4_idle_weight"
+            },
+            {
+              "t_destroyer_a4_idle_extra_delta": "v.a4_extra * v.a4_idle_weight"
+            },
+            {
+              "t_destroyer_a4_idle_frozen": "(1.0 - v.a4_extra) * (1.0 - v.a4_idle_weight)"
+            },
+            {
+              "t_destroyer_a4_idle_extra_frozen": "v.a4_extra * (1.0 - v.a4_idle_weight)"
+            },
+            {
+              "t_destroyer_a4_sleep": "v.a4_holding ? 0.0 : 0.25"
             },
             "t_destroyer_a4_hurt_low"
           ],
           "transitions": [
-            {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
             {
               "hurt": "v.t_destroyer_a4 == 5 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
@@ -465,7 +447,7 @@
               "respawn": "q.is_chested"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "phase4_idle_extra": "v.t_destroyer_a4 < 3 && q.property('decayed:storm_phases') == 'phase4_extras'"
@@ -478,34 +460,25 @@
         },
         "hurt": {
           "animations": [
-            {
-              "t_destroyer_a4_phase4_idle": "(1.0 - v.a4_extra) * v.a4_idle_weight * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_phase4_idle_extra": "v.a4_extra * v.a4_idle_weight * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_frozen": "(1.0 - v.a4_extra) * (1.0 - v.a4_idle_weight) * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_extra_frozen": "v.a4_extra * (1.0 - v.a4_idle_weight) * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_base": "(1.0 - v.a4_extra) * v.a4_idle_suppression"
-            },
-            {
-              "t_destroyer_a4_idle_extra_base": "v.a4_extra * v.a4_idle_suppression"
-            },
             "t_destroyer_a4_procedural_grab",
             {
-              "t_destroyer_a4_sleep": "0.25 * v.a4_proc_weight * v.a4_sleep_amount"
+              "t_destroyer_a4_idle_delta": "(1.0 - v.a4_extra) * v.a4_idle_weight"
+            },
+            {
+              "t_destroyer_a4_idle_extra_delta": "v.a4_extra * v.a4_idle_weight"
+            },
+            {
+              "t_destroyer_a4_idle_frozen": "(1.0 - v.a4_extra) * (1.0 - v.a4_idle_weight)"
+            },
+            {
+              "t_destroyer_a4_idle_extra_frozen": "v.a4_extra * (1.0 - v.a4_idle_weight)"
+            },
+            {
+              "t_destroyer_a4_sleep": "v.a4_holding ? 0.0 : 0.25"
             },
             "t_destroyer_a4_hurt"
           ],
           "transitions": [
-            {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
             {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
@@ -516,7 +489,7 @@
               "respawn": "q.is_chested"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "phase4_idle_extra": "v.t_destroyer_a4 < 3 && q.property('decayed:storm_phases') == 'phase4_extras'"
@@ -529,36 +502,27 @@
         },
         "panic": {
           "animations": [
-            {
-              "t_destroyer_a4_phase4_idle": "(1.0 - v.a4_extra) * v.a4_idle_weight * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_phase4_idle_extra": "v.a4_extra * v.a4_idle_weight * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_frozen": "(1.0 - v.a4_extra) * (1.0 - v.a4_idle_weight) * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_extra_frozen": "v.a4_extra * (1.0 - v.a4_idle_weight) * (1.0 - v.a4_idle_suppression)"
-            },
-            {
-              "t_destroyer_a4_idle_base": "(1.0 - v.a4_extra) * v.a4_idle_suppression"
-            },
-            {
-              "t_destroyer_a4_idle_extra_base": "v.a4_extra * v.a4_idle_suppression"
-            },
             "t_destroyer_a4_procedural_grab",
             {
-              "t_destroyer_a4_sleep": "0.25 * v.a4_proc_weight * v.a4_sleep_amount"
+              "t_destroyer_a4_idle_delta": "(1.0 - v.a4_extra) * v.a4_idle_weight"
+            },
+            {
+              "t_destroyer_a4_idle_extra_delta": "v.a4_extra * v.a4_idle_weight"
+            },
+            {
+              "t_destroyer_a4_idle_frozen": "(1.0 - v.a4_extra) * (1.0 - v.a4_idle_weight)"
+            },
+            {
+              "t_destroyer_a4_idle_extra_frozen": "v.a4_extra * (1.0 - v.a4_idle_weight)"
+            },
+            {
+              "t_destroyer_a4_sleep": "v.a4_holding ? 0.0 : 0.25"
             },
             {
               "t_destroyer_a4_panic": "v.a4_curl > 0.65 ? 0.2 : 1.0"
             }
           ],
           "transitions": [
-            {
-              "procedural_attack": "v.a4_offensive && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
-            },
             {
               "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
@@ -569,7 +533,7 @@
               "respawn": "q.is_chested"
             },
             {
-              "procedural_grab": "(v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
               "phase4_idle_extra": "v.t_destroyer_a4 < 3 && q.property('decayed:storm_phases') == 'phase4_extras'"
@@ -607,10 +571,19 @@
           ],
           "transitions": [
             {
-              "respawn": "q.is_chested"
+              "hurt_low": "v.t_destroyer_a4 == 4 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
             },
             {
-              "procedural_grab": "!v.a4_offensive && (v.t_destroyer_a4 == 2 || v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+              "hurt": "v.t_destroyer_a4 == 5 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "panic": "v.t_destroyer_a4 == 6 && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "procedural_grab": "(v.t_destroyer_a4 == 3 || v.t_destroyer_a4 == 7) && v.a4_packed > 0 && !q.is_chested && q.skin_id == 1 && q.variant >= 1 && q.variant <= 5 && !q.property('decayed:catalyst') && q.property('decayed:death') == 0 && (q.property('decayed:storm_phases') == 'phase4' || q.property('decayed:storm_phases') == 'phase4_extras') && (q.property('decayed:storm_cycles') == 'destroyer' || q.property('decayed:storm_cycles') == 'charged')"
+            },
+            {
+              "respawn": "q.is_chested"
             },
             {
               "phase4_idle_extra": "!v.a4_offensive && q.property('decayed:storm_phases') == 'phase4_extras'"

@@ -24,7 +24,6 @@
 					"max": 100
 				}
 			},
-			"minecraft:rarity": "rare",
 			"minecraft:icon": "adamantium_chestplate",
 			"minecraft:hover_text_color": "yellow",
 			"minecraft:wearable": {
@@ -34,7 +33,8 @@
 			"minecraft:enchantable": {
 				"value": 20,
 				"slot": "armor_torso"
-			}
+			},
+			"minecraft:rarity": "rare"
 		}
 	}
 }

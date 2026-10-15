@@ -1,7 +1,0 @@
-{
-	"format_version": "1.16.100",
-	"minecraft:texture_set": {
-		"color": "dragonsbane_upgrade",
-		"metalness_emissive_roughness": "dragonsbane_upgrade_mer"
-	}
-}

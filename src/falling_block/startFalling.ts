@@ -1,4 +1,3 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { countRuntimeOperation, setRuntimeGauge } from "../core/RuntimePerformance.js";
 import { profileBlockComponent, profileCallback } from "../core/RuntimePerformance.js";
 import { getSchedulerHealth, scheduleInterval, scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
@@ -82,9 +81,10 @@ system.beforeEvents.startup.subscribe(profileCallback("falling_block/startFallin
             deferNextTick("falling_block/startFalling","gameplay",() => {
                 const fallingBlock=definitionFor(block);
                 if(fallingBlock){
-                    if (fallingBlock.type == "layers" && block.below().typeId === block.typeId) {
-                        const layerState = block.below().permutation.getState(`${fallingBlock.layerState}`);
-                        if (layerState + 1 < fallingBlock.maxLayers) {
+                    const belowBlock = block.below();
+                    if (fallingBlock.type == "layers" && belowBlock && belowBlock.typeId === block.typeId) {
+                        const layerState = Number((belowBlock.permutation as any).getState(`${fallingBlock.layerState}`) ?? 0);
+                        if (layerState + 1 < (fallingBlock.maxLayers ?? 0)) {
                             forceBlocksToFall(block, `${fallingBlock.identifier}`, `${fallingBlock.entity}`);
                         }
                     }
@@ -128,16 +128,21 @@ world.afterEvents.pistonActivate.subscribe(profileCallback("falling_block/startF
     deferTimeout("falling_block/startFalling","gameplay",() => {
         for(const loc of locations)processAround(block.dimension,loc);
         if (facingDirection == 1) {
-            const fBlock = (countRuntimeOperation("blockQueries"),piston.block.dimension.getBlock(piston.block.offset({ x: 0, y: 1, z: 0 })));
-            if(fBlock)processAround(block.dimension,fBlock.location);
+            const offsetLoc = piston.block.offset({ x: 0, y: 1, z: 0 });
+            if (offsetLoc) {
+                const fBlock = (countRuntimeOperation("blockQueries"),piston.block.dimension.getBlock(offsetLoc));
+                if(fBlock)processAround(block.dimension,fBlock.location);
+            }
         }
     }, 7);
 }));
 system.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/startFalling/event:ScriptEventCommandMessageAfterEventSignal",({ id, message, sourceEntity: entity }) => {
     if (id === 'id:turnIntoBlock') {
-        if (!entity.isValid)
+        if (!entity || !entity.isValid)
             return;
         const block = (countRuntimeOperation("blockQueries"),entity.dimension.getBlock(entity.location));
+        if (!block)
+            return;
         fallingBlocks.forEach((fallingBlock) => {
             if (entity.typeId !== `${fallingBlock.entity}`)
                 return;
@@ -147,7 +152,7 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/s
             }
             if (fallingBlock.type == "concrete_powder") {
                 if (entity.isInWater) {
-                    if (blockList.includes(block?.typeId)) {
+                    if (blockList.includes(block.typeId)) {
                         block.setPermutation(BlockPermutation.resolve(`${fallingBlock.inWaterBlock}`));
                         entity.remove();
                     }
@@ -156,7 +161,7 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/s
                     }
                 }
                 else {
-                    if (blockList.includes(block?.typeId)) {
+                    if (blockList.includes(block.typeId)) {
                         block.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`));
                         entity.remove();
                     }
@@ -166,24 +171,28 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/s
                 }
             } // concrete_powder
             else if (fallingBlock.type == "layers") {
-                const layerProperty = 1 + entity.getProperty(`${fallingBlock.layerProperty}`);
-                const layerState = 1 + block.permutation.getState(`${fallingBlock.layerState}`);
+                const layerProperty = 1 + Number(entity.getProperty(`${fallingBlock.layerProperty}`) ?? 0);
+                const layerState = 1 + Number((block.permutation as any).getState(`${fallingBlock.layerState}`) ?? 0);
                 const sum = layerState + layerProperty;
-                let remaining = (sum - 1 <= fallingBlock.maxLayers) ? 0 : (sum - fallingBlock.maxLayers);
+                const maxLayers = fallingBlock.maxLayers ?? 8;
+                let remaining = (sum - 1 <= maxLayers) ? 0 : (sum - maxLayers);
                 remaining = (remaining < 0) ? remaining * -1 : remaining;
-                if (block.typeId !== `${fallingBlock.identifier}` && blockList.includes(block?.typeId) || block.hasTag("minecraft:crop")) {
-                    block.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, layerProperty - 1));
+                if (block.typeId !== `${fallingBlock.identifier}` && blockList.includes(block.typeId) || block.hasTag("minecraft:crop")) {
+                    block.setPermutation((BlockPermutation.resolve(`${fallingBlock.identifier}`) as any).withState(`${fallingBlock.layerState}`, layerProperty - 1));
                     entity.remove();
                 }
                 else if (block.typeId === `${fallingBlock.identifier}`) {
-                    if (sum - 1 < fallingBlock.maxLayers) {
-                        block.setPermutation(block.permutation.withState(`${fallingBlock.layerState}`, sum - 1));
+                    if (sum - 1 < maxLayers) {
+                        block.setPermutation((block.permutation as any).withState(`${fallingBlock.layerState}`, sum - 1));
                         entity.remove();
                     }
                     else {
-                        const aboveBlock = (countRuntimeOperation("blockQueries"),block.dimension.getBlock(block.above()));
-                        block.setPermutation(block.permutation.withState(`${fallingBlock.layerState}`, fallingBlock.maxLayers - 1));
-                        aboveBlock.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`).withState(`${fallingBlock.layerState}`, remaining <= 1 ? 0 : remaining - 1));
+                        const aboveLoc = block.above();
+                        const aboveBlock = aboveLoc ? (countRuntimeOperation("blockQueries"),block.dimension.getBlock(aboveLoc.location)) : undefined;
+                        block.setPermutation((block.permutation as any).withState(`${fallingBlock.layerState}`, maxLayers - 1));
+                        if (aboveBlock) {
+                            aboveBlock.setPermutation((BlockPermutation.resolve(`${fallingBlock.identifier}`) as any).withState(`${fallingBlock.layerState}`, remaining <= 1 ? 0 : remaining - 1));
+                        }
                         entity.remove();
                     }
                 }
@@ -193,7 +202,7 @@ system.afterEvents.scriptEventReceive.subscribe(profileCallback("falling_block/s
                 return;
             } // layers
             else {
-                if (blockList.includes(block?.typeId) || block.hasTag("minecraft:crop")) {
+                if (blockList.includes(block.typeId) || block.hasTag("minecraft:crop")) {
                     block.setPermutation(BlockPermutation.resolve(`${fallingBlock.identifier}`));
                     entity.remove();
                 }

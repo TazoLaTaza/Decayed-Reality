@@ -1,41 +1,52 @@
-// @ts-nocheck Legacy Bedrock module: migrated to TypeScript; typing follows in focused passes.
 import { scheduleNextTick as deferNextTick, scheduleTimeout as deferTimeout } from "../core/Scheduler.js";
 import { reportCaughtError } from "../core/diagnostics.js";
 import { clearScheduledRun, scheduleInterval } from "../core/Scheduler.js";
 import { EquipmentSlot, EntityEquippableComponent, GameMode, system, ItemStack, BlockInventoryComponent } from '@minecraft/server';
+import type { Block, Dimension, Entity, BlockPermutation, Vector3, Player } from '@minecraft/server';
 import { musicDiscs } from './musicDiscs.js';
 import { randomNum, randomWholeNum } from '../utils/randomNumbers.js';
-var JukeboxStates;
-(function (JukeboxStates) {
-    JukeboxStates["Playing_Disc"] = "moremusicdiscs:playing_disc";
-    JukeboxStates["Vanilla_Disc_1"] = "moremusicdiscs:vanilla_disc_1";
-    JukeboxStates["Vanilla_Disc_2"] = "moremusicdiscs:vanilla_disc_2";
-    JukeboxStates["Custom_Disc_1"] = "moremusicdiscs:custom_disc_1";
-})(JukeboxStates || (JukeboxStates = {}));
+
+export enum JukeboxStates {
+    Playing_Disc = "moremusicdiscs:playing_disc",
+    Vanilla_Disc_1 = "moremusicdiscs:vanilla_disc_1",
+    Vanilla_Disc_2 = "moremusicdiscs:vanilla_disc_2",
+    Custom_Disc_1 = "moremusicdiscs:custom_disc_1"
+}
+
 const states = [
     JukeboxStates.Vanilla_Disc_1,
     JukeboxStates.Vanilla_Disc_2,
     JukeboxStates.Custom_Disc_1
 ];
-var HopperLocations;
-(function (HopperLocations) {
-    HopperLocations["Up"] = "up";
-    HopperLocations["North"] = "north";
-    HopperLocations["South"] = "south";
-    HopperLocations["East"] = "east";
-    HopperLocations["West"] = "west";
-})(HopperLocations || (HopperLocations = {}));
-const playingJukeboxes = {};
+
+export enum HopperLocations {
+    Up = "up",
+    North = "north",
+    South = "south",
+    East = "east",
+    West = "west"
+}
+
+interface JukeboxPlayback {
+    checkRun?: number;
+    endRun?: number;
+    noteRun?: number;
+}
+
+const playingJukeboxes: Record<string, JukeboxPlayback> = {};
+
 export class jukeboxManager {
-    static tick(block, dimension) {
+    static jukeboxID = 'moremusicdiscs:jukebox';
+
+    static tick(block: Block, dimension: Dimension) {
         const center = block.center();
         const players = this.getPlayersInRadius(center, dimension, 40);
         if (!players[0])
             return;
-        const isPlayingDisc = block.permutation.getState(JukeboxStates.Playing_Disc);
+        const isPlayingDisc = (block.permutation as any).getState(JukeboxStates.Playing_Disc);
         if (isPlayingDisc) {
             if (!playingJukeboxes[`${block.dimension.id}.${JSON.stringify(block.location)}`]) {
-                block.setPermutation(block.permutation.withState(JukeboxStates.Playing_Disc, false));
+                block.setPermutation((block.permutation as any).withState(JukeboxStates.Playing_Disc, false));
                 const discData = this.getPlayingDisc(block.permutation);
                 if (discData)
                     this.stopSoundInRadius(discData.data.sound.id, block.location, block.dimension, 100);
@@ -77,7 +88,7 @@ export class jukeboxManager {
                     const item = inv.container.getItem(i);
                     if (!item)
                         continue;
-                    const disc = musicDiscs[item.typeId];
+                    const disc = (musicDiscs as Record<string, any>)[item.typeId];
                     if (!disc)
                         continue;
                     this.playDisc(block, dimension, disc, item.typeId);
@@ -87,26 +98,28 @@ export class jukeboxManager {
             }
         }
     }
-    static getInventory(block) {
+    static getInventory(block: Block): BlockInventoryComponent | undefined {
         const inv = block.getComponent(BlockInventoryComponent.componentId);
-        return inv;
+        return inv as BlockInventoryComponent | undefined;
     }
-    static interactWithJukebox(block, player) {
+    static interactWithJukebox(block: Block, player?: Player): void {
+        if (!player) return;
         const dimension = block.dimension;
         const disc = this.getPlayingDisc(block.permutation);
         const center = block.center();
         if (!disc) {
-            const mainhand = player.getComponent(EntityEquippableComponent.componentId).getEquipmentSlot(EquipmentSlot.Mainhand);
+            const equippable = player.getComponent(EntityEquippableComponent.componentId) as EntityEquippableComponent | undefined;
+            const mainhand = equippable?.getEquipmentSlot(EquipmentSlot.Mainhand);
             if (!mainhand)
                 return;
             const item = mainhand.getItem();
             if (!item)
                 return;
-            const discdata = musicDiscs[item.typeId];
+            const discdata = (musicDiscs as Record<string, any>)[item.typeId];
             if (!discdata)
                 return;
             if(player.getGameMode()!==GameMode.Creative)
-                mainhand.setItem();
+                mainhand.setItem(undefined);
             this.playDisc(block, dimension, discdata, item.typeId);
         }
         else {
@@ -118,12 +131,12 @@ export class jukeboxManager {
             this.stopPlayback(block.location,dimension);
         }
     }
-    static getConnectedHoppers(mainblock, dimension) {
+    static getConnectedHoppers(mainblock: Block, dimension: Dimension): Block[] {
         const blockLoc = mainblock.location;
-        const hoppers = [];
+        const hoppers: Block[] = [];
         const directions = [HopperLocations.Up, HopperLocations.North, HopperLocations.South, HopperLocations.East, HopperLocations.West];
         for (const dir of directions) {
-            let loc = undefined;
+            let loc: Vector3 | undefined = undefined;
             switch (dir) {
                 case HopperLocations.Up:
                     loc = { x: 0, y: 1, z: 0 };
@@ -141,7 +154,7 @@ export class jukeboxManager {
                     loc = { x: -1, y: 0, z: 0 };
                     break;
             }
-            let block = undefined;
+            let block: Block | undefined = undefined;
             if (loc == undefined)
                 continue;
             try {
@@ -152,7 +165,7 @@ export class jukeboxManager {
                 continue;
             if (block.typeId != "minecraft:hopper")
                 continue;
-            let connectedValue = undefined;
+            let connectedValue: HopperLocations | undefined = undefined;
             const facing = block.permutation.getState("facing_direction");
             switch (facing) {
                 case 0:
@@ -179,8 +192,8 @@ export class jukeboxManager {
         }
         return hoppers;
     }
-    static getOutputHopper(block) {
-        let hopper = undefined;
+    static getOutputHopper(block: Block): Block | undefined {
+        let hopper: Block | undefined = undefined;
         try {
             hopper = block.below(1);
         }
@@ -191,16 +204,16 @@ export class jukeboxManager {
             return undefined;
         return hopper;
     }
-    static playDisc(block, dimension, discdata, discName) {
+    static playDisc(block: Block, dimension: Dimension, discdata: any, discName: string): void {
         const center = block.center();
         const location = block.location;
         const key=`${dimension.id}.${JSON.stringify(location)}`;
         this.stopPlayback(location,dimension);
-        const playback={};
+        const playback: JukeboxPlayback={};
         playingJukeboxes[key]=playback;
         dimension.playSound(discdata.sound.id, center, { volume: discdata.sound.volume });
         this.setDisc(block, discName);
-        this.getPlayersInRadius(center, dimension, 20).forEach((player) => {
+        this.getPlayersInRadius(center, dimension, 20).forEach((player: Player) => {
             player.onScreenDisplay.setActionBar(`§dNow Playing: ${discdata.musicName} - ${discdata.artist}`);
         });
         this.playNotes(location, dimension, discName,playback);
@@ -257,84 +270,82 @@ export class jukeboxManager {
                 return;
             if (newdiscdata.id != discName)
                 return;
-            newBlock.setPermutation(newBlock.permutation.withState(JukeboxStates.Playing_Disc, false));
+            (newBlock.permutation as any).withState(JukeboxStates.Playing_Disc, false);
             this.stopSoundInRadius(newdiscdata.data.sound.id, center, dimension, 100);
         }, discdata.sound.tickLength);
     }
-    static breakJukebox(data) {
-        const { block, dimension, player, destroyedBlockPermutation } = data;
+    static breakJukebox(data: { block: Block; dimension: Dimension; player?: Player; destroyedBlockPermutation: BlockPermutation }): void {
+        const { block, dimension } = data;
         this.stopPlayback(block.location,dimension);
         const playingDisc = this.getPlayingDisc(data.destroyedBlockPermutation);
         if (!playingDisc)
             return;
         const item = new ItemStack(playingDisc.id, 1);
         const center = block.center();
-        const itemEntity = this.spawnItemAnywhere(item, { x: center.x, y: center.y, z: center.z }, block.dimension);
+        const itemEntity = this.spawnItemAnywhere(item, { x: center.x, y: center.y + 0.5, z: center.z }, block.dimension);
         itemEntity.applyImpulse({ x: randomNum(-0.2, 0.2), y: 0.2, z: randomNum(-0.2, 0.2) });
         this.stopSoundInRadius(playingDisc.data.sound.id, center, block.dimension, 100);
     }
-    static stopSoundInRadius(soundID, location, dimension, radius) {
-        const players = this.getPlayersInRadius(location, dimension, 100);
+    static stopSoundInRadius(soundID: string, location: Vector3, dimension: Dimension, radius: number): void {
+        const players = this.getPlayersInRadius(location, dimension, radius);
         for (const player of players) {
             if (player.isValid)
                 player.runCommand(`stopsound @s  ${soundID}`);
         }
     }
-    static getPlayingDisc(permutation) {
-        let disc = undefined;
+    static getPlayingDisc(permutation: BlockPermutation): { id: string; data: any } | undefined {
+        let disc: { id: string; data: any } | undefined = undefined;
         for (const state of states) {
-            const data = permutation.getState(state);
-            if (data != "none") {
-                disc = { id: data, data: musicDiscs[data] };
+            const data = (permutation as any).getState(state);
+            if (data && data != "none") {
+                disc = { id: data, data: (musicDiscs as Record<string, any>)[data] };
                 break;
             }
         }
         return disc;
     }
-    static getPlayersInRadius(location, dimension, radius) {
-        let players = [];
-        players = dimension.getEntities({ location: location, maxDistance: radius, type: "minecraft:player" });
-        return players;
+    static getPlayersInRadius(location: Vector3, dimension: Dimension, radius: number): Player[] {
+        return dimension.getPlayers({ location: location, maxDistance: radius });
     }
-    static spawnItemAnywhere(item, location, dimension) {
+    static spawnItemAnywhere(item: ItemStack, location: Vector3, dimension: Dimension): Entity {
         const itemEntity = dimension.spawnItem(item, { x: location.x, y: 100, z: location.z });
         itemEntity.teleport(location);
         return itemEntity;
     }
-    static clearDisc(block) {
-        block.setPermutation(block.permutation.withState("moremusicdiscs:playing_disc", false));
+    static clearDisc(block: Block): void {
+        block.setPermutation((block.permutation as any).withState("moremusicdiscs:playing_disc", false));
         for (const state of states) {
-            block.setPermutation(block.permutation.withState(state, "none"));
+            block.setPermutation((block.permutation as any).withState(state, "none"));
         }
     }
-    static setDisc(block, id) {
+    static setDisc(block: Block, id: string): void {
         for (const state of states) {
-            block.setPermutation(block.permutation.withState("moremusicdiscs:playing_disc", true));
+            block.setPermutation((block.permutation as any).withState("moremusicdiscs:playing_disc", true));
             try {
-                block.setPermutation(block.permutation.withState(state, id));
+                block.setPermutation((block.permutation as any).withState(state, id));
             }
             catch(error){reportCaughtError("jukebox/jukeboxManager","block.setPermutation(block.permutation.withState(state, id)); at source line 306",error); }
         }
     }
-    static stopPlayback(location,dimension) {
+    static stopPlayback(location: Vector3, dimension: Dimension): void {
         const key=`${dimension.id}.${JSON.stringify(location)}`,playback=playingJukeboxes[key];
         if(!playback)return;
         for(const handle of [playback.noteRun,playback.checkRun,playback.endRun])if(handle!==undefined)clearScheduledRun(handle);
         delete playingJukeboxes[key];
     }
-    static playNotes(location, dimension, playingID,playback) {
+    static playNotes(location: Vector3, dimension: Dimension, playingID: string, playback: JukeboxPlayback): void {
         function tick() {
             if(playingJukeboxes[`${dimension.id}.${JSON.stringify(location)}`]!==playback)return;
             const players = jukeboxManager.getPlayersInRadius(location, dimension, 30);
             if (players[0] != undefined) {
-                let block = undefined;
+                let block: Block | undefined = undefined;
                 try {
                     block = dimension.getBlock(location);
                 }
                 catch(error){reportCaughtError("jukebox/jukeboxManager","block = dimension.getBlock(location); at source line 317",error); }
                 if (block == undefined)
                     return;
-                const isPlayingDisc = block.permutation.getState(JukeboxStates.Playing_Disc);
+                const isPlayingDisc = (block.permutation as any).getState(JukeboxStates.Playing_Disc);
                 if (!isPlayingDisc)
                     return;
                 if (block.typeId != jukeboxManager.jukeboxID)
@@ -358,4 +369,3 @@ export class jukeboxManager {
         tick();
     }
 }
-jukeboxManager.jukeboxID = 'moremusicdiscs:jukebox';

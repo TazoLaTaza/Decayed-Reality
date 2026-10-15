@@ -1,7 +1,0 @@
-{
-	"format_version": "1.16.100",
-	"minecraft:texture_set": {
-		"color": "adamantium_upgrade",
-		"metalness_emissive_roughness": "adamantium_upgrade_mer"
-	}
-}

@@ -14,7 +14,7 @@
       "geometry": {
         "default": "geometry.item_3d_decayed"
       },
-       "animations": {
+      "animations": {
         "3rd": "animation.relic_attachable_3rd",
         "1st": "animation.relic_attachable_1st"
       },
@@ -32,7 +32,9 @@
           }
         ]
       },
-      "render_controllers": [ "controller.render.item" ]
+      "render_controllers": [
+        "controller.render.item"
+      ]
     }
   }
 }
